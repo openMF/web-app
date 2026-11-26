@@ -1,7 +1,7 @@
 ﻿{
   "error.msg.upload.file.too.big": "O ficheiro selecionado excede o limite de {{args.0.value}} MB. Escolha um ficheiro mais pequeno e tente novamente.",
-  "APP_NAME": "COFMIS",
-  "APP_FULL_NAME": "Cooperative Financial Management & Information System",
+  "APP_NAME": "GroFiniX",
+  "APP_FULL_NAME": "Integrated Financial Management & Core Banking Platform",
   "Logged in as": "logado como",
   "Remember me": "Lembre de mim",
   "errors": {
@@ -3333,6 +3333,7 @@
       "undo_account_transfer": "Tem a certeza de que pretende reverter esta transferência de conta?"
     },
     "text": {
+      "Valuers": "Valuers",
       "Welcome back": "Welcome back, {{name}}!",
       "Home subtitle": "Manage and monitor your cooperative efficiently with {{app}}.",
       "Total Members": "Total Members",
@@ -4104,7 +4105,9 @@
       "Remove from favourites": "Remover dos favoritos",
       "“Maker-Checker” principle requires every tasks": "O princípio “Maker-Checker” exige que todas as tarefas sejam concluídas por duas pessoas para reduzir a chance de erros e uso indevido. Uma pessoa inicia o processo e a segunda o conclui.",
       "Pick a member from the search results": "Pick a member from the search results",
-      "Copied to clipboard": "Copied to clipboard"
+      "Copied to clipboard": "Copied to clipboard",
+      "No members found": "No members found",
+      "No groups found": "No groups found"
     },
     "permissions": {
       "actions": {
@@ -4837,6 +4840,18 @@
       "takeSurvey": {
         "success": "Questionário submetido com sucesso.",
         "failure": "Falha ao submeter o questionário."
+      },
+      "photo": {
+        "updated": "Photo updated.",
+        "deleted": "Photo deleted."
+      },
+      "signature": {
+        "saved": "Signature saved.",
+        "deleted": "Signature deleted.",
+        "loadFailed": "Signature could not be loaded."
+      },
+      "unassignStaff": {
+        "success": "Staff unassigned from the member."
       }
     },
     "memberAddress": {
@@ -4874,6 +4889,8 @@
         "SAME": "Same as permanent address",
         "DIFFERENT": "A different address"
       },
+      "search": "Search",
+      "noResults": "No results found",
       "hints": {
         "optional": "Optional",
         "chooseProvinceFirst": "Choose a province first",
@@ -4970,6 +4987,16 @@
       "Code sent": "A verification code was sent to {{email}}.",
       "Email already used": "Another staff member already uses this email address",
       "New email must be verified": "The user will have to verify the new address before signing in again"
+    },
+    "landing": {
+      "Tagline": "Smart Finance. Stronger Institutions.",
+      "Heading": "Integrated Financial Management &",
+      "Heading accent": "Core Banking Platform",
+      "Description": "Empowering Microfinance Institutions, Cooperatives, and Development Banks with a unified, secure, and intelligent financial solution.",
+      "Closing line": "Digitally Transforming Financial Services for a Smarter Tomorrow.",
+      "Welcome back": "Welcome Back!",
+      "Sign in subtitle": "Sign in to your {{app}} account to continue",
+      "Modules": "A single unified platform for customer and member management, KYC, savings and deposits, lending and loan management system (LMS), repayments, share management, dividends, accounting, and financial operations."
     }
   },
   "bsCalendar": {
@@ -7756,6 +7783,39 @@
       "periodNotDivisible": "{{months}} months does not divide into payments every 3 months. Try {{suggestions}} months."
     }
   },
+  "lending": {
+    "valuers": {
+      "Valuers": "Valuers",
+      "menuHint": "The staff and registered technical valuers who value land for loans",
+      "Save": "Save",
+      "Add valuer": "Add valuer",
+      "Edit valuer": "Edit valuer",
+      "Edit": "Edit",
+      "Name": "Name",
+      "Type": "Type",
+      "Staff": "Staff",
+      "Registered": "Registered",
+      "Registration no": "Registration no.",
+      "Listed for": "Listed for",
+      "Phone": "Phone",
+      "Address": "Address",
+      "Active": "Active",
+      "Yes": "Yes",
+      "No": "No",
+      "Show inactive": "Show inactive",
+      "Listed this year": "Listed this year",
+      "notListedFor": "Not listed for {{year}}",
+      "Registered technical valuer": "Registered technical valuer",
+      "Fiscal year": "Fiscal year",
+      "fiscalYearHint": "The fiscal year they are listed for",
+      "nameRequired": "Enter the valuer's name.",
+      "registrationNoRequired": "A registered valuer needs a registration number.",
+      "fiscalYearRequired": "A registered valuer needs the fiscal year they are listed for.",
+      "activeHint": "Turn this off to stop using the valuer. Valuers are kept, never deleted.",
+      "empty": "No valuers yet. Add the staff who value land and the registered technical valuers the cooperative uses.",
+      "couldNotLoad": "The list of valuers could not be loaded."
+    }
+  },
   "organisationCategory": {
     "COOPERATIVE": "Cooperative",
     "GOVERNMENT_BODY": "Government body",
@@ -7797,5 +7857,74 @@
     "noDocuments": "No documents attached.",
     "addDocuments": "Add documents",
     "linkSavingsRequired": "Choose the savings account to collect instalments from"
-  }
+  },
+  "shareRules": {
+    "title": "Share position",
+    "ceiling": "The most of the share capital one member may hold",
+    "exitOnlyWhenSettled": "Shares are paid back only when the member owes nothing",
+    "membersAbove": "Members above the ceiling",
+    "canStillBuy": "Can still buy",
+    "percentOfCapital": "Part of the share capital",
+    "amount": "Share amount",
+    "pendingKitta": "Kitta waiting for approval",
+    "beforeLeaving": "Before this member can leave",
+    "nothingInTheWay": "Nothing stands in the way",
+    "governmentBody": "Government body",
+    "ceilingSummary": "Share capital Rs {{capital}}; the ceiling is Rs {{ceiling}}",
+    "ceilingNotChecked": "The ceiling is not being checked",
+    "notFound": "This member was not found.",
+    "failed": "The share position could not be loaded.",
+    "errors": {
+      "ceilingPercent": "Enter a number from 1 to 100"
+    },
+    "note": {
+      "OFF": "The ceiling is not checked",
+      "EXEMPT": "The ceiling does not apply to a government body",
+      "TOO_FEW_MEMBERS": "The ceiling is checked once five members hold shares"
+    },
+    "liability": {
+      "LOAN": "Loan {{reference}}: Rs {{amount}} still to pay",
+      "GUARANTEE": "Guarantor of loan {{reference}} of {{otherParty}}",
+      "CHARGE": "Charge not paid: {{reference}}, Rs {{amount}}",
+      "OVERDRAWN_SAVINGS": "Savings account {{reference}} is overdrawn by Rs {{amount}}"
+    }
+  },
+  "exit": {
+    "title": "Requests to leave",
+    "ask": "Member asks to leave",
+    "settle": "Nothing is owed any more",
+    "refund": "Pay shares back",
+    "cancel": "Cancel request",
+    "cancelConfirm": "The member stays. Cancel this request to leave?",
+    "dueBy": "Shares due back by",
+    "daysLeft": "{{days}} days left",
+    "overdue": "{{days}} days overdue",
+    "daysLeftColumn": "Days left",
+    "requestedOn": "Requested on",
+    "standingInTheWay": "Standing in the way",
+    "history": "Requests to leave so far",
+    "steps": "Steps",
+    "date": "Date",
+    "amount": "Amount paid back",
+    "noSharesLeft": "This member holds no shares any more. Enter the amount that was paid back.",
+    "errors": {
+      "amount": "Enter the amount that was paid back"
+    },
+    "status": {
+      "REQUESTED": "Waiting",
+      "SETTLED": "Ready to pay back",
+      "REFUNDED": "Paid back",
+      "CANCELLED": "Cancelled"
+    },
+    "tab": {
+      "open": "Open",
+      "requested": "Waiting",
+      "settled": "Ready to pay back",
+      "refunded": "Paid back",
+      "cancelled": "Cancelled"
+    }
+  },
+  "error.msg.membership.share.price": "One share (kitta) is Rs 100. Set the price of the share product to 100.",
+  "error.msg.membership.share.ceiling": "No member may hold more than the ceiling of the cooperative's share capital.",
+  "error.msg.membership.exit.liabilities": "This member's last shares cannot be paid back yet, because the member still owes or guarantees something. Settle these first."
 }

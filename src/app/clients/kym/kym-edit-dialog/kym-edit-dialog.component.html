@@ -202,7 +202,11 @@
           </button>
         </div>
       }
-      <mifosx-kym-member-picker [exclude]="data.clientId" (picked)="addFamilyHere($event)"></mifosx-kym-member-picker>
+      <mifosx-kym-member-picker
+        data-kym-field="familyHereList"
+        [exclude]="data.clientId"
+        (picked)="addFamilyHere($event)"
+      ></mifosx-kym-member-picker>
     }
 
     <h4 id="kym-income">{{ 'kym.Income and transactions' | translate }}</h4>
@@ -253,16 +257,27 @@
     <div class="row three" id="kym-money">
       <mat-form-field>
         <mat-label>{{ 'kym.field.expectedTransactionsYear' | translate }}</mat-label>
-        <input matInput type="number" min="0" formControlName="expectedTransactionsYear" />
+        <input
+          matInput
+          type="number"
+          min="0"
+          max="1000000"
+          step="1"
+          formControlName="expectedTransactionsYear"
+          [errorStateMatcher]="errorWhileTyping"
+        />
+        <mat-error>{{ 'kym.transactionsCountError' | translate }}</mat-error>
       </mat-form-field>
       <mat-form-field>
         <mat-label>{{ 'kym.field.expectedDepositYear' | translate }}</mat-label>
         <input matInput type="number" min="0" formControlName="expectedDepositYear" />
+        <mat-error>{{ 'kym.notNegative' | translate }}</mat-error>
       </mat-form-field>
       <mat-form-field>
         <mat-label>{{ 'kym.field.expectedBorrowing' | translate }}</mat-label>
         <input matInput type="number" min="0" formControlName="expectedBorrowing" />
         <mat-hint>{{ 'kym.zeroIfNone' | translate }}</mat-hint>
+        <mat-error>{{ 'kym.notNegative' | translate }}</mat-error>
       </mat-form-field>
     </div>
 
@@ -294,6 +309,7 @@
       }
       @if (recommenders().length < 2) {
         <mifosx-kym-member-picker
+          data-kym-field="recommenders"
           label="kym.Find a recommending member"
           [exclude]="data.clientId"
           (picked)="addRecommender($event)"
@@ -308,8 +324,11 @@
       <textarea matInput formControlName="remarks" rows="2"></textarea>
     </mat-form-field>
 
-    <div class="confirm">
+    <div class="confirm" [class.confirm--invalid]="form.get('inPerson').touched && form.get('inPerson').invalid">
       <mat-checkbox formControlName="inPerson">{{ 'kym.inPersonLabel' | translate }}</mat-checkbox>
+      @if (form.get('inPerson').touched && form.get('inPerson').invalid) {
+        <p class="confirm__error" role="alert">{{ 'kym.inPersonRequired' | translate }}</p>
+      }
       <mifosx-nepali-date-input
         formControlName="changeHappenedOn"
         [label]="'kym.changeHappenedOn' | translate"
@@ -322,12 +341,7 @@
     <button mat-raised-button type="button" mat-dialog-close [disabled]="busy()">
       {{ 'labels.buttons.Cancel' | translate }}
     </button>
-    <button
-      mat-raised-button
-      color="primary"
-      type="submit"
-      [disabled]="busy() || form.invalid || !(changed() | keyvalue).length"
-    >
+    <button mat-raised-button color="primary" type="submit" [disabled]="busy() || !(changed() | keyvalue).length">
       {{ 'kym.Save' | translate }}
     </button>
   </mat-dialog-actions>
