@@ -16,6 +16,7 @@ export class FormfieldBase {
   label: string;
   value: any;
   required: boolean;
+  readonly: boolean;
   order: number;
   validators?: ValidatorFn[];
   min?: number | null;
@@ -29,6 +30,7 @@ export class FormfieldBase {
       label?: string;
       value?: any;
       required?: boolean;
+      readonly?: boolean;
       order?: number;
       validators?: ValidatorFn[];
       min?: number | null;
@@ -41,6 +43,7 @@ export class FormfieldBase {
     this.label = options.label || '';
     this.value = options.value === undefined ? '' : options.value;
     this.required = !!options.required;
+    this.readonly = !!options.readonly;
     this.order = options.order === undefined ? 1 : options.order;
     this.validators = options.validators === undefined ? [] : options.validators;
     this.min = options.min === undefined ? null : options.min;

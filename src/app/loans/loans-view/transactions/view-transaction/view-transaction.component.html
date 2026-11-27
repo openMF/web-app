@@ -86,7 +86,10 @@
             {{ 'Repayment Transaction' | translateKey: 'catalogs' }}
           </div>
           <div class="flex-50">
-            <a [href]="loanTransactionRelatedLink(transactionData.toLoanTransactionRelation.fromLoanTransaction)">
+            <a
+              [routerLink]="['../', transactionData.toLoanTransactionRelation.fromLoanTransaction]"
+              [queryParams]="{ productType: loanProductService.productType.value }"
+            >
               {{ transactionData.toLoanTransactionRelation.fromLoanTransaction }}
             </a>
           </div>
@@ -242,7 +245,10 @@
               <ng-container matColumnDef="toTransaction">
                 <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Transaction' | translate }}</th>
                 <td mat-cell *matCellDef="let transactionRel">
-                  <a [href]="loanTransactionRelatedLink(transactionRel.toLoanTransaction)">
+                  <a
+                    [routerLink]="['../', transactionRel.toLoanTransaction]"
+                    [queryParams]="{ productType: loanProductService.productType.value }"
+                  >
                     {{ transactionRel.toLoanTransaction }}
                   </a>
                 </td>
