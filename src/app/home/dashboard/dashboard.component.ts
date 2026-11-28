@@ -7,10 +7,10 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject, DestroyRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, DestroyRef, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { activities } from '../activities';
@@ -19,6 +19,7 @@ import { DashboardEngineComponent } from 'app/analytics/dashboard-engine/dashboa
 import { GLOBAL_ANALYTICS_DASHBOARD } from 'app/analytics/global-dashboard.config';
 import { MatTab, MatTabContent, MatTabGroup } from '@angular/material/tabs';
 import { OnboardingBoardComponent } from './onboarding-board/onboarding-board.component';
+import { OperationsDashboardComponent } from './operations-dashboard/operations-dashboard.component';
 import { CommercialPanelComponent } from './commercial-panel/commercial-panel.component';
 import { OriginationDashboardComponent } from './origination-dashboard/origination-dashboard.component';
 import { TranslateService } from '@ngx-translate/core';
@@ -39,12 +40,14 @@ import { TranslateService } from '@ngx-translate/core';
     MatTabGroup,
     OnboardingBoardComponent,
     CommercialPanelComponent,
-    OriginationDashboardComponent
+    OriginationDashboardComponent,
+    OperationsDashboardComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DashboardComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private destroyRef = inject(DestroyRef);
   private translateService = inject(TranslateService);
 
@@ -63,16 +66,45 @@ export class DashboardComponent implements OnInit {
   /** Client group options */
   clientGroups: any[] = [];
 
+  /** Index of the Operations tab, opened by `?operationsTask=` links from the boards. */
+  readonly operationsTab = 3;
+  /** Selected tab. Analytics stays the landing view. */
+  readonly selectedTab = signal(0);
+  /** Whether the URL still carries an `?operationsTask=` link. */
+  private taskLinked = false;
+
   constructor() {
-    this.route.data.subscribe((data: { offices: any[]; products?: any[]; clientGroups?: any[] }) => {
-      this.offices = data.offices || [];
-      this.products = data.products || [];
-      this.clientGroups = data.clientGroups || [];
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      this.taskLinked = params.has('operationsTask');
+      if (this.taskLinked) this.selectedTab.set(this.operationsTab);
     });
+    this.route.data
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((data: { offices: any[]; products?: any[]; clientGroups?: any[] }) => {
+        this.offices = data.offices || [];
+        this.products = data.products || [];
+        this.clientGroups = data.clientGroups || [];
+      });
   }
 
   ngOnInit() {
     this.setFilteredActivities();
+  }
+
+  /**
+   * Selects a tab. Leaving Operations clears the task link, so reopening the same link is a new navigation.
+   * @param {number} index Selected tab index.
+   */
+  selectTab(index: number): void {
+    this.selectedTab.set(index);
+    if (index === this.operationsTab || !this.taskLinked) return;
+    this.taskLinked = false;
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { operationsTask: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
   }
 
   /**

@@ -8,7 +8,8 @@
 
 /** Angular Imports */
 import { Injectable, Injector, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
+import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 
 /** rxjs Imports */
 import { map, Observable, tap } from 'rxjs';
@@ -196,9 +197,13 @@ export class TasksService {
    * Get Credit Applications Data.
    * @param {any} searchData Credit applications search and paging parameters.
    */
-  getCreditApplications(searchData?: any): Observable<any> {
+  getCreditApplications(searchData?: any, handleErrorsLocally = false): Observable<any> {
     return this.http
-      .get('/v2/credit-applications', { params: this.buildHttpParams(searchData), responseType: 'text' })
+      .get('/v2/credit-applications', {
+        params: this.buildHttpParams(searchData),
+        context: this.errorContext(handleErrorsLocally),
+        responseType: 'text'
+      })
       .pipe(map((text) => parseExactJson(text, ['amount'])));
   }
 
@@ -206,8 +211,19 @@ export class TasksService {
    * Get enrollment status cases.
    * @param {EnrollmentCasesSearchParams} searchData Enrollment case search and paging parameters.
    */
-  getEnrollmentCases(searchData: EnrollmentCasesSearchParams): Observable<EnrollmentCasesResponse> {
-    return this.http.get<EnrollmentCasesResponse>('/v2/onboarding/cases', { params: this.buildHttpParams(searchData) });
+  getEnrollmentCases(
+    searchData: EnrollmentCasesSearchParams,
+    handleErrorsLocally = false
+  ): Observable<EnrollmentCasesResponse> {
+    return this.http.get<EnrollmentCasesResponse>('/v2/onboarding/cases', {
+      params: this.buildHttpParams(searchData),
+      context: this.errorContext(handleErrorsLocally)
+    });
+  }
+
+  /** Callers that render their own error state skip the global alert (e.g. a 404 when the plugin is absent). */
+  private errorContext(handleErrorsLocally: boolean): HttpContext {
+    return new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorsLocally);
   }
 
   /**
