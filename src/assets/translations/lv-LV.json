@@ -7523,7 +7523,7 @@
       "global": "Globālais naudas skaits",
       "deposit-in-transit": "Depozīts tranzītā",
       "bank-deposit": "Bankas depozīts",
-      "history": "Darījumu vēsture",
+      "history": "Skaidras naudas operāciju vēsture",
       "holdings": "Skaidra nauda"
     },
     "actions": {
@@ -9898,5 +9898,275 @@
     "copyFailed": "Neizdevās nokopēt auditu.",
     "exported": "JSON eksports pabeigts.",
     "exportFailed": "Neizdevās izveidot JSON eksportu."
+  },
+  "baseTellerWorkspace": {
+    "movement": {
+      "operationCountOne": "{{count}} operācija",
+      "title": "Šodienas naudas plūsma",
+      "inflows": "Ieņēmumi",
+      "outflows": "Izmaksas",
+      "operationCount": "{{count}} operācijas",
+      "barLabel": "Ieņēmumi veido {{percent}}% no šodienas skaidras naudas plūsmas",
+      "openingFunds": "Sākuma līdzekļi",
+      "settlements": "Norēķini un iemaksas",
+      "expected": "Paredzamā skaidrā nauda",
+      "difference": "Starpība: {{amount}}",
+      "balanced": "Skaidrā nauda kasē atbilst paredzamajai summai",
+      "incomplete": "Saskaņošanas dati ir nepilnīgi.",
+      "empty": "Šodien nav reģistrētas skaidras naudas kustības.",
+      "reviewInClosing": "Pārskatīt kases slēgšanā",
+      "closingDifference": "Slēgšanas starpība: {{amount}} ({{type}})",
+      "closingBalanced": "Kases slēgšanā starpības nebija",
+      "closingUnknown": "Slēgšanas starpība nav pieejama"
+    },
+    "session": {
+      "region": "Kases sesija",
+      "defaultTitle": "Kases atvilktne",
+      "tellerWindow": "Kases lodziņš",
+      "cashier": "Kasieris",
+      "badge": {
+        "open": "Atvērta",
+        "openSince": "Atvērta kopš {{time}}",
+        "notOpened": "Kase slēgta",
+        "completed": "Slēgšana pabeigta",
+        "unknown": "Statuss nav pieejams"
+      },
+      "hint": {
+        "notOpened": "Kase šodienas darba dienai nav atvērta.",
+        "completed": "Šodienas kases slēgšana jau ir pabeigta."
+      },
+      "cashOnHand": "Skaidrā nauda kasē",
+      "noCash": "Skaidrā nauda nav reģistrēta",
+      "operationsToday": "Šodienas operācijas",
+      "lastCount": "Pēdējā naudas skaitīšana",
+      "limitUsage": "{{percent}}% no {{limit}} limita",
+      "limitMissing": "Skaidras naudas limits nav konfigurēts",
+      "limitInvalid": "Skaidras naudas limita konfigurācija nav derīga",
+      "currency": "Valūta",
+      "quickCount": "Ātrā naudas skaitīšana",
+      "openRegister": "Atvērt kasi",
+      "closeRegister": "Slēgt kasi"
+    },
+    "states": {
+      "loading": "Ielādē jūsu kasi…",
+      "noStaff": {
+        "title": "Jūsu lietotājs nav saistīts ar darbinieku",
+        "text": "Kases sesijai nepieciešams darbinieks, kas norīkots par kasieri. Lūdziet administratoram sasaistīt jūsu lietotāju."
+      },
+      "noAssignment": {
+        "title": "Kases lodziņš nav piešķirts",
+        "text": "Šodienas darba dienai jūs neesat norīkots par kasieri nevienā kases lodziņā."
+      },
+      "forbidden": {
+        "title": "Sesijas informācija jums nav pieejama",
+        "text": "Jūsu loma nevar lasīt kases lodziņus. Operācijas, kuras varat izmantot, joprojām ir norādītas zemāk."
+      },
+      "unavailable": {
+        "title": "Sesijas informācija nav pieejama",
+        "text": "Neizdevās ielādēt kases lodziņus. Mēģiniet vēlreiz pēc brīža."
+      },
+      "retry": "Mēģināt vēlreiz",
+      "select": {
+        "title": "Izvēlieties savu kases lodziņu",
+        "text": "Šodien esat norīkots vairāk nekā vienā kases lodziņā. Izvēlieties to, kurā strādājat."
+      }
+    },
+    "common": {
+      "unavailable": "Nav pieejams",
+      "loading": "Ielādē…",
+      "failed": "Šo informāciju neizdevās ielādēt.",
+      "forbidden": "Šī informācija jūsu lomai nav pieejama.",
+      "noSession": "Pieejams, kad jums būs piešķirts kases lodziņš."
+    },
+    "search": {
+      "label": "Meklēt operācijas",
+      "placeholder": "Meklējiet operāciju, piemēram, “iemaksa” vai “valūta”",
+      "clear": "Notīrīt meklēšanu",
+      "results": "Meklēšanas rezultāti",
+      "resultCount": "Atrastas operācijas: {{count}}",
+      "empty": "Neviena operācija neatbilst “{{query}}”."
+    },
+    "frequent": {
+      "title": "Visbiežāk lietotās",
+      "hint": "Īsinājumtaustiņi F2–F5",
+      "shortcut": "Īsinājumtaustiņš {{key}}"
+    },
+    "categories": {
+      "customer": {
+        "title": "Klientu operācijas",
+        "description": "Klientiem sniegtie finanšu pakalpojumi"
+      },
+      "cashDrawer": {
+        "title": "Kases atvilktne",
+        "description": "Skaidras naudas kustība un krājumi"
+      },
+      "vaultBanks": {
+        "title": "Glabātava un bankas",
+        "description": "Pārskaitījumi, kas saistīti ar glabātavas un bankas atlikumiem"
+      },
+      "consultations": {
+        "title": "Apskate un labojumi",
+        "description": "Vēsture un labojumi"
+      },
+      "closings": {
+        "title": "Slēgšanas",
+        "description": "Maiņas un dienas beigu procesi"
+      }
+    },
+    "availability": {
+      "openRegister": "Lai turpinātu, atveriet kasi",
+      "registerClosed": "Kase šodien jau ir slēgta"
+    },
+    "closings": {
+      "start": "Sākt"
+    },
+    "alert": {
+      "near": {
+        "title": "Tuvu skaidras naudas limitam",
+        "text": "Nosūtiet pārpalikumu uz glabātavu, lai nepārsniegtu {{limit}}."
+      },
+      "exceeded": {
+        "title": "Skaidras naudas limits pārsniegts",
+        "text": "Skaidrā nauda kasē pārsniedz {{limit}} limitu. Nosūtiet pārpalikumu uz glabātavu."
+      },
+      "depositVault": "Iemaksāt glabātavā"
+    },
+    "recent": {
+      "title": "Pēdējās operācijas",
+      "viewHistory": "Skatīt vēsturi",
+      "empty": "Šodien nav reģistrētu operāciju."
+    },
+    "closingDialog": {
+      "title": "Sākt: {{workflow}}?",
+      "consequence": "Tiks atvērts saskaņošanas process. Tas ir nozīmīgs process: atlikumi tiek saskaitīti un kase tiek norēķināta.",
+      "supervisor": "Dienas beigu slēgšanai joprojām nepieciešams vadītāja apstiprinājums.",
+      "noAutoClose": "Šajā lapā nekas netiek slēgts. Pati slēgšana tiek apstiprināta nākamajos ekrānos.",
+      "continue": "Turpināt"
+    },
+    "operationTypes": {
+      "SAVINGS_DEPOSIT": "Krājkonta iemaksa",
+      "CASH_WITHDRAWAL": "Izņemšana",
+      "PAY_SERVICE": "Pakalpojuma maksājums",
+      "PAY_CREDIT": "Aizdevuma maksājums",
+      "OPEN_SAVINGS_ACCOUNT": "Krājkonta atvēršana",
+      "RETURNED_CHECK_PAYMENT": "Atgriezta čeka apmaksa",
+      "ALLOCATE_CASH": "Skaidras naudas piešķiršana",
+      "CASH_ALLOCATION": "Skaidras naudas piešķiršana",
+      "CASH_SETTLEMENT": "Skaidras naudas norēķins",
+      "CASH_IN": "Skaidras naudas iemaksa",
+      "CASH_OUT": "Skaidras naudas izmaksa",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Pārskaitījums starp kasieriem",
+      "CASH_DRAWER_PICKUP": "Kases līdzekļu savākšana",
+      "ACCOUNT_TRANSFER": "Pārskaitījums starp kontiem",
+      "CASH_EXCHANGE": "Skaidras naudas maiņa",
+      "CLOSE_CASHIER": "Kases slēgšana",
+      "DEPOSIT_IN_TRANSIT": "Depozīts tranzītā",
+      "BANK_DEPOSIT": "Bankas depozīts",
+      "REVERSE_TRANSACTION": "Darījuma atcelšana",
+      "CASHIER_TRANSACTION": "Kasiera darījums"
+    },
+    "operations": {
+      "cashOperationHistory": {
+        "title": "Skaidras naudas operāciju vēsture",
+        "description": "Reģistrētie bankas depozīti un depozīti tranzītā",
+        "terms": "vēsture, bankas depozīti, tranzītā, skaidras naudas operācijas"
+      },
+      "foreignCurrency": {
+        "description": "Ārvalstu valūtas kursu un summu priekšskatījums tikai lasīšanai",
+        "terms": "valūta, ārvalstu valūta, valūtas kurss, dolārs, eiro, forex"
+      },
+      "cashTransfers": {
+        "description": "Nosūtīt vai saņemt skaidru naudu no cita kasiera",
+        "terms": "pārskaitījums starp kasieriem, nosūtīt naudu, saņemt naudu, atvilktne, kasieris"
+      },
+      "accountTransfers": {
+        "description": "Pārvietot atlikumu starp klienta kontiem",
+        "terms": "pārskaitījums, pārvietot atlikumu, starp kontiem, pārvedums"
+      },
+      "cashPickup": {
+        "description": "Izņemt skaidras naudas pārpalikumu no atvilktnes",
+        "terms": "izņemšana, savākšana, pārpalikums, lieka nauda, izņemt naudu"
+      },
+      "endOfDayClosing": {
+        "description": "Filiāles slēgšana, nepieciešams vadītājs",
+        "terms": "dienas beigas, slēgt dienu, filiāles slēgšana, vadītājs"
+      },
+      "cashExchange": {
+        "description": "Mainīt banknotes un monētas",
+        "terms": "maiņa, nominālvērtības, banknotes, monētas, sīknauda"
+      },
+      "catalogUpdates": {
+        "description": "Pakalpojumi, valūtas un nominālvērtības",
+        "terms": "katalogs, atjaunināšana, sinhronizēt, sinhronizācija, pakalpojumi"
+      },
+      "cashAllocation": {
+        "description": "Saņemt dienas sākuma līdzekļus",
+        "terms": "atvērt atvilktni, atvēršana, finansēšana, nodrošināšana, sākuma līdzekļi, piešķiršana"
+      },
+      "cashInventory": {
+        "description": "Pieejamās banknotes un monētas",
+        "terms": "krājumi, inventārs, banknotes, monētas, uzraudzība"
+      },
+      "savingsOpening": {
+        "description": "Atvērt kontu ar sākotnējo iemaksu",
+        "terms": "atvērt kontu, jauns konts, uzkrājumi, atvēršana"
+      },
+      "savingsDeposit": {
+        "description": "Iemaksāt skaidru naudu vai čekus krājkontā",
+        "terms": "iemaksa, iemaksāt, kredīts, papildināt, uzkrājumi"
+      },
+      "returnedCheck": {
+        "description": "Segt noraidītu čeku",
+        "terms": "noraidīts čeks, atgriezts čeks, noraidīts, čeks"
+      },
+      "loanPayment": {
+        "description": "Iekasēt aizdevuma maksājumu",
+        "terms": "aizdevums, kredīts, maksājums, iemaksa, atmaksa"
+      },
+      "cashRegisterClosing": {
+        "description": "Saskaņojiet atvilktni maiņas beigās",
+        "terms": "slēgt kasi, slēgt atvilktni, saskaņošana, maiņas beigas, naudas skaitīšana"
+      },
+      "globalCashCount": {
+        "description": "Visu filiāles atvilktņu skaitīšana",
+        "terms": "kopējā skaitīšana, naudas skaitīšana, visas atvilktnes, filiāles skaitīšana"
+      },
+      "depositInTransit": {
+        "description": "Skaidrā nauda ceļā uz banku",
+        "terms": "tranzītā, sūtījums, kurjers, inkasācija, transports"
+      },
+      "bankDeposit": {
+        "description": "Reģistrēt bankā veiktu iemaksu",
+        "terms": "banka, bankas depozīts, iemaksas kvīts"
+      },
+      "cashOnHand": {
+        "description": "Pašreizējais skaidras naudas atlikums pa valūtām",
+        "terms": "skaidrā nauda, atlikums, kasē, turējumi, atvilktnes atlikums"
+      },
+      "transactionHistory": {
+        "description": "Visas jūsu atvilktnes operācijas",
+        "terms": "vēsture, kustības, darījumi, operācijas, meklēšana"
+      },
+      "transactionReversal": {
+        "description": "Atcelt operāciju ar apstiprinājumu",
+        "terms": "atcelt, anulēt, atsaukt, labojums, atcelšana"
+      },
+      "servicePayment": {
+        "description": "Apmaksāt klientu rēķinus un pakalpojumus",
+        "terms": "rēķins, komunālie, pakalpojums, maksājums, faktūra"
+      },
+      "vaultDeposit": {
+        "description": "Nosūtīt skaidru naudu uz glabātavu",
+        "terms": "glabātava, iemaksa glabātavā, pārpalikums, seifs"
+      },
+      "vaultHistory": {
+        "description": "Reģistrētie iemaksas glabātavā mēģinājumi (nav grāmatoti)",
+        "terms": "glabātavas vēsture, iemaksas glabātavā, vēsture"
+      },
+      "withdrawal": {
+        "description": "Izsniegt klientam skaidru naudu vai čekus",
+        "terms": "izņemt, izņemšana, izmaksa, čeks"
+      }
+    }
   }
 }
