@@ -25,4 +25,6 @@ export interface Credentials {
   username: string;
   shouldRenewPassword: boolean;
   rememberMe?: boolean;
+  /** Identifies one sign-in. It stays the same across token refreshes and changes on every new login. */
+  sessionId?: string;
 }

@@ -372,7 +372,7 @@ test('reports a missing permission only for the Fineract authorization failure',
   await expect(page.locator('mifosx-cash-inventory .empty-state')).toHaveCount(0);
 });
 
-test('shows an expired session on the screen and keeps the global session alert for other requests', async ({
+test('shows an expired session on the screen and ends the session when other requests are rejected', async ({
   page
 }) => {
   inventoryFailure = { status: 401, body: {} };
@@ -381,13 +381,15 @@ test('shows an expired session on the screen and keeps the global session alert 
   expect(await shownAlerts(page)).toEqual([]);
   await expect(message(page).getByRole('button', { name: 'Retry' })).toHaveCount(0);
 
-  // The filter options still go through the application's global error handler.
+  // The filter options go through the application's global error handler, which ends the
+  // rejected session and sends the user to the login page with this screen as the return URL.
   contextFailure = { status: 401, body: {} };
   await page.reload();
+  await expect(page).toHaveURL(/#\/login\?returnUrl=%2Forganization%2Fbase-teller%2Fcash-inventory/);
   await expect
     .poll(() => shownAlerts(page))
-    .toContainEqual(expect.stringContaining('Your session has expired. Please log in again.'));
-  await expect(message(page)).toHaveText('Your session has expired. Please log in again.');
+    .toEqual([expect.stringContaining('Your session has expired. Please log in again.')]);
+  expect(await page.evaluate(() => sessionStorage.getItem('mifosXCredentials'))).toBeNull();
 });
 
 test('offers a retry after a server failure and then shows the inventory', async ({ page }) => {
