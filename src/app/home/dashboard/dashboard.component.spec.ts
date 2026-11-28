@@ -9,15 +9,16 @@
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Component, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslateModule } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { TasksService } from 'app/tasks/tasks.service';
 import { DashboardComponent } from './dashboard.component';
 import { DashboardEngineComponent } from 'app/analytics/dashboard-engine/dashboard-engine.component';
+import { OperationsDashboardComponent } from './operations-dashboard/operations-dashboard.component';
 import { environment } from 'environments/environment';
 
 @Component({
@@ -32,11 +33,16 @@ class DashboardEngineStubComponent {
   @Input() clientGroups: any[];
 }
 
+@Component({ selector: 'mifosx-operations-dashboard', standalone: true, template: '' })
+class OperationsStubComponent {}
+
 describe('DashboardComponent', () => {
   let fixture: ComponentFixture<DashboardComponent>;
+  let queryParams: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   const rbacEnabled = environment.productionModeEnableRBAC;
 
   beforeEach(async () => {
+    queryParams = new BehaviorSubject(convertToParamMap({}));
     await TestBed.configureTestingModule({
       imports: [
         DashboardComponent,
@@ -45,7 +51,13 @@ describe('DashboardComponent', () => {
       ],
       providers: [
         provideNoopAnimations(),
-        { provide: ActivatedRoute, useValue: { data: of({ offices: [], products: [], clientGroups: [] }) } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({ offices: [], products: [], clientGroups: [] }),
+            queryParamMap: queryParams
+          }
+        },
         {
           provide: AuthenticationService,
           useValue: { getCredentials: () => ({ permissions: [] as string[] }) }
@@ -61,8 +73,14 @@ describe('DashboardComponent', () => {
       ]
     })
       .overrideComponent(DashboardComponent, {
-        remove: { imports: [DashboardEngineComponent] },
-        add: { imports: [DashboardEngineStubComponent] }
+        remove: { imports: [
+            DashboardEngineComponent,
+            OperationsDashboardComponent
+          ] },
+        add: { imports: [
+            DashboardEngineStubComponent,
+            OperationsStubComponent
+          ] }
       })
       .compileComponents();
 
@@ -74,7 +92,7 @@ describe('DashboardComponent', () => {
     environment.productionModeEnableRBAC = rbacEnabled;
   });
 
-  it('shows all three tabs even when the user has no onboarding read permissions', () => {
+  it('shows all dashboard tabs even when the user has no onboarding read permissions', () => {
     environment.productionModeEnableRBAC = true;
     const tabLabels = Array.from(fixture.nativeElement.querySelectorAll('[role="tab"]')).map((tab: HTMLElement) =>
       tab.textContent?.trim()
@@ -83,30 +101,50 @@ describe('DashboardComponent', () => {
     expect(tabLabels).toEqual([
       'labels.heading.Dashboard',
       'labels.heading.Onboarding Board',
-      'commercialPipeline.tab'
+      'commercialPipeline.tab',
+      'operations.title'
     ]);
   });
 
-  it('selects Dashboard by default and lazily shows the Onboarding Board when selected', () => {
+  /** Selecting a tab updates the bound signal after the click, so settle a second change-detection pass. */
+  async function selectTab(index: number) {
+    fixture.nativeElement.querySelectorAll('[role="tab"]')[index].click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  it('keeps analytics as the landing view and does not load Operations until it is selected', async () => {
     const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]');
 
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
     expect(fixture.nativeElement.querySelector('mifosx-analytics-dashboard')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('mifosx-operations-dashboard')).toBeNull();
     expect(fixture.nativeElement.querySelector('mifosx-onboarding-board')).toBeNull();
 
-    tabs[1].click();
-    fixture.detectChanges();
-
+    await selectTab(1);
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
     expect(fixture.nativeElement.querySelector('mifosx-onboarding-board')).toBeTruthy();
+
+    await selectTab(3);
+    expect(tabs[3].getAttribute('aria-selected')).toBe('true');
+    expect(fixture.nativeElement.querySelector('mifosx-operations-dashboard')).toBeTruthy();
   });
 
-  it('restores the existing dashboard content when switching back', () => {
+  it('opens the Operations tab for a task link from a board', async () => {
+    queryParams.next(convertToParamMap({ operationsTask: 'loan:1:approval' }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('[role="tab"]')[3].getAttribute('aria-selected')).toBe('true');
+    expect(fixture.nativeElement.querySelector('mifosx-operations-dashboard')).toBeTruthy();
+  });
+
+  it('restores the existing dashboard content when switching back', async () => {
     const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]');
-    tabs[1].click();
-    fixture.detectChanges();
-    tabs[0].click();
-    fixture.detectChanges();
+    await selectTab(1);
+    await selectTab(0);
 
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
     expect(fixture.nativeElement.querySelector('mifosx-analytics-dashboard')).toBeTruthy();

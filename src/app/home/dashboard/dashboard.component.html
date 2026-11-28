@@ -7,7 +7,11 @@
 -->
 
 <div class="container">
-  <mat-tab-group animationDuration="0ms">
+  <mat-tab-group
+    animationDuration="0ms"
+    [selectedIndex]="selectedTab()"
+    (selectedIndexChange)="selectedTab.set($event)"
+  >
     <mat-tab label="{{ 'labels.heading.Dashboard' | translate }}">
       <div class="dashboard-layout">
         <mifosx-analytics-dashboard
@@ -26,6 +30,11 @@
     <mat-tab label="{{ 'commercialPipeline.tab' | translate }}">
       <ng-template matTabContent>
         <mifosx-commercial-panel [offices]="offices"></mifosx-commercial-panel>
+      </ng-template>
+    </mat-tab>
+    <mat-tab label="{{ 'operations.title' | translate }}">
+      <ng-template matTabContent>
+        <mifosx-operations-dashboard></mifosx-operations-dashboard>
       </ng-template>
     </mat-tab>
   </mat-tab-group>

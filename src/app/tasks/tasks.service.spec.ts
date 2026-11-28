@@ -12,6 +12,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { CheckerInboxCountService } from './checker-inbox-count.service';
 import { TasksService } from './tasks.service';
+import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 import { serializeMakerCheckerDate } from './checker-inbox-and-tasks-tabs/checker-inbox/maker-checker-date-serializer';
 
 describe('TasksService maker-checker search', () => {
@@ -159,6 +160,25 @@ describe('TasksService maker-checker search', () => {
     );
     expect(response.pageItems[0].amount).toBe('90071992547409.91');
     expect(response.pageItems[0].accountNo).toBe('0000042');
+  });
+
+  it('lets callers with inline error states skip the global error alert', () => {
+    service.getCreditApplications({ limit: 1 }).subscribe();
+    service.getCreditApplications({ limit: 1 }, true).subscribe();
+    service.getEnrollmentCases({ view: 'enrollment' }).subscribe();
+    service.getEnrollmentCases({ view: 'enrollment' }, true).subscribe();
+    const credit = httpMock.match((req) => req.url === '/v2/credit-applications');
+    const enrollment = httpMock.match((req) => req.url === '/v2/onboarding/cases');
+    expect(credit.map((req) => req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY))).toEqual([
+      false,
+      true
+    ]);
+    expect(enrollment.map((req) => req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY))).toEqual([
+      false,
+      true
+    ]);
+    credit.forEach((req) => req.flush('{"totalFilteredRecords":0,"pageItems":[]}'));
+    enrollment.forEach((req) => req.flush({ totalFilteredRecords: 0, pageItems: [] }));
   });
 
   it('requests credit applications with only populated server-side parameters', () => {
