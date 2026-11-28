@@ -437,7 +437,9 @@
       "unauthorized": "Veuillez vous connecter pour consulter le statut d’octroi du crédit.",
       "forbidden": "Vous n’avez pas l’autorisation de consulter ce statut d’octroi du crédit.",
       "notFound": "La demande de crédit ou son tableau d’octroi est introuvable.",
-      "generic": "Impossible de charger le statut d’octroi du crédit. Veuillez réessayer."
+      "generic": "Impossible de charger le statut d’octroi du crédit. Veuillez réessayer.",
+      "invalid": "Le serveur a renvoyé un tableau d'octroi qui n'a pas pu être vérifié.",
+      "network": "Le serveur est injoignable. Vérifiez votre connexion et réessayez."
     },
     "stages": {
       "ONBOARDING": "Intégration",
@@ -459,7 +461,8 @@
       "FAILED": "Échec",
       "CANCELLED": "Annulé",
       "WITHDRAWN": "Retiré",
-      "WRITTEN_OFF": "Passé en perte"
+      "WRITTEN_OFF": "Passé en perte",
+      "UNKNOWN": "Statut non reconnu"
     },
     "fields": {
       "completedOn": "Terminé le",
@@ -470,8 +473,162 @@
       "transactionId": "ID de transaction",
       "amount": "Montant",
       "loanStatus": "Statut du crédit",
-      "reason": "Motif"
-    }
+      "reason": "Motif",
+      "enteredOn": "Entrée le",
+      "evidenceReference": "Référence de la preuve",
+      "evidenceSource": "Source de la preuve",
+      "lastUpdatedOn": "Dernière mise à jour",
+      "occurredOn": "Date de la preuve"
+    },
+    "actions": {
+      "account": "Détails du compte",
+      "client": "Profil du client",
+      "documents": "Documents du prêt",
+      "notes": "Notes",
+      "readOnly": "Ce tableau est en lecture seule. L'avancement de chaque étape est enregistré par les processus qui en sont responsables.",
+      "title": "Actions rapides"
+    },
+    "aging": {
+      "businessDate": "Date métier",
+      "days": "{{days}} jours calendaires",
+      "noCurrent": "Toutes les étapes sont déclarées terminées ; aucune ancienneté n'est mesurée.",
+      "source": "Preuve d'entrée",
+      "sources": {
+        "OTHER": "Autre source enregistrée",
+        "PRIOR_STAGE_COMPLETION": "Fin de l'étape précédente",
+        "PROSPECT_REGISTRATION": "Enregistrement du prospect",
+        "STAGE_EVENT": "Événement d'étape",
+        "STAGE_REOPENED": "Étape rouverte"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "Sans objet",
+        "ON_TIME": "Dans les délais",
+        "STALLED": "Bloqué",
+        "UNKNOWN": "Ancienneté inconnue"
+      },
+      "threshold": "Considéré comme bloqué après plus de {{days}} jours calendaires, mesurés jusqu'à la date métier.",
+      "title": "Temps dans l'étape actuelle",
+      "unavailable": "L'ancienneté de l'étape n'est pas disponible sur ce serveur.",
+      "unknownDays": "Inconnu",
+      "unknownNote": "La preuve d'entrée dans l'étape est absente ou invalide ; le temps passé dans l'étape ne peut pas être déterminé."
+    },
+    "dashboard": {
+      "description": "Demandes de crédit actives de votre hiérarchie d'agences, par étape d'octroi actuelle.",
+      "distribution": {
+        "description": "Prospects (clients distincts) par étape actuelle, les prospects bloqués étant mis en évidence.",
+        "eventsOnly": "Nécessite des événements d'étape publiés ; zéro peut signifier qu'aucun événement n'a été publié.",
+        "prospects": "Prospects",
+        "stalled": "Bloqués",
+        "summary": "{{prospects}} prospects · {{stalled}} bloqués",
+        "title": "Répartition par étape",
+        "unknownAging": "{{count}} à ancienneté inconnue"
+      },
+      "empty": "Aucune demande de crédit active ne correspond à ces filtres.",
+      "errors": {
+        "forbidden": "Vous n'avez pas l'autorisation de consulter le tableau de bord d'octroi.",
+        "generic": "Impossible de charger le tableau de bord d'octroi. Veuillez réessayer.",
+        "invalid": "Le serveur a renvoyé une réponse de tableau de bord qui n'a pas pu être vérifiée.",
+        "network": "Le serveur est injoignable. Vérifiez votre connexion et réessayez.",
+        "unauthorized": "Veuillez vous connecter pour consulter le tableau de bord d'octroi.",
+        "unsupported": "Ce serveur ne fournit pas le tableau de bord d'octroi. Mettez à jour le plugin d'épargne pour l'activer.",
+        "validation": "Le serveur a rejeté les filtres sélectionnés."
+      },
+      "filters": {
+        "allOffices": "Toutes les agences autorisées",
+        "allProducts": "Tous les produits",
+        "office": "Agence",
+        "product": "Produit de prêt",
+        "reset": "Réinitialiser les filtres"
+      },
+      "kpis": {
+        "activeProspects": "Prospects actifs",
+        "applications": "{{count}} demandes",
+        "progressRate": "Taux de progression",
+        "progressRateNote": "La formule métier de ce taux n'a pas encore été définie.",
+        "prospectNote": "Les prospects sont des clients distincts ; un client peut avoir plusieurs demandes.",
+        "scoring": "En notation paramétrique",
+        "stalled": "Bloqués depuis plus de {{days}} jours",
+        "unknownAging": "{{count}} demandes à ancienneté inconnue ne sont pas comptées comme dans les délais."
+      },
+      "loading": "Chargement du tableau de bord d'octroi...",
+      "scoringBreakdown": {
+        "title": "Détail de la notation paramétrique",
+        "unavailable": "Le serveur ne fournit pas de totaux par composante de notation. Ouvrez une demande pour consulter ses composantes."
+      },
+      "stalled": {
+        "application": "Demande",
+        "customer": "Client",
+        "days": "Jours dans l'étape",
+        "description": "Demandes dans leur étape actuelle depuis plus de {{days}} jours calendaires, les plus anciennes d'abord.",
+        "empty": "Aucune demande n'est bloquée pour ces filtres.",
+        "noProspect": "Aucun dossier de prospect",
+        "offsetLimit": "Seules les {{max}} premières demandes bloquées peuvent être parcourues. Affinez les filtres pour voir les autres.",
+        "openApplication": "Ouvrir le statut d'octroi de la demande {{id}}",
+        "prospect": "Prospect {{id}}",
+        "status": "Statut de l'étape",
+        "title": "Demandes bloquées",
+        "unassigned": "Non attribué"
+      },
+      "tab": "Octroi",
+      "title": "Tableau de bord d'octroi"
+    },
+    "progress": {
+      "note": "Ne compte que les étapes que le serveur déclare terminées. Il ne s'agit pas du taux de progression du tableau de bord.",
+      "title": "Étapes terminées",
+      "value": "{{completed}} étapes terminées sur {{total}}"
+    },
+    "refresh": "Actualiser",
+    "refreshing": "Actualisation",
+    "requirements": {
+      "blocking": "Ces éléments doivent être complétés avant que l'étape puisse se terminer.",
+      "noModel": "Le serveur ne publie pas d'exigences pour cette étape.",
+      "none": "Aucune exigence obligatoire en attente n'est signalée pour cette étape.",
+      "title": "Exigences en attente"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "Bureau de crédit",
+        "RPC": "RPC – Registre public du commerce",
+        "RUG": "RUG – Registre des sûretés mobilières",
+        "SAT": "SAT – Administration fiscale",
+        "SYNTAGE": "Score Syntage"
+      },
+      "description": "SAT, Bureau de crédit et Score Syntage sont obligatoires. RUG et RPC sont informatifs et ne bloquent pas la progression.",
+      "missing": "Une preuve obligatoire est manquante.",
+      "optional": "Facultatif",
+      "required": "Obligatoire",
+      "statuses": {
+        "COMPLETED": "Terminé",
+        "FAILED": "Échoué",
+        "IN_PROGRESS": "En cours",
+        "PENDING": "En attente",
+        "REJECTED": "Rejeté",
+        "UNAVAILABLE": "Aucune preuve"
+      },
+      "title": "Notation paramétrique",
+      "unavailable": "Les preuves des composantes de notation ne sont pas disponibles sur ce serveur.",
+      "unknownComponent": "Composante non reconnue"
+    },
+    "staff": {
+      "none": "Aucun agent de crédit n'est attribué.",
+      "note": "L'agent de crédit Fineract attribué à cette demande.",
+      "title": "Personnel responsable",
+      "unavailable": "Le personnel responsable n'est pas disponible sur ce serveur."
+    },
+    "timeline": {
+      "completed": "{{stage}} terminée",
+      "empty": "Aucun horodatage d'étape n'a été enregistré.",
+      "entered": "Entrée en {{stage}}",
+      "note": "Construit uniquement à partir des horodatages de ce tableau. Il ne s'agit pas d'un historique d'activité complet.",
+      "title": "Horodatages d'étape enregistrés",
+      "updated": "{{stage}} mise à jour"
+    },
+    "tracker": {
+      "label": "Processus d'octroi",
+      "viewing": "Étape sélectionnée"
+    },
+    "unavailable": "Non disponible",
+    "unknownStage": "Étape non reconnue"
   },
   "acquisition": {
     "title": "Statut d’acquisition",

@@ -437,7 +437,9 @@
       "unauthorized": "Accedere per visualizzare lo stato di concessione del credito.",
       "forbidden": "Non si dispone dell’autorizzazione per visualizzare questo stato di concessione del credito.",
       "notFound": "La richiesta di credito o il relativo quadro di concessione non è stato trovato.",
-      "generic": "Impossibile caricare lo stato di concessione del credito. Riprovare."
+      "generic": "Impossibile caricare lo stato di concessione del credito. Riprovare.",
+      "invalid": "Il server ha restituito una bacheca di erogazione che non è stato possibile verificare.",
+      "network": "Impossibile raggiungere il server. Controlla la connessione e riprova."
     },
     "stages": {
       "ONBOARDING": "Onboarding",
@@ -459,7 +461,8 @@
       "FAILED": "Non riuscito",
       "CANCELLED": "Annullato",
       "WITHDRAWN": "Ritirato",
-      "WRITTEN_OFF": "Stralciato"
+      "WRITTEN_OFF": "Stralciato",
+      "UNKNOWN": "Stato non riconosciuto"
     },
     "fields": {
       "completedOn": "Completato il",
@@ -470,8 +473,162 @@
       "transactionId": "ID transazione",
       "amount": "Importo",
       "loanStatus": "Stato del credito",
-      "reason": "Motivo"
-    }
+      "reason": "Motivo",
+      "enteredOn": "Entrata il",
+      "evidenceReference": "Riferimento dell'evidenza",
+      "evidenceSource": "Fonte dell'evidenza",
+      "lastUpdatedOn": "Ultimo aggiornamento",
+      "occurredOn": "Data dell'evidenza"
+    },
+    "actions": {
+      "account": "Dettagli del conto",
+      "client": "Profilo del cliente",
+      "documents": "Documenti del prestito",
+      "notes": "Note",
+      "readOnly": "Questa bacheca è di sola lettura. L'avanzamento di ogni fase è registrato dai flussi di lavoro che ne sono responsabili.",
+      "title": "Azioni rapide"
+    },
+    "aging": {
+      "businessDate": "Data contabile",
+      "days": "{{days}} giorni di calendario",
+      "noCurrent": "Tutte le fasi risultano completate, quindi non viene misurata alcuna anzianità.",
+      "source": "Evidenza di ingresso",
+      "sources": {
+        "OTHER": "Altra fonte registrata",
+        "PRIOR_STAGE_COMPLETION": "Completamento della fase precedente",
+        "PROSPECT_REGISTRATION": "Registrazione del potenziale cliente",
+        "STAGE_EVENT": "Evento di fase",
+        "STAGE_REOPENED": "Fase riaperta"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "Non applicabile",
+        "ON_TIME": "Nei tempi",
+        "STALLED": "Bloccata",
+        "UNKNOWN": "Anzianità sconosciuta"
+      },
+      "threshold": "Considerata bloccata dopo più di {{days}} giorni di calendario, misurati fino alla data contabile.",
+      "title": "Tempo nella fase attuale",
+      "unavailable": "L'anzianità della fase non è disponibile su questo server.",
+      "unknownDays": "Sconosciuto",
+      "unknownNote": "L'evidenza di ingresso nella fase è mancante o non valida, quindi non è possibile determinare il tempo nella fase."
+    },
+    "dashboard": {
+      "description": "Richieste di credito attive nella tua gerarchia di filiali, per fase di erogazione attuale.",
+      "distribution": {
+        "description": "Potenziali clienti (clienti distinti) per fase attuale, con quelli bloccati evidenziati.",
+        "eventsOnly": "Richiede eventi di fase pubblicati; zero può indicare che nessun evento è stato pubblicato.",
+        "prospects": "Potenziali clienti",
+        "stalled": "Bloccati",
+        "summary": "{{prospects}} potenziali clienti · {{stalled}} bloccati",
+        "title": "Distribuzione per fase",
+        "unknownAging": "{{count}} con anzianità sconosciuta"
+      },
+      "empty": "Nessuna richiesta di credito attiva corrisponde a questi filtri.",
+      "errors": {
+        "forbidden": "Non hai l'autorizzazione per visualizzare la dashboard di erogazione.",
+        "generic": "Impossibile caricare la dashboard di erogazione. Riprova.",
+        "invalid": "Il server ha restituito una risposta della dashboard che non è stato possibile verificare.",
+        "network": "Impossibile raggiungere il server. Controlla la connessione e riprova.",
+        "unauthorized": "Accedi per visualizzare la dashboard di erogazione.",
+        "unsupported": "Questo server non fornisce la dashboard di erogazione. Aggiorna il plugin dei risparmi per abilitarla.",
+        "validation": "Il server ha rifiutato i filtri selezionati."
+      },
+      "filters": {
+        "allOffices": "Tutte le filiali autorizzate",
+        "allProducts": "Tutti i prodotti",
+        "office": "Filiale",
+        "product": "Prodotto di prestito",
+        "reset": "Reimposta filtri"
+      },
+      "kpis": {
+        "activeProspects": "Potenziali clienti attivi",
+        "applications": "{{count}} richieste",
+        "progressRate": "Tasso di avanzamento",
+        "progressRateNote": "La formula aziendale per questo tasso non è ancora stata definita.",
+        "prospectNote": "I potenziali clienti sono clienti distinti; un cliente può avere più richieste.",
+        "scoring": "In valutazione parametrica",
+        "stalled": "Bloccati da più di {{days}} giorni",
+        "unknownAging": "{{count}} richieste con anzianità sconosciuta non sono conteggiate come nei tempi."
+      },
+      "loading": "Caricamento della dashboard di erogazione...",
+      "scoringBreakdown": {
+        "title": "Dettaglio della valutazione parametrica",
+        "unavailable": "Il server non fornisce totali per componente della valutazione. Apri una richiesta per esaminarne i componenti."
+      },
+      "stalled": {
+        "application": "Richiesta",
+        "customer": "Cliente",
+        "days": "Giorni nella fase",
+        "description": "Richieste nella fase attuale da più di {{days}} giorni di calendario, dalla più vecchia.",
+        "empty": "Nessuna richiesta bloccata per questi filtri.",
+        "noProspect": "Nessun record di potenziale cliente",
+        "offsetLimit": "È possibile scorrere solo le prime {{max}} richieste bloccate. Restringi i filtri per vedere le altre.",
+        "openApplication": "Apri lo stato di erogazione della richiesta {{id}}",
+        "prospect": "Potenziale cliente {{id}}",
+        "status": "Stato della fase",
+        "title": "Richieste bloccate",
+        "unassigned": "Non assegnato"
+      },
+      "tab": "Erogazione",
+      "title": "Dashboard di erogazione"
+    },
+    "progress": {
+      "note": "Conta solo le fasi che il server indica come completate. Non è il tasso di avanzamento della dashboard.",
+      "title": "Completamento delle fasi",
+      "value": "{{completed}} di {{total}} fasi completate"
+    },
+    "refresh": "Aggiorna",
+    "refreshing": "Aggiornamento in corso",
+    "requirements": {
+      "blocking": "Devono essere completati prima che la fase possa concludersi.",
+      "noModel": "Il server non pubblica requisiti per questa fase.",
+      "none": "Nessun requisito obbligatorio in sospeso è segnalato per questa fase.",
+      "title": "Requisiti in sospeso"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "Centrale rischi",
+        "RPC": "RPC – Registro pubblico del commercio",
+        "RUG": "RUG – Registro delle garanzie mobiliari",
+        "SAT": "SAT – Autorità fiscale",
+        "SYNTAGE": "Punteggio Syntage"
+      },
+      "description": "SAT, Centrale rischi e Punteggio Syntage sono obbligatori. RUG e RPC sono informativi e non bloccano l'avanzamento.",
+      "missing": "Manca un'evidenza obbligatoria.",
+      "optional": "Facoltativo",
+      "required": "Obbligatorio",
+      "statuses": {
+        "COMPLETED": "Completato",
+        "FAILED": "Non riuscito",
+        "IN_PROGRESS": "In corso",
+        "PENDING": "In sospeso",
+        "REJECTED": "Rifiutato",
+        "UNAVAILABLE": "Nessuna evidenza"
+      },
+      "title": "Valutazione parametrica",
+      "unavailable": "Le evidenze dei componenti della valutazione non sono disponibili su questo server.",
+      "unknownComponent": "Componente non riconosciuto"
+    },
+    "staff": {
+      "none": "Nessun funzionario del credito assegnato.",
+      "note": "Il funzionario del credito Fineract assegnato a questa richiesta.",
+      "title": "Personale responsabile",
+      "unavailable": "Il personale responsabile non è disponibile su questo server."
+    },
+    "timeline": {
+      "completed": "{{stage}} completata",
+      "empty": "Non sono stati registrati orari delle fasi.",
+      "entered": "Ingresso in {{stage}}",
+      "note": "Costruito solo dagli orari presenti in questa bacheca. Non è una cronologia completa delle attività.",
+      "title": "Orari delle fasi registrati",
+      "updated": "{{stage}} aggiornata"
+    },
+    "tracker": {
+      "label": "Flusso di erogazione",
+      "viewing": "Fase selezionata"
+    },
+    "unavailable": "Non disponibile",
+    "unknownStage": "Fase non riconosciuta"
   },
   "acquisition": {
     "title": "Stato di acquisizione",

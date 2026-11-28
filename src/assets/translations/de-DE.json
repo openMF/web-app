@@ -437,7 +437,9 @@
       "unauthorized": "Bitte melden Sie sich an, um den Status der Kreditvergabe anzuzeigen.",
       "forbidden": "Sie sind nicht berechtigt, diesen Status der Kreditvergabe anzuzeigen.",
       "notFound": "Der Kreditantrag oder die zugehörige Kreditvergabeseite wurde nicht gefunden.",
-      "generic": "Der Status der Kreditvergabe konnte nicht geladen werden. Bitte versuchen Sie es erneut."
+      "generic": "Der Status der Kreditvergabe konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
+      "invalid": "Der Server hat eine Vergabeübersicht geliefert, die nicht überprüft werden konnte.",
+      "network": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
     },
     "stages": {
       "ONBOARDING": "Onboarding",
@@ -459,7 +461,8 @@
       "FAILED": "Fehlgeschlagen",
       "CANCELLED": "Abgebrochen",
       "WITHDRAWN": "Zurückgezogen",
-      "WRITTEN_OFF": "Abgeschrieben"
+      "WRITTEN_OFF": "Abgeschrieben",
+      "UNKNOWN": "Unbekannter Status"
     },
     "fields": {
       "completedOn": "Abgeschlossen am",
@@ -470,8 +473,162 @@
       "transactionId": "Transaktions-ID",
       "amount": "Betrag",
       "loanStatus": "Kreditstatus",
-      "reason": "Grund"
-    }
+      "reason": "Grund",
+      "enteredOn": "Eingetreten am",
+      "evidenceReference": "Nachweisreferenz",
+      "evidenceSource": "Nachweisquelle",
+      "lastUpdatedOn": "Zuletzt aktualisiert",
+      "occurredOn": "Nachweisdatum"
+    },
+    "actions": {
+      "account": "Kontodetails",
+      "client": "Kundenprofil",
+      "documents": "Kreditdokumente",
+      "notes": "Notizen",
+      "readOnly": "Diese Übersicht ist schreibgeschützt. Der Stufenfortschritt wird von den Workflows erfasst, die für die jeweilige Stufe zuständig sind.",
+      "title": "Schnellaktionen"
+    },
+    "aging": {
+      "businessDate": "Geschäftsdatum",
+      "days": "{{days}} Kalendertage",
+      "noCurrent": "Alle Stufen sind als abgeschlossen gemeldet; es wird keine Verweildauer gemessen.",
+      "source": "Eintrittsnachweis",
+      "sources": {
+        "OTHER": "Andere erfasste Quelle",
+        "PRIOR_STAGE_COMPLETION": "Abschluss der vorherigen Stufe",
+        "PROSPECT_REGISTRATION": "Interessentenregistrierung",
+        "STAGE_EVENT": "Stufenereignis",
+        "STAGE_REOPENED": "Stufe wiedereröffnet"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "Nicht zutreffend",
+        "ON_TIME": "Im Zeitplan",
+        "STALLED": "Verzögert",
+        "UNKNOWN": "Verweildauer unbekannt"
+      },
+      "threshold": "Verzögert nach mehr als {{days}} Kalendertagen, gemessen bis zum Geschäftsdatum.",
+      "title": "Verweildauer in der aktuellen Stufe",
+      "unavailable": "Die Verweildauer ist auf diesem Server nicht verfügbar.",
+      "unknownDays": "Unbekannt",
+      "unknownNote": "Der Nachweis für den Stufeneintritt fehlt oder ist ungültig, daher kann die Verweildauer nicht bestimmt werden."
+    },
+    "dashboard": {
+      "description": "Aktive Kreditanträge in Ihrer Filialhierarchie nach aktueller Vergabestufe.",
+      "distribution": {
+        "description": "Interessenten (eindeutige Kunden) je aktueller Stufe, verzögerte Interessenten hervorgehoben.",
+        "eventsOnly": "Erfordert veröffentlichte Stufenereignisse; null kann bedeuten, dass keine Ereignisse veröffentlicht wurden.",
+        "prospects": "Interessenten",
+        "stalled": "Verzögert",
+        "summary": "{{prospects}} Interessenten · {{stalled}} verzögert",
+        "title": "Stufenverteilung",
+        "unknownAging": "{{count}} mit unbekannter Verweildauer"
+      },
+      "empty": "Keine aktiven Kreditanträge entsprechen diesen Filtern.",
+      "errors": {
+        "forbidden": "Sie haben keine Berechtigung, das Vergabe-Dashboard anzuzeigen.",
+        "generic": "Das Vergabe-Dashboard konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
+        "invalid": "Der Server hat eine Dashboard-Antwort geliefert, die nicht überprüft werden konnte.",
+        "network": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+        "unauthorized": "Bitte melden Sie sich an, um das Vergabe-Dashboard anzuzeigen.",
+        "unsupported": "Dieser Server stellt das Vergabe-Dashboard nicht bereit. Aktualisieren Sie das Savings-Plugin, um es zu aktivieren.",
+        "validation": "Der Server hat die ausgewählten Filter abgelehnt."
+      },
+      "filters": {
+        "allOffices": "Alle berechtigten Filialen",
+        "allProducts": "Alle Produkte",
+        "office": "Filiale",
+        "product": "Kreditprodukt",
+        "reset": "Filter zurücksetzen"
+      },
+      "kpis": {
+        "activeProspects": "Aktive Interessenten",
+        "applications": "{{count}} Anträge",
+        "progressRate": "Fortschrittsrate",
+        "progressRateNote": "Die fachliche Formel für diese Rate wurde noch nicht festgelegt.",
+        "prospectNote": "Interessenten sind eindeutige Kunden; ein Kunde kann mehrere Anträge haben.",
+        "scoring": "In parametrischer Bewertung",
+        "stalled": "Seit mehr als {{days}} Tagen verzögert",
+        "unknownAging": "{{count}} Anträge mit unbekannter Verweildauer werden nicht als pünktlich gezählt."
+      },
+      "loading": "Vergabe-Dashboard wird geladen...",
+      "scoringBreakdown": {
+        "title": "Aufschlüsselung der parametrischen Bewertung",
+        "unavailable": "Der Server liefert keine Summen je Bewertungskomponente. Öffnen Sie einen Antrag, um seine Bewertungskomponenten zu prüfen."
+      },
+      "stalled": {
+        "application": "Antrag",
+        "customer": "Kunde",
+        "days": "Tage in der Stufe",
+        "description": "Anträge, die seit mehr als {{days}} Kalendertagen in ihrer aktuellen Stufe sind, längste zuerst.",
+        "empty": "Für diese Filter sind keine Anträge verzögert.",
+        "noProspect": "Kein Interessentendatensatz",
+        "offsetLimit": "Nur die ersten {{max}} verzögerten Anträge können durchblättert werden. Schränken Sie die Filter ein, um die übrigen zu sehen.",
+        "openApplication": "Vergabestatus für Antrag {{id}} öffnen",
+        "prospect": "Interessent {{id}}",
+        "status": "Stufenstatus",
+        "title": "Verzögerte Anträge",
+        "unassigned": "Nicht zugewiesen"
+      },
+      "tab": "Kreditvergabe",
+      "title": "Vergabe-Dashboard"
+    },
+    "progress": {
+      "note": "Zählt nur Stufen, die der Server als abgeschlossen meldet. Dies ist nicht die Fortschrittsrate des Dashboards.",
+      "title": "Stufenabschluss",
+      "value": "{{completed}} von {{total}} Stufen abgeschlossen"
+    },
+    "refresh": "Aktualisieren",
+    "refreshing": "Wird aktualisiert",
+    "requirements": {
+      "blocking": "Diese müssen erfüllt sein, bevor die Stufe abgeschlossen werden kann.",
+      "noModel": "Der Server veröffentlicht für diese Stufe keine Anforderungen.",
+      "none": "Für diese Stufe werden keine offenen Pflichtanforderungen gemeldet.",
+      "title": "Offene Anforderungen"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "Kreditauskunftei",
+        "RPC": "RPC – Öffentliches Handelsregister",
+        "RUG": "RUG – Register für bewegliche Sicherheiten",
+        "SAT": "SAT – Steuerbehörde",
+        "SYNTAGE": "Syntage-Score"
+      },
+      "description": "SAT, Kreditauskunftei und Syntage-Score sind verpflichtend. RUG und RPC dienen der Information und blockieren den Fortschritt nicht.",
+      "missing": "Pflichtnachweis fehlt.",
+      "optional": "Optional",
+      "required": "Erforderlich",
+      "statuses": {
+        "COMPLETED": "Abgeschlossen",
+        "FAILED": "Fehlgeschlagen",
+        "IN_PROGRESS": "In Bearbeitung",
+        "PENDING": "Ausstehend",
+        "REJECTED": "Abgelehnt",
+        "UNAVAILABLE": "Kein Nachweis"
+      },
+      "title": "Parametrische Bewertung",
+      "unavailable": "Nachweise zu Bewertungskomponenten sind auf diesem Server nicht verfügbar.",
+      "unknownComponent": "Unbekannte Komponente"
+    },
+    "staff": {
+      "none": "Kein Kreditsachbearbeiter zugewiesen.",
+      "note": "Der diesem Antrag zugewiesene Fineract-Kreditsachbearbeiter.",
+      "title": "Verantwortliche Person",
+      "unavailable": "Die verantwortliche Person ist auf diesem Server nicht verfügbar."
+    },
+    "timeline": {
+      "completed": "{{stage}} abgeschlossen",
+      "empty": "Es wurden keine Stufenzeitpunkte erfasst.",
+      "entered": "{{stage}} begonnen",
+      "note": "Nur aus den Zeitstempeln dieser Übersicht erstellt. Dies ist kein vollständiger Aktivitätsverlauf.",
+      "title": "Erfasste Stufenzeitpunkte",
+      "updated": "{{stage}} aktualisiert"
+    },
+    "tracker": {
+      "label": "Vergabe-Workflow",
+      "viewing": "Ausgewählte Stufe"
+    },
+    "unavailable": "Nicht verfügbar",
+    "unknownStage": "Unbekannte Stufe"
   },
   "acquisition": {
     "title": "Akquisitionsstatus",

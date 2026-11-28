@@ -20,6 +20,7 @@ import { GLOBAL_ANALYTICS_DASHBOARD } from 'app/analytics/global-dashboard.confi
 import { MatTab, MatTabContent, MatTabGroup } from '@angular/material/tabs';
 import { OnboardingBoardComponent } from './onboarding-board/onboarding-board.component';
 import { CommercialPanelComponent } from './commercial-panel/commercial-panel.component';
+import { OriginationDashboardComponent } from './origination-dashboard/origination-dashboard.component';
 import { TranslateService } from '@ngx-translate/core';
 
 /**
@@ -37,7 +38,8 @@ import { TranslateService } from '@ngx-translate/core';
     MatTabContent,
     MatTabGroup,
     OnboardingBoardComponent,
-    CommercialPanelComponent
+    CommercialPanelComponent,
+    OriginationDashboardComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

@@ -7744,7 +7744,9 @@
       "unauthorized": "Kreditin rəsmiləşdirilməsi vəziyyətinə baxmaq üçün daxil olun.",
       "forbidden": "Kreditin rəsmiləşdirilməsi vəziyyətinə baxmaq icazəniz yoxdur.",
       "notFound": "Kredit müraciəti və ya onun rəsmiləşdirmə paneli tapılmadı.",
-      "generic": "Kreditin rəsmiləşdirilməsi vəziyyətini yükləmək mümkün olmadı. Yenidən cəhd edin."
+      "generic": "Kreditin rəsmiləşdirilməsi vəziyyətini yükləmək mümkün olmadı. Yenidən cəhd edin.",
+      "invalid": "Server yoxlanıla bilməyən verilmə lövhəsi qaytardı.",
+      "network": "Serverə qoşulmaq mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin."
     },
     "stages": {
       "ONBOARDING": "Qeydiyyata qəbul",
@@ -7766,7 +7768,8 @@
       "FAILED": "Uğursuz olub",
       "CANCELLED": "Ləğv edilib",
       "WITHDRAWN": "Geri götürülüb",
-      "WRITTEN_OFF": "Silinib"
+      "WRITTEN_OFF": "Silinib",
+      "UNKNOWN": "Tanınmayan status"
     },
     "fields": {
       "completedOn": "Tamamlanma tarixi",
@@ -7777,8 +7780,162 @@
       "transactionId": "Əməliyyat ID-si",
       "amount": "Məbləğ",
       "loanStatus": "Kreditin vəziyyəti",
-      "reason": "Səbəb"
-    }
+      "reason": "Səbəb",
+      "enteredOn": "Daxilolma tarixi",
+      "evidenceReference": "Sübut istinadı",
+      "evidenceSource": "Sübut mənbəyi",
+      "lastUpdatedOn": "Son yenilənmə",
+      "occurredOn": "Sübut tarixi"
+    },
+    "actions": {
+      "account": "Hesab təfərrüatları",
+      "client": "Müştəri profili",
+      "documents": "Kredit sənədləri",
+      "notes": "Qeydlər",
+      "readOnly": "Bu lövhə yalnız oxumaq üçündür. Hər mərhələnin irəliləyişi onu idarə edən iş axınları tərəfindən qeydə alınır.",
+      "title": "Sürətli əməliyyatlar"
+    },
+    "aging": {
+      "businessDate": "İş tarixi",
+      "days": "{{days}} təqvim günü",
+      "noCurrent": "Bütün mərhələlər tamamlanıb, ona görə də müddət ölçülmür.",
+      "source": "Daxilolma sübutu",
+      "sources": {
+        "OTHER": "Digər qeydə alınmış mənbə",
+        "PRIOR_STAGE_COMPLETION": "Əvvəlki mərhələnin tamamlanması",
+        "PROSPECT_REGISTRATION": "Potensial müştərinin qeydiyyatı",
+        "STAGE_EVENT": "Mərhələ hadisəsi",
+        "STAGE_REOPENED": "Mərhələ yenidən açılıb"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "Tətbiq olunmur",
+        "ON_TIME": "Vaxtında",
+        "STALLED": "Ləngiyib",
+        "UNKNOWN": "Müddət naməlumdur"
+      },
+      "threshold": "Təqvim üzrə {{days}} gündən çox keçdikdə ləngimiş sayılır, iş tarixinə qədər ölçülür.",
+      "title": "Cari mərhələdə keçən vaxt",
+      "unavailable": "Mərhələ müddəti bu serverdə mövcud deyil.",
+      "unknownDays": "Naməlum",
+      "unknownNote": "Mərhələyə daxilolma sübutu yoxdur və ya etibarsızdır, ona görə mərhələdə keçən vaxt müəyyən edilə bilmir."
+    },
+    "dashboard": {
+      "description": "Filial iyerarxiyanızdakı aktiv kredit müraciətləri, cari verilmə mərhələsinə görə.",
+      "distribution": {
+        "description": "Hər cari mərhələdə potensial müştərilər (fərqli müştərilər), ləngiyənlər vurğulanıb.",
+        "eventsOnly": "Dərc edilmiş mərhələ hadisələri tələb olunur; sıfır heç bir hadisənin dərc edilmədiyini göstərə bilər.",
+        "prospects": "Potensial müştərilər",
+        "stalled": "Ləngiyənlər",
+        "summary": "{{prospects}} potensial müştəri · {{stalled}} ləngiyən",
+        "title": "Mərhələ üzrə bölgü",
+        "unknownAging": "Müddəti naməlum {{count}}"
+      },
+      "empty": "Bu filtrlərə uyğun aktiv kredit müraciəti yoxdur.",
+      "errors": {
+        "forbidden": "Kredit verilmə panelinə baxmaq icazəniz yoxdur.",
+        "generic": "Kredit verilmə panelini yükləmək mümkün olmadı. Yenidən cəhd edin.",
+        "invalid": "Server yoxlanıla bilməyən panel cavabı qaytardı.",
+        "network": "Serverə qoşulmaq mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin.",
+        "unauthorized": "Kredit verilmə panelinə baxmaq üçün daxil olun.",
+        "unsupported": "Bu server kredit verilmə panelini təqdim etmir. Onu aktivləşdirmək üçün əmanət plaqinini yeniləyin.",
+        "validation": "Server seçilmiş filtrləri rədd etdi."
+      },
+      "filters": {
+        "allOffices": "Bütün icazəli filiallar",
+        "allProducts": "Bütün məhsullar",
+        "office": "Filial",
+        "product": "Kredit məhsulu",
+        "reset": "Filtrləri sıfırla"
+      },
+      "kpis": {
+        "activeProspects": "Aktiv potensial müştərilər",
+        "applications": "{{count}} müraciət",
+        "progressRate": "İrəliləyiş dərəcəsi",
+        "progressRateNote": "Bu dərəcə üçün biznes düsturu hələ müəyyən edilməyib.",
+        "prospectNote": "Potensial müştərilər fərqli müştərilərdir; bir müştərinin bir neçə müraciəti ola bilər.",
+        "scoring": "Parametrik qiymətləndirmədə",
+        "stalled": "{{days}} gündən çox ləngiyənlər",
+        "unknownAging": "Müddəti naməlum {{count}} müraciət vaxtında sayılmır."
+      },
+      "loading": "Kredit verilmə paneli yüklənir...",
+      "scoringBreakdown": {
+        "title": "Parametrik qiymətləndirmə bölgüsü",
+        "unavailable": "Server qiymətləndirmə komponentləri üzrə cəmləri təqdim etmir. Komponentlərinə baxmaq üçün müraciəti açın."
+      },
+      "stalled": {
+        "application": "Müraciət",
+        "customer": "Müştəri",
+        "days": "Mərhələdəki günlər",
+        "description": "Cari mərhələsində {{days}} təqvim günündən çox qalan müraciətlər, ən uzunu birinci.",
+        "empty": "Bu filtrlər üçün ləngiyən müraciət yoxdur.",
+        "noProspect": "Potensial müştəri qeydi yoxdur",
+        "offsetLimit": "Yalnız ilk {{max}} ləngiyən müraciəti səhifələmək olar. Qalanlarını görmək üçün filtrləri daraldın.",
+        "openApplication": "{{id}} nömrəli müraciətin verilmə statusunu açın",
+        "prospect": "Potensial müştəri {{id}}",
+        "status": "Mərhələ statusu",
+        "title": "Ləngiyən müraciətlər",
+        "unassigned": "Təyin edilməyib"
+      },
+      "tab": "Kredit verilməsi",
+      "title": "Kredit verilmə paneli"
+    },
+    "progress": {
+      "note": "Yalnız serverin tamamlanmış kimi bildirdiyi mərhələləri sayır. Bu, panelin irəliləyiş dərəcəsi deyil.",
+      "title": "Mərhələlərin tamamlanması",
+      "value": "{{total}} mərhələdən {{completed}} tamamlanıb"
+    },
+    "refresh": "Yenilə",
+    "refreshing": "Yenilənir",
+    "requirements": {
+      "blocking": "Mərhələ tamamlanmazdan əvvəl bunlar yerinə yetirilməlidir.",
+      "noModel": "Server bu mərhələ üçün tələbləri dərc etmir.",
+      "none": "Bu mərhələ üçün gözləyən məcburi tələb bildirilməyib.",
+      "title": "Gözləyən tələblər"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "Kredit Bürosu",
+        "RPC": "RPC – İctimai Kommersiya Reyestri",
+        "RUG": "RUG – Daşınan Əmlak Girovu Reyestri",
+        "SAT": "SAT – Vergi orqanı",
+        "SYNTAGE": "Syntage balı"
+      },
+      "description": "SAT, Kredit Bürosu və Syntage balı məcburidir. RUG və RPC məlumat xarakterlidir və irəliləyişi bloklamır.",
+      "missing": "Məcburi sübut çatışmır.",
+      "optional": "İstəyə bağlı",
+      "required": "Məcburi",
+      "statuses": {
+        "COMPLETED": "Tamamlanıb",
+        "FAILED": "Uğursuz",
+        "IN_PROGRESS": "İcra olunur",
+        "PENDING": "Gözləyir",
+        "REJECTED": "Rədd edilib",
+        "UNAVAILABLE": "Sübut yoxdur"
+      },
+      "title": "Parametrik qiymətləndirmə",
+      "unavailable": "Qiymətləndirmə komponentlərinin sübutları bu serverdə mövcud deyil.",
+      "unknownComponent": "Tanınmayan komponent"
+    },
+    "staff": {
+      "none": "Kredit əməkdaşı təyin edilməyib.",
+      "note": "Bu müraciətə təyin edilmiş Fineract kredit əməkdaşı.",
+      "title": "Məsul əməkdaş",
+      "unavailable": "Məsul əməkdaş bu serverdə mövcud deyil."
+    },
+    "timeline": {
+      "completed": "{{stage}} tamamlandı",
+      "empty": "Mərhələ vaxt qeydləri qeydə alınmayıb.",
+      "entered": "{{stage}} başladı",
+      "note": "Yalnız bu lövhədəki vaxt qeydlərindən qurulub. Bu, tam fəaliyyət tarixçəsi deyil.",
+      "title": "Qeydə alınmış mərhələ vaxtları",
+      "updated": "{{stage}} yeniləndi"
+    },
+    "tracker": {
+      "label": "Verilmə iş axını",
+      "viewing": "Seçilmiş mərhələ"
+    },
+    "unavailable": "Mövcud deyil",
+    "unknownStage": "Tanınmayan mərhələ"
   },
   "cashExchange": {
     "title": "Nağd pul mübadiləsi",

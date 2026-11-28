@@ -6,89 +6,275 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+/* stylelint-disable unit-allowed-list -- Fractional units keep responsive grid columns within the shell. */
+
+:host {
+  display: block;
+  min-width: 0;
+
+  --origination-surface: var(--mat-card-elevated-container-color, #fff);
+  --origination-ink: var(--mat-app-text-color, #252b33);
+  --origination-primary: var(--md-sys-color-primary, #1074b9);
+  --origination-border: color-mix(in srgb, var(--origination-ink) 16%, transparent);
+  --origination-muted: color-mix(in srgb, var(--origination-ink) 72%, var(--origination-surface));
+  --origination-success: #2e7d32;
+  --origination-pending: #b26a00;
+  --origination-danger: #c62828;
+  --origination-neutral: color-mix(in srgb, var(--origination-ink) 56%, var(--origination-surface));
+}
+
+:host-context(.dark-theme) {
+  --origination-primary: var(--brand-primary-100, #5ba2ec);
+  --origination-success: #81c784;
+  --origination-pending: #ffb74d;
+  --origination-danger: #ef9a9a;
+}
+
 .credit-origination-status {
   padding: 24px 16px;
+  color: var(--origination-ink);
+}
+
+.board-header,
+.detail-header,
+.metric-row,
+.score-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+h2 {
+  margin: 0;
+}
+
+h3 {
+  margin: 0 0 16px;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+h4 {
+  margin: 16px 0 8px;
+  font-weight: 500;
+}
+
+mat-card {
+  min-width: 0;
+  margin-top: 16px;
+  border: 1px solid var(--origination-border);
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+mat-card-content {
+  padding: 16px 24px;
 }
 
 .state-panel,
 .state-card mat-card-content {
-  align-items: center;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  align-items: center;
   justify-content: center;
   min-height: 160px;
   text-align: center;
 }
 
-.error-state mat-icon {
-  height: 32px;
-  width: 32px;
+.note,
+.eyebrow {
+  margin: 8px 0 0;
+  color: var(--origination-muted);
+  font-size: 0.875rem;
 }
 
+.unavailable-note {
+  padding: 16px;
+  border: 1px dashed var(--origination-border);
+  border-radius: 8px;
+  color: var(--origination-muted);
+}
+
+/* Tracker */
 .stage-flow {
-  display: flex;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(96px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0 0 8px;
   overflow-x: auto;
-  padding: 16px 0 24px;
+  list-style: none;
 }
 
 .stage {
-  display: flex;
-  flex: 1 0 256px;
-  min-width: 256px;
   position: relative;
+  min-width: 0;
+}
+
+.stage:not(:last-child)::after {
+  position: absolute;
+  top: 24px;
+  right: -8px;
+  left: calc(50% + 24px);
+  height: 2px;
+  background: var(--origination-border);
+  content: '';
+}
+
+.stage.co-status-completed:not(:last-child)::after {
+  background: var(--origination-success);
+}
+
+.stage-button {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 0 0 8px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+.stage-button:focus-visible {
+  outline: 2px solid var(--origination-primary);
+  outline-offset: 2px;
+}
+
+.selected-stage .stage-button {
+  border-color: var(--origination-border);
+  background: color-mix(in srgb, var(--origination-primary) 6%, transparent);
 }
 
 .stage-marker {
-  align-items: center;
-  background: var(--md-sys-color-surface-variant);
-  border-radius: 50%;
   display: flex;
-  flex: 0 0 40px;
-  height: 40px;
-  justify-content: center;
-  margin-right: 8px;
-  position: relative;
-  width: 40px;
   z-index: 1;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--origination-neutral);
+  border-radius: 50%;
+  background: var(--origination-surface);
+  font-weight: 500;
 }
 
-.connector {
-  background: var(--md-sys-color-outline-variant);
-  height: 2px;
-  left: 40px;
-  position: absolute;
-  right: -24px;
-  top: 16px;
+.co-status-completed .stage-marker {
+  border-color: var(--origination-success);
+  background: var(--origination-success);
+  color: var(--origination-surface);
 }
 
-.stage-card {
-  flex: 1;
-  margin-top: 48px;
+.current-stage .stage-marker {
+  border-color: var(--origination-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--origination-primary) 24%, transparent);
+  color: var(--origination-primary);
 }
 
-.stage-card h3 {
-  min-height: 48px;
-  margin-top: 0;
+.co-status-rejected .stage-marker,
+.co-status-blocked .stage-marker,
+.co-status-failed .stage-marker,
+.co-status-cancelled .stage-marker,
+.co-status-withdrawn .stage-marker,
+.co-status-written-off .stage-marker {
+  border-color: var(--origination-danger);
+  color: var(--origination-danger);
 }
 
-.current-stage .stage-card {
-  border: 2px solid var(--md-sys-color-primary);
+.stage-name {
+  font-size: 0.875rem;
+  font-weight: 500;
+  hyphens: auto;
 }
 
 .current-indicator {
-  align-items: center;
-  display: flex;
-  gap: 8px;
+  color: var(--origination-primary);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+/* Status chips and pills share one semantic palette. */
+mat-chip,
+.pill {
+  --status-color: var(--origination-neutral);
+
+  border: 1px solid color-mix(in srgb, var(--status-color) 48%, transparent);
+  background: color-mix(in srgb, var(--status-color) 14%, var(--origination-surface));
+  color: var(--origination-ink);
+}
+
+.pill {
+  padding: 0 8px;
+  border-radius: 16px;
+  font-size: 0.75rem;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.co-status-completed,
+.aging-on_time {
+  --status-color: var(--origination-success);
+}
+
+.co-status-current,
+.co-status-in-progress {
+  --status-color: var(--origination-primary);
+}
+
+.co-status-pending,
+.pill-required {
+  --status-color: var(--origination-pending);
+}
+
+.co-status-rejected,
+.co-status-blocked,
+.co-status-failed,
+.co-status-cancelled,
+.co-status-withdrawn,
+.co-status-written-off,
+.aging-stalled {
+  --status-color: var(--origination-danger);
+}
+
+/* A stage that has not been reached is neutral; amber is reserved for pending score evidence. */
+.stage-flow .co-status-pending,
+.stage-detail .co-status-pending,
+.stage-detail.co-status-pending {
+  --status-color: var(--origination-neutral);
+}
+
+/* Summary row */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.metric {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+dl {
+  margin: 8px 0 0;
 }
 
 dl div {
-  border-top: 1px solid var(--md-sys-color-outline-variant);
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
-  grid-template-columns: 50% 50%;
   padding: 8px 0;
+  border-top: 1px solid var(--origination-border);
 }
 
 dt {
@@ -97,53 +283,127 @@ dt {
 
 dd {
   margin: 0;
-  overflow-wrap: anywhere;
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
-.status-completed {
-  background: var(--md-sys-color-primary-container);
-  color: var(--md-sys-color-on-primary-container);
+.staff {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 
-.status-current {
-  background: var(--md-sys-color-tertiary-container);
-  color: var(--md-sys-color-on-tertiary-container);
+/* Detail row */
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
 }
 
-.status-pending {
-  background: var(--md-sys-color-surface-variant);
-  color: var(--md-sys-color-on-surface-variant);
+.stage-detail {
+  border-top: 4px solid var(--status-color, var(--origination-neutral));
 }
 
-.status-rejected,
-.status-blocked,
-.status-failed,
-.status-cancelled,
-.status-withdrawn,
-.status-written-off {
-  background: var(--md-sys-color-error-container);
-  color: var(--md-sys-color-on-error-container);
+.requirements,
+.score-list,
+.timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.requirements li {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+}
+
+.score-item {
+  padding: 16px 0;
+  border-top: 1px solid var(--origination-border);
+}
+
+.score-heading strong {
+  flex: 1;
+}
+
+.score-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--status-color, var(--origination-neutral));
+}
+
+.missing-note {
+  margin: 8px 0 0;
+  color: var(--origination-danger);
+  font-size: 0.875rem;
+}
+
+.quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.quick-actions mat-icon {
+  margin-right: 8px;
+}
+
+.timeline li {
+  display: flex;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.timeline-dot {
+  flex: 0 0 12px;
+  height: 12px;
+  margin-top: 4px;
+  border-radius: 50%;
+  background: var(--origination-primary);
+}
+
+.timeline .note {
+  display: block;
+  margin: 0;
+}
+
+@media (width <= 1279px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (width <= 959px) {
+  .summary-grid,
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Vertical tracker on narrow screens keeps all nine stages visible without horizontal scroll. */
   .stage-flow {
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr);
     overflow-x: visible;
   }
 
-  .stage {
-    flex-basis: auto;
-    min-width: 0;
-  }
-
-  .stage-card {
-    margin-top: 0;
-  }
-
-  .connector {
-    height: auto;
-    inset: 40px auto -24px 16px;
+  .stage:not(:last-child)::after {
+    inset: 48px auto -8px 24px;
     width: 2px;
+    height: auto;
+    transform: translateX(-50%);
+  }
+
+  .stage-button {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    justify-items: start;
+    padding: 0 8px 0 0;
+    text-align: left;
+  }
+
+  .stage-marker {
+    grid-row: span 3;
   }
 }
