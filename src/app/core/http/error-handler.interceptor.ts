@@ -7,13 +7,14 @@
  */
 
 /** Angular Imports */
-import { Injectable, inject } from '@angular/core';
+import { Injectable, Injector, inject } from '@angular/core';
 import {
   HttpEvent,
   HttpInterceptor,
   HttpHandler,
   HttpRequest,
   HttpErrorResponse,
+  HttpContext,
   HttpContextToken
 } from '@angular/common/http';
 
@@ -28,6 +29,8 @@ import { environment } from '../../../environments/environment';
 import { Logger } from '../logger/logger.service';
 import { AlertService } from '../alert/alert.service';
 import { TranslateService } from '@ngx-translate/core';
+import { AuthenticationService, SessionRefreshResult } from '../authentication/authentication.service';
+import { currentSessionEpoch } from '../authentication/session-epoch';
 
 /** Custom Models */
 import { financialRestrictionError } from 'app/savings/shared/financial-restriction-error';
@@ -40,6 +43,12 @@ const log = new Logger('ErrorHandlerInterceptor');
 /** Screens with complete inline error states may suppress duplicate global alerts. */
 export const HANDLE_HTTP_ERROR_LOCALLY = new HttpContextToken<boolean>(() => false);
 
+/** Marks a request already retried after a token refresh, so it is never retried twice. */
+const RETRIED_AFTER_REFRESH = new HttpContextToken<boolean>(() => false);
+
+/** Session generation a request was sent in, so a late 401 cannot end a newer session. */
+const SESSION_EPOCH = new HttpContextToken<number | null>(() => null);
+
 /**
  * Http Request interceptor to add a default error handler to requests.
  */
@@ -47,26 +56,52 @@ export const HANDLE_HTTP_ERROR_LOCALLY = new HttpContextToken<boolean>(() => fal
 export class ErrorHandlerInterceptor implements HttpInterceptor {
   private alertService = inject(AlertService);
   private translate = inject(TranslateService);
+  /**
+   * AuthenticationService sends its requests through HttpClient, which runs this
+   * interceptor, so it is looked up on first use instead of injected up front.
+   */
+  private injector = inject(Injector);
+  /** Failed refreshes already reported, so requests sharing one refresh report it once. */
+  private readonly reportedRefreshFailures = new WeakSet<SessionRefreshResult>();
   private databaseErrorCodes: string[] = [
     'error.msg.data.integrity.issue.entity.duplicated',
     'error.msg.data.integrity.issue'
   ];
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    if (request.context.get(HANDLE_HTTP_ERROR_LOCALLY)) {
-      return next.handle(request).pipe(
-        catchError((error) => {
-          if (error.status === 401 && /\/base-teller\/cash-allocations(?:[/?]|$)/.test(request.url)) {
-            this.alertService.alert({
-              type: this.translate.instant('errors.error.auth.sessionExpired.type'),
-              message: this.translate.instant('errors.error.auth.sessionExpired.message')
-            });
-          }
-          return throwError(() => error);
-        })
-      );
+    if (request.context.get(SESSION_EPOCH) === null) {
+      request = this.withContextValue(request, SESSION_EPOCH, currentSessionEpoch());
     }
-    return next.handle(request).pipe(catchError((error) => this.handleError(error, request)));
+    return next.handle(request).pipe(catchError((error) => this.routeError(error, request, next)));
+  }
+
+  /**
+   * Sends a failure to the handler that owns it: the caller for screens that render
+   * their own errors, otherwise the shared handler.
+   * @param error The failure
+   * @param request Request that failed
+   * @param next Handler, for a retry after a token refresh
+   */
+  private routeError(error: any, request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    if (request.context.get(HANDLE_HTTP_ERROR_LOCALLY)) {
+      if (error?.status === 401 && /\/base-teller\/cash-allocations(?:[/?]|$)/.test(request.url)) {
+        return this.handleSessionExpired(request, next, error);
+      }
+      return throwError(() => error);
+    }
+    return this.handleError(error, request, next);
+  }
+
+  /**
+   * Returns a copy of the request with one context value set, leaving the caller's
+   * context object untouched in case it is reused for other requests.
+   */
+  private withContextValue<T>(request: HttpRequest<any>, token: HttpContextToken<T>, value: T): HttpRequest<any> {
+    const context = new HttpContext();
+    for (const key of request.context.keys()) {
+      context.set(key as HttpContextToken<unknown>, request.context.get(key));
+    }
+    return request.clone({ context: context.set(token, value) });
   }
 
   /**
@@ -171,7 +206,102 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
     return codes.some((code) => typeof code === 'string' && code.includes('authorization.'));
   }
 
-  private handleError(response: HttpErrorResponse, request: HttpRequest<any>): Observable<HttpEvent<any>> {
+  /**
+   * Handles a request rejected because the session is no longer valid. An OAuth2/OIDC
+   * session first gets one silent token refresh, after which the request is sent again.
+   * Otherwise the session is ended: credentials are cleared and the user is sent to
+   * the login page. Requests rejected in parallel share one alert and one redirect.
+   * @param request Request that failed
+   * @param next Handler to send the request again after a refresh
+   * @param response The 401 response
+   */
+  private handleSessionExpired(
+    request: HttpRequest<any>,
+    next: HttpHandler,
+    response: HttpErrorResponse
+  ): Observable<HttpEvent<any>> {
+    const authenticationService = this.injector.get(AuthenticationService, null);
+    // A request sent by a session that has ended since is neither refreshed, resent
+    // with the current session's token, nor allowed to end the current session.
+    if (this.isFromEarlierSession(request)) {
+      return throwError(() => response);
+    }
+    if (
+      authenticationService &&
+      !request.context.get(RETRIED_AFTER_REFRESH) &&
+      authenticationService.canRefreshSession(request.url)
+    ) {
+      return from(authenticationService.refreshSession()).pipe(
+        switchMap((result) => {
+          if (result.outcome === 'stale' || this.isFromEarlierSession(request)) {
+            return throwError(() => response);
+          }
+          if (result.outcome === 'unavailable') {
+            // The token endpoint could not be reached, which says nothing about the
+            // session: keep it and report the outage once for all requests that waited.
+            if (!this.reportedRefreshFailures.has(result)) {
+              this.reportedRefreshFailures.add(result);
+              this.alertService.alert({
+                type: this.translate.instant('errors.http.serviceUnavailable.title'),
+                message: this.translate.instant('errors.http.serviceUnavailable.message')
+              });
+            }
+            return throwError(() => response);
+          }
+          if (result.outcome === 'rejected') {
+            return this.endSession(authenticationService, request, response);
+          }
+          let retry = this.withContextValue(request, RETRIED_AFTER_REFRESH, true);
+          if (retry.headers.has('Authorization')) {
+            retry = retry.clone({ setHeaders: { Authorization: `Bearer ${result.accessToken}` } });
+          }
+          // The retry's failure goes through the usual classification, so a teller
+          // authorization failure stays local and a second 401 ends the session.
+          return next.handle(retry).pipe(catchError((error) => this.routeError(error, retry, next)));
+        })
+      );
+    }
+    return this.endSession(authenticationService, request, response);
+  }
+
+  /**
+   * Whether the request was sent by a session that has ended since.
+   * @param request Request that failed
+   */
+  private isFromEarlierSession(request: HttpRequest<any>): boolean {
+    const epoch = request.context.get(SESSION_EPOCH);
+    return epoch !== null && epoch !== currentSessionEpoch();
+  }
+
+  private alertSessionExpired(): void {
+    this.alertService.alert({
+      type: this.translate.instant('errors.error.auth.sessionExpired.type'),
+      message: this.translate.instant('errors.error.auth.sessionExpired.message')
+    });
+  }
+
+  /**
+   * Ends the rejected session and shows the session-expired alert, once per session.
+   * @param authenticationService Service owning the session, if available
+   * @param request Request that failed, carrying the session it was sent in
+   * @param response The 401 response, rethrown to the caller
+   */
+  private endSession(
+    authenticationService: AuthenticationService | null,
+    request: HttpRequest<any>,
+    response: HttpErrorResponse
+  ): Observable<never> {
+    if (!authenticationService || authenticationService.invalidateSession(request.context.get(SESSION_EPOCH))) {
+      this.alertSessionExpired();
+    }
+    return throwError(() => response);
+  }
+
+  private handleError(
+    response: HttpErrorResponse,
+    request: HttpRequest<any>,
+    next: HttpHandler
+  ): Observable<HttpEvent<any>> {
     if (response.error instanceof Blob) {
       return from(this.parseBlob(response.error)).pipe(
         switchMap((parsedError) => {
@@ -182,14 +312,18 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
             statusText: response.statusText,
             url: response.url ?? undefined
           });
-          return this.processError(resolvedResponse, request);
+          return this.processError(resolvedResponse, request, next);
         })
       );
     }
-    return this.processError(response, request);
+    return this.processError(response, request, next);
   }
 
-  private processError(response: HttpErrorResponse, request: HttpRequest<any>): Observable<HttpEvent<any>> {
+  private processError(
+    response: HttpErrorResponse,
+    request: HttpRequest<any>,
+    next: HttpHandler
+  ): Observable<HttpEvent<any>> {
     const status = response.status;
     // ANPA renders sanitized translated errors and never exposes raw accounting exceptions.
     if (/\/v1\/loans\/anpa-writeoff(?:[/?]|$)/.test(request.url)) {
@@ -203,10 +337,7 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
       /\/savings\/(?:account-relationships|guarantee-sweeps|planned-savings)(?:[/?]|$)/.test(request.url)
     ) {
       if (status === 401) {
-        this.alertService.alert({
-          type: this.translate.instant('errors.error.auth.sessionExpired.type'),
-          message: this.translate.instant('errors.error.auth.sessionExpired.message')
-        });
+        return this.handleSessionExpired(request, next, response);
       }
       return throwError(() => response);
     }
@@ -238,30 +369,21 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
       )
     ) {
       if (status === 401) {
-        this.alertService.alert({
-          type: this.translate.instant('errors.error.auth.sessionExpired.type'),
-          message: this.translate.instant('errors.error.auth.sessionExpired.message')
-        });
+        return this.handleSessionExpired(request, next, response);
       }
       return throwError(() => response);
     }
     // Pickup authorization bodies must never reach generic logging or raw error alerts.
     if (/\/base-teller\/cash-drawer-pickups(?:[/?]|$)/.test(request.url)) {
       if (status === 401 && !this.isTellerAuthorizationFailure(response.error)) {
-        this.alertService.alert({
-          type: this.translate.instant('errors.error.auth.sessionExpired.type'),
-          message: this.translate.instant('errors.error.auth.sessionExpired.message')
-        });
+        return this.handleSessionExpired(request, next, response);
       }
       return throwError(() => response);
     }
     // Keep credential-bearing closing errors out of the generic response-body logger.
     if (/\/base-teller\/end-of-day-closing(?:[/?]|$)/.test(request.url)) {
       if (status === 401 && !this.isTellerAuthorizationFailure(response.error)) {
-        this.alertService.alert({
-          type: this.translate.instant('errors.error.auth.sessionExpired.type'),
-          message: this.translate.instant('errors.error.auth.sessionExpired.message')
-        });
+        return this.handleSessionExpired(request, next, response);
       }
       return throwError(() => response);
     }
@@ -375,6 +497,10 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
       // wording. OAuth signs in on the provider's page, so there every 401 or 400
       // means the token held by the user is no longer valid, as does any other 401.
       const isRejectedBasicLogin = !environment.oauth.enabled && status === 401 && this.isLoginRequest(request);
+      if (status === 401 && !isRejectedBasicLogin) {
+        // Any other 401 means the server no longer accepts this session.
+        return this.handleSessionExpired(request, next, response);
+      }
       const authKey = isRejectedBasicLogin ? 'invalidCredentials' : 'sessionExpired';
       this.alertService.alert({
         type: this.translate.instant(`errors.error.auth.${authKey}.type`),
