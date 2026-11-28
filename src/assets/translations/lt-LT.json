@@ -7523,7 +7523,7 @@
       "global": "Pasaulinis grynųjų pinigų skaičius",
       "deposit-in-transit": "Grynųjų pinigų įmoka kelyje",
       "bank-deposit": "Banko indėlis",
-      "history": "Sandorių istorija",
+      "history": "Grynųjų pinigų operacijų istorija",
       "holdings": "Pinigai į rankas"
     },
     "actions": {
@@ -9898,5 +9898,275 @@
     "copyFailed": "Nepavyko nukopijuoti audito.",
     "exported": "JSON eksportas baigtas.",
     "exportFailed": "Nepavyko sukurti JSON eksporto."
+  },
+  "baseTellerWorkspace": {
+    "movement": {
+      "operationCountOne": "{{count}} operacija",
+      "title": "Šiandienos grynųjų pinigų judėjimas",
+      "inflows": "Įplaukos",
+      "outflows": "Išmokos",
+      "operationCount": "Operacijų: {{count}}",
+      "barLabel": "Įplaukos sudaro {{percent}}% šiandienos grynųjų pinigų judėjimo",
+      "openingFunds": "Pradinės lėšos",
+      "settlements": "Atsiskaitymai ir įnašai",
+      "expected": "Tikėtini grynieji pinigai",
+      "difference": "Skirtumas: {{amount}}",
+      "balanced": "Grynieji pinigai kasoje atitinka tikėtiną sumą",
+      "incomplete": "Suderinimo duomenys neišsamūs.",
+      "empty": "Šiandien grynųjų pinigų judėjimo neužregistruota.",
+      "reviewInClosing": "Peržiūrėti kasos uždaryme",
+      "closingDifference": "Uždarymo skirtumas: {{amount}} ({{type}})",
+      "closingBalanced": "Kasos uždaryme skirtumo nebuvo",
+      "closingUnknown": "Uždarymo skirtumas nepasiekiamas"
+    },
+    "session": {
+      "region": "Kasos sesija",
+      "defaultTitle": "Kasos stalčius",
+      "tellerWindow": "Kasos langelis",
+      "cashier": "Kasininkas",
+      "badge": {
+        "open": "Atidaryta",
+        "openSince": "Atidaryta nuo {{time}}",
+        "notOpened": "Kasa uždaryta",
+        "completed": "Uždarymas baigtas",
+        "unknown": "Būsena nepasiekiama"
+      },
+      "hint": {
+        "notOpened": "Kasa šiandienos darbo dienai neatidaryta.",
+        "completed": "Šiandienos kasos uždarymas jau baigtas."
+      },
+      "cashOnHand": "Grynieji pinigai kasoje",
+      "noCash": "Grynųjų pinigų neužregistruota",
+      "operationsToday": "Šiandienos operacijos",
+      "lastCount": "Paskutinis grynųjų pinigų skaičiavimas",
+      "limitUsage": "{{percent}}% iš {{limit}} limito",
+      "limitMissing": "Grynųjų pinigų limitas nenustatytas",
+      "limitInvalid": "Grynųjų pinigų limito konfigūracija neteisinga",
+      "currency": "Valiuta",
+      "quickCount": "Greitas grynųjų pinigų skaičiavimas",
+      "openRegister": "Atidaryti kasą",
+      "closeRegister": "Uždaryti kasą"
+    },
+    "states": {
+      "loading": "Įkeliama jūsų kasa…",
+      "noStaff": {
+        "title": "Jūsų naudotojas nesusietas su darbuotoju",
+        "text": "Kasos sesijai reikia darbuotojo, paskirto kasininku. Paprašykite administratoriaus susieti jūsų naudotoją."
+      },
+      "noAssignment": {
+        "title": "Kasos langelis nepriskirtas",
+        "text": "Šiandienos darbo dienai nesate paskirtas jokio kasos langelio kasininku."
+      },
+      "forbidden": {
+        "title": "Sesijos informacija jums nepasiekiama",
+        "text": "Jūsų vaidmuo negali skaityti kasos langelių. Operacijos, kurias galite naudoti, vis tiek pateiktos žemiau."
+      },
+      "unavailable": {
+        "title": "Sesijos informacija nepasiekiama",
+        "text": "Nepavyko įkelti kasos langelių. Bandykite dar kartą po akimirkos."
+      },
+      "retry": "Bandyti dar kartą",
+      "select": {
+        "title": "Pasirinkite savo kasos langelį",
+        "text": "Šiandien esate priskirtas daugiau nei vienam kasos langeliui. Pasirinkite tą, kuriame dirbate."
+      }
+    },
+    "common": {
+      "unavailable": "Nepasiekiama",
+      "loading": "Įkeliama…",
+      "failed": "Nepavyko įkelti šios informacijos.",
+      "forbidden": "Ši informacija jūsų vaidmeniui nepasiekiama.",
+      "noSession": "Pasiekiama, kai turėsite priskirtą kasos langelį."
+    },
+    "search": {
+      "label": "Ieškoti operacijų",
+      "placeholder": "Ieškokite operacijos, pavyzdžiui, „įmoka“ arba „valiuta“",
+      "clear": "Išvalyti paiešką",
+      "results": "Paieškos rezultatai",
+      "resultCount": "Rasta operacijų: {{count}}",
+      "empty": "Nė viena operacija neatitinka „{{query}}“."
+    },
+    "frequent": {
+      "title": "Dažniausiai naudojamos",
+      "hint": "Spartieji klavišai F2–F5",
+      "shortcut": "Spartusis klavišas {{key}}"
+    },
+    "categories": {
+      "customer": {
+        "title": "Klientų operacijos",
+        "description": "Klientams teikiamos finansinės paslaugos"
+      },
+      "cashDrawer": {
+        "title": "Kasos stalčius",
+        "description": "Grynųjų pinigų judėjimas ir atsargos"
+      },
+      "vaultBanks": {
+        "title": "Saugykla ir bankai",
+        "description": "Pervedimai, susiję su saugyklos ir banko likučiais"
+      },
+      "consultations": {
+        "title": "Peržiūros ir taisymai",
+        "description": "Istorija ir taisymai"
+      },
+      "closings": {
+        "title": "Uždarymai",
+        "description": "Pamainos ir dienos pabaigos procesai"
+      }
+    },
+    "availability": {
+      "openRegister": "Norėdami tęsti, atidarykite kasą",
+      "registerClosed": "Kasa šiandien jau uždaryta"
+    },
+    "closings": {
+      "start": "Pradėti"
+    },
+    "alert": {
+      "near": {
+        "title": "Artėjama prie grynųjų pinigų limito",
+        "text": "Perteklių perkelkite į saugyklą, kad neviršytumėte {{limit}}."
+      },
+      "exceeded": {
+        "title": "Grynųjų pinigų limitas viršytas",
+        "text": "Grynųjų pinigų kasoje daugiau nei {{limit}} limitas. Perteklių perkelkite į saugyklą."
+      },
+      "depositVault": "Įnešti į saugyklą"
+    },
+    "recent": {
+      "title": "Naujausios operacijos",
+      "viewHistory": "Peržiūrėti istoriją",
+      "empty": "Šiandien operacijų neužregistruota."
+    },
+    "closingDialog": {
+      "title": "Pradėti: {{workflow}}?",
+      "consequence": "Bus atidarytas suderinimo procesas. Tai svarbus procesas: suskaičiuojami likučiai ir atsiskaitoma už kasą.",
+      "supervisor": "Dienos pabaigos uždarymui ir toliau reikia vadovo patvirtinimo.",
+      "noAutoClose": "Šiame puslapyje niekas neuždaroma. Pats uždarymas patvirtinamas kituose ekranuose.",
+      "continue": "Tęsti"
+    },
+    "operationTypes": {
+      "SAVINGS_DEPOSIT": "Taupomoji įmoka",
+      "CASH_WITHDRAWAL": "Išėmimas",
+      "PAY_SERVICE": "Mokėjimas už paslaugas",
+      "PAY_CREDIT": "Paskolos įmoka",
+      "OPEN_SAVINGS_ACCOUNT": "Taupomosios sąskaitos atidarymas",
+      "RETURNED_CHECK_PAYMENT": "Grąžinto čekio apmokėjimas",
+      "ALLOCATE_CASH": "Grynųjų pinigų paskirstymas",
+      "CASH_ALLOCATION": "Grynųjų pinigų paskirstymas",
+      "CASH_SETTLEMENT": "Grynųjų pinigų atsiskaitymas",
+      "CASH_IN": "Grynųjų įnešimas",
+      "CASH_OUT": "Grynųjų išmokėjimas",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Pervedimas tarp kasininkų",
+      "CASH_DRAWER_PICKUP": "Kasos lėšų paėmimas",
+      "ACCOUNT_TRANSFER": "Pervedimas tarp sąskaitų",
+      "CASH_EXCHANGE": "Grynųjų pinigų keitimas",
+      "CLOSE_CASHIER": "Kasos uždarymas",
+      "DEPOSIT_IN_TRANSIT": "Įmoka kelyje",
+      "BANK_DEPOSIT": "Banko indėlis",
+      "REVERSE_TRANSACTION": "Operacijos atšaukimas",
+      "CASHIER_TRANSACTION": "Kasininko operacija"
+    },
+    "operations": {
+      "cashOperationHistory": {
+        "title": "Grynųjų pinigų operacijų istorija",
+        "description": "Užregistruoti banko indėliai ir įmokos kelyje",
+        "terms": "istorija, banko indėliai, kelyje, grynųjų pinigų operacijos"
+      },
+      "foreignCurrency": {
+        "description": "Užsienio valiutos kursų ir sumų peržiūra tik skaitymui",
+        "terms": "valiuta, užsienio valiuta, valiutos kursas, doleris, euras, forex"
+      },
+      "cashTransfers": {
+        "description": "Siųsti arba gauti grynuosius iš kito kasininko",
+        "terms": "pervedimas tarp kasininkų, siųsti grynuosius, gauti grynuosius, stalčius, kasininkas"
+      },
+      "accountTransfers": {
+        "description": "Perkelti likutį tarp kliento sąskaitų",
+        "terms": "pervedimas, perkelti likutį, tarp sąskaitų, pavedimas"
+      },
+      "cashPickup": {
+        "description": "Paimti grynųjų perteklių iš stalčiaus",
+        "terms": "išėmimas, paėmimas, perteklius, grynųjų paėmimas, stalčiaus lėšos"
+      },
+      "endOfDayClosing": {
+        "description": "Skyriaus uždarymas, reikia vadovo",
+        "terms": "dienos pabaiga, uždaryti dieną, skyriaus uždarymas, vadovas"
+      },
+      "cashExchange": {
+        "description": "Keisti banknotus ir monetas",
+        "terms": "keitimas, nominalai, banknotai, monetos, smulkinti"
+      },
+      "catalogUpdates": {
+        "description": "Paslaugos, valiutos ir nominalai",
+        "terms": "katalogas, atnaujinimas, sinchronizuoti, sinchronizavimas, paslaugos"
+      },
+      "cashAllocation": {
+        "description": "Gauti dienos pradines lėšas",
+        "terms": "atidaryti stalčių, atidarymas, finansavimas, aprūpinimas, pradinės lėšos, paskirstymas"
+      },
+      "cashInventory": {
+        "description": "Turimi banknotai ir monetos",
+        "terms": "atsargos, inventorius, banknotai, monetos, stebėsena"
+      },
+      "savingsOpening": {
+        "description": "Atidaryti sąskaitą su pradine įmoka",
+        "terms": "atidaryti sąskaitą, nauja sąskaita, taupymas, atidarymas"
+      },
+      "savingsDeposit": {
+        "description": "Įnešti grynuosius arba čekius į taupomąją sąskaitą",
+        "terms": "įmoka, įnešimas, kreditas, papildymas, taupymas"
+      },
+      "returnedCheck": {
+        "description": "Padengti atmestą čekį",
+        "terms": "atmestas čekis, grąžintas čekis, atmestas, čekis"
+      },
+      "loanPayment": {
+        "description": "Surinkti paskolos įmoką",
+        "terms": "paskola, kreditas, mokėjimas, įmoka, grąžinimas"
+      },
+      "cashRegisterClosing": {
+        "description": "Suderinkite stalčių pamainos pabaigoje",
+        "terms": "uždaryti kasą, uždaryti stalčių, suderinimas, pamainos pabaiga, grynųjų skaičiavimas"
+      },
+      "globalCashCount": {
+        "description": "Visų skyriaus stalčių skaičiavimas",
+        "terms": "bendras skaičiavimas, grynųjų skaičiavimas, visi stalčiai, skyriaus skaičiavimas"
+      },
+      "depositInTransit": {
+        "description": "Grynieji pinigai pakeliui į banką",
+        "terms": "kelyje, siunta, kurjeris, inkasacija, transportas"
+      },
+      "bankDeposit": {
+        "description": "Užregistruoti banke atliktą įmoką",
+        "terms": "bankas, banko indėlis, įmokos kvitas"
+      },
+      "cashOnHand": {
+        "description": "Dabartinis grynųjų likutis pagal valiutą",
+        "terms": "grynieji, likutis, kasoje, turimi, stalčiaus likutis"
+      },
+      "transactionHistory": {
+        "description": "Visos jūsų stalčiaus operacijos",
+        "terms": "istorija, judėjimas, sandoriai, operacijos, paieška"
+      },
+      "transactionReversal": {
+        "description": "Atšaukti operaciją su patvirtinimu",
+        "terms": "atšaukti, anuliuoti, grąžinti, taisymas, atšaukimas"
+      },
+      "servicePayment": {
+        "description": "Apmokėti klientų sąskaitas ir paslaugas",
+        "terms": "sąskaita, komunalinės, paslauga, mokėjimas, sąskaita faktūra"
+      },
+      "vaultDeposit": {
+        "description": "Siųsti grynuosius į saugyklą",
+        "terms": "saugykla, įnešti į saugyklą, perteklius, seifas"
+      },
+      "vaultHistory": {
+        "description": "Užregistruoti įnešimo į saugyklą bandymai (neįtraukti į apskaitą)",
+        "terms": "saugyklos istorija, įnešimai į saugyklą, istorija"
+      },
+      "withdrawal": {
+        "description": "Išmokėti klientui grynuosius arba čekius",
+        "terms": "išimti, išėmimas, išmokėjimas, čekis"
+      }
+    }
   }
 }
