@@ -14,6 +14,7 @@ import { MatDialog } from '@angular/material/dialog';
 
 /** Custom Services */
 import { UsersService } from '../users.service';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 
 /** Custom Components */
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
@@ -37,6 +38,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 })
 export class ViewUserComponent {
   private usersService = inject(UsersService);
+  private authenticationService = inject(AuthenticationService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private dialog = inject(MatDialog);
@@ -82,15 +84,28 @@ export class ViewUserComponent {
       width: '440px'
     });
     changeUserPasswordDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.password && response.repeatPassword) {
+      if (response?.password && response?.repeatPassword) {
         const password = response.password;
         const repeatPassword = response.repeatPassword;
         const firstname = this.userData.firstname;
         const data = { password: password, repeatPassword: repeatPassword, firstname: firstname };
+        if (this.isSignedInUser()) {
+          // Changing your own password ends the session and sends you to the login page.
+          this.authenticationService.changeOwnPassword(this.userData.id, data).subscribe();
+          return;
+        }
         this.usersService.changePassword(this.userData.id, data).subscribe(() => {
           this.router.navigate(['/appusers']);
         });
       }
     });
+  }
+
+  /**
+   * Whether the viewed user is the one signed in.
+   */
+  private isSignedInUser(): boolean {
+    const credentials = this.authenticationService.getCredentials();
+    return !!credentials && String(credentials.userId) === String(this.userData?.id);
   }
 }

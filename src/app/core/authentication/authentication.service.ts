@@ -9,11 +9,11 @@
 /** Angular Imports */
 import { Injectable, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { HttpClient, HttpErrorResponse, HttpParams, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpErrorResponse, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
 /** rxjs Imports */
 import { BehaviorSubject, Observable, of, from } from 'rxjs';
-import { map, switchMap } from 'rxjs/operators';
+import { map, switchMap, tap } from 'rxjs/operators';
 
 /** 3rd party Imports */
 import { OAuthService } from 'angular-oauth2-oidc';
@@ -23,6 +23,7 @@ import { TranslateService } from '@ngx-translate/core';
 
 /** Custom Interceptors */
 import { AuthenticationInterceptor } from './authentication.interceptor';
+import { HANDLE_HTTP_ERROR_LOCALLY } from '../http/error-handler.interceptor';
 import { SessionSyncService } from './session-sync.service';
 import { currentSessionEpoch, nextSessionEpoch } from './session-epoch';
 
@@ -32,6 +33,7 @@ import { environment } from '../../../environments/environment';
 /** Custom Models */
 import { LoginContext } from './login-context.model';
 import { Credentials } from './credentials.model';
+import { PasswordChangeRequest } from './password-change-request.model';
 import { getOAuthConfig, getActiveAuthMode, AuthMode } from './oauth.config';
 import {
   TENANT_MASTER_CREDENTIALS_KEY,
@@ -76,6 +78,62 @@ export class AuthenticationService {
    */
   changePassword(userId: string, passwordObj: any) {
     return this.http.put(`/users/${userId}`, passwordObj);
+  }
+
+  /**
+   * Changes the password of the signed-in user, then ends the session so they sign in again
+   * with the new password.
+   * @param {string | number} userId Identifier of the signed-in user.
+   * @param {PasswordChangeRequest} passwordObj Payload containing the new password fields.
+   * @returns Observable that emits once the password has been changed.
+   */
+  changeOwnPassword(userId: string | number, passwordObj: PasswordChangeRequest): Observable<unknown> {
+    return this.http.put(`/users/${userId}`, passwordObj).pipe(
+      tap(() => {
+        this.alertService.alert({
+          type: this.translateService.instant('errors.auth.passwordReset.type'),
+          message: this.translateService.instant('errors.auth.passwordReset.message')
+        });
+        if (this.authMode === AuthMode.Basic) {
+          this.invalidateTwoFactorTokenAfterPasswordChange(passwordObj.password);
+        }
+        this.logout().subscribe();
+        // OIDC and OAuth2 logouts redirect to the login page themselves.
+        if (this.authMode === AuthMode.Basic) {
+          this.router.navigate(['/login'], { replaceUrl: true });
+        }
+      })
+    );
+  }
+
+  /**
+   * Invalidates the two-factor token once the password has changed under Basic authentication.
+   *
+   * The stored key still holds the old password, so the request is signed with a key for the new
+   * one. Its errors are handled here, so a rejected request can't show a session-expired alert.
+   * @param {string} newPassword The password that was just set.
+   */
+  private invalidateTwoFactorTokenAfterPasswordChange(newPassword: string): void {
+    const twoFactorToken = JSON.parse(this.storage.getItem(this.twoFactorAuthenticationTokenStorageKey));
+    const username = this.getCredentials()?.username;
+    if (!twoFactorToken || !username) {
+      return;
+    }
+    const authenticationKey = btoa(String.fromCharCode(...new TextEncoder().encode(`${username}:${newPassword}`)));
+    this.authenticationInterceptor.removeAuthorization();
+    this.http
+      .post(
+        '/twofactor/invalidate',
+        { token: twoFactorToken.token },
+        {
+          headers: new HttpHeaders({ Authorization: `Basic ${authenticationKey}` }),
+          context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+        }
+      )
+      .subscribe({ error: () => undefined });
+    this.authenticationInterceptor.removeTwoFactorAuthorization();
+    // logout() then has no token left to invalidate with the old key.
+    this.storage.removeItem(this.twoFactorAuthenticationTokenStorageKey);
   }
 
   private userLoggedIn$: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);

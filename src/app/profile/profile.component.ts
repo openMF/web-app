@@ -22,7 +22,7 @@ import {
   MatRowDef,
   MatRow
 } from '@angular/material/table';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 
 /** Custom Services */
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -57,7 +57,6 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 export class ProfileComponent implements OnInit {
   private authenticationService = inject(AuthenticationService);
   private settingsService = inject(SettingsService);
-  private router = inject(Router);
   dialog = inject(MatDialog);
 
   /** Profile Data */
@@ -76,7 +75,6 @@ export class ProfileComponent implements OnInit {
   /**
    * @param {AuthenticationService} authenticationService Authentication Service
    * @param {UserService} userService Users Service
-   * @param {Router} router Router
    * @param {MatDialog} dialog Mat Dialog
    */
   constructor() {
@@ -98,13 +96,12 @@ export class ProfileComponent implements OnInit {
       height: '300px'
     });
     changeUserPasswordDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.password && response.repeatPassword) {
+      if (response?.password && response?.repeatPassword) {
         const password = response.password;
         const repeatPassword = response.repeatPassword;
         const data = { password: password, repeatPassword: repeatPassword };
-        this.authenticationService.changePassword(this.profileData.userId, data).subscribe(() => {
-          this.router.navigate(['/home']);
-        });
+        // The session ends after the change and the user is sent to the login page.
+        this.authenticationService.changeOwnPassword(this.profileData.userId, data).subscribe();
       }
     });
   }
