@@ -294,27 +294,15 @@
     <h4 id="kym-recommend">{{ 'kym.field.recommenders' | translate }}</h4>
     <mat-checkbox formControlName="foundingMember">{{ 'kym.Founding member' | translate }}</mat-checkbox>
     @if (!form.value.foundingMember) {
-      @for (p of recommenders(); track p.clientId; let i = $index) {
-        <div class="person">
-          <span>{{ p.name }} · {{ p.accountNo }}</span>
-          <button
-            mat-icon-button
-            type="button"
-            (click)="remove('recommenders', i)"
-            [attr.aria-label]="'kym.Remove' | translate"
-          >
-            <mat-icon>delete</mat-icon>
-          </button>
-        </div>
-      }
-      @if (recommenders().length < 2) {
-        <mifosx-kym-member-picker
-          data-kym-field="recommenders"
-          label="kym.Find a recommending member"
-          [exclude]="data.clientId"
-          (picked)="addRecommender($event)"
-        ></mifosx-kym-member-picker>
-      }
+      <mifosx-kym-member-picker
+        data-kym-field="recommenders"
+        label="kym.Find a recommending member"
+        [exclude]="data.clientId"
+        [chosen]="recommenders()"
+        [max]="2"
+        (picked)="addRecommender($event)"
+        (removed)="remove('recommenders', $event)"
+      ></mifosx-kym-member-picker>
     }
 
     <h4 id="kym-declare">{{ 'kym.Declaration' | translate }}</h4>

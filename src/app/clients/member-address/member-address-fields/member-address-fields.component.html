@@ -75,8 +75,12 @@
     }
   </mat-form-field>
 
-  <mat-form-field appearance="outline">
-    <mat-label>{{ 'clients.memberAddress.fields.ward' | translate }}</mat-label>
+  <!-- Ward draws its own red asterisk (Material's marker did not show for it); its own is hidden so there is one. -->
+  <mat-form-field appearance="outline" hideRequiredMarker>
+    <mat-label
+      >{{ 'clients.memberAddress.fields.ward' | translate
+      }}<span class="required-star" aria-hidden="true">*</span></mat-label
+    >
     <mat-select formControlName="wardNo" data-testid="address-ward">
       @for (ward of wards(); track ward) {
         <mat-option [value]="ward">{{ ward }}</mat-option>

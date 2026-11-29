@@ -108,8 +108,9 @@
           flex-basis: 160px;
         }
 
+        // Wide enough for "Ward no.*" beside the dropdown arrow; at 112px the * was clipped.
         &:has([formcontrolname='wardNo']) {
-          flex-basis: 112px;
+          flex-basis: 144px;
         }
       }
     }

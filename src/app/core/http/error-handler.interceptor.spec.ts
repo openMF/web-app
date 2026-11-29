@@ -74,6 +74,44 @@ describe('ErrorHandlerInterceptor', () => {
     expect(fail(413, body)).toEqual({ type: 'File Too Large', message: 'Max 5 MB.' });
   });
 
+  it("shows a pending member's refused delete in the clerk's language (#343)", () => {
+    const code = 'error.msg.membership.delete.records.kept';
+    const english =
+      'This person cannot be deleted, because the cooperative has to keep records about them.' +
+      ' Reject or withdraw the person instead.';
+    // Fineract's answer to DELETE /clients/{id} when records have to be kept (ADR-0056).
+    const body = {
+      developerMessage: english,
+      httpStatusCode: '403',
+      defaultUserMessage: english,
+      userMessageGlobalisationCode: code,
+      errors: [
+        {
+          developerMessage: english,
+          defaultUserMessage: english,
+          userMessageGlobalisationCode: code,
+          args: [{ value: 16 }]
+        }
+      ]
+    };
+    const nepali =
+      'यो व्यक्तिलाई मेटाउन मिल्दैन, किनभने संस्थाले उहाँसम्बन्धी अभिलेख राख्नुपर्छ। बरु व्यक्तिलाई अस्वीकार वा फिर्ता गर्नुहोस्।';
+    const translate = TestBed.inject(TranslateService);
+    // Like ne-NE.json: it has an "error" section, so a code starting with "error." is looked up inside it.
+    translate.setTranslation('ne', {
+      error: {
+        resource: { notImplemented: { type: 'x', message: 'x' } },
+        'msg.membership.delete.records.kept': nepali
+      }
+    });
+    translate.use('ne');
+
+    const { message } = fail(403, body);
+
+    expect(message).toBe(nepali);
+    expect(message).not.toContain(code);
+  });
+
   it('never leaks the request URL for a non-JSON body', () => {
     for (const [
       status,
