@@ -437,7 +437,9 @@
       "unauthorized": "Please sign in to view this credit origination status.",
       "forbidden": "You do not have permission to view this credit origination status.",
       "notFound": "The credit application or its origination board was not found.",
-      "generic": "Unable to load credit origination status. Please try again."
+      "generic": "Unable to load credit origination status. Please try again.",
+      "invalid": "The server returned an origination board that could not be verified.",
+      "network": "The server could not be reached. Check your connection and try again."
     },
     "stages": {
       "ONBOARDING": "Onboarding",
@@ -459,7 +461,8 @@
       "FAILED": "Failed",
       "CANCELLED": "Cancelled",
       "WITHDRAWN": "Withdrawn",
-      "WRITTEN_OFF": "Written Off"
+      "WRITTEN_OFF": "Written Off",
+      "UNKNOWN": "Unrecognized status"
     },
     "fields": {
       "completedOn": "Completed on",
@@ -470,8 +473,162 @@
       "transactionId": "Transaction ID",
       "amount": "Amount",
       "loanStatus": "Loan status",
-      "reason": "Reason"
-    }
+      "reason": "Reason",
+      "enteredOn": "Entered on",
+      "evidenceReference": "Evidence reference",
+      "evidenceSource": "Evidence source",
+      "lastUpdatedOn": "Last updated",
+      "occurredOn": "Evidence date"
+    },
+    "actions": {
+      "account": "Account details",
+      "client": "Client profile",
+      "documents": "Loan documents",
+      "notes": "Notes",
+      "readOnly": "This board is read-only. Stage progress is recorded by the workflows that own each stage.",
+      "title": "Quick actions"
+    },
+    "aging": {
+      "businessDate": "Business date",
+      "days": "{{days}} calendar days",
+      "noCurrent": "Every stage reports completion, so no stage is being aged.",
+      "source": "Entry evidence",
+      "sources": {
+        "OTHER": "Other recorded source",
+        "PRIOR_STAGE_COMPLETION": "Completion of the previous stage",
+        "PROSPECT_REGISTRATION": "Prospect registration",
+        "STAGE_EVENT": "Stage event",
+        "STAGE_REOPENED": "Stage reopened"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "Not applicable",
+        "ON_TIME": "On time",
+        "STALLED": "Stalled",
+        "UNKNOWN": "Aging unknown"
+      },
+      "threshold": "Stalled after more than {{days}} calendar days, measured to the business date.",
+      "title": "Time in current stage",
+      "unavailable": "Stage aging is not available from this server.",
+      "unknownDays": "Unknown",
+      "unknownNote": "Stage-entry evidence is missing or invalid, so the time in stage cannot be determined."
+    },
+    "dashboard": {
+      "description": "Active credit applications in your office hierarchy, by current origination stage.",
+      "distribution": {
+        "description": "Prospects (distinct clients) in each current stage, with stalled prospects highlighted.",
+        "eventsOnly": "Needs published stage events; zero can mean no events were published.",
+        "prospects": "Prospects",
+        "stalled": "Stalled",
+        "summary": "{{prospects}} prospects · {{stalled}} stalled",
+        "title": "Stage distribution",
+        "unknownAging": "{{count}} with unknown aging"
+      },
+      "empty": "No active credit applications match these filters.",
+      "errors": {
+        "forbidden": "You do not have permission to view the origination dashboard.",
+        "generic": "Unable to load the origination dashboard. Please try again.",
+        "invalid": "The server returned a dashboard response that could not be verified.",
+        "network": "The server could not be reached. Check your connection and try again.",
+        "unauthorized": "Please sign in to view the origination dashboard.",
+        "unsupported": "This server does not provide the origination dashboard. Update the savings plugin to enable it.",
+        "validation": "The server rejected the selected filters."
+      },
+      "filters": {
+        "allOffices": "All authorized branches",
+        "allProducts": "All products",
+        "office": "Branch",
+        "product": "Loan product",
+        "reset": "Reset filters"
+      },
+      "kpis": {
+        "activeProspects": "Active prospects",
+        "applications": "{{count}} applications",
+        "progressRate": "Progress rate",
+        "progressRateNote": "The business formula for this rate has not been defined.",
+        "prospectNote": "Prospect counts are distinct clients; one client can have several applications.",
+        "scoring": "In parametric scoring",
+        "stalled": "Stalled for more than {{days}} days",
+        "unknownAging": "{{count}} applications with unknown aging are not counted as on time."
+      },
+      "loading": "Loading origination dashboard...",
+      "scoringBreakdown": {
+        "title": "Parametric scoring breakdown",
+        "unavailable": "The server does not provide per-component scoring totals. Open an application to review its score components."
+      },
+      "stalled": {
+        "application": "Application",
+        "customer": "Customer",
+        "days": "Days in stage",
+        "description": "Applications in their current stage for more than {{days}} calendar days, longest first.",
+        "empty": "No applications are stalled for these filters.",
+        "noProspect": "No prospect record",
+        "offsetLimit": "Only the first {{max}} stalled applications can be paged. Narrow the filters to see the rest.",
+        "openApplication": "Open origination status for application {{id}}",
+        "prospect": "Prospect {{id}}",
+        "status": "Stage status",
+        "title": "Stalled applications",
+        "unassigned": "Unassigned"
+      },
+      "tab": "Origination",
+      "title": "Origination dashboard"
+    },
+    "progress": {
+      "note": "Counts only stages the server reports as completed. This is not the dashboard progress rate.",
+      "title": "Stage completion",
+      "value": "{{completed}} of {{total}} stages completed"
+    },
+    "refresh": "Refresh",
+    "refreshing": "Refreshing",
+    "requirements": {
+      "blocking": "These must be completed before the stage can complete.",
+      "noModel": "The server does not publish requirements for this stage.",
+      "none": "No pending mandatory requirements are reported for this stage.",
+      "title": "Pending requirements"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "Credit Bureau",
+        "RPC": "RPC – Public Commercial Registry",
+        "RUG": "RUG – Movable Collateral Registry",
+        "SAT": "SAT – Tax Authority",
+        "SYNTAGE": "Syntage Score"
+      },
+      "description": "SAT, Credit Bureau and Syntage Score are mandatory. RUG and RPC are informational and do not block progression.",
+      "missing": "Mandatory evidence is missing.",
+      "optional": "Optional",
+      "required": "Required",
+      "statuses": {
+        "COMPLETED": "Completed",
+        "FAILED": "Failed",
+        "IN_PROGRESS": "In progress",
+        "PENDING": "Pending",
+        "REJECTED": "Rejected",
+        "UNAVAILABLE": "No evidence"
+      },
+      "title": "Parametric score",
+      "unavailable": "Score component evidence is not available from this server.",
+      "unknownComponent": "Unrecognized component"
+    },
+    "staff": {
+      "none": "No loan officer is assigned.",
+      "note": "The Fineract loan officer assigned to this application.",
+      "title": "Responsible staff",
+      "unavailable": "Responsible staff is not available from this server."
+    },
+    "timeline": {
+      "completed": "{{stage}} completed",
+      "empty": "No stage timestamps have been recorded.",
+      "entered": "{{stage}} entered",
+      "note": "Built only from timestamps on this board. It is not a complete activity history.",
+      "title": "Recorded stage timestamps",
+      "updated": "{{stage}} updated"
+    },
+    "tracker": {
+      "label": "Origination workflow",
+      "viewing": "Selected stage"
+    },
+    "unavailable": "Not available",
+    "unknownStage": "Unrecognized stage"
   },
   "acquisition": {
     "title": "Acquisition Status",

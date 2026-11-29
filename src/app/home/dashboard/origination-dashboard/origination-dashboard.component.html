@@ -1,0 +1,350 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section
+  class="origination-dashboard"
+  [attr.aria-label]="'creditOrigination.dashboard.title' | translate"
+  [attr.aria-busy]="loading || refreshing"
+>
+  <header class="panel-header">
+    <div>
+      <h2>{{ 'creditOrigination.dashboard.title' | translate }}</h2>
+      <p class="muted">{{ 'creditOrigination.dashboard.description' | translate }}</p>
+    </div>
+  </header>
+
+  @if (!canRead) {
+    <mat-card>
+      <mat-card-content role="status">{{
+        'creditOrigination.dashboard.errors.forbidden' | translate
+      }}</mat-card-content>
+    </mat-card>
+  } @else {
+    <div class="toolbar">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'creditOrigination.dashboard.filters.office' | translate }}</mat-label>
+        <mat-select [formControl]="office">
+          <mat-option [value]="null">{{ 'creditOrigination.dashboard.filters.allOffices' | translate }}</mat-option>
+          @for (option of officeOptions; track option.id) {
+            <mat-option [value]="option.id">{{ option.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'creditOrigination.dashboard.filters.product' | translate }}</mat-label>
+        <mat-select [formControl]="product">
+          <mat-option [value]="null">{{ 'creditOrigination.dashboard.filters.allProducts' | translate }}</mat-option>
+          @for (option of productOptions; track option.id) {
+            <mat-option [value]="option.id">{{ option.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <div class="toolbar-actions">
+        <button mat-button type="button" (click)="resetFilters()" [disabled]="!hasFilters">
+          <mat-icon>filter_alt_off</mat-icon>{{ 'creditOrigination.dashboard.filters.reset' | translate }}
+        </button>
+        <button mat-stroked-button color="primary" type="button" (click)="refresh()" [disabled]="loading || refreshing">
+          <mat-icon>refresh</mat-icon>{{ 'creditOrigination.refresh' | translate }}
+        </button>
+      </div>
+    </div>
+
+    @if (refreshing) {
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="'creditOrigination.refreshing' | translate">
+      </mat-progress-bar>
+    }
+
+    @if (loading) {
+      <div class="state" role="status">
+        <mat-spinner diameter="32"></mat-spinner>{{ 'creditOrigination.dashboard.loading' | translate }}
+      </div>
+    } @else if (error) {
+      <mat-card class="state-card">
+        <mat-card-content class="state" role="alert">
+          <mat-icon>error_outline</mat-icon>
+          <p>{{ errorLabels[error] | translate }}</p>
+          @if (error !== 'forbidden' && error !== 'unauthorized') {
+            <button mat-stroked-button color="primary" type="button" (click)="refresh()">
+              {{ 'creditOrigination.retry' | translate }}
+            </button>
+          }
+        </mat-card-content>
+      </mat-card>
+    } @else if (data) {
+      <p class="scope-bar" role="status">
+        <mat-icon aria-hidden="true">event</mat-icon>
+        <span>
+          {{ 'creditOrigination.aging.businessDate' | translate }}:
+          @if (data.businessDate) {
+            {{ data.businessDate | dateFormat }}
+          } @else {
+            {{ 'creditOrigination.unavailable' | translate }}
+          }
+        </span>
+        <span
+          >{{ 'creditOrigination.dashboard.filters.office' | translate }}:
+          {{
+            optionName(officeOptions, data.officeId) || ('creditOrigination.dashboard.filters.allOffices' | translate)
+          }}</span
+        >
+        <span
+          >{{ 'creditOrigination.dashboard.filters.product' | translate }}:
+          {{
+            optionName(productOptions, data.productId) ||
+              ('creditOrigination.dashboard.filters.allProducts' | translate)
+          }}</span
+        >
+      </p>
+
+      <div class="kpi-grid">
+        <mat-card class="kpi-card">
+          <mat-card-content>
+            <span class="kpi-label"
+              ><mat-icon aria-hidden="true">groups</mat-icon
+              >{{ 'creditOrigination.dashboard.kpis.activeProspects' | translate }}</span
+            >
+            <strong class="kpi-value">{{ data.summary.activeProspects | number }}</strong>
+            <span class="muted">{{
+              'creditOrigination.dashboard.kpis.applications'
+                | translate: { count: (data.summary.activeApplications | number) }
+            }}</span>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="kpi-card warning-card">
+          <mat-card-content>
+            <span class="kpi-label"
+              ><mat-icon aria-hidden="true">schedule</mat-icon
+              >{{ 'creditOrigination.dashboard.kpis.stalled' | translate: { days: data.stalledThresholdDays } }}</span
+            >
+            <strong class="kpi-value">{{ data.summary.stalledProspects | number }}</strong>
+            <span class="muted">{{
+              'creditOrigination.dashboard.kpis.applications'
+                | translate: { count: (data.summary.stalledApplications | number) }
+            }}</span>
+            @if (data.summary.unknownAgingApplications) {
+              <span class="caution">{{
+                'creditOrigination.dashboard.kpis.unknownAging'
+                  | translate: { count: (data.summary.unknownAgingApplications | number) }
+              }}</span>
+            }
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="kpi-card">
+          <mat-card-content>
+            <span class="kpi-label"
+              ><mat-icon aria-hidden="true">fact_check</mat-icon
+              >{{ 'creditOrigination.dashboard.kpis.scoring' | translate }}</span
+            >
+            <strong class="kpi-value">{{ data.summary.parametricScoreProspects | number }}</strong>
+            <span class="muted">{{
+              'creditOrigination.dashboard.kpis.applications'
+                | translate: { count: (data.summary.parametricScoreApplications | number) }
+            }}</span>
+          </mat-card-content>
+        </mat-card>
+        <mat-card class="kpi-card progress-rate">
+          <mat-card-content>
+            <span class="kpi-label"
+              ><mat-icon aria-hidden="true">trending_up</mat-icon
+              >{{ 'creditOrigination.dashboard.kpis.progressRate' | translate }}</span
+            >
+            @if (progressRateAvailable) {
+              <strong class="kpi-value">{{ data.summary.progressRate | number: '1.0-2' }}</strong>
+            } @else {
+              <strong class="kpi-value unavailable">{{ 'creditOrigination.unavailable' | translate }}</strong>
+              <span class="muted">{{ 'creditOrigination.dashboard.kpis.progressRateNote' | translate }}</span>
+            }
+          </mat-card-content>
+        </mat-card>
+      </div>
+      <p class="scope-note">
+        <mat-icon aria-hidden="true">info_outline</mat-icon
+        >{{ 'creditOrigination.dashboard.kpis.prospectNote' | translate }}
+      </p>
+
+      @if (!data.summary.activeApplications) {
+        <mat-card>
+          <mat-card-content class="state" role="status">
+            <mat-icon>inbox</mat-icon>{{ 'creditOrigination.dashboard.empty' | translate }}
+          </mat-card-content>
+        </mat-card>
+      }
+
+      <div class="detail-grid">
+        <mat-card class="distribution-card">
+          <mat-card-content>
+            <h3 id="origination-distribution">{{ 'creditOrigination.dashboard.distribution.title' | translate }}</h3>
+            <p class="muted">{{ 'creditOrigination.dashboard.distribution.description' | translate }}</p>
+            <div class="legend" aria-hidden="true">
+              <span
+                ><span class="swatch prospects"></span
+                >{{ 'creditOrigination.dashboard.distribution.prospects' | translate }}</span
+              >
+              <span
+                ><span class="swatch stalled"></span
+                >{{ 'creditOrigination.dashboard.distribution.stalled' | translate }}</span
+              >
+            </div>
+            <ol class="distribution" aria-labelledby="origination-distribution">
+              @for (stage of data.stages; track stage.code) {
+                <li>
+                  <div class="bar-label">
+                    <span>{{ stage.order }}. {{ stageLabel(stage.code) | translate }}</span>
+                    <span class="counts">
+                      {{
+                        'creditOrigination.dashboard.distribution.summary'
+                          | translate
+                            : {
+                                prospects: (stage.prospectCount | number),
+                                stalled: (stage.stalledProspectCount | number)
+                              }
+                      }}
+                    </span>
+                  </div>
+                  <div class="bar-track" aria-hidden="true">
+                    <span class="bar prospects" [style.width.%]="barWidth(stage.prospectCount)"></span>
+                    <span class="bar stalled" [style.width.%]="barWidth(stage.stalledProspectCount)"></span>
+                  </div>
+                  <div class="bar-meta muted">
+                    <span>{{
+                      'creditOrigination.dashboard.kpis.applications'
+                        | translate: { count: (stage.applicationCount | number) }
+                    }}</span>
+                    @if (stage.unknownAgingApplicationCount) {
+                      <span class="caution">{{
+                        'creditOrigination.dashboard.distribution.unknownAging'
+                          | translate: { count: (stage.unknownAgingApplicationCount | number) }
+                      }}</span>
+                    }
+                    @if (stage.statusAvailability === 'EVENTS_ONLY') {
+                      <span class="events-only">
+                        <mat-icon aria-hidden="true">sensors</mat-icon
+                        >{{ 'creditOrigination.dashboard.distribution.eventsOnly' | translate }}
+                      </span>
+                    }
+                  </div>
+                </li>
+              }
+            </ol>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card class="scoring-card">
+          <mat-card-content>
+            <h3>{{ 'creditOrigination.dashboard.scoringBreakdown.title' | translate }}</h3>
+            <p class="unavailable-note">{{ 'creditOrigination.dashboard.scoringBreakdown.unavailable' | translate }}</p>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <mat-card class="stalled-card">
+        <mat-card-content>
+          <div class="table-header">
+            <div>
+              <h3>{{ 'creditOrigination.dashboard.stalled.title' | translate }}</h3>
+              <p class="muted">
+                {{ 'creditOrigination.dashboard.stalled.description' | translate: { days: data.stalledThresholdDays } }}
+              </p>
+            </div>
+            <span class="pill">{{
+              'creditOrigination.dashboard.kpis.applications'
+                | translate: { count: (data.stalledApplications.totalFilteredRecords | number) }
+            }}</span>
+          </div>
+          @if (data.stalledApplications.pageItems.length) {
+            <div class="table-scroll">
+              <table mat-table [dataSource]="data.stalledApplications.pageItems">
+                <ng-container matColumnDef="application">
+                  <th mat-header-cell *matHeaderCellDef>
+                    {{ 'creditOrigination.dashboard.stalled.application' | translate }}
+                  </th>
+                  <td mat-cell *matCellDef="let row">
+                    <a
+                      [routerLink]="applicationRoute(row)"
+                      [attr.aria-label]="
+                        'creditOrigination.dashboard.stalled.openApplication'
+                          | translate: { id: row.creditApplicationId }
+                      "
+                      >#{{ row.creditApplicationId }}</a
+                    >
+                    <small class="muted">
+                      @if (row.prospectId) {
+                        {{ 'creditOrigination.dashboard.stalled.prospect' | translate: { id: row.prospectId } }}
+                      } @else {
+                        {{ 'creditOrigination.dashboard.stalled.noProspect' | translate }}
+                      }
+                    </small>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="customer">
+                  <th mat-header-cell *matHeaderCellDef>
+                    {{ 'creditOrigination.dashboard.stalled.customer' | translate }}
+                  </th>
+                  <td mat-cell *matCellDef="let row">
+                    @if (clientRoute(row); as route) {
+                      <a [routerLink]="route">{{
+                        row.customerName || ('creditOrigination.unavailable' | translate)
+                      }}</a>
+                    } @else {
+                      {{ row.customerName || ('creditOrigination.unavailable' | translate) }}
+                    }
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="stage">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'creditOrigination.currentStage' | translate }}</th>
+                  <td mat-cell *matCellDef="let row">{{ stageLabel(row.currentStage) | translate }}</td>
+                </ng-container>
+                <ng-container matColumnDef="days">
+                  <th mat-header-cell *matHeaderCellDef>
+                    {{ 'creditOrigination.dashboard.stalled.days' | translate }}
+                  </th>
+                  <td mat-cell *matCellDef="let row" class="days">{{ row.daysInStage | number }}</td>
+                </ng-container>
+                <ng-container matColumnDef="staff">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'creditOrigination.staff.title' | translate }}</th>
+                  <td mat-cell *matCellDef="let row">
+                    {{ row.responsibleStaffName || ('creditOrigination.dashboard.stalled.unassigned' | translate) }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef>
+                    {{ 'creditOrigination.dashboard.stalled.status' | translate }}
+                  </th>
+                  <td mat-cell *matCellDef="let row">
+                    <span class="pill" [ngClass]="statusClass(row.currentStageStatus)">{{
+                      stageStatusLabel(row.currentStageStatus) | translate
+                    }}</span>
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="columns"></tr>
+                <tr mat-row *matRowDef="let row; columns: columns"></tr>
+              </table>
+            </div>
+          } @else {
+            <p class="state" role="status">
+              <mat-icon>task_alt</mat-icon>{{ 'creditOrigination.dashboard.stalled.empty' | translate }}
+            </p>
+          }
+          @if (pageCapped) {
+            <p class="caution">
+              {{ 'creditOrigination.dashboard.stalled.offsetLimit' | translate: { max: (pageLength | number) } }}
+            </p>
+          }
+          <mat-paginator
+            [length]="pageLength"
+            [pageIndex]="pageIndex"
+            [pageSize]="pageSize"
+            [pageSizeOptions]="pageSizeOptions"
+            [disabled]="refreshing"
+            (page)="changePage($event)"
+          ></mat-paginator>
+        </mat-card-content>
+      </mat-card>
+    }
+  }
+</section>

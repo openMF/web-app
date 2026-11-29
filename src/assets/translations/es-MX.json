@@ -437,7 +437,9 @@
       "unauthorized": "Inicie sesión para ver el estado de originación del crédito.",
       "forbidden": "No tiene permiso para ver este estado de originación del crédito.",
       "notFound": "No se encontró la solicitud de crédito ni su tablero de originación.",
-      "generic": "No se pudo cargar el estado de originación del crédito. Inténtelo de nuevo."
+      "generic": "No se pudo cargar el estado de originación del crédito. Inténtelo de nuevo.",
+      "invalid": "El servidor devolvió un tablero de originación que no se pudo verificar.",
+      "network": "No se pudo conectar con el servidor. Verifique su conexión e inténtelo de nuevo."
     },
     "stages": {
       "ONBOARDING": "Incorporación",
@@ -459,7 +461,8 @@
       "FAILED": "Fallido",
       "CANCELLED": "Cancelado",
       "WITHDRAWN": "Retirado",
-      "WRITTEN_OFF": "Castigado"
+      "WRITTEN_OFF": "Castigado",
+      "UNKNOWN": "Estado no reconocido"
     },
     "fields": {
       "completedOn": "Completado el",
@@ -470,8 +473,162 @@
       "transactionId": "ID de transacción",
       "amount": "Importe",
       "loanStatus": "Estado del crédito",
-      "reason": "Motivo"
-    }
+      "reason": "Motivo",
+      "enteredOn": "Ingresó el",
+      "evidenceReference": "Referencia de evidencia",
+      "evidenceSource": "Fuente de evidencia",
+      "lastUpdatedOn": "Última actualización",
+      "occurredOn": "Fecha de evidencia"
+    },
+    "actions": {
+      "account": "Detalles de la cuenta",
+      "client": "Perfil del cliente",
+      "documents": "Documentos del préstamo",
+      "notes": "Notas",
+      "readOnly": "Este tablero es de solo lectura. El avance de cada etapa lo registran los flujos de trabajo responsables de ella.",
+      "title": "Acciones rápidas"
+    },
+    "aging": {
+      "businessDate": "Fecha de negocio",
+      "days": "{{days}} días naturales",
+      "noCurrent": "Todas las etapas reportan finalización, por lo que no se mide antigüedad.",
+      "source": "Evidencia de ingreso",
+      "sources": {
+        "OTHER": "Otra fuente registrada",
+        "PRIOR_STAGE_COMPLETION": "Finalización de la etapa anterior",
+        "PROSPECT_REGISTRATION": "Registro del prospecto",
+        "STAGE_EVENT": "Evento de etapa",
+        "STAGE_REOPENED": "Etapa reabierta"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "No aplica",
+        "ON_TIME": "A tiempo",
+        "STALLED": "Estancado",
+        "UNKNOWN": "Antigüedad desconocida"
+      },
+      "threshold": "Se considera estancado después de más de {{days}} días naturales, medidos hasta la fecha de negocio.",
+      "title": "Tiempo en la etapa actual",
+      "unavailable": "La antigüedad de la etapa no está disponible en este servidor.",
+      "unknownDays": "Desconocido",
+      "unknownNote": "Falta la evidencia de ingreso a la etapa o no es válida, por lo que no se puede determinar el tiempo en la etapa."
+    },
+    "dashboard": {
+      "description": "Solicitudes de crédito activas en su jerarquía de oficinas, por etapa actual de originación.",
+      "distribution": {
+        "description": "Prospectos (clientes distintos) en cada etapa actual, con los prospectos estancados resaltados.",
+        "eventsOnly": "Requiere eventos de etapa publicados; cero puede significar que no se publicaron eventos.",
+        "prospects": "Prospectos",
+        "stalled": "Estancados",
+        "summary": "{{prospects}} prospectos · {{stalled}} estancados",
+        "title": "Distribución por etapa",
+        "unknownAging": "{{count}} con antigüedad desconocida"
+      },
+      "empty": "Ninguna solicitud de crédito activa coincide con estos filtros.",
+      "errors": {
+        "forbidden": "No tiene permiso para ver el tablero de originación.",
+        "generic": "No se pudo cargar el tablero de originación. Inténtelo de nuevo.",
+        "invalid": "El servidor devolvió una respuesta del tablero que no se pudo verificar.",
+        "network": "No se pudo conectar con el servidor. Verifique su conexión e inténtelo de nuevo.",
+        "unauthorized": "Inicie sesión para ver el tablero de originación.",
+        "unsupported": "Este servidor no ofrece el tablero de originación. Actualice el plugin de ahorros para habilitarlo.",
+        "validation": "El servidor rechazó los filtros seleccionados."
+      },
+      "filters": {
+        "allOffices": "Todas las sucursales autorizadas",
+        "allProducts": "Todos los productos",
+        "office": "Sucursal",
+        "product": "Producto de crédito",
+        "reset": "Restablecer filtros"
+      },
+      "kpis": {
+        "activeProspects": "Prospectos activos",
+        "applications": "{{count}} solicitudes",
+        "progressRate": "Tasa de avance",
+        "progressRateNote": "Aún no se ha definido la fórmula de negocio para esta tasa.",
+        "prospectNote": "Los prospectos son clientes distintos; un cliente puede tener varias solicitudes.",
+        "scoring": "En score paramétrico",
+        "stalled": "Estancados por más de {{days}} días",
+        "unknownAging": "{{count}} solicitudes con antigüedad desconocida no se cuentan como a tiempo."
+      },
+      "loading": "Cargando tablero de originación...",
+      "scoringBreakdown": {
+        "title": "Desglose del score paramétrico",
+        "unavailable": "El servidor no proporciona totales por componente del score. Abra una solicitud para revisar sus componentes."
+      },
+      "stalled": {
+        "application": "Solicitud",
+        "customer": "Cliente",
+        "days": "Días en la etapa",
+        "description": "Solicitudes con más de {{days}} días naturales en su etapa actual, de mayor a menor antigüedad.",
+        "empty": "No hay solicitudes estancadas con estos filtros.",
+        "noProspect": "Sin registro de prospecto",
+        "offsetLimit": "Solo se pueden paginar las primeras {{max}} solicitudes estancadas. Acote los filtros para ver el resto.",
+        "openApplication": "Abrir el estado de originación de la solicitud {{id}}",
+        "prospect": "Prospecto {{id}}",
+        "status": "Estado de la etapa",
+        "title": "Solicitudes estancadas",
+        "unassigned": "Sin asignar"
+      },
+      "tab": "Originación",
+      "title": "Tablero de originación"
+    },
+    "progress": {
+      "note": "Solo cuenta las etapas que el servidor reporta como completadas. No es la tasa de avance del tablero.",
+      "title": "Etapas completadas",
+      "value": "{{completed}} de {{total}} etapas completadas"
+    },
+    "refresh": "Actualizar",
+    "refreshing": "Actualizando",
+    "requirements": {
+      "blocking": "Deben completarse antes de que la etapa pueda finalizar.",
+      "noModel": "El servidor no publica requisitos para esta etapa.",
+      "none": "No se reportan requisitos obligatorios pendientes para esta etapa.",
+      "title": "Requisitos pendientes"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "Buró de Crédito",
+        "RPC": "RPC – Registro Público de Comercio",
+        "RUG": "RUG – Registro Único de Garantías Mobiliarias",
+        "SAT": "SAT – Servicio de Administración Tributaria",
+        "SYNTAGE": "Score Syntage"
+      },
+      "description": "SAT, Buró de Crédito y Score Syntage son obligatorios. RUG y RPC son informativos y no bloquean el avance.",
+      "missing": "Falta evidencia obligatoria.",
+      "optional": "Opcional",
+      "required": "Obligatorio",
+      "statuses": {
+        "COMPLETED": "Completado",
+        "FAILED": "Fallido",
+        "IN_PROGRESS": "En proceso",
+        "PENDING": "Pendiente",
+        "REJECTED": "Rechazado",
+        "UNAVAILABLE": "Sin evidencia"
+      },
+      "title": "Score paramétrico",
+      "unavailable": "La evidencia de los componentes del score no está disponible en este servidor.",
+      "unknownComponent": "Componente no reconocido"
+    },
+    "staff": {
+      "none": "No hay un oficial de crédito asignado.",
+      "note": "El oficial de crédito de Fineract asignado a esta solicitud.",
+      "title": "Personal responsable",
+      "unavailable": "El personal responsable no está disponible en este servidor."
+    },
+    "timeline": {
+      "completed": "{{stage}} completada",
+      "empty": "No se han registrado marcas de tiempo de etapas.",
+      "entered": "Ingreso a {{stage}}",
+      "note": "Construido solo con las marcas de tiempo de este tablero. No es un historial completo de actividad.",
+      "title": "Marcas de tiempo registradas",
+      "updated": "{{stage}} actualizada"
+    },
+    "tracker": {
+      "label": "Flujo de originación",
+      "viewing": "Etapa seleccionada"
+    },
+    "unavailable": "No disponible",
+    "unknownStage": "Etapa no reconocida"
   },
   "acquisition": {
     "title": "Estado de adquisición",

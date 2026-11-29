@@ -61,3 +61,29 @@ describe('Dashboard translations', () => {
     });
   });
 });
+
+function leafKeys(node: Record<string, any>, prefix = ''): string[] {
+  return Object.entries(node).flatMap(
+    ([
+      key,
+      value
+    ]) => (typeof value === 'object' && value !== null ? leafKeys(value, `${prefix}${key}.`) : [`${prefix}${key}`])
+  );
+}
+
+describe('Credit origination translations', () => {
+  const english = JSON.parse(readFileSync(join(translationsDirectory, 'en-US.json'), 'utf8')).creditOrigination;
+  const keys = leafKeys(english);
+
+  it.each(localeFiles)('defines every credit origination key with matching placeholders in %s', (localeFile) => {
+    const translations = JSON.parse(readFileSync(join(translationsDirectory, localeFile), 'utf8')).creditOrigination;
+
+    keys.forEach((key) => {
+      const translation = translationAtPath(translations, key);
+      const placeholders = (value: string) => (value.match(/\{\{\s*\w+\s*\}\}/g) ?? []).sort();
+      expect(typeof translation).toBe('string');
+      expect((translation as string).trim()).not.toBe('');
+      expect(placeholders(translation as string)).toEqual(placeholders(translationAtPath(english, key) as string));
+    });
+  });
+});

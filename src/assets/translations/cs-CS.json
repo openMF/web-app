@@ -437,7 +437,9 @@
       "unauthorized": "Chcete-li zobrazit stav procesu poskytnutí úvěru, přihlaste se.",
       "forbidden": "Nemáte oprávnění zobrazit stav tohoto procesu poskytnutí úvěru.",
       "notFound": "Žádost o úvěr nebo její přehled procesu poskytnutí úvěru nebyly nalezeny.",
-      "generic": "Stav procesu poskytnutí úvěru se nepodařilo načíst. Zkuste to znovu."
+      "generic": "Stav procesu poskytnutí úvěru se nepodařilo načíst. Zkuste to znovu.",
+      "invalid": "Server vrátil přehled poskytnutí, který nebylo možné ověřit.",
+      "network": "Server je nedostupný. Zkontrolujte připojení a zkuste to znovu."
     },
     "stages": {
       "ONBOARDING": "Začlenění",
@@ -459,7 +461,8 @@
       "FAILED": "Selhalo",
       "CANCELLED": "Zrušeno",
       "WITHDRAWN": "Staženo",
-      "WRITTEN_OFF": "Odepsáno"
+      "WRITTEN_OFF": "Odepsáno",
+      "UNKNOWN": "Nerozpoznaný stav"
     },
     "fields": {
       "completedOn": "Dokončeno",
@@ -470,8 +473,162 @@
       "transactionId": "ID transakce",
       "amount": "Částka",
       "loanStatus": "Stav úvěru",
-      "reason": "Důvod"
-    }
+      "reason": "Důvod",
+      "enteredOn": "Vstup dne",
+      "evidenceReference": "Reference dokladu",
+      "evidenceSource": "Zdroj dokladu",
+      "lastUpdatedOn": "Naposledy aktualizováno",
+      "occurredOn": "Datum dokladu"
+    },
+    "actions": {
+      "account": "Podrobnosti účtu",
+      "client": "Profil klienta",
+      "documents": "Dokumenty úvěru",
+      "notes": "Poznámky",
+      "readOnly": "Tento přehled je pouze pro čtení. Postup jednotlivých fází zaznamenávají pracovní postupy, které za ně odpovídají.",
+      "title": "Rychlé akce"
+    },
+    "aging": {
+      "businessDate": "Obchodní datum",
+      "days": "{{days}} kalendářních dní",
+      "noCurrent": "Všechny fáze hlásí dokončení, takže se doba v žádné fázi neměří.",
+      "source": "Doklad o vstupu",
+      "sources": {
+        "OTHER": "Jiný zaznamenaný zdroj",
+        "PRIOR_STAGE_COMPLETION": "Dokončení předchozí fáze",
+        "PROSPECT_REGISTRATION": "Registrace zájemce",
+        "STAGE_EVENT": "Událost fáze",
+        "STAGE_REOPENED": "Fáze znovu otevřena"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "Nepoužije se",
+        "ON_TIME": "Včas",
+        "STALLED": "Uvízlé",
+        "UNKNOWN": "Doba neznámá"
+      },
+      "threshold": "Za uvízlé se považuje po více než {{days}} kalendářních dnech, měřeno k obchodnímu datu.",
+      "title": "Doba v aktuální fázi",
+      "unavailable": "Doba ve fázi není na tomto serveru k dispozici.",
+      "unknownDays": "Neznámé",
+      "unknownNote": "Doklad o vstupu do fáze chybí nebo je neplatný, proto nelze určit dobu ve fázi."
+    },
+    "dashboard": {
+      "description": "Aktivní žádosti o úvěr ve vaší hierarchii poboček podle aktuální fáze poskytnutí.",
+      "distribution": {
+        "description": "Zájemci (jedineční klienti) v každé aktuální fázi se zvýrazněnými uvízlými zájemci.",
+        "eventsOnly": "Vyžaduje publikované události fáze; nula může znamenat, že nebyly publikovány žádné události.",
+        "prospects": "Zájemci",
+        "stalled": "Uvízlé",
+        "summary": "{{prospects}} zájemců · {{stalled}} uvízlých",
+        "title": "Rozložení podle fází",
+        "unknownAging": "{{count}} s neznámou dobou"
+      },
+      "empty": "Těmto filtrům neodpovídají žádné aktivní žádosti o úvěr.",
+      "errors": {
+        "forbidden": "Nemáte oprávnění zobrazit přehled poskytování úvěrů.",
+        "generic": "Přehled poskytování úvěrů se nepodařilo načíst. Zkuste to prosím znovu.",
+        "invalid": "Server vrátil odpověď přehledu, kterou nebylo možné ověřit.",
+        "network": "Server je nedostupný. Zkontrolujte připojení a zkuste to znovu.",
+        "unauthorized": "Pro zobrazení přehledu poskytování úvěrů se přihlaste.",
+        "unsupported": "Tento server přehled poskytování úvěrů neposkytuje. Aktualizujte plugin spoření, abyste jej povolili.",
+        "validation": "Server odmítl vybrané filtry."
+      },
+      "filters": {
+        "allOffices": "Všechny oprávněné pobočky",
+        "allProducts": "Všechny produkty",
+        "office": "Pobočka",
+        "product": "Úvěrový produkt",
+        "reset": "Obnovit filtry"
+      },
+      "kpis": {
+        "activeProspects": "Aktivní zájemci",
+        "applications": "{{count}} žádostí",
+        "progressRate": "Míra postupu",
+        "progressRateNote": "Obchodní vzorec pro tuto míru zatím nebyl definován.",
+        "prospectNote": "Zájemci jsou jedineční klienti; jeden klient může mít více žádostí.",
+        "scoring": "V parametrickém hodnocení",
+        "stalled": "Uvízlé déle než {{days}} dní",
+        "unknownAging": "{{count}} žádostí s neznámou dobou se nepočítá jako včasné."
+      },
+      "loading": "Načítání přehledu poskytování úvěrů...",
+      "scoringBreakdown": {
+        "title": "Rozpis parametrického hodnocení",
+        "unavailable": "Server neposkytuje součty podle složek hodnocení. Otevřete žádost a zkontrolujte její složky."
+      },
+      "stalled": {
+        "application": "Žádost",
+        "customer": "Zákazník",
+        "days": "Dní ve fázi",
+        "description": "Žádosti, které jsou v aktuální fázi déle než {{days}} kalendářních dní, od nejdelší.",
+        "empty": "Pro tyto filtry nejsou žádné uvízlé žádosti.",
+        "noProspect": "Bez záznamu zájemce",
+        "offsetLimit": "Stránkovat lze pouze prvních {{max}} uvízlých žádostí. Pro zobrazení ostatních zužte filtry.",
+        "openApplication": "Otevřít stav poskytnutí žádosti {{id}}",
+        "prospect": "Zájemce {{id}}",
+        "status": "Stav fáze",
+        "title": "Uvízlé žádosti",
+        "unassigned": "Nepřiřazeno"
+      },
+      "tab": "Poskytování úvěrů",
+      "title": "Přehled poskytování úvěrů"
+    },
+    "progress": {
+      "note": "Počítá pouze fáze, které server hlásí jako dokončené. Nejde o míru postupu z přehledu.",
+      "title": "Dokončení fází",
+      "value": "Dokončeno {{completed}} z {{total}} fází"
+    },
+    "refresh": "Obnovit",
+    "refreshing": "Obnovování",
+    "requirements": {
+      "blocking": "Musí být splněny, než může být fáze dokončena.",
+      "noModel": "Server pro tuto fázi nepublikuje požadavky.",
+      "none": "Pro tuto fázi nejsou hlášeny žádné nevyřízené povinné požadavky.",
+      "title": "Nevyřízené požadavky"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "Úvěrový registr",
+        "RPC": "RPC – Veřejný obchodní rejstřík",
+        "RUG": "RUG – Rejstřík zajištění movitým majetkem",
+        "SAT": "SAT – Daňová správa",
+        "SYNTAGE": "Skóre Syntage"
+      },
+      "description": "SAT, Úvěrový registr a Skóre Syntage jsou povinné. RUG a RPC jsou informativní a postup neblokují.",
+      "missing": "Chybí povinný doklad.",
+      "optional": "Volitelné",
+      "required": "Povinné",
+      "statuses": {
+        "COMPLETED": "Dokončeno",
+        "FAILED": "Selhalo",
+        "IN_PROGRESS": "Probíhá",
+        "PENDING": "Čeká",
+        "REJECTED": "Zamítnuto",
+        "UNAVAILABLE": "Bez dokladu"
+      },
+      "title": "Parametrické hodnocení",
+      "unavailable": "Doklady ke složkám hodnocení nejsou na tomto serveru k dispozici.",
+      "unknownComponent": "Nerozpoznaná složka"
+    },
+    "staff": {
+      "none": "Není přiřazen žádný úvěrový referent.",
+      "note": "Úvěrový referent Fineract přiřazený k této žádosti.",
+      "title": "Odpovědný pracovník",
+      "unavailable": "Odpovědný pracovník není na tomto serveru k dispozici."
+    },
+    "timeline": {
+      "completed": "{{stage}} dokončeno",
+      "empty": "Nebyly zaznamenány žádné časy fází.",
+      "entered": "Vstup do fáze {{stage}}",
+      "note": "Sestaveno pouze z časových údajů tohoto přehledu. Nejde o úplnou historii aktivit.",
+      "title": "Zaznamenané časy fází",
+      "updated": "{{stage}} aktualizováno"
+    },
+    "tracker": {
+      "label": "Postup poskytnutí úvěru",
+      "viewing": "Vybraná fáze"
+    },
+    "unavailable": "Není k dispozici",
+    "unknownStage": "Nerozpoznaná fáze"
   },
   "acquisition": {
     "title": "Stav akvizice",
