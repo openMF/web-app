@@ -341,3 +341,89 @@ describe('KymEditDialogComponent: expected activity messages', () => {
     expect(errorFor('expectedBorrowing')).toBe('kym.notNegative');
   });
 });
+
+describe('KymEditDialogComponent: Recommended by', () => {
+  let fixture: ComponentFixture<KymEditDialogComponent>;
+  let component: KymEditDialogComponent;
+
+  const box = (): HTMLElement => fixture.nativeElement.querySelector('[data-kym-field="recommenders"] mat-form-field');
+  const chips = (): string[] =>
+    Array.from(box().querySelectorAll('mat-chip-row')).map((c: Element) => c.textContent.replace(/cancel/, '').trim());
+  const refresh = () => {
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+  };
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        KymEditDialogComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        DatePipe,
+        provideNoopAnimations(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: MAT_DIALOG_DATA, useValue: { clientId: 793, kym: { values }, professions: [] } },
+        { provide: MatDialogRef, useValue: { close: jest.fn() } },
+        {
+          provide: KymService,
+          useValue: {
+            update: jest.fn(),
+            searchClients: jest.fn(() => of([{ id: 5, displayName: 'Ram Thapa', accountNo: '000005' }]))
+          }
+        }
+      ]
+    });
+    fixture = TestBed.createComponent(KymEditDialogComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  it('keeps the picked members inside the search box, each with a cross', () => {
+    component.addRecommender({ clientId: 5, name: 'Ram Thapa', accountNo: '000005' });
+    component.addRecommender({ clientId: 6, name: 'Sita Rai', accountNo: '000006' });
+    refresh();
+
+    expect(chips()).toEqual([
+      'Ram Thapa · 000005',
+      'Sita Rai · 000006'
+    ]);
+    expect(box().querySelectorAll('button[matChipRemove]').length).toBe(2);
+    // The box stays even with two picked; it just takes no more.
+    expect(box().querySelector('input').readOnly).toBe(true);
+  });
+
+  it('empties the typed letters once a member is picked', () => {
+    jest.useFakeTimers();
+    const input: HTMLInputElement = box().querySelector('input');
+    input.focus();
+    input.value = 'Ra';
+    input.dispatchEvent(new Event('input'));
+    jest.advanceTimersByTime(300);
+    refresh();
+
+    const option = document.querySelector('mat-option') as HTMLElement;
+    expect(option.textContent).toContain('Ram Thapa');
+    option.click();
+    refresh();
+    jest.useRealTimers();
+
+    expect(chips()).toEqual(['Ram Thapa · 000005']);
+    expect(input.value).toBe('');
+  });
+
+  it('takes a member off with the cross, and the box takes another again', () => {
+    component.addRecommender({ clientId: 5, name: 'Ram Thapa', accountNo: '000005' });
+    component.addRecommender({ clientId: 6, name: 'Sita Rai', accountNo: '000006' });
+    refresh();
+
+    (box().querySelector('button[matChipRemove]') as HTMLButtonElement).click();
+    refresh();
+
+    expect(component.recommenders().map((r) => r.clientId)).toEqual([6]);
+    expect(chips()).toEqual(['Sita Rai · 000006']);
+    expect(box().querySelector('input').readOnly).toBe(false);
+  });
+});

@@ -7414,5 +7414,6 @@
   },
   "error.msg.membership.share.price": "One share (kitta) is Rs 100. Set the price of the share product to 100.",
   "error.msg.membership.share.ceiling": "No member may hold more than the ceiling of the cooperative's share capital.",
-  "error.msg.membership.exit.liabilities": "This member's last shares cannot be paid back yet, because the member still owes or guarantees something. Settle these first."
+  "error.msg.membership.exit.liabilities": "This member's last shares cannot be paid back yet, because the member still owes or guarantees something. Settle these first.",
+  "error.msg.membership.delete.records.kept": "This person cannot be deleted, because the cooperative has to keep records about them. Reject or withdraw the person instead."
 }

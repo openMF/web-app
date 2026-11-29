@@ -22,6 +22,17 @@
   }
 }
 
+// The same red as the asterisk on the other required fields (src/main.scss).
+.required-star {
+  margin-left: 1px;
+  color: var(--mat-form-field-error-text-color, var(--dk-danger, #f44336));
+}
+
+// Grey while Ward is disabled (no municipality chosen yet), like District and Municipality.
+.mat-form-field-disabled .required-star {
+  color: inherit;
+}
+
 .inactive {
   opacity: 0.64;
   font-style: italic;

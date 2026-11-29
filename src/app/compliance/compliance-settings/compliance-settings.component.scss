@@ -65,22 +65,27 @@ form {
     align-self: flex-start;
   }
 
-  // A short, one-line hint (most rows just show their own ourValue) needs no more room than any other field on
-  // this page. Material's hint sits in its own absolutely-positioned strip below the field, so it never affects
-  // this margin either way - it only ever overlays the empty space this margin reserves.
   mat-form-field {
     margin-bottom: 8px;
-  }
 
-  // The rows with a hint long enough to wrap onto two or three lines (the institution code's hint always
-  // does; any empty row's "stays a draft" hint does too - see hasLongHint()) get enough reserved space
-  // below them that the wrapped lines land inside it, clear of the field after them.
-  mat-form-field.long-hint {
-    margin-bottom: 46px;
+    // Material absolutely positions the hint, so a hint that wraps (the institution code's, or an empty row's
+    // "stays a draft" one) ran into the field below it on a narrow screen. In the normal flow it pushes the
+    // next field down by however many lines it takes, at any width.
+    ::ng-deep .mat-mdc-form-field-hint-wrapper {
+      position: static;
+      min-height: 16px;
+    }
+
+    // Material's empty 16px line that the absolute hint used to sit over - in the flow it would push
+    // the hint a whole line below its field. min-height above keeps that room for a field with no hint.
+    ::ng-deep .mat-mdc-form-field-bottom-align::before {
+      content: unset;
+    }
   }
 
   mat-hint {
     text-align: left;
+    line-height: 1.4;
   }
 }
 
@@ -110,6 +115,15 @@ form {
 
   &:first-of-type {
     margin-top: 0;
+  }
+
+  // On a phone a pair no longer fits side by side - the right-hand group was cut off (#288)
+  @media (width <= 600px) {
+    flex-direction: column;
+
+    .code-group {
+      flex: 0 0 auto;
+    }
   }
 }
 

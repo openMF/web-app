@@ -68,6 +68,35 @@ describe('MemberAddressStepComponent', () => {
     expect(component.temporaryPreview()).toBeNull();
   });
 
+  it('is not complete without a ward, and says the ward is required after Next', () => {
+    component.permanentForm.controls.provinceCode.setValue('3');
+    component.permanentForm.controls.districtCode.setValue('27');
+    component.permanentForm.controls.localLevelCode.setValue('32701');
+
+    expect(component.permanentForm.controls.wardNo.enabled).toBe(true);
+    expect(component.valid()).toBe(false);
+    expect(component.draft()).toBeNull();
+
+    component.markAllAsTouched();
+    fixture.componentRef.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const ward = fixture.nativeElement.querySelector('[data-testid="address-ward"]').closest('mat-form-field');
+    expect(ward.querySelector('mat-error')?.textContent.trim()).toBe('clients.memberAddress.errors.wardRequired');
+
+    // Province, district and local level show Material's red asterisk; Ward shows its own, and only one.
+    const field = (id: string): HTMLElement =>
+      fixture.nativeElement.querySelector(`[data-testid="${id}"]`).closest('mat-form-field');
+    for (const id of [
+      'address-province',
+      'address-district',
+      'address-local-level'
+    ]) {
+      expect(field(id).querySelector('.mat-mdc-form-field-required-marker')).not.toBeNull();
+    }
+    expect(field('address-ward').querySelector('mat-label .required-star')?.textContent).toBe('*');
+    expect(field('address-ward').querySelector('.mat-mdc-form-field-required-marker')).toBeNull();
+  });
+
   it('records a temporary address that follows the permanent one', () => {
     fill(component.permanentForm, '32701', '27', 16);
     component.temporaryChoice.setValue('SAME');
