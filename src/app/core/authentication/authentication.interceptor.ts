@@ -44,10 +44,21 @@ export class AuthenticationInterceptor implements HttpInterceptor {
     if (this.isExternalUrl(request.url)) {
       return next.handle(request);
     }
-    if (this.settingsService.tenantIdentifier) {
-      httpOptions.headers['Fineract-Platform-TenantId'] = this.settingsService.tenantIdentifier;
+
+    const tenantId = this.settingsService.tenantIdentifier || environment.fineractPlatformTenantId;
+    const headersToSet: { [key: string]: string } = {};
+
+    if (tenantId) {
+      headersToSet[authorizationTenantHeader] = tenantId;
     }
-    request = request.clone({ setHeaders: httpOptions.headers });
+    if (httpOptions.headers[authorizationHeader]) {
+      headersToSet[authorizationHeader] = httpOptions.headers[authorizationHeader];
+    }
+    if (httpOptions.headers[twoFactorAccessTokenHeader]) {
+      headersToSet[twoFactorAccessTokenHeader] = httpOptions.headers[twoFactorAccessTokenHeader];
+    }
+
+    request = request.clone({ setHeaders: headersToSet });
     return next.handle(request);
   }
 
@@ -55,16 +66,73 @@ export class AuthenticationInterceptor implements HttpInterceptor {
    * Absolute URLs pointing at our own Fineract server are internal — ApiPrefixInterceptor
    * (in HttpService's dynamic chain) may have already converted relative URLs to absolute ones.
    */
-  private isExternalUrl(url: string): boolean {
-    try {
-      const requestOrigin = new URL(url).origin;
-      const server = this.settingsService.server;
-      if (server) {
-        return requestOrigin !== new URL(server).origin;
-      }
+  private isExternalUrl(rawUrl: string): boolean {
+    if (!rawUrl || typeof rawUrl !== 'string') {
+      return false;
+    }
+
+    const url = this.normalizeUrl(rawUrl);
+    if (!url) {
+      return false;
+    }
+
+    // Protocol-relative URLs (e.g. //api.external.com/path) must be evaluated against scheme to prevent credential leakage
+    if (url.startsWith('//')) {
+      const requestOrigin = this.resolveOrigin(url);
+      return requestOrigin ? this.isOriginExternal(requestOrigin) : true;
+    }
+
+    // Blob and data URLs should never receive Fineract authentication headers
+    if (/^(blob|data):/i.test(url)) {
       return true;
+    }
+
+    // Check if the URL has an absolute scheme
+    if (/^[a-z][a-z0-9+.-]*:/i.test(url)) {
+      const requestOrigin = this.resolveOrigin(url);
+      return requestOrigin ? this.isOriginExternal(requestOrigin) : true;
+    }
+
+    // Relative URLs (e.g. /clients, v1/clients) are internal Fineract requests
+    return false;
+  }
+
+  private isOriginExternal(requestOrigin: string): boolean {
+    const server = this.settingsService.server || environment.baseApiUrl || environment.serverUrl;
+    if (!server) {
+      return true;
+    }
+    const serverOrigin = this.resolveOrigin(this.normalizeUrl(server));
+    return serverOrigin ? requestOrigin !== serverOrigin : true;
+  }
+
+  private normalizeUrl(rawUrl: string): string {
+    // Strip leading/trailing C0 controls and whitespace, interior tabs/newlines, and convert backslashes like browser URL parsers
+    let start = 0;
+    let end = rawUrl.length;
+    while (start < end && rawUrl.charCodeAt(start) <= 0x20) {
+      start++;
+    }
+    while (end > start && rawUrl.charCodeAt(end - 1) <= 0x20) {
+      end--;
+    }
+    return rawUrl
+      .slice(start, end)
+      .trim()
+      .replace(/[\t\n\r]/g, '')
+      .replace(/\\/g, '/');
+  }
+
+  private resolveOrigin(url: string): string | null {
+    try {
+      if (url.startsWith('//')) {
+        const base =
+          typeof window !== 'undefined' && window.location?.href ? window.location.href : 'https://localhost';
+        return new URL(url, base).origin;
+      }
+      return new URL(url).origin;
     } catch {
-      return false; // Relative URL (new URL() throws) → internal
+      return null;
     }
   }
 
@@ -73,6 +141,10 @@ export class AuthenticationInterceptor implements HttpInterceptor {
    * @param {string} authenticationKey Authentication key.
    */
   setAuthorizationToken(authenticationKey: string) {
+    if (!authenticationKey) {
+      this.removeAuthorization();
+      return;
+    }
     if (environment.oauth.enabled) {
       httpOptions.headers[authorizationHeader] = `Bearer ${authenticationKey}`;
     } else {
@@ -85,6 +157,10 @@ export class AuthenticationInterceptor implements HttpInterceptor {
    * @param {string} twoFactorAccessToken Two factor access token.
    */
   setTwoFactorAccessToken(twoFactorAccessToken: string) {
+    if (!twoFactorAccessToken) {
+      this.removeTwoFactorAuthorization();
+      return;
+    }
     httpOptions.headers[twoFactorAccessTokenHeader] = twoFactorAccessToken;
   }
 
@@ -96,7 +172,7 @@ export class AuthenticationInterceptor implements HttpInterceptor {
   }
 
   /**
-   * Removes the authorization header.
+   * Removes the authorization and tenant header.
    */
   removeAuthorizationTenant() {
     delete httpOptions.headers[authorizationHeader];
