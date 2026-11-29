@@ -235,6 +235,24 @@ describe('SearchToolComponent', () => {
     expect(document.activeElement).not.toBe(triggerEl);
   });
 
+  it('does not let the Enter key reopen the modal after a search', async () => {
+    await setup();
+    component.toggleSearchVisibility();
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('.spotlight-input') as HTMLInputElement;
+    input.value = '000001';
+    input.dispatchEvent(new Event('input'));
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+    input.dispatchEvent(enter);
+    fixture.detectChanges();
+
+    // Focus goes back to the search icon, so Enter must not reach it.
+    expect(enter.defaultPrevented).toBe(true);
+    expect(component.searchVisible).toBe(false);
+    expect(router.navigate).toHaveBeenCalledWith(['/search'], { queryParams: { query: '000001' } });
+  });
+
   it('closes the modal when Escape is pressed', async () => {
     await setup();
     component.searchVisible = true;
