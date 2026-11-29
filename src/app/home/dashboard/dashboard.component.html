@@ -28,5 +28,10 @@
         <mifosx-commercial-panel [offices]="offices"></mifosx-commercial-panel>
       </ng-template>
     </mat-tab>
+    <mat-tab *mifosxHasPermission="'READ_LOAN'" label="{{ 'creditOrigination.dashboard.tab' | translate }}">
+      <ng-template matTabContent>
+        <mifosx-origination-dashboard [offices]="offices" [products]="products"></mifosx-origination-dashboard>
+      </ng-template>
+    </mat-tab>
   </mat-tab-group>
 </div>

@@ -6,24 +6,31 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<section class="credit-origination-status" aria-live="polite">
-  <h2>{{ 'creditOrigination.title' | translate }}</h2>
+<section class="credit-origination-status" [attr.aria-busy]="isLoading">
+  <header class="board-header">
+    <h2>{{ 'creditOrigination.title' | translate }}</h2>
+    @if (board) {
+      <button mat-stroked-button color="primary" type="button" (click)="loadBoard()">
+        <mat-icon>refresh</mat-icon>{{ 'creditOrigination.refresh' | translate }}
+      </button>
+    }
+  </header>
 
   @if (isLoading) {
-    <div class="state-panel">
+    <div class="state-panel" role="status">
       <mat-spinner diameter="40"></mat-spinner>
       <p>{{ 'creditOrigination.loading' | translate }}</p>
     </div>
   } @else if (isUnavailable) {
     <mat-card class="state-card">
-      <mat-card-content>
+      <mat-card-content role="status">
         <mat-icon>info_outline</mat-icon>
         <p>{{ 'creditOrigination.empty' | translate }}</p>
       </mat-card-content>
     </mat-card>
   } @else if (error) {
     <mat-card class="state-card error-state">
-      <mat-card-content>
+      <mat-card-content role="alert">
         <mat-icon color="warn">error_outline</mat-icon>
         @switch (error) {
           @case ('unauthorized') {
@@ -35,176 +42,396 @@
           @case ('not-found') {
             <p>{{ 'creditOrigination.errors.notFound' | translate }}</p>
           }
+          @case ('network') {
+            <p>{{ 'creditOrigination.errors.network' | translate }}</p>
+          }
+          @case ('invalid') {
+            <p>{{ 'creditOrigination.errors.invalid' | translate }}</p>
+          }
           @default {
             <p>{{ 'creditOrigination.errors.generic' | translate }}</p>
           }
         }
-        <button mat-stroked-button color="primary" type="button" (click)="loadBoard()">
-          {{ 'creditOrigination.retry' | translate }}
-        </button>
+        @if (error !== 'unauthorized' && error !== 'forbidden') {
+          <button mat-stroked-button color="primary" type="button" (click)="loadBoard()">
+            {{ 'creditOrigination.retry' | translate }}
+          </button>
+        }
       </mat-card-content>
     </mat-card>
   } @else if (!board?.stages?.length) {
     <mat-card class="state-card">
-      <mat-card-content>
+      <mat-card-content role="status">
         <mat-icon>info_outline</mat-icon>
         <p>{{ 'creditOrigination.empty' | translate }}</p>
       </mat-card-content>
     </mat-card>
-  } @else {
-    <div class="stage-flow">
-      @for (stage of board?.stages; track stage.code; let last = $last) {
-        <article class="stage" [class.current-stage]="board?.currentStage === stage.code">
-          <div class="stage-marker" [ngClass]="statusClass(stage.status)">
-            @if (stage.status === 'COMPLETED') {
-              <mat-icon>check</mat-icon>
-            } @else if (isTerminal(stage.status)) {
-              <mat-icon>priority_high</mat-icon>
+  } @else if (board) {
+    <mat-card class="tracker-card">
+      <mat-card-content>
+        <h3 id="origination-tracker">{{ 'creditOrigination.tracker.label' | translate }}</h3>
+        <ol class="stage-flow" aria-labelledby="origination-tracker">
+          @for (stage of board.stages; track stage.code) {
+            <li
+              class="stage"
+              [ngClass]="statusClass(stage.status)"
+              [class.current-stage]="board.currentStage === stage.code"
+              [class.selected-stage]="selectedCode === stage.code"
+            >
+              <button
+                type="button"
+                class="stage-button"
+                [attr.aria-pressed]="selectedCode === stage.code"
+                [attr.aria-current]="board.currentStage === stage.code ? 'step' : null"
+                (click)="selectStage(stage.code)"
+              >
+                <span class="stage-marker" aria-hidden="true">
+                  @if (stage.status === 'COMPLETED') {
+                    <mat-icon>check</mat-icon>
+                  } @else if (isTerminal(stage.status)) {
+                    <mat-icon>priority_high</mat-icon>
+                  } @else {
+                    {{ $index + 1 }}
+                  }
+                </span>
+                <span class="stage-name">{{ stageLabel(stage.code) | translate }}</span>
+                <mat-chip [ngClass]="statusClass(stage.status)">{{
+                  stageStatusLabel(stage.status) | translate
+                }}</mat-chip>
+                @if (board.currentStage === stage.code) {
+                  <span class="current-indicator">{{ 'creditOrigination.currentStage' | translate }}</span>
+                }
+              </button>
+            </li>
+          }
+        </ol>
+      </mat-card-content>
+    </mat-card>
+
+    <div class="summary-grid">
+      <mat-card class="summary-card progress-card">
+        <mat-card-content>
+          <h3>{{ 'creditOrigination.progress.title' | translate }}</h3>
+          <strong class="metric">{{
+            'creditOrigination.progress.value' | translate: { completed: completedCount, total: board.stages.length }
+          }}</strong>
+          <mat-progress-bar
+            mode="determinate"
+            [value]="(completedCount / board.stages.length) * 100"
+            [attr.aria-label]="'creditOrigination.progress.title' | translate"
+          ></mat-progress-bar>
+          <p class="note">{{ 'creditOrigination.progress.note' | translate }}</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card aging-card">
+        <mat-card-content>
+          <h3>{{ 'creditOrigination.aging.title' | translate }}</h3>
+          @if (!board.currentStage) {
+            <p>{{ 'creditOrigination.aging.noCurrent' | translate }}</p>
+          } @else if (board.currentStageAging; as aging) {
+            <div class="metric-row">
+              <strong class="metric">
+                @if (aging.daysInStage !== null) {
+                  {{ 'creditOrigination.aging.days' | translate: { days: (aging.daysInStage | number) } }}
+                } @else {
+                  {{ 'creditOrigination.aging.unknownDays' | translate }}
+                }
+              </strong>
+              <span class="pill" [ngClass]="'aging-' + aging.status.toLowerCase()">{{
+                agingLabel(aging.status) | translate
+              }}</span>
+            </div>
+            <dl>
+              <div>
+                <dt>{{ 'creditOrigination.currentStage' | translate }}</dt>
+                <dd>{{ stageLabel(board.currentStage) | translate }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'creditOrigination.fields.enteredOn' | translate }}</dt>
+                <dd>
+                  @if (aging.enteredOn) {
+                    {{ aging.enteredOn | date: 'medium' }}
+                  } @else {
+                    {{ 'creditOrigination.unavailable' | translate }}
+                  }
+                </dd>
+              </div>
+              @if (aging.enteredOnSource) {
+                <div>
+                  <dt>{{ 'creditOrigination.aging.source' | translate }}</dt>
+                  <dd>{{ entrySourceLabel(aging.enteredOnSource) | translate }}</dd>
+                </div>
+              }
+              @if (aging.businessDate) {
+                <div>
+                  <dt>{{ 'creditOrigination.aging.businessDate' | translate }}</dt>
+                  <dd>{{ aging.businessDate | dateFormat }}</dd>
+                </div>
+              }
+            </dl>
+            @if (aging.status === 'UNKNOWN') {
+              <p class="note">{{ 'creditOrigination.aging.unknownNote' | translate }}</p>
+            }
+            <p class="note">{{ 'creditOrigination.aging.threshold' | translate: { days: aging.thresholdDays } }}</p>
+          } @else {
+            <p>{{ 'creditOrigination.aging.unavailable' | translate }}</p>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="summary-card staff-card">
+        <mat-card-content>
+          <h3>{{ 'creditOrigination.staff.title' | translate }}</h3>
+          <div class="staff">
+            <mat-icon aria-hidden="true">person_outline</mat-icon>
+            @if (board.responsibleStaffName) {
+              <strong>{{ board.responsibleStaffName }}</strong>
+            } @else if (board.responsibleStaffName === null) {
+              <span>{{ 'creditOrigination.staff.none' | translate }}</span>
             } @else {
-              <span>{{ $index + 1 }}</span>
+              <span>{{ 'creditOrigination.staff.unavailable' | translate }}</span>
             }
           </div>
+          <p class="note">{{ 'creditOrigination.staff.note' | translate }}</p>
+        </mat-card-content>
+      </mat-card>
+    </div>
 
-          <mat-card class="stage-card">
-            <mat-card-content>
-              <h3>
-                @switch (stage.code) {
-                  @case ('ONBOARDING') {
-                    {{ 'creditOrigination.stages.ONBOARDING' | translate }}
+    <div class="detail-grid">
+      @if (selectedStage; as stage) {
+        <mat-card class="stage-detail" [ngClass]="statusClass(stage.status)">
+          <mat-card-content>
+            <div class="detail-header">
+              <div>
+                <span class="eyebrow">{{
+                  (board.currentStage === stage.code
+                    ? 'creditOrigination.currentStage'
+                    : 'creditOrigination.tracker.viewing'
+                  ) | translate
+                }}</span>
+                <h3>{{ stageLabel(stage.code) | translate }}</h3>
+              </div>
+              <mat-chip [ngClass]="statusClass(stage.status)">{{
+                stageStatusLabel(stage.status) | translate
+              }}</mat-chip>
+            </div>
+            <dl>
+              <div>
+                <dt>{{ 'creditOrigination.fields.enteredOn' | translate }}</dt>
+                <dd>
+                  @if (stage.enteredOn) {
+                    {{ stage.enteredOn | date: 'medium' }}
+                  } @else {
+                    {{ 'creditOrigination.unavailable' | translate }}
                   }
-                  @case ('COMPLIANCE') {
-                    {{ 'creditOrigination.stages.COMPLIANCE' | translate }}
-                  }
-                  @case ('PARAMETRIC_SCORE') {
-                    {{ 'creditOrigination.stages.PARAMETRIC_SCORE' | translate }}
-                  }
-                  @case ('FILE_INTEGRATION') {
-                    {{ 'creditOrigination.stages.FILE_INTEGRATION' | translate }}
-                  }
-                  @case ('CREDIT_ANALYSIS') {
-                    {{ 'creditOrigination.stages.CREDIT_ANALYSIS' | translate }}
-                  }
-                  @case ('APPROVAL') {
-                    {{ 'creditOrigination.stages.APPROVAL' | translate }}
-                  }
-                  @case ('LEGAL_INSTRUMENTATION') {
-                    {{ 'creditOrigination.stages.LEGAL_INSTRUMENTATION' | translate }}
-                  }
-                  @case ('DISBURSEMENT') {
-                    {{ 'creditOrigination.stages.DISBURSEMENT' | translate }}
-                  }
-                  @case ('RECOVERY') {
-                    {{ 'creditOrigination.stages.RECOVERY' | translate }}
-                  }
-                  @default {
-                    {{ stage.displayName }}
-                  }
-                }
-              </h3>
-
-              <mat-chip [ngClass]="statusClass(stage.status)">
-                @switch (stage.status) {
-                  @case ('COMPLETED') {
-                    {{ 'creditOrigination.statuses.COMPLETED' | translate }}
-                  }
-                  @case ('CURRENT') {
-                    {{ 'creditOrigination.statuses.CURRENT' | translate }}
-                  }
-                  @case ('PENDING') {
-                    {{ 'creditOrigination.statuses.PENDING' | translate }}
-                  }
-                  @case ('REJECTED') {
-                    {{ 'creditOrigination.statuses.REJECTED' | translate }}
-                  }
-                  @case ('BLOCKED') {
-                    {{ 'creditOrigination.statuses.BLOCKED' | translate }}
-                  }
-                  @case ('FAILED') {
-                    {{ 'creditOrigination.statuses.FAILED' | translate }}
-                  }
-                  @case ('CANCELLED') {
-                    {{ 'creditOrigination.statuses.CANCELLED' | translate }}
-                  }
-                  @case ('WITHDRAWN') {
-                    {{ 'creditOrigination.statuses.WITHDRAWN' | translate }}
-                  }
-                  @case ('WRITTEN_OFF') {
-                    {{ 'creditOrigination.statuses.WRITTEN_OFF' | translate }}
-                  }
-                }
-              </mat-chip>
-
-              @if (board?.currentStage === stage.code) {
-                <p class="current-indicator">
-                  <mat-icon>play_arrow</mat-icon>
-                  {{ 'creditOrigination.currentStage' | translate }}
-                </p>
+                </dd>
+              </div>
+              @if (stage.completedOn) {
+                <div>
+                  <dt>{{ 'creditOrigination.fields.completedOn' | translate }}</dt>
+                  <dd>{{ stage.completedOn | date: 'medium' }}</dd>
+                </div>
               }
+              @if (stage.lastUpdatedOn) {
+                <div>
+                  <dt>{{ 'creditOrigination.fields.lastUpdatedOn' | translate }}</dt>
+                  <dd>{{ stage.lastUpdatedOn | date: 'medium' }}</dd>
+                </div>
+              }
+              @if (stage.details?.source) {
+                <div>
+                  <dt>{{ 'creditOrigination.fields.source' | translate }}</dt>
+                  <dd>{{ stage.details?.source }}</dd>
+                </div>
+              }
+              @if (stage.details?.sourceStatus) {
+                <div>
+                  <dt>{{ 'creditOrigination.fields.sourceStatus' | translate }}</dt>
+                  <dd>{{ stage.details?.sourceStatus }}</dd>
+                </div>
+              }
+              @if (stage.details?.actorName || stage.details?.actorId) {
+                <div>
+                  <dt>{{ 'creditOrigination.fields.actor' | translate }}</dt>
+                  <dd>{{ stage.details?.actorName || stage.details?.actorId }}</dd>
+                </div>
+              }
+              @if (stage.details?.sourceReference) {
+                <div>
+                  <dt>{{ 'creditOrigination.fields.sourceReference' | translate }}</dt>
+                  <dd>{{ stage.details?.sourceReference }}</dd>
+                </div>
+              }
+              @if (stage.details?.transactionId) {
+                <div>
+                  <dt>{{ 'creditOrigination.fields.transactionId' | translate }}</dt>
+                  <dd>{{ stage.details?.transactionId }}</dd>
+                </div>
+              }
+              @if (stage.details?.amount !== null && stage.details?.amount !== undefined) {
+                <div>
+                  <dt>{{ 'creditOrigination.fields.amount' | translate }}</dt>
+                  <dd>{{ stage.details?.amount }} {{ stage.details?.currencyCode }}</dd>
+                </div>
+              }
+              @if (stage.details?.loanStatus) {
+                <div>
+                  <dt>{{ 'creditOrigination.fields.loanStatus' | translate }}</dt>
+                  <dd>{{ stage.details?.loanStatus }}</dd>
+                </div>
+              }
+              @if (stage.details?.reason) {
+                <div>
+                  <dt>{{ 'creditOrigination.fields.reason' | translate }}</dt>
+                  <dd>{{ stage.details?.reason }}</dd>
+                </div>
+              }
+            </dl>
 
-              <dl>
-                @if (stage.completedOn) {
-                  <div>
-                    <dt>{{ 'creditOrigination.fields.completedOn' | translate }}</dt>
-                    <dd>{{ stage.completedOn | date: 'medium' }}</dd>
-                  </div>
+            <h4>{{ 'creditOrigination.requirements.title' | translate }}</h4>
+            @if (stage.pendingRequirements === null || stage.pendingRequirements === undefined) {
+              <p class="note requirements-none">{{ 'creditOrigination.requirements.noModel' | translate }}</p>
+            } @else if (stage.pendingRequirements.length) {
+              <ul class="requirements">
+                @for (requirement of stage.pendingRequirements; track requirement) {
+                  <li>
+                    <mat-icon aria-hidden="true">pending_actions</mat-icon>
+                    <span>{{ componentLabel(requirement) | translate }}</span>
+                    <span class="pill pill-required">{{ 'creditOrigination.scoring.required' | translate }}</span>
+                  </li>
                 }
-                @if (stage.details?.source) {
-                  <div>
-                    <dt>{{ 'creditOrigination.fields.source' | translate }}</dt>
-                    <dd>{{ stage.details?.source }}</dd>
-                  </div>
-                }
-                @if (stage.details?.sourceStatus) {
-                  <div>
-                    <dt>{{ 'creditOrigination.fields.sourceStatus' | translate }}</dt>
-                    <dd>{{ stage.details?.sourceStatus }}</dd>
-                  </div>
-                }
-                @if (stage.details?.actorName || stage.details?.actorId) {
-                  <div>
-                    <dt>{{ 'creditOrigination.fields.actor' | translate }}</dt>
-                    <dd>{{ stage.details?.actorName || stage.details?.actorId }}</dd>
-                  </div>
-                }
-                @if (stage.details?.sourceReference) {
-                  <div>
-                    <dt>{{ 'creditOrigination.fields.sourceReference' | translate }}</dt>
-                    <dd>{{ stage.details?.sourceReference }}</dd>
-                  </div>
-                }
-                @if (stage.details?.transactionId) {
-                  <div>
-                    <dt>{{ 'creditOrigination.fields.transactionId' | translate }}</dt>
-                    <dd>{{ stage.details?.transactionId }}</dd>
-                  </div>
-                }
-                @if (stage.details?.amount !== null && stage.details?.amount !== undefined) {
-                  <div>
-                    <dt>{{ 'creditOrigination.fields.amount' | translate }}</dt>
-                    <dd>{{ stage.details?.amount }} {{ stage.details?.currencyCode }}</dd>
-                  </div>
-                }
-                @if (stage.details?.loanStatus) {
-                  <div>
-                    <dt>{{ 'creditOrigination.fields.loanStatus' | translate }}</dt>
-                    <dd>{{ stage.details?.loanStatus }}</dd>
-                  </div>
-                }
-                @if (stage.details?.reason) {
-                  <div>
-                    <dt>{{ 'creditOrigination.fields.reason' | translate }}</dt>
-                    <dd>{{ stage.details?.reason }}</dd>
-                  </div>
-                }
-              </dl>
-            </mat-card-content>
-          </mat-card>
-
-          @if (!last) {
-            <div class="connector" aria-hidden="true"></div>
-          }
-        </article>
+              </ul>
+              <p class="note">{{ 'creditOrigination.requirements.blocking' | translate }}</p>
+            } @else {
+              <p class="note requirements-none">{{ 'creditOrigination.requirements.none' | translate }}</p>
+            }
+          </mat-card-content>
+        </mat-card>
       }
+
+      <mat-card class="score-card">
+        <mat-card-content>
+          <h3>{{ 'creditOrigination.scoring.title' | translate }}</h3>
+          <p class="note">{{ 'creditOrigination.scoring.description' | translate }}</p>
+          @if (scoreComponents) {
+            <ul class="score-list">
+              @for (component of scoreComponents; track component.code) {
+                <li class="score-item" [class.missing]="isMissing(component)">
+                  <div class="score-heading">
+                    <span class="score-dot" [ngClass]="statusClass(component.status)" aria-hidden="true"></span>
+                    <strong>{{ componentLabel(component.code) | translate }}</strong>
+                    <span class="pill" [class.pill-required]="component.required">{{
+                      (component.required ? 'creditOrigination.scoring.required' : 'creditOrigination.scoring.optional')
+                        | translate
+                    }}</span>
+                    <span class="pill score-status" [ngClass]="statusClass(component.status)">{{
+                      componentStatusLabel(component.status) | translate
+                    }}</span>
+                  </div>
+                  @if (isMissing(component)) {
+                    <p class="missing-note">{{ 'creditOrigination.scoring.missing' | translate }}</p>
+                  }
+                  @if (
+                    component.evidenceReference || component.evidenceSource || component.occurredOn || component.reason
+                  ) {
+                    <dl>
+                      @if (component.evidenceSource) {
+                        <div>
+                          <dt>{{ 'creditOrigination.fields.evidenceSource' | translate }}</dt>
+                          <dd>{{ component.evidenceSource }}</dd>
+                        </div>
+                      }
+                      @if (component.evidenceReference) {
+                        <div>
+                          <dt>{{ 'creditOrigination.fields.evidenceReference' | translate }}</dt>
+                          <dd>{{ component.evidenceReference }}</dd>
+                        </div>
+                      }
+                      @if (component.occurredOn) {
+                        <div>
+                          <dt>{{ 'creditOrigination.fields.occurredOn' | translate }}</dt>
+                          <dd>{{ component.occurredOn | date: 'medium' }}</dd>
+                        </div>
+                      }
+                      @if (component.reason) {
+                        <div>
+                          <dt>{{ 'creditOrigination.fields.reason' | translate }}</dt>
+                          <dd>{{ component.reason }}</dd>
+                        </div>
+                      }
+                    </dl>
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="unavailable-note">{{ 'creditOrigination.scoring.unavailable' | translate }}</p>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="actions-card">
+        <mat-card-content>
+          <h3>{{ 'creditOrigination.actions.title' | translate }}</h3>
+          <nav class="quick-actions" [attr.aria-label]="'creditOrigination.actions.title' | translate">
+            <a
+              *mifosxHasPermission="'READ_CLIENT'"
+              mat-stroked-button
+              [routerLink]="['/clients', board.clientId, 'general']"
+            >
+              <mat-icon>person</mat-icon>{{ 'creditOrigination.actions.client' | translate }}
+            </a>
+            <a mat-stroked-button [routerLink]="['../general']" queryParamsHandling="preserve">
+              <mat-icon>description</mat-icon>{{ 'creditOrigination.actions.account' | translate }}
+            </a>
+            <a
+              *mifosxHasPermission="'READ_DOCUMENT'"
+              mat-stroked-button
+              [routerLink]="['../loan-documents']"
+              queryParamsHandling="preserve"
+            >
+              <mat-icon>folder_open</mat-icon>{{ 'creditOrigination.actions.documents' | translate }}
+            </a>
+            <a
+              *mifosxHasPermission="'READ_LOANNOTE'"
+              mat-stroked-button
+              [routerLink]="['../notes']"
+              queryParamsHandling="preserve"
+            >
+              <mat-icon>sticky_note_2</mat-icon>{{ 'creditOrigination.actions.notes' | translate }}
+            </a>
+          </nav>
+          <p class="note">{{ 'creditOrigination.actions.readOnly' | translate }}</p>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="timeline-card">
+        <mat-card-content>
+          <h3>{{ 'creditOrigination.timeline.title' | translate }}</h3>
+          <p class="note">{{ 'creditOrigination.timeline.note' | translate }}</p>
+          @if (timeline.length) {
+            <ol class="timeline">
+              @for (entry of timeline; track $index) {
+                <li>
+                  <span class="timeline-dot" aria-hidden="true"></span>
+                  <div>
+                    <strong>{{ entry.kind | translate: { stage: (stageLabel(entry.stage) | translate) } }}</strong>
+                    <span class="note">
+                      {{ entry.on | date: 'medium' }}
+                      @if (entry.source) {
+                        · {{ entry.source }}
+                      }
+                    </span>
+                  </div>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="unavailable-note">{{ 'creditOrigination.timeline.empty' | translate }}</p>
+          }
+        </mat-card-content>
+      </mat-card>
     </div>
   }
 </section>

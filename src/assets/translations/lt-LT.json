@@ -437,7 +437,9 @@
       "unauthorized": "Prisijunkite, kad galėtumėte peržiūrėti kredito suteikimo būseną.",
       "forbidden": "Neturite leidimo peržiūrėti šią kredito suteikimo būseną.",
       "notFound": "Kredito paraiška arba jos suteikimo eigos lentelė nerasta.",
-      "generic": "Nepavyko įkelti kredito suteikimo būsenos. Bandykite dar kartą."
+      "generic": "Nepavyko įkelti kredito suteikimo būsenos. Bandykite dar kartą.",
+      "invalid": "Serveris grąžino suteikimo lentą, kurios nepavyko patikrinti.",
+      "network": "Nepavyko pasiekti serverio. Patikrinkite ryšį ir bandykite dar kartą."
     },
     "stages": {
       "ONBOARDING": "Įtraukimas",
@@ -459,7 +461,8 @@
       "FAILED": "Nepavyko",
       "CANCELLED": "Atšaukta",
       "WITHDRAWN": "Atsiimta",
-      "WRITTEN_OFF": "Nurašyta"
+      "WRITTEN_OFF": "Nurašyta",
+      "UNKNOWN": "Neatpažinta būsena"
     },
     "fields": {
       "completedOn": "Užbaigta",
@@ -470,8 +473,162 @@
       "transactionId": "Operacijos ID",
       "amount": "Suma",
       "loanStatus": "Kredito būsena",
-      "reason": "Priežastis"
-    }
+      "reason": "Priežastis",
+      "enteredOn": "Pradėta",
+      "evidenceReference": "Įrodymo nuoroda",
+      "evidenceSource": "Įrodymo šaltinis",
+      "lastUpdatedOn": "Paskutinį kartą atnaujinta",
+      "occurredOn": "Įrodymo data"
+    },
+    "actions": {
+      "account": "Sąskaitos informacija",
+      "client": "Kliento profilis",
+      "documents": "Paskolos dokumentai",
+      "notes": "Pastabos",
+      "readOnly": "Ši lenta skirta tik peržiūrai. Kiekvieno etapo eigą registruoja už jį atsakingi darbo procesai.",
+      "title": "Greiti veiksmai"
+    },
+    "aging": {
+      "businessDate": "Veiklos data",
+      "days": "{{days}} kalendorinės dienos",
+      "noCurrent": "Visi etapai pažymėti kaip baigti, todėl trukmė nematuojama.",
+      "source": "Patekimo įrodymas",
+      "sources": {
+        "OTHER": "Kitas užregistruotas šaltinis",
+        "PRIOR_STAGE_COMPLETION": "Ankstesnio etapo pabaiga",
+        "PROSPECT_REGISTRATION": "Potencialaus kliento registracija",
+        "STAGE_EVENT": "Etapo įvykis",
+        "STAGE_REOPENED": "Etapas vėl atidarytas"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "Netaikoma",
+        "ON_TIME": "Laiku",
+        "STALLED": "Užstrigęs",
+        "UNKNOWN": "Trukmė nežinoma"
+      },
+      "threshold": "Laikoma užstrigusia po daugiau nei {{days}} kalendorinių dienų, skaičiuojant iki veiklos datos.",
+      "title": "Laikas dabartiniame etape",
+      "unavailable": "Etapo trukmė šiame serveryje nepasiekiama.",
+      "unknownDays": "Nežinoma",
+      "unknownNote": "Trūksta etapo pradžios įrodymo arba jis netinkamas, todėl laiko etape nustatyti negalima."
+    },
+    "dashboard": {
+      "description": "Aktyvios kredito paraiškos jūsų padalinių hierarchijoje pagal dabartinį suteikimo etapą.",
+      "distribution": {
+        "description": "Potencialūs klientai (unikalūs klientai) kiekviename dabartiniame etape, užstrigę paryškinti.",
+        "eventsOnly": "Reikia paskelbtų etapo įvykių; nulis gali reikšti, kad įvykiai nebuvo paskelbti.",
+        "prospects": "Potencialūs klientai",
+        "stalled": "Užstrigę",
+        "summary": "{{prospects}} potencialūs klientai · {{stalled}} užstrigę",
+        "title": "Pasiskirstymas pagal etapus",
+        "unknownAging": "{{count}} su nežinoma trukme"
+      },
+      "empty": "Šiuos filtrus atitinkančių aktyvių kredito paraiškų nėra.",
+      "errors": {
+        "forbidden": "Neturite teisės peržiūrėti kredito suteikimo skydelio.",
+        "generic": "Nepavyko įkelti kredito suteikimo skydelio. Bandykite dar kartą.",
+        "invalid": "Serveris grąžino skydelio atsakymą, kurio nepavyko patikrinti.",
+        "network": "Nepavyko pasiekti serverio. Patikrinkite ryšį ir bandykite dar kartą.",
+        "unauthorized": "Prisijunkite, kad peržiūrėtumėte kredito suteikimo skydelį.",
+        "unsupported": "Šis serveris neteikia kredito suteikimo skydelio. Atnaujinkite taupymo papildinį, kad jį įjungtumėte.",
+        "validation": "Serveris atmetė pasirinktus filtrus."
+      },
+      "filters": {
+        "allOffices": "Visi leidžiami padaliniai",
+        "allProducts": "Visi produktai",
+        "office": "Padalinys",
+        "product": "Paskolos produktas",
+        "reset": "Atstatyti filtrus"
+      },
+      "kpis": {
+        "activeProspects": "Aktyvūs potencialūs klientai",
+        "applications": "{{count}} paraiškos",
+        "progressRate": "Pažangos rodiklis",
+        "progressRateNote": "Šio rodiklio verslo formulė dar neapibrėžta.",
+        "prospectNote": "Potencialūs klientai yra unikalūs klientai; vienas klientas gali turėti kelias paraiškas.",
+        "scoring": "Parametriniame vertinime",
+        "stalled": "Užstrigę ilgiau nei {{days}} d.",
+        "unknownAging": "{{count}} paraiškos su nežinoma trukme nelaikomos vykdomomis laiku."
+      },
+      "loading": "Įkeliamas kredito suteikimo skydelis...",
+      "scoringBreakdown": {
+        "title": "Parametrinio vertinimo išskaidymas",
+        "unavailable": "Serveris neteikia sumų pagal vertinimo komponentus. Atidarykite paraišką, kad peržiūrėtumėte jos komponentus."
+      },
+      "stalled": {
+        "application": "Paraiška",
+        "customer": "Klientas",
+        "days": "Dienos etape",
+        "description": "Paraiškos, esančios dabartiniame etape ilgiau nei {{days}} kalendorinių dienų, ilgiausios pirmiausia.",
+        "empty": "Pagal šiuos filtrus užstrigusių paraiškų nėra.",
+        "noProspect": "Nėra potencialaus kliento įrašo",
+        "offsetLimit": "Galima peržiūrėti tik pirmas {{max}} užstrigusias paraiškas. Susiaurinkite filtrus, kad pamatytumėte likusias.",
+        "openApplication": "Atidaryti paraiškos {{id}} suteikimo būseną",
+        "prospect": "Potencialus klientas {{id}}",
+        "status": "Etapo būsena",
+        "title": "Užstrigusios paraiškos",
+        "unassigned": "Nepriskirta"
+      },
+      "tab": "Kredito suteikimas",
+      "title": "Kredito suteikimo skydelis"
+    },
+    "progress": {
+      "note": "Skaičiuojami tik etapai, kuriuos serveris nurodo kaip baigtus. Tai nėra skydelio pažangos rodiklis.",
+      "title": "Etapų užbaigimas",
+      "value": "Baigta {{completed}} iš {{total}} etapų"
+    },
+    "refresh": "Atnaujinti",
+    "refreshing": "Atnaujinama",
+    "requirements": {
+      "blocking": "Juos būtina įvykdyti, kad etapą būtų galima užbaigti.",
+      "noModel": "Serveris neskelbia šio etapo reikalavimų.",
+      "none": "Šiam etapui nenurodyta neįvykdytų privalomų reikalavimų.",
+      "title": "Neįvykdyti reikalavimai"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "Kredito biuras",
+        "RPC": "RPC – Viešasis komercinis registras",
+        "RUG": "RUG – Kilnojamojo turto įkeitimo registras",
+        "SAT": "SAT – Mokesčių administratorius",
+        "SYNTAGE": "Syntage balas"
+      },
+      "description": "SAT, Kredito biuras ir Syntage balas yra privalomi. RUG ir RPC yra informaciniai ir eigos neblokuoja.",
+      "missing": "Trūksta privalomo įrodymo.",
+      "optional": "Neprivaloma",
+      "required": "Privaloma",
+      "statuses": {
+        "COMPLETED": "Baigta",
+        "FAILED": "Nepavyko",
+        "IN_PROGRESS": "Vykdoma",
+        "PENDING": "Laukiama",
+        "REJECTED": "Atmesta",
+        "UNAVAILABLE": "Nėra įrodymų"
+      },
+      "title": "Parametrinis vertinimas",
+      "unavailable": "Vertinimo komponentų įrodymai šiame serveryje nepasiekiami.",
+      "unknownComponent": "Neatpažintas komponentas"
+    },
+    "staff": {
+      "none": "Paskolų pareigūnas nepriskirtas.",
+      "note": "Šiai paraiškai priskirtas Fineract paskolų pareigūnas.",
+      "title": "Atsakingas darbuotojas",
+      "unavailable": "Atsakingas darbuotojas šiame serveryje nepasiekiamas."
+    },
+    "timeline": {
+      "completed": "{{stage}} baigtas",
+      "empty": "Etapų laiko žymų neužregistruota.",
+      "entered": "Pradėtas {{stage}}",
+      "note": "Sudaryta tik iš šios lentos laiko žymų. Tai nėra visa veiklos istorija.",
+      "title": "Užregistruotos etapų laiko žymos",
+      "updated": "{{stage}} atnaujintas"
+    },
+    "tracker": {
+      "label": "Suteikimo procesas",
+      "viewing": "Pasirinktas etapas"
+    },
+    "unavailable": "Nepasiekiama",
+    "unknownStage": "Neatpažintas etapas"
   },
   "acquisition": {
     "title": "Įsigijimo būsena",

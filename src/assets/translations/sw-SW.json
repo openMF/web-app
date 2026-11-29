@@ -437,7 +437,9 @@
       "unauthorized": "Tafadhali ingia ili kuona hali ya uanzishaji wa mkopo.",
       "forbidden": "Huna ruhusa ya kuona hali hii ya uanzishaji wa mkopo.",
       "notFound": "Ombi la mkopo au bodi yake ya uanzishaji haikupatikana.",
-      "generic": "Imeshindikana kupakia hali ya uanzishaji wa mkopo. Tafadhali jaribu tena."
+      "generic": "Imeshindikana kupakia hali ya uanzishaji wa mkopo. Tafadhali jaribu tena.",
+      "invalid": "Seva imerudisha ubao wa utoaji ambao haukuweza kuthibitishwa.",
+      "network": "Seva haipatikani. Angalia muunganisho wako na ujaribu tena."
     },
     "stages": {
       "ONBOARDING": "Usajili",
@@ -459,7 +461,8 @@
       "FAILED": "Imeshindwa",
       "CANCELLED": "Imeghairiwa",
       "WITHDRAWN": "Imeondolewa",
-      "WRITTEN_OFF": "Imefutwa"
+      "WRITTEN_OFF": "Imefutwa",
+      "UNKNOWN": "Hali isiyotambulika"
     },
     "fields": {
       "completedOn": "Imekamilika tarehe",
@@ -470,8 +473,162 @@
       "transactionId": "Kitambulisho cha muamala",
       "amount": "Kiasi",
       "loanStatus": "Hali ya mkopo",
-      "reason": "Sababu"
-    }
+      "reason": "Sababu",
+      "enteredOn": "Iliingia tarehe",
+      "evidenceReference": "Rejea ya ushahidi",
+      "evidenceSource": "Chanzo cha ushahidi",
+      "lastUpdatedOn": "Ilisasishwa mwisho",
+      "occurredOn": "Tarehe ya ushahidi"
+    },
+    "actions": {
+      "account": "Maelezo ya akaunti",
+      "client": "Wasifu wa mteja",
+      "documents": "Nyaraka za mkopo",
+      "notes": "Maelezo",
+      "readOnly": "Ubao huu ni wa kusoma tu. Maendeleo ya kila hatua hurekodiwa na mitiririko ya kazi inayohusika na hatua hiyo.",
+      "title": "Vitendo vya haraka"
+    },
+    "aging": {
+      "businessDate": "Tarehe ya biashara",
+      "days": "Siku {{days}} za kalenda",
+      "noCurrent": "Hatua zote zimeripotiwa kukamilika, kwa hiyo muda haupimwi.",
+      "source": "Ushahidi wa kuingia",
+      "sources": {
+        "OTHER": "Chanzo kingine kilichorekodiwa",
+        "PRIOR_STAGE_COMPLETION": "Kukamilika kwa hatua iliyotangulia",
+        "PROSPECT_REGISTRATION": "Usajili wa mteja mtarajiwa",
+        "STAGE_EVENT": "Tukio la hatua",
+        "STAGE_REOPENED": "Hatua imefunguliwa upya"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "Haitumiki",
+        "ON_TIME": "Kwa wakati",
+        "STALLED": "Imekwama",
+        "UNKNOWN": "Muda haujulikani"
+      },
+      "threshold": "Huhesabiwa kuwa imekwama baada ya zaidi ya siku {{days}} za kalenda, hadi tarehe ya biashara.",
+      "title": "Muda katika hatua ya sasa",
+      "unavailable": "Muda wa hatua haupatikani kwenye seva hii.",
+      "unknownDays": "Haijulikani",
+      "unknownNote": "Ushahidi wa kuingia kwenye hatua haupo au si sahihi, kwa hiyo muda katika hatua hauwezi kubainishwa."
+    },
+    "dashboard": {
+      "description": "Maombi ya mkopo yanayoendelea katika daraja la ofisi zako, kwa hatua ya sasa ya utoaji.",
+      "distribution": {
+        "description": "Wateja watarajiwa (wateja tofauti) katika kila hatua ya sasa, waliokwama wakiangaziwa.",
+        "eventsOnly": "Inahitaji matukio ya hatua yaliyochapishwa; sifuri inaweza kumaanisha hakuna matukio yaliyochapishwa.",
+        "prospects": "Wateja watarajiwa",
+        "stalled": "Waliokwama",
+        "summary": "Wateja watarajiwa {{prospects}} · {{stalled}} waliokwama",
+        "title": "Mgawanyo kwa hatua",
+        "unknownAging": "{{count}} wenye muda usiojulikana"
+      },
+      "empty": "Hakuna maombi ya mkopo yanayoendelea yanayolingana na vichujio hivi.",
+      "errors": {
+        "forbidden": "Huna ruhusa ya kuona dashibodi ya utoaji wa mikopo.",
+        "generic": "Imeshindwa kupakia dashibodi ya utoaji wa mikopo. Tafadhali jaribu tena.",
+        "invalid": "Seva imerudisha jibu la dashibodi ambalo halikuweza kuthibitishwa.",
+        "network": "Seva haipatikani. Angalia muunganisho wako na ujaribu tena.",
+        "unauthorized": "Tafadhali ingia ili kuona dashibodi ya utoaji wa mikopo.",
+        "unsupported": "Seva hii haitoi dashibodi ya utoaji wa mikopo. Sasisha programu-jalizi ya akiba ili kuiwezesha.",
+        "validation": "Seva imekataa vichujio vilivyochaguliwa."
+      },
+      "filters": {
+        "allOffices": "Matawi yote yaliyoidhinishwa",
+        "allProducts": "Bidhaa zote",
+        "office": "Tawi",
+        "product": "Bidhaa ya mkopo",
+        "reset": "Weka upya vichujio"
+      },
+      "kpis": {
+        "activeProspects": "Wateja watarajiwa wanaoendelea",
+        "applications": "Maombi {{count}}",
+        "progressRate": "Kiwango cha maendeleo",
+        "progressRateNote": "Fomula ya kibiashara ya kiwango hiki bado haijafafanuliwa.",
+        "prospectNote": "Wateja watarajiwa ni wateja tofauti; mteja mmoja anaweza kuwa na maombi kadhaa.",
+        "scoring": "Katika alama za kipimo",
+        "stalled": "Wamekwama zaidi ya siku {{days}}",
+        "unknownAging": "Maombi {{count}} yenye muda usiojulikana hayahesabiwi kuwa kwa wakati."
+      },
+      "loading": "Inapakia dashibodi ya utoaji wa mikopo...",
+      "scoringBreakdown": {
+        "title": "Uchanganuzi wa alama za kipimo",
+        "unavailable": "Seva haitoi jumla kwa kila kipengele cha alama. Fungua ombi ili kukagua vipengele vyake."
+      },
+      "stalled": {
+        "application": "Ombi",
+        "customer": "Mteja",
+        "days": "Siku katika hatua",
+        "description": "Maombi yaliyo katika hatua yao ya sasa kwa zaidi ya siku {{days}} za kalenda, marefu zaidi kwanza.",
+        "empty": "Hakuna maombi yaliyokwama kwa vichujio hivi.",
+        "noProspect": "Hakuna rekodi ya mteja mtarajiwa",
+        "offsetLimit": "Ni maombi {{max}} ya kwanza yaliyokwama tu yanayoweza kupitiwa kwa kurasa. Punguza vichujio ili kuona mengine.",
+        "openApplication": "Fungua hali ya utoaji ya ombi {{id}}",
+        "prospect": "Mteja mtarajiwa {{id}}",
+        "status": "Hali ya hatua",
+        "title": "Maombi yaliyokwama",
+        "unassigned": "Hajapangiwa"
+      },
+      "tab": "Utoaji wa mikopo",
+      "title": "Dashibodi ya utoaji wa mikopo"
+    },
+    "progress": {
+      "note": "Huhesabu tu hatua ambazo seva inaripoti zimekamilika. Hiki si kiwango cha maendeleo cha dashibodi.",
+      "title": "Ukamilishaji wa hatua",
+      "value": "Hatua {{completed}} kati ya {{total}} zimekamilika"
+    },
+    "refresh": "Onyesha upya",
+    "refreshing": "Inaonyesha upya",
+    "requirements": {
+      "blocking": "Haya lazima yakamilishwe kabla hatua haijakamilika.",
+      "noModel": "Seva haichapishi mahitaji ya hatua hii.",
+      "none": "Hakuna mahitaji ya lazima yanayosubiri yaliyoripotiwa kwa hatua hii.",
+      "title": "Mahitaji yanayosubiri"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "Ofisi ya Mikopo",
+        "RPC": "RPC – Sajili ya Umma ya Biashara",
+        "RUG": "RUG – Sajili ya Dhamana za Mali Zinazohamishika",
+        "SAT": "SAT – Mamlaka ya Kodi",
+        "SYNTAGE": "Alama ya Syntage"
+      },
+      "description": "SAT, Ofisi ya Mikopo na Alama ya Syntage ni za lazima. RUG na RPC ni za taarifa na hazizuii maendeleo.",
+      "missing": "Ushahidi wa lazima haupo.",
+      "optional": "Si lazima",
+      "required": "Lazima",
+      "statuses": {
+        "COMPLETED": "Imekamilika",
+        "FAILED": "Imeshindwa",
+        "IN_PROGRESS": "Inaendelea",
+        "PENDING": "Inasubiri",
+        "REJECTED": "Imekataliwa",
+        "UNAVAILABLE": "Hakuna ushahidi"
+      },
+      "title": "Alama ya kipimo",
+      "unavailable": "Ushahidi wa vipengele vya alama haupatikani kwenye seva hii.",
+      "unknownComponent": "Kipengele kisichotambulika"
+    },
+    "staff": {
+      "none": "Hakuna afisa wa mikopo aliyepangiwa.",
+      "note": "Afisa wa mikopo wa Fineract aliyepangiwa ombi hili.",
+      "title": "Mfanyakazi anayehusika",
+      "unavailable": "Mfanyakazi anayehusika hapatikani kwenye seva hii."
+    },
+    "timeline": {
+      "completed": "{{stage}} imekamilika",
+      "empty": "Hakuna nyakati za hatua zilizorekodiwa.",
+      "entered": "{{stage}} imeanza",
+      "note": "Imetengenezwa kwa nyakati zilizo kwenye ubao huu tu. Si historia kamili ya shughuli.",
+      "title": "Nyakati za hatua zilizorekodiwa",
+      "updated": "{{stage}} imesasishwa"
+    },
+    "tracker": {
+      "label": "Mtiririko wa utoaji",
+      "viewing": "Hatua iliyochaguliwa"
+    },
+    "unavailable": "Haipatikani",
+    "unknownStage": "Hatua isiyotambulika"
   },
   "acquisition": {
     "title": "Hali ya upataji",

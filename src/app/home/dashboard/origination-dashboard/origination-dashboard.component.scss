@@ -1,0 +1,334 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/* stylelint-disable unit-allowed-list -- Fractional units keep responsive grid columns within the shell. */
+
+:host {
+  display: block;
+  min-width: 0;
+
+  --origination-surface: var(--mat-card-elevated-container-color, #fff);
+  --origination-ink: var(--mat-app-text-color, #252b33);
+  --origination-primary: var(--md-sys-color-primary, #1074b9);
+  --origination-border: color-mix(in srgb, var(--origination-ink) 16%, transparent);
+  --origination-muted: color-mix(in srgb, var(--origination-ink) 72%, var(--origination-surface));
+  --origination-success: #2e7d32;
+  --origination-pending: #b26a00;
+  --origination-danger: #c62828;
+  --origination-neutral: color-mix(in srgb, var(--origination-ink) 56%, var(--origination-surface));
+}
+
+:host-context(.dark-theme) {
+  --origination-primary: var(--brand-primary-100, #5ba2ec);
+  --origination-success: #81c784;
+  --origination-pending: #ffb74d;
+  --origination-danger: #ef9a9a;
+}
+
+.origination-dashboard {
+  padding: 24px 0;
+  color: var(--origination-ink);
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 1.75rem;
+  font-weight: 500;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+p {
+  margin: 8px 0 16px;
+}
+
+.muted,
+small {
+  color: var(--origination-muted);
+  font-size: 0.875rem;
+}
+
+small {
+  display: block;
+}
+
+.caution {
+  color: var(--origination-pending);
+  font-size: 0.875rem;
+}
+
+mat-card {
+  min-width: 0;
+  margin-bottom: 16px;
+  border: 1px solid var(--origination-border);
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+mat-card-content {
+  padding: 24px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.toolbar mat-form-field {
+  flex: 1 1 240px;
+  max-width: 320px;
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  text-align: center;
+}
+
+.scope-bar,
+.scope-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  align-items: center;
+  color: var(--origination-muted);
+  font-size: 0.875rem;
+}
+
+.scope-note mat-icon,
+.scope-bar mat-icon {
+  color: var(--origination-primary);
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.kpi-card {
+  margin-bottom: 0;
+}
+
+.kpi-card mat-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+}
+
+.kpi-label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+  font-weight: 500;
+}
+
+.kpi-label mat-icon {
+  color: var(--origination-primary);
+}
+
+.kpi-value {
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.kpi-value.unavailable {
+  color: var(--origination-muted);
+  font-size: 1.5rem;
+}
+
+.warning-card {
+  border-color: color-mix(in srgb, var(--origination-danger) 40%, var(--origination-surface));
+  background: color-mix(in srgb, var(--origination-danger) 5%, var(--origination-surface));
+}
+
+.warning-card .kpi-label mat-icon {
+  color: var(--origination-danger);
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.legend {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+  font-size: 0.875rem;
+}
+
+.legend > span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.swatch {
+  width: 16px;
+  height: 8px;
+  border-radius: 4px;
+}
+
+.distribution {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.distribution li {
+  padding: 8px 0;
+}
+
+.bar-label,
+.bar-meta,
+.table-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bar-label {
+  font-weight: 500;
+}
+
+.counts {
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.bar-track {
+  position: relative;
+  height: 16px;
+  margin: 8px 0 4px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--origination-ink) 8%, var(--origination-surface));
+  overflow: hidden;
+}
+
+.bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 8px;
+}
+
+.prospects {
+  background: var(--origination-primary);
+}
+
+.stalled {
+  background: var(--origination-danger);
+}
+
+.events-only {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.events-only mat-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+}
+
+.unavailable-note {
+  padding: 16px;
+  border: 1px dashed var(--origination-border);
+  border-radius: 8px;
+  color: var(--origination-muted);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  min-width: 720px;
+}
+
+.days {
+  font-weight: 500;
+}
+
+.pill {
+  --status-color: var(--origination-neutral);
+
+  padding: 0 8px;
+  border: 1px solid color-mix(in srgb, var(--status-color) 48%, transparent);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--status-color) 14%, var(--origination-surface));
+  font-size: 0.75rem;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.co-status-current {
+  --status-color: var(--origination-primary);
+}
+
+.co-status-pending {
+  --status-color: var(--origination-pending);
+}
+
+.co-status-blocked,
+.co-status-failed {
+  --status-color: var(--origination-danger);
+}
+
+@media (width <= 1279px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width <= 599px) {
+  .kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .toolbar mat-form-field {
+    max-width: none;
+  }
+
+  .toolbar-actions {
+    margin-left: 0;
+  }
+
+  mat-card-content {
+    padding: 16px;
+  }
+}

@@ -437,7 +437,9 @@
       "unauthorized": "Inicie sessão para consultar o estado de concessão do crédito.",
       "forbidden": "Não tem permissão para consultar este estado de concessão do crédito.",
       "notFound": "O pedido de crédito ou o respetivo quadro de concessão não foi encontrado.",
-      "generic": "Não foi possível carregar o estado de concessão do crédito. Tente novamente."
+      "generic": "Não foi possível carregar o estado de concessão do crédito. Tente novamente.",
+      "invalid": "O servidor devolveu um quadro de originação que não foi possível verificar.",
+      "network": "Não foi possível contactar o servidor. Verifique a ligação e tente novamente."
     },
     "stages": {
       "ONBOARDING": "Integração",
@@ -459,7 +461,8 @@
       "FAILED": "Falhou",
       "CANCELLED": "Cancelado",
       "WITHDRAWN": "Retirado",
-      "WRITTEN_OFF": "Abatido"
+      "WRITTEN_OFF": "Abatido",
+      "UNKNOWN": "Estado não reconhecido"
     },
     "fields": {
       "completedOn": "Concluído em",
@@ -470,8 +473,162 @@
       "transactionId": "ID da transação",
       "amount": "Montante",
       "loanStatus": "Estado do crédito",
-      "reason": "Motivo"
-    }
+      "reason": "Motivo",
+      "enteredOn": "Entrada em",
+      "evidenceReference": "Referência da evidência",
+      "evidenceSource": "Fonte da evidência",
+      "lastUpdatedOn": "Última atualização",
+      "occurredOn": "Data da evidência"
+    },
+    "actions": {
+      "account": "Detalhes da conta",
+      "client": "Perfil do cliente",
+      "documents": "Documentos do empréstimo",
+      "notes": "Notas",
+      "readOnly": "Este quadro é só de leitura. O progresso de cada etapa é registado pelos fluxos de trabalho responsáveis por ela.",
+      "title": "Ações rápidas"
+    },
+    "aging": {
+      "businessDate": "Data de negócio",
+      "days": "{{days}} dias de calendário",
+      "noCurrent": "Todas as etapas indicam conclusão, por isso não é medida antiguidade.",
+      "source": "Evidência de entrada",
+      "sources": {
+        "OTHER": "Outra fonte registada",
+        "PRIOR_STAGE_COMPLETION": "Conclusão da etapa anterior",
+        "PROSPECT_REGISTRATION": "Registo do prospeto",
+        "STAGE_EVENT": "Evento de etapa",
+        "STAGE_REOPENED": "Etapa reaberta"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "Não aplicável",
+        "ON_TIME": "Dentro do prazo",
+        "STALLED": "Parado",
+        "UNKNOWN": "Antiguidade desconhecida"
+      },
+      "threshold": "Considerado parado após mais de {{days}} dias de calendário, medidos até à data de negócio.",
+      "title": "Tempo na etapa atual",
+      "unavailable": "A antiguidade da etapa não está disponível neste servidor.",
+      "unknownDays": "Desconhecido",
+      "unknownNote": "A evidência de entrada na etapa está em falta ou é inválida, pelo que não é possível determinar o tempo na etapa."
+    },
+    "dashboard": {
+      "description": "Pedidos de crédito ativos na sua hierarquia de balcões, por etapa de originação atual.",
+      "distribution": {
+        "description": "Prospetos (clientes distintos) em cada etapa atual, com os prospetos parados destacados.",
+        "eventsOnly": "Requer eventos de etapa publicados; zero pode significar que não foram publicados eventos.",
+        "prospects": "Prospetos",
+        "stalled": "Parados",
+        "summary": "{{prospects}} prospetos · {{stalled}} parados",
+        "title": "Distribuição por etapa",
+        "unknownAging": "{{count}} com antiguidade desconhecida"
+      },
+      "empty": "Nenhum pedido de crédito ativo corresponde a estes filtros.",
+      "errors": {
+        "forbidden": "Não tem permissão para ver o painel de originação.",
+        "generic": "Não foi possível carregar o painel de originação. Tente novamente.",
+        "invalid": "O servidor devolveu uma resposta do painel que não foi possível verificar.",
+        "network": "Não foi possível contactar o servidor. Verifique a ligação e tente novamente.",
+        "unauthorized": "Inicie sessão para ver o painel de originação.",
+        "unsupported": "Este servidor não disponibiliza o painel de originação. Atualize o plugin de poupanças para o ativar.",
+        "validation": "O servidor rejeitou os filtros selecionados."
+      },
+      "filters": {
+        "allOffices": "Todos os balcões autorizados",
+        "allProducts": "Todos os produtos",
+        "office": "Balcão",
+        "product": "Produto de empréstimo",
+        "reset": "Repor filtros"
+      },
+      "kpis": {
+        "activeProspects": "Prospetos ativos",
+        "applications": "{{count}} pedidos",
+        "progressRate": "Taxa de progresso",
+        "progressRateNote": "A fórmula de negócio para esta taxa ainda não foi definida.",
+        "prospectNote": "Os prospetos são clientes distintos; um cliente pode ter vários pedidos.",
+        "scoring": "Em pontuação paramétrica",
+        "stalled": "Parados há mais de {{days}} dias",
+        "unknownAging": "{{count}} pedidos com antiguidade desconhecida não são contados como dentro do prazo."
+      },
+      "loading": "A carregar o painel de originação...",
+      "scoringBreakdown": {
+        "title": "Detalhe da pontuação paramétrica",
+        "unavailable": "O servidor não fornece totais por componente de pontuação. Abra um pedido para rever os seus componentes."
+      },
+      "stalled": {
+        "application": "Pedido",
+        "customer": "Cliente",
+        "days": "Dias na etapa",
+        "description": "Pedidos na etapa atual há mais de {{days}} dias de calendário, do mais antigo para o mais recente.",
+        "empty": "Não há pedidos parados para estes filtros.",
+        "noProspect": "Sem registo de prospeto",
+        "offsetLimit": "Só é possível paginar os primeiros {{max}} pedidos parados. Restrinja os filtros para ver os restantes.",
+        "openApplication": "Abrir o estado de originação do pedido {{id}}",
+        "prospect": "Prospeto {{id}}",
+        "status": "Estado da etapa",
+        "title": "Pedidos parados",
+        "unassigned": "Não atribuído"
+      },
+      "tab": "Originação",
+      "title": "Painel de originação"
+    },
+    "progress": {
+      "note": "Conta apenas as etapas que o servidor indica como concluídas. Não é a taxa de progresso do painel.",
+      "title": "Conclusão das etapas",
+      "value": "{{completed}} de {{total}} etapas concluídas"
+    },
+    "refresh": "Atualizar",
+    "refreshing": "A atualizar",
+    "requirements": {
+      "blocking": "Têm de ser concluídos antes de a etapa poder terminar.",
+      "noModel": "O servidor não publica requisitos para esta etapa.",
+      "none": "Não são indicados requisitos obrigatórios pendentes para esta etapa.",
+      "title": "Requisitos pendentes"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "Central de crédito",
+        "RPC": "RPC – Registo Público do Comércio",
+        "RUG": "RUG – Registo de Garantias Mobiliárias",
+        "SAT": "SAT – Autoridade Tributária",
+        "SYNTAGE": "Pontuação Syntage"
+      },
+      "description": "SAT, Central de crédito e Pontuação Syntage são obrigatórios. RUG e RPC são informativos e não bloqueiam o progresso.",
+      "missing": "Falta evidência obrigatória.",
+      "optional": "Opcional",
+      "required": "Obrigatório",
+      "statuses": {
+        "COMPLETED": "Concluído",
+        "FAILED": "Falhou",
+        "IN_PROGRESS": "Em curso",
+        "PENDING": "Pendente",
+        "REJECTED": "Rejeitado",
+        "UNAVAILABLE": "Sem evidência"
+      },
+      "title": "Pontuação paramétrica",
+      "unavailable": "A evidência dos componentes de pontuação não está disponível neste servidor.",
+      "unknownComponent": "Componente não reconhecido"
+    },
+    "staff": {
+      "none": "Nenhum gestor de crédito atribuído.",
+      "note": "O gestor de crédito do Fineract atribuído a este pedido.",
+      "title": "Pessoal responsável",
+      "unavailable": "O pessoal responsável não está disponível neste servidor."
+    },
+    "timeline": {
+      "completed": "{{stage}} concluída",
+      "empty": "Não foram registados carimbos temporais de etapas.",
+      "entered": "Entrada em {{stage}}",
+      "note": "Construído apenas a partir dos carimbos temporais deste quadro. Não é um histórico de atividade completo.",
+      "title": "Carimbos temporais registados",
+      "updated": "{{stage}} atualizada"
+    },
+    "tracker": {
+      "label": "Fluxo de originação",
+      "viewing": "Etapa selecionada"
+    },
+    "unavailable": "Não disponível",
+    "unknownStage": "Etapa não reconhecida"
   },
   "acquisition": {
     "title": "Estado de aquisição",
