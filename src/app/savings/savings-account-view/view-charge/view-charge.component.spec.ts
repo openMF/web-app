@@ -8,7 +8,9 @@
 
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, provideRouter } from '@angular/router';
+import { DecimalPipe } from '@angular/common';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { SavingsService } from 'app/savings/savings.service';
@@ -66,5 +68,66 @@ describe('Savings ViewChargeComponent', () => {
     component.payCharge();
 
     expect(savingsService.executeSavingsAccountChargesCommand).not.toHaveBeenCalled();
+  });
+});
+
+describe('Savings ViewChargeComponent template', () => {
+  /**
+   * Renders the charge details with the UI language set to Spanish.
+   * @param penalty Whether the savings account charge is a penalty.
+   */
+  async function renderInSpanish(penalty: boolean): Promise<string> {
+    await TestBed.configureTestingModule({
+      imports: [
+        ViewChargeComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        DecimalPipe,
+        provideRouter([]),
+        { provide: MatDialog, useValue: {} },
+        { provide: SavingsService, useValue: {} },
+        { provide: SettingsService, useValue: {} },
+        { provide: Dates, useValue: { angularToMomentFormat: () => '' } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              savingsAccountCharge: {
+                id: 1,
+                name: 'Monthly Maintenance',
+                penalty,
+                currency: { displayLabel: 'US Dollar ($)' },
+                chargeTimeType: { value: 'Specified due date' },
+                chargeCalculationType: { value: 'Flat' }
+              },
+              savingsAccountData: { status: { value: 'Closed' } }
+            })
+          }
+        }
+      ]
+    }).compileComponents();
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('es', { labels: { catalogs: { Penalty: 'Penalización', Fee: 'Comisión' } } });
+    translate.use('es');
+
+    const fixture = TestBed.createComponent(ViewChargeComponent);
+    fixture.detectChanges();
+    return fixture.nativeElement.textContent;
+  }
+
+  it('translates the fee type', async () => {
+    const text = await renderInSpanish(false);
+
+    expect(text).toContain('Comisión');
+    expect(text).not.toContain('Fee');
+  });
+
+  it('translates the penalty type', async () => {
+    const text = await renderInSpanish(true);
+
+    expect(text).toContain('Penalización');
+    expect(text).not.toContain('Penalty');
   });
 });
