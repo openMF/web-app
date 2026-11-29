@@ -38,7 +38,7 @@ import {
 } from 'app/system/tenant-management/models/tenant.model';
 
 /** Custom Utilities */
-import { sanitizeReturnUrl } from '../utils/return-url.utils';
+import { DEFAULT_RETURN_URL, sanitizeReturnUrl } from '../utils/return-url.utils';
 
 /**
  * Authentication workflow.
@@ -89,6 +89,8 @@ export class AuthenticationService {
   private readonly credentialsStorageKey = 'mifosXCredentials';
   /** Key to store two factor authentication token in storage. */
   private readonly twoFactorAuthenticationTokenStorageKey = 'mifosXTwoFactorAuthenticationToken';
+  /** Key to keep the page to return to across the OAuth/OIDC redirect. */
+  private readonly oauthReturnUrlStorageKey = 'mifosXOAuthReturnUrl';
 
   /**
    * Initializes the type of storage and authorization headers depending on whether
@@ -277,11 +279,14 @@ export class AuthenticationService {
 
     if (this.authMode !== AuthMode.Basic) {
       // OAuth2/OIDC: Wait for the discovery document, then redirect to authorization server with PKCE
+      // Read now: the route can change while discovery is pending (e.g. a login in another tab).
+      const returnUrl = sanitizeReturnUrl(this.router.parseUrl(this.router.url).queryParams['returnUrl']);
       return from(
         this.discoveryDocumentLoaded.then((loaded) => {
           if (!loaded) {
             throw new Error('OIDC discovery document failed to load. Cannot redirect to login.');
           }
+          this.storeOAuthReturnUrl(returnUrl);
           this.oauthService.initCodeFlow();
           return true;
         })
@@ -392,6 +397,30 @@ export class AuthenticationService {
         delete this.credentials;
       }
     }
+  }
+
+  /**
+   * Keeps the login page's `returnUrl` in session storage, which survives the redirect to the
+   * authorization server and back in this tab, so the callback can send the user back there.
+   * @param {string} returnUrl Sanitized destination captured when login started.
+   */
+  private storeOAuthReturnUrl(returnUrl: string): void {
+    if (returnUrl === DEFAULT_RETURN_URL) {
+      sessionStorage.removeItem(this.oauthReturnUrlStorageKey);
+    } else {
+      sessionStorage.setItem(this.oauthReturnUrlStorageKey, returnUrl);
+    }
+  }
+
+  /**
+   * Reads and removes the destination kept by {@link login} before the OAuth/OIDC redirect.
+   * @returns {string} The preserved route, or `/home` when none is safe to restore.
+   */
+  consumeOAuthReturnUrl(): string {
+    const stored = sessionStorage.getItem(this.oauthReturnUrlStorageKey);
+    sessionStorage.removeItem(this.oauthReturnUrlStorageKey);
+    const returnUrl = sanitizeReturnUrl(stored);
+    return returnUrl === DEFAULT_RETURN_URL ? '/home' : returnUrl;
   }
 
   /**
