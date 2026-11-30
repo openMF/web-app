@@ -34,6 +34,7 @@ export interface AmlSettings {
   eddMonitoringLine: number;
   sourceOfFundsLine: number;
   sourceOfFundsDayTotal: boolean;
+  yearlyAlertAgainAmount: number;
   secondApproverAbove?: number | null;
   ttrLine: number;
   ttrDays: number;

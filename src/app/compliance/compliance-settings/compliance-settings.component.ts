@@ -32,7 +32,8 @@ const AMOUNTS: (keyof AmlSettings)[] = [
   'unusualYearlyLine',
   'eddMonitoringLine',
   'sourceOfFundsLine',
-  'ttrLine'
+  'ttrLine',
+  'yearlyAlertAgainAmount'
 ];
 const WHOLE_NUMBERS: (keyof AmlSettings)[] = [
   'ttrDays',

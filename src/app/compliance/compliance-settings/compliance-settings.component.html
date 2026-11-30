@@ -45,6 +45,11 @@
               <mat-option value="ROLLING_12_MONTHS">{{ 'compliance.The last 12 months' | translate }}</mat-option>
             </mat-select>
           </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'compliance.New money for another yearly alert' | translate }}</mat-label>
+            <input matInput type="number" formControlName="yearlyAlertAgainAmount" min="1" />
+            <mat-hint>{{ 'compliance.New money for another yearly alert hint' | translate }}</mat-hint>
+          </mat-form-field>
           <ng-container
             *ngTemplateOutlet="
               amount;
