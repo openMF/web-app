@@ -392,7 +392,8 @@
       "calculate": "Calcular",
       "newPayment": "Novo pagamento",
       "printReceipt": "Imprimir recibo",
-      "reprintReceipt": "Reimprimir recibo"
+      "reprintReceipt": "Reimprimir recibo",
+      "registerService": "Registar serviço"
     },
     "inputs": {
       "clientSearch": "Nome do cliente, número da conta ou ID externo",
@@ -424,7 +425,81 @@
       "quoteError": "Não foi possível calcular a cotação do pagamento do serviço",
       "receiptError": "Não foi possível obter o recibo do pagamento do serviço",
       "success": "Pagamento do serviço concluído com sucesso",
-      "validAmount": "Introduza um montante positivo válido"
+      "validAmount": "Introduza um montante positivo válido",
+      "noServicesAdmin": "Registe um serviço para o disponibilizar aos caixas. Um serviço precisa de uma moeda da organização com denominações de numerário ativas e de contas do Razão para numerário e liquidação.",
+      "noServicesTeller": "Um administrador tem de registar um serviço antes de ser possível receber pagamentos de faturas e serviços. Contacte o seu administrador e depois atualize esta página.",
+      "noCashPaymentTypes": "Não está configurado nenhum tipo de pagamento em numerário. Os pagamentos não podem ser concluídos até um administrador adicionar um em Tipos de Pagamento.",
+      "configurationForbidden": "Não tem permissão para consultar o catálogo de pagamentos de serviços.",
+      "configurationUnavailable": "O catálogo de pagamentos de serviços não está disponível neste servidor. Verifique se o Savings Plugin está instalado e atualizado.",
+      "selectedServiceChanged": "O serviço selecionado foi alterado ou já não está disponível. Selecione um serviço e calcule uma nova cotação.",
+      "catalogRefreshError": "Não foi possível atualizar o catálogo de serviços. Utilize Atualizar para tentar novamente.",
+      "paymentTypesForbidden": "Não tem permissão para consultar os tipos de pagamento, pelo que não é possível configurar pagamentos em numerário."
+    },
+    "registration": {
+      "title": "Registar serviço",
+      "heading": {
+        "general": "Informações gerais",
+        "commission": "Configuração da comissão",
+        "accounting": "Configuração contabilística"
+      },
+      "inputs": {
+        "code": "Código do serviço",
+        "name": "Nome do serviço",
+        "active": "Ativo para os caixas",
+        "commissionType": "Tipo de comissão",
+        "commissionValue": "Valor da comissão",
+        "commissionVatRate": "Taxa de IVA da comissão"
+      },
+      "types": {
+        "NONE": "Sem comissão",
+        "FIXED": "Montante fixo",
+        "PERCENTAGE": "Percentagem do montante"
+      },
+      "hints": {
+        "code": "Letras, dígitos, hífenes e sublinhados. Guardado em maiúsculas; tem de ser único.",
+        "active": "Os serviços inativos são guardados, mas não são disponibilizados aos caixas.",
+        "noCurrencies": "Não existem moedas da organização configuradas.",
+        "NONE": "Não é cobrada comissão nem IVA.",
+        "FIXED": "Montante cobrado por pagamento, na moeda do serviço.",
+        "PERCENTAGE": "Percentagem do montante do pagamento, por exemplo 2.5 para 2,5%.",
+        "vat": "IVA sobre a comissão, por exemplo 16 para 16%. Deixe vazio se não se aplicar.",
+        "accounts": "Apenas são listadas contas de detalhe ativas que permitem lançamentos manuais.",
+        "cashAccount": "Conta de ativo debitada com o total recebido.",
+        "settlementAccount": "Conta de passivo ou de ativo creditada com o montante devido ao fornecedor.",
+        "commissionAccount": "Conta de proveitos creditada com a comissão.",
+        "commissionAccountNotUsed": "Não utilizada: não é cobrada comissão.",
+        "vatAccount": "Conta de passivo creditada com o IVA da comissão.",
+        "vatAccountNotUsed": "Não utilizada: não é cobrado IVA sobre a comissão."
+      },
+      "buttons": {
+        "refreshCatalog": "Atualizar catálogo"
+      },
+      "notices": {
+        "available": "O serviço {{name}} ({{code}}) está registado e já pode ser selecionado para pagamentos.",
+        "inactive": "O serviço {{name}} ({{code}}) está registado como inativo e não é disponibilizado aos caixas.",
+        "notListed": "O serviço {{name}} ({{code}}) está registado, mas ainda não consta do catálogo de pagamentos. Atualize para verificar novamente.",
+        "registeredRefreshFailed": "O serviço {{name}} ({{code}}) está registado, mas não foi possível atualizar o catálogo. Utilize Atualizar para o carregar."
+      },
+      "errors": {
+        "required": "Este campo é obrigatório",
+        "codePattern": "Utilize apenas letras, dígitos, hífenes e sublinhados",
+        "decimal": "Introduza um número com, no máximo, {{places}} casas decimais",
+        "positive": "Introduza um valor superior a zero",
+        "percentRange": "Introduza uma percentagem entre 0 e 100",
+        "validation": "Reveja os campos assinalados.",
+        "duplicateCode": "Já existe um serviço registado com este código.",
+        "currencyNotEnabled": "Esta moeda não está ativa para a organização.",
+        "missingDenominations": "Não existem denominações de numerário ativas para esta moeda. Configure primeiro as denominações ou registe o serviço como inativo.",
+        "missingCashPaymentType": "Não está configurado nenhum tipo de pagamento em numerário. Adicione primeiro um em Tipos de Pagamento ou registe o serviço como inativo.",
+        "precision": "A comissão fixa tem mais casas decimais do que a moeda permite.",
+        "referenceChanged": "Uma moeda ou conta do Razão foi alterada durante o registo. Reveja as seleções e tente novamente.",
+        "glAccount": "Esta conta do Razão não pode receber lançamentos de pagamentos de serviços. Tem de ser uma conta de detalhe ativa, do tipo correto, que permita lançamentos manuais e diferente da conta de numerário.",
+        "forbidden": "Não tem permissão para registar serviços.",
+        "unsupported": "O registo de serviços não está disponível neste servidor. Atualize o Savings Plugin para o ativar.",
+        "uncertain": "Não foi possível confirmar o resultado do registo. Atualize o catálogo para verificar se o serviço foi registado antes de tentar novamente.",
+        "generic": "Não foi possível registar o serviço.",
+        "optionsLoad": "Não foi possível carregar as moedas ou as contas do Razão."
+      }
     }
   },
   "creditOrigination": {
@@ -4819,7 +4894,11 @@
       "Head Office": "Sede",
       "Filter addresses": "Filtrar endereços",
       "Last updated": "Última atualização",
-      "Updated by": "Atualizado por"
+      "Updated by": "Atualizado por",
+      "Cash GL Account": "Conta do Razão de numerário",
+      "Settlement GL Account": "Conta do Razão de liquidação",
+      "Commission GL Account": "Conta do Razão de comissão",
+      "Commission VAT GL Account": "Conta do Razão do IVA da comissão"
     },
     "links": {
       "Community": "Comunidade",

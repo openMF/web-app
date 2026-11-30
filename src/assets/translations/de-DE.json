@@ -392,7 +392,8 @@
       "calculate": "Berechnen",
       "newPayment": "Neue Zahlung",
       "printReceipt": "Beleg drucken",
-      "reprintReceipt": "Beleg erneut drucken"
+      "reprintReceipt": "Beleg erneut drucken",
+      "registerService": "Dienstleistung registrieren"
     },
     "inputs": {
       "clientSearch": "Kundenname, Kontonummer oder externe ID",
@@ -424,7 +425,81 @@
       "quoteError": "Das Angebot für die Dienstleistungszahlung konnte nicht berechnet werden",
       "receiptError": "Der Beleg für die Dienstleistungszahlung konnte nicht abgerufen werden",
       "success": "Die Dienstleistungszahlung wurde erfolgreich abgeschlossen",
-      "validAmount": "Geben Sie einen gültigen positiven Betrag ein"
+      "validAmount": "Geben Sie einen gültigen positiven Betrag ein",
+      "noServicesAdmin": "Registrieren Sie eine Dienstleistung, um sie den Kassierern anzubieten. Eine Dienstleistung benötigt eine Organisationswährung mit aktiven Stückelungen sowie Sachkonten für Kasse und Abrechnung.",
+      "noServicesTeller": "Ein Administrator muss eine Dienstleistung registrieren, bevor Rechnungs- und Dienstleistungszahlungen angenommen werden können. Wenden Sie sich an Ihren Administrator und aktualisieren Sie dann diese Seite.",
+      "noCashPaymentTypes": "Es ist keine Barzahlungsart konfiguriert. Zahlungen können erst abgeschlossen werden, wenn ein Administrator unter Zahlungsarten eine hinzufügt.",
+      "configurationForbidden": "Sie haben keine Berechtigung, den Katalog der Dienstleistungszahlungen anzuzeigen.",
+      "configurationUnavailable": "Der Katalog der Dienstleistungszahlungen ist auf diesem Server nicht verfügbar. Prüfen Sie, ob das Savings Plugin installiert und aktuell ist.",
+      "selectedServiceChanged": "Die ausgewählte Dienstleistung wurde geändert oder ist nicht mehr verfügbar. Wählen Sie eine Dienstleistung aus und berechnen Sie ein neues Angebot.",
+      "catalogRefreshError": "Der Dienstleistungskatalog konnte nicht aktualisiert werden. Verwenden Sie Aktualisieren, um es erneut zu versuchen.",
+      "paymentTypesForbidden": "Sie haben keine Berechtigung, Zahlungsarten anzuzeigen, daher können Barzahlungen nicht konfiguriert werden."
+    },
+    "registration": {
+      "title": "Dienstleistung registrieren",
+      "heading": {
+        "general": "Allgemeine Informationen",
+        "commission": "Provisionskonfiguration",
+        "accounting": "Buchhaltungskonfiguration"
+      },
+      "inputs": {
+        "code": "Dienstleistungscode",
+        "name": "Dienstleistungsname",
+        "active": "Für Kassierer aktiv",
+        "commissionType": "Provisionsart",
+        "commissionValue": "Provisionswert",
+        "commissionVatRate": "Mehrwertsteuersatz auf Provision"
+      },
+      "types": {
+        "NONE": "Keine Provision",
+        "FIXED": "Fester Betrag",
+        "PERCENTAGE": "Prozentsatz des Betrags"
+      },
+      "hints": {
+        "code": "Buchstaben, Ziffern, Bindestriche und Unterstriche. Wird in Großbuchstaben gespeichert und muss eindeutig sein.",
+        "active": "Inaktive Dienstleistungen werden gespeichert, aber den Kassierern nicht angeboten.",
+        "noCurrencies": "Es sind keine Organisationswährungen konfiguriert.",
+        "NONE": "Es wird weder Provision noch Mehrwertsteuer berechnet.",
+        "FIXED": "Pro Zahlung berechneter Betrag in der Währung der Dienstleistung.",
+        "PERCENTAGE": "Prozentsatz des Zahlungsbetrags, zum Beispiel 2.5 für 2,5 %.",
+        "vat": "Mehrwertsteuer auf die Provision, zum Beispiel 16 für 16 %. Leer lassen, wenn keine anfällt.",
+        "accounts": "Es werden nur aktive Detailkonten aufgeführt, die manuelle Buchungen zulassen.",
+        "cashAccount": "Aktivkonto, das mit dem erhaltenen Gesamtbetrag belastet wird.",
+        "settlementAccount": "Passiv- oder Aktivkonto, dem der an den Anbieter geschuldete Betrag gutgeschrieben wird.",
+        "commissionAccount": "Ertragskonto, dem die Provision gutgeschrieben wird.",
+        "commissionAccountNotUsed": "Nicht verwendet: Es wird keine Provision berechnet.",
+        "vatAccount": "Passivkonto, dem die Mehrwertsteuer auf die Provision gutgeschrieben wird.",
+        "vatAccountNotUsed": "Nicht verwendet: Auf die Provision wird keine Mehrwertsteuer berechnet."
+      },
+      "buttons": {
+        "refreshCatalog": "Katalog aktualisieren"
+      },
+      "notices": {
+        "available": "Die Dienstleistung {{name}} ({{code}}) ist registriert und kann jetzt für Zahlungen ausgewählt werden.",
+        "inactive": "Die Dienstleistung {{name}} ({{code}}) ist als inaktiv registriert und wird den Kassierern nicht angeboten.",
+        "notListed": "Die Dienstleistung {{name}} ({{code}}) ist registriert, erscheint aber noch nicht im Zahlungskatalog. Aktualisieren Sie, um es erneut zu prüfen.",
+        "registeredRefreshFailed": "Die Dienstleistung {{name}} ({{code}}) ist registriert, aber der Katalog konnte nicht aktualisiert werden. Verwenden Sie Aktualisieren, um ihn zu laden."
+      },
+      "errors": {
+        "required": "Dieses Feld ist erforderlich",
+        "codePattern": "Verwenden Sie nur Buchstaben, Ziffern, Bindestriche und Unterstriche",
+        "decimal": "Geben Sie eine Zahl mit höchstens {{places}} Nachkommastellen ein",
+        "positive": "Geben Sie einen Wert größer als null ein",
+        "percentRange": "Geben Sie einen Prozentsatz zwischen 0 und 100 ein",
+        "validation": "Prüfen Sie die markierten Felder.",
+        "duplicateCode": "Eine Dienstleistung mit diesem Code ist bereits registriert.",
+        "currencyNotEnabled": "Diese Währung ist für die Organisation nicht aktiviert.",
+        "missingDenominations": "Für diese Währung sind keine aktiven Stückelungen konfiguriert. Konfigurieren Sie zuerst Stückelungen oder registrieren Sie die Dienstleistung als inaktiv.",
+        "missingCashPaymentType": "Es ist keine Barzahlungsart konfiguriert. Fügen Sie zuerst unter Zahlungsarten eine hinzu oder registrieren Sie die Dienstleistung als inaktiv.",
+        "precision": "Die feste Provision hat mehr Nachkommastellen, als die Währung zulässt.",
+        "referenceChanged": "Eine Währung oder ein Sachkonto wurde während der Registrierung geändert. Prüfen Sie die Auswahl und versuchen Sie es erneut.",
+        "glAccount": "Dieses Sachkonto kann keine Buchungen aus Dienstleistungszahlungen aufnehmen. Es muss ein aktives Detailkonto des richtigen Typs sein, manuelle Buchungen zulassen und sich vom Kassenkonto unterscheiden.",
+        "forbidden": "Sie haben keine Berechtigung, Dienstleistungen zu registrieren.",
+        "unsupported": "Die Registrierung von Dienstleistungen ist auf diesem Server nicht verfügbar. Aktualisieren Sie das Savings Plugin, um sie zu aktivieren.",
+        "uncertain": "Das Ergebnis der Registrierung konnte nicht bestätigt werden. Aktualisieren Sie den Katalog, um zu prüfen, ob die Dienstleistung registriert wurde, bevor Sie es erneut versuchen.",
+        "generic": "Die Dienstleistung konnte nicht registriert werden.",
+        "optionsLoad": "Währungen oder Sachkonten konnten nicht geladen werden."
+      }
     }
   },
   "creditOrigination": {
@@ -4821,7 +4896,11 @@
       "Head Office": "Hauptgeschäftsstelle",
       "Filter addresses": "Adressen filtern",
       "Last updated": "Zuletzt aktualisiert",
-      "Updated by": "Aktualisiert von"
+      "Updated by": "Aktualisiert von",
+      "Cash GL Account": "Sachkonto Kasse",
+      "Settlement GL Account": "Sachkonto Abrechnung",
+      "Commission GL Account": "Sachkonto Provision",
+      "Commission VAT GL Account": "Sachkonto Mehrwertsteuer auf Provision"
     },
     "links": {
       "Community": "Gemeinschaft",

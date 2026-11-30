@@ -392,7 +392,8 @@
       "calculate": "Vypočítat",
       "newPayment": "Nová platba",
       "printReceipt": "Vytisknout účtenku",
-      "reprintReceipt": "Znovu vytisknout účtenku"
+      "reprintReceipt": "Znovu vytisknout účtenku",
+      "registerService": "Registrovat službu"
     },
     "inputs": {
       "clientSearch": "Jméno klienta, číslo účtu nebo externí ID",
@@ -424,7 +425,81 @@
       "quoteError": "Nabídku platby za službu se nepodařilo vypočítat",
       "receiptError": "Účtenku za platbu služby se nepodařilo načíst",
       "success": "Platba za službu byla úspěšně dokončena",
-      "validAmount": "Zadejte platnou kladnou částku"
+      "validAmount": "Zadejte platnou kladnou částku",
+      "noServicesAdmin": "Zaregistrujte službu, aby ji mohli nabízet pokladníci. Služba potřebuje měnu organizace s aktivními nominálními hodnotami hotovosti a účty hlavní knihy pro hotovost a vypořádání.",
+      "noServicesTeller": "Před přijímáním plateb za faktury a služby musí správce zaregistrovat službu. Obraťte se na správce a poté tuto stránku obnovte.",
+      "noCashPaymentTypes": "Není nastaven žádný typ platby v hotovosti. Platby nelze dokončit, dokud správce nějaký nepřidá v části Typy plateb.",
+      "configurationForbidden": "Nemáte oprávnění zobrazit katalog plateb za služby.",
+      "configurationUnavailable": "Katalog plateb za služby není na tomto serveru k dispozici. Ověřte, že je Savings Plugin nainstalován a aktuální.",
+      "selectedServiceChanged": "Vybraná služba se změnila nebo již není k dispozici. Vyberte službu a vypočítejte novou kalkulaci.",
+      "catalogRefreshError": "Katalog služeb se nepodařilo obnovit. Zkuste to znovu pomocí tlačítka Obnovit.",
+      "paymentTypesForbidden": "Nemáte oprávnění zobrazit typy plateb, proto nelze nastavit platby v hotovosti."
+    },
+    "registration": {
+      "title": "Registrovat službu",
+      "heading": {
+        "general": "Obecné informace",
+        "commission": "Nastavení provize",
+        "accounting": "Účetní nastavení"
+      },
+      "inputs": {
+        "code": "Kód služby",
+        "name": "Název služby",
+        "active": "Aktivní pro pokladníky",
+        "commissionType": "Typ provize",
+        "commissionValue": "Hodnota provize",
+        "commissionVatRate": "Sazba DPH z provize"
+      },
+      "types": {
+        "NONE": "Bez provize",
+        "FIXED": "Pevná částka",
+        "PERCENTAGE": "Procento z částky"
+      },
+      "hints": {
+        "code": "Písmena, číslice, pomlčky a podtržítka. Ukládá se velkými písmeny; musí být jedinečný.",
+        "active": "Neaktivní služby se uloží, ale pokladníkům se nenabízejí.",
+        "noCurrencies": "Nejsou nastaveny žádné měny organizace.",
+        "NONE": "Neúčtuje se žádná provize ani DPH.",
+        "FIXED": "Částka účtovaná za platbu v měně služby.",
+        "PERCENTAGE": "Procento z částky platby, například 2.5 pro 2,5 %.",
+        "vat": "DPH z provize, například 16 pro 16 %. Pokud se neúčtuje, ponechte prázdné.",
+        "accounts": "Zobrazují se pouze aktivní analytické účty, které povolují ruční zápisy.",
+        "cashAccount": "Účet aktiv, na jehož vrub se zaúčtuje přijatý celkový obnos.",
+        "settlementAccount": "Účet pasiv nebo aktiv, ve prospěch kterého se zaúčtuje částka dlužná poskytovateli.",
+        "commissionAccount": "Výnosový účet, ve prospěch kterého se zaúčtuje provize.",
+        "commissionAccountNotUsed": "Nepoužívá se: neúčtuje se žádná provize.",
+        "vatAccount": "Účet pasiv, ve prospěch kterého se zaúčtuje DPH z provize.",
+        "vatAccountNotUsed": "Nepoužívá se: z provize se neúčtuje DPH."
+      },
+      "buttons": {
+        "refreshCatalog": "Obnovit katalog"
+      },
+      "notices": {
+        "available": "Služba {{name}} ({{code}}) je zaregistrována a nyní ji lze vybrat pro platby.",
+        "inactive": "Služba {{name}} ({{code}}) je zaregistrována jako neaktivní a pokladníkům se nenabízí.",
+        "notListed": "Služba {{name}} ({{code}}) je zaregistrována, ale zatím není v katalogu plateb. Obnovte stránku a zkontrolujte to znovu.",
+        "registeredRefreshFailed": "Služba {{name}} ({{code}}) je zaregistrována, ale katalog se nepodařilo obnovit. Načtěte jej pomocí tlačítka Obnovit."
+      },
+      "errors": {
+        "required": "Toto pole je povinné",
+        "codePattern": "Používejte pouze písmena, číslice, pomlčky a podtržítka",
+        "decimal": "Zadejte číslo s nejvýše {{places}} desetinnými místy",
+        "positive": "Zadejte hodnotu větší než nula",
+        "percentRange": "Zadejte procento mezi 0 a 100",
+        "validation": "Zkontrolujte zvýrazněná pole.",
+        "duplicateCode": "Služba s tímto kódem je již zaregistrována.",
+        "currencyNotEnabled": "Tato měna není pro organizaci povolena.",
+        "missingDenominations": "Pro tuto měnu nejsou nastaveny žádné aktivní nominální hodnoty hotovosti. Nejprve nastavte nominální hodnoty, nebo službu zaregistrujte jako neaktivní.",
+        "missingCashPaymentType": "Není nastaven žádný typ platby v hotovosti. Nejprve jej přidejte v části Typy plateb, nebo službu zaregistrujte jako neaktivní.",
+        "precision": "Pevná provize má více desetinných míst, než měna dovoluje.",
+        "referenceChanged": "Během registrace se změnila měna nebo účet hlavní knihy. Zkontrolujte výběr a zkuste to znovu.",
+        "glAccount": "Tento účet hlavní knihy nemůže přijímat zápisy plateb za služby. Musí jít o aktivní analytický účet správného typu, který povoluje ruční zápisy a liší se od účtu hotovosti.",
+        "forbidden": "Nemáte oprávnění registrovat služby.",
+        "unsupported": "Registrace služeb není na tomto serveru k dispozici. Aktualizujte Savings Plugin, abyste ji povolili.",
+        "uncertain": "Výsledek registrace se nepodařilo potvrdit. Než to zkusíte znovu, obnovte katalog a ověřte, zda byla služba zaregistrována.",
+        "generic": "Službu se nepodařilo zaregistrovat.",
+        "optionsLoad": "Měny nebo účty hlavní knihy se nepodařilo načíst."
+      }
     }
   },
   "creditOrigination": {
@@ -4820,7 +4895,11 @@
       "Head Office": "Hlavní pobočka",
       "Filter addresses": "Filtrovat adresy",
       "Last updated": "Poslední aktualizace",
-      "Updated by": "Aktualizoval(a)"
+      "Updated by": "Aktualizoval(a)",
+      "Cash GL Account": "Účet hlavní knihy pro hotovost",
+      "Settlement GL Account": "Účet hlavní knihy pro vypořádání",
+      "Commission GL Account": "Účet hlavní knihy pro provizi",
+      "Commission VAT GL Account": "Účet hlavní knihy pro DPH z provize"
     },
     "links": {
       "Community": "Společenství",

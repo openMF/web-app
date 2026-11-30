@@ -392,7 +392,8 @@
       "calculate": "Calculer",
       "newPayment": "Nouveau paiement",
       "printReceipt": "Imprimer le reçu",
-      "reprintReceipt": "Réimprimer le reçu"
+      "reprintReceipt": "Réimprimer le reçu",
+      "registerService": "Enregistrer le service"
     },
     "inputs": {
       "clientSearch": "Nom du client, numéro de compte ou identifiant externe",
@@ -424,7 +425,81 @@
       "quoteError": "Le devis du paiement du service n’a pas pu être calculé",
       "receiptError": "Le reçu du paiement du service n’a pas pu être récupéré",
       "success": "Le paiement du service a été effectué avec succès",
-      "validAmount": "Saisissez un montant positif valide"
+      "validAmount": "Saisissez un montant positif valide",
+      "noServicesAdmin": "Enregistrez un service pour le proposer aux guichetiers. Un service nécessite une devise de l’organisation avec des coupures actives et des comptes du Grand Livre pour la caisse et le règlement.",
+      "noServicesTeller": "Un administrateur doit enregistrer un service avant que les paiements de factures et de services puissent être reçus. Contactez votre administrateur, puis actualisez cette page.",
+      "noCashPaymentTypes": "Aucun type de paiement en espèces n’est configuré. Les paiements ne peuvent pas être finalisés tant qu’un administrateur n’en a pas ajouté un dans Types de paiement.",
+      "configurationForbidden": "Vous n’avez pas l’autorisation de consulter le catalogue des paiements de services.",
+      "configurationUnavailable": "Le catalogue des paiements de services n’est pas disponible sur ce serveur. Vérifiez que le Savings Plugin est installé et à jour.",
+      "selectedServiceChanged": "Le service sélectionné a changé ou n’est plus disponible. Sélectionnez un service et calculez un nouveau devis.",
+      "catalogRefreshError": "Le catalogue des services n’a pas pu être actualisé. Utilisez Actualiser pour réessayer.",
+      "paymentTypesForbidden": "Vous n’avez pas l’autorisation de consulter les types de paiement ; les paiements en espèces ne peuvent donc pas être configurés."
+    },
+    "registration": {
+      "title": "Enregistrer le service",
+      "heading": {
+        "general": "Informations générales",
+        "commission": "Configuration de la commission",
+        "accounting": "Configuration comptable"
+      },
+      "inputs": {
+        "code": "Code du service",
+        "name": "Nom du service",
+        "active": "Actif pour les guichetiers",
+        "commissionType": "Type de commission",
+        "commissionValue": "Valeur de la commission",
+        "commissionVatRate": "Taux de TVA sur la commission"
+      },
+      "types": {
+        "NONE": "Aucune commission",
+        "FIXED": "Montant fixe",
+        "PERCENTAGE": "Pourcentage du montant"
+      },
+      "hints": {
+        "code": "Lettres, chiffres, tirets et traits de soulignement. Enregistré en majuscules ; doit être unique.",
+        "active": "Les services inactifs sont enregistrés mais ne sont pas proposés aux guichetiers.",
+        "noCurrencies": "Aucune devise de l’organisation n’est configurée.",
+        "NONE": "Aucune commission ni TVA n’est facturée.",
+        "FIXED": "Montant facturé par paiement, dans la devise du service.",
+        "PERCENTAGE": "Pourcentage du montant du paiement, par exemple 2.5 pour 2,5 %.",
+        "vat": "TVA sur la commission, par exemple 16 pour 16 %. Laissez vide s’il n’y en a pas.",
+        "accounts": "Seuls les comptes de détail actifs autorisant les écritures manuelles sont listés.",
+        "cashAccount": "Compte d’actif débité du total reçu.",
+        "settlementAccount": "Compte de passif ou d’actif crédité du montant dû au prestataire.",
+        "commissionAccount": "Compte de produits crédité de la commission.",
+        "commissionAccountNotUsed": "Non utilisé : aucune commission n’est facturée.",
+        "vatAccount": "Compte de passif crédité de la TVA sur la commission.",
+        "vatAccountNotUsed": "Non utilisé : aucune TVA n’est facturée sur la commission."
+      },
+      "buttons": {
+        "refreshCatalog": "Actualiser le catalogue"
+      },
+      "notices": {
+        "available": "Le service {{name}} ({{code}}) est enregistré et peut désormais être sélectionné pour les paiements.",
+        "inactive": "Le service {{name}} ({{code}}) est enregistré comme inactif et n’est pas proposé aux guichetiers.",
+        "notListed": "Le service {{name}} ({{code}}) est enregistré mais ne figure pas encore dans le catalogue des paiements. Actualisez pour vérifier à nouveau.",
+        "registeredRefreshFailed": "Le service {{name}} ({{code}}) est enregistré, mais le catalogue n’a pas pu être actualisé. Utilisez Actualiser pour le charger."
+      },
+      "errors": {
+        "required": "Ce champ est obligatoire",
+        "codePattern": "Utilisez uniquement des lettres, des chiffres, des tirets et des traits de soulignement",
+        "decimal": "Saisissez un nombre avec au plus {{places}} décimales",
+        "positive": "Saisissez une valeur supérieure à zéro",
+        "percentRange": "Saisissez un pourcentage entre 0 et 100",
+        "validation": "Vérifiez les champs signalés.",
+        "duplicateCode": "Un service avec ce code est déjà enregistré.",
+        "currencyNotEnabled": "Cette devise n’est pas activée pour l’organisation.",
+        "missingDenominations": "Aucune coupure active n’est configurée pour cette devise. Configurez d’abord les coupures ou enregistrez le service comme inactif.",
+        "missingCashPaymentType": "Aucun type de paiement en espèces n’est configuré. Ajoutez-en d’abord un dans Types de paiement ou enregistrez le service comme inactif.",
+        "precision": "La commission fixe comporte plus de décimales que la devise ne le permet.",
+        "referenceChanged": "Une devise ou un compte du Grand Livre a changé pendant l’enregistrement. Vérifiez les sélections et réessayez.",
+        "glAccount": "Ce compte du Grand Livre ne peut pas recevoir les écritures des paiements de services. Il doit s’agir d’un compte de détail actif, du bon type, autorisant les écritures manuelles et différent du compte de caisse.",
+        "forbidden": "Vous n’avez pas l’autorisation d’enregistrer des services.",
+        "unsupported": "L’enregistrement des services n’est pas disponible sur ce serveur. Mettez à jour le Savings Plugin pour l’activer.",
+        "uncertain": "Le résultat de l’enregistrement n’a pas pu être confirmé. Actualisez le catalogue pour vérifier si le service a été enregistré avant de réessayer.",
+        "generic": "Le service n’a pas pu être enregistré.",
+        "optionsLoad": "Les devises ou les comptes du Grand Livre n’ont pas pu être chargés."
+      }
     }
   },
   "creditOrigination": {
@@ -4819,7 +4894,11 @@
       "Head Office": "Siège social",
       "Filter addresses": "Filtrer les adresses",
       "Last updated": "Dernière mise à jour",
-      "Updated by": "Mis à jour par"
+      "Updated by": "Mis à jour par",
+      "Cash GL Account": "Compte du Grand Livre de caisse",
+      "Settlement GL Account": "Compte du Grand Livre de règlement",
+      "Commission GL Account": "Compte du Grand Livre de commission",
+      "Commission VAT GL Account": "Compte du Grand Livre de TVA sur la commission"
     },
     "links": {
       "Community": "Communauté",

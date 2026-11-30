@@ -392,7 +392,8 @@
       "calculate": "Hesabla",
       "newPayment": "Yeni ödəniş",
       "printReceipt": "Qəbzi çap et",
-      "reprintReceipt": "Qəbzi yenidən çap et"
+      "reprintReceipt": "Qəbzi yenidən çap et",
+      "registerService": "Xidməti qeydiyyatdan keçir"
     },
     "inputs": {
       "clientSearch": "Müştəri adı, hesab nömrəsi və ya xarici ID",
@@ -424,7 +425,81 @@
       "quoteError": "Xidmət ödənişi təklifini hesablamaq mümkün olmadı",
       "receiptError": "Xidmət ödənişi qəbzini əldə etmək mümkün olmadı",
       "success": "Xidmət ödənişi uğurla tamamlandı",
-      "validAmount": "Düzgün müsbət məbləğ daxil edin"
+      "validAmount": "Düzgün müsbət məbləğ daxil edin",
+      "noServicesAdmin": "Kassirlərə təklif etmək üçün xidməti qeydiyyatdan keçirin. Xidmət üçün aktiv nağd pul nominalları olan təşkilat valyutası, habelə nağd pul və hesablaşma üçün baş kitab hesabları lazımdır.",
+      "noServicesTeller": "Hesab və xidmət ödənişlərini qəbul etməzdən əvvəl administrator xidməti qeydiyyatdan keçirməlidir. Administratorunuzla əlaqə saxlayın, sonra bu səhifəni yeniləyin.",
+      "noCashPaymentTypes": "Heç bir nağd ödəniş növü konfiqurasiya edilməyib. Administrator Ödəniş növləri bölməsində birini əlavə edənə qədər ödənişləri tamamlamaq mümkün deyil.",
+      "configurationForbidden": "Xidmət ödənişləri kataloqunu görmək üçün icazəniz yoxdur.",
+      "configurationUnavailable": "Xidmət ödənişləri kataloqu bu serverdə mövcud deyil. Savings Plugin-in quraşdırıldığını və yeniləndiyini yoxlayın.",
+      "selectedServiceChanged": "Seçilmiş xidmət dəyişib və ya artıq mövcud deyil. Xidmət seçin və yeni təklif hesablayın.",
+      "catalogRefreshError": "Xidmət kataloqunu yeniləmək mümkün olmadı. Yenidən cəhd etmək üçün Yenilə düyməsindən istifadə edin.",
+      "paymentTypesForbidden": "Ödəniş növlərini görmək üçün icazəniz yoxdur, buna görə nağd ödənişləri konfiqurasiya etmək mümkün deyil."
+    },
+    "registration": {
+      "title": "Xidməti qeydiyyatdan keçir",
+      "heading": {
+        "general": "Ümumi məlumat",
+        "commission": "Komissiya konfiqurasiyası",
+        "accounting": "Mühasibat konfiqurasiyası"
+      },
+      "inputs": {
+        "code": "Xidmət kodu",
+        "name": "Xidmətin adı",
+        "active": "Kassirlər üçün aktivdir",
+        "commissionType": "Komissiya növü",
+        "commissionValue": "Komissiya dəyəri",
+        "commissionVatRate": "Komissiya ƏDV dərəcəsi"
+      },
+      "types": {
+        "NONE": "Komissiya yoxdur",
+        "FIXED": "Sabit məbləğ",
+        "PERCENTAGE": "Məbləğin faizi"
+      },
+      "hints": {
+        "code": "Hərflər, rəqəmlər, defislər və alt xətlər. Böyük hərflərlə saxlanılır; unikal olmalıdır.",
+        "active": "Qeyri-aktiv xidmətlər saxlanılır, lakin kassirlərə təklif edilmir.",
+        "noCurrencies": "Heç bir təşkilat valyutası konfiqurasiya edilməyib.",
+        "NONE": "Nə komissiya, nə də ƏDV tutulur.",
+        "FIXED": "Hər ödəniş üçün xidmət valyutasında tutulan məbləğ.",
+        "PERCENTAGE": "Ödəniş məbləğinin faizi, məsələn, 2,5% üçün 2.5.",
+        "vat": "Komissiyaya ƏDV, məsələn, 16% üçün 16. Yoxdursa, boş saxlayın.",
+        "accounts": "Yalnız əl ilə yazılışlara icazə verən aktiv analitik hesablar göstərilir.",
+        "cashAccount": "Alınan ümumi məbləğlə debetləşdirilən aktiv hesabı.",
+        "settlementAccount": "Təchizatçıya borclu olunan məbləğlə kreditləşdirilən öhdəlik və ya aktiv hesabı.",
+        "commissionAccount": "Komissiya ilə kreditləşdirilən gəlir hesabı.",
+        "commissionAccountNotUsed": "İstifadə olunmur: komissiya tutulmur.",
+        "vatAccount": "Komissiyanın ƏDV-si ilə kreditləşdirilən öhdəlik hesabı.",
+        "vatAccountNotUsed": "İstifadə olunmur: komissiyaya ƏDV tutulmur."
+      },
+      "buttons": {
+        "refreshCatalog": "Kataloqu yenilə"
+      },
+      "notices": {
+        "available": "{{name}} ({{code}}) xidməti qeydiyyatdan keçib və indi ödənişlər üçün seçilə bilər.",
+        "inactive": "{{name}} ({{code}}) xidməti qeyri-aktiv kimi qeydiyyatdan keçib və kassirlərə təklif edilmir.",
+        "notListed": "{{name}} ({{code}}) xidməti qeydiyyatdan keçib, lakin hələ ödəniş kataloqunda deyil. Yenidən yoxlamaq üçün yeniləyin.",
+        "registeredRefreshFailed": "{{name}} ({{code}}) xidməti qeydiyyatdan keçib, lakin kataloqu yeniləmək mümkün olmadı. Yükləmək üçün Yenilə düyməsindən istifadə edin."
+      },
+      "errors": {
+        "required": "Bu sahə tələb olunur",
+        "codePattern": "Yalnız hərflər, rəqəmlər, defislər və alt xətlərdən istifadə edin",
+        "decimal": "Ən çoxu {{places}} onluq rəqəmi olan ədəd daxil edin",
+        "positive": "Sıfırdan böyük dəyər daxil edin",
+        "percentRange": "0 ilə 100 arasında faiz daxil edin",
+        "validation": "İşarələnmiş sahələri yoxlayın.",
+        "duplicateCode": "Bu kodla xidmət artıq qeydiyyatdan keçib.",
+        "currencyNotEnabled": "Bu valyuta təşkilat üçün aktivləşdirilməyib.",
+        "missingDenominations": "Bu valyuta üçün aktiv nağd pul nominalları konfiqurasiya edilməyib. Əvvəlcə nominalları konfiqurasiya edin və ya xidməti qeyri-aktiv kimi qeydiyyatdan keçirin.",
+        "missingCashPaymentType": "Heç bir nağd ödəniş növü konfiqurasiya edilməyib. Əvvəlcə Ödəniş növləri bölməsində birini əlavə edin və ya xidməti qeyri-aktiv kimi qeydiyyatdan keçirin.",
+        "precision": "Sabit komissiyada valyutanın icazə verdiyindən çox onluq rəqəm var.",
+        "referenceChanged": "Qeydiyyat zamanı valyuta və ya baş kitab hesabı dəyişib. Seçimləri yoxlayın və yenidən cəhd edin.",
+        "glAccount": "Bu baş kitab hesabı xidmət ödənişi yazılışlarını qəbul edə bilməz. O, düzgün növdə, əl ilə yazılışlara icazə verən, nağd pul hesabından fərqli aktiv analitik hesab olmalıdır.",
+        "forbidden": "Xidmətləri qeydiyyatdan keçirmək üçün icazəniz yoxdur.",
+        "unsupported": "Xidmətlərin qeydiyyatı bu serverdə mövcud deyil. Aktivləşdirmək üçün Savings Plugin-i yeniləyin.",
+        "uncertain": "Qeydiyyatın nəticəsini təsdiqləmək mümkün olmadı. Yenidən cəhd etməzdən əvvəl xidmətin qeydiyyatdan keçib-keçmədiyini yoxlamaq üçün kataloqu yeniləyin.",
+        "generic": "Xidməti qeydiyyatdan keçirmək mümkün olmadı.",
+        "optionsLoad": "Valyutaları və ya baş kitab hesablarını yükləmək mümkün olmadı."
+      }
     }
   },
   "acquisition": {
@@ -4612,7 +4687,11 @@
       "Head Office": "Baş ofis",
       "Filter addresses": "Ünvanları filtrlə",
       "Last updated": "Son yenilənmə",
-      "Updated by": "Yeniləyən"
+      "Updated by": "Yeniləyən",
+      "Cash GL Account": "Nağd pul üzrə baş kitab hesabı",
+      "Settlement GL Account": "Hesablaşma üzrə baş kitab hesabı",
+      "Commission GL Account": "Komissiya üzrə baş kitab hesabı",
+      "Commission VAT GL Account": "Komissiya ƏDV-si üzrə baş kitab hesabı"
     },
     "links": {
       "Community": "İcma",

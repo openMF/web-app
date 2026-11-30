@@ -12,8 +12,10 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatStepper, MatStepperModule } from '@angular/material/stepper';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatListModule } from '@angular/material/list';
+import { MatDialog } from '@angular/material/dialog';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { finalize, forkJoin } from 'rxjs';
+import { catchError, finalize, forkJoin, throwError } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -31,8 +33,20 @@ import {
   ServicePaymentQuoteRequest,
   ServicePaymentReceipt,
   ServicePaymentRequest,
-  ServicePaymentServiceConfiguration
+  ServicePaymentServiceConfiguration,
+  ServicePaymentServiceRegistration
 } from '../base-teller.service';
+import {
+  ServiceRegistrationDialogComponent,
+  ServiceRegistrationDialogResult
+} from './service-registration-dialog/service-registration-dialog.component';
+
+/** Localized status shown after a registration or catalog refresh. */
+interface CatalogNotice {
+  key: string;
+  params?: Record<string, string>;
+  tone: 'success' | 'warning';
+}
 
 type DenominationGroup = FormGroup<{
   denominationId: FormControl<string>;
@@ -61,6 +75,7 @@ export class ServicePaymentComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private dialog = inject(MatDialog);
 
   @ViewChild(MatStepper) stepper?: MatStepper;
 
@@ -107,6 +122,14 @@ export class ServicePaymentComponent implements OnInit {
   hasSearchedClients = false;
   canRead = false;
   canCreate = false;
+  /** Tenant-level catalog administration; teller payment permissions never imply it (WEB-1495). */
+  canRegister = false;
+  /** Set only when the catalog request failed, so an API failure is never shown as an empty catalog. */
+  configurationError = '';
+  catalogNotice?: CatalogNotice;
+  isRefreshingCatalog = false;
+  /** Incremented whenever a catalog change clears the selected service; stale quotes are discarded. */
+  private catalogGeneration = 0;
   private idempotencyKey = this.createIdempotencyKey();
 
   get denominations(): FormArray<DenominationGroup> {
@@ -150,6 +173,7 @@ export class ServicePaymentComponent implements OnInit {
   ngOnInit(): void {
     this.canRead = this.hasPermission('READ_BASE_TELLER_SERVICE_PAYMENT');
     this.canCreate = this.hasPermission('CREATE_BASE_TELLER_SERVICE_PAYMENT');
+    this.canRegister = this.hasPermission('CREATE_BASE_TELLER_SERVICE_CATALOG');
     if (!this.canRead) {
       this.errorMessage = 'servicePayment.text.noReadPermission';
       return;
@@ -161,13 +185,28 @@ export class ServicePaymentComponent implements OnInit {
     this.loadConfiguration();
   }
 
+  /** True once the catalog loaded successfully and is genuinely empty. */
+  get isCatalogEmpty(): boolean {
+    return !this.isLoading && !this.configurationError && !this.services.length;
+  }
+
+  /** Cash cannot be received without at least one cash payment type. */
+  get isMissingCashPaymentTypes(): boolean {
+    return !this.isLoading && !this.configurationError && !this.cashPaymentTypes.length;
+  }
+
   loadConfiguration(): void {
     this.isLoading = true;
     this.errorMessage = '';
+    this.configurationError = '';
     this.loadReceiptFromUrl();
     forkJoin({
-      services: this.baseTellerService.getServicePaymentServices(),
-      paymentTypes: this.baseTellerService.getReturnedCheckPaymentTypes()
+      services: this.baseTellerService
+        .getServicePaymentServices({ localErrors: true })
+        .pipe(catchError((error: unknown) => throwError(() => ({ source: 'catalog', error })))),
+      paymentTypes: this.baseTellerService
+        .getReturnedCheckPaymentTypes()
+        .pipe(catchError((error: unknown) => throwError(() => ({ source: 'paymentTypes', error }))))
     })
       .pipe(
         finalize(() => {
@@ -177,14 +216,73 @@ export class ServicePaymentComponent implements OnInit {
       )
       .subscribe({
         next: ({ services, paymentTypes }) => {
-          this.services = services;
+          this.applyCatalog(services ?? []);
           this.cashPaymentTypes = this.extractOptions(paymentTypes).filter((option) => option.isCashPayment === true);
           if (this.cashPaymentTypes.length === 1) {
             this.cashForm.controls.paymentTypeId.setValue(this.cashPaymentTypes[0].id);
           }
         },
-        error: (error: unknown) => {
-          this.errorMessage = this.extractErrorMessage(error) || 'servicePayment.text.configurationError';
+        error: (failure: { source: 'catalog' | 'paymentTypes'; error: unknown }) => {
+          this.configurationError =
+            failure.source === 'paymentTypes'
+              ? this.paymentTypesErrorKey(failure.error)
+              : this.configurationErrorKey(failure.error);
+        }
+      });
+  }
+
+  /** Opens registration only for catalog administrators; the backend enforces the same permission. */
+  openRegistration(): void {
+    if (!this.canRegister) {
+      return;
+    }
+    this.dialog
+      .open<ServiceRegistrationDialogComponent, void, ServiceRegistrationDialogResult>(
+        ServiceRegistrationDialogComponent,
+        { width: '760px', maxWidth: '95vw', autoFocus: 'first-tabbable', restoreFocus: true }
+      )
+      .afterClosed()
+      .subscribe((result) => {
+        if (result?.registration) {
+          this.refreshCatalog(result.registration);
+        } else if (result?.uncertain) {
+          this.refreshCatalog();
+        }
+      });
+  }
+
+  /**
+   * Reloads only the authoritative catalog. Payer, amounts and receipts are kept; a selected service
+   * that changed or disappeared is cleared so a stale quote can never be submitted.
+   */
+  refreshCatalog(registered?: ServicePaymentServiceRegistration): void {
+    this.isRefreshingCatalog = true;
+    this.catalogNotice = undefined;
+    this.baseTellerService
+      .getServicePaymentServices({ localErrors: true })
+      .pipe(
+        finalize(() => {
+          this.isRefreshingCatalog = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: (services) => {
+          this.configurationError = '';
+          const staleSelection = this.applyCatalog(services ?? []);
+          this.catalogNotice = registered ? this.registrationNotice(registered) : undefined;
+          if (staleSelection) {
+            this.catalogNotice = { key: 'servicePayment.text.selectedServiceChanged', tone: 'warning' };
+          }
+        },
+        error: () => {
+          this.catalogNotice = {
+            key: registered
+              ? 'servicePayment.registration.notices.registeredRefreshFailed'
+              : 'servicePayment.text.catalogRefreshError',
+            params: registered ? { name: registered.name, code: registered.code } : undefined,
+            tone: 'warning'
+          };
         }
       });
   }
@@ -277,6 +375,7 @@ export class ServicePaymentComponent implements OnInit {
       return;
     }
     const request = this.buildQuoteRequest();
+    const generation = this.catalogGeneration;
     this.invalidateQuote();
     this.isQuoting = true;
     this.baseTellerService
@@ -289,14 +388,14 @@ export class ServicePaymentComponent implements OnInit {
       )
       .subscribe({
         next: (quote) => {
-          if (!this.quoteRequestMatchesCurrentContext(request)) {
+          if (generation !== this.catalogGeneration || !this.quoteRequestMatchesCurrentContext(request)) {
             return;
           }
           this.quote = quote;
           this.setDenominations(this.selectedService?.denominations ?? []);
         },
         error: (error: unknown) => {
-          if (!this.quoteRequestMatchesCurrentContext(request)) {
+          if (generation !== this.catalogGeneration || !this.quoteRequestMatchesCurrentContext(request)) {
             return;
           }
           this.invalidateQuote();
@@ -436,9 +535,74 @@ export class ServicePaymentComponent implements OnInit {
     };
   }
 
+  /** Replaces the catalog and reports whether the selected service changed or disappeared. */
+  private applyCatalog(services: ServicePaymentServiceConfiguration[]): boolean {
+    const previous = this.selectedService;
+    this.services = services;
+    if (!previous) {
+      return false;
+    }
+    const current = this.selectedService;
+    if (current && this.sameServiceTerms(previous, current)) {
+      return false;
+    }
+    this.catalogGeneration++;
+    this.detailsForm.controls.serviceId.setValue(null);
+    this.invalidateQuote();
+    this.denominations.clear();
+    if (this.selectedStepIndex > 0 && !this.receipt) {
+      this.selectedStepIndex = 0;
+    }
+    return true;
+  }
+
+  private sameServiceTerms(
+    previous: ServicePaymentServiceConfiguration,
+    current: ServicePaymentServiceConfiguration
+  ): boolean {
+    return (
+      previous.currencyCode === current.currencyCode &&
+      previous.commissionType === current.commissionType &&
+      String(previous.commissionValue) === String(current.commissionValue) &&
+      String(previous.commissionVatRate) === String(current.commissionVatRate) &&
+      JSON.stringify(previous.denominations ?? []) === JSON.stringify(current.denominations ?? [])
+    );
+  }
+
+  private registrationNotice(registered: ServicePaymentServiceRegistration): CatalogNotice {
+    const params = { name: registered.name, code: registered.code };
+    if (this.services.some((service) => String(service.id) === String(registered.id))) {
+      return { key: 'servicePayment.registration.notices.available', params, tone: 'success' };
+    }
+    return registered.active
+      ? { key: 'servicePayment.registration.notices.notListed', params, tone: 'warning' }
+      : { key: 'servicePayment.registration.notices.inactive', params, tone: 'success' };
+  }
+
+  private configurationErrorKey(error: unknown): string {
+    const status = error instanceof HttpErrorResponse ? error.status : undefined;
+    if (status === 401 || status === 403) {
+      return 'servicePayment.text.configurationForbidden';
+    }
+    if (status === 404 || status === 405 || status === 501) {
+      return 'servicePayment.text.configurationUnavailable';
+    }
+    return 'servicePayment.text.configurationError';
+  }
+
+  private paymentTypesErrorKey(error: unknown): string {
+    const status = error instanceof HttpErrorResponse ? error.status : undefined;
+    return status === 401 || status === 403
+      ? 'servicePayment.text.paymentTypesForbidden'
+      : 'servicePayment.text.configurationError';
+  }
+
   private invalidateQuote(): void {
     this.quote = undefined;
-    this.idempotencyKey = this.createIdempotencyKey();
+    // A payment in flight keeps its key until its outcome is known, so a retry stays idempotent.
+    if (!this.isSubmitting) {
+      this.idempotencyKey = this.createIdempotencyKey();
+    }
   }
 
   private quoteRequestMatchesCurrentContext(request: ServicePaymentQuoteRequest): boolean {

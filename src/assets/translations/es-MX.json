@@ -392,7 +392,8 @@
       "calculate": "Calcular",
       "newPayment": "Nuevo pago",
       "printReceipt": "Imprimir recibo",
-      "reprintReceipt": "Reimprimir recibo"
+      "reprintReceipt": "Reimprimir recibo",
+      "registerService": "Registrar servicio"
     },
     "inputs": {
       "clientSearch": "Nombre del cliente, número de cuenta o ID externo",
@@ -424,7 +425,81 @@
       "quoteError": "No se pudo calcular la cotización del pago del servicio",
       "receiptError": "No se pudo recuperar el recibo del pago del servicio",
       "success": "El pago del servicio se completó correctamente",
-      "validAmount": "Ingrese un monto positivo válido"
+      "validAmount": "Ingrese un monto positivo válido",
+      "noServicesAdmin": "Registre un servicio para ofrecerlo a los cajeros. Un servicio necesita una moneda de la organización con denominaciones de efectivo activas y cuentas mayores de efectivo y de liquidación.",
+      "noServicesTeller": "Un administrador debe registrar un servicio antes de poder recibir pagos de recibos y servicios. Comuníquese con su administrador y luego actualice esta página.",
+      "noCashPaymentTypes": "No hay ningún tipo de pago en efectivo configurado. No se pueden completar pagos hasta que un administrador agregue uno en Tipos de pago.",
+      "configurationForbidden": "No tiene permiso para consultar el catálogo de servicios de pago.",
+      "configurationUnavailable": "El catálogo de servicios de pago no está disponible en este servidor. Verifique que el Savings Plugin esté instalado y actualizado.",
+      "selectedServiceChanged": "El servicio seleccionado cambió o ya no está disponible. Seleccione un servicio y calcule una nueva cotización.",
+      "catalogRefreshError": "No se pudo actualizar el catálogo de servicios. Use Actualizar para intentarlo de nuevo.",
+      "paymentTypesForbidden": "No tiene permiso para consultar los tipos de pago, por lo que no se pueden configurar pagos en efectivo."
+    },
+    "registration": {
+      "title": "Registrar servicio",
+      "heading": {
+        "general": "Información general",
+        "commission": "Configuración de comisión",
+        "accounting": "Configuración contable"
+      },
+      "inputs": {
+        "code": "Código del servicio",
+        "name": "Nombre del servicio",
+        "active": "Activo para cajeros",
+        "commissionType": "Tipo de comisión",
+        "commissionValue": "Valor de la comisión",
+        "commissionVatRate": "Tasa de IVA de la comisión"
+      },
+      "types": {
+        "NONE": "Sin comisión",
+        "FIXED": "Monto fijo",
+        "PERCENTAGE": "Porcentaje del monto"
+      },
+      "hints": {
+        "code": "Letras, dígitos, guiones y guiones bajos. Se guarda en mayúsculas; debe ser único.",
+        "active": "Los servicios inactivos se guardan, pero no se ofrecen a los cajeros.",
+        "noCurrencies": "No hay monedas de la organización configuradas.",
+        "NONE": "No se cobra comisión ni IVA.",
+        "FIXED": "Monto cobrado por pago, en la moneda del servicio.",
+        "PERCENTAGE": "Porcentaje del monto del pago, por ejemplo 2.5 para 2.5%.",
+        "vat": "IVA sobre la comisión, por ejemplo 16 para 16%. Déjelo vacío si no aplica.",
+        "accounts": "Solo se muestran cuentas de detalle habilitadas que permiten asientos manuales.",
+        "cashAccount": "Cuenta de activo que se carga con el total recibido.",
+        "settlementAccount": "Cuenta de pasivo o de activo que se abona con el monto adeudado al proveedor.",
+        "commissionAccount": "Cuenta de ingresos que se abona con la comisión.",
+        "commissionAccountNotUsed": "No se usa: no se cobra comisión.",
+        "vatAccount": "Cuenta de pasivo que se abona con el IVA de la comisión.",
+        "vatAccountNotUsed": "No se usa: no se cobra IVA sobre la comisión."
+      },
+      "buttons": {
+        "refreshCatalog": "Actualizar catálogo"
+      },
+      "notices": {
+        "available": "El servicio {{name}} ({{code}}) está registrado y ya se puede seleccionar para pagos.",
+        "inactive": "El servicio {{name}} ({{code}}) está registrado como inactivo y no se ofrece a los cajeros.",
+        "notListed": "El servicio {{name}} ({{code}}) está registrado, pero aún no aparece en el catálogo de pagos. Actualice para comprobarlo de nuevo.",
+        "registeredRefreshFailed": "El servicio {{name}} ({{code}}) está registrado, pero no se pudo actualizar el catálogo. Use Actualizar para cargarlo."
+      },
+      "errors": {
+        "required": "Este campo es obligatorio",
+        "codePattern": "Use solo letras, dígitos, guiones y guiones bajos",
+        "decimal": "Ingrese un número con un máximo de {{places}} decimales",
+        "positive": "Ingrese un valor mayor que cero",
+        "percentRange": "Ingrese un porcentaje entre 0 y 100",
+        "validation": "Revise los campos resaltados.",
+        "duplicateCode": "Ya existe un servicio registrado con este código.",
+        "currencyNotEnabled": "Esta moneda no está habilitada para la organización.",
+        "missingDenominations": "No hay denominaciones de efectivo activas para esta moneda. Configure primero las denominaciones o registre el servicio como inactivo.",
+        "missingCashPaymentType": "No hay ningún tipo de pago en efectivo configurado. Agregue uno primero en Tipos de pago o registre el servicio como inactivo.",
+        "precision": "La comisión fija tiene más decimales de los que permite la moneda.",
+        "referenceChanged": "Una moneda o cuenta mayor cambió durante el registro. Revise las selecciones e inténtelo de nuevo.",
+        "glAccount": "Esta cuenta mayor no puede recibir asientos de pagos de servicios. Debe ser una cuenta de detalle habilitada, del tipo correcto, que permita asientos manuales y distinta de la cuenta de efectivo.",
+        "forbidden": "No tiene permiso para registrar servicios.",
+        "unsupported": "El registro de servicios no está disponible en este servidor. Actualice el Savings Plugin para habilitarlo.",
+        "uncertain": "No se pudo confirmar el resultado del registro. Actualice el catálogo para comprobar si el servicio se registró antes de intentarlo de nuevo.",
+        "generic": "No se pudo registrar el servicio.",
+        "optionsLoad": "No se pudieron cargar las monedas o las cuentas mayores."
+      }
     }
   },
   "creditOrigination": {
@@ -4814,7 +4889,11 @@
       "Client number": "# cliente",
       "Filter addresses": "Filtrar domicilios",
       "Last updated": "Última actualización",
-      "Updated by": "Actualizado por"
+      "Updated by": "Actualizado por",
+      "Cash GL Account": "Cuenta Mayor de efectivo",
+      "Settlement GL Account": "Cuenta Mayor de liquidación",
+      "Commission GL Account": "Cuenta Mayor de comisión",
+      "Commission VAT GL Account": "Cuenta Mayor del IVA de la comisión"
     },
     "links": {
       "Community": "Comunidad",

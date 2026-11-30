@@ -12,7 +12,8 @@ export default defineConfig({
   testDir: './playwright/tests',
   testMatch: [
     'base-teller-workspace.spec.ts',
-    'returned-check-payment.spec.ts'
+    'returned-check-payment.spec.ts',
+    'service-payment-registration.spec.ts'
   ],
   timeout: 60000,
   workers: 1,

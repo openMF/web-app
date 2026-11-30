@@ -561,4 +561,48 @@ describe('BaseTellerService', () => {
     request.flush({ errors: [] }, { status, statusText: 'Request failed' });
     await rejected;
   });
+
+  it('keeps the WEB-1236 catalog read and adds the WEB-1495 registration contract on the same resource', async () => {
+    const catalogPromise = firstValueFrom(service.getServicePaymentServices({ localErrors: true }));
+    const catalogRequest = httpMock.expectOne('/v2/base-teller/service-payments/services');
+    expect(catalogRequest.request.method).toBe('GET');
+    expect(catalogRequest.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    catalogRequest.flush([]);
+    expect(await catalogPromise).toEqual([]);
+
+    const payload = {
+      code: 'WATER',
+      name: 'Synthetic Water',
+      active: true,
+      currencyCode: 'USD',
+      commissionType: 'PERCENTAGE' as const,
+      commissionValue: '2.5',
+      commissionVatRate: '16',
+      cashGlAccountId: 10,
+      settlementGlAccountId: 20,
+      commissionGlAccountId: 30,
+      vatGlAccountId: 40
+    };
+    const registrationPromise = firstValueFrom(service.registerServicePaymentService(payload));
+    const registration = httpMock.expectOne('/v2/base-teller/service-payments/services');
+    expect(registration.request.method).toBe('POST');
+    expect(registration.request.body).toEqual(payload);
+    expect(registration.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    registration.flush({ ...payload, id: 9 });
+    expect((await registrationPromise).id).toBe(9);
+  });
+
+  it('lists only postable GL accounts and organization currencies for service registration', async () => {
+    const accountsPromise = firstValueFrom(service.getServicePaymentGlAccounts());
+    const accounts = httpMock.expectOne((request) => request.url === '/glaccounts');
+    expect(accounts.request.params.get('usage')).toBe('1');
+    expect(accounts.request.params.get('manualEntriesAllowed')).toBe('true');
+    expect(accounts.request.params.get('disabled')).toBe('false');
+    accounts.flush([]);
+    expect(await accountsPromise).toEqual([]);
+
+    const currenciesPromise = firstValueFrom(service.getServicePaymentCurrencies());
+    httpMock.expectOne('/currencies').flush({ selectedCurrencyOptions: [{ code: 'USD', decimalPlaces: 2 }] });
+    expect((await currenciesPromise).selectedCurrencyOptions?.[0].decimalPlaces).toBe(2);
+  });
 });
