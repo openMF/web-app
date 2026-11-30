@@ -99,6 +99,31 @@ describe('LoansService - Working Capital transaction template', () => {
     req.flush(board);
   });
 
+  it('omits unselected dashboard filters and sends the default paging', () => {
+    service.getCreditOriginationDashboard({ offset: 0, limit: 50 }).subscribe();
+    const req = httpMock.expectOne((r) => r.url === '/v2/credit-applications/origination-dashboard');
+
+    expect(req.request.method).toBe('GET');
+    expect(req.request.params.keys().sort()).toEqual([
+      'limit',
+      'offset'
+    ]);
+    expect(req.request.params.get('offset')).toBe('0');
+    expect(req.request.params.get('limit')).toBe('50');
+    req.flush({});
+  });
+
+  it('sends selected office and product identifiers and clamps paging to the backend bounds', () => {
+    service.getCreditOriginationDashboard({ officeId: 3, productId: 9, offset: 20000, limit: 500 }).subscribe();
+    const req = httpMock.expectOne((r) => r.url === '/v2/credit-applications/origination-dashboard');
+
+    expect(req.request.params.get('officeId')).toBe('3');
+    expect(req.request.params.get('productId')).toBe('9');
+    expect(req.request.params.get('offset')).toBe('10000');
+    expect(req.request.params.get('limit')).toBe('200');
+    req.flush({});
+  });
+
   /**
    * Issues the template request and returns the single outstanding HTTP request, so each test can assert on its params.
    * @param command The template command to request.

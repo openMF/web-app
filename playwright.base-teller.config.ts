@@ -10,7 +10,10 @@ import { defineConfig, devices } from '@playwright/test';
 const baseURL = process.env.E2E_BASE_URL || 'http://127.0.0.1:14841';
 export default defineConfig({
   testDir: './playwright/tests',
-  testMatch: ['base-teller-workspace.spec.ts'],
+  testMatch: [
+    'base-teller-workspace.spec.ts',
+    'returned-check-payment.spec.ts'
+  ],
   timeout: 60000,
   workers: 1,
   retries: 0,

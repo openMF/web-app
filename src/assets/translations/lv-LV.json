@@ -437,7 +437,9 @@
       "unauthorized": "Pierakstieties, lai skatītu kredīta noformēšanas statusu.",
       "forbidden": "Jums nav atļaujas skatīt šo kredīta noformēšanas statusu.",
       "notFound": "Kredīta pieteikums vai tā noformēšanas pārskats netika atrasts.",
-      "generic": "Neizdevās ielādēt kredīta noformēšanas statusu. Mēģiniet vēlreiz."
+      "generic": "Neizdevās ielādēt kredīta noformēšanas statusu. Mēģiniet vēlreiz.",
+      "invalid": "Serveris atgrieza piešķiršanas paneli, kuru nevarēja pārbaudīt.",
+      "network": "Serveris nav sasniedzams. Pārbaudiet savienojumu un mēģiniet vēlreiz."
     },
     "stages": {
       "ONBOARDING": "Uzņemšana",
@@ -459,7 +461,8 @@
       "FAILED": "Neizdevās",
       "CANCELLED": "Atcelts",
       "WITHDRAWN": "Atsaukts",
-      "WRITTEN_OFF": "Norakstīts"
+      "WRITTEN_OFF": "Norakstīts",
+      "UNKNOWN": "Neatpazīts statuss"
     },
     "fields": {
       "completedOn": "Pabeigts",
@@ -470,8 +473,162 @@
       "transactionId": "Darījuma ID",
       "amount": "Summa",
       "loanStatus": "Kredīta statuss",
-      "reason": "Iemesls"
-    }
+      "reason": "Iemesls",
+      "enteredOn": "Sākts",
+      "evidenceReference": "Pierādījuma atsauce",
+      "evidenceSource": "Pierādījuma avots",
+      "lastUpdatedOn": "Pēdējoreiz atjaunināts",
+      "occurredOn": "Pierādījuma datums"
+    },
+    "actions": {
+      "account": "Konta informācija",
+      "client": "Klienta profils",
+      "documents": "Aizdevuma dokumenti",
+      "notes": "Piezīmes",
+      "readOnly": "Šis panelis ir tikai lasāms. Katra posma virzību reģistrē par to atbildīgās darbplūsmas.",
+      "title": "Ātrās darbības"
+    },
+    "aging": {
+      "businessDate": "Darba datums",
+      "days": "{{days}} kalendārās dienas",
+      "noCurrent": "Visi posmi ir atzīmēti kā pabeigti, tāpēc ilgums netiek mērīts.",
+      "source": "Ieejas pierādījums",
+      "sources": {
+        "OTHER": "Cits reģistrēts avots",
+        "PRIOR_STAGE_COMPLETION": "Iepriekšējā posma pabeigšana",
+        "PROSPECT_REGISTRATION": "Potenciālā klienta reģistrācija",
+        "STAGE_EVENT": "Posma notikums",
+        "STAGE_REOPENED": "Posms atkārtoti atvērts"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "Nav piemērojams",
+        "ON_TIME": "Laikā",
+        "STALLED": "Iestrēdzis",
+        "UNKNOWN": "Ilgums nav zināms"
+      },
+      "threshold": "Uzskata par iestrēgušu pēc vairāk nekā {{days}} kalendārajām dienām, mērot līdz darba datumam.",
+      "title": "Laiks pašreizējā posmā",
+      "unavailable": "Posma ilgums šajā serverī nav pieejams.",
+      "unknownDays": "Nav zināms",
+      "unknownNote": "Posma sākuma pierādījums trūkst vai ir nederīgs, tāpēc laiku posmā nevar noteikt."
+    },
+    "dashboard": {
+      "description": "Aktīvie kredīta pieteikumi jūsu filiāļu hierarhijā pa pašreizējiem piešķiršanas posmiem.",
+      "distribution": {
+        "description": "Potenciālie klienti (unikāli klienti) katrā pašreizējā posmā, iestrēgušie ir izcelti.",
+        "eventsOnly": "Nepieciešami publicēti posma notikumi; nulle var nozīmēt, ka notikumi nav publicēti.",
+        "prospects": "Potenciālie klienti",
+        "stalled": "Iestrēguši",
+        "summary": "{{prospects}} potenciālie klienti · {{stalled}} iestrēguši",
+        "title": "Sadalījums pa posmiem",
+        "unknownAging": "{{count}} ar nezināmu ilgumu"
+      },
+      "empty": "Šiem filtriem neatbilst neviens aktīvs kredīta pieteikums.",
+      "errors": {
+        "forbidden": "Jums nav atļaujas skatīt kredītu piešķiršanas paneli.",
+        "generic": "Neizdevās ielādēt kredītu piešķiršanas paneli. Lūdzu, mēģiniet vēlreiz.",
+        "invalid": "Serveris atgrieza paneļa atbildi, kuru nevarēja pārbaudīt.",
+        "network": "Serveris nav sasniedzams. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
+        "unauthorized": "Lūdzu, piesakieties, lai skatītu kredītu piešķiršanas paneli.",
+        "unsupported": "Šis serveris nenodrošina kredītu piešķiršanas paneli. Atjauniniet Savings Plugin, lai to iespējotu.",
+        "validation": "Serveris noraidīja atlasītos filtrus."
+      },
+      "filters": {
+        "allOffices": "Visas atļautās filiāles",
+        "allProducts": "Visi produkti",
+        "office": "Filiāle",
+        "product": "Aizdevuma produkts",
+        "reset": "Atiestatīt filtrus"
+      },
+      "kpis": {
+        "activeProspects": "Aktīvie potenciālie klienti",
+        "applications": "{{count}} pieteikumi",
+        "progressRate": "Progresa rādītājs",
+        "progressRateNote": "Šī rādītāja biznesa formula vēl nav noteikta.",
+        "prospectNote": "Potenciālie klienti ir unikāli klienti; vienam klientam var būt vairāki pieteikumi.",
+        "scoring": "Parametriskajā vērtēšanā",
+        "stalled": "Iestrēguši ilgāk par {{days}} dienām",
+        "unknownAging": "{{count}} pieteikumi ar nezināmu ilgumu netiek uzskatīti par laikā esošiem."
+      },
+      "loading": "Ielādē kredītu piešķiršanas paneli...",
+      "scoringBreakdown": {
+        "title": "Parametriskās vērtēšanas sadalījums",
+        "unavailable": "Serveris nenodrošina kopsummas pa vērtēšanas komponentiem. Atveriet pieteikumu, lai pārskatītu tā komponentus."
+      },
+      "stalled": {
+        "application": "Pieteikums",
+        "customer": "Klients",
+        "days": "Dienas posmā",
+        "description": "Pieteikumi, kas pašreizējā posmā ir ilgāk par {{days}} kalendārajām dienām, sākot ar ilgākajiem.",
+        "empty": "Šiem filtriem nav iestrēgušu pieteikumu.",
+        "noProspect": "Nav potenciālā klienta ieraksta",
+        "offsetLimit": "Lapot var tikai pirmos {{max}} iestrēgušos pieteikumus. Sašauriniet filtrus, lai redzētu pārējos.",
+        "openApplication": "Atvērt pieteikuma {{id}} piešķiršanas statusu",
+        "prospect": "Potenciālais klients {{id}}",
+        "status": "Posma statuss",
+        "title": "Iestrēgušie pieteikumi",
+        "unassigned": "Nav piešķirts"
+      },
+      "tab": "Kredītu piešķiršana",
+      "title": "Kredītu piešķiršanas panelis"
+    },
+    "progress": {
+      "note": "Skaita tikai posmus, kurus serveris norāda kā pabeigtus. Tas nav paneļa progresa rādītājs.",
+      "title": "Posmu pabeigšana",
+      "value": "Pabeigti {{completed}} no {{total}} posmiem"
+    },
+    "refresh": "Atsvaidzināt",
+    "refreshing": "Atsvaidzina",
+    "requirements": {
+      "blocking": "Tās jāizpilda, pirms posmu var pabeigt.",
+      "noModel": "Serveris šim posmam nepublicē prasības.",
+      "none": "Šim posmam nav norādītas neizpildītas obligātās prasības.",
+      "title": "Neizpildītās prasības"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "Kredītbirojs",
+        "RPC": "RPC – Publiskais komercreģistrs",
+        "RUG": "RUG – Kustamās mantas ķīlu reģistrs",
+        "SAT": "SAT – Nodokļu administrācija",
+        "SYNTAGE": "Syntage vērtējums"
+      },
+      "description": "SAT, Kredītbirojs un Syntage vērtējums ir obligāti. RUG un RPC ir informatīvi un virzību nebloķē.",
+      "missing": "Trūkst obligātā pierādījuma.",
+      "optional": "Neobligāts",
+      "required": "Obligāts",
+      "statuses": {
+        "COMPLETED": "Pabeigts",
+        "FAILED": "Neizdevās",
+        "IN_PROGRESS": "Procesā",
+        "PENDING": "Gaida",
+        "REJECTED": "Noraidīts",
+        "UNAVAILABLE": "Nav pierādījumu"
+      },
+      "title": "Parametriskais vērtējums",
+      "unavailable": "Vērtēšanas komponentu pierādījumi šajā serverī nav pieejami.",
+      "unknownComponent": "Neatpazīts komponents"
+    },
+    "staff": {
+      "none": "Aizdevumu speciālists nav piešķirts.",
+      "note": "Šim pieteikumam piešķirtais Fineract aizdevumu speciālists.",
+      "title": "Atbildīgais darbinieks",
+      "unavailable": "Atbildīgais darbinieks šajā serverī nav pieejams."
+    },
+    "timeline": {
+      "completed": "{{stage}} pabeigts",
+      "empty": "Posmu laika zīmogi nav reģistrēti.",
+      "entered": "Sākts {{stage}}",
+      "note": "Izveidots tikai no šī paneļa laika zīmogiem. Tā nav pilna darbību vēsture.",
+      "title": "Reģistrētie posmu laika zīmogi",
+      "updated": "{{stage}} atjaunināts"
+    },
+    "tracker": {
+      "label": "Piešķiršanas darbplūsma",
+      "viewing": "Atlasītais posms"
+    },
+    "unavailable": "Nav pieejams",
+    "unknownStage": "Neatpazīts posms"
   },
   "acquisition": {
     "title": "Piesaistes statuss",
@@ -4962,11 +5119,14 @@
       "Cash received cannot be less than the check amount": "Saņemtā skaidrā nauda nedrīkst būt mazāka par čeka summu.",
       "No eligible cash payment types available": "Nav pieejamu atbilstošu skaidras naudas maksājumu veidu.",
       "No returned checks found": "Atgriezti čeki netika atrasti.",
+      "Only returned savings deposit checks can be paid here": "Šeit var apmaksāt tikai atgrieztos krājnoguldījumu čekus.",
       "Quantity must be a whole number": "Daudzumam jābūt veselam skaitlim.",
       "Returned check details could not be loaded": "Neizdevās ielādēt atgrieztā čeka informāciju.",
       "Returned check options could not be loaded": "Neizdevās ielādēt atgrieztā čeka opcijas.",
       "Returned check payment failed": "Atgrieztā čeka apmaksa neizdevās.",
       "Returned check search failed": "Atgriezto čeku meklēšana neizdevās.",
+      "Returned check search is not available on the connected server": "Atgriezto čeku meklēšana pievienotajā serverī nav pieejama.",
+      "Returned check search returned an unexpected response": "Atgriezto čeku meklēšana atgrieza negaidītu atbildi.",
       "Returned check settled successfully": "Atgrieztais čeks ir veiksmīgi apmaksāts.",
       "Settle a returned check with a cash payment": "Apmaksāt atgrieztu čeku skaidrā naudā.",
       "You do not have permission to settle returned checks": "Jums nav atļaujas apmaksāt atgrieztos čekus.",

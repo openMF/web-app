@@ -437,7 +437,9 @@
       "unauthorized": "대출 심사 진행 상태를 보려면 로그인하세요.",
       "forbidden": "이 대출 심사 진행 상태를 볼 권한이 없습니다.",
       "notFound": "대출 신청 또는 대출 심사 현황판을 찾을 수 없습니다.",
-      "generic": "대출 심사 진행 상태를 불러올 수 없습니다. 다시 시도해 주세요."
+      "generic": "대출 심사 진행 상태를 불러올 수 없습니다. 다시 시도해 주세요.",
+      "invalid": "서버가 확인할 수 없는 심사 보드를 반환했습니다.",
+      "network": "서버에 연결할 수 없습니다. 연결을 확인한 후 다시 시도하세요."
     },
     "stages": {
       "ONBOARDING": "온보딩",
@@ -459,7 +461,8 @@
       "FAILED": "실패",
       "CANCELLED": "취소됨",
       "WITHDRAWN": "철회됨",
-      "WRITTEN_OFF": "상각됨"
+      "WRITTEN_OFF": "상각됨",
+      "UNKNOWN": "알 수 없는 상태"
     },
     "fields": {
       "completedOn": "완료일",
@@ -470,8 +473,162 @@
       "transactionId": "거래 ID",
       "amount": "금액",
       "loanStatus": "대출 상태",
-      "reason": "사유"
-    }
+      "reason": "사유",
+      "enteredOn": "진입일",
+      "evidenceReference": "증빙 참조",
+      "evidenceSource": "증빙 출처",
+      "lastUpdatedOn": "마지막 업데이트",
+      "occurredOn": "증빙 일자"
+    },
+    "actions": {
+      "account": "계좌 세부 정보",
+      "client": "고객 프로필",
+      "documents": "대출 문서",
+      "notes": "메모",
+      "readOnly": "이 보드는 읽기 전용입니다. 각 단계의 진행 상황은 해당 단계를 담당하는 워크플로에서 기록됩니다.",
+      "title": "빠른 작업"
+    },
+    "aging": {
+      "businessDate": "영업일",
+      "days": "달력 기준 {{days}}일",
+      "noCurrent": "모든 단계가 완료로 보고되어 경과 기간을 측정하지 않습니다.",
+      "source": "진입 증빙",
+      "sources": {
+        "OTHER": "기타 기록된 출처",
+        "PRIOR_STAGE_COMPLETION": "이전 단계 완료",
+        "PROSPECT_REGISTRATION": "잠재 고객 등록",
+        "STAGE_EVENT": "단계 이벤트",
+        "STAGE_REOPENED": "단계 재개"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "해당 없음",
+        "ON_TIME": "정상",
+        "STALLED": "정체",
+        "UNKNOWN": "경과 기간 알 수 없음"
+      },
+      "threshold": "영업일까지 측정하여 달력 기준 {{days}}일을 초과하면 정체로 간주합니다.",
+      "title": "현재 단계 경과 시간",
+      "unavailable": "이 서버에서는 단계 경과 기간을 제공하지 않습니다.",
+      "unknownDays": "알 수 없음",
+      "unknownNote": "단계 진입 증빙이 없거나 유효하지 않아 단계 경과 시간을 확인할 수 없습니다."
+    },
+    "dashboard": {
+      "description": "사용자의 지점 계층에 있는 활성 여신 신청을 현재 심사 단계별로 보여줍니다.",
+      "distribution": {
+        "description": "현재 단계별 잠재 고객(고유 고객) 수이며 정체된 잠재 고객은 강조 표시됩니다.",
+        "eventsOnly": "게시된 단계 이벤트가 필요합니다. 0은 이벤트가 게시되지 않았음을 의미할 수 있습니다.",
+        "prospects": "잠재 고객",
+        "stalled": "정체",
+        "summary": "잠재 고객 {{prospects}}명 · 정체 {{stalled}}명",
+        "title": "단계별 분포",
+        "unknownAging": "경과 기간 알 수 없음 {{count}}건"
+      },
+      "empty": "이 필터와 일치하는 활성 여신 신청이 없습니다.",
+      "errors": {
+        "forbidden": "여신 심사 대시보드를 볼 권한이 없습니다.",
+        "generic": "여신 심사 대시보드를 불러올 수 없습니다. 다시 시도하세요.",
+        "invalid": "서버가 확인할 수 없는 대시보드 응답을 반환했습니다.",
+        "network": "서버에 연결할 수 없습니다. 연결을 확인한 후 다시 시도하세요.",
+        "unauthorized": "여신 심사 대시보드를 보려면 로그인하세요.",
+        "unsupported": "이 서버는 여신 심사 대시보드를 제공하지 않습니다. 사용하려면 저축 플러그인을 업데이트하세요.",
+        "validation": "서버가 선택한 필터를 거부했습니다."
+      },
+      "filters": {
+        "allOffices": "권한이 있는 모든 지점",
+        "allProducts": "모든 상품",
+        "office": "지점",
+        "product": "대출 상품",
+        "reset": "필터 초기화"
+      },
+      "kpis": {
+        "activeProspects": "활성 잠재 고객",
+        "applications": "신청 {{count}}건",
+        "progressRate": "진행률",
+        "progressRateNote": "이 비율의 업무 산식이 아직 정의되지 않았습니다.",
+        "prospectNote": "잠재 고객 수는 고유 고객 기준이며, 한 고객이 여러 신청을 가질 수 있습니다.",
+        "scoring": "파라메트릭 평가 중",
+        "stalled": "{{days}}일 초과 정체",
+        "unknownAging": "경과 기간을 알 수 없는 신청 {{count}}건은 정상으로 집계되지 않습니다."
+      },
+      "loading": "여신 심사 대시보드를 불러오는 중...",
+      "scoringBreakdown": {
+        "title": "파라메트릭 평가 세부 내역",
+        "unavailable": "서버가 평가 구성 요소별 합계를 제공하지 않습니다. 신청을 열어 구성 요소를 확인하세요."
+      },
+      "stalled": {
+        "application": "신청",
+        "customer": "고객",
+        "days": "단계 경과 일수",
+        "description": "현재 단계에 달력 기준 {{days}}일을 초과하여 머문 신청이며, 가장 오래된 순서로 표시됩니다.",
+        "empty": "이 필터에 해당하는 정체된 신청이 없습니다.",
+        "noProspect": "잠재 고객 기록 없음",
+        "offsetLimit": "정체된 신청은 처음 {{max}}건까지만 페이지로 볼 수 있습니다. 나머지를 보려면 필터를 좁히세요.",
+        "openApplication": "신청 {{id}}의 심사 상태 열기",
+        "prospect": "잠재 고객 {{id}}",
+        "status": "단계 상태",
+        "title": "정체된 신청",
+        "unassigned": "미배정"
+      },
+      "tab": "여신 심사",
+      "title": "여신 심사 대시보드"
+    },
+    "progress": {
+      "note": "서버가 완료로 보고한 단계만 집계합니다. 대시보드 진행률이 아닙니다.",
+      "title": "단계 완료",
+      "value": "{{total}}개 단계 중 {{completed}}개 완료"
+    },
+    "refresh": "새로 고침",
+    "refreshing": "새로 고치는 중",
+    "requirements": {
+      "blocking": "단계를 완료하려면 먼저 이 항목을 충족해야 합니다.",
+      "noModel": "서버가 이 단계의 요건을 제공하지 않습니다.",
+      "none": "이 단계에 보고된 미충족 필수 요건이 없습니다.",
+      "title": "미충족 요건"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "신용평가기관",
+        "RPC": "RPC – 공공 상업 등기부",
+        "RUG": "RUG – 동산 담보 등기부",
+        "SAT": "SAT – 국세청",
+        "SYNTAGE": "Syntage 점수"
+      },
+      "description": "SAT, 신용평가기관, Syntage 점수는 필수입니다. RUG와 RPC는 참고용이며 진행을 막지 않습니다.",
+      "missing": "필수 증빙이 없습니다.",
+      "optional": "선택",
+      "required": "필수",
+      "statuses": {
+        "COMPLETED": "완료",
+        "FAILED": "실패",
+        "IN_PROGRESS": "진행 중",
+        "PENDING": "대기 중",
+        "REJECTED": "거부됨",
+        "UNAVAILABLE": "증빙 없음"
+      },
+      "title": "파라메트릭 평가",
+      "unavailable": "이 서버에서는 평가 구성 요소 증빙을 제공하지 않습니다.",
+      "unknownComponent": "알 수 없는 구성 요소"
+    },
+    "staff": {
+      "none": "배정된 대출 담당자가 없습니다.",
+      "note": "이 신청에 배정된 Fineract 대출 담당자입니다.",
+      "title": "담당 직원",
+      "unavailable": "이 서버에서는 담당 직원 정보를 제공하지 않습니다."
+    },
+    "timeline": {
+      "completed": "{{stage}} 완료",
+      "empty": "기록된 단계 시각이 없습니다.",
+      "entered": "{{stage}} 진입",
+      "note": "이 보드의 시각 정보로만 구성되었습니다. 전체 활동 기록이 아닙니다.",
+      "title": "기록된 단계 시각",
+      "updated": "{{stage}} 업데이트"
+    },
+    "tracker": {
+      "label": "심사 워크플로",
+      "viewing": "선택한 단계"
+    },
+    "unavailable": "사용할 수 없음",
+    "unknownStage": "알 수 없는 단계"
   },
   "acquisition": {
     "title": "고객 획득 상태",
@@ -4962,11 +5119,14 @@
       "Cash received cannot be less than the check amount": "수령한 현금은 수표 금액보다 적을 수 없습니다.",
       "No eligible cash payment types available": "사용 가능한 적격 현금 결제 유형이 없습니다.",
       "No returned checks found": "반환된 수표를 찾을 수 없습니다.",
+      "Only returned savings deposit checks can be paid here": "여기에서는 반환된 저축 예금 수표만 지급할 수 있습니다.",
       "Quantity must be a whole number": "수량은 정수여야 합니다.",
       "Returned check details could not be loaded": "반환 수표 세부 정보를 불러올 수 없습니다.",
       "Returned check options could not be loaded": "반환 수표 옵션을 불러올 수 없습니다.",
       "Returned check payment failed": "반환 수표 결제에 실패했습니다.",
       "Returned check search failed": "반환 수표 검색에 실패했습니다.",
+      "Returned check search is not available on the connected server": "연결된 서버에서 반환 수표 검색을 사용할 수 없습니다.",
+      "Returned check search returned an unexpected response": "반환 수표 검색에서 예기치 않은 응답이 반환되었습니다.",
       "Returned check settled successfully": "반환 수표가 성공적으로 결제되었습니다.",
       "Settle a returned check with a cash payment": "반환 수표를 현금으로 결제합니다.",
       "You do not have permission to settle returned checks": "반환 수표를 결제할 권한이 없습니다.",

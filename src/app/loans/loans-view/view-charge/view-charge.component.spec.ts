@@ -7,9 +7,10 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
-import { TranslateService } from '@ngx-translate/core';
+import { DecimalPipe } from '@angular/common';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { LoansService } from 'app/loans/loans.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -113,5 +114,71 @@ describe('ViewChargeComponent', () => {
 
     expect(loansServiceStub.executeLoansAccountChargesCommand).toHaveBeenCalledWith('loans', 115, 'waive', {}, 3109);
     expect(reloadSpy).toHaveBeenCalled();
+  });
+});
+
+describe('ViewChargeComponent template', () => {
+  /**
+   * Renders the charge details with the UI language set to Spanish.
+   * @param penalty Whether the loan charge is a penalty.
+   */
+  async function renderInSpanish(penalty: boolean): Promise<string> {
+    await TestBed.configureTestingModule({
+      imports: [
+        ViewChargeComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        DecimalPipe,
+        provideRouter([]),
+        { provide: MatDialog, useValue: {} },
+        { provide: LoansService, useValue: {} },
+        { provide: LoanProductService, useValue: { isWorkingCapital: false, productType: { value: 'loan' } } },
+        { provide: SettingsService, useValue: {} },
+        { provide: Dates, useValue: { angularToMomentFormat: () => '' } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              loansAccountCharge: {
+                id: 1,
+                name: 'Late Fee',
+                penalty,
+                currency: { displayLabel: 'US Dollar ($)' },
+                chargeTimeType: { value: 'Specified due date', waived: false },
+                chargeCalculationType: { value: 'Flat' }
+              },
+              loanDetailsData: { id: 1, status: { value: 'Closed (obligations met)' } }
+            })
+          }
+        }
+      ]
+    }).compileComponents();
+
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('es', {
+      labels: {
+        inputs: { Penalty: 'Multa', Fees: 'Comisiones' },
+        catalogs: { 'Specified due date': 'Fecha de Vencimiento', Flat: 'Monto fijo' }
+      }
+    });
+    translate.use('es');
+
+    const fixture = TestBed.createComponent(ViewChargeComponent);
+    fixture.detectChanges();
+    return fixture.nativeElement.textContent;
+  }
+
+  it('translates the fee type, payment due at and calculation type', async () => {
+    const text = await renderInSpanish(false);
+
+    expect(text).toContain('Comisiones');
+    expect(text).toContain('Fecha de Vencimiento');
+    expect(text).toContain('Monto fijo');
+    expect(text).not.toContain('Specified due date');
+  });
+
+  it('translates the penalty type', async () => {
+    expect(await renderInSpanish(true)).toContain('Multa');
   });
 });

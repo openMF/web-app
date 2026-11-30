@@ -22,7 +22,7 @@
             <form [formGroup]="searchForm" class="layout-column gap-20px" (ngSubmit)="search()">
               <div class="form-grid">
                 <mat-form-field (click)="searchDatePicker.open()">
-                  <mat-label>{{ 'labels.inputs.Date' | translate }}</mat-label>
+                  <mat-label>{{ 'labels.inputs.Return Date' | translate }}</mat-label>
                   <input matInput [matDatepicker]="searchDatePicker" [max]="maxDate" formControlName="date" required />
                   <mat-datepicker-toggle matSuffix [for]="searchDatePicker"></mat-datepicker-toggle>
                   <mat-datepicker #searchDatePicker></mat-datepicker>
@@ -138,10 +138,15 @@
                           mat-button
                           color="primary"
                           (click)="selectCheck(check)"
-                          [disabled]="check.status !== 'RETURNED' || isLoadingDetail"
+                          [disabled]="!isPayable(check) || isLoadingDetail"
                         >
                           {{ 'labels.buttons.Select Check' | translate }}
                         </button>
+                        @if (check.status === 'RETURNED' && !isPayable(check)) {
+                          <span class="ineligible-hint">{{
+                            'labels.text.Only returned savings deposit checks can be paid here' | translate
+                          }}</span>
+                        }
                       </td>
                     </ng-container>
                     <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>

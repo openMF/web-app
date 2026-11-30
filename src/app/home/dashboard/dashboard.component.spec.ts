@@ -37,7 +37,8 @@ describe('DashboardComponent', () => {
   let fixture: ComponentFixture<DashboardComponent>;
   const rbacEnabled = environment.productionModeEnableRBAC;
 
-  beforeEach(async () => {
+  async function create(permissions: string[] = [], rbac = rbacEnabled): Promise<void> {
+    environment.productionModeEnableRBAC = rbac;
     await TestBed.configureTestingModule({
       imports: [
         DashboardComponent,
@@ -50,7 +51,7 @@ describe('DashboardComponent', () => {
         { provide: ActivatedRoute, useValue: { data: of({ offices: [], products: [], clientGroups: [] }) } },
         {
           provide: AuthenticationService,
-          useValue: { getCredentials: () => ({ permissions: [] as string[] }) }
+          useValue: { getCredentials: () => ({ permissions }) }
         },
         {
           provide: TasksService,
@@ -71,26 +72,44 @@ describe('DashboardComponent', () => {
 
     fixture = TestBed.createComponent(DashboardComponent);
     fixture.detectChanges();
-  });
+  }
+
+  const tabLabels = () =>
+    Array.from(fixture.nativeElement.querySelectorAll('[role="tab"]')).map((tab: HTMLElement) =>
+      tab.textContent?.trim()
+    );
+
+  beforeEach(() => TestBed.resetTestingModule());
 
   afterEach(() => {
     environment.productionModeEnableRBAC = rbacEnabled;
   });
 
-  it('shows all three tabs even when the user has no onboarding read permissions', () => {
-    environment.productionModeEnableRBAC = true;
-    const tabLabels = Array.from(fixture.nativeElement.querySelectorAll('[role="tab"]')).map((tab: HTMLElement) =>
-      tab.textContent?.trim()
-    );
+  it('keeps the three existing tabs and hides Origination without loan read permission', async () => {
+    await create([], true);
 
-    expect(tabLabels).toEqual([
+    expect(tabLabels()).toEqual([
       'labels.heading.Dashboard',
       'labels.heading.Onboarding Board',
       'commercialPipeline.tab'
     ]);
+    expect(fixture.nativeElement.querySelector('mifosx-origination-dashboard')).toBeNull();
   });
 
-  it('selects Dashboard by default and lazily shows the Onboarding Board when selected', () => {
+  it('adds the Origination tab for READ_LOAN without requesting data until it is selected', async () => {
+    await create(['READ_LOAN'], true);
+
+    expect(tabLabels()).toEqual([
+      'labels.heading.Dashboard',
+      'labels.heading.Onboarding Board',
+      'commercialPipeline.tab',
+      'creditOrigination.dashboard.tab'
+    ]);
+    expect(fixture.nativeElement.querySelector('mifosx-origination-dashboard')).toBeNull();
+  });
+
+  it('selects Dashboard by default and lazily shows the Onboarding Board when selected', async () => {
+    await create();
     const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]');
 
     expect(tabs[0].getAttribute('aria-selected')).toBe('true');
@@ -104,7 +123,8 @@ describe('DashboardComponent', () => {
     expect(fixture.nativeElement.querySelector('mifosx-onboarding-board')).toBeTruthy();
   });
 
-  it('restores the existing dashboard content when switching back', () => {
+  it('restores the existing dashboard content when switching back', async () => {
+    await create();
     const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]');
     tabs[1].click();
     fixture.detectChanges();
