@@ -49,7 +49,16 @@ describe('ReturnedCheckPaymentComponent', () => {
     status: 'RETURNED',
     tellerId: 7,
     officeId: 1,
-    officeName: 'Head Office'
+    officeName: 'Head Office',
+    originType: 'SAVINGS'
+  } as ReturnedCheckDetail;
+  const loanReturn = {
+    ...returnedCheck,
+    id: 100,
+    depositId: null,
+    depositCheckDetailId: null,
+    checkNumber: 'CHK-100',
+    originType: 'LOAN'
   } as ReturnedCheckDetail;
   const receipt = {
     receiptNumber: 'RCP-1',
@@ -165,6 +174,159 @@ describe('ReturnedCheckPaymentComponent', () => {
     component.search();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('labels.text.No returned checks found');
+  });
+
+  function emptyStateShown(): boolean {
+    fixture.detectChanges();
+    return fixture.nativeElement.textContent.includes('labels.text.No returned checks found');
+  }
+
+  it('sends the picked calendar day and trimmed customer name', () => {
+    setSearchFilters();
+    component.searchForm.patchValue({ date: new Date(2026, 8, 15, 23, 30), customerName: '  juan  ' });
+    component.search();
+    expect(baseTellerService.searchReturnedChecks).toHaveBeenCalledWith({
+      date: '2026-09-15',
+      customerName: 'juan',
+      tellerId: 7,
+      currencyCode: 'USD',
+      offset: 0,
+      limit: 100
+    });
+  });
+
+  it('renders Fineract array dates and only shows the empty state after a valid empty page', () => {
+    setSearchFilters();
+    baseTellerService.searchReturnedChecks.mockReturnValueOnce(
+      of({ pageItems: [{ ...returnedCheck, returnedOnDate: [
+              2026,
+              11,
+              5
+            ] }], totalFilteredRecords: 1 })
+    );
+    component.search();
+    expect(emptyStateShown()).toBe(false);
+    expect(fixture.nativeElement.textContent).toContain('CHK-99');
+  });
+
+  it.each([
+    [
+      'malformed body',
+      of({ items: [] }),
+      'labels.text.Returned check search returned an unexpected response'
+    ],
+    [
+      'malformed row',
+      of({ pageItems: [{ id: 1 }], totalFilteredRecords: 1 }),
+      'labels.text.Returned check search returned an unexpected response'
+    ],
+    [
+      'malformed status',
+      of({ pageItems: [{ ...returnedCheck, status: 'BOGUS' }], totalFilteredRecords: 1 }),
+      'labels.text.Returned check search returned an unexpected response'
+    ],
+    [
+      'missing endpoint',
+      throwError(() => ({ status: 404, message: 'Http failure response: 404' })),
+      'labels.text.Returned check search is not available on the connected server'
+    ],
+    [
+      'permission error',
+      throwError(() => ({ status: 403, message: 'Http failure response: 403' })),
+      'labels.text.You do not have permission to view returned check payments'
+    ],
+    [
+      'backend validation error',
+      throwError(() => ({ status: 400, error: { errors: [{ defaultUserMessage: 'Invalid date.' }] } })),
+      'Invalid date.'
+    ],
+    [
+      'network error',
+      throwError(() => ({ status: 0, message: 'Http failure response: 0 Unknown Error' })),
+      'labels.text.Returned check search failed'
+    ]
+  ])('reports a %s instead of an empty result', (_case, response, message) => {
+    setSearchFilters();
+    baseTellerService.searchReturnedChecks.mockReturnValueOnce(response as never);
+    component.search();
+    expect(component.errorMessage).toBe(message);
+    expect(component.results).toEqual([]);
+    expect(emptyStateShown()).toBe(false);
+  });
+
+  it('ignores an outdated search response', () => {
+    const first = new Subject<unknown>();
+    const second = new Subject<unknown>();
+    baseTellerService.searchReturnedChecks.mockReturnValueOnce(first as never).mockReturnValueOnce(second as never);
+    setSearchFilters();
+    component.search();
+    component.search();
+    second.next({ pageItems: [returnedCheck], totalFilteredRecords: 1 });
+    second.complete();
+    first.next({ pageItems: [], totalFilteredRecords: 0 });
+    first.complete();
+    expect(component.results).toEqual([returnedCheck]);
+    expect(component.isSearching).toBe(false);
+  });
+
+  it('clears results, selection and in-flight searches when a filter changes', () => {
+    const pending = new Subject<unknown>();
+    setSearchFilters();
+    baseTellerService.searchReturnedChecks.mockReturnValueOnce(
+      of({ pageItems: [returnedCheck], totalFilteredRecords: 1 })
+    );
+    component.search();
+    component.selectCheck(returnedCheck);
+    expect(component.selectedCheck).toEqual(returnedCheck);
+
+    component.searchForm.controls.tellerId.setValue(8);
+    expect(component.results).toEqual([]);
+    expect(component.selectedCheck).toBeUndefined();
+    expect(component.searchForm.controls.selectedCheckId.value).toBeNull();
+
+    baseTellerService.searchReturnedChecks.mockReturnValueOnce(pending as never);
+    component.search();
+    component.searchForm.controls.currencyCode.setValue('EUR');
+    pending.next({ pageItems: [returnedCheck], totalFilteredRecords: 1 });
+    expect(component.results).toEqual([]);
+    expect(component.isSearching).toBe(false);
+  });
+
+  it('shows loan-payment returns without making them payable', () => {
+    setSearchFilters();
+    baseTellerService.searchReturnedChecks.mockReturnValueOnce(
+      of({ pageItems: [
+          returnedCheck,
+          loanReturn
+        ], totalFilteredRecords: 2 })
+    );
+    component.search();
+    fixture.detectChanges();
+    const buttons = Array.from(fixture.nativeElement.querySelectorAll('td button')) as HTMLButtonElement[];
+    expect(buttons.map((button) => button.disabled)).toEqual([
+      false,
+      true
+    ]);
+    expect(fixture.nativeElement.textContent).toContain(
+      'labels.text.Only returned savings deposit checks can be paid here'
+    );
+
+    component.selectCheck(loanReturn);
+    expect(baseTellerService.getReturnedCheck).not.toHaveBeenCalled();
+    expect(component.isPayable({ ...returnedCheck, status: 'SETTLED' })).toBe(false);
+    expect(component.isPayable({ ...returnedCheck, originType: undefined })).toBe(true);
+    expect(component.isPayable({ ...loanReturn, originType: undefined })).toBe(false);
+  });
+
+  it('does not select a check whose authoritative detail is not payable', () => {
+    component.selectCheck(returnedCheck);
+    expect(component.selectedCheck).toEqual(returnedCheck);
+    const other = { ...returnedCheck, id: 101, checkNumber: 'CHK-101' };
+    baseTellerService.getReturnedCheck.mockReturnValueOnce(of({ ...other, status: 'SETTLED' }));
+    component.selectCheck(other);
+    expect(component.selectedCheck).toBeUndefined();
+    expect(component.searchForm.controls.selectedCheckId.value).toBeNull();
+    expect(component.errorMessage).toBe('labels.text.Only returned savings deposit checks can be paid here');
   });
 
   it('loads and selects exactly one eligible returned check', () => {
