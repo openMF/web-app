@@ -13,6 +13,7 @@ import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 /** rxjs Imports */
 import { Observable } from 'rxjs';
 import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
+import { GLAccount } from 'app/shared/models/general.model';
 
 import {
   CashHolding,
@@ -320,6 +321,47 @@ export interface ServicePaymentServiceConfiguration {
   commissionValue: ServicePaymentAmount;
   commissionVatRate: ServicePaymentAmount;
   denominations: ServicePaymentDenominationConfiguration[];
+}
+
+/** Organization currency as returned by Fineract `/currencies`. */
+export interface ServicePaymentCurrencyOption {
+  code: string;
+  name?: string;
+  decimalPlaces?: number;
+  displaySymbol?: string;
+}
+
+/** WEB-1495 administrative registration payload; rates are percent units (2.5 means 2.5%). */
+export interface ServicePaymentServiceRegistrationRequest {
+  code: string;
+  name: string;
+  active: boolean;
+  currencyCode: string;
+  commissionType: ServicePaymentCommissionType;
+  commissionValue: string | null;
+  commissionVatRate: string | null;
+  cashGlAccountId: FineractId;
+  settlementGlAccountId: FineractId;
+  commissionGlAccountId: FineractId | null;
+  vatGlAccountId: FineractId | null;
+}
+
+/** Persisted service configuration returned by the backend after registration. */
+export interface ServicePaymentServiceRegistration {
+  id: FineractId;
+  code: string;
+  name: string;
+  active: boolean;
+  currencyCode: string;
+  commissionType: ServicePaymentCommissionType;
+  commissionValue: ServicePaymentAmount;
+  commissionVatRate: ServicePaymentAmount;
+  cashGlAccountId: FineractId;
+  settlementGlAccountId: FineractId;
+  commissionGlAccountId?: FineractId | null;
+  vatGlAccountId?: FineractId | null;
+  createdBy?: FineractId | null;
+  createdOnUtc?: string | null;
 }
 
 export interface ServicePaymentClient {
@@ -1031,8 +1073,39 @@ export class BaseTellerService {
   }
 
   /** Lists the backend-configured active service-payment catalog. */
-  getServicePaymentServices(): Observable<ServicePaymentServiceConfiguration[]> {
-    return this.http.get<ServicePaymentServiceConfiguration[]>(`${this.servicePaymentsPath}/services`);
+  getServicePaymentServices(options?: BaseTellerReadOptions): Observable<ServicePaymentServiceConfiguration[]> {
+    return this.http.get<ServicePaymentServiceConfiguration[]>(
+      `${this.servicePaymentsPath}/services`,
+      this.readContext(options)
+    );
+  }
+
+  /**
+   * Registers a service in the tenant catalog (WEB-1495). Never retried automatically: an uncertain
+   * outcome must be resolved by refreshing the catalog. Errors are rendered inline by the dialog.
+   */
+  registerServicePaymentService(
+    payload: ServicePaymentServiceRegistrationRequest
+  ): Observable<ServicePaymentServiceRegistration> {
+    return this.http.post<ServicePaymentServiceRegistration>(`${this.servicePaymentsPath}/services`, payload, {
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+    });
+  }
+
+  /** Lists enabled detail GL accounts that accept the manual journals posted by service payments. */
+  getServicePaymentGlAccounts(): Observable<GLAccount[]> {
+    const params = new HttpParams().set('usage', '1').set('manualEntriesAllowed', 'true').set('disabled', 'false');
+    return this.http.get<GLAccount[]>('/glaccounts', {
+      params,
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+    });
+  }
+
+  /** Lists organization currencies for service registration. */
+  getServicePaymentCurrencies(): Observable<{ selectedCurrencyOptions?: ServicePaymentCurrencyOption[] }> {
+    return this.http.get<{ selectedCurrencyOptions?: ServicePaymentCurrencyOption[] }>('/currencies', {
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+    });
   }
 
   /** Searches the platform client index before resolving the payer through WEB-1236. */

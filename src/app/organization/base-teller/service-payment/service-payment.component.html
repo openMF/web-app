@@ -16,16 +16,76 @@
       }
 
       @if (canRead) {
+        @if (catalogNotice) {
+          <div
+            class="message catalog-notice"
+            [class.success-message]="catalogNotice.tone === 'success'"
+            [class.warning-message]="catalogNotice.tone === 'warning'"
+            role="status"
+          >
+            {{ catalogNotice.key | translate: catalogNotice.params }}
+          </div>
+        }
         @if (isLoading) {
           <div class="loading-state"><mat-spinner diameter="40"></mat-spinner></div>
-        } @else if (!services.length && !receipt) {
-          <div class="message empty-state" role="status">
-            {{ 'servicePayment.text.noServices' | translate }}
+        } @else if (configurationError && !receipt) {
+          <div class="message error-message configuration-error" role="alert">
+            {{ configurationError | translate }}
           </div>
           <button type="button" mat-raised-button color="primary" (click)="loadConfiguration()">
             {{ 'labels.buttons.Retry' | translate }}
           </button>
+        } @else if (isCatalogEmpty && !receipt) {
+          <section
+            class="message empty-state catalog-empty"
+            role="status"
+            aria-labelledby="service-catalog-empty-title"
+          >
+            <h3 id="service-catalog-empty-title">{{ 'servicePayment.text.noServices' | translate }}</h3>
+            <p>
+              {{
+                (canRegister ? 'servicePayment.text.noServicesAdmin' : 'servicePayment.text.noServicesTeller')
+                  | translate
+              }}
+            </p>
+            @if (isMissingCashPaymentTypes) {
+              <p class="prerequisite">{{ 'servicePayment.text.noCashPaymentTypes' | translate }}</p>
+            }
+            <div class="catalog-actions">
+              @if (canRegister) {
+                <button type="button" mat-raised-button color="primary" (click)="openRegistration()">
+                  {{ 'servicePayment.buttons.registerService' | translate }}
+                </button>
+              }
+              <button type="button" mat-stroked-button (click)="loadConfiguration()">
+                {{ 'labels.buttons.Refresh' | translate }}
+              </button>
+            </div>
+          </section>
         } @else {
+          @if (configurationError) {
+            <div class="message error-message configuration-error" role="alert">
+              {{ configurationError | translate }}
+            </div>
+          }
+          @if (isMissingCashPaymentTypes && !receipt) {
+            <div class="message warning-message" role="status">
+              {{ 'servicePayment.text.noCashPaymentTypes' | translate }}
+            </div>
+          }
+          @if (canRegister && !receipt) {
+            <div class="catalog-actions">
+              <button
+                type="button"
+                mat-stroked-button
+                color="primary"
+                (click)="openRegistration()"
+                [disabled]="isRefreshingCatalog"
+              >
+                {{ 'servicePayment.buttons.registerService' | translate }}
+              </button>
+            </div>
+          }
           <mat-stepper
             orientation="vertical"
             [linear]="!receipt"
@@ -117,6 +177,9 @@
                         <mat-option [value]="service.id">{{ service.name }} ({{ service.code }})</mat-option>
                       }
                     </mat-select>
+                    @if (selectedService && !selectedService.denominations?.length) {
+                      <mat-hint class="prerequisite">{{ 'servicePayment.text.noDenominations' | translate }}</mat-hint>
+                    }
                   </mat-form-field>
                   <mat-form-field>
                     <mat-label>{{ 'servicePayment.inputs.serviceReference' | translate }}</mat-label>

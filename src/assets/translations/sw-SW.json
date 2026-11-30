@@ -392,7 +392,8 @@
       "calculate": "Kokotoa",
       "newPayment": "Malipo mapya",
       "printReceipt": "Chapisha risiti",
-      "reprintReceipt": "Chapisha risiti tena"
+      "reprintReceipt": "Chapisha risiti tena",
+      "registerService": "Sajili huduma"
     },
     "inputs": {
       "clientSearch": "Jina la mteja, nambari ya akaunti au kitambulisho cha nje",
@@ -424,7 +425,81 @@
       "quoteError": "Nukuu ya malipo ya huduma haikuweza kukokotolewa",
       "receiptError": "Risiti ya malipo ya huduma haikuweza kupatikana",
       "success": "Malipo ya huduma yamekamilika kwa mafanikio",
-      "validAmount": "Weka kiasi halali chanya"
+      "validAmount": "Weka kiasi halali chanya",
+      "noServicesAdmin": "Sajili huduma ili kuitoa kwa watunza fedha. Huduma inahitaji sarafu ya taasisi yenye noti na sarafu zinazotumika pamoja na akaunti za GL za fedha taslimu na malipo kwa mtoa huduma.",
+      "noServicesTeller": "Msimamizi lazima asajili huduma kabla ya kupokea malipo ya bili na huduma. Wasiliana na msimamizi wako, kisha onyesha upya ukurasa huu.",
+      "noCashPaymentTypes": "Hakuna aina ya malipo ya fedha taslimu iliyosanidiwa. Malipo hayawezi kukamilishwa hadi msimamizi aongeze moja katika Aina za Malipo.",
+      "configurationForbidden": "Huna ruhusa ya kuona orodha ya huduma za malipo.",
+      "configurationUnavailable": "Orodha ya huduma za malipo haipatikani kwenye seva hii. Hakikisha Savings Plugin imesakinishwa na iko kwenye toleo jipya.",
+      "selectedServiceChanged": "Huduma uliyochagua imebadilika au haipatikani tena. Chagua huduma na ukokotoe makadirio mapya.",
+      "catalogRefreshError": "Orodha ya huduma haikuweza kuonyeshwa upya. Tumia Onyesha upya ili ujaribu tena.",
+      "paymentTypesForbidden": "Huna ruhusa ya kuona aina za malipo, kwa hiyo malipo ya fedha taslimu hayawezi kusanidiwa."
+    },
+    "registration": {
+      "title": "Sajili huduma",
+      "heading": {
+        "general": "Taarifa za jumla",
+        "commission": "Mipangilio ya kamisheni",
+        "accounting": "Mipangilio ya uhasibu"
+      },
+      "inputs": {
+        "code": "Msimbo wa huduma",
+        "name": "Jina la huduma",
+        "active": "Inatumika kwa watunza fedha",
+        "commissionType": "Aina ya kamisheni",
+        "commissionValue": "Thamani ya kamisheni",
+        "commissionVatRate": "Kiwango cha VAT ya kamisheni"
+      },
+      "types": {
+        "NONE": "Hakuna kamisheni",
+        "FIXED": "Kiasi kisichobadilika",
+        "PERCENTAGE": "Asilimia ya kiasi"
+      },
+      "hints": {
+        "code": "Herufi, tarakimu, vistari na mistari chini. Huhifadhiwa kwa herufi kubwa; lazima uwe wa kipekee.",
+        "active": "Huduma zisizotumika huhifadhiwa lakini hazitolewi kwa watunza fedha.",
+        "noCurrencies": "Hakuna sarafu za taasisi zilizosanidiwa.",
+        "NONE": "Hakuna kamisheni wala VAT inayotozwa.",
+        "FIXED": "Kiasi kinachotozwa kwa kila malipo, kwa sarafu ya huduma.",
+        "PERCENTAGE": "Asilimia ya kiasi cha malipo, kwa mfano 2.5 kwa 2.5%.",
+        "vat": "VAT kwenye kamisheni, kwa mfano 16 kwa 16%. Acha tupu ikiwa hakuna.",
+        "accounts": "Zinaorodheshwa tu akaunti za kina zinazotumika zinazoruhusu maingizo ya mkono.",
+        "cashAccount": "Akaunti ya rasilimali inayotozwa (debit) jumla iliyopokelewa.",
+        "settlementAccount": "Akaunti ya dhima au rasilimali inayowekewa (credit) kiasi anachodaiwa mtoa huduma.",
+        "commissionAccount": "Akaunti ya mapato inayowekewa kamisheni.",
+        "commissionAccountNotUsed": "Haitumiki: hakuna kamisheni inayotozwa.",
+        "vatAccount": "Akaunti ya dhima inayowekewa VAT ya kamisheni.",
+        "vatAccountNotUsed": "Haitumiki: hakuna VAT inayotozwa kwenye kamisheni."
+      },
+      "buttons": {
+        "refreshCatalog": "Onyesha upya orodha"
+      },
+      "notices": {
+        "available": "Huduma {{name}} ({{code}}) imesajiliwa na sasa inaweza kuchaguliwa kwa malipo.",
+        "inactive": "Huduma {{name}} ({{code}}) imesajiliwa kama isiyotumika na haitolewi kwa watunza fedha.",
+        "notListed": "Huduma {{name}} ({{code}}) imesajiliwa lakini bado haipo kwenye orodha ya malipo. Onyesha upya ili uangalie tena.",
+        "registeredRefreshFailed": "Huduma {{name}} ({{code}}) imesajiliwa, lakini orodha haikuweza kuonyeshwa upya. Tumia Onyesha upya ili kuipakia."
+      },
+      "errors": {
+        "required": "Sehemu hii inahitajika",
+        "codePattern": "Tumia herufi, tarakimu, vistari na mistari chini pekee",
+        "decimal": "Weka nambari yenye nafasi za desimali zisizozidi {{places}}",
+        "positive": "Weka thamani kubwa kuliko sifuri",
+        "percentRange": "Weka asilimia kati ya 0 na 100",
+        "validation": "Kagua sehemu zilizoangaziwa.",
+        "duplicateCode": "Huduma yenye msimbo huu tayari imesajiliwa.",
+        "currencyNotEnabled": "Sarafu hii haijawezeshwa kwa taasisi.",
+        "missingDenominations": "Hakuna noti au sarafu zinazotumika zilizosanidiwa kwa sarafu hii. Sanidi kwanza noti na sarafu, au sajili huduma kama isiyotumika.",
+        "missingCashPaymentType": "Hakuna aina ya malipo ya fedha taslimu iliyosanidiwa. Ongeza moja kwanza katika Aina za Malipo, au sajili huduma kama isiyotumika.",
+        "precision": "Kamisheni isiyobadilika ina nafasi nyingi za desimali kuliko zinazoruhusiwa na sarafu.",
+        "referenceChanged": "Sarafu au akaunti ya GL ilibadilika wakati wa usajili. Kagua chaguo na ujaribu tena.",
+        "glAccount": "Akaunti hii ya GL haiwezi kupokea maingizo ya malipo ya huduma. Lazima iwe akaunti ya kina inayotumika, ya aina sahihi, inayoruhusu maingizo ya mkono na tofauti na akaunti ya fedha taslimu.",
+        "forbidden": "Huna ruhusa ya kusajili huduma.",
+        "unsupported": "Usajili wa huduma haupatikani kwenye seva hii. Sasisha Savings Plugin ili kuuwezesha.",
+        "uncertain": "Matokeo ya usajili hayakuweza kuthibitishwa. Onyesha upya orodha ili kuangalia kama huduma ilisajiliwa kabla ya kujaribu tena.",
+        "generic": "Huduma haikuweza kusajiliwa.",
+        "optionsLoad": "Sarafu au akaunti za GL hazikuweza kupakiwa."
+      }
     }
   },
   "creditOrigination": {
@@ -4819,7 +4894,11 @@
       "Head Office": "Ofisi kuu",
       "Filter addresses": "Chuja anwani",
       "Last updated": "Ilisasishwa mwisho",
-      "Updated by": "Ilisasishwa na"
+      "Updated by": "Ilisasishwa na",
+      "Cash GL Account": "Akaunti ya GL ya fedha taslimu",
+      "Settlement GL Account": "Akaunti ya GL ya malipo kwa mtoa huduma",
+      "Commission GL Account": "Akaunti ya GL ya kamisheni",
+      "Commission VAT GL Account": "Akaunti ya GL ya VAT ya kamisheni"
     },
     "links": {
       "Community": "Jumuiya",

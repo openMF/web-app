@@ -392,7 +392,8 @@
       "calculate": "Aprēķināt",
       "newPayment": "Jauns maksājums",
       "printReceipt": "Drukāt kvīti",
-      "reprintReceipt": "Atkārtoti drukāt kvīti"
+      "reprintReceipt": "Atkārtoti drukāt kvīti",
+      "registerService": "Reģistrēt pakalpojumu"
     },
     "inputs": {
       "clientSearch": "Klienta vārds, konta numurs vai ārējais ID",
@@ -424,7 +425,81 @@
       "quoteError": "Pakalpojuma maksājuma piedāvājumu neizdevās aprēķināt",
       "receiptError": "Pakalpojuma maksājuma kvīti neizdevās iegūt",
       "success": "Pakalpojuma maksājums ir veiksmīgi pabeigts",
-      "validAmount": "Ievadiet derīgu pozitīvu summu"
+      "validAmount": "Ievadiet derīgu pozitīvu summu",
+      "noServicesAdmin": "Reģistrējiet pakalpojumu, lai to piedāvātu kasieriem. Pakalpojumam nepieciešama organizācijas valūta ar aktīviem skaidras naudas nomināliem un VG konti skaidrai naudai un norēķiniem.",
+      "noServicesTeller": "Pirms var pieņemt rēķinu un pakalpojumu maksājumus, administratoram ir jāreģistrē pakalpojums. Sazinieties ar administratoru un pēc tam atsvaidziniet šo lapu.",
+      "noCashPaymentTypes": "Nav konfigurēts neviens skaidras naudas maksājuma veids. Maksājumus nevar pabeigt, kamēr administrators to nepievieno sadaļā Maksājumu veidi.",
+      "configurationForbidden": "Jums nav atļaujas skatīt pakalpojumu maksājumu katalogu.",
+      "configurationUnavailable": "Pakalpojumu maksājumu katalogs šajā serverī nav pieejams. Pārbaudiet, vai Savings Plugin ir instalēts un atjaunināts.",
+      "selectedServiceChanged": "Atlasītais pakalpojums ir mainījies vai vairs nav pieejams. Atlasiet pakalpojumu un aprēķiniet jaunu piedāvājumu.",
+      "catalogRefreshError": "Pakalpojumu katalogu neizdevās atsvaidzināt. Mēģiniet vēlreiz, izmantojot Atsvaidzināt.",
+      "paymentTypesForbidden": "Jums nav atļaujas skatīt maksājumu veidus, tāpēc skaidras naudas maksājumus nevar konfigurēt."
+    },
+    "registration": {
+      "title": "Reģistrēt pakalpojumu",
+      "heading": {
+        "general": "Vispārīga informācija",
+        "commission": "Komisijas maksas konfigurācija",
+        "accounting": "Grāmatvedības konfigurācija"
+      },
+      "inputs": {
+        "code": "Pakalpojuma kods",
+        "name": "Pakalpojuma nosaukums",
+        "active": "Aktīvs kasieriem",
+        "commissionType": "Komisijas maksas veids",
+        "commissionValue": "Komisijas maksas vērtība",
+        "commissionVatRate": "Komisijas maksas PVN likme"
+      },
+      "types": {
+        "NONE": "Bez komisijas maksas",
+        "FIXED": "Fiksēta summa",
+        "PERCENTAGE": "Summas procents"
+      },
+      "hints": {
+        "code": "Burti, cipari, defises un pasvītras. Tiek saglabāts ar lielajiem burtiem; jābūt unikālam.",
+        "active": "Neaktīvi pakalpojumi tiek saglabāti, bet netiek piedāvāti kasieriem.",
+        "noCurrencies": "Nav konfigurētu organizācijas valūtu.",
+        "NONE": "Netiek iekasēta ne komisijas maksa, ne PVN.",
+        "FIXED": "Par maksājumu iekasētā summa pakalpojuma valūtā.",
+        "PERCENTAGE": "Maksājuma summas procents, piemēram, 2.5 nozīmē 2,5 %.",
+        "vat": "PVN no komisijas maksas, piemēram, 16 nozīmē 16 %. Ja nav, atstājiet tukšu.",
+        "accounts": "Tiek rādīti tikai aktīvi detalizētie konti, kuros atļauti manuāli ieraksti.",
+        "cashAccount": "Aktīvu konts, kas tiek debetēts ar saņemto kopsummu.",
+        "settlementAccount": "Saistību vai aktīvu konts, kas tiek kreditēts ar pakalpojuma sniedzējam maksājamo summu.",
+        "commissionAccount": "Ieņēmumu konts, kas tiek kreditēts ar komisijas maksu.",
+        "commissionAccountNotUsed": "Netiek izmantots: komisijas maksa netiek iekasēta.",
+        "vatAccount": "Saistību konts, kas tiek kreditēts ar komisijas maksas PVN.",
+        "vatAccountNotUsed": "Netiek izmantots: PVN no komisijas maksas netiek iekasēts."
+      },
+      "buttons": {
+        "refreshCatalog": "Atsvaidzināt katalogu"
+      },
+      "notices": {
+        "available": "Pakalpojums {{name}} ({{code}}) ir reģistrēts, un to tagad var atlasīt maksājumiem.",
+        "inactive": "Pakalpojums {{name}} ({{code}}) ir reģistrēts kā neaktīvs un netiek piedāvāts kasieriem.",
+        "notListed": "Pakalpojums {{name}} ({{code}}) ir reģistrēts, bet vēl nav maksājumu katalogā. Atsvaidziniet, lai pārbaudītu vēlreiz.",
+        "registeredRefreshFailed": "Pakalpojums {{name}} ({{code}}) ir reģistrēts, bet katalogu neizdevās atsvaidzināt. Ielādējiet to, izmantojot Atsvaidzināt."
+      },
+      "errors": {
+        "required": "Šis lauks ir obligāts",
+        "codePattern": "Izmantojiet tikai burtus, ciparus, defises un pasvītras",
+        "decimal": "Ievadiet skaitli ar ne vairāk kā {{places}} decimālzīmēm",
+        "positive": "Ievadiet vērtību, kas lielāka par nulli",
+        "percentRange": "Ievadiet procentu no 0 līdz 100",
+        "validation": "Pārskatiet iezīmētos laukus.",
+        "duplicateCode": "Pakalpojums ar šo kodu jau ir reģistrēts.",
+        "currencyNotEnabled": "Šī valūta organizācijai nav iespējota.",
+        "missingDenominations": "Šai valūtai nav konfigurēts neviens aktīvs skaidras naudas nomināls. Vispirms konfigurējiet nominālus vai reģistrējiet pakalpojumu kā neaktīvu.",
+        "missingCashPaymentType": "Nav konfigurēts neviens skaidras naudas maksājuma veids. Vispirms pievienojiet to sadaļā Maksājumu veidi vai reģistrējiet pakalpojumu kā neaktīvu.",
+        "precision": "Fiksētajai komisijas maksai ir vairāk decimālzīmju, nekā atļauj valūta.",
+        "referenceChanged": "Reģistrācijas laikā mainījās valūta vai VG konts. Pārskatiet izvēles un mēģiniet vēlreiz.",
+        "glAccount": "Šis VG konts nevar saņemt pakalpojumu maksājumu ierakstus. Tam jābūt aktīvam pareizā veida detalizētajam kontam, kas atļauj manuālus ierakstus un atšķiras no skaidras naudas konta.",
+        "forbidden": "Jums nav atļaujas reģistrēt pakalpojumus.",
+        "unsupported": "Pakalpojumu reģistrācija šajā serverī nav pieejama. Atjauniniet Savings Plugin, lai to iespējotu.",
+        "uncertain": "Reģistrācijas rezultātu neizdevās apstiprināt. Pirms mēģināt vēlreiz, atsvaidziniet katalogu un pārbaudiet, vai pakalpojums tika reģistrēts.",
+        "generic": "Pakalpojumu neizdevās reģistrēt.",
+        "optionsLoad": "Neizdevās ielādēt valūtas vai VG kontus."
+      }
     }
   },
   "creditOrigination": {
@@ -4819,7 +4894,11 @@
       "Head Office": "Galvenais birojs",
       "Filter addresses": "Filtrēt adreses",
       "Last updated": "Pēdējoreiz atjaunināts",
-      "Updated by": "Atjaunināja"
+      "Updated by": "Atjaunināja",
+      "Cash GL Account": "Skaidras naudas VG konts",
+      "Settlement GL Account": "Norēķinu VG konts",
+      "Commission GL Account": "Komisijas maksas VG konts",
+      "Commission VAT GL Account": "Komisijas maksas PVN VG konts"
     },
     "links": {
       "Community": "kopiena",

@@ -392,7 +392,8 @@
       "calculate": "Calculate",
       "newPayment": "New Payment",
       "printReceipt": "Print Receipt",
-      "reprintReceipt": "Reprint Receipt"
+      "reprintReceipt": "Reprint Receipt",
+      "registerService": "Register Service"
     },
     "inputs": {
       "clientSearch": "Client name, account number or external ID",
@@ -424,7 +425,81 @@
       "quoteError": "Service payment quote could not be calculated",
       "receiptError": "Service payment receipt could not be retrieved",
       "success": "Service payment completed successfully",
-      "validAmount": "Enter a valid positive amount"
+      "validAmount": "Enter a valid positive amount",
+      "noServicesAdmin": "Register a service to offer it to tellers. A service needs an organization currency with active cash denominations and GL accounts for cash and settlement.",
+      "noServicesTeller": "An administrator must register a service before bill and service payments can be received. Contact your administrator, then refresh this page.",
+      "noCashPaymentTypes": "No cash payment type is configured. Payments cannot be completed until an administrator adds one in Payment Types.",
+      "configurationForbidden": "You do not have permission to read the service payment catalog.",
+      "configurationUnavailable": "The service payment catalog is not available on this server. Check that the Savings Plugin is installed and up to date.",
+      "selectedServiceChanged": "The selected service changed or is no longer available. Select a service and calculate a new quote.",
+      "catalogRefreshError": "The service catalog could not be refreshed. Use Refresh to try again.",
+      "paymentTypesForbidden": "You do not have permission to read payment types, so cash payments cannot be configured."
+    },
+    "registration": {
+      "title": "Register Service",
+      "heading": {
+        "general": "General Information",
+        "commission": "Commission Configuration",
+        "accounting": "Accounting Configuration"
+      },
+      "inputs": {
+        "code": "Service Code",
+        "name": "Service Name",
+        "active": "Active for tellers",
+        "commissionType": "Commission Type",
+        "commissionValue": "Commission Value",
+        "commissionVatRate": "Commission VAT Rate"
+      },
+      "types": {
+        "NONE": "No commission",
+        "FIXED": "Fixed amount",
+        "PERCENTAGE": "Percentage of the amount"
+      },
+      "hints": {
+        "code": "Letters, digits, hyphens and underscores. Saved in upper case; must be unique.",
+        "active": "Inactive services are saved but not offered to tellers.",
+        "noCurrencies": "No organization currencies are configured.",
+        "NONE": "No commission or VAT is charged.",
+        "FIXED": "Amount charged per payment, in the service currency.",
+        "PERCENTAGE": "Percentage of the payment amount, for example 2.5 for 2.5%.",
+        "vat": "VAT on the commission, for example 16 for 16%. Leave empty for none.",
+        "accounts": "Only enabled detail accounts that allow manual journal entries are listed.",
+        "cashAccount": "Asset account debited with the total received.",
+        "settlementAccount": "Liability or asset account credited with the amount owed to the provider.",
+        "commissionAccount": "Income account credited with the commission.",
+        "commissionAccountNotUsed": "Not used: no commission is charged.",
+        "vatAccount": "Liability account credited with the VAT on the commission.",
+        "vatAccountNotUsed": "Not used: no VAT is charged on the commission."
+      },
+      "buttons": {
+        "refreshCatalog": "Refresh Catalog"
+      },
+      "notices": {
+        "available": "Service {{name}} ({{code}}) is registered and can now be selected for payments.",
+        "inactive": "Service {{name}} ({{code}}) is registered as inactive and is not offered to tellers.",
+        "notListed": "Service {{name}} ({{code}}) is registered but is not yet in the payment catalog. Refresh to check again.",
+        "registeredRefreshFailed": "Service {{name}} ({{code}}) is registered, but the catalog could not be refreshed. Use Refresh to load it."
+      },
+      "errors": {
+        "required": "This field is required",
+        "codePattern": "Use only letters, digits, hyphens and underscores",
+        "decimal": "Enter a number with at most {{places}} decimal places",
+        "positive": "Enter a value greater than zero",
+        "percentRange": "Enter a percentage between 0 and 100",
+        "validation": "Review the highlighted fields.",
+        "duplicateCode": "A service with this code is already registered.",
+        "currencyNotEnabled": "This currency is not enabled for the organization.",
+        "missingDenominations": "No active cash denominations are configured for this currency. Configure denominations first, or register the service as inactive.",
+        "missingCashPaymentType": "No cash payment type is configured. Add one in Payment Types first, or register the service as inactive.",
+        "precision": "The fixed commission has more decimal places than the currency allows.",
+        "referenceChanged": "A currency or GL account changed while registering. Review the selections and try again.",
+        "glAccount": "This GL account cannot receive service payment postings. It must be an enabled detail account of the right type that allows manual entries and differs from the cash account.",
+        "forbidden": "You do not have permission to register services.",
+        "unsupported": "Service registration is not available on this server. Update the Savings Plugin to enable it.",
+        "uncertain": "The registration result could not be confirmed. Refresh the catalog to check whether the service was registered before trying again.",
+        "generic": "The service could not be registered.",
+        "optionsLoad": "Currencies or GL accounts could not be loaded."
+      }
     }
   },
   "creditOrigination": {
@@ -4820,7 +4895,11 @@
       "Client number": "# client",
       "Filter addresses": "Filter addresses",
       "Last updated": "Last updated",
-      "Updated by": "Updated by"
+      "Updated by": "Updated by",
+      "Cash GL Account": "Cash GL Account",
+      "Settlement GL Account": "Settlement GL Account",
+      "Commission GL Account": "Commission GL Account",
+      "Commission VAT GL Account": "Commission VAT GL Account"
     },
     "links": {
       "Community": "Community",

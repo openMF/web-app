@@ -392,7 +392,8 @@
       "calculate": "계산",
       "newPayment": "새 결제",
       "printReceipt": "영수증 인쇄",
-      "reprintReceipt": "영수증 재인쇄"
+      "reprintReceipt": "영수증 재인쇄",
+      "registerService": "서비스 등록"
     },
     "inputs": {
       "clientSearch": "고객 이름, 계좌 번호 또는 외부 ID",
@@ -424,7 +425,81 @@
       "quoteError": "서비스 결제 견적을 계산할 수 없습니다",
       "receiptError": "서비스 결제 영수증을 가져올 수 없습니다",
       "success": "서비스 결제가 완료되었습니다",
-      "validAmount": "유효한 양수 금액을 입력하세요"
+      "validAmount": "유효한 양수 금액을 입력하세요",
+      "noServicesAdmin": "창구 직원에게 제공하려면 서비스를 등록하세요. 서비스에는 활성 현금 권종이 있는 조직 통화와 현금 및 정산용 총계정원장 계정이 필요합니다.",
+      "noServicesTeller": "요금 및 서비스 결제를 받으려면 먼저 관리자가 서비스를 등록해야 합니다. 관리자에게 문의한 후 이 페이지를 새로 고치세요.",
+      "noCashPaymentTypes": "현금 결제 유형이 구성되어 있지 않습니다. 관리자가 결제 유형에서 추가할 때까지 결제를 완료할 수 없습니다.",
+      "configurationForbidden": "서비스 결제 카탈로그를 조회할 권한이 없습니다.",
+      "configurationUnavailable": "이 서버에서는 서비스 결제 카탈로그를 사용할 수 없습니다. Savings Plugin이 설치되어 있고 최신 상태인지 확인하세요.",
+      "selectedServiceChanged": "선택한 서비스가 변경되었거나 더 이상 사용할 수 없습니다. 서비스를 선택하고 견적을 다시 계산하세요.",
+      "catalogRefreshError": "서비스 카탈로그를 새로 고칠 수 없습니다. 새로 고침을 눌러 다시 시도하세요.",
+      "paymentTypesForbidden": "결제 유형을 조회할 권한이 없어 현금 결제를 구성할 수 없습니다."
+    },
+    "registration": {
+      "title": "서비스 등록",
+      "heading": {
+        "general": "일반 정보",
+        "commission": "수수료 구성",
+        "accounting": "회계 구성"
+      },
+      "inputs": {
+        "code": "서비스 코드",
+        "name": "서비스 이름",
+        "active": "창구 직원에게 활성",
+        "commissionType": "수수료 유형",
+        "commissionValue": "수수료 값",
+        "commissionVatRate": "수수료 부가가치세율"
+      },
+      "types": {
+        "NONE": "수수료 없음",
+        "FIXED": "고정 금액",
+        "PERCENTAGE": "금액의 백분율"
+      },
+      "hints": {
+        "code": "영문자, 숫자, 하이픈 및 밑줄을 사용합니다. 대문자로 저장되며 고유해야 합니다.",
+        "active": "비활성 서비스는 저장되지만 창구 직원에게 제공되지 않습니다.",
+        "noCurrencies": "구성된 조직 통화가 없습니다.",
+        "NONE": "수수료나 부가가치세가 부과되지 않습니다.",
+        "FIXED": "결제당 부과되는 금액(서비스 통화 기준)입니다.",
+        "PERCENTAGE": "결제 금액의 백분율입니다. 예: 2.5%는 2.5",
+        "vat": "수수료에 대한 부가가치세입니다. 예: 16%는 16. 없으면 비워 두세요.",
+        "accounts": "수동 분개를 허용하는 활성 세부 계정만 표시됩니다.",
+        "cashAccount": "받은 총액이 차변에 기입되는 자산 계정입니다.",
+        "settlementAccount": "공급자에게 지급할 금액이 대변에 기입되는 부채 또는 자산 계정입니다.",
+        "commissionAccount": "수수료가 대변에 기입되는 수익 계정입니다.",
+        "commissionAccountNotUsed": "사용 안 함: 수수료가 부과되지 않습니다.",
+        "vatAccount": "수수료 부가가치세가 대변에 기입되는 부채 계정입니다.",
+        "vatAccountNotUsed": "사용 안 함: 수수료에 부가가치세가 부과되지 않습니다."
+      },
+      "buttons": {
+        "refreshCatalog": "카탈로그 새로 고침"
+      },
+      "notices": {
+        "available": "서비스 {{name}} ({{code}})이(가) 등록되었으며 이제 결제에 선택할 수 있습니다.",
+        "inactive": "서비스 {{name}} ({{code}})이(가) 비활성으로 등록되어 창구 직원에게 제공되지 않습니다.",
+        "notListed": "서비스 {{name}} ({{code}})이(가) 등록되었지만 아직 결제 카탈로그에 없습니다. 새로 고쳐 다시 확인하세요.",
+        "registeredRefreshFailed": "서비스 {{name}} ({{code}})이(가) 등록되었지만 카탈로그를 새로 고칠 수 없습니다. 새로 고침을 눌러 불러오세요."
+      },
+      "errors": {
+        "required": "필수 입력 항목입니다",
+        "codePattern": "영문자, 숫자, 하이픈 및 밑줄만 사용하세요",
+        "decimal": "소수점 이하 최대 {{places}}자리의 숫자를 입력하세요",
+        "positive": "0보다 큰 값을 입력하세요",
+        "percentRange": "0에서 100 사이의 백분율을 입력하세요",
+        "validation": "강조 표시된 항목을 검토하세요.",
+        "duplicateCode": "이 코드로 등록된 서비스가 이미 있습니다.",
+        "currencyNotEnabled": "이 통화는 조직에서 사용하도록 설정되어 있지 않습니다.",
+        "missingDenominations": "이 통화에 구성된 활성 현금 권종이 없습니다. 먼저 권종을 구성하거나 서비스를 비활성으로 등록하세요.",
+        "missingCashPaymentType": "현금 결제 유형이 구성되어 있지 않습니다. 먼저 결제 유형에서 추가하거나 서비스를 비활성으로 등록하세요.",
+        "precision": "고정 수수료의 소수 자릿수가 통화에서 허용하는 자릿수보다 많습니다.",
+        "referenceChanged": "등록 중에 통화 또는 총계정원장 계정이 변경되었습니다. 선택 항목을 검토하고 다시 시도하세요.",
+        "glAccount": "이 총계정원장 계정은 서비스 결제 분개를 받을 수 없습니다. 올바른 유형의 활성 세부 계정이어야 하며, 수동 분개를 허용하고 현금 계정과 달라야 합니다.",
+        "forbidden": "서비스를 등록할 권한이 없습니다.",
+        "unsupported": "이 서버에서는 서비스 등록을 사용할 수 없습니다. 사용하려면 Savings Plugin을 업데이트하세요.",
+        "uncertain": "등록 결과를 확인할 수 없습니다. 다시 시도하기 전에 카탈로그를 새로 고쳐 서비스가 등록되었는지 확인하세요.",
+        "generic": "서비스를 등록할 수 없습니다.",
+        "optionsLoad": "통화 또는 총계정원장 계정을 불러올 수 없습니다."
+      }
     }
   },
   "creditOrigination": {
@@ -4819,7 +4894,11 @@
       "Head Office": "본점",
       "Filter addresses": "주소 필터",
       "Last updated": "마지막 업데이트",
-      "Updated by": "업데이트한 사용자"
+      "Updated by": "업데이트한 사용자",
+      "Cash GL Account": "현금 총계정원장 계정",
+      "Settlement GL Account": "정산 총계정원장 계정",
+      "Commission GL Account": "수수료 총계정원장 계정",
+      "Commission VAT GL Account": "수수료 부가가치세 총계정원장 계정"
     },
     "links": {
       "Community": "지역 사회",

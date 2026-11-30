@@ -392,7 +392,8 @@
       "calculate": "Calcola",
       "newPayment": "Nuovo pagamento",
       "printReceipt": "Stampa ricevuta",
-      "reprintReceipt": "Ristampa ricevuta"
+      "reprintReceipt": "Ristampa ricevuta",
+      "registerService": "Registra servizio"
     },
     "inputs": {
       "clientSearch": "Nome cliente, numero di conto o ID esterno",
@@ -424,7 +425,81 @@
       "quoteError": "Impossibile calcolare il preventivo del pagamento del servizio",
       "receiptError": "Impossibile recuperare la ricevuta del pagamento del servizio",
       "success": "Pagamento del servizio completato correttamente",
-      "validAmount": "Inserisci un importo positivo valido"
+      "validAmount": "Inserisci un importo positivo valido",
+      "noServicesAdmin": "Registra un servizio per offrirlo ai cassieri. Un servizio richiede una valuta dell’organizzazione con tagli di contante attivi e conti di contabilità generale per contanti e regolamento.",
+      "noServicesTeller": "Un amministratore deve registrare un servizio prima che sia possibile ricevere pagamenti di bollette e servizi. Contatta l’amministratore, quindi aggiorna questa pagina.",
+      "noCashPaymentTypes": "Non è configurato alcun tipo di pagamento in contanti. I pagamenti non possono essere completati finché un amministratore non ne aggiunge uno in Tipi di pagamento.",
+      "configurationForbidden": "Non hai l’autorizzazione per consultare il catalogo dei pagamenti di servizi.",
+      "configurationUnavailable": "Il catalogo dei pagamenti di servizi non è disponibile su questo server. Verifica che il Savings Plugin sia installato e aggiornato.",
+      "selectedServiceChanged": "Il servizio selezionato è cambiato o non è più disponibile. Seleziona un servizio e calcola un nuovo preventivo.",
+      "catalogRefreshError": "Impossibile aggiornare il catalogo dei servizi. Usa Aggiorna per riprovare.",
+      "paymentTypesForbidden": "Non hai l’autorizzazione per consultare i tipi di pagamento, quindi non è possibile configurare i pagamenti in contanti."
+    },
+    "registration": {
+      "title": "Registra servizio",
+      "heading": {
+        "general": "Informazioni generali",
+        "commission": "Configurazione della commissione",
+        "accounting": "Configurazione contabile"
+      },
+      "inputs": {
+        "code": "Codice del servizio",
+        "name": "Nome del servizio",
+        "active": "Attivo per i cassieri",
+        "commissionType": "Tipo di commissione",
+        "commissionValue": "Valore della commissione",
+        "commissionVatRate": "Aliquota IVA sulla commissione"
+      },
+      "types": {
+        "NONE": "Nessuna commissione",
+        "FIXED": "Importo fisso",
+        "PERCENTAGE": "Percentuale dell’importo"
+      },
+      "hints": {
+        "code": "Lettere, cifre, trattini e trattini bassi. Salvato in maiuscolo; deve essere univoco.",
+        "active": "I servizi inattivi vengono salvati ma non vengono offerti ai cassieri.",
+        "noCurrencies": "Non sono configurate valute dell’organizzazione.",
+        "NONE": "Non viene addebitata alcuna commissione né IVA.",
+        "FIXED": "Importo addebitato per pagamento, nella valuta del servizio.",
+        "PERCENTAGE": "Percentuale dell’importo del pagamento, ad esempio 2.5 per il 2,5%.",
+        "vat": "IVA sulla commissione, ad esempio 16 per il 16%. Lascia vuoto se non prevista.",
+        "accounts": "Sono elencati solo i conti di dettaglio attivi che consentono registrazioni manuali.",
+        "cashAccount": "Conto patrimoniale attivo addebitato con il totale ricevuto.",
+        "settlementAccount": "Conto di passività o di attività accreditato con l’importo dovuto al fornitore.",
+        "commissionAccount": "Conto di ricavo accreditato con la commissione.",
+        "commissionAccountNotUsed": "Non utilizzato: non viene addebitata alcuna commissione.",
+        "vatAccount": "Conto di passività accreditato con l’IVA sulla commissione.",
+        "vatAccountNotUsed": "Non utilizzato: non viene addebitata IVA sulla commissione."
+      },
+      "buttons": {
+        "refreshCatalog": "Aggiorna catalogo"
+      },
+      "notices": {
+        "available": "Il servizio {{name}} ({{code}}) è registrato e ora può essere selezionato per i pagamenti.",
+        "inactive": "Il servizio {{name}} ({{code}}) è registrato come inattivo e non viene offerto ai cassieri.",
+        "notListed": "Il servizio {{name}} ({{code}}) è registrato ma non è ancora presente nel catalogo dei pagamenti. Aggiorna per verificare di nuovo.",
+        "registeredRefreshFailed": "Il servizio {{name}} ({{code}}) è registrato, ma non è stato possibile aggiornare il catalogo. Usa Aggiorna per caricarlo."
+      },
+      "errors": {
+        "required": "Questo campo è obbligatorio",
+        "codePattern": "Usa solo lettere, cifre, trattini e trattini bassi",
+        "decimal": "Inserisci un numero con al massimo {{places}} cifre decimali",
+        "positive": "Inserisci un valore maggiore di zero",
+        "percentRange": "Inserisci una percentuale tra 0 e 100",
+        "validation": "Controlla i campi evidenziati.",
+        "duplicateCode": "Esiste già un servizio registrato con questo codice.",
+        "currencyNotEnabled": "Questa valuta non è abilitata per l’organizzazione.",
+        "missingDenominations": "Non sono configurati tagli di contante attivi per questa valuta. Configura prima i tagli oppure registra il servizio come inattivo.",
+        "missingCashPaymentType": "Non è configurato alcun tipo di pagamento in contanti. Aggiungine prima uno in Tipi di pagamento oppure registra il servizio come inattivo.",
+        "precision": "La commissione fissa ha più cifre decimali di quelle consentite dalla valuta.",
+        "referenceChanged": "Una valuta o un conto di contabilità generale è cambiato durante la registrazione. Controlla le selezioni e riprova.",
+        "glAccount": "Questo conto di contabilità generale non può ricevere le registrazioni dei pagamenti di servizi. Deve essere un conto di dettaglio attivo, del tipo corretto, che consenta registrazioni manuali e diverso dal conto contanti.",
+        "forbidden": "Non hai l’autorizzazione per registrare servizi.",
+        "unsupported": "La registrazione dei servizi non è disponibile su questo server. Aggiorna il Savings Plugin per abilitarla.",
+        "uncertain": "Impossibile confermare l’esito della registrazione. Aggiorna il catalogo per verificare se il servizio è stato registrato prima di riprovare.",
+        "generic": "Impossibile registrare il servizio.",
+        "optionsLoad": "Impossibile caricare le valute o i conti di contabilità generale."
+      }
     }
   },
   "creditOrigination": {
@@ -4819,7 +4894,11 @@
       "Head Office": "Sede principale",
       "Filter addresses": "Filtra indirizzi",
       "Last updated": "Ultimo aggiornamento",
-      "Updated by": "Aggiornato da"
+      "Updated by": "Aggiornato da",
+      "Cash GL Account": "Conto di contabilità generale per contanti",
+      "Settlement GL Account": "Conto di contabilità generale per regolamento",
+      "Commission GL Account": "Conto di contabilità generale per commissioni",
+      "Commission VAT GL Account": "Conto di contabilità generale per IVA sulla commissione"
     },
     "links": {
       "Community": "Comunità",

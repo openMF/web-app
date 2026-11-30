@@ -392,7 +392,8 @@
       "calculate": "Apskaičiuoti",
       "newPayment": "Naujas mokėjimas",
       "printReceipt": "Spausdinti kvitą",
-      "reprintReceipt": "Pakartotinai spausdinti kvitą"
+      "reprintReceipt": "Pakartotinai spausdinti kvitą",
+      "registerService": "Registruoti paslaugą"
     },
     "inputs": {
       "clientSearch": "Kliento vardas, sąskaitos numeris arba išorinis ID",
@@ -424,7 +425,81 @@
       "quoteError": "Nepavyko apskaičiuoti paslaugos mokėjimo pasiūlymo",
       "receiptError": "Nepavyko gauti paslaugos mokėjimo kvito",
       "success": "Paslaugos mokėjimas sėkmingai užbaigtas",
-      "validAmount": "Įveskite tinkamą teigiamą sumą"
+      "validAmount": "Įveskite tinkamą teigiamą sumą",
+      "noServicesAdmin": "Užregistruokite paslaugą, kad kasininkai galėtų ją siūlyti. Paslaugai reikia organizacijos valiutos su aktyviais grynųjų pinigų nominalais ir DK sąskaitų grynaisiais bei atsiskaitymui.",
+      "noServicesTeller": "Prieš priimant sąskaitų ir paslaugų mokėjimus administratorius turi užregistruoti paslaugą. Susisiekite su administratoriumi, tada atnaujinkite šį puslapį.",
+      "noCashPaymentTypes": "Nesukonfigūruotas joks grynųjų pinigų mokėjimo tipas. Mokėjimų negalima užbaigti, kol administratorius jo nepridės skiltyje Mokėjimo tipai.",
+      "configurationForbidden": "Neturite leidimo peržiūrėti paslaugų mokėjimų katalogo.",
+      "configurationUnavailable": "Paslaugų mokėjimų katalogas šiame serveryje nepasiekiamas. Patikrinkite, ar Savings Plugin įdiegtas ir atnaujintas.",
+      "selectedServiceChanged": "Pasirinkta paslauga pasikeitė arba nebėra pasiekiama. Pasirinkite paslaugą ir apskaičiuokite naują pasiūlymą.",
+      "catalogRefreshError": "Nepavyko atnaujinti paslaugų katalogo. Bandykite dar kartą naudodami Atnaujinti.",
+      "paymentTypesForbidden": "Neturite leidimo peržiūrėti mokėjimo tipų, todėl grynųjų pinigų mokėjimų sukonfigūruoti negalima."
+    },
+    "registration": {
+      "title": "Registruoti paslaugą",
+      "heading": {
+        "general": "Bendra informacija",
+        "commission": "Komisinio mokesčio nustatymai",
+        "accounting": "Apskaitos nustatymai"
+      },
+      "inputs": {
+        "code": "Paslaugos kodas",
+        "name": "Paslaugos pavadinimas",
+        "active": "Aktyvi kasininkams",
+        "commissionType": "Komisinio mokesčio tipas",
+        "commissionValue": "Komisinio mokesčio dydis",
+        "commissionVatRate": "Komisinio mokesčio PVM tarifas"
+      },
+      "types": {
+        "NONE": "Be komisinio mokesčio",
+        "FIXED": "Fiksuota suma",
+        "PERCENTAGE": "Sumos procentas"
+      },
+      "hints": {
+        "code": "Raidės, skaitmenys, brūkšneliai ir pabraukimai. Išsaugoma didžiosiomis raidėmis; turi būti unikalus.",
+        "active": "Neaktyvios paslaugos išsaugomos, bet kasininkams nesiūlomos.",
+        "noCurrencies": "Nesukonfigūruota jokių organizacijos valiutų.",
+        "NONE": "Neimamas nei komisinis mokestis, nei PVM.",
+        "FIXED": "Už mokėjimą imama suma paslaugos valiuta.",
+        "PERCENTAGE": "Mokėjimo sumos procentas, pavyzdžiui, 2.5 reiškia 2,5 %.",
+        "vat": "PVM nuo komisinio mokesčio, pavyzdžiui, 16 reiškia 16 %. Jei netaikoma, palikite tuščią.",
+        "accounts": "Rodomos tik aktyvios detaliosios sąskaitos, kuriose leidžiami rankiniai įrašai.",
+        "cashAccount": "Turto sąskaita, debetuojama gauta bendra suma.",
+        "settlementAccount": "Įsipareigojimų arba turto sąskaita, kredituojama tiekėjui mokėtina suma.",
+        "commissionAccount": "Pajamų sąskaita, kredituojama komisiniu mokesčiu.",
+        "commissionAccountNotUsed": "Nenaudojama: komisinis mokestis neimamas.",
+        "vatAccount": "Įsipareigojimų sąskaita, kredituojama komisinio mokesčio PVM.",
+        "vatAccountNotUsed": "Nenaudojama: PVM nuo komisinio mokesčio neimamas."
+      },
+      "buttons": {
+        "refreshCatalog": "Atnaujinti katalogą"
+      },
+      "notices": {
+        "available": "Paslauga {{name}} ({{code}}) užregistruota ir dabar ją galima pasirinkti mokėjimams.",
+        "inactive": "Paslauga {{name}} ({{code}}) užregistruota kaip neaktyvi ir kasininkams nesiūloma.",
+        "notListed": "Paslauga {{name}} ({{code}}) užregistruota, bet dar nėra mokėjimų kataloge. Atnaujinkite ir patikrinkite dar kartą.",
+        "registeredRefreshFailed": "Paslauga {{name}} ({{code}}) užregistruota, bet katalogo atnaujinti nepavyko. Įkelkite jį naudodami Atnaujinti."
+      },
+      "errors": {
+        "required": "Šis laukas privalomas",
+        "codePattern": "Naudokite tik raides, skaitmenis, brūkšnelius ir pabraukimus",
+        "decimal": "Įveskite skaičių su ne daugiau kaip {{places}} skaitmenimis po kablelio",
+        "positive": "Įveskite didesnę nei nulis reikšmę",
+        "percentRange": "Įveskite procentą nuo 0 iki 100",
+        "validation": "Peržiūrėkite pažymėtus laukus.",
+        "duplicateCode": "Paslauga su šiuo kodu jau užregistruota.",
+        "currencyNotEnabled": "Ši valiuta organizacijai neįjungta.",
+        "missingDenominations": "Šiai valiutai nesukonfigūruota jokių aktyvių grynųjų pinigų nominalų. Pirmiausia sukonfigūruokite nominalus arba užregistruokite paslaugą kaip neaktyvią.",
+        "missingCashPaymentType": "Nesukonfigūruotas joks grynųjų pinigų mokėjimo tipas. Pirmiausia pridėkite jį skiltyje Mokėjimo tipai arba užregistruokite paslaugą kaip neaktyvią.",
+        "precision": "Fiksuotas komisinis mokestis turi daugiau skaitmenų po kablelio, nei leidžia valiuta.",
+        "referenceChanged": "Registracijos metu pasikeitė valiuta arba DK sąskaita. Peržiūrėkite pasirinkimus ir bandykite dar kartą.",
+        "glAccount": "Ši DK sąskaita negali gauti paslaugų mokėjimų įrašų. Ji turi būti aktyvi tinkamo tipo detalioji sąskaita, leidžianti rankinius įrašus ir besiskirianti nuo grynųjų pinigų sąskaitos.",
+        "forbidden": "Neturite leidimo registruoti paslaugų.",
+        "unsupported": "Paslaugų registravimas šiame serveryje nepasiekiamas. Atnaujinkite Savings Plugin, kad jį įjungtumėte.",
+        "uncertain": "Nepavyko patvirtinti registracijos rezultato. Prieš bandydami dar kartą, atnaujinkite katalogą ir patikrinkite, ar paslauga buvo užregistruota.",
+        "generic": "Nepavyko užregistruoti paslaugos.",
+        "optionsLoad": "Nepavyko įkelti valiutų arba DK sąskaitų."
+      }
     }
   },
   "creditOrigination": {
@@ -4819,7 +4894,11 @@
       "Head Office": "Pagrindinis padalinys",
       "Filter addresses": "Filtruoti adresus",
       "Last updated": "Paskutinį kartą atnaujinta",
-      "Updated by": "Atnaujino"
+      "Updated by": "Atnaujino",
+      "Cash GL Account": "Grynųjų pinigų DK sąskaita",
+      "Settlement GL Account": "Atsiskaitymo DK sąskaita",
+      "Commission GL Account": "Komisinio mokesčio DK sąskaita",
+      "Commission VAT GL Account": "Komisinio mokesčio PVM DK sąskaita"
     },
     "links": {
       "Community": "bendruomenė",
