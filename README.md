@@ -89,8 +89,8 @@ Before installing the web app, you need to set up the Apache Fineract® backend 
      - See Docker Compose section below for one-step backend+frontend setup
 
 2. **Configure environment files to point to your backend:**
-   - Update `environments/environment.ts` (development)
-   - Update `environments/environment.prod.ts` (production)
+   - Update `src/environments/environment.ts` (development)
+   - Update `src/environments/environment.prod.ts` (production)
    - Change OAuth2 settings if needed (disabled by default)
 
 ### Frontend Setup (Web App)
