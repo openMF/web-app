@@ -6342,7 +6342,8 @@
         "R9": "Deposits far above what the member expected",
         "R10": "A quiet account suddenly used",
         "R11": "Linked to a politically exposed person",
-        "R12": "Staff concern"
+        "R12": "Staff concern",
+        "R13": "Money after a report"
       },
       "kind": {
         "DEPOSIT": "Deposit",
