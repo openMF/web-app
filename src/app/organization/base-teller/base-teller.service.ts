@@ -213,7 +213,8 @@ export interface ReturnedCheckSearchFilters {
 
 export interface ReturnedCheckSearchResult {
   id: FineractId;
-  depositCheckDetailId: FineractId;
+  /** Empty for returned loan-payment checks. */
+  depositCheckDetailId?: FineractId | null;
   checkNumber: string;
   clientId: FineractId;
   customerName: string;
@@ -221,12 +222,15 @@ export interface ReturnedCheckSearchResult {
   savingsAccountNo?: string;
   amount: number | string;
   currencyCode: string;
-  returnedOnDate: string;
+  /** Fineract serializes LocalDate as [yyyy, M, d]. */
+  returnedOnDate: string | number[];
   status: 'RETURNED' | 'SETTLED';
   tellerId: FineractId;
   cashierId?: FineractId;
   officeId: FineractId;
   officeName: string;
+  /** Source workflow of the return; absent on servers that predate WEB-1494. */
+  originType?: 'SAVINGS' | 'LOAN';
 }
 
 export interface ReturnedCheckSearchPage {
@@ -235,7 +239,7 @@ export interface ReturnedCheckSearchPage {
 }
 
 export interface ReturnedCheckDetail extends ReturnedCheckSearchResult {
-  depositId: FineractId;
+  depositId?: FineractId | null;
   originalReceiptNumber: string;
   checkType: string;
   bank: string;

@@ -96,6 +96,13 @@
     background: rgb(63 81 181 / 8%);
   }
 
+  .ineligible-hint {
+    display: block;
+    font-size: 12px;
+    max-width: 200px;
+    opacity: 0.72;
+  }
+
   .loading-state {
     display: flex;
     justify-content: center;
