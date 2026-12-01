@@ -30,7 +30,8 @@ export class DatetimeFormatPipe implements PipeTransform, OnDestroy {
     }
   }
 
-  transform(value: unknown, datetimeFormat?: string): string {
+  /** `utc` renders an instant in UTC instead of the browser time zone, still using the configured pattern. */
+  transform(value: unknown, datetimeFormat?: string, utc = false): string {
     const defaultDatetimeFormat = this.dateUtils.angularToMomentFormat(this.settingsService.datetimeFormat);
 
     if (value == null || value === '') return '';
@@ -66,7 +67,7 @@ export class DatetimeFormatPipe implements PipeTransform, OnDestroy {
     } else if (typeof value === 'number' && value < 1e12) {
       dateVal = moment.unix(value);
     } else {
-      dateVal = moment(value as any);
+      dateVal = utc ? moment.utc(value as any) : moment(value as any);
     }
 
     if (!dateVal.isValid()) {

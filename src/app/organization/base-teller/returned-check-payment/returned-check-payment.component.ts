@@ -6,13 +6,22 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnInit,
+  ViewChild,
+  inject
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormArray, FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatStepper, MatStepperModule } from '@angular/material/stepper';
 import { MatTableModule } from '@angular/material/table';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { finalize, forkJoin } from 'rxjs';
+import { finalize, forkJoin, merge } from 'rxjs';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Dates } from 'app/core/utils/dates';
@@ -26,6 +35,7 @@ import {
   ReturnedCheckDetail,
   ReturnedCheckPaymentPayload,
   ReturnedCheckReceipt,
+  ReturnedCheckSearchPage,
   ReturnedCheckSearchResult
 } from '../base-teller.service';
 
@@ -54,6 +64,7 @@ export class ReturnedCheckPaymentComponent implements OnInit {
   private settingsService = inject(SettingsService);
   private dateUtils = inject(Dates);
   private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   @ViewChild(MatStepper) stepper?: MatStepper;
 
@@ -98,6 +109,7 @@ export class ReturnedCheckPaymentComponent implements OnInit {
   canRead = false;
   canCreate = false;
   private detailRequestId = 0;
+  private searchRequestId = 0;
   private idempotencyKey = this.createIdempotencyKey();
 
   get denominations(): FormArray<DenominationGroup> {
@@ -137,6 +149,7 @@ export class ReturnedCheckPaymentComponent implements OnInit {
     }
     this.addDenomination();
     this.loadOptions();
+    this.resetResultsWhenFiltersChange();
   }
 
   loadOptions(): void {
@@ -172,11 +185,7 @@ export class ReturnedCheckPaymentComponent implements OnInit {
 
   search(): void {
     this.errorMessage = '';
-    this.hasSearched = false;
-    this.invalidateDetailRequest();
-    this.searchForm.controls.selectedCheckId.setValue(null);
-    this.selectedCheck = undefined;
-    this.results = [];
+    this.resetResults();
     const filters = this.searchForm.getRawValue();
     const filterControls = [
       this.searchForm.controls.date,
@@ -190,6 +199,7 @@ export class ReturnedCheckPaymentComponent implements OnInit {
     }
 
     this.isSearching = true;
+    const requestId = this.searchRequestId;
     this.baseTellerService
       .searchReturnedChecks({
         date: this.formatSearchDate(filters.date),
@@ -201,23 +211,33 @@ export class ReturnedCheckPaymentComponent implements OnInit {
       })
       .pipe(
         finalize(() => {
-          this.isSearching = false;
-          this.hasSearched = true;
-          this.cdr.markForCheck();
+          if (requestId === this.searchRequestId) {
+            this.isSearching = false;
+            this.cdr.markForCheck();
+          }
         })
       )
       .subscribe({
-        next: (response) => {
-          this.results = response.pageItems ?? [];
+        next: (response: unknown) => {
+          if (requestId !== this.searchRequestId) {
+            return;
+          }
+          if (!this.isSearchPage(response)) {
+            this.errorMessage = 'labels.text.Returned check search returned an unexpected response';
+            return;
+          }
+          this.results = response.pageItems;
+          this.hasSearched = true;
         },
         error: (error: unknown) => {
-          this.errorMessage = this.extractErrorMessage(error) || 'labels.text.Returned check search failed';
+          if (requestId === this.searchRequestId) {
+            this.errorMessage = this.searchErrorMessage(error);
+          }
         }
       });
   }
 
   clearSearch(): void {
-    this.invalidateDetailRequest();
     this.searchForm.reset({
       date: this.settingsService.businessDate,
       customerName: '',
@@ -225,17 +245,29 @@ export class ReturnedCheckPaymentComponent implements OnInit {
       currencyCode: '',
       selectedCheckId: null
     });
-    this.results = [];
-    this.selectedCheck = undefined;
-    this.hasSearched = false;
+    this.resetResults();
     this.errorMessage = '';
   }
 
+  /**
+   * Only RETURNED savings-deposit checks can be paid here; the backend rejects loan-payment returns.
+   * Servers without originType only leave depositCheckDetailId empty for loan-payment returns.
+   */
+  isPayable(check: ReturnedCheckSearchResult): boolean {
+    if (check.status !== 'RETURNED') {
+      return false;
+    }
+    return check.originType ? check.originType === 'SAVINGS' : check.depositCheckDetailId != null;
+  }
+
   selectCheck(check: ReturnedCheckSearchResult): void {
-    if (check.status !== 'RETURNED' || this.isLoadingDetail) {
+    if (!this.isPayable(check) || this.isLoadingDetail) {
       return;
     }
     this.errorMessage = '';
+    // Drop the previous selection so a failed or ineligible load cannot leave it payable.
+    this.selectedCheck = undefined;
+    this.searchForm.controls.selectedCheckId.setValue(null);
     this.isLoadingDetail = true;
     const requestId = ++this.detailRequestId;
     this.baseTellerService
@@ -251,6 +283,10 @@ export class ReturnedCheckPaymentComponent implements OnInit {
       .subscribe({
         next: (detail: ReturnedCheckDetail) => {
           if (requestId !== this.detailRequestId) {
+            return;
+          }
+          if (!this.isPayable(detail)) {
+            this.errorMessage = 'labels.text.Only returned savings deposit checks can be paid here';
             return;
           }
           this.selectedCheck = detail;
@@ -375,13 +411,78 @@ export class ReturnedCheckPaymentComponent implements OnInit {
     return status === 'SETTLED' ? 'labels.inputs.Settled' : 'labels.inputs.Returned';
   }
 
+  /** Serializes the picked calendar day as yyyy-MM-dd without timezone or locale conversion. */
   private formatSearchDate(value: Date | string | null): string {
-    return value instanceof Date ? this.dateUtils.formatDate(value, 'yyyy-MM-dd') : String(value ?? '');
+    if (value instanceof Date) {
+      const month = String(value.getMonth() + 1).padStart(2, '0');
+      const day = String(value.getDate()).padStart(2, '0');
+      return `${value.getFullYear()}-${month}-${day}`;
+    }
+    return String(value ?? '');
+  }
+
+  /** Changing any filter invalidates in-flight searches, results and the selected check. */
+  private resetResultsWhenFiltersChange(): void {
+    const controls = this.searchForm.controls;
+    merge(
+      controls.date.valueChanges,
+      controls.customerName.valueChanges,
+      controls.tellerId.valueChanges,
+      controls.currencyCode.valueChanges
+    )
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        if (this.isSearching || this.hasSearched || this.selectedCheck || this.isLoadingDetail) {
+          this.resetResults();
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  private resetResults(): void {
+    this.searchRequestId++;
+    this.isSearching = false;
+    this.hasSearched = false;
+    this.results = [];
+    this.invalidateDetailRequest();
+    this.selectedCheck = undefined;
+    this.searchForm.controls.selectedCheckId.setValue(null);
   }
 
   private invalidateDetailRequest(): void {
     this.detailRequestId++;
     this.isLoadingDetail = false;
+  }
+
+  private isSearchPage(response: unknown): response is ReturnedCheckSearchPage {
+    const page = response as Partial<ReturnedCheckSearchPage> | null;
+    return (
+      !!page &&
+      Array.isArray(page.pageItems) &&
+      typeof page.totalFilteredRecords === 'number' &&
+      page.pageItems.every(
+        (item: ReturnedCheckSearchResult | null) =>
+          !!item &&
+          item.id != null &&
+          typeof item.checkNumber === 'string' &&
+          (item.status === 'RETURNED' || item.status === 'SETTLED')
+      )
+    );
+  }
+
+  private searchErrorMessage(error: unknown): string {
+    const status = (error as { status?: number })?.status;
+    if (status === 404 || status === 405 || status === 501) {
+      return 'labels.text.Returned check search is not available on the connected server';
+    }
+    const backendMessage = this.extractBackendMessage(error);
+    if (backendMessage) {
+      return backendMessage;
+    }
+    if (status === 401 || status === 403) {
+      return 'labels.text.You do not have permission to view returned check payments';
+    }
+    return 'labels.text.Returned check search failed';
   }
 
   private extractOptions(value: BaseTellerOption[] | { pageItems?: BaseTellerOption[] }): BaseTellerOption[] {
@@ -401,6 +502,10 @@ export class ReturnedCheckPaymentComponent implements OnInit {
   }
 
   private extractErrorMessage(error: unknown): string {
+    return this.extractBackendMessage(error) || (error as { message?: string })?.message || '';
+  }
+
+  private extractBackendMessage(error: unknown): string {
     const candidate = error as {
       error?: {
         defaultUserMessage?: string;
@@ -408,7 +513,6 @@ export class ReturnedCheckPaymentComponent implements OnInit {
         message?: string;
         errors?: Array<{ defaultUserMessage?: string; developerMessage?: string }>;
       };
-      message?: string;
     };
     return (
       candidate?.error?.errors?.[0]?.defaultUserMessage ||
@@ -416,7 +520,6 @@ export class ReturnedCheckPaymentComponent implements OnInit {
       candidate?.error?.defaultUserMessage ||
       candidate?.error?.developerMessage ||
       candidate?.error?.message ||
-      candidate?.message ||
       ''
     );
   }

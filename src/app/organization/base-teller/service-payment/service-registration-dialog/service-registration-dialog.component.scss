@@ -1,0 +1,73 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.service-registration {
+  .form-section {
+    border-top: 1px solid var(--mat-sys-outline-variant, rgb(0 0 0 / 12%));
+    padding: 16px 0 8px;
+
+    &:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    h3 {
+      margin: 0 0 16px;
+    }
+  }
+
+  .field-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+
+    > mat-form-field,
+    > .account-field {
+      flex: 1 1 240px;
+      min-width: 0;
+    }
+  }
+
+  .hint {
+    color: var(--mat-sys-on-surface-variant, rgb(0 0 0 / 64%));
+    font-size: 12px;
+    margin: 0 0 16px;
+  }
+
+  .account-field .hint {
+    margin-top: -16px;
+  }
+
+  .field-error {
+    color: var(--mat-sys-error, #b00020);
+    font-size: 12px;
+    margin: -8px 0 16px;
+  }
+
+  .loading-state {
+    display: flex;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .message {
+    border-radius: 4px;
+    margin: 16px 0 0;
+    padding: 16px;
+  }
+
+  .error-message {
+    background: var(--mat-sys-error-container, rgb(176 0 32 / 8%));
+    color: var(--mat-sys-on-error-container, #b00020);
+  }
+
+  .warning-message {
+    background: var(--mat-sys-tertiary-container, rgb(255 193 7 / 16%));
+    color: var(--mat-sys-on-tertiary-container, inherit);
+  }
+}

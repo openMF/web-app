@@ -1,0 +1,696 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="simulator" [attr.data-phase]="phase()">
+  <header class="simulator-header">
+    <div>
+      <!-- The shell already shows the route title visually; keep one page heading for assistive technology. -->
+      <h1 class="cdk-visually-hidden">{{ 'Investment.simulator.title' | translate }}</h1>
+      <p>{{ 'Investment.simulator.subtitle' | translate }}</p>
+    </div>
+    <ul class="estimate-flags" [attr.aria-label]="'Investment.simulator.flags' | translate">
+      <li>{{ 'Investment.simulator.grossEstimate' | translate }}</li>
+      <li>{{ 'Investment.simulator.taxesNotIncluded' | translate }}</li>
+      <li>{{ 'Investment.simulator.nonBinding' | translate }}</li>
+    </ul>
+  </header>
+
+  @if (customer(); as client) {
+    <section class="customer-bar" [attr.aria-label]="'Investment.simulator.customerContext' | translate">
+      <dl>
+        <div>
+          <dt>{{ 'labels.inputs.Customer' | translate }}</dt>
+          <dd>{{ client.displayName }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'labels.inputs.Client ID' | translate }}</dt>
+          <dd>{{ client.id }}</dd>
+        </div>
+        @if (client.accountNo) {
+          <div>
+            <dt>{{ 'labels.inputs.Account No' | translate }}</dt>
+            <dd>{{ client.accountNo }}</dd>
+          </div>
+        }
+      </dl>
+      <p class="funding-detail">{{ 'Investment.simulator.notLinked' | translate }}</p>
+    </section>
+  } @else if (customerError()) {
+    <p class="state-note state-blocked" role="alert">{{ customerError() | translate }}</p>
+  } @else {
+    <p class="investment-note" role="note">{{ 'Investment.simulator.quoteOnlyMode' | translate }}</p>
+  }
+
+  @switch (templateState()) {
+    @case ('LOADING') {
+      <mifosx-investment-feedback [loading]="true" />
+    }
+    @case ('FORBIDDEN') {
+      <p class="state-note state-blocked" role="alert">{{ 'Investment.simulator.forbidden' | translate }}</p>
+    }
+    @case ('UNAVAILABLE') {
+      <section class="state-note state-blocked" role="alert">
+        <h2>{{ 'Investment.simulator.unavailableTitle' | translate }}</h2>
+        <p>{{ 'Investment.simulator.unavailable' | translate }}</p>
+      </section>
+    }
+    @case ('ERROR') {
+      <p class="state-note state-blocked" role="alert">{{ templateError() | translate }}</p>
+    }
+  }
+  @if (templateState() === 'READY' && !canCreate) {
+    <p class="state-note state-partial" role="status">{{ 'Investment.simulator.createForbidden' | translate }}</p>
+  }
+
+  <div class="simulator-layout">
+    <form [formGroup]="form" class="simulator-main" (submit)="$event.preventDefault()">
+      <mat-stepper orientation="vertical" [linear]="true" #stepper>
+        <mat-step [completed]="productComplete()">
+          <ng-template matStepLabel>{{ 'Investment.simulator.steps.product' | translate }}</ng-template>
+          <h2 class="step-heading" #productHeading tabindex="-1">
+            {{ 'Investment.simulator.steps.product' | translate }}
+          </h2>
+          <p class="funding-detail">{{ 'Investment.simulator.productHint' | translate }}</p>
+          <mifosx-investment-feedback [loading]="catalogLoading()" [error]="catalogError()" />
+          @if (classified().length) {
+            <mat-radio-group
+              formControlName="productId"
+              class="product-options"
+              [attr.aria-label]="'Investment.simulator.steps.product' | translate"
+            >
+              @for (entry of classified(); track entry.native.id) {
+                @let policy = entry.configuration!.policy!;
+                @let native = entry.configuration!.nativeProduct;
+                @let check = eligibility().get(entry.native.id);
+                <div
+                  class="product-option"
+                  [class.selected]="value().productId === entry.native.id"
+                  [class.ineligible]="!check?.eligible"
+                >
+                  <mat-radio-button
+                    [value]="entry.native.id"
+                    [disabled]="!check?.eligible"
+                    [aria-describedby]="'simulator-product-' + entry.native.id"
+                  >
+                    <span class="product-name">{{ entry.native.name }}</span>
+                  </mat-radio-button>
+                  <div class="product-details" [id]="'simulator-product-' + entry.native.id">
+                    <span class="type-pill">{{ policy.investmentType | investmentCode }}</span>
+                    <dl class="product-facts">
+                      <div>
+                        <dt>{{ 'labels.inputs.Currency' | translate }}</dt>
+                        <dd>{{ policy.currencyCode }}</dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'Investment.termRange' | translate }}</dt>
+                        <dd>
+                          {{
+                            (policy.termMultipleDays === 1
+                              ? 'Investment.simulator.termRange'
+                              : 'Investment.simulator.termRules'
+                            )
+                              | translate
+                                : {
+                                    minimum: policy.minimumTermDays,
+                                    maximum: policy.maximumTermDays,
+                                    step: policy.termMultipleDays
+                                  }
+                          }}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'Investment.fields.minimumInvestmentAmount' | translate }}</dt>
+                        <dd>
+                          {{
+                            policy.minimumInvestmentAmount ?? native.minimumDepositAmount
+                              | simulationMoney: policy.currencyCode : native.currencyDigits
+                          }}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'Investment.fields.maximumInvestmentAmount' | translate }}</dt>
+                        <dd>
+                          @if (policy.maximumInvestmentAmount ?? native.maximumDepositAmount) {
+                            {{
+                              policy.maximumInvestmentAmount ?? native.maximumDepositAmount
+                                | simulationMoney: policy.currencyCode : native.currencyDigits
+                            }}
+                          } @else {
+                            {{ 'Investment.unbounded' | translate }}
+                          }
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'Investment.simulator.facts.configuration' | translate }}</dt>
+                        <dd>{{ entry.configuration!.status | investmentCode }}</dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'Investment.simulator.facts.rate' | translate }}</dt>
+                        <dd>
+                          {{
+                            entry.rateStatus === 'APPROVED_EFFECTIVE'
+                              ? ('Investment.codes.APPROVED_EFFECTIVE' | translate)
+                              : ('Investment.simulator.reasons.noEffectiveRate' | translate)
+                          }}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'Investment.simulator.facts.simulation' | translate }}</dt>
+                        <dd>
+                          {{
+                            (check?.eligible ? 'Investment.simulator.facts.available' : 'Investment.unsupported')
+                              | translate
+                          }}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'Investment.capabilities.financialExecutionSupported' | translate }}</dt>
+                        <dd>{{ 'Investment.unsupported' | translate }}</dd>
+                      </div>
+                    </dl>
+                    @if (!check?.eligible) {
+                      <ul class="product-reasons">
+                        @for (reason of check?.reasons; track reason) {
+                          <li>{{ 'Investment.simulator.reasons.' + reason | translate }}</li>
+                        }
+                      </ul>
+                    }
+                  </div>
+                </div>
+              }
+            </mat-radio-group>
+          } @else if (catalog() && !catalogLoading()) {
+            <section class="state-note state-partial" role="status">
+              <h3>{{ 'Investment.simulator.noEligibleProducts' | translate }}</h3>
+              <p>{{ 'Investment.simulator.noEligibleProductsHint' | translate }}</p>
+            </section>
+          }
+          @if (unclassifiedCount()) {
+            <p class="funding-detail">
+              {{ 'Investment.simulator.hiddenUnconfigured' | translate: { count: unclassifiedCount() } }}
+            </p>
+          }
+          @switch (product().status) {
+            @case ('LOADING') {
+              <mifosx-investment-feedback [loading]="true" />
+            }
+            @case ('ERROR') {
+              @if (product(); as failed) {
+                @if (failed.status === 'ERROR') {
+                  <p class="state-note state-blocked" role="alert">{{ failed.error | translate }}</p>
+                }
+              }
+            }
+            @case ('READY') {
+              @if (!selectedEligibility().eligible) {
+                <ul class="product-reasons" role="alert">
+                  @for (reason of selectedEligibility().reasons; track reason) {
+                    <li>{{ 'Investment.simulator.reasons.' + reason | translate }}</li>
+                  }
+                </ul>
+              }
+            }
+          }
+          <div class="step-actions">
+            <button mat-flat-button color="primary" type="button" matStepperNext [disabled]="!productComplete()">
+              {{ 'labels.buttons.Next' | translate }}
+            </button>
+          </div>
+        </mat-step>
+
+        <mat-step [completed]="amountValid()">
+          <ng-template matStepLabel>{{ 'Investment.simulator.steps.amount' | translate }}</ng-template>
+          @if (productComplete() && rules(); as r) {
+            <mat-form-field class="amount-field">
+              <mat-label>{{ 'Investment.simulator.amountLabel' | translate: { currency: r.currencyCode } }}</mat-label>
+              <input matInput formControlName="amount" inputmode="decimal" autocomplete="off" required />
+              <span matTextSuffix>{{ r.currencyCode }}</span>
+              <mat-hint>
+                {{
+                  'Investment.simulator.amountLimits'
+                    | translate
+                      : {
+                          minimum: r.minimumAmount | simulationMoney: r.currencyCode : r.currencyDigits,
+                          maximum: r.maximumAmount
+                            ? (r.maximumAmount | simulationMoney: r.currencyCode : r.currencyDigits)
+                            : ('Investment.unbounded' | translate)
+                        }
+                }}
+              </mat-hint>
+              <mat-error>
+                {{
+                  'Investment.simulator.amountErrors.' + amountError()
+                    | translate
+                      : {
+                          digits: r.currencyDigits,
+                          multiple: r.currencyMultiple,
+                          minimum: r.minimumAmount | simulationMoney: r.currencyCode : r.currencyDigits,
+                          maximum: r.maximumAmount | simulationMoney: r.currencyCode : r.currencyDigits
+                        }
+                }}
+              </mat-error>
+            </mat-form-field>
+          } @else {
+            <p role="status">{{ 'Investment.simulator.selectProductFirst' | translate }}</p>
+          }
+          <div class="step-actions">
+            <button mat-stroked-button type="button" matStepperPrevious>
+              {{ 'labels.buttons.Previous' | translate }}
+            </button>
+            <button mat-flat-button color="primary" type="button" matStepperNext [disabled]="!amountValid()">
+              {{ 'labels.buttons.Next' | translate }}
+            </button>
+          </div>
+        </mat-step>
+
+        <mat-step [completed]="termValid()">
+          <ng-template matStepLabel>{{ 'Investment.simulator.steps.term' | translate }}</ng-template>
+          @if (amountValid() && rules(); as r) {
+            @let ruleText =
+              (r.termMultipleDays === 1 ? 'Investment.simulator.termRange' : 'Investment.simulator.termRules')
+                | translate
+                  : {
+                      minimum: r.minimumTermDays,
+                      maximum: maximumTermDays(),
+                      step: r.termMultipleDays
+                    };
+            @if (termOptions(); as options) {
+              <mat-form-field class="term-field">
+                <mat-label>{{ 'Investment.simulator.termLabel' | translate }}</mat-label>
+                <mat-select formControlName="termDays" required>
+                  @for (days of options; track days) {
+                    <mat-option [value]="days">{{
+                      'Investment.simulator.days' | translate: { days: days }
+                    }}</mat-option>
+                  }
+                </mat-select>
+                <mat-hint>{{ ruleText }}</mat-hint>
+                <mat-error>{{ ruleText }}</mat-error>
+              </mat-form-field>
+            } @else {
+              <mat-form-field class="term-field">
+                <mat-label>{{ 'Investment.simulator.termLabel' | translate }}</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  inputmode="numeric"
+                  formControlName="termDays"
+                  [min]="r.minimumTermDays"
+                  [max]="maximumTermDays()"
+                  [step]="r.termMultipleDays"
+                  required
+                />
+                <mat-hint>{{ ruleText }}</mat-hint>
+                <mat-error>
+                  {{
+                    (r.termMultipleDays === 1
+                      ? 'Investment.simulator.termErrorRange'
+                      : 'Investment.simulator.termError'
+                    )
+                      | translate
+                        : {
+                            minimum: r.minimumTermDays,
+                            maximum: maximumTermDays(),
+                            step: r.termMultipleDays
+                          }
+                  }}
+                </mat-error>
+              </mat-form-field>
+            }
+            <dl class="investment-metadata">
+              <div>
+                <dt>{{ 'Investment.simulator.startDate' | translate }}</dt>
+                <dd>
+                  @if (startDate(); as date) {
+                    {{ date | dateFormat }}
+                    <span class="field-note">{{ 'Investment.simulator.startDateHint' | translate }}</span>
+                  } @else {
+                    <span role="alert">{{ startDateError() | translate }}</span>
+                    @if (canReadRate) {
+                      <button
+                        mat-stroked-button
+                        type="button"
+                        (click)="retryStartDate()"
+                        [disabled]="startDateRetrying()"
+                      >
+                        {{ 'labels.buttons.Retry' | translate }}
+                      </button>
+                    }
+                  }
+                </dd>
+              </div>
+            </dl>
+            @for (blocker of calendarBlockers(); track blocker) {
+              <p class="state-note state-partial">{{ blocker | investmentCode }}</p>
+            }
+            @if (termValid()) {
+              <section class="rate-preview" [attr.aria-label]="'Investment.simulator.ratePreview' | translate">
+                <h3>{{ 'Investment.simulator.ratePreview' | translate }}</h3>
+                @switch (preview().status) {
+                  @case ('LOADING') {
+                    <p role="status">{{ 'Investment.simulator.ratePreviewLoading' | translate }}</p>
+                  }
+                  @case ('ERROR') {
+                    @if (preview(); as failed) {
+                      @if (failed.status === 'ERROR') {
+                        <p class="state-note state-partial">{{ failed.error | translate }}</p>
+                      }
+                    }
+                  }
+                  @case ('READY') {
+                    @if (preview(); as ready) {
+                      @if (ready.status === 'READY') {
+                        @if (ready.selection.status === 'SELECTED_CONFIGURATION_ONLY') {
+                          <p class="rate-value">
+                            <strong>{{ ready.selection.annualRatePercent }} %</strong>
+                            · {{ 'Investment.version' | translate }} {{ ready.selection.version }}
+                          </p>
+                        } @else {
+                          <p class="state-note state-partial">{{ ready.selection.status | investmentCode }}</p>
+                        }
+                      }
+                    }
+                  }
+                }
+                <p class="funding-detail">{{ 'Investment.simulator.ratePreviewHint' | translate }}</p>
+              </section>
+            }
+          } @else {
+            <p role="status">{{ 'Investment.simulator.enterAmountFirst' | translate }}</p>
+          }
+          <div class="step-actions">
+            <button mat-stroked-button type="button" matStepperPrevious>
+              {{ 'labels.buttons.Previous' | translate }}
+            </button>
+            <button mat-flat-button color="primary" type="button" matStepperNext [disabled]="!termValid()">
+              {{ 'labels.buttons.Next' | translate }}
+            </button>
+          </div>
+        </mat-step>
+
+        <mat-step [completed]="optionsValid()">
+          <ng-template matStepLabel>{{ 'Investment.simulator.steps.options' | translate }}</ng-template>
+          @if (termValid() && rules(); as r) {
+            <dl class="investment-metadata">
+              <div>
+                <dt>{{ 'Investment.fields.interestPayoutMode' | translate }}</dt>
+                <dd>{{ r.policy.interestPayoutMode | investmentCode }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'Investment.fields.capitalizationEnabled' | translate }}</dt>
+                <dd>{{ r.policy.capitalizationEnabled | investmentCode }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'Investment.fields.principalSettlementMode' | translate }}</dt>
+                <dd>{{ r.policy.principalSettlementMode | investmentCode }}</dd>
+              </div>
+              @if (r.policy.renewalRatePolicy) {
+                <div>
+                  <dt>{{ 'Investment.fields.renewalRatePolicy' | translate }}</dt>
+                  <dd>{{ r.policy.renewalRatePolicy | investmentCode }}</dd>
+                </div>
+              }
+            </dl>
+            <p class="funding-detail">{{ 'Investment.simulator.options.policyFixed' | translate }}</p>
+            <h3>{{ 'Investment.reinvestment' | translate }}</h3>
+            @if (reinvestmentMaximum() > 0) {
+              <mat-slide-toggle formControlName="automaticReinvestment">
+                {{ 'Investment.simulator.options.automaticReinvestment' | translate }}
+              </mat-slide-toggle>
+              @if (value().automaticReinvestment) {
+                <mat-form-field class="term-field">
+                  <mat-label>{{ 'Investment.simulator.options.cycles' | translate }}</mat-label>
+                  <input
+                    matInput
+                    type="number"
+                    inputmode="numeric"
+                    formControlName="reinvestmentCount"
+                    min="1"
+                    [max]="reinvestmentMaximum()"
+                    step="1"
+                    required
+                  />
+                  <mat-hint>
+                    {{ 'Investment.simulator.options.cyclesHint' | translate: { maximum: reinvestmentMaximum() } }}
+                  </mat-hint>
+                  <mat-error>
+                    {{ 'Investment.simulator.options.cyclesError' | translate: { maximum: reinvestmentMaximum() } }}
+                  </mat-error>
+                </mat-form-field>
+              }
+              <p class="investment-note">{{ 'Investment.simulator.options.futureRates' | translate }}</p>
+            } @else {
+              <p class="funding-detail" role="status">
+                {{
+                  (r.policy.automaticReinvestmentEnabled
+                    ? 'Investment.simulator.options.reinvestmentNotAllowed'
+                    : 'Investment.simulator.options.reinvestmentDisabled'
+                  ) | translate
+                }}
+              </p>
+            }
+          } @else {
+            <p role="status">{{ 'Investment.simulator.chooseTermFirst' | translate }}</p>
+          }
+          <div class="step-actions">
+            <button mat-stroked-button type="button" matStepperPrevious>
+              {{ 'labels.buttons.Previous' | translate }}
+            </button>
+            <button mat-flat-button color="primary" type="button" matStepperNext [disabled]="!optionsValid()">
+              {{ 'labels.buttons.Next' | translate }}
+            </button>
+          </div>
+        </mat-step>
+
+        <mat-step>
+          <ng-template matStepLabel>{{ 'Investment.simulator.steps.results' | translate }}</ng-template>
+          <p class="investment-note" role="note">{{ 'Investment.simulator.quoteOnly' | translate }}</p>
+          @if (!readyToSimulate() && !result()) {
+            <p role="status">{{ 'Investment.simulator.notReady' | translate }}</p>
+          }
+          <div class="step-actions">
+            <button mat-stroked-button type="button" matStepperPrevious [disabled]="simulating()">
+              {{ 'labels.buttons.Previous' | translate }}
+            </button>
+            @if (!result()) {
+              <button
+                mat-flat-button
+                color="primary"
+                type="button"
+                class="simulate-action"
+                (click)="simulate()"
+                [disabled]="!readyToSimulate() || simulating()"
+                [attr.aria-busy]="simulating()"
+              >
+                {{ simulateLabel() | translate }}
+              </button>
+            }
+          </div>
+          @if (simulating()) {
+            <div role="status" class="investment-loading">
+              <mat-spinner diameter="24" />{{ 'Investment.simulator.calculating' | translate }}
+            </div>
+          }
+          @if (error()) {
+            <div class="state-note state-blocked" role="alert">
+              <p>{{ error() | translate }}</p>
+              @if (errorDetails().length) {
+                <ul>
+                  @for (detail of errorDetails(); track $index) {
+                    <li>{{ detail.field }}: {{ detail.message }}</li>
+                  }
+                </ul>
+              }
+            </div>
+          }
+          @if (result(); as projection) {
+            @if (customer()) {
+              <mifosx-investment-funding-context
+                [state]="fundingState()"
+                [assessment]="fundingAssessment()"
+                [amount]="projection.request.investmentAmount"
+                [currencyCode]="projection.currencyCode"
+                [compact]="true"
+              />
+            }
+            <mifosx-investment-simulation-result
+              [result]="projection"
+              [productName]="productNames().get(projection.request.productId) ?? null"
+            />
+            <div class="step-actions">
+              <button mat-flat-button color="primary" type="button" (click)="generateAnother()">
+                {{ 'Investment.simulator.generateAnother' | translate }}
+              </button>
+            </div>
+          }
+        </mat-step>
+      </mat-stepper>
+    </form>
+
+    <aside class="simulator-aside">
+      @if (customer()) {
+        <mat-card>
+          <mifosx-investment-funding-context
+            [state]="fundingState()"
+            [assessment]="fundingAssessment()"
+            [amount]="amountValid() ? value().amount : null"
+            [currencyCode]="rules()?.currencyCode ?? null"
+            (retry)="retryFunding()"
+          />
+        </mat-card>
+      }
+      <mat-card class="scenario-summary">
+        <h2>{{ 'Investment.simulator.summaryTitle' | translate }}</h2>
+        @if (rules(); as r) {
+          <dl class="investment-metadata">
+            <div>
+              <dt>{{ 'labels.inputs.Product' | translate }}</dt>
+              <dd>{{ r.name }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'Investment.type' | translate }}</dt>
+              <dd>{{ r.investmentType | investmentCode }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'Investment.amount' | translate }}</dt>
+              <dd>
+                {{
+                  amountValid()
+                    ? (value().amount | simulationMoney: r.currencyCode : r.currencyDigits)
+                    : ('Investment.simulator.unavailable' | translate)
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'Investment.simulator.term' | translate }}</dt>
+              <dd>
+                {{
+                  termValid()
+                    ? ('Investment.simulator.days' | translate: { days: value().termDays })
+                    : ('Investment.simulator.unavailable' | translate)
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'Investment.reinvestment' | translate }}</dt>
+              <dd>
+                {{
+                  value().automaticReinvestment && optionsValid()
+                    ? ('Investment.simulator.options.cyclesValue' | translate: { count: value().reinvestmentCount })
+                    : ('Investment.simulator.options.noReinvestment' | translate)
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'Investment.simulator.fundingMode' | translate }}</dt>
+              <dd>{{ 'QUOTE_ONLY' | investmentCode }}</dd>
+            </div>
+          </dl>
+        } @else {
+          <p>{{ 'Investment.simulator.selectProductFirst' | translate }}</p>
+        }
+      </mat-card>
+    </aside>
+  </div>
+
+  @if (template(); as t) {
+    <mat-card>
+      <h2>{{ 'Investment.simulator.restrictions' | translate }}</h2>
+      <ul class="simulation-notes">
+        @for (restriction of t.restrictions; track restriction) {
+          <li>{{ restriction | investmentCode }}</li>
+        }
+      </ul>
+    </mat-card>
+  }
+
+  @if (canReadHistory && templateState() === 'READY') {
+    <mat-card class="simulation-history">
+      <h2>{{ 'Investment.simulator.history.title' | translate }}</h2>
+      <p class="funding-detail">{{ 'Investment.simulator.history.hint' | translate }}</p>
+      <mifosx-investment-feedback [error]="historyError()" />
+      @if (historyError()) {
+        <button mat-stroked-button type="button" (click)="loadHistory(true)" [disabled]="historyLoading()">
+          {{ 'labels.buttons.Retry' | translate }}
+        </button>
+      }
+      @if (history(); as rows) {
+        @if (rows.length) {
+          <div
+            class="investment-scroll"
+            tabindex="0"
+            role="region"
+            [attr.aria-label]="'Investment.simulator.history.title' | translate"
+          >
+            <table mat-table [dataSource]="rows" class="simulation-table">
+              <ng-container matColumnDef="id">
+                <th mat-header-cell *matHeaderCellDef scope="col">
+                  {{ 'Investment.simulator.simulationId' | translate }}
+                </th>
+                <th mat-cell *matCellDef="let row" scope="row" class="mono">{{ row.simulationId }}</th>
+              </ng-container>
+              <ng-container matColumnDef="product">
+                <th mat-header-cell *matHeaderCellDef scope="col">{{ 'labels.inputs.Product' | translate }}</th>
+                <td mat-cell *matCellDef="let row">{{ productNames().get(row.productId) ?? row.productId }}</td>
+              </ng-container>
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef scope="col">
+                  {{ 'Investment.simulator.calculationStatus' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row">{{ row.status | investmentCode }}</td>
+              </ng-container>
+              <ng-container matColumnDef="created">
+                <th mat-header-cell *matHeaderCellDef scope="col">
+                  {{ 'Investment.simulator.calculatedAt' | translate }}
+                </th>
+                <td mat-cell *matCellDef="let row">{{ row.createdAtUtc | datetimeFormat: undefined : true }}</td>
+              </ng-container>
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef scope="col">
+                  <span class="cdk-visually-hidden">{{ 'labels.buttons.View' | translate }}</span>
+                </th>
+                <td mat-cell *matCellDef="let row">
+                  @if (canReadStored) {
+                    <button
+                      mat-button
+                      type="button"
+                      (click)="viewSnapshot(row)"
+                      [attr.aria-label]="'Investment.simulator.history.view' | translate: { id: row.simulationId }"
+                    >
+                      {{ 'labels.buttons.View' | translate }}
+                    </button>
+                  }
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="['id', 'product', 'status', 'created', 'actions']"></tr>
+              <tr mat-row *matRowDef="let row; columns: ['id', 'product', 'status', 'created', 'actions']"></tr>
+            </table>
+          </div>
+        } @else {
+          <p>{{ 'Investment.simulator.history.empty' | translate }}</p>
+        }
+        @if (historyMore()) {
+          <button mat-stroked-button type="button" (click)="loadHistory()" [disabled]="historyLoading()">
+            {{ 'Investment.simulator.history.loadMore' | translate }}
+          </button>
+        }
+      }
+      <mifosx-investment-feedback [loading]="historyLoading() || snapshotLoading()" [error]="snapshotError()" />
+      @if (snapshot(); as stored) {
+        <mifosx-investment-simulation-result
+          [result]="stored"
+          [stored]="true"
+          [productName]="stored.nativeProductSnapshot?.name || productNames().get(stored.request.productId) || null"
+        />
+        <button mat-stroked-button type="button" (click)="closeSnapshot()">
+          {{ 'Investment.simulator.history.close' | translate }}
+        </button>
+      }
+    </mat-card>
+  }
+</div>
