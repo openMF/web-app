@@ -237,6 +237,63 @@
       "submit": "Le paiement n'a pas pu être soumis",
       "receipt": "Le reçu n'a pas pu être chargé",
       "transition": "Le changement d'état du chèque n'a pas pu être effectué"
+    },
+    "configuration": {
+      "retry": "Réessayer la configuration",
+      "blocked": "Aucun paiement ne peut être traité tant que cette configuration n'est pas corrigée.",
+      "contactAdministrator": "Vous ne pouvez pas modifier cette configuration. Demandez à votre administrateur de la corriger, puis réessayez.",
+      "contextRequired": {
+        "title": "L'utilisateur n'est pas lié à un employé et à un bureau",
+        "message": "Votre compte utilisateur doit être lié à un employé et à un bureau avant de pouvoir traiter des paiements de crédit. Un administrateur peut définir les deux dans l'administration des utilisateurs."
+      },
+      "officeRequired": {
+        "title": "L'utilisateur n'a pas de bureau",
+        "message": "Votre compte utilisateur n'a pas de bureau valide. Un administrateur doit attribuer votre bureau dans l'administration des utilisateurs."
+      },
+      "contextChanged": {
+        "title": "L'affectation de l'utilisateur a changé",
+        "message": "Votre employé ou votre bureau a changé depuis votre connexion. Déconnectez-vous, reconnectez-vous, puis réessayez. Si le problème persiste, demandez à un administrateur de vérifier votre utilisateur."
+      },
+      "staffInactive": {
+        "title": "L'employé lié est inactif",
+        "message": "L'employé lié à votre compte utilisateur est inactif. Un administrateur doit le réactiver ou lier un employé actif."
+      },
+      "officeMismatch": {
+        "title": "Les bureaux de l'utilisateur et de l'employé diffèrent",
+        "message": "Votre compte utilisateur et l'employé lié appartiennent à des bureaux différents. Un administrateur doit faire correspondre les deux bureaux."
+      },
+      "cashierNotAllocated": {
+        "title": "Aucune affectation de caissier active",
+        "message": "Vous avez besoin d'une affectation de caissier dans votre bureau, valide pour la date d'affaires et le poste en cours. Un administrateur doit vérifier le statut du guichet, ses dates de validité et votre affectation de caissier."
+      },
+      "allocationAmbiguous": {
+        "title": "Affectations de caissier en conflit",
+        "message": "Plusieurs affectations de caissier sont valides pour vous en ce moment ; aucune n'est donc utilisée. Un administrateur autorisé doit supprimer l'affectation qui se chevauche."
+      },
+      "forbidden": {
+        "title": "Accès refusé",
+        "message": "Vous n'êtes pas autorisé à traiter des paiements de crédit. Réessayer n'y changera rien ; demandez à un administrateur de vérifier votre rôle."
+      },
+      "sessionExpired": {
+        "title": "Session expirée",
+        "message": "Votre session a expiré. Reconnectez-vous pour continuer."
+      },
+      "unavailable": {
+        "title": "Erreur de connexion ou du serveur",
+        "message": "La configuration du guichet n'a pas pu être récupérée. Vérifiez votre connexion, puis réessayez."
+      },
+      "invalidResponse": {
+        "title": "Configuration du guichet incomplète",
+        "message": "Le serveur a renvoyé une configuration du guichet incomplète ; les paiements sont donc désactivés. Réessayez et contactez un administrateur si le problème persiste."
+      },
+      "unknown": {
+        "title": "Configuration du guichet indisponible"
+      },
+      "methods": {
+        "cashUnavailable": "Les paiements en espèces sont indisponibles, car aucun type de paiement en espèces n'est configuré.",
+        "checkNoBanks": "Les paiements par chèque sont indisponibles, car aucune banque active n'est configurée.",
+        "checkNoPaymentType": "Les paiements par chèque sont indisponibles, car aucun type de paiement par chèque n'est configuré."
+      }
     }
   },
   "cashAllocation": {
@@ -392,7 +449,8 @@
       "calculate": "Calculer",
       "newPayment": "Nouveau paiement",
       "printReceipt": "Imprimer le reçu",
-      "reprintReceipt": "Réimprimer le reçu"
+      "reprintReceipt": "Réimprimer le reçu",
+      "registerService": "Enregistrer le service"
     },
     "inputs": {
       "clientSearch": "Nom du client, numéro de compte ou identifiant externe",
@@ -424,7 +482,81 @@
       "quoteError": "Le devis du paiement du service n’a pas pu être calculé",
       "receiptError": "Le reçu du paiement du service n’a pas pu être récupéré",
       "success": "Le paiement du service a été effectué avec succès",
-      "validAmount": "Saisissez un montant positif valide"
+      "validAmount": "Saisissez un montant positif valide",
+      "noServicesAdmin": "Enregistrez un service pour le proposer aux guichetiers. Un service nécessite une devise de l’organisation avec des coupures actives et des comptes du Grand Livre pour la caisse et le règlement.",
+      "noServicesTeller": "Un administrateur doit enregistrer un service avant que les paiements de factures et de services puissent être reçus. Contactez votre administrateur, puis actualisez cette page.",
+      "noCashPaymentTypes": "Aucun type de paiement en espèces n’est configuré. Les paiements ne peuvent pas être finalisés tant qu’un administrateur n’en a pas ajouté un dans Types de paiement.",
+      "configurationForbidden": "Vous n’avez pas l’autorisation de consulter le catalogue des paiements de services.",
+      "configurationUnavailable": "Le catalogue des paiements de services n’est pas disponible sur ce serveur. Vérifiez que le Savings Plugin est installé et à jour.",
+      "selectedServiceChanged": "Le service sélectionné a changé ou n’est plus disponible. Sélectionnez un service et calculez un nouveau devis.",
+      "catalogRefreshError": "Le catalogue des services n’a pas pu être actualisé. Utilisez Actualiser pour réessayer.",
+      "paymentTypesForbidden": "Vous n’avez pas l’autorisation de consulter les types de paiement ; les paiements en espèces ne peuvent donc pas être configurés."
+    },
+    "registration": {
+      "title": "Enregistrer le service",
+      "heading": {
+        "general": "Informations générales",
+        "commission": "Configuration de la commission",
+        "accounting": "Configuration comptable"
+      },
+      "inputs": {
+        "code": "Code du service",
+        "name": "Nom du service",
+        "active": "Actif pour les guichetiers",
+        "commissionType": "Type de commission",
+        "commissionValue": "Valeur de la commission",
+        "commissionVatRate": "Taux de TVA sur la commission"
+      },
+      "types": {
+        "NONE": "Aucune commission",
+        "FIXED": "Montant fixe",
+        "PERCENTAGE": "Pourcentage du montant"
+      },
+      "hints": {
+        "code": "Lettres, chiffres, tirets et traits de soulignement. Enregistré en majuscules ; doit être unique.",
+        "active": "Les services inactifs sont enregistrés mais ne sont pas proposés aux guichetiers.",
+        "noCurrencies": "Aucune devise de l’organisation n’est configurée.",
+        "NONE": "Aucune commission ni TVA n’est facturée.",
+        "FIXED": "Montant facturé par paiement, dans la devise du service.",
+        "PERCENTAGE": "Pourcentage du montant du paiement, par exemple 2.5 pour 2,5 %.",
+        "vat": "TVA sur la commission, par exemple 16 pour 16 %. Laissez vide s’il n’y en a pas.",
+        "accounts": "Seuls les comptes de détail actifs autorisant les écritures manuelles sont listés.",
+        "cashAccount": "Compte d’actif débité du total reçu.",
+        "settlementAccount": "Compte de passif ou d’actif crédité du montant dû au prestataire.",
+        "commissionAccount": "Compte de produits crédité de la commission.",
+        "commissionAccountNotUsed": "Non utilisé : aucune commission n’est facturée.",
+        "vatAccount": "Compte de passif crédité de la TVA sur la commission.",
+        "vatAccountNotUsed": "Non utilisé : aucune TVA n’est facturée sur la commission."
+      },
+      "buttons": {
+        "refreshCatalog": "Actualiser le catalogue"
+      },
+      "notices": {
+        "available": "Le service {{name}} ({{code}}) est enregistré et peut désormais être sélectionné pour les paiements.",
+        "inactive": "Le service {{name}} ({{code}}) est enregistré comme inactif et n’est pas proposé aux guichetiers.",
+        "notListed": "Le service {{name}} ({{code}}) est enregistré mais ne figure pas encore dans le catalogue des paiements. Actualisez pour vérifier à nouveau.",
+        "registeredRefreshFailed": "Le service {{name}} ({{code}}) est enregistré, mais le catalogue n’a pas pu être actualisé. Utilisez Actualiser pour le charger."
+      },
+      "errors": {
+        "required": "Ce champ est obligatoire",
+        "codePattern": "Utilisez uniquement des lettres, des chiffres, des tirets et des traits de soulignement",
+        "decimal": "Saisissez un nombre avec au plus {{places}} décimales",
+        "positive": "Saisissez une valeur supérieure à zéro",
+        "percentRange": "Saisissez un pourcentage entre 0 et 100",
+        "validation": "Vérifiez les champs signalés.",
+        "duplicateCode": "Un service avec ce code est déjà enregistré.",
+        "currencyNotEnabled": "Cette devise n’est pas activée pour l’organisation.",
+        "missingDenominations": "Aucune coupure active n’est configurée pour cette devise. Configurez d’abord les coupures ou enregistrez le service comme inactif.",
+        "missingCashPaymentType": "Aucun type de paiement en espèces n’est configuré. Ajoutez-en d’abord un dans Types de paiement ou enregistrez le service comme inactif.",
+        "precision": "La commission fixe comporte plus de décimales que la devise ne le permet.",
+        "referenceChanged": "Une devise ou un compte du Grand Livre a changé pendant l’enregistrement. Vérifiez les sélections et réessayez.",
+        "glAccount": "Ce compte du Grand Livre ne peut pas recevoir les écritures des paiements de services. Il doit s’agir d’un compte de détail actif, du bon type, autorisant les écritures manuelles et différent du compte de caisse.",
+        "forbidden": "Vous n’avez pas l’autorisation d’enregistrer des services.",
+        "unsupported": "L’enregistrement des services n’est pas disponible sur ce serveur. Mettez à jour le Savings Plugin pour l’activer.",
+        "uncertain": "Le résultat de l’enregistrement n’a pas pu être confirmé. Actualisez le catalogue pour vérifier si le service a été enregistré avant de réessayer.",
+        "generic": "Le service n’a pas pu être enregistré.",
+        "optionsLoad": "Les devises ou les comptes du Grand Livre n’ont pas pu être chargés."
+      }
     }
   },
   "creditOrigination": {
@@ -4819,7 +4951,11 @@
       "Head Office": "Siège social",
       "Filter addresses": "Filtrer les adresses",
       "Last updated": "Dernière mise à jour",
-      "Updated by": "Mis à jour par"
+      "Updated by": "Mis à jour par",
+      "Cash GL Account": "Compte du Grand Livre de caisse",
+      "Settlement GL Account": "Compte du Grand Livre de règlement",
+      "Commission GL Account": "Compte du Grand Livre de commission",
+      "Commission VAT GL Account": "Compte du Grand Livre de TVA sur la commission"
     },
     "links": {
       "Community": "Communauté",
@@ -5119,11 +5255,14 @@
       "Cash received cannot be less than the check amount": "Les espèces reçues ne peuvent pas être inférieures au montant du chèque.",
       "No eligible cash payment types available": "Aucun type de paiement en espèces admissible n'est disponible.",
       "No returned checks found": "Aucun chèque retourné n'a été trouvé.",
+      "Only returned savings deposit checks can be paid here": "Seuls les chèques retournés de dépôts d'épargne peuvent être payés ici.",
       "Quantity must be a whole number": "La quantité doit être un nombre entier.",
       "Returned check details could not be loaded": "Les détails du chèque retourné n'ont pas pu être chargés.",
       "Returned check options could not be loaded": "Les options de chèque retourné n'ont pas pu être chargées.",
       "Returned check payment failed": "Le paiement du chèque retourné a échoué.",
       "Returned check search failed": "La recherche de chèques retournés a échoué.",
+      "Returned check search is not available on the connected server": "La recherche de chèques retournés n'est pas disponible sur le serveur connecté.",
+      "Returned check search returned an unexpected response": "La recherche de chèques retournés a renvoyé une réponse inattendue.",
       "Returned check settled successfully": "Le chèque retourné a été réglé avec succès.",
       "Settle a returned check with a cash payment": "Régler un chèque retourné par un paiement en espèces.",
       "You do not have permission to settle returned checks": "Vous n'êtes pas autorisé à régler les chèques retournés.",
@@ -9433,7 +9572,218 @@
       "ACCOUNTING_3": "Basé sur la comptabilité d'exercice",
       "CREATE_DRAFT": "Créer une ébauche de taux",
       "UPDATE_DRAFT": "Mise à jour du taux de brouillon",
-      "PUBLISH": "Configuration du taux de publication"
+      "PUBLISH": "Configuration du taux de publication",
+      "COMPLETE_GROSS_PROJECTION": "Projection brute complète",
+      "PARTIAL_PROJECTION": "Projection partielle",
+      "CALCULATION_BLOCKED": "Calcul bloqué",
+      "QUOTE_ONLY": "Cotation seule",
+      "NOT_CHECKED_QUOTE_ONLY": "Fonds non vérifiés (cotation seule)",
+      "VERIFICATION_UNAVAILABLE_QUOTE_PRESERVED": "Vérification des fonds indisponible ; cotation conservée",
+      "PROJECTED_NO_TRANSFER": "Projeté — sans virement",
+      "PROJECTED_NO_SETTLEMENT": "Projeté — sans règlement",
+      "NO_PUBLISHED_RATE_AT_REQUESTED_INSTANT": "Aucun taux n'est publié pour la date demandée.",
+      "PUBLISHED_RATE_POLICY_REVISION_DIFFERS_FROM_CURRENT_POLICY": "Le taux publié a été approuvé pour une autre révision de la politique.",
+      "NO_APPLICABLE_PUBLISHED_RATE": "Aucun taux publié ne s'applique à ce montant et à cette durée.",
+      "PUBLISHED_RATE_SNAPSHOT_INCOMPATIBLE_WITH_REQUEST": "L'instantané du taux publié est incompatible avec cette requête.",
+      "FUTURE_RENEWAL_RATE_NOT_EXPLICITLY_PUBLISHED": "Taux futur indisponible : aucun taux n'est explicitement publié pour ce renouvellement.",
+      "RENEWAL_PRINCIPAL_OUTSIDE_PRODUCT_LIMITS_OR_PRECISION": "Le capital du renouvellement est hors des limites ou de la précision du produit.",
+      "TENANT_ROUNDING_CHANGED_DURING_PROJECTION_RETRY": "L'arrondi du tenant a changé pendant la projection. Réessayez.",
+      "START_DATE_MIDNIGHT_AMBIGUOUS_OR_NONEXISTENT": "Le minuit de la date de début est ambigu ou inexistant dans le fuseau horaire du tenant.",
+      "RENEWAL_MIDNIGHT_AMBIGUOUS_OR_NONEXISTENT": "Le minuit d'une date de renouvellement est ambigu ou inexistant dans le fuseau horaire du tenant.",
+      "NATIVE_INTEREST_CALCULATION_TYPE_MISSING_OR_UNSUPPORTED": "Le type natif de calcul des intérêts est manquant ou non pris en charge.",
+      "NATIVE_DAY_COUNT_MISSING_OR_UNSUPPORTED": "La base native de décompte des jours est manquante ou non prise en charge.",
+      "NATIVE_DAILY_COMPOUNDING_USES_FLOATING_POINT": "La capitalisation quotidienne native utilise l'arithmétique à virgule flottante et est bloquée.",
+      "NATIVE_COMPOUNDING_PERIOD_MISSING_OR_UNVERIFIED": "La période native de capitalisation est manquante ou non vérifiée.",
+      "NATIVE_POSTING_PERIOD_MISSING_OR_UNVERIFIED": "La période native de comptabilisation est manquante ou non vérifiée.",
+      "NATIVE_FINANCIAL_YEAR_CONVENTION_MISSING_OR_INVALID": "La convention native d'exercice financier est manquante ou invalide.",
+      "NATIVE_ANNUAL_FEBRUARY_BOUNDARY_UNVERIFIED": "La capitalisation annuelle native aux limites de février n'est pas vérifiée.",
+      "NATIVE_POSTING_DATE_CONVENTION_MISSING": "La convention native de date de comptabilisation est manquante.",
+      "NATIVE_TENANT_ROUNDING_UNINITIALIZED": "L'arrondi du tenant n'est pas initialisé.",
+      "NATIVE_MINIMUM_INTEREST_BALANCE_INVALID": "Le solde minimum natif pour les intérêts est invalide.",
+      "MONTHLY_PAYOUT_REQUIRES_MATCHING_NATIVE_MONTHLY_COMPOUNDING_AND_POSTING": "Le versement mensuel exige une capitalisation et une comptabilisation natives mensuelles.",
+      "NON_BINDING_ESTIMATE_NOT_A_CONTRACTUAL_RATE_OR_SETTLEMENT_COMMITMENT": "Estimation non contractuelle : ni taux contractuel ni engagement de règlement.",
+      "PUBLISHED_RATE_SCHEDULE_SNAPSHOT_MAY_CHANGE": "Le calendrier des taux publiés peut changer.",
+      "DATES_UNADJUSTED_FOR_WEEKENDS_AND_HOLIDAYS": "Les dates ne sont pas ajustées pour les week-ends ni les jours fériés.",
+      "AVAILABLE_FUNDS_VERIFICATION_UNAVAILABLE": "La vérification des fonds disponibles est indisponible.",
+      "NON_BINDING_GROSS_ESTIMATE": "Estimation brute non contractuelle.",
+      "NO_FINANCIAL_EXECUTION": "Aucune exécution financière.",
+      "NO_CUSTOMER_ASSOCIATION": "Les cotations ne sont pas associées aux clients.",
+      "FUNDS_VERIFICATION_UNAVAILABLE": "La vérification des fonds est indisponible.",
+      "DAILY_COMPOUNDING_BLOCKED_FLOATING_POINT": "La capitalisation quotidienne est bloquée (arithmétique à virgule flottante).",
+      "QUARTERLY_AND_BIANNUAL_CONVENTIONS_UNVERIFIED": "Les conventions trimestrielles et semestrielles ne sont pas vérifiées.",
+      "RENEWALS_REQUIRE_EXPLICIT_FUTURE_PUBLISHED_PRICING": "Les renouvellements exigent des taux futurs explicitement publiés.",
+      "HISTORY_SCOPED_TO_AUTHENTICATED_ACTOR": "L'historique est limité aux cotations créées par votre utilisateur."
+    },
+    "simulator": {
+      "title": "Simulateur d'investissement",
+      "open": "Simuler un investissement",
+      "subtitle": "Estimez les rendements bruts potentiels des investissements en billet à ordre et CEDE.",
+      "flags": "Caractéristiques de l'estimation",
+      "grossEstimate": "Estimation brute",
+      "taxesNotIncluded": "Impôts non inclus",
+      "nonBinding": "Estimation non contractuelle",
+      "customerContext": "Contexte client",
+      "notLinked": "Les cotations ne sont pas rattachées au dossier client.",
+      "customerUnverified": "Le contexte client n'a pas pu être vérifié. Les informations de compte sont masquées ; la simulation de cotation seule reste disponible.",
+      "quoteOnlyMode": "Mode cotation seule : aucun client n'est sélectionné, aucun solde n'est donc affiché.",
+      "forbidden": "Vous n'avez pas l'autorisation d'utiliser le simulateur d'investissement.",
+      "createForbidden": "Vous pouvez consulter les produits, mais vous n'avez pas l'autorisation de créer des simulations.",
+      "unavailableTitle": "Simulation indisponible",
+      "unavailable": "Indisponible",
+      "steps": {
+        "product": "Choisir le produit",
+        "amount": "Montant de l'investissement",
+        "term": "Durée de l'investissement",
+        "options": "Options d'investissement",
+        "results": "Résultats de la simulation"
+      },
+      "productHint": "Seuls les produits disposant d'une politique d'investissement validée, d'un taux publié en vigueur et d'un service de simulation disponible peuvent être simulés.",
+      "noEligibleProducts": "Aucun produit éligible",
+      "noEligibleProductsHint": "Aucun produit d'investissement n'est configuré pour la simulation. Configurez d'abord une politique validée et publiez un taux en vigueur.",
+      "hiddenUnconfigured": "{{count}} produits natifs de dépôt à terme sans politique d'investissement ne sont pas affichés.",
+      "productNotConfigured": "Le produit sélectionné n'a plus de politique d'investissement valide.",
+      "facts": {
+        "configuration": "Configuration",
+        "rate": "Taux publié",
+        "simulation": "Simulation",
+        "available": "Disponible"
+      },
+      "reasons": {
+        "configurationUnavailable": "La configuration d'investissement n'a pas pu être chargée.",
+        "policyMissing": "Aucune politique d'investissement n'est configurée.",
+        "policyInvalid": "La politique d'investissement ne passe pas la validation par rapport au produit natif.",
+        "rateUnknown": "La disponibilité d'un taux publié n'a pas pu être vérifiée.",
+        "noEffectiveRate": "Aucun taux publié en vigueur",
+        "simulationUnavailable": "Le service de simulation est indisponible.",
+        "simulationForbidden": "L'autorisation de simulation est requise."
+      },
+      "selectProductFirst": "Sélectionnez d'abord un produit éligible.",
+      "amountLabel": "Montant de l'investissement ({{currency}})",
+      "amountLimits": "Minimum : {{minimum}} · Maximum : {{maximum}}",
+      "amountErrors": {
+        "required": "Saisissez le montant de l'investissement.",
+        "format": "Saisissez un montant exact positif avec au plus {{digits}} décimales et sans séparateurs.",
+        "multiple": "Le montant doit être un multiple de {{multiple}}.",
+        "belowMinimum": "Le montant est inférieur au minimum du produit de {{minimum}}.",
+        "aboveMaximum": "Le montant dépasse le maximum du produit de {{maximum}}."
+      },
+      "enterAmountFirst": "Saisissez d'abord un montant d'investissement valide.",
+      "termLabel": "Durée de l'investissement (jours)",
+      "days": "{{days}} jours",
+      "termRules": "{{minimum}}–{{maximum}} jours, par paliers de {{step}} jours",
+      "termError": "Choisissez une durée entre {{minimum}} et {{maximum}} jours, par paliers de {{step}} jours.",
+      "termRange": "{{minimum}}–{{maximum}} jours",
+      "termErrorRange": "Choisissez une durée entre {{minimum}} et {{maximum}} jours.",
+      "startDate": "Date de début de la cotation",
+      "startDateHint": "Date ouvrée du tenant renvoyée par le backend.",
+      "startDateUnavailable": "La date ouvrée du tenant n'a pas pu être chargée pour ce produit ; la simulation ne peut donc pas démarrer.",
+      "startDateForbidden": "L'autorisation de lecture des taux est requise pour charger la date ouvrée du tenant.",
+      "ratePreview": "Aperçu du taux configuré",
+      "ratePreviewHint": "Consultation de la configuration uniquement. Le taux et le rendement de référence proviennent de la simulation.",
+      "ratePreviewLoading": "Vérification du taux configuré…",
+      "chooseTermFirst": "Choisissez d'abord une durée d'investissement valide.",
+      "options": {
+        "policyFixed": "Le traitement des intérêts et la capitalisation sont fixés par la politique du produit ; la simulation utilise les valeurs configurées.",
+        "automaticReinvestment": "Réinvestissement automatique",
+        "cycles": "Nombre de cycles de réinvestissement",
+        "cyclesHint": "Jusqu'à {{maximum}} cycles de réinvestissement pour cette durée.",
+        "cyclesError": "Choisissez entre 1 et {{maximum}} cycles.",
+        "cyclesValue": "{{count}} cycles de réinvestissement",
+        "noReinvestment": "Aucun réinvestissement",
+        "reinvestmentDisabled": "Le réinvestissement automatique n'est pas activé pour ce produit.",
+        "reinvestmentNotAllowed": "La politique du produit ou l'horizon de projection n'autorise aucun réinvestissement pour cette durée.",
+        "futureRates": "Chaque renouvellement n'est valorisé qu'avec un taux explicitement publié pour sa date de début future. Les taux futurs ne sont pas garantis et aucun réinvestissement n'est exécuté."
+      },
+      "summaryTitle": "Résumé du scénario",
+      "fundingMode": "Mode de financement",
+      "quoteOnly": "Cotation seule : l'éligibilité au financement n'est pas vérifiée, et les fonds ne sont ni réservés ni débités.",
+      "notReady": "Terminez les étapes précédentes pour activer la simulation.",
+      "incomplete": "Terminez les étapes précédentes avant de simuler.",
+      "simulate": "Simuler",
+      "simulateWithoutFunds": "Simuler sans fonds",
+      "generateQuote": "Générer une cotation seule",
+      "calculating": "Calcul de la simulation…",
+      "complete": "Simulation terminée.",
+      "confirmResult": "Confirmer le résultat",
+      "tryAgain": "Réessayer",
+      "uncertain": "Le résultat n'a pas pu être confirmé. La confirmation renvoie la même requête avec la même clé ; le backend renvoie la cotation enregistrée au lieu de créer un doublon.",
+      "contextMismatch": "La réponse ne correspondait pas au produit, au montant ou à la durée demandés et a été écartée.",
+      "errors": {
+        "invalidRequest": "La requête de simulation a été rejetée car invalide. Vérifiez les détails et les règles du produit.",
+        "notFound": "Le produit, la politique ou la simulation est introuvable, ou le service de simulation n'est pas installé.",
+        "conflict": "La clé de requête a déjà été utilisée avec d'autres données. Simulez à nouveau pour créer une nouvelle cotation.",
+        "unsupportedScenario": "Ce scénario n'est pas pris en charge ou n'est pas valide pour la simulation."
+      },
+      "generateAnother": "Générer une autre simulation",
+      "resultsTitle": "Projection de l'investissement",
+      "storedTitle": "Cotation enregistrée",
+      "storedNote": "Affichée exactement telle qu'elle a été calculée. Elle n'est pas recalculée avec les taux actuels.",
+      "disclaimer": "Cette simulation n'est qu'une estimation des rendements bruts. Les impôts définitifs, les frais, les taux applicables et les conditions contractuelles peuvent modifier le montant perçu.",
+      "noExecution": "Aucun compte n'est ouvert, aucun fonds n'est réservé ni transféré et aucun intérêt n'est comptabilisé.",
+      "partial": "Projection partielle : certains cycles n'ont pas pu être valorisés, les totaux sont donc indisponibles.",
+      "blocked": "Calcul bloqué : aucune valeur projetée n'est disponible. Consultez les blocages ci-dessous.",
+      "principal": "Capital investi",
+      "annualRate": "Taux d'intérêt annuel",
+      "term": "Durée de l'investissement",
+      "grossInterest": "Intérêts bruts estimés",
+      "maturityValue": "Valeur projetée à l'échéance",
+      "maturityDate": "Date d'échéance projetée",
+      "simulationId": "ID de simulation",
+      "notStored": "Non enregistrée",
+      "calculatedAt": "Calculé le (UTC)",
+      "businessDate": "Date ouvrée",
+      "calculationStatus": "Statut du calcul",
+      "calculationVersion": "Version du calcul",
+      "fundsReserved": "Fonds réservés",
+      "notes": "Notes de simulation",
+      "restrictions": "Restrictions de la simulation",
+      "reinvestmentSchedule": "Échéancier de réinvestissement",
+      "cycle": "Cycle",
+      "cycleTitle": "Cycle {{number}}",
+      "openingPrincipal": "Capital initial",
+      "capitalized": "Intérêts capitalisés",
+      "closingValue": "Valeur finale projetée",
+      "futureRateUnavailable": "Taux futur indisponible",
+      "paymentSchedule": "Échéancier des paiements",
+      "payment": "Paiement",
+      "paymentDate": "Date de paiement prévue",
+      "interestPayout": "Versement des intérêts",
+      "principalReturned": "Capital restitué",
+      "accrualSchedule": "Périodes de courus d'intérêts",
+      "endDateExclusive": "Date de fin (exclue)",
+      "postingDate": "Date de comptabilisation projetée",
+      "history": {
+        "title": "Vos cotations récentes",
+        "hint": "Cotations enregistrées créées par votre utilisateur. Elles ne sont pas rattachées aux clients et sont affichées exactement telles qu'elles ont été calculées.",
+        "empty": "Aucune cotation enregistrée pour l'instant.",
+        "view": "Afficher la cotation {{id}}",
+        "loadMore": "Charger plus",
+        "close": "Fermer la cotation"
+      },
+      "funding": {
+        "title": "Contexte de financement du client",
+        "mainAccount": "Compte principal",
+        "accountBalance": "Solde du compte",
+        "availableBalance": "Solde disponible (net des blocages)",
+        "availableHint": "Le solde disponible natif est le solde du compte diminué des blocages. Ce n'est pas un montant vérifié disponible pour investir.",
+        "accountBalanceHint": "Solde du compte uniquement. Les blocages et restrictions ne sont pas pris en compte.",
+        "retrieval": "Statut de la consultation",
+        "retrieved": "Consulté ; titularité du client vérifiée",
+        "loading": "Chargement du compte principal…",
+        "noMainAccount": "Aucun compte principal n'est lié à ce client.",
+        "balanceUnavailable": "Le solde du compte n'a pas pu être vérifié.",
+        "permissionDenied": "Vous n'avez pas l'autorisation de consulter le solde du compte principal de ce client.",
+        "ownershipFailed": "La titularité du compte n'a pas pu être vérifiée ; aucune information de compte n'est donc affichée.",
+        "inactive": "Le compte principal n'est pas actif.",
+        "currencyMismatch": "La devise du compte diffère de celle du produit ; le solde n'est donc pas comparable.",
+        "notAssessed": "Saisissez un montant valide pour le comparer au solde du compte.",
+        "proposed": "Investissement proposé",
+        "insufficient": "Fonds insuffisants",
+        "insufficientHint": "Le solde du compte sélectionné est inférieur au montant d'investissement proposé.",
+        "withoutFunds": "La simulation est disponible sans fonds suffisants.",
+        "covered": "Le solde couvre le montant proposé, mais l'éligibilité au financement n'est pas vérifiée. Les soldes minimums, restrictions et blocages futurs ne sont pas évalués.",
+        "quoteOnly": "Toutes les simulations sont des cotations seules. L'éligibilité au financement n'est pas vérifiée, et les fonds ne sont jamais réservés ni débités."
+      }
     }
   },
   "loanDocuments": {

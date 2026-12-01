@@ -1,0 +1,237 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h2 mat-dialog-title>{{ 'servicePayment.registration.title' | translate }}</h2>
+
+<mat-dialog-content class="service-registration">
+  @if (isLoadingOptions) {
+    <div class="loading-state" role="status">
+      <mat-spinner diameter="40" [attr.aria-label]="'labels.text.Loading' | translate"></mat-spinner>
+    </div>
+  } @else if (optionsError) {
+    <div class="message error-message" role="alert">
+      {{ 'servicePayment.registration.errors.optionsLoad' | translate }}
+    </div>
+    <button type="button" mat-stroked-button color="primary" (click)="loadOptions()">
+      {{ 'labels.buttons.Retry' | translate }}
+    </button>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="register()" id="service-registration-form" novalidate>
+      <section class="form-section" aria-labelledby="service-registration-general">
+        <h3 id="service-registration-general">{{ 'servicePayment.registration.heading.general' | translate }}</h3>
+        <div class="field-grid">
+          <mat-form-field>
+            <mat-label>{{ 'servicePayment.registration.inputs.code' | translate }}</mat-label>
+            <input matInput formControlName="code" maxlength="50" autocomplete="off" required />
+            <mat-hint>{{ 'servicePayment.registration.hints.code' | translate }}</mat-hint>
+            @if (form.controls.code.hasError('required')) {
+              <mat-error>{{ 'servicePayment.registration.errors.required' | translate }}</mat-error>
+            } @else if (form.controls.code.hasError('pattern')) {
+              <mat-error>{{ 'servicePayment.registration.errors.codePattern' | translate }}</mat-error>
+            } @else if (form.controls.code.hasError('server')) {
+              <mat-error>{{ serverError('code') ?? '' | translate }}</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'servicePayment.registration.inputs.name' | translate }}</mat-label>
+            <input matInput formControlName="name" maxlength="150" autocomplete="off" required />
+            @if (form.controls.name.hasError('required') || form.controls.name.hasError('pattern')) {
+              <mat-error>{{ 'servicePayment.registration.errors.required' | translate }}</mat-error>
+            } @else if (form.controls.name.hasError('server')) {
+              <mat-error>{{ serverError('name') ?? '' | translate }}</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'labels.inputs.Currency' | translate }}</mat-label>
+            <mat-select formControlName="currencyCode" required>
+              @for (currency of currencies; track currency.code) {
+                <mat-option [value]="currency.code"
+                  >{{ currency.name || currency.code }} ({{ currency.code }})</mat-option
+                >
+              }
+            </mat-select>
+            @if (!currencies.length) {
+              <mat-hint>{{ 'servicePayment.registration.hints.noCurrencies' | translate }}</mat-hint>
+            }
+            @if (form.controls.currencyCode.hasError('required')) {
+              <mat-error>{{ 'servicePayment.registration.errors.required' | translate }}</mat-error>
+            } @else if (form.controls.currencyCode.hasError('server')) {
+              <mat-error>{{ serverError('currencyCode') ?? '' | translate }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+        <mat-slide-toggle formControlName="active" color="primary">
+          {{ 'servicePayment.registration.inputs.active' | translate }}
+        </mat-slide-toggle>
+        <p class="hint">{{ 'servicePayment.registration.hints.active' | translate }}</p>
+      </section>
+
+      <section class="form-section" aria-labelledby="service-registration-commission">
+        <h3 id="service-registration-commission">
+          {{ 'servicePayment.registration.heading.commission' | translate }}
+        </h3>
+        <div class="field-grid">
+          <mat-form-field>
+            <mat-label>{{ 'servicePayment.registration.inputs.commissionType' | translate }}</mat-label>
+            <mat-select formControlName="commissionType" required>
+              @for (type of commissionTypes; track type) {
+                <mat-option [value]="type">{{ 'servicePayment.registration.types.' + type | translate }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'servicePayment.registration.inputs.commissionValue' | translate }}</mat-label>
+            <input matInput inputmode="decimal" formControlName="commissionValue" autocomplete="off" />
+            @if (form.controls.commissionType.value === 'PERCENTAGE') {
+              <span matTextSuffix>%</span>
+            } @else if (form.controls.commissionType.value === 'FIXED') {
+              <span matTextSuffix>{{ form.controls.currencyCode.value }}</span>
+            }
+            <mat-hint>
+              {{ 'servicePayment.registration.hints.' + form.controls.commissionType.value | translate }}
+            </mat-hint>
+            @if (form.controls.commissionValue.hasError('required')) {
+              <mat-error>{{ 'servicePayment.registration.errors.required' | translate }}</mat-error>
+            } @else if (form.controls.commissionValue.hasError('decimal')) {
+              <mat-error>
+                {{
+                  'servicePayment.registration.errors.decimal'
+                    | translate: { places: form.controls.commissionValue.getError('decimal').places }
+                }}
+              </mat-error>
+            } @else if (form.controls.commissionValue.hasError('positive')) {
+              <mat-error>{{ 'servicePayment.registration.errors.positive' | translate }}</mat-error>
+            } @else if (form.controls.commissionValue.hasError('percentRange')) {
+              <mat-error>{{ 'servicePayment.registration.errors.percentRange' | translate }}</mat-error>
+            } @else if (form.controls.commissionValue.hasError('server')) {
+              <mat-error>{{ serverError('commissionValue') ?? '' | translate }}</mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'servicePayment.registration.inputs.commissionVatRate' | translate }}</mat-label>
+            <input matInput inputmode="decimal" formControlName="commissionVatRate" autocomplete="off" />
+            <span matTextSuffix>%</span>
+            <mat-hint>{{ 'servicePayment.registration.hints.vat' | translate }}</mat-hint>
+            @if (form.controls.commissionVatRate.hasError('decimal')) {
+              <mat-error>
+                {{ 'servicePayment.registration.errors.decimal' | translate: { places: 6 } }}
+              </mat-error>
+            } @else if (form.controls.commissionVatRate.hasError('percentRange')) {
+              <mat-error>{{ 'servicePayment.registration.errors.percentRange' | translate }}</mat-error>
+            } @else if (form.controls.commissionVatRate.hasError('server')) {
+              <mat-error>{{ serverError('commissionVatRate') ?? '' | translate }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      </section>
+
+      <section class="form-section" aria-labelledby="service-registration-accounting">
+        <h3 id="service-registration-accounting">
+          {{ 'servicePayment.registration.heading.accounting' | translate }}
+        </h3>
+        <p class="hint">{{ 'servicePayment.registration.hints.accounts' | translate }}</p>
+        <div class="field-grid accounts">
+          <div class="account-field" data-account-role="cash">
+            <mifosx-gl-account-selector
+              [inputFormControl]="form.controls.cashGlAccountId"
+              [glAccountList]="accounts.cash"
+              [required]="true"
+              [inputLabel]="'Cash GL Account'"
+            ></mifosx-gl-account-selector>
+            <p class="hint">{{ 'servicePayment.registration.hints.cashAccount' | translate }}</p>
+            @if (serverError('cashGlAccountId'); as error) {
+              <p class="field-error" role="alert">{{ error | translate }}</p>
+            }
+          </div>
+          <div class="account-field" data-account-role="settlement">
+            <mifosx-gl-account-selector
+              [inputFormControl]="form.controls.settlementGlAccountId"
+              [glAccountList]="accounts.settlement"
+              [required]="true"
+              [inputLabel]="'Settlement GL Account'"
+            ></mifosx-gl-account-selector>
+            <p class="hint">{{ 'servicePayment.registration.hints.settlementAccount' | translate }}</p>
+            @if (serverError('settlementGlAccountId'); as error) {
+              <p class="field-error" role="alert">{{ error | translate }}</p>
+            }
+          </div>
+          <div class="account-field" data-account-role="commission">
+            <mifosx-gl-account-selector
+              [inputFormControl]="form.controls.commissionGlAccountId"
+              [glAccountList]="accounts.commission"
+              [required]="isCommissionCharged"
+              [inputLabel]="'Commission GL Account'"
+            ></mifosx-gl-account-selector>
+            <p class="hint">
+              {{
+                (isCommissionCharged
+                  ? 'servicePayment.registration.hints.commissionAccount'
+                  : 'servicePayment.registration.hints.commissionAccountNotUsed'
+                ) | translate
+              }}
+            </p>
+            @if (serverError('commissionGlAccountId'); as error) {
+              <p class="field-error" role="alert">{{ error | translate }}</p>
+            }
+          </div>
+          <div class="account-field" data-account-role="vat">
+            <mifosx-gl-account-selector
+              [inputFormControl]="form.controls.vatGlAccountId"
+              [glAccountList]="accounts.vat"
+              [required]="isVatCharged"
+              [inputLabel]="'Commission VAT GL Account'"
+            ></mifosx-gl-account-selector>
+            <p class="hint">
+              {{
+                (isVatCharged
+                  ? 'servicePayment.registration.hints.vatAccount'
+                  : 'servicePayment.registration.hints.vatAccountNotUsed'
+                ) | translate
+              }}
+            </p>
+            @if (serverError('vatGlAccountId'); as error) {
+              <p class="field-error" role="alert">{{ error | translate }}</p>
+            }
+          </div>
+        </div>
+      </section>
+    </form>
+  }
+
+  @if (formMessage) {
+    <div class="message" [class.error-message]="!isUncertain" [class.warning-message]="isUncertain" role="alert">
+      {{ formMessage | translate }}
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button type="button" mat-button (click)="cancel()" [disabled]="isSubmitting">
+    {{ 'labels.buttons.Cancel' | translate }}
+  </button>
+  @if (isUncertain) {
+    <button type="button" mat-raised-button color="primary" (click)="refreshCatalog()">
+      {{ 'servicePayment.registration.buttons.refreshCatalog' | translate }}
+    </button>
+  } @else {
+    <button
+      type="submit"
+      form="service-registration-form"
+      mat-raised-button
+      color="primary"
+      [disabled]="isSubmitting || isLoadingOptions || optionsError"
+      [attr.aria-busy]="isSubmitting"
+    >
+      @if (isSubmitting) {
+        <mat-spinner diameter="20" [attr.aria-label]="'labels.text.Loading' | translate"></mat-spinner>
+      } @else {
+        {{ 'servicePayment.buttons.registerService' | translate }}
+      }
+    </button>
+  }
+</mat-dialog-actions>

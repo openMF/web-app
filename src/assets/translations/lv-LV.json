@@ -237,6 +237,63 @@
       "submit": "Maksājumu nevarēja iesniegt",
       "receipt": "Kvītu nevarēja ielādēt",
       "transition": "Neizdevās pabeigt čeka statusa maiņu"
+    },
+    "configuration": {
+      "retry": "Atkārtoti ielādēt konfigurāciju",
+      "blocked": "Kamēr šī konfigurācija nav labota, nevienu maksājumu nevar apstrādāt.",
+      "contactAdministrator": "Jūs nevarat mainīt šo konfigurāciju. Lūdziet administratoram to labot un pēc tam mēģiniet vēlreiz.",
+      "contextRequired": {
+        "title": "Lietotājs nav saistīts ar darbinieku un biroju",
+        "message": "Lai apstrādātu kredītmaksājumus, jūsu lietotāja kontam jābūt saistītam ar darbinieku un biroju. Administrators abus var iestatīt lietotāju administrēšanā."
+      },
+      "officeRequired": {
+        "title": "Lietotājam nav biroja",
+        "message": "Jūsu lietotāja kontam nav derīga biroja. Administratoram jāpiešķir jūsu birojs lietotāju administrēšanā."
+      },
+      "contextChanged": {
+        "title": "Lietotāja piešķīrums ir mainījies",
+        "message": "Pēc pieteikšanās ir mainījies jūsu darbinieks vai birojs. Izrakstieties, piesakieties vēlreiz un mēģiniet vēlreiz. Ja problēma saglabājas, lūdziet administratoram pārbaudīt jūsu lietotāju."
+      },
+      "staffInactive": {
+        "title": "Saistītais darbinieks nav aktīvs",
+        "message": "Ar jūsu lietotāja kontu saistītais darbinieks nav aktīvs. Administratoram tas jāaktivizē atkārtoti vai jāsaista aktīvs darbinieks."
+      },
+      "officeMismatch": {
+        "title": "Lietotāja un darbinieka biroji atšķiras",
+        "message": "Jūsu lietotāja konts un saistītais darbinieks pieder dažādiem birojiem. Administratoram abi biroji jāsaskaņo."
+      },
+      "cashierNotAllocated": {
+        "title": "Nav aktīva kasiera piešķīruma",
+        "message": "Jūsu birojā nepieciešams kasiera piešķīrums, kas ir derīgs pašreizējam darba datumam un maiņai. Administratoram jāpārbauda kases statuss, tās derīguma datumi un jūsu kasiera piešķīrums."
+      },
+      "allocationAmbiguous": {
+        "title": "Konfliktējoši kasiera piešķīrumi",
+        "message": "Pašlaik jums ir derīgs vairāk nekā viens kasiera piešķīrums, tāpēc netiek izmantots neviens. Pilnvarotam administratoram jānoņem pārklājošais piešķīrums."
+      },
+      "forbidden": {
+        "title": "Piekļuve liegta",
+        "message": "Jums nav atļaujas apstrādāt kredītmaksājumus. Atkārtots mēģinājums to nemainīs; lūdziet administratoram pārskatīt jūsu lomu."
+      },
+      "sessionExpired": {
+        "title": "Sesija ir beigusies",
+        "message": "Jūsu sesija ir beigusies. Lai turpinātu, piesakieties vēlreiz."
+      },
+      "unavailable": {
+        "title": "Savienojuma vai servera kļūda",
+        "message": "Neizdevās iegūt kases konfigurāciju. Pārbaudiet savienojumu un mēģiniet vēlreiz."
+      },
+      "invalidResponse": {
+        "title": "Nepilnīga kases konfigurācija",
+        "message": "Serveris atgrieza nepilnīgu kases konfigurāciju, tāpēc maksājumi ir atspējoti. Mēģiniet vēlreiz un, ja problēma saglabājas, sazinieties ar administratoru."
+      },
+      "unknown": {
+        "title": "Kases konfigurācija nav pieejama"
+      },
+      "methods": {
+        "cashUnavailable": "Skaidras naudas maksājumi nav pieejami, jo nav konfigurēts neviens skaidras naudas maksājuma veids.",
+        "checkNoBanks": "Maksājumi ar čeku nav pieejami, jo nav konfigurēta neviena aktīva banka.",
+        "checkNoPaymentType": "Maksājumi ar čeku nav pieejami, jo nav konfigurēts neviens čeka maksājuma veids."
+      }
     }
   },
   "cashAllocation": {
@@ -392,7 +449,8 @@
       "calculate": "Aprēķināt",
       "newPayment": "Jauns maksājums",
       "printReceipt": "Drukāt kvīti",
-      "reprintReceipt": "Atkārtoti drukāt kvīti"
+      "reprintReceipt": "Atkārtoti drukāt kvīti",
+      "registerService": "Reģistrēt pakalpojumu"
     },
     "inputs": {
       "clientSearch": "Klienta vārds, konta numurs vai ārējais ID",
@@ -424,7 +482,81 @@
       "quoteError": "Pakalpojuma maksājuma piedāvājumu neizdevās aprēķināt",
       "receiptError": "Pakalpojuma maksājuma kvīti neizdevās iegūt",
       "success": "Pakalpojuma maksājums ir veiksmīgi pabeigts",
-      "validAmount": "Ievadiet derīgu pozitīvu summu"
+      "validAmount": "Ievadiet derīgu pozitīvu summu",
+      "noServicesAdmin": "Reģistrējiet pakalpojumu, lai to piedāvātu kasieriem. Pakalpojumam nepieciešama organizācijas valūta ar aktīviem skaidras naudas nomināliem un VG konti skaidrai naudai un norēķiniem.",
+      "noServicesTeller": "Pirms var pieņemt rēķinu un pakalpojumu maksājumus, administratoram ir jāreģistrē pakalpojums. Sazinieties ar administratoru un pēc tam atsvaidziniet šo lapu.",
+      "noCashPaymentTypes": "Nav konfigurēts neviens skaidras naudas maksājuma veids. Maksājumus nevar pabeigt, kamēr administrators to nepievieno sadaļā Maksājumu veidi.",
+      "configurationForbidden": "Jums nav atļaujas skatīt pakalpojumu maksājumu katalogu.",
+      "configurationUnavailable": "Pakalpojumu maksājumu katalogs šajā serverī nav pieejams. Pārbaudiet, vai Savings Plugin ir instalēts un atjaunināts.",
+      "selectedServiceChanged": "Atlasītais pakalpojums ir mainījies vai vairs nav pieejams. Atlasiet pakalpojumu un aprēķiniet jaunu piedāvājumu.",
+      "catalogRefreshError": "Pakalpojumu katalogu neizdevās atsvaidzināt. Mēģiniet vēlreiz, izmantojot Atsvaidzināt.",
+      "paymentTypesForbidden": "Jums nav atļaujas skatīt maksājumu veidus, tāpēc skaidras naudas maksājumus nevar konfigurēt."
+    },
+    "registration": {
+      "title": "Reģistrēt pakalpojumu",
+      "heading": {
+        "general": "Vispārīga informācija",
+        "commission": "Komisijas maksas konfigurācija",
+        "accounting": "Grāmatvedības konfigurācija"
+      },
+      "inputs": {
+        "code": "Pakalpojuma kods",
+        "name": "Pakalpojuma nosaukums",
+        "active": "Aktīvs kasieriem",
+        "commissionType": "Komisijas maksas veids",
+        "commissionValue": "Komisijas maksas vērtība",
+        "commissionVatRate": "Komisijas maksas PVN likme"
+      },
+      "types": {
+        "NONE": "Bez komisijas maksas",
+        "FIXED": "Fiksēta summa",
+        "PERCENTAGE": "Summas procents"
+      },
+      "hints": {
+        "code": "Burti, cipari, defises un pasvītras. Tiek saglabāts ar lielajiem burtiem; jābūt unikālam.",
+        "active": "Neaktīvi pakalpojumi tiek saglabāti, bet netiek piedāvāti kasieriem.",
+        "noCurrencies": "Nav konfigurētu organizācijas valūtu.",
+        "NONE": "Netiek iekasēta ne komisijas maksa, ne PVN.",
+        "FIXED": "Par maksājumu iekasētā summa pakalpojuma valūtā.",
+        "PERCENTAGE": "Maksājuma summas procents, piemēram, 2.5 nozīmē 2,5 %.",
+        "vat": "PVN no komisijas maksas, piemēram, 16 nozīmē 16 %. Ja nav, atstājiet tukšu.",
+        "accounts": "Tiek rādīti tikai aktīvi detalizētie konti, kuros atļauti manuāli ieraksti.",
+        "cashAccount": "Aktīvu konts, kas tiek debetēts ar saņemto kopsummu.",
+        "settlementAccount": "Saistību vai aktīvu konts, kas tiek kreditēts ar pakalpojuma sniedzējam maksājamo summu.",
+        "commissionAccount": "Ieņēmumu konts, kas tiek kreditēts ar komisijas maksu.",
+        "commissionAccountNotUsed": "Netiek izmantots: komisijas maksa netiek iekasēta.",
+        "vatAccount": "Saistību konts, kas tiek kreditēts ar komisijas maksas PVN.",
+        "vatAccountNotUsed": "Netiek izmantots: PVN no komisijas maksas netiek iekasēts."
+      },
+      "buttons": {
+        "refreshCatalog": "Atsvaidzināt katalogu"
+      },
+      "notices": {
+        "available": "Pakalpojums {{name}} ({{code}}) ir reģistrēts, un to tagad var atlasīt maksājumiem.",
+        "inactive": "Pakalpojums {{name}} ({{code}}) ir reģistrēts kā neaktīvs un netiek piedāvāts kasieriem.",
+        "notListed": "Pakalpojums {{name}} ({{code}}) ir reģistrēts, bet vēl nav maksājumu katalogā. Atsvaidziniet, lai pārbaudītu vēlreiz.",
+        "registeredRefreshFailed": "Pakalpojums {{name}} ({{code}}) ir reģistrēts, bet katalogu neizdevās atsvaidzināt. Ielādējiet to, izmantojot Atsvaidzināt."
+      },
+      "errors": {
+        "required": "Šis lauks ir obligāts",
+        "codePattern": "Izmantojiet tikai burtus, ciparus, defises un pasvītras",
+        "decimal": "Ievadiet skaitli ar ne vairāk kā {{places}} decimālzīmēm",
+        "positive": "Ievadiet vērtību, kas lielāka par nulli",
+        "percentRange": "Ievadiet procentu no 0 līdz 100",
+        "validation": "Pārskatiet iezīmētos laukus.",
+        "duplicateCode": "Pakalpojums ar šo kodu jau ir reģistrēts.",
+        "currencyNotEnabled": "Šī valūta organizācijai nav iespējota.",
+        "missingDenominations": "Šai valūtai nav konfigurēts neviens aktīvs skaidras naudas nomināls. Vispirms konfigurējiet nominālus vai reģistrējiet pakalpojumu kā neaktīvu.",
+        "missingCashPaymentType": "Nav konfigurēts neviens skaidras naudas maksājuma veids. Vispirms pievienojiet to sadaļā Maksājumu veidi vai reģistrējiet pakalpojumu kā neaktīvu.",
+        "precision": "Fiksētajai komisijas maksai ir vairāk decimālzīmju, nekā atļauj valūta.",
+        "referenceChanged": "Reģistrācijas laikā mainījās valūta vai VG konts. Pārskatiet izvēles un mēģiniet vēlreiz.",
+        "glAccount": "Šis VG konts nevar saņemt pakalpojumu maksājumu ierakstus. Tam jābūt aktīvam pareizā veida detalizētajam kontam, kas atļauj manuālus ierakstus un atšķiras no skaidras naudas konta.",
+        "forbidden": "Jums nav atļaujas reģistrēt pakalpojumus.",
+        "unsupported": "Pakalpojumu reģistrācija šajā serverī nav pieejama. Atjauniniet Savings Plugin, lai to iespējotu.",
+        "uncertain": "Reģistrācijas rezultātu neizdevās apstiprināt. Pirms mēģināt vēlreiz, atsvaidziniet katalogu un pārbaudiet, vai pakalpojums tika reģistrēts.",
+        "generic": "Pakalpojumu neizdevās reģistrēt.",
+        "optionsLoad": "Neizdevās ielādēt valūtas vai VG kontus."
+      }
     }
   },
   "creditOrigination": {
@@ -4819,7 +4951,11 @@
       "Head Office": "Galvenais birojs",
       "Filter addresses": "Filtrēt adreses",
       "Last updated": "Pēdējoreiz atjaunināts",
-      "Updated by": "Atjaunināja"
+      "Updated by": "Atjaunināja",
+      "Cash GL Account": "Skaidras naudas VG konts",
+      "Settlement GL Account": "Norēķinu VG konts",
+      "Commission GL Account": "Komisijas maksas VG konts",
+      "Commission VAT GL Account": "Komisijas maksas PVN VG konts"
     },
     "links": {
       "Community": "kopiena",
@@ -5119,11 +5255,14 @@
       "Cash received cannot be less than the check amount": "Saņemtā skaidrā nauda nedrīkst būt mazāka par čeka summu.",
       "No eligible cash payment types available": "Nav pieejamu atbilstošu skaidras naudas maksājumu veidu.",
       "No returned checks found": "Atgriezti čeki netika atrasti.",
+      "Only returned savings deposit checks can be paid here": "Šeit var apmaksāt tikai atgrieztos krājnoguldījumu čekus.",
       "Quantity must be a whole number": "Daudzumam jābūt veselam skaitlim.",
       "Returned check details could not be loaded": "Neizdevās ielādēt atgrieztā čeka informāciju.",
       "Returned check options could not be loaded": "Neizdevās ielādēt atgrieztā čeka opcijas.",
       "Returned check payment failed": "Atgrieztā čeka apmaksa neizdevās.",
       "Returned check search failed": "Atgriezto čeku meklēšana neizdevās.",
+      "Returned check search is not available on the connected server": "Atgriezto čeku meklēšana pievienotajā serverī nav pieejama.",
+      "Returned check search returned an unexpected response": "Atgriezto čeku meklēšana atgrieza negaidītu atbildi.",
       "Returned check settled successfully": "Atgrieztais čeks ir veiksmīgi apmaksāts.",
       "Settle a returned check with a cash payment": "Apmaksāt atgrieztu čeku skaidrā naudā.",
       "You do not have permission to settle returned checks": "Jums nav atļaujas apmaksāt atgrieztos čekus.",
@@ -9433,7 +9572,218 @@
       "ACCOUNTING_3": "Pamatojoties uz uzkrājumu",
       "CREATE_DRAFT": "Izveidot likmes melnrakstu",
       "UPDATE_DRAFT": "Atjaunināt likmes melnrakstu",
-      "PUBLISH": "Publicēt likmes konfigurāciju"
+      "PUBLISH": "Publicēt likmes konfigurāciju",
+      "COMPLETE_GROSS_PROJECTION": "Pilna bruto projekcija",
+      "PARTIAL_PROJECTION": "Daļēja projekcija",
+      "CALCULATION_BLOCKED": "Aprēķins bloķēts",
+      "QUOTE_ONLY": "Tikai piedāvājums",
+      "NOT_CHECKED_QUOTE_ONLY": "Līdzekļi nav pārbaudīti (tikai piedāvājums)",
+      "VERIFICATION_UNAVAILABLE_QUOTE_PRESERVED": "Līdzekļu pārbaude nav pieejama; piedāvājums saglabāts",
+      "PROJECTED_NO_TRANSFER": "Projicēts — bez pārskaitījuma",
+      "PROJECTED_NO_SETTLEMENT": "Projicēts — bez norēķina",
+      "NO_PUBLISHED_RATE_AT_REQUESTED_INSTANT": "Pieprasītajam datumam likme nav publicēta.",
+      "PUBLISHED_RATE_POLICY_REVISION_DIFFERS_FROM_CURRENT_POLICY": "Publicētā likme apstiprināta citai politikas redakcijai.",
+      "NO_APPLICABLE_PUBLISHED_RATE": "Šai summai un termiņam nav piemērojamas publicētas likmes.",
+      "PUBLISHED_RATE_SNAPSHOT_INCOMPATIBLE_WITH_REQUEST": "Publicētās likmes momentuzņēmums nav saderīgs ar šo pieprasījumu.",
+      "FUTURE_RENEWAL_RATE_NOT_EXPLICITLY_PUBLISHED": "Nākotnes likme nav pieejama: šai atjaunošanai likme nav skaidri publicēta.",
+      "RENEWAL_PRINCIPAL_OUTSIDE_PRODUCT_LIMITS_OR_PRECISION": "Atjaunošanas pamatsumma ir ārpus produkta robežām vai precizitātes.",
+      "TENANT_ROUNDING_CHANGED_DURING_PROJECTION_RETRY": "Projekcijas laikā mainījās nomnieka noapaļošana. Mēģiniet vēlreiz.",
+      "START_DATE_MIDNIGHT_AMBIGUOUS_OR_NONEXISTENT": "Sākuma datuma pusnakts nomnieka laika joslā ir neviennozīmīga vai neeksistē.",
+      "RENEWAL_MIDNIGHT_AMBIGUOUS_OR_NONEXISTENT": "Atjaunošanas datuma pusnakts nomnieka laika joslā ir neviennozīmīga vai neeksistē.",
+      "NATIVE_INTEREST_CALCULATION_TYPE_MISSING_OR_UNSUPPORTED": "Trūkst vietējā procentu aprēķina veida, vai tas netiek atbalstīts.",
+      "NATIVE_DAY_COUNT_MISSING_OR_UNSUPPORTED": "Trūkst vietējās dienu skaitīšanas bāzes, vai tā netiek atbalstīta.",
+      "NATIVE_DAILY_COMPOUNDING_USES_FLOATING_POINT": "Vietējā ikdienas kapitalizācija izmanto peldošā komata aritmētiku un ir bloķēta.",
+      "NATIVE_COMPOUNDING_PERIOD_MISSING_OR_UNVERIFIED": "Trūkst vietējā kapitalizācijas perioda, vai tas nav pārbaudīts.",
+      "NATIVE_POSTING_PERIOD_MISSING_OR_UNVERIFIED": "Trūkst vietējā grāmatošanas perioda, vai tas nav pārbaudīts.",
+      "NATIVE_FINANCIAL_YEAR_CONVENTION_MISSING_OR_INVALID": "Trūkst vietējās finanšu gada konvencijas, vai tā nav derīga.",
+      "NATIVE_ANNUAL_FEBRUARY_BOUNDARY_UNVERIFIED": "Vietējā gada kapitalizācija pāri februāra robežām nav pārbaudīta.",
+      "NATIVE_POSTING_DATE_CONVENTION_MISSING": "Trūkst vietējās grāmatošanas datuma konvencijas.",
+      "NATIVE_TENANT_ROUNDING_UNINITIALIZED": "Nomnieka noapaļošana nav inicializēta.",
+      "NATIVE_MINIMUM_INTEREST_BALANCE_INVALID": "Vietējais minimālais atlikums procentiem nav derīgs.",
+      "MONTHLY_PAYOUT_REQUIRES_MATCHING_NATIVE_MONTHLY_COMPOUNDING_AND_POSTING": "Ikmēneša izmaksai nepieciešama vietējā ikmēneša kapitalizācija un grāmatošana.",
+      "NON_BINDING_ESTIMATE_NOT_A_CONTRACTUAL_RATE_OR_SETTLEMENT_COMMITMENT": "Nesaistoša aplēse: tā nav līgumiska likme vai norēķinu saistības.",
+      "PUBLISHED_RATE_SCHEDULE_SNAPSHOT_MAY_CHANGE": "Publicētais likmju grafiks var mainīties.",
+      "DATES_UNADJUSTED_FOR_WEEKENDS_AND_HOLIDAYS": "Datumi netiek koriģēti brīvdienām vai svētku dienām.",
+      "AVAILABLE_FUNDS_VERIFICATION_UNAVAILABLE": "Pieejamo līdzekļu pārbaude nav pieejama.",
+      "NON_BINDING_GROSS_ESTIMATE": "Nesaistoša bruto aplēse.",
+      "NO_FINANCIAL_EXECUTION": "Nav finanšu izpildes.",
+      "NO_CUSTOMER_ASSOCIATION": "Piedāvājumi netiek saistīti ar klientiem.",
+      "FUNDS_VERIFICATION_UNAVAILABLE": "Līdzekļu pārbaude nav pieejama.",
+      "DAILY_COMPOUNDING_BLOCKED_FLOATING_POINT": "Ikdienas kapitalizācija ir bloķēta (peldošā komata aritmētika).",
+      "QUARTERLY_AND_BIANNUAL_CONVENTIONS_UNVERIFIED": "Ceturkšņa un pusgada konvencijas nav pārbaudītas.",
+      "RENEWALS_REQUIRE_EXPLICIT_FUTURE_PUBLISHED_PRICING": "Atjaunošanai nepieciešamas skaidri publicētas nākotnes likmes.",
+      "HISTORY_SCOPED_TO_AUTHENTICATED_ACTOR": "Vēsture ir ierobežota ar jūsu lietotāja izveidotajiem piedāvājumiem."
+    },
+    "simulator": {
+      "title": "Investīciju simulators",
+      "open": "Simulēt investīciju",
+      "subtitle": "Novērtējiet iespējamo bruto ienesīgumu parādzīmju un CEDE investīcijām.",
+      "flags": "Aplēses raksturojums",
+      "grossEstimate": "Bruto aplēse",
+      "taxesNotIncluded": "Nodokļi nav iekļauti",
+      "nonBinding": "Nesaistoša aplēse",
+      "customerContext": "Klienta konteksts",
+      "notLinked": "Piedāvājumi netiek saistīti ar klienta ierakstu.",
+      "customerUnverified": "Klienta kontekstu nevarēja pārbaudīt. Kontu informācija ir paslēpta; simulācija tikai piedāvājumam joprojām ir pieejama.",
+      "quoteOnlyMode": "Tikai piedāvājuma režīms: klients nav atlasīts, tāpēc atlikums netiek rādīts.",
+      "forbidden": "Jums nav atļaujas izmantot investīciju simulatoru.",
+      "createForbidden": "Varat skatīt produktus, bet jums nav atļaujas veidot simulācijas.",
+      "unavailableTitle": "Simulācija nav pieejama",
+      "unavailable": "Nav pieejams",
+      "steps": {
+        "product": "Atlasīt produktu",
+        "amount": "Investīciju summa",
+        "term": "Investīcijas termiņš",
+        "options": "Investīcijas iespējas",
+        "results": "Simulācijas rezultāti"
+      },
+      "productHint": "Simulēt var tikai produktus ar apstiprinātu investīciju politiku, spēkā esošu publicētu likmi un pieejamu simulācijas pakalpojumu.",
+      "noEligibleProducts": "Nav piemērotu produktu",
+      "noEligibleProductsHint": "Neviens investīciju produkts nav konfigurēts simulācijai. Vispirms konfigurējiet apstiprinātu politiku un publicējiet spēkā esošu likmi.",
+      "hiddenUnconfigured": "Netiek rādīti vietējie termiņnoguldījumu produkti bez investīciju politikas: {{count}}.",
+      "productNotConfigured": "Atlasītajam produktam vairs nav derīgas investīciju politikas.",
+      "facts": {
+        "configuration": "Konfigurācija",
+        "rate": "Publicētā likme",
+        "simulation": "Simulācija",
+        "available": "Pieejams"
+      },
+      "reasons": {
+        "configurationUnavailable": "Investīciju konfigurāciju nevarēja ielādēt.",
+        "policyMissing": "Investīciju politika nav konfigurēta.",
+        "policyInvalid": "Investīciju politika neiztur pārbaudi pret vietējo produktu.",
+        "rateUnknown": "Publicētās likmes pieejamību nevarēja pārbaudīt.",
+        "noEffectiveRate": "Nav spēkā esošas publicētas likmes",
+        "simulationUnavailable": "Simulācijas pakalpojums nav pieejams.",
+        "simulationForbidden": "Nepieciešama simulācijas atļauja."
+      },
+      "selectProductFirst": "Vispirms atlasiet piemērotu produktu.",
+      "amountLabel": "Investīciju summa ({{currency}})",
+      "amountLimits": "Minimums: {{minimum}} · Maksimums: {{maximum}}",
+      "amountErrors": {
+        "required": "Ievadiet investīciju summu.",
+        "format": "Ievadiet pozitīvu precīzu summu ar ne vairāk kā {{digits}} decimālzīmēm un bez atdalītājiem.",
+        "multiple": "Summai jābūt {{multiple}} daudzkārtnim.",
+        "belowMinimum": "Summa ir mazāka par produkta minimumu {{minimum}}.",
+        "aboveMaximum": "Summa pārsniedz produkta maksimumu {{maximum}}."
+      },
+      "enterAmountFirst": "Vispirms ievadiet derīgu investīciju summu.",
+      "termLabel": "Investīcijas termiņš (dienas)",
+      "days": "{{days}} dienas",
+      "termRules": "{{minimum}}–{{maximum}} dienas, ar soli {{step}} dienas",
+      "termError": "Izvēlieties termiņu no {{minimum}} līdz {{maximum}} dienām ar soli {{step}} dienas.",
+      "termRange": "{{minimum}}–{{maximum}} dienas",
+      "termErrorRange": "Izvēlieties termiņu no {{minimum}} līdz {{maximum}} dienām.",
+      "startDate": "Piedāvājuma sākuma datums",
+      "startDateHint": "Nomnieka darba diena, ko atgrieza aizmugursistēma.",
+      "startDateUnavailable": "Šim produktam nevarēja ielādēt nomnieka darba dienu, tāpēc simulāciju nevar sākt.",
+      "startDateForbidden": "Lai ielādētu nomnieka darba dienu, nepieciešama likmju lasīšanas atļauja.",
+      "ratePreview": "Konfigurētās likmes priekšskatījums",
+      "ratePreviewHint": "Tikai konfigurācijas uzmeklēšana. Noteicošā likme un ienesīgums tiek iegūti simulācijā.",
+      "ratePreviewLoading": "Pārbauda konfigurēto likmi…",
+      "chooseTermFirst": "Vispirms izvēlieties derīgu investīcijas termiņu.",
+      "options": {
+        "policyFixed": "Procentu apstrādi un kapitalizāciju nosaka produkta politika; simulācija izmanto konfigurētās vērtības.",
+        "automaticReinvestment": "Automātiska reinvestēšana",
+        "cycles": "Reinvestēšanas ciklu skaits",
+        "cyclesHint": "Līdz {{maximum}} reinvestēšanas cikliem šim termiņam.",
+        "cyclesError": "Izvēlieties no 1 līdz {{maximum}} cikliem.",
+        "cyclesValue": "Reinvestēšanas cikli: {{count}}",
+        "noReinvestment": "Bez reinvestēšanas",
+        "reinvestmentDisabled": "Šim produktam automātiskā reinvestēšana nav iespējota.",
+        "reinvestmentNotAllowed": "Produkta politika vai projekcijas horizonts šim termiņam neļauj reinvestēt.",
+        "futureRates": "Katra atjaunošana tiek novērtēta tikai ar likmi, kas skaidri publicēta tās nākotnes sākuma datumam. Nākotnes likmes nav garantētas, un reinvestēšana netiek veikta."
+      },
+      "summaryTitle": "Scenārija kopsavilkums",
+      "fundingMode": "Finansēšanas režīms",
+      "quoteOnly": "Tikai piedāvājums: finansējuma atbilstība netiek pārbaudīta, un līdzekļi netiek rezervēti vai norakstīti.",
+      "notReady": "Pabeidziet iepriekšējās darbības, lai iespējotu simulāciju.",
+      "incomplete": "Pirms simulēšanas pabeidziet iepriekšējās darbības.",
+      "simulate": "Simulēt",
+      "simulateWithoutFunds": "Simulēt bez līdzekļiem",
+      "generateQuote": "Izveidot tikai piedāvājumu",
+      "calculating": "Aprēķina simulāciju…",
+      "complete": "Simulācija pabeigta.",
+      "confirmResult": "Apstiprināt rezultātu",
+      "tryAgain": "Mēģināt vēlreiz",
+      "uncertain": "Rezultātu nevarēja apstiprināt. Apstiprinot tiek atkārtoti nosūtīts tas pats pieprasījums ar to pašu atslēgu; aizmugursistēma atgriež saglabāto piedāvājumu, nevis izveido dublikātu.",
+      "contextMismatch": "Atbilde neatbilda pieprasītajam produktam, summai vai termiņam un tika atmesta.",
+      "errors": {
+        "invalidRequest": "Simulācijas pieprasījums tika noraidīts kā nederīgs. Pārskatiet informāciju un produkta noteikumus.",
+        "notFound": "Produkts, politika vai simulācija netika atrasta, vai simulācijas pakalpojums nav instalēts.",
+        "conflict": "Pieprasījuma atslēga jau izmantota ar citiem datiem. Simulējiet vēlreiz, lai izveidotu jaunu piedāvājumu.",
+        "unsupportedScenario": "Šis scenārijs simulācijai netiek atbalstīts vai nav derīgs."
+      },
+      "generateAnother": "Izveidot citu simulāciju",
+      "resultsTitle": "Investīcijas projekcija",
+      "storedTitle": "Saglabātais piedāvājums",
+      "storedNote": "Parādīts tieši tā, kā sākotnēji aprēķināts. Tas netiek pārrēķināts ar pašreizējām likmēm.",
+      "disclaimer": "Šī simulācija ir tikai bruto ienesīguma aplēse. Galīgie nodokļi, maksas, piemērojamās likmes un līguma nosacījumi var ietekmēt saņemto summu.",
+      "noExecution": "Konts netiek atvērts, līdzekļi netiek rezervēti vai pārskaitīti, un procenti netiek grāmatoti.",
+      "partial": "Daļēja projekcija: dažus ciklus nevarēja novērtēt, tāpēc kopsummas nav pieejamas.",
+      "blocked": "Aprēķins bloķēts: projicētās vērtības nav pieejamas. Pārskatiet tālāk norādītos bloķētājus.",
+      "principal": "Investētā pamatsumma",
+      "annualRate": "Gada procentu likme",
+      "term": "Investīcijas termiņš",
+      "grossInterest": "Aplēstie bruto procenti",
+      "maturityValue": "Projicētā vērtība termiņa beigās",
+      "maturityDate": "Projicētais termiņa beigu datums",
+      "simulationId": "Simulācijas ID",
+      "notStored": "Nav saglabāts",
+      "calculatedAt": "Aprēķināts (UTC)",
+      "businessDate": "Darba diena",
+      "calculationStatus": "Aprēķina statuss",
+      "calculationVersion": "Aprēķina versija",
+      "fundsReserved": "Rezervētie līdzekļi",
+      "notes": "Simulācijas piezīmes",
+      "restrictions": "Simulācijas ierobežojumi",
+      "reinvestmentSchedule": "Reinvestēšanas grafiks",
+      "cycle": "Cikls",
+      "cycleTitle": "Cikls {{number}}",
+      "openingPrincipal": "Sākuma pamatsumma",
+      "capitalized": "Kapitalizētie procenti",
+      "closingValue": "Projicētā beigu vērtība",
+      "futureRateUnavailable": "Nākotnes likme nav pieejama",
+      "paymentSchedule": "Maksājumu grafiks",
+      "payment": "Maksājums",
+      "paymentDate": "Paredzamais maksājuma datums",
+      "interestPayout": "Procentu izmaksa",
+      "principalReturned": "Atmaksātā pamatsumma",
+      "accrualSchedule": "Procentu uzkrāšanas periodi",
+      "endDateExclusive": "Beigu datums (neieskaitot)",
+      "postingDate": "Projicētais grāmatošanas datums",
+      "history": {
+        "title": "Jūsu nesenie piedāvājumi",
+        "hint": "Jūsu lietotāja izveidotie saglabātie piedāvājumi. Tie nav saistīti ar klientiem un tiek rādīti tieši tā, kā aprēķināti.",
+        "empty": "Saglabātu piedāvājumu vēl nav.",
+        "view": "Skatīt piedāvājumu {{id}}",
+        "loadMore": "Ielādēt vairāk",
+        "close": "Aizvērt piedāvājumu"
+      },
+      "funding": {
+        "title": "Klienta finansējuma konteksts",
+        "mainAccount": "Galvenais konts",
+        "accountBalance": "Konta atlikums",
+        "availableBalance": "Pieejamais atlikums (bez bloķējumiem)",
+        "availableHint": "Vietējais pieejamais atlikums ir konta atlikums, atskaitot bloķējumus. Tā nav pārbaudīta summa, ko var investēt.",
+        "accountBalanceHint": "Tikai konta atlikums. Bloķējumi un ierobežojumi nav atspoguļoti.",
+        "retrieval": "Izgūšanas statuss",
+        "retrieved": "Izgūts; klienta īpašumtiesības pārbaudītas",
+        "loading": "Ielādē galveno kontu…",
+        "noMainAccount": "Šim klientam nav piesaistīts galvenais konts.",
+        "balanceUnavailable": "Konta atlikumu nevarēja pārbaudīt.",
+        "permissionDenied": "Jums nav atļaujas skatīt šī klienta galvenā konta atlikumu.",
+        "ownershipFailed": "Konta īpašumtiesības nevarēja pārbaudīt, tāpēc konta informācija netiek rādīta.",
+        "inactive": "Galvenais konts nav aktīvs.",
+        "currencyMismatch": "Konta valūta atšķiras no produkta valūtas, tāpēc atlikumu nevar salīdzināt.",
+        "notAssessed": "Ievadiet derīgu summu, lai to salīdzinātu ar konta atlikumu.",
+        "proposed": "Piedāvātā investīcija",
+        "insufficient": "Nepietiekami līdzekļi",
+        "insufficientHint": "Atlasītā konta atlikums ir mazāks par piedāvāto investīciju summu.",
+        "withoutFunds": "Simulācija ir pieejama arī bez pietiekamiem līdzekļiem.",
+        "covered": "Atlikums sedz piedāvāto summu, taču finansējuma atbilstība nav pārbaudīta. Minimālie atlikumi, ierobežojumi un nākotnes bloķējumi netiek vērtēti.",
+        "quoteOnly": "Visas simulācijas ir tikai piedāvājumi. Finansējuma atbilstība netiek pārbaudīta, un līdzekļi nekad netiek rezervēti vai norakstīti."
+      }
     }
   },
   "loanDocuments": {

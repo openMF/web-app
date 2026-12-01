@@ -43,6 +43,7 @@ import { StatusLookupPipe } from '../../pipes/status-lookup.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { formatTabLabel } from 'app/shared/utils/format-tab-label.util';
 import { AccountHeaderComponent } from 'app/shared/account-header/account-header.component';
+import { InvestmentAccessService } from 'app/products/investment-products/investment-access.service';
 
 @Component({
   selector: 'mifosx-clients-view',
@@ -130,6 +131,12 @@ export class ClientsViewComponent implements OnInit {
   private _sanitizer = inject(DomSanitizer);
   dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
+  private investmentAccess = inject(InvestmentAccessService);
+  /** Quote-only simulation needs product discovery and simulation access; balances are checked separately. */
+  readonly canSimulateInvestment =
+    this.investmentAccess.has('READ_INVESTMENT_SIMULATION') &&
+    this.investmentAccess.has('READ_INVESTMENT_PRODUCT_POLICY') &&
+    this.investmentAccess.has('READ_FIXEDDEPOSITPRODUCT');
 
   clientViewData: any;
   clientDatatables: any;

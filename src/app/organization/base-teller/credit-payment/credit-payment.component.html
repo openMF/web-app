@@ -17,13 +17,54 @@
 
       @if (!canRead) {
         <div class="message error-message">{{ 'creditPayment.errors.noReadPermission' | translate }}</div>
-      } @else if (isLoading) {
+      } @else if (contextIssue) {
+        <section
+          class="configuration-recovery"
+          [class.configuration-issue]="isConfigurationIssue"
+          aria-labelledby="credit-payment-recovery-title"
+        >
+          <div role="alert">
+            <h3 id="credit-payment-recovery-title">{{ contextIssueText?.title ?? '' | translate }}</h3>
+            <p>{{ contextIssueText?.message ?? '' | translate }}</p>
+            @if (isConfigurationIssue) {
+              <p>{{ 'creditPayment.configuration.blocked' | translate }}</p>
+            }
+          </div>
+          @if (isConfigurationIssue && !configurationActions.length) {
+            <p>{{ 'creditPayment.configuration.contactAdministrator' | translate }}</p>
+          }
+          @if (configurationActions.length || canRetryContext) {
+            <div class="recovery-actions">
+              @for (action of configurationActions; track action.route) {
+                <a mat-stroked-button [routerLink]="action.route">{{ action.label | translate }}</a>
+              }
+              @if (canRetryContext) {
+                <button type="button" mat-raised-button color="primary" (click)="loadContext()" [disabled]="isLoading">
+                  @if (isLoading) {
+                    <mat-spinner diameter="20"></mat-spinner>
+                  } @else {
+                    {{ 'creditPayment.configuration.retry' | translate }}
+                  }
+                </button>
+              }
+            </div>
+          }
+        </section>
+        @if (receipt) {
+          <ng-container [ngTemplateOutlet]="receiptDetails" [ngTemplateOutletContext]="{ $implicit: receipt }" />
+          <div class="layout-row align-center gap-2percent responsive-column step-actions receipt-actions">
+            <button type="button" mat-raised-button color="primary" (click)="printReceipt()">
+              {{ 'creditPayment.actions.print' | translate }}
+            </button>
+            @if (canReprint) {
+              <button type="button" mat-raised-button (click)="retrieveReceipt(true)" [disabled]="isLoadingReceipt">
+                {{ 'creditPayment.actions.reprint' | translate }}
+              </button>
+            }
+          </div>
+        }
+      } @else if (isLoading || !context) {
         <div class="loading-state"><mat-spinner diameter="40"></mat-spinner></div>
-      } @else if (!context) {
-        <div class="message empty-state">{{ 'creditPayment.errors.configuration' | translate }}</div>
-        <button type="button" mat-raised-button color="primary" (click)="loadContext()">
-          {{ 'labels.buttons.Retry' | translate }}
-        </button>
       } @else {
         <section class="context-summary">
           <span
@@ -246,9 +287,27 @@
                 (change)="methodChanged()"
                 [attr.aria-label]="'creditPayment.fields.paymentMethod' | translate"
               >
-                <mat-button-toggle value="CASH">{{ 'creditPayment.methods.CASH' | translate }}</mat-button-toggle>
-                <mat-button-toggle value="CHECK">{{ 'creditPayment.methods.CHECK' | translate }}</mat-button-toggle>
+                <mat-button-toggle value="CASH" [disabled]="!cashAvailable">{{
+                  'creditPayment.methods.CASH' | translate
+                }}</mat-button-toggle>
+                <mat-button-toggle value="CHECK" [disabled]="!checkAvailable">{{
+                  'creditPayment.methods.CHECK' | translate
+                }}</mat-button-toggle>
               </mat-button-toggle-group>
+              @if (!cashAvailable) {
+                <div class="message warning-message" role="note">
+                  {{ 'creditPayment.configuration.methods.cashUnavailable' | translate }}
+                </div>
+              }
+              @if (!checkAvailable) {
+                <div class="message warning-message" role="note">
+                  @if (banks.length) {
+                    {{ 'creditPayment.configuration.methods.checkNoPaymentType' | translate }}
+                  } @else {
+                    {{ 'creditPayment.configuration.methods.checkNoBanks' | translate }}
+                  }
+                </div>
+              }
 
               <div class="form-grid">
                 <mat-form-field>
@@ -497,132 +556,7 @@
           <mat-step>
             <ng-template matStepLabel>{{ 'creditPayment.steps.receipt' | translate }}</ng-template>
             @if (receipt) {
-              <section class="receipt">
-                <h3>{{ 'creditPayment.heading.receipt' | translate }}</h3>
-                <div class="lifecycle-status" [class.pending]="receipt.status === 'PENDING_COLLECTION'">
-                  {{ 'creditPayment.status.' + receipt.status | translate }}
-                </div>
-                @if (receipt.status === 'PENDING_COLLECTION') {
-                  <div class="message warning-message">{{ 'creditPayment.messages.pendingReceipt' | translate }}</div>
-                }
-                <section class="summary-grid">
-                  <div>
-                    <span>{{ 'creditPayment.fields.receiptNumber' | translate }}</span
-                    ><strong>{{ receipt.receiptNumber }}</strong>
-                  </div>
-                  <div>
-                    <span>{{ 'creditPayment.fields.customer' | translate }}</span
-                    ><strong>{{ receipt.clientName }}</strong>
-                  </div>
-                  <div>
-                    <span>{{ 'creditPayment.fields.loanAccount' | translate }}</span
-                    ><strong>{{ receipt.loanAccountNo }}</strong>
-                  </div>
-                  <div>
-                    <span>{{ 'creditPayment.fields.paymentMethod' | translate }}</span
-                    ><strong>{{ 'creditPayment.methods.' + receipt.paymentMethod | translate }}</strong>
-                  </div>
-                  <div>
-                    <span>{{ 'creditPayment.fields.amount' | translate }}</span
-                    ><strong>{{ receipt.amount }} {{ receipt.currencyCode }}</strong>
-                  </div>
-                  <div>
-                    <span>{{ 'creditPayment.fields.businessDate' | translate }}</span
-                    ><strong>{{ receipt.businessDate }}</strong>
-                  </div>
-                  <div>
-                    <span>{{ 'creditPayment.fields.operator' | translate }}</span
-                    ><strong>{{ receipt.operatorName }}</strong>
-                  </div>
-                  @if (receipt.tellerId) {
-                    <div>
-                      <span>{{ 'creditPayment.fields.teller' | translate }}</span
-                      ><strong>{{ receipt.tellerId }}</strong>
-                    </div>
-                  }
-                  @if (receipt.cashierId) {
-                    <div>
-                      <span>{{ 'creditPayment.fields.cashier' | translate }}</span
-                      ><strong>{{ receipt.cashierId }}</strong>
-                    </div>
-                  }
-                  @if (receipt.loanTransactionId) {
-                    <div>
-                      <span>{{ 'creditPayment.fields.loanTransaction' | translate }}</span
-                      ><strong>{{ receipt.loanTransactionId }}</strong>
-                    </div>
-                  }
-                  @if (receipt.cashierTransactionId) {
-                    <div>
-                      <span>{{ 'creditPayment.fields.cashierTransaction' | translate }}</span
-                      ><strong>{{ receipt.cashierTransactionId }}</strong>
-                    </div>
-                  }
-                  <div>
-                    <span>{{ 'creditPayment.fields.principal' | translate }}</span
-                    ><strong>{{ receipt.principalPortion ?? 0 }}</strong>
-                  </div>
-                  <div>
-                    <span>{{ 'creditPayment.fields.interest' | translate }}</span
-                    ><strong>{{ receipt.interestPortion ?? 0 }}</strong>
-                  </div>
-                  <div>
-                    <span>{{ 'creditPayment.fields.fees' | translate }}</span
-                    ><strong>{{ receipt.feePortion ?? 0 }}</strong>
-                  </div>
-                  <div>
-                    <span>{{ 'creditPayment.fields.penalties' | translate }}</span
-                    ><strong>{{ receipt.penaltyPortion ?? 0 }}</strong>
-                  </div>
-                  <div>
-                    <span>{{ 'creditPayment.fields.overpayment' | translate }}</span
-                    ><strong>{{ receipt.overpaymentPortion ?? 0 }}</strong>
-                  </div>
-                </section>
-                @if (receipt.paymentMethod === 'CASH') {
-                  <section class="summary-grid">
-                    <div>
-                      <span>{{ 'creditPayment.fields.tendered' | translate }}</span
-                      ><strong>{{ receipt.tenderAmount }} {{ receipt.currencyCode }}</strong>
-                    </div>
-                    <div>
-                      <span>{{ 'creditPayment.fields.change' | translate }}</span
-                      ><strong>{{ receipt.changeAmount }} {{ receipt.currencyCode }}</strong>
-                    </div>
-                  </section>
-                  <div class="receipt-denominations">
-                    @for (denomination of receipt.denominations; track denomination.denominationId) {
-                      <span>{{ denomination.value }} × {{ denomination.quantity }}</span>
-                    }
-                  </div>
-                }
-                @if (receipt.check) {
-                  <section class="summary-grid">
-                    <div>
-                      <span>{{ 'creditPayment.fields.bank' | translate }}</span
-                      ><strong>{{ receipt.check.bankName }}</strong>
-                    </div>
-                    <div>
-                      <span>{{ 'creditPayment.fields.checkType' | translate }}</span
-                      ><strong>{{ receipt.check.checkType }}</strong>
-                    </div>
-                    <div>
-                      <span>{{ 'creditPayment.fields.checkNumber' | translate }}</span
-                      ><strong>{{ receipt.check.checkNumber }}</strong>
-                    </div>
-                    <div>
-                      <span>{{ 'creditPayment.fields.classification' | translate }}</span
-                      ><strong>{{ 'creditPayment.classification.' + receipt.check.classification | translate }}</strong>
-                    </div>
-                    @if (receipt.check.returnReason) {
-                      <div>
-                        <span>{{ 'creditPayment.fields.returnReason' | translate }}</span
-                        ><strong>{{ receipt.check.returnReason }}</strong>
-                      </div>
-                    }
-                  </section>
-                }
-              </section>
+              <ng-container [ngTemplateOutlet]="receiptDetails" [ngTemplateOutletContext]="{ $implicit: receipt }" />
 
               @if (receipt.status === 'PENDING_COLLECTION' && receipt.check?.status === 'PENDING_COLLECTION') {
                 <section class="transition-panel">
@@ -677,3 +611,132 @@
     </mat-card-content>
   </mat-card>
 </div>
+
+<ng-template #receiptDetails let-receipt>
+  <section class="receipt">
+    <h3>{{ 'creditPayment.heading.receipt' | translate }}</h3>
+    <div class="lifecycle-status" [class.pending]="receipt.status === 'PENDING_COLLECTION'">
+      {{ 'creditPayment.status.' + receipt.status | translate }}
+    </div>
+    @if (receipt.status === 'PENDING_COLLECTION') {
+      <div class="message warning-message">{{ 'creditPayment.messages.pendingReceipt' | translate }}</div>
+    }
+    <section class="summary-grid">
+      <div>
+        <span>{{ 'creditPayment.fields.receiptNumber' | translate }}</span
+        ><strong>{{ receipt.receiptNumber }}</strong>
+      </div>
+      <div>
+        <span>{{ 'creditPayment.fields.customer' | translate }}</span
+        ><strong>{{ receipt.clientName }}</strong>
+      </div>
+      <div>
+        <span>{{ 'creditPayment.fields.loanAccount' | translate }}</span
+        ><strong>{{ receipt.loanAccountNo }}</strong>
+      </div>
+      <div>
+        <span>{{ 'creditPayment.fields.paymentMethod' | translate }}</span
+        ><strong>{{ 'creditPayment.methods.' + receipt.paymentMethod | translate }}</strong>
+      </div>
+      <div>
+        <span>{{ 'creditPayment.fields.amount' | translate }}</span
+        ><strong>{{ receipt.amount }} {{ receipt.currencyCode }}</strong>
+      </div>
+      <div>
+        <span>{{ 'creditPayment.fields.businessDate' | translate }}</span
+        ><strong>{{ receipt.businessDate }}</strong>
+      </div>
+      <div>
+        <span>{{ 'creditPayment.fields.operator' | translate }}</span
+        ><strong>{{ receipt.operatorName }}</strong>
+      </div>
+      @if (receipt.tellerId) {
+        <div>
+          <span>{{ 'creditPayment.fields.teller' | translate }}</span
+          ><strong>{{ receipt.tellerId }}</strong>
+        </div>
+      }
+      @if (receipt.cashierId) {
+        <div>
+          <span>{{ 'creditPayment.fields.cashier' | translate }}</span
+          ><strong>{{ receipt.cashierId }}</strong>
+        </div>
+      }
+      @if (receipt.loanTransactionId) {
+        <div>
+          <span>{{ 'creditPayment.fields.loanTransaction' | translate }}</span
+          ><strong>{{ receipt.loanTransactionId }}</strong>
+        </div>
+      }
+      @if (receipt.cashierTransactionId) {
+        <div>
+          <span>{{ 'creditPayment.fields.cashierTransaction' | translate }}</span
+          ><strong>{{ receipt.cashierTransactionId }}</strong>
+        </div>
+      }
+      <div>
+        <span>{{ 'creditPayment.fields.principal' | translate }}</span
+        ><strong>{{ receipt.principalPortion ?? 0 }}</strong>
+      </div>
+      <div>
+        <span>{{ 'creditPayment.fields.interest' | translate }}</span
+        ><strong>{{ receipt.interestPortion ?? 0 }}</strong>
+      </div>
+      <div>
+        <span>{{ 'creditPayment.fields.fees' | translate }}</span
+        ><strong>{{ receipt.feePortion ?? 0 }}</strong>
+      </div>
+      <div>
+        <span>{{ 'creditPayment.fields.penalties' | translate }}</span
+        ><strong>{{ receipt.penaltyPortion ?? 0 }}</strong>
+      </div>
+      <div>
+        <span>{{ 'creditPayment.fields.overpayment' | translate }}</span
+        ><strong>{{ receipt.overpaymentPortion ?? 0 }}</strong>
+      </div>
+    </section>
+    @if (receipt.paymentMethod === 'CASH') {
+      <section class="summary-grid">
+        <div>
+          <span>{{ 'creditPayment.fields.tendered' | translate }}</span
+          ><strong>{{ receipt.tenderAmount }} {{ receipt.currencyCode }}</strong>
+        </div>
+        <div>
+          <span>{{ 'creditPayment.fields.change' | translate }}</span
+          ><strong>{{ receipt.changeAmount }} {{ receipt.currencyCode }}</strong>
+        </div>
+      </section>
+      <div class="receipt-denominations">
+        @for (denomination of receipt.denominations; track denomination.denominationId) {
+          <span>{{ denomination.value }} × {{ denomination.quantity }}</span>
+        }
+      </div>
+    }
+    @if (receipt.check) {
+      <section class="summary-grid">
+        <div>
+          <span>{{ 'creditPayment.fields.bank' | translate }}</span
+          ><strong>{{ receipt.check.bankName }}</strong>
+        </div>
+        <div>
+          <span>{{ 'creditPayment.fields.checkType' | translate }}</span
+          ><strong>{{ receipt.check.checkType }}</strong>
+        </div>
+        <div>
+          <span>{{ 'creditPayment.fields.checkNumber' | translate }}</span
+          ><strong>{{ receipt.check.checkNumber }}</strong>
+        </div>
+        <div>
+          <span>{{ 'creditPayment.fields.classification' | translate }}</span
+          ><strong>{{ 'creditPayment.classification.' + receipt.check.classification | translate }}</strong>
+        </div>
+        @if (receipt.check.returnReason) {
+          <div>
+            <span>{{ 'creditPayment.fields.returnReason' | translate }}</span
+            ><strong>{{ receipt.check.returnReason }}</strong>
+          </div>
+        }
+      </section>
+    }
+  </section>
+</ng-template>

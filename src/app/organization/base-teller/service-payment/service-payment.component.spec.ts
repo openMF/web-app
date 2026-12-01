@@ -7,27 +7,37 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { HttpErrorResponse } from '@angular/common/http';
+import { MatDialog } from '@angular/material/dialog';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faArrowLeft, faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { Subject, of, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { environment } from 'environments/environment';
 import {
   BaseTellerService,
   ServicePaymentQuote,
   ServicePaymentReceipt,
-  ServicePaymentServiceConfiguration
+  ServicePaymentServiceConfiguration,
+  ServicePaymentServiceRegistration
 } from '../base-teller.service';
 import { ServicePaymentComponent } from './service-payment.component';
+import { ServiceRegistrationDialogResult } from './service-registration-dialog/service-registration-dialog.component';
 
 describe('ServicePaymentComponent', () => {
   let component: ServicePaymentComponent;
   let fixture: ComponentFixture<ServicePaymentComponent>;
   let service: jest.Mocked<BaseTellerService>;
+  let dialogResult: ServiceRegistrationDialogResult | undefined;
+  let dialog: { open: jest.Mock };
+  let permissions: string[];
+  let queryParams: Record<string, string>;
+  const originalRbac = environment.productionModeEnableRBAC;
 
   const configuredService: ServicePaymentServiceConfiguration = {
     id: 5,
@@ -80,7 +90,56 @@ describe('ServicePaymentComponent', () => {
     denominations: [{ denominationId: 'USD-10', value: '10.00', quantity: 11 }]
   } as ServicePaymentReceipt;
 
+  const registeredWater: ServicePaymentServiceRegistration = {
+    id: 9,
+    code: 'WATER',
+    name: 'Synthetic Water',
+    active: true,
+    currencyCode: 'USD',
+    commissionType: 'FIXED',
+    commissionValue: '1.50',
+    commissionVatRate: '0',
+    cashGlAccountId: 10,
+    settlementGlAccountId: 20,
+    commissionGlAccountId: 30
+  };
+  const waterService: ServicePaymentServiceConfiguration = {
+    id: 9,
+    code: 'WATER',
+    name: 'Synthetic Water',
+    active: true,
+    currencyCode: 'USD',
+    commissionType: 'FIXED',
+    commissionValue: '1.50',
+    commissionVatRate: '0',
+    denominations: configuredService.denominations
+  };
+
+  async function create(): Promise<void> {
+    fixture = TestBed.createComponent(ServicePaymentComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }
+
+  function text(): string {
+    return fixture.nativeElement.textContent as string;
+  }
+
+  function buttonLabels(): string[] {
+    return Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>).map(
+      (button) => button.textContent?.trim() ?? ''
+    );
+  }
+
+  afterEach(() => {
+    environment.productionModeEnableRBAC = originalRbac;
+  });
+
   beforeEach(async () => {
+    dialogResult = undefined;
+    dialog = { open: jest.fn(() => ({ afterClosed: () => of(dialogResult) })) };
+    permissions = ['ALL_FUNCTIONS'];
+    queryParams = {};
     service = {
       getServicePaymentServices: jest.fn(() => of([configuredService])),
       getReturnedCheckPaymentTypes: jest.fn(() =>
@@ -114,18 +173,26 @@ describe('ServicePaymentComponent', () => {
         { provide: BaseTellerService, useValue: service },
         {
           provide: AuthenticationService,
-          useValue: { getCredentials: jest.fn(() => ({ permissions: ['ALL_FUNCTIONS'] })) }
+          useValue: { getCredentials: jest.fn(() => ({ permissions })) }
         },
-        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
+        { provide: MatDialog, useValue: dialog },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              get queryParamMap() {
+                return convertToParamMap(queryParams);
+              }
+            }
+          }
+        },
         { provide: Router, useValue: { navigate: jest.fn(() => Promise.resolve(true)) } },
         provideAnimationsAsync()
       ]
     }).compileComponents();
 
     TestBed.inject(FaIconLibrary).addIcons(faArrowLeft, faArrowRight);
-    fixture = TestBed.createComponent(ServicePaymentComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    await create();
   });
 
   function prepareNonClientPayment(): void {
@@ -302,5 +369,237 @@ describe('ServicePaymentComponent', () => {
     component.services = [];
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('servicePayment.text.noServices');
+  });
+
+  describe('WEB-1495 catalog states and service registration', () => {
+    it('shows actionable registration guidance to catalog administrators when the catalog is empty', async () => {
+      environment.productionModeEnableRBAC = true;
+      permissions = [
+        'READ_BASE_TELLER_SERVICE_PAYMENT',
+        'CREATE_BASE_TELLER_SERVICE_CATALOG'
+      ];
+      service.getServicePaymentServices.mockReturnValue(of([]));
+      await create();
+
+      expect(component.isCatalogEmpty).toBe(true);
+      expect(text()).toContain('servicePayment.text.noServices');
+      expect(text()).toContain('servicePayment.text.noServicesAdmin');
+      expect(buttonLabels()).toEqual([
+        'servicePayment.buttons.registerService',
+        'labels.buttons.Refresh'
+      ]);
+    });
+
+    it('tells tellers without catalog permission to contact an administrator and hides registration', async () => {
+      environment.productionModeEnableRBAC = true;
+      permissions = [
+        'READ_BASE_TELLER_SERVICE_PAYMENT',
+        'CREATE_BASE_TELLER_SERVICE_PAYMENT'
+      ];
+      service.getServicePaymentServices.mockReturnValue(of([]));
+      await create();
+
+      expect(component.canRegister).toBe(false);
+      expect(text()).toContain('servicePayment.text.noServicesTeller');
+      expect(buttonLabels()).toEqual(['labels.buttons.Refresh']);
+      component.openRegistration();
+      expect(dialog.open).not.toHaveBeenCalled();
+    });
+
+    it('refreshes the empty catalog on demand without registering anything', async () => {
+      service.getServicePaymentServices.mockReturnValue(of([]));
+      await create();
+      service.getServicePaymentServices.mockReturnValue(of([configuredService]));
+
+      (fixture.nativeElement.querySelectorAll('.catalog-empty button')[1] as HTMLButtonElement).click();
+      fixture.detectChanges();
+
+      expect(component.services).toEqual([configuredService]);
+      expect(text()).not.toContain('servicePayment.text.noServices');
+    });
+
+    it.each([
+      [
+        500,
+        'servicePayment.text.configurationError'
+      ],
+      [
+        0,
+        'servicePayment.text.configurationError'
+      ],
+      [
+        403,
+        'servicePayment.text.configurationForbidden'
+      ],
+      [
+        404,
+        'servicePayment.text.configurationUnavailable'
+      ]
+    ])('reports a %s catalog response as an error, never as an empty catalog', async (status, key) => {
+      service.getServicePaymentServices.mockReturnValue(throwError(() => new HttpErrorResponse({ status })));
+      await create();
+
+      expect(component.configurationError).toBe(key);
+      expect(component.isCatalogEmpty).toBe(false);
+      expect(text()).toContain(key);
+      expect(text()).not.toContain('servicePayment.text.noServices');
+      expect(buttonLabels()).toContain('labels.buttons.Retry');
+      expect(service.getServicePaymentServices).toHaveBeenCalledWith({ localErrors: true });
+    });
+
+    it('reports a missing cash payment type as a configuration prerequisite', async () => {
+      service.getReturnedCheckPaymentTypes.mockReturnValue(of([{ id: 2, name: 'Check', isCashPayment: false }]));
+      await create();
+
+      expect(component.isMissingCashPaymentTypes).toBe(true);
+      expect(text()).toContain('servicePayment.text.noCashPaymentTypes');
+    });
+
+    it('offers additional registration to administrators when services already exist', () => {
+      expect(buttonLabels()).toContain('servicePayment.buttons.registerService');
+    });
+
+    it('adds a registered service only from the refreshed authoritative catalog', async () => {
+      service.getServicePaymentServices.mockReturnValue(of([]));
+      await create();
+      const refreshedCatalog = new Subject<ServicePaymentServiceConfiguration[]>();
+      service.getServicePaymentServices.mockReturnValue(refreshedCatalog);
+      dialogResult = { registration: registeredWater };
+
+      component.openRegistration();
+      expect(component.services).toEqual([]);
+
+      refreshedCatalog.next([waterService]);
+      refreshedCatalog.complete();
+      fixture.detectChanges();
+
+      expect(component.services).toEqual([waterService]);
+      expect(component.catalogNotice).toEqual({
+        key: 'servicePayment.registration.notices.available',
+        params: { name: 'Synthetic Water', code: 'WATER' },
+        tone: 'success'
+      });
+      expect(component.isCatalogEmpty).toBe(false);
+      expect(text()).toContain('servicePayment.registration.notices.available');
+    });
+
+    it('explains an inactive registration and an active one that is not listed yet', () => {
+      dialogResult = { registration: { ...registeredWater, active: false } };
+      component.openRegistration();
+      expect(component.catalogNotice?.key).toBe('servicePayment.registration.notices.inactive');
+
+      dialogResult = { registration: registeredWater };
+      component.openRegistration();
+      expect(component.catalogNotice?.key).toBe('servicePayment.registration.notices.notListed');
+      expect(component.services).toEqual([configuredService]);
+    });
+
+    it('refreshes the catalog after an uncertain registration without inventing a service', () => {
+      dialogResult = { uncertain: true };
+      service.getServicePaymentServices.mockClear();
+
+      component.openRegistration();
+
+      expect(service.getServicePaymentServices).toHaveBeenCalledTimes(1);
+      expect(component.catalogNotice).toBeUndefined();
+      expect(component.services).toEqual([configuredService]);
+    });
+
+    it('keeps payer, amount and quote when the selected service is unchanged after a refresh', () => {
+      prepareNonClientPayment();
+      service.getServicePaymentServices.mockReturnValue(
+        of([
+          configuredService,
+          waterService
+        ])
+      );
+
+      component.refreshCatalog(registeredWater);
+
+      expect(component.quote).toEqual(quote);
+      expect(component.detailsForm.controls.serviceId.value).toBe(5);
+      expect(component.detailsForm.controls.payerName.value).toBe('Ada Lovelace');
+    });
+
+    it('invalidates a stale quote when the selected service terms change or disappear', () => {
+      prepareNonClientPayment();
+      service.getServicePaymentServices.mockReturnValue(of([{ ...configuredService, commissionValue: '3' }]));
+
+      component.refreshCatalog();
+
+      expect(component.quote).toBeUndefined();
+      expect(component.detailsForm.controls.serviceId.value).toBeNull();
+      expect(component.detailsForm.controls.payerName.value).toBe('Ada Lovelace');
+      expect(component.detailsForm.controls.baseAmount.value).toBe('100.00');
+      expect(component.denominations.length).toBe(0);
+      expect(component.catalogNotice?.key).toBe('servicePayment.text.selectedServiceChanged');
+      component.finalizePayment();
+      expect(service.createServicePayment).not.toHaveBeenCalled();
+    });
+
+    it('keeps the current catalog when a refresh fails after registration', () => {
+      service.getServicePaymentServices.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 503 })));
+      dialogResult = { registration: registeredWater };
+
+      component.openRegistration();
+
+      expect(component.services).toEqual([configuredService]);
+      expect(component.catalogNotice?.key).toBe('servicePayment.registration.notices.registeredRefreshFailed');
+    });
+
+    it('keeps receipt retrieval and reprint available when no service is configured', async () => {
+      queryParams = { transactionId: '77' };
+      service.getServicePaymentServices.mockReturnValue(of([]));
+      await create();
+
+      expect(service.getServicePaymentReceipt).toHaveBeenCalledWith('77');
+      expect(component.receipt).toEqual(receipt);
+      expect(text()).not.toContain('servicePayment.text.noServicesAdmin');
+      expect(text()).toContain('servicePayment.buttons.reprintReceipt');
+    });
+
+    it('reports a payment-type permission failure separately from the catalog', async () => {
+      service.getReturnedCheckPaymentTypes.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 403 })));
+      await create();
+
+      expect(component.configurationError).toBe('servicePayment.text.paymentTypesForbidden');
+      expect(text()).not.toContain('servicePayment.text.configurationForbidden');
+    });
+
+    it('discards a quote requested before a catalog change cleared the selection', () => {
+      const pendingQuote = new Subject<ServicePaymentQuote>();
+      service.quoteServicePayment.mockReturnValue(pendingQuote);
+      component.changePayerType('NON_CLIENT');
+      component.detailsForm.patchValue({
+        payerName: 'Ada Lovelace',
+        serviceId: 5,
+        serviceReference: 'INV-42',
+        baseAmount: '100.00'
+      });
+      component.requestQuote();
+
+      service.getServicePaymentServices.mockReturnValue(of([{ ...configuredService, commissionValue: '3' }]));
+      component.refreshCatalog();
+      component.detailsForm.controls.serviceId.setValue(5);
+      pendingQuote.next(quote);
+      pendingQuote.complete();
+
+      expect(component.quote).toBeUndefined();
+    });
+
+    it('keeps the in-flight payment key when the catalog changes during submission', () => {
+      const pendingPayment = new Subject<ServicePaymentReceipt>();
+      service.createServicePayment.mockReturnValue(pendingPayment);
+      prepareNonClientPayment();
+      component.finalizePayment();
+      const submittedKey = service.createServicePayment.mock.calls[0][0].idempotencyKey;
+
+      service.getServicePaymentServices.mockReturnValue(of([{ ...configuredService, commissionValue: '3' }]));
+      component.refreshCatalog();
+
+      expect(component['idempotencyKey']).toBe(submittedKey);
+      pendingPayment.error(new HttpErrorResponse({ status: 0 }));
+      expect(component['idempotencyKey']).toBe(submittedKey);
+    });
   });
 });
