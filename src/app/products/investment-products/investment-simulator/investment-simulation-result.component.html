@@ -1,0 +1,309 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@let r = result();
+<section class="simulation-result" [attr.aria-labelledby]="headingId">
+  <header class="result-header">
+    <h3 #heading tabindex="-1" [id]="headingId">
+      {{ (stored() ? 'Investment.simulator.storedTitle' : 'Investment.simulator.resultsTitle') | translate }}
+    </h3>
+    <span class="status-pill" [attr.data-tone]="tone()">{{ r.status | investmentCode }}</span>
+  </header>
+  @if (stored()) {
+    <p class="investment-note" role="note">{{ 'Investment.simulator.storedNote' | translate }}</p>
+  }
+  <ul class="estimate-flags" [attr.aria-label]="'Investment.simulator.flags' | translate">
+    <li>{{ 'Investment.simulator.grossEstimate' | translate }}</li>
+    <li>{{ 'Investment.simulator.taxesNotIncluded' | translate }}</li>
+    <li>{{ 'Investment.simulator.nonBinding' | translate }}</li>
+  </ul>
+  <p class="investment-note disclaimer" role="note">
+    {{ 'Investment.simulator.disclaimer' | translate }} {{ 'Investment.simulator.noExecution' | translate }}
+  </p>
+  @if (r.status === 'PARTIAL_PROJECTION') {
+    <p class="state-note state-partial" role="status">{{ 'Investment.simulator.partial' | translate }}</p>
+  } @else if (r.status !== 'COMPLETE_GROSS_PROJECTION') {
+    <p class="state-note state-blocked" role="status">{{ 'Investment.simulator.blocked' | translate }}</p>
+  }
+
+  <dl class="result-figures">
+    <div>
+      <dt>{{ 'Investment.simulator.principal' | translate }}</dt>
+      <dd>{{ r.request.investmentAmount | simulationMoney: r.currencyCode : digits() }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.simulator.annualRate' | translate }}</dt>
+      <dd>
+        {{
+          firstRate()?.annualRatePercent
+            ? (firstRate()!.annualRatePercent | simulationMoney) + ' %'
+            : ('Investment.simulator.unavailable' | translate)
+        }}
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.simulator.term' | translate }}</dt>
+      <dd>{{ 'Investment.simulator.days' | translate: { days: r.request.termDays } }}</dd>
+    </div>
+    <div class="primary">
+      <dt>{{ 'Investment.simulator.grossInterest' | translate }}</dt>
+      <dd>{{ r.grossInterest | simulationMoney: r.currencyCode : digits() }}</dd>
+    </div>
+    <div class="primary">
+      <dt>{{ 'Investment.simulator.maturityValue' | translate }}</dt>
+      <dd>{{ r.projectedMaturityValue | simulationMoney: r.currencyCode : digits() }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.simulator.maturityDate' | translate }}</dt>
+      <dd>
+        {{
+          r.finalMaturityDate ? (r.finalMaturityDate | dateFormat) : ('Investment.simulator.unavailable' | translate)
+        }}
+      </dd>
+    </div>
+  </dl>
+
+  <dl class="investment-metadata result-metadata">
+    <div>
+      <dt>{{ 'labels.inputs.Product' | translate }}</dt>
+      <dd>{{ productName() || r.nativeProductSnapshot?.name || r.request.productId }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.type' | translate }}</dt>
+      <dd>{{ r.investmentType | investmentCode }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'labels.inputs.Currency' | translate }}</dt>
+      <dd>{{ r.currencyCode }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.version' | translate }}</dt>
+      <dd>{{ firstRate()?.version ?? ('Investment.simulator.unavailable' | translate) }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.simulator.startDate' | translate }}</dt>
+      <dd>{{ r.request.startDate | dateFormat }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.simulator.calculatedAt' | translate }}</dt>
+      <dd>{{ r.createdAtUtc }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.simulator.businessDate' | translate }}</dt>
+      <dd>{{ r.businessDate ? (r.businessDate | dateFormat) : ('Investment.simulator.unavailable' | translate) }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.simulator.calculationStatus' | translate }}</dt>
+      <dd>{{ r.status | investmentCode }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.simulator.simulationId' | translate }}</dt>
+      <dd>{{ r.simulationId ?? ('Investment.simulator.notStored' | translate) }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.simulator.calculationVersion' | translate }}</dt>
+      <dd>{{ r.calculationConvention?.calculationVersion ?? ('Investment.simulator.unavailable' | translate) }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.revision' | translate }}</dt>
+      <dd>{{ r.policyRevision ?? ('Investment.simulator.unavailable' | translate) }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.simulator.fundingMode' | translate }}</dt>
+      <dd>{{ r.fundingAssessment.status | investmentCode }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.simulator.fundsReserved' | translate }}</dt>
+      <dd>{{ r.fundingAssessment.fundsReserved | investmentCode }}</dd>
+    </div>
+  </dl>
+
+  <mifosx-investment-feedback [blockers]="r.blockers" />
+  @if (r.warnings.length) {
+    <h4>{{ 'Investment.simulator.notes' | translate }}</h4>
+    <ul class="simulation-notes">
+      @for (warning of r.warnings; track $index) {
+        <li>{{ warning | investmentCode }}</li>
+      }
+    </ul>
+  }
+
+  @if (renewals()) {
+    <h4>{{ 'Investment.simulator.reinvestmentSchedule' | translate }}</h4>
+    <div
+      class="investment-scroll"
+      tabindex="0"
+      role="region"
+      [attr.aria-label]="'Investment.simulator.reinvestmentSchedule' | translate"
+    >
+      <table mat-table [dataSource]="r.cycles" class="simulation-table">
+        <ng-container matColumnDef="cycle">
+          <th mat-header-cell *matHeaderCellDef scope="col">{{ 'Investment.simulator.cycle' | translate }}</th>
+          <th mat-cell *matCellDef="let cycle" scope="row">{{ cycle.cycleNumber }}</th>
+        </ng-container>
+        <ng-container matColumnDef="start">
+          <th mat-header-cell *matHeaderCellDef scope="col">{{ 'labels.inputs.Start Date' | translate }}</th>
+          <td mat-cell *matCellDef="let cycle">{{ cycle.startDate | dateFormat }}</td>
+        </ng-container>
+        <ng-container matColumnDef="maturity">
+          <th mat-header-cell *matHeaderCellDef scope="col">{{ 'labels.inputs.Maturity Date' | translate }}</th>
+          <td mat-cell *matCellDef="let cycle">{{ cycle.maturityDate | dateFormat }}</td>
+        </ng-container>
+        <ng-container matColumnDef="principal">
+          <th mat-header-cell *matHeaderCellDef scope="col">
+            {{ 'Investment.simulator.openingPrincipal' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let cycle" class="numeric">
+            {{ cycle.openingPrincipal | simulationMoney: r.currencyCode : digits() }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="rate">
+          <th mat-header-cell *matHeaderCellDef scope="col">{{ 'Investment.simulator.annualRate' | translate }}</th>
+          <td mat-cell *matCellDef="let cycle" class="numeric">
+            {{
+              cycle.rateSelection?.annualRatePercent
+                ? (cycle.rateSelection.annualRatePercent | simulationMoney) + ' %'
+                : ('Investment.simulator.futureRateUnavailable' | translate)
+            }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="interest">
+          <th mat-header-cell *matHeaderCellDef scope="col">{{ 'Investment.simulator.grossInterest' | translate }}</th>
+          <td mat-cell *matCellDef="let cycle" class="numeric">
+            {{ cycle.grossInterest | simulationMoney: r.currencyCode : digits() }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="capitalized">
+          <th mat-header-cell *matHeaderCellDef scope="col">{{ 'Investment.simulator.capitalized' | translate }}</th>
+          <td mat-cell *matCellDef="let cycle" class="numeric">
+            {{ cycle.capitalizedOnRenewal | simulationMoney: r.currencyCode : digits() }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="closing">
+          <th mat-header-cell *matHeaderCellDef scope="col">{{ 'Investment.simulator.closingValue' | translate }}</th>
+          <td mat-cell *matCellDef="let cycle" class="numeric">
+            {{ cycle.projectedMaturityValue | simulationMoney: r.currencyCode : digits() }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef scope="col">{{ 'labels.inputs.Status' | translate }}</th>
+          <td mat-cell *matCellDef="let cycle">
+            {{ cycle.status | investmentCode }}
+            @for (blocker of cycle.blockers; track $index) {
+              <span class="cycle-blocker">{{ blocker | investmentCode }}</span>
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="cycleColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: cycleColumns"></tr>
+      </table>
+    </div>
+  }
+
+  @for (cycle of scheduledCycles(); track cycle.cycleNumber) {
+    @if (renewals()) {
+      <h4>{{ 'Investment.simulator.cycleTitle' | translate: { number: cycle.cycleNumber } }}</h4>
+    }
+    @if (cycle.paymentSchedule.length) {
+      <h5>{{ 'Investment.simulator.paymentSchedule' | translate }}</h5>
+      <div
+        class="investment-scroll"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="
+          ('Investment.simulator.paymentSchedule' | translate) +
+          ' — ' +
+          ('Investment.simulator.cycleTitle' | translate: { number: cycle.cycleNumber })
+        "
+      >
+        <table mat-table [dataSource]="cycle.paymentSchedule" class="simulation-table">
+          <ng-container matColumnDef="number">
+            <th mat-header-cell *matHeaderCellDef scope="col">{{ 'Investment.simulator.payment' | translate }}</th>
+            <th mat-cell *matCellDef="let payment" scope="row">{{ payment.paymentNumber }}</th>
+          </ng-container>
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef scope="col">{{ 'Investment.simulator.paymentDate' | translate }}</th>
+            <td mat-cell *matCellDef="let payment">{{ payment.paymentDate | dateFormat }}</td>
+          </ng-container>
+          <ng-container matColumnDef="interest">
+            <th mat-header-cell *matHeaderCellDef scope="col">
+              {{ 'Investment.simulator.interestPayout' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let payment" class="numeric">
+              {{ payment.interestPayout | simulationMoney: r.currencyCode : digits() }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="capitalized">
+            <th mat-header-cell *matHeaderCellDef scope="col">{{ 'Investment.simulator.capitalized' | translate }}</th>
+            <td mat-cell *matCellDef="let payment" class="numeric">
+              {{ payment.capitalizedOnRenewal | simulationMoney: r.currencyCode : digits() }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="principal">
+            <th mat-header-cell *matHeaderCellDef scope="col">
+              {{ 'Investment.simulator.principalReturned' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let payment" class="numeric">
+              {{ payment.principalReturned | simulationMoney: r.currencyCode : digits() }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef scope="col">{{ 'labels.inputs.Status' | translate }}</th>
+            <td mat-cell *matCellDef="let payment">{{ payment.status | investmentCode }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="paymentColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: paymentColumns"></tr>
+        </table>
+      </div>
+    }
+    @if (cycle.accrualSchedule.length) {
+      <h5>{{ 'Investment.simulator.accrualSchedule' | translate }}</h5>
+      <div
+        class="investment-scroll"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="
+          ('Investment.simulator.accrualSchedule' | translate) +
+          ' — ' +
+          ('Investment.simulator.cycleTitle' | translate: { number: cycle.cycleNumber })
+        "
+      >
+        <table mat-table [dataSource]="cycle.accrualSchedule" class="simulation-table">
+          <ng-container matColumnDef="number">
+            <th mat-header-cell *matHeaderCellDef scope="col">{{ 'labels.inputs.Period' | translate }}</th>
+            <th mat-cell *matCellDef="let period" scope="row">{{ period.periodNumber }}</th>
+          </ng-container>
+          <ng-container matColumnDef="start">
+            <th mat-header-cell *matHeaderCellDef scope="col">{{ 'labels.inputs.Start Date' | translate }}</th>
+            <td mat-cell *matCellDef="let period">{{ period.periodStartDate | dateFormat }}</td>
+          </ng-container>
+          <ng-container matColumnDef="end">
+            <th mat-header-cell *matHeaderCellDef scope="col">
+              {{ 'Investment.simulator.endDateExclusive' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let period">{{ period.periodEndDateExclusive | dateFormat }}</td>
+          </ng-container>
+          <ng-container matColumnDef="posting">
+            <th mat-header-cell *matHeaderCellDef scope="col">{{ 'Investment.simulator.postingDate' | translate }}</th>
+            <td mat-cell *matCellDef="let period">{{ period.nativePostingDate | dateFormat }}</td>
+          </ng-container>
+          <ng-container matColumnDef="interest">
+            <th mat-header-cell *matHeaderCellDef scope="col">
+              {{ 'Investment.simulator.grossInterest' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let period" class="numeric">
+              {{ period.grossInterest | simulationMoney: r.currencyCode : digits() }}
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="accrualColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: accrualColumns"></tr>
+        </table>
+      </div>
+    }
+  }
+</section>

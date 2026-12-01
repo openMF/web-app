@@ -33,7 +33,7 @@ export const BulkImports = [
     name: 'Centers',
     entityType: 'centers',
     urlSuffix: '/centers',
-    permission: 'READ_CENTERS',
+    permission: 'READ_CENTER',
     formFields: 2
   },
   {

@@ -237,6 +237,63 @@
       "submit": "Die Zahlung konnte nicht übermittelt werden",
       "receipt": "Der Beleg konnte nicht geladen werden",
       "transition": "Der Statuswechsel des Schecks konnte nicht abgeschlossen werden"
+    },
+    "configuration": {
+      "retry": "Konfiguration erneut laden",
+      "blocked": "Bis diese Konfiguration korrigiert ist, kann keine Zahlung verarbeitet werden.",
+      "contactAdministrator": "Sie können diese Konfiguration nicht ändern. Bitten Sie Ihren Administrator, sie zu korrigieren, und versuchen Sie es dann erneut.",
+      "contextRequired": {
+        "title": "Benutzer ist keinem Mitarbeiter und Büro zugeordnet",
+        "message": "Ihr Benutzerkonto muss einem Mitarbeiter und einem Büro zugeordnet sein, bevor Kreditzahlungen verarbeitet werden können. Ein Administrator kann beides in der Benutzerverwaltung festlegen."
+      },
+      "officeRequired": {
+        "title": "Benutzer hat kein Büro",
+        "message": "Ihrem Benutzerkonto ist kein gültiges Büro zugeordnet. Ein Administrator muss Ihr Büro in der Benutzerverwaltung festlegen."
+      },
+      "contextChanged": {
+        "title": "Benutzerzuordnung geändert",
+        "message": "Ihr Mitarbeiter oder Ihr Büro wurde nach Ihrer Anmeldung geändert. Melden Sie sich ab und erneut an und versuchen Sie es dann noch einmal. Besteht das Problem weiter, bitten Sie einen Administrator, Ihren Benutzer zu prüfen."
+      },
+      "staffInactive": {
+        "title": "Zugeordneter Mitarbeiter ist inaktiv",
+        "message": "Der Ihrem Benutzerkonto zugeordnete Mitarbeiter ist inaktiv. Ein Administrator muss ihn reaktivieren oder einen aktiven Mitarbeiter zuordnen."
+      },
+      "officeMismatch": {
+        "title": "Büros von Benutzer und Mitarbeiter unterscheiden sich",
+        "message": "Ihr Benutzerkonto und der zugeordnete Mitarbeiter gehören zu unterschiedlichen Büros. Ein Administrator muss die beiden Büros angleichen."
+      },
+      "cashierNotAllocated": {
+        "title": "Keine aktive Kassiererzuweisung",
+        "message": "Sie benötigen in Ihrem Büro eine Kassiererzuweisung, die für das aktuelle Geschäftsdatum und die aktuelle Schicht gültig ist. Ein Administrator muss den Schalterstatus, dessen Gültigkeitszeitraum und Ihre Kassiererzuweisung prüfen."
+      },
+      "allocationAmbiguous": {
+        "title": "Widersprüchliche Kassiererzuweisungen",
+        "message": "Für Sie ist derzeit mehr als eine Kassiererzuweisung gültig, daher wird keine verwendet. Ein berechtigter Administrator muss die überschneidende Zuweisung entfernen."
+      },
+      "forbidden": {
+        "title": "Zugriff verweigert",
+        "message": "Sie sind nicht berechtigt, Kreditzahlungen zu verarbeiten. Ein erneuter Versuch ändert daran nichts; bitten Sie einen Administrator, Ihre Rolle zu prüfen."
+      },
+      "sessionExpired": {
+        "title": "Sitzung abgelaufen",
+        "message": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an, um fortzufahren."
+      },
+      "unavailable": {
+        "title": "Verbindungs- oder Serverfehler",
+        "message": "Die Schalterkonfiguration konnte nicht abgerufen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es dann erneut."
+      },
+      "invalidResponse": {
+        "title": "Unvollständige Schalterkonfiguration",
+        "message": "Der Server hat eine unvollständige Schalterkonfiguration geliefert, daher sind Zahlungen deaktiviert. Versuchen Sie es erneut und wenden Sie sich an einen Administrator, wenn das Problem weiterhin besteht."
+      },
+      "unknown": {
+        "title": "Schalterkonfiguration nicht verfügbar"
+      },
+      "methods": {
+        "cashUnavailable": "Barzahlungen sind nicht verfügbar, da keine Zahlungsart für Bargeld konfiguriert ist.",
+        "checkNoBanks": "Scheckzahlungen sind nicht verfügbar, da keine aktive Bank konfiguriert ist.",
+        "checkNoPaymentType": "Scheckzahlungen sind nicht verfügbar, da keine Zahlungsart für Schecks konfiguriert ist."
+      }
     }
   },
   "cashAllocation": {
@@ -392,7 +449,8 @@
       "calculate": "Berechnen",
       "newPayment": "Neue Zahlung",
       "printReceipt": "Beleg drucken",
-      "reprintReceipt": "Beleg erneut drucken"
+      "reprintReceipt": "Beleg erneut drucken",
+      "registerService": "Dienstleistung registrieren"
     },
     "inputs": {
       "clientSearch": "Kundenname, Kontonummer oder externe ID",
@@ -424,7 +482,81 @@
       "quoteError": "Das Angebot für die Dienstleistungszahlung konnte nicht berechnet werden",
       "receiptError": "Der Beleg für die Dienstleistungszahlung konnte nicht abgerufen werden",
       "success": "Die Dienstleistungszahlung wurde erfolgreich abgeschlossen",
-      "validAmount": "Geben Sie einen gültigen positiven Betrag ein"
+      "validAmount": "Geben Sie einen gültigen positiven Betrag ein",
+      "noServicesAdmin": "Registrieren Sie eine Dienstleistung, um sie den Kassierern anzubieten. Eine Dienstleistung benötigt eine Organisationswährung mit aktiven Stückelungen sowie Sachkonten für Kasse und Abrechnung.",
+      "noServicesTeller": "Ein Administrator muss eine Dienstleistung registrieren, bevor Rechnungs- und Dienstleistungszahlungen angenommen werden können. Wenden Sie sich an Ihren Administrator und aktualisieren Sie dann diese Seite.",
+      "noCashPaymentTypes": "Es ist keine Barzahlungsart konfiguriert. Zahlungen können erst abgeschlossen werden, wenn ein Administrator unter Zahlungsarten eine hinzufügt.",
+      "configurationForbidden": "Sie haben keine Berechtigung, den Katalog der Dienstleistungszahlungen anzuzeigen.",
+      "configurationUnavailable": "Der Katalog der Dienstleistungszahlungen ist auf diesem Server nicht verfügbar. Prüfen Sie, ob das Savings Plugin installiert und aktuell ist.",
+      "selectedServiceChanged": "Die ausgewählte Dienstleistung wurde geändert oder ist nicht mehr verfügbar. Wählen Sie eine Dienstleistung aus und berechnen Sie ein neues Angebot.",
+      "catalogRefreshError": "Der Dienstleistungskatalog konnte nicht aktualisiert werden. Verwenden Sie Aktualisieren, um es erneut zu versuchen.",
+      "paymentTypesForbidden": "Sie haben keine Berechtigung, Zahlungsarten anzuzeigen, daher können Barzahlungen nicht konfiguriert werden."
+    },
+    "registration": {
+      "title": "Dienstleistung registrieren",
+      "heading": {
+        "general": "Allgemeine Informationen",
+        "commission": "Provisionskonfiguration",
+        "accounting": "Buchhaltungskonfiguration"
+      },
+      "inputs": {
+        "code": "Dienstleistungscode",
+        "name": "Dienstleistungsname",
+        "active": "Für Kassierer aktiv",
+        "commissionType": "Provisionsart",
+        "commissionValue": "Provisionswert",
+        "commissionVatRate": "Mehrwertsteuersatz auf Provision"
+      },
+      "types": {
+        "NONE": "Keine Provision",
+        "FIXED": "Fester Betrag",
+        "PERCENTAGE": "Prozentsatz des Betrags"
+      },
+      "hints": {
+        "code": "Buchstaben, Ziffern, Bindestriche und Unterstriche. Wird in Großbuchstaben gespeichert und muss eindeutig sein.",
+        "active": "Inaktive Dienstleistungen werden gespeichert, aber den Kassierern nicht angeboten.",
+        "noCurrencies": "Es sind keine Organisationswährungen konfiguriert.",
+        "NONE": "Es wird weder Provision noch Mehrwertsteuer berechnet.",
+        "FIXED": "Pro Zahlung berechneter Betrag in der Währung der Dienstleistung.",
+        "PERCENTAGE": "Prozentsatz des Zahlungsbetrags, zum Beispiel 2.5 für 2,5 %.",
+        "vat": "Mehrwertsteuer auf die Provision, zum Beispiel 16 für 16 %. Leer lassen, wenn keine anfällt.",
+        "accounts": "Es werden nur aktive Detailkonten aufgeführt, die manuelle Buchungen zulassen.",
+        "cashAccount": "Aktivkonto, das mit dem erhaltenen Gesamtbetrag belastet wird.",
+        "settlementAccount": "Passiv- oder Aktivkonto, dem der an den Anbieter geschuldete Betrag gutgeschrieben wird.",
+        "commissionAccount": "Ertragskonto, dem die Provision gutgeschrieben wird.",
+        "commissionAccountNotUsed": "Nicht verwendet: Es wird keine Provision berechnet.",
+        "vatAccount": "Passivkonto, dem die Mehrwertsteuer auf die Provision gutgeschrieben wird.",
+        "vatAccountNotUsed": "Nicht verwendet: Auf die Provision wird keine Mehrwertsteuer berechnet."
+      },
+      "buttons": {
+        "refreshCatalog": "Katalog aktualisieren"
+      },
+      "notices": {
+        "available": "Die Dienstleistung {{name}} ({{code}}) ist registriert und kann jetzt für Zahlungen ausgewählt werden.",
+        "inactive": "Die Dienstleistung {{name}} ({{code}}) ist als inaktiv registriert und wird den Kassierern nicht angeboten.",
+        "notListed": "Die Dienstleistung {{name}} ({{code}}) ist registriert, erscheint aber noch nicht im Zahlungskatalog. Aktualisieren Sie, um es erneut zu prüfen.",
+        "registeredRefreshFailed": "Die Dienstleistung {{name}} ({{code}}) ist registriert, aber der Katalog konnte nicht aktualisiert werden. Verwenden Sie Aktualisieren, um ihn zu laden."
+      },
+      "errors": {
+        "required": "Dieses Feld ist erforderlich",
+        "codePattern": "Verwenden Sie nur Buchstaben, Ziffern, Bindestriche und Unterstriche",
+        "decimal": "Geben Sie eine Zahl mit höchstens {{places}} Nachkommastellen ein",
+        "positive": "Geben Sie einen Wert größer als null ein",
+        "percentRange": "Geben Sie einen Prozentsatz zwischen 0 und 100 ein",
+        "validation": "Prüfen Sie die markierten Felder.",
+        "duplicateCode": "Eine Dienstleistung mit diesem Code ist bereits registriert.",
+        "currencyNotEnabled": "Diese Währung ist für die Organisation nicht aktiviert.",
+        "missingDenominations": "Für diese Währung sind keine aktiven Stückelungen konfiguriert. Konfigurieren Sie zuerst Stückelungen oder registrieren Sie die Dienstleistung als inaktiv.",
+        "missingCashPaymentType": "Es ist keine Barzahlungsart konfiguriert. Fügen Sie zuerst unter Zahlungsarten eine hinzu oder registrieren Sie die Dienstleistung als inaktiv.",
+        "precision": "Die feste Provision hat mehr Nachkommastellen, als die Währung zulässt.",
+        "referenceChanged": "Eine Währung oder ein Sachkonto wurde während der Registrierung geändert. Prüfen Sie die Auswahl und versuchen Sie es erneut.",
+        "glAccount": "Dieses Sachkonto kann keine Buchungen aus Dienstleistungszahlungen aufnehmen. Es muss ein aktives Detailkonto des richtigen Typs sein, manuelle Buchungen zulassen und sich vom Kassenkonto unterscheiden.",
+        "forbidden": "Sie haben keine Berechtigung, Dienstleistungen zu registrieren.",
+        "unsupported": "Die Registrierung von Dienstleistungen ist auf diesem Server nicht verfügbar. Aktualisieren Sie das Savings Plugin, um sie zu aktivieren.",
+        "uncertain": "Das Ergebnis der Registrierung konnte nicht bestätigt werden. Aktualisieren Sie den Katalog, um zu prüfen, ob die Dienstleistung registriert wurde, bevor Sie es erneut versuchen.",
+        "generic": "Die Dienstleistung konnte nicht registriert werden.",
+        "optionsLoad": "Währungen oder Sachkonten konnten nicht geladen werden."
+      }
     }
   },
   "creditOrigination": {
@@ -437,7 +569,9 @@
       "unauthorized": "Bitte melden Sie sich an, um den Status der Kreditvergabe anzuzeigen.",
       "forbidden": "Sie sind nicht berechtigt, diesen Status der Kreditvergabe anzuzeigen.",
       "notFound": "Der Kreditantrag oder die zugehörige Kreditvergabeseite wurde nicht gefunden.",
-      "generic": "Der Status der Kreditvergabe konnte nicht geladen werden. Bitte versuchen Sie es erneut."
+      "generic": "Der Status der Kreditvergabe konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
+      "invalid": "Der Server hat eine Vergabeübersicht geliefert, die nicht überprüft werden konnte.",
+      "network": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
     },
     "stages": {
       "ONBOARDING": "Onboarding",
@@ -459,7 +593,8 @@
       "FAILED": "Fehlgeschlagen",
       "CANCELLED": "Abgebrochen",
       "WITHDRAWN": "Zurückgezogen",
-      "WRITTEN_OFF": "Abgeschrieben"
+      "WRITTEN_OFF": "Abgeschrieben",
+      "UNKNOWN": "Unbekannter Status"
     },
     "fields": {
       "completedOn": "Abgeschlossen am",
@@ -470,8 +605,162 @@
       "transactionId": "Transaktions-ID",
       "amount": "Betrag",
       "loanStatus": "Kreditstatus",
-      "reason": "Grund"
-    }
+      "reason": "Grund",
+      "enteredOn": "Eingetreten am",
+      "evidenceReference": "Nachweisreferenz",
+      "evidenceSource": "Nachweisquelle",
+      "lastUpdatedOn": "Zuletzt aktualisiert",
+      "occurredOn": "Nachweisdatum"
+    },
+    "actions": {
+      "account": "Kontodetails",
+      "client": "Kundenprofil",
+      "documents": "Kreditdokumente",
+      "notes": "Notizen",
+      "readOnly": "Diese Übersicht ist schreibgeschützt. Der Stufenfortschritt wird von den Workflows erfasst, die für die jeweilige Stufe zuständig sind.",
+      "title": "Schnellaktionen"
+    },
+    "aging": {
+      "businessDate": "Geschäftsdatum",
+      "days": "{{days}} Kalendertage",
+      "noCurrent": "Alle Stufen sind als abgeschlossen gemeldet; es wird keine Verweildauer gemessen.",
+      "source": "Eintrittsnachweis",
+      "sources": {
+        "OTHER": "Andere erfasste Quelle",
+        "PRIOR_STAGE_COMPLETION": "Abschluss der vorherigen Stufe",
+        "PROSPECT_REGISTRATION": "Interessentenregistrierung",
+        "STAGE_EVENT": "Stufenereignis",
+        "STAGE_REOPENED": "Stufe wiedereröffnet"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "Nicht zutreffend",
+        "ON_TIME": "Im Zeitplan",
+        "STALLED": "Verzögert",
+        "UNKNOWN": "Verweildauer unbekannt"
+      },
+      "threshold": "Verzögert nach mehr als {{days}} Kalendertagen, gemessen bis zum Geschäftsdatum.",
+      "title": "Verweildauer in der aktuellen Stufe",
+      "unavailable": "Die Verweildauer ist auf diesem Server nicht verfügbar.",
+      "unknownDays": "Unbekannt",
+      "unknownNote": "Der Nachweis für den Stufeneintritt fehlt oder ist ungültig, daher kann die Verweildauer nicht bestimmt werden."
+    },
+    "dashboard": {
+      "description": "Aktive Kreditanträge in Ihrer Filialhierarchie nach aktueller Vergabestufe.",
+      "distribution": {
+        "description": "Interessenten (eindeutige Kunden) je aktueller Stufe, verzögerte Interessenten hervorgehoben.",
+        "eventsOnly": "Erfordert veröffentlichte Stufenereignisse; null kann bedeuten, dass keine Ereignisse veröffentlicht wurden.",
+        "prospects": "Interessenten",
+        "stalled": "Verzögert",
+        "summary": "{{prospects}} Interessenten · {{stalled}} verzögert",
+        "title": "Stufenverteilung",
+        "unknownAging": "{{count}} mit unbekannter Verweildauer"
+      },
+      "empty": "Keine aktiven Kreditanträge entsprechen diesen Filtern.",
+      "errors": {
+        "forbidden": "Sie haben keine Berechtigung, das Vergabe-Dashboard anzuzeigen.",
+        "generic": "Das Vergabe-Dashboard konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
+        "invalid": "Der Server hat eine Dashboard-Antwort geliefert, die nicht überprüft werden konnte.",
+        "network": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+        "unauthorized": "Bitte melden Sie sich an, um das Vergabe-Dashboard anzuzeigen.",
+        "unsupported": "Dieser Server stellt das Vergabe-Dashboard nicht bereit. Aktualisieren Sie das Savings-Plugin, um es zu aktivieren.",
+        "validation": "Der Server hat die ausgewählten Filter abgelehnt."
+      },
+      "filters": {
+        "allOffices": "Alle berechtigten Filialen",
+        "allProducts": "Alle Produkte",
+        "office": "Filiale",
+        "product": "Kreditprodukt",
+        "reset": "Filter zurücksetzen"
+      },
+      "kpis": {
+        "activeProspects": "Aktive Interessenten",
+        "applications": "{{count}} Anträge",
+        "progressRate": "Fortschrittsrate",
+        "progressRateNote": "Die fachliche Formel für diese Rate wurde noch nicht festgelegt.",
+        "prospectNote": "Interessenten sind eindeutige Kunden; ein Kunde kann mehrere Anträge haben.",
+        "scoring": "In parametrischer Bewertung",
+        "stalled": "Seit mehr als {{days}} Tagen verzögert",
+        "unknownAging": "{{count}} Anträge mit unbekannter Verweildauer werden nicht als pünktlich gezählt."
+      },
+      "loading": "Vergabe-Dashboard wird geladen...",
+      "scoringBreakdown": {
+        "title": "Aufschlüsselung der parametrischen Bewertung",
+        "unavailable": "Der Server liefert keine Summen je Bewertungskomponente. Öffnen Sie einen Antrag, um seine Bewertungskomponenten zu prüfen."
+      },
+      "stalled": {
+        "application": "Antrag",
+        "customer": "Kunde",
+        "days": "Tage in der Stufe",
+        "description": "Anträge, die seit mehr als {{days}} Kalendertagen in ihrer aktuellen Stufe sind, längste zuerst.",
+        "empty": "Für diese Filter sind keine Anträge verzögert.",
+        "noProspect": "Kein Interessentendatensatz",
+        "offsetLimit": "Nur die ersten {{max}} verzögerten Anträge können durchblättert werden. Schränken Sie die Filter ein, um die übrigen zu sehen.",
+        "openApplication": "Vergabestatus für Antrag {{id}} öffnen",
+        "prospect": "Interessent {{id}}",
+        "status": "Stufenstatus",
+        "title": "Verzögerte Anträge",
+        "unassigned": "Nicht zugewiesen"
+      },
+      "tab": "Kreditvergabe",
+      "title": "Vergabe-Dashboard"
+    },
+    "progress": {
+      "note": "Zählt nur Stufen, die der Server als abgeschlossen meldet. Dies ist nicht die Fortschrittsrate des Dashboards.",
+      "title": "Stufenabschluss",
+      "value": "{{completed}} von {{total}} Stufen abgeschlossen"
+    },
+    "refresh": "Aktualisieren",
+    "refreshing": "Wird aktualisiert",
+    "requirements": {
+      "blocking": "Diese müssen erfüllt sein, bevor die Stufe abgeschlossen werden kann.",
+      "noModel": "Der Server veröffentlicht für diese Stufe keine Anforderungen.",
+      "none": "Für diese Stufe werden keine offenen Pflichtanforderungen gemeldet.",
+      "title": "Offene Anforderungen"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "Kreditauskunftei",
+        "RPC": "RPC – Öffentliches Handelsregister",
+        "RUG": "RUG – Register für bewegliche Sicherheiten",
+        "SAT": "SAT – Steuerbehörde",
+        "SYNTAGE": "Syntage-Score"
+      },
+      "description": "SAT, Kreditauskunftei und Syntage-Score sind verpflichtend. RUG und RPC dienen der Information und blockieren den Fortschritt nicht.",
+      "missing": "Pflichtnachweis fehlt.",
+      "optional": "Optional",
+      "required": "Erforderlich",
+      "statuses": {
+        "COMPLETED": "Abgeschlossen",
+        "FAILED": "Fehlgeschlagen",
+        "IN_PROGRESS": "In Bearbeitung",
+        "PENDING": "Ausstehend",
+        "REJECTED": "Abgelehnt",
+        "UNAVAILABLE": "Kein Nachweis"
+      },
+      "title": "Parametrische Bewertung",
+      "unavailable": "Nachweise zu Bewertungskomponenten sind auf diesem Server nicht verfügbar.",
+      "unknownComponent": "Unbekannte Komponente"
+    },
+    "staff": {
+      "none": "Kein Kreditsachbearbeiter zugewiesen.",
+      "note": "Der diesem Antrag zugewiesene Fineract-Kreditsachbearbeiter.",
+      "title": "Verantwortliche Person",
+      "unavailable": "Die verantwortliche Person ist auf diesem Server nicht verfügbar."
+    },
+    "timeline": {
+      "completed": "{{stage}} abgeschlossen",
+      "empty": "Es wurden keine Stufenzeitpunkte erfasst.",
+      "entered": "{{stage}} begonnen",
+      "note": "Nur aus den Zeitstempeln dieser Übersicht erstellt. Dies ist kein vollständiger Aktivitätsverlauf.",
+      "title": "Erfasste Stufenzeitpunkte",
+      "updated": "{{stage}} aktualisiert"
+    },
+    "tracker": {
+      "label": "Vergabe-Workflow",
+      "viewing": "Ausgewählte Stufe"
+    },
+    "unavailable": "Nicht verfügbar",
+    "unknownStage": "Unbekannte Stufe"
   },
   "acquisition": {
     "title": "Akquisitionsstatus",
@@ -1161,6 +1450,10 @@
       "Home": "Heim"
     },
     "buttons": {
+      "Add sub-account": "Unterkonto hinzufügen",
+      "Add sub-office": "Unterfiliale hinzufügen",
+      "Expand": "Erweitern",
+      "Collapse": "Reduzieren",
       "Clone": "Klonen",
       "Finalize": "Abschließen",
       "New Operation": "Neuer Vorgang",
@@ -2546,6 +2839,19 @@
       "Session": "Sitzung"
     },
     "inputs": {
+      "Search by name or GL code": "Nach Name oder Hauptbuchcode suchen",
+      "Usage": "Verwendung",
+      "Header": "Sammelkonto",
+      "Detail": "Detailkonto",
+      "Header account": "Sammelkonto",
+      "Detail account": "Detailkonto",
+      "Not applicable": "Nicht zutreffend",
+      "Parent account": "Übergeordnetes Konto",
+      "Sub-accounts": "Unterkonten",
+      "Search by office name or external ID": "Nach Filialname oder externer ID suchen",
+      "Sub-offices": "Unterfilialen",
+      "Tree": "Baum",
+      "List": "Liste",
       "Breach Start Type": "Starttyp des Verstoßes",
       "Calculated Annual EIR": "Berechneter jährlicher Effektivzins (EIR)",
       "Daily Effective Rate": "Täglicher Effektivzins",
@@ -4647,7 +4953,11 @@
       "Head Office": "Hauptgeschäftsstelle",
       "Filter addresses": "Adressen filtern",
       "Last updated": "Zuletzt aktualisiert",
-      "Updated by": "Aktualisiert von"
+      "Updated by": "Aktualisiert von",
+      "Cash GL Account": "Sachkonto Kasse",
+      "Settlement GL Account": "Sachkonto Abrechnung",
+      "Commission GL Account": "Sachkonto Provision",
+      "Commission VAT GL Account": "Sachkonto Mehrwertsteuer auf Provision"
     },
     "links": {
       "Community": "Gemeinschaft",
@@ -4913,6 +5223,9 @@
       "Remove tenant": "Den Registry-Eintrag von {{identifier}} entfernen — seine Datenbank bleibt unberührt und es werden keine Mandantendaten gelöscht"
     },
     "text": {
+      "Manage offices description": "Filialen Ihrer Organisation und ihre Über- und Unterordnung.",
+      "Showing offices of total": "{{shown}} von {{total}} Filialen werden angezeigt",
+      "No offices match the search": "Keine Filialen entsprechen der Suche.",
       "Investment": {
         "title": "Anlageprodukte",
         "overview": "Übersicht & Buchhaltung",
@@ -4924,6 +5237,12 @@
       "No configured hours": "Keine Öffnungszeiten konfiguriert",
       "Enabled days need valid opening and closing times": "Für aktivierte Tage sind gültige Öffnungs- und Schließzeiten erforderlich.",
       "Saving changes": "Änderungen werden gespeichert…",
+      "Chart of accounts description": "Hauptbuchstruktur für Journalbuchungen, Produkte und Finanzberichte.",
+      "Count account": "{{count}} Konto",
+      "Count accounts": "{{count}} Konten",
+      "Showing accounts of total": "{{shown}} von {{total}} Konten werden angezeigt",
+      "Sub-account codes outside parent range": "Die Unterkontocodes {{codes}} liegen außerhalb des Bereichs {{parentCode}} des übergeordneten Kontos. Einheitliche Codes machen Berichte leichter lesbar.",
+      "No accounts match the filters": "Keine Konten entsprechen der aktuellen Suche und den Filtern.",
       "No valid saved coordinates": "Die Karte ist nicht verfügbar, da die gespeicherten Koordinaten fehlen oder ungültig sind.",
       "The transaction receipt could not be loaded. This may be due to:": "Der Transaktionsbeleg konnte nicht geladen werden. Mögliche Ursachen:",
       "Missing or incomplete report configuration": "Fehlende oder unvollständige Berichtskonfiguration",
@@ -4938,11 +5257,14 @@
       "Cash received cannot be less than the check amount": "Der erhaltene Bargeldbetrag darf nicht niedriger als der Scheckbetrag sein.",
       "No eligible cash payment types available": "Es sind keine zulässigen Barzahlungsarten verfügbar.",
       "No returned checks found": "Es wurden keine zurückgegebenen Schecks gefunden.",
+      "Only returned savings deposit checks can be paid here": "Hier können nur zurückgegebene Schecks aus Spareinlagen bezahlt werden.",
       "Quantity must be a whole number": "Die Anzahl muss eine ganze Zahl sein.",
       "Returned check details could not be loaded": "Die Details des zurückgegebenen Schecks konnten nicht geladen werden.",
       "Returned check options could not be loaded": "Die Optionen für zurückgegebene Schecks konnten nicht geladen werden.",
       "Returned check payment failed": "Die Zahlung für den zurückgegebenen Scheck ist fehlgeschlagen.",
       "Returned check search failed": "Die Suche nach zurückgegebenen Schecks ist fehlgeschlagen.",
+      "Returned check search is not available on the connected server": "Die Suche nach zurückgegebenen Schecks ist auf dem verbundenen Server nicht verfügbar.",
+      "Returned check search returned an unexpected response": "Die Suche nach zurückgegebenen Schecks hat eine unerwartete Antwort geliefert.",
       "Returned check settled successfully": "Der zurückgegebene Scheck wurde erfolgreich beglichen.",
       "Settle a returned check with a cash payment": "Einen zurückgegebenen Scheck per Barzahlung begleichen.",
       "You do not have permission to settle returned checks": "Sie sind nicht berechtigt, zurückgegebene Schecks zu begleichen.",
@@ -6518,6 +6840,32 @@
         "RECURRINGDEPOSITACCOUNT": "Sparplankonto",
         "ACCOUNTTRANSFER": "Kontoübertragung",
         "SSBENEFICIARYTPT": "Self-Service-Begünstigte TPT"
+      },
+      "fields": {
+        "name": "Name",
+        "externalId": "Externe ID",
+        "openingDate": "Eröffnungsdatum",
+        "parentId": "ID der übergeordneten Filiale",
+        "locale": "Gebietsschema",
+        "dateFormat": "Datumsformat",
+        "description": "Beschreibung",
+        "active": "Aktiv",
+        "officeId": "Filiale",
+        "productId": "Produkt",
+        "amount": "Betrag",
+        "principal": "Darlehenskapital",
+        "currencyCode": "Währung",
+        "transactionDate": "Transaktionsdatum",
+        "submittedOnDate": "Eingereicht am",
+        "numberOfRepayments": "Anzahl der Rückzahlungen",
+        "repaymentEvery": "Rückzahlungsintervall",
+        "interestRatePerPeriod": "Zinssatz"
+      },
+      "statuses": {
+        "Processed": "Verarbeitet",
+        "Pending": "Ausstehend",
+        "Rejected": "Abgelehnt",
+        "Failed": "Fehlgeschlagen"
       }
     },
     "cbild": {
@@ -7469,17 +7817,17 @@
       "baseTeller": "Basiskasse"
     },
     "views": {
-      "closing": "Schließung der Registrierkasse",
+      "closing": "Kassenschluss",
       "global": "Globale Bargeldzählung",
       "deposit-in-transit": "Bankeinzahlung im Transit",
       "bank-deposit": "Bankeinzahlung",
-      "history": "Transaktionsverlauf",
+      "history": "Verlauf der Bargeldvorgänge",
       "holdings": "Kassenbestand"
     },
     "actions": {
       "addDenomination": "Stückelung hinzufügen",
       "confirmDeposit": "Bestätigen Sie die Einzahlung",
-      "finalizeClosing": "Abschluss abschließen",
+      "finalizeClosing": "Kassenschluss bestätigen",
       "load": "Laden",
       "printReceipt": "Beleg drucken",
       "removeDenomination": "Stückelung entfernen",
@@ -7518,11 +7866,11 @@
       "outflows": "Abflüsse",
       "physicalAssets": "Physische Vermögenswerte",
       "physicalCash": "Physisches Bargeld",
-      "previousSettlements": "Frühere Abrechnungen",
+      "previousSettlements": "Frühere Kassenabrechnungen",
       "quantity": "Menge",
       "reference": "Referenz",
       "search": "Beschreibung oder Referenz",
-      "settlementsDeposits": "Abrechnungen und Einlagen",
+      "settlementsDeposits": "Kassenabrechnungen und Einzahlungen",
       "status": "Status",
       "teller": "Kassierer",
       "toDate": "Bis Datum",
@@ -7565,8 +7913,21 @@
       "BANK_DEPOSIT": "Bankeinzahlung"
     },
     "closing": {
-      "confirmTitle": "Bestätigen Sie den endgültigen Abschluss der Registrierkasse",
-      "confirmText": "{{cashier}} für {{date}} in {{currency}} abschließen? Erwartet: {{expected}}; Bargeld: {{cash}}; prüft: {{checks}}; Differenzvorschau: {{difference}}. Die Autorisierung erfolgt durch den angemeldeten Hauptkassierer."
+      "confirmTitle": "Endgültigen Kassenschluss bestätigen",
+      "confirmText": "{{cashier}} für {{date}} in {{currency}} abschließen? Erwartet: {{expected}}; Bargeld: {{cash}}; Schecks: {{checks}}; Differenzvorschau: {{difference}}. Die Autorisierung erfolgt durch den angemeldeten Hauptkassierer.",
+      "registerStatus": {
+        "NOT_OPENED": "Nicht geöffnet",
+        "OPEN": "Geöffnet",
+        "COMPLETED": "Geschlossen",
+        "UNAVAILABLE": "Status nicht verfügbar"
+      },
+      "notOpened": "Diese Kasse wurde nicht geöffnet. Öffnen Sie die Kasse vor dem Abschluss.",
+      "closed": "Diese Kasse wurde für das gewählte Geschäftsdatum bereits geschlossen.",
+      "contextChanged": "Die Kasse oder Finanzlage hat sich geändert. Prüfen Sie den aktualisierten Kontext vor dem Abschluss.",
+      "unresolved": "Das Abschlussergebnis ist ungeklärt. Lassen Sie diese Anfrage unverändert und prüfen Sie ihren Status vor einem weiteren Abschluss.",
+      "statusUnavailable": "Der Kassenstatus konnte nicht geprüft werden. Laden Sie den Kontext erneut.",
+      "refreshFailed": "Der bestätigte Beleg bleibt erhalten, aber die Statusaktualisierung ist fehlgeschlagen. Prüfen Sie den Status erneut.",
+      "checkStatus": "Abschlussstatus prüfen"
     },
     "operation": {
       "confirmText": "Diese letzte Einzahlung für {{cashier}} am {{date}} in {{currency}} buchen? Bargeld: {{cash}}; Schecks: {{checks}}."
@@ -9213,7 +9574,218 @@
       "ACCOUNTING_3": "Periodenbasiert",
       "CREATE_DRAFT": "Tarifentwurf erstellen",
       "UPDATE_DRAFT": "Tarifentwurf aktualisieren",
-      "PUBLISH": "Konfiguration der Veröffentlichungsrate"
+      "PUBLISH": "Konfiguration der Veröffentlichungsrate",
+      "COMPLETE_GROSS_PROJECTION": "Vollständige Bruttoprojektion",
+      "PARTIAL_PROJECTION": "Teilprojektion",
+      "CALCULATION_BLOCKED": "Berechnung blockiert",
+      "QUOTE_ONLY": "Nur Angebot",
+      "NOT_CHECKED_QUOTE_ONLY": "Mittel nicht geprüft (nur Angebot)",
+      "VERIFICATION_UNAVAILABLE_QUOTE_PRESERVED": "Mittelprüfung nicht verfügbar; Angebot beibehalten",
+      "PROJECTED_NO_TRANSFER": "Projiziert — keine Überweisung",
+      "PROJECTED_NO_SETTLEMENT": "Projiziert — keine Abwicklung",
+      "NO_PUBLISHED_RATE_AT_REQUESTED_INSTANT": "Für das angefragte Datum ist kein Zinssatz veröffentlicht.",
+      "PUBLISHED_RATE_POLICY_REVISION_DIFFERS_FROM_CURRENT_POLICY": "Der veröffentlichte Zinssatz wurde für eine andere Richtlinienrevision genehmigt.",
+      "NO_APPLICABLE_PUBLISHED_RATE": "Für diesen Betrag und diese Laufzeit gilt kein veröffentlichter Zinssatz.",
+      "PUBLISHED_RATE_SNAPSHOT_INCOMPATIBLE_WITH_REQUEST": "Der Snapshot des veröffentlichten Zinssatzes ist mit dieser Anfrage nicht kompatibel.",
+      "FUTURE_RENEWAL_RATE_NOT_EXPLICITLY_PUBLISHED": "Künftiger Zinssatz nicht verfügbar: Für diese Verlängerung ist kein Zinssatz ausdrücklich veröffentlicht.",
+      "RENEWAL_PRINCIPAL_OUTSIDE_PRODUCT_LIMITS_OR_PRECISION": "Das Kapital der Verlängerung liegt außerhalb der Produktgrenzen oder -genauigkeit.",
+      "TENANT_ROUNDING_CHANGED_DURING_PROJECTION_RETRY": "Die Rundung des Mandanten hat sich während der Projektion geändert. Versuchen Sie es erneut.",
+      "START_DATE_MIDNIGHT_AMBIGUOUS_OR_NONEXISTENT": "Mitternacht des Startdatums ist in der Zeitzone des Mandanten mehrdeutig oder existiert nicht.",
+      "RENEWAL_MIDNIGHT_AMBIGUOUS_OR_NONEXISTENT": "Mitternacht eines Verlängerungsdatums ist in der Zeitzone des Mandanten mehrdeutig oder existiert nicht.",
+      "NATIVE_INTEREST_CALCULATION_TYPE_MISSING_OR_UNSUPPORTED": "Die native Zinsberechnungsart fehlt oder wird nicht unterstützt.",
+      "NATIVE_DAY_COUNT_MISSING_OR_UNSUPPORTED": "Die native Tageszählbasis fehlt oder wird nicht unterstützt.",
+      "NATIVE_DAILY_COMPOUNDING_USES_FLOATING_POINT": "Die native tägliche Kapitalisierung verwendet Gleitkommaarithmetik und ist blockiert.",
+      "NATIVE_COMPOUNDING_PERIOD_MISSING_OR_UNVERIFIED": "Der native Kapitalisierungszeitraum fehlt oder ist nicht geprüft.",
+      "NATIVE_POSTING_PERIOD_MISSING_OR_UNVERIFIED": "Der native Buchungszeitraum fehlt oder ist nicht geprüft.",
+      "NATIVE_FINANCIAL_YEAR_CONVENTION_MISSING_OR_INVALID": "Die native Geschäftsjahreskonvention fehlt oder ist ungültig.",
+      "NATIVE_ANNUAL_FEBRUARY_BOUNDARY_UNVERIFIED": "Die native jährliche Kapitalisierung über Februargrenzen ist nicht geprüft.",
+      "NATIVE_POSTING_DATE_CONVENTION_MISSING": "Die native Buchungsdatumskonvention fehlt.",
+      "NATIVE_TENANT_ROUNDING_UNINITIALIZED": "Die Rundung des Mandanten ist nicht initialisiert.",
+      "NATIVE_MINIMUM_INTEREST_BALANCE_INVALID": "Der native Mindestsaldo für Zinsen ist ungültig.",
+      "MONTHLY_PAYOUT_REQUIRES_MATCHING_NATIVE_MONTHLY_COMPOUNDING_AND_POSTING": "Monatliche Auszahlung erfordert native monatliche Kapitalisierung und Buchung.",
+      "NON_BINDING_ESTIMATE_NOT_A_CONTRACTUAL_RATE_OR_SETTLEMENT_COMMITMENT": "Unverbindliche Schätzung: kein vertraglicher Zinssatz und keine Abwicklungszusage.",
+      "PUBLISHED_RATE_SCHEDULE_SNAPSHOT_MAY_CHANGE": "Der veröffentlichte Zinsplan kann sich ändern.",
+      "DATES_UNADJUSTED_FOR_WEEKENDS_AND_HOLIDAYS": "Daten sind nicht an Wochenenden oder Feiertage angepasst.",
+      "AVAILABLE_FUNDS_VERIFICATION_UNAVAILABLE": "Die Prüfung verfügbarer Mittel ist nicht verfügbar.",
+      "NON_BINDING_GROSS_ESTIMATE": "Unverbindliche Bruttoschätzung.",
+      "NO_FINANCIAL_EXECUTION": "Keine Finanzausführung.",
+      "NO_CUSTOMER_ASSOCIATION": "Angebote werden nicht mit Kunden verknüpft.",
+      "FUNDS_VERIFICATION_UNAVAILABLE": "Die Mittelprüfung ist nicht verfügbar.",
+      "DAILY_COMPOUNDING_BLOCKED_FLOATING_POINT": "Die tägliche Kapitalisierung ist blockiert (Gleitkommaarithmetik).",
+      "QUARTERLY_AND_BIANNUAL_CONVENTIONS_UNVERIFIED": "Vierteljährliche und halbjährliche Konventionen sind nicht geprüft.",
+      "RENEWALS_REQUIRE_EXPLICIT_FUTURE_PUBLISHED_PRICING": "Verlängerungen erfordern ausdrücklich veröffentlichte künftige Zinssätze.",
+      "HISTORY_SCOPED_TO_AUTHENTICATED_ACTOR": "Der Verlauf ist auf von Ihrem Benutzer erstellte Angebote beschränkt."
+    },
+    "simulator": {
+      "title": "Anlagesimulator",
+      "open": "Anlage simulieren",
+      "subtitle": "Schätzen Sie die möglichen Bruttoerträge von Schuldschein- und CEDE-Anlagen.",
+      "flags": "Merkmale der Schätzung",
+      "grossEstimate": "Bruttoschätzung",
+      "taxesNotIncluded": "Steuern nicht enthalten",
+      "nonBinding": "Unverbindliche Schätzung",
+      "customerContext": "Kundenkontext",
+      "notLinked": "Angebote werden nicht mit dem Kundendatensatz verknüpft.",
+      "customerUnverified": "Der Kundenkontext konnte nicht überprüft werden. Kontoinformationen sind ausgeblendet; eine reine Angebotssimulation bleibt möglich.",
+      "quoteOnlyMode": "Nur-Angebot-Modus: Es ist kein Kunde ausgewählt, daher wird kein Kontostand angezeigt.",
+      "forbidden": "Sie haben keine Berechtigung, den Anlagesimulator zu verwenden.",
+      "createForbidden": "Sie können Produkte ansehen, haben aber keine Berechtigung, Simulationen zu erstellen.",
+      "unavailableTitle": "Simulation nicht verfügbar",
+      "unavailable": "Nicht verfügbar",
+      "steps": {
+        "product": "Produkt auswählen",
+        "amount": "Anlagebetrag",
+        "term": "Anlagelaufzeit",
+        "options": "Anlageoptionen",
+        "results": "Simulationsergebnisse"
+      },
+      "productHint": "Nur Produkte mit validierter Anlagerichtlinie, gültigem veröffentlichtem Zinssatz und verfügbarem Simulationsdienst können simuliert werden.",
+      "noEligibleProducts": "Keine geeigneten Produkte",
+      "noEligibleProductsHint": "Kein Anlageprodukt ist für die Simulation konfiguriert. Konfigurieren Sie zuerst eine validierte Richtlinie und veröffentlichen Sie einen gültigen Zinssatz.",
+      "hiddenUnconfigured": "{{count}} native Festgeldprodukte ohne Anlagerichtlinie werden nicht angezeigt.",
+      "productNotConfigured": "Das ausgewählte Produkt hat keine gültige Anlagerichtlinie mehr.",
+      "facts": {
+        "configuration": "Konfiguration",
+        "rate": "Veröffentlichter Zinssatz",
+        "simulation": "Simulation",
+        "available": "Verfügbar"
+      },
+      "reasons": {
+        "configurationUnavailable": "Die Anlagekonfiguration konnte nicht geladen werden.",
+        "policyMissing": "Es ist keine Anlagerichtlinie konfiguriert.",
+        "policyInvalid": "Die Anlagerichtlinie besteht die Validierung gegen das native Produkt nicht.",
+        "rateUnknown": "Die Verfügbarkeit eines veröffentlichten Zinssatzes konnte nicht überprüft werden.",
+        "noEffectiveRate": "Kein gültiger veröffentlichter Zinssatz",
+        "simulationUnavailable": "Der Simulationsdienst ist nicht verfügbar.",
+        "simulationForbidden": "Eine Simulationsberechtigung ist erforderlich."
+      },
+      "selectProductFirst": "Wählen Sie zuerst ein geeignetes Produkt aus.",
+      "amountLabel": "Anlagebetrag ({{currency}})",
+      "amountLimits": "Minimum: {{minimum}} · Maximum: {{maximum}}",
+      "amountErrors": {
+        "required": "Geben Sie den Anlagebetrag ein.",
+        "format": "Geben Sie einen positiven exakten Betrag mit höchstens {{digits}} Dezimalstellen und ohne Trennzeichen ein.",
+        "multiple": "Der Betrag muss ein Vielfaches von {{multiple}} sein.",
+        "belowMinimum": "Der Betrag liegt unter dem Produktminimum von {{minimum}}.",
+        "aboveMaximum": "Der Betrag übersteigt das Produktmaximum von {{maximum}}."
+      },
+      "enterAmountFirst": "Geben Sie zuerst einen gültigen Anlagebetrag ein.",
+      "termLabel": "Anlagelaufzeit (Tage)",
+      "days": "{{days}} Tage",
+      "termRules": "{{minimum}}–{{maximum}} Tage, in Schritten von {{step}} Tagen",
+      "termError": "Wählen Sie eine Laufzeit zwischen {{minimum}} und {{maximum}} Tagen in Schritten von {{step}} Tagen.",
+      "termRange": "{{minimum}}–{{maximum}} Tage",
+      "termErrorRange": "Wählen Sie eine Laufzeit zwischen {{minimum}} und {{maximum}} Tagen.",
+      "startDate": "Startdatum des Angebots",
+      "startDateHint": "Vom Backend gelieferter Geschäftstag des Mandanten.",
+      "startDateUnavailable": "Der Geschäftstag des Mandanten konnte für dieses Produkt nicht geladen werden, daher kann die Simulation nicht starten.",
+      "startDateForbidden": "Zum Laden des Geschäftstags des Mandanten ist eine Leseberechtigung für Zinssätze erforderlich.",
+      "ratePreview": "Vorschau des konfigurierten Zinssatzes",
+      "ratePreviewHint": "Reine Konfigurationsabfrage. Maßgeblicher Zinssatz und Ertrag stammen aus der Simulation.",
+      "ratePreviewLoading": "Konfigurierter Zinssatz wird geprüft…",
+      "chooseTermFirst": "Wählen Sie zuerst eine gültige Anlagelaufzeit.",
+      "options": {
+        "policyFixed": "Zinsbehandlung und Kapitalisierung sind durch die Produktrichtlinie festgelegt; die Simulation verwendet die konfigurierten Werte.",
+        "automaticReinvestment": "Automatische Wiederanlage",
+        "cycles": "Anzahl der Wiederanlagezyklen",
+        "cyclesHint": "Bis zu {{maximum}} Wiederanlagezyklen für diese Laufzeit.",
+        "cyclesError": "Wählen Sie zwischen 1 und {{maximum}} Zyklen.",
+        "cyclesValue": "{{count}} Wiederanlagezyklen",
+        "noReinvestment": "Keine Wiederanlage",
+        "reinvestmentDisabled": "Die automatische Wiederanlage ist für dieses Produkt nicht aktiviert.",
+        "reinvestmentNotAllowed": "Die Produktrichtlinie oder der Projektionshorizont erlaubt für diese Laufzeit keine Wiederanlage.",
+        "futureRates": "Jede Verlängerung wird nur mit einem ausdrücklich für ihr künftiges Startdatum veröffentlichten Zinssatz bewertet. Künftige Zinssätze sind nicht garantiert, und es wird keine Wiederanlage ausgeführt."
+      },
+      "summaryTitle": "Szenarioübersicht",
+      "fundingMode": "Finanzierungsmodus",
+      "quoteOnly": "Nur Angebot: Die Finanzierungsfähigkeit ist nicht geprüft, und Mittel werden weder reserviert noch belastet.",
+      "notReady": "Schließen Sie die vorherigen Schritte ab, um die Simulation zu aktivieren.",
+      "incomplete": "Schließen Sie vor der Simulation die vorherigen Schritte ab.",
+      "simulate": "Simulieren",
+      "simulateWithoutFunds": "Ohne Mittel simulieren",
+      "generateQuote": "Nur Angebot erstellen",
+      "calculating": "Simulation wird berechnet…",
+      "complete": "Simulation abgeschlossen.",
+      "confirmResult": "Ergebnis bestätigen",
+      "tryAgain": "Erneut versuchen",
+      "uncertain": "Das Ergebnis konnte nicht bestätigt werden. Beim Bestätigen wird dieselbe Anfrage mit demselben Schlüssel erneut gesendet; das Backend liefert das gespeicherte Angebot, statt ein Duplikat anzulegen.",
+      "contextMismatch": "Die Antwort entsprach nicht dem angefragten Produkt, Betrag oder der Laufzeit und wurde verworfen.",
+      "errors": {
+        "invalidRequest": "Die Simulationsanfrage wurde als ungültig abgelehnt. Prüfen Sie die Details und die Produktregeln.",
+        "notFound": "Produkt, Richtlinie oder Simulation wurde nicht gefunden, oder der Simulationsdienst ist nicht installiert.",
+        "conflict": "Der Anfrageschlüssel wurde bereits mit anderen Eingaben verwendet. Simulieren Sie erneut, um ein neues Angebot zu erstellen.",
+        "unsupportedScenario": "Dieses Szenario wird für die Simulation nicht unterstützt oder ist ungültig."
+      },
+      "generateAnother": "Weitere Simulation erstellen",
+      "resultsTitle": "Anlageprojektion",
+      "storedTitle": "Gespeichertes Angebot",
+      "storedNote": "Genau so angezeigt, wie ursprünglich berechnet. Es wird nicht mit aktuellen Zinssätzen neu berechnet.",
+      "disclaimer": "Diese Simulation ist nur eine Schätzung der Bruttoerträge. Endgültige Steuern, Gebühren, anwendbare Zinssätze und Vertragsbedingungen können den erhaltenen Betrag beeinflussen.",
+      "noExecution": "Es wird kein Konto eröffnet, es werden keine Mittel reserviert oder überwiesen und keine Zinsen gebucht.",
+      "partial": "Teilprojektion: Einige Zyklen konnten nicht bewertet werden, daher sind keine Summen verfügbar.",
+      "blocked": "Berechnung blockiert: Es sind keine projizierten Werte verfügbar. Prüfen Sie die unten aufgeführten Blocker.",
+      "principal": "Anlagekapital",
+      "annualRate": "Jährlicher Zinssatz",
+      "term": "Anlagelaufzeit",
+      "grossInterest": "Geschätzte Bruttozinsen",
+      "maturityValue": "Projizierter Fälligkeitswert",
+      "maturityDate": "Projiziertes Fälligkeitsdatum",
+      "simulationId": "Simulations-ID",
+      "notStored": "Nicht gespeichert",
+      "calculatedAt": "Berechnet am (UTC)",
+      "businessDate": "Geschäftstag",
+      "calculationStatus": "Berechnungsstatus",
+      "calculationVersion": "Berechnungsversion",
+      "fundsReserved": "Mittel reserviert",
+      "notes": "Simulationshinweise",
+      "restrictions": "Einschränkungen der Simulation",
+      "reinvestmentSchedule": "Wiederanlageplan",
+      "cycle": "Zyklus",
+      "cycleTitle": "Zyklus {{number}}",
+      "openingPrincipal": "Anfangskapital",
+      "capitalized": "Kapitalisierte Zinsen",
+      "closingValue": "Projizierter Endwert",
+      "futureRateUnavailable": "Künftiger Zinssatz nicht verfügbar",
+      "paymentSchedule": "Zahlungsplan",
+      "payment": "Zahlung",
+      "paymentDate": "Erwartetes Zahlungsdatum",
+      "interestPayout": "Zinsauszahlung",
+      "principalReturned": "Zurückgezahltes Kapital",
+      "accrualSchedule": "Zinsabgrenzungszeiträume",
+      "endDateExclusive": "Enddatum (exklusiv)",
+      "postingDate": "Projiziertes Buchungsdatum",
+      "history": {
+        "title": "Ihre letzten Angebote",
+        "hint": "Von Ihrem Benutzer erstellte gespeicherte Angebote. Sie sind nicht mit Kunden verknüpft und werden genau wie berechnet angezeigt.",
+        "empty": "Noch keine gespeicherten Angebote.",
+        "view": "Angebot {{id}} anzeigen",
+        "loadMore": "Mehr laden",
+        "close": "Angebot schließen"
+      },
+      "funding": {
+        "title": "Finanzierungskontext des Kunden",
+        "mainAccount": "Hauptkonto",
+        "accountBalance": "Kontostand",
+        "availableBalance": "Verfügbarer Saldo (abzüglich Sperren)",
+        "availableHint": "Der native verfügbare Saldo ist der Kontostand abzüglich Sperren. Er ist kein geprüfter, zur Anlage verfügbarer Betrag.",
+        "accountBalanceHint": "Nur Kontostand. Sperren und Einschränkungen sind nicht berücksichtigt.",
+        "retrieval": "Abrufstatus",
+        "retrieved": "Abgerufen; Kundeneigentum geprüft",
+        "loading": "Hauptkonto wird geladen…",
+        "noMainAccount": "Mit diesem Kunden ist kein Hauptkonto verknüpft.",
+        "balanceUnavailable": "Der Kontostand konnte nicht überprüft werden.",
+        "permissionDenied": "Sie haben keine Berechtigung, den Hauptkontostand dieses Kunden anzuzeigen.",
+        "ownershipFailed": "Die Kontoinhaberschaft konnte nicht überprüft werden, daher werden keine Kontoinformationen angezeigt.",
+        "inactive": "Das Hauptkonto ist nicht aktiv.",
+        "currencyMismatch": "Die Kontowährung unterscheidet sich von der Produktwährung, daher ist der Saldo nicht vergleichbar.",
+        "notAssessed": "Geben Sie einen gültigen Betrag ein, um ihn mit dem Kontostand zu vergleichen.",
+        "proposed": "Vorgeschlagene Anlage",
+        "insufficient": "Unzureichende Mittel",
+        "insufficientHint": "Der Saldo des ausgewählten Kontos ist niedriger als der vorgeschlagene Anlagebetrag.",
+        "withoutFunds": "Die Simulation ist auch ohne ausreichende Mittel möglich.",
+        "covered": "Der Saldo deckt den vorgeschlagenen Betrag, aber die Finanzierungsfähigkeit ist nicht geprüft. Mindestsalden, Einschränkungen und künftige Sperren werden nicht bewertet.",
+        "quoteOnly": "Alle Simulationen sind reine Angebote. Die Finanzierungsfähigkeit ist nicht geprüft, und Mittel werden nie reserviert oder belastet."
+      }
     }
   },
   "loanDocuments": {
@@ -9439,7 +10011,25 @@
     "pageMatches": "{{count}} Treffer auf dieser Seite (Serverseite {{start}}–{{end}} von {{total}})",
     "currencyLoading": "Währungen werden geladen…",
     "currencyUnavailable": "Währungen nicht verfügbar. Unterstützte Währungen erneut laden.",
-    "rejectionCanceled": "Auswahl oder Berechtigungen geändert. Keine Ablehnung ausgeführt."
+    "rejectionCanceled": "Auswahl oder Berechtigungen geändert. Keine Ablehnung ausgeführt.",
+    "location": "Standort",
+    "reset": "Zurücksetzen",
+    "overdueCount": "{{count}} warten seit über 10 Tagen",
+    "overdue": "Überfällig",
+    "queued": "Zur Prüferfreigabe vorgemerkt",
+    "queuedCount": "{{count}} zur Prüferfreigabe vorgemerkt",
+    "readyToDisburse": "Bereit zur Auszahlung · Kontoprüfung erforderlich",
+    "notSubmitted": "Nicht gesendet",
+    "permissionChanged": "Die Berechtigung hat sich geändert. Prüfen Sie den Zugriff und aktualisieren Sie.",
+    "applicationChanged": "Kontodaten oder Status haben sich geändert. Aktualisieren und prüfen Sie den Kredit.",
+    "commandDateInvalid": "Ungültiges Befehls- oder Antragsdatum. Prüfen Sie das Antragsdatum und das aktuelle Geschäftsdatum.",
+    "multiDisbursementReview": "Kredit mit mehreren Auszahlungen. Verwenden Sie die Einzelgenehmigung.",
+    "topUpReview": "Aufstockungskredit. Verwenden Sie die Einzelgenehmigung.",
+    "floatingRateReview": "Kredit mit variablem Zinssatz. Verwenden Sie die Einzelgenehmigung.",
+    "discountedReview": "Abgezinster Kredit. Verwenden Sie die Einzelgenehmigung.",
+    "approvalDataChanged": "Genehmigungsbetrag, Währung oder Kontodaten fehlen oder haben sich geändert. Öffnen Sie den Kredit zur Prüfung.",
+    "approvalDateInvalid": "Die Genehmigung liegt nach der geplanten Auszahlung. Prüfen Sie die Kreditdaten.",
+    "preflightUnavailable": "Kreditdaten oder Genehmigungsvorlage konnten nicht geprüft werden. Aktualisieren und prüfen Sie vor einem erneuten Versuch."
   },
   "clientApproval": {
     "actions": "Aktionen",
@@ -9557,5 +10147,535 @@
     "unknownClient": "Kunde oder Gruppe nicht verfügbar",
     "unknownOffice": "Filiale nicht verfügbar",
     "viewLoan": "Darlehen {{account}} ansehen"
+  },
+  "massRejection": {
+    "description": "Mehrere Anträge mit einem Grund und Datum ablehnen.",
+    "onlyRejectable": "Nur ablehnbare Anträge anzeigen",
+    "active": "Bereits aktiv",
+    "rejected": "Bereits abgelehnt",
+    "approved": "Zuerst Genehmigung zurücknehmen",
+    "panel": "Ablehnung bestätigen",
+    "rejectCount": "{{count}} Anträge ablehnen",
+    "total": "Beantragter Gesamtbetrag",
+    "remove": "Antrag entfernen",
+    "empty": "Wählen Sie geeignete Anträge zur Ablehnung aus.",
+    "search": "Kunden oder Antrag suchen",
+    "documentation": "Unvollständige Unterlagen",
+    "custom": "Anderer Grund",
+    "describeReason": "Ablehnungsgrund beschreiben",
+    "officerNote": "Notiz für den Kreditsachbearbeiter (optional)",
+    "reasonRequired": "Wählen Sie einen Ablehnungsgrund.",
+    "noteLimit": "{{count}} / 1.000 Zeichen einschließlich Grund",
+    "noteTooLong": "Grund und Notiz dürfen zusammen höchstens 1.000 Zeichen enthalten.",
+    "warning": "Die Ablehnung dieser Anträge hat Folgen. Kunden müssen möglicherweise neue Anträge stellen.",
+    "eligibleCount": "{{count}} von {{total}} Anträgen können abgelehnt werden",
+    "countUnavailable": "Anzahl geeigneter Anträge nicht verfügbar",
+    "batchCounts": "{{succeeded}} bestätigt · {{failed}} fehlgeschlagen · {{uncertain}} unklar · {{queued}} zur Genehmigung",
+    "previousAttempt": "Der vorherige Befehl muss geprüft werden. Prüfen Sie das Konto vor einem weiteren Versuch.",
+    "queued": "Wartet auf Prüfergenehmigung",
+    "invalidDate": "Geben Sie ein gültiges Datum bis zum Geschäftsdatum ein.",
+    "beforeSubmission": "Das Ablehnungsdatum darf nicht vor dem Einreichungsdatum eines ausgewählten Antrags liegen.",
+    "changed": "Der Antrag wurde geändert. Prüfen Sie den aktuellen Status.",
+    "permission": "Die Berechtigung zur Kreditablehnung ist erforderlich.",
+    "preflight": "Der Antrag konnte nicht geprüft werden. Kein Befehl wurde gesendet.",
+    "readback": "Ergebnis oder gespeicherte Notiz konnten nicht bestätigt werden. Konto prüfen; nicht erneut senden.",
+    "backendValidation": "Fineract hat den Befehl abgelehnt. Prüfen Sie Konto sowie Datums-, Übertragungs- und Geschäftsregeln.",
+    "ineligible": "Dieser Status oder dieses Produkt kann hier nicht abgelehnt werden.",
+    "businessDate": "Geschäftsdatum",
+    "reasonPrefix": "Ablehnungsgrund",
+    "notePrefix": "Notiz",
+    "rejectOne": "1 Antrag ablehnen",
+    "searchScope": "Die Textsuche gilt nur für diese Seite. Wählen Sie einen Kundenvorschlag für alle zugehörigen Anträge; Datums- und Produktfilter gelten für alle Ergebnisse.",
+    "pendingScope": "Die Seitennavigation zählt ausstehende Anträge. Die Produkteignung wird auf jeder Seite geprüft."
+  },
+  "commercialPipeline": {
+    "tab": "Vertriebsübersicht",
+    "title": "Prozessverfolgung",
+    "description": "Verfolgen Sie Interessenten von der Registrierung bis zur Auszahlung.",
+    "refresh": "Aktualisieren",
+    "forbidden": "Sie haben keine Berechtigung zum Lesen von Interessenten.",
+    "inProgress": "Interessenten in Bearbeitung",
+    "onTime": "Im Zeitrahmen · 1–5 Tage",
+    "atRisk": "Gefährdet · 6–10 Tage",
+    "overdue": "Überfällig · mehr als 10 Tage",
+    "average": "Durchschnittliche Zeit bis zur Auszahlung",
+    "unavailable": "Nicht verfügbar",
+    "rule": "Verletzt die 10-Tage-Geschäftsregel",
+    "metricGap": "Anzahlen, Wartezeiten und Durchschnitte abgeschlossener Vorgänge erfordern bestätigte Antragsverknüpfungen, Status und Eintrittsdaten.",
+    "search": "Nach Referenz oder Interessent suchen",
+    "executive": "Vertriebsmitarbeiter",
+    "branch": "Filiale",
+    "all": "Alle",
+    "aging": "Wartezeit der Phase",
+    "filterGap": "Mitarbeiter- und Wartezeitfilter sind nicht verfügbar: Zuordnung und Phasenbeginn fehlen.",
+    "scope": "Geladene Interessenten: {{loaded}} · Treffer: {{total}}",
+    "sortGap": "Nach Interessenten-ID sortiert. Wartezeitsortierung nicht verfügbar.",
+    "loading": "Interessenten werden geladen…",
+    "error": "Interessenten konnten nicht geladen werden. Bitte erneut versuchen.",
+    "retry": "Erneut versuchen",
+    "empty": "Keine Interessenten entsprechen dieser Suche.",
+    "matrix": "Achtstufiger Vertriebsprozess",
+    "prospect": "Interessent",
+    "reportedStage": "Gemeldete Phase",
+    "durationUnknown": "Dauer nicht verfügbar",
+    "legend": "Schwellenwerte in Kalendertagen",
+    "stageGap": "? = Unbekannter Status. Interessentenereignisse können ohne bestätigte Antragsverknüpfung keinen Kreditphasen zugeordnet werden.",
+    "traceability": "Nachverfolgbarkeit",
+    "viewFile": "Akte ansehen",
+    "snapshotGap": "Zusammenfassung der zuletzt gemeldeten Phasen. Vollständiger Ereignisverlauf nicht verfügbar.",
+    "registration": "Registrierungsstatus",
+    "lastCompleted": "Zuletzt als abgeschlossen gemeldete Phase",
+    "stopped": "Gemeldete angehaltene Phase",
+    "notes": "Kundennotizen öffnen",
+    "selectProspect": "Wählen Sie einen Interessenten, um seine Phasen zu sehen.",
+    "actionGap": "Benachrichtigungen, Dokumentenanforderungen und Eskalationen sind nicht verfügbar. Notizen öffnen sich im bestehenden autorisierten Ablauf.",
+    "attention": "Handlungsbedarf",
+    "attentionScope": "Nur gemeldete angehaltene Phasen dieser Seite. Schweregrad, fehlende Anforderungen und Wartezeiten nicht verfügbar.",
+    "view": "Ansehen",
+    "noAttention": "Keine angehaltenen Phasen auf dieser Seite gemeldet. Wartezeit konnte nicht bewertet werden.",
+    "unknown": "Unbekannt",
+    "departments": {
+      "commercial": "Vertrieb",
+      "compliance": "Compliance",
+      "credit": "Kredit",
+      "executive": "Sachbearbeiter",
+      "committee": "Ausschuss",
+      "legal": "Recht"
+    },
+    "stages": {
+      "ONBOARDING": "Vertriebliche Aufnahme",
+      "COMPLIANCE": "Dokumentenakte",
+      "PARAMETRIC_SCORE": "Parametrische Bewertung",
+      "FILE_INTEGRATION": "Vervollständigung der Akte",
+      "CREDIT_ANALYSIS": "Kreditanalyse",
+      "APPROVAL": "Genehmigung",
+      "LEGAL_INSTRUMENTATION": "Rechtsdokumente und Prüfung",
+      "DISBURSEMENT": "Auszahlung / Finanzierung"
+    }
+  },
+  "auditRedesign": {
+    "title": "Buchungsprotokolle",
+    "description": "Alle Erstellungen, Änderungen und Löschungen im System mit Ersteller und Genehmiger.",
+    "savedFilters": "Gespeicherte Filter",
+    "export": "CSV exportieren",
+    "officeToday": "Heutige Geschäftsstellenänderungen",
+    "myEvents": "Meine Prüfereignisse",
+    "searchMode": "Suchmodus",
+    "trailId": "Trail-ID",
+    "resourceId": "Ressourcen-ID",
+    "user": "Benutzer",
+    "search": "Nach Prüf-ID, Ressourcen-ID oder Benutzer suchen",
+    "madeRange": "Erstellungszeitraum",
+    "entity": "Juristische Person",
+    "action": "Aktion",
+    "all": "Alle",
+    "status": "Status",
+    "madeBy": "Erstellt von",
+    "checker": "Prüfer",
+    "apply": "Anwenden",
+    "clear": "Alle löschen",
+    "timezone": "Datum und Uhrzeit verwenden dieselbe lokale Zeitzone wie die Zeitleiste.",
+    "madeFrom": "Ersteller ab",
+    "madeTo": "Ersteller bis",
+    "checkedFrom": "Prüfer ab",
+    "checkedTo": "Prüfer bis",
+    "invalid": "Wählen Sie eine gültige exakte ID oder einen berechtigten Benutzer und einen gültigen Zeitraum.",
+    "managePresets": "Gespeicherte Filter verwalten",
+    "presetScope": "Filter bleiben nur in dieser Ansicht und werden bei Sitzungs- oder Mandantenwechsel gelöscht. Die API unterstützt keinen Filter für fehlende Prüfer.",
+    "presetName": "Filtername",
+    "save": "Speichern",
+    "deletePreset": "Filter löschen",
+    "cancel": "Stornieren",
+    "exportProgress": "{{count}} Datensätze werden exportiert…",
+    "backToEvent": "Zum ursprünglichen Ereignis",
+    "historyScope": "Verlauf von {{entityName}} #{{resourceId}}. Der Server sucht Entitätspräfixe; angezeigt werden nur exakte Identitäten dieser Seite. Die Seitennavigation zählt Servertreffer.",
+    "matching": "{{count}} passende Ereignisse",
+    "historyEvents": "{{count}} exakte Ereignisse auf dieser Seite",
+    "serverPage": "Serverseite · standardmäßig neueste zuerst",
+    "loading": "Aufgezeichnete Auditereignisse werden geladen…",
+    "loadError": "Aufgezeichnete Auditereignisse konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "resource": "Ressource",
+    "resourceNumber": "Ressource #{{id}}",
+    "empty": "Keine Prüfereignisse entsprechen diesen Filtern.",
+    "noHistoryPage": "Keine exakten Ressourcenereignisse auf dieser Serverseite. Andere Seiten können passende Ereignisse enthalten.",
+    "pagination": "Prüfereignis-Seitennavigation",
+    "eventDetails": "Details des ausgewählten Prüfereignisses",
+    "close": "Details schließen",
+    "detailError": "Prüfdetails sind nicht verfügbar oder ihre Identität konnte nicht bestätigt werden.",
+    "notRecorded": "Nicht erfasst",
+    "reviewed": "Geprüft von",
+    "pending": "Prüfung ausstehend",
+    "failed": "Kein Prüfer für dieses Ergebnis erfasst",
+    "missingChecker": "Kein Prüfer erfasst",
+    "checkerNotice": "Fehlende Prüferdaten erlauben keine Aussage über den Genehmigungsablauf.",
+    "submittedChanges": "Übermittelte Änderungen",
+    "previousUnavailable": "Diese API hat keine vorherigen Werte aufgezeichnet. Dies sind übermittelte Werte, kein historischer Vergleich.",
+    "noSafeFields": "Keine unterstützten sicheren übermittelten Felder verfügbar.",
+    "viewJson": "Antrags-JSON anzeigen",
+    "invalidJson": "Anfrage-JSON ist nicht verfügbar oder ungültig.",
+    "requestDetails": "Antragsdetails",
+    "clientIp": "Kunden-IP",
+    "office": "Büro",
+    "copy": "Prüfeintrag kopieren",
+    "history": "Verlauf der Ressource #{{id}}",
+    "standalone": "Prüfdetails öffnen",
+    "permission": "Sie haben keine Berechtigung, den Auditverlauf anzuzeigen.",
+    "copied": "Prüfeintrag kopiert.",
+    "copyFailed": "Prüfeintrag konnte nicht kopiert werden.",
+    "exportDone": "Gefilterter CSV-Export abgeschlossen.",
+    "exportFailed": "Kein Export abgeschlossen. Die Ergebnisse wurden geändert, sind unvollständig, überschreiten 10.000 Datensätze oder konnten nicht geladen werden. Filter eingrenzen und erneut versuchen.",
+    "madeOn": "Erstellt am",
+    "checkedOn": "Geprüft am",
+    "openOffice": "Geschäftsstelle öffnen"
+  },
+  "auditDetails": {
+    "title": "Auditdetails",
+    "trail": "Protokoll",
+    "activity": "{{maker}} · {{action}} · {{entity}} am {{date}}",
+    "navigation": "Auditnavigation",
+    "previousTrail": "Vorheriges Protokoll",
+    "nextTrail": "Nächstes Protokoll",
+    "copy": "Prüfeintrag kopieren",
+    "export": "JSON exportieren",
+    "back": "Zurück zu Auditprotokollen",
+    "metadata": "Auditmetadaten",
+    "madeBy": "Erstellt von",
+    "maker": "Ersteller",
+    "dateTime": "Datum und Uhrzeit",
+    "resource": "Ressource",
+    "openOffice": "Geschäftsstelle öffnen",
+    "checker": "Prüfer",
+    "noneRecorded": "Keine Angabe erfasst",
+    "pending": "Prüfung ausstehend",
+    "clientIp": "Client-IP",
+    "notRecorded": "Nicht erfasst",
+    "metadataGap": "Fehlende Auditmetadaten",
+    "submitted": "Übermittelte Werte",
+    "fieldCount": "{{count}} Felder",
+    "submittedDescription": "Mit dieser Anfrage übermittelte Werte. Frühere Werte sind im Auditdatensatz möglicherweise nicht verfügbar.",
+    "invalidJson": "Anfrage-JSON ist nicht verfügbar oder ungültig.",
+    "noFields": "Keine unterstützten sicheren übermittelten Felder verfügbar.",
+    "field": "Feld",
+    "value": "Wert",
+    "parameter": "Parameter",
+    "currentParentName": "Aktueller Name: {{name}} (kein historischer Name)",
+    "redaction": "Vertrauliche und nicht unterstützte Felder sind geschwärzt. Die JSON-Ansicht behält die Schwärzungsmarkierungen bei.",
+    "requestFormat": "Anfrageformat",
+    "jsonDescription": "Sichere, von der API zurückgegebene Auditdarstellung. Die API kann Felder anreichern; dies ist nicht die unveränderte ursprüngliche HTTP-Anfrage.",
+    "viewJson": "Antrags-JSON anzeigen",
+    "copyJson": "Sicheres JSON kopieren",
+    "safeJson": "Sicheres Anfrage-JSON",
+    "comparison": "Vergleich übermittelter Werte",
+    "comparisonDescription": "Vergleicht erfasste Übermittlungen, keine Datenbankzustände. Ausgelassene Felder beweisen keine Löschung.",
+    "comparisonUnavailable": "Vergleich nicht verfügbar. Datensätze, zeitliche Reihenfolge oder übermittelte Werte konnten nicht verifiziert werden.",
+    "previousValue": "Früherer übermittelter Wert",
+    "currentValue": "Aktueller übermittelter Wert",
+    "difference": "Differenz",
+    "added": "Neu übermittelt",
+    "omitted": "In aktueller Anfrage nicht übermittelt",
+    "changed": "Geänderte Übermittlung",
+    "unchanged": "Unveränderte Übermittlung",
+    "notSupplied": "Nicht übermittelt",
+    "nullValue": "Null (explizit)",
+    "historyOf": "Verlauf von {{resource}}",
+    "loaded": "{{count}} geladen",
+    "historyScope": "Es werden nur geladene Ereignisse mit exakter Entität und Ressourcen-ID angezeigt. Navigation und Vergleich verwenden diesen unvollständigen Verlauf.",
+    "loadingHistory": "Verlauf wird geladen",
+    "thisTrail": "Dieses Protokoll",
+    "noHistory": "Keine verifizierten Ressourcenereignisse geladen. Andere Seiten können passende Ereignisse enthalten.",
+    "historyError": "Die Verlaufsseite konnte nicht geladen oder verifiziert werden.",
+    "retry": "Erneut versuchen",
+    "loadMore": "Weitere laden",
+    "historyLimit": "Das Limit von 500 API-Datensätzen ist erreicht. Weiterer Verlauf kann vorhanden sein.",
+    "compareWith": "Mit {{id}} vergleichen",
+    "observations": "Auditbeobachtungen",
+    "observationsDescription": "Erfasste Belege, keine Compliance-Schlussfolgerungen.",
+    "noChecker": "Kein Prüfer erfasst",
+    "checkerLimitation": "Fehlende Prüferdaten erlauben keine Aussage über den Genehmigungsablauf.",
+    "noIp": "Client-IP nicht erfasst",
+    "ipLimitation": "Der Auditdatensatz identifiziert den Ursprung der Anfrage nicht.",
+    "creationInterval": "Etwa {{minutes}} Minuten nach Erstellung bearbeitet",
+    "creationEvidence": "Basiert auf einem verarbeiteten Erstellungsereignis dieser Ressource im geladenen Verlauf.",
+    "noObservations": "Keine weiteren Beobachtungen aus den geladenen Datensätzen.",
+    "unknownResource": "Unbekannte Ressource",
+    "invalid": "Ungültiges Audit",
+    "error": "Prüfdetails sind nicht verfügbar oder ihre Identität konnte nicht bestätigt werden.",
+    "forbidden": "Sie haben keine Berechtigung, den Auditverlauf anzuzeigen.",
+    "loading": "Aufgezeichnete Auditereignisse werden geladen…",
+    "copied": "Prüfeintrag kopiert.",
+    "copyFailed": "Prüfeintrag konnte nicht kopiert werden.",
+    "exported": "JSON-Export abgeschlossen.",
+    "exportFailed": "Der JSON-Export konnte nicht erstellt werden."
+  },
+  "baseTellerWorkspace": {
+    "movement": {
+      "operationCountOne": "{{count}} Vorgang",
+      "title": "Bewegung heute",
+      "inflows": "Eingänge",
+      "outflows": "Ausgänge",
+      "operationCount": "{{count}} Vorgänge",
+      "barLabel": "Eingänge sind {{percent}} % der heutigen Bargeldbewegung",
+      "openingFunds": "Anfangsbestand",
+      "settlements": "Abrechnungen und Einzahlungen",
+      "expected": "Erwartetes Bargeld",
+      "difference": "Differenz von {{amount}}",
+      "balanced": "Der Kassenbestand entspricht dem erwarteten Bargeld",
+      "incomplete": "Die Abstimmungsdaten sind unvollständig.",
+      "empty": "Heute wurden keine Bargeldbewegungen erfasst.",
+      "reviewInClosing": "Im Kassenabschluss prüfen",
+      "closingDifference": "Abschlussdifferenz: {{amount}} ({{type}})",
+      "closingBalanced": "Der Kassenabschluss hatte keine Differenz",
+      "closingUnknown": "Abschlussdifferenz nicht verfügbar"
+    },
+    "session": {
+      "region": "Kassensitzung",
+      "defaultTitle": "Kasse",
+      "tellerWindow": "Schalter",
+      "cashier": "Kassierer",
+      "badge": {
+        "open": "Geöffnet",
+        "openSince": "Geöffnet seit {{time}}",
+        "notOpened": "Kasse geschlossen",
+        "completed": "Abschluss erfolgt",
+        "unknown": "Status nicht verfügbar"
+      },
+      "hint": {
+        "notOpened": "Die Kasse wurde für das heutige Geschäftsdatum nicht geöffnet.",
+        "completed": "Der heutige Kassenabschluss ist bereits erfolgt."
+      },
+      "cashOnHand": "Kassenbestand",
+      "noCash": "Kein Bargeld erfasst",
+      "operationsToday": "Vorgänge heute",
+      "lastCount": "Letzte Kassenzählung",
+      "limitUsage": "{{percent}} % des Limits von {{limit}}",
+      "limitMissing": "Bargeldlimit nicht konfiguriert",
+      "limitInvalid": "Die Konfiguration des Bargeldlimits ist ungültig",
+      "currency": "Währung",
+      "quickCount": "Schnellzählung",
+      "openRegister": "Kasse öffnen",
+      "closeRegister": "Kasse schließen"
+    },
+    "states": {
+      "loading": "Ihre Kasse wird geladen…",
+      "noStaff": {
+        "title": "Ihr Benutzer ist keinem Mitarbeiter zugeordnet",
+        "text": "Eine Kassensitzung erfordert einen als Kassierer zugewiesenen Mitarbeiter. Bitten Sie einen Administrator, Ihren Benutzer zuzuordnen."
+      },
+      "noAssignment": {
+        "title": "Kein Schalter zugewiesen",
+        "text": "Sie sind für das heutige Geschäftsdatum keinem Schalter als Kassierer zugewiesen."
+      },
+      "forbidden": {
+        "title": "Sitzungsinformationen sind für Sie nicht verfügbar",
+        "text": "Ihre Rolle darf Schalter nicht einsehen. Die erlaubten Vorgänge sind weiterhin unten aufgeführt."
+      },
+      "unavailable": {
+        "title": "Sitzungsinformationen sind nicht verfügbar",
+        "text": "Die Schalter konnten nicht geladen werden. Versuchen Sie es gleich noch einmal."
+      },
+      "retry": "Erneut versuchen",
+      "select": {
+        "title": "Schalter auswählen",
+        "text": "Sie sind heute mehreren Schaltern zugewiesen. Wählen Sie den, an dem Sie arbeiten."
+      }
+    },
+    "common": {
+      "unavailable": "Nicht verfügbar",
+      "loading": "Wird geladen…",
+      "failed": "Diese Informationen konnten nicht geladen werden.",
+      "forbidden": "Diese Informationen sind für Ihre Rolle nicht verfügbar.",
+      "noSession": "Verfügbar, sobald Ihnen ein Schalter zugewiesen ist."
+    },
+    "search": {
+      "label": "Vorgänge suchen",
+      "placeholder": "Vorgang suchen, zum Beispiel „Einzahlung“ oder „Devisen“",
+      "clear": "Suche löschen",
+      "results": "Suchergebnisse",
+      "resultCount": "{{count}} Vorgänge gefunden",
+      "empty": "Kein Vorgang passt zu „{{query}}“."
+    },
+    "frequent": {
+      "title": "Am häufigsten verwendet",
+      "hint": "Tastenkürzel F2 bis F5",
+      "shortcut": "Tastenkürzel {{key}}"
+    },
+    "categories": {
+      "customer": {
+        "title": "Kundenvorgänge",
+        "description": "Finanzdienstleistungen am Schalter"
+      },
+      "cashDrawer": {
+        "title": "Kassenlade",
+        "description": "Bargeldbewegungen und Bestand"
+      },
+      "vaultBanks": {
+        "title": "Tresor und Banken",
+        "description": "Bewegungen mit Tresor und Bank"
+      },
+      "consultations": {
+        "title": "Abfragen und Korrekturen",
+        "description": "Verlauf und Korrekturen"
+      },
+      "closings": {
+        "title": "Abschlüsse",
+        "description": "Schicht- und Tagesabschluss"
+      }
+    },
+    "availability": {
+      "openRegister": "Öffnen Sie die Kasse, um fortzufahren",
+      "registerClosed": "Die Kasse ist für heute bereits geschlossen"
+    },
+    "closings": {
+      "start": "Starten"
+    },
+    "alert": {
+      "near": {
+        "title": "Nahe am Bargeldlimit",
+        "text": "Senden Sie den Überschuss in den Tresor, um unter {{limit}} zu bleiben."
+      },
+      "exceeded": {
+        "title": "Bargeldlimit überschritten",
+        "text": "Der Kassenbestand liegt über dem Limit von {{limit}}. Senden Sie den Überschuss in den Tresor."
+      },
+      "depositVault": "In den Tresor einzahlen"
+    },
+    "recent": {
+      "title": "Letzte Vorgänge",
+      "viewHistory": "Verlauf anzeigen",
+      "empty": "Heute wurden keine Vorgänge erfasst."
+    },
+    "closingDialog": {
+      "title": "{{workflow}} starten?",
+      "consequence": "Dies öffnet einen folgenreichen Abstimmungsprozess: Bestände werden gezählt und die Kasse wird abgerechnet.",
+      "supervisor": "Der Tagesabschluss behält die Freigabe durch einen Vorgesetzten bei.",
+      "noAutoClose": "Auf dieser Seite wird nichts abgeschlossen. Der Abschluss wird in den folgenden Schritten bestätigt.",
+      "continue": "Weiter"
+    },
+    "operationTypes": {
+      "SAVINGS_DEPOSIT": "Spareinzahlung",
+      "CASH_WITHDRAWAL": "Auszahlung",
+      "PAY_SERVICE": "Servicezahlung",
+      "PAY_CREDIT": "Kreditzahlung",
+      "OPEN_SAVINGS_ACCOUNT": "Sparkontoeröffnung",
+      "RETURNED_CHECK_PAYMENT": "Zahlung für zurückgegebenen Scheck",
+      "ALLOCATE_CASH": "Bargeldzuweisung",
+      "CASH_ALLOCATION": "Bargeldzuweisung",
+      "CASH_SETTLEMENT": "Bargeldabrechnung",
+      "CASH_IN": "Bargeldeingang",
+      "CASH_OUT": "Bargeldausgang",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Bargeldtransfer zwischen Kassierern",
+      "CASH_DRAWER_PICKUP": "Kassenentnahme",
+      "ACCOUNT_TRANSFER": "Kontoübertragung",
+      "CASH_EXCHANGE": "Bargeldwechsel",
+      "CLOSE_CASHIER": "Kassenabschluss",
+      "DEPOSIT_IN_TRANSIT": "Einzahlung unterwegs",
+      "BANK_DEPOSIT": "Bankeinzahlung",
+      "REVERSE_TRANSACTION": "Stornierung",
+      "CASHIER_TRANSACTION": "Kassenbuchung"
+    },
+    "operations": {
+      "cashOperationHistory": {
+        "title": "Verlauf der Bargeldvorgänge",
+        "description": "Erfasste Bankeinzahlungen und Einzahlungen unterwegs",
+        "terms": "verlauf, bankeinzahlungen, unterwegs, bargeldvorgänge"
+      },
+      "foreignCurrency": {
+        "description": "Schreibgeschützte Vorschau von Fremdwährungskursen und -beträgen",
+        "terms": "devisen, fremdwährung, wechselkurs, dollar, euro"
+      },
+      "cashTransfers": {
+        "description": "Bargeld an einen anderen Kassierer senden oder von ihm erhalten",
+        "terms": "kassierertransfer, bargeld senden, bargeld erhalten"
+      },
+      "accountTransfers": {
+        "description": "Guthaben zwischen Konten desselben Kunden verschieben",
+        "terms": "überweisung, übertragung, zwischen konten, umbuchung"
+      },
+      "cashPickup": {
+        "description": "Überschüssiges Bargeld entnehmen",
+        "terms": "kassenentnahme, entnahme, überschuss, abholen"
+      },
+      "endOfDayClosing": {
+        "description": "Filialabschluss, erfordert einen Vorgesetzten",
+        "terms": "tagesabschluss, filialabschluss, vorgesetzter"
+      },
+      "cashExchange": {
+        "description": "Scheine und Münzen wechseln",
+        "terms": "wechseln, stückelung, scheine, münzen, kleingeld"
+      },
+      "catalogUpdates": {
+        "description": "Dienste, Währungen und Stückelungen",
+        "terms": "katalog, aktualisieren, synchronisieren, dienste"
+      },
+      "cashAllocation": {
+        "description": "Den Anfangsbestand des Tages erhalten",
+        "terms": "eröffnung, ausstattung, anfangsbestand, kasse öffnen"
+      },
+      "cashInventory": {
+        "description": "Verfügbare Scheine und Münzen",
+        "terms": "inventar, bestand, scheine, münzen, überwachung"
+      },
+      "savingsOpening": {
+        "description": "Konto mit Ersteinzahlung eröffnen",
+        "terms": "eröffnung, neues konto, sparkonto, konto eröffnen"
+      },
+      "savingsDeposit": {
+        "description": "Bargeld oder Scheck auf ein Sparkonto einzahlen",
+        "terms": "einzahlung, gutschrift, sparen, einzahlen"
+      },
+      "returnedCheck": {
+        "description": "Einen abgelehnten Scheck ausgleichen",
+        "terms": "geplatzter scheck, zurückgegebener scheck, abgelehnt"
+      },
+      "loanPayment": {
+        "description": "Eine Kreditrate einziehen",
+        "terms": "kredit, darlehen, zahlung, rate, rückzahlung"
+      },
+      "cashRegisterClosing": {
+        "description": "Kasse am Schichtende abgleichen",
+        "terms": "kassenabschluss, kasse schließen, abgleich, schichtende, zählung"
+      },
+      "globalCashCount": {
+        "description": "Zählung aller Kassen der Filiale",
+        "terms": "globale zählung, kassenzählung, alle kassen, filiale"
+      },
+      "depositInTransit": {
+        "description": "Bargeld auf dem Weg zur Bank",
+        "terms": "unterwegs, transport, geldtransport, sendung"
+      },
+      "bankDeposit": {
+        "description": "Eine bei der Bank getätigte Einzahlung erfassen",
+        "terms": "bank, bankeinzahlung, einzahlungsbeleg"
+      },
+      "cashOnHand": {
+        "description": "Aktueller Kassenbestand je Währung",
+        "terms": "bargeld, bestand, kassenbestand, saldo"
+      },
+      "transactionHistory": {
+        "description": "Alle Vorgänge Ihrer Kasse",
+        "terms": "verlauf, bewegungen, abfragen, vorgänge, transaktionen"
+      },
+      "transactionReversal": {
+        "description": "Einen Vorgang mit Freigabe stornieren",
+        "terms": "stornieren, storno, rückgängig, korrektur"
+      },
+      "servicePayment": {
+        "description": "Rechnungen und Dienste von Kunden bezahlen",
+        "terms": "rechnung, dienst, strom, wasser, telefon, zahlung"
+      },
+      "vaultDeposit": {
+        "description": "Bargeld in den Tresor senden",
+        "terms": "tresor, tresoreinzahlung, überschuss"
+      },
+      "vaultHistory": {
+        "description": "Erfasste Tresoreinzahlungsversuche (nicht gebucht)",
+        "terms": "tresorverlauf, tresoreinzahlungen, verlauf"
+      },
+      "withdrawal": {
+        "description": "Bargeld oder Scheck an den Kunden aushändigen",
+        "terms": "auszahlung, abheben, scheck, bargeld"
+      }
+    }
   }
 }

@@ -9,6 +9,11 @@
 import { DatePipe, registerLocaleData } from '@angular/common';
 import localeEN from '@angular/common/locales/en';
 import { TestBed } from '@angular/core/testing';
+import { CdkStepper } from '@angular/cdk/stepper';
+import { provideRouter } from '@angular/router';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faArrowLeft, faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
@@ -63,5 +68,70 @@ describe('FixedDepositAccountPreviewStepComponent', () => {
     expect(component.formatFeeOnMonthDay(undefined)).toBeUndefined();
     expect(component.formatFeeOnMonthDay(null)).toBeNull();
     expect(component.formatFeeOnMonthDay('')).toBe('');
+  });
+
+  it('shows the charge types and missing dates in Spanish', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [
+        Dates,
+        DatePipe,
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy' } },
+        provideRouter([]),
+        { provide: CdkStepper, useValue: { previous: jest.fn() } }
+      ]
+    });
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('es', {
+      labels: {
+        catalogs: {
+          Flat: 'Monto fijo',
+          'Specified due date': 'Fecha de Vencimiento',
+          'Monthly Fee': 'Comisión mensual'
+        },
+        inputs: { Unassigned: 'No asignado' }
+      }
+    });
+    translate.use('es');
+    TestBed.inject(FaIconLibrary).addIcons(faArrowLeft, faEye, faEyeSlash);
+    const currency = { displaySymbol: '$' };
+    const fixture = TestBed.createComponent(FixedDepositAccountPreviewStepComponent);
+    fixture.componentInstance.fixedDepositsAccountTemplate = { productOptions: [] };
+    fixture.componentInstance.fixedDepositsAccountProductTemplate = { currency: {}, accountChart: {} };
+    fixture.componentInstance.fixedDepositAccountData = {
+      charges: [
+        {
+          name: 'Due Fee',
+          currency,
+          chargeCalculationType: { value: 'Flat' },
+          chargeTimeType: { value: 'Specified due date' }
+        },
+        {
+          name: 'Monthly Fee',
+          currency,
+          chargeCalculationType: { value: 'Flat' },
+          chargeTimeType: { value: 'Monthly Fee' }
+        }
+      ]
+    };
+    fixture.detectChanges();
+
+    const cells = (column: string) =>
+      Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll(`td.mat-column-${column}`)).map((cell) =>
+        cell.textContent.trim()
+      );
+    expect(cells('chargeCalculationType')).toEqual([
+      'Monto fijo',
+      'Monto fijo'
+    ]);
+    expect(cells('chargeTimeType')).toEqual([
+      'Fecha de Vencimiento',
+      'Comisión mensual'
+    ]);
+    expect(cells('date')).toEqual([
+      'No asignado',
+      'No asignado'
+    ]);
   });
 });

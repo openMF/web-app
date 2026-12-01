@@ -47,7 +47,13 @@ export interface NativeSavings {
   savingsProductName: string;
   currency: { code: string; decimalPlaces: number };
   status: { id: number };
-  summary?: { accountBalance?: Money; totalInterestPosted?: Money; totalInterestEarned?: Money };
+  /** Native availableBalance is accountBalance minus on-hold funds and amounts, not a funding-eligibility amount. */
+  summary?: {
+    accountBalance?: Money;
+    availableBalance?: Money;
+    totalInterestPosted?: Money;
+    totalInterestEarned?: Money;
+  };
   nominalAnnualInterestRate?: Money;
 }
 export interface SweepCapabilities {

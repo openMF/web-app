@@ -26,13 +26,15 @@
   <header class="tasks-heading">
     <p>
       {{
-        (loanApprovalActive
-          ? loanApprovalDescription
-          : clientApprovalActive
-            ? clientApprovalDescription
-            : checkerInboxActive
-              ? 'checkerInbox.review.description'
-              : 'credits.description'
+        (massRejectionActive
+          ? 'massRejection.description'
+          : loanApprovalActive
+            ? loanApprovalDescription
+            : clientApprovalActive
+              ? clientApprovalDescription
+              : checkerInboxActive
+                ? 'checkerInbox.review.description'
+                : 'credits.description'
         ) | translate
       }}
     </p>
@@ -66,7 +68,7 @@
                 ariaCurrentWhenActive="page"
                 [routerLinkActiveOptions]="{ exact: true }"
                 (click)="navigationOpen = false"
-                [class.empty-queue]="queue.path === 'credit' && creditCount === 0"
+                [class.empty-queue]="queue.path === creditQueuePath && creditCount === 0"
               >
                 <span>{{ queue.label | translate }}</span>
                 @if (queue.path === 'checker-inbox' && checkerCount.count() !== null) {
@@ -82,8 +84,11 @@
                 @if (queue.path === 'client-approval' && clientApprovalCount !== null) {
                   <span class="queue-count">{{ clientApprovalCount }}</span>
                 }
-                @if (queue.path === 'credit' && creditCount !== null) {
+                @if (queue.path === creditQueuePath && creditCount !== null) {
                   <span class="queue-count">{{ creditCount }}</span>
+                }
+                @if (queue.path === 'mass-rejection' && massRejectionCount !== null) {
+                  <span class="queue-count">{{ massRejectionCount }}</span>
                 }
               </a>
             }

@@ -237,6 +237,63 @@
       "submit": "결제를 제출할 수 없습니다.",
       "receipt": "영수증을 로드할 수 없습니다.",
       "transition": "수표 상태 변경을 완료할 수 없습니다."
+    },
+    "configuration": {
+      "retry": "구성 다시 시도",
+      "blocked": "이 구성이 수정될 때까지 결제를 처리할 수 없습니다.",
+      "contactAdministrator": "이 구성을 변경할 수 없습니다. 관리자에게 수정을 요청한 후 다시 시도하십시오.",
+      "contextRequired": {
+        "title": "사용자가 직원 및 사무실과 연결되어 있지 않습니다",
+        "message": "크레딧 결제를 처리하려면 사용자 계정이 직원과 사무실에 연결되어 있어야 합니다. 관리자는 사용자 관리에서 두 항목을 모두 설정할 수 있습니다."
+      },
+      "officeRequired": {
+        "title": "사용자에게 사무실이 없습니다",
+        "message": "사용자 계정에 유효한 사무실이 없습니다. 관리자가 사용자 관리에서 사무실을 지정해야 합니다."
+      },
+      "contextChanged": {
+        "title": "사용자 할당이 변경되었습니다",
+        "message": "로그인한 후 직원 또는 사무실이 변경되었습니다. 로그아웃한 후 다시 로그인하고 다시 시도하십시오. 문제가 계속되면 관리자에게 사용자 검토를 요청하십시오."
+      },
+      "staffInactive": {
+        "title": "연결된 직원이 비활성 상태입니다",
+        "message": "사용자 계정에 연결된 직원이 비활성 상태입니다. 관리자가 직원을 다시 활성화하거나 활성 직원을 연결해야 합니다."
+      },
+      "officeMismatch": {
+        "title": "사용자와 직원의 사무실이 다릅니다",
+        "message": "사용자 계정과 연결된 직원이 서로 다른 사무실에 속해 있습니다. 관리자가 두 사무실을 일치시켜야 합니다."
+      },
+      "cashierNotAllocated": {
+        "title": "활성 출납원 할당이 없습니다",
+        "message": "현재 사업일과 근무 시간에 유효한 출납원 할당이 사무실에 있어야 합니다. 관리자가 창구 상태, 유효 기간 및 출납원 할당을 확인해야 합니다."
+      },
+      "allocationAmbiguous": {
+        "title": "출납원 할당이 충돌합니다",
+        "message": "현재 유효한 출납원 할당이 둘 이상이므로 어느 것도 사용되지 않습니다. 권한 있는 관리자가 겹치는 할당을 제거해야 합니다."
+      },
+      "forbidden": {
+        "title": "액세스가 거부되었습니다",
+        "message": "크레딧 결제를 처리할 권한이 없습니다. 다시 시도해도 달라지지 않으므로 관리자에게 역할 검토를 요청하십시오."
+      },
+      "sessionExpired": {
+        "title": "세션이 만료되었습니다",
+        "message": "세션이 만료되었습니다. 계속하려면 다시 로그인하십시오."
+      },
+      "unavailable": {
+        "title": "연결 또는 서버 오류",
+        "message": "창구 구성을 가져올 수 없습니다. 연결을 확인한 후 다시 시도하십시오."
+      },
+      "invalidResponse": {
+        "title": "창구 구성이 불완전합니다",
+        "message": "서버가 불완전한 창구 구성을 반환하여 결제가 비활성화되었습니다. 다시 시도하고 문제가 계속되면 관리자에게 문의하십시오."
+      },
+      "unknown": {
+        "title": "창구 구성을 사용할 수 없습니다"
+      },
+      "methods": {
+        "cashUnavailable": "현금 결제 유형이 구성되지 않아 현금 결제를 사용할 수 없습니다.",
+        "checkNoBanks": "활성 은행이 구성되지 않아 수표 결제를 사용할 수 없습니다.",
+        "checkNoPaymentType": "수표 결제 유형이 구성되지 않아 수표 결제를 사용할 수 없습니다."
+      }
     }
   },
   "cashAllocation": {
@@ -392,7 +449,8 @@
       "calculate": "계산",
       "newPayment": "새 결제",
       "printReceipt": "영수증 인쇄",
-      "reprintReceipt": "영수증 재인쇄"
+      "reprintReceipt": "영수증 재인쇄",
+      "registerService": "서비스 등록"
     },
     "inputs": {
       "clientSearch": "고객 이름, 계좌 번호 또는 외부 ID",
@@ -424,7 +482,81 @@
       "quoteError": "서비스 결제 견적을 계산할 수 없습니다",
       "receiptError": "서비스 결제 영수증을 가져올 수 없습니다",
       "success": "서비스 결제가 완료되었습니다",
-      "validAmount": "유효한 양수 금액을 입력하세요"
+      "validAmount": "유효한 양수 금액을 입력하세요",
+      "noServicesAdmin": "창구 직원에게 제공하려면 서비스를 등록하세요. 서비스에는 활성 현금 권종이 있는 조직 통화와 현금 및 정산용 총계정원장 계정이 필요합니다.",
+      "noServicesTeller": "요금 및 서비스 결제를 받으려면 먼저 관리자가 서비스를 등록해야 합니다. 관리자에게 문의한 후 이 페이지를 새로 고치세요.",
+      "noCashPaymentTypes": "현금 결제 유형이 구성되어 있지 않습니다. 관리자가 결제 유형에서 추가할 때까지 결제를 완료할 수 없습니다.",
+      "configurationForbidden": "서비스 결제 카탈로그를 조회할 권한이 없습니다.",
+      "configurationUnavailable": "이 서버에서는 서비스 결제 카탈로그를 사용할 수 없습니다. Savings Plugin이 설치되어 있고 최신 상태인지 확인하세요.",
+      "selectedServiceChanged": "선택한 서비스가 변경되었거나 더 이상 사용할 수 없습니다. 서비스를 선택하고 견적을 다시 계산하세요.",
+      "catalogRefreshError": "서비스 카탈로그를 새로 고칠 수 없습니다. 새로 고침을 눌러 다시 시도하세요.",
+      "paymentTypesForbidden": "결제 유형을 조회할 권한이 없어 현금 결제를 구성할 수 없습니다."
+    },
+    "registration": {
+      "title": "서비스 등록",
+      "heading": {
+        "general": "일반 정보",
+        "commission": "수수료 구성",
+        "accounting": "회계 구성"
+      },
+      "inputs": {
+        "code": "서비스 코드",
+        "name": "서비스 이름",
+        "active": "창구 직원에게 활성",
+        "commissionType": "수수료 유형",
+        "commissionValue": "수수료 값",
+        "commissionVatRate": "수수료 부가가치세율"
+      },
+      "types": {
+        "NONE": "수수료 없음",
+        "FIXED": "고정 금액",
+        "PERCENTAGE": "금액의 백분율"
+      },
+      "hints": {
+        "code": "영문자, 숫자, 하이픈 및 밑줄을 사용합니다. 대문자로 저장되며 고유해야 합니다.",
+        "active": "비활성 서비스는 저장되지만 창구 직원에게 제공되지 않습니다.",
+        "noCurrencies": "구성된 조직 통화가 없습니다.",
+        "NONE": "수수료나 부가가치세가 부과되지 않습니다.",
+        "FIXED": "결제당 부과되는 금액(서비스 통화 기준)입니다.",
+        "PERCENTAGE": "결제 금액의 백분율입니다. 예: 2.5%는 2.5",
+        "vat": "수수료에 대한 부가가치세입니다. 예: 16%는 16. 없으면 비워 두세요.",
+        "accounts": "수동 분개를 허용하는 활성 세부 계정만 표시됩니다.",
+        "cashAccount": "받은 총액이 차변에 기입되는 자산 계정입니다.",
+        "settlementAccount": "공급자에게 지급할 금액이 대변에 기입되는 부채 또는 자산 계정입니다.",
+        "commissionAccount": "수수료가 대변에 기입되는 수익 계정입니다.",
+        "commissionAccountNotUsed": "사용 안 함: 수수료가 부과되지 않습니다.",
+        "vatAccount": "수수료 부가가치세가 대변에 기입되는 부채 계정입니다.",
+        "vatAccountNotUsed": "사용 안 함: 수수료에 부가가치세가 부과되지 않습니다."
+      },
+      "buttons": {
+        "refreshCatalog": "카탈로그 새로 고침"
+      },
+      "notices": {
+        "available": "서비스 {{name}} ({{code}})이(가) 등록되었으며 이제 결제에 선택할 수 있습니다.",
+        "inactive": "서비스 {{name}} ({{code}})이(가) 비활성으로 등록되어 창구 직원에게 제공되지 않습니다.",
+        "notListed": "서비스 {{name}} ({{code}})이(가) 등록되었지만 아직 결제 카탈로그에 없습니다. 새로 고쳐 다시 확인하세요.",
+        "registeredRefreshFailed": "서비스 {{name}} ({{code}})이(가) 등록되었지만 카탈로그를 새로 고칠 수 없습니다. 새로 고침을 눌러 불러오세요."
+      },
+      "errors": {
+        "required": "필수 입력 항목입니다",
+        "codePattern": "영문자, 숫자, 하이픈 및 밑줄만 사용하세요",
+        "decimal": "소수점 이하 최대 {{places}}자리의 숫자를 입력하세요",
+        "positive": "0보다 큰 값을 입력하세요",
+        "percentRange": "0에서 100 사이의 백분율을 입력하세요",
+        "validation": "강조 표시된 항목을 검토하세요.",
+        "duplicateCode": "이 코드로 등록된 서비스가 이미 있습니다.",
+        "currencyNotEnabled": "이 통화는 조직에서 사용하도록 설정되어 있지 않습니다.",
+        "missingDenominations": "이 통화에 구성된 활성 현금 권종이 없습니다. 먼저 권종을 구성하거나 서비스를 비활성으로 등록하세요.",
+        "missingCashPaymentType": "현금 결제 유형이 구성되어 있지 않습니다. 먼저 결제 유형에서 추가하거나 서비스를 비활성으로 등록하세요.",
+        "precision": "고정 수수료의 소수 자릿수가 통화에서 허용하는 자릿수보다 많습니다.",
+        "referenceChanged": "등록 중에 통화 또는 총계정원장 계정이 변경되었습니다. 선택 항목을 검토하고 다시 시도하세요.",
+        "glAccount": "이 총계정원장 계정은 서비스 결제 분개를 받을 수 없습니다. 올바른 유형의 활성 세부 계정이어야 하며, 수동 분개를 허용하고 현금 계정과 달라야 합니다.",
+        "forbidden": "서비스를 등록할 권한이 없습니다.",
+        "unsupported": "이 서버에서는 서비스 등록을 사용할 수 없습니다. 사용하려면 Savings Plugin을 업데이트하세요.",
+        "uncertain": "등록 결과를 확인할 수 없습니다. 다시 시도하기 전에 카탈로그를 새로 고쳐 서비스가 등록되었는지 확인하세요.",
+        "generic": "서비스를 등록할 수 없습니다.",
+        "optionsLoad": "통화 또는 총계정원장 계정을 불러올 수 없습니다."
+      }
     }
   },
   "creditOrigination": {
@@ -437,7 +569,9 @@
       "unauthorized": "대출 심사 진행 상태를 보려면 로그인하세요.",
       "forbidden": "이 대출 심사 진행 상태를 볼 권한이 없습니다.",
       "notFound": "대출 신청 또는 대출 심사 현황판을 찾을 수 없습니다.",
-      "generic": "대출 심사 진행 상태를 불러올 수 없습니다. 다시 시도해 주세요."
+      "generic": "대출 심사 진행 상태를 불러올 수 없습니다. 다시 시도해 주세요.",
+      "invalid": "서버가 확인할 수 없는 심사 보드를 반환했습니다.",
+      "network": "서버에 연결할 수 없습니다. 연결을 확인한 후 다시 시도하세요."
     },
     "stages": {
       "ONBOARDING": "온보딩",
@@ -459,7 +593,8 @@
       "FAILED": "실패",
       "CANCELLED": "취소됨",
       "WITHDRAWN": "철회됨",
-      "WRITTEN_OFF": "상각됨"
+      "WRITTEN_OFF": "상각됨",
+      "UNKNOWN": "알 수 없는 상태"
     },
     "fields": {
       "completedOn": "완료일",
@@ -470,8 +605,162 @@
       "transactionId": "거래 ID",
       "amount": "금액",
       "loanStatus": "대출 상태",
-      "reason": "사유"
-    }
+      "reason": "사유",
+      "enteredOn": "진입일",
+      "evidenceReference": "증빙 참조",
+      "evidenceSource": "증빙 출처",
+      "lastUpdatedOn": "마지막 업데이트",
+      "occurredOn": "증빙 일자"
+    },
+    "actions": {
+      "account": "계좌 세부 정보",
+      "client": "고객 프로필",
+      "documents": "대출 문서",
+      "notes": "메모",
+      "readOnly": "이 보드는 읽기 전용입니다. 각 단계의 진행 상황은 해당 단계를 담당하는 워크플로에서 기록됩니다.",
+      "title": "빠른 작업"
+    },
+    "aging": {
+      "businessDate": "영업일",
+      "days": "달력 기준 {{days}}일",
+      "noCurrent": "모든 단계가 완료로 보고되어 경과 기간을 측정하지 않습니다.",
+      "source": "진입 증빙",
+      "sources": {
+        "OTHER": "기타 기록된 출처",
+        "PRIOR_STAGE_COMPLETION": "이전 단계 완료",
+        "PROSPECT_REGISTRATION": "잠재 고객 등록",
+        "STAGE_EVENT": "단계 이벤트",
+        "STAGE_REOPENED": "단계 재개"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "해당 없음",
+        "ON_TIME": "정상",
+        "STALLED": "정체",
+        "UNKNOWN": "경과 기간 알 수 없음"
+      },
+      "threshold": "영업일까지 측정하여 달력 기준 {{days}}일을 초과하면 정체로 간주합니다.",
+      "title": "현재 단계 경과 시간",
+      "unavailable": "이 서버에서는 단계 경과 기간을 제공하지 않습니다.",
+      "unknownDays": "알 수 없음",
+      "unknownNote": "단계 진입 증빙이 없거나 유효하지 않아 단계 경과 시간을 확인할 수 없습니다."
+    },
+    "dashboard": {
+      "description": "사용자의 지점 계층에 있는 활성 여신 신청을 현재 심사 단계별로 보여줍니다.",
+      "distribution": {
+        "description": "현재 단계별 잠재 고객(고유 고객) 수이며 정체된 잠재 고객은 강조 표시됩니다.",
+        "eventsOnly": "게시된 단계 이벤트가 필요합니다. 0은 이벤트가 게시되지 않았음을 의미할 수 있습니다.",
+        "prospects": "잠재 고객",
+        "stalled": "정체",
+        "summary": "잠재 고객 {{prospects}}명 · 정체 {{stalled}}명",
+        "title": "단계별 분포",
+        "unknownAging": "경과 기간 알 수 없음 {{count}}건"
+      },
+      "empty": "이 필터와 일치하는 활성 여신 신청이 없습니다.",
+      "errors": {
+        "forbidden": "여신 심사 대시보드를 볼 권한이 없습니다.",
+        "generic": "여신 심사 대시보드를 불러올 수 없습니다. 다시 시도하세요.",
+        "invalid": "서버가 확인할 수 없는 대시보드 응답을 반환했습니다.",
+        "network": "서버에 연결할 수 없습니다. 연결을 확인한 후 다시 시도하세요.",
+        "unauthorized": "여신 심사 대시보드를 보려면 로그인하세요.",
+        "unsupported": "이 서버는 여신 심사 대시보드를 제공하지 않습니다. 사용하려면 저축 플러그인을 업데이트하세요.",
+        "validation": "서버가 선택한 필터를 거부했습니다."
+      },
+      "filters": {
+        "allOffices": "권한이 있는 모든 지점",
+        "allProducts": "모든 상품",
+        "office": "지점",
+        "product": "대출 상품",
+        "reset": "필터 초기화"
+      },
+      "kpis": {
+        "activeProspects": "활성 잠재 고객",
+        "applications": "신청 {{count}}건",
+        "progressRate": "진행률",
+        "progressRateNote": "이 비율의 업무 산식이 아직 정의되지 않았습니다.",
+        "prospectNote": "잠재 고객 수는 고유 고객 기준이며, 한 고객이 여러 신청을 가질 수 있습니다.",
+        "scoring": "파라메트릭 평가 중",
+        "stalled": "{{days}}일 초과 정체",
+        "unknownAging": "경과 기간을 알 수 없는 신청 {{count}}건은 정상으로 집계되지 않습니다."
+      },
+      "loading": "여신 심사 대시보드를 불러오는 중...",
+      "scoringBreakdown": {
+        "title": "파라메트릭 평가 세부 내역",
+        "unavailable": "서버가 평가 구성 요소별 합계를 제공하지 않습니다. 신청을 열어 구성 요소를 확인하세요."
+      },
+      "stalled": {
+        "application": "신청",
+        "customer": "고객",
+        "days": "단계 경과 일수",
+        "description": "현재 단계에 달력 기준 {{days}}일을 초과하여 머문 신청이며, 가장 오래된 순서로 표시됩니다.",
+        "empty": "이 필터에 해당하는 정체된 신청이 없습니다.",
+        "noProspect": "잠재 고객 기록 없음",
+        "offsetLimit": "정체된 신청은 처음 {{max}}건까지만 페이지로 볼 수 있습니다. 나머지를 보려면 필터를 좁히세요.",
+        "openApplication": "신청 {{id}}의 심사 상태 열기",
+        "prospect": "잠재 고객 {{id}}",
+        "status": "단계 상태",
+        "title": "정체된 신청",
+        "unassigned": "미배정"
+      },
+      "tab": "여신 심사",
+      "title": "여신 심사 대시보드"
+    },
+    "progress": {
+      "note": "서버가 완료로 보고한 단계만 집계합니다. 대시보드 진행률이 아닙니다.",
+      "title": "단계 완료",
+      "value": "{{total}}개 단계 중 {{completed}}개 완료"
+    },
+    "refresh": "새로 고침",
+    "refreshing": "새로 고치는 중",
+    "requirements": {
+      "blocking": "단계를 완료하려면 먼저 이 항목을 충족해야 합니다.",
+      "noModel": "서버가 이 단계의 요건을 제공하지 않습니다.",
+      "none": "이 단계에 보고된 미충족 필수 요건이 없습니다.",
+      "title": "미충족 요건"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "신용평가기관",
+        "RPC": "RPC – 공공 상업 등기부",
+        "RUG": "RUG – 동산 담보 등기부",
+        "SAT": "SAT – 국세청",
+        "SYNTAGE": "Syntage 점수"
+      },
+      "description": "SAT, 신용평가기관, Syntage 점수는 필수입니다. RUG와 RPC는 참고용이며 진행을 막지 않습니다.",
+      "missing": "필수 증빙이 없습니다.",
+      "optional": "선택",
+      "required": "필수",
+      "statuses": {
+        "COMPLETED": "완료",
+        "FAILED": "실패",
+        "IN_PROGRESS": "진행 중",
+        "PENDING": "대기 중",
+        "REJECTED": "거부됨",
+        "UNAVAILABLE": "증빙 없음"
+      },
+      "title": "파라메트릭 평가",
+      "unavailable": "이 서버에서는 평가 구성 요소 증빙을 제공하지 않습니다.",
+      "unknownComponent": "알 수 없는 구성 요소"
+    },
+    "staff": {
+      "none": "배정된 대출 담당자가 없습니다.",
+      "note": "이 신청에 배정된 Fineract 대출 담당자입니다.",
+      "title": "담당 직원",
+      "unavailable": "이 서버에서는 담당 직원 정보를 제공하지 않습니다."
+    },
+    "timeline": {
+      "completed": "{{stage}} 완료",
+      "empty": "기록된 단계 시각이 없습니다.",
+      "entered": "{{stage}} 진입",
+      "note": "이 보드의 시각 정보로만 구성되었습니다. 전체 활동 기록이 아닙니다.",
+      "title": "기록된 단계 시각",
+      "updated": "{{stage}} 업데이트"
+    },
+    "tracker": {
+      "label": "심사 워크플로",
+      "viewing": "선택한 단계"
+    },
+    "unavailable": "사용할 수 없음",
+    "unknownStage": "알 수 없는 단계"
   },
   "acquisition": {
     "title": "고객 획득 상태",
@@ -1159,6 +1448,10 @@
       "Home": "집"
     },
     "buttons": {
+      "Add sub-account": "하위 계정 추가",
+      "Add sub-office": "하위 지점 추가",
+      "Expand": "확장",
+      "Collapse": "축소",
       "Clone": "복제",
       "Finalize": "완료",
       "New Operation": "새 작업",
@@ -2544,6 +2837,19 @@
       "Session": "세션"
     },
     "inputs": {
+      "Search by name or GL code": "이름 또는 GL 코드로 검색",
+      "Usage": "용도",
+      "Header": "헤더",
+      "Detail": "세부",
+      "Header account": "헤더 계정",
+      "Detail account": "세부 계정",
+      "Not applicable": "해당 없음",
+      "Parent account": "상위 계정",
+      "Sub-accounts": "하위 계정",
+      "Search by office name or external ID": "지점 이름 또는 외부 ID로 검색",
+      "Sub-offices": "하위 지점",
+      "Tree": "트리",
+      "List": "목록",
       "Breach Start Type": "위반 시작 유형",
       "Calculated Annual EIR": "계산된 연간 EIR",
       "Daily Effective Rate": "일일 실효 이율",
@@ -4645,7 +4951,11 @@
       "Head Office": "본점",
       "Filter addresses": "주소 필터",
       "Last updated": "마지막 업데이트",
-      "Updated by": "업데이트한 사용자"
+      "Updated by": "업데이트한 사용자",
+      "Cash GL Account": "현금 총계정원장 계정",
+      "Settlement GL Account": "정산 총계정원장 계정",
+      "Commission GL Account": "수수료 총계정원장 계정",
+      "Commission VAT GL Account": "수수료 부가가치세 총계정원장 계정"
     },
     "links": {
       "Community": "지역 사회",
@@ -4911,6 +5221,9 @@
       "Remove tenant": "{{identifier}}의 레지스트리 항목을 제거합니다 — 데이터베이스는 그대로 유지되며 테넌트 데이터는 삭제되지 않습니다"
     },
     "text": {
+      "Manage offices description": "조직의 지점 및 사무소와 그 상하 관계입니다.",
+      "Showing offices of total": "전체 {{total}}개 지점 중 {{shown}}개 표시",
+      "No offices match the search": "검색과 일치하는 지점이 없습니다.",
       "Investment": {
         "title": "투자상품",
         "overview": "개요 및 회계",
@@ -4922,6 +5235,12 @@
       "No configured hours": "설정된 영업시간이 없습니다",
       "Enabled days need valid opening and closing times": "활성화된 요일에는 올바른 개점 및 폐점 시간이 필요합니다.",
       "Saving changes": "변경 사항 저장 중…",
+      "Chart of accounts description": "분개, 상품 및 재무 보고서에 사용되는 총계정원장 구조입니다.",
+      "Count account": "계정 {{count}}개",
+      "Count accounts": "계정 {{count}}개",
+      "Showing accounts of total": "전체 {{total}}개 계정 중 {{shown}}개 표시",
+      "Sub-account codes outside parent range": "하위 계정 코드 {{codes}}이(가) 상위 계정의 {{parentCode}} 범위를 벗어납니다. 코드가 일관되면 보고서를 읽기 쉽습니다.",
+      "No accounts match the filters": "현재 검색 및 필터와 일치하는 계정이 없습니다.",
       "No valid saved coordinates": "저장된 좌표가 없거나 유효하지 않아 지도를 표시할 수 없습니다.",
       "The transaction receipt could not be loaded. This may be due to:": "거래 영수증을 로드할 수 없습니다. 원인은 다음과 같을 수 있습니다:",
       "Missing or incomplete report configuration": "보고서 구성이 누락되었거나 불완전함",
@@ -4936,11 +5255,14 @@
       "Cash received cannot be less than the check amount": "수령한 현금은 수표 금액보다 적을 수 없습니다.",
       "No eligible cash payment types available": "사용 가능한 적격 현금 결제 유형이 없습니다.",
       "No returned checks found": "반환된 수표를 찾을 수 없습니다.",
+      "Only returned savings deposit checks can be paid here": "여기에서는 반환된 저축 예금 수표만 지급할 수 있습니다.",
       "Quantity must be a whole number": "수량은 정수여야 합니다.",
       "Returned check details could not be loaded": "반환 수표 세부 정보를 불러올 수 없습니다.",
       "Returned check options could not be loaded": "반환 수표 옵션을 불러올 수 없습니다.",
       "Returned check payment failed": "반환 수표 결제에 실패했습니다.",
       "Returned check search failed": "반환 수표 검색에 실패했습니다.",
+      "Returned check search is not available on the connected server": "연결된 서버에서 반환 수표 검색을 사용할 수 없습니다.",
+      "Returned check search returned an unexpected response": "반환 수표 검색에서 예기치 않은 응답이 반환되었습니다.",
       "Returned check settled successfully": "반환 수표가 성공적으로 결제되었습니다.",
       "Settle a returned check with a cash payment": "반환 수표를 현금으로 결제합니다.",
       "You do not have permission to settle returned checks": "반환 수표를 결제할 권한이 없습니다.",
@@ -6451,6 +6773,32 @@
         "RECURRINGDEPOSITACCOUNT": "적립 예금 계좌",
         "ACCOUNTTRANSFER": "계좌 이체",
         "SSBENEFICIARYTPT": "셀프 서비스 수혜자 TPT"
+      },
+      "fields": {
+        "name": "이름",
+        "externalId": "외부 ID",
+        "openingDate": "개장일",
+        "parentId": "상위 지점 ID",
+        "locale": "로캘",
+        "dateFormat": "날짜 형식",
+        "description": "설명",
+        "active": "활동적인",
+        "officeId": "지점 / 사무소",
+        "productId": "제품",
+        "amount": "금액",
+        "principal": "원금",
+        "currencyCode": "통화",
+        "transactionDate": "거래 날짜",
+        "submittedOnDate": "제출일",
+        "numberOfRepayments": "상환횟수",
+        "repaymentEvery": "상환 간격",
+        "interestRatePerPeriod": "이자율"
+      },
+      "statuses": {
+        "Processed": "처리됨",
+        "Pending": "대기 중",
+        "Rejected": "거부됨",
+        "Failed": "실패"
       }
     },
     "titles": {
@@ -7467,7 +7815,7 @@
       "baseTeller": "기본 창구"
     },
     "views": {
-      "closing": "금전 등록기 폐쇄",
+      "closing": "출납 마감",
       "global": "글로벌 현금 수",
       "deposit-in-transit": "운송중 예금",
       "bank-deposit": "은행 예금",
@@ -7501,7 +7849,7 @@
       "closingStatus": "마감 상태",
       "completedOn": "완료 날짜",
       "currency": "통화",
-      "currentBalance": "현재의 균형",
+      "currentBalance": "현재 잔액",
       "denomination": "권종",
       "description": "설명",
       "difference": "차이",
@@ -7516,7 +7864,7 @@
       "outflows": "유출",
       "physicalAssets": "물리적 자산",
       "physicalCash": "실물 현금",
-      "previousSettlements": "이전 정착지",
+      "previousSettlements": "이전 정산",
       "quantity": "수량",
       "reference": "참조",
       "search": "설명 또는 참조",
@@ -7550,8 +7898,8 @@
       "settlementCompleted": "정산 완료"
     },
     "status": {
-      "OPEN": "열기",
-      "COMPLETED": "완전한"
+      "OPEN": "열림",
+      "COMPLETED": "완료"
     },
     "differenceType": {
       "BALANCED": "균형",
@@ -7563,8 +7911,21 @@
       "BANK_DEPOSIT": "은행 예금"
     },
     "closing": {
-      "confirmTitle": "최종 금전 등록기 폐쇄 확인",
-      "confirmText": "{{cashier}}의 {{date}}을(를) {{currency}}로 확정하시겠습니까? 예상됨: {{expected}}; 현금: {{cash}}; 수표: {{checks}}; 차이 미리보기: {{difference}}. 승인은 서명된 수석 계산원이 수행합니다."
+      "confirmTitle": "최종 출납 마감 확인",
+      "confirmText": "{{cashier}}의 {{date}}을(를) {{currency}}로 확정하시겠습니까? 예상됨: {{expected}}; 현금: {{cash}}; 수표: {{checks}}; 차이 미리보기: {{difference}}. 승인은 서명된 수석 계산원이 수행합니다.",
+      "registerStatus": {
+        "NOT_OPENED": "미개설",
+        "OPEN": "열림",
+        "COMPLETED": "마감됨",
+        "UNAVAILABLE": "상태 확인 불가"
+      },
+      "notOpened": "이 금전등록기는 개설되지 않았습니다. 마감하기 전에 먼저 개설하세요.",
+      "closed": "이 금전등록기는 선택한 영업일에 이미 마감되었습니다.",
+      "contextChanged": "금전등록기 또는 재무 상태가 변경되었습니다. 마감 전에 최신 정보를 검토하세요.",
+      "unresolved": "마감 결과가 확인되지 않았습니다. 이 요청을 변경하지 말고 다시 마감하기 전에 상태를 확인하세요.",
+      "statusUnavailable": "금전등록기 상태를 확인할 수 없습니다. 정보를 다시 불러오세요.",
+      "refreshFailed": "확인된 영수증은 보존되었지만 상태 갱신에 실패했습니다. 상태를 다시 확인하세요.",
+      "checkStatus": "마감 상태 확인"
     },
     "operation": {
       "confirmText": "{{cashier}}에 {{date}}에 대한 최종 입금액을 {{currency}}로 게시하시겠습니까? 현금: {{cash}}; 수표: {{checks}}."
@@ -9211,7 +9572,218 @@
       "ACCOUNTING_3": "발생 기반",
       "CREATE_DRAFT": "환율 초안 생성",
       "UPDATE_DRAFT": "업데이트 속도 초안",
-      "PUBLISH": "게시 속도 구성"
+      "PUBLISH": "게시 속도 구성",
+      "COMPLETE_GROSS_PROJECTION": "전체 세전 예측",
+      "PARTIAL_PROJECTION": "부분 예측",
+      "CALCULATION_BLOCKED": "계산 차단됨",
+      "QUOTE_ONLY": "견적 전용",
+      "NOT_CHECKED_QUOTE_ONLY": "자금 미확인(견적 전용)",
+      "VERIFICATION_UNAVAILABLE_QUOTE_PRESERVED": "자금 확인 불가, 견적 유지",
+      "PROJECTED_NO_TRANSFER": "예측 — 이체 없음",
+      "PROJECTED_NO_SETTLEMENT": "예측 — 결제 없음",
+      "NO_PUBLISHED_RATE_AT_REQUESTED_INSTANT": "요청한 날짜에 공시된 금리가 없습니다.",
+      "PUBLISHED_RATE_POLICY_REVISION_DIFFERS_FROM_CURRENT_POLICY": "공시 금리가 다른 정책 개정본에 대해 승인되었습니다.",
+      "NO_APPLICABLE_PUBLISHED_RATE": "이 금액과 기간에 적용되는 공시 금리가 없습니다.",
+      "PUBLISHED_RATE_SNAPSHOT_INCOMPATIBLE_WITH_REQUEST": "공시 금리 스냅샷이 이 요청과 호환되지 않습니다.",
+      "FUTURE_RENEWAL_RATE_NOT_EXPLICITLY_PUBLISHED": "향후 금리 없음: 이 갱신에 대해 명시적으로 공시된 금리가 없습니다.",
+      "RENEWAL_PRINCIPAL_OUTSIDE_PRODUCT_LIMITS_OR_PRECISION": "갱신 원금이 상품 한도 또는 정밀도를 벗어납니다.",
+      "TENANT_ROUNDING_CHANGED_DURING_PROJECTION_RETRY": "예측 중 테넌트 반올림 설정이 변경되었습니다. 다시 시도하세요.",
+      "START_DATE_MIDNIGHT_AMBIGUOUS_OR_NONEXISTENT": "시작일 자정이 테넌트 시간대에서 모호하거나 존재하지 않습니다.",
+      "RENEWAL_MIDNIGHT_AMBIGUOUS_OR_NONEXISTENT": "갱신일 자정이 테넌트 시간대에서 모호하거나 존재하지 않습니다.",
+      "NATIVE_INTEREST_CALCULATION_TYPE_MISSING_OR_UNSUPPORTED": "기본 이자 계산 유형이 없거나 지원되지 않습니다.",
+      "NATIVE_DAY_COUNT_MISSING_OR_UNSUPPORTED": "기본 일수 계산 기준이 없거나 지원되지 않습니다.",
+      "NATIVE_DAILY_COMPOUNDING_USES_FLOATING_POINT": "기본 일복리가 부동소수점 연산을 사용하므로 차단됩니다.",
+      "NATIVE_COMPOUNDING_PERIOD_MISSING_OR_UNVERIFIED": "기본 복리 기간이 없거나 확인되지 않았습니다.",
+      "NATIVE_POSTING_PERIOD_MISSING_OR_UNVERIFIED": "기본 기장 기간이 없거나 확인되지 않았습니다.",
+      "NATIVE_FINANCIAL_YEAR_CONVENTION_MISSING_OR_INVALID": "기본 회계연도 규칙이 없거나 유효하지 않습니다.",
+      "NATIVE_ANNUAL_FEBRUARY_BOUNDARY_UNVERIFIED": "2월 경계를 넘는 기본 연복리는 확인되지 않았습니다.",
+      "NATIVE_POSTING_DATE_CONVENTION_MISSING": "기본 기장일 규칙이 없습니다.",
+      "NATIVE_TENANT_ROUNDING_UNINITIALIZED": "테넌트 반올림이 초기화되지 않았습니다.",
+      "NATIVE_MINIMUM_INTEREST_BALANCE_INVALID": "이자 계산용 기본 최소 잔액이 유효하지 않습니다.",
+      "MONTHLY_PAYOUT_REQUIRES_MATCHING_NATIVE_MONTHLY_COMPOUNDING_AND_POSTING": "월 지급에는 기본 월복리 및 월 기장이 필요합니다.",
+      "NON_BINDING_ESTIMATE_NOT_A_CONTRACTUAL_RATE_OR_SETTLEMENT_COMMITMENT": "구속력 없는 추정: 계약 금리나 결제 약정이 아닙니다.",
+      "PUBLISHED_RATE_SCHEDULE_SNAPSHOT_MAY_CHANGE": "공시된 금리 일정은 변경될 수 있습니다.",
+      "DATES_UNADJUSTED_FOR_WEEKENDS_AND_HOLIDAYS": "날짜는 주말이나 공휴일에 맞춰 조정되지 않습니다.",
+      "AVAILABLE_FUNDS_VERIFICATION_UNAVAILABLE": "가용 자금 확인을 사용할 수 없습니다.",
+      "NON_BINDING_GROSS_ESTIMATE": "구속력 없는 세전 추정입니다.",
+      "NO_FINANCIAL_EXECUTION": "금융 거래가 실행되지 않습니다.",
+      "NO_CUSTOMER_ASSOCIATION": "견적은 고객과 연결되지 않습니다.",
+      "FUNDS_VERIFICATION_UNAVAILABLE": "자금 확인을 사용할 수 없습니다.",
+      "DAILY_COMPOUNDING_BLOCKED_FLOATING_POINT": "일복리가 차단되었습니다(부동소수점 연산).",
+      "QUARTERLY_AND_BIANNUAL_CONVENTIONS_UNVERIFIED": "분기 및 반기 규칙은 확인되지 않았습니다.",
+      "RENEWALS_REQUIRE_EXPLICIT_FUTURE_PUBLISHED_PRICING": "갱신에는 명시적으로 공시된 향후 금리가 필요합니다.",
+      "HISTORY_SCOPED_TO_AUTHENTICATED_ACTOR": "이력은 사용자가 생성한 견적으로 제한됩니다."
+    },
+    "simulator": {
+      "title": "투자 시뮬레이터",
+      "open": "투자 시뮬레이션",
+      "subtitle": "약속어음 및 CEDE 투자의 예상 총수익을 추정합니다.",
+      "flags": "추정 특성",
+      "grossEstimate": "세전 추정",
+      "taxesNotIncluded": "세금 미포함",
+      "nonBinding": "구속력 없는 추정",
+      "customerContext": "고객 정보",
+      "notLinked": "견적은 고객 기록에 연결되지 않습니다.",
+      "customerUnverified": "고객 정보를 확인할 수 없습니다. 계좌 정보는 숨겨지며, 견적 전용 시뮬레이션은 계속 사용할 수 있습니다.",
+      "quoteOnlyMode": "견적 전용 모드: 선택된 고객이 없으므로 잔액이 표시되지 않습니다.",
+      "forbidden": "투자 시뮬레이터를 사용할 권한이 없습니다.",
+      "createForbidden": "상품은 조회할 수 있지만 시뮬레이션을 생성할 권한이 없습니다.",
+      "unavailableTitle": "시뮬레이션 사용 불가",
+      "unavailable": "사용할 수 없음",
+      "steps": {
+        "product": "상품 선택",
+        "amount": "투자 금액",
+        "term": "투자 기간",
+        "options": "투자 옵션",
+        "results": "시뮬레이션 결과"
+      },
+      "productHint": "검증된 투자 정책, 유효한 공시 금리, 사용 가능한 시뮬레이션 서비스가 있는 상품만 시뮬레이션할 수 있습니다.",
+      "noEligibleProducts": "적격 상품 없음",
+      "noEligibleProductsHint": "시뮬레이션용으로 구성된 투자 상품이 없습니다. 먼저 검증된 정책을 구성하고 유효한 금리를 공시하세요.",
+      "hiddenUnconfigured": "투자 정책이 없는 기본 정기예금 상품 {{count}}개는 표시되지 않습니다.",
+      "productNotConfigured": "선택한 상품에 더 이상 유효한 투자 정책이 없습니다.",
+      "facts": {
+        "configuration": "구성",
+        "rate": "공시 금리",
+        "simulation": "시뮬레이션",
+        "available": "사용 가능"
+      },
+      "reasons": {
+        "configurationUnavailable": "투자 구성을 불러올 수 없습니다.",
+        "policyMissing": "구성된 투자 정책이 없습니다.",
+        "policyInvalid": "투자 정책이 기본 상품에 대한 검증을 통과하지 못했습니다.",
+        "rateUnknown": "공시 금리의 사용 가능 여부를 확인할 수 없습니다.",
+        "noEffectiveRate": "유효한 공시 금리 없음",
+        "simulationUnavailable": "시뮬레이션 서비스를 사용할 수 없습니다.",
+        "simulationForbidden": "시뮬레이션 권한이 필요합니다."
+      },
+      "selectProductFirst": "먼저 적격 상품을 선택하세요.",
+      "amountLabel": "투자 금액({{currency}})",
+      "amountLimits": "최소: {{minimum}} · 최대: {{maximum}}",
+      "amountErrors": {
+        "required": "투자 금액을 입력하세요.",
+        "format": "소수점 이하 최대 {{digits}}자리의 양의 정확한 금액을 구분 기호 없이 입력하세요.",
+        "multiple": "금액은 {{multiple}}의 배수여야 합니다.",
+        "belowMinimum": "금액이 상품 최소 금액 {{minimum}}보다 적습니다.",
+        "aboveMaximum": "금액이 상품 최대 금액 {{maximum}}을(를) 초과합니다."
+      },
+      "enterAmountFirst": "먼저 유효한 투자 금액을 입력하세요.",
+      "termLabel": "투자 기간(일)",
+      "days": "{{days}}일",
+      "termRules": "{{minimum}}–{{maximum}}일, {{step}}일 단위",
+      "termError": "{{minimum}}일에서 {{maximum}}일 사이에서 {{step}}일 단위로 기간을 선택하세요.",
+      "termRange": "{{minimum}}–{{maximum}}일",
+      "termErrorRange": "{{minimum}}일에서 {{maximum}}일 사이의 기간을 선택하세요.",
+      "startDate": "견적 시작일",
+      "startDateHint": "백엔드가 반환한 테넌트 영업일입니다.",
+      "startDateUnavailable": "이 상품의 테넌트 영업일을 불러올 수 없어 시뮬레이션을 시작할 수 없습니다.",
+      "startDateForbidden": "테넌트 영업일을 불러오려면 금리 조회 권한이 필요합니다.",
+      "ratePreview": "구성된 금리 미리보기",
+      "ratePreviewHint": "구성 정보만 조회합니다. 공식 금리와 수익은 시뮬레이션에서 제공됩니다.",
+      "ratePreviewLoading": "구성된 금리를 확인하는 중…",
+      "chooseTermFirst": "먼저 유효한 투자 기간을 선택하세요.",
+      "options": {
+        "policyFixed": "이자 처리와 원금 편입은 상품 정책으로 정해지며, 시뮬레이션은 구성된 값을 사용합니다.",
+        "automaticReinvestment": "자동 재투자",
+        "cycles": "재투자 주기 수",
+        "cyclesHint": "이 기간에는 최대 {{maximum}}회의 재투자 주기가 가능합니다.",
+        "cyclesError": "1회에서 {{maximum}}회 사이로 선택하세요.",
+        "cyclesValue": "재투자 주기 {{count}}회",
+        "noReinvestment": "재투자 없음",
+        "reinvestmentDisabled": "이 상품에는 자동 재투자가 활성화되어 있지 않습니다.",
+        "reinvestmentNotAllowed": "상품 정책 또는 예측 기간상 이 기간에는 재투자가 허용되지 않습니다.",
+        "futureRates": "각 갱신은 향후 시작일에 대해 명시적으로 공시된 금리로만 평가됩니다. 향후 금리는 보장되지 않으며 재투자는 실행되지 않습니다."
+      },
+      "summaryTitle": "시나리오 요약",
+      "fundingMode": "자금 조달 모드",
+      "quoteOnly": "견적 전용: 자금 조달 적격성은 확인되지 않으며 자금을 예약하거나 출금하지 않습니다.",
+      "notReady": "시뮬레이션을 사용하려면 이전 단계를 완료하세요.",
+      "incomplete": "시뮬레이션 전에 이전 단계를 완료하세요.",
+      "simulate": "시뮬레이션",
+      "simulateWithoutFunds": "자금 없이 시뮬레이션",
+      "generateQuote": "견적만 생성",
+      "calculating": "시뮬레이션 계산 중…",
+      "complete": "시뮬레이션이 완료되었습니다.",
+      "confirmResult": "결과 확인",
+      "tryAgain": "다시 시도",
+      "uncertain": "결과를 확인할 수 없습니다. 확인하면 동일한 요청을 같은 요청 키로 다시 보내며, 백엔드는 중복을 만들지 않고 저장된 견적을 반환합니다.",
+      "contextMismatch": "응답이 요청한 상품, 금액 또는 기간과 일치하지 않아 폐기되었습니다.",
+      "errors": {
+        "invalidRequest": "시뮬레이션 요청이 유효하지 않아 거부되었습니다. 세부 정보와 상품 규칙을 확인하세요.",
+        "notFound": "상품, 정책 또는 시뮬레이션을 찾을 수 없거나 시뮬레이션 서비스가 설치되어 있지 않습니다.",
+        "conflict": "요청 키가 이미 다른 입력으로 사용되었습니다. 새 견적을 만들려면 다시 시뮬레이션하세요.",
+        "unsupportedScenario": "이 시나리오는 시뮬레이션에서 지원되지 않거나 유효하지 않습니다."
+      },
+      "generateAnother": "다른 시뮬레이션 생성",
+      "resultsTitle": "투자 예측",
+      "storedTitle": "저장된 견적",
+      "storedNote": "처음 계산된 그대로 표시됩니다. 현재 금리로 다시 계산되지 않습니다.",
+      "disclaimer": "이 시뮬레이션은 세전 수익의 추정치일 뿐입니다. 최종 세금, 수수료, 적용 금리 및 계약 조건에 따라 수령 금액이 달라질 수 있습니다.",
+      "noExecution": "계좌가 개설되지 않으며, 자금이 예약되거나 이체되지 않고, 이자가 기장되지 않습니다.",
+      "partial": "부분 예측: 일부 주기의 금리를 산정할 수 없어 합계를 제공할 수 없습니다.",
+      "blocked": "계산 차단됨: 예측 값을 사용할 수 없습니다. 아래 차단 사유를 확인하세요.",
+      "principal": "투자 원금",
+      "annualRate": "연 이자율",
+      "term": "투자 기간",
+      "grossInterest": "예상 세전 이자",
+      "maturityValue": "예상 만기 금액",
+      "maturityDate": "예상 만기일",
+      "simulationId": "시뮬레이션 ID",
+      "notStored": "저장되지 않음",
+      "calculatedAt": "계산 일시(UTC)",
+      "businessDate": "영업일",
+      "calculationStatus": "계산 상태",
+      "calculationVersion": "계산 버전",
+      "fundsReserved": "예약된 자금",
+      "notes": "시뮬레이션 참고 사항",
+      "restrictions": "시뮬레이션 제한 사항",
+      "reinvestmentSchedule": "재투자 일정",
+      "cycle": "주기",
+      "cycleTitle": "주기 {{number}}",
+      "openingPrincipal": "기초 원금",
+      "capitalized": "원금 편입 이자",
+      "closingValue": "예상 기말 금액",
+      "futureRateUnavailable": "향후 금리 없음",
+      "paymentSchedule": "지급 일정",
+      "payment": "지급",
+      "paymentDate": "예상 지급일",
+      "interestPayout": "이자 지급액",
+      "principalReturned": "반환 원금",
+      "accrualSchedule": "이자 발생 기간",
+      "endDateExclusive": "종료일(미포함)",
+      "postingDate": "예상 기장일",
+      "history": {
+        "title": "최근 견적",
+        "hint": "사용자가 생성한 저장된 견적입니다. 고객과 연결되지 않으며 계산된 그대로 표시됩니다.",
+        "empty": "아직 저장된 견적이 없습니다.",
+        "view": "견적 {{id}} 보기",
+        "loadMore": "더 불러오기",
+        "close": "견적 닫기"
+      },
+      "funding": {
+        "title": "고객 자금 정보",
+        "mainAccount": "주 계좌",
+        "accountBalance": "계좌 잔액",
+        "availableBalance": "가용 잔액(지급 정지 금액 차감)",
+        "availableHint": "기본 가용 잔액은 계좌 잔액에서 지급 정지 금액을 뺀 값입니다. 투자 가능 금액으로 검증된 값이 아닙니다.",
+        "accountBalanceHint": "계좌 잔액만 표시됩니다. 지급 정지와 제한 사항은 반영되지 않습니다.",
+        "retrieval": "조회 상태",
+        "retrieved": "조회됨, 고객 소유권 확인됨",
+        "loading": "주 계좌를 불러오는 중…",
+        "noMainAccount": "이 고객에게 연결된 주 계좌가 없습니다.",
+        "balanceUnavailable": "계좌 잔액을 확인할 수 없습니다.",
+        "permissionDenied": "이 고객의 주 계좌 잔액을 볼 권한이 없습니다.",
+        "ownershipFailed": "계좌 소유권을 확인할 수 없어 계좌 정보를 표시하지 않습니다.",
+        "inactive": "주 계좌가 활성 상태가 아닙니다.",
+        "currencyMismatch": "계좌 통화가 상품 통화와 달라 잔액을 비교할 수 없습니다.",
+        "notAssessed": "계좌 잔액과 비교하려면 유효한 금액을 입력하세요.",
+        "proposed": "제안 투자 금액",
+        "insufficient": "잔액 부족",
+        "insufficientHint": "선택한 계좌의 잔액이 제안된 투자 금액보다 적습니다.",
+        "withoutFunds": "잔액이 부족해도 시뮬레이션할 수 있습니다.",
+        "covered": "잔액이 제안 금액을 충족하지만 자금 조달 적격성은 확인되지 않았습니다. 최소 잔액, 제한 사항 및 향후 지급 정지는 평가되지 않습니다.",
+        "quoteOnly": "모든 시뮬레이션은 견적 전용입니다. 자금 조달 적격성은 확인되지 않으며 자금을 예약하거나 출금하지 않습니다."
+      }
     }
   },
   "loanDocuments": {
@@ -9437,7 +10009,25 @@
     "pageMatches": "현재 페이지에서 {{count}}건 일치 (서버 페이지 {{start}}–{{end}} / {{total}})",
     "currencyLoading": "통화 불러오는 중…",
     "currencyUnavailable": "통화를 사용할 수 없습니다. 지원 통화를 다시 불러오세요.",
-    "rejectionCanceled": "선택 또는 권한이 변경되었습니다. 거절 작업을 실행하지 않았습니다."
+    "rejectionCanceled": "선택 또는 권한이 변경되었습니다. 거절 작업을 실행하지 않았습니다.",
+    "location": "위치",
+    "reset": "초기화",
+    "overdueCount": "10일 초과 대기 {{count}}건",
+    "overdue": "기한 초과",
+    "queued": "검토자 승인 대기",
+    "queuedCount": "검토자 승인 대기 {{count}}건",
+    "readyToDisburse": "지급 준비 · 계좌 확인 필요",
+    "notSubmitted": "제출되지 않음",
+    "permissionChanged": "권한이 변경되었습니다. 접근 권한을 확인하고 새로고침하세요.",
+    "applicationChanged": "계좌 정보 또는 상태가 변경되었습니다. 새로고침 후 대출을 검토하세요.",
+    "commandDateInvalid": "명령일 또는 신청일이 잘못되었습니다. 신청일과 현재 영업일을 확인하세요.",
+    "multiDisbursementReview": "다중 지급 대출입니다. 개별 승인 절차를 이용하세요.",
+    "topUpReview": "추가 대출입니다. 개별 승인 절차를 이용하세요.",
+    "floatingRateReview": "변동 금리 대출입니다. 개별 승인 절차를 이용하세요.",
+    "discountedReview": "할인 대출입니다. 개별 승인 절차를 이용하세요.",
+    "approvalDataChanged": "승인 금액, 통화 또는 계좌 정보가 누락되었거나 변경되었습니다. 대출을 열어 검토하세요.",
+    "approvalDateInvalid": "승인일이 예상 지급일 이후입니다. 대출 날짜를 검토하세요.",
+    "preflightUnavailable": "대출 정보 또는 승인 양식을 확인하지 못했습니다. 재시도 전에 새로고침하고 검토하세요."
   },
   "clientApproval": {
     "actions": "작업",
@@ -9555,5 +10145,535 @@
     "unknownClient": "고객 또는 그룹을 확인할 수 없음",
     "unknownOffice": "지점을 확인할 수 없음",
     "viewLoan": "대출 {{account}} 보기"
+  },
+  "massRejection": {
+    "description": "하나의 사유와 날짜로 여러 신청을 거절합니다.",
+    "onlyRejectable": "거절할 수 있는 신청만 표시",
+    "active": "이미 활성 상태",
+    "rejected": "이미 거절됨",
+    "approved": "먼저 승인을 취소하세요",
+    "panel": "거절 확인",
+    "rejectCount": "신청 {{count}}건 거절",
+    "total": "총 신청 금액",
+    "remove": "신청 제거",
+    "empty": "거절 가능한 신청을 선택하세요.",
+    "search": "고객 또는 신청 검색",
+    "documentation": "서류 미비",
+    "custom": "기타 사유",
+    "describeReason": "거절 사유를 설명하세요",
+    "officerNote": "대출 담당자 메모 (선택 사항)",
+    "reasonRequired": "거절 사유를 선택하세요.",
+    "noteLimit": "사유 포함 {{count}} / 1,000자",
+    "noteTooLong": "사유와 메모는 합계 1,000자를 초과할 수 없습니다.",
+    "warning": "이 신청을 거절하면 중요한 결과가 발생합니다. 고객이 새 신청을 제출해야 할 수 있습니다.",
+    "eligibleCount": "{{total}}건 중 {{count}}건 거절 가능",
+    "countUnavailable": "거절 가능 건수를 확인할 수 없음",
+    "batchCounts": "{{succeeded}}건 확인 · {{failed}}건 실패 · {{uncertain}}건 불확실 · {{queued}}건 승인 대기",
+    "previousAttempt": "이전 명령을 확인해야 합니다. 다시 시도하기 전에 계정을 검토하세요.",
+    "queued": "검토자 승인 대기 중",
+    "invalidDate": "영업일보다 늦지 않은 유효한 날짜를 입력하세요.",
+    "beforeSubmission": "거절일은 선택한 신청의 제출일보다 빠를 수 없습니다.",
+    "changed": "신청이 변경되었습니다. 현재 상태를 검토하세요.",
+    "permission": "대출 거절 권한이 필요합니다.",
+    "preflight": "신청을 확인할 수 없습니다. 명령이 전송되지 않았습니다.",
+    "readback": "명령 결과 또는 저장된 메모를 확인할 수 없습니다. 계정을 검토하고 다시 전송하지 마세요.",
+    "backendValidation": "Fineract가 명령을 거절했습니다. 계정과 날짜, 이전 및 영업 제한을 검토하세요.",
+    "ineligible": "이 상태 또는 상품은 여기서 거절할 수 없습니다.",
+    "businessDate": "사업일",
+    "reasonPrefix": "거부 이유",
+    "notePrefix": "메모",
+    "rejectOne": "신청 1건 거절",
+    "searchScope": "텍스트 검색은 현재 페이지만 포함합니다. 추천 고객을 선택하면 해당 고객의 모든 신청을 검색합니다. 날짜 및 상품 필터는 모든 결과에 적용됩니다.",
+    "pendingScope": "페이지 수는 대기 중인 신청을 기준으로 합니다. 상품 적격성은 각 페이지에서 확인합니다."
+  },
+  "commercialPipeline": {
+    "tab": "영업 패널",
+    "title": "진행 단계 추적",
+    "description": "등록부터 대출금 지급까지 잠재 고객을 추적합니다.",
+    "refresh": "새로 고침",
+    "forbidden": "잠재 고객을 조회할 권한이 없습니다.",
+    "inProgress": "진행 중인 잠재 고객",
+    "onTime": "정상 · 1–5일",
+    "atRisk": "주의 · 6–10일",
+    "overdue": "지연 · 10일 초과",
+    "average": "지급까지 평균 소요 시간",
+    "unavailable": "사용 불가",
+    "rule": "10일 업무 규칙 위반",
+    "metricGap": "건수, 대기 시간 및 완료 주기 평균에는 검증된 신청 연결, 상태 및 단계 시작일이 필요합니다.",
+    "search": "참조 번호 또는 잠재 고객 검색",
+    "executive": "영업 담당자",
+    "branch": "지점",
+    "all": "전체",
+    "aging": "단계 대기 시간",
+    "filterGap": "담당자 배정 및 단계 시작일이 제공되지 않아 담당자 및 대기 시간 필터를 사용할 수 없습니다.",
+    "scope": "불러온 고객: {{loaded}} · 검색 결과: {{total}}",
+    "sortGap": "잠재 고객 ID 순서입니다. 대기 시간 정렬은 사용할 수 없습니다.",
+    "loading": "잠재 고객 불러오는 중…",
+    "error": "잠재 고객을 불러오지 못했습니다. 다시 시도하세요.",
+    "retry": "다시 시도",
+    "empty": "검색에 일치하는 잠재 고객이 없습니다.",
+    "matrix": "8단계 영업 파이프라인",
+    "prospect": "잠재 고객",
+    "reportedStage": "보고된 단계",
+    "durationUnknown": "기간 확인 불가",
+    "legend": "달력일 기준 임계값",
+    "stageGap": "? = 알 수 없는 상태. 검증된 신청 연결 없이 잠재 고객 이벤트를 대출 단계에 매핑할 수 없습니다.",
+    "traceability": "추적 정보",
+    "viewFile": "파일 보기",
+    "snapshotGap": "최근 잠재 고객 단계 요약입니다. 전체 이벤트 이력은 제공되지 않습니다.",
+    "registration": "등록 상태",
+    "lastCompleted": "마지막으로 완료 보고된 단계",
+    "stopped": "보고된 중단 단계",
+    "notes": "고객 메모 열기",
+    "selectProspect": "단계 요약을 보려면 잠재 고객을 선택하세요.",
+    "actionGap": "알림, 서류 요청 및 상위 보고는 사용할 수 없습니다. 메모는 기존의 승인된 절차에서 열립니다.",
+    "attention": "주의 필요",
+    "attentionScope": "이 페이지에서 보고된 중단 단계만 표시합니다. 심각도, 누락 요건 및 대기 시간은 확인할 수 없습니다.",
+    "view": "보기",
+    "noAttention": "이 페이지에서 보고된 중단 단계가 없습니다. 대기 시간은 평가할 수 없습니다.",
+    "unknown": "알 수 없음",
+    "departments": {
+      "commercial": "영업",
+      "compliance": "준법",
+      "credit": "신용",
+      "executive": "담당자",
+      "committee": "위원회",
+      "legal": "법무"
+    },
+    "stages": {
+      "ONBOARDING": "영업 온보딩",
+      "COMPLIANCE": "서류 파일",
+      "PARAMETRIC_SCORE": "매개변수 평가",
+      "FILE_INTEGRATION": "파일 완성",
+      "CREDIT_ANALYSIS": "신용 분석",
+      "APPROVAL": "승인",
+      "LEGAL_INSTRUMENTATION": "법률 서류 및 검증",
+      "DISBURSEMENT": "지급 / 자금 조달"
+    }
+  },
+  "auditRedesign": {
+    "title": "감사 추적",
+    "description": "시스템의 모든 생성, 수정, 삭제 내역과 작업자 및 승인자를 표시합니다.",
+    "savedFilters": "저장된 필터",
+    "export": "CSV 내보내기",
+    "officeToday": "오늘의 지점 변경",
+    "myEvents": "내 감사 이벤트",
+    "searchMode": "검색 방식",
+    "trailId": "트레일 ID",
+    "resourceId": "리소스 ID",
+    "user": "사용자",
+    "search": "감사 ID, 리소스 ID 또는 사용자로 검색",
+    "madeRange": "생성 날짜 및 시간",
+    "entity": "법인",
+    "action": "행동",
+    "all": "전체",
+    "status": "상태",
+    "madeBy": "작성자",
+    "checker": "체커",
+    "apply": "적용",
+    "clear": "모두 지우기",
+    "timezone": "날짜와 시간은 타임라인과 동일한 현지 시간대를 사용합니다.",
+    "madeFrom": "작업 시작",
+    "madeTo": "작업 종료",
+    "checkedFrom": "검토 시작",
+    "checkedTo": "검토 종료",
+    "invalid": "유효한 정확한 ID 또는 허가된 사용자와 올바른 날짜 범위를 선택하세요.",
+    "managePresets": "저장된 필터 관리",
+    "presetScope": "필터는 이 화면에서만 유지되며 세션 또는 테넌트 변경 시 삭제됩니다. 이 API는 검토자 누락 필터를 지원하지 않습니다.",
+    "presetName": "필터 이름",
+    "save": "저장",
+    "deletePreset": "필터 삭제",
+    "cancel": "취소",
+    "exportProgress": "{{count}}개 기록 내보내는 중…",
+    "backToEvent": "원래 이벤트로 돌아가기",
+    "historyScope": "{{entityName}} #{{resourceId}} 기록. 서버는 엔터티 접두사를 검색하며 이 페이지의 정확한 일치 항목만 표시합니다. 페이지 수는 서버 결과를 기준으로 합니다.",
+    "matching": "일치하는 이벤트 {{count}}개",
+    "historyEvents": "이 페이지의 정확한 이벤트 {{count}}개",
+    "serverPage": "서버 페이지 · 기본값은 최신순",
+    "loading": "기록된 감사 이벤트를 불러오는 중…",
+    "loadError": "기록된 감사 이벤트를 불러올 수 없습니다.",
+    "retry": "다시 시도",
+    "resource": "리소스",
+    "resourceNumber": "리소스 #{{id}}",
+    "empty": "필터와 일치하는 감사 이벤트가 없습니다.",
+    "noHistoryPage": "이 서버 페이지에 정확히 일치하는 리소스 이벤트가 없습니다. 다른 페이지에 있을 수 있습니다.",
+    "pagination": "감사 이벤트 페이지 이동",
+    "eventDetails": "선택한 감사 이벤트 상세",
+    "close": "세부 정보 닫기",
+    "detailError": "감사 상세 정보를 사용할 수 없거나 해당 ID를 확인하지 못했습니다.",
+    "notRecorded": "기록되지 않음",
+    "reviewed": "검토자",
+    "pending": "검토 대기 중",
+    "failed": "이 결과에 검토자가 기록되지 않음",
+    "missingChecker": "검토자가 기록되지 않음",
+    "checkerNotice": "검토자 메타데이터가 없으므로 승인 절차를 확인할 수 없습니다.",
+    "submittedChanges": "제출된 변경 사항",
+    "previousUnavailable": "이 API는 이전 값을 기록하지 않았습니다. 이는 제출된 값이며 과거 값과의 비교가 아닙니다.",
+    "noSafeFields": "지원되는 안전한 제출 필드가 없습니다.",
+    "viewJson": "요청 JSON 보기",
+    "invalidJson": "요청 JSON이 없거나 형식이 잘못되었습니다.",
+    "requestDetails": "요청 세부 정보",
+    "clientIp": "고객 IP",
+    "office": "사무실",
+    "copy": "감사 내역 복사",
+    "history": "리소스 #{{id}} 기록",
+    "standalone": "감사 상세 열기",
+    "permission": "감사 이력을 볼 권한이 없습니다.",
+    "copied": "감사 내역을 복사했습니다.",
+    "copyFailed": "감사 내역을 복사하지 못했습니다.",
+    "exportDone": "필터링된 CSV 내보내기가 완료되었습니다.",
+    "exportFailed": "내보내기가 완료되지 않았습니다. 결과가 변경되었거나 불완전하거나 10,000개를 초과하거나 불러올 수 없습니다. 필터를 좁혀 다시 시도하세요.",
+    "madeOn": "생성 시각",
+    "checkedOn": "검토 시각",
+    "openOffice": "지점 열기"
+  },
+  "auditDetails": {
+    "title": "감사 상세 정보",
+    "trail": "기록",
+    "activity": "{{maker}} · {{action}} · {{entity}} · {{date}}",
+    "navigation": "감사 탐색",
+    "previousTrail": "이전 기록",
+    "nextTrail": "다음 기록",
+    "copy": "감사 내역 복사",
+    "export": "JSON 내보내기",
+    "back": "감사 기록으로 돌아가기",
+    "metadata": "감사 메타데이터",
+    "madeBy": "작성자",
+    "maker": "작성자",
+    "dateTime": "날짜 및 시간",
+    "resource": "리소스",
+    "openOffice": "지점 열기",
+    "checker": "체커",
+    "noneRecorded": "기록 없음",
+    "pending": "검토 대기 중",
+    "clientIp": "클라이언트 IP",
+    "notRecorded": "기록되지 않음",
+    "metadataGap": "누락된 감사 메타데이터",
+    "submitted": "제출된 값",
+    "fieldCount": "{{count}}개 필드",
+    "submittedDescription": "이 요청에서 제공된 값입니다. 감사 기록에 이전 값이 없을 수 있습니다.",
+    "invalidJson": "요청 JSON이 없거나 형식이 잘못되었습니다.",
+    "noFields": "지원되는 안전한 제출 필드가 없습니다.",
+    "field": "항목",
+    "value": "값",
+    "parameter": "매개변수",
+    "currentParentName": "현재 이름: {{name}} (과거 이름이 아님)",
+    "redaction": "민감한 필드와 지원되지 않는 필드는 가려집니다. JSON 보기에는 가림 표시가 유지됩니다.",
+    "requestFormat": "요청 형식",
+    "jsonDescription": "API가 반환한 안전한 감사 표현입니다. API가 필드를 보강할 수 있으므로 수정되지 않은 원본 HTTP 요청이 아닙니다.",
+    "viewJson": "요청 JSON 보기",
+    "copyJson": "안전한 JSON 복사",
+    "safeJson": "안전한 요청 JSON",
+    "comparison": "제출된 값 비교",
+    "comparisonDescription": "데이터베이스 상태가 아닌 기록된 제출 값을 비교합니다. 필드 누락은 삭제를 입증하지 않습니다.",
+    "comparisonUnavailable": "비교할 수 없습니다. 기록, 시간 순서 또는 제출된 값을 확인할 수 없습니다.",
+    "previousValue": "이전 제출 값",
+    "currentValue": "현재 제출 값",
+    "difference": "차이",
+    "added": "새로 제공됨",
+    "omitted": "현재 요청에 제공되지 않음",
+    "changed": "변경된 제출 값",
+    "unchanged": "변경되지 않은 제출 값",
+    "notSupplied": "제공되지 않음",
+    "nullValue": "Null (명시적)",
+    "historyOf": "{{resource}} 이력",
+    "loaded": "{{count}}개 로드됨",
+    "historyScope": "엔터티와 리소스 ID가 정확히 일치하는 로드된 이벤트만 표시합니다. 탐색과 비교는 이 부분 이력을 사용합니다.",
+    "loadingHistory": "이력 로드 중",
+    "thisTrail": "현재 기록",
+    "noHistory": "확인된 리소스 이벤트가 로드되지 않았습니다. 다른 페이지에 일치하는 이벤트가 있을 수 있습니다.",
+    "historyError": "이력 페이지를 로드하거나 확인할 수 없습니다.",
+    "retry": "다시 시도",
+    "loadMore": "더 보기",
+    "historyLimit": "API 기록 500개 제한에 도달했습니다. 추가 이력이 있을 수 있습니다.",
+    "compareWith": "{{id}}과 비교",
+    "observations": "감사 관찰 사항",
+    "observationsDescription": "기록된 증거이며 규정 준수 결론이 아닙니다.",
+    "noChecker": "검토자가 기록되지 않음",
+    "checkerLimitation": "검토자 메타데이터가 없으므로 승인 절차를 확인할 수 없습니다.",
+    "noIp": "클라이언트 IP가 기록되지 않음",
+    "ipLimitation": "감사 기록에서 요청 출처를 식별할 수 없습니다.",
+    "creationInterval": "생성 후 약 {{minutes}}분 뒤 수정됨",
+    "creationEvidence": "로드된 이력에서 이 리소스의 처리된 생성 이벤트를 기준으로 합니다.",
+    "noObservations": "로드된 기록에 추가 관찰 사항이 없습니다.",
+    "unknownResource": "알 수 없는 리소스",
+    "invalid": "잘못된 감사",
+    "error": "감사 상세 정보를 사용할 수 없거나 해당 ID를 확인하지 못했습니다.",
+    "forbidden": "감사 이력을 볼 권한이 없습니다.",
+    "loading": "기록된 감사 이벤트를 불러오는 중…",
+    "copied": "감사 내역을 복사했습니다.",
+    "copyFailed": "감사 내역을 복사하지 못했습니다.",
+    "exported": "JSON 내보내기가 완료되었습니다.",
+    "exportFailed": "JSON 내보내기를 생성할 수 없습니다."
+  },
+  "baseTellerWorkspace": {
+    "movement": {
+      "operationCountOne": "{{count}} operation",
+      "title": "Today's movement",
+      "inflows": "Inflows",
+      "outflows": "Outflows",
+      "operationCount": "{{count}} operations",
+      "barLabel": "Inflows are {{percent}}% of today's cash movement",
+      "openingFunds": "Opening funds",
+      "settlements": "Settlements and deposits",
+      "expected": "Expected cash",
+      "difference": "Difference of {{amount}}",
+      "balanced": "Cash on hand matches the expected cash",
+      "incomplete": "Reconciliation data is incomplete.",
+      "empty": "No cash movements recorded today.",
+      "reviewInClosing": "Review in register closing",
+      "closingDifference": "Closing difference: {{amount}} ({{type}})",
+      "closingBalanced": "The register closing had no difference",
+      "closingUnknown": "Closing difference unavailable"
+    },
+    "session": {
+      "region": "Cash register session",
+      "defaultTitle": "Cash drawer",
+      "tellerWindow": "Teller window",
+      "cashier": "Cashier",
+      "badge": {
+        "open": "Open",
+        "openSince": "Open since {{time}}",
+        "notOpened": "Register closed",
+        "completed": "Closing completed",
+        "unknown": "Status unavailable"
+      },
+      "hint": {
+        "notOpened": "The register has not been opened for today's business date.",
+        "completed": "Today's cash register closing is already completed."
+      },
+      "cashOnHand": "Cash on hand",
+      "noCash": "No cash recorded",
+      "operationsToday": "Operations today",
+      "lastCount": "Last cash count",
+      "limitUsage": "{{percent}}% of the {{limit}} limit",
+      "limitMissing": "Cash limit not configured",
+      "limitInvalid": "Cash limit configuration is invalid",
+      "currency": "Currency",
+      "quickCount": "Quick cash count",
+      "openRegister": "Open register",
+      "closeRegister": "Close register"
+    },
+    "states": {
+      "loading": "Loading your cash register…",
+      "noStaff": {
+        "title": "Your user is not linked to a staff member",
+        "text": "A cash register session needs a staff member assigned as cashier. Ask an administrator to link your user."
+      },
+      "noAssignment": {
+        "title": "No teller window assigned",
+        "text": "You are not assigned as a cashier of any teller window for today's business date."
+      },
+      "forbidden": {
+        "title": "Session information is not available to you",
+        "text": "Your role cannot read teller windows. The operations you may use are still listed below."
+      },
+      "unavailable": {
+        "title": "Session information is unavailable",
+        "text": "The teller windows could not be loaded. Try again in a moment."
+      },
+      "retry": "Try again",
+      "select": {
+        "title": "Select your teller window",
+        "text": "You are assigned to more than one teller window today. Choose the one you are working at."
+      }
+    },
+    "common": {
+      "unavailable": "Not available",
+      "loading": "Loading…",
+      "failed": "This information could not be loaded.",
+      "forbidden": "This information is not available for your role.",
+      "noSession": "Available once you have an assigned teller window."
+    },
+    "search": {
+      "label": "Search operations",
+      "placeholder": "Search an operation, for example “deposit” or “currency”",
+      "clear": "Clear search",
+      "results": "Search results",
+      "resultCount": "{{count}} operations found",
+      "empty": "No operations match “{{query}}”."
+    },
+    "frequent": {
+      "title": "Most used",
+      "hint": "Keyboard shortcuts F2 to F5",
+      "shortcut": "Shortcut {{key}}"
+    },
+    "categories": {
+      "customer": {
+        "title": "Customer operations",
+        "description": "Client-facing financial services"
+      },
+      "cashDrawer": {
+        "title": "Cash drawer",
+        "description": "Cash movements and inventory"
+      },
+      "vaultBanks": {
+        "title": "Vault and banks",
+        "description": "Transfers involving vault and bank balances"
+      },
+      "consultations": {
+        "title": "Consultations and corrections",
+        "description": "History and corrections"
+      },
+      "closings": {
+        "title": "Closings",
+        "description": "End-of-shift and end-of-day workflows"
+      }
+    },
+    "availability": {
+      "openRegister": "Open the register to continue",
+      "registerClosed": "The register is already closed for today"
+    },
+    "closings": {
+      "start": "Start"
+    },
+    "alert": {
+      "near": {
+        "title": "Close to the cash limit",
+        "text": "Send the excess to the vault to stay below {{limit}}."
+      },
+      "exceeded": {
+        "title": "Cash limit exceeded",
+        "text": "Cash on hand is above the {{limit}} limit. Send the excess to the vault."
+      },
+      "depositVault": "Deposit to vault"
+    },
+    "recent": {
+      "title": "Recent operations",
+      "viewHistory": "View history",
+      "empty": "No operations recorded today."
+    },
+    "closingDialog": {
+      "title": "Start {{workflow}}?",
+      "consequence": "This opens a reconciliation workflow. It is a consequential process: balances are counted and the register is settled.",
+      "supervisor": "End-of-day closing keeps its supervisor authorization requirement.",
+      "noAutoClose": "Nothing is closed from this page. The closing itself is confirmed on the next screens.",
+      "continue": "Continue"
+    },
+    "operationTypes": {
+      "SAVINGS_DEPOSIT": "Savings deposit",
+      "CASH_WITHDRAWAL": "Withdrawal",
+      "PAY_SERVICE": "Service payment",
+      "PAY_CREDIT": "Loan payment",
+      "OPEN_SAVINGS_ACCOUNT": "Savings account opening",
+      "RETURNED_CHECK_PAYMENT": "Returned check payment",
+      "ALLOCATE_CASH": "Cash allocation",
+      "CASH_ALLOCATION": "Cash allocation",
+      "CASH_SETTLEMENT": "Cash settlement",
+      "CASH_IN": "Cash in",
+      "CASH_OUT": "Cash out",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Teller cash transfer",
+      "CASH_DRAWER_PICKUP": "Cash drawer pickup",
+      "ACCOUNT_TRANSFER": "Account transfer",
+      "CASH_EXCHANGE": "Cash exchange",
+      "CLOSE_CASHIER": "Register closing",
+      "DEPOSIT_IN_TRANSIT": "Deposit in transit",
+      "BANK_DEPOSIT": "Bank deposit",
+      "REVERSE_TRANSACTION": "Transaction reversal",
+      "CASHIER_TRANSACTION": "Cashier transaction"
+    },
+    "operations": {
+      "cashOperationHistory": {
+        "title": "Cash Operation History",
+        "description": "Recorded bank deposits and deposits in transit",
+        "terms": "history, bank deposits, in transit, cash operations"
+      },
+      "foreignCurrency": {
+        "description": "Read-only preview of foreign currency rates and amounts",
+        "terms": "currency, foreign currency, exchange rate, dollar, euro, forex"
+      },
+      "cashTransfers": {
+        "description": "Send or receive cash from another teller",
+        "terms": "teller transfer, send cash, receive cash, drawer, cashier"
+      },
+      "accountTransfers": {
+        "description": "Move balance between a client's accounts",
+        "terms": "transfer, move balance, between accounts, wire"
+      },
+      "cashPickup": {
+        "description": "Take surplus cash out of the drawer",
+        "terms": "withdrawal, pickup, surplus, excess, take cash, drawer pickup"
+      },
+      "endOfDayClosing": {
+        "description": "Branch closing, requires a supervisor",
+        "terms": "end of day, close day, branch closing, supervisor"
+      },
+      "cashExchange": {
+        "description": "Exchange notes and coins",
+        "terms": "change, denominations, notes, coins, break bills"
+      },
+      "catalogUpdates": {
+        "description": "Services, currencies and denominations",
+        "terms": "catalog, update, synchronize, sync, services"
+      },
+      "cashAllocation": {
+        "description": "Receive the day's opening funds",
+        "terms": "open drawer, opening, funding, provisioning, opening funds, allocation"
+      },
+      "cashInventory": {
+        "description": "Notes and coins available",
+        "terms": "inventory, stock, notes, coins, monitoring"
+      },
+      "savingsOpening": {
+        "description": "Open an account with an initial deposit",
+        "terms": "open account, new account, savings, opening"
+      },
+      "savingsDeposit": {
+        "description": "Deposit cash or checks into a savings account",
+        "terms": "deposit, cash in, credit, top up, savings"
+      },
+      "returnedCheck": {
+        "description": "Cover a rejected check",
+        "terms": "bounced check, returned check, rejected, cheque"
+      },
+      "loanPayment": {
+        "description": "Collect a loan installment",
+        "terms": "loan, credit, payment, installment, repayment"
+      },
+      "cashRegisterClosing": {
+        "description": "Balance your drawer at the end of the shift",
+        "terms": "close register, close drawer, balance, end of shift, cash count"
+      },
+      "globalCashCount": {
+        "description": "Count of all drawers in the branch",
+        "terms": "global count, cash count, all drawers, branch count"
+      },
+      "depositInTransit": {
+        "description": "Cash on its way to the bank",
+        "terms": "in transit, shipment, courier, armored, transport"
+      },
+      "bankDeposit": {
+        "description": "Record a deposit made at the bank",
+        "terms": "bank, bank deposit, deposit slip"
+      },
+      "cashOnHand": {
+        "description": "Current cash balance by currency",
+        "terms": "cash, balance, on hand, holdings, drawer balance"
+      },
+      "transactionHistory": {
+        "description": "All operations of your drawer",
+        "terms": "history, movements, transactions, operations, lookup"
+      },
+      "transactionReversal": {
+        "description": "Reverse an operation with authorization",
+        "terms": "reverse, void, cancel, undo, correction, reversal"
+      },
+      "servicePayment": {
+        "description": "Pay customer bills and services",
+        "terms": "bill, utility, service, payment, invoice"
+      },
+      "vaultDeposit": {
+        "description": "Send cash to the vault",
+        "terms": "vault, deposit to vault, surplus, safe"
+      },
+      "vaultHistory": {
+        "description": "Recorded vault deposit attempts (not posted)",
+        "terms": "vault history, vault deposits, history"
+      },
+      "withdrawal": {
+        "description": "Hand cash or checks to the customer",
+        "terms": "withdraw, withdrawal, cash out, check, cheque"
+      }
+    }
   }
 }

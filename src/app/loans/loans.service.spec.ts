@@ -39,6 +39,49 @@ describe('LoansService - Working Capital transaction template', () => {
 
   afterEach(() => httpMock.verify());
 
+  it.each([
+    false,
+    true
+  ])('keeps rejection review amounts exact (working capital=%s)', (workingCapital) => {
+    const read = workingCapital
+      ? service.getWorkingCapitalLoanDetails('42', true)
+      : service.getLoanAccountDetails('42', true);
+    let result: any;
+    read.subscribe((data) => (result = data));
+    const req = httpMock.expectOne(
+      (request) => request.url === (workingCapital ? '/working-capital-loans/42' : '/loans/42')
+    );
+    expect(req.request.responseType).toBe('text');
+    req.flush('{"id":42,"principal":1234567890123.45,"proposedPrincipal":90071992547409.91}');
+    expect(result.principal).toBe('1234567890123.45');
+    expect(result.proposedPrincipal).toBe('90071992547409.91');
+  });
+
+  it('preserves the exact approval amount in an approval-template read', () => {
+    let response: any;
+    service.getLoanApprovalTemplate('42', true).subscribe((data) => (response = data));
+    const request = httpMock.expectOne((req) => req.url === '/loans/42/template');
+    expect(request.request.params.get('templateType')).toBe('approval');
+    expect(request.request.params.get('associations')).toBe('delinquency');
+    expect(request.request.responseType).toBe('text');
+    request.flush('{"approvalAmount":90071992547409.910001,"expectedDisbursementDate":[2026,9,30]}');
+    expect(response.approvalAmount).toBe('90071992547409.910001');
+    expect(response.expectedDisbursementDate).toEqual([
+      2026,
+      9,
+      30
+    ]);
+  });
+
+  it('keeps the existing JSON approval-template contract for other callers', () => {
+    let response: any;
+    service.getLoanApprovalTemplate('42').subscribe((data) => (response = data));
+    const request = httpMock.expectOne((req) => req.url === '/loans/42/template');
+    expect(request.request.responseType).toBe('json');
+    request.flush({ approvalAmount: 1200 });
+    expect(response.approvalAmount).toBe(1200);
+  });
+
   it('gets the typed credit origination board from the WEB-1059 endpoint', () => {
     const board: CreditOriginationBoard = {
       creditApplicationId: 87,
@@ -54,6 +97,31 @@ describe('LoansService - Working Capital transaction template', () => {
 
     expect(req.request.method).toBe('GET');
     req.flush(board);
+  });
+
+  it('omits unselected dashboard filters and sends the default paging', () => {
+    service.getCreditOriginationDashboard({ offset: 0, limit: 50 }).subscribe();
+    const req = httpMock.expectOne((r) => r.url === '/v2/credit-applications/origination-dashboard');
+
+    expect(req.request.method).toBe('GET');
+    expect(req.request.params.keys().sort()).toEqual([
+      'limit',
+      'offset'
+    ]);
+    expect(req.request.params.get('offset')).toBe('0');
+    expect(req.request.params.get('limit')).toBe('50');
+    req.flush({});
+  });
+
+  it('sends selected office and product identifiers and clamps paging to the backend bounds', () => {
+    service.getCreditOriginationDashboard({ officeId: 3, productId: 9, offset: 20000, limit: 500 }).subscribe();
+    const req = httpMock.expectOne((r) => r.url === '/v2/credit-applications/origination-dashboard');
+
+    expect(req.request.params.get('officeId')).toBe('3');
+    expect(req.request.params.get('productId')).toBe('9');
+    expect(req.request.params.get('offset')).toBe('10000');
+    expect(req.request.params.get('limit')).toBe('200');
+    req.flush({});
   });
 
   /**

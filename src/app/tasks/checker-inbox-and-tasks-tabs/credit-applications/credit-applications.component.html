@@ -22,8 +22,13 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="tab-container mat-typography" [class.credits-workspace]="isCreditSearch" [attr.aria-busy]="loading || busy">
-  @if (isCreditSearch) {
+<div
+  class="tab-container mat-typography"
+  [class.credits-workspace]="isWorkspace || isMassRejection"
+  [class.mass-rejection-workspace]="isMassRejection"
+  [attr.aria-busy]="loading || busy"
+>
+  @if (isWorkspace) {
     <section
       [attr.aria-busy]="summaryLoading"
       class="status-summaries"
@@ -42,6 +47,14 @@
             ><span class="status-dot" [class]="card.tone" aria-hidden="true"></span>{{ card.key | translate }}</span
           >
           <strong>{{ summaryCounts[card.status] ?? '—' }}</strong>
+          @if (card.status === 100) {
+            <small class="summary-detail">{{
+              'credits.overdueCount' | translate: { count: overduePendingCount ?? '—' }
+            }}</small>
+          }
+          @if (card.status === 200) {
+            <small class="summary-detail">{{ 'credits.readyToDisburse' | translate }}</small>
+          }
           @if (summaryCounts[card.status] === null) {
             <span class="visually-hidden">{{ 'credits.unavailable' | translate }}</span>
           }
@@ -59,10 +72,10 @@
     <p class="summary-scope">{{ 'credits.summaryScope' | translate }}</p>
   }
   <section class="results-card">
-    @if (isCreditSearch) {
+    @if (isWorkspace || isMassRejection) {
       <form [formGroup]="creditApplicationsForm" class="compact-filters" (ngSubmit)="applyFilters()">
         <mat-form-field appearance="outline" subscriptSizing="dynamic" class="page-search">
-          <mat-label>{{ 'credits.pageSearch' | translate }}</mat-label>
+          <mat-label>{{ (isMassRejection ? 'massRejection.search' : 'credits.pageSearch') | translate }}</mat-label>
           <input
             matInput
             formControlName="pageSearch"
@@ -91,15 +104,22 @@
           <i class="fa fa-calendar" aria-hidden="true"></i> {{ 'labels.inputs.Submitted Date' | translate }}
           <i class="fa fa-angle-down" aria-hidden="true"></i>
         </button>
-        <button
-          mat-stroked-button
-          type="button"
-          [disabled]="busy"
-          [class.active-filter]="filterActive('amount')"
-          (click)="openFilter('amount')"
-        >
-          {{ 'labels.inputs.Amount' | translate }} <i class="fa fa-angle-down" aria-hidden="true"></i>
-        </button>
+        @if (isWorkspace) {
+          <mat-form-field
+            appearance="outline"
+            subscriptSizing="dynamic"
+            class="product-filter"
+            [class.active-filter]="creditApplicationsForm.value.clientTypeId"
+          >
+            <mat-label>{{ 'labels.inputs.Customer Type' | translate }}</mat-label>
+            <mat-select formControlName="clientTypeId" (selectionChange)="applyFilters()">
+              <mat-option [value]="''">{{ 'labels.inputs.All' | translate }}</mat-option>
+              @for (clientType of clientTypeOptions; track optionValue(clientType)) {
+                <mat-option [value]="optionValue(clientType)">{{ optionLabel(clientType) }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
         <mat-form-field
           appearance="outline"
           subscriptSizing="dynamic"
@@ -114,17 +134,28 @@
             }
           </mat-select>
         </mat-form-field>
-        <button
-          mat-stroked-button
-          type="button"
-          [disabled]="busy"
-          [class.active-filter]="filterActive('location')"
-          (click)="openFilter('location')"
-        >
-          {{ 'labels.inputs.State / Municipality' | translate }} <i class="fa fa-angle-down" aria-hidden="true"></i>
-        </button>
+        @if (isWorkspace) {
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="busy"
+            [class.active-filter]="filterActive('amount')"
+            (click)="openFilter('amount')"
+          >
+            {{ 'labels.inputs.Amount' | translate }} <i class="fa fa-angle-down" aria-hidden="true"></i>
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="busy"
+            [class.active-filter]="filterActive('location')"
+            (click)="openFilter('location')"
+          >
+            {{ 'credits.location' | translate }} <i class="fa fa-angle-down" aria-hidden="true"></i>
+          </button>
+        }
         <button mat-button type="button" [disabled]="busy" (click)="clearFilters()">
-          {{ 'labels.buttons.Clear' | translate }}
+          {{ (isMassRejection ? 'labels.buttons.Clear' : 'credits.reset') | translate }}
         </button>
       </form>
       @if (selectedClientName) {
@@ -136,13 +167,15 @@
       @if (clientLookupFailed) {
         <p class="search-scope" role="status">{{ 'credits.clientLookupFailed' | translate }}</p>
       }
-      <p class="search-scope" id="search-scope">{{ 'credits.searchScope' | translate }}</p>
+      <p class="search-scope" id="search-scope">
+        {{ (isMassRejection ? 'massRejection.searchScope' : 'credits.searchScope') | translate }}
+      </p>
     } @else {
       <form
         [formGroup]="creditApplicationsForm"
         (ngSubmit)="applyFilters()"
         class="credit-applications-filter"
-        [class.credit-search-filter]="isCreditSearch || isMassRejection"
+        [class.credit-search-filter]="isWorkspace || isMassRejection"
         [class.requests-filter]="isRequests"
       >
         <mat-form-field>
@@ -158,26 +191,6 @@
           <mat-datepicker-toggle matSuffix [for]="submittedToPicker"></mat-datepicker-toggle>
           <mat-datepicker #submittedToPicker></mat-datepicker>
         </mat-form-field>
-
-        @if (isRequests) {
-          <mat-form-field>
-            <mat-label>{{ 'labels.inputs.Customer Type' | translate }}</mat-label>
-            <mat-select formControlName="clientTypeId">
-              @for (clientType of clientTypeOptions; track optionValue(clientType)) {
-                <mat-option [value]="optionValue(clientType)">{{ optionLabel(clientType) }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-
-          <mat-form-field>
-            <mat-label>{{ 'labels.inputs.State' | translate }}</mat-label>
-            <mat-select formControlName="stateProvinceId">
-              @for (state of stateOptions; track optionValue(state)) {
-                <mat-option [value]="optionValue(state)">{{ optionLabel(state) }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-        }
 
         @if (!isMassRejection) {
           <mat-form-field>
@@ -208,23 +221,6 @@
           </mat-form-field>
         }
 
-        @if (isRequests) {
-          <mat-form-field>
-            <mat-label>{{ 'labels.inputs.Maximum Amount' | translate }}</mat-label>
-            <input matInput inputmode="decimal" formControlName="maxAmount" />
-          </mat-form-field>
-        }
-
-        @if (isRequests) {
-          <mat-form-field
-            ><mat-label>{{ 'labels.inputs.Currency' | translate }}</mat-label>
-            <mat-select formControlName="currencyCode">
-              @for (currency of currencyOptions; track currency.code) {
-                <mat-option [value]="currency.code">{{ currency.code }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-        }
         <div class="filter-actions">
           <button mat-raised-button color="primary" type="submit">
             {{ 'labels.buttons.Advanced Search' | translate }}
@@ -234,6 +230,25 @@
           }
         </div>
       </form>
+    }
+    @if (isMassRejection) {
+      <div class="rejectable-toolbar">
+        <mat-slide-toggle
+          [checked]="rejectableOnly"
+          [disabled]="busy || loading"
+          (change)="toggleRejectableOnly($event.checked)"
+        >
+          {{ 'massRejection.onlyRejectable' | translate }}
+        </mat-slide-toggle>
+        <span aria-live="polite">{{
+          rejectableCount !== null && scopeTotal !== null
+            ? ('massRejection.eligibleCount' | translate: { count: rejectableCount, total: scopeTotal })
+            : ('massRejection.countUnavailable' | translate)
+        }}</span>
+      </div>
+      @if (rejectableOnly) {
+        <p class="search-scope">{{ 'massRejection.pendingScope' | translate }}</p>
+      }
     }
     @if (filterError) {
       <div class="alert error" role="alert">
@@ -277,12 +292,25 @@
     }
 
     @if (batchOutcomes.length) {
-      <p class="alert" role="status">{{ 'credits.batchCounts' | translate: outcomeCounts }}</p>
+      @if (outcomeCounts.queued) {
+        <p class="alert" role="status">{{ 'credits.queuedCount' | translate: { count: outcomeCounts.queued } }}</p>
+      }
+      <p class="alert" role="status">
+        {{ (isMassRejection ? 'massRejection.batchCounts' : 'credits.batchCounts') | translate: outcomeCounts }}
+      </p>
       <ul class="batch-outcomes" aria-live="polite">
         @for (result of batchOutcomes; track result.application.loanId) {
           <li>
             {{ result.application.accountNo ?? result.application.loanId }} —
-            {{ 'credits.' + result.outcome | translate }}
+            @if (result.safeToRetry) {
+              {{ 'credits.notSubmitted' | translate }}
+              <span> — {{ result.reason || 'credits.preflightUnavailable' | translate }}</span>
+            } @else {
+              {{ 'credits.' + result.outcome | translate }}
+              @if (result.reason) {
+                <small>{{ result.reason | translate }}</small>
+              }
+            }
           </li>
         }
       </ul>
@@ -293,10 +321,20 @@
     @if (exportError) {
       <p class="alert error" role="alert">{{ 'credits.exportFailed' | translate }}</p>
     }
-    @if ((isCreditSearch || isMassRejection) && selectedApplicationIds.size > 0) {
+    @if ((isWorkspace || isMassRejection) && selectedApplicationIds.size > 0) {
       <div class="mass-actions" role="region" [attr.aria-label]="'credits.selection' | translate">
-        <strong>{{ 'credits.selectedCount' | translate: { count: selectedApplicationIds.size } }}</strong>
-        @if (isCreditSearch && hasPermission('APPROVE_LOAN')) {
+        <strong aria-live="polite">{{
+          'credits.selectedCount' | translate: { count: selectedApplicationIds.size }
+        }}</strong>
+        @if (isWorkspace) {
+          @for (total of selectedTotals; track total.code + ':' + total.digits) {
+            <strong class="selection-total">· {{ total.amount | loanApprovalMoney: total.code : total.digits }}</strong>
+          }
+          @if (selectedTotals === null) {
+            <span>{{ 'loanApproval.amountUnavailable' | translate }}</span>
+          }
+        }
+        @if (isWorkspace && hasPermission('APPROVE_LOAN')) {
           <button
             mat-raised-button
             color="primary"
@@ -307,7 +345,7 @@
             <i class="fa fa-check" aria-hidden="true"></i> {{ 'labels.buttons.Approve' | translate }}
           </button>
         }
-        @if (isCreditSearch && hasPermission('APPROVE_LOAN') && !canApproveSelection) {
+        @if (isWorkspace && hasPermission('APPROVE_LOAN') && !canApproveSelection) {
           <span class="approval-hint">{{ 'credits.approvalLimit' | translate }}</span>
         }
         @if (hasPermission('REJECT_LOAN')) {
@@ -321,7 +359,7 @@
             <i class="fa fa-times" aria-hidden="true"></i> {{ 'labels.buttons.Reject Selected' | translate }}
           </button>
         }
-        @if (isCreditSearch) {
+        @if (isWorkspace) {
           <button mat-stroked-button [disabled]="busy || exporting" (click)="exportCsv()">
             <i class="fa fa-download" aria-hidden="true"></i> {{ 'credits.exportSelected' | translate }}
           </button>
@@ -330,7 +368,7 @@
           {{ 'credits.clearSelection' | translate }}
         </button>
       </div>
-    } @else if (isCreditSearch) {
+    } @else if (isWorkspace) {
       <div class="export-actions">
         <button
           mat-button
@@ -342,7 +380,12 @@
         </button>
       </div>
     }
-    <div class="table-wrapper" tabindex="0" [attr.aria-label]="'labels.inputs.Credit Applications' | translate">
+    <div
+      class="table-wrapper"
+      tabindex="0"
+      role="region"
+      [attr.aria-label]="'labels.inputs.Credit Applications' | translate"
+    >
       <table
         mat-table
         [dataSource]="dataSource"
@@ -355,7 +398,7 @@
         <ng-container matColumnDef="select">
           <th mat-header-cell *matHeaderCellDef>
             <mat-checkbox
-              color="primary"
+              [color]="isMassRejection ? 'warn' : 'primary'"
               [checked]="allVisibleSelected()"
               [indeterminate]="partiallyVisibleSelected()"
               [disabled]="busy || loading || visibleRejectableApplications().length === 0"
@@ -365,7 +408,7 @@
           </th>
           <td mat-cell *matCellDef="let application">
             <mat-checkbox
-              color="primary"
+              [color]="isMassRejection ? 'warn' : 'primary'"
               [checked]="isSelected(application)"
               [disabled]="!canSelect(application) || busy || loading"
               [aria-label]="
@@ -399,7 +442,7 @@
             {{ 'labels.inputs.Customer' | translate }}
           </th>
           <td mat-cell *matCellDef="let application">
-            @if (isCreditSearch) {
+            @if (isWorkspace) {
               <div class="client-cell">
                 <span class="avatar" aria-hidden="true">{{ initials(application.clientName) }}</span>
                 <div class="client-info">
@@ -409,6 +452,16 @@
                     {{ locationLabel(application) || ('credits.missingLocation' | translate) }}</small
                   >
                 </div>
+              </div>
+            } @else if (isMassRejection) {
+              <div class="client-info rejection-client">
+                <strong [matTooltip]="application.clientName">{{ application.clientName }}</strong>
+                <small>{{ application.productName }}</small>
+                @if (disabledReason(application)) {
+                  <small class="disabled-reason"
+                    ><i class="fa fa-ban" aria-hidden="true"></i> {{ disabledReason(application) | translate }}</small
+                  >
+                }
               </div>
             } @else {
               {{ application.clientName }}
@@ -432,8 +485,19 @@
         <ng-container matColumnDef="amount">
           <th mat-header-cell *matHeaderCellDef mat-sort-header="amount">{{ 'labels.inputs.Amount' | translate }}</th>
           <td mat-cell *matCellDef="let application" [attr.data-label]="'labels.inputs.Amount' | translate">
-            <strong>{{ application.amount | formatNumber: '' : currencyDigits(application.currencyCode) }}</strong>
-            @if (isCreditSearch) {
+            @if (isWorkspace) {
+              <strong>{{
+                application.amount?.toString() | accountMoney: undefined : currencyDigits(application.currencyCode)
+              }}</strong>
+            } @else if (isMassRejection) {
+              <strong>{{
+                amountText(application.amount)
+                  | loanApprovalMoney: application.currencyCode : currencyDigits(application.currencyCode)
+              }}</strong>
+            } @else {
+              <strong>{{ application.amount | formatNumber: '' : currencyDigits(application.currencyCode) }}</strong>
+            }
+            @if (isWorkspace) {
               <small class="currency">{{ application.currencyCode }}</small>
             }
           </td>
@@ -450,7 +514,14 @@
           </th>
           <td mat-cell *matCellDef="let application" [attr.data-label]="'labels.inputs.Submitted Date' | translate">
             {{ application.submittedOnDate | dateFormat }}
-            @if (isCreditSearch) {
+            @if (isWorkspace) {
+              <small class="relative-date" [class.overdue]="isOverdue(application)"
+                >{{ relativeDate(application.submittedOnDate) }}
+                @if (isOverdue(application)) {
+                  · {{ 'credits.overdue' | translate }}
+                }
+              </small>
+            } @else if (isMassRejection) {
               <small class="relative-date">{{ relativeDate(application.submittedOnDate) }}</small>
             }
           </td>
@@ -501,6 +572,7 @@
           mat-row
           *matRowDef="let row; columns: displayedColumns"
           [class.selected-row]="isSelected(row)"
+          [class.disabled-rejection-row]="isMassRejection && !canSelect(row)"
           [class.clickable-row]="row.loanId"
           (click)="viewCreditApplication(row)"
         ></tr>
@@ -514,7 +586,7 @@
         (creditApplicationsForm.value.pageSearch ? 'credits.pageMatches' : 'credits.visibleRange')
           | translate: { start: rangeStart, end: rangeEnd, total: totalFilteredRecords, count: dataSource.data.length }
       }}</span>
-      @if (isCreditSearch) {
+      @if (isWorkspace) {
         <div class="page-numbers">
           @for (page of pageNumbers; track page) {
             <button
@@ -541,4 +613,115 @@
       ></mat-paginator>
     </footer>
   </section>
+  @if (isMassRejection) {
+    <aside class="rejection-panel" [attr.aria-label]="'massRejection.panel' | translate">
+      <header class="rejection-heading">
+        <span class="rejection-symbol" aria-hidden="true"><i class="fa fa-times"></i></span>
+        <div>
+          <h2 aria-live="polite">
+            {{
+              (selectedApplicationIds.size === 1 ? 'massRejection.rejectOne' : 'massRejection.rejectCount')
+                | translate: { count: selectedApplicationIds.size }
+            }}
+          </h2>
+          <div class="selected-totals" aria-live="polite">
+            <span>{{ 'massRejection.total' | translate }}</span>
+            @for (total of selectedTotals || []; track total.code + ':' + total.digits) {
+              <strong>{{ total.amount | loanApprovalMoney: total.code : total.digits }}</strong>
+            }
+            @if (selectedTotals === null) {
+              <span role="alert">{{ 'loanApproval.amountUnavailable' | translate }}</span>
+            }
+          </div>
+        </div>
+      </header>
+      @if (selectedRows.length) {
+        <ul class="selected-applications">
+          @for (application of selectedRows; track application.loanId) {
+            <li>
+              <span class="selected-account">{{ application.accountNo ?? application.loanId }}</span>
+              <strong class="selected-customer" [matTooltip]="application.clientName">{{
+                application.clientName
+              }}</strong>
+              <span class="selected-amount">{{
+                amountText(application.amount)
+                  | loanApprovalMoney: application.currencyCode : currencyDigits(application.currencyCode)
+              }}</span>
+              <button
+                mat-icon-button
+                type="button"
+                [disabled]="busy"
+                (click)="removeSelected(application)"
+                [attr.aria-label]="
+                  ('massRejection.remove' | translate) + ' ' + (application.accountNo ?? application.loanId)
+                "
+              >
+                <i class="fa fa-times" aria-hidden="true"></i>
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="selection-empty">{{ 'massRejection.empty' | translate }}</p>
+      }
+      <form [formGroup]="rejectionForm" (ngSubmit)="massReject()" class="rejection-form">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'labels.inputs.Rejection Date' | translate }}</mat-label>
+          <input
+            matInput
+            [matDatepicker]="rejectionDatePicker"
+            [max]="businessDate"
+            formControlName="rejectedOnDate"
+            required
+          />
+          <mat-datepicker-toggle matSuffix [for]="rejectionDatePicker"></mat-datepicker-toggle>
+          <mat-datepicker #rejectionDatePicker></mat-datepicker>
+          <mat-hint>{{ 'massRejection.businessDate' | translate }}: {{ businessDate | dateFormat }}</mat-hint>
+          @if (rejectionForm.controls.rejectedOnDate.invalid) {
+            <mat-error>{{ 'massRejection.invalidDate' | translate }}</mat-error>
+          }
+        </mat-form-field>
+        @if (rejectionDateError && selectedRows.length) {
+          <p class="validation-error" role="alert">{{ rejectionDateError | translate }}</p>
+        }
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'labels.inputs.Rejection Reason' | translate }}</mat-label>
+          <mat-select formControlName="reason" required>
+            <mat-option value="documentation">{{ 'massRejection.documentation' | translate }}</mat-option>
+            <mat-option value="custom">{{ 'massRejection.custom' | translate }}</mat-option>
+          </mat-select>
+          @if (rejectionForm.controls.reason.hasError('required')) {
+            <mat-error>{{ 'massRejection.reasonRequired' | translate }}</mat-error>
+          }
+        </mat-form-field>
+        @if (rejectionForm.controls.reason.value === 'custom') {
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'massRejection.describeReason' | translate }}</mat-label>
+            <textarea matInput formControlName="customReason" rows="2" required></textarea>
+          </mat-form-field>
+        }
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'massRejection.officerNote' | translate }}</mat-label>
+          <textarea matInput formControlName="note" rows="3"></textarea>
+          <mat-hint>{{ 'massRejection.noteLimit' | translate: { count: rejectionNote.length } }}</mat-hint>
+        </mat-form-field>
+        @if (rejectionNote.length > 1000) {
+          <p class="validation-error" role="alert">{{ 'massRejection.noteTooLong' | translate }}</p>
+        }
+        <p class="rejection-warning">
+          <i class="fa fa-exclamation-triangle" aria-hidden="true"></i>{{ 'massRejection.warning' | translate }}
+        </p>
+        <button mat-flat-button color="warn" class="reject-button" type="submit" [disabled]="!canRejectSelection">
+          <i class="fa fa-times" aria-hidden="true"></i>
+          {{
+            (selectedApplicationIds.size === 1 ? 'massRejection.rejectOne' : 'massRejection.rejectCount')
+              | translate: { count: selectedApplicationIds.size }
+          }}
+        </button>
+        <button mat-button type="button" [disabled]="busy" (click)="cancelRejection()">
+          {{ 'labels.buttons.Cancel' | translate }}
+        </button>
+      </form>
+    </aside>
+  }
 </div>

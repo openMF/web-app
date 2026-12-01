@@ -237,6 +237,63 @@
       "submit": "Ödənişi təqdim etmək mümkün olmadı",
       "receipt": "Qəbzi yükləmək mümkün olmadı",
       "transition": "Çek keçidini tamamlamaq mümkün olmadı"
+    },
+    "configuration": {
+      "retry": "Konfiqurasiyanı yenidən yoxla",
+      "blocked": "Bu konfiqurasiya düzəldilənə qədər heç bir ödəniş emal edilə bilməz.",
+      "contactAdministrator": "Bu konfiqurasiyanı dəyişə bilməzsiniz. Administratorunuzdan onu düzəltməsini xahiş edin, sonra yenidən cəhd edin.",
+      "contextRequired": {
+        "title": "İstifadəçi əməkdaş və ofislə əlaqələndirilməyib",
+        "message": "Kredit ödənişlərini emal etmək üçün istifadəçi hesabınız əməkdaş və ofislə əlaqələndirilməlidir. Administrator hər ikisini İstifadəçi idarəetməsində təyin edə bilər."
+      },
+      "officeRequired": {
+        "title": "İstifadəçinin ofisi yoxdur",
+        "message": "İstifadəçi hesabınızın etibarlı ofisi yoxdur. Administrator ofisinizi İstifadəçi idarəetməsində təyin etməlidir."
+      },
+      "contextChanged": {
+        "title": "İstifadəçi təyinatı dəyişib",
+        "message": "Daxil olduqdan sonra əməkdaşınız və ya ofisiniz dəyişib. Çıxış edin, yenidən daxil olun və təkrar cəhd edin. Problem davam edərsə, administratordan istifadəçinizi yoxlamasını xahiş edin."
+      },
+      "staffInactive": {
+        "title": "Əlaqəli əməkdaş aktiv deyil",
+        "message": "İstifadəçi hesabınızla əlaqəli əməkdaş aktiv deyil. Administrator onu yenidən aktivləşdirməli və ya aktiv əməkdaşı əlaqələndirməlidir."
+      },
+      "officeMismatch": {
+        "title": "İstifadəçi və əməkdaş ofisləri fərqlidir",
+        "message": "İstifadəçi hesabınız və əlaqəli əməkdaş fərqli ofislərə aiddir. Administrator iki ofisi uyğunlaşdırmalıdır."
+      },
+      "cashierNotAllocated": {
+        "title": "Aktiv kassir təyinatı yoxdur",
+        "message": "Ofisinizdə cari iş tarixi və növbə üçün etibarlı kassir təyinatı lazımdır. Administrator əməliyyat pəncərəsinin statusunu, onun etibarlılıq tarixlərini və kassir təyinatınızı yoxlamalıdır."
+      },
+      "allocationAmbiguous": {
+        "title": "Ziddiyyətli kassir təyinatları",
+        "message": "Hazırda sizin üçün birdən çox kassir təyinatı etibarlıdır, buna görə heç biri istifadə edilmir. Səlahiyyətli administrator üst-üstə düşən təyinatı silməlidir."
+      },
+      "forbidden": {
+        "title": "Giriş qadağandır",
+        "message": "Kredit ödənişlərini emal etmək icazəniz yoxdur. Yenidən cəhd etmək bunu dəyişməyəcək; administratordan rolunuzu yoxlamasını xahiş edin."
+      },
+      "sessionExpired": {
+        "title": "Sessiyanın vaxtı bitib",
+        "message": "Sessiyanızın vaxtı bitib. Davam etmək üçün yenidən daxil olun."
+      },
+      "unavailable": {
+        "title": "Bağlantı və ya server xətası",
+        "message": "Əməliyyat pəncərəsinin konfiqurasiyası əldə edilə bilmədi. Bağlantınızı yoxlayın, sonra yenidən cəhd edin."
+      },
+      "invalidResponse": {
+        "title": "Natamam əməliyyat pəncərəsi konfiqurasiyası",
+        "message": "Server natamam əməliyyat pəncərəsi konfiqurasiyası qaytardı, buna görə ödənişlər deaktiv edilib. Yenidən cəhd edin və problem davam edərsə, administratorla əlaqə saxlayın."
+      },
+      "unknown": {
+        "title": "Əməliyyat pəncərəsi konfiqurasiyası əlçatan deyil"
+      },
+      "methods": {
+        "cashUnavailable": "Nağd ödənişlər əlçatan deyil, çünki heç bir nağd ödəniş növü konfiqurasiya edilməyib.",
+        "checkNoBanks": "Çek ödənişləri əlçatan deyil, çünki heç bir aktiv bank konfiqurasiya edilməyib.",
+        "checkNoPaymentType": "Çek ödənişləri əlçatan deyil, çünki heç bir çek ödəniş növü konfiqurasiya edilməyib."
+      }
     }
   },
   "cashAllocation": {
@@ -392,7 +449,8 @@
       "calculate": "Hesabla",
       "newPayment": "Yeni ödəniş",
       "printReceipt": "Qəbzi çap et",
-      "reprintReceipt": "Qəbzi yenidən çap et"
+      "reprintReceipt": "Qəbzi yenidən çap et",
+      "registerService": "Xidməti qeydiyyatdan keçir"
     },
     "inputs": {
       "clientSearch": "Müştəri adı, hesab nömrəsi və ya xarici ID",
@@ -424,7 +482,81 @@
       "quoteError": "Xidmət ödənişi təklifini hesablamaq mümkün olmadı",
       "receiptError": "Xidmət ödənişi qəbzini əldə etmək mümkün olmadı",
       "success": "Xidmət ödənişi uğurla tamamlandı",
-      "validAmount": "Düzgün müsbət məbləğ daxil edin"
+      "validAmount": "Düzgün müsbət məbləğ daxil edin",
+      "noServicesAdmin": "Kassirlərə təklif etmək üçün xidməti qeydiyyatdan keçirin. Xidmət üçün aktiv nağd pul nominalları olan təşkilat valyutası, habelə nağd pul və hesablaşma üçün baş kitab hesabları lazımdır.",
+      "noServicesTeller": "Hesab və xidmət ödənişlərini qəbul etməzdən əvvəl administrator xidməti qeydiyyatdan keçirməlidir. Administratorunuzla əlaqə saxlayın, sonra bu səhifəni yeniləyin.",
+      "noCashPaymentTypes": "Heç bir nağd ödəniş növü konfiqurasiya edilməyib. Administrator Ödəniş növləri bölməsində birini əlavə edənə qədər ödənişləri tamamlamaq mümkün deyil.",
+      "configurationForbidden": "Xidmət ödənişləri kataloqunu görmək üçün icazəniz yoxdur.",
+      "configurationUnavailable": "Xidmət ödənişləri kataloqu bu serverdə mövcud deyil. Savings Plugin-in quraşdırıldığını və yeniləndiyini yoxlayın.",
+      "selectedServiceChanged": "Seçilmiş xidmət dəyişib və ya artıq mövcud deyil. Xidmət seçin və yeni təklif hesablayın.",
+      "catalogRefreshError": "Xidmət kataloqunu yeniləmək mümkün olmadı. Yenidən cəhd etmək üçün Yenilə düyməsindən istifadə edin.",
+      "paymentTypesForbidden": "Ödəniş növlərini görmək üçün icazəniz yoxdur, buna görə nağd ödənişləri konfiqurasiya etmək mümkün deyil."
+    },
+    "registration": {
+      "title": "Xidməti qeydiyyatdan keçir",
+      "heading": {
+        "general": "Ümumi məlumat",
+        "commission": "Komissiya konfiqurasiyası",
+        "accounting": "Mühasibat konfiqurasiyası"
+      },
+      "inputs": {
+        "code": "Xidmət kodu",
+        "name": "Xidmətin adı",
+        "active": "Kassirlər üçün aktivdir",
+        "commissionType": "Komissiya növü",
+        "commissionValue": "Komissiya dəyəri",
+        "commissionVatRate": "Komissiya ƏDV dərəcəsi"
+      },
+      "types": {
+        "NONE": "Komissiya yoxdur",
+        "FIXED": "Sabit məbləğ",
+        "PERCENTAGE": "Məbləğin faizi"
+      },
+      "hints": {
+        "code": "Hərflər, rəqəmlər, defislər və alt xətlər. Böyük hərflərlə saxlanılır; unikal olmalıdır.",
+        "active": "Qeyri-aktiv xidmətlər saxlanılır, lakin kassirlərə təklif edilmir.",
+        "noCurrencies": "Heç bir təşkilat valyutası konfiqurasiya edilməyib.",
+        "NONE": "Nə komissiya, nə də ƏDV tutulur.",
+        "FIXED": "Hər ödəniş üçün xidmət valyutasında tutulan məbləğ.",
+        "PERCENTAGE": "Ödəniş məbləğinin faizi, məsələn, 2,5% üçün 2.5.",
+        "vat": "Komissiyaya ƏDV, məsələn, 16% üçün 16. Yoxdursa, boş saxlayın.",
+        "accounts": "Yalnız əl ilə yazılışlara icazə verən aktiv analitik hesablar göstərilir.",
+        "cashAccount": "Alınan ümumi məbləğlə debetləşdirilən aktiv hesabı.",
+        "settlementAccount": "Təchizatçıya borclu olunan məbləğlə kreditləşdirilən öhdəlik və ya aktiv hesabı.",
+        "commissionAccount": "Komissiya ilə kreditləşdirilən gəlir hesabı.",
+        "commissionAccountNotUsed": "İstifadə olunmur: komissiya tutulmur.",
+        "vatAccount": "Komissiyanın ƏDV-si ilə kreditləşdirilən öhdəlik hesabı.",
+        "vatAccountNotUsed": "İstifadə olunmur: komissiyaya ƏDV tutulmur."
+      },
+      "buttons": {
+        "refreshCatalog": "Kataloqu yenilə"
+      },
+      "notices": {
+        "available": "{{name}} ({{code}}) xidməti qeydiyyatdan keçib və indi ödənişlər üçün seçilə bilər.",
+        "inactive": "{{name}} ({{code}}) xidməti qeyri-aktiv kimi qeydiyyatdan keçib və kassirlərə təklif edilmir.",
+        "notListed": "{{name}} ({{code}}) xidməti qeydiyyatdan keçib, lakin hələ ödəniş kataloqunda deyil. Yenidən yoxlamaq üçün yeniləyin.",
+        "registeredRefreshFailed": "{{name}} ({{code}}) xidməti qeydiyyatdan keçib, lakin kataloqu yeniləmək mümkün olmadı. Yükləmək üçün Yenilə düyməsindən istifadə edin."
+      },
+      "errors": {
+        "required": "Bu sahə tələb olunur",
+        "codePattern": "Yalnız hərflər, rəqəmlər, defislər və alt xətlərdən istifadə edin",
+        "decimal": "Ən çoxu {{places}} onluq rəqəmi olan ədəd daxil edin",
+        "positive": "Sıfırdan böyük dəyər daxil edin",
+        "percentRange": "0 ilə 100 arasında faiz daxil edin",
+        "validation": "İşarələnmiş sahələri yoxlayın.",
+        "duplicateCode": "Bu kodla xidmət artıq qeydiyyatdan keçib.",
+        "currencyNotEnabled": "Bu valyuta təşkilat üçün aktivləşdirilməyib.",
+        "missingDenominations": "Bu valyuta üçün aktiv nağd pul nominalları konfiqurasiya edilməyib. Əvvəlcə nominalları konfiqurasiya edin və ya xidməti qeyri-aktiv kimi qeydiyyatdan keçirin.",
+        "missingCashPaymentType": "Heç bir nağd ödəniş növü konfiqurasiya edilməyib. Əvvəlcə Ödəniş növləri bölməsində birini əlavə edin və ya xidməti qeyri-aktiv kimi qeydiyyatdan keçirin.",
+        "precision": "Sabit komissiyada valyutanın icazə verdiyindən çox onluq rəqəm var.",
+        "referenceChanged": "Qeydiyyat zamanı valyuta və ya baş kitab hesabı dəyişib. Seçimləri yoxlayın və yenidən cəhd edin.",
+        "glAccount": "Bu baş kitab hesabı xidmət ödənişi yazılışlarını qəbul edə bilməz. O, düzgün növdə, əl ilə yazılışlara icazə verən, nağd pul hesabından fərqli aktiv analitik hesab olmalıdır.",
+        "forbidden": "Xidmətləri qeydiyyatdan keçirmək üçün icazəniz yoxdur.",
+        "unsupported": "Xidmətlərin qeydiyyatı bu serverdə mövcud deyil. Aktivləşdirmək üçün Savings Plugin-i yeniləyin.",
+        "uncertain": "Qeydiyyatın nəticəsini təsdiqləmək mümkün olmadı. Yenidən cəhd etməzdən əvvəl xidmətin qeydiyyatdan keçib-keçmədiyini yoxlamaq üçün kataloqu yeniləyin.",
+        "generic": "Xidməti qeydiyyatdan keçirmək mümkün olmadı.",
+        "optionsLoad": "Valyutaları və ya baş kitab hesablarını yükləmək mümkün olmadı."
+      }
     }
   },
   "acquisition": {
@@ -1115,6 +1247,10 @@
       "Home": "Əsas səhifə"
     },
     "buttons": {
+      "Add sub-account": "Alt hesab əlavə et",
+      "Add sub-office": "Alt filial əlavə et",
+      "Expand": "Genişləndir",
+      "Collapse": "Yığ",
       "Accept Transfer": "Köçürməni qəbul et",
       "Actions": "Əməliyyatlar",
       "Activate": "Aktivləşdir",
@@ -2500,6 +2636,19 @@
       "Session": "Sessiya"
     },
     "inputs": {
+      "Search by name or GL code": "Ad və ya BK kodu ilə axtarın",
+      "Usage": "İstifadə",
+      "Header": "Başlıq",
+      "Detail": "Təfərrüat",
+      "Header account": "Başlıq hesabı",
+      "Detail account": "Təfərrüat hesabı",
+      "Not applicable": "Tətbiq edilmir",
+      "Parent account": "Əsas hesab",
+      "Sub-accounts": "Alt hesablar",
+      "Search by office name or external ID": "Filialın adı və ya xarici ID üzrə axtarın",
+      "Sub-offices": "Alt filiallar",
+      "Tree": "Ağac",
+      "List": "Siyahı",
       "Breach Start Type": "Pozuntunun başlanğıc növü",
       "Calculated Annual EIR": "Hesablanmış illik EIR",
       "Daily Effective Rate": "Gündəlik effektiv dərəcə",
@@ -4595,7 +4744,11 @@
       "Head Office": "Baş ofis",
       "Filter addresses": "Ünvanları filtrlə",
       "Last updated": "Son yenilənmə",
-      "Updated by": "Yeniləyən"
+      "Updated by": "Yeniləyən",
+      "Cash GL Account": "Nağd pul üzrə baş kitab hesabı",
+      "Settlement GL Account": "Hesablaşma üzrə baş kitab hesabı",
+      "Commission GL Account": "Komissiya üzrə baş kitab hesabı",
+      "Commission VAT GL Account": "Komissiya ƏDV-si üzrə baş kitab hesabı"
     },
     "links": {
       "Community": "İcma",
@@ -4861,6 +5014,9 @@
       "Remove tenant": "{{identifier}} üçün reyestr qeydini sil — onun verilənlər bazasına toxunulmayacaq və tenant məlumatları silinməyəcək"
     },
     "text": {
+      "Manage offices description": "Təşkilatınızın filialları və onların tabeçilik quruluşu.",
+      "Showing offices of total": "{{total}} filialdan {{shown}} filial göstərilir",
+      "No offices match the search": "Axtarışa uyğun filial yoxdur.",
       "Investment": {
         "title": "İnvestisiya Məhsulları",
         "overview": "Baxış və Mühasibat",
@@ -4872,6 +5028,12 @@
       "No configured hours": "İş saatları təyin edilməyib",
       "Enabled days need valid opening and closing times": "Aktiv günlər üçün düzgün açılış və bağlanış saatları tələb olunur.",
       "Saving changes": "Dəyişikliklər yadda saxlanılır…",
+      "Chart of accounts description": "Jurnal yazılışları, məhsullar və maliyyə hesabatları üçün istifadə olunan baş kitab strukturu.",
+      "Count account": "{{count}} hesab",
+      "Count accounts": "{{count}} hesab",
+      "Showing accounts of total": "{{total}} hesabdan {{shown}} hesab göstərilir",
+      "Sub-account codes outside parent range": "Alt hesab kodları {{codes}} əsas hesabın {{parentCode}} diapazonundan kənardadır. Ardıcıl kodlar hesabatların oxunmasını asanlaşdırır.",
+      "No accounts match the filters": "Cari axtarışa və filtrlərə uyğun hesab yoxdur.",
       "No valid saved coordinates": "Saxlanılmış koordinatlar çatışmadığı və ya etibarsız olduğu üçün xəritə mövcud deyil.",
       "The transaction receipt could not be loaded. This may be due to:": "Əməliyyat qəbzini yükləmək mümkün olmadı. Bunun səbəbi ola bilər:",
       "Missing or incomplete report configuration": "Hesabat konfiqurasiyası çatışmır və ya natamamdır",
@@ -5088,11 +5250,14 @@
       "Configure a cash payment type before saving cash funding": "Nağd maliyyələşdirməni yadda saxlamazdan əvvəl nağd ödəniş növünü konfiqurasiya et.",
       "No eligible cash payment types available": "Uyğun nağd ödəniş növü yoxdur.",
       "No returned checks found": "Qaytarılmış çek tapılmadı.",
+      "Only returned savings deposit checks can be paid here": "Burada yalnız qaytarılmış əmanət depoziti çekləri ödənilə bilər.",
       "Quantity must be a whole number": "Miqdar tam ədəd olmalıdır.",
       "Returned check details could not be loaded": "Qaytarılmış çekin təfərrüatlarını yükləmək mümkün olmadı.",
       "Returned check options could not be loaded": "Qaytarılmış çek seçimlərini yükləmək mümkün olmadı.",
       "Returned check payment failed": "Qaytarılmış çek üzrə ödəniş alınmadı.",
       "Returned check search failed": "Qaytarılmış çek axtarışı alınmadı.",
+      "Returned check search is not available on the connected server": "Qaytarılmış çek axtarışı qoşulmuş serverdə mövcud deyil.",
+      "Returned check search returned an unexpected response": "Qaytarılmış çek axtarışı gözlənilməz cavab qaytardı.",
       "Returned check settled successfully": "Qaytarılmış çek uğurla ödənildi.",
       "Settle a returned check with a cash payment": "Qaytarılmış çeki nağd ödənişlə ödə.",
       "You do not have permission to settle returned checks": "Qaytarılmış çekləri ödəməyə icazən yoxdur.",
@@ -6401,6 +6566,32 @@
         "RECURRINGDEPOSITACCOUNT": "Müntəzəm yığımlı əmanət hesabı",
         "ACCOUNTTRANSFER": "Hesablararası köçürmə",
         "SSBENEFICIARYTPT": "Özünəxidmət üzrə üçüncü tərəfə köçürmələrin faydalananları"
+      },
+      "fields": {
+        "name": "Ad",
+        "externalId": "Xarici ID",
+        "openingDate": "Açılış tarixi",
+        "parentId": "Üst filialın ID-si",
+        "locale": "Regional parametr",
+        "dateFormat": "Tarix formatı",
+        "description": "Təsvir",
+        "active": "Aktiv",
+        "officeId": "Filial",
+        "productId": "Məhsul",
+        "amount": "Məbləğ",
+        "principal": "Əsas borc",
+        "currencyCode": "Valyuta",
+        "transactionDate": "Əməliyyat tarixi",
+        "submittedOnDate": "Təqdim edilmə tarixi",
+        "numberOfRepayments": "Ödənişlərin sayı",
+        "repaymentEvery": "Ödəniş intervalı",
+        "interestRatePerPeriod": "Faiz dərəcəsi"
+      },
+      "statuses": {
+        "Processed": "Emal edilib",
+        "Pending": "Gözləyir",
+        "Rejected": "Rədd edilib",
+        "Failed": "Uğursuz"
       }
     },
     "titles": {
@@ -7506,7 +7697,20 @@
     },
     "closing": {
       "confirmTitle": "Kassanın yekun bağlanmasını təsdiqlə",
-      "confirmText": "{{cashier}} kassirini {{date}} tarixində {{currency}} valyutası üzrə bağlamaq istəyirsiniz? Gözlənilən: {{expected}}; nağd pul: {{cash}}; çeklər: {{checks}}; fərqə baxış: {{difference}}. Təsdiqləmə daxil olmuş baş kassir tərəfindən həyata keçirilir."
+      "confirmText": "{{cashier}} kassirini {{date}} tarixində {{currency}} valyutası üzrə bağlamaq istəyirsiniz? Gözlənilən: {{expected}}; nağd pul: {{cash}}; çeklər: {{checks}}; fərqə baxış: {{difference}}. Təsdiqləmə daxil olmuş baş kassir tərəfindən həyata keçirilir.",
+      "registerStatus": {
+        "NOT_OPENED": "Açılmayıb",
+        "OPEN": "Açıq",
+        "COMPLETED": "Bağlı",
+        "UNAVAILABLE": "Status əlçatan deyil"
+      },
+      "notOpened": "Bu kassa açılmayıb. Bağlamağa cəhd etməzdən əvvəl kassanın açılışını yerinə yetirin.",
+      "closed": "Bu kassa seçilmiş iş tarixi üçün artıq bağlanıb.",
+      "contextChanged": "Kassa və ya maliyyə vəziyyəti dəyişib. Bağlamazdan əvvəl yenilənmiş məlumatları yoxlayın.",
+      "unresolved": "Bağlanmanın nəticəsi məlum deyil. Bu sorğunu dəyişməyin və başqa bağlanmadan əvvəl statusunu yoxlayın.",
+      "statusUnavailable": "Kassanın statusu yoxlanıla bilmədi. Məlumatları yenidən yükləyin.",
+      "refreshFailed": "Təsdiqlənmiş qəbz saxlanılıb, lakin status yenilənmədi. Statusu yenidən yoxlayın.",
+      "checkStatus": "Bağlanma statusunu yoxla"
     },
     "operation": {
       "confirmText": "{{cashier}} kassiri üçün {{date}} tarixində {{currency}} valyutası üzrə bu yekun depozit yerləşdirilsin? Nağd pul: {{cash}}; çeklər: {{checks}}."
@@ -7679,7 +7883,9 @@
       "unauthorized": "Kreditin rəsmiləşdirilməsi vəziyyətinə baxmaq üçün daxil olun.",
       "forbidden": "Kreditin rəsmiləşdirilməsi vəziyyətinə baxmaq icazəniz yoxdur.",
       "notFound": "Kredit müraciəti və ya onun rəsmiləşdirmə paneli tapılmadı.",
-      "generic": "Kreditin rəsmiləşdirilməsi vəziyyətini yükləmək mümkün olmadı. Yenidən cəhd edin."
+      "generic": "Kreditin rəsmiləşdirilməsi vəziyyətini yükləmək mümkün olmadı. Yenidən cəhd edin.",
+      "invalid": "Server yoxlanıla bilməyən verilmə lövhəsi qaytardı.",
+      "network": "Serverə qoşulmaq mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin."
     },
     "stages": {
       "ONBOARDING": "Qeydiyyata qəbul",
@@ -7701,7 +7907,8 @@
       "FAILED": "Uğursuz olub",
       "CANCELLED": "Ləğv edilib",
       "WITHDRAWN": "Geri götürülüb",
-      "WRITTEN_OFF": "Silinib"
+      "WRITTEN_OFF": "Silinib",
+      "UNKNOWN": "Tanınmayan status"
     },
     "fields": {
       "completedOn": "Tamamlanma tarixi",
@@ -7712,8 +7919,162 @@
       "transactionId": "Əməliyyat ID-si",
       "amount": "Məbləğ",
       "loanStatus": "Kreditin vəziyyəti",
-      "reason": "Səbəb"
-    }
+      "reason": "Səbəb",
+      "enteredOn": "Daxilolma tarixi",
+      "evidenceReference": "Sübut istinadı",
+      "evidenceSource": "Sübut mənbəyi",
+      "lastUpdatedOn": "Son yenilənmə",
+      "occurredOn": "Sübut tarixi"
+    },
+    "actions": {
+      "account": "Hesab təfərrüatları",
+      "client": "Müştəri profili",
+      "documents": "Kredit sənədləri",
+      "notes": "Qeydlər",
+      "readOnly": "Bu lövhə yalnız oxumaq üçündür. Hər mərhələnin irəliləyişi onu idarə edən iş axınları tərəfindən qeydə alınır.",
+      "title": "Sürətli əməliyyatlar"
+    },
+    "aging": {
+      "businessDate": "İş tarixi",
+      "days": "{{days}} təqvim günü",
+      "noCurrent": "Bütün mərhələlər tamamlanıb, ona görə də müddət ölçülmür.",
+      "source": "Daxilolma sübutu",
+      "sources": {
+        "OTHER": "Digər qeydə alınmış mənbə",
+        "PRIOR_STAGE_COMPLETION": "Əvvəlki mərhələnin tamamlanması",
+        "PROSPECT_REGISTRATION": "Potensial müştərinin qeydiyyatı",
+        "STAGE_EVENT": "Mərhələ hadisəsi",
+        "STAGE_REOPENED": "Mərhələ yenidən açılıb"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "Tətbiq olunmur",
+        "ON_TIME": "Vaxtında",
+        "STALLED": "Ləngiyib",
+        "UNKNOWN": "Müddət naməlumdur"
+      },
+      "threshold": "Təqvim üzrə {{days}} gündən çox keçdikdə ləngimiş sayılır, iş tarixinə qədər ölçülür.",
+      "title": "Cari mərhələdə keçən vaxt",
+      "unavailable": "Mərhələ müddəti bu serverdə mövcud deyil.",
+      "unknownDays": "Naməlum",
+      "unknownNote": "Mərhələyə daxilolma sübutu yoxdur və ya etibarsızdır, ona görə mərhələdə keçən vaxt müəyyən edilə bilmir."
+    },
+    "dashboard": {
+      "description": "Filial iyerarxiyanızdakı aktiv kredit müraciətləri, cari verilmə mərhələsinə görə.",
+      "distribution": {
+        "description": "Hər cari mərhələdə potensial müştərilər (fərqli müştərilər), ləngiyənlər vurğulanıb.",
+        "eventsOnly": "Dərc edilmiş mərhələ hadisələri tələb olunur; sıfır heç bir hadisənin dərc edilmədiyini göstərə bilər.",
+        "prospects": "Potensial müştərilər",
+        "stalled": "Ləngiyənlər",
+        "summary": "{{prospects}} potensial müştəri · {{stalled}} ləngiyən",
+        "title": "Mərhələ üzrə bölgü",
+        "unknownAging": "Müddəti naməlum {{count}}"
+      },
+      "empty": "Bu filtrlərə uyğun aktiv kredit müraciəti yoxdur.",
+      "errors": {
+        "forbidden": "Kredit verilmə panelinə baxmaq icazəniz yoxdur.",
+        "generic": "Kredit verilmə panelini yükləmək mümkün olmadı. Yenidən cəhd edin.",
+        "invalid": "Server yoxlanıla bilməyən panel cavabı qaytardı.",
+        "network": "Serverə qoşulmaq mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin.",
+        "unauthorized": "Kredit verilmə panelinə baxmaq üçün daxil olun.",
+        "unsupported": "Bu server kredit verilmə panelini təqdim etmir. Onu aktivləşdirmək üçün əmanət plaqinini yeniləyin.",
+        "validation": "Server seçilmiş filtrləri rədd etdi."
+      },
+      "filters": {
+        "allOffices": "Bütün icazəli filiallar",
+        "allProducts": "Bütün məhsullar",
+        "office": "Filial",
+        "product": "Kredit məhsulu",
+        "reset": "Filtrləri sıfırla"
+      },
+      "kpis": {
+        "activeProspects": "Aktiv potensial müştərilər",
+        "applications": "{{count}} müraciət",
+        "progressRate": "İrəliləyiş dərəcəsi",
+        "progressRateNote": "Bu dərəcə üçün biznes düsturu hələ müəyyən edilməyib.",
+        "prospectNote": "Potensial müştərilər fərqli müştərilərdir; bir müştərinin bir neçə müraciəti ola bilər.",
+        "scoring": "Parametrik qiymətləndirmədə",
+        "stalled": "{{days}} gündən çox ləngiyənlər",
+        "unknownAging": "Müddəti naməlum {{count}} müraciət vaxtında sayılmır."
+      },
+      "loading": "Kredit verilmə paneli yüklənir...",
+      "scoringBreakdown": {
+        "title": "Parametrik qiymətləndirmə bölgüsü",
+        "unavailable": "Server qiymətləndirmə komponentləri üzrə cəmləri təqdim etmir. Komponentlərinə baxmaq üçün müraciəti açın."
+      },
+      "stalled": {
+        "application": "Müraciət",
+        "customer": "Müştəri",
+        "days": "Mərhələdəki günlər",
+        "description": "Cari mərhələsində {{days}} təqvim günündən çox qalan müraciətlər, ən uzunu birinci.",
+        "empty": "Bu filtrlər üçün ləngiyən müraciət yoxdur.",
+        "noProspect": "Potensial müştəri qeydi yoxdur",
+        "offsetLimit": "Yalnız ilk {{max}} ləngiyən müraciəti səhifələmək olar. Qalanlarını görmək üçün filtrləri daraldın.",
+        "openApplication": "{{id}} nömrəli müraciətin verilmə statusunu açın",
+        "prospect": "Potensial müştəri {{id}}",
+        "status": "Mərhələ statusu",
+        "title": "Ləngiyən müraciətlər",
+        "unassigned": "Təyin edilməyib"
+      },
+      "tab": "Kredit verilməsi",
+      "title": "Kredit verilmə paneli"
+    },
+    "progress": {
+      "note": "Yalnız serverin tamamlanmış kimi bildirdiyi mərhələləri sayır. Bu, panelin irəliləyiş dərəcəsi deyil.",
+      "title": "Mərhələlərin tamamlanması",
+      "value": "{{total}} mərhələdən {{completed}} tamamlanıb"
+    },
+    "refresh": "Yenilə",
+    "refreshing": "Yenilənir",
+    "requirements": {
+      "blocking": "Mərhələ tamamlanmazdan əvvəl bunlar yerinə yetirilməlidir.",
+      "noModel": "Server bu mərhələ üçün tələbləri dərc etmir.",
+      "none": "Bu mərhələ üçün gözləyən məcburi tələb bildirilməyib.",
+      "title": "Gözləyən tələblər"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "Kredit Bürosu",
+        "RPC": "RPC – İctimai Kommersiya Reyestri",
+        "RUG": "RUG – Daşınan Əmlak Girovu Reyestri",
+        "SAT": "SAT – Vergi orqanı",
+        "SYNTAGE": "Syntage balı"
+      },
+      "description": "SAT, Kredit Bürosu və Syntage balı məcburidir. RUG və RPC məlumat xarakterlidir və irəliləyişi bloklamır.",
+      "missing": "Məcburi sübut çatışmır.",
+      "optional": "İstəyə bağlı",
+      "required": "Məcburi",
+      "statuses": {
+        "COMPLETED": "Tamamlanıb",
+        "FAILED": "Uğursuz",
+        "IN_PROGRESS": "İcra olunur",
+        "PENDING": "Gözləyir",
+        "REJECTED": "Rədd edilib",
+        "UNAVAILABLE": "Sübut yoxdur"
+      },
+      "title": "Parametrik qiymətləndirmə",
+      "unavailable": "Qiymətləndirmə komponentlərinin sübutları bu serverdə mövcud deyil.",
+      "unknownComponent": "Tanınmayan komponent"
+    },
+    "staff": {
+      "none": "Kredit əməkdaşı təyin edilməyib.",
+      "note": "Bu müraciətə təyin edilmiş Fineract kredit əməkdaşı.",
+      "title": "Məsul əməkdaş",
+      "unavailable": "Məsul əməkdaş bu serverdə mövcud deyil."
+    },
+    "timeline": {
+      "completed": "{{stage}} tamamlandı",
+      "empty": "Mərhələ vaxt qeydləri qeydə alınmayıb.",
+      "entered": "{{stage}} başladı",
+      "note": "Yalnız bu lövhədəki vaxt qeydlərindən qurulub. Bu, tam fəaliyyət tarixçəsi deyil.",
+      "title": "Qeydə alınmış mərhələ vaxtları",
+      "updated": "{{stage}} yeniləndi"
+    },
+    "tracker": {
+      "label": "Verilmə iş axını",
+      "viewing": "Seçilmiş mərhələ"
+    },
+    "unavailable": "Mövcud deyil",
+    "unknownStage": "Tanınmayan mərhələ"
   },
   "cashExchange": {
     "title": "Nağd pul mübadiləsi",
@@ -9199,7 +9560,218 @@
       "ACCOUNTING_3": "Hesablama əsasında",
       "CREATE_DRAFT": "Qiymət layihəsi yaradın",
       "UPDATE_DRAFT": "Qiymət layihəsini yeniləyin",
-      "PUBLISH": "Dərəcənin Konfiqurasiyasını dərc edin"
+      "PUBLISH": "Dərəcənin Konfiqurasiyasını dərc edin",
+      "COMPLETE_GROSS_PROJECTION": "Tam ümumi proqnoz",
+      "PARTIAL_PROJECTION": "Qismən proqnoz",
+      "CALCULATION_BLOCKED": "Hesablama bloklanıb",
+      "QUOTE_ONLY": "Yalnız təklif",
+      "NOT_CHECKED_QUOTE_ONLY": "Vəsait yoxlanılmayıb (yalnız təklif)",
+      "VERIFICATION_UNAVAILABLE_QUOTE_PRESERVED": "Vəsait yoxlaması əlçatan deyil; təklif saxlanılıb",
+      "PROJECTED_NO_TRANSFER": "Proqnoz — köçürmə yoxdur",
+      "PROJECTED_NO_SETTLEMENT": "Proqnoz — hesablaşma yoxdur",
+      "NO_PUBLISHED_RATE_AT_REQUESTED_INSTANT": "Tələb olunan tarix üçün dərc edilmiş dərəcə yoxdur.",
+      "PUBLISHED_RATE_POLICY_REVISION_DIFFERS_FROM_CURRENT_POLICY": "Dərc edilmiş dərəcə siyasətin başqa redaksiyası üçün təsdiqlənib.",
+      "NO_APPLICABLE_PUBLISHED_RATE": "Bu məbləğ və müddətə heç bir dərc edilmiş dərəcə tətbiq olunmur.",
+      "PUBLISHED_RATE_SNAPSHOT_INCOMPATIBLE_WITH_REQUEST": "Dərc edilmiş dərəcənin snapşotu bu sorğu ilə uyğun deyil.",
+      "FUTURE_RENEWAL_RATE_NOT_EXPLICITLY_PUBLISHED": "Gələcək dərəcə əlçatan deyil: bu yeniləmə üçün açıq şəkildə dərc edilmiş dərəcə yoxdur.",
+      "RENEWAL_PRINCIPAL_OUTSIDE_PRODUCT_LIMITS_OR_PRECISION": "Yeniləmənin əsas məbləği məhsulun limitləri və ya dəqiqliyi xaricindədir.",
+      "TENANT_ROUNDING_CHANGED_DURING_PROJECTION_RETRY": "Proqnoz zamanı tenantın yuvarlaqlaşdırması dəyişdi. Yenidən cəhd edin.",
+      "START_DATE_MIDNIGHT_AMBIGUOUS_OR_NONEXISTENT": "Başlama tarixinin gecəyarısı tenantın saat qurşağında qeyri-müəyyəndir və ya mövcud deyil.",
+      "RENEWAL_MIDNIGHT_AMBIGUOUS_OR_NONEXISTENT": "Yeniləmə tarixinin gecəyarısı tenantın saat qurşağında qeyri-müəyyəndir və ya mövcud deyil.",
+      "NATIVE_INTEREST_CALCULATION_TYPE_MISSING_OR_UNSUPPORTED": "Yerli faiz hesablama növü yoxdur və ya dəstəklənmir.",
+      "NATIVE_DAY_COUNT_MISSING_OR_UNSUPPORTED": "Yerli gün sayma bazası yoxdur və ya dəstəklənmir.",
+      "NATIVE_DAILY_COMPOUNDING_USES_FLOATING_POINT": "Yerli gündəlik kapitallaşma üzən nöqtəli hesablamadan istifadə edir və bloklanıb.",
+      "NATIVE_COMPOUNDING_PERIOD_MISSING_OR_UNVERIFIED": "Yerli kapitallaşma dövrü yoxdur və ya yoxlanılmayıb.",
+      "NATIVE_POSTING_PERIOD_MISSING_OR_UNVERIFIED": "Yerli yazılış dövrü yoxdur və ya yoxlanılmayıb.",
+      "NATIVE_FINANCIAL_YEAR_CONVENTION_MISSING_OR_INVALID": "Yerli maliyyə ili konvensiyası yoxdur və ya etibarsızdır.",
+      "NATIVE_ANNUAL_FEBRUARY_BOUNDARY_UNVERIFIED": "Fevral sərhədlərindən keçən yerli illik kapitallaşma yoxlanılmayıb.",
+      "NATIVE_POSTING_DATE_CONVENTION_MISSING": "Yerli yazılış tarixi konvensiyası yoxdur.",
+      "NATIVE_TENANT_ROUNDING_UNINITIALIZED": "Tenantın yuvarlaqlaşdırması başladılmayıb.",
+      "NATIVE_MINIMUM_INTEREST_BALANCE_INVALID": "Faiz üçün yerli minimum qalıq etibarsızdır.",
+      "MONTHLY_PAYOUT_REQUIRES_MATCHING_NATIVE_MONTHLY_COMPOUNDING_AND_POSTING": "Aylıq ödəniş yerli aylıq kapitallaşma və yazılış tələb edir.",
+      "NON_BINDING_ESTIMATE_NOT_A_CONTRACTUAL_RATE_OR_SETTLEMENT_COMMITMENT": "Məcburi olmayan qiymətləndirmə: müqavilə dərəcəsi və ya hesablaşma öhdəliyi deyil.",
+      "PUBLISHED_RATE_SCHEDULE_SNAPSHOT_MAY_CHANGE": "Dərc edilmiş dərəcə cədvəli dəyişə bilər.",
+      "DATES_UNADJUSTED_FOR_WEEKENDS_AND_HOLIDAYS": "Tarixlər həftəsonları və bayramlar üçün düzəldilmir.",
+      "AVAILABLE_FUNDS_VERIFICATION_UNAVAILABLE": "Əlçatan vəsaitlərin yoxlanması mümkün deyil.",
+      "NON_BINDING_GROSS_ESTIMATE": "Məcburi olmayan ümumi qiymətləndirmə.",
+      "NO_FINANCIAL_EXECUTION": "Maliyyə icrası yoxdur.",
+      "NO_CUSTOMER_ASSOCIATION": "Təkliflər müştərilərlə əlaqələndirilmir.",
+      "FUNDS_VERIFICATION_UNAVAILABLE": "Vəsait yoxlaması mümkün deyil.",
+      "DAILY_COMPOUNDING_BLOCKED_FLOATING_POINT": "Gündəlik kapitallaşma bloklanıb (üzən nöqtəli hesablama).",
+      "QUARTERLY_AND_BIANNUAL_CONVENTIONS_UNVERIFIED": "Rüblük və yarımillik konvensiyalar yoxlanılmayıb.",
+      "RENEWALS_REQUIRE_EXPLICIT_FUTURE_PUBLISHED_PRICING": "Yeniləmələr açıq şəkildə dərc edilmiş gələcək dərəcələr tələb edir.",
+      "HISTORY_SCOPED_TO_AUTHENTICATED_ACTOR": "Tarixçə istifadəçinizin yaratdığı təkliflərlə məhdudlaşır."
+    },
+    "simulator": {
+      "title": "İnvestisiya simulyatoru",
+      "open": "İnvestisiyanı simulyasiya et",
+      "subtitle": "Veksel və CEDE investisiyaları üzrə mümkün ümumi gəlirləri qiymətləndirin.",
+      "flags": "Qiymətləndirmənin xüsusiyyətləri",
+      "grossEstimate": "Ümumi qiymətləndirmə",
+      "taxesNotIncluded": "Vergilər daxil deyil",
+      "nonBinding": "Məcburi olmayan qiymətləndirmə",
+      "customerContext": "Müştəri konteksti",
+      "notLinked": "Təkliflər müştəri qeydi ilə əlaqələndirilmir.",
+      "customerUnverified": "Müştəri kontekstini yoxlamaq mümkün olmadı. Hesab məlumatları gizlədilib; yalnız təklif simulyasiyası əlçatan qalır.",
+      "quoteOnlyMode": "Yalnız təklif rejimi: heç bir müştəri seçilməyib, buna görə qalıq göstərilmir.",
+      "forbidden": "İnvestisiya simulyatorundan istifadə etmək icazəniz yoxdur.",
+      "createForbidden": "Məhsullara baxa bilərsiniz, lakin simulyasiya yaratmaq icazəniz yoxdur.",
+      "unavailableTitle": "Simulyasiya əlçatan deyil",
+      "unavailable": "Əlçatan deyil",
+      "steps": {
+        "product": "Məhsul seçin",
+        "amount": "İnvestisiya məbləği",
+        "term": "İnvestisiya müddəti",
+        "options": "İnvestisiya seçimləri",
+        "results": "Simulyasiya nəticələri"
+      },
+      "productHint": "Yalnız təsdiqlənmiş investisiya siyasəti, qüvvədə olan dərc edilmiş dərəcə və əlçatan simulyasiya xidməti olan məhsullar simulyasiya edilə bilər.",
+      "noEligibleProducts": "Uyğun məhsul yoxdur",
+      "noEligibleProductsHint": "Heç bir investisiya məhsulu simulyasiya üçün konfiqurasiya edilməyib. Əvvəlcə təsdiqlənmiş siyasət konfiqurasiya edin və qüvvədə olan dərəcə dərc edin.",
+      "hiddenUnconfigured": "İnvestisiya siyasəti olmayan {{count}} yerli müddətli depozit məhsulu göstərilmir.",
+      "productNotConfigured": "Seçilmiş məhsulun artıq etibarlı investisiya siyasəti yoxdur.",
+      "facts": {
+        "configuration": "Konfiqurasiya",
+        "rate": "Dərc edilmiş dərəcə",
+        "simulation": "Simulyasiya",
+        "available": "Əlçatandır"
+      },
+      "reasons": {
+        "configurationUnavailable": "İnvestisiya konfiqurasiyasını yükləmək mümkün olmadı.",
+        "policyMissing": "Heç bir investisiya siyasəti konfiqurasiya edilməyib.",
+        "policyInvalid": "İnvestisiya siyasəti yerli məhsula qarşı yoxlamadan keçmir.",
+        "rateUnknown": "Dərc edilmiş dərəcənin mövcudluğunu yoxlamaq mümkün olmadı.",
+        "noEffectiveRate": "Qüvvədə olan dərc edilmiş dərəcə yoxdur",
+        "simulationUnavailable": "Simulyasiya xidməti əlçatan deyil.",
+        "simulationForbidden": "Simulyasiya icazəsi tələb olunur."
+      },
+      "selectProductFirst": "Əvvəlcə uyğun məhsul seçin.",
+      "amountLabel": "İnvestisiya məbləği ({{currency}})",
+      "amountLimits": "Minimum: {{minimum}} · Maksimum: {{maximum}}",
+      "amountErrors": {
+        "required": "İnvestisiya məbləğini daxil edin.",
+        "format": "Ən çox {{digits}} onluq rəqəmli, ayırıcısız müsbət dəqiq məbləğ daxil edin.",
+        "multiple": "Məbləğ {{multiple}} ədədinin misli olmalıdır.",
+        "belowMinimum": "Məbləğ məhsulun {{minimum}} minimumundan azdır.",
+        "aboveMaximum": "Məbləğ məhsulun {{maximum}} maksimumunu aşır."
+      },
+      "enterAmountFirst": "Əvvəlcə etibarlı investisiya məbləği daxil edin.",
+      "termLabel": "İnvestisiya müddəti (gün)",
+      "days": "{{days}} gün",
+      "termRules": "{{minimum}}–{{maximum}} gün, {{step}} günlük addımlarla",
+      "termError": "{{minimum}} ilə {{maximum}} gün arasında, {{step}} günlük addımlarla müddət seçin.",
+      "termRange": "{{minimum}}–{{maximum}} gün",
+      "termErrorRange": "{{minimum}} ilə {{maximum}} gün arasında müddət seçin.",
+      "startDate": "Təklifin başlama tarixi",
+      "startDateHint": "Backend tərəfindən qaytarılan tenantın iş günü.",
+      "startDateUnavailable": "Bu məhsul üçün tenantın iş gününü yükləmək mümkün olmadı, buna görə simulyasiya başlaya bilməz.",
+      "startDateForbidden": "Tenantın iş gününü yükləmək üçün dərəcələri oxumaq icazəsi tələb olunur.",
+      "ratePreview": "Konfiqurasiya edilmiş dərəcənin önizləməsi",
+      "ratePreviewHint": "Yalnız konfiqurasiya sorğusu. Rəsmi dərəcə və gəlir simulyasiyadan gəlir.",
+      "ratePreviewLoading": "Konfiqurasiya edilmiş dərəcə yoxlanılır…",
+      "chooseTermFirst": "Əvvəlcə etibarlı investisiya müddəti seçin.",
+      "options": {
+        "policyFixed": "Faizlərin işlənməsi və kapitallaşma məhsul siyasəti ilə müəyyən edilir; simulyasiya konfiqurasiya edilmiş dəyərlərdən istifadə edir.",
+        "automaticReinvestment": "Avtomatik yenidən investisiya",
+        "cycles": "Yenidən investisiya dövrlərinin sayı",
+        "cyclesHint": "Bu müddət üçün {{maximum}} yenidən investisiya dövrünə qədər.",
+        "cyclesError": "1 ilə {{maximum}} dövr arasında seçin.",
+        "cyclesValue": "{{count}} yenidən investisiya dövrü",
+        "noReinvestment": "Yenidən investisiya yoxdur",
+        "reinvestmentDisabled": "Bu məhsul üçün avtomatik yenidən investisiya aktiv deyil.",
+        "reinvestmentNotAllowed": "Məhsul siyasəti və ya proqnoz üfüqü bu müddət üçün yenidən investisiyaya icazə vermir.",
+        "futureRates": "Hər yeniləmə yalnız onun gələcək başlama tarixi üçün açıq şəkildə dərc edilmiş dərəcə ilə qiymətləndirilir. Gələcək dərəcələrə zəmanət verilmir və heç bir yenidən investisiya icra edilmir."
+      },
+      "summaryTitle": "Ssenari xülasəsi",
+      "fundingMode": "Maliyyələşdirmə rejimi",
+      "quoteOnly": "Yalnız təklif: maliyyələşdirmə uyğunluğu yoxlanılmır, vəsaitlər isə ehtiyata alınmır və silinmir.",
+      "notReady": "Simulyasiyanı aktivləşdirmək üçün əvvəlki addımları tamamlayın.",
+      "incomplete": "Simulyasiyadan əvvəl əvvəlki addımları tamamlayın.",
+      "simulate": "Simulyasiya et",
+      "simulateWithoutFunds": "Vəsait olmadan simulyasiya et",
+      "generateQuote": "Yalnız təklif yarat",
+      "calculating": "Simulyasiya hesablanır…",
+      "complete": "Simulyasiya tamamlandı.",
+      "confirmResult": "Nəticəni təsdiqlə",
+      "tryAgain": "Yenidən cəhd et",
+      "uncertain": "Nəticəni təsdiqləmək mümkün olmadı. Təsdiqləmə eyni sorğunu eyni açarla yenidən göndərir; backend dublikat yaratmaq əvəzinə saxlanılmış təklifi qaytarır.",
+      "contextMismatch": "Cavab tələb olunan məhsul, məbləğ və ya müddətə uyğun gəlmədi və rədd edildi.",
+      "errors": {
+        "invalidRequest": "Simulyasiya sorğusu etibarsız olduğu üçün rədd edildi. Təfərrüatları və məhsul qaydalarını yoxlayın.",
+        "notFound": "Məhsul, siyasət və ya simulyasiya tapılmadı, yaxud simulyasiya xidməti quraşdırılmayıb.",
+        "conflict": "Sorğu açarı artıq fərqli məlumatlarla istifadə olunub. Yeni təklif yaratmaq üçün yenidən simulyasiya edin.",
+        "unsupportedScenario": "Bu ssenari simulyasiya üçün dəstəklənmir və ya etibarsızdır."
+      },
+      "generateAnother": "Başqa simulyasiya yarat",
+      "resultsTitle": "İnvestisiya proqnozu",
+      "storedTitle": "Saxlanılmış təklif",
+      "storedNote": "İlkin hesablandığı kimi göstərilir. Cari dərəcələrlə yenidən hesablanmır.",
+      "disclaimer": "Bu simulyasiya yalnız ümumi gəlirlərin qiymətləndirilməsidir. Yekun vergilər, haqlar, tətbiq olunan dərəcələr və müqavilə şərtləri alınan məbləğə təsir edə bilər.",
+      "noExecution": "Heç bir hesab açılmır, vəsait ehtiyata alınmır və ya köçürülmür, faiz yazılmır.",
+      "partial": "Qismən proqnoz: bəzi dövrləri qiymətləndirmək mümkün olmadı, buna görə cəmlər əlçatan deyil.",
+      "blocked": "Hesablama bloklanıb: proqnozlaşdırılan dəyərlər yoxdur. Aşağıdakı blokerləri yoxlayın.",
+      "principal": "İnvestisiya əsas məbləği",
+      "annualRate": "İllik faiz dərəcəsi",
+      "term": "İnvestisiya müddəti",
+      "grossInterest": "Təxmini ümumi faiz",
+      "maturityValue": "Ödəmə tarixində proqnozlaşdırılan dəyər",
+      "maturityDate": "Proqnozlaşdırılan ödəmə tarixi",
+      "simulationId": "Simulyasiya ID",
+      "notStored": "Saxlanılmayıb",
+      "calculatedAt": "Hesablanma vaxtı (UTC)",
+      "businessDate": "İş günü",
+      "calculationStatus": "Hesablama statusu",
+      "calculationVersion": "Hesablama versiyası",
+      "fundsReserved": "Ehtiyata alınmış vəsait",
+      "notes": "Simulyasiya qeydləri",
+      "restrictions": "Simulyasiya məhdudiyyətləri",
+      "reinvestmentSchedule": "Yenidən investisiya cədvəli",
+      "cycle": "Dövr",
+      "cycleTitle": "Dövr {{number}}",
+      "openingPrincipal": "Başlanğıc əsas məbləğ",
+      "capitalized": "Kapitallaşdırılmış faiz",
+      "closingValue": "Proqnozlaşdırılan son dəyər",
+      "futureRateUnavailable": "Gələcək dərəcə əlçatan deyil",
+      "paymentSchedule": "Ödəniş cədvəli",
+      "payment": "Ödəniş",
+      "paymentDate": "Gözlənilən ödəniş tarixi",
+      "interestPayout": "Faiz ödənişi",
+      "principalReturned": "Qaytarılan əsas məbləğ",
+      "accrualSchedule": "Faiz hesablanma dövrləri",
+      "endDateExclusive": "Bitmə tarixi (daxil deyil)",
+      "postingDate": "Proqnozlaşdırılan yazılış tarixi",
+      "history": {
+        "title": "Son təklifləriniz",
+        "hint": "İstifadəçiniz tərəfindən yaradılmış saxlanılmış təkliflər. Onlar müştərilərlə əlaqələndirilmir və hesablandığı kimi göstərilir.",
+        "empty": "Hələ saxlanılmış təklif yoxdur.",
+        "view": "{{id}} təklifinə bax",
+        "loadMore": "Daha çox yüklə",
+        "close": "Təklifi bağla"
+      },
+      "funding": {
+        "title": "Müştərinin maliyyələşdirmə konteksti",
+        "mainAccount": "Əsas hesab",
+        "accountBalance": "Hesab qalığı",
+        "availableBalance": "Əlçatan qalıq (bloklar çıxılmaqla)",
+        "availableHint": "Yerli əlçatan qalıq hesab qalığından blokların çıxılması ilə alınır. Bu, investisiya üçün yoxlanılmış əlçatan məbləğ deyil.",
+        "accountBalanceHint": "Yalnız hesab qalığı. Bloklar və məhdudiyyətlər nəzərə alınmayıb.",
+        "retrieval": "Əldə etmə statusu",
+        "retrieved": "Əldə edildi; müştəri sahibliyi yoxlanıldı",
+        "loading": "Əsas hesab yüklənir…",
+        "noMainAccount": "Bu müştəri ilə əlaqələndirilmiş əsas hesab yoxdur.",
+        "balanceUnavailable": "Hesab qalığını yoxlamaq mümkün olmadı.",
+        "permissionDenied": "Bu müştərinin əsas hesab qalığına baxmaq icazəniz yoxdur.",
+        "ownershipFailed": "Hesab sahibliyini yoxlamaq mümkün olmadı, buna görə hesab məlumatları göstərilmir.",
+        "inactive": "Əsas hesab aktiv deyil.",
+        "currencyMismatch": "Hesabın valyutası məhsulun valyutasından fərqlənir, buna görə qalıq müqayisə edilə bilməz.",
+        "notAssessed": "Hesab qalığı ilə müqayisə etmək üçün etibarlı məbləğ daxil edin.",
+        "proposed": "Təklif olunan investisiya",
+        "insufficient": "Kifayət qədər vəsait yoxdur",
+        "insufficientHint": "Seçilmiş hesabın qalığı təklif olunan investisiya məbləğindən azdır.",
+        "withoutFunds": "Kifayət qədər vəsait olmadan da simulyasiya mümkündür.",
+        "covered": "Qalıq təklif olunan məbləği əhatə edir, lakin maliyyələşdirmə uyğunluğu yoxlanılmayıb. Minimum qalıqlar, məhdudiyyətlər və gələcək bloklar qiymətləndirilmir.",
+        "quoteOnly": "Bütün simulyasiyalar yalnız təklifdir. Maliyyələşdirmə uyğunluğu yoxlanılmır, vəsaitlər isə heç vaxt ehtiyata alınmır və silinmir."
+      }
     }
   },
   "loanDocuments": {
@@ -9425,7 +9997,25 @@
     "pageMatches": "Bu səhifədə {{count}} uyğun nəticə (server səhifəsi {{start}}–{{end}}, cəmi {{total}})",
     "currencyLoading": "Valyutalar yüklənir…",
     "currencyUnavailable": "Valyutalar mövcud deyil. Dəstəklənən valyutaları yenidən yükləyin.",
-    "rejectionCanceled": "Seçim və ya icazələr dəyişdi. Heç bir rədd əməliyyatı icra edilmədi."
+    "rejectionCanceled": "Seçim və ya icazələr dəyişdi. Heç bir rədd əməliyyatı icra edilmədi.",
+    "location": "Məkan",
+    "reset": "Sıfırla",
+    "overdueCount": "{{count}} müraciət 10 gündən çoxdur gözləyir",
+    "overdue": "Gecikmiş",
+    "queued": "Yoxlayıcının təsdiqi üçün növbədədir",
+    "queuedCount": "{{count}} yoxlayıcının təsdiqi üçün növbədədir",
+    "readyToDisburse": "Ödənişə hazır · Hesab yoxlamalarından asılıdır",
+    "notSubmitted": "Göndərilməyib",
+    "permissionChanged": "İcazə dəyişib. Girişi yoxlayın və yeniləyin.",
+    "applicationChanged": "Hesab məlumatları və ya status dəyişib. Yeniləyin və krediti yoxlayın.",
+    "commandDateInvalid": "Əmr və ya müraciət tarixi yanlışdır. Müraciət və cari iş tarixlərini yoxlayın.",
+    "multiDisbursementReview": "Çoxmərhələli ödənişli kredit. Fərdi təsdiqdən istifadə edin.",
+    "topUpReview": "Əlavə kredit. Fərdi təsdiqdən istifadə edin.",
+    "floatingRateReview": "Dəyişən faizli kredit. Fərdi təsdiqdən istifadə edin.",
+    "discountedReview": "Endirimli kredit. Fərdi təsdiqdən istifadə edin.",
+    "approvalDataChanged": "Təsdiq məbləği, valyuta və ya hesab məlumatları natamamdır və ya dəyişib. Krediti yoxlamaq üçün açın.",
+    "approvalDateInvalid": "Təsdiq tarixi planlaşdırılan ödənişdən sonradır. Kredit tarixlərini yoxlayın.",
+    "preflightUnavailable": "Kredit məlumatları və ya təsdiq şablonu yoxlanıla bilmədi. Yenidən cəhd etməzdən əvvəl yeniləyin və yoxlayın."
   },
   "clientApproval": {
     "actions": "Əməliyyatlar",
@@ -9543,5 +10133,535 @@
     "unknownClient": "Müştəri və ya qrup mövcud deyil",
     "unknownOffice": "Filial mövcud deyil",
     "viewLoan": "{{account}} kreditinə bax"
+  },
+  "massRejection": {
+    "description": "Bir səbəb və tarixlə bir neçə müraciəti rədd edin.",
+    "onlyRejectable": "Yalnız rədd edilə bilən müraciətləri göstər",
+    "active": "Artıq aktivdir",
+    "rejected": "Artıq rədd edilib",
+    "approved": "Əvvəlcə təsdiqi ləğv edin",
+    "panel": "Rəddin təsdiqi",
+    "rejectCount": "{{count}} müraciəti rədd et",
+    "total": "Ümumi tələb olunan məbləğ",
+    "remove": "Müraciəti çıxar",
+    "empty": "Rədd üçün uyğun müraciətləri seçin.",
+    "search": "Müştəri və ya müraciət axtar",
+    "documentation": "Natamam sənədlər",
+    "custom": "Digər səbəb",
+    "describeReason": "Rədd səbəbini təsvir edin",
+    "officerNote": "Kredit mütəxəssisi üçün qeyd (istəyə bağlı)",
+    "reasonRequired": "Rədd səbəbini seçin.",
+    "noteLimit": "Səbəb daxil {{count}} / 1 000 simvol",
+    "noteTooLong": "Səbəb və qeyd birlikdə 1 000 simvoldan çox olmamalıdır.",
+    "warning": "Bu müraciətlərin rədd edilməsi nəticələr doğurur. Müştərilər yeni müraciətlər təqdim etməli ola bilərlər.",
+    "eligibleCount": "{{total}} müraciətdən {{count}} rədd edilə bilər",
+    "countUnavailable": "Uyğun müraciətlərin sayı əlçatan deyil",
+    "batchCounts": "{{succeeded}} təsdiqləndi · {{failed}} uğursuz · {{uncertain}} qeyri-müəyyən · {{queued}} təsdiq gözləyir",
+    "previousAttempt": "Əvvəlki əmr yoxlanmalıdır. Yenidən cəhd etməzdən əvvəl hesabı nəzərdən keçirin.",
+    "queued": "Yoxlayıcının təsdiqini gözləyir",
+    "invalidDate": "Əməliyyat tarixindən gec olmayan etibarlı tarix daxil edin.",
+    "beforeSubmission": "Rədd tarixi seçilmiş müraciətin təqdim olunma tarixindən əvvəl ola bilməz.",
+    "changed": "Müraciət dəyişib. Cari vəziyyəti yoxlayın.",
+    "permission": "Krediti rədd etmək icazəsi tələb olunur.",
+    "preflight": "Müraciəti yoxlamaq mümkün olmadı. Heç bir əmr göndərilmədi.",
+    "readback": "Nəticə və ya saxlanmış qeyd yoxlanmadı. Hesabı nəzərdən keçirin; yenidən göndərməyin.",
+    "backendValidation": "Fineract əmri rədd etdi. Hesabı və tarix, köçürmə və əməliyyat məhdudiyyətlərini yoxlayın.",
+    "ineligible": "Bu status və ya məhsul burada rədd edilə bilməz.",
+    "businessDate": "Əməliyyat tarixi",
+    "reasonPrefix": "Rədd edilmə səbəbi",
+    "notePrefix": "Qeyd",
+    "rejectOne": "1 müraciəti rədd et",
+    "searchScope": "Mətn axtarışı yalnız bu səhifəni əhatə edir. Bütün müraciətləri üçün təklif olunan müştərini seçin; tarix və məhsul filtrləri bütün nəticələrə tətbiq olunur.",
+    "pendingScope": "Səhifələmə gözləyən müraciətləri sayır. Məhsul uyğunluğu hər səhifədə yoxlanılır."
+  },
+  "commercialPipeline": {
+    "tab": "Kommersiya paneli",
+    "title": "Prosesin izlənməsi",
+    "description": "Potensial müştəriləri qeydiyyatdan ödənişədək izləyin.",
+    "refresh": "Yenilə",
+    "forbidden": "Potensial müştəriləri oxumaq icazəniz yoxdur.",
+    "inProgress": "Prosesdə olan potensial müştərilər",
+    "onTime": "Vaxtında · 1–5 gün",
+    "atRisk": "Risk altında · 6–10 gün",
+    "overdue": "Gecikmiş · 10 gündən çox",
+    "average": "Ödənişədək orta müddət",
+    "unavailable": "Əlçatan deyil",
+    "rule": "10 günlük biznes qaydasını pozur",
+    "metricGap": "Saylar, gözləmə vaxtları və tamamlanmış dövr ortalamaları üçün təsdiqlənmiş ərizə əlaqələri, statuslar və başlanğıc tarixləri tələb olunur.",
+    "search": "İstinad və ya potensial müştəri ilə axtar",
+    "executive": "Kommersiya mütəxəssisi",
+    "branch": "Filial",
+    "all": "Hamısı",
+    "aging": "Mərhələdə gözləmə",
+    "filterGap": "Mütəxəssis və müddət filtrləri əlçatan deyil: təyinat və mərhələ başlanğıc tarixləri təqdim edilməyib.",
+    "scope": "Yüklənmiş: {{loaded}} · Uyğun: {{total}}",
+    "sortGap": "Potensial müştəri ID-si üzrə sıralama. Gözləmə vaxtına görə sıralama əlçatan deyil.",
+    "loading": "Potensial müştərilər yüklənir…",
+    "error": "Potensial müştərilər yüklənmədi. Yenidən cəhd edin.",
+    "retry": "Yenidən cəhd et",
+    "empty": "Axtarışa uyğun potensial müştəri yoxdur.",
+    "matrix": "Səkkiz mərhələli kommersiya prosesi",
+    "prospect": "Potensial müştəri",
+    "reportedStage": "Bildirilmiş mərhələ",
+    "durationUnknown": "Müddət əlçatan deyil",
+    "legend": "Təqvim günləri üzrə hədlər",
+    "stageGap": "? = Naməlum status. Təsdiqlənmiş ərizə əlaqəsi olmadan hadisələr kredit mərhələlərinə uyğunlaşdırıla bilməz.",
+    "traceability": "İzlənəbilənlik",
+    "viewFile": "Fayla bax",
+    "snapshotGap": "Son mərhələlərin xülasəsi. Tam hadisə tarixçəsi əlçatan deyil.",
+    "registration": "Qeydiyyat statusu",
+    "lastCompleted": "Tamamlanmış kimi bildirilən son mərhələ",
+    "stopped": "Bildirilmiş dayanma mərhələsi",
+    "notes": "Müştəri qeydlərini aç",
+    "selectProspect": "Mərhələ xülasəsi üçün potensial müştəri seçin.",
+    "actionGap": "Bildirişlər, sənəd sorğuları və eskalasiya əlçatan deyil. Qeydlər mövcud icazəli iş prosesində açılır.",
+    "attention": "Diqqət tələb edir",
+    "attentionScope": "Yalnız bu səhifədə bildirilmiş dayanma mərhələləri. Ciddilik, çatışmayan tələblər və gözləmə müddətləri əlçatan deyil.",
+    "view": "Bax",
+    "noAttention": "Bu səhifədə dayanmış mərhələ bildirilməyib. Gözləmə müddəti qiymətləndirilə bilmədi.",
+    "unknown": "Naməlum",
+    "departments": {
+      "commercial": "Kommersiya",
+      "compliance": "Uyğunluq",
+      "credit": "Kredit",
+      "executive": "Mütəxəssis",
+      "committee": "Komitə",
+      "legal": "Hüquq"
+    },
+    "stages": {
+      "ONBOARDING": "Kommersiya qeydiyyatı",
+      "COMPLIANCE": "Sənədlər qovluğu",
+      "PARAMETRIC_SCORE": "Parametrik qiymətləndirmə",
+      "FILE_INTEGRATION": "Faylın tamamlanması",
+      "CREDIT_ANALYSIS": "Kredit təhlili",
+      "APPROVAL": "Təsdiq",
+      "LEGAL_INSTRUMENTATION": "Hüquqi sənədlər və yoxlama",
+      "DISBURSEMENT": "Ödəniş / maliyyələşdirmə"
+    }
+  },
+  "auditRedesign": {
+    "title": "Audit tarixçələri",
+    "description": "Sistemdə hər yaratma, yeniləmə və silmə əməliyyatı, onu edən və təsdiqləyən şəxslə birlikdə.",
+    "savedFilters": "Saxlanmış filtrlər",
+    "export": "CSV formatında ixrac et",
+    "officeToday": "Bu gün filial dəyişiklikləri",
+    "myEvents": "Mənim audit hadisələrim",
+    "searchMode": "Axtarış rejimi",
+    "trailId": "İzləmə ID-si",
+    "resourceId": "Resurs ID-si",
+    "user": "İstifadəçi",
+    "search": "Audit ID-si, resurs ID-si və ya istifadəçi ilə axtarın",
+    "madeRange": "Yaradılma tarixi və vaxtı",
+    "entity": "Obyekt",
+    "action": "Əməliyyat",
+    "all": "Hamısı",
+    "status": "Vəziyyət",
+    "madeBy": "Yaradan",
+    "checker": "Yoxlayan",
+    "apply": "Tətbiq et",
+    "clear": "Hamısını təmizlə",
+    "timezone": "Tarix və saatlar zaman xətti ilə eyni yerli saat qurşağından istifadə edir.",
+    "madeFrom": "Yaradan: başlanğıc",
+    "madeTo": "Yaradan: son",
+    "checkedFrom": "Yoxlayan: başlanğıc",
+    "checkedTo": "Yoxlayan: son",
+    "invalid": "Düzgün dəqiq ID və ya icazəli istifadəçi və düzgün tarix aralığı seçin.",
+    "managePresets": "Saxlanmış filtrləri idarə et",
+    "presetScope": "Filtrlər yalnız bu görünüşdə saxlanılır və sessiya və ya tenant dəyişdikdə silinir. API yoxlayan şəxsin olmamasına görə filtri dəstəkləmir.",
+    "presetName": "Filtrin adı",
+    "save": "Yadda saxla",
+    "deletePreset": "Filtri sil",
+    "cancel": "Ləğv et",
+    "exportProgress": "{{count}} qeyd ixrac edilir…",
+    "backToEvent": "İlkin hadisəyə qayıt",
+    "historyScope": "{{entityName}} #{{resourceId}} tarixçəsi. Server obyekt prefikslərini axtarır; yalnız bu səhifədəki dəqiq uyğunluqlar göstərilir. Səhifələmə server uyğunluqlarını sayır.",
+    "matching": "{{count}} uyğun hadisə",
+    "historyEvents": "Bu səhifədə {{count}} dəqiq hadisə",
+    "serverPage": "Server səhifəsi · standart olaraq ən yenilər əvvəl",
+    "loading": "Qeydə alınmış audit hadisələri yüklənir…",
+    "loadError": "Qeydə alınmış audit hadisələri yüklənə bilmədi.",
+    "retry": "Yenidən cəhd et",
+    "resource": "Resurs",
+    "resourceNumber": "Resurs #{{id}}",
+    "empty": "Bu filtrlərə uyğun audit hadisəsi yoxdur.",
+    "noHistoryPage": "Bu server səhifəsində dəqiq resurs hadisəsi yoxdur. Digər səhifələrdə uyğunluqlar ola bilər.",
+    "pagination": "Audit səhifələməsi",
+    "eventDetails": "Seçilmiş hadisənin təfərrüatları",
+    "close": "Təfərrüatları bağlayın",
+    "detailError": "Audit təfərrüatları əlçatan deyil və ya onların eyniliyi yoxlanılmadı.",
+    "notRecorded": "Qeydə alınmayıb",
+    "reviewed": "Yoxlayan",
+    "pending": "Yoxlama gözlənilir",
+    "failed": "Bu nəticə üçün yoxlayan qeydə alınmayıb",
+    "missingChecker": "Yoxlayan qeydə alınmayıb",
+    "checkerNotice": "Yoxlayan haqqında metadata olmadan təsdiq prosesi müəyyən edilə bilməz.",
+    "submittedChanges": "Göndərilmiş dəyişikliklər",
+    "previousUnavailable": "Bu API əvvəlki dəyərləri qeydə almayıb. Bunlar göndərilmiş dəyərlərdir, tarixi müqayisə deyil.",
+    "noSafeFields": "Dəstəklənən təhlükəsiz göndərilmiş sahələr yoxdur.",
+    "viewJson": "Sorğunun JSON məlumatına baxın",
+    "invalidJson": "Sorğu JSON-u əlçatan deyil və ya yanlışdır.",
+    "requestDetails": "Sorğu təfərrüatları",
+    "clientIp": "Müştərinin şəbəkə ünvanı",
+    "office": "Ofis",
+    "copy": "Auditi köçür",
+    "history": "Resurs #{{id}} tarixçəsi",
+    "standalone": "Audit təfərrüatlarını aç",
+    "permission": "Audit tarixçəsinə baxmaq icazəniz yoxdur.",
+    "copied": "Audit köçürüldü.",
+    "copyFailed": "Auditi köçürmək mümkün olmadı.",
+    "exportDone": "Filtrlənmiş CSV ixracı tamamlandı.",
+    "exportFailed": "İxrac tamamlanmadı. Nəticə dəyişib, natamamdır, 10 000 qeyddən çoxdur və ya yüklənməyib. Filtrləri daraldıb yenidən cəhd edin.",
+    "madeOn": "Yaradılma vaxtı",
+    "checkedOn": "Yoxlanılma vaxtı",
+    "openOffice": "Filialı aç"
+  },
+  "auditDetails": {
+    "title": "Audit təfərrüatları",
+    "trail": "Qeyd",
+    "activity": "{{maker}} · {{action}} · {{entity}} — {{date}}",
+    "navigation": "Audit naviqasiyası",
+    "previousTrail": "Əvvəlki qeyd",
+    "nextTrail": "Növbəti qeyd",
+    "copy": "Auditi köçür",
+    "export": "JSON ixrac et",
+    "back": "Audit qeydlərinə qayıt",
+    "metadata": "Audit metadatası",
+    "madeBy": "Yaradan",
+    "maker": "Müəllif",
+    "dateTime": "Tarix və vaxt",
+    "resource": "Resurs",
+    "openOffice": "Filialı aç",
+    "checker": "Yoxlayan",
+    "noneRecorded": "Heç biri qeydə alınmayıb",
+    "pending": "Yoxlama gözlənilir",
+    "clientIp": "Müştəri IP-si",
+    "notRecorded": "Qeydə alınmayıb",
+    "metadataGap": "Çatışmayan audit metadatası",
+    "submitted": "Göndərilmiş dəyərlər",
+    "fieldCount": "{{count}} sahə",
+    "submittedDescription": "Bu sorğu ilə verilmiş dəyərlər. Əvvəlki dəyərlər audit qeydində olmaya bilər.",
+    "invalidJson": "Sorğu JSON-u əlçatan deyil və ya yanlışdır.",
+    "noFields": "Dəstəklənən təhlükəsiz göndərilmiş sahələr yoxdur.",
+    "field": "Sahə",
+    "value": "Dəyər",
+    "parameter": "Parametr",
+    "currentParentName": "Cari ad: {{name}} (tarixi ad deyil)",
+    "redaction": "Həssas və dəstəklənməyən sahələr gizlədilir. JSON görünüşü gizlətmə işarələrini saxlayır.",
+    "requestFormat": "Sorğu formatı",
+    "jsonDescription": "API tərəfindən qaytarılmış təhlükəsiz audit təsviri. API sahələri zənginləşdirə bilər; bu, dəyişdirilməmiş ilkin HTTP sorğusu deyil.",
+    "viewJson": "Sorğunun JSON məlumatına baxın",
+    "copyJson": "Təhlükəsiz JSON-u kopyala",
+    "safeJson": "Sorğunun təhlükəsiz JSON-u",
+    "comparison": "Göndərilmiş dəyərlərin müqayisəsi",
+    "comparisonDescription": "Qeydə alınmış göndərişləri müqayisə edir, verilənlər bazasının vəziyyətlərini deyil. Sahənin buraxılması silinməni sübut etmir.",
+    "comparisonUnavailable": "Müqayisə mümkün deyil. Qeydlər, xronologiya və ya göndərilmiş dəyərlər yoxlanıla bilmədi.",
+    "previousValue": "Əvvəlki göndərilmiş dəyər",
+    "currentValue": "Cari göndərilmiş dəyər",
+    "difference": "Fərq",
+    "added": "Yeni təqdim edilib",
+    "omitted": "Cari sorğuda təqdim edilməyib",
+    "changed": "Dəyişdirilmiş göndəriş",
+    "unchanged": "Dəyişdirilməmiş göndəriş",
+    "notSupplied": "Təqdim edilməyib",
+    "nullValue": "Null (açıq şəkildə)",
+    "historyOf": "{{resource}} tarixçəsi",
+    "loaded": "{{count}} yüklənib",
+    "historyScope": "Yalnız dəqiq obyekt və resurs ID-si olan yüklənmiş hadisələr göstərilir. Naviqasiya və müqayisə bu qismən tarixçədən istifadə edir.",
+    "loadingHistory": "Tarixçə yüklənir",
+    "thisTrail": "Bu qeyd",
+    "noHistory": "Yoxlanılmış resurs hadisələri yüklənməyib. Digər səhifələrdə uyğun hadisələr ola bilər.",
+    "historyError": "Tarixçə səhifəsi yüklənə və ya yoxlanıla bilmədi.",
+    "retry": "Yenidən cəhd et",
+    "loadMore": "Daha çox yüklə",
+    "historyLimit": "500 API qeydi limitinə çatılıb. Daha çox tarixçə ola bilər.",
+    "compareWith": "{{id}} ilə müqayisə et",
+    "observations": "Audit müşahidələri",
+    "observationsDescription": "Qeydə alınmış sübutlar, uyğunluq nəticələri deyil.",
+    "noChecker": "Yoxlayan qeydə alınmayıb",
+    "checkerLimitation": "Yoxlayan haqqında metadata olmadan təsdiq prosesi müəyyən edilə bilməz.",
+    "noIp": "Müştəri IP-si qeydə alınmayıb",
+    "ipLimitation": "Audit qeydi sorğunun mənbəyini müəyyən etmir.",
+    "creationInterval": "Yaradıldıqdan təxminən {{minutes}} dəqiqə sonra redaktə edilib",
+    "creationEvidence": "Yüklənmiş tarixçədə bu resursun emal olunmuş yaradılma hadisəsinə əsaslanır.",
+    "noObservations": "Yüklənmiş qeydlərdən əlavə müşahidə yoxdur.",
+    "unknownResource": "Naməlum resurs",
+    "invalid": "Etibarsız audit",
+    "error": "Audit təfərrüatları əlçatan deyil və ya onların eyniliyi yoxlanılmadı.",
+    "forbidden": "Audit tarixçəsinə baxmaq icazəniz yoxdur.",
+    "loading": "Qeydə alınmış audit hadisələri yüklənir…",
+    "copied": "Audit köçürüldü.",
+    "copyFailed": "Auditi köçürmək mümkün olmadı.",
+    "exported": "JSON ixracı tamamlandı.",
+    "exportFailed": "JSON ixracı yaradıla bilmədi."
+  },
+  "baseTellerWorkspace": {
+    "movement": {
+      "operationCountOne": "{{count}} operation",
+      "title": "Today's movement",
+      "inflows": "Inflows",
+      "outflows": "Outflows",
+      "operationCount": "{{count}} operations",
+      "barLabel": "Inflows are {{percent}}% of today's cash movement",
+      "openingFunds": "Opening funds",
+      "settlements": "Settlements and deposits",
+      "expected": "Expected cash",
+      "difference": "Difference of {{amount}}",
+      "balanced": "Cash on hand matches the expected cash",
+      "incomplete": "Reconciliation data is incomplete.",
+      "empty": "No cash movements recorded today.",
+      "reviewInClosing": "Review in register closing",
+      "closingDifference": "Closing difference: {{amount}} ({{type}})",
+      "closingBalanced": "The register closing had no difference",
+      "closingUnknown": "Closing difference unavailable"
+    },
+    "session": {
+      "region": "Cash register session",
+      "defaultTitle": "Cash drawer",
+      "tellerWindow": "Teller window",
+      "cashier": "Cashier",
+      "badge": {
+        "open": "Open",
+        "openSince": "Open since {{time}}",
+        "notOpened": "Register closed",
+        "completed": "Closing completed",
+        "unknown": "Status unavailable"
+      },
+      "hint": {
+        "notOpened": "The register has not been opened for today's business date.",
+        "completed": "Today's cash register closing is already completed."
+      },
+      "cashOnHand": "Cash on hand",
+      "noCash": "No cash recorded",
+      "operationsToday": "Operations today",
+      "lastCount": "Last cash count",
+      "limitUsage": "{{percent}}% of the {{limit}} limit",
+      "limitMissing": "Cash limit not configured",
+      "limitInvalid": "Cash limit configuration is invalid",
+      "currency": "Currency",
+      "quickCount": "Quick cash count",
+      "openRegister": "Open register",
+      "closeRegister": "Close register"
+    },
+    "states": {
+      "loading": "Loading your cash register…",
+      "noStaff": {
+        "title": "Your user is not linked to a staff member",
+        "text": "A cash register session needs a staff member assigned as cashier. Ask an administrator to link your user."
+      },
+      "noAssignment": {
+        "title": "No teller window assigned",
+        "text": "You are not assigned as a cashier of any teller window for today's business date."
+      },
+      "forbidden": {
+        "title": "Session information is not available to you",
+        "text": "Your role cannot read teller windows. The operations you may use are still listed below."
+      },
+      "unavailable": {
+        "title": "Session information is unavailable",
+        "text": "The teller windows could not be loaded. Try again in a moment."
+      },
+      "retry": "Try again",
+      "select": {
+        "title": "Select your teller window",
+        "text": "You are assigned to more than one teller window today. Choose the one you are working at."
+      }
+    },
+    "common": {
+      "unavailable": "Not available",
+      "loading": "Loading…",
+      "failed": "This information could not be loaded.",
+      "forbidden": "This information is not available for your role.",
+      "noSession": "Available once you have an assigned teller window."
+    },
+    "search": {
+      "label": "Search operations",
+      "placeholder": "Search an operation, for example “deposit” or “currency”",
+      "clear": "Clear search",
+      "results": "Search results",
+      "resultCount": "{{count}} operations found",
+      "empty": "No operations match “{{query}}”."
+    },
+    "frequent": {
+      "title": "Most used",
+      "hint": "Keyboard shortcuts F2 to F5",
+      "shortcut": "Shortcut {{key}}"
+    },
+    "categories": {
+      "customer": {
+        "title": "Customer operations",
+        "description": "Client-facing financial services"
+      },
+      "cashDrawer": {
+        "title": "Cash drawer",
+        "description": "Cash movements and inventory"
+      },
+      "vaultBanks": {
+        "title": "Vault and banks",
+        "description": "Transfers involving vault and bank balances"
+      },
+      "consultations": {
+        "title": "Consultations and corrections",
+        "description": "History and corrections"
+      },
+      "closings": {
+        "title": "Closings",
+        "description": "End-of-shift and end-of-day workflows"
+      }
+    },
+    "availability": {
+      "openRegister": "Open the register to continue",
+      "registerClosed": "The register is already closed for today"
+    },
+    "closings": {
+      "start": "Start"
+    },
+    "alert": {
+      "near": {
+        "title": "Close to the cash limit",
+        "text": "Send the excess to the vault to stay below {{limit}}."
+      },
+      "exceeded": {
+        "title": "Cash limit exceeded",
+        "text": "Cash on hand is above the {{limit}} limit. Send the excess to the vault."
+      },
+      "depositVault": "Deposit to vault"
+    },
+    "recent": {
+      "title": "Recent operations",
+      "viewHistory": "View history",
+      "empty": "No operations recorded today."
+    },
+    "closingDialog": {
+      "title": "Start {{workflow}}?",
+      "consequence": "This opens a reconciliation workflow. It is a consequential process: balances are counted and the register is settled.",
+      "supervisor": "End-of-day closing keeps its supervisor authorization requirement.",
+      "noAutoClose": "Nothing is closed from this page. The closing itself is confirmed on the next screens.",
+      "continue": "Continue"
+    },
+    "operationTypes": {
+      "SAVINGS_DEPOSIT": "Savings deposit",
+      "CASH_WITHDRAWAL": "Withdrawal",
+      "PAY_SERVICE": "Service payment",
+      "PAY_CREDIT": "Loan payment",
+      "OPEN_SAVINGS_ACCOUNT": "Savings account opening",
+      "RETURNED_CHECK_PAYMENT": "Returned check payment",
+      "ALLOCATE_CASH": "Cash allocation",
+      "CASH_ALLOCATION": "Cash allocation",
+      "CASH_SETTLEMENT": "Cash settlement",
+      "CASH_IN": "Cash in",
+      "CASH_OUT": "Cash out",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Teller cash transfer",
+      "CASH_DRAWER_PICKUP": "Cash drawer pickup",
+      "ACCOUNT_TRANSFER": "Account transfer",
+      "CASH_EXCHANGE": "Cash exchange",
+      "CLOSE_CASHIER": "Register closing",
+      "DEPOSIT_IN_TRANSIT": "Deposit in transit",
+      "BANK_DEPOSIT": "Bank deposit",
+      "REVERSE_TRANSACTION": "Transaction reversal",
+      "CASHIER_TRANSACTION": "Cashier transaction"
+    },
+    "operations": {
+      "cashOperationHistory": {
+        "title": "Cash Operation History",
+        "description": "Recorded bank deposits and deposits in transit",
+        "terms": "history, bank deposits, in transit, cash operations"
+      },
+      "foreignCurrency": {
+        "description": "Read-only preview of foreign currency rates and amounts",
+        "terms": "currency, foreign currency, exchange rate, dollar, euro, forex"
+      },
+      "cashTransfers": {
+        "description": "Send or receive cash from another teller",
+        "terms": "teller transfer, send cash, receive cash, drawer, cashier"
+      },
+      "accountTransfers": {
+        "description": "Move balance between a client's accounts",
+        "terms": "transfer, move balance, between accounts, wire"
+      },
+      "cashPickup": {
+        "description": "Take surplus cash out of the drawer",
+        "terms": "withdrawal, pickup, surplus, excess, take cash, drawer pickup"
+      },
+      "endOfDayClosing": {
+        "description": "Branch closing, requires a supervisor",
+        "terms": "end of day, close day, branch closing, supervisor"
+      },
+      "cashExchange": {
+        "description": "Exchange notes and coins",
+        "terms": "change, denominations, notes, coins, break bills"
+      },
+      "catalogUpdates": {
+        "description": "Services, currencies and denominations",
+        "terms": "catalog, update, synchronize, sync, services"
+      },
+      "cashAllocation": {
+        "description": "Receive the day's opening funds",
+        "terms": "open drawer, opening, funding, provisioning, opening funds, allocation"
+      },
+      "cashInventory": {
+        "description": "Notes and coins available",
+        "terms": "inventory, stock, notes, coins, monitoring"
+      },
+      "savingsOpening": {
+        "description": "Open an account with an initial deposit",
+        "terms": "open account, new account, savings, opening"
+      },
+      "savingsDeposit": {
+        "description": "Deposit cash or checks into a savings account",
+        "terms": "deposit, cash in, credit, top up, savings"
+      },
+      "returnedCheck": {
+        "description": "Cover a rejected check",
+        "terms": "bounced check, returned check, rejected, cheque"
+      },
+      "loanPayment": {
+        "description": "Collect a loan installment",
+        "terms": "loan, credit, payment, installment, repayment"
+      },
+      "cashRegisterClosing": {
+        "description": "Balance your drawer at the end of the shift",
+        "terms": "close register, close drawer, balance, end of shift, cash count"
+      },
+      "globalCashCount": {
+        "description": "Count of all drawers in the branch",
+        "terms": "global count, cash count, all drawers, branch count"
+      },
+      "depositInTransit": {
+        "description": "Cash on its way to the bank",
+        "terms": "in transit, shipment, courier, armored, transport"
+      },
+      "bankDeposit": {
+        "description": "Record a deposit made at the bank",
+        "terms": "bank, bank deposit, deposit slip"
+      },
+      "cashOnHand": {
+        "description": "Current cash balance by currency",
+        "terms": "cash, balance, on hand, holdings, drawer balance"
+      },
+      "transactionHistory": {
+        "description": "All operations of your drawer",
+        "terms": "history, movements, transactions, operations, lookup"
+      },
+      "transactionReversal": {
+        "description": "Reverse an operation with authorization",
+        "terms": "reverse, void, cancel, undo, correction, reversal"
+      },
+      "servicePayment": {
+        "description": "Pay customer bills and services",
+        "terms": "bill, utility, service, payment, invoice"
+      },
+      "vaultDeposit": {
+        "description": "Send cash to the vault",
+        "terms": "vault, deposit to vault, surplus, safe"
+      },
+      "vaultHistory": {
+        "description": "Recorded vault deposit attempts (not posted)",
+        "terms": "vault history, vault deposits, history"
+      },
+      "withdrawal": {
+        "description": "Hand cash or checks to the customer",
+        "terms": "withdraw, withdrawal, cash out, check, cheque"
+      }
+    }
   }
 }

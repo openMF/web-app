@@ -31,10 +31,14 @@ import {
   OnInit,
   ViewChild,
   inject,
-  output
+  effect,
+  signal,
+  output,
+  HostListener
 } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 
 /** Angular Material Imports */
@@ -56,7 +60,7 @@ import {
 } from '@angular/material/table';
 
 /** rxjs Imports */
-import { EMPTY, BehaviorSubject, Subject, timer, forkJoin, from, of, throwError } from 'rxjs';
+import { EMPTY, BehaviorSubject, Subject, defer, timer, forkJoin, from, of, throwError } from 'rxjs';
 import {
   catchError,
   distinctUntilChanged,
@@ -90,17 +94,25 @@ import {
   creditStatusId,
   creditFilterError,
   creditCalendarDate,
-  creditCsvCell
+  creditCsvCell,
+  creditOverdueParams,
+  creditAge
 } from './credit-workspace.utils';
 
 /** Custom Services */
 import { ClientsService } from 'app/clients/clients.service';
 import { Dates } from 'app/core/utils/dates';
 import { LoansService } from 'app/loans/loans.service';
+import { AccountMoneyPipe } from 'app/clients/clients-view/account-management/account-money.pipe';
+import { LoanApprovalMoneyPipe } from '../loan-approval/loan-approval-money.pipe';
+import { totals, reviewLoan, minorUnits } from '../loan-approval/loan-approval.models';
 import { FormatNumberPipe } from 'app/pipes/format-number.pipe';
 import { ProductsService } from 'app/products/products.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { MatIconButton } from '@angular/material/button';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MassRejectionAttemptsService } from './mass-rejection-attempts.service';
 import { TasksService } from '../../tasks.service';
 import {
   MassRejectCreditApplicationsDialogComponent,
@@ -116,6 +128,12 @@ interface OptionItem {
   displayLabel?: string;
   labelKey?: string;
   productType?: string;
+}
+
+interface CreditCommandFailure {
+  error: any;
+  commandSubmitted: boolean;
+  reason?: string;
 }
 
 const CREDIT_APPLICATION_STATUS_OPTIONS: OptionItem[] = [
@@ -145,6 +163,10 @@ const CREDIT_APPLICATION_STATUS_OPTIONS: OptionItem[] = [
     MatSort,
     MatSortHeader,
     FormatNumberPipe,
+    LoanApprovalMoneyPipe,
+    AccountMoneyPipe,
+    MatSlideToggleModule,
+    MatIconButton,
     MatAutocompleteModule,
     MatMenuModule,
     MatTooltipModule
@@ -161,9 +183,13 @@ export class CreditApplicationsComponent implements OnInit {
   private translateService = inject(TranslateService);
   readonly queueCountChange = output<number | null>();
   private reads = new Subject<void>();
+  private massCounts = new Subject<any>();
+  private attempts = inject(MassRejectionAttemptsService);
   private summaries = new Subject<any>();
   private exportCancel = new Subject<void>();
   private summaryScope = '';
+  private summaryReferenceDay = '';
+  private summaryRefreshPending = false;
   private allPageObservation = 0;
   private selectionVersion = 0;
   private currencyLoading = false;
@@ -180,6 +206,10 @@ export class CreditApplicationsComponent implements OnInit {
   private clientsService = inject(ClientsService);
   private productsService = inject(ProductsService);
   private settingsService = inject(SettingsService);
+  private document = inject(DOCUMENT);
+  private localReferenceDay = signal(moment().startOf('day').toDate(), {
+    equal: (previous, current) => previous.getTime() === current.getTime()
+  });
   private dateUtils = inject(Dates);
   private dialog = inject(MatDialog);
   private route = inject(ActivatedRoute);
@@ -190,13 +220,15 @@ export class CreditApplicationsComponent implements OnInit {
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
   private routePath = this.route.snapshot.routeConfig?.path;
-  isCreditSearch = this.routePath === 'credit' || this.route.snapshot.data['title'] === 'Credit';
   isMassRejection = this.routePath === 'mass-rejection' || this.route.snapshot.data['title'] === 'Mass Rejection';
-  isRequests = !this.isCreditSearch && !this.isMassRejection;
+  isRequests = !this.isMassRejection;
   creditApplicationsForm: UntypedFormGroup = this.createSearchForm();
 
   dataSource = new MatTableDataSource<any>([]);
-  displayedColumns: string[] = this.isCreditSearch ? [
+  get isWorkspace(): boolean {
+    return !this.isMassRejection;
+  }
+  displayedColumns: string[] = this.isWorkspace ? [
         'select',
         'accountNo',
         'clientName',
@@ -206,30 +238,33 @@ export class CreditApplicationsComponent implements OnInit {
         'status',
         'actions'
       ] : [
-        ...(this.isMassRejection ? ['select'] : []),
-        'accountNo',
+        'select',
         'clientName',
-        'clientType',
-        'productName',
+        'accountNo',
         'amount',
-        'currencyCode',
         'submittedOnDate',
-        'location',
         'status'
       ];
   currencyOptions: CreditCurrencyOption[] = [];
   readonly summaryCards = [
     { status: '', key: 'labels.inputs.All', tone: 'all' },
     { status: 100, key: extract('credits.pending'), tone: 'pending' },
+    { status: 200, key: 'labels.inputs.Approved', tone: 'approved' },
     { status: 300, key: 'labels.status.Active', tone: 'active' },
     { status: 500, key: 'labels.inputs.Rejected', tone: 'rejected' }
   ];
   summaryCounts: Record<string, number | null> = {};
   summaryLoading = false;
+  overduePendingCount: number | null = null;
   exporting = false;
   exportError = false;
   approving = false;
-  batchOutcomes: { application: any; outcome: 'succeeded' | 'failed' | 'uncertain' }[] = [];
+  batchOutcomes: {
+    application: any;
+    outcome: 'succeeded' | 'failed' | 'uncertain' | 'queued';
+    safeToRetry: boolean;
+    reason?: string;
+  }[] = [];
   readonly presentationKeys = [
     extract('credits.pageMatches'),
     extract('credits.visibleRange'),
@@ -245,6 +280,7 @@ export class CreditApplicationsComponent implements OnInit {
     extract('credits.approveConfirmation')
   ];
   readonly outcomeKeys = {
+    queued: extract('credits.queued'),
     succeeded: extract('credits.succeeded'),
     failed: extract('credits.failed'),
     uncertain: extract('credits.uncertain')
@@ -255,7 +291,7 @@ export class CreditApplicationsComponent implements OnInit {
   stateOptions: CreditStateOption[] = [];
   statusOptions: OptionItem[] = [...CREDIT_APPLICATION_STATUS_OPTIONS];
 
-  pageSize = this.isCreditSearch ? 25 : 10;
+  pageSize = this.isWorkspace ? 25 : 10;
   pageIndex = 0;
   totalFilteredRecords = 0;
   orderBy = 'submittedOnDate';
@@ -271,6 +307,190 @@ export class CreditApplicationsComponent implements OnInit {
   selectedApplicationIds = new Set<number | string>();
   selectedApplications = new Map<number | string, any>();
   failedApplications: any[] = [];
+
+  constructor() {
+    effect(() => {
+      const businessDate = this.settingsService.businessDate;
+      if (
+        this.isMassRejection &&
+        !this.rejectionForm.controls.rejectedOnDate.dirty &&
+        businessDate instanceof Date &&
+        !Number.isNaN(businessDate.getTime())
+      ) {
+        this.rejectionForm.patchValue({ rejectedOnDate: new Date(businessDate) });
+        this.changeDetectorRef.markForCheck();
+      }
+    });
+    effect((onCleanup) => {
+      const businessDate = this.settingsService.businessDate;
+      if (businessDate && creditCalendarDate(businessDate).isValid()) return;
+      let midnight: ReturnType<typeof setTimeout>;
+      const refreshLocalDay = () => {
+        const today = moment().startOf('day');
+        this.localReferenceDay.set(today.toDate());
+        clearTimeout(midnight);
+        midnight = setTimeout(refreshLocalDay, today.add(1, 'day').valueOf() - Date.now());
+      };
+      const resume = () => {
+        if (!this.document.hidden) refreshLocalDay();
+      };
+      refreshLocalDay();
+      this.document.addEventListener('visibilitychange', resume);
+      this.document.defaultView?.addEventListener('focus', resume);
+      this.document.defaultView?.addEventListener('pageshow', resume);
+      onCleanup(() => {
+        clearTimeout(midnight);
+        this.document.removeEventListener('visibilitychange', resume);
+        this.document.defaultView?.removeEventListener('focus', resume);
+        this.document.defaultView?.removeEventListener('pageshow', resume);
+      });
+    });
+    // Business date may arrive after the queue renders. Recalculate the scoped summary
+    // when SettingsService publishes it, rather than keeping a system-date cutoff.
+    effect(() => {
+      const day = creditCalendarDate(this.referenceDate).format('YYYY-MM-DD');
+      if (this.isWorkspace && this.summaryReferenceDay) {
+        this.summaryRefreshPending = day !== this.summaryReferenceDay;
+        this.refreshDeferredSummary();
+      }
+    });
+  }
+
+  private refreshDeferredSummary(): void {
+    if (!this.summaryRefreshPending || this.busy) return;
+    this.summaryRefreshPending = false;
+    if (creditCalendarDate(this.referenceDate).format('YYYY-MM-DD') !== this.summaryReferenceDay) {
+      this.loadSummaries();
+    }
+  }
+
+  rejectableOnly = false;
+  rejectableCount: number | null = null;
+  scopeTotal: number | null = null;
+  rejectionForm = this.formBuilder.group({
+    rejectedOnDate: [
+      null,
+      Validators.required
+    ],
+    reason: [
+      '',
+      Validators.required
+    ],
+    customReason: [
+      '',
+      Validators.maxLength(1000)
+    ],
+    note: [
+      '',
+      Validators.maxLength(1000)
+    ]
+  });
+
+  @HostListener('window:beforeunload', ['$event'])
+  protectPendingBatch(event: BeforeUnloadEvent): void {
+    if (this.isMassRejection && this.rejecting) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  }
+
+  get businessDate(): Date | null {
+    const date = this.settingsService.businessDate;
+    return date instanceof Date && !Number.isNaN(date.getTime()) ? date : null;
+  }
+  get selectedRows(): any[] {
+    return Array.from(this.selectedApplications.values());
+  }
+  amountText(value: unknown): string {
+    return value == null ? '' : String(value);
+  }
+  get rejectionNote(): string {
+    const { reason, customReason, note } = this.rejectionForm.getRawValue();
+    const reasonText =
+      reason === 'custom'
+        ? String(customReason || '').trim()
+        : reason === 'documentation'
+          ? this.translateService.instant(extract('massRejection.documentation'))
+          : '';
+    return reasonText
+      ? this.translateService.instant(extract('massRejection.reasonPrefix')) +
+          ': ' +
+          reasonText +
+          (String(note || '').trim()
+            ? '\n' + this.translateService.instant(extract('massRejection.notePrefix')) + ': ' + String(note).trim()
+            : '')
+      : '';
+  }
+  get rejectionDateError(): string {
+    const value = this.rejectionForm.controls.rejectedOnDate.value;
+    const date = value instanceof Date ? creditCalendarDate(value) : null;
+    if (
+      !date?.isValid() ||
+      !this.businessDate ||
+      this.rejectionForm.controls.rejectedOnDate.invalid ||
+      date.isAfter(creditCalendarDate(this.businessDate), 'day')
+    )
+      return extract('massRejection.invalidDate');
+    if (
+      this.selectedRows.some(
+        (row) =>
+          !row.submittedOnDate ||
+          !creditCalendarDate(row.submittedOnDate).isValid() ||
+          date.isBefore(creditCalendarDate(row.submittedOnDate), 'day')
+      )
+    )
+      return extract('massRejection.beforeSubmission');
+    return '';
+  }
+  get canRejectSelection(): boolean {
+    return (
+      !this.busy &&
+      !this.loading &&
+      this.hasPermission('REJECT_LOAN') &&
+      this.selectedRows.length > 0 &&
+      this.selectedRows.every(
+        (row) => this.isRejectable(row) && !this.attempts.locked(row.loanId, this.isWorkingCapitalApplication(row))
+      ) &&
+      this.rejectionForm.controls.note.valid &&
+      (this.rejectionForm.controls.reason.value !== 'custom' || this.rejectionForm.controls.customReason.valid) &&
+      !this.rejectionDateError &&
+      !!this.rejectionNote &&
+      this.rejectionNote.length <= 1000 &&
+      this.selectedTotals !== null
+    );
+  }
+  disabledReason(application: any): string {
+    if (this.attempts.locked(application.loanId, this.isWorkingCapitalApplication(application)))
+      return extract('massRejection.previousAttempt');
+    if (this.isRejectable(application))
+      return this.hasPermission('REJECT_LOAN') ? '' : extract('massRejection.permission');
+    return (
+      (
+        {
+          200: extract('massRejection.approved'),
+          300: extract('massRejection.active'),
+          500: extract('massRejection.rejected')
+        } as Record<number, string>
+      )[creditStatusId(application)] || extract('massRejection.ineligible')
+    );
+  }
+  toggleRejectableOnly(checked: boolean): void {
+    if (this.busy) return;
+    this.rejectableOnly = checked;
+    this.applyFilters();
+  }
+  removeSelected(application: any): void {
+    if (this.busy) return;
+    this.selectedApplicationIds.delete(application.loanId);
+    this.selectedApplications.delete(application.loanId);
+    this.selectionVersion++;
+    this.changeDetectorRef.markForCheck();
+  }
+  cancelRejection(): void {
+    if (this.busy) return;
+    this.clearSelection();
+    this.rejectionForm.reset({ rejectedOnDate: this.businessDate, reason: '', customReason: '', note: '' });
+  }
 
   ngOnInit(): void {
     this.reads
@@ -299,7 +519,7 @@ export class CreditApplicationsComponent implements OnInit {
           this.totalFilteredRecords = data?.totalFilteredRecords ?? 0;
           if (this.isMassRejection) this.mergeStatusOptions(this.loadedPage);
           this.pruneSelectionWithRefreshedPage(this.loadedPage);
-          if (!this.appliedFilters.status && this.isCreditSearch) {
+          if (!this.appliedFilters.status && this.isWorkspace) {
             if (typeof data?.totalFilteredRecords === 'number') {
               this.allPageObservation++;
               this.summaryCounts[''] = data.totalFilteredRecords;
@@ -314,24 +534,33 @@ export class CreditApplicationsComponent implements OnInit {
         switchMap((scope) => {
           this.summaryLoading = true;
           this.summaryCounts = {};
+          this.overduePendingCount = null;
           const allPageObservation = this.allPageObservation;
           return forkJoin(
-            this.summaryCards.map((card) =>
-              this.tasksService
-                .getCreditApplications({
-                  ...scope,
-                  ...(card.status === '' ? {} : { status: card.status }),
-                  offset: 0,
-                  limit: 1
-                })
-                .pipe(
-                  map((data: any) => ({
-                    status: card.status,
-                    allPageObservation,
-                    count: typeof data?.totalFilteredRecords === 'number' ? data.totalFilteredRecords : null
-                  })),
-                  catchError(() => of({ status: card.status, allPageObservation, count: null }))
-                )
+            [
+              ...this.summaryCards,
+              { status: 'overdue', key: '', tone: '' }
+            ].map((card) =>
+              (card.status === 'overdue' && !creditOverdueParams(scope, this.referenceDate)
+                ? of({ totalFilteredRecords: 0 })
+                : this.tasksService.getCreditApplications({
+                    ...scope,
+                    ...(card.status === 'overdue'
+                      ? creditOverdueParams(scope, this.referenceDate)
+                      : card.status === ''
+                        ? {}
+                        : { status: card.status }),
+                    offset: 0,
+                    limit: 1
+                  })
+              ).pipe(
+                map((data: any) => ({
+                  status: card.status,
+                  allPageObservation,
+                  count: typeof data?.totalFilteredRecords === 'number' ? data.totalFilteredRecords : null
+                })),
+                catchError(() => of({ status: card.status, allPageObservation, count: null }))
+              )
             )
           );
         }),
@@ -341,13 +570,14 @@ export class CreditApplicationsComponent implements OnInit {
         counts.forEach(({ status, count, allPageObservation }) => {
           // A newer unfiltered page is a fresher All observation than this summary request.
           if (status === '' && allPageObservation !== this.allPageObservation) return;
-          this.summaryCounts[String(status)] = count;
+          if (status === 'overdue') this.overduePendingCount = count;
+          else this.summaryCounts[String(status)] = count;
           if (status === '' && this.summaryScope === '{}') this.queueCountChange.emit(count);
         });
         this.summaryLoading = false;
         this.changeDetectorRef.markForCheck();
       });
-    if (this.isCreditSearch) {
+    if (this.isWorkspace || this.isMassRejection) {
       this.creditApplicationsForm
         .get('pageSearch')
         .valueChanges.pipe(
@@ -380,6 +610,39 @@ export class CreditApplicationsComponent implements OnInit {
           this.clientMatches = (matches || [])
             .filter((match) => match.entityType === 'CLIENT' && match.entityId && match.entityName)
             .slice(0, 20);
+          this.changeDetectorRef.markForCheck();
+        });
+    }
+    if (this.isMassRejection) {
+      this.massCounts
+        .pipe(
+          switchMap((scope) =>
+            forkJoin({
+              all: this.tasksService
+                .getCreditApplications({ ...scope, offset: 0, limit: 1 })
+                .pipe(catchError(() => of(null))),
+              pending: this.tasksService
+                .getCreditApplications({ ...scope, status: 100, offset: 0, limit: 200 })
+                .pipe(catchError(() => of(null)))
+            })
+          ),
+          takeUntilDestroyed(this.destroyRef)
+        )
+        .subscribe(({ all, pending }) => {
+          this.scopeTotal = Number.isSafeInteger(all?.totalFilteredRecords) ? all.totalFilteredRecords : null;
+          this.rejectableCount =
+            Number.isSafeInteger(pending?.totalFilteredRecords) &&
+            Array.isArray(pending?.pageItems) &&
+            pending.totalFilteredRecords === pending.pageItems.length &&
+            pending.totalFilteredRecords <= 200 &&
+            new Set(pending.pageItems.map((row: any) => String(row.loanId))).size === pending.pageItems.length
+              ? pending.pageItems.filter(
+                  (row: any) =>
+                    this.isRejectable(row) && !this.attempts.locked(row.loanId, this.isWorkingCapitalApplication(row))
+                ).length
+              : null;
+          if (Object.keys(this.appliedFilters).every((key) => key === 'status'))
+            this.queueCountChange.emit(this.rejectableCount);
           this.changeDetectorRef.markForCheck();
         });
     }
@@ -459,8 +722,12 @@ export class CreditApplicationsComponent implements OnInit {
     const query = String(this.creditApplicationsForm.get('pageSearch')?.value || '')
       .trim()
       .toLocaleLowerCase();
+    const eligiblePage =
+      this.isMassRejection && this.rejectableOnly
+        ? this.loadedPage.filter((row) => this.isRejectable(row))
+        : this.loadedPage;
     this.dataSource.data = query
-      ? this.loadedPage.filter((row) =>
+      ? eligiblePage.filter((row) =>
           [
             row.clientName,
             row.accountNo ?? row.loanId
@@ -470,7 +737,7 @@ export class CreditApplicationsComponent implements OnInit {
               .includes(query)
           )
         )
-      : this.loadedPage;
+      : eligiblePage;
   }
 
   applyFilters(): void {
@@ -486,6 +753,7 @@ export class CreditApplicationsComponent implements OnInit {
 
   clearFilters(): void {
     if (this.busy) return;
+    this.rejectableOnly = false;
     this.selectedClientName = '';
     this.clientMatches = [];
     this.clientLookupFailed = false;
@@ -504,6 +772,13 @@ export class CreditApplicationsComponent implements OnInit {
 
   changePaging(event: PageEvent): void {
     if (this.busy) return;
+    if (![
+        10,
+        25,
+        50,
+        100,
+        200
+      ].includes(event.pageSize) || !Number.isInteger(event.pageIndex) || event.pageIndex < 0) return;
     this.clearSelection();
     this.creditApplicationsForm.get('pageSearch')?.reset('');
     this.pageSize = event.pageSize;
@@ -513,6 +788,17 @@ export class CreditApplicationsComponent implements OnInit {
 
   sortData(sort: Sort): void {
     if (this.busy) return;
+    const sortable = [
+      'accountNo',
+      'clientName',
+      'clientTypeId',
+      'productName',
+      'amount',
+      'currencyCode',
+      'submittedOnDate',
+      'status'
+    ];
+    if (sort.direction && !sortable.includes(sort.active)) return;
     this.orderBy = sort.direction ? sort.active : 'submittedOnDate';
     this.sortOrder = sort.direction === 'asc' ? 'ASC' : 'DESC';
     this.clearSelection();
@@ -576,7 +862,8 @@ export class CreditApplicationsComponent implements OnInit {
     if (!value) return '';
     const date = creditCalendarDate(value);
     if (!date.isValid()) return '';
-    const days = moment().startOf('day').diff(date.startOf('day'), 'days');
+    const days = creditAge(value, this.referenceDate);
+    if (days === null) return '';
     return this.translateService.instant(
       days === 0
         ? extract('credits.today')
@@ -588,8 +875,29 @@ export class CreditApplicationsComponent implements OnInit {
       { count: Math.abs(days) }
     );
   }
+  get referenceDate(): Date {
+    const businessDate = this.settingsService.businessDate;
+    return businessDate && creditCalendarDate(businessDate).isValid()
+      ? creditCalendarDate(businessDate).toDate()
+      : this.localReferenceDay();
+  }
+  isOverdue(application: any): boolean {
+    const age = creditAge(application.submittedOnDate, this.referenceDate);
+    return creditStatusId(application) === 100 && age !== null && age > 10;
+  }
+  get selectedTotals() {
+    return totals(
+      Array.from(this.selectedApplications.values()).map((row) => ({
+        id: row.loanId,
+        accountNo: row.accountNo,
+        principal: String(row.amount ?? ''),
+        currency: { code: row.currencyCode, decimalPlaces: this.currencyDigits(row.currencyCode) }
+      }))
+    );
+  }
   currencyDigits(code: string): number {
     const currency = this.currencyOptions.find((item) => item.code === code);
+    if (this.isMassRejection && currency?.decimalPlaces == null) return NaN;
     if (currency?.decimalPlaces != null) return currency.decimalPlaces;
     try {
       return new Intl.NumberFormat('en', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits;
@@ -621,6 +929,13 @@ export class CreditApplicationsComponent implements OnInit {
   }
 
   isRejectable(application: any): boolean {
+    if (
+      this.isMassRejection &&
+      !(typeof application?.loanId === 'number'
+        ? Number.isSafeInteger(application.loanId) && application.loanId > 0
+        : typeof application?.loanId === 'string' && /^[1-9][0-9]{0,18}$/.test(application.loanId))
+    )
+      return false;
     return (
       !!application?.loanId && this.isSupportedApplicationProduct(application) && creditStatusId(application) === 100
     );
@@ -632,6 +947,12 @@ export class CreditApplicationsComponent implements OnInit {
   }
 
   canSelect(application: any): boolean {
+    if (this.isMassRejection)
+      return (
+        this.hasPermission('REJECT_LOAN') &&
+        this.isRejectable(application) &&
+        !this.attempts.locked(application.loanId, this.isWorkingCapitalApplication(application))
+      );
     return (
       (this.hasPermission('REJECT_LOAN') && this.isRejectable(application)) ||
       (this.hasPermission('APPROVE_LOAN') && this.isApprovable(application))
@@ -639,7 +960,10 @@ export class CreditApplicationsComponent implements OnInit {
   }
 
   get summaryFailed(): boolean {
-    return Object.values(this.summaryCounts).some((count) => count === null);
+    return (
+      !this.summaryLoading &&
+      (this.overduePendingCount === null || Object.values(this.summaryCounts).some((count) => count === null))
+    );
   }
   retrySummary(): void {
     if (this.busy || this.summaryLoading) return;
@@ -649,6 +973,7 @@ export class CreditApplicationsComponent implements OnInit {
 
   get outcomeCounts() {
     return {
+      queued: this.batchOutcomes.filter((row) => row.outcome === 'queued').length,
       total: this.batchOutcomes.length,
       succeeded: this.batchOutcomes.filter((row) => row.outcome === 'succeeded').length,
       failed: this.batchOutcomes.filter((row) => row.outcome === 'failed').length,
@@ -730,13 +1055,31 @@ export class CreditApplicationsComponent implements OnInit {
     }
 
     if (!Array.from(this.selectedApplications.values()).every((row) => this.isRejectable(row))) return;
-    const snapshot = new Map(this.selectedApplications);
+    if (this.isMassRejection && !this.canRejectSelection) {
+      this.rejectionForm.markAllAsTouched();
+      return;
+    }
+    const reviewedData = this.isMassRejection
+      ? { ...this.rejectionForm.getRawValue(), note: this.rejectionNote }
+      : null;
+    const snapshot = new Map(
+      this.selectedRows.map((row) => [
+        row.loanId,
+        JSON.parse(
+          JSON.stringify(this.isMassRejection ? { ...row, productType: this.applicationProductType(row) } : row)
+        )
+      ])
+    );
     const selectionVersion = this.selectionVersion;
     this.confirmingRejection = true;
     this.creditApplicationsForm.disable({ emitEvent: false });
+    if (this.isMassRejection) this.rejectionForm.disable({ emitEvent: false });
     const dialogRef = this.dialog.open(MassRejectCreditApplicationsDialogComponent, {
       data: {
         selectedCount: this.selectedApplicationIds.size,
+        ...(this.isMassRejection
+          ? { accounts: this.selectedRows.map((row) => row.accountNo ?? row.loanId), confirmation: reviewedData }
+          : {}),
         rejectedOnDate: this.settingsService.businessDate || new Date()
       } as MassRejectCreditApplicationsDialogData
     });
@@ -746,12 +1089,15 @@ export class CreditApplicationsComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((dialogResult: any) => {
         this.confirmingRejection = false;
+        this.rejectionForm.enable({ emitEvent: false });
         if (!dialogResult?.confirm) {
           this.creditApplicationsForm.enable({ emitEvent: false });
+          this.refreshDeferredSummary();
           this.changeDetectorRef.markForCheck();
           return;
         }
         if (
+          !this.validCommandDate((reviewedData || dialogResult?.data)?.rejectedOnDate) ||
           !this.hasPermission('REJECT_LOAN') ||
           selectionVersion !== this.selectionVersion ||
           !Array.from(snapshot.values()).every((row) => this.isRejectable(row) && this.isSelected(row))
@@ -760,14 +1106,55 @@ export class CreditApplicationsComponent implements OnInit {
           this.rejectionResultMessage = extract('credits.rejectionCanceled');
           this.rejectionResultParams = {};
           this.rejectionResultType = 'error';
+          this.refreshDeferredSummary();
           this.changeDetectorRef.markForCheck();
           return;
         }
-        this.rejectSelectedApplications(dialogResult.data, snapshot);
+        this.rejectSelectedApplications(reviewedData || dialogResult.data, snapshot);
       });
   }
 
   private rejectSelectedApplications(formData: any, selectedSnapshot: Map<number | string, any>): void {
+    if (!this.isMassRejection) {
+      this.rejectLegacyApplications(formData, selectedSnapshot);
+      return;
+    }
+    if (this.rejecting || !this.hasPermission('REJECT_LOAN') || this.selectedApplicationIds.size === 0) {
+      return;
+    }
+
+    this.rejecting = true;
+    this.rejectionResultMessage = '';
+    this.rejectionResultParams = {};
+    this.rejectionResultType = '';
+    this.failedApplications = [];
+    this.batchOutcomes = [];
+    this.rejectionForm.disable({ emitEvent: false });
+    const rejectionPayload = this.buildRejectionPayload(formData);
+    from(Array.from(selectedSnapshot.values()))
+      .pipe(
+        mergeMap((application) => this.verifiedRejection(application, rejectionPayload), 3),
+        toArray(),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((outcomes) => {
+        this.batchOutcomes = outcomes;
+        this.failedApplications = [];
+        this.rejectionResultMessage = outcomes.some((row) => row.outcome === 'uncertain')
+          ? extract('credits.uncertainResult')
+          : extract('credits.batchComplete');
+        this.rejectionResultType = outcomes.every((row) => row.outcome === 'succeeded') ? 'success' : 'error';
+        this.clearSelection();
+        this.rejecting = false;
+        this.creditApplicationsForm.enable({ emitEvent: false });
+        this.rejectionForm.enable({ emitEvent: false });
+        this.queueCountChange.emit(null);
+        this.summaryScope = '';
+        this.loadCreditApplications();
+      });
+  }
+
+  private rejectLegacyApplications(formData: any, selectedSnapshot: Map<number | string, any>): void {
     if (this.rejecting || !this.hasPermission('REJECT_LOAN') || this.selectedApplicationIds.size === 0) {
       return;
     }
@@ -785,18 +1172,9 @@ export class CreditApplicationsComponent implements OnInit {
       .pipe(
         mergeMap((loanId) => {
           const application = selectedSnapshot.get(loanId);
-          const request$ = this.isWorkingCapitalApplication(application)
-            ? this.loansService.applyWorkingCapitalLoanAccountCommand(loanId, 'reject', rejectionPayload)
-            : this.loansService.loanActionButtons(loanId, 'reject', rejectionPayload);
-
-          return request$.pipe(
-            map(() => ({ loanId, error: null as any })),
-            catchError((error) =>
-              of({
-                error,
-                loanId
-              })
-            )
+          return this.verifiedCommand(application, 'reject', rejectionPayload).pipe(
+            map((response) => ({ loanId, error: null as any, response })),
+            catchError((error) => of({ error, loanId, response: null }))
           );
         }, 3),
         toArray(),
@@ -832,10 +1210,19 @@ export class CreditApplicationsComponent implements OnInit {
           });
         }
 
-        this.batchOutcomes = results.map((result) => ({
-          application: selectedSnapshot.get(result.loanId),
-          outcome: this.commandOutcome(result.error)
-        }));
+        this.batchOutcomes = results.map((result) =>
+          result.error
+            ? this.failedCommand(selectedSnapshot.get(result.loanId), result.error)
+            : {
+                application: selectedSnapshot.get(result.loanId),
+                outcome: this.responseOutcome(result.response, result.loanId),
+                safeToRetry: false
+              }
+        );
+        if (this.batchOutcomes.some((result) => result.outcome === 'queued')) {
+          this.rejectionResultMessage = extract('credits.batchComplete');
+          if (failed === 0) this.rejectionResultType = '';
+        }
         if (this.batchOutcomes.some((result) => result.outcome === 'uncertain')) {
           this.rejectionResultMessage = extract('credits.uncertainResult');
           this.rejectionResultType = 'error';
@@ -849,10 +1236,117 @@ export class CreditApplicationsComponent implements OnInit {
       });
   }
 
+  private verifiedRejection(application: any, payload: any) {
+    const id = String(application.loanId);
+    const workingCapital = this.isWorkingCapitalApplication(application);
+    let submitted = false;
+    let responseReceived = false;
+    const detail = () =>
+      workingCapital
+        ? this.loansService.getWorkingCapitalLoanDetails(id, true)
+        : this.loansService.getLoanAccountDetails(id, true);
+    const denied = (reason: string) => throwError(() => ({ status: 409, reason }));
+    return defer(() => {
+      if (!this.hasPermission('REJECT_LOAN') || !this.isRejectable(application))
+        return denied(extract('massRejection.permission'));
+      return detail().pipe(
+        switchMap((loan) => {
+          if (String(loan?.id) !== id || loan.accountNo !== application.accountNo || loan.status?.id !== 100)
+            return denied(extract('massRejection.changed'));
+          const digits = this.currencyDigits(application.currencyCode);
+          const requested = minorUnits(String(application.amount), digits);
+          if (
+            String(loan.loanProductId) !== String(application.productId) ||
+            (application.clientId != null && String(loan.clientId) !== String(application.clientId)) ||
+            loan.currency?.code !== application.currencyCode ||
+            loan.currency?.decimalPlaces !== digits ||
+            requested === null ||
+            minorUnits(loan.proposedPrincipal ?? loan.principal, digits) !== requested
+          )
+            return denied(extract('massRejection.changed'));
+          const date = moment(payload.rejectedOnDate, this.dateUtils.angularToMomentFormat(payload.dateFormat), true);
+          const submittedDate = loan.timeline?.submittedOnDate ?? loan.submittedOnDate;
+          if (
+            !date.isValid() ||
+            !this.businessDate ||
+            !submittedDate ||
+            !creditCalendarDate(submittedDate).isValid() ||
+            date.isBefore(creditCalendarDate(submittedDate), 'day') ||
+            date.isAfter(creditCalendarDate(this.businessDate), 'day')
+          )
+            return denied(extract('massRejection.invalidDate'));
+          // Fineract enforces client office-joining restrictions atomically; its loan detail does not expose that date.
+          if (!this.hasPermission('REJECT_LOAN')) return denied(extract('massRejection.permission'));
+          if (!this.attempts.lock(application.loanId, workingCapital))
+            return denied(extract('massRejection.previousAttempt'));
+          return defer(() => {
+            submitted = true;
+            return workingCapital
+              ? this.loansService.applyWorkingCapitalLoanAccountCommand(application.loanId, 'reject', payload)
+              : this.loansService.loanActionButtons(application.loanId, 'reject', payload);
+          }).pipe(
+            switchMap((response) => {
+              responseReceived = true;
+              if (response?.rollbackTransaction === true || (response?.commandId && !response?.resourceId))
+                return of({
+                  application,
+                  outcome: 'queued' as const,
+                  safeToRetry: false,
+                  reason: extract('massRejection.queued')
+                });
+              if (String(response?.resourceId) !== id)
+                return of({
+                  application,
+                  outcome: 'uncertain' as const,
+                  safeToRetry: false,
+                  reason: extract('massRejection.readback')
+                });
+              return forkJoin({
+                loan: detail(),
+                notes: workingCapital ? of(null) : this.loansService.getLoanNotes(id)
+              }).pipe(
+                map(({ loan: current, notes }) => {
+                  const matched =
+                    String(current?.id) === id &&
+                    current.accountNo === application.accountNo &&
+                    current.status?.id === 500;
+                  const persisted =
+                    workingCapital || (Array.isArray(notes) && notes.some((note) => note.note === payload.note));
+                  return {
+                    application,
+                    safeToRetry: false,
+                    outcome: matched && persisted ? ('succeeded' as const) : ('uncertain' as const),
+                    ...(matched && persisted ? {} : { reason: extract('massRejection.readback') })
+                  };
+                })
+              );
+            })
+          );
+        })
+      );
+    }).pipe(
+      catchError((error) => {
+        const uncertain =
+          submitted && (responseReceived || !error?.status || error.status >= 500 || error.status === 408);
+        if (submitted && !uncertain) this.attempts.unlock(application.loanId, workingCapital);
+        return of({
+          application,
+          safeToRetry: !submitted,
+          outcome: uncertain ? ('uncertain' as const) : ('failed' as const),
+          reason: uncertain
+            ? extract('massRejection.readback')
+            : error?.reason ||
+              (submitted ? extract('massRejection.backendValidation') : extract('massRejection.preflight'))
+        });
+      })
+    );
+  }
+
   massApprove(): void {
     if (this.busy || !this.canApproveSelection) return;
     const snapshot = new Map(this.selectedApplications);
     const businessDate = this.settingsService.businessDate;
+    const selectionVersion = this.selectionVersion;
     this.confirmingRejection = true;
     this.creditApplicationsForm.disable({ emitEvent: false });
     this.dialog
@@ -868,8 +1362,15 @@ export class CreditApplicationsComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => {
         this.confirmingRejection = false;
-        if (!result?.confirm || !this.hasPermission('APPROVE_LOAN')) {
+        if (
+          !result?.confirm ||
+          !this.validCommandDate(result?.data?.rejectedOnDate) ||
+          !this.canApproveSelection ||
+          selectionVersion !== this.selectionVersion ||
+          !Array.from(snapshot.values()).every((row) => this.isSelected(row) && this.isApprovable(row))
+        ) {
           this.creditApplicationsForm.enable({ emitEvent: false });
+          this.refreshDeferredSummary();
           this.changeDetectorRef.markForCheck();
           return;
         }
@@ -886,9 +1387,13 @@ export class CreditApplicationsComponent implements OnInit {
           .pipe(
             mergeMap(
               (application) =>
-                this.loansService.loanActionButtons(application.loanId, 'approve', payload).pipe(
-                  map(() => ({ application, outcome: 'succeeded' as const })),
-                  catchError((error) => of({ application, outcome: this.commandOutcome(error) }))
+                this.verifiedCommand(application, 'approve', payload).pipe(
+                  map((response) => ({
+                    application,
+                    outcome: this.responseOutcome(response, application.loanId),
+                    safeToRetry: false
+                  })),
+                  catchError((failure: CreditCommandFailure) => of(this.failedCommand(application, failure)))
                 ),
               3
             ),
@@ -903,7 +1408,11 @@ export class CreditApplicationsComponent implements OnInit {
             this.rejectionResultMessage = outcomes.some((row) => row.outcome === 'uncertain')
               ? extract('credits.uncertainResult')
               : extract('credits.batchComplete');
-            this.rejectionResultType = outcomes.every((row) => row.outcome === 'succeeded') ? 'success' : 'error';
+            this.rejectionResultType = outcomes.some((row) => row.outcome === 'failed' || row.outcome === 'uncertain')
+              ? 'error'
+              : outcomes.some((row) => row.outcome === 'queued')
+                ? ''
+                : 'success';
             this.queueCountChange.emit(null);
             this.summaryScope = '';
             this.loadCreditApplications();
@@ -911,9 +1420,142 @@ export class CreditApplicationsComponent implements OnInit {
       });
   }
 
-  private commandOutcome(error: any): 'succeeded' | 'failed' | 'uncertain' {
-    if (!error) return 'succeeded';
-    return !error.status || error.status >= 500 ? 'uncertain' : 'failed';
+  private validCommandDate(value: any): boolean {
+    const date = creditCalendarDate(value);
+    return date.isValid() && !date.isAfter(creditCalendarDate(this.referenceDate), 'day');
+  }
+
+  private verifiedCommand(application: any, operation: 'approve' | 'reject', payload: any) {
+    return defer(() => {
+      let commandSubmitted = false;
+      // Keep synchronous setup errors inside this application's result, too.
+      return defer(() => {
+        const denied = (creditReason: string) => throwError(() => ({ status: 409, creditReason }));
+        const workingCapital = this.isWorkingCapitalApplication(application);
+        const permission = operation === 'approve' ? 'APPROVE_LOAN' : 'REJECT_LOAN';
+        if (operation === 'approve' && workingCapital) return denied(extract('credits.approvalLimit'));
+        if (!this.hasPermission(permission)) return denied(extract('credits.permissionChanged'));
+        if (!this.isRejectable(application)) return denied(extract('credits.applicationChanged'));
+        const id = String(application.loanId);
+        const detail$ = workingCapital
+          ? this.loansService.getWorkingCapitalLoanDetails(id, operation === 'approve')
+          : this.loansService.getLoanAccountDetails(id, operation === 'approve');
+        return forkJoin({
+          detail: detail$,
+          template: operation === 'approve' ? this.loansService.getLoanApprovalTemplate(id, true) : of(null)
+        }).pipe(
+          switchMap(({ detail, template }) => {
+            const date = operation === 'approve' ? payload.approvedOnDate : payload.rejectedOnDate;
+            // Dates in payload use the configured display format; validate with that format, without UTC shifts.
+            const commandDate = moment(
+              date,
+              this.dateUtils.angularToMomentFormat(this.settingsService.dateFormat),
+              true
+            );
+            const submitted = creditCalendarDate(detail?.timeline?.submittedOnDate);
+            if (!this.hasPermission(permission)) return denied(extract('credits.permissionChanged'));
+            if (String(detail?.id) !== id || detail?.status?.id !== 100 || detail.accountNo !== application.accountNo)
+              return denied(extract('credits.applicationChanged'));
+            if (
+              !commandDate.isValid() ||
+              !submitted.isValid() ||
+              commandDate.isBefore(submitted, 'day') ||
+              commandDate.isAfter(creditCalendarDate(this.referenceDate), 'day')
+            )
+              return denied(extract('credits.commandDateInvalid'));
+            if (operation === 'approve') {
+              const clientId = application.clientId ?? application.client?.id;
+              const groupId = application.groupId ?? application.group?.id;
+              const selectedClientId = clientId == null ? undefined : Number(clientId);
+              const selectedGroupId = groupId == null ? undefined : Number(groupId);
+              if (
+                (selectedClientId == null && selectedGroupId == null) ||
+                (selectedClientId != null &&
+                  (!Number.isSafeInteger(selectedClientId) ||
+                    selectedClientId <= 0 ||
+                    selectedClientId !== detail.clientId)) ||
+                (selectedGroupId != null &&
+                  (!Number.isSafeInteger(selectedGroupId) ||
+                    selectedGroupId <= 0 ||
+                    selectedGroupId !== detail.group?.id)) ||
+                (selectedClientId == null && detail.clientId != null) ||
+                (selectedGroupId == null && detail.group?.id != null)
+              )
+                return denied(extract('credits.approvalDataChanged'));
+              if (detail.multiDisburseLoan || detail.disbursementDetails?.length)
+                return denied(extract('credits.multiDisbursementReview'));
+              if (detail.isTopup) return denied(extract('credits.topUpReview'));
+              if (detail.isLoanProductLinkedToFloatingRate) return denied(extract('credits.floatingRateReview'));
+              if (template?.discountAmount != null) return denied(extract('credits.discountedReview'));
+              const review = reviewLoan(
+                {
+                  ...detail,
+                  clientId: selectedClientId,
+                  group: selectedGroupId == null ? undefined : { ...detail.group, id: selectedGroupId },
+                  accountNo: application.accountNo,
+                  principal: String(application.amount),
+                  loanProductId: application.productId,
+                  currency: {
+                    code: application.currencyCode,
+                    decimalPlaces: this.currencyDigits(application.currencyCode)
+                  }
+                },
+                { ...detail, principal: String(detail.principal) },
+                { ...template, approvalAmount: String(template?.approvalAmount ?? '') }
+              );
+              if (!review) return denied(extract('credits.approvalDataChanged'));
+              if (commandDate.isAfter(review.expected, 'day')) return denied(extract('credits.approvalDateInvalid'));
+              payload = {
+                ...payload,
+                expectedDisbursementDate: this.dateUtils.formatDate(review.expected, this.settingsService.dateFormat)
+              };
+            }
+            const command$ = workingCapital
+              ? this.loansService.applyWorkingCapitalLoanAccountCommand(application.loanId, operation, payload)
+              : this.loansService.loanActionButtons(application.loanId, operation, payload);
+            return defer(() => {
+              commandSubmitted = true;
+              return command$;
+            });
+          })
+        );
+      }).pipe(
+        catchError((error) =>
+          throwError(
+            () =>
+              ({
+                error,
+                commandSubmitted,
+                reason: commandSubmitted ? undefined : error?.creditReason || extract('credits.preflightUnavailable')
+              }) satisfies CreditCommandFailure
+          )
+        )
+      );
+    });
+  }
+
+  private responseOutcome(response: any, loanId: number | string): 'succeeded' | 'uncertain' | 'queued' {
+    if (response?.resourceId && String(response.resourceId) !== String(loanId)) return 'uncertain';
+    if (response?.resourceId && response.rollbackTransaction === true) return 'queued';
+    if (response?.commandId && !response?.resourceId) return 'queued';
+    return response?.resourceId && String(response.resourceId) === String(loanId) && !response?.rollbackTransaction
+      ? 'succeeded'
+      : 'uncertain';
+  }
+
+  private commandOutcome(failure: CreditCommandFailure): 'failed' | 'uncertain' {
+    if (!failure.commandSubmitted) return 'failed';
+    const status = failure.error?.status;
+    return !status || status >= 500 || status === 408 ? 'uncertain' : 'failed';
+  }
+
+  private failedCommand(application: any, failure: CreditCommandFailure) {
+    return {
+      application,
+      outcome: this.commandOutcome(failure),
+      safeToRetry: !failure.commandSubmitted,
+      ...(!failure.commandSubmitted ? { reason: failure.reason } : {})
+    };
   }
 
   exportCsv(): void {
@@ -1077,7 +1719,7 @@ export class CreditApplicationsComponent implements OnInit {
   }
 
   private loadFilterOptions(): void {
-    if (!this.isMassRejection) this.loadCurrencies();
+    this.loadCurrencies();
     forkJoin({
       loanProducts: this.productsService.getLoanProductsBasicDetails().pipe(catchError(() => of([]))),
       clientTemplate: this.clientsService.getClientTemplate().pipe(catchError(() => of({}))),
@@ -1088,6 +1730,11 @@ export class CreditApplicationsComponent implements OnInit {
         this.loanProductOptions = data.loanProducts || [];
         this.clientTypeOptions = data.clientTemplate?.clientTypeOptions || [];
         this.stateOptions = data.addressTemplate?.stateProvinceIdOptions || [];
+        if (this.isMassRejection && !this.busy) {
+          this.clearSelection();
+          this.filterCurrentPage();
+          this.refreshMassCounts();
+        }
         this.changeDetectorRef.markForCheck();
       });
   }
@@ -1112,20 +1759,32 @@ export class CreditApplicationsComponent implements OnInit {
   }
 
   private loadCreditApplications(): void {
+    this.summaryRefreshPending = false;
+    this.clearSelection();
     this.exportCancel.next();
     this.exportError = false;
     this.filterError = '';
-    if (!this.isCreditSearch) {
-      this.reads.next();
-      return;
-    }
+    if (this.isWorkspace) this.loadSummaries();
+    else if (this.isMassRejection) this.refreshMassCounts();
+    this.reads.next();
+  }
+
+  private loadSummaries(): void {
     const { status, ...scope } = this.appliedFilters;
     const key = JSON.stringify(scope);
-    if (key !== this.summaryScope) {
+    const referenceDay = creditCalendarDate(this.referenceDate).format('YYYY-MM-DD');
+    if (key !== this.summaryScope || referenceDay !== this.summaryReferenceDay) {
+      this.summaryReferenceDay = referenceDay;
       this.summaryScope = key;
       this.summaries.next(scope);
     }
-    this.reads.next();
+  }
+
+  private refreshMassCounts(): void {
+    const { status, ...scope } = this.appliedFilters;
+    this.rejectableCount = null;
+    this.scopeTotal = null;
+    this.massCounts.next(scope);
   }
 
   private buildSearchParams(): any {
@@ -1142,6 +1801,7 @@ export class CreditApplicationsComponent implements OnInit {
     const { submittedFrom, submittedTo, pageSearch, ...values } = this.creditApplicationsForm.value;
     return this.removeEmptyParams({
       ...values,
+      ...(this.isMassRejection ? { status: this.rejectableOnly ? 100 : '' } : {}),
       submittedFrom: this.formatApiDate(submittedFrom),
       submittedTo: this.formatApiDate(submittedTo)
     });
@@ -1152,7 +1812,8 @@ export class CreditApplicationsComponent implements OnInit {
       return this.formBuilder.group({
         submittedFrom: [''],
         submittedTo: [''],
-        status: [''],
+        pageSearch: [''],
+        clientId: [''],
         productId: ['']
       });
     }
@@ -1168,23 +1829,11 @@ export class CreditApplicationsComponent implements OnInit {
       status: [''],
       stateProvinceId: [''],
       municipality: [''],
-      productId: ['']
+      productId: [''],
+      clientTypeId: ['']
     };
 
-    if (this.isCreditSearch) {
-      return this.formBuilder.group(prototypeControls);
-    }
-
-    return this.formBuilder.group({
-      submittedFrom: [''],
-      submittedTo: [''],
-      clientTypeId: [''],
-      stateProvinceId: [''],
-      municipality: [''],
-      productId: [''],
-      maxAmount: [''],
-      currencyCode: ['']
-    });
+    return this.formBuilder.group(prototypeControls);
   }
 
   private removeEmptyParams(params: any): any {

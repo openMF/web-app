@@ -18,7 +18,19 @@ const decimalFields = new Set([
   'annualRatePercent',
   'investmentAmount',
   'previousRate',
-  'newRate'
+  'newRate',
+  // BE-03 simulation monetary values: exact text in memory, never binary floating point.
+  'grossInterest',
+  'projectedMaturityValue',
+  'interestPayoutTotal',
+  'capitalizedOnRenewal',
+  'nextPrincipal',
+  'openingPrincipal',
+  'interestPayout',
+  'principalReturned',
+  'interestCarriedIntoCompounding',
+  'interestCarriedOutOfCompounding',
+  'minimumBalanceForInterest'
 ]);
 
 /** Plain, nonnegative decimal; no binary floating point or silent rounding. */

@@ -117,6 +117,46 @@
   .empty-state {
     background: rgb(0 0 0 / 4%);
   }
+
+  .catalog-empty {
+    background: var(--mat-sys-surface-container, rgb(0 0 0 / 4%));
+    border: 1px solid var(--mat-sys-outline-variant, rgb(0 0 0 / 12%));
+
+    h3 {
+      margin: 0 0 8px;
+    }
+
+    p {
+      margin: 0 0 16px;
+    }
+  }
+
+  .catalog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: flex-end;
+    margin: 0 0 16px;
+  }
+
+  .catalog-empty .catalog-actions {
+    justify-content: flex-start;
+    margin: 0;
+  }
+
+  .prerequisite {
+    color: var(--mat-sys-on-surface-variant, rgb(0 0 0 / 64%));
+  }
+
+  .success-message {
+    background: var(--mat-sys-primary-container, rgb(31 101 160 / 8%));
+    color: var(--mat-sys-on-primary-container, inherit);
+  }
+
+  .warning-message {
+    background: var(--mat-sys-tertiary-container, rgb(255 193 7 / 16%));
+    color: var(--mat-sys-on-tertiary-container, inherit);
+  }
 }
 
 @media print {
@@ -124,6 +164,9 @@
     h2,
     mat-step-header,
     .step-actions,
+    .catalog-actions,
+    .catalog-notice,
+    .warning-message,
     .error-message {
       display: none !important;
     }

@@ -33,7 +33,9 @@
 
       <ng-container matColumnDef="feeOrPenalty">
         <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Charge Type' | translate }}</th>
-        <td mat-cell *matCellDef="let charge">{{ charge.penalty ? 'Penalty' : ('Fee' | translateKey: 'catalogs') }}</td>
+        <td mat-cell *matCellDef="let charge">
+          {{ charge.penalty ? ('Penalty' | translateKey: 'catalogs') : ('Fee' | translateKey: 'catalogs') }}
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="paymentDueAt">

@@ -15,7 +15,7 @@ export class AccountMoneyPipe implements PipeTransform {
   private readonly translate = inject(TranslateService);
   transform(value: string | null | undefined, currency?: string, digits?: number): string {
     const unavailable = this.translate.instant('AccountManagement.NotEstablished');
-    if (value == null || !decimal(value, digits ?? 6, true, true)) return unavailable;
+    if (value == null || !this.accepts(value, digits)) return unavailable;
     try {
       const locale = this.translate.currentLang || 'en-US';
       const scale = digits ?? (value.split('.')[1]?.length || 0);
@@ -38,5 +38,9 @@ export class AccountMoneyPipe implements PipeTransform {
     } catch {
       return unavailable;
     }
+  }
+  /** Values this pipe will format; subclasses may widen the bounds of the shared input grammar. */
+  protected accepts(value: string, digits?: number): boolean {
+    return decimal(value, digits ?? 6, true, true);
   }
 }

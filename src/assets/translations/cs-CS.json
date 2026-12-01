@@ -237,6 +237,63 @@
       "submit": "Platbu nebylo možné odeslat",
       "receipt": "Účtenku se nepodařilo načíst",
       "transition": "Přechod stavu šeku se nepodařilo dokončit"
+    },
+    "configuration": {
+      "retry": "Znovu načíst konfiguraci",
+      "blocked": "Dokud nebude tato konfigurace opravena, nelze zpracovat žádnou platbu.",
+      "contactAdministrator": "Tuto konfiguraci nemůžete změnit. Požádejte správce o opravu a poté to zkuste znovu.",
+      "contextRequired": {
+        "title": "Uživatel není propojen se zaměstnancem a kanceláří",
+        "message": "Před zpracováním kreditních plateb musí být váš uživatelský účet propojen se zaměstnancem a s kanceláří. Správce může obojí nastavit ve správě uživatelů."
+      },
+      "officeRequired": {
+        "title": "Uživatel nemá kancelář",
+        "message": "Váš uživatelský účet nemá platnou kancelář. Správce vám musí kancelář přiřadit ve správě uživatelů."
+      },
+      "contextChanged": {
+        "title": "Přiřazení uživatele se změnilo",
+        "message": "Po vašem přihlášení se změnil váš zaměstnanec nebo kancelář. Odhlaste se, znovu se přihlaste a zkuste to znovu. Pokud problém přetrvává, požádejte správce o kontrolu vašeho uživatele."
+      },
+      "staffInactive": {
+        "title": "Propojený zaměstnanec je neaktivní",
+        "message": "Zaměstnanec propojený s vaším uživatelským účtem je neaktivní. Správce jej musí znovu aktivovat nebo propojit aktivního zaměstnance."
+      },
+      "officeMismatch": {
+        "title": "Kanceláře uživatele a zaměstnance se liší",
+        "message": "Váš uživatelský účet a propojený zaměstnanec patří do různých kanceláří. Správce musí obě kanceláře sjednotit."
+      },
+      "cashierNotAllocated": {
+        "title": "Žádné aktivní přiřazení pokladníka",
+        "message": "Potřebujete ve své kanceláři přiřazení pokladníka platné pro aktuální obchodní datum a směnu. Správce musí zkontrolovat stav pokladní přepážky, její platnost a vaše přiřazení pokladníka."
+      },
+      "allocationAmbiguous": {
+        "title": "Konfliktní přiřazení pokladníka",
+        "message": "Momentálně pro vás platí více než jedno přiřazení pokladníka, proto se nepoužije žádné. Oprávněný správce musí odstranit překrývající se přiřazení."
+      },
+      "forbidden": {
+        "title": "Přístup odepřen",
+        "message": "Nemáte oprávnění zpracovávat kreditní platby. Opakování pokusu na tom nic nezmění; požádejte správce o kontrolu vaší role."
+      },
+      "sessionExpired": {
+        "title": "Relace vypršela",
+        "message": "Vaše relace vypršela. Pro pokračování se znovu přihlaste."
+      },
+      "unavailable": {
+        "title": "Chyba připojení nebo serveru",
+        "message": "Konfiguraci pokladní přepážky se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu."
+      },
+      "invalidResponse": {
+        "title": "Neúplná konfigurace pokladní přepážky",
+        "message": "Server vrátil neúplnou konfiguraci pokladní přepážky, proto jsou platby vypnuty. Zkuste to znovu, a pokud problém přetrvává, kontaktujte správce."
+      },
+      "unknown": {
+        "title": "Konfigurace pokladní přepážky není k dispozici"
+      },
+      "methods": {
+        "cashUnavailable": "Hotovostní platby nejsou k dispozici, protože není nakonfigurován žádný typ hotovostní platby.",
+        "checkNoBanks": "Platby šekem nejsou k dispozici, protože není nakonfigurována žádná aktivní banka.",
+        "checkNoPaymentType": "Platby šekem nejsou k dispozici, protože není nakonfigurován žádný typ platby šekem."
+      }
     }
   },
   "cashAllocation": {
@@ -392,7 +449,8 @@
       "calculate": "Vypočítat",
       "newPayment": "Nová platba",
       "printReceipt": "Vytisknout účtenku",
-      "reprintReceipt": "Znovu vytisknout účtenku"
+      "reprintReceipt": "Znovu vytisknout účtenku",
+      "registerService": "Registrovat službu"
     },
     "inputs": {
       "clientSearch": "Jméno klienta, číslo účtu nebo externí ID",
@@ -424,7 +482,81 @@
       "quoteError": "Nabídku platby za službu se nepodařilo vypočítat",
       "receiptError": "Účtenku za platbu služby se nepodařilo načíst",
       "success": "Platba za službu byla úspěšně dokončena",
-      "validAmount": "Zadejte platnou kladnou částku"
+      "validAmount": "Zadejte platnou kladnou částku",
+      "noServicesAdmin": "Zaregistrujte službu, aby ji mohli nabízet pokladníci. Služba potřebuje měnu organizace s aktivními nominálními hodnotami hotovosti a účty hlavní knihy pro hotovost a vypořádání.",
+      "noServicesTeller": "Před přijímáním plateb za faktury a služby musí správce zaregistrovat službu. Obraťte se na správce a poté tuto stránku obnovte.",
+      "noCashPaymentTypes": "Není nastaven žádný typ platby v hotovosti. Platby nelze dokončit, dokud správce nějaký nepřidá v části Typy plateb.",
+      "configurationForbidden": "Nemáte oprávnění zobrazit katalog plateb za služby.",
+      "configurationUnavailable": "Katalog plateb za služby není na tomto serveru k dispozici. Ověřte, že je Savings Plugin nainstalován a aktuální.",
+      "selectedServiceChanged": "Vybraná služba se změnila nebo již není k dispozici. Vyberte službu a vypočítejte novou kalkulaci.",
+      "catalogRefreshError": "Katalog služeb se nepodařilo obnovit. Zkuste to znovu pomocí tlačítka Obnovit.",
+      "paymentTypesForbidden": "Nemáte oprávnění zobrazit typy plateb, proto nelze nastavit platby v hotovosti."
+    },
+    "registration": {
+      "title": "Registrovat službu",
+      "heading": {
+        "general": "Obecné informace",
+        "commission": "Nastavení provize",
+        "accounting": "Účetní nastavení"
+      },
+      "inputs": {
+        "code": "Kód služby",
+        "name": "Název služby",
+        "active": "Aktivní pro pokladníky",
+        "commissionType": "Typ provize",
+        "commissionValue": "Hodnota provize",
+        "commissionVatRate": "Sazba DPH z provize"
+      },
+      "types": {
+        "NONE": "Bez provize",
+        "FIXED": "Pevná částka",
+        "PERCENTAGE": "Procento z částky"
+      },
+      "hints": {
+        "code": "Písmena, číslice, pomlčky a podtržítka. Ukládá se velkými písmeny; musí být jedinečný.",
+        "active": "Neaktivní služby se uloží, ale pokladníkům se nenabízejí.",
+        "noCurrencies": "Nejsou nastaveny žádné měny organizace.",
+        "NONE": "Neúčtuje se žádná provize ani DPH.",
+        "FIXED": "Částka účtovaná za platbu v měně služby.",
+        "PERCENTAGE": "Procento z částky platby, například 2.5 pro 2,5 %.",
+        "vat": "DPH z provize, například 16 pro 16 %. Pokud se neúčtuje, ponechte prázdné.",
+        "accounts": "Zobrazují se pouze aktivní analytické účty, které povolují ruční zápisy.",
+        "cashAccount": "Účet aktiv, na jehož vrub se zaúčtuje přijatý celkový obnos.",
+        "settlementAccount": "Účet pasiv nebo aktiv, ve prospěch kterého se zaúčtuje částka dlužná poskytovateli.",
+        "commissionAccount": "Výnosový účet, ve prospěch kterého se zaúčtuje provize.",
+        "commissionAccountNotUsed": "Nepoužívá se: neúčtuje se žádná provize.",
+        "vatAccount": "Účet pasiv, ve prospěch kterého se zaúčtuje DPH z provize.",
+        "vatAccountNotUsed": "Nepoužívá se: z provize se neúčtuje DPH."
+      },
+      "buttons": {
+        "refreshCatalog": "Obnovit katalog"
+      },
+      "notices": {
+        "available": "Služba {{name}} ({{code}}) je zaregistrována a nyní ji lze vybrat pro platby.",
+        "inactive": "Služba {{name}} ({{code}}) je zaregistrována jako neaktivní a pokladníkům se nenabízí.",
+        "notListed": "Služba {{name}} ({{code}}) je zaregistrována, ale zatím není v katalogu plateb. Obnovte stránku a zkontrolujte to znovu.",
+        "registeredRefreshFailed": "Služba {{name}} ({{code}}) je zaregistrována, ale katalog se nepodařilo obnovit. Načtěte jej pomocí tlačítka Obnovit."
+      },
+      "errors": {
+        "required": "Toto pole je povinné",
+        "codePattern": "Používejte pouze písmena, číslice, pomlčky a podtržítka",
+        "decimal": "Zadejte číslo s nejvýše {{places}} desetinnými místy",
+        "positive": "Zadejte hodnotu větší než nula",
+        "percentRange": "Zadejte procento mezi 0 a 100",
+        "validation": "Zkontrolujte zvýrazněná pole.",
+        "duplicateCode": "Služba s tímto kódem je již zaregistrována.",
+        "currencyNotEnabled": "Tato měna není pro organizaci povolena.",
+        "missingDenominations": "Pro tuto měnu nejsou nastaveny žádné aktivní nominální hodnoty hotovosti. Nejprve nastavte nominální hodnoty, nebo službu zaregistrujte jako neaktivní.",
+        "missingCashPaymentType": "Není nastaven žádný typ platby v hotovosti. Nejprve jej přidejte v části Typy plateb, nebo službu zaregistrujte jako neaktivní.",
+        "precision": "Pevná provize má více desetinných míst, než měna dovoluje.",
+        "referenceChanged": "Během registrace se změnila měna nebo účet hlavní knihy. Zkontrolujte výběr a zkuste to znovu.",
+        "glAccount": "Tento účet hlavní knihy nemůže přijímat zápisy plateb za služby. Musí jít o aktivní analytický účet správného typu, který povoluje ruční zápisy a liší se od účtu hotovosti.",
+        "forbidden": "Nemáte oprávnění registrovat služby.",
+        "unsupported": "Registrace služeb není na tomto serveru k dispozici. Aktualizujte Savings Plugin, abyste ji povolili.",
+        "uncertain": "Výsledek registrace se nepodařilo potvrdit. Než to zkusíte znovu, obnovte katalog a ověřte, zda byla služba zaregistrována.",
+        "generic": "Službu se nepodařilo zaregistrovat.",
+        "optionsLoad": "Měny nebo účty hlavní knihy se nepodařilo načíst."
+      }
     }
   },
   "creditOrigination": {
@@ -437,7 +569,9 @@
       "unauthorized": "Chcete-li zobrazit stav procesu poskytnutí úvěru, přihlaste se.",
       "forbidden": "Nemáte oprávnění zobrazit stav tohoto procesu poskytnutí úvěru.",
       "notFound": "Žádost o úvěr nebo její přehled procesu poskytnutí úvěru nebyly nalezeny.",
-      "generic": "Stav procesu poskytnutí úvěru se nepodařilo načíst. Zkuste to znovu."
+      "generic": "Stav procesu poskytnutí úvěru se nepodařilo načíst. Zkuste to znovu.",
+      "invalid": "Server vrátil přehled poskytnutí, který nebylo možné ověřit.",
+      "network": "Server je nedostupný. Zkontrolujte připojení a zkuste to znovu."
     },
     "stages": {
       "ONBOARDING": "Začlenění",
@@ -459,7 +593,8 @@
       "FAILED": "Selhalo",
       "CANCELLED": "Zrušeno",
       "WITHDRAWN": "Staženo",
-      "WRITTEN_OFF": "Odepsáno"
+      "WRITTEN_OFF": "Odepsáno",
+      "UNKNOWN": "Nerozpoznaný stav"
     },
     "fields": {
       "completedOn": "Dokončeno",
@@ -470,8 +605,162 @@
       "transactionId": "ID transakce",
       "amount": "Částka",
       "loanStatus": "Stav úvěru",
-      "reason": "Důvod"
-    }
+      "reason": "Důvod",
+      "enteredOn": "Vstup dne",
+      "evidenceReference": "Reference dokladu",
+      "evidenceSource": "Zdroj dokladu",
+      "lastUpdatedOn": "Naposledy aktualizováno",
+      "occurredOn": "Datum dokladu"
+    },
+    "actions": {
+      "account": "Podrobnosti účtu",
+      "client": "Profil klienta",
+      "documents": "Dokumenty úvěru",
+      "notes": "Poznámky",
+      "readOnly": "Tento přehled je pouze pro čtení. Postup jednotlivých fází zaznamenávají pracovní postupy, které za ně odpovídají.",
+      "title": "Rychlé akce"
+    },
+    "aging": {
+      "businessDate": "Obchodní datum",
+      "days": "{{days}} kalendářních dní",
+      "noCurrent": "Všechny fáze hlásí dokončení, takže se doba v žádné fázi neměří.",
+      "source": "Doklad o vstupu",
+      "sources": {
+        "OTHER": "Jiný zaznamenaný zdroj",
+        "PRIOR_STAGE_COMPLETION": "Dokončení předchozí fáze",
+        "PROSPECT_REGISTRATION": "Registrace zájemce",
+        "STAGE_EVENT": "Událost fáze",
+        "STAGE_REOPENED": "Fáze znovu otevřena"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "Nepoužije se",
+        "ON_TIME": "Včas",
+        "STALLED": "Uvízlé",
+        "UNKNOWN": "Doba neznámá"
+      },
+      "threshold": "Za uvízlé se považuje po více než {{days}} kalendářních dnech, měřeno k obchodnímu datu.",
+      "title": "Doba v aktuální fázi",
+      "unavailable": "Doba ve fázi není na tomto serveru k dispozici.",
+      "unknownDays": "Neznámé",
+      "unknownNote": "Doklad o vstupu do fáze chybí nebo je neplatný, proto nelze určit dobu ve fázi."
+    },
+    "dashboard": {
+      "description": "Aktivní žádosti o úvěr ve vaší hierarchii poboček podle aktuální fáze poskytnutí.",
+      "distribution": {
+        "description": "Zájemci (jedineční klienti) v každé aktuální fázi se zvýrazněnými uvízlými zájemci.",
+        "eventsOnly": "Vyžaduje publikované události fáze; nula může znamenat, že nebyly publikovány žádné události.",
+        "prospects": "Zájemci",
+        "stalled": "Uvízlé",
+        "summary": "{{prospects}} zájemců · {{stalled}} uvízlých",
+        "title": "Rozložení podle fází",
+        "unknownAging": "{{count}} s neznámou dobou"
+      },
+      "empty": "Těmto filtrům neodpovídají žádné aktivní žádosti o úvěr.",
+      "errors": {
+        "forbidden": "Nemáte oprávnění zobrazit přehled poskytování úvěrů.",
+        "generic": "Přehled poskytování úvěrů se nepodařilo načíst. Zkuste to prosím znovu.",
+        "invalid": "Server vrátil odpověď přehledu, kterou nebylo možné ověřit.",
+        "network": "Server je nedostupný. Zkontrolujte připojení a zkuste to znovu.",
+        "unauthorized": "Pro zobrazení přehledu poskytování úvěrů se přihlaste.",
+        "unsupported": "Tento server přehled poskytování úvěrů neposkytuje. Aktualizujte plugin spoření, abyste jej povolili.",
+        "validation": "Server odmítl vybrané filtry."
+      },
+      "filters": {
+        "allOffices": "Všechny oprávněné pobočky",
+        "allProducts": "Všechny produkty",
+        "office": "Pobočka",
+        "product": "Úvěrový produkt",
+        "reset": "Obnovit filtry"
+      },
+      "kpis": {
+        "activeProspects": "Aktivní zájemci",
+        "applications": "{{count}} žádostí",
+        "progressRate": "Míra postupu",
+        "progressRateNote": "Obchodní vzorec pro tuto míru zatím nebyl definován.",
+        "prospectNote": "Zájemci jsou jedineční klienti; jeden klient může mít více žádostí.",
+        "scoring": "V parametrickém hodnocení",
+        "stalled": "Uvízlé déle než {{days}} dní",
+        "unknownAging": "{{count}} žádostí s neznámou dobou se nepočítá jako včasné."
+      },
+      "loading": "Načítání přehledu poskytování úvěrů...",
+      "scoringBreakdown": {
+        "title": "Rozpis parametrického hodnocení",
+        "unavailable": "Server neposkytuje součty podle složek hodnocení. Otevřete žádost a zkontrolujte její složky."
+      },
+      "stalled": {
+        "application": "Žádost",
+        "customer": "Zákazník",
+        "days": "Dní ve fázi",
+        "description": "Žádosti, které jsou v aktuální fázi déle než {{days}} kalendářních dní, od nejdelší.",
+        "empty": "Pro tyto filtry nejsou žádné uvízlé žádosti.",
+        "noProspect": "Bez záznamu zájemce",
+        "offsetLimit": "Stránkovat lze pouze prvních {{max}} uvízlých žádostí. Pro zobrazení ostatních zužte filtry.",
+        "openApplication": "Otevřít stav poskytnutí žádosti {{id}}",
+        "prospect": "Zájemce {{id}}",
+        "status": "Stav fáze",
+        "title": "Uvízlé žádosti",
+        "unassigned": "Nepřiřazeno"
+      },
+      "tab": "Poskytování úvěrů",
+      "title": "Přehled poskytování úvěrů"
+    },
+    "progress": {
+      "note": "Počítá pouze fáze, které server hlásí jako dokončené. Nejde o míru postupu z přehledu.",
+      "title": "Dokončení fází",
+      "value": "Dokončeno {{completed}} z {{total}} fází"
+    },
+    "refresh": "Obnovit",
+    "refreshing": "Obnovování",
+    "requirements": {
+      "blocking": "Musí být splněny, než může být fáze dokončena.",
+      "noModel": "Server pro tuto fázi nepublikuje požadavky.",
+      "none": "Pro tuto fázi nejsou hlášeny žádné nevyřízené povinné požadavky.",
+      "title": "Nevyřízené požadavky"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "Úvěrový registr",
+        "RPC": "RPC – Veřejný obchodní rejstřík",
+        "RUG": "RUG – Rejstřík zajištění movitým majetkem",
+        "SAT": "SAT – Daňová správa",
+        "SYNTAGE": "Skóre Syntage"
+      },
+      "description": "SAT, Úvěrový registr a Skóre Syntage jsou povinné. RUG a RPC jsou informativní a postup neblokují.",
+      "missing": "Chybí povinný doklad.",
+      "optional": "Volitelné",
+      "required": "Povinné",
+      "statuses": {
+        "COMPLETED": "Dokončeno",
+        "FAILED": "Selhalo",
+        "IN_PROGRESS": "Probíhá",
+        "PENDING": "Čeká",
+        "REJECTED": "Zamítnuto",
+        "UNAVAILABLE": "Bez dokladu"
+      },
+      "title": "Parametrické hodnocení",
+      "unavailable": "Doklady ke složkám hodnocení nejsou na tomto serveru k dispozici.",
+      "unknownComponent": "Nerozpoznaná složka"
+    },
+    "staff": {
+      "none": "Není přiřazen žádný úvěrový referent.",
+      "note": "Úvěrový referent Fineract přiřazený k této žádosti.",
+      "title": "Odpovědný pracovník",
+      "unavailable": "Odpovědný pracovník není na tomto serveru k dispozici."
+    },
+    "timeline": {
+      "completed": "{{stage}} dokončeno",
+      "empty": "Nebyly zaznamenány žádné časy fází.",
+      "entered": "Vstup do fáze {{stage}}",
+      "note": "Sestaveno pouze z časových údajů tohoto přehledu. Nejde o úplnou historii aktivit.",
+      "title": "Zaznamenané časy fází",
+      "updated": "{{stage}} aktualizováno"
+    },
+    "tracker": {
+      "label": "Postup poskytnutí úvěru",
+      "viewing": "Vybraná fáze"
+    },
+    "unavailable": "Není k dispozici",
+    "unknownStage": "Nerozpoznaná fáze"
   },
   "acquisition": {
     "title": "Stav akvizice",
@@ -1160,6 +1449,10 @@
       "Home": "Domov"
     },
     "buttons": {
+      "Add sub-account": "Přidat podúčet",
+      "Add sub-office": "Přidat podřízenou kancelář",
+      "Expand": "Rozbalit",
+      "Collapse": "Sbalit",
       "Clone": "Klonovat",
       "Finalize": "Dokončit",
       "New Operation": "Nová operace",
@@ -2545,6 +2838,19 @@
       "Session": "Relace"
     },
     "inputs": {
+      "Search by name or GL code": "Hledat podle názvu nebo kódu hlavní knihy",
+      "Usage": "Použití",
+      "Header": "Souhrnný",
+      "Detail": "Detailní",
+      "Header account": "Souhrnný účet",
+      "Detail account": "Detailní účet",
+      "Not applicable": "Nepoužije se",
+      "Parent account": "Nadřazený účet",
+      "Sub-accounts": "Podúčty",
+      "Search by office name or external ID": "Hledat podle názvu kanceláře nebo externího ID",
+      "Sub-offices": "Podřízené kanceláře",
+      "Tree": "Strom",
+      "List": "Seznam",
       "Breach Start Type": "Typ začátku porušení",
       "Calculated Annual EIR": "Vypočtená roční EIR",
       "Daily Effective Rate": "Denní efektivní sazba",
@@ -4646,7 +4952,11 @@
       "Head Office": "Hlavní pobočka",
       "Filter addresses": "Filtrovat adresy",
       "Last updated": "Poslední aktualizace",
-      "Updated by": "Aktualizoval(a)"
+      "Updated by": "Aktualizoval(a)",
+      "Cash GL Account": "Účet hlavní knihy pro hotovost",
+      "Settlement GL Account": "Účet hlavní knihy pro vypořádání",
+      "Commission GL Account": "Účet hlavní knihy pro provizi",
+      "Commission VAT GL Account": "Účet hlavní knihy pro DPH z provize"
     },
     "links": {
       "Community": "Společenství",
@@ -4912,6 +5222,9 @@
       "Remove tenant": "Odebrat záznam v registru pro {{identifier}} — jeho databáze zůstane nedotčena a žádná data tenanta se nesmažou"
     },
     "text": {
+      "Manage offices description": "Kanceláře a pobočky vaší organizace a jejich vzájemná podřízenost.",
+      "Showing offices of total": "Zobrazeno {{shown}} z {{total}} kanceláří",
+      "No offices match the search": "Hledání neodpovídá žádná kancelář.",
       "Investment": {
         "title": "Investiční produkty",
         "overview": "Přehled a účetnictví",
@@ -4923,6 +5236,12 @@
       "No configured hours": "Provozní doba není nastavena",
       "Enabled days need valid opening and closing times": "Povolené dny vyžadují platný čas otevření a zavření.",
       "Saving changes": "Ukládání změn…",
+      "Chart of accounts description": "Struktura hlavní knihy používaná pro účetní zápisy, produkty a finanční výkazy.",
+      "Count account": "Počet účtů: {{count}}",
+      "Count accounts": "Počet účtů: {{count}}",
+      "Showing accounts of total": "Zobrazeno {{shown}} z {{total}} účtů",
+      "Sub-account codes outside parent range": "Kódy podúčtů {{codes}} leží mimo rozsah {{parentCode}} nadřazeného účtu. Jednotné kódy usnadňují čtení výkazů.",
+      "No accounts match the filters": "Aktuálnímu hledání a filtrům neodpovídají žádné účty.",
       "No valid saved coordinates": "Mapa není k dispozici, protože uložené souřadnice chybí nebo jsou neplatné.",
       "The transaction receipt could not be loaded. This may be due to:": "Účtenku transakce se nepodařilo načíst. Důvodem může být:",
       "Missing or incomplete report configuration": "Chybějící nebo neúplná konfigurace sestavy",
@@ -4937,11 +5256,14 @@
       "Cash received cannot be less than the check amount": "Přijatá hotovost nesmí být nižší než částka šeku.",
       "No eligible cash payment types available": "Nejsou k dispozici žádné způsobilé typy hotovostních plateb.",
       "No returned checks found": "Nebyly nalezeny žádné vrácené šeky.",
+      "Only returned savings deposit checks can be paid here": "Zde lze uhradit pouze vrácené šeky ze spořicích vkladů.",
       "Quantity must be a whole number": "Množství musí být celé číslo.",
       "Returned check details could not be loaded": "Podrobnosti vráceného šeku se nepodařilo načíst.",
       "Returned check options could not be loaded": "Možnosti platby vráceného šeku se nepodařilo načíst.",
       "Returned check payment failed": "Platba vráceného šeku se nezdařila.",
       "Returned check search failed": "Vyhledávání vrácených šeků se nezdařilo.",
+      "Returned check search is not available on the connected server": "Vyhledávání vrácených šeků není na připojeném serveru dostupné.",
+      "Returned check search returned an unexpected response": "Vyhledávání vrácených šeků vrátilo neočekávanou odpověď.",
       "Returned check settled successfully": "Vrácený šek byl úspěšně uhrazen.",
       "Settle a returned check with a cash payment": "Uhraďte vrácený šek hotovostní platbou.",
       "You do not have permission to settle returned checks": "Nemáte oprávnění k úhradě vrácených šeků.",
@@ -6518,6 +6840,32 @@
         "RECURRINGDEPOSITACCOUNT": "Účet pravidelného spoření",
         "ACCOUNTTRANSFER": "Převod účtu",
         "SSBENEFICIARYTPT": "Self-Service příjemci TPT"
+      },
+      "fields": {
+        "name": "název",
+        "externalId": "Externí id",
+        "openingDate": "Datum otevření",
+        "parentId": "ID nadřazené pobočky",
+        "locale": "Národní prostředí",
+        "dateFormat": "Formát data",
+        "description": "Popis",
+        "active": "Aktivní",
+        "officeId": "Kancelář",
+        "productId": "Produkt",
+        "amount": "Částka",
+        "principal": "Jistina",
+        "currencyCode": "Měna",
+        "transactionDate": "Datum transakce",
+        "submittedOnDate": "Odesláno dne",
+        "numberOfRepayments": "Počet splátek",
+        "repaymentEvery": "Interval splácení",
+        "interestRatePerPeriod": "Úroková sazba"
+      },
+      "statuses": {
+        "Processed": "Zpracováno",
+        "Pending": "Čeká",
+        "Rejected": "Zamítnuto",
+        "Failed": "Selhalo"
       }
     },
     "cbild": {
@@ -7499,7 +7847,7 @@
       "businessDate": "Obchodní datum",
       "cashier": "Pokladní",
       "cashierId": "ID pokladníka",
-      "checks": "Kontroly",
+      "checks": "Šeky",
       "closingStatus": "Stav uzavření",
       "completedOn": "Dokončeno dne",
       "currency": "Měna",
@@ -7552,7 +7900,7 @@
       "settlementCompleted": "Vyrovnání dokončeno"
     },
     "status": {
-      "OPEN": "Otevřít",
+      "OPEN": "Otevřeno",
       "COMPLETED": "Dokončeno"
     },
     "differenceType": {
@@ -7566,10 +7914,23 @@
     },
     "closing": {
       "confirmTitle": "Potvrďte konečné uzavření pokladny",
-      "confirmText": "Dokončit {{cashier}} na {{date}} v {{currency}}? Očekávané: {{expected}}; hotovost: {{cash}}; kontroly: {{checks}}; náhled rozdílu: {{difference}}. Autorizaci provádí přihlášený hlavní pokladník."
+      "confirmText": "Dokončit {{cashier}} na {{date}} v {{currency}}? Očekávané: {{expected}}; hotovost: {{cash}}; šeky: {{checks}}; náhled rozdílu: {{difference}}. Autorizaci provádí přihlášený hlavní pokladník.",
+      "registerStatus": {
+        "NOT_OPENED": "Neotevřena",
+        "OPEN": "Otevřena",
+        "COMPLETED": "Uzavřena",
+        "UNAVAILABLE": "Stav není dostupný"
+      },
+      "notOpened": "Tato pokladna nebyla otevřena. Před uzavřením ji otevřete.",
+      "closed": "Tato pokladna již byla pro vybraný obchodní den uzavřena.",
+      "contextChanged": "Pokladna nebo finanční stav se změnily. Před uzavřením zkontrolujte aktualizované údaje.",
+      "unresolved": "Výsledek uzavření není potvrzen. Tento požadavek neměňte a před dalším uzavřením ověřte jeho stav.",
+      "statusUnavailable": "Stav pokladny nelze ověřit. Načtěte údaje znovu.",
+      "refreshFailed": "Potvrzený doklad je zachován, ale aktualizace stavu selhala. Znovu ověřte stav.",
+      "checkStatus": "Ověřit stav uzavření"
     },
     "operation": {
-      "confirmText": "Odeslat tento konečný vklad pro {{cashier}} dne {{date}} v {{currency}}? Hotovost: {{cash}}; kontroly: {{checks}}."
+      "confirmText": "Odeslat tento konečný vklad pro {{cashier}} dne {{date}} v {{currency}}? Hotovost: {{cash}}; šeky: {{checks}}."
     },
     "hints": {
       "backendDenominations": "Zadejte odesílané nominální hodnoty. Plugin Savings je ověří a vypočítá směrodatný součet.",
@@ -9213,7 +9574,218 @@
       "ACCOUNTING_3": "Na akruální bázi",
       "CREATE_DRAFT": "Vytvořit návrh sazby",
       "UPDATE_DRAFT": "Aktualizovat koncept sazby",
-      "PUBLISH": "Konfigurace rychlosti publikování"
+      "PUBLISH": "Konfigurace rychlosti publikování",
+      "COMPLETE_GROSS_PROJECTION": "Úplná hrubá projekce",
+      "PARTIAL_PROJECTION": "Částečná projekce",
+      "CALCULATION_BLOCKED": "Výpočet zablokován",
+      "QUOTE_ONLY": "Pouze nabídka",
+      "NOT_CHECKED_QUOTE_ONLY": "Prostředky neověřeny (pouze nabídka)",
+      "VERIFICATION_UNAVAILABLE_QUOTE_PRESERVED": "Ověření prostředků není dostupné; nabídka zachována",
+      "PROJECTED_NO_TRANSFER": "Projektováno — bez převodu",
+      "PROJECTED_NO_SETTLEMENT": "Projektováno — bez vypořádání",
+      "NO_PUBLISHED_RATE_AT_REQUESTED_INSTANT": "Pro požadované datum není zveřejněna žádná sazba.",
+      "PUBLISHED_RATE_POLICY_REVISION_DIFFERS_FROM_CURRENT_POLICY": "Zveřejněná sazba byla schválena pro jinou revizi politiky.",
+      "NO_APPLICABLE_PUBLISHED_RATE": "Na tuto částku a dobu se nevztahuje žádná zveřejněná sazba.",
+      "PUBLISHED_RATE_SNAPSHOT_INCOMPATIBLE_WITH_REQUEST": "Snímek zveřejněné sazby není kompatibilní s tímto požadavkem.",
+      "FUTURE_RENEWAL_RATE_NOT_EXPLICITLY_PUBLISHED": "Budoucí sazba není k dispozici: pro toto obnovení není výslovně zveřejněna žádná sazba.",
+      "RENEWAL_PRINCIPAL_OUTSIDE_PRODUCT_LIMITS_OR_PRECISION": "Jistina obnovení je mimo limity nebo přesnost produktu.",
+      "TENANT_ROUNDING_CHANGED_DURING_PROJECTION_RETRY": "Zaokrouhlování tenanta se během projekce změnilo. Zkuste to znovu.",
+      "START_DATE_MIDNIGHT_AMBIGUOUS_OR_NONEXISTENT": "Půlnoc data začátku je v časovém pásmu tenanta nejednoznačná nebo neexistuje.",
+      "RENEWAL_MIDNIGHT_AMBIGUOUS_OR_NONEXISTENT": "Půlnoc data obnovení je v časovém pásmu tenanta nejednoznačná nebo neexistuje.",
+      "NATIVE_INTEREST_CALCULATION_TYPE_MISSING_OR_UNSUPPORTED": "Nativní typ výpočtu úroků chybí nebo není podporován.",
+      "NATIVE_DAY_COUNT_MISSING_OR_UNSUPPORTED": "Nativní konvence počítání dní chybí nebo není podporována.",
+      "NATIVE_DAILY_COMPOUNDING_USES_FLOATING_POINT": "Nativní denní kapitalizace používá aritmetiku s plovoucí čárkou a je zablokována.",
+      "NATIVE_COMPOUNDING_PERIOD_MISSING_OR_UNVERIFIED": "Nativní období kapitalizace chybí nebo není ověřeno.",
+      "NATIVE_POSTING_PERIOD_MISSING_OR_UNVERIFIED": "Nativní období zaúčtování chybí nebo není ověřeno.",
+      "NATIVE_FINANCIAL_YEAR_CONVENTION_MISSING_OR_INVALID": "Nativní konvence finančního roku chybí nebo je neplatná.",
+      "NATIVE_ANNUAL_FEBRUARY_BOUNDARY_UNVERIFIED": "Nativní roční kapitalizace přes hranice února není ověřena.",
+      "NATIVE_POSTING_DATE_CONVENTION_MISSING": "Chybí nativní konvence data zaúčtování.",
+      "NATIVE_TENANT_ROUNDING_UNINITIALIZED": "Zaokrouhlování tenanta není inicializováno.",
+      "NATIVE_MINIMUM_INTEREST_BALANCE_INVALID": "Nativní minimální zůstatek pro úročení je neplatný.",
+      "MONTHLY_PAYOUT_REQUIRES_MATCHING_NATIVE_MONTHLY_COMPOUNDING_AND_POSTING": "Měsíční výplata vyžaduje nativní měsíční kapitalizaci a zaúčtování.",
+      "NON_BINDING_ESTIMATE_NOT_A_CONTRACTUAL_RATE_OR_SETTLEMENT_COMMITMENT": "Nezávazný odhad: nejde o smluvní sazbu ani závazek vypořádání.",
+      "PUBLISHED_RATE_SCHEDULE_SNAPSHOT_MAY_CHANGE": "Zveřejněný rozpis sazeb se může změnit.",
+      "DATES_UNADJUSTED_FOR_WEEKENDS_AND_HOLIDAYS": "Data nejsou upravena o víkendy ani svátky.",
+      "AVAILABLE_FUNDS_VERIFICATION_UNAVAILABLE": "Ověření disponibilních prostředků není dostupné.",
+      "NON_BINDING_GROSS_ESTIMATE": "Nezávazný hrubý odhad.",
+      "NO_FINANCIAL_EXECUTION": "Žádné finanční provedení.",
+      "NO_CUSTOMER_ASSOCIATION": "Nabídky nejsou přiřazeny ke klientům.",
+      "FUNDS_VERIFICATION_UNAVAILABLE": "Ověření prostředků není dostupné.",
+      "DAILY_COMPOUNDING_BLOCKED_FLOATING_POINT": "Denní kapitalizace je zablokována (aritmetika s plovoucí čárkou).",
+      "QUARTERLY_AND_BIANNUAL_CONVENTIONS_UNVERIFIED": "Čtvrtletní a pololetní konvence nejsou ověřeny.",
+      "RENEWALS_REQUIRE_EXPLICIT_FUTURE_PUBLISHED_PRICING": "Obnovení vyžadují výslovně zveřejněné budoucí sazby.",
+      "HISTORY_SCOPED_TO_AUTHENTICATED_ACTOR": "Historie je omezena na nabídky vytvořené vaším uživatelem."
+    },
+    "simulator": {
+      "title": "Simulátor investic",
+      "open": "Simulovat investici",
+      "subtitle": "Odhadněte potenciální hrubé výnosy investic do směnek a CEDE.",
+      "flags": "Vlastnosti odhadu",
+      "grossEstimate": "Hrubý odhad",
+      "taxesNotIncluded": "Bez daní",
+      "nonBinding": "Nezávazný odhad",
+      "customerContext": "Kontext klienta",
+      "notLinked": "Nabídky nejsou propojeny se záznamem klienta.",
+      "customerUnverified": "Kontext klienta nelze ověřit. Informace o účtech jsou skryté; simulace pouze nabídky zůstává dostupná.",
+      "quoteOnlyMode": "Režim pouze nabídky: není vybrán žádný klient, proto se nezobrazuje žádný zůstatek.",
+      "forbidden": "Nemáte oprávnění používat simulátor investic.",
+      "createForbidden": "Produkty můžete prohlížet, ale nemáte oprávnění vytvářet simulace.",
+      "unavailableTitle": "Simulace není dostupná",
+      "unavailable": "Není k dispozici",
+      "steps": {
+        "product": "Vybrat produkt",
+        "amount": "Výše investice",
+        "term": "Doba investice",
+        "options": "Možnosti investice",
+        "results": "Výsledky simulace"
+      },
+      "productHint": "Simulovat lze pouze produkty s ověřenou investiční politikou, platnou zveřejněnou sazbou a dostupnou službou simulace.",
+      "noEligibleProducts": "Žádné způsobilé produkty",
+      "noEligibleProductsHint": "Žádný investiční produkt není nakonfigurován pro simulaci. Nejprve nakonfigurujte ověřenou politiku a zveřejněte platnou sazbu.",
+      "hiddenUnconfigured": "Nativní produkty termínovaných vkladů bez investiční politiky ({{count}}) se nezobrazují.",
+      "productNotConfigured": "Vybraný produkt již nemá platnou investiční politiku.",
+      "facts": {
+        "configuration": "Konfigurace",
+        "rate": "Zveřejněná sazba",
+        "simulation": "Simulace",
+        "available": "Dostupné"
+      },
+      "reasons": {
+        "configurationUnavailable": "Investiční konfiguraci nelze načíst.",
+        "policyMissing": "Není nakonfigurována žádná investiční politika.",
+        "policyInvalid": "Investiční politika neprošla ověřením vůči nativnímu produktu.",
+        "rateUnknown": "Dostupnost zveřejněné sazby nelze ověřit.",
+        "noEffectiveRate": "Žádná platná zveřejněná sazba",
+        "simulationUnavailable": "Služba simulace není dostupná.",
+        "simulationForbidden": "Je vyžadováno oprávnění k simulaci."
+      },
+      "selectProductFirst": "Nejprve vyberte způsobilý produkt.",
+      "amountLabel": "Výše investice ({{currency}})",
+      "amountLimits": "Minimum: {{minimum}} · Maximum: {{maximum}}",
+      "amountErrors": {
+        "required": "Zadejte výši investice.",
+        "format": "Zadejte kladnou přesnou částku s nejvýše {{digits}} desetinnými místy a bez oddělovačů.",
+        "multiple": "Částka musí být násobkem {{multiple}}.",
+        "belowMinimum": "Částka je nižší než minimum produktu {{minimum}}.",
+        "aboveMaximum": "Částka překračuje maximum produktu {{maximum}}."
+      },
+      "enterAmountFirst": "Nejprve zadejte platnou výši investice.",
+      "termLabel": "Doba investice (dny)",
+      "days": "{{days}} dní",
+      "termRules": "{{minimum}}–{{maximum}} dní, v krocích po {{step}} dnech",
+      "termError": "Zvolte dobu mezi {{minimum}} a {{maximum}} dny v krocích po {{step}} dnech.",
+      "termRange": "{{minimum}}–{{maximum}} dní",
+      "termErrorRange": "Zvolte dobu mezi {{minimum}} a {{maximum}} dny.",
+      "startDate": "Datum začátku nabídky",
+      "startDateHint": "Obchodní datum tenanta vrácené backendem.",
+      "startDateUnavailable": "Obchodní datum tenanta pro tento produkt nelze načíst, proto simulaci nelze spustit.",
+      "startDateForbidden": "K načtení obchodního data tenanta je vyžadováno oprávnění ke čtení sazeb.",
+      "ratePreview": "Náhled nakonfigurované sazby",
+      "ratePreviewHint": "Pouze vyhledání v konfiguraci. Závazná sazba a výnos pocházejí ze simulace.",
+      "ratePreviewLoading": "Ověřuje se nakonfigurovaná sazba…",
+      "chooseTermFirst": "Nejprve zvolte platnou dobu investice.",
+      "options": {
+        "policyFixed": "Zacházení s úroky a kapitalizace jsou dány politikou produktu; simulace používá nakonfigurované hodnoty.",
+        "automaticReinvestment": "Automatická reinvestice",
+        "cycles": "Počet reinvestičních cyklů",
+        "cyclesHint": "Až {{maximum}} reinvestičních cyklů pro tuto dobu.",
+        "cyclesError": "Zvolte 1 až {{maximum}} cyklů.",
+        "cyclesValue": "Reinvestiční cykly: {{count}}",
+        "noReinvestment": "Bez reinvestice",
+        "reinvestmentDisabled": "Automatická reinvestice není pro tento produkt povolena.",
+        "reinvestmentNotAllowed": "Politika produktu nebo horizont projekce neumožňuje pro tuto dobu žádnou reinvestici.",
+        "futureRates": "Každé obnovení se oceňuje pouze sazbou výslovně zveřejněnou pro jeho budoucí datum začátku. Budoucí sazby nejsou zaručeny a žádná reinvestice se neprovádí."
+      },
+      "summaryTitle": "Souhrn scénáře",
+      "fundingMode": "Režim financování",
+      "quoteOnly": "Pouze nabídka: způsobilost financování není ověřena a prostředky se nerezervují ani neodepisují.",
+      "notReady": "Dokončete předchozí kroky, aby bylo možné simulovat.",
+      "incomplete": "Před simulací dokončete předchozí kroky.",
+      "simulate": "Simulovat",
+      "simulateWithoutFunds": "Simulovat bez prostředků",
+      "generateQuote": "Vytvořit pouze nabídku",
+      "calculating": "Počítá se simulace…",
+      "complete": "Simulace dokončena.",
+      "confirmResult": "Potvrdit výsledek",
+      "tryAgain": "Zkusit znovu",
+      "uncertain": "Výsledek nelze potvrdit. Potvrzení znovu odešle stejný požadavek se stejným klíčem; backend vrátí uloženou nabídku místo vytvoření duplikátu.",
+      "contextMismatch": "Odpověď neodpovídala požadovanému produktu, částce ani době a byla zahozena.",
+      "errors": {
+        "invalidRequest": "Požadavek na simulaci byl odmítnut jako neplatný. Zkontrolujte podrobnosti a pravidla produktu.",
+        "notFound": "Produkt, politika nebo simulace nebyly nalezeny, nebo služba simulace není nainstalována.",
+        "conflict": "Klíč požadavku již byl použit s jinými údaji. Simulujte znovu a vytvořte novou nabídku.",
+        "unsupportedScenario": "Tento scénář není pro simulaci podporován nebo je neplatný."
+      },
+      "generateAnother": "Vytvořit další simulaci",
+      "resultsTitle": "Projekce investice",
+      "storedTitle": "Uložená nabídka",
+      "storedNote": "Zobrazeno přesně tak, jak bylo původně vypočteno. Nepřepočítává se aktuálními sazbami.",
+      "disclaimer": "Tato simulace je pouze odhadem hrubých výnosů. Konečné daně, poplatky, platné sazby a smluvní podmínky mohou ovlivnit obdrženou částku.",
+      "noExecution": "Neotevírá se žádný účet, nerezervují ani nepřevádějí se žádné prostředky a neúčtují se žádné úroky.",
+      "partial": "Částečná projekce: některé cykly nebylo možné ocenit, proto součty nejsou dostupné.",
+      "blocked": "Výpočet zablokován: nejsou dostupné žádné projektované hodnoty. Zkontrolujte níže uvedené blokace.",
+      "principal": "Investovaná jistina",
+      "annualRate": "Roční úroková sazba",
+      "term": "Doba investice",
+      "grossInterest": "Odhadovaný hrubý úrok",
+      "maturityValue": "Projektovaná hodnota při splatnosti",
+      "maturityDate": "Projektované datum splatnosti",
+      "simulationId": "ID simulace",
+      "notStored": "Neuloženo",
+      "calculatedAt": "Vypočteno (UTC)",
+      "businessDate": "Obchodní datum",
+      "calculationStatus": "Stav výpočtu",
+      "calculationVersion": "Verze výpočtu",
+      "fundsReserved": "Rezervované prostředky",
+      "notes": "Poznámky k simulaci",
+      "restrictions": "Omezení simulace",
+      "reinvestmentSchedule": "Plán reinvestic",
+      "cycle": "Cyklus",
+      "cycleTitle": "Cyklus {{number}}",
+      "openingPrincipal": "Počáteční jistina",
+      "capitalized": "Kapitalizovaný úrok",
+      "closingValue": "Projektovaná konečná hodnota",
+      "futureRateUnavailable": "Budoucí sazba není k dispozici",
+      "paymentSchedule": "Splátkový kalendář",
+      "payment": "Platba",
+      "paymentDate": "Očekávané datum platby",
+      "interestPayout": "Výplata úroku",
+      "principalReturned": "Vrácená jistina",
+      "accrualSchedule": "Období časového rozlišení úroků",
+      "endDateExclusive": "Datum konce (vyjma)",
+      "postingDate": "Projektované datum zaúčtování",
+      "history": {
+        "title": "Vaše nedávné nabídky",
+        "hint": "Uložené nabídky vytvořené vaším uživatelem. Nejsou propojeny s klienty a zobrazují se přesně tak, jak byly vypočteny.",
+        "empty": "Zatím žádné uložené nabídky.",
+        "view": "Zobrazit nabídku {{id}}",
+        "loadMore": "Načíst další",
+        "close": "Zavřít nabídku"
+      },
+      "funding": {
+        "title": "Kontext financování klienta",
+        "mainAccount": "Hlavní účet",
+        "accountBalance": "Zůstatek účtu",
+        "availableBalance": "Disponibilní zůstatek (po odečtení blokací)",
+        "availableHint": "Nativní disponibilní zůstatek je zůstatek účtu snížený o blokace. Nejde o ověřenou částku dostupnou k investici.",
+        "accountBalanceHint": "Pouze zůstatek účtu. Blokace a omezení nejsou zohledněny.",
+        "retrieval": "Stav načtení",
+        "retrieved": "Načteno; vlastnictví klienta ověřeno",
+        "loading": "Načítá se hlavní účet…",
+        "noMainAccount": "K tomuto klientovi není propojen žádný hlavní účet.",
+        "balanceUnavailable": "Zůstatek účtu nelze ověřit.",
+        "permissionDenied": "Nemáte oprávnění zobrazit zůstatek hlavního účtu tohoto klienta.",
+        "ownershipFailed": "Vlastnictví účtu nelze ověřit, proto se nezobrazují žádné informace o účtu.",
+        "inactive": "Hlavní účet není aktivní.",
+        "currencyMismatch": "Měna účtu se liší od měny produktu, proto zůstatek nelze porovnat.",
+        "notAssessed": "Zadejte platnou částku pro porovnání se zůstatkem účtu.",
+        "proposed": "Navrhovaná investice",
+        "insufficient": "Nedostatek prostředků",
+        "insufficientHint": "Zůstatek vybraného účtu je nižší než navrhovaná výše investice.",
+        "withoutFunds": "Simulace je dostupná i bez dostatečných prostředků.",
+        "covered": "Zůstatek pokrývá navrhovanou částku, ale způsobilost financování není ověřena. Minimální zůstatky, omezení a budoucí blokace se nehodnotí.",
+        "quoteOnly": "Všechny simulace jsou pouze nabídky. Způsobilost financování není ověřena a prostředky se nikdy nerezervují ani neodepisují."
+      }
     }
   },
   "loanDocuments": {
@@ -9439,7 +10011,25 @@
     "pageMatches": "{{count}} shod na této stránce (stránka serveru {{start}}–{{end}} z {{total}})",
     "currencyLoading": "Načítání měn…",
     "currencyUnavailable": "Měny nejsou dostupné. Zkuste znovu načíst podporované měny.",
-    "rejectionCanceled": "Výběr nebo oprávnění se změnily. Žádné zamítnutí nebylo provedeno."
+    "rejectionCanceled": "Výběr nebo oprávnění se změnily. Žádné zamítnutí nebylo provedeno.",
+    "location": "Místo",
+    "reset": "Obnovit",
+    "overdueCount": "{{count}} čeká déle než 10 dní",
+    "overdue": "Po termínu",
+    "queued": "Ve frontě ke schválení kontrolorem",
+    "queuedCount": "{{count}} ve frontě ke schválení kontrolorem",
+    "readyToDisburse": "Připraveno k vyplacení · Nutná kontrola účtu",
+    "notSubmitted": "Neodesláno",
+    "permissionChanged": "Oprávnění se změnilo. Zkontrolujte přístup a obnovte data.",
+    "applicationChanged": "Údaje nebo stav účtu se změnily. Obnovte data a zkontrolujte úvěr.",
+    "commandDateInvalid": "Neplatné datum příkazu nebo žádosti. Zkontrolujte žádost a aktuální obchodní datum.",
+    "multiDisbursementReview": "Úvěr s více čerpáními. Použijte individuální schválení.",
+    "topUpReview": "Navýšení úvěru. Použijte individuální schválení.",
+    "floatingRateReview": "Úvěr s pohyblivou sazbou. Použijte individuální schválení.",
+    "discountedReview": "Diskontovaný úvěr. Použijte individuální schválení.",
+    "approvalDataChanged": "Částka, měna nebo údaje schválení chybí nebo se změnily. Otevřete úvěr ke kontrole.",
+    "approvalDateInvalid": "Datum schválení je po plánovaném čerpání. Zkontrolujte data úvěru.",
+    "preflightUnavailable": "Údaje nebo šablonu schválení nelze ověřit. Před opakováním obnovte data a zkontrolujte úvěr."
   },
   "clientApproval": {
     "actions": "Akce",
@@ -9557,5 +10147,535 @@
     "unknownClient": "Klient nebo skupina nejsou dostupní",
     "unknownOffice": "Pobočka není dostupná",
     "viewLoan": "Zobrazit úvěr {{account}}"
+  },
+  "massRejection": {
+    "description": "Zamítněte více žádostí s jedním důvodem a datem.",
+    "onlyRejectable": "Zobrazit pouze žádosti, které lze zamítnout",
+    "active": "Již aktivní",
+    "rejected": "Již zamítnuto",
+    "approved": "Nejprve zrušte schválení",
+    "panel": "Potvrzení zamítnutí",
+    "rejectCount": "Zamítnout {{count}} žádostí",
+    "total": "Celkem požadováno",
+    "remove": "Odebrat žádost",
+    "empty": "Vyberte žádosti způsobilé k zamítnutí.",
+    "search": "Hledat klienta nebo žádost",
+    "documentation": "Neúplná dokumentace",
+    "custom": "Jiný důvod",
+    "describeReason": "Popište důvod zamítnutí",
+    "officerNote": "Poznámka pro úvěrového pracovníka (nepovinné)",
+    "reasonRequired": "Vyberte důvod zamítnutí.",
+    "noteLimit": "{{count}} / 1 000 znaků včetně důvodu",
+    "noteTooLong": "Důvod a poznámka nesmí dohromady překročit 1 000 znaků.",
+    "warning": "Zamítnutí těchto žádostí má důsledky. Klienti mohou muset podat nové žádosti.",
+    "eligibleCount": "Lze zamítnout {{count}} z {{total}} žádostí",
+    "countUnavailable": "Počet způsobilých žádostí není dostupný",
+    "batchCounts": "{{succeeded}} potvrzeno · {{failed}} selhalo · {{uncertain}} nejisté · {{queued}} čeká na schválení",
+    "previousAttempt": "Předchozí příkaz vyžaduje ověření. Před dalším pokusem zkontrolujte účet.",
+    "queued": "Čeká na schválení kontrolorem",
+    "invalidDate": "Zadejte platné datum nejpozději k obchodnímu datu.",
+    "beforeSubmission": "Datum zamítnutí nesmí předcházet podání vybrané žádosti.",
+    "changed": "Žádost se změnila. Zkontrolujte aktuální stav.",
+    "permission": "Je vyžadováno oprávnění zamítat úvěry.",
+    "preflight": "Žádost nelze ověřit. Nebyl odeslán žádný příkaz.",
+    "readback": "Výsledek nebo uloženou poznámku nelze ověřit. Zkontrolujte účet a příkaz znovu neposílejte.",
+    "backendValidation": "Fineract příkaz odmítl. Zkontrolujte účet a omezení dat, převodu a provozu.",
+    "ineligible": "Tento stav nebo produkt zde nelze zamítnout.",
+    "businessDate": "Obchodní datum",
+    "reasonPrefix": "Důvod odmítnutí",
+    "notePrefix": "Poznámka",
+    "rejectOne": "Zamítnout 1 žádost",
+    "searchScope": "Text hledá pouze na této stránce. Vyberte navrženého klienta pro všechny jeho žádosti; filtry data a produktu platí pro všechny výsledky.",
+    "pendingScope": "Stránkování počítá čekající žádosti. Způsobilost produktu se ověřuje na každé stránce."
+  },
+  "commercialPipeline": {
+    "tab": "Obchodní panel",
+    "title": "Sledování průběhu",
+    "description": "Sledujte zájemce od registrace po vyplacení.",
+    "refresh": "Obnovit",
+    "forbidden": "Nemáte oprávnění číst zájemce.",
+    "inProgress": "Zájemci ve zpracování",
+    "onTime": "Včas · 1–5 dní",
+    "atRisk": "Riziko · 6–10 dní",
+    "overdue": "Po lhůtě · více než 10 dní",
+    "average": "Průměrná doba do vyplacení",
+    "unavailable": "Nedostupné",
+    "rule": "Porušuje pravidlo 10 dní",
+    "metricGap": "Počty, čekací doby a průměry dokončených cyklů vyžadují ověřené vazby na žádosti, stavy a data zahájení.",
+    "search": "Hledat podle reference nebo zájemce",
+    "executive": "Obchodní zástupce",
+    "branch": "Pobočka",
+    "all": "Vše",
+    "aging": "Doba ve fázi",
+    "filterGap": "Filtry zástupce a doby nejsou dostupné: chybí přiřazení a data zahájení fází.",
+    "scope": "Načteno: {{loaded}} · Odpovídá: {{total}}",
+    "sortGap": "Řazení podle ID zájemce. Řazení podle čekání není dostupné.",
+    "loading": "Načítání zájemců…",
+    "error": "Zájemce se nepodařilo načíst. Zkuste to znovu.",
+    "retry": "Zkusit znovu",
+    "empty": "Hledání neodpovídají žádní zájemci.",
+    "matrix": "Obchodní proces s osmi fázemi",
+    "prospect": "Zájemce",
+    "reportedStage": "Hlášená fáze",
+    "durationUnknown": "Doba není dostupná",
+    "legend": "Prahové hodnoty v kalendářních dnech",
+    "stageGap": "? = Neznámý stav. Události zájemců nelze přiřadit k úvěrovým fázím bez ověřené vazby na žádost.",
+    "traceability": "Sledovatelnost",
+    "viewFile": "Zobrazit spis",
+    "snapshotGap": "Souhrn posledních fází zájemce. Úplná historie událostí není dostupná.",
+    "registration": "Stav registrace",
+    "lastCompleted": "Poslední fáze hlášená jako dokončená",
+    "stopped": "Hlášená zastavená fáze",
+    "notes": "Otevřít poznámky klienta",
+    "selectProspect": "Vyberte zájemce a zobrazte souhrn fází.",
+    "actionGap": "Oznámení, žádosti o dokumenty a eskalace nejsou dostupné. Poznámky se otevřou ve stávajícím autorizovaném postupu.",
+    "attention": "Vyžaduje pozornost",
+    "attentionScope": "Pouze zastavené fáze hlášené na této stránce. Závažnost, chybějící požadavky a čekací doby nejsou dostupné.",
+    "view": "Zobrazit",
+    "noAttention": "Na této stránce nejsou hlášeny zastavené fáze. Dobu čekání nelze posoudit.",
+    "unknown": "Neznámé",
+    "departments": {
+      "commercial": "Obchod",
+      "compliance": "Soulad",
+      "credit": "Úvěry",
+      "executive": "Zástupce",
+      "committee": "Výbor",
+      "legal": "Právní"
+    },
+    "stages": {
+      "ONBOARDING": "Obchodní registrace",
+      "COMPLIANCE": "Dokumentace",
+      "PARAMETRIC_SCORE": "Parametrické hodnocení",
+      "FILE_INTEGRATION": "Dokončení spisu",
+      "CREDIT_ANALYSIS": "Úvěrová analýza",
+      "APPROVAL": "Schválení",
+      "LEGAL_INSTRUMENTATION": "Právní dokumenty a ověření",
+      "DISBURSEMENT": "Vyplacení / financování"
+    }
+  },
+  "auditRedesign": {
+    "title": "Záznamy auditu",
+    "description": "Každé vytvoření, změna a odstranění v systému včetně autora a schvalovatele.",
+    "savedFilters": "Uložené filtry",
+    "export": "Vývozní CSV",
+    "officeToday": "Dnešní změny poboček",
+    "myEvents": "Moje auditní události",
+    "searchMode": "Režim hledání",
+    "trailId": "ID záznamu",
+    "resourceId": "ID zdroje",
+    "user": "Uživatel",
+    "search": "Hledat podle ID auditu, zdroje nebo uživatele",
+    "madeRange": "Datum a čas vytvoření",
+    "entity": "Právnická osoba",
+    "action": "Akce",
+    "all": "Vše",
+    "status": "Stav",
+    "madeBy": "Vytvořil",
+    "checker": "Dáma",
+    "apply": "Použít",
+    "clear": "Vymazat vše",
+    "timezone": "Data a časy používají stejné místní časové pásmo jako časová osa.",
+    "madeFrom": "Autor od",
+    "madeTo": "Autor do",
+    "checkedFrom": "Kontrolor od",
+    "checkedTo": "Kontrolor do",
+    "invalid": "Vyberte platné přesné ID nebo oprávněného uživatele a platný časový rozsah.",
+    "managePresets": "Správa uložených filtrů",
+    "presetScope": "Filtry zůstávají pouze v tomto zobrazení a vymažou se při změně relace nebo tenantu. API nepodporuje filtr chybějícího kontrolora.",
+    "presetName": "Název filtru",
+    "save": "Uložit",
+    "deletePreset": "Odstranit filtr",
+    "cancel": "zrušení",
+    "exportProgress": "Exportuje se {{count}} záznamů…",
+    "backToEvent": "Zpět k původní události",
+    "historyScope": "Historie {{entityName}} #{{resourceId}}. Server hledá předpony entit; zobrazují se pouze přesné identity na této stránce. Stránkování počítá shody serveru.",
+    "matching": "{{count}} odpovídajících událostí",
+    "historyEvents": "{{count}} přesných událostí na této stránce",
+    "serverPage": "Stránka serveru · ve výchozím stavu nejnovější první",
+    "loading": "Načítání zaznamenaných auditních událostí…",
+    "loadError": "Zaznamenané auditní události se nepodařilo načíst.",
+    "retry": "Zkusit znovu",
+    "resource": "Zdroj",
+    "resourceNumber": "Zdroj #{{id}}",
+    "empty": "Žádné auditní události neodpovídají filtrům.",
+    "noHistoryPage": "Na této stránce serveru nejsou přesné události zdroje. Další stránky mohou obsahovat shody.",
+    "pagination": "Stránkování auditu",
+    "eventDetails": "Podrobnosti vybrané události",
+    "close": "Zavřít podrobnosti",
+    "detailError": "Podrobnosti nejsou dostupné nebo nelze ověřit jejich identitu.",
+    "notRecorded": "Nezaznamenáno",
+    "reviewed": "Zkontroloval",
+    "pending": "Čeká na kontrolu",
+    "failed": "Pro tento výsledek není kontrolor zaznamenán",
+    "missingChecker": "Kontrolor není zaznamenán",
+    "checkerNotice": "Chybějící metadata kontrolora neumožňují určit schvalovací postup.",
+    "submittedChanges": "Odeslané změny",
+    "previousUnavailable": "Toto API nezaznamenalo předchozí hodnoty. Jde o odeslané hodnoty, nikoli historické porovnání.",
+    "noSafeFields": "Nejsou dostupná žádná podporovaná bezpečná odeslaná pole.",
+    "viewJson": "Zobrazit JSON žádosti",
+    "invalidJson": "JSON požadavku není dostupný nebo je chybný.",
+    "requestDetails": "Podrobnosti žádosti",
+    "clientIp": "IP klienta",
+    "office": "Kancelář",
+    "copy": "Kopírovat audit",
+    "history": "Historie zdroje #{{id}}",
+    "standalone": "Otevřít podrobnosti auditu",
+    "permission": "Nemáte oprávnění zobrazit historii auditu.",
+    "copied": "Audit zkopírován.",
+    "copyFailed": "Audit se nepodařilo zkopírovat.",
+    "exportDone": "Export filtrovaného CSV dokončen.",
+    "exportFailed": "Export nebyl dokončen. Výsledek se změnil, je neúplný, přesahuje 10 000 záznamů nebo jej nelze načíst. Zužte filtry a opakujte akci.",
+    "madeOn": "Vytvořeno",
+    "checkedOn": "Zkontrolováno",
+    "openOffice": "Otevřít pobočku"
+  },
+  "auditDetails": {
+    "title": "Podrobnosti auditu",
+    "trail": "Záznam",
+    "activity": "{{maker}} · {{action}} · {{entity}} dne {{date}}",
+    "navigation": "Navigace auditu",
+    "previousTrail": "Předchozí záznam",
+    "nextTrail": "Další záznam",
+    "copy": "Kopírovat audit",
+    "export": "Exportovat JSON",
+    "back": "Zpět na auditní záznamy",
+    "metadata": "Metadata auditu",
+    "madeBy": "Vytvořil",
+    "maker": "Autor",
+    "dateTime": "Datum a čas",
+    "resource": "Zdroj",
+    "openOffice": "Otevřít pobočku",
+    "checker": "Kontrolor",
+    "noneRecorded": "Žádný zaznamenán",
+    "pending": "Čeká na kontrolu",
+    "clientIp": "IP klienta",
+    "notRecorded": "Nezaznamenáno",
+    "metadataGap": "Chybějící metadata auditu",
+    "submitted": "Odeslané hodnoty",
+    "fieldCount": "Počet polí: {{count}}",
+    "submittedDescription": "Hodnoty poskytnuté tímto požadavkem. Předchozí hodnoty nemusí být v auditním záznamu dostupné.",
+    "invalidJson": "JSON požadavku není dostupný nebo je chybný.",
+    "noFields": "Nejsou dostupná žádná podporovaná bezpečná odeslaná pole.",
+    "field": "Pole",
+    "value": "Hodnota",
+    "parameter": "Parametr",
+    "currentParentName": "Aktuální název: {{name}} (nejde o historický název)",
+    "redaction": "Citlivá a nepodporovaná pole jsou skryta. Zobrazení JSON zachovává značky skrytí.",
+    "requestFormat": "Formát požadavku",
+    "jsonDescription": "Bezpečná reprezentace auditu vrácená API. API může obohatit pole; nejde o nezměněný původní požadavek HTTP.",
+    "viewJson": "Zobrazit JSON žádosti",
+    "copyJson": "Kopírovat bezpečný JSON",
+    "safeJson": "Bezpečný JSON požadavku",
+    "comparison": "Porovnání odeslaných hodnot",
+    "comparisonDescription": "Porovnává zaznamenaná odeslání, nikoli stavy databáze. Vynechání polí nedokazuje jejich odstranění.",
+    "comparisonUnavailable": "Porovnání není dostupné. Záznamy, časové pořadí nebo odeslané hodnoty nebylo možné ověřit.",
+    "previousValue": "Předchozí odeslaná hodnota",
+    "currentValue": "Aktuální odeslaná hodnota",
+    "difference": "Rozdíl",
+    "added": "Nově poskytnuto",
+    "omitted": "Neposkytnuto v aktuálním požadavku",
+    "changed": "Změněné odeslání",
+    "unchanged": "Nezměněné odeslání",
+    "notSupplied": "Neposkytnuto",
+    "nullValue": "Null (výslovně)",
+    "historyOf": "Historie {{resource}}",
+    "loaded": "Načteno {{count}}",
+    "historyScope": "Zobrazují se pouze načtené události s přesnou entitou a ID prostředku. Navigace a porovnání používají tuto částečnou historii.",
+    "loadingHistory": "Načítání historie",
+    "thisTrail": "Tento záznam",
+    "noHistory": "Nejsou načteny ověřené události prostředku. Další stránky mohou obsahovat odpovídající události.",
+    "historyError": "Stránku historie nebylo možné načíst nebo ověřit.",
+    "retry": "Zkusit znovu",
+    "loadMore": "Načíst další",
+    "historyLimit": "Byl dosažen limit 500 záznamů API. Může existovat další historie.",
+    "compareWith": "Porovnat s {{id}}",
+    "observations": "Pozorování auditu",
+    "observationsDescription": "Zaznamenané důkazy, nikoli závěry o souladu.",
+    "noChecker": "Kontrolor není zaznamenán",
+    "checkerLimitation": "Chybějící metadata kontrolora neumožňují určit schvalovací postup.",
+    "noIp": "IP klienta není zaznamenána",
+    "ipLimitation": "Auditní záznam neidentifikuje původ požadavku.",
+    "creationInterval": "Upraveno přibližně {{minutes}} minut po vytvoření",
+    "creationEvidence": "Na základě zpracované události vytvoření tohoto prostředku v načtené historii.",
+    "noObservations": "Žádná další pozorování z načtených záznamů.",
+    "unknownResource": "Neznámý prostředek",
+    "invalid": "Neplatný audit",
+    "error": "Podrobnosti nejsou dostupné nebo nelze ověřit jejich identitu.",
+    "forbidden": "Nemáte oprávnění zobrazit historii auditu.",
+    "loading": "Načítání zaznamenaných auditních událostí…",
+    "copied": "Audit zkopírován.",
+    "copyFailed": "Audit se nepodařilo zkopírovat.",
+    "exported": "Export JSON dokončen.",
+    "exportFailed": "Export JSON nebylo možné vytvořit."
+  },
+  "baseTellerWorkspace": {
+    "movement": {
+      "operationCountOne": "{{count}} operation",
+      "title": "Today's movement",
+      "inflows": "Inflows",
+      "outflows": "Outflows",
+      "operationCount": "{{count}} operations",
+      "barLabel": "Inflows are {{percent}}% of today's cash movement",
+      "openingFunds": "Opening funds",
+      "settlements": "Settlements and deposits",
+      "expected": "Expected cash",
+      "difference": "Difference of {{amount}}",
+      "balanced": "Cash on hand matches the expected cash",
+      "incomplete": "Reconciliation data is incomplete.",
+      "empty": "No cash movements recorded today.",
+      "reviewInClosing": "Review in register closing",
+      "closingDifference": "Closing difference: {{amount}} ({{type}})",
+      "closingBalanced": "The register closing had no difference",
+      "closingUnknown": "Closing difference unavailable"
+    },
+    "session": {
+      "region": "Cash register session",
+      "defaultTitle": "Cash drawer",
+      "tellerWindow": "Teller window",
+      "cashier": "Cashier",
+      "badge": {
+        "open": "Open",
+        "openSince": "Open since {{time}}",
+        "notOpened": "Register closed",
+        "completed": "Closing completed",
+        "unknown": "Status unavailable"
+      },
+      "hint": {
+        "notOpened": "The register has not been opened for today's business date.",
+        "completed": "Today's cash register closing is already completed."
+      },
+      "cashOnHand": "Cash on hand",
+      "noCash": "No cash recorded",
+      "operationsToday": "Operations today",
+      "lastCount": "Last cash count",
+      "limitUsage": "{{percent}}% of the {{limit}} limit",
+      "limitMissing": "Cash limit not configured",
+      "limitInvalid": "Cash limit configuration is invalid",
+      "currency": "Currency",
+      "quickCount": "Quick cash count",
+      "openRegister": "Open register",
+      "closeRegister": "Close register"
+    },
+    "states": {
+      "loading": "Loading your cash register…",
+      "noStaff": {
+        "title": "Your user is not linked to a staff member",
+        "text": "A cash register session needs a staff member assigned as cashier. Ask an administrator to link your user."
+      },
+      "noAssignment": {
+        "title": "No teller window assigned",
+        "text": "You are not assigned as a cashier of any teller window for today's business date."
+      },
+      "forbidden": {
+        "title": "Session information is not available to you",
+        "text": "Your role cannot read teller windows. The operations you may use are still listed below."
+      },
+      "unavailable": {
+        "title": "Session information is unavailable",
+        "text": "The teller windows could not be loaded. Try again in a moment."
+      },
+      "retry": "Try again",
+      "select": {
+        "title": "Select your teller window",
+        "text": "You are assigned to more than one teller window today. Choose the one you are working at."
+      }
+    },
+    "common": {
+      "unavailable": "Not available",
+      "loading": "Loading…",
+      "failed": "This information could not be loaded.",
+      "forbidden": "This information is not available for your role.",
+      "noSession": "Available once you have an assigned teller window."
+    },
+    "search": {
+      "label": "Search operations",
+      "placeholder": "Search an operation, for example “deposit” or “currency”",
+      "clear": "Clear search",
+      "results": "Search results",
+      "resultCount": "{{count}} operations found",
+      "empty": "No operations match “{{query}}”."
+    },
+    "frequent": {
+      "title": "Most used",
+      "hint": "Keyboard shortcuts F2 to F5",
+      "shortcut": "Shortcut {{key}}"
+    },
+    "categories": {
+      "customer": {
+        "title": "Customer operations",
+        "description": "Client-facing financial services"
+      },
+      "cashDrawer": {
+        "title": "Cash drawer",
+        "description": "Cash movements and inventory"
+      },
+      "vaultBanks": {
+        "title": "Vault and banks",
+        "description": "Transfers involving vault and bank balances"
+      },
+      "consultations": {
+        "title": "Consultations and corrections",
+        "description": "History and corrections"
+      },
+      "closings": {
+        "title": "Closings",
+        "description": "End-of-shift and end-of-day workflows"
+      }
+    },
+    "availability": {
+      "openRegister": "Open the register to continue",
+      "registerClosed": "The register is already closed for today"
+    },
+    "closings": {
+      "start": "Start"
+    },
+    "alert": {
+      "near": {
+        "title": "Close to the cash limit",
+        "text": "Send the excess to the vault to stay below {{limit}}."
+      },
+      "exceeded": {
+        "title": "Cash limit exceeded",
+        "text": "Cash on hand is above the {{limit}} limit. Send the excess to the vault."
+      },
+      "depositVault": "Deposit to vault"
+    },
+    "recent": {
+      "title": "Recent operations",
+      "viewHistory": "View history",
+      "empty": "No operations recorded today."
+    },
+    "closingDialog": {
+      "title": "Start {{workflow}}?",
+      "consequence": "This opens a reconciliation workflow. It is a consequential process: balances are counted and the register is settled.",
+      "supervisor": "End-of-day closing keeps its supervisor authorization requirement.",
+      "noAutoClose": "Nothing is closed from this page. The closing itself is confirmed on the next screens.",
+      "continue": "Continue"
+    },
+    "operationTypes": {
+      "SAVINGS_DEPOSIT": "Savings deposit",
+      "CASH_WITHDRAWAL": "Withdrawal",
+      "PAY_SERVICE": "Service payment",
+      "PAY_CREDIT": "Loan payment",
+      "OPEN_SAVINGS_ACCOUNT": "Savings account opening",
+      "RETURNED_CHECK_PAYMENT": "Returned check payment",
+      "ALLOCATE_CASH": "Cash allocation",
+      "CASH_ALLOCATION": "Cash allocation",
+      "CASH_SETTLEMENT": "Cash settlement",
+      "CASH_IN": "Cash in",
+      "CASH_OUT": "Cash out",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Teller cash transfer",
+      "CASH_DRAWER_PICKUP": "Cash drawer pickup",
+      "ACCOUNT_TRANSFER": "Account transfer",
+      "CASH_EXCHANGE": "Cash exchange",
+      "CLOSE_CASHIER": "Register closing",
+      "DEPOSIT_IN_TRANSIT": "Deposit in transit",
+      "BANK_DEPOSIT": "Bank deposit",
+      "REVERSE_TRANSACTION": "Transaction reversal",
+      "CASHIER_TRANSACTION": "Cashier transaction"
+    },
+    "operations": {
+      "cashOperationHistory": {
+        "title": "Cash Operation History",
+        "description": "Recorded bank deposits and deposits in transit",
+        "terms": "history, bank deposits, in transit, cash operations"
+      },
+      "foreignCurrency": {
+        "description": "Read-only preview of foreign currency rates and amounts",
+        "terms": "currency, foreign currency, exchange rate, dollar, euro, forex"
+      },
+      "cashTransfers": {
+        "description": "Send or receive cash from another teller",
+        "terms": "teller transfer, send cash, receive cash, drawer, cashier"
+      },
+      "accountTransfers": {
+        "description": "Move balance between a client's accounts",
+        "terms": "transfer, move balance, between accounts, wire"
+      },
+      "cashPickup": {
+        "description": "Take surplus cash out of the drawer",
+        "terms": "withdrawal, pickup, surplus, excess, take cash, drawer pickup"
+      },
+      "endOfDayClosing": {
+        "description": "Branch closing, requires a supervisor",
+        "terms": "end of day, close day, branch closing, supervisor"
+      },
+      "cashExchange": {
+        "description": "Exchange notes and coins",
+        "terms": "change, denominations, notes, coins, break bills"
+      },
+      "catalogUpdates": {
+        "description": "Services, currencies and denominations",
+        "terms": "catalog, update, synchronize, sync, services"
+      },
+      "cashAllocation": {
+        "description": "Receive the day's opening funds",
+        "terms": "open drawer, opening, funding, provisioning, opening funds, allocation"
+      },
+      "cashInventory": {
+        "description": "Notes and coins available",
+        "terms": "inventory, stock, notes, coins, monitoring"
+      },
+      "savingsOpening": {
+        "description": "Open an account with an initial deposit",
+        "terms": "open account, new account, savings, opening"
+      },
+      "savingsDeposit": {
+        "description": "Deposit cash or checks into a savings account",
+        "terms": "deposit, cash in, credit, top up, savings"
+      },
+      "returnedCheck": {
+        "description": "Cover a rejected check",
+        "terms": "bounced check, returned check, rejected, cheque"
+      },
+      "loanPayment": {
+        "description": "Collect a loan installment",
+        "terms": "loan, credit, payment, installment, repayment"
+      },
+      "cashRegisterClosing": {
+        "description": "Balance your drawer at the end of the shift",
+        "terms": "close register, close drawer, balance, end of shift, cash count"
+      },
+      "globalCashCount": {
+        "description": "Count of all drawers in the branch",
+        "terms": "global count, cash count, all drawers, branch count"
+      },
+      "depositInTransit": {
+        "description": "Cash on its way to the bank",
+        "terms": "in transit, shipment, courier, armored, transport"
+      },
+      "bankDeposit": {
+        "description": "Record a deposit made at the bank",
+        "terms": "bank, bank deposit, deposit slip"
+      },
+      "cashOnHand": {
+        "description": "Current cash balance by currency",
+        "terms": "cash, balance, on hand, holdings, drawer balance"
+      },
+      "transactionHistory": {
+        "description": "All operations of your drawer",
+        "terms": "history, movements, transactions, operations, lookup"
+      },
+      "transactionReversal": {
+        "description": "Reverse an operation with authorization",
+        "terms": "reverse, void, cancel, undo, correction, reversal"
+      },
+      "servicePayment": {
+        "description": "Pay customer bills and services",
+        "terms": "bill, utility, service, payment, invoice"
+      },
+      "vaultDeposit": {
+        "description": "Send cash to the vault",
+        "terms": "vault, deposit to vault, surplus, safe"
+      },
+      "vaultHistory": {
+        "description": "Recorded vault deposit attempts (not posted)",
+        "terms": "vault history, vault deposits, history"
+      },
+      "withdrawal": {
+        "description": "Hand cash or checks to the customer",
+        "terms": "withdraw, withdrawal, cash out, check, cheque"
+      }
+    }
   }
 }

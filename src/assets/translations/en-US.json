@@ -237,6 +237,63 @@
       "submit": "Payment could not be submitted",
       "receipt": "Receipt could not be loaded",
       "transition": "The check transition could not be completed"
+    },
+    "configuration": {
+      "retry": "Retry Configuration",
+      "blocked": "No payment can be processed until this configuration is corrected.",
+      "contactAdministrator": "You cannot change this configuration. Ask your administrator to correct it, then retry.",
+      "contextRequired": {
+        "title": "User is not linked to staff and office",
+        "message": "Your user account must be linked to a staff member and to an office before credit payments can be processed. An administrator can set both in User administration."
+      },
+      "officeRequired": {
+        "title": "User has no office",
+        "message": "Your user account has no valid office. An administrator must assign your office in User administration."
+      },
+      "contextChanged": {
+        "title": "User assignment changed",
+        "message": "Your staff member or office changed after you signed in. Sign out, sign in again, and then retry. If the problem continues, ask an administrator to review your user."
+      },
+      "staffInactive": {
+        "title": "Linked staff member is inactive",
+        "message": "The staff member linked to your user account is inactive. An administrator must reactivate it or link an active staff member."
+      },
+      "officeMismatch": {
+        "title": "User and staff offices differ",
+        "message": "Your user account and its linked staff member belong to different offices. An administrator must make the two offices match."
+      },
+      "cashierNotAllocated": {
+        "title": "No active cashier assignment",
+        "message": "You need a cashier assignment in your office that is valid for the current business date and shift. An administrator must check the teller status, its validity dates and your cashier assignment."
+      },
+      "allocationAmbiguous": {
+        "title": "Conflicting cashier assignments",
+        "message": "More than one cashier assignment is valid for you right now, so none is used. An authorized administrator must remove the overlapping assignment."
+      },
+      "forbidden": {
+        "title": "Access denied",
+        "message": "You do not have permission to process credit payments. Retrying will not change this; ask an administrator to review your role."
+      },
+      "sessionExpired": {
+        "title": "Session expired",
+        "message": "Your session has expired. Sign in again to continue."
+      },
+      "unavailable": {
+        "title": "Connection or server error",
+        "message": "The teller configuration could not be reached. Check your connection, then retry."
+      },
+      "invalidResponse": {
+        "title": "Incomplete teller configuration",
+        "message": "The server returned an incomplete teller configuration, so payments are disabled. Retry, and contact an administrator if this continues."
+      },
+      "unknown": {
+        "title": "Teller configuration unavailable"
+      },
+      "methods": {
+        "cashUnavailable": "Cash payments are unavailable because no cash payment type is configured.",
+        "checkNoBanks": "Check payments are unavailable because no active bank is configured.",
+        "checkNoPaymentType": "Check payments are unavailable because no check payment type is configured."
+      }
     }
   },
   "cashAllocation": {
@@ -392,7 +449,8 @@
       "calculate": "Calculate",
       "newPayment": "New Payment",
       "printReceipt": "Print Receipt",
-      "reprintReceipt": "Reprint Receipt"
+      "reprintReceipt": "Reprint Receipt",
+      "registerService": "Register Service"
     },
     "inputs": {
       "clientSearch": "Client name, account number or external ID",
@@ -424,7 +482,81 @@
       "quoteError": "Service payment quote could not be calculated",
       "receiptError": "Service payment receipt could not be retrieved",
       "success": "Service payment completed successfully",
-      "validAmount": "Enter a valid positive amount"
+      "validAmount": "Enter a valid positive amount",
+      "noServicesAdmin": "Register a service to offer it to tellers. A service needs an organization currency with active cash denominations and GL accounts for cash and settlement.",
+      "noServicesTeller": "An administrator must register a service before bill and service payments can be received. Contact your administrator, then refresh this page.",
+      "noCashPaymentTypes": "No cash payment type is configured. Payments cannot be completed until an administrator adds one in Payment Types.",
+      "configurationForbidden": "You do not have permission to read the service payment catalog.",
+      "configurationUnavailable": "The service payment catalog is not available on this server. Check that the Savings Plugin is installed and up to date.",
+      "selectedServiceChanged": "The selected service changed or is no longer available. Select a service and calculate a new quote.",
+      "catalogRefreshError": "The service catalog could not be refreshed. Use Refresh to try again.",
+      "paymentTypesForbidden": "You do not have permission to read payment types, so cash payments cannot be configured."
+    },
+    "registration": {
+      "title": "Register Service",
+      "heading": {
+        "general": "General Information",
+        "commission": "Commission Configuration",
+        "accounting": "Accounting Configuration"
+      },
+      "inputs": {
+        "code": "Service Code",
+        "name": "Service Name",
+        "active": "Active for tellers",
+        "commissionType": "Commission Type",
+        "commissionValue": "Commission Value",
+        "commissionVatRate": "Commission VAT Rate"
+      },
+      "types": {
+        "NONE": "No commission",
+        "FIXED": "Fixed amount",
+        "PERCENTAGE": "Percentage of the amount"
+      },
+      "hints": {
+        "code": "Letters, digits, hyphens and underscores. Saved in upper case; must be unique.",
+        "active": "Inactive services are saved but not offered to tellers.",
+        "noCurrencies": "No organization currencies are configured.",
+        "NONE": "No commission or VAT is charged.",
+        "FIXED": "Amount charged per payment, in the service currency.",
+        "PERCENTAGE": "Percentage of the payment amount, for example 2.5 for 2.5%.",
+        "vat": "VAT on the commission, for example 16 for 16%. Leave empty for none.",
+        "accounts": "Only enabled detail accounts that allow manual journal entries are listed.",
+        "cashAccount": "Asset account debited with the total received.",
+        "settlementAccount": "Liability or asset account credited with the amount owed to the provider.",
+        "commissionAccount": "Income account credited with the commission.",
+        "commissionAccountNotUsed": "Not used: no commission is charged.",
+        "vatAccount": "Liability account credited with the VAT on the commission.",
+        "vatAccountNotUsed": "Not used: no VAT is charged on the commission."
+      },
+      "buttons": {
+        "refreshCatalog": "Refresh Catalog"
+      },
+      "notices": {
+        "available": "Service {{name}} ({{code}}) is registered and can now be selected for payments.",
+        "inactive": "Service {{name}} ({{code}}) is registered as inactive and is not offered to tellers.",
+        "notListed": "Service {{name}} ({{code}}) is registered but is not yet in the payment catalog. Refresh to check again.",
+        "registeredRefreshFailed": "Service {{name}} ({{code}}) is registered, but the catalog could not be refreshed. Use Refresh to load it."
+      },
+      "errors": {
+        "required": "This field is required",
+        "codePattern": "Use only letters, digits, hyphens and underscores",
+        "decimal": "Enter a number with at most {{places}} decimal places",
+        "positive": "Enter a value greater than zero",
+        "percentRange": "Enter a percentage between 0 and 100",
+        "validation": "Review the highlighted fields.",
+        "duplicateCode": "A service with this code is already registered.",
+        "currencyNotEnabled": "This currency is not enabled for the organization.",
+        "missingDenominations": "No active cash denominations are configured for this currency. Configure denominations first, or register the service as inactive.",
+        "missingCashPaymentType": "No cash payment type is configured. Add one in Payment Types first, or register the service as inactive.",
+        "precision": "The fixed commission has more decimal places than the currency allows.",
+        "referenceChanged": "A currency or GL account changed while registering. Review the selections and try again.",
+        "glAccount": "This GL account cannot receive service payment postings. It must be an enabled detail account of the right type that allows manual entries and differs from the cash account.",
+        "forbidden": "You do not have permission to register services.",
+        "unsupported": "Service registration is not available on this server. Update the Savings Plugin to enable it.",
+        "uncertain": "The registration result could not be confirmed. Refresh the catalog to check whether the service was registered before trying again.",
+        "generic": "The service could not be registered.",
+        "optionsLoad": "Currencies or GL accounts could not be loaded."
+      }
     }
   },
   "creditOrigination": {
@@ -437,7 +569,9 @@
       "unauthorized": "Please sign in to view this credit origination status.",
       "forbidden": "You do not have permission to view this credit origination status.",
       "notFound": "The credit application or its origination board was not found.",
-      "generic": "Unable to load credit origination status. Please try again."
+      "generic": "Unable to load credit origination status. Please try again.",
+      "invalid": "The server returned an origination board that could not be verified.",
+      "network": "The server could not be reached. Check your connection and try again."
     },
     "stages": {
       "ONBOARDING": "Onboarding",
@@ -459,7 +593,8 @@
       "FAILED": "Failed",
       "CANCELLED": "Cancelled",
       "WITHDRAWN": "Withdrawn",
-      "WRITTEN_OFF": "Written Off"
+      "WRITTEN_OFF": "Written Off",
+      "UNKNOWN": "Unrecognized status"
     },
     "fields": {
       "completedOn": "Completed on",
@@ -470,8 +605,162 @@
       "transactionId": "Transaction ID",
       "amount": "Amount",
       "loanStatus": "Loan status",
-      "reason": "Reason"
-    }
+      "reason": "Reason",
+      "enteredOn": "Entered on",
+      "evidenceReference": "Evidence reference",
+      "evidenceSource": "Evidence source",
+      "lastUpdatedOn": "Last updated",
+      "occurredOn": "Evidence date"
+    },
+    "actions": {
+      "account": "Account details",
+      "client": "Client profile",
+      "documents": "Loan documents",
+      "notes": "Notes",
+      "readOnly": "This board is read-only. Stage progress is recorded by the workflows that own each stage.",
+      "title": "Quick actions"
+    },
+    "aging": {
+      "businessDate": "Business date",
+      "days": "{{days}} calendar days",
+      "noCurrent": "Every stage reports completion, so no stage is being aged.",
+      "source": "Entry evidence",
+      "sources": {
+        "OTHER": "Other recorded source",
+        "PRIOR_STAGE_COMPLETION": "Completion of the previous stage",
+        "PROSPECT_REGISTRATION": "Prospect registration",
+        "STAGE_EVENT": "Stage event",
+        "STAGE_REOPENED": "Stage reopened"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "Not applicable",
+        "ON_TIME": "On time",
+        "STALLED": "Stalled",
+        "UNKNOWN": "Aging unknown"
+      },
+      "threshold": "Stalled after more than {{days}} calendar days, measured to the business date.",
+      "title": "Time in current stage",
+      "unavailable": "Stage aging is not available from this server.",
+      "unknownDays": "Unknown",
+      "unknownNote": "Stage-entry evidence is missing or invalid, so the time in stage cannot be determined."
+    },
+    "dashboard": {
+      "description": "Active credit applications in your office hierarchy, by current origination stage.",
+      "distribution": {
+        "description": "Prospects (distinct clients) in each current stage, with stalled prospects highlighted.",
+        "eventsOnly": "Needs published stage events; zero can mean no events were published.",
+        "prospects": "Prospects",
+        "stalled": "Stalled",
+        "summary": "{{prospects}} prospects · {{stalled}} stalled",
+        "title": "Stage distribution",
+        "unknownAging": "{{count}} with unknown aging"
+      },
+      "empty": "No active credit applications match these filters.",
+      "errors": {
+        "forbidden": "You do not have permission to view the origination dashboard.",
+        "generic": "Unable to load the origination dashboard. Please try again.",
+        "invalid": "The server returned a dashboard response that could not be verified.",
+        "network": "The server could not be reached. Check your connection and try again.",
+        "unauthorized": "Please sign in to view the origination dashboard.",
+        "unsupported": "This server does not provide the origination dashboard. Update the savings plugin to enable it.",
+        "validation": "The server rejected the selected filters."
+      },
+      "filters": {
+        "allOffices": "All authorized branches",
+        "allProducts": "All products",
+        "office": "Branch",
+        "product": "Loan product",
+        "reset": "Reset filters"
+      },
+      "kpis": {
+        "activeProspects": "Active prospects",
+        "applications": "{{count}} applications",
+        "progressRate": "Progress rate",
+        "progressRateNote": "The business formula for this rate has not been defined.",
+        "prospectNote": "Prospect counts are distinct clients; one client can have several applications.",
+        "scoring": "In parametric scoring",
+        "stalled": "Stalled for more than {{days}} days",
+        "unknownAging": "{{count}} applications with unknown aging are not counted as on time."
+      },
+      "loading": "Loading origination dashboard...",
+      "scoringBreakdown": {
+        "title": "Parametric scoring breakdown",
+        "unavailable": "The server does not provide per-component scoring totals. Open an application to review its score components."
+      },
+      "stalled": {
+        "application": "Application",
+        "customer": "Customer",
+        "days": "Days in stage",
+        "description": "Applications in their current stage for more than {{days}} calendar days, longest first.",
+        "empty": "No applications are stalled for these filters.",
+        "noProspect": "No prospect record",
+        "offsetLimit": "Only the first {{max}} stalled applications can be paged. Narrow the filters to see the rest.",
+        "openApplication": "Open origination status for application {{id}}",
+        "prospect": "Prospect {{id}}",
+        "status": "Stage status",
+        "title": "Stalled applications",
+        "unassigned": "Unassigned"
+      },
+      "tab": "Origination",
+      "title": "Origination dashboard"
+    },
+    "progress": {
+      "note": "Counts only stages the server reports as completed. This is not the dashboard progress rate.",
+      "title": "Stage completion",
+      "value": "{{completed}} of {{total}} stages completed"
+    },
+    "refresh": "Refresh",
+    "refreshing": "Refreshing",
+    "requirements": {
+      "blocking": "These must be completed before the stage can complete.",
+      "noModel": "The server does not publish requirements for this stage.",
+      "none": "No pending mandatory requirements are reported for this stage.",
+      "title": "Pending requirements"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "Credit Bureau",
+        "RPC": "RPC – Public Commercial Registry",
+        "RUG": "RUG – Movable Collateral Registry",
+        "SAT": "SAT – Tax Authority",
+        "SYNTAGE": "Syntage Score"
+      },
+      "description": "SAT, Credit Bureau and Syntage Score are mandatory. RUG and RPC are informational and do not block progression.",
+      "missing": "Mandatory evidence is missing.",
+      "optional": "Optional",
+      "required": "Required",
+      "statuses": {
+        "COMPLETED": "Completed",
+        "FAILED": "Failed",
+        "IN_PROGRESS": "In progress",
+        "PENDING": "Pending",
+        "REJECTED": "Rejected",
+        "UNAVAILABLE": "No evidence"
+      },
+      "title": "Parametric score",
+      "unavailable": "Score component evidence is not available from this server.",
+      "unknownComponent": "Unrecognized component"
+    },
+    "staff": {
+      "none": "No loan officer is assigned.",
+      "note": "The Fineract loan officer assigned to this application.",
+      "title": "Responsible staff",
+      "unavailable": "Responsible staff is not available from this server."
+    },
+    "timeline": {
+      "completed": "{{stage}} completed",
+      "empty": "No stage timestamps have been recorded.",
+      "entered": "{{stage}} entered",
+      "note": "Built only from timestamps on this board. It is not a complete activity history.",
+      "title": "Recorded stage timestamps",
+      "updated": "{{stage}} updated"
+    },
+    "tracker": {
+      "label": "Origination workflow",
+      "viewing": "Selected stage"
+    },
+    "unavailable": "Not available",
+    "unknownStage": "Unrecognized stage"
   },
   "acquisition": {
     "title": "Acquisition Status",
@@ -1161,6 +1450,10 @@
       "Home": "Home"
     },
     "buttons": {
+      "Add sub-account": "Add sub-account",
+      "Add sub-office": "Add sub-office",
+      "Expand": "Expand",
+      "Collapse": "Collapse",
       "Accept Transfer": "Accept Transfer",
       "Actions": "Actions",
       "Activate": "Activate",
@@ -2547,6 +2840,19 @@
       "Session": "Session"
     },
     "inputs": {
+      "Search by name or GL code": "Search by name or GL code",
+      "Usage": "Usage",
+      "Header": "Header",
+      "Detail": "Detail",
+      "Header account": "Header account",
+      "Detail account": "Detail account",
+      "Not applicable": "Not applicable",
+      "Parent account": "Parent account",
+      "Sub-accounts": "Sub-accounts",
+      "Search by office name or external ID": "Search by office name or external ID",
+      "Sub-offices": "Sub-offices",
+      "Tree": "Tree",
+      "List": "List",
       "Breach Start Type": "Breach Start Type",
       "Calculated Annual EIR": "Calculated Annual EIR",
       "Daily Effective Rate": "Daily Effective Rate",
@@ -4646,7 +4952,11 @@
       "Client number": "# client",
       "Filter addresses": "Filter addresses",
       "Last updated": "Last updated",
-      "Updated by": "Updated by"
+      "Updated by": "Updated by",
+      "Cash GL Account": "Cash GL Account",
+      "Settlement GL Account": "Settlement GL Account",
+      "Commission GL Account": "Commission GL Account",
+      "Commission VAT GL Account": "Commission VAT GL Account"
     },
     "links": {
       "Community": "Community",
@@ -4912,6 +5222,9 @@
       "Remove tenant": "Remove the registry entry for {{identifier}} — its database is left untouched and no tenant data is deleted"
     },
     "text": {
+      "Manage offices description": "Offices and branches of your organization, and how they report to each other.",
+      "Showing offices of total": "Showing {{shown}} of {{total}} offices",
+      "No offices match the search": "No offices match the search.",
       "Investment": {
         "title": "Investment Products",
         "overview": "Overview & Accounting",
@@ -4923,6 +5236,12 @@
       "No configured hours": "No configured hours",
       "Enabled days need valid opening and closing times": "Enabled days need valid opening and closing times.",
       "Saving changes": "Saving changes…",
+      "Chart of accounts description": "General ledger structure used for journal entries, products and financial reports.",
+      "Count account": "{{count}} account",
+      "Count accounts": "{{count}} accounts",
+      "Showing accounts of total": "Showing {{shown}} of {{total}} accounts",
+      "Sub-account codes outside parent range": "Sub-account codes {{codes}} fall outside the parent's {{parentCode}} range. Consistent codes make reports easier to read.",
+      "No accounts match the filters": "No accounts match the current search and filters.",
       "No valid saved coordinates": "A map is unavailable because saved coordinates are missing or invalid.",
       "The transaction receipt could not be loaded. This may be due to:": "The transaction receipt could not be loaded. This may be due to:",
       "Missing or incomplete report configuration": "Missing or incomplete report configuration",
@@ -5141,11 +5460,14 @@
       "Configure a cash payment type before saving cash funding": "Configure a cash payment type before saving cash funding.",
       "No eligible cash payment types available": "No eligible cash payment types available.",
       "No returned checks found": "No returned checks found.",
+      "Only returned savings deposit checks can be paid here": "Only returned savings deposit checks can be paid here.",
       "Quantity must be a whole number": "Quantity must be a whole number.",
       "Returned check details could not be loaded": "Returned check details could not be loaded.",
       "Returned check options could not be loaded": "Returned check options could not be loaded.",
       "Returned check payment failed": "Returned check payment failed.",
       "Returned check search failed": "Returned check search failed.",
+      "Returned check search is not available on the connected server": "Returned check search is not available on the connected server.",
+      "Returned check search returned an unexpected response": "Returned check search returned an unexpected response.",
       "Returned check settled successfully": "Returned check settled successfully.",
       "Settle a returned check with a cash payment": "Settle a returned check with a cash payment.",
       "You do not have permission to settle returned checks": "You do not have permission to settle returned checks.",
@@ -6452,6 +6774,32 @@
         "RECURRINGDEPOSITACCOUNT": "Recurring Deposit Account",
         "ACCOUNTTRANSFER": "Account Transfer",
         "SSBENEFICIARYTPT": "Self Service Beneficiaries TPT"
+      },
+      "fields": {
+        "name": "Name",
+        "externalId": "External Id",
+        "openingDate": "Opening Date",
+        "parentId": "Parent office ID",
+        "locale": "Locale",
+        "dateFormat": "Date format",
+        "description": "Description",
+        "active": "Active",
+        "officeId": "Office",
+        "productId": "Product",
+        "amount": "Amount",
+        "principal": "Principal",
+        "currencyCode": "Currency",
+        "transactionDate": "Transaction Date",
+        "submittedOnDate": "Submitted on",
+        "numberOfRepayments": "Number of Repayments",
+        "repaymentEvery": "Repayment interval",
+        "interestRatePerPeriod": "Interest Rate"
+      },
+      "statuses": {
+        "Processed": "Processed",
+        "Pending": "Pending",
+        "Rejected": "Rejected",
+        "Failed": "Failed"
       }
     },
     "titles": {
@@ -7464,7 +7812,7 @@
       "global": "Global Cash Count",
       "deposit-in-transit": "Deposit in Transit",
       "bank-deposit": "Bank Deposit",
-      "history": "Transaction History",
+      "history": "Cash Operation History",
       "holdings": "Cash-on-Hand"
     },
     "actions": {
@@ -7557,7 +7905,20 @@
     },
     "closing": {
       "confirmTitle": "Confirm Final Cash Register Closing",
-      "confirmText": "Finalize {{cashier}} for {{date}} in {{currency}}? Expected: {{expected}}; cash: {{cash}}; checks: {{checks}}; difference preview: {{difference}}. Authorization is performed by the signed-in head cashier."
+      "confirmText": "Finalize {{cashier}} for {{date}} in {{currency}}? Expected: {{expected}}; cash: {{cash}}; checks: {{checks}}; difference preview: {{difference}}. Authorization is performed by the signed-in head cashier.",
+      "registerStatus": {
+        "NOT_OPENED": "Not Opened",
+        "OPEN": "Open",
+        "COMPLETED": "Closed",
+        "UNAVAILABLE": "Status Unavailable"
+      },
+      "notOpened": "This cash register has not been opened. Open the cash register before attempting to close it.",
+      "closed": "This cash register has already been closed for the selected business date.",
+      "contextChanged": "The register or financial position changed. Review the updated context before closing.",
+      "unresolved": "The closing outcome is unresolved. Keep this request unchanged and check its status before attempting another closing.",
+      "statusUnavailable": "The register status could not be verified. Load the context again.",
+      "refreshFailed": "The completed receipt is preserved, but the status refresh failed. Check the status again.",
+      "checkStatus": "Check Closing Status"
     },
     "operation": {
       "confirmText": "Post this final deposit for {{cashier}} on {{date}} in {{currency}}? Cash: {{cash}}; checks: {{checks}}."
@@ -9344,7 +9705,218 @@
       "ACCOUNTING_3": "Accrual Based",
       "CREATE_DRAFT": "Create Rate Draft",
       "UPDATE_DRAFT": "Update Rate Draft",
-      "PUBLISH": "Publish Rate Configuration"
+      "PUBLISH": "Publish Rate Configuration",
+      "COMPLETE_GROSS_PROJECTION": "Complete gross projection",
+      "PARTIAL_PROJECTION": "Partial projection",
+      "CALCULATION_BLOCKED": "Calculation blocked",
+      "QUOTE_ONLY": "Quote only",
+      "NOT_CHECKED_QUOTE_ONLY": "Funds not checked (quote only)",
+      "VERIFICATION_UNAVAILABLE_QUOTE_PRESERVED": "Funds verification unavailable; quote preserved",
+      "PROJECTED_NO_TRANSFER": "Projected — no transfer",
+      "PROJECTED_NO_SETTLEMENT": "Projected — no settlement",
+      "NO_PUBLISHED_RATE_AT_REQUESTED_INSTANT": "No rate is published for the requested date.",
+      "PUBLISHED_RATE_POLICY_REVISION_DIFFERS_FROM_CURRENT_POLICY": "The published rate was approved for a different policy revision.",
+      "NO_APPLICABLE_PUBLISHED_RATE": "No published rate applies to this amount and term.",
+      "PUBLISHED_RATE_SNAPSHOT_INCOMPATIBLE_WITH_REQUEST": "The published rate snapshot is incompatible with this request.",
+      "FUTURE_RENEWAL_RATE_NOT_EXPLICITLY_PUBLISHED": "Future rate unavailable: no rate is explicitly published for this renewal.",
+      "RENEWAL_PRINCIPAL_OUTSIDE_PRODUCT_LIMITS_OR_PRECISION": "The renewal principal is outside the product limits or precision.",
+      "TENANT_ROUNDING_CHANGED_DURING_PROJECTION_RETRY": "Tenant rounding changed during the projection. Try again.",
+      "START_DATE_MIDNIGHT_AMBIGUOUS_OR_NONEXISTENT": "The start-date midnight is ambiguous or nonexistent in the tenant timezone.",
+      "RENEWAL_MIDNIGHT_AMBIGUOUS_OR_NONEXISTENT": "A renewal-date midnight is ambiguous or nonexistent in the tenant timezone.",
+      "NATIVE_INTEREST_CALCULATION_TYPE_MISSING_OR_UNSUPPORTED": "The native interest calculation type is missing or unsupported.",
+      "NATIVE_DAY_COUNT_MISSING_OR_UNSUPPORTED": "The native day-count basis is missing or unsupported.",
+      "NATIVE_DAILY_COMPOUNDING_USES_FLOATING_POINT": "Native daily compounding uses floating-point arithmetic and is blocked.",
+      "NATIVE_COMPOUNDING_PERIOD_MISSING_OR_UNVERIFIED": "The native compounding period is missing or unverified.",
+      "NATIVE_POSTING_PERIOD_MISSING_OR_UNVERIFIED": "The native posting period is missing or unverified.",
+      "NATIVE_FINANCIAL_YEAR_CONVENTION_MISSING_OR_INVALID": "The native financial-year convention is missing or invalid.",
+      "NATIVE_ANNUAL_FEBRUARY_BOUNDARY_UNVERIFIED": "Native annual compounding across February boundaries is unverified.",
+      "NATIVE_POSTING_DATE_CONVENTION_MISSING": "The native posting-date convention is missing.",
+      "NATIVE_TENANT_ROUNDING_UNINITIALIZED": "Tenant rounding is not initialized.",
+      "NATIVE_MINIMUM_INTEREST_BALANCE_INVALID": "The native minimum balance for interest is invalid.",
+      "MONTHLY_PAYOUT_REQUIRES_MATCHING_NATIVE_MONTHLY_COMPOUNDING_AND_POSTING": "Monthly payout requires native monthly compounding and posting.",
+      "NON_BINDING_ESTIMATE_NOT_A_CONTRACTUAL_RATE_OR_SETTLEMENT_COMMITMENT": "Non-binding estimate: not a contractual rate or settlement commitment.",
+      "PUBLISHED_RATE_SCHEDULE_SNAPSHOT_MAY_CHANGE": "The published rate schedule may change.",
+      "DATES_UNADJUSTED_FOR_WEEKENDS_AND_HOLIDAYS": "Dates are not adjusted for weekends or holidays.",
+      "AVAILABLE_FUNDS_VERIFICATION_UNAVAILABLE": "Available funds verification is unavailable.",
+      "NON_BINDING_GROSS_ESTIMATE": "Non-binding gross estimate.",
+      "NO_FINANCIAL_EXECUTION": "No financial execution.",
+      "NO_CUSTOMER_ASSOCIATION": "Quotations are not associated with customers.",
+      "FUNDS_VERIFICATION_UNAVAILABLE": "Funds verification is unavailable.",
+      "DAILY_COMPOUNDING_BLOCKED_FLOATING_POINT": "Daily compounding is blocked (floating-point arithmetic).",
+      "QUARTERLY_AND_BIANNUAL_CONVENTIONS_UNVERIFIED": "Quarterly and biannual conventions are unverified.",
+      "RENEWALS_REQUIRE_EXPLICIT_FUTURE_PUBLISHED_PRICING": "Renewals require explicitly published future pricing.",
+      "HISTORY_SCOPED_TO_AUTHENTICATED_ACTOR": "History is limited to quotations created by your user."
+    },
+    "simulator": {
+      "title": "Investment Simulator",
+      "open": "Simulate Investment",
+      "subtitle": "Estimate potential gross returns for Promissory Note and CEDE investments.",
+      "flags": "Estimate characteristics",
+      "grossEstimate": "Gross Estimate",
+      "taxesNotIncluded": "Taxes Not Included",
+      "nonBinding": "Non-Binding Estimate",
+      "customerContext": "Customer context",
+      "notLinked": "Quotations are not linked to the customer record.",
+      "customerUnverified": "The customer context could not be verified. Account information is hidden; quote-only simulation remains available.",
+      "quoteOnlyMode": "Quote-only mode: no customer is selected, so no account balance is shown.",
+      "forbidden": "You do not have permission to use the investment simulator.",
+      "createForbidden": "You can review products, but you do not have permission to create simulations.",
+      "unavailableTitle": "Simulation Unavailable",
+      "unavailable": "Unavailable",
+      "steps": {
+        "product": "Select Product",
+        "amount": "Investment Amount",
+        "term": "Investment Term",
+        "options": "Investment Options",
+        "results": "Simulation Results"
+      },
+      "productHint": "Only products with a validated investment policy, an effective published rate and an available simulation service can be simulated.",
+      "noEligibleProducts": "No Eligible Products",
+      "noEligibleProductsHint": "No investment product is configured for simulation. Configure a validated policy and publish an effective rate first.",
+      "hiddenUnconfigured": "{{count}} native fixed-deposit products without an investment policy are not shown.",
+      "productNotConfigured": "The selected product no longer has a valid investment policy.",
+      "facts": {
+        "configuration": "Configuration",
+        "rate": "Published Rate",
+        "simulation": "Simulation",
+        "available": "Available"
+      },
+      "reasons": {
+        "configurationUnavailable": "The investment configuration could not be loaded.",
+        "policyMissing": "No investment policy is configured.",
+        "policyInvalid": "The investment policy does not pass validation against the native product.",
+        "rateUnknown": "Published rate availability could not be verified.",
+        "noEffectiveRate": "No effective published rate",
+        "simulationUnavailable": "The simulation service is unavailable.",
+        "simulationForbidden": "Simulation permission is required."
+      },
+      "selectProductFirst": "Select an eligible product first.",
+      "amountLabel": "Investment Amount ({{currency}})",
+      "amountLimits": "Minimum: {{minimum}} · Maximum: {{maximum}}",
+      "amountErrors": {
+        "required": "Enter the investment amount.",
+        "format": "Enter a positive exact amount with at most {{digits}} decimal places and no separators.",
+        "multiple": "The amount must be a multiple of {{multiple}}.",
+        "belowMinimum": "The amount is below the product minimum of {{minimum}}.",
+        "aboveMaximum": "The amount exceeds the product maximum of {{maximum}}."
+      },
+      "enterAmountFirst": "Enter a valid investment amount first.",
+      "termLabel": "Investment Term (days)",
+      "days": "{{days}} days",
+      "termRules": "{{minimum}}–{{maximum}} days, in increments of {{step}} days",
+      "termError": "Choose a term between {{minimum}} and {{maximum}} days, in increments of {{step}} days.",
+      "termRange": "{{minimum}}–{{maximum}} days",
+      "termErrorRange": "Choose a term between {{minimum}} and {{maximum}} days.",
+      "startDate": "Quote Start Date",
+      "startDateHint": "Tenant business date returned by the backend.",
+      "startDateUnavailable": "The tenant business date could not be loaded for this product, so the simulation cannot start.",
+      "startDateForbidden": "Rate read permission is required to load the tenant business date.",
+      "ratePreview": "Configured Rate Preview",
+      "ratePreviewHint": "Configuration-only lookup. The authoritative rate and return come from the simulation.",
+      "ratePreviewLoading": "Checking the configured rate…",
+      "chooseTermFirst": "Choose a valid investment term first.",
+      "options": {
+        "policyFixed": "Interest treatment and capitalization are fixed by the product policy; the simulation uses the configured values.",
+        "automaticReinvestment": "Automatic Reinvestment",
+        "cycles": "Number of Reinvestment Cycles",
+        "cyclesHint": "Up to {{maximum}} reinvestment cycles for this term.",
+        "cyclesError": "Choose between 1 and {{maximum}} cycles.",
+        "cyclesValue": "{{count}} reinvestment cycles",
+        "noReinvestment": "No reinvestment",
+        "reinvestmentDisabled": "Automatic reinvestment is not enabled for this product.",
+        "reinvestmentNotAllowed": "The product policy or the projection horizon allows no reinvestment for this term.",
+        "futureRates": "Each renewal is priced only with a rate explicitly published for its future start date. Future rates are not guaranteed, and no reinvestment is executed."
+      },
+      "summaryTitle": "Scenario Summary",
+      "fundingMode": "Funding Mode",
+      "quoteOnly": "Quote only: funding eligibility is not verified, and funds are not reserved or debited.",
+      "notReady": "Complete the previous steps to enable the simulation.",
+      "incomplete": "Complete the previous steps before simulating.",
+      "simulate": "Simulate",
+      "simulateWithoutFunds": "Simulate Without Funds",
+      "generateQuote": "Generate Quote Only",
+      "calculating": "Calculating simulation…",
+      "complete": "Simulation complete.",
+      "confirmResult": "Confirm Result",
+      "tryAgain": "Try Again",
+      "uncertain": "The result could not be confirmed. Confirming resends the identical request with the same request key; the backend returns the stored quotation instead of creating a duplicate.",
+      "contextMismatch": "The response did not match the requested product, amount or term and was discarded.",
+      "errors": {
+        "invalidRequest": "The simulation request was rejected as invalid. Review the details and the product rules.",
+        "notFound": "The product, policy or simulation was not found, or the simulation service is not installed.",
+        "conflict": "The request key was already used with different input. Simulate again to create a new quotation.",
+        "unsupportedScenario": "This scenario is unsupported or invalid for simulation."
+      },
+      "generateAnother": "Generate Another Simulation",
+      "resultsTitle": "Investment Projection",
+      "storedTitle": "Stored Quotation",
+      "storedNote": "Shown exactly as originally calculated. It is not recalculated with current rates.",
+      "disclaimer": "This simulation is an estimate of gross returns only. Final taxes, fees, applicable rates, and contractual conditions may affect the amount received.",
+      "noExecution": "No account is opened, no funds are reserved or transferred, and no interest is posted.",
+      "partial": "Partial projection: some cycles could not be priced, so totals are unavailable.",
+      "blocked": "Calculation blocked: no projected values are available. Review the blockers below.",
+      "principal": "Investment Principal",
+      "annualRate": "Annual Interest Rate",
+      "term": "Investment Term",
+      "grossInterest": "Estimated Gross Interest",
+      "maturityValue": "Projected Maturity Value",
+      "maturityDate": "Projected Maturity Date",
+      "simulationId": "Simulation ID",
+      "notStored": "Not stored",
+      "calculatedAt": "Calculated At (UTC)",
+      "businessDate": "Business Date",
+      "calculationStatus": "Calculation Status",
+      "calculationVersion": "Calculation Version",
+      "fundsReserved": "Funds Reserved",
+      "notes": "Simulation Notes",
+      "restrictions": "Simulation Restrictions",
+      "reinvestmentSchedule": "Reinvestment Schedule",
+      "cycle": "Cycle",
+      "cycleTitle": "Cycle {{number}}",
+      "openingPrincipal": "Opening Principal",
+      "capitalized": "Capitalized Interest",
+      "closingValue": "Projected Closing Value",
+      "futureRateUnavailable": "Future rate unavailable",
+      "paymentSchedule": "Payment Schedule",
+      "payment": "Payment",
+      "paymentDate": "Expected Payment Date",
+      "interestPayout": "Interest Payout",
+      "principalReturned": "Principal Returned",
+      "accrualSchedule": "Interest Accrual Periods",
+      "endDateExclusive": "End Date (exclusive)",
+      "postingDate": "Projected Posting Date",
+      "history": {
+        "title": "Your Recent Quotations",
+        "hint": "Stored quotations created by your user. They are not linked to customers and are shown exactly as calculated.",
+        "empty": "No stored quotations yet.",
+        "view": "View quotation {{id}}",
+        "loadMore": "Load more",
+        "close": "Close quotation"
+      },
+      "funding": {
+        "title": "Customer Funding Context",
+        "mainAccount": "Main Account",
+        "accountBalance": "Account Balance",
+        "availableBalance": "Available Balance (net of holds)",
+        "availableHint": "The native available balance is the account balance minus holds. It is not a verified amount available to invest.",
+        "accountBalanceHint": "Account balance only. Holds and restrictions are not reflected.",
+        "retrieval": "Retrieval Status",
+        "retrieved": "Retrieved; customer ownership verified",
+        "loading": "Loading the Main Account…",
+        "noMainAccount": "No Main Account is linked to this customer.",
+        "balanceUnavailable": "Account balance could not be verified.",
+        "permissionDenied": "You do not have permission to view this customer's Main Account balance.",
+        "ownershipFailed": "Account ownership could not be verified, so no account information is shown.",
+        "inactive": "The Main Account is not active.",
+        "currencyMismatch": "The account currency differs from the product currency, so the balance is not comparable.",
+        "notAssessed": "Enter a valid amount to compare it with the account balance.",
+        "proposed": "Proposed Investment",
+        "insufficient": "Insufficient Funds",
+        "insufficientHint": "The selected account balance is lower than the proposed investment amount.",
+        "withoutFunds": "Simulation is available without sufficient funds.",
+        "covered": "The balance covers the proposed amount, but funding eligibility is not verified. Minimum balances, restrictions and future holds are not assessed.",
+        "quoteOnly": "All simulations are quote-only. Funding eligibility is not verified, and funds are never reserved or debited."
+      }
     }
   },
   "loanDocuments": {
@@ -9529,8 +10101,8 @@
     "pageSearch": "Search this page by client or account",
     "searchScope": "Text search covers this page only. Filters and export cover all matching records.",
     "summaryScope": "Counts include all matching records before the status filter. Other statuses may also exist.",
-    "missingType": "Type unavailable",
-    "missingLocation": "Location unavailable",
+    "missingType": "Type not set",
+    "missingLocation": "No location",
     "review": "Review",
     "clearSelection": "Clear selection",
     "selectedCount": "{{count}} selected",
@@ -9570,7 +10142,25 @@
     "pageMatches": "Matches on this page: {{count}} · Server records {{start}}–{{end}} of {{total}}",
     "currencyLoading": "Loading currencies…",
     "currencyUnavailable": "Currencies are unavailable. Retry to load supported currencies.",
-    "rejectionCanceled": "Selection or permissions changed. No rejection was run."
+    "rejectionCanceled": "Selection or permissions changed. No rejection was run.",
+    "location": "Location",
+    "reset": "Reset",
+    "overdueCount": "{{count}} waiting over 10 days",
+    "overdue": "Overdue",
+    "queued": "Queued for checker approval",
+    "queuedCount": "{{count}} queued for checker approval",
+    "readyToDisburse": "Ready to disburse · Subject to account checks",
+    "notSubmitted": "Not submitted",
+    "permissionChanged": "Permission changed. Check your access and refresh.",
+    "applicationChanged": "Account details or status changed. Refresh and review the loan.",
+    "commandDateInvalid": "Invalid command or submission date. Check the submission and current business dates.",
+    "multiDisbursementReview": "Multi-disbursement loan. Use individual approval.",
+    "topUpReview": "Top-up loan. Use individual approval.",
+    "floatingRateReview": "Floating-rate loan. Use individual approval.",
+    "discountedReview": "Discounted loan. Use individual approval.",
+    "approvalDataChanged": "Approval amount, currency or account details are incomplete or changed. Open the loan for review.",
+    "approvalDateInvalid": "Approval date is after expected disbursement. Review the loan dates.",
+    "preflightUnavailable": "Loan details or approval template could not be verified. Refresh and review before retrying."
   },
   "clientApproval": {
     "actions": "Actions",
@@ -9688,5 +10278,535 @@
     "unknownClient": "Client or group unavailable",
     "unknownOffice": "Office unavailable",
     "viewLoan": "View loan {{account}}"
+  },
+  "massRejection": {
+    "description": "Reject several credit applications with one reason and date.",
+    "onlyRejectable": "Show only applications that can be rejected",
+    "active": "Already active",
+    "rejected": "Already rejected",
+    "approved": "Undo approval first",
+    "panel": "Rejection confirmation",
+    "rejectCount": "Reject {{count}} applications",
+    "total": "Total requested",
+    "remove": "Remove application",
+    "empty": "Select eligible applications to prepare their rejection.",
+    "search": "Search customer or application",
+    "documentation": "Incomplete documentation",
+    "custom": "Other reason",
+    "describeReason": "Describe the rejection reason",
+    "officerNote": "Note for the loan officer (optional)",
+    "reasonRequired": "Choose a rejection reason.",
+    "noteLimit": "{{count}} / 1,000 characters including reason",
+    "noteTooLong": "Reason and note together must not exceed 1,000 characters.",
+    "warning": "Rejecting these applications is a consequential action. Customers may need to submit new applications.",
+    "eligibleCount": "{{count}} of {{total}} applications can be rejected",
+    "countUnavailable": "Eligible count unavailable",
+    "batchCounts": "{{succeeded}} confirmed · {{failed}} failed · {{uncertain}} uncertain · {{queued}} awaiting approval",
+    "previousAttempt": "Previous command needs verification. Review this account before another attempt.",
+    "queued": "Awaiting checker approval",
+    "invalidDate": "Enter a valid date no later than the configured business date.",
+    "beforeSubmission": "The rejection date cannot precede a selected application’s submission date.",
+    "changed": "The application changed. Review its current state.",
+    "permission": "Reject-loan permission is required.",
+    "preflight": "Unable to verify the application. No command was sent.",
+    "readback": "The command outcome or saved note could not be verified. Review the account; do not resubmit.",
+    "backendValidation": "Fineract declined the command. Review the account and its date, transfer and business restrictions.",
+    "ineligible": "This status or product cannot be rejected here.",
+    "businessDate": "Business Date",
+    "reasonPrefix": "Rejection Reason",
+    "notePrefix": "Note",
+    "rejectOne": "Reject 1 application",
+    "searchScope": "Text search covers this page only. Choose a client suggestion to search all their applications; date and product filters cover all matching records.",
+    "pendingScope": "Pagination counts pending applications. Product eligibility is checked on each page."
+  },
+  "commercialPipeline": {
+    "tab": "Commercial panel",
+    "title": "Pipeline tracking",
+    "description": "Follow prospects from registration to disbursement.",
+    "refresh": "Refresh",
+    "forbidden": "You do not have permission to read prospects.",
+    "inProgress": "Prospects in progress",
+    "onTime": "On time · 1–5 days",
+    "atRisk": "At risk · 6–10 days",
+    "overdue": "Overdue · more than 10 days",
+    "average": "Average time to disbursement",
+    "unavailable": "Unavailable",
+    "rule": "Breaches the 10-day business rule",
+    "metricGap": "Pipeline counts, aging and completed-cycle averages are unavailable without verified application links, stage statuses and entry dates.",
+    "search": "Search by folio or prospect",
+    "executive": "Executive",
+    "branch": "Branch",
+    "all": "All",
+    "aging": "Stage aging",
+    "filterGap": "Executive and aging filters are unavailable: assignment and stage-entry dates are not provided.",
+    "scope": "Loaded prospects: {{loaded}} · Matching prospects: {{total}}",
+    "sortGap": "Prospect ID order. Waiting-time sorting is unavailable.",
+    "loading": "Loading prospects…",
+    "error": "Could not load prospects. Please retry.",
+    "retry": "Retry",
+    "empty": "No prospects match this search.",
+    "matrix": "Eight-stage commercial pipeline",
+    "prospect": "Prospect",
+    "reportedStage": "Reported stage",
+    "durationUnknown": "Duration unavailable",
+    "legend": "Calendar-day aging thresholds",
+    "stageGap": "? = Unknown status. Prospect event codes cannot be mapped to loan-board stages without a verified application link.",
+    "traceability": "Traceability",
+    "viewFile": "View file",
+    "snapshotGap": "Latest prospect stage summary. A complete event history is unavailable.",
+    "registration": "Registration status",
+    "lastCompleted": "Last reported completed stage",
+    "stopped": "Reported stopped stage",
+    "notes": "Open client notes",
+    "selectProspect": "Select a prospect to view its stage summary.",
+    "actionGap": "Notifications, document requests and escalation are unavailable. Client notes open in the existing authorized workflow.",
+    "attention": "Needs attention",
+    "attentionScope": "Reported stopped stages on this page only. Severity, missing requirements and waiting times are unavailable.",
+    "view": "View",
+    "noAttention": "No stopped stages reported on this page. Aging could not be assessed.",
+    "unknown": "Unknown",
+    "departments": {
+      "commercial": "Commercial",
+      "compliance": "Compliance",
+      "credit": "Credit",
+      "executive": "Executive",
+      "committee": "Committee",
+      "legal": "Legal"
+    },
+    "stages": {
+      "ONBOARDING": "Commercial onboarding",
+      "COMPLIANCE": "Documentation file",
+      "PARAMETRIC_SCORE": "Parametric scoring",
+      "FILE_INTEGRATION": "File completion",
+      "CREDIT_ANALYSIS": "Credit analysis",
+      "APPROVAL": "Approval",
+      "LEGAL_INSTRUMENTATION": "Legal docs & validation",
+      "DISBURSEMENT": "Disbursement / funding"
+    }
+  },
+  "auditRedesign": {
+    "title": "Audit Trails",
+    "description": "Every create, update and delete made in the system, with who made it and who approved it.",
+    "savedFilters": "Saved filters",
+    "export": "Export CSV",
+    "officeToday": "Office changes today",
+    "myEvents": "My audit events",
+    "searchMode": "Search mode",
+    "trailId": "Trail ID",
+    "resourceId": "Resource ID",
+    "user": "User",
+    "search": "Search by trail ID, resource ID or user",
+    "madeRange": "Made date/time",
+    "entity": "Entity",
+    "action": "Action",
+    "all": "All",
+    "status": "Status",
+    "madeBy": "Made by",
+    "checker": "Checker",
+    "apply": "Apply",
+    "clear": "Clear all",
+    "timezone": "Dates and times use the same local time zone as the timeline.",
+    "madeFrom": "Maker from",
+    "madeTo": "Maker to",
+    "checkedFrom": "Checker from",
+    "checkedTo": "Checker to",
+    "invalid": "Select a valid exact ID or authorized username and valid dates with the start at or before the end.",
+    "managePresets": "Manage saved filters",
+    "presetScope": "Named filters are kept only in this open view and cleared when your session or tenant changes. Missing-checker filtering is unavailable in this API.",
+    "presetName": "Filter name",
+    "save": "Save",
+    "deletePreset": "Delete preset",
+    "cancel": "Cancel",
+    "exportProgress": "Exporting {{count}} records…",
+    "backToEvent": "Back to original event",
+    "historyScope": "History of {{entityName}} #{{resourceId}}. The server matches entity prefixes; only exact identities on this page are shown. Pagination counts server matches.",
+    "matching": "{{count}} matching events",
+    "historyEvents": "{{count}} exact events on this page",
+    "serverPage": "Server page · newest first by default",
+    "loading": "Loading recorded audit events…",
+    "loadError": "Recorded audit events could not be loaded.",
+    "retry": "Retry",
+    "resource": "Resource",
+    "resourceNumber": "Resource #{{id}}",
+    "empty": "No audit events match these filters.",
+    "noHistoryPage": "No exact resource events on this server page. Other pages may contain matching events.",
+    "pagination": "Audit event pagination",
+    "eventDetails": "Selected audit event details",
+    "close": "Close details",
+    "detailError": "Audit details are unavailable or their identity could not be verified.",
+    "notRecorded": "Not recorded",
+    "reviewed": "Checked by",
+    "pending": "Awaiting review",
+    "failed": "No checker recorded for this outcome",
+    "missingChecker": "No checker recorded",
+    "checkerNotice": "Approval workflow cannot be established from missing checker metadata.",
+    "submittedChanges": "Submitted changes",
+    "previousUnavailable": "Previous values were not recorded by this API. These are submitted values, not a historical comparison.",
+    "noSafeFields": "No supported safe submitted fields are available.",
+    "viewJson": "View request JSON",
+    "invalidJson": "Request JSON is unavailable or malformed.",
+    "requestDetails": "Request details",
+    "clientIp": "Client Ip",
+    "office": "Office",
+    "copy": "Copy trail",
+    "history": "History of resource #{{id}}",
+    "standalone": "Open audit details",
+    "permission": "You do not have permission to view audit history.",
+    "copied": "Trail copied.",
+    "copyFailed": "The trail could not be copied.",
+    "exportDone": "Filtered CSV export completed.",
+    "exportFailed": "No export was completed. The result changed, is incomplete, exceeds 10,000 records or could not be loaded. Narrow the filters and retry.",
+    "madeOn": "Made on",
+    "checkedOn": "Checked on",
+    "openOffice": "Open office"
+  },
+  "auditDetails": {
+    "title": "Audit details",
+    "trail": "Trail",
+    "activity": "{{maker}} · {{action}} · {{entity}} on {{date}}",
+    "navigation": "Audit navigation",
+    "previousTrail": "Previous trail",
+    "nextTrail": "Next trail",
+    "copy": "Copy trail",
+    "export": "Export JSON",
+    "back": "Back to Audit Trails",
+    "metadata": "Audit metadata",
+    "madeBy": "Made by",
+    "maker": "Maker",
+    "dateTime": "Date and time",
+    "resource": "Resource",
+    "openOffice": "Open office",
+    "checker": "Checker",
+    "noneRecorded": "None recorded",
+    "pending": "Awaiting review",
+    "clientIp": "Client IP",
+    "notRecorded": "Not recorded",
+    "metadataGap": "Audit metadata gap",
+    "submitted": "Submitted values",
+    "fieldCount": "{{count}} fields",
+    "submittedDescription": "Values provided by this request. Previous values may not be available in the audit record.",
+    "invalidJson": "Request JSON is unavailable or malformed.",
+    "noFields": "No supported safe submitted fields are available.",
+    "field": "Field",
+    "value": "Value",
+    "parameter": "Parameter",
+    "currentParentName": "Current name: {{name}} (not a historical name)",
+    "redaction": "Sensitive and unsupported fields are redacted. The JSON view retains their redaction markers.",
+    "requestFormat": "Request format",
+    "jsonDescription": "Safe API-returned audit representation. The API may enrich fields; this is not the untouched original HTTP request.",
+    "viewJson": "View request JSON",
+    "copyJson": "Copy safe JSON",
+    "safeJson": "Safe request JSON",
+    "comparison": "Comparison of submitted values",
+    "comparisonDescription": "Compares recorded submissions, not database states. Omitted fields do not prove deletion.",
+    "comparisonUnavailable": "Comparison unavailable. The records, chronology or submitted values could not be verified.",
+    "previousValue": "Previous submitted value",
+    "currentValue": "Current submitted value",
+    "difference": "Difference",
+    "added": "Newly supplied",
+    "omitted": "Not supplied in current request",
+    "changed": "Changed submission",
+    "unchanged": "Unchanged submission",
+    "notSupplied": "Not supplied",
+    "nullValue": "Null (explicit)",
+    "historyOf": "History of {{resource}}",
+    "loaded": "{{count}} loaded",
+    "historyScope": "Only loaded events with the exact entity and resource ID are shown. Navigation and comparison use this partial history.",
+    "loadingHistory": "Loading history",
+    "thisTrail": "This trail",
+    "noHistory": "No verified resource events are loaded. Other pages may contain matching events.",
+    "historyError": "The history page could not be loaded or verified.",
+    "retry": "Retry",
+    "loadMore": "Load more",
+    "historyLimit": "Reached the limit of 500 API records. More history may exist.",
+    "compareWith": "Compare with {{id}}",
+    "observations": "Audit observations",
+    "observationsDescription": "Recorded evidence, not compliance conclusions.",
+    "noChecker": "No checker recorded",
+    "checkerLimitation": "Approval workflow cannot be established from missing checker metadata.",
+    "noIp": "Client IP not recorded",
+    "ipLimitation": "The audit record does not identify the request origin.",
+    "creationInterval": "Edited approximately {{minutes}} minutes after creation",
+    "creationEvidence": "Based on a processed creation event for this resource in the loaded history.",
+    "noObservations": "No additional observations from the loaded records.",
+    "unknownResource": "Unknown resource",
+    "invalid": "Invalid audit",
+    "error": "Audit details are unavailable or their identity could not be verified.",
+    "forbidden": "You do not have permission to view audit history.",
+    "loading": "Loading recorded audit events…",
+    "copied": "Trail copied.",
+    "copyFailed": "The trail could not be copied.",
+    "exported": "JSON export completed.",
+    "exportFailed": "The JSON export could not be created."
+  },
+  "baseTellerWorkspace": {
+    "movement": {
+      "operationCountOne": "{{count}} operation",
+      "title": "Today's movement",
+      "inflows": "Inflows",
+      "outflows": "Outflows",
+      "operationCount": "{{count}} operations",
+      "barLabel": "Inflows are {{percent}}% of today's cash movement",
+      "openingFunds": "Opening funds",
+      "settlements": "Settlements and deposits",
+      "expected": "Expected cash",
+      "difference": "Difference of {{amount}}",
+      "balanced": "Cash on hand matches the expected cash",
+      "incomplete": "Reconciliation data is incomplete.",
+      "empty": "No cash movements recorded today.",
+      "reviewInClosing": "Review in register closing",
+      "closingDifference": "Closing difference: {{amount}} ({{type}})",
+      "closingBalanced": "The register closing had no difference",
+      "closingUnknown": "Closing difference unavailable"
+    },
+    "session": {
+      "region": "Cash register session",
+      "defaultTitle": "Cash drawer",
+      "tellerWindow": "Teller window",
+      "cashier": "Cashier",
+      "badge": {
+        "open": "Open",
+        "openSince": "Open since {{time}}",
+        "notOpened": "Register closed",
+        "completed": "Closing completed",
+        "unknown": "Status unavailable"
+      },
+      "hint": {
+        "notOpened": "The register has not been opened for today's business date.",
+        "completed": "Today's cash register closing is already completed."
+      },
+      "cashOnHand": "Cash on hand",
+      "noCash": "No cash recorded",
+      "operationsToday": "Operations today",
+      "lastCount": "Last cash count",
+      "limitUsage": "{{percent}}% of the {{limit}} limit",
+      "limitMissing": "Cash limit not configured",
+      "limitInvalid": "Cash limit configuration is invalid",
+      "currency": "Currency",
+      "quickCount": "Quick cash count",
+      "openRegister": "Open register",
+      "closeRegister": "Close register"
+    },
+    "states": {
+      "loading": "Loading your cash register…",
+      "noStaff": {
+        "title": "Your user is not linked to a staff member",
+        "text": "A cash register session needs a staff member assigned as cashier. Ask an administrator to link your user."
+      },
+      "noAssignment": {
+        "title": "No teller window assigned",
+        "text": "You are not assigned as a cashier of any teller window for today's business date."
+      },
+      "forbidden": {
+        "title": "Session information is not available to you",
+        "text": "Your role cannot read teller windows. The operations you may use are still listed below."
+      },
+      "unavailable": {
+        "title": "Session information is unavailable",
+        "text": "The teller windows could not be loaded. Try again in a moment."
+      },
+      "retry": "Try again",
+      "select": {
+        "title": "Select your teller window",
+        "text": "You are assigned to more than one teller window today. Choose the one you are working at."
+      }
+    },
+    "common": {
+      "unavailable": "Not available",
+      "loading": "Loading…",
+      "failed": "This information could not be loaded.",
+      "forbidden": "This information is not available for your role.",
+      "noSession": "Available once you have an assigned teller window."
+    },
+    "search": {
+      "label": "Search operations",
+      "placeholder": "Search an operation, for example “deposit” or “currency”",
+      "clear": "Clear search",
+      "results": "Search results",
+      "resultCount": "{{count}} operations found",
+      "empty": "No operations match “{{query}}”."
+    },
+    "frequent": {
+      "title": "Most used",
+      "hint": "Keyboard shortcuts F2 to F5",
+      "shortcut": "Shortcut {{key}}"
+    },
+    "categories": {
+      "customer": {
+        "title": "Customer operations",
+        "description": "Client-facing financial services"
+      },
+      "cashDrawer": {
+        "title": "Cash drawer",
+        "description": "Cash movements and inventory"
+      },
+      "vaultBanks": {
+        "title": "Vault and banks",
+        "description": "Transfers involving vault and bank balances"
+      },
+      "consultations": {
+        "title": "Consultations and corrections",
+        "description": "History and corrections"
+      },
+      "closings": {
+        "title": "Closings",
+        "description": "End-of-shift and end-of-day workflows"
+      }
+    },
+    "availability": {
+      "openRegister": "Open the register to continue",
+      "registerClosed": "The register is already closed for today"
+    },
+    "closings": {
+      "start": "Start"
+    },
+    "alert": {
+      "near": {
+        "title": "Close to the cash limit",
+        "text": "Send the excess to the vault to stay below {{limit}}."
+      },
+      "exceeded": {
+        "title": "Cash limit exceeded",
+        "text": "Cash on hand is above the {{limit}} limit. Send the excess to the vault."
+      },
+      "depositVault": "Deposit to vault"
+    },
+    "recent": {
+      "title": "Recent operations",
+      "viewHistory": "View history",
+      "empty": "No operations recorded today."
+    },
+    "closingDialog": {
+      "title": "Start {{workflow}}?",
+      "consequence": "This opens a reconciliation workflow. It is a consequential process: balances are counted and the register is settled.",
+      "supervisor": "End-of-day closing keeps its supervisor authorization requirement.",
+      "noAutoClose": "Nothing is closed from this page. The closing itself is confirmed on the next screens.",
+      "continue": "Continue"
+    },
+    "operationTypes": {
+      "SAVINGS_DEPOSIT": "Savings deposit",
+      "CASH_WITHDRAWAL": "Withdrawal",
+      "PAY_SERVICE": "Service payment",
+      "PAY_CREDIT": "Loan payment",
+      "OPEN_SAVINGS_ACCOUNT": "Savings account opening",
+      "RETURNED_CHECK_PAYMENT": "Returned check payment",
+      "ALLOCATE_CASH": "Cash allocation",
+      "CASH_ALLOCATION": "Cash allocation",
+      "CASH_SETTLEMENT": "Cash settlement",
+      "CASH_IN": "Cash in",
+      "CASH_OUT": "Cash out",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Teller cash transfer",
+      "CASH_DRAWER_PICKUP": "Cash drawer pickup",
+      "ACCOUNT_TRANSFER": "Account transfer",
+      "CASH_EXCHANGE": "Cash exchange",
+      "CLOSE_CASHIER": "Register closing",
+      "DEPOSIT_IN_TRANSIT": "Deposit in transit",
+      "BANK_DEPOSIT": "Bank deposit",
+      "REVERSE_TRANSACTION": "Transaction reversal",
+      "CASHIER_TRANSACTION": "Cashier transaction"
+    },
+    "operations": {
+      "cashOperationHistory": {
+        "title": "Cash Operation History",
+        "description": "Recorded bank deposits and deposits in transit",
+        "terms": "history, bank deposits, in transit, cash operations"
+      },
+      "foreignCurrency": {
+        "description": "Read-only preview of foreign currency rates and amounts",
+        "terms": "currency, foreign currency, exchange rate, dollar, euro, forex"
+      },
+      "cashTransfers": {
+        "description": "Send or receive cash from another teller",
+        "terms": "teller transfer, send cash, receive cash, drawer, cashier"
+      },
+      "accountTransfers": {
+        "description": "Move balance between a client's accounts",
+        "terms": "transfer, move balance, between accounts, wire"
+      },
+      "cashPickup": {
+        "description": "Take surplus cash out of the drawer",
+        "terms": "withdrawal, pickup, surplus, excess, take cash, drawer pickup"
+      },
+      "endOfDayClosing": {
+        "description": "Branch closing, requires a supervisor",
+        "terms": "end of day, close day, branch closing, supervisor"
+      },
+      "cashExchange": {
+        "description": "Exchange notes and coins",
+        "terms": "change, denominations, notes, coins, break bills"
+      },
+      "catalogUpdates": {
+        "description": "Services, currencies and denominations",
+        "terms": "catalog, update, synchronize, sync, services"
+      },
+      "cashAllocation": {
+        "description": "Receive the day's opening funds",
+        "terms": "open drawer, opening, funding, provisioning, opening funds, allocation"
+      },
+      "cashInventory": {
+        "description": "Notes and coins available",
+        "terms": "inventory, stock, notes, coins, monitoring"
+      },
+      "savingsOpening": {
+        "description": "Open an account with an initial deposit",
+        "terms": "open account, new account, savings, opening"
+      },
+      "savingsDeposit": {
+        "description": "Deposit cash or checks into a savings account",
+        "terms": "deposit, cash in, credit, top up, savings"
+      },
+      "returnedCheck": {
+        "description": "Cover a rejected check",
+        "terms": "bounced check, returned check, rejected, cheque"
+      },
+      "loanPayment": {
+        "description": "Collect a loan installment",
+        "terms": "loan, credit, payment, installment, repayment"
+      },
+      "cashRegisterClosing": {
+        "description": "Balance your drawer at the end of the shift",
+        "terms": "close register, close drawer, balance, end of shift, cash count"
+      },
+      "globalCashCount": {
+        "description": "Count of all drawers in the branch",
+        "terms": "global count, cash count, all drawers, branch count"
+      },
+      "depositInTransit": {
+        "description": "Cash on its way to the bank",
+        "terms": "in transit, shipment, courier, armored, transport"
+      },
+      "bankDeposit": {
+        "description": "Record a deposit made at the bank",
+        "terms": "bank, bank deposit, deposit slip"
+      },
+      "cashOnHand": {
+        "description": "Current cash balance by currency",
+        "terms": "cash, balance, on hand, holdings, drawer balance"
+      },
+      "transactionHistory": {
+        "description": "All operations of your drawer",
+        "terms": "history, movements, transactions, operations, lookup"
+      },
+      "transactionReversal": {
+        "description": "Reverse an operation with authorization",
+        "terms": "reverse, void, cancel, undo, correction, reversal"
+      },
+      "servicePayment": {
+        "description": "Pay customer bills and services",
+        "terms": "bill, utility, service, payment, invoice"
+      },
+      "vaultDeposit": {
+        "description": "Send cash to the vault",
+        "terms": "vault, deposit to vault, surplus, safe"
+      },
+      "vaultHistory": {
+        "description": "Recorded vault deposit attempts (not posted)",
+        "terms": "vault history, vault deposits, history"
+      },
+      "withdrawal": {
+        "description": "Hand cash or checks to the customer",
+        "terms": "withdraw, withdrawal, cash out, check, cheque"
+      }
+    }
   }
 }

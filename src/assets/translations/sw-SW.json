@@ -237,6 +237,63 @@
       "submit": "Malipo hayakuweza kuwasilishwa",
       "receipt": "Risiti haikuweza kupakiwa",
       "transition": "Mabadiliko ya hali ya hundi hayakuweza kukamilika"
+    },
+    "configuration": {
+      "retry": "Jaribu Tena Mipangilio",
+      "blocked": "Hakuna malipo yanayoweza kushughulikiwa hadi mipangilio hii irekebishwe.",
+      "contactAdministrator": "Huwezi kubadilisha mipangilio hii. Mwombe msimamizi wako airekebishe, kisha ujaribu tena.",
+      "contextRequired": {
+        "title": "Mtumiaji hajaunganishwa na mfanyakazi na ofisi",
+        "message": "Akaunti yako ya mtumiaji lazima iunganishwe na mfanyakazi na ofisi kabla ya kushughulikia malipo ya mikopo. Msimamizi anaweza kuweka vyote viwili katika usimamizi wa watumiaji."
+      },
+      "officeRequired": {
+        "title": "Mtumiaji hana ofisi",
+        "message": "Akaunti yako ya mtumiaji haina ofisi halali. Msimamizi lazima akupangie ofisi katika usimamizi wa watumiaji."
+      },
+      "contextChanged": {
+        "title": "Ugawaji wa mtumiaji umebadilika",
+        "message": "Mfanyakazi au ofisi yako ilibadilika baada ya kuingia. Toka, ingia tena, kisha ujaribu tena. Tatizo likiendelea, mwombe msimamizi akague mtumiaji wako."
+      },
+      "staffInactive": {
+        "title": "Mfanyakazi aliyeunganishwa si hai",
+        "message": "Mfanyakazi aliyeunganishwa na akaunti yako ya mtumiaji si hai. Msimamizi lazima amwamilishe tena au aunganishe mfanyakazi aliye hai."
+      },
+      "officeMismatch": {
+        "title": "Ofisi za mtumiaji na mfanyakazi zinatofautiana",
+        "message": "Akaunti yako ya mtumiaji na mfanyakazi aliyeunganishwa ni wa ofisi tofauti. Msimamizi lazima alinganishe ofisi hizo mbili."
+      },
+      "cashierNotAllocated": {
+        "title": "Hakuna ugawaji hai wa keshia",
+        "message": "Unahitaji ugawaji wa keshia katika ofisi yako ulio halali kwa tarehe ya biashara na zamu ya sasa. Msimamizi lazima akague hali ya dirisha la huduma, tarehe zake za uhalali na ugawaji wako wa keshia."
+      },
+      "allocationAmbiguous": {
+        "title": "Ugawaji wa keshia unaokinzana",
+        "message": "Kwa sasa una zaidi ya ugawaji mmoja halali wa keshia, kwa hivyo hakuna unaotumika. Msimamizi aliyeidhinishwa lazima aondoe ugawaji unaoingiliana."
+      },
+      "forbidden": {
+        "title": "Ufikiaji umekataliwa",
+        "message": "Huna ruhusa ya kushughulikia malipo ya mikopo. Kujaribu tena hakutabadilisha hili; mwombe msimamizi akague jukumu lako."
+      },
+      "sessionExpired": {
+        "title": "Kipindi kimeisha",
+        "message": "Kipindi chako kimeisha. Ingia tena ili kuendelea."
+      },
+      "unavailable": {
+        "title": "Hitilafu ya muunganisho au seva",
+        "message": "Mipangilio ya dirisha la huduma haikuweza kupatikana. Kagua muunganisho wako, kisha ujaribu tena."
+      },
+      "invalidResponse": {
+        "title": "Mipangilio ya dirisha la huduma haijakamilika",
+        "message": "Seva ilirudisha mipangilio ya dirisha la huduma isiyokamilika, kwa hivyo malipo yamezimwa. Jaribu tena, na uwasiliane na msimamizi tatizo likiendelea."
+      },
+      "unknown": {
+        "title": "Mipangilio ya dirisha la huduma haipatikani"
+      },
+      "methods": {
+        "cashUnavailable": "Malipo ya fedha taslimu hayapatikani kwa sababu hakuna aina ya malipo ya fedha taslimu iliyosanidiwa.",
+        "checkNoBanks": "Malipo ya hundi hayapatikani kwa sababu hakuna benki hai iliyosanidiwa.",
+        "checkNoPaymentType": "Malipo ya hundi hayapatikani kwa sababu hakuna aina ya malipo ya hundi iliyosanidiwa."
+      }
     }
   },
   "cashAllocation": {
@@ -392,7 +449,8 @@
       "calculate": "Kokotoa",
       "newPayment": "Malipo mapya",
       "printReceipt": "Chapisha risiti",
-      "reprintReceipt": "Chapisha risiti tena"
+      "reprintReceipt": "Chapisha risiti tena",
+      "registerService": "Sajili huduma"
     },
     "inputs": {
       "clientSearch": "Jina la mteja, nambari ya akaunti au kitambulisho cha nje",
@@ -424,7 +482,81 @@
       "quoteError": "Nukuu ya malipo ya huduma haikuweza kukokotolewa",
       "receiptError": "Risiti ya malipo ya huduma haikuweza kupatikana",
       "success": "Malipo ya huduma yamekamilika kwa mafanikio",
-      "validAmount": "Weka kiasi halali chanya"
+      "validAmount": "Weka kiasi halali chanya",
+      "noServicesAdmin": "Sajili huduma ili kuitoa kwa watunza fedha. Huduma inahitaji sarafu ya taasisi yenye noti na sarafu zinazotumika pamoja na akaunti za GL za fedha taslimu na malipo kwa mtoa huduma.",
+      "noServicesTeller": "Msimamizi lazima asajili huduma kabla ya kupokea malipo ya bili na huduma. Wasiliana na msimamizi wako, kisha onyesha upya ukurasa huu.",
+      "noCashPaymentTypes": "Hakuna aina ya malipo ya fedha taslimu iliyosanidiwa. Malipo hayawezi kukamilishwa hadi msimamizi aongeze moja katika Aina za Malipo.",
+      "configurationForbidden": "Huna ruhusa ya kuona orodha ya huduma za malipo.",
+      "configurationUnavailable": "Orodha ya huduma za malipo haipatikani kwenye seva hii. Hakikisha Savings Plugin imesakinishwa na iko kwenye toleo jipya.",
+      "selectedServiceChanged": "Huduma uliyochagua imebadilika au haipatikani tena. Chagua huduma na ukokotoe makadirio mapya.",
+      "catalogRefreshError": "Orodha ya huduma haikuweza kuonyeshwa upya. Tumia Onyesha upya ili ujaribu tena.",
+      "paymentTypesForbidden": "Huna ruhusa ya kuona aina za malipo, kwa hiyo malipo ya fedha taslimu hayawezi kusanidiwa."
+    },
+    "registration": {
+      "title": "Sajili huduma",
+      "heading": {
+        "general": "Taarifa za jumla",
+        "commission": "Mipangilio ya kamisheni",
+        "accounting": "Mipangilio ya uhasibu"
+      },
+      "inputs": {
+        "code": "Msimbo wa huduma",
+        "name": "Jina la huduma",
+        "active": "Inatumika kwa watunza fedha",
+        "commissionType": "Aina ya kamisheni",
+        "commissionValue": "Thamani ya kamisheni",
+        "commissionVatRate": "Kiwango cha VAT ya kamisheni"
+      },
+      "types": {
+        "NONE": "Hakuna kamisheni",
+        "FIXED": "Kiasi kisichobadilika",
+        "PERCENTAGE": "Asilimia ya kiasi"
+      },
+      "hints": {
+        "code": "Herufi, tarakimu, vistari na mistari chini. Huhifadhiwa kwa herufi kubwa; lazima uwe wa kipekee.",
+        "active": "Huduma zisizotumika huhifadhiwa lakini hazitolewi kwa watunza fedha.",
+        "noCurrencies": "Hakuna sarafu za taasisi zilizosanidiwa.",
+        "NONE": "Hakuna kamisheni wala VAT inayotozwa.",
+        "FIXED": "Kiasi kinachotozwa kwa kila malipo, kwa sarafu ya huduma.",
+        "PERCENTAGE": "Asilimia ya kiasi cha malipo, kwa mfano 2.5 kwa 2.5%.",
+        "vat": "VAT kwenye kamisheni, kwa mfano 16 kwa 16%. Acha tupu ikiwa hakuna.",
+        "accounts": "Zinaorodheshwa tu akaunti za kina zinazotumika zinazoruhusu maingizo ya mkono.",
+        "cashAccount": "Akaunti ya rasilimali inayotozwa (debit) jumla iliyopokelewa.",
+        "settlementAccount": "Akaunti ya dhima au rasilimali inayowekewa (credit) kiasi anachodaiwa mtoa huduma.",
+        "commissionAccount": "Akaunti ya mapato inayowekewa kamisheni.",
+        "commissionAccountNotUsed": "Haitumiki: hakuna kamisheni inayotozwa.",
+        "vatAccount": "Akaunti ya dhima inayowekewa VAT ya kamisheni.",
+        "vatAccountNotUsed": "Haitumiki: hakuna VAT inayotozwa kwenye kamisheni."
+      },
+      "buttons": {
+        "refreshCatalog": "Onyesha upya orodha"
+      },
+      "notices": {
+        "available": "Huduma {{name}} ({{code}}) imesajiliwa na sasa inaweza kuchaguliwa kwa malipo.",
+        "inactive": "Huduma {{name}} ({{code}}) imesajiliwa kama isiyotumika na haitolewi kwa watunza fedha.",
+        "notListed": "Huduma {{name}} ({{code}}) imesajiliwa lakini bado haipo kwenye orodha ya malipo. Onyesha upya ili uangalie tena.",
+        "registeredRefreshFailed": "Huduma {{name}} ({{code}}) imesajiliwa, lakini orodha haikuweza kuonyeshwa upya. Tumia Onyesha upya ili kuipakia."
+      },
+      "errors": {
+        "required": "Sehemu hii inahitajika",
+        "codePattern": "Tumia herufi, tarakimu, vistari na mistari chini pekee",
+        "decimal": "Weka nambari yenye nafasi za desimali zisizozidi {{places}}",
+        "positive": "Weka thamani kubwa kuliko sifuri",
+        "percentRange": "Weka asilimia kati ya 0 na 100",
+        "validation": "Kagua sehemu zilizoangaziwa.",
+        "duplicateCode": "Huduma yenye msimbo huu tayari imesajiliwa.",
+        "currencyNotEnabled": "Sarafu hii haijawezeshwa kwa taasisi.",
+        "missingDenominations": "Hakuna noti au sarafu zinazotumika zilizosanidiwa kwa sarafu hii. Sanidi kwanza noti na sarafu, au sajili huduma kama isiyotumika.",
+        "missingCashPaymentType": "Hakuna aina ya malipo ya fedha taslimu iliyosanidiwa. Ongeza moja kwanza katika Aina za Malipo, au sajili huduma kama isiyotumika.",
+        "precision": "Kamisheni isiyobadilika ina nafasi nyingi za desimali kuliko zinazoruhusiwa na sarafu.",
+        "referenceChanged": "Sarafu au akaunti ya GL ilibadilika wakati wa usajili. Kagua chaguo na ujaribu tena.",
+        "glAccount": "Akaunti hii ya GL haiwezi kupokea maingizo ya malipo ya huduma. Lazima iwe akaunti ya kina inayotumika, ya aina sahihi, inayoruhusu maingizo ya mkono na tofauti na akaunti ya fedha taslimu.",
+        "forbidden": "Huna ruhusa ya kusajili huduma.",
+        "unsupported": "Usajili wa huduma haupatikani kwenye seva hii. Sasisha Savings Plugin ili kuuwezesha.",
+        "uncertain": "Matokeo ya usajili hayakuweza kuthibitishwa. Onyesha upya orodha ili kuangalia kama huduma ilisajiliwa kabla ya kujaribu tena.",
+        "generic": "Huduma haikuweza kusajiliwa.",
+        "optionsLoad": "Sarafu au akaunti za GL hazikuweza kupakiwa."
+      }
     }
   },
   "creditOrigination": {
@@ -437,7 +569,9 @@
       "unauthorized": "Tafadhali ingia ili kuona hali ya uanzishaji wa mkopo.",
       "forbidden": "Huna ruhusa ya kuona hali hii ya uanzishaji wa mkopo.",
       "notFound": "Ombi la mkopo au bodi yake ya uanzishaji haikupatikana.",
-      "generic": "Imeshindikana kupakia hali ya uanzishaji wa mkopo. Tafadhali jaribu tena."
+      "generic": "Imeshindikana kupakia hali ya uanzishaji wa mkopo. Tafadhali jaribu tena.",
+      "invalid": "Seva imerudisha ubao wa utoaji ambao haukuweza kuthibitishwa.",
+      "network": "Seva haipatikani. Angalia muunganisho wako na ujaribu tena."
     },
     "stages": {
       "ONBOARDING": "Usajili",
@@ -459,7 +593,8 @@
       "FAILED": "Imeshindwa",
       "CANCELLED": "Imeghairiwa",
       "WITHDRAWN": "Imeondolewa",
-      "WRITTEN_OFF": "Imefutwa"
+      "WRITTEN_OFF": "Imefutwa",
+      "UNKNOWN": "Hali isiyotambulika"
     },
     "fields": {
       "completedOn": "Imekamilika tarehe",
@@ -470,8 +605,162 @@
       "transactionId": "Kitambulisho cha muamala",
       "amount": "Kiasi",
       "loanStatus": "Hali ya mkopo",
-      "reason": "Sababu"
-    }
+      "reason": "Sababu",
+      "enteredOn": "Iliingia tarehe",
+      "evidenceReference": "Rejea ya ushahidi",
+      "evidenceSource": "Chanzo cha ushahidi",
+      "lastUpdatedOn": "Ilisasishwa mwisho",
+      "occurredOn": "Tarehe ya ushahidi"
+    },
+    "actions": {
+      "account": "Maelezo ya akaunti",
+      "client": "Wasifu wa mteja",
+      "documents": "Nyaraka za mkopo",
+      "notes": "Maelezo",
+      "readOnly": "Ubao huu ni wa kusoma tu. Maendeleo ya kila hatua hurekodiwa na mitiririko ya kazi inayohusika na hatua hiyo.",
+      "title": "Vitendo vya haraka"
+    },
+    "aging": {
+      "businessDate": "Tarehe ya biashara",
+      "days": "Siku {{days}} za kalenda",
+      "noCurrent": "Hatua zote zimeripotiwa kukamilika, kwa hiyo muda haupimwi.",
+      "source": "Ushahidi wa kuingia",
+      "sources": {
+        "OTHER": "Chanzo kingine kilichorekodiwa",
+        "PRIOR_STAGE_COMPLETION": "Kukamilika kwa hatua iliyotangulia",
+        "PROSPECT_REGISTRATION": "Usajili wa mteja mtarajiwa",
+        "STAGE_EVENT": "Tukio la hatua",
+        "STAGE_REOPENED": "Hatua imefunguliwa upya"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "Haitumiki",
+        "ON_TIME": "Kwa wakati",
+        "STALLED": "Imekwama",
+        "UNKNOWN": "Muda haujulikani"
+      },
+      "threshold": "Huhesabiwa kuwa imekwama baada ya zaidi ya siku {{days}} za kalenda, hadi tarehe ya biashara.",
+      "title": "Muda katika hatua ya sasa",
+      "unavailable": "Muda wa hatua haupatikani kwenye seva hii.",
+      "unknownDays": "Haijulikani",
+      "unknownNote": "Ushahidi wa kuingia kwenye hatua haupo au si sahihi, kwa hiyo muda katika hatua hauwezi kubainishwa."
+    },
+    "dashboard": {
+      "description": "Maombi ya mkopo yanayoendelea katika daraja la ofisi zako, kwa hatua ya sasa ya utoaji.",
+      "distribution": {
+        "description": "Wateja watarajiwa (wateja tofauti) katika kila hatua ya sasa, waliokwama wakiangaziwa.",
+        "eventsOnly": "Inahitaji matukio ya hatua yaliyochapishwa; sifuri inaweza kumaanisha hakuna matukio yaliyochapishwa.",
+        "prospects": "Wateja watarajiwa",
+        "stalled": "Waliokwama",
+        "summary": "Wateja watarajiwa {{prospects}} · {{stalled}} waliokwama",
+        "title": "Mgawanyo kwa hatua",
+        "unknownAging": "{{count}} wenye muda usiojulikana"
+      },
+      "empty": "Hakuna maombi ya mkopo yanayoendelea yanayolingana na vichujio hivi.",
+      "errors": {
+        "forbidden": "Huna ruhusa ya kuona dashibodi ya utoaji wa mikopo.",
+        "generic": "Imeshindwa kupakia dashibodi ya utoaji wa mikopo. Tafadhali jaribu tena.",
+        "invalid": "Seva imerudisha jibu la dashibodi ambalo halikuweza kuthibitishwa.",
+        "network": "Seva haipatikani. Angalia muunganisho wako na ujaribu tena.",
+        "unauthorized": "Tafadhali ingia ili kuona dashibodi ya utoaji wa mikopo.",
+        "unsupported": "Seva hii haitoi dashibodi ya utoaji wa mikopo. Sasisha programu-jalizi ya akiba ili kuiwezesha.",
+        "validation": "Seva imekataa vichujio vilivyochaguliwa."
+      },
+      "filters": {
+        "allOffices": "Matawi yote yaliyoidhinishwa",
+        "allProducts": "Bidhaa zote",
+        "office": "Tawi",
+        "product": "Bidhaa ya mkopo",
+        "reset": "Weka upya vichujio"
+      },
+      "kpis": {
+        "activeProspects": "Wateja watarajiwa wanaoendelea",
+        "applications": "Maombi {{count}}",
+        "progressRate": "Kiwango cha maendeleo",
+        "progressRateNote": "Fomula ya kibiashara ya kiwango hiki bado haijafafanuliwa.",
+        "prospectNote": "Wateja watarajiwa ni wateja tofauti; mteja mmoja anaweza kuwa na maombi kadhaa.",
+        "scoring": "Katika alama za kipimo",
+        "stalled": "Wamekwama zaidi ya siku {{days}}",
+        "unknownAging": "Maombi {{count}} yenye muda usiojulikana hayahesabiwi kuwa kwa wakati."
+      },
+      "loading": "Inapakia dashibodi ya utoaji wa mikopo...",
+      "scoringBreakdown": {
+        "title": "Uchanganuzi wa alama za kipimo",
+        "unavailable": "Seva haitoi jumla kwa kila kipengele cha alama. Fungua ombi ili kukagua vipengele vyake."
+      },
+      "stalled": {
+        "application": "Ombi",
+        "customer": "Mteja",
+        "days": "Siku katika hatua",
+        "description": "Maombi yaliyo katika hatua yao ya sasa kwa zaidi ya siku {{days}} za kalenda, marefu zaidi kwanza.",
+        "empty": "Hakuna maombi yaliyokwama kwa vichujio hivi.",
+        "noProspect": "Hakuna rekodi ya mteja mtarajiwa",
+        "offsetLimit": "Ni maombi {{max}} ya kwanza yaliyokwama tu yanayoweza kupitiwa kwa kurasa. Punguza vichujio ili kuona mengine.",
+        "openApplication": "Fungua hali ya utoaji ya ombi {{id}}",
+        "prospect": "Mteja mtarajiwa {{id}}",
+        "status": "Hali ya hatua",
+        "title": "Maombi yaliyokwama",
+        "unassigned": "Hajapangiwa"
+      },
+      "tab": "Utoaji wa mikopo",
+      "title": "Dashibodi ya utoaji wa mikopo"
+    },
+    "progress": {
+      "note": "Huhesabu tu hatua ambazo seva inaripoti zimekamilika. Hiki si kiwango cha maendeleo cha dashibodi.",
+      "title": "Ukamilishaji wa hatua",
+      "value": "Hatua {{completed}} kati ya {{total}} zimekamilika"
+    },
+    "refresh": "Onyesha upya",
+    "refreshing": "Inaonyesha upya",
+    "requirements": {
+      "blocking": "Haya lazima yakamilishwe kabla hatua haijakamilika.",
+      "noModel": "Seva haichapishi mahitaji ya hatua hii.",
+      "none": "Hakuna mahitaji ya lazima yanayosubiri yaliyoripotiwa kwa hatua hii.",
+      "title": "Mahitaji yanayosubiri"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "Ofisi ya Mikopo",
+        "RPC": "RPC – Sajili ya Umma ya Biashara",
+        "RUG": "RUG – Sajili ya Dhamana za Mali Zinazohamishika",
+        "SAT": "SAT – Mamlaka ya Kodi",
+        "SYNTAGE": "Alama ya Syntage"
+      },
+      "description": "SAT, Ofisi ya Mikopo na Alama ya Syntage ni za lazima. RUG na RPC ni za taarifa na hazizuii maendeleo.",
+      "missing": "Ushahidi wa lazima haupo.",
+      "optional": "Si lazima",
+      "required": "Lazima",
+      "statuses": {
+        "COMPLETED": "Imekamilika",
+        "FAILED": "Imeshindwa",
+        "IN_PROGRESS": "Inaendelea",
+        "PENDING": "Inasubiri",
+        "REJECTED": "Imekataliwa",
+        "UNAVAILABLE": "Hakuna ushahidi"
+      },
+      "title": "Alama ya kipimo",
+      "unavailable": "Ushahidi wa vipengele vya alama haupatikani kwenye seva hii.",
+      "unknownComponent": "Kipengele kisichotambulika"
+    },
+    "staff": {
+      "none": "Hakuna afisa wa mikopo aliyepangiwa.",
+      "note": "Afisa wa mikopo wa Fineract aliyepangiwa ombi hili.",
+      "title": "Mfanyakazi anayehusika",
+      "unavailable": "Mfanyakazi anayehusika hapatikani kwenye seva hii."
+    },
+    "timeline": {
+      "completed": "{{stage}} imekamilika",
+      "empty": "Hakuna nyakati za hatua zilizorekodiwa.",
+      "entered": "{{stage}} imeanza",
+      "note": "Imetengenezwa kwa nyakati zilizo kwenye ubao huu tu. Si historia kamili ya shughuli.",
+      "title": "Nyakati za hatua zilizorekodiwa",
+      "updated": "{{stage}} imesasishwa"
+    },
+    "tracker": {
+      "label": "Mtiririko wa utoaji",
+      "viewing": "Hatua iliyochaguliwa"
+    },
+    "unavailable": "Haipatikani",
+    "unknownStage": "Hatua isiyotambulika"
   },
   "acquisition": {
     "title": "Hali ya upataji",
@@ -1159,6 +1448,10 @@
       "Home": "Nyumbani"
     },
     "buttons": {
+      "Add sub-account": "Ongeza akaunti ndogo",
+      "Add sub-office": "Ongeza ofisi ndogo",
+      "Expand": "Panua",
+      "Collapse": "Kunja",
       "Clone": "Nakili",
       "Finalize": "Kamilisha",
       "New Operation": "Operesheni mpya",
@@ -2544,6 +2837,19 @@
       "Session": "Kipindi"
     },
     "inputs": {
+      "Search by name or GL code": "Tafuta kwa jina au msimbo wa GL",
+      "Usage": "Matumizi",
+      "Header": "Kichwa",
+      "Detail": "Maelezo",
+      "Header account": "Akaunti ya kichwa",
+      "Detail account": "Akaunti ya maelezo",
+      "Not applicable": "Haihusiki",
+      "Parent account": "Akaunti kuu",
+      "Sub-accounts": "Akaunti ndogo",
+      "Search by office name or external ID": "Tafuta kwa jina la ofisi au kitambulisho cha nje",
+      "Sub-offices": "Ofisi ndogo",
+      "Tree": "Mti",
+      "List": "Orodha",
       "Breach Start Type": "Aina ya kuanza kwa ukiukaji",
       "Calculated Annual EIR": "EIR ya mwaka iliyokokotolewa",
       "Daily Effective Rate": "Kiwango halisi cha kila siku",
@@ -4645,7 +4951,11 @@
       "Head Office": "Ofisi kuu",
       "Filter addresses": "Chuja anwani",
       "Last updated": "Ilisasishwa mwisho",
-      "Updated by": "Ilisasishwa na"
+      "Updated by": "Ilisasishwa na",
+      "Cash GL Account": "Akaunti ya GL ya fedha taslimu",
+      "Settlement GL Account": "Akaunti ya GL ya malipo kwa mtoa huduma",
+      "Commission GL Account": "Akaunti ya GL ya kamisheni",
+      "Commission VAT GL Account": "Akaunti ya GL ya VAT ya kamisheni"
     },
     "links": {
       "Community": "Jumuiya",
@@ -4911,6 +5221,9 @@
       "Remove tenant": "Ondoa kiingilio cha rejista cha {{identifier}} — hifadhidata yake inabaki salama na hakuna data ya tenant inayofutwa"
     },
     "text": {
+      "Manage offices description": "Ofisi na matawi ya shirika lako na ngazi zake.",
+      "Showing offices of total": "Inaonyesha ofisi {{shown}} kati ya {{total}}",
+      "No offices match the search": "Hakuna ofisi inayolingana na utafutaji.",
       "Investment": {
         "title": "Bidhaa za Uwekezaji",
         "overview": "Muhtasari na Uhasibu",
@@ -4922,6 +5235,12 @@
       "No configured hours": "Hakuna saa zilizosanidiwa",
       "Enabled days need valid opening and closing times": "Siku zilizowezeshwa zinahitaji saa halali za kufungua na kufunga.",
       "Saving changes": "Inahifadhi mabadiliko…",
+      "Chart of accounts description": "Muundo wa leja kuu unaotumika kwa maingizo ya jarida, bidhaa na ripoti za fedha.",
+      "Count account": "Akaunti {{count}}",
+      "Count accounts": "Akaunti {{count}}",
+      "Showing accounts of total": "Inaonyesha akaunti {{shown}} kati ya {{total}}",
+      "Sub-account codes outside parent range": "Misimbo ya akaunti ndogo {{codes}} iko nje ya masafa ya {{parentCode}} ya akaunti kuu. Misimbo inayofuata mpangilio mmoja hurahisisha usomaji wa ripoti.",
+      "No accounts match the filters": "Hakuna akaunti inayolingana na utafutaji na vichujio vya sasa.",
       "No valid saved coordinates": "Ramani haipatikani kwa sababu viwianishi vilivyohifadhiwa havipo au si sahihi.",
       "The transaction receipt could not be loaded. This may be due to:": "Risiti ya muamala haikuweza kupakiwa. Hii inaweza kuwa kutokana na:",
       "Missing or incomplete report configuration": "Usanidi wa ripoti haupo au haujakamilika",
@@ -4936,11 +5255,14 @@
       "Cash received cannot be less than the check amount": "Pesa taslimu zilizopokelewa haziwezi kuwa chini ya kiasi cha hundi.",
       "No eligible cash payment types available": "Hakuna aina zinazofaa za malipo ya pesa taslimu zinazopatikana.",
       "No returned checks found": "Hakuna hundi zilizorudishwa zilizopatikana.",
+      "Only returned savings deposit checks can be paid here": "Hapa ni hundi zilizorudishwa za amana za akiba pekee zinazoweza kulipwa.",
       "Quantity must be a whole number": "Idadi lazima iwe nambari kamili.",
       "Returned check details could not be loaded": "Maelezo ya hundi iliyorudishwa hayakuweza kupakiwa.",
       "Returned check options could not be loaded": "Chaguo za hundi iliyorudishwa hazikuweza kupakiwa.",
       "Returned check payment failed": "Malipo ya hundi iliyorudishwa yameshindwa.",
       "Returned check search failed": "Utafutaji wa hundi zilizorudishwa umeshindwa.",
+      "Returned check search is not available on the connected server": "Utafutaji wa hundi zilizorudishwa haupatikani kwenye seva iliyounganishwa.",
+      "Returned check search returned an unexpected response": "Utafutaji wa hundi zilizorudishwa umerejesha jibu lisilotarajiwa.",
       "Returned check settled successfully": "Hundi iliyorudishwa imelipwa kwa mafanikio.",
       "Settle a returned check with a cash payment": "Lipa hundi iliyorudishwa kwa pesa taslimu.",
       "You do not have permission to settle returned checks": "Huna ruhusa ya kulipa hundi zilizorudishwa.",
@@ -6451,6 +6773,32 @@
         "RECURRINGDEPOSITACCOUNT": "Akaunti ya amana ya mara kwa mara",
         "ACCOUNTTRANSFER": "Uhamishaji wa akaunti",
         "SSBENEFICIARYTPT": "Wapokeaji TPT Huduma ya Kujitegemea"
+      },
+      "fields": {
+        "name": "Jina",
+        "externalId": "Kitambulisho cha Nje",
+        "openingDate": "Tarehe ya Kufungua",
+        "parentId": "ID ya tawi kuu",
+        "locale": "Mpangilio wa eneo",
+        "dateFormat": "Muundo wa tarehe",
+        "description": "Maelezo",
+        "active": "Inayotumika",
+        "officeId": "Ofisi",
+        "productId": "Bidhaa",
+        "amount": "Kiasi",
+        "principal": "Mtaji wa mkopo",
+        "currencyCode": "Sarafu",
+        "transactionDate": "Tarehe ya Muamala",
+        "submittedOnDate": "Imewasilishwa",
+        "numberOfRepayments": "Idadi ya Marejesho",
+        "repaymentEvery": "Kipindi cha malipo",
+        "interestRatePerPeriod": "Kiwango cha Riba"
+      },
+      "statuses": {
+        "Processed": "Imechakatwa",
+        "Pending": "Inasubiri",
+        "Rejected": "Imekataliwa",
+        "Failed": "Imeshindwa"
       }
     },
     "titles": {
@@ -7475,12 +7823,12 @@
       "holdings": "Pesa-Mkononi"
     },
     "actions": {
-      "addDenomination": "Ongeza Dhehebu",
+      "addDenomination": "Ongeza thamani ya noti au sarafu",
       "confirmDeposit": "Thibitisha Amana",
       "finalizeClosing": "Maliza Kufunga",
       "load": "Mzigo",
       "printReceipt": "Chapisha risiti",
-      "removeDenomination": "Ondoa Dhehebu",
+      "removeDenomination": "Ondoa thamani ya noti au sarafu",
       "reprint": "Chapisha upya",
       "retry": "Jaribu tena",
       "search": "Tafuta",
@@ -7493,7 +7841,7 @@
       "amount": "Kiasi",
       "authorization": "Uidhinishaji",
       "authorizedBy": "Imeidhinishwa Na",
-      "authorizedOn": "Imeidhinishwa Imewashwa",
+      "authorizedOn": "Tarehe na saa ya idhini",
       "businessDate": "Tarehe ya Biashara",
       "cashier": "Keshia",
       "cashierId": "Kitambulisho cha Cashier",
@@ -7502,7 +7850,7 @@
       "completedOn": "Imekamilika Kwa",
       "currency": "Sarafu",
       "currentBalance": "Salio la Sasa",
-      "denomination": "Dhehebu",
+      "denomination": "Thamani ya noti au sarafu",
       "description": "Maelezo",
       "difference": "Tofauti",
       "expectedBalance": "Salio linalotarajiwa",
@@ -7516,7 +7864,7 @@
       "outflows": "Inatoka nje",
       "physicalAssets": "Mali za Kimwili",
       "physicalCash": "Fedha ya kimwili",
-      "previousSettlements": "Makazi yaliyotangulia",
+      "previousSettlements": "Makabidhiano ya fedha yaliyotangulia",
       "quantity": "Kiasi",
       "reference": "Rejeleo",
       "search": "Maelezo au kumbukumbu",
@@ -7564,7 +7912,20 @@
     },
     "closing": {
       "confirmTitle": "Thibitisha Kufungwa kwa Sajili ya Mwisho ya Pesa",
-      "confirmText": "Je, ungependa kukamilisha {{cashier}} kwa {{date}} kwa {{currency}}? Inatarajiwa: {{expected}}; pesa taslimu: {{cash}}; hundi: {{checks}}; onyesho la kukagua tofauti: {{difference}}. Uidhinishaji unafanywa na keshia mkuu aliyeingia."
+      "confirmText": "Je, ungependa kukamilisha {{cashier}} kwa {{date}} kwa {{currency}}? Inatarajiwa: {{expected}}; pesa taslimu: {{cash}}; hundi: {{checks}}; onyesho la kukagua tofauti: {{difference}}. Uidhinishaji unafanywa na keshia mkuu aliyeingia.",
+      "registerStatus": {
+        "NOT_OPENED": "Haijafunguliwa",
+        "OPEN": "Imefunguliwa",
+        "COMPLETED": "Imefungwa",
+        "UNAVAILABLE": "Hali haipatikani"
+      },
+      "notOpened": "Sajili hii ya fedha haijafunguliwa. Ifungue kabla ya kujaribu kuifunga.",
+      "closed": "Sajili hii ya fedha tayari imefungwa kwa tarehe ya biashara iliyochaguliwa.",
+      "contextChanged": "Sajili au hali ya fedha imebadilika. Kagua taarifa zilizosasishwa kabla ya kufunga.",
+      "unresolved": "Matokeo ya kufunga hayajathibitishwa. Usibadilishe ombi hili na ukague hali yake kabla ya kujaribu kufunga tena.",
+      "statusUnavailable": "Hali ya sajili haikuweza kuthibitishwa. Pakia taarifa tena.",
+      "refreshFailed": "Risiti iliyothibitishwa imehifadhiwa, lakini hali haikusasishwa. Kagua hali tena.",
+      "checkStatus": "Kagua hali ya kufunga"
     },
     "operation": {
       "confirmText": "Ungependa kutuma amana hii ya mwisho ya {{cashier}} tarehe {{date}} kwa {{currency}}? Fedha: {{cash}}; hundi: {{checks}}."
@@ -9211,7 +9572,218 @@
       "ACCOUNTING_3": "Kulingana na Accrual",
       "CREATE_DRAFT": "Unda Rasimu ya Kiwango",
       "UPDATE_DRAFT": "Sasisha Rasimu ya Kiwango",
-      "PUBLISH": "Chapisha Kiwango cha Configuration"
+      "PUBLISH": "Chapisha Kiwango cha Configuration",
+      "COMPLETE_GROSS_PROJECTION": "Makadirio ghafi kamili",
+      "PARTIAL_PROJECTION": "Makadirio ya sehemu",
+      "CALCULATION_BLOCKED": "Ukokotoaji umezuiwa",
+      "QUOTE_ONLY": "Nukuu pekee",
+      "NOT_CHECKED_QUOTE_ONLY": "Fedha hazijakaguliwa (nukuu pekee)",
+      "VERIFICATION_UNAVAILABLE_QUOTE_PRESERVED": "Uthibitishaji wa fedha haupatikani; nukuu imehifadhiwa",
+      "PROJECTED_NO_TRANSFER": "Inakadiriwa — hakuna uhamisho",
+      "PROJECTED_NO_SETTLEMENT": "Inakadiriwa — hakuna malipo",
+      "NO_PUBLISHED_RATE_AT_REQUESTED_INSTANT": "Hakuna kiwango kilichochapishwa kwa tarehe iliyoombwa.",
+      "PUBLISHED_RATE_POLICY_REVISION_DIFFERS_FROM_CURRENT_POLICY": "Kiwango kilichochapishwa kiliidhinishwa kwa toleo tofauti la sera.",
+      "NO_APPLICABLE_PUBLISHED_RATE": "Hakuna kiwango kilichochapishwa kinachotumika kwa kiasi na muda huu.",
+      "PUBLISHED_RATE_SNAPSHOT_INCOMPATIBLE_WITH_REQUEST": "Picha ya kiwango kilichochapishwa haiendani na ombi hili.",
+      "FUTURE_RENEWAL_RATE_NOT_EXPLICITLY_PUBLISHED": "Kiwango cha baadaye hakipatikani: hakuna kiwango kilichochapishwa waziwazi kwa usasishaji huu.",
+      "RENEWAL_PRINCIPAL_OUTSIDE_PRODUCT_LIMITS_OR_PRECISION": "Mtaji wa usasishaji uko nje ya mipaka au usahihi wa bidhaa.",
+      "TENANT_ROUNDING_CHANGED_DURING_PROJECTION_RETRY": "Ukadiriaji wa mpangaji ulibadilika wakati wa makadirio. Jaribu tena.",
+      "START_DATE_MIDNIGHT_AMBIGUOUS_OR_NONEXISTENT": "Usiku wa manane wa tarehe ya kuanza una utata au haupo katika saa za mpangaji.",
+      "RENEWAL_MIDNIGHT_AMBIGUOUS_OR_NONEXISTENT": "Usiku wa manane wa tarehe ya usasishaji una utata au haupo katika saa za mpangaji.",
+      "NATIVE_INTEREST_CALCULATION_TYPE_MISSING_OR_UNSUPPORTED": "Aina asili ya ukokotoaji wa riba haipo au haitumiki.",
+      "NATIVE_DAY_COUNT_MISSING_OR_UNSUPPORTED": "Msingi asili wa kuhesabu siku haupo au hautumiki.",
+      "NATIVE_DAILY_COMPOUNDING_USES_FLOATING_POINT": "Riba mchanganyiko ya kila siku asili hutumia hesabu za nukta inayoelea na imezuiwa.",
+      "NATIVE_COMPOUNDING_PERIOD_MISSING_OR_UNVERIFIED": "Kipindi asili cha riba mchanganyiko hakipo au hakijathibitishwa.",
+      "NATIVE_POSTING_PERIOD_MISSING_OR_UNVERIFIED": "Kipindi asili cha kurekodi hakipo au hakijathibitishwa.",
+      "NATIVE_FINANCIAL_YEAR_CONVENTION_MISSING_OR_INVALID": "Kanuni asili ya mwaka wa fedha haipo au si halali.",
+      "NATIVE_ANNUAL_FEBRUARY_BOUNDARY_UNVERIFIED": "Riba mchanganyiko ya kila mwaka asili kuvuka mipaka ya Februari haijathibitishwa.",
+      "NATIVE_POSTING_DATE_CONVENTION_MISSING": "Kanuni asili ya tarehe ya kurekodi haipo.",
+      "NATIVE_TENANT_ROUNDING_UNINITIALIZED": "Ukadiriaji wa mpangaji haujaanzishwa.",
+      "NATIVE_MINIMUM_INTEREST_BALANCE_INVALID": "Salio asili la chini kwa riba si halali.",
+      "MONTHLY_PAYOUT_REQUIRES_MATCHING_NATIVE_MONTHLY_COMPOUNDING_AND_POSTING": "Malipo ya kila mwezi yanahitaji riba mchanganyiko na kurekodi kwa kila mwezi asili.",
+      "NON_BINDING_ESTIMATE_NOT_A_CONTRACTUAL_RATE_OR_SETTLEMENT_COMMITMENT": "Makadirio yasiyo ya lazima: si kiwango cha mkataba wala ahadi ya malipo.",
+      "PUBLISHED_RATE_SCHEDULE_SNAPSHOT_MAY_CHANGE": "Ratiba ya viwango vilivyochapishwa inaweza kubadilika.",
+      "DATES_UNADJUSTED_FOR_WEEKENDS_AND_HOLIDAYS": "Tarehe hazirekebishwi kwa wikendi au sikukuu.",
+      "AVAILABLE_FUNDS_VERIFICATION_UNAVAILABLE": "Uthibitishaji wa fedha zinazopatikana haupatikani.",
+      "NON_BINDING_GROSS_ESTIMATE": "Makadirio ghafi yasiyo ya lazima.",
+      "NO_FINANCIAL_EXECUTION": "Hakuna utekelezaji wa kifedha.",
+      "NO_CUSTOMER_ASSOCIATION": "Nukuu haziunganishwi na wateja.",
+      "FUNDS_VERIFICATION_UNAVAILABLE": "Uthibitishaji wa fedha haupatikani.",
+      "DAILY_COMPOUNDING_BLOCKED_FLOATING_POINT": "Riba mchanganyiko ya kila siku imezuiwa (hesabu za nukta inayoelea).",
+      "QUARTERLY_AND_BIANNUAL_CONVENTIONS_UNVERIFIED": "Kanuni za robo mwaka na nusu mwaka hazijathibitishwa.",
+      "RENEWALS_REQUIRE_EXPLICIT_FUTURE_PUBLISHED_PRICING": "Usasishaji unahitaji viwango vya baadaye vilivyochapishwa waziwazi.",
+      "HISTORY_SCOPED_TO_AUTHENTICATED_ACTOR": "Historia inajumuisha tu nukuu zilizoundwa na mtumiaji wako."
+    },
+    "simulator": {
+      "title": "Kiigaji cha Uwekezaji",
+      "open": "Iga Uwekezaji",
+      "subtitle": "Kadiria mapato ghafi yanayowezekana kwa uwekezaji wa Hati ya Ahadi na CEDE.",
+      "flags": "Sifa za makadirio",
+      "grossEstimate": "Makadirio ghafi",
+      "taxesNotIncluded": "Kodi hazijajumuishwa",
+      "nonBinding": "Makadirio yasiyo ya lazima",
+      "customerContext": "Muktadha wa mteja",
+      "notLinked": "Nukuu haziunganishwi na rekodi ya mteja.",
+      "customerUnverified": "Muktadha wa mteja haukuweza kuthibitishwa. Taarifa za akaunti zimefichwa; uigaji wa nukuu pekee bado unapatikana.",
+      "quoteOnlyMode": "Hali ya nukuu pekee: hakuna mteja aliyechaguliwa, kwa hiyo hakuna salio linaloonyeshwa.",
+      "forbidden": "Huna ruhusa ya kutumia kiigaji cha uwekezaji.",
+      "createForbidden": "Unaweza kukagua bidhaa, lakini huna ruhusa ya kuunda uigaji.",
+      "unavailableTitle": "Uigaji haupatikani",
+      "unavailable": "Haipatikani",
+      "steps": {
+        "product": "Chagua Bidhaa",
+        "amount": "Kiasi cha Uwekezaji",
+        "term": "Muda wa Uwekezaji",
+        "options": "Chaguo za Uwekezaji",
+        "results": "Matokeo ya Uigaji"
+      },
+      "productHint": "Ni bidhaa zenye sera ya uwekezaji iliyothibitishwa, kiwango kilichochapishwa kinachotumika na huduma ya uigaji inayopatikana pekee ndizo zinazoweza kuigwa.",
+      "noEligibleProducts": "Hakuna Bidhaa Zinazostahili",
+      "noEligibleProductsHint": "Hakuna bidhaa ya uwekezaji iliyosanidiwa kwa uigaji. Kwanza sanidi sera iliyothibitishwa na uchapishe kiwango kinachotumika.",
+      "hiddenUnconfigured": "Bidhaa {{count}} za amana za muda maalum zisizo na sera ya uwekezaji hazionyeshwi.",
+      "productNotConfigured": "Bidhaa iliyochaguliwa haina tena sera halali ya uwekezaji.",
+      "facts": {
+        "configuration": "Usanidi",
+        "rate": "Kiwango Kilichochapishwa",
+        "simulation": "Uigaji",
+        "available": "Inapatikana"
+      },
+      "reasons": {
+        "configurationUnavailable": "Usanidi wa uwekezaji haukuweza kupakiwa.",
+        "policyMissing": "Hakuna sera ya uwekezaji iliyosanidiwa.",
+        "policyInvalid": "Sera ya uwekezaji haipiti uthibitishaji dhidi ya bidhaa asili.",
+        "rateUnknown": "Upatikanaji wa kiwango kilichochapishwa haukuweza kuthibitishwa.",
+        "noEffectiveRate": "Hakuna kiwango kilichochapishwa kinachotumika",
+        "simulationUnavailable": "Huduma ya uigaji haipatikani.",
+        "simulationForbidden": "Ruhusa ya uigaji inahitajika."
+      },
+      "selectProductFirst": "Kwanza chagua bidhaa inayostahili.",
+      "amountLabel": "Kiasi cha Uwekezaji ({{currency}})",
+      "amountLimits": "Kiwango cha chini: {{minimum}} · Kiwango cha juu: {{maximum}}",
+      "amountErrors": {
+        "required": "Weka kiasi cha uwekezaji.",
+        "format": "Weka kiasi chanya kamili chenye nafasi za desimali zisizozidi {{digits}} na bila vitenganishi.",
+        "multiple": "Kiasi lazima kiwe kigawe cha {{multiple}}.",
+        "belowMinimum": "Kiasi ni chini ya kiwango cha chini cha bidhaa cha {{minimum}}.",
+        "aboveMaximum": "Kiasi kinazidi kiwango cha juu cha bidhaa cha {{maximum}}."
+      },
+      "enterAmountFirst": "Kwanza weka kiasi halali cha uwekezaji.",
+      "termLabel": "Muda wa Uwekezaji (siku)",
+      "days": "Siku {{days}}",
+      "termRules": "Siku {{minimum}}–{{maximum}}, kwa nyongeza za siku {{step}}",
+      "termError": "Chagua muda kati ya siku {{minimum}} na {{maximum}}, kwa nyongeza za siku {{step}}.",
+      "termRange": "Siku {{minimum}}–{{maximum}}",
+      "termErrorRange": "Chagua muda kati ya siku {{minimum}} na {{maximum}}.",
+      "startDate": "Tarehe ya Kuanza kwa Nukuu",
+      "startDateHint": "Tarehe ya biashara ya mpangaji iliyorejeshwa na seva.",
+      "startDateUnavailable": "Tarehe ya biashara ya mpangaji haikuweza kupakiwa kwa bidhaa hii, kwa hiyo uigaji hauwezi kuanza.",
+      "startDateForbidden": "Ruhusa ya kusoma viwango inahitajika ili kupakia tarehe ya biashara ya mpangaji.",
+      "ratePreview": "Muhtasari wa Kiwango Kilichosanidiwa",
+      "ratePreviewHint": "Utafutaji wa usanidi pekee. Kiwango na mapato rasmi hutoka kwenye uigaji.",
+      "ratePreviewLoading": "Inakagua kiwango kilichosanidiwa…",
+      "chooseTermFirst": "Kwanza chagua muda halali wa uwekezaji.",
+      "options": {
+        "policyFixed": "Utaratibu wa riba na uongezaji kwenye mtaji huamuliwa na sera ya bidhaa; uigaji hutumia thamani zilizosanidiwa.",
+        "automaticReinvestment": "Uwekezaji upya wa Kiotomatiki",
+        "cycles": "Idadi ya Mizunguko ya Uwekezaji upya",
+        "cyclesHint": "Hadi mizunguko {{maximum}} ya uwekezaji upya kwa muda huu.",
+        "cyclesError": "Chagua kati ya mzunguko 1 na {{maximum}}.",
+        "cyclesValue": "Mizunguko {{count}} ya uwekezaji upya",
+        "noReinvestment": "Hakuna uwekezaji upya",
+        "reinvestmentDisabled": "Uwekezaji upya wa kiotomatiki haujawezeshwa kwa bidhaa hii.",
+        "reinvestmentNotAllowed": "Sera ya bidhaa au kipindi cha makadirio hakiruhusu uwekezaji upya kwa muda huu.",
+        "futureRates": "Kila usasishaji hupimwa tu kwa kiwango kilichochapishwa waziwazi kwa tarehe yake ya kuanza ya baadaye. Viwango vya baadaye havijahakikishwa, na hakuna uwekezaji upya unaotekelezwa."
+      },
+      "summaryTitle": "Muhtasari wa Hali",
+      "fundingMode": "Hali ya Ufadhili",
+      "quoteOnly": "Nukuu pekee: ustahiki wa ufadhili haukaguliwi, na fedha hazihifadhiwi wala hazitolewi.",
+      "notReady": "Kamilisha hatua zilizotangulia ili kuwezesha uigaji.",
+      "incomplete": "Kamilisha hatua zilizotangulia kabla ya kuiga.",
+      "simulate": "Iga",
+      "simulateWithoutFunds": "Iga Bila Fedha",
+      "generateQuote": "Tengeneza Nukuu Pekee",
+      "calculating": "Inakokotoa uigaji…",
+      "complete": "Uigaji umekamilika.",
+      "confirmResult": "Thibitisha Matokeo",
+      "tryAgain": "Jaribu Tena",
+      "uncertain": "Matokeo hayakuweza kuthibitishwa. Kuthibitisha hutuma tena ombi lile lile kwa ufunguo ule ule; seva hurejesha nukuu iliyohifadhiwa badala ya kuunda nakala.",
+      "contextMismatch": "Jibu halikulingana na bidhaa, kiasi au muda ulioombwa na limetupwa.",
+      "errors": {
+        "invalidRequest": "Ombi la uigaji limekataliwa kwa kuwa si halali. Kagua maelezo na kanuni za bidhaa.",
+        "notFound": "Bidhaa, sera au uigaji haukupatikana, au huduma ya uigaji haijasakinishwa.",
+        "conflict": "Ufunguo wa ombi tayari umetumika kwa data tofauti. Iga tena ili kuunda nukuu mpya.",
+        "unsupportedScenario": "Hali hii haitumiki au si halali kwa uigaji."
+      },
+      "generateAnother": "Tengeneza Uigaji Mwingine",
+      "resultsTitle": "Makadirio ya Uwekezaji",
+      "storedTitle": "Nukuu Iliyohifadhiwa",
+      "storedNote": "Inaonyeshwa kama ilivyokokotolewa awali. Haikokotolewi upya kwa viwango vya sasa.",
+      "disclaimer": "Uigaji huu ni makadirio ya mapato ghafi pekee. Kodi za mwisho, ada, viwango vinavyotumika na masharti ya mkataba vinaweza kuathiri kiasi kitakachopokelewa.",
+      "noExecution": "Hakuna akaunti inayofunguliwa, hakuna fedha zinazohifadhiwa au kuhamishwa, na hakuna riba inayorekodiwa.",
+      "partial": "Makadirio ya sehemu: baadhi ya mizunguko haikuweza kupimwa, kwa hiyo jumla hazipatikani.",
+      "blocked": "Ukokotoaji umezuiwa: hakuna thamani za makadirio zinazopatikana. Kagua vizuizi vilivyo hapa chini.",
+      "principal": "Mtaji wa Uwekezaji",
+      "annualRate": "Kiwango cha Riba cha Mwaka",
+      "term": "Muda wa Uwekezaji",
+      "grossInterest": "Riba Ghafi Inayokadiriwa",
+      "maturityValue": "Thamani Inayotarajiwa Wakati wa Kukomaa",
+      "maturityDate": "Tarehe Inayotarajiwa ya Kukomaa",
+      "simulationId": "Kitambulisho cha Uigaji",
+      "notStored": "Haijahifadhiwa",
+      "calculatedAt": "Ilikokotolewa (UTC)",
+      "businessDate": "Tarehe ya Biashara",
+      "calculationStatus": "Hali ya Ukokotoaji",
+      "calculationVersion": "Toleo la Ukokotoaji",
+      "fundsReserved": "Fedha Zilizohifadhiwa",
+      "notes": "Maelezo ya Uigaji",
+      "restrictions": "Vikwazo vya Uigaji",
+      "reinvestmentSchedule": "Ratiba ya Uwekezaji upya",
+      "cycle": "Mzunguko",
+      "cycleTitle": "Mzunguko {{number}}",
+      "openingPrincipal": "Mtaji wa Mwanzo",
+      "capitalized": "Riba Iliyoongezwa kwenye Mtaji",
+      "closingValue": "Thamani ya Mwisho Inayotarajiwa",
+      "futureRateUnavailable": "Kiwango cha baadaye hakipatikani",
+      "paymentSchedule": "Ratiba ya Malipo",
+      "payment": "Malipo",
+      "paymentDate": "Tarehe Inayotarajiwa ya Malipo",
+      "interestPayout": "Malipo ya Riba",
+      "principalReturned": "Mtaji Uliorejeshwa",
+      "accrualSchedule": "Vipindi vya Ulimbikizaji wa Riba",
+      "endDateExclusive": "Tarehe ya Mwisho (bila kujumuisha)",
+      "postingDate": "Tarehe Inayotarajiwa ya Kurekodi",
+      "history": {
+        "title": "Nukuu Zako za Hivi Karibuni",
+        "hint": "Nukuu zilizohifadhiwa zilizoundwa na mtumiaji wako. Haziunganishwi na wateja na zinaonyeshwa kama zilivyokokotolewa.",
+        "empty": "Bado hakuna nukuu zilizohifadhiwa.",
+        "view": "Tazama nukuu {{id}}",
+        "loadMore": "Pakia zaidi",
+        "close": "Funga nukuu"
+      },
+      "funding": {
+        "title": "Muktadha wa Ufadhili wa Mteja",
+        "mainAccount": "Akaunti Kuu",
+        "accountBalance": "Salio la Akaunti",
+        "availableBalance": "Salio Linalopatikana (baada ya kuzuiliwa)",
+        "availableHint": "Salio asili linalopatikana ni salio la akaunti ukiondoa kiasi kilichozuiliwa. Si kiasi kilichothibitishwa kinachopatikana kwa uwekezaji.",
+        "accountBalanceHint": "Salio la akaunti pekee. Kiasi kilichozuiliwa na vikwazo havijaonyeshwa.",
+        "retrieval": "Hali ya Upatikanaji",
+        "retrieved": "Imepatikana; umiliki wa mteja umethibitishwa",
+        "loading": "Inapakia Akaunti Kuu…",
+        "noMainAccount": "Hakuna Akaunti Kuu iliyounganishwa na mteja huyu.",
+        "balanceUnavailable": "Salio la akaunti halikuweza kuthibitishwa.",
+        "permissionDenied": "Huna ruhusa ya kuona salio la Akaunti Kuu ya mteja huyu.",
+        "ownershipFailed": "Umiliki wa akaunti haukuweza kuthibitishwa, kwa hiyo hakuna taarifa za akaunti zinazoonyeshwa.",
+        "inactive": "Akaunti Kuu haiko hai.",
+        "currencyMismatch": "Sarafu ya akaunti ni tofauti na sarafu ya bidhaa, kwa hiyo salio haliwezi kulinganishwa.",
+        "notAssessed": "Weka kiasi halali ili kukilinganisha na salio la akaunti.",
+        "proposed": "Uwekezaji Uliopendekezwa",
+        "insufficient": "Fedha Hazitoshi",
+        "insufficientHint": "Salio la akaunti iliyochaguliwa ni chini ya kiasi cha uwekezaji kilichopendekezwa.",
+        "withoutFunds": "Uigaji unapatikana hata bila fedha za kutosha.",
+        "covered": "Salio linatosha kiasi kilichopendekezwa, lakini ustahiki wa ufadhili haujathibitishwa. Salio la chini, vikwazo na uzuiaji wa baadaye havipimwi.",
+        "quoteOnly": "Uigaji wote ni wa nukuu pekee. Ustahiki wa ufadhili haukaguliwi, na fedha hazihifadhiwi wala hazitolewi kamwe."
+      }
     }
   },
   "loanDocuments": {
@@ -9437,7 +10009,25 @@
     "pageMatches": "Matokeo {{count}} katika ukurasa huu (ukurasa wa seva {{start}}–{{end}} kati ya {{total}})",
     "currencyLoading": "Inapakia sarafu…",
     "currencyUnavailable": "Sarafu hazipatikani. Jaribu tena kupakia sarafu zinazotumika.",
-    "rejectionCanceled": "Uteuzi au ruhusa zimebadilika. Hakuna ombi lililokataliwa."
+    "rejectionCanceled": "Uteuzi au ruhusa zimebadilika. Hakuna ombi lililokataliwa.",
+    "location": "Mahali",
+    "reset": "Weka upya",
+    "overdueCount": "{{count}} zinasubiri zaidi ya siku 10",
+    "overdue": "Imechelewa",
+    "queued": "Inasubiri idhini ya mhakiki",
+    "queuedCount": "{{count}} zinasubiri idhini ya mhakiki",
+    "readyToDisburse": "Tayari kutolewa · Ukaguzi wa akaunti unahitajika",
+    "notSubmitted": "Haijawasilishwa",
+    "permissionChanged": "Ruhusa imebadilika. Kagua ufikiaji na onyesha upya.",
+    "applicationChanged": "Maelezo au hali ya akaunti imebadilika. Onyesha upya na kagua mkopo.",
+    "commandDateInvalid": "Tarehe ya amri au ombi si halali. Kagua tarehe ya ombi na tarehe ya sasa ya biashara.",
+    "multiDisbursementReview": "Mkopo wenye utoaji wa awamu nyingi. Tumia idhini ya kila mkopo.",
+    "topUpReview": "Mkopo wa nyongeza. Tumia idhini ya kila mkopo.",
+    "floatingRateReview": "Mkopo wa riba inayobadilika. Tumia idhini ya kila mkopo.",
+    "discountedReview": "Mkopo wenye punguzo. Tumia idhini ya kila mkopo.",
+    "approvalDataChanged": "Kiasi cha idhini, sarafu au maelezo ya akaunti hayajakamilika au yamebadilika. Fungua mkopo kwa ukaguzi.",
+    "approvalDateInvalid": "Tarehe ya idhini ni baada ya utoaji uliopangwa. Kagua tarehe za mkopo.",
+    "preflightUnavailable": "Maelezo au kiolezo cha idhini hakikuweza kuthibitishwa. Onyesha upya na kagua kabla ya kujaribu tena."
   },
   "clientApproval": {
     "actions": "Vitendo",
@@ -9555,5 +10145,535 @@
     "unknownClient": "Mteja au kikundi hakipatikani",
     "unknownOffice": "Ofisi haipatikani",
     "viewLoan": "Tazama mkopo {{account}}"
+  },
+  "massRejection": {
+    "description": "Kataa maombi kadhaa kwa sababu na tarehe moja.",
+    "onlyRejectable": "Onyesha maombi yanayoweza kukataliwa tu",
+    "active": "Tayari hai",
+    "rejected": "Tayari limekataliwa",
+    "approved": "Batilisha idhini kwanza",
+    "panel": "Uthibitisho wa kukataa",
+    "rejectCount": "Kataa maombi {{count}}",
+    "total": "Jumla iliyoombwa",
+    "remove": "Ondoa ombi",
+    "empty": "Chagua maombi yanayostahiki kukataliwa.",
+    "search": "Tafuta mteja au ombi",
+    "documentation": "Nyaraka hazijakamilika",
+    "custom": "Sababu nyingine",
+    "describeReason": "Eleza sababu ya kukataa",
+    "officerNote": "Dokezo kwa afisa wa mikopo (hiari)",
+    "reasonRequired": "Chagua sababu ya kukataa.",
+    "noteLimit": "Herufi {{count}} / 1,000 pamoja na sababu",
+    "noteTooLong": "Sababu na dokezo kwa pamoja zisizidi herufi 1,000.",
+    "warning": "Kukataa maombi haya kuna athari kubwa. Wateja wanaweza kuhitaji kuwasilisha maombi mapya.",
+    "eligibleCount": "Maombi {{count}} kati ya {{total}} yanaweza kukataliwa",
+    "countUnavailable": "Idadi ya maombi yanayostahiki haipatikani",
+    "batchCounts": "{{succeeded}} yamethibitishwa · {{failed}} yameshindwa · {{uncertain}} hayana uhakika · {{queued}} yanasubiri idhini",
+    "previousAttempt": "Amri ya awali inahitaji uthibitisho. Kagua akaunti kabla ya kujaribu tena.",
+    "queued": "Inasubiri idhini ya mkaguzi",
+    "invalidDate": "Weka tarehe halali isiyozidi tarehe ya biashara.",
+    "beforeSubmission": "Tarehe ya kukataa haiwezi kutangulia tarehe ya kuwasilisha ombi lililochaguliwa.",
+    "changed": "Ombi limebadilika. Kagua hali yake ya sasa.",
+    "permission": "Ruhusa ya kukataa mkopo inahitajika.",
+    "preflight": "Ombi halikuweza kuthibitishwa. Hakuna amri iliyotumwa.",
+    "readback": "Matokeo au dokezo lililohifadhiwa halikuweza kuthibitishwa. Kagua akaunti; usitume tena.",
+    "backendValidation": "Fineract imekataa amri. Kagua akaunti na vikwazo vya tarehe, uhamisho na biashara.",
+    "ineligible": "Hali au bidhaa hii haiwezi kukataliwa hapa.",
+    "businessDate": "Tarehe ya Biashara",
+    "reasonPrefix": "Sababu ya Kukataa",
+    "notePrefix": "Kumbuka",
+    "rejectOne": "Kataa ombi 1",
+    "searchScope": "Utafutaji wa maandishi unahusu ukurasa huu tu. Chagua mteja aliyependekezwa kwa maombi yake yote; vichujio vya tarehe na bidhaa vinahusu matokeo yote.",
+    "pendingScope": "Upangaji wa kurasa huhesabu maombi yanayosubiri. Ustahiki wa bidhaa hukaguliwa kwenye kila ukurasa."
+  },
+  "commercialPipeline": {
+    "tab": "Paneli ya biashara",
+    "title": "Ufuatiliaji wa mchakato",
+    "description": "Fuatilia wateja watarajiwa kutoka usajili hadi utoaji wa fedha.",
+    "refresh": "Onyesha upya",
+    "forbidden": "Huna ruhusa ya kusoma wateja watarajiwa.",
+    "inProgress": "Wateja watarajiwa wanaoendelea",
+    "onTime": "Kwa wakati · siku 1–5",
+    "atRisk": "Hatarini · siku 6–10",
+    "overdue": "Imechelewa · zaidi ya siku 10",
+    "average": "Wastani wa muda hadi utoaji wa fedha",
+    "unavailable": "Haipatikani",
+    "rule": "Inakiuka kanuni ya biashara ya siku 10",
+    "metricGap": "Idadi, muda wa kusubiri na wastani wa mizunguko iliyokamilika vinahitaji viungo vya maombi, hali na tarehe za kuanza zilizothibitishwa.",
+    "search": "Tafuta kwa rejeleo au mteja mtarajiwa",
+    "executive": "Afisa wa biashara",
+    "branch": "Tawi",
+    "all": "Wote",
+    "aging": "Muda katika hatua",
+    "filterGap": "Vichujio vya afisa na muda havipatikani: mgawo na tarehe za kuanza hatua hazijatolewa.",
+    "scope": "Waliopakiwa: {{loaded}} · Wanaolingana: {{total}}",
+    "sortGap": "Mpangilio wa ID. Kupanga kwa muda wa kusubiri hakupatikani.",
+    "loading": "Inapakia wateja watarajiwa…",
+    "error": "Imeshindwa kupakia wateja watarajiwa. Jaribu tena.",
+    "retry": "Jaribu tena",
+    "empty": "Hakuna wateja watarajiwa wanaolingana na utafutaji.",
+    "matrix": "Mchakato wa biashara wa hatua nane",
+    "prospect": "Mteja mtarajiwa",
+    "reportedStage": "Hatua iliyoripotiwa",
+    "durationUnknown": "Muda haupatikani",
+    "legend": "Viwango vya siku za kalenda",
+    "stageGap": "? = Hali haijulikani. Matukio hayawezi kuunganishwa na hatua za mkopo bila kiungo cha ombi kilichothibitishwa.",
+    "traceability": "Ufuatiliaji",
+    "viewFile": "Angalia faili",
+    "snapshotGap": "Muhtasari wa hatua za karibuni. Historia kamili ya matukio haipatikani.",
+    "registration": "Hali ya usajili",
+    "lastCompleted": "Hatua ya mwisho iliyoripotiwa kukamilika",
+    "stopped": "Hatua ya kusimama iliyoripotiwa",
+    "notes": "Fungua maelezo ya mteja",
+    "selectProspect": "Chagua mteja mtarajiwa kuona muhtasari wa hatua.",
+    "actionGap": "Arifa, maombi ya hati na uwasilishaji wa suala juu havipatikani. Maelezo hufunguka katika utaratibu uliopo wenye ruhusa.",
+    "attention": "Inahitaji uangalizi",
+    "attentionScope": "Hatua za kusimama zilizoripotiwa kwenye ukurasa huu pekee. Ukali, mahitaji yanayokosekana na muda wa kusubiri havipatikani.",
+    "view": "Angalia",
+    "noAttention": "Hakuna hatua za kusimama zilizoripotiwa kwenye ukurasa huu. Muda wa kusubiri haukuweza kutathminiwa.",
+    "unknown": "Haijulikani",
+    "departments": {
+      "commercial": "Biashara",
+      "compliance": "Uzingatiaji",
+      "credit": "Mikopo",
+      "executive": "Afisa",
+      "committee": "Kamati",
+      "legal": "Sheria"
+    },
+    "stages": {
+      "ONBOARDING": "Usajili wa biashara",
+      "COMPLIANCE": "Jalada la nyaraka",
+      "PARAMETRIC_SCORE": "Tathmini ya vigezo",
+      "FILE_INTEGRATION": "Ukamilishaji wa jalada",
+      "CREDIT_ANALYSIS": "Uchambuzi wa mkopo",
+      "APPROVAL": "Idhini",
+      "LEGAL_INSTRUMENTATION": "Nyaraka za kisheria na uthibitishaji",
+      "DISBURSEMENT": "Utoaji wa fedha / ufadhili"
+    }
+  },
+  "auditRedesign": {
+    "title": "Njia za Ukaguzi",
+    "description": "Kila uundaji, mabadiliko na ufutaji katika mfumo, pamoja na aliyefanya na aliyeidhinisha.",
+    "savedFilters": "Vichujio vilivyohifadhiwa",
+    "export": "Hamisha CSV",
+    "officeToday": "Mabadiliko ya ofisi leo",
+    "myEvents": "Matukio yangu ya ukaguzi",
+    "searchMode": "Njia ya kutafuta",
+    "trailId": "Kitambulisho cha Njia",
+    "resourceId": "Kitambulisho cha Rasilimali",
+    "user": "Mtumiaji",
+    "search": "Tafuta kwa ID ya ukaguzi, rasilimali au mtumiaji",
+    "madeRange": "Tarehe na saa ya uundaji",
+    "entity": "Shirika",
+    "action": "Kitendo",
+    "all": "Zote",
+    "status": "Hali",
+    "madeBy": "Imefanywa na",
+    "checker": "Kikagua",
+    "apply": "Tumia",
+    "clear": "Futa vyote",
+    "timezone": "Tarehe na saa hutumia ukanda wa saa wa eneo sawa na mfuatano wa matukio.",
+    "madeFrom": "Mtengenezaji kuanzia",
+    "madeTo": "Mtengenezaji hadi",
+    "checkedFrom": "Mkaguzi kuanzia",
+    "checkedTo": "Mkaguzi hadi",
+    "invalid": "Chagua ID kamili halali au mtumiaji mwenye ruhusa na kipindi halali cha tarehe.",
+    "managePresets": "Dhibiti vichujio vilivyohifadhiwa",
+    "presetScope": "Vichujio hubaki katika mwonekano huu tu na hufutwa kipindi au mpangaji anapobadilika. API hii haiungi mkono kichujio cha mkaguzi anayekosekana.",
+    "presetName": "Jina la kichujio",
+    "save": "Hifadhi",
+    "deletePreset": "Futa kichujio",
+    "cancel": "Ghairi",
+    "exportProgress": "Inahamisha rekodi {{count}}…",
+    "backToEvent": "Rudi kwenye tukio la awali",
+    "historyScope": "Historia ya {{entityName}} #{{resourceId}}. Seva hutafuta viambishi vya aina; huonyeshwa utambulisho kamili wa ukurasa huu tu. Idadi ya kurasa huhesabu matokeo ya seva.",
+    "matching": "Matukio {{count}} yanayolingana",
+    "historyEvents": "Matukio kamili {{count}} katika ukurasa huu",
+    "serverPage": "Ukurasa wa seva · mapya kwanza kwa chaguo-msingi",
+    "loading": "Inapakia matukio ya ukaguzi yaliyorekodiwa…",
+    "loadError": "Matukio ya ukaguzi yaliyorekodiwa hayakuweza kupakiwa.",
+    "retry": "Jaribu tena",
+    "resource": "Rasilimali",
+    "resourceNumber": "Rasilimali #{{id}}",
+    "empty": "Hakuna matukio ya ukaguzi yanayolingana na vichujio.",
+    "noHistoryPage": "Hakuna matukio kamili ya rasilimali katika ukurasa huu wa seva. Kurasa nyingine zinaweza kuwa nayo.",
+    "pagination": "Kurasa za matukio ya ukaguzi",
+    "eventDetails": "Maelezo ya tukio lililochaguliwa",
+    "close": "Funga maelezo",
+    "detailError": "Maelezo ya ukaguzi hayapatikani au utambulisho haukuweza kuthibitishwa.",
+    "notRecorded": "Haikurekodiwa",
+    "reviewed": "Alikaguliwa na",
+    "pending": "Inasubiri ukaguzi",
+    "failed": "Hakuna mkaguzi aliyerekodiwa kwa matokeo haya",
+    "missingChecker": "Hakuna mkaguzi aliyerekodiwa",
+    "checkerNotice": "Mtiririko wa idhini hauwezi kutambuliwa bila metadata ya mkaguzi.",
+    "submittedChanges": "Mabadiliko yaliyowasilishwa",
+    "previousUnavailable": "API hii haikurekodi thamani za awali. Hizi ni thamani zilizowasilishwa, si ulinganisho wa kihistoria.",
+    "noSafeFields": "Hakuna sehemu salama zilizowasilishwa zinazotumika zinazopatikana.",
+    "viewJson": "Angalia JSON ya ombi",
+    "invalidJson": "JSON ya ombi haipatikani au si sahihi.",
+    "requestDetails": "Maelezo ya ombi",
+    "clientIp": "IP ya mteja",
+    "office": "Ofisi",
+    "copy": "Nakili ukaguzi",
+    "history": "Historia ya rasilimali #{{id}}",
+    "standalone": "Fungua maelezo ya ukaguzi",
+    "permission": "Huna ruhusa ya kuona historia ya ukaguzi.",
+    "copied": "Ukaguzi umenakiliwa.",
+    "copyFailed": "Ukaguzi haukuweza kunakiliwa.",
+    "exportDone": "Uhamishaji wa CSV iliyochujwa umekamilika.",
+    "exportFailed": "Hakuna uhamishaji uliokamilika. Matokeo yamebadilika, hayajakamilika, yanazidi rekodi 10,000 au hayakuweza kupakiwa. Punguza vichujio na ujaribu tena.",
+    "madeOn": "Iliundwa",
+    "checkedOn": "Ilikaguliwa",
+    "openOffice": "Fungua ofisi"
+  },
+  "auditDetails": {
+    "title": "Maelezo ya ukaguzi",
+    "trail": "Rekodi",
+    "activity": "{{maker}} · {{action}} · {{entity}} tarehe {{date}}",
+    "navigation": "Urambazaji wa ukaguzi",
+    "previousTrail": "Rekodi iliyotangulia",
+    "nextTrail": "Rekodi inayofuata",
+    "copy": "Nakili ukaguzi",
+    "export": "Hamisha JSON",
+    "back": "Rudi kwenye rekodi za ukaguzi",
+    "metadata": "Metadata ya ukaguzi",
+    "madeBy": "Imefanywa na",
+    "maker": "Mwandishi",
+    "dateTime": "Tarehe na saa",
+    "resource": "Rasilimali",
+    "openOffice": "Fungua ofisi",
+    "checker": "Kikagua",
+    "noneRecorded": "Hakuna aliyerekodiwa",
+    "pending": "Inasubiri ukaguzi",
+    "clientIp": "IP ya mteja",
+    "notRecorded": "Haikurekodiwa",
+    "metadataGap": "Metadata ya ukaguzi haipo",
+    "submitted": "Thamani zilizowasilishwa",
+    "fieldCount": "Sehemu {{count}}",
+    "submittedDescription": "Thamani zilizotolewa katika ombi hili. Thamani za awali huenda zisipatikane katika rekodi ya ukaguzi.",
+    "invalidJson": "JSON ya ombi haipatikani au si sahihi.",
+    "noFields": "Hakuna sehemu salama zilizowasilishwa zinazotumika zinazopatikana.",
+    "field": "Sehemu",
+    "value": "Thamani",
+    "parameter": "Kigezo",
+    "currentParentName": "Jina la sasa: {{name}} (si jina la kihistoria)",
+    "redaction": "Sehemu nyeti na zisizotumika zimefichwa. Mwonekano wa JSON unahifadhi alama za ufichaji.",
+    "requestFormat": "Muundo wa ombi",
+    "jsonDescription": "Uwasilishaji salama wa ukaguzi uliorejeshwa na API. API inaweza kuongeza taarifa kwenye sehemu; hili si ombi asilia la HTTP lisilobadilishwa.",
+    "viewJson": "Angalia JSON ya ombi",
+    "copyJson": "Nakili JSON salama",
+    "safeJson": "JSON salama ya ombi",
+    "comparison": "Ulinganisho wa thamani zilizowasilishwa",
+    "comparisonDescription": "Hulinganisha mawasilisho yaliyorekodiwa, si hali za hifadhidata. Kutokuwepo kwa sehemu hakuthibitishi kufutwa.",
+    "comparisonUnavailable": "Ulinganisho haupatikani. Rekodi, mpangilio wa muda au thamani zilizowasilishwa hazikuweza kuthibitishwa.",
+    "previousValue": "Thamani iliyowasilishwa awali",
+    "currentValue": "Thamani iliyowasilishwa sasa",
+    "difference": "Tofauti",
+    "added": "Imetolewa kwa mara ya kwanza",
+    "omitted": "Haikutolewa katika ombi la sasa",
+    "changed": "Wasilisho lililobadilika",
+    "unchanged": "Wasilisho lisilobadilika",
+    "notSupplied": "Haikutolewa",
+    "nullValue": "Null (wazi)",
+    "historyOf": "Historia ya {{resource}}",
+    "loaded": "{{count}} zimepakiwa",
+    "historyScope": "Ni matukio yaliyopakiwa yenye aina na ID ya rasilimali zinazolingana kikamilifu tu yanayoonyeshwa. Urambazaji na ulinganisho hutumia historia hii ya sehemu.",
+    "loadingHistory": "Inapakia historia",
+    "thisTrail": "Rekodi hii",
+    "noHistory": "Hakuna matukio ya rasilimali yaliyothibitishwa yaliyopakiwa. Kurasa nyingine zinaweza kuwa na matukio yanayolingana.",
+    "historyError": "Ukurasa wa historia haukuweza kupakiwa au kuthibitishwa.",
+    "retry": "Jaribu tena",
+    "loadMore": "Pakia zaidi",
+    "historyLimit": "Kikomo cha rekodi 500 za API kimefikiwa. Historia zaidi inaweza kuwepo.",
+    "compareWith": "Linganisha na {{id}}",
+    "observations": "Uchunguzi wa ukaguzi",
+    "observationsDescription": "Ushahidi uliorekodiwa, si hitimisho la uzingatiaji.",
+    "noChecker": "Hakuna mkaguzi aliyerekodiwa",
+    "checkerLimitation": "Mtiririko wa idhini hauwezi kutambuliwa bila metadata ya mkaguzi.",
+    "noIp": "IP ya mteja haijarekodiwa",
+    "ipLimitation": "Rekodi ya ukaguzi haitambui chanzo cha ombi.",
+    "creationInterval": "Imehaririwa takribani dakika {{minutes}} baada ya kuundwa",
+    "creationEvidence": "Kulingana na tukio la uundaji lililochakatwa la rasilimali hii katika historia iliyopakiwa.",
+    "noObservations": "Hakuna uchunguzi wa ziada kutoka kwenye rekodi zilizopakiwa.",
+    "unknownResource": "Rasilimali isiyojulikana",
+    "invalid": "Ukaguzi batili",
+    "error": "Maelezo ya ukaguzi hayapatikani au utambulisho haukuweza kuthibitishwa.",
+    "forbidden": "Huna ruhusa ya kuona historia ya ukaguzi.",
+    "loading": "Inapakia matukio ya ukaguzi yaliyorekodiwa…",
+    "copied": "Ukaguzi umenakiliwa.",
+    "copyFailed": "Ukaguzi haukuweza kunakiliwa.",
+    "exported": "Uhamishaji wa JSON umekamilika.",
+    "exportFailed": "Uhamishaji wa JSON haukuweza kuundwa."
+  },
+  "baseTellerWorkspace": {
+    "movement": {
+      "operationCountOne": "{{count}} operation",
+      "title": "Today's movement",
+      "inflows": "Inflows",
+      "outflows": "Outflows",
+      "operationCount": "{{count}} operations",
+      "barLabel": "Inflows are {{percent}}% of today's cash movement",
+      "openingFunds": "Opening funds",
+      "settlements": "Settlements and deposits",
+      "expected": "Expected cash",
+      "difference": "Difference of {{amount}}",
+      "balanced": "Cash on hand matches the expected cash",
+      "incomplete": "Reconciliation data is incomplete.",
+      "empty": "No cash movements recorded today.",
+      "reviewInClosing": "Review in register closing",
+      "closingDifference": "Closing difference: {{amount}} ({{type}})",
+      "closingBalanced": "The register closing had no difference",
+      "closingUnknown": "Closing difference unavailable"
+    },
+    "session": {
+      "region": "Cash register session",
+      "defaultTitle": "Cash drawer",
+      "tellerWindow": "Teller window",
+      "cashier": "Cashier",
+      "badge": {
+        "open": "Open",
+        "openSince": "Open since {{time}}",
+        "notOpened": "Register closed",
+        "completed": "Closing completed",
+        "unknown": "Status unavailable"
+      },
+      "hint": {
+        "notOpened": "The register has not been opened for today's business date.",
+        "completed": "Today's cash register closing is already completed."
+      },
+      "cashOnHand": "Cash on hand",
+      "noCash": "No cash recorded",
+      "operationsToday": "Operations today",
+      "lastCount": "Last cash count",
+      "limitUsage": "{{percent}}% of the {{limit}} limit",
+      "limitMissing": "Cash limit not configured",
+      "limitInvalid": "Cash limit configuration is invalid",
+      "currency": "Currency",
+      "quickCount": "Quick cash count",
+      "openRegister": "Open register",
+      "closeRegister": "Close register"
+    },
+    "states": {
+      "loading": "Loading your cash register…",
+      "noStaff": {
+        "title": "Your user is not linked to a staff member",
+        "text": "A cash register session needs a staff member assigned as cashier. Ask an administrator to link your user."
+      },
+      "noAssignment": {
+        "title": "No teller window assigned",
+        "text": "You are not assigned as a cashier of any teller window for today's business date."
+      },
+      "forbidden": {
+        "title": "Session information is not available to you",
+        "text": "Your role cannot read teller windows. The operations you may use are still listed below."
+      },
+      "unavailable": {
+        "title": "Session information is unavailable",
+        "text": "The teller windows could not be loaded. Try again in a moment."
+      },
+      "retry": "Try again",
+      "select": {
+        "title": "Select your teller window",
+        "text": "You are assigned to more than one teller window today. Choose the one you are working at."
+      }
+    },
+    "common": {
+      "unavailable": "Not available",
+      "loading": "Loading…",
+      "failed": "This information could not be loaded.",
+      "forbidden": "This information is not available for your role.",
+      "noSession": "Available once you have an assigned teller window."
+    },
+    "search": {
+      "label": "Search operations",
+      "placeholder": "Search an operation, for example “deposit” or “currency”",
+      "clear": "Clear search",
+      "results": "Search results",
+      "resultCount": "{{count}} operations found",
+      "empty": "No operations match “{{query}}”."
+    },
+    "frequent": {
+      "title": "Most used",
+      "hint": "Keyboard shortcuts F2 to F5",
+      "shortcut": "Shortcut {{key}}"
+    },
+    "categories": {
+      "customer": {
+        "title": "Customer operations",
+        "description": "Client-facing financial services"
+      },
+      "cashDrawer": {
+        "title": "Cash drawer",
+        "description": "Cash movements and inventory"
+      },
+      "vaultBanks": {
+        "title": "Vault and banks",
+        "description": "Transfers involving vault and bank balances"
+      },
+      "consultations": {
+        "title": "Consultations and corrections",
+        "description": "History and corrections"
+      },
+      "closings": {
+        "title": "Closings",
+        "description": "End-of-shift and end-of-day workflows"
+      }
+    },
+    "availability": {
+      "openRegister": "Open the register to continue",
+      "registerClosed": "The register is already closed for today"
+    },
+    "closings": {
+      "start": "Start"
+    },
+    "alert": {
+      "near": {
+        "title": "Close to the cash limit",
+        "text": "Send the excess to the vault to stay below {{limit}}."
+      },
+      "exceeded": {
+        "title": "Cash limit exceeded",
+        "text": "Cash on hand is above the {{limit}} limit. Send the excess to the vault."
+      },
+      "depositVault": "Deposit to vault"
+    },
+    "recent": {
+      "title": "Recent operations",
+      "viewHistory": "View history",
+      "empty": "No operations recorded today."
+    },
+    "closingDialog": {
+      "title": "Start {{workflow}}?",
+      "consequence": "This opens a reconciliation workflow. It is a consequential process: balances are counted and the register is settled.",
+      "supervisor": "End-of-day closing keeps its supervisor authorization requirement.",
+      "noAutoClose": "Nothing is closed from this page. The closing itself is confirmed on the next screens.",
+      "continue": "Continue"
+    },
+    "operationTypes": {
+      "SAVINGS_DEPOSIT": "Savings deposit",
+      "CASH_WITHDRAWAL": "Withdrawal",
+      "PAY_SERVICE": "Service payment",
+      "PAY_CREDIT": "Loan payment",
+      "OPEN_SAVINGS_ACCOUNT": "Savings account opening",
+      "RETURNED_CHECK_PAYMENT": "Returned check payment",
+      "ALLOCATE_CASH": "Cash allocation",
+      "CASH_ALLOCATION": "Cash allocation",
+      "CASH_SETTLEMENT": "Cash settlement",
+      "CASH_IN": "Cash in",
+      "CASH_OUT": "Cash out",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Teller cash transfer",
+      "CASH_DRAWER_PICKUP": "Cash drawer pickup",
+      "ACCOUNT_TRANSFER": "Account transfer",
+      "CASH_EXCHANGE": "Cash exchange",
+      "CLOSE_CASHIER": "Register closing",
+      "DEPOSIT_IN_TRANSIT": "Deposit in transit",
+      "BANK_DEPOSIT": "Bank deposit",
+      "REVERSE_TRANSACTION": "Transaction reversal",
+      "CASHIER_TRANSACTION": "Cashier transaction"
+    },
+    "operations": {
+      "cashOperationHistory": {
+        "title": "Cash Operation History",
+        "description": "Recorded bank deposits and deposits in transit",
+        "terms": "history, bank deposits, in transit, cash operations"
+      },
+      "foreignCurrency": {
+        "description": "Read-only preview of foreign currency rates and amounts",
+        "terms": "currency, foreign currency, exchange rate, dollar, euro, forex"
+      },
+      "cashTransfers": {
+        "description": "Send or receive cash from another teller",
+        "terms": "teller transfer, send cash, receive cash, drawer, cashier"
+      },
+      "accountTransfers": {
+        "description": "Move balance between a client's accounts",
+        "terms": "transfer, move balance, between accounts, wire"
+      },
+      "cashPickup": {
+        "description": "Take surplus cash out of the drawer",
+        "terms": "withdrawal, pickup, surplus, excess, take cash, drawer pickup"
+      },
+      "endOfDayClosing": {
+        "description": "Branch closing, requires a supervisor",
+        "terms": "end of day, close day, branch closing, supervisor"
+      },
+      "cashExchange": {
+        "description": "Exchange notes and coins",
+        "terms": "change, denominations, notes, coins, break bills"
+      },
+      "catalogUpdates": {
+        "description": "Services, currencies and denominations",
+        "terms": "catalog, update, synchronize, sync, services"
+      },
+      "cashAllocation": {
+        "description": "Receive the day's opening funds",
+        "terms": "open drawer, opening, funding, provisioning, opening funds, allocation"
+      },
+      "cashInventory": {
+        "description": "Notes and coins available",
+        "terms": "inventory, stock, notes, coins, monitoring"
+      },
+      "savingsOpening": {
+        "description": "Open an account with an initial deposit",
+        "terms": "open account, new account, savings, opening"
+      },
+      "savingsDeposit": {
+        "description": "Deposit cash or checks into a savings account",
+        "terms": "deposit, cash in, credit, top up, savings"
+      },
+      "returnedCheck": {
+        "description": "Cover a rejected check",
+        "terms": "bounced check, returned check, rejected, cheque"
+      },
+      "loanPayment": {
+        "description": "Collect a loan installment",
+        "terms": "loan, credit, payment, installment, repayment"
+      },
+      "cashRegisterClosing": {
+        "description": "Balance your drawer at the end of the shift",
+        "terms": "close register, close drawer, balance, end of shift, cash count"
+      },
+      "globalCashCount": {
+        "description": "Count of all drawers in the branch",
+        "terms": "global count, cash count, all drawers, branch count"
+      },
+      "depositInTransit": {
+        "description": "Cash on its way to the bank",
+        "terms": "in transit, shipment, courier, armored, transport"
+      },
+      "bankDeposit": {
+        "description": "Record a deposit made at the bank",
+        "terms": "bank, bank deposit, deposit slip"
+      },
+      "cashOnHand": {
+        "description": "Current cash balance by currency",
+        "terms": "cash, balance, on hand, holdings, drawer balance"
+      },
+      "transactionHistory": {
+        "description": "All operations of your drawer",
+        "terms": "history, movements, transactions, operations, lookup"
+      },
+      "transactionReversal": {
+        "description": "Reverse an operation with authorization",
+        "terms": "reverse, void, cancel, undo, correction, reversal"
+      },
+      "servicePayment": {
+        "description": "Pay customer bills and services",
+        "terms": "bill, utility, service, payment, invoice"
+      },
+      "vaultDeposit": {
+        "description": "Send cash to the vault",
+        "terms": "vault, deposit to vault, surplus, safe"
+      },
+      "vaultHistory": {
+        "description": "Recorded vault deposit attempts (not posted)",
+        "terms": "vault history, vault deposits, history"
+      },
+      "withdrawal": {
+        "description": "Hand cash or checks to the customer",
+        "terms": "withdraw, withdrawal, cash out, check, cheque"
+      }
+    }
   }
 }

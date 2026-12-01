@@ -31,7 +31,13 @@ import {
   WorkingCapitalNearBreachActionRequest,
   WorkingCapitalNearBreachActions
 } from './models/working-capital/working-capital-loan-account.model';
+import { parseExactJson } from 'app/products/saving-products/product-editor/interest-rate.model';
 import { CreditOriginationBoard } from './models/credit-origination-board.model';
+import {
+  CREDIT_ORIGINATION_DASHBOARD_MAX_LIMIT,
+  CREDIT_ORIGINATION_DASHBOARD_MAX_OFFSET,
+  CreditOriginationDashboardQuery
+} from './models/credit-origination-dashboard.model';
 
 /**
  * Loans service.
@@ -83,6 +89,21 @@ export class LoansService {
    */
   getCreditOriginationBoard(creditApplicationId: number | string): Observable<CreditOriginationBoard> {
     return this.http.get<CreditOriginationBoard>(`/v2/credit-applications/${creditApplicationId}/origination-board`);
+  }
+
+  /**
+   * Retrieves the office-scoped credit origination dashboard (KPIs, stage distribution, stalled page).
+   * Unselected filters are omitted and paging is kept inside the backend's accepted bounds.
+   * @param query Optional office/product filters and stalled-application paging.
+   * @returns The raw dashboard response; callers validate it before display.
+   */
+  getCreditOriginationDashboard(query: CreditOriginationDashboardQuery): Observable<unknown> {
+    let params = new HttpParams()
+      .set('offset', Math.min(Math.max(Math.trunc(query.offset), 0), CREDIT_ORIGINATION_DASHBOARD_MAX_OFFSET))
+      .set('limit', Math.min(Math.max(Math.trunc(query.limit), 1), CREDIT_ORIGINATION_DASHBOARD_MAX_LIMIT));
+    if (query.officeId) params = params.set('officeId', query.officeId);
+    if (query.productId) params = params.set('productId', query.productId);
+    return this.http.get<unknown>('/v2/credit-applications/origination-dashboard', { params });
   }
 
   /**
@@ -290,7 +311,16 @@ export class LoansService {
    * Get Loan Account Details
    * @param loanId Loan Id
    */
-  getLoanAccountDetails(loanId: string): Observable<any> {
+  getLoanAccountDetails(loanId: string, exactAmounts = false): Observable<any> {
+    if (exactAmounts)
+      return this.http.get(`/loans/${loanId}`, { responseType: 'text' }).pipe(
+        map((text) =>
+          parseExactJson(text, [
+            'principal',
+            'proposedPrincipal'
+          ])
+        )
+      );
     return this.http.get(`/loans/${loanId}`);
   }
 
@@ -331,8 +361,17 @@ export class LoansService {
     return this.http.get(`/loans/${loanId}`, { params: httpParams });
   }
 
-  getWorkingCapitalLoanDetails(loanId: string) {
+  getWorkingCapitalLoanDetails(loanId: string, exactAmounts = false): Observable<any> {
     const httpParams = new HttpParams().set('associations', 'all');
+    if (exactAmounts)
+      return this.http.get(`/working-capital-loans/${loanId}`, { params: httpParams, responseType: 'text' }).pipe(
+        map((text) =>
+          parseExactJson(text, [
+            'principal',
+            'proposedPrincipal'
+          ])
+        )
+      );
     return this.http.get(`/working-capital-loans/${loanId}`, { params: httpParams });
   }
 
@@ -746,8 +785,12 @@ export class LoansService {
    * @param {string} loanId Loan Id.
    * @returns {Observable<any>}
    */
-  getLoanApprovalTemplate(loanId: string): Observable<any> {
+  getLoanApprovalTemplate(loanId: string, exactAmounts = false): Observable<any> {
     const httpParams = new HttpParams().set('templateType', 'approval').set('associations', 'delinquency');
+    if (exactAmounts)
+      return this.http
+        .get(`/loans/${loanId}/template`, { params: httpParams, responseType: 'text' })
+        .pipe(map((text) => parseExactJson(text, ['approvalAmount'])));
     return this.http.get(`/loans/${loanId}/template`, { params: httpParams });
   }
 

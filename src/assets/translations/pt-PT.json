@@ -237,6 +237,63 @@
       "submit": "Não foi possível enviar o pagamento",
       "receipt": "Não foi possível carregar o recibo",
       "transition": "Não foi possível concluir a transição do cheque"
+    },
+    "configuration": {
+      "retry": "Tentar novamente a configuração",
+      "blocked": "Nenhum pagamento pode ser processado até esta configuração ser corrigida.",
+      "contactAdministrator": "Não pode alterar esta configuração. Peça ao seu administrador para a corrigir e tente novamente.",
+      "contextRequired": {
+        "title": "O utilizador não está associado a um funcionário e a um escritório",
+        "message": "A sua conta de utilizador tem de estar associada a um funcionário e a um escritório para processar pagamentos de crédito. Um administrador pode definir ambos na administração de utilizadores."
+      },
+      "officeRequired": {
+        "title": "O utilizador não tem escritório",
+        "message": "A sua conta de utilizador não tem um escritório válido. Um administrador tem de atribuir o seu escritório na administração de utilizadores."
+      },
+      "contextChanged": {
+        "title": "A atribuição do utilizador mudou",
+        "message": "O seu funcionário ou escritório mudou depois de iniciar sessão. Termine a sessão, inicie-a novamente e tente outra vez. Se o problema persistir, peça a um administrador para rever o seu utilizador."
+      },
+      "staffInactive": {
+        "title": "O funcionário associado está inativo",
+        "message": "O funcionário associado à sua conta de utilizador está inativo. Um administrador tem de o reativar ou associar um funcionário ativo."
+      },
+      "officeMismatch": {
+        "title": "Os escritórios do utilizador e do funcionário são diferentes",
+        "message": "A sua conta de utilizador e o funcionário associado pertencem a escritórios diferentes. Um administrador tem de fazer coincidir os dois escritórios."
+      },
+      "cashierNotAllocated": {
+        "title": "Nenhuma atribuição de caixa ativa",
+        "message": "Precisa de uma atribuição de caixa no seu escritório válida para a data comercial e o turno atuais. Um administrador tem de verificar o estado do balcão, as suas datas de validade e a sua atribuição de caixa."
+      },
+      "allocationAmbiguous": {
+        "title": "Atribuições de caixa em conflito",
+        "message": "Tem mais do que uma atribuição de caixa válida neste momento, pelo que nenhuma é utilizada. Um administrador autorizado tem de remover a atribuição sobreposta."
+      },
+      "forbidden": {
+        "title": "Acesso negado",
+        "message": "Não tem permissão para processar pagamentos de crédito. Tentar novamente não altera isto; peça a um administrador para rever a sua função."
+      },
+      "sessionExpired": {
+        "title": "Sessão expirada",
+        "message": "A sua sessão expirou. Inicie sessão novamente para continuar."
+      },
+      "unavailable": {
+        "title": "Erro de ligação ou do servidor",
+        "message": "Não foi possível obter a configuração do balcão. Verifique a sua ligação e tente novamente."
+      },
+      "invalidResponse": {
+        "title": "Configuração do balcão incompleta",
+        "message": "O servidor devolveu uma configuração do balcão incompleta, pelo que os pagamentos estão desativados. Tente novamente e contacte um administrador se o problema persistir."
+      },
+      "unknown": {
+        "title": "Configuração do balcão indisponível"
+      },
+      "methods": {
+        "cashUnavailable": "Os pagamentos em numerário não estão disponíveis porque não está configurado nenhum tipo de pagamento em numerário.",
+        "checkNoBanks": "Os pagamentos com cheque não estão disponíveis porque não está configurado nenhum banco ativo.",
+        "checkNoPaymentType": "Os pagamentos com cheque não estão disponíveis porque não está configurado nenhum tipo de pagamento com cheque."
+      }
     }
   },
   "cashAllocation": {
@@ -392,7 +449,8 @@
       "calculate": "Calcular",
       "newPayment": "Novo pagamento",
       "printReceipt": "Imprimir recibo",
-      "reprintReceipt": "Reimprimir recibo"
+      "reprintReceipt": "Reimprimir recibo",
+      "registerService": "Registar serviço"
     },
     "inputs": {
       "clientSearch": "Nome do cliente, número da conta ou ID externo",
@@ -424,7 +482,81 @@
       "quoteError": "Não foi possível calcular a cotação do pagamento do serviço",
       "receiptError": "Não foi possível obter o recibo do pagamento do serviço",
       "success": "Pagamento do serviço concluído com sucesso",
-      "validAmount": "Introduza um montante positivo válido"
+      "validAmount": "Introduza um montante positivo válido",
+      "noServicesAdmin": "Registe um serviço para o disponibilizar aos caixas. Um serviço precisa de uma moeda da organização com denominações de numerário ativas e de contas do Razão para numerário e liquidação.",
+      "noServicesTeller": "Um administrador tem de registar um serviço antes de ser possível receber pagamentos de faturas e serviços. Contacte o seu administrador e depois atualize esta página.",
+      "noCashPaymentTypes": "Não está configurado nenhum tipo de pagamento em numerário. Os pagamentos não podem ser concluídos até um administrador adicionar um em Tipos de Pagamento.",
+      "configurationForbidden": "Não tem permissão para consultar o catálogo de pagamentos de serviços.",
+      "configurationUnavailable": "O catálogo de pagamentos de serviços não está disponível neste servidor. Verifique se o Savings Plugin está instalado e atualizado.",
+      "selectedServiceChanged": "O serviço selecionado foi alterado ou já não está disponível. Selecione um serviço e calcule uma nova cotação.",
+      "catalogRefreshError": "Não foi possível atualizar o catálogo de serviços. Utilize Atualizar para tentar novamente.",
+      "paymentTypesForbidden": "Não tem permissão para consultar os tipos de pagamento, pelo que não é possível configurar pagamentos em numerário."
+    },
+    "registration": {
+      "title": "Registar serviço",
+      "heading": {
+        "general": "Informações gerais",
+        "commission": "Configuração da comissão",
+        "accounting": "Configuração contabilística"
+      },
+      "inputs": {
+        "code": "Código do serviço",
+        "name": "Nome do serviço",
+        "active": "Ativo para os caixas",
+        "commissionType": "Tipo de comissão",
+        "commissionValue": "Valor da comissão",
+        "commissionVatRate": "Taxa de IVA da comissão"
+      },
+      "types": {
+        "NONE": "Sem comissão",
+        "FIXED": "Montante fixo",
+        "PERCENTAGE": "Percentagem do montante"
+      },
+      "hints": {
+        "code": "Letras, dígitos, hífenes e sublinhados. Guardado em maiúsculas; tem de ser único.",
+        "active": "Os serviços inativos são guardados, mas não são disponibilizados aos caixas.",
+        "noCurrencies": "Não existem moedas da organização configuradas.",
+        "NONE": "Não é cobrada comissão nem IVA.",
+        "FIXED": "Montante cobrado por pagamento, na moeda do serviço.",
+        "PERCENTAGE": "Percentagem do montante do pagamento, por exemplo 2.5 para 2,5%.",
+        "vat": "IVA sobre a comissão, por exemplo 16 para 16%. Deixe vazio se não se aplicar.",
+        "accounts": "Apenas são listadas contas de detalhe ativas que permitem lançamentos manuais.",
+        "cashAccount": "Conta de ativo debitada com o total recebido.",
+        "settlementAccount": "Conta de passivo ou de ativo creditada com o montante devido ao fornecedor.",
+        "commissionAccount": "Conta de proveitos creditada com a comissão.",
+        "commissionAccountNotUsed": "Não utilizada: não é cobrada comissão.",
+        "vatAccount": "Conta de passivo creditada com o IVA da comissão.",
+        "vatAccountNotUsed": "Não utilizada: não é cobrado IVA sobre a comissão."
+      },
+      "buttons": {
+        "refreshCatalog": "Atualizar catálogo"
+      },
+      "notices": {
+        "available": "O serviço {{name}} ({{code}}) está registado e já pode ser selecionado para pagamentos.",
+        "inactive": "O serviço {{name}} ({{code}}) está registado como inativo e não é disponibilizado aos caixas.",
+        "notListed": "O serviço {{name}} ({{code}}) está registado, mas ainda não consta do catálogo de pagamentos. Atualize para verificar novamente.",
+        "registeredRefreshFailed": "O serviço {{name}} ({{code}}) está registado, mas não foi possível atualizar o catálogo. Utilize Atualizar para o carregar."
+      },
+      "errors": {
+        "required": "Este campo é obrigatório",
+        "codePattern": "Utilize apenas letras, dígitos, hífenes e sublinhados",
+        "decimal": "Introduza um número com, no máximo, {{places}} casas decimais",
+        "positive": "Introduza um valor superior a zero",
+        "percentRange": "Introduza uma percentagem entre 0 e 100",
+        "validation": "Reveja os campos assinalados.",
+        "duplicateCode": "Já existe um serviço registado com este código.",
+        "currencyNotEnabled": "Esta moeda não está ativa para a organização.",
+        "missingDenominations": "Não existem denominações de numerário ativas para esta moeda. Configure primeiro as denominações ou registe o serviço como inativo.",
+        "missingCashPaymentType": "Não está configurado nenhum tipo de pagamento em numerário. Adicione primeiro um em Tipos de Pagamento ou registe o serviço como inativo.",
+        "precision": "A comissão fixa tem mais casas decimais do que a moeda permite.",
+        "referenceChanged": "Uma moeda ou conta do Razão foi alterada durante o registo. Reveja as seleções e tente novamente.",
+        "glAccount": "Esta conta do Razão não pode receber lançamentos de pagamentos de serviços. Tem de ser uma conta de detalhe ativa, do tipo correto, que permita lançamentos manuais e diferente da conta de numerário.",
+        "forbidden": "Não tem permissão para registar serviços.",
+        "unsupported": "O registo de serviços não está disponível neste servidor. Atualize o Savings Plugin para o ativar.",
+        "uncertain": "Não foi possível confirmar o resultado do registo. Atualize o catálogo para verificar se o serviço foi registado antes de tentar novamente.",
+        "generic": "Não foi possível registar o serviço.",
+        "optionsLoad": "Não foi possível carregar as moedas ou as contas do Razão."
+      }
     }
   },
   "creditOrigination": {
@@ -437,7 +569,9 @@
       "unauthorized": "Inicie sessão para consultar o estado de concessão do crédito.",
       "forbidden": "Não tem permissão para consultar este estado de concessão do crédito.",
       "notFound": "O pedido de crédito ou o respetivo quadro de concessão não foi encontrado.",
-      "generic": "Não foi possível carregar o estado de concessão do crédito. Tente novamente."
+      "generic": "Não foi possível carregar o estado de concessão do crédito. Tente novamente.",
+      "invalid": "O servidor devolveu um quadro de originação que não foi possível verificar.",
+      "network": "Não foi possível contactar o servidor. Verifique a ligação e tente novamente."
     },
     "stages": {
       "ONBOARDING": "Integração",
@@ -459,7 +593,8 @@
       "FAILED": "Falhou",
       "CANCELLED": "Cancelado",
       "WITHDRAWN": "Retirado",
-      "WRITTEN_OFF": "Abatido"
+      "WRITTEN_OFF": "Abatido",
+      "UNKNOWN": "Estado não reconhecido"
     },
     "fields": {
       "completedOn": "Concluído em",
@@ -470,8 +605,162 @@
       "transactionId": "ID da transação",
       "amount": "Montante",
       "loanStatus": "Estado do crédito",
-      "reason": "Motivo"
-    }
+      "reason": "Motivo",
+      "enteredOn": "Entrada em",
+      "evidenceReference": "Referência da evidência",
+      "evidenceSource": "Fonte da evidência",
+      "lastUpdatedOn": "Última atualização",
+      "occurredOn": "Data da evidência"
+    },
+    "actions": {
+      "account": "Detalhes da conta",
+      "client": "Perfil do cliente",
+      "documents": "Documentos do empréstimo",
+      "notes": "Notas",
+      "readOnly": "Este quadro é só de leitura. O progresso de cada etapa é registado pelos fluxos de trabalho responsáveis por ela.",
+      "title": "Ações rápidas"
+    },
+    "aging": {
+      "businessDate": "Data de negócio",
+      "days": "{{days}} dias de calendário",
+      "noCurrent": "Todas as etapas indicam conclusão, por isso não é medida antiguidade.",
+      "source": "Evidência de entrada",
+      "sources": {
+        "OTHER": "Outra fonte registada",
+        "PRIOR_STAGE_COMPLETION": "Conclusão da etapa anterior",
+        "PROSPECT_REGISTRATION": "Registo do prospeto",
+        "STAGE_EVENT": "Evento de etapa",
+        "STAGE_REOPENED": "Etapa reaberta"
+      },
+      "statuses": {
+        "NOT_APPLICABLE": "Não aplicável",
+        "ON_TIME": "Dentro do prazo",
+        "STALLED": "Parado",
+        "UNKNOWN": "Antiguidade desconhecida"
+      },
+      "threshold": "Considerado parado após mais de {{days}} dias de calendário, medidos até à data de negócio.",
+      "title": "Tempo na etapa atual",
+      "unavailable": "A antiguidade da etapa não está disponível neste servidor.",
+      "unknownDays": "Desconhecido",
+      "unknownNote": "A evidência de entrada na etapa está em falta ou é inválida, pelo que não é possível determinar o tempo na etapa."
+    },
+    "dashboard": {
+      "description": "Pedidos de crédito ativos na sua hierarquia de balcões, por etapa de originação atual.",
+      "distribution": {
+        "description": "Prospetos (clientes distintos) em cada etapa atual, com os prospetos parados destacados.",
+        "eventsOnly": "Requer eventos de etapa publicados; zero pode significar que não foram publicados eventos.",
+        "prospects": "Prospetos",
+        "stalled": "Parados",
+        "summary": "{{prospects}} prospetos · {{stalled}} parados",
+        "title": "Distribuição por etapa",
+        "unknownAging": "{{count}} com antiguidade desconhecida"
+      },
+      "empty": "Nenhum pedido de crédito ativo corresponde a estes filtros.",
+      "errors": {
+        "forbidden": "Não tem permissão para ver o painel de originação.",
+        "generic": "Não foi possível carregar o painel de originação. Tente novamente.",
+        "invalid": "O servidor devolveu uma resposta do painel que não foi possível verificar.",
+        "network": "Não foi possível contactar o servidor. Verifique a ligação e tente novamente.",
+        "unauthorized": "Inicie sessão para ver o painel de originação.",
+        "unsupported": "Este servidor não disponibiliza o painel de originação. Atualize o plugin de poupanças para o ativar.",
+        "validation": "O servidor rejeitou os filtros selecionados."
+      },
+      "filters": {
+        "allOffices": "Todos os balcões autorizados",
+        "allProducts": "Todos os produtos",
+        "office": "Balcão",
+        "product": "Produto de empréstimo",
+        "reset": "Repor filtros"
+      },
+      "kpis": {
+        "activeProspects": "Prospetos ativos",
+        "applications": "{{count}} pedidos",
+        "progressRate": "Taxa de progresso",
+        "progressRateNote": "A fórmula de negócio para esta taxa ainda não foi definida.",
+        "prospectNote": "Os prospetos são clientes distintos; um cliente pode ter vários pedidos.",
+        "scoring": "Em pontuação paramétrica",
+        "stalled": "Parados há mais de {{days}} dias",
+        "unknownAging": "{{count}} pedidos com antiguidade desconhecida não são contados como dentro do prazo."
+      },
+      "loading": "A carregar o painel de originação...",
+      "scoringBreakdown": {
+        "title": "Detalhe da pontuação paramétrica",
+        "unavailable": "O servidor não fornece totais por componente de pontuação. Abra um pedido para rever os seus componentes."
+      },
+      "stalled": {
+        "application": "Pedido",
+        "customer": "Cliente",
+        "days": "Dias na etapa",
+        "description": "Pedidos na etapa atual há mais de {{days}} dias de calendário, do mais antigo para o mais recente.",
+        "empty": "Não há pedidos parados para estes filtros.",
+        "noProspect": "Sem registo de prospeto",
+        "offsetLimit": "Só é possível paginar os primeiros {{max}} pedidos parados. Restrinja os filtros para ver os restantes.",
+        "openApplication": "Abrir o estado de originação do pedido {{id}}",
+        "prospect": "Prospeto {{id}}",
+        "status": "Estado da etapa",
+        "title": "Pedidos parados",
+        "unassigned": "Não atribuído"
+      },
+      "tab": "Originação",
+      "title": "Painel de originação"
+    },
+    "progress": {
+      "note": "Conta apenas as etapas que o servidor indica como concluídas. Não é a taxa de progresso do painel.",
+      "title": "Conclusão das etapas",
+      "value": "{{completed}} de {{total}} etapas concluídas"
+    },
+    "refresh": "Atualizar",
+    "refreshing": "A atualizar",
+    "requirements": {
+      "blocking": "Têm de ser concluídos antes de a etapa poder terminar.",
+      "noModel": "O servidor não publica requisitos para esta etapa.",
+      "none": "Não são indicados requisitos obrigatórios pendentes para esta etapa.",
+      "title": "Requisitos pendentes"
+    },
+    "scoring": {
+      "components": {
+        "CREDIT_BUREAU": "Central de crédito",
+        "RPC": "RPC – Registo Público do Comércio",
+        "RUG": "RUG – Registo de Garantias Mobiliárias",
+        "SAT": "SAT – Autoridade Tributária",
+        "SYNTAGE": "Pontuação Syntage"
+      },
+      "description": "SAT, Central de crédito e Pontuação Syntage são obrigatórios. RUG e RPC são informativos e não bloqueiam o progresso.",
+      "missing": "Falta evidência obrigatória.",
+      "optional": "Opcional",
+      "required": "Obrigatório",
+      "statuses": {
+        "COMPLETED": "Concluído",
+        "FAILED": "Falhou",
+        "IN_PROGRESS": "Em curso",
+        "PENDING": "Pendente",
+        "REJECTED": "Rejeitado",
+        "UNAVAILABLE": "Sem evidência"
+      },
+      "title": "Pontuação paramétrica",
+      "unavailable": "A evidência dos componentes de pontuação não está disponível neste servidor.",
+      "unknownComponent": "Componente não reconhecido"
+    },
+    "staff": {
+      "none": "Nenhum gestor de crédito atribuído.",
+      "note": "O gestor de crédito do Fineract atribuído a este pedido.",
+      "title": "Pessoal responsável",
+      "unavailable": "O pessoal responsável não está disponível neste servidor."
+    },
+    "timeline": {
+      "completed": "{{stage}} concluída",
+      "empty": "Não foram registados carimbos temporais de etapas.",
+      "entered": "Entrada em {{stage}}",
+      "note": "Construído apenas a partir dos carimbos temporais deste quadro. Não é um histórico de atividade completo.",
+      "title": "Carimbos temporais registados",
+      "updated": "{{stage}} atualizada"
+    },
+    "tracker": {
+      "label": "Fluxo de originação",
+      "viewing": "Etapa selecionada"
+    },
+    "unavailable": "Não disponível",
+    "unknownStage": "Etapa não reconhecida"
   },
   "acquisition": {
     "title": "Estado de aquisição",
@@ -1159,6 +1448,10 @@
       "Home": "Lar"
     },
     "buttons": {
+      "Add sub-account": "Adicionar subconta",
+      "Add sub-office": "Adicionar subescritório",
+      "Expand": "Expandir",
+      "Collapse": "Recolher",
       "Clone": "Clonar",
       "Finalize": "Finalizar",
       "New Operation": "Nova operação",
@@ -2544,6 +2837,19 @@
       "Session": "Sessão"
     },
     "inputs": {
+      "Search by name or GL code": "Pesquisar por nome ou código contabilístico",
+      "Usage": "Utilização",
+      "Header": "Cabeçalho",
+      "Detail": "Detalhe",
+      "Header account": "Conta de cabeçalho",
+      "Detail account": "Conta de detalhe",
+      "Not applicable": "Não aplicável",
+      "Parent account": "Conta principal",
+      "Sub-accounts": "Subcontas",
+      "Search by office name or external ID": "Pesquisar por nome do escritório ou ID externo",
+      "Sub-offices": "Subescritórios",
+      "Tree": "Árvore",
+      "List": "Lista",
       "Breach Start Type": "Tipo de início de violação",
       "Calculated Annual EIR": "EIR anual calculada",
       "Daily Effective Rate": "Taxa efetiva diária",
@@ -4645,7 +4951,11 @@
       "Head Office": "Sede",
       "Filter addresses": "Filtrar endereços",
       "Last updated": "Última atualização",
-      "Updated by": "Atualizado por"
+      "Updated by": "Atualizado por",
+      "Cash GL Account": "Conta do Razão de numerário",
+      "Settlement GL Account": "Conta do Razão de liquidação",
+      "Commission GL Account": "Conta do Razão de comissão",
+      "Commission VAT GL Account": "Conta do Razão do IVA da comissão"
     },
     "links": {
       "Community": "Comunidade",
@@ -4911,6 +5221,9 @@
       "Remove tenant": "Remover a entrada de registo de {{identifier}} — a sua base de dados fica intacta e nenhum dado do inquilino é eliminado"
     },
     "text": {
+      "Manage offices description": "Escritórios e agências da sua organização e a respetiva hierarquia.",
+      "Showing offices of total": "A mostrar {{shown}} de {{total}} escritórios",
+      "No offices match the search": "Nenhum escritório corresponde à pesquisa.",
       "Investment": {
         "title": "Produtos de investimento",
         "overview": "Visão geral e contabilidade",
@@ -4922,6 +5235,12 @@
       "No configured hours": "Nenhum horário configurado",
       "Enabled days need valid opening and closing times": "Os dias ativados precisam de horas de abertura e fecho válidas.",
       "Saving changes": "A guardar alterações…",
+      "Chart of accounts description": "Estrutura do razão geral utilizada para lançamentos contabilísticos, produtos e relatórios financeiros.",
+      "Count account": "{{count}} conta",
+      "Count accounts": "{{count}} contas",
+      "Showing accounts of total": "A mostrar {{shown}} de {{total}} contas",
+      "Sub-account codes outside parent range": "Os códigos de subconta {{codes}} estão fora do intervalo {{parentCode}} da conta principal. Códigos coerentes facilitam a leitura dos relatórios.",
+      "No accounts match the filters": "Nenhuma conta corresponde à pesquisa e aos filtros atuais.",
       "No valid saved coordinates": "O mapa não está disponível porque as coordenadas guardadas estão em falta ou são inválidas.",
       "The transaction receipt could not be loaded. This may be due to:": "O recibo da transação não pôde ser carregado. Isso pode ser devido a:",
       "Missing or incomplete report configuration": "Configuração do relatório ausente ou incompleta",
@@ -4936,11 +5255,14 @@
       "Cash received cannot be less than the check amount": "O numerário recebido não pode ser inferior ao montante do cheque.",
       "No eligible cash payment types available": "Não existem tipos de pagamento em numerário elegíveis disponíveis.",
       "No returned checks found": "Não foram encontrados cheques devolvidos.",
+      "Only returned savings deposit checks can be paid here": "Aqui só podem ser pagos cheques devolvidos de depósitos de poupança.",
       "Quantity must be a whole number": "A quantidade deve ser um número inteiro.",
       "Returned check details could not be loaded": "Não foi possível carregar os detalhes do cheque devolvido.",
       "Returned check options could not be loaded": "Não foi possível carregar as opções do cheque devolvido.",
       "Returned check payment failed": "O pagamento do cheque devolvido falhou.",
       "Returned check search failed": "A pesquisa de cheques devolvidos falhou.",
+      "Returned check search is not available on the connected server": "A pesquisa de cheques devolvidos não está disponível no servidor ligado.",
+      "Returned check search returned an unexpected response": "A pesquisa de cheques devolvidos devolveu uma resposta inesperada.",
       "Returned check settled successfully": "O cheque devolvido foi liquidado com sucesso.",
       "Settle a returned check with a cash payment": "Liquidar um cheque devolvido com um pagamento em numerário.",
       "You do not have permission to settle returned checks": "Não tem permissão para liquidar cheques devolvidos.",
@@ -6451,6 +6773,32 @@
         "RECURRINGDEPOSITACCOUNT": "Conta de depósito recorrente",
         "ACCOUNTTRANSFER": "Transferência de conta",
         "SSBENEFICIARYTPT": "Beneficiários TPT Autoatendimento"
+      },
+      "fields": {
+        "name": "Nome",
+        "externalId": "ID externo",
+        "openingDate": "Data de abertura",
+        "parentId": "ID da agência superior",
+        "locale": "Configuração regional",
+        "dateFormat": "Formato de data",
+        "description": "Descrição",
+        "active": "Ativo",
+        "officeId": "Escritório",
+        "productId": "produtos",
+        "amount": "Montante",
+        "principal": "Capital",
+        "currencyCode": "Moeda",
+        "transactionDate": "Data da transação",
+        "submittedOnDate": "Enviado em",
+        "numberOfRepayments": "Número de reembolsos",
+        "repaymentEvery": "Intervalo de pagamento",
+        "interestRatePerPeriod": "Taxa de juro"
+      },
+      "statuses": {
+        "Processed": "Processado",
+        "Pending": "Pendente",
+        "Rejected": "Rejeitado",
+        "Failed": "Falhou"
       }
     },
     "titles": {
@@ -7467,24 +7815,24 @@
       "baseTeller": "Caixa base"
     },
     "views": {
-      "closing": "Fechamento de caixa registradora",
+      "closing": "Fecho de caixa",
       "global": "Contagem de caixa global",
       "deposit-in-transit": "Depósito em Trânsito",
       "bank-deposit": "Depósito Bancário",
-      "history": "Histórico de transações",
+      "history": "Histórico de operações de numerário",
       "holdings": "Dinheiro em mãos"
     },
     "actions": {
       "addDenomination": "Adicionar Denominação",
       "confirmDeposit": "Confirmar depósito",
-      "finalizeClosing": "Finalizar fechamento",
+      "finalizeClosing": "Finalizar fecho",
       "load": "Carregar",
       "printReceipt": "Imprimir recibo",
       "removeDenomination": "Remover Denominação",
       "reprint": "Reimprimir",
       "retry": "Tentar novamente",
       "search": "Procurar",
-      "confirm": "confirme",
+      "confirm": "Confirmar",
       "cancel": "Cancelar"
     },
     "fields": {
@@ -7516,11 +7864,11 @@
       "outflows": "Saídas",
       "physicalAssets": "Ativos Físicos",
       "physicalCash": "Dinheiro Físico",
-      "previousSettlements": "Acordos anteriores",
+      "previousSettlements": "Liquidações anteriores",
       "quantity": "Quantidade",
       "reference": "Referência",
       "search": "Descrição ou referência",
-      "settlementsDeposits": "Liquidações e Depósitos",
+      "settlementsDeposits": "Liquidações e depósitos",
       "status": "Status",
       "teller": "Caixa",
       "toDate": "A data",
@@ -7563,8 +7911,21 @@
       "BANK_DEPOSIT": "Depósito Bancário"
     },
     "closing": {
-      "confirmTitle": "Confirmar o fechamento final da caixa registradora",
-      "confirmText": "Finalizar {{cashier}} para {{date}} em {{currency}}? Esperado: {{expected}}; dinheiro: {{cash}}; cheques: {{checks}}; visualização da diferença: {{difference}}. A autorização é realizada pelo caixa principal cadastrado."
+      "confirmTitle": "Confirmar fecho definitivo de caixa",
+      "confirmText": "Finalizar {{cashier}} para {{date}} em {{currency}}? Esperado: {{expected}}; dinheiro: {{cash}}; cheques: {{checks}}; visualização da diferença: {{difference}}. A autorização é realizada pelo caixa principal cadastrado.",
+      "registerStatus": {
+        "NOT_OPENED": "Por abrir",
+        "OPEN": "Aberta",
+        "COMPLETED": "Fechada",
+        "UNAVAILABLE": "Estado indisponível"
+      },
+      "notOpened": "Esta caixa não foi aberta. Abra a caixa antes de tentar fechá-la.",
+      "closed": "Esta caixa já foi fechada para a data de negócio selecionada.",
+      "contextChanged": "A caixa ou a posição financeira mudou. Reveja o contexto atualizado antes do fecho.",
+      "unresolved": "O resultado do fecho é incerto. Mantenha este pedido inalterado e verifique o estado antes de tentar outro fecho.",
+      "statusUnavailable": "Não foi possível verificar o estado da caixa. Carregue o contexto novamente.",
+      "refreshFailed": "O recibo confirmado foi preservado, mas a atualização do estado falhou. Verifique o estado novamente.",
+      "checkStatus": "Verificar estado do fecho"
     },
     "operation": {
       "confirmText": "Fazer este depósito final para {{cashier}} em {{date}} em {{currency}}? Dinheiro: {{cash}}; cheques: {{checks}}."
@@ -9211,7 +9572,218 @@
       "ACCOUNTING_3": "Baseado em acumulação",
       "CREATE_DRAFT": "Criar rascunho de taxa",
       "UPDATE_DRAFT": "Atualizar rascunho de taxa",
-      "PUBLISH": "Configuração de taxa de publicação"
+      "PUBLISH": "Configuração de taxa de publicação",
+      "COMPLETE_GROSS_PROJECTION": "Projeção bruta completa",
+      "PARTIAL_PROJECTION": "Projeção parcial",
+      "CALCULATION_BLOCKED": "Cálculo bloqueado",
+      "QUOTE_ONLY": "Apenas cotação",
+      "NOT_CHECKED_QUOTE_ONLY": "Fundos não verificados (apenas cotação)",
+      "VERIFICATION_UNAVAILABLE_QUOTE_PRESERVED": "Verificação de fundos indisponível; cotação preservada",
+      "PROJECTED_NO_TRANSFER": "Projetado — sem transferência",
+      "PROJECTED_NO_SETTLEMENT": "Projetado — sem liquidação",
+      "NO_PUBLISHED_RATE_AT_REQUESTED_INSTANT": "Não existe taxa publicada para a data pedida.",
+      "PUBLISHED_RATE_POLICY_REVISION_DIFFERS_FROM_CURRENT_POLICY": "A taxa publicada foi aprovada para outra revisão da política.",
+      "NO_APPLICABLE_PUBLISHED_RATE": "Nenhuma taxa publicada se aplica a este valor e prazo.",
+      "PUBLISHED_RATE_SNAPSHOT_INCOMPATIBLE_WITH_REQUEST": "O instantâneo da taxa publicada é incompatível com este pedido.",
+      "FUTURE_RENEWAL_RATE_NOT_EXPLICITLY_PUBLISHED": "Taxa futura indisponível: não existe taxa publicada explicitamente para esta renovação.",
+      "RENEWAL_PRINCIPAL_OUTSIDE_PRODUCT_LIMITS_OR_PRECISION": "O capital da renovação está fora dos limites ou da precisão do produto.",
+      "TENANT_ROUNDING_CHANGED_DURING_PROJECTION_RETRY": "O arredondamento do tenant mudou durante a projeção. Tente novamente.",
+      "START_DATE_MIDNIGHT_AMBIGUOUS_OR_NONEXISTENT": "A meia-noite da data de início é ambígua ou inexistente no fuso horário do tenant.",
+      "RENEWAL_MIDNIGHT_AMBIGUOUS_OR_NONEXISTENT": "A meia-noite de uma data de renovação é ambígua ou inexistente no fuso horário do tenant.",
+      "NATIVE_INTEREST_CALCULATION_TYPE_MISSING_OR_UNSUPPORTED": "O tipo nativo de cálculo de juros está em falta ou não é suportado.",
+      "NATIVE_DAY_COUNT_MISSING_OR_UNSUPPORTED": "A base nativa de contagem de dias está em falta ou não é suportada.",
+      "NATIVE_DAILY_COMPOUNDING_USES_FLOATING_POINT": "A capitalização diária nativa usa aritmética de vírgula flutuante e está bloqueada.",
+      "NATIVE_COMPOUNDING_PERIOD_MISSING_OR_UNVERIFIED": "O período nativo de capitalização está em falta ou não foi verificado.",
+      "NATIVE_POSTING_PERIOD_MISSING_OR_UNVERIFIED": "O período nativo de lançamento está em falta ou não foi verificado.",
+      "NATIVE_FINANCIAL_YEAR_CONVENTION_MISSING_OR_INVALID": "A convenção nativa do ano financeiro está em falta ou é inválida.",
+      "NATIVE_ANNUAL_FEBRUARY_BOUNDARY_UNVERIFIED": "A capitalização anual nativa nos limites de fevereiro não foi verificada.",
+      "NATIVE_POSTING_DATE_CONVENTION_MISSING": "A convenção nativa da data de lançamento está em falta.",
+      "NATIVE_TENANT_ROUNDING_UNINITIALIZED": "O arredondamento do tenant não está inicializado.",
+      "NATIVE_MINIMUM_INTEREST_BALANCE_INVALID": "O saldo mínimo nativo para juros é inválido.",
+      "MONTHLY_PAYOUT_REQUIRES_MATCHING_NATIVE_MONTHLY_COMPOUNDING_AND_POSTING": "O pagamento mensal requer capitalização e lançamento nativos mensais.",
+      "NON_BINDING_ESTIMATE_NOT_A_CONTRACTUAL_RATE_OR_SETTLEMENT_COMMITMENT": "Estimativa não vinculativa: não é uma taxa contratual nem um compromisso de liquidação.",
+      "PUBLISHED_RATE_SCHEDULE_SNAPSHOT_MAY_CHANGE": "O calendário de taxas publicado pode mudar.",
+      "DATES_UNADJUSTED_FOR_WEEKENDS_AND_HOLIDAYS": "As datas não são ajustadas a fins de semana nem feriados.",
+      "AVAILABLE_FUNDS_VERIFICATION_UNAVAILABLE": "A verificação de fundos disponíveis está indisponível.",
+      "NON_BINDING_GROSS_ESTIMATE": "Estimativa bruta não vinculativa.",
+      "NO_FINANCIAL_EXECUTION": "Sem execução financeira.",
+      "NO_CUSTOMER_ASSOCIATION": "As cotações não são associadas a clientes.",
+      "FUNDS_VERIFICATION_UNAVAILABLE": "A verificação de fundos está indisponível.",
+      "DAILY_COMPOUNDING_BLOCKED_FLOATING_POINT": "A capitalização diária está bloqueada (aritmética de vírgula flutuante).",
+      "QUARTERLY_AND_BIANNUAL_CONVENTIONS_UNVERIFIED": "As convenções trimestrais e semestrais não foram verificadas.",
+      "RENEWALS_REQUIRE_EXPLICIT_FUTURE_PUBLISHED_PRICING": "As renovações requerem taxas futuras publicadas explicitamente.",
+      "HISTORY_SCOPED_TO_AUTHENTICATED_ACTOR": "O histórico limita-se às cotações criadas pelo seu utilizador."
+    },
+    "simulator": {
+      "title": "Simulador de investimentos",
+      "open": "Simular investimento",
+      "subtitle": "Estime os rendimentos brutos potenciais de investimentos em Nota Promissória e CEDE.",
+      "flags": "Características da estimativa",
+      "grossEstimate": "Estimativa bruta",
+      "taxesNotIncluded": "Impostos não incluídos",
+      "nonBinding": "Estimativa não vinculativa",
+      "customerContext": "Contexto do cliente",
+      "notLinked": "As cotações não ficam associadas ao registo do cliente.",
+      "customerUnverified": "Não foi possível verificar o contexto do cliente. As informações de conta estão ocultas; a simulação apenas de cotação continua disponível.",
+      "quoteOnlyMode": "Modo apenas cotação: nenhum cliente está selecionado, pelo que não é apresentado nenhum saldo.",
+      "forbidden": "Não tem permissão para utilizar o simulador de investimentos.",
+      "createForbidden": "Pode consultar os produtos, mas não tem permissão para criar simulações.",
+      "unavailableTitle": "Simulação indisponível",
+      "unavailable": "Indisponível",
+      "steps": {
+        "product": "Selecionar produto",
+        "amount": "Valor do investimento",
+        "term": "Prazo do investimento",
+        "options": "Opções de investimento",
+        "results": "Resultados da simulação"
+      },
+      "productHint": "Só podem ser simulados produtos com uma política de investimento validada, uma taxa publicada em vigor e o serviço de simulação disponível.",
+      "noEligibleProducts": "Nenhum produto elegível",
+      "noEligibleProductsHint": "Nenhum produto de investimento está configurado para simulação. Configure primeiro uma política validada e publique uma taxa em vigor.",
+      "hiddenUnconfigured": "Não são apresentados {{count}} produtos nativos de depósito a prazo sem política de investimento.",
+      "productNotConfigured": "O produto selecionado já não tem uma política de investimento válida.",
+      "facts": {
+        "configuration": "Configuração",
+        "rate": "Taxa publicada",
+        "simulation": "Simulação",
+        "available": "Disponível"
+      },
+      "reasons": {
+        "configurationUnavailable": "Não foi possível carregar a configuração de investimento.",
+        "policyMissing": "Não está configurada nenhuma política de investimento.",
+        "policyInvalid": "A política de investimento não passa na validação face ao produto nativo.",
+        "rateUnknown": "Não foi possível verificar a disponibilidade de uma taxa publicada.",
+        "noEffectiveRate": "Sem taxa publicada em vigor",
+        "simulationUnavailable": "O serviço de simulação está indisponível.",
+        "simulationForbidden": "É necessária permissão de simulação."
+      },
+      "selectProductFirst": "Selecione primeiro um produto elegível.",
+      "amountLabel": "Valor do investimento ({{currency}})",
+      "amountLimits": "Mínimo: {{minimum}} · Máximo: {{maximum}}",
+      "amountErrors": {
+        "required": "Introduza o valor do investimento.",
+        "format": "Introduza um valor exato positivo com no máximo {{digits}} casas decimais e sem separadores.",
+        "multiple": "O valor deve ser múltiplo de {{multiple}}.",
+        "belowMinimum": "O valor é inferior ao mínimo do produto de {{minimum}}.",
+        "aboveMaximum": "O valor excede o máximo do produto de {{maximum}}."
+      },
+      "enterAmountFirst": "Introduza primeiro um valor de investimento válido.",
+      "termLabel": "Prazo do investimento (dias)",
+      "days": "{{days}} dias",
+      "termRules": "{{minimum}}–{{maximum}} dias, em incrementos de {{step}} dias",
+      "termError": "Escolha um prazo entre {{minimum}} e {{maximum}} dias, em incrementos de {{step}} dias.",
+      "termRange": "{{minimum}}–{{maximum}} dias",
+      "termErrorRange": "Escolha um prazo entre {{minimum}} e {{maximum}} dias.",
+      "startDate": "Data de início da cotação",
+      "startDateHint": "Data de negócio do tenant devolvida pelo backend.",
+      "startDateUnavailable": "Não foi possível carregar a data de negócio do tenant para este produto, pelo que a simulação não pode ser iniciada.",
+      "startDateForbidden": "É necessária permissão de leitura de taxas para carregar a data de negócio do tenant.",
+      "ratePreview": "Pré-visualização da taxa configurada",
+      "ratePreviewHint": "Consulta apenas da configuração. A taxa e o rendimento oficiais resultam da simulação.",
+      "ratePreviewLoading": "A verificar a taxa configurada…",
+      "chooseTermFirst": "Escolha primeiro um prazo de investimento válido.",
+      "options": {
+        "policyFixed": "O tratamento dos juros e a capitalização são definidos pela política do produto; a simulação utiliza os valores configurados.",
+        "automaticReinvestment": "Reinvestimento automático",
+        "cycles": "Número de ciclos de reinvestimento",
+        "cyclesHint": "Até {{maximum}} ciclos de reinvestimento para este prazo.",
+        "cyclesError": "Escolha entre 1 e {{maximum}} ciclos.",
+        "cyclesValue": "{{count}} ciclos de reinvestimento",
+        "noReinvestment": "Sem reinvestimento",
+        "reinvestmentDisabled": "O reinvestimento automático não está ativo para este produto.",
+        "reinvestmentNotAllowed": "A política do produto ou o horizonte de projeção não permitem reinvestimento para este prazo.",
+        "futureRates": "Cada renovação só é avaliada com uma taxa publicada explicitamente para a sua data de início futura. As taxas futuras não são garantidas e nenhum reinvestimento é executado."
+      },
+      "summaryTitle": "Resumo do cenário",
+      "fundingMode": "Modo de financiamento",
+      "quoteOnly": "Apenas cotação: a elegibilidade de financiamento não é verificada e os fundos não são reservados nem debitados.",
+      "notReady": "Conclua os passos anteriores para ativar a simulação.",
+      "incomplete": "Conclua os passos anteriores antes de simular.",
+      "simulate": "Simular",
+      "simulateWithoutFunds": "Simular sem fundos",
+      "generateQuote": "Gerar apenas cotação",
+      "calculating": "A calcular a simulação…",
+      "complete": "Simulação concluída.",
+      "confirmResult": "Confirmar resultado",
+      "tryAgain": "Tentar novamente",
+      "uncertain": "Não foi possível confirmar o resultado. Ao confirmar, é reenviado o mesmo pedido com a mesma chave; o backend devolve a cotação armazenada em vez de criar um duplicado.",
+      "contextMismatch": "A resposta não correspondia ao produto, valor ou prazo pedido e foi descartada.",
+      "errors": {
+        "invalidRequest": "O pedido de simulação foi rejeitado por ser inválido. Reveja os detalhes e as regras do produto.",
+        "notFound": "O produto, a política ou a simulação não foram encontrados, ou o serviço de simulação não está instalado.",
+        "conflict": "A chave do pedido já foi utilizada com outros dados. Simule novamente para criar uma nova cotação.",
+        "unsupportedScenario": "Este cenário não é suportado ou é inválido para simulação."
+      },
+      "generateAnother": "Gerar outra simulação",
+      "resultsTitle": "Projeção do investimento",
+      "storedTitle": "Cotação armazenada",
+      "storedNote": "Apresentada exatamente como foi calculada originalmente. Não é recalculada com as taxas atuais.",
+      "disclaimer": "Esta simulação é apenas uma estimativa dos rendimentos brutos. Os impostos finais, comissões, taxas aplicáveis e condições contratuais podem afetar o valor recebido.",
+      "noExecution": "Nenhuma conta é aberta, nenhuns fundos são reservados ou transferidos e nenhuns juros são lançados.",
+      "partial": "Projeção parcial: alguns ciclos não puderam ser avaliados, pelo que os totais não estão disponíveis.",
+      "blocked": "Cálculo bloqueado: não há valores projetados disponíveis. Reveja os bloqueadores abaixo.",
+      "principal": "Capital investido",
+      "annualRate": "Taxa de juro anual",
+      "term": "Prazo do investimento",
+      "grossInterest": "Juros brutos estimados",
+      "maturityValue": "Valor projetado no vencimento",
+      "maturityDate": "Data de vencimento projetada",
+      "simulationId": "ID da simulação",
+      "notStored": "Não armazenada",
+      "calculatedAt": "Calculado em (UTC)",
+      "businessDate": "Data de negócio",
+      "calculationStatus": "Estado do cálculo",
+      "calculationVersion": "Versão do cálculo",
+      "fundsReserved": "Fundos reservados",
+      "notes": "Notas da simulação",
+      "restrictions": "Restrições da simulação",
+      "reinvestmentSchedule": "Calendário de reinvestimento",
+      "cycle": "Ciclo",
+      "cycleTitle": "Ciclo {{number}}",
+      "openingPrincipal": "Capital inicial",
+      "capitalized": "Juros capitalizados",
+      "closingValue": "Valor final projetado",
+      "futureRateUnavailable": "Taxa futura indisponível",
+      "paymentSchedule": "Calendário de pagamentos",
+      "payment": "Pagamento",
+      "paymentDate": "Data de pagamento prevista",
+      "interestPayout": "Pagamento de juros",
+      "principalReturned": "Capital devolvido",
+      "accrualSchedule": "Períodos de acréscimo de juros",
+      "endDateExclusive": "Data de fim (exclusiva)",
+      "postingDate": "Data de lançamento projetada",
+      "history": {
+        "title": "As suas cotações recentes",
+        "hint": "Cotações armazenadas criadas pelo seu utilizador. Não estão associadas a clientes e são apresentadas exatamente como foram calculadas.",
+        "empty": "Ainda não existem cotações armazenadas.",
+        "view": "Ver a cotação {{id}}",
+        "loadMore": "Carregar mais",
+        "close": "Fechar cotação"
+      },
+      "funding": {
+        "title": "Contexto de financiamento do cliente",
+        "mainAccount": "Conta principal",
+        "accountBalance": "Saldo da conta",
+        "availableBalance": "Saldo disponível (líquido de cativos)",
+        "availableHint": "O saldo disponível nativo é o saldo da conta menos os cativos. Não é um valor verificado disponível para investir.",
+        "accountBalanceHint": "Apenas o saldo da conta. Cativos e restrições não estão refletidos.",
+        "retrieval": "Estado da consulta",
+        "retrieved": "Consultado; titularidade do cliente verificada",
+        "loading": "A carregar a conta principal…",
+        "noMainAccount": "Este cliente não tem uma conta principal associada.",
+        "balanceUnavailable": "Não foi possível verificar o saldo da conta.",
+        "permissionDenied": "Não tem permissão para ver o saldo da conta principal deste cliente.",
+        "ownershipFailed": "Não foi possível verificar a titularidade da conta, pelo que não são apresentadas informações da conta.",
+        "inactive": "A conta principal não está ativa.",
+        "currencyMismatch": "A moeda da conta difere da moeda do produto, pelo que o saldo não é comparável.",
+        "notAssessed": "Introduza um valor válido para o comparar com o saldo da conta.",
+        "proposed": "Investimento proposto",
+        "insufficient": "Fundos insuficientes",
+        "insufficientHint": "O saldo da conta selecionada é inferior ao valor de investimento proposto.",
+        "withoutFunds": "A simulação está disponível sem fundos suficientes.",
+        "covered": "O saldo cobre o valor proposto, mas a elegibilidade de financiamento não está verificada. Saldos mínimos, restrições e cativos futuros não são avaliados.",
+        "quoteOnly": "Todas as simulações são apenas de cotação. A elegibilidade de financiamento não é verificada e os fundos nunca são reservados nem debitados."
+      }
     }
   },
   "loanDocuments": {
@@ -9437,7 +10009,25 @@
     "pageMatches": "{{count}} resultados nesta página (página do servidor {{start}}–{{end}} de {{total}})",
     "currencyLoading": "A carregar moedas…",
     "currencyUnavailable": "Moedas indisponíveis. Tente carregar novamente as moedas suportadas.",
-    "rejectionCanceled": "A seleção ou as permissões mudaram. Nenhuma rejeição foi executada."
+    "rejectionCanceled": "A seleção ou as permissões mudaram. Nenhuma rejeição foi executada.",
+    "location": "Localização",
+    "reset": "Repor",
+    "overdueCount": "{{count}} em espera há mais de 10 dias",
+    "overdue": "Em atraso",
+    "queued": "Em fila para aprovação do verificador",
+    "queuedCount": "{{count}} em fila para aprovação do verificador",
+    "readyToDisburse": "Pronto para desembolso · Sujeito à verificação da conta",
+    "notSubmitted": "Não enviado",
+    "permissionChanged": "A permissão mudou. Verifique o acesso e atualize.",
+    "applicationChanged": "Os dados ou o estado da conta mudaram. Atualize e reveja o empréstimo.",
+    "commandDateInvalid": "Data do comando ou da candidatura inválida. Verifique a candidatura e a data de negócio atual.",
+    "multiDisbursementReview": "Empréstimo com vários desembolsos. Use a aprovação individual.",
+    "topUpReview": "Empréstimo complementar. Use a aprovação individual.",
+    "floatingRateReview": "Empréstimo de taxa variável. Use a aprovação individual.",
+    "discountedReview": "Empréstimo com desconto. Use a aprovação individual.",
+    "approvalDataChanged": "O montante, a moeda ou os dados de aprovação estão incompletos ou mudaram. Abra o empréstimo para revisão.",
+    "approvalDateInvalid": "A aprovação é posterior ao desembolso previsto. Reveja as datas do empréstimo.",
+    "preflightUnavailable": "Não foi possível verificar os dados ou o modelo de aprovação. Atualize e reveja antes de tentar novamente."
   },
   "clientApproval": {
     "actions": "Ações",
@@ -9555,5 +10145,535 @@
     "unknownClient": "Cliente ou grupo indisponível",
     "unknownOffice": "Agência indisponível",
     "viewLoan": "Ver empréstimo {{account}}"
+  },
+  "massRejection": {
+    "description": "Rejeite vários pedidos com um motivo e uma data.",
+    "onlyRejectable": "Mostrar apenas pedidos que podem ser rejeitados",
+    "active": "Já ativo",
+    "rejected": "Já rejeitado",
+    "approved": "Anule primeiro a aprovação",
+    "panel": "Confirmação da rejeição",
+    "rejectCount": "Rejeitar {{count}} pedidos",
+    "total": "Total solicitado",
+    "remove": "Remover pedido",
+    "empty": "Selecione os pedidos elegíveis para rejeição.",
+    "search": "Pesquisar cliente ou pedido",
+    "documentation": "Documentação incompleta",
+    "custom": "Outro motivo",
+    "describeReason": "Descreva o motivo da rejeição",
+    "officerNote": "Nota para o agente de crédito (opcional)",
+    "reasonRequired": "Escolha um motivo de rejeição.",
+    "noteLimit": "{{count}} / 1.000 caracteres incluindo o motivo",
+    "noteTooLong": "O motivo e a nota não podem exceder 1.000 caracteres.",
+    "warning": "A rejeição destes pedidos tem consequências. Os clientes poderão ter de apresentar novos pedidos.",
+    "eligibleCount": "{{count}} de {{total}} pedidos podem ser rejeitados",
+    "countUnavailable": "Contagem de pedidos elegíveis indisponível",
+    "batchCounts": "{{succeeded}} confirmados · {{failed}} falhados · {{uncertain}} incertos · {{queued}} a aguardar aprovação",
+    "previousAttempt": "O comando anterior precisa de verificação. Reveja a conta antes de tentar novamente.",
+    "queued": "A aguardar aprovação do verificador",
+    "invalidDate": "Introduza uma data válida não posterior à data de negócio.",
+    "beforeSubmission": "A data de rejeição não pode preceder a submissão de um pedido selecionado.",
+    "changed": "O pedido foi alterado. Reveja o estado atual.",
+    "permission": "É necessária permissão para rejeitar empréstimos.",
+    "preflight": "Não foi possível verificar o pedido. Nenhum comando foi enviado.",
+    "readback": "Não foi possível verificar o resultado ou a nota guardada. Reveja a conta; não reenvie.",
+    "backendValidation": "O Fineract recusou o comando. Reveja a conta e as restrições de data, transferência e negócio.",
+    "ineligible": "Este estado ou produto não pode ser rejeitado aqui.",
+    "businessDate": "Data Comercial",
+    "reasonPrefix": "Motivo da rejeição",
+    "notePrefix": "Observação",
+    "rejectOne": "Rejeitar 1 pedido",
+    "searchScope": "O texto pesquisa apenas nesta página. Escolha um cliente sugerido para todos os seus pedidos; os filtros de data e produto abrangem todos os resultados.",
+    "pendingScope": "A paginação conta pedidos pendentes. A elegibilidade do produto é verificada em cada página."
+  },
+  "commercialPipeline": {
+    "tab": "Painel comercial",
+    "title": "Acompanhamento do processo",
+    "description": "Acompanhe os potenciais clientes do registo ao desembolso.",
+    "refresh": "Atualizar",
+    "forbidden": "Não tem permissão para consultar potenciais clientes.",
+    "inProgress": "Potenciais clientes em curso",
+    "onTime": "Dentro do prazo · 1–5 dias",
+    "atRisk": "Em risco · 6–10 dias",
+    "overdue": "Em atraso · mais de 10 dias",
+    "average": "Tempo médio até ao desembolso",
+    "unavailable": "Indisponível",
+    "rule": "Viola a regra dos 10 dias",
+    "metricGap": "As contagens, os prazos e as médias de ciclos concluídos exigem ligações a pedidos, estados e datas de início verificados.",
+    "search": "Pesquisar por referência ou potencial cliente",
+    "executive": "Gestor comercial",
+    "branch": "Agência",
+    "all": "Todos",
+    "aging": "Tempo na etapa",
+    "filterGap": "Filtros de gestor e tempo indisponíveis: atribuição e datas de início não fornecidas.",
+    "scope": "Carregados: {{loaded}} · Correspondências: {{total}}",
+    "sortGap": "Ordem por ID. Ordenação por tempo de espera indisponível.",
+    "loading": "A carregar potenciais clientes…",
+    "error": "Não foi possível carregar os potenciais clientes. Tente novamente.",
+    "retry": "Tentar novamente",
+    "empty": "Nenhum potencial cliente corresponde à pesquisa.",
+    "matrix": "Processo comercial de oito etapas",
+    "prospect": "Potencial cliente",
+    "reportedStage": "Etapa comunicada",
+    "durationUnknown": "Duração indisponível",
+    "legend": "Limiares em dias de calendário",
+    "stageGap": "? = Estado desconhecido. Os eventos não podem ser associados às etapas de crédito sem uma ligação ao pedido verificada.",
+    "traceability": "Rastreabilidade",
+    "viewFile": "Ver processo",
+    "snapshotGap": "Resumo das últimas etapas. O histórico completo de eventos está indisponível.",
+    "registration": "Estado do registo",
+    "lastCompleted": "Última etapa comunicada como concluída",
+    "stopped": "Etapa de paragem comunicada",
+    "notes": "Abrir notas do cliente",
+    "selectProspect": "Selecione um potencial cliente para ver as etapas.",
+    "actionGap": "Notificações, pedidos de documentos e escalamentos indisponíveis. As notas abrem no fluxo autorizado existente.",
+    "attention": "Requer atenção",
+    "attentionScope": "Apenas etapas de paragem comunicadas nesta página. Gravidade, requisitos em falta e tempos de espera indisponíveis.",
+    "view": "Ver",
+    "noAttention": "Nenhuma etapa de paragem comunicada nesta página. Não foi possível avaliar o tempo de espera.",
+    "unknown": "Desconhecido",
+    "departments": {
+      "commercial": "Comercial",
+      "compliance": "Conformidade",
+      "credit": "Crédito",
+      "executive": "Gestor",
+      "committee": "Comissão",
+      "legal": "Jurídico"
+    },
+    "stages": {
+      "ONBOARDING": "Adesão comercial",
+      "COMPLIANCE": "Dossier documental",
+      "PARAMETRIC_SCORE": "Pontuação paramétrica",
+      "FILE_INTEGRATION": "Conclusão do processo",
+      "CREDIT_ANALYSIS": "Análise de crédito",
+      "APPROVAL": "Aprovação",
+      "LEGAL_INSTRUMENTATION": "Documentação legal e validação",
+      "DISBURSEMENT": "Desembolso / financiamento"
+    }
+  },
+  "auditRedesign": {
+    "title": "Trilhas de auditoria",
+    "description": "Cada criação, atualização e eliminação no sistema, com o autor e quem aprovou.",
+    "savedFilters": "Filtros guardados",
+    "export": "Exportar CSV",
+    "officeToday": "Alterações de agências de hoje",
+    "myEvents": "Os meus eventos de auditoria",
+    "searchMode": "Modo de pesquisa",
+    "trailId": "ID da trilha",
+    "resourceId": "ID do recurso",
+    "user": "Utilizador",
+    "search": "Pesquisar por ID de auditoria, recurso ou utilizador",
+    "madeRange": "Data e hora de criação",
+    "entity": "Pessoa coletiva",
+    "action": "Ação",
+    "all": "Todos",
+    "status": "Estado",
+    "madeBy": "Efetuado por",
+    "checker": "Verificador",
+    "apply": "Aplicar",
+    "clear": "Limpar tudo",
+    "timezone": "As datas e horas usam o mesmo fuso horário local da cronologia.",
+    "madeFrom": "Autor desde",
+    "madeTo": "Autor até",
+    "checkedFrom": "Verificador desde",
+    "checkedTo": "Verificador até",
+    "invalid": "Selecione um ID exato ou um utilizador autorizado e um intervalo de datas válido.",
+    "managePresets": "Gerir filtros guardados",
+    "presetScope": "Os filtros ficam apenas nesta vista e são limpos ao mudar de sessão ou entidade. A API não permite filtrar a ausência de verificador.",
+    "presetName": "Nome do filtro",
+    "save": "Guardar",
+    "deletePreset": "Eliminar filtro",
+    "cancel": "Cancelar",
+    "exportProgress": "A exportar {{count}} registos…",
+    "backToEvent": "Voltar ao evento original",
+    "historyScope": "Histórico de {{entityName}} #{{resourceId}}. O servidor procura prefixos de entidade; apenas identidades exatas desta página são mostradas. A paginação conta resultados do servidor.",
+    "matching": "{{count}} eventos correspondentes",
+    "historyEvents": "{{count}} eventos exatos nesta página",
+    "serverPage": "Página do servidor · mais recentes primeiro por predefinição",
+    "loading": "A carregar eventos de auditoria registados…",
+    "loadError": "Não foi possível carregar os eventos de auditoria registados.",
+    "retry": "Tentar novamente",
+    "resource": "Recurso",
+    "resourceNumber": "Recurso #{{id}}",
+    "empty": "Nenhum evento corresponde aos filtros.",
+    "noHistoryPage": "Nenhum evento exato deste recurso nesta página do servidor. Outras páginas podem conter resultados.",
+    "pagination": "Paginação de auditoria",
+    "eventDetails": "Detalhes do evento selecionado",
+    "close": "Fechar detalhes",
+    "detailError": "Os detalhes não estão disponíveis ou não foi possível verificar a sua identidade.",
+    "notRecorded": "Não registado",
+    "reviewed": "Verificado por",
+    "pending": "A aguardar revisão",
+    "failed": "Sem verificador registado para este resultado",
+    "missingChecker": "Sem verificador registado",
+    "checkerNotice": "A falta de metadados do verificador não permite determinar o fluxo de aprovação.",
+    "submittedChanges": "Alterações submetidas",
+    "previousUnavailable": "Esta API não registou valores anteriores. Estes são valores enviados, não uma comparação histórica.",
+    "noSafeFields": "Não há campos enviados seguros e suportados disponíveis.",
+    "viewJson": "Ver JSON do pedido",
+    "invalidJson": "O JSON do pedido não está disponível ou é inválido.",
+    "requestDetails": "Detalhes do pedido",
+    "clientIp": "IP do cliente",
+    "office": "Escritório",
+    "copy": "Copiar auditoria",
+    "history": "Histórico do recurso #{{id}}",
+    "standalone": "Abrir detalhes de auditoria",
+    "permission": "Não tem permissão para ver o histórico de auditoria.",
+    "copied": "Auditoria copiada.",
+    "copyFailed": "Não foi possível copiar a auditoria.",
+    "exportDone": "Exportação CSV filtrada concluída.",
+    "exportFailed": "Não foi concluída a exportação. O resultado mudou, está incompleto, excede 10 000 registos ou não foi carregado. Restrinja os filtros e tente novamente.",
+    "madeOn": "Criado em",
+    "checkedOn": "Verificado em",
+    "openOffice": "Abrir agência"
+  },
+  "auditDetails": {
+    "title": "Detalhes da auditoria",
+    "trail": "Registo",
+    "activity": "{{maker}} · {{action}} · {{entity}} em {{date}}",
+    "navigation": "Navegação da auditoria",
+    "previousTrail": "Registo anterior",
+    "nextTrail": "Registo seguinte",
+    "copy": "Copiar auditoria",
+    "export": "Exportar JSON",
+    "back": "Voltar aos registos de auditoria",
+    "metadata": "Metadados de auditoria",
+    "madeBy": "Efetuado por",
+    "maker": "Autor",
+    "dateTime": "Data e hora",
+    "resource": "Recurso",
+    "openOffice": "Abrir agência",
+    "checker": "Verificador",
+    "noneRecorded": "Nenhum registado",
+    "pending": "A aguardar revisão",
+    "clientIp": "IP do cliente",
+    "notRecorded": "Não registado",
+    "metadataGap": "Metadados de auditoria em falta",
+    "submitted": "Valores submetidos",
+    "fieldCount": "{{count}} campos",
+    "submittedDescription": "Valores fornecidos por este pedido. Os valores anteriores podem não estar disponíveis no registo de auditoria.",
+    "invalidJson": "O JSON do pedido não está disponível ou é inválido.",
+    "noFields": "Não há campos enviados seguros e suportados disponíveis.",
+    "field": "Campo",
+    "value": "Valor",
+    "parameter": "Parâmetro",
+    "currentParentName": "Nome atual: {{name}} (não é um nome histórico)",
+    "redaction": "Os campos sensíveis e não suportados são ocultados. A vista JSON mantém os indicadores de ocultação.",
+    "requestFormat": "Formato do pedido",
+    "jsonDescription": "Representação segura devolvida pela API. A API pode enriquecer os campos; este não é o pedido HTTP original intacto.",
+    "viewJson": "Ver JSON do pedido",
+    "copyJson": "Copiar JSON seguro",
+    "safeJson": "JSON seguro do pedido",
+    "comparison": "Comparação de valores submetidos",
+    "comparisonDescription": "Compara submissões registadas, não estados da base de dados. A omissão de campos não prova a sua eliminação.",
+    "comparisonUnavailable": "Comparação indisponível. Não foi possível verificar os registos, a cronologia ou os valores submetidos.",
+    "previousValue": "Valor submetido anterior",
+    "currentValue": "Valor submetido atual",
+    "difference": "Diferença",
+    "added": "Fornecido pela primeira vez",
+    "omitted": "Não fornecido no pedido atual",
+    "changed": "Submissão alterada",
+    "unchanged": "Submissão inalterada",
+    "notSupplied": "Não fornecido",
+    "nullValue": "Nulo (explícito)",
+    "historyOf": "Histórico de {{resource}}",
+    "loaded": "{{count}} carregados",
+    "historyScope": "Apenas são apresentados eventos carregados com a entidade e o ID de recurso exatos. A navegação e a comparação usam este histórico parcial.",
+    "loadingHistory": "A carregar histórico",
+    "thisTrail": "Este registo",
+    "noHistory": "Não foram carregados eventos verificados do recurso. Outras páginas podem conter eventos correspondentes.",
+    "historyError": "Não foi possível carregar ou verificar a página do histórico.",
+    "retry": "Tentar novamente",
+    "loadMore": "Carregar mais",
+    "historyLimit": "Foi atingido o limite de 500 registos da API. Pode existir mais histórico.",
+    "compareWith": "Comparar com {{id}}",
+    "observations": "Observações de auditoria",
+    "observationsDescription": "Evidências registadas, não conclusões de conformidade.",
+    "noChecker": "Sem verificador registado",
+    "checkerLimitation": "A falta de metadados do verificador não permite determinar o fluxo de aprovação.",
+    "noIp": "IP do cliente não registado",
+    "ipLimitation": "O registo de auditoria não identifica a origem do pedido.",
+    "creationInterval": "Editado aproximadamente {{minutes}} minutos após a criação",
+    "creationEvidence": "Baseado num evento de criação processado deste recurso no histórico carregado.",
+    "noObservations": "Sem observações adicionais dos registos carregados.",
+    "unknownResource": "Recurso desconhecido",
+    "invalid": "Auditoria inválida",
+    "error": "Os detalhes não estão disponíveis ou não foi possível verificar a sua identidade.",
+    "forbidden": "Não tem permissão para ver o histórico de auditoria.",
+    "loading": "A carregar eventos de auditoria registados…",
+    "copied": "Auditoria copiada.",
+    "copyFailed": "Não foi possível copiar a auditoria.",
+    "exported": "Exportação JSON concluída.",
+    "exportFailed": "Não foi possível criar a exportação JSON."
+  },
+  "baseTellerWorkspace": {
+    "movement": {
+      "operationCountOne": "{{count}} operação",
+      "title": "Movimento de hoje",
+      "inflows": "Entradas",
+      "outflows": "Saídas",
+      "operationCount": "{{count}} operações",
+      "barLabel": "As entradas são {{percent}}% do movimento de numerário de hoje",
+      "openingFunds": "Fundo inicial",
+      "settlements": "Liquidações e depósitos",
+      "expected": "Numerário esperado",
+      "difference": "Diferença de {{amount}}",
+      "balanced": "O numerário em caixa coincide com o esperado",
+      "incomplete": "Os dados de reconciliação estão incompletos.",
+      "empty": "Sem movimentos de numerário hoje.",
+      "reviewInClosing": "Rever no fecho de caixa",
+      "closingDifference": "Diferença do fecho: {{amount}} ({{type}})",
+      "closingBalanced": "O fecho de caixa não teve diferença",
+      "closingUnknown": "Diferença do fecho indisponível"
+    },
+    "session": {
+      "region": "Sessão de caixa",
+      "defaultTitle": "Caixa",
+      "tellerWindow": "Balcão",
+      "cashier": "Caixa (operador)",
+      "badge": {
+        "open": "Aberto",
+        "openSince": "Aberto desde as {{time}}",
+        "notOpened": "Caixa fechado",
+        "completed": "Fecho concluído",
+        "unknown": "Estado indisponível"
+      },
+      "hint": {
+        "notOpened": "O caixa não foi aberto na data contabilística de hoje.",
+        "completed": "O fecho de caixa de hoje já foi concluído."
+      },
+      "cashOnHand": "Numerário em caixa",
+      "noCash": "Sem numerário registado",
+      "operationsToday": "Operações hoje",
+      "lastCount": "Última contagem",
+      "limitUsage": "{{percent}}% do limite de {{limit}}",
+      "limitMissing": "Limite de numerário não configurado",
+      "limitInvalid": "A configuração do limite de numerário é inválida",
+      "currency": "Moeda",
+      "quickCount": "Contagem rápida",
+      "openRegister": "Abrir caixa",
+      "closeRegister": "Fechar caixa"
+    },
+    "states": {
+      "loading": "A carregar o seu caixa…",
+      "noStaff": {
+        "title": "O seu utilizador não está associado a um colaborador",
+        "text": "Uma sessão de caixa requer um colaborador atribuído como operador de caixa. Peça a um administrador que associe o seu utilizador."
+      },
+      "noAssignment": {
+        "title": "Nenhum balcão atribuído",
+        "text": "Não está atribuído como operador de nenhum balcão na data contabilística de hoje."
+      },
+      "forbidden": {
+        "title": "As informações da sessão não estão disponíveis para si",
+        "text": "O seu perfil não pode consultar os balcões. As operações permitidas continuam listadas abaixo."
+      },
+      "unavailable": {
+        "title": "As informações da sessão não estão disponíveis",
+        "text": "Não foi possível carregar os balcões. Tente novamente dentro de instantes."
+      },
+      "retry": "Tentar novamente",
+      "select": {
+        "title": "Selecione o seu balcão",
+        "text": "Está atribuído a mais de um balcão hoje. Escolha aquele em que está a trabalhar."
+      }
+    },
+    "common": {
+      "unavailable": "Indisponível",
+      "loading": "A carregar…",
+      "failed": "Não foi possível carregar esta informação.",
+      "forbidden": "Esta informação não está disponível para o seu perfil.",
+      "noSession": "Disponível quando tiver um balcão atribuído."
+    },
+    "search": {
+      "label": "Pesquisar operações",
+      "placeholder": "Pesquisar uma operação, por exemplo “depósito” ou “divisas”",
+      "clear": "Limpar pesquisa",
+      "results": "Resultados da pesquisa",
+      "resultCount": "{{count}} operações encontradas",
+      "empty": "Nenhuma operação corresponde a “{{query}}”."
+    },
+    "frequent": {
+      "title": "Mais usadas",
+      "hint": "Atalhos de teclado F2 a F5",
+      "shortcut": "Atalho {{key}}"
+    },
+    "categories": {
+      "customer": {
+        "title": "Operações com clientes",
+        "description": "Serviços financeiros ao balcão"
+      },
+      "cashDrawer": {
+        "title": "Numerário da caixa",
+        "description": "Movimentos e inventário de numerário"
+      },
+      "vaultBanks": {
+        "title": "Cofre e bancos",
+        "description": "Movimentos com o cofre e o banco"
+      },
+      "consultations": {
+        "title": "Consultas e correções",
+        "description": "Histórico e correções"
+      },
+      "closings": {
+        "title": "Fechos",
+        "description": "Fim de turno e fim de dia"
+      }
+    },
+    "availability": {
+      "openRegister": "Abra o caixa para continuar",
+      "registerClosed": "O caixa já foi fechado hoje"
+    },
+    "closings": {
+      "start": "Iniciar"
+    },
+    "alert": {
+      "near": {
+        "title": "Perto do limite de numerário",
+        "text": "Envie o excedente para o cofre para ficar abaixo de {{limit}}."
+      },
+      "exceeded": {
+        "title": "Limite de numerário excedido",
+        "text": "O numerário em caixa excede o limite de {{limit}}. Envie o excedente para o cofre."
+      },
+      "depositVault": "Depositar no cofre"
+    },
+    "recent": {
+      "title": "Últimas operações",
+      "viewHistory": "Ver histórico",
+      "empty": "Sem operações registadas hoje."
+    },
+    "closingDialog": {
+      "title": "Iniciar {{workflow}}?",
+      "consequence": "Isto abre um processo de reconciliação importante: os saldos são contados e o caixa é liquidado.",
+      "supervisor": "O fecho de fim de dia mantém a autorização de um supervisor.",
+      "noAutoClose": "Nada é fechado a partir desta página. O fecho é confirmado nos ecrãs seguintes.",
+      "continue": "Continuar"
+    },
+    "operationTypes": {
+      "SAVINGS_DEPOSIT": "Depósito de poupança",
+      "CASH_WITHDRAWAL": "Levantamento",
+      "PAY_SERVICE": "Pagamento de serviço",
+      "PAY_CREDIT": "Pagamento de empréstimo",
+      "OPEN_SAVINGS_ACCOUNT": "Abertura de conta poupança",
+      "RETURNED_CHECK_PAYMENT": "Pagamento de cheque devolvido",
+      "ALLOCATE_CASH": "Atribuição de numerário",
+      "CASH_ALLOCATION": "Atribuição de numerário",
+      "CASH_SETTLEMENT": "Liquidação de numerário",
+      "CASH_IN": "Entrada de numerário",
+      "CASH_OUT": "Saída de numerário",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Transferência entre operadores",
+      "CASH_DRAWER_PICKUP": "Levantamento de caixa",
+      "ACCOUNT_TRANSFER": "Transferência entre contas",
+      "CASH_EXCHANGE": "Troca de numerário",
+      "CLOSE_CASHIER": "Fecho de caixa",
+      "DEPOSIT_IN_TRANSIT": "Depósito em trânsito",
+      "BANK_DEPOSIT": "Depósito bancário",
+      "REVERSE_TRANSACTION": "Anulação de transação",
+      "CASHIER_TRANSACTION": "Transação de caixa"
+    },
+    "operations": {
+      "cashOperationHistory": {
+        "title": "Histórico de operações de numerário",
+        "description": "Depósitos bancários e em trânsito registados",
+        "terms": "histórico, depósitos bancários, trânsito, operações de numerário"
+      },
+      "foreignCurrency": {
+        "description": "Pré-visualização só de leitura de taxas e montantes em moeda estrangeira",
+        "terms": "divisas, moeda estrangeira, câmbio, dólar, euro"
+      },
+      "cashTransfers": {
+        "description": "Enviar ou receber numerário de outro operador",
+        "terms": "transferência entre operadores, operador, enviar numerário"
+      },
+      "accountTransfers": {
+        "description": "Mover saldo entre contas do mesmo cliente",
+        "terms": "transferência, entre contas, mover saldo"
+      },
+      "cashPickup": {
+        "description": "Retirar o excedente de numerário",
+        "terms": "levantamento de caixa, levantamento, excedente, recolher"
+      },
+      "endOfDayClosing": {
+        "description": "Fecho da agência, requer supervisor",
+        "terms": "fim de dia, fecho da agência, supervisor"
+      },
+      "cashExchange": {
+        "description": "Trocar notas e moedas",
+        "terms": "troca, denominações, notas, moedas, trocos"
+      },
+      "catalogUpdates": {
+        "description": "Serviços, divisas e denominações",
+        "terms": "catálogo, atualizar, sincronizar, serviços"
+      },
+      "cashAllocation": {
+        "description": "Receber o fundo inicial do dia",
+        "terms": "abertura, abastecimento, fundo inicial, abrir caixa"
+      },
+      "cashInventory": {
+        "description": "Notas e moedas disponíveis",
+        "terms": "inventário, existências, notas, moedas, monitorização"
+      },
+      "savingsOpening": {
+        "description": "Abrir uma conta com depósito inicial",
+        "terms": "abertura, nova conta, poupança, abrir conta"
+      },
+      "savingsDeposit": {
+        "description": "Depositar numerário ou cheque numa conta poupança",
+        "terms": "depósito, entrada, poupança, depositar"
+      },
+      "returnedCheck": {
+        "description": "Cobrir um cheque rejeitado",
+        "terms": "cheque devolvido, cheque sem provisão, rejeitado"
+      },
+      "loanPayment": {
+        "description": "Cobrar a prestação de um empréstimo",
+        "terms": "empréstimo, crédito, pagamento, prestação, reembolso"
+      },
+      "cashRegisterClosing": {
+        "description": "Acertar o seu caixa no fim do turno",
+        "terms": "fecho, fechar caixa, acerto, fim de turno, contagem"
+      },
+      "globalCashCount": {
+        "description": "Contagem de todos os caixas da agência",
+        "terms": "contagem global, contagem, todos os caixas, agência"
+      },
+      "depositInTransit": {
+        "description": "Numerário a caminho do banco",
+        "terms": "trânsito, transporte de valores, remessa"
+      },
+      "bankDeposit": {
+        "description": "Registar um depósito feito no banco",
+        "terms": "banco, depósito bancário, talão"
+      },
+      "cashOnHand": {
+        "description": "Saldo atual de numerário por moeda",
+        "terms": "numerário, saldo, em caixa, existência"
+      },
+      "transactionHistory": {
+        "description": "Todas as operações do seu caixa",
+        "terms": "histórico, movimentos, consultas, operações, transações"
+      },
+      "transactionReversal": {
+        "description": "Anular uma operação com autorização",
+        "terms": "anular, anulação, estorno, correção"
+      },
+      "servicePayment": {
+        "description": "Pagar faturas e serviços de clientes",
+        "terms": "fatura, serviço, luz, água, telefone, pagamento"
+      },
+      "vaultDeposit": {
+        "description": "Enviar numerário para o cofre",
+        "terms": "cofre, depósito no cofre, excedente"
+      },
+      "vaultHistory": {
+        "description": "Tentativas de depósito no cofre registadas (não contabilizadas)",
+        "terms": "histórico do cofre, depósitos no cofre, histórico"
+      },
+      "withdrawal": {
+        "description": "Entregar numerário ou cheque ao cliente",
+        "terms": "levantamento, levantar, cheque, numerário"
+      }
+    }
   }
 }
