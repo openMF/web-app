@@ -112,6 +112,9 @@
   // Base URL of the Copilot gateway, which holds the LLM key server-side and runs banking
   // tools as the logged-in officer. Leave empty to use the built-in mock responses.
   window['env']['copilotMcpBaseUrl'] = '';
+  // Fineract datatable the gateway files each Copilot turn in, shown in Audit Trails.
+  // Empty means copilot_conversation.
+  window['env']['copilotHistoryDatatable'] = '';
 
   // Tenant Management administration UI
   // Set to true where the Fineract tenant management plugin is installed (off by default; a server

@@ -129,6 +129,9 @@
   // Base URL of the Copilot gateway, which holds the LLM key server-side and runs banking
   // tools as the logged-in officer. Leave unset to use the built-in mock responses.
   window['env']['copilotMcpBaseUrl'] = '$MIFOS_COPILOT_MCP_BASE_URL';
+  // Fineract datatable the gateway files each Copilot turn in, shown in Audit Trails.
+  // Must match the gateway's COPILOT_HISTORY_DATATABLE.
+  window['env']['copilotHistoryDatatable'] = '$MIFOS_COPILOT_HISTORY_DATATABLE';
 
   // Optional enrollment evidence consultation; requires the savings plugin (off by default).
   window['env']['enableEnrollmentPipeline'] = '$MIFOS_ENABLE_ENROLLMENT_PIPELINE';

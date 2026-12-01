@@ -45,6 +45,24 @@ const older = (extra: Record<string, unknown> = {}) =>
   );
 
 describe('audit investigation integrity', () => {
+  it('shows a Copilot turn on the full audit page, where only its own entity may show it', () => {
+    const command = JSON.stringify({
+      conversation_id: 'conv-1',
+      prompt: 'How much is owed?',
+      response: 'Five hundred.'
+    });
+
+    const copilot = auditDetail(
+      row({ entityName: 'copilot_conversation', actionName: 'CREATE', commandAsJson: command }),
+      '12'
+    );
+    const office = auditDetail(row({ commandAsJson: command }), '12');
+
+    expect(copilot.command.fields.find((field) => field.key === 'prompt')?.text).toBe('How much is owed?');
+    expect(safeAuditJson(copilot)).toContain('Five hundred.');
+    expect(office.command.fields).toEqual([]);
+    expect(safeAuditJson(office)).not.toContain('Five hundred.');
+  });
   it('validates detail identity', () => {
     expect(() => auditDetail(row(), '13')).toThrow();
   });
