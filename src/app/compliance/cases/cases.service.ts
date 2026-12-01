@@ -24,7 +24,8 @@ export const ALERT_RULES = [
   'R9',
   'R10',
   'R11',
-  'R12'
+  'R12',
+  'R13'
 ];
 export const SUSPICIONS = [
   'MONEY_LAUNDERING',
@@ -103,6 +104,8 @@ export interface Case {
   decidedBy: string | null;
   decidedOn: string | null;
   reportDueOn: string | null;
+  /** The officer whose own family this member is (ADR-0064): someone else decides it and sends the report. */
+  officerFamily?: string;
   daysLeft?: number;
   goamlReportId: number | null;
   openedBy: string;
@@ -206,7 +209,14 @@ export class CasesService {
 
   decide(
     id: number,
-    decision: { decision: string; reportType?: string | null; suspicion?: string | null; reason: string }
+    decision: {
+      decision: string;
+      /** What is suspected (ADR-0065): MONEY_MOVED gives an STR, ATTEMPTED or CONDUCT a SAR. */
+      basis?: string | null;
+      reportType?: string | null;
+      suspicion?: string | null;
+      reason: string;
+    }
   ): Observable<CaseDetail> {
     return this.http.post<CaseDetail>(`/nepal/aml/cases/${id}/decide`, decision);
   }

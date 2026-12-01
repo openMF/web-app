@@ -34,6 +34,7 @@ export interface AmlSettings {
   eddMonitoringLine: number;
   sourceOfFundsLine: number;
   sourceOfFundsDayTotal: boolean;
+  yearlyAlertAgainAmount: number;
   secondApproverAbove?: number | null;
   ttrLine: number;
   ttrDays: number;
@@ -77,6 +78,27 @@ export interface AmlSettingsView {
   paymentTypes: PaymentTypeClass[];
   unclassified: number;
   lastChange?: { at: string; username: string; name: string } | null;
+}
+
+/** What settings would have done over the last 12 months, beside the settings as they are (GET /nepal/aml/settings/effect). */
+export interface SettingsEffect {
+  from: string;
+  to: string;
+  thresholdReports: { now: number; then: number };
+  unusualYearly: { now: number; then: number };
+  sourceOfFunds: { now: number; then: number };
+}
+
+/** One change to the settings (GET /nepal/aml/settings/history). */
+export interface SettingsChange {
+  at: string;
+  username: string | null;
+  name: string | null;
+  /** Setting to its new value as text; `paymentClasses` maps a payment type id to its class. */
+  changes: Record<string, string | Record<string, string> | null>;
+  reason: string | null;
+  /** A change recorded before reasons existed, as recorded. */
+  text: string | null;
 }
 
 /** Counts for the Compliance home (GET /nepal/aml/ttr/summary). */
@@ -164,10 +186,88 @@ export interface GoamlReport {
   dueOn?: string | null;
   problems: string[];
   createdAt?: string;
+  /** The login that made it, and the one that recorded it sent (ADR-0064). */
+  createdBy?: string | null;
+  submittedBy?: string | null;
   submittedOn?: string | null;
   fiuReference?: string | null;
   outcomeNote?: string | null;
   replacesReportId?: number | null;
+  caseId?: number | null;
+  warnings?: string[];
+  notes?: GoamlNote[];
+  /** The books changed since the file was made: rebuild it before sending. */
+  stale?: boolean;
+  filedByHand?: boolean;
+  handReason?: string | null;
+  /** The same as problems, for translating and linking; empty on a report made before details existed. */
+  problemDetails?: GoamlGap[];
+  warningDetails?: GoamlGap[];
+}
+
+/** Where a gap is fixed (docs/goaml-reports.md, "Problems and warnings for screens"). */
+export type GoamlFix = 'MEMBER' | 'AML_SETTINGS' | 'GOAML_CODES' | 'OFFICER' | 'NONE';
+
+/** Something that keeps a report a draft (a problem) or was filled in with a stand-in (a warning). */
+export interface GoamlGap {
+  code: string;
+  message: string;
+  arguments: string[];
+  fix: GoamlFix;
+  clientId?: number | null;
+}
+
+/** Something the officer should know about what just happened to a report. */
+export interface GoamlNote {
+  code: string;
+  message: string;
+  arguments: string[];
+}
+
+export type ReportType = 'TTR' | 'STR' | 'SAR';
+
+/** Where each report type stands (GET /nepal/aml/today/reports, ADR-0062). */
+export interface ReportStepCounts {
+  toMake: number;
+  needsFixing: number;
+  ready: number;
+  sent: number;
+  accepted: number;
+  late: number;
+  soon: number;
+}
+
+export interface ReportSteps {
+  today: string;
+  fiscalYear: number;
+  fiscalYearFrom: string;
+  types: Record<ReportType, ReportStepCounts>;
+  /** Threshold items found after their deadline, waiting for a decision. */
+  foundLate: number;
+}
+
+/** The goAML setup checklist (GET /nepal/aml/goaml/readiness). */
+export interface GoamlReadiness {
+  ready: boolean;
+  items: { code: string; ok: boolean; required: boolean; message: string; fix: GoamlFix }[];
+  codesEmpty: GoamlLookup[];
+  codesNotInList: GoamlLookup[];
+}
+
+export type SchemaRuleCheck = 'OUR_RULES' | 'FINERACT' | 'NOT_FOR_US' | 'NOT_CHECKED';
+
+/** The goAML schema in use (GET /nepal/aml/goaml/schema). */
+export interface GoamlSchemaInfo {
+  uploaded: boolean;
+  inUse: 'PUBLISHED' | 'UPLOADED';
+  publishedLabel?: string;
+  note?: string;
+  id?: number;
+  label?: string;
+  uploaded_at?: string;
+  size?: number;
+  rulesNotReadByTheChecker: { rule: string; checkedBy: SchemaRuleCheck }[];
+  reportsBackToDraft?: number;
 }
 
 export interface LedgerStatus {
@@ -193,4 +293,79 @@ export function isoDate(value: string | number[] | null | undefined): string {
     return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   }
   return value.length > 10 ? value.slice(0, 10) : value;
+}
+
+/** The places of the Compliance menu that count what waits in them (fineract-dbug ADR 0060). */
+export type CompliancePlace = 'REPORTS' | 'SUSPICIONS' | 'MEMBERS' | 'DUTIES' | 'SETTINGS';
+
+/** How many wait in a place, how many are late, how many due within 3 days. */
+export interface PlaceTally {
+  waiting: number;
+  late: number;
+  soon: number;
+}
+
+export type TodayKind =
+  | 'MATCH'
+  | 'STR'
+  | 'SAR'
+  | 'TTR'
+  | 'CONCERN'
+  | 'ALERT'
+  | 'CASE'
+  | 'REVIEWS'
+  | 'EDD_REVIEWS'
+  | 'YEARLY'
+  | 'DUTY';
+
+export type TodayAction =
+  | 'MAKE'
+  | 'FIX'
+  | 'REBUILD'
+  | 'SEND'
+  | 'FILE_BY_HAND'
+  | 'CORRECT'
+  | 'DECIDE_LATE'
+  | 'LOOK_INTO'
+  | 'DECIDE'
+  | 'DECIDE_MATCH'
+  | 'REVIEW'
+  | 'DO';
+
+/** One line of the Today list. */
+export interface TodayItem {
+  kind: TodayKind;
+  action: TodayAction;
+  /** The report, threshold item, alert or match; for a yearly report, its fiscal year. */
+  id: number | null;
+  caseId: number | null;
+  reference: string | null;
+  clientId: number | null;
+  name: string | null;
+  accountNo: string | null;
+  office: string | null;
+  amount: number | null;
+  /** A code: the alert rule, the duty, the yearly report's type, the list, a direction, or a count of problems. */
+  detail: string | null;
+  /** For a line standing for several members. */
+  count: number | null;
+  dueOn: string | null;
+  daysLeft: number | null;
+}
+
+/** Counts by kind, with their total. */
+export type KindCounts = { total: number } & Partial<Record<TodayKind | string, number>>;
+
+/** GET /nepal/aml/today */
+export interface ComplianceToday {
+  today: string;
+  /** False for those who see counts only: the list then holds only the officer's duties. */
+  names: boolean;
+  places: Partial<Record<CompliancePlace, PlaceTally>>;
+  late: KindCounts;
+  soon: KindCounts;
+  alerts?: { open: number; highRisk: number };
+  sentThisMonth?: KindCounts;
+  items: TodayItem[];
+  more: number;
 }
