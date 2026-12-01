@@ -6565,7 +6565,8 @@
         "RECURRINGDEPOSITPRODUCT": "Müntəzəm yığımlı əmanət məhsulu",
         "RECURRINGDEPOSITACCOUNT": "Müntəzəm yığımlı əmanət hesabı",
         "ACCOUNTTRANSFER": "Hesablararası köçürmə",
-        "SSBENEFICIARYTPT": "Özünəxidmət üzrə üçüncü tərəfə köçürmələrin faydalananları"
+        "SSBENEFICIARYTPT": "Özünəxidmət üzrə üçüncü tərəfə köçürmələrin faydalananları",
+        "copilot_conversation": "Copilot söhbəti"
       },
       "fields": {
         "name": "Ad",
@@ -6585,7 +6586,15 @@
         "submittedOnDate": "Təqdim edilmə tarixi",
         "numberOfRepayments": "Ödənişlərin sayı",
         "repaymentEvery": "Ödəniş intervalı",
-        "interestRatePerPeriod": "Faiz dərəcəsi"
+        "interestRatePerPeriod": "Faiz dərəcəsi",
+        "conversation_id": "Söhbət",
+        "user_id": "İstifadəçi ID",
+        "prompt": "Sual",
+        "reasoning": "Əsaslandırma",
+        "response": "Cavab",
+        "model": "Model",
+        "provider": "Provayder",
+        "client_id": "Müştəri ID"
       },
       "statuses": {
         "Processed": "Emal edilib",

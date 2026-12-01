@@ -6772,7 +6772,8 @@
         "RECURRINGDEPOSITPRODUCT": "Periodinio indėlio produktas",
         "RECURRINGDEPOSITACCOUNT": "Periodinio indėlio sąskaita",
         "ACCOUNTTRANSFER": "Sąskaitos pervedimas",
-        "SSBENEFICIARYTPT": "Gavėjai TPT Savitarna"
+        "SSBENEFICIARYTPT": "Gavėjai TPT Savitarna",
+        "copilot_conversation": "Copilot pokalbis"
       },
       "fields": {
         "name": "vardas",
@@ -6792,7 +6793,15 @@
         "submittedOnDate": "Pateikta",
         "numberOfRepayments": "Grąžinimų skaičius",
         "repaymentEvery": "Grąžinimo intervalas",
-        "interestRatePerPeriod": "Palūkanų norma"
+        "interestRatePerPeriod": "Palūkanų norma",
+        "conversation_id": "Pokalbis",
+        "user_id": "Naudotojo ID",
+        "prompt": "Klausimas",
+        "reasoning": "Samprotavimas",
+        "response": "Atsakymas",
+        "model": "Modelis",
+        "provider": "Teikėjas",
+        "client_id": "Kliento ID"
       },
       "statuses": {
         "Processed": "Apdorota",

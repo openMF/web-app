@@ -6772,7 +6772,8 @@
         "RECURRINGDEPOSITPRODUCT": "आवर्ती जम्मा उत्पादन",
         "RECURRINGDEPOSITACCOUNT": "आवर्ती जम्मा खाता",
         "ACCOUNTTRANSFER": "खाता स्थानान्तरण",
-        "SSBENEFICIARYTPT": "स्व-सेवा लाभार्थी TPT"
+        "SSBENEFICIARYTPT": "स्व-सेवा लाभार्थी TPT",
+        "copilot_conversation": "Copilot कुराकानी"
       },
       "fields": {
         "name": "नाम",
@@ -6792,7 +6793,15 @@
         "submittedOnDate": "मा पेस गरियो",
         "numberOfRepayments": "भुक्तानीको संख्या",
         "repaymentEvery": "भुक्तानी अन्तराल",
-        "interestRatePerPeriod": "ब्याज दर"
+        "interestRatePerPeriod": "ब्याज दर",
+        "conversation_id": "कुराकानी",
+        "user_id": "प्रयोगकर्ता ID",
+        "prompt": "प्रश्न",
+        "reasoning": "तर्क",
+        "response": "उत्तर",
+        "model": "मोडेल",
+        "provider": "प्रदायक",
+        "client_id": "ग्राहक ID"
       },
       "statuses": {
         "Processed": "प्रशोधित",

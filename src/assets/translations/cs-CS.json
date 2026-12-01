@@ -6839,7 +6839,8 @@
         "RECURRINGDEPOSITPRODUCT": "Produkt pravidelného spoření",
         "RECURRINGDEPOSITACCOUNT": "Účet pravidelného spoření",
         "ACCOUNTTRANSFER": "Převod účtu",
-        "SSBENEFICIARYTPT": "Self-Service příjemci TPT"
+        "SSBENEFICIARYTPT": "Self-Service příjemci TPT",
+        "copilot_conversation": "Konverzace s Copilotem"
       },
       "fields": {
         "name": "název",
@@ -6859,7 +6860,15 @@
         "submittedOnDate": "Odesláno dne",
         "numberOfRepayments": "Počet splátek",
         "repaymentEvery": "Interval splácení",
-        "interestRatePerPeriod": "Úroková sazba"
+        "interestRatePerPeriod": "Úroková sazba",
+        "conversation_id": "Konverzace",
+        "user_id": "ID uživatele",
+        "prompt": "Otázka",
+        "reasoning": "Úvaha",
+        "response": "Odpověď",
+        "model": "Model",
+        "provider": "Poskytovatel",
+        "client_id": "ID klienta"
       },
       "statuses": {
         "Processed": "Zpracováno",
