@@ -124,7 +124,6 @@
       *ngIf="activeTab === 'recent'"
       [conversations]="conversations"
       (open)="openConversation($event)"
-      (remove)="deleteConversation($event.event, $event.id)"
     >
     </mifosx-recent-chats>
 
@@ -132,11 +131,8 @@
     <mifosx-copilot-preferences
       *ngIf="activeTab === 'preferences'"
       [isFullScreen]="isFullScreen"
-      [historyEnabled]="historyEnabled"
-      [savedConversations]="conversations.length"
+      [historyKeptInFineract]="historyKeptInFineract"
       (fullScreenToggled)="toggleFullScreen()"
-      (historyToggled)="setHistoryEnabled($event)"
-      (historyCleared)="clearAllHistory()"
     >
     </mifosx-copilot-preferences>
 

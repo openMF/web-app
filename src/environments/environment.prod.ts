@@ -127,6 +127,8 @@ export const environment = {
   /** Base URL of the Mifos MCP server the Copilot talks to. */
   // 'mock' serves fixture responses until a Copilot gateway is deployed (ADR-001).
   copilotMcpBaseUrl: loadedEnv['copilotMcpBaseUrl'] || 'mock',
+  /** Fineract datatable the gateway files each Copilot turn in (gateway: COPILOT_HISTORY_DATATABLE). */
+  copilotHistoryDatatable: loadedEnv['copilotHistoryDatatable'] || 'copilot_conversation',
 
   /** Remittance Module Integration */
   mifosRemittanceApiUrl: loadedEnv['mifosRemittanceApiClientUrl'] || '',

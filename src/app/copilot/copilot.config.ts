@@ -28,10 +28,16 @@ export interface CopilotConfig {
   maxInputLength: number;
   /** Permissions (any of) that allow seeing the panel. */
   allowedPermissions: string[];
+  /**
+   * Fineract datatable the gateway files each turn in. Read back after sign-in so an officer's
+   * conversations are still there after signing out (see the gateway README).
+   */
+  historyDatatable: string;
 }
 
 export const DEFAULT_COPILOT_CONFIG: CopilotConfig = {
   mcpBaseUrl: environment.copilotMcpBaseUrl,
+  historyDatatable: environment.copilotHistoryDatatable,
   firstTokenTimeoutMs: 60_000,
   maxInputLength: 500,
   allowedPermissions: [

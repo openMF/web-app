@@ -129,6 +129,9 @@
   // Base URL of the Copilot gateway, which holds the LLM key server-side and runs banking
   // tools as the logged-in officer. Leave unset to use the built-in mock responses.
   window['env']['copilotMcpBaseUrl'] = '$MIFOS_COPILOT_MCP_BASE_URL';
+  // Fineract datatable the gateway files each Copilot turn in, read back so an officer's
+  // conversations survive signing out. Must match the gateway's COPILOT_HISTORY_DATATABLE.
+  window['env']['copilotHistoryDatatable'] = '$MIFOS_COPILOT_HISTORY_DATATABLE';
 
   // Tenant Management administration UI
   // Set MIFOS_ENABLE_TENANT_MANAGEMENT=true where the Fineract tenant management plugin is

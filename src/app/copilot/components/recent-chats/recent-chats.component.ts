@@ -30,7 +30,12 @@ function fold(text: string): string {
     .trim();
 }
 
-/** Recent Chats tab: list of saved conversations with preview, meta and delete. */
+/**
+ * Recent Chats tab: list of saved conversations with preview and meta.
+ *
+ * <p>There is no delete. Each conversation is on Fineract's audit record for a supervisor to
+ * review, so a button that only hid it from this list would claim something it cannot do.
+ */
 @Component({
   selector: 'mifosx-recent-chats',
   imports: [
@@ -59,7 +64,6 @@ export class RecentChatsComponent {
   }
   private all: Conversation[] = NO_CONVERSATIONS;
   @Output() open = new EventEmitter<Conversation>();
-  @Output() remove = new EventEmitter<{ event: Event; id: string }>();
 
   /** What the officer typed into the search box. */
   query = '';
@@ -94,11 +98,6 @@ export class RecentChatsComponent {
           (conversation) => fold(conversation.title).includes(needle) || fold(conversation.preview).includes(needle)
         )
       : this.all;
-  }
-
-  onDelete(event: Event, id: string): void {
-    event.stopPropagation();
-    this.remove.emit({ event, id });
   }
 
   trackByConversationId(_index: number, conv: Conversation): string {

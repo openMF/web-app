@@ -7635,18 +7635,10 @@
       "panelTitle": "Panel",
       "fullScreen": "Otevřít na celou obrazovku",
       "fullScreenHint": "Vyplní okno místo umístění uvnitř stránky.",
-      "historyTitle": "Historie konverzací",
-      "keepHistory": "Uchovávat konverzace v tomto zařízení",
-      "keepHistoryHint": "Ukládá se pouze v tomto prohlížeči, nikdy na serveru. Na sdíleném počítači vypněte.",
-      "clearHistory": "Uložené konverzace",
-      "savedCount": "Uloženo v tomto zařízení: {{count}}",
-      "clearHistoryAction": "Smazat vše",
-      "clearHistoryConfirm": "Trvale smazat",
-      "cancel": "Zrušit",
       "aboutTitle": "Jak Copilot funguje",
       "aboutPermissions": "Vidí a dělá pouze to, co dovolují vaše oprávnění ve Fineractu.",
       "aboutConfirmation": "Cokoli, co mění záznam, čeká na vaše schválení.",
-      "aboutStorage": "Vaše konverzace zůstávají v tomto prohlížeči a nikdy se neukládají na server asistenta."
+      "aboutStorage": "Každá konverzace se ukládá v Mifos X pod vaším přihlášením, takže zůstane i po odhlášení. Váš nadřízený ji může zkontrolovat a nelze ji smazat."
     },
     "recent": {
       "noMatchSubtitle": "Uloženým položkám neodpovídá nic pro „{{query}}“.",
@@ -7655,8 +7647,7 @@
       "searchPlaceholder": "Hledat v chatech",
       "emptyTitle": "Žádné nedávné konverzace",
       "emptySubtitle": "Zde se zobrazí historie vašich chatů",
-      "messages": "zpráv",
-      "delete": "Smazat konverzaci"
+      "messages": "zpráv"
     },
     "help": {
       "capabilitiesTitle": "Co Mifos X Copilot umí",

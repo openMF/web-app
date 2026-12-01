@@ -7633,18 +7633,10 @@
       "panelTitle": "패널",
       "fullScreen": "전체 화면으로 열기",
       "fullScreenHint": "페이지 안에 머무르지 않고 창을 가득 채웁니다.",
-      "historyTitle": "대화 기록",
-      "keepHistory": "이 기기에 대화 보관",
-      "keepHistoryHint": "이 브라우저에만 저장되며 서버에는 저장되지 않습니다. 공용 컴퓨터에서는 꺼 두십시오.",
-      "clearHistory": "저장된 대화",
-      "savedCount": "이 기기에 {{count}}건 저장됨",
-      "clearHistoryAction": "모두 삭제",
-      "clearHistoryConfirm": "영구 삭제",
-      "cancel": "취소",
       "aboutTitle": "Copilot 작동 방식",
       "aboutPermissions": "본인의 Fineract 권한이 허용하는 범위만 보고 실행합니다.",
       "aboutConfirmation": "기록을 변경하는 작업은 먼저 승인을 기다립니다.",
-      "aboutStorage": "대화는 이 브라우저에 남으며 어시스턴트 서버에 저장되지 않습니다."
+      "aboutStorage": "모든 대화는 사용자 로그인으로 Mifos X에 저장되므로 로그아웃한 뒤에도 남아 있습니다. 감독자가 검토할 수 있으며 삭제할 수 없습니다."
     },
     "recent": {
       "noMatchSubtitle": "저장된 항목 중 \"{{query}}\"과(와) 일치하는 것이 없습니다.",
@@ -7653,8 +7645,7 @@
       "searchPlaceholder": "대화 검색",
       "emptyTitle": "최근 대화 없음",
       "emptySubtitle": "채팅 기록이 여기에 표시됩니다",
-      "messages": "개의 메시지",
-      "delete": "대화 삭제"
+      "messages": "개의 메시지"
     },
     "help": {
       "capabilitiesTitle": "Mifos X Copilot이 할 수 있는 일",
