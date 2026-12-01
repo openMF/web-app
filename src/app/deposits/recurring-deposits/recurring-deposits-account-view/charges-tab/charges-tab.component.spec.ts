@@ -18,10 +18,11 @@ import { ChargesTabComponent } from './charges-tab.component';
 
 describe('Recurring Deposits ChargesTabComponent template', () => {
   /**
-   * Renders the charges table in Spanish and returns the Fee/Penalty cell text.
+   * Renders the charges table in Spanish and returns the text of one charge cell.
    * @param penalty Whether the recurring deposit account charge is a penalty.
+   * @param column The table column to read, Fee/Penalty by default.
    */
-  async function renderInSpanish(penalty: boolean): Promise<string> {
+  async function renderInSpanish(penalty: boolean, column = 'feeOrPenalty'): Promise<string> {
     await TestBed.configureTestingModule({
       imports: [
         ChargesTabComponent,
@@ -61,12 +62,22 @@ describe('Recurring Deposits ChargesTabComponent template', () => {
     }).compileComponents();
 
     const translate = TestBed.inject(TranslateService);
-    translate.setTranslation('es', { labels: { catalogs: { Penalty: 'Penalización', Fee: 'Comisión' } } });
+    translate.setTranslation('es', {
+      labels: {
+        catalogs: {
+          Penalty: 'Penalización',
+          Fee: 'Comisión',
+          'Specified due date': 'Fecha de Vencimiento',
+          Flat: 'Monto fijo'
+        },
+        inputs: { Unassigned: 'No asignado' }
+      }
+    });
     translate.use('es');
 
     const fixture = TestBed.createComponent(ChargesTabComponent);
     fixture.detectChanges();
-    return fixture.nativeElement.querySelector('td.mat-column-feeOrPenalty').textContent.trim();
+    return fixture.nativeElement.querySelector(`td.mat-column-${column}`).textContent.trim();
   }
 
   it('translates the fee type', async () => {
@@ -75,5 +86,15 @@ describe('Recurring Deposits ChargesTabComponent template', () => {
 
   it('translates the penalty type', async () => {
     expect(await renderInSpanish(true)).toBe('Penalización');
+  });
+
+  it.each([
+    { column: 'paymentDueAt', spanish: 'Fecha de Vencimiento', english: 'Specified due date' },
+    { column: 'repeatsOn', spanish: 'No asignado', english: 'Unassigned' },
+    { column: 'calculationType', spanish: 'Monto fijo', english: 'Flat' }
+  ])('translates the $column value', async ({ column, spanish, english }) => {
+    const text = await renderInSpanish(false, column);
+    expect(text).toBe(spanish);
+    expect(text).not.toContain(english);
   });
 });
