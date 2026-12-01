@@ -31,3 +31,5 @@ services:
       # built-in mock replies.
       - MIFOS_ENABLE_COPILOT=false
       - MIFOS_COPILOT_MCP_BASE_URL=
+      # Fineract datatable the gateway files each turn in; empty means copilot_conversation.
+      - MIFOS_COPILOT_HISTORY_DATATABLE=

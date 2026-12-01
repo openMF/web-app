@@ -7,7 +7,6 @@
  */
 
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { TranslateModule } from '@ngx-translate/core';
 
 /**
@@ -19,10 +18,7 @@ import { TranslateModule } from '@ngx-translate/core';
  */
 @Component({
   selector: 'mifosx-copilot-preferences',
-  imports: [
-    CommonModule,
-    TranslateModule
-  ],
+  imports: [TranslateModule],
   templateUrl: './copilot-preferences.component.html',
   styleUrls: ['./copilot-preferences.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -30,34 +26,11 @@ import { TranslateModule } from '@ngx-translate/core';
 export class CopilotPreferencesComponent {
   /** Whether the panel opens filling the window. */
   @Input() isFullScreen = false;
-  /** Whether conversations are kept on this device between sessions. */
-  @Input() historyEnabled = true;
-  /** How many conversations are currently saved, so the erase button says what it will do. */
-  @Input() savedConversations = 0;
+  /**
+   * Whether conversations are kept in Fineract for this officer. Without a gateway, or without
+   * READ on the record, they are not, and the panel should not say they are.
+   */
+  @Input() historyKeptInFineract = false;
 
   @Output() fullScreenToggled = new EventEmitter<void>();
-  @Output() historyToggled = new EventEmitter<boolean>();
-  @Output() historyCleared = new EventEmitter<void>();
-
-  /** Set once the officer has asked to erase, so the button asks again before doing it. */
-  confirmingClear = false;
-
-  /**
-   * Erasing saved conversations cannot be undone, so the first press only arms the button.
-   *
-   * <p>Deliberately not a modal dialog: this panel already opens over the application, and a
-   * second layer over that is what a confirmation is trying to avoid.
-   */
-  requestClear(): void {
-    if (!this.confirmingClear) {
-      this.confirmingClear = true;
-      return;
-    }
-    this.confirmingClear = false;
-    this.historyCleared.emit();
-  }
-
-  cancelClear(): void {
-    this.confirmingClear = false;
-  }
 }

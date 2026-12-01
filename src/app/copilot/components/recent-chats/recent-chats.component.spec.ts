@@ -105,6 +105,15 @@ describe('RecentChatsComponent', () => {
     expect(fixture.nativeElement.querySelector('.recent-chats__search')).toBeNull();
   });
 
+  /** Each conversation is on Fineract's audit record, so the list offers no way to remove one. */
+  it('offers no way to delete a conversation', () => {
+    expect(fixture.nativeElement.querySelectorAll('.recent-chats__item').length).toBeGreaterThan(0);
+    expect(fixture.nativeElement.querySelectorAll('.recent-chats__item button').length).toBe(
+      fixture.nativeElement.querySelectorAll('.recent-chats__item-main').length
+    );
+    expect((component as unknown as Record<string, unknown>)['remove']).toBeUndefined();
+  });
+
   it('treats an absent list as the same empty array every time', () => {
     fixture.componentRef.setInput('conversations', null);
     const first = component.conversations;
