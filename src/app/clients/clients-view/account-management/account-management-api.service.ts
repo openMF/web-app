@@ -15,6 +15,7 @@ import { positiveId } from './account-management.state';
 
 const moneyFields = [
   'accountBalance',
+  'availableBalance',
   'totalInterestPosted',
   'totalInterestEarned',
   'nominalAnnualInterestRate',

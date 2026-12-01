@@ -71,6 +71,24 @@ export function validationDetails(error: HttpErrorResponse): { field: string; me
     return [];
   }
 }
+/** Shared investment transport: exact decimal JSON both ways, with errors rendered by the calling screen. */
+export function investmentRequest<T>(
+  http: HttpClient,
+  method: string,
+  url: string,
+  body?: unknown,
+  params?: HttpParams
+): Observable<T> {
+  return http
+    .request(method, url, {
+      body: body === undefined ? undefined : serializeInvestmentJson(body),
+      params,
+      responseType: 'text',
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true),
+      headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+    })
+    .pipe(map((text) => (text ? parseInvestmentJson<T>(text) : null)));
+}
 @Injectable({ providedIn: 'root' })
 export class InvestmentProductService {
   private http = inject(HttpClient);
@@ -81,15 +99,7 @@ export class InvestmentProductService {
     return `/v1/investment-products/${id}/rates`;
   }
   private request<T>(method: string, url: string, body?: unknown, params?: HttpParams): Observable<T> {
-    return this.http
-      .request(method, url, {
-        body: body === undefined ? undefined : serializeInvestmentJson(body),
-        params,
-        responseType: 'text',
-        context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true),
-        headers: new HttpHeaders({ 'Content-Type': 'application/json' })
-      })
-      .pipe(map((text) => (text ? parseInvestmentJson<T>(text) : null)));
+    return investmentRequest<T>(this.http, method, url, body, params);
   }
   private page(offset = 0, limit = 25) {
     return new HttpParams().set('offset', offset).set('limit', Math.max(1, Math.min(200, limit)));

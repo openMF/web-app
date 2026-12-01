@@ -13,6 +13,9 @@
     <button mat-stroked-button (click)="load()" [disabled]="loading()">
       {{ 'labels.buttons.Refresh' | translate }}
     </button>
+    @if (access.has('READ_INVESTMENT_SIMULATION')) {
+      <a mat-stroked-button routerLink="simulator">{{ 'Investment.simulator.open' | translate }}</a>
+    }
     @if (access.has('CREATE_FIXEDDEPOSITPRODUCT')) {
       <a
         mat-raised-button

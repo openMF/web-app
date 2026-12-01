@@ -1,0 +1,451 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/* Shared by the simulator, funding context and result views. Design tokens switch with the theme. */
+
+.simulator {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 16px;
+  color: var(--ds-text-1);
+}
+
+.simulator-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+
+  h1 {
+    margin: 0 0 8px;
+  }
+
+  p {
+    margin: 0;
+    color: var(--ds-text-2);
+  }
+}
+
+.estimate-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 4px 8px;
+    border: 1px solid var(--ds-border-strong);
+    border-radius: var(--ds-radius-lg);
+    font-size: 12px;
+    font-weight: 600;
+  }
+}
+
+.customer-bar {
+  padding: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface-alt);
+
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    margin: 0;
+  }
+
+  dt {
+    font-size: 12px;
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+}
+
+.simulator-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.simulator-main {
+  flex: 1 1 640px;
+  min-width: 0;
+}
+
+.simulator-aside {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex: 0 1 360px;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+
+  h2 {
+    margin-top: 0;
+  }
+}
+
+.step-heading {
+  margin: 0 0 8px;
+
+  &:focus-visible {
+    outline: 2px solid var(--ds-blue-700);
+    outline-offset: 4px;
+  }
+}
+
+.step-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 16px;
+}
+
+.product-options {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-block: 16px;
+}
+
+.product-option {
+  padding: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+
+  &.selected {
+    border-color: var(--ds-blue-700);
+    box-shadow: 0 0 0 1px var(--ds-blue-700);
+  }
+
+  &.ineligible {
+    border-style: dashed;
+  }
+}
+
+.product-name {
+  font-weight: 600;
+}
+
+.product-details {
+  padding-inline-start: 40px;
+}
+
+.type-pill {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-blue-50);
+  color: var(--ds-blue-700);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.product-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 8px 0 0;
+
+  div {
+    min-width: 120px;
+  }
+
+  dt {
+    font-size: 12px;
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+}
+
+.product-reasons {
+  margin: 8px 0 0;
+  color: var(--ds-text-2);
+}
+
+.amount-field {
+  width: 100%;
+  max-width: 400px;
+}
+
+.term-field {
+  width: 100%;
+  max-width: 320px;
+}
+
+.rate-preview {
+  margin-block: 16px;
+  padding: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+
+  h3 {
+    margin: 0 0 8px;
+  }
+}
+
+.rate-value {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.state-note {
+  margin-block: 16px;
+  padding: 16px;
+  border-inline-start: 4px solid var(--ds-border-strong);
+  border-radius: var(--ds-radius);
+
+  h2,
+  h3 {
+    margin-top: 0;
+  }
+}
+
+.state-blocked {
+  border-color: var(--ds-alert);
+  background: var(--ds-alert-bg);
+}
+
+.state-partial {
+  border-color: var(--ds-partial);
+  background: var(--ds-partial-bg);
+}
+
+.funding-detail {
+  margin-block: 8px;
+  color: var(--ds-text-2);
+  font-size: 14px;
+}
+
+.field-note {
+  display: block;
+  margin-top: 8px;
+  color: var(--ds-text-2);
+  font-size: 14px;
+}
+
+.funding-amount {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.funding-assessment {
+  margin-block: 16px;
+  padding: 16px;
+  border-inline-start: 4px solid var(--ds-blue-700);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface-alt);
+
+  &[data-assessment='INSUFFICIENT_FUNDS'],
+  &[data-assessment='ACCOUNT_INACTIVE'],
+  &[data-assessment='CURRENCY_MISMATCH'] {
+    border-color: var(--ds-partial);
+    background: var(--ds-partial-bg);
+  }
+
+  &[data-assessment='BALANCE_UNAVAILABLE'],
+  &[data-assessment='PERMISSION_DENIED'],
+  &[data-assessment='NO_MAIN_ACCOUNT'] {
+    border-color: var(--ds-border-strong);
+  }
+
+  p {
+    margin: 8px 0 0;
+  }
+}
+
+.funding-comparison {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 0 0 8px;
+
+  dt {
+    font-size: 12px;
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+.funding-context.compact {
+  margin-block: 16px;
+
+  h4 {
+    margin: 0;
+  }
+}
+
+.simulation-result {
+  margin-block: 24px;
+}
+
+.result-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+
+  h3 {
+    margin: 0;
+
+    &:focus-visible {
+      outline: 2px solid var(--ds-blue-700);
+      outline-offset: 4px;
+    }
+  }
+}
+
+.status-pill {
+  padding: 4px 8px;
+  border-radius: var(--ds-radius-lg);
+  font-size: 12px;
+  font-weight: 600;
+
+  &[data-tone='complete'] {
+    background: var(--ds-paid-bg);
+    color: var(--ds-paid);
+  }
+
+  &[data-tone='partial'] {
+    background: var(--ds-partial-bg);
+    color: var(--ds-partial);
+  }
+
+  &[data-tone='blocked'] {
+    background: var(--ds-alert-bg);
+    color: var(--ds-alert);
+  }
+}
+
+.disclaimer {
+  font-weight: 500;
+}
+
+.result-figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-block: 16px;
+
+  div {
+    flex: 1 1 200px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius);
+    background: var(--ds-surface-alt);
+  }
+
+  .primary {
+    border-color: var(--ds-blue-700);
+  }
+
+  dt {
+    color: var(--ds-text-2);
+    font-size: 14px;
+  }
+
+  dd {
+    margin: 8px 0 0;
+    font-size: 24px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
+
+.result-metadata {
+  margin-block: 16px;
+}
+
+.simulation-notes {
+  margin-block: 8px;
+  padding-inline-start: 24px;
+
+  li {
+    margin-block: 4px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.simulation-table {
+  width: 100%;
+  min-width: 640px;
+
+  .numeric {
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.cycle-blocker {
+  display: block;
+  margin-top: 4px;
+  color: var(--ds-text-2);
+  font-size: 12px;
+}
+
+.mono {
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.simulation-history h2 {
+  margin-top: 0;
+}
+
+@media (width <= 959px) {
+  .simulator-aside {
+    position: static;
+    flex-basis: 100%;
+    order: -1;
+  }
+
+  .scenario-summary {
+    display: none;
+  }
+}
+
+@media (width <= 600px) {
+  .simulator {
+    padding: 8px;
+  }
+
+  .product-details {
+    padding-inline-start: 0;
+  }
+
+  .result-figures dd {
+    font-size: 20px;
+  }
+}
