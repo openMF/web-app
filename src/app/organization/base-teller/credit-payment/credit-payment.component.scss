@@ -161,6 +161,40 @@
   .full-width {
     flex-basis: 100%;
   }
+
+  // Correctable configuration reads as a warning; access, session and server failures as errors.
+  .configuration-recovery {
+    border: 1px solid var(--mat-sys-outline-variant, rgb(0 0 0 / 12%));
+    border-left: 4px solid var(--mat-sys-error, #b00020);
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 16px 0;
+    padding: 16px;
+
+    &.configuration-issue {
+      border-left-color: rgb(255 193 7);
+    }
+
+    h3 {
+      margin: 0 0 8px;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    p + p {
+      margin-top: 16px;
+    }
+  }
+
+  .recovery-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
 }
 
 @media print {
@@ -168,6 +202,7 @@
     h2,
     mat-step-header,
     .context-summary,
+    .configuration-recovery,
     .step-actions,
     .transition-panel,
     .error-message {

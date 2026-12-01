@@ -6,16 +6,18 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
-import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faArrowLeft, faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, Subject, throwError } from 'rxjs';
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { environment } from 'environments/environment';
 import {
   BaseTellerService,
   CreditPaymentContext,
@@ -24,10 +26,53 @@ import {
 } from '../base-teller.service';
 import { CreditPaymentComponent } from './credit-payment.component';
 
+/** Fineract's ApiGlobalErrorResponse.domainRuleViolation envelope for a Savings Plugin rule code. */
+function domainRule(code: string, message = 'Synthetic backend message'): HttpErrorResponse {
+  return new HttpErrorResponse({
+    status: 403,
+    error: {
+      developerMessage: 'Request was understood but caused a domain rule violation.',
+      httpStatusCode: '403',
+      defaultUserMessage: 'Errors contain reason for domain rule violation.',
+      userMessageGlobalisationCode: 'validation.msg.domain.rule.violation',
+      errors: [
+        {
+          developerMessage: message,
+          defaultUserMessage: message,
+          userMessageGlobalisationCode: `error.msg.base.teller.credit.payment.${code}`,
+          parameterName: 'id',
+          args: []
+        }
+      ]
+    }
+  });
+}
+
+/** Fineract's ApiGlobalErrorResponse.unAuthorized envelope. */
+const notAuthorized = new HttpErrorResponse({
+  status: 403,
+  error: {
+    httpStatusCode: '403',
+    defaultUserMessage: 'Insufficient privileges to perform this action.',
+    userMessageGlobalisationCode: 'error.msg.not.authorized',
+    errors: [
+      {
+        defaultUserMessage: 'User has no authority to: READ_BASE_TELLER_CREDIT_PAYMENT',
+        userMessageGlobalisationCode: 'error.msg.not.authorized',
+        parameterName: 'id',
+        args: []
+      }
+    ]
+  }
+});
+
 describe('CreditPaymentComponent', () => {
   let component: CreditPaymentComponent;
   let fixture: ComponentFixture<CreditPaymentComponent>;
   let service: jest.Mocked<BaseTellerService>;
+  let permissions: string[];
+  let queryParams: Record<string, string>;
+  const originalRbac = environment.productionModeEnableRBAC;
 
   const context: CreditPaymentContext = {
     businessDate: '2026-09-27',
@@ -111,6 +156,15 @@ describe('CreditPaymentComponent', () => {
   };
 
   beforeEach(async () => {
+    permissions = [
+      'READ_BASE_TELLER_CREDIT_PAYMENT',
+      'CREATE_BASE_TELLER_CREDIT_PAYMENT',
+      'REPRINT_BASE_TELLER_CREDIT_PAYMENT',
+      'RETURN_BASE_TELLER_CREDIT_PAYMENT_CHECK',
+      'AUTHORIZE_BASE_TELLER_CHECK_CLEARING',
+      'REPAYMENT_LOAN'
+    ];
+    queryParams = {};
     service = {
       getCreditPaymentContext: jest.fn(() => of(context)),
       searchCreditPaymentCustomers: jest.fn(() => of([customer])),
@@ -146,32 +200,41 @@ describe('CreditPaymentComponent', () => {
       ],
       providers: [
         { provide: BaseTellerService, useValue: service },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
+        provideRouter([]),
         {
-          provide: AuthenticationService,
+          provide: ActivatedRoute,
           useValue: {
-            getCredentials: () => ({
-              permissions: [
-                'READ_BASE_TELLER_CREDIT_PAYMENT',
-                'CREATE_BASE_TELLER_CREDIT_PAYMENT',
-                'REPRINT_BASE_TELLER_CREDIT_PAYMENT',
-                'RETURN_BASE_TELLER_CREDIT_PAYMENT_CHECK',
-                'AUTHORIZE_BASE_TELLER_CHECK_CLEARING',
-                'REPAYMENT_LOAN'
-              ]
-            })
+            snapshot: {
+              get queryParamMap() {
+                return convertToParamMap(queryParams);
+              }
+            }
           }
         },
-        { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({}) } } },
-        { provide: Router, useValue: { navigate: jest.fn(() => Promise.resolve(true)) } },
         provideAnimationsAsync()
       ]
     }).compileComponents();
 
     TestBed.inject(FaIconLibrary).addIcons(faArrowLeft, faArrowRight);
+    jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    create();
+  });
+
+  afterEach(() => {
+    environment.productionModeEnableRBAC = originalRbac;
+  });
+
+  /** Creates the screen, which loads its context, so each test controls the first response. */
+  function create(): void {
     fixture = TestBed.createComponent(CreditPaymentComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
-  });
+  }
+
+  function text(): string {
+    return fixture.nativeElement.textContent;
+  }
 
   function selectLoan(): void {
     component.selectCustomer(customer);
@@ -332,5 +395,429 @@ describe('CreditPaymentComponent', () => {
 
     expect(component.errorMessage).toBe('Payment type does not match.');
     expect(component.preview).toBeUndefined();
+  });
+
+  describe('teller configuration recovery', () => {
+    const recoveryLinks = (): string[] =>
+      Array.from<HTMLAnchorElement>(fixture.nativeElement.querySelectorAll('.configuration-recovery a')).map(
+        (link) => link.getAttribute('href') ?? ''
+      );
+    const retryButton = (): HTMLButtonElement | null =>
+      fixture.nativeElement.querySelector('.configuration-recovery button');
+    const stepper = (): Element | null => fixture.nativeElement.querySelector('mat-stepper');
+
+    function failFirstLoad(error: unknown): void {
+      service.getCreditPaymentContext.mockReturnValue(throwError(() => error));
+      create();
+    }
+
+    function preparePreview(): void {
+      selectLoan();
+      component.paymentForm.patchValue({ amount: '20', paymentTypeId: 5 });
+      component.denominations.at(0).controls.quantity.setValue(2);
+      component.requestPreview();
+    }
+
+    it('loads the context with local error handling and enables the workflow only for a complete context', () => {
+      expect(service.getCreditPaymentContext).toHaveBeenCalledWith({ localErrors: true });
+      expect(component.context).toEqual(context);
+      expect(stepper()).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('.configuration-recovery')).toBeNull();
+    });
+
+    it('replaces the recorded staff and office failure with one specific, actionable message', () => {
+      environment.productionModeEnableRBAC = true;
+      permissions = [
+        ...permissions,
+        'READ_USER',
+        'READ_STAFF'
+      ];
+      failFirstLoad(domainRule('cashier.context.required', 'Authenticated user must be linked to staff and office.'));
+
+      expect(component.contextIssue).toBe('contextRequired');
+      expect(component.context).toBeUndefined();
+      expect(text()).toContain('creditPayment.configuration.contextRequired.title');
+      expect(text()).toContain('creditPayment.configuration.contextRequired.message');
+      expect(text()).toContain('creditPayment.configuration.blocked');
+      expect(recoveryLinks()).toEqual([
+        '/appusers',
+        '/organization/employees'
+      ]);
+      expect(retryButton()?.textContent).toContain('creditPayment.configuration.retry');
+      expect(text()).not.toContain('Authenticated user must be linked to staff and office.');
+      expect(text()).not.toContain('creditPayment.errors.configuration');
+      expect(component.errorMessage).toBe('');
+      expect(stepper()).toBeNull();
+    });
+
+    it.each([
+      [
+        'cashier.context.required',
+        'contextRequired'
+      ],
+      [
+        'cashier.office.required',
+        'officeRequired'
+      ],
+      [
+        'cashier.context.changed',
+        'contextChanged'
+      ],
+      [
+        'cashier.staff.inactive',
+        'staffInactive'
+      ],
+      [
+        'cashier.office.mismatch',
+        'officeMismatch'
+      ],
+      [
+        'cashier.not.allocated',
+        'cashierNotAllocated'
+      ],
+      [
+        'cashier.allocation.ambiguous',
+        'allocationAmbiguous'
+      ]
+    ])('maps the verified %s rule to a recovery state without choosing a cashier', (code, issue) => {
+      failFirstLoad(domainRule(code));
+
+      expect(component.contextIssue).toBe(issue);
+      expect(component.context).toBeUndefined();
+      expect(component.canRetryContext).toBe(true);
+      expect(text()).toContain(`creditPayment.configuration.${issue}.title`);
+      expect(stepper()).toBeNull();
+    });
+
+    it('offers teller management only to operators allowed to open it', () => {
+      environment.productionModeEnableRBAC = true;
+      failFirstLoad(domainRule('cashier.not.allocated'));
+
+      expect(recoveryLinks()).toEqual([]);
+      expect(text()).toContain('creditPayment.configuration.contactAdministrator');
+      expect(retryButton()).not.toBeNull();
+
+      permissions = [
+        ...permissions,
+        'READ_TELLER'
+      ];
+      failFirstLoad(domainRule('cashier.not.allocated'));
+
+      expect(recoveryLinks()).toEqual(['/organization/tellers']);
+      expect(text()).not.toContain('creditPayment.configuration.contactAdministrator');
+    });
+
+    it.each([
+      [
+        'a missing permission',
+        notAuthorized,
+        'forbidden'
+      ],
+      [
+        'a denial without a structured body',
+        new HttpErrorResponse({ status: 403 }),
+        'forbidden'
+      ],
+      [
+        'an expired session',
+        new HttpErrorResponse({ status: 401 }),
+        'sessionExpired'
+      ]
+    ])('reports %s without suggesting that a retry will help', (_, error, issue) => {
+      failFirstLoad(error);
+
+      expect(component.contextIssue).toBe(issue);
+      expect(retryButton()).toBeNull();
+      expect(recoveryLinks()).toEqual([]);
+      expect(text()).not.toContain('creditPayment.configuration.blocked');
+    });
+
+    it.each([
+      [
+        'a network failure',
+        new HttpErrorResponse({ status: 0 }),
+        'unavailable'
+      ],
+      [
+        'a server failure',
+        new HttpErrorResponse({ status: 503 }),
+        'unavailable'
+      ],
+      // Classification uses the code only: the recorded English text under another code is not a staff issue.
+      [
+        'an unknown rule code',
+        domainRule('future.rule', 'Authenticated user must be linked to staff and office.'),
+        'unknown'
+      ],
+      [
+        'an unexpected failure',
+        new Error('Raw client detail'),
+        'unknown'
+      ]
+    ])('reports %s with a retry and a localized fallback', (_, error, issue) => {
+      failFirstLoad(error);
+
+      expect(component.contextIssue).toBe(issue);
+      expect(retryButton()).not.toBeNull();
+      expect(text()).toContain(
+        issue === 'unknown' ? 'creditPayment.errors.configuration' : 'creditPayment.configuration.unavailable.message'
+      );
+      expect(text()).not.toContain('Authenticated user must be linked');
+      expect(text()).not.toContain('Raw client detail');
+    });
+
+    it.each([
+      [
+        'a missing cashier',
+        { ...context, cashierId: undefined }
+      ],
+      [
+        'a non-positive teller',
+        { ...context, tellerId: 0 }
+      ],
+      [
+        'an unparseable business date',
+        { ...context, businessDate: '27/09/2026' }
+      ],
+      [
+        'a missing bank list',
+        { ...context, banks: null }
+      ],
+      [
+        'an empty body',
+        null
+      ]
+    ])('rejects a context with %s instead of enabling payments', (_, response) => {
+      service.getCreditPaymentContext.mockReturnValue(of(response as unknown as CreditPaymentContext));
+      create();
+
+      expect(component.context).toBeUndefined();
+      expect(component.contextIssue).toBe('invalidResponse');
+      expect(stepper()).toBeNull();
+    });
+
+    it('sends one retry at a time and keeps the recovery state visible while it is pending', () => {
+      failFirstLoad(domainRule('cashier.not.allocated'));
+      const response = new Subject<CreditPaymentContext>();
+      service.getCreditPaymentContext.mockClear();
+      service.getCreditPaymentContext.mockReturnValue(response);
+
+      retryButton()?.click();
+      component.loadContext();
+      fixture.detectChanges();
+
+      expect(service.getCreditPaymentContext).toHaveBeenCalledTimes(1);
+      expect(retryButton()?.disabled).toBe(true);
+      expect(component.context).toBeUndefined();
+    });
+
+    it('ignores a context response that arrives after the screen is closed', () => {
+      const response = new Subject<CreditPaymentContext>();
+      service.getCreditPaymentContext.mockReturnValue(response);
+      create();
+      expect(fixture.nativeElement.querySelector('.loading-state')).not.toBeNull();
+
+      fixture.destroy();
+      response.next(context);
+
+      expect(response.observed).toBe(false);
+      expect(component.context).toBeUndefined();
+    });
+
+    it('restores the existing payment workflow when Retry Configuration loads a corrected context', () => {
+      failFirstLoad(domainRule('cashier.context.required'));
+      service.getCreditPaymentContext.mockReturnValue(of(context));
+
+      retryButton()?.click();
+      fixture.detectChanges();
+
+      expect(component.contextIssue).toBeUndefined();
+      expect(fixture.nativeElement.querySelector('.configuration-recovery')).toBeNull();
+      expect(stepper()).not.toBeNull();
+      expect(fixture.nativeElement.querySelector('.context-summary').textContent).toContain('2026-09-27');
+      preparePreview();
+      expect(service.previewCreditPayment).toHaveBeenCalledWith(
+        expect.objectContaining({ transactionDate: '2026-09-27', paymentMethod: 'CASH' })
+      );
+    });
+
+    it('discards a loaded context when a later reload fails, so nothing can be previewed or submitted', () => {
+      preparePreview();
+      expect(component.preview).toBeDefined();
+      service.getCreditPaymentContext.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 503 })));
+
+      component.loadContext();
+      component.requestPreview();
+      component.submitPayment();
+
+      expect(component.context).toBeUndefined();
+      expect(component.preview).toBeUndefined();
+      expect(service.previewCreditPayment).toHaveBeenCalledTimes(1);
+      expect(service.createCreditPayment).not.toHaveBeenCalled();
+    });
+
+    it('stops at the recovery state when the backend rejects a payment for its teller configuration', () => {
+      preparePreview();
+      service.createCreditPayment.mockReturnValue(throwError(() => domainRule('cashier.not.allocated')));
+
+      component.submitPayment();
+      component.submitPayment();
+      fixture.detectChanges();
+
+      expect(service.createCreditPayment).toHaveBeenCalledTimes(1);
+      expect(component.contextIssue).toBe('cashierNotAllocated');
+      expect(component.preview).toBeUndefined();
+      expect(component.errorMessage).toBe('');
+      expect(stepper()).toBeNull();
+    });
+
+    it('returns an in-progress payment to review against the corrected configuration', () => {
+      preparePreview();
+      component.paymentForm.controls.amount.setValue('30');
+      component.denominations.at(0).controls.quantity.setValue(3);
+      service.previewCreditPayment.mockReturnValue(throwError(() => domainRule('cashier.staff.inactive')));
+      component.selectedStepIndex = 3;
+      component.requestPreview();
+      expect(component.contextIssue).toBe('staffInactive');
+
+      service.getCreditPaymentLoan.mockClear();
+      service.getCreditPaymentContext.mockReturnValue(
+        of({
+          ...context,
+          cashierId: 31,
+          denominations: [
+            ...context.denominations,
+            { identifier: 'USD-20', currencyCode: 'USD', value: 20, type: 'BANKNOTE' }
+          ]
+        })
+      );
+      component.loadContext();
+
+      expect(component.context?.cashierId).toBe(31);
+      expect(component.selectedStepIndex).toBe(2);
+      expect(component.preview).toBeUndefined();
+      expect(component.selectedLoan?.id).toBe(8);
+      expect(service.getCreditPaymentLoan).toHaveBeenCalledWith(8);
+      expect(component.paymentForm.controls.paymentTypeId.value).toBe(5);
+      expect(component.denominations.controls.map((row) => row.controls.denominationId.value)).toEqual([
+        'USD-10',
+        'USD-20'
+      ]);
+      expect(component.totalCash).toBe('0');
+    });
+
+    it('keeps cash counts when the corrected configuration offers the same denominations', () => {
+      preparePreview();
+      service.previewCreditPayment.mockReturnValue(throwError(() => domainRule('cashier.not.allocated')));
+      component.paymentForm.controls.amount.setValue('10');
+      component.requestPreview();
+
+      component.loadContext();
+
+      expect(component.context).toEqual(context);
+      expect(component.totalCash).toBe('20');
+    });
+
+    it('keeps cash payments available when no check bank is configured', () => {
+      service.getCreditPaymentContext.mockReturnValue(of({ ...context, banks: [] }));
+      create();
+      preparePreview();
+      fixture.detectChanges();
+
+      expect(component.cashAvailable).toBe(true);
+      expect(component.checkAvailable).toBe(false);
+      expect(service.previewCreditPayment).toHaveBeenCalledWith(expect.objectContaining({ paymentMethod: 'CASH' }));
+      expect(component.preview).toBeDefined();
+      expect(text()).toContain('creditPayment.configuration.methods.checkNoBanks');
+      expect(text()).not.toContain('creditPayment.configuration.methods.cashUnavailable');
+    });
+
+    it('selects check payments when only check payments are configured', () => {
+      service.getCreditPaymentContext.mockReturnValue(
+        of({ ...context, paymentTypes: [{ id: 6, name: 'Check', isCashPayment: false }] })
+      );
+      create();
+      fixture.detectChanges();
+
+      expect(component.paymentMethod).toBe('CHECK');
+      expect(component.cashAvailable).toBe(false);
+      expect(component.paymentForm.controls.paymentTypeId.value).toBe(6);
+      expect(text()).toContain('creditPayment.configuration.methods.cashUnavailable');
+      expect(text()).not.toContain('creditPayment.configuration.methods.checkNoBanks');
+
+      component.newPayment();
+
+      expect(component.paymentMethod).toBe('CHECK');
+      expect(component.checkAvailable).toBe(true);
+      expect(component.paymentForm.controls.paymentTypeId.value).toBe(6);
+    });
+
+    it('starts a new payment with cash when cash is configured', () => {
+      component.paymentForm.controls.paymentMethod.setValue('CHECK');
+
+      component.newPayment();
+
+      expect(component.paymentMethod).toBe('CASH');
+      expect(component.paymentForm.controls.paymentTypeId.value).toBe(5);
+    });
+
+    it('applies a loan refresh only while it matches the selected customer and loan', () => {
+      preparePreview();
+      service.previewCreditPayment.mockReturnValue(throwError(() => domainRule('cashier.not.allocated')));
+      component.paymentForm.controls.amount.setValue('10');
+      component.requestPreview();
+      const refresh = new Subject<CreditPaymentLoan>();
+      service.getCreditPaymentLoan.mockReturnValue(refresh);
+      component.loadContext();
+
+      refresh.next({ ...loan, clientId: 99 });
+      expect(component.selectedLoan).toEqual(loan);
+
+      refresh.next({ ...loan, totalOutstanding: 75 });
+      expect(component.selectedLoan?.totalOutstanding).toBe(75);
+
+      service.getCreditPaymentLoans.mockReturnValue(of([]));
+      component.selectCustomer({ ...customer, clientId: 12, accountNo: 'C-12', displayName: 'Grace Hopper' });
+      refresh.next(loan);
+
+      expect(component.selectedCustomer?.clientId).toBe(12);
+      expect(component.selectedLoan).toBeUndefined();
+    });
+
+    it('explains a missing check payment type separately from missing banks', () => {
+      service.getCreditPaymentContext.mockReturnValue(
+        of({ ...context, paymentTypes: [{ id: 5, name: 'Cash', isCashPayment: true }] })
+      );
+      create();
+      fixture.detectChanges();
+
+      expect(component.checkAvailable).toBe(false);
+      expect(text()).toContain('creditPayment.configuration.methods.checkNoPaymentType');
+      expect(text()).not.toContain('creditPayment.configuration.methods.checkNoBanks');
+    });
+
+    it('shows an issued receipt while the teller context is unavailable, without check transitions', () => {
+      queryParams = { receiptNumber: 'CP-1' };
+      failFirstLoad(domainRule('cashier.not.allocated'));
+
+      expect(service.getCreditPaymentReceipt).toHaveBeenCalledWith('CP-1');
+      expect(text()).toContain('CP-1');
+      expect(text()).toContain('creditPayment.messages.pendingReceipt');
+      expect(text()).toContain('creditPayment.actions.reprint');
+      expect(text()).not.toContain('creditPayment.actions.clearCheck');
+      expect(text()).not.toContain('creditPayment.actions.returnCheck');
+      expect(text()).not.toContain('creditPayment.actions.newPayment');
+      expect(stepper()).toBeNull();
+    });
+
+    it('does not retrieve a receipt without reprint permission', () => {
+      environment.productionModeEnableRBAC = true;
+      permissions = permissions.filter((permission) => permission !== 'REPRINT_BASE_TELLER_CREDIT_PAYMENT');
+      queryParams = { receiptNumber: 'CP-1' };
+      service.getCreditPaymentReceipt.mockClear();
+      failFirstLoad(domainRule('cashier.not.allocated'));
+
+      expect(service.getCreditPaymentReceipt).not.toHaveBeenCalled();
+    });
   });
 });

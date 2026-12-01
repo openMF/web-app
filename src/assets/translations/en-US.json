@@ -237,6 +237,63 @@
       "submit": "Payment could not be submitted",
       "receipt": "Receipt could not be loaded",
       "transition": "The check transition could not be completed"
+    },
+    "configuration": {
+      "retry": "Retry Configuration",
+      "blocked": "No payment can be processed until this configuration is corrected.",
+      "contactAdministrator": "You cannot change this configuration. Ask your administrator to correct it, then retry.",
+      "contextRequired": {
+        "title": "User is not linked to staff and office",
+        "message": "Your user account must be linked to a staff member and to an office before credit payments can be processed. An administrator can set both in User administration."
+      },
+      "officeRequired": {
+        "title": "User has no office",
+        "message": "Your user account has no valid office. An administrator must assign your office in User administration."
+      },
+      "contextChanged": {
+        "title": "User assignment changed",
+        "message": "Your staff member or office changed after you signed in. Sign out, sign in again, and then retry. If the problem continues, ask an administrator to review your user."
+      },
+      "staffInactive": {
+        "title": "Linked staff member is inactive",
+        "message": "The staff member linked to your user account is inactive. An administrator must reactivate it or link an active staff member."
+      },
+      "officeMismatch": {
+        "title": "User and staff offices differ",
+        "message": "Your user account and its linked staff member belong to different offices. An administrator must make the two offices match."
+      },
+      "cashierNotAllocated": {
+        "title": "No active cashier assignment",
+        "message": "You need a cashier assignment in your office that is valid for the current business date and shift. An administrator must check the teller status, its validity dates and your cashier assignment."
+      },
+      "allocationAmbiguous": {
+        "title": "Conflicting cashier assignments",
+        "message": "More than one cashier assignment is valid for you right now, so none is used. An authorized administrator must remove the overlapping assignment."
+      },
+      "forbidden": {
+        "title": "Access denied",
+        "message": "You do not have permission to process credit payments. Retrying will not change this; ask an administrator to review your role."
+      },
+      "sessionExpired": {
+        "title": "Session expired",
+        "message": "Your session has expired. Sign in again to continue."
+      },
+      "unavailable": {
+        "title": "Connection or server error",
+        "message": "The teller configuration could not be reached. Check your connection, then retry."
+      },
+      "invalidResponse": {
+        "title": "Incomplete teller configuration",
+        "message": "The server returned an incomplete teller configuration, so payments are disabled. Retry, and contact an administrator if this continues."
+      },
+      "unknown": {
+        "title": "Teller configuration unavailable"
+      },
+      "methods": {
+        "cashUnavailable": "Cash payments are unavailable because no cash payment type is configured.",
+        "checkNoBanks": "Check payments are unavailable because no active bank is configured.",
+        "checkNoPaymentType": "Check payments are unavailable because no check payment type is configured."
+      }
     }
   },
   "cashAllocation": {

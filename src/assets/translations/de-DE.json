@@ -237,6 +237,63 @@
       "submit": "Die Zahlung konnte nicht übermittelt werden",
       "receipt": "Der Beleg konnte nicht geladen werden",
       "transition": "Der Statuswechsel des Schecks konnte nicht abgeschlossen werden"
+    },
+    "configuration": {
+      "retry": "Konfiguration erneut laden",
+      "blocked": "Bis diese Konfiguration korrigiert ist, kann keine Zahlung verarbeitet werden.",
+      "contactAdministrator": "Sie können diese Konfiguration nicht ändern. Bitten Sie Ihren Administrator, sie zu korrigieren, und versuchen Sie es dann erneut.",
+      "contextRequired": {
+        "title": "Benutzer ist keinem Mitarbeiter und Büro zugeordnet",
+        "message": "Ihr Benutzerkonto muss einem Mitarbeiter und einem Büro zugeordnet sein, bevor Kreditzahlungen verarbeitet werden können. Ein Administrator kann beides in der Benutzerverwaltung festlegen."
+      },
+      "officeRequired": {
+        "title": "Benutzer hat kein Büro",
+        "message": "Ihrem Benutzerkonto ist kein gültiges Büro zugeordnet. Ein Administrator muss Ihr Büro in der Benutzerverwaltung festlegen."
+      },
+      "contextChanged": {
+        "title": "Benutzerzuordnung geändert",
+        "message": "Ihr Mitarbeiter oder Ihr Büro wurde nach Ihrer Anmeldung geändert. Melden Sie sich ab und erneut an und versuchen Sie es dann noch einmal. Besteht das Problem weiter, bitten Sie einen Administrator, Ihren Benutzer zu prüfen."
+      },
+      "staffInactive": {
+        "title": "Zugeordneter Mitarbeiter ist inaktiv",
+        "message": "Der Ihrem Benutzerkonto zugeordnete Mitarbeiter ist inaktiv. Ein Administrator muss ihn reaktivieren oder einen aktiven Mitarbeiter zuordnen."
+      },
+      "officeMismatch": {
+        "title": "Büros von Benutzer und Mitarbeiter unterscheiden sich",
+        "message": "Ihr Benutzerkonto und der zugeordnete Mitarbeiter gehören zu unterschiedlichen Büros. Ein Administrator muss die beiden Büros angleichen."
+      },
+      "cashierNotAllocated": {
+        "title": "Keine aktive Kassiererzuweisung",
+        "message": "Sie benötigen in Ihrem Büro eine Kassiererzuweisung, die für das aktuelle Geschäftsdatum und die aktuelle Schicht gültig ist. Ein Administrator muss den Schalterstatus, dessen Gültigkeitszeitraum und Ihre Kassiererzuweisung prüfen."
+      },
+      "allocationAmbiguous": {
+        "title": "Widersprüchliche Kassiererzuweisungen",
+        "message": "Für Sie ist derzeit mehr als eine Kassiererzuweisung gültig, daher wird keine verwendet. Ein berechtigter Administrator muss die überschneidende Zuweisung entfernen."
+      },
+      "forbidden": {
+        "title": "Zugriff verweigert",
+        "message": "Sie sind nicht berechtigt, Kreditzahlungen zu verarbeiten. Ein erneuter Versuch ändert daran nichts; bitten Sie einen Administrator, Ihre Rolle zu prüfen."
+      },
+      "sessionExpired": {
+        "title": "Sitzung abgelaufen",
+        "message": "Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an, um fortzufahren."
+      },
+      "unavailable": {
+        "title": "Verbindungs- oder Serverfehler",
+        "message": "Die Schalterkonfiguration konnte nicht abgerufen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es dann erneut."
+      },
+      "invalidResponse": {
+        "title": "Unvollständige Schalterkonfiguration",
+        "message": "Der Server hat eine unvollständige Schalterkonfiguration geliefert, daher sind Zahlungen deaktiviert. Versuchen Sie es erneut und wenden Sie sich an einen Administrator, wenn das Problem weiterhin besteht."
+      },
+      "unknown": {
+        "title": "Schalterkonfiguration nicht verfügbar"
+      },
+      "methods": {
+        "cashUnavailable": "Barzahlungen sind nicht verfügbar, da keine Zahlungsart für Bargeld konfiguriert ist.",
+        "checkNoBanks": "Scheckzahlungen sind nicht verfügbar, da keine aktive Bank konfiguriert ist.",
+        "checkNoPaymentType": "Scheckzahlungen sind nicht verfügbar, da keine Zahlungsart für Schecks konfiguriert ist."
+      }
     }
   },
   "cashAllocation": {
