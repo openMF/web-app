@@ -4996,11 +4996,11 @@
       "Tagline": "Smart Finance. Stronger Institutions.",
       "Heading": "Integrated Financial Management &",
       "Heading accent": "Core Banking Platform",
-      "Description": "Empowering Microfinance Institutions, Cooperatives, and Development Banks with a unified, secure, and intelligent financial solution.",
+      "Description": "It brings together customer and member management, KYC, savings and deposits, lending and loan management system (LMS), repayments, share management, dividends, accounting, and financial operations within a unified platform.",
       "Closing line": "Digitally Transforming Financial Services for a Smarter Tomorrow.",
       "Welcome back": "Welcome Back!",
       "Sign in subtitle": "Sign in to your {{app}} account to continue",
-      "Modules": "A single unified platform for customer and member management, KYC, savings and deposits, lending and loan management system (LMS), repayments, share management, dividends, accounting, and financial operations."
+      "Integrations": "With integrated regulatory and institutional systems, including goAML, COPOMIS, and FCRS, GroFiniX streamlines operations, automates workflows, strengthens financial control, and enables data-driven decision-making."
     }
   },
   "bsCalendar": {

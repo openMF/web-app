@@ -63,7 +63,7 @@ $text-muted: #64748b;
   display: flex;
   align-items: center;
   overflow: hidden;
-  padding: 32px 40px 56px;
+  padding: 24px 32px 48px;
   color: #fff;
   background:
     radial-gradient(ellipse at 85% 20%, rgb(64 140 255 / 45%), transparent 55%),
@@ -128,7 +128,7 @@ $text-muted: #64748b;
 
 .hero-title {
   margin: 4px 0 0;
-  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  font-size: clamp(1.5rem, 2.2vw, 1.75rem);
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.01em;
@@ -142,7 +142,7 @@ $text-muted: #64748b;
 .hero-description {
   margin: 0;
   font-size: 0.9375rem;
-  line-height: 1.55;
+  line-height: 1.5;
   color: rgb(255 255 255 / 85%);
 }
 
@@ -162,7 +162,7 @@ $text-muted: #64748b;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 32px 48px;
+  padding: 24px 48px;
   background: var(--dk-surface, #fff);
 }
 
@@ -172,7 +172,7 @@ $text-muted: #64748b;
   justify-content: center;
   width: 56px;
   height: 56px;
-  margin: 0 auto 12px;
+  margin: 0 auto 8px;
   border-radius: 50%;
   background: var(--dk-primary-soft, #e6eefc);
 
@@ -189,7 +189,7 @@ $text-muted: #64748b;
 }
 
 .card-subtitle {
-  margin: 0 0 24px;
+  margin: 0 0 16px;
   font-size: 0.875rem;
   color: var(--dk-text-muted, #{$text-muted});
   text-align: center;
@@ -209,7 +209,7 @@ $text-muted: #64748b;
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 16px 0;
+  margin: 8px 0;
   font-size: 0.8125rem;
   text-transform: uppercase;
   color: var(--dk-text-muted, #{$text-muted});
