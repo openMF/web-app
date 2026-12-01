@@ -262,6 +262,19 @@ const routes: Routes = [
           },
           children: [
             {
+              // Customer-scoped simulator: the client comes only from this resolved, backend-authorized route.
+              path: 'investment-simulator',
+              loadComponent: () =>
+                import('../products/investment-products/investment-simulator/investment-simulator.component').then(
+                  (m) => m.InvestmentSimulatorComponent
+                ),
+              data: {
+                title: 'Investment.simulator.title',
+                breadcrumb: 'Investment.simulator.title',
+                routeParamBreadcrumb: false
+              }
+            },
+            {
               path: 'edit',
               data: { title: 'Edit Client', breadcrumb: 'Edit', routeParamBreadcrumb: false },
               component: EditClientComponent,

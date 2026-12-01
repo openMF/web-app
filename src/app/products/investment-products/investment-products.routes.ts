@@ -17,6 +17,13 @@ import { InvestmentHistoryComponent } from './investment-history.component';
 export const INVESTMENT_PRODUCT_ROUTES: Routes = [
   { path: '', component: InvestmentProductsComponent, pathMatch: 'full' },
   {
+    // Quote-only entry point: no customer context, so no balance is ever displayed. Must precede ':productId'.
+    path: 'simulator',
+    loadComponent: () =>
+      import('./investment-simulator/investment-simulator.component').then((m) => m.InvestmentSimulatorComponent),
+    data: { title: 'Investment.simulator.title', breadcrumb: 'Investment.simulator.title' }
+  },
+  {
     path: ':productId',
     component: InvestmentProductDetailsComponent,
     data: {

@@ -232,6 +232,15 @@
       </button>
     }
 
+    @if (canSimulateInvestment) {
+      <button mat-menu-item [routerLink]="['investment-simulator']">
+        <mat-icon matListIcon>
+          <fa-icon icon="calculator" size="sm"></fa-icon>
+        </mat-icon>
+        <span>{{ 'Investment.simulator.title' | translate }}</span>
+      </button>
+    }
+
     <button mat-menu-item [matMenuTriggerFor]="Actions">
       <mat-icon matListIcon>
         <fa-icon icon="tasks" size="sm"></fa-icon>
