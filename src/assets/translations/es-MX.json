@@ -5970,6 +5970,8 @@
     "Member change notice (days)": "Member reports a change within (days)",
     "Member": "Member",
     "Monitoring line for extra checks": "Monitoring line for members under extra checks",
+    "New money for another yearly alert": "New money for another yearly alert",
+    "New money for another yearly alert hint": "After a review. Up to the yearly total.",
     "Moved to the queue": "Moved to the list to report",
     "Movements watched": "Transactions watched",
     "Need a correction": "Need a correction",
@@ -6352,7 +6354,8 @@
         "R9": "Deposits far above what the member expected",
         "R10": "A quiet account suddenly used",
         "R11": "Linked to a politically exposed person",
-        "R12": "Staff concern"
+        "R12": "Staff concern",
+        "R13": "Money after a report"
       },
       "kind": {
         "DEPOSIT": "Deposit",

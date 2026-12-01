@@ -24,7 +24,8 @@ export const ALERT_RULES = [
   'R9',
   'R10',
   'R11',
-  'R12'
+  'R12',
+  'R13'
 ];
 export const SUSPICIONS = [
   'MONEY_LAUNDERING',

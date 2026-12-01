@@ -35,6 +35,7 @@ export interface AmlSettings {
   sourceOfFundsLine: number;
   yearlyAlertAgainAmount: number;
   sourceOfFundsDayTotal: boolean;
+  yearlyAlertAgainAmount: number;
   secondApproverAbove?: number | null;
   ttrLine: number;
   ttrDays: number;
