@@ -33,6 +33,7 @@ export interface AmlSettings {
   yearBasis: 'FISCAL_YEAR' | 'ROLLING_12_MONTHS';
   eddMonitoringLine: number;
   sourceOfFundsLine: number;
+  yearlyAlertAgainAmount: number;
   sourceOfFundsDayTotal: boolean;
   secondApproverAbove?: number | null;
   ttrLine: number;

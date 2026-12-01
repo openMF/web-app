@@ -33,6 +33,8 @@ export interface SentenceField {
   options?: string[];
   min?: number;
   max?: number;
+  /** The model policy has no value for it, so no "the model policy says" line. */
+  notInPolicy?: boolean;
   /** A wider box (a web address). */
   wide?: boolean;
 }
@@ -47,6 +49,8 @@ export interface Sentence {
   /** Why it exists, under it: `compliance.settings.why.<id>`. */
   why?: boolean;
   effect?: EffectKind;
+  /** Left out when the server does not send its setting: an empty required box would stop the whole tab saving. */
+  onlyIfSent?: boolean;
 }
 
 export const SETTINGS_SENTENCES: Record<SettingsGroup, Sentence[]> = {
@@ -91,6 +95,12 @@ export const SETTINGS_SENTENCES: Record<SettingsGroup, Sentence[]> = {
       why: true
     },
     { id: 'eddMonitoringLine', fields: [{ key: 'eddMonitoringLine', kind: 'amount' }] },
+    {
+      id: 'yearlyAlertAgainAmount',
+      fields: [{ key: 'yearlyAlertAgainAmount', kind: 'amount', notInPolicy: true }],
+      why: true,
+      onlyIfSent: true
+    },
     { id: 'sourceOfFundsLine', fields: [{ key: 'sourceOfFundsLine', kind: 'amount' }], effect: 'sourceOfFunds' },
     { id: 'sourceOfFundsDayTotal', fields: [{ key: 'sourceOfFundsDayTotal', kind: 'switch' }] }
   ],
