@@ -18,6 +18,9 @@
     <form [formGroup]="form" (ngSubmit)="save()">
       <section class="frame">
         <h2 class="legend">{{ 'compliance.settings.group.' + group() | translate }}</h2>
+        @if (hasLead()) {
+          <p class="hint">{{ 'compliance.settings.lead.' + group() | translate }}</p>
+        }
         <ul class="sentences">
           @for (s of sentences(); track s.id) {
             <li class="sentence">

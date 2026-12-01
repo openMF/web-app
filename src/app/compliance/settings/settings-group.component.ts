@@ -26,6 +26,7 @@ import { GoamlSetupComponent } from '../goaml-reports/goaml-setup.component';
 import { InputDialogComponent, InputDialogData } from '../input-dialog/input-dialog.component';
 import {
   EffectKind,
+  GROUPS_WITH_LEAD,
   Sentence,
   SentenceField,
   SentencePart,
@@ -78,6 +79,7 @@ export class SettingsGroupComponent implements OnInit {
     initialValue: 'REPORT' as SettingsGroup
   });
   readonly sentences = computed(() => SETTINGS_SENTENCES[this.group()] ?? []);
+  readonly hasLead = computed(() => GROUPS_WITH_LEAD.has(this.group()));
   readonly view = signal<AmlSettingsView | null>(null);
   readonly canEdit = signal(false);
   readonly saving = signal(false);

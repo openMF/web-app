@@ -6907,8 +6907,8 @@
       "Settings": "Settings",
       "Getting ready": "Getting ready",
       "goAML codes": "goAML codes",
-      "Reporting": "Reporting",
-      "Unusual activity": "Unusual activity",
+      "Reporting": "Threshold reports (TTR)",
+      "Unusual activity": "Suspicious reports (STR, SAR)",
       "Members": "Members",
       "Sanctions lists": "Sanctions lists",
       "Records": "Records",
@@ -7108,11 +7108,15 @@
     "settings": {
       "group": {
         "READY": "Our details for FIU-Nepal",
-        "REPORT": "What we report, and when",
-        "UNUSUAL": "What raises an alert",
+        "REPORT": "Threshold reports (TTR)",
+        "UNUSUAL": "Suspicious reports (STR and SAR)",
         "MEMBERS": "Risk grades and reviews",
         "SANCTIONS": "Checking names against the lists",
         "RECORDS": "How long records are kept"
+      },
+      "lead": {
+        "REPORT": "The system makes a threshold report (TTR) for every member whose cash in one day reaches the line. Nobody decides it: it is sent whatever anyone thinks of the member. The settings below and the payment types decide which money counts.",
+        "UNUSUAL": "Suspicious reports start as alerts, and the settings below decide what raises one. The compliance officer closes each alert or moves it into a case, and on the case decides: an STR when money went through the member's accounts, a SAR for an attempt, a refusal, or who the member is and how they act, or no report. The last two settings are questions staff ask at the counter, not alerts."
       },
       "readOnly": "You can read these settings. Only someone allowed to change compliance settings can change them.",
       "policySays": "The model policy says {{value}}.",
@@ -7150,7 +7154,7 @@
         "remittanceService": "We run a remittance service.",
         "ttrLine": "Report a member's cash of [1] or more in one day, in or out.",
         "ttrDays": "Send it within [1] days of the transaction.",
-        "strTargetDays": "Send a suspicious report within [1] days of deciding to report.",
+        "strTargetDays": "Send an STR or SAR within [1] days of deciding to report.",
         "sharesCountAsCash": "Count share purchases as cash.",
         "unknownPaymentCountsAsCash": "Count payments whose payment type is not classified as cash.",
         "unusualYearlyLine": "Raise an alert when a member's deposits and loan repayments, or share purchases, in a year are more than [1].",
@@ -7185,7 +7189,7 @@
         "strTargetDays": "Counted from the decision on the case, not from the transaction.",
         "sharesCountAsCash": "Turn it on if members buy shares with cash at the counter.",
         "unknownPaymentCountsAsCash": "Safer until every payment type below is classified: one report too many is better than one missed.",
-        "structuring": "A member who brings just under the line on several days in a row may be avoiding the report.",
+        "structuring": "A member who brings just under the line on several days in a row may be avoiding the report. The line is the threshold report line.",
         "kymGateEnabled": "The member can still pay in, and staff see why a withdrawal is refused.",
         "kymGateAllFrom": "Leave it empty for never. Give members time to bring their documents first.",
         "relationshipsFromList": "Typed relationships are refused, so every report names them the same way.",

@@ -8,8 +8,17 @@
 
 import { AmlSettings } from '../compliance.models';
 
-/** The settings tabs, grouped by the question each answers (docs/compliance-words.md, "Settings, written as sentences"). */
+/**
+ * The settings tabs, grouped by the question each answers (docs/compliance-words.md, "Settings, written as sentences").
+ * REPORT holds what makes a threshold report (TTR); UNUSUAL what leads to a suspicious report (STR or SAR).
+ */
 export type SettingsGroup = 'READY' | 'REPORT' | 'UNUSUAL' | 'MEMBERS' | 'SANCTIONS' | 'RECORDS';
+
+/** The tabs that open with a line on which report their settings lead to: `compliance.settings.lead.<group>`. */
+export const GROUPS_WITH_LEAD: ReadonlySet<SettingsGroup> = new Set<SettingsGroup>([
+  'REPORT',
+  'UNUSUAL'
+]);
 
 /** How a value is typed. */
 export type FieldKind = 'amount' | 'number' | 'percent' | 'choice' | 'switch' | 'date' | 'text';
@@ -49,7 +58,6 @@ export const SETTINGS_SENTENCES: Record<SettingsGroup, Sentence[]> = {
   REPORT: [
     { id: 'ttrLine', fields: [{ key: 'ttrLine', kind: 'amount' }], why: true, effect: 'thresholdReports' },
     { id: 'ttrDays', fields: [{ key: 'ttrDays', kind: 'number', min: 1, max: 15 }], why: true },
-    { id: 'strTargetDays', fields: [{ key: 'strTargetDays', kind: 'number', min: 1 }], why: true },
     {
       id: 'sharesCountAsCash',
       fields: [{ key: 'sharesCountAsCash', kind: 'switch' }],
@@ -64,6 +72,7 @@ export const SETTINGS_SENTENCES: Record<SettingsGroup, Sentence[]> = {
     }
   ],
   UNUSUAL: [
+    { id: 'strTargetDays', fields: [{ key: 'strTargetDays', kind: 'number', min: 1 }], why: true },
     {
       id: 'unusualYearlyLine',
       fields: [{ key: 'unusualYearlyLine', kind: 'amount' }],

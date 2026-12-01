@@ -435,13 +435,17 @@ const routes: Routes = [
                 path: 'settings/report',
                 loadComponent: () =>
                   import('./compliance/settings/settings-group.component').then((m) => m.SettingsGroupComponent),
-                data: { group: 'REPORT', title: 'Reporting', breadcrumb: 'Reporting' }
+                data: { group: 'REPORT', title: 'Threshold reports (TTR)', breadcrumb: 'Threshold reports (TTR)' }
               },
               {
                 path: 'settings/unusual',
                 loadComponent: () =>
                   import('./compliance/settings/settings-group.component').then((m) => m.SettingsGroupComponent),
-                data: { group: 'UNUSUAL', title: 'Unusual activity', breadcrumb: 'Unusual activity' }
+                data: {
+                  group: 'UNUSUAL',
+                  title: 'Suspicious reports (STR, SAR)',
+                  breadcrumb: 'Suspicious reports (STR, SAR)'
+                }
               },
               {
                 path: 'settings/members',
