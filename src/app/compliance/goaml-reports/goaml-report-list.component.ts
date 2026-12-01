@@ -7,6 +7,7 @@
  */
 
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { MatIcon } from '@angular/material/icon';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -107,6 +108,7 @@ export function reportSteps(r: GoamlReport): ReportStep[] {
   styleUrls: ['./goaml-report-list.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    MatIcon,
     MatCheckbox,
     AdToBsPipe,
     DueChipComponent,

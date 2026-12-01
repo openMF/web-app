@@ -9,6 +9,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
+import { MatIcon } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -37,6 +38,7 @@ const SEND_TO_SUPPORT = [
   styleUrls: ['./goaml-setup.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    MatIcon,
     MatProgressBar,
     AdToBsPipe
   ],
