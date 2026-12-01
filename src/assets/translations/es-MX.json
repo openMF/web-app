@@ -237,6 +237,63 @@
       "submit": "No se pudo enviar el pago",
       "receipt": "No se pudo cargar el recibo",
       "transition": "No se pudo completar la transición del cheque"
+    },
+    "configuration": {
+      "retry": "Reintentar configuración",
+      "blocked": "No se puede procesar ningún pago hasta que se corrija esta configuración.",
+      "contactAdministrator": "No puedes cambiar esta configuración. Pide a tu administrador que la corrija y vuelve a intentarlo.",
+      "contextRequired": {
+        "title": "El usuario no está vinculado a un empleado y una oficina",
+        "message": "Tu cuenta de usuario debe estar vinculada a un empleado y a una oficina para procesar pagos de crédito. Un administrador puede configurar ambos en la administración de usuarios."
+      },
+      "officeRequired": {
+        "title": "El usuario no tiene oficina",
+        "message": "Tu cuenta de usuario no tiene una oficina válida. Un administrador debe asignar tu oficina en la administración de usuarios."
+      },
+      "contextChanged": {
+        "title": "La asignación del usuario cambió",
+        "message": "Tu empleado u oficina cambió después de iniciar sesión. Cierra sesión, vuelve a iniciarla y reintenta. Si el problema continúa, pide a un administrador que revise tu usuario."
+      },
+      "staffInactive": {
+        "title": "El empleado vinculado está inactivo",
+        "message": "El empleado vinculado a tu cuenta de usuario está inactivo. Un administrador debe reactivarlo o vincular un empleado activo."
+      },
+      "officeMismatch": {
+        "title": "Las oficinas del usuario y del empleado no coinciden",
+        "message": "Tu cuenta de usuario y el empleado vinculado pertenecen a oficinas diferentes. Un administrador debe hacer que ambas oficinas coincidan."
+      },
+      "cashierNotAllocated": {
+        "title": "No hay una asignación de cajero activa",
+        "message": "Necesitas una asignación de cajero en tu oficina que sea válida para la fecha comercial y el turno actuales. Un administrador debe revisar el estado de la ventanilla, sus fechas de vigencia y tu asignación de cajero."
+      },
+      "allocationAmbiguous": {
+        "title": "Asignaciones de cajero en conflicto",
+        "message": "Tienes más de una asignación de cajero válida en este momento, por lo que no se usa ninguna. Un administrador autorizado debe eliminar la asignación superpuesta."
+      },
+      "forbidden": {
+        "title": "Acceso denegado",
+        "message": "No tienes permiso para procesar pagos de crédito. Reintentar no cambiará esto; pide a un administrador que revise tu rol."
+      },
+      "sessionExpired": {
+        "title": "Sesión expirada",
+        "message": "Tu sesión ha expirado. Inicia sesión de nuevo para continuar."
+      },
+      "unavailable": {
+        "title": "Error de conexión o del servidor",
+        "message": "No se pudo obtener la configuración de la ventanilla. Revisa tu conexión y vuelve a intentarlo."
+      },
+      "invalidResponse": {
+        "title": "Configuración de ventanilla incompleta",
+        "message": "El servidor devolvió una configuración de ventanilla incompleta, por lo que los pagos están deshabilitados. Vuelve a intentarlo y contacta a un administrador si el problema continúa."
+      },
+      "unknown": {
+        "title": "Configuración de ventanilla no disponible"
+      },
+      "methods": {
+        "cashUnavailable": "Los pagos en efectivo no están disponibles porque no hay un tipo de pago en efectivo configurado.",
+        "checkNoBanks": "Los pagos con cheque no están disponibles porque no hay un banco activo configurado.",
+        "checkNoPaymentType": "Los pagos con cheque no están disponibles porque no hay un tipo de pago con cheque configurado."
+      }
     }
   },
   "cashAllocation": {

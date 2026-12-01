@@ -237,6 +237,63 @@
       "submit": "Nepavyko pateikti mokėjimo",
       "receipt": "Nepavyko įkelti kvito",
       "transition": "Nepavyko pakeisti čekio būsenos"
+    },
+    "configuration": {
+      "retry": "Bandyti įkelti konfigūraciją iš naujo",
+      "blocked": "Kol ši konfigūracija nebus pataisyta, jokio mokėjimo apdoroti negalima.",
+      "contactAdministrator": "Negalite pakeisti šios konfigūracijos. Paprašykite administratoriaus ją pataisyti ir bandykite dar kartą.",
+      "contextRequired": {
+        "title": "Naudotojas nesusietas su darbuotoju ir biuru",
+        "message": "Kad būtų galima apdoroti kredito mokėjimus, jūsų naudotojo paskyra turi būti susieta su darbuotoju ir biuru. Administratorius abu gali nustatyti naudotojų administravime."
+      },
+      "officeRequired": {
+        "title": "Naudotojas neturi biuro",
+        "message": "Jūsų naudotojo paskyra neturi galiojančio biuro. Administratorius turi priskirti jūsų biurą naudotojų administravime."
+      },
+      "contextChanged": {
+        "title": "Naudotojo priskyrimas pasikeitė",
+        "message": "Po prisijungimo pasikeitė jūsų darbuotojas arba biuras. Atsijunkite, vėl prisijunkite ir bandykite dar kartą. Jei problema išlieka, paprašykite administratoriaus patikrinti jūsų naudotoją."
+      },
+      "staffInactive": {
+        "title": "Susietas darbuotojas neaktyvus",
+        "message": "Su jūsų naudotojo paskyra susietas darbuotojas yra neaktyvus. Administratorius turi jį vėl aktyvuoti arba susieti aktyvų darbuotoją."
+      },
+      "officeMismatch": {
+        "title": "Naudotojo ir darbuotojo biurai skiriasi",
+        "message": "Jūsų naudotojo paskyra ir susietas darbuotojas priklauso skirtingiems biurams. Administratorius turi suderinti abu biurus."
+      },
+      "cashierNotAllocated": {
+        "title": "Nėra aktyvaus kasininko priskyrimo",
+        "message": "Jūsų biure reikalingas kasininko priskyrimas, galiojantis dabartinei darbo datai ir pamainai. Administratorius turi patikrinti kasos būseną, jos galiojimo datas ir jūsų kasininko priskyrimą."
+      },
+      "allocationAmbiguous": {
+        "title": "Prieštaraujantys kasininko priskyrimai",
+        "message": "Šiuo metu jums galioja daugiau nei vienas kasininko priskyrimas, todėl nenaudojamas nė vienas. Įgaliotas administratorius turi pašalinti persidengiantį priskyrimą."
+      },
+      "forbidden": {
+        "title": "Prieiga uždrausta",
+        "message": "Neturite leidimo apdoroti kredito mokėjimų. Bandymas iš naujo to nepakeis; paprašykite administratoriaus peržiūrėti jūsų vaidmenį."
+      },
+      "sessionExpired": {
+        "title": "Sesija baigėsi",
+        "message": "Jūsų sesija baigėsi. Norėdami tęsti, prisijunkite iš naujo."
+      },
+      "unavailable": {
+        "title": "Ryšio arba serverio klaida",
+        "message": "Nepavyko gauti kasos konfigūracijos. Patikrinkite ryšį ir bandykite dar kartą."
+      },
+      "invalidResponse": {
+        "title": "Nepilna kasos konfigūracija",
+        "message": "Serveris grąžino nepilną kasos konfigūraciją, todėl mokėjimai išjungti. Bandykite dar kartą, o jei problema išlieka, susisiekite su administratoriumi."
+      },
+      "unknown": {
+        "title": "Kasos konfigūracija nepasiekiama"
+      },
+      "methods": {
+        "cashUnavailable": "Grynųjų pinigų mokėjimai negalimi, nes nesukonfigūruotas joks grynųjų pinigų mokėjimo tipas.",
+        "checkNoBanks": "Mokėjimai čekiu negalimi, nes nesukonfigūruotas joks aktyvus bankas.",
+        "checkNoPaymentType": "Mokėjimai čekiu negalimi, nes nesukonfigūruotas joks čekio mokėjimo tipas."
+      }
     }
   },
   "cashAllocation": {

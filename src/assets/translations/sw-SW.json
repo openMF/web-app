@@ -237,6 +237,63 @@
       "submit": "Malipo hayakuweza kuwasilishwa",
       "receipt": "Risiti haikuweza kupakiwa",
       "transition": "Mabadiliko ya hali ya hundi hayakuweza kukamilika"
+    },
+    "configuration": {
+      "retry": "Jaribu Tena Mipangilio",
+      "blocked": "Hakuna malipo yanayoweza kushughulikiwa hadi mipangilio hii irekebishwe.",
+      "contactAdministrator": "Huwezi kubadilisha mipangilio hii. Mwombe msimamizi wako airekebishe, kisha ujaribu tena.",
+      "contextRequired": {
+        "title": "Mtumiaji hajaunganishwa na mfanyakazi na ofisi",
+        "message": "Akaunti yako ya mtumiaji lazima iunganishwe na mfanyakazi na ofisi kabla ya kushughulikia malipo ya mikopo. Msimamizi anaweza kuweka vyote viwili katika usimamizi wa watumiaji."
+      },
+      "officeRequired": {
+        "title": "Mtumiaji hana ofisi",
+        "message": "Akaunti yako ya mtumiaji haina ofisi halali. Msimamizi lazima akupangie ofisi katika usimamizi wa watumiaji."
+      },
+      "contextChanged": {
+        "title": "Ugawaji wa mtumiaji umebadilika",
+        "message": "Mfanyakazi au ofisi yako ilibadilika baada ya kuingia. Toka, ingia tena, kisha ujaribu tena. Tatizo likiendelea, mwombe msimamizi akague mtumiaji wako."
+      },
+      "staffInactive": {
+        "title": "Mfanyakazi aliyeunganishwa si hai",
+        "message": "Mfanyakazi aliyeunganishwa na akaunti yako ya mtumiaji si hai. Msimamizi lazima amwamilishe tena au aunganishe mfanyakazi aliye hai."
+      },
+      "officeMismatch": {
+        "title": "Ofisi za mtumiaji na mfanyakazi zinatofautiana",
+        "message": "Akaunti yako ya mtumiaji na mfanyakazi aliyeunganishwa ni wa ofisi tofauti. Msimamizi lazima alinganishe ofisi hizo mbili."
+      },
+      "cashierNotAllocated": {
+        "title": "Hakuna ugawaji hai wa keshia",
+        "message": "Unahitaji ugawaji wa keshia katika ofisi yako ulio halali kwa tarehe ya biashara na zamu ya sasa. Msimamizi lazima akague hali ya dirisha la huduma, tarehe zake za uhalali na ugawaji wako wa keshia."
+      },
+      "allocationAmbiguous": {
+        "title": "Ugawaji wa keshia unaokinzana",
+        "message": "Kwa sasa una zaidi ya ugawaji mmoja halali wa keshia, kwa hivyo hakuna unaotumika. Msimamizi aliyeidhinishwa lazima aondoe ugawaji unaoingiliana."
+      },
+      "forbidden": {
+        "title": "Ufikiaji umekataliwa",
+        "message": "Huna ruhusa ya kushughulikia malipo ya mikopo. Kujaribu tena hakutabadilisha hili; mwombe msimamizi akague jukumu lako."
+      },
+      "sessionExpired": {
+        "title": "Kipindi kimeisha",
+        "message": "Kipindi chako kimeisha. Ingia tena ili kuendelea."
+      },
+      "unavailable": {
+        "title": "Hitilafu ya muunganisho au seva",
+        "message": "Mipangilio ya dirisha la huduma haikuweza kupatikana. Kagua muunganisho wako, kisha ujaribu tena."
+      },
+      "invalidResponse": {
+        "title": "Mipangilio ya dirisha la huduma haijakamilika",
+        "message": "Seva ilirudisha mipangilio ya dirisha la huduma isiyokamilika, kwa hivyo malipo yamezimwa. Jaribu tena, na uwasiliane na msimamizi tatizo likiendelea."
+      },
+      "unknown": {
+        "title": "Mipangilio ya dirisha la huduma haipatikani"
+      },
+      "methods": {
+        "cashUnavailable": "Malipo ya fedha taslimu hayapatikani kwa sababu hakuna aina ya malipo ya fedha taslimu iliyosanidiwa.",
+        "checkNoBanks": "Malipo ya hundi hayapatikani kwa sababu hakuna benki hai iliyosanidiwa.",
+        "checkNoPaymentType": "Malipo ya hundi hayapatikani kwa sababu hakuna aina ya malipo ya hundi iliyosanidiwa."
+      }
     }
   },
   "cashAllocation": {

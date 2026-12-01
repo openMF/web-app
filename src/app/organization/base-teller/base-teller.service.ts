@@ -790,8 +790,8 @@ export class BaseTellerService {
     return this.http.post<CatalogUpdateResponse>(`${this.catalogUpdatesPath}/${category}/sync`, null);
   }
 
-  getCreditPaymentContext(): Observable<CreditPaymentContext> {
-    return this.http.get<CreditPaymentContext>(`${this.creditPaymentsPath}/context`);
+  getCreditPaymentContext(options?: BaseTellerReadOptions): Observable<CreditPaymentContext> {
+    return this.http.get<CreditPaymentContext>(`${this.creditPaymentsPath}/context`, this.readContext(options));
   }
 
   searchCreditPaymentCustomers(searchTerm: string, limit: number = 20): Observable<CreditPaymentCustomer[]> {
