@@ -7,12 +7,7 @@
 -->
 
 <div class="container m-b-20 layout-row align-end gap-20px">
-  <button
-    mat-raised-button
-    color="primary"
-    [routerLink]="['create']"
-    *mifosxHasPermission="'VIEW_ALL_PROVISIONING_ENTRIES'"
-  >
+  <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_PROVISIONENTRIES'">
     <fa-icon icon="plus" class="m-r-10"></fa-icon>
     {{ 'labels.buttons.Create Provisioning Entry' | translate }}
   </button>

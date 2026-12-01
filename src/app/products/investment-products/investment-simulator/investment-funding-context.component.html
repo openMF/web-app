@@ -1,0 +1,123 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@let kind = state().kind;
+<section class="funding-context" [class.compact]="compact()" [attr.aria-labelledby]="headingId">
+  @if (compact()) {
+    <h4 [id]="headingId">{{ 'Investment.simulator.funding.title' | translate }}</h4>
+  } @else {
+    <h2 [id]="headingId">{{ 'Investment.simulator.funding.title' | translate }}</h2>
+  }
+
+  @if (kind === 'LOADING') {
+    <div role="status" class="investment-loading">
+      <mat-spinner diameter="24" />{{ 'Investment.simulator.funding.loading' | translate }}
+    </div>
+  } @else if (kind === 'UNAVAILABLE') {
+    <p role="alert" class="state-note state-blocked">
+      {{ 'Investment.simulator.funding.balanceUnavailable' | translate }}
+    </p>
+    @if (failure()) {
+      <p class="funding-detail">{{ failure() | translate }}</p>
+    }
+    @if (!compact()) {
+      <button mat-stroked-button type="button" (click)="retry.emit()">{{ 'labels.buttons.Retry' | translate }}</button>
+    }
+  }
+
+  @if (account(); as main) {
+    @if (!compact()) {
+      <dl class="investment-metadata funding-facts">
+        <div>
+          <dt>{{ 'Investment.simulator.funding.mainAccount' | translate }}</dt>
+          <dd>{{ maskAccountNumber(main.account.accountNo) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'labels.inputs.Status' | translate }}</dt>
+          <dd><mifosx-account-status [code]="'SAVINGS_' + main.account.status.id" /></dd>
+        </div>
+        <div>
+          <dt>{{ 'labels.inputs.Currency' | translate }}</dt>
+          <dd>{{ main.account.currency.code }}</dd>
+        </div>
+        @if (main.account.summary?.availableBalance) {
+          <div>
+            <dt>{{ 'Investment.simulator.funding.availableBalance' | translate }}</dt>
+            <dd class="funding-amount">
+              {{
+                main.account.summary?.availableBalance
+                  | simulationMoney: main.account.currency.code : main.account.currency.decimalPlaces
+              }}
+            </dd>
+          </div>
+        }
+        <div>
+          <dt>{{ 'Investment.simulator.funding.accountBalance' | translate }}</dt>
+          <dd [class.funding-amount]="!main.account.summary?.availableBalance">
+            {{
+              main.account.summary?.accountBalance
+                | simulationMoney: main.account.currency.code : main.account.currency.decimalPlaces
+            }}
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.simulator.funding.retrieval' | translate }}</dt>
+          <dd>{{ 'Investment.simulator.funding.retrieved' | translate }}</dd>
+        </div>
+      </dl>
+      <p class="funding-detail">
+        {{
+          (balance()?.type === 'AVAILABLE_NET_OF_HOLDS'
+            ? 'Investment.simulator.funding.availableHint'
+            : 'Investment.simulator.funding.accountBalanceHint'
+          ) | translate
+        }}
+      </p>
+    }
+  }
+
+  @if (kind !== 'LOADING' && kind !== 'UNAVAILABLE' && message()) {
+    <div
+      class="funding-assessment"
+      [attr.data-assessment]="assessment()"
+      [attr.role]="assessment() === 'INSUFFICIENT_FUNDS' ? 'alert' : 'status'"
+    >
+      @if (account() && amount()) {
+        <dl class="funding-comparison">
+          <div>
+            <dt>{{ 'Investment.simulator.funding.proposed' | translate }}</dt>
+            <dd>{{ amount() | simulationMoney: currencyCode() ?? undefined }}</dd>
+          </div>
+          @if (balance(); as shown) {
+            <div>
+              <dt>
+                {{
+                  (shown.type === 'AVAILABLE_NET_OF_HOLDS'
+                    ? 'Investment.simulator.funding.availableBalance'
+                    : 'Investment.simulator.funding.accountBalance'
+                  ) | translate
+                }}
+              </dt>
+              <dd>{{ shown.value | simulationMoney: account()!.account.currency.code }}</dd>
+            </div>
+          }
+        </dl>
+      }
+      @if (assessment() === 'INSUFFICIENT_FUNDS') {
+        <strong>{{ 'Investment.simulator.funding.insufficient' | translate }}</strong>
+      }
+      <p>{{ message() | translate }}</p>
+      @if (withoutFunds()) {
+        <p>{{ 'Investment.simulator.funding.withoutFunds' | translate }}</p>
+      }
+    </div>
+  }
+  @if (!compact()) {
+    <p class="funding-detail">{{ 'Investment.simulator.funding.quoteOnly' | translate }}</p>
+  }
+</section>
