@@ -41,7 +41,7 @@
     <ng-container matColumnDef="chargeCalculationType">
       <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Type' | translate }}</th>
       <td mat-cell *matCellDef="let charge">
-        {{ charge.chargeCalculationType.value }}
+        {{ charge.chargeCalculationType.value | translateKey: 'catalogs' }}
       </td>
     </ng-container>
 
@@ -58,7 +58,7 @@
     <ng-container matColumnDef="chargeTimeType">
       <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Collected On' | translate }}</th>
       <td mat-cell *matCellDef="let charge">
-        {{ charge.chargeTimeType.value }}
+        {{ charge.chargeTimeType.value | translateKey: 'catalogs' }}
       </td>
     </ng-container>
 
@@ -67,12 +67,14 @@
       <td mat-cell *matCellDef="let charge">
         @if (charge.chargeTimeType.value === 'Specified due date' || charge.chargeTimeType.value === 'Weekly Fee') {
           <span>
-            {{ (charge.dueDate | dateFormat) || 'Unassigned*' }}
+            {{ (charge.dueDate | dateFormat) || ('Unassigned' | translateKey: 'inputs') + '*' }}
           </span>
         }
         @if (charge.chargeTimeType.value === 'Monthly Fee' || charge.chargeTimeType.value === 'Annual Fee') {
           <span>
-            {{ charge.feeOnMonthDay ? formatFeeOnMonthDay(charge.feeOnMonthDay) : 'Unassigned' }}
+            {{
+              charge.feeOnMonthDay ? formatFeeOnMonthDay(charge.feeOnMonthDay) : ('Unassigned' | translateKey: 'inputs')
+            }}
           </span>
         }
         @if (

@@ -388,10 +388,10 @@
           <span
             *ngIf="charge.chargeTimeType.value === 'Specified due date' || charge.chargeTimeType.value === 'Weekly Fee'"
           >
-            {{ (charge.dueDate | dateFormat) || 'Unassigned' }}
+            {{ (charge.dueDate | dateFormat) || ('Unassigned' | translateKey: 'inputs') }}
           </span>
           <span *ngIf="charge.chargeTimeType.value === 'Monthly Fee' || charge.chargeTimeType.value === 'Annual Fee'">
-            {{ (charge.feeOnMonthDay | dateFormat) || 'Unassigned' }}
+            {{ (charge.feeOnMonthDay | dateFormat) || ('Unassigned' | translateKey: 'inputs') }}
           </span>
           <span
             *ngIf="
@@ -418,7 +418,7 @@
       <ng-container matColumnDef="chargeTimeType">
         <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Collected On' | translate }}</th>
         <td mat-cell *matCellDef="let charge">
-          {{ charge.chargeTimeType.value }}
+          {{ charge.chargeTimeType.value | translateKey: 'catalogs' }}
         </td>
       </ng-container>
 
