@@ -19,7 +19,7 @@
           (keypress)="numberOnly($event)"
           required
           matInput
-          mifosxPositiveNumber
+          [mifosxPositiveNumber]="!allowNegative"
           (blur)="displayHint = false"
           (focus)="displayHint = true"
         />
@@ -31,7 +31,7 @@
           (keypress)="numberOnly($event)"
           required
           matInput
-          mifosxPositiveNumber
+          [mifosxPositiveNumber]="!allowNegative"
           (blur)="displayHint = false"
           (focus)="displayHint = true"
         />
@@ -78,7 +78,7 @@
           [formControl]="inputFormControl"
           (keypress)="numberOnly($event)"
           matInput
-          mifosxPositiveNumber
+          [mifosxPositiveNumber]="!allowNegative"
           (blur)="displayHint = false"
           (focus)="displayHint = true"
         />
@@ -89,7 +89,7 @@
           [formControl]="inputFormControl"
           (keypress)="numberOnly($event)"
           matInput
-          mifosxPositiveNumber
+          [mifosxPositiveNumber]="!allowNegative"
           (blur)="displayHint = false"
           (focus)="displayHint = true"
         />
