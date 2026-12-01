@@ -39,8 +39,17 @@ describe('BaseTellerService', () => {
 
   it('uses the authoritative WEB-1253 context, customer, and loan endpoints', async () => {
     const contextPromise = firstValueFrom(service.getCreditPaymentContext());
-    httpMock.expectOne('/v2/base-teller/credit-payments/context').flush({ businessDate: '2026-09-27' });
+    const contextRequest = httpMock.expectOne('/v2/base-teller/credit-payments/context');
+    expect(contextRequest.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(false);
+    contextRequest.flush({ businessDate: '2026-09-27' });
     expect((await contextPromise).businessDate).toBe('2026-09-27');
+
+    // The payment screen renders its own recovery state, so it suppresses the duplicate global alert.
+    const localContextPromise = firstValueFrom(service.getCreditPaymentContext({ localErrors: true }));
+    const localContextRequest = httpMock.expectOne('/v2/base-teller/credit-payments/context');
+    expect(localContextRequest.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    localContextRequest.flush({ businessDate: '2026-09-27' });
+    await localContextPromise;
 
     const customersPromise = firstValueFrom(service.searchCreditPaymentCustomers('Ada'));
     const customersRequest = httpMock.expectOne(

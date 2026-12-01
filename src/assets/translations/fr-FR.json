@@ -237,6 +237,63 @@
       "submit": "Le paiement n'a pas pu être soumis",
       "receipt": "Le reçu n'a pas pu être chargé",
       "transition": "Le changement d'état du chèque n'a pas pu être effectué"
+    },
+    "configuration": {
+      "retry": "Réessayer la configuration",
+      "blocked": "Aucun paiement ne peut être traité tant que cette configuration n'est pas corrigée.",
+      "contactAdministrator": "Vous ne pouvez pas modifier cette configuration. Demandez à votre administrateur de la corriger, puis réessayez.",
+      "contextRequired": {
+        "title": "L'utilisateur n'est pas lié à un employé et à un bureau",
+        "message": "Votre compte utilisateur doit être lié à un employé et à un bureau avant de pouvoir traiter des paiements de crédit. Un administrateur peut définir les deux dans l'administration des utilisateurs."
+      },
+      "officeRequired": {
+        "title": "L'utilisateur n'a pas de bureau",
+        "message": "Votre compte utilisateur n'a pas de bureau valide. Un administrateur doit attribuer votre bureau dans l'administration des utilisateurs."
+      },
+      "contextChanged": {
+        "title": "L'affectation de l'utilisateur a changé",
+        "message": "Votre employé ou votre bureau a changé depuis votre connexion. Déconnectez-vous, reconnectez-vous, puis réessayez. Si le problème persiste, demandez à un administrateur de vérifier votre utilisateur."
+      },
+      "staffInactive": {
+        "title": "L'employé lié est inactif",
+        "message": "L'employé lié à votre compte utilisateur est inactif. Un administrateur doit le réactiver ou lier un employé actif."
+      },
+      "officeMismatch": {
+        "title": "Les bureaux de l'utilisateur et de l'employé diffèrent",
+        "message": "Votre compte utilisateur et l'employé lié appartiennent à des bureaux différents. Un administrateur doit faire correspondre les deux bureaux."
+      },
+      "cashierNotAllocated": {
+        "title": "Aucune affectation de caissier active",
+        "message": "Vous avez besoin d'une affectation de caissier dans votre bureau, valide pour la date d'affaires et le poste en cours. Un administrateur doit vérifier le statut du guichet, ses dates de validité et votre affectation de caissier."
+      },
+      "allocationAmbiguous": {
+        "title": "Affectations de caissier en conflit",
+        "message": "Plusieurs affectations de caissier sont valides pour vous en ce moment ; aucune n'est donc utilisée. Un administrateur autorisé doit supprimer l'affectation qui se chevauche."
+      },
+      "forbidden": {
+        "title": "Accès refusé",
+        "message": "Vous n'êtes pas autorisé à traiter des paiements de crédit. Réessayer n'y changera rien ; demandez à un administrateur de vérifier votre rôle."
+      },
+      "sessionExpired": {
+        "title": "Session expirée",
+        "message": "Votre session a expiré. Reconnectez-vous pour continuer."
+      },
+      "unavailable": {
+        "title": "Erreur de connexion ou du serveur",
+        "message": "La configuration du guichet n'a pas pu être récupérée. Vérifiez votre connexion, puis réessayez."
+      },
+      "invalidResponse": {
+        "title": "Configuration du guichet incomplète",
+        "message": "Le serveur a renvoyé une configuration du guichet incomplète ; les paiements sont donc désactivés. Réessayez et contactez un administrateur si le problème persiste."
+      },
+      "unknown": {
+        "title": "Configuration du guichet indisponible"
+      },
+      "methods": {
+        "cashUnavailable": "Les paiements en espèces sont indisponibles, car aucun type de paiement en espèces n'est configuré.",
+        "checkNoBanks": "Les paiements par chèque sont indisponibles, car aucune banque active n'est configurée.",
+        "checkNoPaymentType": "Les paiements par chèque sont indisponibles, car aucun type de paiement par chèque n'est configuré."
+      }
     }
   },
   "cashAllocation": {

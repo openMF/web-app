@@ -237,6 +237,63 @@
       "submit": "Maksājumu nevarēja iesniegt",
       "receipt": "Kvītu nevarēja ielādēt",
       "transition": "Neizdevās pabeigt čeka statusa maiņu"
+    },
+    "configuration": {
+      "retry": "Atkārtoti ielādēt konfigurāciju",
+      "blocked": "Kamēr šī konfigurācija nav labota, nevienu maksājumu nevar apstrādāt.",
+      "contactAdministrator": "Jūs nevarat mainīt šo konfigurāciju. Lūdziet administratoram to labot un pēc tam mēģiniet vēlreiz.",
+      "contextRequired": {
+        "title": "Lietotājs nav saistīts ar darbinieku un biroju",
+        "message": "Lai apstrādātu kredītmaksājumus, jūsu lietotāja kontam jābūt saistītam ar darbinieku un biroju. Administrators abus var iestatīt lietotāju administrēšanā."
+      },
+      "officeRequired": {
+        "title": "Lietotājam nav biroja",
+        "message": "Jūsu lietotāja kontam nav derīga biroja. Administratoram jāpiešķir jūsu birojs lietotāju administrēšanā."
+      },
+      "contextChanged": {
+        "title": "Lietotāja piešķīrums ir mainījies",
+        "message": "Pēc pieteikšanās ir mainījies jūsu darbinieks vai birojs. Izrakstieties, piesakieties vēlreiz un mēģiniet vēlreiz. Ja problēma saglabājas, lūdziet administratoram pārbaudīt jūsu lietotāju."
+      },
+      "staffInactive": {
+        "title": "Saistītais darbinieks nav aktīvs",
+        "message": "Ar jūsu lietotāja kontu saistītais darbinieks nav aktīvs. Administratoram tas jāaktivizē atkārtoti vai jāsaista aktīvs darbinieks."
+      },
+      "officeMismatch": {
+        "title": "Lietotāja un darbinieka biroji atšķiras",
+        "message": "Jūsu lietotāja konts un saistītais darbinieks pieder dažādiem birojiem. Administratoram abi biroji jāsaskaņo."
+      },
+      "cashierNotAllocated": {
+        "title": "Nav aktīva kasiera piešķīruma",
+        "message": "Jūsu birojā nepieciešams kasiera piešķīrums, kas ir derīgs pašreizējam darba datumam un maiņai. Administratoram jāpārbauda kases statuss, tās derīguma datumi un jūsu kasiera piešķīrums."
+      },
+      "allocationAmbiguous": {
+        "title": "Konfliktējoši kasiera piešķīrumi",
+        "message": "Pašlaik jums ir derīgs vairāk nekā viens kasiera piešķīrums, tāpēc netiek izmantots neviens. Pilnvarotam administratoram jānoņem pārklājošais piešķīrums."
+      },
+      "forbidden": {
+        "title": "Piekļuve liegta",
+        "message": "Jums nav atļaujas apstrādāt kredītmaksājumus. Atkārtots mēģinājums to nemainīs; lūdziet administratoram pārskatīt jūsu lomu."
+      },
+      "sessionExpired": {
+        "title": "Sesija ir beigusies",
+        "message": "Jūsu sesija ir beigusies. Lai turpinātu, piesakieties vēlreiz."
+      },
+      "unavailable": {
+        "title": "Savienojuma vai servera kļūda",
+        "message": "Neizdevās iegūt kases konfigurāciju. Pārbaudiet savienojumu un mēģiniet vēlreiz."
+      },
+      "invalidResponse": {
+        "title": "Nepilnīga kases konfigurācija",
+        "message": "Serveris atgrieza nepilnīgu kases konfigurāciju, tāpēc maksājumi ir atspējoti. Mēģiniet vēlreiz un, ja problēma saglabājas, sazinieties ar administratoru."
+      },
+      "unknown": {
+        "title": "Kases konfigurācija nav pieejama"
+      },
+      "methods": {
+        "cashUnavailable": "Skaidras naudas maksājumi nav pieejami, jo nav konfigurēts neviens skaidras naudas maksājuma veids.",
+        "checkNoBanks": "Maksājumi ar čeku nav pieejami, jo nav konfigurēta neviena aktīva banka.",
+        "checkNoPaymentType": "Maksājumi ar čeku nav pieejami, jo nav konfigurēts neviens čeka maksājuma veids."
+      }
     }
   },
   "cashAllocation": {

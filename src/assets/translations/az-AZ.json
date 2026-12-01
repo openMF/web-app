@@ -237,6 +237,63 @@
       "submit": "Ödənişi təqdim etmək mümkün olmadı",
       "receipt": "Qəbzi yükləmək mümkün olmadı",
       "transition": "Çek keçidini tamamlamaq mümkün olmadı"
+    },
+    "configuration": {
+      "retry": "Konfiqurasiyanı yenidən yoxla",
+      "blocked": "Bu konfiqurasiya düzəldilənə qədər heç bir ödəniş emal edilə bilməz.",
+      "contactAdministrator": "Bu konfiqurasiyanı dəyişə bilməzsiniz. Administratorunuzdan onu düzəltməsini xahiş edin, sonra yenidən cəhd edin.",
+      "contextRequired": {
+        "title": "İstifadəçi əməkdaş və ofislə əlaqələndirilməyib",
+        "message": "Kredit ödənişlərini emal etmək üçün istifadəçi hesabınız əməkdaş və ofislə əlaqələndirilməlidir. Administrator hər ikisini İstifadəçi idarəetməsində təyin edə bilər."
+      },
+      "officeRequired": {
+        "title": "İstifadəçinin ofisi yoxdur",
+        "message": "İstifadəçi hesabınızın etibarlı ofisi yoxdur. Administrator ofisinizi İstifadəçi idarəetməsində təyin etməlidir."
+      },
+      "contextChanged": {
+        "title": "İstifadəçi təyinatı dəyişib",
+        "message": "Daxil olduqdan sonra əməkdaşınız və ya ofisiniz dəyişib. Çıxış edin, yenidən daxil olun və təkrar cəhd edin. Problem davam edərsə, administratordan istifadəçinizi yoxlamasını xahiş edin."
+      },
+      "staffInactive": {
+        "title": "Əlaqəli əməkdaş aktiv deyil",
+        "message": "İstifadəçi hesabınızla əlaqəli əməkdaş aktiv deyil. Administrator onu yenidən aktivləşdirməli və ya aktiv əməkdaşı əlaqələndirməlidir."
+      },
+      "officeMismatch": {
+        "title": "İstifadəçi və əməkdaş ofisləri fərqlidir",
+        "message": "İstifadəçi hesabınız və əlaqəli əməkdaş fərqli ofislərə aiddir. Administrator iki ofisi uyğunlaşdırmalıdır."
+      },
+      "cashierNotAllocated": {
+        "title": "Aktiv kassir təyinatı yoxdur",
+        "message": "Ofisinizdə cari iş tarixi və növbə üçün etibarlı kassir təyinatı lazımdır. Administrator əməliyyat pəncərəsinin statusunu, onun etibarlılıq tarixlərini və kassir təyinatınızı yoxlamalıdır."
+      },
+      "allocationAmbiguous": {
+        "title": "Ziddiyyətli kassir təyinatları",
+        "message": "Hazırda sizin üçün birdən çox kassir təyinatı etibarlıdır, buna görə heç biri istifadə edilmir. Səlahiyyətli administrator üst-üstə düşən təyinatı silməlidir."
+      },
+      "forbidden": {
+        "title": "Giriş qadağandır",
+        "message": "Kredit ödənişlərini emal etmək icazəniz yoxdur. Yenidən cəhd etmək bunu dəyişməyəcək; administratordan rolunuzu yoxlamasını xahiş edin."
+      },
+      "sessionExpired": {
+        "title": "Sessiyanın vaxtı bitib",
+        "message": "Sessiyanızın vaxtı bitib. Davam etmək üçün yenidən daxil olun."
+      },
+      "unavailable": {
+        "title": "Bağlantı və ya server xətası",
+        "message": "Əməliyyat pəncərəsinin konfiqurasiyası əldə edilə bilmədi. Bağlantınızı yoxlayın, sonra yenidən cəhd edin."
+      },
+      "invalidResponse": {
+        "title": "Natamam əməliyyat pəncərəsi konfiqurasiyası",
+        "message": "Server natamam əməliyyat pəncərəsi konfiqurasiyası qaytardı, buna görə ödənişlər deaktiv edilib. Yenidən cəhd edin və problem davam edərsə, administratorla əlaqə saxlayın."
+      },
+      "unknown": {
+        "title": "Əməliyyat pəncərəsi konfiqurasiyası əlçatan deyil"
+      },
+      "methods": {
+        "cashUnavailable": "Nağd ödənişlər əlçatan deyil, çünki heç bir nağd ödəniş növü konfiqurasiya edilməyib.",
+        "checkNoBanks": "Çek ödənişləri əlçatan deyil, çünki heç bir aktiv bank konfiqurasiya edilməyib.",
+        "checkNoPaymentType": "Çek ödənişləri əlçatan deyil, çünki heç bir çek ödəniş növü konfiqurasiya edilməyib."
+      }
     }
   },
   "cashAllocation": {

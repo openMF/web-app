@@ -237,6 +237,63 @@
       "submit": "Não foi possível enviar o pagamento",
       "receipt": "Não foi possível carregar o recibo",
       "transition": "Não foi possível concluir a transição do cheque"
+    },
+    "configuration": {
+      "retry": "Tentar novamente a configuração",
+      "blocked": "Nenhum pagamento pode ser processado até esta configuração ser corrigida.",
+      "contactAdministrator": "Não pode alterar esta configuração. Peça ao seu administrador para a corrigir e tente novamente.",
+      "contextRequired": {
+        "title": "O utilizador não está associado a um funcionário e a um escritório",
+        "message": "A sua conta de utilizador tem de estar associada a um funcionário e a um escritório para processar pagamentos de crédito. Um administrador pode definir ambos na administração de utilizadores."
+      },
+      "officeRequired": {
+        "title": "O utilizador não tem escritório",
+        "message": "A sua conta de utilizador não tem um escritório válido. Um administrador tem de atribuir o seu escritório na administração de utilizadores."
+      },
+      "contextChanged": {
+        "title": "A atribuição do utilizador mudou",
+        "message": "O seu funcionário ou escritório mudou depois de iniciar sessão. Termine a sessão, inicie-a novamente e tente outra vez. Se o problema persistir, peça a um administrador para rever o seu utilizador."
+      },
+      "staffInactive": {
+        "title": "O funcionário associado está inativo",
+        "message": "O funcionário associado à sua conta de utilizador está inativo. Um administrador tem de o reativar ou associar um funcionário ativo."
+      },
+      "officeMismatch": {
+        "title": "Os escritórios do utilizador e do funcionário são diferentes",
+        "message": "A sua conta de utilizador e o funcionário associado pertencem a escritórios diferentes. Um administrador tem de fazer coincidir os dois escritórios."
+      },
+      "cashierNotAllocated": {
+        "title": "Nenhuma atribuição de caixa ativa",
+        "message": "Precisa de uma atribuição de caixa no seu escritório válida para a data comercial e o turno atuais. Um administrador tem de verificar o estado do balcão, as suas datas de validade e a sua atribuição de caixa."
+      },
+      "allocationAmbiguous": {
+        "title": "Atribuições de caixa em conflito",
+        "message": "Tem mais do que uma atribuição de caixa válida neste momento, pelo que nenhuma é utilizada. Um administrador autorizado tem de remover a atribuição sobreposta."
+      },
+      "forbidden": {
+        "title": "Acesso negado",
+        "message": "Não tem permissão para processar pagamentos de crédito. Tentar novamente não altera isto; peça a um administrador para rever a sua função."
+      },
+      "sessionExpired": {
+        "title": "Sessão expirada",
+        "message": "A sua sessão expirou. Inicie sessão novamente para continuar."
+      },
+      "unavailable": {
+        "title": "Erro de ligação ou do servidor",
+        "message": "Não foi possível obter a configuração do balcão. Verifique a sua ligação e tente novamente."
+      },
+      "invalidResponse": {
+        "title": "Configuração do balcão incompleta",
+        "message": "O servidor devolveu uma configuração do balcão incompleta, pelo que os pagamentos estão desativados. Tente novamente e contacte um administrador se o problema persistir."
+      },
+      "unknown": {
+        "title": "Configuração do balcão indisponível"
+      },
+      "methods": {
+        "cashUnavailable": "Os pagamentos em numerário não estão disponíveis porque não está configurado nenhum tipo de pagamento em numerário.",
+        "checkNoBanks": "Os pagamentos com cheque não estão disponíveis porque não está configurado nenhum banco ativo.",
+        "checkNoPaymentType": "Os pagamentos com cheque não estão disponíveis porque não está configurado nenhum tipo de pagamento com cheque."
+      }
     }
   },
   "cashAllocation": {

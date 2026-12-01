@@ -237,6 +237,63 @@
       "submit": "Impossibile inviare il pagamento",
       "receipt": "Impossibile caricare la ricevuta",
       "transition": "Impossibile completare il cambio di stato dell’assegno"
+    },
+    "configuration": {
+      "retry": "Riprova configurazione",
+      "blocked": "Nessun pagamento può essere elaborato finché questa configurazione non viene corretta.",
+      "contactAdministrator": "Non puoi modificare questa configurazione. Chiedi al tuo amministratore di correggerla, poi riprova.",
+      "contextRequired": {
+        "title": "L'utente non è collegato a un dipendente e a un ufficio",
+        "message": "Il tuo account utente deve essere collegato a un dipendente e a un ufficio prima di poter elaborare pagamenti di credito. Un amministratore può impostarli entrambi nella gestione utenti."
+      },
+      "officeRequired": {
+        "title": "L'utente non ha un ufficio",
+        "message": "Il tuo account utente non ha un ufficio valido. Un amministratore deve assegnare il tuo ufficio nella gestione utenti."
+      },
+      "contextChanged": {
+        "title": "L'assegnazione dell'utente è cambiata",
+        "message": "Il tuo dipendente o il tuo ufficio è cambiato dopo l'accesso. Esci, accedi di nuovo e riprova. Se il problema persiste, chiedi a un amministratore di verificare il tuo utente."
+      },
+      "staffInactive": {
+        "title": "Il dipendente collegato non è attivo",
+        "message": "Il dipendente collegato al tuo account utente non è attivo. Un amministratore deve riattivarlo o collegare un dipendente attivo."
+      },
+      "officeMismatch": {
+        "title": "Gli uffici dell'utente e del dipendente sono diversi",
+        "message": "Il tuo account utente e il dipendente collegato appartengono a uffici diversi. Un amministratore deve far coincidere i due uffici."
+      },
+      "cashierNotAllocated": {
+        "title": "Nessuna assegnazione di cassiere attiva",
+        "message": "Ti serve un'assegnazione di cassiere nel tuo ufficio valida per la data lavorativa e il turno correnti. Un amministratore deve verificare lo stato dello sportello, le sue date di validità e la tua assegnazione di cassiere."
+      },
+      "allocationAmbiguous": {
+        "title": "Assegnazioni di cassiere in conflitto",
+        "message": "In questo momento hai più di un'assegnazione di cassiere valida, quindi non ne viene usata nessuna. Un amministratore autorizzato deve rimuovere l'assegnazione sovrapposta."
+      },
+      "forbidden": {
+        "title": "Accesso negato",
+        "message": "Non hai l'autorizzazione per elaborare pagamenti di credito. Riprovare non cambierà la situazione; chiedi a un amministratore di verificare il tuo ruolo."
+      },
+      "sessionExpired": {
+        "title": "Sessione scaduta",
+        "message": "La tua sessione è scaduta. Accedi di nuovo per continuare."
+      },
+      "unavailable": {
+        "title": "Errore di connessione o del server",
+        "message": "Non è stato possibile recuperare la configurazione dello sportello. Controlla la connessione, poi riprova."
+      },
+      "invalidResponse": {
+        "title": "Configurazione dello sportello incompleta",
+        "message": "Il server ha restituito una configurazione dello sportello incompleta, quindi i pagamenti sono disabilitati. Riprova e contatta un amministratore se il problema persiste."
+      },
+      "unknown": {
+        "title": "Configurazione dello sportello non disponibile"
+      },
+      "methods": {
+        "cashUnavailable": "I pagamenti in contanti non sono disponibili perché non è configurato alcun tipo di pagamento in contanti.",
+        "checkNoBanks": "I pagamenti con assegno non sono disponibili perché non è configurata alcuna banca attiva.",
+        "checkNoPaymentType": "I pagamenti con assegno non sono disponibili perché non è configurato alcun tipo di pagamento con assegno."
+      }
     }
   },
   "cashAllocation": {

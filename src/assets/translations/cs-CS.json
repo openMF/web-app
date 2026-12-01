@@ -237,6 +237,63 @@
       "submit": "Platbu nebylo možné odeslat",
       "receipt": "Účtenku se nepodařilo načíst",
       "transition": "Přechod stavu šeku se nepodařilo dokončit"
+    },
+    "configuration": {
+      "retry": "Znovu načíst konfiguraci",
+      "blocked": "Dokud nebude tato konfigurace opravena, nelze zpracovat žádnou platbu.",
+      "contactAdministrator": "Tuto konfiguraci nemůžete změnit. Požádejte správce o opravu a poté to zkuste znovu.",
+      "contextRequired": {
+        "title": "Uživatel není propojen se zaměstnancem a kanceláří",
+        "message": "Před zpracováním kreditních plateb musí být váš uživatelský účet propojen se zaměstnancem a s kanceláří. Správce může obojí nastavit ve správě uživatelů."
+      },
+      "officeRequired": {
+        "title": "Uživatel nemá kancelář",
+        "message": "Váš uživatelský účet nemá platnou kancelář. Správce vám musí kancelář přiřadit ve správě uživatelů."
+      },
+      "contextChanged": {
+        "title": "Přiřazení uživatele se změnilo",
+        "message": "Po vašem přihlášení se změnil váš zaměstnanec nebo kancelář. Odhlaste se, znovu se přihlaste a zkuste to znovu. Pokud problém přetrvává, požádejte správce o kontrolu vašeho uživatele."
+      },
+      "staffInactive": {
+        "title": "Propojený zaměstnanec je neaktivní",
+        "message": "Zaměstnanec propojený s vaším uživatelským účtem je neaktivní. Správce jej musí znovu aktivovat nebo propojit aktivního zaměstnance."
+      },
+      "officeMismatch": {
+        "title": "Kanceláře uživatele a zaměstnance se liší",
+        "message": "Váš uživatelský účet a propojený zaměstnanec patří do různých kanceláří. Správce musí obě kanceláře sjednotit."
+      },
+      "cashierNotAllocated": {
+        "title": "Žádné aktivní přiřazení pokladníka",
+        "message": "Potřebujete ve své kanceláři přiřazení pokladníka platné pro aktuální obchodní datum a směnu. Správce musí zkontrolovat stav pokladní přepážky, její platnost a vaše přiřazení pokladníka."
+      },
+      "allocationAmbiguous": {
+        "title": "Konfliktní přiřazení pokladníka",
+        "message": "Momentálně pro vás platí více než jedno přiřazení pokladníka, proto se nepoužije žádné. Oprávněný správce musí odstranit překrývající se přiřazení."
+      },
+      "forbidden": {
+        "title": "Přístup odepřen",
+        "message": "Nemáte oprávnění zpracovávat kreditní platby. Opakování pokusu na tom nic nezmění; požádejte správce o kontrolu vaší role."
+      },
+      "sessionExpired": {
+        "title": "Relace vypršela",
+        "message": "Vaše relace vypršela. Pro pokračování se znovu přihlaste."
+      },
+      "unavailable": {
+        "title": "Chyba připojení nebo serveru",
+        "message": "Konfiguraci pokladní přepážky se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu."
+      },
+      "invalidResponse": {
+        "title": "Neúplná konfigurace pokladní přepážky",
+        "message": "Server vrátil neúplnou konfiguraci pokladní přepážky, proto jsou platby vypnuty. Zkuste to znovu, a pokud problém přetrvává, kontaktujte správce."
+      },
+      "unknown": {
+        "title": "Konfigurace pokladní přepážky není k dispozici"
+      },
+      "methods": {
+        "cashUnavailable": "Hotovostní platby nejsou k dispozici, protože není nakonfigurován žádný typ hotovostní platby.",
+        "checkNoBanks": "Platby šekem nejsou k dispozici, protože není nakonfigurována žádná aktivní banka.",
+        "checkNoPaymentType": "Platby šekem nejsou k dispozici, protože není nakonfigurován žádný typ platby šekem."
+      }
     }
   },
   "cashAllocation": {
