@@ -6,9 +6,15 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
+import { of } from 'rxjs';
+import { ComplianceService } from '../compliance.service';
 import { changeLine, legacyChanges } from './settings-changes.component';
-import { isoDay } from './settings-group.component';
+import { SettingsGroupComponent, isoDay } from './settings-group.component';
 import { SETTINGS_SENTENCES, SentenceField, sentenceOf, sentenceParts, structuringFloor } from './settings-sentences';
 
 const WORDS: Record<string, string> = {
@@ -89,6 +95,54 @@ describe('Compliance settings as sentences (ADR-0063)', () => {
     expect(new Set(keys).size).toBe(keys.length);
     expect(sentenceOf('structuringWindowDays')?.id).toBe('structuring');
     expect(sentenceOf('secondApproverAbove')).toBeUndefined();
+  });
+
+  describe('the new money needed for another yearly alert', () => {
+    const KEY = 'yearlyAlertAgainAmount';
+    const everySetting = Object.fromEntries(
+      SETTINGS_SENTENCES.UNUSUAL.flatMap((s) => s.fields).map((f) => [
+        f.key,
+        f.kind === 'choice' ? f.options![0] : f.kind === 'switch' ? true : (f.min ?? 1)
+      ])
+    );
+
+    function open(settings: Record<string, unknown>): SettingsGroupComponent {
+      const view = { settings, policyDefaults: {}, paymentTypes: [] as unknown[] };
+      TestBed.configureTestingModule({
+        providers: [
+          {
+            provide: ComplianceService,
+            useValue: {
+              loadAccess: () => of({ permissions: ['UPDATE_AMLSETTINGS'] }),
+              settings: () => of(view),
+              settingsEffect: () => of(null)
+            }
+          },
+          { provide: ActivatedRoute, useValue: { data: of({ group: 'UNUSUAL' }) } },
+          { provide: TranslateService, useValue: translate },
+          { provide: MatDialog, useValue: {} },
+          { provide: MatSnackBar, useValue: {} }
+        ]
+      });
+      const component = TestBed.runInInjectionContext(() => new SettingsGroupComponent());
+      component.ngOnInit();
+      return component;
+    }
+
+    it('is asked for when the server sends it', () => {
+      const c = open(everySetting);
+      expect(c.sentences().map((s) => s.id)).toContain(KEY);
+      expect(c.form.get(KEY)).not.toBeNull();
+      expect(c.form.valid).toBe(true);
+    });
+
+    it('is left out for an older server, so the rest of the tab still saves', () => {
+      const { [KEY]: _, ...older } = everySetting;
+      const c = open(older);
+      expect(c.sentences().map((s) => s.id)).not.toContain(KEY);
+      expect(c.form.get(KEY)).toBeNull();
+      expect(c.form.valid).toBe(true);
+    });
   });
 
   describe('a change reads as the rule it set', () => {

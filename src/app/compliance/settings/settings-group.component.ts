@@ -77,7 +77,12 @@ export class SettingsGroupComponent implements OnInit {
   readonly group = toSignal(inject(ActivatedRoute).data.pipe(map((d) => d['group'] as SettingsGroup)), {
     initialValue: 'REPORT' as SettingsGroup
   });
-  readonly sentences = computed(() => SETTINGS_SENTENCES[this.group()] ?? []);
+  readonly sentences = computed(() => {
+    const sent = this.view()?.settings;
+    return (SETTINGS_SENTENCES[this.group()] ?? []).filter(
+      (s) => !s.onlyIfSent || sent?.[s.fields[0].key] !== undefined
+    );
+  });
   readonly view = signal<AmlSettingsView | null>(null);
   readonly canEdit = signal(false);
   readonly saving = signal(false);
@@ -139,6 +144,8 @@ export class SettingsGroupComponent implements OnInit {
   }
 
   private show(v: AmlSettingsView): void {
+    // first, so the sentences are the ones this server sends before their controls are built
+    this.view.set(v);
     const controls: Record<string, unknown> = {};
     for (const s of this.sentences()) {
       for (const f of s.fields) {
@@ -156,7 +163,6 @@ export class SettingsGroupComponent implements OnInit {
     this.typed.set(this.form.getRawValue());
     this.classes = {};
     v.paymentTypes.forEach((t) => (this.classes[t.id] = t.cashClass ?? ''));
-    this.view.set(v);
     this.form.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.typed.set(this.form.getRawValue()));
@@ -218,7 +224,7 @@ export class SettingsGroupComponent implements OnInit {
   policyDiffers(f: SentenceField): boolean {
     const policy = this.view()?.policyDefaults[f.key];
     const now = this.typed()[f.key];
-    return policy !== undefined && policy !== null && String(policy) !== String(now ?? '');
+    return !f.notInPolicy && policy !== undefined && policy !== null && String(policy) !== String(now ?? '');
   }
 
   policyValue(f: SentenceField): string {
