@@ -132,6 +132,7 @@ export class ClientsViewComponent implements OnInit {
   dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
   private investmentAccess = inject(InvestmentAccessService);
+  readonly canViewInvestmentContracting = this.investmentAccess.has('READ_INVESTMENT_APPLICATION', false);
   /** Quote-only simulation needs product discovery and simulation access; balances are checked separately. */
   readonly canSimulateInvestment =
     this.investmentAccess.has('READ_INVESTMENT_SIMULATION') &&

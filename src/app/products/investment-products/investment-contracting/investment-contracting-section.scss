@@ -1,0 +1,50 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  min-width: 0;
+}
+
+.section-actions {
+  display: flex;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.notice {
+  border-inline-start: 4px solid var(--ds-partial);
+  padding: 8px 16px;
+  background: var(--ds-partial-bg);
+}
+
+.field-issue {
+  margin: 0;
+  color: var(--mat-sys-error, var(--ds-alert));
+}
+
+.row-actions {
+  white-space: nowrap;
+}
+
+.investment-grid > :is(section, mat-form-field, p),
+.investment-metadata > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (width <= 599px) {
+  mat-card {
+    padding: 0;
+  }
+
+  .section-actions > button {
+    white-space: normal;
+  }
+}
