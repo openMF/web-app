@@ -37,7 +37,11 @@ export class SearchResolver {
    * @returns {Observable<SearchResultsBundle>}
    */
   resolve(route: ActivatedRouteSnapshot): Observable<SearchResultsBundle> {
-    const query: string = route.queryParams['query'] || '';
+    // Spaces around the text make the search miss, e.g. a pasted account number.
+    const query: string = (route.queryParamMap.get('query') || '').trim();
+    if (!query) {
+      return of({ entities: [], journalEntries: [] });
+    }
     return forkJoin({
       entities: this.searchService.getSearchResults(query, ALL_SEARCH_RESOURCES).pipe(catchError(() => of([]))),
       journalEntries: this.resolveJournalEntries(query)
@@ -45,9 +49,6 @@ export class SearchResolver {
   }
 
   private resolveJournalEntries(query: string): Observable<any[]> {
-    if (!query) {
-      return of([]);
-    }
     return this.searchService.getJournalEntriesByTransactionId(query).pipe(
       map((response: any) => response?.pageItems || []),
       catchError(() => of([]))
