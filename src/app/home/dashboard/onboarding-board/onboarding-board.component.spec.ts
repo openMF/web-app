@@ -391,6 +391,32 @@ describe('OnboardingBoardComponent', () => {
     expect(tasksService.getAllSavingsToBeApproved).not.toHaveBeenCalled();
   });
 
+  it.each([
+    { permissions: ['READ_CLIENT'], opensTask: false },
+    { permissions: [
+        'READ_CLIENT',
+        'READ_ENROLLMENT_STATUS'
+      ], opensTask: true }
+  ])('links a pending client to Operations only with enrollment read access: $permissions', (scenario) => {
+    environment.productionModeEnableRBAC = true;
+    permissions = scenario.permissions;
+    tasksService.getGroupedClientsData.mockReturnValue(
+      of({
+        pageItems: [
+          { id: 7, displayName: 'Amina Yusuf', accountNo: '000007', officeName: 'North', status: { id: 100 } }
+        ]
+      })
+    );
+
+    createComponent();
+
+    const actions = Array.from(fixture.nativeElement.querySelectorAll('td a')).map((link: HTMLElement) =>
+      link.textContent?.trim()
+    );
+    expect(actions.includes('operations.openTask')).toBe(scenario.opensTask);
+    expect(actions).toContain('labels.buttons.View');
+  });
+
   it('shows an empty board without making requests when no task type is permitted', () => {
     environment.productionModeEnableRBAC = true;
     permissions = [];
