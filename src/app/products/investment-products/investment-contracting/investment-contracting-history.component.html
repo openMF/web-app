@@ -1,0 +1,145 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="investment-section">
+  <button mat-stroked-button type="button" [attr.aria-expanded]="open()" (click)="toggle()">
+    {{ 'Investment.contracting.history.' + section() | translate }}
+  </button>
+  @if (open()) {
+    <mifosx-investment-feedback [loading]="loading()" [error]="error()" />
+    @if (rows().length) {
+      <div
+        class="investment-scroll"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="'Investment.contracting.history.' + section() | translate"
+      >
+        <table class="investment-matrix">
+          <thead>
+            <tr>
+              @if (section() === 'contract') {
+                <th scope="col">{{ 'Investment.contracting.fields.contractVersion' | translate }}</th>
+                <th scope="col">{{ 'Investment.contracting.fields.beneficiaryRevision' | translate }}</th>
+              } @else {
+                <th scope="col">{{ 'Investment.contracting.history.event' | translate }}</th>
+              }
+              <th scope="col">
+                {{
+                  (section() === 'beneficiary'
+                    ? 'Investment.contracting.fields.beneficiaryRevision'
+                    : 'Investment.contracting.fields.applicationRevision'
+                  ) | translate
+                }}
+              </th>
+              <th scope="col">{{ 'Investment.contracting.history.actor' | translate }}</th>
+              <th scope="col">{{ 'Investment.contracting.history.timestamp' | translate }}</th>
+              @if (section() === 'beneficiary') {
+                <th scope="col">{{ 'Investment.contracting.history.beneficiaryId' | translate }}</th>
+                <th scope="col">{{ 'Investment.contracting.history.count' | translate }}</th>
+                <th scope="col">{{ 'Investment.contracting.totalAllocation' | translate }}</th>
+              } @else {
+                <th scope="col">{{ 'labels.inputs.Status' | translate }}</th>
+              }
+              @if (canReadDetail()) {
+                <th scope="col">{{ 'Investment.contracting.actions' | translate }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows(); track row.cursor) {
+              <tr>
+                @if (section() === 'contract') {
+                  <th scope="row">{{ row.cursor }}</th>
+                  <td>{{ row.beneficiaryRevision }}</td>
+                } @else {
+                  <th scope="row">{{ 'Investment.contracting.events.' + row.operation | translate }}</th>
+                }
+                <td>{{ row.revision }}</td>
+                <td>{{ row.actor }}</td>
+                <td>{{ row.timestamp }}</td>
+                @if (section() === 'beneficiary') {
+                  <td>{{ row.beneficiary }}</td>
+                  <td>{{ row.count }}</td>
+                  <td>{{ row.allocation }}%</td>
+                } @else {
+                  <td>{{ 'Investment.contracting.status.' + row.status | translate }}</td>
+                }
+                @if (canReadDetail()) {
+                  <td>
+                    <button
+                      mat-button
+                      type="button"
+                      [attr.aria-label]="
+                        'Investment.contracting.history.viewRevision' | translate: { revision: row.cursor }
+                      "
+                      (click)="detail(row)"
+                    >
+                      {{ 'Investment.contracting.history.view' | translate }}
+                    </button>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (!loading() && !error()) {
+      <p>{{ 'Investment.contracting.history.empty' | translate }}</p>
+    }
+    @if (more() || error()) {
+      <button mat-button type="button" [disabled]="loading()" (click)="next()">
+        {{ (error() ? 'labels.buttons.Retry' : 'Investment.contracting.history.more') | translate }}
+      </button>
+    }
+
+    <mifosx-investment-feedback [loading]="detailLoading()" [error]="detailError()" />
+    @if (allocation() || contract()) {
+      <button mat-button type="button" (click)="closeDetail()">
+        {{ 'Investment.contracting.history.close' | translate }}
+      </button>
+    }
+    @if (allocation(); as version) {
+      <h4>{{ 'Investment.contracting.history.viewRevision' | translate: { revision: version.revision } }}</h4>
+      <p>{{ 'Investment.contracting.totalAllocation' | translate }} {{ version.allocationTotal }}%</p>
+      <ul>
+        @for (beneficiary of version.beneficiaries; track beneficiary.beneficiaryId) {
+          <li>
+            {{ beneficiary.fullName }} · {{ beneficiary.relationship }} · {{ beneficiary.participationPercentage }}%
+          </li>
+        }
+      </ul>
+    }
+    @if (contract(); as version) {
+      <h4>{{ 'Investment.contracting.history.viewRevision' | translate: { revision: version.contractVersion } }}</h4>
+      <dl class="investment-metadata">
+        <div>
+          <dt>{{ 'labels.inputs.Status' | translate }}</dt>
+          <dd>{{ 'Investment.contracting.status.' + version.status | translate }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.contracting.fields.applicationRevision' | translate }}</dt>
+          <dd>{{ version.applicationRevision }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.contracting.fields.beneficiaryRevision' | translate }}</dt>
+          <dd>{{ version.beneficiaryRevision }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.contracting.history.timestamp' | translate }}</dt>
+          <dd>{{ version.recordedAtUtc }}</dd>
+        </div>
+        @if (version.supersededBy) {
+          <div>
+            <dt>{{ 'Investment.contracting.history.supersededBy' | translate }}</dt>
+            <dd>{{ version.supersededBy }}</dd>
+          </div>
+        }
+      </dl>
+    }
+  }
+</section>

@@ -20,15 +20,23 @@ export class InvestmentAccessService {
   get userId(): number | null {
     return this.authentication.getCredentials()?.userId ?? null;
   }
-  has(permission: string): boolean {
+  has(permission: string, includeReadAll = true): boolean {
     const permissions = this.authentication.getCredentials()?.permissions ?? [];
     return (
       permissions.includes('ALL_FUNCTIONS') ||
       permissions.includes(permission) ||
-      (permission.startsWith('READ_') && permissions.includes('ALL_FUNCTIONS_READ'))
+      (includeReadAll && permission.startsWith('READ_') && permissions.includes('ALL_FUNCTIONS_READ'))
     );
   }
 }
+export function canDiscoverContractingProducts(access: InvestmentAccessService): boolean {
+  return access.has('READ_FIXEDDEPOSITPRODUCT') && access.has('READ_INVESTMENT_PRODUCT_POLICY', false);
+}
+
+export function canRepriceContractingQuotation(access: InvestmentAccessService): boolean {
+  return access.has('READ_INVESTMENT_SIMULATION', false) && access.has('CREATE_INVESTMENT_SIMULATION', false);
+}
+
 export interface InvestmentEditable {
   readonly dirty: boolean;
   readonly busy: boolean;

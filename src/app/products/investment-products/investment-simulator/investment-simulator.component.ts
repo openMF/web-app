@@ -22,7 +22,7 @@ import {
 } from '@angular/core';
 import { AbstractControl, FormBuilder, ValidationErrors, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { MatStepper } from '@angular/material/stepper';
@@ -47,7 +47,11 @@ import { DateFormatPipe } from '@pipes/date-format.pipe';
 import { DatetimeFormatPipe } from '@pipes/datetime-format.pipe';
 import { environment } from '../../../../environments/environment';
 import { positiveId } from 'app/clients/clients-view/account-management/account-management.state';
-import { InvestmentAccessService } from '../investment-access.service';
+import {
+  InvestmentAccessService,
+  canDiscoverContractingProducts,
+  canRepriceContractingQuotation
+} from '../investment-access.service';
 import { InvestmentProductService, investmentError, validationDetails } from '../investment-product.service';
 import { CatalogEntry, PolicyConfiguration, RateSelection, RateTemplate } from '../investment-product.models';
 import { InvestmentCodePipe, InvestmentFeedbackComponent } from '../investment-feedback.component';
@@ -166,6 +170,7 @@ export class InvestmentSimulatorComponent {
   private readonly products = inject(InvestmentProductService);
   private readonly simulator = inject(InvestmentSimulatorService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly announcer = inject(LiveAnnouncer);
@@ -564,6 +569,33 @@ export class InvestmentSimulatorComponent {
     });
     this.fundingClient$.next(id);
   }
+  canPrepareApplication(quote: SimulationResult): boolean {
+    return (
+      !!this.customer() &&
+      canDiscoverContractingProducts(this.access) &&
+      canRepriceContractingQuotation(this.access) &&
+      this.access.has('READ_INVESTMENT_APPLICATION', false) &&
+      this.access.has('CREATE_INVESTMENT_APPLICATION', false) &&
+      quote.status === 'COMPLETE_GROSS_PROJECTION' &&
+      isSimulationId(quote.simulationId)
+    );
+  }
+
+  prepareApplication(quote: SimulationResult): void {
+    if (!this.canPrepareApplication(quote)) return;
+    const clientId = this.customer()!.id;
+    void this.router.navigate(
+      [
+        '/clients',
+        clientId,
+        'investment-contracting'
+      ],
+      {
+        info: { quotation: { clientId, simulationId: quote.simulationId } }
+      }
+    );
+  }
+
   retryFunding(): void {
     this.fundingRetry$.next();
   }

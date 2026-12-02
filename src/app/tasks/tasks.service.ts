@@ -8,7 +8,8 @@
 
 /** Angular Imports */
 import { Injectable, Injector, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
+import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 
 /** rxjs Imports */
 import { map, Observable, tap } from 'rxjs';
@@ -58,14 +59,14 @@ export interface EnrollmentCase {
   officeId?: number | string;
   clientLifecycleStatus?: string | { code?: string; value?: string; id?: number | string };
   enrollmentStages?: EnrollmentStage[];
-  kycEvidence?: KycEvidence;
+  kycEvidence?: KycEvidence | null;
 }
 
 export interface EnrollmentStage {
   name?: string;
   status?: string | { code?: string; value?: string; id?: number | string };
-  startedAt?: string | number[];
-  completedAt?: string | number[];
+  startedAt?: string | number[] | null;
+  completedAt?: string | number[] | null;
   source?: string;
   aging?: Aging | null;
 }
@@ -77,6 +78,17 @@ export interface Aging {
 }
 
 export interface KycEvidence {
+  /** Source-qualified fields returned by savings-plugin KycEvidenceData. */
+  verificationId?: number;
+  verificationCreatedAt?: string;
+  verificationLastModifiedAt?: string;
+  providerDecisionCreatedAt?: string;
+  faceMatchEvidencePresent?: boolean;
+  faceMatchEvidenceSucceeded?: boolean;
+  idVerificationEvidencePresent?: boolean;
+  idVerificationEvidenceSucceeded?: boolean;
+  amlScreeningEvidencePresent?: boolean;
+  amlScreeningEvidenceSucceeded?: boolean;
   verificationSessionId?: string | number;
   sessionId?: string | number;
   providerDecisionStatus?: string;
@@ -196,18 +208,36 @@ export class TasksService {
    * Get Credit Applications Data.
    * @param {any} searchData Credit applications search and paging parameters.
    */
-  getCreditApplications(searchData?: any): Observable<any> {
+  getCreditApplications(searchData?: any, handleErrorsLocally = false): Observable<any> {
     return this.http
-      .get('/v2/credit-applications', { params: this.buildHttpParams(searchData), responseType: 'text' })
+      .get('/v2/credit-applications', {
+        params: this.buildHttpParams(searchData),
+        context: this.errorContext(handleErrorsLocally),
+        responseType: 'text'
+      })
       .pipe(map((text) => parseExactJson(text, ['amount'])));
   }
 
   /**
    * Get enrollment status cases.
+   * Every caller renders its own error state (e.g. a 404 when the plugin is absent), so the global alert is skipped
+   * unless a caller opts back in.
    * @param {EnrollmentCasesSearchParams} searchData Enrollment case search and paging parameters.
+   * @param {boolean} handleErrorsLocally Whether the caller handles HTTP errors itself.
    */
-  getEnrollmentCases(searchData: EnrollmentCasesSearchParams): Observable<EnrollmentCasesResponse> {
-    return this.http.get<EnrollmentCasesResponse>('/v2/onboarding/cases', { params: this.buildHttpParams(searchData) });
+  getEnrollmentCases(
+    searchData: EnrollmentCasesSearchParams,
+    handleErrorsLocally = true
+  ): Observable<EnrollmentCasesResponse> {
+    return this.http.get<EnrollmentCasesResponse>('/v2/onboarding/cases', {
+      params: this.buildHttpParams(searchData),
+      context: this.errorContext(handleErrorsLocally)
+    });
+  }
+
+  /** Callers that render their own error state skip the global alert (e.g. a 404 when the plugin is absent). */
+  private errorContext(handleErrorsLocally: boolean): HttpContext {
+    return new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorsLocally);
   }
 
   /**

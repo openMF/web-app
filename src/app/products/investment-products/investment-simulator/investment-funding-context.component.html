@@ -117,7 +117,7 @@
       }
     </div>
   }
-  @if (!compact()) {
+  @if (!compact() && showQuoteGuidance()) {
     <p class="funding-detail">{{ 'Investment.simulator.funding.quoteOnly' | translate }}</p>
   }
 </section>
