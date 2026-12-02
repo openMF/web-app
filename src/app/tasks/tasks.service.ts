@@ -59,14 +59,14 @@ export interface EnrollmentCase {
   officeId?: number | string;
   clientLifecycleStatus?: string | { code?: string; value?: string; id?: number | string };
   enrollmentStages?: EnrollmentStage[];
-  kycEvidence?: KycEvidence;
+  kycEvidence?: KycEvidence | null;
 }
 
 export interface EnrollmentStage {
   name?: string;
   status?: string | { code?: string; value?: string; id?: number | string };
-  startedAt?: string | number[];
-  completedAt?: string | number[];
+  startedAt?: string | number[] | null;
+  completedAt?: string | number[] | null;
   source?: string;
   aging?: Aging | null;
 }
@@ -78,6 +78,17 @@ export interface Aging {
 }
 
 export interface KycEvidence {
+  /** Source-qualified fields returned by savings-plugin KycEvidenceData. */
+  verificationId?: number;
+  verificationCreatedAt?: string;
+  verificationLastModifiedAt?: string;
+  providerDecisionCreatedAt?: string;
+  faceMatchEvidencePresent?: boolean;
+  faceMatchEvidenceSucceeded?: boolean;
+  idVerificationEvidencePresent?: boolean;
+  idVerificationEvidenceSucceeded?: boolean;
+  amlScreeningEvidencePresent?: boolean;
+  amlScreeningEvidenceSucceeded?: boolean;
   verificationSessionId?: string | number;
   sessionId?: string | number;
   providerDecisionStatus?: string;
@@ -209,11 +220,14 @@ export class TasksService {
 
   /**
    * Get enrollment status cases.
+   * Every caller renders its own error state (e.g. a 404 when the plugin is absent), so the global alert is skipped
+   * unless a caller opts back in.
    * @param {EnrollmentCasesSearchParams} searchData Enrollment case search and paging parameters.
+   * @param {boolean} handleErrorsLocally Whether the caller handles HTTP errors itself.
    */
   getEnrollmentCases(
     searchData: EnrollmentCasesSearchParams,
-    handleErrorsLocally = false
+    handleErrorsLocally = true
   ): Observable<EnrollmentCasesResponse> {
     return this.http.get<EnrollmentCasesResponse>('/v2/onboarding/cases', {
       params: this.buildHttpParams(searchData),
