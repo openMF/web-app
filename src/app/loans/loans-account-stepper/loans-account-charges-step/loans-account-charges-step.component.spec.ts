@@ -6,11 +6,15 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { CdkStepper } from '@angular/cdk/stepper';
+import { DecimalPipe } from '@angular/common';
 import { ChangeDetectorRef, SimpleChange } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faArrowLeft, faArrowRight, faPen, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
@@ -210,5 +214,64 @@ describe('LoansAccountChargesStepComponent - down payment fee eligibility', () =
     component.ngOnInit();
 
     expect(chargeIds(component.chargesDataSource)).toEqual([6]);
+  });
+});
+
+describe('LoansAccountChargesStepComponent - charge type labels', () => {
+  it('shows the charge calculation type and time type in Spanish', () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [
+        { provide: MatDialog, useValue: {} },
+        { provide: Dates, useValue: {} },
+        { provide: ActivatedRoute, useValue: { snapshot: { params: {} } } },
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', decimals: '2' } },
+        DecimalPipe,
+        { provide: CdkStepper, useValue: { next: jest.fn(), previous: jest.fn() } }
+      ]
+    });
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('es', {
+      labels: {
+        catalogs: {
+          Flat: 'Monto fijo',
+          Disbursement: 'Desembolso',
+          'Overdue Fees': 'Cuotas vencidas'
+        }
+      }
+    });
+    translate.use('es');
+    TestBed.inject(FaIconLibrary).addIcons(faArrowLeft, faArrowRight, faPen, faPlus, faTrash);
+    const fixture = TestBed.createComponent(LoansAccountChargesStepComponent);
+    fixture.componentInstance.chargesDataSource = [
+      {
+        chargeId: 1,
+        name: 'Processing Fee',
+        amount: 10,
+        chargeCalculationType: { value: 'Flat' },
+        chargeTimeType: { value: 'Disbursement' }
+      }
+    ];
+    fixture.componentInstance.overDueChargesDataSource = [
+      {
+        id: 2,
+        name: 'Late Fee',
+        amount: 5,
+        currency: { displaySymbol: '$' },
+        chargeCalculationType: { value: 'Flat' },
+        chargeTimeType: { value: 'Overdue Fees' }
+      }
+    ];
+    fixture.detectChanges();
+
+    const cells = (column: string) =>
+      Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll(`td.mat-column-${column}`)).map((cell) =>
+        cell.textContent.trim()
+      );
+    expect(cells('chargeCalculationType')).toEqual(['Monto fijo']);
+    expect(cells('chargeTimeType')).toEqual(['Desembolso']);
+    expect(cells('type')).toEqual(['Monto fijo']);
+    expect(cells('collectedon')).toEqual(['Cuotas vencidas']);
   });
 });
