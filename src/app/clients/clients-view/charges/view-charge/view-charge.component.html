@@ -41,12 +41,12 @@
 
             <tr>
               <td>{{ 'labels.inputs.Charge Time Type' | translate }}</td>
-              <td>{{ chargeData.chargeTimeType.value }}</td>
+              <td>{{ chargeData.chargeTimeType.value | translateKey: 'catalogs' }}</td>
             </tr>
 
             <tr>
               <td>{{ 'labels.inputs.Charge Calculation Type' | translate }}</td>
-              <td>{{ chargeData.chargeCalculationType.value }}</td>
+              <td>{{ chargeData.chargeCalculationType.value | translateKey: 'catalogs' }}</td>
             </tr>
 
             <tr>
@@ -97,7 +97,7 @@
           <ng-container matColumnDef="type">
             <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Type' | translate }}</th>
             <td mat-cell *matCellDef="let element" [ngClass]="{ strikeoff: element.reversed }">
-              {{ element.type.value }}
+              {{ element.type.value | translateKey: 'catalogs' }}
             </td>
           </ng-container>
           <ng-container matColumnDef="transactionDate">
