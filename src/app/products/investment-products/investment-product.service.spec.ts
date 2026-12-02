@@ -107,6 +107,20 @@ describe('InvestmentProductService', () => {
     http.expectOne('/v1/investment-products/configuration/41').flush({}, { status: 403, statusText: 'Forbidden' });
     expect(result[0].error).toBe('Investment.forbidden');
   });
+  it('re-reads only the given product policies without reloading the native catalog', () => {
+    products.getFixedDepositProducts.mockClear();
+    const native = { id: 42, name: 'B native product' };
+    let result: CatalogEntry[] = [];
+    service.catalogEntries([native]).subscribe((entries) => (result = entries));
+    http
+      .expectOne('/v1/investment-products/configuration/42')
+      .flush(serializeInvestmentJson({ ...configurationFixture, status: 'UNCONFIGURED', policy: null, revision: 0 }));
+    expect(products.getFixedDepositProducts).not.toHaveBeenCalled();
+    expect(result).toHaveLength(1);
+    expect(result[0].native).toEqual(native);
+    expect(result[0].configuration).toBeDefined();
+    expect(result[0].error).toBeUndefined();
+  });
   it('preserves revision conflicts without retrying writes', () => {
     let error;
     service.saveRateDraft(41, rateWriteFixture).subscribe({ error: (value) => (error = value) });

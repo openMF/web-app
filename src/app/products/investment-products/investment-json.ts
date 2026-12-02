@@ -17,6 +17,8 @@ const decimalFields = new Set([
   'upper',
   'annualRatePercent',
   'investmentAmount',
+  'participationPercentage',
+  'allocationTotal',
   'previousRate',
   'newRate',
   // BE-03 simulation monetary values: exact text in memory, never binary floating point.

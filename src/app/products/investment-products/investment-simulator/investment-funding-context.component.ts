@@ -51,7 +51,8 @@ let nextFundingId = 0;
 })
 export class InvestmentFundingContextComponent {
   readonly state = input.required<FundingState>();
-  readonly assessment = input.required<FundingAssessment>();
+  readonly assessment = input.required<FundingAssessment | null>();
+  readonly showQuoteGuidance = input(true);
   readonly amount = input<Decimal | null>(null);
   readonly currencyCode = input<string | null>(null);
   /** Compact variant for the results step: assessment only, no account details. */
@@ -59,8 +60,10 @@ export class InvestmentFundingContextComponent {
   readonly retry = output<void>();
   readonly headingId = 'investment-funding-context-' + nextFundingId++;
   readonly balance = computed(() => fundingBalance(this.state()));
-  readonly message = computed(() => MESSAGES[this.assessment()]);
-  readonly withoutFunds = computed(() => simulatesWithoutFunds(this.assessment()));
+  readonly message = computed(() => (this.assessment() ? MESSAGES[this.assessment()] : ''));
+  readonly withoutFunds = computed(
+    () => this.showQuoteGuidance() && !!this.assessment() && simulatesWithoutFunds(this.assessment())
+  );
   readonly failure = computed(() => {
     const state = this.state();
     return state.kind === 'UNAVAILABLE' ? state.error : '';

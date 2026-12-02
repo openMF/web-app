@@ -1,0 +1,171 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<mat-card appearance="outlined">
+  <mat-card-header
+    ><h2 mat-card-title>{{ 'Investment.contracting.beneficiaries' | translate }}</h2></mat-card-header
+  >
+  <mat-card-content>
+    @if (!workflow.application()) {
+      <p>{{ 'Investment.contracting.saveFirst' | translate }}</p>
+    } @else if (!workflow.canReadBeneficiaries) {
+      <mifosx-investment-feedback error="Investment.forbidden" />
+    } @else {
+      <mifosx-investment-feedback [error]="workflow.allocationError()" />
+      @if (workflow.allocation(); as allocation) {
+        <dl class="investment-metadata allocation" aria-live="polite">
+          <div>
+            <dt>{{ 'Investment.contracting.totalAllocation' | translate }}</dt>
+            <dd>{{ allocation.allocationTotal }}%</dd>
+          </div>
+          <div>
+            <dt>{{ 'Investment.contracting.remainingAllocation' | translate }}</dt>
+            <dd>{{ remaining() ?? '—' }}%</dd>
+          </div>
+          <div>
+            <dt>{{ 'Investment.contracting.allocationStatus' | translate }}</dt>
+            <dd>
+              {{
+                (workflow.complete()
+                  ? 'Investment.contracting.allocationComplete'
+                  : 'Investment.contracting.allocationIncomplete'
+                ) | translate
+              }}
+            </dd>
+          </div>
+        </dl>
+        @if (!allocation.internalControlSchemaVerified) {
+          <p class="notice" role="status">
+            {{ 'Investment.contracting.blockers.BENEFICIARY_SCHEMA_UNVERIFIED' | translate }}
+          </p>
+        }
+        @if (allocation.beneficiaries.length) {
+          <div
+            class="investment-scroll"
+            tabindex="0"
+            role="region"
+            [attr.aria-label]="'Investment.contracting.beneficiaries' | translate"
+          >
+            <table class="investment-matrix">
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'Investment.contracting.fields.fullName' | translate }}</th>
+                  <th scope="col">{{ 'Investment.contracting.fields.relationship' | translate }}</th>
+                  <th scope="col">{{ 'Investment.contracting.fields.identityType' | translate }}</th>
+                  <th scope="col">{{ 'Investment.contracting.fields.contact' | translate }}</th>
+                  <th scope="col">{{ 'Investment.contracting.fields.participationPercentage' | translate }}</th>
+                  @if (workflow.canManageBeneficiaries) {
+                    <th scope="col">{{ 'Investment.contracting.actions' | translate }}</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (entry of allocation.beneficiaries; track entry.beneficiaryId) {
+                  <tr>
+                    <th scope="row">{{ entry.fullName }}</th>
+                    <td>{{ entry.relationship }}</td>
+                    <td>{{ entry.identityType }}</td>
+                    <td>{{ entry.contact }}</td>
+                    <td>{{ entry.participationPercentage }}%</td>
+                    @if (workflow.canManageBeneficiaries) {
+                      <td class="row-actions">
+                        <button mat-button type="button" [disabled]="locked() || !!editor()" (click)="edit(entry)">
+                          {{ 'Investment.contracting.editBeneficiary' | translate }}
+                        </button>
+                        <button mat-button type="button" [disabled]="locked() || !!editor()" (click)="remove(entry)">
+                          {{ 'Investment.contracting.removeBeneficiary' | translate }}
+                        </button>
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p>{{ 'Investment.contracting.blockers.BENEFICIARIES_REQUIRED' | translate }}</p>
+        }
+        @if (workflow.canManageBeneficiaries) {
+          <button
+            mat-flat-button
+            color="primary"
+            type="button"
+            [disabled]="locked() || !!editor() || allocation.beneficiaries.length >= maximum"
+            (click)="edit()"
+          >
+            {{ 'Investment.contracting.addBeneficiary' | translate }}
+          </button>
+          @if (allocation.beneficiaries.length >= maximum) {
+            <p role="status">{{ 'Investment.contracting.maximumBeneficiaries' | translate: { count: maximum } }}</p>
+          }
+        }
+      }
+      @if (editor(); as current) {
+        <section class="investment-section">
+          <h3>
+            {{
+              (current.beneficiary ? 'Investment.contracting.editBeneficiary' : 'Investment.contracting.addBeneficiary')
+                | translate
+            }}
+          </h3>
+          @if (current.beneficiary) {
+            <p>{{ 'Investment.contracting.reenterIdentity' | translate }}</p>
+          }
+          @if (changedRevision() && !workflow.issue()) {
+            <p class="notice" role="alert">{{ 'Investment.contracting.restartBeneficiaryEdit' | translate }}</p>
+          }
+          <form [formGroup]="form" (ngSubmit)="save()">
+            <div class="investment-grid">
+              @for (field of fields; track field) {
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ 'Investment.contracting.fields.' + field | translate }}</mat-label>
+                  <input
+                    matInput
+                    [formControlName]="field"
+                    [maxlength]="lengths[field]"
+                    required
+                    autocomplete="off"
+                    [readonly]="workflow.saving()"
+                    [type]="field === 'identityNumber' ? 'password' : 'text'"
+                    [attr.inputmode]="field === 'participationPercentage' ? 'decimal' : null"
+                  />
+                  <mat-error>{{ 'Investment.contracting.invalidField' | translate }}</mat-error>
+                </mat-form-field>
+                @if (workflow.fields()[field]) {
+                  <p class="field-issue" role="alert">
+                    {{ 'Investment.contracting.fields.' + field | translate }} ·
+                    {{ workflow.fields()[field] | translate }}
+                  </p>
+                }
+              }
+            </div>
+            @if (!validShare() && form.controls.participationPercentage.touched) {
+              <p class="field-issue" role="alert">{{ 'Investment.contracting.invalidShare' | translate }}</p>
+            }
+            <div class="section-actions">
+              <button
+                mat-flat-button
+                color="primary"
+                type="submit"
+                [disabled]="locked() || !!changedRevision() || !validShare() || form.invalid"
+              >
+                {{ 'labels.buttons.Save' | translate }}
+              </button>
+              <button mat-button type="button" [disabled]="workflow.saving()" (click)="close()">
+                {{ 'labels.buttons.Cancel' | translate }}
+              </button>
+            </div>
+          </form>
+        </section>
+      }
+    }
+    @if (workflow.application() && workflow.has('READ_INVESTMENT_BENEFICIARY_AUDIT')) {
+      <mifosx-investment-contracting-history section="beneficiary" />
+    }
+  </mat-card-content>
+</mat-card>

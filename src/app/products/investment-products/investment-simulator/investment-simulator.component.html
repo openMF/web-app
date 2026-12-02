@@ -523,6 +523,11 @@
               [productName]="productNames().get(projection.request.productId) ?? null"
             />
             <div class="step-actions">
+              @if (canPrepareApplication(projection)) {
+                <button mat-flat-button color="primary" type="button" (click)="prepareApplication(projection)">
+                  {{ 'Investment.contracting.start' | translate }}
+                </button>
+              }
               <button mat-flat-button color="primary" type="button" (click)="generateAnother()">
                 {{ 'Investment.simulator.generateAnother' | translate }}
               </button>
@@ -682,6 +687,12 @@
       }
       <mifosx-investment-feedback [loading]="historyLoading() || snapshotLoading()" [error]="snapshotError()" />
       @if (snapshot(); as stored) {
+        @if (canPrepareApplication(stored)) {
+          <button mat-flat-button color="primary" type="button" (click)="prepareApplication(stored)">
+            {{ 'Investment.contracting.start' | translate }}
+          </button>
+        }
+
         <mifosx-investment-simulation-result
           [result]="stored"
           [stored]="true"

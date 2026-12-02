@@ -159,33 +159,36 @@ export class InvestmentProductService {
   }
   /** Native catalog is authoritative. At most four product associations are in flight. */
   catalog(): Observable<CatalogEntry[]> {
-    return this.getNativeFixedDepositProducts().pipe(
-      switchMap((products) =>
-        from(products).pipe(
-          mergeMap((native): Observable<CatalogEntry> => {
-            if (!this.access.has('READ_INVESTMENT_PRODUCT_POLICY'))
-              return of({ native, error: 'Investment.forbidden' });
-            return this.getInvestmentConfiguration(native.id).pipe(
-              switchMap((configuration) => {
-                const entry: CatalogEntry = { native, configuration };
-                if (
-                  !configuration.policy ||
-                  !this.access.has('READ_INVESTMENT_RATE') ||
-                  !configuration.capabilities.rateConfigurationSupported
-                )
-                  return of(entry);
-                return this.getCurrentRate(native.id).pipe(
-                  map((rate): CatalogEntry => ({ ...entry, rateStatus: rate?.status ?? 'NO_APPLICABLE_RATE' })),
-                  catchError((error) => of({ ...entry, rateError: investmentError(error) }))
-                );
-              }),
-              catchError((error) => of({ native, error: investmentError(error) }))
-            );
-          }, 4),
-          toArray(),
-          map((entries) => entries.sort((a, b) => a.native.name.localeCompare(b.native.name)))
+    return this.getNativeFixedDepositProducts().pipe(switchMap((products) => this.catalogEntries(products)));
+  }
+  /**
+   * Associates native products with their policies. A failed read is returned as an entry with `error`
+   * instead of failing the whole list, so callers can retry only those products.
+   */
+  catalogEntries(products: NativeCatalogProduct[]): Observable<CatalogEntry[]> {
+    return from(products).pipe(
+      mergeMap((native) => this.catalogEntry(native), 4),
+      toArray(),
+      map((entries) => entries.sort((a, b) => a.native.name.localeCompare(b.native.name)))
+    );
+  }
+  private catalogEntry(native: NativeCatalogProduct): Observable<CatalogEntry> {
+    if (!this.access.has('READ_INVESTMENT_PRODUCT_POLICY')) return of({ native, error: 'Investment.forbidden' });
+    return this.getInvestmentConfiguration(native.id).pipe(
+      switchMap((configuration) => {
+        const entry: CatalogEntry = { native, configuration };
+        if (
+          !configuration.policy ||
+          !this.access.has('READ_INVESTMENT_RATE') ||
+          !configuration.capabilities.rateConfigurationSupported
         )
-      )
+          return of(entry);
+        return this.getCurrentRate(native.id).pipe(
+          map((rate): CatalogEntry => ({ ...entry, rateStatus: rate?.status ?? 'NO_APPLICABLE_RATE' })),
+          catchError((error) => of({ ...entry, rateError: investmentError(error) }))
+        );
+      }),
+      catchError((error) => of({ native, error: investmentError(error) }))
     );
   }
 }
