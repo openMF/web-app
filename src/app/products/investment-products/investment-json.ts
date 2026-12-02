@@ -32,7 +32,21 @@ const decimalFields = new Set([
   'principalReturned',
   'interestCarriedIntoCompounding',
   'interestCarriedOutOfCompounding',
-  'minimumBalanceForInterest'
+  'minimumBalanceForInterest',
+  // BE-06/07/08 servicing evidence, previews and audit snapshots.
+  'configuredRate',
+  'projectedGrossInterest',
+  'principal',
+  'nominalRate',
+  'interestPostedToDate',
+  'withholdingPostedToDate',
+  'agreedPrincipal',
+  'amount',
+  'observedFundedPrincipal',
+  'observedInterestPosted',
+  'observedWithholding',
+  'netEligibleInterest',
+  'netSettlementAmount'
 ]);
 
 /** Plain, nonnegative decimal; no binary floating point or silent rounding. */

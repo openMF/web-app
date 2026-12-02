@@ -77,7 +77,8 @@ export function investmentRequest<T>(
   method: string,
   url: string,
   body?: unknown,
-  params?: HttpParams
+  params?: HttpParams,
+  headers: Record<string, string> = {}
 ): Observable<T> {
   return http
     .request(method, url, {
@@ -85,7 +86,7 @@ export function investmentRequest<T>(
       params,
       responseType: 'text',
       context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true),
-      headers: new HttpHeaders({ 'Content-Type': 'application/json' })
+      headers: new HttpHeaders({ ...headers, 'Content-Type': 'application/json' })
     })
     .pipe(map((text) => (text ? parseInvestmentJson<T>(text) : null)));
 }

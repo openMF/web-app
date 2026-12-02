@@ -279,6 +279,31 @@ const routes: Routes = [
               }
             })),
             {
+              // Portfolio of investment applications verified for this resolved customer (no listing API exists).
+              path: 'investments',
+              loadComponent: () =>
+                import('../products/investment-products/investment-management/investment-portfolio.component').then(
+                  (m) => m.InvestmentPortfolioComponent
+                ),
+              data: {
+                title: 'Investment.management.portfolio.title',
+                breadcrumb: 'Investment.management.portfolio.title',
+                routeParamBreadcrumb: false
+              }
+            },
+            {
+              path: 'investments/:applicationId',
+              loadComponent: () =>
+                import('../products/investment-products/investment-management/investment-account.component').then(
+                  (m) => m.InvestmentAccountComponent
+                ),
+              data: {
+                title: 'Investment.management.account.title',
+                breadcrumb: 'Investment.management.account.title',
+                routeParamBreadcrumb: false
+              }
+            },
+            {
               // Customer-scoped simulator: the client comes only from this resolved, backend-authorized route.
               path: 'investment-simulator',
               loadComponent: () =>

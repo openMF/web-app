@@ -15,6 +15,7 @@ import { InvestmentAccessService } from '../investment-access.service';
 import { CatalogEntry, PolicyConfiguration } from '../investment-product.models';
 import { InvestmentProductService } from '../investment-product.service';
 import { InvestmentSimulatorService } from '../investment-simulator/investment-simulator.service';
+import { InvestmentReferenceStore } from '../investment-management/investment-reference.store';
 import { InvestmentContractingComponent } from './investment-contracting.component';
 import { InvestmentApplication } from './investment-contracting.models';
 import { InvestmentContractingState } from './investment-contracting.state';
@@ -49,6 +50,7 @@ describe('InvestmentContractingComponent', () => {
     'rejected'
   ])('opens beneficiaries in place when navigation is %s', async (outcome) => {
     const navigate = jest.fn();
+    const remember = jest.fn();
     if (outcome === 'cancelled') navigate.mockResolvedValue(false);
     else navigate.mockRejectedValue(new Error('Route failed to load'));
 
@@ -70,7 +72,8 @@ describe('InvestmentContractingComponent', () => {
         { provide: InvestmentContractingState, useValue: workflow },
         { provide: InvestmentAccessService, useValue: { has: () => false } },
         { provide: InvestmentProductService, useValue: {} },
-        { provide: InvestmentSimulatorService, useValue: {} }
+        { provide: InvestmentSimulatorService, useValue: {} },
+        { provide: InvestmentReferenceStore, useValue: { remember } }
       ]
     });
     TestBed.overrideComponent(InvestmentContractingComponent, { set: { template: '', providers: [] } });
@@ -94,6 +97,8 @@ describe('InvestmentContractingComponent', () => {
       }
     );
     expect(workflow.application()).toBe(draft);
+    // The verified draft becomes discoverable from the FE-04 investment portfolio.
+    expect(remember).toHaveBeenCalledWith(7, draft.applicationId);
     expect(component.requestedApplication()).toBe(draft.applicationId);
     expect(component.step()).toBe(2);
   });
@@ -122,7 +127,8 @@ describe('InvestmentContractingComponent', () => {
           { provide: InvestmentContractingState, useValue: workflow },
           { provide: InvestmentAccessService, useValue: { has: () => false } },
           { provide: InvestmentProductService, useValue: { catalogEntries } },
-          { provide: InvestmentSimulatorService, useValue: {} }
+          { provide: InvestmentSimulatorService, useValue: {} },
+          { provide: InvestmentReferenceStore, useValue: { remember: jest.fn() } }
         ]
       });
       TestBed.overrideComponent(InvestmentContractingComponent, { set: { template: '', providers: [] } });

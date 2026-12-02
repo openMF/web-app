@@ -1,0 +1,219 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@let interest = state.interest();
+@let native = state.nativeAccount();
+
+<section class="servicing-section" aria-labelledby="interest-kinds">
+  <h2 id="interest-kinds">{{ 'Investment.management.interest.kinds' | translate }}</h2>
+  <ul class="servicing-legend">
+    <li>
+      <mifosx-servicing-status code="PROJECTED" />
+      <span>{{ 'Investment.management.interest.projected' | translate }}</span>
+    </li>
+    <li>
+      <mifosx-servicing-status code="POSTED" tone="complete" />
+      <span>{{ 'Investment.management.interest.posted' | translate }}</span>
+    </li>
+    <li>
+      <mifosx-servicing-status code="PAID" tone="partial" />
+      <span>{{ 'Investment.management.interest.paid' | translate }}</span>
+    </li>
+    <li>
+      <mifosx-servicing-status code="CAPITALIZED" tone="neutral" />
+      <span>{{ 'Investment.management.interest.capitalized' | translate }}</span>
+    </li>
+  </ul>
+</section>
+
+<section class="servicing-section" aria-labelledby="interest-native-totals">
+  <h2 id="interest-native-totals">{{ 'Investment.management.interest.nativeTotals' | translate }}</h2>
+  <mifosx-servicing-evidence-state
+    [loading]="interest.loading"
+    [error]="interest.error"
+    [denied]="interest.denied"
+    permission="READ_INVESTMENT_INTEREST"
+    (retry)="state.refresh()"
+  />
+  @if (interest.value) {
+    @if (native; as account) {
+      <dl class="servicing-figures">
+        <div>
+          <dt>{{ 'Investment.management.fields.interestPostedToDate' | translate }}</dt>
+          <dd>
+            {{ account.interestPostedToDate | servicingMoney: account.currency }}
+            <span class="figure-note">{{ 'Investment.management.interest.nativeReported' | translate }}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.withholdingPostedToDate' | translate }}</dt>
+          <dd>
+            {{ account.withholdingPostedToDate | servicingMoney: account.currency }}
+            <span class="figure-note">{{ 'Investment.management.interest.nativeReported' | translate }}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.withholdTax' | translate }}</dt>
+          <dd>{{ account.withholdTax | investmentCode }}</dd>
+        </div>
+      </dl>
+    } @else {
+      <p class="servicing-notice" role="status">{{ 'Investment.management.overview.noNative' | translate }}</p>
+    }
+  }
+</section>
+
+<section class="servicing-section" aria-labelledby="interest-postings">
+  <h2 id="interest-postings">{{ 'Investment.management.interest.postings' | translate }}</h2>
+  <p>{{ 'Investment.management.interest.postingsHint' | translate }}</p>
+  @if (!canAudit) {
+    <mifosx-servicing-evidence-state [denied]="true" permission="READ_INVESTMENT_INTEREST_AUDIT" />
+  } @else {
+    @if (postings.rows().length) {
+      <div
+        class="investment-scroll"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="'Investment.management.interest.postings' | translate"
+      >
+        <table class="investment-matrix servicing-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'Investment.management.fields.nativeTransaction' | translate }}</th>
+              <th scope="col">{{ 'labels.inputs.Date' | translate }}</th>
+              <th scope="col">{{ 'labels.inputs.Type' | translate }}</th>
+              <th scope="col" class="numeric">{{ 'labels.inputs.Amount' | translate }}</th>
+              <th scope="col">{{ 'labels.inputs.Status' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of postings.rows(); track row.id) {
+              <tr>
+                <th scope="row">#{{ row.id }}</th>
+                <td>{{ row.date }}</td>
+                <td>{{ row.type | servicingCode }}</td>
+                <td class="numeric">{{ row.amount | servicingMoney: currency() }}</td>
+                <td>
+                  <mifosx-servicing-status [code]="stateOf(row)" />
+                  @if (row.originalTransactionId) {
+                    <span class="servicing-code">
+                      {{ 'Investment.management.interest.reverses' | translate: { id: row.originalTransactionId } }}
+                    </span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (postings.loaded() && !postings.error()) {
+      <p>{{ 'Investment.management.interest.noPostings' | translate }}</p>
+    }
+    <mifosx-servicing-evidence-state
+      [loading]="postings.loading()"
+      [error]="postings.error()"
+      (retry)="postings.next()"
+    />
+    @if (postings.more()) {
+      <button mat-button type="button" [disabled]="postings.loading()" (click)="postings.next()">
+        {{ 'Investment.management.loadMore' | translate }}
+      </button>
+    }
+  }
+</section>
+
+<section class="servicing-section" aria-labelledby="interest-payouts">
+  <h2 id="interest-payouts">{{ 'Investment.management.interest.payouts' | translate }}</h2>
+  <p class="servicing-notice" data-tone="partial" role="note">
+    {{ 'Investment.management.interest.payoutsHint' | translate }}
+  </p>
+  @if (!canAudit) {
+    <mifosx-servicing-evidence-state [denied]="true" permission="READ_INVESTMENT_INTEREST_AUDIT" />
+  } @else {
+    @if (payouts.rows().length) {
+      <div
+        class="investment-scroll"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="'Investment.management.interest.payouts' | translate"
+      >
+        <table class="investment-matrix servicing-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'Investment.management.fields.transfer' | translate }}</th>
+              <th scope="col">{{ 'labels.inputs.Date' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.fields.sourceTransaction' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.fields.destinationTransaction' | translate }}</th>
+              <th scope="col" class="numeric">{{ 'labels.inputs.Amount' | translate }}</th>
+              <th scope="col">{{ 'labels.inputs.Status' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of payouts.rows(); track row.id) {
+              <tr>
+                <th scope="row">#{{ row.id }}</th>
+                <td>{{ row.date }}</td>
+                <td>#{{ row.sourceTransactionId }}</td>
+                <td>#{{ row.destinationTransactionId }}</td>
+                <td class="numeric">{{ row.amount | servicingMoney: currency() }}</td>
+                <td><mifosx-servicing-status [code]="row.effective ? 'EFFECTIVE' : 'REVERSED'" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (payouts.loaded() && !payouts.error()) {
+      <p>{{ 'Investment.management.interest.noPayouts' | translate }}</p>
+    }
+    <mifosx-servicing-evidence-state [loading]="payouts.loading()" [error]="payouts.error()" (retry)="payouts.next()" />
+    @if (payouts.more()) {
+      <button mat-button type="button" [disabled]="payouts.loading()" (click)="payouts.next()">
+        {{ 'Investment.management.loadMore' | translate }}
+      </button>
+    }
+  }
+</section>
+
+<section class="servicing-section" aria-labelledby="interest-capitalization">
+  <h2 id="interest-capitalization">{{ 'Investment.management.interest.capitalization' | translate }}</h2>
+  <dl class="investment-metadata">
+    <div>
+      <dt>{{ 'Investment.contracting.fields.capitalizationEnabled' | translate }}</dt>
+      <dd>{{ application().request.capitalizationEnabled | investmentCode }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.contracting.fields.interestPayoutMode' | translate }}</dt>
+      <dd>{{ application().request.interestPayoutMode | investmentCode }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.management.capabilities.capitalizationSupported' | translate }}</dt>
+      <dd>
+        @let supported = capitalizationSupported();
+        @if (supported === null) {
+          @if (interest.loading || interest.error || interest.denied) {
+            <mifosx-servicing-evidence-state
+              [loading]="interest.loading"
+              [error]="interest.error"
+              [denied]="interest.denied"
+              permission="READ_INVESTMENT_INTEREST"
+              (retry)="state.refresh()"
+            />
+          } @else {
+            {{ 'Investment.management.notAvailable' | translate }}
+          }
+        } @else {
+          <mifosx-servicing-status
+            [code]="supported ? 'SUPPORTED' : 'UNSUPPORTED'"
+            [tone]="supported ? 'complete' : 'blocked'"
+          />
+        }
+      </dd>
+    </div>
+  </dl>
+  <p>{{ 'Investment.management.interest.capitalizationHint' | translate }}</p>
+</section>

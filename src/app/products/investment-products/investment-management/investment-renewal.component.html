@@ -1,0 +1,339 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@let renewal = state.renewal();
+@let app = application();
+@let clientId = state.clientId();
+
+<mifosx-servicing-evidence-state
+  [loading]="renewal.loading"
+  [error]="renewal.error"
+  [denied]="renewal.denied"
+  permission="READ_INVESTMENT_RENEWAL"
+  (retry)="state.refresh()"
+/>
+
+<dl class="servicing-figures">
+  <div>
+    <dt>{{ 'Investment.contracting.fields.automaticReinvestment' | translate }}</dt>
+    <dd>
+      <mifosx-servicing-status
+        [code]="app.request.automaticReinvestment ? 'ENABLED' : 'DISABLED'"
+        [tone]="app.request.automaticReinvestment ? 'complete' : 'neutral'"
+      />
+      <span class="figure-note">
+        {{ 'Investment.management.renewalRequested' | translate: { count: app.request.requestedReinvestmentCount } }}
+      </span>
+    </dd>
+  </div>
+  @if (renewal.value; as assessment) {
+    <div>
+      <dt>{{ 'Investment.management.renewal.mode' | translate }}</dt>
+      <dd><mifosx-servicing-status [code]="assessment.mode" /></dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.management.renewal.currentCycle' | translate }}</dt>
+      <dd>{{ assessment.currentCycle ?? ('Investment.management.notVerified' | translate) }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.management.renewal.limits' | translate }}</dt>
+      <dd>
+        @if (assessment.maximumRenewals !== null && assessment.remainingRenewals !== null) {
+          {{
+            'Investment.management.renewalRemaining'
+              | translate: { remaining: assessment.remainingRenewals, maximum: assessment.maximumRenewals }
+          }}
+        } @else {
+          {{ 'Investment.management.notVerified' | translate }}
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.management.renewal.nextDate' | translate }}</dt>
+      <dd>
+        {{ assessment.nextRenewalDate ?? ('Investment.management.notAvailable' | translate) }}
+        <span class="figure-note"><mifosx-servicing-status [code]="assessment.dueStatus" /></span>
+      </dd>
+    </div>
+  }
+</dl>
+
+@if (renewal.value; as assessment) {
+  <section class="servicing-section" aria-labelledby="renewal-rate">
+    <h2 id="renewal-rate">{{ 'Investment.management.renewal.ratePreview' | translate }}</h2>
+    <p class="servicing-notice" data-tone="partial" role="note">
+      {{ 'Investment.management.renewal.ratePreviewHint' | translate }}
+    </p>
+    @if (assessment.ratePreview; as rate) {
+      <dl class="investment-metadata">
+        <div>
+          <dt>{{ 'Investment.management.renewal.previewRate' | translate }}</dt>
+          <dd>{{ rate.annualRatePercent | servicingMoney: '%' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.rateVersion' | translate }}</dt>
+          <dd>{{ rate.rateVersion }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.policyRevision' | translate }}</dt>
+          <dd>{{ rate.policyRevision }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.renewal.principalBasis' | translate }}</dt>
+          <dd>{{ rate.principal | servicingMoney: currency() }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.effectiveInstant' | translate }}</dt>
+          <dd>{{ rate.effectiveInstant }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.renewal.evaluatedAt' | translate }}</dt>
+          <dd>{{ rate.evaluatedAt }}</dd>
+        </div>
+        @if (rate.amountBand; as band) {
+          <div>
+            <dt>{{ 'Investment.management.renewal.amountBand' | translate }}</dt>
+            <dd>
+              {{ band.lower | servicingMoney: currency() }} –
+              {{ band.upper ? (band.upper | servicingMoney: currency()) : ('Investment.unbounded' | translate) }}
+            </dd>
+          </div>
+        }
+        @if (rate.termBand; as band) {
+          <div>
+            <dt>{{ 'Investment.management.renewal.termBand' | translate }}</dt>
+            <dd>
+              {{ band.minimumDays }}–{{ 'Investment.management.termDays' | translate: { days: band.maximumDays } }}
+            </dd>
+          </div>
+        }
+      </dl>
+    } @else {
+      <p>{{ 'Investment.management.renewal.noPreview' | translate }}</p>
+    }
+    <dl class="investment-metadata">
+      <div>
+        <dt>{{ 'Investment.management.renewal.currentRateVersion' | translate }}</dt>
+        <dd>{{ assessment.currentRateVersion ?? ('Investment.management.notAvailable' | translate) }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.renewal.penaltyFree' | translate }}</dt>
+        <dd>{{ assessment.penaltyFreeNonRenewalConfigured | investmentCode }}</dd>
+      </div>
+    </dl>
+  </section>
+
+  @if (assessment.lineage; as cycle) {
+    <section class="servicing-section" aria-labelledby="renewal-lineage">
+      <h2 id="renewal-lineage">{{ 'Investment.management.renewal.lineage' | translate }}</h2>
+      <dl class="investment-metadata">
+        <div>
+          <dt>{{ 'Investment.management.renewal.cycle' | translate }}</dt>
+          <dd>{{ cycle.number }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.nativeAccount' | translate }}</dt>
+          <dd>
+            <a [routerLink]="['/clients', clientId, 'fixed-deposits-accounts', cycle.nativeAccountId]">
+              #{{ cycle.nativeAccountId }}
+            </a>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.renewal.previousAccount' | translate }}</dt>
+          <dd>
+            @if (cycle.previousNativeAccountId) {
+              <a [routerLink]="['/clients', clientId, 'fixed-deposits-accounts', cycle.previousNativeAccountId]">
+                #{{ cycle.previousNativeAccountId }}
+              </a>
+            } @else {
+              {{ 'Investment.management.notAvailable' | translate }}
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.renewal.agreedPrincipal' | translate }}</dt>
+          <dd>{{ cycle.agreedPrincipal | servicingMoney: currency() }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.renewal.expectedMaturity' | translate }}</dt>
+          <dd>{{ cycle.expectedMaturityDate ?? ('Investment.management.notAvailable' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.mainAccount' | translate }}</dt>
+          <dd>#{{ cycle.mainAccountId }}</dd>
+        </div>
+      </dl>
+    </section>
+  }
+}
+
+<section class="servicing-section" aria-labelledby="renewal-preferences">
+  <h2 id="renewal-preferences">{{ 'Investment.management.renewal.preferences' | translate }}</h2>
+  @if (canEditDraft()) {
+    <p>{{ 'Investment.management.renewal.draftEditable' | translate }}</p>
+    <a mat-stroked-button [routerLink]="['/clients', clientId, 'investment-contracting', app.applicationId]">
+      {{ 'Investment.management.renewal.editDraft' | translate }}
+    </a>
+  } @else {
+    <p class="servicing-notice" role="note">{{ 'Investment.management.renewal.readOnly' | translate }}</p>
+  }
+</section>
+
+<section class="servicing-section" aria-labelledby="renewal-actions">
+  <h2 id="renewal-actions">{{ 'Investment.management.renewal.actions' | translate }}</h2>
+  <p>{{ 'Investment.management.renewal.prepareHint' | translate }}</p>
+  <div class="servicing-actions">
+    @if (canManage) {
+      <button mat-flat-button color="primary" type="button" [disabled]="recorder.busy()" (click)="prepare()">
+        {{
+          (recorder.uncertain()
+            ? 'Investment.management.renewal.retryPrepare'
+            : 'Investment.management.renewal.prepare'
+          ) | translate
+        }}
+      </button>
+    }
+    <button mat-stroked-button type="button" disabled aria-describedby="renewal-execute-reason">
+      {{ 'Investment.management.renewal.execute' | translate }}
+    </button>
+  </div>
+  <p id="renewal-execute-reason" class="servicing-code">
+    {{ 'Investment.management.executionUnavailable' | translate }}
+  </p>
+  @if (!canManage) {
+    <mifosx-servicing-evidence-state [denied]="true" permission="MANAGE_INVESTMENT_RENEWAL" />
+  }
+  @if (recorder.error()) {
+    <p class="servicing-notice" data-tone="partial" role="alert">{{ recorder.error() | translate }}</p>
+  }
+  @if (recorder.result(); as recorded) {
+    @let summary = summarize(recorded);
+    <div class="servicing-detail" role="status">
+      <h3>{{ 'Investment.management.renewal.recorded' | translate: { id: recorded.id } }}</h3>
+      <p>
+        {{ 'Investment.management.renewal.mode' | translate }}: <mifosx-servicing-status [code]="summary.outcome" /> ·
+        {{ recorded.recordedAtUtc }}
+      </p>
+      <mifosx-servicing-blockers [blockers]="summary.blockers" />
+    </div>
+  }
+</section>
+
+@if (renewal.value; as assessment) {
+  <mifosx-servicing-blockers [blockers]="assessment.blockers" />
+}
+
+<section class="servicing-section" aria-labelledby="renewal-cycles">
+  <h2 id="renewal-cycles">{{ 'Investment.management.renewal.cycles' | translate }}</h2>
+  @if (!canAudit) {
+    <mifosx-servicing-evidence-state [denied]="true" permission="READ_INVESTMENT_RENEWAL_AUDIT" />
+  } @else {
+    @if (cycles.rows().length) {
+      <div
+        class="investment-scroll"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="'Investment.management.renewal.cycles' | translate"
+      >
+        <table class="investment-matrix servicing-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'Investment.management.renewal.cycle' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.fields.nativeAccount' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.renewal.previousAccount' | translate }}</th>
+              <th scope="col" class="numeric">{{ 'Investment.management.renewal.agreedPrincipal' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.renewal.expectedMaturity' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.fields.rateVersion' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.fields.policyRevision' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.renewal.pricedAt' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of cycles.rows(); track row.number) {
+              <tr>
+                <th scope="row">{{ row.number }}</th>
+                <td>
+                  <a [routerLink]="['/clients', clientId, 'fixed-deposits-accounts', row.nativeAccountId]"
+                    >#{{ row.nativeAccountId }}</a
+                  >
+                </td>
+                <td>{{ row.previousNativeAccountId ? '#' + row.previousNativeAccountId : '—' }}</td>
+                <td class="numeric">{{ row.agreedPrincipal | servicingMoney: currency() }}</td>
+                <td>{{ row.expectedMaturityDate ?? '—' }}</td>
+                <td>{{ row.rateVersion }}</td>
+                <td>{{ row.policyRevision }}</td>
+                <td>{{ row.pricedAtUtc ?? '—' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (cycles.loaded() && !cycles.error()) {
+      <p>{{ 'Investment.management.renewal.noCycles' | translate }}</p>
+    }
+    <mifosx-servicing-evidence-state [loading]="cycles.loading()" [error]="cycles.error()" (retry)="cycles.next()" />
+    @if (cycles.more()) {
+      <button mat-button type="button" [disabled]="cycles.loading()" (click)="cycles.next()">
+        {{ 'Investment.management.loadMore' | translate }}
+      </button>
+    }
+  }
+</section>
+
+<section class="servicing-section" aria-labelledby="renewal-history">
+  <h2 id="renewal-history">{{ 'Investment.management.renewal.history' | translate }}</h2>
+  @if (canAudit) {
+    @if (history.rows().length) {
+      <div
+        class="investment-scroll"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="'Investment.management.renewal.history' | translate"
+      >
+        <table class="investment-matrix servicing-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'Investment.management.fields.observation' | translate }}</th>
+              <th scope="col">{{ 'Investment.recordedAt' | translate }}</th>
+              <th scope="col">{{ 'Investment.actor' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.fields.businessDate' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.renewal.cycle' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.renewal.mode' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.fields.blockerCount' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of history.rows(); track row.id) {
+              @let summary = summarize(row);
+              <tr>
+                <th scope="row">#{{ row.id }} · {{ row.action | servicingCode: 'events' }}</th>
+                <td>{{ row.recordedAtUtc }}</td>
+                <td>{{ row.actorId }}</td>
+                <td>{{ row.businessDate ?? '—' }}</td>
+                <td>{{ row.cycleNumber ?? '—' }}</td>
+                <td><mifosx-servicing-status [code]="summary.outcome" /></td>
+                <td>{{ summary.blockers.length }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (history.loaded() && !history.error()) {
+      <p>{{ 'Investment.management.renewal.noHistory' | translate }}</p>
+    }
+    <mifosx-servicing-evidence-state [loading]="history.loading()" [error]="history.error()" (retry)="history.next()" />
+    @if (history.more()) {
+      <button mat-button type="button" [disabled]="history.loading()" (click)="history.next()">
+        {{ 'Investment.management.loadMore' | translate }}
+      </button>
+    }
+  } @else {
+    <mifosx-servicing-evidence-state [denied]="true" permission="READ_INVESTMENT_RENEWAL_AUDIT" />
+  }
+</section>

@@ -1,0 +1,234 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@let app = application();
+@let interest = state.interest();
+@let native = state.nativeAccount();
+@let clientId = state.clientId();
+
+<dl class="servicing-figures">
+  <div>
+    <dt>{{ 'Investment.management.fields.principal' | translate }}</dt>
+    <dd>
+      {{ app.request.investmentAmount | servicingMoney: app.currencyCode }}
+      <span class="figure-note">{{ 'Investment.management.overview.principalSource' | translate }}</span>
+    </dd>
+  </div>
+  <div>
+    <dt>{{ 'Investment.management.fields.contractualRate' | translate }}</dt>
+    <dd>
+      {{ interest.value?.configuredRate | servicingMoney: '%' }}
+      <span class="figure-note">
+        {{ 'Investment.management.fields.rateVersion' | translate }}
+        {{ interest.value?.rateVersion ?? app.rateVersion ?? ('Investment.management.notAvailable' | translate) }}
+      </span>
+    </dd>
+  </div>
+  <div>
+    <dt>{{ 'Investment.management.fields.term' | translate }}</dt>
+    <dd>
+      {{ 'Investment.management.termDays' | translate: { days: app.request.termDays } }}
+      <span class="figure-note">
+        {{ 'Investment.management.fields.startDate' | translate }} {{ app.request.requestedStartDate }}
+      </span>
+    </dd>
+  </div>
+  <div>
+    <dt>{{ 'Investment.management.fields.maturityDate' | translate }}</dt>
+    <dd>
+      {{ state.maturityDate() ?? ('Investment.management.notVerified' | translate) }}
+      <span class="figure-note">{{ 'Investment.management.overview.maturitySource' | translate }}</span>
+    </dd>
+  </div>
+</dl>
+
+<section class="servicing-section" aria-labelledby="overview-terms">
+  <h2 id="overview-terms">{{ 'Investment.management.overview.terms' | translate }}</h2>
+  <dl class="investment-metadata">
+    <div>
+      <dt>{{ 'Investment.management.columns.reference' | translate }}</dt>
+      <dd>
+        <code>{{ app.applicationId }}</code>
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'labels.inputs.Product' | translate }}</dt>
+      <dd>
+        {{ productName() ?? ('Investment.management.productFallback' | translate: { id: app.request.productId }) }}
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.type' | translate }}</dt>
+      <dd>{{ app.investmentType | investmentCode }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'labels.inputs.Currency' | translate }}</dt>
+      <dd>{{ app.currencyCode }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.management.fields.policyRevision' | translate }}</dt>
+      <dd>{{ app.policyRevision }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.contracting.fields.applicationRevision' | translate }}</dt>
+      <dd>{{ app.revision }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.contracting.fields.interestPayoutMode' | translate }}</dt>
+      <dd>{{ app.request.interestPayoutMode | investmentCode }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.contracting.fields.capitalizationEnabled' | translate }}</dt>
+      <dd>{{ app.request.capitalizationEnabled | investmentCode }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.contracting.fields.automaticReinvestment' | translate }}</dt>
+      <dd>
+        {{ app.request.automaticReinvestment | investmentCode }}
+        @if (app.request.automaticReinvestment) {
+          ·
+          {{ 'Investment.management.renewalRequested' | translate: { count: app.request.requestedReinvestmentCount } }}
+        }
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.management.fields.mainAccount' | translate }}</dt>
+      <dd>
+        <a [routerLink]="['/clients', clientId, 'savings-accounts', app.request.fundingAccountId]">
+          #{{ app.request.fundingAccountId }}
+        </a>
+        @if (lineage(); as cycle) {
+          @if (cycle.mainAccountId !== app.request.fundingAccountId) {
+            <span class="field-issue" role="alert">
+              {{ 'Investment.management.overview.mainAccountChanged' | translate: { id: cycle.mainAccountId } }}
+            </span>
+          }
+        }
+      </dd>
+    </div>
+    @if (app.request.simulationId) {
+      <div>
+        <dt>{{ 'Investment.contracting.fields.simulationId' | translate }}</dt>
+        <dd>
+          <code>{{ app.request.simulationId }}</code>
+        </dd>
+      </div>
+    }
+    <div>
+      <dt>{{ 'Investment.management.fields.createdAt' | translate }}</dt>
+      <dd>{{ app.createdAtUtc }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.management.fields.updatedAt' | translate }}</dt>
+      <dd>{{ app.updatedAtUtc }}</dd>
+    </div>
+  </dl>
+</section>
+
+<section class="servicing-section" aria-labelledby="overview-native">
+  <h2 id="overview-native">{{ 'Investment.management.overview.native' | translate }}</h2>
+  <mifosx-servicing-evidence-state
+    [loading]="interest.loading"
+    [error]="interest.error"
+    [denied]="interest.denied"
+    permission="READ_INVESTMENT_INTEREST"
+    (retry)="state.refresh()"
+  />
+  @if (interest.value) {
+    @if (native; as account) {
+      <dl class="investment-metadata">
+        <div>
+          <dt>{{ 'Investment.management.fields.nativeAccount' | translate }}</dt>
+          <dd>
+            <a [routerLink]="['/clients', clientId, 'fixed-deposits-accounts', account.id]">#{{ account.id }}</a>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.nativeStatus' | translate }}</dt>
+          <dd><mifosx-servicing-status [code]="account.status" /></dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.activationDate' | translate }}</dt>
+          <dd>{{ account.activationDate ?? ('Investment.management.notAvailable' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.interestStartDate' | translate }}</dt>
+          <dd>{{ account.interestStartDate ?? ('Investment.management.notAvailable' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.maturityDate' | translate }}</dt>
+          <dd>{{ account.maturityDate ?? ('Investment.management.notAvailable' | translate) }}</dd>
+        </div>
+        @if (account.closedDate) {
+          <div>
+            <dt>{{ 'Investment.management.fields.closedDate' | translate }}</dt>
+            <dd>{{ account.closedDate }}</dd>
+          </div>
+        }
+        <div>
+          <dt>{{ 'Investment.management.fields.nativePrincipal' | translate }}</dt>
+          <dd>{{ account.principal | servicingMoney: account.currency }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.nominalRate' | translate }}</dt>
+          <dd>
+            {{ account.nominalRate | servicingMoney: '%' }}
+            · {{ 'Investment.management.fields.rateOverride' | translate }}:
+            {{ account.rateChartOverridden | investmentCode }}
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.nativeTerm' | translate }}</dt>
+          <dd>{{ account.term }} {{ 'Investment.management.termUnits.' + account.termUnit | translate }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.closureInstruction' | translate }}</dt>
+          <dd>{{ account.closureInstruction | servicingCode }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.initialFunding' | translate }}</dt>
+          <dd>
+            <mifosx-servicing-status
+              [code]="account.initialFundingObserved ? 'OBSERVED' : 'UNVERIFIED'"
+              [tone]="account.initialFundingObserved ? 'complete' : 'blocked'"
+            />
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.withholdTax' | translate }}</dt>
+          <dd>{{ account.withholdTax | investmentCode }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.interestPostedToDate' | translate }}</dt>
+          <dd>{{ account.interestPostedToDate | servicingMoney: account.currency }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.withholdingPostedToDate' | translate }}</dt>
+          <dd>{{ account.withholdingPostedToDate | servicingMoney: account.currency }}</dd>
+        </div>
+      </dl>
+    } @else {
+      <p class="servicing-notice" role="status">{{ 'Investment.management.overview.noNative' | translate }}</p>
+    }
+
+    <h3>{{ 'Investment.management.overview.capabilities' | translate }}</h3>
+    <ul class="servicing-legend">
+      @for (capability of capabilities(); track capability.key) {
+        <li>
+          <span>{{ 'Investment.management.capabilities.' + capability.key | translate }}</span>
+          <mifosx-servicing-status
+            [code]="capability.supported ? 'SUPPORTED' : 'UNSUPPORTED'"
+            [tone]="capability.supported ? 'complete' : 'blocked'"
+          />
+        </li>
+      }
+    </ul>
+  }
+</section>
+
+<mifosx-servicing-blockers [blockers]="state.blockers()" />

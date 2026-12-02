@@ -1,0 +1,120 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="account">
+  <header class="page-heading">
+    <div class="heading-text">
+      <h1>
+        {{ 'Investment.management.account.title' | translate }}
+        @if (application(); as app) {
+          · {{ app.investmentType | investmentCode }}
+        }
+      </h1>
+      @if (customer(); as client) {
+        <p class="customer-context">
+          {{ 'Investment.contracting.customerContext' | translate: { displayName: client.displayName, id: client.id } }}
+        </p>
+      }
+      @if (state.applicationId(); as reference) {
+        <p class="customer-context">
+          {{ 'Investment.management.columns.reference' | translate }}: <code>{{ reference }}</code>
+        </p>
+      }
+    </div>
+    @if (customer(); as client) {
+      <div class="servicing-actions">
+        <a mat-stroked-button [routerLink]="['/clients', client.id, 'investments']">
+          {{ 'Investment.management.account.backToPortfolio' | translate }}
+        </a>
+        <button
+          mat-stroked-button
+          type="button"
+          [disabled]="state.application().loading || !application()"
+          (click)="state.refresh()"
+        >
+          {{ 'labels.buttons.Refresh' | translate }}
+        </button>
+      </div>
+    }
+  </header>
+
+  @if (routeError()) {
+    <p class="servicing-notice" data-tone="partial" role="alert">{{ routeError() | translate }}</p>
+  } @else {
+    @let app = state.application();
+    @if (app.denied) {
+      <p class="servicing-notice" data-tone="partial" role="alert">{{ 'Investment.forbidden' | translate }}</p>
+    } @else if (app.loading) {
+      <div class="investment-loading" role="status">
+        <mat-spinner diameter="32" />{{ 'Investment.management.account.verifying' | translate }}
+      </div>
+    } @else if (app.error) {
+      <p class="servicing-notice" data-tone="partial" role="alert">{{ app.error | translate }}</p>
+      <button mat-stroked-button type="button" (click)="state.refresh()">
+        {{ 'labels.buttons.Retry' | translate }}
+      </button>
+    } @else if (application(); as verified) {
+      <dl class="status-strip" [attr.aria-label]="'Investment.management.account.statuses' | translate">
+        <div>
+          <dt>{{ 'Investment.management.fields.applicationStatus' | translate }}</dt>
+          <dd><mifosx-servicing-status [code]="verified.applicationStatus" /></dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.fundingStatus' | translate }}</dt>
+          <dd><mifosx-servicing-status [code]="verified.fundingStatus" /></dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.nativeStatus' | translate }}</dt>
+          <dd><mifosx-servicing-status [code]="nativeStatus()" /></dd>
+        </div>
+      </dl>
+
+      <p class="servicing-notice" role="note">{{ 'Investment.management.account.readOnly' | translate }}</p>
+
+      <mat-tab-group
+        class="account-tabs"
+        [selectedIndex]="selectedIndex()"
+        (selectedTabChange)="selectTab($event)"
+        mat-stretch-tabs="false"
+        [attr.aria-label]="'Investment.management.account.sections' | translate"
+      >
+        @for (tab of tabs; track tab) {
+          <mat-tab [label]="'Investment.management.tabs.' + tab | translate">
+            <ng-template matTabContent>
+              <div class="tab-body">
+                @switch (tab) {
+                  @case ('overview') {
+                    <mifosx-investment-account-overview />
+                  }
+                  @case ('schedule') {
+                    <mifosx-investment-interest-schedule />
+                  }
+                  @case ('interest') {
+                    <mifosx-investment-interest-history />
+                  }
+                  @case ('reinvestment') {
+                    <mifosx-investment-renewal />
+                  }
+                  @case ('maturity') {
+                    <mifosx-investment-maturity />
+                  }
+                  @case ('transactions') {
+                    <mifosx-investment-transactions />
+                  }
+                  @case ('audit') {
+                    <mifosx-investment-audit />
+                  }
+                }
+              </div>
+            </ng-template>
+          </mat-tab>
+        }
+      </mat-tab-group>
+    }
+  }
+</div>

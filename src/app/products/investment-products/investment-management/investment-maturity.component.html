@@ -1,0 +1,270 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@let result = preview();
+@let status = result.value?.status ?? state.maturity().value;
+@let clientId = state.clientId();
+
+<mifosx-servicing-evidence-state
+  [loading]="result.loading"
+  [error]="result.error"
+  [denied]="result.denied"
+  permission="READ_INVESTMENT_MATURITY"
+  (retry)="retryPreview()"
+/>
+
+@if (status) {
+  <section class="servicing-section" aria-labelledby="maturity-status">
+    <h2 id="maturity-status">{{ 'Investment.management.maturity.status' | translate }}</h2>
+    <dl class="servicing-figures">
+      <div>
+        <dt>{{ 'Investment.management.maturity.nativeDate' | translate }}</dt>
+        <dd>
+          {{ status.nativeMaturityDate ?? ('Investment.management.notVerified' | translate) }}
+          <span class="figure-note"><mifosx-servicing-status [code]="status.maturityStatus" /></span>
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.fields.nativeStatus' | translate }}</dt>
+        <dd><mifosx-servicing-status [code]="nativeStatus(status.nativeStatus)" /></dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.maturity.proposedPath' | translate }}</dt>
+        <dd>
+          <mifosx-servicing-status [code]="status.proposedPath" />
+          <span class="figure-note">{{ 'Investment.management.maturity.proposedHint' | translate }}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.maturity.decision' | translate }}</dt>
+        <dd><mifosx-servicing-status [code]="status.decision" /></dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.maturity.closure' | translate }}</dt>
+        <dd><mifosx-servicing-status [code]="status.closureStatus" /></dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.fields.businessDate' | translate }}</dt>
+        <dd>{{ status.businessDate ?? ('Investment.management.notAvailable' | translate) }}</dd>
+      </div>
+    </dl>
+  </section>
+}
+
+@if (result.value; as settlement) {
+  <section class="servicing-section" aria-labelledby="maturity-preview">
+    <h2 id="maturity-preview">{{ 'Investment.management.maturity.preview' | translate }}</h2>
+    <p class="servicing-notice" data-tone="partial" role="note">
+      {{ 'Investment.management.maturity.previewHint' | translate }}
+    </p>
+    <dl class="investment-metadata">
+      <div>
+        <dt>{{ 'Investment.management.maturity.fundedPrincipal' | translate }}</dt>
+        <dd>{{ settlement.observedFundedPrincipal | servicingMoney: settlement.currency }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.maturity.interestPosted' | translate }}</dt>
+        <dd>{{ settlement.observedInterestPosted | servicingMoney: settlement.currency }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.maturity.withholding' | translate }}</dt>
+        <dd>{{ settlement.observedWithholding | servicingMoney: settlement.currency }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.maturity.netInterest' | translate }}</dt>
+        <dd>
+          @if (settlement.netEligibleInterest === null) {
+            {{ 'Investment.management.notVerified' | translate }}
+          } @else {
+            {{ settlement.netEligibleInterest | servicingMoney: settlement.currency }}
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.maturity.netSettlement' | translate }}</dt>
+        <dd>
+          @if (settlement.netSettlementAmount === null) {
+            {{ 'Investment.management.notVerified' | translate }}
+          } @else {
+            {{ settlement.netSettlementAmount | servicingMoney: settlement.currency }}
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.maturity.destination' | translate }}</dt>
+        <dd>
+          @if (settlement.approvedDestinationAccountId) {
+            <a [routerLink]="['/clients', clientId, 'savings-accounts', settlement.approvedDestinationAccountId]">
+              #{{ settlement.approvedDestinationAccountId }}
+            </a>
+          } @else {
+            {{ 'Investment.management.notVerified' | translate }}
+          }
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.maturity.destinationStatus' | translate }}</dt>
+        <dd>{{ settlement.destinationStatus | servicingCode: 'blockers' }}</dd>
+      </div>
+    </dl>
+  </section>
+}
+
+<section class="servicing-section" aria-labelledby="maturity-actions">
+  <h2 id="maturity-actions">{{ 'Investment.management.maturity.actions' | translate }}</h2>
+  <p>{{ 'Investment.management.maturity.reconcileHint' | translate }}</p>
+  <div class="servicing-actions">
+    @if (canReconcile) {
+      <button mat-flat-button color="primary" type="button" [disabled]="recorder.busy()" (click)="reconcile()">
+        {{
+          (recorder.uncertain()
+            ? 'Investment.management.maturity.retryReconcile'
+            : 'Investment.management.maturity.reconcile'
+          ) | translate
+        }}
+      </button>
+    }
+    <button mat-stroked-button type="button" disabled aria-describedby="maturity-execute-reason">
+      {{ 'Investment.management.maturity.execute' | translate }}
+    </button>
+  </div>
+  <p id="maturity-execute-reason" class="servicing-code">
+    {{ 'Investment.management.executionUnavailable' | translate }}
+  </p>
+  @if (!canReconcile) {
+    <mifosx-servicing-evidence-state [denied]="true" permission="RECONCILE_INVESTMENT_SERVICING" />
+  }
+  @if (recorder.error()) {
+    <p class="servicing-notice" data-tone="partial" role="alert">{{ recorder.error() | translate }}</p>
+  }
+  @if (recorder.result(); as recorded) {
+    @let summary = summarize(recorded);
+    <div class="servicing-detail" role="status">
+      <h3>{{ 'Investment.management.maturity.recorded' | translate: { id: recorded.id } }}</h3>
+      <p>
+        {{ 'Investment.management.maturity.evidenceStatus' | translate }}:
+        {{ summary.detail | servicingCode: 'blockers' }} · {{ recorded.recordedAtUtc }}
+      </p>
+      <mifosx-servicing-blockers [blockers]="summary.blockers" />
+    </div>
+  }
+</section>
+
+@if (status) {
+  <mifosx-servicing-blockers [blockers]="status.blockers" />
+}
+
+<section class="servicing-section" aria-labelledby="maturity-transfers">
+  <h2 id="maturity-transfers">{{ 'Investment.management.maturity.transfers' | translate }}</h2>
+  <p class="servicing-notice" data-tone="partial" role="note">
+    {{ 'Investment.management.maturity.transfersHint' | translate }}
+  </p>
+  @if (!canAudit) {
+    <mifosx-servicing-evidence-state [denied]="true" permission="READ_INVESTMENT_SETTLEMENT_AUDIT" />
+  } @else {
+    @if (transfers.rows().length) {
+      <div
+        class="investment-scroll"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="'Investment.management.maturity.transfers' | translate"
+      >
+        <table class="investment-matrix servicing-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'Investment.management.fields.transfer' | translate }}</th>
+              <th scope="col">{{ 'labels.inputs.Date' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.fields.sourceTransaction' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.fields.destinationTransaction' | translate }}</th>
+              <th scope="col" class="numeric">{{ 'labels.inputs.Amount' | translate }}</th>
+              <th scope="col">{{ 'labels.inputs.Status' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of transfers.rows(); track row.id) {
+              <tr>
+                <th scope="row">#{{ row.id }}</th>
+                <td>{{ row.date }}</td>
+                <td>#{{ row.sourceTransactionId }}</td>
+                <td>#{{ row.destinationTransactionId }}</td>
+                <td class="numeric">{{ row.amount | servicingMoney: currency() }}</td>
+                <td>
+                  <mifosx-servicing-status [code]="row.effective ? 'CANDIDATE' : 'REVERSED'" />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (transfers.loaded() && !transfers.error()) {
+      <p>{{ 'Investment.management.maturity.noTransfers' | translate }}</p>
+    }
+    <mifosx-servicing-evidence-state
+      [loading]="transfers.loading()"
+      [error]="transfers.error()"
+      (retry)="transfers.next()"
+    />
+    @if (transfers.more()) {
+      <button mat-button type="button" [disabled]="transfers.loading()" (click)="transfers.next()">
+        {{ 'Investment.management.loadMore' | translate }}
+      </button>
+    }
+  }
+</section>
+
+<section class="servicing-section" aria-labelledby="maturity-history">
+  <h2 id="maturity-history">{{ 'Investment.management.maturity.history' | translate }}</h2>
+  @if (canAudit) {
+    @if (history.rows().length) {
+      <div
+        class="investment-scroll"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="'Investment.management.maturity.history' | translate"
+      >
+        <table class="investment-matrix servicing-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'Investment.management.fields.observation' | translate }}</th>
+              <th scope="col">{{ 'Investment.recordedAt' | translate }}</th>
+              <th scope="col">{{ 'Investment.actor' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.fields.businessDate' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.maturity.proposedPath' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.maturity.evidenceStatus' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.fields.blockerCount' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of history.rows(); track row.id) {
+              @let summary = summarize(row);
+              <tr>
+                <th scope="row">#{{ row.id }} · {{ row.action | servicingCode: 'events' }}</th>
+                <td>{{ row.recordedAtUtc }}</td>
+                <td>{{ row.actorId }}</td>
+                <td>{{ row.businessDate ?? '—' }}</td>
+                <td><mifosx-servicing-status [code]="summary.outcome" /></td>
+                <td>{{ summary.detail | servicingCode: 'blockers' }}</td>
+                <td>{{ summary.blockers.length }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else if (history.loaded() && !history.error()) {
+      <p>{{ 'Investment.management.maturity.noHistory' | translate }}</p>
+    }
+    <mifosx-servicing-evidence-state [loading]="history.loading()" [error]="history.error()" (retry)="history.next()" />
+    @if (history.more()) {
+      <button mat-button type="button" [disabled]="history.loading()" (click)="history.next()">
+        {{ 'Investment.management.loadMore' | translate }}
+      </button>
+    }
+  } @else {
+    <mifosx-servicing-evidence-state [denied]="true" permission="READ_INVESTMENT_SETTLEMENT_AUDIT" />
+  }
+</section>
