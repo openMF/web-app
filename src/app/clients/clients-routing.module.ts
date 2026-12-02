@@ -38,6 +38,7 @@ import { EditClientComponent } from './edit-client/edit-client.component';
 import { CreateClientComponent } from './create-client/create-client.component';
 
 /** Custom Resolvers */
+import { investmentUnsavedGuard } from '../products/investment-products/investment-access.service';
 import { ClientViewResolver } from './common-resolvers/client-view.resolver';
 import { ClientAccountsResolver } from './common-resolvers/client-accounts.resolver';
 import { ClientAddressResolver } from './common-resolvers/client-address.resolver';
@@ -261,6 +262,22 @@ const routes: Routes = [
             clientViewData: ClientViewResolver
           },
           children: [
+            ...[
+              'investment-contracting',
+              'investment-contracting/:applicationId'
+            ].map((path) => ({
+              path,
+              canDeactivate: [investmentUnsavedGuard],
+              loadComponent: () =>
+                import('../products/investment-products/investment-contracting/investment-contracting.component').then(
+                  (m) => m.InvestmentContractingComponent
+                ),
+              data: {
+                title: 'Investment.contracting.title',
+                breadcrumb: 'Investment.contracting.title',
+                routeParamBreadcrumb: false
+              }
+            })),
             {
               // Customer-scoped simulator: the client comes only from this resolved, backend-authorized route.
               path: 'investment-simulator',

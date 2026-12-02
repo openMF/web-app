@@ -100,7 +100,14 @@ describe('InvestmentSimulatorComponent', () => {
     getSimulationHistory: jest.fn(),
     fundingContext: jest.fn()
   };
-  const access = { has: jest.fn((permission: string) => permissions.has('ALL') || permissions.has(permission)) };
+  const access = {
+    has: jest.fn(
+      (permission: string, includeReadAll = true) =>
+        permissions.has('ALL') ||
+        permissions.has(permission) ||
+        (includeReadAll && permission.startsWith('READ_') && permissions.has('ALL_FUNCTIONS_READ'))
+    )
+  };
 
   function setRoute(clientId: string | null, client: Record<string, unknown> | null) {
     route.snapshot.paramMap = convertToParamMap(clientId == null ? {} : { clientId });
@@ -602,6 +609,27 @@ describe('InvestmentSimulatorComponent', () => {
   });
 
   describe('permissions and history', () => {
+    it.each([
+      'READ_INVESTMENT_PRODUCT_POLICY',
+      'READ_INVESTMENT_SIMULATION',
+      'CREATE_INVESTMENT_SIMULATION'
+    ])('requires explicit %s permission for the contracting handoff', (permission) => {
+      permissions = new Set([
+        'ALL_FUNCTIONS_READ',
+        'READ_INVESTMENT_APPLICATION',
+        'CREATE_INVESTMENT_APPLICATION',
+        'READ_INVESTMENT_PRODUCT_POLICY',
+        'READ_INVESTMENT_SIMULATION',
+        'CREATE_INVESTMENT_SIMULATION'
+      ]);
+      permissions.delete(permission);
+      create();
+      expect(component.canPrepareApplication(simulationResultFixture())).toBe(false);
+
+      permissions.add(permission);
+      expect(component.canPrepareApplication(simulationResultFixture())).toBe(true);
+    });
+
     it('does not call BE-03 without simulation read permission', () => {
       permissions = new Set([
         'READ_FIXEDDEPOSITPRODUCT',

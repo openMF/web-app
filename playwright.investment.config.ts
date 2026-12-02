@@ -10,7 +10,7 @@ import { defineConfig, devices } from '@playwright/test';
 /** Deterministic UI tests use synthetic HTTP fixtures; the live spec opts into local Fineract. */
 export default defineConfig({
   testDir: './playwright/tests',
-  testMatch: /investment-(?:products|simulator)(?:\.live)?\.spec\.ts/,
+  testMatch: /investment-(?:products|simulator|contracting)(?:\.live)?\.spec\.ts/,
   timeout: 60000,
   workers: 1,
   retries: 0,
