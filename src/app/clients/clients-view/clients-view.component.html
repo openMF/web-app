@@ -233,6 +233,12 @@
     }
 
     @if (canViewInvestmentContracting) {
+      <button mat-menu-item [routerLink]="['investments']">
+        <mat-icon matListIcon>
+          <fa-icon icon="briefcase" size="sm"></fa-icon>
+        </mat-icon>
+        <span>{{ 'Investment.management.portfolio.title' | translate }}</span>
+      </button>
       <button mat-menu-item [routerLink]="['investment-contracting']">
         <mat-icon matListIcon>
           <fa-icon icon="file-alt" size="sm"></fa-icon>

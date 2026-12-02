@@ -60,6 +60,7 @@ import { InvestmentBeneficiariesComponent } from './investment-beneficiaries.com
 import { InvestmentContractFactsComponent } from './investment-contract-facts.component';
 import { InvestmentContractReviewComponent } from './investment-contract-review.component';
 import { InvestmentReadinessComponent } from './investment-readiness.component';
+import { InvestmentReferenceStore } from '../investment-management/investment-reference.store';
 import { ApplicationInput, InvestmentApplication } from './investment-contracting.models';
 import { InvestmentContractingState } from './investment-contracting.state';
 import {
@@ -116,6 +117,7 @@ export class InvestmentContractingComponent {
   private readonly dialog = inject(MatDialog);
   private readonly translate = inject(TranslateService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly references = inject(InvestmentReferenceStore);
   private readonly beneficiaries = viewChild(InvestmentBeneficiariesComponent);
   private readonly stepper = viewChild(MatStepper);
 
@@ -614,6 +616,10 @@ export class InvestmentContractingComponent {
   }
 
   private applyApplication(application: InvestmentApplication): void {
+    // A draft verified for this customer becomes discoverable from the FE-04 portfolio.
+    const customer = this.customer();
+    if (customer && application.request.clientId === customer.id)
+      this.references.remember(customer.id, application.applicationId);
     const {
       productId,
       termDays,

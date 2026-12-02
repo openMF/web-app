@@ -1,0 +1,96 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.portfolio {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px 16px;
+
+  h1 {
+    margin: 0;
+  }
+}
+
+.customer-context {
+  margin: 8px 0 0;
+  color: var(--ds-text-2);
+}
+
+.track-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 16px;
+
+  mat-form-field {
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+}
+
+.reference {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.renewal-count {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ds-text-2);
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.field-issue {
+  margin: 4px 0 0;
+  color: var(--mat-sys-error, var(--ds-alert));
+  white-space: normal;
+}
+
+.evidence-note {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--ds-partial);
+  white-space: normal;
+}
+
+.empty {
+  margin-block: 24px;
+  color: var(--ds-text-2);
+}
+
+@media (width <= 599px) {
+  .portfolio {
+    padding: 8px;
+  }
+}
+
+.compact-sort {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+
+  mat-form-field {
+    flex: 1 1 200px;
+    min-width: 0;
+  }
+}

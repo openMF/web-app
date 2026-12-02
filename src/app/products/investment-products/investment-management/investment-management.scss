@@ -1,0 +1,211 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.status-pill {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: var(--ds-radius-lg);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  background: var(--ds-surface-alt);
+  color: var(--ds-text-2);
+  white-space: nowrap;
+
+  &[data-tone='complete'] {
+    background: var(--ds-paid-bg);
+    color: var(--ds-paid);
+  }
+
+  &[data-tone='partial'] {
+    background: var(--ds-partial-bg);
+    color: var(--ds-partial);
+  }
+
+  &[data-tone='blocked'] {
+    background: var(--ds-alert-bg);
+    color: var(--ds-alert);
+  }
+}
+
+.servicing-blockers {
+  margin-block: 16px;
+  padding: 8px 16px;
+  border-inline-start: 4px solid var(--ds-alert);
+  background: var(--ds-alert-bg);
+  color: var(--ds-text-1);
+
+  h3 {
+    margin: 8px 0;
+  }
+
+  ul {
+    margin: 0 0 8px;
+    padding-inline-start: 24px;
+  }
+
+  li {
+    margin-block: 4px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.servicing-code {
+  margin-inline-start: 8px;
+  font-size: 12px;
+  color: var(--ds-text-2);
+}
+
+.servicing-notice {
+  margin-block: 16px;
+  padding: 8px 16px;
+  border-inline-start: 4px solid var(--ds-blue-700);
+  background: var(--ds-blue-20);
+  color: var(--ds-text-1);
+  overflow-wrap: anywhere;
+
+  &[data-tone='partial'] {
+    border-color: var(--ds-partial);
+    background: var(--ds-partial-bg);
+  }
+}
+
+.servicing-figures {
+  display: grid;
+  /* stylelint-disable-next-line unit-allowed-list -- Fractional tracks keep figures responsive. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 16px;
+  margin: 16px 0;
+
+  > div {
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius);
+    background: var(--ds-surface-alt);
+  }
+
+  dt {
+    color: var(--ds-text-2);
+    font-size: 14px;
+  }
+
+  dd {
+    margin: 8px 0 0;
+    font-size: 20px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .figure-note {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--ds-text-2);
+  }
+}
+
+.servicing-actions,
+.servicing-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-block: 16px;
+}
+
+.servicing-toolbar mat-form-field {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.servicing-table {
+  width: 100%;
+
+  th,
+  td {
+    white-space: nowrap;
+  }
+
+  .numeric {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.servicing-section {
+  margin-block: 24px;
+
+  > h2 {
+    margin-bottom: 8px;
+  }
+}
+
+.servicing-legend {
+  display: grid;
+  /* stylelint-disable-next-line unit-allowed-list -- Fractional tracks keep the legend responsive. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 8px 16px;
+  margin: 16px 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+.servicing-detail {
+  margin-block: 16px;
+  padding: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+}
+
+.servicing-cards {
+  display: grid;
+  gap: 16px;
+  margin-block: 16px;
+  padding: 0;
+  list-style: none;
+
+  mat-card {
+    padding: 16px;
+  }
+
+  dl {
+    display: grid;
+    /* stylelint-disable-next-line unit-allowed-list -- Card values take the space left by their labels. */
+    grid-template-columns: auto 1fr;
+    gap: 4px 16px;
+    margin: 8px 0;
+  }
+
+  dt {
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (width <= 599px) {
+  .servicing-figures dd {
+    font-size: 16px;
+  }
+}

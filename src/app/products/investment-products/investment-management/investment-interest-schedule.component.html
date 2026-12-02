@@ -1,0 +1,210 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@let result = schedule();
+<p class="servicing-notice" data-tone="partial" role="note">
+  {{ 'Investment.management.schedule.disclaimer' | translate }}
+</p>
+
+<mifosx-servicing-evidence-state
+  [loading]="result.loading"
+  [error]="result.error"
+  [denied]="result.denied"
+  permission="READ_INVESTMENT_INTEREST"
+  (retry)="reload()"
+/>
+
+@if (result.value; as plan) {
+  <dl class="investment-metadata">
+    <div>
+      <dt>{{ 'Investment.management.schedule.basis' | translate }}</dt>
+      <dd>{{ plan.basis | servicingCode }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.management.schedule.cycle' | translate }}</dt>
+      <dd>{{ plan.projectedCycleNumber }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.contracting.fields.applicationRevision' | translate }}</dt>
+      <dd>{{ plan.applicationRevision }}</dd>
+    </div>
+    @if (plan.convention; as convention) {
+      <div>
+        <dt>{{ 'Investment.management.schedule.calculationVersion' | translate }}</dt>
+        <dd>
+          <code>{{ convention.calculationVersion }}</code>
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.schedule.paymentCalendar' | translate }}</dt>
+        <dd>{{ convention.paymentCalendar }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.schedule.roundingStage' | translate }}</dt>
+        <dd>{{ convention.roundingStage }}</dd>
+      </div>
+    }
+    <div>
+      <dt>{{ 'Investment.management.fields.businessDate' | translate }}</dt>
+      <dd>{{ state.businessDate() ?? ('Investment.management.notAvailable' | translate) }}</dd>
+    </div>
+  </dl>
+
+  <section class="servicing-section" aria-labelledby="schedule-upcoming">
+    <h2 id="schedule-upcoming">{{ 'Investment.management.schedule.upcoming' | translate }}</h2>
+    @let payments = upcoming();
+    @if (payments === null) {
+      @if (businessDateLoading()) {
+        <p role="status">{{ 'Investment.loading' | translate }}</p>
+      } @else {
+        <p class="servicing-notice" data-tone="partial" role="status">
+          {{ 'Investment.management.schedule.upcomingUnavailable' | translate }}
+        </p>
+      }
+    } @else if (payments.length) {
+      <ul class="servicing-legend">
+        @for (period of payments; track period.periodNumber) {
+          <li>
+            <strong>{{ period.expectedPaymentDate }}</strong>
+            <span>
+              {{ 'Investment.management.schedule.projectedAmount' | translate }}:
+              {{ period.projectedGrossInterest | servicingMoney: currency() : digits() }}
+            </span>
+            <mifosx-servicing-status [code]="period.paymentStatus" />
+          </li>
+        }
+      </ul>
+    } @else {
+      <p>{{ 'Investment.management.schedule.noUpcoming' | translate }}</p>
+    }
+  </section>
+
+  <section class="servicing-section" aria-labelledby="schedule-periods">
+    <h2 id="schedule-periods">{{ 'Investment.management.schedule.periods' | translate }}</h2>
+    @if (plan.periods.length) {
+      <div
+        class="investment-scroll"
+        tabindex="0"
+        role="region"
+        [attr.aria-label]="'Investment.management.schedule.periods' | translate"
+      >
+        <table class="investment-matrix servicing-table">
+          <caption class="cdk-visually-hidden">
+            {{
+              'Investment.management.schedule.caption' | translate
+            }}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">{{ 'Investment.management.schedule.start' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.schedule.end' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.schedule.postingDate' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.schedule.paymentDate' | translate }}</th>
+              <th scope="col" class="numeric">{{ 'Investment.management.schedule.openingPrincipal' | translate }}</th>
+              <th scope="col" class="numeric">{{ 'Investment.management.fields.contractualRate' | translate }}</th>
+              <th scope="col" class="numeric">{{ 'Investment.management.schedule.projectedAmount' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.schedule.postingStatus' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.schedule.paymentStatus' | translate }}</th>
+              <th scope="col">{{ 'labels.inputs.Actions' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (period of plan.periods; track period.periodNumber) {
+              <tr [class.selected]="selected() === period.periodNumber">
+                <th scope="row">{{ period.periodNumber }}</th>
+                <td>{{ period.periodStartDate }}</td>
+                <td>{{ period.periodEndDateExclusive }}</td>
+                <td>{{ period.expectedPostingDate }}</td>
+                <td>{{ period.expectedPaymentDate ?? ('Investment.management.notAvailable' | translate) }}</td>
+                <td class="numeric">
+                  @if (period.openingPrincipal) {
+                    {{ period.openingPrincipal | servicingMoney: currency() : digits() }}
+                  }
+                </td>
+                <td class="numeric">{{ period.annualRatePercent | servicingMoney: '%' }}</td>
+                <td class="numeric">{{ period.projectedGrossInterest | servicingMoney: currency() : digits() }}</td>
+                <td><mifosx-servicing-status [code]="period.postingStatus" /></td>
+                <td><mifosx-servicing-status [code]="period.paymentStatus" /></td>
+                <td>
+                  <button
+                    mat-button
+                    type="button"
+                    (click)="showPeriod(period.periodNumber)"
+                    [attr.aria-label]="
+                      'Investment.management.schedule.viewPeriod' | translate: { period: period.periodNumber }
+                    "
+                  >
+                    {{ 'Investment.management.view' | translate }}
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p>{{ 'Investment.management.schedule.empty' | translate }}</p>
+    }
+  </section>
+
+  @if (selected() !== null) {
+    @let detail = period();
+    <section class="servicing-detail" aria-labelledby="schedule-period-detail" aria-live="polite">
+      <h3 id="schedule-period-detail">
+        {{ 'Investment.management.schedule.viewPeriod' | translate: { period: selected() } }}
+      </h3>
+      <mifosx-servicing-evidence-state
+        [loading]="detail.loading"
+        [error]="detail.error"
+        (retry)="showPeriod(selected()!)"
+      />
+      @if (detail.value; as item) {
+        <dl class="investment-metadata">
+          <div>
+            <dt>{{ 'Investment.management.schedule.start' | translate }}</dt>
+            <dd>{{ item.periodStartDate }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'Investment.management.schedule.end' | translate }}</dt>
+            <dd>{{ item.periodEndDateExclusive }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'Investment.management.schedule.postingDate' | translate }}</dt>
+            <dd>{{ item.expectedPostingDate }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'Investment.management.schedule.paymentDate' | translate }}</dt>
+            <dd>{{ item.expectedPaymentDate ?? ('Investment.management.notAvailable' | translate) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'Investment.management.schedule.projectedAmount' | translate }}</dt>
+            <dd>{{ item.projectedGrossInterest | servicingMoney: currency() : digits() }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'Investment.management.fields.contractualRate' | translate }}</dt>
+            <dd>{{ item.annualRatePercent | servicingMoney: '%' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'Investment.management.fields.rateVersion' | translate }}</dt>
+            <dd>{{ item.rateVersion ?? ('Investment.management.notAvailable' | translate) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'Investment.management.schedule.calculationVersion' | translate }}</dt>
+            <dd>
+              <code>{{ item.calculationVersion }}</code>
+            </dd>
+          </div>
+        </dl>
+      }
+      <button mat-button type="button" (click)="closePeriod()">{{ 'Investment.management.close' | translate }}</button>
+    </section>
+  }
+
+  <mifosx-servicing-blockers [blockers]="plan.blockers" />
+}

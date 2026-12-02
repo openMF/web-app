@@ -1,0 +1,130 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<p class="servicing-notice" role="note">{{ 'Investment.management.transactions.hint' | translate }}</p>
+
+@if (!canReadInterest) {
+  <mifosx-servicing-evidence-state [denied]="true" permission="READ_INVESTMENT_INTEREST_AUDIT" />
+}
+@if (!canReadSettlement) {
+  <mifosx-servicing-evidence-state [denied]="true" permission="READ_INVESTMENT_SETTLEMENT_AUDIT" />
+}
+
+@if (canReadInterest || canReadSettlement) {
+  <form class="servicing-toolbar" [formGroup]="filters" role="search">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'Investment.management.transactions.search' | translate }}</mat-label>
+      <input matInput formControlName="search" autocomplete="off" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'labels.inputs.Type' | translate }}</mat-label>
+      <mat-select formControlName="category">
+        <mat-option value="">{{ 'Investment.management.all' | translate }}</mat-option>
+        @for (category of categories; track category) {
+          <mat-option [value]="category">{{ category | servicingCode }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'labels.inputs.Status' | translate }}</mat-label>
+      <mat-select formControlName="state">
+        <mat-option value="">{{ 'Investment.management.all' | translate }}</mat-option>
+        @for (option of states; track option) {
+          <mat-option [value]="option">{{ option | servicingCode }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </form>
+
+  @for (error of errors(); track error) {
+    <mifosx-servicing-evidence-state [error]="error" (retry)="loadMore()" />
+  }
+
+  @if (filtered().length) {
+    <div
+      class="investment-scroll"
+      tabindex="0"
+      role="region"
+      [attr.aria-label]="'Investment.management.tabs.transactions' | translate"
+    >
+      <table
+        mat-table
+        class="servicing-table"
+        [dataSource]="page()"
+        matSort
+        [matSortActive]="sort().active"
+        [matSortDirection]="sort().direction"
+        (matSortChange)="onSort($event)"
+      >
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Date' | translate }}</th>
+          <td mat-cell *matCellDef="let row">{{ row.date }}</td>
+        </ng-container>
+        <ng-container matColumnDef="category">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Type' | translate }}</th>
+          <td mat-cell *matCellDef="let row">{{ row.category | servicingCode }}</td>
+        </ng-container>
+        <ng-container matColumnDef="reference">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            {{ 'Investment.management.transactions.reference' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row">
+            #{{ row.reference }}
+            @if (row.legs) {
+              <span class="servicing-code">
+                {{
+                  'Investment.management.transactions.legs'
+                    | translate: { source: row.legs.source, destination: row.legs.destination }
+                }}
+              </span>
+            }
+            @if (row.original) {
+              <span class="servicing-code">
+                {{ 'Investment.management.interest.reverses' | translate: { id: row.original } }}
+              </span>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="amount">
+          <th mat-header-cell *matHeaderCellDef mat-sort-header class="numeric">
+            {{ 'labels.inputs.Amount' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row" class="numeric">{{ row.amount | servicingMoney: currency() }}</td>
+        </ng-container>
+        <ng-container matColumnDef="state">
+          <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Status' | translate }}</th>
+          <td mat-cell *matCellDef="let row"><mifosx-servicing-status [code]="row.state" /></td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    </div>
+    <mat-paginator
+      [length]="filtered().length"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[10, 25, 50]"
+      (page)="onPage($event)"
+      [attr.aria-label]="'Investment.management.transactions.pagination' | translate"
+    />
+  } @else if (!loading() && !errors().length) {
+    <p>
+      {{
+        (rows().length ? 'Investment.management.transactions.noMatches' : 'Investment.management.transactions.empty')
+          | translate
+      }}
+    </p>
+  }
+
+  <mifosx-servicing-evidence-state [loading]="loading()" />
+  @if (more()) {
+    <button mat-stroked-button type="button" [disabled]="loading()" (click)="loadMore()">
+      {{ 'Investment.management.loadMore' | translate }}
+    </button>
+  }
+}

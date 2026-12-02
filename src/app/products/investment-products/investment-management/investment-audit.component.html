@@ -1,0 +1,162 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<p class="servicing-notice" role="note">{{ 'Investment.management.audit.hint' | translate }}</p>
+
+@for (source of denied; track source.source) {
+  <mifosx-servicing-evidence-state [denied]="true" [permission]="source.backend" />
+}
+
+@if (allowed.length) {
+  <form class="servicing-toolbar" [formGroup]="filters" role="search">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'Investment.management.audit.search' | translate }}</mat-label>
+      <input matInput formControlName="search" autocomplete="off" />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'Investment.management.audit.source' | translate }}</mat-label>
+      <mat-select formControlName="source">
+        <mat-option value="">{{ 'Investment.management.all' | translate }}</mat-option>
+        @for (source of allowed; track source.source) {
+          <mat-option [value]="source.source">
+            {{ 'Investment.management.audit.sources.' + source.source | translate }}
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </form>
+
+  @for (error of errors(); track error) {
+    <mifosx-servicing-evidence-state [error]="error" (retry)="loadMore()" />
+  }
+
+  @if (filtered().length) {
+    <div
+      class="investment-scroll"
+      tabindex="0"
+      role="region"
+      [attr.aria-label]="'Investment.management.tabs.audit' | translate"
+    >
+      <table mat-table class="servicing-table" [dataSource]="page()">
+        <ng-container matColumnDef="recordedAt">
+          <th mat-header-cell *matHeaderCellDef>{{ 'Investment.recordedAt' | translate }}</th>
+          <td mat-cell *matCellDef="let row">{{ row.recordedAt }}</td>
+        </ng-container>
+        <ng-container matColumnDef="source">
+          <th mat-header-cell *matHeaderCellDef>{{ 'Investment.management.audit.source' | translate }}</th>
+          <td mat-cell *matCellDef="let row">{{ 'Investment.management.audit.sources.' + row.source | translate }}</td>
+        </ng-container>
+        <ng-container matColumnDef="event">
+          <th mat-header-cell *matHeaderCellDef>{{ 'Investment.management.audit.event' | translate }}</th>
+          <td mat-cell *matCellDef="let row">{{ row.event | servicingCode: 'events' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="actor">
+          <th mat-header-cell *matHeaderCellDef>{{ 'Investment.actor' | translate }}</th>
+          <td mat-cell *matCellDef="let row">{{ row.actor }}</td>
+        </ng-container>
+        <ng-container matColumnDef="revision">
+          <th mat-header-cell *matHeaderCellDef>
+            {{ 'Investment.contracting.fields.applicationRevision' | translate }}
+          </th>
+          <td mat-cell *matCellDef="let row">
+            {{ row.revision }}
+            @if (row.cycle !== null) {
+              <span class="servicing-code">
+                {{ 'Investment.management.renewal.cycle' | translate }} {{ row.cycle }}
+              </span>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="outcome">
+          <th mat-header-cell *matHeaderCellDef>{{ 'Investment.management.audit.outcome' | translate }}</th>
+          <td mat-cell *matCellDef="let row">
+            @if (row.outcome) {
+              <mifosx-servicing-status [code]="row.outcome" />
+            }
+            <span class="servicing-code">
+              {{ 'Investment.management.audit.blockerCount' | translate: { count: row.blockers.length } }}
+            </span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
+          <td mat-cell *matCellDef="let row">
+            <button
+              mat-button
+              type="button"
+              [attr.aria-expanded]="selected()?.key === row.key"
+              (click)="toggle(row)"
+              [attr.aria-label]="'Investment.management.audit.viewRecord' | translate: { id: row.id }"
+            >
+              {{
+                (selected()?.key === row.key ? 'Investment.management.close' : 'Investment.management.view') | translate
+              }}
+            </button>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    </div>
+    <mat-paginator
+      [length]="filtered().length"
+      [pageIndex]="pageIndex()"
+      [pageSize]="pageSize()"
+      [pageSizeOptions]="[10, 25, 50]"
+      (page)="onPage($event)"
+      [attr.aria-label]="'Investment.management.audit.pagination' | translate"
+    />
+  } @else if (!loading() && !errors().length) {
+    <p>
+      {{ (rows().length ? 'Investment.management.audit.noMatches' : 'Investment.management.audit.empty') | translate }}
+    </p>
+  }
+
+  @if (selected(); as record) {
+    <section class="servicing-detail" aria-live="polite" aria-labelledby="audit-detail">
+      <h3 id="audit-detail">{{ 'Investment.management.audit.viewRecord' | translate: { id: record.id } }}</h3>
+      <dl class="investment-metadata">
+        <div>
+          <dt>{{ 'Investment.management.audit.source' | translate }}</dt>
+          <dd>{{ 'Investment.management.audit.sources.' + record.source | translate }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.audit.event' | translate }}</dt>
+          <dd>{{ record.event | servicingCode: 'events' }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.recordedAt' | translate }}</dt>
+          <dd>{{ record.recordedAt }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.management.fields.businessDate' | translate }}</dt>
+          <dd>{{ record.businessDate ?? ('Investment.management.notAvailable' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.actor' | translate }}</dt>
+          <dd>{{ record.actor }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'Investment.contracting.fields.applicationRevision' | translate }}</dt>
+          <dd>{{ record.revision }}</dd>
+        </div>
+      </dl>
+      <mifosx-servicing-blockers [blockers]="record.blockers" heading="Investment.management.audit.recordedBlockers" />
+      @if (!record.blockers.length) {
+        <p>{{ 'Investment.management.audit.noBlockers' | translate }}</p>
+      }
+    </section>
+  }
+
+  <mifosx-servicing-evidence-state [loading]="loading()" />
+  @if (more()) {
+    <button mat-stroked-button type="button" [disabled]="loading()" (click)="loadMore()">
+      {{ 'Investment.management.loadMore' | translate }}
+    </button>
+  }
+}
