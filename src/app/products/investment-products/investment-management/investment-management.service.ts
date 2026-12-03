@@ -8,7 +8,7 @@
 
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { EMPTY, Observable, expand, map, reduce } from 'rxjs';
 import { ClientsService } from 'app/clients/clients.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { InvestmentAccessService } from '../investment-access.service';
@@ -18,6 +18,7 @@ import { InvestmentContractingService } from '../investment-contracting/investme
 import {
   InterestPeriod,
   InterestReadiness,
+  InvestmentObservationSubject,
   InterestSchedule,
   MaturityStatus,
   NativeTransaction,
@@ -25,9 +26,20 @@ import {
   RenewalAssessment,
   ServicingCycle,
   ServicingObservation,
-  ServicingSubject,
   SettlementPreview
 } from './investment-management.models';
+
+import {
+  AccountingAssessment,
+  CancellationEvent,
+  CancellationObservation,
+  CancellationPreview,
+  ClosureEvidence,
+  NativeJournalEntry,
+  NonRenewalAssessment,
+  ReconciliationReport,
+  TaxAssessment
+} from './investment-servicing.models';
 
 export const SERVICING_PAGE_SIZE = 20;
 
@@ -44,7 +56,14 @@ export const SERVICING_PERMISSIONS = {
   manageRenewal: 'MANAGE_INVESTMENT_RENEWAL',
   maturity: 'READ_INVESTMENT_MATURITY',
   settlementAudit: 'READ_INVESTMENT_SETTLEMENT_AUDIT',
-  reconcile: 'RECONCILE_INVESTMENT_SERVICING'
+  reconcile: 'RECONCILE_INVESTMENT_SERVICING',
+  cancellation: 'READ_INVESTMENT_CANCELLATION',
+  cancellationAudit: 'READ_INVESTMENT_CANCELLATION_AUDIT',
+  requestCancellation: 'REQUEST_INVESTMENT_CANCELLATION',
+  decideCancellation: 'APPROVE_INVESTMENT_CANCELLATION',
+  tax: 'READ_INVESTMENT_TAX',
+  accounting: 'READ_INVESTMENT_ACCOUNTING',
+  financialReconciliation: 'READ_INVESTMENT_FINANCIAL_RECONCILIATION'
 } as const;
 export type ServicingPermission = keyof typeof SERVICING_PERMISSIONS;
 
@@ -176,6 +195,126 @@ export class InvestmentManagementService {
     return this.record(id, '/maturity/reconcile', 'MATURITY', key);
   }
 
+  cancellationPreview(id: string) {
+    return this.get<CancellationPreview>(id, '/cancellation/preview').pipe(
+      map((value) =>
+        this.owned(
+          value,
+          id,
+          Array.isArray(value?.blockers) &&
+            typeof value.requestEligible === 'boolean' &&
+            typeof value.financialExecutionSupported === 'boolean'
+        )
+      )
+    );
+  }
+
+  nonRenewal(id: string) {
+    return this.get<NonRenewalAssessment>(id, '/cancellation/non-renewal').pipe(
+      map((value) =>
+        this.owned(value, id, Array.isArray(value?.blockers) && typeof value.requestEligible === 'boolean')
+      )
+    );
+  }
+
+  closureEvidence(id: string) {
+    return this.get<ClosureEvidence>(id, '/cancellation/closure-evidence').pipe(
+      map((value) =>
+        Array.isArray(value?.matchingTransfers) && Array.isArray(value.withdrawalCandidates) ? value : invalid()
+      )
+    );
+  }
+
+  /** BE-09 exposes an ascending audit cursor, so a short final page is required before enabling a decision. */
+  cancellationHistory(id: string, nonRenewal: boolean) {
+    const subject = nonRenewal ? 'NON_RENEWAL' : 'EARLY_CANCELLATION';
+    const params = new HttpParams().set('nonRenewal', nonRenewal);
+    const fetch = (after: number) =>
+      this.page<CancellationObservation>(id, '/cancellation/history', after, params).pipe(
+        map((rows) => {
+          let cursor = after;
+          for (const row of rows) {
+            this.observation(row, id, subject);
+            if (row.id <= cursor || !/^(REQUEST|(?:APPROVE|REJECT)_[1-9]\d*)$/.test(row.action)) invalid();
+            cursor = row.id;
+          }
+          return rows;
+        })
+      );
+    return fetch(0).pipe(
+      expand((rows) => (rows.length === SERVICING_PAGE_SIZE ? fetch(rows.at(-1)!.id) : EMPTY)),
+      reduce((history, rows) => history.concat(rows), [] as CancellationObservation[])
+    );
+  }
+
+  /** These commands record maker/checker decisions. BE-09 exposes no premature-settlement command. */
+  cancellationDecision(id: string, nonRenewal: boolean, action: CancellationEvent, key: string) {
+    const subject = nonRenewal ? 'NON_RENEWAL' : 'EARLY_CANCELLATION';
+    const params = new HttpParams().set('nonRenewal', nonRenewal);
+    let suffix = '/cancellation/requests';
+    if (action !== 'REQUEST') {
+      const match = /^(APPROVE|REJECT)_([1-9]\d*)$/.exec(action);
+      if (!match || !Number.isSafeInteger(Number(match[2]))) return this.fail<CancellationObservation>();
+      suffix += '/' + match[2] + '/' + match[1].toLowerCase();
+    }
+    return this.record(id, suffix, subject, key, params).pipe(
+      map((row) => (row.action === action ? (row as CancellationObservation) : invalid()))
+    );
+  }
+
+  taxAssessment(id: string, from: string, through: string) {
+    const params = new HttpParams().set('from', from).set('through', through);
+    return this.get<TaxAssessment>(id, '/tax', params).pipe(
+      map((value) =>
+        this.owned(
+          value,
+          id,
+          value?.periodFrom === from &&
+            value.periodThrough === through &&
+            Array.isArray(value.blockers) &&
+            Array.isArray(value.amounts) &&
+            Array.isArray(value.accounts) &&
+            Array.isArray(value.observedLedgerTotals)
+        )
+      )
+    );
+  }
+
+  accountingAssessment(id: string) {
+    return this.get<AccountingAssessment>(id, '/accounting').pipe(
+      map((value) => this.owned(value, id, Array.isArray(value?.blockers) && Array.isArray(value.mappings)))
+    );
+  }
+
+  financialReconciliation(id: string) {
+    return this.get<ReconciliationReport>(id, '/reconciliation').pipe(
+      map((value) =>
+        this.owned(
+          value,
+          id,
+          Array.isArray(value?.blockers) &&
+            Array.isArray(value.discrepancies) &&
+            value.discrepancies.every((row) => Array.isArray(row?.nativeReferences))
+        )
+      )
+    );
+  }
+
+  nativeJournalEntry(id: number) {
+    if (!Number.isSafeInteger(id) || id < 1) return this.fail<NativeJournalEntry>();
+    const params = new HttpParams().set(
+      'fields',
+      'id,transactionId,transactionDate,entryType,glAccountId,amount,currency,reversed'
+    );
+    return investmentRequest<NativeJournalEntry>(this.http, 'GET', '/v1/journalentries/' + id, undefined, params).pipe(
+      map((row) => (row?.id === id && typeof row.amount === 'string' && !!row.currency?.code ? row : invalid()))
+    );
+  }
+
+  financialReconciliationHistory(id: string, after = 0) {
+    return this.observations(id, '/reconciliation/history', 'FINANCIAL_RECONCILIATION', after);
+  }
+
   /** Native fixed-deposit accounts for the customer, used only to cross-check linked accounts. */
   nativeDeposits(clientId: number): Observable<NativeDepositSummary[]> {
     return this.clients.getClientAccountData(String(clientId)).pipe(
@@ -206,19 +345,19 @@ export class InvestmentManagementService {
     return this.root + '/' + encodeURIComponent(id) + suffix;
   }
 
-  private get<T>(id: string, suffix: string): Observable<T> {
-    return investmentRequest<T>(this.http, 'GET', this.url(id, suffix));
+  private get<T>(id: string, suffix: string, params?: HttpParams): Observable<T> {
+    return investmentRequest<T>(this.http, 'GET', this.url(id, suffix), undefined, params);
   }
 
-  private page<T>(id: string, suffix: string, after: number): Observable<T[]> {
-    const params = new HttpParams().set('after', after).set('limit', SERVICING_PAGE_SIZE);
+  private page<T>(id: string, suffix: string, after: number, query = new HttpParams()): Observable<T[]> {
+    const params = query.set('after', after).set('limit', SERVICING_PAGE_SIZE);
     return investmentRequest<T[]>(this.http, 'GET', this.url(id, suffix), undefined, params).pipe(
       map((rows) => this.list(rows))
     );
   }
 
-  private observations(id: string, suffix: string, subject: ServicingSubject, after: number) {
-    return this.page<ServicingObservation>(id, suffix, after).pipe(
+  private observations<T extends InvestmentObservationSubject>(id: string, suffix: string, subject: T, after: number) {
+    return this.page<ServicingObservation<T>>(id, suffix, after).pipe(
       map((rows) => {
         for (const row of rows) this.observation(row, id, subject);
         return rows;
@@ -226,13 +365,23 @@ export class InvestmentManagementService {
     );
   }
 
-  private record(id: string, suffix: string, subject: ServicingSubject, key: string) {
-    return investmentRequest<ServicingObservation>(this.http, 'POST', this.url(id, suffix), undefined, undefined, {
+  private record<T extends InvestmentObservationSubject>(
+    id: string,
+    suffix: string,
+    subject: T,
+    key: string,
+    params?: HttpParams
+  ) {
+    return investmentRequest<ServicingObservation<T>>(this.http, 'POST', this.url(id, suffix), undefined, params, {
       'Idempotency-Key': key
     }).pipe(map((row) => this.observation(row, id, subject)));
   }
 
-  private observation(row: ServicingObservation, id: string, subject: ServicingSubject): ServicingObservation {
+  private observation<T extends InvestmentObservationSubject>(
+    row: ServicingObservation<T>,
+    id: string,
+    subject: T
+  ): ServicingObservation<T> {
     if (
       row?.applicationId !== id ||
       row.subject !== subject ||

@@ -27,6 +27,10 @@ import { ServicingStatusComponent, nativeStatusCode } from './investment-managem
 import { InvestmentRenewalComponent } from './investment-renewal.component';
 import { InvestmentTransactionsComponent } from './investment-transactions.component';
 
+import { InvestmentCancellationComponent } from './investment-cancellation.component';
+import { InvestmentFinancialReportComponent } from './investment-financial-report.component';
+import { InvestmentReconciliationComponent } from './investment-reconciliation.component';
+
 export const ACCOUNT_TABS = [
   'overview',
   'schedule',
@@ -34,7 +38,10 @@ export const ACCOUNT_TABS = [
   'reinvestment',
   'maturity',
   'transactions',
-  'audit'
+  'audit',
+  'cancellation',
+  'financial',
+  'reconciliation'
 ] as const;
 export type AccountTab = (typeof ACCOUNT_TABS)[number];
 
@@ -54,7 +61,10 @@ export type AccountTab = (typeof ACCOUNT_TABS)[number];
     InvestmentRenewalComponent,
     InvestmentMaturityComponent,
     InvestmentTransactionsComponent,
-    InvestmentAuditComponent
+    InvestmentAuditComponent,
+    InvestmentCancellationComponent,
+    InvestmentFinancialReportComponent,
+    InvestmentReconciliationComponent
   ],
   providers: [InvestmentAccountState],
   templateUrl: './investment-account.component.html',

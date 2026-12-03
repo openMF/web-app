@@ -88,6 +88,23 @@
           }
         </mat-select>
       </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'labels.inputs.Product' | translate }}</mat-label>
+        <mat-select formControlName="product">
+          <mat-option value="">{{ 'Investment.management.all' | translate }}</mat-option>
+          @for (id of reportProducts(); track id) {
+            <mat-option [value]="id">{{ productNames().get(id) ?? id }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'Investment.management.servicing.maturityFrom' | translate }}</mat-label>
+        <input matInput type="date" formControlName="from" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'Investment.management.servicing.maturityThrough' | translate }}</mat-label>
+        <input matInput type="date" formControlName="through" />
+      </mat-form-field>
     </form>
 
     @if (loading()) {
@@ -261,6 +278,9 @@
       </div>
     }
 
+    @if (reportEntry(); as entry) {
+      <mifosx-investment-portfolio-report [entry]="entry" [clientId]="client.id" />
+    }
     @if (filtered().length) {
       <mat-paginator
         [length]="filtered().length"
@@ -299,6 +319,16 @@
 
 <ng-template #actions let-entry let-client="client">
   <div class="row-actions">
+    @if (canReport && entry.state === 'ready') {
+      <button
+        mat-button
+        type="button"
+        [attr.aria-pressed]="reportId() === entry.applicationId"
+        (click)="reportId.set(reportId() === entry.applicationId ? null : entry.applicationId)"
+      >
+        {{ 'Investment.management.servicing.activityReport' | translate }}
+      </button>
+    }
     @if (entry.state === 'ready') {
       <a
         mat-button

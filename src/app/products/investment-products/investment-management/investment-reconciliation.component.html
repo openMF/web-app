@@ -1,0 +1,149 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="servicing-section" aria-labelledby="investment-reconciliation">
+  <h2 id="investment-reconciliation">{{ 'Investment.management.tabs.reconciliation' | translate }}</h2>
+  @let source = report.result();
+  <mifosx-servicing-evidence-state
+    [denied]="source.denied"
+    [loading]="source.loading"
+    [error]="source.error"
+    [permission]="permission"
+    (retry)="reload()"
+  />
+  @if (source.value; as assessment) {
+    <p>
+      {{ 'Investment.management.servicing.observedAt' | translate }} {{ assessment.observedAt }} ·
+      {{ 'Investment.management.servicing.findingCount' | translate: { count: assessment.discrepancies.length } }}
+    </p>
+    @if (!assessment.complete) {
+      <p class="servicing-notice" role="note">{{ 'Investment.management.servicing.partialEvidence' | translate }}</p>
+    }
+    @if (assessment.discrepancies.length) {
+      <div class="investment-scroll" tabindex="0" role="region" aria-labelledby="investment-reconciliation">
+        <table class="servicing-table">
+          <thead>
+            <tr>
+              <th scope="col">{{ 'Investment.management.servicing.discrepancy' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.fields.nativeAccount' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.servicing.nativeReference' | translate }}</th>
+              <th scope="col">{{ 'Investment.management.servicing.reconciliationStatus' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (finding of page(); track $index) {
+              <tr>
+                <th scope="row">
+                  {{ finding.code | servicingCode: 'blockers' }}
+                  <span class="figure-note">{{ finding.severity | servicingCode: 'codes' }}</span>
+                </th>
+                <td>{{ finding.accountId ?? ('Investment.management.notAvailable' | translate) }}</td>
+                <td>
+                  @for (ref of finding.nativeReferences; track $index) {
+                    <div>
+                      @if (ref.type === 'JOURNAL' && canReadJournal) {
+                        <button mat-button type="button" (click)="inspectJournal(ref.id)">
+                          {{ ref.type | servicingCode: 'codes' }} #{{ ref.id }}
+                        </button>
+                      } @else {
+                        {{ ref.type | servicingCode: 'codes' }} #{{ ref.id }}
+                      }
+                    </div>
+                  } @empty {
+                    {{ 'Investment.management.notAvailable' | translate }}
+                  }
+                </td>
+                <td><mifosx-servicing-status [code]="finding.resolution" /></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <mat-paginator
+        [attr.aria-label]="'Investment.management.tabs.reconciliation' | translate"
+        [length]="assessment.discrepancies.length"
+        [pageIndex]="index()"
+        [pageSize]="size()"
+        [pageSizeOptions]="[10, 25, 50]"
+        (page)="onPage($event)"
+      />
+    } @else {
+      <p>{{ 'Investment.management.servicing.noFindings' | translate }}</p>
+    }
+    <mifosx-servicing-blockers [blockers]="assessment.blockers" />
+  }
+</section>
+
+<mifosx-servicing-evidence-state
+  [loading]="journal.result().loading"
+  [error]="journal.result().error"
+  [retryable]="false"
+/>
+@if (journal.result().value; as entry) {
+  <section class="servicing-detail" aria-labelledby="investment-journal" aria-live="polite">
+    <h3 id="investment-journal">{{ 'JOURNAL' | servicingCode: 'codes' }} #{{ entry.id }}</h3>
+    <dl class="servicing-facts">
+      <div>
+        <dt>{{ 'Investment.management.servicing.transactionId' | translate }}</dt>
+        <dd>{{ entry.transactionId }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'labels.inputs.Date' | translate }}</dt>
+        <dd>{{ journalDate(entry.transactionDate) }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'labels.inputs.Amount' | translate }}</dt>
+        <dd>{{ entry.amount | servicingMoney: entry.currency.code : entry.currency.decimalPlaces }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'labels.inputs.Type' | translate }}</dt>
+        <dd>{{ entry.entryType.value }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.servicing.glAccount' | translate }}</dt>
+        <dd>#{{ entry.glAccountId }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'labels.inputs.Status' | translate }}</dt>
+        <dd><mifosx-servicing-status [code]="entry.reversed ? 'REVERSED' : 'EFFECTIVE'" /></dd>
+      </div>
+    </dl>
+  </section>
+}
+
+@if (canRead && source.value) {
+  <section class="servicing-section">
+    <h3>{{ 'Investment.management.servicing.reconciliationHistory' | translate }}</h3>
+    @if (!history.loaded() && !history.loading() && !history.error()) {
+      <button mat-stroked-button type="button" (click)="history.reload()">
+        {{ 'Investment.management.servicing.viewHistory' | translate }}
+      </button>
+    }
+    <mifosx-servicing-evidence-state [loading]="history.loading()" [error]="history.error()" (retry)="history.next()" />
+    @if (history.loaded()) {
+      <ul>
+        @for (row of history.rows(); track row.id) {
+          <li>
+            #{{ row.id }} · {{ row.recordedAtUtc }} ·
+            {{
+              'Investment.management.servicing.findingCount'
+                | translate: { count: findingCount(row) ?? ('Investment.management.notAvailable' | translate) }
+            }}
+          </li>
+        } @empty {
+          <li>{{ 'Investment.management.servicing.noSnapshots' | translate }}</li>
+        }
+      </ul>
+      @if (history.more()) {
+        <button mat-stroked-button type="button" [disabled]="history.loading()" (click)="history.next()">
+          {{ 'Investment.management.loadMore' | translate }}
+        </button>
+      }
+    }
+  </section>
+}

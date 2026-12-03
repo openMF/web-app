@@ -40,6 +40,7 @@ import {
   ServicingStatusComponent,
   nativeStatusCode
 } from './investment-management.shared';
+import { InvestmentPortfolioReportComponent } from './investment-portfolio-report.component';
 import { InvestmentReferenceStore } from './investment-reference.store';
 
 export interface PortfolioEntry {
@@ -129,7 +130,8 @@ export function comparePortfolio(
     InvestmentCodePipe,
     ServicingCodePipe,
     ServicingMoneyPipe,
-    ServicingStatusComponent
+    ServicingStatusComponent,
+    InvestmentPortfolioReportComponent
   ],
   templateUrl: './investment-portfolio.component.html',
   styleUrls: [
@@ -158,6 +160,15 @@ export class InvestmentPortfolioComponent {
   readonly customer = signal<{ id: number; displayName: string } | null>(null);
   readonly routeError = signal('');
   readonly entries = signal<PortfolioEntry[]>([]);
+  readonly reportId = signal<string | null>(null);
+  readonly reportEntry = computed(() =>
+    this.filtered().find((entry) => entry.state === 'ready' && entry.applicationId === this.reportId())
+  );
+  readonly canReport =
+    this.api.can('cancellationAudit') ||
+    this.api.can('financialReconciliation') ||
+    this.api.can('interestAudit') ||
+    this.api.can('settlementAudit');
   readonly productNames = signal(new Map<number, string>());
   readonly nativeDeposits = signal<NativeDepositSummary[] | null>(null);
   readonly trackError = signal('');
@@ -199,6 +210,9 @@ export class InvestmentPortfolioComponent {
   private readonly filterValue;
 
   readonly loading = computed(() => this.entries().some((entry) => entry.state === 'loading'));
+  readonly reportProducts = computed(() => [
+    ...new Set(this.entries().flatMap((entry) => (entry.application ? [entry.application.request.productId] : [])))
+  ]);
   readonly statuses = computed(() => [
     ...new Set(
       this.entries()
@@ -210,11 +224,15 @@ export class InvestmentPortfolioComponent {
     )
   ]);
   readonly filtered = computed(() => {
-    const { search, type, status } = this.filterValue();
+    const { search, type, status, product, from, through } = this.filterValue();
     const query = (search ?? '').trim().toLowerCase();
     const names = this.productNames();
     const rows = this.entries().filter((entry) => {
       const application = entry.application;
+      const maturity = entry.nativeAccount?.maturityDate;
+      if (product && application?.request.productId !== product) return false;
+      if ((from || through) && (!maturity || (from && maturity < from) || (through && maturity > through)))
+        return false;
       if (type && application?.investmentType !== type) return false;
       if (status && application?.applicationStatus !== status && nativeStatus(entry) !== status) return false;
       if (!query) return true;
@@ -251,7 +269,10 @@ export class InvestmentPortfolioComponent {
     this.filters = fb.group({
       search: fb.nonNullable.control(''),
       type: fb.nonNullable.control<InvestmentType | ''>(''),
-      status: fb.nonNullable.control('')
+      status: fb.nonNullable.control(''),
+      product: fb.nonNullable.control<number | ''>(''),
+      from: fb.nonNullable.control(''),
+      through: fb.nonNullable.control('')
     });
     this.referenceInput = fb.nonNullable.control('');
     this.trackForm = fb.group({ reference: this.referenceInput });
@@ -351,6 +372,7 @@ export class InvestmentPortfolioComponent {
     this.trackMessage.set('');
     this.referenceInput.reset();
     this.referenceInput.enable();
+    this.reportId.set(null);
     this.pageIndex.set(0);
     if (!positiveId(id) || client?.id !== id) {
       this.routeError.set('Investment.simulator.customerUnverified');

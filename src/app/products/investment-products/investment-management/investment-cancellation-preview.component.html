@@ -1,0 +1,90 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@let quote = preview();
+<section class="servicing-section" aria-labelledby="cancellation-policy">
+  <h3 id="cancellation-policy">{{ 'Investment.management.servicing.penaltyPolicy' | translate }}</h3>
+  <dl class="servicing-facts">
+    <div>
+      <dt>{{ 'Investment.management.servicing.penaltyMode' | translate }}</dt>
+      <dd>{{ quote.mode | servicingCode: 'codes' }}</dd>
+    </div>
+    @if (quote.policy; as policy) {
+      <div>
+        <dt>{{ 'Investment.management.servicing.penaltyPolicy' | translate }}</dt>
+        <dd>
+          {{ policy.code }} · {{ 'Investment.management.servicing.version' | translate: { version: policy.version } }}
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.servicing.approvalReference' | translate }}</dt>
+        <dd>{{ policy.definition.approvalReference }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'Investment.management.servicing.penaltyBasis' | translate }}</dt>
+        <dd>{{ policy.definition.basis | servicingCode: 'codes' }}</dd>
+      </div>
+    }
+    <div>
+      <dt>{{ 'Investment.management.servicing.interestPenaltyRate' | translate }}</dt>
+      <dd>{{ band()?.interestPercent | servicingMoney: '%' }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'Investment.management.servicing.principalPenaltyRate' | translate }}</dt>
+      <dd>{{ band()?.principalPercent | servicingMoney: '%' }}</dd>
+    </div>
+  </dl>
+  @if (quote.policy?.definition?.bands?.length) {
+    <div class="investment-scroll" tabindex="0" role="region" aria-labelledby="cancellation-policy">
+      <table class="servicing-table">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'Investment.management.servicing.penaltyDays' | translate }}</th>
+            <th scope="col">{{ 'Investment.management.servicing.interestPenaltyRate' | translate }}</th>
+            <th scope="col">{{ 'Investment.management.servicing.principalPenaltyRate' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of quote.policy?.definition?.bands; track row.firstDay) {
+            <tr>
+              <th scope="row">
+                {{ row.firstDay }}–{{ row.lastDay }}
+                @if (row === band()) {
+                  <span class="figure-note">{{ 'Investment.management.servicing.applicableBand' | translate }}</span>
+                }
+              </th>
+              <td>{{ row.interestPercent | servicingMoney: '%' }}</td>
+              <td>{{ row.principalPercent | servicingMoney: '%' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+<section class="servicing-section" aria-labelledby="cancellation-quote">
+  <h3 id="cancellation-quote">{{ 'Investment.management.servicing.settlementEstimate' | translate }}</h3>
+  <p class="servicing-notice" role="note">{{ 'Investment.management.servicing.estimateHint' | translate }}</p>
+  <dl class="servicing-facts">
+    @for (row of amounts(); track row.key) {
+      <div>
+        <dt>{{ 'Investment.management.servicing.' + row.key | translate }}</dt>
+        <dd>{{ row.value | servicingMoney: quote.currency }}</dd>
+      </div>
+    }
+    <div>
+      <dt>{{ 'Investment.management.servicing.destination' | translate }}</dt>
+      <dd>
+        {{ quote.linkedMainAccountId ?? ('Investment.management.notAvailable' | translate) }}
+        @if (quote.mainAccountStatus) {
+          <span class="figure-note">{{ quote.mainAccountStatus | servicingCode: 'blockers' }}</span>
+        }
+      </dd>
+    </div>
+  </dl>
+</section>
