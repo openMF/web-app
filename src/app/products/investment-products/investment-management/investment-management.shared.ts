@@ -48,7 +48,15 @@ const tones: Record<string, ServicingTone> = {
   CLOSED: 'neutral',
   PRE_MATURE_CLOSURE: 'blocked',
   REJECTED: 'blocked',
-  WITHDRAWN_BY_APPLICANT: 'blocked'
+  WITHDRAWN_BY_APPLICANT: 'blocked',
+  REQUEST_ELIGIBLE: 'complete',
+  REQUEST_INELIGIBLE: 'blocked',
+  REQUEST_PENDING: 'partial',
+  REQUEST_APPROVED: 'complete',
+  REQUEST_REJECTED: 'blocked',
+  MAPPINGS_VERIFIED: 'complete',
+  MAPPING_DISABLED: 'blocked',
+  OPEN: 'partial'
 };
 
 export function servicingTone(code: string | null | undefined): ServicingTone {
@@ -73,8 +81,9 @@ export class ServicingCodePipe implements PipeTransform {
   private readonly translate = inject(TranslateService);
   transform(code: string | null | undefined, group: 'blockers' | 'status' | 'events' | 'codes' = 'status'): string {
     if (!code) return this.translate.instant('Investment.management.notAvailable');
+    const keyCode = group === 'blockers' ? code.split(':', 1)[0] : code;
     const candidates = [
-      `Investment.management.${group}.${code}`,
+      `Investment.management.${group}.${keyCode}`,
       ...(group === 'blockers' || group === 'codes' ? [
             `Investment.codes.${code}`,
             `Investment.contracting.blockers.${code}`

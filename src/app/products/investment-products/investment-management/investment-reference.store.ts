@@ -83,7 +83,8 @@ export class InvestmentReferenceStore {
   }
 }
 
-export type ServicingRecordAction = 'RENEWAL_PREPARE' | 'MATURITY_RECONCILE';
+export type ServicingRecordAction =
+  'RENEWAL_PREPARE' | 'MATURITY_RECONCILE' | `cancellation:${'early' | 'renewal'}:${number}:${number}:${string}`;
 
 const REQUEST_KEY = /^[A-Za-z0-9._:-]{1,100}$/;
 
