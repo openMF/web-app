@@ -6828,7 +6828,8 @@
         "RECURRINGDEPOSITPRODUCT": "Produit de dépôt récurrent",
         "RECURRINGDEPOSITACCOUNT": "Compte de dépôt récurrent",
         "ACCOUNTTRANSFER": "Transfert de compte",
-        "SSBENEFICIARYTPT": "Bénéficiaires TPT Service Autoservice"
+        "SSBENEFICIARYTPT": "Bénéficiaires TPT Service Autoservice",
+        "copilot_conversation": "Conversation Copilot"
       },
       "fields": {
         "name": "Nom",
@@ -6848,7 +6849,15 @@
         "submittedOnDate": "Soumis le",
         "numberOfRepayments": "Nombre de remboursements",
         "repaymentEvery": "Intervalle de remboursement",
-        "interestRatePerPeriod": "Taux d'intérêt"
+        "interestRatePerPeriod": "Taux d'intérêt",
+        "conversation_id": "Conversation",
+        "user_id": "ID utilisateur",
+        "prompt": "Question",
+        "reasoning": "Raisonnement",
+        "response": "Réponse",
+        "model": "Modèle",
+        "provider": "Fournisseur",
+        "client_id": "ID client"
       },
       "statuses": {
         "Processed": "Traité",

@@ -6829,7 +6829,8 @@
         "RECURRINGDEPOSITPRODUCT": "Recurring Deposit Product",
         "RECURRINGDEPOSITACCOUNT": "Recurring Deposit Account",
         "ACCOUNTTRANSFER": "Account Transfer",
-        "SSBENEFICIARYTPT": "Self Service Beneficiaries TPT"
+        "SSBENEFICIARYTPT": "Self Service Beneficiaries TPT",
+        "copilot_conversation": "Copilot conversation"
       },
       "fields": {
         "name": "Name",
@@ -6849,7 +6850,15 @@
         "submittedOnDate": "Submitted on",
         "numberOfRepayments": "Number of Repayments",
         "repaymentEvery": "Repayment interval",
-        "interestRatePerPeriod": "Interest Rate"
+        "interestRatePerPeriod": "Interest Rate",
+        "conversation_id": "Conversation",
+        "user_id": "User ID",
+        "prompt": "Question",
+        "reasoning": "Reasoning",
+        "response": "Response",
+        "model": "Model",
+        "provider": "Provider",
+        "client_id": "Client ID"
       },
       "statuses": {
         "Processed": "Processed",

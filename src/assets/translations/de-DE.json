@@ -6895,7 +6895,8 @@
         "RECURRINGDEPOSITPRODUCT": "Sparplanprodukt",
         "RECURRINGDEPOSITACCOUNT": "Sparplankonto",
         "ACCOUNTTRANSFER": "Kontoübertragung",
-        "SSBENEFICIARYTPT": "Self-Service-Begünstigte TPT"
+        "SSBENEFICIARYTPT": "Self-Service-Begünstigte TPT",
+        "copilot_conversation": "Copilot-Unterhaltung"
       },
       "fields": {
         "name": "Name",
@@ -6915,7 +6916,15 @@
         "submittedOnDate": "Eingereicht am",
         "numberOfRepayments": "Anzahl der Rückzahlungen",
         "repaymentEvery": "Rückzahlungsintervall",
-        "interestRatePerPeriod": "Zinssatz"
+        "interestRatePerPeriod": "Zinssatz",
+        "conversation_id": "Unterhaltung",
+        "user_id": "Benutzer-ID",
+        "prompt": "Frage",
+        "reasoning": "Überlegung",
+        "response": "Antwort",
+        "model": "Modell",
+        "provider": "Anbieter",
+        "client_id": "Kunden-ID"
       },
       "statuses": {
         "Processed": "Verarbeitet",

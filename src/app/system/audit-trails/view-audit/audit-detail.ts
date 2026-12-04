@@ -35,7 +35,7 @@ export function auditDetail(value: unknown, expectedId: string): AuditDetail {
   const event = auditEvent(value);
   if (event.id !== expectedId) throw new Error('Mismatched audit');
   const row = value as Record<string, unknown>;
-  return { event, command: safeCommand(row.commandAsJson) };
+  return { event, command: safeCommand(row.commandAsJson, event.entityName) };
 }
 export function sameResource(a: AuditEvent, b: AuditEvent): boolean {
   return !!a.resourceId && !!a.entityName && a.resourceId === b.resourceId && a.entityName === b.entityName;

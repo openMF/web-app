@@ -6828,7 +6828,8 @@
         "RECURRINGDEPOSITPRODUCT": "적립 예금 상품",
         "RECURRINGDEPOSITACCOUNT": "적립 예금 계좌",
         "ACCOUNTTRANSFER": "계좌 이체",
-        "SSBENEFICIARYTPT": "셀프 서비스 수혜자 TPT"
+        "SSBENEFICIARYTPT": "셀프 서비스 수혜자 TPT",
+        "copilot_conversation": "Copilot 대화"
       },
       "fields": {
         "name": "이름",
@@ -6848,7 +6849,15 @@
         "submittedOnDate": "제출일",
         "numberOfRepayments": "상환횟수",
         "repaymentEvery": "상환 간격",
-        "interestRatePerPeriod": "이자율"
+        "interestRatePerPeriod": "이자율",
+        "conversation_id": "대화",
+        "user_id": "사용자 ID",
+        "prompt": "질문",
+        "reasoning": "추론",
+        "response": "응답",
+        "model": "모델",
+        "provider": "제공자",
+        "client_id": "고객 ID"
       },
       "statuses": {
         "Processed": "처리됨",
