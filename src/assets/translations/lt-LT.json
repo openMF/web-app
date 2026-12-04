@@ -8085,7 +8085,14 @@
       "detail": "Nepavyko įkelti operacijos informacijos.",
       "denominations": "Nepavyko įkelti nominalų informacijos.",
       "receiptUnavailable": "Šios operacijos kvitas nepasiekiamas.",
+      "receiptInvalid": "Kvito nepavyko perskaityti, todėl niekas nebuvo išspausdinta. Bandykite dar kartą arba kreipkitės į palaikymo tarnybą.",
+      "receiptNotFound": "Ši operacija nebepasiekiama. Raskite ją iš naujo ir pasirinkite.",
+      "receiptForbidden": "Neturite teisės pakartotinai spausdinti šio kvito.",
+      "receiptLoad": "Nepavyko įkelti kvito. Patikrinkite ryšį ir bandykite dar kartą.",
       "report": "Nepavyko įkelti operacijų istorijos ataskaitos."
+    },
+    "receipt": {
+      "reprintNotice": "Pakartotinis spausdinimas – originalaus kvito kopija"
     },
     "validation": {
       "dateRange": "Data nuo turi būti ankstesnė arba lygi datai iki.",

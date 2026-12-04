@@ -8085,7 +8085,14 @@
       "detail": "No se pudieron cargar los detalles de la transacción.",
       "denominations": "No se pudieron cargar los detalles de denominaciones.",
       "receiptUnavailable": "El recibo no está disponible para esta transacción.",
+      "receiptInvalid": "No se pudo leer el recibo, por lo que no se imprimió nada. Inténtelo de nuevo o contacte a soporte.",
+      "receiptNotFound": "Esta transacción ya no está disponible. Búsquela de nuevo y selecciónela.",
+      "receiptForbidden": "No tiene permiso para reimprimir este recibo.",
+      "receiptLoad": "No se pudo cargar el recibo. Revise su conexión e inténtelo de nuevo.",
       "report": "No se pudo cargar el informe del historial."
+    },
+    "receipt": {
+      "reprintNotice": "Reimpresión — copia del recibo original"
     },
     "validation": {
       "dateRange": "Fecha desde debe ser anterior o igual a Fecha hasta.",

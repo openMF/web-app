@@ -7884,7 +7884,7 @@
       "global": "글로벌 현금 수",
       "deposit-in-transit": "운송중 예금",
       "bank-deposit": "은행 예금",
-      "history": "거래 내역",
+      "history": "현금 업무 내역",
       "holdings": "현금 보유"
     },
     "actions": {
@@ -8085,7 +8085,14 @@
       "detail": "거래 상세 정보를 불러올 수 없습니다.",
       "denominations": "권종 상세 정보를 불러올 수 없습니다.",
       "receiptUnavailable": "이 거래의 영수증을 사용할 수 없습니다.",
+      "receiptInvalid": "영수증을 읽을 수 없어 아무것도 출력하지 않았습니다. 다시 시도하거나 지원팀에 문의하세요.",
+      "receiptNotFound": "이 거래는 더 이상 사용할 수 없습니다. 다시 검색하여 선택하세요.",
+      "receiptForbidden": "이 영수증을 재출력할 권한이 없습니다.",
+      "receiptLoad": "영수증을 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요.",
       "report": "거래 내역 보고서를 불러올 수 없습니다."
+    },
+    "receipt": {
+      "reprintNotice": "재출력 — 원본 영수증 사본"
     },
     "validation": {
       "dateRange": "시작일은 종료일과 같거나 이전이어야 합니다.",
@@ -11404,7 +11411,7 @@
     },
     "operations": {
       "cashOperationHistory": {
-        "title": "Cash Operation History",
+        "title": "현금 업무 내역",
         "description": "Recorded bank deposits and deposits in transit",
         "terms": "history, bank deposits, in transit, cash operations"
       },

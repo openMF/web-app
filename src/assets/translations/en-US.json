@@ -8078,7 +8078,14 @@
       "detail": "Unable to load transaction details.",
       "denominations": "Unable to load denomination details.",
       "receiptUnavailable": "Receipt is not available for this transaction.",
+      "receiptInvalid": "The receipt could not be read, so nothing was printed. Try again or contact support.",
+      "receiptNotFound": "This transaction is no longer available. Search for it again and select it.",
+      "receiptForbidden": "You do not have permission to reprint this receipt.",
+      "receiptLoad": "The receipt could not be loaded. Check your connection and try again.",
       "report": "Unable to load the transaction history report."
+    },
+    "receipt": {
+      "reprintNotice": "Reprint — copy of the original receipt"
     },
     "validation": {
       "dateRange": "Date From must be on or before Date To.",

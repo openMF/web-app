@@ -7886,7 +7886,7 @@
       "global": "Global Cash Count",
       "deposit-in-transit": "Vklad v tranzitu",
       "bank-deposit": "Bankovní vklad",
-      "history": "Historie transakcí",
+      "history": "Historie hotovostních operací",
       "holdings": "Hotovost na ruku"
     },
     "actions": {
@@ -8087,7 +8087,14 @@
       "detail": "Podrobnosti transakce nelze načíst.",
       "denominations": "Podrobnosti nominálů nelze načíst.",
       "receiptUnavailable": "Účtenka pro tuto transakci není k dispozici.",
+      "receiptInvalid": "Účtenku se nepodařilo přečíst, proto nebylo nic vytištěno. Zkuste to znovu nebo kontaktujte podporu.",
+      "receiptNotFound": "Tato transakce již není k dispozici. Vyhledejte ji znovu a vyberte ji.",
+      "receiptForbidden": "Nemáte oprávnění znovu vytisknout tuto účtenku.",
+      "receiptLoad": "Účtenku nelze načíst. Zkontrolujte připojení a zkuste to znovu.",
       "report": "Přehled historie transakcí nelze načíst."
+    },
+    "receipt": {
+      "reprintNotice": "Opakovaný tisk – kopie původní účtenky"
     },
     "validation": {
       "dateRange": "Datum od musí být dřívější nebo stejné jako datum do.",
@@ -11406,7 +11413,7 @@
     },
     "operations": {
       "cashOperationHistory": {
-        "title": "Cash Operation History",
+        "title": "Historie hotovostních operací",
         "description": "Recorded bank deposits and deposits in transit",
         "terms": "history, bank deposits, in transit, cash operations"
       },

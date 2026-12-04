@@ -7884,7 +7884,7 @@
       "global": "Hesabu ya Fedha Duniani",
       "deposit-in-transit": "Amana katika Usafiri",
       "bank-deposit": "Amana ya Benki",
-      "history": "Historia ya Muamala",
+      "history": "Historia ya Shughuli za Fedha",
       "holdings": "Pesa-Mkononi"
     },
     "actions": {
@@ -8085,7 +8085,14 @@
       "detail": "Imeshindikana kupakia maelezo ya muamala.",
       "denominations": "Imeshindikana kupakia maelezo ya madhehebu.",
       "receiptUnavailable": "Risiti haipatikani kwa muamala huu.",
+      "receiptInvalid": "Risiti haikuweza kusomwa, kwa hivyo hakuna kilichochapishwa. Jaribu tena au wasiliana na timu ya usaidizi.",
+      "receiptNotFound": "Muamala huu haupatikani tena. Utafute tena kisha uuchague.",
+      "receiptForbidden": "Huna ruhusa ya kuchapisha risiti hii tena.",
+      "receiptLoad": "Imeshindikana kupakia risiti. Angalia muunganisho wako kisha ujaribu tena.",
       "report": "Imeshindikana kupakia ripoti ya historia ya miamala."
+    },
+    "receipt": {
+      "reprintNotice": "Imechapishwa tena — nakala ya risiti asili"
     },
     "validation": {
       "dateRange": "Tarehe ya kuanzia lazima iwe kabla au sawa na tarehe ya mwisho.",
@@ -11404,7 +11411,7 @@
     },
     "operations": {
       "cashOperationHistory": {
-        "title": "Cash Operation History",
+        "title": "Historia ya Shughuli za Fedha",
         "description": "Recorded bank deposits and deposits in transit",
         "terms": "history, bank deposits, in transit, cash operations"
       },

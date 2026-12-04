@@ -7669,7 +7669,7 @@
       "global": "Ümumi nağd pul sayımı",
       "deposit-in-transit": "Yolda olan depozit",
       "bank-deposit": "Bank depoziti",
-      "history": "Əməliyyat tarixçəsi",
+      "history": "Nağd pul əməliyyatları tarixçəsi",
       "holdings": "Kassadakı nağd pul"
     },
     "actions": {
@@ -7870,7 +7870,14 @@
       "detail": "Əməliyyat məlumatlarını yükləmək mümkün olmadı.",
       "denominations": "Nominal məlumatlarını yükləmək mümkün olmadı.",
       "receiptUnavailable": "Bu əməliyyat üçün qəbz mövcud deyil.",
+      "receiptInvalid": "Qəbzi oxumaq mümkün olmadı, buna görə heç nə çap edilmədi. Yenidən cəhd edin və ya dəstək xidmətinə müraciət edin.",
+      "receiptNotFound": "Bu əməliyyat artıq mövcud deyil. Onu yenidən axtarın və seçin.",
+      "receiptForbidden": "Bu qəbzi yenidən çap etmək üçün icazəniz yoxdur.",
+      "receiptLoad": "Qəbzi yükləmək mümkün olmadı. Bağlantını yoxlayın və yenidən cəhd edin.",
       "report": "Əməliyyat tarixçəsi hesabatını yükləmək mümkün olmadı."
+    },
+    "receipt": {
+      "reprintNotice": "Təkrar çap — orijinal qəbzin surəti"
     },
     "validation": {
       "dateRange": "Başlanğıc tarixi son tarixdən əvvəl və ya ona bərabər olmalıdır.",
@@ -11392,7 +11399,7 @@
     },
     "operations": {
       "cashOperationHistory": {
-        "title": "Cash Operation History",
+        "title": "Nağd pul əməliyyatları tarixçəsi",
         "description": "Recorded bank deposits and deposits in transit",
         "terms": "history, bank deposits, in transit, cash operations"
       },

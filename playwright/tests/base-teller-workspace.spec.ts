@@ -190,7 +190,10 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-async function open(page: Page, init: { viewport?: { width: number; height: number } } = {}): Promise<void> {
+async function open(
+  page: Page,
+  init: { viewport?: { width: number; height: number }; fromOrganization?: boolean } = {}
+): Promise<void> {
   await page.addInitScript(
     ({ permissions, staffId, language, dark }) => {
       sessionStorage.setItem(
@@ -221,7 +224,12 @@ async function open(page: Page, init: { viewport?: { width: number; height: numb
   await page.setViewportSize(init.viewport ?? { width: 1440, height: 1800 });
   // Startup resets the business date to today; keep it aligned with the fixed API context.
   await page.clock.setFixedTime(new Date(`${BUSINESS_DATE}T12:00:00Z`));
-  await page.goto(WORKSPACE);
+  if (init.fromOrganization) {
+    await page.goto('/#/organization');
+    await page.getByRole('link', { name: 'Base Teller', exact: true }).click();
+  } else {
+    await page.goto(WORKSPACE);
+  }
   await expect(page.locator('mifosx-base-teller')).toBeVisible();
   await expect(page.locator('.teller-workspace')).not.toHaveAttribute('aria-busy', 'true');
 }
@@ -537,12 +545,241 @@ test.describe('operations, permissions and routes', () => {
     await expect(page.locator('.session-action-secondary')).toHaveCount(0);
   });
 
-  test('the two history screens have distinct names and routes', async ({ page }) => {
-    await open(page);
+  for (const { language, cashTitle, transactionTitle } of [
+    {
+      language: { name: 'English', code: 'en' },
+      cashTitle: 'Cash Operation History',
+      transactionTitle: 'Transaction History'
+    },
+    {
+      language: { name: 'Español', code: 'es' },
+      cashTitle: 'Historial de operaciones de efectivo',
+      transactionTitle: 'Historial de transacciones'
+    }
+  ]) {
+    test(`the two history screens have distinct names and routes in ${language.name}`, async ({ page }) => {
+      scenario.language = language;
+      await open(page);
 
-    await expect(card(page, 'cashOperationHistory').locator('.op-name')).toHaveText('Cash Operation History');
-    await expect(card(page, 'transactionHistory').locator('.op-name')).toHaveText('Transaction History');
+      const cash = card(page, 'cashOperationHistory');
+      const transactions = card(page, 'transactionHistory');
+      const search = page.getByRole('searchbox');
+      const breadcrumb = page.locator('.breadcrumb-current');
+      await expect(cash).toHaveAccessibleName(new RegExp(cashTitle));
+      await expect(transactions).toHaveAccessibleName(new RegExp(transactionTitle));
+
+      await search.fill(cashTitle);
+      await expect(cash).toHaveAttribute('data-result-card', '');
+      await expect(cash.locator('.op-name')).toHaveText(cashTitle);
+      await cash.click();
+      await expect(page).toHaveURL(/base-teller\/cash-operation-history$/);
+      await expect(page.getByRole('heading', { name: cashTitle, exact: true })).toBeVisible();
+      await expect(breadcrumb).toHaveText(cashTitle);
+
+      await page.goBack();
+      await search.fill(transactionTitle);
+      await expect(transactions).toHaveAttribute('data-result-card', '');
+      await expect(transactions.locator('.op-name')).toHaveText(transactionTitle);
+      await transactions.click();
+      await expect(page).toHaveURL(/base-teller\/transaction-history$/);
+      await expect(page.getByRole('heading', { name: transactionTitle, exact: true })).toBeVisible();
+      await expect(breadcrumb).toHaveText(transactionTitle);
+    });
+  }
+});
+
+test('reprints one account-transfer receipt and a complete filtered report with print media', async ({
+  page
+}, info) => {
+  const history = '/v2/base-teller/transaction-history';
+  const selected = historyRow(1499, 12, {
+    historyId: 'ACCOUNT_TRANSFER:1499',
+    operation: 'ACCOUNT_TRANSFER',
+    concept: 'TO_THIRD_PARTY',
+    reference: 'WEB1499-TRANSFER-1499',
+    inflow: 0,
+    outflow: 100,
+    tellerId: null
   });
+  const second = historyRow(2, 10, {
+    reference: 'WEB1499-DEPOSIT-2',
+    currencyCode: 'USD',
+    inflow: 200
+  });
+  const rows = [
+    selected,
+    second
+  ];
+  const totalsByCurrency = [
+    { currencyCode: 'MXN', decimalPlaces: 2, totalInflows: 0, totalOutflows: 100, total: -100 },
+    { currencyCode: 'USD', decimalPlaces: 2, totalInflows: 200, totalOutflows: 0, total: 200 }
+  ];
+  scenario.history = [
+    historyRow(3, 9),
+    ...rows
+  ];
+  scenario.dark = true;
+  const recordPath = `${history}/${selected.historyId}`;
+  const privateClientNumber = 'SYN-PRIVATE-215';
+  const sourceAccount = '001234563401';
+  const receipt = {
+    historyId: selected.historyId,
+    sourceType: 'ACCOUNT_TRANSFER',
+    sourceId: 1499,
+    receipt: {
+      reference: selected.reference,
+      businessDate: BUSINESS_DATE,
+      completedAt: `${BUSINESS_DATE} 12:00:00.001234+00`,
+      status: 'COMPLETED',
+      operationType: 'TO_THIRD_PARTY',
+      currencyCode: 'MXN',
+      amount: 100,
+      orderingClient: { displayName: 'Synthetic Ordering Customer', clientNumber: privateClientNumber },
+      beneficiaryClient: { displayName: 'Synthetic Beneficiary' },
+      source: { accountNo: sourceAccount, productName: 'Synthetic Savings', decimalPlaces: 2 },
+      destination: { accountNo: '001234567802', productName: 'Synthetic Loan' },
+      operatorName: 'Synthetic Operator',
+      transferDetailId: 90001
+    }
+  };
+  const reportRequests: URLSearchParams[] = [];
+  await page.context().route(/\/fineract-provider\/.*\/transaction-history(?:[/?]|$)/, async (route) => {
+    const url = new URL(route.request().url());
+    const path = decodeURIComponent(url.pathname);
+    if (route.request().method() !== 'GET') {
+      await route.fallback();
+    } else if (path.endsWith(`${history}/context`)) {
+      await route.fulfill({
+        json: {
+          tellers: [],
+          currencies: [],
+          statuses: [{ code: 'COMPLETED', label: 'Completed' }],
+          types: [],
+          operations: [
+            { code: 'ACCOUNT_TRANSFER', label: 'Account Transfer' },
+            { code: 'SAVINGS_DEPOSIT', label: 'Savings Deposit' }
+          ],
+          concepts: [
+            { code: 'TO_THIRD_PARTY', label: 'To Third Parties' },
+            { code: 'SAVINGS_DEPOSIT', label: 'Savings Deposit' }
+          ]
+        }
+      });
+    } else if (path.endsWith(`${history}/report`)) {
+      reportRequests.push(url.searchParams);
+      await route.fulfill({
+        json: {
+          generatedAt: selected.transactionDate,
+          items: rows,
+          totalFilteredRecords: rows.length,
+          totalsByCurrency
+        }
+      });
+    } else if (path.endsWith(recordPath)) {
+      await route.fulfill({
+        json: {
+          ...selected,
+          teller: null,
+          client: { displayName: 'Synthetic Ordering Customer' },
+          receiptSupported: true,
+          total: 100,
+          cashReceived: null,
+          checksReceived: null,
+          change: null,
+          adjustment: null,
+          cancellation: null
+        }
+      });
+    } else if (path.endsWith(`${recordPath}/receipt`)) {
+      await route.fulfill({ json: receipt });
+    } else if (path.endsWith(history) && url.searchParams.get('reference') === 'WEB1499') {
+      await route.fulfill({
+        json: { items: rows, totalFilteredRecords: rows.length, offset: 0, limit: 25, totalsByCurrency }
+      });
+    } else {
+      await route.fallback();
+    }
+  });
+
+  await page.addInitScript(() => {
+    window.print = () => document.body.setAttribute('data-test-print', 'opened');
+  });
+  await open(page, { fromOrganization: true, viewport: { width: 1180, height: 940 } });
+  const cashHistory = card(page, 'cashOperationHistory');
+  const transactionHistory = card(page, 'transactionHistory');
+  await expect(cashHistory.locator('.op-name')).toHaveText('Cash Operation History');
+  await expect(cashHistory).toHaveAttribute('href', '#/organization/base-teller/cash-operation-history');
+  await expect(transactionHistory.locator('.op-name')).toHaveText('Transaction History');
+  await transactionHistory.click();
+  await expect(page).toHaveURL(/\/organization\/base-teller\/transaction-history$/);
+  await page.locator('input[formcontrolname="reference"]').fill('WEB1499');
+  await page.locator('mifosx-transaction-history form').getByRole('button', { name: 'Search', exact: true }).click();
+  const selectedRow = page.getByRole('row').filter({ hasText: selected.reference });
+  await expect(selectedRow).toContainText('100.00');
+  await selectedRow.getByRole('button', { name: 'View Details' }).click();
+  await expect(page.getByRole('heading', { name: 'Transaction Details' })).toBeVisible();
+
+  const printReceipt = page.getByRole('button', { name: 'Reprint Receipt' });
+  const printReport = page.getByRole('button', { name: 'Print Results' });
+  const printableReceipt = page.locator('.receipt-print');
+  const printableReport = page.locator('.report-print');
+  const finishPrint = async () => {
+    await page.emulateMedia({ media: 'screen' });
+    await page.evaluate(() => {
+      document.body.removeAttribute('data-test-print');
+      window.dispatchEvent(new Event('afterprint'));
+    });
+  };
+
+  await printReceipt.click();
+  await expect(page.locator('body')).toHaveAttribute('data-test-print', 'opened');
+  await page.emulateMedia({ media: 'print' });
+  await expect(printableReceipt).toBeVisible();
+  await expect(printableReceipt.getByRole('heading', { name: 'Receipt', exact: true })).toBeVisible();
+  await expect(printableReceipt).toContainText(selected.reference);
+  await expect(printableReceipt).toContainText('100.00 MXN');
+  await expect(printableReceipt).toContainText('Completed');
+  await expect(printableReceipt).toContainText('•••• 3401');
+  await expect(printableReceipt).not.toContainText(
+    new RegExp(`orderingClient|transferDetailId|${privateClientNumber}|${sourceAccount}`)
+  );
+  await expect(printableReceipt.locator('pre')).toHaveCount(0);
+  await expect(printableReport).toHaveCount(0);
+  await expect(page.locator('.screen-content')).toBeHidden();
+  await expect(page.locator('mifosx-toolbar')).toBeHidden();
+  await page.screenshot({ path: info.outputPath('receipt-after.png') });
+  await page.pdf({ path: info.outputPath('receipt-after.pdf'), format: 'A4', printBackground: true });
+
+  await finishPrint();
+  await printReport.click();
+  await expect(page.locator('body')).toHaveAttribute('data-test-print', 'opened');
+  await page.emulateMedia({ media: 'print' });
+  await expect(printableReceipt).toBeHidden();
+  await expect(printableReport).toBeVisible();
+  await expect(printableReport.locator('tbody tr')).toHaveCount(rows.length);
+  await expect(printableReport.locator('tbody tr').first()).toContainText(selected.reference);
+  await expect(printableReport.locator('tbody tr').last()).toContainText(second.reference);
+  await page.setViewportSize({ width: 680, height: 940 });
+  const reportFitsPage = await printableReport.locator('table').evaluate((table) => {
+    return table.scrollWidth <= table.parentElement!.clientWidth;
+  });
+  expect(reportFitsPage).toBe(true);
+  await expect(printableReport.locator('.report-totals')).toContainText('MXN · Total Inflows: 0.00');
+  await expect(printableReport.locator('.report-totals')).toContainText('USD · Total Inflows: 200.00');
+  expect(reportRequests[0]).toBeDefined();
+  expect(reportRequests[0].get('reference')).toBe('WEB1499');
+  expect(reportRequests[0].get('order')).toBe('DESC');
+  expect(reportRequests[0].has('offset')).toBe(false);
+  expect(reportRequests[0].has('limit')).toBe(false);
+  await page.pdf({ path: info.outputPath('filtered-report.pdf'), format: 'A4' });
+
+  await finishPrint();
+  await page.setViewportSize({ width: 1180, height: 940 });
+  await printReceipt.click();
+  await expect(page.locator('body')).toHaveAttribute('data-test-print', 'opened');
+  await page.emulateMedia({ media: 'print' });
+  await expect(printableReceipt).toBeVisible();
+  await expect(printableReport).toHaveCount(0);
 });
 
 test.describe('search and keyboard', () => {
