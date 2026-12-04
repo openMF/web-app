@@ -32,7 +32,7 @@ import {
 } from '@angular/forms';
 import { MatAutocomplete, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
-import { toUnits } from '../cash-exchange/cash-exchange.models';
+import { fromUnits, toUnits } from '../cash-exchange/cash-exchange.models';
 import { MAX_DEPOSIT_QUANTITY, MXN_DEPOSIT_DENOMINATIONS } from './deposit-denominations.config';
 import { MatIconButton } from '@angular/material/button';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
@@ -101,6 +101,11 @@ import {
   RecordedDepositDecision
 } from './deposit-reconciliation.service';
 import { DepositSubmissionStateService } from './deposit-submission-state.service';
+import { MatDialog } from '@angular/material/dialog';
+import { TELLER_AML_POSTING_AVAILABLE } from '../aml/teller-aml-posting';
+import { TellerAmlScreeningComponent } from '../aml/teller-aml-screening.component';
+import { TellerAmlEscalationDialogComponent } from '../aml/teller-aml-escalation-dialog.component';
+import { TellerAmlService, TellerAmlTransaction } from '../aml/teller-aml.service';
 import { DepositReceiptExportService, DepositReceiptField } from './deposit-receipt-export.service';
 
 function extract(value: string): string {
@@ -156,6 +161,7 @@ type DepositFormGroup = FormGroup<{
     MatStepLabel,
     MatStepperNext,
     MatStepperPrevious,
+    TellerAmlScreeningComponent,
     CdkTextareaAutosize,
     FaIconComponent
   ],
@@ -178,6 +184,44 @@ export class SavingsAccountDepositComponent implements OnInit {
   isRecordingDecision = false;
 
   private readonly formBuilder: FormBuilder;
+  private readonly aml = inject(TellerAmlService);
+  private readonly dialog = inject(MatDialog);
+  readonly amlPostingAvailable = TELLER_AML_POSTING_AVAILABLE;
+
+  get canReviewAmlEscalation(): boolean {
+    return this.aml.hasPermission('REVIEW_BASE_TELLER_AML');
+  }
+
+  reviewAmlEscalation(): void {
+    if (!this.canReviewAmlEscalation) return;
+    this.dialog.open(TellerAmlEscalationDialogComponent, {
+      width: '48rem',
+      maxWidth: 'calc(100vw - 32px)',
+      data: null
+    });
+  }
+
+  get amlTransaction(): TellerAmlTransaction | null {
+    if (!this.canAccessWorkflow || !this.canContinueDetails || !this.customer?.id || !this.selectedSavingsAccount)
+      return null;
+    const form = this.depositForm.getRawValue();
+    if (String(this.selectedSavingsAccount.clientId) !== String(this.customer.id)) return null;
+    const amountUnits = this.toMoneyUnits(this.depositAmount);
+    if (amountUnits === null) return null;
+    const amount = fromUnits(amountUnits, this.currencyPrecision);
+    const date =
+      form.transactionDate instanceof Date ? this.dateUtils.getDate(form.transactionDate) : form.transactionDate;
+    return {
+      operation: 'DEPOSIT',
+      clientId: Number(this.customer.id),
+      accountId: Number(this.selectedSavingsAccountId()),
+      method: this.depositType,
+      paymentTypeId: Number(form.paymentTypeId),
+      currency: this.accountCurrencyCode(),
+      amount: amount.includes('.') ? amount.replace(/\.?0+$/, '') : amount,
+      transactionDate: date ?? ''
+    };
+  }
 
   constructor() {
     this.formBuilder = inject(FormBuilder);
@@ -1170,7 +1214,7 @@ export class SavingsAccountDepositComponent implements OnInit {
   }
 
   submit(): void {
-    if (this.workflowLocked || !this.canAccessWorkflow) return;
+    if (!this.amlPostingAvailable || this.workflowLocked || !this.canAccessWorkflow) return;
     this.errorMessage = '';
     if (!hasDepositCurrency(this.selectedSavingsAccount)) {
       this.errorMessage = extract('depositReceipt.currencyRequired');

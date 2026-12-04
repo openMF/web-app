@@ -460,7 +460,14 @@
           <mat-step>
             <ng-template matStepLabel>{{ 'creditPayment.steps.confirmation' | translate }}</ng-template>
             @if (preview) {
-              <div class="message warning-message">{{ 'creditPayment.messages.confirm' | translate }}</div>
+              @if (selectedStepIndex === 3 && amlTransaction; as transaction) {
+                <mifosx-teller-aml-screening
+                  [transaction]="transaction"
+                  [customer]="selectedCustomer?.displayName || ''"
+                  [account]="selectedLoan?.accountNo || ''"
+                  (closed)="stepper?.previous()"
+                />
+              }
               <section class="summary-grid authoritative-summary">
                 <div>
                   <span>{{ 'creditPayment.fields.customer' | translate }}</span
@@ -537,7 +544,7 @@
                   mat-raised-button
                   color="primary"
                   (click)="submitPayment()"
-                  [disabled]="isSubmitting || !canCreate"
+                  [disabled]="!amlPostingAvailable || isSubmitting || !canCreate"
                   *mifosxHasPermission="'CREATE_BASE_TELLER_CREDIT_PAYMENT'"
                 >
                   @if (isSubmitting) {
@@ -561,12 +568,27 @@
               @if (receipt.status === 'PENDING_COLLECTION' && receipt.check?.status === 'PENDING_COLLECTION') {
                 <section class="transition-panel">
                   @if (canClear) {
+                    @if (clearCheckScreening; as transaction) {
+                      <mifosx-teller-aml-screening
+                        [transaction]="transaction"
+                        [customer]="receipt.clientName"
+                        [account]="receipt.loanAccountNo"
+                        (closed)="clearCheckScreening = null"
+                      />
+                    } @else {
+                      <p>{{ 'tellerAml.postingHeld' | translate }}</p>
+                      @if (canCreate) {
+                        <button mat-stroked-button type="button" (click)="screenCheckClearance()">
+                          {{ 'tellerAml.runScreening' | translate }}
+                        </button>
+                      }
+                    }
                     <button
                       type="button"
                       mat-raised-button
                       color="primary"
                       (click)="clearCheck()"
-                      [disabled]="isTransitioning"
+                      [disabled]="!amlPostingAvailable || isTransitioning"
                     >
                       {{ 'creditPayment.actions.clearCheck' | translate }}
                     </button>

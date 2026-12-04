@@ -147,6 +147,9 @@ const completed: WithdrawalRecord = {
   savingsTransactionId: 89
 };
 
+// Exercise the retained execution and receipt code independently of the WEB-1421 release hold.
+jest.mock('../aml/teller-aml-posting', () => ({ TELLER_AML_POSTING_AVAILABLE: true }));
+
 describe('WEB-1263 withdrawal workflow', () => {
   let component: WithdrawalComponent;
   let api: any;

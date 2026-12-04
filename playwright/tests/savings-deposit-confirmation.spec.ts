@@ -5,48 +5,56 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { expect, Page, test } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
+import { expect, Page, Route, test } from '@playwright/test';
+import { createHash } from 'node:crypto';
+import { jsPDF } from 'jspdf';
 
-type Outcome =
-  | 'confirmed'
-  | 'rejected'
-  | 'uncertain'
-  | 'receipt-unavailable'
-  | 'partial'
-  | 'processing'
-  | 'long-note'
-  | 'offset-time';
+const reference = 'af9346c5-066d-41c7-a219-eb09dde82167';
+const formId = '23a2ade3-0d91-4796-88f9-dc8afd53cac0';
+const path = '/base-teller/aml/screenings';
+const url = '/#/organization/base-teller/savings-account-deposits';
+const customer = { id: 10, accountNo: 'TEST-0010', displayName: 'Alex Synthetic', active: true };
+const account = {
+  id: 77,
+  clientId: 10,
+  accountNo: 'TEST-0077',
+  productName: 'Everyday Savings',
+  currency: { code: 'MXN', decimalPlaces: 2 },
+  status: { active: true, value: 'Active' },
+  summary: { accountBalance: 500210, availableBalance: 500000 }
+};
 
-async function openPreview(
-  page: Page,
-  outcome: Outcome = 'confirmed',
-  options: { permissions?: string[]; missingCurrency?: boolean; failDecisionNote?: boolean } = {}
-) {
-  const posts: { path: string; payload: Record<string, unknown> }[] = [];
-  let receiptGets = 0;
-  let recoveryMatches = false;
-  let currencyAvailable = !options.missingCurrency;
-  const noteWrites: { note: string }[] = [];
-  const notes: { id: number; createdById: number; note: string }[] = [];
-  let completeDeposit!: () => void;
-  const commandGate = new Promise<void>((resolve) => {
-    completeDeposit = resolve;
-  });
-  const account = {
-    id: 77,
-    clientId: 10,
-    accountNo: 'TEST-0077',
-    productName: 'Everyday Savings',
-    currency: { code: 'MXN', decimalPlaces: 2 },
-    status: { active: true, value: 'Active' },
-    summary: { accountBalance: 500210, availableBalance: 500000 }
+function screening(decision: string, reason: string, escalationRequired = false) {
+  return {
+    correlationId: reference,
+    decision,
+    reason,
+    screenedAt: new Date().toISOString(),
+    expiresAt: new Date(Date.now() + 300_000).toISOString(),
+    policyVersion: 'synthetic-v1',
+    escalationRequired
   };
+}
+
+async function setup(
+  page: Page,
+  options: {
+    screen?: (route: Route) => Promise<void>;
+    form?: (route: Route) => Promise<void>;
+    permissions?: string[];
+    recovery?: boolean;
+    operatorId?: number;
+  } = {}
+) {
+  const screens: Record<string, unknown>[] = [];
+  const unexpectedWrites: string[] = [];
+  const ledgerReads: string[] = [];
   await page.addInitScript(
-    (permissions: string[]) => {
+    ({ permissions, recovery, operatorId }) => {
+      if (window.top !== window) return;
       const credentials = JSON.stringify({
         authenticated: true,
-        userId: 1,
+        userId: operatorId,
         username: 'fixture',
         officeId: 1,
         officeName: 'Test branch',
@@ -59,431 +67,397 @@ async function openPreview(
       localStorage.setItem('mifosXCredentials', credentials);
       sessionStorage.setItem('mifosXCredentials', credentials);
       localStorage.setItem('mifosXServerURL', location.origin);
+      localStorage.setItem('mifosXTenantIdentifier', 'default');
       localStorage.setItem('mifosXLanguage', JSON.stringify({ name: 'English', code: 'en' }));
-    },
-    options.permissions || ['ALL_FUNCTIONS']
-  );
-  await page.route('**/fineract-provider/**', async (route) => {
-    const url = new URL(route.request().url());
-    const path = url.pathname.replace(/^.*\/api\/v\d+/, '');
-    if (path === '/savings/77/notes') {
-      if (route.request().method() === 'GET') return route.fulfill({ json: notes });
-      const payload = route.request().postDataJSON() as { note: string };
-      noteWrites.push(payload);
-      if (options.failDecisionNote) return route.fulfill({ status: 503, json: {} });
-      notes.push({ id: 701, createdById: 1, note: payload.note });
-      return route.fulfill({ json: { resourceId: 701 } });
-    }
-    if (route.request().method() !== 'GET') {
-      posts.push({ path: path + url.search, payload: route.request().postDataJSON() });
-      if (outcome === 'processing') await commandGate;
-      if (outcome === 'uncertain') return route.abort('timedout');
-      if (outcome === 'rejected')
-        return route.fulfill({ status: 400, json: { defaultUserMessage: 'Synthetic rejection' } });
-      return route.fulfill({ json: { resourceId: 24963, savingsId: 77 } });
-    }
-    let json: unknown = [];
-    if (path === '/search')
-      json = [{ entityId: 10, entityType: 'CLIENT', entityName: 'Alex Test', entityAccountNo: 'TEST-0010' }];
-    else if (path === '/clients/10') json = { id: 10, accountNo: 'TEST-0010', displayName: 'Alex Test', active: true };
-    else if (path === '/clients/10/accounts')
-      json = { savingsAccounts: [{ ...account, ...(options.missingCurrency ? { currency: undefined } : {}) }] };
-    else if (path === '/savingsaccounts/77') {
-      if (!currencyAvailable) return route.fulfill({ status: 503, json: {} });
-      json = account;
-    } else if (path.endsWith('/transactions/template'))
-      json = { paymentTypeOptions: [{ id: 1, name: 'Cash Drawer', isCashPayment: true }] };
-    else if (path === '/savingsaccounts/77/transactions/24963') {
-      receiptGets++;
-      if (outcome === 'receipt-unavailable' && receiptGets === 1) return route.fulfill({ status: 503, json: {} });
-      json =
-        outcome === 'partial'
-          ? { id: 24963 }
-          : {
-              id: 24963,
+      if (recovery && !sessionStorage.getItem('fixtureRecoverySeeded')) {
+        sessionStorage.setItem('fixtureRecoverySeeded', 'true');
+        sessionStorage.setItem(
+          'mifosSavingsDeposit:' +
+            JSON.stringify([
+              location.origin + '/fineract-provider/api',
+              'default',
+              1
+            ]),
+          JSON.stringify({
+            version: 1,
+            context: {
               accountId: 77,
-              accountNo: 'TEST-0077',
+              account: {
+                id: 77,
+                accountNo: 'TEST-0077',
+                productName: 'Everyday Savings',
+                currency: { code: 'MXN', decimalPlaces: 2 }
+              },
+              customer: { id: 10, displayName: 'Alex Synthetic' },
               amount: 1000,
-              runningBalance: 501210,
-              cumulativeBalance: 999999,
-              currency: account.currency,
+              depositType: 'CASH',
+              paymentMethod: 'Cash Drawer',
+              receiptReference: 'TEST-original-intent',
               date: [
                 2026,
                 11,
                 10
               ],
-              reversed: false,
-              isReversal: false,
-              entryType: 'CREDIT',
-              transactionType: { value: 'Deposit', deposit: true },
-              paymentDetailData: {
-                receiptNumber: recoveryMatches ? String(posts[0].payload.receiptNumber) : 'TEST-RECEIPT-24963',
-                paymentType: { name: 'Cash Drawer' }
-              },
-              ...(outcome === 'long-note'
-                ? {
-                    note: Array.from(
-                      { length: 60 },
-                      (_, index) =>
-                        `${index + 1}: A wrapped receipt note with enough detail to extend over several rendered lines. The entire text must remain legible across page boundaries.`
-                    ).join('\n')
-                  }
-                : {}),
-              ...(outcome === 'offset-time' ? { date: [
-                      2026,
-                      11,
-                      11
-                    ], transactionTime: '00:30:00Z' } : {}),
-              ...(recoveryMatches
-                ? {
-                    date: (() => {
-                      const date = new Date(String(posts[0].payload.transactionDate));
-                      return [
-                        date.getFullYear(),
-                        date.getMonth() + 1,
-                        date.getDate()
-                      ];
-                    })()
-                  }
-                : {})
-            };
-    } else if (path === '/notifications') json = { pageItems: [] };
+              note: 'Synthetic pending deposit'
+            }
+          })
+        );
+      }
+    },
+    {
+      permissions: options.permissions ?? ['ALL_FUNCTIONS'],
+      recovery: !!options.recovery,
+      operatorId: options.operatorId ?? 1
+    }
+  );
+
+  await page.route('**/fineract-provider/**', async (route) => {
+    const actual = new URL(route.request().url());
+    const endpoint = actual.pathname.replace(/^.*\/api\/v\d+/, '');
+    if (endpoint === path) {
+      screens.push(route.request().postDataJSON());
+      return options.screen ? options.screen(route) : route.fulfill({ json: screening('ALLOW', 'SCREENED_CLEAR') });
+    }
+    if (endpoint.startsWith(path + '/') && options.form) return options.form(route);
+    if (route.request().method() !== 'GET') {
+      unexpectedWrites.push(endpoint);
+      return route.fulfill({ status: 409, json: {} });
+    }
+    let json: unknown = [];
+    if (endpoint === '/search') json = [{ entityId: 10, entityType: 'CLIENT', entityName: customer.displayName }];
+    if (endpoint === '/clients/10') json = customer;
+    if (endpoint === '/clients/10/accounts') json = { savingsAccounts: [account] };
+    if (endpoint === '/savingsaccounts/77') json = account;
+    if (endpoint.endsWith('/transactions/template')) {
+      json = {
+        paymentTypeOptions: [
+          { id: 1, name: 'Cash Drawer', isCashPayment: true },
+          { id: 2, name: 'Bank Check', isCashPayment: false }
+        ]
+      };
+    }
+    if (endpoint === '/savingsaccounts/77/transactions/24963') {
+      ledgerReads.push(endpoint);
+      json = {
+        id: 24963,
+        accountId: 77,
+        accountNo: 'TEST-0077',
+        amount: 1000,
+        runningBalance: 501210,
+        currency: account.currency,
+        date: [
+          2026,
+          11,
+          10
+        ],
+        reversed: false,
+        isReversal: false,
+        entryType: 'CREDIT',
+        transactionType: { value: 'Deposit', deposit: true },
+        paymentDetailData: { receiptNumber: 'TEST-original-intent', paymentType: { name: 'Cash Drawer' } }
+      };
+    }
+    if (endpoint === '/notifications') json = { pageItems: [] };
     await route.fulfill({ json });
   });
-  await page.goto('/#/organization/base-teller/savings-account-deposits');
+  await page.goto(url);
+  return { screens, unexpectedWrites, ledgerReads };
+}
+
+async function fillDeposit(page: Page, method: 'CASH' | 'CHECK' = 'CASH', amount = 1000) {
   await page.locator('input[formcontrolname="search"]').fill('Alex');
-  await page.getByRole('option', { name: /Alex Test/ }).click();
+  await page.getByRole('option', { name: /Alex Synthetic/ }).click();
   await page.getByRole('radio', { name: /Everyday Savings/ }).check();
   await page.locator('.selection-next').click();
-  await page.locator('input[formcontrolname="transactionAmount"]').fill('1000');
-  if (options.missingCurrency) {
-    await page.locator('input[formcontrolname="denomination"]').fill('500');
-    await page.locator('input[formcontrolname="quantity"]').fill('2');
+  await page.locator('input[formcontrolname="transactionAmount"]').fill(String(amount));
+  if (method === 'CASH') {
+    await page.getByRole('spinbutton', { name: 'Quantity of $500.00', exact: true }).fill(String(amount / 500));
   } else {
-    await page.getByRole('spinbutton', { name: 'Quantity of $500.00', exact: true }).fill('2');
-    await page.locator('.details-next').click();
-    await expect(page.locator('mat-step-header[aria-selected="true"]')).toContainText('Preview');
+    await page.getByRole('radio', { name: 'Check', exact: true }).check();
+    await page.locator('mat-select[formcontrolname="paymentTypeId"]').click();
+    await page.getByRole('option', { name: 'Bank Check' }).click();
+    for (const name of [
+      'accountNumber',
+      'checkNumber',
+      'routingCode',
+      'bankNumber'
+    ]) {
+      await page.locator(`input[formcontrolname="${name}"]`).fill(`TEST-${name}`);
+    }
   }
-  return {
-    posts,
-    receiptGets: () => receiptGets,
-    completeDeposit,
-    noteWrites,
-    provideCurrency: () => {
-      currencyAvailable = true;
-    },
-    matchRecovery: () => {
-      recoveryMatches = true;
-    }
-  };
+  await page.locator('.details-next').click();
+  await expect(page.locator('mat-step-header[aria-selected="true"]')).toContainText('Preview');
 }
 
-test('capture original preview and completed receipt', async ({ page }, testInfo) => {
-  test.skip(process.env.WEB1470_BASELINE !== '1', 'Baseline capture only');
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  const { posts } = await openPreview(page);
-  await page.screenshot({ path: testInfo.outputPath('before-preview.png'), fullPage: true });
-  await page.getByRole('button', { name: 'Submit', exact: true }).click();
-  await expect(page.locator('.receipt')).toContainText('TEST-RECEIPT-24963');
-  await page.screenshot({ path: testInfo.outputPath('before-confirmed.png'), fullPage: true });
-  expect(posts).toHaveLength(1);
-});
+const cases = [
+  {
+    decision: 'ALLOW',
+    reason: 'SCREENED_CLEAR',
+    text: 'Screening clear',
+    method: 'CASH',
+    screenshot: 'screening-clear'
+  },
+  {
+    decision: 'BLOCK',
+    reason: 'CONFIRMED_MATCH',
+    text: 'Operation blocked',
+    method: 'CHECK',
+    screenshot: 'blocked-check'
+  },
+  {
+    decision: 'ALERT',
+    reason: 'POSSIBLE_MATCH',
+    text: 'Watchlist alert',
+    method: 'CASH',
+    screenshot: 'watchlist-mobile',
+    mobile: true
+  },
+  {
+    decision: 'REVIEW_REQUIRED',
+    reason: 'PARTY_EVIDENCE_INCOMPLETE',
+    text: 'Compliance review required',
+    method: 'CASH'
+  }
+] as const;
 
-for (const width of [
-  390,
-  768,
-  1280,
-  1440,
-  1920
-]) {
-  test(`preview and confirmed receipt at ${width}px`, async ({ page }, testInfo) => {
-    await page.setViewportSize({ width, height: 1000 });
-    const { posts } = await openPreview(page);
-    const reference = await page.locator('input[formcontrolname="receiptNumber"]').inputValue();
-    await expect(page.locator('.preview-summary')).toContainText('Alex Test');
-    await expect(page.locator('.preview-total')).toContainText('$1,000.00');
-    await expect(page.locator('.receipt')).toHaveCount(0);
+for (const example of cases) {
+  test(`${example.decision} holds the ${example.method} deposit in the synthetic AML contract`, async ({
+    page
+  }, testInfo) => {
+    if ('mobile' in example) await page.setViewportSize({ width: 390, height: 900 });
+    const { screens, unexpectedWrites } = await setup(page, {
+      screen: (route) => route.fulfill({ json: screening(example.decision, example.reason) })
+    });
+    await fillDeposit(page, example.method);
+    const aml = page.getByTestId('teller-aml');
+    await expect(aml.getByRole('heading', { name: example.text })).toBeVisible();
+    await expect(aml).toContainText('Alex Synthetic');
+    await expect(aml).toContainText('TEST-0077');
+    await expect(page.getByRole('button', { name: 'Confirm deposit', exact: true })).toBeDisabled();
     await expect(page.getByTestId('deposit-success')).toHaveCount(0);
-    expect(posts).toHaveLength(0);
-    await page.screenshot({ path: testInfo.outputPath(`preview-${width}.png`), fullPage: true });
-    await page.getByRole('button', { name: 'Confirm deposit', exact: true }).click();
-    await expect(page.getByTestId('deposit-success')).toContainText('Deposit applied successfully');
-    await expect(page.locator('.receipt')).toContainText('TEST-RECEIPT-24963');
-    await expect(page.locator('.receipt')).toContainText('24963');
-    await expect(page.locator('.receipt')).toContainText('Cash Drawer');
-    await expect(page.getByTestId('confirmed-balances')).toContainText('$500,210.00');
-    await expect(page.getByTestId('confirmed-balances')).toContainText('$501,210.00');
-    await expect(page.locator('.receipt')).not.toContainText('999999');
-    expect(posts).toHaveLength(1);
-    expect(posts[0].path).toBe('/savingsaccounts/77/transactions?command=deposit');
-    expect(posts[0].payload).toMatchObject({ transactionAmount: 1000, paymentTypeId: 1, receiptNumber: reference });
+    expect(screens).toHaveLength(1);
+    expect(screens[0].transaction).toMatchObject({
+      operation: 'DEPOSIT',
+      clientId: 10,
+      accountId: 77,
+      method: example.method,
+      amount: 1000,
+      currency: 'MXN',
+      paymentTypeId: example.method === 'CASH' ? 1 : 2
+    });
+    expect(screens[0].transaction).not.toHaveProperty('checkNumber');
+    expect(unexpectedWrites).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    const columns = await page
-      .locator('.confirmation-layout')
-      .evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length);
-    expect(columns).toBe(width >= 1280 ? 2 : 1);
-    await page.screenshot({ path: testInfo.outputPath(`confirmed-${width}.png`), fullPage: true });
-    const blue = await page
-      .getByTestId('deposit-success')
-      .evaluate((element) => getComputedStyle(element).backgroundColor);
-    const rgb = blue.match(/\d+/g)!.map(Number);
-    expect(rgb[2]).toBeGreaterThan(rgb[1]);
-    await page.getByRole('tab', { name: /Customer and Account/ }).click({ force: true });
-    await expect(page.locator('mat-step-header[aria-selected="true"]')).toContainText('Preview');
-    await page.getByRole('button', { name: 'New Deposit', exact: true }).click();
-    await expect(page.locator('input[formcontrolname="search"]')).toBeFocused();
-    await expect(page.getByTestId('deposit-success')).toHaveCount(0);
-    expect(await page.locator('input[formcontrolname="receiptNumber"]').inputValue()).not.toBe(reference);
-    expect(posts).toHaveLength(1);
-  });
-}
-
-for (const outcome of [
-  'rejected',
-  'uncertain'
-] as const) {
-  test(`${outcome} never displays success or retries`, async ({ page }, testInfo) => {
-    const { posts } = await openPreview(page, outcome);
-    const reference = await page.locator('input[formcontrolname="receiptNumber"]').inputValue();
-    await page.getByRole('button', { name: 'Confirm deposit', exact: true }).click();
-    if (outcome === 'rejected') await expect(page.locator('[role="alert"]')).toBeVisible();
-    await expect(page.getByTestId('deposit-success')).toHaveCount(0);
-    await expect(page.locator('.receipt')).toHaveCount(0);
-    if (outcome === 'uncertain') {
-      await expect(page.locator('.uncertain')).toContainText(reference);
-      await expect(page.locator('.preview-total')).not.toContainText('has not been submitted');
-      await expect(page.getByRole('button', { name: 'Confirm deposit', exact: true })).toBeDisabled();
-      await expect(page.getByRole('button', { name: 'Previous', exact: true })).toBeDisabled();
+    if ('screenshot' in example) {
+      await aml.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: testInfo.outputPath(example.screenshot + '.png') });
     }
-    expect(posts).toHaveLength(1);
-    await page.screenshot({ path: testInfo.outputPath(`${outcome}.png`), fullPage: true });
+    if (example.decision === 'BLOCK') {
+      await expect(aml).toContainText('confirmed match');
+      await aml.getByRole('button', { name: 'Close' }).click();
+      await expect(aml).toHaveCount(0);
+    }
   });
 }
 
-test('receipt recovery retains confirmed command and never posts twice', async ({ page }, testInfo) => {
-  const { posts, receiptGets } = await openPreview(page, 'receipt-unavailable');
-  await page.getByRole('button', { name: 'Confirm deposit', exact: true }).click();
-  await expect(page.getByTestId('deposit-success')).toBeVisible();
-  await expect(page.locator('.receipt-recovery')).toContainText('The deposit is confirmed');
-  await expect(page.locator('.receipt')).toContainText('not a backend-confirmed receipt number');
-  await expect(page.locator('.balance-equation')).toHaveCount(0);
-  await page.screenshot({ path: testInfo.outputPath('receipt-unavailable.png'), fullPage: true });
-  await page.getByRole('button', { name: 'Retrieve receipt details', exact: true }).click();
-  await expect(page.locator('.receipt')).toContainText('TEST-RECEIPT-24963');
-  expect(receiptGets()).toBe(2);
-  expect(posts).toHaveLength(1);
-});
-
-test('partial receipt never invents balance, timestamp, cashier, branch or sharing', async ({ page }) => {
-  const { posts } = await openPreview(page, 'partial');
-  await page.getByRole('button', { name: 'Confirm deposit', exact: true }).click();
-  await expect(page.getByTestId('deposit-success')).toBeVisible();
-  await expect(page.locator('.receipt-fields')).toContainText('Unavailable');
-  await expect(page.locator('.receipt-fields')).not.toContainText('Test branch');
-  await expect(page.locator('.receipt-fields')).not.toContainText('fixture');
-  await expect(page.locator('.balance-equation, .barcode, a[href^="mailto:"]')).toHaveCount(0);
-  expect(posts).toHaveLength(1);
-});
-
-test('receipt-focused print, working PDF and Finish never repeat the financial POST', async ({ page }, testInfo) => {
-  const { posts } = await openPreview(page);
-  await page.getByRole('button', { name: 'Confirm deposit', exact: true }).click();
-  await expect(page.locator('.receipt')).toContainText('TEST-RECEIPT-24963');
-  await page.evaluate(() => {
-    window.print = () => {
-      (window as unknown as { printCalls: number }).printCalls = 1;
-    };
+test('a delayed screening cannot replace a newer amount', async ({ page }) => {
+  let attempts = 0;
+  let release!: () => void;
+  const delayed = new Promise<void>((resolve) => {
+    release = resolve;
   });
-  await page.getByRole('button', { name: 'Print Receipt', exact: true }).click();
-  expect(await page.evaluate(() => (window as unknown as { printCalls: number }).printCalls)).toBe(1);
-  const downloadEvent = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download PDF', exact: true }).click();
-  const download = await downloadEvent;
-  expect(download.suggestedFilename()).toBe('deposit-24963.pdf');
-  await download.saveAs(testInfo.outputPath('deposit-24963.pdf'));
-  expect(await download.failure()).toBeNull();
-  await page.emulateMedia({ media: 'print' });
-  await expect(page.locator('.receipt')).toBeVisible();
-  await expect(page.locator('.confirmation-main')).toBeHidden();
-  await expect(page.locator('.confirmation-footer')).toBeHidden();
-  await expect(page.locator('.receipt-actions')).toBeHidden();
-  await expect(page.locator('.mat-horizontal-stepper-header-container')).toBeHidden();
-  await page.screenshot({ path: testInfo.outputPath('print.png'), fullPage: true });
-  await page.pdf({ path: testInfo.outputPath('printed-receipt.pdf'), format: 'A4' });
-  await page.emulateMedia({ media: 'screen' });
-  await page.getByRole('button', { name: 'Finish', exact: true }).click();
-  await expect(page).toHaveURL(/#\/organization\/base-teller$/);
-  expect(posts).toHaveLength(1);
+  let handled!: () => void;
+  const delayedResponseHandled = new Promise<void>((resolve) => {
+    handled = resolve;
+  });
+  const { unexpectedWrites } = await setup(page, {
+    screen: async (route) => {
+      if (++attempts === 1) {
+        await delayed;
+        try {
+          await route.fulfill({ json: screening('ALLOW', 'SCREENED_CLEAR') });
+        } catch {
+          // The browser may cancel the intercepted request before fulfillment.
+        } finally {
+          handled();
+        }
+        return;
+      }
+      await route.fulfill({ json: screening('BLOCK', 'CONFIRMED_MATCH') });
+    }
+  });
+  const cancelled = page.waitForEvent('requestfailed', {
+    predicate: (request) =>
+      request.method() === 'POST' &&
+      new URL(request.url()).pathname.endsWith(path) &&
+      request.postDataJSON().transaction.amount === 1000
+  });
+  await fillDeposit(page);
+  const aml = page.getByTestId('teller-aml');
+  await expect(aml).toContainText('Screening transaction');
+  await page.locator('.confirmation-footer').getByRole('button', { name: 'Previous' }).click();
+  await page.locator('input[formcontrolname="transactionAmount"]').fill('1500');
+  await page.getByRole('spinbutton', { name: 'Quantity of $500.00', exact: true }).fill('3');
+  await page.locator('.details-next').click();
+  await expect(aml).toContainText('Operation blocked');
+  release();
+  await Promise.all([
+    delayedResponseHandled,
+    cancelled
+  ]);
+  await expect(aml.getByRole('heading', { name: 'Operation blocked' })).toBeVisible();
+  await expect(aml.getByText('MXN 1500', { exact: true })).toBeVisible();
+  expect(unexpectedWrites).toEqual([]);
 });
 
-test('blue branding and readable receipt in dark mode', async ({ page }, testInfo) => {
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await openPreview(page);
-  await page.evaluate(() => document.body.classList.add('dark-theme'));
-  await page.getByRole('button', { name: 'Confirm deposit', exact: true }).click();
-  await expect(page.locator('.receipt')).toContainText('TEST-RECEIPT-24963');
-  await page.screenshot({ path: testInfo.outputPath('confirmed-dark.png'), fullPage: true });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-});
-
-test('processing locks confirmation and destination until the command completes', async ({ page }) => {
-  const { posts, completeDeposit } = await openPreview(page, 'processing');
-  await page.getByRole('button', { name: 'Confirm deposit', exact: true }).click();
-  await expect(page.locator('.preview-notice')).toContainText('Processing deposit');
-  await expect(page.locator('.preview-total')).not.toContainText('has not been submitted');
+test('an absent API leaves the financial action disabled', async ({ page }) => {
+  const { unexpectedWrites } = await setup(page, { screen: (route) => route.fulfill({ status: 404, json: {} }) });
+  await fillDeposit(page);
+  await expect(page.getByTestId('teller-aml')).toContainText('AML screening is unavailable');
   await expect(page.getByRole('button', { name: 'Confirm deposit', exact: true })).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Previous', exact: true })).toBeDisabled();
-  await expect(page.getByTestId('deposit-success')).toHaveCount(0);
-  await expect(page.locator('.receipt')).toHaveCount(0);
-  await expect.poll(() => posts.length).toBe(1);
-  completeDeposit();
-  await expect(page.getByTestId('deposit-success')).toBeVisible();
-  expect(posts).toHaveLength(1);
+  expect(unexpectedWrites).toEqual([]);
 });
 
-test('uncertain deposit remains blocked after Review History, Back and reload; verification only uses GET', async ({
-  page
+test('a teller without screening permission cannot send screening or financial requests', async ({ page }) => {
+  const { screens, unexpectedWrites } = await setup(page, {
+    permissions: [
+      'DEPOSIT_SAVINGSACCOUNT',
+      'READ_CLIENT',
+      'READ_SAVINGSACCOUNT'
+    ]
+  });
+  await fillDeposit(page);
+  await expect(page.getByTestId('teller-aml')).toContainText('You do not have permission');
+  await expect(page.getByRole('button', { name: 'Confirm deposit', exact: true })).toBeDisabled();
+  expect(screens).toEqual([]);
+  expect(unexpectedWrites).toEqual([]);
+});
+
+test('the authorized reviewer generates the backend form and the teller previews, downloads and prints it', async ({
+  page,
+  browser
 }, testInfo) => {
-  const { posts, matchRecovery } = await openPreview(page, 'uncertain');
-  const reference = await page.locator('input[formcontrolname="receiptNumber"]').inputValue();
-  await page.getByRole('button', { name: 'Confirm deposit', exact: true }).click();
-  await expect(page.locator('.uncertain')).toContainText(reference);
-  await page.getByRole('link', { name: 'Review account history', exact: true }).click();
-  await expect(page).toHaveURL(/#\/clients\/10\/savings-accounts\/77\/transactions$/);
-  await page.goBack();
-  await expect(page.locator('.uncertain')).toContainText(reference);
-  await expect(page.getByRole('button', { name: 'Confirm deposit', exact: true })).toBeDisabled();
-  await page.reload();
-  await expect(page.locator('.uncertain')).toContainText(reference);
-  await expect(page.locator('input[formcontrolname="receiptNumber"]')).toHaveValue(reference);
-  await page.getByRole('textbox', { name: 'Transaction Id', exact: true }).fill('24963');
-  await page.getByRole('button', { name: 'Verify existing transaction', exact: true }).click();
-  await expect(page.locator('.deposit-recovery-controls [role="alert"]')).toContainText('remains blocked');
-  await expect(page.getByTestId('deposit-success')).toHaveCount(0);
-  matchRecovery();
-  await page.getByRole('button', { name: 'Verify existing transaction', exact: true }).click();
-  await expect(page.getByTestId('deposit-success')).toBeVisible();
-  await expect(page.locator('.receipt')).toContainText(reference);
-  expect(posts).toHaveLength(1);
-  await page.screenshot({ path: testInfo.outputPath('reconciled-deposit.png'), fullPage: true });
-  await page.reload();
-  await expect(page.locator('.selection-next')).toBeVisible();
-  expect(posts).toHaveLength(1);
-});
-
-test.describe('ledger calendar date', () => {
-  test.use({ timezoneId: 'America/Los_Angeles' });
-  test('does not move the transaction date into the previous day when an offset time is supplied', async ({ page }) => {
-    const { posts } = await openPreview(page, 'offset-time');
-    await page.getByRole('button', { name: 'Confirm deposit', exact: true }).click();
-    await expect(page.locator('.receipt-fields')).toContainText('Nov 11, 2026');
-    await expect(page.locator('.receipt-fields')).toContainText('00:30:00Z');
-    await expect(page.locator('.receipt-fields')).not.toContainText('Nov 10, 2026');
-    expect(posts).toHaveLength(1);
+  await page.setViewportSize({ width: 1280, height: 960 });
+  const doc = new jsPDF();
+  doc.setFontSize(19);
+  doc.text('Teller AML Escalation Form', 20, 26);
+  doc.setFontSize(11);
+  doc.text(
+    [
+      'Synthetic institution',
+      'Customer Alex Synthetic / Account TEST-0077',
+      'MXN 300,000.00 / Cash deposit',
+      'Escalation reason: cash deposit threshold',
+      'Teller signature __________________',
+      'Authorized signature __________________',
+      'Form reference ' + formId
+    ],
+    20,
+    42
+  );
+  const body = Buffer.from(doc.output('arraybuffer'));
+  const hash = createHash('sha256').update(body).digest('hex');
+  let issued = false;
+  let verified = false;
+  const form = (reviewer: boolean) => (route: Route) => {
+    if (route.request().method() === 'POST') {
+      if (!reviewer) return route.fulfill({ status: 403, json: {} });
+      if (route.request().url().endsWith('/verify-signature')) {
+        verified = route.request().postDataJSON().evidenceReference === 'SYN-signature-evidence';
+      } else {
+        issued = true;
+      }
+    }
+    if (route.request().url().endsWith('/form')) return route.fulfill({ body, contentType: 'application/pdf' });
+    return route.fulfill({
+      json: {
+        id: formId,
+        formVersion: 'v1',
+        documentSha256: issued ? hash : null,
+        authorizedSignerId: issued ? 19 : null,
+        verified
+      }
+    });
+  };
+  const { unexpectedWrites } = await setup(page, {
+    permissions: [
+      'DEPOSIT_SAVINGSACCOUNT',
+      'READ_CLIENT',
+      'READ_SAVINGSACCOUNT',
+      'CREATE_BASE_TELLER_AML',
+      'READ_BASE_TELLER_AML'
+    ],
+    screen: (route) => route.fulfill({ json: screening('ALLOW', 'SCREENED_CLEAR', true) }),
+    form: form(false)
   });
+  await fillDeposit(page, 'CASH', 300000);
+  await page.getByRole('button', { name: 'View escalation form', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Deposit escalation form' });
+  await expect(dialog.getByText('An independent reviewer must issue this form.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  const reviewerContext = await browser.newContext({ baseURL: new URL(page.url()).origin });
+  const reviewer = await reviewerContext.newPage();
+  await setup(reviewer, { operatorId: 19, form: form(true) });
+  await reviewer.getByRole('button', { name: 'Review escalation forms' }).click();
+  const reviewerDialog = reviewer.getByRole('dialog', { name: 'Deposit escalation form' });
+  await reviewerDialog.getByRole('textbox', { name: 'Screening reference' }).fill(reference);
+  await reviewerDialog.getByRole('button', { name: 'Generate escalation form' }).click();
+  await expect(reviewerDialog.locator('canvas')).toBeVisible();
+  await page.getByRole('button', { name: 'View escalation form', exact: true }).click();
+  await expect(dialog.locator('canvas')).toBeVisible();
+  await expect(dialog.getByText('Signature verification pending')).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Deposit escalation form' })).toHaveCSS(
+    'color',
+    'rgb(255, 255, 255)'
+  );
+  await page.screenshot({ path: testInfo.outputPath('escalation-form.png') });
+  const download = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Download PDF' }).click();
+  expect((await download).suggestedFilename()).toBe('teller-aml-escalation.pdf');
+  const printed = page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const observer = new MutationObserver((records) => {
+          for (const record of records) {
+            for (const element of Array.from(record.addedNodes)) {
+              if (!(element instanceof HTMLIFrameElement) || !element.contentWindow) continue;
+              observer.disconnect();
+              element.contentWindow.print = () => {
+                resolve(element.contentDocument?.querySelectorAll('canvas').length ?? 0);
+                element.contentWindow?.dispatchEvent(new Event('afterprint'));
+              };
+            }
+          }
+        });
+        observer.observe(document.body, { childList: true });
+      })
+  );
+  await dialog.getByRole('button', { name: 'Print PDF', exact: true }).click();
+  expect(await printed).toBe(1);
+  await reviewerDialog.getByRole('textbox', { name: 'Signature evidence reference' }).fill('SYN-signature-evidence');
+  await reviewerDialog.getByRole('button', { name: 'Verify signature' }).click();
+  await expect(reviewerDialog.getByText('Verified by the backend')).toBeVisible();
+  await reviewerContext.close();
+  await dialog.getByRole('button', { name: 'Refresh form status' }).click();
+  await expect(dialog.getByText('Verified by the backend')).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Confirm deposit', exact: true })).toBeDisabled();
+  expect(unexpectedWrites).toEqual([]);
 });
 
-test('exports a wrapped multi-page note using measured row and line breaks', async ({ page }, testInfo) => {
-  const { posts } = await openPreview(page, 'long-note');
-  await page.getByRole('button', { name: 'Confirm deposit', exact: true }).click();
-  await expect(page.locator('.receipt-fields')).toContainText('60: A wrapped receipt note');
-  const downloadEvent = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download PDF', exact: true }).click();
-  const download = await downloadEvent;
-  const path = testInfo.outputPath('long-note.pdf');
-  await download.saveAs(path);
-  const pdf = await readFile(path);
-  const pageCount = /\/Count\s+(\d+)/.exec(pdf.toString('latin1'));
-  expect(Number(pageCount?.[1])).toBeGreaterThan(1);
-  expect(await download.failure()).toBeNull();
-  expect(posts).toHaveLength(1);
-});
-
-test('missing currency blocks submission until original account metadata is retrieved, then recovery matches', async ({
+test('a historical uncertain deposit verifies the retained reference using the native ledger without replaying a write', async ({
   page
 }) => {
-  const { posts, provideCurrency, matchRecovery } = await openPreview(page, 'uncertain', { missingCurrency: true });
-  await expect(page.locator('.details-next')).toBeDisabled();
-  await expect(page.locator('.deposit-sidebar')).toContainText('Account currency and decimal precision are required');
-  expect(posts).toHaveLength(0);
-  provideCurrency();
-  await page.getByTestId('retry-deposit-currency').click();
-  await expect(page.locator('.cash-row')).toHaveCount(11);
-  await page.getByRole('spinbutton', { name: 'Quantity of $500.00', exact: true }).fill('2');
-  await page.locator('.details-next').click();
-  await page.getByRole('button', { name: 'Confirm deposit', exact: true }).click();
-  await expect(page.locator('.uncertain')).toBeVisible();
-  matchRecovery();
+  const { unexpectedWrites, ledgerReads, screens } = await setup(page, { recovery: true });
+  await expect(page.locator('.uncertain')).toContainText('TEST-original-intent');
+  await page.reload();
+  await expect(page.getByTestId('deposit-success')).toHaveCount(0);
   await page.getByRole('textbox', { name: 'Transaction Id', exact: true }).fill('24963');
   await page.getByRole('button', { name: 'Verify existing transaction', exact: true }).click();
   await expect(page.getByTestId('deposit-success')).toBeVisible();
-  expect(posts).toHaveLength(1);
-});
-
-async function fillNonPostingDecision(page: Page, reference: string) {
-  await page.locator('[formcontrolname="outcome"]').click();
-  await page.getByRole('option', { name: 'Confirmed not posted', exact: true }).click();
-  await page.getByRole('textbox', { name: 'Repeat the original request reference', exact: true }).fill(reference);
-  await page.getByRole('textbox', { name: 'Evidence or case reference', exact: true }).fill('CASE-1470');
-  await page
-    .getByRole('textbox', { name: 'Reason and reconciliation findings', exact: true })
-    .fill('Bank operations independently confirmed the original request never reached posting.');
-  await page.getByRole('checkbox', { name: /I independently verified/ }).check();
-}
-
-test('authorized non-posting adjudication saves a real account note, releases the lock, and never retries money movement', async ({
-  page
-}, testInfo) => {
-  await page.setViewportSize({ width: 390, height: 1000 });
-  const { posts, noteWrites } = await openPreview(page, 'uncertain');
-  const reference = await page.locator('input[formcontrolname="receiptNumber"]').inputValue();
-  await page.getByRole('button', { name: 'Confirm deposit', exact: true }).click();
-  await expect(page.locator('.non-posting-reconciliation')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Record reconciliation decision', exact: true })).toBeDisabled();
-  await fillNonPostingDecision(page, reference);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await page.getByRole('button', { name: 'Record reconciliation decision', exact: true }).click();
-  await expect(page.locator('.decision-recorded')).toContainText(reference);
-  await expect(page.locator('.decision-recorded')).toContainText('701');
-  await expect(page.getByTestId('deposit-success')).toHaveCount(0);
-  await expect(page.locator('.receipt')).toHaveCount(0);
-  expect(noteWrites).toHaveLength(1);
-  expect(JSON.parse(noteWrites[0].note)).toMatchObject({
-    outcome: 'NOT_POSTED',
-    requestReference: reference,
-    reviewerId: 1,
-    evidence: 'CASE-1470'
-  });
-  expect(posts).toHaveLength(1);
-  await page.screenshot({ path: testInfo.outputPath('non-posting-decision.png'), fullPage: true });
-  await page.getByRole('button', { name: 'New Deposit', exact: true }).click();
-  await expect(page.locator('input[formcontrolname="search"]')).toBeFocused();
-  expect(await page.locator('input[formcontrolname="receiptNumber"]').inputValue()).not.toBe(reference);
-  expect(posts).toHaveLength(1);
-});
-
-test('failed decision persistence leaves the unresolved request blocked across reloads', async ({ page }) => {
-  const { posts } = await openPreview(page, 'uncertain', { failDecisionNote: true });
-  const reference = await page.locator('input[formcontrolname="receiptNumber"]').inputValue();
-  await page.getByRole('button', { name: 'Confirm deposit', exact: true }).click();
-  await fillNonPostingDecision(page, reference);
-  await page.getByRole('button', { name: 'Record reconciliation decision', exact: true }).click();
-  await expect(page.locator('.deposit-recovery-controls [role="alert"]')).toContainText('remains blocked');
-  await expect(page.locator('.decision-recorded')).toHaveCount(0);
-  await page.reload();
-  await expect(page.locator('.uncertain')).toContainText(reference);
-  await expect(page.getByRole('button', { name: 'Confirm deposit', exact: true })).toBeDisabled();
-  expect(posts).toHaveLength(1);
-});
-
-test('ordinary tellers cannot record a non-posting decision', async ({ page }) => {
-  const { posts, noteWrites } = await openPreview(page, 'uncertain', { permissions: [
-      'DEPOSIT_SAVINGSACCOUNT',
-      'READ_SAVINGSACCOUNT'
-    ] });
-  await page.getByRole('button', { name: 'Confirm deposit', exact: true }).click();
-  await expect(page.locator('.uncertain')).toBeVisible();
-  await expect(page.locator('.non-posting-reconciliation')).toHaveCount(0);
-  expect(noteWrites).toHaveLength(0);
-  expect(posts).toHaveLength(1);
+  expect(ledgerReads).toHaveLength(1);
+  expect(unexpectedWrites).toEqual([]);
+  expect(screens).toEqual([]);
 });

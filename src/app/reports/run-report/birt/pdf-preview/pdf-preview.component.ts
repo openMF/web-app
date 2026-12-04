@@ -54,6 +54,7 @@ export class PdfPreviewComponent implements AfterViewInit, OnChanges, OnDestroy 
   private renderRevision = 0;
   private scale: number | null = null;
   private renderedScale = 1;
+  private printFrame: HTMLIFrameElement | null = null;
 
   get failed(): boolean {
     return this.documentFailed || this.pageRenderFailed;
@@ -79,6 +80,7 @@ export class PdfPreviewComponent implements AfterViewInit, OnChanges, OnDestroy 
     this.documentRevision++;
     this.renderRevision++;
     this.renderTask?.cancel();
+    this.printFrame?.remove();
     void this.loadingTask?.destroy();
   }
 
@@ -107,6 +109,75 @@ export class PdfPreviewComponent implements AfterViewInit, OnChanges, OnDestroy 
   fit(): void {
     this.scale = null;
     void this.renderPage();
+  }
+
+  /** Print the rendered PDF pages in their own document, independent of browser PDF plugins. */
+  async print(): Promise<void> {
+    const pdf = this.pdf;
+    if (!pdf || this.printFrame) return;
+
+    const frame = document.createElement('iframe');
+    this.printFrame = frame;
+    frame.tabIndex = -1;
+    frame.setAttribute('aria-hidden', 'true');
+    Object.assign(frame.style, {
+      position: 'fixed',
+      width: '1px',
+      height: '1px',
+      insetInlineEnd: '0',
+      insetBlockEnd: '0',
+      border: '0'
+    });
+    document.body.append(frame);
+    const release = () => {
+      frame.remove();
+      if (this.printFrame === frame) this.printFrame = null;
+    };
+    try {
+      const printDocument = frame.contentDocument;
+      const printWindow = frame.contentWindow;
+      if (!printDocument || !printWindow) throw new Error('PDF print document unavailable');
+      const styles = printDocument.createElement('style');
+      styles.textContent = `
+        @page { margin: 8mm; }
+        body { margin: 0; }
+        canvas {
+          display: block;
+          width: auto;
+          height: auto;
+          max-width: 100%;
+          max-height: 100vh;
+          break-inside: avoid;
+          break-after: page;
+        }
+        canvas:last-child { break-after: auto; }
+      `;
+      printDocument.head.append(styles);
+
+      for (let index = 1; index <= pdf.numPages; index++) {
+        const page = await pdf.getPage(index);
+        if (this.destroyed || this.pdf !== pdf) {
+          release();
+          return;
+        }
+        const viewport = page.getViewport({ scale: 2 });
+        const canvas = printDocument.createElement('canvas');
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        printDocument.body.append(canvas);
+        await page.render({ canvas, viewport }).promise;
+      }
+
+      if (this.destroyed || this.pdf !== pdf) {
+        release();
+        return;
+      }
+      printWindow.addEventListener('afterprint', release, { once: true });
+      printWindow.print();
+    } catch (error) {
+      release();
+      throw error;
+    }
   }
 
   @HostListener('window:resize')
