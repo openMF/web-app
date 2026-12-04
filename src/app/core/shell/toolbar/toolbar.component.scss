@@ -46,6 +46,12 @@
       color: #fff;
     }
 
+    // The tab of the section on screen; an open dropdown (below) still takes precedence
+    &.tab-link-active {
+      background-color: rgb(255 255 255 / 16%);
+      color: #fff;
+    }
+
     &[aria-expanded='true'] {
       background-color: var(--mat-menu-container-color);
       color: var(--mat-menu-item-label-text-color);

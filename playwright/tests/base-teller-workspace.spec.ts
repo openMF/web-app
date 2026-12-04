@@ -475,7 +475,8 @@ test.describe('operations, permissions and routes', () => {
     ],
     [
       'catalogUpdates',
-      'catalog-updates'
+      // WEB-1497: opens in the Specials tab, outside the Base Teller route tree
+      '/specials/catalog-updates'
     ]
   ];
 
@@ -489,7 +490,8 @@ test.describe('operations, permissions and routes', () => {
       await page.goto(WORKSPACE);
       await expect(card(page, id)).toBeVisible();
       await card(page, id).click();
-      await expect(page, id).toHaveURL(new RegExp(`/organization/base-teller/${route}$`));
+      const path = route.startsWith('/') ? route : `/organization/base-teller/${route}`;
+      await expect(page, id).toHaveURL(new RegExp(`${path}$`));
     }
   });
 

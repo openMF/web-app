@@ -85,6 +85,10 @@ const routes: Routes = [
     loadChildren: () => import('./settings/settings.module').then((m) => m.SettingsModule)
   },
   {
+    path: 'specials',
+    loadChildren: () => import('./specials/specials.routes').then((m) => m.SPECIALS_ROUTES)
+  },
+  {
     path: 'system',
     loadChildren: () => import('./system/system.module').then((m) => m.SystemModule)
   },

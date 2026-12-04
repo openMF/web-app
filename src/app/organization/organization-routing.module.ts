@@ -56,8 +56,6 @@ import {
   vaultDepositHistoryGuard
 } from './base-teller/vault-cash-deposit/vault-cash-deposit.guard';
 import { cashInventoryGuard } from './base-teller/cash-inventory/cash-inventory.guard';
-import { CatalogUpdatesComponent } from './base-teller/catalog-updates/catalog-updates.component';
-import { catalogUpdatesGuard } from './base-teller/catalog-updates/catalog-updates.guard';
 import { CashDrawerPickupComponent } from './base-teller/cash-drawer-pickup/cash-drawer-pickup.component';
 import { cashDrawerPickupGuard } from './base-teller/cash-drawer-pickup/cash-drawer-pickup.guard';
 import { CashExchangeComponent } from './base-teller/cash-exchange/cash-exchange.component';
@@ -530,13 +528,10 @@ const routes: Routes = [
           data: { title: 'eod.title', breadcrumb: 'eod.title' }
         },
         {
+          // Catalog Updates lives under the Specials tab (WEB-1497); links to its former URL still open it there.
           path: 'base-teller/catalog-updates',
-          component: CatalogUpdatesComponent,
-          canActivate: [catalogUpdatesGuard],
-          data: {
-            title: 'labels.heading.Catalog Updates',
-            breadcrumb: 'labels.heading.Catalog Updates'
-          }
+          pathMatch: 'full',
+          redirectTo: '/specials/catalog-updates'
         },
         {
           path: 'base-teller/cash-allocations',
