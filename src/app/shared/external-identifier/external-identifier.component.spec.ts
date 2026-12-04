@@ -66,6 +66,14 @@ describe('ExternalIdentifierComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should treat empty or whitespace-only externalId as emptyValue', () => {
+    const emptyFixture = TestBed.createComponent(ExternalIdentifierComponent);
+    emptyFixture.componentInstance.externalId = '   ';
+    emptyFixture.detectChanges();
+
+    expect(emptyFixture.componentInstance.emptyValue).toBe(true);
+  });
+
   describe('copyValue', () => {
     it('should display a success notification when copy succeeds (returns true)', () => {
       clipboard.copy.mockReturnValue(true);
