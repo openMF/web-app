@@ -8079,7 +8079,14 @@
       "detail": "Neizdevās ielādēt darījuma informāciju.",
       "denominations": "Neizdevās ielādēt nominālu informāciju.",
       "receiptUnavailable": "Šī darījuma kvīts nav pieejama.",
+      "receiptInvalid": "Kvīti neizdevās nolasīt, tāpēc nekas netika izdrukāts. Mēģiniet vēlreiz vai sazinieties ar atbalsta dienestu.",
+      "receiptNotFound": "Šis darījums vairs nav pieejams. Atrodiet to vēlreiz un atlasiet.",
+      "receiptForbidden": "Jums nav atļaujas atkārtoti drukāt šo kvīti.",
+      "receiptLoad": "Neizdevās ielādēt kvīti. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
       "report": "Neizdevās ielādēt darījumu vēstures pārskatu."
+    },
+    "receipt": {
+      "reprintNotice": "Atkārtota izdruka – oriģinālās kvīts kopija"
     },
     "validation": {
       "dateRange": "Datumam no jābūt pirms datuma līdz vai vienādam ar to.",

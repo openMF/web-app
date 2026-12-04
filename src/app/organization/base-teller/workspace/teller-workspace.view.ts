@@ -284,20 +284,21 @@ function significantScale(value: Decimal): number {
 }
 
 /**
- * Formats an exact decimal as currency for the given locale. The currency's own minor-unit count is the minimum, and a
- * value with finer precision (up to 6 digits) is never rounded away, so a sub-cent difference is not shown as 0.00.
+ * Formats an exact decimal as currency for the given locale. Fractional digits range from the currency's minor-unit
+ * count to the supplied limit, which defaults to six digits.
  */
 export function formatMoney(
   value: Decimal,
   currencyCode: string,
   locale: string,
-  decimalPlaces: number | null = null
+  decimalPlaces: number | null = null,
+  fractionDigitLimit = 6
 ): string {
   const code = currencyCode.trim().toUpperCase();
   try {
     const base = new Intl.NumberFormat(locale, { style: 'currency', currency: code });
     const minimum = decimalPlaces ?? base.resolvedOptions().minimumFractionDigits ?? 2;
-    const digits = Math.min(Math.max(minimum, significantScale(value)), 6);
+    const digits = Math.min(Math.max(minimum, significantScale(value)), fractionDigitLimit);
     const format = new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: code,

@@ -7,7 +7,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from '@jest/globals';
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 
 import { environment } from 'environments/environment';
@@ -247,6 +247,21 @@ describe('Base Teller operation registry', () => {
       expect(cashOperations?.label).not.toBe(transactions?.label);
       expect(cashOperations?.label).toBe('baseTellerWorkspace.operations.cashOperationHistory.title');
     });
+
+    const catalogs = join(__dirname, '../../../../assets/translations');
+    it.each(readdirSync(catalogs).filter((file) => file.endsWith('.json')))(
+      'keeps the card, search result, page heading and breadcrumb labels distinct in %s',
+      (locale) => {
+        const catalog = JSON.parse(readFileSync(join(catalogs, locale), 'utf8'));
+        const cashTitle = catalog.baseTellerWorkspace.operations.cashOperationHistory.title;
+        const transactionTitle = catalog.transactionHistory.title;
+
+        expect(cashTitle.trim()).not.toBe('');
+        expect(transactionTitle.trim()).not.toBe('');
+        expect(cashTitle).toBe(catalog.web1232.views.history);
+        expect(cashTitle.trim().toLocaleLowerCase()).not.toBe(transactionTitle.trim().toLocaleLowerCase());
+      }
+    );
 
     it('routes the cash-operation history to the cash-management history view, not to transaction history', () => {
       const routing = readFileSync(join(__dirname, '../../organization-routing.module.ts'), 'utf8');

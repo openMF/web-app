@@ -14,7 +14,12 @@
           <h2>{{ 'transactionHistory.title' | translate }}</h2>
           <p>{{ 'transactionHistory.description' | translate }}</p>
         </div>
-        <button mat-raised-button type="button" [disabled]="reportLoading || searchLoading" (click)="printResults()">
+        <button
+          mat-raised-button
+          type="button"
+          [disabled]="reportLoading || searchLoading || !!printMode"
+          (click)="printResults()"
+        >
           <mat-icon aria-hidden="true">print</mat-icon>
           {{ 'transactionHistory.actions.printResults' | translate }}
         </button>
@@ -405,7 +410,12 @@
                 {{ 'transactionHistory.actions.denominationDetails' | translate }}
               </button>
               @if (detail.receiptSupported) {
-                <button mat-raised-button type="button" [disabled]="receiptLoading" (click)="reprintReceipt()">
+                <button
+                  mat-raised-button
+                  type="button"
+                  [disabled]="receiptLoading || !!printMode"
+                  (click)="reprintReceipt()"
+                >
                   <mat-icon aria-hidden="true">print</mat-icon>
                   {{ 'transactionHistory.actions.reprintReceipt' | translate }}
                 </button>
@@ -542,13 +552,17 @@
   </mat-card>
 </div>
 
-@if (receipt && printMode === 'receipt') {
-  <section class="print-only receipt-print" aria-label="{{ 'transactionHistory.sections.receipt' | translate }}">
-    <h1>{{ 'transactionHistory.sections.receipt' | translate }}</h1>
-    <p>{{ receipt.sourceType }} · {{ receipt.historyId }}</p>
-    <pre>{{ receipt.receipt | json }}</pre>
-  </section>
-}
+<!-- Kept in the DOM so the logo has loaded before the print dialog opens; shown only while a receipt is printed. -->
+<section
+  class="print-only receipt-print"
+  [class.print-active]="printMode === 'receipt' && !!receiptDocument"
+  aria-label="{{ 'transactionHistory.sections.receipt' | translate }}"
+>
+  <img class="receipt-logo" src="assets/images/MifosX_logo.png" alt="Mifos X" />
+  @if (receiptDocument && printMode === 'receipt') {
+    <mifosx-transaction-history-receipt [document]="receiptDocument" />
+  }
+</section>
 
 @if (report && printMode === 'report') {
   <section class="print-only report-print" aria-label="{{ 'transactionHistory.sections.report' | translate }}">
