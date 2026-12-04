@@ -162,12 +162,18 @@
     "states": {
       "loadingFilters": "Įkeliami inventoriaus filtrai",
       "loadingInventory": "Įkeliamas kasos inventorius",
-      "empty": "Kasos inventoriaus įrašų nerasta."
+      "empty": "Kasos inventoriaus įrašų nerasta.",
+      "emptyFiltered": "Pasirinktus filtrus atitinkančių įrašų nėra. Norėdami įtraukti daugiau įrašų, filtre pasirinkite Visi.",
+      "emptyScope": "Kasos inventorius apima grynuosius pinigus, užregistruotus dabartinę verslo datą, ir vis dar saugomus čekius. Ankstesnių verslo datų grynųjų pinigų likučiai neperkeliami."
     },
     "errors": {
       "context": "Nepavyko įkelti kasos inventoriaus filtrų.",
       "inventory": "Nepavyko įkelti kasos inventoriaus.",
-      "forbidden": "Neturite teisės peržiūrėti kasos inventoriaus."
+      "forbidden": "Neturite teisės peržiūrėti kasos inventoriaus.",
+      "custodianUnavailable": "Pasirinktas saugotojas neegzistuoja arba nepatenka į jūsų prieigos sritį. Pasirinkite kitą saugotoją arba Visi.",
+      "currencyUnsupported": "Pasirinkta valiuta neįjungta. Pasirinkite kitą valiutą arba Visi.",
+      "transactionTypeInvalid": "Pasirinktas operacijos tipas nepalaikomas. Pasirinkite Grynieji, Čekis arba Visi.",
+      "invalidFilters": "Pasirinkti filtrai atmesti. Patikrinkite juos ir pritaikykite filtrus iš naujo."
     }
   },
   "creditPayment": {

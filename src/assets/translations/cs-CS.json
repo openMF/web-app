@@ -162,12 +162,18 @@
     "states": {
       "loadingFilters": "Načítání filtrů inventáře",
       "loadingInventory": "Načítání pokladní zásoby",
-      "empty": "Nebyly nalezeny žádné záznamy pokladní zásoby."
+      "empty": "Nebyly nalezeny žádné záznamy pokladní zásoby.",
+      "emptyFiltered": "Vybraným filtrům nic neodpovídá. Chcete-li zahrnout více záznamů, vyberte ve filtru možnost Vše.",
+      "emptyScope": "Pokladní zásoba zahrnuje hotovost zaúčtovanou k aktuálnímu obchodnímu datu a šeky, které jsou stále v úschově. Zůstatky hotovosti z předchozích obchodních dnů se nepřevádějí."
     },
     "errors": {
       "context": "Filtry pokladní zásoby nelze načíst.",
       "inventory": "Pokladní zásobu nelze načíst.",
-      "forbidden": "Nemáte oprávnění zobrazit pokladní zásobu."
+      "forbidden": "Nemáte oprávnění zobrazit pokladní zásobu.",
+      "custodianUnavailable": "Vybraný správce neexistuje nebo je mimo rozsah vašeho přístupu. Vyberte jiného správce nebo možnost Vše.",
+      "currencyUnsupported": "Vybraná měna není povolena. Vyberte jinou měnu nebo možnost Vše.",
+      "transactionTypeInvalid": "Vybraný typ transakce není podporován. Vyberte Hotovost, Šek nebo Vše.",
+      "invalidFilters": "Vybrané filtry byly zamítnuty. Zkontrolujte je a použijte filtry znovu."
     }
   },
   "creditPayment": {

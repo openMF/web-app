@@ -9,7 +9,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl } from '@angular/forms';
-import { HttpErrorResponse } from '@angular/common/http';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { EMPTY, Subject, catchError, finalize, switchMap } from 'rxjs';
@@ -17,6 +16,7 @@ import { EMPTY, Subject, catchError, finalize, switchMap } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { environment } from 'environments/environment';
+import { cashInventoryError } from './cash-inventory-error';
 import {
   CashInventoryContext,
   CashInventoryFilters,
@@ -69,9 +69,20 @@ export class CashInventoryComponent implements OnInit {
   contextError = '';
   inventoryError = '';
   hasLoadedInventory = false;
+  /** Whether the request behind the current result narrowed it by custodian, type or currency. */
+  resultFiltered = false;
 
   get asOf(): string | undefined {
     return this.rows.find((row) => row.asOf)?.asOf;
+  }
+
+  /** Retrying helps only a failed request, not a rejected filter, a missing permission or an expired session. */
+  get canRetryContext(): boolean {
+    return this.contextError === 'cashInventory.errors.context';
+  }
+
+  get canRetryInventory(): boolean {
+    return this.inventoryError === 'cashInventory.errors.inventory';
   }
 
   ngOnInit(): void {
@@ -104,7 +115,7 @@ export class CashInventoryComponent implements OnInit {
         },
         error: (error: unknown) => {
           this.context = undefined;
-          this.contextError = this.errorKey(error, 'cashInventory.errors.context');
+          this.contextError = cashInventoryError(error, 'cashInventory.errors.context');
         }
       });
   }
@@ -132,11 +143,13 @@ export class CashInventoryComponent implements OnInit {
           this.inventoryLoading = true;
           this.inventoryError = '';
           this.hasLoadedInventory = false;
+          // Show Last Cut-off only adds detail to rows; it never removes any.
+          this.resultFiltered = Boolean(filters.custodianKey || filters.transactionType || filters.currencyCode);
           this.cdr.markForCheck();
           return this.cashInventoryService.getInventory(filters).pipe(
             catchError((error: unknown) => {
               this.rows = [];
-              this.inventoryError = this.errorKey(error, 'cashInventory.errors.inventory');
+              this.inventoryError = cashInventoryError(error, 'cashInventory.errors.inventory');
               return EMPTY;
             }),
             finalize(() => {
@@ -163,9 +176,5 @@ export class CashInventoryComponent implements OnInit {
       permissions.includes('ALL_FUNCTIONS_READ') ||
       permissions.includes('READ_BASE_TELLER_CASH_INVENTORY')
     );
-  }
-
-  private errorKey(error: unknown, fallback: string): string {
-    return error instanceof HttpErrorResponse && error.status === 403 ? 'cashInventory.errors.forbidden' : fallback;
   }
 }

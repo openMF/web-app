@@ -162,12 +162,18 @@
     "states": {
       "loadingFilters": "Ielādē inventāra filtrus",
       "loadingInventory": "Ielādē kases inventāru",
-      "empty": "Kases inventāra ieraksti nav atrasti."
+      "empty": "Kases inventāra ieraksti nav atrasti.",
+      "emptyFiltered": "Atlasītajiem filtriem nekas neatbilst. Lai iekļautu vairāk ierakstu, filtrā atlasiet Visi.",
+      "emptyScope": "Kases inventārā ir iekļauta skaidra nauda, kas reģistrēta pašreizējā biznesa datumā, un čeki, kas joprojām ir glabāšanā. Skaidrās naudas atlikumi no iepriekšējiem biznesa datumiem netiek pārnesti."
     },
     "errors": {
       "context": "Neizdevās ielādēt kases inventāra filtrus.",
       "inventory": "Neizdevās ielādēt kases inventāru.",
-      "forbidden": "Jums nav atļaujas skatīt kases inventāru."
+      "forbidden": "Jums nav atļaujas skatīt kases inventāru.",
+      "custodianUnavailable": "Atlasītais glabātājs neeksistē vai ir ārpus jūsu piekļuves tvēruma. Izvēlieties citu glabātāju vai atlasiet Visi.",
+      "currencyUnsupported": "Atlasītā valūta nav iespējota. Izvēlieties citu valūtu vai atlasiet Visi.",
+      "transactionTypeInvalid": "Atlasītais darījuma veids netiek atbalstīts. Izvēlieties Skaidra nauda, Čeks vai Visi.",
+      "invalidFilters": "Atlasītie filtri tika noraidīti. Pārskatiet tos un lietojiet filtrus vēlreiz."
     }
   },
   "creditPayment": {

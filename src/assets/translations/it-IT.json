@@ -162,12 +162,18 @@
     "states": {
       "loadingFilters": "Caricamento filtri inventario",
       "loadingInventory": "Caricamento inventario di cassa",
-      "empty": "Nessun record di inventario di cassa trovato."
+      "empty": "Nessun record di inventario di cassa trovato.",
+      "emptyFiltered": "Nessun record corrisponde ai filtri selezionati. Seleziona Tutti in un filtro per includere più record.",
+      "emptyScope": "L’inventario di cassa include i contanti registrati alla data contabile corrente e gli assegni ancora in custodia. I saldi di contanti delle date contabili precedenti non vengono riportati."
     },
     "errors": {
       "context": "Impossibile caricare i filtri dell’inventario di cassa.",
       "inventory": "Impossibile caricare l’inventario di cassa.",
-      "forbidden": "Non hai il permesso di visualizzare l’inventario di cassa."
+      "forbidden": "Non hai il permesso di visualizzare l’inventario di cassa.",
+      "custodianUnavailable": "Il custode selezionato non esiste o è al di fuori del tuo ambito di accesso. Scegli un altro custode o seleziona Tutti.",
+      "currencyUnsupported": "La valuta selezionata non è abilitata. Scegli un’altra valuta o seleziona Tutti.",
+      "transactionTypeInvalid": "Il tipo di transazione selezionato non è supportato. Scegli Contanti, Assegno o Tutti.",
+      "invalidFilters": "I filtri selezionati sono stati rifiutati. Controllali e applica di nuovo i filtri."
     }
   },
   "creditPayment": {

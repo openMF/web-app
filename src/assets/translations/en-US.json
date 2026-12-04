@@ -162,12 +162,18 @@
     "states": {
       "loadingFilters": "Loading inventory filters",
       "loadingInventory": "Loading cash inventory",
-      "empty": "No cash inventory records found."
+      "empty": "No cash inventory records found.",
+      "emptyFiltered": "Nothing matches the selected filters. Select All in a filter to include more records.",
+      "emptyScope": "Cash inventory includes cash recorded on the current business date and checks still in custody. Cash balances from earlier business dates are not carried forward."
     },
     "errors": {
       "context": "Unable to load cash inventory filters.",
       "inventory": "Unable to load cash inventory.",
-      "forbidden": "You do not have permission to view cash inventory."
+      "forbidden": "You do not have permission to view cash inventory.",
+      "custodianUnavailable": "The selected custodian does not exist or is outside your access scope. Choose another custodian or select All.",
+      "currencyUnsupported": "The selected currency is not enabled. Choose another currency or select All.",
+      "transactionTypeInvalid": "The selected transaction type is not supported. Choose Cash, Check or All.",
+      "invalidFilters": "The selected filters were rejected. Review them and apply the filters again."
     }
   },
   "creditPayment": {

@@ -162,12 +162,18 @@
     "states": {
       "loadingFilters": "Bestandsfilter werden geladen",
       "loadingInventory": "Bargeldbestand wird geladen",
-      "empty": "Keine Bargeldbestände gefunden."
+      "empty": "Keine Bargeldbestände gefunden.",
+      "emptyFiltered": "Keine Einträge entsprechen den ausgewählten Filtern. Wählen Sie in einem Filter Alle, um weitere Einträge einzubeziehen.",
+      "emptyScope": "Der Bargeldbestand umfasst das zum aktuellen Geschäftsdatum erfasste Bargeld und Schecks, die sich noch in Verwahrung befinden. Bargeldsalden früherer Geschäftsdaten werden nicht übertragen."
     },
     "errors": {
       "context": "Die Filter für den Bargeldbestand konnten nicht geladen werden.",
       "inventory": "Der Bargeldbestand konnte nicht geladen werden.",
-      "forbidden": "Sie sind nicht berechtigt, den Bargeldbestand anzuzeigen."
+      "forbidden": "Sie sind nicht berechtigt, den Bargeldbestand anzuzeigen.",
+      "custodianUnavailable": "Der ausgewählte Verwahrer existiert nicht oder liegt außerhalb Ihres Zugriffsbereichs. Wählen Sie einen anderen Verwahrer oder Alle.",
+      "currencyUnsupported": "Die ausgewählte Währung ist nicht aktiviert. Wählen Sie eine andere Währung oder Alle.",
+      "transactionTypeInvalid": "Der ausgewählte Transaktionstyp wird nicht unterstützt. Wählen Sie Bargeld, Scheck oder Alle.",
+      "invalidFilters": "Die ausgewählten Filter wurden abgelehnt. Prüfen Sie sie und wenden Sie die Filter erneut an."
     }
   },
   "creditPayment": {

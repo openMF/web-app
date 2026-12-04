@@ -12,6 +12,7 @@ export default defineConfig({
   testDir: './playwright/tests',
   testMatch: [
     'base-teller-workspace.spec.ts',
+    'cash-inventory-monitoring.spec.ts',
     'catalog-updates-specials-tab.spec.ts',
     'credit-payment-configuration.spec.ts',
     'returned-check-payment.spec.ts',
