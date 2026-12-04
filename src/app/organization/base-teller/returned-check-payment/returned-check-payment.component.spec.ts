@@ -26,6 +26,9 @@ import {
 } from '../base-teller.service';
 import { ReturnedCheckPaymentComponent } from './returned-check-payment.component';
 
+// Exercise the retained execution and receipt code independently of the WEB-1421 release hold.
+jest.mock('../aml/teller-aml-posting', () => ({ TELLER_AML_POSTING_AVAILABLE: true }));
+
 describe('ReturnedCheckPaymentComponent', () => {
   let component: ReturnedCheckPaymentComponent;
   let fixture: ComponentFixture<ReturnedCheckPaymentComponent>;

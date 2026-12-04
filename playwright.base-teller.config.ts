@@ -15,7 +15,8 @@ export default defineConfig({
     'catalog-updates-specials-tab.spec.ts',
     'credit-payment-configuration.spec.ts',
     'returned-check-payment.spec.ts',
-    'service-payment-registration.spec.ts'
+    'service-payment-registration.spec.ts',
+    'teller-aml-withdrawal.spec.ts'
   ],
   timeout: 60000,
   workers: 1,
