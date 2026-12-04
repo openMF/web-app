@@ -164,7 +164,6 @@ export class FixedDepositAccountViewComponent implements OnInit {
       case 'Activate':
       case 'Close':
       case 'Undo Approval':
-      case 'Undo Activation':
       case 'Add Charge':
       case 'Withdrawn by Client':
       case 'Premature Close':

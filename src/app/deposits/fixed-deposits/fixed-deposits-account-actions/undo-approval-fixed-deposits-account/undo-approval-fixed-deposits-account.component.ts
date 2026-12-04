@@ -13,7 +13,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 /** Custom Services */
 import { SavingsService } from 'app/savings/savings.service';
-import { FixedDepositsService } from '../../fixed-deposits.service';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
@@ -33,7 +32,6 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 export class UndoApprovalFixedDepositsAccountComponent implements OnInit {
   private formBuilder = inject(UntypedFormBuilder);
   private savingsService = inject(SavingsService);
-  private fixedDepositsService = inject(FixedDepositsService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
@@ -41,9 +39,6 @@ export class UndoApprovalFixedDepositsAccountComponent implements OnInit {
   undoApprovalFixedDepositsAccountForm: UntypedFormGroup;
   /** Fixed Deposits Account Id */
   accountId: any;
-  /** Action to be Undo */
-  undoAction: string;
-  undoCommand: string;
 
   /**
    * Fixed deposits endpoint is not supported so using Savings endpoint.
@@ -53,11 +48,6 @@ export class UndoApprovalFixedDepositsAccountComponent implements OnInit {
    * @param {Router} router Router
    */
   constructor() {
-    this.undoCommand = 'undoapproval'; // Default command
-    this.undoAction = this.route.snapshot.params['name'];
-    if (this.undoAction === 'Undo Activation') {
-      this.undoCommand = 'undoactivate';
-    }
     this.accountId = this.route.parent.snapshot.params['fixedDepositAccountId'];
   }
 
@@ -85,16 +75,8 @@ export class UndoApprovalFixedDepositsAccountComponent implements OnInit {
     const data = {
       ...this.undoApprovalFixedDepositsAccountForm.value
     };
-    if (this.undoAction === 'Undo Activation') {
-      this.fixedDepositsService
-        .executeFixedDepositsAccountCommand(this.accountId, this.undoCommand, data)
-        .subscribe(() => {
-          this.router.navigate(['../../'], { relativeTo: this.route });
-        });
-    } else {
-      this.savingsService.executeSavingsAccountCommand(this.accountId, this.undoCommand, data).subscribe(() => {
-        this.router.navigate(['../../'], { relativeTo: this.route });
-      });
-    }
+    this.savingsService.executeSavingsAccountCommand(this.accountId, 'undoapproval', data).subscribe(() => {
+      this.router.navigate(['../../'], { relativeTo: this.route });
+    });
   }
 }
