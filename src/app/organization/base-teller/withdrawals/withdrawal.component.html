@@ -66,20 +66,12 @@
         @if (uncertain) {
           <section class="section-panel recovery-panel">
             <h3>{{ 'withdrawal.uncertain' | translate }}</h3>
-            <p>{{ 'withdrawal.recoveryHelp' | translate }}</p>
-            <mat-form-field appearance="outline"
-              ><mat-label>{{ 'withdrawal.identificationReference' | translate }}</mat-label
-              ><input matInput [formControl]="recoveryIdentity" autocomplete="off" [readonly]="busy"
-            /></mat-form-field>
-            <button
-              mat-flat-button
-              color="primary"
-              class="primary-action"
-              (click)="retryWithdrawal()"
-              [disabled]="busy"
-            >
-              {{ 'withdrawal.retrySame' | translate }}
-            </button>
+            <p>{{ 'tellerAml.withdrawalReconcile' | translate }}</p>
+            @if (recoveryReference) {
+              <p>
+                {{ 'depositReceipt.requestReference' | translate }} <strong>{{ recoveryReference }}</strong>
+              </p>
+            }
             <div class="recovery-review">
               <p>{{ 'withdrawal.reviewRecovery' | translate }}</p>
               <mat-checkbox [formControl]="recoveryReviewed">{{
@@ -110,6 +102,12 @@
             <button mat-button (click)="reset()" [disabled]="busy">{{ 'withdrawal.new' | translate }}</button>
           </div>
         } @else if (preview; as record) {
+          <mifosx-teller-aml-screening
+            [transaction]="amlTransaction"
+            [customer]="record.customer.displayName"
+            [account]="record.account.accountNumber"
+            (closed)="back()"
+          />
           <div class="section-heading">
             <h3>{{ 'accountTransfer.general' | translate }}</h3>
             <span class="status-chip"
@@ -126,7 +124,7 @@
                 color="primary"
                 class="primary-action"
                 (click)="confirmWithdrawal()"
-                [disabled]="busy"
+                [disabled]="!amlPostingAvailable || busy"
               >
                 <mat-icon aria-hidden="true">check</mat-icon>{{ 'withdrawal.confirm' | translate }}
               </button>

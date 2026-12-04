@@ -342,11 +342,14 @@
               <button mat-button (click)="newOperation()" [disabled]="isSubmitting">
                 {{ 'labels.buttons.Cancel' | translate }}
               </button>
+              <p>{{ 'tellerAml.postingHeld' | translate }}</p>
               <button
                 mat-raised-button
                 color="primary"
                 (click)="finalizePayment()"
-                [disabled]="isSubmitting || !canCreate || paymentForm.invalid || !cashIsSufficient"
+                [disabled]="
+                  !amlPostingAvailable || isSubmitting || !canCreate || paymentForm.invalid || !cashIsSufficient
+                "
                 *mifosxHasPermission="'CREATE_BASE_TELLER_RETURNED_CHECK_PAYMENT'"
               >
                 @if (isSubmitting) {

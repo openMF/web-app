@@ -31,6 +31,9 @@ import {
 } from './withdrawal.models';
 import { withdrawalError } from './withdrawal-error';
 import { WithdrawalSummaryComponent } from './withdrawal-summary.component';
+import { TELLER_AML_POSTING_AVAILABLE } from '../aml/teller-aml-posting';
+import { TellerAmlScreeningComponent } from '../aml/teller-aml-screening.component';
+import { TellerAmlTransaction } from '../aml/teller-aml.service';
 import { WithdrawalContinueDialogComponent } from './withdrawal-continue-dialog.component';
 
 @Component({ selector: 'mifosx-withdrawals', imports: [
@@ -41,7 +44,8 @@ import { WithdrawalContinueDialogComponent } from './withdrawal-continue-dialog.
     MatExpansionModule,
     WithdrawalMoneyPipe,
     MatPaginatorModule,
-    WithdrawalSummaryComponent
+    WithdrawalSummaryComponent,
+    TellerAmlScreeningComponent
   ], templateUrl: './withdrawal.component.html', styleUrls: ['./withdrawal.component.scss'] })
 export class WithdrawalComponent implements OnInit, OnDestroy {
   private readonly api = inject(WithdrawalService);
@@ -53,6 +57,24 @@ export class WithdrawalComponent implements OnInit, OnDestroy {
   private snapshot: WithdrawalRequest | null = null;
   private pending: WithdrawalRequest | null = null;
   private revision = 0;
+  readonly amlPostingAvailable = TELLER_AML_POSTING_AVAILABLE;
+  recoveryReference = '';
+
+  get amlTransaction(): TellerAmlTransaction | null {
+    if (!this.canCreate || !this.snapshot || !this.preview || !this.account || !this.context) return null;
+    const { clientId, accountId, amount, method, paymentTypeId } = this.snapshot;
+    if (this.preview.customer?.clientId !== clientId || this.preview.account?.accountId !== accountId) return null;
+    return {
+      operation: 'WITHDRAWAL',
+      clientId,
+      accountId,
+      amount,
+      method,
+      paymentTypeId,
+      currency: this.account.currencyCode,
+      transactionDate: this.context.businessDate
+    };
+  }
   context: WithdrawalContext | null = null;
   customer: WithdrawalCustomer | null = null;
   customers: WithdrawalCustomer[] = [];
@@ -127,7 +149,9 @@ export class WithdrawalComponent implements OnInit, OnDestroy {
   }
   ngOnInit() {
     try {
-      this.uncertain = !!this.api.pending;
+      const pending = this.api.pending;
+      this.uncertain = !!pending;
+      this.recoveryReference = pending?.request?.idempotencyKey ?? '';
     } catch {
       this.uncertain = true;
       this.error = 'withdrawal.recoveryUnavailable';
@@ -347,7 +371,16 @@ export class WithdrawalComponent implements OnInit, OnDestroy {
     });
   }
   async confirmWithdrawal() {
-    if (this.busy || this.uncertain || !this.canCreate || !this.preview || !this.snapshot || this.completed) return;
+    if (
+      !this.amlPostingAvailable ||
+      this.busy ||
+      this.uncertain ||
+      !this.canCreate ||
+      !this.preview ||
+      !this.snapshot ||
+      this.completed
+    )
+      return;
     this.setBusy(true);
     this.error = '';
     this.pending = { ...this.snapshot, idempotencyKey: crypto.randomUUID() };
@@ -411,7 +444,7 @@ export class WithdrawalComponent implements OnInit, OnDestroy {
       });
   }
   async retryWithdrawal() {
-    if (this.busy || !this.uncertain) return;
+    if (!this.amlPostingAvailable || this.busy || !this.uncertain) return;
     this.recoveryReviewed.reset();
     this.setBusy(true);
     this.error = '';
@@ -506,7 +539,12 @@ export class WithdrawalComponent implements OnInit, OnDestroy {
   }
   retrieve() {
     if (this.busy || this.uncertain || this.receiptId.invalid) return;
-    this.request(this.api.retrieve(Number(this.receiptId.value)), (record) => {
+    const id = Number(this.receiptId.value);
+    this.request(this.api.retrieve(id), (record) => {
+      if (record?.id !== id || record.status !== 'COMPLETED' || !(Number(record.savingsTransactionId) > 0)) {
+        this.error = 'tellerAml.withdrawalUnverified';
+        return;
+      }
       this.clearDetails();
       this.customer = null;
       this.completed = record;

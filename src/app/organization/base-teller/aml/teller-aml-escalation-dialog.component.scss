@@ -1,0 +1,46 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.mat-mdc-dialog-title.escalation-heading {
+  background: var(--mat-sys-primary, var(--ds-blue-700));
+  color: white;
+  font-weight: 600;
+}
+
+.facts {
+  display: grid;
+  /* stylelint-disable-next-line unit-allowed-list -- Responsive fractional columns. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 8px 16px;
+
+  dt {
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 16px;
+
+  mat-form-field {
+    flex: 1 1 16rem;
+  }
+}
+
+mat-dialog-actions {
+  gap: 8px;
+  row-gap: 8px;
+}

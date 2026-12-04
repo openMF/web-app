@@ -1,0 +1,96 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}
+
+.screening {
+  margin-block: 0 16px;
+}
+
+mat-card-title,
+.status,
+.hold {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status {
+  align-items: flex-start;
+  border: 1px solid currentcolor;
+  border-radius: 8px;
+  margin-block: 16px;
+  padding: 16px;
+
+  h3,
+  p {
+    margin: 0;
+  }
+
+  button {
+    margin-top: 8px;
+  }
+}
+
+mat-icon {
+  flex: none;
+}
+
+.safe {
+  --status-color: light-dark(#166438, #9ee3b0);
+}
+
+.warning {
+  --status-color: light-dark(#7a5000, #ffda8a);
+}
+
+.danger {
+  --status-color: var(--mat-sys-error, light-dark(#a82020, #ffb4ab));
+}
+
+.safe,
+.warning,
+.danger {
+  color: var(--status-color);
+  background: color-mix(in srgb, var(--status-color) 9%, var(--mat-sys-surface, light-dark(white, #242424)));
+}
+
+.neutral {
+  color: var(--mat-sys-on-secondary-container, light-dark(#184062, #c8e4ff));
+  background: var(--mat-sys-secondary-container, light-dark(#e9f3ff, #253d55));
+}
+
+.details {
+  display: grid;
+  /* stylelint-disable-next-line unit-allowed-list -- Responsive fractional columns. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 16px;
+  margin: 16px 0;
+
+  dt {
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+}
+
+.hold {
+  margin: 16px 0 0;
+  color: var(--mat-sys-on-surface-variant);
+}

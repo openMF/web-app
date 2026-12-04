@@ -33,7 +33,11 @@ import {
 } from '../base-teller.service';
 import { DepositSubmissionStateService } from './deposit-submission-state.service';
 import { DepositReceiptExportService } from './deposit-receipt-export.service';
+import { TellerAmlService } from '../aml/teller-aml.service';
 import { SavingsAccountDepositComponent } from './savings-account-deposit.component';
+
+// Exercise the retained execution and receipt code independently of the WEB-1421 release hold.
+jest.mock('../aml/teller-aml-posting', () => ({ TELLER_AML_POSTING_AVAILABLE: true }));
 
 describe('SavingsAccountDepositComponent', () => {
   let component: SavingsAccountDepositComponent;
@@ -94,13 +98,14 @@ describe('SavingsAccountDepositComponent', () => {
       ],
       providers: [
         { provide: BaseTellerService, useValue: baseTellerService },
+        { provide: TellerAmlService, useValue: { hasPermission: () => false } },
         { provide: SavingsService, useValue: savingsNotes },
         {
           provide: AuthenticationService,
           useValue: { getCredentials: jest.fn(() => ({ userId: 1, permissions: ['ALL_FUNCTIONS'] })) }
         },
         { provide: SettingsService, useValue: { businessDate, dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
-        { provide: Dates, useValue: { formatDate: jest.fn(() => '16 September 2026') } },
+        { provide: Dates, useValue: { formatDate: jest.fn(() => '16 September 2026'), getDate: () => '2026-09-16' } },
         provideRouter([]),
         provideNativeDateAdapter(),
         provideAnimationsAsync()
@@ -1321,7 +1326,9 @@ describe('SavingsAccountDepositComponent', () => {
       );
       component.submit();
       render();
-      const alerts = fixture.nativeElement.querySelectorAll('[role="alert"]');
+      const alerts = fixture.nativeElement.querySelectorAll(
+        '.workflow-card > mat-card-content > .error-message[role="alert"]'
+      );
       expect(alerts).toHaveLength(1);
       expect(alerts[0].textContent.trim()).toBe('Synthetic deposit rejected');
     });
@@ -1424,6 +1431,18 @@ describe('SavingsAccountDepositComponent', () => {
       component.depositForm.controls.transactionAmount.setValue(valid);
       expect(component.depositForm.controls.transactionAmount.valid).toBe(true);
       expect(component.accountCurrencyCode()).toBe(code);
+    });
+
+    it('serializes a small valid AML amount as a plain decimal at the account precision', () => {
+      makeFormsValid();
+      component.selectedSavingsAccount = { ...activeSavingsAccount, currency: { code: 'USD', decimalPlaces: 8 } };
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      component.denominations.at(0).patchValue({ denomination: 1e-7, quantity: 1 });
+      component.depositForm.controls.transactionAmount.setValue(1e-7);
+
+      expect(component.canContinueDetails).toBe(true);
+      expect(component.amlTransaction?.amount).toBe('0.0000001');
     });
 
     it('creates MXN shortcuts in the existing form array with zero quantities and renders both groups', () => {

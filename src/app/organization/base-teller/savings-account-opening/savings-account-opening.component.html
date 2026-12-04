@@ -542,11 +542,12 @@
                 <fa-icon icon="arrow-left" class="m-r-10"></fa-icon>
                 {{ 'labels.buttons.Previous' | translate }}
               </button>
+              <p>{{ 'tellerAml.postingHeld' | translate }}</p>
               <button
                 mat-raised-button
                 color="primary"
                 (click)="submit()"
-                [disabled]="isSubmitting || !!receipt"
+                [disabled]="!amlPostingAvailable || isSubmitting || !!receipt"
                 *mifosxHasPermission="'READ_TELLER'"
               >
                 @if (isSubmitting) {

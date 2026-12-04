@@ -1,0 +1,95 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h2 mat-dialog-title class="escalation-heading">{{ 'tellerAml.formTitle' | translate }}</h2>
+<mat-dialog-content>
+  @if (data; as details) {
+    <dl class="facts">
+      <div>
+        <dt>{{ 'labels.inputs.Client' | translate }}</dt>
+        <dd>{{ details.customer || details.transaction.clientId }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'tellerAml.account' | translate }}</dt>
+        <dd>{{ details.account || details.transaction.accountId }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'labels.inputs.Amount' | translate }}</dt>
+        <dd>{{ details.transaction.currency }} {{ details.transaction.amount }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'tellerAml.transactionDate' | translate }}</dt>
+        <dd>{{ details.transaction.transactionDate }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'tellerAml.reference' | translate }}</dt>
+        <dd>{{ details.reference }}</dd>
+      </div>
+    </dl>
+  } @else {
+    <form [formGroup]="issueForm" class="form-actions" (ngSubmit)="issue()">
+      <mat-form-field appearance="outline">
+        <mat-label>{{ 'tellerAml.reference' | translate }}</mat-label>
+        <input matInput formControlName="reference" [readonly]="busy()" maxlength="36" autocomplete="off" />
+      </mat-form-field>
+      <button mat-flat-button color="primary" type="submit" [disabled]="busy() || issueForm.invalid">
+        {{ 'tellerAml.generateForm' | translate }}
+      </button>
+    </form>
+  }
+
+  @if (busy()) {
+    <p role="status">{{ 'tellerAml.loadingForm' | translate }}</p>
+  }
+  @if (error()) {
+    <p role="alert">{{ error() | translate }}</p>
+  }
+  @if (form(); as evidenceForm) {
+    <dl class="facts">
+      <div>
+        <dt>{{ 'tellerAml.formReference' | translate }}</dt>
+        <dd>{{ evidenceForm.id }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'tellerAml.signature' | translate }}</dt>
+        <dd>{{ (evidenceForm.verified ? 'tellerAml.verified' : 'tellerAml.signaturePending') | translate }}</dd>
+      </div>
+    </dl>
+    @if (!evidenceForm.documentSha256) {
+      <p role="status">{{ 'tellerAml.awaitingReviewer' | translate }}</p>
+    }
+  }
+  @if (pdf(); as document) {
+    <mifosx-birt-pdf-preview [data]="document" />
+    @if (canVerify && !form()?.verified) {
+      <form [formGroup]="signatureForm" class="form-actions" (ngSubmit)="verify()">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'tellerAml.evidenceReference' | translate }}</mat-label>
+          <input matInput formControlName="evidence" [readonly]="busy()" maxlength="128" autocomplete="off" />
+        </mat-form-field>
+        <button mat-stroked-button type="submit" [disabled]="busy() || signatureForm.invalid">
+          {{ 'tellerAml.verifySignature' | translate }}
+        </button>
+      </form>
+    }
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>{{ 'labels.buttons.Close' | translate }}</button>
+  @if (data) {
+    <button mat-stroked-button type="button" (click)="refresh()" [disabled]="busy()">
+      {{ 'tellerAml.refreshForm' | translate }}
+    </button>
+  }
+  @if (pdf()) {
+    <button mat-stroked-button type="button" (click)="download()">{{ 'tellerAml.download' | translate }}</button>
+    <button mat-flat-button color="primary" type="button" (click)="print()" [disabled]="!canPrint">
+      {{ 'tellerAml.print' | translate }}
+    </button>
+  }
+</mat-dialog-actions>
