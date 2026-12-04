@@ -25,8 +25,7 @@
     }
   }
 
-  .as-of,
-  .empty-state {
+  .as-of {
     color: var(--mat-sys-on-surface-variant);
   }
 
@@ -67,6 +66,21 @@
   table {
     width: 100%;
     min-width: 1200px;
+  }
+
+  .empty-cell {
+    padding-block: 24px;
+  }
+
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 640px;
+
+    span {
+      color: var(--mat-sys-on-surface-variant);
+    }
   }
 
   .balance-cell {

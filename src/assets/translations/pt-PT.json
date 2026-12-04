@@ -162,12 +162,18 @@
     "states": {
       "loadingFilters": "A carregar filtros do inventário",
       "loadingInventory": "A carregar inventário de caixa",
-      "empty": "Não foram encontrados registos de inventário de caixa."
+      "empty": "Não foram encontrados registos de inventário de caixa.",
+      "emptyFiltered": "Nenhum registo corresponde aos filtros selecionados. Selecione Todos num filtro para incluir mais registos.",
+      "emptyScope": "O inventário de caixa inclui o numerário registado na data de negócio atual e os cheques que continuam em custódia. Os saldos de numerário de datas de negócio anteriores não transitam."
     },
     "errors": {
       "context": "Não foi possível carregar os filtros do inventário de caixa.",
       "inventory": "Não foi possível carregar o inventário de caixa.",
-      "forbidden": "Não tem permissão para consultar o inventário de caixa."
+      "forbidden": "Não tem permissão para consultar o inventário de caixa.",
+      "custodianUnavailable": "O custodiante selecionado não existe ou está fora do seu âmbito de acesso. Escolha outro custodiante ou selecione Todos.",
+      "currencyUnsupported": "A moeda selecionada não está ativada. Escolha outra moeda ou selecione Todos.",
+      "transactionTypeInvalid": "O tipo de transação selecionado não é suportado. Escolha Numerário, Cheque ou Todos.",
+      "invalidFilters": "Os filtros selecionados foram rejeitados. Reveja-os e aplique novamente os filtros."
     }
   },
   "creditPayment": {

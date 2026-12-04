@@ -162,12 +162,18 @@
     "states": {
       "loadingFilters": "İnventar filtrləri yüklənir",
       "loadingInventory": "Kassa inventarı yüklənir",
-      "empty": "Kassa inventarı qeydi tapılmadı."
+      "empty": "Kassa inventarı qeydi tapılmadı.",
+      "emptyFiltered": "Seçilmiş filtrlərə uyğun qeyd yoxdur. Daha çox qeyd daxil etmək üçün filtrdə Hamısı seçin.",
+      "emptyScope": "Kassa inventarına cari iş tarixində qeydə alınmış nağd pul və hələ də saxlanılan çeklər daxildir. Əvvəlki iş tarixlərinin nağd pul qalıqları keçirilmir."
     },
     "errors": {
       "context": "Kassa inventarı filtrlərini yükləmək mümkün olmadı.",
       "inventory": "Kassa inventarını yükləmək mümkün olmadı.",
-      "forbidden": "Kassa inventarına baxmaq icazəniz yoxdur."
+      "forbidden": "Kassa inventarına baxmaq icazəniz yoxdur.",
+      "custodianUnavailable": "Seçilmiş məsul şəxs mövcud deyil və ya giriş əhatənizdən kənardadır. Başqa məsul şəxs və ya Hamısı seçin.",
+      "currencyUnsupported": "Seçilmiş valyuta aktiv deyil. Başqa valyuta və ya Hamısı seçin.",
+      "transactionTypeInvalid": "Seçilmiş əməliyyat növü dəstəklənmir. Nağd pul, Çek və ya Hamısı seçin.",
+      "invalidFilters": "Seçilmiş filtrlər rədd edildi. Onları yoxlayın və filtrləri yenidən tətbiq edin."
     }
   },
   "creditPayment": {

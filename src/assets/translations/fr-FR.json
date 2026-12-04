@@ -162,12 +162,18 @@
     "states": {
       "loadingFilters": "Chargement des filtres d’inventaire",
       "loadingInventory": "Chargement de l’inventaire de caisse",
-      "empty": "Aucun enregistrement d’inventaire de caisse trouvé."
+      "empty": "Aucun enregistrement d’inventaire de caisse trouvé.",
+      "emptyFiltered": "Aucun enregistrement ne correspond aux filtres sélectionnés. Sélectionnez Tous dans un filtre pour inclure davantage d’enregistrements.",
+      "emptyScope": "L’inventaire de caisse comprend les espèces enregistrées à la date d’activité actuelle et les chèques toujours en dépôt. Les soldes d’espèces des dates d’activité précédentes ne sont pas reportés."
     },
     "errors": {
       "context": "Impossible de charger les filtres de l’inventaire de caisse.",
       "inventory": "Impossible de charger l’inventaire de caisse.",
-      "forbidden": "Vous n’êtes pas autorisé à consulter l’inventaire de caisse."
+      "forbidden": "Vous n’êtes pas autorisé à consulter l’inventaire de caisse.",
+      "custodianUnavailable": "Le dépositaire sélectionné n’existe pas ou se trouve hors de votre périmètre d’accès. Choisissez un autre dépositaire ou sélectionnez Tous.",
+      "currencyUnsupported": "La devise sélectionnée n’est pas activée. Choisissez une autre devise ou sélectionnez Tous.",
+      "transactionTypeInvalid": "Le type de transaction sélectionné n’est pas pris en charge. Choisissez Espèces, Chèque ou Tous.",
+      "invalidFilters": "Les filtres sélectionnés ont été rejetés. Vérifiez-les et appliquez de nouveau les filtres."
     }
   },
   "creditPayment": {

@@ -162,12 +162,18 @@
     "states": {
       "loadingFilters": "Cargando filtros de inventario",
       "loadingInventory": "Cargando inventario de efectivo",
-      "empty": "No se encontraron registros de inventario de efectivo."
+      "empty": "No se encontraron registros de inventario de efectivo.",
+      "emptyFiltered": "Ningún registro coincide con los filtros seleccionados. Seleccione Todos en un filtro para incluir más registros.",
+      "emptyScope": "El inventario de efectivo incluye el efectivo registrado en la fecha de negocio actual y los cheques que siguen en custodia. Los saldos de efectivo de fechas de negocio anteriores no se trasladan."
     },
     "errors": {
       "context": "No se pudieron cargar los filtros del inventario de efectivo.",
       "inventory": "No se pudo cargar el inventario de efectivo.",
-      "forbidden": "No tiene permiso para ver el inventario de efectivo."
+      "forbidden": "No tiene permiso para ver el inventario de efectivo.",
+      "custodianUnavailable": "El custodio seleccionado no existe o está fuera de su ámbito de acceso. Elija otro custodio o seleccione Todos.",
+      "currencyUnsupported": "La moneda seleccionada no está habilitada. Elija otra moneda o seleccione Todos.",
+      "transactionTypeInvalid": "El tipo de transacción seleccionado no es compatible. Elija Efectivo, Cheque o Todos.",
+      "invalidFilters": "Se rechazaron los filtros seleccionados. Revíselos y vuelva a aplicar los filtros."
     }
   },
   "creditPayment": {

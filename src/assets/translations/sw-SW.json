@@ -162,12 +162,18 @@
     "states": {
       "loadingFilters": "Inapakia vichujio vya hesabu",
       "loadingInventory": "Inapakia hesabu ya fedha",
-      "empty": "Hakuna rekodi za hesabu ya fedha zilizopatikana."
+      "empty": "Hakuna rekodi za hesabu ya fedha zilizopatikana.",
+      "emptyFiltered": "Hakuna rekodi inayolingana na vichujio vilivyochaguliwa. Chagua Zote kwenye kichujio ili kujumuisha rekodi zaidi.",
+      "emptyScope": "Hesabu ya fedha inajumuisha fedha taslimu zilizorekodiwa katika tarehe ya biashara ya sasa na hundi ambazo bado ziko chini ya utunzaji. Salio za fedha taslimu za tarehe za biashara zilizopita hazihamishwi."
     },
     "errors": {
       "context": "Imeshindwa kupakia vichujio vya hesabu ya fedha.",
       "inventory": "Imeshindwa kupakia hesabu ya fedha.",
-      "forbidden": "Huna ruhusa ya kuona hesabu ya fedha."
+      "forbidden": "Huna ruhusa ya kuona hesabu ya fedha.",
+      "custodianUnavailable": "Mtunzaji aliyechaguliwa hayupo au yuko nje ya wigo wako wa ufikiaji. Chagua mtunzaji mwingine au Zote.",
+      "currencyUnsupported": "Sarafu iliyochaguliwa haijawezeshwa. Chagua sarafu nyingine au Zote.",
+      "transactionTypeInvalid": "Aina ya muamala iliyochaguliwa haitumiki. Chagua Fedha taslimu, Hundi au Zote.",
+      "invalidFilters": "Vichujio vilivyochaguliwa vimekataliwa. Vikague kisha utumie vichujio tena."
     }
   },
   "creditPayment": {
