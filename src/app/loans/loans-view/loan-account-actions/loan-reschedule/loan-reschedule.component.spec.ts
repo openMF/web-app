@@ -98,6 +98,12 @@ describe('LoanRescheduleComponent', () => {
     expect(component.rescheduleLoanForm.valid).toBe(false);
   });
 
+  it('submits the request on the business date, so it can be approved or rejected on that date', () => {
+    const component = createComponent();
+    expect(component.rescheduleLoanForm.value.submittedOnDate).toBe(businessDate);
+    expect(component.maxDate).toBe(businessDate);
+  });
+
   describe('Submit button permission guard (WEB-1478)', () => {
     let rbacWasEnabled: boolean;
 
