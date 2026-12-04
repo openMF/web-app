@@ -179,23 +179,43 @@
 
   .print-only {
     display: block;
+    background: #fff;
     color: #000;
+  }
 
+  .report-print {
     table {
       width: 100%;
       border-collapse: collapse;
+      font-size: 0.75rem;
+      table-layout: fixed;
+    }
+
+    thead {
+      display: table-header-group;
+    }
+
+    tr {
+      break-inside: avoid;
     }
 
     th,
     td {
-      padding: 8px;
+      padding: 4px;
       border: 1px solid #000;
+      overflow-wrap: anywhere;
       text-align: start;
     }
+  }
 
-    pre {
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
+  // The receipt container stays in the DOM (for its logo) but prints only for a receipt job.
+  .receipt-print:not(.print-active) {
+    display: none;
+  }
+
+  .receipt-logo {
+    display: block;
+    height: 40px;
+    margin: 0 auto 8px;
   }
 }

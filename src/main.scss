@@ -977,8 +977,9 @@ mat-card {
 
 /* Print styles — hide app shell, show only receipt content */
 @media print {
-  // Only the savings deposit print view: suppress overlays and auxiliary app panels.
-  body:has(mifosx-base-teller-savings-account-deposit) {
+  // Print-only teller documents must flow across pages without overlay panels or scroll containers.
+  body:has(mifosx-base-teller-savings-account-deposit),
+  body:has(mifosx-transaction-history :is(.receipt-print.print-active, .report-print)) {
     .cdk-overlay-container,
     mifosx-copilot-panel {
       display: none !important;
@@ -989,6 +990,10 @@ mat-card {
       overflow: visible !important;
       height: auto !important;
     }
+  }
+
+  body:has(mifosx-transaction-history :is(.receipt-print.print-active, .report-print)) .mat-drawer-container {
+    background: #fff;
   }
 
   body:has(mifosx-end-of-day-closing) .cdk-overlay-container {

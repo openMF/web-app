@@ -8081,7 +8081,14 @@
       "detail": "Transaktionsdetails konnten nicht geladen werden.",
       "denominations": "Stückelungsdetails konnten nicht geladen werden.",
       "receiptUnavailable": "Für diese Transaktion ist kein Beleg verfügbar.",
+      "receiptInvalid": "Der Beleg konnte nicht gelesen werden, daher wurde nichts gedruckt. Versuchen Sie es erneut oder wenden Sie sich an den Support.",
+      "receiptNotFound": "Diese Transaktion ist nicht mehr verfügbar. Suchen Sie sie erneut und wählen Sie sie aus.",
+      "receiptForbidden": "Sie sind nicht berechtigt, diesen Beleg erneut zu drucken.",
+      "receiptLoad": "Der Beleg konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "report": "Bericht zum Transaktionsverlauf konnte nicht geladen werden."
+    },
+    "receipt": {
+      "reprintNotice": "Nachdruck – Kopie des Originalbelegs"
     },
     "validation": {
       "dateRange": "Datum von muss vor oder gleich Datum bis sein.",

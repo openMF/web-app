@@ -8079,7 +8079,14 @@
       "detail": "Impossible de charger les détails de la transaction.",
       "denominations": "Impossible de charger les détails des coupures.",
       "receiptUnavailable": "Le reçu n’est pas disponible pour cette transaction.",
+      "receiptInvalid": "Le reçu n’a pas pu être lu ; rien n’a été imprimé. Réessayez ou contactez le support.",
+      "receiptNotFound": "Cette transaction n’est plus disponible. Recherchez-la à nouveau, puis sélectionnez-la.",
+      "receiptForbidden": "Vous n’avez pas l’autorisation de réimprimer ce reçu.",
+      "receiptLoad": "Impossible de charger le reçu. Vérifiez votre connexion, puis réessayez.",
       "report": "Impossible de charger le rapport de l’historique."
+    },
+    "receipt": {
+      "reprintNotice": "Réimpression – copie du reçu original"
     },
     "validation": {
       "dateRange": "La date de début doit être antérieure ou égale à la date de fin.",

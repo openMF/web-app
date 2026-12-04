@@ -1,0 +1,104 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+// Rendered only inside the print-only container, so colours are fixed for paper whatever the app theme is.
+.history-receipt {
+  max-width: 640px;
+  margin: 0 auto;
+  color: #000;
+  font-size: 0.875rem;
+  line-height: 1.5;
+
+  .receipt-heading {
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #000;
+    text-align: center;
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+  }
+
+  .reprint-notice {
+    margin: 8px 0 0;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+  }
+
+  .receipt-section {
+    margin-top: 16px;
+    break-inside: avoid;
+  }
+
+  .receipt-fields {
+    margin: 0;
+
+    div {
+      display: flex;
+      gap: 16px;
+      justify-content: space-between;
+      padding: 4px 0;
+      border-bottom: 1px dotted #000;
+      break-inside: avoid;
+    }
+
+    dt {
+      flex: 0 0 40%;
+      min-width: 0;
+    }
+
+    dd {
+      min-width: 0;
+      margin: 0;
+      overflow-wrap: anywhere;
+      text-align: end;
+    }
+
+    .receipt-amount dd {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  .receipt-reference {
+    overflow-wrap: anywhere;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  tr {
+    break-inside: avoid;
+  }
+
+  th,
+  td {
+    padding: 4px 8px;
+    border: 1px solid #000;
+    text-align: start;
+  }
+
+  .numeric {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+}

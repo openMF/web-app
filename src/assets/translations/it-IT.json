@@ -8079,7 +8079,14 @@
       "detail": "Impossibile caricare i dettagli della transazione.",
       "denominations": "Impossibile caricare i dettagli dei tagli.",
       "receiptUnavailable": "La ricevuta non è disponibile per questa transazione.",
+      "receiptInvalid": "Impossibile leggere la ricevuta, quindi non è stato stampato nulla. Riprova o contatta l’assistenza.",
+      "receiptNotFound": "Questa transazione non è più disponibile. Cercala di nuovo e selezionala.",
+      "receiptForbidden": "Non hai l’autorizzazione per ristampare questa ricevuta.",
+      "receiptLoad": "Impossibile caricare la ricevuta. Controlla la connessione e riprova.",
       "report": "Impossibile caricare il report della cronologia."
+    },
+    "receipt": {
+      "reprintNotice": "Ristampa – copia della ricevuta originale"
     },
     "validation": {
       "dateRange": "Data da deve essere precedente o uguale a Data a.",
