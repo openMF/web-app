@@ -92,7 +92,8 @@ function tellerRoute(...segments: string[]): readonly string[] {
 
 /**
  * Every Base Teller operation (25 distinct routes), in display order. Routes and permissions are unchanged from the
- * previous landing page; vault deposit, vault history and withdrawals used to be computed in component getters.
+ * previous landing page, except Catalog Updates, which now opens in the Specials tab (WEB-1497); vault deposit, vault
+ * history and withdrawals used to be computed in component getters.
  */
 export const BASE_TELLER_WORKFLOWS: readonly BaseTellerWorkflow[] = [
   {
@@ -335,7 +336,11 @@ export const BASE_TELLER_WORKFLOWS: readonly BaseTellerWorkflow[] = [
     termsKey: extract('baseTellerWorkspace.operations.catalogUpdates.terms'),
     materialIcon: 'sync',
     permission: 'READ_BASE_TELLER_CATALOG_UPDATE',
-    route: tellerRoute('catalog-updates'),
+    // Opens the screen in its Specials tab (WEB-1497) rather than through the redirect from its former URL.
+    route: [
+      '/specials',
+      'catalog-updates'
+    ],
     category: 'consultations'
   },
   {

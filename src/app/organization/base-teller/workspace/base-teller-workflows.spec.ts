@@ -160,6 +160,10 @@ const PREVIOUS_INVENTORY: ReadonlyArray<readonly [
   ]
 ];
 
+/** WEB-1497 moved Catalog Updates to the Specials tab; its former Base Teller URL redirects there. */
+const RELOCATED = ['catalogUpdates'];
+const STILL_IN_BASE_TELLER = PREVIOUS_INVENTORY.filter(([id]) => !RELOCATED.includes(id));
+
 const routeOf = (id: string): string => (workflowById(id)?.route ?? []).join('/');
 
 describe('Base Teller operation registry', () => {
@@ -184,7 +188,7 @@ describe('Base Teller operation registry', () => {
       );
     });
 
-    it.each(PREVIOUS_INVENTORY)(
+    it.each(STILL_IN_BASE_TELLER)(
       'keeps %s at /organization/base-teller/%s with permission %s',
       (id, route, permission) => {
         const workflow = workflowById(id);
@@ -202,9 +206,22 @@ describe('Base Teller operation registry', () => {
       expect(new Set(BASE_TELLER_WORKFLOWS.map((workflow) => workflow.route.join('/'))).size).toBe(25);
     });
 
-    it('points every operation at a route that is registered in the organization routing module', () => {
+    it('opens Catalog Updates in its Specials tab with its unchanged permission', () => {
+      const workflow = workflowById('catalogUpdates');
+
+      expect(workflow?.route).toEqual([
+        '/specials',
+        'catalog-updates'
+      ]);
+      expect(workflow?.permission).toBe('READ_BASE_TELLER_CATALOG_UPDATE');
+      expect(workflow?.category).toBe('consultations');
+    });
+
+    it('points every other operation at a route that is registered in the organization routing module', () => {
       const routing = readFileSync(join(__dirname, '../../organization-routing.module.ts'), 'utf8');
-      for (const workflow of BASE_TELLER_WORKFLOWS) {
+      const outside = BASE_TELLER_WORKFLOWS.filter((workflow) => workflow.route[0] !== '/organization');
+      expect(outside.map((workflow) => workflow.id)).toEqual(RELOCATED);
+      for (const workflow of BASE_TELLER_WORKFLOWS.filter((candidate) => !outside.includes(candidate))) {
         const path = workflow.route.slice(1).join('/');
         expect(routing).toContain(`path: '${path}'`);
       }
