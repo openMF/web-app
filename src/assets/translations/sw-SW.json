@@ -360,7 +360,8 @@
       "preview": "Hakiki Muamala",
       "printReceipt": "Chapisha Risiti",
       "reprintReceipt": "Chapisha Risiti Tena",
-      "retrySameTransaction": "Jaribu Tena Muamala Huu"
+      "retrySameTransaction": "Jaribu Tena Muamala Huu",
+      "configureDenominations": "Sanidi Madhehebu"
     },
     "denominationTypes": {
       "BANKNOTE": "Noti",
@@ -444,6 +445,7 @@
     "guidance": {
       "opening": "Tumia utaratibu huu kufungua hazina na droo kwa mara ya kwanza. Fedha za ziada kwa droo iliyo wazi zinahitaji uhamisho unaoruhusiwa; ufunguzi hauwezi kurudiwa kwa tarehe ya biashara na sarafu ileile.",
       "denominations": "{{currency}} haina madhehebu amilifu. Mwombe msimamizi mwenye ruhusa asanidi orodha ya madhehebu. Hakiki haipatikani; thamani za pesa zisizoidhinishwa haziwezi kuingizwa.",
+      "configureDenominations": "{{currency}} haina madhehebu hai. Yasajili au yawashe katika Orodha ya Madhehebu; skrini hii itayapakia utakaporudi au utakapochagua Jaribu tena.",
       "pending": "Matokeo ya muamala hayajulikani. Jaribu tena muamala huohuo ili kupata matokeo kabla ya kuanza shughuli nyingine."
     },
     "recovery": {
@@ -495,6 +497,97 @@
       "FAILED": "Usasishaji umeshindwa",
       "UPDATING": "Inasasisha...",
       "UPDATE_REQUIRED": "Usasishaji unahitajika"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Orodha ya Madhehebu",
+    "description": "Noti na sarafu zinazohesabiwa na michakato ya fedha taslimu ya Base Teller. Madhehebu hai pekee ndiyo yanaweza kuhesabiwa; madhehebu yaliyosajiliwa hayawezi kuhaririwa, kuzimwa wala kufutwa.",
+    "labels": {
+      "currency": "Sarafu",
+      "status": "Hali",
+      "identifier": "Kitambulisho",
+      "value": "Thamani",
+      "type": "Aina",
+      "actions": "Vitendo",
+      "activeCount": "{{active}} hai kati ya {{total}}",
+      "notEnabled": "Sarafu haijawezeshwa"
+    },
+    "filters": {
+      "allCurrencies": "Sarafu zote",
+      "ALL": "Zote",
+      "ACTIVE": "Hai",
+      "INACTIVE": "Si hai"
+    },
+    "status": {
+      "active": "Hai",
+      "inactive": "Si hai"
+    },
+    "types": {
+      "BANKNOTE": "Noti",
+      "COIN": "Sarafu"
+    },
+    "actions": {
+      "register": "Sajili Dhehebu",
+      "registerCurrency": "Sajili Dhehebu la {{currency}}",
+      "activate": "Washa",
+      "activateNamed": "Washa {{identifier}}",
+      "refresh": "Onyesha Upya Orodha",
+      "returnToOpening": "Rudi kwenye Ufunguzi wa Droo ya Fedha"
+    },
+    "registration": {
+      "title": "Sajili Dhehebu",
+      "active": "Hai kwa miamala ya fedha taslimu",
+      "hints": {
+        "currencyCode": "Sarafu za shirika hazikuweza kupakiwa. Weka msimbo wa ISO wa herufi tatu; seva itahakiki kama imewezeshwa.",
+        "identifier": "Herufi, tarakimu, nukta, vistari na mistari ya chini. Huhifadhiwa kwa herufi kubwa; lazima kiwe cha kipekee.",
+        "value": "Thamani ya uso yenye nafasi za desimali zisizozidi {{places}}.",
+        "active": "Madhehebu yasiyo hai huhifadhiwa, lakini hayawezi kuhesabiwa hadi yawashwe."
+      }
+    },
+    "activation": {
+      "heading": "Washa Dhehebu",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) litapatikana mara moja katika michakato yote ya fedha taslimu na haliwezi kuzimwa. Liwashwe"
+    },
+    "states": {
+      "loading": "Inapakia orodha ya madhehebu",
+      "emptyCurrency": "Hakuna madhehebu yaliyosajiliwa kwa {{currency}}.",
+      "emptyFiltered": "Hakuna dhehebu la {{currency}} linalolingana na hali iliyochaguliwa.",
+      "noCurrencies": "Hakuna sarafu ya shirika iliyowezeshwa na hakuna madhehebu yaliyosajiliwa."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} limesajiliwa na liko hai. Michakato ya fedha taslimu ya {{currency}} sasa inaweza kulihesabu.",
+      "registeredInactive": "{{identifier}} limesajiliwa likiwa si hai. Liwashe ili liweze kuhesabiwa.",
+      "activated": "{{identifier}} liko hai. Michakato ya fedha taslimu ya {{currency}} sasa inaweza kulihesabu.",
+      "refreshFailed": "Badiliko limehifadhiwa, lakini orodha haikuweza kuonyeshwa upya. Chagua Jaribu tena."
+    },
+    "errors": {
+      "required": "Sehemu hii inahitajika",
+      "identifierPattern": "Anza kwa herufi au tarakimu; tumia herufi, tarakimu, nukta, vistari na mistari ya chini pekee",
+      "identifierLength": "Tumia herufi zisizozidi 100",
+      "decimal": "Weka namba yenye nafasi za desimali zisizozidi {{places}}, ukitumia nukta (.) kama kitenganishi cha desimali",
+      "positive": "Weka thamani kubwa kuliko sifuri",
+      "duplicateIdentifier": "Dhehebu lenye kitambulisho hiki tayari limesajiliwa.",
+      "duplicateValue": "Dhehebu lenye thamani hii tayari limesajiliwa kwa sarafu hii. Ikiwa si hai, liwashe badala yake.",
+      "currencyNotEnabled": "Sarafu hii haijawezeshwa kwa shirika.",
+      "currencyCode": "Weka msimbo wa sarafu wa ISO wa herufi tatu",
+      "type": "Chagua Noti au Sarafu.",
+      "referenceChanged": "Usanidi wa sarafu ulibadilika wakati wa kuhifadhi. Onyesha upya na ujaribu tena.",
+      "validation": "Kagua sehemu zilizoangaziwa.",
+      "generic": "Ombi halikuweza kukamilika. Jaribu tena.",
+      "unsupported": "Seva iliyounganishwa haitumii usimamizi wa orodha ya madhehebu.",
+      "registerForbidden": "Huna ruhusa ya kusajili madhehebu.",
+      "activateForbidden": "Huna ruhusa ya kuwasha madhehebu.",
+      "readForbidden": "Huna ruhusa ya kuona orodha ya madhehebu.",
+      "load": "Orodha ya madhehebu haikuweza kupakiwa.",
+      "noCurrencies": "Sarafu za shirika zilizowezeshwa hazikuweza kupakiwa. Sanidi sarafu za shirika, au funga kidirisha hiki na uonyeshe upya orodha.",
+      "uncertain": "Matokeo hayajulikani. Onyesha upya orodha ili kuthibitisha kama dhehebu lilisajiliwa kabla ya kujaribu tena.",
+      "activationUncertain": "Matokeo ya kuwasha hayajulikani. Orodha imeonyeshwa upya; kagua hali ya dhehebu.",
+      "notFound": "{{identifier}} halipo tena. Orodha imeonyeshwa upya.",
+      "activationFailed": "{{identifier}} halikuweza kuwashwa.",
+      "activationType": "Aina yake si noti wala sarafu inayohesabiwa na michakato ya fedha taslimu.",
+      "activationIdentifier": "Kitambulisho chake kina herufi ambazo michakato ya fedha taslimu haikubali.",
+      "activationDuplicate": "Dhehebu hai tayari linatumia kitambulisho hicho hicho.",
+      "activationValue": "Thamani yake si kiasi chanya chenye nafasi za desimali za sarafu."
     }
   },
   "servicePayment": {
@@ -11442,6 +11535,10 @@
       "catalogUpdates": {
         "description": "Services, currencies and denominations",
         "terms": "catalog, update, synchronize, sync, services"
+      },
+      "denominationCatalog": {
+        "description": "Noti na sarafu zinazohesabiwa katika miamala ya fedha taslimu",
+        "terms": "madhehebu, noti, sarafu, orodha, sanidi, fedha taslimu"
       },
       "cashAllocation": {
         "description": "Receive the day's opening funds",

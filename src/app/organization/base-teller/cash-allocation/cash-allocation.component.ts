@@ -16,6 +16,7 @@ import {
   ValidationErrors,
   Validators
 } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService, _ as extract } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
@@ -40,6 +41,7 @@ import {
   FineractId
 } from '../base-teller.service';
 import { CashAllocationConfirmDialogComponent } from './cash-allocation-confirm-dialog.component';
+import { canConfigureDenominationCatalog } from '../denomination-catalog/denomination-catalog.guard';
 
 type DenominationGroup = FormGroup<{
   denominationId: FormControl<string>;
@@ -70,7 +72,10 @@ export class CashAllocationComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private settingsService = inject(SettingsService);
   private translate = inject(TranslateService);
+  private route = inject(ActivatedRoute);
   private contextRequests = new Subject<string | undefined>();
+  /** Currency named by the denomination catalog's return link; honoured once, and only when it is offered. */
+  private preferredCurrencyCode?: string;
 
   readonly operationTypes: CashAllocationType[] = [
     'SAFE_VAULT_OPENING',
@@ -103,6 +108,8 @@ export class CashAllocationComponent implements OnInit {
   canRead = false;
   canCreate = false;
   canReprint = false;
+  /** Catalog administrators get a link to configure missing denominations; tellers only see the guidance. */
+  canConfigureDenominations = false;
   private pendingRequest?: CashAllocationRequest;
   private pendingRecoveryStorageKey?: string;
   private pendingSignature = '';
@@ -187,6 +194,9 @@ export class CashAllocationComponent implements OnInit {
     this.canRead = this.hasPermission('READ_BASE_TELLER_CASH_ALLOCATION');
     this.canCreate = this.hasPermission('CREATE_BASE_TELLER_CASH_ALLOCATION');
     this.canReprint = this.hasPermission('REPRINT_BASE_TELLER_CASH_ALLOCATION');
+    this.canConfigureDenominations = canConfigureDenominationCatalog(
+      this.authenticationService.getCredentials()?.permissions ?? []
+    );
     if (!this.canRead) {
       this.errorMessage = 'cashAllocation.errors.noReadPermission';
       return;
@@ -217,6 +227,10 @@ export class CashAllocationComponent implements OnInit {
               if (currencyCode) return of(this.selectedContext(context, currencyCode));
               this.updateCurrencyOptions(context.currencies, scope, true);
               const previousCode = this.allocationForm.controls.currencyCode.value;
+              const preferredCode = this.currencyOptions.find(
+                (currency) => currency.code === this.preferredCurrencyCode
+              )?.code;
+              this.preferredCurrencyCode = undefined;
               if (this.currencyOptions.length === 0) {
                 this.allocationForm.controls.currencyCode.setValue('');
                 return of({ ...context, currencies: [] });
@@ -225,7 +239,7 @@ export class CashAllocationComponent implements OnInit {
                 this.allocationForm.controls.currencyCode.setValue('');
                 throw new Error('cashAllocation.errors.currencyUnavailable');
               }
-              const selectedCode = previousCode || this.currencyOptions[0].code;
+              const selectedCode = previousCode || preferredCode || this.currencyOptions[0].code;
               this.allocationForm.controls.currencyCode.setValue(selectedCode);
               return this.baseTellerService
                 .getCashAllocationContext(officeId!, selectedCode)
@@ -282,6 +296,8 @@ export class CashAllocationComponent implements OnInit {
       )
       .subscribe();
     this.restorePendingRequest();
+    const requestedCode = (this.route.snapshot.queryParamMap.get('currencyCode') ?? '').trim().toUpperCase();
+    if (!this.pendingRequest && /^[A-Z]{3}$/.test(requestedCode)) this.preferredCurrencyCode = requestedCode;
     this.loadContext(this.pendingRequest?.currencyCode);
   }
 

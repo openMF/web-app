@@ -1,0 +1,225 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container denomination-catalog">
+  <mat-card>
+    <mat-card-content>
+      <header>
+        <div>
+          <h2>{{ 'denominationCatalog.title' | translate }}</h2>
+          <p>{{ 'denominationCatalog.description' | translate }}</p>
+        </div>
+        <div class="header-actions">
+          @if (fromCashAllocation) {
+            <a
+              mat-stroked-button
+              routerLink="/organization/base-teller/cash-allocations"
+              [queryParams]="returnQueryParams"
+              data-testid="denomination-return-to-opening"
+            >
+              {{ 'denominationCatalog.actions.returnToOpening' | translate }}
+            </a>
+          }
+          @if (canCreate) {
+            <button
+              mat-raised-button
+              color="primary"
+              type="button"
+              (click)="openRegistration()"
+              [disabled]="isLoading || !hasLoaded"
+              data-testid="denomination-register"
+            >
+              <mat-icon aria-hidden="true">add</mat-icon>
+              {{ 'denominationCatalog.actions.register' | translate }}
+            </button>
+          }
+        </div>
+      </header>
+
+      @if (notice) {
+        <div
+          class="message"
+          [class.success]="notice.tone === 'success'"
+          [class.error]="notice.tone === 'error'"
+          [attr.role]="notice.tone === 'error' ? 'alert' : 'status'"
+          data-testid="denomination-notice"
+        >
+          <span>
+            {{ notice.key | translate: notice.params }}
+            @if (notice.detail) {
+              {{ notice.detail | translate }}
+            }
+          </span>
+        </div>
+      }
+
+      @if (loadError) {
+        <div class="message error" role="alert" data-testid="denomination-load-error">
+          <span>{{ loadError | translate }}</span>
+          <button mat-button type="button" (click)="refresh()" [disabled]="isLoading">
+            {{ 'labels.buttons.Retry' | translate }}
+          </button>
+        </div>
+      }
+
+      @if (isLoading) {
+        <div class="loading-state" role="status" aria-live="polite">
+          <mat-spinner diameter="40"></mat-spinner>
+          <span>{{ 'denominationCatalog.states.loading' | translate }}</span>
+        </div>
+      }
+
+      @if (hasLoaded) {
+        <form [formGroup]="filters" class="filter-panel" (ngSubmit)="refresh()">
+          <mat-form-field floatLabel="always">
+            <mat-label>{{ 'denominationCatalog.labels.currency' | translate }}</mat-label>
+            <mat-select
+              formControlName="currencyCode"
+              [placeholder]="'denominationCatalog.filters.allCurrencies' | translate"
+              data-testid="denomination-filter-currency"
+            >
+              <mat-option [value]="null">{{ 'denominationCatalog.filters.allCurrencies' | translate }}</mat-option>
+              @for (currency of currencyOptions; track currency.code) {
+                <mat-option [value]="currency.code">
+                  {{ currency.code }}
+                  @if (currency.name) {
+                    — {{ currency.name }}
+                  }
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>{{ 'denominationCatalog.labels.status' | translate }}</mat-label>
+            <mat-select formControlName="status" data-testid="denomination-filter-status">
+              @for (status of statuses; track status) {
+                <mat-option [value]="status">{{ 'denominationCatalog.filters.' + status | translate }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+
+          <button mat-stroked-button type="submit" [disabled]="isLoading">
+            {{ 'denominationCatalog.actions.refresh' | translate }}
+          </button>
+        </form>
+
+        @for (group of groups; track group.code) {
+          <section class="currency-group" [attr.aria-labelledby]="'denomination-currency-' + group.code">
+            <div class="group-heading">
+              <h3 [id]="'denomination-currency-' + group.code">
+                {{ group.code }}
+                @if (group.name) {
+                  <span class="currency-name">{{ group.name }}</span>
+                }
+              </h3>
+              <span class="summary">
+                {{
+                  'denominationCatalog.labels.activeCount'
+                    | translate: { active: group.activeCount, total: group.total }
+                }}
+              </span>
+              @if (group.enabled === false) {
+                <span class="badge warning">{{ 'denominationCatalog.labels.notEnabled' | translate }}</span>
+              }
+            </div>
+
+            @if (group.entries.length) {
+              <div class="table-wrapper">
+                <table mat-table [dataSource]="group.entries" [attr.data-testid]="'denomination-table-' + group.code">
+                  <ng-container matColumnDef="identifier">
+                    <th mat-header-cell *matHeaderCellDef>{{ 'denominationCatalog.labels.identifier' | translate }}</th>
+                    <td mat-cell *matCellDef="let entry">{{ entry.identifier }}</td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="value">
+                    <th mat-header-cell *matHeaderCellDef class="numeric">
+                      {{ 'denominationCatalog.labels.value' | translate }}
+                    </th>
+                    <td mat-cell *matCellDef="let entry" class="numeric">
+                      {{ formatValue(entry, group) }} {{ entry.currencyCode }}
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="type">
+                    <th mat-header-cell *matHeaderCellDef>{{ 'denominationCatalog.labels.type' | translate }}</th>
+                    <td mat-cell *matCellDef="let entry">{{ typeKey(entry.denominationType) | translate }}</td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="status">
+                    <th mat-header-cell *matHeaderCellDef>{{ 'denominationCatalog.labels.status' | translate }}</th>
+                    <td mat-cell *matCellDef="let entry">
+                      <span class="badge" [class.active]="entry.active">
+                        {{
+                          (entry.active ? 'denominationCatalog.status.active' : 'denominationCatalog.status.inactive')
+                            | translate
+                        }}
+                      </span>
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="actions">
+                    <th mat-header-cell *matHeaderCellDef class="actions">
+                      <span class="cdk-visually-hidden">{{ 'denominationCatalog.labels.actions' | translate }}</span>
+                    </th>
+                    <td mat-cell *matCellDef="let entry" class="actions">
+                      @if (!entry.active) {
+                        <button
+                          mat-stroked-button
+                          type="button"
+                          (click)="activate(entry, group)"
+                          [disabled]="activatingId !== undefined || isLoading"
+                          [attr.aria-label]="
+                            'denominationCatalog.actions.activateNamed' | translate: { identifier: entry.identifier }
+                          "
+                          [attr.data-testid]="'denomination-activate-' + entry.identifier"
+                        >
+                          @if (activatingId === entry.id) {
+                            <mat-spinner diameter="20"></mat-spinner>
+                          }
+                          {{ 'denominationCatalog.actions.activate' | translate }}
+                        </button>
+                      }
+                    </td>
+                  </ng-container>
+
+                  <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                  <tr
+                    mat-row
+                    *matRowDef="let entry; columns: displayedColumns"
+                    [class.inactive-row]="!entry.active"
+                  ></tr>
+                </table>
+              </div>
+            } @else {
+              <div class="empty-state" role="status" [attr.data-testid]="'denomination-empty-' + group.code">
+                <strong>
+                  {{
+                    (group.total
+                      ? 'denominationCatalog.states.emptyFiltered'
+                      : 'denominationCatalog.states.emptyCurrency'
+                    ) | translate: { currency: group.code }
+                  }}
+                </strong>
+                @if (!group.total && canCreate && group.enabled !== false) {
+                  <button mat-stroked-button type="button" (click)="openRegistration(group.code)">
+                    {{ 'denominationCatalog.actions.registerCurrency' | translate: { currency: group.code } }}
+                  </button>
+                }
+              </div>
+            }
+          </section>
+        } @empty {
+          <div class="empty-state" role="status">
+            <strong>{{ 'denominationCatalog.states.noCurrencies' | translate }}</strong>
+          </div>
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -157,12 +157,32 @@
                     >
                       {{ 'labels.buttons.Retry' | translate }}
                     </button>
-                    <p>
-                      {{
-                        'cashAllocation.guidance.denominations'
-                          | translate: { currency: allocationForm.controls.currencyCode.value }
-                      }}
-                    </p>
+                    @if (canConfigureDenominations) {
+                      <p>
+                        {{
+                          'cashAllocation.guidance.configureDenominations'
+                            | translate: { currency: allocationForm.controls.currencyCode.value }
+                        }}
+                      </p>
+                      <a
+                        mat-stroked-button
+                        routerLink="/organization/base-teller/denomination-catalog"
+                        [queryParams]="{
+                          currencyCode: allocationForm.controls.currencyCode.value,
+                          from: 'cash-allocation'
+                        }"
+                        data-testid="cash-allocation-configure-denominations"
+                      >
+                        {{ 'cashAllocation.actions.configureDenominations' | translate }}
+                      </a>
+                    } @else {
+                      <p>
+                        {{
+                          'cashAllocation.guidance.denominations'
+                            | translate: { currency: allocationForm.controls.currencyCode.value }
+                        }}
+                      </p>
+                    }
                   </div>
                 } @else if (denominations.length > 0) {
                   <div class="denomination-header">

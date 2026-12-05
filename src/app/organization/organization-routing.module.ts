@@ -50,6 +50,7 @@ import { CashManagementComponent } from './base-teller/cash-management/cash-mana
 import { cashManagementGuard } from './base-teller/cash-management/cash-management.guard';
 import { CashAllocationComponent } from './base-teller/cash-allocation/cash-allocation.component';
 import { cashAllocationGuard } from './base-teller/cash-allocation/cash-allocation.guard';
+import { denominationCatalogGuard } from './base-teller/denomination-catalog/denomination-catalog.guard';
 import { CashInventoryComponent } from './base-teller/cash-inventory/cash-inventory.component';
 import {
   vaultCashDepositGuard,
@@ -541,6 +542,15 @@ const routes: Routes = [
             title: 'cashAllocation.title',
             breadcrumb: 'cashAllocation.title'
           }
+        },
+        {
+          path: 'base-teller/denomination-catalog',
+          canActivate: [denominationCatalogGuard],
+          loadComponent: () =>
+            import('./base-teller/denomination-catalog/denomination-catalog.component').then(
+              (m) => m.DenominationCatalogComponent
+            ),
+          data: { title: 'denominationCatalog.title', breadcrumb: 'denominationCatalog.title' }
         },
         {
           path: 'base-teller/vault-cash-deposit/history',

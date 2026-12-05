@@ -360,7 +360,8 @@
       "preview": "Əməliyyata önbaxış",
       "printReceipt": "Qəbzi çap et",
       "reprintReceipt": "Qəbzi yenidən çap et",
-      "retrySameTransaction": "Eyni əməliyyatı yenidən sına"
+      "retrySameTransaction": "Eyni əməliyyatı yenidən sına",
+      "configureDenominations": "Nominalları konfiqurasiya et"
     },
     "denominationTypes": {
       "BANKNOTE": "Əskinas",
@@ -444,6 +445,7 @@
     "guidance": {
       "opening": "Bu prosesdən seyfin və kassanın ilkin açılışı üçün istifadə edin. Açıq kassaya əlavə vəsait dəstəklənən nağd köçürmə tələb edir; eyni iş günü və valyuta üçün açılış təkrarlana bilməz.",
       "denominations": "{{currency}} üçün aktiv nominallar yoxdur. Səlahiyyətli administratordan kataloqu konfiqurasiya etməsini istəyin. Önizləmə əlçatan deyil; ixtiyari nağd dəyərlər daxil edilə bilməz.",
+      "configureDenominations": "{{currency}} üçün aktiv nominal yoxdur. Onları Nominal kataloqunda qeydiyyata alın və ya aktivləşdirin; qayıtdığınızda və ya Yenidən cəhd et seçdiyinizdə bu ekran onları yükləyəcək.",
       "pending": "Əməliyyatın nəticəsi qeyri-müəyyəndir. Başqa əməliyyata başlamazdan əvvəl nəticəni əldə etmək üçün eyni əməliyyatı təkrar sınayın."
     },
     "recovery": {
@@ -495,6 +497,97 @@
       "FAILED": "Yeniləmə uğursuz oldu",
       "UPDATING": "Yenilənir...",
       "UPDATE_REQUIRED": "Yeniləmə tələb olunur"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Nominal kataloqu",
+    "description": "Base Teller nağd pul axınlarının saydığı əskinas və sikkələr. Yalnız aktiv nominallar sayıla bilər; qeydiyyatdan keçmiş nominallar redaktə edilə, deaktiv edilə və ya silinə bilməz.",
+    "labels": {
+      "currency": "Valyuta",
+      "status": "Status",
+      "identifier": "İdentifikator",
+      "value": "Dəyər",
+      "type": "Növ",
+      "actions": "Əməliyyatlar",
+      "activeCount": "{{total}} nominaldan {{active}} aktivdir",
+      "notEnabled": "Valyuta aktiv edilməyib"
+    },
+    "filters": {
+      "allCurrencies": "Bütün valyutalar",
+      "ALL": "Hamısı",
+      "ACTIVE": "Aktiv",
+      "INACTIVE": "Qeyri-aktiv"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Qeyri-aktiv"
+    },
+    "types": {
+      "BANKNOTE": "Əskinas",
+      "COIN": "Sikkə"
+    },
+    "actions": {
+      "register": "Nominalı qeydiyyata al",
+      "registerCurrency": "{{currency}} nominalını qeydiyyata al",
+      "activate": "Aktivləşdir",
+      "activateNamed": "{{identifier}} aktivləşdir",
+      "refresh": "Kataloqu yenilə",
+      "returnToOpening": "Kassanın açılmasına qayıt"
+    },
+    "registration": {
+      "title": "Nominalı qeydiyyata al",
+      "active": "Nağd pul əməliyyatları üçün aktiv",
+      "hints": {
+        "currencyCode": "Təşkilatın valyutaları yüklənmədi. Üç hərfli ISO kodunu daxil edin; server onun aktiv olduğunu yoxlayır.",
+        "identifier": "Hərflər, rəqəmlər, nöqtələr, defislər və alt xətlər. Böyük hərflərlə saxlanılır; unikal olmalıdır.",
+        "value": "Ən çoxu {{places}} onluq rəqəmli nominal dəyər.",
+        "active": "Qeyri-aktiv nominallar saxlanılır, lakin yalnız aktivləşdirildikdən sonra sayıla bilər."
+      }
+    },
+    "activation": {
+      "heading": "Nominalı aktivləşdir",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) dərhal bütün nağd pul axınlarında əlçatan olacaq və deaktiv edilə bilməyəcək. Aktivləşdirilsin"
+    },
+    "states": {
+      "loading": "Nominal kataloqu yüklənir",
+      "emptyCurrency": "{{currency}} üçün heç bir nominal qeydiyyatdan keçməyib.",
+      "emptyFiltered": "Seçilmiş statusa uyğun {{currency}} nominalı yoxdur.",
+      "noCurrencies": "Heç bir təşkilat valyutası aktiv edilməyib və heç bir nominal qeydiyyatdan keçməyib."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} qeydiyyatdan keçib və aktivdir. {{currency}} nağd pul axınları artıq onu saya bilər.",
+      "registeredInactive": "{{identifier}} qeyri-aktiv kimi qeydiyyatdan keçib. Sayıla bilməsi üçün onu aktivləşdirin.",
+      "activated": "{{identifier}} aktivdir. {{currency}} nağd pul axınları artıq onu saya bilər.",
+      "refreshFailed": "Dəyişiklik saxlanıldı, lakin kataloqu yeniləmək mümkün olmadı. Yenidən cəhd et seçin."
+    },
+    "errors": {
+      "required": "Bu sahə mütləqdir",
+      "identifierPattern": "Hərf və ya rəqəmlə başlayın; yalnız hərf, rəqəm, nöqtə, defis və alt xətt istifadə edin",
+      "identifierLength": "Ən çoxu 100 simvol istifadə edin",
+      "decimal": "Ən çoxu {{places}} onluq rəqəmli ədəd daxil edin; onluq ayırıcı kimi nöqtədən (.) istifadə edin",
+      "positive": "Sıfırdan böyük dəyər daxil edin",
+      "duplicateIdentifier": "Bu identifikatorlu nominal artıq qeydiyyatdan keçib.",
+      "duplicateValue": "Bu valyuta üçün bu dəyərdə nominal artıq qeydiyyatdan keçib. Qeyri-aktivdirsə, əvəzinə onu aktivləşdirin.",
+      "currencyNotEnabled": "Bu valyuta təşkilat üçün aktiv edilməyib.",
+      "currencyCode": "Üç hərfli ISO valyuta kodunu daxil edin",
+      "type": "Əskinas və ya Sikkə seçin.",
+      "referenceChanged": "Saxlama zamanı valyuta konfiqurasiyası dəyişdi. Yeniləyin və yenidən cəhd edin.",
+      "validation": "İşarələnmiş sahələri yoxlayın.",
+      "generic": "Sorğunu tamamlamaq mümkün olmadı. Yenidən cəhd edin.",
+      "unsupported": "Qoşulmuş server nominal kataloqunun idarə edilməsini dəstəkləmir.",
+      "registerForbidden": "Nominalları qeydiyyata almaq üçün icazəniz yoxdur.",
+      "activateForbidden": "Nominalları aktivləşdirmək üçün icazəniz yoxdur.",
+      "readForbidden": "Nominal kataloquna baxmaq üçün icazəniz yoxdur.",
+      "load": "Nominal kataloqunu yükləmək mümkün olmadı.",
+      "noCurrencies": "Aktiv təşkilat valyutalarını yükləmək mümkün olmadı. Təşkilat valyutalarını konfiqurasiya edin və ya bu dialoqu bağlayıb kataloqu yeniləyin.",
+      "uncertain": "Nəticə məlum deyil. Yenidən cəhd etməzdən əvvəl nominalın qeydiyyatdan keçib-keçmədiyini yoxlamaq üçün kataloqu yeniləyin.",
+      "activationUncertain": "Aktivləşdirmənin nəticəsi məlum deyil. Kataloq yeniləndi; nominalın statusunu yoxlayın.",
+      "notFound": "{{identifier}} artıq mövcud deyil. Kataloq yeniləndi.",
+      "activationFailed": "{{identifier}} aktivləşdirilə bilmədi.",
+      "activationType": "Onun növü nağd pul axınlarının saydığı əskinas və ya sikkə deyil.",
+      "activationIdentifier": "Onun identifikatorunda nağd pul axınlarının qəbul etmədiyi simvollar var.",
+      "activationDuplicate": "Eyni identifikatordan artıq aktiv nominal istifadə edir.",
+      "activationValue": "Onun dəyəri valyutanın onluq rəqəmlərinə uyğun müsbət məbləğ deyil."
     }
   },
   "servicePayment": {
@@ -11430,6 +11523,10 @@
       "catalogUpdates": {
         "description": "Services, currencies and denominations",
         "terms": "catalog, update, synchronize, sync, services"
+      },
+      "denominationCatalog": {
+        "description": "Nağd pul əməliyyatlarında sayılan əskinas və sikkələr",
+        "terms": "nominallar, əskinaslar, sikkələr, kataloq, konfiqurasiya, nağd pul"
       },
       "cashAllocation": {
         "description": "Receive the day's opening funds",

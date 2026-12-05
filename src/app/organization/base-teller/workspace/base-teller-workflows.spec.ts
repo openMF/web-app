@@ -162,7 +162,18 @@ const PREVIOUS_INVENTORY: ReadonlyArray<readonly [
 
 /** WEB-1497 moved Catalog Updates to the Specials tab; its former Base Teller URL redirects there. */
 const RELOCATED = ['catalogUpdates'];
-const STILL_IN_BASE_TELLER = PREVIOUS_INVENTORY.filter(([id]) => !RELOCATED.includes(id));
+/** Operations added after WEB-1484, with their route and permission. */
+const ADDED: typeof PREVIOUS_INVENTORY = [
+  [
+    'denominationCatalog',
+    'denomination-catalog',
+    'READ_BASE_TELLER_DENOMINATION_CATALOG'
+  ]
+];
+const STILL_IN_BASE_TELLER = [
+  ...PREVIOUS_INVENTORY.filter(([id]) => !RELOCATED.includes(id)),
+  ...ADDED
+];
 
 const routeOf = (id: string): string => (workflowById(id)?.route ?? []).join('/');
 
@@ -181,10 +192,15 @@ describe('Base Teller operation registry', () => {
   });
 
   describe('inventory', () => {
-    it('contains exactly the 25 operations of the previous landing page', () => {
-      expect(BASE_TELLER_WORKFLOWS).toHaveLength(25);
+    it('contains exactly the 25 operations of the previous landing page plus those added since', () => {
+      expect(BASE_TELLER_WORKFLOWS).toHaveLength(26);
       expect(BASE_TELLER_WORKFLOWS.map((workflow) => workflow.id).sort()).toEqual(
-        PREVIOUS_INVENTORY.map(([id]) => id).sort()
+        [
+          ...PREVIOUS_INVENTORY,
+          ...ADDED
+        ]
+          .map(([id]) => id)
+          .sort()
       );
     });
 
@@ -202,8 +218,8 @@ describe('Base Teller operation registry', () => {
     );
 
     it('has unique ids and unique routes, so nothing is merged or lost', () => {
-      expect(new Set(BASE_TELLER_WORKFLOWS.map((workflow) => workflow.id)).size).toBe(25);
-      expect(new Set(BASE_TELLER_WORKFLOWS.map((workflow) => workflow.route.join('/'))).size).toBe(25);
+      expect(new Set(BASE_TELLER_WORKFLOWS.map((workflow) => workflow.id)).size).toBe(26);
+      expect(new Set(BASE_TELLER_WORKFLOWS.map((workflow) => workflow.route.join('/'))).size).toBe(26);
     });
 
     it('opens Catalog Updates in its Specials tab with its unchanged permission', () => {
@@ -308,7 +324,9 @@ describe('Base Teller operation registry', () => {
       expect(idsIn('consultations')).toEqual([
         'transactionHistory',
         'transactionReversal',
-        'catalogUpdates'
+        'catalogUpdates',
+        // WEB-1511: catalog configuration sits next to Catalog Updates.
+        'denominationCatalog'
       ]);
       expect(idsIn('closings')).toEqual([
         'cashRegisterClosing',
@@ -348,7 +366,7 @@ describe('Base Teller operation registry', () => {
     });
 
     it('shows everything to ALL_FUNCTIONS in production', () => {
-      expect(visible(['ALL_FUNCTIONS'])).toHaveLength(25);
+      expect(visible(['ALL_FUNCTIONS'])).toHaveLength(26);
     });
 
     it('lets ALL_FUNCTIONS_READ open read screens but not the FX screen or create-only deposits', () => {
@@ -358,6 +376,18 @@ describe('Base Teller operation registry', () => {
       expect(ids).not.toContain('foreignCurrency');
       expect(ids).not.toContain('bankDeposit');
       expect(ids).not.toContain('savingsDeposit');
+    });
+
+    it('shows the Denomination Catalog to catalog readers only, even when the legacy RBAC flag is off', () => {
+      expect(visible(['READ_BASE_TELLER_DENOMINATION_CATALOG'])).toEqual(['denominationCatalog']);
+      expect(visible(['ALL_FUNCTIONS_READ'])).toContain('denominationCatalog');
+      environment.productionModeEnableRBAC = false;
+      expect(
+        visible([
+          'READ_BASE_TELLER_CASH_ALLOCATION',
+          'CREATE_BASE_TELLER_CASH_ALLOCATION'
+        ])
+      ).not.toContain('denominationCatalog');
     });
 
     it('requires the exact permission of each operation', () => {
@@ -427,7 +457,7 @@ describe('Base Teller operation registry', () => {
       environment.productionMode = false;
       const service = workflowById('servicePayment');
       expect(isWorkflowAuthorized(service!, ['ALL_FUNCTIONS'])).toBe(false);
-      expect(authorizedWorkflows(['ALL_FUNCTIONS'])).toHaveLength(24);
+      expect(authorizedWorkflows(['ALL_FUNCTIONS'])).toHaveLength(25);
     });
 
     it('shows Bill and Service Payment in production mode', () => {

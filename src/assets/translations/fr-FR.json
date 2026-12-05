@@ -360,7 +360,8 @@
       "preview": "Aperçu de la transaction",
       "printReceipt": "Imprimer le reçu",
       "reprintReceipt": "Réimprimer le reçu",
-      "retrySameTransaction": "Réessayer la même transaction"
+      "retrySameTransaction": "Réessayer la même transaction",
+      "configureDenominations": "Configurer les coupures"
     },
     "denominationTypes": {
       "BANKNOTE": "Billet",
@@ -444,6 +445,7 @@
     "guidance": {
       "opening": "Utilisez ce parcours pour l’ouverture initiale du coffre et de la caisse. Un apport à une caisse ouverte nécessite un transfert autorisé ; l’ouverture ne peut être répétée pour la même date comptable et devise.",
       "denominations": "Aucune coupure active n’est configurée pour {{currency}}. Demandez à un administrateur autorisé de configurer le catalogue. L’aperçu reste indisponible ; les valeurs arbitraires ne sont pas admises.",
+      "configureDenominations": "{{currency}} n’a aucune coupure active. Enregistrez-les ou activez-les dans le Catalogue des coupures ; cet écran les charge à votre retour ou lorsque vous sélectionnez Réessayer.",
       "pending": "Le résultat de la transaction est incertain. Réessayez la même transaction pour récupérer son résultat avant de commencer une autre opération."
     },
     "recovery": {
@@ -495,6 +497,97 @@
       "FAILED": "Échec de la mise à jour",
       "UPDATING": "Mise à jour...",
       "UPDATE_REQUIRED": "Mise à jour requise"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Catalogue des coupures",
+    "description": "Billets et pièces comptés par les flux d’espèces Base Teller. Seules les coupures actives peuvent être comptées ; les coupures enregistrées ne peuvent être ni modifiées, ni désactivées, ni supprimées.",
+    "labels": {
+      "currency": "Devise",
+      "status": "Statut",
+      "identifier": "Identifiant",
+      "value": "Valeur",
+      "type": "Type",
+      "actions": "Actions",
+      "activeCount": "{{active}} actives sur {{total}}",
+      "notEnabled": "Devise non activée"
+    },
+    "filters": {
+      "allCurrencies": "Toutes les devises",
+      "ALL": "Toutes",
+      "ACTIVE": "Actives",
+      "INACTIVE": "Inactives"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "types": {
+      "BANKNOTE": "Billet",
+      "COIN": "Pièce"
+    },
+    "actions": {
+      "register": "Enregistrer une coupure",
+      "registerCurrency": "Enregistrer une coupure en {{currency}}",
+      "activate": "Activer",
+      "activateNamed": "Activer {{identifier}}",
+      "refresh": "Actualiser le catalogue",
+      "returnToOpening": "Revenir à l’ouverture de caisse"
+    },
+    "registration": {
+      "title": "Enregistrer une coupure",
+      "active": "Active pour les opérations en espèces",
+      "hints": {
+        "currencyCode": "Les devises de l'organisation n'ont pas pu être chargées. Saisissez le code ISO à trois lettres ; le serveur vérifie qu'elle est activée.",
+        "identifier": "Lettres, chiffres, points, tirets et traits de soulignement. Enregistré en majuscules ; doit être unique.",
+        "value": "Valeur faciale avec au plus {{places}} décimales.",
+        "active": "Les coupures inactives sont enregistrées, mais ne peuvent être comptées qu’après activation."
+      }
+    },
+    "activation": {
+      "heading": "Activer la coupure",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) devient immédiatement disponible dans tous les flux d’espèces et ne pourra pas être désactivée. L’activer"
+    },
+    "states": {
+      "loading": "Chargement du catalogue des coupures",
+      "emptyCurrency": "Aucune coupure n’est enregistrée pour {{currency}}.",
+      "emptyFiltered": "Aucune coupure en {{currency}} ne correspond au statut sélectionné.",
+      "noCurrencies": "Aucune devise de l’organisation n’est activée et aucune coupure n’est enregistrée."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} est enregistrée et active. Les flux d’espèces en {{currency}} peuvent désormais la compter.",
+      "registeredInactive": "{{identifier}} est enregistrée comme inactive. Activez-la pour qu’elle puisse être comptée.",
+      "activated": "{{identifier}} est active. Les flux d’espèces en {{currency}} peuvent désormais la compter.",
+      "refreshFailed": "La modification a été enregistrée, mais le catalogue n’a pas pu être actualisé. Sélectionnez Réessayer."
+    },
+    "errors": {
+      "required": "Ce champ est obligatoire",
+      "identifierPattern": "Commencez par une lettre ou un chiffre ; utilisez uniquement des lettres, chiffres, points, tirets et traits de soulignement",
+      "identifierLength": "Utilisez au plus 100 caractères",
+      "decimal": "Saisissez un nombre avec au plus {{places}} décimales, en utilisant le point (.) comme séparateur décimal",
+      "positive": "Saisissez une valeur supérieure à zéro",
+      "duplicateIdentifier": "Une coupure avec cet identifiant est déjà enregistrée.",
+      "duplicateValue": "Une coupure de cette valeur est déjà enregistrée pour cette devise. Si elle est inactive, activez-la plutôt.",
+      "currencyNotEnabled": "Cette devise n’est pas activée pour l’organisation.",
+      "currencyCode": "Saisissez un code de devise ISO à trois lettres",
+      "type": "Sélectionnez Billet ou Pièce.",
+      "referenceChanged": "La configuration de la devise a changé pendant l’enregistrement. Actualisez puis réessayez.",
+      "validation": "Vérifiez les champs signalés.",
+      "generic": "La demande n’a pas pu aboutir. Réessayez.",
+      "unsupported": "Le serveur connecté ne prend pas en charge la gestion du catalogue des coupures.",
+      "registerForbidden": "Vous n’avez pas l’autorisation d’enregistrer des coupures.",
+      "activateForbidden": "Vous n’avez pas l’autorisation d’activer des coupures.",
+      "readForbidden": "Vous n’avez pas l’autorisation de consulter le catalogue des coupures.",
+      "load": "Le catalogue des coupures n’a pas pu être chargé.",
+      "noCurrencies": "Aucune devise activée de l’organisation n’a pu être chargée. Configurez les devises de l’organisation, ou fermez cette boîte de dialogue et actualisez le catalogue.",
+      "uncertain": "Le résultat est inconnu. Actualisez le catalogue pour vérifier si la coupure a été enregistrée avant de réessayer.",
+      "activationUncertain": "Le résultat de l’activation est inconnu. Le catalogue a été actualisé ; vérifiez le statut de la coupure.",
+      "notFound": "{{identifier}} n’existe plus. Le catalogue a été actualisé.",
+      "activationFailed": "{{identifier}} n’a pas pu être activée.",
+      "activationType": "Son type n’est pas un billet ou une pièce comptés par les flux d’espèces.",
+      "activationIdentifier": "Son identifiant contient des caractères refusés par les flux d’espèces.",
+      "activationDuplicate": "Une coupure active utilise déjà le même identifiant.",
+      "activationValue": "Sa valeur n’est pas un montant positif respectant les décimales de la devise."
     }
   },
   "servicePayment": {
@@ -11442,6 +11535,10 @@
       "catalogUpdates": {
         "description": "Services, devises et coupures",
         "terms": "catalogue, mise à jour, synchroniser, services"
+      },
+      "denominationCatalog": {
+        "description": "Billets et pièces comptés lors des opérations en espèces",
+        "terms": "coupures, billets, pièces, catalogue, configurer, espèces"
       },
       "cashAllocation": {
         "description": "Recevoir le fonds initial du jour",

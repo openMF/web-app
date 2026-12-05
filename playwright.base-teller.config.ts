@@ -15,6 +15,7 @@ export default defineConfig({
     'cash-inventory-monitoring.spec.ts',
     'catalog-updates-specials-tab.spec.ts',
     'credit-payment-configuration.spec.ts',
+    'denomination-catalog.spec.ts',
     'returned-check-payment.spec.ts',
     'service-payment-registration.spec.ts',
     'teller-aml-withdrawal.spec.ts'

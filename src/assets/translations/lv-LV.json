@@ -360,7 +360,8 @@
       "preview": "Darījuma priekšskatījums",
       "printReceipt": "Drukāt kvīti",
       "reprintReceipt": "Atkārtoti drukāt kvīti",
-      "retrySameTransaction": "Atkārtot to pašu darījumu"
+      "retrySameTransaction": "Atkārtot to pašu darījumu",
+      "configureDenominations": "Konfigurēt nominālus"
     },
     "denominationTypes": {
       "BANKNOTE": "Banknote",
@@ -444,6 +445,7 @@
     "guidance": {
       "opening": "Izmantojiet šo darbplūsmu sākotnējai seifa un kases atvēršanai. Papildu līdzekļiem atvērtā kasē nepieciešams atbalstīts skaidras naudas pārvedums; atvēršanu nevar atkārtot tajā pašā darba dienā un valūtā.",
       "denominations": "Valūtai {{currency}} nav aktīvu nominālu. Lūdziet pilnvarotam administratoram konfigurēt katalogu. Priekšskatījums nav pieejams; patvaļīgas skaidras naudas vērtības nevar ievadīt.",
+      "configureDenominations": "Valūtai {{currency}} nav aktīvu nominālu. Reģistrējiet vai aktivizējiet tos Nominālu katalogā; šis ekrāns tos ielādēs, kad atgriezīsieties vai atlasīsiet Mēģināt vēlreiz.",
       "pending": "Darījuma iznākums nav zināms. Pirms citas darbības sākšanas atkārtojiet to pašu darījumu, lai atgūtu rezultātu."
     },
     "recovery": {
@@ -495,6 +497,97 @@
       "FAILED": "Atjaunināšana neizdevās",
       "UPDATING": "Atjaunina...",
       "UPDATE_REQUIRED": "Nepieciešams atjauninājums"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Nominālu katalogs",
+    "description": "Banknotes un monētas, ko skaita Base Teller skaidras naudas procesi. Skaitīt var tikai aktīvus nominālus; reģistrētus nominālus nevar rediģēt, deaktivizēt vai dzēst.",
+    "labels": {
+      "currency": "Valūta",
+      "status": "Statuss",
+      "identifier": "Identifikators",
+      "value": "Vērtība",
+      "type": "Tips",
+      "actions": "Darbības",
+      "activeCount": "Aktīvi: {{active}} no {{total}}",
+      "notEnabled": "Valūta nav iespējota"
+    },
+    "filters": {
+      "allCurrencies": "Visas valūtas",
+      "ALL": "Visi",
+      "ACTIVE": "Aktīvie",
+      "INACTIVE": "Neaktīvie"
+    },
+    "status": {
+      "active": "Aktīvs",
+      "inactive": "Neaktīvs"
+    },
+    "types": {
+      "BANKNOTE": "Banknote",
+      "COIN": "Monēta"
+    },
+    "actions": {
+      "register": "Reģistrēt nominālu",
+      "registerCurrency": "Reģistrēt {{currency}} nominālu",
+      "activate": "Aktivizēt",
+      "activateNamed": "Aktivizēt {{identifier}}",
+      "refresh": "Atsvaidzināt katalogu",
+      "returnToOpening": "Atgriezties pie kases atvēršanas"
+    },
+    "registration": {
+      "title": "Reģistrēt nominālu",
+      "active": "Aktīvs skaidras naudas operācijām",
+      "hints": {
+        "currencyCode": "Organizācijas valūtas nevarēja ielādēt. Ievadiet trīs burtu ISO kodu; serveris pārbauda, vai valūta ir iespējota.",
+        "identifier": "Burti, cipari, punkti, defises un pasvītras. Tiek saglabāts ar lielajiem burtiem; jābūt unikālam.",
+        "value": "Nominālvērtība ar ne vairāk kā {{places}} decimālzīmēm.",
+        "active": "Neaktīvi nomināli tiek saglabāti, taču tos var skaitīt tikai pēc aktivizēšanas."
+      }
+    },
+    "activation": {
+      "heading": "Aktivizēt nominālu",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) nekavējoties būs pieejams visos skaidras naudas procesos, un to nevarēs deaktivizēt. Aktivizēt"
+    },
+    "states": {
+      "loading": "Ielādē nominālu katalogu",
+      "emptyCurrency": "Valūtai {{currency}} nav reģistrēts neviens nomināls.",
+      "emptyFiltered": "Neviens {{currency}} nomināls neatbilst atlasītajam statusam.",
+      "noCurrencies": "Nav iespējota neviena organizācijas valūta, un nav reģistrēts neviens nomināls."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} ir reģistrēts un aktīvs. {{currency}} skaidras naudas procesi to jau var skaitīt.",
+      "registeredInactive": "{{identifier}} ir reģistrēts kā neaktīvs. Aktivizējiet to, lai to varētu skaitīt.",
+      "activated": "{{identifier}} ir aktīvs. {{currency}} skaidras naudas procesi to jau var skaitīt.",
+      "refreshFailed": "Izmaiņas ir saglabātas, taču katalogu neizdevās atsvaidzināt. Atlasiet Mēģināt vēlreiz."
+    },
+    "errors": {
+      "required": "Šis lauks ir obligāts",
+      "identifierPattern": "Sāciet ar burtu vai ciparu; izmantojiet tikai burtus, ciparus, punktus, defises un pasvītras",
+      "identifierLength": "Izmantojiet ne vairāk kā 100 rakstzīmes",
+      "decimal": "Ievadiet skaitli ar ne vairāk kā {{places}} decimālzīmēm, kā decimālatdalītāju izmantojot punktu (.)",
+      "positive": "Ievadiet vērtību, kas lielāka par nulli",
+      "duplicateIdentifier": "Nomināls ar šo identifikatoru jau ir reģistrēts.",
+      "duplicateValue": "Šai valūtai jau ir reģistrēts nomināls ar šādu vērtību. Ja tas ir neaktīvs, labāk aktivizējiet to.",
+      "currencyNotEnabled": "Šī valūta organizācijai nav iespējota.",
+      "currencyCode": "Ievadiet trīs burtu ISO valūtas kodu",
+      "type": "Atlasiet Banknote vai Monēta.",
+      "referenceChanged": "Saglabāšanas laikā mainījās valūtas konfigurācija. Atsvaidziniet un mēģiniet vēlreiz.",
+      "validation": "Pārskatiet iezīmētos laukus.",
+      "generic": "Pieprasījumu neizdevās izpildīt. Mēģiniet vēlreiz.",
+      "unsupported": "Pievienotais serveris neatbalsta nominālu kataloga pārvaldību.",
+      "registerForbidden": "Jums nav atļaujas reģistrēt nominālus.",
+      "activateForbidden": "Jums nav atļaujas aktivizēt nominālus.",
+      "readForbidden": "Jums nav atļaujas skatīt nominālu katalogu.",
+      "load": "Nominālu katalogu neizdevās ielādēt.",
+      "noCurrencies": "Neizdevās ielādēt iespējotās organizācijas valūtas. Konfigurējiet organizācijas valūtas vai aizveriet šo dialogu un atsvaidziniet katalogu.",
+      "uncertain": "Rezultāts nav zināms. Pirms mēģināt vēlreiz, atsvaidziniet katalogu un pārbaudiet, vai nomināls ir reģistrēts.",
+      "activationUncertain": "Aktivizēšanas rezultāts nav zināms. Katalogs ir atsvaidzināts; pārbaudiet nomināla statusu.",
+      "notFound": "{{identifier}} vairs nepastāv. Katalogs ir atsvaidzināts.",
+      "activationFailed": "{{identifier}} neizdevās aktivizēt.",
+      "activationType": "Tā tips nav banknote vai monēta, ko skaita skaidras naudas procesi.",
+      "activationIdentifier": "Tā identifikatorā ir rakstzīmes, ko skaidras naudas procesi nepieņem.",
+      "activationDuplicate": "To pašu identifikatoru jau izmanto aktīvs nomināls.",
+      "activationValue": "Tā vērtība nav pozitīva summa ar valūtas decimālzīmēm."
     }
   },
   "servicePayment": {
@@ -11442,6 +11535,10 @@
       "catalogUpdates": {
         "description": "Pakalpojumi, valūtas un nominālvērtības",
         "terms": "katalogs, atjaunināšana, sinhronizēt, sinhronizācija, pakalpojumi"
+      },
+      "denominationCatalog": {
+        "description": "Banknotes un monētas, ko skaita skaidras naudas operācijās",
+        "terms": "nomināli, banknotes, monētas, katalogs, konfigurēt, skaidra nauda"
       },
       "cashAllocation": {
         "description": "Saņemt dienas sākuma līdzekļus",
