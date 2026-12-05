@@ -30,7 +30,8 @@ import { SidenavComponent } from 'app/core/shell/sidenav/sidenav.component';
 
 const mockDialogOpen = jest.fn();
 
-const mockRouter = { navigate: jest.fn() };
+// The toolbar also reads the current URL and navigation events to mark the active tab.
+const mockRouter = { navigate: jest.fn(), url: '/', events: of() };
 
 const mockBreakpointObserver = { observe: jest.fn(() => of({ matches: false })) };
 

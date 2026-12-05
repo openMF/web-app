@@ -35,13 +35,6 @@ async function seed(page: Page, ids: string[]) {
   });
 }
 
-async function language(page: Page, code: string, name: string) {
-  await page.addInitScript(({ code, name }) => localStorage.setItem('mifosXLanguage', JSON.stringify({ name, code })), {
-    code,
-    name
-  });
-}
-
 test.describe('Investment portfolio and account servicing — mocked BE-06/07/08 contracts', () => {
   test.use({ viewport: { width: 1440, height: 1040 } });
 
@@ -132,7 +125,7 @@ test.describe('Investment portfolio and account servicing — mocked BE-06/07/08
     await expect(page.getByLabel('Investment statuses')).toContainText('Draft');
     await expect(page.getByLabel('Investment statuses')).toContainText('Not started');
     await expect(page.getByLabel('Investment statuses')).toContainText('Active');
-    await expect(page.getByText(/Servicing is read-only/)).toBeVisible();
+    await expect(page.getByText(/are executed only by native Fineract/)).toBeVisible();
 
     const overview = page.getByRole('tabpanel', { name: 'Overview' });
     await expect(overview.getByText('10,000.015 USD').first()).toBeVisible();
@@ -297,8 +290,7 @@ test.describe('Investment portfolio and account servicing — mocked BE-06/07/08
   });
 
   test('renders servicing labels and backend blockers in Spanish', async ({ page }) => {
-    await investmentSession(page);
-    await language(page, 'es', 'Español');
+    await investmentSession(page, undefined, undefined, { name: 'Español', code: 'es' });
     await seed(page, [noteId]);
     await managementBackend(page);
     await page.goto(portfolio());

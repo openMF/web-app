@@ -1,0 +1,111 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<article class="history-receipt">
+  <header class="receipt-heading">
+    <h1>{{ 'transactionHistory.sections.receipt' | translate }}</h1>
+    <p class="reprint-notice">{{ 'transactionHistory.receipt.reprintNotice' | translate }}</p>
+  </header>
+
+  <dl class="receipt-fields">
+    <div>
+      <dt>{{ 'transactionHistory.fields.reference' | translate }}</dt>
+      <dd class="receipt-reference">{{ document.reference }}</dd>
+    </div>
+    @if (document.transactionDate) {
+      <div>
+        <dt>{{ 'transactionHistory.fields.transactionDate' | translate }}</dt>
+        <dd>{{ document.transactionDate | date: 'medium' : undefined : locale }}</dd>
+      </div>
+    }
+  </dl>
+
+  @for (section of document.sections; track $index) {
+    <section class="receipt-section">
+      @if (section.heading) {
+        <h2>{{ section.heading }}</h2>
+      }
+      <dl class="receipt-fields">
+        @for (field of section.fields; track $index) {
+          <div [class.receipt-amount]="!!field.money">
+            <dt>{{ field.label | translate }}</dt>
+            <dd>
+              @if (field.money) {
+                {{ money(field.money) }}
+              } @else if (field.date) {
+                {{ field.date | date: 'mediumDate' : undefined : locale }}
+              } @else if (field.valueKey) {
+                {{ field.valueKey | translate }}
+              } @else {
+                {{ field.text }}
+              }
+            </dd>
+          </div>
+        }
+      </dl>
+    </section>
+  }
+
+  @for (table of document.denominations; track $index) {
+    <section class="receipt-section">
+      <h2>{{ table.heading | translate }} · {{ table.currencyCode }}</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'transactionHistory.fields.denomination' | translate }}</th>
+            @if (table.hasTypes) {
+              <th scope="col">{{ 'transactionHistory.fields.type' | translate }}</th>
+            }
+            <th scope="col" class="numeric">{{ 'transactionHistory.fields.quantity' | translate }}</th>
+            @if (table.hasAmounts) {
+              <th scope="col" class="numeric">{{ 'transactionHistory.fields.amount' | translate }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of table.lines; track $index) {
+            <tr>
+              <td class="numeric">{{ lineMoney(table, line.value) }}</td>
+              @if (table.hasTypes) {
+                <td>{{ line.typeKey ? (line.typeKey | translate) : '' }}</td>
+              }
+              <td class="numeric">{{ line.quantity }}</td>
+              @if (table.hasAmounts) {
+                <td class="numeric">{{ line.amount ? lineMoney(table, line.amount) : '' }}</td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+
+  @if (document.checks.length) {
+    <section class="receipt-section">
+      <h2>{{ 'web1232.fields.checks' | translate }}</h2>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'labels.inputs.Bank' | translate }}</th>
+            <th scope="col">{{ 'labels.inputs.Check Number' | translate }}</th>
+            <th scope="col" class="numeric">{{ 'transactionHistory.fields.amount' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (check of document.checks; track $index) {
+            <tr>
+              <td>{{ check.bank }}</td>
+              <td class="receipt-reference">{{ check.number }}</td>
+              <td class="numeric">{{ check.amount ? money(check.amount) : '' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+  }
+</article>

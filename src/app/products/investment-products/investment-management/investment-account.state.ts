@@ -29,7 +29,7 @@ export class InvestmentAccountState {
   readonly api = inject(InvestmentManagementService);
   private readonly references = inject(InvestmentReferenceStore);
   private readonly scopeEnded = new Subject<void>();
-  private reads: Subscription[] = [];
+  private renewalRead?: Subscription;
 
   readonly clientId = signal(0);
   readonly applicationId = signal<string | null>(null);
@@ -68,8 +68,7 @@ export class InvestmentAccountState {
 
   reset(): void {
     this.scopeEnded.next();
-    this.reads.forEach((read) => read.unsubscribe());
-    this.reads = [];
+    this.renewalRead = undefined;
     this.clientId.set(0);
     this.applicationId.set(null);
     this.application.set(evidence());
@@ -85,16 +84,14 @@ export class InvestmentAccountState {
       return;
     }
     this.application.set(evidence({ loading: true }));
-    this.track(
-      this.inScope(this.api.application(applicationId, clientId)).subscribe({
-        next: (application) => {
-          this.application.set(evidence({ value: application }));
-          this.references.remember(clientId, application.applicationId);
-          this.loadEvidence(application.applicationId);
-        },
-        error: (error) => this.application.set(evidence({ error: errorKey(error) }))
-      })
-    );
+    this.inScope(this.api.application(applicationId, clientId)).subscribe({
+      next: (application) => {
+        this.application.set(evidence({ value: application }));
+        this.references.remember(clientId, application.applicationId);
+        this.loadEvidence(application.applicationId);
+      },
+      error: (error) => this.application.set(evidence({ error: errorKey(error) }))
+    });
   }
 
   /** Re-reads the application and all evidence; never repeats a recorded action. */
@@ -104,11 +101,17 @@ export class InvestmentAccountState {
     if (clientId && id && !this.application().loading) this.open(clientId, id);
   }
 
+  refreshRenewal(): void {
+    const id = this.verifiedId();
+    this.renewalRead?.unsubscribe();
+    if (id) this.renewalRead = this.read(this.renewal, 'renewal', () => this.api.renewal(id));
+  }
+
   private loadEvidence(id: string): void {
     this.clearEvidence();
     this.epoch.update((value) => value + 1);
     this.read(this.interest, 'interest', () => this.api.interestReadiness(id));
-    this.read(this.renewal, 'renewal', () => this.api.renewal(id));
+    this.refreshRenewal();
     this.read(this.maturity, 'maturity', () => this.api.maturityStatus(id));
   }
 
@@ -116,28 +119,22 @@ export class InvestmentAccountState {
     target: WritableSignal<Evidence<T>>,
     permission: ServicingPermission,
     source: () => Observable<T>
-  ): void {
+  ): Subscription | undefined {
     if (!this.can(permission)) {
       target.set(evidence({ denied: true }));
       return;
     }
     target.set(evidence({ loading: true }));
-    this.track(
-      this.inScope(source()).subscribe({
-        next: (value) => target.set(evidence({ value })),
-        error: (error) => target.set(evidence({ error: investmentError(error) }))
-      })
-    );
+    return this.inScope(source()).subscribe({
+      next: (value) => target.set(evidence({ value })),
+      error: (error) => target.set(evidence({ error: investmentError(error) }))
+    });
   }
 
   private clearEvidence(): void {
     this.interest.set(evidence());
     this.renewal.set(evidence());
     this.maturity.set(evidence());
-  }
-
-  private track(read: Subscription): void {
-    this.reads.push(read);
   }
 }
 

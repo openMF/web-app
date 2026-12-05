@@ -9,6 +9,11 @@
 <div class="container base-teller-deposit">
   <mat-card class="workflow-card">
     <mat-card-content>
+      @if (canReviewAmlEscalation) {
+        <button type="button" mat-stroked-button (click)="reviewAmlEscalation()">
+          {{ 'tellerAml.reviewForms' | translate }}
+        </button>
+      }
       @if (!canAccessWorkflow) {
         <div class="message error-message" role="alert">{{ errorMessage | translate }}</div>
       } @else {
@@ -749,6 +754,14 @@
           <mat-step>
             <ng-template matStepLabel>{{ 'labels.heading.Preview' | translate }}</ng-template>
             <section class="confirmation-root" [attr.aria-label]="'labels.heading.Savings Account Deposit' | translate">
+              @if (depositStepper.selectedIndex === 2 && amlTransaction; as screeningTransaction) {
+                <mifosx-teller-aml-screening
+                  [transaction]="screeningTransaction"
+                  [customer]="customerName"
+                  [account]="selectedSavingsAccount?.accountNo || selectedSavingsAccount?.accountNumber || ''"
+                  (closed)="depositStepper.previous()"
+                />
+              }
               @if (recordedNonPosting; as decision) {
                 <mat-card class="confirmation-card decision-recorded" role="status">
                   <mat-card-content>
@@ -1173,16 +1186,14 @@
                     <mat-icon>arrow_back</mat-icon>{{ 'labels.buttons.Previous' | translate }}
                   </button>
                   <p>
-                    {{
-                      (outcomeUncertain ? receiptMessages.reconcile : receiptMessages.explicitConfirmation) | translate
-                    }}
+                    {{ (outcomeUncertain ? receiptMessages.reconcile : 'tellerAml.postingHeld') | translate }}
                   </p>
                   <button
                     mat-flat-button
                     type="button"
                     color="primary"
                     (click)="submit()"
-                    [disabled]="!canContinueDetails || workflowLocked"
+                    [disabled]="!amlPostingAvailable || !canContinueDetails || workflowLocked"
                     *mifosxHasPermission="'DEPOSIT_SAVINGSACCOUNT'"
                   >
                     @if (isSubmitting) {

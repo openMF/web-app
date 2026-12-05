@@ -100,6 +100,20 @@
         {{ 'labels.menus.Admin' | translate }}
         <fa-icon class="tab-link-caret" icon="caret-down" size="sm"></fa-icon>
       </a>
+      <a
+        #specials
+        class="tab-link specials-link"
+        [class.tab-link-active]="specialsActive()"
+        [attr.aria-current]="specialsActive() ? 'true' : null"
+        [matMenuTriggerFor]="specialsMenu"
+        (menuOpened)="matchMenuToTab(specialsMenu, specials)"
+        tabindex="0"
+        *mifosxHasPermission="'READ_BASE_TELLER_CATALOG_UPDATE'"
+      >
+        <fa-icon class="mr-05" icon="bolt" size="lg"></fa-icon>
+        {{ 'labels.menus.Specials' | translate }}
+        <fa-icon class="tab-link-caret" icon="caret-down" size="sm"></fa-icon>
+      </a>
       <a #configWizard class="tab-link" (click)="openDialog()" tabindex="0" *mifosxHasPermission="'READ_CONFIG_WIZARD'">
         <fa-icon class="mr-05" icon="info" size="lg"></fa-icon>
         {{ 'labels.menus.Configuration Wizard' | translate }}
@@ -207,6 +221,15 @@
     >
       {{ 'labels.menus.Admin' | translate }}
     </button>
+    <button
+      mat-menu-item
+      [matMenuTriggerFor]="specialsMenu"
+      (menuOpened)="markAsSubmenu(specialsMenu)"
+      tabindex="0"
+      *mifosxHasPermission="'READ_BASE_TELLER_CATALOG_UPDATE'"
+    >
+      {{ 'labels.menus.Specials' | translate }}
+    </button>
   </span>
 </mat-menu>
 
@@ -258,6 +281,17 @@
   </button>
   <button mat-menu-item routerLink="/templates" tabindex="0" *mifosxHasPermission="'READ_TEMPLATE'">
     {{ 'labels.menus.Templates' | translate }}
+  </button>
+</mat-menu>
+
+<mat-menu #specialsMenu="matMenu" class="mifosx-toolbar-menu" [overlapTrigger]="false">
+  <button
+    mat-menu-item
+    [routerLink]="['/specials', 'catalog-updates']"
+    tabindex="0"
+    *mifosxHasPermission="'READ_BASE_TELLER_CATALOG_UPDATE'"
+  >
+    {{ 'labels.heading.Catalog Updates' | translate }}
   </button>
 </mat-menu>
 

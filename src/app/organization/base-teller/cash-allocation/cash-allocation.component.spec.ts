@@ -11,6 +11,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { By } from '@angular/platform-browser';
 import { MatSelect } from '@angular/material/select';
 import { MatDialog } from '@angular/material/dialog';
+import { Router, provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { Subject, finalize, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
@@ -172,6 +173,7 @@ describe('CashAllocationComponent', () => {
           }
         },
         { provide: MatDialog, useValue: dialog },
+        provideRouter([]),
         provideAnimationsAsync()
       ]
     }).compileComponents();
@@ -192,6 +194,28 @@ describe('CashAllocationComponent', () => {
     expect(component.context).toEqual(context);
     expect(component.denominations.length).toBe(2);
     expect(component.allocationForm.controls.currencyCode.value).toBe('CRC');
+  });
+
+  it('opens once on an offered currency named by the denomination catalog return link', async () => {
+    const reopen = async (url: string): Promise<void> => {
+      fixture.destroy();
+      await TestBed.inject(Router).navigateByUrl(url);
+      service.getCashAllocationContext.mockClear();
+      fixture = TestBed.createComponent(CashAllocationComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    };
+
+    await reopen('/?currencyCode=jpy');
+    expect(service.getCashAllocationContext).toHaveBeenNthCalledWith(1, 1, undefined);
+    expect(service.getCashAllocationContext).toHaveBeenNthCalledWith(2, 1, 'JPY');
+    expect(component.allocationForm.controls.currencyCode.value).toBe('JPY');
+    expect(component.denominations.at(0).controls.denominationId.value).toBe('jpy-note-1000');
+
+    await reopen('/?currencyCode=EUR');
+    expect(service.getCashAllocationContext).toHaveBeenNthCalledWith(2, 1, 'CRC');
+    expect(component.allocationForm.controls.currencyCode.value).toBe('CRC');
+    expect(component.errorMessage).toBe('');
   });
 
   it('uses the selected response catalog rather than the initial currency-list snapshot', () => {
@@ -488,6 +512,43 @@ describe('CashAllocationComponent', () => {
     expect(component.denominations.at(0).controls.quantity.value).toBe(0);
     enterCash();
     expect(component.canPreview).toBe(true);
+  });
+
+  it('links only denomination catalog administrators from an empty catalog to its configuration (WEB-1511)', () => {
+    const empty: CashAllocationContext = { ...context, currencies: [{ ...context.currencies[0], denominations: [] }] };
+    const auth = TestBed.inject(AuthenticationService);
+    const teller = auth.getCredentials()!;
+    const render = (permissions: string[]): HTMLElement => {
+      fixture.destroy();
+      jest.spyOn(auth, 'getCredentials').mockReturnValue({ ...teller, permissions });
+      service.getCashAllocationContext.mockReset().mockReturnValue(of(empty));
+      fixture = TestBed.createComponent(CashAllocationComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      return fixture.nativeElement;
+    };
+
+    const tellerView = render(teller.permissions);
+    expect(tellerView.querySelector('[data-testid="cash-allocation-configure-denominations"]')).toBeNull();
+    expect(tellerView.textContent).toContain('cashAllocation.guidance.denominations');
+
+    const readOnlyView = render([
+      ...teller.permissions,
+      'READ_BASE_TELLER_DENOMINATION_CATALOG'
+    ]);
+    expect(readOnlyView.querySelector('[data-testid="cash-allocation-configure-denominations"]')).toBeNull();
+
+    const adminView = render([
+      ...teller.permissions,
+      'READ_BASE_TELLER_DENOMINATION_CATALOG',
+      'CREATE_BASE_TELLER_DENOMINATION_CATALOG'
+    ]);
+    const link = adminView.querySelector('[data-testid="cash-allocation-configure-denominations"]');
+    expect(link?.getAttribute('href')).toBe(
+      '/organization/base-teller/denomination-catalog?currencyCode=CRC&from=cash-allocation'
+    );
+    expect(adminView.textContent).toContain('cashAllocation.guidance.configureDenominations');
+    expect(adminView.querySelector('[data-testid="cash-allocation-denominations-retry"]')).not.toBeNull();
   });
 
   it('keeps the same currency selector during refresh and after failure so another currency can be selected', () => {

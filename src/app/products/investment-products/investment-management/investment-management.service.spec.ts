@@ -31,6 +31,9 @@ import {
   servicingRequestKey
 } from './investment-management.service';
 
+import { CancellationObservation, CancellationPreview } from './investment-servicing.models';
+import { applicablePenaltyBand } from './investment-cancellation-preview.component';
+
 const root = '/v1/investment-applications/' + servicingId;
 
 describe('InvestmentManagementService (BE-06/07/08 transport)', () => {
@@ -256,5 +259,83 @@ describe('InvestmentManagementService (BE-06/07/08 transport)', () => {
     const key = servicingRequestKey();
     expect(key).toMatch(/^[A-Za-z0-9._:-]{1,100}$/);
     expect(key).not.toBe(servicingRequestKey());
+  });
+  it('preserves exact BE-09 numeric tokens and selects the inclusive band returned by the backend', () => {
+    const result = capture<CancellationPreview>(api.cancellationPreview(servicingId));
+    http.expectOne(root + '/cancellation/preview').flush(`{
+      "applicationId":"${servicingId}","requestEligible":true,"financialExecutionSupported":false,
+      "mode":"VERSIONED_REFERENCE","elapsedDays":30,"currency":"USD","blockers":[],
+      "currentCyclePrincipal":1234567890123.123456789012,"interestPenalty":0.123456789012,
+      "policy":{"code":"NOTE_90","version":4,"definition":{"bands":[
+        {"firstDay":1,"lastDay":30,"interestPercent":100,"principalPercent":10},
+        {"firstDay":31,"lastDay":60,"interestPercent":90,"principalPercent":9}
+      ]}}
+    }`);
+    const quote = result.value!;
+    expect(quote.currentCyclePrincipal).toBe('1234567890123.123456789012');
+    expect(quote.interestPenalty).toBe('0.123456789012');
+    expect(quote.estimatedNetSettlement).toBeUndefined();
+    for (const day of [
+      1,
+      30,
+      31,
+      60
+    ]) {
+      expect(applicablePenaltyBand({ ...quote, elapsedDays: day })?.interestPercent).toBe(day <= 30 ? '100' : '90');
+      expect(applicablePenaltyBand({ ...quote, elapsedDays: day })?.principalPercent).toBe(day <= 30 ? '10' : '9');
+    }
+    expect(applicablePenaltyBand({ ...quote, elapsedDays: 0 })).toBeUndefined();
+    expect(applicablePenaltyBand({ ...quote, requestEligible: false })).toBeUndefined();
+  });
+
+  it('reads cancellation history through the final cursor before permitting a current status', () => {
+    const result = capture<CancellationObservation[]>(api.cancellationHistory(servicingId, true));
+    const row = { ...servicingObservation('RENEWAL'), subject: 'NON_RENEWAL', action: 'REQUEST' };
+    const page = Array.from({ length: SERVICING_PAGE_SIZE }, (_, index) => ({ ...row, id: index + 1 }));
+    const first = reply(root + '/cancellation/history', page);
+    expect(first.request.params.get('nonRenewal')).toBe('true');
+    expect(first.request.params.get('after')).toBe('0');
+    expect(result.value).toBeUndefined();
+    const second = reply(root + '/cancellation/history', [{ ...row, id: 21, action: 'APPROVE_20' }]);
+    expect(second.request.params.get('after')).toBe('20');
+    expect(result.value?.at(-1)?.action).toBe('APPROVE_20');
+  });
+
+  it('sends a decision for the exact request with its idempotency key and rejects other tenant evidence', () => {
+    const result = capture(api.cancellationDecision(servicingId, false, 'REJECT_11', 'reused-key'));
+    const row = {
+      ...servicingObservation('RENEWAL'),
+      subject: 'EARLY_CANCELLATION',
+      action: 'REJECT_11',
+      tenant: 'other'
+    };
+    const request = reply(root + '/cancellation/requests/11/reject', row, 'POST');
+    expect(request.request.params.get('nonRenewal')).toBe('false');
+    expect(request.request.headers.get('Idempotency-Key')).toBe('reused-key');
+    expect(request.request.body).toBeNull();
+    expect(result.error).toEqual(new Error('Investment.invalidResponse'));
+  });
+
+  it('uses the exact BE-10 date parameters and distinguishes absent tax from a decimal zero', () => {
+    const result = capture<import('./investment-servicing.models').TaxAssessment>(
+      api.taxAssessment(servicingId, '2026-11-01', '2026-11-30')
+    );
+    const response = reply(root + '/tax', {
+      applicationId: servicingId,
+      periodFrom: '2026-11-01',
+      periodThrough: '2026-11-30',
+      blockers: [],
+      accounts: [],
+      observedLedgerTotals: [{ observedLedgerBalance: '1234567890123.123456789012' }],
+      amounts: [
+        { kind: 'TAX_ESTIMATE', currency: 'USD' },
+        { kind: 'NATIVE_TAX_WITHHELD', amount: '0.00', currency: 'USD', nativeReferences: [904] }
+      ]
+    });
+    expect(response.request.params.get('from')).toBe('2026-11-01');
+    expect(response.request.params.get('through')).toBe('2026-11-30');
+    expect(result.value?.amounts[0].amount).toBeUndefined();
+    expect(result.value?.amounts[1].amount).toBe('0.00');
+    expect(result.value?.observedLedgerTotals[0].observedLedgerBalance).toBe('1234567890123.123456789012');
   });
 });

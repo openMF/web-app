@@ -29,7 +29,7 @@
       @if (contextError) {
         <div class="message error" role="alert">
           <span>{{ contextError | translate }}</span>
-          @if (contextError !== 'cashInventory.errors.forbidden') {
+          @if (canRetryContext) {
             <button mat-button type="button" (click)="loadContext()">{{ 'cashInventory.retry' | translate }}</button>
           }
         </div>
@@ -94,7 +94,7 @@
         @if (inventoryError && !inventoryLoading) {
           <div class="message error" role="alert">
             <span>{{ inventoryError | translate }}</span>
-            @if (inventoryError !== 'cashInventory.errors.forbidden') {
+            @if (canRetryInventory) {
               <button mat-button type="button" (click)="retryInventory()">
                 {{ 'cashInventory.retry' | translate }}
               </button>
@@ -102,7 +102,7 @@
           </div>
         }
 
-        @if (!inventoryLoading && !inventoryError && rows.length) {
+        @if (hasLoadedInventory && !inventoryLoading && !inventoryError) {
           <div class="table-wrapper">
             <table mat-table [dataSource]="rows">
               <ng-container matColumnDef="userCode">
@@ -170,10 +170,19 @@
 
               <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
               <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+              <tr class="mat-mdc-row" *matNoDataRow>
+                <td class="mat-mdc-cell empty-cell" [attr.colspan]="displayedColumns.length">
+                  <div class="empty-state" role="status">
+                    <strong>{{ 'cashInventory.states.empty' | translate }}</strong>
+                    @if (resultFiltered) {
+                      <span>{{ 'cashInventory.states.emptyFiltered' | translate }}</span>
+                    }
+                    <span>{{ 'cashInventory.states.emptyScope' | translate }}</span>
+                  </div>
+                </td>
+              </tr>
             </table>
           </div>
-        } @else if (hasLoadedInventory && !inventoryLoading && !inventoryError) {
-          <div class="message empty-state">{{ 'cashInventory.states.empty' | translate }}</div>
         }
       }
     </mat-card-content>

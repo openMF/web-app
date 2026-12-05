@@ -184,6 +184,53 @@ describe('CashInventoryComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('cashInventory.states.empty');
   });
 
+  it('keeps the table headings and explains the inventory scope when the API returns an empty array', () => {
+    service.getInventory.mockReturnValue(of([]));
+    fixture.detectChanges();
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+    const text = element.textContent.replace(/\s+/g, ' ');
+
+    expect(element.querySelectorAll('th.mat-mdc-header-cell')).toHaveLength(component.displayedColumns.length);
+    expect(text).toContain('cashInventory.columns.user');
+    expect(text).toContain('cashInventory.columns.balance');
+    expect(element.querySelector('td.empty-cell')?.getAttribute('colspan')).toBe(
+      String(component.displayedColumns.length)
+    );
+    expect(text).toContain('cashInventory.states.empty');
+    expect(text).toContain('cashInventory.states.emptyScope');
+    expect(text).not.toContain('cashInventory.states.emptyFiltered');
+    expect(text).not.toContain('cashInventory.lastUpdated');
+  });
+
+  it('suggests widening the filters only when the applied request narrowed the result', () => {
+    service.getInventory.mockReturnValue(of([]));
+    fixture.detectChanges();
+    component.filterForm.setValue({
+      custodianKey: 'TELLER:10',
+      transactionType: 'CASH',
+      currencyCode: 'MXN',
+      showLastCutOff: true
+    });
+    component.applyFilters();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('cashInventory.states.emptyFiltered');
+
+    component.filterForm.setValue({
+      custodianKey: null,
+      transactionType: null,
+      currencyCode: null,
+      showLastCutOff: true
+    });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('cashInventory.states.emptyFiltered');
+
+    component.applyFilters();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toContain('cashInventory.states.emptyFiltered');
+    expect(fixture.nativeElement.textContent).toContain('cashInventory.states.emptyScope');
+  });
+
   it('disables filters while context is loading', () => {
     const pending = new Subject<CashInventoryContext>();
     service.getContext.mockReturnValue(pending);
@@ -207,6 +254,24 @@ describe('CashInventoryComponent', () => {
 
     expect(fixture.nativeElement.textContent).toContain('cashInventory.lastCutOff');
     expect(fixture.nativeElement.textContent).toContain('10,000.00');
+  });
+
+  it('shows a cut-off time without an amount separator when the API sends no cut-off amount', () => {
+    service.getInventory.mockReturnValue(
+      of([
+        { ...rows[0], lastCutOffAmount: null },
+        { ...rows[1], lastCutOffAt: null, lastCutOffAmount: 0 }
+      ])
+    );
+    component.filterForm.controls.showLastCutOff.setValue(true);
+    fixture.detectChanges();
+    fixture.detectChanges();
+    const cutOffs: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('.balance-cell small'));
+
+    expect(cutOffs).toHaveLength(1);
+    expect(cutOffs[0].textContent).toContain('cashInventory.lastCutOff');
+    expect(cutOffs[0].textContent).not.toContain('·');
+    expect(fixture.nativeElement.textContent).toContain('45,000.00');
   });
 
   it('shows an inventory error and retries with the selected filters', () => {
@@ -242,6 +307,83 @@ describe('CashInventoryComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('cashInventory.errors.forbidden');
     expect(fixture.nativeElement.textContent).not.toContain('cashInventory.states.empty');
     expect(fixture.nativeElement.textContent).not.toContain('sensitive');
+  });
+
+  /** HTTP 403 bodies as Fineract sends them: an envelope code and the specific code in errors[0]. */
+  const forbidden = (envelopeCode: string, code: string) =>
+    new HttpErrorResponse({
+      status: 403,
+      error: {
+        userMessageGlobalisationCode: envelopeCode,
+        errors: [{ userMessageGlobalisationCode: code, defaultUserMessage: 'server details' }]
+      }
+    });
+
+  it.each([
+    [
+      'custodian.forbidden',
+      'cashInventory.errors.custodianUnavailable'
+    ],
+    [
+      'currency.unsupported',
+      'cashInventory.errors.currencyUnsupported'
+    ],
+    [
+      'transaction.type.invalid',
+      'cashInventory.errors.transactionTypeInvalid'
+    ],
+    [
+      'show.last.cutoff.invalid',
+      'cashInventory.errors.invalidFilters'
+    ]
+  ])('reports the rejected %s filter instead of a permission failure', (code, expectedKey) => {
+    service.getInventory.mockReturnValue(
+      throwError(() =>
+        forbidden('validation.msg.domain.rule.violation', `error.msg.base.teller.cash.inventory.${code}`)
+      )
+    );
+    fixture.detectChanges();
+    fixture.detectChanges();
+    const text = fixture.nativeElement.textContent;
+
+    expect(component.inventoryError).toBe(expectedKey);
+    expect(text).toContain(expectedKey);
+    expect(text).not.toContain('cashInventory.errors.forbidden');
+    expect(text).not.toContain('cashInventory.retry');
+    expect(text).not.toContain('cashInventory.states.empty');
+    expect(text).not.toContain('server details');
+  });
+
+  it('reports a missing permission only for the Fineract authorization code', () => {
+    service.getInventory.mockReturnValue(
+      throwError(() => forbidden('error.msg.not.authorized', 'error.msg.not.authorized'))
+    );
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    expect(component.inventoryError).toBe('cashInventory.errors.forbidden');
+    expect(fixture.nativeElement.textContent).not.toContain('cashInventory.retry');
+  });
+
+  it('reports an expired session without offering a retry', () => {
+    service.getInventory.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 401 })));
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    expect(component.inventoryError).toBe('errors.error.auth.sessionExpired.message');
+    expect(fixture.nativeElement.textContent).not.toContain('cashInventory.retry');
+  });
+
+  it('reports a context permission failure without offering a retry', () => {
+    service.getContext.mockReturnValue(
+      throwError(() => forbidden('error.msg.not.authorized', 'error.msg.not.authorized'))
+    );
+    fixture.detectChanges();
+    fixture.detectChanges();
+
+    expect(component.contextError).toBe('cashInventory.errors.forbidden');
+    expect(fixture.nativeElement.textContent).not.toContain('cashInventory.retry');
+    expect(service.getInventory).not.toHaveBeenCalled();
   });
 
   it('does not load backend data without the required permission', () => {

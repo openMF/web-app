@@ -46,7 +46,24 @@ const decimalFields = new Set([
   'observedInterestPosted',
   'observedWithholding',
   'netEligibleInterest',
-  'netSettlementAmount'
+  'netSettlementAmount',
+  // BE-09/10 cancellation quotes, policy bands and tax diagnostics.
+  'interestPercent',
+  'principalPercent',
+  'originalPrincipal',
+  'currentCyclePrincipal',
+  'estimatedEarnedInterest',
+  'previouslyPostedInterest',
+  'interestPenalty',
+  'principalPenalty',
+  'observedPreviouslyWithheldTax',
+  'estimatedGrossSettlement',
+  'verifiedSettlementWithholding',
+  'estimatedNetSettlement',
+  'nativePrematureAmountEstimate',
+  'observedLedgerBalance',
+  'approvedConsolidatedBalance',
+  'approvedTaxableBasis'
 ]);
 
 /** Plain, nonnegative decimal; no binary floating point or silent rounding. */

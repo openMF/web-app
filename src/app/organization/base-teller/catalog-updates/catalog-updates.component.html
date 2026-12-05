@@ -9,8 +9,6 @@
 <div class="container catalog-updates">
   <mat-card class="catalog-updates-card">
     <mat-card-content>
-      <h2>{{ 'labels.heading.Catalog Updates' | translate }}</h2>
-
       @if (loadError) {
         <div class="message error-message" role="alert">{{ loadError | translate }}</div>
         <button type="button" mat-raised-button color="primary" (click)="loadCatalogUpdates()">

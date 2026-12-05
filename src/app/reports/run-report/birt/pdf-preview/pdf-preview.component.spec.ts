@@ -105,6 +105,24 @@ describe('PdfPreviewComponent', () => {
     expect(fixture.componentInstance.data.byteLength).toBe(4);
   });
 
+  it('prints every page in a separate document and releases it after printing', async () => {
+    await load();
+    const append = document.body.append.bind(document.body);
+    const printed = jest.fn();
+    const host = jest.spyOn(document.body, 'append').mockImplementation((...items) => {
+      append(...items);
+      const frame = items[0] as HTMLIFrameElement;
+      jest.spyOn(frame.contentWindow!, 'print').mockImplementation(() => {
+        printed(frame.contentDocument?.querySelectorAll('canvas').length);
+        frame.contentWindow?.dispatchEvent(new Event('afterprint'));
+      });
+    });
+    await fixture.componentInstance.print();
+    const frame = host.mock.calls[0][0] as HTMLIFrameElement;
+    expect(printed).toHaveBeenCalledWith(2);
+    expect(frame.isConnected).toBe(false);
+  });
+
   it('navigates and zooms without requesting the report again', async () => {
     await load();
     const calls = (getDocument as jest.Mock).mock.calls.length;
