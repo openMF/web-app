@@ -16,29 +16,41 @@
       <div [formGroup]="form" class="search-form">
         <mat-form-field>
           <mat-label>{{ 'transactionReversal.date' | translate }}</mat-label>
-          <input matInput type="date" formControlName="transactionDate" required />
+          <input
+            matInput
+            type="date"
+            formControlName="transactionDate"
+            [readonly]="submitting || !!recovery"
+            required
+          />
           @if (form.controls.transactionDate.touched && form.controls.transactionDate.invalid) {
             <mat-error>{{ 'transactionReversal.dateRequired' | translate }}</mat-error>
-          }
-        </mat-form-field>
-        <mat-form-field>
-          <mat-label>{{ 'transactionReversal.authorization' | translate }}</mat-label>
-          <input matInput type="password" formControlName="authorizationNumber" autocomplete="off" required />
-          @if (form.controls.authorizationNumber.touched && form.controls.authorizationNumber.invalid) {
-            <mat-error>{{ 'transactionReversal.authorizationRequired' | translate }}</mat-error>
           }
         </mat-form-field>
         <button
           mat-flat-button
           type="button"
           (click)="search()"
-          [disabled]="searching || loading || previewing || submitting || !context"
+          [disabled]="searching || loading || previewing || submitting || !!recovery || !context"
         >
           {{ 'transactionReversal.search' | translate }}
         </button>
+        @if (canReviewAuthorization) {
+          <button mat-stroked-button type="button" (click)="openAuthorization()">
+            {{ 'transactionReversal.supervisor.title' | translate }}
+          </button>
+        }
       </div>
+      @if (context?.canAuthorize && !canReviewAuthorization) {
+        <p>{{ 'transactionReversal.supervisor.permissions' | translate }}</p>
+      }
       @if (error) {
         <p class="error" role="alert">{{ error | translate }}</p>
+        @if (error === cashierRequired && canConfigureCashiers) {
+          <a mat-button routerLink="/organization/tellers">{{
+            'transactionReversal.cashierConfiguration' | translate
+          }}</a>
+        }
       }
       @if (searching || detailLoading || previewing || submitting) {
         <mat-spinner diameter="32" [attr.aria-label]="'transactionReversal.loading' | translate"></mat-spinner>
@@ -96,7 +108,12 @@
                   type="button"
                   (click)="select(row)"
                   [disabled]="
-                    !row.eligibility.reversible || !context?.canCreate || detailLoading || previewing || submitting
+                    !row.eligibility.reversible ||
+                    !context?.canCreate ||
+                    detailLoading ||
+                    previewing ||
+                    submitting ||
+                    !!recovery
                   "
                   [attr.aria-label]="('transactionReversal.select' | translate) + ' ' + row.original.historyId"
                 >
@@ -113,7 +130,7 @@
           [pageIndex]="pageIndex"
           [pageSize]="pageSize"
           [pageSizeOptions]="[10, 25, 50, 100]"
-          [disabled]="previewing || submitting"
+          [disabled]="previewing || submitting || !!recovery"
           (page)="page($event)"
         ></mat-paginator>
       </mat-card-content>
@@ -127,6 +144,26 @@
         <p>
           {{ selected.businessDate }} · {{ selected.operation }} · {{ selected.amount }} {{ selected.currencyCode }}
         </p>
+        <p>{{ 'transactionReversal.historyId' | translate }} · {{ selected.historyId }}</p>
+        @if (cashierUserId; as userId) {
+          <p>{{ 'transactionReversal.cashierUserId' | translate }} · {{ userId }}</p>
+        }
+        <p id="reversal-authorization-guidance">{{ 'transactionReversal.authorizationGuidance' | translate }}</p>
+        <mat-form-field>
+          <mat-label>{{ 'transactionReversal.authorization' | translate }}</mat-label>
+          <input
+            matInput
+            type="password"
+            [formControl]="form.controls.authorizationNumber"
+            autocomplete="off"
+            aria-describedby="reversal-authorization-guidance"
+            [readonly]="submitting"
+            required
+          />
+          @if (form.controls.authorizationNumber.touched && form.controls.authorizationNumber.invalid) {
+            <mat-error>{{ 'transactionReversal.authorizationRequired' | translate }}</mat-error>
+          }
+        </mat-form-field>
         @if (!selected.eligibility.reversible) {
           <p class="error" role="alert">{{ selected.eligibility.reason }}</p>
         }
@@ -158,7 +195,13 @@
                 </span>
                 <mat-form-field
                   ><mat-label>{{ 'transactionReversal.quantity' | translate }}</mat-label
-                  ><input matInput type="number" min="0" step="1" [formControl]="quantities.get(denomination.id)!"
+                  ><input
+                    matInput
+                    type="number"
+                    [readonly]="submitting || !!recovery"
+                    min="0"
+                    step="1"
+                    [formControl]="quantities.get(denomination.id)!"
                 /></mat-form-field>
                 <span>{{ amountFor(denomination, false) }}</span>
               </div>
@@ -191,6 +234,7 @@
                   ><input
                     matInput
                     type="number"
+                    [readonly]="submitting || !!recovery"
                     min="0"
                     step="1"
                     [formControl]="returnedQuantities.get(denomination.id)!"
@@ -215,9 +259,16 @@
             </p>
           }
         }
-        <button mat-flat-button type="button" (click)="showPreview()" [disabled]="!canPreview()">
-          {{ 'transactionReversal.preview' | translate }}
-        </button>
+        @if (recovery) {
+          <p role="status">{{ 'transactionReversal.recoveryGuidance' | translate }}</p>
+          <button mat-flat-button type="button" (click)="retry()" [disabled]="!canRetry()">
+            {{ 'transactionReversal.retry' | translate }}
+          </button>
+        } @else {
+          <button mat-flat-button type="button" (click)="showPreview()" [disabled]="!canPreview()">
+            {{ 'transactionReversal.preview' | translate }}
+          </button>
+        }
       </mat-card-content>
     </mat-card>
   }

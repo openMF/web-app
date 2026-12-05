@@ -56,7 +56,11 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
     if (request.context.get(HANDLE_HTTP_ERROR_LOCALLY)) {
       return next.handle(request).pipe(
         catchError((error) => {
-          if (error.status === 401 && /\/base-teller\/cash-allocations(?:[/?]|$)/.test(request.url)) {
+          const handlesSessionExpiry =
+            /\/base-teller\/(?:cash-allocations|transaction-reversals|transaction-history)(?:[/?]|$)/.test(
+              request.url
+            ) || /\/users\/\d+(?:\?|$)/.test(request.url);
+          if (error.status === 401 && handlesSessionExpiry) {
             this.alertService.alert({
               type: this.translate.instant('errors.error.auth.sessionExpired.type'),
               message: this.translate.instant('errors.error.auth.sessionExpired.message')

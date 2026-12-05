@@ -8364,6 +8364,11 @@
     "checkNumber": "Nambari ya hundi",
     "cancel": "Ghairi",
     "errors": {
+      "cashierRequired": "Lazima uwe na mgawo hai wa keshia. Mwombe msimamizi wa kaunta aangalie mgawo wako kwa tarehe ya kazi.",
+      "officeRequired": "Mwombe msimamizi aunganishe tawi na akaunti yako.",
+      "selfAuthorization": "Msimamizi aliyeidhinishwa tofauti na keshia aliyeomba ndiye anayepaswa kutoa nambari.",
+      "authorizationScope": "Keshia au muamala uko nje ya wigo unaoruhusiwa au hautimizi tena masharti.",
+      "notFound": "Muamala au keshia hakupatikana ndani ya wigo wako unaoruhusiwa.",
       "invalidAuthorization": "Idhini si halali",
       "insufficientCash": "Fedha hazitoshi",
       "forbidden": "Huna ruhusa ya kubatilisha muamala huu.",
@@ -8406,7 +8411,28 @@
     "addCheck": "Ongeza Ukaguzi",
     "removeCheck": "Ondoa Ukaguzi",
     "confirm": "Thibitisha Kubadilisha",
-    "success": "Ubadilishaji uliofanikiwa"
+    "success": "Ubadilishaji uliofanikiwa",
+    "authorizationGuidance": "Msimamizi lazima atoe nambari hii kwa muamala uliochaguliwa na keshia aliyeomba. Muda wake unaisha baada ya dakika 15 na inahitajika kwa hakiki na utenguzi.",
+    "historyId": "Kitambulisho cha muamala kwenye historia",
+    "cashierUserId": "Kitambulisho cha mtumiaji wa programu cha keshia",
+    "cashierConfiguration": "Fungua usimamizi wa kaunta na keshia",
+    "recoveryGuidance": "Weka tena nambari ileile ya uidhinishaji na urudie ombi la awali ili kuthibitisha matokeo yake.",
+    "retry": "Jaribu tena utenguzi wa awali",
+    "supervisor": {
+      "title": "Idhinisha utenguzi",
+      "instructions": "Weka vitambulisho kamili vya historia ya muamala na mtumiaji vilivyotolewa na keshia aliyeomba.",
+      "permissions": "Ruhusa za kusoma historia ya miamala na watumiaji zinahitajika ili kuhakiki ombi.",
+      "historyIdInvalid": "Weka kitambulisho cha historia ya muamala kwa muundo wa SAVINGS_DEPOSIT:123.",
+      "cashierUserIdInvalid": "Weka kitambulisho halali cha mtumiaji kilicho nambari chanya.",
+      "review": "Hakiki ombi",
+      "requestingCashier": "Keshia aliyeomba",
+      "issue": "Toa nambari ya uidhinishaji",
+      "handoff": "Mpe keshia aliyeomba nambari hiyo kupitia njia salama iliyoidhinishwa.",
+      "expiresAt": "Muda unaisha {{date}} (saa za eneo)",
+      "copy": "Nakili nambari",
+      "copied": "Nambari ya uidhinishaji imenakiliwa.",
+      "copyFailed": "Kunakili kumeshindwa. Chagua nambari na uinakili mwenyewe."
+    }
   },
   "cashPickup": {
     "title": "Ukusanyaji wa fedha za droo",

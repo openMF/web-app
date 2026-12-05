@@ -6,9 +6,10 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
+import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 
 export interface ReversalDenomination {
   id: string;
@@ -86,6 +87,25 @@ export interface ReversalDetail {
   reversalId: number | null;
 }
 
+export interface ReversalAuthorizationRequest {
+  historyId: string;
+  cashierUserId: number;
+}
+
+export interface ReversalIssuedAuthorization {
+  id: number;
+  authorizationNumber: string;
+  expiresAt: string;
+}
+
+export interface ReversalCashierUser {
+  id: number;
+  username: string;
+  firstname: string;
+  lastname: string;
+  officeName: string;
+}
+
 export interface ReversalRequest {
   historyId: string;
   idempotencyKey: string;
@@ -123,24 +143,39 @@ export class TransactionReversalService {
   private readonly http = inject(HttpClient);
   private readonly path = '/v2/base-teller/transaction-reversals';
 
+  private readonly localErrors = new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true);
+
   context(): Observable<ReversalContext> {
-    return this.http.get<ReversalContext>(`${this.path}/context`);
+    return this.http.get<ReversalContext>(`${this.path}/context`, { context: this.localErrors });
   }
 
   search(transactionDate: string, offset: number, limit: number): Observable<ReversalSearch> {
     const params = new HttpParams().set('transactionDate', transactionDate).set('offset', offset).set('limit', limit);
-    return this.http.get<ReversalSearch>(`${this.path}/transactions`, { params });
+    return this.http.get<ReversalSearch>(`${this.path}/transactions`, { params, context: this.localErrors });
   }
 
   detail(historyId: string): Observable<ReversalDetail> {
-    return this.http.get<ReversalDetail>(`${this.path}/${encodeURIComponent(historyId)}`);
+    return this.http.get<ReversalDetail>(`${this.path}/${encodeURIComponent(historyId)}`, {
+      context: this.localErrors
+    });
+  }
+
+  requestingCashier(cashierUserId: number): Observable<ReversalCashierUser> {
+    const params = new HttpParams().set('fields', 'id,username,firstname,lastname,officeName');
+    return this.http.get<ReversalCashierUser>(`/users/${cashierUserId}`, { params, context: this.localErrors });
+  }
+
+  issueAuthorization(request: ReversalAuthorizationRequest): Observable<ReversalIssuedAuthorization> {
+    return this.http.post<ReversalIssuedAuthorization>(`${this.path}/authorizations`, request, {
+      context: this.localErrors
+    });
   }
 
   preview(request: ReversalRequest): Observable<ReversalPreview> {
-    return this.http.post<ReversalPreview>(`${this.path}/preview`, request);
+    return this.http.post<ReversalPreview>(`${this.path}/preview`, request, { context: this.localErrors });
   }
 
   reverse(request: ReversalRequest): Observable<ReversalResult> {
-    return this.http.post<ReversalResult>(this.path, request);
+    return this.http.post<ReversalResult>(this.path, request, { context: this.localErrors });
   }
 }

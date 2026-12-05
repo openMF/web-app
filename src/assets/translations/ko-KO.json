@@ -8364,6 +8364,11 @@
     "checkNumber": "수표번호",
     "cancel": "취소",
     "errors": {
+      "cashierRequired": "유효한 출납 담당자 배정이 필요합니다. 창구 관리자에게 영업일 기준 배정을 확인해 달라고 요청하세요.",
+      "officeRequired": "관리자에게 사용자 계정에 영업점을 지정해 달라고 요청하세요.",
+      "selfAuthorization": "요청한 출납 담당자와 별개의 권한 있는 감독자가 번호를 발급해야 합니다.",
+      "authorizationScope": "출납 담당자 또는 거래가 승인 범위를 벗어났거나 더 이상 자격을 충족하지 않습니다.",
+      "notFound": "권한 범위 내에서 거래 또는 출납 담당자를 찾을 수 없습니다.",
       "invalidAuthorization": "유효하지 않은 승인",
       "insufficientCash": "현금 부족",
       "forbidden": "이 거래를 취소할 권한이 없습니다.",
@@ -8406,7 +8411,28 @@
     "addCheck": "수표 추가",
     "removeCheck": "수표 삭제",
     "confirm": "결제취소 확인",
-    "success": "결제취소 성공"
+    "success": "결제취소 성공",
+    "authorizationGuidance": "감독자가 선택한 거래와 요청한 출납 담당자에 대한 번호를 발급해야 합니다. 번호는 15분 후 만료되며 미리 보기와 거래 취소에 필요합니다.",
+    "historyId": "거래 내역 ID",
+    "cashierUserId": "출납 담당자 앱 사용자 ID",
+    "cashierConfiguration": "창구 및 출납 담당자 관리 열기",
+    "recoveryGuidance": "같은 승인 번호를 다시 입력하고 원래 요청을 재시도하여 처리 결과를 확인하세요.",
+    "retry": "원래 취소 요청 재시도",
+    "supervisor": {
+      "title": "거래 취소 승인",
+      "instructions": "출납 담당자가 제공한 정확한 거래 내역 ID와 앱 사용자 ID를 입력하세요.",
+      "permissions": "요청을 검토하려면 거래 내역 및 사용자 읽기 권한이 필요합니다.",
+      "historyIdInvalid": "SAVINGS_DEPOSIT:123 형식으로 거래 내역 ID를 입력하세요.",
+      "cashierUserIdInvalid": "유효한 양의 정수 사용자 ID를 입력하세요.",
+      "review": "요청 검토",
+      "requestingCashier": "요청한 출납 담당자",
+      "issue": "승인 번호 발급",
+      "handoff": "승인된 보안 채널을 통해 요청한 출납 담당자에게 번호를 전달하세요.",
+      "expiresAt": "만료 {{date}} (현지 시간)",
+      "copy": "번호 복사",
+      "copied": "승인 번호가 복사되었습니다.",
+      "copyFailed": "복사하지 못했습니다. 번호를 선택하여 직접 복사하세요."
+    }
   },
   "cashPickup": {
     "title": "시재 수거",
