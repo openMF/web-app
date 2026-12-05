@@ -7793,18 +7793,10 @@
       "panelTitle": "Panel",
       "fullScreen": "Im Vollbild öffnen",
       "fullScreenHint": "Füllt das Fenster, statt in der Seite zu sitzen.",
-      "historyTitle": "Chatverlauf",
-      "keepHistory": "Chats auf diesem Gerät behalten",
-      "keepHistoryHint": "Nur in diesem Browser gespeichert, nie auf dem Server. Auf gemeinsam genutzten Rechnern ausschalten.",
-      "clearHistory": "Gespeicherte Chats",
-      "savedCount": "{{count}} auf diesem Gerät gespeichert",
-      "clearHistoryAction": "Alle löschen",
-      "clearHistoryConfirm": "Endgültig löschen",
-      "cancel": "Abbrechen",
       "aboutTitle": "So arbeitet der Copilot",
       "aboutPermissions": "Er sieht und tut nur das, was Ihre eigenen Fineract-Berechtigungen zulassen.",
       "aboutConfirmation": "Alles, was einen Datensatz ändert, wartet zuerst auf Ihre Freigabe.",
-      "aboutStorage": "Ihre Unterhaltungen bleiben in diesem Browser und werden nie auf dem Assistenzserver gespeichert."
+      "aboutStorage": "Jede Unterhaltung wird unter Ihrer Anmeldung in Mifos X gespeichert und ist daher auch nach dem Abmelden noch vorhanden. Ihre Vorgesetzten können sie prüfen, und sie kann nicht gelöscht werden."
     },
     "recent": {
       "noMatchSubtitle": "Nichts Gespeichertes passt zu „{{query}}“.",
@@ -7813,8 +7805,7 @@
       "searchPlaceholder": "Chats durchsuchen",
       "emptyTitle": "Keine kürzlichen Unterhaltungen",
       "emptySubtitle": "Ihr Chatverlauf wird hier angezeigt",
-      "messages": "Nachrichten",
-      "delete": "Unterhaltung löschen"
+      "messages": "Nachrichten"
     },
     "help": {
       "capabilitiesTitle": "Was Mifos X Copilot kann",

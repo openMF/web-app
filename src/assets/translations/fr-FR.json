@@ -7791,18 +7791,10 @@
       "panelTitle": "Panneau",
       "fullScreen": "Ouvrir en plein écran",
       "fullScreenHint": "Occupe la fenêtre au lieu de rester dans la page.",
-      "historyTitle": "Historique des conversations",
-      "keepHistory": "Conserver les conversations sur cet appareil",
-      "keepHistoryHint": "Enregistré dans ce navigateur uniquement, jamais sur le serveur. À désactiver sur un poste partagé.",
-      "clearHistory": "Conversations enregistrées",
-      "savedCount": "{{count}} enregistrées sur cet appareil",
-      "clearHistoryAction": "Tout supprimer",
-      "clearHistoryConfirm": "Supprimer définitivement",
-      "cancel": "Annuler",
       "aboutTitle": "Comment fonctionne le Copilot",
       "aboutPermissions": "Il ne voit et ne fait que ce que vos propres autorisations Fineract permettent.",
       "aboutConfirmation": "Tout ce qui modifie une fiche attend d’abord votre approbation.",
-      "aboutStorage": "Vos conversations restent dans ce navigateur et ne sont jamais stockées sur le serveur de l’assistant."
+      "aboutStorage": "Chaque conversation est enregistrée dans Mifos X sous votre identifiant ; elle reste donc disponible après votre déconnexion. Votre superviseur peut la consulter et elle ne peut pas être supprimée."
     },
     "recent": {
       "noMatchSubtitle": "Rien d'enregistré ne correspond à \"{{query}}\".",
@@ -7811,8 +7803,7 @@
       "searchPlaceholder": "Rechercher",
       "emptyTitle": "Aucune conversation récente",
       "emptySubtitle": "Votre historique de discussion apparaîtra ici",
-      "messages": "messages",
-      "delete": "Supprimer la conversation"
+      "messages": "messages"
     },
     "help": {
       "capabilitiesTitle": "Ce que Mifos X Copilot peut faire",
