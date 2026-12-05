@@ -8479,7 +8479,31 @@
     "print": "Drukāt kvīti",
     "reprint": "Atkārtoti drukāt kvīti",
     "invalidQuantity": "Ievadiet veselu daudzumu pieejamā atlikuma robežās.",
-    "noDrawers": "Nav aktīvas avota kases vai finansēta galamērķa.",
+    "readiness": {
+      "noSource": {
+        "title": "Nav atbilstošas avota kases",
+        "message": "Jūsu lietotājam darba datumā {{date}} nav savākšanai atbilstošas kases.",
+        "guidance": "Pārbaudiet, vai jūsu lietotājs ir saistīts ar aktīvu darbinieku, vai šis darbinieks ir piešķirts kā kasieris darba datumam, vai lodziņš ir aktīvs un derīgs un vai kase ir atvērta un šodien vēl nav slēgta.",
+        "noStaff": "Jūsu lietotājs nav saistīts ar darbinieku, tāpēc tam nevar piešķirt kasi."
+      },
+      "noDestination": {
+        "title": "Nav finansēta galvenā kasiera",
+        "message": "Darba datumā {{date}} kasei {{source}} nav pieejams atbilstošs finansēts galvenais kasieris.",
+        "guidance": "Tās pašas filiāles galvenajam kasierim pašreizējā darba datumā jāsaņem pabeigta galvenā kasiera nodrošināšana, un viņa kase šajā dienā nedrīkst būt slēgta."
+      },
+      "noInventory": {
+        "title": "Nav ko savākt",
+        "message": "{{source}} nav savākšanai pieejamu skaidrās naudas nominālu vai čeku.",
+        "guidance": "Skaidrā nauda kļūst pieejama, kad kase tiek nodrošināta vai saņem skaidrās naudas darījumus; čeki parādās pēc to pieņemšanas šajā kasē."
+      },
+      "missingCatalog": "Šīm valūtām nav konfigurēti aktīvi nomināli: {{currencies}}.",
+      "contactAdministrator": "Jums nav atļaujas mainīt šo konfigurāciju. Sazinieties ar pilnvarotu administratoru un pēc tam atjauniniet.",
+      "contextUnavailable": "Nevar ielādēt kases līdzekļu savākšanas konfigurāciju. Atjauniniet, lai mēģinātu vēlreiz.",
+      "invalidContext": "No servera saņemtā savākšanas konfigurācija nav derīga. Atjauniniet un, ja problēma saglabājas, sazinieties ar administratoru."
+    },
+    "invalidCatalog": "Nomināls šai valūtai vairs nav aktīvs. Atjauniniet un ievadiet daudzumus vēlreiz.",
+    "emptySelection": "Izvēlieties savācamo skaidro naudu vai čekus.",
+    "network": "Nevar sazināties ar serveri. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
     "invalidAuthorization": "Nederīga autorizācija",
     "insufficient": "Nepietiek skaidras naudas. Atjauniniet atlikumu un mēģiniet vēlreiz.",
     "staleChecks": "Čeks dublējas vai vairs nav piemērots. Atjauniniet un atlasiet vēlreiz.",

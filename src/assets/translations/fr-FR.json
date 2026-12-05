@@ -8479,7 +8479,31 @@
     "print": "Imprimer le reçu",
     "reprint": "Réimprimer le reçu",
     "invalidQuantity": "Saisissez une quantité entière dans la limite du stock.",
-    "noDrawers": "Aucune caisse active ou destination approvisionnée disponible.",
+    "readiness": {
+      "noSource": {
+        "title": "Aucune caisse source éligible",
+        "message": "Votre utilisateur n’a aucune caisse éligible à la collecte pour la date comptable {{date}}.",
+        "guidance": "Vérifiez que votre utilisateur est lié à un employé actif, que cet employé est affecté comme caissier pour la date comptable, que le guichet est actif et dans sa période de validité, et que la caisse est ouverte et n’a pas déjà été clôturée aujourd’hui.",
+        "noStaff": "Votre utilisateur n’est lié à aucun employé ; aucune caisse ne peut donc lui être affectée."
+      },
+      "noDestination": {
+        "title": "Aucun caissier principal approvisionné",
+        "message": "Aucun caissier principal approvisionné éligible n’est disponible pour {{source}} à la date comptable {{date}}.",
+        "guidance": "Un caissier principal de la même agence doit avoir reçu un approvisionnement de caissier principal finalisé à la date comptable en cours, et sa caisse ne doit pas être clôturée pour la journée."
+      },
+      "noInventory": {
+        "title": "Rien à collecter",
+        "message": "{{source}} n’a aucune coupure d’espèces ni aucun chèque disponible pour la collecte.",
+        "guidance": "Les espèces deviennent disponibles lorsque la caisse est approvisionnée ou reçoit des opérations en espèces ; les chèques apparaissent une fois acceptés dans cette caisse."
+      },
+      "missingCatalog": "Aucune coupure active n’est configurée pour : {{currencies}}.",
+      "contactAdministrator": "Vous n’avez pas l’autorisation de modifier cette configuration. Contactez un administrateur autorisé, puis actualisez.",
+      "contextUnavailable": "Impossible de charger la configuration de la collecte de caisse. Actualisez pour réessayer.",
+      "invalidContext": "La configuration de collecte reçue du serveur est invalide. Actualisez et contactez un administrateur si le problème persiste."
+    },
+    "invalidCatalog": "Une coupure n’est plus active pour cette devise. Actualisez et saisissez à nouveau les quantités.",
+    "emptySelection": "Sélectionnez des espèces ou des chèques à collecter.",
+    "network": "Le serveur est injoignable. Vérifiez votre connexion et réessayez.",
     "invalidAuthorization": "Autorisation invalide",
     "insufficient": "Espèces insuffisantes. Actualisez le stock et réessayez.",
     "staleChecks": "Chèque en double ou non admissible. Actualisez la sélection.",

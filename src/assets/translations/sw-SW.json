@@ -8479,7 +8479,31 @@
     "print": "Chapisha risiti",
     "reprint": "Chapisha risiti tena",
     "invalidQuantity": "Weka idadi kamili isiyozidi zilizopo.",
-    "noDrawers": "Hakuna droo chanzo hai au mpokeaji mwenye fedha.",
+    "readiness": {
+      "noSource": {
+        "title": "Hakuna droo chanzo inayostahiki",
+        "message": "Mtumiaji wako hana droo inayostahiki kukusanywa katika tarehe ya biashara {{date}}.",
+        "guidance": "Hakikisha mtumiaji wako ameunganishwa na mfanyakazi aliye hai, mfanyakazi huyo amepangiwa kuwa karani kwa tarehe ya biashara, dirisha liko hai na halali, na droo iko wazi na haijafungwa leo.",
+        "noStaff": "Mtumiaji wako hajaunganishwa na mfanyakazi, kwa hiyo hawezi kupangiwa droo yoyote."
+      },
+      "noDestination": {
+        "title": "Hakuna karani mkuu mwenye fedha",
+        "message": "Hakuna karani mkuu mwenye fedha anayestahiki kwa {{source}} katika tarehe ya biashara {{date}}.",
+        "guidance": "Karani mkuu wa ofisi hiyo hiyo lazima apokee ugawaji wa karani mkuu uliokamilika katika tarehe ya biashara ya sasa, na droo yake isiwe imefungwa kwa siku hiyo."
+      },
+      "noInventory": {
+        "title": "Hakuna cha kukusanya",
+        "message": "{{source}} haina noti, sarafu au hundi zinazopatikana kwa ukusanyaji.",
+        "guidance": "Fedha taslimu hupatikana droo inapopewa fedha au kupokea miamala ya fedha taslimu; hundi huonekana zikishapokelewa kwenye droo hii."
+      },
+      "missingCatalog": "Hakuna thamani hai za noti au sarafu zilizowekwa kwa: {{currencies}}.",
+      "contactAdministrator": "Huna ruhusa ya kubadilisha usanidi huu. Wasiliana na msimamizi aliyeidhinishwa, kisha onyesha upya.",
+      "contextUnavailable": "Imeshindikana kupakia usanidi wa ukusanyaji wa fedha za droo. Onyesha upya ili ujaribu tena.",
+      "invalidContext": "Usanidi wa ukusanyaji uliopokelewa kutoka kwa seva si sahihi. Onyesha upya, na wasiliana na msimamizi tatizo likiendelea."
+    },
+    "invalidCatalog": "Thamani ya noti au sarafu haitumiki tena kwa sarafu hii. Onyesha upya na uweke idadi tena.",
+    "emptySelection": "Chagua fedha taslimu au hundi za kukusanya.",
+    "network": "Imeshindikana kufikia seva. Angalia muunganisho wako na ujaribu tena.",
     "invalidAuthorization": "Idhini si sahihi",
     "insufficient": "Taslimu haitoshi. Onyesha upya hesabu na ujaribu tena.",
     "staleChecks": "Hundi imerudiwa au haistahiki tena. Onyesha upya na uchague tena.",

@@ -8479,7 +8479,31 @@
     "print": "Stampa ricevuta",
     "reprint": "Ristampa ricevuta",
     "invalidQuantity": "Inserisci una quantità intera entro la disponibilità.",
-    "noDrawers": "Nessuna cassa attiva o destinazione finanziata disponibile.",
+    "readiness": {
+      "noSource": {
+        "title": "Nessuna cassa di origine idonea",
+        "message": "Il tuo utente non ha una cassa idonea al ritiro per la data operativa {{date}}.",
+        "guidance": "Verifica che il tuo utente sia collegato a un dipendente attivo, che il dipendente sia assegnato come cassiere per la data operativa, che lo sportello sia attivo e valido e che la cassa sia aperta e non sia già stata chiusa oggi.",
+        "noStaff": "Il tuo utente non è collegato a un dipendente, quindi non gli può essere assegnata alcuna cassa."
+      },
+      "noDestination": {
+        "title": "Nessun capo cassiere finanziato",
+        "message": "Nessun capo cassiere finanziato idoneo è disponibile per {{source}} nella data operativa {{date}}.",
+        "guidance": "Un capo cassiere della stessa filiale deve ricevere un approvvigionamento del capo cassiere completato nella data operativa corrente e la sua cassa non deve essere chiusa per la giornata."
+      },
+      "noInventory": {
+        "title": "Niente da ritirare",
+        "message": "{{source}} non ha tagli di contante né assegni disponibili per il ritiro.",
+        "guidance": "Il contante diventa disponibile quando la cassa viene approvvigionata o riceve operazioni in contanti; gli assegni compaiono una volta accettati in questa cassa."
+      },
+      "missingCatalog": "Nessun taglio attivo è configurato per: {{currencies}}.",
+      "contactAdministrator": "Non hai il permesso di modificare questa configurazione. Contatta un amministratore autorizzato, quindi aggiorna.",
+      "contextUnavailable": "Impossibile caricare la configurazione del ritiro dalla cassa. Aggiorna per riprovare.",
+      "invalidContext": "La configurazione di ritiro ricevuta dal server non è valida. Aggiorna e contatta un amministratore se il problema persiste."
+    },
+    "invalidCatalog": "Un taglio non è più attivo per questa valuta. Aggiorna e inserisci di nuovo le quantità.",
+    "emptySelection": "Seleziona contante o assegni da ritirare.",
+    "network": "Impossibile raggiungere il server. Controlla la connessione e riprova.",
     "invalidAuthorization": "Autorizzazione non valida",
     "insufficient": "Contanti insufficienti. Aggiorna le disponibilità e riprova.",
     "staleChecks": "Assegno duplicato o non più idoneo. Aggiorna e seleziona di nuovo.",

@@ -8479,7 +8479,31 @@
     "print": "Imprimir recibo",
     "reprint": "Reimprimir recibo",
     "invalidQuantity": "Ingrese una cantidad entera dentro de la disponibilidad.",
-    "noDrawers": "No hay caja activa ni destino con fondos disponible.",
+    "readiness": {
+      "noSource": {
+        "title": "No hay caja de origen elegible",
+        "message": "Su usuario no tiene una caja elegible para retiro en la fecha de operación {{date}}.",
+        "guidance": "Verifique que su usuario esté vinculado a un empleado activo, que ese empleado esté asignado como cajero para la fecha de operación, que la ventanilla esté activa y vigente, y que la caja esté abierta y no se haya cerrado hoy.",
+        "noStaff": "Su usuario no está vinculado a un empleado, por lo que no se le puede asignar ninguna caja."
+      },
+      "noDestination": {
+        "title": "No hay cajero principal con fondos",
+        "message": "No hay un cajero principal con fondos elegible para {{source}} en la fecha de operación {{date}}.",
+        "guidance": "Un cajero principal de la misma sucursal debe recibir un abastecimiento de cajero principal completado en la fecha de operación actual, y su caja no debe estar cerrada en el día."
+      },
+      "noInventory": {
+        "title": "No hay nada que retirar",
+        "message": "{{source}} no tiene denominaciones de efectivo ni cheques disponibles para retiro.",
+        "guidance": "El efectivo estará disponible cuando la caja sea abastecida o reciba operaciones en efectivo; los cheques aparecen cuando se aceptan en esta caja."
+      },
+      "missingCatalog": "No hay denominaciones activas configuradas para: {{currencies}}.",
+      "contactAdministrator": "No tiene permiso para cambiar esta configuración. Comuníquese con un administrador autorizado y luego actualice.",
+      "contextUnavailable": "No se pudo cargar la configuración del retiro de caja. Actualice para intentarlo de nuevo.",
+      "invalidContext": "La configuración de retiro recibida del servidor no es válida. Actualice y, si el problema continúa, comuníquese con un administrador."
+    },
+    "invalidCatalog": "Una denominación ya no está activa para esta moneda. Actualice e ingrese las cantidades nuevamente.",
+    "emptySelection": "Seleccione efectivo o cheques para retirar.",
+    "network": "No se pudo conectar con el servidor. Verifique su conexión e intente nuevamente.",
     "invalidAuthorization": "Autorización inválida",
     "insufficient": "Efectivo insuficiente. Actualice el inventario e inténtelo de nuevo.",
     "staleChecks": "Cheque duplicado o ya no elegible. Actualice y vuelva a seleccionar.",

@@ -8479,7 +8479,31 @@
     "print": "Imprimir recibo",
     "reprint": "Reimprimir recibo",
     "invalidQuantity": "Introduza uma quantidade inteira dentro do disponível.",
-    "noDrawers": "Sem caixa de origem ativa ou destino com fundos disponível.",
+    "readiness": {
+      "noSource": {
+        "title": "Sem caixa de origem elegível",
+        "message": "O seu utilizador não tem nenhuma caixa elegível para recolha na data de negócio {{date}}.",
+        "guidance": "Verifique se o seu utilizador está associado a um funcionário ativo, se esse funcionário está atribuído como caixa para a data de negócio, se o balcão está ativo e válido e se a caixa está aberta e ainda não foi fechada hoje.",
+        "noStaff": "O seu utilizador não está associado a um funcionário, pelo que não lhe pode ser atribuída nenhuma caixa."
+      },
+      "noDestination": {
+        "title": "Sem caixa principal com fundos",
+        "message": "Não existe nenhum caixa principal com fundos elegível para {{source}} na data de negócio {{date}}.",
+        "guidance": "Um caixa principal do mesmo balcão deve receber um aprovisionamento de caixa principal concluído na data de negócio atual, e a sua caixa não pode estar fechada no dia."
+      },
+      "noInventory": {
+        "title": "Nada a recolher",
+        "message": "{{source}} não tem denominações de numerário nem cheques disponíveis para recolha.",
+        "guidance": "O numerário fica disponível quando a caixa é aprovisionada ou recebe operações em numerário; os cheques aparecem quando são aceites nesta caixa."
+      },
+      "missingCatalog": "Não existem denominações ativas configuradas para: {{currencies}}.",
+      "contactAdministrator": "Não tem permissão para alterar esta configuração. Contacte um administrador autorizado e depois atualize.",
+      "contextUnavailable": "Não foi possível carregar a configuração da recolha da caixa. Atualize para tentar novamente.",
+      "invalidContext": "A configuração de recolha recebida do servidor é inválida. Atualize e contacte um administrador se o problema persistir."
+    },
+    "invalidCatalog": "Uma denominação já não está ativa para esta moeda. Atualize e introduza novamente as quantidades.",
+    "emptySelection": "Selecione numerário ou cheques para recolher.",
+    "network": "Não foi possível contactar o servidor. Verifique a ligação e tente novamente.",
     "invalidAuthorization": "Autorização inválida",
     "insufficient": "Numerário insuficiente. Atualize o inventário e tente novamente.",
     "staleChecks": "Cheque duplicado ou já não elegível. Atualize e volte a selecionar.",

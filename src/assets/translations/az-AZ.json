@@ -8467,7 +8467,31 @@
     "print": "Qəbzi çap et",
     "reprint": "Qəbzi yenidən çap et",
     "invalidQuantity": "Mövcud say daxilində tam ədəd daxil edin.",
-    "noDrawers": "Aktiv mənbə kassası və ya maliyyələşdirilmiş təyinat yoxdur.",
+    "readiness": {
+      "noSource": {
+        "title": "Uyğun mənbə kassası yoxdur",
+        "message": "İstifadəçinizin {{date}} əməliyyat tarixində təhvil üçün uyğun kassası yoxdur.",
+        "guidance": "İstifadəçinizin aktiv işçi ilə əlaqələndirildiyini, həmin işçinin əməliyyat tarixi üçün kassir təyin edildiyini, kassanın aktiv və etibarlı olduğunu və kassanın açıq olduğunu və bu gün hələ bağlanmadığını yoxlayın.",
+        "noStaff": "İstifadəçiniz heç bir işçi ilə əlaqələndirilməyib, ona görə də ona kassa təyin edilə bilməz."
+      },
+      "noDestination": {
+        "title": "Vəsaiti olan baş kassir yoxdur",
+        "message": "{{date}} əməliyyat tarixində {{source}} üçün uyğun, vəsaiti olan baş kassir yoxdur.",
+        "guidance": "Eyni filialdakı baş kassir cari əməliyyat tarixində tamamlanmış baş kassir təminatı almalıdır və onun kassası həmin gün üçün bağlanmamalıdır."
+      },
+      "noInventory": {
+        "title": "Təhvil alınacaq vəsait yoxdur",
+        "message": "{{source}} üzrə təhvil üçün nağd nominal və ya çek yoxdur.",
+        "guidance": "Kassa təmin edildikdə və ya nağd əməliyyatlar qəbul etdikdə nağd vəsait əlçatan olur; çeklər bu kassaya qəbul edildikdən sonra görünür."
+      },
+      "missingCatalog": "Bu valyutalar üçün aktiv nominal konfiqurasiya edilməyib: {{currencies}}.",
+      "contactAdministrator": "Bu konfiqurasiyanı dəyişmək üçün icazəniz yoxdur. Səlahiyyətli administratorla əlaqə saxlayın, sonra yeniləyin.",
+      "contextUnavailable": "Kassa vəsaitinin təhvil alınması konfiqurasiyasını yükləmək mümkün olmadı. Yenidən cəhd etmək üçün yeniləyin.",
+      "invalidContext": "Serverdən alınan təhvil konfiqurasiyası etibarsızdır. Yeniləyin və problem davam edərsə administratorla əlaqə saxlayın."
+    },
+    "invalidCatalog": "Nominal bu valyuta üçün artıq aktiv deyil. Yeniləyin və miqdarları yenidən daxil edin.",
+    "emptySelection": "Təhvil üçün nağd vəsait və ya çek seçin.",
+    "network": "Serverə qoşulmaq mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin.",
     "invalidAuthorization": "Yanlış təsdiq",
     "insufficient": "Nağd pul kifayət deyil. Qalığı yeniləyib yenidən cəhd edin.",
     "staleChecks": "Çek təkrarlanır və ya artıq uyğun deyil. Yeniləyib yenidən seçin.",

@@ -42,6 +42,40 @@
     color: var(--mat-sys-error);
   }
 
+  // Configuration guidance: a warning accent for readiness, the error accent when the context failed.
+  .readiness {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 16px 0;
+    padding: 16px;
+    border: 1px solid var(--mat-sys-outline-variant, rgb(0 0 0 / 12%));
+    border-left: 4px solid rgb(255 193 7);
+    border-radius: 4px;
+
+    &.context-error {
+      border-left-color: var(--mat-sys-error, #b00020);
+    }
+
+    h3 {
+      margin: 0 0 8px;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    p + p {
+      margin-top: 8px;
+    }
+  }
+
+  .readiness-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
   .actions {
     display: flex;
     flex-wrap: wrap;

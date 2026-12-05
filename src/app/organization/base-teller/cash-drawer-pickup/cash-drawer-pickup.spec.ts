@@ -1,4 +1,5 @@
 import { ChangeDetectorRef } from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
@@ -6,13 +7,13 @@ import { TranslateModule } from '@ngx-translate/core';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { FormBuilder } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { BehaviorSubject, of, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject, throwError } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { CashDrawerPickupComponent } from './cash-drawer-pickup.component';
 import { CashDrawerPickupService } from './cash-drawer-pickup.service';
 import { PickupConfirmDialogComponent } from './pickup-confirm-dialog.component';
 import { PickupChecksDialogComponent } from './pickup-checks-dialog.component';
-import { PickupContext, PickupRecord, PickupRequest } from './cash-drawer-pickup.models';
+import { PickupCheck, PickupContext, PickupRecord, PickupRequest } from './cash-drawer-pickup.models';
 import { pickupError } from './pickup-error';
 
 const check = {
@@ -153,7 +154,14 @@ describe('pickup workflow', () => {
     pendingPickup?: { request: PickupRequest; preview: PickupRecord };
   };
   let dialog: { open: jest.Mock };
+  let permissions: string[];
+  const create = (loaded: unknown = context) => {
+    service.context.mockReturnValue(of(loaded));
+    component = TestBed.runInInjectionContext(() => new CashDrawerPickupComponent());
+    component.ngOnInit();
+  };
   beforeEach(() => {
+    permissions = ['ALL_FUNCTIONS'];
     service = {
       context: jest.fn(() => of(context)),
       checks: jest.fn(() => of([check])),
@@ -165,10 +173,10 @@ describe('pickup workflow', () => {
         { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn(), detectChanges: jest.fn() } },
         FormBuilder,
         { provide: CashDrawerPickupService, useValue: service },
-        { provide: MatDialog, useValue: dialog }
+        { provide: MatDialog, useValue: dialog },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } }
       ] });
-    component = TestBed.runInInjectionContext(() => new CashDrawerPickupComponent());
-    component.ngOnInit();
+    create();
   });
   it('loads the source, destination, business date, currencies, and available denominations', () => {
     expect(component.sourceName).toBe('Source');
@@ -312,6 +320,350 @@ describe('pickup workflow', () => {
     expect(component.canContinue).toBe(false);
     component.printReceipt();
     expect(service.receipt).not.toHaveBeenCalled();
+  });
+
+  describe('readiness', () => {
+    const second = { ...cashier, cashierId: 5, staffId: 15, cashierName: 'Second', tellerName: 'Annex' };
+    const head = context.destinations[0];
+    const otherOfficeHead = { ...head, cashierId: 6, officeId: 8, cashierName: 'Elsewhere' };
+    const twoSources: PickupContext = {
+      ...context,
+      sourceCashiers: [
+        cashier,
+        second
+      ],
+      // The backend merges the eligible destinations of every source; a source may itself be funded.
+      destinations: [
+        head,
+        second,
+        otherOfficeHead
+      ],
+      sourceInventory: [
+        ...context.sourceInventory,
+        { cashierId: 5, currencyCode: 'AAA', denominations: [{ ...context.sourceInventory[0].denominations[0] }] }
+      ]
+    };
+    const zeroInventory: PickupContext = {
+      ...context,
+      sourceInventory: context.sourceInventory.map((inventory) => ({
+        ...inventory,
+        denominations: inventory.denominations.map((line) => ({ ...line, availableQuantity: 0 }))
+      }))
+    };
+    const links = () => component.configurationLinks.map((link) => link.route);
+
+    it('explains a missing eligible source without offering any drawer or loading inventory', () => {
+      service.checks.mockClear();
+      create({ ...context, sourceCashiers: [], destinations: [] });
+      expect(component.readiness).toBe('noSource');
+      expect(component.form.controls.cashierId.value).toBeNull();
+      expect(component.rows).toEqual([]);
+      expect(service.checks).not.toHaveBeenCalled();
+      expect(component.canContinue).toBe(false);
+      expect(links()).toEqual([
+        '/appusers',
+        '/organization/tellers'
+      ]);
+    });
+
+    it('offers configuration only to users who can change it', () => {
+      permissions = [
+        'READ_BASE_TELLER_CASH_DRAWER_PICKUP',
+        'CREATE_BASE_TELLER_CASH_DRAWER_PICKUP',
+        'READ_TELLER',
+        'READ_BASE_TELLER_CASH_ALLOCATION'
+      ];
+      create({ ...context, sourceCashiers: [] });
+      expect(component.configurationLinks).toEqual([]);
+      create({ ...context, destinations: [] });
+      expect(component.configurationLinks).toEqual([]);
+      permissions = [
+        'READ_BASE_TELLER_CASH_ALLOCATION',
+        'CREATE_BASE_TELLER_CASH_ALLOCATION'
+      ];
+      create({ ...context, destinations: [] });
+      expect(links()).toEqual(['/organization/base-teller/cash-allocations']);
+    });
+
+    it('requires the cashier-assignment permissions for the teller link', () => {
+      permissions = [
+        'READ_TELLER',
+        'ALLOCATECASHIER_TELLER'
+      ];
+      create({ ...context, sourceCashiers: [] });
+      expect(links()).toEqual([]);
+      permissions = [
+        'READ_TELLER',
+        'CREATE_CASHIERS_FOR_TELLER',
+        'UPDATECASHIERALLOCATION_TELLER'
+      ];
+      create({ ...context, sourceCashiers: [] });
+      expect(links()).toEqual(['/organization/tellers']);
+    });
+
+    it('lets ALL_FUNCTIONS_READ satisfy read permissions only', () => {
+      permissions = ['ALL_FUNCTIONS_READ'];
+      create({ ...context, sourceCashiers: [] });
+      expect(links()).toEqual([]);
+      permissions = [
+        'ALL_FUNCTIONS_READ',
+        'UPDATE_USER',
+        'CREATE_CASHIERS_FOR_TELLER',
+        'UPDATECASHIERALLOCATION_TELLER'
+      ];
+      create({ ...context, sourceCashiers: [] });
+      expect(links()).toEqual([
+        '/appusers',
+        '/organization/tellers'
+      ]);
+      permissions = [
+        'ALL_FUNCTIONS_READ',
+        'CREATE_BASE_TELLER_CASH_ALLOCATION'
+      ];
+      create({ ...context, destinations: [] });
+      expect(links()).toEqual(['/organization/base-teller/cash-allocations']);
+    });
+
+    it('explains a missing funded destination for the selected source', () => {
+      create({ ...context, destinations: [] });
+      expect(component.form.controls.cashierId.value).toBe(1);
+      expect(component.readiness).toBe('noDestination');
+      expect(component.canContinue).toBe(false);
+      expect(links()).toEqual(['/organization/base-teller/cash-allocations']);
+    });
+
+    it('selects by cashier id, keeps destinations in the source office, and excludes the source itself', () => {
+      create(twoSources);
+      expect(component.form.controls.cashierId.value).toBe(1);
+      expect(component.destinations.map((d) => d.cashierId)).toEqual([
+        2,
+        5
+      ]);
+      expect(component.form.controls.destinationCashierId.value).toBeNull();
+      component.form.controls.cashierId.setValue(5);
+      expect(component.sourceName).toBe('Second');
+      expect(component.destinations.map((d) => d.cashierId)).toEqual([2]);
+      // Exactly one eligible destination is chosen automatically after a source change too.
+      expect(component.form.controls.destinationCashierId.value).toBe(2);
+      expect(service.checks).toHaveBeenLastCalledWith(5);
+    });
+
+    it('resets destination, quantities, and checks when the source changes', () => {
+      create(twoSources);
+      component.form.controls.destinationCashierId.setValue(5);
+      component.rows[0].quantities.at(0).setValue(2);
+      component.selected = [check];
+      component.form.controls.cashierId.setValue(5);
+      expect(component.form.controls.destinationCashierId.value).toBe(2);
+      expect(component.rows[0].quantities.at(0).value).toBe(0);
+      expect(component.selected).toEqual([]);
+    });
+
+    it('recovers on refresh once configuration is complete, without starting a pickup', () => {
+      create({ ...context, sourceCashiers: [], destinations: [] });
+      expect(component.readiness).toBe('noSource');
+      service.context.mockReturnValue(of(context));
+      component.refresh();
+      expect(component.readiness).toBeUndefined();
+      expect(component.form.getRawValue()).toEqual({ cashierId: 1, destinationCashierId: 2 });
+      expect(component.canContinue).toBe(false);
+      component.rows[0].quantities.at(0).setValue(1);
+      expect(component.canContinue).toBe(true);
+      expect(service.preview).not.toHaveBeenCalled();
+    });
+
+    it('keeps a still-eligible source on refresh and replaces one that is no longer eligible', () => {
+      create(twoSources);
+      component.form.controls.cashierId.setValue(5);
+      component.rows[0].quantities.at(0).setValue(1);
+      component.selected = [check];
+      service.context.mockReturnValue(of(twoSources));
+      component.refresh();
+      expect(component.form.getRawValue()).toEqual({ cashierId: 5, destinationCashierId: 2 });
+      expect(component.rows[0].quantities.at(0).value).toBe(0);
+      expect(component.selected).toEqual([]);
+      service.context.mockReturnValue(of({ ...twoSources, sourceCashiers: [cashier] }));
+      component.refresh();
+      // The destination is revalidated against the replacement source and kept while still eligible.
+      expect(component.form.getRawValue()).toEqual({ cashierId: 1, destinationCashierId: 2 });
+      service.context.mockReturnValue(
+        of({
+          ...twoSources,
+          destinations: [
+            second,
+            otherOfficeHead
+          ]
+        })
+      );
+      component.refresh();
+      expect(component.form.getRawValue()).toEqual({ cashierId: 1, destinationCashierId: 5 });
+    });
+
+    it('reports a failed context as an error, not as an empty configuration, and clears it after recovery', () => {
+      service.context.mockReturnValue(throwError(() => ({ status: 0 })));
+      component.refresh();
+      expect(component.context).toBeUndefined();
+      expect(component.readiness).toBeUndefined();
+      expect(component.contextError).toBe('cashPickup.network');
+      expect(component.canContinue).toBe(false);
+      service.context.mockReturnValue(throwError(() => ({ status: 403 })));
+      component.refresh();
+      expect(component.contextError).toBe('cashPickup.forbidden');
+      service.context.mockReturnValue(throwError(() => ({ status: 503, error: 'Service Unavailable' })));
+      component.refresh();
+      expect(component.contextError).toBe('cashPickup.readiness.contextUnavailable');
+      service.context.mockReturnValue(of(context));
+      component.refresh();
+      expect(component.contextError).toBe('');
+      expect(component.readiness).toBeUndefined();
+    });
+
+    it.each([
+      [
+        'missing source list',
+        { ...context, sourceCashiers: undefined }
+      ],
+      [
+        'string identifiers',
+        { ...context, sourceCashiers: [{ ...cashier, cashierId: '1' }] }
+      ],
+      [
+        'missing currencies',
+        { ...context, currencies: null }
+      ],
+      [
+        'negative availability',
+        {
+          ...context,
+          sourceInventory: [
+            {
+              ...context.sourceInventory[1],
+              denominations: [{ ...context.sourceInventory[1].denominations[0], availableQuantity: -1 }]
+            }
+          ]
+        }
+      ],
+      [
+        'non-JSON object',
+        'unexpected'
+      ]
+    ])('rejects a malformed context (%s)', (_label, malformed) => {
+      create(malformed);
+      expect(component.context).toBeUndefined();
+      expect(component.contextError).toBe('cashPickup.readiness.invalidContext');
+      expect(component.readiness).toBeUndefined();
+      expect(component.rows).toEqual([]);
+      expect(component.canContinue).toBe(false);
+    });
+
+    it('distinguishes missing denominations from zero availability when nothing is collectible', () => {
+      service.checks.mockReturnValue(of([]));
+      create({
+        ...zeroInventory,
+        currencies: [
+          context.currencies[0],
+          { ...context.currencies[1], denominations: [] }
+        ],
+        sourceInventory: [
+          zeroInventory.sourceInventory[0],
+          { ...zeroInventory.sourceInventory[1], denominations: [] }
+        ]
+      });
+      expect(component.readiness).toBe('noInventory');
+      expect(component.uncataloguedCurrencies).toBe('AAA, BBB');
+      expect(links()).toEqual([
+        '/organization/base-teller/cash-allocations',
+        '/organization/base-teller/denomination-catalog'
+      ]);
+      // Configured denominations at zero are valid inventory: no catalog guidance or link.
+      create({
+        ...zeroInventory,
+        currencies: context.currencies.map((currency, i) => ({
+          ...currency,
+          denominations: zeroInventory.sourceInventory[i].denominations as never
+        }))
+      });
+      expect(component.readiness).toBe('noInventory');
+      expect(component.uncataloguedCurrencies).toBe('');
+      expect(links()).toEqual(['/organization/base-teller/cash-allocations']);
+      expect(component.canContinue).toBe(false);
+    });
+
+    it('does not claim empty inventory before checks are known', () => {
+      service.checks.mockReturnValue(new Subject());
+      create(zeroInventory);
+      expect(component.readiness).toBeUndefined();
+      service.checks.mockReturnValue(throwError(() => ({ status: 500 })));
+      create(zeroInventory);
+      expect(component.readiness).toBeUndefined();
+      expect(component.error).toBe('cashPickup.unavailable');
+    });
+
+    it('allows a check-only pickup when no cash is available', () => {
+      create(zeroInventory);
+      expect(component.readiness).toBeUndefined();
+      expect(component.canContinue).toBe(false);
+      component.selected = [check];
+      expect(component.canContinue).toBe(true);
+      component.finish();
+      expect(service.preview.mock.calls[0][0].currencies).toEqual([
+        { currencyCode: 'AAA', cashDenominations: [], checks: [{ source: 'DEPOSIT', id: 7 }] }
+      ]);
+    });
+
+    it('ignores a checks response that arrives after the source changed', () => {
+      const first = new Subject<PickupCheck[]>();
+      const later = new Subject<PickupCheck[]>();
+      service.checks.mockReturnValueOnce(first).mockReturnValueOnce(later);
+      create(twoSources);
+      component.form.controls.cashierId.setValue(5);
+      first.next([check]);
+      expect(component.checks).toEqual([]);
+      const secondCheck = { ...check, id: 8 };
+      later.next([secondCheck]);
+      expect(component.checks).toEqual([secondCheck]);
+      expect(component.checksLoaded).toBe(true);
+    });
+
+    it('keeps Continue disabled until every prerequisite is met', () => {
+      create(twoSources);
+      component.rows[0].quantities.at(0).setValue(1);
+      expect(component.canContinue).toBe(false);
+      component.form.controls.destinationCashierId.setValue(6);
+      expect(component.canContinue).toBe(false);
+      component.form.controls.destinationCashierId.setValue(2);
+      expect(component.canContinue).toBe(true);
+    });
+
+    it('cancels a pending checks request on refresh so its failure cannot restore a stale error', () => {
+      const stale = new Subject<PickupCheck[]>();
+      service.checks.mockReturnValueOnce(stale);
+      create();
+      expect(stale.observed).toBe(true);
+      const reloaded = new Subject<PickupContext>();
+      service.context.mockReturnValueOnce(reloaded);
+      component.refresh();
+      // Cancelled as soon as the reload starts, not only once the new context arrives.
+      expect(stale.observed).toBe(false);
+      stale.error({ status: 500 });
+      expect(component.error).toBe('');
+      reloaded.next(context);
+      reloaded.complete();
+      expect(component.error).toBe('');
+      expect(component.checks).toEqual([check]);
+    });
+
+    it('never discards an unresolved pickup on refresh', () => {
+      const pending = { request, preview };
+      service.pendingPickup = pending;
+      service.context.mockClear();
+      component.error = 'cashPickup.retryHint';
+      component.refresh();
+      expect(service.context).not.toHaveBeenCalled();
+      expect(service.pendingPickup).toBe(pending);
+      expect(component.error).toBe('cashPickup.retryHint');
+      service.pendingPickup = undefined;
+    });
   });
 });
 
@@ -481,6 +833,18 @@ describe('safe pickup errors', () => {
     [
       'idempotency.conflict',
       'duplicate'
+    ],
+    [
+      'catalog.invalid',
+      'invalidCatalog'
+    ],
+    [
+      'quantity.invalid',
+      'invalidQuantity'
+    ],
+    [
+      'selection.empty',
+      'emptySelection'
     ]
   ])('maps %s', (code, label) => {
     expect(
@@ -496,11 +860,27 @@ describe('safe pickup errors', () => {
     expect(pickupError({ status: 500, error: '<Java exception>' })).toBe('cashPickup.unavailable');
     expect(pickupError({ status: 403 })).toBe('cashPickup.forbidden');
     expect(pickupError({ status: 409 })).toBe('cashPickup.conflict');
+    expect(pickupError({ status: 0 })).toBe('cashPickup.network');
+  });
+  it('matches whole backend codes so unrelated codes never read as pickup validation errors', () => {
+    const code = (userMessageGlobalisationCode: string) =>
+      pickupError({ status: 404, error: { userMessageGlobalisationCode } });
+    expect(code('error.msg.base.teller.pickup.source.forbidden')).toBe('cashPickup.invalidSource');
+    expect(code('error.msg.resource.not.found')).toBe('cashPickup.unavailable');
+    expect(code('error.msg.base.teller.pickup.inventory.overflow')).toBe('cashPickup.unavailable');
+    expect(
+      pickupError({ status: 403, error: { userMessageGlobalisationCode: 'error.msg.not.authorized.resource' } })
+    ).toBe('cashPickup.forbidden');
   });
 });
 
 describe('pickup rendered screen', () => {
-  it('renders backend source/destination, currency tables, availability, and quantity errors', async () => {
+  const render = async (
+    loaded: Observable<unknown>,
+    permissions = ['ALL_FUNCTIONS'],
+    staffId?: number,
+    checks: Observable<PickupCheck[]> = of([check])
+  ) => {
     TestBed.configureTestingModule({
       imports: [
         CashDrawerPickupComponent,
@@ -508,15 +888,61 @@ describe('pickup rendered screen', () => {
       ],
       providers: [
         provideNoopAnimations(),
-        { provide: CashDrawerPickupService, useValue: { context: () => of(context), checks: () => of([check]) } },
-        { provide: MatDialog, useValue: { open: jest.fn() } }
+        provideRouter([]),
+        { provide: CashDrawerPickupService, useValue: { context: () => loaded, checks: () => checks } },
+        { provide: MatDialog, useValue: { open: jest.fn() } },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions, staffId }) } }
       ]
     });
     const fixture = TestBed.createComponent(CashDrawerPickupComponent);
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
+    return fixture;
+  };
+  it('renders missing-source guidance with no drawer options or currency tables', async () => {
+    const fixture = await render(of({ ...context, sourceCashiers: [], destinations: [] }));
     const screen = fixture.nativeElement as HTMLElement;
+    const panel = screen.querySelector('[data-testid="pickup-readiness-noSource"]')!;
+    expect(panel.textContent).toContain('cashPickup.readiness.noSource.title');
+    expect(panel.textContent).toContain('cashPickup.readiness.noSource.guidance');
+    // Fineract reports no staffId for this user, so the missing staff link is stated explicitly.
+    expect(panel.textContent).toContain('cashPickup.readiness.noSource.noStaff');
+    expect(panel.querySelector('[role="status"]')).not.toBeNull();
+    expect(Array.from(panel.querySelectorAll('a')).map((a) => a.getAttribute('href'))).toEqual([
+      '/appusers',
+      '/organization/tellers'
+    ]);
+    expect(screen.querySelectorAll('mat-table')).toHaveLength(0);
+    expect(screen.querySelector('[data-testid="pickup-readiness-noDestination"]')).toBeNull();
+  });
+  it('does not claim a missing staff link for a staff-linked user', async () => {
+    const fixture = await render(of({ ...context, sourceCashiers: [], destinations: [] }), ['ALL_FUNCTIONS'], 11);
+    const panel = (fixture.nativeElement as HTMLElement).querySelector('[data-testid="pickup-readiness-noSource"]')!;
+    expect(panel.textContent).toContain('cashPickup.readiness.noSource.guidance');
+    expect(panel.textContent).not.toContain('cashPickup.readiness.noSource.noStaff');
+  });
+  it('asks users without configuration permissions to contact an administrator', async () => {
+    const fixture = await render(of({ ...context, destinations: [] }), ['READ_BASE_TELLER_CASH_DRAWER_PICKUP']);
+    const panel = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-testid="pickup-readiness-noDestination"]'
+    )!;
+    expect(panel.textContent).toContain('cashPickup.readiness.contactAdministrator');
+    expect(panel.querySelectorAll('a')).toHaveLength(0);
+  });
+  it('renders a failed context as an alert with refresh, never as an empty form', async () => {
+    const fixture = await render(throwError(() => ({ status: 500 })));
+    const screen = fixture.nativeElement as HTMLElement;
+    expect(screen.querySelector('[data-testid="pickup-context-error"] [role="alert"]')?.textContent).toContain(
+      'cashPickup.readiness.contextUnavailable'
+    );
+    expect(screen.querySelector('form')).toBeNull();
+    expect(screen.querySelector('[data-testid^="pickup-readiness-"]')).toBeNull();
+  });
+  it('renders backend source/destination, currency tables, availability, and quantity errors', async () => {
+    const fixture = await render(of(context));
+    const screen = fixture.nativeElement as HTMLElement;
+    expect(screen.querySelector('[data-testid^="pickup-readiness-"]')).toBeNull();
     expect(screen.textContent).toContain('Source');
     expect(screen.textContent).toContain('Head');
     expect(screen.querySelectorAll('mat-table')).toHaveLength(2);
@@ -530,5 +956,30 @@ describe('pickup rendered screen', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.canContinue).toBe(false);
     expect(screen.querySelector('mat-error')?.textContent).toContain('cashPickup.invalidQuantity');
+  });
+  const enterQuantity = (fixture: Awaited<ReturnType<typeof render>>) => {
+    const input = (fixture.nativeElement as HTMLElement).querySelector(
+      '[data-denomination="note"]'
+    ) as HTMLInputElement;
+    input.value = '1';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+  };
+  const continueButton = (fixture: Awaited<ReturnType<typeof render>>) =>
+    (fixture.nativeElement as HTMLElement).querySelector('button[type="submit"]') as HTMLButtonElement;
+  it('keeps Continue disabled while checks load and enables it once they arrive', async () => {
+    const checks = new Subject<PickupCheck[]>();
+    const fixture = await render(of(context), ['ALL_FUNCTIONS'], undefined, checks);
+    enterQuantity(fixture);
+    expect(continueButton(fixture).disabled).toBe(true);
+    checks.next([check]);
+    checks.complete();
+    fixture.detectChanges();
+    expect(continueButton(fixture).disabled).toBe(false);
+  });
+  it('keeps Continue disabled when the context grants no create permission', async () => {
+    const fixture = await render(of({ ...context, permissions: ['READ'] }));
+    enterQuantity(fixture);
+    expect(continueButton(fixture).disabled).toBe(true);
   });
 });

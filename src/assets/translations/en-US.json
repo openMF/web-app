@@ -8472,7 +8472,31 @@
     "print": "Print Receipt",
     "reprint": "Reprint Receipt",
     "invalidQuantity": "Enter a whole quantity within available inventory.",
-    "noDrawers": "No active source drawer or funded destination is available.",
+    "readiness": {
+      "noSource": {
+        "title": "No eligible source drawer",
+        "message": "Your user has no cash drawer that is eligible for pickup on business date {{date}}.",
+        "guidance": "Check that your user is linked to an active staff member, that this staff member is allocated as cashier for the business date, that the teller is active and within its validity dates, and that the drawer is open and has not already been closed today.",
+        "noStaff": "Your user is not linked to a staff member, so no cash drawer can be assigned to it."
+      },
+      "noDestination": {
+        "title": "No funded Head Teller",
+        "message": "No eligible funded Head Teller is available for {{source}} on business date {{date}}.",
+        "guidance": "A Head Teller in the same office must receive a completed head cashier provisioning on the current business date, and that drawer must not be closed for the day."
+      },
+      "noInventory": {
+        "title": "Nothing to collect",
+        "message": "{{source}} has no cash denominations or checks available for pickup.",
+        "guidance": "Cash becomes available when the drawer is provisioned or receives cash transactions; checks appear once they are accepted into this drawer."
+      },
+      "missingCatalog": "No active denominations are configured for: {{currencies}}.",
+      "contactAdministrator": "You do not have permission to change this configuration. Contact an authorized administrator, then refresh.",
+      "contextUnavailable": "Unable to load the cash drawer pickup configuration. Refresh to try again.",
+      "invalidContext": "The pickup configuration received from the server is invalid. Refresh, and contact an administrator if the problem continues."
+    },
+    "invalidCatalog": "A denomination is no longer active for this currency. Refresh and enter the quantities again.",
+    "emptySelection": "Select cash or checks to collect.",
+    "network": "The server could not be reached. Check your connection and try again.",
     "invalidAuthorization": "Invalid Authorization",
     "insufficient": "Insufficient Cash. Refresh inventory and try again.",
     "staleChecks": "A selected check is duplicate or no longer eligible. Refresh and select again.",
