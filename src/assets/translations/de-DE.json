@@ -8481,7 +8481,31 @@
     "print": "Beleg drucken",
     "reprint": "Beleg erneut drucken",
     "invalidQuantity": "Geben Sie eine ganze Menge innerhalb des verfügbaren Bestands ein.",
-    "noDrawers": "Keine aktive Quellkasse oder finanzierte Zielkasse verfügbar.",
+    "readiness": {
+      "noSource": {
+        "title": "Keine berechtigte Quellkasse",
+        "message": "Ihrem Benutzer ist am Geschäftsdatum {{date}} keine für die Abholung berechtigte Kasse zugeordnet.",
+        "guidance": "Prüfen Sie, ob Ihr Benutzer mit einem aktiven Mitarbeiter verknüpft ist, dieser Mitarbeiter für das Geschäftsdatum als Kassierer zugewiesen ist, der Schalter aktiv und gültig ist und die Kasse geöffnet ist und heute noch nicht abgeschlossen wurde.",
+        "noStaff": "Ihr Benutzer ist mit keinem Mitarbeiter verknüpft, daher kann ihm keine Kasse zugewiesen werden."
+      },
+      "noDestination": {
+        "title": "Kein finanzierter Hauptkassierer",
+        "message": "Für {{source}} ist am Geschäftsdatum {{date}} kein berechtigter finanzierter Hauptkassierer verfügbar.",
+        "guidance": "Ein Hauptkassierer derselben Filiale muss am aktuellen Geschäftsdatum eine abgeschlossene Hauptkassierer-Bereitstellung erhalten, und seine Kasse darf für den Tag nicht abgeschlossen sein."
+      },
+      "noInventory": {
+        "title": "Nichts abzuholen",
+        "message": "{{source}} hat keine Bargeldstückelungen oder Schecks zur Abholung verfügbar.",
+        "guidance": "Bargeld wird verfügbar, sobald die Kasse bereitgestellt wird oder Bargeldtransaktionen erhält; Schecks erscheinen, sobald sie in dieser Kasse angenommen wurden."
+      },
+      "missingCatalog": "Für folgende Währungen sind keine aktiven Stückelungen konfiguriert: {{currencies}}.",
+      "contactAdministrator": "Sie sind nicht berechtigt, diese Konfiguration zu ändern. Wenden Sie sich an einen berechtigten Administrator und aktualisieren Sie anschließend.",
+      "contextUnavailable": "Die Konfiguration für die Kassenabholung konnte nicht geladen werden. Aktualisieren Sie, um es erneut zu versuchen.",
+      "invalidContext": "Die vom Server erhaltene Abholungskonfiguration ist ungültig. Aktualisieren Sie und wenden Sie sich an einen Administrator, falls das Problem weiterhin besteht."
+    },
+    "invalidCatalog": "Eine Stückelung ist für diese Währung nicht mehr aktiv. Aktualisieren Sie und geben Sie die Mengen erneut ein.",
+    "emptySelection": "Wählen Sie Bargeld oder Schecks zur Abholung aus.",
+    "network": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     "invalidAuthorization": "Ungültige Autorisierung",
     "insufficient": "Nicht genügend Bargeld. Bestand aktualisieren und erneut versuchen.",
     "staleChecks": "Scheck doppelt oder nicht mehr verfügbar. Auswahl aktualisieren.",

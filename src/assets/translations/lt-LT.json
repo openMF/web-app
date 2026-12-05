@@ -8479,7 +8479,31 @@
     "print": "Spausdinti kvitą",
     "reprint": "Pakartotinai spausdinti kvitą",
     "invalidQuantity": "Įveskite sveikąjį kiekį neviršydami turimo likučio.",
-    "noDrawers": "Nėra aktyvios pradinės kasos arba finansuoto gavėjo.",
+    "readiness": {
+      "noSource": {
+        "title": "Nėra tinkamos pradinės kasos",
+        "message": "Jūsų naudotojas neturi kasos, tinkamos paėmimui darbo datą {{date}}.",
+        "guidance": "Patikrinkite, ar jūsų naudotojas susietas su aktyviu darbuotoju, ar šis darbuotojas paskirtas kasininku darbo datai, ar langelis aktyvus ir galiojantis ir ar kasa atidaryta ir šiandien dar neuždaryta.",
+        "noStaff": "Jūsų naudotojas nesusietas su darbuotoju, todėl jam negalima priskirti kasos."
+      },
+      "noDestination": {
+        "title": "Nėra finansuoto vyriausiojo kasininko",
+        "message": "Darbo datą {{date}} kasai {{source}} nėra tinkamo finansuoto vyriausiojo kasininko.",
+        "guidance": "To paties padalinio vyriausiasis kasininkas turi gauti užbaigtą vyriausiojo kasininko aprūpinimą einamąją darbo datą, o jo kasa tą dieną neturi būti uždaryta."
+      },
+      "noInventory": {
+        "title": "Nėra ką paimti",
+        "message": "{{source}} neturi paimti galimų grynųjų pinigų nominalų ar čekių.",
+        "guidance": "Grynieji pinigai tampa prieinami, kai kasa aprūpinama arba gauna grynųjų pinigų operacijų; čekiai rodomi, kai jie priimami į šią kasą."
+      },
+      "missingCatalog": "Šioms valiutoms nesukonfigūruota aktyvių nominalų: {{currencies}}.",
+      "contactAdministrator": "Neturite leidimo keisti šios konfigūracijos. Kreipkitės į įgaliotą administratorių, tada atnaujinkite.",
+      "contextUnavailable": "Nepavyko įkelti kasos lėšų paėmimo konfigūracijos. Atnaujinkite ir bandykite dar kartą.",
+      "invalidContext": "Iš serverio gauta paėmimo konfigūracija netinkama. Atnaujinkite, o jei problema išlieka, kreipkitės į administratorių."
+    },
+    "invalidCatalog": "Nominalas šiai valiutai nebėra aktyvus. Atnaujinkite ir iš naujo įveskite kiekius.",
+    "emptySelection": "Pasirinkite paimtinus grynuosius pinigus arba čekius.",
+    "network": "Nepavyko prisijungti prie serverio. Patikrinkite ryšį ir bandykite dar kartą.",
     "invalidAuthorization": "Neteisingas patvirtinimas",
     "insufficient": "Nepakanka grynųjų. Atnaujinkite likutį ir bandykite dar kartą.",
     "staleChecks": "Čekis dubliuotas arba nebetinkamas. Atnaujinkite ir pasirinkite iš naujo.",

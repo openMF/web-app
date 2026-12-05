@@ -8481,7 +8481,31 @@
     "print": "Vytisknout potvrzení",
     "reprint": "Znovu vytisknout potvrzení",
     "invalidQuantity": "Zadejte celé množství v mezích dostupného stavu.",
-    "noDrawers": "Není dostupná aktivní zdrojová ani financovaná cílová pokladna.",
+    "readiness": {
+      "noSource": {
+        "title": "Žádná způsobilá zdrojová pokladna",
+        "message": "Váš uživatel nemá k obchodnímu datu {{date}} žádnou pokladnu způsobilou k odvodu.",
+        "guidance": "Zkontrolujte, že je váš uživatel propojen s aktivním zaměstnancem, že je tento zaměstnanec přidělen jako pokladník pro obchodní datum, že je přepážka aktivní a platná a že je pokladna otevřená a dnes ještě nebyla uzavřena.",
+        "noStaff": "Váš uživatel není propojen se zaměstnancem, proto mu nelze přidělit žádnou pokladnu."
+      },
+      "noDestination": {
+        "title": "Žádný hlavní pokladník s prostředky",
+        "message": "Pro {{source}} není k obchodnímu datu {{date}} k dispozici žádný způsobilý hlavní pokladník s prostředky.",
+        "guidance": "Hlavní pokladník ze stejné pobočky musí v aktuální obchodní datum obdržet dokončené zásobení hlavního pokladníka a jeho pokladna nesmí být pro tento den uzavřena."
+      },
+      "noInventory": {
+        "title": "Není co odvést",
+        "message": "{{source}} nemá k odvodu žádné nominální hodnoty hotovosti ani šeky.",
+        "guidance": "Hotovost bude dostupná, jakmile bude pokladna zásobena nebo přijme hotovostní transakce; šeky se zobrazí po jejich přijetí do této pokladny."
+      },
+      "missingCatalog": "Pro tyto měny nejsou nastaveny žádné aktivní nominální hodnoty: {{currencies}}.",
+      "contactAdministrator": "Nemáte oprávnění tuto konfiguraci změnit. Obraťte se na oprávněného správce a poté obnovte stránku.",
+      "contextUnavailable": "Konfiguraci odvodu hotovosti z pokladny nelze načíst. Obnovte stránku a zkuste to znovu.",
+      "invalidContext": "Konfigurace odvodu přijatá ze serveru je neplatná. Obnovte stránku a pokud problém přetrvává, obraťte se na správce."
+    },
+    "invalidCatalog": "Nominální hodnota již pro tuto měnu není aktivní. Obnovte stránku a zadejte množství znovu.",
+    "emptySelection": "Vyberte hotovost nebo šeky k odvodu.",
+    "network": "Server není dostupný. Zkontrolujte připojení a zkuste to znovu.",
     "invalidAuthorization": "Neplatná autorizace",
     "insufficient": "Nedostatek hotovosti. Obnovte stav a zkuste to znovu.",
     "staleChecks": "Duplicitní nebo nezpůsobilý šek. Obnovte a vyberte znovu.",

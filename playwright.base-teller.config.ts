@@ -13,6 +13,7 @@ export default defineConfig({
   testMatch: [
     'base-teller-workspace.spec.ts',
     'cash-inventory-monitoring.spec.ts',
+    'cash-drawer-pickup-readiness.spec.ts',
     'catalog-updates-specials-tab.spec.ts',
     'credit-payment-configuration.spec.ts',
     'denomination-catalog.spec.ts',
