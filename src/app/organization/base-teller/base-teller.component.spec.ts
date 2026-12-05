@@ -822,6 +822,7 @@ describe('BaseTellerComponent', () => {
           'cashRegisterClosing',
           'cashTransfers',
           'catalogUpdates',
+          'denominationCatalog',
           'depositInTransit',
           'endOfDayClosing',
           'foreignCurrency',

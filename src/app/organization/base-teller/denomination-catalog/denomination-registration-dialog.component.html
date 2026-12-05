@@ -1,0 +1,161 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h2 mat-dialog-title>{{ 'denominationCatalog.registration.title' | translate }}</h2>
+
+<mat-dialog-content class="denomination-registration">
+  @if (!currencies.length && !manualCurrency) {
+    <div class="message error-message" role="alert">{{ 'denominationCatalog.errors.noCurrencies' | translate }}</div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="register()" id="denomination-registration-form" novalidate>
+      <div class="field-grid">
+        @if (manualCurrency) {
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'labels.inputs.Currency' | translate }}</mat-label>
+            <input
+              matInput
+              formControlName="currencyCode"
+              maxlength="3"
+              autocomplete="off"
+              required
+              data-testid="denomination-currency"
+            />
+            <mat-hint>{{ 'denominationCatalog.registration.hints.currencyCode' | translate }}</mat-hint>
+            @if (form.controls.currencyCode.hasError('required')) {
+              <mat-error>{{ 'denominationCatalog.errors.required' | translate }}</mat-error>
+            } @else if (form.controls.currencyCode.hasError('pattern')) {
+              <mat-error>{{ 'denominationCatalog.errors.currencyCode' | translate }}</mat-error>
+            } @else if (serverError('currencyCode'); as error) {
+              <mat-error>{{ error.key | translate: error.params }}</mat-error>
+            }
+          </mat-form-field>
+        } @else {
+          <mat-form-field subscriptSizing="dynamic">
+            <mat-label>{{ 'labels.inputs.Currency' | translate }}</mat-label>
+            <mat-select formControlName="currencyCode" required data-testid="denomination-currency">
+              @for (currency of currencies; track currency.code) {
+                <mat-option [value]="currency.code"
+                  >{{ currency.name || currency.code }} ({{ currency.code }})</mat-option
+                >
+              }
+            </mat-select>
+            @if (form.controls.currencyCode.hasError('required')) {
+              <mat-error>{{ 'denominationCatalog.errors.required' | translate }}</mat-error>
+            } @else if (serverError('currencyCode'); as error) {
+              <mat-error>{{ error.key | translate: error.params }}</mat-error>
+            }
+          </mat-form-field>
+        }
+
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ 'denominationCatalog.labels.type' | translate }}</mat-label>
+          <mat-select formControlName="denominationType" required data-testid="denomination-type">
+            @for (type of types; track type) {
+              <mat-option [value]="type">{{ 'denominationCatalog.types.' + type | translate }}</mat-option>
+            }
+          </mat-select>
+          @if (form.controls.denominationType.hasError('required')) {
+            <mat-error>{{ 'denominationCatalog.errors.required' | translate }}</mat-error>
+          } @else if (serverError('denominationType'); as error) {
+            <mat-error>{{ error.key | translate: error.params }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ 'denominationCatalog.labels.value' | translate }}</mat-label>
+          <input
+            matInput
+            inputmode="decimal"
+            formControlName="value"
+            autocomplete="off"
+            required
+            data-testid="denomination-value"
+          />
+          @if (form.controls.currencyCode.value) {
+            <span matTextSuffix>{{ form.controls.currencyCode.value }}</span>
+          }
+          <mat-hint>{{
+            'denominationCatalog.registration.hints.value' | translate: { places: decimalPlaces }
+          }}</mat-hint>
+          @if (form.controls.value.hasError('required')) {
+            <mat-error>{{ 'denominationCatalog.errors.required' | translate }}</mat-error>
+          } @else if (form.controls.value.hasError('decimal')) {
+            <mat-error>
+              {{
+                'denominationCatalog.errors.decimal'
+                  | translate: { places: form.controls.value.getError('decimal').places }
+              }}
+            </mat-error>
+          } @else if (form.controls.value.hasError('positive')) {
+            <mat-error>{{ 'denominationCatalog.errors.positive' | translate }}</mat-error>
+          } @else if (serverError('value'); as error) {
+            <mat-error>{{ error.key | translate: error.params }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ 'denominationCatalog.labels.identifier' | translate }}</mat-label>
+          <input
+            matInput
+            formControlName="identifier"
+            maxlength="100"
+            autocomplete="off"
+            required
+            data-testid="denomination-identifier"
+          />
+          <mat-hint>{{ 'denominationCatalog.registration.hints.identifier' | translate }}</mat-hint>
+          @if (form.controls.identifier.hasError('required')) {
+            <mat-error>{{ 'denominationCatalog.errors.required' | translate }}</mat-error>
+          } @else if (form.controls.identifier.hasError('pattern')) {
+            <mat-error>{{ 'denominationCatalog.errors.identifierPattern' | translate }}</mat-error>
+          } @else if (form.controls.identifier.hasError('maxlength')) {
+            <mat-error>{{ 'denominationCatalog.errors.identifierLength' | translate }}</mat-error>
+          } @else if (serverError('identifier'); as error) {
+            <mat-error>{{ error.key | translate: error.params }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <mat-slide-toggle formControlName="active" color="primary" data-testid="denomination-active">
+        {{ 'denominationCatalog.registration.active' | translate }}
+      </mat-slide-toggle>
+      <p class="hint">{{ 'denominationCatalog.registration.hints.active' | translate }}</p>
+    </form>
+  }
+
+  @if (formMessage) {
+    <div class="message" [class.error-message]="!isUncertain" [class.warning-message]="isUncertain" role="alert">
+      {{ formMessage | translate }}
+    </div>
+  }
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button type="button" mat-button (click)="cancel()" [disabled]="isSubmitting">
+    {{ 'labels.buttons.Cancel' | translate }}
+  </button>
+  @if (isUncertain) {
+    <button type="button" mat-raised-button color="primary" (click)="refreshCatalog()">
+      {{ 'denominationCatalog.actions.refresh' | translate }}
+    </button>
+  } @else if (currencies.length) {
+    <button
+      type="submit"
+      form="denomination-registration-form"
+      mat-raised-button
+      color="primary"
+      [disabled]="isSubmitting"
+      data-testid="denomination-register-submit"
+    >
+      @if (isSubmitting) {
+        <mat-spinner diameter="20"></mat-spinner>
+      }
+      {{ 'denominationCatalog.actions.register' | translate }}
+    </button>
+  }
+</mat-dialog-actions>

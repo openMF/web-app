@@ -485,6 +485,10 @@ test.describe('operations, permissions and routes', () => {
       'catalogUpdates',
       // WEB-1497: opens in the Specials tab, outside the Base Teller route tree
       '/specials/catalog-updates'
+    ],
+    [
+      'denominationCatalog',
+      'denomination-catalog'
     ]
   ];
 
