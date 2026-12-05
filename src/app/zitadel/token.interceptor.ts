@@ -7,12 +7,17 @@
  */
 
 import { Injectable, inject } from '@angular/core';
-import { HttpEvent, HttpInterceptor, HttpHandler, HttpRequest, HttpErrorResponse } from '@angular/common/http';
-import { Observable, throwError, from } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { HttpEvent, HttpInterceptor, HttpHandler, HttpRequest } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { AuthService } from './auth.service';
 import { environment } from '../../environments/environment';
 
+/**
+ * Adds the OIDC bearer token and tenant header to requests.
+ *
+ * A 401 is not handled here: `ErrorHandlerInterceptor` refreshes the token once for all
+ * requests of the session and sends the request again, or ends the session.
+ */
 @Injectable()
 export class TokenInterceptor implements HttpInterceptor {
   private authService = inject(AuthService);
@@ -36,37 +41,6 @@ export class TokenInterceptor implements HttpInterceptor {
       headersConfig['Authorization'] = `Bearer ${token}`;
     }
 
-    const authReq = req.clone({ setHeaders: headersConfig });
-
-    return next.handle(authReq).pipe(
-      catchError((err) => {
-        if (err instanceof HttpErrorResponse && err.status === 401 && !isPublicEndpoint) {
-          return from(this.handle401Error(authReq, next));
-        }
-        return throwError(() => err);
-      })
-    );
-  }
-
-  private async handle401Error(request: HttpRequest<any>, next: HttpHandler): Promise<HttpEvent<any>> {
-    try {
-      await this.authService.refreshToken();
-      const newToken = this.authService.getAccessToken();
-      if (newToken) {
-        const retriedReq = request.clone({
-          setHeaders: {
-            Authorization: `Bearer ${newToken}`,
-            'Fineract-Platform-TenantId': this.FINERACT_PLATFORM_TENANT_IDENTIFIER,
-            'Content-Type': request.headers.get('Content-Type') || 'application/json'
-          }
-        });
-        return next.handle(retriedReq).toPromise() as Promise<HttpEvent<any>>;
-      } else {
-        throw new Error('No new access token obtained after refresh');
-      }
-    } catch (e) {
-      console.error('Error in handle401Error, forcing logout');
-      throw e;
-    }
+    return next.handle(req.clone({ setHeaders: headersConfig }));
   }
 }

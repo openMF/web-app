@@ -9,7 +9,7 @@
 /** Angular Imports */
 import { Injectable, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { HttpClient, HttpParams, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, HttpParams, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
 /** rxjs Imports */
 import { BehaviorSubject, Observable, of, from } from 'rxjs';
@@ -24,6 +24,7 @@ import { TranslateService } from '@ngx-translate/core';
 /** Custom Interceptors */
 import { AuthenticationInterceptor } from './authentication.interceptor';
 import { SessionSyncService } from './session-sync.service';
+import { currentSessionEpoch, nextSessionEpoch } from './session-epoch';
 
 /** Environment Configuration */
 import { environment } from '../../../environments/environment';
@@ -38,7 +39,20 @@ import {
 } from 'app/system/tenant-management/models/tenant.model';
 
 /** Custom Utilities */
-import { sanitizeReturnUrl } from '../utils/return-url.utils';
+import { DEFAULT_RETURN_URL, sanitizeReturnUrl } from '../utils/return-url.utils';
+
+/**
+ * Result of a silent token refresh:
+ * - `refreshed`: a new access token is available.
+ * - `rejected`: the provider refused the refresh, so the session is over.
+ * - `unavailable`: the token endpoint could not be reached; the session is kept.
+ * - `stale`: the session changed while the refresh ran, so the result belongs to no one.
+ */
+export type SessionRefreshResult =
+  | { outcome: 'refreshed'; accessToken: string }
+  | { outcome: 'rejected' }
+  | { outcome: 'unavailable' }
+  | { outcome: 'stale' };
 
 /**
  * Authentication workflow.
@@ -81,6 +95,16 @@ export class AuthenticationService {
   private credentials: Credentials;
   private dialogShown = false;
   private authMode: AuthMode = AuthMode.Basic;
+  /** Set once a rejected session has been ended, so parallel 401s end it only once. */
+  private sessionInvalidated = false;
+  /** Token refresh shared by the requests of this session that are rejected while it runs. */
+  private pendingRefresh: Promise<SessionRefreshResult> | null = null;
+  /** Session generations of the refreshes this service started that have not settled yet. */
+  private readonly refreshesInFlight: number[] = [];
+  /** Token request shared by every caller of `refreshToken()` in one session generation. */
+  private tokenRequest: { epoch: number; promise: Promise<unknown> } | null = null;
+  /** User of the session this tab holds, to tell a refresh in another tab from a different sign-in. */
+  private sessionUsername: string | null = null;
 
   /** Promise that resolves once the OIDC discovery document has been loaded. */
   private discoveryDocumentLoaded: Promise<boolean> = Promise.resolve(false);
@@ -119,13 +143,16 @@ export class AuthenticationService {
       'state'
     ];
     this.oauthService.configure(getOAuthConfig());
+    this.shareTokenRequests();
     this.oauthService.setStorage({
       getItem: (key: string) =>
         sessionKeys.some((k) => key.includes(k)) ? sessionStorage.getItem(key) : localStorage.getItem(key),
       setItem: (key: string, value: string) => {
         if (sessionKeys.some((k) => key.includes(k))) {
           sessionStorage.setItem(key, value);
-        } else {
+        } else if (!this.isOnlyStaleRefreshInFlight()) {
+          // Tokens of a refresh started by a session that has ended since are dropped,
+          // so they cannot overwrite those of a session that started meanwhile.
           localStorage.setItem(key, value);
         }
       },
@@ -152,7 +179,12 @@ export class AuthenticationService {
       });
 
     this.oauthService.events.subscribe((event) => {
-      if (event.type === 'token_received' || event.type === 'token_refreshed') {
+      if (event.type !== 'token_received' && event.type !== 'token_refreshed') {
+        return;
+      }
+      // A refresh emits token_received and then token_refreshed. When it was started by a
+      // session that has ended since, neither may make its token the current authorization.
+      if (!this.isOnlyStaleRefreshInFlight()) {
         this.updateCredentialsToken();
       }
     });
@@ -169,6 +201,7 @@ export class AuthenticationService {
 
     this.rememberMe = !!savedCredentials.rememberMe;
     this.storage = this.authMode !== AuthMode.Basic || this.rememberMe ? localStorage : sessionStorage;
+    this.sessionUsername = savedCredentials.username ?? null;
 
     if (this.authMode !== AuthMode.Basic) {
       // OAuth2/OIDC: Wait for discovery document before attempting token refresh
@@ -179,10 +212,13 @@ export class AuthenticationService {
           this.oauthService.setupAutomaticSilentRefresh();
           this.userLoggedIn$.next(true);
         } else if (this.oauthService.getRefreshToken()) {
-          this.oauthService
-            .refreshToken()
-            .then(() => this.userLoggedIn$.next(true))
-            .catch(() => this.logout().subscribe());
+          this.refreshSession().then((result) => {
+            if (result.outcome === 'refreshed') {
+              this.userLoggedIn$.next(true);
+            } else if (result.outcome === 'rejected') {
+              this.logout().subscribe();
+            }
+          });
         }
       });
     } else {
@@ -201,6 +237,8 @@ export class AuthenticationService {
   /** Reacts to login/logout/token-refresh events from other tabs. */
   private subscribeToCrossTabEvents(): void {
     this.sessionSyncService.onCrossTabLogin$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((sourceStorage) => {
+      this.sessionInvalidated = false;
+      this.startSessionEpoch();
       this.restoreSession(sourceStorage);
       if (this.router.url.startsWith('/login')) {
         const returnUrl = sanitizeReturnUrl(this.router.parseUrl(this.router.url).queryParams['returnUrl']);
@@ -209,6 +247,7 @@ export class AuthenticationService {
     });
 
     this.sessionSyncService.onCrossTabLogout$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.startSessionEpoch();
       this.authenticationInterceptor.removeAuthorization();
       this.authenticationInterceptor.removeTwoFactorAuthorization();
       this.setCredentials(undefined, false);
@@ -222,6 +261,12 @@ export class AuthenticationService {
     this.sessionSyncService.onCrossTabTokenRefresh$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((sourceStorage) => {
+        const incomingUser = this.getSavedCredentials(sourceStorage)?.username ?? null;
+        if (this.sessionUsername && incomingUser && incomingUser !== this.sessionUsername) {
+          // Another tab signed in as a different user: that is a new session, not a refresh.
+          this.sessionInvalidated = false;
+          this.startSessionEpoch();
+        }
         this.restoreSession(sourceStorage);
       });
   }
@@ -361,6 +406,8 @@ export class AuthenticationService {
    * @param {Credentials} credentials Authenticated user credentials.
    */
   private onLoginSuccess(credentials: Credentials): void {
+    this.sessionInvalidated = false;
+    this.startSessionEpoch();
     this.userLoggedIn$.next(true); // ✅ notify observers
     // Ensure the rememberMe value is preserved in credentials
     credentials.rememberMe = this.rememberMe;
@@ -444,6 +491,7 @@ export class AuthenticationService {
     // Clear any pending OAuth callback data
     sessionStorage.removeItem('oauth_callback_query');
 
+    this.startSessionEpoch();
     this.authenticationInterceptor.removeAuthorization();
     this.setCredentials();
     this.resetDialog();
@@ -474,6 +522,188 @@ export class AuthenticationService {
       }, 500);
     }
     return of(true);
+  }
+
+  /**
+   * Whether a rejected request may be retried after a silent token refresh.
+   * Only OAuth2/OIDC sessions holding a refresh token can be refreshed, and a
+   * rejected call to the token endpoint itself never is: that call is the refresh.
+   * @param {string} requestUrl URL of the rejected request.
+   * @returns {boolean} True if a refresh can be attempted.
+   */
+  canRefreshSession(requestUrl: string): boolean {
+    return (
+      this.authMode !== AuthMode.Basic &&
+      !this.sessionInvalidated &&
+      // Before OIDC discovery completes there is no token endpoint to refresh against.
+      !!this.oauthService.tokenEndpoint &&
+      !this.isTokenEndpoint(requestUrl) &&
+      !!this.oauthService.getRefreshToken()
+    );
+  }
+
+  /**
+   * Whether the URL is the OAuth token endpoint, which refreshes run against.
+   *
+   * The endpoint may be configured as an absolute or a relative URL, and a relative
+   * request URL gets the API prefix added before it is sent, so the paths are compared
+   * by their ending rather than in full.
+   * @param {string} url Request URL.
+   */
+  private isTokenEndpoint(url: string): boolean {
+    const tokenEndpoint = this.oauthService.tokenEndpoint;
+    if (!tokenEndpoint || !url) {
+      return false;
+    }
+    const toPath = (value: string): string => {
+      let path: string;
+      try {
+        path = new URL(value, window.location.origin).pathname;
+      } catch {
+        path = value.split(/[?#]/)[0];
+      }
+      return path.replace(/\/+$/, '');
+    };
+    const endpointPath = toPath(tokenEndpoint);
+    const requestPath = toPath(url);
+    return !!endpointPath && (requestPath === endpointPath || requestPath.endsWith(endpointPath));
+  }
+
+  /**
+   * Silently refreshes the OAuth2/OIDC access token. Requests of this session that are
+   * rejected while a refresh is running share it instead of starting their own.
+   * @returns {Promise<SessionRefreshResult>} What came of the refresh.
+   */
+  refreshSession(): Promise<SessionRefreshResult> {
+    if (this.pendingRefresh) {
+      return this.pendingRefresh;
+    }
+    const epoch = currentSessionEpoch();
+    this.refreshesInFlight.push(epoch);
+    const refresh: Promise<SessionRefreshResult> = Promise.resolve()
+      // Started inside the chain, so a configuration error is caught like a failed refresh.
+      .then(() => this.oauthService.refreshToken())
+      .then((): SessionRefreshResult => {
+        if (epoch !== currentSessionEpoch()) {
+          // Its tokens were neither stored nor used, so there is nothing to undo.
+          return { outcome: 'stale' };
+        }
+        const accessToken = this.oauthService.getAccessToken();
+        if (!accessToken) {
+          return { outcome: 'rejected' };
+        }
+        this.updateCredentialsToken();
+        return { outcome: 'refreshed', accessToken };
+      })
+      .catch((error: unknown): SessionRefreshResult => {
+        if (epoch !== currentSessionEpoch()) {
+          return { outcome: 'stale' };
+        }
+        return this.isTransientFailure(error) ? { outcome: 'unavailable' } : { outcome: 'rejected' };
+      })
+      .finally(() => {
+        this.refreshesInFlight.splice(this.refreshesInFlight.indexOf(epoch), 1);
+        if (this.pendingRefresh === refresh) {
+          this.pendingRefresh = null;
+        }
+      });
+    this.pendingRefresh = refresh;
+    return refresh;
+  }
+
+  /**
+   * Whether a failed refresh says nothing about the session: the token endpoint was
+   * unreachable, rate limited the request or had a server error, so the refresh token
+   * may still be valid.
+   * @param {unknown} error Rejection from the refresh.
+   */
+  private isTransientFailure(error: unknown): boolean {
+    return error instanceof HttpErrorResponse && (error.status === 0 || error.status === 429 || error.status >= 500);
+  }
+
+  /**
+   * Makes every caller of `oauthService.refreshToken()` in one session generation share a
+   * single token request: the library's automatic renewal, `refreshSession()` and the OIDC
+   * services. With single-use refresh tokens a second request for the same token would be
+   * refused and end a session that has just been renewed.
+   */
+  private shareTokenRequests(): void {
+    const requestToken = this.oauthService.refreshToken.bind(this.oauthService);
+    this.oauthService.refreshToken = () => {
+      const epoch = currentSessionEpoch();
+      if (!this.tokenRequest || this.tokenRequest.epoch !== epoch) {
+        const promise = Promise.resolve()
+          .then(() => requestToken())
+          .finally(() => {
+            if (this.tokenRequest?.promise === promise) {
+              this.tokenRequest = null;
+            }
+          });
+        this.tokenRequest = { epoch, promise };
+      }
+      return this.tokenRequest.promise as ReturnType<OAuthService['refreshToken']>;
+    };
+  }
+
+  /** Whether every refresh still running was started by a session that has ended since. */
+  private isOnlyStaleRefreshInFlight(): boolean {
+    const epoch = currentSessionEpoch();
+    return this.refreshesInFlight.length > 0 && this.refreshesInFlight.every((started) => started !== epoch);
+  }
+
+  /**
+   * Starts a new session generation. A refresh still running belongs to the session that
+   * just ended, so requests of the new one start their own instead of joining it.
+   */
+  private startSessionEpoch(): void {
+    nextSessionEpoch();
+    this.pendingRefresh = null;
+  }
+
+  /**
+   * Ends a session the server no longer accepts (for example the user was disabled,
+   * the password was reset by an administrator or the token was revoked): clears the
+   * stored credentials, tells other tabs and sends the user to the login page with
+   * the current page kept as the return URL.
+   *
+   * Only the first call after a login does this, so requests rejected in parallel
+   * lead to a single redirect. A rejection of a request sent before the current
+   * session started (see {@link currentSessionEpoch}) is ignored, so it cannot end a
+   * session the user has signed in to since.
+   * @param {number | null} requestEpoch Session generation the rejected request was sent in, if known.
+   * @returns {boolean} True if this call ended the session, false if it had already been ended.
+   */
+  invalidateSession(requestEpoch: number | null = null): boolean {
+    if (this.sessionInvalidated || (requestEpoch !== null && requestEpoch !== currentSessionEpoch())) {
+      return false;
+    }
+    this.sessionInvalidated = true;
+    this.startSessionEpoch();
+    // A login waiting for its one-time password belongs to the session that just ended.
+    delete this.credentials;
+
+    // A 401 raised by a resolver arrives before the navigation completes, so the
+    // page being opened is the one to come back to.
+    const navigation = this.router.currentNavigation();
+    const currentUrl = navigation ? this.router.serializeUrl(navigation.extractedUrl) : this.router.url;
+    const returnUrl = sanitizeReturnUrl(currentUrl);
+
+    // The server already rejects the credentials, so nothing is sent to it here.
+    sessionStorage.removeItem('oauth_callback_query');
+    this.authenticationInterceptor.removeAuthorization();
+    this.authenticationInterceptor.removeTwoFactorAuthorization();
+    this.setCredentials();
+    this.resetDialog();
+    if (this.authMode !== AuthMode.Basic) {
+      this.oauthService.logOut(true);
+    }
+    this.userLoggedIn$.next(false);
+
+    this.router.navigate(['/login'], {
+      replaceUrl: true,
+      queryParams: returnUrl === DEFAULT_RETURN_URL ? {} : { returnUrl }
+    });
+    return true;
   }
 
   /**
@@ -518,6 +748,7 @@ export class AuthenticationService {
    */
   private setCredentials(credentials?: Credentials, broadcast = true): void {
     if (credentials) {
+      this.sessionUsername = credentials.username ?? null;
       credentials.rememberMe = this.rememberMe;
       if (this.authMode !== AuthMode.Basic) {
         this.storage = localStorage;
@@ -534,6 +765,7 @@ export class AuthenticationService {
         });
       }
     } else {
+      this.sessionUsername = null;
       // Clear credentials from both storage types to ensure complete logout
       [
         localStorage,
@@ -611,8 +843,13 @@ export class AuthenticationService {
    */
   validateOTP(otp: string) {
     const httpParams = new HttpParams().set('token', otp);
+    const epoch = currentSessionEpoch();
     return this.http.post(`/twofactor/validate`, {}, { params: httpParams }).pipe(
       map((response) => {
+        // The login this password completes was ended while it was being checked.
+        if (epoch !== currentSessionEpoch() || !this.credentials) {
+          return;
+        }
         this.onOTPValidateSuccess(response);
       })
     );
@@ -649,16 +886,23 @@ export class AuthenticationService {
    * @param {any} passwordDetails New password.
    */
   resetPassword(passwordDetails: any) {
-    return this.http.put(`/users/${this.credentials.userId}`, passwordDetails).pipe(
+    const credentials = this.credentials;
+    const epoch = currentSessionEpoch();
+    return this.http.put(`/users/${credentials.userId}`, passwordDetails).pipe(
       map(() => {
         this.alertService.alert({
           type: this.translateService.instant('errors.auth.passwordReset.type'),
           message: this.translateService.instant('errors.auth.passwordReset.message')
         });
+        if (epoch !== currentSessionEpoch()) {
+          // The session ended while the password was being changed. The new password is
+          // set; the user signs in with it, and a session started meanwhile is left alone.
+          return;
+        }
         this.authenticationInterceptor.removeAuthorization();
         this.authenticationInterceptor.removeTwoFactorAuthorization();
         const loginContext: LoginContext = {
-          username: this.credentials.username,
+          username: credentials.username,
           password: passwordDetails.password,
           remember: this.rememberMe
         };
