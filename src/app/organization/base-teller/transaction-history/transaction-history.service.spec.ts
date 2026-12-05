@@ -138,7 +138,7 @@ describe('TransactionHistoryService', () => {
     await response;
   });
 
-  it('uses historyId for detail, denominations, and receipt', async () => {
+  it('uses historyId for detail and denominations', async () => {
     const detail = firstValueFrom(service.getDetail('SERVICE_PAYMENT:7'));
     httpMock
       .expectOne('/v2/base-teller/transaction-history/SERVICE_PAYMENT%3A7')
@@ -150,12 +150,17 @@ describe('TransactionHistoryService', () => {
       .expectOne('/v2/base-teller/transaction-history/SERVICE_PAYMENT%3A7/denominations')
       .flush({ historyId: 'SERVICE_PAYMENT:7' });
     await denominations;
+  });
 
-    const receipt = firstValueFrom(service.getReceipt('SERVICE_PAYMENT:7'));
-    httpMock
-      .expectOne('/v2/base-teller/transaction-history/SERVICE_PAYMENT%3A7/receipt')
-      .flush({ historyId: 'SERVICE_PAYMENT:7' });
-    await receipt;
+  it('parses an exact decimal from the receipt endpoint response without rounding', async () => {
+    const receipt = firstValueFrom(service.getReceipt('ACCOUNT_TRANSFER:9'));
+    const request = httpMock.expectOne('/v2/base-teller/transaction-history/ACCOUNT_TRANSFER%3A9/receipt');
+    expect(request.request.method).toBe('GET');
+    expect(request.request.responseType).toBe('text');
+    request.flush(
+      '{"historyId":"ACCOUNT_TRANSFER:9","sourceType":"ACCOUNT_TRANSFER","sourceId":9,"receipt":{"amount":9007199254740993.123456}}'
+    );
+    expect(await receipt).toMatchObject({ sourceId: 9, receipt: { amount: '9007199254740993.123456' } });
   });
 
   it('omits paging and empty values from the complete report request', async () => {

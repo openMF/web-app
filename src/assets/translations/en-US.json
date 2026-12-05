@@ -162,12 +162,18 @@
     "states": {
       "loadingFilters": "Loading inventory filters",
       "loadingInventory": "Loading cash inventory",
-      "empty": "No cash inventory records found."
+      "empty": "No cash inventory records found.",
+      "emptyFiltered": "Nothing matches the selected filters. Select All in a filter to include more records.",
+      "emptyScope": "Cash inventory includes cash recorded on the current business date and checks still in custody. Cash balances from earlier business dates are not carried forward."
     },
     "errors": {
       "context": "Unable to load cash inventory filters.",
       "inventory": "Unable to load cash inventory.",
-      "forbidden": "You do not have permission to view cash inventory."
+      "forbidden": "You do not have permission to view cash inventory.",
+      "custodianUnavailable": "The selected custodian does not exist or is outside your access scope. Choose another custodian or select All.",
+      "currencyUnsupported": "The selected currency is not enabled. Choose another currency or select All.",
+      "transactionTypeInvalid": "The selected transaction type is not supported. Choose Cash, Check or All.",
+      "invalidFilters": "The selected filters were rejected. Review them and apply the filters again."
     }
   },
   "creditPayment": {
@@ -354,7 +360,8 @@
       "preview": "Preview Transaction",
       "printReceipt": "Print Receipt",
       "reprintReceipt": "Reprint Receipt",
-      "retrySameTransaction": "Retry Same Transaction"
+      "retrySameTransaction": "Retry Same Transaction",
+      "configureDenominations": "Configure Denominations"
     },
     "denominationTypes": {
       "BANKNOTE": "Banknote",
@@ -438,6 +445,7 @@
     "guidance": {
       "opening": "Use this workflow for initial vault and drawer opening. Additional funding for an open drawer requires a supported cash transfer; opening cannot be repeated for the same business date and currency.",
       "denominations": "{{currency}} has no active denominations. Ask an authorized administrator to configure the denomination catalog. Preview remains unavailable; arbitrary cash values cannot be entered.",
+      "configureDenominations": "{{currency}} has no active denominations. Register or activate them in the Denomination Catalog; this screen loads them when you return or select Retry.",
       "pending": "The transaction outcome is unresolved. Retry the same transaction to recover its result before starting another operation."
     },
     "recovery": {
@@ -489,6 +497,97 @@
       "FAILED": "Update Failed",
       "UPDATING": "Updating...",
       "UPDATE_REQUIRED": "Update Required"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Denomination Catalog",
+    "description": "Banknotes and coins that Base Teller cash workflows count. Only active denominations can be counted; registered denominations cannot be edited, deactivated or deleted.",
+    "labels": {
+      "currency": "Currency",
+      "status": "Status",
+      "identifier": "Identifier",
+      "value": "Value",
+      "type": "Type",
+      "actions": "Actions",
+      "activeCount": "{{active}} of {{total}} active",
+      "notEnabled": "Currency not enabled"
+    },
+    "filters": {
+      "allCurrencies": "All currencies",
+      "ALL": "All",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "types": {
+      "BANKNOTE": "Banknote",
+      "COIN": "Coin"
+    },
+    "actions": {
+      "register": "Register Denomination",
+      "registerCurrency": "Register {{currency}} Denomination",
+      "activate": "Activate",
+      "activateNamed": "Activate {{identifier}}",
+      "refresh": "Refresh Catalog",
+      "returnToOpening": "Return to Cash Drawer Opening"
+    },
+    "registration": {
+      "title": "Register Denomination",
+      "active": "Active for cash operations",
+      "hints": {
+        "currencyCode": "Organization currencies could not be loaded. Enter the three-letter ISO code; the server checks that it is enabled.",
+        "identifier": "Letters, digits, dots, hyphens and underscores. Saved in upper case; must be unique.",
+        "value": "Face value with at most {{places}} decimal places.",
+        "active": "Inactive denominations are saved but cannot be counted until they are activated."
+      }
+    },
+    "activation": {
+      "heading": "Activate Denomination",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) becomes available to every cash workflow immediately and cannot be deactivated. Activate it"
+    },
+    "states": {
+      "loading": "Loading the denomination catalog",
+      "emptyCurrency": "No denominations are registered for {{currency}}.",
+      "emptyFiltered": "No {{currency}} denominations match the selected status.",
+      "noCurrencies": "No organization currencies are enabled and no denominations are registered."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} is registered and active. {{currency}} cash workflows can count it now.",
+      "registeredInactive": "{{identifier}} is registered as inactive. Activate it before it can be counted.",
+      "activated": "{{identifier}} is active. {{currency}} cash workflows can count it now.",
+      "refreshFailed": "The change was saved, but the catalog could not be refreshed. Select Retry."
+    },
+    "errors": {
+      "required": "This field is required",
+      "identifierPattern": "Start with a letter or digit; use only letters, digits, dots, hyphens and underscores",
+      "identifierLength": "Use at most 100 characters",
+      "decimal": "Enter a number with at most {{places}} decimal places, using a period (.) as the decimal separator",
+      "positive": "Enter a value greater than zero",
+      "duplicateIdentifier": "A denomination with this identifier is already registered.",
+      "duplicateValue": "A denomination with this value is already registered for this currency. If it is inactive, activate it instead.",
+      "currencyNotEnabled": "This currency is not enabled for the organization.",
+      "currencyCode": "Enter a three-letter ISO currency code",
+      "type": "Select Banknote or Coin.",
+      "referenceChanged": "The currency configuration changed while saving. Refresh and try again.",
+      "validation": "Review the highlighted fields.",
+      "generic": "The request could not be completed. Try again.",
+      "unsupported": "The connected server does not support denomination catalog management.",
+      "registerForbidden": "You do not have permission to register denominations.",
+      "activateForbidden": "You do not have permission to activate denominations.",
+      "readForbidden": "You do not have permission to view the denomination catalog.",
+      "load": "The denomination catalog could not be loaded.",
+      "noCurrencies": "No enabled organization currencies could be loaded. Configure organization currencies, or close this dialog and refresh the catalog.",
+      "uncertain": "The outcome is unknown. Refresh the catalog to check whether the denomination was registered before trying again.",
+      "activationUncertain": "The activation outcome is unknown. The catalog was refreshed; check the denomination status.",
+      "notFound": "{{identifier}} no longer exists. The catalog was refreshed.",
+      "activationFailed": "{{identifier}} could not be activated.",
+      "activationType": "Its type is not a banknote or coin type that cash workflows count.",
+      "activationIdentifier": "Its identifier contains characters that cash workflows do not accept.",
+      "activationDuplicate": "An active denomination already uses the same identifier.",
+      "activationValue": "Its value is not a positive amount with the currency's decimal places."
     }
   },
   "servicePayment": {
@@ -8072,7 +8171,14 @@
       "detail": "Unable to load transaction details.",
       "denominations": "Unable to load denomination details.",
       "receiptUnavailable": "Receipt is not available for this transaction.",
+      "receiptInvalid": "The receipt could not be read, so nothing was printed. Try again or contact support.",
+      "receiptNotFound": "This transaction is no longer available. Search for it again and select it.",
+      "receiptForbidden": "You do not have permission to reprint this receipt.",
+      "receiptLoad": "The receipt could not be loaded. Check your connection and try again.",
       "report": "Unable to load the transaction history report."
+    },
+    "receipt": {
+      "reprintNotice": "Reprint — copy of the original receipt"
     },
     "validation": {
       "dateRange": "Date From must be on or before Date To.",
@@ -11562,6 +11668,10 @@
       "catalogUpdates": {
         "description": "Services, currencies and denominations",
         "terms": "catalog, update, synchronize, sync, services"
+      },
+      "denominationCatalog": {
+        "description": "Banknotes and coins counted in cash operations",
+        "terms": "denominations, banknotes, coins, bills, notes, catalog, configure, cash"
       },
       "cashAllocation": {
         "description": "Receive the day's opening funds",

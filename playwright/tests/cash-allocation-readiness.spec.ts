@@ -112,13 +112,17 @@ test('explains missing MXN denominations on mobile and sends no financial POST',
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/#/organization/base-teller/cash-allocations');
   await expect(page.getByText('No active denominations are configured for this currency')).toBeVisible();
-  await expect(page.getByText(/Ask an authorized administrator to configure the denomination catalog/)).toBeVisible();
+  // ALL_FUNCTIONS may configure the catalog, so the guidance links to it (WEB-1511); tellers only see guidance.
+  const guidance = page.getByText(/MXN has no active denominations\. Register or activate them in the Denomination/);
+  await expect(guidance).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Configure Denominations' })).toHaveAttribute(
+    'href',
+    /denomination-catalog\?currencyCode=MXN&from=cash-allocation$/
+  );
   await expect(page.getByRole('button', { name: 'Preview Transaction' })).toBeDisabled();
   expect(posts).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await page
-    .getByText(/Ask an authorized administrator to configure the denomination catalog/)
-    .scrollIntoViewIfNeeded();
+  await guidance.scrollIntoViewIfNeeded();
   await page.screenshot({ path: testInfo.outputPath('missing-denominations-mobile.png'), fullPage: true });
 });
 

@@ -162,12 +162,18 @@
     "states": {
       "loadingFilters": "Įkeliami inventoriaus filtrai",
       "loadingInventory": "Įkeliamas kasos inventorius",
-      "empty": "Kasos inventoriaus įrašų nerasta."
+      "empty": "Kasos inventoriaus įrašų nerasta.",
+      "emptyFiltered": "Pasirinktus filtrus atitinkančių įrašų nėra. Norėdami įtraukti daugiau įrašų, filtre pasirinkite Visi.",
+      "emptyScope": "Kasos inventorius apima grynuosius pinigus, užregistruotus dabartinę verslo datą, ir vis dar saugomus čekius. Ankstesnių verslo datų grynųjų pinigų likučiai neperkeliami."
     },
     "errors": {
       "context": "Nepavyko įkelti kasos inventoriaus filtrų.",
       "inventory": "Nepavyko įkelti kasos inventoriaus.",
-      "forbidden": "Neturite teisės peržiūrėti kasos inventoriaus."
+      "forbidden": "Neturite teisės peržiūrėti kasos inventoriaus.",
+      "custodianUnavailable": "Pasirinktas saugotojas neegzistuoja arba nepatenka į jūsų prieigos sritį. Pasirinkite kitą saugotoją arba Visi.",
+      "currencyUnsupported": "Pasirinkta valiuta neįjungta. Pasirinkite kitą valiutą arba Visi.",
+      "transactionTypeInvalid": "Pasirinktas operacijos tipas nepalaikomas. Pasirinkite Grynieji, Čekis arba Visi.",
+      "invalidFilters": "Pasirinkti filtrai atmesti. Patikrinkite juos ir pritaikykite filtrus iš naujo."
     }
   },
   "creditPayment": {
@@ -354,7 +360,8 @@
       "preview": "Operacijos peržiūra",
       "printReceipt": "Spausdinti kvitą",
       "reprintReceipt": "Perspausdinti kvitą",
-      "retrySameTransaction": "Pakartoti tą pačią operaciją"
+      "retrySameTransaction": "Pakartoti tą pačią operaciją",
+      "configureDenominations": "Konfigūruoti nominalus"
     },
     "denominationTypes": {
       "BANKNOTE": "Banknotas",
@@ -438,6 +445,7 @@
     "guidance": {
       "opening": "Ši eiga skirta pradiniam saugyklos ir kasos atidarymui. Papildomoms lėšoms atviroje kasoje reikia leidžiamo grynųjų pervedimo; atidarymo negalima kartoti tą pačią darbo dieną ta pačia valiuta.",
       "denominations": "{{currency}} neturi aktyvių nominalų. Paprašykite įgalioto administratoriaus sukonfigūruoti katalogą. Peržiūra neprieinama; savavališkų grynųjų verčių įvesti negalima.",
+      "configureDenominations": "{{currency}} neturi aktyvių nominalų. Užregistruokite arba aktyvuokite juos Nominalų kataloge; šis ekranas juos įkels, kai grįšite arba pasirinksite Bandyti dar kartą.",
       "pending": "Operacijos rezultatas neaiškus. Prieš pradėdami kitą operaciją pakartokite tą pačią operaciją, kad gautumėte jos rezultatą."
     },
     "recovery": {
@@ -489,6 +497,97 @@
       "FAILED": "Atnaujinti nepavyko",
       "UPDATING": "Atnaujinama...",
       "UPDATE_REQUIRED": "Reikia atnaujinti"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Nominalų katalogas",
+    "description": "Banknotai ir monetos, kuriuos skaičiuoja Base Teller grynųjų pinigų procesai. Skaičiuoti galima tik aktyvius nominalus; užregistruotų nominalų negalima redaguoti, išjungti ar ištrinti.",
+    "labels": {
+      "currency": "Valiuta",
+      "status": "Būsena",
+      "identifier": "Identifikatorius",
+      "value": "Vertė",
+      "type": "Tipas",
+      "actions": "Veiksmai",
+      "activeCount": "Aktyvių: {{active}} iš {{total}}",
+      "notEnabled": "Valiuta neįjungta"
+    },
+    "filters": {
+      "allCurrencies": "Visos valiutos",
+      "ALL": "Visi",
+      "ACTIVE": "Aktyvūs",
+      "INACTIVE": "Neaktyvūs"
+    },
+    "status": {
+      "active": "Aktyvus",
+      "inactive": "Neaktyvus"
+    },
+    "types": {
+      "BANKNOTE": "Banknotas",
+      "COIN": "Moneta"
+    },
+    "actions": {
+      "register": "Registruoti nominalą",
+      "registerCurrency": "Registruoti {{currency}} nominalą",
+      "activate": "Aktyvuoti",
+      "activateNamed": "Aktyvuoti {{identifier}}",
+      "refresh": "Atnaujinti katalogą",
+      "returnToOpening": "Grįžti į kasos atidarymą"
+    },
+    "registration": {
+      "title": "Registruoti nominalą",
+      "active": "Aktyvus grynųjų pinigų operacijoms",
+      "hints": {
+        "currencyCode": "Nepavyko įkelti organizacijos valiutų. Įveskite trijų raidžių ISO kodą; serveris patikrins, ar valiuta įjungta.",
+        "identifier": "Raidės, skaitmenys, taškai, brūkšneliai ir pabraukimai. Išsaugoma didžiosiomis raidėmis; turi būti unikalus.",
+        "value": "Nominalioji vertė su ne daugiau kaip {{places}} skaitmenimis po kablelio.",
+        "active": "Neaktyvūs nominalai išsaugomi, tačiau juos skaičiuoti galima tik juos aktyvavus."
+      }
+    },
+    "activation": {
+      "heading": "Aktyvuoti nominalą",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) iš karto taps prieinamas visuose grynųjų pinigų procesuose ir jo nebus galima išjungti. Aktyvuoti"
+    },
+    "states": {
+      "loading": "Įkeliamas nominalų katalogas",
+      "emptyCurrency": "Valiutai {{currency}} neužregistruotas nė vienas nominalas.",
+      "emptyFiltered": "Nė vienas {{currency}} nominalas neatitinka pasirinktos būsenos.",
+      "noCurrencies": "Neįjungta jokia organizacijos valiuta ir neužregistruotas nė vienas nominalas."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} užregistruotas ir aktyvus. {{currency}} grynųjų pinigų procesai jau gali jį skaičiuoti.",
+      "registeredInactive": "{{identifier}} užregistruotas kaip neaktyvus. Aktyvuokite jį, kad būtų galima skaičiuoti.",
+      "activated": "{{identifier}} aktyvus. {{currency}} grynųjų pinigų procesai jau gali jį skaičiuoti.",
+      "refreshFailed": "Pakeitimas išsaugotas, bet katalogo atnaujinti nepavyko. Pasirinkite Bandyti dar kartą."
+    },
+    "errors": {
+      "required": "Šis laukas privalomas",
+      "identifierPattern": "Pradėkite raide arba skaitmeniu; naudokite tik raides, skaitmenis, taškus, brūkšnelius ir pabraukimus",
+      "identifierLength": "Naudokite ne daugiau kaip 100 simbolių",
+      "decimal": "Įveskite skaičių su ne daugiau kaip {{places}} skaitmenimis po kablelio, dešimtainiu skyrikliu naudodami tašką (.)",
+      "positive": "Įveskite didesnę nei nulis vertę",
+      "duplicateIdentifier": "Nominalas su šiuo identifikatoriumi jau užregistruotas.",
+      "duplicateValue": "Šiai valiutai jau užregistruotas tokios vertės nominalas. Jei jis neaktyvus, verčiau jį aktyvuokite.",
+      "currencyNotEnabled": "Ši valiuta organizacijai neįjungta.",
+      "currencyCode": "Įveskite trijų raidžių ISO valiutos kodą",
+      "type": "Pasirinkite Banknotas arba Moneta.",
+      "referenceChanged": "Įrašant pasikeitė valiutos konfigūracija. Atnaujinkite ir bandykite dar kartą.",
+      "validation": "Peržiūrėkite pažymėtus laukus.",
+      "generic": "Užklausos įvykdyti nepavyko. Bandykite dar kartą.",
+      "unsupported": "Prijungtas serveris nepalaiko nominalų katalogo valdymo.",
+      "registerForbidden": "Neturite teisės registruoti nominalų.",
+      "activateForbidden": "Neturite teisės aktyvuoti nominalų.",
+      "readForbidden": "Neturite teisės peržiūrėti nominalų katalogo.",
+      "load": "Nominalų katalogo įkelti nepavyko.",
+      "noCurrencies": "Nepavyko įkelti įjungtų organizacijos valiutų. Sukonfigūruokite organizacijos valiutas arba uždarykite šį langą ir atnaujinkite katalogą.",
+      "uncertain": "Rezultatas nežinomas. Prieš bandydami dar kartą, atnaujinkite katalogą ir patikrinkite, ar nominalas užregistruotas.",
+      "activationUncertain": "Aktyvavimo rezultatas nežinomas. Katalogas atnaujintas; patikrinkite nominalo būseną.",
+      "notFound": "{{identifier}} nebeegzistuoja. Katalogas atnaujintas.",
+      "activationFailed": "Nepavyko aktyvuoti {{identifier}}.",
+      "activationType": "Jo tipas nėra banknotas ar moneta, kuriuos skaičiuoja grynųjų pinigų procesai.",
+      "activationIdentifier": "Jo identifikatoriuje yra simbolių, kurių grynųjų pinigų procesai nepriima.",
+      "activationDuplicate": "Tą patį identifikatorių jau naudoja aktyvus nominalas.",
+      "activationValue": "Jo vertė nėra teigiama suma su valiutos skaitmenimis po kablelio."
     }
   },
   "servicePayment": {
@@ -8079,7 +8178,14 @@
       "detail": "Nepavyko įkelti operacijos informacijos.",
       "denominations": "Nepavyko įkelti nominalų informacijos.",
       "receiptUnavailable": "Šios operacijos kvitas nepasiekiamas.",
+      "receiptInvalid": "Kvito nepavyko perskaityti, todėl niekas nebuvo išspausdinta. Bandykite dar kartą arba kreipkitės į palaikymo tarnybą.",
+      "receiptNotFound": "Ši operacija nebepasiekiama. Raskite ją iš naujo ir pasirinkite.",
+      "receiptForbidden": "Neturite teisės pakartotinai spausdinti šio kvito.",
+      "receiptLoad": "Nepavyko įkelti kvito. Patikrinkite ryšį ir bandykite dar kartą.",
       "report": "Nepavyko įkelti operacijų istorijos ataskaitos."
+    },
+    "receipt": {
+      "reprintNotice": "Pakartotinis spausdinimas – originalaus kvito kopija"
     },
     "validation": {
       "dateRange": "Data nuo turi būti ankstesnė arba lygi datai iki.",
@@ -11429,6 +11535,10 @@
       "catalogUpdates": {
         "description": "Paslaugos, valiutos ir nominalai",
         "terms": "katalogas, atnaujinimas, sinchronizuoti, sinchronizavimas, paslaugos"
+      },
+      "denominationCatalog": {
+        "description": "Banknotai ir monetos, skaičiuojami grynųjų pinigų operacijose",
+        "terms": "nominalai, banknotai, monetos, katalogas, konfigūruoti, grynieji"
       },
       "cashAllocation": {
         "description": "Gauti dienos pradines lėšas",

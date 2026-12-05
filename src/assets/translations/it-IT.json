@@ -162,12 +162,18 @@
     "states": {
       "loadingFilters": "Caricamento filtri inventario",
       "loadingInventory": "Caricamento inventario di cassa",
-      "empty": "Nessun record di inventario di cassa trovato."
+      "empty": "Nessun record di inventario di cassa trovato.",
+      "emptyFiltered": "Nessun record corrisponde ai filtri selezionati. Seleziona Tutti in un filtro per includere più record.",
+      "emptyScope": "L’inventario di cassa include i contanti registrati alla data contabile corrente e gli assegni ancora in custodia. I saldi di contanti delle date contabili precedenti non vengono riportati."
     },
     "errors": {
       "context": "Impossibile caricare i filtri dell’inventario di cassa.",
       "inventory": "Impossibile caricare l’inventario di cassa.",
-      "forbidden": "Non hai il permesso di visualizzare l’inventario di cassa."
+      "forbidden": "Non hai il permesso di visualizzare l’inventario di cassa.",
+      "custodianUnavailable": "Il custode selezionato non esiste o è al di fuori del tuo ambito di accesso. Scegli un altro custode o seleziona Tutti.",
+      "currencyUnsupported": "La valuta selezionata non è abilitata. Scegli un’altra valuta o seleziona Tutti.",
+      "transactionTypeInvalid": "Il tipo di transazione selezionato non è supportato. Scegli Contanti, Assegno o Tutti.",
+      "invalidFilters": "I filtri selezionati sono stati rifiutati. Controllali e applica di nuovo i filtri."
     }
   },
   "creditPayment": {
@@ -354,7 +360,8 @@
       "preview": "Anteprima transazione",
       "printReceipt": "Stampa ricevuta",
       "reprintReceipt": "Ristampa ricevuta",
-      "retrySameTransaction": "Riprova la stessa transazione"
+      "retrySameTransaction": "Riprova la stessa transazione",
+      "configureDenominations": "Configura tagli"
     },
     "denominationTypes": {
       "BANKNOTE": "Banconota",
@@ -438,6 +445,7 @@
     "guidance": {
       "opening": "Usare questo flusso per l’apertura iniziale di caveau e cassa. Ulteriori fondi per una cassa aperta richiedono un trasferimento consentito; l’apertura non può essere ripetuta per la stessa data operativa e valuta.",
       "denominations": "{{currency}} non ha tagli attivi. Chiedere a un amministratore autorizzato di configurare il catalogo. L’anteprima resta disabilitata; non è possibile inserire valori arbitrari.",
+      "configureDenominations": "{{currency}} non ha tagli attivi. Registrali o attivali nel Catalogo dei tagli; questa schermata li carica quando torni o selezioni Riprova.",
       "pending": "L’esito della transazione è incerto. Riprovare la stessa transazione per recuperarne l’esito prima di avviare un’altra operazione."
     },
     "recovery": {
@@ -489,6 +497,97 @@
       "FAILED": "Aggiornamento non riuscito",
       "UPDATING": "Aggiornamento...",
       "UPDATE_REQUIRED": "Aggiornamento richiesto"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Catalogo dei tagli",
+    "description": "Banconote e monete contate dai flussi di contante di Base Teller. Solo i tagli attivi possono essere contati; i tagli registrati non possono essere modificati, disattivati né eliminati.",
+    "labels": {
+      "currency": "Valuta",
+      "status": "Stato",
+      "identifier": "Identificativo",
+      "value": "Valore",
+      "type": "Tipo",
+      "actions": "Azioni",
+      "activeCount": "{{active}} attivi su {{total}}",
+      "notEnabled": "Valuta non abilitata"
+    },
+    "filters": {
+      "allCurrencies": "Tutte le valute",
+      "ALL": "Tutti",
+      "ACTIVE": "Attivi",
+      "INACTIVE": "Inattivi"
+    },
+    "status": {
+      "active": "Attivo",
+      "inactive": "Inattivo"
+    },
+    "types": {
+      "BANKNOTE": "Banconota",
+      "COIN": "Moneta"
+    },
+    "actions": {
+      "register": "Registra taglio",
+      "registerCurrency": "Registra taglio in {{currency}}",
+      "activate": "Attiva",
+      "activateNamed": "Attiva {{identifier}}",
+      "refresh": "Aggiorna catalogo",
+      "returnToOpening": "Torna all'apertura della cassa"
+    },
+    "registration": {
+      "title": "Registra taglio",
+      "active": "Attivo per le operazioni in contanti",
+      "hints": {
+        "currencyCode": "Non è stato possibile caricare le valute dell'organizzazione. Inserisci il codice ISO di tre lettere; il server verifica che sia abilitata.",
+        "identifier": "Lettere, cifre, punti, trattini e trattini bassi. Salvato in maiuscolo; deve essere univoco.",
+        "value": "Valore nominale con al massimo {{places}} decimali.",
+        "active": "I tagli inattivi vengono salvati, ma possono essere contati solo dopo l'attivazione."
+      }
+    },
+    "activation": {
+      "heading": "Attiva taglio",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) diventa subito disponibile in tutti i flussi di contante e non potrà essere disattivato. Attivarlo"
+    },
+    "states": {
+      "loading": "Caricamento del catalogo dei tagli",
+      "emptyCurrency": "Nessun taglio registrato per {{currency}}.",
+      "emptyFiltered": "Nessun taglio in {{currency}} corrisponde allo stato selezionato.",
+      "noCurrencies": "Nessuna valuta dell'organizzazione è abilitata e nessun taglio è registrato."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} è registrato e attivo. I flussi di contante in {{currency}} possono ora contarlo.",
+      "registeredInactive": "{{identifier}} è registrato come inattivo. Attivalo per poterlo contare.",
+      "activated": "{{identifier}} è attivo. I flussi di contante in {{currency}} possono ora contarlo.",
+      "refreshFailed": "La modifica è stata salvata, ma non è stato possibile aggiornare il catalogo. Seleziona Riprova."
+    },
+    "errors": {
+      "required": "Questo campo è obbligatorio",
+      "identifierPattern": "Inizia con una lettera o una cifra; usa solo lettere, cifre, punti, trattini e trattini bassi",
+      "identifierLength": "Usa al massimo 100 caratteri",
+      "decimal": "Inserisci un numero con al massimo {{places}} decimali, usando il punto (.) come separatore decimale",
+      "positive": "Inserisci un valore maggiore di zero",
+      "duplicateIdentifier": "Esiste già un taglio registrato con questo identificativo.",
+      "duplicateValue": "Per questa valuta esiste già un taglio con questo valore. Se è inattivo, attivalo invece di registrarne un altro.",
+      "currencyNotEnabled": "Questa valuta non è abilitata per l'organizzazione.",
+      "currencyCode": "Inserisci un codice valuta ISO di tre lettere",
+      "type": "Seleziona Banconota o Moneta.",
+      "referenceChanged": "La configurazione della valuta è cambiata durante il salvataggio. Aggiorna e riprova.",
+      "validation": "Controlla i campi evidenziati.",
+      "generic": "Impossibile completare la richiesta. Riprova.",
+      "unsupported": "Il server collegato non supporta la gestione del catalogo dei tagli.",
+      "registerForbidden": "Non hai l'autorizzazione per registrare tagli.",
+      "activateForbidden": "Non hai l'autorizzazione per attivare tagli.",
+      "readForbidden": "Non hai l'autorizzazione per consultare il catalogo dei tagli.",
+      "load": "Impossibile caricare il catalogo dei tagli.",
+      "noCurrencies": "Impossibile caricare le valute abilitate dell'organizzazione. Configura le valute dell'organizzazione oppure chiudi questa finestra e aggiorna il catalogo.",
+      "uncertain": "L'esito è sconosciuto. Aggiorna il catalogo per verificare se il taglio è stato registrato prima di riprovare.",
+      "activationUncertain": "L'esito dell'attivazione è sconosciuto. Il catalogo è stato aggiornato; verifica lo stato del taglio.",
+      "notFound": "{{identifier}} non esiste più. Il catalogo è stato aggiornato.",
+      "activationFailed": "Impossibile attivare {{identifier}}.",
+      "activationType": "Il suo tipo non è una banconota o una moneta contata dai flussi di contante.",
+      "activationIdentifier": "Il suo identificativo contiene caratteri non accettati dai flussi di contante.",
+      "activationDuplicate": "Un taglio attivo usa già lo stesso identificativo.",
+      "activationValue": "Il suo valore non è un importo positivo con i decimali della valuta."
     }
   },
   "servicePayment": {
@@ -8079,7 +8178,14 @@
       "detail": "Impossibile caricare i dettagli della transazione.",
       "denominations": "Impossibile caricare i dettagli dei tagli.",
       "receiptUnavailable": "La ricevuta non è disponibile per questa transazione.",
+      "receiptInvalid": "Impossibile leggere la ricevuta, quindi non è stato stampato nulla. Riprova o contatta l’assistenza.",
+      "receiptNotFound": "Questa transazione non è più disponibile. Cercala di nuovo e selezionala.",
+      "receiptForbidden": "Non hai l’autorizzazione per ristampare questa ricevuta.",
+      "receiptLoad": "Impossibile caricare la ricevuta. Controlla la connessione e riprova.",
       "report": "Impossibile caricare il report della cronologia."
+    },
+    "receipt": {
+      "reprintNotice": "Ristampa – copia della ricevuta originale"
     },
     "validation": {
       "dateRange": "Data da deve essere precedente o uguale a Data a.",
@@ -11429,6 +11535,10 @@
       "catalogUpdates": {
         "description": "Servizi, valute e tagli",
         "terms": "catalogo, aggiornare, sincronizzare, servizi"
+      },
+      "denominationCatalog": {
+        "description": "Banconote e monete contate nelle operazioni in contanti",
+        "terms": "tagli, banconote, monete, catalogo, configurare, contanti"
       },
       "cashAllocation": {
         "description": "Ricevere il fondo iniziale del giorno",

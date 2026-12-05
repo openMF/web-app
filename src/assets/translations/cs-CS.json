@@ -162,12 +162,18 @@
     "states": {
       "loadingFilters": "Načítání filtrů inventáře",
       "loadingInventory": "Načítání pokladní zásoby",
-      "empty": "Nebyly nalezeny žádné záznamy pokladní zásoby."
+      "empty": "Nebyly nalezeny žádné záznamy pokladní zásoby.",
+      "emptyFiltered": "Vybraným filtrům nic neodpovídá. Chcete-li zahrnout více záznamů, vyberte ve filtru možnost Vše.",
+      "emptyScope": "Pokladní zásoba zahrnuje hotovost zaúčtovanou k aktuálnímu obchodnímu datu a šeky, které jsou stále v úschově. Zůstatky hotovosti z předchozích obchodních dnů se nepřevádějí."
     },
     "errors": {
       "context": "Filtry pokladní zásoby nelze načíst.",
       "inventory": "Pokladní zásobu nelze načíst.",
-      "forbidden": "Nemáte oprávnění zobrazit pokladní zásobu."
+      "forbidden": "Nemáte oprávnění zobrazit pokladní zásobu.",
+      "custodianUnavailable": "Vybraný správce neexistuje nebo je mimo rozsah vašeho přístupu. Vyberte jiného správce nebo možnost Vše.",
+      "currencyUnsupported": "Vybraná měna není povolena. Vyberte jinou měnu nebo možnost Vše.",
+      "transactionTypeInvalid": "Vybraný typ transakce není podporován. Vyberte Hotovost, Šek nebo Vše.",
+      "invalidFilters": "Vybrané filtry byly zamítnuty. Zkontrolujte je a použijte filtry znovu."
     }
   },
   "creditPayment": {
@@ -354,7 +360,8 @@
       "preview": "Náhled transakce",
       "printReceipt": "Vytisknout stvrzenku",
       "reprintReceipt": "Znovu vytisknout stvrzenku",
-      "retrySameTransaction": "Opakovat stejnou transakci"
+      "retrySameTransaction": "Opakovat stejnou transakci",
+      "configureDenominations": "Konfigurovat nominální hodnoty"
     },
     "denominationTypes": {
       "BANKNOTE": "Bankovka",
@@ -438,6 +445,7 @@
     "guidance": {
       "opening": "Tento postup slouží k počátečnímu otevření trezoru a pokladny. Doplnění otevřené pokladny vyžaduje podporovaný převod hotovosti; otevření nelze opakovat pro stejný obchodní den a měnu.",
       "denominations": "Pro {{currency}} nejsou nastaveny aktivní nominální hodnoty. Požádejte oprávněného správce o nastavení katalogu. Náhled zůstává nedostupný; libovolné hodnoty hotovosti nelze zadat.",
+      "configureDenominations": "{{currency}} nemá žádné aktivní nominální hodnoty. Zaregistrujte je nebo aktivujte v Katalogu nominálních hodnot; tato obrazovka je načte po návratu nebo po výběru Opakovat.",
       "pending": "Výsledek transakce je nejistý. Před zahájením další operace zopakujte stejnou transakci a zjistěte její výsledek."
     },
     "recovery": {
@@ -489,6 +497,97 @@
       "FAILED": "Aktualizace se nezdařila",
       "UPDATING": "Aktualizace...",
       "UPDATE_REQUIRED": "Je vyžadována aktualizace"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Katalog nominálních hodnot",
+    "description": "Bankovky a mince, které počítají hotovostní procesy Base Teller. Počítat lze pouze aktivní nominální hodnoty; registrované nominální hodnoty nelze upravit, deaktivovat ani odstranit.",
+    "labels": {
+      "currency": "Měna",
+      "status": "Stav",
+      "identifier": "Identifikátor",
+      "value": "Hodnota",
+      "type": "Typ",
+      "actions": "Akce",
+      "activeCount": "Aktivní: {{active}} z {{total}}",
+      "notEnabled": "Měna není povolena"
+    },
+    "filters": {
+      "allCurrencies": "Všechny měny",
+      "ALL": "Vše",
+      "ACTIVE": "Aktivní",
+      "INACTIVE": "Neaktivní"
+    },
+    "status": {
+      "active": "Aktivní",
+      "inactive": "Neaktivní"
+    },
+    "types": {
+      "BANKNOTE": "Bankovka",
+      "COIN": "Mince"
+    },
+    "actions": {
+      "register": "Registrovat nominální hodnotu",
+      "registerCurrency": "Registrovat nominální hodnotu v {{currency}}",
+      "activate": "Aktivovat",
+      "activateNamed": "Aktivovat {{identifier}}",
+      "refresh": "Obnovit katalog",
+      "returnToOpening": "Zpět na otevření pokladny"
+    },
+    "registration": {
+      "title": "Registrovat nominální hodnotu",
+      "active": "Aktivní pro hotovostní operace",
+      "hints": {
+        "currencyCode": "Měny organizace se nepodařilo načíst. Zadejte třípísmenný kód ISO; server ověří, že je měna povolena.",
+        "identifier": "Písmena, číslice, tečky, pomlčky a podtržítka. Ukládá se velkými písmeny; musí být jedinečný.",
+        "value": "Nominální hodnota s nejvýše {{places}} desetinnými místy.",
+        "active": "Neaktivní nominální hodnoty se uloží, ale počítat je lze až po aktivaci."
+      }
+    },
+    "activation": {
+      "heading": "Aktivovat nominální hodnotu",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) bude okamžitě dostupná ve všech hotovostních procesech a nepůjde deaktivovat. Aktivovat"
+    },
+    "states": {
+      "loading": "Načítání katalogu nominálních hodnot",
+      "emptyCurrency": "Pro {{currency}} nejsou registrovány žádné nominální hodnoty.",
+      "emptyFiltered": "Žádná nominální hodnota v {{currency}} neodpovídá vybranému stavu.",
+      "noCurrencies": "Nejsou povoleny žádné měny organizace a nejsou registrovány žádné nominální hodnoty."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} je registrována a aktivní. Hotovostní procesy v {{currency}} ji nyní mohou počítat.",
+      "registeredInactive": "{{identifier}} je registrována jako neaktivní. Aktivujte ji, aby ji bylo možné počítat.",
+      "activated": "{{identifier}} je aktivní. Hotovostní procesy v {{currency}} ji nyní mohou počítat.",
+      "refreshFailed": "Změna byla uložena, ale katalog se nepodařilo obnovit. Vyberte Opakovat."
+    },
+    "errors": {
+      "required": "Toto pole je povinné",
+      "identifierPattern": "Začněte písmenem nebo číslicí; používejte pouze písmena, číslice, tečky, pomlčky a podtržítka",
+      "identifierLength": "Použijte nejvýše 100 znaků",
+      "decimal": "Zadejte číslo s nejvýše {{places}} desetinnými místy a jako desetinný oddělovač použijte tečku (.)",
+      "positive": "Zadejte hodnotu větší než nula",
+      "duplicateIdentifier": "Nominální hodnota s tímto identifikátorem je již registrována.",
+      "duplicateValue": "Pro tuto měnu je již registrována nominální hodnota se stejnou hodnotou. Pokud je neaktivní, aktivujte raději ji.",
+      "currencyNotEnabled": "Tato měna není pro organizaci povolena.",
+      "currencyCode": "Zadejte třípísmenný kód měny ISO",
+      "type": "Vyberte Bankovka nebo Mince.",
+      "referenceChanged": "Konfigurace měny se během ukládání změnila. Obnovte stránku a zkuste to znovu.",
+      "validation": "Zkontrolujte zvýrazněná pole.",
+      "generic": "Požadavek se nepodařilo dokončit. Zkuste to znovu.",
+      "unsupported": "Připojený server nepodporuje správu katalogu nominálních hodnot.",
+      "registerForbidden": "Nemáte oprávnění registrovat nominální hodnoty.",
+      "activateForbidden": "Nemáte oprávnění aktivovat nominální hodnoty.",
+      "readForbidden": "Nemáte oprávnění zobrazit katalog nominálních hodnot.",
+      "load": "Katalog nominálních hodnot se nepodařilo načíst.",
+      "noCurrencies": "Nepodařilo se načíst povolené měny organizace. Nakonfigurujte měny organizace, nebo zavřete tento dialog a obnovte katalog.",
+      "uncertain": "Výsledek není znám. Než to zkusíte znovu, obnovte katalog a ověřte, zda byla nominální hodnota registrována.",
+      "activationUncertain": "Výsledek aktivace není znám. Katalog byl obnoven; zkontrolujte stav nominální hodnoty.",
+      "notFound": "{{identifier}} již neexistuje. Katalog byl obnoven.",
+      "activationFailed": "{{identifier}} se nepodařilo aktivovat.",
+      "activationType": "Její typ není bankovka ani mince, kterou hotovostní procesy počítají.",
+      "activationIdentifier": "Její identifikátor obsahuje znaky, které hotovostní procesy nepřijímají.",
+      "activationDuplicate": "Stejný identifikátor již používá aktivní nominální hodnota.",
+      "activationValue": "Její hodnota není kladná částka s desetinnými místy měny."
     }
   },
   "servicePayment": {
@@ -7880,7 +7979,7 @@
       "global": "Global Cash Count",
       "deposit-in-transit": "Vklad v tranzitu",
       "bank-deposit": "Bankovní vklad",
-      "history": "Historie transakcí",
+      "history": "Historie hotovostních operací",
       "holdings": "Hotovost na ruku"
     },
     "actions": {
@@ -8081,7 +8180,14 @@
       "detail": "Podrobnosti transakce nelze načíst.",
       "denominations": "Podrobnosti nominálů nelze načíst.",
       "receiptUnavailable": "Účtenka pro tuto transakci není k dispozici.",
+      "receiptInvalid": "Účtenku se nepodařilo přečíst, proto nebylo nic vytištěno. Zkuste to znovu nebo kontaktujte podporu.",
+      "receiptNotFound": "Tato transakce již není k dispozici. Vyhledejte ji znovu a vyberte ji.",
+      "receiptForbidden": "Nemáte oprávnění znovu vytisknout tuto účtenku.",
+      "receiptLoad": "Účtenku nelze načíst. Zkontrolujte připojení a zkuste to znovu.",
       "report": "Přehled historie transakcí nelze načíst."
+    },
+    "receipt": {
+      "reprintNotice": "Opakovaný tisk – kopie původní účtenky"
     },
     "validation": {
       "dateRange": "Datum od musí být dřívější nebo stejné jako datum do.",
@@ -11400,7 +11506,7 @@
     },
     "operations": {
       "cashOperationHistory": {
-        "title": "Cash Operation History",
+        "title": "Historie hotovostních operací",
         "description": "Recorded bank deposits and deposits in transit",
         "terms": "history, bank deposits, in transit, cash operations"
       },
@@ -11431,6 +11537,10 @@
       "catalogUpdates": {
         "description": "Services, currencies and denominations",
         "terms": "catalog, update, synchronize, sync, services"
+      },
+      "denominationCatalog": {
+        "description": "Bankovky a mince počítané při hotovostních operacích",
+        "terms": "nominální hodnoty, bankovky, mince, katalog, konfigurace, hotovost"
       },
       "cashAllocation": {
         "description": "Receive the day's opening funds",

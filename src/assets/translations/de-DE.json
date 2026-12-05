@@ -162,12 +162,18 @@
     "states": {
       "loadingFilters": "Bestandsfilter werden geladen",
       "loadingInventory": "Bargeldbestand wird geladen",
-      "empty": "Keine Bargeldbestände gefunden."
+      "empty": "Keine Bargeldbestände gefunden.",
+      "emptyFiltered": "Keine Einträge entsprechen den ausgewählten Filtern. Wählen Sie in einem Filter Alle, um weitere Einträge einzubeziehen.",
+      "emptyScope": "Der Bargeldbestand umfasst das zum aktuellen Geschäftsdatum erfasste Bargeld und Schecks, die sich noch in Verwahrung befinden. Bargeldsalden früherer Geschäftsdaten werden nicht übertragen."
     },
     "errors": {
       "context": "Die Filter für den Bargeldbestand konnten nicht geladen werden.",
       "inventory": "Der Bargeldbestand konnte nicht geladen werden.",
-      "forbidden": "Sie sind nicht berechtigt, den Bargeldbestand anzuzeigen."
+      "forbidden": "Sie sind nicht berechtigt, den Bargeldbestand anzuzeigen.",
+      "custodianUnavailable": "Der ausgewählte Verwahrer existiert nicht oder liegt außerhalb Ihres Zugriffsbereichs. Wählen Sie einen anderen Verwahrer oder Alle.",
+      "currencyUnsupported": "Die ausgewählte Währung ist nicht aktiviert. Wählen Sie eine andere Währung oder Alle.",
+      "transactionTypeInvalid": "Der ausgewählte Transaktionstyp wird nicht unterstützt. Wählen Sie Bargeld, Scheck oder Alle.",
+      "invalidFilters": "Die ausgewählten Filter wurden abgelehnt. Prüfen Sie sie und wenden Sie die Filter erneut an."
     }
   },
   "creditPayment": {
@@ -354,7 +360,8 @@
       "preview": "Transaktion in der Vorschau anzeigen",
       "printReceipt": "Beleg drucken",
       "reprintReceipt": "Beleg erneut drucken",
-      "retrySameTransaction": "Dieselbe Transaktion erneut versuchen"
+      "retrySameTransaction": "Dieselbe Transaktion erneut versuchen",
+      "configureDenominations": "Stückelungen konfigurieren"
     },
     "denominationTypes": {
       "BANKNOTE": "Banknote",
@@ -438,6 +445,7 @@
     "guidance": {
       "opening": "Verwenden Sie diesen Ablauf zur erstmaligen Tresor- und Kasseneröffnung. Zusätzliche Mittel für eine offene Kasse erfordern einen unterstützten Bargeldtransfer; die Eröffnung kann für denselben Geschäftstag und dieselbe Währung nicht wiederholt werden.",
       "denominations": "Für {{currency}} sind keine aktiven Stückelungen eingerichtet. Bitten Sie einen berechtigten Administrator, den Katalog einzurichten. Die Vorschau bleibt gesperrt; beliebige Bargeldwerte sind nicht zulässig.",
+      "configureDenominations": "{{currency}} hat keine aktiven Stückelungen. Registrieren oder aktivieren Sie sie im Stückelungskatalog; diese Ansicht lädt sie, wenn Sie zurückkehren oder Erneut versuchen wählen.",
       "pending": "Das Transaktionsergebnis ist unklar. Wiederholen Sie dieselbe Transaktion, um das Ergebnis abzurufen, bevor Sie einen weiteren Vorgang starten."
     },
     "recovery": {
@@ -489,6 +497,97 @@
       "FAILED": "Aktualisierung fehlgeschlagen",
       "UPDATING": "Wird aktualisiert...",
       "UPDATE_REQUIRED": "Aktualisierung erforderlich"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Stückelungskatalog",
+    "description": "Banknoten und Münzen, die in den Bargeldabläufen von Base Teller gezählt werden. Nur aktive Stückelungen können gezählt werden; registrierte Stückelungen können weder bearbeitet noch deaktiviert oder gelöscht werden.",
+    "labels": {
+      "currency": "Währung",
+      "status": "Status",
+      "identifier": "Kennung",
+      "value": "Wert",
+      "type": "Typ",
+      "actions": "Aktionen",
+      "activeCount": "{{active}} von {{total}} aktiv",
+      "notEnabled": "Währung nicht aktiviert"
+    },
+    "filters": {
+      "allCurrencies": "Alle Währungen",
+      "ALL": "Alle",
+      "ACTIVE": "Aktiv",
+      "INACTIVE": "Inaktiv"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
+    "types": {
+      "BANKNOTE": "Banknote",
+      "COIN": "Münze"
+    },
+    "actions": {
+      "register": "Stückelung registrieren",
+      "registerCurrency": "{{currency}}-Stückelung registrieren",
+      "activate": "Aktivieren",
+      "activateNamed": "{{identifier}} aktivieren",
+      "refresh": "Katalog aktualisieren",
+      "returnToOpening": "Zurück zur Kassenladenöffnung"
+    },
+    "registration": {
+      "title": "Stückelung registrieren",
+      "active": "Für Bargeldvorgänge aktiv",
+      "hints": {
+        "currencyCode": "Die Währungen der Organisation konnten nicht geladen werden. Geben Sie den dreistelligen ISO-Code ein; der Server prüft, ob die Währung aktiviert ist.",
+        "identifier": "Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche. Wird in Großbuchstaben gespeichert; muss eindeutig sein.",
+        "value": "Nennwert mit höchstens {{places}} Dezimalstellen.",
+        "active": "Inaktive Stückelungen werden gespeichert, können aber erst nach der Aktivierung gezählt werden."
+      }
+    },
+    "activation": {
+      "heading": "Stückelung aktivieren",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) steht sofort in allen Bargeldabläufen zur Verfügung und kann nicht deaktiviert werden. Aktivieren"
+    },
+    "states": {
+      "loading": "Stückelungskatalog wird geladen",
+      "emptyCurrency": "Für {{currency}} sind keine Stückelungen registriert.",
+      "emptyFiltered": "Keine {{currency}}-Stückelung entspricht dem ausgewählten Status.",
+      "noCurrencies": "Es sind keine Organisationswährungen aktiviert und keine Stückelungen registriert."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} ist registriert und aktiv. Bargeldabläufe in {{currency}} können sie jetzt zählen.",
+      "registeredInactive": "{{identifier}} ist als inaktiv registriert. Aktivieren Sie sie, damit sie gezählt werden kann.",
+      "activated": "{{identifier}} ist aktiv. Bargeldabläufe in {{currency}} können sie jetzt zählen.",
+      "refreshFailed": "Die Änderung wurde gespeichert, aber der Katalog konnte nicht aktualisiert werden. Wählen Sie Erneut versuchen."
+    },
+    "errors": {
+      "required": "Dieses Feld ist erforderlich",
+      "identifierPattern": "Beginnen Sie mit einem Buchstaben oder einer Ziffer; verwenden Sie nur Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche",
+      "identifierLength": "Verwenden Sie höchstens 100 Zeichen",
+      "decimal": "Geben Sie eine Zahl mit höchstens {{places}} Dezimalstellen ein und verwenden Sie einen Punkt (.) als Dezimaltrennzeichen",
+      "positive": "Geben Sie einen Wert größer als null ein",
+      "duplicateIdentifier": "Eine Stückelung mit dieser Kennung ist bereits registriert.",
+      "duplicateValue": "Für diese Währung ist bereits eine Stückelung mit diesem Wert registriert. Wenn sie inaktiv ist, aktivieren Sie stattdessen diese.",
+      "currencyNotEnabled": "Diese Währung ist für die Organisation nicht aktiviert.",
+      "currencyCode": "Geben Sie einen dreistelligen ISO-Währungscode ein",
+      "type": "Wählen Sie Banknote oder Münze.",
+      "referenceChanged": "Die Währungskonfiguration hat sich beim Speichern geändert. Aktualisieren Sie und versuchen Sie es erneut.",
+      "validation": "Überprüfen Sie die markierten Felder.",
+      "generic": "Die Anfrage konnte nicht abgeschlossen werden. Versuchen Sie es erneut.",
+      "unsupported": "Der verbundene Server unterstützt die Verwaltung des Stückelungskatalogs nicht.",
+      "registerForbidden": "Sie haben keine Berechtigung, Stückelungen zu registrieren.",
+      "activateForbidden": "Sie haben keine Berechtigung, Stückelungen zu aktivieren.",
+      "readForbidden": "Sie haben keine Berechtigung, den Stückelungskatalog anzuzeigen.",
+      "load": "Der Stückelungskatalog konnte nicht geladen werden.",
+      "noCurrencies": "Es konnten keine aktivierten Organisationswährungen geladen werden. Konfigurieren Sie die Organisationswährungen oder schließen Sie diesen Dialog und aktualisieren Sie den Katalog.",
+      "uncertain": "Das Ergebnis ist unbekannt. Aktualisieren Sie den Katalog und prüfen Sie, ob die Stückelung registriert wurde, bevor Sie es erneut versuchen.",
+      "activationUncertain": "Das Ergebnis der Aktivierung ist unbekannt. Der Katalog wurde aktualisiert; prüfen Sie den Status der Stückelung.",
+      "notFound": "{{identifier}} existiert nicht mehr. Der Katalog wurde aktualisiert.",
+      "activationFailed": "{{identifier}} konnte nicht aktiviert werden.",
+      "activationType": "Ihr Typ ist keine Banknote oder Münze, die Bargeldabläufe zählen.",
+      "activationIdentifier": "Ihre Kennung enthält Zeichen, die Bargeldabläufe nicht akzeptieren.",
+      "activationDuplicate": "Eine aktive Stückelung verwendet bereits dieselbe Kennung.",
+      "activationValue": "Ihr Wert ist kein positiver Betrag mit den Dezimalstellen der Währung."
     }
   },
   "servicePayment": {
@@ -8081,7 +8180,14 @@
       "detail": "Transaktionsdetails konnten nicht geladen werden.",
       "denominations": "Stückelungsdetails konnten nicht geladen werden.",
       "receiptUnavailable": "Für diese Transaktion ist kein Beleg verfügbar.",
+      "receiptInvalid": "Der Beleg konnte nicht gelesen werden, daher wurde nichts gedruckt. Versuchen Sie es erneut oder wenden Sie sich an den Support.",
+      "receiptNotFound": "Diese Transaktion ist nicht mehr verfügbar. Suchen Sie sie erneut und wählen Sie sie aus.",
+      "receiptForbidden": "Sie sind nicht berechtigt, diesen Beleg erneut zu drucken.",
+      "receiptLoad": "Der Beleg konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "report": "Bericht zum Transaktionsverlauf konnte nicht geladen werden."
+    },
+    "receipt": {
+      "reprintNotice": "Nachdruck – Kopie des Originalbelegs"
     },
     "validation": {
       "dateRange": "Datum von muss vor oder gleich Datum bis sein.",
@@ -11431,6 +11537,10 @@
       "catalogUpdates": {
         "description": "Dienste, Währungen und Stückelungen",
         "terms": "katalog, aktualisieren, synchronisieren, dienste"
+      },
+      "denominationCatalog": {
+        "description": "Banknoten und Münzen, die bei Bargeldvorgängen gezählt werden",
+        "terms": "Stückelungen, Banknoten, Münzen, Katalog, konfigurieren, Bargeld"
       },
       "cashAllocation": {
         "description": "Den Anfangsbestand des Tages erhalten",

@@ -162,12 +162,18 @@
     "states": {
       "loadingFilters": "A carregar filtros do inventário",
       "loadingInventory": "A carregar inventário de caixa",
-      "empty": "Não foram encontrados registos de inventário de caixa."
+      "empty": "Não foram encontrados registos de inventário de caixa.",
+      "emptyFiltered": "Nenhum registo corresponde aos filtros selecionados. Selecione Todos num filtro para incluir mais registos.",
+      "emptyScope": "O inventário de caixa inclui o numerário registado na data de negócio atual e os cheques que continuam em custódia. Os saldos de numerário de datas de negócio anteriores não transitam."
     },
     "errors": {
       "context": "Não foi possível carregar os filtros do inventário de caixa.",
       "inventory": "Não foi possível carregar o inventário de caixa.",
-      "forbidden": "Não tem permissão para consultar o inventário de caixa."
+      "forbidden": "Não tem permissão para consultar o inventário de caixa.",
+      "custodianUnavailable": "O custodiante selecionado não existe ou está fora do seu âmbito de acesso. Escolha outro custodiante ou selecione Todos.",
+      "currencyUnsupported": "A moeda selecionada não está ativada. Escolha outra moeda ou selecione Todos.",
+      "transactionTypeInvalid": "O tipo de transação selecionado não é suportado. Escolha Numerário, Cheque ou Todos.",
+      "invalidFilters": "Os filtros selecionados foram rejeitados. Reveja-os e aplique novamente os filtros."
     }
   },
   "creditPayment": {
@@ -354,7 +360,8 @@
       "preview": "Pré-visualizar transação",
       "printReceipt": "Imprimir recibo",
       "reprintReceipt": "Reimprimir recibo",
-      "retrySameTransaction": "Repetir a mesma transação"
+      "retrySameTransaction": "Repetir a mesma transação",
+      "configureDenominations": "Configurar denominações"
     },
     "denominationTypes": {
       "BANKNOTE": "Nota",
@@ -438,6 +445,7 @@
     "guidance": {
       "opening": "Use este fluxo para a abertura inicial do cofre e da caixa. Fundos adicionais para uma caixa aberta exigem uma transferência permitida; a abertura não pode ser repetida na mesma data operacional e moeda.",
       "denominations": "{{currency}} não tem denominações ativas. Peça a um administrador autorizado que configure o catálogo. A pré-visualização permanece indisponível; não podem ser introduzidos valores arbitrários.",
+      "configureDenominations": "{{currency}} não tem denominações ativas. Registe-as ou ative-as no Catálogo de denominações; este ecrã carrega-as quando regressar ou selecionar Tentar novamente.",
       "pending": "O resultado da transação é incerto. Repita a mesma transação para recuperar o resultado antes de iniciar outra operação."
     },
     "recovery": {
@@ -489,6 +497,97 @@
       "FAILED": "Falha na atualização",
       "UPDATING": "A atualizar...",
       "UPDATE_REQUIRED": "Atualização necessária"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Catálogo de denominações",
+    "description": "Notas e moedas contadas pelos fluxos de numerário do Base Teller. Só as denominações ativas podem ser contadas; as denominações registadas não podem ser editadas, desativadas nem eliminadas.",
+    "labels": {
+      "currency": "Moeda",
+      "status": "Estado",
+      "identifier": "Identificador",
+      "value": "Valor",
+      "type": "Tipo",
+      "actions": "Ações",
+      "activeCount": "{{active}} de {{total}} ativas",
+      "notEnabled": "Moeda não ativada"
+    },
+    "filters": {
+      "allCurrencies": "Todas as moedas",
+      "ALL": "Todas",
+      "ACTIVE": "Ativas",
+      "INACTIVE": "Inativas"
+    },
+    "status": {
+      "active": "Ativa",
+      "inactive": "Inativa"
+    },
+    "types": {
+      "BANKNOTE": "Nota",
+      "COIN": "Moeda"
+    },
+    "actions": {
+      "register": "Registar denominação",
+      "registerCurrency": "Registar denominação em {{currency}}",
+      "activate": "Ativar",
+      "activateNamed": "Ativar {{identifier}}",
+      "refresh": "Atualizar catálogo",
+      "returnToOpening": "Voltar à abertura de caixa"
+    },
+    "registration": {
+      "title": "Registar denominação",
+      "active": "Ativa para operações de numerário",
+      "hints": {
+        "currencyCode": "Não foi possível carregar as moedas da organização. Introduza o código ISO de três letras; o servidor verifica se está ativada.",
+        "identifier": "Letras, dígitos, pontos, hífenes e sublinhados. Guardado em maiúsculas; deve ser único.",
+        "value": "Valor facial com no máximo {{places}} casas decimais.",
+        "active": "As denominações inativas são guardadas, mas só podem ser contadas depois de ativadas."
+      }
+    },
+    "activation": {
+      "heading": "Ativar denominação",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) fica imediatamente disponível em todos os fluxos de numerário e não pode ser desativada. Ativar"
+    },
+    "states": {
+      "loading": "A carregar o catálogo de denominações",
+      "emptyCurrency": "Não existem denominações registadas para {{currency}}.",
+      "emptyFiltered": "Nenhuma denominação em {{currency}} corresponde ao estado selecionado.",
+      "noCurrencies": "Não existem moedas da organização ativadas nem denominações registadas."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} está registada e ativa. Os fluxos de numerário em {{currency}} já a podem contar.",
+      "registeredInactive": "{{identifier}} está registada como inativa. Ative-a para que possa ser contada.",
+      "activated": "{{identifier}} está ativa. Os fluxos de numerário em {{currency}} já a podem contar.",
+      "refreshFailed": "A alteração foi guardada, mas não foi possível atualizar o catálogo. Selecione Tentar novamente."
+    },
+    "errors": {
+      "required": "Este campo é obrigatório",
+      "identifierPattern": "Comece com uma letra ou um dígito; use apenas letras, dígitos, pontos, hífenes e sublinhados",
+      "identifierLength": "Utilize no máximo 100 caracteres",
+      "decimal": "Introduza um número com no máximo {{places}} casas decimais, usando o ponto (.) como separador decimal",
+      "positive": "Introduza um valor superior a zero",
+      "duplicateIdentifier": "Já existe uma denominação registada com este identificador.",
+      "duplicateValue": "Já existe uma denominação com este valor para esta moeda. Se estiver inativa, ative-a em alternativa.",
+      "currencyNotEnabled": "Esta moeda não está ativada para a organização.",
+      "currencyCode": "Introduza um código de moeda ISO de três letras",
+      "type": "Selecione Nota ou Moeda.",
+      "referenceChanged": "A configuração da moeda mudou durante a gravação. Atualize e tente novamente.",
+      "validation": "Reveja os campos assinalados.",
+      "generic": "Não foi possível concluir o pedido. Tente novamente.",
+      "unsupported": "O servidor ligado não suporta a gestão do catálogo de denominações.",
+      "registerForbidden": "Não tem permissão para registar denominações.",
+      "activateForbidden": "Não tem permissão para ativar denominações.",
+      "readForbidden": "Não tem permissão para consultar o catálogo de denominações.",
+      "load": "Não foi possível carregar o catálogo de denominações.",
+      "noCurrencies": "Não foi possível carregar moedas ativadas da organização. Configure as moedas da organização ou feche esta caixa de diálogo e atualize o catálogo.",
+      "uncertain": "O resultado é desconhecido. Atualize o catálogo para verificar se a denominação foi registada antes de tentar novamente.",
+      "activationUncertain": "O resultado da ativação é desconhecido. O catálogo foi atualizado; verifique o estado da denominação.",
+      "notFound": "{{identifier}} já não existe. O catálogo foi atualizado.",
+      "activationFailed": "Não foi possível ativar {{identifier}}.",
+      "activationType": "O seu tipo não é uma nota nem uma moeda contada pelos fluxos de numerário.",
+      "activationIdentifier": "O seu identificador contém caracteres que os fluxos de numerário não aceitam.",
+      "activationDuplicate": "Uma denominação ativa já utiliza o mesmo identificador.",
+      "activationValue": "O seu valor não é um montante positivo com as casas decimais da moeda."
     }
   },
   "servicePayment": {
@@ -8079,7 +8178,14 @@
       "detail": "Não foi possível carregar os detalhes da transação.",
       "denominations": "Não foi possível carregar os detalhes das denominações.",
       "receiptUnavailable": "O recibo não está disponível para esta transação.",
+      "receiptInvalid": "Não foi possível ler o recibo, pelo que nada foi impresso. Tente novamente ou contacte o suporte.",
+      "receiptNotFound": "Esta transação já não está disponível. Pesquise-a novamente e selecione-a.",
+      "receiptForbidden": "Não tem permissão para reimprimir este recibo.",
+      "receiptLoad": "Não foi possível carregar o recibo. Verifique a ligação e tente novamente.",
       "report": "Não foi possível carregar o relatório do histórico."
+    },
+    "receipt": {
+      "reprintNotice": "Reimpressão – cópia do recibo original"
     },
     "validation": {
       "dateRange": "A data inicial deve ser anterior ou igual à data final.",
@@ -11429,6 +11535,10 @@
       "catalogUpdates": {
         "description": "Serviços, divisas e denominações",
         "terms": "catálogo, atualizar, sincronizar, serviços"
+      },
+      "denominationCatalog": {
+        "description": "Notas e moedas contadas nas operações de numerário",
+        "terms": "denominações, notas, moedas, catálogo, configurar, numerário"
       },
       "cashAllocation": {
         "description": "Receber o fundo inicial do dia",

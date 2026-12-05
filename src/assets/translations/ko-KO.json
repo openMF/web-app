@@ -162,12 +162,18 @@
     "states": {
       "loadingFilters": "재고 필터 로드 중",
       "loadingInventory": "현금 재고 로드 중",
-      "empty": "현금 재고 기록을 찾을 수 없습니다."
+      "empty": "현금 재고 기록을 찾을 수 없습니다.",
+      "emptyFiltered": "선택한 필터와 일치하는 기록이 없습니다. 더 많은 기록을 포함하려면 필터에서 전체를 선택하십시오.",
+      "emptyScope": "현금 재고에는 현재 영업일에 기록된 현금과 아직 보관 중인 수표가 포함됩니다. 이전 영업일의 현금 잔액은 이월되지 않습니다."
     },
     "errors": {
       "context": "현금 재고 필터를 불러올 수 없습니다.",
       "inventory": "현금 재고를 불러올 수 없습니다.",
-      "forbidden": "현금 재고를 볼 권한이 없습니다."
+      "forbidden": "현금 재고를 볼 권한이 없습니다.",
+      "custodianUnavailable": "선택한 보관 담당자가 없거나 접근 범위를 벗어났습니다. 다른 보관 담당자 또는 전체를 선택하십시오.",
+      "currencyUnsupported": "선택한 통화가 활성화되어 있지 않습니다. 다른 통화 또는 전체를 선택하십시오.",
+      "transactionTypeInvalid": "선택한 거래 유형은 지원되지 않습니다. 현금, 수표 또는 전체를 선택하십시오.",
+      "invalidFilters": "선택한 필터가 거부되었습니다. 필터를 확인한 후 다시 적용하십시오."
     }
   },
   "creditPayment": {
@@ -354,7 +360,8 @@
       "preview": "거래 미리보기",
       "printReceipt": "영수증 인쇄",
       "reprintReceipt": "영수증 재인쇄",
-      "retrySameTransaction": "동일 거래 다시 시도"
+      "retrySameTransaction": "동일 거래 다시 시도",
+      "configureDenominations": "권종 구성"
     },
     "denominationTypes": {
       "BANKNOTE": "지폐",
@@ -438,6 +445,7 @@
     "guidance": {
       "opening": "이 절차는 금고와 현금 서랍을 처음 개설할 때 사용합니다. 열린 서랍에 자금을 추가하려면 지원되는 현금 이체가 필요하며 같은 영업일과 통화로 개설을 반복할 수 없습니다.",
       "denominations": "{{currency}}에 활성 권종이 없습니다. 권한 있는 관리자에게 권종 목록 설정을 요청하세요. 미리보기를 사용할 수 없으며 임의의 현금 가치를 입력할 수 없습니다.",
+      "configureDenominations": "{{currency}}에 활성 권종이 없습니다. 권종 카탈로그에서 등록하거나 활성화하세요. 돌아오거나 재시도를 선택하면 이 화면에서 불러옵니다.",
       "pending": "거래 결과가 확인되지 않았습니다. 다른 작업을 시작하기 전에 같은 거래를 재시도하여 결과를 확인하세요."
     },
     "recovery": {
@@ -489,6 +497,97 @@
       "FAILED": "업데이트 실패",
       "UPDATING": "업데이트 중...",
       "UPDATE_REQUIRED": "업데이트 필요"
+    }
+  },
+  "denominationCatalog": {
+    "title": "권종 카탈로그",
+    "description": "Base Teller 현금 워크플로에서 계수하는 지폐와 동전입니다. 활성 권종만 계수할 수 있으며, 등록된 권종은 수정, 비활성화 또는 삭제할 수 없습니다.",
+    "labels": {
+      "currency": "통화",
+      "status": "상태",
+      "identifier": "식별자",
+      "value": "금액",
+      "type": "유형",
+      "actions": "작업",
+      "activeCount": "{{total}}개 중 {{active}}개 활성",
+      "notEnabled": "활성화되지 않은 통화"
+    },
+    "filters": {
+      "allCurrencies": "모든 통화",
+      "ALL": "전체",
+      "ACTIVE": "활성",
+      "INACTIVE": "비활성"
+    },
+    "status": {
+      "active": "활성",
+      "inactive": "비활성"
+    },
+    "types": {
+      "BANKNOTE": "지폐",
+      "COIN": "동전"
+    },
+    "actions": {
+      "register": "권종 등록",
+      "registerCurrency": "{{currency}} 권종 등록",
+      "activate": "활성화",
+      "activateNamed": "{{identifier}} 활성화",
+      "refresh": "카탈로그 새로 고침",
+      "returnToOpening": "현금 서랍 개설로 돌아가기"
+    },
+    "registration": {
+      "title": "권종 등록",
+      "active": "현금 거래에 사용",
+      "hints": {
+        "currencyCode": "조직 통화를 불러올 수 없습니다. 세 글자 ISO 코드를 입력하세요. 서버에서 활성화 여부를 확인합니다.",
+        "identifier": "문자, 숫자, 마침표, 하이픈, 밑줄을 사용할 수 있습니다. 대문자로 저장되며 고유해야 합니다.",
+        "value": "소수점 이하 최대 {{places}}자리의 액면가입니다.",
+        "active": "비활성 권종은 저장되지만 활성화하기 전에는 계수할 수 없습니다."
+      }
+    },
+    "activation": {
+      "heading": "권종 활성화",
+      "confirm": "{{identifier}}({{value}} {{currency}})은(는) 즉시 모든 현금 워크플로에서 사용할 수 있게 되며 비활성화할 수 없습니다. 활성화하시겠습니까"
+    },
+    "states": {
+      "loading": "권종 카탈로그를 불러오는 중",
+      "emptyCurrency": "{{currency}}에 등록된 권종이 없습니다.",
+      "emptyFiltered": "선택한 상태와 일치하는 {{currency}} 권종이 없습니다.",
+      "noCurrencies": "활성화된 기관 통화가 없고 등록된 권종도 없습니다."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}}이(가) 등록되어 활성 상태입니다. 이제 {{currency}} 현금 워크플로에서 계수할 수 있습니다.",
+      "registeredInactive": "{{identifier}}이(가) 비활성 상태로 등록되었습니다. 계수하려면 먼저 활성화하세요.",
+      "activated": "{{identifier}}이(가) 활성 상태입니다. 이제 {{currency}} 현금 워크플로에서 계수할 수 있습니다.",
+      "refreshFailed": "변경 사항은 저장되었지만 카탈로그를 새로 고치지 못했습니다. 재시도를 선택하세요."
+    },
+    "errors": {
+      "required": "필수 입력 항목입니다",
+      "identifierPattern": "문자 또는 숫자로 시작하고 문자, 숫자, 마침표, 하이픈, 밑줄만 사용하세요",
+      "identifierLength": "최대 100자까지 입력하세요",
+      "decimal": "마침표(.)를 소수 구분 기호로 사용하여 소수점 이하 최대 {{places}}자리의 숫자를 입력하세요",
+      "positive": "0보다 큰 값을 입력하세요",
+      "duplicateIdentifier": "이 식별자를 사용하는 권종이 이미 등록되어 있습니다.",
+      "duplicateValue": "이 통화에 같은 금액의 권종이 이미 등록되어 있습니다. 비활성 상태라면 대신 해당 권종을 활성화하세요.",
+      "currencyNotEnabled": "이 통화는 기관에서 활성화되지 않았습니다.",
+      "currencyCode": "세 글자 ISO 통화 코드를 입력하세요",
+      "type": "지폐 또는 동전을 선택하세요.",
+      "referenceChanged": "저장하는 동안 통화 구성이 변경되었습니다. 새로 고친 후 다시 시도하세요.",
+      "validation": "강조 표시된 필드를 확인하세요.",
+      "generic": "요청을 완료하지 못했습니다. 다시 시도하세요.",
+      "unsupported": "연결된 서버가 권종 카탈로그 관리를 지원하지 않습니다.",
+      "registerForbidden": "권종을 등록할 권한이 없습니다.",
+      "activateForbidden": "권종을 활성화할 권한이 없습니다.",
+      "readForbidden": "권종 카탈로그를 조회할 권한이 없습니다.",
+      "load": "권종 카탈로그를 불러오지 못했습니다.",
+      "noCurrencies": "활성화된 기관 통화를 불러오지 못했습니다. 기관 통화를 구성하거나 이 대화 상자를 닫고 카탈로그를 새로 고치세요.",
+      "uncertain": "결과를 알 수 없습니다. 다시 시도하기 전에 카탈로그를 새로 고쳐 권종이 등록되었는지 확인하세요.",
+      "activationUncertain": "활성화 결과를 알 수 없습니다. 카탈로그를 새로 고쳤으니 권종 상태를 확인하세요.",
+      "notFound": "{{identifier}}이(가) 더 이상 존재하지 않습니다. 카탈로그를 새로 고쳤습니다.",
+      "activationFailed": "{{identifier}}을(를) 활성화하지 못했습니다.",
+      "activationType": "해당 유형은 현금 워크플로에서 계수하는 지폐나 동전이 아닙니다.",
+      "activationIdentifier": "해당 식별자에 현금 워크플로에서 허용하지 않는 문자가 있습니다.",
+      "activationDuplicate": "같은 식별자를 사용하는 활성 권종이 이미 있습니다.",
+      "activationValue": "해당 금액이 통화의 소수 자릿수에 맞는 양수가 아닙니다."
     }
   },
   "servicePayment": {
@@ -7878,7 +7977,7 @@
       "global": "글로벌 현금 수",
       "deposit-in-transit": "운송중 예금",
       "bank-deposit": "은행 예금",
-      "history": "거래 내역",
+      "history": "현금 업무 내역",
       "holdings": "현금 보유"
     },
     "actions": {
@@ -8079,7 +8178,14 @@
       "detail": "거래 상세 정보를 불러올 수 없습니다.",
       "denominations": "권종 상세 정보를 불러올 수 없습니다.",
       "receiptUnavailable": "이 거래의 영수증을 사용할 수 없습니다.",
+      "receiptInvalid": "영수증을 읽을 수 없어 아무것도 출력하지 않았습니다. 다시 시도하거나 지원팀에 문의하세요.",
+      "receiptNotFound": "이 거래는 더 이상 사용할 수 없습니다. 다시 검색하여 선택하세요.",
+      "receiptForbidden": "이 영수증을 재출력할 권한이 없습니다.",
+      "receiptLoad": "영수증을 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요.",
       "report": "거래 내역 보고서를 불러올 수 없습니다."
+    },
+    "receipt": {
+      "reprintNotice": "재출력 — 원본 영수증 사본"
     },
     "validation": {
       "dateRange": "시작일은 종료일과 같거나 이전이어야 합니다.",
@@ -11398,7 +11504,7 @@
     },
     "operations": {
       "cashOperationHistory": {
-        "title": "Cash Operation History",
+        "title": "현금 업무 내역",
         "description": "Recorded bank deposits and deposits in transit",
         "terms": "history, bank deposits, in transit, cash operations"
       },
@@ -11429,6 +11535,10 @@
       "catalogUpdates": {
         "description": "Services, currencies and denominations",
         "terms": "catalog, update, synchronize, sync, services"
+      },
+      "denominationCatalog": {
+        "description": "현금 거래에서 계수하는 지폐와 동전",
+        "terms": "권종, 지폐, 동전, 카탈로그, 구성, 현금"
       },
       "cashAllocation": {
         "description": "Receive the day's opening funds",

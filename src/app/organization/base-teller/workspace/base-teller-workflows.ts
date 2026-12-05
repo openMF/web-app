@@ -12,6 +12,7 @@ import { _ as extract } from '@ngx-translate/core';
 import { environment } from 'environments/environment';
 import { canReadTransfers } from '../account-transfers/account-transfer.guard';
 import { canReadCashTransfers } from '../cash-transfers-between-tellers/cash-transfer.guard';
+import { canReadDenominationCatalog } from '../denomination-catalog/denomination-catalog.guard';
 import { canReadVault, canReadVaultHistory } from '../vault-cash-deposit/vault-cash-deposit.guard';
 import { canReadWithdrawals } from '../withdrawals/withdrawal.guard';
 import { hasFxPermission } from '../../foreign-currency/foreign-currency.guard';
@@ -91,9 +92,9 @@ function tellerRoute(...segments: string[]): readonly string[] {
 }
 
 /**
- * Every Base Teller operation (25 distinct routes), in display order. Routes and permissions are unchanged from the
+ * Every Base Teller operation (26 distinct routes), in display order. Routes and permissions are unchanged from the
  * previous landing page, except Catalog Updates, which now opens in the Specials tab (WEB-1497); vault deposit, vault
- * history and withdrawals used to be computed in component getters.
+ * history and withdrawals used to be computed in component getters. WEB-1511 added the Denomination Catalog.
  */
 export const BASE_TELLER_WORKFLOWS: readonly BaseTellerWorkflow[] = [
   {
@@ -342,6 +343,17 @@ export const BASE_TELLER_WORKFLOWS: readonly BaseTellerWorkflow[] = [
       'catalog-updates'
     ],
     category: 'consultations'
+  },
+  {
+    id: 'denominationCatalog',
+    label: 'denominationCatalog.title',
+    descriptionKey: extract('baseTellerWorkspace.operations.denominationCatalog.description'),
+    termsKey: extract('baseTellerWorkspace.operations.denominationCatalog.terms'),
+    materialIcon: 'toll',
+    permission: 'READ_BASE_TELLER_DENOMINATION_CATALOG',
+    route: tellerRoute('denomination-catalog'),
+    category: 'consultations',
+    authorize: canReadDenominationCatalog
   },
   {
     id: 'cashRegisterClosing',

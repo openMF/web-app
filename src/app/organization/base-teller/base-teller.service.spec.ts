@@ -614,4 +614,38 @@ describe('BaseTellerService', () => {
     httpMock.expectOne('/currencies').flush({ selectedCurrencyOptions: [{ code: 'USD', decimalPlaces: 2 }] });
     expect((await currenciesPromise).selectedCurrencyOptions?.[0].decimalPlaces).toBe(2);
   });
+
+  it('lists, registers and activates catalog denominations through the WEB-1511 contract', async () => {
+    const listPromise = firstValueFrom(service.getDenominationCatalog());
+    const list = httpMock.expectOne('/v2/base-teller/denominations');
+    expect(list.request.method).toBe('GET');
+    expect(list.request.params.keys()).toEqual([]);
+    expect(list.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    list.flush([]);
+    expect(await listPromise).toEqual([]);
+
+    const payload = {
+      identifier: 'SYN-B100',
+      currencyCode: 'SYN',
+      value: '100.50',
+      denominationType: 'BANKNOTE' as const,
+      active: false
+    };
+    const registrationPromise = firstValueFrom(service.registerDenomination(payload));
+    const registration = httpMock.expectOne('/v2/base-teller/denominations');
+    expect(registration.request.method).toBe('POST');
+    // The decimal stays a string end to end, so no digit is lost before the backend validates it.
+    expect(registration.request.body).toEqual(payload);
+    expect(registration.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    registration.flush({ ...payload, id: 41, value: 100.5 });
+    expect((await registrationPromise).id).toBe(41);
+
+    const activationPromise = firstValueFrom(service.activateDenomination(41));
+    const activation = httpMock.expectOne('/v2/base-teller/denominations/41/activate');
+    expect(activation.request.method).toBe('POST');
+    expect(activation.request.body).toBeNull();
+    expect(activation.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    activation.flush({ ...payload, id: 41, active: true });
+    expect((await activationPromise).active).toBe(true);
+  });
 });

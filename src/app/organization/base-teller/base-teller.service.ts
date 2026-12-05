@@ -747,6 +747,32 @@ export interface CashAllocationReceipt {
   denominations: CashAllocationDenomination[];
 }
 
+/** Types the WEB-1511 catalog API registers; legacy BILL and NOTE rows are still listed and counted. */
+export type DenominationCatalogType = 'BANKNOTE' | 'COIN';
+
+/** One row of the tenant denomination catalog shared by every Base Teller cash workflow. */
+export interface DenominationCatalogEntry {
+  id: FineractId;
+  identifier: string;
+  currencyCode: string;
+  value: CashAllocationAmount;
+  denominationType: string;
+  active: boolean;
+  createdBy?: FineractId | null;
+  createdOnUtc?: string | null;
+  activatedBy?: FineractId | null;
+  activatedOnUtc?: string | null;
+}
+
+/** WEB-1511 registration payload; `value` is a plain decimal string so no digit is lost to floating point. */
+export interface DenominationRegistrationRequest {
+  identifier: string;
+  currencyCode: string;
+  value: string;
+  denominationType: DenominationCatalogType;
+  active: boolean;
+}
+
 /** Optional behaviour of read-only calls made by panels that render their own error state. */
 export interface BaseTellerReadOptions {
   /** Suppress the global error notification; the caller shows a localized unavailable state instead. */
@@ -774,6 +800,7 @@ export class BaseTellerService {
   private readonly cashOperationsPath = '/v2/base-teller/cash-operations';
   private readonly cashAllocationsPath = '/v2/base-teller/cash-allocations';
   private readonly catalogUpdatesPath = '/v2/base-teller/catalog-updates';
+  private readonly denominationsPath = '/v2/base-teller/denominations';
 
   /** Retrieves the backend-authoritative status for every supported catalog category. */
   getCatalogUpdates(): Observable<CatalogUpdateResponse[]> {
@@ -1134,6 +1161,30 @@ export class BaseTellerService {
   /** Retrieves the immutable backend receipt for display or reprint. */
   getServicePaymentReceipt(transactionId: FineractId): Observable<ServicePaymentReceipt> {
     return this.http.get<ServicePaymentReceipt>(`${this.servicePaymentsPath}/${transactionId}/receipt`);
+  }
+
+  /** Lists every catalog denomination, active and inactive, ordered by currency and descending value. */
+  getDenominationCatalog(): Observable<DenominationCatalogEntry[]> {
+    return this.http.get<DenominationCatalogEntry[]>(this.denominationsPath, {
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+    });
+  }
+
+  /**
+   * Registers a denomination (WEB-1511). Never retried automatically: an uncertain outcome is resolved by
+   * refreshing the catalog. Errors are rendered inline by the registration dialog.
+   */
+  registerDenomination(payload: DenominationRegistrationRequest): Observable<DenominationCatalogEntry> {
+    return this.http.post<DenominationCatalogEntry>(this.denominationsPath, payload, {
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+    });
+  }
+
+  /** Activates an inactive denomination; activating an active one returns it unchanged. */
+  activateDenomination(denominationId: FineractId): Observable<DenominationCatalogEntry> {
+    return this.http.post<DenominationCatalogEntry>(`${this.denominationsPath}/${denominationId}/activate`, null, {
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+    });
   }
 
   /** Retrieves deployment currencies, denominations, balances, and eligible active cashiers. */
