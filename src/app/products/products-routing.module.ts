@@ -193,7 +193,7 @@ const routes: Routes = [
             {
               path: 'personal-loan',
               component: CreateLoanProductComponent,
-              data: { title: 'Create Personal Loan', breadcrumb: 'Personal Loan' },
+              data: { title: 'labels.heading.Create Personal Loan', breadcrumb: 'Personal Loan' },
               resolve: {
                 loanProductsTemplate: LoanProductsTemplateResolver,
                 configurations: GlobalConfigurationsResolver
@@ -202,7 +202,10 @@ const routes: Routes = [
             {
               path: 'custom-advanced',
               component: CreateLoanProductComponent,
-              data: { title: 'Custom / Advanced Loan Configuration', breadcrumb: 'Custom / Advanced' },
+              data: {
+                title: 'labels.heading.Custom / Advanced Loan Configuration',
+                breadcrumb: 'Custom / Advanced'
+              },
               resolve: {
                 loanProductsTemplate: LoanProductsTemplateResolver,
                 configurations: GlobalConfigurationsResolver
@@ -211,7 +214,7 @@ const routes: Routes = [
             {
               path: 'two-wheeler-loan',
               component: CreateLoanProductComponent,
-              data: { title: 'Create Two Wheeler Loan', breadcrumb: 'Two Wheeler Loan' },
+              data: { title: 'labels.heading.Create Two Wheeler Loan', breadcrumb: 'Two Wheeler Loan' },
               resolve: {
                 loanProductsTemplate: LoanProductsTemplateResolver,
                 configurations: GlobalConfigurationsResolver
@@ -220,7 +223,7 @@ const routes: Routes = [
             {
               path: 'education-loan',
               component: CreateLoanProductComponent,
-              data: { title: 'Create Education Loan', breadcrumb: 'Education Loan' },
+              data: { title: 'labels.heading.Create Education Loan', breadcrumb: 'Education Loan' },
               resolve: {
                 loanProductsTemplate: LoanProductsTemplateResolver,
                 configurations: GlobalConfigurationsResolver
@@ -229,7 +232,7 @@ const routes: Routes = [
             {
               path: 'agriculture-loan',
               component: CreateLoanProductComponent,
-              data: { title: 'Create Agriculture Loan', breadcrumb: 'Agriculture Loan' },
+              data: { title: 'labels.heading.Create Agriculture Loan', breadcrumb: 'Agriculture Loan' },
               resolve: {
                 loanProductsTemplate: LoanProductsTemplateResolver,
                 configurations: GlobalConfigurationsResolver
@@ -238,7 +241,7 @@ const routes: Routes = [
             {
               path: 'bnpl-loan',
               component: CreateLoanProductComponent,
-              data: { title: 'Create BNPL Loan', breadcrumb: 'BNPL Loan' },
+              data: { title: 'labels.heading.Create BNPL Loan', breadcrumb: 'BNPL' },
               resolve: {
                 loanProductsTemplate: LoanProductsTemplateResolver,
                 configurations: GlobalConfigurationsResolver
@@ -247,7 +250,7 @@ const routes: Routes = [
             {
               path: 'home-loan',
               component: CreateLoanProductComponent,
-              data: { title: 'Create Home Loan', breadcrumb: 'Home Loan' },
+              data: { title: 'labels.heading.Create Home Loan', breadcrumb: 'Home Loan' },
               resolve: {
                 loanProductsTemplate: LoanProductsTemplateResolver,
                 configurations: GlobalConfigurationsResolver
@@ -256,7 +259,7 @@ const routes: Routes = [
             {
               path: 'mortgage-loan',
               component: CreateLoanProductComponent,
-              data: { title: 'Create Mortgage Loan', breadcrumb: 'Mortgage Loan' },
+              data: { title: 'labels.heading.Create Mortgage Loan', breadcrumb: 'Mortgage Loan (LAP)' },
               resolve: {
                 loanProductsTemplate: LoanProductsTemplateResolver,
                 configurations: GlobalConfigurationsResolver
@@ -265,7 +268,7 @@ const routes: Routes = [
             {
               path: 'gold-loan',
               component: CreateLoanProductComponent,
-              data: { title: 'Create Gold Loan', breadcrumb: 'Gold Loan' },
+              data: { title: 'labels.heading.Create Gold Loan', breadcrumb: 'Gold Loan' },
               resolve: {
                 loanProductsTemplate: LoanProductsTemplateResolver,
                 configurations: GlobalConfigurationsResolver
@@ -274,7 +277,7 @@ const routes: Routes = [
             {
               path: 'auto-loan',
               component: CreateLoanProductComponent,
-              data: { title: 'Create Auto Loan', breadcrumb: 'Auto Loan' },
+              data: { title: 'labels.heading.Create Auto Loan', breadcrumb: 'Auto Loan' },
               resolve: {
                 loanProductsTemplate: LoanProductsTemplateResolver,
                 configurations: GlobalConfigurationsResolver
@@ -283,7 +286,7 @@ const routes: Routes = [
             {
               path: 'jlg-loan',
               component: CreateLoanProductComponent,
-              data: { title: 'Create JLG Loan', breadcrumb: 'JLG Loan' },
+              data: { title: 'labels.heading.Create JLG Loan', breadcrumb: 'JLG Loan' },
               resolve: {
                 loanProductsTemplate: LoanProductsTemplateResolver,
                 configurations: GlobalConfigurationsResolver
@@ -292,7 +295,7 @@ const routes: Routes = [
             {
               path: 'consumer-durable-loan',
               component: CreateLoanProductComponent,
-              data: { title: 'Create Consumer Durable Loan', breadcrumb: 'Consumer Durable Loan' },
+              data: { title: 'labels.heading.Create Consumer Durable Loan', breadcrumb: 'Consumer Durable Loan' },
               resolve: {
                 loanProductsTemplate: LoanProductsTemplateResolver,
                 configurations: GlobalConfigurationsResolver
@@ -301,7 +304,7 @@ const routes: Routes = [
             {
               path: 'credit-card-emi-loan',
               component: CreateLoanProductComponent,
-              data: { title: 'Create Credit Card EMI Loan', breadcrumb: 'Credit Card EMI' },
+              data: { title: 'labels.heading.Create Credit Card EMI Loan', breadcrumb: 'Credit Card EMI' },
               resolve: {
                 loanProductsTemplate: LoanProductsTemplateResolver,
                 configurations: GlobalConfigurationsResolver
@@ -310,7 +313,7 @@ const routes: Routes = [
             {
               path: 'loan-against-securities',
               component: CreateLoanProductComponent,
-              data: { title: 'Create Loan vs Securities / FD', breadcrumb: 'Loan vs Securities / FD' },
+              data: { title: 'labels.heading.Create Loan vs Securities / FD', breadcrumb: 'Loan vs Securities / FD' },
               resolve: {
                 loanProductsTemplate: LoanProductsTemplateResolver,
                 configurations: GlobalConfigurationsResolver
