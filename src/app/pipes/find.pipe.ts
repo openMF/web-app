@@ -21,7 +21,7 @@ export class FindPipe implements PipeTransform {
   private sanitizer = inject(DomSanitizer);
 
   transform(value: any, options: any, key: string, property: string): string {
-    if (!options || !key || value === null || value === undefined) {
+    if (!Array.isArray(options) || !key || !property || value === null || value === undefined) {
       return '';
     }
 
@@ -37,11 +37,9 @@ export class FindPipe implements PipeTransform {
     if (!valueMap) {
       // Build the lookup map: O(n) - but only once per options array + key combination
       valueMap = new Map<any, any>();
-      if (Array.isArray(options)) {
-        for (const option of options) {
-          if (option && option[key] !== undefined && option[key] !== null) {
-            valueMap.set(option[key], option);
-          }
+      for (const option of options) {
+        if (option && option[key] !== undefined && option[key] !== null) {
+          valueMap.set(option[key], option);
         }
       }
       keyMap.set(key, valueMap);
@@ -49,13 +47,17 @@ export class FindPipe implements PipeTransform {
 
     // O(1) lookup
     const optionFound = valueMap.get(value);
-    const result = optionFound ? (optionFound[property] ?? '') : '';
+    const result = optionFound ? optionFound[property] : undefined;
+
+    if (result === null || result === undefined) {
+      return '';
+    }
 
     // Sanitize string results to prevent XSS
     if (typeof result === 'string') {
       return this.sanitizer.sanitize(SecurityContext.HTML, result) || '';
     }
 
-    return String(result || '');
+    return String(result);
   }
 }
