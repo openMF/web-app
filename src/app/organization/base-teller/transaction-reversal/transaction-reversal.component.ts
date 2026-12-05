@@ -10,11 +10,12 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnIn
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
-import { MAT_DIALOG_DATA, MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Subscription, finalize } from 'rxjs';
+import { Subscription, filter, finalize } from 'rxjs';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import {
@@ -29,6 +30,14 @@ import {
   ReversalResult,
   TransactionReversalService
 } from './transaction-reversal.service';
+
+import { TransactionReversalAuthorizationDialogComponent } from './transaction-reversal-authorization-dialog.component';
+import {
+  CASHIER_REQUIRED,
+  INVALID_AUTHORIZATION,
+  reversalErrorKey,
+  reversalRequiresRefresh
+} from './transaction-reversal-errors';
 
 interface ReversalConfirmDialogData extends ReversalPreview {
   minorUnitFactor: number;
@@ -51,12 +60,16 @@ export class TransactionReversalComponent implements OnInit {
   private readonly formBuilder = inject(FormBuilder);
   private readonly service = inject(TransactionReversalService);
   private readonly dialog = inject(MatDialog);
+  private readonly auth = inject(AuthenticationService);
+  private authorizationDialog?: MatDialogRef<TransactionReversalAuthorizationDialogComponent>;
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
   private searchSubscription?: Subscription;
   private detailSubscription?: Subscription;
   private quantitySubscriptions = new Subscription();
   private idempotencyKey = '';
+  recovery?: Omit<ReversalRequest, 'authorizationNumber'>;
+  readonly cashierRequired = CASHIER_REQUIRED;
 
   readonly form = this.formBuilder.group({
     transactionDate: this.formBuilder.control('', { nonNullable: true, validators: Validators.required }),
@@ -91,7 +104,22 @@ export class TransactionReversalComponent implements OnInit {
 
   ngOnInit(): void {
     this.form.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.resetAttempt());
-    this.destroyRef.onDestroy(() => this.quantitySubscriptions.unsubscribe());
+    this.form.controls.transactionDate.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.searchSubscription?.unsubscribe();
+      this.clearSelection();
+      this.rows = [];
+      this.total = 0;
+    });
+    this.auth.isAuthenticated$
+      .pipe(
+        filter((authenticated) => !authenticated),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(() => this.clearSecrets());
+    this.destroyRef.onDestroy(() => {
+      this.clearSecrets();
+      this.quantitySubscriptions.unsubscribe();
+    });
     this.loading = true;
     this.service
       .context()
@@ -107,21 +135,57 @@ export class TransactionReversalComponent implements OnInit {
           this.context = context;
           this.form.controls.transactionDate.setValue(context.businessDate);
         },
-        error: (error: HttpErrorResponse) => (this.error = this.errorKey(error))
+        error: (error: HttpErrorResponse) => (this.error = reversalErrorKey(error))
       });
   }
 
+  get cashierUserId(): number | undefined {
+    return this.auth.getCredentials()?.userId;
+  }
+
+  get canReviewAuthorization(): boolean {
+    return (
+      !!this.context?.canAuthorize && this.canRead('READ_BASE_TELLER_TRANSACTION_HISTORY') && this.canRead('READ_USER')
+    );
+  }
+
+  get canConfigureCashiers(): boolean {
+    return this.canRead('READ_TELLER');
+  }
+
+  private canRead(permission: string): boolean {
+    const permissions = this.auth.getCredentials()?.permissions ?? [];
+    return (
+      permissions.includes(permission) ||
+      permissions.includes('ALL_FUNCTIONS') ||
+      permissions.includes('ALL_FUNCTIONS_READ')
+    );
+  }
+
+  openAuthorization(): void {
+    if (!this.canReviewAuthorization || this.authorizationDialog) return;
+    const ref = this.dialog.open(TransactionReversalAuthorizationDialogComponent, {
+      data: { historyId: this.detail?.historyId },
+      width: '560px',
+      maxWidth: '95vw'
+    });
+    this.authorizationDialog = ref;
+    ref
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => (this.authorizationDialog = undefined));
+  }
+
   search(resetPage = true): void {
-    if (this.previewing || this.submitting) return;
+    if (!this.context || this.previewing || this.submitting || this.recovery) return;
     this.form.controls.transactionDate.markAsTouched();
     if (this.form.controls.transactionDate.invalid) return;
     if (resetPage) this.pageIndex = 0;
     this.searchSubscription?.unsubscribe();
-    this.detailSubscription?.unsubscribe();
-    this.detail = undefined;
-    this.resetAttempt();
+    this.clearSelection();
     this.result = undefined;
     this.rows = [];
+    this.total = 0;
     this.searching = true;
     this.error = '';
     this.searchSubscription = this.service
@@ -138,7 +202,7 @@ export class TransactionReversalComponent implements OnInit {
           this.rows = response.items;
           this.total = response.totalFilteredRecords;
         },
-        error: (error: HttpErrorResponse) => (this.error = this.errorKey(error))
+        error: (error: HttpErrorResponse) => (this.error = reversalErrorKey(error))
       });
   }
 
@@ -154,14 +218,12 @@ export class TransactionReversalComponent implements OnInit {
       !this.context?.canCreate ||
       this.detailLoading ||
       this.previewing ||
-      this.submitting
+      this.submitting ||
+      this.recovery
     )
       return;
-    this.detailSubscription?.unsubscribe();
-    this.detail = undefined;
-    this.resetAttempt();
+    this.clearSelection();
     this.result = undefined;
-    this.form.controls.authorizationNumber.reset('');
     this.detailLoading = true;
     this.error = '';
     this.detailSubscription = this.service
@@ -198,7 +260,7 @@ export class TransactionReversalComponent implements OnInit {
             }
           }
         },
-        error: (error: HttpErrorResponse) => (this.error = this.errorKey(error))
+        error: (error: HttpErrorResponse) => (this.error = reversalErrorKey(error))
       });
   }
 
@@ -248,6 +310,7 @@ export class TransactionReversalComponent implements OnInit {
       !this.context?.canCreate ||
       this.previewing ||
       this.submitting ||
+      this.recovery ||
       this.form.controls.authorizationNumber.invalid ||
       !this.form.controls.authorizationNumber.value.trim()
     )
@@ -306,6 +369,7 @@ export class TransactionReversalComponent implements OnInit {
         byte.toString(16).padStart(2, '0')
       ).join('');
     }
+    const key = this.idempotencyKey;
     this.previewing = true;
     this.error = '';
     this.service
@@ -319,6 +383,7 @@ export class TransactionReversalComponent implements OnInit {
       )
       .subscribe({
         next: (preview) => {
+          if (this.idempotencyKey !== key) return;
           this.preview = preview;
           this.dialog
             .open(TransactionReversalConfirmDialogComponent, {
@@ -330,19 +395,49 @@ export class TransactionReversalComponent implements OnInit {
             .afterClosed()
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe((confirmed: boolean) => {
+              if (this.preview !== preview) return;
               if (confirmed) this.confirm();
+              else {
+                this.clearAuthorization();
+                this.resetAttempt();
+                this.cdr.markForCheck();
+              }
             });
         },
-        error: (error: HttpErrorResponse) => (this.error = this.errorKey(error))
+        error: (error: HttpErrorResponse) => {
+          if (this.idempotencyKey !== key) return;
+          this.error = reversalErrorKey(error);
+          if (this.error === INVALID_AUTHORIZATION) this.clearAuthorization();
+        }
       });
   }
 
   confirm(): void {
-    if (!this.preview || !this.canPreview() || this.submitting) return;
+    if (this.preview && this.canPreview()) this.submit(this.request());
+  }
+
+  canRetry(): boolean {
+    return (
+      !!this.recovery &&
+      !!this.context?.canCreate &&
+      !this.submitting &&
+      !!this.form.controls.authorizationNumber.value.trim()
+    );
+  }
+
+  retry(): void {
+    if (!this.recovery || !this.canRetry()) return;
+    this.submit({ ...this.recovery, authorizationNumber: this.form.controls.authorizationNumber.value.trim() });
+  }
+
+  private submit(request: ReversalRequest): void {
     this.submitting = true;
     this.error = '';
+    this.preview = undefined;
+    this.clearAuthorization();
+    const { authorizationNumber, ...attempt } = request;
     this.service
-      .reverse(this.request())
+      .reverse({ ...attempt, authorizationNumber })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
@@ -352,26 +447,45 @@ export class TransactionReversalComponent implements OnInit {
       )
       .subscribe({
         next: (result) => {
+          if (!this.context) return;
           this.result = result;
-          this.resetAttempt();
-          this.detail = undefined;
-          this.form.controls.authorizationNumber.reset('');
+          this.recovery = undefined;
+          this.clearSelection();
           this.refreshSearch();
         },
         error: (error: HttpErrorResponse) => {
-          this.preview = undefined;
-          this.error = this.errorKey(error);
-          if (
-            error.status === 409 ||
-            String(error.error?.errors?.[0]?.userMessageGlobalisationCode ?? '').includes('source.ineligible')
-          ) {
-            this.resetAttempt();
-            this.detail = undefined;
-            this.form.controls.authorizationNumber.reset('');
+          if (!this.context) return;
+          this.error = reversalErrorKey(error);
+          if (error.status === 0 || error.status === 408 || error.status >= 500) {
+            // A committed reversal can reject a new preview. Replay the original payload and key directly.
+            this.recovery = attempt;
+          } else if (reversalRequiresRefresh(this.error) || error.status === 409) {
+            this.recovery = undefined;
+            this.clearSelection();
             this.refreshSearch();
+          } else if (this.recovery && this.error !== INVALID_AUTHORIZATION && error.status !== 401) {
+            this.recovery = undefined;
           }
         }
       });
+  }
+
+  private clearSelection(): void {
+    this.detailSubscription?.unsubscribe();
+    this.detail = undefined;
+    this.clearAuthorization();
+    this.resetAttempt();
+  }
+
+  private clearAuthorization(): void {
+    this.form.controls.authorizationNumber.reset('', { emitEvent: false });
+  }
+
+  private clearSecrets(): void {
+    this.clearSelection();
+    this.context = undefined;
+    this.recovery = undefined;
+    this.authorizationDialog?.close();
   }
 
   private resetAttempt(): void {
@@ -392,35 +506,6 @@ export class TransactionReversalComponent implements OnInit {
         },
         error: () => this.cdr.markForCheck()
       });
-  }
-
-  private errorKey(error: HttpErrorResponse): string {
-    if (error.status === 0) return 'transactionReversal.errors.network';
-    const detail = error.error?.errors?.[0];
-    const code = String(detail?.userMessageGlobalisationCode ?? '');
-    const message = String(detail?.developerMessage ?? '').toLowerCase();
-    if (code.includes('authorization.invalid') || code.includes('authorization.required'))
-      return 'transactionReversal.errors.invalidAuthorization';
-    if (code.includes('cash.insufficient')) return 'transactionReversal.errors.insufficientCash';
-    if (
-      code.includes('cash.total') ||
-      code.includes('cash.required') ||
-      code.includes('cash.invalid') ||
-      code.includes('exchange.breakdown')
-    )
-      return 'transactionReversal.errors.cashTotal';
-    if (code.includes('checks.')) return 'transactionReversal.errors.checks';
-    if (code.includes('source.ineligible')) {
-      if (message.includes('already reversed')) return 'transactionReversal.errors.alreadyReversed';
-      if (message.includes('no complete reversal mechanism')) return 'transactionReversal.errors.unsupported';
-      if (message.includes('closing') || message.includes('session')) return 'transactionReversal.errors.closedSession';
-      return 'transactionReversal.errors.stale';
-    }
-    if (code.includes('source.unsupported')) return 'transactionReversal.errors.unsupported';
-    if (code.includes('idempotency.conflict')) return 'transactionReversal.errors.duplicate';
-    if (error.status === 409) return 'transactionReversal.errors.conflict';
-    if (error.status === 403) return 'transactionReversal.errors.forbidden';
-    return 'transactionReversal.errors.generic';
   }
 }
 

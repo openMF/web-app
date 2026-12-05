@@ -8366,6 +8366,11 @@
     "checkNumber": "Schecknummer",
     "cancel": "Stornieren",
     "errors": {
+      "cashierRequired": "Eine aktive Kassiererzuweisung ist erforderlich. Lassen Sie Ihre Zuweisung für den Geschäftstag von der Schalterverwaltung prüfen.",
+      "officeRequired": "Bitten Sie einen Administrator, Ihrem Benutzerkonto eine Geschäftsstelle zuzuweisen.",
+      "selfAuthorization": "Eine andere autorisierte Aufsichtsperson als der anfragende Kassierer muss die Nummer ausstellen.",
+      "authorizationScope": "Der Kassierer oder die Transaktion liegt außerhalb des zulässigen Bereichs oder ist nicht mehr berechtigt.",
+      "notFound": "Die Transaktion oder der Kassierer wurde in Ihrem Berechtigungsbereich nicht gefunden.",
       "invalidAuthorization": "Ungültige Autorisierung",
       "insufficientCash": "Nicht genügend Bargeld",
       "forbidden": "Sie haben keine Berechtigung, diese Transaktion rückgängig zu machen.",
@@ -8408,7 +8413,28 @@
     "coins": "Münze",
     "available": "Verfügbar",
     "addCheck": "Überprüfung hinzufügen",
-    "removeCheck": "Check-in entfernen"
+    "removeCheck": "Check-in entfernen",
+    "authorizationGuidance": "Eine Aufsichtsperson muss diese Nummer für die ausgewählte Transaktion und den anfragenden Kassierer ausstellen. Sie ist 15 Minuten gültig und für die Vorschau und Stornierung erforderlich.",
+    "historyId": "Transaktionsverlaufs-ID",
+    "cashierUserId": "Benutzer-ID des Kassierers",
+    "cashierConfiguration": "Schalter- und Kassiererverwaltung öffnen",
+    "recoveryGuidance": "Geben Sie dieselbe Autorisierungsnummer erneut ein und wiederholen Sie die ursprüngliche Anfrage, um das Ergebnis zu prüfen.",
+    "retry": "Ursprüngliche Stornierung erneut senden",
+    "supervisor": {
+      "title": "Stornierung autorisieren",
+      "instructions": "Geben Sie die genaue Transaktionsverlaufs-ID und Benutzer-ID ein, die Sie vom anfragenden Kassierer erhalten haben.",
+      "permissions": "Für die Prüfung sind Leseberechtigungen für den Transaktionsverlauf und für Benutzer erforderlich.",
+      "historyIdInvalid": "Geben Sie eine Transaktionsverlaufs-ID im Format SAVINGS_DEPOSIT:123 ein.",
+      "cashierUserIdInvalid": "Geben Sie eine gültige positive Benutzer-ID ein.",
+      "review": "Anfrage prüfen",
+      "requestingCashier": "Anfragender Kassierer",
+      "issue": "Autorisierungsnummer ausstellen",
+      "handoff": "Teilen Sie die Nummer dem anfragenden Kassierer über einen zugelassenen sicheren Kanal mit.",
+      "expiresAt": "Gültig bis {{date}} (Ortszeit)",
+      "copy": "Nummer kopieren",
+      "copied": "Autorisierungsnummer kopiert.",
+      "copyFailed": "Kopieren fehlgeschlagen. Markieren und kopieren Sie die Nummer manuell."
+    }
   },
   "cashPickup": {
     "title": "Kassenabholung",

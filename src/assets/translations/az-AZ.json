@@ -8352,6 +8352,11 @@
     "checkNumber": "Çek nömrəsi",
     "cancel": "Ləğv et",
     "errors": {
+      "cashierRequired": "Aktiv kassir təyinatı tələb olunur. Kassa administratorundan əməliyyat tarixi üzrə təyinatınızı yoxlamasını xahiş edin.",
+      "officeRequired": "Administratordan istifadəçi hesabınıza filial təyin etməsini xahiş edin.",
+      "selfAuthorization": "Nömrəni sorğu edən kassirdən fərqli, səlahiyyətli nəzarətçi verməlidir.",
+      "authorizationScope": "Kassir və ya əməliyyat təsdiq üçün icazə verilən əhatədən kənardadır və ya artıq uyğun deyil.",
+      "notFound": "Əməliyyat və ya kassir icazə verilən əhatənizdə tapılmadı.",
       "invalidAuthorization": "Yanlış icazə",
       "insufficientCash": "Kifayət qədər nağd pul yoxdur",
       "forbidden": "Bu əməliyyatı geri qaytarmaq üçün icazəniz yoxdur.",
@@ -8394,7 +8399,28 @@
     "addCheck": "Yoxlama əlavə et",
     "removeCheck": "Yoxlamanı sil",
     "success": "Müvəffəqiyyətli Geri Qaytarma",
-    "warning": "Bu ləğvetmə mühasibat uçotunu, nağd pulu dəyişəcək və ştatı yoxlayacaq."
+    "warning": "Bu ləğvetmə mühasibat uçotunun, nağd pulun və çeklərin vəziyyətini dəyişəcək.",
+    "authorizationGuidance": "Nəzarətçi bu nömrəni seçilmiş əməliyyat və sorğu edən kassir üçün verməlidir. Nömrə 15 dəqiqədən sonra qüvvədən düşür və ön baxış və geri qaytarma üçün tələb olunur.",
+    "historyId": "Tarixçədəki əməliyyat ID-si",
+    "cashierUserId": "Kassirin istifadəçi ID-si",
+    "cashierConfiguration": "Kassa və kassir idarəetməsini aç",
+    "recoveryGuidance": "Nəticəni yoxlamaq üçün eyni təsdiq nömrəsini yenidən daxil edin və ilkin sorğunu təkrarlayın.",
+    "retry": "İlkin geri qaytarma sorğusunu təkrarla",
+    "supervisor": {
+      "title": "Geri qaytarmanı təsdiqlə",
+      "instructions": "Sorğu edən kassirin verdiyi dəqiq əməliyyat tarixçəsi ID-sini və istifadəçi ID-sini daxil edin.",
+      "permissions": "Sorğunu nəzərdən keçirmək üçün əməliyyat tarixçəsi və istifadəçi məlumatlarını oxuma icazələri tələb olunur.",
+      "historyIdInvalid": "Əməliyyat tarixçəsi ID-sini SAVINGS_DEPOSIT:123 formatında daxil edin.",
+      "cashierUserIdInvalid": "Etibarlı müsbət istifadəçi ID-si daxil edin.",
+      "review": "Sorğunu nəzərdən keçir",
+      "requestingCashier": "Sorğu edən kassir",
+      "issue": "Təsdiq nömrəsi ver",
+      "handoff": "Nömrəni təsdiqlənmiş təhlükəsiz kanal vasitəsilə sorğu edən kassirlə paylaşın.",
+      "expiresAt": "Bitmə vaxtı {{date}} (yerli vaxt)",
+      "copy": "Nömrəni kopyala",
+      "copied": "Təsdiq nömrəsi kopyalandı.",
+      "copyFailed": "Kopyalama alınmadı. Nömrəni seçib əl ilə kopyalayın."
+    }
   },
   "cashPickup": {
     "title": "Kassa vəsaitinin təhvil alınması",

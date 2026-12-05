@@ -8357,6 +8357,11 @@
     "checkNumber": "Check Number",
     "cancel": "Cancel",
     "errors": {
+      "cashierRequired": "An active cashier assignment is required. Ask a teller administrator to check your assignment for the business date.",
+      "officeRequired": "Ask an administrator to assign an office to your user account.",
+      "selfAuthorization": "An authorized supervisor other than the requesting cashier must issue the number.",
+      "authorizationScope": "This cashier or transaction is outside the allowed authorization scope or is no longer eligible.",
+      "notFound": "The transaction or cashier could not be found in your authorized scope.",
       "invalidAuthorization": "Invalid Authorization",
       "insufficientCash": "Insufficient Cash",
       "forbidden": "You do not have permission to reverse this transaction.",
@@ -8399,7 +8404,28 @@
     "coins": "Coins",
     "available": "Available",
     "addCheck": "Add Check",
-    "removeCheck": "Remove Check"
+    "removeCheck": "Remove Check",
+    "authorizationGuidance": "A supervisor must issue this number for the selected transaction and requesting cashier. It expires after 15 minutes and is required for preview and reversal.",
+    "historyId": "Transaction history ID",
+    "cashierUserId": "Cashier app user ID",
+    "cashierConfiguration": "Open Teller / Cashier Management",
+    "recoveryGuidance": "Re-enter the same authorization number and retry the original request to verify its outcome.",
+    "retry": "Retry original reversal",
+    "supervisor": {
+      "title": "Authorize a Reversal",
+      "instructions": "Enter the exact transaction history ID and app user ID provided by the requesting cashier.",
+      "permissions": "Transaction History and User read permissions are required to review an authorization request.",
+      "historyIdInvalid": "Enter a transaction history ID in the format SAVINGS_DEPOSIT:123.",
+      "cashierUserIdInvalid": "Enter a valid positive app user ID.",
+      "review": "Review request",
+      "requestingCashier": "Requesting cashier",
+      "issue": "Issue authorization number",
+      "handoff": "Share the number with the requesting cashier through an approved secure channel.",
+      "expiresAt": "Expires {{date}} (local time)",
+      "copy": "Copy number",
+      "copied": "Authorization number copied.",
+      "copyFailed": "Copy failed. Select and copy the number manually."
+    }
   },
   "cashPickup": {
     "title": "Cash Drawer Pickup",

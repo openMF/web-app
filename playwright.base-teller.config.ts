@@ -18,7 +18,8 @@ export default defineConfig({
     'denomination-catalog.spec.ts',
     'returned-check-payment.spec.ts',
     'service-payment-registration.spec.ts',
-    'teller-aml-withdrawal.spec.ts'
+    'teller-aml-withdrawal.spec.ts',
+    'transaction-reversal-authorization.spec.ts'
   ],
   timeout: 60000,
   workers: 1,

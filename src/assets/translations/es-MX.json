@@ -8359,6 +8359,11 @@
     "checkNumber": "Número de cheque",
     "cancel": "Cancelar",
     "errors": {
+      "cashierRequired": "Se requiere una asignación de cajero activa. Pide al administrador de cajas que revise tu asignación para la fecha operativa.",
+      "officeRequired": "Pide a un administrador que asigne una sucursal a tu cuenta de usuario.",
+      "selfAuthorization": "Un supervisor autorizado distinto del cajero solicitante debe emitir el número.",
+      "authorizationScope": "El cajero o la transacción están fuera del alcance de la autorización o ya no cumplen los requisitos.",
+      "notFound": "No se encontró la transacción o el cajero dentro de tu alcance autorizado.",
       "invalidAuthorization": "Autorización no válida",
       "insufficientCash": "Efectivo insuficiente",
       "forbidden": "No tiene permiso para revertir esta transacción.",
@@ -8401,7 +8406,28 @@
     "addCheck": "Agregar Chequeo",
     "removeCheck": "Eliminar cheque",
     "confirm": "Confirmar revocación",
-    "success": "Reversión exitosa"
+    "success": "Reversión exitosa",
+    "authorizationGuidance": "Un supervisor debe emitir este número para la transacción seleccionada y el cajero solicitante. Vence en 15 minutos y se requiere para la vista previa y la reversión.",
+    "historyId": "ID del historial de la transacción",
+    "cashierUserId": "ID de usuario del cajero",
+    "cashierConfiguration": "Abrir administración de cajas y cajeros",
+    "recoveryGuidance": "Vuelve a ingresar el mismo número de autorización y reintenta la solicitud original para verificar el resultado.",
+    "retry": "Reintentar la reversión original",
+    "supervisor": {
+      "title": "Autorizar una reversión",
+      "instructions": "Ingresa los ID exactos del historial de la transacción y del usuario que te proporcionó el cajero solicitante.",
+      "permissions": "Se requieren permisos de lectura del historial de transacciones y de usuarios para revisar la solicitud.",
+      "historyIdInvalid": "Ingresa un ID del historial con el formato SAVINGS_DEPOSIT:123.",
+      "cashierUserIdInvalid": "Ingresa un ID de usuario válido y positivo.",
+      "review": "Revisar solicitud",
+      "requestingCashier": "Cajero solicitante",
+      "issue": "Emitir número de autorización",
+      "handoff": "Comparte el número con el cajero solicitante por un canal seguro aprobado.",
+      "expiresAt": "Vence el {{date}} (hora local)",
+      "copy": "Copiar número",
+      "copied": "Se copió el número de autorización.",
+      "copyFailed": "No se pudo copiar. Selecciona y copia el número manualmente."
+    }
   },
   "cashPickup": {
     "title": "Retiro de caja",

@@ -8364,6 +8364,11 @@
     "checkNumber": "Numero assegno",
     "cancel": "Annulla",
     "errors": {
+      "cashierRequired": "È necessaria un’assegnazione attiva come cassiere. Chiedi al responsabile degli sportelli di verificare l’assegnazione per la data operativa.",
+      "officeRequired": "Chiedi a un amministratore di assegnare una filiale al tuo account utente.",
+      "selfAuthorization": "Il numero deve essere emesso da un supervisore autorizzato diverso dal cassiere richiedente.",
+      "authorizationScope": "Il cassiere o la transazione non rientrano nell’ambito autorizzato o non sono più idonei.",
+      "notFound": "La transazione o il cassiere non sono stati trovati nel tuo ambito autorizzato.",
       "invalidAuthorization": "Autorizzazione non valida",
       "insufficientCash": "Contante insufficiente",
       "forbidden": "Non disponi dell'autorizzazione per annullare questa transazione.",
@@ -8406,7 +8411,28 @@
     "available": "Disponibile",
     "addCheck": "Aggiungi Check",
     "removeCheck": "Rimuovi assegno",
-    "success": "Storno riuscito"
+    "success": "Storno riuscito",
+    "authorizationGuidance": "Un supervisore deve emettere questo numero per la transazione selezionata e il cassiere richiedente. Scade dopo 15 minuti ed è obbligatorio per l’anteprima e lo storno.",
+    "historyId": "ID della transazione nello storico",
+    "cashierUserId": "ID utente del cassiere",
+    "cashierConfiguration": "Apri gestione sportelli e cassieri",
+    "recoveryGuidance": "Reinserisci lo stesso numero di autorizzazione e ripeti la richiesta originale per verificarne l’esito.",
+    "retry": "Riprova lo storno originale",
+    "supervisor": {
+      "title": "Autorizza uno storno",
+      "instructions": "Inserisci gli ID esatti della transazione nello storico e dell’utente forniti dal cassiere richiedente.",
+      "permissions": "Per esaminare la richiesta servono i permessi di lettura dello storico transazioni e degli utenti.",
+      "historyIdInvalid": "Inserisci un ID dello storico nel formato SAVINGS_DEPOSIT:123.",
+      "cashierUserIdInvalid": "Inserisci un ID utente positivo valido.",
+      "review": "Esamina richiesta",
+      "requestingCashier": "Cassiere richiedente",
+      "issue": "Emetti numero di autorizzazione",
+      "handoff": "Condividi il numero con il cassiere richiedente tramite un canale sicuro approvato.",
+      "expiresAt": "Scade il {{date}} (ora locale)",
+      "copy": "Copia numero",
+      "copied": "Numero di autorizzazione copiato.",
+      "copyFailed": "Copia non riuscita. Seleziona e copia il numero manualmente."
+    }
   },
   "cashPickup": {
     "title": "Ritiro dalla cassa",

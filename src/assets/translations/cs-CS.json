@@ -8366,6 +8366,11 @@
     "checkNumber": "Číslo šeku",
     "cancel": "zrušení",
     "errors": {
+      "cashierRequired": "Je vyžadováno aktivní přiřazení pokladního. Požádejte správce pokladen o kontrolu přiřazení pro daný provozní den.",
+      "officeRequired": "Požádejte správce, aby vašemu uživatelskému účtu přiřadil pobočku.",
+      "selfAuthorization": "Číslo musí vystavit jiný oprávněný vedoucí než žádající pokladní.",
+      "authorizationScope": "Pokladní nebo transakce je mimo povolený rozsah nebo již nesplňuje podmínky.",
+      "notFound": "Transakce nebo pokladní nebyli ve vašem oprávněném rozsahu nalezeni.",
       "invalidAuthorization": "Neplatná autorizace",
       "insufficientCash": "Nedostatek hotovosti",
       "forbidden": "Nemáte oprávnění ke zrušení této transakce.",
@@ -8408,7 +8413,28 @@
     "available": "K dispozici",
     "addCheck": "Přidat šek",
     "removeCheck": "Odstranit šek",
-    "warning": "Toto zrušení změní stav účetnictví, hotovosti a kontroly."
+    "warning": "Toto zrušení změní stav účetnictví, hotovosti a šeků.",
+    "authorizationGuidance": "Vedoucí musí toto číslo vystavit pro vybranou transakci a pokladního, který o něj žádá. Platí 15 minut a je nutné pro náhled i storno.",
+    "historyId": "ID transakce v historii",
+    "cashierUserId": "Uživatelské ID pokladního",
+    "cashierConfiguration": "Otevřít správu pokladen a pokladních",
+    "recoveryGuidance": "Zadejte znovu stejné autorizační číslo a zopakujte původní požadavek, abyste ověřili jeho výsledek.",
+    "retry": "Zopakovat původní storno",
+    "supervisor": {
+      "title": "Autorizovat storno",
+      "instructions": "Zadejte přesné ID transakce v historii a uživatelské ID od žádajícího pokladního.",
+      "permissions": "Ke kontrole požadavku je nutné oprávnění ke čtení historie transakcí i uživatelů.",
+      "historyIdInvalid": "Zadejte ID transakce v historii ve formátu SAVINGS_DEPOSIT:123.",
+      "cashierUserIdInvalid": "Zadejte platné kladné uživatelské ID.",
+      "review": "Zkontrolovat požadavek",
+      "requestingCashier": "Žádající pokladní",
+      "issue": "Vystavit autorizační číslo",
+      "handoff": "Předejte číslo žádajícímu pokladnímu schváleným bezpečným kanálem.",
+      "expiresAt": "Platí do {{date}} (místní čas)",
+      "copy": "Kopírovat číslo",
+      "copied": "Autorizační číslo bylo zkopírováno.",
+      "copyFailed": "Kopírování selhalo. Označte a zkopírujte číslo ručně."
+    }
   },
   "cashPickup": {
     "title": "Odvod hotovosti z pokladny",

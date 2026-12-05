@@ -8364,6 +8364,11 @@
     "checkNumber": "Numéro de chèque",
     "cancel": "Annuler",
     "errors": {
+      "cashierRequired": "Une affectation de caissier active est requise. Demandez au responsable des guichets de vérifier votre affectation pour la date opérationnelle.",
+      "officeRequired": "Demandez à un administrateur d’affecter une agence à votre compte utilisateur.",
+      "selfAuthorization": "Un superviseur autorisé distinct du caissier demandeur doit générer le numéro.",
+      "authorizationScope": "Le caissier ou la transaction est hors du périmètre autorisé ou n’est plus éligible.",
+      "notFound": "La transaction ou le caissier est introuvable dans votre périmètre autorisé.",
       "invalidAuthorization": "Autorisation invalide",
       "insufficientCash": "Espèces insuffisantes",
       "forbidden": "Vous n'êtes pas autorisé à annuler cette transaction.",
@@ -8406,7 +8411,28 @@
     "addCheck": "Ajouter vérifier",
     "removeCheck": "Retirez et contrôlez.",
     "confirm": "Confirmer l'inversion",
-    "success": "Renversement réussi"
+    "success": "Renversement réussi",
+    "authorizationGuidance": "Un superviseur doit générer ce numéro pour la transaction sélectionnée et le caissier demandeur. Il expire après 15 minutes et est requis pour la prévisualisation et l’annulation.",
+    "historyId": "ID de la transaction dans l’historique",
+    "cashierUserId": "ID utilisateur du caissier",
+    "cashierConfiguration": "Ouvrir la gestion des guichets et caissiers",
+    "recoveryGuidance": "Saisissez à nouveau le même numéro d’autorisation et renvoyez la demande initiale pour vérifier son résultat.",
+    "retry": "Renvoyer l’annulation initiale",
+    "supervisor": {
+      "title": "Autoriser une annulation",
+      "instructions": "Saisissez les identifiants exacts de la transaction dans l’historique et de l’utilisateur fournis par le caissier demandeur.",
+      "permissions": "La consultation d’une demande nécessite les droits de lecture de l’historique des transactions et des utilisateurs.",
+      "historyIdInvalid": "Saisissez un ID de transaction au format SAVINGS_DEPOSIT:123.",
+      "cashierUserIdInvalid": "Saisissez un ID utilisateur positif valide.",
+      "review": "Examiner la demande",
+      "requestingCashier": "Caissier demandeur",
+      "issue": "Générer le numéro d’autorisation",
+      "handoff": "Transmettez le numéro au caissier demandeur par un canal sécurisé approuvé.",
+      "expiresAt": "Expire le {{date}} (heure locale)",
+      "copy": "Copier le numéro",
+      "copied": "Numéro d’autorisation copié.",
+      "copyFailed": "La copie a échoué. Sélectionnez et copiez le numéro manuellement."
+    }
   },
   "cashPickup": {
     "title": "Collecte du tiroir-caisse",

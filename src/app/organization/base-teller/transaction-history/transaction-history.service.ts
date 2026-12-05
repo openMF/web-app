@@ -41,8 +41,9 @@ export class TransactionHistoryService {
     });
   }
 
-  getDetail(historyId: string): Observable<TransactionHistoryDetail> {
-    return this.http.get<TransactionHistoryDetail>(`${this.path}/${encodeURIComponent(historyId)}`);
+  getDetail(historyId: string, options?: { localErrors?: boolean }): Observable<TransactionHistoryDetail> {
+    const context = options?.localErrors ? new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true) : undefined;
+    return this.http.get<TransactionHistoryDetail>(`${this.path}/${encodeURIComponent(historyId)}`, { context });
   }
 
   getDenominations(historyId: string): Observable<TransactionHistoryDenominations> {

@@ -8364,6 +8364,11 @@
     "checkNumber": "Número do cheque",
     "cancel": "Cancelar",
     "errors": {
+      "cashierRequired": "É necessária uma atribuição ativa como operador de caixa. Peça ao gestor de balcão que verifique a sua atribuição para a data operacional.",
+      "officeRequired": "Peça a um administrador que atribua um balcão à sua conta de utilizador.",
+      "selfAuthorization": "O número deve ser emitido por um supervisor autorizado diferente do operador de caixa requerente.",
+      "authorizationScope": "O operador de caixa ou a transação está fora do âmbito autorizado ou deixou de ser elegível.",
+      "notFound": "A transação ou o operador de caixa não foi encontrado no seu âmbito autorizado.",
       "invalidAuthorization": "Autorização inválida",
       "insufficientCash": "Numerário insuficiente",
       "forbidden": "Não tem permissão para reverter esta transação.",
@@ -8406,7 +8411,28 @@
     "available": "Disponível",
     "addCheck": "Adicionar Cheque",
     "removeCheck": "Remover cheque?",
-    "success": "Reversão bem-sucedida"
+    "success": "Reversão bem-sucedida",
+    "authorizationGuidance": "Um supervisor deve emitir este número para a transação selecionada e para o operador de caixa requerente. Expira após 15 minutos e é obrigatório para pré-visualizar e estornar.",
+    "historyId": "ID da transação no histórico",
+    "cashierUserId": "ID de utilizador do operador de caixa",
+    "cashierConfiguration": "Abrir gestão de balcões e operadores de caixa",
+    "recoveryGuidance": "Introduza novamente o mesmo número de autorização e repita o pedido original para verificar o resultado.",
+    "retry": "Repetir o estorno original",
+    "supervisor": {
+      "title": "Autorizar um estorno",
+      "instructions": "Introduza os IDs exatos da transação no histórico e do utilizador fornecidos pelo operador de caixa requerente.",
+      "permissions": "São necessárias permissões de leitura do histórico de transações e de utilizadores para analisar o pedido.",
+      "historyIdInvalid": "Introduza um ID do histórico no formato SAVINGS_DEPOSIT:123.",
+      "cashierUserIdInvalid": "Introduza um ID de utilizador positivo e válido.",
+      "review": "Analisar pedido",
+      "requestingCashier": "Operador de caixa requerente",
+      "issue": "Emitir número de autorização",
+      "handoff": "Partilhe o número com o operador de caixa requerente através de um canal seguro aprovado.",
+      "expiresAt": "Expira em {{date}} (hora local)",
+      "copy": "Copiar número",
+      "copied": "Número de autorização copiado.",
+      "copyFailed": "Não foi possível copiar. Selecione e copie o número manualmente."
+    }
   },
   "cashPickup": {
     "title": "Recolha de caixa",
