@@ -8670,6 +8670,17 @@
     "refreshedInventory": "Aktualisierter Quellbestand"
   },
   "withdrawal": {
+    "staffRequired": "Verknüpfen Sie dieses Benutzerkonto in der Benutzerverwaltung mit einem aktiven Mitarbeiter. Wenden Sie sich ohne Zugriff an einen Administrator.",
+    "officeRequired": "Für Auszahlungen muss Ihrem Konto eine berechtigte Geschäftsstelle zugeordnet sein. Bitten Sie einen Administrator, die Zuordnung zu prüfen.",
+    "viewDrawer": "Kassenkonfiguration anzeigen",
+    "historical": "Frühere Auszahlung",
+    "idHint": "Geben Sie die Auszahlungs-ID aus der ursprünglichen Bestätigung oder dem Beleg ein.",
+    "invalidId": "Geben Sie eine positive Auszahlungs-ID mit bis zu 15 Ziffern ein.",
+    "lookupUnavailable": "Die Auszahlung konnte nicht abgerufen werden. Versuchen Sie es erneut.",
+    "notFound": "In Ihrem Zugriffsbereich wurde keine abgeschlossene Auszahlung mit dieser ID gefunden.",
+    "reconciliationRequired": "Stimmen Sie die ursprüngliche Stornierung ab, bevor Sie diese Auszahlung abrufen oder drucken.",
+    "offline": "Der Dienst ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "savingsTransactionId": "Sparkonto-Transaktions-ID",
     "reviewRecovery": "Das Auszahlungsergebnis konnte nicht geprüft werden. Prüfen Sie den Transaktionsverlauf oder bitten Sie die Administration, diese Anfrage abzugleichen, bevor Sie neu beginnen. Das Verwerfen der gespeicherten Anfrage macht keine Auszahlung rückgängig.",
     "reviewAcknowledgement": "Ich habe den Transaktionsverlauf geprüft und diese Anfrage abgeglichen.",
     "discardRecovery": "Verwerfen und neu beginnen",

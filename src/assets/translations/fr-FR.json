@@ -8668,6 +8668,17 @@
     "refreshedInventory": "Stock source actualisé"
   },
   "withdrawal": {
+    "staffRequired": "Associez ce compte utilisateur à un membre actif du personnel dans la gestion des utilisateurs. Si vous n’y avez pas accès, demandez la modification à un administrateur.",
+    "officeRequired": "Pour les retraits, votre compte doit être rattaché à une agence autorisée. Demandez à un administrateur de vérifier cette affectation.",
+    "viewDrawer": "Voir la configuration de la caisse",
+    "historical": "Retrait antérieur",
+    "idHint": "Saisissez l’identifiant de retrait figurant sur la confirmation ou le reçu d’origine.",
+    "invalidId": "Saisissez un identifiant de retrait positif de 15 chiffres au maximum.",
+    "lookupUnavailable": "Le retrait n’a pas pu être récupéré. Réessayez.",
+    "notFound": "Aucun retrait terminé portant cet identifiant n’a été trouvé dans votre périmètre d’accès.",
+    "reconciliationRequired": "Rapprochez l’annulation d’origine avant de récupérer ou d’imprimer ce retrait.",
+    "offline": "Le service est inaccessible. Vérifiez votre connexion et réessayez.",
+    "savingsTransactionId": "Identifiant de transaction d’épargne",
     "reviewRecovery": "Le résultat du retrait n’a pas pu être validé. Consultez l’historique des transactions ou demandez à un administrateur de rapprocher cette demande avant de recommencer. Abandonner la demande enregistrée n’annule pas un retrait.",
     "reviewAcknowledgement": "J’ai consulté l’historique des transactions et rapproché cette demande.",
     "discardRecovery": "Abandonner et recommencer",

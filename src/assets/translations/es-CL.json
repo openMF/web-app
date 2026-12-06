@@ -8668,6 +8668,17 @@
     "refreshedInventory": "Inventario de origen actualizado"
   },
   "withdrawal": {
+    "staffRequired": "Vincula este usuario con un miembro activo del personal en Administración de usuarios. Si no tienes acceso, solicita el cambio a un administrador.",
+    "officeRequired": "Tu usuario necesita una sucursal autorizada para operar giros. Pide a un administrador que verifique la sucursal asignada.",
+    "viewDrawer": "Ver configuración de caja",
+    "historical": "Giro histórico",
+    "idHint": "Ingresa el ID de giro que figura en la confirmación o el comprobante original.",
+    "invalidId": "Ingresa un ID de giro positivo de hasta 15 dígitos.",
+    "lookupUnavailable": "No se pudo consultar el giro. Intenta nuevamente.",
+    "notFound": "No se encontró un giro completado con este ID en tu ámbito de acceso.",
+    "reconciliationRequired": "Concilia la reversa original antes de consultar o imprimir este giro.",
+    "offline": "No se pudo conectar con el servicio. Verifica tu conexión e intenta nuevamente.",
+    "savingsTransactionId": "ID de transacción de ahorro",
     "reviewRecovery": "No se pudo validar el resultado del retiro. Revise el historial de transacciones o solicite al administrador que concilie esta solicitud antes de volver a empezar. Descartar la solicitud guardada no revierte ningún retiro.",
     "reviewAcknowledgement": "He revisado el historial de transacciones y conciliado esta solicitud.",
     "discardRecovery": "Descartar y volver a empezar",

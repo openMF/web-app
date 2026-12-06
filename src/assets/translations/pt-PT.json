@@ -8668,6 +8668,17 @@
     "refreshedInventory": "Inventário de origem atualizado"
   },
   "withdrawal": {
+    "staffRequired": "Associe esta conta a um membro ativo do pessoal na Gestão de utilizadores. Se não tiver acesso, peça a alteração a um administrador.",
+    "officeRequired": "Para efetuar levantamentos, a conta tem de estar associada a um balcão autorizado. Peça a um administrador que confirme a atribuição.",
+    "viewDrawer": "Ver configuração da caixa",
+    "historical": "Levantamento anterior",
+    "idHint": "Introduza o ID do levantamento indicado na confirmação ou no recibo original.",
+    "invalidId": "Introduza um ID de levantamento positivo com até 15 dígitos.",
+    "lookupUnavailable": "Não foi possível consultar o levantamento. Tente novamente.",
+    "notFound": "Não foi encontrado um levantamento concluído com este ID no seu âmbito de acesso.",
+    "reconciliationRequired": "Reconcilie o estorno original antes de consultar ou imprimir este levantamento.",
+    "offline": "Não foi possível aceder ao serviço. Verifique a ligação e tente novamente.",
+    "savingsTransactionId": "ID da transação de poupança",
     "reviewRecovery": "Não foi possível validar o resultado do levantamento. Consulte o histórico de transações ou peça ao administrador que reconcilie este pedido antes de recomeçar. Descartar o pedido guardado não anula um levantamento.",
     "reviewAcknowledgement": "Consultei o histórico de transações e reconciliei este pedido.",
     "discardRecovery": "Descartar e recomeçar",

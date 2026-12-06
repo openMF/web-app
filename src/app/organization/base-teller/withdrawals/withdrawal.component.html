@@ -6,11 +6,19 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container withdrawals" [attr.aria-busy]="busy">
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container withdrawals">
   <mat-card class="withdrawal-card">
     <mat-card-content>
       <div class="workflow">
-        <header class="workflow-header">
+        <header class="workflow-header" [attr.aria-busy]="contextLoading">
           <div class="heading-group">
             <span class="header-icon" aria-hidden="true"><mat-icon>account_balance_wallet</mat-icon></span>
             <div>
@@ -28,7 +36,7 @@
             </div>
           }
         </header>
-        @if (busy) {
+        @if (busy || contextLoading) {
           <mat-progress-bar mode="indeterminate" [attr.aria-label]="'accountTransfer.loading' | translate" />
         }
         @if (error && (context || completed || preview || uncertain)) {
@@ -92,15 +100,26 @@
           <mifosx-withdrawal-summary [record]="record" />
           <div class="actions">
             @if (canReprint) {
-              <button mat-flat-button color="primary" class="primary-action" (click)="printReceipt()" [disabled]="busy">
+              <button
+                mat-flat-button
+                color="primary"
+                class="primary-action"
+                (click)="printReceipt()"
+                [disabled]="!!printing"
+              >
                 <mat-icon aria-hidden="true">print</mat-icon>{{ 'accountTransfer.print' | translate }}
               </button>
             }
-            <button mat-stroked-button (click)="continueWithCustomer()" [disabled]="busy">
+            <button mat-stroked-button (click)="continueWithCustomer()" [disabled]="busy || printing === 'new'">
               {{ 'withdrawal.continueCustomer' | translate }}
             </button>
-            <button mat-button (click)="reset()" [disabled]="busy">{{ 'withdrawal.new' | translate }}</button>
+            <button mat-button (click)="reset()" [disabled]="busy || printing === 'new'">
+              {{ 'withdrawal.new' | translate }}
+            </button>
           </div>
+          <ng-container
+            *ngTemplateOutlet="printStatus; context: { $implicit: receiptPrintError, loading: printing === 'new' }"
+          />
         } @else if (preview; as record) {
           <mifosx-teller-aml-screening
             [transaction]="amlTransaction"
@@ -131,23 +150,37 @@
             }
           </div>
         } @else if (!context) {
-          @if (!busy) {
-            <section class="setup-state" role="alert">
+          @if (!contextLoading) {
+            <section class="setup-state">
               <span class="setup-icon"
                 ><mat-icon aria-hidden="true">{{
-                  error === 'withdrawal.drawerRequired' ? 'point_of_sale' : 'lock_outline'
+                  contextError === 'withdrawal.drawerRequired' ? 'point_of_sale' : 'lock_outline'
                 }}</mat-icon></span
               >
               <h3>
                 {{
-                  (error === 'withdrawal.drawerRequired' ? 'withdrawal.drawerSetup' : 'withdrawal.setupRequired')
+                  (contextError === 'withdrawal.drawerRequired' ? 'withdrawal.drawerSetup' : 'withdrawal.setupRequired')
                     | translate
                 }}
               </h3>
-              <p>{{ error || 'withdrawal.unavailable' | translate }}</p>
-              <button mat-flat-button color="primary" class="primary-action" (click)="loadContext()" [disabled]="busy">
-                <mat-icon aria-hidden="true">refresh</mat-icon>{{ 'accountTransfer.retry' | translate }}
-              </button>
+              <p role="alert">{{ contextError || 'withdrawal.unavailable' | translate }}</p>
+              <div class="setup-actions">
+                @if (contextError === 'withdrawal.drawerRequired' && canReadCashAllocation) {
+                  <a mat-stroked-button routerLink="/organization/base-teller/cash-allocations">
+                    @if (canOpenDrawer) {
+                      {{ 'cashTellerTransfer.openDrawer' | translate }}
+                    } @else {
+                      {{ 'withdrawal.viewDrawer' | translate }}
+                    }
+                  </a>
+                }
+                @if (contextError === 'withdrawal.staffRequired' && canManageUser) {
+                  <a mat-stroked-button routerLink="/appusers">{{ 'labels.menus.Users' | translate }}</a>
+                }
+                <button mat-flat-button color="primary" class="primary-action" (click)="loadContext()">
+                  <mat-icon aria-hidden="true">refresh</mat-icon>{{ 'accountTransfer.retry' | translate }}
+                </button>
+              </div>
             </section>
           }
         } @else {
@@ -450,33 +483,72 @@
             </section>
           }
         }
-        @if (!uncertain) {
-          <footer class="workflow-footer">
-            <a mat-button routerLink="/organization/base-teller"
-              ><mat-icon aria-hidden="true">arrow_back</mat-icon>{{ 'accountTransfer.backToTeller' | translate }}</a
+        <footer class="workflow-footer">
+          <a mat-button routerLink="/organization/base-teller"
+            ><mat-icon aria-hidden="true">arrow_back</mat-icon>{{ 'accountTransfer.backToTeller' | translate }}</a
+          >
+          <mat-expansion-panel
+            class="receipt-lookup"
+            [expanded]="receiptLookupOpen"
+            [class.receipt-loaded]="!!historicalRecord"
+            (opened)="receiptLookupOpen = true"
+            (closed)="receiptLookupOpen = false"
+          >
+            <mat-expansion-panel-header [attr.aria-label]="'accountTransfer.reprint' | translate">
+              <mat-panel-title>
+                <mat-icon aria-hidden="true">receipt_long</mat-icon>{{ 'accountTransfer.reprint' | translate }}
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+            <p id="withdrawal-id-hint">{{ 'withdrawal.idHint' | translate }}</p>
+            <form
+              class="receipt-lookup-form"
+              (submit)="$event.preventDefault(); retrieve()"
+              [attr.aria-busy]="receiptLookupLoading"
             >
-            <mat-expansion-panel
-              class="receipt-lookup"
-              [expanded]="receiptLookupOpen"
-              (opened)="receiptLookupOpen = true"
-              (closed)="receiptLookupOpen = false"
-              ><mat-expansion-panel-header
-                ><mat-panel-title
-                  ><mat-icon aria-hidden="true">receipt_long</mat-icon
-                  >{{ 'accountTransfer.reprint' | translate }}</mat-panel-title
-                ></mat-expansion-panel-header
-              >
-              <div class="receipt-lookup-form">
-                <mat-form-field appearance="outline" subscriptSizing="dynamic"
-                  ><mat-label>{{ 'withdrawal.recordId' | translate }}</mat-label
-                  ><input matInput [formControl]="receiptId" inputmode="numeric" /></mat-form-field
-                ><button mat-stroked-button (click)="retrieve()" [disabled]="busy || receiptId.invalid">
-                  {{ 'withdrawal.retrieve' | translate }}
-                </button>
-              </div></mat-expansion-panel
-            >
-          </footer>
-        }
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'withdrawal.recordId' | translate }}</mat-label>
+                <input matInput [formControl]="receiptId" inputmode="numeric" aria-describedby="withdrawal-id-hint" />
+                <mat-error>{{ 'withdrawal.invalidId' | translate }}</mat-error>
+              </mat-form-field>
+              <button mat-stroked-button type="submit" [disabled]="receiptLookupLoading">
+                {{ 'withdrawal.retrieve' | translate }}
+              </button>
+            </form>
+            @if (receiptLookupLoading) {
+              <mat-progress-bar mode="indeterminate" [attr.aria-label]="'accountTransfer.loading' | translate" />
+            }
+            @if (receiptLookupError) {
+              <p class="notice error" role="alert">{{ receiptLookupError | translate }}</p>
+            }
+            @if (historicalRecord; as record) {
+              <div class="section-heading" aria-live="polite">
+                <h3>{{ 'withdrawal.historical' | translate }}</h3>
+              </div>
+              <mifosx-withdrawal-summary [record]="record" />
+              @if (canReprint) {
+                <div class="actions">
+                  <button mat-flat-button color="primary" (click)="printReceipt(true)" [disabled]="!!printing">
+                    <mat-icon aria-hidden="true">print</mat-icon>{{ 'accountTransfer.print' | translate }}
+                  </button>
+                </div>
+              }
+              <ng-container
+                *ngTemplateOutlet="
+                  printStatus;
+                  context: { $implicit: historicalPrintError, loading: printing === 'historical' }
+                "
+              />
+            }
+          </mat-expansion-panel>
+        </footer>
+        <ng-template #printStatus let-error let-loading="loading">
+          @if (loading) {
+            <mat-progress-bar mode="indeterminate" [attr.aria-label]="'accountTransfer.loading' | translate" />
+          }
+          @if (error) {
+            <p class="notice error" role="alert">{{ error | translate }}</p>
+          }
+        </ng-template>
       </div>
       @if (printedReceipt; as record) {
         <div class="receipt">

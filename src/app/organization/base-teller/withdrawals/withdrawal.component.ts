@@ -6,6 +6,14 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
 import { ChangeDetectorRef, Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { AbstractControl, FormArray, FormBuilder, FormControl, ValidationErrors, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -15,7 +23,7 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { WithdrawalMoneyPipe } from './withdrawal-money.pipe';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { Observable, Subject, finalize, forkJoin, of, takeUntil } from 'rxjs';
+import { Observable, Subject, finalize, fromEvent, takeUntil } from 'rxjs';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { fromUnits, toUnits } from '../cash-exchange/cash-exchange.models';
@@ -27,8 +35,10 @@ import {
   WithdrawalDenomination,
   WithdrawalRecord,
   WithdrawalRequest,
-  validWithdrawalAmount
+  validWithdrawalAmount,
+  isCompletedWithdrawal
 } from './withdrawal.models';
+import { environment } from 'environments/environment';
 import { withdrawalError } from './withdrawal-error';
 import { WithdrawalSummaryComponent } from './withdrawal-summary.component';
 import { TELLER_AML_POSTING_AVAILABLE } from '../aml/teller-aml-posting';
@@ -87,6 +97,14 @@ export class WithdrawalComponent implements OnInit, OnDestroy {
   receiptLookupOpen = false;
   busy = false;
   error = '';
+  contextError = '';
+  contextLoading = false;
+  historicalRecord: WithdrawalRecord | null = null;
+  receiptLookupError = '';
+  receiptLookupLoading = false;
+  receiptPrintError = '';
+  historicalPrintError = '';
+  printing: 'new' | 'historical' | null = null;
   uncertain = false;
   searched = false;
   accountsLoaded = false;
@@ -146,8 +164,19 @@ export class WithdrawalComponent implements OnInit, OnDestroy {
     this.recoveryIdentity = fb.nonNullable.control('', Validators.required);
     this.recoveryReviewed = fb.nonNullable.control(false);
     this.form.valueChanges.pipe(takeUntil(this.destroyed)).subscribe(() => this.invalidate());
+    this.receiptId.valueChanges.pipe(takeUntil(this.destroyed)).subscribe(() => {
+      this.historicalRecord = null;
+      this.receiptLookupError = '';
+      this.historicalPrintError = '';
+    });
   }
   ngOnInit() {
+    fromEvent(window, 'afterprint')
+      .pipe(takeUntil(this.destroyed))
+      .subscribe(() => {
+        this.printedReceipt = null;
+        this.cdr.markForCheck();
+      });
     try {
       const pending = this.api.pending;
       this.uncertain = !!pending;
@@ -172,9 +201,29 @@ export class WithdrawalComponent implements OnInit, OnDestroy {
       this.context.permissions.includes('WITHDRAWAL_SAVINGSACCOUNT')
     );
   }
-  get canReprint() {
+  private hasPermission(permission: string) {
     const permissions = this.auth.getCredentials()?.permissions ?? [];
-    return permissions.includes('ALL_FUNCTIONS') || permissions.includes('REPRINT_BASE_TELLER_WITHDRAWAL');
+    return (
+      permissions.includes('ALL_FUNCTIONS') ||
+      (permission.startsWith('READ_') && permissions.includes('ALL_FUNCTIONS_READ')) ||
+      permissions.includes(permission)
+    );
+  }
+  get canReprint() {
+    return (
+      this.hasPermission('REPRINT_BASE_TELLER_WITHDRAWAL') &&
+      this.hasPermission('READ_CLIENT') &&
+      this.hasPermission('READ_SAVINGSACCOUNT')
+    );
+  }
+  get canReadCashAllocation() {
+    return this.hasPermission('READ_BASE_TELLER_CASH_ALLOCATION');
+  }
+  get canOpenDrawer() {
+    return this.canReadCashAllocation && this.hasPermission('CREATE_BASE_TELLER_CASH_ALLOCATION');
+  }
+  get canManageUser() {
+    return !environment.OIDC.oidcServerEnabled && this.hasPermission('READ_USER') && this.hasPermission('UPDATE_USER');
   }
   get step() {
     return this.completed
@@ -224,15 +273,35 @@ export class WithdrawalComponent implements OnInit, OnDestroy {
         }
       });
   }
-  loadContext() {
-    if (this.busy) return;
+  loadContext(retained: WithdrawalCustomer | null = null) {
+    if (this.contextLoading || this.busy) return;
     this.context = null;
-    this.request(
-      forkJoin({ context: this.api.context(), banks: this.api.banks(), types: this.api.checkTypes() }),
-      (result) => {
-        this.context = result.context;
-      }
-    );
+    this.contextError = '';
+    this.contextLoading = true;
+    this.api
+      .context()
+      .pipe(
+        takeUntil(this.destroyed),
+        finalize(() => {
+          this.contextLoading = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: (context) => {
+          this.context = context;
+          if (retained) {
+            this.customer = retained;
+            this.request(this.api.accounts(retained.clientId), (accounts) => {
+              this.accounts = accounts;
+              this.accountsLoaded = true;
+            });
+          }
+        },
+        error: (error) => {
+          this.contextError = withdrawalError(error);
+        }
+      });
   }
   searchCustomers(offset = 0) {
     if (this.busy || this.search.invalid || this.uncertain) return;
@@ -489,7 +558,7 @@ export class WithdrawalComponent implements OnInit, OnDestroy {
     const retained = sameCustomer ? (this.customer ?? this.completed?.customer ?? null) : null;
     this.clearDetails();
     this.completed = null;
-    this.printedReceipt = null;
+    this.receiptPrintError = '';
     this.customer = null;
     this.accounts = [];
     this.accountsLoaded = false;
@@ -497,34 +566,10 @@ export class WithdrawalComponent implements OnInit, OnDestroy {
     this.totalCustomers = 0;
     this.searched = false;
     this.search.reset();
-    this.receiptId.reset();
     this.recoveryIdentity.reset();
     this.recoveryReviewed.reset();
-    this.setBusy(true);
-    this.context = null;
     this.error = '';
-    forkJoin({
-      context: this.api.context(),
-      accounts: retained ? this.api.accounts(retained.clientId) : of([] as WithdrawalAccount[])
-    })
-      .pipe(
-        takeUntil(this.destroyed),
-        finalize(() => {
-          this.setBusy(false);
-          this.cdr.markForCheck();
-        })
-      )
-      .subscribe({
-        next: (result) => {
-          this.context = result.context;
-          this.customer = retained;
-          this.accounts = result.accounts;
-          this.accountsLoaded = !!retained;
-        },
-        error: (e) => {
-          this.error = withdrawalError(e);
-        }
-      });
+    this.loadContext(retained);
   }
 
   continueWithCustomer() {
@@ -538,26 +583,74 @@ export class WithdrawalComponent implements OnInit, OnDestroy {
       });
   }
   retrieve() {
-    if (this.busy || this.uncertain || this.receiptId.invalid) return;
+    this.receiptId.markAsTouched();
+    if (this.receiptLookupLoading || this.receiptId.invalid) return;
     const id = Number(this.receiptId.value);
-    this.request(this.api.retrieve(id), (record) => {
-      if (record?.id !== id || record.status !== 'COMPLETED' || !(Number(record.savingsTransactionId) > 0)) {
-        this.error = 'tellerAml.withdrawalUnverified';
-        return;
-      }
-      this.clearDetails();
-      this.customer = null;
-      this.completed = record;
-      this.printedReceipt = null;
-    });
+    this.historicalRecord = null;
+    this.receiptLookupError = '';
+    this.historicalPrintError = '';
+    this.receiptLookupLoading = true;
+    this.api
+      .retrieve(id)
+      .pipe(
+        takeUntil(this.receiptId.valueChanges),
+        takeUntil(this.destroyed),
+        finalize(() => {
+          this.receiptLookupLoading = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: (record) => {
+          if (isCompletedWithdrawal(record, id)) {
+            this.historicalRecord = record;
+          } else {
+            this.receiptLookupError = 'tellerAml.withdrawalUnverified';
+          }
+        },
+        error: (error) => {
+          this.receiptLookupError = withdrawalError(error, 'lookup');
+        }
+      });
   }
-  printReceipt() {
-    if (this.busy || !this.completed?.id || !this.canReprint) return;
+  printReceipt(historical = false) {
+    const record = historical ? this.historicalRecord : this.completed;
+    const id = record?.id;
+    if (!id || this.printing || !this.canReprint) return;
+    const errorField = historical ? 'historicalPrintError' : 'receiptPrintError';
+    this[errorField] = '';
     this.printedReceipt = null;
-    this.request(this.api.receipt(this.completed.id), (receipt) => {
-      this.printedReceipt = receipt;
-      this.cdr.detectChanges();
-      window.print();
-    });
+    this.printing = historical ? 'historical' : 'new';
+    const receipt = this.api.receipt(id);
+    const request = historical ? receipt.pipe(takeUntil(this.receiptId.valueChanges)) : receipt;
+    request
+      .pipe(
+        takeUntil(this.destroyed),
+        finalize(() => {
+          this.printing = null;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: (receipt) => {
+          if ((historical ? this.historicalRecord : this.completed) !== record) return;
+          if (
+            !isCompletedWithdrawal(receipt, id) ||
+            receipt.savingsTransactionId !== record.savingsTransactionId ||
+            receipt.reference !== record.reference
+          ) {
+            this[errorField] = 'transactionHistory.errors.receiptInvalid';
+            return;
+          }
+          this.printedReceipt = receipt;
+          this.cdr.detectChanges();
+          window.print();
+        },
+        error: (error) => {
+          if ((historical ? this.historicalRecord : this.completed) === record) {
+            this[errorField] = withdrawalError(error, 'print');
+          }
+        }
+      });
   }
 }
