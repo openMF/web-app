@@ -23,14 +23,22 @@
   <mifosx-transfer-account-details [account]="r.destination" />
 }
 @if (preview; as p) {
-  <h3>{{ 'accountTransfer.outflows' | translate }}</h3>
-  @for (flow of p.outflowsByCurrency | keyvalue; track flow.key) {
-    <p>{{ flow.key }} {{ flow.value }}</p>
-  }
-  <h3>{{ 'accountTransfer.inflows' | translate }}</h3>
-  @for (flow of p.inflowsByCurrency | keyvalue; track flow.key) {
-    <p>{{ flow.key }} {{ flow.value }}</p>
-  }
+  <div class="flows">
+    <table mat-table [dataSource]="flows">
+      <ng-container matColumnDef="concept">
+        <th mat-header-cell *matHeaderCellDef>{{ 'accountTransfer.concept' | translate }}</th>
+        <td mat-cell *matCellDef="let flow">{{ flow.label | translate }}</td>
+      </ng-container>
+      @for (code of codes; track code) {
+        <ng-container [matColumnDef]="code">
+          <th mat-header-cell *matHeaderCellDef>{{ code | currencyName }}</th>
+          <td mat-cell *matCellDef="let flow">{{ code }} {{ flow.amounts[code] ?? 0 }}</td>
+        </ng-container>
+      }
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let flow; columns: columns"></tr>
+    </table>
+  </div>
   <p>{{ (p.balanced ? 'accountTransfer.balanced' : 'accountTransfer.unbalanced') | translate }}</p>
   <p>{{ 'accountTransfer.fee' | translate }}: {{ p.source.currencyCode }} {{ p.withdrawalFee }}</p>
   @if (p.warnings.length) {

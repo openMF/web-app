@@ -22,6 +22,9 @@ import {
   TransferRequest
 } from './account-transfer.models';
 import { transferError } from './account-transfer-error';
+import { TransferSummaryComponent } from './transfer-summary.component';
+import { TranslateModule } from '@ngx-translate/core';
+import { SettingsService } from 'app/settings/settings.service';
 
 const client: TransferClient = {
   clientId: 7,
@@ -365,6 +368,177 @@ describe('WEB-1261 transfer workflow', () => {
     expect(c.error).toBe('accountTransfer.unavailable');
     print.mockRestore();
     jest.useRealTimers();
+  });
+});
+describe('WEB-1507 currency visibility', () => {
+  const mxn = { ...source, currencyCode: 'MXN' };
+  const mxnOwn = { ...own, currencyCode: 'MXN' };
+  const usd = { ...source, accountId: 3, accountNo: 'S3', currencyCode: 'USD', withdrawableBalance: '8500.00' };
+  const usdOwn = { ...usd, accountId: 4, accountNo: 'S4' };
+  function chooseSource(c: AccountTransfersComponent, account: TransferAccount) {
+    c.form.controls.source.setValue(c.accountKey(account));
+    c.changeSource();
+  }
+  function start(sources: TransferAccount[]) {
+    const ctx = setup();
+    ctx.api.sources.mockReturnValue(of(sources));
+    ctx.component.selectClient(client);
+    ctx.component.form.controls.operation.setValue('BETWEEN_MY_ACCOUNTS');
+    ctx.component.changeOperation();
+    return ctx;
+  }
+  it('lists every backend-eligible source and reloads destinations when the source currency changes', () => {
+    const { component: c, api } = start([
+      mxn,
+      usd,
+      { ...usd, accountId: 9, canDebit: false }
+    ]);
+    expect(c.sources).toEqual([
+      mxn,
+      usd
+    ]);
+    api.destinations.mockReturnValue(of([mxnOwn]));
+    chooseSource(c, mxn);
+    c.form.controls.target.setValue(c.accountKey(mxnOwn));
+    c.selectTarget();
+    c.form.controls.amount.setValue('98.00');
+    c.showPreview();
+    expect(c.preview).not.toBeNull();
+    api.destinations.mockReturnValue(of([usdOwn]));
+    chooseSource(c, usd);
+    expect(api.destinations).toHaveBeenLastCalledWith(7, 3, 'BETWEEN_MY_ACCOUNTS', undefined);
+    expect(c.target).toBeNull();
+    expect(c.form.controls.target.value).toBe('');
+    expect(c.preview).toBeNull();
+    expect(c.targets).toEqual([usdOwn]);
+    c.form.controls.amount.setValue('25.505');
+    expect(c.form.controls.amount.valid).toBe(false);
+    c.form.controls.amount.setValue('25.50');
+    expect(c.form.controls.amount.valid).toBe(true);
+  });
+  it('ignores a late destination response for the previous source currency', () => {
+    const { component: c, api } = start([
+      mxn,
+      usd
+    ]);
+    const late = new Subject<TransferAccount[]>();
+    api.destinations.mockReturnValue(late);
+    chooseSource(c, mxn);
+    api.destinations.mockReturnValue(of([usdOwn]));
+    chooseSource(c, usd);
+    late.next([mxnOwn]);
+    expect(late.observed).toBe(false);
+    expect(c.source).toEqual(usd);
+    expect(c.targets).toEqual([usdOwn]);
+  });
+  it('reports empty lists only after a successful read', () => {
+    const { component: c, api } = start([]);
+    expect(c.sourcesLoaded).toBe(true);
+    expect(c.sources).toEqual([]);
+    api.sources.mockReturnValue(throwError(() => ({ status: 503 })));
+    c.selectClient(client);
+    expect(c.sourcesLoaded).toBe(false);
+    expect(c.error).toBe('accountTransfer.unavailable');
+    api.sources.mockReturnValue(of([usd]));
+    c.selectClient(client);
+    c.form.controls.operation.setValue('BETWEEN_MY_ACCOUNTS');
+    c.changeOperation();
+    api.destinations.mockReturnValue(of([]));
+    chooseSource(c, usd);
+    expect(c.targetsLoaded).toBe(true);
+    expect(c.targets).toEqual([]);
+    api.destinations.mockReturnValue(throwError(() => ({ status: 403 })));
+    chooseSource(c, usd);
+    expect(c.targetsLoaded).toBe(false);
+    expect(c.error).toBe('accountTransfer.forbidden');
+    api.destinations.mockReturnValue(of([usdOwn]));
+    c.loadTargets();
+    expect(c.targetsLoaded).toBe(true);
+    expect(c.targets).toEqual([usdOwn]);
+  });
+  it('resolves a third-party USD account and posts the exact USD amount', () => {
+    const usdThird = { ...usdOwn, accountId: 5, accountNo: 'T5', owner: beneficiary };
+    const { component: c, api } = start([usd]);
+    c.form.controls.operation.setValue('TO_THIRD_PARTY');
+    c.changeOperation();
+    chooseSource(c, usd);
+    api.lookup.mockReturnValue(of(usdThird));
+    c.lookup.setValue('T5');
+    c.lookupAccount();
+    expect(api.lookup).toHaveBeenCalledWith('T5', 7, 3, 'TO_THIRD_PARTY');
+    expect(c.target).toEqual(usdThird);
+    expect(c.beneficiary).toEqual(beneficiary);
+    const usdPreview = {
+      ...preview,
+      source: usd,
+      destination: usdThird,
+      amount: '9999999999999.99',
+      outflowsByCurrency: { USD: '9999999999999.99' },
+      inflowsByCurrency: { USD: '9999999999999.99' }
+    };
+    api.preview.mockReturnValue(of(usdPreview));
+    c.form.controls.amount.setValue('9999999999999.99');
+    c.showPreview();
+    c.confirm();
+    expect(api.create.mock.calls[0][0]).toMatchObject({
+      sourceAccountId: 3,
+      targetAccountId: 5,
+      amount: '9999999999999.99'
+    });
+    expect(c.receipt).toBe(receipt);
+  });
+});
+describe('transfer summary currencies', () => {
+  function render(value: TransferPreview, currencies: string[]) {
+    TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [{ provide: SettingsService, useValue: { language: { code: 'en-US' } } }]
+    });
+    const fixture = TestBed.createComponent(TransferSummaryComponent);
+    fixture.componentRef.setInput('preview', value);
+    fixture.componentRef.setInput('currencies', currencies);
+    fixture.detectChanges();
+    const text = (selector: string) =>
+      Array.from(fixture.nativeElement.querySelectorAll(selector) as NodeListOf<HTMLElement>).map((e) =>
+        e.textContent!.trim()
+      );
+    return { headers: text('th'), cells: text('td') };
+  }
+  it('shows every context currency, including a USD column with no movement', () => {
+    const mxnPreview = { ...preview, outflowsByCurrency: { MXN: '98.00' }, inflowsByCurrency: { MXN: '98.00' } };
+    const { headers, cells } = render(mxnPreview, [
+      'MXN',
+      'USD'
+    ]);
+    expect(headers).toEqual([
+      'accountTransfer.concept',
+      'Mexican Peso',
+      'US Dollar'
+    ]);
+    expect(cells).toEqual([
+      'accountTransfer.outflows',
+      'MXN 98.00',
+      'USD 0',
+      'accountTransfer.inflows',
+      'MXN 98.00',
+      'USD 0'
+    ]);
+  });
+  it('keeps backend flow currencies that the context does not list, with exact amounts', () => {
+    const { headers, cells } = render(preview, ['XYZ']);
+    expect(headers).toEqual([
+      'accountTransfer.concept',
+      'XYZ',
+      'ABC'
+    ]);
+    expect(cells).toEqual([
+      'accountTransfer.outflows',
+      'XYZ 0',
+      'ABC 10.00',
+      'accountTransfer.inflows',
+      'XYZ 0',
+      'ABC 10.00'
+    ]);
   });
 });
 describe('ordering and beneficiary client search', () => {
