@@ -8674,6 +8674,17 @@
     "refreshedInventory": "Obnovený stav zdrojové pokladny"
   },
   "withdrawal": {
+    "staffRequired": "V části Správa uživatelů propojte tento účet s aktivním pracovníkem. Pokud nemáte přístup, požádejte správce.",
+    "officeRequired": "Pro výběry musí být účet přiřazen k oprávněné pobočce. Požádejte správce o ověření přiřazení.",
+    "viewDrawer": "Zobrazit nastavení pokladny",
+    "historical": "Dřívější výběr",
+    "idHint": "Zadejte ID výběru z původního potvrzení nebo dokladu.",
+    "invalidId": "Zadejte kladné ID výběru o délce nejvýše 15 číslic.",
+    "lookupUnavailable": "Výběr se nepodařilo načíst. Zkuste to znovu.",
+    "notFound": "Ve vašem rozsahu oprávnění nebyl nalezen dokončený výběr s tímto ID.",
+    "reconciliationRequired": "Před načtením nebo tiskem výběru odsouhlaste původní storno.",
+    "offline": "Ke službě se nelze připojit. Zkontrolujte připojení a zkuste to znovu.",
+    "savingsTransactionId": "ID transakce na spořicím účtu",
     "reviewRecovery": "Výsledek výběru nelze ověřit. Před novým pokusem zkontrolujte historii transakcí nebo požádejte správce o odsouhlasení tohoto požadavku. Zahození uloženého požadavku nezruší výběr.",
     "reviewAcknowledgement": "Zkontroloval jsem historii transakcí a odsouhlasil tento požadavek.",
     "discardRecovery": "Zahodit a začít znovu",

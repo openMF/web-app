@@ -8672,6 +8672,17 @@
     "refreshedInventory": "Atsvaidzināts nosūtītāja atlikums"
   },
   "withdrawal": {
+    "staffRequired": "Lietotāju pārvaldībā saistiet šo kontu ar aktīvu darbinieku. Ja piekļuves nav, lūdziet administratoram veikt izmaiņas.",
+    "officeRequired": "Lai veiktu izmaksas, kontam jābūt piesaistītam pilnvarotai filiālei. Lūdziet administratoram pārbaudīt piesaisti.",
+    "viewDrawer": "Skatīt kases konfigurāciju",
+    "historical": "Iepriekšēja izmaksa",
+    "idHint": "Ievadiet izmaksas ID no sākotnējā apstiprinājuma vai kvīts.",
+    "invalidId": "Ievadiet pozitīvu izmaksas ID ar ne vairāk kā 15 cipariem.",
+    "lookupUnavailable": "Izmaksu neizdevās izgūt. Mēģiniet vēlreiz.",
+    "notFound": "Jūsu piekļuves tvērumā netika atrasta pabeigta izmaksa ar šo ID.",
+    "reconciliationRequired": "Pirms izmaksas izgūšanas vai drukāšanas saskaņojiet sākotnējo atcelšanas darījumu.",
+    "offline": "Neizdevās izveidot savienojumu ar pakalpojumu. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
+    "savingsTransactionId": "Krājkonta darījuma ID",
     "reviewRecovery": "Izmaksas rezultātu nevarēja pārbaudīt. Pirms sākat no jauna, pārbaudiet darījumu vēsturi vai lūdziet administratoram saskaņot šo pieprasījumu. Saglabātā pieprasījuma atmešana neatceļ izmaksu.",
     "reviewAcknowledgement": "Esmu pārbaudījis darījumu vēsturi un saskaņojis šo pieprasījumu.",
     "discardRecovery": "Atmest un sākt no jauna",

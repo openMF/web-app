@@ -154,12 +154,12 @@ describe('WEB-1263 withdrawal workflow', () => {
   let component: WithdrawalComponent;
   let api: any;
   let dialog: any;
+  let permissions: string[];
   beforeEach(() => {
+    permissions = ['ALL_FUNCTIONS'];
     api = {
       pending: null,
       context: jest.fn(() => of(context)),
-      banks: jest.fn(() => of([])),
-      checkTypes: jest.fn(() => of([])),
       customers: jest.fn(() => of({ pageItems: [customer], totalFilteredRecords: 11 })),
       accounts: jest.fn(() => of([account])),
       account: jest.fn(() => of(account)),
@@ -177,7 +177,7 @@ describe('WEB-1263 withdrawal workflow', () => {
         { provide: WithdrawalService, useValue: api },
         { provide: MatDialog, useValue: dialog },
         { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn(), detectChanges: jest.fn() } },
-        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } }
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } }
       ] });
     component = TestBed.runInInjectionContext(() => new WithdrawalComponent());
     component.ngOnInit();
@@ -197,9 +197,8 @@ describe('WEB-1263 withdrawal workflow', () => {
     component.quantities.at(0).setValue(1);
     component.quantities.at(1).setValue(1);
   }
-  it('loads real capability and catalogs without enabling unsupported checks', () => {
-    expect(api.banks).toHaveBeenCalled();
-    expect(api.checkTypes).toHaveBeenCalled();
+  it('loads context capabilities without enabling unsupported checks', () => {
+    expect(api.context).toHaveBeenCalledTimes(1);
     expect(component.context?.supportedMethods).toEqual(['CASH']);
   });
   it('searches by name and paginates with the exact contract', () => {
@@ -529,24 +528,208 @@ describe('WEB-1263 withdrawal workflow', () => {
     expect(component.account).toBeNull();
     expect(component.search.controls.value.value).toBe('');
   });
-  it('retrieves historical records and retrieves backend receipt before printing', () => {
-    const print = jest.spyOn(window, 'print').mockImplementation(() => undefined);
+  function reject(code?: string, status = 403) {
+    return throwError(() => ({
+      status,
+      error: code
+        ? JSON.stringify({
+            errors: [{ userMessageGlobalisationCode: 'error.msg.base.teller.withdrawal.' + code }]
+          })
+        : undefined
+    }));
+  }
+
+  it.each([
+    [
+      'source.forbidden',
+      'withdrawal.staffRequired'
+    ],
+    [
+      'source.assignment',
+      'withdrawal.drawerRequired'
+    ],
+    [
+      'office.forbidden',
+      'withdrawal.officeRequired'
+    ]
+  ])('gives context-specific guidance for %s', (code, key) => {
+    api.context.mockReturnValueOnce(reject(code));
+    component.loadContext();
+    expect(component.contextError).toBe(key);
+  });
+
+  it.each([
+    [
+      [
+        'READ_BASE_TELLER_CASH_ALLOCATION',
+        'CREATE_BASE_TELLER_CASH_ALLOCATION'
+      ],
+      true,
+      true
+    ],
+    [
+      ['ALL_FUNCTIONS_READ'],
+      true,
+      false
+    ],
+    [
+      ['CREATE_BASE_TELLER_CASH_ALLOCATION'],
+      false,
+      false
+    ],
+    [
+      [],
+      false,
+      false
+    ]
+  ])('applies allocation read and create permissions for %j', (granted, read, open) => {
+    permissions = granted;
+    expect(component.canReadCashAllocation).toBe(read);
+    expect(component.canOpenDrawer).toBe(open);
+  });
+
+  it('requires read and update permission for user management', () => {
+    permissions = ['READ_USER'];
+    expect(component.canManageUser).toBe(false);
+    permissions.push('UPDATE_USER');
+    expect(component.canManageUser).toBe(true);
+  });
+
+  it('keeps a failed historical lookup independent of drawer readiness and context retry', () => {
+    api.context.mockReturnValueOnce(reject('source.assignment'));
+    component.loadContext();
+    api.retrieve.mockReturnValueOnce(reject());
     component.receiptId.setValue('67');
     component.retrieve();
-    component.printReceipt();
-    expect(api.retrieve).toHaveBeenCalledWith(67);
-    expect(api.receipt).toHaveBeenCalledWith(67);
-    expect(component.printedReceipt).toEqual(completed);
-    expect(print).toHaveBeenCalled();
-    print.mockRestore();
+    expect(component.contextError).toBe('withdrawal.drawerRequired');
+    expect(component.receiptLookupError).toBe('withdrawal.forbidden');
+    component.loadContext();
+    expect(component.context).toBe(context);
+    expect(component.contextError).toBe('');
+    expect(component.receiptLookupError).toBe('withdrawal.forbidden');
+    expect(api.retrieve).toHaveBeenCalledTimes(1);
   });
-  it('shows a drawer setup message for backend source-assignment errors, including HTTP 403', () => {
-    expect(
-      withdrawalError({
-        status: 403,
-        error: { errors: [{ userMessageGlobalisationCode: 'error.msg.base.teller.withdrawal.source.assignment' }] }
-      })
-    ).toBe('withdrawal.drawerRequired');
+
+  it('can retrieve historical records while context is loading and leave financial recovery intact', () => {
+    const response = new Subject<typeof context>();
+    api.context.mockReturnValueOnce(response);
+    component.uncertain = true;
+    component.error = 'withdrawal.recoveryUnavailable';
+    component.loadContext();
+    component.loadContext();
+    component.receiptId.setValue('67');
+    component.retrieve();
+    expect(api.context).toHaveBeenCalledTimes(2);
+    expect(component.contextLoading).toBe(true);
+    expect(component.historicalRecord).toEqual(completed);
+    expect(component.completed).toBeNull();
+    expect(component.uncertain).toBe(true);
+    expect(component.error).toBe('withdrawal.recoveryUnavailable');
+    expect(api.clearPending).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    '',
+    '0',
+    '01',
+    '-1',
+    '1.1',
+    '1e3',
+    ' 1',
+    '1234567890123456'
+  ])('rejects invalid ID %j', (id) => {
+    component.receiptId.setValue(id);
+    component.retrieve();
+    expect(component.receiptId.touched).toBe(true);
+    expect(api.retrieve).not.toHaveBeenCalled();
+  });
+
+  it('ignores stale historical responses and blocks duplicate lookup requests', () => {
+    const response = new Subject<WithdrawalRecord>();
+    api.retrieve.mockReturnValueOnce(response).mockReturnValueOnce(of({ ...completed, id: 45 }));
+    component.receiptId.setValue('67');
+    component.retrieve();
+    component.retrieve();
+    expect(api.retrieve).toHaveBeenCalledTimes(1);
+    component.receiptId.setValue('45');
+    component.retrieve();
+    response.next(completed);
+    expect(component.historicalRecord?.id).toBe(45);
+  });
+
+  it.each([
+    { id: 999 },
+    { status: 'PREVIEW' },
+    { savingsTransactionId: 0 },
+    { denominations: [] }
+  ])('rejects an unexpected historical response %j and clears stale results', (change) => {
+    component.receiptId.setValue('67');
+    component.retrieve();
+    api.retrieve.mockReturnValueOnce(of({ ...completed, ...change }));
+    component.retrieve();
+    expect(component.historicalRecord).toBeNull();
+    expect(component.receiptLookupError).toBe('tellerAml.withdrawalUnverified');
+  });
+
+  it('retrieves a historical record without a drawer and prints only the authorized backend receipt', () => {
+    api.context.mockReturnValueOnce(reject('source.assignment'));
+    component.loadContext();
+    component.receiptId.setValue('67');
+    component.retrieve();
+    const print = jest.spyOn(window, 'print').mockImplementation(() => {
+      expect(component.printedReceipt).toEqual(completed);
+    });
+    try {
+      component.printReceipt(true);
+      expect(api.retrieve).toHaveBeenCalledWith(67);
+      expect(api.receipt).toHaveBeenCalledWith(67);
+      expect(print).toHaveBeenCalledTimes(1);
+      window.dispatchEvent(new Event('afterprint'));
+      expect(component.printedReceipt).toBeNull();
+      expect(component.contextError).toBe('withdrawal.drawerRequired');
+    } finally {
+      print.mockRestore();
+    }
+  });
+
+  it('shows authorized history without permitting read-only users to print', () => {
+    permissions = [
+      'ALL_FUNCTIONS_READ',
+      'READ_BASE_TELLER_WITHDRAWAL'
+    ];
+    component.receiptId.setValue('67');
+    component.retrieve();
+    component.printReceipt(true);
+    expect(component.historicalRecord).toEqual(completed);
+    expect(api.receipt).not.toHaveBeenCalled();
+  });
+
+  it('keeps print failures local and never prints stale or unverified receipts', () => {
+    const print = jest.spyOn(window, 'print').mockImplementation(() => undefined);
+    try {
+      component.receiptId.setValue('67');
+      component.retrieve();
+      api.receipt.mockReturnValueOnce(reject());
+      component.printReceipt(true);
+      expect(component.historicalPrintError).toBe('transactionHistory.errors.receiptForbidden');
+      api.receipt.mockReturnValueOnce(of({ ...completed, savingsTransactionId: 99 }));
+      component.printReceipt(true);
+      expect(component.historicalPrintError).toBe('transactionHistory.errors.receiptInvalid');
+      const delayed = new Subject<WithdrawalRecord>();
+      api.receipt.mockReturnValueOnce(delayed);
+      component.printReceipt(true);
+      component.printReceipt(true);
+      expect(api.receipt).toHaveBeenCalledTimes(3);
+      component.receiptId.setValue('68');
+      delayed.next(completed);
+      expect(component.historicalRecord).toBeNull();
+      expect(component.printedReceipt).toBeNull();
+      expect(component.context).toBe(context);
+      expect(api.context).toHaveBeenCalledTimes(1);
+      expect(print).not.toHaveBeenCalled();
+    } finally {
+      print.mockRestore();
+    }
   });
 
   it('maps safe translated errors without exposing backend messages', () => {
@@ -564,6 +747,30 @@ describe('WEB-1263 withdrawal workflow', () => {
       })
     ).toBe('withdrawal.insufficientCash');
     expect(withdrawalError({ status: 500, error: 'stack trace' })).toBe('withdrawal.unavailable');
+    expect(
+      withdrawalError({
+        status: 403,
+        error: { errors: [{ userMessageGlobalisationCode: 'error.msg.base.teller.cash.transfer.source.assignment' }] }
+      })
+    ).toBe('withdrawal.forbidden');
+    expect(
+      withdrawalError(
+        {
+          status: 403,
+          error: { userMessageGlobalisationCode: 'error.msg.base.teller.withdrawal.not.found' }
+        },
+        'lookup'
+      )
+    ).toBe('withdrawal.notFound');
+    expect(
+      withdrawalError(
+        {
+          status: 403,
+          error: { userMessageGlobalisationCode: 'error.msg.base.teller.withdrawal.reconciliation.required' }
+        },
+        'print'
+      )
+    ).toBe('withdrawal.reconciliationRequired');
   });
   it('enforces CREATE and native withdrawal permissions for preview', () => {
     fill();

@@ -8667,6 +8667,17 @@
     "refreshedInventory": "Inventario de origen actualizado"
   },
   "withdrawal": {
+    "staffRequired": "Vincula este usuario con un miembro activo del personal en Administración de usuarios. Si no tienes acceso, solicita el cambio a un administrador.",
+    "officeRequired": "Tu usuario necesita una oficina autorizada para operar retiros. Pide a un administrador que verifique la oficina asignada.",
+    "viewDrawer": "Ver configuración de caja",
+    "historical": "Retiro histórico",
+    "idHint": "Ingresa el ID de retiro que aparece en la confirmación o el comprobante original.",
+    "invalidId": "Ingresa un ID de retiro positivo de hasta 15 dígitos.",
+    "lookupUnavailable": "No se pudo consultar el retiro. Intenta de nuevo.",
+    "notFound": "No se encontró un retiro completado con este ID dentro de tu ámbito de acceso.",
+    "reconciliationRequired": "Concilia la reversión original antes de consultar o imprimir este retiro.",
+    "offline": "No se pudo conectar con el servicio. Verifica tu conexión e intenta de nuevo.",
+    "savingsTransactionId": "ID de transacción de ahorro",
     "reviewRecovery": "No se pudo validar el resultado del retiro. Revise el historial de transacciones o solicite al administrador que concilie esta solicitud antes de volver a empezar. Descartar la solicitud guardada no revierte ningún retiro.",
     "reviewAcknowledgement": "He revisado el historial de transacciones y conciliado esta solicitud.",
     "discardRecovery": "Descartar y volver a empezar",

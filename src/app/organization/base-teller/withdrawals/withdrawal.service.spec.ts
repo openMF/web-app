@@ -102,11 +102,21 @@ describe('WEB-1263 exact API and recovery contracts', () => {
     expect(JSON.parse(create.request.body)).not.toHaveProperty('currencyCode');
     create.flush('{}');
   });
-  it('retrieves historical record and receipt independently', () => {
-    api.retrieve(12).subscribe();
-    http.expectOne(root + '/12').flush('{}');
-    api.receipt(12).subscribe();
-    http.expectOne(root + '/12/receipt').flush('{}');
+  it('retrieves a completed withdrawal without loading context and surfaces separate receipt denial', () => {
+    const onLookup = jest.fn();
+    const onDenied = jest.fn();
+    api.retrieve(12).subscribe(onLookup);
+    const lookup = http.expectOne({ method: 'GET', url: root + '/12' });
+    lookup.flush('{"id":12,"amount":9007199254740.99}');
+    expect(onLookup).toHaveBeenCalledWith({ id: 12, amount: '9007199254740.99' });
+    api.receipt(12).subscribe({ error: onDenied });
+    const receipt = http.expectOne({ method: 'GET', url: root + '/12/receipt' });
+    receipt.flush('{"userMessageGlobalisationCode":"error.msg.not.authorized"}', {
+      status: 403,
+      statusText: 'Forbidden'
+    });
+    expect(onDenied).toHaveBeenCalledWith(expect.objectContaining({ status: 403 }));
+    http.expectNone(root + '/context');
   });
   it('never persists identification values and recovers only the original identity', async () => {
     await api.remember(request);

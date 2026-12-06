@@ -8660,6 +8660,17 @@
     "refreshedInventory": "Yenilənmiş mənbə qalığı"
   },
   "withdrawal": {
+    "staffRequired": "İstifadəçi idarəetməsində bu hesabı aktiv əməkdaşla əlaqələndirin. Giriş icazəniz yoxdursa, administratora müraciət edin.",
+    "officeRequired": "Nağd pul çıxarmaq üçün hesabınız səlahiyyətli ofislə əlaqələndirilməlidir. Ofis təyinatını yoxlamaq üçün administratora müraciət edin.",
+    "viewDrawer": "Kassa konfiqurasiyasına baxın",
+    "historical": "Əvvəlki nağd pul çıxarışı",
+    "idHint": "İlkin təsdiqdə və ya qəbzdə göstərilən nağd pul çıxarışı ID-sini daxil edin.",
+    "invalidId": "15 rəqəmədək müsbət nağd pul çıxarışı ID-si daxil edin.",
+    "lookupUnavailable": "Nağd pul çıxarışını əldə etmək mümkün olmadı. Yenidən cəhd edin.",
+    "notFound": "Giriş dairənizdə bu ID ilə tamamlanmış nağd pul çıxarışı tapılmadı.",
+    "reconciliationRequired": "Bu çıxarışı əldə etməzdən və ya çap etməzdən əvvəl ilkin ləğv əməliyyatını üzləşdirin.",
+    "offline": "Xidmətə qoşulmaq mümkün olmadı. Bağlantını yoxlayın və yenidən cəhd edin.",
+    "savingsTransactionId": "Əmanət əməliyyatı ID-si",
     "reviewRecovery": "Çıxarışın nəticəsi yoxlanıla bilmədi. Yenidən başlamazdan əvvəl əməliyyat tarixçəsini yoxlayın və ya bu sorğunu uzlaşdırmaq üçün inzibatçıya müraciət edin. Saxlanmış sorğunun silinməsi çıxarışı ləğv etmir.",
     "reviewAcknowledgement": "Əməliyyat tarixçəsini yoxladım və bu sorğunu uzlaşdırdım.",
     "discardRecovery": "Sil və yenidən başla",

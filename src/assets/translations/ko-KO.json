@@ -8672,6 +8672,17 @@
     "refreshedInventory": "새로 고친 출금 출납원 재고"
   },
   "withdrawal": {
+    "staffRequired": "사용자 관리에서 이 계정을 재직 중인 직원과 연결하세요. 접근 권한이 없으면 관리자에게 변경을 요청하세요.",
+    "officeRequired": "출금하려면 계정이 권한이 있는 지점에 소속되어야 합니다. 관리자에게 지점 배정을 확인해 달라고 요청하세요.",
+    "viewDrawer": "현금 서랍 설정 보기",
+    "historical": "과거 출금 내역",
+    "idHint": "원래 확인서 또는 영수증에 표시된 출금 ID를 입력하세요.",
+    "invalidId": "15자리 이하의 양수 출금 ID를 입력하세요.",
+    "lookupUnavailable": "출금 내역을 조회할 수 없습니다. 다시 시도하세요.",
+    "notFound": "접근 권한 범위에 이 ID로 완료된 출금이 없습니다.",
+    "reconciliationRequired": "이 출금을 조회하거나 인쇄하기 전에 원래 취소 거래를 대사하세요.",
+    "offline": "서비스에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
+    "savingsTransactionId": "저축 계좌 거래 ID",
     "reviewRecovery": "출금 결과를 검증할 수 없습니다. 다시 시작하기 전에 거래 내역을 확인하거나 관리자에게 이 요청의 대사를 요청하세요. 저장된 요청을 삭제해도 출금은 취소되지 않습니다.",
     "reviewAcknowledgement": "거래 내역을 확인하고 이 요청의 대사를 완료했습니다.",
     "discardRecovery": "삭제하고 다시 시작",

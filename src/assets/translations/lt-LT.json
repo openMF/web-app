@@ -8672,6 +8672,17 @@
     "refreshedInventory": "Atnaujintas siuntėjo likutis"
   },
   "withdrawal": {
+    "staffRequired": "Naudotojų valdyme susiekite šią paskyrą su aktyviu darbuotoju. Jei neturite prieigos, paprašykite administratoriaus atlikti pakeitimą.",
+    "officeRequired": "Norint išsiimti lėšų, paskyra turi būti priskirta prieigą suteikiančiam padaliniui. Paprašykite administratoriaus patikrinti priskyrimą.",
+    "viewDrawer": "Peržiūrėti kasos konfigūraciją",
+    "historical": "Ankstesnis išėmimas",
+    "idHint": "Įveskite išėmimo ID, nurodytą pirminiame patvirtinime arba kvite.",
+    "invalidId": "Įveskite teigiamą iki 15 skaitmenų išėmimo ID.",
+    "lookupUnavailable": "Nepavyko gauti išėmimo duomenų. Bandykite dar kartą.",
+    "notFound": "Jūsų prieigos srityje nerasta užbaigto išėmimo su šiuo ID.",
+    "reconciliationRequired": "Prieš peržiūrėdami arba spausdindami šį išėmimą, suderinkite pirminę atšaukimo operaciją.",
+    "offline": "Nepavyko prisijungti prie paslaugos. Patikrinkite ryšį ir bandykite dar kartą.",
+    "savingsTransactionId": "Taupomosios sąskaitos operacijos ID",
     "reviewRecovery": "Nepavyko patikrinti išėmimo rezultato. Prieš pradėdami iš naujo patikrinkite operacijų istoriją arba paprašykite administratoriaus suderinti šią užklausą. Išsaugotos užklausos atmetimas neatšaukia išėmimo.",
     "reviewAcknowledgement": "Patikrinau operacijų istoriją ir suderinau šią užklausą.",
     "discardRecovery": "Atmesti ir pradėti iš naujo",

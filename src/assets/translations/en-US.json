@@ -8665,6 +8665,17 @@
     "refreshedInventory": "Refreshed Source Inventory"
   },
   "withdrawal": {
+    "staffRequired": "Link this login to an active staff member in User Management. Ask an administrator to update the user if you lack access.",
+    "officeRequired": "Your login needs an authorized office to use withdrawals. Ask an administrator to verify your office assignment.",
+    "viewDrawer": "View Cash Drawer Configuration",
+    "historical": "Historical Withdrawal",
+    "idHint": "Enter the Withdrawal ID shown on the original confirmation or receipt.",
+    "invalidId": "Enter a positive Withdrawal ID of up to 15 digits.",
+    "lookupUnavailable": "The withdrawal could not be retrieved. Try again.",
+    "notFound": "No completed withdrawal was found for this ID within your access scope.",
+    "reconciliationRequired": "Reconcile the original reversal before retrieving or printing this withdrawal.",
+    "offline": "Unable to reach the service. Check your connection and try again.",
+    "savingsTransactionId": "Savings Transaction ID",
     "reviewRecovery": "The withdrawal result could not be validated. Check transaction history or ask an administrator to reconcile this request before starting again. Discarding this saved request does not undo a withdrawal.",
     "reviewAcknowledgement": "I have checked transaction history and reconciled this request.",
     "discardRecovery": "Discard and start over",

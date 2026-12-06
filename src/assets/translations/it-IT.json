@@ -8672,6 +8672,17 @@
     "refreshedInventory": "Inventario di origine aggiornato"
   },
   "withdrawal": {
+    "staffRequired": "Associa questo account a un membro attivo del personale in Gestione utenti. Se non hai accesso, chiedi la modifica a un amministratore.",
+    "officeRequired": "Per i prelievi, il tuo account deve essere associato a una filiale autorizzata. Chiedi a un amministratore di verificare l’assegnazione.",
+    "viewDrawer": "Visualizza configurazione cassa",
+    "historical": "Prelievo precedente",
+    "idHint": "Inserisci l’ID del prelievo riportato sulla conferma o sulla ricevuta originale.",
+    "invalidId": "Inserisci un ID di prelievo positivo di massimo 15 cifre.",
+    "lookupUnavailable": "Impossibile recuperare il prelievo. Riprova.",
+    "notFound": "Non è stato trovato alcun prelievo completato con questo ID nel tuo ambito di accesso.",
+    "reconciliationRequired": "Riconcilia lo storno originale prima di recuperare o stampare questo prelievo.",
+    "offline": "Impossibile raggiungere il servizio. Controlla la connessione e riprova.",
+    "savingsTransactionId": "ID transazione di risparmio",
     "reviewRecovery": "Impossibile convalidare il risultato del prelievo. Controlla lo storico delle transazioni o chiedi a un amministratore di riconciliare questa richiesta prima di ricominciare. Eliminare la richiesta salvata non annulla un prelievo.",
     "reviewAcknowledgement": "Ho controllato lo storico delle transazioni e riconciliato questa richiesta.",
     "discardRecovery": "Elimina e ricomincia",

@@ -8672,6 +8672,17 @@
     "refreshedInventory": "Hesabu ya fedha ya mtumaji iliyosasishwa"
   },
   "withdrawal": {
+    "staffRequired": "Unganisha akaunti hii na mfanyakazi aliye hai katika Usimamizi wa Watumiaji. Ikiwa huna ufikiaji, mwombe msimamizi afanye mabadiliko.",
+    "officeRequired": "Ili kutoa fedha, akaunti yako lazima ihusishwe na tawi lililoidhinishwa. Mwombe msimamizi athibitishe tawi ulilopewa.",
+    "viewDrawer": "Tazama usanidi wa droo ya fedha",
+    "historical": "Utoaji wa fedha wa awali",
+    "idHint": "Weka kitambulisho cha utoaji kilicho kwenye uthibitisho au risiti ya awali.",
+    "invalidId": "Weka kitambulisho chanya cha utoaji chenye hadi tarakimu 15.",
+    "lookupUnavailable": "Haikuwezekana kupata taarifa za utoaji. Jaribu tena.",
+    "notFound": "Hakuna utoaji uliokamilika wenye kitambulisho hiki uliopatikana ndani ya mipaka ya ufikiaji wako.",
+    "reconciliationRequired": "Linganisha ubatilishaji wa awali kabla ya kuangalia au kuchapisha utoaji huu.",
+    "offline": "Huduma haipatikani. Kagua muunganisho wako na ujaribu tena.",
+    "savingsTransactionId": "Kitambulisho cha muamala wa akiba",
     "reviewRecovery": "Matokeo ya utoaji hayakuweza kuthibitishwa. Angalia historia ya miamala au omba msimamizi asawazishe ombi hili kabla ya kuanza tena. Kuondoa ombi lililohifadhiwa hakutengui utoaji.",
     "reviewAcknowledgement": "Nimeangalia historia ya miamala na kusawazisha ombi hili.",
     "discardRecovery": "Ondoa na uanze tena",

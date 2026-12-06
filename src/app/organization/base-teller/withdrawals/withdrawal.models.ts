@@ -6,6 +6,16 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+import { toUnits } from '../cash-exchange/cash-exchange.models';
+
 export type Decimal = number | string;
 export interface WithdrawalCustomer {
   clientId: number;
@@ -118,4 +128,54 @@ export function validWithdrawalAmount(value: string, precision: number): boolean
     /[1-9]/.test(value) &&
     (value.split('.')[1]?.length ?? 0) <= precision
   );
+}
+
+/** A historical snapshot must contain the original withdrawal and printable financial details. */
+export function isCompletedWithdrawal(record: WithdrawalRecord | null, id: number): record is WithdrawalRecord {
+  const text = (value: unknown) => typeof value === 'string' && !!value.trim();
+  const transactionId = record?.savingsTransactionId;
+  if (
+    record?.id !== id ||
+    record.status !== 'COMPLETED' ||
+    typeof transactionId !== 'number' ||
+    !Number.isSafeInteger(transactionId) ||
+    transactionId <= 0 ||
+    !text(record.reference) ||
+    !text(record.businessDate) ||
+    !text(record.completedAt) ||
+    !text(record.currencyCode) ||
+    !text(record.method) ||
+    !text(record.operatorName) ||
+    !text(record.customer?.displayName) ||
+    !text(record.account?.accountNumber) ||
+    !text(record.cashier?.cashierName) ||
+    !text(record.cashier?.officeName) ||
+    !text(record.recipient?.identificationType) ||
+    !text(record.recipient?.maskedReference) ||
+    !Array.isArray(record.denominations) ||
+    !record.denominations.length ||
+    !record.inflowsByCurrency ||
+    !record.outflowsByCurrency
+  ) {
+    return false;
+  }
+  const precision = record.account.decimalPlaces;
+  try {
+    return (
+      toUnits(record.amount, precision) > 0n &&
+      toUnits(record.accountDebit, precision) > 0n &&
+      toUnits(record.physicalCashOutflow, precision) > 0n &&
+      record.denominations.every(
+        (line) =>
+          line.currencyCode === record.currencyCode &&
+          (line.denominationType === 'BANKNOTE' || line.denominationType === 'COIN') &&
+          Number.isSafeInteger(line.quantity) &&
+          line.quantity > 0 &&
+          toUnits(line.denominationValue, precision) > 0n &&
+          toUnits(line.lineAmount, precision) > 0n
+      )
+    );
+  } catch {
+    return false;
+  }
 }
