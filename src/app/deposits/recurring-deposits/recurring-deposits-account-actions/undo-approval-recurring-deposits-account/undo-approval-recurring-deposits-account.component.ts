@@ -39,9 +39,6 @@ export class UndoApprovalRecurringDepositsAccountComponent implements OnInit {
   undoApprovalRecurringDepositsAccountForm: UntypedFormGroup;
   /** Recurring Deposits Account Id */
   accountId: any;
-  /** Action to be Undo */
-  undoAction: string;
-  undoCommand: string;
 
   /**
    * @param {FormBuilder} formBuilder Form Builder
@@ -50,11 +47,6 @@ export class UndoApprovalRecurringDepositsAccountComponent implements OnInit {
    * @param {Router} router Router
    */
   constructor() {
-    this.undoCommand = 'undoapproval'; // Default command
-    this.undoAction = this.route.snapshot.params['name'];
-    if (this.undoAction === 'Undo Activation') {
-      this.undoCommand = 'undoactivate';
-    }
     this.accountId = this.route.parent.snapshot.params['recurringDepositAccountId'];
   }
 
@@ -82,18 +74,10 @@ export class UndoApprovalRecurringDepositsAccountComponent implements OnInit {
     const data = {
       ...this.undoApprovalRecurringDepositsAccountForm.value
     };
-    if (this.undoAction === 'Undo Activation') {
-      this.recurringDepositsService
-        .executeRecurringDepositsAccountCommand(this.accountId, this.undoCommand, data)
-        .subscribe(() => {
-          this.router.navigate(['../../'], { relativeTo: this.route });
-        });
-    } else {
-      this.recurringDepositsService
-        .executeRecurringDepositsAccountCommand(this.accountId, 'undoapproval', data)
-        .subscribe(() => {
-          this.router.navigate(['../../'], { relativeTo: this.route });
-        });
-    }
+    this.recurringDepositsService
+      .executeRecurringDepositsAccountCommand(this.accountId, 'undoapproval', data)
+      .subscribe(() => {
+        this.router.navigate(['../../'], { relativeTo: this.route });
+      });
   }
 }
