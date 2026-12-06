@@ -29,11 +29,32 @@ import {
 import { CashTransferService } from './cash-transfer.service';
 import { cashTransferError, hasCashTransferError } from './cash-transfer-error';
 import { CashTransferSummaryComponent } from './transfer-summary.component';
+import { CONFIGURATION_LINKS, ConfigurationLink, requires } from '../workspace/teller-configuration-links';
 const integerQuantity = (control: AbstractControl) =>
   Number.isSafeInteger(control.value) && control.value >= 0 ? null : { quantity: true };
 interface CurrencyRow extends AvailableCurrency {
   quantities: FormArray<FormControl<number>>;
 }
+/**
+ * Setup a failed context needs, selected only by the backend's source code: `staff` when the login has no staff
+ * link (source.forbidden), `drawer` when its staff member lacks exactly one open, funded drawer (source.assignment).
+ */
+type SourceSetup = 'staff' | 'drawer';
+const SETUP_PANEL: Record<SourceSetup | 'unavailable', { title: string; icon: string }> = {
+  staff: { title: extract('cashTellerTransfer.staffSetupTitle'), icon: 'manage_accounts' },
+  drawer: { title: extract('cashTellerTransfer.drawerSetupTitle'), icon: 'account_balance_wallet' },
+  unavailable: { title: extract('cashTellerTransfer.unavailable'), icon: 'info_outline' }
+};
+/** Existing screens that resolve each state; a login without a staff link must be linked in Users first. */
+const SETUP_LINKS: Record<SourceSetup, ConfigurationLink[]> = {
+  staff: [
+    CONFIGURATION_LINKS.users,
+    CONFIGURATION_LINKS.tellers
+  ],
+  drawer: [CONFIGURATION_LINKS.tellers]
+};
+/** Reading Cash Drawer Opening and Provisioning lets a user review it; only CREATE lets them open a drawer. */
+const canViewDrawerOpening = requires('READ_BASE_TELLER_CASH_ALLOCATION');
 @Component({
   selector: 'mifosx-cash-transfers-between-tellers',
   imports: [
@@ -80,6 +101,7 @@ export class CashTransfersBetweenTellersComponent implements OnInit {
   printing = false;
   error = '';
   inventoryError = '';
+  readonly drawerOpeningRoute = CONFIGURATION_LINKS.provisioning.route;
   private readonly fb: FormBuilder;
   constructor() {
     this.fb = inject(FormBuilder);
@@ -140,19 +162,31 @@ export class CashTransfersBetweenTellersComponent implements OnInit {
   get destination() {
     return this.destinations.find((d) => d.cashierId === this.form.controls.destinationCashierId.value);
   }
-  get sourceSetupRequired(): boolean {
-    return (
-      this.inventoryError === 'cashTellerTransfer.sourceAssignmentRequired' ||
-      this.inventoryError === 'cashTellerTransfer.staffAssignmentRequired'
-    );
+  get sourceSetup(): SourceSetup | undefined {
+    if (this.inventoryError === 'cashTellerTransfer.staffAssignmentRequired') return 'staff';
+    if (this.inventoryError === 'cashTellerTransfer.sourceAssignmentRequired') return 'drawer';
+    return undefined;
   }
+  get sourceSetupRequired(): boolean {
+    return !!this.sourceSetup;
+  }
+  get setupPanel(): { title: string; icon: string } {
+    return SETUP_PANEL[this.sourceSetup ?? 'unavailable'];
+  }
+  /** Opening a drawer cannot fix a missing staff link, so it is offered only for the drawer state. */
   get canOpenSourceDrawer(): boolean {
-    const permissions = this.auth.getCredentials()?.permissions ?? [];
-    return this.inventoryError === 'cashTellerTransfer.sourceAssignmentRequired' && [
-        'ALL_FUNCTIONS',
-        'ALL_FUNCTIONS_READ',
-        'READ_BASE_TELLER_CASH_ALLOCATION'
-      ].some((permission) => permissions.includes(permission));
+    return this.sourceSetup === 'drawer' && CONFIGURATION_LINKS.provisioning.allowed(this.permissions);
+  }
+  /** Read-only access may review the opening workflow, but is never offered an opening it cannot perform. */
+  get canViewSourceDrawer(): boolean {
+    return this.sourceSetup === 'drawer' && !this.canOpenSourceDrawer && canViewDrawerOpening(this.permissions);
+  }
+  /** Administration screens for the setup state, limited to the user's actual grants. */
+  get setupLinks(): ConfigurationLink[] {
+    return this.sourceSetup ? SETUP_LINKS[this.sourceSetup].filter((link) => link.allowed(this.permissions)) : [];
+  }
+  private get permissions(): readonly string[] {
+    return this.auth.getCredentials()?.permissions ?? [];
   }
   hasPermission(action: 'CREATE' | 'REPRINT'): boolean {
     const permission = action + '_BASE_TELLER_CASH_TRANSFER';
@@ -163,6 +197,12 @@ export class CashTransfersBetweenTellersComponent implements OnInit {
     this.step = step;
     this.cdr.markForCheck();
     setTimeout(() => this.heading?.nativeElement.focus());
+  }
+  /** Refresh after configuration: messages from attempts made before the change no longer apply. */
+  refresh(): void {
+    if (this.loading || this.busy || this.pending) return;
+    this.error = '';
+    this.reload();
   }
   reload(): void {
     if (this.loading || this.busy || this.pending) return;

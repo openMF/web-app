@@ -17,7 +17,7 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { InventoryLine, fromUnits, toUnits } from '../cash-exchange/cash-exchange.models';
 import { CashDrawerPickupService } from './cash-drawer-pickup.service';
-import { canConfigureDenominationCatalog } from '../denomination-catalog/denomination-catalog.guard';
+import { CONFIGURATION_LINKS, ConfigurationLink } from '../workspace/teller-configuration-links';
 import {
   isPickupContext,
   PickupCashier,
@@ -33,46 +33,6 @@ import { pickupError } from './pickup-error';
 
 const integerQuantity = (control: AbstractControl) =>
   Number.isSafeInteger(control.value) && control.value >= 0 ? null : { quantity: true };
-
-interface ConfigurationLink {
-  route: string;
-  label: string;
-  allowed: (granted: readonly string[]) => boolean;
-}
-
-/**
- * Every listed permission is required, so read-only users never receive configuration actions. As with
- * mifosxHasPermission, ALL_FUNCTIONS_READ satisfies READ_ permissions only; write permissions must be granted exactly.
- */
-const requires =
-  (...needed: string[]) =>
-  (granted: readonly string[]) =>
-    granted.includes('ALL_FUNCTIONS') ||
-    needed.every(
-      (permission) =>
-        granted.includes(permission) || (permission.startsWith('READ_') && granted.includes('ALL_FUNCTIONS_READ'))
-    );
-
-/** Existing administration screens that can resolve a pickup readiness issue. */
-const CONFIGURATION_LINKS: Record<'users' | 'tellers' | 'provisioning' | 'catalog', ConfigurationLink> = {
-  users: { route: '/appusers', label: extract('labels.menus.Users'), allowed: requires('READ_USER', 'UPDATE_USER') },
-  tellers: {
-    route: '/organization/tellers',
-    label: extract('labels.heading.Teller / Cashier Management'),
-    // Assigning a cashier uses New Cashier (CREATE_CASHIERS_FOR_TELLER) and its Submit (UPDATECASHIERALLOCATION_TELLER).
-    allowed: requires('READ_TELLER', 'CREATE_CASHIERS_FOR_TELLER', 'UPDATECASHIERALLOCATION_TELLER')
-  },
-  provisioning: {
-    route: '/organization/base-teller/cash-allocations',
-    label: extract('cashAllocation.title'),
-    allowed: requires('READ_BASE_TELLER_CASH_ALLOCATION', 'CREATE_BASE_TELLER_CASH_ALLOCATION')
-  },
-  catalog: {
-    route: '/organization/base-teller/denomination-catalog',
-    label: extract('denominationCatalog.title'),
-    allowed: canConfigureDenominationCatalog
-  }
-};
 
 /**
  * Why a loaded context cannot start a pickup. The backend decides eligibility; these states only explain which
