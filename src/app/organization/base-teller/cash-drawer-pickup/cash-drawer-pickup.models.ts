@@ -26,6 +26,48 @@ export interface PickupContext {
   sourceInventory: { cashierId: number; currencyCode: string; denominations: InventoryLine[] }[];
   permissions: string[];
 }
+
+const isId = (value: unknown) => Number.isSafeInteger(value) && (value as number) > 0;
+const isText = (value: unknown) => typeof value === 'string';
+const isCashier = (value: unknown) => {
+  const cashier = value as PickupCashier | null;
+  return (
+    !!cashier &&
+    isId(cashier.cashierId) &&
+    isId(cashier.officeId) &&
+    isText(cashier.cashierName) &&
+    isText(cashier.tellerName)
+  );
+};
+const isCurrencyRow = (value: unknown) => {
+  const row = value as { currencyCode?: unknown; denominations?: unknown } | null;
+  return !!row && isText(row.currencyCode) && Array.isArray(row.denominations);
+};
+
+/** A failed or malformed context must never be rendered as a valid, empty list of drawers. */
+export function isPickupContext(value: unknown): value is PickupContext {
+  const context = value as PickupContext | null;
+  return (
+    !!context &&
+    isText(context.businessDate) &&
+    Array.isArray(context.sourceCashiers) &&
+    context.sourceCashiers.every(isCashier) &&
+    Array.isArray(context.destinations) &&
+    context.destinations.every(isCashier) &&
+    Array.isArray(context.currencies) &&
+    context.currencies.every(
+      (currency) =>
+        isCurrencyRow(currency) &&
+        Number.isInteger(currency.decimalPlaces) &&
+        currency.decimalPlaces >= 0 &&
+        currency.decimalPlaces <= 20
+    ) &&
+    Array.isArray(context.sourceInventory) &&
+    context.sourceInventory.every((inventory) => isCurrencyRow(inventory) && isId(inventory.cashierId)) &&
+    Array.isArray(context.permissions) &&
+    context.permissions.every(isText)
+  );
+}
 export interface PickupCheck {
   source: string;
   id: number;

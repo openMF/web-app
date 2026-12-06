@@ -1,4 +1,54 @@
 {
+  "tellerAml": {
+    "title": "Geldwäscheprüfung in Echtzeit",
+    "idle": "Vervollständigen Sie die Transaktionsdaten.",
+    "loading": "Transaktion wird geprüft…",
+    "permission": "Sie sind für diese AML-Aktion nicht berechtigt.",
+    "UNAVAILABLE": "Geldwäscheprüfung nicht verfügbar",
+    "expired": "Prüfung abgelaufen. Erneut prüfen.",
+    "ALLOW": "Prüfung ohne Treffer",
+    "ALERT": "Warnung zur Beobachtungsliste",
+    "BLOCK": "Vorgang gesperrt",
+    "REVIEW_REQUIRED": "Compliance-Prüfung erforderlich",
+    "confirmedMatch": "Bestätigter Treffer laut AML-Dienst.",
+    "possibleMatch": "Möglicher Treffer laut AML-Dienst.",
+    "partiesIncomplete": "Prüfnachweise für Kunden oder verbundene Personen fehlen.",
+    "clear": "Bei der Prüfung wurde kein Treffer gefunden.",
+    "noClearance": "Wenden Sie sich gegebenenfalls mit der Prüfreferenz an Compliance.",
+    "account": "Konto",
+    "method": "Zahlungsart",
+    "CASH": "Bargeld",
+    "CHECK": "Scheck",
+    "reference": "Prüfreferenz",
+    "screenedAt": "Prüfzeitpunkt",
+    "classification": "Listeneinstufung",
+    "notification": "Compliance-Benachrichtigung",
+    "statusNotProvided": "Status nicht verfügbar",
+    "escalationRequired": "Eskalation erforderlich",
+    "escalationReason": "Laut AML-Dienst muss diese Bareinzahlung eskaliert werden.",
+    "viewForm": "Eskalationsformular anzeigen",
+    "rescreen": "Erneut prüfen",
+    "postingHeld": "Die Buchung ist bis zur nativen Geldwäschekontrolle ausgesetzt.",
+    "formTitle": "Eskalationsformular für Einzahlungen",
+    "transactionDate": "Transaktionsdatum",
+    "generateForm": "Eskalationsformular erstellen",
+    "loadingForm": "Formular wird geladen…",
+    "formReference": "Formularreferenz",
+    "signature": "Unterschriftsprüfung",
+    "verified": "Vom Backend verifiziert",
+    "signaturePending": "Unterschriftsprüfung ausstehend",
+    "awaitingReviewer": "Ein unabhängiger Prüfer muss das Formular ausstellen.",
+    "evidenceReference": "Referenz des Unterschriftsnachweises",
+    "verifySignature": "Unterschrift prüfen",
+    "refreshForm": "Formularstatus aktualisieren",
+    "download": "PDF herunterladen",
+    "print": "PDF drucken",
+    "reviewForms": "Eskalationsformulare prüfen",
+    "formUnavailable": "Das Formular konnte nicht geladen werden.",
+    "withdrawalReconcile": "Gleichen Sie die Auszahlung mit der Betriebsabteilung anhand der ursprünglichen Referenz ab.",
+    "withdrawalUnverified": "Die gebuchte Auszahlung konnte in Fineract nicht verifiziert werden.",
+    "runScreening": "Transaktion prüfen"
+  },
   "depositSelection": {
     "newDeposit": "Neue Einzahlung",
     "searchHint": "Nach Kundenname, Kundennummer oder Sparkontonummer suchen.",
@@ -112,12 +162,18 @@
     "states": {
       "loadingFilters": "Bestandsfilter werden geladen",
       "loadingInventory": "Bargeldbestand wird geladen",
-      "empty": "Keine Bargeldbestände gefunden."
+      "empty": "Keine Bargeldbestände gefunden.",
+      "emptyFiltered": "Keine Einträge entsprechen den ausgewählten Filtern. Wählen Sie in einem Filter Alle, um weitere Einträge einzubeziehen.",
+      "emptyScope": "Der Bargeldbestand umfasst das zum aktuellen Geschäftsdatum erfasste Bargeld und Schecks, die sich noch in Verwahrung befinden. Bargeldsalden früherer Geschäftsdaten werden nicht übertragen."
     },
     "errors": {
       "context": "Die Filter für den Bargeldbestand konnten nicht geladen werden.",
       "inventory": "Der Bargeldbestand konnte nicht geladen werden.",
-      "forbidden": "Sie sind nicht berechtigt, den Bargeldbestand anzuzeigen."
+      "forbidden": "Sie sind nicht berechtigt, den Bargeldbestand anzuzeigen.",
+      "custodianUnavailable": "Der ausgewählte Verwahrer existiert nicht oder liegt außerhalb Ihres Zugriffsbereichs. Wählen Sie einen anderen Verwahrer oder Alle.",
+      "currencyUnsupported": "Die ausgewählte Währung ist nicht aktiviert. Wählen Sie eine andere Währung oder Alle.",
+      "transactionTypeInvalid": "Der ausgewählte Transaktionstyp wird nicht unterstützt. Wählen Sie Bargeld, Scheck oder Alle.",
+      "invalidFilters": "Die ausgewählten Filter wurden abgelehnt. Prüfen Sie sie und wenden Sie die Filter erneut an."
     }
   },
   "creditPayment": {
@@ -304,7 +360,8 @@
       "preview": "Transaktion in der Vorschau anzeigen",
       "printReceipt": "Beleg drucken",
       "reprintReceipt": "Beleg erneut drucken",
-      "retrySameTransaction": "Dieselbe Transaktion erneut versuchen"
+      "retrySameTransaction": "Dieselbe Transaktion erneut versuchen",
+      "configureDenominations": "Stückelungen konfigurieren"
     },
     "denominationTypes": {
       "BANKNOTE": "Banknote",
@@ -388,6 +445,7 @@
     "guidance": {
       "opening": "Verwenden Sie diesen Ablauf zur erstmaligen Tresor- und Kasseneröffnung. Zusätzliche Mittel für eine offene Kasse erfordern einen unterstützten Bargeldtransfer; die Eröffnung kann für denselben Geschäftstag und dieselbe Währung nicht wiederholt werden.",
       "denominations": "Für {{currency}} sind keine aktiven Stückelungen eingerichtet. Bitten Sie einen berechtigten Administrator, den Katalog einzurichten. Die Vorschau bleibt gesperrt; beliebige Bargeldwerte sind nicht zulässig.",
+      "configureDenominations": "{{currency}} hat keine aktiven Stückelungen. Registrieren oder aktivieren Sie sie im Stückelungskatalog; diese Ansicht lädt sie, wenn Sie zurückkehren oder Erneut versuchen wählen.",
       "pending": "Das Transaktionsergebnis ist unklar. Wiederholen Sie dieselbe Transaktion, um das Ergebnis abzurufen, bevor Sie einen weiteren Vorgang starten."
     },
     "recovery": {
@@ -439,6 +497,97 @@
       "FAILED": "Aktualisierung fehlgeschlagen",
       "UPDATING": "Wird aktualisiert...",
       "UPDATE_REQUIRED": "Aktualisierung erforderlich"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Stückelungskatalog",
+    "description": "Banknoten und Münzen, die in den Bargeldabläufen von Base Teller gezählt werden. Nur aktive Stückelungen können gezählt werden; registrierte Stückelungen können weder bearbeitet noch deaktiviert oder gelöscht werden.",
+    "labels": {
+      "currency": "Währung",
+      "status": "Status",
+      "identifier": "Kennung",
+      "value": "Wert",
+      "type": "Typ",
+      "actions": "Aktionen",
+      "activeCount": "{{active}} von {{total}} aktiv",
+      "notEnabled": "Währung nicht aktiviert"
+    },
+    "filters": {
+      "allCurrencies": "Alle Währungen",
+      "ALL": "Alle",
+      "ACTIVE": "Aktiv",
+      "INACTIVE": "Inaktiv"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
+    "types": {
+      "BANKNOTE": "Banknote",
+      "COIN": "Münze"
+    },
+    "actions": {
+      "register": "Stückelung registrieren",
+      "registerCurrency": "{{currency}}-Stückelung registrieren",
+      "activate": "Aktivieren",
+      "activateNamed": "{{identifier}} aktivieren",
+      "refresh": "Katalog aktualisieren",
+      "returnToOpening": "Zurück zur Kassenladenöffnung"
+    },
+    "registration": {
+      "title": "Stückelung registrieren",
+      "active": "Für Bargeldvorgänge aktiv",
+      "hints": {
+        "currencyCode": "Die Währungen der Organisation konnten nicht geladen werden. Geben Sie den dreistelligen ISO-Code ein; der Server prüft, ob die Währung aktiviert ist.",
+        "identifier": "Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche. Wird in Großbuchstaben gespeichert; muss eindeutig sein.",
+        "value": "Nennwert mit höchstens {{places}} Dezimalstellen.",
+        "active": "Inaktive Stückelungen werden gespeichert, können aber erst nach der Aktivierung gezählt werden."
+      }
+    },
+    "activation": {
+      "heading": "Stückelung aktivieren",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) steht sofort in allen Bargeldabläufen zur Verfügung und kann nicht deaktiviert werden. Aktivieren"
+    },
+    "states": {
+      "loading": "Stückelungskatalog wird geladen",
+      "emptyCurrency": "Für {{currency}} sind keine Stückelungen registriert.",
+      "emptyFiltered": "Keine {{currency}}-Stückelung entspricht dem ausgewählten Status.",
+      "noCurrencies": "Es sind keine Organisationswährungen aktiviert und keine Stückelungen registriert."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} ist registriert und aktiv. Bargeldabläufe in {{currency}} können sie jetzt zählen.",
+      "registeredInactive": "{{identifier}} ist als inaktiv registriert. Aktivieren Sie sie, damit sie gezählt werden kann.",
+      "activated": "{{identifier}} ist aktiv. Bargeldabläufe in {{currency}} können sie jetzt zählen.",
+      "refreshFailed": "Die Änderung wurde gespeichert, aber der Katalog konnte nicht aktualisiert werden. Wählen Sie Erneut versuchen."
+    },
+    "errors": {
+      "required": "Dieses Feld ist erforderlich",
+      "identifierPattern": "Beginnen Sie mit einem Buchstaben oder einer Ziffer; verwenden Sie nur Buchstaben, Ziffern, Punkte, Bindestriche und Unterstriche",
+      "identifierLength": "Verwenden Sie höchstens 100 Zeichen",
+      "decimal": "Geben Sie eine Zahl mit höchstens {{places}} Dezimalstellen ein und verwenden Sie einen Punkt (.) als Dezimaltrennzeichen",
+      "positive": "Geben Sie einen Wert größer als null ein",
+      "duplicateIdentifier": "Eine Stückelung mit dieser Kennung ist bereits registriert.",
+      "duplicateValue": "Für diese Währung ist bereits eine Stückelung mit diesem Wert registriert. Wenn sie inaktiv ist, aktivieren Sie stattdessen diese.",
+      "currencyNotEnabled": "Diese Währung ist für die Organisation nicht aktiviert.",
+      "currencyCode": "Geben Sie einen dreistelligen ISO-Währungscode ein",
+      "type": "Wählen Sie Banknote oder Münze.",
+      "referenceChanged": "Die Währungskonfiguration hat sich beim Speichern geändert. Aktualisieren Sie und versuchen Sie es erneut.",
+      "validation": "Überprüfen Sie die markierten Felder.",
+      "generic": "Die Anfrage konnte nicht abgeschlossen werden. Versuchen Sie es erneut.",
+      "unsupported": "Der verbundene Server unterstützt die Verwaltung des Stückelungskatalogs nicht.",
+      "registerForbidden": "Sie haben keine Berechtigung, Stückelungen zu registrieren.",
+      "activateForbidden": "Sie haben keine Berechtigung, Stückelungen zu aktivieren.",
+      "readForbidden": "Sie haben keine Berechtigung, den Stückelungskatalog anzuzeigen.",
+      "load": "Der Stückelungskatalog konnte nicht geladen werden.",
+      "noCurrencies": "Es konnten keine aktivierten Organisationswährungen geladen werden. Konfigurieren Sie die Organisationswährungen oder schließen Sie diesen Dialog und aktualisieren Sie den Katalog.",
+      "uncertain": "Das Ergebnis ist unbekannt. Aktualisieren Sie den Katalog und prüfen Sie, ob die Stückelung registriert wurde, bevor Sie es erneut versuchen.",
+      "activationUncertain": "Das Ergebnis der Aktivierung ist unbekannt. Der Katalog wurde aktualisiert; prüfen Sie den Status der Stückelung.",
+      "notFound": "{{identifier}} existiert nicht mehr. Der Katalog wurde aktualisiert.",
+      "activationFailed": "{{identifier}} konnte nicht aktiviert werden.",
+      "activationType": "Ihr Typ ist keine Banknote oder Münze, die Bargeldabläufe zählen.",
+      "activationIdentifier": "Ihre Kennung enthält Zeichen, die Bargeldabläufe nicht akzeptieren.",
+      "activationDuplicate": "Eine aktive Stückelung verwendet bereits dieselbe Kennung.",
+      "activationValue": "Ihr Wert ist kein positiver Betrag mit den Dezimalstellen der Währung."
     }
   },
   "servicePayment": {
@@ -1798,7 +1947,8 @@
       "Retry now": "Jetzt erneut versuchen",
       "Details": "Details",
       "Copy diagnostics": "Diagnose kopieren",
-      "Report issue": "Problem melden"
+      "Report issue": "Problem melden",
+      "Create Fee Refund": "Gebührenerstattung erstellen"
     },
     "catalogs": {
       "% Amount": "Menge",
@@ -2092,7 +2242,8 @@
       "other": "andere",
       "Deposit Type": "Einzahlungsart",
       "Share Building Contribution": "Beitrag zum Anteilsaufbau",
-      "Share Solidarity Fund": "Solidaritätsfonds für Anteile"
+      "Share Solidarity Fund": "Solidaritätsfonds für Anteile",
+      "Fee Refund": "Gebührenerstattung"
     },
     "commons": {
       "50 characters long": "50 Zeichen lang",
@@ -4957,7 +5108,11 @@
       "Cash GL Account": "Sachkonto Kasse",
       "Settlement GL Account": "Sachkonto Abrechnung",
       "Commission GL Account": "Sachkonto Provision",
-      "Commission VAT GL Account": "Sachkonto Mehrwertsteuer auf Provision"
+      "Commission VAT GL Account": "Sachkonto Mehrwertsteuer auf Provision",
+      "Supported Fee Refund Types": "Unterstützte Gebührenerstattungstypen",
+      "Skip Fee Refund Transaction Posting": "Buchung der Gebührenerstattung überspringen",
+      "Total Interest Refund": "Zinsrückerstattung gesamt",
+      "Total Fee Refund": "Gebührenerstattung gesamt"
     },
     "links": {
       "Community": "Gemeinschaft",
@@ -5075,6 +5230,7 @@
       "Self Service": "Selbstbedienung",
       "Sell Loan": "Darlehen verkaufen",
       "Settings": "Einstellungen",
+      "Specials": "Sondervorgänge",
       "Sign Out": "Abmelden",
       "System": "System",
       "Task Management": "Aufgabenmanagement",
@@ -7401,7 +7557,9 @@
     "Make Payment": "Zahlung vornehmen",
     "Delinquency bucket classification override also unlocks": "Erlaubt auch, Kulanztage und Starttyp des Zahlungsverzugs im Darlehenskonto zu überschreiben.",
     "Breach override also unlocks": "Erlaubt auch, Near Breach, Breach-Kulanztage und Breach-Starttyp im Darlehenskonto zu überschreiben.",
-    "Reporting Dashboard": "CB-ILD-Berichts-Dashboard"
+    "Reporting Dashboard": "CB-ILD-Berichts-Dashboard",
+    "Create Fee Refund": "Gebührenerstattung erstellen",
+    "Refund transactions where fee refund will automatically be calculated": "Erstattungstransaktionen, für die die Gebührenerstattung automatisch berechnet wird"
   },
   "countries": {
     "AF": "Afghanistan",
@@ -8022,7 +8180,14 @@
       "detail": "Transaktionsdetails konnten nicht geladen werden.",
       "denominations": "Stückelungsdetails konnten nicht geladen werden.",
       "receiptUnavailable": "Für diese Transaktion ist kein Beleg verfügbar.",
+      "receiptInvalid": "Der Beleg konnte nicht gelesen werden, daher wurde nichts gedruckt. Versuchen Sie es erneut oder wenden Sie sich an den Support.",
+      "receiptNotFound": "Diese Transaktion ist nicht mehr verfügbar. Suchen Sie sie erneut und wählen Sie sie aus.",
+      "receiptForbidden": "Sie sind nicht berechtigt, diesen Beleg erneut zu drucken.",
+      "receiptLoad": "Der Beleg konnte nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "report": "Bericht zum Transaktionsverlauf konnte nicht geladen werden."
+    },
+    "receipt": {
+      "reprintNotice": "Nachdruck – Kopie des Originalbelegs"
     },
     "validation": {
       "dateRange": "Datum von muss vor oder gleich Datum bis sein.",
@@ -8201,6 +8366,11 @@
     "checkNumber": "Schecknummer",
     "cancel": "Stornieren",
     "errors": {
+      "cashierRequired": "Eine aktive Kassiererzuweisung ist erforderlich. Lassen Sie Ihre Zuweisung für den Geschäftstag von der Schalterverwaltung prüfen.",
+      "officeRequired": "Bitten Sie einen Administrator, Ihrem Benutzerkonto eine Geschäftsstelle zuzuweisen.",
+      "selfAuthorization": "Eine andere autorisierte Aufsichtsperson als der anfragende Kassierer muss die Nummer ausstellen.",
+      "authorizationScope": "Der Kassierer oder die Transaktion liegt außerhalb des zulässigen Bereichs oder ist nicht mehr berechtigt.",
+      "notFound": "Die Transaktion oder der Kassierer wurde in Ihrem Berechtigungsbereich nicht gefunden.",
       "invalidAuthorization": "Ungültige Autorisierung",
       "insufficientCash": "Nicht genügend Bargeld",
       "forbidden": "Sie haben keine Berechtigung, diese Transaktion rückgängig zu machen.",
@@ -8243,7 +8413,28 @@
     "coins": "Münze",
     "available": "Verfügbar",
     "addCheck": "Überprüfung hinzufügen",
-    "removeCheck": "Check-in entfernen"
+    "removeCheck": "Check-in entfernen",
+    "authorizationGuidance": "Eine Aufsichtsperson muss diese Nummer für die ausgewählte Transaktion und den anfragenden Kassierer ausstellen. Sie ist 15 Minuten gültig und für die Vorschau und Stornierung erforderlich.",
+    "historyId": "Transaktionsverlaufs-ID",
+    "cashierUserId": "Benutzer-ID des Kassierers",
+    "cashierConfiguration": "Schalter- und Kassiererverwaltung öffnen",
+    "recoveryGuidance": "Geben Sie dieselbe Autorisierungsnummer erneut ein und wiederholen Sie die ursprüngliche Anfrage, um das Ergebnis zu prüfen.",
+    "retry": "Ursprüngliche Stornierung erneut senden",
+    "supervisor": {
+      "title": "Stornierung autorisieren",
+      "instructions": "Geben Sie die genaue Transaktionsverlaufs-ID und Benutzer-ID ein, die Sie vom anfragenden Kassierer erhalten haben.",
+      "permissions": "Für die Prüfung sind Leseberechtigungen für den Transaktionsverlauf und für Benutzer erforderlich.",
+      "historyIdInvalid": "Geben Sie eine Transaktionsverlaufs-ID im Format SAVINGS_DEPOSIT:123 ein.",
+      "cashierUserIdInvalid": "Geben Sie eine gültige positive Benutzer-ID ein.",
+      "review": "Anfrage prüfen",
+      "requestingCashier": "Anfragender Kassierer",
+      "issue": "Autorisierungsnummer ausstellen",
+      "handoff": "Teilen Sie die Nummer dem anfragenden Kassierer über einen zugelassenen sicheren Kanal mit.",
+      "expiresAt": "Gültig bis {{date}} (Ortszeit)",
+      "copy": "Nummer kopieren",
+      "copied": "Autorisierungsnummer kopiert.",
+      "copyFailed": "Kopieren fehlgeschlagen. Markieren und kopieren Sie die Nummer manuell."
+    }
   },
   "cashPickup": {
     "title": "Kassenabholung",
@@ -8290,7 +8481,31 @@
     "print": "Beleg drucken",
     "reprint": "Beleg erneut drucken",
     "invalidQuantity": "Geben Sie eine ganze Menge innerhalb des verfügbaren Bestands ein.",
-    "noDrawers": "Keine aktive Quellkasse oder finanzierte Zielkasse verfügbar.",
+    "readiness": {
+      "noSource": {
+        "title": "Keine berechtigte Quellkasse",
+        "message": "Ihrem Benutzer ist am Geschäftsdatum {{date}} keine für die Abholung berechtigte Kasse zugeordnet.",
+        "guidance": "Prüfen Sie, ob Ihr Benutzer mit einem aktiven Mitarbeiter verknüpft ist, dieser Mitarbeiter für das Geschäftsdatum als Kassierer zugewiesen ist, der Schalter aktiv und gültig ist und die Kasse geöffnet ist und heute noch nicht abgeschlossen wurde.",
+        "noStaff": "Ihr Benutzer ist mit keinem Mitarbeiter verknüpft, daher kann ihm keine Kasse zugewiesen werden."
+      },
+      "noDestination": {
+        "title": "Kein finanzierter Hauptkassierer",
+        "message": "Für {{source}} ist am Geschäftsdatum {{date}} kein berechtigter finanzierter Hauptkassierer verfügbar.",
+        "guidance": "Ein Hauptkassierer derselben Filiale muss am aktuellen Geschäftsdatum eine abgeschlossene Hauptkassierer-Bereitstellung erhalten, und seine Kasse darf für den Tag nicht abgeschlossen sein."
+      },
+      "noInventory": {
+        "title": "Nichts abzuholen",
+        "message": "{{source}} hat keine Bargeldstückelungen oder Schecks zur Abholung verfügbar.",
+        "guidance": "Bargeld wird verfügbar, sobald die Kasse bereitgestellt wird oder Bargeldtransaktionen erhält; Schecks erscheinen, sobald sie in dieser Kasse angenommen wurden."
+      },
+      "missingCatalog": "Für folgende Währungen sind keine aktiven Stückelungen konfiguriert: {{currencies}}.",
+      "contactAdministrator": "Sie sind nicht berechtigt, diese Konfiguration zu ändern. Wenden Sie sich an einen berechtigten Administrator und aktualisieren Sie anschließend.",
+      "contextUnavailable": "Die Konfiguration für die Kassenabholung konnte nicht geladen werden. Aktualisieren Sie, um es erneut zu versuchen.",
+      "invalidContext": "Die vom Server erhaltene Abholungskonfiguration ist ungültig. Aktualisieren Sie und wenden Sie sich an einen Administrator, falls das Problem weiterhin besteht."
+    },
+    "invalidCatalog": "Eine Stückelung ist für diese Währung nicht mehr aktiv. Aktualisieren Sie und geben Sie die Mengen erneut ein.",
+    "emptySelection": "Wählen Sie Bargeld oder Schecks zur Abholung aus.",
+    "network": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     "invalidAuthorization": "Ungültige Autorisierung",
     "insufficient": "Nicht genügend Bargeld. Bestand aktualisieren und erneut versuchen.",
     "staleChecks": "Scheck doppelt oder nicht mehr verfügbar. Auswahl aktualisieren.",
@@ -8316,6 +8531,7 @@
     "accountType": "Kontotyp",
     "product": "Produkt",
     "currency": "Währung",
+    "concept": "Posten",
     "status": "Status",
     "available": "Verfügbares Guthaben",
     "operation": "Vorgangsart",
@@ -8346,8 +8562,8 @@
     "step5": "5. Überweisungsbetrag",
     "changeClient": "Auftraggeber ändern",
     "details": "Überweisungsdetails",
-    "noSources": "Keine geeigneten Quellkonten",
-    "noTargets": "Keine geeigneten Zielkonten",
+    "noSources": "Keine geeigneten Quellkonten. Das Quellkonto muss ein aktives Sparkonto eines aktiven Kunden sein, Abhebungen erlauben, nicht gesperrt sein und ein verfügbares Guthaben haben.",
+    "noTargets": "Keine geeigneten Zielkonten in {{currency}}. Das Zielkonto muss aktiv sein und dieselbe Währung wie das Quellkonto haben.",
     "thirdClientNumber": "Kundennummer des Dritten",
     "thirdName": "Name des Dritten",
     "searchBeneficiary": "Empfänger suchen",
@@ -8397,7 +8613,10 @@
     "drawerSetupTitle": "Öffnen Sie Ihre Kasse, um zu beginnen",
     "openDrawer": "Kasse öffnen",
     "sourceAssignmentRequired": "Ihr Benutzerkonto benötigt genau eine aktive Kassiererzuordnung mit geöffneter, bestückter Kasse für das aktuelle Geschäftsdatum. Öffnen und bestücken Sie die heutige Kasse oder wenden Sie sich an die Administration. Aktualisieren Sie anschließend.",
-    "staffAssignmentRequired": "Ihr Benutzerkonto ist keinem Kassenmitarbeiter zugeordnet. Bitten Sie die Administration um eine aktive Kassiererzuordnung.",
+    "staffAssignmentRequired": "Ihr Benutzerkonto ist keinem Mitarbeiter zugeordnet, daher kann keine Kasse für Sie gefunden werden.",
+    "staffAssignmentGuidance": "Bitten Sie einen berechtigten Administrator, Ihr Benutzerkonto einem aktiven Mitarbeiter Ihrer Filiale zuzuordnen und diesen Mitarbeiter als Kassierer einem aktiven Schalter zuzuweisen. Erst danach kann eine Kasse für Sie geöffnet werden. Wählen Sie anschließend „Bestand aktualisieren“.",
+    "staffSetupTitle": "Mitarbeiterzuordnung erforderlich",
+    "viewDrawerOpening": "Kassenöffnung anzeigen",
     "source": "Quellkassierer",
     "businessDate": "Geschäftsdatum",
     "currency": "Währung",
@@ -11372,6 +11591,10 @@
       "catalogUpdates": {
         "description": "Dienste, Währungen und Stückelungen",
         "terms": "katalog, aktualisieren, synchronisieren, dienste"
+      },
+      "denominationCatalog": {
+        "description": "Banknoten und Münzen, die bei Bargeldvorgängen gezählt werden",
+        "terms": "Stückelungen, Banknoten, Münzen, Katalog, konfigurieren, Bargeld"
       },
       "cashAllocation": {
         "description": "Den Anfangsbestand des Tages erhalten",

@@ -6,6 +6,10 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { TELLER_AML_POSTING_AVAILABLE } from '../aml/teller-aml-posting';
+import { TellerAmlScreeningComponent } from '../aml/teller-aml-screening.component';
+import { TellerAmlTransaction } from '../aml/teller-aml.service';
+
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -265,7 +269,8 @@ function isCompleteContext(context: CreditPaymentContext | null | undefined): co
     MatProgressSpinnerModule,
     MatStepperModule,
     MatTabsModule,
-    FaIconComponent
+    FaIconComponent,
+    TellerAmlScreeningComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -341,6 +346,10 @@ export class CreditPaymentComponent implements OnInit {
   canReturn = false;
   private createIdempotencyKey = this.newIdempotencyKey('credit-payment');
   private clearIdempotencyKey?: string;
+  private previewRevision = 0;
+  amlTransaction: TellerAmlTransaction | null = null;
+  clearCheckScreening: TellerAmlTransaction | null = null;
+  readonly amlPostingAvailable = TELLER_AML_POSTING_AVAILABLE;
   private returnIdempotencyKey?: string;
 
   get denominations(): FormArray<DenominationGroup> {
@@ -433,9 +442,9 @@ export class CreditPaymentComponent implements OnInit {
       this.errorMessage = 'creditPayment.errors.noReadPermission';
       return;
     }
-    this.paymentForm.valueChanges.subscribe(() => this.invalidatePreview());
-    this.cashForm.valueChanges.subscribe(() => this.invalidatePreview());
-    this.checkForm.valueChanges.subscribe(() => this.invalidatePreview());
+    this.paymentForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.invalidatePreview());
+    this.cashForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.invalidatePreview());
+    this.checkForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.invalidatePreview());
     this.loadContext();
     // An issued receipt needs only read and reprint access, not a cashier assignment for new payments.
     this.loadReceiptFromUrl();
@@ -581,9 +590,11 @@ export class CreditPaymentComponent implements OnInit {
     this.isPreviewing = true;
     this.errorMessage = '';
     const request = this.buildRequest(false);
+    const revision = this.previewRevision;
     this.baseTellerService
       .previewCreditPayment(request)
       .pipe(
+        takeUntilDestroyed(this.destroyRef),
         finalize(() => {
           this.isPreviewing = false;
           this.cdr.markForCheck();
@@ -591,6 +602,27 @@ export class CreditPaymentComponent implements OnInit {
       )
       .subscribe({
         next: (preview) => {
+          if (revision !== this.previewRevision) return;
+          if (
+            !preview ||
+            String(preview.loanId) !== String(request.loanId) ||
+            preview.currencyCode !== request.currencyCode ||
+            preview.paymentMethod !== request.paymentMethod ||
+            Number(preview.paymentAmount) !== Number(request.amount)
+          ) {
+            this.errorMessage = 'creditPayment.errors.preview';
+            return;
+          }
+          this.amlTransaction = {
+            operation: 'CREDIT_PAYMENT',
+            clientId: Number(request.clientId),
+            accountId: Number(request.loanId),
+            amount: String(request.amount),
+            method: request.paymentMethod,
+            paymentTypeId: Number(request.paymentTypeId),
+            currency: request.currencyCode,
+            transactionDate: request.transactionDate
+          };
           this.createIdempotencyKey = this.newIdempotencyKey('credit-payment');
           this.preview = preview;
           this.selectedStepIndex = 3;
@@ -605,7 +637,7 @@ export class CreditPaymentComponent implements OnInit {
   }
 
   submitPayment(): void {
-    if (!this.preview || !this.context || !this.canCreate || this.isSubmitting) {
+    if (!this.amlPostingAvailable || !this.preview || !this.context || !this.canCreate || this.isSubmitting) {
       return;
     }
     this.isSubmitting = true;
@@ -656,8 +688,22 @@ export class CreditPaymentComponent implements OnInit {
       });
   }
 
+  screenCheckClearance(): void {
+    if (!this.receipt || !this.canClear || !this.canCreate || !this.canTransitionCheck()) return;
+    this.clearCheckScreening = {
+      operation: 'CREDIT_PAYMENT',
+      clientId: Number(this.receipt.clientId),
+      accountId: Number(this.receipt.loanId),
+      amount: String(this.receipt.amount),
+      method: 'CHECK',
+      paymentTypeId: Number(this.receipt.paymentTypeId),
+      currency: this.receipt.currencyCode,
+      transactionDate: this.context?.businessDate ?? this.receipt.businessDate
+    };
+  }
+
   clearCheck(): void {
-    if (!this.canClear || !this.canTransitionCheck() || this.isTransitioning) {
+    if (!this.amlPostingAvailable || !this.canClear || !this.canTransitionCheck() || this.isTransitioning) {
       return;
     }
     this.clearIdempotencyKey ??= this.newIdempotencyKey('credit-check-clear');
@@ -710,6 +756,8 @@ export class CreditPaymentComponent implements OnInit {
     this.denominations.clear();
     this.createIdempotencyKey = this.newIdempotencyKey('credit-payment');
     this.clearIdempotencyKey = undefined;
+    this.amlTransaction = null;
+    this.clearCheckScreening = null;
     this.returnIdempotencyKey = undefined;
     this.methodChanged();
     void this.router.navigate([], {
@@ -802,6 +850,7 @@ export class CreditPaymentComponent implements OnInit {
 
   private showReceipt(receipt: CreditPaymentReceipt): void {
     this.receipt = receipt;
+    this.clearCheckScreening = null;
     this.selectedStepIndex = 4;
     this.stepper?.next();
     void this.router.navigate([], {
@@ -963,6 +1012,8 @@ export class CreditPaymentComponent implements OnInit {
   }
 
   private invalidatePreview(): void {
+    this.previewRevision++;
+    this.amlTransaction = null;
     if (this.receipt) {
       return;
     }

@@ -1,4 +1,54 @@
 {
+  "tellerAml": {
+    "title": "Contrôle LCB-FT en temps réel",
+    "idle": "Renseignez les détails de l’opération.",
+    "loading": "Contrôle en cours…",
+    "permission": "Action LCB-FT non autorisée.",
+    "UNAVAILABLE": "Contrôle LCB-FT indisponible",
+    "expired": "Contrôle expiré. Relancez-le.",
+    "ALLOW": "Contrôle sans correspondance",
+    "ALERT": "Alerte de liste de surveillance",
+    "BLOCK": "Opération bloquée",
+    "REVIEW_REQUIRED": "Examen de conformité requis",
+    "confirmedMatch": "Correspondance confirmée par le service LCB-FT.",
+    "possibleMatch": "Correspondance possible signalée par le service LCB-FT.",
+    "partiesIncomplete": "Dossier de contrôle du client ou des personnes liées incomplet.",
+    "clear": "Aucune correspondance détectée.",
+    "noClearance": "Contactez la Conformité avec la référence si disponible.",
+    "account": "Compte",
+    "method": "Mode de paiement",
+    "CASH": "Espèces",
+    "CHECK": "Chèque",
+    "reference": "Référence du contrôle",
+    "screenedAt": "Date du contrôle",
+    "classification": "Classification de la liste",
+    "notification": "Notification à la Conformité",
+    "statusNotProvided": "État indisponible",
+    "escalationRequired": "Signalement requis",
+    "escalationReason": "Ce versement en espèces doit être signalé selon le service LCB-FT.",
+    "viewForm": "Afficher le formulaire",
+    "rescreen": "Relancer le contrôle",
+    "postingHeld": "La comptabilisation est suspendue en attendant les contrôles LCB-FT natifs.",
+    "formTitle": "Formulaire de signalement du versement",
+    "transactionDate": "Date de l’opération",
+    "generateForm": "Générer le formulaire",
+    "loadingForm": "Chargement du formulaire…",
+    "formReference": "Référence du formulaire",
+    "signature": "Vérification de la signature",
+    "verified": "Vérifiée par le serveur",
+    "signaturePending": "Signature en attente de vérification",
+    "awaitingReviewer": "Un examinateur indépendant doit émettre le formulaire.",
+    "evidenceReference": "Référence du justificatif de signature",
+    "verifySignature": "Vérifier la signature",
+    "refreshForm": "Actualiser l’état du formulaire",
+    "download": "Télécharger le PDF",
+    "print": "Imprimer le PDF",
+    "reviewForms": "Examiner les formulaires",
+    "formUnavailable": "Impossible de charger le formulaire.",
+    "withdrawalReconcile": "Rapprochez le retrait avec le service Opérations à l’aide de la référence initiale.",
+    "withdrawalUnverified": "Impossible de vérifier un retrait comptabilisé dans Fineract.",
+    "runScreening": "Contrôler l’opération"
+  },
   "depositSelection": {
     "newDeposit": "Nouveau dépôt",
     "searchHint": "Recherchez par nom, numéro de client ou numéro de compte d’épargne.",
@@ -112,12 +162,18 @@
     "states": {
       "loadingFilters": "Chargement des filtres d’inventaire",
       "loadingInventory": "Chargement de l’inventaire de caisse",
-      "empty": "Aucun enregistrement d’inventaire de caisse trouvé."
+      "empty": "Aucun enregistrement d’inventaire de caisse trouvé.",
+      "emptyFiltered": "Aucun enregistrement ne correspond aux filtres sélectionnés. Sélectionnez Tous dans un filtre pour inclure davantage d’enregistrements.",
+      "emptyScope": "L’inventaire de caisse comprend les espèces enregistrées à la date d’activité actuelle et les chèques toujours en dépôt. Les soldes d’espèces des dates d’activité précédentes ne sont pas reportés."
     },
     "errors": {
       "context": "Impossible de charger les filtres de l’inventaire de caisse.",
       "inventory": "Impossible de charger l’inventaire de caisse.",
-      "forbidden": "Vous n’êtes pas autorisé à consulter l’inventaire de caisse."
+      "forbidden": "Vous n’êtes pas autorisé à consulter l’inventaire de caisse.",
+      "custodianUnavailable": "Le dépositaire sélectionné n’existe pas ou se trouve hors de votre périmètre d’accès. Choisissez un autre dépositaire ou sélectionnez Tous.",
+      "currencyUnsupported": "La devise sélectionnée n’est pas activée. Choisissez une autre devise ou sélectionnez Tous.",
+      "transactionTypeInvalid": "Le type de transaction sélectionné n’est pas pris en charge. Choisissez Espèces, Chèque ou Tous.",
+      "invalidFilters": "Les filtres sélectionnés ont été rejetés. Vérifiez-les et appliquez de nouveau les filtres."
     }
   },
   "creditPayment": {
@@ -304,7 +360,8 @@
       "preview": "Aperçu de la transaction",
       "printReceipt": "Imprimer le reçu",
       "reprintReceipt": "Réimprimer le reçu",
-      "retrySameTransaction": "Réessayer la même transaction"
+      "retrySameTransaction": "Réessayer la même transaction",
+      "configureDenominations": "Configurer les coupures"
     },
     "denominationTypes": {
       "BANKNOTE": "Billet",
@@ -388,6 +445,7 @@
     "guidance": {
       "opening": "Utilisez ce parcours pour l’ouverture initiale du coffre et de la caisse. Un apport à une caisse ouverte nécessite un transfert autorisé ; l’ouverture ne peut être répétée pour la même date comptable et devise.",
       "denominations": "Aucune coupure active n’est configurée pour {{currency}}. Demandez à un administrateur autorisé de configurer le catalogue. L’aperçu reste indisponible ; les valeurs arbitraires ne sont pas admises.",
+      "configureDenominations": "{{currency}} n’a aucune coupure active. Enregistrez-les ou activez-les dans le Catalogue des coupures ; cet écran les charge à votre retour ou lorsque vous sélectionnez Réessayer.",
       "pending": "Le résultat de la transaction est incertain. Réessayez la même transaction pour récupérer son résultat avant de commencer une autre opération."
     },
     "recovery": {
@@ -439,6 +497,97 @@
       "FAILED": "Échec de la mise à jour",
       "UPDATING": "Mise à jour...",
       "UPDATE_REQUIRED": "Mise à jour requise"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Catalogue des coupures",
+    "description": "Billets et pièces comptés par les flux d’espèces Base Teller. Seules les coupures actives peuvent être comptées ; les coupures enregistrées ne peuvent être ni modifiées, ni désactivées, ni supprimées.",
+    "labels": {
+      "currency": "Devise",
+      "status": "Statut",
+      "identifier": "Identifiant",
+      "value": "Valeur",
+      "type": "Type",
+      "actions": "Actions",
+      "activeCount": "{{active}} actives sur {{total}}",
+      "notEnabled": "Devise non activée"
+    },
+    "filters": {
+      "allCurrencies": "Toutes les devises",
+      "ALL": "Toutes",
+      "ACTIVE": "Actives",
+      "INACTIVE": "Inactives"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "types": {
+      "BANKNOTE": "Billet",
+      "COIN": "Pièce"
+    },
+    "actions": {
+      "register": "Enregistrer une coupure",
+      "registerCurrency": "Enregistrer une coupure en {{currency}}",
+      "activate": "Activer",
+      "activateNamed": "Activer {{identifier}}",
+      "refresh": "Actualiser le catalogue",
+      "returnToOpening": "Revenir à l’ouverture de caisse"
+    },
+    "registration": {
+      "title": "Enregistrer une coupure",
+      "active": "Active pour les opérations en espèces",
+      "hints": {
+        "currencyCode": "Les devises de l'organisation n'ont pas pu être chargées. Saisissez le code ISO à trois lettres ; le serveur vérifie qu'elle est activée.",
+        "identifier": "Lettres, chiffres, points, tirets et traits de soulignement. Enregistré en majuscules ; doit être unique.",
+        "value": "Valeur faciale avec au plus {{places}} décimales.",
+        "active": "Les coupures inactives sont enregistrées, mais ne peuvent être comptées qu’après activation."
+      }
+    },
+    "activation": {
+      "heading": "Activer la coupure",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) devient immédiatement disponible dans tous les flux d’espèces et ne pourra pas être désactivée. L’activer"
+    },
+    "states": {
+      "loading": "Chargement du catalogue des coupures",
+      "emptyCurrency": "Aucune coupure n’est enregistrée pour {{currency}}.",
+      "emptyFiltered": "Aucune coupure en {{currency}} ne correspond au statut sélectionné.",
+      "noCurrencies": "Aucune devise de l’organisation n’est activée et aucune coupure n’est enregistrée."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} est enregistrée et active. Les flux d’espèces en {{currency}} peuvent désormais la compter.",
+      "registeredInactive": "{{identifier}} est enregistrée comme inactive. Activez-la pour qu’elle puisse être comptée.",
+      "activated": "{{identifier}} est active. Les flux d’espèces en {{currency}} peuvent désormais la compter.",
+      "refreshFailed": "La modification a été enregistrée, mais le catalogue n’a pas pu être actualisé. Sélectionnez Réessayer."
+    },
+    "errors": {
+      "required": "Ce champ est obligatoire",
+      "identifierPattern": "Commencez par une lettre ou un chiffre ; utilisez uniquement des lettres, chiffres, points, tirets et traits de soulignement",
+      "identifierLength": "Utilisez au plus 100 caractères",
+      "decimal": "Saisissez un nombre avec au plus {{places}} décimales, en utilisant le point (.) comme séparateur décimal",
+      "positive": "Saisissez une valeur supérieure à zéro",
+      "duplicateIdentifier": "Une coupure avec cet identifiant est déjà enregistrée.",
+      "duplicateValue": "Une coupure de cette valeur est déjà enregistrée pour cette devise. Si elle est inactive, activez-la plutôt.",
+      "currencyNotEnabled": "Cette devise n’est pas activée pour l’organisation.",
+      "currencyCode": "Saisissez un code de devise ISO à trois lettres",
+      "type": "Sélectionnez Billet ou Pièce.",
+      "referenceChanged": "La configuration de la devise a changé pendant l’enregistrement. Actualisez puis réessayez.",
+      "validation": "Vérifiez les champs signalés.",
+      "generic": "La demande n’a pas pu aboutir. Réessayez.",
+      "unsupported": "Le serveur connecté ne prend pas en charge la gestion du catalogue des coupures.",
+      "registerForbidden": "Vous n’avez pas l’autorisation d’enregistrer des coupures.",
+      "activateForbidden": "Vous n’avez pas l’autorisation d’activer des coupures.",
+      "readForbidden": "Vous n’avez pas l’autorisation de consulter le catalogue des coupures.",
+      "load": "Le catalogue des coupures n’a pas pu être chargé.",
+      "noCurrencies": "Aucune devise activée de l’organisation n’a pu être chargée. Configurez les devises de l’organisation, ou fermez cette boîte de dialogue et actualisez le catalogue.",
+      "uncertain": "Le résultat est inconnu. Actualisez le catalogue pour vérifier si la coupure a été enregistrée avant de réessayer.",
+      "activationUncertain": "Le résultat de l’activation est inconnu. Le catalogue a été actualisé ; vérifiez le statut de la coupure.",
+      "notFound": "{{identifier}} n’existe plus. Le catalogue a été actualisé.",
+      "activationFailed": "{{identifier}} n’a pas pu être activée.",
+      "activationType": "Son type n’est pas un billet ou une pièce comptés par les flux d’espèces.",
+      "activationIdentifier": "Son identifiant contient des caractères refusés par les flux d’espèces.",
+      "activationDuplicate": "Une coupure active utilise déjà le même identifiant.",
+      "activationValue": "Sa valeur n’est pas un montant positif respectant les décimales de la devise."
     }
   },
   "servicePayment": {
@@ -1796,7 +1945,8 @@
       "Retry now": "Réessayer maintenant",
       "Details": "Détails",
       "Copy diagnostics": "Copier le diagnostic",
-      "Report issue": "Signaler un problème"
+      "Report issue": "Signaler un problème",
+      "Create Fee Refund": "Créer un remboursement de frais"
     },
     "catalogs": {
       "% Amount": "Montant",
@@ -2090,7 +2240,8 @@
       "other": "autre",
       "Deposit Type": "Type de dépôt",
       "Share Building Contribution": "Contribution à la constitution de parts",
-      "Share Solidarity Fund": "Fonds de solidarité des parts"
+      "Share Solidarity Fund": "Fonds de solidarité des parts",
+      "Fee Refund": "Remboursement de frais"
     },
     "commons": {
       "50 characters long": "50 caractères",
@@ -4955,7 +5106,11 @@
       "Cash GL Account": "Compte du Grand Livre de caisse",
       "Settlement GL Account": "Compte du Grand Livre de règlement",
       "Commission GL Account": "Compte du Grand Livre de commission",
-      "Commission VAT GL Account": "Compte du Grand Livre de TVA sur la commission"
+      "Commission VAT GL Account": "Compte du Grand Livre de TVA sur la commission",
+      "Supported Fee Refund Types": "Types de remboursement de frais pris en charge",
+      "Skip Fee Refund Transaction Posting": "Ignorer la comptabilisation du remboursement de frais",
+      "Total Interest Refund": "Remboursement d’intérêts total",
+      "Total Fee Refund": "Remboursement de frais total"
     },
     "links": {
       "Community": "Communauté",
@@ -5073,6 +5228,7 @@
       "Self Service": "En libre service",
       "Sell Loan": "Prêt de vente",
       "Settings": "Paramètres",
+      "Specials": "Opérations spéciales",
       "Sign Out": "Se déconnecter",
       "System": "Système",
       "Task Management": "Gestion des tâches",
@@ -7399,7 +7555,9 @@
     "Make Payment": "Effectuer un paiement",
     "Delinquency bucket classification override also unlocks": "Permet aussi de modifier les jours de grâce et le type de début de l'impayé sur le compte de prêt.",
     "Breach override also unlocks": "Permet aussi de modifier le near breach, les jours de grâce et le type de début du breach sur le compte de prêt.",
-    "Reporting Dashboard": "Tableau de bord des rapports CB-ILD"
+    "Reporting Dashboard": "Tableau de bord des rapports CB-ILD",
+    "Create Fee Refund": "Créer un remboursement de frais",
+    "Refund transactions where fee refund will automatically be calculated": "Transactions de remboursement pour lesquelles le remboursement de frais sera automatiquement calculé"
   },
   "countries": {
     "AF": "Afghanistan",
@@ -8020,7 +8178,14 @@
       "detail": "Impossible de charger les détails de la transaction.",
       "denominations": "Impossible de charger les détails des coupures.",
       "receiptUnavailable": "Le reçu n’est pas disponible pour cette transaction.",
+      "receiptInvalid": "Le reçu n’a pas pu être lu ; rien n’a été imprimé. Réessayez ou contactez le support.",
+      "receiptNotFound": "Cette transaction n’est plus disponible. Recherchez-la à nouveau, puis sélectionnez-la.",
+      "receiptForbidden": "Vous n’avez pas l’autorisation de réimprimer ce reçu.",
+      "receiptLoad": "Impossible de charger le reçu. Vérifiez votre connexion, puis réessayez.",
       "report": "Impossible de charger le rapport de l’historique."
+    },
+    "receipt": {
+      "reprintNotice": "Réimpression – copie du reçu original"
     },
     "validation": {
       "dateRange": "La date de début doit être antérieure ou égale à la date de fin.",
@@ -8199,6 +8364,11 @@
     "checkNumber": "Numéro de chèque",
     "cancel": "Annuler",
     "errors": {
+      "cashierRequired": "Une affectation de caissier active est requise. Demandez au responsable des guichets de vérifier votre affectation pour la date opérationnelle.",
+      "officeRequired": "Demandez à un administrateur d’affecter une agence à votre compte utilisateur.",
+      "selfAuthorization": "Un superviseur autorisé distinct du caissier demandeur doit générer le numéro.",
+      "authorizationScope": "Le caissier ou la transaction est hors du périmètre autorisé ou n’est plus éligible.",
+      "notFound": "La transaction ou le caissier est introuvable dans votre périmètre autorisé.",
       "invalidAuthorization": "Autorisation invalide",
       "insufficientCash": "Espèces insuffisantes",
       "forbidden": "Vous n'êtes pas autorisé à annuler cette transaction.",
@@ -8241,7 +8411,28 @@
     "addCheck": "Ajouter vérifier",
     "removeCheck": "Retirez et contrôlez.",
     "confirm": "Confirmer l'inversion",
-    "success": "Renversement réussi"
+    "success": "Renversement réussi",
+    "authorizationGuidance": "Un superviseur doit générer ce numéro pour la transaction sélectionnée et le caissier demandeur. Il expire après 15 minutes et est requis pour la prévisualisation et l’annulation.",
+    "historyId": "ID de la transaction dans l’historique",
+    "cashierUserId": "ID utilisateur du caissier",
+    "cashierConfiguration": "Ouvrir la gestion des guichets et caissiers",
+    "recoveryGuidance": "Saisissez à nouveau le même numéro d’autorisation et renvoyez la demande initiale pour vérifier son résultat.",
+    "retry": "Renvoyer l’annulation initiale",
+    "supervisor": {
+      "title": "Autoriser une annulation",
+      "instructions": "Saisissez les identifiants exacts de la transaction dans l’historique et de l’utilisateur fournis par le caissier demandeur.",
+      "permissions": "La consultation d’une demande nécessite les droits de lecture de l’historique des transactions et des utilisateurs.",
+      "historyIdInvalid": "Saisissez un ID de transaction au format SAVINGS_DEPOSIT:123.",
+      "cashierUserIdInvalid": "Saisissez un ID utilisateur positif valide.",
+      "review": "Examiner la demande",
+      "requestingCashier": "Caissier demandeur",
+      "issue": "Générer le numéro d’autorisation",
+      "handoff": "Transmettez le numéro au caissier demandeur par un canal sécurisé approuvé.",
+      "expiresAt": "Expire le {{date}} (heure locale)",
+      "copy": "Copier le numéro",
+      "copied": "Numéro d’autorisation copié.",
+      "copyFailed": "La copie a échoué. Sélectionnez et copiez le numéro manuellement."
+    }
   },
   "cashPickup": {
     "title": "Collecte du tiroir-caisse",
@@ -8288,7 +8479,31 @@
     "print": "Imprimer le reçu",
     "reprint": "Réimprimer le reçu",
     "invalidQuantity": "Saisissez une quantité entière dans la limite du stock.",
-    "noDrawers": "Aucune caisse active ou destination approvisionnée disponible.",
+    "readiness": {
+      "noSource": {
+        "title": "Aucune caisse source éligible",
+        "message": "Votre utilisateur n’a aucune caisse éligible à la collecte pour la date comptable {{date}}.",
+        "guidance": "Vérifiez que votre utilisateur est lié à un employé actif, que cet employé est affecté comme caissier pour la date comptable, que le guichet est actif et dans sa période de validité, et que la caisse est ouverte et n’a pas déjà été clôturée aujourd’hui.",
+        "noStaff": "Votre utilisateur n’est lié à aucun employé ; aucune caisse ne peut donc lui être affectée."
+      },
+      "noDestination": {
+        "title": "Aucun caissier principal approvisionné",
+        "message": "Aucun caissier principal approvisionné éligible n’est disponible pour {{source}} à la date comptable {{date}}.",
+        "guidance": "Un caissier principal de la même agence doit avoir reçu un approvisionnement de caissier principal finalisé à la date comptable en cours, et sa caisse ne doit pas être clôturée pour la journée."
+      },
+      "noInventory": {
+        "title": "Rien à collecter",
+        "message": "{{source}} n’a aucune coupure d’espèces ni aucun chèque disponible pour la collecte.",
+        "guidance": "Les espèces deviennent disponibles lorsque la caisse est approvisionnée ou reçoit des opérations en espèces ; les chèques apparaissent une fois acceptés dans cette caisse."
+      },
+      "missingCatalog": "Aucune coupure active n’est configurée pour : {{currencies}}.",
+      "contactAdministrator": "Vous n’avez pas l’autorisation de modifier cette configuration. Contactez un administrateur autorisé, puis actualisez.",
+      "contextUnavailable": "Impossible de charger la configuration de la collecte de caisse. Actualisez pour réessayer.",
+      "invalidContext": "La configuration de collecte reçue du serveur est invalide. Actualisez et contactez un administrateur si le problème persiste."
+    },
+    "invalidCatalog": "Une coupure n’est plus active pour cette devise. Actualisez et saisissez à nouveau les quantités.",
+    "emptySelection": "Sélectionnez des espèces ou des chèques à collecter.",
+    "network": "Le serveur est injoignable. Vérifiez votre connexion et réessayez.",
     "invalidAuthorization": "Autorisation invalide",
     "insufficient": "Espèces insuffisantes. Actualisez le stock et réessayez.",
     "staleChecks": "Chèque en double ou non admissible. Actualisez la sélection.",
@@ -8314,6 +8529,7 @@
     "accountType": "Type de compte",
     "product": "Produit",
     "currency": "Devise",
+    "concept": "Libellé",
     "status": "Statut",
     "available": "Solde disponible",
     "operation": "Type d’opération",
@@ -8344,8 +8560,8 @@
     "step5": "5. Montant du virement",
     "changeClient": "Changer le donneur d’ordre",
     "details": "Détails du virement",
-    "noSources": "Aucun compte source éligible",
-    "noTargets": "Aucun compte destinataire éligible",
+    "noSources": "Aucun compte source éligible. Le compte source doit être un compte d'épargne actif d'un client actif, autoriser les retraits, ne pas être bloqué et disposer d'un solde disponible.",
+    "noTargets": "Aucun compte destinataire éligible en {{currency}}. Le compte destinataire doit être actif et libellé dans la même devise que le compte source.",
     "thirdClientNumber": "Numéro de client du tiers",
     "thirdName": "Nom du tiers",
     "searchBeneficiary": "Rechercher un bénéficiaire",
@@ -8395,7 +8611,10 @@
     "drawerSetupTitle": "Ouvrez votre caisse pour commencer",
     "openDrawer": "Ouvrir la caisse",
     "sourceAssignmentRequired": "Votre compte doit avoir une seule affectation active de caissier avec une caisse ouverte et approvisionnée pour la date ouvrée actuelle. Ouvrez et approvisionnez la caisse du jour, ou contactez l’administrateur, puis actualisez.",
-    "staffAssignmentRequired": "Votre compte n’est pas lié à un employé de caisse. Demandez à l’administrateur de le lier à une affectation active de caissier.",
+    "staffAssignmentRequired": "Votre compte utilisateur n’est lié à aucun employé, donc aucune caisse ne peut être trouvée pour vous.",
+    "staffAssignmentGuidance": "Demandez à un administrateur autorisé de lier votre compte utilisateur à un employé actif de votre bureau et d’affecter cet employé comme caissier d’un guichet actif. Ce n’est qu’ensuite qu’une caisse pourra être ouverte pour vous. Sélectionnez ensuite « Actualiser le stock ».",
+    "staffSetupTitle": "Association à un employé requise",
+    "viewDrawerOpening": "Voir l’ouverture de caisse",
     "source": "Caissier source",
     "businessDate": "Date comptable",
     "currency": "Devise",
@@ -11370,6 +11589,10 @@
       "catalogUpdates": {
         "description": "Services, devises et coupures",
         "terms": "catalogue, mise à jour, synchroniser, services"
+      },
+      "denominationCatalog": {
+        "description": "Billets et pièces comptés lors des opérations en espèces",
+        "terms": "coupures, billets, pièces, catalogue, configurer, espèces"
       },
       "cashAllocation": {
         "description": "Recevoir le fonds initial du jour",

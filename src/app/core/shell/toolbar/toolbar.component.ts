@@ -23,15 +23,15 @@ import {
   DestroyRef,
   inject
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSidenav } from '@angular/material/sidenav';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable, of } from 'rxjs';
-import { catchError, finalize, map, take } from 'rxjs/operators';
+import { catchError, filter, finalize, map, take } from 'rxjs/operators';
 
 /** Custom Services */
 import { AuthenticationService } from '../../authentication/authentication.service';
@@ -54,6 +54,11 @@ import { ThemeToggleComponent } from '../../../shared/theme-toggle/theme-toggle.
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { DocumentationLinksService } from 'app/shared/services/documentation-links.service';
 import { LogoutDialogComponent } from 'app/shared/logout-dialog/logout-dialog.component';
+
+/** True for any URL of the Specials tab, with or without a query string or fragment. */
+function isSpecialsUrl(url: string): boolean {
+  return /^\/specials(?:[/?#]|$)/.test(url);
+}
 
 /**
  * Toolbar component.
@@ -139,6 +144,15 @@ export class ToolbarComponent implements OnInit, AfterViewInit, AfterContentChec
 
   /** Sets the initial state of sidenav as collapsed. Not collapsed if false. */
   sidenavCollapsed = true;
+
+  /** True while a Specials screen is shown, so that its tab marks where the user is. */
+  readonly specialsActive = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => isSpecialsUrl(event.urlAfterRedirects))
+    ),
+    { initialValue: isSpecialsUrl(this.router.url) }
+  );
 
   /** Instance of sidenav. */
   @Input() sidenav: MatSidenav;

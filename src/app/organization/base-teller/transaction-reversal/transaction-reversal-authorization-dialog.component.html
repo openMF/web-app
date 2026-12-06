@@ -1,0 +1,107 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h2 mat-dialog-title>{{ 'transactionReversal.supervisor.title' | translate }}</h2>
+<mat-dialog-content>
+  @if (!issued) {
+    <p>{{ 'transactionReversal.supervisor.instructions' | translate }}</p>
+    <form [formGroup]="form" (ngSubmit)="reviewRequest()">
+      <mat-form-field>
+        <mat-label>{{ 'transactionReversal.historyId' | translate }}</mat-label>
+        <input
+          matInput
+          formControlName="historyId"
+          [readonly]="issuing"
+          autocomplete="off"
+          spellcheck="false"
+          required
+        />
+        <mat-error>{{ 'transactionReversal.supervisor.historyIdInvalid' | translate }}</mat-error>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ 'transactionReversal.cashierUserId' | translate }}</mat-label>
+        <input
+          matInput
+          formControlName="cashierUserId"
+          [readonly]="issuing"
+          inputmode="numeric"
+          autocomplete="off"
+          required
+        />
+        <mat-error>{{ 'transactionReversal.supervisor.cashierUserIdInvalid' | translate }}</mat-error>
+      </mat-form-field>
+      <button mat-button type="submit" [disabled]="form.invalid || reviewing || issuing || !!issued">
+        {{ 'transactionReversal.supervisor.review' | translate }}
+      </button>
+    </form>
+  }
+  @if (review; as request) {
+    <div class="review" aria-live="polite">
+      <p>
+        <strong>{{ request.transaction.historyId }}</strong> · {{ request.transaction.operation }} ·
+        {{ request.transaction.status }}
+      </p>
+      <p>
+        {{ request.transaction.transactionDate | date: 'medium' }} · {{ request.transaction.total }}
+        {{ request.transaction.currencyCode }}
+      </p>
+      @if (request.transaction.teller; as teller) {
+        <p>{{ teller.name }} · {{ teller.officeName }}</p>
+      }
+      <p>
+        <strong>{{ 'transactionReversal.supervisor.requestingCashier' | translate }}</strong>
+        {{ request.cashier.firstname }} {{ request.cashier.lastname }} · {{ request.cashier.username }} (#{{
+          request.cashier.id
+        }}) · {{ request.cashier.officeName }}
+      </p>
+    </div>
+  }
+  @if (reviewing || issuing) {
+    <mat-spinner diameter="32" [attr.aria-label]="'transactionReversal.loading' | translate"></mat-spinner>
+  }
+  @if (error) {
+    <p role="alert">{{ error | translate }}</p>
+  }
+  @if (issued; as authorization) {
+    <div aria-live="polite">
+      <p>{{ 'transactionReversal.supervisor.handoff' | translate }}</p>
+      <mat-form-field>
+        <mat-label>{{ 'transactionReversal.authorization' | translate }}</mat-label>
+        <input matInput readonly [value]="authorization.authorizationNumber" autocomplete="off" spellcheck="false" />
+      </mat-form-field>
+      <p>
+        {{
+          'transactionReversal.supervisor.expiresAt' | translate: { date: (authorization.expiresAt | date: 'medium') }
+        }}
+      </p>
+      @if (copied === true) {
+        <span role="status">{{ 'transactionReversal.supervisor.copied' | translate }}</span>
+      } @else if (copied === false) {
+        <span role="alert">{{ 'transactionReversal.supervisor.copyFailed' | translate }}</span>
+      }
+    </div>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>
+    @if (issued) {
+      {{ 'labels.buttons.Close' | translate }}
+    } @else {
+      {{ 'transactionReversal.cancel' | translate }}
+    }
+  </button>
+  @if (issued) {
+    <button mat-flat-button color="primary" type="button" (click)="copy()">
+      {{ 'transactionReversal.supervisor.copy' | translate }}
+    </button>
+  } @else if (review) {
+    <button mat-flat-button color="primary" type="button" (click)="issue()" [disabled]="issuing">
+      {{ 'transactionReversal.supervisor.issue' | translate }}
+    </button>
+  }
+</mat-dialog-actions>

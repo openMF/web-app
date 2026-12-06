@@ -22,6 +22,7 @@ export const TRANSFER_LABELS = [
   extract('accountTransfer.accountType'),
   extract('accountTransfer.product'),
   extract('accountTransfer.currency'),
+  extract('accountTransfer.concept'),
   extract('accountTransfer.status'),
   extract('accountTransfer.available'),
   extract('accountTransfer.operation'),

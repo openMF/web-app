@@ -1,4 +1,54 @@
 {
+  "tellerAml": {
+    "title": "AML patikra realiuoju laiku",
+    "idle": "Užpildykite operacijos duomenis.",
+    "loading": "Operacija tikrinama…",
+    "permission": "Neturite leidimo atlikti šį veiksmą.",
+    "UNAVAILABLE": "AML patikra nepasiekiama",
+    "expired": "Patikros laikas baigėsi. Atlikite naują patikrą.",
+    "ALLOW": "Patikra be sutapimų",
+    "ALERT": "Stebimų asmenų sąrašo įspėjimas",
+    "BLOCK": "Operacija užblokuota",
+    "REVIEW_REQUIRED": "Reikalinga atitikties peržiūra",
+    "confirmedMatch": "Pranešta apie patvirtintą sutapimą.",
+    "possibleMatch": "Pranešta apie galimą sutapimą.",
+    "partiesIncomplete": "Trūksta kliento arba susijusių asmenų patikros įrodymų.",
+    "clear": "Patikros tarnyba nerado sutapimų.",
+    "noClearance": "Kreipkitės į atitikties skyrių ir nurodykite patikros numerį.",
+    "account": "Sąskaita",
+    "method": "Mokėjimo būdas",
+    "CASH": "Grynieji",
+    "CHECK": "Čekis",
+    "reference": "Patikros numeris",
+    "screenedAt": "Patikros laikas",
+    "classification": "Sąrašo klasifikacija",
+    "notification": "Pranešimas atitikties skyriui",
+    "statusNotProvided": "Būsena nepasiekiama",
+    "escalationRequired": "Reikia papildomos peržiūros",
+    "escalationReason": "Šiam grynųjų įnašui reikia papildomos peržiūros.",
+    "viewForm": "Peržiūrėti formą",
+    "rescreen": "Atlikti naują patikrą",
+    "postingHeld": "Registravimas sustabdytas, kol Fineract įdiegs AML kontrolę.",
+    "formTitle": "Įnašo papildomos peržiūros forma",
+    "transactionDate": "Operacijos data",
+    "generateForm": "Sukurti formą",
+    "loadingForm": "Įkeliama forma…",
+    "formReference": "Formos numeris",
+    "signature": "Parašo patikra",
+    "verified": "Sistema patvirtino",
+    "signaturePending": "Laukiama parašo patikros",
+    "awaitingReviewer": "Formą turi išduoti nepriklausomas tikrintojas.",
+    "evidenceReference": "Parašo įrodymo numeris",
+    "verifySignature": "Patikrinti parašą",
+    "refreshForm": "Atnaujinti formos būseną",
+    "download": "Atsisiųsti PDF",
+    "print": "Spausdinti PDF",
+    "reviewForms": "Peržiūrėti formas",
+    "formUnavailable": "Nepavyko įkelti formos.",
+    "withdrawalReconcile": "Suderinkite išėmimą su operacijų skyriumi pagal pradinę nuorodą.",
+    "withdrawalUnverified": "Nepavyko patvirtinti Fineract užregistruoto išėmimo.",
+    "runScreening": "Patikrinti operaciją"
+  },
   "depositSelection": {
     "newDeposit": "Naujas įnašas",
     "searchHint": "Ieškokite pagal kliento vardą, kliento numerį arba taupomosios sąskaitos numerį.",
@@ -112,12 +162,18 @@
     "states": {
       "loadingFilters": "Įkeliami inventoriaus filtrai",
       "loadingInventory": "Įkeliamas kasos inventorius",
-      "empty": "Kasos inventoriaus įrašų nerasta."
+      "empty": "Kasos inventoriaus įrašų nerasta.",
+      "emptyFiltered": "Pasirinktus filtrus atitinkančių įrašų nėra. Norėdami įtraukti daugiau įrašų, filtre pasirinkite Visi.",
+      "emptyScope": "Kasos inventorius apima grynuosius pinigus, užregistruotus dabartinę verslo datą, ir vis dar saugomus čekius. Ankstesnių verslo datų grynųjų pinigų likučiai neperkeliami."
     },
     "errors": {
       "context": "Nepavyko įkelti kasos inventoriaus filtrų.",
       "inventory": "Nepavyko įkelti kasos inventoriaus.",
-      "forbidden": "Neturite teisės peržiūrėti kasos inventoriaus."
+      "forbidden": "Neturite teisės peržiūrėti kasos inventoriaus.",
+      "custodianUnavailable": "Pasirinktas saugotojas neegzistuoja arba nepatenka į jūsų prieigos sritį. Pasirinkite kitą saugotoją arba Visi.",
+      "currencyUnsupported": "Pasirinkta valiuta neįjungta. Pasirinkite kitą valiutą arba Visi.",
+      "transactionTypeInvalid": "Pasirinktas operacijos tipas nepalaikomas. Pasirinkite Grynieji, Čekis arba Visi.",
+      "invalidFilters": "Pasirinkti filtrai atmesti. Patikrinkite juos ir pritaikykite filtrus iš naujo."
     }
   },
   "creditPayment": {
@@ -304,7 +360,8 @@
       "preview": "Operacijos peržiūra",
       "printReceipt": "Spausdinti kvitą",
       "reprintReceipt": "Perspausdinti kvitą",
-      "retrySameTransaction": "Pakartoti tą pačią operaciją"
+      "retrySameTransaction": "Pakartoti tą pačią operaciją",
+      "configureDenominations": "Konfigūruoti nominalus"
     },
     "denominationTypes": {
       "BANKNOTE": "Banknotas",
@@ -388,6 +445,7 @@
     "guidance": {
       "opening": "Ši eiga skirta pradiniam saugyklos ir kasos atidarymui. Papildomoms lėšoms atviroje kasoje reikia leidžiamo grynųjų pervedimo; atidarymo negalima kartoti tą pačią darbo dieną ta pačia valiuta.",
       "denominations": "{{currency}} neturi aktyvių nominalų. Paprašykite įgalioto administratoriaus sukonfigūruoti katalogą. Peržiūra neprieinama; savavališkų grynųjų verčių įvesti negalima.",
+      "configureDenominations": "{{currency}} neturi aktyvių nominalų. Užregistruokite arba aktyvuokite juos Nominalų kataloge; šis ekranas juos įkels, kai grįšite arba pasirinksite Bandyti dar kartą.",
       "pending": "Operacijos rezultatas neaiškus. Prieš pradėdami kitą operaciją pakartokite tą pačią operaciją, kad gautumėte jos rezultatą."
     },
     "recovery": {
@@ -439,6 +497,97 @@
       "FAILED": "Atnaujinti nepavyko",
       "UPDATING": "Atnaujinama...",
       "UPDATE_REQUIRED": "Reikia atnaujinti"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Nominalų katalogas",
+    "description": "Banknotai ir monetos, kuriuos skaičiuoja Base Teller grynųjų pinigų procesai. Skaičiuoti galima tik aktyvius nominalus; užregistruotų nominalų negalima redaguoti, išjungti ar ištrinti.",
+    "labels": {
+      "currency": "Valiuta",
+      "status": "Būsena",
+      "identifier": "Identifikatorius",
+      "value": "Vertė",
+      "type": "Tipas",
+      "actions": "Veiksmai",
+      "activeCount": "Aktyvių: {{active}} iš {{total}}",
+      "notEnabled": "Valiuta neįjungta"
+    },
+    "filters": {
+      "allCurrencies": "Visos valiutos",
+      "ALL": "Visi",
+      "ACTIVE": "Aktyvūs",
+      "INACTIVE": "Neaktyvūs"
+    },
+    "status": {
+      "active": "Aktyvus",
+      "inactive": "Neaktyvus"
+    },
+    "types": {
+      "BANKNOTE": "Banknotas",
+      "COIN": "Moneta"
+    },
+    "actions": {
+      "register": "Registruoti nominalą",
+      "registerCurrency": "Registruoti {{currency}} nominalą",
+      "activate": "Aktyvuoti",
+      "activateNamed": "Aktyvuoti {{identifier}}",
+      "refresh": "Atnaujinti katalogą",
+      "returnToOpening": "Grįžti į kasos atidarymą"
+    },
+    "registration": {
+      "title": "Registruoti nominalą",
+      "active": "Aktyvus grynųjų pinigų operacijoms",
+      "hints": {
+        "currencyCode": "Nepavyko įkelti organizacijos valiutų. Įveskite trijų raidžių ISO kodą; serveris patikrins, ar valiuta įjungta.",
+        "identifier": "Raidės, skaitmenys, taškai, brūkšneliai ir pabraukimai. Išsaugoma didžiosiomis raidėmis; turi būti unikalus.",
+        "value": "Nominalioji vertė su ne daugiau kaip {{places}} skaitmenimis po kablelio.",
+        "active": "Neaktyvūs nominalai išsaugomi, tačiau juos skaičiuoti galima tik juos aktyvavus."
+      }
+    },
+    "activation": {
+      "heading": "Aktyvuoti nominalą",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) iš karto taps prieinamas visuose grynųjų pinigų procesuose ir jo nebus galima išjungti. Aktyvuoti"
+    },
+    "states": {
+      "loading": "Įkeliamas nominalų katalogas",
+      "emptyCurrency": "Valiutai {{currency}} neužregistruotas nė vienas nominalas.",
+      "emptyFiltered": "Nė vienas {{currency}} nominalas neatitinka pasirinktos būsenos.",
+      "noCurrencies": "Neįjungta jokia organizacijos valiuta ir neužregistruotas nė vienas nominalas."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} užregistruotas ir aktyvus. {{currency}} grynųjų pinigų procesai jau gali jį skaičiuoti.",
+      "registeredInactive": "{{identifier}} užregistruotas kaip neaktyvus. Aktyvuokite jį, kad būtų galima skaičiuoti.",
+      "activated": "{{identifier}} aktyvus. {{currency}} grynųjų pinigų procesai jau gali jį skaičiuoti.",
+      "refreshFailed": "Pakeitimas išsaugotas, bet katalogo atnaujinti nepavyko. Pasirinkite Bandyti dar kartą."
+    },
+    "errors": {
+      "required": "Šis laukas privalomas",
+      "identifierPattern": "Pradėkite raide arba skaitmeniu; naudokite tik raides, skaitmenis, taškus, brūkšnelius ir pabraukimus",
+      "identifierLength": "Naudokite ne daugiau kaip 100 simbolių",
+      "decimal": "Įveskite skaičių su ne daugiau kaip {{places}} skaitmenimis po kablelio, dešimtainiu skyrikliu naudodami tašką (.)",
+      "positive": "Įveskite didesnę nei nulis vertę",
+      "duplicateIdentifier": "Nominalas su šiuo identifikatoriumi jau užregistruotas.",
+      "duplicateValue": "Šiai valiutai jau užregistruotas tokios vertės nominalas. Jei jis neaktyvus, verčiau jį aktyvuokite.",
+      "currencyNotEnabled": "Ši valiuta organizacijai neįjungta.",
+      "currencyCode": "Įveskite trijų raidžių ISO valiutos kodą",
+      "type": "Pasirinkite Banknotas arba Moneta.",
+      "referenceChanged": "Įrašant pasikeitė valiutos konfigūracija. Atnaujinkite ir bandykite dar kartą.",
+      "validation": "Peržiūrėkite pažymėtus laukus.",
+      "generic": "Užklausos įvykdyti nepavyko. Bandykite dar kartą.",
+      "unsupported": "Prijungtas serveris nepalaiko nominalų katalogo valdymo.",
+      "registerForbidden": "Neturite teisės registruoti nominalų.",
+      "activateForbidden": "Neturite teisės aktyvuoti nominalų.",
+      "readForbidden": "Neturite teisės peržiūrėti nominalų katalogo.",
+      "load": "Nominalų katalogo įkelti nepavyko.",
+      "noCurrencies": "Nepavyko įkelti įjungtų organizacijos valiutų. Sukonfigūruokite organizacijos valiutas arba uždarykite šį langą ir atnaujinkite katalogą.",
+      "uncertain": "Rezultatas nežinomas. Prieš bandydami dar kartą, atnaujinkite katalogą ir patikrinkite, ar nominalas užregistruotas.",
+      "activationUncertain": "Aktyvavimo rezultatas nežinomas. Katalogas atnaujintas; patikrinkite nominalo būseną.",
+      "notFound": "{{identifier}} nebeegzistuoja. Katalogas atnaujintas.",
+      "activationFailed": "Nepavyko aktyvuoti {{identifier}}.",
+      "activationType": "Jo tipas nėra banknotas ar moneta, kuriuos skaičiuoja grynųjų pinigų procesai.",
+      "activationIdentifier": "Jo identifikatoriuje yra simbolių, kurių grynųjų pinigų procesai nepriima.",
+      "activationDuplicate": "Tą patį identifikatorių jau naudoja aktyvus nominalas.",
+      "activationValue": "Jo vertė nėra teigiama suma su valiutos skaitmenimis po kablelio."
     }
   },
   "servicePayment": {
@@ -1796,7 +1945,8 @@
       "Retry now": "Bandyti dabar",
       "Details": "Detalės",
       "Copy diagnostics": "Kopijuoti diagnostiką",
-      "Report issue": "Pranešti apie problemą"
+      "Report issue": "Pranešti apie problemą",
+      "Create Fee Refund": "Sukurti mokesčio grąžinimą"
     },
     "catalogs": {
       "% Amount": "Suma",
@@ -2090,7 +2240,8 @@
       "Deposit Type": "Indėlio tipas",
       "Share Building Contribution": "Įnašas akcijoms kaupti",
       "Share Solidarity Fund": "Akcijų solidarumo fondas",
-      "account_transfer": "Pervedimas tarp sąskaitų"
+      "account_transfer": "Pervedimas tarp sąskaitų",
+      "Fee Refund": "Mokesčio grąžinimas"
     },
     "commons": {
       "50 characters long": "50 simbolių ilgio",
@@ -4955,7 +5106,11 @@
       "Cash GL Account": "Grynųjų pinigų DK sąskaita",
       "Settlement GL Account": "Atsiskaitymo DK sąskaita",
       "Commission GL Account": "Komisinio mokesčio DK sąskaita",
-      "Commission VAT GL Account": "Komisinio mokesčio PVM DK sąskaita"
+      "Commission VAT GL Account": "Komisinio mokesčio PVM DK sąskaita",
+      "Supported Fee Refund Types": "Palaikomi mokesčio grąžinimo tipai",
+      "Skip Fee Refund Transaction Posting": "Praleisti mokesčio grąžinimo įrašą",
+      "Total Interest Refund": "Bendras palūkanų grąžinimas",
+      "Total Fee Refund": "Bendras mokesčio grąžinimas"
     },
     "links": {
       "Community": "bendruomenė",
@@ -5073,6 +5228,7 @@
       "Self Service": "Savitarna",
       "Sell Loan": "Parduodu Paskola",
       "Settings": "Nustatymai",
+      "Specials": "Specialios operacijos",
       "Sign Out": "Atsijungti",
       "System": "Sistema",
       "Task Management": "Užduočių valdymas",
@@ -7399,7 +7555,9 @@
     "Make Payment": "Atlikti mokėjimą",
     "Delinquency bucket classification override also unlocks": "Taip pat leidžia paskolos sąskaitoje keisti vėlavimo atidėjimo dienas ir pradžios tipą.",
     "Breach override also unlocks": "Taip pat leidžia paskolos sąskaitoje keisti near breach, breach atidėjimo dienas ir pradžios tipą.",
-    "Reporting Dashboard": "CB-ILD ataskaitų skydelis"
+    "Reporting Dashboard": "CB-ILD ataskaitų skydelis",
+    "Create Fee Refund": "Sukurti mokesčio grąžinimą",
+    "Refund transactions where fee refund will automatically be calculated": "Grąžinimo operacijos, kurioms mokesčio grąžinimas bus apskaičiuotas automatiškai"
   },
   "countries": {
     "AF": "Afganistanas",
@@ -8020,7 +8178,14 @@
       "detail": "Nepavyko įkelti operacijos informacijos.",
       "denominations": "Nepavyko įkelti nominalų informacijos.",
       "receiptUnavailable": "Šios operacijos kvitas nepasiekiamas.",
+      "receiptInvalid": "Kvito nepavyko perskaityti, todėl niekas nebuvo išspausdinta. Bandykite dar kartą arba kreipkitės į palaikymo tarnybą.",
+      "receiptNotFound": "Ši operacija nebepasiekiama. Raskite ją iš naujo ir pasirinkite.",
+      "receiptForbidden": "Neturite teisės pakartotinai spausdinti šio kvito.",
+      "receiptLoad": "Nepavyko įkelti kvito. Patikrinkite ryšį ir bandykite dar kartą.",
       "report": "Nepavyko įkelti operacijų istorijos ataskaitos."
+    },
+    "receipt": {
+      "reprintNotice": "Pakartotinis spausdinimas – originalaus kvito kopija"
     },
     "validation": {
       "dateRange": "Data nuo turi būti ankstesnė arba lygi datai iki.",
@@ -8199,6 +8364,11 @@
     "checkNumber": "Čekio numeris",
     "cancel": "Atšaukti",
     "errors": {
+      "cashierRequired": "Reikalingas aktyvus kasininko priskyrimas. Paprašykite kasų administratoriaus patikrinti jūsų priskyrimą darbo datai.",
+      "officeRequired": "Paprašykite administratoriaus priskirti padalinį jūsų naudotojo paskyrai.",
+      "selfAuthorization": "Numerį turi išduoti kitas įgaliotas vadovas nei užklausą pateikęs kasininkas.",
+      "authorizationScope": "Kasininkas arba operacija nepatenka į autorizacijos sritį arba nebeatitinka reikalavimų.",
+      "notFound": "Pagal jūsų teises operacijos arba kasininko rasti nepavyko.",
       "invalidAuthorization": "Neteisingas autorizavimas",
       "insufficientCash": "Nepakanka grynųjų",
       "forbidden": "Neturite leidimo atšaukti šios operacijos.",
@@ -8241,7 +8411,28 @@
     "removeCheck": "Pašalinti čekį",
     "warning": "Šis atšaukimas pakeis apskaitos, grynųjų pinigų ir čekio būseną.",
     "success": "Sėkmingas atšaukimas",
-    "confirm": "Patvirtinti atšaukimą"
+    "confirm": "Patvirtinti atšaukimą",
+    "authorizationGuidance": "Vadovas turi išduoti šį numerį pasirinktai operacijai ir užklausą pateikusiam kasininkui. Jis galioja 15 minučių ir būtinas peržiūrai bei operacijos atšaukimui.",
+    "historyId": "Operacijos ID istorijoje",
+    "cashierUserId": "Kasininko naudotojo ID",
+    "cashierConfiguration": "Atidaryti kasų ir kasininkų valdymą",
+    "recoveryGuidance": "Dar kartą įveskite tą patį autorizacijos numerį ir pakartokite pradinę užklausą, kad patikrintumėte jos rezultatą.",
+    "retry": "Pakartoti pradinį atšaukimą",
+    "supervisor": {
+      "title": "Autorizuoti operacijos atšaukimą",
+      "instructions": "Įveskite tikslius kasininko pateiktus operacijos istorijos ir naudotojo ID.",
+      "permissions": "Užklausai peržiūrėti reikia operacijų istorijos ir naudotojų skaitymo teisių.",
+      "historyIdInvalid": "Įveskite operacijos istorijos ID formatu SAVINGS_DEPOSIT:123.",
+      "cashierUserIdInvalid": "Įveskite galiojantį teigiamą naudotojo ID.",
+      "review": "Peržiūrėti užklausą",
+      "requestingCashier": "Užklausą pateikęs kasininkas",
+      "issue": "Išduoti autorizacijos numerį",
+      "handoff": "Perduokite numerį užklausą pateikusiam kasininkui patvirtintu saugiu kanalu.",
+      "expiresAt": "Galioja iki {{date}} (vietos laiku)",
+      "copy": "Kopijuoti numerį",
+      "copied": "Autorizacijos numeris nukopijuotas.",
+      "copyFailed": "Nukopijuoti nepavyko. Pažymėkite ir nukopijuokite numerį rankiniu būdu."
+    }
   },
   "cashPickup": {
     "title": "Kasos lėšų paėmimas",
@@ -8288,7 +8479,31 @@
     "print": "Spausdinti kvitą",
     "reprint": "Pakartotinai spausdinti kvitą",
     "invalidQuantity": "Įveskite sveikąjį kiekį neviršydami turimo likučio.",
-    "noDrawers": "Nėra aktyvios pradinės kasos arba finansuoto gavėjo.",
+    "readiness": {
+      "noSource": {
+        "title": "Nėra tinkamos pradinės kasos",
+        "message": "Jūsų naudotojas neturi kasos, tinkamos paėmimui darbo datą {{date}}.",
+        "guidance": "Patikrinkite, ar jūsų naudotojas susietas su aktyviu darbuotoju, ar šis darbuotojas paskirtas kasininku darbo datai, ar langelis aktyvus ir galiojantis ir ar kasa atidaryta ir šiandien dar neuždaryta.",
+        "noStaff": "Jūsų naudotojas nesusietas su darbuotoju, todėl jam negalima priskirti kasos."
+      },
+      "noDestination": {
+        "title": "Nėra finansuoto vyriausiojo kasininko",
+        "message": "Darbo datą {{date}} kasai {{source}} nėra tinkamo finansuoto vyriausiojo kasininko.",
+        "guidance": "To paties padalinio vyriausiasis kasininkas turi gauti užbaigtą vyriausiojo kasininko aprūpinimą einamąją darbo datą, o jo kasa tą dieną neturi būti uždaryta."
+      },
+      "noInventory": {
+        "title": "Nėra ką paimti",
+        "message": "{{source}} neturi paimti galimų grynųjų pinigų nominalų ar čekių.",
+        "guidance": "Grynieji pinigai tampa prieinami, kai kasa aprūpinama arba gauna grynųjų pinigų operacijų; čekiai rodomi, kai jie priimami į šią kasą."
+      },
+      "missingCatalog": "Šioms valiutoms nesukonfigūruota aktyvių nominalų: {{currencies}}.",
+      "contactAdministrator": "Neturite leidimo keisti šios konfigūracijos. Kreipkitės į įgaliotą administratorių, tada atnaujinkite.",
+      "contextUnavailable": "Nepavyko įkelti kasos lėšų paėmimo konfigūracijos. Atnaujinkite ir bandykite dar kartą.",
+      "invalidContext": "Iš serverio gauta paėmimo konfigūracija netinkama. Atnaujinkite, o jei problema išlieka, kreipkitės į administratorių."
+    },
+    "invalidCatalog": "Nominalas šiai valiutai nebėra aktyvus. Atnaujinkite ir iš naujo įveskite kiekius.",
+    "emptySelection": "Pasirinkite paimtinus grynuosius pinigus arba čekius.",
+    "network": "Nepavyko prisijungti prie serverio. Patikrinkite ryšį ir bandykite dar kartą.",
     "invalidAuthorization": "Neteisingas patvirtinimas",
     "insufficient": "Nepakanka grynųjų. Atnaujinkite likutį ir bandykite dar kartą.",
     "staleChecks": "Čekis dubliuotas arba nebetinkamas. Atnaujinkite ir pasirinkite iš naujo.",
@@ -8314,6 +8529,7 @@
     "accountType": "Sąskaitos tipas",
     "product": "Produktas",
     "currency": "Valiuta",
+    "concept": "Straipsnis",
     "status": "Būsena",
     "available": "Disponuojamas likutis",
     "operation": "Operacijos tipas",
@@ -8344,8 +8560,8 @@
     "step5": "5. Pervedimo suma",
     "changeClient": "Keisti mokėtoją",
     "details": "Pervedimo duomenys",
-    "noSources": "Nėra tinkamų šaltinio sąskaitų",
-    "noTargets": "Nėra tinkamų gavėjo sąskaitų",
+    "noSources": "Nėra tinkamų šaltinio sąskaitų. Šaltinio sąskaita turi būti aktyvaus kliento aktyvi taupomoji sąskaita, leidžianti išėmimus, neužblokuota ir turinti likutį.",
+    "noTargets": "Nėra tinkamų gavėjo sąskaitų valiuta {{currency}}. Gavėjo sąskaita turi būti aktyvi ir ta pačia valiuta kaip šaltinio sąskaita.",
     "thirdClientNumber": "Trečiosios šalies kliento numeris",
     "thirdName": "Trečiosios šalies vardas",
     "searchBeneficiary": "Ieškoti gavėjo",
@@ -8395,7 +8611,10 @@
     "drawerSetupTitle": "Pradėkite atidarydami savo kasą",
     "openDrawer": "Atidaryti kasą",
     "sourceAssignmentRequired": "Jūsų paskyrai reikia tik vieno aktyvaus kasininko priskyrimo su atidaryta ir grynaisiais aprūpinta kasa dabartinei darbo dienai. Atidarykite ir aprūpinkite šiandienos kasą arba kreipkitės į administratorių, tada atnaujinkite.",
-    "staffAssignmentRequired": "Jūsų paskyra nesusieta su kasos darbuotoju. Paprašykite administratoriaus susieti aktyvų kasininko priskyrimą.",
+    "staffAssignmentRequired": "Jūsų naudotojo paskyra nesusieta su jokiu darbuotoju, todėl jums nepavyksta rasti kasos.",
+    "staffAssignmentGuidance": "Paprašykite įgalioto administratoriaus susieti jūsų naudotojo paskyrą su aktyviu jūsų skyriaus darbuotoju ir priskirti tą darbuotoją kasininku aktyviai kasai. Tik tada jums bus galima atidaryti kasą. Tada pasirinkite „Atnaujinti atsargas“.",
+    "staffSetupTitle": "Būtina susieti su darbuotoju",
+    "viewDrawerOpening": "Peržiūrėti kasos atidarymą",
     "source": "Pradinis kasininkas",
     "businessDate": "Darbo data",
     "currency": "Valiuta",
@@ -11370,6 +11589,10 @@
       "catalogUpdates": {
         "description": "Paslaugos, valiutos ir nominalai",
         "terms": "katalogas, atnaujinimas, sinchronizuoti, sinchronizavimas, paslaugos"
+      },
+      "denominationCatalog": {
+        "description": "Banknotai ir monetos, skaičiuojami grynųjų pinigų operacijose",
+        "terms": "nominalai, banknotai, monetos, katalogas, konfigūruoti, grynieji"
       },
       "cashAllocation": {
         "description": "Gauti dienos pradines lėšas",

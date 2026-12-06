@@ -1,4 +1,54 @@
 {
+  "tellerAml": {
+    "title": "AML pārbaude reāllaikā",
+    "idle": "Aizpildiet darījuma informāciju.",
+    "loading": "Notiek pārbaude…",
+    "permission": "Jums nav atļaujas veikt šo darbību.",
+    "UNAVAILABLE": "AML pārbaude nav pieejama",
+    "expired": "Pārbaudes termiņš beidzies. Pārbaudiet vēlreiz.",
+    "ALLOW": "Atbilstība nav atrasta",
+    "ALERT": "Uzraudzības saraksta brīdinājums",
+    "BLOCK": "Darījums bloķēts",
+    "REVIEW_REQUIRED": "Nepieciešama atbilstības pārbaude",
+    "confirmedMatch": "Ziņots par apstiprinātu atbilstību.",
+    "possibleMatch": "Ziņots par iespējamu atbilstību.",
+    "partiesIncomplete": "Klienta vai saistīto personu pārbaudes pierādījumi ir nepilnīgi.",
+    "clear": "Pārbaudes pakalpojums neatrada atbilstību.",
+    "noClearance": "Sazinieties ar atbilstības nodaļu un norādiet pārbaudes atsauci.",
+    "account": "Konts",
+    "method": "Maksājuma veids",
+    "CASH": "Skaidra nauda",
+    "CHECK": "Čeks",
+    "reference": "Pārbaudes atsauce",
+    "screenedAt": "Pārbaudes laiks",
+    "classification": "Saraksta klasifikācija",
+    "notification": "Paziņojums atbilstības nodaļai",
+    "statusNotProvided": "Statuss nav pieejams",
+    "escalationRequired": "Nepieciešama papildu izskatīšana",
+    "escalationReason": "Šai skaidrās naudas iemaksai nepieciešama papildu izskatīšana.",
+    "viewForm": "Skatīt veidlapu",
+    "rescreen": "Veikt jaunu pārbaudi",
+    "postingHeld": "Grāmatošana apturēta līdz AML kontroles ieviešanai Fineract sistēmā.",
+    "formTitle": "Iemaksas papildu izskatīšanas veidlapa",
+    "transactionDate": "Darījuma datums",
+    "generateForm": "Izveidot veidlapu",
+    "loadingForm": "Notiek veidlapas ielāde…",
+    "formReference": "Veidlapas atsauce",
+    "signature": "Paraksta pārbaude",
+    "verified": "Pārbaudīts sistēmā",
+    "signaturePending": "Gaida paraksta pārbaudi",
+    "awaitingReviewer": "Veidlapa jāizsniedz neatkarīgam pārbaudītājam.",
+    "evidenceReference": "Paraksta pierādījuma atsauce",
+    "verifySignature": "Pārbaudīt parakstu",
+    "refreshForm": "Atjaunināt veidlapas statusu",
+    "download": "Lejupielādēt PDF",
+    "print": "Drukāt PDF",
+    "reviewForms": "Pārskatīt veidlapas",
+    "formUnavailable": "Neizdevās ielādēt veidlapu.",
+    "withdrawalReconcile": "Saskaņojiet izmaksu ar darījumu nodaļu, izmantojot sākotnējo atsauci.",
+    "withdrawalUnverified": "Neizdevās apstiprināt izmaksu Fineract sistēmā.",
+    "runScreening": "Pārbaudīt darījumu"
+  },
   "depositSelection": {
     "newDeposit": "Jauna iemaksa",
     "searchHint": "Meklējiet pēc klienta vārda, klienta numura vai krājkonta numura.",
@@ -112,12 +162,18 @@
     "states": {
       "loadingFilters": "Ielādē inventāra filtrus",
       "loadingInventory": "Ielādē kases inventāru",
-      "empty": "Kases inventāra ieraksti nav atrasti."
+      "empty": "Kases inventāra ieraksti nav atrasti.",
+      "emptyFiltered": "Atlasītajiem filtriem nekas neatbilst. Lai iekļautu vairāk ierakstu, filtrā atlasiet Visi.",
+      "emptyScope": "Kases inventārā ir iekļauta skaidra nauda, kas reģistrēta pašreizējā biznesa datumā, un čeki, kas joprojām ir glabāšanā. Skaidrās naudas atlikumi no iepriekšējiem biznesa datumiem netiek pārnesti."
     },
     "errors": {
       "context": "Neizdevās ielādēt kases inventāra filtrus.",
       "inventory": "Neizdevās ielādēt kases inventāru.",
-      "forbidden": "Jums nav atļaujas skatīt kases inventāru."
+      "forbidden": "Jums nav atļaujas skatīt kases inventāru.",
+      "custodianUnavailable": "Atlasītais glabātājs neeksistē vai ir ārpus jūsu piekļuves tvēruma. Izvēlieties citu glabātāju vai atlasiet Visi.",
+      "currencyUnsupported": "Atlasītā valūta nav iespējota. Izvēlieties citu valūtu vai atlasiet Visi.",
+      "transactionTypeInvalid": "Atlasītais darījuma veids netiek atbalstīts. Izvēlieties Skaidra nauda, Čeks vai Visi.",
+      "invalidFilters": "Atlasītie filtri tika noraidīti. Pārskatiet tos un lietojiet filtrus vēlreiz."
     }
   },
   "creditPayment": {
@@ -304,7 +360,8 @@
       "preview": "Darījuma priekšskatījums",
       "printReceipt": "Drukāt kvīti",
       "reprintReceipt": "Atkārtoti drukāt kvīti",
-      "retrySameTransaction": "Atkārtot to pašu darījumu"
+      "retrySameTransaction": "Atkārtot to pašu darījumu",
+      "configureDenominations": "Konfigurēt nominālus"
     },
     "denominationTypes": {
       "BANKNOTE": "Banknote",
@@ -388,6 +445,7 @@
     "guidance": {
       "opening": "Izmantojiet šo darbplūsmu sākotnējai seifa un kases atvēršanai. Papildu līdzekļiem atvērtā kasē nepieciešams atbalstīts skaidras naudas pārvedums; atvēršanu nevar atkārtot tajā pašā darba dienā un valūtā.",
       "denominations": "Valūtai {{currency}} nav aktīvu nominālu. Lūdziet pilnvarotam administratoram konfigurēt katalogu. Priekšskatījums nav pieejams; patvaļīgas skaidras naudas vērtības nevar ievadīt.",
+      "configureDenominations": "Valūtai {{currency}} nav aktīvu nominālu. Reģistrējiet vai aktivizējiet tos Nominālu katalogā; šis ekrāns tos ielādēs, kad atgriezīsieties vai atlasīsiet Mēģināt vēlreiz.",
       "pending": "Darījuma iznākums nav zināms. Pirms citas darbības sākšanas atkārtojiet to pašu darījumu, lai atgūtu rezultātu."
     },
     "recovery": {
@@ -439,6 +497,97 @@
       "FAILED": "Atjaunināšana neizdevās",
       "UPDATING": "Atjaunina...",
       "UPDATE_REQUIRED": "Nepieciešams atjauninājums"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Nominālu katalogs",
+    "description": "Banknotes un monētas, ko skaita Base Teller skaidras naudas procesi. Skaitīt var tikai aktīvus nominālus; reģistrētus nominālus nevar rediģēt, deaktivizēt vai dzēst.",
+    "labels": {
+      "currency": "Valūta",
+      "status": "Statuss",
+      "identifier": "Identifikators",
+      "value": "Vērtība",
+      "type": "Tips",
+      "actions": "Darbības",
+      "activeCount": "Aktīvi: {{active}} no {{total}}",
+      "notEnabled": "Valūta nav iespējota"
+    },
+    "filters": {
+      "allCurrencies": "Visas valūtas",
+      "ALL": "Visi",
+      "ACTIVE": "Aktīvie",
+      "INACTIVE": "Neaktīvie"
+    },
+    "status": {
+      "active": "Aktīvs",
+      "inactive": "Neaktīvs"
+    },
+    "types": {
+      "BANKNOTE": "Banknote",
+      "COIN": "Monēta"
+    },
+    "actions": {
+      "register": "Reģistrēt nominālu",
+      "registerCurrency": "Reģistrēt {{currency}} nominālu",
+      "activate": "Aktivizēt",
+      "activateNamed": "Aktivizēt {{identifier}}",
+      "refresh": "Atsvaidzināt katalogu",
+      "returnToOpening": "Atgriezties pie kases atvēršanas"
+    },
+    "registration": {
+      "title": "Reģistrēt nominālu",
+      "active": "Aktīvs skaidras naudas operācijām",
+      "hints": {
+        "currencyCode": "Organizācijas valūtas nevarēja ielādēt. Ievadiet trīs burtu ISO kodu; serveris pārbauda, vai valūta ir iespējota.",
+        "identifier": "Burti, cipari, punkti, defises un pasvītras. Tiek saglabāts ar lielajiem burtiem; jābūt unikālam.",
+        "value": "Nominālvērtība ar ne vairāk kā {{places}} decimālzīmēm.",
+        "active": "Neaktīvi nomināli tiek saglabāti, taču tos var skaitīt tikai pēc aktivizēšanas."
+      }
+    },
+    "activation": {
+      "heading": "Aktivizēt nominālu",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) nekavējoties būs pieejams visos skaidras naudas procesos, un to nevarēs deaktivizēt. Aktivizēt"
+    },
+    "states": {
+      "loading": "Ielādē nominālu katalogu",
+      "emptyCurrency": "Valūtai {{currency}} nav reģistrēts neviens nomināls.",
+      "emptyFiltered": "Neviens {{currency}} nomināls neatbilst atlasītajam statusam.",
+      "noCurrencies": "Nav iespējota neviena organizācijas valūta, un nav reģistrēts neviens nomināls."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} ir reģistrēts un aktīvs. {{currency}} skaidras naudas procesi to jau var skaitīt.",
+      "registeredInactive": "{{identifier}} ir reģistrēts kā neaktīvs. Aktivizējiet to, lai to varētu skaitīt.",
+      "activated": "{{identifier}} ir aktīvs. {{currency}} skaidras naudas procesi to jau var skaitīt.",
+      "refreshFailed": "Izmaiņas ir saglabātas, taču katalogu neizdevās atsvaidzināt. Atlasiet Mēģināt vēlreiz."
+    },
+    "errors": {
+      "required": "Šis lauks ir obligāts",
+      "identifierPattern": "Sāciet ar burtu vai ciparu; izmantojiet tikai burtus, ciparus, punktus, defises un pasvītras",
+      "identifierLength": "Izmantojiet ne vairāk kā 100 rakstzīmes",
+      "decimal": "Ievadiet skaitli ar ne vairāk kā {{places}} decimālzīmēm, kā decimālatdalītāju izmantojot punktu (.)",
+      "positive": "Ievadiet vērtību, kas lielāka par nulli",
+      "duplicateIdentifier": "Nomināls ar šo identifikatoru jau ir reģistrēts.",
+      "duplicateValue": "Šai valūtai jau ir reģistrēts nomināls ar šādu vērtību. Ja tas ir neaktīvs, labāk aktivizējiet to.",
+      "currencyNotEnabled": "Šī valūta organizācijai nav iespējota.",
+      "currencyCode": "Ievadiet trīs burtu ISO valūtas kodu",
+      "type": "Atlasiet Banknote vai Monēta.",
+      "referenceChanged": "Saglabāšanas laikā mainījās valūtas konfigurācija. Atsvaidziniet un mēģiniet vēlreiz.",
+      "validation": "Pārskatiet iezīmētos laukus.",
+      "generic": "Pieprasījumu neizdevās izpildīt. Mēģiniet vēlreiz.",
+      "unsupported": "Pievienotais serveris neatbalsta nominālu kataloga pārvaldību.",
+      "registerForbidden": "Jums nav atļaujas reģistrēt nominālus.",
+      "activateForbidden": "Jums nav atļaujas aktivizēt nominālus.",
+      "readForbidden": "Jums nav atļaujas skatīt nominālu katalogu.",
+      "load": "Nominālu katalogu neizdevās ielādēt.",
+      "noCurrencies": "Neizdevās ielādēt iespējotās organizācijas valūtas. Konfigurējiet organizācijas valūtas vai aizveriet šo dialogu un atsvaidziniet katalogu.",
+      "uncertain": "Rezultāts nav zināms. Pirms mēģināt vēlreiz, atsvaidziniet katalogu un pārbaudiet, vai nomināls ir reģistrēts.",
+      "activationUncertain": "Aktivizēšanas rezultāts nav zināms. Katalogs ir atsvaidzināts; pārbaudiet nomināla statusu.",
+      "notFound": "{{identifier}} vairs nepastāv. Katalogs ir atsvaidzināts.",
+      "activationFailed": "{{identifier}} neizdevās aktivizēt.",
+      "activationType": "Tā tips nav banknote vai monēta, ko skaita skaidras naudas procesi.",
+      "activationIdentifier": "Tā identifikatorā ir rakstzīmes, ko skaidras naudas procesi nepieņem.",
+      "activationDuplicate": "To pašu identifikatoru jau izmanto aktīvs nomināls.",
+      "activationValue": "Tā vērtība nav pozitīva summa ar valūtas decimālzīmēm."
     }
   },
   "servicePayment": {
@@ -1796,7 +1945,8 @@
       "Retry now": "Mēģināt tagad",
       "Details": "Detaļas",
       "Copy diagnostics": "Kopēt diagnostiku",
-      "Report issue": "Ziņot par problēmu"
+      "Report issue": "Ziņot par problēmu",
+      "Create Fee Refund": "Izveidot maksas atmaksu"
     },
     "catalogs": {
       "% Amount": "Summa",
@@ -2090,7 +2240,8 @@
       "other": "cits",
       "Deposit Type": "Noguldījuma veids",
       "Share Building Contribution": "Iemaksa daļu veidošanai",
-      "Share Solidarity Fund": "Daļu solidaritātes fonds"
+      "Share Solidarity Fund": "Daļu solidaritātes fonds",
+      "Fee Refund": "Maksas atmaksa"
     },
     "commons": {
       "50 characters long": "50 rakstzīmes garš",
@@ -4955,7 +5106,11 @@
       "Cash GL Account": "Skaidras naudas VG konts",
       "Settlement GL Account": "Norēķinu VG konts",
       "Commission GL Account": "Komisijas maksas VG konts",
-      "Commission VAT GL Account": "Komisijas maksas PVN VG konts"
+      "Commission VAT GL Account": "Komisijas maksas PVN VG konts",
+      "Supported Fee Refund Types": "Atbalstītie maksas atmaksas veidi",
+      "Skip Fee Refund Transaction Posting": "Izlaist maksas atmaksas ierakstu",
+      "Total Interest Refund": "Kopējā procentu atmaksa",
+      "Total Fee Refund": "Kopējā maksas atmaksa"
     },
     "links": {
       "Community": "kopiena",
@@ -5072,6 +5227,7 @@
       "Self Service": "Pašapkalpošanās",
       "Sell Loan": "Pārdod kredītu",
       "Settings": "Iestatījumi",
+      "Specials": "Īpašās operācijas",
       "Sign Out": "Izrakstīties",
       "System": "Sistēma",
       "Task Management": "Uzdevumu pārvaldība",
@@ -7399,7 +7555,9 @@
     "Make Payment": "Veikt maksājumu",
     "Delinquency bucket classification override also unlocks": "Ļauj aizdevuma kontā mainīt arī kavējuma labvēlības dienas un sākuma veidu.",
     "Breach override also unlocks": "Ļauj aizdevuma kontā mainīt arī near breach, breach labvēlības dienas un sākuma veidu.",
-    "Reporting Dashboard": "CB-ILD pārskatu panelis"
+    "Reporting Dashboard": "CB-ILD pārskatu panelis",
+    "Create Fee Refund": "Izveidot maksas atmaksu",
+    "Refund transactions where fee refund will automatically be calculated": "Atmaksas darījumi, kuros maksas atmaksa tiks aprēķināta automātiski"
   },
   "countries": {
     "AF": "Afganistāna",
@@ -8020,7 +8178,14 @@
       "detail": "Neizdevās ielādēt darījuma informāciju.",
       "denominations": "Neizdevās ielādēt nominālu informāciju.",
       "receiptUnavailable": "Šī darījuma kvīts nav pieejama.",
+      "receiptInvalid": "Kvīti neizdevās nolasīt, tāpēc nekas netika izdrukāts. Mēģiniet vēlreiz vai sazinieties ar atbalsta dienestu.",
+      "receiptNotFound": "Šis darījums vairs nav pieejams. Atrodiet to vēlreiz un atlasiet.",
+      "receiptForbidden": "Jums nav atļaujas atkārtoti drukāt šo kvīti.",
+      "receiptLoad": "Neizdevās ielādēt kvīti. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
       "report": "Neizdevās ielādēt darījumu vēstures pārskatu."
+    },
+    "receipt": {
+      "reprintNotice": "Atkārtota izdruka – oriģinālās kvīts kopija"
     },
     "validation": {
       "dateRange": "Datumam no jābūt pirms datuma līdz vai vienādam ar to.",
@@ -8199,6 +8364,11 @@
     "checkNumber": "Čeka numurs",
     "cancel": "Atcelt",
     "errors": {
+      "cashierRequired": "Nepieciešams aktīvs kasiera norīkojums. Lūdziet kasu administratoram pārbaudīt jūsu norīkojumu attiecīgajā darba datumā.",
+      "officeRequired": "Lūdziet administratoram piešķirt filiāli jūsu lietotāja kontam.",
+      "selfAuthorization": "Numurs jāizsniedz pilnvarotam vadītājam, kas nav pieprasītājs kasieris.",
+      "authorizationScope": "Kasieris vai darījums ir ārpus atļautā tvēruma vai vairs neatbilst prasībām.",
+      "notFound": "Darījums vai kasieris netika atrasts jūsu atļautajā tvērumā.",
       "invalidAuthorization": "Nederīga autorizācija",
       "insufficientCash": "Nepietiek skaidras naudas",
       "forbidden": "Jums nav atļaujas atcelt šo darījumu.",
@@ -8241,7 +8411,28 @@
     "addCheck": "Pievienot čeku",
     "removeCheck": "Noņemt čeku",
     "confirm": "Apstiprināt atsaukšanu",
-    "success": "Veiksmīga atsaukšana"
+    "success": "Veiksmīga atsaukšana",
+    "authorizationGuidance": "Vadītājam jāizsniedz šis numurs izvēlētajam darījumam un pieprasītājam kasierim. Tas ir derīgs 15 minūtes un ir vajadzīgs priekšskatījumam un darījuma atcelšanai.",
+    "historyId": "Darījuma vēstures ID",
+    "cashierUserId": "Kasiera lietotāja ID",
+    "cashierConfiguration": "Atvērt kasu un kasieru pārvaldību",
+    "recoveryGuidance": "Vēlreiz ievadiet to pašu autorizācijas numuru un atkārtojiet sākotnējo pieprasījumu, lai pārbaudītu rezultātu.",
+    "retry": "Atkārtot sākotnējo atcelšanu",
+    "supervisor": {
+      "title": "Autorizēt darījuma atcelšanu",
+      "instructions": "Ievadiet precīzu darījuma vēstures ID un lietotāja ID, ko norādījis pieprasītājs kasieris.",
+      "permissions": "Pieprasījuma pārskatīšanai vajadzīgas darījumu vēstures un lietotāju lasīšanas atļaujas.",
+      "historyIdInvalid": "Ievadiet darījuma vēstures ID formātā SAVINGS_DEPOSIT:123.",
+      "cashierUserIdInvalid": "Ievadiet derīgu pozitīvu lietotāja ID.",
+      "review": "Pārskatīt pieprasījumu",
+      "requestingCashier": "Pieprasītājs kasieris",
+      "issue": "Izsniegt autorizācijas numuru",
+      "handoff": "Nosūtiet numuru pieprasītājam kasierim apstiprinātā drošā kanālā.",
+      "expiresAt": "Derīgs līdz {{date}} (vietējais laiks)",
+      "copy": "Kopēt numuru",
+      "copied": "Autorizācijas numurs nokopēts.",
+      "copyFailed": "Kopēšana neizdevās. Atlasiet un kopējiet numuru manuāli."
+    }
   },
   "cashPickup": {
     "title": "Kases līdzekļu savākšana",
@@ -8288,7 +8479,31 @@
     "print": "Drukāt kvīti",
     "reprint": "Atkārtoti drukāt kvīti",
     "invalidQuantity": "Ievadiet veselu daudzumu pieejamā atlikuma robežās.",
-    "noDrawers": "Nav aktīvas avota kases vai finansēta galamērķa.",
+    "readiness": {
+      "noSource": {
+        "title": "Nav atbilstošas avota kases",
+        "message": "Jūsu lietotājam darba datumā {{date}} nav savākšanai atbilstošas kases.",
+        "guidance": "Pārbaudiet, vai jūsu lietotājs ir saistīts ar aktīvu darbinieku, vai šis darbinieks ir piešķirts kā kasieris darba datumam, vai lodziņš ir aktīvs un derīgs un vai kase ir atvērta un šodien vēl nav slēgta.",
+        "noStaff": "Jūsu lietotājs nav saistīts ar darbinieku, tāpēc tam nevar piešķirt kasi."
+      },
+      "noDestination": {
+        "title": "Nav finansēta galvenā kasiera",
+        "message": "Darba datumā {{date}} kasei {{source}} nav pieejams atbilstošs finansēts galvenais kasieris.",
+        "guidance": "Tās pašas filiāles galvenajam kasierim pašreizējā darba datumā jāsaņem pabeigta galvenā kasiera nodrošināšana, un viņa kase šajā dienā nedrīkst būt slēgta."
+      },
+      "noInventory": {
+        "title": "Nav ko savākt",
+        "message": "{{source}} nav savākšanai pieejamu skaidrās naudas nominālu vai čeku.",
+        "guidance": "Skaidrā nauda kļūst pieejama, kad kase tiek nodrošināta vai saņem skaidrās naudas darījumus; čeki parādās pēc to pieņemšanas šajā kasē."
+      },
+      "missingCatalog": "Šīm valūtām nav konfigurēti aktīvi nomināli: {{currencies}}.",
+      "contactAdministrator": "Jums nav atļaujas mainīt šo konfigurāciju. Sazinieties ar pilnvarotu administratoru un pēc tam atjauniniet.",
+      "contextUnavailable": "Nevar ielādēt kases līdzekļu savākšanas konfigurāciju. Atjauniniet, lai mēģinātu vēlreiz.",
+      "invalidContext": "No servera saņemtā savākšanas konfigurācija nav derīga. Atjauniniet un, ja problēma saglabājas, sazinieties ar administratoru."
+    },
+    "invalidCatalog": "Nomināls šai valūtai vairs nav aktīvs. Atjauniniet un ievadiet daudzumus vēlreiz.",
+    "emptySelection": "Izvēlieties savācamo skaidro naudu vai čekus.",
+    "network": "Nevar sazināties ar serveri. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
     "invalidAuthorization": "Nederīga autorizācija",
     "insufficient": "Nepietiek skaidras naudas. Atjauniniet atlikumu un mēģiniet vēlreiz.",
     "staleChecks": "Čeks dublējas vai vairs nav piemērots. Atjauniniet un atlasiet vēlreiz.",
@@ -8314,6 +8529,7 @@
     "accountType": "Konta veids",
     "product": "Produkts",
     "currency": "Valūta",
+    "concept": "Postenis",
     "status": "Statuss",
     "available": "Pieejamais atlikums",
     "operation": "Operācijas veids",
@@ -8344,8 +8560,8 @@
     "step5": "5. Pārskaitījuma summa",
     "changeClient": "Mainīt maksātāju",
     "details": "Pārskaitījuma informācija",
-    "noSources": "Nav piemērotu avota kontu",
-    "noTargets": "Nav piemērotu saņēmēja kontu",
+    "noSources": "Nav piemērotu avota kontu. Avota kontam jābūt aktīva klienta aktīvam krājkontam, kas atļauj izmaksas, nav bloķēts un kurā ir pieejams atlikums.",
+    "noTargets": "Nav piemērotu saņēmēja kontu valūtā {{currency}}. Saņēmēja kontam jābūt aktīvam un tajā pašā valūtā kā avota konts.",
     "thirdClientNumber": "Trešās personas klienta numurs",
     "thirdName": "Trešās personas vārds",
     "searchBeneficiary": "Meklēt saņēmēju",
@@ -8395,7 +8611,10 @@
     "drawerSetupTitle": "Lai sāktu, atveriet savu kasi",
     "openDrawer": "Atvērt kasi",
     "sourceAssignmentRequired": "Jūsu kontam nepieciešams tieši viens aktīvs kasiera piešķīrums ar atvērtu un ar skaidru naudu apgādātu kasi pašreizējā darījumu datumā. Atveriet un apgādājiet šodienas kasi vai lūdziet administratora palīdzību, pēc tam atsvaidziniet.",
-    "staffAssignmentRequired": "Jūsu konts nav saistīts ar kases darbinieku. Lūdziet administratoru piesaistīt aktīvu kasiera piešķīrumu.",
+    "staffAssignmentRequired": "Jūsu lietotāja konts nav saistīts ar nevienu darbinieku, tāpēc jums nevar atrast kasi.",
+    "staffAssignmentGuidance": "Lūdziet pilnvarotu administratoru saistīt jūsu lietotāja kontu ar aktīvu jūsu biroja darbinieku un piešķirt šo darbinieku kā kasieri aktīvai kasei. Tikai pēc tam jums varēs atvērt kasi. Pēc tam izvēlieties “Atjaunināt krājumus”.",
+    "staffSetupTitle": "Nepieciešama saistība ar darbinieku",
+    "viewDrawerOpening": "Skatīt kases atvēršanu",
     "source": "Avota kasieris",
     "businessDate": "Darba datums",
     "currency": "Valūta",
@@ -11370,6 +11589,10 @@
       "catalogUpdates": {
         "description": "Pakalpojumi, valūtas un nominālvērtības",
         "terms": "katalogs, atjaunināšana, sinhronizēt, sinhronizācija, pakalpojumi"
+      },
+      "denominationCatalog": {
+        "description": "Banknotes un monētas, ko skaita skaidras naudas operācijās",
+        "terms": "nomināli, banknotes, monētas, katalogs, konfigurēt, skaidra nauda"
       },
       "cashAllocation": {
         "description": "Saņemt dienas sākuma līdzekļus",

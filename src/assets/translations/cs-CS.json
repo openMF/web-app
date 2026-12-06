@@ -1,4 +1,54 @@
 {
+  "tellerAml": {
+    "title": "Kontrola AML v reálném čase",
+    "idle": "Vyplňte údaje o transakci.",
+    "loading": "Probíhá kontrola…",
+    "permission": "K této akci AML nemáte oprávnění.",
+    "UNAVAILABLE": "Kontrola AML není dostupná",
+    "expired": "Platnost kontroly vypršela. Spusťte ji znovu.",
+    "ALLOW": "Kontrola bez shody",
+    "ALERT": "Upozornění ze sledovaného seznamu",
+    "BLOCK": "Operace zablokována",
+    "REVIEW_REQUIRED": "Je nutná kontrola oddělením compliance",
+    "confirmedMatch": "Služba AML potvrdila shodu.",
+    "possibleMatch": "Služba AML nahlásila možnou shodu.",
+    "partiesIncomplete": "Podklady ke kontrole klienta nebo souvisejících osob nejsou úplné.",
+    "clear": "Služba AML nenašla shodu.",
+    "noClearance": "Obraťte se na oddělení compliance s referencí, pokud je dostupná.",
+    "account": "Účet",
+    "method": "Způsob platby",
+    "CASH": "Hotovost",
+    "CHECK": "Šek",
+    "reference": "Reference kontroly",
+    "screenedAt": "Čas kontroly",
+    "classification": "Klasifikace seznamu",
+    "notification": "Oznámení oddělení compliance",
+    "statusNotProvided": "Stav není dostupný",
+    "escalationRequired": "Je nutná eskalace",
+    "escalationReason": "Služba AML vyžaduje eskalaci tohoto vkladu.",
+    "viewForm": "Zobrazit formulář",
+    "rescreen": "Spustit novou kontrolu",
+    "postingHeld": "Zaúčtování je pozastaveno do zavedení nativních kontrol AML.",
+    "formTitle": "Formulář eskalace vkladu",
+    "transactionDate": "Datum transakce",
+    "generateForm": "Vytvořit formulář",
+    "loadingForm": "Načítá se formulář…",
+    "formReference": "Reference formuláře",
+    "signature": "Ověření podpisu",
+    "verified": "Ověřeno systémem",
+    "signaturePending": "Čeká na ověření podpisu",
+    "awaitingReviewer": "Formulář musí vydat nezávislý kontrolor.",
+    "evidenceReference": "Reference dokladu o podpisu",
+    "verifySignature": "Ověřit podpis",
+    "refreshForm": "Aktualizovat stav formuláře",
+    "download": "Stáhnout PDF",
+    "print": "Vytisknout PDF",
+    "reviewForms": "Zkontrolovat formuláře",
+    "formUnavailable": "Formulář se nepodařilo načíst.",
+    "withdrawalReconcile": "Ověřte výběr s provozním oddělením podle původní reference.",
+    "withdrawalUnverified": "Zaúčtovaný výběr se v systému Fineract nepodařilo ověřit.",
+    "runScreening": "Zkontrolovat transakci"
+  },
   "depositSelection": {
     "newDeposit": "Nový vklad",
     "searchHint": "Hledejte podle jména, čísla klienta nebo čísla spořicího účtu.",
@@ -112,12 +162,18 @@
     "states": {
       "loadingFilters": "Načítání filtrů inventáře",
       "loadingInventory": "Načítání pokladní zásoby",
-      "empty": "Nebyly nalezeny žádné záznamy pokladní zásoby."
+      "empty": "Nebyly nalezeny žádné záznamy pokladní zásoby.",
+      "emptyFiltered": "Vybraným filtrům nic neodpovídá. Chcete-li zahrnout více záznamů, vyberte ve filtru možnost Vše.",
+      "emptyScope": "Pokladní zásoba zahrnuje hotovost zaúčtovanou k aktuálnímu obchodnímu datu a šeky, které jsou stále v úschově. Zůstatky hotovosti z předchozích obchodních dnů se nepřevádějí."
     },
     "errors": {
       "context": "Filtry pokladní zásoby nelze načíst.",
       "inventory": "Pokladní zásobu nelze načíst.",
-      "forbidden": "Nemáte oprávnění zobrazit pokladní zásobu."
+      "forbidden": "Nemáte oprávnění zobrazit pokladní zásobu.",
+      "custodianUnavailable": "Vybraný správce neexistuje nebo je mimo rozsah vašeho přístupu. Vyberte jiného správce nebo možnost Vše.",
+      "currencyUnsupported": "Vybraná měna není povolena. Vyberte jinou měnu nebo možnost Vše.",
+      "transactionTypeInvalid": "Vybraný typ transakce není podporován. Vyberte Hotovost, Šek nebo Vše.",
+      "invalidFilters": "Vybrané filtry byly zamítnuty. Zkontrolujte je a použijte filtry znovu."
     }
   },
   "creditPayment": {
@@ -304,7 +360,8 @@
       "preview": "Náhled transakce",
       "printReceipt": "Vytisknout stvrzenku",
       "reprintReceipt": "Znovu vytisknout stvrzenku",
-      "retrySameTransaction": "Opakovat stejnou transakci"
+      "retrySameTransaction": "Opakovat stejnou transakci",
+      "configureDenominations": "Konfigurovat nominální hodnoty"
     },
     "denominationTypes": {
       "BANKNOTE": "Bankovka",
@@ -388,6 +445,7 @@
     "guidance": {
       "opening": "Tento postup slouží k počátečnímu otevření trezoru a pokladny. Doplnění otevřené pokladny vyžaduje podporovaný převod hotovosti; otevření nelze opakovat pro stejný obchodní den a měnu.",
       "denominations": "Pro {{currency}} nejsou nastaveny aktivní nominální hodnoty. Požádejte oprávněného správce o nastavení katalogu. Náhled zůstává nedostupný; libovolné hodnoty hotovosti nelze zadat.",
+      "configureDenominations": "{{currency}} nemá žádné aktivní nominální hodnoty. Zaregistrujte je nebo aktivujte v Katalogu nominálních hodnot; tato obrazovka je načte po návratu nebo po výběru Opakovat.",
       "pending": "Výsledek transakce je nejistý. Před zahájením další operace zopakujte stejnou transakci a zjistěte její výsledek."
     },
     "recovery": {
@@ -439,6 +497,97 @@
       "FAILED": "Aktualizace se nezdařila",
       "UPDATING": "Aktualizace...",
       "UPDATE_REQUIRED": "Je vyžadována aktualizace"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Katalog nominálních hodnot",
+    "description": "Bankovky a mince, které počítají hotovostní procesy Base Teller. Počítat lze pouze aktivní nominální hodnoty; registrované nominální hodnoty nelze upravit, deaktivovat ani odstranit.",
+    "labels": {
+      "currency": "Měna",
+      "status": "Stav",
+      "identifier": "Identifikátor",
+      "value": "Hodnota",
+      "type": "Typ",
+      "actions": "Akce",
+      "activeCount": "Aktivní: {{active}} z {{total}}",
+      "notEnabled": "Měna není povolena"
+    },
+    "filters": {
+      "allCurrencies": "Všechny měny",
+      "ALL": "Vše",
+      "ACTIVE": "Aktivní",
+      "INACTIVE": "Neaktivní"
+    },
+    "status": {
+      "active": "Aktivní",
+      "inactive": "Neaktivní"
+    },
+    "types": {
+      "BANKNOTE": "Bankovka",
+      "COIN": "Mince"
+    },
+    "actions": {
+      "register": "Registrovat nominální hodnotu",
+      "registerCurrency": "Registrovat nominální hodnotu v {{currency}}",
+      "activate": "Aktivovat",
+      "activateNamed": "Aktivovat {{identifier}}",
+      "refresh": "Obnovit katalog",
+      "returnToOpening": "Zpět na otevření pokladny"
+    },
+    "registration": {
+      "title": "Registrovat nominální hodnotu",
+      "active": "Aktivní pro hotovostní operace",
+      "hints": {
+        "currencyCode": "Měny organizace se nepodařilo načíst. Zadejte třípísmenný kód ISO; server ověří, že je měna povolena.",
+        "identifier": "Písmena, číslice, tečky, pomlčky a podtržítka. Ukládá se velkými písmeny; musí být jedinečný.",
+        "value": "Nominální hodnota s nejvýše {{places}} desetinnými místy.",
+        "active": "Neaktivní nominální hodnoty se uloží, ale počítat je lze až po aktivaci."
+      }
+    },
+    "activation": {
+      "heading": "Aktivovat nominální hodnotu",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) bude okamžitě dostupná ve všech hotovostních procesech a nepůjde deaktivovat. Aktivovat"
+    },
+    "states": {
+      "loading": "Načítání katalogu nominálních hodnot",
+      "emptyCurrency": "Pro {{currency}} nejsou registrovány žádné nominální hodnoty.",
+      "emptyFiltered": "Žádná nominální hodnota v {{currency}} neodpovídá vybranému stavu.",
+      "noCurrencies": "Nejsou povoleny žádné měny organizace a nejsou registrovány žádné nominální hodnoty."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} je registrována a aktivní. Hotovostní procesy v {{currency}} ji nyní mohou počítat.",
+      "registeredInactive": "{{identifier}} je registrována jako neaktivní. Aktivujte ji, aby ji bylo možné počítat.",
+      "activated": "{{identifier}} je aktivní. Hotovostní procesy v {{currency}} ji nyní mohou počítat.",
+      "refreshFailed": "Změna byla uložena, ale katalog se nepodařilo obnovit. Vyberte Opakovat."
+    },
+    "errors": {
+      "required": "Toto pole je povinné",
+      "identifierPattern": "Začněte písmenem nebo číslicí; používejte pouze písmena, číslice, tečky, pomlčky a podtržítka",
+      "identifierLength": "Použijte nejvýše 100 znaků",
+      "decimal": "Zadejte číslo s nejvýše {{places}} desetinnými místy a jako desetinný oddělovač použijte tečku (.)",
+      "positive": "Zadejte hodnotu větší než nula",
+      "duplicateIdentifier": "Nominální hodnota s tímto identifikátorem je již registrována.",
+      "duplicateValue": "Pro tuto měnu je již registrována nominální hodnota se stejnou hodnotou. Pokud je neaktivní, aktivujte raději ji.",
+      "currencyNotEnabled": "Tato měna není pro organizaci povolena.",
+      "currencyCode": "Zadejte třípísmenný kód měny ISO",
+      "type": "Vyberte Bankovka nebo Mince.",
+      "referenceChanged": "Konfigurace měny se během ukládání změnila. Obnovte stránku a zkuste to znovu.",
+      "validation": "Zkontrolujte zvýrazněná pole.",
+      "generic": "Požadavek se nepodařilo dokončit. Zkuste to znovu.",
+      "unsupported": "Připojený server nepodporuje správu katalogu nominálních hodnot.",
+      "registerForbidden": "Nemáte oprávnění registrovat nominální hodnoty.",
+      "activateForbidden": "Nemáte oprávnění aktivovat nominální hodnoty.",
+      "readForbidden": "Nemáte oprávnění zobrazit katalog nominálních hodnot.",
+      "load": "Katalog nominálních hodnot se nepodařilo načíst.",
+      "noCurrencies": "Nepodařilo se načíst povolené měny organizace. Nakonfigurujte měny organizace, nebo zavřete tento dialog a obnovte katalog.",
+      "uncertain": "Výsledek není znám. Než to zkusíte znovu, obnovte katalog a ověřte, zda byla nominální hodnota registrována.",
+      "activationUncertain": "Výsledek aktivace není znám. Katalog byl obnoven; zkontrolujte stav nominální hodnoty.",
+      "notFound": "{{identifier}} již neexistuje. Katalog byl obnoven.",
+      "activationFailed": "{{identifier}} se nepodařilo aktivovat.",
+      "activationType": "Její typ není bankovka ani mince, kterou hotovostní procesy počítají.",
+      "activationIdentifier": "Její identifikátor obsahuje znaky, které hotovostní procesy nepřijímají.",
+      "activationDuplicate": "Stejný identifikátor již používá aktivní nominální hodnota.",
+      "activationValue": "Její hodnota není kladná částka s desetinnými místy měny."
     }
   },
   "servicePayment": {
@@ -1797,7 +1946,8 @@
       "Retry now": "Zkusit znovu",
       "Details": "Podrobnosti",
       "Copy diagnostics": "Kopírovat diagnostiku",
-      "Report issue": "Nahlásit problém"
+      "Report issue": "Nahlásit problém",
+      "Create Fee Refund": "Vytvořit vrácení poplatku"
     },
     "catalogs": {
       "% Amount": "% částky",
@@ -2091,7 +2241,8 @@
       "other": "jiné",
       "Deposit Type": "Typ vkladu",
       "Share Building Contribution": "Příspěvek na tvorbu podílů",
-      "Share Solidarity Fund": "Solidární fond podílů"
+      "Share Solidarity Fund": "Solidární fond podílů",
+      "Fee Refund": "Vrácení poplatku"
     },
     "commons": {
       "50 characters long": "50 znaků dlouhé",
@@ -4956,7 +5107,11 @@
       "Cash GL Account": "Účet hlavní knihy pro hotovost",
       "Settlement GL Account": "Účet hlavní knihy pro vypořádání",
       "Commission GL Account": "Účet hlavní knihy pro provizi",
-      "Commission VAT GL Account": "Účet hlavní knihy pro DPH z provize"
+      "Commission VAT GL Account": "Účet hlavní knihy pro DPH z provize",
+      "Supported Fee Refund Types": "Podporované typy vrácení poplatku",
+      "Skip Fee Refund Transaction Posting": "Přeskočit zaúčtování vrácení poplatku",
+      "Total Interest Refund": "Celkové vrácení úroků",
+      "Total Fee Refund": "Celkové vrácení poplatku"
     },
     "links": {
       "Community": "Společenství",
@@ -5074,6 +5229,7 @@
       "Self Service": "Samoobsluha",
       "Sell Loan": "Prodej Půjčky",
       "Settings": "Nastavení",
+      "Specials": "Zvláštní operace",
       "Sign Out": "Odhlásit se",
       "System": "Systém",
       "Task Management": "Správa úkolů",
@@ -7401,7 +7557,9 @@
     "Make Payment": "Provést platbu",
     "Delinquency bucket classification override also unlocks": "Umožňuje také přepsat dny odkladu a typ začátku prodlení na úvěrovém účtu.",
     "Breach override also unlocks": "Umožňuje také přepsat near breach, dny odkladu a typ začátku breach na úvěrovém účtu.",
-    "Reporting Dashboard": "Přehled hlášení CB-ILD"
+    "Reporting Dashboard": "Přehled hlášení CB-ILD",
+    "Create Fee Refund": "Vytvořit vrácení poplatku",
+    "Refund transactions where fee refund will automatically be calculated": "Transakce vrácení, u kterých se vrácení poplatku vypočítá automaticky"
   },
   "countries": {
     "AF": "Afghánistán",
@@ -7821,7 +7979,7 @@
       "global": "Global Cash Count",
       "deposit-in-transit": "Vklad v tranzitu",
       "bank-deposit": "Bankovní vklad",
-      "history": "Historie transakcí",
+      "history": "Historie hotovostních operací",
       "holdings": "Hotovost na ruku"
     },
     "actions": {
@@ -8022,7 +8180,14 @@
       "detail": "Podrobnosti transakce nelze načíst.",
       "denominations": "Podrobnosti nominálů nelze načíst.",
       "receiptUnavailable": "Účtenka pro tuto transakci není k dispozici.",
+      "receiptInvalid": "Účtenku se nepodařilo přečíst, proto nebylo nic vytištěno. Zkuste to znovu nebo kontaktujte podporu.",
+      "receiptNotFound": "Tato transakce již není k dispozici. Vyhledejte ji znovu a vyberte ji.",
+      "receiptForbidden": "Nemáte oprávnění znovu vytisknout tuto účtenku.",
+      "receiptLoad": "Účtenku nelze načíst. Zkontrolujte připojení a zkuste to znovu.",
       "report": "Přehled historie transakcí nelze načíst."
+    },
+    "receipt": {
+      "reprintNotice": "Opakovaný tisk – kopie původní účtenky"
     },
     "validation": {
       "dateRange": "Datum od musí být dřívější nebo stejné jako datum do.",
@@ -8201,6 +8366,11 @@
     "checkNumber": "Číslo šeku",
     "cancel": "zrušení",
     "errors": {
+      "cashierRequired": "Je vyžadováno aktivní přiřazení pokladního. Požádejte správce pokladen o kontrolu přiřazení pro daný provozní den.",
+      "officeRequired": "Požádejte správce, aby vašemu uživatelskému účtu přiřadil pobočku.",
+      "selfAuthorization": "Číslo musí vystavit jiný oprávněný vedoucí než žádající pokladní.",
+      "authorizationScope": "Pokladní nebo transakce je mimo povolený rozsah nebo již nesplňuje podmínky.",
+      "notFound": "Transakce nebo pokladní nebyli ve vašem oprávněném rozsahu nalezeni.",
       "invalidAuthorization": "Neplatná autorizace",
       "insufficientCash": "Nedostatek hotovosti",
       "forbidden": "Nemáte oprávnění ke zrušení této transakce.",
@@ -8243,7 +8413,28 @@
     "available": "K dispozici",
     "addCheck": "Přidat šek",
     "removeCheck": "Odstranit šek",
-    "warning": "Toto zrušení změní stav účetnictví, hotovosti a kontroly."
+    "warning": "Toto zrušení změní stav účetnictví, hotovosti a šeků.",
+    "authorizationGuidance": "Vedoucí musí toto číslo vystavit pro vybranou transakci a pokladního, který o něj žádá. Platí 15 minut a je nutné pro náhled i storno.",
+    "historyId": "ID transakce v historii",
+    "cashierUserId": "Uživatelské ID pokladního",
+    "cashierConfiguration": "Otevřít správu pokladen a pokladních",
+    "recoveryGuidance": "Zadejte znovu stejné autorizační číslo a zopakujte původní požadavek, abyste ověřili jeho výsledek.",
+    "retry": "Zopakovat původní storno",
+    "supervisor": {
+      "title": "Autorizovat storno",
+      "instructions": "Zadejte přesné ID transakce v historii a uživatelské ID od žádajícího pokladního.",
+      "permissions": "Ke kontrole požadavku je nutné oprávnění ke čtení historie transakcí i uživatelů.",
+      "historyIdInvalid": "Zadejte ID transakce v historii ve formátu SAVINGS_DEPOSIT:123.",
+      "cashierUserIdInvalid": "Zadejte platné kladné uživatelské ID.",
+      "review": "Zkontrolovat požadavek",
+      "requestingCashier": "Žádající pokladní",
+      "issue": "Vystavit autorizační číslo",
+      "handoff": "Předejte číslo žádajícímu pokladnímu schváleným bezpečným kanálem.",
+      "expiresAt": "Platí do {{date}} (místní čas)",
+      "copy": "Kopírovat číslo",
+      "copied": "Autorizační číslo bylo zkopírováno.",
+      "copyFailed": "Kopírování selhalo. Označte a zkopírujte číslo ručně."
+    }
   },
   "cashPickup": {
     "title": "Odvod hotovosti z pokladny",
@@ -8290,7 +8481,31 @@
     "print": "Vytisknout potvrzení",
     "reprint": "Znovu vytisknout potvrzení",
     "invalidQuantity": "Zadejte celé množství v mezích dostupného stavu.",
-    "noDrawers": "Není dostupná aktivní zdrojová ani financovaná cílová pokladna.",
+    "readiness": {
+      "noSource": {
+        "title": "Žádná způsobilá zdrojová pokladna",
+        "message": "Váš uživatel nemá k obchodnímu datu {{date}} žádnou pokladnu způsobilou k odvodu.",
+        "guidance": "Zkontrolujte, že je váš uživatel propojen s aktivním zaměstnancem, že je tento zaměstnanec přidělen jako pokladník pro obchodní datum, že je přepážka aktivní a platná a že je pokladna otevřená a dnes ještě nebyla uzavřena.",
+        "noStaff": "Váš uživatel není propojen se zaměstnancem, proto mu nelze přidělit žádnou pokladnu."
+      },
+      "noDestination": {
+        "title": "Žádný hlavní pokladník s prostředky",
+        "message": "Pro {{source}} není k obchodnímu datu {{date}} k dispozici žádný způsobilý hlavní pokladník s prostředky.",
+        "guidance": "Hlavní pokladník ze stejné pobočky musí v aktuální obchodní datum obdržet dokončené zásobení hlavního pokladníka a jeho pokladna nesmí být pro tento den uzavřena."
+      },
+      "noInventory": {
+        "title": "Není co odvést",
+        "message": "{{source}} nemá k odvodu žádné nominální hodnoty hotovosti ani šeky.",
+        "guidance": "Hotovost bude dostupná, jakmile bude pokladna zásobena nebo přijme hotovostní transakce; šeky se zobrazí po jejich přijetí do této pokladny."
+      },
+      "missingCatalog": "Pro tyto měny nejsou nastaveny žádné aktivní nominální hodnoty: {{currencies}}.",
+      "contactAdministrator": "Nemáte oprávnění tuto konfiguraci změnit. Obraťte se na oprávněného správce a poté obnovte stránku.",
+      "contextUnavailable": "Konfiguraci odvodu hotovosti z pokladny nelze načíst. Obnovte stránku a zkuste to znovu.",
+      "invalidContext": "Konfigurace odvodu přijatá ze serveru je neplatná. Obnovte stránku a pokud problém přetrvává, obraťte se na správce."
+    },
+    "invalidCatalog": "Nominální hodnota již pro tuto měnu není aktivní. Obnovte stránku a zadejte množství znovu.",
+    "emptySelection": "Vyberte hotovost nebo šeky k odvodu.",
+    "network": "Server není dostupný. Zkontrolujte připojení a zkuste to znovu.",
     "invalidAuthorization": "Neplatná autorizace",
     "insufficient": "Nedostatek hotovosti. Obnovte stav a zkuste to znovu.",
     "staleChecks": "Duplicitní nebo nezpůsobilý šek. Obnovte a vyberte znovu.",
@@ -8316,6 +8531,7 @@
     "accountType": "Typ účtu",
     "product": "Produkt",
     "currency": "Měna",
+    "concept": "Položka",
     "status": "Stav",
     "available": "Disponibilní zůstatek",
     "operation": "Typ operace",
@@ -8346,8 +8562,8 @@
     "step5": "5. Částka převodu",
     "changeClient": "Změnit příkazce",
     "details": "Podrobnosti převodu",
-    "noSources": "Žádné způsobilé zdrojové účty",
-    "noTargets": "Žádné způsobilé cílové účty",
+    "noSources": "Žádné způsobilé zdrojové účty. Zdrojový účet musí být aktivní spořicí účet aktivního klienta, musí umožňovat výběry, nesmí být blokován a musí mít disponibilní zůstatek.",
+    "noTargets": "Žádné způsobilé cílové účty v měně {{currency}}. Cílový účet musí být aktivní a ve stejné měně jako zdrojový účet.",
     "thirdClientNumber": "Číslo klienta třetí strany",
     "thirdName": "Jméno třetí strany",
     "searchBeneficiary": "Hledat příjemce",
@@ -8397,7 +8613,10 @@
     "drawerSetupTitle": "Začněte otevřením své pokladny",
     "openDrawer": "Otevřít pokladnu",
     "sourceAssignmentRequired": "Váš účet potřebuje právě jedno aktivní přiřazení pokladníka s otevřenou a zásobenou pokladnou pro aktuální obchodní den. Otevřete a zásobte dnešní pokladnu nebo požádejte správce a poté obnovte stránku.",
-    "staffAssignmentRequired": "Váš účet není propojen s pracovníkem pokladny. Požádejte správce o propojení s aktivním přiřazením pokladníka.",
+    "staffAssignmentRequired": "Váš uživatelský účet není propojen s žádným pracovníkem, proto pro vás nelze najít pokladnu.",
+    "staffAssignmentGuidance": "Požádejte oprávněného správce, aby propojil váš uživatelský účet s aktivním pracovníkem vaší kanceláře a přiřadil tohoto pracovníka jako pokladníka k aktivní pokladně. Teprve potom pro vás bude možné otevřít pokladnu. Poté zvolte „Obnovit zásoby“.",
+    "staffSetupTitle": "Vyžaduje se propojení s pracovníkem",
+    "viewDrawerOpening": "Zobrazit otevření pokladny",
     "source": "Zdrojový pokladník",
     "businessDate": "Obchodní datum",
     "currency": "Měna",
@@ -11341,7 +11560,7 @@
     },
     "operations": {
       "cashOperationHistory": {
-        "title": "Cash Operation History",
+        "title": "Historie hotovostních operací",
         "description": "Recorded bank deposits and deposits in transit",
         "terms": "history, bank deposits, in transit, cash operations"
       },
@@ -11372,6 +11591,10 @@
       "catalogUpdates": {
         "description": "Services, currencies and denominations",
         "terms": "catalog, update, synchronize, sync, services"
+      },
+      "denominationCatalog": {
+        "description": "Bankovky a mince počítané při hotovostních operacích",
+        "terms": "nominální hodnoty, bankovky, mince, katalog, konfigurace, hotovost"
       },
       "cashAllocation": {
         "description": "Receive the day's opening funds",

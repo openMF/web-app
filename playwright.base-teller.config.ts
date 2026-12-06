@@ -12,9 +12,16 @@ export default defineConfig({
   testDir: './playwright/tests',
   testMatch: [
     'base-teller-workspace.spec.ts',
+    'cash-inventory-monitoring.spec.ts',
+    'cash-drawer-pickup-readiness.spec.ts',
+    'cash-transfer-drawer-recovery.spec.ts',
+    'catalog-updates-specials-tab.spec.ts',
     'credit-payment-configuration.spec.ts',
+    'denomination-catalog.spec.ts',
     'returned-check-payment.spec.ts',
-    'service-payment-registration.spec.ts'
+    'service-payment-registration.spec.ts',
+    'teller-aml-withdrawal.spec.ts',
+    'transaction-reversal-authorization.spec.ts'
   ],
   timeout: 60000,
   workers: 1,

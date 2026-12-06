@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { TellerAmlService } from '../aml/teller-aml.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
@@ -13,7 +14,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faArrowLeft, faArrowRight } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
-import { of, Subject, throwError } from 'rxjs';
+import { map, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -65,6 +66,9 @@ const notAuthorized = new HttpErrorResponse({
     ]
   }
 });
+
+// Exercise the retained execution and receipt code independently of the WEB-1421 release hold.
+jest.mock('../aml/teller-aml-posting', () => ({ TELLER_AML_POSTING_AVAILABLE: true }));
 
 describe('CreditPaymentComponent', () => {
   let component: CreditPaymentComponent;
@@ -200,6 +204,7 @@ describe('CreditPaymentComponent', () => {
       ],
       providers: [
         { provide: BaseTellerService, useValue: service },
+        { provide: TellerAmlService, useValue: { hasPermission: () => false } },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
         provideRouter([]),
         {
@@ -352,6 +357,10 @@ describe('CreditPaymentComponent', () => {
     expect(service.createCreditPayment.mock.calls[1][0].idempotencyKey).toBe(firstKey);
 
     component.paymentForm.controls.amount.setValue('10');
+    const originalPreview = service.previewCreditPayment.getMockImplementation()!;
+    service.previewCreditPayment.mockImplementationOnce((request) =>
+      originalPreview(request).pipe(map((preview) => ({ ...preview, paymentAmount: 10 })))
+    );
     component.requestPreview();
     component.submitPayment();
 

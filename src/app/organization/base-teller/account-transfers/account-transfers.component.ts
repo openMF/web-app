@@ -64,6 +64,9 @@ export class AccountTransfersComponent implements OnInit, OnDestroy {
   targets: TransferAccount[] = [];
   source: TransferAccount | null = null;
   target: TransferAccount | null = null;
+  /** Set only by a successful response, so an empty state is never shown for a failed or cancelled read. */
+  sourcesLoaded = false;
+  targetsLoaded = false;
   preview: TransferPreview | null = null;
   receipt: TransferReceipt | null = null;
   printedReceipt: TransferReceipt | null = null;
@@ -137,6 +140,7 @@ export class AccountTransfersComponent implements OnInit, OnDestroy {
     this.target = null;
     this.beneficiary = null;
     this.targets = [];
+    this.targetsLoaded = false;
     this.form.controls.target.setValue('');
     this.lookup.reset();
   }
@@ -148,19 +152,20 @@ export class AccountTransfersComponent implements OnInit, OnDestroy {
     this.client = client;
     this.source = null;
     this.sources = [];
+    this.sourcesLoaded = false;
     this.clearTarget();
     this.form.reset();
-    this.request(
-      'sources',
-      this.api.sources(client.clientId),
-      (accounts) => (this.sources = accounts.filter((a) => a.canDebit))
-    );
+    this.request('sources', this.api.sources(client.clientId), (accounts) => {
+      this.sources = accounts.filter((a) => a.canDebit);
+      this.sourcesLoaded = true;
+    });
   }
   changeClient() {
     this.invalidate();
     this.client = null;
     this.source = null;
     this.sources = [];
+    this.sourcesLoaded = false;
     this.clearTarget();
     this.form.reset();
   }
@@ -187,7 +192,7 @@ export class AccountTransfersComponent implements OnInit, OnDestroy {
     this.beneficiary = client;
     this.loadTargets(client.clientId);
   }
-  private loadTargets(beneficiaryClientId?: number) {
+  loadTargets(beneficiaryClientId?: number) {
     this.request(
       'targets',
       this.api.destinations(
@@ -196,7 +201,10 @@ export class AccountTransfersComponent implements OnInit, OnDestroy {
         this.form.controls.operation.value as TransferOperation,
         beneficiaryClientId
       ),
-      (accounts) => (this.targets = accounts.filter((a) => a.canCredit && !this.sameAccount(a)))
+      (accounts) => {
+        this.targets = accounts.filter((a) => a.canCredit && !this.sameAccount(a));
+        this.targetsLoaded = true;
+      }
     );
   }
   lookupEdited() {

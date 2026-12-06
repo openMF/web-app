@@ -1,4 +1,54 @@
 {
+  "tellerAml": {
+    "title": "Verificação de branqueamento de capitais em tempo real",
+    "idle": "Preencha os dados da operação.",
+    "loading": "A verificar a operação…",
+    "permission": "Ação não autorizada.",
+    "UNAVAILABLE": "Verificação de branqueamento indisponível",
+    "expired": "A verificação expirou. Repita-a.",
+    "ALLOW": "Verificação sem correspondências",
+    "ALERT": "Alerta de lista de vigilância",
+    "BLOCK": "Operação bloqueada",
+    "REVIEW_REQUIRED": "Revisão de conformidade necessária",
+    "confirmedMatch": "O serviço confirmou uma correspondência.",
+    "possibleMatch": "O serviço reportou uma possível correspondência.",
+    "partiesIncomplete": "Os dados do cliente ou das partes relacionadas estão incompletos.",
+    "clear": "O serviço não encontrou correspondências.",
+    "noClearance": "Contacte a Conformidade com a referência, se disponível.",
+    "account": "Conta",
+    "method": "Método de pagamento",
+    "CASH": "Numerário",
+    "CHECK": "Cheque",
+    "reference": "Referência da verificação",
+    "screenedAt": "Data da verificação",
+    "classification": "Classificação da lista",
+    "notification": "Notificação à Conformidade",
+    "statusNotProvided": "Estado indisponível",
+    "escalationRequired": "Encaminhamento obrigatório",
+    "escalationReason": "O serviço exige o encaminhamento deste depósito em numerário.",
+    "viewForm": "Ver formulário",
+    "rescreen": "Efetuar nova verificação",
+    "postingHeld": "O registo financeiro está suspenso até estarem disponíveis os controlos nativos.",
+    "formTitle": "Formulário de encaminhamento do depósito",
+    "transactionDate": "Data da operação",
+    "generateForm": "Gerar formulário",
+    "loadingForm": "A carregar o formulário…",
+    "formReference": "Referência do formulário",
+    "signature": "Verificação da assinatura",
+    "verified": "Verificada pelo sistema",
+    "signaturePending": "Verificação da assinatura pendente",
+    "awaitingReviewer": "Um revisor independente deve emitir o formulário.",
+    "evidenceReference": "Referência do comprovativo de assinatura",
+    "verifySignature": "Verificar assinatura",
+    "refreshForm": "Atualizar estado do formulário",
+    "download": "Descarregar PDF",
+    "print": "Imprimir PDF",
+    "reviewForms": "Rever formulários",
+    "formUnavailable": "Não foi possível carregar o formulário.",
+    "withdrawalReconcile": "Reconcilie o levantamento com a equipa de Operações usando a referência original.",
+    "withdrawalUnverified": "Não foi possível verificar o levantamento registado no Fineract.",
+    "runScreening": "Verificar operação"
+  },
   "depositSelection": {
     "newDeposit": "Novo depósito",
     "searchHint": "Pesquise por nome, número de cliente ou número de conta poupança.",
@@ -112,12 +162,18 @@
     "states": {
       "loadingFilters": "A carregar filtros do inventário",
       "loadingInventory": "A carregar inventário de caixa",
-      "empty": "Não foram encontrados registos de inventário de caixa."
+      "empty": "Não foram encontrados registos de inventário de caixa.",
+      "emptyFiltered": "Nenhum registo corresponde aos filtros selecionados. Selecione Todos num filtro para incluir mais registos.",
+      "emptyScope": "O inventário de caixa inclui o numerário registado na data de negócio atual e os cheques que continuam em custódia. Os saldos de numerário de datas de negócio anteriores não transitam."
     },
     "errors": {
       "context": "Não foi possível carregar os filtros do inventário de caixa.",
       "inventory": "Não foi possível carregar o inventário de caixa.",
-      "forbidden": "Não tem permissão para consultar o inventário de caixa."
+      "forbidden": "Não tem permissão para consultar o inventário de caixa.",
+      "custodianUnavailable": "O custodiante selecionado não existe ou está fora do seu âmbito de acesso. Escolha outro custodiante ou selecione Todos.",
+      "currencyUnsupported": "A moeda selecionada não está ativada. Escolha outra moeda ou selecione Todos.",
+      "transactionTypeInvalid": "O tipo de transação selecionado não é suportado. Escolha Numerário, Cheque ou Todos.",
+      "invalidFilters": "Os filtros selecionados foram rejeitados. Reveja-os e aplique novamente os filtros."
     }
   },
   "creditPayment": {
@@ -304,7 +360,8 @@
       "preview": "Pré-visualizar transação",
       "printReceipt": "Imprimir recibo",
       "reprintReceipt": "Reimprimir recibo",
-      "retrySameTransaction": "Repetir a mesma transação"
+      "retrySameTransaction": "Repetir a mesma transação",
+      "configureDenominations": "Configurar denominações"
     },
     "denominationTypes": {
       "BANKNOTE": "Nota",
@@ -388,6 +445,7 @@
     "guidance": {
       "opening": "Use este fluxo para a abertura inicial do cofre e da caixa. Fundos adicionais para uma caixa aberta exigem uma transferência permitida; a abertura não pode ser repetida na mesma data operacional e moeda.",
       "denominations": "{{currency}} não tem denominações ativas. Peça a um administrador autorizado que configure o catálogo. A pré-visualização permanece indisponível; não podem ser introduzidos valores arbitrários.",
+      "configureDenominations": "{{currency}} não tem denominações ativas. Registe-as ou ative-as no Catálogo de denominações; este ecrã carrega-as quando regressar ou selecionar Tentar novamente.",
       "pending": "O resultado da transação é incerto. Repita a mesma transação para recuperar o resultado antes de iniciar outra operação."
     },
     "recovery": {
@@ -439,6 +497,97 @@
       "FAILED": "Falha na atualização",
       "UPDATING": "A atualizar...",
       "UPDATE_REQUIRED": "Atualização necessária"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Catálogo de denominações",
+    "description": "Notas e moedas contadas pelos fluxos de numerário do Base Teller. Só as denominações ativas podem ser contadas; as denominações registadas não podem ser editadas, desativadas nem eliminadas.",
+    "labels": {
+      "currency": "Moeda",
+      "status": "Estado",
+      "identifier": "Identificador",
+      "value": "Valor",
+      "type": "Tipo",
+      "actions": "Ações",
+      "activeCount": "{{active}} de {{total}} ativas",
+      "notEnabled": "Moeda não ativada"
+    },
+    "filters": {
+      "allCurrencies": "Todas as moedas",
+      "ALL": "Todas",
+      "ACTIVE": "Ativas",
+      "INACTIVE": "Inativas"
+    },
+    "status": {
+      "active": "Ativa",
+      "inactive": "Inativa"
+    },
+    "types": {
+      "BANKNOTE": "Nota",
+      "COIN": "Moeda"
+    },
+    "actions": {
+      "register": "Registar denominação",
+      "registerCurrency": "Registar denominação em {{currency}}",
+      "activate": "Ativar",
+      "activateNamed": "Ativar {{identifier}}",
+      "refresh": "Atualizar catálogo",
+      "returnToOpening": "Voltar à abertura de caixa"
+    },
+    "registration": {
+      "title": "Registar denominação",
+      "active": "Ativa para operações de numerário",
+      "hints": {
+        "currencyCode": "Não foi possível carregar as moedas da organização. Introduza o código ISO de três letras; o servidor verifica se está ativada.",
+        "identifier": "Letras, dígitos, pontos, hífenes e sublinhados. Guardado em maiúsculas; deve ser único.",
+        "value": "Valor facial com no máximo {{places}} casas decimais.",
+        "active": "As denominações inativas são guardadas, mas só podem ser contadas depois de ativadas."
+      }
+    },
+    "activation": {
+      "heading": "Ativar denominação",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) fica imediatamente disponível em todos os fluxos de numerário e não pode ser desativada. Ativar"
+    },
+    "states": {
+      "loading": "A carregar o catálogo de denominações",
+      "emptyCurrency": "Não existem denominações registadas para {{currency}}.",
+      "emptyFiltered": "Nenhuma denominação em {{currency}} corresponde ao estado selecionado.",
+      "noCurrencies": "Não existem moedas da organização ativadas nem denominações registadas."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} está registada e ativa. Os fluxos de numerário em {{currency}} já a podem contar.",
+      "registeredInactive": "{{identifier}} está registada como inativa. Ative-a para que possa ser contada.",
+      "activated": "{{identifier}} está ativa. Os fluxos de numerário em {{currency}} já a podem contar.",
+      "refreshFailed": "A alteração foi guardada, mas não foi possível atualizar o catálogo. Selecione Tentar novamente."
+    },
+    "errors": {
+      "required": "Este campo é obrigatório",
+      "identifierPattern": "Comece com uma letra ou um dígito; use apenas letras, dígitos, pontos, hífenes e sublinhados",
+      "identifierLength": "Utilize no máximo 100 caracteres",
+      "decimal": "Introduza um número com no máximo {{places}} casas decimais, usando o ponto (.) como separador decimal",
+      "positive": "Introduza um valor superior a zero",
+      "duplicateIdentifier": "Já existe uma denominação registada com este identificador.",
+      "duplicateValue": "Já existe uma denominação com este valor para esta moeda. Se estiver inativa, ative-a em alternativa.",
+      "currencyNotEnabled": "Esta moeda não está ativada para a organização.",
+      "currencyCode": "Introduza um código de moeda ISO de três letras",
+      "type": "Selecione Nota ou Moeda.",
+      "referenceChanged": "A configuração da moeda mudou durante a gravação. Atualize e tente novamente.",
+      "validation": "Reveja os campos assinalados.",
+      "generic": "Não foi possível concluir o pedido. Tente novamente.",
+      "unsupported": "O servidor ligado não suporta a gestão do catálogo de denominações.",
+      "registerForbidden": "Não tem permissão para registar denominações.",
+      "activateForbidden": "Não tem permissão para ativar denominações.",
+      "readForbidden": "Não tem permissão para consultar o catálogo de denominações.",
+      "load": "Não foi possível carregar o catálogo de denominações.",
+      "noCurrencies": "Não foi possível carregar moedas ativadas da organização. Configure as moedas da organização ou feche esta caixa de diálogo e atualize o catálogo.",
+      "uncertain": "O resultado é desconhecido. Atualize o catálogo para verificar se a denominação foi registada antes de tentar novamente.",
+      "activationUncertain": "O resultado da ativação é desconhecido. O catálogo foi atualizado; verifique o estado da denominação.",
+      "notFound": "{{identifier}} já não existe. O catálogo foi atualizado.",
+      "activationFailed": "Não foi possível ativar {{identifier}}.",
+      "activationType": "O seu tipo não é uma nota nem uma moeda contada pelos fluxos de numerário.",
+      "activationIdentifier": "O seu identificador contém caracteres que os fluxos de numerário não aceitam.",
+      "activationDuplicate": "Uma denominação ativa já utiliza o mesmo identificador.",
+      "activationValue": "O seu valor não é um montante positivo com as casas decimais da moeda."
     }
   },
   "servicePayment": {
@@ -1796,7 +1945,8 @@
       "Retry now": "Tentar agora",
       "Details": "Detalhes",
       "Copy diagnostics": "Copiar diagnóstico",
-      "Report issue": "Comunicar problema"
+      "Report issue": "Comunicar problema",
+      "Create Fee Refund": "Criar reembolso de taxa"
     },
     "catalogs": {
       "% Amount": "Quantia",
@@ -2090,7 +2240,8 @@
       "other": "outro",
       "Deposit Type": "Tipo de depósito",
       "Share Building Contribution": "Contribuição para a formação de ações",
-      "Share Solidarity Fund": "Fundo de solidariedade de ações"
+      "Share Solidarity Fund": "Fundo de solidariedade de ações",
+      "Fee Refund": "Reembolso de taxa"
     },
     "commons": {
       "50 characters long": "50 caracteres",
@@ -4955,7 +5106,11 @@
       "Cash GL Account": "Conta do Razão de numerário",
       "Settlement GL Account": "Conta do Razão de liquidação",
       "Commission GL Account": "Conta do Razão de comissão",
-      "Commission VAT GL Account": "Conta do Razão do IVA da comissão"
+      "Commission VAT GL Account": "Conta do Razão do IVA da comissão",
+      "Supported Fee Refund Types": "Tipos de reembolso de taxa suportados",
+      "Skip Fee Refund Transaction Posting": "Ignorar o lançamento do reembolso de taxa",
+      "Total Interest Refund": "Reembolso total de juros",
+      "Total Fee Refund": "Reembolso total de taxa"
     },
     "links": {
       "Community": "Comunidade",
@@ -5073,6 +5228,7 @@
       "Self Service": "Self-service",
       "Sell Loan": "Vender Empréstimo",
       "Settings": "Configurações",
+      "Specials": "Operações especiais",
       "Sign Out": "Sair",
       "System": "Sistema",
       "Task Management": "Gerenciamento de tarefas",
@@ -7399,7 +7555,9 @@
     "Make Payment": "Efetuar pagamento",
     "Delinquency bucket classification override also unlocks": "Também permite substituir os dias de carência e o tipo de início do incumprimento na conta de empréstimo.",
     "Breach override also unlocks": "Também permite substituir o near breach, os dias de carência e o tipo de início do breach na conta de empréstimo.",
-    "Reporting Dashboard": "Painel de relatórios CB-ILD"
+    "Reporting Dashboard": "Painel de relatórios CB-ILD",
+    "Create Fee Refund": "Criar reembolso de taxa",
+    "Refund transactions where fee refund will automatically be calculated": "Transações de reembolso em que o reembolso de taxa será calculado automaticamente"
   },
   "countries": {
     "AF": "Afeganistão",
@@ -8020,7 +8178,14 @@
       "detail": "Não foi possível carregar os detalhes da transação.",
       "denominations": "Não foi possível carregar os detalhes das denominações.",
       "receiptUnavailable": "O recibo não está disponível para esta transação.",
+      "receiptInvalid": "Não foi possível ler o recibo, pelo que nada foi impresso. Tente novamente ou contacte o suporte.",
+      "receiptNotFound": "Esta transação já não está disponível. Pesquise-a novamente e selecione-a.",
+      "receiptForbidden": "Não tem permissão para reimprimir este recibo.",
+      "receiptLoad": "Não foi possível carregar o recibo. Verifique a ligação e tente novamente.",
       "report": "Não foi possível carregar o relatório do histórico."
+    },
+    "receipt": {
+      "reprintNotice": "Reimpressão – cópia do recibo original"
     },
     "validation": {
       "dateRange": "A data inicial deve ser anterior ou igual à data final.",
@@ -8199,6 +8364,11 @@
     "checkNumber": "Número do cheque",
     "cancel": "Cancelar",
     "errors": {
+      "cashierRequired": "É necessária uma atribuição ativa como operador de caixa. Peça ao gestor de balcão que verifique a sua atribuição para a data operacional.",
+      "officeRequired": "Peça a um administrador que atribua um balcão à sua conta de utilizador.",
+      "selfAuthorization": "O número deve ser emitido por um supervisor autorizado diferente do operador de caixa requerente.",
+      "authorizationScope": "O operador de caixa ou a transação está fora do âmbito autorizado ou deixou de ser elegível.",
+      "notFound": "A transação ou o operador de caixa não foi encontrado no seu âmbito autorizado.",
       "invalidAuthorization": "Autorização inválida",
       "insufficientCash": "Numerário insuficiente",
       "forbidden": "Não tem permissão para reverter esta transação.",
@@ -8241,7 +8411,28 @@
     "available": "Disponível",
     "addCheck": "Adicionar Cheque",
     "removeCheck": "Remover cheque?",
-    "success": "Reversão bem-sucedida"
+    "success": "Reversão bem-sucedida",
+    "authorizationGuidance": "Um supervisor deve emitir este número para a transação selecionada e para o operador de caixa requerente. Expira após 15 minutos e é obrigatório para pré-visualizar e estornar.",
+    "historyId": "ID da transação no histórico",
+    "cashierUserId": "ID de utilizador do operador de caixa",
+    "cashierConfiguration": "Abrir gestão de balcões e operadores de caixa",
+    "recoveryGuidance": "Introduza novamente o mesmo número de autorização e repita o pedido original para verificar o resultado.",
+    "retry": "Repetir o estorno original",
+    "supervisor": {
+      "title": "Autorizar um estorno",
+      "instructions": "Introduza os IDs exatos da transação no histórico e do utilizador fornecidos pelo operador de caixa requerente.",
+      "permissions": "São necessárias permissões de leitura do histórico de transações e de utilizadores para analisar o pedido.",
+      "historyIdInvalid": "Introduza um ID do histórico no formato SAVINGS_DEPOSIT:123.",
+      "cashierUserIdInvalid": "Introduza um ID de utilizador positivo e válido.",
+      "review": "Analisar pedido",
+      "requestingCashier": "Operador de caixa requerente",
+      "issue": "Emitir número de autorização",
+      "handoff": "Partilhe o número com o operador de caixa requerente através de um canal seguro aprovado.",
+      "expiresAt": "Expira em {{date}} (hora local)",
+      "copy": "Copiar número",
+      "copied": "Número de autorização copiado.",
+      "copyFailed": "Não foi possível copiar. Selecione e copie o número manualmente."
+    }
   },
   "cashPickup": {
     "title": "Recolha de caixa",
@@ -8288,7 +8479,31 @@
     "print": "Imprimir recibo",
     "reprint": "Reimprimir recibo",
     "invalidQuantity": "Introduza uma quantidade inteira dentro do disponível.",
-    "noDrawers": "Sem caixa de origem ativa ou destino com fundos disponível.",
+    "readiness": {
+      "noSource": {
+        "title": "Sem caixa de origem elegível",
+        "message": "O seu utilizador não tem nenhuma caixa elegível para recolha na data de negócio {{date}}.",
+        "guidance": "Verifique se o seu utilizador está associado a um funcionário ativo, se esse funcionário está atribuído como caixa para a data de negócio, se o balcão está ativo e válido e se a caixa está aberta e ainda não foi fechada hoje.",
+        "noStaff": "O seu utilizador não está associado a um funcionário, pelo que não lhe pode ser atribuída nenhuma caixa."
+      },
+      "noDestination": {
+        "title": "Sem caixa principal com fundos",
+        "message": "Não existe nenhum caixa principal com fundos elegível para {{source}} na data de negócio {{date}}.",
+        "guidance": "Um caixa principal do mesmo balcão deve receber um aprovisionamento de caixa principal concluído na data de negócio atual, e a sua caixa não pode estar fechada no dia."
+      },
+      "noInventory": {
+        "title": "Nada a recolher",
+        "message": "{{source}} não tem denominações de numerário nem cheques disponíveis para recolha.",
+        "guidance": "O numerário fica disponível quando a caixa é aprovisionada ou recebe operações em numerário; os cheques aparecem quando são aceites nesta caixa."
+      },
+      "missingCatalog": "Não existem denominações ativas configuradas para: {{currencies}}.",
+      "contactAdministrator": "Não tem permissão para alterar esta configuração. Contacte um administrador autorizado e depois atualize.",
+      "contextUnavailable": "Não foi possível carregar a configuração da recolha da caixa. Atualize para tentar novamente.",
+      "invalidContext": "A configuração de recolha recebida do servidor é inválida. Atualize e contacte um administrador se o problema persistir."
+    },
+    "invalidCatalog": "Uma denominação já não está ativa para esta moeda. Atualize e introduza novamente as quantidades.",
+    "emptySelection": "Selecione numerário ou cheques para recolher.",
+    "network": "Não foi possível contactar o servidor. Verifique a ligação e tente novamente.",
     "invalidAuthorization": "Autorização inválida",
     "insufficient": "Numerário insuficiente. Atualize o inventário e tente novamente.",
     "staleChecks": "Cheque duplicado ou já não elegível. Atualize e volte a selecionar.",
@@ -8314,6 +8529,7 @@
     "accountType": "Tipo de conta",
     "product": "Produto",
     "currency": "Moeda",
+    "concept": "Conceito",
     "status": "Estado",
     "available": "Saldo disponível",
     "operation": "Tipo de operação",
@@ -8344,8 +8560,8 @@
     "step5": "5. Montante da transferência",
     "changeClient": "Alterar cliente ordenante",
     "details": "Detalhes da transferência",
-    "noSources": "Sem contas de origem elegíveis",
-    "noTargets": "Sem contas de destino elegíveis",
+    "noSources": "Sem contas de origem elegíveis. A conta de origem deve ser uma conta poupança ativa de um cliente ativo, permitir levantamentos, não estar bloqueada e ter saldo disponível.",
+    "noTargets": "Sem contas de destino elegíveis em {{currency}}. A conta de destino deve estar ativa e ter a mesma moeda da conta de origem.",
     "thirdClientNumber": "Número de cliente de terceiro",
     "thirdName": "Nome do terceiro",
     "searchBeneficiary": "Pesquisar beneficiário",
@@ -8395,7 +8611,10 @@
     "drawerSetupTitle": "Abra o seu caixa para começar",
     "openDrawer": "Abrir caixa",
     "sourceAssignmentRequired": "O seu utilizador necessita de uma única atribuição de caixa ativa, com o caixa aberto e aprovisionado para a data de negócio atual. Abra e aprovisione o caixa de hoje, ou peça ao administrador, e atualize.",
-    "staffAssignmentRequired": "O seu utilizador não está associado a um funcionário de caixa. Peça ao administrador uma associação a uma atribuição de caixa ativa.",
+    "staffAssignmentRequired": "O seu utilizador não está associado a um funcionário, pelo que não é possível encontrar um caixa para si.",
+    "staffAssignmentGuidance": "Peça a um administrador autorizado que associe o seu utilizador a um funcionário ativo do seu escritório e que designe esse funcionário como operador de um caixa ativo. Só depois poderá ser aberto um caixa para si. Em seguida, selecione «Atualizar existências».",
+    "staffSetupTitle": "Associação a funcionário necessária",
+    "viewDrawerOpening": "Ver abertura de caixa",
     "source": "Caixa de origem",
     "businessDate": "Data de negócio",
     "currency": "Moeda",
@@ -11370,6 +11589,10 @@
       "catalogUpdates": {
         "description": "Serviços, divisas e denominações",
         "terms": "catálogo, atualizar, sincronizar, serviços"
+      },
+      "denominationCatalog": {
+        "description": "Notas e moedas contadas nas operações de numerário",
+        "terms": "denominações, notas, moedas, catálogo, configurar, numerário"
       },
       "cashAllocation": {
         "description": "Receber o fundo inicial do dia",

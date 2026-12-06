@@ -1,4 +1,54 @@
 {
+  "tellerAml": {
+    "title": "Ukaguzi wa AML kwa wakati halisi",
+    "idle": "Jaza maelezo ya muamala.",
+    "loading": "Inakagua muamala…",
+    "permission": "Huna ruhusa ya kufanya kitendo hiki.",
+    "UNAVAILABLE": "Ukaguzi wa AML haupatikani",
+    "expired": "Ukaguzi umepitwa na wakati. Kagua tena.",
+    "ALLOW": "Hakuna ulinganifu uliopatikana",
+    "ALERT": "Tahadhari ya orodha ya uangalizi",
+    "BLOCK": "Muamala umezuiwa",
+    "REVIEW_REQUIRED": "Ukaguzi wa uzingatiaji unahitajika",
+    "confirmedMatch": "Ulinganifu umethibitishwa.",
+    "possibleMatch": "Uwezekano wa ulinganifu umeripotiwa.",
+    "partiesIncomplete": "Ushahidi wa mteja au wahusika wanaohusiana haujakamilika.",
+    "clear": "Huduma ya AML haikupata ulinganifu.",
+    "noClearance": "Wasiliana na kitengo cha Uzingatiaji ukitaja rejeleo la ukaguzi.",
+    "account": "Akaunti",
+    "method": "Njia ya malipo",
+    "CASH": "Fedha taslimu",
+    "CHECK": "Hundi",
+    "reference": "Rejeleo la ukaguzi",
+    "screenedAt": "Wakati wa ukaguzi",
+    "classification": "Uainishaji wa orodha",
+    "notification": "Arifa kwa kitengo cha Uzingatiaji",
+    "statusNotProvided": "Hali haipatikani",
+    "escalationRequired": "Mapitio ya ziada yanahitajika",
+    "escalationReason": "Amana hii ya fedha taslimu inahitaji mapitio ya ziada.",
+    "viewForm": "Tazama fomu",
+    "rescreen": "Fanya ukaguzi mpya",
+    "postingHeld": "Uandikaji umesitishwa hadi vidhibiti vya AML vya Fineract vitakapowekwa.",
+    "formTitle": "Fomu ya mapitio ya amana",
+    "transactionDate": "Tarehe ya muamala",
+    "generateForm": "Tengeneza fomu",
+    "loadingForm": "Inapakia fomu…",
+    "formReference": "Rejeleo la fomu",
+    "signature": "Uthibitishaji wa saini",
+    "verified": "Imethibitishwa na mfumo",
+    "signaturePending": "Uthibitishaji wa saini unasubiri",
+    "awaitingReviewer": "Mkaguzi huru lazima atoe fomu.",
+    "evidenceReference": "Rejeleo la ushahidi wa saini",
+    "verifySignature": "Thibitisha saini",
+    "refreshForm": "Sasisha hali ya fomu",
+    "download": "Pakua PDF",
+    "print": "Chapisha PDF",
+    "reviewForms": "Kagua fomu",
+    "formUnavailable": "Imeshindwa kupakia fomu.",
+    "withdrawalReconcile": "Tumia rejeleo la awali kuthibitisha hali na kitengo cha Uendeshaji.",
+    "withdrawalUnverified": "Haikuwezekana kuthibitisha utoaji fedha katika Fineract.",
+    "runScreening": "Kagua muamala"
+  },
   "depositSelection": {
     "newDeposit": "Amana mpya",
     "searchHint": "Tafuta kwa jina la mteja, namba ya mteja au namba ya akaunti ya akiba.",
@@ -112,12 +162,18 @@
     "states": {
       "loadingFilters": "Inapakia vichujio vya hesabu",
       "loadingInventory": "Inapakia hesabu ya fedha",
-      "empty": "Hakuna rekodi za hesabu ya fedha zilizopatikana."
+      "empty": "Hakuna rekodi za hesabu ya fedha zilizopatikana.",
+      "emptyFiltered": "Hakuna rekodi inayolingana na vichujio vilivyochaguliwa. Chagua Zote kwenye kichujio ili kujumuisha rekodi zaidi.",
+      "emptyScope": "Hesabu ya fedha inajumuisha fedha taslimu zilizorekodiwa katika tarehe ya biashara ya sasa na hundi ambazo bado ziko chini ya utunzaji. Salio za fedha taslimu za tarehe za biashara zilizopita hazihamishwi."
     },
     "errors": {
       "context": "Imeshindwa kupakia vichujio vya hesabu ya fedha.",
       "inventory": "Imeshindwa kupakia hesabu ya fedha.",
-      "forbidden": "Huna ruhusa ya kuona hesabu ya fedha."
+      "forbidden": "Huna ruhusa ya kuona hesabu ya fedha.",
+      "custodianUnavailable": "Mtunzaji aliyechaguliwa hayupo au yuko nje ya wigo wako wa ufikiaji. Chagua mtunzaji mwingine au Zote.",
+      "currencyUnsupported": "Sarafu iliyochaguliwa haijawezeshwa. Chagua sarafu nyingine au Zote.",
+      "transactionTypeInvalid": "Aina ya muamala iliyochaguliwa haitumiki. Chagua Fedha taslimu, Hundi au Zote.",
+      "invalidFilters": "Vichujio vilivyochaguliwa vimekataliwa. Vikague kisha utumie vichujio tena."
     }
   },
   "creditPayment": {
@@ -304,7 +360,8 @@
       "preview": "Hakiki Muamala",
       "printReceipt": "Chapisha Risiti",
       "reprintReceipt": "Chapisha Risiti Tena",
-      "retrySameTransaction": "Jaribu Tena Muamala Huu"
+      "retrySameTransaction": "Jaribu Tena Muamala Huu",
+      "configureDenominations": "Sanidi Madhehebu"
     },
     "denominationTypes": {
       "BANKNOTE": "Noti",
@@ -388,6 +445,7 @@
     "guidance": {
       "opening": "Tumia utaratibu huu kufungua hazina na droo kwa mara ya kwanza. Fedha za ziada kwa droo iliyo wazi zinahitaji uhamisho unaoruhusiwa; ufunguzi hauwezi kurudiwa kwa tarehe ya biashara na sarafu ileile.",
       "denominations": "{{currency}} haina madhehebu amilifu. Mwombe msimamizi mwenye ruhusa asanidi orodha ya madhehebu. Hakiki haipatikani; thamani za pesa zisizoidhinishwa haziwezi kuingizwa.",
+      "configureDenominations": "{{currency}} haina madhehebu hai. Yasajili au yawashe katika Orodha ya Madhehebu; skrini hii itayapakia utakaporudi au utakapochagua Jaribu tena.",
       "pending": "Matokeo ya muamala hayajulikani. Jaribu tena muamala huohuo ili kupata matokeo kabla ya kuanza shughuli nyingine."
     },
     "recovery": {
@@ -439,6 +497,97 @@
       "FAILED": "Usasishaji umeshindwa",
       "UPDATING": "Inasasisha...",
       "UPDATE_REQUIRED": "Usasishaji unahitajika"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Orodha ya Madhehebu",
+    "description": "Noti na sarafu zinazohesabiwa na michakato ya fedha taslimu ya Base Teller. Madhehebu hai pekee ndiyo yanaweza kuhesabiwa; madhehebu yaliyosajiliwa hayawezi kuhaririwa, kuzimwa wala kufutwa.",
+    "labels": {
+      "currency": "Sarafu",
+      "status": "Hali",
+      "identifier": "Kitambulisho",
+      "value": "Thamani",
+      "type": "Aina",
+      "actions": "Vitendo",
+      "activeCount": "{{active}} hai kati ya {{total}}",
+      "notEnabled": "Sarafu haijawezeshwa"
+    },
+    "filters": {
+      "allCurrencies": "Sarafu zote",
+      "ALL": "Zote",
+      "ACTIVE": "Hai",
+      "INACTIVE": "Si hai"
+    },
+    "status": {
+      "active": "Hai",
+      "inactive": "Si hai"
+    },
+    "types": {
+      "BANKNOTE": "Noti",
+      "COIN": "Sarafu"
+    },
+    "actions": {
+      "register": "Sajili Dhehebu",
+      "registerCurrency": "Sajili Dhehebu la {{currency}}",
+      "activate": "Washa",
+      "activateNamed": "Washa {{identifier}}",
+      "refresh": "Onyesha Upya Orodha",
+      "returnToOpening": "Rudi kwenye Ufunguzi wa Droo ya Fedha"
+    },
+    "registration": {
+      "title": "Sajili Dhehebu",
+      "active": "Hai kwa miamala ya fedha taslimu",
+      "hints": {
+        "currencyCode": "Sarafu za shirika hazikuweza kupakiwa. Weka msimbo wa ISO wa herufi tatu; seva itahakiki kama imewezeshwa.",
+        "identifier": "Herufi, tarakimu, nukta, vistari na mistari ya chini. Huhifadhiwa kwa herufi kubwa; lazima kiwe cha kipekee.",
+        "value": "Thamani ya uso yenye nafasi za desimali zisizozidi {{places}}.",
+        "active": "Madhehebu yasiyo hai huhifadhiwa, lakini hayawezi kuhesabiwa hadi yawashwe."
+      }
+    },
+    "activation": {
+      "heading": "Washa Dhehebu",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) litapatikana mara moja katika michakato yote ya fedha taslimu na haliwezi kuzimwa. Liwashwe"
+    },
+    "states": {
+      "loading": "Inapakia orodha ya madhehebu",
+      "emptyCurrency": "Hakuna madhehebu yaliyosajiliwa kwa {{currency}}.",
+      "emptyFiltered": "Hakuna dhehebu la {{currency}} linalolingana na hali iliyochaguliwa.",
+      "noCurrencies": "Hakuna sarafu ya shirika iliyowezeshwa na hakuna madhehebu yaliyosajiliwa."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} limesajiliwa na liko hai. Michakato ya fedha taslimu ya {{currency}} sasa inaweza kulihesabu.",
+      "registeredInactive": "{{identifier}} limesajiliwa likiwa si hai. Liwashe ili liweze kuhesabiwa.",
+      "activated": "{{identifier}} liko hai. Michakato ya fedha taslimu ya {{currency}} sasa inaweza kulihesabu.",
+      "refreshFailed": "Badiliko limehifadhiwa, lakini orodha haikuweza kuonyeshwa upya. Chagua Jaribu tena."
+    },
+    "errors": {
+      "required": "Sehemu hii inahitajika",
+      "identifierPattern": "Anza kwa herufi au tarakimu; tumia herufi, tarakimu, nukta, vistari na mistari ya chini pekee",
+      "identifierLength": "Tumia herufi zisizozidi 100",
+      "decimal": "Weka namba yenye nafasi za desimali zisizozidi {{places}}, ukitumia nukta (.) kama kitenganishi cha desimali",
+      "positive": "Weka thamani kubwa kuliko sifuri",
+      "duplicateIdentifier": "Dhehebu lenye kitambulisho hiki tayari limesajiliwa.",
+      "duplicateValue": "Dhehebu lenye thamani hii tayari limesajiliwa kwa sarafu hii. Ikiwa si hai, liwashe badala yake.",
+      "currencyNotEnabled": "Sarafu hii haijawezeshwa kwa shirika.",
+      "currencyCode": "Weka msimbo wa sarafu wa ISO wa herufi tatu",
+      "type": "Chagua Noti au Sarafu.",
+      "referenceChanged": "Usanidi wa sarafu ulibadilika wakati wa kuhifadhi. Onyesha upya na ujaribu tena.",
+      "validation": "Kagua sehemu zilizoangaziwa.",
+      "generic": "Ombi halikuweza kukamilika. Jaribu tena.",
+      "unsupported": "Seva iliyounganishwa haitumii usimamizi wa orodha ya madhehebu.",
+      "registerForbidden": "Huna ruhusa ya kusajili madhehebu.",
+      "activateForbidden": "Huna ruhusa ya kuwasha madhehebu.",
+      "readForbidden": "Huna ruhusa ya kuona orodha ya madhehebu.",
+      "load": "Orodha ya madhehebu haikuweza kupakiwa.",
+      "noCurrencies": "Sarafu za shirika zilizowezeshwa hazikuweza kupakiwa. Sanidi sarafu za shirika, au funga kidirisha hiki na uonyeshe upya orodha.",
+      "uncertain": "Matokeo hayajulikani. Onyesha upya orodha ili kuthibitisha kama dhehebu lilisajiliwa kabla ya kujaribu tena.",
+      "activationUncertain": "Matokeo ya kuwasha hayajulikani. Orodha imeonyeshwa upya; kagua hali ya dhehebu.",
+      "notFound": "{{identifier}} halipo tena. Orodha imeonyeshwa upya.",
+      "activationFailed": "{{identifier}} halikuweza kuwashwa.",
+      "activationType": "Aina yake si noti wala sarafu inayohesabiwa na michakato ya fedha taslimu.",
+      "activationIdentifier": "Kitambulisho chake kina herufi ambazo michakato ya fedha taslimu haikubali.",
+      "activationDuplicate": "Dhehebu hai tayari linatumia kitambulisho hicho hicho.",
+      "activationValue": "Thamani yake si kiasi chanya chenye nafasi za desimali za sarafu."
     }
   },
   "servicePayment": {
@@ -1796,7 +1945,8 @@
       "Retry now": "Jaribu tena sasa",
       "Details": "Maelezo",
       "Copy diagnostics": "Nakili uchunguzi",
-      "Report issue": "Ripoti tatizo"
+      "Report issue": "Ripoti tatizo",
+      "Create Fee Refund": "Unda Marejesho ya Ada"
     },
     "catalogs": {
       "% Amount": "Kiasi",
@@ -2090,7 +2240,8 @@
       "Share Building Contribution": "Mchango wa Kujenga Hisa",
       "Share Solidarity Fund": "Mfuko wa Mshikamano wa Hisa",
       "equals": "sawa na",
-      "greater than": "kubwa kuliko"
+      "greater than": "kubwa kuliko",
+      "Fee Refund": "Marejesho ya Ada"
     },
     "commons": {
       "50 characters long": "Urefu wa herufi 50",
@@ -4955,7 +5106,11 @@
       "Cash GL Account": "Akaunti ya GL ya fedha taslimu",
       "Settlement GL Account": "Akaunti ya GL ya malipo kwa mtoa huduma",
       "Commission GL Account": "Akaunti ya GL ya kamisheni",
-      "Commission VAT GL Account": "Akaunti ya GL ya VAT ya kamisheni"
+      "Commission VAT GL Account": "Akaunti ya GL ya VAT ya kamisheni",
+      "Supported Fee Refund Types": "Aina za Urejeshaji wa Ada Zinazotumika",
+      "Skip Fee Refund Transaction Posting": "Ruka uchapishaji wa muamala wa kurejesha ada",
+      "Total Interest Refund": "Jumla ya Marejesho ya Riba",
+      "Total Fee Refund": "Jumla ya Marejesho ya Ada"
     },
     "links": {
       "Community": "Jumuiya",
@@ -5072,6 +5227,7 @@
       "Self Service": "Kujihudumia",
       "Sell Loan": "Uza Mkopo",
       "Settings": "Mipangilio",
+      "Specials": "Shughuli maalum",
       "Sign Out": "Toka",
       "System": "Mfumo",
       "Task Management": "Usimamizi wa Kazi",
@@ -7399,7 +7555,9 @@
     "Make Payment": "Fanya Malipo",
     "Delinquency bucket classification override also unlocks": "Pia inaruhusu kubadilisha siku za msamaha na aina ya mwanzo wa ucheleweshaji kwenye akaunti ya mkopo.",
     "Breach override also unlocks": "Pia inaruhusu kubadilisha near breach, siku za msamaha na aina ya mwanzo wa breach kwenye akaunti ya mkopo.",
-    "Reporting Dashboard": "Dashibodi ya Ripoti ya CB-ILD"
+    "Reporting Dashboard": "Dashibodi ya Ripoti ya CB-ILD",
+    "Create Fee Refund": "Unda Marejesho ya Ada",
+    "Refund transactions where fee refund will automatically be calculated": "Miamala ya marejesho ambapo urejeshaji wa ada utahesabiwa kiotomatiki"
   },
   "countries": {
     "AF": "Afghanistani",
@@ -7819,7 +7977,7 @@
       "global": "Hesabu ya Fedha Duniani",
       "deposit-in-transit": "Amana katika Usafiri",
       "bank-deposit": "Amana ya Benki",
-      "history": "Historia ya Muamala",
+      "history": "Historia ya Shughuli za Fedha",
       "holdings": "Pesa-Mkononi"
     },
     "actions": {
@@ -8020,7 +8178,14 @@
       "detail": "Imeshindikana kupakia maelezo ya muamala.",
       "denominations": "Imeshindikana kupakia maelezo ya madhehebu.",
       "receiptUnavailable": "Risiti haipatikani kwa muamala huu.",
+      "receiptInvalid": "Risiti haikuweza kusomwa, kwa hivyo hakuna kilichochapishwa. Jaribu tena au wasiliana na timu ya usaidizi.",
+      "receiptNotFound": "Muamala huu haupatikani tena. Utafute tena kisha uuchague.",
+      "receiptForbidden": "Huna ruhusa ya kuchapisha risiti hii tena.",
+      "receiptLoad": "Imeshindikana kupakia risiti. Angalia muunganisho wako kisha ujaribu tena.",
       "report": "Imeshindikana kupakia ripoti ya historia ya miamala."
+    },
+    "receipt": {
+      "reprintNotice": "Imechapishwa tena — nakala ya risiti asili"
     },
     "validation": {
       "dateRange": "Tarehe ya kuanzia lazima iwe kabla au sawa na tarehe ya mwisho.",
@@ -8199,6 +8364,11 @@
     "checkNumber": "Nambari ya hundi",
     "cancel": "Ghairi",
     "errors": {
+      "cashierRequired": "Lazima uwe na mgawo hai wa keshia. Mwombe msimamizi wa kaunta aangalie mgawo wako kwa tarehe ya kazi.",
+      "officeRequired": "Mwombe msimamizi aunganishe tawi na akaunti yako.",
+      "selfAuthorization": "Msimamizi aliyeidhinishwa tofauti na keshia aliyeomba ndiye anayepaswa kutoa nambari.",
+      "authorizationScope": "Keshia au muamala uko nje ya wigo unaoruhusiwa au hautimizi tena masharti.",
+      "notFound": "Muamala au keshia hakupatikana ndani ya wigo wako unaoruhusiwa.",
       "invalidAuthorization": "Idhini si halali",
       "insufficientCash": "Fedha hazitoshi",
       "forbidden": "Huna ruhusa ya kubatilisha muamala huu.",
@@ -8241,7 +8411,28 @@
     "addCheck": "Ongeza Ukaguzi",
     "removeCheck": "Ondoa Ukaguzi",
     "confirm": "Thibitisha Kubadilisha",
-    "success": "Ubadilishaji uliofanikiwa"
+    "success": "Ubadilishaji uliofanikiwa",
+    "authorizationGuidance": "Msimamizi lazima atoe nambari hii kwa muamala uliochaguliwa na keshia aliyeomba. Muda wake unaisha baada ya dakika 15 na inahitajika kwa hakiki na utenguzi.",
+    "historyId": "Kitambulisho cha muamala kwenye historia",
+    "cashierUserId": "Kitambulisho cha mtumiaji wa programu cha keshia",
+    "cashierConfiguration": "Fungua usimamizi wa kaunta na keshia",
+    "recoveryGuidance": "Weka tena nambari ileile ya uidhinishaji na urudie ombi la awali ili kuthibitisha matokeo yake.",
+    "retry": "Jaribu tena utenguzi wa awali",
+    "supervisor": {
+      "title": "Idhinisha utenguzi",
+      "instructions": "Weka vitambulisho kamili vya historia ya muamala na mtumiaji vilivyotolewa na keshia aliyeomba.",
+      "permissions": "Ruhusa za kusoma historia ya miamala na watumiaji zinahitajika ili kuhakiki ombi.",
+      "historyIdInvalid": "Weka kitambulisho cha historia ya muamala kwa muundo wa SAVINGS_DEPOSIT:123.",
+      "cashierUserIdInvalid": "Weka kitambulisho halali cha mtumiaji kilicho nambari chanya.",
+      "review": "Hakiki ombi",
+      "requestingCashier": "Keshia aliyeomba",
+      "issue": "Toa nambari ya uidhinishaji",
+      "handoff": "Mpe keshia aliyeomba nambari hiyo kupitia njia salama iliyoidhinishwa.",
+      "expiresAt": "Muda unaisha {{date}} (saa za eneo)",
+      "copy": "Nakili nambari",
+      "copied": "Nambari ya uidhinishaji imenakiliwa.",
+      "copyFailed": "Kunakili kumeshindwa. Chagua nambari na uinakili mwenyewe."
+    }
   },
   "cashPickup": {
     "title": "Ukusanyaji wa fedha za droo",
@@ -8288,7 +8479,31 @@
     "print": "Chapisha risiti",
     "reprint": "Chapisha risiti tena",
     "invalidQuantity": "Weka idadi kamili isiyozidi zilizopo.",
-    "noDrawers": "Hakuna droo chanzo hai au mpokeaji mwenye fedha.",
+    "readiness": {
+      "noSource": {
+        "title": "Hakuna droo chanzo inayostahiki",
+        "message": "Mtumiaji wako hana droo inayostahiki kukusanywa katika tarehe ya biashara {{date}}.",
+        "guidance": "Hakikisha mtumiaji wako ameunganishwa na mfanyakazi aliye hai, mfanyakazi huyo amepangiwa kuwa karani kwa tarehe ya biashara, dirisha liko hai na halali, na droo iko wazi na haijafungwa leo.",
+        "noStaff": "Mtumiaji wako hajaunganishwa na mfanyakazi, kwa hiyo hawezi kupangiwa droo yoyote."
+      },
+      "noDestination": {
+        "title": "Hakuna karani mkuu mwenye fedha",
+        "message": "Hakuna karani mkuu mwenye fedha anayestahiki kwa {{source}} katika tarehe ya biashara {{date}}.",
+        "guidance": "Karani mkuu wa ofisi hiyo hiyo lazima apokee ugawaji wa karani mkuu uliokamilika katika tarehe ya biashara ya sasa, na droo yake isiwe imefungwa kwa siku hiyo."
+      },
+      "noInventory": {
+        "title": "Hakuna cha kukusanya",
+        "message": "{{source}} haina noti, sarafu au hundi zinazopatikana kwa ukusanyaji.",
+        "guidance": "Fedha taslimu hupatikana droo inapopewa fedha au kupokea miamala ya fedha taslimu; hundi huonekana zikishapokelewa kwenye droo hii."
+      },
+      "missingCatalog": "Hakuna thamani hai za noti au sarafu zilizowekwa kwa: {{currencies}}.",
+      "contactAdministrator": "Huna ruhusa ya kubadilisha usanidi huu. Wasiliana na msimamizi aliyeidhinishwa, kisha onyesha upya.",
+      "contextUnavailable": "Imeshindikana kupakia usanidi wa ukusanyaji wa fedha za droo. Onyesha upya ili ujaribu tena.",
+      "invalidContext": "Usanidi wa ukusanyaji uliopokelewa kutoka kwa seva si sahihi. Onyesha upya, na wasiliana na msimamizi tatizo likiendelea."
+    },
+    "invalidCatalog": "Thamani ya noti au sarafu haitumiki tena kwa sarafu hii. Onyesha upya na uweke idadi tena.",
+    "emptySelection": "Chagua fedha taslimu au hundi za kukusanya.",
+    "network": "Imeshindikana kufikia seva. Angalia muunganisho wako na ujaribu tena.",
     "invalidAuthorization": "Idhini si sahihi",
     "insufficient": "Taslimu haitoshi. Onyesha upya hesabu na ujaribu tena.",
     "staleChecks": "Hundi imerudiwa au haistahiki tena. Onyesha upya na uchague tena.",
@@ -8314,6 +8529,7 @@
     "accountType": "Aina ya akaunti",
     "product": "Bidhaa",
     "currency": "Sarafu",
+    "concept": "Kipengele",
     "status": "Hali",
     "available": "Salio linalopatikana",
     "operation": "Aina ya operesheni",
@@ -8344,8 +8560,8 @@
     "step5": "5. Kiasi cha uhamisho",
     "changeClient": "Badilisha mteja anayeagiza",
     "details": "Maelezo ya uhamisho",
-    "noSources": "Hakuna akaunti za chanzo zinazostahiki",
-    "noTargets": "Hakuna akaunti za mpokeaji zinazostahiki",
+    "noSources": "Hakuna akaunti za chanzo zinazostahiki. Akaunti ya chanzo lazima iwe akaunti ya akiba inayotumika ya mteja anayetumika, iruhusu utoaji, isiwe imezuiwa na iwe na salio linalopatikana.",
+    "noTargets": "Hakuna akaunti za mpokeaji zinazostahiki kwa {{currency}}. Akaunti ya mpokeaji lazima iwe inatumika na iwe na sarafu sawa na akaunti ya chanzo.",
     "thirdClientNumber": "Nambari ya mteja wa mtu mwingine",
     "thirdName": "Jina la mtu mwingine",
     "searchBeneficiary": "Tafuta mnufaika",
@@ -8395,7 +8611,10 @@
     "drawerSetupTitle": "Fungua droo yako ya fedha ili kuanza",
     "openDrawer": "Fungua droo ya fedha",
     "sourceAssignmentRequired": "Akaunti yako inahitaji mgawo mmoja tu wa mhudumu hai mwenye droo iliyo wazi na yenye fedha kwa tarehe ya sasa ya biashara. Fungua na upe droo ya leo fedha, au omba msimamizi, kisha onyesha upya.",
-    "staffAssignmentRequired": "Akaunti yako haijaunganishwa na mfanyakazi wa kaunta. Omba msimamizi aiunganishe na mgawo hai wa mhudumu.",
+    "staffAssignmentRequired": "Akaunti yako ya mtumiaji haijaunganishwa na mfanyakazi yeyote, kwa hivyo hakuna droo ya fedha inayoweza kupatikana kwa ajili yako.",
+    "staffAssignmentGuidance": "Omba msimamizi aliyeidhinishwa aunganishe akaunti yako ya mtumiaji na mfanyakazi hai wa ofisi yako na amteue mfanyakazi huyo kuwa mhudumu wa kaunta hai. Baada ya hapo tu ndipo droo ya fedha inaweza kufunguliwa kwa ajili yako. Kisha chagua 'Sasisha akiba'.",
+    "staffSetupTitle": "Uunganisho na mfanyakazi unahitajika",
+    "viewDrawerOpening": "Tazama ufunguzi wa droo ya fedha",
     "source": "Karani chanzo",
     "businessDate": "Tarehe ya biashara",
     "currency": "Sarafu",
@@ -11339,7 +11558,7 @@
     },
     "operations": {
       "cashOperationHistory": {
-        "title": "Cash Operation History",
+        "title": "Historia ya Shughuli za Fedha",
         "description": "Recorded bank deposits and deposits in transit",
         "terms": "history, bank deposits, in transit, cash operations"
       },
@@ -11370,6 +11589,10 @@
       "catalogUpdates": {
         "description": "Services, currencies and denominations",
         "terms": "catalog, update, synchronize, sync, services"
+      },
+      "denominationCatalog": {
+        "description": "Noti na sarafu zinazohesabiwa katika miamala ya fedha taslimu",
+        "terms": "madhehebu, noti, sarafu, orodha, sanidi, fedha taslimu"
       },
       "cashAllocation": {
         "description": "Receive the day's opening funds",

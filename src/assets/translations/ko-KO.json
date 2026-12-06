@@ -1,4 +1,54 @@
 {
+  "tellerAml": {
+    "title": "실시간 자금세탁방지 심사",
+    "idle": "거래 정보를 입력하세요.",
+    "loading": "거래 심사 중…",
+    "permission": "이 작업에 대한 권한이 없습니다.",
+    "UNAVAILABLE": "자금세탁방지 심사를 사용할 수 없습니다",
+    "expired": "심사가 만료되었습니다. 다시 심사하세요.",
+    "ALLOW": "일치 항목 없음",
+    "ALERT": "감시 목록 경고",
+    "BLOCK": "거래 차단",
+    "REVIEW_REQUIRED": "준법 검토 필요",
+    "confirmedMatch": "일치가 확인되었습니다.",
+    "possibleMatch": "일치 가능성이 보고되었습니다.",
+    "partiesIncomplete": "고객 또는 관련 당사자의 증빙이 충분하지 않습니다.",
+    "clear": "심사에서 일치 항목을 발견하지 못했습니다.",
+    "noClearance": "심사 번호와 함께 준법 부서에 문의하세요.",
+    "account": "계좌",
+    "method": "결제 방법",
+    "CASH": "현금",
+    "CHECK": "수표",
+    "reference": "심사 참조 번호",
+    "screenedAt": "심사 시간",
+    "classification": "목록 분류",
+    "notification": "준법 부서 알림",
+    "statusNotProvided": "상태를 확인할 수 없음",
+    "escalationRequired": "상위 검토 필요",
+    "escalationReason": "현금 입금에 상위 검토가 필요합니다.",
+    "viewForm": "검토 양식 보기",
+    "rescreen": "다시 심사",
+    "postingHeld": "Fineract의 자금세탁방지 통제가 적용될 때까지 거래 처리가 보류됩니다.",
+    "formTitle": "입금 상위 검토 양식",
+    "transactionDate": "거래일",
+    "generateForm": "검토 양식 생성",
+    "loadingForm": "양식을 불러오는 중…",
+    "formReference": "양식 참조 번호",
+    "signature": "서명 검증",
+    "verified": "시스템에서 검증됨",
+    "signaturePending": "서명 검증 대기 중",
+    "awaitingReviewer": "독립 검토자가 양식을 발급해야 합니다.",
+    "evidenceReference": "서명 증빙 참조 번호",
+    "verifySignature": "서명 검증",
+    "refreshForm": "양식 상태 새로고침",
+    "download": "PDF 다운로드",
+    "print": "PDF 인쇄",
+    "reviewForms": "검토 양식 관리",
+    "formUnavailable": "양식을 불러올 수 없습니다.",
+    "withdrawalReconcile": "원래 요청 번호로 운영 부서와 출금 건을 대사하세요.",
+    "withdrawalUnverified": "Fineract에서 완료된 출금을 확인할 수 없습니다.",
+    "runScreening": "거래 심사"
+  },
   "depositSelection": {
     "newDeposit": "새 입금",
     "searchHint": "고객 이름, 고객 번호 또는 저축 계좌 번호로 검색하세요.",
@@ -112,12 +162,18 @@
     "states": {
       "loadingFilters": "재고 필터 로드 중",
       "loadingInventory": "현금 재고 로드 중",
-      "empty": "현금 재고 기록을 찾을 수 없습니다."
+      "empty": "현금 재고 기록을 찾을 수 없습니다.",
+      "emptyFiltered": "선택한 필터와 일치하는 기록이 없습니다. 더 많은 기록을 포함하려면 필터에서 전체를 선택하십시오.",
+      "emptyScope": "현금 재고에는 현재 영업일에 기록된 현금과 아직 보관 중인 수표가 포함됩니다. 이전 영업일의 현금 잔액은 이월되지 않습니다."
     },
     "errors": {
       "context": "현금 재고 필터를 불러올 수 없습니다.",
       "inventory": "현금 재고를 불러올 수 없습니다.",
-      "forbidden": "현금 재고를 볼 권한이 없습니다."
+      "forbidden": "현금 재고를 볼 권한이 없습니다.",
+      "custodianUnavailable": "선택한 보관 담당자가 없거나 접근 범위를 벗어났습니다. 다른 보관 담당자 또는 전체를 선택하십시오.",
+      "currencyUnsupported": "선택한 통화가 활성화되어 있지 않습니다. 다른 통화 또는 전체를 선택하십시오.",
+      "transactionTypeInvalid": "선택한 거래 유형은 지원되지 않습니다. 현금, 수표 또는 전체를 선택하십시오.",
+      "invalidFilters": "선택한 필터가 거부되었습니다. 필터를 확인한 후 다시 적용하십시오."
     }
   },
   "creditPayment": {
@@ -304,7 +360,8 @@
       "preview": "거래 미리보기",
       "printReceipt": "영수증 인쇄",
       "reprintReceipt": "영수증 재인쇄",
-      "retrySameTransaction": "동일 거래 다시 시도"
+      "retrySameTransaction": "동일 거래 다시 시도",
+      "configureDenominations": "권종 구성"
     },
     "denominationTypes": {
       "BANKNOTE": "지폐",
@@ -388,6 +445,7 @@
     "guidance": {
       "opening": "이 절차는 금고와 현금 서랍을 처음 개설할 때 사용합니다. 열린 서랍에 자금을 추가하려면 지원되는 현금 이체가 필요하며 같은 영업일과 통화로 개설을 반복할 수 없습니다.",
       "denominations": "{{currency}}에 활성 권종이 없습니다. 권한 있는 관리자에게 권종 목록 설정을 요청하세요. 미리보기를 사용할 수 없으며 임의의 현금 가치를 입력할 수 없습니다.",
+      "configureDenominations": "{{currency}}에 활성 권종이 없습니다. 권종 카탈로그에서 등록하거나 활성화하세요. 돌아오거나 재시도를 선택하면 이 화면에서 불러옵니다.",
       "pending": "거래 결과가 확인되지 않았습니다. 다른 작업을 시작하기 전에 같은 거래를 재시도하여 결과를 확인하세요."
     },
     "recovery": {
@@ -439,6 +497,97 @@
       "FAILED": "업데이트 실패",
       "UPDATING": "업데이트 중...",
       "UPDATE_REQUIRED": "업데이트 필요"
+    }
+  },
+  "denominationCatalog": {
+    "title": "권종 카탈로그",
+    "description": "Base Teller 현금 워크플로에서 계수하는 지폐와 동전입니다. 활성 권종만 계수할 수 있으며, 등록된 권종은 수정, 비활성화 또는 삭제할 수 없습니다.",
+    "labels": {
+      "currency": "통화",
+      "status": "상태",
+      "identifier": "식별자",
+      "value": "금액",
+      "type": "유형",
+      "actions": "작업",
+      "activeCount": "{{total}}개 중 {{active}}개 활성",
+      "notEnabled": "활성화되지 않은 통화"
+    },
+    "filters": {
+      "allCurrencies": "모든 통화",
+      "ALL": "전체",
+      "ACTIVE": "활성",
+      "INACTIVE": "비활성"
+    },
+    "status": {
+      "active": "활성",
+      "inactive": "비활성"
+    },
+    "types": {
+      "BANKNOTE": "지폐",
+      "COIN": "동전"
+    },
+    "actions": {
+      "register": "권종 등록",
+      "registerCurrency": "{{currency}} 권종 등록",
+      "activate": "활성화",
+      "activateNamed": "{{identifier}} 활성화",
+      "refresh": "카탈로그 새로 고침",
+      "returnToOpening": "현금 서랍 개설로 돌아가기"
+    },
+    "registration": {
+      "title": "권종 등록",
+      "active": "현금 거래에 사용",
+      "hints": {
+        "currencyCode": "조직 통화를 불러올 수 없습니다. 세 글자 ISO 코드를 입력하세요. 서버에서 활성화 여부를 확인합니다.",
+        "identifier": "문자, 숫자, 마침표, 하이픈, 밑줄을 사용할 수 있습니다. 대문자로 저장되며 고유해야 합니다.",
+        "value": "소수점 이하 최대 {{places}}자리의 액면가입니다.",
+        "active": "비활성 권종은 저장되지만 활성화하기 전에는 계수할 수 없습니다."
+      }
+    },
+    "activation": {
+      "heading": "권종 활성화",
+      "confirm": "{{identifier}}({{value}} {{currency}})은(는) 즉시 모든 현금 워크플로에서 사용할 수 있게 되며 비활성화할 수 없습니다. 활성화하시겠습니까"
+    },
+    "states": {
+      "loading": "권종 카탈로그를 불러오는 중",
+      "emptyCurrency": "{{currency}}에 등록된 권종이 없습니다.",
+      "emptyFiltered": "선택한 상태와 일치하는 {{currency}} 권종이 없습니다.",
+      "noCurrencies": "활성화된 기관 통화가 없고 등록된 권종도 없습니다."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}}이(가) 등록되어 활성 상태입니다. 이제 {{currency}} 현금 워크플로에서 계수할 수 있습니다.",
+      "registeredInactive": "{{identifier}}이(가) 비활성 상태로 등록되었습니다. 계수하려면 먼저 활성화하세요.",
+      "activated": "{{identifier}}이(가) 활성 상태입니다. 이제 {{currency}} 현금 워크플로에서 계수할 수 있습니다.",
+      "refreshFailed": "변경 사항은 저장되었지만 카탈로그를 새로 고치지 못했습니다. 재시도를 선택하세요."
+    },
+    "errors": {
+      "required": "필수 입력 항목입니다",
+      "identifierPattern": "문자 또는 숫자로 시작하고 문자, 숫자, 마침표, 하이픈, 밑줄만 사용하세요",
+      "identifierLength": "최대 100자까지 입력하세요",
+      "decimal": "마침표(.)를 소수 구분 기호로 사용하여 소수점 이하 최대 {{places}}자리의 숫자를 입력하세요",
+      "positive": "0보다 큰 값을 입력하세요",
+      "duplicateIdentifier": "이 식별자를 사용하는 권종이 이미 등록되어 있습니다.",
+      "duplicateValue": "이 통화에 같은 금액의 권종이 이미 등록되어 있습니다. 비활성 상태라면 대신 해당 권종을 활성화하세요.",
+      "currencyNotEnabled": "이 통화는 기관에서 활성화되지 않았습니다.",
+      "currencyCode": "세 글자 ISO 통화 코드를 입력하세요",
+      "type": "지폐 또는 동전을 선택하세요.",
+      "referenceChanged": "저장하는 동안 통화 구성이 변경되었습니다. 새로 고친 후 다시 시도하세요.",
+      "validation": "강조 표시된 필드를 확인하세요.",
+      "generic": "요청을 완료하지 못했습니다. 다시 시도하세요.",
+      "unsupported": "연결된 서버가 권종 카탈로그 관리를 지원하지 않습니다.",
+      "registerForbidden": "권종을 등록할 권한이 없습니다.",
+      "activateForbidden": "권종을 활성화할 권한이 없습니다.",
+      "readForbidden": "권종 카탈로그를 조회할 권한이 없습니다.",
+      "load": "권종 카탈로그를 불러오지 못했습니다.",
+      "noCurrencies": "활성화된 기관 통화를 불러오지 못했습니다. 기관 통화를 구성하거나 이 대화 상자를 닫고 카탈로그를 새로 고치세요.",
+      "uncertain": "결과를 알 수 없습니다. 다시 시도하기 전에 카탈로그를 새로 고쳐 권종이 등록되었는지 확인하세요.",
+      "activationUncertain": "활성화 결과를 알 수 없습니다. 카탈로그를 새로 고쳤으니 권종 상태를 확인하세요.",
+      "notFound": "{{identifier}}이(가) 더 이상 존재하지 않습니다. 카탈로그를 새로 고쳤습니다.",
+      "activationFailed": "{{identifier}}을(를) 활성화하지 못했습니다.",
+      "activationType": "해당 유형은 현금 워크플로에서 계수하는 지폐나 동전이 아닙니다.",
+      "activationIdentifier": "해당 식별자에 현금 워크플로에서 허용하지 않는 문자가 있습니다.",
+      "activationDuplicate": "같은 식별자를 사용하는 활성 권종이 이미 있습니다.",
+      "activationValue": "해당 금액이 통화의 소수 자릿수에 맞는 양수가 아닙니다."
     }
   },
   "servicePayment": {
@@ -1796,7 +1945,8 @@
       "Retry now": "지금 재시도",
       "Details": "세부 정보",
       "Copy diagnostics": "진단 정보 복사",
-      "Report issue": "문제 신고"
+      "Report issue": "문제 신고",
+      "Create Fee Refund": "수수료 환불 생성"
     },
     "catalogs": {
       "% Amount": "양",
@@ -2090,7 +2240,8 @@
       "other": "기타",
       "Deposit Type": "입금 유형",
       "Share Building Contribution": "출자금 적립 기여금",
-      "Share Solidarity Fund": "출자 연대 기금"
+      "Share Solidarity Fund": "출자 연대 기금",
+      "Fee Refund": "수수료 환불"
     },
     "commons": {
       "50 characters long": "50자(영문 기준)",
@@ -4955,7 +5106,11 @@
       "Cash GL Account": "현금 총계정원장 계정",
       "Settlement GL Account": "정산 총계정원장 계정",
       "Commission GL Account": "수수료 총계정원장 계정",
-      "Commission VAT GL Account": "수수료 부가가치세 총계정원장 계정"
+      "Commission VAT GL Account": "수수료 부가가치세 총계정원장 계정",
+      "Supported Fee Refund Types": "지원되는 수수료 환불 유형",
+      "Skip Fee Refund Transaction Posting": "수수료 환불 거래 게시 건너뛰기",
+      "Total Interest Refund": "총 이자 환불",
+      "Total Fee Refund": "총 수수료 환불"
     },
     "links": {
       "Community": "지역 사회",
@@ -5072,6 +5227,7 @@
       "Self Service": "셀프 서비스",
       "Sell Loan": "대출 판매",
       "Settings": "설정",
+      "Specials": "특별 업무",
       "Sign Out": "로그아웃",
       "System": "체계",
       "Task Management": "작업 관리",
@@ -7399,7 +7555,9 @@
     "Make Payment": "결제하기",
     "Delinquency bucket classification override also unlocks": "대출 계좌에서 연체 유예 일수와 연체 시작 유형도 변경할 수 있습니다.",
     "Breach override also unlocks": "대출 계좌에서 near breach, breach 유예 일수와 breach 시작 유형도 변경할 수 있습니다.",
-    "Reporting Dashboard": "CB-ILD 보고 대시보드"
+    "Reporting Dashboard": "CB-ILD 보고 대시보드",
+    "Create Fee Refund": "수수료 환불 생성",
+    "Refund transactions where fee refund will automatically be calculated": "수수료 환불이 자동으로 계산되는 환불 거래"
   },
   "countries": {
     "AF": "아프가니스탄",
@@ -7819,7 +7977,7 @@
       "global": "글로벌 현금 수",
       "deposit-in-transit": "운송중 예금",
       "bank-deposit": "은행 예금",
-      "history": "거래 내역",
+      "history": "현금 업무 내역",
       "holdings": "현금 보유"
     },
     "actions": {
@@ -8020,7 +8178,14 @@
       "detail": "거래 상세 정보를 불러올 수 없습니다.",
       "denominations": "권종 상세 정보를 불러올 수 없습니다.",
       "receiptUnavailable": "이 거래의 영수증을 사용할 수 없습니다.",
+      "receiptInvalid": "영수증을 읽을 수 없어 아무것도 출력하지 않았습니다. 다시 시도하거나 지원팀에 문의하세요.",
+      "receiptNotFound": "이 거래는 더 이상 사용할 수 없습니다. 다시 검색하여 선택하세요.",
+      "receiptForbidden": "이 영수증을 재출력할 권한이 없습니다.",
+      "receiptLoad": "영수증을 불러올 수 없습니다. 연결을 확인하고 다시 시도하세요.",
       "report": "거래 내역 보고서를 불러올 수 없습니다."
+    },
+    "receipt": {
+      "reprintNotice": "재출력 — 원본 영수증 사본"
     },
     "validation": {
       "dateRange": "시작일은 종료일과 같거나 이전이어야 합니다.",
@@ -8199,6 +8364,11 @@
     "checkNumber": "수표번호",
     "cancel": "취소",
     "errors": {
+      "cashierRequired": "유효한 출납 담당자 배정이 필요합니다. 창구 관리자에게 영업일 기준 배정을 확인해 달라고 요청하세요.",
+      "officeRequired": "관리자에게 사용자 계정에 영업점을 지정해 달라고 요청하세요.",
+      "selfAuthorization": "요청한 출납 담당자와 별개의 권한 있는 감독자가 번호를 발급해야 합니다.",
+      "authorizationScope": "출납 담당자 또는 거래가 승인 범위를 벗어났거나 더 이상 자격을 충족하지 않습니다.",
+      "notFound": "권한 범위 내에서 거래 또는 출납 담당자를 찾을 수 없습니다.",
       "invalidAuthorization": "유효하지 않은 승인",
       "insufficientCash": "현금 부족",
       "forbidden": "이 거래를 취소할 권한이 없습니다.",
@@ -8241,7 +8411,28 @@
     "addCheck": "수표 추가",
     "removeCheck": "수표 삭제",
     "confirm": "결제취소 확인",
-    "success": "결제취소 성공"
+    "success": "결제취소 성공",
+    "authorizationGuidance": "감독자가 선택한 거래와 요청한 출납 담당자에 대한 번호를 발급해야 합니다. 번호는 15분 후 만료되며 미리 보기와 거래 취소에 필요합니다.",
+    "historyId": "거래 내역 ID",
+    "cashierUserId": "출납 담당자 앱 사용자 ID",
+    "cashierConfiguration": "창구 및 출납 담당자 관리 열기",
+    "recoveryGuidance": "같은 승인 번호를 다시 입력하고 원래 요청을 재시도하여 처리 결과를 확인하세요.",
+    "retry": "원래 취소 요청 재시도",
+    "supervisor": {
+      "title": "거래 취소 승인",
+      "instructions": "출납 담당자가 제공한 정확한 거래 내역 ID와 앱 사용자 ID를 입력하세요.",
+      "permissions": "요청을 검토하려면 거래 내역 및 사용자 읽기 권한이 필요합니다.",
+      "historyIdInvalid": "SAVINGS_DEPOSIT:123 형식으로 거래 내역 ID를 입력하세요.",
+      "cashierUserIdInvalid": "유효한 양의 정수 사용자 ID를 입력하세요.",
+      "review": "요청 검토",
+      "requestingCashier": "요청한 출납 담당자",
+      "issue": "승인 번호 발급",
+      "handoff": "승인된 보안 채널을 통해 요청한 출납 담당자에게 번호를 전달하세요.",
+      "expiresAt": "만료 {{date}} (현지 시간)",
+      "copy": "번호 복사",
+      "copied": "승인 번호가 복사되었습니다.",
+      "copyFailed": "복사하지 못했습니다. 번호를 선택하여 직접 복사하세요."
+    }
   },
   "cashPickup": {
     "title": "시재 수거",
@@ -8288,7 +8479,31 @@
     "print": "영수증 인쇄",
     "reprint": "영수증 재인쇄",
     "invalidQuantity": "가용 수량 이내의 정수를 입력하세요.",
-    "noDrawers": "활성 출발 창구 또는 자금이 있는 수령 창구가 없습니다.",
+    "readiness": {
+      "noSource": {
+        "title": "수거 가능한 출발 창구가 없습니다",
+        "message": "영업일 {{date}}에 사용자에게 수거 가능한 창구가 배정되어 있지 않습니다.",
+        "guidance": "사용자가 활성 직원과 연결되어 있는지, 해당 직원이 영업일의 출납원으로 배정되어 있는지, 창구가 활성 상태이고 유효 기간 내인지, 창구가 열려 있고 오늘 이미 마감되지 않았는지 확인하세요.",
+        "noStaff": "사용자가 직원과 연결되어 있지 않아 창구를 배정할 수 없습니다."
+      },
+      "noDestination": {
+        "title": "자금이 있는 책임 출납원이 없습니다",
+        "message": "영업일 {{date}}에 {{source}}에 대해 수거 가능한 자금이 있는 책임 출납원이 없습니다.",
+        "guidance": "같은 지점의 책임 출납원이 현재 영업일에 완료된 책임 출납원 시재 공급을 받아야 하며, 해당 창구는 당일 마감되지 않은 상태여야 합니다."
+      },
+      "noInventory": {
+        "title": "수거할 항목이 없습니다",
+        "message": "{{source}}에 수거 가능한 현금 권종이나 수표가 없습니다.",
+        "guidance": "현금은 창구에 시재가 공급되거나 현금 거래가 발생하면 사용할 수 있으며, 수표는 이 창구에 접수된 후 표시됩니다."
+      },
+      "missingCatalog": "다음 통화에 활성 권종이 설정되어 있지 않습니다: {{currencies}}.",
+      "contactAdministrator": "이 설정을 변경할 권한이 없습니다. 권한 있는 관리자에게 문의한 후 새로 고치세요.",
+      "contextUnavailable": "시재 수거 설정을 불러올 수 없습니다. 새로 고쳐 다시 시도하세요.",
+      "invalidContext": "서버에서 받은 수거 설정이 올바르지 않습니다. 새로 고치고 문제가 계속되면 관리자에게 문의하세요."
+    },
+    "invalidCatalog": "이 통화의 권종이 더 이상 활성 상태가 아닙니다. 새로 고친 후 수량을 다시 입력하세요.",
+    "emptySelection": "수거할 현금 또는 수표를 선택하세요.",
+    "network": "서버에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도하세요.",
     "invalidAuthorization": "잘못된 승인",
     "insufficient": "현금이 부족합니다. 재고를 새로 고친 후 다시 시도하세요.",
     "staleChecks": "수표가 중복되거나 더 이상 수거할 수 없습니다. 새로 고친 후 다시 선택하세요.",
@@ -8314,6 +8529,7 @@
     "accountType": "계좌 유형",
     "product": "상품",
     "currency": "통화",
+    "concept": "항목",
     "status": "상태",
     "available": "이용 가능 잔액",
     "operation": "작업 유형",
@@ -8344,8 +8560,8 @@
     "step5": "5. 이체 금액",
     "changeClient": "이체 요청 고객 변경",
     "details": "이체 내역",
-    "noSources": "적격 출금 계좌가 없습니다",
-    "noTargets": "적격 입금 계좌가 없습니다",
+    "noSources": "적격 출금 계좌가 없습니다. 출금 계좌는 활성 고객의 활성 저축 계좌여야 하며, 출금이 허용되고 차단되지 않았으며 사용 가능한 잔액이 있어야 합니다.",
+    "noTargets": "{{currency}} 통화의 적격 입금 계좌가 없습니다. 입금 계좌는 활성 상태이고 출금 계좌와 같은 통화여야 합니다.",
     "thirdClientNumber": "제삼자 고객 번호",
     "thirdName": "제삼자 이름",
     "searchBeneficiary": "수취인 검색",
@@ -8395,7 +8611,10 @@
     "drawerSetupTitle": "시작하려면 현금 서랍을 여세요",
     "openDrawer": "현금 서랍 열기",
     "sourceAssignmentRequired": "현재 영업일에 현금이 공급된 열린 서랍을 가진 활성 출납원 배정이 정확히 하나 필요합니다. 오늘의 서랍을 열고 현금을 공급하거나 관리자에게 요청한 후 새로 고침하세요.",
-    "staffAssignmentRequired": "로그인 계정이 출납 직원과 연결되어 있지 않습니다. 관리자에게 활성 출납원 배정을 연결해 달라고 요청하세요.",
+    "staffAssignmentRequired": "사용자 계정이 직원과 연결되어 있지 않아 현금 서랍을 찾을 수 없습니다.",
+    "staffAssignmentGuidance": "권한이 있는 관리자에게 사용자 계정을 소속 지점의 활성 직원과 연결하고 해당 직원을 활성 창구의 출납원으로 배정해 달라고 요청하세요. 그 후에만 현금 서랍을 열 수 있습니다. 그런 다음 '재고 새로 고침'을 선택하세요.",
+    "staffSetupTitle": "직원 연결 필요",
+    "viewDrawerOpening": "현금 서랍 개설 보기",
     "source": "출발 창구 직원",
     "businessDate": "영업일",
     "currency": "통화",
@@ -11339,7 +11558,7 @@
     },
     "operations": {
       "cashOperationHistory": {
-        "title": "Cash Operation History",
+        "title": "현금 업무 내역",
         "description": "Recorded bank deposits and deposits in transit",
         "terms": "history, bank deposits, in transit, cash operations"
       },
@@ -11370,6 +11589,10 @@
       "catalogUpdates": {
         "description": "Services, currencies and denominations",
         "terms": "catalog, update, synchronize, sync, services"
+      },
+      "denominationCatalog": {
+        "description": "현금 거래에서 계수하는 지폐와 동전",
+        "terms": "권종, 지폐, 동전, 카탈로그, 구성, 현금"
       },
       "cashAllocation": {
         "description": "Receive the day's opening funds",

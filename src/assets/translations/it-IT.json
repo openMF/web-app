@@ -1,4 +1,54 @@
 {
+  "tellerAml": {
+    "title": "Controllo antiriciclaggio in tempo reale",
+    "idle": "Completa i dati dell’operazione.",
+    "loading": "Controllo in corso…",
+    "permission": "Azione antiriciclaggio non autorizzata.",
+    "UNAVAILABLE": "Controllo antiriciclaggio non disponibile",
+    "expired": "Controllo scaduto. Ripeti il controllo.",
+    "ALLOW": "Controllo senza corrispondenze",
+    "ALERT": "Avviso lista di sorveglianza",
+    "BLOCK": "Operazione bloccata",
+    "REVIEW_REQUIRED": "Verifica di conformità necessaria",
+    "confirmedMatch": "Corrispondenza confermata dal servizio.",
+    "possibleMatch": "Possibile corrispondenza segnalata dal servizio.",
+    "partiesIncomplete": "Evidenze del cliente o dei soggetti collegati incomplete.",
+    "clear": "Il servizio non ha rilevato corrispondenze.",
+    "noClearance": "Contatta l’ufficio Conformità con il riferimento, se disponibile.",
+    "account": "Conto",
+    "method": "Metodo di pagamento",
+    "CASH": "Contanti",
+    "CHECK": "Assegno",
+    "reference": "Riferimento del controllo",
+    "screenedAt": "Data del controllo",
+    "classification": "Classificazione della lista",
+    "notification": "Notifica alla Conformità",
+    "statusNotProvided": "Stato non disponibile",
+    "escalationRequired": "Escalation richiesta",
+    "escalationReason": "Il servizio richiede l’escalation di questo deposito in contanti.",
+    "viewForm": "Visualizza il modulo",
+    "rescreen": "Ripeti il controllo",
+    "postingHeld": "La contabilizzazione è sospesa in attesa dei controlli antiriciclaggio nativi.",
+    "formTitle": "Modulo di escalation del deposito",
+    "transactionDate": "Data dell’operazione",
+    "generateForm": "Genera il modulo",
+    "loadingForm": "Caricamento del modulo…",
+    "formReference": "Riferimento del modulo",
+    "signature": "Verifica della firma",
+    "verified": "Verificata dal sistema",
+    "signaturePending": "Verifica della firma in sospeso",
+    "awaitingReviewer": "Un revisore indipendente deve emettere il modulo.",
+    "evidenceReference": "Riferimento dell’evidenza di firma",
+    "verifySignature": "Verifica firma",
+    "refreshForm": "Aggiorna stato del modulo",
+    "download": "Scarica PDF",
+    "print": "Stampa PDF",
+    "reviewForms": "Esamina i moduli",
+    "formUnavailable": "Impossibile caricare il modulo.",
+    "withdrawalReconcile": "Riconcilia il prelievo con l’ufficio Operazioni usando il riferimento originale.",
+    "withdrawalUnverified": "Impossibile verificare il prelievo registrato in Fineract.",
+    "runScreening": "Controlla operazione"
+  },
   "depositSelection": {
     "newDeposit": "Nuovo deposito",
     "searchHint": "Cerca per nome, numero cliente o numero di conto di risparmio.",
@@ -112,12 +162,18 @@
     "states": {
       "loadingFilters": "Caricamento filtri inventario",
       "loadingInventory": "Caricamento inventario di cassa",
-      "empty": "Nessun record di inventario di cassa trovato."
+      "empty": "Nessun record di inventario di cassa trovato.",
+      "emptyFiltered": "Nessun record corrisponde ai filtri selezionati. Seleziona Tutti in un filtro per includere più record.",
+      "emptyScope": "L’inventario di cassa include i contanti registrati alla data contabile corrente e gli assegni ancora in custodia. I saldi di contanti delle date contabili precedenti non vengono riportati."
     },
     "errors": {
       "context": "Impossibile caricare i filtri dell’inventario di cassa.",
       "inventory": "Impossibile caricare l’inventario di cassa.",
-      "forbidden": "Non hai il permesso di visualizzare l’inventario di cassa."
+      "forbidden": "Non hai il permesso di visualizzare l’inventario di cassa.",
+      "custodianUnavailable": "Il custode selezionato non esiste o è al di fuori del tuo ambito di accesso. Scegli un altro custode o seleziona Tutti.",
+      "currencyUnsupported": "La valuta selezionata non è abilitata. Scegli un’altra valuta o seleziona Tutti.",
+      "transactionTypeInvalid": "Il tipo di transazione selezionato non è supportato. Scegli Contanti, Assegno o Tutti.",
+      "invalidFilters": "I filtri selezionati sono stati rifiutati. Controllali e applica di nuovo i filtri."
     }
   },
   "creditPayment": {
@@ -304,7 +360,8 @@
       "preview": "Anteprima transazione",
       "printReceipt": "Stampa ricevuta",
       "reprintReceipt": "Ristampa ricevuta",
-      "retrySameTransaction": "Riprova la stessa transazione"
+      "retrySameTransaction": "Riprova la stessa transazione",
+      "configureDenominations": "Configura tagli"
     },
     "denominationTypes": {
       "BANKNOTE": "Banconota",
@@ -388,6 +445,7 @@
     "guidance": {
       "opening": "Usare questo flusso per l’apertura iniziale di caveau e cassa. Ulteriori fondi per una cassa aperta richiedono un trasferimento consentito; l’apertura non può essere ripetuta per la stessa data operativa e valuta.",
       "denominations": "{{currency}} non ha tagli attivi. Chiedere a un amministratore autorizzato di configurare il catalogo. L’anteprima resta disabilitata; non è possibile inserire valori arbitrari.",
+      "configureDenominations": "{{currency}} non ha tagli attivi. Registrali o attivali nel Catalogo dei tagli; questa schermata li carica quando torni o selezioni Riprova.",
       "pending": "L’esito della transazione è incerto. Riprovare la stessa transazione per recuperarne l’esito prima di avviare un’altra operazione."
     },
     "recovery": {
@@ -439,6 +497,97 @@
       "FAILED": "Aggiornamento non riuscito",
       "UPDATING": "Aggiornamento...",
       "UPDATE_REQUIRED": "Aggiornamento richiesto"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Catalogo dei tagli",
+    "description": "Banconote e monete contate dai flussi di contante di Base Teller. Solo i tagli attivi possono essere contati; i tagli registrati non possono essere modificati, disattivati né eliminati.",
+    "labels": {
+      "currency": "Valuta",
+      "status": "Stato",
+      "identifier": "Identificativo",
+      "value": "Valore",
+      "type": "Tipo",
+      "actions": "Azioni",
+      "activeCount": "{{active}} attivi su {{total}}",
+      "notEnabled": "Valuta non abilitata"
+    },
+    "filters": {
+      "allCurrencies": "Tutte le valute",
+      "ALL": "Tutti",
+      "ACTIVE": "Attivi",
+      "INACTIVE": "Inattivi"
+    },
+    "status": {
+      "active": "Attivo",
+      "inactive": "Inattivo"
+    },
+    "types": {
+      "BANKNOTE": "Banconota",
+      "COIN": "Moneta"
+    },
+    "actions": {
+      "register": "Registra taglio",
+      "registerCurrency": "Registra taglio in {{currency}}",
+      "activate": "Attiva",
+      "activateNamed": "Attiva {{identifier}}",
+      "refresh": "Aggiorna catalogo",
+      "returnToOpening": "Torna all'apertura della cassa"
+    },
+    "registration": {
+      "title": "Registra taglio",
+      "active": "Attivo per le operazioni in contanti",
+      "hints": {
+        "currencyCode": "Non è stato possibile caricare le valute dell'organizzazione. Inserisci il codice ISO di tre lettere; il server verifica che sia abilitata.",
+        "identifier": "Lettere, cifre, punti, trattini e trattini bassi. Salvato in maiuscolo; deve essere univoco.",
+        "value": "Valore nominale con al massimo {{places}} decimali.",
+        "active": "I tagli inattivi vengono salvati, ma possono essere contati solo dopo l'attivazione."
+      }
+    },
+    "activation": {
+      "heading": "Attiva taglio",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) diventa subito disponibile in tutti i flussi di contante e non potrà essere disattivato. Attivarlo"
+    },
+    "states": {
+      "loading": "Caricamento del catalogo dei tagli",
+      "emptyCurrency": "Nessun taglio registrato per {{currency}}.",
+      "emptyFiltered": "Nessun taglio in {{currency}} corrisponde allo stato selezionato.",
+      "noCurrencies": "Nessuna valuta dell'organizzazione è abilitata e nessun taglio è registrato."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} è registrato e attivo. I flussi di contante in {{currency}} possono ora contarlo.",
+      "registeredInactive": "{{identifier}} è registrato come inattivo. Attivalo per poterlo contare.",
+      "activated": "{{identifier}} è attivo. I flussi di contante in {{currency}} possono ora contarlo.",
+      "refreshFailed": "La modifica è stata salvata, ma non è stato possibile aggiornare il catalogo. Seleziona Riprova."
+    },
+    "errors": {
+      "required": "Questo campo è obbligatorio",
+      "identifierPattern": "Inizia con una lettera o una cifra; usa solo lettere, cifre, punti, trattini e trattini bassi",
+      "identifierLength": "Usa al massimo 100 caratteri",
+      "decimal": "Inserisci un numero con al massimo {{places}} decimali, usando il punto (.) come separatore decimale",
+      "positive": "Inserisci un valore maggiore di zero",
+      "duplicateIdentifier": "Esiste già un taglio registrato con questo identificativo.",
+      "duplicateValue": "Per questa valuta esiste già un taglio con questo valore. Se è inattivo, attivalo invece di registrarne un altro.",
+      "currencyNotEnabled": "Questa valuta non è abilitata per l'organizzazione.",
+      "currencyCode": "Inserisci un codice valuta ISO di tre lettere",
+      "type": "Seleziona Banconota o Moneta.",
+      "referenceChanged": "La configurazione della valuta è cambiata durante il salvataggio. Aggiorna e riprova.",
+      "validation": "Controlla i campi evidenziati.",
+      "generic": "Impossibile completare la richiesta. Riprova.",
+      "unsupported": "Il server collegato non supporta la gestione del catalogo dei tagli.",
+      "registerForbidden": "Non hai l'autorizzazione per registrare tagli.",
+      "activateForbidden": "Non hai l'autorizzazione per attivare tagli.",
+      "readForbidden": "Non hai l'autorizzazione per consultare il catalogo dei tagli.",
+      "load": "Impossibile caricare il catalogo dei tagli.",
+      "noCurrencies": "Impossibile caricare le valute abilitate dell'organizzazione. Configura le valute dell'organizzazione oppure chiudi questa finestra e aggiorna il catalogo.",
+      "uncertain": "L'esito è sconosciuto. Aggiorna il catalogo per verificare se il taglio è stato registrato prima di riprovare.",
+      "activationUncertain": "L'esito dell'attivazione è sconosciuto. Il catalogo è stato aggiornato; verifica lo stato del taglio.",
+      "notFound": "{{identifier}} non esiste più. Il catalogo è stato aggiornato.",
+      "activationFailed": "Impossibile attivare {{identifier}}.",
+      "activationType": "Il suo tipo non è una banconota o una moneta contata dai flussi di contante.",
+      "activationIdentifier": "Il suo identificativo contiene caratteri non accettati dai flussi di contante.",
+      "activationDuplicate": "Un taglio attivo usa già lo stesso identificativo.",
+      "activationValue": "Il suo valore non è un importo positivo con i decimali della valuta."
     }
   },
   "servicePayment": {
@@ -1796,7 +1945,8 @@
       "Retry now": "Riprova ora",
       "Details": "Dettagli",
       "Copy diagnostics": "Copia diagnostica",
-      "Report issue": "Segnala un problema"
+      "Report issue": "Segnala un problema",
+      "Create Fee Refund": "Crea rimborso commissione"
     },
     "catalogs": {
       "% Amount": "Quantità",
@@ -2090,7 +2240,8 @@
       "other": "altro",
       "Deposit Type": "Tipo di deposito",
       "Share Building Contribution": "Contributo alla costituzione di quote",
-      "Share Solidarity Fund": "Fondo di solidarietà delle quote"
+      "Share Solidarity Fund": "Fondo di solidarietà delle quote",
+      "Fee Refund": "Rimborso commissione"
     },
     "commons": {
       "50 characters long": "50 caratteri di lunghezza",
@@ -4955,7 +5106,11 @@
       "Cash GL Account": "Conto di contabilità generale per contanti",
       "Settlement GL Account": "Conto di contabilità generale per regolamento",
       "Commission GL Account": "Conto di contabilità generale per commissioni",
-      "Commission VAT GL Account": "Conto di contabilità generale per IVA sulla commissione"
+      "Commission VAT GL Account": "Conto di contabilità generale per IVA sulla commissione",
+      "Supported Fee Refund Types": "Tipi di rimborso commissione supportati",
+      "Skip Fee Refund Transaction Posting": "Salta la registrazione del rimborso commissione",
+      "Total Interest Refund": "Rimborso interessi totale",
+      "Total Fee Refund": "Rimborso commissione totale"
     },
     "links": {
       "Community": "Comunità",
@@ -5072,6 +5227,7 @@
       "Self Service": "Self service",
       "Sell Loan": "Vendere prestito",
       "Settings": "Impostazioni",
+      "Specials": "Operazioni speciali",
       "Sign Out": "Disconnessione",
       "System": "Sistema",
       "Task Management": "Gestione dei compiti",
@@ -7399,7 +7555,9 @@
     "Make Payment": "Effettua pagamento",
     "Delinquency bucket classification override also unlocks": "Consente anche di modificare i giorni di tolleranza e il tipo di inizio della morosità sul conto di prestito.",
     "Breach override also unlocks": "Consente anche di modificare il near breach, i giorni di tolleranza e il tipo di inizio del breach sul conto di prestito.",
-    "Reporting Dashboard": "Cruscotto dei report CB-ILD"
+    "Reporting Dashboard": "Cruscotto dei report CB-ILD",
+    "Create Fee Refund": "Crea rimborso commissione",
+    "Refund transactions where fee refund will automatically be calculated": "Transazioni di rimborso per cui il rimborso commissione sarà calcolato automaticamente"
   },
   "countries": {
     "AF": "Afghanistan",
@@ -8020,7 +8178,14 @@
       "detail": "Impossibile caricare i dettagli della transazione.",
       "denominations": "Impossibile caricare i dettagli dei tagli.",
       "receiptUnavailable": "La ricevuta non è disponibile per questa transazione.",
+      "receiptInvalid": "Impossibile leggere la ricevuta, quindi non è stato stampato nulla. Riprova o contatta l’assistenza.",
+      "receiptNotFound": "Questa transazione non è più disponibile. Cercala di nuovo e selezionala.",
+      "receiptForbidden": "Non hai l’autorizzazione per ristampare questa ricevuta.",
+      "receiptLoad": "Impossibile caricare la ricevuta. Controlla la connessione e riprova.",
       "report": "Impossibile caricare il report della cronologia."
+    },
+    "receipt": {
+      "reprintNotice": "Ristampa – copia della ricevuta originale"
     },
     "validation": {
       "dateRange": "Data da deve essere precedente o uguale a Data a.",
@@ -8199,6 +8364,11 @@
     "checkNumber": "Numero assegno",
     "cancel": "Annulla",
     "errors": {
+      "cashierRequired": "È necessaria un’assegnazione attiva come cassiere. Chiedi al responsabile degli sportelli di verificare l’assegnazione per la data operativa.",
+      "officeRequired": "Chiedi a un amministratore di assegnare una filiale al tuo account utente.",
+      "selfAuthorization": "Il numero deve essere emesso da un supervisore autorizzato diverso dal cassiere richiedente.",
+      "authorizationScope": "Il cassiere o la transazione non rientrano nell’ambito autorizzato o non sono più idonei.",
+      "notFound": "La transazione o il cassiere non sono stati trovati nel tuo ambito autorizzato.",
       "invalidAuthorization": "Autorizzazione non valida",
       "insufficientCash": "Contante insufficiente",
       "forbidden": "Non disponi dell'autorizzazione per annullare questa transazione.",
@@ -8241,7 +8411,28 @@
     "available": "Disponibile",
     "addCheck": "Aggiungi Check",
     "removeCheck": "Rimuovi assegno",
-    "success": "Storno riuscito"
+    "success": "Storno riuscito",
+    "authorizationGuidance": "Un supervisore deve emettere questo numero per la transazione selezionata e il cassiere richiedente. Scade dopo 15 minuti ed è obbligatorio per l’anteprima e lo storno.",
+    "historyId": "ID della transazione nello storico",
+    "cashierUserId": "ID utente del cassiere",
+    "cashierConfiguration": "Apri gestione sportelli e cassieri",
+    "recoveryGuidance": "Reinserisci lo stesso numero di autorizzazione e ripeti la richiesta originale per verificarne l’esito.",
+    "retry": "Riprova lo storno originale",
+    "supervisor": {
+      "title": "Autorizza uno storno",
+      "instructions": "Inserisci gli ID esatti della transazione nello storico e dell’utente forniti dal cassiere richiedente.",
+      "permissions": "Per esaminare la richiesta servono i permessi di lettura dello storico transazioni e degli utenti.",
+      "historyIdInvalid": "Inserisci un ID dello storico nel formato SAVINGS_DEPOSIT:123.",
+      "cashierUserIdInvalid": "Inserisci un ID utente positivo valido.",
+      "review": "Esamina richiesta",
+      "requestingCashier": "Cassiere richiedente",
+      "issue": "Emetti numero di autorizzazione",
+      "handoff": "Condividi il numero con il cassiere richiedente tramite un canale sicuro approvato.",
+      "expiresAt": "Scade il {{date}} (ora locale)",
+      "copy": "Copia numero",
+      "copied": "Numero di autorizzazione copiato.",
+      "copyFailed": "Copia non riuscita. Seleziona e copia il numero manualmente."
+    }
   },
   "cashPickup": {
     "title": "Ritiro dalla cassa",
@@ -8288,7 +8479,31 @@
     "print": "Stampa ricevuta",
     "reprint": "Ristampa ricevuta",
     "invalidQuantity": "Inserisci una quantità intera entro la disponibilità.",
-    "noDrawers": "Nessuna cassa attiva o destinazione finanziata disponibile.",
+    "readiness": {
+      "noSource": {
+        "title": "Nessuna cassa di origine idonea",
+        "message": "Il tuo utente non ha una cassa idonea al ritiro per la data operativa {{date}}.",
+        "guidance": "Verifica che il tuo utente sia collegato a un dipendente attivo, che il dipendente sia assegnato come cassiere per la data operativa, che lo sportello sia attivo e valido e che la cassa sia aperta e non sia già stata chiusa oggi.",
+        "noStaff": "Il tuo utente non è collegato a un dipendente, quindi non gli può essere assegnata alcuna cassa."
+      },
+      "noDestination": {
+        "title": "Nessun capo cassiere finanziato",
+        "message": "Nessun capo cassiere finanziato idoneo è disponibile per {{source}} nella data operativa {{date}}.",
+        "guidance": "Un capo cassiere della stessa filiale deve ricevere un approvvigionamento del capo cassiere completato nella data operativa corrente e la sua cassa non deve essere chiusa per la giornata."
+      },
+      "noInventory": {
+        "title": "Niente da ritirare",
+        "message": "{{source}} non ha tagli di contante né assegni disponibili per il ritiro.",
+        "guidance": "Il contante diventa disponibile quando la cassa viene approvvigionata o riceve operazioni in contanti; gli assegni compaiono una volta accettati in questa cassa."
+      },
+      "missingCatalog": "Nessun taglio attivo è configurato per: {{currencies}}.",
+      "contactAdministrator": "Non hai il permesso di modificare questa configurazione. Contatta un amministratore autorizzato, quindi aggiorna.",
+      "contextUnavailable": "Impossibile caricare la configurazione del ritiro dalla cassa. Aggiorna per riprovare.",
+      "invalidContext": "La configurazione di ritiro ricevuta dal server non è valida. Aggiorna e contatta un amministratore se il problema persiste."
+    },
+    "invalidCatalog": "Un taglio non è più attivo per questa valuta. Aggiorna e inserisci di nuovo le quantità.",
+    "emptySelection": "Seleziona contante o assegni da ritirare.",
+    "network": "Impossibile raggiungere il server. Controlla la connessione e riprova.",
     "invalidAuthorization": "Autorizzazione non valida",
     "insufficient": "Contanti insufficienti. Aggiorna le disponibilità e riprova.",
     "staleChecks": "Assegno duplicato o non più idoneo. Aggiorna e seleziona di nuovo.",
@@ -8314,6 +8529,7 @@
     "accountType": "Tipo di conto",
     "product": "Prodotto",
     "currency": "Valuta",
+    "concept": "Voce",
     "status": "Stato",
     "available": "Saldo disponibile",
     "operation": "Tipo di operazione",
@@ -8344,8 +8560,8 @@
     "step5": "5. Importo trasferimento",
     "changeClient": "Cambia cliente ordinante",
     "details": "Dettagli trasferimento",
-    "noSources": "Nessun conto di origine idoneo",
-    "noTargets": "Nessun conto di destinazione idoneo",
+    "noSources": "Nessun conto di origine idoneo. Il conto di origine deve essere un conto di risparmio attivo di un cliente attivo, consentire i prelievi, non essere bloccato e avere un saldo disponibile.",
+    "noTargets": "Nessun conto di destinazione idoneo in {{currency}}. Il conto di destinazione deve essere attivo e nella stessa valuta del conto di origine.",
     "thirdClientNumber": "Numero cliente del terzo",
     "thirdName": "Nome del terzo",
     "searchBeneficiary": "Cerca beneficiario",
@@ -8395,7 +8611,10 @@
     "drawerSetupTitle": "Apri la cassa per iniziare",
     "openDrawer": "Apri cassa",
     "sourceAssignmentRequired": "Il tuo utente deve avere un solo incarico di cassiere attivo con una cassa aperta e rifornita per la data operativa corrente. Apri e rifornisci la cassa odierna, oppure rivolgiti all’amministratore, quindi aggiorna.",
-    "staffAssignmentRequired": "Il tuo utente non è collegato a un dipendente di cassa. Chiedi all’amministratore di collegarlo a un incarico di cassiere attivo.",
+    "staffAssignmentRequired": "Il tuo utente non è collegato a un dipendente, quindi non è possibile trovare una cassa per te.",
+    "staffAssignmentGuidance": "Chiedi a un amministratore autorizzato di collegare il tuo utente a un dipendente attivo del tuo ufficio e di assegnare quel dipendente come cassiere di uno sportello attivo. Solo dopo sarà possibile aprire una cassa per te. Quindi seleziona «Aggiorna disponibilità».",
+    "staffSetupTitle": "Collegamento a un dipendente richiesto",
+    "viewDrawerOpening": "Visualizza apertura cassa",
     "source": "Cassiere di origine",
     "businessDate": "Data operativa",
     "currency": "Valuta",
@@ -11370,6 +11589,10 @@
       "catalogUpdates": {
         "description": "Servizi, valute e tagli",
         "terms": "catalogo, aggiornare, sincronizzare, servizi"
+      },
+      "denominationCatalog": {
+        "description": "Banconote e monete contate nelle operazioni in contanti",
+        "terms": "tagli, banconote, monete, catalogo, configurare, contanti"
       },
       "cashAllocation": {
         "description": "Ricevere il fondo iniziale del giorno",

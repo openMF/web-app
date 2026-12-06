@@ -75,6 +75,7 @@ src/environments/.env.ts
 docs/*
 !docs/WEB-1350-final-integration.md
 !docs/WEB-1350-FE07-review.md
+!docs/WEB-1421-teller-aml.md
 scripts/
 
 # Scaffold documents shared across openMF repositories: keep them as provided

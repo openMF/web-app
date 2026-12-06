@@ -9,8 +9,9 @@
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map } from 'rxjs';
 
+import { parseTransferResponse } from '../account-transfers/account-transfer.service';
 import {
   TransactionHistoryContext,
   TransactionHistoryDenominations,
@@ -40,8 +41,9 @@ export class TransactionHistoryService {
     });
   }
 
-  getDetail(historyId: string): Observable<TransactionHistoryDetail> {
-    return this.http.get<TransactionHistoryDetail>(`${this.path}/${encodeURIComponent(historyId)}`);
+  getDetail(historyId: string, options?: { localErrors?: boolean }): Observable<TransactionHistoryDetail> {
+    const context = options?.localErrors ? new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true) : undefined;
+    return this.http.get<TransactionHistoryDetail>(`${this.path}/${encodeURIComponent(historyId)}`, { context });
   }
 
   getDenominations(historyId: string): Observable<TransactionHistoryDenominations> {
@@ -50,8 +52,17 @@ export class TransactionHistoryService {
     );
   }
 
+  /**
+   * Receipt amounts are read as exact decimal text (as the source workflows do) so large values are never rounded by
+   * `JSON.parse`. Failures are reported by the screen itself, with a message for each failure kind.
+   */
   getReceipt(historyId: string): Observable<TransactionHistoryReceipt> {
-    return this.http.get<TransactionHistoryReceipt>(`${this.path}/${encodeURIComponent(historyId)}/receipt`);
+    return this.http
+      .get(`${this.path}/${encodeURIComponent(historyId)}/receipt`, {
+        responseType: 'text',
+        context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+      })
+      .pipe(map((body) => parseTransferResponse<TransactionHistoryReceipt>(body)));
   }
 
   getReport(filters: TransactionHistoryFilters = {}): Observable<TransactionHistoryReport> {

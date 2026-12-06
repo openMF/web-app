@@ -13,10 +13,19 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatTableModule } from '@angular/material/table';
 import { _ as extract } from '@ngx-translate/core';
 import { finalize, Subscription, take } from 'rxjs';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { InventoryLine, fromUnits, toUnits } from '../cash-exchange/cash-exchange.models';
 import { CashDrawerPickupService } from './cash-drawer-pickup.service';
-import { PickupCheck, PickupContext, PickupRecord, PickupRequest } from './cash-drawer-pickup.models';
+import { CONFIGURATION_LINKS, ConfigurationLink } from '../workspace/teller-configuration-links';
+import {
+  isPickupContext,
+  PickupCashier,
+  PickupCheck,
+  PickupContext,
+  PickupRecord,
+  PickupRequest
+} from './cash-drawer-pickup.models';
 import { PickupChecksDialogComponent } from './pickup-checks-dialog.component';
 import { PickupConfirmDialogComponent } from './pickup-confirm-dialog.component';
 import { PickupSummaryComponent } from './pickup-summary.component';
@@ -24,6 +33,30 @@ import { pickupError } from './pickup-error';
 
 const integerQuantity = (control: AbstractControl) =>
   Number.isSafeInteger(control.value) && control.value >= 0 ? null : { quantity: true };
+
+/**
+ * Why a loaded context cannot start a pickup. The backend decides eligibility; these states only explain which
+ * part of its response is empty, never which configuration is missing.
+ */
+export type PickupReadiness = 'noSource' | 'noDestination' | 'noInventory';
+
+const READINESS_TEXT: Record<PickupReadiness, { title: string; message: string; guidance: string }> = {
+  noSource: {
+    title: extract('cashPickup.readiness.noSource.title'),
+    message: extract('cashPickup.readiness.noSource.message'),
+    guidance: extract('cashPickup.readiness.noSource.guidance')
+  },
+  noDestination: {
+    title: extract('cashPickup.readiness.noDestination.title'),
+    message: extract('cashPickup.readiness.noDestination.message'),
+    guidance: extract('cashPickup.readiness.noDestination.guidance')
+  },
+  noInventory: {
+    title: extract('cashPickup.readiness.noInventory.title'),
+    message: extract('cashPickup.readiness.noInventory.message'),
+    guidance: extract('cashPickup.readiness.noInventory.guidance')
+  }
+};
 
 @Component({
   selector: 'mifosx-cash-drawer-pickup',
@@ -40,6 +73,10 @@ export class CashDrawerPickupComponent implements OnInit {
   private readonly service = inject(CashDrawerPickupService);
   private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly credentials = inject(AuthenticationService).getCredentials();
+  private readonly permissions = this.credentials?.permissions ?? [];
+  /** Same rule as the Base Teller workspace: Fineract reports a numeric staffId only for a staff-linked user. */
+  readonly staffLinked = typeof this.credentials?.staffId === 'number' && Number.isFinite(this.credentials.staffId);
   private checkSubscription?: Subscription;
   readonly columns = [
     'denomination',
@@ -49,6 +86,7 @@ export class CashDrawerPickupComponent implements OnInit {
     'amount'
   ];
   readonly form;
+  readonly readinessText = READINESS_TEXT;
   context?: PickupContext;
   rows: {
     currencyCode: string;
@@ -57,6 +95,8 @@ export class CashDrawerPickupComponent implements OnInit {
     quantities: FormArray<FormControl<number>>;
   }[] = [];
   checks: PickupCheck[] = [];
+  /** Checks were retrieved for the selected source; only then can "no collectible inventory" be stated. */
+  checksLoaded = false;
   selected: PickupCheck[] = [];
   result?: PickupRecord;
   receipt?: PickupRecord;
@@ -64,7 +104,10 @@ export class CashDrawerPickupComponent implements OnInit {
   checksLoading = false;
   busy = false;
   printing = false;
+  /** Workflow failures (checks, preview, receipt). */
   error = '';
+  /** Context retrieval or validation failure; no context is kept, so nothing stale can be submitted. */
+  contextError = '';
   private readonly fb = inject(FormBuilder);
   constructor() {
     this.form = this.fb.group({
@@ -76,20 +119,52 @@ export class CashDrawerPickupComponent implements OnInit {
     if (!this.pendingPickup) this.reload();
     this.form.controls.cashierId.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.form.controls.destinationCashierId.reset(null, { emitEvent: false });
+      this.selectOnlyDestination();
       this.resetSelection();
     });
   }
-  get destinations() {
-    const source = this.context?.sourceCashiers.find((s) => s.cashierId === this.form.controls.cashierId.value);
-    return (
-      this.context?.destinations.filter((d) => d.officeId === source?.officeId && d.cashierId !== source.cashierId) ??
-      []
-    );
+  /** The selected source, only while the backend still lists it as eligible. */
+  get source(): PickupCashier | undefined {
+    return this.context?.sourceCashiers.find((s) => s.cashierId === this.form.controls.cashierId.value);
+  }
+  get destinations(): PickupCashier[] {
+    const source = this.source;
+    if (!source) return [];
+    return this.context!.destinations.filter((d) => d.officeId === source.officeId && d.cashierId !== source.cashierId);
   }
   get sourceName(): string {
-    return (
-      this.context?.sourceCashiers.find((s) => s.cashierId === this.form.controls.cashierId.value)?.cashierName ?? ''
-    );
+    return this.source?.cashierName ?? '';
+  }
+  get readiness(): PickupReadiness | undefined {
+    if (!this.context || this.loading) return undefined;
+    if (!this.context.sourceCashiers.length) return 'noSource';
+    if (!this.source) return undefined;
+    if (!this.destinations.length) return 'noDestination';
+    const noCash = this.rows.every((row) => row.denominations.every((d) => d.availableQuantity === 0));
+    return noCash && this.checksLoaded && !this.checks.length ? 'noInventory' : undefined;
+  }
+  /** Currencies whose response has no active denominations, as opposed to configured denominations at zero. */
+  get uncataloguedCurrencies(): string {
+    return (this.context?.currencies ?? [])
+      .filter((currency) => !currency.denominations.length)
+      .map((currency) => currency.currencyCode)
+      .join(', ');
+  }
+  get configurationLinks(): ConfigurationLink[] {
+    const links: ConfigurationLink[] = [];
+    switch (this.readiness) {
+      case 'noSource':
+        links.push(CONFIGURATION_LINKS.users, CONFIGURATION_LINKS.tellers);
+        break;
+      case 'noDestination':
+        links.push(CONFIGURATION_LINKS.provisioning);
+        break;
+      case 'noInventory':
+        links.push(CONFIGURATION_LINKS.provisioning);
+        if (this.uncataloguedCurrencies) links.push(CONFIGURATION_LINKS.catalog);
+        break;
+    }
+    return links.filter((link) => link.allowed(this.permissions));
   }
   get pendingPickup() {
     return this.service.pendingPickup;
@@ -101,8 +176,16 @@ export class CashDrawerPickupComponent implements OnInit {
     this.error = '';
     this.openConfirmation(pending.request, pending.preview, true);
   }
+  /** User-requested refresh: earlier workflow errors no longer describe the reloaded state. */
+  refresh(): void {
+    if (this.busy || this.loading || this.pendingPickup) return;
+    this.error = '';
+    this.reload();
+  }
   reload(): void {
     if (this.busy || this.loading || this.pendingPickup) return;
+    // A checks request for the previous context must not report a stale result or error after the reload.
+    this.checkSubscription?.unsubscribe();
     this.loading = true;
     this.service
       .context()
@@ -115,30 +198,57 @@ export class CashDrawerPickupComponent implements OnInit {
       )
       .subscribe({
         next: (context) => {
+          if (!isPickupContext(context)) {
+            this.rejectContext(extract('cashPickup.readiness.invalidContext'));
+            return;
+          }
           this.context = context;
-          const source =
-            context.sourceCashiers.find((s) => s.cashierId === this.form.controls.cashierId.value) ??
-            context.sourceCashiers[0];
+          this.contextError = '';
+          // Keep the chosen source only while it is still eligible; otherwise fall back to the first eligible one.
+          const source = this.source ?? context.sourceCashiers[0];
           this.form.controls.cashierId.setValue(source?.cashierId ?? null, { emitEvent: false });
           if (!this.destinations.some((d) => d.cashierId === this.form.controls.destinationCashierId.value))
             this.form.controls.destinationCashierId.reset(null);
-          if (this.destinations.length === 1)
-            this.form.controls.destinationCashierId.setValue(this.destinations[0].cashierId);
+          this.selectOnlyDestination();
           this.resetSelection();
         },
-        error: (error) => (this.error = pickupError(error))
+        error: (error) => {
+          // Keep authorization and network failures specific; anything else means the context could not load.
+          const message = pickupError(error);
+          this.rejectContext(
+            message === 'cashPickup.unavailable' ? extract('cashPickup.readiness.contextUnavailable') : message
+          );
+        }
       });
+  }
+  private rejectContext(message: string): void {
+    this.checkSubscription?.unsubscribe();
+    this.context = undefined;
+    this.contextError = message;
+    this.form.reset({ cashierId: null, destinationCashierId: null }, { emitEvent: false });
+    this.checks = [];
+    this.checksLoaded = false;
+    this.selected = [];
+    this.rows = [];
+  }
+  private selectOnlyDestination(): void {
+    const destinations = this.destinations;
+    if (destinations.length === 1 && this.form.controls.destinationCashierId.value === null)
+      this.form.controls.destinationCashierId.setValue(destinations[0].cashierId);
   }
   private resetSelection(): void {
     this.checkSubscription?.unsubscribe();
     this.checks = [];
+    this.checksLoaded = false;
     this.selected = [];
     this.rows = [];
+    const cashierId = this.source?.cashierId;
+    if (!cashierId) return;
     try {
       this.rows = (this.context?.currencies ?? []).map((currency) => {
         const denominations =
           this.context!.sourceInventory.find(
-            (s) => s.cashierId === this.form.controls.cashierId.value && s.currencyCode === currency.currencyCode
+            (s) => s.cashierId === cashierId && s.currencyCode === currency.currencyCode
           )?.denominations ?? [];
         denominations.forEach((d) => {
           toUnits(d.value, currency.decimalPlaces);
@@ -159,11 +269,9 @@ export class CashDrawerPickupComponent implements OnInit {
         };
       });
     } catch {
-      this.rows = [];
-      this.error = extract('cashPickup.unavailable');
+      this.rejectContext(extract('cashPickup.readiness.invalidContext'));
+      return;
     }
-    const cashierId = this.form.controls.cashierId.value;
-    if (!cashierId) return;
     this.checksLoading = true;
     this.checkSubscription = this.service
       .checks(cashierId)
@@ -175,7 +283,16 @@ export class CashDrawerPickupComponent implements OnInit {
         })
       )
       .subscribe({
-        next: (checks) => (this.checks = checks),
+        next: (checks) => {
+          // A response for an earlier source must never attach to the current one.
+          if (cashierId !== this.form.controls.cashierId.value) return;
+          if (!Array.isArray(checks)) {
+            this.error = extract('cashPickup.unavailable');
+            return;
+          }
+          this.checks = checks;
+          this.checksLoaded = true;
+        },
         error: (error) => (this.error = pickupError(error))
       });
   }
@@ -230,6 +347,8 @@ export class CashDrawerPickupComponent implements OnInit {
       !this.checksLoading &&
       !this.busy &&
       !this.pendingPickup &&
+      !!this.source &&
+      this.destinations.some((d) => d.cashierId === this.form.controls.destinationCashierId.value) &&
       this.form.valid &&
       this.rows.every((r) => r.quantities.valid) &&
       (this.selected.length > 0 || this.rows.some((r) => r.quantities.value.some((q: number) => q > 0)))

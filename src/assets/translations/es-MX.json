@@ -1,4 +1,54 @@
 {
+  "tellerAml": {
+    "title": "Validación de PLD en tiempo real",
+    "idle": "Completa los datos de la operación para validarla.",
+    "loading": "Validando la operación…",
+    "permission": "No tienes permiso para realizar esta acción de PLD.",
+    "UNAVAILABLE": "Validación de PLD no disponible",
+    "expired": "La validación caducó. Realiza una nueva validación.",
+    "ALLOW": "Validación sin coincidencias",
+    "ALERT": "Alerta de lista de vigilancia",
+    "BLOCK": "Operación bloqueada",
+    "REVIEW_REQUIRED": "Revisión de Cumplimiento requerida",
+    "confirmedMatch": "El servicio de PLD informó una coincidencia confirmada.",
+    "possibleMatch": "El servicio de PLD informó una posible coincidencia.",
+    "partiesIncomplete": "La evidencia de validación del cliente o de las personas relacionadas está incompleta.",
+    "clear": "El servicio de PLD devolvió un resultado sin coincidencias.",
+    "noClearance": "Comunícate con Cumplimiento e indica el folio de validación si está disponible.",
+    "account": "Cuenta",
+    "method": "Forma de pago",
+    "CASH": "Efectivo",
+    "CHECK": "Cheque",
+    "reference": "Folio de validación",
+    "screenedAt": "Fecha y hora de validación",
+    "classification": "Clasificación de la lista",
+    "notification": "Notificación a Cumplimiento",
+    "statusNotProvided": "Estado no disponible",
+    "escalationRequired": "Escalamiento requerido",
+    "escalationReason": "El servicio de PLD determinó que este depósito en efectivo requiere escalamiento.",
+    "viewForm": "Ver formato de escalamiento",
+    "rescreen": "Realizar nueva validación",
+    "postingHeld": "El registro de la operación queda suspendido hasta que Fineract aplique los controles de PLD.",
+    "formTitle": "Formato de escalamiento de depósito",
+    "transactionDate": "Fecha de la operación",
+    "generateForm": "Generar formato de escalamiento",
+    "loadingForm": "Cargando formato de escalamiento…",
+    "formReference": "Folio del formato",
+    "signature": "Verificación de firma",
+    "verified": "Verificada por el sistema",
+    "signaturePending": "Verificación de firma pendiente",
+    "awaitingReviewer": "Un revisor independiente debe emitir este formato.",
+    "evidenceReference": "Referencia de la evidencia de firma",
+    "verifySignature": "Verificar firma",
+    "refreshForm": "Actualizar estado del formato",
+    "download": "Descargar PDF",
+    "print": "Imprimir PDF",
+    "reviewForms": "Revisar formatos de escalamiento",
+    "formUnavailable": "No se pudo cargar el formato de escalamiento.",
+    "withdrawalReconcile": "Usa el folio original para conciliar con Operaciones antes de resolver este retiro.",
+    "withdrawalUnverified": "No se pudo verificar el retiro registrado en Fineract.",
+    "runScreening": "Validar operación"
+  },
   "depositSelection": {
     "newDeposit": "Nuevo depósito",
     "searchHint": "Busca por nombre, número de cliente o número de cuenta de ahorro.",
@@ -112,12 +162,18 @@
     "states": {
       "loadingFilters": "Cargando filtros de inventario",
       "loadingInventory": "Cargando inventario de efectivo",
-      "empty": "No se encontraron registros de inventario de efectivo."
+      "empty": "No se encontraron registros de inventario de efectivo.",
+      "emptyFiltered": "Ningún registro coincide con los filtros seleccionados. Seleccione Todos en un filtro para incluir más registros.",
+      "emptyScope": "El inventario de efectivo incluye el efectivo registrado en la fecha de negocio actual y los cheques que siguen en custodia. Los saldos de efectivo de fechas de negocio anteriores no se trasladan."
     },
     "errors": {
       "context": "No se pudieron cargar los filtros del inventario de efectivo.",
       "inventory": "No se pudo cargar el inventario de efectivo.",
-      "forbidden": "No tiene permiso para ver el inventario de efectivo."
+      "forbidden": "No tiene permiso para ver el inventario de efectivo.",
+      "custodianUnavailable": "El custodio seleccionado no existe o está fuera de su ámbito de acceso. Elija otro custodio o seleccione Todos.",
+      "currencyUnsupported": "La moneda seleccionada no está habilitada. Elija otra moneda o seleccione Todos.",
+      "transactionTypeInvalid": "El tipo de transacción seleccionado no es compatible. Elija Efectivo, Cheque o Todos.",
+      "invalidFilters": "Se rechazaron los filtros seleccionados. Revíselos y vuelva a aplicar los filtros."
     }
   },
   "creditPayment": {
@@ -304,7 +360,8 @@
       "preview": "Vista previa de la transacción",
       "printReceipt": "Imprimir recibo",
       "reprintReceipt": "Reimprimir recibo",
-      "retrySameTransaction": "Reintentar la misma transacción"
+      "retrySameTransaction": "Reintentar la misma transacción",
+      "configureDenominations": "Configurar denominaciones"
     },
     "denominationTypes": {
       "BANKNOTE": "Billete",
@@ -388,6 +445,7 @@
     "guidance": {
       "opening": "Use este flujo para la apertura inicial de bóveda y caja. Los fondos adicionales para una caja abierta requieren una transferencia admitida; no se puede repetir la apertura para la misma fecha operativa y moneda.",
       "denominations": "{{currency}} no tiene denominaciones activas. Solicite a un administrador autorizado que configure el catálogo. La vista previa seguirá deshabilitada; no se pueden introducir valores de efectivo arbitrarios.",
+      "configureDenominations": "{{currency}} no tiene denominaciones activas. Regístrelas o actívelas en el Catálogo de denominaciones; esta pantalla las carga al volver o al seleccionar Reintentar.",
       "pending": "El resultado de la transacción es incierto. Reintente la misma transacción para recuperar su resultado antes de iniciar otra operación."
     },
     "recovery": {
@@ -439,6 +497,97 @@
       "FAILED": "Error de actualización",
       "UPDATING": "Actualizando...",
       "UPDATE_REQUIRED": "Actualización requerida"
+    }
+  },
+  "denominationCatalog": {
+    "title": "Catálogo de denominaciones",
+    "description": "Billetes y monedas que cuentan los flujos de efectivo de Base Teller. Solo se pueden contar las denominaciones activas; las denominaciones registradas no se pueden editar, desactivar ni eliminar.",
+    "labels": {
+      "currency": "Moneda",
+      "status": "Estado",
+      "identifier": "Identificador",
+      "value": "Valor",
+      "type": "Tipo",
+      "actions": "Acciones",
+      "activeCount": "{{active}} de {{total}} activas",
+      "notEnabled": "Moneda no habilitada"
+    },
+    "filters": {
+      "allCurrencies": "Todas las monedas",
+      "ALL": "Todas",
+      "ACTIVE": "Activas",
+      "INACTIVE": "Inactivas"
+    },
+    "status": {
+      "active": "Activa",
+      "inactive": "Inactiva"
+    },
+    "types": {
+      "BANKNOTE": "Billete",
+      "COIN": "Moneda"
+    },
+    "actions": {
+      "register": "Registrar denominación",
+      "registerCurrency": "Registrar denominación de {{currency}}",
+      "activate": "Activar",
+      "activateNamed": "Activar {{identifier}}",
+      "refresh": "Actualizar catálogo",
+      "returnToOpening": "Volver a la apertura de caja"
+    },
+    "registration": {
+      "title": "Registrar denominación",
+      "active": "Activa para operaciones de efectivo",
+      "hints": {
+        "currencyCode": "No se pudieron cargar las monedas de la organización. Ingrese el código ISO de tres letras; el servidor verifica que esté habilitada.",
+        "identifier": "Letras, dígitos, puntos, guiones y guiones bajos. Se guarda en mayúsculas; debe ser único.",
+        "value": "Valor nominal con un máximo de {{places}} decimales.",
+        "active": "Las denominaciones inactivas se guardan, pero no se pueden contar hasta activarlas."
+      }
+    },
+    "activation": {
+      "heading": "Activar denominación",
+      "confirm": "{{identifier}} ({{value}} {{currency}}) estará disponible de inmediato en todos los flujos de efectivo y no se podrá desactivar. ¿Desea activarla"
+    },
+    "states": {
+      "loading": "Cargando el catálogo de denominaciones",
+      "emptyCurrency": "No hay denominaciones registradas para {{currency}}.",
+      "emptyFiltered": "Ninguna denominación de {{currency}} coincide con el estado seleccionado.",
+      "noCurrencies": "No hay monedas de la organización habilitadas ni denominaciones registradas."
+    },
+    "notices": {
+      "registeredActive": "{{identifier}} está registrada y activa. Los flujos de efectivo en {{currency}} ya pueden contarla.",
+      "registeredInactive": "{{identifier}} está registrada como inactiva. Actívela para poder contarla.",
+      "activated": "{{identifier}} está activa. Los flujos de efectivo en {{currency}} ya pueden contarla.",
+      "refreshFailed": "El cambio se guardó, pero no se pudo actualizar el catálogo. Seleccione Reintentar."
+    },
+    "errors": {
+      "required": "Este campo es obligatorio",
+      "identifierPattern": "Comience con una letra o un dígito; use solo letras, dígitos, puntos, guiones y guiones bajos",
+      "identifierLength": "Use como máximo 100 caracteres",
+      "decimal": "Ingrese un número con un máximo de {{places}} decimales, usando punto (.) como separador decimal",
+      "positive": "Ingrese un valor mayor que cero",
+      "duplicateIdentifier": "Ya existe una denominación registrada con este identificador.",
+      "duplicateValue": "Ya existe una denominación con este valor para esta moneda. Si está inactiva, actívela en su lugar.",
+      "currencyNotEnabled": "Esta moneda no está habilitada para la organización.",
+      "currencyCode": "Ingrese un código de moneda ISO de tres letras",
+      "type": "Seleccione Billete o Moneda.",
+      "referenceChanged": "La configuración de la moneda cambió durante el guardado. Actualice e intente de nuevo.",
+      "validation": "Revise los campos resaltados.",
+      "generic": "No se pudo completar la solicitud. Intente de nuevo.",
+      "unsupported": "El servidor conectado no admite la gestión del catálogo de denominaciones.",
+      "registerForbidden": "No tiene permiso para registrar denominaciones.",
+      "activateForbidden": "No tiene permiso para activar denominaciones.",
+      "readForbidden": "No tiene permiso para consultar el catálogo de denominaciones.",
+      "load": "No se pudo cargar el catálogo de denominaciones.",
+      "noCurrencies": "No se pudieron cargar monedas habilitadas de la organización. Configure las monedas de la organización o cierre este diálogo y actualice el catálogo.",
+      "uncertain": "Se desconoce el resultado. Actualice el catálogo para comprobar si la denominación se registró antes de intentarlo de nuevo.",
+      "activationUncertain": "Se desconoce el resultado de la activación. El catálogo se actualizó; compruebe el estado de la denominación.",
+      "notFound": "{{identifier}} ya no existe. El catálogo se actualizó.",
+      "activationFailed": "No se pudo activar {{identifier}}.",
+      "activationType": "Su tipo no es un billete ni una moneda que cuenten los flujos de efectivo.",
+      "activationIdentifier": "Su identificador contiene caracteres que los flujos de efectivo no aceptan.",
+      "activationDuplicate": "Una denominación activa ya usa el mismo identificador.",
+      "activationValue": "Su valor no es un importe positivo con los decimales de la moneda."
     }
   },
   "servicePayment": {
@@ -1796,7 +1945,8 @@
       "Retry now": "Reintentar ahora",
       "Details": "Detalles",
       "Copy diagnostics": "Copiar diagnóstico",
-      "Report issue": "Reportar problema"
+      "Report issue": "Reportar problema",
+      "Create Fee Refund": "Crear reembolso de comisión"
     },
     "catalogs": {
       "% Amount": "% Monto",
@@ -2090,7 +2240,8 @@
       "Deposit Type": "Tipo de depósito",
       "Share Building Contribution": "Aporte para la formación de acciones",
       "Share Solidarity Fund": "Fondo de solidaridad de acciones",
-      "SemiWeeks": "SemiWeeks"
+      "SemiWeeks": "SemiWeeks",
+      "Fee Refund": "Reembolso de comisión"
     },
     "commons": {
       "50 characters long": "50 caracteres de largo",
@@ -4950,7 +5101,11 @@
       "Cash GL Account": "Cuenta Mayor de efectivo",
       "Settlement GL Account": "Cuenta Mayor de liquidación",
       "Commission GL Account": "Cuenta Mayor de comisión",
-      "Commission VAT GL Account": "Cuenta Mayor del IVA de la comisión"
+      "Commission VAT GL Account": "Cuenta Mayor del IVA de la comisión",
+      "Supported Fee Refund Types": "Tipos de reembolso de comisión admitidos",
+      "Skip Fee Refund Transaction Posting": "Omitir el registro del reembolso de comisión",
+      "Total Interest Refund": "Reembolso total de intereses",
+      "Total Fee Refund": "Reembolso total de comisión"
     },
     "links": {
       "Community": "Comunidad",
@@ -5070,6 +5225,7 @@
       "Self Service": "Autoservicio",
       "Sell Loan": "Vender Crédito",
       "Settings": "Ajustes",
+      "Specials": "Especiales",
       "Sign Out": "Salir",
       "System": "Sistema",
       "Task Management": "Administración de tareas",
@@ -7394,7 +7550,9 @@
     "Make Payment": "Realizar pago",
     "Delinquency bucket classification override also unlocks": "También permite modificar los días de gracia y el tipo de inicio de la morosidad en la cuenta de préstamo.",
     "Breach override also unlocks": "También permite modificar el near breach, los días de gracia y el tipo de inicio del breach en la cuenta de préstamo.",
-    "Reporting Dashboard": "Panel de reportes CB-ILD"
+    "Reporting Dashboard": "Panel de reportes CB-ILD",
+    "Create Fee Refund": "Crear reembolso de comisión",
+    "Refund transactions where fee refund will automatically be calculated": "Transacciones de reembolso donde el reembolso de comisión se calculará automáticamente"
   },
   "countries": {
     "AF": "Afganistán",
@@ -8015,7 +8173,14 @@
       "detail": "No se pudieron cargar los detalles de la transacción.",
       "denominations": "No se pudieron cargar los detalles de denominaciones.",
       "receiptUnavailable": "El recibo no está disponible para esta transacción.",
+      "receiptInvalid": "No se pudo leer el recibo, por lo que no se imprimió nada. Inténtelo de nuevo o contacte a soporte.",
+      "receiptNotFound": "Esta transacción ya no está disponible. Búsquela de nuevo y selecciónela.",
+      "receiptForbidden": "No tiene permiso para reimprimir este recibo.",
+      "receiptLoad": "No se pudo cargar el recibo. Revise su conexión e inténtelo de nuevo.",
       "report": "No se pudo cargar el informe del historial."
+    },
+    "receipt": {
+      "reprintNotice": "Reimpresión — copia del recibo original"
     },
     "validation": {
       "dateRange": "Fecha desde debe ser anterior o igual a Fecha hasta.",
@@ -8194,6 +8359,11 @@
     "checkNumber": "Número de cheque",
     "cancel": "Cancelar",
     "errors": {
+      "cashierRequired": "Se requiere una asignación de cajero activa. Pide al administrador de cajas que revise tu asignación para la fecha operativa.",
+      "officeRequired": "Pide a un administrador que asigne una sucursal a tu cuenta de usuario.",
+      "selfAuthorization": "Un supervisor autorizado distinto del cajero solicitante debe emitir el número.",
+      "authorizationScope": "El cajero o la transacción están fuera del alcance de la autorización o ya no cumplen los requisitos.",
+      "notFound": "No se encontró la transacción o el cajero dentro de tu alcance autorizado.",
       "invalidAuthorization": "Autorización no válida",
       "insufficientCash": "Efectivo insuficiente",
       "forbidden": "No tiene permiso para revertir esta transacción.",
@@ -8236,7 +8406,28 @@
     "addCheck": "Agregar Chequeo",
     "removeCheck": "Eliminar cheque",
     "confirm": "Confirmar revocación",
-    "success": "Reversión exitosa"
+    "success": "Reversión exitosa",
+    "authorizationGuidance": "Un supervisor debe emitir este número para la transacción seleccionada y el cajero solicitante. Vence en 15 minutos y se requiere para la vista previa y la reversión.",
+    "historyId": "ID del historial de la transacción",
+    "cashierUserId": "ID de usuario del cajero",
+    "cashierConfiguration": "Abrir administración de cajas y cajeros",
+    "recoveryGuidance": "Vuelve a ingresar el mismo número de autorización y reintenta la solicitud original para verificar el resultado.",
+    "retry": "Reintentar la reversión original",
+    "supervisor": {
+      "title": "Autorizar una reversión",
+      "instructions": "Ingresa los ID exactos del historial de la transacción y del usuario que te proporcionó el cajero solicitante.",
+      "permissions": "Se requieren permisos de lectura del historial de transacciones y de usuarios para revisar la solicitud.",
+      "historyIdInvalid": "Ingresa un ID del historial con el formato SAVINGS_DEPOSIT:123.",
+      "cashierUserIdInvalid": "Ingresa un ID de usuario válido y positivo.",
+      "review": "Revisar solicitud",
+      "requestingCashier": "Cajero solicitante",
+      "issue": "Emitir número de autorización",
+      "handoff": "Comparte el número con el cajero solicitante por un canal seguro aprobado.",
+      "expiresAt": "Vence el {{date}} (hora local)",
+      "copy": "Copiar número",
+      "copied": "Se copió el número de autorización.",
+      "copyFailed": "No se pudo copiar. Selecciona y copia el número manualmente."
+    }
   },
   "cashPickup": {
     "title": "Retiro de caja",
@@ -8283,7 +8474,31 @@
     "print": "Imprimir recibo",
     "reprint": "Reimprimir recibo",
     "invalidQuantity": "Ingrese una cantidad entera dentro de la disponibilidad.",
-    "noDrawers": "No hay caja activa ni destino con fondos disponible.",
+    "readiness": {
+      "noSource": {
+        "title": "No hay caja de origen elegible",
+        "message": "Su usuario no tiene una caja elegible para retiro en la fecha de operación {{date}}.",
+        "guidance": "Verifique que su usuario esté vinculado a un empleado activo, que ese empleado esté asignado como cajero para la fecha de operación, que la ventanilla esté activa y vigente, y que la caja esté abierta y no se haya cerrado hoy.",
+        "noStaff": "Su usuario no está vinculado a un empleado, por lo que no se le puede asignar ninguna caja."
+      },
+      "noDestination": {
+        "title": "No hay cajero principal con fondos",
+        "message": "No hay un cajero principal con fondos elegible para {{source}} en la fecha de operación {{date}}.",
+        "guidance": "Un cajero principal de la misma sucursal debe recibir un abastecimiento de cajero principal completado en la fecha de operación actual, y su caja no debe estar cerrada en el día."
+      },
+      "noInventory": {
+        "title": "No hay nada que retirar",
+        "message": "{{source}} no tiene denominaciones de efectivo ni cheques disponibles para retiro.",
+        "guidance": "El efectivo estará disponible cuando la caja sea abastecida o reciba operaciones en efectivo; los cheques aparecen cuando se aceptan en esta caja."
+      },
+      "missingCatalog": "No hay denominaciones activas configuradas para: {{currencies}}.",
+      "contactAdministrator": "No tiene permiso para cambiar esta configuración. Comuníquese con un administrador autorizado y luego actualice.",
+      "contextUnavailable": "No se pudo cargar la configuración del retiro de caja. Actualice para intentarlo de nuevo.",
+      "invalidContext": "La configuración de retiro recibida del servidor no es válida. Actualice y, si el problema continúa, comuníquese con un administrador."
+    },
+    "invalidCatalog": "Una denominación ya no está activa para esta moneda. Actualice e ingrese las cantidades nuevamente.",
+    "emptySelection": "Seleccione efectivo o cheques para retirar.",
+    "network": "No se pudo conectar con el servidor. Verifique su conexión e intente nuevamente.",
     "invalidAuthorization": "Autorización inválida",
     "insufficient": "Efectivo insuficiente. Actualice el inventario e inténtelo de nuevo.",
     "staleChecks": "Cheque duplicado o ya no elegible. Actualice y vuelva a seleccionar.",
@@ -8309,6 +8524,7 @@
     "accountType": "Tipo de cuenta",
     "product": "Producto",
     "currency": "Moneda",
+    "concept": "Concepto",
     "status": "Estado",
     "available": "Saldo disponible",
     "operation": "Tipo de operación",
@@ -8339,8 +8555,8 @@
     "step5": "5. Importe de transferencia",
     "changeClient": "Cambiar cliente ordenante",
     "details": "Detalles de transferencia",
-    "noSources": "No hay cuentas de origen elegibles",
-    "noTargets": "No hay cuentas de destino elegibles",
+    "noSources": "No hay cuentas de origen elegibles. La cuenta de origen debe ser una cuenta de ahorros activa de un cliente activo, que permita retiros, no esté bloqueada y tenga saldo disponible.",
+    "noTargets": "No hay cuentas de destino elegibles en {{currency}}. La cuenta de destino debe estar activa y tener la misma moneda que la cuenta de origen.",
     "thirdClientNumber": "Número de cliente de tercero",
     "thirdName": "Nombre del tercero",
     "searchBeneficiary": "Buscar beneficiario",
@@ -8390,7 +8606,10 @@
     "drawerSetupTitle": "Abra su caja para comenzar",
     "openDrawer": "Abrir caja",
     "sourceAssignmentRequired": "Su usuario necesita una única asignación activa de cajero con una caja abierta y con fondos para la fecha de negocio actual. Abra y abastezca la caja de hoy, o solicítelo al administrador, y actualice.",
-    "staffAssignmentRequired": "Su usuario no está vinculado a un empleado de caja. Solicite al administrador que lo vincule a una asignación activa de cajero.",
+    "staffAssignmentRequired": "Su usuario no está vinculado a un empleado, por lo que no se puede encontrar una caja para usted.",
+    "staffAssignmentGuidance": "Solicite a un administrador autorizado que vincule su usuario a un empleado activo de su oficina y que asigne a ese empleado como cajero de una ventanilla activa. Solo después de eso podrá abrirse una caja para usted. Luego seleccione Actualizar existencias.",
+    "staffSetupTitle": "Se requiere vincular un empleado",
+    "viewDrawerOpening": "Ver apertura de caja",
     "source": "Cajero de origen",
     "businessDate": "Fecha de operación",
     "currency": "Moneda",
@@ -11505,6 +11724,10 @@
       "catalogUpdates": {
         "description": "Servicios, divisas y denominaciones",
         "terms": "catálogo, actualizar, sincronizar, servicios"
+      },
+      "denominationCatalog": {
+        "description": "Billetes y monedas que se cuentan en las operaciones de efectivo",
+        "terms": "denominaciones, billetes, monedas, catálogo, configurar, efectivo"
       },
       "cashAllocation": {
         "description": "Recibir el fondo inicial del día",

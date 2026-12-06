@@ -16,6 +16,16 @@
       @if (error) {
         <p role="alert" class="error">{{ error | translate }}</p>
       }
+      @if (contextError && !pendingPickup) {
+        <section class="readiness context-error" data-testid="pickup-context-error">
+          <p role="alert">{{ contextError | translate }}</p>
+          <div class="readiness-actions">
+            <button mat-raised-button color="primary" type="button" (click)="refresh()" [disabled]="busy || loading">
+              {{ 'cashPickup.refresh' | translate }}
+            </button>
+          </div>
+        </section>
+      }
       @if (result) {
         <section aria-live="polite">
           <h2>{{ 'cashPickup.success' | translate }}</h2>
@@ -60,8 +70,36 @@
             </mat-form-field>
           </div>
           <p>{{ 'cashPickup.businessDate' | translate }}: {{ context.businessDate }}</p>
-          @if (!context.sourceCashiers.length || !destinations.length) {
-            <p role="status">{{ 'cashPickup.noDrawers' | translate }}</p>
+          @if (readiness; as state) {
+            <section
+              class="readiness"
+              aria-labelledby="pickup-readiness-title"
+              [attr.data-testid]="'pickup-readiness-' + state"
+            >
+              <div role="status">
+                <h3 id="pickup-readiness-title">{{ readinessText[state].title | translate }}</h3>
+                <p>
+                  {{ readinessText[state].message | translate: { source: sourceName, date: context.businessDate } }}
+                </p>
+                @if (state === 'noSource' && !staffLinked) {
+                  <p>{{ 'cashPickup.readiness.noSource.noStaff' | translate }}</p>
+                }
+                <p>{{ readinessText[state].guidance | translate }}</p>
+                @if (state === 'noInventory' && uncataloguedCurrencies) {
+                  <p>{{ 'cashPickup.readiness.missingCatalog' | translate: { currencies: uncataloguedCurrencies } }}</p>
+                }
+              </div>
+              @if (configurationLinks; as links) {
+                @if (!links.length) {
+                  <p>{{ 'cashPickup.readiness.contactAdministrator' | translate }}</p>
+                }
+                <div class="readiness-actions">
+                  @for (link of links; track link.route) {
+                    <a mat-stroked-button [routerLink]="link.route">{{ link.label | translate }}</a>
+                  }
+                </div>
+              }
+            </section>
           }
           @for (row of rows; track row.currencyCode) {
             <section class="currency-panel">
@@ -128,7 +166,7 @@
             </section>
           }
           <div class="actions">
-            <button mat-button type="button" (click)="reload()" [disabled]="busy || loading">
+            <button mat-button type="button" (click)="refresh()" [disabled]="busy || loading">
               {{ 'cashPickup.refresh' | translate }}
             </button>
             <button
@@ -144,8 +182,8 @@
             </button>
           </div>
         </form>
-      } @else if (!loading && !pendingPickup) {
-        <button mat-button (click)="reload()">{{ 'cashPickup.refresh' | translate }}</button>
+      } @else if (!loading && !pendingPickup && !contextError) {
+        <button mat-button (click)="refresh()">{{ 'cashPickup.refresh' | translate }}</button>
       }
     </div>
     @if (receipt) {

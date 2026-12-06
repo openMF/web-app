@@ -67,10 +67,10 @@ async function contracts(
     holdTemplate?: boolean;
     holdDetails?: boolean;
     alternateSavingsType?: boolean;
-    depositError?: boolean;
+    amlError?: boolean;
     manyAccounts?: boolean;
     stringStatus?: boolean;
-    completeDeposit?: boolean;
+    recoverDeposit?: boolean;
   } = {}
 ) {
   let releaseTemplateResponse!: () => void;
@@ -87,44 +87,67 @@ async function contracts(
   });
   const writes: string[] = [];
   const requests: string[] = [];
-  await page.addInitScript(() => {
-    const credentials = JSON.stringify({
-      authenticated: true,
-      userId: 1,
-      username: 'fixture-reader',
-      officeId: 1,
-      officeName: 'Test branch',
-      permissions: ['ALL_FUNCTIONS'],
-      roles: [],
-      base64EncodedAuthenticationKey: 'fixture',
-      rememberMe: true,
-      shouldRenewPassword: false
-    });
-    localStorage.setItem('mifosXCredentials', credentials);
-    sessionStorage.setItem('mifosXCredentials', credentials);
-    localStorage.setItem('mifosXServerURL', location.origin);
-    localStorage.setItem('mifosXLanguage', JSON.stringify({ name: 'English', code: 'en' }));
-  });
+  await page.addInitScript(
+    ({ recoverDeposit, account }) => {
+      const credentials = JSON.stringify({
+        authenticated: true,
+        userId: 1,
+        username: 'fixture-reader',
+        officeId: 1,
+        officeName: 'Test branch',
+        permissions: ['ALL_FUNCTIONS'],
+        roles: [],
+        base64EncodedAuthenticationKey: 'fixture',
+        rememberMe: true,
+        shouldRenewPassword: false
+      });
+      localStorage.setItem('mifosXCredentials', credentials);
+      sessionStorage.setItem('mifosXCredentials', credentials);
+      localStorage.setItem('mifosXServerURL', location.origin);
+      localStorage.setItem('mifosXLanguage', JSON.stringify({ name: 'English', code: 'en' }));
+      localStorage.setItem('mifosXTenantIdentifier', 'default');
+      if (recoverDeposit) {
+        sessionStorage.setItem(
+          'mifosSavingsDeposit:' +
+            JSON.stringify([
+              location.origin + '/fineract-provider/api',
+              'default',
+              1
+            ]),
+          JSON.stringify({
+            version: 1,
+            context: {
+              accountId: account.id,
+              account,
+              customer: { id: 10, displayName: 'Alex Test' },
+              amount: 50,
+              depositType: 'CASH',
+              paymentMethod: 'Cash',
+              receiptReference: 'TEST-RECEIPT-101',
+              date: [
+                2026,
+                11,
+                5
+              ],
+              note: 'Fixture'
+            }
+          })
+        );
+      }
+    },
+    { recoverDeposit: !!options.recoverDeposit, account }
+  );
   await page.route('**/fineract-provider/**', async (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname.replace(/^.*\/api\/v\d+/, '');
     requests.push(path);
+    if (path === '/base-teller/aml/screenings') {
+      await route.fulfill({ status: options.amlError ? 503 : 404, json: {} });
+      return;
+    }
     if (route.request().method() !== 'GET') {
       writes.push(path);
-      if (
-        options.completeDeposit &&
-        route.request().method() === 'POST' &&
-        path === '/savingsaccounts/77/transactions' &&
-        url.searchParams.get('command') === 'deposit'
-      ) {
-        await route.fulfill(
-          options.depositError
-            ? { status: 400, json: { defaultUserMessage: 'Synthetic deposit rejected' } }
-            : { json: { resourceId: 101, savingsId: 77 } }
-        );
-      } else {
-        await route.fulfill({ status: 409, json: {} });
-      }
+      await route.fulfill({ status: 409, json: {} });
       return;
     }
     let json: unknown = [];
@@ -187,11 +210,21 @@ async function contracts(
     } else if (path === '/savingsaccounts/77/transactions/101')
       json = {
         id: 101,
+        accountId: 77,
         accountNo: 'TEST-0077',
         amount: 50,
+        date: [
+          2026,
+          11,
+          5
+        ],
         runningBalance: 170,
+        reversed: false,
+        isReversal: false,
+        entryType: 'CREDIT',
+        currency: account.currency,
         paymentDetailData: { receiptNumber: 'TEST-RECEIPT-101' },
-        transactionType: { value: 'Deposit' }
+        transactionType: { value: 'Deposit', deposit: true }
       };
     else if (path === '/notifications') json = { pageItems: [] };
     await route.fulfill({ status, json });
@@ -389,18 +422,11 @@ test('equivalent trimmed queries retain their options and string statuses remain
 
 test('New Deposit resets a confirmed receipt and returns to customer selection', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 900 });
-  const { writes } = await contracts(page, { completeDeposit: true });
-  await chooseCustomer(page);
-  await page.getByRole('radio', { name: /Everyday Savings/ }).check();
-  await expect(next(page)).toBeEnabled();
-  await next(page).click();
+  const { writes } = await contracts(page, { recoverDeposit: true });
   const receiptNumberInput = page.locator('input[formcontrolname="receiptNumber"]');
-  const originalReceiptNumber = await receiptNumberInput.inputValue();
-  await page.locator('input[formcontrolname="transactionAmount"]').fill('50');
-  await page.locator('input[formcontrolname="denomination"]').fill('25');
-  await page.locator('input[formcontrolname="quantity"]').fill('2');
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByRole('button', { name: 'Confirm deposit', exact: true }).click();
+  const originalReceiptNumber = 'TEST-RECEIPT-101';
+  await page.getByRole('textbox', { name: 'Transaction Id', exact: true }).fill('101');
+  await page.getByRole('button', { name: 'Verify existing transaction', exact: true }).click();
   await expect(page.locator('.receipt')).toContainText('TEST-RECEIPT-101');
   await expect(page.getByRole('button', { name: 'Confirm deposit', exact: true })).toHaveCount(0);
   await page.getByRole('tab', { name: /Customer and Account/ }).click({ force: true });
@@ -416,11 +442,11 @@ test('New Deposit resets a confirmed receipt and returns to customer selection',
   await expect(page.locator('.receipt')).toHaveCount(0);
   expect(await receiptNumberInput.inputValue()).not.toBe(originalReceiptNumber);
   await expect(page.locator('input[formcontrolname="transactionAmount"]')).toHaveValue('');
-  expect(writes).toEqual(['/savingsaccounts/77/transactions']);
+  expect(writes).toEqual([]);
   await chooseCustomer(page);
   await page.getByRole('radio', { name: /Everyday Savings/ }).check();
   await expect(next(page)).toBeEnabled();
-  expect(writes).toHaveLength(1);
+  expect(writes).toEqual([]);
 });
 
 test('desktop footer stays pinned within the page scroll and becomes static on mobile', async ({ page }, testInfo) => {
@@ -493,26 +519,8 @@ test('optional pending details do not block a list-backed destination', async ({
   }
 });
 
-test('the successful deposit stub accepts only POST', async ({ page }) => {
-  await contracts(page, { completeDeposit: true });
-  for (const method of [
-    'PUT',
-    'POST'
-  ]) {
-    const status = await page.evaluate(async (requestMethod) => {
-      const response = await fetch('/fineract-provider/api/v1/savingsaccounts/77/transactions?command=deposit', {
-        method: requestMethod,
-        headers: { 'Content-Type': 'application/json' },
-        body: '{}'
-      });
-      return response.status;
-    }, method);
-    expect(status).toBe(method === 'POST' ? 200 : 409);
-  }
-});
-
-test('a Preview deposit failure renders one inline live alert', async ({ page }) => {
-  await contracts(page, { completeDeposit: true, depositError: true });
+test('a screening failure announces one inline status and holds the deposit', async ({ page }) => {
+  const { writes } = await contracts(page, { amlError: true });
   await chooseCustomer(page);
   await page.getByRole('radio', { name: /Everyday Savings/ }).check();
   await expect(next(page)).toBeEnabled();
@@ -521,8 +529,9 @@ test('a Preview deposit failure renders one inline live alert', async ({ page })
   await page.locator('input[formcontrolname="denomination"]').fill('25');
   await page.locator('input[formcontrolname="quantity"]').fill('2');
   await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByRole('button', { name: 'Confirm deposit', exact: true }).click();
-  const alerts = page.locator('mifosx-base-teller-savings-account-deposit [role="alert"]');
+  await expect(page.getByRole('button', { name: 'Confirm deposit', exact: true })).toBeDisabled();
+  const alerts = page.getByTestId('teller-aml').getByRole('alert');
   await expect(alerts).toHaveCount(1);
-  await expect(alerts).toHaveText('Synthetic deposit rejected');
+  await expect(alerts).toHaveText('AML screening is unavailable');
+  expect(writes).toEqual([]);
 });
