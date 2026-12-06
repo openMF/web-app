@@ -33,7 +33,7 @@
       @if (loading || busy || printing) {
         <p role="status" aria-live="polite">{{ 'cashTellerTransfer.loading' | translate }}</p>
       }
-      @if (error) {
+      @if (error && error !== inventoryError) {
         <p role="alert" class="error">{{ error | translate }}</p>
       }
       @if (inventoryError) {
@@ -42,26 +42,32 @@
           [class.setup-required]="sourceSetupRequired"
           role="alert"
           aria-labelledby="setup-title"
+          [attr.data-testid]="'transfer-setup-' + (sourceSetup ?? 'unavailable')"
         >
           <span class="setup-icon" aria-hidden="true"
-            ><mat-icon>{{ sourceSetupRequired ? 'account_balance_wallet' : 'info_outline' }}</mat-icon></span
+            ><mat-icon>{{ setupPanel.icon }}</mat-icon></span
           >
           <div class="setup-body">
-            <h3 id="setup-title">
-              {{
-                (sourceSetupRequired ? 'cashTellerTransfer.drawerSetupTitle' : 'cashTellerTransfer.unavailable')
-                  | translate
-              }}
-            </h3>
+            <h3 id="setup-title">{{ setupPanel.title | translate }}</h3>
             <p>{{ inventoryError | translate }}</p>
+            @if (sourceSetup === 'staff') {
+              <p>{{ 'cashTellerTransfer.staffAssignmentGuidance' | translate }}</p>
+            }
             <div class="setup-actions">
               @if (canOpenSourceDrawer) {
-                <a mat-flat-button color="primary" routerLink="/organization/base-teller/cash-allocations">
+                <a mat-flat-button color="primary" [routerLink]="drawerOpeningRoute">
                   {{ 'cashTellerTransfer.openDrawer' | translate
                   }}<mat-icon iconPositionEnd aria-hidden="true">arrow_forward</mat-icon>
                 </a>
+              } @else if (canViewSourceDrawer) {
+                <a mat-stroked-button [routerLink]="drawerOpeningRoute">{{
+                  'cashTellerTransfer.viewDrawerOpening' | translate
+                }}</a>
               }
-              <button mat-stroked-button (click)="reload()" [disabled]="loading || busy || !!pending">
+              @for (link of setupLinks; track link.route) {
+                <a mat-stroked-button [routerLink]="link.route">{{ link.label | translate }}</a>
+              }
+              <button mat-stroked-button (click)="refresh()" [disabled]="loading || busy || !!pending">
                 <mat-icon aria-hidden="true">refresh</mat-icon>{{ 'cashTellerTransfer.refresh' | translate }}
               </button>
             </div>
