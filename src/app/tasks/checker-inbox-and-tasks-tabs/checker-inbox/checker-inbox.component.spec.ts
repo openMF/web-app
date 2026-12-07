@@ -18,14 +18,17 @@ import { faCheck, faSearch, faTimes, faTrash, faUndo } from '@fortawesome/free-s
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Observable, of, Subject, throwError } from 'rxjs';
 import enUs from 'assets/translations/en-US.json';
+import esMx from 'assets/translations/es-MX.json';
 import frFr from 'assets/translations/fr-FR.json';
 
 import { ClientsService } from 'app/clients/clients.service';
+import { LegalFormId } from 'app/clients/models/legal-form.enum';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { environment } from 'environments/environment';
 import { CheckerInboxCountService } from '../../checker-inbox-count.service';
 import { TasksService } from '../../tasks.service';
+import { MakerCheckerRecord } from './checker-inbox-audit';
 import { CheckerInboxComponent } from './checker-inbox.component';
 
 /** The slice of the `/clients` search response the customer autocomplete reads. */
@@ -36,6 +39,15 @@ interface CustomerOption {
 
 interface CustomerLookupResponse {
   content: CustomerOption[];
+}
+
+/** Synthetic inbox rows and backend answers for the type-of-person lookups. */
+interface InboxSetup {
+  rows?: MakerCheckerRecord[];
+  /** Answers `GET /clients/{id}?fields=id,legalForm`. */
+  clientLookup?: (clientId: number) => Observable<unknown>;
+  /** commandAsJson returned for pending CREATE CLIENT requests, by request ID. */
+  payloads?: Record<number, string>;
 }
 
 describe('CheckerInboxComponent', () => {
@@ -53,6 +65,7 @@ describe('CheckerInboxComponent', () => {
   let permissionsState: string[];
   let currentScope: string;
   let authenticated: BehaviorSubject<boolean>;
+  let getClientLegalForm: jest.Mock;
 
   const record = {
     maker: 'maker',
@@ -69,7 +82,12 @@ describe('CheckerInboxComponent', () => {
 
   function createComponent(
     customerLookup: Observable<CustomerLookupResponse> = of({ content: [] }),
-    permissions: string[] = ['ALL_FUNCTIONS']
+    permissions: string[] = ['ALL_FUNCTIONS'],
+    {
+      rows = [record],
+      clientLookup = (clientId) => of({ id: clientId, legalForm: { id: LegalFormId.PERSON } }),
+      payloads = {}
+    }: InboxSetup = {}
   ) {
     permissionsState = permissions;
     currentScope = 'session-one';
@@ -81,7 +99,14 @@ describe('CheckerInboxComponent', () => {
     deleteMakerChecker = jest.fn(() => of({ commandId: 23 }));
     openDialog = jest.fn(() => ({ afterClosed: () => of({ confirm: true }) }));
     searchByText = jest.fn(() => customerLookup);
-    getMakerCheckerData = jest.fn(() => of([record]));
+    getMakerCheckerData = jest.fn((params?: any) =>
+      of(
+        params?.includeJson
+          ? rows.filter((row) => row.id in payloads).map((row) => ({ ...row, commandAsJson: payloads[row.id] }))
+          : rows
+      )
+    );
+    getClientLegalForm = jest.fn(clientLookup);
 
     TestBed.configureTestingModule({
       imports: [
@@ -103,7 +128,7 @@ describe('CheckerInboxComponent', () => {
             deleteMakerChecker
           }
         },
-        { provide: ClientsService, useValue: { searchByText } },
+        { provide: ClientsService, useValue: { searchByText, getClientLegalForm } },
         { provide: MatDialog, useValue: { open: openDialog } },
         { provide: CheckerInboxCountService, useValue: { scope: () => currentScope } },
         {
@@ -119,7 +144,7 @@ describe('CheckerInboxComponent', () => {
           useValue: {
             queryParamMap: queryParams,
             data: of({
-              makerCheckerResource: { scope: currentScope, rows: [record] },
+              makerCheckerResource: { scope: currentScope, rows },
               makerCheckerTemplate: { actionNames: ['UPDATE'], entityNames: ['CLIENT'] }
             })
           }
@@ -134,6 +159,7 @@ describe('CheckerInboxComponent', () => {
     translate = TestBed.inject(TranslateService);
     translate.setTranslation('en-US', enUs);
     translate.setTranslation('fr-FR', frFr);
+    translate.setTranslation('es-MX', esMx);
     fixture.detectChanges();
   }
 
@@ -144,13 +170,31 @@ describe('CheckerInboxComponent', () => {
   }
 
   /** Switches the fixture to a real locale file so assertions cover the shipped text, not the key. */
-  function useLocale(locale: 'en-US' | 'fr-FR') {
+  function useLocale(locale: 'en-US' | 'fr-FR' | 'es-MX') {
     translate.use(locale);
     render();
   }
 
   function renderedText(): string {
     return (fixture.nativeElement as HTMLElement).textContent || '';
+  }
+
+  /** The visible type-of-person label of every rendered row, in display order. */
+  function rowTypes(): string[] {
+    render();
+    return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('tbody .person-type')).map(
+      (label) => label.textContent.replace(label.querySelector('.visually-hidden').textContent, '').trim()
+    );
+  }
+
+  /** The detail panel's type-of-person entries as "label: value". */
+  function detailTypes(): string[] {
+    render();
+    return Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>('.person-type-list > div')
+    ).map(
+      (entry) => `${entry.querySelector('dt').textContent.trim()}: ${entry.querySelector('dd').textContent.trim()}`
+    );
   }
 
   afterEach(() => {
@@ -727,5 +771,422 @@ describe('CheckerInboxComponent', () => {
     component.approveChecker();
     expect(component.actionResult.unknown).toEqual([23]);
     expect(component.actionResult.failed).toEqual([]);
+  });
+
+  describe('type of person', () => {
+    const row = (id: number, fields: Partial<MakerCheckerRecord>): MakerCheckerRecord => ({
+      ...record,
+      clientName: undefined,
+      id,
+      ...fields
+    });
+    /** One row per classification, newest first: 36 … 31. */
+    const mixedRows = [
+      row(36, { actionName: 'UPDATE', entityName: 'CLIENT', clientId: 52, clientName: 'Synthetic Person' }),
+      row(35, { actionName: 'UPDATE', entityName: 'CLIENT', clientId: 53, clientName: 'Synthetic Company' }),
+      row(34, { actionName: 'ACTIVATE', entityName: 'CLIENT', clientId: 54, clientName: 'Synthetic No Form' }),
+      row(33, { actionName: 'UPDATE', entityName: 'CLIENT', clientId: 55, clientName: 'Synthetic Restricted' }),
+      row(32, { actionName: 'CREATE', entityName: 'ACCOUNTINGRULE', clientId: undefined, resourceId: 9 }),
+      row(31, { actionName: 'APPROVE', entityName: 'LOAN', clientId: undefined, loanId: 49, resourceId: 49 })
+    ];
+    const mixedLookup = (clientId: number): Observable<unknown> =>
+      clientId === 55
+        ? throwError(() => ({ status: 403 }))
+        : of({ id: clientId, legalForm: clientId === 54 ? null : { id: clientId === 52 ? 1 : 2 } });
+
+    it('labels individuals, legal entities, unknown, unavailable and non-customer requests', () => {
+      createComponent(undefined, undefined, { rows: mixedRows, clientLookup: mixedLookup });
+      useLocale('en-US');
+
+      expect(rowTypes()).toEqual([
+        'Individual',
+        'Legal Entity',
+        'Unknown',
+        'Unavailable',
+        'Not applicable',
+        'Unknown'
+      ]);
+      // Only verified client IDs are read; the loan resource ID and the accounting rule are never sent.
+      expect(getClientLegalForm.mock.calls.map(([id]) => id)).toEqual([
+        52,
+        53,
+        54,
+        55
+      ]);
+      // A denied lookup keeps every request reviewable.
+      expect(component.dataSource.filteredData).toHaveLength(6);
+      expect(component.searchError).toBe(false);
+      expect(component.canAction(mixedRows[3])).toBe(true);
+    });
+
+    it('shows a mismatched client response as unavailable instead of trusting it', () => {
+      createComponent(undefined, undefined, {
+        rows: [mixedRows[0]],
+        clientLookup: () => of({ id: 99, legalForm: { id: LegalFormId.ENTITY } })
+      });
+      useLocale('en-US');
+      expect(rowTypes()).toEqual(['Unavailable']);
+    });
+
+    it('shows the legalFormId a pending CREATE CLIENT submitted as requested, without a client lookup', () => {
+      const created = row(40, {
+        actionName: 'CREATE',
+        entityName: 'CLIENT',
+        clientId: undefined,
+        resourceId: undefined
+      });
+      const malformed = row(41, {
+        actionName: 'CREATE',
+        entityName: 'CLIENT',
+        clientId: undefined,
+        resourceId: undefined
+      });
+      const withoutType = row(42, { actionName: 'CREATE', entityName: 'CLIENT', clientId: undefined });
+      createComponent(undefined, undefined, {
+        rows: [
+          created,
+          malformed,
+          withoutType
+        ],
+        payloads: {
+          40: '{"fullname":"Synthetic Holdings SA","mobileNo":"5500000000","legalFormId":2}',
+          41: '{"legalFormId":',
+          42: '{"firstname":"Synthetic"}'
+        }
+      });
+      useLocale('en-US');
+
+      expect(rowTypes()).toEqual([
+        'Unknown',
+        'Unknown',
+        'Requested: Legal Entity'
+      ]);
+      expect(getMakerCheckerData).toHaveBeenCalledTimes(1);
+      expect(getMakerCheckerData).toHaveBeenCalledWith({
+        actionName: 'CREATE',
+        entityName: 'CLIENT',
+        includeJson: true
+      });
+      expect(getClientLegalForm).not.toHaveBeenCalled();
+      // Only the legal form is taken from the payload; other submitted data stays out of the list.
+      expect(fixture.nativeElement.querySelector('table').textContent).not.toContain('Synthetic Holdings');
+      expect(fixture.nativeElement.querySelector('table').textContent).not.toContain('5500000000');
+
+      getCheckerInboxDetail.mockReturnValueOnce(of({ ...created, commandAsJson: '{"legalFormId":2.0}' }));
+      component.openDetail(created);
+      expect(detailTypes()).toEqual(['Requested type of person: Legal Entity']);
+      getCheckerInboxDetail.mockReturnValueOnce(of({ ...malformed, commandAsJson: '{"legalFormId":' }));
+      component.openDetail(malformed);
+      expect(detailTypes()).toEqual(['Requested type of person: Unknown']);
+      expect(renderedText()).toContain('cannot be safely displayed');
+    });
+
+    it('reads pending creations that arrive during an earlier payload read once it settles, never after it is cancelled', fakeAsync(() => {
+      const pendingCreation = (id: number) =>
+        row(id, { actionName: 'CREATE', entityName: 'CLIENT', clientId: undefined, resourceId: undefined });
+      const payloadReads: Subject<MakerCheckerRecord[]>[] = [];
+      let list = [pendingCreation(40)];
+      createComponent(undefined, undefined, { rows: [] });
+      useLocale('en-US');
+      // Payload reads stay open until the test answers them, like a real HTTP response.
+      getMakerCheckerData.mockImplementation((params?: { includeJson?: boolean }) => {
+        if (!params?.includeJson) return of(list);
+        const read = new Subject<MakerCheckerRecord[]>();
+        payloadReads.push(read);
+        return read;
+      });
+      const answer = (read: Subject<MakerCheckerRecord[]>, payloads: Record<number, string>) => {
+        read.next(
+          Object.entries(payloads).map(
+            ([
+              id,
+              json
+            ]) => ({ ...pendingCreation(Number(id)), commandAsJson: json })
+          )
+        );
+        read.complete();
+      };
+
+      component.makerCheckerSearchForm.patchValue({ actionName: 'CREATE' });
+      tick(250);
+      expect(payloadReads).toHaveLength(1);
+      // Request 41 arrives with a new list while the read for 40 is still open.
+      list = [
+        pendingCreation(40),
+        pendingCreation(41)
+      ];
+      component.makerCheckerSearchForm.patchValue({ entityName: 'CLIENT' });
+      tick(250);
+      expect(payloadReads).toHaveLength(1);
+
+      answer(payloadReads[0], { 40: '{"legalFormId":2}' });
+      expect(payloadReads).toHaveLength(2);
+      answer(payloadReads[1], { 40: '{"legalFormId":2}', 41: '{"legalFormId":1}' });
+      expect(rowTypes()).toEqual([
+        'Requested: Individual',
+        'Requested: Legal Entity'
+      ]);
+      expect(payloadReads).toHaveLength(2);
+
+      // A refresh cancels the open read without a follow-up; only the refreshed list is read.
+      list = [
+        pendingCreation(40),
+        pendingCreation(41),
+        pendingCreation(42)
+      ];
+      component.makerCheckerSearchForm.patchValue({ resourceId: '7' });
+      tick(250);
+      expect(payloadReads).toHaveLength(3);
+      component.reload();
+      expect(payloadReads[2].observed).toBe(false);
+      expect(payloadReads).toHaveLength(4);
+
+      // Destroying the component cancels the open read without a follow-up either.
+      list = [
+        ...list,
+        pendingCreation(43)
+      ];
+      component.makerCheckerSearchForm.patchValue({ resourceId: '8' });
+      tick(250);
+      fixture.destroy();
+      expect(payloadReads[3].observed).toBe(false);
+      expect(payloadReads).toHaveLength(4);
+    }));
+
+    it('keeps a requested legal-form change apart from the current classification', () => {
+      createComponent(undefined, undefined, { rows: [mixedRows[0]] });
+      useLocale('en-US');
+      getCheckerInboxDetail.mockReturnValueOnce(of({ ...mixedRows[0], commandAsJson: '{"legalFormId":2}' }));
+      component.openDetail(mixedRows[0]);
+
+      expect(detailTypes()).toEqual([
+        'Current type of person: Individual',
+        'Requested type of person: Legal Entity'
+      ]);
+      expect(rowTypes()).toEqual(['Individual']);
+      getCheckerInboxDetail.mockReturnValueOnce(of({ ...mixedRows[0], commandAsJson: '{"mobileNo":"55"}' }));
+      component.openDetail(mixedRows[0]);
+      expect(detailTypes()).toEqual(['Current type of person: Individual']);
+    });
+
+    it('labels requests without a customer as not applicable in the details', () => {
+      createComponent(undefined, undefined, { rows: mixedRows, clientLookup: mixedLookup });
+      useLocale('en-US');
+      getCheckerInboxDetail.mockReturnValueOnce(of({ ...mixedRows[4], commandAsJson: '{}' }));
+      component.openDetail(mixedRows[4]);
+      expect(detailTypes()).toEqual(['Type of person: Not applicable']);
+    });
+
+    it('reads each client once, at most four at a time, and the selected request first', () => {
+      const pending = new Map<number, Subject<unknown>>();
+      const clients = [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        1,
+        2
+      ];
+      const rows = clients.map((clientId, index) =>
+        row(101 + index, { actionName: 'UPDATE', entityName: 'CLIENT', clientId })
+      );
+      createComponent(undefined, undefined, {
+        rows,
+        clientLookup: (clientId) => {
+          const response = new Subject<unknown>();
+          pending.set(clientId, response);
+          return response;
+        }
+      });
+      const inFlight = () => [...pending.values()].filter((response) => response.observed).length;
+      const answer = (clientId: number) => {
+        pending.get(clientId).next({ id: clientId, legalForm: { id: LegalFormId.PERSON } });
+        pending.get(clientId).complete();
+      };
+      const requested = () => getClientLegalForm.mock.calls.map(([id]) => id);
+
+      // Display order is newest first: clients 2, 1, 6, 5, 4, 3.
+      expect(requested()).toEqual([
+        2,
+        1,
+        6,
+        5
+      ]);
+      expect(inFlight()).toBe(4);
+      getCheckerInboxDetail.mockReturnValueOnce(new Subject());
+      component.openDetail(rows[2]);
+      answer(2);
+      expect(requested()).toEqual([
+        2,
+        1,
+        6,
+        5,
+        3
+      ]);
+      expect(inFlight()).toBe(4);
+      [
+        1,
+        6,
+        5,
+        3
+      ].forEach(answer);
+      answer(4);
+      expect(requested()).toEqual([
+        2,
+        1,
+        6,
+        5,
+        3,
+        4
+      ]);
+      expect(inFlight()).toBe(0);
+      component.makerCheckerSearchForm.patchValue({ makerId: '' });
+      component.setOrder(false);
+      expect(getClientLegalForm).toHaveBeenCalledTimes(6);
+    });
+
+    it('never lets a late response for one client change another selected request', () => {
+      const responses = new Map<number, Subject<unknown>>();
+      createComponent(undefined, undefined, {
+        rows: mixedRows.slice(0, 2),
+        clientLookup: (clientId) => {
+          responses.set(clientId, new Subject<unknown>());
+          return responses.get(clientId);
+        }
+      });
+      useLocale('en-US');
+      getCheckerInboxDetail
+        .mockReturnValueOnce(of({ ...mixedRows[0], commandAsJson: '{}' }))
+        .mockReturnValueOnce(of({ ...mixedRows[1], commandAsJson: '{}' }));
+      component.openDetail(mixedRows[0]);
+      component.openDetail(mixedRows[1]);
+      responses.get(52).next({ id: 52, legalForm: { id: LegalFormId.PERSON } });
+      expect(detailTypes()).toEqual(['Current type of person: Checking…']);
+      responses.get(53).next({ id: 52, legalForm: { id: LegalFormId.PERSON } });
+      expect(detailTypes()).toEqual(['Current type of person: Unavailable']);
+      expect(rowTypes()).toEqual([
+        'Individual',
+        'Unavailable'
+      ]);
+    });
+
+    it('rereads classifications after a refresh and after the tenant, user or session changes', fakeAsync(() => {
+      createComponent();
+      expect(getClientLegalForm).toHaveBeenCalledTimes(1);
+      component.makerCheckerSearchForm.patchValue({ actionName: 'UPDATE' });
+      tick(250);
+      expect(getClientLegalForm).toHaveBeenCalledTimes(1);
+      component.reload();
+      expect(getClientLegalForm).toHaveBeenCalledTimes(2);
+      currentScope = 'another-tenant';
+      component.search();
+      expect(getClientLegalForm).toHaveBeenCalledTimes(3);
+      component.personTypeControl.setValue(LegalFormId.PERSON);
+      authenticated.next(false);
+      expect(component.personTypeControl.value).toBe('');
+      expect(component.personTypeLabel(record)).toBe('checkerInbox.review.personLoading');
+    }));
+
+    it('filters the loaded requests by confirmed type of person without a new inbox query', () => {
+      createComponent(undefined, undefined, { rows: mixedRows, clientLookup: mixedLookup });
+      useLocale('en-US');
+      const queries = getMakerCheckerData.mock.calls.length;
+      component.masterToggle();
+      expect(component.selection.selected).toHaveLength(6);
+      getCheckerInboxDetail.mockReturnValueOnce(of({ ...mixedRows[1], commandAsJson: '{}' }));
+      component.openDetail(mixedRows[1]);
+
+      component.personTypeControl.setValue(LegalFormId.PERSON);
+      expect(component.dataSource.filteredData.map((item) => item.id)).toEqual([36]);
+      expect(component.selection.hasValue()).toBe(false);
+      expect(component.selectedId).toBeNull();
+      render();
+      expect(renderedText()).toContain('3 customer request(s) without a confirmed type of person are hidden');
+      expect(renderedText()).toContain('1 of 6 pending shown');
+      component.masterToggle();
+      expect(component.selection.selected.map((item) => item.id)).toEqual([36]);
+
+      component.personTypeControl.setValue(LegalFormId.ENTITY);
+      expect(component.dataSource.filteredData.map((item) => item.id)).toEqual([35]);
+      expect(component.selection.hasValue()).toBe(false);
+      component.applyFilter('company');
+      expect(component.dataSource.filteredData.map((item) => item.id)).toEqual([35]);
+      component.applyFilter('person');
+      expect(component.dataSource.filteredData).toEqual([]);
+      component.applyFilter('');
+
+      component.personTypeControl.setValue('');
+      expect(component.dataSource.filteredData).toHaveLength(6);
+      expect(getMakerCheckerData.mock.calls).toHaveLength(queries);
+    });
+
+    it('shows a request once its classification arrives while a type filter is active', () => {
+      const response = new Subject<unknown>();
+      createComponent(undefined, undefined, { rows: [mixedRows[1]], clientLookup: () => response });
+      component.personTypeControl.setValue(LegalFormId.ENTITY);
+      expect(component.dataSource.filteredData).toEqual([]);
+      expect(component.unclassifiedCount()).toBe(1);
+      response.next({ id: 53, legalForm: { id: LegalFormId.ENTITY } });
+      expect(component.dataSource.filteredData.map((item) => item.id)).toEqual([35]);
+      expect(component.unclassifiedCount()).toBe(0);
+    });
+
+    it('resets the type filter with the other filters and never sends it to the inbox API', fakeAsync(() => {
+      createComponent();
+      component.personTypeControl.setValue(LegalFormId.ENTITY);
+      component.makerCheckerSearchForm.patchValue({ entityName: 'CLIENT' });
+      tick(250);
+      expect(getMakerCheckerData.mock.calls.at(-1)[0]).toEqual(
+        expect.objectContaining({ entityName: 'CLIENT', clientId: undefined })
+      );
+      expect(Object.keys(getMakerCheckerData.mock.calls.at(-1)[0]).sort()).toEqual([
+        'actionName',
+        'clientId',
+        'entityName',
+        'makerDateTimeFrom',
+        'makerDateTimeTo',
+        'makerId',
+        'resourceId'
+      ]);
+      component.resetFilters();
+      expect(component.personTypeControl.value).toBe('');
+      expect(component.makerCheckerSearchForm.value.entityName).toBeNull();
+      expect(component.dataSource.filteredData).toHaveLength(1);
+    }));
+
+    it('locks the type filter during a decision and never makes the type an approval condition', () => {
+      createComponent(undefined, undefined, { rows: [mixedRows[3]], clientLookup: mixedLookup });
+      const closed = new Subject<unknown>();
+      openDialog.mockReturnValueOnce({ afterClosed: () => closed });
+      getCheckerInboxDetail.mockReturnValueOnce(of({ ...mixedRows[3], commandAsJson: '{}' }));
+      component.openDetail(mixedRows[3]);
+      expect(component.detailEligible()).toBe(true);
+      component.decideDetail('approve');
+      expect(component.personTypeControl.disabled).toBe(true);
+      closed.next({ confirm: true });
+      expect(component.personTypeControl.enabled).toBe(true);
+      expect(executeMakerCheckerAction).toHaveBeenCalledWith(33, 'approve');
+    });
+
+    it('renders Mexican Spanish labels and keeps the technical entity filter distinct', () => {
+      createComponent(undefined, undefined, { rows: mixedRows, clientLookup: mixedLookup });
+      useLocale('es-MX');
+      expect(rowTypes()).toEqual([
+        'Persona Física',
+        'Persona Moral',
+        'Desconocido',
+        'No disponible',
+        'No aplica',
+        'Desconocido'
+      ]);
+      const labels = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll('.filter-controls mat-label')
+      ).map((label) => label.textContent.trim());
+      expect(labels).toContain('Entidad');
+      expect(labels).toContain('Tipo de persona');
+      expect(labels).not.toContain('Persona Moral');
+    });
   });
 });

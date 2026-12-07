@@ -58,12 +58,22 @@
           </mat-select>
         </mat-form-field>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
-          <mat-label>{{ 'labels.inputs.Entity' | translate }}</mat-label>
+          <mat-label>{{ 'checkerInbox.review.entityType' | translate }}</mat-label>
           <mat-select formControlName="entityName">
             <mat-option [value]="''">{{ 'checkerInbox.review.all' | translate }}</mat-option>
             @for (entity of makerCheckerTemplate.entityNames || []; track entity) {
               <mat-option [value]="entity">{{ entity }}</mat-option>
             }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="person-type-filter">
+          <mat-label>{{ 'checkerInbox.review.personType' | translate }}</mat-label>
+          <mat-select [formControl]="personTypeControl">
+            <mat-option [value]="''">{{ 'checkerInbox.review.all' | translate }}</mat-option>
+            <mat-option [value]="LegalFormId.PERSON">{{
+              'checkerInbox.review.personIndividual' | translate
+            }}</mat-option>
+            <mat-option [value]="LegalFormId.ENTITY">{{ 'labels.inputs.Legal Entity' | translate }}</mat-option>
           </mat-select>
         </mat-form-field>
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -182,6 +192,9 @@
         }
       </div>
     }
+    @if (personTypeControl.value && !loading && !searchError && unclassifiedCount(); as hidden) {
+      <p class="notice">{{ 'checkerInbox.review.personFilterIncomplete' | translate: { count: hidden } }}</p>
+    }
     @if (loading) {
       <div class="notice" role="status">{{ 'checkerInbox.status.loading' | translate }}</div>
     } @else if (searchError) {
@@ -248,11 +261,21 @@
               >
                 {{ resourceTitle(row) }}
               </button>
-              <span class="metadata">{{
-                row.clientName && (row.loanAccountNo || row.savingsAccountNo)
-                  ? row.clientName
-                  : ('labels.inputs.Resource ID' | translate) + ': ' + (row.resourceId ?? '—')
-              }}</span>
+              <div class="resource-meta">
+                <span class="metadata">{{
+                  row.clientName && (row.loanAccountNo || row.savingsAccountNo)
+                    ? row.clientName
+                    : ('labels.inputs.Resource ID' | translate) + ': ' + (row.resourceId ?? '—')
+                }}</span>
+                <span class="person-type"
+                  ><span class="visually-hidden">{{ 'checkerInbox.review.personType' | translate }}: </span
+                  >{{
+                    isRequestedPersonType(row)
+                      ? (personKeys.requestedValue | translate: { type: (personTypeLabel(row) | translate) })
+                      : (personTypeLabel(row) | translate)
+                  }}</span
+                >
+              </div>
             </td>
           </ng-container>
           <ng-container matColumnDef="user">
@@ -282,7 +305,7 @@
         <mat-icon>inbox</mat-icon>
         <p>
           {{
-            (noSearchedData || customerControl.value
+            (noSearchedData || customerControl.value || personTypeControl.value
               ? 'labels.text.No checker inbox data available for this search'
               : 'labels.text.No checker inbox data available for this account'
             ) | translate
@@ -294,8 +317,10 @@
       <span>{{
         (loading || searchError || makerCheckerSearchForm.invalid
           ? 'checkerInbox.review.unavailable'
-          : 'checkerInbox.review.pending'
-        ) | translate: { count: dataSource.filteredData.length }
+          : personTypeControl.value
+            ? personKeys.filterCount
+            : 'checkerInbox.review.pending'
+        ) | translate: { count: dataSource.filteredData.length, total: dataSource.data.length }
       }}</span>
       <button mat-button [matMenuTriggerFor]="orderMenu" [disabled]="busy">
         {{ (newestFirst ? 'checkerInbox.review.newest' : 'checkerInbox.review.oldest') | translate
@@ -352,6 +377,14 @@
             >
           </div>
         </section>
+        <dl class="changes-list person-type-list">
+          @for (entry of detailPersonTypes(); track entry.label) {
+            <div>
+              <dt>{{ entry.label | translate }}</dt>
+              <dd>{{ entry.value | translate }}</dd>
+            </div>
+          }
+        </dl>
         @if (!canAction(detail)) {
           <p class="notice">
             {{ (ownRequest(detail) ? 'checkerInbox.review.ownRequest' : 'checkerInbox.review.ineligible') | translate }}

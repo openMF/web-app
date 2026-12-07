@@ -127,7 +127,17 @@
       "confirmDelete": "대기 중인 요청 {{count}}개 삭제: {{ids}}. 삭제는 대기 중인 감사 항목을 제거하며 거절과 다릅니다. 동등한 감사 정보가 보존되지 않을 수 있습니다",
       "dateFormat": "날짜 형식",
       "locale": "로캘",
-      "noLongerPending": "이 요청은 더 이상 대기 중이 아닙니다. 받은 편지함을 새로 고치세요."
+      "noLongerPending": "이 요청은 더 이상 대기 중이 아닙니다. 받은 편지함을 새로 고치세요.",
+      "entityType": "엔터티",
+      "personType": "개인·법인 구분",
+      "personIndividual": "개인",
+      "personNotApplicable": "해당 없음",
+      "personLoading": "확인 중…",
+      "personCurrent": "현재 개인·법인 구분",
+      "personRequested": "요청된 개인·법인 구분",
+      "personRequestedValue": "요청됨: {{type}}",
+      "personFilterIncomplete": "이 필터가 개인·법인 구분이 확인되지 않은 고객 요청 {{count}}건을 숨기고 있습니다.",
+      "personFilterCount": "대기 중 {{total}}건 중 {{count}}건 표시"
     }
   },
   "cashInventory": {
