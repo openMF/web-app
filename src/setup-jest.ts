@@ -17,23 +17,22 @@ Object.defineProperty(window, 'getComputedStyle', {
   })
 });
 
-// Mock localStorage
-const localStorageMock = {
+// Mock localStorage and sessionStorage, each with its own mocks so a test can tell them apart.
+const createStorageMock = () => ({
   getItem: jest.fn(),
   setItem: jest.fn(),
   removeItem: jest.fn(),
   clear: jest.fn(),
   length: 0,
   key: jest.fn()
-};
-
-Object.defineProperty(window, 'localStorage', {
-  value: localStorageMock
 });
 
-// Mock sessionStorage
+Object.defineProperty(window, 'localStorage', {
+  value: createStorageMock()
+});
+
 Object.defineProperty(window, 'sessionStorage', {
-  value: localStorageMock
+  value: createStorageMock()
 });
 
 // Mock matchMedia

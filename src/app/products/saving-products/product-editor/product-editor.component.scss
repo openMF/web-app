@@ -35,6 +35,41 @@ section {
   width: 100%;
 }
 
+.fee-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  align-self: start;
+  min-height: 3.5rem;
+}
+
+.fee-messages {
+  grid-column: 1 / -1;
+
+  &:empty {
+    display: none;
+  }
+}
+
+.fee-alert {
+  color: var(--mat-sys-error, var(--mat-form-field-error-text-color));
+}
+
+.financial-summary.fee-settings {
+  row-gap: 0.5rem;
+}
+
+.fee-form {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 1rem;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
 .editor-actions {
   display: flex;
   flex-wrap: wrap;

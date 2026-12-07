@@ -6,9 +6,9 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { HttpHeaders, HttpRequest, HttpResponse } from '@angular/common/http';
+import { HttpContext, HttpHeaders, HttpRequest, HttpResponse } from '@angular/common/http';
 import { Observable, of, Subject, throwError } from 'rxjs';
-import { CacheInterceptor } from './cache.interceptor';
+import { BYPASS_HTTP_CACHE, CacheInterceptor } from './cache.interceptor';
 import { HttpCacheService } from './http-cache.service';
 import { environment } from '../../../environments/environment';
 
@@ -71,6 +71,25 @@ describe('CacheInterceptor', () => {
       expect(event).toBe(response);
       expect(nextHandler.handle).toHaveBeenCalledWith(request);
       expect(httpCacheService.getCacheData(request.urlWithParams)?.body).toEqual([{ id: 10 }]);
+      environment.httpCacheEnabled = prevCacheSetting;
+      done();
+    });
+  });
+
+  it('neither reads nor stores the cache for a request marked to bypass it', (done) => {
+    const context = new HttpContext().set(BYPASS_HTTP_CACHE, true);
+    const request = new HttpRequest('GET', '/api/v1/charges', { context, responseType: 'text' });
+    const stale = new HttpResponse({ body: '[]', status: 200 });
+    const fresh = new HttpResponse({ body: '[{"id":77}]', status: 200 });
+    httpCacheService.setCacheData(request.urlWithParams, stale);
+    nextHandler.handle.mockReturnValue(of(fresh));
+    const prevCacheSetting = environment.httpCacheEnabled;
+    environment.httpCacheEnabled = true;
+
+    interceptor.intercept(request, nextHandler as any).subscribe((event) => {
+      expect(event).toBe(fresh);
+      expect(nextHandler.handle).toHaveBeenCalledWith(request);
+      expect(httpCacheService.getCacheData(request.urlWithParams)).toBe(stale);
       environment.httpCacheEnabled = prevCacheSetting;
       done();
     });

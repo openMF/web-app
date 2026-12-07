@@ -129,10 +129,15 @@ describe('cash transfer HTTP and recovery contract', () => {
   let service: CashTransferService;
   let http: HttpTestingController;
   beforeEach(() => {
-    const storage = new Map<string, string>();
-    (sessionStorage.getItem as jest.Mock).mockImplementation((key: string) => storage.get(key) ?? null);
-    (sessionStorage.setItem as jest.Mock).mockImplementation((key: string, value: string) => storage.set(key, value));
-    (sessionStorage.removeItem as jest.Mock).mockImplementation((key: string) => storage.delete(key));
+    [
+      sessionStorage,
+      localStorage
+    ].forEach((store) => {
+      const storage = new Map<string, string>();
+      (store.getItem as jest.Mock).mockImplementation((key: string) => storage.get(key) ?? null);
+      (store.setItem as jest.Mock).mockImplementation((key: string, value: string) => storage.set(key, value));
+      (store.removeItem as jest.Mock).mockImplementation((key: string) => storage.delete(key));
+    });
     sessionStorage.clear();
     TestBed.configureTestingModule({ providers: [
         provideHttpClient(),

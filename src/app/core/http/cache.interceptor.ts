@@ -8,7 +8,14 @@
 
 /** Angular Imports */
 import { Injectable } from '@angular/core';
-import { HttpEvent, HttpInterceptor, HttpHandler, HttpRequest, HttpResponse } from '@angular/common/http';
+import {
+  HttpContextToken,
+  HttpEvent,
+  HttpInterceptor,
+  HttpHandler,
+  HttpRequest,
+  HttpResponse
+} from '@angular/common/http';
 
 /** rxjs Imports */
 import { Observable, of } from 'rxjs';
@@ -17,6 +24,9 @@ import { tap } from 'rxjs/operators';
 /** Custom Services */
 import { HttpCacheService } from './http-cache.service';
 import { environment } from '../../../environments/environment';
+
+/** Marks a GET whose response must be read fresh and never stored, e.g. a catalog re-read after a write. */
+export const BYPASS_HTTP_CACHE = new HttpContextToken<boolean>(() => false);
 
 /**
  * Caches HTTP requests.
@@ -43,7 +53,7 @@ export class CacheInterceptor implements HttpInterceptor {
   }
 
   intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
-    if (request.method !== 'GET') {
+    if (request.method !== 'GET' || request.context.get(BYPASS_HTTP_CACHE)) {
       return next.handle(request);
     }
 
