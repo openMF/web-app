@@ -11868,5 +11868,11 @@
     "empty": "Nav reģistrācijas informācijas",
     "pages": "Klientu uzņemšanas panelis",
     "utc": "UTC"
+  },
+  "recordListing": {
+    "loadingMore": "Ielādē papildu aizdevumus…",
+    "incomplete": "Dažus aizdevumus neizdevās ielādēt. Rezultāti ir nepilnīgi.",
+    "exporting": "Notiek eksportēšana…",
+    "exportFailed": "Aizdevumus neizdevās eksportēt. Mēģiniet vēlreiz."
   }
 }

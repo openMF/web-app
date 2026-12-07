@@ -11856,5 +11856,11 @@
     "empty": "Qeydiyyat məlumatı yoxdur",
     "pages": "Qeydiyyat lövhəsi",
     "utc": "UTC"
+  },
+  "recordListing": {
+    "loadingMore": "Daha çox kredit yüklənir…",
+    "incomplete": "Bəzi kreditlər yüklənmədi. Nəticələr natamamdır.",
+    "exporting": "İxrac edilir…",
+    "exportFailed": "Kreditlər ixrac edilmədi. Yenidən cəhd edin."
   }
 }

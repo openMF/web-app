@@ -11716,5 +11716,11 @@
     "empty": "No hay información de enrolamiento",
     "pages": "Panel de incorporación",
     "utc": "UTC"
+  },
+  "recordListing": {
+    "loadingMore": "Cargando más créditos…",
+    "incomplete": "No se pudieron cargar algunos créditos. Los resultados están incompletos.",
+    "exporting": "Exportando…",
+    "exportFailed": "No se pudieron exportar los créditos. Vuelve a intentarlo."
   }
 }

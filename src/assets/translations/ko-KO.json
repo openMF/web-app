@@ -11868,5 +11868,11 @@
     "empty": "등록 정보가 없습니다",
     "pages": "온보딩 보드",
     "utc": "UTC"
+  },
+  "recordListing": {
+    "loadingMore": "추가 대출 불러오는 중…",
+    "incomplete": "일부 대출을 불러오지 못했습니다. 결과가 완전하지 않습니다.",
+    "exporting": "내보내는 중…",
+    "exportFailed": "대출을 내보내지 못했습니다. 다시 시도하세요."
   }
 }

@@ -12001,5 +12001,11 @@
     "empty": "No Enrollment Information",
     "pages": "Onboarding Board",
     "utc": "UTC"
+  },
+  "recordListing": {
+    "loadingMore": "Loading additional loans…",
+    "incomplete": "Some loans could not be loaded. Results are incomplete.",
+    "exporting": "Exporting…",
+    "exportFailed": "Loans could not be exported. Try again."
   }
 }
