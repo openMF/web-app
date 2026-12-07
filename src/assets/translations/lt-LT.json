@@ -11858,5 +11858,11 @@
     "empty": "Registracijos informacijos nėra",
     "pages": "Klientų įtraukimo lenta",
     "utc": "UTC"
+  },
+  "recordListing": {
+    "loadingMore": "Įkeliama daugiau paskolų…",
+    "incomplete": "Kai kurių paskolų nepavyko įkelti. Rezultatai neišsamūs.",
+    "exporting": "Eksportuojama…",
+    "exportFailed": "Nepavyko eksportuoti paskolų. Bandykite dar kartą."
   }
 }

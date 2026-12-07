@@ -11858,5 +11858,11 @@
     "empty": "Hakuna taarifa za usajili",
     "pages": "Bodi ya uandikishaji",
     "utc": "UTC"
+  },
+  "recordListing": {
+    "loadingMore": "Inapakia mikopo zaidi…",
+    "incomplete": "Baadhi ya mikopo haikuweza kupakiwa. Matokeo hayajakamilika.",
+    "exporting": "Inahamisha…",
+    "exportFailed": "Mikopo haikuweza kuhamishwa. Jaribu tena."
   }
 }

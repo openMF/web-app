@@ -88,6 +88,11 @@
 
   @if (isLoading) {
     <mifosx-page-loader [message]="'labels.inputs.Loading clients' | translate"></mifosx-page-loader>
+  } @else if (loadError) {
+    <div class="empty-state" role="alert">
+      {{ 'labels.text.Failed to load' | translate }}
+      <button mat-button type="button" (click)="retryClients()">{{ 'labels.buttons.Retry' | translate }}</button>
+    </div>
   }
 
   <!-- ── List ───────────────────────────────────────────────── -->

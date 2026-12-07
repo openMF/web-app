@@ -11858,5 +11858,11 @@
     "empty": "Aucune information d’inscription",
     "pages": "Tableau d’intégration",
     "utc": "UTC"
+  },
+  "recordListing": {
+    "loadingMore": "Chargement de prêts supplémentaires…",
+    "incomplete": "Certains prêts n’ont pas pu être chargés. Les résultats sont incomplets.",
+    "exporting": "Exportation en cours…",
+    "exportFailed": "Impossible d’exporter les prêts. Réessayez."
   }
 }

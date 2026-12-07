@@ -11860,5 +11860,11 @@
     "empty": "Nejsou k dispozici žádné informace o registraci",
     "pages": "Přehled onboardingu",
     "utc": "UTC"
+  },
+  "recordListing": {
+    "loadingMore": "Načítají se další úvěry…",
+    "incomplete": "Některé úvěry se nenačetly. Výsledky jsou neúplné.",
+    "exporting": "Probíhá export…",
+    "exportFailed": "Úvěry se nepodařilo exportovat. Zkuste to znovu."
   }
 }

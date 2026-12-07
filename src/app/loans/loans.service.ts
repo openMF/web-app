@@ -68,17 +68,17 @@ export class LoansService {
   /**
    * Retrieves a single page of loans for the loans list screen.
    *
-   * The Fineract `/loans` endpoint on this deployment does not honor server-side
-   * text search or the (removed) `sqlSearch` status filter, so the component loads
-   * the full set (search / status-filter / sort / paging all run on the client) —
-   * but it does so progressively, page by page, so the first rows render quickly
-   * instead of blocking on the whole dataset. See `LoansComponent`.
+   * Use a unique order for stable offsets across pages.
    * @param {number} offset Row offset.
    * @param {number} limit Page size.
    * @returns {Observable<any>} A Fineract page (`{ pageItems, totalFilteredRecords }`).
    */
   getLoansPage(offset: number, limit: number): Observable<any> {
-    const httpParams = new HttpParams().set('offset', offset.toString()).set('limit', limit.toString());
+    const httpParams = new HttpParams()
+      .set('offset', offset.toString())
+      .set('limit', limit.toString())
+      .set('orderBy', 'id')
+      .set('sortOrder', 'ASC');
     return this.http.get('/loans', { params: httpParams });
   }
 
@@ -494,18 +494,27 @@ export class LoansService {
   /**
    * Reads one page of rows from a loan datatable via the advanced query API.
    *
-   * The loans list uses this to show custom-table columns: one paged request per
-   * table covers every loan, instead of a `/datatables/{name}/{loanId}` call per row.
-   * Dates are requested in ISO format so parsing is independent of the UI locale.
+   * Scope reads to a batch of authorized loan IDs. ISO dates keep parsing independent
+   * of the UI locale.
    * @param {string} datatableName Registered datatable name.
    * @param {string[]} resultColumns Columns to fetch (must include the `loan_id` FK).
    * @param {number} page Zero-based page number.
    * @param {number} size Page size.
-   * @returns {Observable<any>} A Spring page (`{ content, last, ... }`).
+   * @param {number[]} loanIds IDs returned by the loan listing.
+   * @returns {Observable<any>} A Spring page (`{ content, total }`).
    */
-  queryLoanDatatableRows(datatableName: string, resultColumns: string[], page: number, size: number): Observable<any> {
-    return this.http.post(`/datatables/${datatableName}/query`, {
-      request: { resultColumns },
+  queryLoanDatatableRows(
+    datatableName: string,
+    resultColumns: string[],
+    page: number,
+    size: number,
+    loanIds: number[]
+  ): Observable<any> {
+    return this.http.post(`/datatables/${encodeURIComponent(datatableName)}/query`, {
+      request: {
+        resultColumns,
+        columnFilters: [{ column: 'loan_id', filters: [{ operator: 'IN', values: loanIds.map(String) }] }]
+      },
       page,
       size,
       dateFormat: 'yyyy-MM-dd',

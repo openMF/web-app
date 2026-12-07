@@ -11860,5 +11860,11 @@
     "empty": "Keine Registrierungsinformationen verfügbar",
     "pages": "Onboarding-Übersicht",
     "utc": "UTC"
+  },
+  "recordListing": {
+    "loadingMore": "Weitere Kredite werden geladen…",
+    "incomplete": "Einige Kredite konnten nicht geladen werden. Die Ergebnisse sind unvollständig.",
+    "exporting": "Export läuft…",
+    "exportFailed": "Kredite konnten nicht exportiert werden. Versuchen Sie es erneut."
   }
 }

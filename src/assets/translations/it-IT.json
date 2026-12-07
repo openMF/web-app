@@ -11858,5 +11858,11 @@
     "empty": "Nessuna informazione di registrazione",
     "pages": "Pannello di onboarding",
     "utc": "UTC"
+  },
+  "recordListing": {
+    "loadingMore": "Caricamento di altri prestiti…",
+    "incomplete": "Alcuni prestiti non sono stati caricati. I risultati sono incompleti.",
+    "exporting": "Esportazione in corso…",
+    "exportFailed": "Impossibile esportare i prestiti. Riprova."
   }
 }

@@ -475,7 +475,8 @@ export class ClientsService {
           {
             direction: sortDirection,
             property: sortAttribute
-          }
+          },
+          ...(sortAttribute === 'id' ? [] : [{ direction: 'asc', property: 'id' }])
         ]
       };
     }

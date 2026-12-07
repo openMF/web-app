@@ -11858,5 +11858,11 @@
     "empty": "Sem informação de inscrição",
     "pages": "Painel de integração",
     "utc": "UTC"
+  },
+  "recordListing": {
+    "loadingMore": "A carregar mais empréstimos…",
+    "incomplete": "Não foi possível carregar alguns empréstimos. Os resultados estão incompletos.",
+    "exporting": "A exportar…",
+    "exportFailed": "Não foi possível exportar os empréstimos. Tente novamente."
   }
 }
