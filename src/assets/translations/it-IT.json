@@ -1594,7 +1594,7 @@
       }
     },
     "breadcrumbs": {
-      "Home": "Casa"
+      "Home": "Home"
     },
     "buttons": {
       "Add sub-account": "Aggiungi sottoconto",
@@ -5155,7 +5155,7 @@
       "Block Account": "Blocca conto",
       "Block Deposit": "Deposito in blocco",
       "Block Withdrawal": "Blocca il ritiro",
-      "Breadcrumbs": "Briciole di pane",
+      "Breadcrumbs": "Percorso di navigazione",
       "Buy Down Fee": "Commissione di acquisto",
       "Buy Down Fee Adjustment": "Adeguamento della commissione di acquisto",
       "Calculate Interest": "Calcola gli interessi",

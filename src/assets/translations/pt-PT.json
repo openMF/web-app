@@ -1594,7 +1594,7 @@
       }
     },
     "breadcrumbs": {
-      "Home": "Lar"
+      "Home": "Início"
     },
     "buttons": {
       "Add sub-account": "Adicionar subconta",
@@ -5156,7 +5156,7 @@
       "Block Account": "Bloquear conta",
       "Block Deposit": "Bloquear Depósito",
       "Block Withdrawal": "Retirada de bloco",
-      "Breadcrumbs": "Migalhas de pão",
+      "Breadcrumbs": "Trilho de navegação",
       "Buy Down Fee": "Taxa de compra inicial",
       "Buy Down Fee Adjustment": "Ajuste de taxa de compra para baixo",
       "Calculate Interest": "Calcular juros",
