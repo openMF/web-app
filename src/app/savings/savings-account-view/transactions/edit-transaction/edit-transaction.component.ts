@@ -136,18 +136,14 @@ export class EditTransactionComponent implements OnInit {
    */
   addPaymentDetails() {
     this.showPaymentDetails = !this.showPaymentDetails;
+    // Turning the toggle off only hides the fields, so the saved payment details are not lost.
+    // addControl does nothing if the field is already there.
     if (this.showPaymentDetails) {
       this.editTransactionForm.addControl('accountNumber', new FormControl(''));
       this.editTransactionForm.addControl('checkNumber', new FormControl(''));
       this.editTransactionForm.addControl('routingCode', new FormControl(''));
       this.editTransactionForm.addControl('receiptNumber', new FormControl(''));
       this.editTransactionForm.addControl('bankNumber', new FormControl(''));
-    } else {
-      this.editTransactionForm.removeControl('accountNumber');
-      this.editTransactionForm.removeControl('checkNumber');
-      this.editTransactionForm.removeControl('routingCode');
-      this.editTransactionForm.removeControl('receiptNumber');
-      this.editTransactionForm.removeControl('bankNumber');
     }
   }
 

@@ -56,11 +56,14 @@ export class SavingsTransactionGeneralTabComponent {
   }
 
   /**
-   * Fineract can only edit a deposit or withdrawal that is not reversed and not part of a transfer.
+   * Fineract can only edit a deposit or withdrawal that is not reversed and not part of a transfer,
+   * and only when the savings account is active.
    */
   allowEdit(): boolean {
     const transactionType = this.transactionData.transactionType;
+    const savingsAccountData = this.route.parent.snapshot.data['savingsAccountData'];
     return (
+      !!savingsAccountData?.status?.active &&
       !this.transactionData.reversed &&
       !this.transactionData.transfer &&
       !!(transactionType.deposit || transactionType.withdrawal)

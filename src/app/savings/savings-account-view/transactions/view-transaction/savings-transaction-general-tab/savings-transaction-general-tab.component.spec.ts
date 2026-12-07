@@ -17,7 +17,7 @@ import { SavingsTransactionGeneralTabComponent } from './savings-transaction-gen
 
 describe('SavingsTransactionGeneralTabComponent', () => {
   /** Opens the general tab for the given savings transaction. */
-  const createComponent = (transaction: any) => {
+  const createComponent = (transaction: any, savingsAccountData: any = { status: { active: true } }) => {
     TestBed.configureTestingModule({
       providers: [
         { provide: SavingsService, useValue: {} },
@@ -29,7 +29,7 @@ describe('SavingsTransactionGeneralTabComponent', () => {
           provide: ActivatedRoute,
           useValue: {
             data: of({ savingsAccountTransaction: transaction }),
-            parent: { snapshot: { params: { savingAccountId: '214' } } }
+            parent: { snapshot: { params: { savingAccountId: '214' }, data: { savingsAccountData } } }
           }
         }
       ]
@@ -56,5 +56,11 @@ describe('SavingsTransactionGeneralTabComponent', () => {
 
   it('does not allow editing an interest posting', () => {
     expect(createComponent({ reversed: false, transactionType: { interestPosting: true } }).allowEdit()).toBe(false);
+  });
+
+  it('does not allow editing when the savings account is closed', () => {
+    const deposit = { reversed: false, transactionType: { deposit: true } };
+    const closedAccount = { status: { active: false, closed: true } };
+    expect(createComponent(deposit, closedAccount).allowEdit()).toBe(false);
   });
 });
