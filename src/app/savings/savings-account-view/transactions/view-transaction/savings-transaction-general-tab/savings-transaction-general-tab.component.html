@@ -7,25 +7,16 @@
 -->
 
 <div class="container transaction-buttons m-b-20 align-end-center gap-2percent" align="end">
-  @if (
-    !(
-      transactionData.interestedPostedAsOn === false &&
-      (transactionData.transactionType.id === 17 || transactionData.transactionType.id === 3)
-    )
-  ) {
+  @if (allowEdit()) {
     <span>
-      <span *mifosxHasPermission="'ADJUSTTRANSACTION_SAVINGSACCOUNT'">
-        @if (
-          transactionData.transactionType.value === 'Transfer' ||
-          transactionData.reversed === 'true' ||
-          transactionData.transactionType.id === 3 ||
-          transactionData.transactionType.id === 17
-        ) {
-          <button mat-raised-button color="primary" [routerLink]="'edit'">
-            <fa-icon icon="edit" class="m-r-10"></fa-icon>{{ 'labels.buttons.Edit' | translate }}
-          </button>
-        }
-      </span>
+      <button
+        mat-raised-button
+        color="primary"
+        *mifosxHasPermission="'ADJUSTTRANSACTION_SAVINGSACCOUNT'"
+        [routerLink]="['../edit']"
+      >
+        <fa-icon icon="edit" class="m-r-10"></fa-icon>{{ 'labels.buttons.Edit' | translate }}
+      </button>
     </span>
   }
   @if (!transactionData.reversed && transactionData.transactionType.amountHold) {

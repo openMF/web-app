@@ -55,6 +55,18 @@ export class SavingsTransactionGeneralTabComponent {
     });
   }
 
+  /**
+   * Fineract can only edit a deposit or withdrawal that is not reversed and not part of a transfer.
+   */
+  allowEdit(): boolean {
+    const transactionType = this.transactionData.transactionType;
+    return (
+      !this.transactionData.reversed &&
+      !this.transactionData.transfer &&
+      !!(transactionType.deposit || transactionType.withdrawal)
+    );
+  }
+
   allowUndo(): boolean {
     if (this.transactionData.reversed && this.transactionData.transactionType.amountHold) {
       return false;

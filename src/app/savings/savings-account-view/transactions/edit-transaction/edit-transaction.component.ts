@@ -99,6 +99,19 @@ export class EditTransactionComponent implements OnInit {
       transactionAmount: this.transactionTemplateData.amount,
       paymentTypeId: this.transactionTemplateData.paymentDetailData?.paymentType?.id ?? ''
     });
+    // Show the saved payment details, so editing only the amount does not remove them.
+    const paymentDetail = this.transactionTemplateData.paymentDetailData;
+    const paymentFields = [
+      'accountNumber',
+      'checkNumber',
+      'routingCode',
+      'receiptNumber',
+      'bankNumber'
+    ];
+    if (paymentFields.some((field) => paymentDetail?.[field])) {
+      this.addPaymentDetails();
+      paymentFields.forEach((field) => this.editTransactionForm.get(field).setValue(paymentDetail[field] ?? ''));
+    }
   }
 
   /**
