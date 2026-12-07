@@ -81,7 +81,7 @@
 
           <mat-form-field class="flex-48">
             <mat-label>{{ 'labels.inputs.Office' | translate }}</mat-label>
-            <mat-select required formControlName="officeId" (selectionChange)="officeChanged($event.value)">
+            <mat-select required formControlName="officeId" (selectionChange)="onOfficeSelected($event.value)">
               @for (office of officesData; track office) {
                 <mat-option [value]="office.id">
                   {{ office.name }}

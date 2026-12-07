@@ -7,10 +7,11 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject, DestroyRef } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 
 /** Custom Services */
 import { UsersService } from '../users.service';
@@ -38,6 +39,7 @@ export class EditUserComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** User Data */
   userData: any;
@@ -47,6 +49,8 @@ export class EditUserComponent implements OnInit {
   staffData: any;
   /** Roles Data */
   rolesData: any;
+  /** Pending staff request, cancelled when another office is picked */
+  private staffRequest?: Subscription;
   /** Edit User form. */
   editUserForm: FormGroup;
 
@@ -115,14 +119,28 @@ export class EditUserComponent implements OnInit {
   }
 
   /**
+   * Clears the staff, which belongs to the previous office, and fetches the staff of the new one.
+   * @param officeId the selected office id
+   */
+  onOfficeSelected(officeId: number) {
+    this.editUserForm.get('staffId').setValue(null);
+    this.officeChanged(officeId);
+  }
+
+  /**
    * Fetches the staff for the selected office
    * @param officeId the selected office id
    */
   officeChanged(officeId: number) {
     this.staffData = [];
-    this.usersService.getStaff(officeId).subscribe((staff: any) => {
-      this.staffData = staff;
-    });
+    this.staffRequest?.unsubscribe();
+    this.staffRequest = this.usersService
+      .getStaff(officeId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((staff: any) => {
+        this.staffData = staff;
+        this.changeDetectorRef.markForCheck();
+      });
   }
 
   /**
