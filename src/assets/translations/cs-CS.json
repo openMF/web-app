@@ -127,7 +127,17 @@
       "confirmDelete": "Odstranit čekající žádosti ({{count}}): {{ids}}. Odstranění smaže čekající záznam auditu a liší se od zamítnutí. Odpovídající auditní informace nemusí být zachovány",
       "dateFormat": "Formát data",
       "locale": "Národní prostředí",
-      "noLongerPending": "Tato žádost již nečeká. Obnovte schránku."
+      "noLongerPending": "Tato žádost již nečeká. Obnovte schránku.",
+      "entityType": "Entita",
+      "personType": "Typ osoby",
+      "personIndividual": "Fyzická osoba",
+      "personNotApplicable": "Neuplatňuje se",
+      "personLoading": "Ověřuje se…",
+      "personCurrent": "Aktuální typ osoby",
+      "personRequested": "Požadovaný typ osoby",
+      "personRequestedValue": "Požadováno: {{type}}",
+      "personFilterIncomplete": "Tento filtr skrývá {{count}} požadavků klientů bez potvrzeného typu osoby.",
+      "personFilterCount": "Zobrazeno {{count}} z {{total}} čekajících"
     }
   },
   "cashInventory": {

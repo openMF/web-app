@@ -8,11 +8,29 @@
 
 import { test as base, expect, Page } from '@playwright/test';
 import { mkdir } from 'node:fs/promises';
-const test = base.extend<{ checkerPermissions: string[] }>({ checkerPermissions: [
+const test = base.extend<{ checkerPermissions: string[]; checkerLanguage: string }>({
+  checkerPermissions: [
     ['ALL_FUNCTIONS'],
     { option: true }
-  ] });
+  ],
+  checkerLanguage: [
+    'en',
+    { option: true }
+  ]
+});
 let rows: any[];
+/** Synthetic `legalForm` of each client, as `GET /clients/{id}?fields=id,legalForm` returns it. */
+const legalForms: Record<number, { id: number; code: string; value: string } | null> = {
+  52: { id: 1, code: 'legalFormType.person', value: 'Person' },
+  53: { id: 2, code: 'legalFormType.entity', value: 'Entity' },
+  54: { id: 1, code: 'legalFormType.person', value: 'Person' },
+  55: null,
+  57: { id: 1, code: 'legalFormType.person', value: 'Person' },
+  58: { id: 2, code: 'legalFormType.entity', value: 'Entity' }
+};
+/** commandAsJson of specific requests; the others keep the generic synthetic payloads. */
+let payloads: Record<number, string>;
+let clientReads: URL[];
 let unexpectedWrites: string[];
 let listFailure: boolean;
 let busyWrite: Promise<void> | undefined;
@@ -20,10 +38,12 @@ let writes: { id: number; command: string }[];
 let reads: URL[];
 let partial = false;
 const evidence = '../WEB-1472-evidence';
-test.beforeEach(async ({ page, checkerPermissions }) => {
+test.beforeEach(async ({ page, checkerPermissions, checkerLanguage }) => {
   partial = false;
   writes = [];
   reads = [];
+  payloads = {};
+  clientReads = [];
   unexpectedWrites = [];
   listFailure = false;
   busyWrite = undefined;
@@ -55,25 +75,48 @@ test.beforeEach(async ({ page, checkerPermissions }) => {
     madeOnDate: 1795000000 - i * 3600,
     processingResult: 'awaiting.approval'
   }));
-  await page.addInitScript((permissions) => {
-    sessionStorage.setItem(
-      'mifosXCredentials',
-      JSON.stringify({
-        authenticated: true,
-        base64EncodedAuthenticationKey: 'synthetic-key',
-        permissions,
-        roles: [],
-        userId: 1472,
-        username: 'reviewer',
-        officeId: 1,
-        officeName: 'Synthetic Central',
-        shouldRenewPassword: false
-      })
-    );
-    localStorage.setItem('mifosXServerURL', location.origin);
-    localStorage.setItem('mifosXLanguage', JSON.stringify({ name: 'English', code: 'en' }));
-    localStorage.setItem('mifosXServerDate', '2026-11-18');
-  }, checkerPermissions);
+  await page.addInitScript(
+    ([
+      permissions,
+      language
+    ]) => {
+      sessionStorage.setItem(
+        'mifosXCredentials',
+        JSON.stringify({
+          authenticated: true,
+          base64EncodedAuthenticationKey: 'synthetic-key',
+          permissions,
+          roles: [],
+          userId: 1472,
+          username: 'reviewer',
+          officeId: 1,
+          officeName: 'Synthetic Central',
+          shouldRenewPassword: false
+        })
+      );
+      localStorage.setItem('mifosXServerURL', location.origin);
+      localStorage.setItem(
+        'mifosXLanguage',
+        JSON.stringify({ name: language === 'es' ? 'Español' : 'English', code: language })
+      );
+      localStorage.setItem('mifosXServerDate', '2026-11-18');
+      // Global error alerts are snackbars that dismiss themselves, so record each one as it opens.
+      (window as any).checkerAlerts = [];
+      new MutationObserver((mutations) =>
+        mutations.forEach((mutation) =>
+          mutation.addedNodes.forEach((node) => {
+            const alert = 'mat-snack-bar-container, simple-snack-bar';
+            if (node instanceof Element && (node.matches(alert) || node.querySelector(alert)))
+              (window as any).checkerAlerts.push(node.textContent);
+          })
+        )
+      ).observe(document, { childList: true, subtree: true });
+    },
+    [
+      checkerPermissions,
+      checkerLanguage
+    ] as const
+  );
   await page.route('**/assets/env.js', (route) =>
     route.fulfill({ contentType: 'application/javascript', body: 'window.env = { productionModeEnableRBAC: true };' })
   );
@@ -133,7 +176,7 @@ test.beforeEach(async ({ page, checkerPermissions }) => {
       if (url.searchParams.has('makerId'))
         filtered = filtered.filter((r) => r.maker === (url.searchParams.get('makerId') === '1' ? 'juan' : 'laura'));
       if (url.searchParams.get('includeJson') === 'true') {
-        filtered = filtered.map((row) => ({ ...row, commandAsJson: '{"mobileNo":"55"}' }));
+        filtered = filtered.map((row) => ({ ...row, commandAsJson: payloads[row.id] ?? '{"mobileNo":"55"}' }));
       }
       return route.fulfill({ json: filtered });
     }
@@ -143,18 +186,39 @@ test.beforeEach(async ({ page, checkerPermissions }) => {
       return route.fulfill({
         json: {
           ...row,
-          commandAsJson: JSON.stringify(
-            row?.id === 2187
-              ? { mobileNo: '55 3318 0021', emailAddress: 'synthetic@example.test' }
-              : {
-                  nested: {
-                    access_token: 'never-display-secret',
-                    items: [{ password: 'never-display-password', amount: '90000.001' }]
+          commandAsJson:
+            payloads[row?.id] ??
+            JSON.stringify(
+              row?.id === 2187
+                ? { mobileNo: '55 3318 0021', emailAddress: 'synthetic@example.test' }
+                : {
+                    nested: {
+                      access_token: 'never-display-secret',
+                      items: [{ password: 'never-display-password', amount: '90000.001' }]
+                    }
                   }
-                }
-          )
+            )
         }
       });
+    }
+    const client = /\/clients\/(\d+)$/.exec(path);
+    if (client) {
+      clientReads.push(url);
+      const id = Number(client[1]);
+      // Fineract denies client reads without a client read permission; client 56 is outside the checker's office.
+      if (
+        id === 56 ||
+        !checkerPermissions.some((permission) => [
+            'ALL_FUNCTIONS',
+            'ALL_FUNCTIONS_READ',
+            'READ_CLIENT'
+          ].includes(permission))
+      )
+        return route.fulfill({
+          status: 403,
+          json: { errors: [{ userMessageGlobalisationCode: 'error.msg.not.authorized' }] }
+        });
+      return route.fulfill({ json: { id, legalForm: legalForms[id] } });
     }
     if (path.includes('/clients/search'))
       return route.fulfill({
@@ -168,9 +232,19 @@ test.beforeEach(async ({ page, checkerPermissions }) => {
     return route.fulfill({ json: data });
   });
 });
-async function open(page: Page) {
+async function open(page: Page, count = 7) {
   await page.goto('/#/checker-inbox-and-tasks/checker-inbox');
-  await expect(page.locator('mifosx-checker-inbox tbody tr')).toHaveCount(7, { timeout: 15000 });
+  await expect(page.locator('mifosx-checker-inbox tbody tr')).toHaveCount(count, { timeout: 15000 });
+}
+/** The type-of-person label of one request row, including its screen-reader prefix. */
+function personType(page: Page, id: number) {
+  return page
+    .locator('mifosx-checker-inbox tbody tr')
+    .filter({ has: page.locator('td.mat-column-id', { hasText: new RegExp(`^#${id}$`) }) })
+    .locator('.person-type');
+}
+async function alerts(page: Page): Promise<string[]> {
+  return page.evaluate(() => (window as any).checkerAlerts);
 }
 if (process.env.CHECKER_BASELINE) {
   test('before screenshot', async ({ page }) => {
@@ -453,6 +527,187 @@ if (!process.env.CHECKER_BASELINE) {
     await page.screenshot({ path: `${evidence}/after-dark.png`, fullPage: true });
   });
 
+  test('shows individual and legal entity types from each client legal form, read once per client', async ({
+    page
+  }) => {
+    await open(page);
+    await expect(personType(page, 2187)).toHaveText('Type of person: Individual');
+    await expect(personType(page, 2186)).toHaveText('Type of person: Legal Entity');
+    await expect(personType(page, 2181)).toHaveText('Type of person: Legal Entity');
+    const panel = page.locator('.detail-panel .person-type-list');
+    await page.getByRole('button', { name: 'Review request 2187', exact: true }).click();
+    await expect(panel).toHaveText(/Current type of person\s*Individual/);
+    await page.getByRole('button', { name: 'Review request 2186', exact: true }).click();
+    await expect(panel).toHaveText(/Current type of person\s*Legal Entity/);
+    await expect(panel).not.toContainText('Requested');
+    expect(clientReads.map((url) => Number(url.pathname.split('/').pop())).sort()).toEqual([
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58
+    ]);
+    expect(clientReads.every((url) => url.searchParams.get('fields') === 'id,legalForm')).toBe(true);
+    expect(writes).toHaveLength(0);
+  });
+
+  test('shows the submitted type of a pending client creation and unknown, denied and non-customer requests', async ({
+    page
+  }) => {
+    rows.unshift(
+      {
+        id: 2190,
+        actionName: 'CREATE',
+        entityName: 'CLIENT',
+        maker: 'juan',
+        madeOnDate: 1795003600,
+        processingResult: 'awaiting.approval'
+      },
+      {
+        id: 2189,
+        actionName: 'CREATE',
+        entityName: 'ACCOUNTINGRULE',
+        resourceId: 4,
+        maker: 'laura',
+        madeOnDate: 1795001800,
+        processingResult: 'awaiting.approval'
+      }
+    );
+    payloads[2190] = JSON.stringify({ fullname: 'Synthetic Holdings SA', legalFormId: 2, officeId: 1, locale: 'en' });
+    await open(page, 9);
+    await expect(personType(page, 2190)).toHaveText('Type of person: Requested: Legal Entity');
+    await expect(personType(page, 2189)).toHaveText('Type of person: Not applicable');
+    await expect(personType(page, 2184)).toHaveText('Type of person: Unknown');
+    await expect(personType(page, 2183)).toHaveText('Type of person: Unavailable');
+    await expect(page.locator('mifosx-checker-inbox table')).not.toContainText('Synthetic Holdings');
+    // The pending client has no client ID: one checker-scoped payload read, and no client read for it.
+    expect(
+      reads.filter(
+        (url) =>
+          url.searchParams.get('actionName') === 'CREATE' &&
+          url.searchParams.get('entityName') === 'CLIENT' &&
+          url.searchParams.get('includeJson') === 'true'
+      )
+    ).toHaveLength(1);
+    expect(clientReads).toHaveLength(7);
+    const panel = page.locator('.detail-panel .person-type-list');
+    await page.getByRole('button', { name: 'Review request 2190', exact: true }).click();
+    await expect(panel).toHaveText(/Requested type of person\s*Legal Entity/);
+    await expect(panel).not.toContainText('Current');
+    await page.getByRole('button', { name: 'Review request 2189', exact: true }).click();
+    await expect(panel).toHaveText(/Type of person\s*Not applicable/);
+    await page.getByRole('button', { name: 'Review request 2183', exact: true }).click();
+    await expect(panel).toHaveText(/Current type of person\s*Unavailable/);
+    expect(await alerts(page)).toEqual([]);
+    expect(writes).toHaveLength(0);
+  });
+
+  test('filters by type of person without a new query and resets alongside the technical entity filter', async ({
+    page
+  }) => {
+    await open(page);
+    await expect(personType(page, 2181)).toHaveText('Type of person: Legal Entity');
+    const queries = reads.length;
+    const typeFilter = page.getByRole('combobox', { name: 'Type of person', exact: true });
+    const requests = page.locator('mifosx-checker-inbox tbody tr');
+    await typeFilter.click();
+    await page.getByRole('option', { name: 'Individual', exact: true }).click();
+    await expect(requests).toHaveCount(3);
+    for (const id of [
+      2187,
+      2185,
+      2182
+    ]) await expect(page.getByRole('button', { name: `Review request ${id}`, exact: true })).toBeVisible();
+    await expect(page.locator('mifosx-checker-inbox')).toContainText(
+      '2 customer request(s) without a confirmed type of person are hidden by this filter.'
+    );
+    await expect(page.locator('.inbox-footer')).toContainText('3 of 7 pending shown');
+    await expect(page.locator('.queue-count')).toHaveText('7');
+    // Changing the type filter drops the selection and closes the details panel straight away, not only on Reset.
+    await page.getByRole('checkbox', { name: 'Select request 2187', exact: true }).check();
+    await page.getByRole('button', { name: 'Review request 2187', exact: true }).click();
+    await expect(page.locator('.selection-toolbar')).toContainText('1 selected');
+    await expect(page.locator('.detail-panel')).toContainText('Synthetic Rosario');
+    await typeFilter.click();
+    await page.getByRole('option', { name: 'Legal Entity', exact: true }).click();
+    await expect(page.locator('.selection-toolbar')).toHaveCount(0);
+    await expect(page.locator('.detail-panel')).toHaveCount(0);
+    await expect(requests).toHaveCount(2);
+    await page.getByRole('checkbox', { name: 'Select all eligible requests', exact: true }).check();
+    await expect(page.locator('.selection-toolbar')).toContainText('2 selected');
+    expect(reads).toHaveLength(queries);
+    await page.getByRole('button', { name: 'Reset', exact: true }).click();
+    await expect(requests).toHaveCount(7);
+    await expect(typeFilter).toHaveText('All');
+    await expect(page.locator('.selection-toolbar')).toHaveCount(0);
+    await page.getByRole('combobox', { name: 'Entity', exact: true }).click();
+    await page.getByRole('option', { name: 'LOAN', exact: true }).click();
+    await expect(requests).toHaveCount(2);
+    expect(reads.at(-1)!.searchParams.get('entityName')).toBe('LOAN');
+    expect(reads.flatMap((url) => [...url.searchParams.keys()]).filter((key) => /person|legal/i.test(key))).toEqual([]);
+    expect(writes).toHaveLength(0);
+  });
+
+  test('filters by keyboard and keeps the type readable in dark theme on a narrow screen', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 900 });
+    await open(page);
+    await page.getByRole('button', { name: 'Switch to dark theme', exact: true }).click();
+    const typeFilter = page.getByRole('combobox', { name: 'Type of person', exact: true });
+    await typeFilter.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(typeFilter).toHaveText('Legal Entity');
+    await expect(typeFilter).toBeFocused();
+    await expect(page.locator('mifosx-checker-inbox tbody tr')).toHaveCount(2);
+    const review = page.getByRole('button', { name: 'Review request 2186', exact: true });
+    await review.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('.detail-panel')).toBeFocused();
+    await expect(page.locator('.detail-panel .person-type-list')).toContainText('Legal Entity');
+    const label = personType(page, 2186);
+    const [
+      color,
+      background
+    ] = await label.evaluate((element) => {
+      let surface: Element | null = element;
+      while (surface && getComputedStyle(surface).backgroundColor === 'rgba(0, 0, 0, 0)')
+        surface = surface.parentElement;
+      return [
+        getComputedStyle(element).color,
+        surface ? getComputedStyle(surface).backgroundColor : ''
+      ];
+    });
+    expect(color).not.toBe(background);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  });
+
+  test.describe('Mexican Spanish', () => {
+    test.use({ checkerLanguage: 'es' });
+    test('labels the type of person and keeps the technical entity filter distinct', async ({ page }) => {
+      await open(page);
+      await expect(personType(page, 2187)).toHaveText('Tipo de persona: Persona Física');
+      await expect(personType(page, 2186)).toHaveText('Tipo de persona: Persona Moral');
+      await expect(personType(page, 2184)).toHaveText('Tipo de persona: Desconocido');
+      await expect(page.getByRole('combobox', { name: 'Entidad', exact: true })).toBeVisible();
+      await page.getByRole('combobox', { name: 'Tipo de persona', exact: true }).click();
+      await expect(page.getByRole('option')).toHaveText([
+        /\S/,
+        'Persona Física',
+        'Persona Moral'
+      ]);
+      await page.getByRole('option', { name: 'Persona Física', exact: true }).click();
+      await expect(page.locator('mifosx-checker-inbox tbody tr')).toHaveCount(3);
+      await page.getByRole('button', { name: /2187/ }).first().click();
+      await expect(page.locator('.detail-panel .person-type-list')).toHaveText(
+        /Tipo de persona actual\s*Persona Física/
+      );
+    });
+  });
+
   test.describe('restricted checker', () => {
     test.use({ checkerPermissions: [
         'READ_MAKERCHECKER',
@@ -466,6 +721,16 @@ if (!process.env.CHECKER_BASELINE) {
       await page.getByRole('button', { name: 'Confirm', exact: true }).click();
       await expect.poll(() => writes).toEqual([{ id: 2187, command: 'approve' }]);
       await expect(page.locator('mifosx-checker-inbox tbody tr')).toHaveCount(6);
+    });
+    test('shows the type as unavailable without client read access and still reviews the request', async ({ page }) => {
+      await open(page);
+      await expect(personType(page, 2187)).toHaveText('Type of person: Unavailable');
+      await page.getByRole('button', { name: 'Review request 2187', exact: true }).click();
+      await expect(page.locator('.detail-panel .person-type-list')).toHaveText(/Current type of person\s*Unavailable/);
+      await page.locator('.detail-panel').getByRole('button', { name: 'Approve', exact: true }).click();
+      await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+      await expect.poll(() => writes).toEqual([{ id: 2187, command: 'approve' }]);
+      expect(await alerts(page)).toEqual([]);
     });
     test('enforces action permissions on both individual and bulk controls', async ({ page }) => {
       await open(page);

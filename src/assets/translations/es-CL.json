@@ -127,7 +127,17 @@
       "confirmDelete": "Eliminar {{count}} solicitud(es) pendiente(s): {{ids}}. La eliminación borra la entrada de auditoría pendiente y es distinta del rechazo. Puede que no se conserve información de auditoría equivalente",
       "dateFormat": "Formato de fecha",
       "locale": "Configuración regional",
-      "noLongerPending": "Esta solicitud ya no está pendiente. Actualice la bandeja."
+      "noLongerPending": "Esta solicitud ya no está pendiente. Actualice la bandeja.",
+      "entityType": "Entidad",
+      "personType": "Tipo de persona",
+      "personIndividual": "Persona natural",
+      "personNotApplicable": "No aplica",
+      "personLoading": "Verificando…",
+      "personCurrent": "Tipo de persona actual",
+      "personRequested": "Tipo de persona solicitado",
+      "personRequestedValue": "Solicitado: {{type}}",
+      "personFilterIncomplete": "Este filtro oculta {{count}} solicitud(es) de clientes sin un tipo de persona confirmado.",
+      "personFilterCount": "{{count}} de {{total}} pendientes mostradas"
     }
   },
   "cashInventory": {

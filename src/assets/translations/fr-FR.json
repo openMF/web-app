@@ -127,7 +127,17 @@
       "confirmDelete": "Supprimer {{count}} demande(s) en attente : {{ids}}. La suppression retire l’entrée d’audit en attente et diffère du rejet. Des informations d’audit équivalentes peuvent ne pas être conservées",
       "dateFormat": "Format de date",
       "locale": "Paramètres régionaux",
-      "noLongerPending": "Cette demande n’est plus en attente. Actualisez la boîte de réception."
+      "noLongerPending": "Cette demande n’est plus en attente. Actualisez la boîte de réception.",
+      "entityType": "Entité",
+      "personType": "Type de personne",
+      "personIndividual": "Personne physique",
+      "personNotApplicable": "Sans objet",
+      "personLoading": "Vérification…",
+      "personCurrent": "Type de personne actuel",
+      "personRequested": "Type de personne demandé",
+      "personRequestedValue": "Demandé : {{type}}",
+      "personFilterIncomplete": "Ce filtre masque {{count}} demande(s) client sans type de personne confirmé.",
+      "personFilterCount": "{{count}} sur {{total}} en attente affichées"
     }
   },
   "cashInventory": {

@@ -127,7 +127,17 @@
       "confirmDelete": "{{count}} ausstehende Anträge löschen: {{ids}}. Löschen entfernt den ausstehenden Auditeintrag und unterscheidet sich von einer Ablehnung. Gleichwertige Auditinformationen bleiben möglicherweise nicht erhalten",
       "dateFormat": "Datumsformat",
       "locale": "Gebietsschema",
-      "noLongerPending": "Diese Anfrage ist nicht mehr ausstehend. Aktualisieren Sie den Posteingang."
+      "noLongerPending": "Diese Anfrage ist nicht mehr ausstehend. Aktualisieren Sie den Posteingang.",
+      "entityType": "Entität",
+      "personType": "Personenart",
+      "personIndividual": "Natürliche Person",
+      "personNotApplicable": "Nicht zutreffend",
+      "personLoading": "Wird geprüft…",
+      "personCurrent": "Aktuelle Personenart",
+      "personRequested": "Beantragte Personenart",
+      "personRequestedValue": "Beantragt: {{type}}",
+      "personFilterIncomplete": "Dieser Filter blendet {{count}} Kundenanfrage(n) ohne bestätigte Personenart aus.",
+      "personFilterCount": "{{count}} von {{total}} ausstehenden angezeigt"
     }
   },
   "cashInventory": {

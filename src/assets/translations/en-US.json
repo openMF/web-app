@@ -127,7 +127,17 @@
       "confirmDelete": "Delete {{count}} pending request(s): {{ids}}. Deletion removes the pending audit entry and differs from rejection. Equivalent audit information may not be retained",
       "dateFormat": "Date format",
       "locale": "Locale",
-      "noLongerPending": "This request is no longer pending. Refresh the inbox."
+      "noLongerPending": "This request is no longer pending. Refresh the inbox.",
+      "entityType": "Entity",
+      "personType": "Type of person",
+      "personIndividual": "Individual",
+      "personNotApplicable": "Not applicable",
+      "personLoading": "Checking…",
+      "personCurrent": "Current type of person",
+      "personRequested": "Requested type of person",
+      "personRequestedValue": "Requested: {{type}}",
+      "personFilterIncomplete": "{{count}} customer request(s) without a confirmed type of person are hidden by this filter.",
+      "personFilterCount": "{{count}} of {{total}} pending shown"
     }
   },
   "cashInventory": {

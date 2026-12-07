@@ -127,7 +127,17 @@
       "confirmDelete": "{{count}} विचाराधीन अनुरोध मेटाउनुहोस्: {{ids}}। मेटाउँदा विचाराधीन लेखापरीक्षण प्रविष्टि हट्छ र यो अस्वीकृतिभन्दा फरक हुन्छ। समान लेखापरीक्षण जानकारी सुरक्षित नरहन सक्छ",
       "dateFormat": "मिति ढाँचा",
       "locale": "स्थानीय सेटिङ",
-      "noLongerPending": "यो अनुरोध अब विचाराधीन छैन। इनबक्स ताजा गर्नुहोस्।"
+      "noLongerPending": "यो अनुरोध अब विचाराधीन छैन। इनबक्स ताजा गर्नुहोस्।",
+      "entityType": "इकाई",
+      "personType": "व्यक्तिको प्रकार",
+      "personIndividual": "प्राकृतिक व्यक्ति",
+      "personNotApplicable": "लागू हुँदैन",
+      "personLoading": "जाँच गर्दै…",
+      "personCurrent": "हालको व्यक्तिको प्रकार",
+      "personRequested": "अनुरोध गरिएको व्यक्तिको प्रकार",
+      "personRequestedValue": "अनुरोध गरिएको: {{type}}",
+      "personFilterIncomplete": "यो फिल्टरले पुष्टि नभएको व्यक्तिको प्रकार भएका {{count}} ग्राहक अनुरोधहरू लुकाएको छ।",
+      "personFilterCount": "{{total}} बाँकी मध्ये {{count}} देखाइएको"
     }
   },
   "cashInventory": {

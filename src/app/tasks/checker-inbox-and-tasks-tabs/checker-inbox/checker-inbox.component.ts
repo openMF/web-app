@@ -33,6 +33,7 @@ import { ClientsService } from 'app/clients/clients.service';
 import {
   catchError,
   debounceTime,
+  defaultIfEmpty,
   distinctUntilChanged,
   finalize,
   from,
@@ -55,14 +56,19 @@ import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/conf
 import { TranslateService, _ as extract } from '@ngx-translate/core';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { serializeMakerCheckerDate } from './maker-checker-date-serializer';
+import { LegalFormId } from 'app/clients/models/legal-form.enum';
 import {
   AuditPresentation,
+  LegalForm,
   MakerCheckerRecord,
   canReviewRequest,
   checkerPermission,
+  clientLegalForm,
   isOwnRequest,
   isPendingAudit,
-  presentAudit
+  personTypeSource,
+  presentAudit,
+  requestedLegalForm
 } from './checker-inbox-audit';
 
 interface BulkActionResult {
@@ -73,6 +79,18 @@ interface BulkActionResult {
 }
 type Decision = 'approve' | 'reject' | 'delete';
 type Outcome = { id: number; state: 'succeeded' | 'failed' | 'unknown' };
+type PersonState = LegalForm | 'loading' | 'unavailable' | 'notApplicable';
+
+const personTypeKeys: Record<PersonState, string> = {
+  [LegalFormId.PERSON]: extract('checkerInbox.review.personIndividual'),
+  [LegalFormId.ENTITY]: extract('labels.inputs.Legal Entity'),
+  unknown: extract('labels.catalogs.Unknown'),
+  unavailable: extract('checkerInbox.review.unavailable'),
+  loading: extract('checkerInbox.review.personLoading'),
+  notApplicable: extract('checkerInbox.review.personNotApplicable')
+};
+/** Client legal-form reads in flight at once. */
+const personLookupConcurrency = 4;
 
 @Component({
   selector: 'mifosx-checker-inbox',
@@ -145,6 +163,24 @@ export class CheckerInboxComponent implements OnInit {
     'user',
     'id'
   ];
+  readonly LegalFormId = LegalFormId;
+  /** Keys chosen inside template conditionals, which `translations:extract` cannot read. */
+  readonly personKeys = {
+    requestedValue: extract('checkerInbox.review.personRequestedValue'),
+    filterCount: extract('checkerInbox.review.personFilterCount')
+  };
+  /** Narrows the loaded list only; it is never sent to `/makercheckers`, which cannot filter by legal form. */
+  personTypeControl = new FormControl<LegalFormId | ''>('', { nonNullable: true });
+  private textFilter = '';
+  /** Legal forms for this session scope only, by client ID; never written to browser storage. */
+  private clientTypes = new Map<number, LegalForm | 'loading' | 'unavailable'>();
+  /** legalFormId submitted by pending CREATE CLIENT requests, by request ID. */
+  private requestedTypes = new Map<number, LegalForm | 'loading' | 'unavailable'>();
+  private clientQueue: number[] = [];
+  private activeLookups = 0;
+  private personLookups = new Subscription();
+  private requestedLookup?: Subscription;
+  private personScope = '';
   newestFirst = true;
   selectedId: number | null = null;
   detail: MakerCheckerRecord | null = null;
@@ -170,6 +206,7 @@ export class CheckerInboxComponent implements OnInit {
     this.destroyRef.onDestroy(() => {
       this.searchSubscription?.unsubscribe();
       this.detailSubscription?.unsubscribe();
+      this.personLookups.unsubscribe();
     });
   }
 
@@ -182,6 +219,8 @@ export class CheckerInboxComponent implements OnInit {
         this.customers = [];
         this.customerWasSelected = false;
         this.customerControl.setValue('', { emitEvent: false });
+        this.personTypeControl.setValue('', { emitEvent: false });
+        this.resetPersonTypes();
         this.actionResult = null;
         this.loading = false;
         this.changeDetectorRef.markForCheck();
@@ -229,6 +268,13 @@ export class CheckerInboxComponent implements OnInit {
         this.customers = this.customerControl.value ? customers : [];
         this.changeDetectorRef.markForCheck();
       });
+    this.personTypeControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      // Rows hidden by the new type must not stay selected for a bulk decision.
+      this.selection.clear();
+      this.clearDetail();
+      this.refreshFilter();
+      this.changeDetectorRef.markForCheck();
+    });
   }
 
   createMakerCheckerSearchForm() {
@@ -272,6 +318,15 @@ export class CheckerInboxComponent implements OnInit {
     return this.processing || this.confirming;
   }
 
+  private lockFilters(locked: boolean): void {
+    for (const control of [
+      this.makerCheckerSearchForm,
+      this.personTypeControl
+    ])
+      if (locked) control.disable({ emitEvent: false });
+      else control.enable({ emitEvent: false });
+  }
+
   search() {
     this.loadMakerCheckers();
   }
@@ -279,6 +334,7 @@ export class CheckerInboxComponent implements OnInit {
   resetFilters() {
     if (this.busy) return;
     this.makerCheckerSearchForm.reset({}, { emitEvent: false });
+    this.personTypeControl.setValue('', { emitEvent: false });
     this.customerWasSelected = false;
     this.customerControl.setValue('');
     this.customers = [];
@@ -353,25 +409,215 @@ export class CheckerInboxComponent implements OnInit {
     this.searchData = records;
     this.checkerData = records.length > 0;
     this.dataSource.data = [...records].sort((a, b) => (this.newestFirst ? b.id - a.id : a.id - b.id));
-    this.dataSource.filterPredicate = (row, filter) =>
-      [
-        row.id,
-        row.resourceId,
-        row.clientName,
-        row.clientId,
-        row.loanAccountNo,
-        row.savingsAccountNo,
-        row.maker,
-        row.actionName,
-        row.entityName
-      ].some((value) =>
-        String(value ?? '')
-          .toLocaleLowerCase()
-          .includes(filter)
-      );
-    this.dataSource.filter =
+    this.dataSource.filterPredicate = (row, filter) => {
+      const [
+        person,
+        text
+      ] = filter.split('\u0000');
+      return (!person || this.personState(row) === Number(person)) && this.matchesText(row, text);
+    };
+    this.textFilter =
       typeof this.customerControl.value === 'string' ? this.customerControl.value.trim().toLocaleLowerCase() : '';
+    this.refreshFilter();
     this.selection.clear();
+    this.classify(this.dataSource.data);
+  }
+
+  private matchesText(row: MakerCheckerRecord, text: string): boolean {
+    return [
+      row.id,
+      row.resourceId,
+      row.clientName,
+      row.clientId,
+      row.loanAccountNo,
+      row.savingsAccountNo,
+      row.maker,
+      row.actionName,
+      row.entityName
+    ].some((value) =>
+      String(value ?? '')
+        .toLocaleLowerCase()
+        .includes(text)
+    );
+  }
+
+  /** MatTableDataSource skips the predicate for an empty filter, so a type-only filter still needs a value. */
+  private refreshFilter(): void {
+    const person = this.personTypeControl.value;
+    this.dataSource.filter = person || this.textFilter ? `${person}\u0000${this.textFilter}` : '';
+  }
+
+  /** Forgets every legal form and cancels outstanding reads (refresh, logout, tenant or user change). */
+  private resetPersonTypes(): void {
+    const lookups = this.personLookups;
+    this.personLookups = new Subscription();
+    this.clientQueue = [];
+    this.activeLookups = 0;
+    this.clientTypes.clear();
+    this.requestedTypes.clear();
+    this.personScope = this.counts.scope();
+    lookups.unsubscribe();
+  }
+
+  /** Reads the legal forms the displayed requests need, in display order, without blocking the list. */
+  private classify(records: MakerCheckerRecord[]): void {
+    if (this.personScope !== this.counts.scope()) this.resetPersonTypes();
+    const queue = new Set<number>();
+    for (const row of records) {
+      const source = personTypeSource(row);
+      if (source.kind === 'client' && !this.clientTypes.has(source.clientId)) queue.add(source.clientId);
+    }
+    // Requests queued for an earlier filter and not started yet are dropped.
+    this.clientQueue = [...queue];
+    this.pumpClientLookups();
+    this.loadRequestedTypes();
+  }
+
+  private pumpClientLookups(): void {
+    while (this.activeLookups < personLookupConcurrency && this.clientQueue.length) {
+      const clientId = this.clientQueue.shift();
+      if (this.clientTypes.has(clientId)) continue;
+      const scope = this.personScope;
+      this.clientTypes.set(clientId, 'loading');
+      this.activeLookups++;
+      this.personLookups.add(
+        this.clientsService
+          .getClientLegalForm(clientId)
+          .pipe(
+            map((client): LegalForm | 'unavailable' => clientLegalForm(client, clientId) ?? 'unavailable'),
+            catchError(() => of('unavailable' as const)),
+            defaultIfEmpty('unavailable' as const)
+          )
+          .subscribe((type) => {
+            if (scope !== this.personScope || scope !== this.counts.scope()) return;
+            this.clientTypes.set(clientId, type);
+            this.activeLookups--;
+            this.personTypesChanged();
+            this.pumpClientLookups();
+          })
+      );
+    }
+  }
+
+  /** One checker-scoped read returns every pending CREATE CLIENT payload; only legalFormId is kept. */
+  private loadRequestedTypes(): void {
+    // A read in flight checks for newer requests itself once it settles.
+    if (this.requestedLookup) return;
+    const ids = this.dataSource.data
+      .filter((row) => personTypeSource(row).kind === 'pendingClient' && !this.requestedTypes.has(row.id))
+      .map((row) => row.id);
+    if (!ids.length) return;
+    const scope = this.personScope;
+    ids.forEach((id) => this.requestedTypes.set(id, 'loading'));
+    let settled = false;
+    const lookup = new Subscription();
+    this.requestedLookup = lookup;
+    this.personLookups.add(lookup);
+    lookup.add(
+      this.tasksService
+        .getMakerCheckerData({ actionName: 'CREATE', entityName: 'CLIENT', includeJson: true })
+        .pipe(
+          map(
+            (records: MakerCheckerRecord[]) =>
+              new Map(
+                records.map((record) => [
+                  record.id,
+                  requestedLegalForm(record)
+                ])
+              )
+          ),
+          catchError(() => of(null)),
+          defaultIfEmpty(null),
+          // Runs once this read has released its subscription, whether it settled or was cancelled.
+          finalize(() => {
+            this.personLookups.remove(lookup);
+            if (this.requestedLookup === lookup) this.requestedLookup = undefined;
+            // Requests that appeared while this read was in flight. A cancelled read (refresh, logout, destroy) stops here.
+            if (settled) this.loadRequestedTypes();
+          })
+        )
+        .subscribe((submitted) => {
+          if (scope !== this.personScope || scope !== this.counts.scope()) return;
+          ids.forEach((id) =>
+            this.requestedTypes.set(id, submitted?.has(id) ? (submitted.get(id) ?? 'unknown') : 'unavailable')
+          );
+          settled = true;
+          this.personTypesChanged();
+        })
+    );
+  }
+
+  /** Reads the selected request's client before the rest of the queue. */
+  private prioritizePersonType(record: MakerCheckerRecord): void {
+    const source = personTypeSource(record);
+    if (source.kind !== 'client' || this.clientTypes.has(source.clientId) || this.personScope !== this.counts.scope())
+      return;
+    this.clientQueue = [
+      source.clientId,
+      ...this.clientQueue.filter((id) => id !== source.clientId)
+    ];
+    this.pumpClientLookups();
+  }
+
+  private personTypesChanged(): void {
+    // A type filter shows a row once its legal form is confirmed; selection is left untouched.
+    if (this.personTypeControl.value) this.refreshFilter();
+    this.changeDetectorRef.markForCheck();
+  }
+
+  private personState(row: MakerCheckerRecord): PersonState {
+    const source = personTypeSource(row);
+    if (source.kind === 'client') return this.clientTypes.get(source.clientId) ?? 'loading';
+    if (source.kind === 'pendingClient') return this.requestedTypes.get(row.id) ?? 'loading';
+    return source.kind === 'unresolved' ? 'unknown' : 'notApplicable';
+  }
+
+  personTypeLabel(row: MakerCheckerRecord): string {
+    return personTypeKeys[this.personState(row)];
+  }
+
+  /** A pending CREATE CLIENT shows the submitted type, which is not yet a client's classification. */
+  isRequestedPersonType(row: MakerCheckerRecord): boolean {
+    const state = this.personState(row);
+    return (
+      personTypeSource(row).kind === 'pendingClient' && (state === LegalFormId.PERSON || state === LegalFormId.ENTITY)
+    );
+  }
+
+  /** Customer requests a type filter hides because their legal form is not confirmed. */
+  unclassifiedCount(): number {
+    return this.dataSource.data.filter((row) => {
+      const state = this.personState(row);
+      return (
+        state !== 'notApplicable' &&
+        state !== LegalFormId.PERSON &&
+        state !== LegalFormId.ENTITY &&
+        this.matchesText(row, this.textFilter)
+      );
+    }).length;
+  }
+
+  /** The detail panel labels the client's current type and any type the request asks for separately. */
+  detailPersonTypes(): { label: string; value: string }[] {
+    if (!this.detail) return [];
+    const source = personTypeSource(this.detail);
+    const requested = requestedLegalForm(this.detail);
+    const requestedEntry = {
+      label: extract('checkerInbox.review.personRequested'),
+      value: personTypeKeys[requested ?? 'unknown']
+    };
+    if (source.kind === 'pendingClient') return [requestedEntry];
+    if (source.kind !== 'client') return [
+        { label: extract('checkerInbox.review.personType'), value: personTypeKeys[this.personState(this.detail)] }
+      ];
+    const current = {
+      label: extract('checkerInbox.review.personCurrent'),
+      value: personTypeKeys[this.clientTypes.get(source.clientId) ?? 'loading']
+    };
+    return requested === undefined ? [current] : [
+          current,
+          requestedEntry
+        ];
   }
 
   private searchCustomers(value: string | any) {
@@ -493,6 +739,7 @@ export class CheckerInboxComponent implements OnInit {
     this.detailOpener = opener;
     this.selectedId = row.id;
     this.detailLoading = true;
+    this.prioritizePersonType(row);
     afterNextRender(() => this.detailElement?.nativeElement.focus(), { injector: this.injector });
     const permissions = this.authenticationService.getCredentials()?.permissions ?? [];
     const hasAuditRead = permissions.some((permission) => [
@@ -526,6 +773,7 @@ export class CheckerInboxComponent implements OnInit {
           }
           this.detail = detail;
           this.presentation = presentAudit(detail.commandAsJson);
+          this.prioritizePersonType(detail);
         },
         error: () => {
           if (this.selectedId === row.id) this.detailError = true;
@@ -579,7 +827,7 @@ export class CheckerInboxComponent implements OnInit {
     const scope = this.counts.scope();
     if (!snapshot.length || !scope || scope !== this.loadedScope) return;
     this.confirming = true;
-    this.makerCheckerSearchForm.disable({ emitEvent: false });
+    this.lockFilters(true);
     const heading =
       action === 'approve'
         ? extract('labels.heading.Approve Checker')
@@ -606,7 +854,7 @@ export class CheckerInboxComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((response) => {
         this.confirming = false;
-        this.makerCheckerSearchForm.enable({ emitEvent: false });
+        this.lockFilters(false);
         if (response?.confirm && scope === this.counts.scope()) this.processRecords(action, snapshot, scope);
         this.openRouteRequest();
         this.changeDetectorRef.markForCheck();
@@ -620,7 +868,7 @@ export class CheckerInboxComponent implements OnInit {
     if (!selected.length || this.processing || this.loading || this.searchError || this.makerCheckerSearchForm.invalid)
       return;
     this.processing = true;
-    this.makerCheckerSearchForm.disable({ emitEvent: false });
+    this.lockFilters(true);
     this.actionResult = null;
     this.processingCount = selected.length;
     this.selection.clear();
@@ -634,7 +882,7 @@ export class CheckerInboxComponent implements OnInit {
         if (scope !== this.counts.scope()) {
           this.processing = false;
           this.processingCount = 0;
-          this.makerCheckerSearchForm.enable({ emitEvent: false });
+          this.lockFilters(false);
           this.changeDetectorRef.markForCheck();
           return;
         }
@@ -645,7 +893,7 @@ export class CheckerInboxComponent implements OnInit {
           unknown: results.filter((result) => result.state === 'unknown').map((result) => result.id)
         };
         this.processing = false;
-        this.makerCheckerSearchForm.enable({ emitEvent: false });
+        this.lockFilters(false);
         this.processingCount = 0;
         this.reload();
         this.changeDetectorRef.markForCheck();
@@ -695,7 +943,8 @@ export class CheckerInboxComponent implements OnInit {
   }
 
   applyFilter(filterValue = '') {
-    this.dataSource.filter = filterValue.trim().toLocaleLowerCase();
+    this.textFilter = filterValue.trim().toLocaleLowerCase();
+    this.refreshFilter();
     this.selection.clear();
     this.clearDetail();
   }
@@ -707,6 +956,7 @@ export class CheckerInboxComponent implements OnInit {
   }
 
   reload() {
+    this.resetPersonTypes();
     this.loadMakerCheckers();
     // A filtered list cannot establish the global pending total. Only an explicit
     // refresh/decision needs this extra read; editing filters never duplicates it.
