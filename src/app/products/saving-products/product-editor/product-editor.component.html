@@ -184,11 +184,75 @@
               <mat-form-field
                 ><mat-label>{{ 'SavingsEditor.FeeCharge' | translate }}</mat-label
                 ><mat-select formControlName="feeChargeId" required>
+                  @if (unavailableFee; as stale) {
+                    <mat-option [value]="stale.id" disabled
+                      >{{ stale.id }} · {{ stale.name || ('SavingsEditor.Unavailable' | translate) }}</mat-option
+                    >
+                  }
                   @for (fee of fees; track fee.id) {
-                    <mat-option [value]="fee.id">{{ fee.name }}</mat-option>
+                    <mat-option [value]="fee.id">{{ feeLabel(fee) }}</mat-option>
                   }</mat-select
                 ><mat-error>{{ fieldError('feeChargeId') | translate }}</mat-error></mat-form-field
               >
+              <div class="fee-actions">
+                @if (canCreateFee) {
+                  <button
+                    mat-stroked-button
+                    color="primary"
+                    type="button"
+                    (click)="createFee()"
+                    [disabled]="feesLoading || createdFeeId !== null || unresolvedFee !== null"
+                  >
+                    {{ 'SavingsEditor.CreateFee' | translate }}
+                  </button>
+                }
+                <button mat-button type="button" (click)="refreshFees()" [disabled]="feesLoading">
+                  {{ 'SavingsEditor.RefreshFees' | translate }}
+                </button>
+              </div>
+              <div class="fee-messages">
+                @if (feesLoading) {
+                  <mat-progress-bar
+                    mode="indeterminate"
+                    [attr.aria-label]="'SavingsEditor.FeesLoading' | translate"
+                  ></mat-progress-bar>
+                }
+                @if (feesLoaded && !fees.length) {
+                  <p role="status">
+                    {{
+                      (canCreateFee ? 'SavingsEditor.NoEligibleFees' : 'SavingsEditor.NoEligibleFeesAdministrator')
+                        | translate
+                    }}
+                  </p>
+                }
+                @if (unavailableFee; as stale) {
+                  <p class="fee-alert" role="alert">
+                    {{
+                      'SavingsEditor.FeeUnavailable'
+                        | translate: { id: stale.id, name: stale.name || ('SavingsEditor.Unavailable' | translate) }
+                    }}
+                  </p>
+                }
+                @if (feeError) {
+                  <div class="fee-alert" role="alert">
+                    <p>{{ feeError.key | translate: feeError.params }}</p>
+                    @for (detail of feeError.details; track $index) {
+                      <p>{{ detail }}</p>
+                    }
+                  </div>
+                }
+                @if (unresolvedFee !== null) {
+                  <div role="status">
+                    <p>{{ 'SavingsEditor.FeeCreationUnresolved' | translate: { name: unresolvedFee } }}</p>
+                    <button mat-button type="button" (click)="confirmFeeNotCreated()">
+                      {{ 'SavingsEditor.FeeNotCreated' | translate }}
+                    </button>
+                  </div>
+                }
+                @if (feeNotice) {
+                  <p role="status">{{ feeNotice.key | translate: feeNotice.params }}</p>
+                }
+              </div>
             }
           </div>
           <p>{{ 'SavingsEditor.FeeNotice' | translate }}</p>
