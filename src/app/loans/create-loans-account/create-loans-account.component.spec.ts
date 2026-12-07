@@ -164,3 +164,74 @@ describe('CreateLoansAccountComponent — Working Capital override gating', () =
     expect(payload.nearBreachId).toBeNull();
   });
 });
+
+describe('CreateLoansAccountComponent — unsaved changes', () => {
+  let component: CreateLoansAccountComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [CreateLoansAccountComponent],
+      providers: [
+        { provide: ActivatedRoute, useValue: { data: of({}), snapshot: { params: {}, queryParamMap: new Map() } } },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: LoanProductService, useValue: { isLoanProduct: true, isWorkingCapital: false } },
+        { provide: LoansService, useValue: {} },
+        { provide: SettingsService, useValue: {} },
+        { provide: ClientsService, useValue: {} },
+        { provide: Dates, useValue: {} }
+      ]
+    })
+      .overrideComponent(CreateLoansAccountComponent, { set: { template: '', imports: [] } })
+      .compileComponents();
+
+    component = TestBed.createComponent(CreateLoansAccountComponent).componentInstance;
+    component.loansAccountDetailsStep = { loansAccountDetailsForm: { dirty: false } } as any;
+    component.loansAccountTermsStep = { loansAccountTermsForm: { dirty: false }, pristine: true } as any;
+    component.loansAccountChargesStep = { pristine: true } as any;
+    component.loanDatatables = [{ datatableForm: { dirty: false } }] as any;
+  });
+
+  it('has nothing to lose when the user has not touched the application', () => {
+    expect(component.hasUnsavedChanges()).toBe(false);
+  });
+
+  it('has nothing to lose before the steps are rendered', () => {
+    component.loansAccountDetailsStep = undefined;
+    component.loansAccountTermsStep = undefined;
+    component.loansAccountChargesStep = undefined;
+    component.loanDatatables = undefined;
+    expect(component.hasUnsavedChanges()).toBe(false);
+  });
+
+  it.each([
+    [
+      'the details step',
+      (c: CreateLoansAccountComponent) => ((c.loansAccountDetailsForm as any).dirty = true)
+    ],
+    [
+      'the terms step',
+      (c: CreateLoansAccountComponent) => ((c.loansAccountTermsForm as any).dirty = true)
+    ],
+    [
+      'collateral or tranches on the terms step',
+      (c: CreateLoansAccountComponent) => (c.loansAccountTermsStep.pristine = false)
+    ],
+    [
+      'the charges step',
+      (c: CreateLoansAccountComponent) => (c.loansAccountChargesStep.pristine = false)
+    ],
+    [
+      'a datatable step',
+      (c: CreateLoansAccountComponent) => ((c.loanDatatables as any)[0].datatableForm.dirty = true)
+    ]
+  ])('reports unsaved changes made on %s', (_step, edit) => {
+    edit(component);
+    expect(component.hasUnsavedChanges()).toBe(true);
+  });
+
+  it('lets the page go once the application has been submitted', () => {
+    (component.loansAccountDetailsForm as any).dirty = true;
+    component.isSubmitting = true;
+    expect(component.hasUnsavedChanges()).toBe(false);
+  });
+});

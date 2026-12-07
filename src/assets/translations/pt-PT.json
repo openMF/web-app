@@ -1986,7 +1986,9 @@
       "Details": "Detalhes",
       "Copy diagnostics": "Copiar diagnóstico",
       "Report issue": "Comunicar problema",
-      "Create Fee Refund": "Criar reembolso de taxa"
+      "Create Fee Refund": "Criar reembolso de taxa",
+      "Stay on this page": "Permanecer nesta página",
+      "Leave and discard changes": "Sair e descartar alterações"
     },
     "catalogs": {
       "% Amount": "Quantia",
@@ -3027,7 +3029,8 @@
       "Location": "Localização",
       "Connection": "Ligação",
       "Versions": "Versões",
-      "Session": "Sessão"
+      "Session": "Sessão",
+      "Unsaved Changes": "Alterações não guardadas"
     },
     "inputs": {
       "Search by name or GL code": "Pesquisar por nome ou código contabilístico",
@@ -5419,7 +5422,8 @@
       "Activate tenant": "Ativar o inquilino {{identifier}}",
       "Deactivate tenant": "Desativar o inquilino {{identifier}} — todos os pedidos para ele serão recusados até ser novamente ativado",
       "Suspend tenant": "Suspender o inquilino {{identifier}} — todos os pedidos para ele serão recusados até ser novamente ativado",
-      "Remove tenant": "Remover a entrada de registo de {{identifier}} — a sua base de dados fica intacta e nenhum dado do inquilino é eliminado"
+      "Remove tenant": "Remover a entrada de registo de {{identifier}} — a sua base de dados fica intacta e nenhum dado do inquilino é eliminado",
+      "You have unsaved changes on this page": "Tem alterações não guardadas nesta página. Se sair agora, as informações introduzidas serão perdidas."
     },
     "text": {
       "Manage offices description": "Escritórios e agências da sua organização e a respetiva hierarquia.",

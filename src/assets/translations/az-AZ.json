@@ -1785,7 +1785,9 @@
       "Details": "Təfərrüatlar",
       "Copy diagnostics": "Diaqnostikanı kopyala",
       "Report issue": "Problemi bildir",
-      "Create Fee Refund": "Komissiya qaytarılmasını yarat"
+      "Create Fee Refund": "Komissiya qaytarılmasını yarat",
+      "Stay on this page": "Bu səhifədə qal",
+      "Leave and discard changes": "Çıx və dəyişiklikləri ləğv et"
     },
     "catalogs": {
       "% Amount": "Məbləğin %-i",
@@ -2826,7 +2828,8 @@
       "Location": "Məkan",
       "Connection": "Bağlantı",
       "Versions": "Versiyalar",
-      "Session": "Sessiya"
+      "Session": "Sessiya",
+      "Unsaved Changes": "Saxlanmamış dəyişikliklər"
     },
     "inputs": {
       "Search by name or GL code": "Ad və ya BK kodu ilə axtarın",
@@ -5212,7 +5215,8 @@
       "Activate tenant": "{{identifier}} tenantını aktivləşdir",
       "Deactivate tenant": "{{identifier}} tenantını deaktivləşdir — yenidən aktivləşdirilənə qədər bütün sorğuları rədd ediləcək",
       "Suspend tenant": "{{identifier}} tenantının fəaliyyətini dayandır — yenidən aktivləşdirilənə qədər bütün sorğuları rədd ediləcək",
-      "Remove tenant": "{{identifier}} üçün reyestr qeydini sil — onun verilənlər bazasına toxunulmayacaq və tenant məlumatları silinməyəcək"
+      "Remove tenant": "{{identifier}} üçün reyestr qeydini sil — onun verilənlər bazasına toxunulmayacaq və tenant məlumatları silinməyəcək",
+      "You have unsaved changes on this page": "Bu səhifədə saxlanmamış dəyişiklikləriniz var. İndi çıxsanız, daxil etdiyiniz məlumatlar itiriləcək."
     },
     "text": {
       "Manage offices description": "Təşkilatınızın filialları və onların tabeçilik quruluşu.",

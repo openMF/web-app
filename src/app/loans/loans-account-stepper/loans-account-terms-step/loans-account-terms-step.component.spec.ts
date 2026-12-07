@@ -11,6 +11,8 @@ import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
+import { UntypedFormControl, UntypedFormGroup } from '@angular/forms';
+import { of } from 'rxjs';
 import { SettingsService } from 'app/settings/settings.service';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
 import { LoansAccountTermsStepComponent } from './loans-account-terms-step.component';
@@ -1019,5 +1021,58 @@ describe('LoansAccountTermsStepComponent — semi-monthly loan (modify mode)', (
 
     expect(component.loansAccountTerms.firstRepaymentDayOfMonth).toBe(1);
     expect(component.loansAccountTerms.secondRepaymentDayOfMonth).toBe(31);
+  });
+});
+
+describe('LoansAccountTermsStepComponent — collateral and tranche edits', () => {
+  let component: LoansAccountTermsStepComponent;
+  let dialogResponse: unknown;
+
+  beforeEach(async () => {
+    dialogResponse = undefined;
+    await TestBed.configureTestingModule({
+      imports: [LoansAccountTermsStepComponent],
+      providers: [
+        { provide: LoanProductService, useValue: { isLoanProduct: true, isWorkingCapital: false } },
+        { provide: Router, useValue: {} },
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(dialogResponse) }) } },
+        DatePipe,
+        { provide: SettingsService, useValue: { maxFutureDate: new Date() } },
+        { provide: ActivatedRoute, useValue: { snapshot: { params: {}, queryParamMap: new Map() } } }
+      ]
+    })
+      .overrideComponent(LoansAccountTermsStepComponent, { set: { template: '', imports: [] } })
+      .compileComponents();
+
+    component = TestBed.createComponent(LoansAccountTermsStepComponent).componentInstance;
+  });
+
+  it('marks the step as changed when a collateral is added', () => {
+    const collateral = { collateralId: 4, pctToBase: 100, basePrice: 10 };
+    component.collateralOptions = [collateral];
+    dialogResponse = { data: { value: { collateral, quantity: 2 } } };
+
+    component.addCollateral();
+
+    expect(component.collateralDataSource).toHaveLength(1);
+    expect(component.pristine).toBe(false);
+  });
+
+  it('leaves the step unchanged when adding a collateral is cancelled', () => {
+    component.collateralOptions = [];
+    component.addCollateral();
+    expect(component.pristine).toBe(true);
+  });
+
+  it('marks the step as changed when a tranche is removed', () => {
+    component.loansAccountTermsForm = new UntypedFormGroup({ principalAmount: new UntypedFormControl(100) });
+    component.disbursementDataSource = [{ principal: 100, expectedDisbursementDate: new Date(2026, 0, 1) }];
+    component.totalMultiDisbursed = 100;
+    dialogResponse = { delete: true };
+
+    component.removeDisbursementDataEntry(0);
+
+    expect(component.disbursementDataSource).toHaveLength(0);
+    expect(component.pristine).toBe(false);
   });
 });

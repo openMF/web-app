@@ -1988,7 +1988,9 @@
       "Details": "Details",
       "Copy diagnostics": "Diagnose kopieren",
       "Report issue": "Problem melden",
-      "Create Fee Refund": "Gebührenerstattung erstellen"
+      "Create Fee Refund": "Gebührenerstattung erstellen",
+      "Stay on this page": "Auf dieser Seite bleiben",
+      "Leave and discard changes": "Verlassen und Änderungen verwerfen"
     },
     "catalogs": {
       "% Amount": "Menge",
@@ -3029,7 +3031,8 @@
       "Location": "Standort",
       "Connection": "Verbindung",
       "Versions": "Versionen",
-      "Session": "Sitzung"
+      "Session": "Sitzung",
+      "Unsaved Changes": "Nicht gespeicherte Änderungen"
     },
     "inputs": {
       "Search by name or GL code": "Nach Name oder Hauptbuchcode suchen",
@@ -5421,7 +5424,8 @@
       "Activate tenant": "Den Mandanten {{identifier}} aktivieren",
       "Deactivate tenant": "Den Mandanten {{identifier}} deaktivieren — jede an ihn gerichtete Anfrage wird abgelehnt, bis er wieder aktiviert wird",
       "Suspend tenant": "Den Mandanten {{identifier}} sperren — jede an ihn gerichtete Anfrage wird abgelehnt, bis er wieder aktiviert wird",
-      "Remove tenant": "Den Registry-Eintrag von {{identifier}} entfernen — seine Datenbank bleibt unberührt und es werden keine Mandantendaten gelöscht"
+      "Remove tenant": "Den Registry-Eintrag von {{identifier}} entfernen — seine Datenbank bleibt unberührt und es werden keine Mandantendaten gelöscht",
+      "You have unsaved changes on this page": "Auf dieser Seite gibt es nicht gespeicherte Änderungen. Wenn Sie die Seite jetzt verlassen, gehen Ihre Eingaben verloren."
     },
     "text": {
       "Manage offices description": "Filialen Ihrer Organisation und ihre Über- und Unterordnung.",

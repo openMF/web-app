@@ -25,6 +25,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { SavingsAccountPreviewStepComponent } from '../savings-account-stepper/savings-account-preview-step/savings-account-preview-step.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import { HasUnsavedChanges, warnBeforeUnload } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 
 /**
  * Create Savings Account Component
@@ -47,7 +48,7 @@ import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CreateSavingsAccountComponent {
+export class CreateSavingsAccountComponent implements HasUnsavedChanges {
   private pendingApproval = inject(PendingApprovalService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -85,6 +86,7 @@ export class CreateSavingsAccountComponent {
    * @param {SettingsService} settingsService Settings Service
    */
   constructor() {
+    warnBeforeUnload(this);
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { savingsAccountTemplate: any }) => {
       this.savingsAccountTemplate = data.savingsAccountTemplate;
     });
@@ -96,6 +98,22 @@ export class CreateSavingsAccountComponent {
    */
   setTemplate($event: any) {
     this.savingsAccountProductTemplate = $event;
+  }
+
+  /**
+   * True when the user has entered anything in the application that has not been submitted.
+   * Values the page fills in itself from the product do not count.
+   */
+  hasUnsavedChanges(): boolean {
+    if (this.isSubmitting) {
+      // The application is on its way to the server, or already created.
+      return false;
+    }
+    return !!(
+      this.savingsAccountDetailsStep?.savingsAccountDetailsForm?.dirty ||
+      this.savingsAccountTermsStep?.savingsAccountTermsForm?.dirty ||
+      this.savingsAccountChargesStep?.pristine === false
+    );
   }
 
   /**

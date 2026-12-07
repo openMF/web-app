@@ -1986,7 +1986,9 @@
       "Details": "Detalles",
       "Copy diagnostics": "Copiar diagnóstico",
       "Report issue": "Reportar problema",
-      "Create Fee Refund": "Crear reembolso de comisión"
+      "Create Fee Refund": "Crear reembolso de comisión",
+      "Stay on this page": "Permanecer en esta página",
+      "Leave and discard changes": "Salir y descartar cambios"
     },
     "catalogs": {
       "% Amount": "% Monto",
@@ -3027,7 +3029,8 @@
       "Location": "Ubicación",
       "Connection": "Conexión",
       "Versions": "Versiones",
-      "Session": "Sesión"
+      "Session": "Sesión",
+      "Unsaved Changes": "Cambios sin guardar"
     },
     "inputs": {
       "Search by name or GL code": "Buscar por nombre o código contable",
@@ -5419,7 +5422,8 @@
       "Activate tenant": "Activar la instancia {{identifier}}",
       "Deactivate tenant": "Desactivar la instancia {{identifier}}: todas las solicitudes dirigidas a ella se rechazarán hasta que se vuelva a activar",
       "Suspend tenant": "Suspender la instancia {{identifier}}: todas las solicitudes dirigidas a ella se rechazarán hasta que se vuelva a activar",
-      "Remove tenant": "Eliminar la entrada de registro de {{identifier}} — su base de datos queda intacta y no se elimina ningún dato de la instancia"
+      "Remove tenant": "Eliminar la entrada de registro de {{identifier}} — su base de datos queda intacta y no se elimina ningún dato de la instancia",
+      "You have unsaved changes on this page": "Tiene cambios sin guardar en esta página. Si sale ahora, perderá la información que ingresó."
     },
     "text": {
       "Manage offices description": "Oficinas de su organización y la jerarquía entre ellas.",

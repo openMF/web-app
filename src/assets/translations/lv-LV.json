@@ -1986,7 +1986,9 @@
       "Details": "Detaļas",
       "Copy diagnostics": "Kopēt diagnostiku",
       "Report issue": "Ziņot par problēmu",
-      "Create Fee Refund": "Izveidot maksas atmaksu"
+      "Create Fee Refund": "Izveidot maksas atmaksu",
+      "Stay on this page": "Palikt šajā lapā",
+      "Leave and discard changes": "Aiziet un atmest izmaiņas"
     },
     "catalogs": {
       "% Amount": "Summa",
@@ -3027,7 +3029,8 @@
       "Location": "Atrašanās vieta",
       "Connection": "Savienojums",
       "Versions": "Versijas",
-      "Session": "Sesija"
+      "Session": "Sesija",
+      "Unsaved Changes": "Nesaglabātas izmaiņas"
     },
     "inputs": {
       "Search by name or GL code": "Meklēt pēc nosaukuma vai virsgrāmatas koda",
@@ -5419,7 +5422,8 @@
       "Activate tenant": "Aktivizēt nomnieku {{identifier}}",
       "Deactivate tenant": "Deaktivizēt nomnieku {{identifier}} — visi tam adresētie pieprasījumi tiks noraidīti, līdz tas tiks atkal aktivizēts",
       "Suspend tenant": "Apturēt nomnieku {{identifier}} — visi tam adresētie pieprasījumi tiks noraidīti, līdz tas tiks atkal aktivizēts",
-      "Remove tenant": "Noņemt {{identifier}} reģistra ierakstu — tā datubāze paliek neskarta un nomnieka dati netiek dzēsti"
+      "Remove tenant": "Noņemt {{identifier}} reģistra ierakstu — tā datubāze paliek neskarta un nomnieka dati netiek dzēsti",
+      "You have unsaved changes on this page": "Šajā lapā ir nesaglabātas izmaiņas. Ja tagad aiziesiet, ievadītā informācija tiks zaudēta."
     },
     "text": {
       "Manage offices description": "Jūsu organizācijas biroji un filiāles un to pakļautība.",
