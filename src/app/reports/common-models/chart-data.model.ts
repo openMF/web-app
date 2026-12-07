@@ -13,10 +13,19 @@ export class ChartData {
   keys: string[];
   values: number[];
 
-  constructor(response: any) {
-    this.keysLabel = response.columnHeaders[0].columnName;
-    this.valuesLabel = response.columnHeaders[1].columnName;
-    this.keys = response.data.map((object: any) => object.row[0]);
-    this.values = response.data.map((object: any) => object.row[1]);
+  constructor(response: unknown) {
+    const payload = (response && typeof response === 'object' ? response : {}) as {
+      columnHeaders?: Array<{ columnName?: string }>;
+      data?: Array<{ row?: unknown[] }>;
+    };
+    const headers = Array.isArray(payload.columnHeaders) ? payload.columnHeaders : [];
+    const rows = Array.isArray(payload.data)
+      ? payload.data.filter((entry): entry is { row: unknown[] } => Array.isArray(entry?.row))
+      : [];
+
+    this.keysLabel = headers[0]?.columnName ?? '';
+    this.valuesLabel = headers[1]?.columnName ?? '';
+    this.keys = rows.map((entry) => entry.row[0] as string);
+    this.values = rows.map((entry) => entry.row[1] as number);
   }
 }
