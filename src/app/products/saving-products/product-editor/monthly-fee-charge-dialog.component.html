@@ -1,0 +1,94 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h2 mat-dialog-title>{{ 'SavingsEditor.CreateFeeTitle' | translate }}</h2>
+<mat-dialog-content>
+  @if (loading || busy) {
+    <mat-progress-bar
+      mode="indeterminate"
+      [attr.aria-label]="(busy ? 'SavingsEditor.FeeCreating' : 'SavingsEditor.FeesLoading') | translate"
+    ></mat-progress-bar>
+  }
+  <p>{{ 'SavingsEditor.CreateFeeNotice' | translate }}</p>
+  @if (settings) {
+    <section [attr.aria-label]="'SavingsEditor.CreateFeeFixed' | translate">
+      <h3>{{ 'SavingsEditor.CreateFeeFixed' | translate }}</h3>
+      <dl class="financial-summary fee-settings">
+        <dt>{{ 'labels.inputs.Charge Applies To' | translate }}</dt>
+        <dd>{{ settings.appliesTo.value | translateKey: 'catalogs' }}</dd>
+        <dt>{{ 'labels.inputs.Currency' | translate }}</dt>
+        <dd>{{ settings.currency | currencyName }} · {{ settings.currency.code }}</dd>
+        <dt>{{ 'labels.inputs.Charge Time Type' | translate }}</dt>
+        <dd>{{ settings.time.value | translateKey: 'catalogs' }}</dd>
+        <dt>{{ 'labels.inputs.Charge Calculation Type' | translate }}</dt>
+        <dd>{{ settings.calculation.value | translateKey: 'catalogs' }}</dd>
+        <dt>{{ 'labels.status.Active' | translate }}</dt>
+        <dd>{{ 'labels.commons.Yes' | translate }}</dd>
+        <dt>{{ 'labels.inputs.Penalty' | translate }}</dt>
+        <dd>{{ 'labels.commons.No' | translate }}</dd>
+      </dl>
+    </section>
+  }
+  @if (!unsupported) {
+    <form [formGroup]="form" id="monthly-fee-charge" class="fee-form" (ngSubmit)="submit()">
+      <mat-form-field
+        ><mat-label>{{ 'labels.inputs.Charge Name' | translate }}</mat-label>
+        <input matInput formControlName="name" maxlength="100" autocomplete="off" [readonly]="busy" required />
+        <mat-error>
+          @if (form.controls.name.hasError('duplicate')) {
+            {{ 'SavingsEditor.FeeDuplicateName' | translate }}
+          } @else {
+            {{ 'labels.inputs.Charge Name' | translate }} {{ 'labels.commons.is' | translate }}
+            <strong>{{ 'labels.commons.required' | translate }}</strong>
+          }
+        </mat-error></mat-form-field
+      >
+      <mat-form-field
+        ><mat-label>{{ 'labels.inputs.Amount' | translate }}</mat-label>
+        <input matInput formControlName="amount" inputmode="decimal" autocomplete="off" [readonly]="busy" required />
+        <mat-error>
+          @if (form.controls.amount.hasError('required')) {
+            {{ 'labels.inputs.Amount' | translate }} {{ 'labels.commons.is' | translate }}
+            <strong>{{ 'labels.commons.required' | translate }}</strong>
+          } @else {
+            {{ 'SavingsEditor.FeeAmountInvalid' | translate: { digits: digits } }}
+          }
+        </mat-error></mat-form-field
+      >
+    </form>
+  }
+  @if (unsupported) {
+    <p role="alert" class="fee-alert">{{ 'SavingsEditor.FeeTemplateUnsupported' | translate }}</p>
+  }
+  @if (error) {
+    <div role="alert" class="fee-alert">
+      <p>{{ error | translate }}</p>
+      @for (detail of details; track $index) {
+        <p>{{ detail }}</p>
+      }
+    </div>
+    @if (!settings && !unsupported) {
+      <button mat-button type="button" (click)="loadTemplate()" [disabled]="loading">
+        {{ 'labels.buttons.Retry' | translate }}
+      </button>
+    }
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end"
+  ><button mat-button type="button" (click)="cancel()" [disabled]="busy">
+    {{ (uncertain ? 'labels.buttons.Close' : 'labels.buttons.Cancel') | translate }}</button
+  ><button
+    mat-raised-button
+    color="primary"
+    type="submit"
+    form="monthly-fee-charge"
+    [disabled]="busy || loading || uncertain || !settings || form.invalid"
+  >
+    {{ 'SavingsEditor.CreateFee' | translate }}
+  </button></mat-dialog-actions
+>
