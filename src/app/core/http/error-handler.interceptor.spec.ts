@@ -6,12 +6,14 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { throwError } from 'rxjs';
-import { HttpContext, HttpErrorResponse, HttpRequest } from '@angular/common/http';
+import { Subject, of, throwError } from 'rxjs';
+import { HttpContext, HttpErrorResponse, HttpRequest, HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { TranslateDefaultParser, TranslateService } from '@ngx-translate/core';
 
 import { AlertService } from '../alert/alert.service';
+import { AuthenticationService } from '../authentication/authentication.service';
+import { currentSessionEpoch, nextSessionEpoch } from '../authentication/session-epoch';
 import { ErrorHandlerInterceptor, HANDLE_HTTP_ERROR_LOCALLY } from './error-handler.interceptor';
 import { BRANDING_API_PATH } from 'app/shared/theme-picker/theme.model';
 import { ACCOUNT_MANAGEMENT_REQUEST } from './account-management-request';
@@ -313,7 +315,7 @@ describe('ErrorHandlerInterceptor', () => {
   });
 
   it.each(cashExchangeUrls)('still alerts when a Cash Exchange request at %s finds an expired session', (url) => {
-    expect(intercept(url, 401)).toBe('threw');
+    expect(intercept(url, 401)).toBe('errored');
     expect(alert).toHaveBeenCalledWith({
       type: 'errors.error.auth.sessionExpired.type',
       message: 'errors.error.auth.sessionExpired.message'
@@ -368,7 +370,10 @@ describe('ErrorHandlerInterceptor', () => {
     '/v2/base-teller/cash-allocations/preview',
     '/v2/base-teller/cash-allocations',
     '/v2/base-teller/cash-allocations/77',
-    '/v2/base-teller/cash-allocations/77/receipt'
+    '/v2/base-teller/cash-allocations/77/receipt',
+    '/v2/base-teller/transaction-reversals',
+    '/v2/base-teller/transaction-history',
+    '/users/5?fields=id'
   ])('keeps the shared session-expired alert for locally handled 401 at %s', (url) => {
     const request = new HttpRequest('GET', url, { context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true) });
     const response = new HttpErrorResponse({ status: 401, error: { developerMessage: 'Private server details' } });
@@ -952,6 +957,393 @@ describe('ErrorHandlerInterceptor', () => {
 
       expect(JSON.stringify(alert.mock.calls)).not.toContain('SQLException');
       expect(JSON.stringify(alert.mock.calls)).not.toContain('private account data');
+    });
+  });
+
+  describe('ending a rejected session', () => {
+    let auth: {
+      invalidateSession: jest.Mock;
+      canRefreshSession: jest.Mock;
+      refreshSession: jest.Mock;
+      isRefreshingSession: jest.Mock;
+      isTokenEndpoint: jest.Mock;
+    };
+
+    const sessionExpiredAlert = {
+      type: 'errors.error.auth.sessionExpired.type',
+      message: 'errors.error.auth.sessionExpired.message'
+    };
+
+    beforeEach(() => {
+      // Behaves like the real service: only the first call after a login ends the session.
+      let ended = false;
+      auth = {
+        invalidateSession: jest.fn(() => {
+          const first = !ended;
+          ended = true;
+          return first;
+        }),
+        canRefreshSession: jest.fn().mockReturnValue(false),
+        refreshSession: jest.fn(),
+        isRefreshingSession: jest.fn().mockReturnValue(false),
+        isTokenEndpoint: jest.fn((url: string) => url.endsWith('/oauth2/token'))
+      };
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          ErrorHandlerInterceptor,
+          { provide: AlertService, useValue: { alert } },
+          { provide: TranslateService, useValue: { instant: (key: string) => key } },
+          { provide: AuthenticationService, useValue: auth }
+        ]
+      });
+      interceptor = TestBed.inject(ErrorHandlerInterceptor);
+    });
+
+    function send(request: HttpRequest<any>, handle: jest.Mock): { result?: unknown; error?: unknown } {
+      const outcome: { result?: unknown; error?: unknown } = {};
+      interceptor.intercept(request, { handle }).subscribe({
+        next: (event) => (outcome.result = event),
+        error: (error) => (outcome.error = error)
+      });
+      return outcome;
+    }
+
+    function rejectWith(status: number, error: unknown = null): jest.Mock {
+      return jest.fn(() => throwError(() => new HttpErrorResponse({ status, error })));
+    }
+
+    /** Lets the refresh promise and the retry that follows it settle. */
+    async function settle(): Promise<void> {
+      await new Promise((resolve) => setTimeout(resolve));
+    }
+
+    it('ends the session with a single alert when many requests in flight are rejected', () => {
+      // Like the real service: ending the session starts a new session generation.
+      auth.invalidateSession.mockImplementation(() => {
+        nextSessionEpoch();
+        return true;
+      });
+      const urls = [
+        '/clients',
+        '/loans/1',
+        '/offices',
+        '/v2/base-teller/vault/context',
+        '/savings/planned-savings/clients/7/pockets'
+      ];
+      const responses = urls.map(() => new Subject<never>());
+      const outcomes = urls.map((url, index) =>
+        send(
+          new HttpRequest('GET', url),
+          jest.fn(() => responses[index])
+        )
+      );
+
+      responses.forEach((response$) => response$.error(new HttpErrorResponse({ status: 401 })));
+
+      expect(auth.invalidateSession).toHaveBeenCalledTimes(1);
+      expect(alert).toHaveBeenCalledTimes(1);
+      expect(alert).toHaveBeenCalledWith(sessionExpiredAlert);
+      outcomes.forEach((outcome) => expect((outcome.error as HttpErrorResponse).status).toBe(401));
+    });
+
+    it.each([
+      [
+        '/v2/base-teller/account-transfers/context',
+        'GET'
+      ],
+      [
+        '/v2/base-teller/cash-drawer-pickups',
+        'POST'
+      ],
+      [
+        '/base-teller/end-of-day-closing',
+        'POST'
+      ],
+      [
+        '/v2/base-teller/cash-exchanges/preview',
+        'POST'
+      ],
+      [
+        '/savingsaccounts/18',
+        'GET'
+      ]
+    ])('ends the session when %s is rejected', (url, method) => {
+      const request = method === 'GET' ? new HttpRequest('GET', url) : new HttpRequest('POST', url, {});
+      const outcome = send(request, rejectWith(401, 'private server trace'));
+
+      expect(auth.invalidateSession).toHaveBeenCalledTimes(1);
+      expect(alert).toHaveBeenCalledWith(sessionExpiredAlert);
+      expect((outcome.error as HttpErrorResponse).status).toBe(401);
+    });
+
+    it('ends the session for a locally handled cash allocation request', () => {
+      const request = new HttpRequest('GET', '/v2/base-teller/cash-allocations/context', {
+        context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+      });
+      send(request, rejectWith(401));
+
+      expect(auth.invalidateSession).toHaveBeenCalledTimes(1);
+      expect(alert).toHaveBeenCalledWith(sessionExpiredAlert);
+    });
+
+    it('leaves a rejected login alone', () => {
+      send(new HttpRequest('POST', '/fineract-provider/api/v1/authentication', {}), rejectWith(401));
+
+      expect(auth.invalidateSession).not.toHaveBeenCalled();
+      expect(alert).toHaveBeenCalledWith({
+        type: 'errors.error.auth.invalidCredentials.type',
+        message: 'errors.error.auth.invalidCredentials.message'
+      });
+    });
+
+    it.each([
+      '/v2/base-teller/cash-drawer-pickups',
+      '/base-teller/end-of-day-closing'
+    ])('keeps a teller authorization failure at %s local', (url) => {
+      const body = { errors: [{ userMessageGlobalisationCode: 'authorization.invalid' }] };
+      send(new HttpRequest('POST', url, {}), rejectWith(401, body));
+
+      expect(auth.invalidateSession).not.toHaveBeenCalled();
+      expect(alert).not.toHaveBeenCalled();
+    });
+
+    it('does not end the session for other errors', () => {
+      [
+        400,
+        403,
+        404,
+        500
+      ].forEach((status) => send(new HttpRequest('GET', '/clients'), rejectWith(status)));
+
+      expect(auth.invalidateSession).not.toHaveBeenCalled();
+    });
+
+    it('refreshes an OAuth token once and sends the request again', async () => {
+      auth.canRefreshSession.mockReturnValue(true);
+      auth.refreshSession.mockResolvedValue({ outcome: 'refreshed', accessToken: 'new-token' });
+      const request = new HttpRequest('GET', '/clients').clone({ setHeaders: { Authorization: 'Bearer old-token' } });
+      const ok = new HttpResponse({ status: 200, body: { id: 1 } });
+      const handle = jest
+        .fn()
+        .mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 401 })))
+        .mockReturnValueOnce(of(ok));
+
+      const outcome = send(request, handle);
+      await settle();
+
+      expect(auth.refreshSession).toHaveBeenCalledTimes(1);
+      expect(handle).toHaveBeenCalledTimes(2);
+      expect((handle.mock.calls[1][0] as HttpRequest<any>).headers.get('Authorization')).toBe('Bearer new-token');
+      expect(outcome.result).toBe(ok);
+      expect(auth.invalidateSession).not.toHaveBeenCalled();
+      expect(alert).not.toHaveBeenCalled();
+    });
+
+    it('ends the session when the OAuth refresh fails', async () => {
+      auth.canRefreshSession.mockReturnValue(true);
+      auth.refreshSession.mockResolvedValue({ outcome: 'rejected' });
+      const handle = rejectWith(401);
+
+      const outcome = send(new HttpRequest('GET', '/clients'), handle);
+      await settle();
+
+      expect(handle).toHaveBeenCalledTimes(1);
+      expect(auth.invalidateSession).toHaveBeenCalledTimes(1);
+      expect(alert).toHaveBeenCalledWith(sessionExpiredAlert);
+      expect((outcome.error as HttpErrorResponse).status).toBe(401);
+    });
+
+    it('ends the session without a second refresh when the retried request is rejected too', async () => {
+      auth.canRefreshSession.mockReturnValue(true);
+      auth.refreshSession.mockResolvedValue({ outcome: 'refreshed', accessToken: 'new-token' });
+      const handle = rejectWith(401);
+
+      const outcome = send(new HttpRequest('GET', '/clients'), handle);
+      await settle();
+
+      expect(auth.refreshSession).toHaveBeenCalledTimes(1);
+      expect(handle).toHaveBeenCalledTimes(2);
+      expect(auth.invalidateSession).toHaveBeenCalledTimes(1);
+      expect(alert).toHaveBeenCalledTimes(1);
+      expect((outcome.error as HttpErrorResponse).status).toBe(401);
+    });
+
+    it('keeps a teller authorization failure local when it comes after a token refresh', async () => {
+      auth.canRefreshSession.mockReturnValue(true);
+      auth.refreshSession.mockResolvedValue({ outcome: 'refreshed', accessToken: 'new-token' });
+      const body = { errors: [{ userMessageGlobalisationCode: 'authorization.invalid' }] };
+      const handle = jest
+        .fn()
+        .mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 401 })))
+        .mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 401, error: body })));
+
+      const outcome = send(new HttpRequest('POST', '/v2/base-teller/cash-drawer-pickups', {}), handle);
+      await settle();
+
+      expect(handle).toHaveBeenCalledTimes(2);
+      expect(auth.invalidateSession).not.toHaveBeenCalled();
+      expect(alert).not.toHaveBeenCalled();
+      expect((outcome.error as HttpErrorResponse).error).toEqual(body);
+    });
+
+    it('asks whether the rejected URL may be refreshed, so the token endpoint is never retried', () => {
+      send(new HttpRequest('POST', 'https://auth.example.test/oauth2/token', {}), rejectWith(401));
+
+      expect(auth.canRefreshSession).toHaveBeenCalledWith('https://auth.example.test/oauth2/token');
+      expect(auth.refreshSession).not.toHaveBeenCalled();
+      expect(auth.invalidateSession).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the session and reports the outage once when the token endpoint cannot be reached', async () => {
+      auth.canRefreshSession.mockReturnValue(true);
+      // Both requests wait on the same refresh, so they receive the same result.
+      const unavailable = { outcome: 'unavailable' };
+      auth.refreshSession.mockResolvedValue(unavailable);
+
+      const first = send(new HttpRequest('GET', '/clients'), rejectWith(401));
+      const second = send(new HttpRequest('GET', '/offices'), rejectWith(401));
+      await settle();
+
+      expect(auth.invalidateSession).not.toHaveBeenCalled();
+      expect(alert).toHaveBeenCalledTimes(1);
+      expect(alert).toHaveBeenCalledWith({
+        type: 'errors.http.serviceUnavailable.title',
+        message: 'errors.http.serviceUnavailable.message'
+      });
+      expect((first.error as HttpErrorResponse).status).toBe(401);
+      expect((second.error as HttpErrorResponse).status).toBe(401);
+    });
+
+    it.each([
+      0,
+      400,
+      401,
+      503
+    ])('leaves a token endpoint failure (HTTP %s) during a refresh to the refresh that sent it', (status) => {
+      auth.isRefreshingSession.mockReturnValue(true);
+
+      const outcome = send(new HttpRequest('POST', 'https://auth.example.test/oauth2/token', {}), rejectWith(status));
+
+      expect(alert).not.toHaveBeenCalled();
+      expect(auth.invalidateSession).not.toHaveBeenCalled();
+      expect((outcome.error as HttpErrorResponse).status).toBe(status);
+    });
+
+    it('still reports a token endpoint failure when no refresh is waiting for it', () => {
+      send(new HttpRequest('POST', 'https://auth.example.test/oauth2/token', {}), rejectWith(503));
+
+      expect(alert).toHaveBeenCalledTimes(1);
+    });
+
+    describe('for screens that show their own errors', () => {
+      const local = (url: string) =>
+        new HttpRequest('GET', url, { context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true) });
+
+      it.each([
+        local('/v1/investment-products/41/rates/draft'),
+        new HttpRequest('GET', '/v1/loans/anpa-writeoff/candidates')
+      ])('renews an expired OAuth token silently and sends $url again', async (request) => {
+        auth.canRefreshSession.mockReturnValue(true);
+        auth.refreshSession.mockResolvedValue({ outcome: 'refreshed', accessToken: 'new-token' });
+        const ok = new HttpResponse({ status: 200, body: {} });
+        const handle = jest
+          .fn()
+          .mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 401 })))
+          .mockReturnValueOnce(of(ok));
+
+        const outcome = send(request, handle);
+        await settle();
+
+        expect(handle).toHaveBeenCalledTimes(2);
+        expect(outcome.result).toBe(ok);
+        expect(alert).not.toHaveBeenCalled();
+      });
+
+      it.each([
+        { outcome: 'rejected' },
+        { outcome: 'refreshed', accessToken: 'new-token' }
+      ])('leaves the 401 to the screen when the token is not renewed ($outcome)', async (result) => {
+        auth.canRefreshSession.mockReturnValue(true);
+        auth.refreshSession.mockResolvedValue(result);
+        const handle = rejectWith(401);
+
+        const outcome = send(local('/v1/investment-products/41/rates/draft'), handle);
+        await settle();
+
+        expect(auth.refreshSession).toHaveBeenCalledTimes(1);
+        expect(auth.invalidateSession).not.toHaveBeenCalled();
+        expect(alert).not.toHaveBeenCalled();
+        expect((outcome.error as HttpErrorResponse).status).toBe(401);
+      });
+
+      it('does not renew the token for a teller authorization failure', () => {
+        auth.canRefreshSession.mockReturnValue(true);
+        const body = { errors: [{ userMessageGlobalisationCode: 'authorization.invalid' }] };
+        const handle = jest.fn(() => throwError(() => new HttpErrorResponse({ status: 401, error: body })));
+
+        const outcome = send(local('/v2/base-teller/cash-drawer-pickups'), handle);
+
+        expect(auth.refreshSession).not.toHaveBeenCalled();
+        expect((outcome.error as HttpErrorResponse).error).toEqual(body);
+      });
+    });
+
+    it('neither refreshes nor ends the session for a 401 of a request sent by an ended session', () => {
+      auth.canRefreshSession.mockReturnValue(true);
+      const response$ = new Subject<never>();
+      const outcome = send(
+        new HttpRequest('GET', '/clients'),
+        jest.fn(() => response$)
+      );
+
+      nextSessionEpoch();
+      response$.error(new HttpErrorResponse({ status: 401 }));
+
+      expect(auth.refreshSession).not.toHaveBeenCalled();
+      expect(auth.invalidateSession).not.toHaveBeenCalled();
+      expect(alert).not.toHaveBeenCalled();
+      expect((outcome.error as HttpErrorResponse).status).toBe(401);
+    });
+
+    it('does not resend a request with the token of a session that started during the refresh', async () => {
+      auth.canRefreshSession.mockReturnValue(true);
+      auth.refreshSession.mockImplementation(async () => {
+        nextSessionEpoch();
+        return { outcome: 'refreshed', accessToken: 'token-of-newer-session' };
+      });
+      const handle = rejectWith(401);
+
+      const outcome = send(new HttpRequest('GET', '/clients'), handle);
+      await settle();
+
+      expect(handle).toHaveBeenCalledTimes(1);
+      expect(auth.invalidateSession).not.toHaveBeenCalled();
+      expect((outcome.error as HttpErrorResponse).status).toBe(401);
+    });
+
+    it('tells the service which session a rejected request was sent in', () => {
+      const epoch = currentSessionEpoch();
+      send(new HttpRequest('GET', '/clients'), rejectWith(401));
+
+      expect(auth.invalidateSession).toHaveBeenCalledWith(epoch);
+    });
+
+    it("leaves the caller's request context untouched", async () => {
+      auth.canRefreshSession.mockReturnValue(true);
+      auth.refreshSession.mockResolvedValue({ outcome: 'refreshed', accessToken: 'new-token' });
+      const context = new HttpContext();
+      const handle = jest
+        .fn()
+        .mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 401 })))
+        .mockReturnValueOnce(of(new HttpResponse({ status: 200 })));
+
+      send(new HttpRequest('GET', '/clients', { context }), handle);
+      await settle();
+
+      // Reading a token caches its default value, so only values that differ from it count.
+      const changed = [...context.keys()].filter((token) => context.get(token) !== token.defaultValue());
+      expect(changed).toHaveLength(0);
     });
   });
 });
