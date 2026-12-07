@@ -127,7 +127,17 @@
       "confirmDelete": "Eliminar {{count}} pedidos pendentes: {{ids}}. A eliminação remove a entrada de auditoria pendente e difere da rejeição. As informações de auditoria equivalentes podem não ser conservadas",
       "dateFormat": "Formato da data",
       "locale": "Configuração regional",
-      "noLongerPending": "Este pedido já não está pendente. Atualize a caixa de entrada."
+      "noLongerPending": "Este pedido já não está pendente. Atualize a caixa de entrada.",
+      "entityType": "Entidade",
+      "personType": "Tipo de pessoa",
+      "personIndividual": "Pessoa singular",
+      "personNotApplicable": "Não aplicável",
+      "personLoading": "A verificar…",
+      "personCurrent": "Tipo de pessoa atual",
+      "personRequested": "Tipo de pessoa solicitado",
+      "personRequestedValue": "Solicitado: {{type}}",
+      "personFilterIncomplete": "Este filtro oculta {{count}} pedido(s) de clientes sem tipo de pessoa confirmado.",
+      "personFilterCount": "{{count}} de {{total}} pendentes apresentados"
     }
   },
   "cashInventory": {

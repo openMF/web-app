@@ -13,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
 
 import { ClientsService } from './clients.service';
+import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 
 describe('ClientsService', () => {
   let service: ClientsService;
@@ -96,6 +97,20 @@ describe('ClientsService', () => {
       req.flush(mockResponse);
       const result = (await resultPromise) as any;
       expect(result.totalFilteredRecords).toBe(1);
+    });
+
+    it('reads only the ID and legal form of one client and leaves errors to the caller', async () => {
+      const resultPromise = firstValueFrom(service.getClientLegalForm(52));
+
+      const req = httpMock.expectOne((r) => r.url === '/clients/52' && r.method === 'GET');
+      expect(req.request.params.get('fields')).toBe('id,legalForm');
+      expect(req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+      req.flush({ id: 52, legalForm: { id: 2, code: 'legalFormType.entity', value: 'ENTITY' } });
+
+      expect(await resultPromise).toEqual({
+        id: 52,
+        legalForm: { id: 2, code: 'legalFormType.entity', value: 'ENTITY' }
+      });
     });
 
     it('should fetch single client data (GET /clients/:id)', async () => {

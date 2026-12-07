@@ -127,7 +127,17 @@
       "confirmDelete": "Eliminare {{count}} richieste in sospeso: {{ids}}. L’eliminazione rimuove la voce di audit in sospeso e differisce dal rifiuto. Informazioni di audit equivalenti potrebbero non essere conservate",
       "dateFormat": "Formato data",
       "locale": "Impostazioni locali",
-      "noLongerPending": "Questa richiesta non è più in sospeso. Aggiornare la posta in arrivo."
+      "noLongerPending": "Questa richiesta non è più in sospeso. Aggiornare la posta in arrivo.",
+      "entityType": "Entità",
+      "personType": "Tipo di persona",
+      "personIndividual": "Persona fisica",
+      "personNotApplicable": "Non applicabile",
+      "personLoading": "Verifica in corso…",
+      "personCurrent": "Tipo di persona attuale",
+      "personRequested": "Tipo di persona richiesto",
+      "personRequestedValue": "Richiesto: {{type}}",
+      "personFilterIncomplete": "Questo filtro nasconde {{count}} richieste di clienti senza un tipo di persona confermato.",
+      "personFilterCount": "{{count}} di {{total}} in attesa mostrate"
     }
   },
   "cashInventory": {

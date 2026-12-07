@@ -127,7 +127,17 @@
       "confirmDelete": "Dzēst gaidošos pieprasījumus ({{count}}): {{ids}}. Dzēšana noņem gaidošo audita ierakstu un atšķiras no noraidīšanas. Līdzvērtīga audita informācija var netikt saglabāta",
       "dateFormat": "Datuma formāts",
       "locale": "Lokalizācija",
-      "noLongerPending": "Šis pieprasījums vairs negaida. Atsvaidziniet iesūtni."
+      "noLongerPending": "Šis pieprasījums vairs negaida. Atsvaidziniet iesūtni.",
+      "entityType": "Vienība",
+      "personType": "Personas veids",
+      "personIndividual": "Fiziska persona",
+      "personNotApplicable": "Nav piemērojams",
+      "personLoading": "Pārbauda…",
+      "personCurrent": "Pašreizējais personas veids",
+      "personRequested": "Pieprasītais personas veids",
+      "personRequestedValue": "Pieprasīts: {{type}}",
+      "personFilterIncomplete": "Šis filtrs slēpj {{count}} klientu pieprasījumus bez apstiprināta personas veida.",
+      "personFilterCount": "Rāda {{count}} no {{total}} gaidošajiem"
     }
   },
   "cashInventory": {

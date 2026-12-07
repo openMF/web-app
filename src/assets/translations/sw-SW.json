@@ -127,7 +127,17 @@
       "confirmDelete": "Futa maombi {{count}} yanayosubiri: {{ids}}. Kufuta huondoa rekodi ya ukaguzi inayosubiri na ni tofauti na kukataa. Taarifa sawa za ukaguzi huenda zisihifadhiwe",
       "dateFormat": "Muundo wa tarehe",
       "locale": "Mipangilio ya eneo",
-      "noLongerPending": "Ombi hili halisubiri tena. Onyesha upya kikasha."
+      "noLongerPending": "Ombi hili halisubiri tena. Onyesha upya kikasha.",
+      "entityType": "Huluki",
+      "personType": "Aina ya mtu",
+      "personIndividual": "Mtu binafsi",
+      "personNotApplicable": "Haihusiki",
+      "personLoading": "Inakagua…",
+      "personCurrent": "Aina ya mtu ya sasa",
+      "personRequested": "Aina ya mtu iliyoombwa",
+      "personRequestedValue": "Imeombwa: {{type}}",
+      "personFilterIncomplete": "Kichujio hiki kinaficha maombi {{count}} ya wateja yasiyo na aina ya mtu iliyothibitishwa.",
+      "personFilterCount": "Yanaonyeshwa {{count}} kati ya {{total}} yanayosubiri"
     }
   },
   "cashInventory": {

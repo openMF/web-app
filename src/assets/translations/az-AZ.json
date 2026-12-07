@@ -127,7 +127,17 @@
       "confirmDelete": "{{count}} gözləyən sorğunu silin: {{ids}}. Silmə gözləyən audit qeydini silir və rədd etmədən fərqlənir. Ekvivalent audit məlumatı saxlanmaya bilər",
       "dateFormat": "Tarix formatı",
       "locale": "Regional parametrlər",
-      "noLongerPending": "Bu sorğu artıq gözləmir. Gələnləri yeniləyin."
+      "noLongerPending": "Bu sorğu artıq gözləmir. Gələnləri yeniləyin.",
+      "entityType": "Obyekt",
+      "personType": "Şəxsin növü",
+      "personIndividual": "Fiziki şəxs",
+      "personNotApplicable": "Tətbiq edilmir",
+      "personLoading": "Yoxlanılır…",
+      "personCurrent": "Cari şəxs növü",
+      "personRequested": "Tələb olunan şəxs növü",
+      "personRequestedValue": "Tələb olunur: {{type}}",
+      "personFilterIncomplete": "Bu filtr təsdiqlənmiş şəxs növü olmayan {{count}} müştəri sorğusunu gizlədir.",
+      "personFilterCount": "{{total}} gözləyən sorğudan {{count}} göstərilir"
     }
   },
   "cashInventory": {
