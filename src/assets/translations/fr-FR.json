@@ -1594,7 +1594,7 @@
       }
     },
     "breadcrumbs": {
-      "Home": "Maison"
+      "Home": "Accueil"
     },
     "buttons": {
       "Add sub-account": "Ajouter un sous-compte",
@@ -5156,7 +5156,7 @@
       "Block Account": "Bloquer le compte",
       "Block Deposit": "Dépôt en bloc",
       "Block Withdrawal": "Bloquer le retrait",
-      "Breadcrumbs": "Chapelure",
+      "Breadcrumbs": "Fil d'Ariane",
       "Buy Down Fee": "Frais d'achat initial",
       "Buy Down Fee Adjustment": "Ajustement des frais d'achat",
       "Calculate Interest": "Calculer les intérêts",
@@ -5205,7 +5205,7 @@
       "Merchant Issued Refund": "Remboursement émis par le commerçant",
       "Modify Application": "Modifier la demande",
       "More": "Plus",
-      "Navigation": "La navigation",
+      "Navigation": "Navigation",
       "Notifications": "Notifications",
       "Organization": "Organisation",
       "Interest Payment Waiver": "Renonciation au paiement des intérêts",

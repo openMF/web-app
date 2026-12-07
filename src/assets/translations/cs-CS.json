@@ -1595,7 +1595,7 @@
       }
     },
     "breadcrumbs": {
-      "Home": "Domov"
+      "Home": "Domů"
     },
     "buttons": {
       "Add sub-account": "Přidat podúčet",
@@ -5157,7 +5157,7 @@
       "Block Account": "Blokovat účet",
       "Block Deposit": "Blokový vklad",
       "Block Withdrawal": "Blokovat výběr",
-      "Breadcrumbs": "Strouhanka",
+      "Breadcrumbs": "Drobečková navigace",
       "Buy Down Fee": "Poplatek za odkup",
       "Buy Down Fee Adjustment": "Úprava poplatku za odkup",
       "Calculate Interest": "Vypočítejte úrok",

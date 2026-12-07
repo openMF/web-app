@@ -1594,7 +1594,7 @@
       }
     },
     "breadcrumbs": {
-      "Home": "Mājas"
+      "Home": "Sākums"
     },
     "buttons": {
       "Add sub-account": "Pievienot apakškontu",
@@ -5155,7 +5155,7 @@
       "Block Account": "Bloķēt kontu",
       "Block Deposit": "Bloķēt depozītu",
       "Block Withdrawal": "Bloķēt izņemšanu",
-      "Breadcrumbs": "Maizes drupačas",
+      "Breadcrumbs": "Navigācijas ceļš",
       "Buy Down Fee": "Nopirkt Down Fee",
       "Buy Down Fee Adjustment": "Pirkšanas maksas korekcija",
       "Calculate Interest": "Aprēķināt procentus",

@@ -1596,7 +1596,7 @@
       }
     },
     "breadcrumbs": {
-      "Home": "Heim"
+      "Home": "Startseite"
     },
     "buttons": {
       "Add sub-account": "Unterkonto hinzufügen",
@@ -5158,7 +5158,7 @@
       "Block Account": "Konto sperren",
       "Block Deposit": "Blockeinzahlung",
       "Block Withdrawal": "Auszahlung blockieren",
-      "Breadcrumbs": "Semmelbrösel",
+      "Breadcrumbs": "Brotkrümelnavigation",
       "Buy Down Fee": "Anzahlungsgebühr",
       "Buy Down Fee Adjustment": "Anpassung der Buy-Down-Gebühr",
       "Calculate Interest": "Zinsen berechnen",

@@ -1594,7 +1594,7 @@
       }
     },
     "breadcrumbs": {
-      "Home": "집"
+      "Home": "홈"
     },
     "buttons": {
       "Add sub-account": "하위 계정 추가",
@@ -5156,7 +5156,7 @@
       "Block Account": "블록 계정",
       "Block Deposit": "블록입금",
       "Block Withdrawal": "출금 차단",
-      "Breadcrumbs": "빵 부스러기",
+      "Breadcrumbs": "탐색 경로",
       "Buy Down Fee": "구매 수수료",
       "Buy Down Fee Adjustment": "매수 수수료 조정",
       "Calculate Interest": "이자 계산",
@@ -5205,7 +5205,7 @@
       "Merchant Issued Refund": "판매자가 환불한 금액",
       "Modify Application": "애플리케이션 수정",
       "More": "더",
-      "Navigation": "항해",
+      "Navigation": "탐색",
       "Notifications": "알림",
       "Organization": "조직",
       "Interest Payment Waiver": "이자 지급 면제",
