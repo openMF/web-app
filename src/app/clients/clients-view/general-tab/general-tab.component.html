@@ -181,10 +181,12 @@
                 <mifosx-account-number [accountNo]="loan.accountNo"></mifosx-account-number>
               </span>
               <div class="acc-status-row">
+                @let loanStatusKey = loan.status | statusLabel: 'loan';
                 <span class="status-pill" [ngClass]="loanSeverity(loan)">
                   <span class="dot"></span>
                   {{
-                    'labels.catalogs.' + (loan.inArrears ? 'In Arrears' : loan.status?.value || 'Unknown') | translate
+                    (loan.inArrears ? 'labels.catalogs.In Arrears' : loanStatusKey || 'labels.catalogs.Unknown')
+                      | translate
                   }}
                 </span>
                 <span class="product-type-chip loan">
@@ -313,7 +315,7 @@
               <div class="acc-status-row">
                 <span class="status-pill" [ngClass]="accountSeverity(saving)">
                   <span class="dot"></span>
-                  {{ 'labels.catalogs.' + (saving.status?.value || 'Unknown') | translate }}
+                  {{ (saving.status | statusLabel: 'savings') || 'labels.catalogs.Unknown' | translate }}
                 </span>
                 <span class="product-type-chip savings">{{ 'labels.heading.Saving Accounts' | translate }}</span>
               </div>
@@ -409,7 +411,7 @@
               <div class="acc-status-row">
                 <span class="status-pill" [ngClass]="accountSeverity(fixed)">
                   <span class="dot"></span>
-                  {{ 'labels.catalogs.' + (fixed.status?.value || 'Unknown') | translate }}
+                  {{ (fixed.status | statusLabel: 'savings') || 'labels.catalogs.Unknown' | translate }}
                 </span>
                 <span class="product-type-chip fixed-deposit">{{
                   'labels.heading.Fixed Deposit Accounts' | translate
@@ -481,7 +483,7 @@
               <div class="acc-status-row">
                 <span class="status-pill" [ngClass]="accountSeverity(recurring)">
                   <span class="dot"></span>
-                  {{ 'labels.catalogs.' + (recurring.status?.value || 'Unknown') | translate }}
+                  {{ (recurring.status | statusLabel: 'savings') || 'labels.catalogs.Unknown' | translate }}
                 </span>
                 <span class="product-type-chip recurring">{{
                   'labels.heading.Recurring Deposit Accounts' | translate

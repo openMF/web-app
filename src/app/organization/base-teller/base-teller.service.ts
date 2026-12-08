@@ -58,7 +58,7 @@ export interface DepositClient {
   mobileNo?: string;
   officeName?: string;
   active?: boolean;
-  status?: { value?: string; code?: string };
+  status?: { id?: number; value?: string; code?: string };
 }
 
 export interface DepositSavingsAccount {
@@ -73,7 +73,7 @@ export interface DepositSavingsAccount {
   clientName?: string;
   clientDisplayName?: string;
   currency?: { code?: string; decimalPlaces?: number };
-  depositType?: { value?: string };
+  depositType?: { id?: number; code?: string; value?: string };
   timeline?: { activatedOnDate?: number[] };
   nominalAnnualInterestRate?: number;
   minRequiredBalance?: number;
@@ -81,6 +81,7 @@ export interface DepositSavingsAccount {
   currencyCode?: string;
   status?:
     | {
+        id?: number;
         active?: boolean;
         value?: string;
         code?: string;

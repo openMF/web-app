@@ -24,6 +24,7 @@ import {
 } from '@angular/material/table';
 import { MatTooltip } from '@angular/material/tooltip';
 import { StatusLookupPipe } from '../../../pipes/status-lookup.pipe';
+import { StatusLabelPipe } from '../../../pipes/status-label.pipe';
 import { AccountsFilterPipe } from '../../../pipes/accounts-filter.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
@@ -51,6 +52,7 @@ import { GroupsService } from '../../groups.service';
     MatRowDef,
     MatRow,
     StatusLookupPipe,
+    StatusLabelPipe,
     AccountsFilterPipe,
     DateFormatPipe
   ],

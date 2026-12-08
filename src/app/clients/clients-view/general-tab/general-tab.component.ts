@@ -31,6 +31,7 @@ import { AccountNumberComponent } from '../../../shared/account-number/account-n
 import { LongTextComponent } from '../../../shared/long-text/long-text.component';
 import { MatTooltip } from '@angular/material/tooltip';
 import { StatusLookupPipe } from '../../../pipes/status-lookup.pipe';
+import { StatusLabelPipe } from '../../../pipes/status-label.pipe';
 import { AccountsFilterPipe } from '../../../pipes/accounts-filter.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
@@ -68,6 +69,7 @@ import { LoanProductService } from 'app/products/loan-products/services/loan-pro
     LongTextComponent,
     MatTooltip,
     StatusLookupPipe,
+    StatusLabelPipe,
     AccountsFilterPipe,
     DateFormatPipe,
     FormatNumberPipe,
