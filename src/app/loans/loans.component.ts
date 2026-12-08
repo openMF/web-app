@@ -56,6 +56,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { addListingIds, validateListingPage } from 'app/core/utils/listing-page';
 import { environment } from '../../environments/environment';
+import { isSearchTooShort, MIN_SEARCH_LENGTH, searchQuery } from 'app/core/utils/search-text';
 
 type Severity = 'active' | 'arrears' | 'pending' | 'closed' | 'rejected' | 'neutral';
 type SortDirection = '' | 'asc' | 'desc';
@@ -194,6 +195,11 @@ export class LoansComponent implements OnInit {
   private lastPageRequested = false;
   private viewRows: any[] = [];
   private searchPending = false;
+  /**
+   * The loans on the page before the search text changed. A cancelled search shows them again.
+   * Null when the page must load again, for example because a request was in progress.
+   */
+  private pageBeforeSearch: { loans: any[]; loadError: boolean; scope: string } | null = null;
   private additionalFilterPending = false;
   private exportCancel?: Subject<void>;
 
@@ -214,6 +220,9 @@ export class LoansComponent implements OnInit {
   currentPage = 0;
 
   filterText = '';
+  /** True when the search box has text, but too little to start a search. */
+  searchTooShort = false;
+  readonly minSearchLength = MIN_SEARCH_LENGTH;
   showClosedAccounts = false;
   sortColumn = '';
   sortDirection: SortDirection = '';
@@ -604,11 +613,39 @@ export class LoansComponent implements OnInit {
   }
 
   onSearchInput(value: string) {
-    const text = value.trim().toLowerCase();
-    if (text === this.filterText && !this.searchPending) return;
+    this.searchTooShort = isSearchTooShort(value);
+    const text = searchQuery(value).trim().toLowerCase();
+    if (text === this.filterText) {
+      if (this.searchPending) this.cancelPendingSearch();
+      return;
+    }
+    let page = this.pageBeforeSearch;
+    if (!this.searchPending) {
+      page = this.pageLoading ? null : { loans: this.pagedLoans, loadError: this.loadError, scope: this.scope };
+    }
     this.searchPending = true;
     this.pauseForQuery();
+    this.pageBeforeSearch = page;
     this.searchInput$.next(text);
+  }
+
+  /**
+   * The search text is back to the current search: show the page as it was, without a new request.
+   * If the tenant or the user changed meanwhile, the page loads again.
+   */
+  private cancelPendingSearch() {
+    this.searchPending = false;
+    const page = this.pageBeforeSearch;
+    this.pageBeforeSearch = null;
+    if (page === null || page.scope !== this.listingScope()) {
+      this.refreshLoans();
+      return;
+    }
+    this.pagedLoans = page.loans;
+    this.loadError = page.loadError;
+    this.pageLoading = false;
+    this.loadPageDatatables();
+    this.cdr.markForCheck();
   }
 
   clearSearch(searchInput: HTMLInputElement) {
@@ -1515,6 +1552,7 @@ export class LoansComponent implements OnInit {
   }
 
   private pauseForQuery() {
+    this.pageBeforeSearch = null;
     this.loanRequest?.unsubscribe();
     this.cancelExport();
     this.pageDatatableRequests.unsubscribe();

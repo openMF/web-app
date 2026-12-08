@@ -6336,6 +6336,7 @@
       "No loan was found": "Hakuna mkopo uliopatikana",
       "Search or set a filter to see loans": "Tafuta au weka kichujio ili kuona mikopo",
       "SearchByLoan": "Tafuta kwa nambari ya akaunti, mkopaji au bidhaa",
+      "Minimum search length": "Andika angalau herufi {{count}} ili kutafuta",
       "Map tiles unavailable": "Vipande vya ramani havipatikani",
       "Manage exchange rates and currency conversion": "Dhibiti viwango vya ubadilishaji na ubadilishaji wa sarafu",
       "No exchange rates found": "Hakuna viwango vya ubadilishaji vilivyopatikana",

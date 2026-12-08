@@ -6336,6 +6336,7 @@
       "No loan was found": "Neviens aizdevums nav atrasts",
       "Search or set a filter to see loans": "Meklējiet vai iestatiet filtru, lai redzētu aizdevumus",
       "SearchByLoan": "Meklēt pēc konta numura, aizņēmēja vai produkta",
+      "Minimum search length": "Lai meklētu, ievadiet vismaz {{count}} rakstzīmes",
       "Map tiles unavailable": "Kartes elementi nav pieejami",
       "Manage exchange rates and currency conversion": "Pārvaldīt valūtas kursus un valūtas konvertēšanu",
       "No exchange rates found": "Valūtas kursi nav atrasti",

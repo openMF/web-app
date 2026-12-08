@@ -6335,6 +6335,7 @@
       "No loan was found": "대출을 찾을 수 없습니다",
       "Search or set a filter to see loans": "대출을 보려면 검색하거나 필터를 설정하세요",
       "SearchByLoan": "계좌 번호, 차용인 또는 상품으로 검색",
+      "Minimum search length": "검색하려면 {{count}}자 이상 입력하세요",
       "Map tiles unavailable": "지도 타일을 사용할 수 없습니다",
       "Manage exchange rates and currency conversion": "환율 및 통화 변환 관리",
       "No exchange rates found": "환율을 찾을 수 없습니다",

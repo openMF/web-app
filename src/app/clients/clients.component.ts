@@ -36,6 +36,7 @@ import { PageLoaderComponent } from '../shared/page-loader/page-loader.component
 import { addListingIds, validateListingPage } from 'app/core/utils/listing-page';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { isSearchTooShort, MIN_SEARCH_LENGTH, searchQuery } from 'app/core/utils/search-text';
 
 export const DEBOUNCE_MS = 500;
 
@@ -173,6 +174,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
   ];
   currentPage = 0;
   filterText = '';
+  /** True when the search box has text, but too little to start a search. */
+  searchTooShort = false;
+  readonly minSearchLength = MIN_SEARCH_LENGTH;
 
   sortAttribute = '';
   sortDirection = '';
@@ -190,6 +194,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   /** The complete text-search result is kept only while filtering within this workspace. */
   private allRows: any[] | null = null;
+  /**
+   * The list display before the search text changed. A cancelled search shows it again.
+   * Null when the list must load again, for example because a request was in progress.
+   */
+  private displayBeforeSearch: { exists: boolean; notExists: boolean } | null = null;
   private scope = '';
 
   /**
@@ -221,12 +230,20 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   onSearchInput(value: string) {
     if (this.isComposing) return;
-    if (value !== this.filterText || this.searchPending) {
+    this.searchTooShort = isSearchTooShort(value);
+    if (searchQuery(value) !== this.filterText) {
+      if (!this.searchPending) {
+        this.displayBeforeSearch = this.isLoading
+          ? null
+          : { exists: this.existsClientsToFilter, notExists: this.notExistsClientsToFilter };
+      }
       this.searchPending = true;
       this.clientsRequestSub?.unsubscribe();
       this.existsClientsToFilter = false;
       this.notExistsClientsToFilter = false;
       this.isLoading = true;
+    } else if (this.searchPending) {
+      this.cancelPendingSearch();
     }
     this.searchInput$.next(value);
   }
@@ -242,16 +259,44 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   clearSearch(searchInput: HTMLInputElement) {
     searchInput.value = '';
+    this.searchTooShort = false;
     this.searchInput$.next('');
     this.search('');
   }
 
   search(value: string) {
-    if (this.filterText === value && !this.loadError && !this.searchPending) return;
+    const query = searchQuery(value);
+    if (query === this.filterText) {
+      if (this.searchPending) {
+        this.cancelPendingSearch();
+        return;
+      }
+      // After a failed load, the same search text loads again. A text that is too short does not.
+      if (!this.loadError || isSearchTooShort(value)) return;
+    }
     this.searchPending = false;
+    this.displayBeforeSearch = null;
     this.allRows = null;
-    this.filterText = value;
+    this.filterText = query;
     this.resetPaginator();
+  }
+
+  /**
+   * The search text is back to the current search: show the list as it was, without a new request.
+   * If the tenant or the user changed meanwhile, the list loads again.
+   */
+  private cancelPendingSearch() {
+    this.searchPending = false;
+    const display = this.displayBeforeSearch;
+    this.displayBeforeSearch = null;
+    if (display === null || this.scope !== this.listingScope()) {
+      this.getClients();
+      return;
+    }
+    this.existsClientsToFilter = display.exists;
+    this.notExistsClientsToFilter = display.notExists;
+    this.isLoading = false;
+    this.cdr.markForCheck();
   }
 
   /**
@@ -335,6 +380,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   private getClients() {
     this.clientsRequestSub?.unsubscribe();
+    this.displayBeforeSearch = null;
     if (this.searchPending) return;
     const scope = this.listingScope();
     if (scope !== this.scope) {
