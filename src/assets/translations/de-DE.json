@@ -468,47 +468,6 @@
       "changed": "Die Wiederherstellungsdaten oder der Anmeldebereich haben sich geändert. Laden Sie die Seite neu, um die aktuelle Anfrage wiederherzustellen."
     }
   },
-  "catalogUpdates": {
-    "actions": {
-      "retry": "Erneut versuchen",
-      "update": "Aktualisieren",
-      "updateCategory": "{{category}} aktualisieren",
-      "updating": "Wird aktualisiert...",
-      "updatingCategory": "{{category}} wird aktualisiert"
-    },
-    "categories": {
-      "ACCOUNTING": "Buchhaltung",
-      "GENERAL": "Allgemeine Kataloge",
-      "USERS": "Benutzer"
-    },
-    "errors": {
-      "alreadyRunning": "Diese Katalogaktualisierung wird bereits ausgeführt",
-      "interrupted": "Die vorherige Katalogaktualisierung wurde unterbrochen. Bitte erneut versuchen",
-      "load": "Die Katalogaktualisierungsstatus konnten nicht geladen werden",
-      "sourceValidation": "Die Katalogquelle konnte nicht geprüft werden. Bitte erneut versuchen",
-      "unknown": "Die Katalogaktualisierung ist fehlgeschlagen. Bitte erneut versuchen",
-      "update": "Die Katalogaktualisierung konnte nicht abgeschlossen werden. Bitte erneut versuchen"
-    },
-    "labels": {
-      "lastAttempt": "Letzter Versuch",
-      "lastUpdate": "Letzte Aktualisierung",
-      "needsUpdate": "Aktualisierung erforderlich",
-      "neverUpdated": "Noch nie aktualisiert",
-      "no": "Nein",
-      "status": "Status",
-      "yes": "Ja"
-    },
-    "messages": {
-      "loading": "Katalogaktualisierungsstatus werden geladen...",
-      "success": "Die Kataloge wurden aktualisiert"
-    },
-    "status": {
-      "CURRENT": "Aktuell",
-      "FAILED": "Aktualisierung fehlgeschlagen",
-      "UPDATING": "Wird aktualisiert...",
-      "UPDATE_REQUIRED": "Aktualisierung erforderlich"
-    }
-  },
   "denominationCatalog": {
     "title": "Stückelungskatalog",
     "description": "Banknoten und Münzen, die in den Bargeldabläufen von Base Teller gezählt werden. Nur aktive Stückelungen können gezählt werden; registrierte Stückelungen können weder bearbeitet noch deaktiviert oder gelöscht werden.",
@@ -2333,7 +2292,6 @@
     "heading": {
       "Address & Location": "Adresse und Standort",
       "Cash Payment": "Barzahlung",
-      "Catalog Updates": "Katalogaktualisierungen",
       "Confirmation": "Bestätigung",
       "Pricing": "Preisgestaltung",
       "Receipt": "Beleg",
@@ -5243,7 +5201,6 @@
       "Self Service": "Selbstbedienung",
       "Sell Loan": "Darlehen verkaufen",
       "Settings": "Einstellungen",
-      "Specials": "Sondervorgänge",
       "Sign Out": "Abmelden",
       "System": "System",
       "Task Management": "Aufgabenmanagement",
@@ -11641,10 +11598,6 @@
       "cashExchange": {
         "description": "Scheine und Münzen wechseln",
         "terms": "wechseln, stückelung, scheine, münzen, kleingeld"
-      },
-      "catalogUpdates": {
-        "description": "Dienste, Währungen und Stückelungen",
-        "terms": "katalog, aktualisieren, synchronisieren, dienste"
       },
       "denominationCatalog": {
         "description": "Banknoten und Münzen, die bei Bargeldvorgängen gezählt werden",

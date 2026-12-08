@@ -468,47 +468,6 @@
       "changed": "La información de recuperación o el ámbito de inicio de sesión cambió. Recargue para recuperar la solicitud actual."
     }
   },
-  "catalogUpdates": {
-    "actions": {
-      "retry": "Reintentar",
-      "update": "Actualizar",
-      "updateCategory": "Actualizar {{category}}",
-      "updating": "Actualizando...",
-      "updatingCategory": "Actualizando {{category}}"
-    },
-    "categories": {
-      "ACCOUNTING": "Contabilidad",
-      "GENERAL": "Catálogos generales",
-      "USERS": "Usuarios"
-    },
-    "errors": {
-      "alreadyRunning": "Esta actualización de catálogo ya está en curso",
-      "interrupted": "La actualización anterior del catálogo fue interrumpida. Inténtelo de nuevo",
-      "load": "No se pudieron cargar los estados de actualización de los catálogos",
-      "sourceValidation": "No se pudo validar el origen del catálogo. Inténtelo de nuevo",
-      "unknown": "La actualización del catálogo falló. Inténtelo de nuevo",
-      "update": "No se pudo completar la solicitud de actualización del catálogo. Inténtelo de nuevo"
-    },
-    "labels": {
-      "lastAttempt": "Último intento",
-      "lastUpdate": "Última actualización",
-      "needsUpdate": "Requiere actualización",
-      "neverUpdated": "Nunca actualizado",
-      "no": "No",
-      "status": "Estado",
-      "yes": "Sí"
-    },
-    "messages": {
-      "loading": "Cargando estados de actualización de catálogos...",
-      "success": "Los catálogos se han actualizado"
-    },
-    "status": {
-      "CURRENT": "Actualizado",
-      "FAILED": "Error de actualización",
-      "UPDATING": "Actualizando...",
-      "UPDATE_REQUIRED": "Actualización requerida"
-    }
-  },
   "denominationCatalog": {
     "title": "Catálogo de denominaciones",
     "description": "Billetes y monedas que cuentan los flujos de efectivo de Base Teller. Solo se pueden contar las denominaciones activas; las denominaciones registradas no se pueden editar, desactivar ni eliminar.",
@@ -2331,7 +2290,6 @@
     "heading": {
       "Address & Location": "Domicilio y ubicación",
       "Cash Payment": "Pago en efectivo",
-      "Catalog Updates": "Actualizaciones de catálogos",
       "Confirmation": "Confirmación",
       "Pricing": "Tarificación",
       "Receipt": "Comprobante",
@@ -5242,7 +5200,6 @@
       "Self Service": "Autoservicio",
       "Sell Loan": "Vender Crédito",
       "Settings": "Ajustes",
-      "Specials": "Especiales",
       "Sign Out": "Salir",
       "System": "Sistema",
       "Task Management": "Administración de tareas",
@@ -11487,10 +11444,6 @@
       "cashExchange": {
         "description": "Cambiar billetes y monedas",
         "terms": "cambio, denominaciones, billetes, monedas, cambiar"
-      },
-      "catalogUpdates": {
-        "description": "Servicios, divisas y denominaciones",
-        "terms": "catálogo, actualizar, sincronizar, servicios"
       },
       "denominationCatalog": {
         "description": "Billetes y monedas que se cuentan en las operaciones de efectivo",
