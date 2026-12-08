@@ -55,6 +55,8 @@ import { sanitizeCsvValue } from 'app/core/utils/csv.utils';
 import { SettingsService } from 'app/settings/settings.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { addListingIds, validateListingPage } from 'app/core/utils/listing-page';
+import { environment } from '../../environments/environment';
+import { isSearchTooShort, MIN_SEARCH_LENGTH, searchQuery } from 'app/core/utils/search-text';
 
 type Severity = 'active' | 'arrears' | 'pending' | 'closed' | 'rejected' | 'neutral';
 type SortDirection = '' | 'asc' | 'desc';
@@ -193,6 +195,11 @@ export class LoansComponent implements OnInit {
   private lastPageRequested = false;
   private viewRows: any[] = [];
   private searchPending = false;
+  /**
+   * The loans on the page before the search text changed. A cancelled search shows them again.
+   * Null when the page must load again, for example because a request was in progress.
+   */
+  private pageBeforeSearch: { loans: any[]; loadError: boolean; scope: string } | null = null;
   private additionalFilterPending = false;
   private exportCancel?: Subject<void>;
 
@@ -213,6 +220,9 @@ export class LoansComponent implements OnInit {
   currentPage = 0;
 
   filterText = '';
+  /** True when the search box has text, but too little to start a search. */
+  searchTooShort = false;
+  readonly minSearchLength = MIN_SEARCH_LENGTH;
   showClosedAccounts = false;
   sortColumn = '';
   sortDirection: SortDirection = '';
@@ -528,14 +538,30 @@ export class LoansComponent implements OnInit {
   }
 
   private get usesNativePaging(): boolean {
-    return (
-      this.showClosedAccounts &&
-      !this.filterText &&
-      this.selectedOfficeId === null &&
-      this.selectedLoanProductId === null &&
-      !this.sortColumn &&
-      this.activeFilters.every((filter) => !this.isFilterConfigured(filter))
+    return this.showClosedAccounts && !this.hasQuery && !this.sortColumn;
+  }
+
+  /** True when the user has typed a search text or set a filter. */
+  private get hasQuery(): boolean {
+    return !!(
+      this.filterText ||
+      this.selectedOfficeId !== null ||
+      this.selectedLoanProductId !== null ||
+      this.activeFilters.some((filter) => this.isFilterConfigured(filter))
     );
+  }
+
+  /**
+   * When MIFOS_PRELOAD_LOANS is false, the list does not load all the loans when the page opens.
+   * It loads only after the user types a search text or sets a filter.
+   */
+  private get waitsForQuery(): boolean {
+    return !environment.preloadLoans && !this.hasQuery;
+  }
+
+  /** True when the page waits for a search or a filter. The template then shows a hint in place of the list. */
+  get awaitingQuery(): boolean {
+    return this.waitsForQuery && !this.pageLoading && !this.loadError;
   }
 
   private get sortPending(): boolean {
@@ -587,11 +613,39 @@ export class LoansComponent implements OnInit {
   }
 
   onSearchInput(value: string) {
-    const text = value.trim().toLowerCase();
-    if (text === this.filterText && !this.searchPending) return;
+    this.searchTooShort = isSearchTooShort(value);
+    const text = searchQuery(value).trim().toLowerCase();
+    if (text === this.filterText) {
+      if (this.searchPending) this.cancelPendingSearch();
+      return;
+    }
+    let page = this.pageBeforeSearch;
+    if (!this.searchPending) {
+      page = this.pageLoading ? null : { loans: this.pagedLoans, loadError: this.loadError, scope: this.scope };
+    }
     this.searchPending = true;
     this.pauseForQuery();
+    this.pageBeforeSearch = page;
     this.searchInput$.next(text);
+  }
+
+  /**
+   * The search text is back to the current search: show the page as it was, without a new request.
+   * If the tenant or the user changed meanwhile, the page loads again.
+   */
+  private cancelPendingSearch() {
+    this.searchPending = false;
+    const page = this.pageBeforeSearch;
+    this.pageBeforeSearch = null;
+    if (page === null || page.scope !== this.listingScope()) {
+      this.refreshLoans();
+      return;
+    }
+    this.pagedLoans = page.loans;
+    this.loadError = page.loadError;
+    this.pageLoading = false;
+    this.loadPageDatatables();
+    this.cdr.markForCheck();
   }
 
   clearSearch(searchInput: HTMLInputElement) {
@@ -726,7 +780,9 @@ export class LoansComponent implements OnInit {
       );
       if (this.exportCancel !== cancel || scope !== this.listingScope()) return;
       // Load the spreadsheet engine only when the user requests an export.
-      const { Workbook } = await import('exceljs');
+      // exceljs is a CommonJS package: the production build gives its exports on `default`.
+      const exceljs: any = await import('exceljs');
+      const { Workbook } = exceljs.Workbook ? exceljs : exceljs.default;
       if (this.exportCancel !== cancel || this.destroyRef.destroyed) return;
       const workbook = new Workbook();
       const worksheet = workbook.addWorksheet('Loans');
@@ -1496,6 +1552,7 @@ export class LoansComponent implements OnInit {
   }
 
   private pauseForQuery() {
+    this.pageBeforeSearch = null;
     this.loanRequest?.unsubscribe();
     this.cancelExport();
     this.pageDatatableRequests.unsubscribe();
@@ -1535,6 +1592,11 @@ export class LoansComponent implements OnInit {
         this.datatableRequests.delete(table);
         this.dtLoading.delete(table);
       }
+    }
+    if (this.waitsForQuery) {
+      this.pageLoading = false;
+      this.cdr.markForCheck();
+      return;
     }
     if (this.usesNativePaging) {
       const offset = this.currentPage * this.pageSize;
@@ -1641,12 +1703,7 @@ export class LoansComponent implements OnInit {
             map((): void => undefined)
           );
         }
-        const filtersApplied =
-          this.filterText ||
-          this.selectedOfficeId !== null ||
-          this.selectedLoanProductId !== null ||
-          this.activeFilters.some((filter) => this.isFilterConfigured(filter));
-        const sparseMatches = filtersApplied || this.viewRows.length === 0;
+        const sparseMatches = this.hasQuery || this.viewRows.length === 0;
         if (this.portfolioTotal !== null && (sparseMatches || !this.showClosedAccounts)) {
           const total = this.portfolioTotal;
           const batchSize = (sparseMatches ? 3 : 1) * LOAN_SCAN_PAGE_SIZE;
