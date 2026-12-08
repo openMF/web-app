@@ -25,6 +25,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatTabGroup, MatTab } from '@angular/material/tabs';
 import { StatusLookupPipe } from '../../pipes/status-lookup.pipe';
+import { StatusLabelPipe } from '../../pipes/status-label.pipe';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
@@ -47,6 +48,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     ShareAccountTableComponent,
     MemberGroupsComponent,
     StatusLookupPipe,
+    StatusLabelPipe,
     DateFormatPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush

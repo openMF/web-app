@@ -468,47 +468,6 @@
       "changed": "Recovery information or the signed-in scope changed. Reload to recover the current request."
     }
   },
-  "catalogUpdates": {
-    "actions": {
-      "retry": "Retry",
-      "update": "Update",
-      "updateCategory": "Update {{category}}",
-      "updating": "Updating...",
-      "updatingCategory": "Updating {{category}}"
-    },
-    "categories": {
-      "ACCOUNTING": "Accounting",
-      "GENERAL": "General Catalogs",
-      "USERS": "Users"
-    },
-    "errors": {
-      "alreadyRunning": "This catalog update is already running",
-      "interrupted": "The previous catalog update was interrupted. Please retry",
-      "load": "Catalog update statuses could not be loaded",
-      "sourceValidation": "The catalog source could not be validated. Please retry",
-      "unknown": "The catalog update failed. Please retry",
-      "update": "The catalog update request could not be completed. Please retry"
-    },
-    "labels": {
-      "lastAttempt": "Last Attempt",
-      "lastUpdate": "Last Update",
-      "needsUpdate": "Needs Update",
-      "neverUpdated": "Never Updated",
-      "no": "No",
-      "status": "Status",
-      "yes": "Yes"
-    },
-    "messages": {
-      "loading": "Loading catalog update statuses...",
-      "success": "The catalogs have been updated"
-    },
-    "status": {
-      "CURRENT": "Current",
-      "FAILED": "Update Failed",
-      "UPDATING": "Updating...",
-      "UPDATE_REQUIRED": "Update Required"
-    }
-  },
   "denominationCatalog": {
     "title": "Denomination Catalog",
     "description": "Banknotes and coins that Base Teller cash workflows count. Only active denominations can be counted; registered denominations cannot be edited, deactivated or deleted.",
@@ -2334,7 +2293,6 @@
     "heading": {
       "Address & Location": "Address & Location",
       "Cash Payment": "Cash Payment",
-      "Catalog Updates": "Catalog Updates",
       "Confirmation": "Confirmation",
       "Pricing": "Pricing",
       "Receipt": "Receipt",
@@ -3394,6 +3352,7 @@
       "Current Balance": "Current Balance",
       "Current Balances": "Current Balances",
       "Current Business Date": "Current Business Date",
+      "Current Deposit": "Current Deposit",
       "Current Market Price": "Current Market Price",
       "Current Price": "Current Price",
       "Currently Running": "Currently Running",
@@ -5249,7 +5208,6 @@
       "Self Service": "Self Service",
       "Sell Loan": "Sell Loan",
       "Settings": "Settings",
-      "Specials": "Specials",
       "Sign Out": "Logout",
       "System": "System",
       "Task Management": "Task Management",
@@ -5326,8 +5284,10 @@
       "Closed (rescheduled)": "Closed (rescheduled)",
       "Closed (written off)": "Closed (written off)",
       "Fraud": "Fraud",
+      "Matured": "Matured",
       "Overpaid": "Overpaid",
       "Pending": "Pending",
+      "Premature Closed": "Premature Closed",
       "Rejected": "Rejected",
       "Submitted and pending approval": "Submitted and pending approval",
       "Transfer in progress": "Transfer in progress",
@@ -11769,10 +11729,6 @@
       "cashExchange": {
         "description": "Exchange notes and coins",
         "terms": "change, denominations, notes, coins, break bills"
-      },
-      "catalogUpdates": {
-        "description": "Services, currencies and denominations",
-        "terms": "catalog, update, synchronize, sync, services"
       },
       "denominationCatalog": {
         "description": "Banknotes and coins counted in cash operations",

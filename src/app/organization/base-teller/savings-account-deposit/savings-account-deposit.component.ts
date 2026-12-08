@@ -69,6 +69,7 @@ import {
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { StatusLabelPipe, statusLabelKey, UNKNOWN_STATUS_LABEL_KEY } from 'app/pipes/status-label.pipe';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { environment } from 'environments/environment';
 import {
@@ -164,7 +165,8 @@ type DepositFormGroup = FormGroup<{
     MatStepperPrevious,
     TellerAmlScreeningComponent,
     CdkTextareaAutosize,
-    FaIconComponent
+    FaIconComponent,
+    StatusLabelPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -970,12 +972,21 @@ export class SavingsAccountDepositComponent implements OnInit {
     afterNextRender(() => searchInput.focus(), { injector: this.injector });
   }
 
+  /**
+   * Translation key for the customer's lifecycle status. The client's own status decides; the `active` flag only
+   * labels a customer whose status is missing or unrecognized. Returns `null` when the response carries neither.
+   */
+  customerStatusLabel(customer: DepositClient): string | null {
+    const key = statusLabelKey('client', customer.status);
+    if (key && key !== UNKNOWN_STATUS_LABEL_KEY) return key;
+    if (customer.active === true) return extract('labels.status.Active');
+    if (customer.active === false) return extract('labels.catalogs.Inactive');
+    return key;
+  }
+
+  /** Translation key for the account's status. Display only: eligibility is `isActiveSavingsAccount`. */
   accountStatusLabel(account: DepositSavingsAccount): string {
-    const status = account.status;
-    return (
-      (typeof status === 'string' ? status : status?.value) ||
-      (this.isActiveSavingsAccount(account) ? 'labels.status.Active' : 'depositSelection.ineligible')
-    );
+    return statusLabelKey('savings', account.status) ?? UNKNOWN_STATUS_LABEL_KEY;
   }
 
   accountBalance(account: DepositSavingsAccount): number | null {

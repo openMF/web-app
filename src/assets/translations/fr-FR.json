@@ -468,47 +468,6 @@
       "changed": "Les informations de récupération ou le périmètre de connexion ont changé. Rechargez pour récupérer la demande actuelle."
     }
   },
-  "catalogUpdates": {
-    "actions": {
-      "retry": "Réessayer",
-      "update": "Mettre à jour",
-      "updateCategory": "Mettre à jour {{category}}",
-      "updating": "Mise à jour...",
-      "updatingCategory": "Mise à jour de {{category}}"
-    },
-    "categories": {
-      "ACCOUNTING": "Comptabilité",
-      "GENERAL": "Catalogues généraux",
-      "USERS": "Utilisateurs"
-    },
-    "errors": {
-      "alreadyRunning": "Cette mise à jour du catalogue est déjà en cours",
-      "interrupted": "La mise à jour précédente du catalogue a été interrompue. Veuillez réessayer",
-      "load": "Impossible de charger les états de mise à jour des catalogues",
-      "sourceValidation": "La source du catalogue n’a pas pu être validée. Veuillez réessayer",
-      "unknown": "La mise à jour du catalogue a échoué. Veuillez réessayer",
-      "update": "La demande de mise à jour du catalogue n’a pas pu aboutir. Veuillez réessayer"
-    },
-    "labels": {
-      "lastAttempt": "Dernière tentative",
-      "lastUpdate": "Dernière mise à jour",
-      "needsUpdate": "Mise à jour nécessaire",
-      "neverUpdated": "Jamais mis à jour",
-      "no": "Non",
-      "status": "État",
-      "yes": "Oui"
-    },
-    "messages": {
-      "loading": "Chargement des états de mise à jour des catalogues...",
-      "success": "Les catalogues ont été mis à jour"
-    },
-    "status": {
-      "CURRENT": "À jour",
-      "FAILED": "Échec de la mise à jour",
-      "UPDATING": "Mise à jour...",
-      "UPDATE_REQUIRED": "Mise à jour requise"
-    }
-  },
   "denominationCatalog": {
     "title": "Catalogue des coupures",
     "description": "Billets et pièces comptés par les flux d’espèces Base Teller. Seules les coupures actives peuvent être comptées ; les coupures enregistrées ne peuvent être ni modifiées, ni désactivées, ni supprimées.",
@@ -2146,7 +2105,7 @@
       "Same as repayment period": "Identique à la période de remboursement",
       "Saturday": "Samedi",
       "Saving No Activity Fee": "Économiser sans frais d'activité",
-      "Savings": "Des économies",
+      "Savings": "Épargne",
       "Savings Account": "Compte d'épargne",
       "Savings Activation": "Activation de l'épargne",
       "Savings Transactions": "Transactions Épargne",
@@ -2331,7 +2290,6 @@
     "heading": {
       "Address & Location": "Adresse et localisation",
       "Cash Payment": "Paiement en espèces",
-      "Catalog Updates": "Mises à jour des catalogues",
       "Confirmation": "Confirmation",
       "Pricing": "Tarification",
       "Receipt": "Reçu",
@@ -3392,6 +3350,7 @@
       "Current Balance": "Solde actuel",
       "Current Balances": "Soldes courants",
       "Current Business Date": "Date d'ouverture actuelle",
+      "Current Deposit": "Dépôt à vue",
       "Current Market Price": "Prix ​​actuel du marché",
       "Current Price": "Prix ​​du jour",
       "Currently Running": "Actuellement en cours d'exécution",
@@ -5240,7 +5199,6 @@
       "Self Service": "En libre service",
       "Sell Loan": "Prêt de vente",
       "Settings": "Paramètres",
-      "Specials": "Opérations spéciales",
       "Sign Out": "Se déconnecter",
       "System": "Système",
       "Task Management": "Gestion des tâches",
@@ -5325,8 +5283,10 @@
       "Closed (rescheduled)": "Fermé (reprogrammé)",
       "Closed (written off)": "Fermé (radié)",
       "Fraud": "Fraude",
+      "Matured": "Échu",
       "Overpaid": "Trop payant",
       "Pending": "En attente",
+      "Premature Closed": "Clôturé par anticipation",
       "Rejected": "Rejeté",
       "Submitted and pending approval": "Approbation soumise et en attente",
       "Transfer in progress": "Transfert en cours",
@@ -11636,10 +11596,6 @@
       "cashExchange": {
         "description": "Changer des billets et des pièces",
         "terms": "change, coupures, billets, pièces, monnaie"
-      },
-      "catalogUpdates": {
-        "description": "Services, devises et coupures",
-        "terms": "catalogue, mise à jour, synchroniser, services"
       },
       "denominationCatalog": {
         "description": "Billets et pièces comptés lors des opérations en espèces",

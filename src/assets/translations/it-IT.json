@@ -468,47 +468,6 @@
       "changed": "I dati di recupero o l’ambito di accesso sono cambiati. Ricaricare per recuperare la richiesta attuale."
     }
   },
-  "catalogUpdates": {
-    "actions": {
-      "retry": "Riprova",
-      "update": "Aggiorna",
-      "updateCategory": "Aggiorna {{category}}",
-      "updating": "Aggiornamento...",
-      "updatingCategory": "Aggiornamento di {{category}}"
-    },
-    "categories": {
-      "ACCOUNTING": "Contabilità",
-      "GENERAL": "Cataloghi generali",
-      "USERS": "Utenti"
-    },
-    "errors": {
-      "alreadyRunning": "Questo aggiornamento del catalogo è già in corso",
-      "interrupted": "Il precedente aggiornamento del catalogo è stato interrotto. Riprova",
-      "load": "Impossibile caricare gli stati di aggiornamento dei cataloghi",
-      "sourceValidation": "Impossibile convalidare l’origine del catalogo. Riprova",
-      "unknown": "Aggiornamento del catalogo non riuscito. Riprova",
-      "update": "Impossibile completare la richiesta di aggiornamento del catalogo. Riprova"
-    },
-    "labels": {
-      "lastAttempt": "Ultimo tentativo",
-      "lastUpdate": "Ultimo aggiornamento",
-      "needsUpdate": "Aggiornamento necessario",
-      "neverUpdated": "Mai aggiornato",
-      "no": "No",
-      "status": "Stato",
-      "yes": "Sì"
-    },
-    "messages": {
-      "loading": "Caricamento degli stati di aggiornamento dei cataloghi...",
-      "success": "I cataloghi sono stati aggiornati"
-    },
-    "status": {
-      "CURRENT": "Aggiornato",
-      "FAILED": "Aggiornamento non riuscito",
-      "UPDATING": "Aggiornamento...",
-      "UPDATE_REQUIRED": "Aggiornamento richiesto"
-    }
-  },
   "denominationCatalog": {
     "title": "Catalogo dei tagli",
     "description": "Banconote e monete contate dai flussi di contante di Base Teller. Solo i tagli attivi possono essere contati; i tagli registrati non possono essere modificati, disattivati né eliminati.",
@@ -2331,7 +2290,6 @@
     "heading": {
       "Address & Location": "Indirizzo e posizione",
       "Cash Payment": "Pagamento in contanti",
-      "Catalog Updates": "Aggiornamenti dei cataloghi",
       "Confirmation": "Conferma",
       "Pricing": "Tariffazione",
       "Receipt": "Ricevuta",
@@ -3392,6 +3350,7 @@
       "Current Balance": "Bilancio corrente",
       "Current Balances": "Saldi correnti",
       "Current Business Date": "Data lavorativa corrente",
+      "Current Deposit": "Deposito a vista",
       "Current Market Price": "Prezzo di mercato attuale",
       "Current Price": "Il prezzo di oggi",
       "Currently Running": "Attualmente in esecuzione",
@@ -5239,7 +5198,6 @@
       "Self Service": "Self service",
       "Sell Loan": "Vendere prestito",
       "Settings": "Impostazioni",
-      "Specials": "Operazioni speciali",
       "Sign Out": "Disconnessione",
       "System": "Sistema",
       "Task Management": "Gestione dei compiti",
@@ -5323,10 +5281,12 @@
       "Closed": "Chiuso",
       "Closed (obligations met)": "Chiuso (obblighi incontrati)",
       "Closed (rescheduled)": "Chiuso (riprogrammata)",
-      "Closed (written off)": "Chiuso (scritto)",
+      "Closed (written off)": "Chiuso (stralciato)",
       "Fraud": "Frode",
+      "Matured": "Scaduto",
       "Overpaid": "Pagato in eccesso",
-      "Pending": "In attesa di",
+      "Pending": "In attesa",
+      "Premature Closed": "Chiuso anticipatamente",
       "Rejected": "Respinto",
       "Submitted and pending approval": "Approvazione presentata e in sospeso",
       "Transfer in progress": "Trasferimento in corso",
@@ -11636,10 +11596,6 @@
       "cashExchange": {
         "description": "Cambiare banconote e monete",
         "terms": "cambio, tagli, banconote, monete, spiccioli"
-      },
-      "catalogUpdates": {
-        "description": "Servizi, valute e tagli",
-        "terms": "catalogo, aggiornare, sincronizzare, servizi"
       },
       "denominationCatalog": {
         "description": "Banconote e monete contate nelle operazioni in contanti",

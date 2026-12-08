@@ -113,13 +113,9 @@
                         <div class="customer-information">
                           <div class="customer-title">
                             <strong>{{ customerName }}</strong>
-                            @if (customer.status?.value || customer.active !== undefined) {
+                            @if (customerStatusLabel(customer); as customerStatusKey) {
                               <span class="status-badge" [class.active]="customer.active === true">
-                                {{
-                                  customer.status?.value ||
-                                    ((customer.active ? 'labels.status.Active' : 'labels.catalogs.Inactive')
-                                      | translate)
-                                }}
+                                {{ customerStatusKey | translate }}
                               </span>
                             }
                           </div>
@@ -193,8 +189,8 @@
                               <span class="account-number">{{
                                 account.accountNo || account.accountNumber || account.id
                               }}</span>
-                              @if (account.depositType?.value) {
-                                <span class="secondary-text">{{ account.depositType.value }}</span>
+                              @if (account.depositType | statusLabel: 'depositType'; as depositTypeKey) {
+                                <span class="secondary-text">{{ depositTypeKey | translate }}</span>
                               }
                               @if (!isActiveSavingsAccount(account)) {
                                 <span class="ineligible-reason"

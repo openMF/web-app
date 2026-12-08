@@ -529,12 +529,6 @@ const routes: Routes = [
           data: { title: 'eod.title', breadcrumb: 'eod.title' }
         },
         {
-          // Catalog Updates lives under the Specials tab (WEB-1497); links to its former URL still open it there.
-          path: 'base-teller/catalog-updates',
-          pathMatch: 'full',
-          redirectTo: '/specials/catalog-updates'
-        },
-        {
           path: 'base-teller/cash-allocations',
           component: CashAllocationComponent,
           canActivate: [cashAllocationGuard],

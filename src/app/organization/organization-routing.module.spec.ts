@@ -16,6 +16,7 @@ import { RouterModule, ROUTES, Route } from '@angular/router';
 import { OrganizationRoutingModule } from './organization-routing.module';
 import { CashDrawerPickupComponent } from './base-teller/cash-drawer-pickup/cash-drawer-pickup.component';
 import { cashDrawerPickupGuard } from './base-teller/cash-drawer-pickup/cash-drawer-pickup.guard';
+import { denominationCatalogGuard } from './base-teller/denomination-catalog/denomination-catalog.guard';
 
 function flatten(routes: Route[]): Route[] {
   return routes.flatMap((route) => [
@@ -43,15 +44,26 @@ describe('Organization pickup routing', () => {
     expect(pickup?.data).toEqual({ title: 'cashPickup.title', breadcrumb: 'cashPickup.title' });
   });
 
-  it('redirects the former Catalog Updates URL to its Specials tab instead of rendering it (WEB-1497)', () => {
+  it('no longer routes the retired Catalog Updates URL, so it falls through to the not-found page (WEB-1567)', () => {
     TestBed.configureTestingModule({ imports: [
         RouterModule.forRoot([]),
         OrganizationRoutingModule
       ] });
     const routes = flatten(TestBed.inject(ROUTES).flat());
 
-    expect(routes.filter((route) => route.path === 'base-teller/catalog-updates')).toEqual([
-      { path: 'base-teller/catalog-updates', pathMatch: 'full', redirectTo: '/specials/catalog-updates' }
-    ]);
+    expect(routes.filter((route) => route.path?.includes('catalog-updates'))).toEqual([]);
+    expect(routes.filter((route) => String(route.redirectTo ?? '').includes('specials'))).toEqual([]);
+  });
+
+  it('keeps the guarded Denomination Catalog route, which is not part of the retired Catalog Updates', () => {
+    TestBed.configureTestingModule({ imports: [
+        RouterModule.forRoot([]),
+        OrganizationRoutingModule
+      ] });
+    const routes = flatten(TestBed.inject(ROUTES).flat());
+    const catalog = routes.find((route) => route.path === 'base-teller/denomination-catalog');
+
+    expect(catalog?.canActivate).toContain(denominationCatalogGuard);
+    expect(catalog?.loadComponent).toBeDefined();
   });
 });

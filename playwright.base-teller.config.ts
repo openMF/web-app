@@ -15,7 +15,6 @@ export default defineConfig({
     'cash-inventory-monitoring.spec.ts',
     'cash-drawer-pickup-readiness.spec.ts',
     'cash-transfer-drawer-recovery.spec.ts',
-    'catalog-updates-specials-tab.spec.ts',
     'credit-payment-configuration.spec.ts',
     'denomination-catalog.spec.ts',
     'returned-check-payment.spec.ts',

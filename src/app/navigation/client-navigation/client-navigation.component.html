@@ -15,7 +15,7 @@
           {{ clientData.displayName }}
           <span [className]="clientData.status.code | statusLookup">
             <fa-icon
-              matTooltip="{{ clientData.status.value }}"
+              [matTooltip]="clientData.status | statusLabel: 'client' | translate"
               matTooltipPosition="right"
               icon="circle"
               size="lg"

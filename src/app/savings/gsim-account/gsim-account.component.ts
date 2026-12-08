@@ -28,6 +28,7 @@ import { NgClass } from '@angular/common';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { StatusLookupPipe } from '../../pipes/status-lookup.pipe';
+import { StatusLabelPipe } from '../../pipes/status-label.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 interface SavingAccount {
@@ -85,7 +86,8 @@ interface GroupData {
     MatPaginator,
     MatCard,
     MatCardContent,
-    StatusLookupPipe
+    StatusLookupPipe,
+    StatusLabelPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

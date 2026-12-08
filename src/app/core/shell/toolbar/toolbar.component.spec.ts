@@ -6,12 +6,12 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { Component, NO_ERRORS_SCHEMA } from '@angular/core';
+import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSidenav } from '@angular/material/sidenav';
-import { Router, provideRouter } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TranslateModule } from '@ngx-translate/core';
@@ -29,11 +29,8 @@ import { ThemeToggleComponent } from 'app/shared/theme-toggle/theme-toggle.compo
 import { environment } from 'environments/environment';
 import { ToolbarComponent } from './toolbar.component';
 
-@Component({ template: '' })
-class BlankComponent {}
-
-/** WEB-1497: Catalog Updates is reached from the Specials tab of the toolbar. */
-describe('ToolbarComponent Specials tab', () => {
+/** WEB-1567: the manual Catalog Updates screen and its Specials tab were retired; the other tabs stay as they were. */
+describe('ToolbarComponent navigation', () => {
   let fixture: ComponentFixture<ToolbarComponent>;
   const originalRbac = environment.productionModeEnableRBAC;
 
@@ -45,10 +42,7 @@ describe('ToolbarComponent Specials tab', () => {
         TranslateModule.forRoot()
       ],
       providers: [
-        provideRouter([
-          { path: 'home', component: BlankComponent },
-          { path: 'specials/catalog-updates', component: BlankComponent }
-        ]),
+        provideRouter([]),
         provideNoopAnimations(),
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
         { provide: BreakpointObserver, useValue: { observe: () => of({ matches: false }) } },
@@ -58,7 +52,7 @@ describe('ToolbarComponent Specials tab', () => {
         { provide: DocumentationLinksService, useValue: { open: jest.fn() } }
       ]
     });
-    // The tab is under test, not the self-contained widgets that share the toolbar.
+    // The tabs are under test, not the self-contained widgets that share the toolbar.
     TestBed.overrideComponent(ToolbarComponent, {
       remove: {
         imports: [
@@ -76,43 +70,65 @@ describe('ToolbarComponent Specials tab', () => {
     fixture.detectChanges();
   }
 
-  const specialsTab = (): HTMLElement | null => fixture.nativeElement.querySelector('.specials-link');
+  const tabs = (): HTMLElement[] => Array.from(fixture.nativeElement.querySelectorAll('.tab-nav-bar .tab-link'));
+  const tabLabels = (): string[] => tabs().map((tab) => tab.textContent?.trim() ?? '');
+  const openMenuItems = (): string[] =>
+    Array.from(document.querySelectorAll('.cdk-overlay-container [mat-menu-item]')).map(
+      (item) => item.textContent?.trim() ?? ''
+    );
 
   afterEach(() => {
     environment.productionModeEnableRBAC = originalRbac;
   });
 
   it.each([
-    ['READ_BASE_TELLER_CATALOG_UPDATE'],
-    ['ALL_FUNCTIONS_READ'],
-    ['ALL_FUNCTIONS']
-  ])('shows the Specials tab to a user with %s', async (permission) => {
-    await render([permission]);
+    [['ALL_FUNCTIONS']],
+    [['ALL_FUNCTIONS_READ']],
+    [[
+        'READ_BASE_TELLER_CATALOG_UPDATE',
+        'UPDATE_BASE_TELLER_CATALOG_UPDATE'
+      ]]
+  ])('offers no Specials tab or Catalog Updates entry to a user with %j', async (permissions) => {
+    await render(permissions);
 
-    expect(specialsTab()?.textContent).toContain('labels.menus.Specials');
+    expect(fixture.nativeElement.querySelector('.specials-link')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('labels.menus.Specials');
+    expect(fixture.nativeElement.textContent).not.toContain('labels.heading.Catalog Updates');
   });
 
-  it('hides the Specials tab from a user who cannot read catalog updates', async () => {
-    await render([
-      'UPDATE_BASE_TELLER_CATALOG_UPDATE',
-      'READ_REPORT'
+  it('keeps every other tab, in its usual order, for a user with all functions', async () => {
+    await render(['ALL_FUNCTIONS']);
+
+    expect(tabLabels()).toEqual([
+      'labels.menus.Institution',
+      'labels.menus.Accounting',
+      'labels.menus.Reports',
+      'labels.menus.Admin',
+      'labels.menus.Configuration Wizard'
     ]);
-
-    expect(specialsTab()).toBeNull();
   });
 
-  it('marks the Specials tab as the current location only while a Specials screen is shown', async () => {
-    await render(['READ_BASE_TELLER_CATALOG_UPDATE']);
-    const router = TestBed.inject(Router);
+  it('still shows each tab only to users with its permissions', async () => {
+    await render(['READ_REPORT']);
 
-    await router.navigateByUrl('/specials/catalog-updates');
-    fixture.detectChanges();
-    expect(specialsTab()!.classList).toContain('tab-link-active');
-    expect(specialsTab()!.getAttribute('aria-current')).toBe('true');
+    expect(tabLabels()).toEqual(['labels.menus.Reports']);
+  });
 
-    await router.navigateByUrl('/home');
+  it('opens the institution menu with its usual destinations and no Specials submenu', async () => {
+    await render(['ALL_FUNCTIONS']);
+
+    tabs()[0].click();
     fixture.detectChanges();
-    expect(specialsTab()!.classList).not.toContain('tab-link-active');
-    expect(specialsTab()!.hasAttribute('aria-current')).toBe(false);
+    await fixture.whenStable();
+
+    expect(openMenuItems()).toEqual([
+      'labels.menus.Clients',
+      'labels.menus.Loans',
+      'labels.menus.Groups',
+      'labels.menus.Centers',
+      'labels.menus.Accounting',
+      'labels.menus.Reports',
+      'labels.menus.Admin'
+    ]);
   });
 });
