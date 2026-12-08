@@ -27,7 +27,8 @@ interface Window {
     oauthAppId?: string;
     defaultLanguage?: string;
     supportedLanguages?: string;
-    preloadClients?: boolean;
+    preloadClients?: boolean | string;
+    preloadLoans?: boolean | string;
     defaultCharDelimiter?: string;
     displayBackEndInfo?: string;
     reportIssueUrl?: string;

@@ -10,13 +10,14 @@ import { DatePipe } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideRouter } from '@angular/router';
-import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { TranslateModule } from '@ngx-translate/core';
 import { Observable, Subject, of, throwError } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { PageLoaderComponent } from 'app/shared/page-loader/page-loader.component';
 import { LoansComponent } from './loans.component';
 import { LoansService } from './loans.service';
+import { environment } from '../../environments/environment';
 
 const loan = (id: number, status: object = { id: 300, active: true, value: 'Active' }) => ({
   id,
@@ -88,6 +89,14 @@ describe('LoansComponent listing', () => {
     expect(component.pagedLoans).toHaveLength(50);
     expect(component.dataComplete).toBe(true);
     expect(component.totalRows).toBe(50);
+  });
+
+  it('shows no search hint when the loans load as the page opens', () => {
+    fixture.detectChanges();
+
+    expect(getLoansPage).toHaveBeenCalled();
+    expect(component.awaitingQuery).toBe(false);
+    expect(fixture.nativeElement.querySelector('.query-hint').hidden).toBe(true);
   });
 
   it('requests one visible page when the initial rows fill it', () => {
@@ -227,5 +236,268 @@ describe('LoansComponent listing', () => {
     ]);
     expect(component.totalRows).toBe(150);
     expect(component.pagedLoans[0].id).toBe(150);
+  });
+
+  describe('when MIFOS_PRELOAD_LOANS is false', () => {
+    const defaultPreload = environment.preloadLoans;
+
+    beforeEach(() => {
+      environment.preloadLoans = false;
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      environment.preloadLoans = defaultPreload;
+      jest.useRealTimers();
+    });
+
+    it('loads no loans when the page opens and shows the search hint', () => {
+      fixture.detectChanges();
+
+      expect(getLoansPage).not.toHaveBeenCalled();
+      expect(component.pageLoading).toBe(false);
+      expect(component.hasResults).toBe(false);
+      expect(component.awaitingQuery).toBe(true);
+      const hint: HTMLElement = fixture.nativeElement.querySelector('.query-hint');
+      expect(hint.hidden).toBe(false);
+      expect(hint.textContent).toContain('labels.text.Search or set a filter to see loans');
+      expect(fixture.nativeElement.querySelector('.empty-state').hidden).toBe(true);
+    });
+
+    it('loads the loans after the user searches', () => {
+      getLoansPage.mockReturnValue(
+        of(
+          pageOf(
+            [
+              loan(1),
+              loan(2)
+            ],
+            2
+          )
+        )
+      );
+      fixture.detectChanges();
+
+      component.onSearchInput('Synthetic Borrower 2');
+      jest.advanceTimersByTime(200);
+
+      expect(getLoansPage).toHaveBeenCalled();
+      expect(component.pagedLoans.map((row) => row.id)).toEqual([2]);
+      expect(component.awaitingQuery).toBe(false);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.query-hint').hidden).toBe(true);
+    });
+
+    it('loads the loans after the user selects an office', () => {
+      getLoansPage.mockReturnValue(
+        of(
+          pageOf(
+            [
+              loan(1),
+              loan(2)
+            ],
+            2
+          )
+        )
+      );
+      fixture.detectChanges();
+
+      component.onOfficeChange(1);
+
+      expect(getLoansPage).toHaveBeenCalled();
+      expect(component.pagedLoans.map((row) => row.id)).toEqual([2]);
+    });
+
+    it('stops loading when the user clears the search', () => {
+      getLoansPage.mockReturnValue(
+        of(
+          pageOf(
+            [
+              loan(1),
+              loan(2)
+            ],
+            2
+          )
+        )
+      );
+      fixture.detectChanges();
+      component.onSearchInput('Synthetic');
+      jest.advanceTimersByTime(200);
+      getLoansPage.mockClear();
+
+      component.onSearchInput('');
+      jest.advanceTimersByTime(200);
+
+      expect(getLoansPage).not.toHaveBeenCalled();
+      expect(component.hasResults).toBe(false);
+      expect(component.pageLoading).toBe(false);
+      expect(component.awaitingQuery).toBe(true);
+      fixture.detectChanges();
+      // The loans of the cleared search are all loaded, but the page must not say that no loan was found.
+      expect(fixture.nativeElement.querySelector('.empty-state').hidden).toBe(true);
+    });
+
+    it('cancels the datatable request when the user removes the only datatable filter', () => {
+      const loansService: any = TestBed.inject(LoansService);
+      loansService.getLoanDataTables = () =>
+        of([
+          {
+            registeredTableName: 'loan_extra',
+            columnHeaderData: [
+              { columnName: 'loan_id', columnDisplayType: 'INTEGER' },
+              { columnName: 'score', columnDisplayType: 'STRING' }
+            ]
+          }
+        ]);
+      const datatableRows = new Subject<any>();
+      loansService.queryLoanDatatableRows = jest.fn(() => datatableRows);
+      getLoansPage.mockReturnValue(
+        of(
+          pageOf(
+            [
+              loan(1),
+              loan(2)
+            ],
+            2
+          )
+        )
+      );
+      fixture.detectChanges();
+      component.toggleAddFilterMenu();
+      component.addFilter('dt:loan_extra:score');
+      const [filter] = component.activeFilters;
+      component.updateFilterText(filter, 'gold');
+      jest.advanceTimersByTime(200);
+      expect(loansService.queryLoanDatatableRows).toHaveBeenCalled();
+      expect(datatableRows.observed).toBe(true);
+      getLoansPage.mockClear();
+
+      component.removeFilter(filter.uid);
+
+      expect(datatableRows.observed).toBe(false);
+      expect(getLoansPage).not.toHaveBeenCalled();
+      expect(component.awaitingQuery).toBe(true);
+    });
+  });
+
+  it('starts the search only at 3 characters and shows a hint before that', () => {
+    jest.useFakeTimers();
+    try {
+      getLoansPage.mockReturnValue(
+        of(
+          pageOf(
+            [
+              loan(1),
+              loan(2),
+              loan(3)
+            ],
+            3
+          )
+        )
+      );
+      fixture.detectChanges();
+      const requests = getLoansPage.mock.calls.length;
+      const input: HTMLInputElement = fixture.nativeElement.querySelector('.search input');
+      const typeSearch = (value: string) => {
+        input.value = value;
+        input.dispatchEvent(new Event('input'));
+      };
+
+      typeSearch(' b ');
+      jest.advanceTimersByTime(200);
+      fixture.detectChanges();
+      expect(component.searchTooShort).toBe(true);
+      expect(component.filterText).toBe('');
+      expect(component.pageLoading).toBe(false);
+      expect(component.pagedLoans).toHaveLength(3);
+      expect(fixture.nativeElement.querySelector('.search-hint')).not.toBeNull();
+
+      typeSearch('Borrower 2');
+      jest.advanceTimersByTime(200);
+      fixture.detectChanges();
+      expect(component.searchTooShort).toBe(false);
+      expect(component.filterText).toBe('borrower 2');
+      expect(component.pagedLoans.map((row) => row.id)).toEqual([2]);
+      expect(fixture.nativeElement.querySelector('.search-hint')).toBeNull();
+
+      typeSearch('Bo');
+      jest.advanceTimersByTime(200);
+      expect(component.filterText).toBe('');
+      expect(component.pagedLoans).toHaveLength(3);
+      expect(getLoansPage.mock.calls.length).toBe(requests);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('cancels a pending search without a new page request when the text gets shorter than 3 characters again', () => {
+    jest.useFakeTimers();
+    try {
+      getLoansPage.mockImplementation((offset, limit) =>
+        of(
+          pageOf(
+            Array.from({ length: limit }, (_, index) => loan(offset + index + 1)),
+            120
+          )
+        )
+      );
+      component.showClosedAccounts = true;
+      fixture.detectChanges();
+      const requests = getLoansPage.mock.calls.length;
+      const shownBefore = component.pagedLoans;
+      const input: HTMLInputElement = fixture.nativeElement.querySelector('.search input');
+      const typeSearch = (value: string) => {
+        input.value = value;
+        input.dispatchEvent(new Event('input'));
+      };
+
+      typeSearch('abc');
+      jest.advanceTimersByTime(100);
+      expect(component.pageLoading).toBe(true);
+      expect(component.pagedLoans).toHaveLength(0);
+      typeSearch('ab');
+      jest.advanceTimersByTime(200);
+
+      expect(component.filterText).toBe('');
+      expect(component.pageLoading).toBe(false);
+      expect(component.pagedLoans).toBe(shownBefore);
+      expect(component.dataComplete).toBe(true);
+      expect(getLoansPage.mock.calls.length).toBe(requests);
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it('loads the loans again when a pending search is cancelled after the user changed', () => {
+    jest.useFakeTimers();
+    try {
+      getLoansPage.mockReturnValue(
+        of(
+          pageOf(
+            [
+              loan(1),
+              loan(2)
+            ],
+            2
+          )
+        )
+      );
+      fixture.detectChanges();
+      const authService: any = TestBed.inject(AuthenticationService);
+      authService.getCredentials = () => ({ userId: 2, permissions: ['ALL_FUNCTIONS'] });
+      getLoansPage.mockClear();
+
+      component.onSearchInput('Synthetic');
+      component.onSearchInput('');
+
+      expect(getLoansPage).toHaveBeenCalled();
+      expect(component.pageLoading).toBe(false);
+      expect(component.pagedLoans.map((row) => row.id)).toEqual([
+        1,
+        2
+      ]);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

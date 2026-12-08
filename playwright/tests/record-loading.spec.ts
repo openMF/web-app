@@ -8,6 +8,7 @@
 
 import { expect, Page, Route, test } from '@playwright/test';
 import { Workbook } from 'exceljs';
+import { loggedSleep } from '../utils/sleep';
 
 function loanFixture(id: number) {
   const closed = id % 5 === 0;
@@ -40,7 +41,13 @@ function clientFixture(id: number) {
   };
 }
 
-async function prepare(page: Page, totalLoans = 120, customColumn = false, locale = 'en-US') {
+async function prepare(
+  page: Page,
+  totalLoans = 120,
+  customColumn = false,
+  locale = 'en-US',
+  env: Record<string, string> = {}
+) {
   await page.addInitScript(
     ({ customColumn, locale }) => {
       sessionStorage.setItem(
@@ -72,7 +79,7 @@ async function prepare(page: Page, totalLoans = 120, customColumn = false, local
   await page.route('**/assets/env.js', (route) =>
     route.fulfill({
       contentType: 'application/javascript',
-      body: `window.env = { fineractApiUrl: location.origin, fineractApiUrls: location.origin, defaultLanguage: '${locale}', displayBackEndInfo: 'false' };`
+      body: `window.env = Object.assign({ fineractApiUrl: location.origin, fineractApiUrls: location.origin, defaultLanguage: '${locale}', displayBackEndInfo: 'false' }, ${JSON.stringify(env)});`
     })
   );
 
@@ -283,6 +290,76 @@ test('applies the latest search and preserves exact office and product matching'
   await product.click();
   await page.getByRole('option', { name: 'Synthetic Product 1' }).click();
   await expect(loanRows(page).first()).toContainText('Synthetic Borrower 2');
+});
+
+test('waits for a search before it loads loans and clients when preloading is off', async ({ page }) => {
+  // The Docker image writes the settings into env.js as strings.
+  const { requests, clientRequests } = await prepare(page, 1800, false, 'en-US', {
+    preloadLoans: 'false',
+    preloadClients: 'false'
+  });
+  await open(page, 'loans');
+  const loanSearch = page.locator('mifosx-loans input').first();
+  await expect(loanSearch).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(requests).toHaveLength(0);
+  await expect(loanRows(page)).toHaveCount(0);
+  await expect(page.locator('mifosx-loans .empty-state')).toBeHidden();
+  const hint = page.locator('mifosx-loans .query-hint');
+  await expect(hint).toBeVisible();
+  await expect(hint).toHaveText('Search or set a filter to see loans');
+
+  await loanSearch.fill('Synthetic Borrower 1247');
+  await expect(loanRows(page)).toHaveCount(1);
+  await expect(loanRows(page).first()).toContainText('Synthetic Borrower 1247');
+  expect(requests.length).toBeGreaterThan(0);
+  await expect(hint).toBeHidden();
+
+  await open(page, 'clients');
+  const clientSearch = page.locator('mifosx-clients input').first();
+  await expect(clientSearch).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(clientRequests).toHaveLength(0);
+  const clientHint = page.locator('mifosx-clients .query-hint');
+  await expect(clientHint).toBeVisible();
+  await expect(clientHint).toHaveText('Search or select a status to see clients');
+
+  await clientSearch.fill('Synthetic Client 7');
+  await expect(page.locator('mifosx-clients .list-row')).toHaveCount(1);
+  await expect(clientHint).toBeHidden();
+  expect(clientRequests).toHaveLength(1);
+  expect(clientRequests[0].request.text).toBe('Synthetic Client 7');
+});
+
+test('starts the loan and client search only after 3 characters', async ({ page }) => {
+  const { requests, clientRequests } = await prepare(page);
+  await open(page, 'loans');
+  await expect(loanRows(page)).toHaveCount(50);
+  const loanRequests = requests.length;
+  const loanSearch = page.locator('mifosx-loans input').first();
+  await loanSearch.fill('zz');
+  await expect(page.locator('mifosx-loans .search-hint')).toHaveText('Type at least 3 characters to search');
+  await loggedSleep(500, 'Let the 200 ms loan search debounce pass, to show that 2 characters do not filter');
+  await expect(loanRows(page)).toHaveCount(50);
+  expect(requests).toHaveLength(loanRequests);
+  await loanSearch.fill('Synthetic Borrower 117');
+  await expect(loanRows(page)).toHaveCount(1);
+  await expect(page.locator('mifosx-loans .search-hint')).toHaveCount(0);
+
+  await open(page, 'clients');
+  const clientRows = page.locator('mifosx-clients .list-row');
+  await expect(clientRows).toHaveCount(50);
+  clientRequests.length = 0;
+  const clientSearch = page.locator('mifosx-clients .search input');
+  await clientSearch.fill('Sy');
+  await clientSearch.press('Enter');
+  await expect(page.locator('mifosx-clients .search-hint')).toHaveText('Type at least 3 characters to search');
+  await loggedSleep(800, 'Let the 500 ms client search debounce pass, to show that 2 characters send no request');
+  expect(clientRequests).toHaveLength(0);
+  await expect(clientRows).toHaveCount(50);
+  await clientSearch.fill('Synthetic Client 7');
+  await expect(clientRows).toHaveCount(1);
+  expect(clientRequests.map((request) => request.request.text)).toEqual(['Synthetic Client 7']);
 });
 
 test('keeps customer pagination and uses the exact pending bucket with 43 bounded requests', async ({ page }) => {
