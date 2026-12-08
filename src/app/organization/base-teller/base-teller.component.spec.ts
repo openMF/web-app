@@ -821,7 +821,6 @@ describe('BaseTellerComponent', () => {
           'cashPickup',
           'cashRegisterClosing',
           'cashTransfers',
-          'catalogUpdates',
           'denominationCatalog',
           'depositInTransit',
           'endOfDayClosing',
@@ -1009,6 +1008,8 @@ describe('BaseTellerComponent', () => {
         ])
       );
       expect(sent.filter((request) => !request.startsWith('GET '))).toEqual([]);
+      // WEB-1567: the retired manual catalog synchronization is neither read nor triggered.
+      expect(sent.filter((request) => request.includes('/catalog-updates'))).toEqual([]);
       http.verify();
     });
   });
@@ -1033,6 +1034,15 @@ describe('BaseTellerComponent', () => {
         'foreignCurrency',
         'cashOnHand'
       ]);
+    });
+
+    it('no longer finds the retired Catalog Updates; a catalog search finds only the Denomination Catalog', async () => {
+      await setup();
+
+      await search('sync');
+      expect(operationIds('.results [data-operation]')).toEqual([]);
+      await search('catalog');
+      expect(operationIds('.results [data-operation]')).toEqual(['denominationCatalog']);
     });
 
     it('announces the number of results and shows an empty state with the query', async () => {

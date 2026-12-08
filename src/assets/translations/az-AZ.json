@@ -468,47 +468,6 @@
       "changed": "Bərpa məlumatları və ya giriş əhatəsi dəyişib. Cari sorğunu bərpa etmək üçün səhifəni yeniləyin."
     }
   },
-  "catalogUpdates": {
-    "actions": {
-      "retry": "Yenidən cəhd edin",
-      "update": "Yeniləyin",
-      "updateCategory": "{{category}} kataloqunu yeniləyin",
-      "updating": "Yenilənir...",
-      "updatingCategory": "{{category}} yenilənir"
-    },
-    "categories": {
-      "ACCOUNTING": "Mühasibat",
-      "GENERAL": "Ümumi kataloqlar",
-      "USERS": "İstifadəçilər"
-    },
-    "errors": {
-      "alreadyRunning": "Bu kataloq yeniləməsi artıq icra olunur",
-      "interrupted": "Əvvəlki kataloq yeniləməsi dayandırıldı. Yenidən cəhd edin",
-      "load": "Kataloq yeniləmə statuslarını yükləmək mümkün olmadı",
-      "sourceValidation": "Kataloq mənbəyini yoxlamaq mümkün olmadı. Yenidən cəhd edin",
-      "unknown": "Kataloq yeniləməsi uğursuz oldu. Yenidən cəhd edin",
-      "update": "Kataloq yeniləmə sorğusunu tamamlamaq mümkün olmadı. Yenidən cəhd edin"
-    },
-    "labels": {
-      "lastAttempt": "Son cəhd",
-      "lastUpdate": "Son yeniləmə",
-      "needsUpdate": "Yeniləmə lazımdır",
-      "neverUpdated": "Heç vaxt yenilənməyib",
-      "no": "Xeyr",
-      "status": "Status",
-      "yes": "Bəli"
-    },
-    "messages": {
-      "loading": "Kataloq yeniləmə statusları yüklənir...",
-      "success": "Kataloqlar yeniləndi"
-    },
-    "status": {
-      "CURRENT": "Cari",
-      "FAILED": "Yeniləmə uğursuz oldu",
-      "UPDATING": "Yenilənir...",
-      "UPDATE_REQUIRED": "Yeniləmə tələb olunur"
-    }
-  },
   "denominationCatalog": {
     "title": "Nominal kataloqu",
     "description": "Base Teller nağd pul axınlarının saydığı əskinas və sikkələr. Yalnız aktiv nominallar sayıla bilər; qeydiyyatdan keçmiş nominallar redaktə edilə, deaktiv edilə və ya silinə bilməz.",
@@ -2130,7 +2089,6 @@
     "heading": {
       "Address & Location": "Ünvan və məkan",
       "Cash Payment": "Nağd ödəniş",
-      "Catalog Updates": "Kataloq yeniləmələri",
       "Confirmation": "Təsdiq",
       "Pricing": "Qiymətləndirmə",
       "Receipt": "Qəbz",
@@ -5041,7 +4999,6 @@
       "Self Service": "Özünəxidmət",
       "Sell Loan": "Krediti sat",
       "Settings": "Parametrlər",
-      "Specials": "Xüsusi əməliyyatlar",
       "Sign Out": "Çıxış et",
       "System": "Sistem",
       "Task Management": "Tapşırıqların idarə edilməsi",
@@ -11624,10 +11581,6 @@
       "cashExchange": {
         "description": "Exchange notes and coins",
         "terms": "change, denominations, notes, coins, break bills"
-      },
-      "catalogUpdates": {
-        "description": "Services, currencies and denominations",
-        "terms": "catalog, update, synchronize, sync, services"
       },
       "denominationCatalog": {
         "description": "Nağd pul əməliyyatlarında sayılan əskinas və sikkələr",

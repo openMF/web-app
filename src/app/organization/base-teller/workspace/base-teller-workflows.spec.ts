@@ -160,8 +160,8 @@ const PREVIOUS_INVENTORY: ReadonlyArray<readonly [
   ]
 ];
 
-/** WEB-1497 moved Catalog Updates to the Specials tab; its former Base Teller URL redirects there. */
-const RELOCATED = ['catalogUpdates'];
+/** WEB-1567 retired the manual Catalog Updates screen; the rest of the previous inventory is unchanged. */
+const RETIRED = ['catalogUpdates'];
 /** Operations added after WEB-1484, with their route and permission. */
 const ADDED: typeof PREVIOUS_INVENTORY = [
   [
@@ -171,7 +171,7 @@ const ADDED: typeof PREVIOUS_INVENTORY = [
   ]
 ];
 const STILL_IN_BASE_TELLER = [
-  ...PREVIOUS_INVENTORY.filter(([id]) => !RELOCATED.includes(id)),
+  ...PREVIOUS_INVENTORY.filter(([id]) => !RETIRED.includes(id)),
   ...ADDED
 ];
 
@@ -192,15 +192,10 @@ describe('Base Teller operation registry', () => {
   });
 
   describe('inventory', () => {
-    it('contains exactly the 25 operations of the previous landing page plus those added since', () => {
-      expect(BASE_TELLER_WORKFLOWS).toHaveLength(26);
+    it('contains the operations of the previous landing page, less the retired ones, plus those added since', () => {
+      expect(BASE_TELLER_WORKFLOWS).toHaveLength(25);
       expect(BASE_TELLER_WORKFLOWS.map((workflow) => workflow.id).sort()).toEqual(
-        [
-          ...PREVIOUS_INVENTORY,
-          ...ADDED
-        ]
-          .map(([id]) => id)
-          .sort()
+        STILL_IN_BASE_TELLER.map(([id]) => id).sort()
       );
     });
 
@@ -218,26 +213,22 @@ describe('Base Teller operation registry', () => {
     );
 
     it('has unique ids and unique routes, so nothing is merged or lost', () => {
-      expect(new Set(BASE_TELLER_WORKFLOWS.map((workflow) => workflow.id)).size).toBe(26);
-      expect(new Set(BASE_TELLER_WORKFLOWS.map((workflow) => workflow.route.join('/'))).size).toBe(26);
+      expect(new Set(BASE_TELLER_WORKFLOWS.map((workflow) => workflow.id)).size).toBe(25);
+      expect(new Set(BASE_TELLER_WORKFLOWS.map((workflow) => workflow.route.join('/'))).size).toBe(25);
     });
 
-    it('opens Catalog Updates in its Specials tab with its unchanged permission', () => {
-      const workflow = workflowById('catalogUpdates');
-
-      expect(workflow?.route).toEqual([
-        '/specials',
-        'catalog-updates'
-      ]);
-      expect(workflow?.permission).toBe('READ_BASE_TELLER_CATALOG_UPDATE');
-      expect(workflow?.category).toBe('consultations');
+    it('no longer offers the retired Catalog Updates, its route or its permission (WEB-1567)', () => {
+      expect(workflowById('catalogUpdates')).toBeUndefined();
+      for (const workflow of BASE_TELLER_WORKFLOWS) {
+        expect(workflow.route.join('/')).not.toContain('catalog-updates');
+        expect(workflow.permission).not.toContain('CATALOG_UPDATE');
+      }
     });
 
-    it('points every other operation at a route that is registered in the organization routing module', () => {
+    it('points every operation at a route that is registered in the organization routing module', () => {
       const routing = readFileSync(join(__dirname, '../../organization-routing.module.ts'), 'utf8');
-      const outside = BASE_TELLER_WORKFLOWS.filter((workflow) => workflow.route[0] !== '/organization');
-      expect(outside.map((workflow) => workflow.id)).toEqual(RELOCATED);
-      for (const workflow of BASE_TELLER_WORKFLOWS.filter((candidate) => !outside.includes(candidate))) {
+      for (const workflow of BASE_TELLER_WORKFLOWS) {
+        expect(workflow.route[0]).toBe('/organization');
         const path = workflow.route.slice(1).join('/');
         expect(routing).toContain(`path: '${path}'`);
       }
@@ -324,8 +315,6 @@ describe('Base Teller operation registry', () => {
       expect(idsIn('consultations')).toEqual([
         'transactionHistory',
         'transactionReversal',
-        'catalogUpdates',
-        // WEB-1511: catalog configuration sits next to Catalog Updates.
         'denominationCatalog'
       ]);
       expect(idsIn('closings')).toEqual([
@@ -366,7 +355,7 @@ describe('Base Teller operation registry', () => {
     });
 
     it('shows everything to ALL_FUNCTIONS in production', () => {
-      expect(visible(['ALL_FUNCTIONS'])).toHaveLength(26);
+      expect(visible(['ALL_FUNCTIONS'])).toHaveLength(25);
     });
 
     it('lets ALL_FUNCTIONS_READ open read screens but not the FX screen or create-only deposits', () => {
@@ -457,7 +446,7 @@ describe('Base Teller operation registry', () => {
       environment.productionMode = false;
       const service = workflowById('servicePayment');
       expect(isWorkflowAuthorized(service!, ['ALL_FUNCTIONS'])).toBe(false);
-      expect(authorizedWorkflows(['ALL_FUNCTIONS'])).toHaveLength(25);
+      expect(authorizedWorkflows(['ALL_FUNCTIONS'])).toHaveLength(24);
     });
 
     it('shows Bill and Service Payment in production mode', () => {
