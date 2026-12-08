@@ -48,7 +48,7 @@
             <i
               class="fa fa-stop"
               [ngClass]="element.status.code | statusLookup"
-              [matTooltip]="element.status.value"
+              [matTooltip]="element.status | statusLabel: 'client' | translate"
             ></i>
             {{ element.displayName }}
           </td>
@@ -107,7 +107,10 @@
               <i
                 class="fa fa-stop"
                 [ngClass]="element.inArrears ? 'status-active-overdue' : (element.status.code | statusLookup)"
-                [matTooltip]="element.inArrears ? 'Active Overdue' : element.status.value"
+                [matTooltip]="
+                  (element.inArrears ? 'labels.catalogs.In Arrears' : (element.status | statusLabel: 'loan'))
+                    | translate
+                "
               ></i>
               {{ element.accountNo }}
             </td>
@@ -188,7 +191,10 @@
               <i
                 class="fa fa-stop"
                 [ngClass]="element.inArrears ? 'status-active-overdue' : (element.status.code | statusLookup)"
-                [matTooltip]="element.inArrears ? 'Active Overdue' : element.status.value"
+                [matTooltip]="
+                  (element.inArrears ? 'labels.catalogs.In Arrears' : (element.status | statusLabel: 'loan'))
+                    | translate
+                "
               ></i>
               {{ element.accountNo }}
             </td>
@@ -339,7 +345,7 @@
               <i
                 class="fa fa-stop"
                 [ngClass]="element.status.code | statusLookup"
-                [matTooltip]="element.status.value"
+                [matTooltip]="element.status | statusLabel: 'savings' | translate"
               ></i>
               {{ element.accountNo }}
             </td>
@@ -437,7 +443,7 @@
               <i
                 class="fa fa-stop"
                 [ngClass]="element.status.code | statusLookup"
-                [matTooltip]="element.status.value"
+                [matTooltip]="element.status | statusLabel: 'savings' | translate"
               ></i>
               {{ element.accountNo }}
             </td>

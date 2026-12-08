@@ -57,6 +57,7 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 import { addListingIds, validateListingPage } from 'app/core/utils/listing-page';
 import { environment } from '../../environments/environment';
 import { isSearchTooShort, MIN_SEARCH_LENGTH, searchQuery } from 'app/core/utils/search-text';
+import { StatusLabelPipe, statusLabelKey } from 'app/pipes/status-label.pipe';
 
 type Severity = 'active' | 'arrears' | 'pending' | 'closed' | 'rejected' | 'neutral';
 type SortDirection = '' | 'asc' | 'desc';
@@ -168,7 +169,8 @@ function humanizeName(name: string): string {
     AccountNumberComponent,
     CdkDropList,
     CdkDrag,
-    CdkDragHandle
+    CdkDragHandle,
+    StatusLabelPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { '(document:keydown.escape)': 'onEscapeKey()' }
@@ -827,8 +829,10 @@ export class LoansComponent implements OnInit {
     switch (col.id) {
       case 'borrower':
         return loan._borrowerName ?? '';
-      case 'status':
-        return loan.status?.value ?? '';
+      case 'status': {
+        const statusKey = statusLabelKey('loan', loan.status);
+        return statusKey ? this.translateService.instant(statusKey) : '';
+      }
       case 'accountNo':
         return loan.accountNo ?? '';
       case 'principal':
