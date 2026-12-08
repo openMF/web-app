@@ -743,7 +743,9 @@ export class LoansComponent implements OnInit {
       );
       if (this.exportCancel !== cancel || scope !== this.listingScope()) return;
       // Load the spreadsheet engine only when the user requests an export.
-      const { Workbook } = await import('exceljs');
+      // exceljs is a CommonJS package: the production build gives its exports on `default`.
+      const exceljs: any = await import('exceljs');
+      const { Workbook } = exceljs.Workbook ? exceljs : exceljs.default;
       if (this.exportCancel !== cancel || this.destroyRef.destroyed) return;
       const workbook = new Workbook();
       const worksheet = workbook.addWorksheet('Loans');
