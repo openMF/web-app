@@ -6336,6 +6336,7 @@
       "No loan was found": "Paskolų nerasta",
       "Search or set a filter to see loans": "Ieškokite arba nustatykite filtrą, kad matytumėte paskolas",
       "SearchByLoan": "Ieškoti pagal sąskaitos numerį, paskolos gavėją ar produktą",
+      "Minimum search length": "Norėdami ieškoti, įveskite bent {{count}} simbolius",
       "Map tiles unavailable": "Žemėlapio plytelės nepasiekiamos",
       "Manage exchange rates and currency conversion": "Tvarkyti valiutų kursus ir valiutos konvertavimą",
       "No exchange rates found": "Valiutų kursų nerasta",

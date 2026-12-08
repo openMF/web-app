@@ -6335,6 +6335,7 @@
       "No loan was found": "Aucun prêt n'a été trouvé",
       "Search or set a filter to see loans": "Effectuez une recherche ou définissez un filtre pour afficher les prêts",
       "SearchByLoan": "Rechercher par numéro de compte, emprunteur ou produit",
+      "Minimum search length": "Saisissez au moins {{count}} caractères pour rechercher",
       "Map tiles unavailable": "Tuiles cartographiques indisponibles",
       "Manage exchange rates and currency conversion": "Gérer les taux de change et la conversion de devise",
       "No exchange rates found": "Aucun taux de change trouvé",

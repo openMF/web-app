@@ -6337,6 +6337,7 @@
       "No loan was found": "Nebyl nalezen žádný úvěr",
       "Search or set a filter to see loans": "Pro zobrazení úvěrů vyhledávejte nebo nastavte filtr",
       "SearchByLoan": "Hledat podle čísla účtu, dlužníka nebo produktu",
+      "Minimum search length": "Pro vyhledávání zadejte alespoň {{count}} znaky",
       "Map tiles unavailable": "Mapové dlaždice nejsou dostupné",
       "Manage exchange rates and currency conversion": "Spravovat směnné kurzy a převod měn",
       "No exchange rates found": "Nebyly nalezeny žádné směnné kurzy",

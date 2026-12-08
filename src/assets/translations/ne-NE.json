@@ -6336,6 +6336,7 @@
       "No loan was found": "कुनै ऋण फेला परेन",
       "Search or set a filter to see loans": "ऋणहरू हेर्न खोज्नुहोस् वा फिल्टर सेट गर्नुहोस्",
       "SearchByLoan": "खाता नम्बर, ऋणी, वा उत्पादनद्वारा खोज्नुहोस्",
+      "Minimum search length": "खोज्न कम्तीमा {{count}} अक्षर टाइप गर्नुहोस्",
       "Map tiles unavailable": "नक्साका टाइलहरू उपलब्ध छैनन्",
       "Manage exchange rates and currency conversion": "विनिमय दर र मुद्रा रूपान्तरण व्यवस्थापन गर्नुहोस्",
       "No exchange rates found": "कुनै विनिमय दर भेटिएन",

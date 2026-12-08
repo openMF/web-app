@@ -8,6 +8,7 @@
 
 import { expect, Page, Route, test } from '@playwright/test';
 import { Workbook } from 'exceljs';
+import { loggedSleep } from '../utils/sleep';
 
 function loanFixture(id: number) {
   const closed = id % 5 === 0;
@@ -328,6 +329,37 @@ test('waits for a search before it loads loans and clients when preloading is of
   await expect(clientHint).toBeHidden();
   expect(clientRequests).toHaveLength(1);
   expect(clientRequests[0].request.text).toBe('Synthetic Client 7');
+});
+
+test('starts the loan and client search only after 3 characters', async ({ page }) => {
+  const { requests, clientRequests } = await prepare(page);
+  await open(page, 'loans');
+  await expect(loanRows(page)).toHaveCount(50);
+  const loanRequests = requests.length;
+  const loanSearch = page.locator('mifosx-loans input').first();
+  await loanSearch.fill('zz');
+  await expect(page.locator('mifosx-loans .search-hint')).toHaveText('Type at least 3 characters to search');
+  await loggedSleep(500, 'Let the 200 ms loan search debounce pass, to show that 2 characters do not filter');
+  await expect(loanRows(page)).toHaveCount(50);
+  expect(requests).toHaveLength(loanRequests);
+  await loanSearch.fill('Synthetic Borrower 117');
+  await expect(loanRows(page)).toHaveCount(1);
+  await expect(page.locator('mifosx-loans .search-hint')).toHaveCount(0);
+
+  await open(page, 'clients');
+  const clientRows = page.locator('mifosx-clients .list-row');
+  await expect(clientRows).toHaveCount(50);
+  clientRequests.length = 0;
+  const clientSearch = page.locator('mifosx-clients .search input');
+  await clientSearch.fill('Sy');
+  await clientSearch.press('Enter');
+  await expect(page.locator('mifosx-clients .search-hint')).toHaveText('Type at least 3 characters to search');
+  await loggedSleep(800, 'Let the 500 ms client search debounce pass, to show that 2 characters send no request');
+  expect(clientRequests).toHaveLength(0);
+  await expect(clientRows).toHaveCount(50);
+  await clientSearch.fill('Synthetic Client 7');
+  await expect(clientRows).toHaveCount(1);
+  expect(clientRequests.map((request) => request.request.text)).toEqual(['Synthetic Client 7']);
 });
 
 test('keeps customer pagination and uses the exact pending bucket with 43 bounded requests', async ({ page }) => {

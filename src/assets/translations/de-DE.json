@@ -6337,6 +6337,7 @@
       "No loan was found": "Es wurde kein Kredit gefunden",
       "Search or set a filter to see loans": "Suchen Sie oder setzen Sie einen Filter, um Kredite anzuzeigen",
       "SearchByLoan": "Suche nach Kontonummer, Kreditnehmer oder Produkt",
+      "Minimum search length": "Geben Sie mindestens {{count}} Zeichen ein, um zu suchen",
       "Map tiles unavailable": "Kartendaten nicht verfügbar",
       "Manage exchange rates and currency conversion": "Wechselkurse und Währungsumrechnung verwalten",
       "No exchange rates found": "Keine Wechselkurse gefunden",

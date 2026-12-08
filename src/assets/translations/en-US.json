@@ -6261,6 +6261,7 @@
       "SearchByClient": "Search by client name, external Id, mobile",
       "SearchByExternalID": "Search by ExternalID",
       "SearchByLoan": "Search by account number, borrower, or product",
+      "Minimum search length": "Type at least {{count}} characters to search",
       "SearchByName": "Search by Name",
       "Section Buttons": "This section contains user name, user photograph, user settings and sign out button.",
       "SelectDate": "Select date",

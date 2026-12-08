@@ -6051,6 +6051,7 @@
       "SearchByClient": "Müştərinin adı, xarici ID-si, mobil nömrəsi üzrə axtar",
       "SearchByExternalID": "Xarici ID üzrə axtar",
       "SearchByLoan": "Hesab nömrəsi, borcalan və ya məhsul üzrə axtar",
+      "Minimum search length": "Axtarış üçün ən azı {{count}} simvol yazın",
       "SearchByName": "Ad üzrə axtar",
       "Section Buttons": "Bu bölmədə istifadəçi adı, istifadəçinin şəkli, istifadəçi parametrləri və çıxış düyməsi var.",
       "SelectDate": "Tarix seç",

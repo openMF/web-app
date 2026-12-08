@@ -122,8 +122,22 @@ describe('ClientsComponent — debounce search', () => {
     component.clearSearch(input);
     jest.advanceTimersByTime(DEBOUNCE_MS);
 
-    expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
-    expect(clientsService.searchByText).toHaveBeenCalledWith('', 0, 50, '', '');
+    expect(clientsService.searchByText).not.toHaveBeenCalled();
+    expect(component.filterText).toBe('');
+    expect(component.isLoading).toBe(false);
+  });
+
+  it('loads the full list when a committed search is cleared', () => {
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('.search input');
+    input.value = 'amara';
+    component.onSearchInput(input.value);
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+    component.clearSearch(input);
+
+    expect(clientsService.searchByText.mock.calls.map((call) => call[0])).toEqual([
+      'amara',
+      ''
+    ]);
     expect(component.filterText).toBe('');
   });
 
@@ -132,6 +146,100 @@ describe('ClientsComponent — debounce search', () => {
     jest.advanceTimersByTime(DEBOUNCE_MS);
     expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
     expect(clientsService.searchByText).toHaveBeenCalledWith('مريم', 0, expect.any(Number), '', '');
+  });
+
+  const typeSearch = (value: string) => {
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('.search input');
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+  };
+
+  it('does not search for fewer than 3 characters and shows a hint', () => {
+    typeSearch(' ab ');
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+    fixture.detectChanges();
+
+    expect(clientsService.searchByText).not.toHaveBeenCalled();
+    expect(component.isLoading).toBe(false);
+    expect(component.searchTooShort).toBe(true);
+    expect(fixture.nativeElement.querySelector('.search-hint')).not.toBeNull();
+  });
+
+  it('does not search for fewer than 3 characters when Enter is pressed', () => {
+    component.search('ab');
+    expect(clientsService.searchByText).not.toHaveBeenCalled();
+  });
+
+  it('cancels a pending search without a request when the text gets shorter than 3 characters again', () => {
+    fixture.detectChanges();
+    const shownBefore = {
+      exists: component.existsClientsToFilter,
+      notExists: component.notExistsClientsToFilter
+    };
+
+    typeSearch('abc');
+    jest.advanceTimersByTime(DEBOUNCE_MS / 2);
+    expect(component.isLoading).toBe(true);
+    typeSearch('ab');
+    expect(component.isLoading).toBe(false);
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+
+    expect(clientsService.searchByText).not.toHaveBeenCalled();
+    expect(component.filterText).toBe('');
+    expect({ exists: component.existsClientsToFilter, notExists: component.notExistsClientsToFilter }).toEqual(
+      shownBefore
+    );
+  });
+
+  it('loads the list again when a pending search is cancelled after the user changed', () => {
+    typeSearch('amara');
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+    clientsService.searchByText.mockClear();
+    const authService: any = TestBed.inject(AuthenticationService);
+    authService.getCredentials.mockReturnValue({ userId: 2, permissions: ['ALL_FUNCTIONS'] });
+
+    typeSearch('amaraz');
+    typeSearch('amara');
+
+    expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
+    expect(clientsService.searchByText).toHaveBeenCalledWith('amara', 0, expect.any(Number), '', '');
+    expect(component.isLoading).toBe(false);
+  });
+
+  it('does not retry a failed load for text with fewer than 3 characters', () => {
+    clientsService.searchByText.mockImplementationOnce(() => throwError(() => new Error('Failed load')) as any);
+    component.retryClients();
+    expect(component.loadError).toBe(true);
+    clientsService.searchByText.mockClear();
+
+    typeSearch('ab');
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+    component.search('ab');
+    expect(clientsService.searchByText).not.toHaveBeenCalled();
+    expect(component.loadError).toBe(true);
+
+    component.search('abc');
+    expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
+    expect(clientsService.searchByText).toHaveBeenCalledWith('abc', 0, expect.any(Number), '', '');
+  });
+
+  it('goes back to the full list when the text gets shorter than 3 characters', () => {
+    typeSearch('abc');
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+    typeSearch('ab');
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+    fixture.detectChanges();
+
+    expect(clientsService.searchByText.mock.calls.map((call) => call[0])).toEqual([
+      'abc',
+      ''
+    ]);
+    expect(component.filterText).toBe('');
+    expect(fixture.nativeElement.querySelector('.search-hint')).not.toBeNull();
+
+    fixture.nativeElement.querySelector('.search-clear').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.search-hint')).toBeNull();
   });
 
   it('should not search during IME composition but should search on compositionend', () => {

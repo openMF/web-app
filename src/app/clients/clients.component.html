@@ -59,6 +59,12 @@
       </button>
     }
 
+    @if (searchTooShort) {
+      <span class="search-hint" role="status">
+        {{ 'labels.text.Minimum search length' | translate: { count: minSearchLength } }}
+      </span>
+    }
+
     @if (existsClientsToFilter && totalRows > 0) {
       <span class="count-badge">
         <strong>{{ totalRows | number }}</strong>
