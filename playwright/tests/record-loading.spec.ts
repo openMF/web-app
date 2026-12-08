@@ -8,9 +8,11 @@
 
 import { expect, Page, Route, test } from '@playwright/test';
 import { Workbook } from 'exceljs';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { loggedSleep } from '../utils/sleep';
 
-function loanFixture(id: number) {
+function loanFixture(id: number, statuses?: object[]) {
   const closed = id % 5 === 0;
   const group = id === 4;
   return {
@@ -24,7 +26,11 @@ function loanFixture(id: number) {
     loanProductName: `Synthetic Product ${(id % 2) + 1}`,
     principal: 1280.75,
     currency: { code: 'USD' },
-    status: closed ? { id: 600, value: 'Closed', closed: true } : { id: 300, value: 'Active', active: true }
+    status: statuses
+      ? statuses[(id - 1) % statuses.length]
+      : closed
+        ? { id: 600, value: 'Closed', closed: true }
+        : { id: 300, value: 'Active', active: true }
   };
 }
 
@@ -46,7 +52,8 @@ async function prepare(
   totalLoans = 120,
   customColumn = false,
   locale = 'en-US',
-  env: Record<string, string> = {}
+  env: Record<string, string> = {},
+  statuses?: object[]
 ) {
   await page.addInitScript(
     ({ customColumn, locale }) => {
@@ -99,7 +106,7 @@ async function prepare(
       requests.push({ offset, limit, order: url.searchParams.get('orderBy') ?? '' });
       if (await handlers.beforeLoans(route, offset, limit)) return;
       const pageItems = Array.from({ length: Math.max(0, Math.min(totalLoans - offset, limit)) }, (_, index) =>
-        loanFixture(offset + index + 1)
+        loanFixture(offset + index + 1, statuses)
       );
       await route.fulfill({ json: { pageItems, totalFilteredRecords: totalLoans } });
     } else if (api === '/v2/clients/search') {
@@ -550,4 +557,87 @@ test('shows localized progressive feedback in the dark theme on mobile', async (
     release();
   }
   await expect(loanRows(page)).toHaveCount(50);
+});
+
+/** WEB-1556: every Fineract loan status, as the loans API returns it. */
+const fineractLoanStatuses = [
+  {
+    id: 100,
+    code: 'loanStatusType.submitted.and.pending.approval',
+    value: 'Submitted and pending approval',
+    pendingApproval: true
+  },
+  { id: 200, code: 'loanStatusType.approved', value: 'Approved', waitingForDisbursal: true },
+  { id: 300, code: 'loanStatusType.active', value: 'Active', active: true },
+  { id: 303, code: 'loanStatusType.transfer.in.progress', value: 'Transfer in progress' },
+  { id: 304, code: 'loanStatusType.transfer.on.hold', value: 'Transfer on hold' },
+  { id: 700, code: 'loanStatusType.overpaid', value: 'Overpaid', overpaid: true },
+  { id: 400, code: 'loanStatusType.withdrawn.by.client', value: 'Withdrawn by applicant' },
+  { id: 500, code: 'loanStatusType.rejected', value: 'Rejected', rejected: true },
+  { id: 600, code: 'loanStatusType.closed.obligations.met', value: 'Closed (obligations met)', closed: true },
+  { id: 601, code: 'loanStatusType.closed.written.off', value: 'Closed (written off)', closed: true },
+  {
+    id: 602,
+    code: 'loanStatusType.closed.reschedule.outstanding.amount',
+    value: 'Closed (rescheduled)',
+    closed: true
+  }
+];
+
+function statusLabels(locale: string): string[] {
+  const { status } = JSON.parse(
+    readFileSync(join(__dirname, '../../src/assets/translations', `${locale}.json`), 'utf8')
+  ).labels;
+  return fineractLoanStatuses.map(({ value }) => status[value]);
+}
+
+test('WEB-1556 localizes loan status pills and tooltips while filtering on Fineract statuses', async ({
+  page
+}, testInfo) => {
+  await prepare(page, fineractLoanStatuses.length, false, 'es-MX', {}, fineractLoanStatuses);
+  await open(page, 'loans');
+  const spanish = statusLabels('es-MX');
+  const pills = page.locator('mifosx-loans .list-row .status-pill');
+
+  // Withdrawn, rejected and closed loans stay hidden by their Fineract status, not by label text.
+  await expect(loanRows(page)).toHaveCount(6);
+  await expect(pills.locator('.label')).toHaveText(spanish.slice(0, 6));
+  for (const [
+    index,
+    label
+  ] of spanish.slice(0, 6).entries()) {
+    await expect(pills.nth(index)).toHaveAttribute('title', label);
+  }
+  await expect(pills.nth(0)).toHaveClass(/\bpending\b/);
+  await expect(pills.nth(2)).toHaveClass(/\bactive\b/);
+  await expect(pills.nth(5)).toHaveClass(/\bpending\b/);
+  await expect(page.locator('mifosx-loans .list')).not.toContainText(/Submitted and pending approval|labels\./);
+  await page.screenshot({ path: testInfo.outputPath('loans-es-MX.png'), fullPage: true });
+
+  await page.getByRole('switch', { name: 'Mostrar Cuentas Cerradas' }).click();
+  await expect(loanRows(page)).toHaveCount(fineractLoanStatuses.length);
+  await expect(pills.locator('.label')).toHaveText(spanish);
+  await expect(pills.nth(8)).toHaveText('Cerrado (obligaciones cumplidas)');
+  await expect(pills.nth(9)).toHaveText('Cerrado (castigado)');
+  await page.screenshot({ path: testInfo.outputPath('loans-es-MX-closed.png'), fullPage: true });
+
+  await page.locator('.white-text-language mat-select').click();
+  await page.getByRole('option', { name: /^English/ }).click();
+  await expect(pills.locator('.label')).toHaveText(statusLabels('en-US'));
+  await expect(pills.first()).toHaveAttribute('title', 'Submitted and pending approval');
+});
+
+test('WEB-1556 exports the localized loan statuses', async ({ page }) => {
+  await prepare(page, fineractLoanStatuses.length, false, 'es-MX', {}, fineractLoanStatuses);
+  await open(page, 'loans');
+  await page.getByRole('switch', { name: 'Mostrar Cuentas Cerradas' }).click();
+  await expect(loanRows(page)).toHaveCount(fineractLoanStatuses.length);
+
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exportar' }).click();
+  const workbook = new Workbook();
+  await workbook.xlsx.readFile((await (await download).path())!);
+  const sheet = workbook.getWorksheet('Loans')!;
+  expect(sheet.getCell('B1').value).toBe('Estado');
+  expect(fineractLoanStatuses.map((_, index) => sheet.getCell(`B${index + 2}`).value)).toEqual(statusLabels('es-MX'));
 });

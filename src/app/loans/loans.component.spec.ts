@@ -11,7 +11,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideRouter } from '@angular/router';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { Observable, Subject, of, throwError } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { PageLoaderComponent } from 'app/shared/page-loader/page-loader.component';
@@ -499,5 +501,107 @@ describe('LoansComponent listing', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  describe('WEB-1556 status labels', () => {
+    const catalog = (locale: string) =>
+      JSON.parse(readFileSync(join(process.cwd(), 'src/assets/translations', `${locale}.json`), 'utf8'));
+    const statuses = [
+      {
+        id: 100,
+        code: 'loanStatusType.submitted.and.pending.approval',
+        value: 'Submitted and pending approval',
+        pendingApproval: true
+      },
+      { id: 200, code: 'loanStatusType.approved', value: 'Approved' },
+      { id: 300, code: 'loanStatusType.active', value: 'Active', active: true },
+      { id: 700, code: 'loanStatusType.overpaid', value: 'Overpaid', overpaid: true }
+    ];
+    let translate: TranslateService;
+
+    const pills = (): HTMLElement[] => Array.from(fixture.nativeElement.querySelectorAll('.status-pill'));
+    const labels = () => pills().map((pill) => pill.querySelector('.label').textContent.trim());
+
+    beforeEach(() => {
+      translate = TestBed.inject(TranslateService);
+      for (const locale of [
+        'en-US',
+        'es-MX',
+        'de-DE',
+        'fr-FR'
+      ]) {
+        translate.setTranslation(locale, catalog(locale));
+      }
+      getLoansPage.mockReturnValue(
+        of(
+          pageOf(
+            statuses.map((status, index) => loan(index + 1, status)),
+            statuses.length
+          )
+        )
+      );
+    });
+
+    it('localizes the status pill and its tooltip from the Fineract status code', () => {
+      translate.use('es-MX');
+      fixture.detectChanges();
+
+      expect(labels()).toEqual([
+        'Aprobación pendiente',
+        'Aprobado',
+        'Activo',
+        'Sobrepagado'
+      ]);
+      expect(pills().map((pill) => pill.getAttribute('title'))).toEqual(labels());
+      expect(pills().map((pill) => pill.classList.contains('active'))).toEqual([
+        false,
+        false,
+        true,
+        false
+      ]);
+    });
+
+    it('updates the visible statuses on a language change without fetching the loans again', () => {
+      translate.use('es-MX');
+      fixture.detectChanges();
+      const requests = getLoansPage.mock.calls.length;
+
+      for (const locale of [
+        'en-US',
+        'de-DE',
+        'fr-FR',
+        'es-MX'
+      ]) {
+        translate.use(locale);
+        fixture.detectChanges();
+        const status = catalog(locale).labels.status;
+        expect(labels()).toEqual([
+          status['Submitted and pending approval'],
+          status.Approved,
+          status.Active,
+          status.Overpaid
+        ]);
+      }
+      expect(getLoansPage).toHaveBeenCalledTimes(requests);
+    });
+
+    it('exports the localized status but sorts and filters on the authoritative Fineract value', () => {
+      translate.use('es-MX');
+      fixture.detectChanges();
+      const pending = component.pagedLoans[0];
+
+      expect(component['exportCellValue'](pending, { id: 'status' } as never)).toBe('Aprobación pendiente');
+      expect(component['exportCellValue']({ ...pending, status: undefined }, { id: 'status' } as never)).toBe('');
+      translate.use('en-US');
+      expect(component['exportCellValue'](pending, { id: 'status' } as never)).toBe('Submitted and pending approval');
+      expect(component['sortKey'](pending, 'status')).toBe('Submitted and pending approval');
+      expect(pending._search).toContain('submitted and pending approval');
+      expect(component.pagedLoans.map((row) => row._severity)).toEqual([
+        'pending',
+        'neutral',
+        'active',
+        'pending'
+      ]);
+    });
   });
 });

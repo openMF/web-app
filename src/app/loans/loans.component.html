@@ -265,9 +265,10 @@
                   </div>
                 }
                 @case ('status') {
-                  <span class="status-pill" [ngClass]="loan._severity" [title]="loan.status?.value">
+                  @let statusKey = loan.status | statusLabel: 'loan';
+                  <span class="status-pill" [ngClass]="loan._severity" [title]="statusKey | translate">
                     <span class="dot"></span>
-                    <span class="label">{{ loan.status?.value }}</span>
+                    <span class="label">{{ statusKey | translate }}</span>
                   </span>
                 }
                 @case ('accountNo') {
