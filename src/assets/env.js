@@ -31,6 +31,7 @@
   window["env"]["defaultFormatDatetime"] = '';
 
   window['env']['preloadClients'] = '';
+  window['env']['preloadLoans'] = '';
 
   // Char delimiter to Export CSV options: ',' ';' '|' ' '
   window['env']['defaultCharDelimiter'] = '';

@@ -20,6 +20,7 @@ import { Router, UrlTree, provideRouter } from '@angular/router';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faDownload, faPlus, faStop } from '@fortawesome/free-solid-svg-icons';
 import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
+import { environment } from '../../environments/environment';
 
 describe('ClientsComponent — debounce search', () => {
   let component: ClientsComponent;
@@ -629,5 +630,102 @@ describe('ClientsComponent — removed Show Closed Accounts toggle', () => {
 
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.list-row')).toBeTruthy();
+  });
+});
+
+describe('ClientsComponent — MIFOS_PRELOAD_CLIENTS', () => {
+  let clientsService: jest.Mocked<ClientsService>;
+  const defaultPreload = environment.preloadClients;
+
+  const emptyPage = { content: [] as any[], totalElements: 0, numberOfElements: 0 };
+
+  beforeEach(async () => {
+    jest.useFakeTimers();
+    clientsService = { searchByText: jest.fn(() => of(emptyPage)) } as any;
+    await TestBed.configureTestingModule({
+      imports: [
+        ClientsComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        DatePipe,
+        { provide: ClientsService, useValue: clientsService },
+        {
+          provide: AuthenticationService,
+          useValue: { getCredentials: jest.fn(() => ({ permissions: ['ALL_FUNCTIONS'] })) }
+        },
+        provideAnimationsAsync(),
+        provideRouter([])
+      ]
+    })
+      .overrideComponent(PageLoaderComponent, { set: { template: '' } })
+      .compileComponents();
+    TestBed.inject(FaIconLibrary).addIcons(faDownload, faPlus, faStop);
+  });
+
+  afterEach(() => {
+    environment.preloadClients = defaultPreload;
+    jest.useRealTimers();
+  });
+
+  it('loads the clients when the page opens if the flag is true', () => {
+    environment.preloadClients = true;
+    const fixture = TestBed.createComponent(ClientsComponent);
+    fixture.detectChanges();
+
+    expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
+    expect(fixture.componentInstance.awaitingQuery).toBe(false);
+    expect(fixture.nativeElement.querySelector('.query-hint').hidden).toBe(true);
+  });
+
+  it('loads no clients until the user searches if the flag is false', () => {
+    environment.preloadClients = false;
+    const fixture = TestBed.createComponent(ClientsComponent);
+    fixture.detectChanges();
+
+    expect(clientsService.searchByText).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.awaitingQuery).toBe(true);
+    const hint: HTMLElement = fixture.nativeElement.querySelector('.query-hint');
+    expect(hint.hidden).toBe(false);
+    expect(hint.textContent).toContain('labels.text.Search or select a status to see clients');
+
+    fixture.componentInstance.onSearchInput('Synthetic');
+    expect(fixture.componentInstance.awaitingQuery).toBe(false);
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+    fixture.detectChanges();
+
+    expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
+    expect(clientsService.searchByText.mock.calls[0][0]).toBe('Synthetic');
+    expect(hint.hidden).toBe(true);
+  });
+
+  it('waits again when the user clears the search if the flag is false', () => {
+    environment.preloadClients = false;
+    const fixture = TestBed.createComponent(ClientsComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.onSearchInput('Synthetic');
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+    clientsService.searchByText.mockClear();
+
+    fixture.componentInstance.onSearchInput('');
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+    fixture.detectChanges();
+
+    expect(clientsService.searchByText).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.awaitingQuery).toBe(true);
+    expect(fixture.componentInstance.isLoading).toBe(false);
+    expect(fixture.componentInstance.notExistsClientsToFilter).toBe(false);
+    expect(fixture.nativeElement.querySelector('.query-hint').hidden).toBe(false);
+  });
+
+  it('loads the clients when the user selects a status if the flag is false', () => {
+    environment.preloadClients = false;
+    const fixture = TestBed.createComponent(ClientsComponent);
+    fixture.detectChanges();
+
+    fixture.componentInstance.onStatusFilterChange(['active']);
+
+    expect(clientsService.searchByText).toHaveBeenCalled();
+    expect(fixture.componentInstance.awaitingQuery).toBe(false);
   });
 });

@@ -192,6 +192,19 @@ export class ClientsComponent implements OnInit, OnDestroy {
   private allRows: any[] | null = null;
   private scope = '';
 
+  /**
+   * When MIFOS_PRELOAD_CLIENTS is false, the list does not load the clients when the page opens.
+   * It loads only after the user types a search text or selects a status.
+   */
+  private get waitsForQuery(): boolean {
+    return !environment.preloadClients && !this.filterText && this.selectedStatuses.length === 0;
+  }
+
+  /** True when the page waits for a search or a status. The template then shows a hint in place of the list. */
+  get awaitingQuery(): boolean {
+    return this.waitsForQuery && !this.isLoading && !this.loadError && !this.searchPending;
+  }
+
   ngOnInit() {
     this.searchInput$
       .pipe(debounceTime(DEBOUNCE_MS), takeUntilDestroyed(this.destroyRef))
@@ -328,6 +341,17 @@ export class ClientsComponent implements OnInit, OnDestroy {
       this.scope = scope;
       this.allRows = null;
       this.currentPage = 0;
+    }
+    if (this.waitsForQuery) {
+      this.allRows = null;
+      this.loadError = false;
+      this.isLoading = false;
+      this.existsClientsToFilter = false;
+      this.notExistsClientsToFilter = false;
+      this.totalRows = 0;
+      this.dataSource.data = [];
+      this.cdr.markForCheck();
+      return;
     }
     this.loadError = false;
     if (this.selectedStatuses.length > 0 && this.allRows !== null) {
