@@ -107,6 +107,7 @@ import { TellerAmlScreeningComponent } from '../aml/teller-aml-screening.compone
 import { TellerAmlEscalationDialogComponent } from '../aml/teller-aml-escalation-dialog.component';
 import { TellerAmlService, TellerAmlTransaction } from '../aml/teller-aml.service';
 import { DepositReceiptExportService, DepositReceiptField } from './deposit-receipt-export.service';
+import { resolveLocale } from '../workspace/teller-workspace.view';
 
 function extract(value: string): string {
   return value;
@@ -987,11 +988,19 @@ export class SavingsAccountDepositComponent implements OnInit {
       : 'labels.inputs.Account Balance';
   }
 
+  /**
+   * Regional display locale, such as es-MX, so amounts follow the selected catalog's conventions.
+   * The command payload keeps settingsService.language.code.
+   */
+  private get displayLocale(): string {
+    return resolveLocale(this.translate.currentLang || this.translate.defaultLang);
+  }
+
   formatMoney(amount: number | null | undefined, account: DepositSavingsAccount, currency = account.currency): string {
     if (amount == null) return '';
     const code = currency?.code || account.currencyCode;
     const digits = currency?.decimalPlaces;
-    const locale = this.settingsService.language.code;
+    const locale = this.displayLocale;
     // Intl only formats the server amount; it never changes the stored balance or transaction payload.
     return new Intl.NumberFormat(locale, {
       ...(code ? ({ style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' } as const) : {}),
@@ -1360,7 +1369,7 @@ export class SavingsAccountDepositComponent implements OnInit {
   receiptMoney(value: number | null): string {
     const view = this.receiptView;
     if (value == null || !Number.isFinite(value) || !view) return '—';
-    return new Intl.NumberFormat(this.settingsService.language.code, {
+    return new Intl.NumberFormat(this.displayLocale, {
       ...(view.currency
         ? { style: 'currency' as const, currency: view.currency, currencyDisplay: 'narrowSymbol' as const }
         : {}),
