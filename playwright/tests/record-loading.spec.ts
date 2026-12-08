@@ -40,7 +40,13 @@ function clientFixture(id: number) {
   };
 }
 
-async function prepare(page: Page, totalLoans = 120, customColumn = false, locale = 'en-US') {
+async function prepare(
+  page: Page,
+  totalLoans = 120,
+  customColumn = false,
+  locale = 'en-US',
+  env: Record<string, string> = {}
+) {
   await page.addInitScript(
     ({ customColumn, locale }) => {
       sessionStorage.setItem(
@@ -72,7 +78,7 @@ async function prepare(page: Page, totalLoans = 120, customColumn = false, local
   await page.route('**/assets/env.js', (route) =>
     route.fulfill({
       contentType: 'application/javascript',
-      body: `window.env = { fineractApiUrl: location.origin, fineractApiUrls: location.origin, defaultLanguage: '${locale}', displayBackEndInfo: 'false' };`
+      body: `window.env = Object.assign({ fineractApiUrl: location.origin, fineractApiUrls: location.origin, defaultLanguage: '${locale}', displayBackEndInfo: 'false' }, ${JSON.stringify(env)});`
     })
   );
 
@@ -283,6 +289,45 @@ test('applies the latest search and preserves exact office and product matching'
   await product.click();
   await page.getByRole('option', { name: 'Synthetic Product 1' }).click();
   await expect(loanRows(page).first()).toContainText('Synthetic Borrower 2');
+});
+
+test('waits for a search before it loads loans and clients when preloading is off', async ({ page }) => {
+  // The Docker image writes the settings into env.js as strings.
+  const { requests, clientRequests } = await prepare(page, 1800, false, 'en-US', {
+    preloadLoans: 'false',
+    preloadClients: 'false'
+  });
+  await open(page, 'loans');
+  const loanSearch = page.locator('mifosx-loans input').first();
+  await expect(loanSearch).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(requests).toHaveLength(0);
+  await expect(loanRows(page)).toHaveCount(0);
+  await expect(page.locator('mifosx-loans .empty-state')).toBeHidden();
+  const hint = page.locator('mifosx-loans .query-hint');
+  await expect(hint).toBeVisible();
+  await expect(hint).toHaveText('Search or set a filter to see loans');
+
+  await loanSearch.fill('Synthetic Borrower 1247');
+  await expect(loanRows(page)).toHaveCount(1);
+  await expect(loanRows(page).first()).toContainText('Synthetic Borrower 1247');
+  expect(requests.length).toBeGreaterThan(0);
+  await expect(hint).toBeHidden();
+
+  await open(page, 'clients');
+  const clientSearch = page.locator('mifosx-clients input').first();
+  await expect(clientSearch).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(clientRequests).toHaveLength(0);
+  const clientHint = page.locator('mifosx-clients .query-hint');
+  await expect(clientHint).toBeVisible();
+  await expect(clientHint).toHaveText('Search or select a status to see clients');
+
+  await clientSearch.fill('Synthetic Client 7');
+  await expect(page.locator('mifosx-clients .list-row')).toHaveCount(1);
+  await expect(clientHint).toBeHidden();
+  expect(clientRequests).toHaveLength(1);
+  expect(clientRequests[0].request.text).toBe('Synthetic Client 7');
 });
 
 test('keeps customer pagination and uses the exact pending bucket with 43 bounded requests', async ({ page }) => {

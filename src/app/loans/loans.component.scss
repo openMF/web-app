@@ -673,22 +673,25 @@ a.name:hover {
   text-overflow: ellipsis;
 }
 
-/* ── Empty state ──────────────────────────────────────────── */
-.empty-state {
+/* ── Empty state and search hint ──────────────────────────── */
+.empty-state,
+.query-hint {
   padding: 60px 24px;
   text-align: center;
   color: var(--loan-text-3);
   background: var(--loan-surface);
 }
 
-.empty-state svg {
+.empty-state svg,
+.query-hint svg {
   width: 48px;
   height: 48px;
   opacity: 0.4;
   margin-bottom: 12px;
 }
 
-.empty-state h4 {
+.empty-state h4,
+.query-hint h4 {
   color: var(--loan-text-2);
   font-size: 14px;
   font-weight: 600;
