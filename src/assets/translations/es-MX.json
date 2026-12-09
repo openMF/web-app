@@ -10917,7 +10917,7 @@
     }
   },
   "loanDocuments": {
-    "search": "Buscar documento",
+    "search": "Buscar documentos",
     "view": "Vista de documentos",
     "grid": "Cuadrícula",
     "list": "Lista",
@@ -10943,7 +10943,7 @@
     "loaded": "Cargado",
     "missing": "Sin documento",
     "beforeApproval": "Antes de aprobar",
-    "privacyNote": "Los nombres se muestran legibles. El nombre original sigue disponible en los datos de cada documento.",
+    "privacyNote": "Se muestran títulos legibles. Los nombres originales de los archivos permanecen disponibles en los metadatos de cada documento.",
     "expectedNumber": "Número de documento esperado: {{number}}",
     "numberAdvice": "Es un recordatorio. Se conserva el nombre original; la posición solo se completa si coincide con la convención configurada.",
     "metadataAdvice": "Solo se actualizan los metadatos. El servidor puede conservar los valores de campos vacíos.",
