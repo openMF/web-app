@@ -15,6 +15,8 @@ import { Observable } from 'rxjs';
 
 /** Custom Services */
 import { ReportsService } from 'app/reports/reports.service';
+import { SettingsService } from 'app/settings/settings.service';
+import { environment } from '../../../environments/environment';
 
 /**
  * Loans Transaction Reciept resolver.
@@ -22,24 +24,28 @@ import { ReportsService } from 'app/reports/reports.service';
 @Injectable()
 export class LoansTransactionRecieptResolver {
   private reportsService = inject(ReportsService);
+  private settingsService = inject(SettingsService);
 
   /**
    * Returns the Loans Transaction Reciept
    * @param {ActivatedRouteSnapshot} route Route Snapshot
-   * @returns {Observable<any>}
+   * @returns {Observable<unknown>}
    */
-  resolve(route: ActivatedRouteSnapshot): Observable<any> {
-    const transactionId = route.paramMap.get('id');
+  resolve(route: ActivatedRouteSnapshot): Observable<unknown> {
+    const transactionId = route.paramMap.get('id') ?? '';
     const data = {
       'output-type': 'PDF',
       R_transactionId: transactionId
     };
+    const tenantIdentifier = this.settingsService.tenantIdentifier || environment.fineractPlatformTenantId;
+    const locale = this.settingsService.language?.code || 'en';
+    const dateFormat = this.settingsService.dateFormat || 'dd MMMM yyyy';
     return this.reportsService.getPentahoRunReportData(
       'Loan Transaction Receipt',
       data,
-      'default',
-      'en',
-      'dd MMMM yyyy'
+      tenantIdentifier,
+      locale,
+      dateFormat
     );
   }
 }
