@@ -5370,6 +5370,7 @@
       "Showing accounts of total": "Zobrazeno {{shown}} z {{total}} účtů",
       "Sub-account codes outside parent range": "Kódy podúčtů {{codes}} leží mimo rozsah {{parentCode}} nadřazeného účtu. Jednotné kódy usnadňují čtení výkazů.",
       "No accounts match the filters": "Aktuálnímu hledání a filtrům neodpovídají žádné účty.",
+      "Skip to main content": "Přejít k hlavnímu obsahu",
       "No valid saved coordinates": "Mapa není k dispozici, protože uložené souřadnice chybí nebo jsou neplatné.",
       "The transaction receipt could not be loaded. This may be due to:": "Účtenku transakce se nepodařilo načíst. Důvodem může být:",
       "Missing or incomplete report configuration": "Chybějící nebo neúplná konfigurace sestavy",

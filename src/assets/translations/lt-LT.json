@@ -5369,6 +5369,7 @@
       "Showing accounts of total": "Rodoma sąskaitų: {{shown}} iš {{total}}",
       "Sub-account codes outside parent range": "Subsąskaitų kodai {{codes}} nepatenka į pagrindinės sąskaitos {{parentCode}} intervalą. Nuoseklūs kodai palengvina ataskaitų skaitymą.",
       "No accounts match the filters": "Dabartinės paieškos ir filtrų neatitinka jokia sąskaita.",
+      "Skip to main content": "Pereiti į pagrindinį turinį",
       "No valid saved coordinates": "Žemėlapis nepasiekiamas, nes trūksta išsaugotų koordinačių arba jos netinkamos.",
       "The transaction receipt could not be loaded. This may be due to:": "Nepavyko įkelti operacijos kvito. Taip gali būti dėl:",
       "Missing or incomplete report configuration": "Trūksta ataskaitos konfigūracijos arba ji neišsami",

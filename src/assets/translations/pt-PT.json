@@ -5369,6 +5369,7 @@
       "Showing accounts of total": "A mostrar {{shown}} de {{total}} contas",
       "Sub-account codes outside parent range": "Os códigos de subconta {{codes}} estão fora do intervalo {{parentCode}} da conta principal. Códigos coerentes facilitam a leitura dos relatórios.",
       "No accounts match the filters": "Nenhuma conta corresponde à pesquisa e aos filtros atuais.",
+      "Skip to main content": "Saltar para o conteúdo principal",
       "No valid saved coordinates": "O mapa não está disponível porque as coordenadas guardadas estão em falta ou são inválidas.",
       "The transaction receipt could not be loaded. This may be due to:": "O recibo da transação não pôde ser carregado. Isso pode ser devido a:",
       "Missing or incomplete report configuration": "Configuração do relatório ausente ou incompleta",

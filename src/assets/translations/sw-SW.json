@@ -5369,6 +5369,7 @@
       "Showing accounts of total": "Inaonyesha akaunti {{shown}} kati ya {{total}}",
       "Sub-account codes outside parent range": "Misimbo ya akaunti ndogo {{codes}} iko nje ya masafa ya {{parentCode}} ya akaunti kuu. Misimbo inayofuata mpangilio mmoja hurahisisha usomaji wa ripoti.",
       "No accounts match the filters": "Hakuna akaunti inayolingana na utafutaji na vichujio vya sasa.",
+      "Skip to main content": "Ruka hadi maudhui makuu",
       "No valid saved coordinates": "Ramani haipatikani kwa sababu viwianishi vilivyohifadhiwa havipo au si sahihi.",
       "The transaction receipt could not be loaded. This may be due to:": "Risiti ya muamala haikuweza kupakiwa. Hii inaweza kuwa kutokana na:",
       "Missing or incomplete report configuration": "Usanidi wa ripoti haupo au haujakamilika",

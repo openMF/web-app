@@ -5369,6 +5369,7 @@
       "Showing accounts of total": "전체 {{total}}개 계정 중 {{shown}}개 표시",
       "Sub-account codes outside parent range": "하위 계정 코드 {{codes}}이(가) 상위 계정의 {{parentCode}} 범위를 벗어납니다. 코드가 일관되면 보고서를 읽기 쉽습니다.",
       "No accounts match the filters": "현재 검색 및 필터와 일치하는 계정이 없습니다.",
+      "Skip to main content": "본문으로 건너뛰기",
       "No valid saved coordinates": "저장된 좌표가 없거나 유효하지 않아 지도를 표시할 수 없습니다.",
       "The transaction receipt could not be loaded. This may be due to:": "거래 영수증을 로드할 수 없습니다. 원인은 다음과 같을 수 있습니다:",
       "Missing or incomplete report configuration": "보고서 구성이 누락되었거나 불완전함",
