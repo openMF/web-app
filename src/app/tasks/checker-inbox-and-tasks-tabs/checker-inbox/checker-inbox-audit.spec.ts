@@ -6,7 +6,16 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { presentAudit, isPendingAudit, canReviewRequest } from './checker-inbox-audit';
+import { LegalFormId } from 'app/clients/models/legal-form.enum';
+import {
+  presentAudit,
+  isPendingAudit,
+  canReviewRequest,
+  checkerPermission,
+  clientLegalForm,
+  personTypeSource,
+  requestedLegalForm
+} from './checker-inbox-audit';
 import enUs from 'assets/translations/en-US.json';
 
 describe('Safe requested audit presentation', () => {
@@ -123,5 +132,117 @@ describe('Safe requested audit presentation', () => {
       false
     );
     expect(canReviewRequest({ id: 1, maker: 'm', actionName: 'CREATE', entityName: 'CLIENT' }, null)).toBe(false);
+  });
+});
+
+describe('Type of person resolution', () => {
+  const clientCommand = (actionName: string, commandAsJson: unknown, entityName = 'CLIENT') =>
+    ({ id: 9, actionName, entityName, commandAsJson }) as any;
+
+  it('reads the legal form only from a verified client_id, never from resourceId or names', () => {
+    expect(personTypeSource({ id: 1, actionName: 'UPDATE', entityName: 'CLIENT', clientId: 52 })).toEqual({
+      kind: 'client',
+      clientId: 52
+    });
+    expect(
+      personTypeSource({ id: 2, actionName: 'APPROVE', entityName: 'LOAN', clientId: 7, loanId: 49, resourceId: 49 })
+    ).toEqual({ kind: 'client', clientId: 7 });
+    for (const clientId of [
+      '52',
+      0,
+      -1,
+      1.5,
+      Number.MAX_SAFE_INTEGER + 1,
+      null
+    ]) expect(personTypeSource({ id: 3, actionName: 'UPDATE', entityName: 'CLIENT', clientId } as any).kind).not.toBe(
+        'client'
+      );
+    expect(personTypeSource({ id: 4, actionName: 'APPROVE', entityName: 'LOAN', resourceId: 49, loanId: 49 })).toEqual({
+      kind: 'unresolved'
+    });
+  });
+
+  it('separates pending client creation, unverified customer requests and requests without a customer', () => {
+    expect(personTypeSource({ id: 1, actionName: 'CREATE', entityName: 'CLIENT' })).toEqual({ kind: 'pendingClient' });
+    for (const entityName of [
+      'CLIENTIDENTIFIER',
+      'LOAN',
+      'SAVINGSACCOUNT',
+      'ACCOUNTTRANSFER'
+    ]) expect(personTypeSource({ id: 1, actionName: 'CREATE', entityName }).kind).toBe('unresolved');
+    expect(
+      personTypeSource({ id: 1, actionName: 'DEPOSIT', entityName: 'SAVINGSACCOUNT', savingsAccountNo: '000000012' })
+        .kind
+    ).toBe('unresolved');
+    for (const entityName of [
+      'ACCOUNTINGRULE',
+      'CONFIGURATION',
+      'LOANPRODUCT',
+      'GROUP',
+      'OFFICE',
+      ''
+    ]) expect(personTypeSource({ id: 1, actionName: 'CREATE', entityName }).kind).toBe('notApplicable');
+    expect(personTypeSource(null).kind).toBe('notApplicable');
+  });
+
+  it('maps only the authoritative legalForm.id of the requested client', () => {
+    expect(clientLegalForm({ id: 52, legalForm: { id: 1, value: 'PERSON' } }, 52)).toBe(LegalFormId.PERSON);
+    expect(clientLegalForm({ id: 52, legalForm: { id: 2, value: 'ENTITY' } }, 52)).toBe(LegalFormId.ENTITY);
+    for (const legalForm of [
+      undefined,
+      null,
+      {},
+      { id: 3 },
+      { id: '1' },
+      { value: 'PERSON' }
+    ]) expect(clientLegalForm({ id: 52, legalForm }, 52)).toBe('unknown');
+    expect(clientLegalForm({ id: 53, legalForm: { id: 1 } }, 52)).toBeUndefined();
+    expect(clientLegalForm({ legalForm: { id: 1 } }, 52)).toBeUndefined();
+    expect(clientLegalForm(null, 52)).toBeUndefined();
+    expect(clientLegalForm('{"id":52}', 52)).toBeUndefined();
+  });
+
+  it('reads an explicitly submitted legalFormId from CLIENT create and update payloads', () => {
+    expect(requestedLegalForm(clientCommand('CREATE', '{"firstname":"Synthetic","legalFormId":1}'))).toBe(
+      LegalFormId.PERSON
+    );
+    expect(requestedLegalForm(clientCommand('CREATE', '{"fullname":"Synthetic SA","legalFormId":2}'))).toBe(
+      LegalFormId.ENTITY
+    );
+    expect(requestedLegalForm(clientCommand('UPDATE', '{"legalFormId":2.0}'))).toBe(LegalFormId.ENTITY);
+    expect(requestedLegalForm(clientCommand('UPDATE', '{"legalFormId":"1"}'))).toBe(LegalFormId.PERSON);
+  });
+
+  it('never defaults a missing, unsupported or malformed legalFormId to Individual', () => {
+    for (const command of [
+      '{"firstname":"Synthetic"}',
+      '{"legalFormId"',
+      '[{"legalFormId":1}]',
+      '1',
+      '',
+      null,
+      42
+    ]) expect(requestedLegalForm(clientCommand('CREATE', command))).toBeUndefined();
+    for (const value of [
+      'null',
+      '3',
+      '1.5',
+      '0',
+      '"PERSON"',
+      '" 1"',
+      '{"id":1}',
+      '10e-1'
+    ]) expect(requestedLegalForm(clientCommand('CREATE', `{"legalFormId":${value}}`))).toBe('unknown');
+  });
+
+  it('ignores legalFormId in commands that cannot set a client legal form', () => {
+    expect(requestedLegalForm(clientCommand('ACTIVATE', '{"legalFormId":2}'))).toBeUndefined();
+    expect(requestedLegalForm(clientCommand('CREATE', '{"legalFormId":2}', 'LOAN'))).toBeUndefined();
+    expect(requestedLegalForm(null)).toBeUndefined();
+  });
+
+  it('keeps the technical permission built from the action and entity names', () => {
+    expect(checkerPermission({ id: 1, actionName: 'CREATE', entityName: 'CLIENT' })).toBe('CREATE_CLIENT_CHECKER');
+    expect(checkerPermission({ id: 2, actionName: 'approve', entityName: 'loan' })).toBe('APPROVE_LOAN_CHECKER');
   });
 });

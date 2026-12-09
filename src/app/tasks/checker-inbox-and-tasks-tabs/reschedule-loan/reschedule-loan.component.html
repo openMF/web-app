@@ -19,7 +19,7 @@
       </mat-form-field>
       <button
         mat-raised-button
-        *mifosxHasPermission="'APPROVE_LOANRESCHEDULE'"
+        *mifosxHasPermission="'APPROVE_RESCHEDULELOAN'"
         (click)="bulkLoanReschedule('Approve')"
         class="tasks-action-btn mat-success"
       >
@@ -27,7 +27,7 @@
       </button>
       <button
         mat-raised-button
-        *mifosxHasPermission="'APPROVE_LOANRESCHEDULE'"
+        *mifosxHasPermission="'REJECT_RESCHEDULELOAN'"
         (click)="bulkLoanReschedule('Reject')"
         class="tasks-action-btn mat-reject"
       >

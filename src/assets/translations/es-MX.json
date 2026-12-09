@@ -127,7 +127,17 @@
       "confirmDelete": "Eliminar {{count}} solicitud(es) pendiente(s): {{ids}}. La eliminación borra la entrada de auditoría pendiente y es distinta del rechazo. Puede que no se conserve información de auditoría equivalente",
       "dateFormat": "Formato de fecha",
       "locale": "Configuración regional",
-      "noLongerPending": "Esta solicitud ya no está pendiente. Actualice la bandeja."
+      "noLongerPending": "Esta solicitud ya no está pendiente. Actualice la bandeja.",
+      "entityType": "Entidad",
+      "personType": "Tipo de persona",
+      "personIndividual": "Persona Física",
+      "personNotApplicable": "No aplica",
+      "personLoading": "Verificando…",
+      "personCurrent": "Tipo de persona actual",
+      "personRequested": "Tipo de persona solicitado",
+      "personRequestedValue": "Solicitado: {{type}}",
+      "personFilterIncomplete": "Este filtro oculta {{count}} solicitud(es) de clientes sin un tipo de persona confirmado.",
+      "personFilterCount": "{{count}} de {{total}} pendientes mostradas"
     }
   },
   "cashInventory": {
@@ -456,47 +466,6 @@
       "storage": "No se pudo acceder a la información de recuperación de asignación de efectivo. Revise el almacenamiento de sesión y reintente.",
       "scope": "Esta asignación pertenece a otro servidor, entidad, usuario u oficina. Vuelva al ámbito de inicio de sesión original para recuperarla.",
       "changed": "La información de recuperación o el ámbito de inicio de sesión cambió. Recargue para recuperar la solicitud actual."
-    }
-  },
-  "catalogUpdates": {
-    "actions": {
-      "retry": "Reintentar",
-      "update": "Actualizar",
-      "updateCategory": "Actualizar {{category}}",
-      "updating": "Actualizando...",
-      "updatingCategory": "Actualizando {{category}}"
-    },
-    "categories": {
-      "ACCOUNTING": "Contabilidad",
-      "GENERAL": "Catálogos generales",
-      "USERS": "Usuarios"
-    },
-    "errors": {
-      "alreadyRunning": "Esta actualización de catálogo ya está en curso",
-      "interrupted": "La actualización anterior del catálogo fue interrumpida. Inténtalo de nuevo",
-      "load": "No se pudieron cargar los estados de actualización de los catálogos",
-      "sourceValidation": "No se pudo validar el origen del catálogo. Inténtalo de nuevo",
-      "unknown": "La actualización del catálogo falló. Inténtalo de nuevo",
-      "update": "No se pudo completar la solicitud de actualización del catálogo. Inténtalo de nuevo"
-    },
-    "labels": {
-      "lastAttempt": "Último intento",
-      "lastUpdate": "Última actualización",
-      "needsUpdate": "Requiere actualización",
-      "neverUpdated": "Nunca actualizado",
-      "no": "No",
-      "status": "Estado",
-      "yes": "Sí"
-    },
-    "messages": {
-      "loading": "Cargando estados de actualización de catálogos...",
-      "success": "Los catálogos se han actualizado"
-    },
-    "status": {
-      "CURRENT": "Actualizado",
-      "FAILED": "Error de actualización",
-      "UPDATING": "Actualizando...",
-      "UPDATE_REQUIRED": "Actualización requerida"
     }
   },
   "denominationCatalog": {
@@ -2321,7 +2290,6 @@
     "heading": {
       "Address & Location": "Domicilio y ubicación",
       "Cash Payment": "Pago en efectivo",
-      "Catalog Updates": "Actualizaciones de catálogos",
       "Confirmation": "Confirmación",
       "Pricing": "Tarificación",
       "Receipt": "Recibo",
@@ -3384,6 +3352,7 @@
       "Current Balance": "Saldo actual",
       "Current Balances": "Saldos actuales",
       "Current Business Date": "Fecha del sistema actual",
+      "Current Deposit": "Depósito a la vista",
       "Current Market Price": "Precio de mercado actual",
       "Current Price": "Precio Actual",
       "Currently Running": "Actualmente en ejecución",
@@ -3617,7 +3586,7 @@
       "First repayment day of month": "Primer día de pago del mes",
       "Second repayment day of month": "Segundo día de pago del mes",
       "Fixed Account": "Cuenta fija",
-      "Fixed Deposit": "Deposito reparado",
+      "Fixed Deposit": "Depósito a plazo fijo",
       "Fixed Deposit Amount": "Monto de Depósito Fijo",
       "Fixed Deposit Product": "Producto de Depósito Fijo",
       "Fixed Deposit Products": "Productos de Depósito Fijo",
@@ -4264,7 +4233,7 @@
       "Recurrence Frequency": "Frecuencia de recurrencia",
       "Recurrence Interval": "Intervalo de recurrencia",
       "Recurrence Type": "Tipo de recurrencia",
-      "Recurring Deposit": "Deposito recurrente",
+      "Recurring Deposit": "Depósito recurrente",
       "Recurring Deposit Amount": "Monto del Depósito Recurrente",
       "Recurring Deposit Product": "Producto de Depósito Recurrente",
       "Recurring Deposit Products": "Productos de Depósito Recurrentes",
@@ -5227,7 +5196,6 @@
       "Self Service": "Autoservicio",
       "Sell Loan": "Vender Crédito",
       "Settings": "Ajustes",
-      "Specials": "Especiales",
       "Sign Out": "Salir",
       "System": "Sistema",
       "Task Management": "Administración de tareas",
@@ -5308,10 +5276,12 @@
       "Closed": "Cerrado",
       "Closed (obligations met)": "Cerrado (obligaciones cumplidas)",
       "Closed (rescheduled)": "Cerrado (reprogramado)",
-      "Closed (written off)": "Cerrado (cancelado)",
+      "Closed (written off)": "Cerrado (castigado)",
       "Fraud": "Fraude",
+      "Matured": "Plazo vencido",
       "Overpaid": "Sobrepagado",
       "Pending": "Pendiente",
+      "Premature Closed": "Cerrado anticipadamente",
       "Rejected": "Rechazado",
       "Submitted and pending approval": "Aprobación pendiente",
       "Transfer in progress": "Transferencia en progreso",
@@ -5937,6 +5907,7 @@
       "No checker inbox data available for this account": "No se encontraron datos de la bandeja de entrada del revisor para esta cuenta.",
       "No checker inbox data available for this search": "No se encontraron datos de la bandeja de entrada del verificador para esta búsqueda.",
       "No client was found": "No se encontró ningún cliente",
+      "Search or select a status to see clients": "Busque o seleccione un estado para ver los clientes",
       "No group was found": "No se encontró ningún grupo",
       "No center was found": "No se encontró ningún centro",
       "No data found": "Datos no encontrados",
@@ -6351,7 +6322,9 @@
       "All Offices": "Todas las sucursales",
       "All Offices (Institution-Wide)": "Todas las sucursales (a nivel de institución)",
       "No loan was found": "No se encontró ningún crédito",
+      "Search or set a filter to see loans": "Busque o aplique un filtro para ver los créditos",
       "SearchByLoan": "Buscar por número de cuenta, prestatario o producto",
+      "Minimum search length": "Escriba al menos {{count}} caracteres para buscar",
       "Map tiles unavailable": "Los mosaicos del mapa no están disponibles",
       "Manage exchange rates and currency conversion": "Gestionar tipos de cambio y conversión de moneda",
       "No exchange rates found": "No se encontraron tipos de cambio",
@@ -11759,10 +11732,6 @@
         "description": "Cambiar billetes y monedas",
         "terms": "cambio, denominaciones, billetes, monedas, cambiar"
       },
-      "catalogUpdates": {
-        "description": "Servicios, divisas y denominaciones",
-        "terms": "catálogo, actualizar, sincronizar, servicios"
-      },
       "denominationCatalog": {
         "description": "Billetes y monedas que se cuentan en las operaciones de efectivo",
         "terms": "denominaciones, billetes, monedas, catálogo, configurar, efectivo"
@@ -11993,5 +11962,11 @@
     "empty": "No hay información de enrolamiento",
     "pages": "Panel de incorporación",
     "utc": "UTC"
+  },
+  "recordListing": {
+    "loadingMore": "Cargando más créditos…",
+    "incomplete": "No se pudieron cargar algunos créditos. Los resultados están incompletos.",
+    "exporting": "Exportando…",
+    "exportFailed": "No se pudieron exportar los créditos. Inténtalo de nuevo."
   }
 }

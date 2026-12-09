@@ -6,6 +6,9 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DatePipe } from '@angular/common';
+import { PageLoaderComponent } from 'app/shared/page-loader/page-loader.component';
+import { SettingsService } from 'app/settings/settings.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { ClientsComponent, DEBOUNCE_MS } from './clients.component';
@@ -17,6 +20,7 @@ import { Router, UrlTree, provideRouter } from '@angular/router';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faDownload, faPlus, faStop } from '@fortawesome/free-solid-svg-icons';
 import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
+import { environment } from '../../environments/environment';
 
 describe('ClientsComponent — debounce search', () => {
   let component: ClientsComponent;
@@ -40,12 +44,15 @@ describe('ClientsComponent — debounce search', () => {
         TranslateModule.forRoot()
       ],
       providers: [
+        DatePipe,
         { provide: ClientsService, useValue: clientsService },
         { provide: AuthenticationService, useValue: authService },
         provideAnimationsAsync(),
         provideRouter([])
       ]
-    }).compileComponents();
+    })
+      .overrideComponent(PageLoaderComponent, { set: { template: '' } })
+      .compileComponents();
 
     TestBed.inject(FaIconLibrary).addIcons(faDownload, faPlus, faStop);
 
@@ -108,11 +115,131 @@ describe('ClientsComponent — debounce search', () => {
     expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
   });
 
+  it('does not replay pending text after the search is cleared', () => {
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('.search input');
+    input.value = 'obsolete';
+    component.onSearchInput(input.value);
+    component.clearSearch(input);
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+
+    expect(clientsService.searchByText).not.toHaveBeenCalled();
+    expect(component.filterText).toBe('');
+    expect(component.isLoading).toBe(false);
+  });
+
+  it('loads the full list when a committed search is cleared', () => {
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('.search input');
+    input.value = 'amara';
+    component.onSearchInput(input.value);
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+    component.clearSearch(input);
+
+    expect(clientsService.searchByText.mock.calls.map((call) => call[0])).toEqual([
+      'amara',
+      ''
+    ]);
+    expect(component.filterText).toBe('');
+  });
+
   it('should search correctly with non-ASCII characters', () => {
     component.onSearchInput('مريم');
     jest.advanceTimersByTime(DEBOUNCE_MS);
     expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
     expect(clientsService.searchByText).toHaveBeenCalledWith('مريم', 0, expect.any(Number), '', '');
+  });
+
+  const typeSearch = (value: string) => {
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('.search input');
+    input.value = value;
+    input.dispatchEvent(new Event('input'));
+  };
+
+  it('does not search for fewer than 3 characters and shows a hint', () => {
+    typeSearch(' ab ');
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+    fixture.detectChanges();
+
+    expect(clientsService.searchByText).not.toHaveBeenCalled();
+    expect(component.isLoading).toBe(false);
+    expect(component.searchTooShort).toBe(true);
+    expect(fixture.nativeElement.querySelector('.search-hint')).not.toBeNull();
+  });
+
+  it('does not search for fewer than 3 characters when Enter is pressed', () => {
+    component.search('ab');
+    expect(clientsService.searchByText).not.toHaveBeenCalled();
+  });
+
+  it('cancels a pending search without a request when the text gets shorter than 3 characters again', () => {
+    fixture.detectChanges();
+    const shownBefore = {
+      exists: component.existsClientsToFilter,
+      notExists: component.notExistsClientsToFilter
+    };
+
+    typeSearch('abc');
+    jest.advanceTimersByTime(DEBOUNCE_MS / 2);
+    expect(component.isLoading).toBe(true);
+    typeSearch('ab');
+    expect(component.isLoading).toBe(false);
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+
+    expect(clientsService.searchByText).not.toHaveBeenCalled();
+    expect(component.filterText).toBe('');
+    expect({ exists: component.existsClientsToFilter, notExists: component.notExistsClientsToFilter }).toEqual(
+      shownBefore
+    );
+  });
+
+  it('loads the list again when a pending search is cancelled after the user changed', () => {
+    typeSearch('amara');
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+    clientsService.searchByText.mockClear();
+    const authService: any = TestBed.inject(AuthenticationService);
+    authService.getCredentials.mockReturnValue({ userId: 2, permissions: ['ALL_FUNCTIONS'] });
+
+    typeSearch('amaraz');
+    typeSearch('amara');
+
+    expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
+    expect(clientsService.searchByText).toHaveBeenCalledWith('amara', 0, expect.any(Number), '', '');
+    expect(component.isLoading).toBe(false);
+  });
+
+  it('does not retry a failed load for text with fewer than 3 characters', () => {
+    clientsService.searchByText.mockImplementationOnce(() => throwError(() => new Error('Failed load')) as any);
+    component.retryClients();
+    expect(component.loadError).toBe(true);
+    clientsService.searchByText.mockClear();
+
+    typeSearch('ab');
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+    component.search('ab');
+    expect(clientsService.searchByText).not.toHaveBeenCalled();
+    expect(component.loadError).toBe(true);
+
+    component.search('abc');
+    expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
+    expect(clientsService.searchByText).toHaveBeenCalledWith('abc', 0, expect.any(Number), '', '');
+  });
+
+  it('goes back to the full list when the text gets shorter than 3 characters', () => {
+    typeSearch('abc');
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+    typeSearch('ab');
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+    fixture.detectChanges();
+
+    expect(clientsService.searchByText.mock.calls.map((call) => call[0])).toEqual([
+      'abc',
+      ''
+    ]);
+    expect(component.filterText).toBe('');
+    expect(fixture.nativeElement.querySelector('.search-hint')).not.toBeNull();
+
+    fixture.nativeElement.querySelector('.search-clear').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.search-hint')).toBeNull();
   });
 
   it('should not search during IME composition but should search on compositionend', () => {
@@ -150,6 +277,8 @@ describe('ClientsComponent — status filter', () => {
   let fixture: ComponentFixture<ClientsComponent>;
   let clientsService: jest.Mocked<ClientsService>;
 
+  let tenant: string;
+
   const statusRow = (id: number, code: string): any => ({
     id,
     displayName: `Client ${id}`,
@@ -186,6 +315,7 @@ describe('ClientsComponent — status filter', () => {
     });
 
   beforeEach(async () => {
+    tenant = 'default';
     clientsService = {
       searchByText: jest.fn(() => of(pageOf([])))
     } as any;
@@ -198,12 +328,23 @@ describe('ClientsComponent — status filter', () => {
         TranslateModule.forRoot()
       ],
       providers: [
+        DatePipe,
+        {
+          provide: SettingsService,
+          useValue: {
+            get tenantIdentifier() {
+              return tenant;
+            }
+          }
+        },
         { provide: ClientsService, useValue: clientsService },
         { provide: AuthenticationService, useValue: authService },
         provideAnimationsAsync(),
         provideRouter([])
       ]
-    }).compileComponents();
+    })
+      .overrideComponent(PageLoaderComponent, { set: { template: '' } })
+      .compileComponents();
 
     TestBed.inject(FaIconLibrary).addIcons(faDownload, faPlus, faStop);
 
@@ -242,10 +383,8 @@ describe('ClientsComponent — status filter', () => {
 
     component.onStatusFilterChange(['active']);
 
-    // Full-set fetch uses page size 100 and walks every page (220 → pages 0..2).
-    expect(clientsService.searchByText).toHaveBeenCalledWith('', 0, 100, '', '');
-    expect(clientsService.searchByText).toHaveBeenCalledWith('', 1, 100, '', '');
-    expect(clientsService.searchByText).toHaveBeenCalledWith('', 2, 100, '', '');
+    expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
+    expect(clientsService.searchByText).toHaveBeenCalledWith('', 0, 1000, '', '');
 
     expect(component.totalRows).toBe(220);
     expect(component.dataSource.data).toHaveLength(50);
@@ -306,8 +445,7 @@ describe('ClientsComponent — status filter', () => {
     component.filterText = 'amara';
     component.onStatusFilterChange(['active']);
 
-    expect(clientsService.searchByText).toHaveBeenCalledWith('amara', 0, 100, '', '');
-    expect(clientsService.searchByText).toHaveBeenCalledWith('amara', 1, 100, '', '');
+    expect(clientsService.searchByText).toHaveBeenCalledWith('amara', 0, 1000, '', '');
   });
 
   it('shows the empty state when no client matches the selected status', () => {
@@ -330,24 +468,25 @@ describe('ClientsComponent — status filter', () => {
     expect(fixture.nativeElement.querySelector('.empty-state').getAttribute('hidden')).toBeNull();
   });
 
-  it('warns instead of silently dropping rows when a full-set page fails', () => {
-    const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-    clientsService.searchByText.mockImplementation((text: string, page: number, size: number) => {
-      if (page === 1) {
-        return throwError(() => new Error('boom'));
-      }
-      const content = ALL_ROWS.slice(page * size, page * size + size);
-      return of({ content, totalElements: ALL_ROWS.length, numberOfElements: content.length });
-    });
+  it('withholds the total on a failed later page and retries the complete query', () => {
+    const records = Array.from({ length: 1266 }, (_, index) => statusRow(index + 1, 'clientStatusType.active'));
+    const fetch = paginating(records);
+    clientsService.searchByText.mockImplementation((text, page, size) =>
+      page === 1 ? throwError(() => new Error('Failed page')) : fetch(text, page, size)
+    );
 
     component.onStatusFilterChange(['active']);
-
-    // Page 0 (rows 1-100) and page 2 (rows 201-266) loaded; page 1 failed,
-    // so the active filter yields 100 + 20 = 120 rows instead of 220.
-    expect(component.totalRows).toBe(120);
-    expect(warnSpy).toHaveBeenCalledWith('Clients list: loaded 166 of 266 clients (failed or short pages).');
+    expect(component.totalRows).toBe(0);
+    expect(component.loadError).toBe(true);
+    expect(component.notExistsClientsToFilter).toBe(false);
     expect(component.isLoading).toBe(false);
-    warnSpy.mockRestore();
+    expect(component.dataSource.data).toHaveLength(0);
+
+    clientsService.searchByText.mockImplementation(fetch);
+    component.retryClients();
+    expect(component.loadError).toBe(false);
+    expect(component.totalRows).toBe(1266);
+    expect(component.dataSource.data).toHaveLength(50);
   });
 
   it('reuses the complete full-set load when only the selected statuses change', () => {
@@ -378,7 +517,7 @@ describe('ClientsComponent — status filter', () => {
 
     component.search('amara');
 
-    expect(clientsService.searchByText).toHaveBeenCalledWith('amara', 0, 100, '', '');
+    expect(clientsService.searchByText).toHaveBeenCalledWith('amara', 0, 1000, '', '');
     expect(component.totalRows).toBe(220);
   });
 
@@ -392,33 +531,30 @@ describe('ClientsComponent — status filter', () => {
 
     component.setSort('displayName');
 
-    expect(clientsService.searchByText).toHaveBeenCalledWith('', 0, 100, 'displayName', 'asc');
+    expect(clientsService.searchByText).toHaveBeenCalledWith('', 0, 1000, 'displayName', 'asc');
     expect(component.totalRows).toBe(220);
   });
 
-  it('never reuses a partial full-set load for a later status change', () => {
-    clientsService.searchByText.mockImplementation((text: string, page: number, size: number) => {
-      if (page === 1) {
-        return throwError(() => new Error('boom'));
-      }
-      const content = ALL_ROWS.slice(page * size, page * size + size);
-      return of({ content, totalElements: ALL_ROWS.length, numberOfElements: content.length });
-    });
+  it('rejects duplicates across status-filter pages even when their lengths agree with the count', () => {
+    const rows = Array.from({ length: 1000 }, (_, index) => statusRow(index + 1, 'clientStatusType.active'));
+    clientsService.searchByText.mockImplementation((_text, page) =>
+      of({ content: page === 0 ? rows : rows.slice(0, 1), totalElements: 1001 })
+    );
 
     component.onStatusFilterChange(['active']);
-    expect(component.totalRows).toBe(120);
-    expect(clientsService.searchByText).toHaveBeenCalledTimes(3); // pages 0, 1 (failed), 2
+    expect(component.loadError).toBe(true);
+    expect(component.existsClientsToFilter).toBe(false);
+  });
 
+  it('invalidates a complete status result when the tenant changes', () => {
+    clientsService.searchByText.mockImplementation(paginating(ALL_ROWS));
+    component.onStatusFilterChange(['active']);
     clientsService.searchByText.mockClear();
 
-    component.onStatusFilterChange([
-      'active',
-      'pending'
-    ]);
-
-    // The partial set is not trusted; the full set is fetched again.
-    expect(clientsService.searchByText).toHaveBeenCalled();
-    expect(component.totalRows).toBe(150);
+    tenant = 'synthetic-secondary';
+    component.onStatusFilterChange(['pending']);
+    expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
+    expect(component.totalRows).toBe(30);
   });
 
   it('clearing the filter restores the server-side page fetch', () => {
@@ -454,7 +590,7 @@ describe('ClientsComponent — status filter', () => {
   it('unsubscribes an in-flight page request when the status filter is applied', () => {
     let pending: Subject<any> | null = null;
     clientsService.searchByText.mockImplementation((text: string, page: number, size: number) => {
-      if (size === 100) {
+      if (size === 1000) {
         return of(pageOf(ACTIVE_ROWS));
       }
       pending = new Subject<any>();
@@ -473,7 +609,7 @@ describe('ClientsComponent — status filter', () => {
   it('unsubscribes an in-flight full-set fetch when a new search starts', () => {
     const inFlight: Subject<any>[] = [];
     clientsService.searchByText.mockImplementation((text: string, page: number, size: number) => {
-      if (size === 100 && page === 0) {
+      if (size === 1000 && page === 0) {
         const fullFetch = new Subject<any>();
         inFlight.push(fullFetch);
         return fullFetch;
@@ -554,12 +690,15 @@ describe('ClientsComponent — removed Show Closed Accounts toggle', () => {
         TranslateModule.forRoot()
       ],
       providers: [
+        DatePipe,
         { provide: ClientsService, useValue: clientsService },
         { provide: AuthenticationService, useValue: authService },
         provideAnimationsAsync(),
         provideRouter([])
       ]
-    }).compileComponents();
+    })
+      .overrideComponent(PageLoaderComponent, { set: { template: '' } })
+      .compileComponents();
 
     TestBed.inject(FaIconLibrary).addIcons(faDownload, faPlus, faStop);
 
@@ -591,7 +730,7 @@ describe('ClientsComponent — removed Show Closed Accounts toggle', () => {
     };
     clientsService.searchByText.mockImplementation(() => of(pageWith([closedRow])));
 
-    component.search('');
+    component.search('Closed');
 
     expect(component.totalRows).toBe(1);
     expect(component.dataSource.data).toEqual([closedRow]);
@@ -599,5 +738,102 @@ describe('ClientsComponent — removed Show Closed Accounts toggle', () => {
 
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.list-row')).toBeTruthy();
+  });
+});
+
+describe('ClientsComponent — MIFOS_PRELOAD_CLIENTS', () => {
+  let clientsService: jest.Mocked<ClientsService>;
+  const defaultPreload = environment.preloadClients;
+
+  const emptyPage = { content: [] as any[], totalElements: 0, numberOfElements: 0 };
+
+  beforeEach(async () => {
+    jest.useFakeTimers();
+    clientsService = { searchByText: jest.fn(() => of(emptyPage)) } as any;
+    await TestBed.configureTestingModule({
+      imports: [
+        ClientsComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        DatePipe,
+        { provide: ClientsService, useValue: clientsService },
+        {
+          provide: AuthenticationService,
+          useValue: { getCredentials: jest.fn(() => ({ permissions: ['ALL_FUNCTIONS'] })) }
+        },
+        provideAnimationsAsync(),
+        provideRouter([])
+      ]
+    })
+      .overrideComponent(PageLoaderComponent, { set: { template: '' } })
+      .compileComponents();
+    TestBed.inject(FaIconLibrary).addIcons(faDownload, faPlus, faStop);
+  });
+
+  afterEach(() => {
+    environment.preloadClients = defaultPreload;
+    jest.useRealTimers();
+  });
+
+  it('loads the clients when the page opens if the flag is true', () => {
+    environment.preloadClients = true;
+    const fixture = TestBed.createComponent(ClientsComponent);
+    fixture.detectChanges();
+
+    expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
+    expect(fixture.componentInstance.awaitingQuery).toBe(false);
+    expect(fixture.nativeElement.querySelector('.query-hint').hidden).toBe(true);
+  });
+
+  it('loads no clients until the user searches if the flag is false', () => {
+    environment.preloadClients = false;
+    const fixture = TestBed.createComponent(ClientsComponent);
+    fixture.detectChanges();
+
+    expect(clientsService.searchByText).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.awaitingQuery).toBe(true);
+    const hint: HTMLElement = fixture.nativeElement.querySelector('.query-hint');
+    expect(hint.hidden).toBe(false);
+    expect(hint.textContent).toContain('labels.text.Search or select a status to see clients');
+
+    fixture.componentInstance.onSearchInput('Synthetic');
+    expect(fixture.componentInstance.awaitingQuery).toBe(false);
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+    fixture.detectChanges();
+
+    expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
+    expect(clientsService.searchByText.mock.calls[0][0]).toBe('Synthetic');
+    expect(hint.hidden).toBe(true);
+  });
+
+  it('waits again when the user clears the search if the flag is false', () => {
+    environment.preloadClients = false;
+    const fixture = TestBed.createComponent(ClientsComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.onSearchInput('Synthetic');
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+    clientsService.searchByText.mockClear();
+
+    fixture.componentInstance.onSearchInput('');
+    jest.advanceTimersByTime(DEBOUNCE_MS);
+    fixture.detectChanges();
+
+    expect(clientsService.searchByText).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.awaitingQuery).toBe(true);
+    expect(fixture.componentInstance.isLoading).toBe(false);
+    expect(fixture.componentInstance.notExistsClientsToFilter).toBe(false);
+    expect(fixture.nativeElement.querySelector('.query-hint').hidden).toBe(false);
+  });
+
+  it('loads the clients when the user selects a status if the flag is false', () => {
+    environment.preloadClients = false;
+    const fixture = TestBed.createComponent(ClientsComponent);
+    fixture.detectChanges();
+
+    fixture.componentInstance.onStatusFilterChange(['active']);
+
+    expect(clientsService.searchByText).toHaveBeenCalled();
+    expect(fixture.componentInstance.awaitingQuery).toBe(false);
   });
 });

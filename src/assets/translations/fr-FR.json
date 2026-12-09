@@ -127,7 +127,17 @@
       "confirmDelete": "Supprimer {{count}} demande(s) en attente : {{ids}}. La suppression retire l’entrée d’audit en attente et diffère du rejet. Des informations d’audit équivalentes peuvent ne pas être conservées",
       "dateFormat": "Format de date",
       "locale": "Paramètres régionaux",
-      "noLongerPending": "Cette demande n’est plus en attente. Actualisez la boîte de réception."
+      "noLongerPending": "Cette demande n’est plus en attente. Actualisez la boîte de réception.",
+      "entityType": "Entité",
+      "personType": "Type de personne",
+      "personIndividual": "Personne physique",
+      "personNotApplicable": "Sans objet",
+      "personLoading": "Vérification…",
+      "personCurrent": "Type de personne actuel",
+      "personRequested": "Type de personne demandé",
+      "personRequestedValue": "Demandé : {{type}}",
+      "personFilterIncomplete": "Ce filtre masque {{count}} demande(s) client sans type de personne confirmé.",
+      "personFilterCount": "{{count}} sur {{total}} en attente affichées"
     }
   },
   "cashInventory": {
@@ -456,47 +466,6 @@
       "storage": "Les informations de récupération d’allocation sont inaccessibles. Vérifiez le stockage de session et réessayez.",
       "scope": "Cette allocation appartient à un autre serveur, locataire, utilisateur ou agence. Reconnectez-vous dans le périmètre d’origine pour la récupérer.",
       "changed": "Les informations de récupération ou le périmètre de connexion ont changé. Rechargez pour récupérer la demande actuelle."
-    }
-  },
-  "catalogUpdates": {
-    "actions": {
-      "retry": "Réessayer",
-      "update": "Mettre à jour",
-      "updateCategory": "Mettre à jour {{category}}",
-      "updating": "Mise à jour...",
-      "updatingCategory": "Mise à jour de {{category}}"
-    },
-    "categories": {
-      "ACCOUNTING": "Comptabilité",
-      "GENERAL": "Catalogues généraux",
-      "USERS": "Utilisateurs"
-    },
-    "errors": {
-      "alreadyRunning": "Cette mise à jour du catalogue est déjà en cours",
-      "interrupted": "La mise à jour précédente du catalogue a été interrompue. Veuillez réessayer",
-      "load": "Impossible de charger les états de mise à jour des catalogues",
-      "sourceValidation": "La source du catalogue n’a pas pu être validée. Veuillez réessayer",
-      "unknown": "La mise à jour du catalogue a échoué. Veuillez réessayer",
-      "update": "La demande de mise à jour du catalogue n’a pas pu aboutir. Veuillez réessayer"
-    },
-    "labels": {
-      "lastAttempt": "Dernière tentative",
-      "lastUpdate": "Dernière mise à jour",
-      "needsUpdate": "Mise à jour nécessaire",
-      "neverUpdated": "Jamais mis à jour",
-      "no": "Non",
-      "status": "État",
-      "yes": "Oui"
-    },
-    "messages": {
-      "loading": "Chargement des états de mise à jour des catalogues...",
-      "success": "Les catalogues ont été mis à jour"
-    },
-    "status": {
-      "CURRENT": "À jour",
-      "FAILED": "Échec de la mise à jour",
-      "UPDATING": "Mise à jour...",
-      "UPDATE_REQUIRED": "Mise à jour requise"
     }
   },
   "denominationCatalog": {
@@ -2136,7 +2105,7 @@
       "Same as repayment period": "Identique à la période de remboursement",
       "Saturday": "Samedi",
       "Saving No Activity Fee": "Économiser sans frais d'activité",
-      "Savings": "Des économies",
+      "Savings": "Épargne",
       "Savings Account": "Compte d'épargne",
       "Savings Activation": "Activation de l'épargne",
       "Savings Transactions": "Transactions Épargne",
@@ -2321,7 +2290,6 @@
     "heading": {
       "Address & Location": "Adresse et localisation",
       "Cash Payment": "Paiement en espèces",
-      "Catalog Updates": "Mises à jour des catalogues",
       "Confirmation": "Confirmation",
       "Pricing": "Tarification",
       "Receipt": "Reçu",
@@ -3382,6 +3350,7 @@
       "Current Balance": "Solde actuel",
       "Current Balances": "Soldes courants",
       "Current Business Date": "Date d'ouverture actuelle",
+      "Current Deposit": "Dépôt à vue",
       "Current Market Price": "Prix ​​actuel du marché",
       "Current Price": "Prix ​​du jour",
       "Currently Running": "Actuellement en cours d'exécution",
@@ -5230,7 +5199,6 @@
       "Self Service": "En libre service",
       "Sell Loan": "Prêt de vente",
       "Settings": "Paramètres",
-      "Specials": "Opérations spéciales",
       "Sign Out": "Se déconnecter",
       "System": "Système",
       "Task Management": "Gestion des tâches",
@@ -5315,8 +5283,10 @@
       "Closed (rescheduled)": "Fermé (reprogrammé)",
       "Closed (written off)": "Fermé (radié)",
       "Fraud": "Fraude",
+      "Matured": "Échu",
       "Overpaid": "Trop payant",
       "Pending": "En attente",
+      "Premature Closed": "Clôturé par anticipation",
       "Rejected": "Rejeté",
       "Submitted and pending approval": "Approbation soumise et en attente",
       "Transfer in progress": "Transfert en cours",
@@ -5933,6 +5903,7 @@
       "No checker inbox data available for this account": "Aucune donnée de boîte de réception du vérificateur trouvé pour ce compte.",
       "No checker inbox data available for this search": "Aucune donnée de boîte de réception du vérificateur trouvé pour cette recherche.",
       "No client was found": "Aucun client n'a été trouvé",
+      "Search or select a status to see clients": "Effectuez une recherche ou sélectionnez un statut pour afficher les clients",
       "No group was found": "Aucun groupe n'a été trouvé",
       "No center was found": "Aucun centre n'a été trouvé",
       "No data found": "Aucune donnée trouvé",
@@ -6322,7 +6293,9 @@
       "All Offices": "Tous les bureaux",
       "All Offices (Institution-Wide)": "Tous les bureaux (à l'échelle de l'institution)",
       "No loan was found": "Aucun prêt n'a été trouvé",
+      "Search or set a filter to see loans": "Effectuez une recherche ou définissez un filtre pour afficher les prêts",
       "SearchByLoan": "Rechercher par numéro de compte, emprunteur ou produit",
+      "Minimum search length": "Saisissez au moins {{count}} caractères pour rechercher",
       "Map tiles unavailable": "Tuiles cartographiques indisponibles",
       "Manage exchange rates and currency conversion": "Gérer les taux de change et la conversion de devise",
       "No exchange rates found": "Aucun taux de change trouvé",
@@ -11624,10 +11597,6 @@
         "description": "Changer des billets et des pièces",
         "terms": "change, coupures, billets, pièces, monnaie"
       },
-      "catalogUpdates": {
-        "description": "Services, devises et coupures",
-        "terms": "catalogue, mise à jour, synchroniser, services"
-      },
       "denominationCatalog": {
         "description": "Billets et pièces comptés lors des opérations en espèces",
         "terms": "coupures, billets, pièces, catalogue, configurer, espèces"
@@ -11858,5 +11827,11 @@
     "empty": "Aucune information d’inscription",
     "pages": "Tableau d’intégration",
     "utc": "UTC"
+  },
+  "recordListing": {
+    "loadingMore": "Chargement de prêts supplémentaires…",
+    "incomplete": "Certains prêts n’ont pas pu être chargés. Les résultats sont incomplets.",
+    "exporting": "Exportation en cours…",
+    "exportFailed": "Impossible d’exporter les prêts. Réessayez."
   }
 }

@@ -205,6 +205,7 @@ FINERACT_PLATFORM_TENANT_IDENTIFIER=default
 MIFOS_DEFAULT_LANGUAGE=en-US
 MIFOS_SUPPORTED_LANGUAGES=az-AZ,cs-CS,de-DE,en-US,es-MX,fr-FR,it-IT,ko-KO,lt-LT,lv-LV,ne-NE,pt-PT,sw-SW
 MIFOS_PRELOAD_CLIENTS=true
+MIFOS_PRELOAD_LOANS=true
 MIFOS_DEFAULT_CHAR_DELIMITER=,
 ```
 
@@ -353,14 +354,15 @@ Available languages:
 
 #### Session & Performance Settings
 
-| Variable                          | Description                                          | Default Value |
-| --------------------------------- | ---------------------------------------------------- | ------------- |
-| MIFOS_SESSION_IDLE_TIMEOUT        | Session timeout in milliseconds                      | 300000        |
-| MIFOS_PRELOAD_CLIENTS             | Whether to preload clients in Clients view           | true          |
-| MIFOS_DEFAULT_CHAR_DELIMITER      | Character delimiter for CSV exports                  | ,             |
-| MIFOS_WAIT_TIME_FOR_NOTIFICATIONS | Wait time in seconds for reading notifications       | 60            |
-| MIFOS_WAIT_TIME_FOR_CATCHUP       | Wait time in seconds for reading COB Catch-Up status | 30            |
-| MIFOS_HTTP_CACHE_ENABLED          | whether to use HTTP Get calls with cache             | false         |
+| Variable                          | Description                                                                                       | Default Value |
+| --------------------------------- | ------------------------------------------------------------------------------------------------- | ------------- |
+| MIFOS_SESSION_IDLE_TIMEOUT        | Session timeout in milliseconds                                                                   | 300000        |
+| MIFOS_PRELOAD_CLIENTS             | Load the client list when the Clients view opens. If false, the list loads after a search         | true          |
+| MIFOS_PRELOAD_LOANS               | Load the loan list when the Loans view opens. If false, the list loads after a search or a filter | true          |
+| MIFOS_DEFAULT_CHAR_DELIMITER      | Character delimiter for CSV exports                                                               | ,             |
+| MIFOS_WAIT_TIME_FOR_NOTIFICATIONS | Wait time in seconds for reading notifications                                                    | 60            |
+| MIFOS_WAIT_TIME_FOR_CATCHUP       | Wait time in seconds for reading COB Catch-Up status                                              | 30            |
+| MIFOS_HTTP_CACHE_ENABLED          | whether to use HTTP Get calls with cache                                                          | false         |
 
 #### Password Policy Settings
 

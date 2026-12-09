@@ -127,7 +127,17 @@
       "confirmDelete": "Ištrinti laukiančias užklausas ({{count}}): {{ids}}. Ištrynus pašalinamas laukiantis audito įrašas, tai skiriasi nuo atmetimo. Lygiavertė audito informacija gali būti neišsaugota",
       "dateFormat": "Datos formatas",
       "locale": "Lokalė",
-      "noLongerPending": "Ši užklausa nebelaukia. Atnaujinkite gautuosius."
+      "noLongerPending": "Ši užklausa nebelaukia. Atnaujinkite gautuosius.",
+      "entityType": "Esybė",
+      "personType": "Asmens tipas",
+      "personIndividual": "Fizinis asmuo",
+      "personNotApplicable": "Netaikoma",
+      "personLoading": "Tikrinama…",
+      "personCurrent": "Dabartinis asmens tipas",
+      "personRequested": "Prašomas asmens tipas",
+      "personRequestedValue": "Prašoma: {{type}}",
+      "personFilterIncomplete": "Šis filtras slepia {{count}} klientų užklausas be patvirtinto asmens tipo.",
+      "personFilterCount": "Rodoma {{count}} iš {{total}} laukiančių"
     }
   },
   "cashInventory": {
@@ -456,47 +466,6 @@
       "storage": "Nepavyko pasiekti grynųjų skyrimo atkūrimo duomenų. Patikrinkite seanso saugyklą ir bandykite dar kartą.",
       "scope": "Šis skyrimas priklauso kitam serveriui, nuomininkui, naudotojui arba padaliniui. Atkūrimui grįžkite į pradinę prisijungimo sritį.",
       "changed": "Atkūrimo duomenys arba prisijungimo sritis pasikeitė. Įkelkite iš naujo dabartinei užklausai atkurti."
-    }
-  },
-  "catalogUpdates": {
-    "actions": {
-      "retry": "Bandyti dar kartą",
-      "update": "Atnaujinti",
-      "updateCategory": "Atnaujinti {{category}}",
-      "updating": "Atnaujinama...",
-      "updatingCategory": "Atnaujinama: {{category}}"
-    },
-    "categories": {
-      "ACCOUNTING": "Apskaita",
-      "GENERAL": "Bendrieji katalogai",
-      "USERS": "Naudotojai"
-    },
-    "errors": {
-      "alreadyRunning": "Šis katalogo atnaujinimas jau vykdomas",
-      "interrupted": "Ankstesnis katalogo atnaujinimas buvo nutrauktas. Bandykite dar kartą",
-      "load": "Nepavyko įkelti katalogų atnaujinimo būsenų",
-      "sourceValidation": "Nepavyko patikrinti katalogo šaltinio. Bandykite dar kartą",
-      "unknown": "Katalogo atnaujinti nepavyko. Bandykite dar kartą",
-      "update": "Nepavyko užbaigti katalogo atnaujinimo užklausos. Bandykite dar kartą"
-    },
-    "labels": {
-      "lastAttempt": "Paskutinis bandymas",
-      "lastUpdate": "Paskutinis atnaujinimas",
-      "needsUpdate": "Reikia atnaujinti",
-      "neverUpdated": "Niekada neatnaujinta",
-      "no": "Ne",
-      "status": "Būsena",
-      "yes": "Taip"
-    },
-    "messages": {
-      "loading": "Įkeliamos katalogų atnaujinimo būsenos...",
-      "success": "Katalogai atnaujinti"
-    },
-    "status": {
-      "CURRENT": "Atnaujinta",
-      "FAILED": "Atnaujinti nepavyko",
-      "UPDATING": "Atnaujinama...",
-      "UPDATE_REQUIRED": "Reikia atnaujinti"
     }
   },
   "denominationCatalog": {
@@ -2321,7 +2290,6 @@
     "heading": {
       "Address & Location": "Adresas ir vieta",
       "Cash Payment": "Mokėjimas grynaisiais",
-      "Catalog Updates": "Katalogų atnaujinimai",
       "Confirmation": "Patvirtinimas",
       "Pricing": "Kainodara",
       "Receipt": "Kvitas",
@@ -3382,6 +3350,7 @@
       "Current Balance": "Dabartinis balansas",
       "Current Balances": "Dabartiniai likučiai",
       "Current Business Date": "Dabartinė verslo data",
+      "Current Deposit": "Einamasis indėlis",
       "Current Market Price": "Dabartinė rinkos kaina",
       "Current Price": "Šios dienos kaina",
       "Currently Running": "Šiuo metu veikia",
@@ -3612,7 +3581,7 @@
       "First repayment day of month": "Pirmoji mėnesio įmokos diena",
       "Second repayment day of month": "Antroji mėnesio įmokos diena",
       "Fixed Account": "Fiksuota sąskaita",
-      "Fixed Deposit": "Fiksuoto dydžio įnašas",
+      "Fixed Deposit": "Terminuotasis indėlis",
       "Fixed Deposit Amount": "Fiksuota indėlio suma",
       "Fixed Deposit Product": "Fiksuoto indėlio produktas",
       "Fixed Deposit Products": "Fiksuoto indėlio produktai",
@@ -5230,7 +5199,6 @@
       "Self Service": "Savitarna",
       "Sell Loan": "Parduodu Paskola",
       "Settings": "Nustatymai",
-      "Specials": "Specialios operacijos",
       "Sign Out": "Atsijungti",
       "System": "Sistema",
       "Task Management": "Užduočių valdymas",
@@ -5315,8 +5283,10 @@
       "Closed (rescheduled)": "Uždarytas (pertvarkytas)",
       "Closed (written off)": "Uždarytas (nurašytas)",
       "Fraud": "Sukčiavimas",
+      "Matured": "Pasibaigęs terminas",
       "Overpaid": "Permokėta",
-      "Pending": "Kol",
+      "Pending": "Laukiama",
+      "Premature Closed": "Uždaryta anksčiau laiko",
       "Rejected": "Atstumtas",
       "Submitted and pending approval": "Pateikta ir laukiama patvirtinimo",
       "Transfer in progress": "Vykdomas perkėlimas",
@@ -5933,6 +5903,7 @@
       "No checker inbox data available for this account": "Nėra šios paskyros tikrinimo gautųjų duomenų.",
       "No checker inbox data available for this search": "Nėra šios paieškos tikrinimo gautųjų duomenų.",
       "No client was found": "Klientas nerastas",
+      "Search or select a status to see clients": "Ieškokite arba pasirinkite būseną, kad matytumėte klientus",
       "No group was found": "Grupė nerasta",
       "No center was found": "Centras nerastas",
       "No data found": "Duomenų nerasta",
@@ -6323,7 +6294,9 @@
       "All Offices": "Visi biurai",
       "All Offices (Institution-Wide)": "Visi biurai (visos institucijos mastu)",
       "No loan was found": "Paskolų nerasta",
+      "Search or set a filter to see loans": "Ieškokite arba nustatykite filtrą, kad matytumėte paskolas",
       "SearchByLoan": "Ieškoti pagal sąskaitos numerį, paskolos gavėją ar produktą",
+      "Minimum search length": "Norėdami ieškoti, įveskite bent {{count}} simbolius",
       "Map tiles unavailable": "Žemėlapio plytelės nepasiekiamos",
       "Manage exchange rates and currency conversion": "Tvarkyti valiutų kursus ir valiutos konvertavimą",
       "No exchange rates found": "Valiutų kursų nerasta",
@@ -11624,10 +11597,6 @@
         "description": "Keisti banknotus ir monetas",
         "terms": "keitimas, nominalai, banknotai, monetos, smulkinti"
       },
-      "catalogUpdates": {
-        "description": "Paslaugos, valiutos ir nominalai",
-        "terms": "katalogas, atnaujinimas, sinchronizuoti, sinchronizavimas, paslaugos"
-      },
       "denominationCatalog": {
         "description": "Banknotai ir monetos, skaičiuojami grynųjų pinigų operacijose",
         "terms": "nominalai, banknotai, monetos, katalogas, konfigūruoti, grynieji"
@@ -11858,5 +11827,11 @@
     "empty": "Registracijos informacijos nėra",
     "pages": "Klientų įtraukimo lenta",
     "utc": "UTC"
+  },
+  "recordListing": {
+    "loadingMore": "Įkeliama daugiau paskolų…",
+    "incomplete": "Kai kurių paskolų nepavyko įkelti. Rezultatai neišsamūs.",
+    "exporting": "Eksportuojama…",
+    "exportFailed": "Nepavyko eksportuoti paskolų. Bandykite dar kartą."
   }
 }

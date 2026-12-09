@@ -32,7 +32,13 @@
         }
       </mat-form-field>
 
-      @if (hasResults) {
+      @if (searchTooShort) {
+        <span class="search-hint" role="status">
+          {{ 'labels.text.Minimum search length' | translate: { count: minSearchLength } }}
+        </span>
+      }
+
+      @if (hasResults && dataComplete) {
         <span class="count-badge">
           <strong>{{ totalRows | number }}</strong>
           {{ 'labels.menus.Loans' | translate | lowercase }}
@@ -48,11 +54,7 @@
         [disabled]="exporting || !canExport"
         (click)="exportToXlsx()"
         [attr.aria-label]="'labels.buttons.Export' | translate"
-        title="{{
-          isLoading || dtLoading.size > 0
-            ? ('labels.text.Loading data' | translate)
-            : ('labels.buttons.Export' | translate)
-        }}"
+        [attr.title]="'labels.buttons.Export' | translate"
       >
         @if (exporting) {
           <span class="spin"></span>
@@ -64,6 +66,10 @@
           </svg>
         }
       </button>
+
+      @if (exporting) {
+        <button mat-button type="button" (click)="cancelExport()">{{ 'labels.buttons.Cancel' | translate }}</button>
+      }
 
       <!-- ── Column configuration ───────────────────────────────── -->
       <div class="col-config">
@@ -169,12 +175,41 @@
       </div>
     </div>
 
-    @if (isLoading) {
+    @if (exporting) {
+      <p role="status">{{ 'recordListing.exporting' | translate }}</p>
+    } @else if (exportError) {
+      <p role="alert">{{ 'recordListing.exportFailed' | translate }}</p>
+    }
+
+    @if (loadError) {
+      <div role="alert">
+        @if (hasResults) {
+          {{ 'recordListing.incomplete' | translate }}
+        } @else {
+          {{ 'labels.text.Failed to load' | translate }}
+        }
+        <button mat-button type="button" (click)="retryLoans()">{{ 'labels.buttons.Retry' | translate }}</button>
+      </div>
+    } @else if (pageLoading && !hasResults) {
       <mifosx-page-loader [message]="'labels.inputs.Loading loans' | translate"></mifosx-page-loader>
+    } @else if (pageLoading) {
+      <p role="status">{{ 'recordListing.loadingMore' | translate }}</p>
+    }
+
+    @if (pageDatatableLoading.size && hasResults) {
+      <p role="status">{{ 'labels.text.Loading data' | translate }}</p>
+    }
+    @if (pageDatatableFailed.size && hasResults) {
+      <div role="alert">
+        {{ 'labels.text.Data Tables' | translate }}. {{ 'labels.text.Failed to load' | translate }}
+        <button mat-button type="button" (click)="retryPageDatatables()">
+          {{ 'labels.buttons.Retry' | translate }}
+        </button>
+      </div>
     }
 
     <!-- ── List ───────────────────────────────────────────────── -->
-    <div [hidden]="!hasResults || isLoading" class="list">
+    <div [hidden]="!hasResults" class="list">
       <!--
       A second horizontal scrollbar synced with the real one below, so it's reachable
       right by the header instead of only after however many rows are on the page.
@@ -230,9 +265,10 @@
                   </div>
                 }
                 @case ('status') {
-                  <span class="status-pill" [ngClass]="loan._severity" [title]="loan.status?.value">
+                  @let statusKey = loan.status | statusLabel: 'loan';
+                  <span class="status-pill" [ngClass]="loan._severity" [title]="statusKey | translate">
                     <span class="dot"></span>
-                    <span class="label">{{ loan.status?.value }}</span>
+                    <span class="label">{{ statusKey | translate }}</span>
                   </span>
                 }
                 @case ('accountNo') {
@@ -261,8 +297,10 @@
         <span>
           {{ 'labels.text.Showing' | translate }}
           <strong>{{ rangeStart() | number }}–{{ rangeEnd() | number }}</strong>
-          {{ 'labels.text.of' | translate }}
-          <strong>{{ totalRows | number }}</strong>
+          @if (dataComplete) {
+            {{ 'labels.text.of' | translate }}
+            <strong>{{ totalRows | number }}</strong>
+          }
         </span>
         <div class="pager">
           <mat-form-field class="page-size-field" subscriptSizing="dynamic">
@@ -274,8 +312,10 @@
             </mat-select>
           </mat-form-field>
           <span class="page-info">
-            {{ 'labels.text.Page' | translate }} {{ currentPage + 1 }} {{ 'labels.text.of' | translate }}
-            {{ totalPages() }}
+            {{ 'labels.text.Page' | translate }} {{ currentPage + 1 }}
+            @if (dataComplete) {
+              {{ 'labels.text.of' | translate }} {{ totalPages() }}
+            }
           </span>
           <div class="page-nav">
             <button
@@ -296,7 +336,7 @@
             </button>
             <button
               class="page-btn"
-              [disabled]="currentPage >= totalPages() - 1"
+              [disabled]="pageLoading || !hasNextPage"
               (click)="goToPage(currentPage + 1)"
               [attr.aria-label]="'labels.buttons.Next page' | translate"
             >
@@ -304,8 +344,8 @@
             </button>
             <button
               class="page-btn"
-              [disabled]="currentPage >= totalPages() - 1"
-              (click)="goToPage(totalPages() - 1)"
+              [disabled]="pageLoading || !hasNextPage"
+              (click)="goToLastPage()"
               [attr.aria-label]="'labels.buttons.Last page' | translate"
             >
               »
@@ -316,7 +356,15 @@
     </div>
 
     <!-- ── Empty state ────────────────────────────────────────── -->
-    <div [hidden]="hasResults || isLoading" class="empty-state">
+    <div [hidden]="!awaitingQuery" class="query-hint">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <h4>{{ 'labels.text.Search or set a filter to see loans' | translate }}</h4>
+    </div>
+
+    <div [hidden]="hasResults || pageLoading || loadError || !dataComplete || awaitingQuery" class="empty-state">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
         <circle cx="11" cy="11" r="8"></circle>
         <path d="m21 21-4.3-4.3"></path>

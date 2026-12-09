@@ -7,6 +7,7 @@
  */
 
 import { _ as extract } from '@ngx-translate/core';
+import { LegalFormId } from 'app/clients/models/legal-form.enum';
 import { Credentials } from 'app/core/authentication/credentials.model';
 
 export interface MakerCheckerRecord {
@@ -209,4 +210,86 @@ export function presentAudit(command: unknown): AuditPresentation {
     // Never display malformed raw text: it may contain credentials that cannot be redacted safely.
     return { malformed: true, json: '', fields: [] };
   }
+}
+
+/** A legal form confirmed by Fineract, or 'unknown' when the value is missing or unsupported. */
+export type LegalForm = LegalFormId | 'unknown';
+
+/**
+ * Where a request's type of person can come from. It is never inferred from names,
+ * gender, account numbers, tax identifiers or the technical entity name.
+ * - client: the request carries Fineract's own client_id; read that client's legal form.
+ * - pendingClient: CREATE CLIENT has no client yet; only the submitted legalFormId exists.
+ * - unresolved: the request concerns a customer or account, but no client ID is recorded.
+ * - notApplicable: the request has no customer relationship (accounting, configuration, ...).
+ */
+export type PersonTypeSource =
+  { kind: 'client'; clientId: number } | { kind: 'pendingClient' } | { kind: 'unresolved' } | { kind: 'notApplicable' };
+
+/** Fineract entities that act on a customer's record or accounts. Every CLIENT command except
+ * CREATE stores client_id, but account commands (CREATE LOAN, savings deposits, ...) usually
+ * record only the account, so their customer cannot be verified from the request alone. */
+const customerEntities = new Set([
+  'ACCOUNTTRANSFER',
+  'ADDRESS',
+  'COLLATERAL',
+  'FAMILYMEMBERS',
+  'FIXEDDEPOSITACCOUNT',
+  'GLIMLOAN',
+  'GSIMACCOUNT',
+  'GUARANTOR',
+  'LOAN',
+  'RECURRINGDEPOSITACCOUNT',
+  'SAVINGSACCOUNT',
+  'SHAREACCOUNT',
+  'STANDINGINSTRUCTION',
+  'WORKINGCAPITALLOAN'
+]);
+
+export function personTypeSource(row: MakerCheckerRecord | null): PersonTypeSource {
+  if (Number.isSafeInteger(row?.clientId) && row.clientId > 0) return { kind: 'client', clientId: row.clientId };
+  if (row?.entityName === 'CLIENT' && row.actionName === 'CREATE') return { kind: 'pendingClient' };
+  const entity = typeof row?.entityName === 'string' ? row.entityName : '';
+  return entity.startsWith('CLIENT') ||
+    customerEntities.has(entity) ||
+    !!(row?.loanId || row?.loanAccountNo || row?.savingsAccountNo || row?.clientName)
+    ? { kind: 'unresolved' }
+    : { kind: 'notApplicable' };
+}
+
+function supportedLegalForm(value: unknown): LegalForm {
+  return value === LegalFormId.PERSON || value === LegalFormId.ENTITY ? value : 'unknown';
+}
+
+/** The legal form in a `GET /clients/{id}` response, or undefined when the response is not that client. */
+export function clientLegalForm(client: unknown, clientId: number): LegalForm | undefined {
+  if (!client || typeof client !== 'object' || (client as { id?: unknown }).id !== clientId) return undefined;
+  return supportedLegalForm((client as { legalForm?: { id?: unknown } }).legalForm?.id);
+}
+
+/**
+ * The legalFormId a CLIENT create or update command explicitly submitted. Returns undefined when
+ * the command submitted none or its payload cannot be read, and 'unknown' for an unsupported value.
+ * This is requested data awaiting approval, never the client's persisted classification.
+ */
+export function requestedLegalForm(record: MakerCheckerRecord | null): LegalForm | undefined {
+  if (record?.entityName !== 'CLIENT' || ![
+      'CREATE',
+      'UPDATE'
+    ].includes(
+      record.actionName
+    ) || typeof record.commandAsJson !== 'string' || record.commandAsJson.length > 1000000) return undefined;
+  let payload: unknown;
+  try {
+    payload = parseExact(record.commandAsJson);
+  } catch {
+    return undefined;
+  }
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload) || !Object.hasOwn(payload, 'legalFormId'))
+    return undefined;
+  const value = (payload as Record<string, unknown>).legalFormId;
+  // `/audits/{id}` re-serialises the payload through Gson, which writes the integer 2 as 2.0.
+  const digits =
+    value instanceof ExactNumber ? /^([12])(?:\.0+)?$/.exec(value.digits)?.[1] : typeof value === 'string' ? value : '';
+  return supportedLegalForm(digits === '1' || digits === '2' ? Number(digits) : undefined);
 }

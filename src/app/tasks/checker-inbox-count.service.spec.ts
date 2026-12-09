@@ -55,6 +55,19 @@ describe('Session scoped authoritative checker counts', () => {
     expect(service.count()).toBe(0);
     http.expectNone('/makercheckers');
   });
+  it('keeps the authoritative total when the inbox reads pending CREATE CLIENT payloads for the type of person', () => {
+    tasks.getMakerCheckerData().subscribe();
+    http.expectOne('/makercheckers').flush([
+      { id: 1 },
+      { id: 2 },
+      { id: 3 }
+    ]);
+    tasks.getMakerCheckerData({ actionName: 'CREATE', entityName: 'CLIENT', includeJson: true }).subscribe();
+    http
+      .expectOne('/makercheckers?actionName=CREATE&entityName=CLIENT&includeJson=true')
+      .flush([{ id: 3, commandAsJson: '{"legalFormId":2}' }]);
+    expect(service.count()).toBe(3);
+  });
   it('discards stale count responses including a logout/login to the same account', () => {
     tasks.getMakerCheckerData().subscribe();
     const old = http.expectOne('/makercheckers');

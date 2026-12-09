@@ -8,13 +8,14 @@
 
 /** Angular Imports */
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams, HttpBackend, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams, HttpBackend, HttpHeaders } from '@angular/common/http';
 
 /** rxjs Imports */
 import { Observable, of, throwError } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 
 import { environment } from 'environments/environment';
+import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 
 export interface ClientIdentifierPayload {
   documentTypeId: number | string;
@@ -86,6 +87,17 @@ export class ClientsService {
 
   getClientData(clientId: string) {
     return this.http.get(`/clients/${clientId}`);
+  }
+
+  /**
+   * Reads only a client's ID and legal form. A denied or failed read is reported to the
+   * caller instead of raising a global alert, so callers can show the value as unavailable.
+   */
+  getClientLegalForm(clientId: number): Observable<{ id?: number; legalForm?: { id?: number } }> {
+    return this.http.get<{ id?: number; legalForm?: { id?: number } }>(`/clients/${clientId}`, {
+      params: new HttpParams().set('fields', 'id,legalForm'),
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+    });
   }
 
   createClient(client: any, idempotencyKey?: string) {
@@ -475,7 +487,8 @@ export class ClientsService {
           {
             direction: sortDirection,
             property: sortAttribute
-          }
+          },
+          ...(sortAttribute === 'id' ? [] : [{ direction: 'asc', property: 'id' }])
         ]
       };
     }

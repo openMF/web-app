@@ -127,7 +127,17 @@
       "confirmDelete": "대기 중인 요청 {{count}}개 삭제: {{ids}}. 삭제는 대기 중인 감사 항목을 제거하며 거절과 다릅니다. 동등한 감사 정보가 보존되지 않을 수 있습니다",
       "dateFormat": "날짜 형식",
       "locale": "로캘",
-      "noLongerPending": "이 요청은 더 이상 대기 중이 아닙니다. 받은 편지함을 새로 고치세요."
+      "noLongerPending": "이 요청은 더 이상 대기 중이 아닙니다. 받은 편지함을 새로 고치세요.",
+      "entityType": "엔터티",
+      "personType": "개인·법인 구분",
+      "personIndividual": "개인",
+      "personNotApplicable": "해당 없음",
+      "personLoading": "확인 중…",
+      "personCurrent": "현재 개인·법인 구분",
+      "personRequested": "요청된 개인·법인 구분",
+      "personRequestedValue": "요청됨: {{type}}",
+      "personFilterIncomplete": "이 필터가 개인·법인 구분이 확인되지 않은 고객 요청 {{count}}건을 숨기고 있습니다.",
+      "personFilterCount": "대기 중 {{total}}건 중 {{count}}건 표시"
     }
   },
   "cashInventory": {
@@ -456,47 +466,6 @@
       "storage": "현금 배정 복구 정보에 접근할 수 없습니다. 세션 저장소를 확인하고 다시 시도하세요.",
       "scope": "이 배정은 다른 서버, 테넌트, 사용자 또는 지점에 속합니다. 복구하려면 원래 로그인 범위로 돌아가세요.",
       "changed": "복구 정보 또는 로그인 범위가 변경되었습니다. 현재 요청을 복구하려면 새로고침하세요."
-    }
-  },
-  "catalogUpdates": {
-    "actions": {
-      "retry": "다시 시도",
-      "update": "업데이트",
-      "updateCategory": "{{category}} 업데이트",
-      "updating": "업데이트 중...",
-      "updatingCategory": "{{category}} 업데이트 중"
-    },
-    "categories": {
-      "ACCOUNTING": "회계",
-      "GENERAL": "일반 카탈로그",
-      "USERS": "사용자"
-    },
-    "errors": {
-      "alreadyRunning": "이 카탈로그 업데이트가 이미 진행 중입니다",
-      "interrupted": "이전 카탈로그 업데이트가 중단되었습니다. 다시 시도하세요",
-      "load": "카탈로그 업데이트 상태를 불러올 수 없습니다",
-      "sourceValidation": "카탈로그 원본을 확인할 수 없습니다. 다시 시도하세요",
-      "unknown": "카탈로그 업데이트에 실패했습니다. 다시 시도하세요",
-      "update": "카탈로그 업데이트 요청을 완료할 수 없습니다. 다시 시도하세요"
-    },
-    "labels": {
-      "lastAttempt": "마지막 시도",
-      "lastUpdate": "마지막 업데이트",
-      "needsUpdate": "업데이트 필요",
-      "neverUpdated": "업데이트한 적 없음",
-      "no": "아니요",
-      "status": "상태",
-      "yes": "예"
-    },
-    "messages": {
-      "loading": "카탈로그 업데이트 상태를 불러오는 중...",
-      "success": "카탈로그가 업데이트되었습니다"
-    },
-    "status": {
-      "CURRENT": "최신",
-      "FAILED": "업데이트 실패",
-      "UPDATING": "업데이트 중...",
-      "UPDATE_REQUIRED": "업데이트 필요"
     }
   },
   "denominationCatalog": {
@@ -2321,7 +2290,6 @@
     "heading": {
       "Address & Location": "주소 및 위치",
       "Cash Payment": "현금 결제",
-      "Catalog Updates": "카탈로그 업데이트",
       "Confirmation": "확인",
       "Pricing": "가격 책정",
       "Receipt": "영수증",
@@ -3382,6 +3350,7 @@
       "Current Balance": "현재의 균형",
       "Current Balances": "현재 잔액",
       "Current Business Date": "현재 영업일",
+      "Current Deposit": "요구불 예금",
       "Current Market Price": "현재 시장 가격",
       "Current Price": "오늘의 가격",
       "Currently Running": "현재 실행 중",
@@ -5229,7 +5198,6 @@
       "Self Service": "셀프 서비스",
       "Sell Loan": "대출 판매",
       "Settings": "설정",
-      "Specials": "특별 업무",
       "Sign Out": "로그아웃",
       "System": "체계",
       "Task Management": "작업 관리",
@@ -5313,15 +5281,17 @@
       "Closed": "닫은",
       "Closed (obligations met)": "폐쇄 (의무 충족)",
       "Closed (rescheduled)": "폐쇄 (일정 조정)",
-      "Closed (written off)": "폐쇄 (서면)",
+      "Closed (written off)": "폐쇄 (상각됨)",
       "Fraud": "사기",
+      "Matured": "만기됨",
       "Overpaid": "초과 지불",
       "Pending": "보류 중",
+      "Premature Closed": "조기 해지됨",
       "Rejected": "거부",
       "Submitted and pending approval": "제출 및 보류 승인",
       "Transfer in progress": "진행중인 양도",
       "Transfer on hold": "보류에 이체하십시오",
-      "Withdrawn": "빼는",
+      "Withdrawn": "철회됨",
       "Withdrawn by applicant": "신청자에 의해 철회됨",
       "Written Off": "상각됨"
     },
@@ -5932,6 +5902,7 @@
       "No checker inbox data available for this account": "이 계정에 사용할 수 있는 체커 받은 편지함 데이터가 없습니다.",
       "No checker inbox data available for this search": "이 검색에 사용할 수 있는 검사기 받은 편지함 데이터가 없습니다.",
       "No client was found": "클라이언트를 찾을 수 없습니다.",
+      "Search or select a status to see clients": "클라이언트를 보려면 검색하거나 상태를 선택하세요",
       "No group was found": "그룹을 찾을 수 없습니다.",
       "No center was found": "센터를 찾을 수 없습니다.",
       "No data found": "데이터가 없습니다",
@@ -6322,7 +6293,9 @@
       "All Offices": "모든 사무소",
       "All Offices (Institution-Wide)": "모든 사무소 (기관 전체)",
       "No loan was found": "대출을 찾을 수 없습니다",
+      "Search or set a filter to see loans": "대출을 보려면 검색하거나 필터를 설정하세요",
       "SearchByLoan": "계좌 번호, 차용인 또는 상품으로 검색",
+      "Minimum search length": "검색하려면 {{count}}자 이상 입력하세요",
       "Map tiles unavailable": "지도 타일을 사용할 수 없습니다",
       "Manage exchange rates and currency conversion": "환율 및 통화 변환 관리",
       "No exchange rates found": "환율을 찾을 수 없습니다",
@@ -11624,10 +11597,6 @@
         "description": "Exchange notes and coins",
         "terms": "change, denominations, notes, coins, break bills"
       },
-      "catalogUpdates": {
-        "description": "Services, currencies and denominations",
-        "terms": "catalog, update, synchronize, sync, services"
-      },
       "denominationCatalog": {
         "description": "현금 거래에서 계수하는 지폐와 동전",
         "terms": "권종, 지폐, 동전, 카탈로그, 구성, 현금"
@@ -11858,5 +11827,11 @@
     "empty": "등록 정보가 없습니다",
     "pages": "온보딩 보드",
     "utc": "UTC"
+  },
+  "recordListing": {
+    "loadingMore": "추가 대출 불러오는 중…",
+    "incomplete": "일부 대출을 불러오지 못했습니다. 결과가 완전하지 않습니다.",
+    "exporting": "내보내는 중…",
+    "exportFailed": "대출을 내보내지 못했습니다. 다시 시도하세요."
   }
 }

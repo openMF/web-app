@@ -63,7 +63,17 @@ describe('Checker inbox review translations', () => {
       'confirmDelete',
       'dateFormat',
       'locale',
-      'noLongerPending'
+      'noLongerPending',
+      'entityType',
+      'personType',
+      'personIndividual',
+      'personNotApplicable',
+      'personLoading',
+      'personCurrent',
+      'personRequested',
+      'personRequestedValue',
+      'personFilterIncomplete',
+      'personFilterCount'
     ];
     for (const key of requiredKeys) expect(english[key]).toEqual(expect.stringMatching(/\S/));
   });
