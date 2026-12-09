@@ -367,10 +367,10 @@ if (!process.env.CHECKER_BASELINE) {
     await page.keyboard.press('Tab');
     await page.keyboard.press('Tab');
     await expect(page.getByRole('textbox', { name: 'To date', exact: true })).toBeFocused();
-    await page.getByRole('textbox', { name: 'From date', exact: true }).fill('11/20/2026');
-    await page.getByRole('textbox', { name: 'To date', exact: true }).fill('11/18/2026');
+    await page.getByRole('textbox', { name: 'From date', exact: true }).fill('20/11/2026');
+    await page.getByRole('textbox', { name: 'To date', exact: true }).fill('18/11/2026');
     await expect(page.locator('.error-message')).toContainText('Enter valid dates');
-    await page.getByRole('textbox', { name: 'To date', exact: true }).fill('11/24/2026');
+    await page.getByRole('textbox', { name: 'To date', exact: true }).fill('24/11/2026');
     await expect.poll(() => reads.at(-1)!.searchParams.get('makerDateTimeFrom')).toBe('20 November 2026');
     await expect.poll(() => reads.at(-1)!.searchParams.get('makerDateTimeTo')).toBe('24 November 2026');
     await page.keyboard.press('Escape');
