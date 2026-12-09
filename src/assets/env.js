@@ -143,6 +143,8 @@
   // Client Address Location (latitude, longitude, and map)
   window['env']['enableClientAddressLocation'] = false;
 
+  window['env']['enableNpaAccounting'] = false;
+
   // Password Configuration
   window['env']['minPasswordLength'] = 8;
 

@@ -157,6 +157,8 @@
   // Client Address Location (latitude, longitude, and map)
   window['env']['enableClientAddressLocation'] = '$MIFOS_ENABLE_CLIENT_ADDRESS_LOCATION';
 
+  window['env']['enableNpaAccounting'] = '$MIFOS_ENABLE_NPA_ACCOUNTING';
+
   // OIDC Plugin Environment variables
   window['env']['oidcServerEnabled'] = '$FINERACT_PLUGIN_OIDC_ENABLED';
   window['env']['oidcBaseUrl'] = '$FINERACT_PLUGIN_OIDC_BASE_URL';
