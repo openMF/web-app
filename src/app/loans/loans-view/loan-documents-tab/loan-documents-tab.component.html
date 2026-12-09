@@ -44,17 +44,30 @@
       >
         <mat-icon>download</mat-icon>{{ 'loanDocuments.downloadAll' | translate }}
       </button>
-      <button mat-flat-button class="upload-button" (click)="upload()" *mifosxHasPermission="'CREATE_DOCUMENT'">
+      <button
+        mat-flat-button
+        color="primary"
+        class="upload-button"
+        (click)="upload()"
+        *mifosxHasPermission="'CREATE_DOCUMENT'"
+      >
         <mat-icon>upload</mat-icon>{{ 'labels.buttons.Upload' | translate }}
       </button>
     </div>
     <div class="category-filters" [attr.aria-label]="'loanDocuments.category' | translate">
-      <button mat-stroked-button [class.selected]="!category" [attr.aria-pressed]="!category" (click)="setCategory('')">
+      <button
+        mat-stroked-button
+        [color]="!category ? 'primary' : undefined"
+        [class.selected]="!category"
+        [attr.aria-pressed]="!category"
+        (click)="setCategory('')"
+      >
         {{ 'loanDocuments.all' | translate }} <span class="count">{{ documents.length }}</span>
       </button>
       @for (item of categories; track item.key) {
         <button
           mat-stroked-button
+          [color]="category === item.key ? 'primary' : undefined"
           [class.selected]="category === item.key"
           [attr.aria-pressed]="category === item.key"
           (click)="setCategory(item.key)"
@@ -81,13 +94,16 @@
         <button mat-button (click)="refresh()">{{ 'loanDocuments.refresh' | translate }}</button>
       </div>
     }
-    @if (!visibleDocuments.length && !loading) {
-      <div class="empty-state">
+    @if (!visibleDocuments.length && !loading && error !== 'loadFailed') {
+      <div class="empty-state" [class.empty-collection]="!documents.length">
         <mat-icon aria-hidden="true">folder_open</mat-icon>
         <h3>{{ (documents.length ? 'loanDocuments.noMatches' : 'loanDocuments.empty') | translate }}</h3>
+        @if (!documents.length) {
+          <ng-container [ngTemplateOutlet]="uploadTile"></ng-container>
+        }
       </div>
     }
-    @if (view === 'grid') {
+    @if (documents.length && view === 'grid') {
       <div class="document-grid">
         @for (doc of visibleDocuments; track doc.id) {
           <mat-card
@@ -132,8 +148,13 @@
         }
         <ng-container [ngTemplateOutlet]="uploadTile"></ng-container>
       </div>
-    } @else {
-      <div class="document-table-wrapper">
+    } @else if (documents.length) {
+      <div
+        class="document-table-wrapper"
+        role="region"
+        tabindex="0"
+        [attr.aria-label]="'loanDocuments.list' | translate"
+      >
         <table mat-table [dataSource]="visibleDocuments" class="document-table">
           <ng-container matColumnDef="number"
             ><th mat-header-cell *matHeaderCellDef>{{ 'loanDocuments.number' | translate }}</th>
@@ -142,7 +163,9 @@
           <ng-container matColumnDef="name"
             ><th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Name' | translate }}</th>
             <td mat-cell *matCellDef="let doc">
-              <button mat-button (click)="preview(doc)" [disabled]="!previewable(doc)">{{ title(doc) }}</button>
+              <button mat-button class="table-title" (click)="preview(doc)" [disabled]="!previewable(doc)">
+                {{ title(doc) }}
+              </button>
             </td></ng-container
           >
           <ng-container matColumnDef="category"
@@ -201,6 +224,7 @@
             @for (slot of slots; track slot.number) {
               <button
                 mat-button
+                [color]="slot.document ? 'primary' : undefined"
                 [class.filled]="slot.document"
                 [disabled]="!slot.document && !can('CREATE_DOCUMENT')"
                 (click)="locate(slot.number)"
@@ -298,6 +322,7 @@
 <ng-template #uploadTile>
   <button
     mat-stroked-button
+    type="button"
     class="upload-tile"
     (click)="upload()"
     (dragover)="$event.preventDefault()"
