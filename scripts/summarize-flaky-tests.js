@@ -52,8 +52,18 @@ function firstFailureMessage(results) {
   return firstLine.length > MAX_ERROR_LENGTH ? `${firstLine.slice(0, MAX_ERROR_LENGTH - 1)}…` : firstLine;
 }
 
+// Markdown punctuation that a backslash can escape. "&", "<" and ">" get HTML entities.
+const MARKDOWN_PUNCTUATION = /[!"#$%'()*+,\-./:;=?@[\\\]^_`{|}~]/g;
+
+// Show the cell as literal text. Escape all Markdown punctuation, because
+// emphasis, links, code spans and table pipes can otherwise change the text.
 function escapeCell(text) {
-  return text.replace(/\r?\n/g, ' ').replace(/\|/g, '\\|').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return text
+    .replace(/\r?\n/g, ' ')
+    .replace(MARKDOWN_PUNCTUATION, '\\$&')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
 }
 
 function renderSummary(report) {

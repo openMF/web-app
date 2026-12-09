@@ -29,6 +29,7 @@ import { AccountsFilterPipe } from '../../pipes/accounts-filter.pipe';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTooltip } from '@angular/material/tooltip';
 import { StatusLookupPipe } from '../../pipes/status-lookup.pipe';
+import { StatusLabelPipe } from '../../pipes/status-label.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 @Component({
@@ -52,7 +53,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatRowDef,
     MatRow,
     MatPaginator,
-    StatusLookupPipe
+    StatusLookupPipe,
+    StatusLabelPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

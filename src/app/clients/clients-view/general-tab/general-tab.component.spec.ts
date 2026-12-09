@@ -168,9 +168,13 @@ describe('GeneralTabComponent accounts', () => {
     load({ savingsAccounts: accounts });
     select('fixed');
     expect(rows()).toHaveLength(4);
-    expect(rows().map((r) => r.querySelector('.status-pill')?.textContent?.trim())).toEqual(
-      accounts.map((a) => `labels.catalogs.${a.status.value}`)
-    );
+    // Labels follow the Fineract status code (WEB-1556), not the English value.
+    expect(rows().map((r) => r.querySelector('.status-pill')?.textContent?.trim())).toEqual([
+      'labels.status.Submitted and pending approval',
+      'labels.status.Approved',
+      'labels.status.Active',
+      'labels.status.Matured'
+    ]);
     expect(component.savingAccounts).toBe(accounts);
   });
 

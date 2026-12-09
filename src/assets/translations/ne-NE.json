@@ -468,47 +468,6 @@
       "changed": "पुनःप्राप्ति जानकारी वा लगइन क्षेत्र परिवर्तन भयो। हालको अनुरोध पुनःप्राप्त गर्न पृष्ठ पुनः लोड गर्नुहोस्।"
     }
   },
-  "catalogUpdates": {
-    "actions": {
-      "retry": "पुन: प्रयास गर्नुहोस्",
-      "update": "अद्यावधिक गर्नुहोस्",
-      "updateCategory": "{{category}} अद्यावधिक गर्नुहोस्",
-      "updating": "अद्यावधिक हुँदैछ...",
-      "updatingCategory": "{{category}} अद्यावधिक हुँदैछ"
-    },
-    "categories": {
-      "ACCOUNTING": "लेखा",
-      "GENERAL": "सामान्य क्याटलगहरू",
-      "USERS": "प्रयोगकर्ताहरू"
-    },
-    "errors": {
-      "alreadyRunning": "यो क्याटलग अद्यावधिक पहिले नै चलिरहेको छ",
-      "interrupted": "अघिल्लो क्याटलग अद्यावधिक अवरुद्ध भयो। पुन: प्रयास गर्नुहोस्",
-      "load": "क्याटलग अद्यावधिक स्थितिहरू लोड गर्न सकिएन",
-      "sourceValidation": "क्याटलग स्रोत प्रमाणीकरण गर्न सकिएन। पुन: प्रयास गर्नुहोस्",
-      "unknown": "क्याटलग अद्यावधिक असफल भयो। पुन: प्रयास गर्नुहोस्",
-      "update": "क्याटलग अद्यावधिक अनुरोध पूरा गर्न सकिएन। पुन: प्रयास गर्नुहोस्"
-    },
-    "labels": {
-      "lastAttempt": "अन्तिम प्रयास",
-      "lastUpdate": "अन्तिम अद्यावधिक",
-      "needsUpdate": "अद्यावधिक आवश्यक",
-      "neverUpdated": "कहिल्यै अद्यावधिक गरिएको छैन",
-      "no": "होइन",
-      "status": "स्थिति",
-      "yes": "हो"
-    },
-    "messages": {
-      "loading": "क्याटलग अद्यावधिक स्थितिहरू लोड हुँदैछन्...",
-      "success": "क्याटलगहरू अद्यावधिक भएका छन्"
-    },
-    "status": {
-      "CURRENT": "अद्यावधिक",
-      "FAILED": "अद्यावधिक असफल",
-      "UPDATING": "अद्यावधिक हुँदैछ...",
-      "UPDATE_REQUIRED": "अद्यावधिक आवश्यक"
-    }
-  },
   "denominationCatalog": {
     "title": "मूल्यवर्ग सूची",
     "description": "Base Teller नगद कार्यप्रवाहहरूले गन्ने बैंक नोट र सिक्काहरू। सक्रिय मूल्यवर्ग मात्र गन्न सकिन्छ; दर्ता गरिएका मूल्यवर्ग सम्पादन, निष्क्रिय वा मेटाउन सकिँदैन।",
@@ -2331,7 +2290,6 @@
     "heading": {
       "Address & Location": "ठेगाना र स्थान",
       "Cash Payment": "नगद भुक्तानी",
-      "Catalog Updates": "क्याटलग अद्यावधिकहरू",
       "Confirmation": "पुष्टि",
       "Pricing": "मूल्य निर्धारण",
       "Receipt": "रसिद",
@@ -3392,6 +3350,7 @@
       "Current Balance": "हालको मौज्दात",
       "Current Balances": "हालको ब्यालेन्स",
       "Current Business Date": "हालको व्यापार मिति",
+      "Current Deposit": "चल्ती निक्षेप",
       "Current Market Price": "हालको बजार मूल्य",
       "Current Price": "आजको मूल्य",
       "Currently Running": "हाल चलिरहेको छ",
@@ -4270,7 +4229,7 @@
       "Recurrence Frequency": "पुनरावृत्ति आवृत्ति",
       "Recurrence Interval": "पुनरावृत्ति अन्तराल",
       "Recurrence Type": "पुनरावृत्ति प्रकार",
-      "Recurring Deposit": "पुनरावलोकन निक्षेप",
+      "Recurring Deposit": "आवर्ती निक्षेप",
       "Recurring Deposit Amount": "आवर्ती जम्मा रकम",
       "Recurring Deposit Product": "आवर्ती जम्मा उत्पादन",
       "Recurring Deposit Products": "आवर्ती जम्मा उत्पादनहरू",
@@ -5240,7 +5199,6 @@
       "Self Service": "स्व सेवा",
       "Sell Loan": "ऋण बेच्नुहोस्",
       "Settings": "सेटिङहरू",
-      "Specials": "विशेष कार्यहरू",
       "Sign Out": "साइन आउट गर्नुहोस्",
       "System": "प्रणाली",
       "Task Management": "कार्य व्यवस्थापन",
@@ -5323,10 +5281,12 @@
       "Closed": "बन्द",
       "Closed (obligations met)": "बन्द (दायित्व भेट)",
       "Closed (rescheduled)": "बन्द (पुनः शेडवर्ड)",
-      "Closed (written off)": "बन्द (लिखित बन्द)",
+      "Closed (written off)": "बन्द (राइट अफ)",
       "Fraud": "ठगी",
+      "Matured": "परिपक्व",
       "Overpaid": "अधिकपात",
       "Pending": "फैसला बांकी राखेको",
+      "Premature Closed": "समयपूर्व बन्द",
       "Rejected": "अस्वीकृत",
       "Submitted and pending approval": "बुझाइएको र अनुमोदन पेन्डिंग",
       "Transfer in progress": "प्रगतिमा स्थानान्तरण",
@@ -5943,6 +5903,7 @@
       "No checker inbox data available for this account": "यस खाताको लागि कुनै जाँचकर्ता इनबक्स डाटा उपलब्ध छैन।",
       "No checker inbox data available for this search": "यस खोजको लागि कुनै परीक्षक इनबक्स डाटा उपलब्ध छैन।",
       "No client was found": "कुनै ग्राहक भेटिएन",
+      "Search or select a status to see clients": "ग्राहकहरू हेर्न खोज्नुहोस् वा स्थिति छान्नुहोस्",
       "No group was found": "कुनै समूह भेटिएन",
       "No center was found": "कुनै केन्द्र भेटिएन",
       "No data found": "कुनै डाटा फेला परेन",
@@ -6333,7 +6294,9 @@
       "All Offices": "सबै कार्यालयहरू",
       "All Offices (Institution-Wide)": "सबै कार्यालयहरू (संस्थाव्यापी)",
       "No loan was found": "कुनै ऋण फेला परेन",
+      "Search or set a filter to see loans": "ऋणहरू हेर्न खोज्नुहोस् वा फिल्टर सेट गर्नुहोस्",
       "SearchByLoan": "खाता नम्बर, ऋणी, वा उत्पादनद्वारा खोज्नुहोस्",
+      "Minimum search length": "खोज्न कम्तीमा {{count}} अक्षर टाइप गर्नुहोस्",
       "Map tiles unavailable": "नक्साका टाइलहरू उपलब्ध छैनन्",
       "Manage exchange rates and currency conversion": "विनिमय दर र मुद्रा रूपान्तरण व्यवस्थापन गर्नुहोस्",
       "No exchange rates found": "कुनै विनिमय दर भेटिएन",
@@ -11633,10 +11596,6 @@
       "cashExchange": {
         "description": "नोट र सिक्का साट्नुहोस्",
         "terms": "खुद्रा, मूल्यवर्ग, नोट, सिक्का, नोट साट्ने"
-      },
-      "catalogUpdates": {
-        "description": "सेवा, मुद्रा र मूल्यवर्ग",
-        "terms": "क्याटलग, अद्यावधिक, सिंक्रोनाइज, सिंक, सेवा"
       },
       "denominationCatalog": {
         "description": "नगद कारोबारमा गनिने बैंक नोट र सिक्काहरू",

@@ -27,6 +27,7 @@ import {
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { NgClass } from '@angular/common';
 import { StatusLookupPipe } from 'app/pipes/status-lookup.pipe';
+import { StatusLabelPipe } from 'app/pipes/status-label.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
@@ -49,7 +50,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatRowDef,
     MatRow,
     NgClass,
-    StatusLookupPipe
+    StatusLookupPipe,
+    StatusLabelPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

@@ -6,6 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { expect, Page, test } from '@playwright/test';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 
 const account = {
   id: 77,
@@ -57,6 +59,48 @@ const inactiveAccount = {
   status: { active: false, value: 'Closed' }
 };
 
+/** Fineract-shaped enums for WEB-1556: real codes and ids alongside the English values Fineract sends. */
+const savingsDepositType = { id: 100, code: 'depositAccountType.savingsDeposit', value: 'Savings' };
+const fineractActiveAccount = {
+  ...account,
+  status: { id: 300, code: 'savingsAccountStatusType.active', value: 'Active', active: true },
+  depositType: savingsDepositType
+};
+const pendingStatus = {
+  id: 100,
+  code: 'savingsAccountStatusType.submitted.and.pending.approval',
+  value: 'Submitted and pending approval',
+  submittedAndPendingApproval: true,
+  active: false
+};
+const fineractPendingAccounts = [
+  {
+    ...account,
+    id: 80,
+    accountNo: 'TEST-0080',
+    productName: 'Principal Savings',
+    status: pendingStatus,
+    depositType: savingsDepositType,
+    summary: undefined,
+    transactions: []
+  },
+  {
+    ...account,
+    id: 81,
+    accountNo: 'TEST-0081',
+    productName: 'Guaranteed Savings',
+    status: pendingStatus,
+    depositType: savingsDepositType,
+    summary: undefined,
+    transactions: []
+  }
+];
+
+type Catalog = { labels: Record<string, Record<string, string>> };
+function catalog(locale: string): Catalog {
+  return JSON.parse(readFileSync(join(__dirname, '../../src/assets/translations', `${locale}.json`), 'utf8'));
+}
+
 async function contracts(
   page: Page,
   options: {
@@ -71,6 +115,8 @@ async function contracts(
     manyAccounts?: boolean;
     stringStatus?: boolean;
     recoverDeposit?: boolean;
+    language?: string;
+    fineractStatuses?: boolean;
   } = {}
 ) {
   let releaseTemplateResponse!: () => void;
@@ -88,7 +134,7 @@ async function contracts(
   const writes: string[] = [];
   const requests: string[] = [];
   await page.addInitScript(
-    ({ recoverDeposit, account }) => {
+    ({ recoverDeposit, account, language }) => {
       const credentials = JSON.stringify({
         authenticated: true,
         userId: 1,
@@ -104,7 +150,10 @@ async function contracts(
       localStorage.setItem('mifosXCredentials', credentials);
       sessionStorage.setItem('mifosXCredentials', credentials);
       localStorage.setItem('mifosXServerURL', location.origin);
-      localStorage.setItem('mifosXLanguage', JSON.stringify({ name: 'English', code: 'en' }));
+      localStorage.setItem(
+        'mifosXLanguage',
+        JSON.stringify(language ? { name: language, code: language.slice(0, 2) } : { name: 'English', code: 'en' })
+      );
       localStorage.setItem('mifosXTenantIdentifier', 'default');
       if (recoverDeposit) {
         sessionStorage.setItem(
@@ -135,7 +184,7 @@ async function contracts(
         );
       }
     },
-    { recoverDeposit: !!options.recoverDeposit, account }
+    { recoverDeposit: !!options.recoverDeposit, account, language: options.language }
   );
   await page.route('**/fineract-provider/**', async (route) => {
     const url = new URL(route.request().url());
@@ -168,10 +217,17 @@ async function contracts(
         displayName: 'Alex Test',
         accountNo: 'TEST-0010',
         active: true,
-        status: { value: 'Active' },
+        status: options.fineractStatuses
+          ? { id: 300, code: 'clientStatusType.active', value: 'Active' }
+          : { value: 'Active' },
         ...(options.missing ? {} : { officeName: 'Test branch', mobileNo: '000 000 0010' })
       };
-    else if (path === '/clients/10/accounts') {
+    else if (path === '/clients/10/accounts' && options.fineractStatuses) {
+      json = { savingsAccounts: [
+          ...fineractPendingAccounts,
+          fineractActiveAccount
+        ] };
+    } else if (path === '/clients/10/accounts') {
       json = {
         savingsAccounts: [
           account,
@@ -193,16 +249,18 @@ async function contracts(
       if (options.holdDetails) await detailsResponse;
       json = path.endsWith('/78')
         ? goalAccount
-        : options.missing
-          ? {
-              id: 77,
-              clientId: 10,
-              accountNo: 'TEST-0077',
-              status: account.status,
-              currency: { code: 'JPY', decimalPlaces: 0 },
-              accountBalance: 120
-            }
-          : account;
+        : options.fineractStatuses
+          ? fineractActiveAccount
+          : options.missing
+            ? {
+                id: 77,
+                clientId: 10,
+                accountNo: 'TEST-0077',
+                status: account.status,
+                currency: { code: 'JPY', decimalPlaces: 0 },
+                accountBalance: 120
+              }
+            : account;
       if (options.detailsError) status = 500;
     } else if (path.endsWith('/transactions/template')) {
       if (options.holdTemplate) await templateResponse;
@@ -535,3 +593,186 @@ test('a screening failure announces one inline status and holds the deposit', as
   await expect(alerts).toHaveText('AML screening is unavailable');
   expect(writes).toEqual([]);
 });
+
+/* ── WEB-1556: localized customer status, savings status and account type ── */
+
+const customerBadge = (page: Page) => page.getByTestId('customer-card').locator('.status-badge');
+const accountBadges = (page: Page) => page.locator('.account-card .status-badge');
+const accountTypes = (page: Page) => page.locator('.account-card .account-information .secondary-text');
+const selectionText = (page: Page) => page.locator('.selection-section').first().locator('..');
+
+async function expectLocalizedSelection(page: Page, locale: string) {
+  const { labels } = catalog(locale);
+  await expect(customerBadge(page)).toHaveText(labels.status.Active);
+  await expect(accountBadges(page)).toHaveText([
+    labels.status['Submitted and pending approval'],
+    labels.status['Submitted and pending approval'],
+    labels.status.Active
+  ]);
+  await expect(accountTypes(page)).toHaveText([
+    labels.catalogs.Savings,
+    labels.catalogs.Savings,
+    labels.catalogs.Savings
+  ]);
+  await expect(selectionText(page)).not.toContainText('labels.');
+}
+
+test('WEB-1556 shows the reported customer, savings statuses and account types in Mexican Spanish', async ({
+  page
+}, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 1200 });
+  const { writes } = await contracts(page, { language: 'es-MX', fineractStatuses: true });
+  await chooseCustomer(page);
+
+  await expect(customerBadge(page)).toHaveText('Activo');
+  await expect(accountBadges(page)).toHaveText([
+    'Aprobación pendiente',
+    'Aprobación pendiente',
+    'Activo'
+  ]);
+  await expect(accountTypes(page)).toHaveText([
+    'Ahorros',
+    'Ahorros',
+    'Ahorros'
+  ]);
+  await expect(selectionText(page)).not.toContainText(/Submitted and pending approval|\bActive\b|labels\./);
+  await expect(page.getByRole('radio', { name: /Principal Savings/ })).toBeDisabled();
+  await expect(page.getByRole('radio', { name: /Guaranteed Savings/ })).toBeDisabled();
+  await expect(page.locator('.account-card.ineligible')).toHaveCount(2);
+  await page.getByRole('radio', { name: /Everyday Savings/ }).check();
+  await expect(next(page)).toBeEnabled();
+  await expect(accountBadges(page).nth(2)).toHaveText('Activo');
+  await page.screenshot({ path: testInfo.outputPath('after-es-MX.png'), fullPage: true });
+  expect(writes).toEqual([]);
+});
+
+test('WEB-1556 updates displayed statuses when the language changes at runtime', async ({ page }, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 1200 });
+  const { requests, writes } = await contracts(page, { language: 'es-MX', fineractStatuses: true });
+  await chooseCustomer(page);
+  await expectLocalizedSelection(page, 'es-MX');
+  await page.evaluate(() => ((window as unknown as { web1556NoReload: boolean }).web1556NoReload = true));
+  const accountReads = () => requests.filter((path) => path.startsWith('/clients/10')).length;
+  const readsBefore = accountReads();
+
+  for (const [
+    option,
+    locale
+  ] of [
+    [
+      /^English/,
+      'en-US'
+    ],
+    [
+      /^Deutsch/,
+      'de-DE'
+    ],
+    [
+      /^Français/,
+      'fr-FR'
+    ],
+    [
+      /^Español/,
+      'es-MX'
+    ]
+  ] as const) {
+    await page.locator('.white-text-language mat-select').click();
+    await page.getByRole('option', { name: option }).click();
+    await expectLocalizedSelection(page, locale);
+    await page.screenshot({ path: testInfo.outputPath(`switch-${locale}.png`) });
+  }
+
+  expect(await page.evaluate(() => (window as unknown as { web1556NoReload?: boolean }).web1556NoReload)).toBe(true);
+  expect(accountReads()).toBe(readsBefore);
+  await expect(page.getByRole('radio', { name: /Principal Savings/ })).toBeDisabled();
+  expect(writes).toEqual([]);
+});
+
+// The other supported languages; es-MX is the reported scenario above.
+for (const locale of [
+  'az-AZ',
+  'cs-CS',
+  'de-DE',
+  'en-US',
+  'fr-FR',
+  'it-IT',
+  'ko-KO',
+  'lt-LT',
+  'lv-LV',
+  'ne-NE',
+  'pt-PT',
+  'sw-SW'
+]) {
+  test(`WEB-1556 resolves status labels from the ${locale} catalog`, async ({ page }) => {
+    const { writes } = await contracts(page, { language: locale, fineractStatuses: true });
+    await chooseCustomer(page);
+    await expectLocalizedSelection(page, locale);
+    await expect(page.getByRole('radio', { name: /Principal Savings/ })).toBeDisabled();
+    await expect(page.getByRole('radio', { name: /Everyday Savings/ })).toBeEnabled();
+    expect(writes).toEqual([]);
+  });
+}
+
+for (const [
+  width,
+  theme,
+  locale
+] of [
+  [
+    390,
+    'light',
+    'de-DE'
+  ],
+  [
+    390,
+    'dark',
+    'de-DE'
+  ],
+  [
+    768,
+    'light',
+    'fr-FR'
+  ],
+  [
+    1280,
+    'dark',
+    'es-MX'
+  ],
+  [
+    1920,
+    'light',
+    'de-DE'
+  ]
+] as const) {
+  test(`WEB-1556 ${locale} status badges fit their cards at ${width}px in the ${theme} theme`, async ({
+    page
+  }, testInfo) => {
+    await page.setViewportSize({ width, height: 1200 });
+    if (theme === 'dark') await page.addInitScript(() => localStorage.setItem('mifosXThemeDarkEnabled', 'true'));
+    await contracts(page, { language: locale, fineractStatuses: true });
+    await chooseCustomer(page);
+    await expectLocalizedSelection(page, locale);
+    await expect(page.locator('body')).toHaveClass(theme === 'dark' ? /\bdark-theme\b/ : /^(?!.*\bdark-theme\b)/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    const overflow = await page.locator('.account-card').evaluateAll((cards) =>
+      cards.flatMap((card) => {
+        const bounds = card.getBoundingClientRect();
+        return Array.from(card.querySelectorAll('.status-badge, .secondary-text'))
+          .map((element) => element.getBoundingClientRect())
+          .filter((box) => box.left < bounds.left - 0.5 || box.right > bounds.right + 0.5);
+      })
+    );
+    expect(overflow).toEqual([]);
+    const badge = customerBadge(page);
+    const card = page.getByTestId('customer-card');
+    const [
+      badgeBox,
+      cardBox
+    ] = [
+      await badge.boundingBox(),
+      await card.boundingBox()
+    ];
+    expect(badgeBox!.x + badgeBox!.width).toBeLessThanOrEqual(cardBox!.x + cardBox!.width + 0.5);
+    await page.screenshot({ path: testInfo.outputPath(`status-${locale}-${width}-${theme}.png`), fullPage: true });
+  });
+}

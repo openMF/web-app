@@ -468,47 +468,6 @@
       "changed": "Taarifa za urejeshaji au upeo wa kuingia umebadilika. Pakia upya ili kurejesha ombi la sasa."
     }
   },
-  "catalogUpdates": {
-    "actions": {
-      "retry": "Jaribu tena",
-      "update": "Sasisha",
-      "updateCategory": "Sasisha {{category}}",
-      "updating": "Inasasisha...",
-      "updatingCategory": "Inasasisha {{category}}"
-    },
-    "categories": {
-      "ACCOUNTING": "Uhasibu",
-      "GENERAL": "Katalogi za jumla",
-      "USERS": "Watumiaji"
-    },
-    "errors": {
-      "alreadyRunning": "Usasishaji huu wa katalogi tayari unaendelea",
-      "interrupted": "Usasishaji wa katalogi uliopita ulikatizwa. Tafadhali jaribu tena",
-      "load": "Hali za usasishaji wa katalogi hazikuweza kupakiwa",
-      "sourceValidation": "Chanzo cha katalogi hakikuweza kuthibitishwa. Tafadhali jaribu tena",
-      "unknown": "Usasishaji wa katalogi umeshindwa. Tafadhali jaribu tena",
-      "update": "Ombi la kusasisha katalogi halikuweza kukamilika. Tafadhali jaribu tena"
-    },
-    "labels": {
-      "lastAttempt": "Jaribio la mwisho",
-      "lastUpdate": "Usasishaji wa mwisho",
-      "needsUpdate": "Inahitaji kusasishwa",
-      "neverUpdated": "Haijawahi kusasishwa",
-      "no": "Hapana",
-      "status": "Hali",
-      "yes": "Ndiyo"
-    },
-    "messages": {
-      "loading": "Inapakia hali za usasishaji wa katalogi...",
-      "success": "Katalogi zimesasishwa"
-    },
-    "status": {
-      "CURRENT": "Imesasishwa",
-      "FAILED": "Usasishaji umeshindwa",
-      "UPDATING": "Inasasisha...",
-      "UPDATE_REQUIRED": "Usasishaji unahitajika"
-    }
-  },
   "denominationCatalog": {
     "title": "Orodha ya Madhehebu",
     "description": "Noti na sarafu zinazohesabiwa na michakato ya fedha taslimu ya Base Teller. Madhehebu hai pekee ndiyo yanaweza kuhesabiwa; madhehebu yaliyosajiliwa hayawezi kuhaririwa, kuzimwa wala kufutwa.",
@@ -2331,7 +2290,6 @@
     "heading": {
       "Address & Location": "Anwani na eneo",
       "Cash Payment": "Malipo ya pesa taslimu",
-      "Catalog Updates": "Masasisho ya katalogi",
       "Confirmation": "Uthibitisho",
       "Pricing": "Upangaji bei",
       "Receipt": "Risiti",
@@ -3392,6 +3350,7 @@
       "Current Balance": "Salio la Sasa",
       "Current Balances": "Mizani ya Sasa",
       "Current Business Date": "Tarehe ya Biashara ya Sasa",
+      "Current Deposit": "Amana ya hundi",
       "Current Market Price": "Bei ya Soko la Sasa",
       "Current Price": "Bei ya Leo",
       "Currently Running": "Inaendesha Kwa Sasa",
@@ -5239,7 +5198,6 @@
       "Self Service": "Kujihudumia",
       "Sell Loan": "Uza Mkopo",
       "Settings": "Mipangilio",
-      "Specials": "Shughuli maalum",
       "Sign Out": "Toka",
       "System": "Mfumo",
       "Task Management": "Usimamizi wa Kazi",
@@ -5323,10 +5281,12 @@
       "Closed": "Imefungwa",
       "Closed (obligations met)": "Imefungwa (majukumu yalikutana)",
       "Closed (rescheduled)": "Imefungwa (imewekwa upya)",
-      "Closed (written off)": "Imefungwa (imeandikwa mbali)",
+      "Closed (written off)": "Imefungwa (imefutwa)",
       "Fraud": "Ulaghai",
+      "Matured": "Imekomaa",
       "Overpaid": "Kulipwa zaidi",
       "Pending": "Inasubiri",
+      "Premature Closed": "Imefungwa mapema",
       "Rejected": "Kukataliwa",
       "Submitted and pending approval": "Imewasilishwa na idhini inayosubiri",
       "Transfer in progress": "Uhamisho unaendelea",
@@ -5943,6 +5903,7 @@
       "No checker inbox data available for this account": "Hakuna data ya kikasha kikagua inayopatikana kwa akaunti hii.",
       "No checker inbox data available for this search": "Hakuna data ya kikasha kikagua inayopatikana kwa utafutaji huu.",
       "No client was found": "Hakuna mteja aliyepatikana",
+      "Search or select a status to see clients": "Tafuta au chagua hali ili kuona wateja",
       "No group was found": "Hakuna kikundi kilichopatikana",
       "No center was found": "Hakuna kituo kilichopatikana",
       "No data found": "Hakuna data iliyopatikana",
@@ -6333,7 +6294,9 @@
       "All Offices": "Ofisi zote",
       "All Offices (Institution-Wide)": "Ofisi zote (taasisi nzima)",
       "No loan was found": "Hakuna mkopo uliopatikana",
+      "Search or set a filter to see loans": "Tafuta au weka kichujio ili kuona mikopo",
       "SearchByLoan": "Tafuta kwa nambari ya akaunti, mkopaji au bidhaa",
+      "Minimum search length": "Andika angalau herufi {{count}} ili kutafuta",
       "Map tiles unavailable": "Vipande vya ramani havipatikani",
       "Manage exchange rates and currency conversion": "Dhibiti viwango vya ubadilishaji na ubadilishaji wa sarafu",
       "No exchange rates found": "Hakuna viwango vya ubadilishaji vilivyopatikana",
@@ -11633,10 +11596,6 @@
       "cashExchange": {
         "description": "Exchange notes and coins",
         "terms": "change, denominations, notes, coins, break bills"
-      },
-      "catalogUpdates": {
-        "description": "Services, currencies and denominations",
-        "terms": "catalog, update, synchronize, sync, services"
       },
       "denominationCatalog": {
         "description": "Noti na sarafu zinazohesabiwa katika miamala ya fedha taslimu",

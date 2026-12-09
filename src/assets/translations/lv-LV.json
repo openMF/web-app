@@ -468,47 +468,6 @@
       "changed": "Atkopšanas dati vai pieteikšanās tvērums ir mainījies. Pārlādējiet, lai atkoptu pašreizējo pieprasījumu."
     }
   },
-  "catalogUpdates": {
-    "actions": {
-      "retry": "Mēģināt vēlreiz",
-      "update": "Atjaunināt",
-      "updateCategory": "Atjaunināt {{category}}",
-      "updating": "Atjaunina...",
-      "updatingCategory": "Atjaunina {{category}}"
-    },
-    "categories": {
-      "ACCOUNTING": "Grāmatvedība",
-      "GENERAL": "Vispārīgie katalogi",
-      "USERS": "Lietotāji"
-    },
-    "errors": {
-      "alreadyRunning": "Šī kataloga atjaunināšana jau notiek",
-      "interrupted": "Iepriekšējā kataloga atjaunināšana tika pārtraukta. Mēģiniet vēlreiz",
-      "load": "Neizdevās ielādēt katalogu atjaunināšanas statusus",
-      "sourceValidation": "Neizdevās pārbaudīt kataloga avotu. Mēģiniet vēlreiz",
-      "unknown": "Kataloga atjaunināšana neizdevās. Mēģiniet vēlreiz",
-      "update": "Neizdevās pabeigt kataloga atjaunināšanas pieprasījumu. Mēģiniet vēlreiz"
-    },
-    "labels": {
-      "lastAttempt": "Pēdējais mēģinājums",
-      "lastUpdate": "Pēdējais atjauninājums",
-      "needsUpdate": "Nepieciešams atjauninājums",
-      "neverUpdated": "Nekad nav atjaunināts",
-      "no": "Nē",
-      "status": "Statuss",
-      "yes": "Jā"
-    },
-    "messages": {
-      "loading": "Ielādē katalogu atjaunināšanas statusus...",
-      "success": "Katalogi ir atjaunināti"
-    },
-    "status": {
-      "CURRENT": "Aktuāls",
-      "FAILED": "Atjaunināšana neizdevās",
-      "UPDATING": "Atjaunina...",
-      "UPDATE_REQUIRED": "Nepieciešams atjauninājums"
-    }
-  },
   "denominationCatalog": {
     "title": "Nominālu katalogs",
     "description": "Banknotes un monētas, ko skaita Base Teller skaidras naudas procesi. Skaitīt var tikai aktīvus nominālus; reģistrētus nominālus nevar rediģēt, deaktivizēt vai dzēst.",
@@ -2331,7 +2290,6 @@
     "heading": {
       "Address & Location": "Adrese un atrašanās vieta",
       "Cash Payment": "Skaidras naudas maksājums",
-      "Catalog Updates": "Katalogu atjauninājumi",
       "Confirmation": "Apstiprinājums",
       "Pricing": "Cenu noteikšana",
       "Receipt": "Kvīts",
@@ -3392,6 +3350,7 @@
       "Current Balance": "Pašreizējā bilance",
       "Current Balances": "Pašreizējie atlikumi",
       "Current Business Date": "Pašreizējais darba datums",
+      "Current Deposit": "Pieprasījuma depozīts",
       "Current Market Price": "Pašreizējā tirgus cena",
       "Current Price": "Šodienas cena",
       "Currently Running": "Pašlaik darbojas",
@@ -5239,7 +5198,6 @@
       "Self Service": "Pašapkalpošanās",
       "Sell Loan": "Pārdod kredītu",
       "Settings": "Iestatījumi",
-      "Specials": "Īpašās operācijas",
       "Sign Out": "Izrakstīties",
       "System": "Sistēma",
       "Task Management": "Uzdevumu pārvaldība",
@@ -5325,11 +5283,13 @@
       "Closed (rescheduled)": "Slēgts (pārplānots)",
       "Closed (written off)": "Slēgts (norakstīts)",
       "Fraud": "Krāpšana",
+      "Matured": "Termiņš beidzies",
       "Overpaid": "Pārmaksāts",
-      "Pending": "Līdz",
+      "Pending": "Gaida",
+      "Premature Closed": "Slēgts priekšlaicīgi",
       "Rejected": "Noraidīts",
       "Submitted and pending approval": "Iesniegts un gaidīts apstiprinājums",
-      "Transfer in progress": "Iepriekšējā pārnešana",
+      "Transfer in progress": "Notiek pārnešana",
       "Transfer on hold": "Pārnešana aizturēta",
       "Withdrawn": "Atsaukts",
       "Withdrawn by applicant": "Pieteikuma iesniedzēja atsaukts",
@@ -5943,6 +5903,7 @@
       "No checker inbox data available for this account": "Šim kontam nav pieejami pārbaudītāja iesūtnes dati.",
       "No checker inbox data available for this search": "Šai meklēšanai nav pieejami pārbaudītāja iesūtnes dati.",
       "No client was found": "Klients netika atrasts",
+      "Search or select a status to see clients": "Meklējiet vai izvēlieties statusu, lai redzētu klientus",
       "No group was found": "Grupa netika atrasta",
       "No center was found": "Centrs netika atrasts",
       "No data found": "Dati nav atrasti",
@@ -6333,7 +6294,9 @@
       "All Offices": "Visi biroji",
       "All Offices (Institution-Wide)": "Visi biroji (visas iestādes mērogā)",
       "No loan was found": "Neviens aizdevums nav atrasts",
+      "Search or set a filter to see loans": "Meklējiet vai iestatiet filtru, lai redzētu aizdevumus",
       "SearchByLoan": "Meklēt pēc konta numura, aizņēmēja vai produkta",
+      "Minimum search length": "Lai meklētu, ievadiet vismaz {{count}} rakstzīmes",
       "Map tiles unavailable": "Kartes elementi nav pieejami",
       "Manage exchange rates and currency conversion": "Pārvaldīt valūtas kursus un valūtas konvertēšanu",
       "No exchange rates found": "Valūtas kursi nav atrasti",
@@ -11633,10 +11596,6 @@
       "cashExchange": {
         "description": "Mainīt banknotes un monētas",
         "terms": "maiņa, nominālvērtības, banknotes, monētas, sīknauda"
-      },
-      "catalogUpdates": {
-        "description": "Pakalpojumi, valūtas un nominālvērtības",
-        "terms": "katalogs, atjaunināšana, sinhronizēt, sinhronizācija, pakalpojumi"
       },
       "denominationCatalog": {
         "description": "Banknotes un monētas, ko skaita skaidras naudas operācijās",

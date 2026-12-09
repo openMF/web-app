@@ -468,47 +468,6 @@
       "changed": "Bərpa məlumatları və ya giriş əhatəsi dəyişib. Cari sorğunu bərpa etmək üçün səhifəni yeniləyin."
     }
   },
-  "catalogUpdates": {
-    "actions": {
-      "retry": "Yenidən cəhd edin",
-      "update": "Yeniləyin",
-      "updateCategory": "{{category}} kataloqunu yeniləyin",
-      "updating": "Yenilənir...",
-      "updatingCategory": "{{category}} yenilənir"
-    },
-    "categories": {
-      "ACCOUNTING": "Mühasibat",
-      "GENERAL": "Ümumi kataloqlar",
-      "USERS": "İstifadəçilər"
-    },
-    "errors": {
-      "alreadyRunning": "Bu kataloq yeniləməsi artıq icra olunur",
-      "interrupted": "Əvvəlki kataloq yeniləməsi dayandırıldı. Yenidən cəhd edin",
-      "load": "Kataloq yeniləmə statuslarını yükləmək mümkün olmadı",
-      "sourceValidation": "Kataloq mənbəyini yoxlamaq mümkün olmadı. Yenidən cəhd edin",
-      "unknown": "Kataloq yeniləməsi uğursuz oldu. Yenidən cəhd edin",
-      "update": "Kataloq yeniləmə sorğusunu tamamlamaq mümkün olmadı. Yenidən cəhd edin"
-    },
-    "labels": {
-      "lastAttempt": "Son cəhd",
-      "lastUpdate": "Son yeniləmə",
-      "needsUpdate": "Yeniləmə lazımdır",
-      "neverUpdated": "Heç vaxt yenilənməyib",
-      "no": "Xeyr",
-      "status": "Status",
-      "yes": "Bəli"
-    },
-    "messages": {
-      "loading": "Kataloq yeniləmə statusları yüklənir...",
-      "success": "Kataloqlar yeniləndi"
-    },
-    "status": {
-      "CURRENT": "Cari",
-      "FAILED": "Yeniləmə uğursuz oldu",
-      "UPDATING": "Yenilənir...",
-      "UPDATE_REQUIRED": "Yeniləmə tələb olunur"
-    }
-  },
   "denominationCatalog": {
     "title": "Nominal kataloqu",
     "description": "Base Teller nağd pul axınlarının saydığı əskinas və sikkələr. Yalnız aktiv nominallar sayıla bilər; qeydiyyatdan keçmiş nominallar redaktə edilə, deaktiv edilə və ya silinə bilməz.",
@@ -2130,7 +2089,6 @@
     "heading": {
       "Address & Location": "Ünvan və məkan",
       "Cash Payment": "Nağd ödəniş",
-      "Catalog Updates": "Kataloq yeniləmələri",
       "Confirmation": "Təsdiq",
       "Pricing": "Qiymətləndirmə",
       "Receipt": "Qəbz",
@@ -3191,6 +3149,7 @@
       "Current Balance": "Cari qalıq",
       "Current Balances": "Cari qalıqlar",
       "Current Business Date": "Cari əməliyyat tarixi",
+      "Current Deposit": "Cari əmanət",
       "Current Market Price": "Cari bazar qiyməti",
       "Current Price": "Cari qiymət",
       "Currently Running": "Hazırda icra olunur",
@@ -5041,7 +5000,6 @@
       "Self Service": "Özünəxidmət",
       "Sell Loan": "Krediti sat",
       "Settings": "Parametrlər",
-      "Specials": "Xüsusi əməliyyatlar",
       "Sign Out": "Çıxış et",
       "System": "Sistem",
       "Task Management": "Tapşırıqların idarə edilməsi",
@@ -5118,8 +5076,10 @@
       "Closed (rescheduled)": "Bağlı (qrafik yenidən tərtib edilib)",
       "Closed (written off)": "Bağlı (silinib)",
       "Fraud": "Dələduzluq",
+      "Matured": "Müddəti bitib",
       "Overpaid": "Artıq ödənilib",
       "Pending": "Gözləyir",
+      "Premature Closed": "Vaxtından əvvəl bağlanıb",
       "Rejected": "Rədd edilib",
       "Submitted and pending approval": "Təqdim edilib və təsdiq gözləyir",
       "Transfer in progress": "Köçürmə icra olunur",
@@ -5888,12 +5848,14 @@
       "No checker inbox data available for this account": "Bu hesab üçün yoxlayıcının gələnlər qutusunda məlumat yoxdur.",
       "No checker inbox data available for this search": "Bu axtarış üçün yoxlayıcının gələnlər qutusunda məlumat yoxdur.",
       "No client was found": "Müştəri tapılmadı",
+      "Search or select a status to see clients": "Müştəriləri görmək üçün axtarış edin və ya vəziyyət seçin",
       "No group was found": "Qrup tapılmadı",
       "No center was found": "Mərkəz tapılmadı",
       "No data found": "Məlumat tapılmadı",
       "No exchange rates found": "Valyuta məzənnəsi tapılmadı",
       "No loan locked available": "Kilidlənmiş kredit yoxdur.",
       "No loan was found": "Kredit tapılmadı",
+      "Search or set a filter to see loans": "Kreditləri görmək üçün axtarış edin və ya süzgəc təyin edin",
       "No notifications": "Bildiriş yoxdur",
       "No pending loan available for disbursal": "Verilməsini gözləyən kredit yoxdur.",
       "No credit applications found": "Kredit müraciəti tapılmadı.",
@@ -6049,6 +6011,7 @@
       "SearchByClient": "Müştərinin adı, xarici ID-si, mobil nömrəsi üzrə axtar",
       "SearchByExternalID": "Xarici ID üzrə axtar",
       "SearchByLoan": "Hesab nömrəsi, borcalan və ya məhsul üzrə axtar",
+      "Minimum search length": "Axtarış üçün ən azı {{count}} simvol yazın",
       "SearchByName": "Ad üzrə axtar",
       "Section Buttons": "Bu bölmədə istifadəçi adı, istifadəçinin şəkli, istifadəçi parametrləri və çıxış düyməsi var.",
       "SelectDate": "Tarix seç",
@@ -11621,10 +11584,6 @@
       "cashExchange": {
         "description": "Exchange notes and coins",
         "terms": "change, denominations, notes, coins, break bills"
-      },
-      "catalogUpdates": {
-        "description": "Services, currencies and denominations",
-        "terms": "catalog, update, synchronize, sync, services"
       },
       "denominationCatalog": {
         "description": "Nağd pul əməliyyatlarında sayılan əskinas və sikkələr",

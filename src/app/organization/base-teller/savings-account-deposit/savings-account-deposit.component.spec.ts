@@ -14,7 +14,9 @@ import { MatStepper } from '@angular/material/stepper';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faArrowLeft, faArrowRight, faCheck, faPencilAlt, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, beforeEach, afterEach, jest } from '@jest/globals';
 
@@ -949,11 +951,11 @@ describe('SavingsAccountDepositComponent', () => {
     it.each([
       [
         'Closed',
-        'Closed'
+        'labels.status.Closed'
       ],
       [
         { value: 'Frozen' },
-        'Frozen'
+        'labels.catalogs.Unknown'
       ],
       [
         { active: true },
@@ -961,7 +963,7 @@ describe('SavingsAccountDepositComponent', () => {
       ],
       [
         undefined,
-        'depositSelection.ineligible'
+        'labels.catalogs.Unknown'
       ]
     ] as const)('displays the status representation %p accurately', (status, label) => {
       const account: DepositSavingsAccount = { ...activeSavingsAccount, status };
@@ -975,8 +977,193 @@ describe('SavingsAccountDepositComponent', () => {
       );
       lookup();
       render();
-      expect(fixture.nativeElement.querySelector('.account-card .status-badge').textContent.trim()).toBe('Closed');
+      expect(fixture.nativeElement.querySelector('.account-card .status-badge').textContent.trim()).toBe(
+        'labels.status.Closed'
+      );
       expect(fixture.nativeElement.querySelector('input[type="radio"]').disabled).toBe(true);
+    });
+
+    describe('WEB-1556 status translations', () => {
+      const savingsType = { id: 100, code: 'depositAccountType.savingsDeposit', value: 'Savings' };
+      const pendingAccount: DepositSavingsAccount = {
+        ...activeSavingsAccount,
+        id: 78,
+        accountNo: 'SA-78',
+        status: {
+          id: 100,
+          code: 'savingsAccountStatusType.submitted.and.pending.approval',
+          value: 'Submitted and pending approval',
+          active: false
+        },
+        depositType: savingsType
+      };
+      const fineractActiveAccount: DepositSavingsAccount = {
+        ...activeSavingsAccount,
+        status: { id: 300, code: 'savingsAccountStatusType.active', value: 'Active', active: true },
+        depositType: savingsType
+      };
+      let translate: TranslateService;
+
+      function catalog(locale: string): Record<string, Record<string, Record<string, string>>> {
+        return JSON.parse(readFileSync(join(process.cwd(), 'src/assets/translations', `${locale}.json`), 'utf8'));
+      }
+      function texts(selector: string): string[] {
+        return Array.from(fixture.nativeElement.querySelectorAll(selector) as NodeListOf<HTMLElement>).map((element) =>
+          element.textContent.trim()
+        );
+      }
+      const customerBadge = () => texts('.customer-card .status-badge');
+      const accountBadges = () => texts('.account-card .status-badge');
+      const accountTypes = () => texts('.account-card .account-information .secondary-text');
+
+      beforeEach(() => {
+        translate = TestBed.inject(TranslateService);
+        for (const locale of [
+          'en-US',
+          'es-MX',
+          'de-DE',
+          'fr-FR'
+        ]) {
+          translate.setTranslation(locale, catalog(locale));
+        }
+        baseTellerService.getDepositClient.mockReturnValue(
+          of({
+            id: 10,
+            displayName: 'Amina Doe',
+            active: true,
+            status: { id: 300, code: 'clientStatusType.active', value: 'Active' }
+          })
+        );
+        baseTellerService.getDepositClientAccounts.mockReturnValue(
+          of({ savingsAccounts: [
+              pendingAccount,
+              fineractActiveAccount
+            ] })
+        );
+      });
+
+      it('shows the reported customer status, account statuses and account type in Mexican Spanish', () => {
+        translate.use('es-MX');
+        lookup();
+        render();
+
+        expect(customerBadge()).toEqual(['Activo']);
+        expect(accountBadges()).toEqual([
+          'Aprobación pendiente',
+          'Activo'
+        ]);
+        expect(accountTypes()).toEqual([
+          'Ahorros',
+          'Ahorros'
+        ]);
+        const selection = fixture.nativeElement.querySelector('.selection-section').parentElement.textContent;
+        expect(selection).not.toContain('Submitted and pending approval');
+        expect(selection).not.toContain('labels.');
+      });
+
+      it('updates the visible labels on a language change without reloading the customer or accounts', () => {
+        translate.use('es-MX');
+        lookup();
+        render();
+        const customerRequests = baseTellerService.getDepositClient.mock.calls.length;
+        const accountRequests = baseTellerService.getDepositClientAccounts.mock.calls.length;
+
+        for (const locale of [
+          'en-US',
+          'de-DE',
+          'fr-FR',
+          'es-MX'
+        ]) {
+          translate.use(locale);
+          render();
+          const labels = catalog(locale).labels;
+          expect(customerBadge()).toEqual([labels.status.Active]);
+          expect(accountBadges()).toEqual([
+            labels.status['Submitted and pending approval'],
+            labels.status.Active
+          ]);
+          expect(accountTypes()).toEqual([
+            labels.catalogs.Savings,
+            labels.catalogs.Savings
+          ]);
+        }
+        expect(baseTellerService.getDepositClient).toHaveBeenCalledTimes(customerRequests);
+        expect(baseTellerService.getDepositClientAccounts).toHaveBeenCalledTimes(accountRequests);
+      });
+
+      it('keeps pending accounts ineligible and active accounts eligible in every language', () => {
+        lookup();
+        for (const locale of [
+          'en-US',
+          'es-MX'
+        ]) {
+          translate.use(locale);
+          render();
+          const radios = fixture.nativeElement.querySelectorAll('input[type="radio"]');
+          expect(radios[0].disabled).toBe(true);
+          expect(radios[1].disabled).toBe(false);
+          expect(texts('.account-card.ineligible')).toHaveLength(1);
+        }
+        expect(component.isActiveSavingsAccount(pendingAccount)).toBe(false);
+        expect(component.isActiveSavingsAccount(fineractActiveAccount)).toBe(true);
+        component.selectAccount(pendingAccount);
+        expect(component.selectedSavingsAccount).toBeNull();
+        component.selectAccount(fineractActiveAccount);
+        expect(component.selectedSavingsAccount?.id).toBe(fineractActiveAccount.id);
+      });
+
+      it('shows an unrecognized account status as Unknown, not Active, and keeps it ineligible', () => {
+        const frozen: DepositSavingsAccount = {
+          ...activeSavingsAccount,
+          id: 79,
+          status: { id: 950, code: 'savingsAccountStatusType.frozen', value: 'Frozen', active: false }
+        };
+        baseTellerService.getDepositClientAccounts.mockReturnValue(of({ savingsAccounts: [frozen] }));
+        translate.use('es-MX');
+        lookup();
+        render();
+
+        expect(accountBadges()).toEqual(['Desconocido']);
+        expect(fixture.nativeElement.querySelector('input[type="radio"]').disabled).toBe(true);
+      });
+
+      it('translates fixed and recurring deposit types and omits an absent type', () => {
+        baseTellerService.getDepositClientAccounts.mockReturnValue(
+          of({
+            savingsAccounts: [
+              { ...fineractActiveAccount, id: 81, depositType: { id: 200, code: 'depositAccountType.fixedDeposit' } },
+              { ...fineractActiveAccount, id: 82, depositType: { id: 300 } },
+              { ...fineractActiveAccount, id: 83, depositType: undefined }
+            ]
+          })
+        );
+        translate.use('es-MX');
+        lookup();
+        render();
+
+        expect(accountTypes()).toEqual([
+          'Depósito a plazo fijo',
+          'Depósito recurrente'
+        ]);
+      });
+
+      it('labels the customer by lifecycle status before the active flag', () => {
+        const pending = { active: false, status: { id: 100, code: 'clientStatusType.pending', value: 'Pending' } };
+        expect(component.customerStatusLabel(pending)).toBe('labels.status.Pending');
+        expect(component.customerStatusLabel({ active: false, status: { code: 'clientStatusType.closed' } })).toBe(
+          'labels.status.Closed'
+        );
+        expect(component.customerStatusLabel({ active: false, status: { id: 304 } })).toBe(
+          'labels.status.Transfer on hold'
+        );
+        expect(component.customerStatusLabel({ active: true })).toBe('labels.status.Active');
+        expect(component.customerStatusLabel({ active: false })).toBe('labels.catalogs.Inactive');
+        expect(component.customerStatusLabel({ active: false, status: { value: 'Dormant' } })).toBe(
+          'labels.catalogs.Inactive'
+        );
+        expect(component.customerStatusLabel({ status: { value: 'Dormant' } })).toBe('labels.catalogs.Unknown');
+        expect(component.customerStatusLabel({})).toBeNull();
+      });
     });
 
     it('distinguishes available balance, account balance, zero and absent amounts', () => {

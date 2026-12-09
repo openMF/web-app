@@ -31,7 +31,7 @@
             <div class="flex-50 m-b-10">
               <strong>{{ 'labels.inputs.Status' | translate }}:</strong>
               <span [ngClass]="savingAccountData.status.code | statusLookup">
-                {{ savingAccountData.status.value }}
+                {{ savingAccountData.status | statusLabel: 'savings' | translate }}
               </span>
             </div>
             @if (savingAccountData.summary) {
@@ -60,7 +60,11 @@
       <ng-container matColumnDef="savingsAccount">
         <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Saving Account' | translate }}</th>
         <td mat-cell *matCellDef="let element">
-          <i class="fa fa-stop" [ngClass]="element.status.code | statusLookup" [matTooltip]="element.status.value"></i>
+          <i
+            class="fa fa-stop"
+            [ngClass]="element.status.code | statusLookup"
+            [matTooltip]="element.status | statusLabel: 'savings' | translate"
+          ></i>
           {{ element.accountNo }}
         </td>
       </ng-container>

@@ -482,11 +482,6 @@ test.describe('operations, permissions and routes', () => {
       'transaction-reversal'
     ],
     [
-      'catalogUpdates',
-      // WEB-1497: opens in the Specials tab, outside the Base Teller route tree
-      '/specials/catalog-updates'
-    ],
-    [
       'denominationCatalog',
       'denomination-catalog'
     ]
@@ -502,8 +497,7 @@ test.describe('operations, permissions and routes', () => {
       await page.goto(WORKSPACE);
       await expect(card(page, id)).toBeVisible();
       await card(page, id).click();
-      const path = route.startsWith('/') ? route : `/organization/base-teller/${route}`;
-      await expect(page, id).toHaveURL(new RegExp(`${path}$`));
+      await expect(page, id).toHaveURL(new RegExp(`/organization/base-teller/${route}$`));
     }
   });
 
@@ -590,6 +584,77 @@ test.describe('operations, permissions and routes', () => {
       await expect(breadcrumb).toHaveText(transactionTitle);
     });
   }
+});
+
+test.describe('retired Catalog Updates (WEB-1567)', () => {
+  const toolbar = (page: Page) => page.locator('#mifosx-toolbar');
+
+  test('neither the workspace nor the toolbar offers it, and the other menus still open', async ({ page }) => {
+    await open(page);
+
+    await expect(card(page, 'catalogUpdates')).toHaveCount(0);
+    await expect(toolbar(page).locator('.specials-link')).toHaveCount(0);
+    await expect(toolbar(page).locator('.tab-link')).toHaveText([
+      'Institution',
+      'Accounting',
+      'Reports',
+      'Admin',
+      'Configuration Wizard'
+    ]);
+    await toolbar(page).locator('.tab-link', { hasText: 'Admin' }).click();
+    await expect(page.getByRole('menuitem')).toHaveText([
+      'Users',
+      'Organization',
+      'System',
+      'Products',
+      'Templates'
+    ]);
+    await page.keyboard.press('Escape');
+
+    const search = page.getByRole('searchbox', { name: 'Search operations' });
+    await search.fill('sync');
+    await expect(page.locator('.empty-state')).toContainText('No operations match');
+    await search.fill('catalog');
+    await expect(page.locator('.results [data-operation]')).toHaveCount(1);
+    await card(page, 'denominationCatalog').click();
+    await expect(page).toHaveURL(/\/organization\/base-teller\/denomination-catalog$/);
+  });
+
+  test('a phone in Mexican Spanish and the dark theme shows no Specials entry either', async ({ page }, info) => {
+    scenario.language = { name: 'Español', code: 'es' };
+    scenario.dark = true;
+    await open(page, { viewport: { width: 390, height: 844 } });
+
+    await expect(page.getByText('Más usadas')).toBeVisible();
+    await expect(card(page, 'catalogUpdates')).toHaveCount(0);
+    await expect(toolbar(page)).not.toContainText('Especiales');
+    await toolbar(page).locator('.tab-link').first().click();
+    await expect(page.getByRole('menuitem').first()).toBeVisible();
+    await expect(page.locator('.cdk-overlay-container')).not.toContainText('Especiales');
+    await page.screenshot({ path: info.outputPath('web1567-phone-es-dark.png'), fullPage: true });
+  });
+
+  test('old links show the not-found page, survive a refresh and history, and never call the retired API', async ({
+    page
+  }) => {
+    await open(page);
+
+    for (const legacy of [
+      '/#/organization/base-teller/catalog-updates',
+      '/#/specials/catalog-updates',
+      '/#/specials'
+    ]) {
+      await page.goto(legacy);
+      await expect(page.locator('mifosx-not-found'), legacy).toBeVisible();
+      expect(new URL(page.url()).hash, legacy).toBe(legacy.slice(1));
+      await page.reload();
+      await expect(page.locator('mifosx-not-found'), legacy).toBeVisible();
+      await expect(page.locator('mifosx-catalog-updates')).toHaveCount(0);
+      await page.goBack();
+      await expect(page.locator('mifosx-base-teller'), legacy).toBeVisible();
+    }
+    expect(requests.filter((request) => request.path.includes('catalog-updates'))).toEqual([]);
+  });
 });
 
 test('reprints one account-transfer receipt and a complete filtered report with print media', async ({
