@@ -8,6 +8,7 @@
 
 /** Angular Imports */
 import { Injectable, inject } from '@angular/core';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -26,7 +27,7 @@ export class ClientAddressTemplateResolver {
    * Returns the Client Address Field Configuration.
    * @returns {Observable<any>}
    */
-  resolve(): Observable<any> {
-    return this.clientsService.getClientAddressTemplate();
+  resolve(route: ActivatedRouteSnapshot): Observable<any> {
+    return this.clientsService.getClientAddressTemplate(route.parent?.paramMap.get('clientId') ?? undefined);
   }
 }
