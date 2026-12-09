@@ -2907,6 +2907,7 @@
       "identifier id": "identifikátor id",
       "savings-transaction-datatable-tab works": "spořicí-transakční-datatable-tab funguje",
       "successfully select option": "úspěšně. Chcete-li pokračovat dále, vyberte si z níže uvedených možností.",
+      "Sent for approval select option": "{{stepName}} byl odeslán ke schválení. Chcete-li pokračovat dále, vyberte si z níže uvedených možností.",
       "undo_account_transfer": "Vrátit převod účtu",
       "System": "Systém",
       "Total Clients": "Celkem klientů",
@@ -6702,7 +6703,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "Každá zkratka používá Ctrl+Alt (Control+Option na macOS), aby se předešlo konfliktům s akcemi prohlížeče.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "Ve formulářových polích a upravitelných vstupech jsou aktivní pouze Uložit/Předložit (Ctrl+Alt+S) a Zrušit (Ctrl+Alt+X).",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Ve Windows a Linuxu kombinace kláves AltGr ve formulářových polích nespouštějí zkratky.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Spustit zprávu používá P a Odhlásit se používá O, aby se zabránilo konfliktům se systémovými zkratkami plochy."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Spustit zprávu používá P a Odhlásit se používá O, aby se zabránilo konfliktům se systémovými zkratkami plochy.",
+      "Request sent for approval": "Požadavek č. {{commandId}} byl odeslán ke schválení. Projeví se, jakmile jej kontrolor schválí ve schránce kontrolora.",
+      "Sent for approval": "Požadavek byl odeslán ke schválení. Projeví se, jakmile jej kontrolor schválí ve schránce kontrolora."
     },
     "permissions": {
       "actions": {

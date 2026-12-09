@@ -19,6 +19,7 @@ import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import * as solidIcons from '@fortawesome/free-solid-svg-icons';
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
+import { AlertService } from 'app/core/alert/alert.service';
 
 describe('CreateClientComponent - Integration Tests', () => {
   let component: CreateClientComponent;
@@ -371,6 +372,21 @@ describe('CreateClientComponent - Integration Tests', () => {
         ],
         { relativeTo: mockActivatedRoute }
       );
+    });
+
+    it('returns to the clients list and reports the request when maker-checker queues it', () => {
+      const mockActivatedRoute = TestBed.inject(ActivatedRoute);
+      const alert = jest.spyOn(TestBed.inject(AlertService), 'alert');
+      mockClientsService.createClient.mockReturnValueOnce(of({ commandId: 323, rollbackTransaction: true }) as any);
+
+      component.submit();
+
+      expect(mockRouter.navigate).toHaveBeenCalledTimes(1);
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['../'], { relativeTo: mockActivatedRoute });
+      expect(alert).toHaveBeenCalledWith({
+        type: 'Pending Approval',
+        message: 'labels.text.Request sent for approval'
+      });
     });
 
     it('should include address data in submission when address is enabled', () => {

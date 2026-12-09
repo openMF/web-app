@@ -24,6 +24,7 @@ import { MatStepper, MatStepperIcon, MatStep, MatStepLabel } from '@angular/mate
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { SavingsAccountPreviewStepComponent } from '../savings-account-stepper/savings-account-preview-step/savings-account-preview-step.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Create Savings Account Component
@@ -47,6 +48,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateSavingsAccountComponent {
+  private pendingApproval = inject(PendingApprovalService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private dateUtils = inject(Dates);
@@ -161,6 +163,9 @@ export class CreateSavingsAccountComponent {
     this.savingsService.createSavingsAccount(savingsAccount, this.submitIdempotencyKey).subscribe({
       next: (response: any) => {
         this.submitIdempotencyKey = undefined;
+        if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
+          return;
+        }
         this.router.navigate(
           [
             '../',

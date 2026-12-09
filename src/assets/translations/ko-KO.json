@@ -2892,6 +2892,7 @@
       "identifier id": "식별자 ID",
       "savings-transaction-datatable-tab works": "저축 거래 데이터 테이블 탭이 작동합니다.",
       "successfully select option": "성공적으로. 계속 진행하려면 아래 옵션 중에서 선택하세요.",
+      "Sent for approval select option": "{{stepName}}이(가) 승인 요청되었습니다. 계속 진행하려면 아래 옵션 중에서 선택하세요.",
       "undo_account_transfer": "계좌 이체 취소",
       "System": "시스템",
       "Total Clients": "총 고객 수",
@@ -6701,7 +6702,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "브라우저 동작과의 충돌을 방지하기 위해 모든 단축키는 Ctrl+Alt(macOS의 경우 Control+Option)를 사용합니다.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "양식 필드 및 편집 가능한 입력에서는 저장/제출(Ctrl+Alt+S) 및 취소(Ctrl+Alt+X)만 활성화됩니다.",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Windows 및 Linux에서는 양식 필드의 AltGr 키 조합이 단축키를 실행하지 않습니다.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "데스크톱 시스템 단축키와의 충돌을 방지하기 위해 보고서 실행은 P를, 로그아웃은 O를 사용합니다."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "데스크톱 시스템 단축키와의 충돌을 방지하기 위해 보고서 실행은 P를, 로그아웃은 O를 사용합니다.",
+      "Request sent for approval": "요청 #{{commandId}}이(가) 승인을 위해 전송되었습니다. 검토자가 검토자 수신함에서 승인하면 적용됩니다.",
+      "Sent for approval": "요청이 승인을 위해 전송되었습니다. 검토자가 검토자 수신함에서 승인하면 적용됩니다."
     },
     "permissions": {
       "actions": {

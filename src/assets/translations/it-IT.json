@@ -2892,6 +2892,7 @@
       "identifier id": "identificativo identificativo",
       "savings-transaction-datatable-tab works": "la scheda datatable-transazioni-risparmio funziona",
       "successfully select option": "con successo. Seleziona una delle opzioni seguenti per procedere ulteriormente.",
+      "Sent for approval select option": "Il tuo {{stepName}} è stato inviato per l'approvazione. Seleziona una delle opzioni seguenti per procedere ulteriormente.",
       "undo_account_transfer": "Annulla trasferimento conto",
       "System": "Sistema",
       "Total Clients": "Totale Clienti",
@@ -6701,7 +6702,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "Ogni scorciatoia utilizza Ctrl+Alt (Control+Opzione su macOS) per evitare conflitti con le azioni del browser.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "Nei campi modulo e negli input modificabili, sono attivi solo Salva/Invia (Ctrl+Alt+S) e Annulla (Ctrl+Alt+X).",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Su Windows e Linux, le combinazioni di tasti AltGr nei campi modulo non attivano scorciatoie.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Esegui report utilizza P e Disconnetti utilizza O per evitare conflitti con le scorciatoie di sistema del desktop."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Esegui report utilizza P e Disconnetti utilizza O per evitare conflitti con le scorciatoie di sistema del desktop.",
+      "Request sent for approval": "La richiesta n. {{commandId}} è stata inviata per l'approvazione. Avrà effetto quando un verificatore la approverà nella casella del verificatore.",
+      "Sent for approval": "La richiesta è stata inviata per l'approvazione. Avrà effetto quando un verificatore la approverà nella casella del verificatore."
     },
     "permissions": {
       "actions": {

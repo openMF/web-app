@@ -17,6 +17,7 @@ import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 import { Dates } from 'app/core/utils/dates';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 /**
  * Edit closure component.
  */
@@ -31,6 +32,7 @@ import { Dates } from 'app/core/utils/dates';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EditClosureComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(UntypedFormBuilder);
   private accountingService = inject(AccountingService);
   private route = inject(ActivatedRoute);
@@ -100,6 +102,9 @@ export class EditClosureComponent implements OnInit {
     this.accountingService
       .updateAccountingClosure(this.glAccountClosure.id, { comments: this.accountingClosureForm.value.comments })
       .subscribe((response: any) => {
+        if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+          return;
+        }
         this.router.navigate(
           [
             '../../',

@@ -2891,6 +2891,7 @@
       "identifier id": "ID do identificador",
       "savings-transaction-datatable-tab works": "poupança-transação-datatable-tab funciona",
       "successfully select option": "com sucesso. Selecione uma das opções abaixo para prosseguir.",
+      "Sent for approval select option": "O seu {{stepName}} foi enviado para aprovação. Selecione uma das opções abaixo para prosseguir.",
       "undo_account_transfer": "Reverter transferência de conta",
       "System": "Sistema",
       "Total Clients": "Total de Clientes",
@@ -6701,7 +6702,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "Cada atalho utiliza Ctrl+Alt (Control+Option no macOS) para evitar conflitos com ações do navegador.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "Em campos de formulário e entradas editáveis, apenas Guardar/Submeter (Ctrl+Alt+S) e Cancelar (Ctrl+Alt+X) estão ativos.",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "No Windows e Linux, as combinações de teclas AltGr em campos de formulário não acionam atalhos.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Executar Relatório usa P e Terminar Sessão usa O para evitar conflitos com atalhos do sistema."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Executar Relatório usa P e Terminar Sessão usa O para evitar conflitos com atalhos do sistema.",
+      "Request sent for approval": "O pedido n.º {{commandId}} foi enviado para aprovação. Terá efeito assim que um verificador o aprovar na caixa de entrada do verificador.",
+      "Sent for approval": "O pedido foi enviado para aprovação. Terá efeito assim que um verificador o aprovar na caixa de entrada do verificador."
     },
     "permissions": {
       "actions": {

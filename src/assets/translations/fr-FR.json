@@ -2892,6 +2892,7 @@
       "identifier id": "identifiant",
       "savings-transaction-datatable-tab works": "l'onglet datatable-transaction-d'épargne fonctionne",
       "successfully select option": "avec succès. Veuillez sélectionner parmi les options ci-dessous pour continuer.",
+      "Sent for approval select option": "Votre {{stepName}} a été envoyé pour approbation. Veuillez sélectionner parmi les options ci-dessous pour continuer.",
       "undo_account_transfer": "Annuler le transfert de compte",
       "System": "Système",
       "Total Clients": "Total des clients",
@@ -6701,7 +6702,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "Chaque raccourci utilise Ctrl+Alt (Contrôle+Option sur macOS) pour éviter les conflits avec les actions du navigateur.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "Dans les champs de formulaire et les zones éditables, seuls Enregistrer/Soumettre (Ctrl+Alt+S) et Annuler (Ctrl+Alt+X) sont actifs.",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Sous Windows et Linux, les combinaisons de touches AltGr dans les champs de formulaire ne déclenchent pas de raccourcis.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Exécuter le rapport utilise P et Déconnexion utilise O pour éviter les conflits avec les raccourcis système."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Exécuter le rapport utilise P et Déconnexion utilise O pour éviter les conflits avec les raccourcis système.",
+      "Request sent for approval": "La demande n° {{commandId}} a été envoyée pour approbation. Elle prendra effet dès qu'un vérificateur l'aura approuvée dans la boîte de réception du vérificateur.",
+      "Sent for approval": "La demande a été envoyée pour approbation. Elle prendra effet dès qu'un vérificateur l'aura approuvée dans la boîte de réception du vérificateur."
     },
     "permissions": {
       "actions": {

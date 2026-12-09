@@ -43,6 +43,7 @@ import { MatMiniFabButton, MatIconButton, MatButton } from '@angular/material/bu
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Edit Floating Rate Component.
@@ -77,6 +78,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EditFloatingRateComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private router = inject(Router);
   private formBuilder = inject(UntypedFormBuilder);
   private productsService = inject(ProductsService);
@@ -253,6 +255,11 @@ export class EditFloatingRateComponent implements OnInit {
     this.productsService
       .updateFloatingRate(this.route.snapshot.paramMap.get('id'), this.floatingRateForm.value)
       .subscribe((response: any) => {
+        // The edits were made on the resolved rate, so its view would show changes that are not
+        // approved yet. The list loads the rates from the server instead.
+        if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
+          return;
+        }
         this.router.navigate(
           [
             '../../',

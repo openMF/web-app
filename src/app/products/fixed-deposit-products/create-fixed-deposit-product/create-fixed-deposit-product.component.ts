@@ -27,6 +27,7 @@ import { MatStepper, MatStepperIcon, MatStep, MatStepLabel } from '@angular/mate
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FixedDepositProductPreviewStepComponent } from '../fixed-deposit-product-stepper/fixed-deposit-product-preview-step/fixed-deposit-product-preview-step.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 @Component({
   selector: 'mifosx-create-fixed-deposit-product',
@@ -51,6 +52,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateFixedDepositProductComponent {
+  private pendingApproval = inject(PendingApprovalService);
   private route = inject(ActivatedRoute);
   private productsService = inject(ProductsService);
   private router = inject(Router);
@@ -145,7 +147,12 @@ export class CreateFixedDepositProductComponent {
     };
     delete fixedDepositProduct.advancedAccountingRules;
     this.productsService.createFixedDepositProduct(fixedDepositProduct).subscribe((response: any) => {
-      if (this.route.snapshot.queryParamMap.get('investment') === 'true') {
+      const fromInvestmentProducts = this.route.snapshot.queryParamMap.get('investment') === 'true';
+      const listRoute = fromInvestmentProducts ? ['/products/investment-products'] : ['../'];
+      if (this.pendingApproval.handle(response, listRoute, { relativeTo: this.route })) {
+        return;
+      }
+      if (fromInvestmentProducts) {
         this.router.navigate([
           '/products/investment-products',
           response.resourceId,

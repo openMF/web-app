@@ -2892,6 +2892,7 @@
       "identifier id": "identifikatoriaus id",
       "savings-transaction-datatable-tab works": "taupymo-operacijų-duomenų lentelės-skirtukas veikia",
       "successfully select option": "sėkmingai. Jei norite tęsti, pasirinkite iš toliau pateiktų parinkčių.",
+      "Sent for approval select option": "{{stepName}} išsiųstas patvirtinti. Jei norite tęsti, pasirinkite iš toliau pateiktų parinkčių.",
       "undo_account_transfer": "Atšaukti sąskaitos pervedimą",
       "System": "Sistema",
       "Total Clients": "Iš viso klientų",
@@ -6701,7 +6702,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "Kiekvienas spartusis klavišas naudoja „Ctrl+Alt“ („macOS“ sistemoje – „Control+Option“), kad būtų išvengta konfliktų su naršyklės veiksmais.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "Formos laukuose ir redaguojamose įvestyse veikia tik Išsaugoti/Pateikti (Ctrl+Alt+S) ir Atšaukti (Ctrl+Alt+X).",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "„Windows“ ir „Linux“ sistemose „AltGr“ klavišų deriniai formos laukuose nesuaktyvina sparčiųjų klavišų.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Vykdyti ataskaitą naudoja P, o Atsijungti naudoja O, kad būtų išvengta konfliktų su darbalaukio sistemos sparčiaisiais klavišais."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Vykdyti ataskaitą naudoja P, o Atsijungti naudoja O, kad būtų išvengta konfliktų su darbalaukio sistemos sparčiaisiais klavišais.",
+      "Request sent for approval": "Užklausa Nr. {{commandId}} išsiųsta patvirtinti. Ji įsigalios, kai tikrintojas ją patvirtins tikrintojo dėžutėje.",
+      "Sent for approval": "Užklausa išsiųsta patvirtinti. Ji įsigalios, kai tikrintojas ją patvirtins tikrintojo dėžutėje."
     },
     "permissions": {
       "actions": {

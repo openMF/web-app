@@ -39,6 +39,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProductBasicDetails } from '../models/loan-product.model';
 import { LoanProductBaseComponent } from 'app/products/loan-products/common/loan-product-base.component';
 import { Dates } from 'app/core/utils/dates';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Create loans account
@@ -64,6 +65,7 @@ import { Dates } from 'app/core/utils/dates';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateLoansAccountComponent extends LoanProductBaseComponent implements AfterViewInit {
+  private pendingApproval = inject(PendingApprovalService);
   private readonly destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);
   private loansService = inject(LoansService);
@@ -296,6 +298,9 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
       .subscribe({
         next: (response: any) => {
           this.submitIdempotencyKey = undefined;
+          if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
+            return;
+          }
           this.router.navigate(
             [
               '../',
@@ -370,6 +375,9 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
       .subscribe({
         next: (response: any) => {
           this.submitIdempotencyKey = undefined;
+          if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
+            return;
+          }
           this.router.navigate(
             [
               '../',
