@@ -93,7 +93,7 @@ export class CheckerInboxAndTasksComponent {
       label: extract('credits.operationsGroup'),
       queues: [
         { path: 'loan-disbursal', label: 'labels.inputs.Loan Disbursal', permissions: ['READ_LOAN'] },
-        { path: 'reschedule-loan', label: 'labels.inputs.Reschedule Loan', permissions: ['RESCHEDULE_LOAN'] },
+        { path: 'reschedule-loan', label: 'labels.inputs.Reschedule Loan', permissions: ['READ_RESCHEDULELOAN'] },
         { path: 'mass-rejection', label: 'labels.heading.Mass Rejection', permissions: ['READ_LOAN'] }
       ]
     }
