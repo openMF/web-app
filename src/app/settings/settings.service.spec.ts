@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { computed } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AlertService } from 'app/core/alert/alert.service';
 import { Dates } from 'app/core/utils/dates';
@@ -199,6 +200,51 @@ describe('SettingsService', () => {
     it('handles null or empty configurations safely', () => {
       expect(service.validateBusinessDateStatus(null as any)).toBe(false);
       expect(service.validateBusinessDateStatus([])).toBe(false);
+    });
+  });
+
+  describe('businessDate', () => {
+    const today = new Date(2026, 11, 11);
+    const storedBusinessDate = new Date(2026, 5, 30);
+
+    beforeEach(() => {
+      jest.useFakeTimers().setSystemTime(new Date(2026, 11, 11, 9, 30));
+      mockDates.convertToDate.mockImplementation((value: string) =>
+        value === '2026-06-30' ? storedBusinessDate : new Date(NaN)
+      );
+      service.setBusinessDate('2026-06-30');
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('returns the stored business date when the configuration is enabled', () => {
+      service.setBusinessDateConfig('true');
+      expect(service.businessDate).toBe(storedBusinessDate);
+    });
+
+    it('returns today instead of the stored date when the configuration is disabled', () => {
+      service.setBusinessDateConfig('false');
+      expect(service.businessDate).toEqual(today);
+    });
+
+    it('returns today when the configuration has not been read yet', () => {
+      expect(service.businessDate).toEqual(today);
+    });
+
+    it('returns today when the stored business date cannot be read', () => {
+      service.setBusinessDateConfig('true');
+      service.setBusinessDate('not-a-date');
+      expect(service.businessDate).toEqual(today);
+    });
+
+    it('updates computed consumers when the business date changes', () => {
+      service.setBusinessDateConfig('true');
+      const businessDate = computed(() => service.businessDate);
+      expect(businessDate()).toBe(storedBusinessDate);
+      service.setBusinessDate('not-a-date');
+      expect(businessDate()).toEqual(today);
     });
   });
 
