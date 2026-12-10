@@ -25,7 +25,7 @@ import {
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import { MatDialog } from '@angular/material/dialog';
 import { ErrorDialogComponent } from 'app/shared/error-dialog/error-dialog.component';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatIconButton, MatButton } from '@angular/material/button';
@@ -61,7 +61,6 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 export class ViewHistorySchedulerJobComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private dialog = inject(MatDialog);
-  private router = inject(Router);
 
   /** Job History data. */
   jobHistoryData: any;
@@ -137,12 +136,9 @@ export class ViewHistorySchedulerJobComponent implements OnInit {
    * @param version version Id.
    */
   openError(version: any) {
-    const openErrorLogDialog = this.dialog.open(ErrorDialogComponent, {
+    this.dialog.open(ErrorDialogComponent, {
       width: '400px',
       data: this.jobHistoryData.pageItems.filter((data: any) => data.version === version)[0].jobRunErrorLog
-    });
-    openErrorLogDialog.afterClosed().subscribe((response: any) => {
-      this.router.navigate(['']);
     });
   }
 }

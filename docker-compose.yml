@@ -23,6 +23,7 @@ services:
       - MIFOS_SESSION_IDLE_TIMEOUT=300000
       - MIFOS_PRELOAD_CLIENTS=true
       - MIFOS_PRELOAD_LOANS=true
+      - MIFOS_ENABLE_NPA_ACCOUNTING=${MIFOS_ENABLE_NPA_ACCOUNTING:-false}
       - MIFOS_DEFAULT_CHAR_DELIMITER=,
       # Mifos Copilot: off by default. Both variables are needed for real AI responses,
       # MIFOS_ENABLE_COPILOT=true to show the panel and MIFOS_COPILOT_MCP_BASE_URL

@@ -15,6 +15,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 
 import { environment } from 'environments/environment';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 
 export interface ClientIdentifierPayload {
@@ -366,20 +367,29 @@ export class ClientsService {
     return this.http.get(`/fieldconfiguration/ADDRESS`);
   }
 
-  getClientAddressData(clientId: string) {
-    return this.http.get(`/client/${clientId}/addresses`);
+  getClientAddressData(clientId: string, handleErrorLocally = false) {
+    return this.http.get(`/client/${clientId}/addresses`, {
+      context: new HttpContext().set(BYPASS_HTTP_CACHE, true).set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorLocally)
+    });
   }
 
-  getClientAddressTemplate() {
-    return this.http.get(`/client/addresses/template`);
+  getClientAddressTemplate(clientId?: string) {
+    return this.http.get(`/client/addresses/template`, {
+      params: clientId ? new HttpParams().set('clientId', clientId) : undefined,
+      context: new HttpContext().set(BYPASS_HTTP_CACHE, true)
+    });
   }
 
-  createClientAddress(clientId: string, addressTypeId: string, addressData: any) {
-    return this.http.post(`/client/${clientId}/addresses?type=${addressTypeId}`, addressData);
+  createClientAddress(clientId: string, addressTypeId: string, addressData: any, handleErrorLocally = false) {
+    return this.http.post(`/client/${clientId}/addresses?type=${addressTypeId}`, addressData, {
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorLocally)
+    });
   }
 
-  editClientAddress(clientId: string, addressTypeId: string, addressData: any) {
-    return this.http.put(`/client/${clientId}/addresses?type=${addressTypeId}`, addressData);
+  editClientAddress(clientId: string, addressTypeId: string, addressData: any, handleErrorLocally = false) {
+    return this.http.put(`/client/${clientId}/addresses?type=${addressTypeId}`, addressData, {
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorLocally)
+    });
   }
 
   executeClientCommand(clientId: string, command: string, data: any): Observable<any> {

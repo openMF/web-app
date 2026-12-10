@@ -1,0 +1,482 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<header class="drawer-header">
+  <div>
+    <h2 id="customer-address-drawer-title">
+      {{ (edited ? 'labels.addresses.edit' : 'labels.addresses.add') | translate }}
+    </h2>
+    <p>{{ data.clientName }} · {{ 'labels.catalogs.Client' | translate }} {{ data.clientId }}</p>
+  </div>
+  <button
+    mat-icon-button
+    type="button"
+    (click)="requestClose()"
+    [disabled]="saving"
+    [attr.aria-label]="'labels.buttons.Close' | translate"
+  >
+    <fa-icon icon="times" aria-hidden="true"></fa-icon>
+  </button>
+</header>
+
+<form id="customer-address-form" class="drawer-body" [formGroup]="form" (ngSubmit)="save()">
+  <section aria-labelledby="address-type-title">
+    <h3 id="address-type-title"><span aria-hidden="true">1</span>{{ 'labels.addresses.type' | translate }}</h3>
+    <mat-button-toggle-group formControlName="type" aria-labelledby="address-type-title" class="address-types">
+      @for (type of types; track type.id) {
+        <mat-button-toggle [value]="type.id" [disabled]="!!edited || isRegistered(type.id)">
+          {{ addressTypeKey(type.name) | translate }}
+          @if (!edited && isRegistered(type.id)) {
+            <small>{{ 'labels.addresses.registered' | translate }}</small>
+          }
+        </mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+  </section>
+
+  <section aria-labelledby="address-location-title" [formGroup]="location">
+    <h3 id="address-location-title"><span aria-hidden="true">2</span>{{ 'labels.geo.location' | translate }}</h3>
+    @if (catalogCountry) {
+      <mat-button-toggle-group
+        [value]="mode"
+        (change)="changeMode($event.value)"
+        aria-labelledby="address-location-title"
+        class="location-modes"
+      >
+        <mat-button-toggle value="postal">{{ 'labels.geo.byPostalCode' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="cascade">{{ 'labels.geo.byRegion' | translate }}</mat-button-toggle>
+      </mat-button-toggle-group>
+      <p class="helper">{{ (mode === 'postal' ? 'labels.geo.postalHelp' : 'labels.geo.regionHelp') | translate }}</p>
+    }
+    <div class="location-fields" [class.progress-rail]="catalogCountry">
+      <div class="step" [class.resolved]="country" [class.current]="!country">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>{{ 'labels.inputs.Country' | translate }}</mat-label>
+          <mat-select formControlName="countryId" (selectionChange)="changeCountry()">
+            <mat-select-trigger>
+              @if (catalogCountry) {
+                <span class="iso">{{ catalogCountry.id }}</span> {{ catalogCountry.name }}
+              } @else {
+                {{ country?.name }}
+              }
+            </mat-select-trigger>
+            @for (item of countries; track item.id) {
+              <mat-option [value]="item.id">{{ item.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      @if (catalogCountry) {
+        @if (mode === 'postal') {
+          <div class="step" [class.resolved]="lookup === 'found'" [class.current]="lookup !== 'found'">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'labels.inputs.Postal Code' | translate }}</mat-label>
+              <input
+                matInput
+                type="text"
+                inputmode="numeric"
+                autocomplete="postal-code"
+                maxlength="5"
+                class="postal"
+                formControlName="postalCode"
+              />
+              @if (location.controls.postalCode.hasError('pattern')) {
+                <mat-error>{{ 'errors.address.postalFormat' | translate }}</mat-error>
+              }
+            </mat-form-field>
+            <div aria-live="polite" class="lookup-status" [class.success]="lookup === 'found'">
+              @switch (lookup) {
+                @case ('loading') {
+                  {{ 'labels.geo.loading' | translate }}
+                }
+                @case ('found') {
+                  <mat-icon aria-hidden="true">check_circle</mat-icon><span>{{ 'labels.geo.found' | translate }}</span>
+                }
+                @case ('notFound') {
+                  {{ 'errors.address.postalNotFound' | translate }}
+                }
+                @case ('failed') {
+                  {{ 'errors.address.lookupFailed' | translate }}
+                }
+              }
+            </div>
+            @if (lookup === 'notFound') {
+              <button mat-button type="button" color="primary" (click)="changeMode('cascade')">
+                {{ 'labels.geo.tryRegion' | translate }}
+              </button>
+            }
+            @if (lookup === 'failed') {
+              <button mat-button type="button" (click)="retryPostal()">{{ 'labels.geo.retry' | translate }}</button>
+            }
+          </div>
+          <div class="step pair" [class.resolved]="state">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'labels.inputs.State / Province' | translate }}</mat-label>
+              <input matInput readonly [value]="state?.name ?? ''" />
+              <mat-icon matSuffix aria-hidden="true">lock</mat-icon>
+              @if (state) {
+                <mat-hint>{{ 'labels.geo.automatic' | translate }}</mat-hint>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'labels.geo.municipality' | translate }}</mat-label>
+              <input matInput readonly [value]="municipality?.name ?? ''" />
+              <mat-icon matSuffix aria-hidden="true">lock</mat-icon>
+              @if (municipality) {
+                <mat-hint>{{ 'labels.geo.automatic' | translate }}</mat-hint>
+              }
+            </mat-form-field>
+          </div>
+        } @else {
+          <div class="step" [class.resolved]="state" [class.current]="!state">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'labels.inputs.State / Province' | translate }}</mat-label>
+              <mat-select
+                [value]="state?.id"
+                (selectionChange)="selectState($event.value)"
+                [disabled]="loadingStates || !states.length"
+              >
+                @for (item of states; track item.id) {
+                  <mat-option [value]="item.id">{{ item.name }}</mat-option>
+                }
+              </mat-select>
+              @if (states.length) {
+                <mat-hint>{{ 'labels.geo.states' | translate: { count: states.length } }}</mat-hint>
+              }
+            </mat-form-field>
+            @if (stateFailed) {
+              <p role="status">{{ 'errors.address.lookupFailed' | translate }}</p>
+              <button mat-button type="button" (click)="loadStates()">{{ 'labels.geo.retry' | translate }}</button>
+            }
+          </div>
+          <div class="step" [class.resolved]="municipality" [class.current]="state && !municipality">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'labels.geo.municipality' | translate }}</mat-label>
+              <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+              <input
+                matInput
+                [readonly]="!state"
+                [attr.aria-disabled]="!state"
+                maxlength="60"
+                [formControl]="location.controls.municipality"
+                [matAutocomplete]="municipalityOptions"
+                [matAutocompleteDisabled]="!state"
+              />
+              @if (municipalities && state) {
+                <mat-hint>{{
+                  'labels.geo.municipalities' | translate: { count: municipalities.total, state: state.name }
+                }}</mat-hint>
+              }
+              <mat-autocomplete
+                #municipalityOptions="matAutocomplete"
+                class="address-municipality-options"
+                [displayWith]="displayMunicipality"
+                autoActiveFirstOption
+                (optionSelected)="selectMunicipality($event.option.value)"
+              >
+                @if (searching || searchFailed || !municipalities?.items.length) {
+                  <mat-option disabled>
+                    @if (searching) {
+                      {{ 'labels.geo.loading' | translate }}
+                    } @else if (searchFailed) {
+                      {{ 'errors.address.lookupFailed' | translate }}
+                    } @else {
+                      {{ 'labels.geo.matches' | translate: { count: municipalities?.matches ?? 0 } }}
+                    }
+                  </mat-option>
+                } @else {
+                  <div class="autocomplete-caption" aria-hidden="true">
+                    {{ 'labels.geo.matches' | translate: { count: municipalities.matches } }}
+                  </div>
+                  @for (item of municipalities?.items; track item.id) {
+                    @let parts = highlight(item.name, municipalityQuery);
+                    <mat-option [value]="item" [attr.aria-label]="item.name + ' · ' + item.representativePostalCode">
+                      <span class="municipality-result">
+                        <span
+                          >{{ parts.before }}
+                          @if (parts.match) {
+                            <mark>{{ parts.match }}</mark>
+                          }
+                          {{ parts.after }}</span
+                        >
+                        <span class="muted"
+                          >{{ 'labels.geo.postalShort' | translate }} {{ item.representativePostalCode }}</span
+                        >
+                      </span>
+                    </mat-option>
+                  }
+                }
+                @if (state) {
+                  <div class="autocomplete-caption" aria-hidden="true">
+                    {{ 'labels.geo.scope' | translate: { state: state.name } }}
+                  </div>
+                }
+              </mat-autocomplete>
+            </mat-form-field>
+            @if (state) {
+              <span class="cdk-visually-hidden" aria-live="polite">
+                {{ 'labels.geo.scope' | translate: { state: state.name } }}
+                @if (municipalities && !searching) {
+                  {{ 'labels.geo.matches' | translate: { count: municipalities.matches } }}
+                }
+              </span>
+            }
+          </div>
+        }
+
+        <div class="step pair" [class.resolved]="city" [class.current]="municipality && !city">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'labels.geo.city' | translate }}</mat-label>
+            <mat-select
+              [value]="city?.id"
+              (selectionChange)="selectCity($event.value)"
+              [disabled]="!municipality || !cities.length"
+              [placeholder]="'labels.geo.chooseMunicipality' | translate"
+            >
+              @for (item of cities; track item.id) {
+                <mat-option [value]="item.id">{{ item.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          @if (mode === 'cascade') {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'labels.inputs.Postal Code' | translate }}</mat-label>
+              <mat-select
+                [value]="location.controls.postalCode.value"
+                (selectionChange)="selectPostalCode($event.value)"
+                [disabled]="!city?.postalCodes.length"
+                [placeholder]="'labels.geo.chooseCity' | translate"
+              >
+                @for (code of city?.postalCodes; track code) {
+                  <mat-option [value]="code">{{ code }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
+        </div>
+
+        <div
+          class="step"
+          [class.resolved]="settlementLabel"
+          [class.current]="city && location.controls.postalCode.value && !settlementLabel"
+        >
+          @if (pending) {
+            <p role="status" class="helper">{{ 'labels.geo.loading' | translate }}</p>
+          }
+          @if (locationFailed) {
+            <p role="status">{{ 'errors.address.lookupFailed' | translate }}</p>
+            <button mat-button type="button" (click)="retryLocation()">{{ 'labels.geo.retry' | translate }}</button>
+          }
+          @if (!city || !location.controls.postalCode.value || pending || locationFailed) {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'labels.geo.settlement' | translate }}</mat-label>
+              <input matInput disabled [placeholder]="'labels.geo.choosePostalCode' | translate" />
+            </mat-form-field>
+          } @else {
+            <p class="field-label">
+              {{ 'labels.geo.settlement' | translate }} ·
+              {{ 'labels.geo.settlements' | translate: { count: settlements.length } }}
+            </p>
+            @if (!settlements.length) {
+              <p role="status">{{ 'errors.address.noSettlements' | translate }}</p>
+            }
+            @if (longerSettlementList()) {
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'labels.geo.searchSettlement' | translate }}</mat-label>
+                <input matInput [formControl]="settlementSearch" [matAutocomplete]="settlementOptions" />
+                <mat-autocomplete
+                  #settlementOptions="matAutocomplete"
+                  [displayWith]="displaySettlement"
+                  (optionSelected)="selectSettlement($event.option.value)"
+                >
+                  @for (item of filteredSettlements; track item.id) {
+                    <mat-option [value]="item.id">{{ item.name }} · {{ item.type }}</mat-option>
+                  }
+                  <mat-option [value]="freeSettlement">{{ 'labels.geo.other' | translate }}</mat-option>
+                </mat-autocomplete>
+                @if (settlementLabel) {
+                  <mat-hint>{{ settlementLabel }}</mat-hint>
+                }
+              </mat-form-field>
+            } @else {
+              <mat-chip-listbox
+                [value]="settlementId"
+                (change)="selectSettlement($event.value)"
+                [attr.aria-label]="'labels.geo.settlement' | translate"
+              >
+                @for (item of settlements; track item.id) {
+                  <mat-chip-option [value]="item.id">{{ item.name }} · {{ item.type }}</mat-chip-option>
+                }
+                <mat-chip-option [value]="freeSettlement">{{ 'labels.geo.other' | translate }}</mat-chip-option>
+              </mat-chip-listbox>
+            }
+            @if (settlementId === freeSettlement) {
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'labels.geo.settlement' | translate }}</mat-label>
+                <input matInput required maxlength="80" formControlName="settlementName" />
+              </mat-form-field>
+            }
+          }
+        </div>
+      } @else {
+        <div class="pair">
+          @if (enabled('stateProvinceId')) {
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'labels.inputs.State / Province' | translate }}</mat-label>
+              <mat-select formControlName="stateProvinceId" [required]="mandatory('stateProvinceId')">
+                @for (item of legacyStates; track item.id) {
+                  <mat-option [value]="item.id">{{ item.name }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          }
+          @for (
+            field of [
+              { name: 'city', label: 'labels.inputs.City' },
+              { name: 'countyDistrict', label: 'labels.inputs.County / District' },
+              { name: 'townVillage', label: 'labels.inputs.Town / Village' },
+              { name: 'postalCode', label: 'labels.inputs.Postal Code' }
+            ];
+            track field.name
+          ) {
+            @if (enabled(field.name)) {
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ field.label | translate }}</mat-label>
+                <input matInput [formControlName]="field.name" [required]="mandatory(field.name)" />
+                @if (location.get(field.name)?.invalid) {
+                  <mat-error>{{ 'errors.address.invalidField' | translate }}</mat-error>
+                }
+              </mat-form-field>
+            }
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="address-street-title" [formGroup]="street">
+    <h3 id="address-street-title">
+      <span aria-hidden="true">3</span>{{ 'labels.addresses.streetAndNumber' | translate }}
+    </h3>
+    <div class="street-grid">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'labels.inputs.Street' | translate }}</mat-label>
+        <input matInput formControlName="street" required maxlength="100" autocomplete="address-line1" />
+        @if (street.controls.street.invalid) {
+          <mat-error>{{ 'errors.address.invalidField' | translate }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'labels.addresses.exterior' | translate }}</mat-label>
+        <input matInput formControlName="exteriorNumber" required maxlength="20" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'labels.addresses.interior' | translate }}</mat-label>
+        <input matInput formControlName="interiorNumber" maxlength="20" />
+      </mat-form-field>
+    </div>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ 'labels.addresses.references' | translate }}</mat-label>
+      <input
+        matInput
+        formControlName="references"
+        maxlength="250"
+        [placeholder]="'labels.addresses.referenceHelp' | translate"
+      />
+    </mat-form-field>
+    <div class="pair">
+      @for (
+        field of [
+          { name: 'addressLine1', label: 'labels.inputs.Address Line 1' },
+          { name: 'addressLine2', label: 'labels.inputs.Address Line 2' },
+          { name: 'addressLine3', label: 'labels.inputs.Address Line 3' },
+          { name: 'latitude', label: 'labels.inputs.Latitude' },
+          { name: 'longitude', label: 'labels.inputs.Longitude' }
+        ];
+        track field.name
+      ) {
+        @if (enabled(field.name) && (field.name !== 'addressLine1' || !catalogCountry)) {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ field.label | translate }}</mat-label>
+            <input matInput [formControlName]="field.name" [required]="mandatory(field.name)" />
+            @if (street.get(field.name)?.invalid) {
+              <mat-error>{{ 'errors.address.invalidField' | translate }}</mat-error>
+            }
+          </mat-form-field>
+        }
+      }
+    </div>
+    @if (
+      enabled('latitude') &&
+      enabled('longitude') &&
+      hasValidCoordinatePair(street.controls.latitude.value, street.controls.longitude.value)
+    ) {
+      <mifosx-address-location-map
+        [latitude]="street.controls.latitude.value"
+        [longitude]="street.controls.longitude.value"
+        [compact]="true"
+      />
+    }
+  </section>
+
+  @if (catalogCountry) {
+    <div class="preview">
+      <mat-icon aria-hidden="true">location_on</mat-icon>
+      <div>
+        <strong>{{ 'labels.addresses.preview' | translate }}</strong>
+        @if (completeLocation) {
+          <div>{{ previewStreet }}</div>
+          <div>
+            {{ settlementLabel }} · {{ 'labels.geo.postalShort' | translate }} {{ location.controls.postalCode.value }}
+          </div>
+          <div>{{ previewPlace }}</div>
+        } @else {
+          <p>{{ 'labels.addresses.previewHelp' | translate }}</p>
+        }
+      </div>
+    </div>
+  }
+
+  <div class="correspondence">
+    <mat-slide-toggle formControlName="correspondence" color="primary" aria-describedby="address-correspondence-detail">
+      {{ 'labels.addresses.correspondence' | translate }}
+    </mat-slide-toggle>
+    <p id="address-correspondence-detail">{{ 'labels.addresses.correspondenceHelp' | translate }}</p>
+    @if (replacingCorrespondence) {
+      <p>
+        {{
+          'labels.addresses.replaceCorrespondence'
+            | translate
+              : {
+                  type:
+                    (addressTypeKey(currentCorrespondence.addressTypeName ?? currentCorrespondence.addressType)
+                    | translate)
+                }
+        }}
+      </p>
+    }
+  </div>
+  @if (error) {
+    <p class="error" role="alert">{{ 'errors.address.' + error | translate }}</p>
+    @if (submitted || uncertain) {
+      <button mat-button type="button" (click)="refresh()" [disabled]="saving">
+        {{ 'labels.geo.retry' | translate }}
+      </button>
+    }
+  }
+</form>
+
+<footer class="drawer-footer">
+  <button mat-stroked-button type="button" (click)="requestClose()" [disabled]="saving">
+    {{ 'labels.buttons.Cancel' | translate }}
+  </button>
+  <button mat-flat-button color="primary" type="submit" form="customer-address-form" [disabled]="!canSave">
+    {{ 'labels.addresses.save' | translate }}
+  </button>
+</footer>

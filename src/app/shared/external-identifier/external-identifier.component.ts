@@ -38,10 +38,12 @@ export class ExternalIdentifierComponent implements OnInit {
   iconVisible = false;
   displayL = false;
   displayR = true;
-  emptyValue = false;
+
+  get emptyValue(): boolean {
+    return !this.externalId?.trim();
+  }
 
   ngOnInit(): void {
-    this.emptyValue = !this.externalId || this.externalId === '';
     this.displayL = this.display === 'left';
     this.displayR = this.display === 'right';
   }
