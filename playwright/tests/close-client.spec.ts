@@ -17,7 +17,7 @@ const ACTIVE_LOAN_TEST_DATE = '04 January 2024';
 const CLOSURE_REASON_NAME = 'E2E Close Client Reason';
 
 test.describe('Close Client Workflow', () => {
-  test('should close an active client from the client actions flow', async ({ page, fineractApi }) => {
+  test('should close an active client from the client actions flow @smoke', async ({ page, fineractApi }) => {
     await fineractApi.ensureClientClosureReason(CLOSURE_REASON_NAME);
     const officeId = await fineractApi.getFirstOfficeId();
 
@@ -174,7 +174,7 @@ test.describe('Close Client Workflow', () => {
     await expect(clientViewPage.closedDateValue()).toHaveCount(0);
   });
 
-  test('should reject closing a client with an active loan', async ({ page, fineractApi }) => {
+  test('should reject closing a client with an active loan @smoke', async ({ page, fineractApi }) => {
     const closureReason = await fineractApi.ensureClientClosureReason(CLOSURE_REASON_NAME);
     const officeId = await fineractApi.getFirstOfficeId();
     const uniqueSuffix = Date.now();
