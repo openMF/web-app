@@ -8080,7 +8080,7 @@
       "search": "Aprašymas arba nuoroda",
       "settlementsDeposits": "Atsiskaitymai ir indėliai",
       "status": "Būsena",
-      "teller": "Kasininkas",
+      "teller": "Kasa",
       "toDate": "Iki datos",
       "total": "Iš viso",
       "transactionType": "Operacijos tipas"
@@ -8145,6 +8145,10 @@
       "previewOnly": "Šios įrašų sumos yra peržiūra. „Savings Plugin“ atsakymas yra autoritetingas."
     },
     "errors": {
+      "businessDateRequired": "Darbo data yra privaloma.",
+      "tellerRequired": "Kasa yra privaloma.",
+      "cashierRequired": "Kasininkė yra privaloma.",
+      "currencyRequired": "Valiuta yra privaloma.",
       "cashiers": "Nepavyko įkelti kasų",
       "closing": "Uždaryti nepavyko",
       "context": "Nepavyko įkelti uždarymo konteksto",
@@ -8337,6 +8341,8 @@
     "invalidTeller": "Pasirinkite tinkamą kasininką.",
     "invalidCurrency": "Pasirinkite tinkamą valiutą.",
     "duplicate": "Ši nuoroda jau panaudota kitam keitimui.",
+    "exchangeToRequired": "Laukas „Keisti su“ yra privalomas.",
+    "currencyRequired": "Valiuta yra privaloma.",
     "conflict": "Atsargos pasikeitė. Atnaujinkite ir bandykite dar kartą."
   },
   "eod": {

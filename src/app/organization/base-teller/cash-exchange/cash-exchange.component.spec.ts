@@ -85,15 +85,18 @@ describe('CashExchangeComponent', () => {
       receipt: jest.fn(() => of(record))
     };
     dialog = { open: jest.fn(() => ({ afterClosed: () => closed })) };
-    await TestBed.configureTestingModule({ imports: [
+    await TestBed.configureTestingModule({
+      imports: [
         CashExchangeComponent,
         TranslateModule.forRoot()
-      ], providers: [
+      ],
+      providers: [
         provideNoopAnimations(),
         { provide: CashExchangeService, useValue: service },
         { provide: MatDialog, useValue: dialog },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } }
-      ] }).compileComponents();
+      ]
+    }).compileComponents();
     fixture = TestBed.createComponent(CashExchangeComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -318,5 +321,30 @@ describe('CashExchangeComponent', () => {
     expect(component.inventory).toBeUndefined();
     expect(component.canFinish).toBe(false);
     expect(component.error).toBe('cashExchange.unavailable');
+  });
+  it('marks only missing selector controls touched on explicit refresh without affecting automatic loads', () => {
+    component.form.controls.cashierId.setValue(7);
+    expect(component.form.controls.cashierId.touched).toBe(false);
+    expect(component.form.controls.currencyCode.touched).toBe(false);
+    expect(service.denominations).not.toHaveBeenCalled();
+
+    component.refreshInventory();
+
+    expect(component.form.controls.cashierId.touched).toBe(false);
+    expect(component.form.controls.currencyCode.touched).toBe(true);
+    expect(component.form.controls.currencyCode.hasError('required')).toBe(true);
+    expect(component.canFinish).toBe(false);
+    expect(service.denominations).not.toHaveBeenCalled();
+
+    component.form.controls.cashierId.reset();
+    component.form.controls.cashierId.markAsUntouched();
+    component.form.controls.currencyCode.markAsUntouched();
+
+    component.refreshInventory();
+
+    expect(component.form.controls.cashierId.touched).toBe(true);
+    expect(component.form.controls.currencyCode.touched).toBe(true);
+    expect(component.canFinish).toBe(false);
+    expect(service.denominations).not.toHaveBeenCalled();
   });
 });

@@ -8080,7 +8080,7 @@
       "search": "Apraksts vai atsauce",
       "settlementsDeposits": "Norēķini un noguldījumi",
       "status": "Statuss",
-      "teller": "Kasieris",
+      "teller": "Kase",
       "toDate": "Līdz datumam",
       "total": "Kopā",
       "transactionType": "Darījuma veids"
@@ -8145,6 +8145,10 @@
       "previewOnly": "Šīs ierakstu kopsummas ir priekšskatījums. Savings Plugin atbilde ir autoritatīva."
     },
     "errors": {
+      "businessDateRequired": "Darba datums ir obligāts.",
+      "tellerRequired": "Kase ir obligāta.",
+      "cashierRequired": "Kasieris ir obligāts.",
+      "currencyRequired": "Valūta ir obligāta.",
       "cashiers": "Kasieri nevarēja ielādēt",
       "closing": "Slēgšanu nevarēja pabeigt",
       "context": "Aizveramo kontekstu nevarēja ielādēt",
@@ -8337,6 +8341,8 @@
     "invalidTeller": "Izvēlieties derīgu kasieri.",
     "invalidCurrency": "Izvēlieties derīgu valūtu.",
     "duplicate": "Šī atsauce jau izmantota citai maiņai.",
+    "exchangeToRequired": "Lauks „Mainīt ar“ ir obligāts.",
+    "currencyRequired": "Valūta ir obligāta.",
     "conflict": "Krājumi ir mainījušies. Atjauniniet un mēģiniet vēlreiz."
   },
   "eod": {

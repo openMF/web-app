@@ -8145,6 +8145,10 @@
       "previewOnly": "Ces totaux d’entrées sont un aperçu. La réponse du Savings Plugin fait autorité."
     },
     "errors": {
+      "businessDateRequired": "La date d'affaires est requise.",
+      "tellerRequired": "Le caissier est requis.",
+      "cashierRequired": "La caissière est requise.",
+      "currencyRequired": "La devise est requise.",
       "cashiers": "Les caissiers n'ont pas pu être chargés",
       "closing": "La clôture n'a pas pu être complétée",
       "context": "Le contexte de fermeture n'a pas pu être chargé",
@@ -8337,6 +8341,8 @@
     "invalidTeller": "Sélectionnez un caissier valide.",
     "invalidCurrency": "Sélectionnez une devise valide.",
     "duplicate": "Cette référence a déjà été utilisée pour un autre échange.",
+    "exchangeToRequired": "Le champ Échanger avec est requis.",
+    "currencyRequired": "La devise est requise.",
     "conflict": "Le stock a changé. Actualisez et réessayez."
   },
   "eod": {

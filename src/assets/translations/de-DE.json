@@ -8147,6 +8147,10 @@
       "previewOnly": "Bei diesen Eintragssummen handelt es sich um eine Vorschau. Die Antwort des Savings Plugin ist maßgeblich."
     },
     "errors": {
+      "businessDateRequired": "Das Geschäftsdatum ist erforderlich.",
+      "tellerRequired": "Der Kassierer ist erforderlich.",
+      "cashierRequired": "Der Kassierer ist erforderlich.",
+      "currencyRequired": "Die Währung ist erforderlich.",
       "cashiers": "Kassen konnten nicht geladen werden",
       "closing": "Der Abschluss konnte nicht abgeschlossen werden",
       "context": "Der Schließkontext konnte nicht geladen werden",
@@ -8339,6 +8343,8 @@
     "invalidTeller": "Wählen Sie einen gültigen Kassierer.",
     "invalidCurrency": "Wählen Sie eine gültige Währung.",
     "duplicate": "Diese Referenz wurde bereits für einen anderen Wechsel verwendet.",
+    "exchangeToRequired": "Das Feld „Wechseln mit“ ist erforderlich.",
+    "currencyRequired": "Die Währung ist erforderlich.",
     "conflict": "Der Bestand hat sich geändert. Aktualisieren und erneut versuchen."
   },
   "eod": {

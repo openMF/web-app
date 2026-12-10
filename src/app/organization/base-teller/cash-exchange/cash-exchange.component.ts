@@ -123,6 +123,15 @@ export class CashExchangeComponent implements OnInit {
       });
   }
 
+  refreshInventory(): void {
+    if (this.busy || this.pendingRequest) return;
+    const { cashierId, currencyCode } = this.form.controls;
+    if (cashierId.invalid) cashierId.markAsTouched();
+    if (currencyCode.invalid) currencyCode.markAsTouched();
+    if (cashierId.invalid || currencyCode.invalid) return;
+    this.loadInventory();
+  }
+
   loadInventory(): void {
     if (this.busy || this.pendingRequest) return;
     this.inventorySubscription?.unsubscribe();

@@ -8147,6 +8147,10 @@
       "previewOnly": "Tyto součty vstupů jsou náhledem. Směrodatná je odpověď Savings Plugin."
     },
     "errors": {
+      "businessDateRequired": "Obchodní datum je povinné.",
+      "tellerRequired": "Pokladník je povinný.",
+      "cashierRequired": "Pokladní je povinná.",
+      "currencyRequired": "Měna je povinná.",
       "cashiers": "Pokladny se nepodařilo načíst",
       "closing": "Uzavření nebylo možné dokončit",
       "context": "Závěrečný kontext se nepodařilo načíst",
@@ -8339,6 +8343,8 @@
     "invalidTeller": "Vyberte platného pokladního.",
     "invalidCurrency": "Vyberte platnou měnu.",
     "duplicate": "Tato reference již byla použita pro jinou výměnu.",
+    "exchangeToRequired": "Pole Vyměnit s je povinné.",
+    "currencyRequired": "Měna je povinná.",
     "conflict": "Zásoby se změnily. Obnovte je a zkuste to znovu."
   },
   "eod": {
