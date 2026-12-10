@@ -377,7 +377,7 @@
         >
           {{ 'labels.inputs.Account Details' | translate }}
         </a>
-        @if (loanProductService.isLoanProduct && anpaAccess.canRead) {
+        @if (npaAccountingEnabled && loanProductService.isLoanProduct && anpaAccess.canRead) {
           <a
             mat-tab-link
             *mifosxHasPermission="'READ_ANPA_ACCOUNTING'"

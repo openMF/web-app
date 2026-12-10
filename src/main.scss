@@ -1039,3 +1039,13 @@ mat-card {
     }
   }
 }
+
+.customer-address-drawer {
+  --mat-dialog-container-shape: 0;
+  --mdc-dialog-container-shape: 0;
+}
+
+.address-municipality-options .mat-mdc-option .mdc-list-item__primary-text {
+  flex: 1;
+  min-inline-size: 0;
+}

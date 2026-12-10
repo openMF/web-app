@@ -170,6 +170,8 @@ export const environment = {
   enableClientAddressLocation:
     loadedEnv.enableClientAddressLocation === 'true' || loadedEnv.enableClientAddressLocation === true || false,
 
+  enableNpaAccounting: loadedEnv.enableNpaAccounting === 'true' || loadedEnv.enableNpaAccounting === true,
+
   minPasswordLength: resolvedMinPasswordLength,
   passwordRegex:
     loadedEnv.passwordRegex ||

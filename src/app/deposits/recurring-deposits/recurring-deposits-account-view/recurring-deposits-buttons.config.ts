@@ -123,7 +123,8 @@ export class RecurringDepositsButtonsConfiguration {
           {
             name: 'Add Charge',
             icon: 'plus',
-            taskPermissionName: 'POSTINTEREST_RECURRINGDEPOSITACCOUNT'
+            // the charge is saved through the savings charges endpoint
+            taskPermissionName: 'CREATE_SAVINGSACCOUNTCHARGE'
           }
         ];
         break;
