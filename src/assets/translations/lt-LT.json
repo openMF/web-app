@@ -3840,6 +3840,7 @@
       "Is Cash Payment": "Yra atsiskaitymas grynaisiais",
       "Is Dependent": "Yra Priklausomas",
       "Is Dependent?": "Yra Priklausomas",
+      "Differential rate needs a base lending rate": "Diferencinei palūkanų normai reikalinga aktyvi bazinė skolinimo norma, o bazinė skolinimo norma negali būti diferencinė",
       "Is Differential": "Yra diferencinis",
       "Is Equal Amortization": "Ar lygi amortizacija",
       "Is Floating Rate": "Ar kintama norma",

@@ -3841,6 +3841,7 @@
       "Is Cash Payment": "Je platba v hotovosti",
       "Is Dependent": "Je závislý",
       "Is Dependent?": "Je závislý",
+      "Differential rate needs a base lending rate": "Diferenciální sazba vyžaduje aktivní základní úvěrovou sazbu a základní úvěrová sazba nemůže být diferenciální",
       "Is Differential": "Je Diferenciální",
       "Is Equal Amortization": "Je Rovná amortizace",
       "Is Floating Rate": "Je pohyblivá sazba",

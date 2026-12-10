@@ -86,12 +86,17 @@ export class FloatingRatePeriodDialogComponent implements OnInit {
         { value: this.data?.isDifferentialToBaseLendingRate ?? false, disabled: rowDisabled }
       ]
     });
+    // An already ticked box stays enabled so that it can be unticked.
+    const differential = this.floatingRatePeriodForm.controls.isDifferentialToBaseLendingRate;
+    if (!this.data?.canBeDifferential && !differential.value) {
+      differential.disable();
+    }
   }
 
   /**
    * Closes the dialog and returns value of the form.
    */
   submit() {
-    this.dialogRef.close(this.floatingRatePeriodForm.value);
+    this.dialogRef.close(this.floatingRatePeriodForm.getRawValue());
   }
 }
