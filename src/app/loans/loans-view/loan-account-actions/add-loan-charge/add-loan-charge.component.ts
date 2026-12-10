@@ -25,6 +25,8 @@ import { Dates } from 'app/core/utils/dates';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.component';
 import { isDownPaymentCharge } from 'app/products/charges/models/charge.model';
+import { PositiveNumberDirective } from 'app/directives/positive-number.directive';
+import { greaterThanZeroValidator } from 'app/shared/validators/working-capital-pricing.validator';
 
 /**
  * Create Add Loan Charge component.
@@ -34,7 +36,8 @@ import { isDownPaymentCharge } from 'app/products/charges/models/charge.model';
   templateUrl: './add-loan-charge.component.html',
   styleUrls: ['./add-loan-charge.component.scss'],
   imports: [
-    ...STANDALONE_SHARED_IMPORTS
+    ...STANDALONE_SHARED_IMPORTS,
+    PositiveNumberDirective
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -167,7 +170,10 @@ export class AddLoanChargeComponent extends LoanAccountActionsBaseComponent impl
       ],
       amount: [
         '',
-        Validators.required
+        [
+          Validators.required,
+          greaterThanZeroValidator()
+        ]
       ],
       chargeCalculation: [{ value: '', disabled: true }],
       chargeTime: [{ value: '', disabled: true }]
