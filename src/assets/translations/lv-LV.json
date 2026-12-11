@@ -2892,6 +2892,7 @@
       "identifier id": "identifikatora id",
       "savings-transaction-datatable-tab works": "ietaupījums-transaction-datatable-tab darbojas",
       "successfully select option": "veiksmīgi. Lūdzu, atlasiet kādu no tālāk norādītajām opcijām, lai turpinātu.",
+      "Sent for approval select option": "{{stepName}} ir nosūtīts apstiprināšanai. Lūdzu, atlasiet kādu no tālāk norādītajām opcijām, lai turpinātu.",
       "undo_account_transfer": "Atcelt konta pārskaitījumu",
       "System": "Sistēma",
       "Total Clients": "Kopā klienti",
@@ -6701,7 +6702,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "Katra saīsne izmanto Ctrl+Alt (Control+Option operētājsistēmā macOS), lai izvairītos no konfliktiem ar pārlūkprogrammas darbībām.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "Formas laukos un rediģējamos ievades laukos ir aktīvi tikai Saglabāt/Iesniegt (Ctrl+Alt+S) un Atcelt (Ctrl+Alt+X).",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Operētājsistēmās Windows un Linux AltGr taustiņu kombinācijas formas laukos neaktivizē saīsnes.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Palaist ziņojumu izmanto P un Izlogoties izmanto O, lai izvairītos no konfliktiem ar darbvirsmas sistēmas saīsnēm."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Palaist ziņojumu izmanto P un Izlogoties izmanto O, lai izvairītos no konfliktiem ar darbvirsmas sistēmas saīsnēm.",
+      "Request sent for approval": "Pieprasījums Nr. {{commandId}} nosūtīts apstiprināšanai. Tas stāsies spēkā, kad pārbaudītājs to apstiprinās pārbaudītāja iesūtnē.",
+      "Sent for approval": "Pieprasījums nosūtīts apstiprināšanai. Tas stāsies spēkā, kad pārbaudītājs to apstiprinās pārbaudītāja iesūtnē."
     },
     "permissions": {
       "actions": {

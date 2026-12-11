@@ -36,6 +36,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { ClientPreviewStepComponent } from '../client-stepper/client-preview-step/client-preview-step.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { Datatables } from 'app/core/utils/datatables';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Create Client Component.
@@ -60,6 +61,7 @@ import { Datatables } from 'app/core/utils/datatables';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateClientComponent {
+  private pendingApproval = inject(PendingApprovalService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private clientsService = inject(ClientsService);
@@ -205,6 +207,9 @@ export class CreateClientComponent {
     this.clientsService.createClient(clientData, this.submitIdempotencyKey).subscribe({
       next: (response: any) => {
         this.submitIdempotencyKey = undefined;
+        if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+          return;
+        }
         this.router.navigate(
           [
             '../',

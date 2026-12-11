@@ -2916,6 +2916,7 @@
       "identifier id": "identifier id",
       "savings-transaction-datatable-tab works": "savings-transaction-datatable-tab works",
       "successfully select option": "successfully. Please select from the options below to proceed further.",
+      "Sent for approval select option": "Your {{stepName}} was sent for approval. Please select from the options below to proceed further.",
       "undo_account_transfer": "Undo Account Transfer",
       "System": "System",
       "Total Clients": "Total Clients",
@@ -6702,7 +6703,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.",
+      "Request sent for approval": "Request #{{commandId}} was sent for approval. It takes effect once a checker approves it in the Checker Inbox.",
+      "Sent for approval": "The request was sent for approval. It takes effect once a checker approves it in the Checker Inbox."
     },
     "permissions": {
       "actions": {

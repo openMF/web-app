@@ -49,6 +49,7 @@ import { StepperButtonsComponent } from '../../../shared/steppers/stepper-button
 import { LoanProductPreviewStepComponent } from '../loan-product-stepper/loan-product-preview-step/loan-product-preview-step.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProductBaseComponent } from '../common/loan-product-base.component';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 @Component({
   selector: 'mifosx-create-loan-product-classic',
@@ -76,6 +77,7 @@ import { LoanProductBaseComponent } from '../common/loan-product-base.component'
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateLoanProductClassicComponent extends LoanProductBaseComponent implements OnInit, AfterViewInit {
+  private pendingApproval = inject(PendingApprovalService);
   private route = inject(ActivatedRoute);
   private productsService = inject(ProductsService);
   private loanProducts = inject(LoanProducts);
@@ -374,6 +376,13 @@ export class CreateLoanProductClassicComponent extends LoanProductBaseComponent 
     this.productsService
       .createLoanProduct(this.loanProductService.loanProductPath, loanProduct)
       .subscribe((response: any) => {
+        if (
+          this.pendingApproval.handle(response, ['/products/loan-products'], {
+            queryParams: { productType: this.loanProductService.productType.value }
+          })
+        ) {
+          return;
+        }
         this.router.navigate(
           [
             '/',
@@ -396,6 +405,13 @@ export class CreateLoanProductClassicComponent extends LoanProductBaseComponent 
     this.productsService
       .createLoanProduct(this.loanProductService.loanProductPath, loanProduct)
       .subscribe((response: any) => {
+        if (
+          this.pendingApproval.handle(response, ['/products/loan-products'], {
+            queryParams: { productType: this.loanProductService.productType.value }
+          })
+        ) {
+          return;
+        }
         // WC and term products have independent id sequences, so the id alone is ambiguous: without
         // `productType` the view resolver defaults to the term loan product with the same id.
         this.router.navigate(

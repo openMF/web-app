@@ -44,6 +44,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Create Floating Rate Component.
@@ -79,6 +80,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateFloatingRateComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private router = inject(Router);
   private formBuilder = inject(UntypedFormBuilder);
   private productsService = inject(ProductsService);
@@ -234,6 +236,9 @@ export class CreateFloatingRateComponent implements OnInit {
   submit() {
     this.floatingRateForm.value.ratePeriods = this.floatingRatePeriodsData;
     this.productsService.createFloatingRate(this.floatingRateForm.value).subscribe((response: any) => {
+      if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+        return;
+      }
       this.router.navigate(
         [
           '../',

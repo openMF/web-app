@@ -2894,6 +2894,7 @@
       "identifier id": "Identifikator-ID",
       "savings-transaction-datatable-tab works": "saving-transaction-datatable-tab funktioniert",
       "successfully select option": "erfolgreich. Bitte wählen Sie eine der folgenden Optionen aus, um fortzufahren.",
+      "Sent for approval select option": "{{stepName}} wurde zur Genehmigung gesendet. Bitte wählen Sie eine der folgenden Optionen aus, um fortzufahren.",
       "undo_account_transfer": "Kontotransfer rückgängig machen",
       "System": "System",
       "Total Clients": "Kunden insgesamt",
@@ -6703,7 +6704,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "Jedes Tastaturkürzel verwendet Strg+Alt (Control+Option unter macOS), um Konflikte mit Browseraktionen zu vermeiden.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "In Formularfeldern und bearbeitbaren Eingaben sind nur Speichern/Absenden (Strg+Alt+S) und Abbrechen (Strg+Alt+X) aktiv.",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Unter Windows und Linux lösen AltGr-Tastenkombinationen in Formularfeldern keine Tastaturkürzel aus.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Bericht ausführen verwendet P und Abmelden verwendet O, um Konflikte mit Desktop-Systemkürzeln zu vermeiden."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Bericht ausführen verwendet P und Abmelden verwendet O, um Konflikte mit Desktop-Systemkürzeln zu vermeiden.",
+      "Request sent for approval": "Anfrage #{{commandId}} wurde zur Genehmigung gesendet. Sie wird wirksam, sobald ein Prüfer sie im Prüfer-Posteingang genehmigt.",
+      "Sent for approval": "Die Anfrage wurde zur Genehmigung gesendet. Sie wird wirksam, sobald ein Prüfer sie im Prüfer-Posteingang genehmigt."
     },
     "permissions": {
       "actions": {

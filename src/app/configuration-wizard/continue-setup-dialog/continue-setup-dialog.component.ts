@@ -43,6 +43,9 @@ export class ContinueSetupDialogComponent {
   /* Current Step Name*/
   stepName: number;
 
+  /* Whether the step's record is waiting for a checker instead of created */
+  pendingApproval: boolean;
+
   /**
    * @param {MatDialogRef<ContinueSetupDialogComponent>} dialogRef MatDialogRef<ContinueSetupDialogComponent>.
    */
@@ -50,5 +53,6 @@ export class ContinueSetupDialogComponent {
     const data = this.data;
 
     this.stepName = data.stepName;
+    this.pendingApproval = !!data.pendingApproval;
   }
 }

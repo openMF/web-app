@@ -2892,6 +2892,7 @@
       "identifier id": "identificación del identificador",
       "savings-transaction-datatable-tab works": "La pestaña de tabla de datos de transacciones de ahorro funciona",
       "successfully select option": "exitosamente. Seleccione una de las opciones siguientes para continuar.",
+      "Sent for approval select option": "Su {{stepName}} fue enviado para aprobación. Seleccione una de las opciones siguientes para continuar.",
       "undo_account_transfer": "Revertir transferencia de cuenta",
       "System": "Sistema",
       "Total Clients": "Clientes Totales",
@@ -6701,7 +6702,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "Cada atajo utiliza Ctrl+Alt (Control+Opción en macOS) para evitar conflictos con las acciones del navegador.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "En los campos de formulario y entradas editables, solo Guardar/Enviar (Ctrl+Alt+S) y Cancelar (Ctrl+Alt+X) están activos.",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "En Windows y Linux, las combinaciones de teclas AltGr en campos de formulario no activan atajos.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Ejecutar reporte usa P y Cerrar sesión usa O para evitar conflictos con los atajos del sistema de escritorio."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Ejecutar reporte usa P y Cerrar sesión usa O para evitar conflictos con los atajos del sistema de escritorio.",
+      "Request sent for approval": "La solicitud #{{commandId}} fue enviada para aprobación. Se aplicará cuando un verificador la apruebe en la bandeja del verificador.",
+      "Sent for approval": "La solicitud fue enviada para aprobación. Se aplicará cuando un verificador la apruebe en la bandeja del verificador."
     },
     "permissions": {
       "actions": {

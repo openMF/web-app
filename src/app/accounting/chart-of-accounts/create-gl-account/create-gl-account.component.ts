@@ -33,6 +33,7 @@ import { GlAccountSelectorComponent } from '../../../shared/accounting/gl-accoun
 import { MatCheckbox } from '@angular/material/checkbox';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Create gl account component.
@@ -50,6 +51,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateGlAccountComponent implements OnInit, AfterViewInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(UntypedFormBuilder);
   private accountingService = inject(AccountingService);
   private route = inject(ActivatedRoute);
@@ -187,6 +189,15 @@ export class CreateGlAccountComponent implements OnInit, AfterViewInit {
         this.configurationWizardService.showChartofAccounts = false;
         this.openDialog();
       } else {
+        // In the setup wizard, offer the next setup steps instead of leaving the guided flow.
+        // Otherwise return to the chart of accounts: gl-accounts has no list of its own.
+        const inWizard = this.configurationWizardService.showChartofAccountsForm;
+        if (this.pendingApproval.handle(response, inWizard ? undefined : ['../../'], { relativeTo: this.route })) {
+          if (inWizard) {
+            this.openDialog(true);
+          }
+          return;
+        }
         this.router.navigate(
           [
             '../view',
@@ -245,17 +256,20 @@ export class CreateGlAccountComponent implements OnInit, AfterViewInit {
 
   /**
    * Opens dialog if the user wants to create more accounts.
+   * @param pendingApproval Whether the account is waiting for a checker instead of created.
    */
-  openDialog() {
+  openDialog(pendingApproval = false) {
     const continueSetupDialogRef = this.dialog.open(ContinueSetupDialogComponent, {
       data: {
-        stepName: 'GL account'
+        stepName: 'GL account',
+        pendingApproval
       }
     });
     continueSetupDialogRef.afterClosed().subscribe((response: { step: number }) => {
       if (response.step === 1) {
         this.configurationWizardService.showChartofAccountsForm = false;
-        this.router.navigate(['../'], { relativeTo: this.route });
+        // gl-accounts has no list of its own; the chart of accounts is two levels up.
+        this.router.navigate(['../../'], { relativeTo: this.route });
       } else if (response.step === 2) {
         this.configurationWizardService.showChartofAccountsForm = true;
         this.router.routeReuseStrategy.shouldReuseRoute = () => false;
