@@ -187,7 +187,7 @@ export class CreateGlAccountComponent implements OnInit, AfterViewInit {
     this.accountingService.createGlAccount(this.glAccountForm.value).subscribe((response: any) => {
       if (this.configurationWizardService.showChartofAccounts) {
         this.configurationWizardService.showChartofAccounts = false;
-        this.openDialog();
+        this.openDialog(this.pendingApproval.handle(response));
       } else {
         // In the setup wizard, offer the next setup steps instead of leaving the guided flow.
         // Otherwise return to the chart of accounts: gl-accounts has no list of its own.
