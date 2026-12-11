@@ -7,8 +7,9 @@
  */
 
 import { test, expect } from '../fixtures/test-fixtures';
-import { createActiveTestClient } from './client.factory';
+import { createActiveTestClient, DEFAULT_ACCOUNT_OPENING_DATE } from './client.factory';
 import { createTestSavingsAccount, createApprovedSavingsAccount, createActiveSavingsAccount } from './savings.factory';
+import { FineractApiClient } from '../fixtures/fineract-api';
 
 // Live-backend specs — `integration` Playwright project. No browser.
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -81,5 +82,39 @@ test.describe('createActiveSavingsAccount() against live Fineract', () => {
     // still pass if this deleter were missing or had succeeded.
     const summary = await cleanupGuard.flush();
     expect(summary.failed.some((entry) => entry.label === `savings:${account.resourceId}`)).toBe(true);
+  });
+});
+
+test.describe('createActiveSavingsAccount() with accounting against live Fineract', () => {
+  test('a deposit writes journal entries the test can read', async ({ apiSetup, cleanupGuard }) => {
+    const client = await createActiveTestClient(apiSetup, cleanupGuard);
+    const account = await createActiveSavingsAccount(apiSetup, cleanupGuard, client.resourceId, {
+      withAccounting: true
+    });
+
+    await apiSetup.api.createSavingsTransaction(account.resourceId, 'deposit', DEFAULT_ACCOUNT_OPENING_DATE, 500);
+
+    const entries = await apiSetup.api.getJournalEntries({ savingsId: account.resourceId });
+    const debits = entries.filter((entry) => entry.entryType?.value === 'DEBIT');
+    const credits = entries.filter((entry) => entry.entryType?.value === 'CREDIT');
+
+    // Cash accounting: the deposit comes into cash and raises what the
+    // institution owes its savers. One debit, one credit.
+    const gl = FineractApiClient.E2E_GL_ACCOUNTS;
+    expect(debits.map((entry) => entry.glAccountCode)).toEqual([gl.cash.glCode]);
+    expect(credits.map((entry) => entry.glAccountCode)).toEqual([gl.savingsControl.glCode]);
+    expect(debits[0].amount).toBe(500);
+    expect(credits[0].amount).toBe(500);
+    expect(debits[0].transactionId).toMatch(/^S\d+$/);
+    expect(credits[0].transactionId).toBe(debits[0].transactionId);
+  });
+
+  test('the minimal product still writes no journal entries', async ({ apiSetup, cleanupGuard }) => {
+    const client = await createActiveTestClient(apiSetup, cleanupGuard);
+    const account = await createActiveSavingsAccount(apiSetup, cleanupGuard, client.resourceId);
+
+    await apiSetup.api.createSavingsTransaction(account.resourceId, 'deposit', DEFAULT_ACCOUNT_OPENING_DATE, 500);
+
+    expect(await apiSetup.api.getJournalEntries({ savingsId: account.resourceId })).toEqual([]);
   });
 });

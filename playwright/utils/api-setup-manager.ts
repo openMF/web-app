@@ -214,6 +214,28 @@ export class ApiSetupManager {
   }
 
   /**
+   * Returns (and caches) the shared loan product with cash-based
+   * accounting, creating it and its GL accounts on first use. Loans of
+   * this product write journal entries.
+   *
+   * @returns The existing or created loan product
+   */
+  ensureAccountingLoanProduct(): Promise<any> {
+    return this.dedupe('loanProduct:accounting', () => this.api.ensureAccountingLoanProduct());
+  }
+
+  /**
+   * Returns (and caches) the shared savings product with cash-based
+   * accounting. Savings counterpart of
+   * {@link ensureAccountingLoanProduct}.
+   *
+   * @returns The existing or created savings product
+   */
+  ensureAccountingSavingsProduct(): Promise<any> {
+    return this.dedupe('savingsProduct:accounting', () => this.api.ensureAccountingSavingsProduct());
+  }
+
+  /**
    * Returns (and caches) the savings product creation template.
    *
    * The template is tenant-global and carries the enum option lists
