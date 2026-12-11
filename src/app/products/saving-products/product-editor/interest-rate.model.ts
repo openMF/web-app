@@ -172,10 +172,10 @@ function plainDecimal(token: string): string {
   return match[1] + result.replace(/^0+(?=\d)/, '');
 }
 /** Serialize only recognized decimal fields as plain numeric literals, never via Number. */
-export function serializeExactJson(value: unknown): string {
+export function serializeExactJson(value: unknown, additionalFields: readonly string[] = []): string {
   const encode = (item: unknown, key = ''): string => {
     if (item == null) return 'null';
-    if (decimalFields.has(key)) {
+    if (decimalFields.has(key) || additionalFields.includes(key)) {
       if (!decimal(item, 12, true)) throw new Error('Invalid decimal: ' + key);
       return item.replace(/^(-?)0+(?=\d)/, '$1');
     }
