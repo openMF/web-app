@@ -29,6 +29,7 @@ import { MatStepper, MatStepperIcon, MatStep, MatStepLabel } from '@angular/mate
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { SavingProductPreviewStepComponent } from '../saving-product-stepper/saving-product-preview-step/saving-product-preview-step.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 @Component({
   selector: 'mifosx-core-edit-saving-product',
@@ -52,6 +53,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CoreEditSavingProductComponent {
+  private pendingApproval = inject(PendingApprovalService);
   private route = inject(ActivatedRoute);
   private productsService = inject(ProductsService);
   private router = inject(Router);
@@ -165,6 +167,9 @@ export class CoreEditSavingProductComponent {
       .updateSavingProduct(this.savingProductAndTemplate.id, savingProduct)
       .subscribe((response: any) => {
         this.markSaved();
+        if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+          return;
+        }
         this.router.navigate(
           [
             '../../',

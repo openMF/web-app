@@ -2891,6 +2891,7 @@
       "identifier id": "kitambulisho",
       "savings-transaction-datatable-tab works": "Savings-transaction-datatable-tab inafanya kazi",
       "successfully select option": "kwa mafanikio. Tafadhali chagua kutoka kwa chaguo zilizo hapa chini ili kuendelea zaidi.",
+      "Sent for approval select option": "{{stepName}} yako imetumwa kwa idhini. Tafadhali chagua kutoka kwa chaguo zilizo hapa chini ili kuendelea zaidi.",
       "undo_account_transfer": "Futa uhamisho wa akaunti",
       "System": "Mfumo",
       "Total Clients": "Jumla ya Wateja",
@@ -3839,6 +3840,7 @@
       "Is Cash Payment": "Ni Malipo ya Fedha",
       "Is Dependent": "Inategemea",
       "Is Dependent?": "Inategemea",
+      "Differential rate needs a base lending rate": "Kiwango tofauti kinahitaji kiwango hai cha msingi cha mkopo, na kiwango cha msingi cha mkopo hakiwezi kuwa tofauti",
       "Is Differential": "Ni Tofauti",
       "Is Equal Amortization": "Ni Usawa wa Mapato",
       "Is Floating Rate": "Ni Kiwango cha Kuelea",
@@ -5775,6 +5777,7 @@
       "Edit Group": "Badilisha Kikundi",
       "Edit Holidays": "Hariri Likizo",
       "Edit Hook": "Hariri Hook",
+      "Edit Loan Originator": "Hariri Mwanzilishi wa Mkopo",
       "Edit Loan Product": "Hariri Bidhaa ya Mkopo",
       "Edit Near Breach": "Hariri Karibu Uvunjaji",
       "Edit Notification Configuration": "Badilisha Usanidi wa Arifa",
@@ -6236,6 +6239,8 @@
       "View Group": "Tazama Kikundi",
       "View Holidays": "Tazama Likizo",
       "View Hook": "Tazama ndoano",
+      "View": "Angalia",
+      "View Loan Originator": "Angalia Mwanzilishi wa Mkopo",
       "View Loan Product": "Tazama Bidhaa ya Mkopo",
       "View Near Breach": "Tazama Karibu Uvunjaji",
       "View Notification Configuration": "Tazama Usanidi wa Arifa",
@@ -6701,7 +6706,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "Kila mkato unatumia Ctrl+Alt (Control+Option kwenye macOS) ili kuepuka migongano na vitendo vya kivinjari.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "Kwenye sehemu za fomu na maandishi yanayoweza kuhaririwa, Hifadhi/Wasilisha (Ctrl+Alt+S) na Ghairi (Ctrl+Alt+X) pekee ndizo zinazofanya kazi.",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Kwenye Windows na Linux, mikusanyiko ya vitufe vya AltGr kwenye sehemu za fomu haianzishi mikato.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Endesha Ripoti inatumia P na Ondoka inatumia O ili kuepuka migongano na mikato ya mfumo wa kompyuta ya mezani."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Endesha Ripoti inatumia P na Ondoka inatumia O ili kuepuka migongano na mikato ya mfumo wa kompyuta ya mezani.",
+      "Request sent for approval": "Ombi #{{commandId}} limetumwa kwa idhini. Litaanza kutumika mkaguzi atakapoliidhinisha kwenye kisanduku cha mkaguzi.",
+      "Sent for approval": "Ombi limetumwa kwa idhini. Litaanza kutumika mkaguzi atakapoliidhinisha kwenye kisanduku cha mkaguzi."
     },
     "permissions": {
       "actions": {
@@ -8074,7 +8081,7 @@
       "search": "Maelezo au kumbukumbu",
       "settlementsDeposits": "Makazi na Amana",
       "status": "Hali",
-      "teller": "Mtangazaji",
+      "teller": "Mhudumu wa benki",
       "toDate": "Mpaka leo",
       "total": "Jumla",
       "transactionType": "Aina ya Muamala"
@@ -8139,6 +8146,10 @@
       "previewOnly": "Jumla hizi za ingizo ni onyesho la kukagua. Jibu la Programu-jalizi ya Akiba ni halali."
     },
     "errors": {
+      "businessDateRequired": "Tarehe ya Biashara inahitajika.",
+      "tellerRequired": "Mhudumu wa benki anahitajika.",
+      "cashierRequired": "Keshia anahitajika.",
+      "currencyRequired": "Sarafu inahitajika.",
       "cashiers": "Keshia hazikuweza kupakiwa",
       "closing": "Kufunga hakuweza kukamilika",
       "context": "Muktadha wa kufunga haukuweza kupakiwa",
@@ -8331,6 +8342,8 @@
     "invalidTeller": "Chagua mhudumu halali.",
     "invalidCurrency": "Chagua sarafu halali.",
     "duplicate": "Rejeleo hili tayari limetumika kwa ubadilishaji mwingine.",
+    "exchangeToRequired": "Sehemu ya Badilishana na inahitajika.",
+    "currencyRequired": "Sarafu inahitajika.",
     "conflict": "Akiba imebadilika. Sasisha na ujaribu tena."
   },
   "eod": {

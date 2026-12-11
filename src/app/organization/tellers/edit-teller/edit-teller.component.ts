@@ -18,6 +18,7 @@ import { OrganizationService } from '../../organization.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Create teller component.
@@ -33,6 +34,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EditTellerComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(FormBuilder);
   private organizationService = inject(OrganizationService);
   private settingsService = inject(SettingsService);
@@ -142,6 +144,9 @@ export class EditTellerComponent implements OnInit {
       .updateTeller(this.tellerData.id, data)
       .pipe(take(1))
       .subscribe((response: any) => {
+        if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+          return;
+        }
         this.router.navigate(
           [
             '../../',

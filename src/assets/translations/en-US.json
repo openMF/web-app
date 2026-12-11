@@ -2916,6 +2916,7 @@
       "identifier id": "identifier id",
       "savings-transaction-datatable-tab works": "savings-transaction-datatable-tab works",
       "successfully select option": "successfully. Please select from the options below to proceed further.",
+      "Sent for approval select option": "Your {{stepName}} was sent for approval. Please select from the options below to proceed further.",
       "undo_account_transfer": "Undo Account Transfer",
       "System": "System",
       "Total Clients": "Total Clients",
@@ -3868,6 +3869,7 @@
       "Is Cash Payment": "Is Cash Payment",
       "Is Dependent": "Is Dependent",
       "Is Dependent?": "Is Dependent",
+      "Differential rate needs a base lending rate": "A differential rate needs an active base lending rate, and a base lending rate cannot be differential",
       "Is Differential": "Is Differential",
       "Is Equal Amortization": "Is Equal Amortization?",
       "Is Floating Rate": "Is Floating Rate",
@@ -5837,6 +5839,7 @@
       "Edit Group": "Edit Group",
       "Edit Holidays": "Edit Holidays",
       "Edit Hook": "Edit Hook",
+      "Edit Loan Originator": "Edit Loan Originator",
       "Edit Loan Product": "Edit Loan Product",
       "Edit Near Breach": "Edit Near Breach",
       "Edit Notification Configuration": "Edit Notification Configuration",
@@ -6436,6 +6439,8 @@
       "View Group": "View Group",
       "View Holidays": "View Holidays",
       "View Hook": "View Hook",
+      "View": "View",
+      "View Loan Originator": "View Loan Originator",
       "View Loan Product": "View Loan Product",
       "View Near Breach": "View Near Breach",
       "View Notification Configuration": "View Notification Configuration",
@@ -6702,7 +6707,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.",
+      "Request sent for approval": "Request #{{commandId}} was sent for approval. It takes effect once a checker approves it in the Checker Inbox.",
+      "Sent for approval": "The request was sent for approval. It takes effect once a checker approves it in the Checker Inbox."
     },
     "permissions": {
       "actions": {
@@ -8132,6 +8139,10 @@
       "previewOnly": "These entry totals are a preview. The Savings Plugin response is authoritative."
     },
     "errors": {
+      "businessDateRequired": "Business Date is required.",
+      "tellerRequired": "Teller is required.",
+      "cashierRequired": "Cashier is required.",
+      "currencyRequired": "Currency is required.",
       "cashiers": "Cashiers could not be loaded",
       "closing": "Closing could not be completed",
       "context": "Closing context could not be loaded",
@@ -8324,6 +8335,8 @@
     "invalidTeller": "Select a valid teller.",
     "invalidCurrency": "Select a valid currency.",
     "duplicate": "This reference was already used for another exchange.",
+    "exchangeToRequired": "Exchange To is required.",
+    "currencyRequired": "Currency is required.",
     "conflict": "Inventory changed. Refresh and try again."
   },
   "eod": {

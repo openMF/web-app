@@ -2712,6 +2712,7 @@
       "identifier id": "İdentifikator ID-si",
       "savings-transaction-datatable-tab works": "Əmanət əməliyyatlarının məlumat cədvəli vərəqi işləyir",
       "successfully select option": "uğurla. Davam etmək üçün aşağıdakı seçimlərdən birini seçin.",
+      "Sent for approval select option": "{{stepName}} təsdiq üçün göndərildi. Davam etmək üçün aşağıdakı seçimlərdən birini seçin.",
       "undo_account_transfer": "Hesab köçürməsinin geri qaytarılması",
       "System": "Sistem",
       "Total Clients": "Müştərilərin ümumi sayı",
@@ -3662,6 +3663,7 @@
       "Is Cash Payment": "Nağd ödənişdir",
       "Is Dependent": "Himayədədir",
       "Is Dependent?": "Himayədədir",
+      "Differential rate needs a base lending rate": "Diferensial dərəcə üçün aktiv baza kredit dərəcəsi lazımdır və baza kredit dərəcəsi diferensial ola bilməz",
       "Is Differential": "Fərq tətbiq olunur",
       "Is Equal Amortization": "Bərabər amortizasiyadırmı?",
       "Is Floating Rate": "Dəyişən dərəcədir",
@@ -5627,6 +5629,7 @@
       "Edit Group": "Qrupu redaktə et",
       "Edit Holidays": "Bayram günlərini redaktə et",
       "Edit Hook": "Hadisə emalı mexanizmini redaktə et",
+      "Edit Loan Originator": "Kredit təşəbbüskarını redaktə et",
       "Edit Loan Product": "Kredit məhsulunu redaktə et",
       "Edit Near Breach": "Pozuntu həddinə yaxınlaşmanı redaktə et",
       "Edit Notification Configuration": "Bildiriş konfiqurasiyasını redaktə et",
@@ -6226,6 +6229,8 @@
       "View Group": "Qrupa bax",
       "View Holidays": "Bayram günlərinə bax",
       "View Hook": "Hadisə emalı mexanizminə bax",
+      "View": "Bax",
+      "View Loan Originator": "Kredit təşəbbüskarına bax",
       "View Loan Product": "Kredit məhsuluna bax",
       "View Near Breach": "Pozuntu həddinə yaxınlaşmaya bax",
       "View Notification Configuration": "Bildiriş konfiqurasiyasına bax",
@@ -6494,7 +6499,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "Brauzer əməliyyatları ilə münaqişələrin qarşısını almaq üçün hər bir qısayol Ctrl+Alt (macOS-da Control+Option) istifadə edir.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "Forma sahələrində və redaktə edilə bilən daxiletmələrdə yalnız Yadda saxla/Təqdim et (Ctrl+Alt+S) və Ləğv et (Ctrl+Alt+X) aktivdir.",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Windows və Linux-da forma sahələrindəki AltGr düymə birləşmələri qısayolları işə salmır.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Masaüstü sistem qısayolları ilə münaqişələrin qarşısını almaq üçün Hesabatı icra et P, Çıxış et isə O istifadə edir."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Masaüstü sistem qısayolları ilə münaqişələrin qarşısını almaq üçün Hesabatı icra et P, Çıxış et isə O istifadə edir.",
+      "Request sent for approval": "#{{commandId}} nömrəli sorğu təsdiq üçün göndərildi. Yoxlayıcı onu yoxlayıcı qutusunda təsdiqlədikdən sonra qüvvəyə minəcək.",
+      "Sent for approval": "Sorğu təsdiq üçün göndərildi. Yoxlayıcı onu yoxlayıcı qutusunda təsdiqlədikdən sonra qüvvəyə minəcək."
     },
     "permissions": {
       "actions": {
@@ -7924,6 +7931,10 @@
       "previewOnly": "Bu daxilolma cəmləri ilkin baxış üçündür. Savings Plugin cavabı əsas götürülür."
     },
     "errors": {
+      "businessDateRequired": "Əməliyyat tarixi tələb olunur.",
+      "tellerRequired": "Kassa tələb olunur.",
+      "cashierRequired": "Kassir tələb olunur.",
+      "currencyRequired": "Valyuta tələb olunur.",
       "cashiers": "Kassirləri yükləmək mümkün olmadı",
       "closing": "Bağlanmanı tamamlamaq mümkün olmadı",
       "context": "Bağlanma məlumatlarını yükləmək mümkün olmadı",
@@ -8319,6 +8330,8 @@
     "invalidTeller": "Etibarlı kassir seçin.",
     "invalidCurrency": "Etibarlı valyuta seçin.",
     "duplicate": "Bu istinad artıq başqa mübadilə üçün istifadə olunub.",
+    "exchangeToRequired": "Mübadilə edilən kassir tələb olunur.",
+    "currencyRequired": "Valyuta tələb olunur.",
     "conflict": "Ehtiyat dəyişib. Yeniləyin və yenidən cəhd edin."
   },
   "eod": {

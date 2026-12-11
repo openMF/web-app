@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
@@ -43,6 +43,7 @@ import { MatMiniFabButton, MatIconButton, MatButton } from '@angular/material/bu
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Edit Floating Rate Component.
@@ -77,6 +78,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EditFloatingRateComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private router = inject(Router);
   private formBuilder = inject(UntypedFormBuilder);
   private productsService = inject(ProductsService);
@@ -84,6 +86,7 @@ export class EditFloatingRateComponent implements OnInit {
   private dateUtils = inject(Dates);
   private dialog = inject(MatDialog);
   private settingsService = inject(SettingsService);
+  private changeDetector = inject(ChangeDetectorRef);
   private translateService = inject(TranslateService);
 
   /** Floating Rate Form. */
@@ -101,6 +104,8 @@ export class EditFloatingRateComponent implements OnInit {
   ];
   /** Data source for floating rate periods table. */
   dataSource: MatTableDataSource<any>;
+  /** Whether another active base lending rate exists. */
+  baseLendingRateAvailable = false;
   /** Date Format. */
   dateFormat = this.settingsService.dateFormat;
   /** Floating Rate Period Data. */
@@ -123,10 +128,25 @@ export class EditFloatingRateComponent implements OnInit {
    * @param {TranslateService} translateService Translate Service.
    */
   constructor() {
-    this.route.data.subscribe((data: { floatingRate: any }) => {
+    this.route.data.subscribe((data: { floatingRate: any; floatingrates: any[] }) => {
+      this.baseLendingRateAvailable = data.floatingrates.some(
+        (rate) => rate.isBaseLendingRate && rate.isActive && rate.id !== data.floatingRate.id
+      );
       this.floatingRateData = data.floatingRate;
       this.floatingRatePeriodsData = data.floatingRate.ratePeriods ? data.floatingRate.ratePeriods : [];
     });
+  }
+
+  /** Fineract allows a differential period only on a non-base rate, while an active base lending rate exists. */
+  get canBeDifferential(): boolean {
+    return this.baseLendingRateAvailable && !this.floatingRateForm.value.isBaseLendingRate;
+  }
+
+  /** Whether a period added earlier is no longer allowed to be differential. */
+  get hasInvalidDifferential(): boolean {
+    return (
+      !this.canBeDifferential && this.floatingRatePeriodsData.some((period) => period.isDifferentialToBaseLendingRate)
+    );
   }
 
   /**
@@ -165,7 +185,7 @@ export class EditFloatingRateComponent implements OnInit {
    */
   addFloatingRatePeriod() {
     const floatingRatePeriodDialogRef = this.dialog.open(FloatingRatePeriodDialogComponent, {
-      data: {}
+      data: { canBeDifferential: this.canBeDifferential }
     });
     floatingRatePeriodDialogRef.afterClosed().subscribe((response: any) => {
       if (response) {
@@ -192,7 +212,8 @@ export class EditFloatingRateComponent implements OnInit {
         fromDate: ratePeriod.fromDate,
         interestRate: ratePeriod.interestRate,
         isDifferentialToBaseLendingRate: ratePeriod.isDifferentialToBaseLendingRate,
-        isNew: true
+        isNew: true,
+        canBeDifferential: this.canBeDifferential
       }
     });
     editFloatingRatePeriodDialogRef.afterClosed().subscribe((response: any) => {
@@ -227,6 +248,7 @@ export class EditFloatingRateComponent implements OnInit {
       if (response.delete) {
         this.floatingRatePeriodsData.splice(this.floatingRatePeriodsData.indexOf(ratePeriod), 1);
         this.dataSource.connect().next(this.floatingRatePeriodsData);
+        this.changeDetector.markForCheck();
         this.isFloatingRateFormPristine = false;
       }
     });
@@ -253,6 +275,11 @@ export class EditFloatingRateComponent implements OnInit {
     this.productsService
       .updateFloatingRate(this.route.snapshot.paramMap.get('id'), this.floatingRateForm.value)
       .subscribe((response: any) => {
+        // The edits were made on the resolved rate, so its view would show changes that are not
+        // approved yet. The list loads the rates from the server instead.
+        if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
+          return;
+        }
         this.router.navigate(
           [
             '../../',

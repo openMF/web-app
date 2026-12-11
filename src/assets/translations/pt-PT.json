@@ -2891,6 +2891,7 @@
       "identifier id": "ID do identificador",
       "savings-transaction-datatable-tab works": "poupança-transação-datatable-tab funciona",
       "successfully select option": "com sucesso. Selecione uma das opções abaixo para prosseguir.",
+      "Sent for approval select option": "O seu {{stepName}} foi enviado para aprovação. Selecione uma das opções abaixo para prosseguir.",
       "undo_account_transfer": "Reverter transferência de conta",
       "System": "Sistema",
       "Total Clients": "Total de Clientes",
@@ -3839,6 +3840,7 @@
       "Is Cash Payment": "É pagamento em dinheiro",
       "Is Dependent": "É dependente",
       "Is Dependent?": "É dependente",
+      "Differential rate needs a base lending rate": "Uma taxa diferencial requer uma taxa de base de empréstimo ativa, e uma taxa de base de empréstimo não pode ser diferencial",
       "Is Differential": "É Diferencial",
       "Is Equal Amortization": "Amortização é igual",
       "Is Floating Rate": "É taxa flutuante",
@@ -5775,6 +5777,7 @@
       "Edit Group": "Editar grupo",
       "Edit Holidays": "Editar feriados",
       "Edit Hook": "Editar gancho",
+      "Edit Loan Originator": "Editar Originador de Empréstimo",
       "Edit Loan Product": "Editar produto de empréstimo",
       "Edit Near Breach": "Editar Quase Incumprimento",
       "Edit Notification Configuration": "Editar configuração de notificação",
@@ -6236,6 +6239,8 @@
       "View Group": "Ver grupo",
       "View Holidays": "Ver feriados",
       "View Hook": "Ver gancho",
+      "View": "Visualizar",
+      "View Loan Originator": "Ver Originador de Empréstimo",
       "View Loan Product": "Ver produto de empréstimo",
       "View Near Breach": "Ver Quase Incumprimento",
       "View Notification Configuration": "Ver configuração de notificação",
@@ -6701,7 +6706,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "Cada atalho utiliza Ctrl+Alt (Control+Option no macOS) para evitar conflitos com ações do navegador.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "Em campos de formulário e entradas editáveis, apenas Guardar/Submeter (Ctrl+Alt+S) e Cancelar (Ctrl+Alt+X) estão ativos.",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "No Windows e Linux, as combinações de teclas AltGr em campos de formulário não acionam atalhos.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Executar Relatório usa P e Terminar Sessão usa O para evitar conflitos com atalhos do sistema."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Executar Relatório usa P e Terminar Sessão usa O para evitar conflitos com atalhos do sistema.",
+      "Request sent for approval": "O pedido n.º {{commandId}} foi enviado para aprovação. Terá efeito assim que um verificador o aprovar na caixa de entrada do verificador.",
+      "Sent for approval": "O pedido foi enviado para aprovação. Terá efeito assim que um verificador o aprovar na caixa de entrada do verificador."
     },
     "permissions": {
       "actions": {
@@ -8074,7 +8081,7 @@
       "search": "Descrição ou referência",
       "settlementsDeposits": "Liquidações e depósitos",
       "status": "Status",
-      "teller": "Caixa",
+      "teller": "Balcão",
       "toDate": "A data",
       "total": "Total",
       "transactionType": "Tipo de Transação"
@@ -8139,6 +8146,10 @@
       "previewOnly": "Esses totais de entrada são uma prévia. A resposta do Savings Plugin é oficial."
     },
     "errors": {
+      "businessDateRequired": "A Data Comercial é obrigatória.",
+      "tellerRequired": "O balcão é obrigatório.",
+      "cashierRequired": "O caixa é obrigatório.",
+      "currencyRequired": "A moeda é obrigatória.",
       "cashiers": "Não foi possível carregar os caixas",
       "closing": "Não foi possível concluir o fechamento",
       "context": "Não foi possível carregar o contexto de fechamento",
@@ -8331,6 +8342,8 @@
     "invalidTeller": "Selecione um caixa válido.",
     "invalidCurrency": "Selecione uma moeda válida.",
     "duplicate": "Esta referência já foi utilizada noutra troca.",
+    "exchangeToRequired": "O campo Trocar com é obrigatório.",
+    "currencyRequired": "A moeda é obrigatória.",
     "conflict": "As existências mudaram. Atualize e tente novamente."
   },
   "eod": {

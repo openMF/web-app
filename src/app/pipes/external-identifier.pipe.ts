@@ -12,18 +12,23 @@ import { Pipe, PipeTransform } from '@angular/core';
 export class ExternalIdentifierPipe implements PipeTransform {
   transform(externalId: string): string {
     const limit = 20;
-    if (!externalId) {
+    if (!externalId || typeof externalId !== 'string') {
       return '';
-    } else {
-      const regexExp = /^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/gi;
-
-      if (regexExp.test(externalId)) {
-        const values = externalId.split('-');
-        return values[4];
-      } else {
-        const inputLen = externalId.length;
-        return inputLen > limit ? externalId.substring(inputLen - limit, inputLen) : externalId;
-      }
     }
+
+    const trimmedId = externalId.trim();
+    if (!trimmedId) {
+      return '';
+    }
+
+    const regexExp = /^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/i;
+
+    if (regexExp.test(trimmedId)) {
+      const values = trimmedId.split('-');
+      return values[4];
+    }
+
+    const inputLen = trimmedId.length;
+    return inputLen > limit ? trimmedId.substring(inputLen - limit, inputLen) : trimmedId;
   }
 }

@@ -2892,6 +2892,7 @@
       "identifier id": "identificativo identificativo",
       "savings-transaction-datatable-tab works": "la scheda datatable-transazioni-risparmio funziona",
       "successfully select option": "con successo. Seleziona una delle opzioni seguenti per procedere ulteriormente.",
+      "Sent for approval select option": "Il tuo {{stepName}} è stato inviato per l'approvazione. Seleziona una delle opzioni seguenti per procedere ulteriormente.",
       "undo_account_transfer": "Annulla trasferimento conto",
       "System": "Sistema",
       "Total Clients": "Totale Clienti",
@@ -3839,6 +3840,7 @@
       "Is Cash Payment": "È il pagamento in contanti",
       "Is Dependent": "È dipendente",
       "Is Dependent?": "È dipendente",
+      "Differential rate needs a base lending rate": "Un tasso differenziale richiede un tasso base sui prestiti attivo, e un tasso base sui prestiti non può essere differenziale",
       "Is Differential": "È differenziale",
       "Is Equal Amortization": "È uguale all'ammortamento",
       "Is Floating Rate": "È il tasso variabile",
@@ -5775,6 +5777,7 @@
       "Edit Group": "Modifica gruppo",
       "Edit Holidays": "Modifica festività",
       "Edit Hook": "Modifica gancio",
+      "Edit Loan Originator": "Modifica originatore di prestiti",
       "Edit Loan Product": "Modifica prodotto di prestito",
       "Edit Near Breach": "Modifica Quasi Violazione",
       "Edit Notification Configuration": "Modifica configurazione di notifica",
@@ -6236,6 +6239,8 @@
       "View Group": "Visualizza gruppo",
       "View Holidays": "Visualizza festività",
       "View Hook": "Visualizza gancio",
+      "View": "Visualizza",
+      "View Loan Originator": "Visualizza originatore di prestiti",
       "View Loan Product": "Visualizza il prodotto di prestito",
       "View Near Breach": "Visualizza Quasi Violazione",
       "View Notification Configuration": "Visualizza la configurazione delle notifiche",
@@ -6701,7 +6706,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "Ogni scorciatoia utilizza Ctrl+Alt (Control+Opzione su macOS) per evitare conflitti con le azioni del browser.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "Nei campi modulo e negli input modificabili, sono attivi solo Salva/Invia (Ctrl+Alt+S) e Annulla (Ctrl+Alt+X).",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Su Windows e Linux, le combinazioni di tasti AltGr nei campi modulo non attivano scorciatoie.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Esegui report utilizza P e Disconnetti utilizza O per evitare conflitti con le scorciatoie di sistema del desktop."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Esegui report utilizza P e Disconnetti utilizza O per evitare conflitti con le scorciatoie di sistema del desktop.",
+      "Request sent for approval": "La richiesta n. {{commandId}} è stata inviata per l'approvazione. Avrà effetto quando un verificatore la approverà nella casella del verificatore.",
+      "Sent for approval": "La richiesta è stata inviata per l'approvazione. Avrà effetto quando un verificatore la approverà nella casella del verificatore."
     },
     "permissions": {
       "actions": {
@@ -8074,7 +8081,7 @@
       "search": "Descrizione o riferimento",
       "settlementsDeposits": "Liquidazioni e depositi",
       "status": "Stato",
-      "teller": "Cassiere",
+      "teller": "Sportello",
       "toDate": "Ad oggi",
       "total": "Totale",
       "transactionType": "Tipo di Transazione"
@@ -8139,6 +8146,10 @@
       "previewOnly": "Questi totali delle voci sono un'anteprima. La risposta del plugin Saving è autorevole."
     },
     "errors": {
+      "businessDateRequired": "La data lavorativa è obbligatoria.",
+      "tellerRequired": "Lo sportello è obbligatorio.",
+      "cashierRequired": "Il cassiere è obbligatorio.",
+      "currencyRequired": "La valuta è obbligatoria.",
       "cashiers": "Impossibile caricare i cassieri",
       "closing": "Impossibile completare la chiusura",
       "context": "Impossibile caricare il contesto di chiusura",
@@ -8331,6 +8342,8 @@
     "invalidTeller": "Seleziona un cassiere valido.",
     "invalidCurrency": "Seleziona una valuta valida.",
     "duplicate": "Questo riferimento è già stato usato per un altro cambio.",
+    "exchangeToRequired": "Il campo Cambia con è obbligatorio.",
+    "currencyRequired": "La valuta è obbligatoria.",
     "conflict": "La disponibilità è cambiata. Aggiorna e riprova."
   },
   "eod": {

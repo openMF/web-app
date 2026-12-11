@@ -2892,6 +2892,7 @@
       "identifier id": "식별자 ID",
       "savings-transaction-datatable-tab works": "저축 거래 데이터 테이블 탭이 작동합니다.",
       "successfully select option": "성공적으로. 계속 진행하려면 아래 옵션 중에서 선택하세요.",
+      "Sent for approval select option": "{{stepName}}이(가) 승인 요청되었습니다. 계속 진행하려면 아래 옵션 중에서 선택하세요.",
       "undo_account_transfer": "계좌 이체 취소",
       "System": "시스템",
       "Total Clients": "총 고객 수",
@@ -3839,6 +3840,7 @@
       "Is Cash Payment": "현금결제인가요",
       "Is Dependent": "종속적임",
       "Is Dependent?": "종속적임",
+      "Differential rate needs a base lending rate": "차등 금리는 활성화된 기준 대출 금리가 필요하며, 기준 대출 금리는 차등 금리가 될 수 없습니다",
       "Is Differential": "차등인가",
       "Is Equal Amortization": "균등 상각인가요?",
       "Is Floating Rate": "변동금리인가",
@@ -5775,6 +5777,7 @@
       "Edit Group": "그룹 편집",
       "Edit Holidays": "공휴일 수정",
       "Edit Hook": "후크 편집",
+      "Edit Loan Originator": "대출 담당자 수정",
       "Edit Loan Product": "대출상품 수정",
       "Edit Near Breach": "근접 위반 수정",
       "Edit Notification Configuration": "알림 구성 편집",
@@ -6235,6 +6238,8 @@
       "View Group": "그룹 보기",
       "View Holidays": "휴일 보기",
       "View Hook": "후크 보기",
+      "View": "보기",
+      "View Loan Originator": "대출 담당자 보기",
       "View Loan Product": "대출상품 보기",
       "View Near Breach": "근접 위반 보기",
       "View Notification Configuration": "알림 구성 보기",
@@ -6701,7 +6706,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "브라우저 동작과의 충돌을 방지하기 위해 모든 단축키는 Ctrl+Alt(macOS의 경우 Control+Option)를 사용합니다.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "양식 필드 및 편집 가능한 입력에서는 저장/제출(Ctrl+Alt+S) 및 취소(Ctrl+Alt+X)만 활성화됩니다.",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Windows 및 Linux에서는 양식 필드의 AltGr 키 조합이 단축키를 실행하지 않습니다.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "데스크톱 시스템 단축키와의 충돌을 방지하기 위해 보고서 실행은 P를, 로그아웃은 O를 사용합니다."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "데스크톱 시스템 단축키와의 충돌을 방지하기 위해 보고서 실행은 P를, 로그아웃은 O를 사용합니다.",
+      "Request sent for approval": "요청 #{{commandId}}이(가) 승인을 위해 전송되었습니다. 검토자가 검토자 수신함에서 승인하면 적용됩니다.",
+      "Sent for approval": "요청이 승인을 위해 전송되었습니다. 검토자가 검토자 수신함에서 승인하면 적용됩니다."
     },
     "permissions": {
       "actions": {
@@ -8139,6 +8146,10 @@
       "previewOnly": "이 항목 합계는 미리보기입니다. Savings Plugin 응답은 신뢰할 수 있습니다."
     },
     "errors": {
+      "businessDateRequired": "사업일은 필수입니다.",
+      "tellerRequired": "창구 직원은 필수입니다.",
+      "cashierRequired": "출납원은 필수입니다.",
+      "currencyRequired": "통화는 필수입니다.",
       "cashiers": "계산원을 로드할 수 없습니다.",
       "closing": "종료를 완료할 수 없습니다.",
       "context": "닫는 컨텍스트를 로드할 수 없습니다.",
@@ -8331,6 +8342,8 @@
     "invalidTeller": "유효한 담당자를 선택하세요.",
     "invalidCurrency": "유효한 통화를 선택하세요.",
     "duplicate": "이 참조는 이미 다른 교환에 사용되었습니다.",
+    "exchangeToRequired": "교환 대상은 필수입니다.",
+    "currencyRequired": "통화는 필수입니다.",
     "conflict": "재고가 변경되었습니다. 새로 고침 후 다시 시도하세요."
   },
   "eod": {

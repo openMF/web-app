@@ -2908,6 +2908,7 @@
       "identifier id": "número de identificación",
       "savings-transaction-datatable-tab works": "La pestaña de tabla de datos de transacciones de ahorro funciona",
       "successfully select option": "exitosamente. Seleccione una de las opciones siguientes para continuar.",
+      "Sent for approval select option": "Su {{stepName}} fue enviado para aprobación. Seleccione una de las opciones siguientes para continuar.",
       "undo_account_transfer": "Revertir transferencia de cuenta",
       "System": "Sistema",
       "Total Clients": "Clientes Totales",
@@ -3845,6 +3846,7 @@
       "Is Cash Payment": "es pago en efectivo",
       "Is Dependent": "¿Es dependiente",
       "Is Dependent?": "¿Es dependiente?",
+      "Differential rate needs a base lending rate": "Una tasa diferencial requiere una tasa base de préstamo activa, y una tasa base de préstamo no puede ser diferencial",
       "Is Differential": "¿Es diferencial",
       "Is Equal Amortization": "¿Amortizaciones iguales?",
       "Is Floating Rate": "¿Es tasa variable",
@@ -5773,6 +5775,7 @@
       "Edit Group": "Editar grupo",
       "Edit Holidays": "Editar días festivos",
       "Edit Hook": "Editar gancho",
+      "Edit Loan Originator": "Editar Originador de Créditos",
       "Edit Loan Product": "Editar producto de Crédito",
       "Edit Near Breach": "Editar Cuasi Incumplimiento",
       "Edit Notification Configuration": "Editar configuración de notificación",
@@ -6264,6 +6267,8 @@
       "View Group": "Ver grupo",
       "View Holidays": "Ver festivos",
       "View Hook": "Ver gancho",
+      "View": "Ver",
+      "View Loan Originator": "Ver Originador de Créditos",
       "View Loan Product": "Ver producto de Crédito",
       "View Near Breach": "Ver Cuasi Incumplimiento",
       "View Notification Configuration": "Ver configuración de notificación",
@@ -6696,7 +6701,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "Cada atajo utiliza Ctrl+Alt (Control+Opción en macOS) para evitar conflictos con las acciones del navegador.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "En los campos de formulario y entradas editables, solo Guardar/Enviar (Ctrl+Alt+S) y Cancelar (Ctrl+Alt+X) están activos.",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "En Windows y Linux, las combinaciones de teclas AltGr en campos de formulario no activan atajos.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Ejecutar reporte usa P y Cerrar sesión usa O para evitar conflictos con los atajos del sistema de escritorio."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Ejecutar reporte usa P y Cerrar sesión usa O para evitar conflictos con los atajos del sistema de escritorio.",
+      "Request sent for approval": "La solicitud #{{commandId}} fue enviada para aprobación. Se aplicará cuando un verificador la apruebe en la bandeja del verificador.",
+      "Sent for approval": "La solicitud fue enviada para aprobación. Se aplicará cuando un verificador la apruebe en la bandeja del verificador."
     },
     "permissions": {
       "actions": {
@@ -8134,6 +8141,10 @@
       "previewOnly": "Estos totales de entrada son una vista previa. La respuesta del complemento de ahorros tiene autoridad."
     },
     "errors": {
+      "businessDateRequired": "La fecha del sistema es obligatoria.",
+      "tellerRequired": "La ventanilla es obligatoria.",
+      "cashierRequired": "El cajero es obligatorio.",
+      "currencyRequired": "La moneda es obligatoria.",
       "cashiers": "No se pudieron cargar los cajeros",
       "closing": "No se pudo completar el cierre",
       "context": "No se pudo cargar el contexto de cierre",
@@ -8326,6 +8337,8 @@
     "invalidTeller": "Seleccione un cajero válido.",
     "invalidCurrency": "Seleccione una moneda válida.",
     "duplicate": "Esta referencia ya se utilizó para otro cambio.",
+    "exchangeToRequired": "El campo Cambiar con es obligatorio.",
+    "currencyRequired": "La moneda es obligatoria.",
     "conflict": "Las existencias han cambiado. Actualice e inténtelo de nuevo."
   },
   "eod": {

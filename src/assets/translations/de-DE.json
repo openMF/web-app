@@ -2894,6 +2894,7 @@
       "identifier id": "Identifikator-ID",
       "savings-transaction-datatable-tab works": "saving-transaction-datatable-tab funktioniert",
       "successfully select option": "erfolgreich. Bitte wählen Sie eine der folgenden Optionen aus, um fortzufahren.",
+      "Sent for approval select option": "{{stepName}} wurde zur Genehmigung gesendet. Bitte wählen Sie eine der folgenden Optionen aus, um fortzufahren.",
       "undo_account_transfer": "Kontotransfer rückgängig machen",
       "System": "System",
       "Total Clients": "Kunden insgesamt",
@@ -3841,6 +3842,7 @@
       "Is Cash Payment": "Ist Barzahlung",
       "Is Dependent": "Ist abhängig",
       "Is Dependent?": "Ist abhängig",
+      "Differential rate needs a base lending rate": "Ein Differenzzinssatz erfordert einen aktiven Basiskreditzins, und ein Basiskreditzins kann kein Differenzzinssatz sein",
       "Is Differential": "Ist differenziell",
       "Is Equal Amortization": "Ist gleiche Amortisation",
       "Is Floating Rate": "Ist ein variabler Zinssatz",
@@ -5776,6 +5778,7 @@
       "Edit Group": "Gruppe bearbeiten",
       "Edit Holidays": "Feiertage bearbeiten",
       "Edit Hook": "Hook bearbeiten",
+      "Edit Loan Originator": "Kreditvermittler bearbeiten",
       "Edit Loan Product": "Darlehensprodukt bearbeiten",
       "Edit Near Breach": "Beinahe-Verstoss bearbeiten",
       "Edit Notification Configuration": "Bearbeiten Sie die Benachrichtigungskonfiguration",
@@ -6237,6 +6240,8 @@
       "View Group": "Gruppe anzeigen",
       "View Holidays": "Feiertage anzeigen",
       "View Hook": "Haken anzeigen",
+      "View": "Anzeigen",
+      "View Loan Originator": "Kreditvermittler anzeigen",
       "View Loan Product": "Darlehensprodukt anzeigen",
       "View Near Breach": "Beinahe-Verstoss anzeigen",
       "View Notification Configuration": "Benachrichtigungskonfiguration anzeigen",
@@ -6703,7 +6708,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "Jedes Tastaturkürzel verwendet Strg+Alt (Control+Option unter macOS), um Konflikte mit Browseraktionen zu vermeiden.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "In Formularfeldern und bearbeitbaren Eingaben sind nur Speichern/Absenden (Strg+Alt+S) und Abbrechen (Strg+Alt+X) aktiv.",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Unter Windows und Linux lösen AltGr-Tastenkombinationen in Formularfeldern keine Tastaturkürzel aus.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Bericht ausführen verwendet P und Abmelden verwendet O, um Konflikte mit Desktop-Systemkürzeln zu vermeiden."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Bericht ausführen verwendet P und Abmelden verwendet O, um Konflikte mit Desktop-Systemkürzeln zu vermeiden.",
+      "Request sent for approval": "Anfrage #{{commandId}} wurde zur Genehmigung gesendet. Sie wird wirksam, sobald ein Prüfer sie im Prüfer-Posteingang genehmigt.",
+      "Sent for approval": "Die Anfrage wurde zur Genehmigung gesendet. Sie wird wirksam, sobald ein Prüfer sie im Prüfer-Posteingang genehmigt."
     },
     "permissions": {
       "actions": {
@@ -8141,6 +8148,10 @@
       "previewOnly": "Bei diesen Eintragssummen handelt es sich um eine Vorschau. Die Antwort des Savings Plugin ist maßgeblich."
     },
     "errors": {
+      "businessDateRequired": "Das Geschäftsdatum ist erforderlich.",
+      "tellerRequired": "Der Kassierer ist erforderlich.",
+      "cashierRequired": "Der Kassierer ist erforderlich.",
+      "currencyRequired": "Die Währung ist erforderlich.",
       "cashiers": "Kassen konnten nicht geladen werden",
       "closing": "Der Abschluss konnte nicht abgeschlossen werden",
       "context": "Der Schließkontext konnte nicht geladen werden",
@@ -8333,6 +8344,8 @@
     "invalidTeller": "Wählen Sie einen gültigen Kassierer.",
     "invalidCurrency": "Wählen Sie eine gültige Währung.",
     "duplicate": "Diese Referenz wurde bereits für einen anderen Wechsel verwendet.",
+    "exchangeToRequired": "Das Feld „Wechseln mit“ ist erforderlich.",
+    "currencyRequired": "Die Währung ist erforderlich.",
     "conflict": "Der Bestand hat sich geändert. Aktualisieren und erneut versuchen."
   },
   "eod": {

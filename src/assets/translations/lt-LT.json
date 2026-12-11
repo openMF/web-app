@@ -2892,6 +2892,7 @@
       "identifier id": "identifikatoriaus id",
       "savings-transaction-datatable-tab works": "taupymo-operacijų-duomenų lentelės-skirtukas veikia",
       "successfully select option": "sėkmingai. Jei norite tęsti, pasirinkite iš toliau pateiktų parinkčių.",
+      "Sent for approval select option": "{{stepName}} išsiųstas patvirtinti. Jei norite tęsti, pasirinkite iš toliau pateiktų parinkčių.",
       "undo_account_transfer": "Atšaukti sąskaitos pervedimą",
       "System": "Sistema",
       "Total Clients": "Iš viso klientų",
@@ -3839,6 +3840,7 @@
       "Is Cash Payment": "Yra atsiskaitymas grynaisiais",
       "Is Dependent": "Yra Priklausomas",
       "Is Dependent?": "Yra Priklausomas",
+      "Differential rate needs a base lending rate": "Diferencinei palūkanų normai reikalinga aktyvi bazinė skolinimo norma, o bazinė skolinimo norma negali būti diferencinė",
       "Is Differential": "Yra diferencinis",
       "Is Equal Amortization": "Ar lygi amortizacija",
       "Is Floating Rate": "Ar kintama norma",
@@ -5775,6 +5777,7 @@
       "Edit Group": "Redaguoti grupę",
       "Edit Holidays": "Redaguoti šventes",
       "Edit Hook": "Redaguoti kabliuką",
+      "Edit Loan Originator": "Redaguoti paskolos teikėją",
       "Edit Loan Product": "Redaguoti paskolos produktą",
       "Edit Near Breach": "Redaguoti Beveik Pažeidimą",
       "Edit Notification Configuration": "Redaguoti pranešimų konfigūraciją",
@@ -6236,6 +6239,8 @@
       "View Group": "Peržiūrėti grupę",
       "View Holidays": "Žiūrėti šventes",
       "View Hook": "Žiūrėti kabliuką",
+      "View": "Peržiūrėti",
+      "View Loan Originator": "Peržiūrėti paskolos teikėją",
       "View Loan Product": "Peržiūrėkite paskolos produktą",
       "View Near Breach": "Peržiūrėti Beveik Pažeidimą",
       "View Notification Configuration": "Peržiūrėkite pranešimų konfigūraciją",
@@ -6701,7 +6706,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "Kiekvienas spartusis klavišas naudoja „Ctrl+Alt“ („macOS“ sistemoje – „Control+Option“), kad būtų išvengta konfliktų su naršyklės veiksmais.",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "Formos laukuose ir redaguojamose įvestyse veikia tik Išsaugoti/Pateikti (Ctrl+Alt+S) ir Atšaukti (Ctrl+Alt+X).",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "„Windows“ ir „Linux“ sistemose „AltGr“ klavišų deriniai formos laukuose nesuaktyvina sparčiųjų klavišų.",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Vykdyti ataskaitą naudoja P, o Atsijungti naudoja O, kad būtų išvengta konfliktų su darbalaukio sistemos sparčiaisiais klavišais."
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Vykdyti ataskaitą naudoja P, o Atsijungti naudoja O, kad būtų išvengta konfliktų su darbalaukio sistemos sparčiaisiais klavišais.",
+      "Request sent for approval": "Užklausa Nr. {{commandId}} išsiųsta patvirtinti. Ji įsigalios, kai tikrintojas ją patvirtins tikrintojo dėžutėje.",
+      "Sent for approval": "Užklausa išsiųsta patvirtinti. Ji įsigalios, kai tikrintojas ją patvirtins tikrintojo dėžutėje."
     },
     "permissions": {
       "actions": {
@@ -8074,7 +8081,7 @@
       "search": "Aprašymas arba nuoroda",
       "settlementsDeposits": "Atsiskaitymai ir indėliai",
       "status": "Būsena",
-      "teller": "Kasininkas",
+      "teller": "Kasa",
       "toDate": "Iki datos",
       "total": "Iš viso",
       "transactionType": "Operacijos tipas"
@@ -8139,6 +8146,10 @@
       "previewOnly": "Šios įrašų sumos yra peržiūra. „Savings Plugin“ atsakymas yra autoritetingas."
     },
     "errors": {
+      "businessDateRequired": "Darbo data yra privaloma.",
+      "tellerRequired": "Kasa yra privaloma.",
+      "cashierRequired": "Kasininkė yra privaloma.",
+      "currencyRequired": "Valiuta yra privaloma.",
       "cashiers": "Nepavyko įkelti kasų",
       "closing": "Uždaryti nepavyko",
       "context": "Nepavyko įkelti uždarymo konteksto",
@@ -8331,6 +8342,8 @@
     "invalidTeller": "Pasirinkite tinkamą kasininką.",
     "invalidCurrency": "Pasirinkite tinkamą valiutą.",
     "duplicate": "Ši nuoroda jau panaudota kitam keitimui.",
+    "exchangeToRequired": "Laukas „Keisti su“ yra privalomas.",
+    "currencyRequired": "Valiuta yra privaloma.",
     "conflict": "Atsargos pasikeitė. Atnaujinkite ir bandykite dar kartą."
   },
   "eod": {

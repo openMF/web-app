@@ -2892,6 +2892,7 @@
       "identifier id": "पहिचानकर्ता आईडी",
       "savings-transaction-datatable-tab works": "बचत-लेनदेन-डेटाटेबल-ट्याब काम गर्दछ",
       "successfully select option": "सफलतापूर्वक। अगाडि बढ्नको लागि कृपया तलका विकल्पहरूबाट चयन गर्नुहोस्।",
+      "Sent for approval select option": "तपाईंको {{stepName}} स्वीकृतिको लागि पठाइयो। अगाडि बढ्नको लागि कृपया तलका विकल्पहरूबाट चयन गर्नुहोस्।",
       "undo_account_transfer": "खाता स्थानान्तरण रद्द गर्नुहोस्",
       "System": "प्रणाली",
       "Total Clients": "कुल ग्राहकहरू",
@@ -3839,6 +3840,7 @@
       "Is Cash Payment": "नगद भुक्तानी छ",
       "Is Dependent": "निर्भर छ",
       "Is Dependent?": "निर्भर छ",
+      "Differential rate needs a base lending rate": "भिन्नता दरका लागि सक्रिय आधार कर्जा दर आवश्यक हुन्छ, र आधार कर्जा दर भिन्नता दर हुन सक्दैन",
       "Is Differential": "भिन्नता छ",
       "Is Equal Amortization": "समान परिशोधन छ",
       "Is Floating Rate": "फ्लोटिंग रेट हो",
@@ -5775,6 +5777,7 @@
       "Edit Group": "समूह सम्पादन गर्नुहोस्",
       "Edit Holidays": "बिदाहरू सम्पादन गर्नुहोस्",
       "Edit Hook": "हुक सम्पादन गर्नुहोस्",
+      "Edit Loan Originator": "ऋण सुरुवातकर्ता सम्पादन गर्नुहोस्",
       "Edit Loan Product": "ऋण उत्पादन सम्पादन गर्नुहोस्",
       "Edit Near Breach": "लगभग उल्लंघन सम्पादन गर्नुहोस्",
       "Edit Notification Configuration": "सूचना कन्फिगरेसन सम्पादन गर्नुहोस्",
@@ -6236,6 +6239,8 @@
       "View Group": "समूह हेर्नुहोस्",
       "View Holidays": "बिदाहरू हेर्नुहोस्",
       "View Hook": "हुक हेर्नुहोस्",
+      "View": "हेर्नुहोस्",
+      "View Loan Originator": "ऋण सुरुवातकर्ता हेर्नुहोस्",
       "View Loan Product": "ऋण उत्पादन हेर्नुहोस्",
       "View Near Breach": "लगभग उल्लंघन हेर्नुहोस्",
       "View Notification Configuration": "सूचना कन्फिगरेसन हेर्नुहोस्",
@@ -6701,7 +6706,9 @@
       "Every shortcut uses Ctrl+Alt (Control+Option on macOS) to avoid conflicts with browser actions.": "ब्राउजर कार्यहरूसँगको द्वन्द्वबाट बच्न प्रत्येक सर्टकटले Ctrl+Alt (macOS मा Control+Option) प्रयोग गर्छ।",
       "In form fields and editable inputs, only Save/Submit (Ctrl+Alt+S) and Cancel (Ctrl+Alt+X) are active.": "फारम क्षेत्रहरू र सम्पादन योग्य इनपुटहरूमा, केवल सुरक्षित/पेश गर्नुहोस् (Ctrl+Alt+S) र रद्द गर्नुहोस् (Ctrl+Alt+X) सक्रिय छन्।",
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Windows र Linux मा, फारम क्षेत्रहरूमा AltGr कुञ्जी संयोजनहरूले सर्टकटहरू ट्रिगर गर्दैनन्।",
-      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "डेस्कटप प्रणाली सर्टकटहरूसँगको द्वन्द्वबाट बच्न रिपोर्ट चलाउनुहोस् ले P र बाहिर निस्कनु ले O प्रयोग गर्छ।"
+      "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "डेस्कटप प्रणाली सर्टकटहरूसँगको द्वन्द्वबाट बच्न रिपोर्ट चलाउनुहोस् ले P र बाहिर निस्कनु ले O प्रयोग गर्छ।",
+      "Request sent for approval": "अनुरोध #{{commandId}} स्वीकृतिका लागि पठाइयो। जाँचकर्ताले जाँचकर्ता इनबक्समा स्वीकृत गरेपछि यो लागू हुन्छ।",
+      "Sent for approval": "अनुरोध स्वीकृतिका लागि पठाइयो। जाँचकर्ताले जाँचकर्ता इनबक्समा स्वीकृत गरेपछि यो लागू हुन्छ।"
     },
     "permissions": {
       "actions": {
@@ -8139,6 +8146,10 @@
       "previewOnly": "यी प्रविष्टि योगहरू पूर्वावलोकन हुन्। बचत प्लगइन प्रतिक्रिया आधिकारिक छ।"
     },
     "errors": {
+      "businessDateRequired": "व्यापार मिति आवश्यक छ।",
+      "tellerRequired": "टेलर आवश्यक छ।",
+      "cashierRequired": "क्यासियर आवश्यक छ।",
+      "currencyRequired": "मुद्रा आवश्यक छ।",
       "cashiers": "क्यासियरहरू लोड गर्न सकिएन",
       "closing": "बन्द गर्न सकिएन",
       "context": "बन्द गर्ने सन्दर्भ लोड गर्न सकिएन",
@@ -8331,6 +8342,8 @@
     "invalidTeller": "मान्य क्यासियर छान्नुहोस्।",
     "invalidCurrency": "मान्य मुद्रा छान्नुहोस्।",
     "duplicate": "यो सन्दर्भ अर्को सटहीमा पहिले नै प्रयोग भएको छ।",
+    "exchangeToRequired": "सटही गर्ने क्यासियर आवश्यक छ।",
+    "currencyRequired": "मुद्रा आवश्यक छ।",
     "conflict": "मौज्दात परिवर्तन भएको छ। ताजा गरी पुनः प्रयास गर्नुहोस्।"
   },
   "eod": {

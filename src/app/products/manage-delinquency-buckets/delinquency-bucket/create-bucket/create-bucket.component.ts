@@ -35,6 +35,7 @@ import { FindPipe } from '../../../../pipes/find.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { DelinquencyBucketBaseComponent } from '../../delinquency-base.component';
 import { EnumOptionData, StringEnumOptionData } from 'app/shared/models/option-data.model';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 @Component({
   selector: 'mifosx-create-bucket',
@@ -60,6 +61,7 @@ import { EnumOptionData, StringEnumOptionData } from 'app/shared/models/option-d
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateBucketComponent extends DelinquencyBucketBaseComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(UntypedFormBuilder);
   private productsService = inject(ProductsService);
   private router = inject(Router);
@@ -241,6 +243,9 @@ export class CreateBucketComponent extends DelinquencyBucketBaseComponent implem
    */
   submit() {
     this.productsService.createDelinquencyBucket(this.payloadData).subscribe((response: any) => {
+      if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+        return;
+      }
       this.router.navigate(
         [
           '../',
