@@ -47,7 +47,10 @@ export class Datatables {
     'share_product_id'
   ];
 
-  public getFormfields(columns: any, dateTransformColumns: string[], dataTableEntryObject: any) {
+  public getFormfields(columns: any, dateTransformColumns: string[], dataTableEntryObject: any): any {
+    if (!Array.isArray(columns)) {
+      return [];
+    }
     return columns.map((column: any) => {
       const displayLabel = this.getDisplayLabel(column.columnName);
       const colName = column.columnName ? column.columnName.toLowerCase().replace(/[_\s]+/g, '') : '';
@@ -100,8 +103,8 @@ export class Datatables {
             required: column.isColumnNullable ? false : true
           });
         case 'DATE': {
-          dateTransformColumns.push(column.columnName);
-          if (!dataTableEntryObject.dateFormat) {
+          dateTransformColumns?.push(column.columnName);
+          if (dataTableEntryObject && !dataTableEntryObject.dateFormat) {
             dataTableEntryObject.dateFormat = Dates.DEFAULT_DATEFORMAT;
           }
           const datepicker = new DatepickerBase({
@@ -117,8 +120,10 @@ export class Datatables {
           return datepicker;
         }
         case 'DATETIME': {
-          dateTransformColumns.push(column.columnName);
-          dataTableEntryObject.dateFormat = Dates.DEFAULT_DATETIMEFORMAT;
+          dateTransformColumns?.push(column.columnName);
+          if (dataTableEntryObject) {
+            dataTableEntryObject.dateFormat = Dates.DEFAULT_DATETIMEFORMAT;
+          }
           return new DateTimepickerBase({
             controlName: column.columnName,
             label: displayLabel,
@@ -149,19 +154,27 @@ export class Datatables {
   }
 
   public filterSystemColumns(columnHeaders: any): any {
+    if (!Array.isArray(columnHeaders)) {
+      return [];
+    }
     return columnHeaders.filter((column: any, index: number) => {
-      if (!this.isSystemColumn(column.columnName)) {
+      if (column && !this.isSystemColumn(column.columnName)) {
         column.idx = index;
-        return column;
+        return true;
       }
+      return false;
     });
   }
 
   public getInputName(datatableInput: any): string {
-    if (datatableInput.columnName && datatableInput.columnName.includes('_cd_')) {
-      return datatableInput.columnName.split('_cd_')[0];
+    const columnName = datatableInput?.columnName;
+    if (!columnName) {
+      return '';
     }
-    return datatableInput.columnName;
+    if (columnName.includes('_cd_')) {
+      return columnName.split('_cd_')[0];
+    }
+    return columnName;
   }
 
   public isNumeric(columnType: string): boolean {
@@ -201,25 +214,38 @@ export class Datatables {
   }
 
   public buildPayload(datatableInputs: any, datatableDataValues: any, dateFormat: string, output: any): any {
+    const target = output ?? {};
+    if (!Array.isArray(datatableInputs)) {
+      return target;
+    }
+    const values = datatableDataValues ?? {};
     let existDate = false;
     datatableInputs.forEach((input: any) => {
+      if (!input?.columnName) {
+        return;
+      }
       const controlName = this.getInputName(input);
+      const value = values[controlName];
+      const isBlank = value === null || value === undefined || value === '';
       if (this.isNumeric(input.columnDisplayType)) {
-        const value = datatableDataValues[controlName];
         // A blank optional number must stay empty: converting it would store 0 for a value nobody entered.
-        output[input.columnName] = value === null || value === undefined || value === '' ? null : Number(value);
+        target[input.columnName] = isBlank ? null : Number(value);
       } else if (this.isDate(input.columnDisplayType)) {
-        output[input.columnName] = this.dateUtils.formatDate(datatableDataValues[controlName], dateFormat);
-        existDate = true;
+        if (isBlank) {
+          target[input.columnName] = null;
+        } else {
+          target[input.columnName] = this.dateUtils.formatDate(value, dateFormat);
+          existDate = true;
+        }
       } else {
-        output[input.columnName] = datatableDataValues[controlName];
+        target[input.columnName] = value;
       }
     });
 
     if (existDate) {
-      output['dateFormat'] = dateFormat;
+      target['dateFormat'] = dateFormat;
     }
-    return output;
+    return target;
   }
 
   public isSystemDefined(attr: string): boolean {
@@ -281,10 +307,10 @@ export class Datatables {
   }
 
   public getCodeLookupValue(columnHeader: any, id: number): string {
-    if (!columnHeader?.columnValues || id === null || id === undefined) {
+    if (!Array.isArray(columnHeader?.columnValues) || id === null || id === undefined) {
       return '';
     }
-    const codeValue = columnHeader.columnValues.find((cv: any) => cv.id === id);
+    const codeValue = columnHeader.columnValues.find((cv: any) => cv?.id === id);
     return codeValue ? codeValue.value : id.toString();
   }
 
@@ -330,19 +356,24 @@ export class Datatables {
   }
 
   public isValidUrl(urlString: string): boolean {
+    if (!urlString) {
+      return false;
+    }
     try {
       const url = new URL(urlString);
-      return url.protocol.startsWith('http') || url.protocol.startsWith('https');
+      return url.protocol === 'http:' || url.protocol === 'https:';
     } catch (e) {
       return false;
     }
   }
 
   public isPhoneNumberField(columnName: string): boolean {
-    if (!columnName) {
+    if (!columnName || typeof columnName !== 'string') {
       return false;
     }
-    const normalizedName = columnName.toLowerCase().replace(/[_\s]+/g, '');
+    const lowerName = columnName.toLowerCase();
+    const compactName = lowerName.replace(/[_\s]+/g, '');
+    const spacedName = lowerName.replace(/[_\s-]+/g, ' ');
     const phonePatterns = [
       /\bphone\b/,
       /\btelefono\b/,
@@ -356,6 +387,6 @@ export class Datatables {
       /\bmtn\b/,
       /\bairtel\b/
     ];
-    return phonePatterns.some((pattern) => pattern.test(normalizedName));
+    return phonePatterns.some((pattern) => pattern.test(compactName) || pattern.test(spacedName));
   }
 }
