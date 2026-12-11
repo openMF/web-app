@@ -3840,6 +3840,7 @@
       "Is Cash Payment": "नगद भुक्तानी छ",
       "Is Dependent": "निर्भर छ",
       "Is Dependent?": "निर्भर छ",
+      "Differential rate needs a base lending rate": "भिन्नता दरका लागि सक्रिय आधार कर्जा दर आवश्यक हुन्छ, र आधार कर्जा दर भिन्नता दर हुन सक्दैन",
       "Is Differential": "भिन्नता छ",
       "Is Equal Amortization": "समान परिशोधन छ",
       "Is Floating Rate": "फ्लोटिंग रेट हो",

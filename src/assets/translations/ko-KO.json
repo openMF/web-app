@@ -3840,6 +3840,7 @@
       "Is Cash Payment": "현금결제인가요",
       "Is Dependent": "종속적임",
       "Is Dependent?": "종속적임",
+      "Differential rate needs a base lending rate": "차등 금리는 활성화된 기준 대출 금리가 필요하며, 기준 대출 금리는 차등 금리가 될 수 없습니다",
       "Is Differential": "차등인가",
       "Is Equal Amortization": "균등 상각인가요?",
       "Is Floating Rate": "변동금리인가",

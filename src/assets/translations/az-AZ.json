@@ -3663,6 +3663,7 @@
       "Is Cash Payment": "Nağd ödənişdir",
       "Is Dependent": "Himayədədir",
       "Is Dependent?": "Himayədədir",
+      "Differential rate needs a base lending rate": "Diferensial dərəcə üçün aktiv baza kredit dərəcəsi lazımdır və baza kredit dərəcəsi diferensial ola bilməz",
       "Is Differential": "Fərq tətbiq olunur",
       "Is Equal Amortization": "Bərabər amortizasiyadırmı?",
       "Is Floating Rate": "Dəyişən dərəcədir",

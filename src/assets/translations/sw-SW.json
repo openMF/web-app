@@ -3840,6 +3840,7 @@
       "Is Cash Payment": "Ni Malipo ya Fedha",
       "Is Dependent": "Inategemea",
       "Is Dependent?": "Inategemea",
+      "Differential rate needs a base lending rate": "Kiwango tofauti kinahitaji kiwango hai cha msingi cha mkopo, na kiwango cha msingi cha mkopo hakiwezi kuwa tofauti",
       "Is Differential": "Ni Tofauti",
       "Is Equal Amortization": "Ni Usawa wa Mapato",
       "Is Floating Rate": "Ni Kiwango cha Kuelea",

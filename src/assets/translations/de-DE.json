@@ -3842,6 +3842,7 @@
       "Is Cash Payment": "Ist Barzahlung",
       "Is Dependent": "Ist abhängig",
       "Is Dependent?": "Ist abhängig",
+      "Differential rate needs a base lending rate": "Ein Differenzzinssatz erfordert einen aktiven Basiskreditzins, und ein Basiskreditzins kann kein Differenzzinssatz sein",
       "Is Differential": "Ist differenziell",
       "Is Equal Amortization": "Ist gleiche Amortisation",
       "Is Floating Rate": "Ist ein variabler Zinssatz",

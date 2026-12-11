@@ -3840,6 +3840,7 @@
       "Is Cash Payment": "Le paiement en espèces est-il",
       "Is Dependent": "Est dépendant",
       "Is Dependent?": "Est dépendant",
+      "Differential rate needs a base lending rate": "Un taux différentiel nécessite un taux de base des prêts actif, et un taux de base des prêts ne peut pas être différentiel",
       "Is Differential": "Est différentiel",
       "Is Equal Amortization": "L'amortissement est-il égal",
       "Is Floating Rate": "Le taux est flottant",

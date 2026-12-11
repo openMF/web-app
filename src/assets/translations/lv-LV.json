@@ -3840,6 +3840,7 @@
       "Is Cash Payment": "Ir skaidras naudas apmaksa",
       "Is Dependent": "Ir Atkarīgs",
       "Is Dependent?": "Ir Atkarīgs",
+      "Differential rate needs a base lending rate": "Diferenciālajai likmei ir nepieciešama aktīva bāzes aizdevuma likme, un bāzes aizdevuma likme nevar būt diferenciāla",
       "Is Differential": "Ir diferenciāls",
       "Is Equal Amortization": "Ir vienāda amortizācija",
       "Is Floating Rate": "Ir mainīgā likme",

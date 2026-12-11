@@ -983,7 +983,10 @@ const routes: Routes = [
             {
               path: 'create',
               component: CreateFloatingRateComponent,
-              data: { title: 'Create Floating Rate', breadcrumb: 'Create' }
+              data: { title: 'Create Floating Rate', breadcrumb: 'Create' },
+              resolve: {
+                floatingrates: FloatingRatesResolver
+              }
             },
             {
               path: ':id',
@@ -999,7 +1002,10 @@ const routes: Routes = [
                 {
                   path: 'edit',
                   component: EditFloatingRateComponent,
-                  data: { title: 'Edit Floating Rate', breadcrumb: 'Edit', routeParamBreadcrumb: false }
+                  data: { title: 'Edit Floating Rate', breadcrumb: 'Edit', routeParamBreadcrumb: false },
+                  resolve: {
+                    floatingrates: FloatingRatesResolver
+                  }
                 }
               ]
             }
