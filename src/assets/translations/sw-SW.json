@@ -6980,7 +6980,8 @@
         "RECURRINGDEPOSITPRODUCT": "Bidhaa ya amana ya mara kwa mara",
         "RECURRINGDEPOSITACCOUNT": "Akaunti ya amana ya mara kwa mara",
         "ACCOUNTTRANSFER": "Uhamishaji wa akaunti",
-        "SSBENEFICIARYTPT": "Wapokeaji TPT Huduma ya Kujitegemea"
+        "SSBENEFICIARYTPT": "Wapokeaji TPT Huduma ya Kujitegemea",
+        "copilot_conversation": "Mazungumzo ya Copilot"
       },
       "fields": {
         "name": "Jina",
@@ -7000,7 +7001,15 @@
         "submittedOnDate": "Imewasilishwa",
         "numberOfRepayments": "Idadi ya Marejesho",
         "repaymentEvery": "Kipindi cha malipo",
-        "interestRatePerPeriod": "Kiwango cha Riba"
+        "interestRatePerPeriod": "Kiwango cha Riba",
+        "conversation_id": "Mazungumzo",
+        "user_id": "Kitambulisho cha mtumiaji",
+        "prompt": "Swali",
+        "reasoning": "Hoja",
+        "response": "Jibu",
+        "model": "Modeli",
+        "provider": "Mtoa huduma",
+        "client_id": "Kitambulisho cha mteja"
       },
       "statuses": {
         "Processed": "Imechakatwa",

@@ -424,7 +424,7 @@ export class AuditTrailsComponent implements OnInit {
     )
       throw new Error('Mismatched audit detail');
     this.detail = event;
-    this.command = safeCommand(response.commandAsJson);
+    this.command = safeCommand(response.commandAsJson, event.entityName);
   }
   resourceLink(): string[] | null {
     const permissions = this.auth.getCredentials()?.permissions ?? [];

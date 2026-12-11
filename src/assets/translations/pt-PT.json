@@ -6980,7 +6980,8 @@
         "RECURRINGDEPOSITPRODUCT": "Produto de depósito recorrente",
         "RECURRINGDEPOSITACCOUNT": "Conta de depósito recorrente",
         "ACCOUNTTRANSFER": "Transferência de conta",
-        "SSBENEFICIARYTPT": "Beneficiários TPT Autoatendimento"
+        "SSBENEFICIARYTPT": "Beneficiários TPT Autoatendimento",
+        "copilot_conversation": "Conversa com o Copilot"
       },
       "fields": {
         "name": "Nome",
@@ -7000,7 +7001,15 @@
         "submittedOnDate": "Enviado em",
         "numberOfRepayments": "Número de reembolsos",
         "repaymentEvery": "Intervalo de pagamento",
-        "interestRatePerPeriod": "Taxa de juro"
+        "interestRatePerPeriod": "Taxa de juro",
+        "conversation_id": "Conversa",
+        "user_id": "ID do utilizador",
+        "prompt": "Pergunta",
+        "reasoning": "Raciocínio",
+        "response": "Resposta",
+        "model": "Modelo",
+        "provider": "Fornecedor",
+        "client_id": "ID do cliente"
       },
       "statuses": {
         "Processed": "Processado",

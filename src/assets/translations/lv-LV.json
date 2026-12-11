@@ -6980,7 +6980,8 @@
         "RECURRINGDEPOSITPRODUCT": "Periodiskā noguldījuma produkts",
         "RECURRINGDEPOSITACCOUNT": "Periodiskā noguldījuma konts",
         "ACCOUNTTRANSFER": "Konta pārvedums",
-        "SSBENEFICIARYTPT": "Labuma Saņēmēji TPT Pašapkalpošanās"
+        "SSBENEFICIARYTPT": "Labuma Saņēmēji TPT Pašapkalpošanās",
+        "copilot_conversation": "Copilot saruna"
       },
       "fields": {
         "name": "Vārds",
@@ -7000,7 +7001,15 @@
         "submittedOnDate": "Iesniegts",
         "numberOfRepayments": "Atmaksu skaits",
         "repaymentEvery": "Atmaksas intervāls",
-        "interestRatePerPeriod": "Procentu likme"
+        "interestRatePerPeriod": "Procentu likme",
+        "conversation_id": "Saruna",
+        "user_id": "Lietotāja ID",
+        "prompt": "Jautājums",
+        "reasoning": "Spriedums",
+        "response": "Atbilde",
+        "model": "Modelis",
+        "provider": "Nodrošinātājs",
+        "client_id": "Klienta ID"
       },
       "statuses": {
         "Processed": "Apstrādāts",
