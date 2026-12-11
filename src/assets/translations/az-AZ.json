@@ -5234,6 +5234,7 @@
       "Showing accounts of total": "{{total}} hesabdan {{shown}} hesab göstərilir",
       "Sub-account codes outside parent range": "Alt hesab kodları {{codes}} əsas hesabın {{parentCode}} diapazonundan kənardadır. Ardıcıl kodlar hesabatların oxunmasını asanlaşdırır.",
       "No accounts match the filters": "Cari axtarışa və filtrlərə uyğun hesab yoxdur.",
+      "Skip to main content": "Əsas məzmuna keçin",
       "No valid saved coordinates": "Saxlanılmış koordinatlar çatışmadığı və ya etibarsız olduğu üçün xəritə mövcud deyil.",
       "The transaction receipt could not be loaded. This may be due to:": "Əməliyyat qəbzini yükləmək mümkün olmadı. Bunun səbəbi ola bilər:",
       "Missing or incomplete report configuration": "Hesabat konfiqurasiyası çatışmır və ya natamamdır",

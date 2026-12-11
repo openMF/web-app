@@ -5442,6 +5442,7 @@
       "Showing accounts of total": "Showing {{shown}} of {{total}} accounts",
       "Sub-account codes outside parent range": "Sub-account codes {{codes}} fall outside the parent's {{parentCode}} range. Consistent codes make reports easier to read.",
       "No accounts match the filters": "No accounts match the current search and filters.",
+      "Skip to main content": "Skip to main content",
       "No valid saved coordinates": "A map is unavailable because saved coordinates are missing or invalid.",
       "The transaction receipt could not be loaded. This may be due to:": "The transaction receipt could not be loaded. This may be due to:",
       "Missing or incomplete report configuration": "Missing or incomplete report configuration",
