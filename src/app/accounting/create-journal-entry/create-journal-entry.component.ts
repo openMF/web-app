@@ -38,6 +38,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { positiveAmountValidator } from 'app/shared/validators/positive-amount.validator';
+import { HasUnsavedChanges, warnBeforeUnload } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 /**
  * Create Journal Entry component.
  */
@@ -55,7 +56,7 @@ import { positiveAmountValidator } from 'app/shared/validators/positive-amount.v
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CreateJournalEntryComponent implements OnInit, AfterViewInit {
+export class CreateJournalEntryComponent implements OnInit, AfterViewInit, HasUnsavedChanges {
   private formBuilder = inject(UntypedFormBuilder);
   private accountingService = inject(AccountingService);
   private settingsService = inject(SettingsService);
@@ -69,6 +70,10 @@ export class CreateJournalEntryComponent implements OnInit, AfterViewInit {
 
   isSubmitting = false;
   submitIdempotencyKey?: string;
+  /** The form values of the entry being posted. */
+  private submittedValue?: string;
+  /** The form values of the entry that was last posted. */
+  private postedValue?: string;
 
   /** Minimum transaction date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -104,6 +109,7 @@ export class CreateJournalEntryComponent implements OnInit, AfterViewInit {
    * @param {PopoverService} popoverService PopoverService.
    */
   constructor() {
+    warnBeforeUnload(this);
     this.assetExternalizationEnabled = false;
     this.route.data.subscribe(
       (data: { offices: any; currencies: any; paymentTypes: any; glAccounts: any; globalConfig: any }) => {
@@ -208,6 +214,22 @@ export class CreateJournalEntryComponent implements OnInit, AfterViewInit {
   }
 
   /**
+   * True when the user has entered anything in the journal entry that has not been submitted.
+   */
+  hasUnsavedChanges(): boolean {
+    // While submitting, or once posted, only edits made after submitting are unsaved.
+    const sentValue = this.isSubmitting ? this.submittedValue : this.postedValue;
+    if (sentValue !== undefined) {
+      return this.formValue() !== sentValue;
+    }
+    return !this.isSubmitting && !!this.journalEntryForm?.dirty;
+  }
+
+  private formValue(): string {
+    return JSON.stringify(this.journalEntryForm.getRawValue());
+  }
+
+  /**
    * Submits the journal entries form and creates journal entry,
    * if successful redirects to view created transaction.
    */
@@ -222,6 +244,8 @@ export class CreateJournalEntryComponent implements OnInit, AfterViewInit {
 
     this.isSubmitting = true;
     this.cdr.markForCheck();
+    const submittedValue = this.formValue();
+    this.submittedValue = submittedValue;
 
     const journalEntry = this.journalEntryForm.value;
     // TODO: Update once language and date settings are setup
@@ -239,6 +263,7 @@ export class CreateJournalEntryComponent implements OnInit, AfterViewInit {
     this.accountingService.createJournalEntry(journalEntry, this.submitIdempotencyKey).subscribe({
       next: (response) => {
         this.submitIdempotencyKey = undefined;
+        this.postedValue = submittedValue;
         this.router
           .navigate(
             [

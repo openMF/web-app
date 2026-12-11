@@ -37,6 +37,7 @@ import { ClientPreviewStepComponent } from '../client-stepper/client-preview-ste
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { Datatables } from 'app/core/utils/datatables';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import { HasUnsavedChanges, warnBeforeUnload } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 
 /**
  * Create Client Component.
@@ -60,7 +61,7 @@ import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CreateClientComponent {
+export class CreateClientComponent implements HasUnsavedChanges {
   private pendingApproval = inject(PendingApprovalService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -72,6 +73,10 @@ export class CreateClientComponent {
 
   /** True while the create client request is in flight. */
   isSubmitting = false;
+  /** What is being sent for the client. */
+  private submittedClientState?: string;
+  /** What was sent for the client once it has been created. */
+  private createdClientState?: string;
   /** Idempotency key reused if the same submission is retried. */
   submitIdempotencyKey?: string;
 
@@ -100,6 +105,7 @@ export class CreateClientComponent {
    * @param {SettingsService} settingsService Setting service
    */
   constructor() {
+    warnBeforeUnload(this);
     this.route.data
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((data: { clientTemplate: any; clientAddressFieldConfig: any }) => {
@@ -173,6 +179,36 @@ export class CreateClientComponent {
   }
 
   /**
+   * True when the user has entered anything for the new client that has not been submitted.
+   */
+  hasUnsavedChanges(): boolean {
+    const dialogDraft = !!(this.clientFamilyMembersStep?.hasMemberDraft() || this.clientAddressStep?.hasAddressDraft());
+    // While submitting, or once created, only edits made after submitting are unsaved.
+    const sentState = this.createdClientState ?? (this.isSubmitting ? this.submittedClientState : undefined);
+    if (sentState !== undefined) {
+      return dialogDraft || this.clientState() !== sentState;
+    }
+    if (this.isSubmitting) {
+      return false;
+    }
+    return !!(
+      dialogDraft ||
+      this.clientGeneralStep?.createClientForm?.dirty ||
+      this.clientFamilyMembersStep?.clientFamilyMembers?.length ||
+      this.clientAddressStep?.clientAddressData?.length ||
+      this.clientDatatables?.some((datatable) => datatable.datatableForm?.dirty)
+    );
+  }
+
+  /** Everything the page sends for the new client, to compare before and after creating it. */
+  private clientState(): string {
+    return JSON.stringify({
+      client: this.client,
+      datatables: this.clientDatatables?.map((datatable) => datatable.payload) ?? []
+    });
+  }
+
+  /**
    * Submits the create client form.
    */
   submit() {
@@ -185,6 +221,8 @@ export class CreateClientComponent {
     }
     this.isSubmitting = true;
     this.cdr.markForCheck();
+    const submittedState = this.clientState();
+    this.submittedClientState = submittedState;
 
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -207,6 +245,7 @@ export class CreateClientComponent {
     this.clientsService.createClient(clientData, this.submitIdempotencyKey).subscribe({
       next: (response: any) => {
         this.submitIdempotencyKey = undefined;
+        this.createdClientState = submittedState;
         if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
           return;
         }

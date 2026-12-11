@@ -1986,7 +1986,9 @@
       "Details": "Maelezo",
       "Copy diagnostics": "Nakili uchunguzi",
       "Report issue": "Ripoti tatizo",
-      "Create Fee Refund": "Unda Marejesho ya Ada"
+      "Create Fee Refund": "Unda Marejesho ya Ada",
+      "Stay on this page": "Baki kwenye ukurasa huu",
+      "Leave and discard changes": "Ondoka na utupe mabadiliko"
     },
     "catalogs": {
       "% Amount": "Kiasi",
@@ -3027,7 +3029,8 @@
       "Location": "Mahali",
       "Connection": "Muunganisho",
       "Versions": "Matoleo",
-      "Session": "Kipindi"
+      "Session": "Kipindi",
+      "Unsaved Changes": "Mabadiliko ambayo hayajahifadhiwa"
     },
     "inputs": {
       "Search by name or GL code": "Tafuta kwa jina au msimbo wa GL",
@@ -5419,7 +5422,8 @@
       "Activate tenant": "Washa tenant {{identifier}}",
       "Deactivate tenant": "Zima tenant {{identifier}} — kila ombi linaloelekezwa kwake litakataliwa hadi iwashwe tena",
       "Suspend tenant": "Simamisha tenant {{identifier}} — kila ombi linaloelekezwa kwake litakataliwa hadi iwashwe tena",
-      "Remove tenant": "Ondoa kiingilio cha rejista cha {{identifier}} — hifadhidata yake inabaki salama na hakuna data ya tenant inayofutwa"
+      "Remove tenant": "Ondoa kiingilio cha rejista cha {{identifier}} — hifadhidata yake inabaki salama na hakuna data ya tenant inayofutwa",
+      "You have unsaved changes on this page": "Una mabadiliko ambayo hayajahifadhiwa kwenye ukurasa huu. Ukiondoka sasa, taarifa ulizoingiza zitapotea."
     },
     "text": {
       "Manage offices description": "Ofisi na matawi ya shirika lako na ngazi zake.",

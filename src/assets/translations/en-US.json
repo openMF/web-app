@@ -1988,7 +1988,9 @@
       "Details": "Details",
       "Copy diagnostics": "Copy diagnostics",
       "Report issue": "Report issue",
-      "Create Fee Refund": "Create Fee Refund"
+      "Create Fee Refund": "Create Fee Refund",
+      "Stay on this page": "Stay on this page",
+      "Leave and discard changes": "Leave and discard changes"
     },
     "catalogs": {
       "% Amount": "% Amount",
@@ -3030,7 +3032,8 @@
       "Location": "Location",
       "Connection": "Connection",
       "Versions": "Versions",
-      "Session": "Session"
+      "Session": "Session",
+      "Unsaved Changes": "Unsaved Changes"
     },
     "inputs": {
       "Search by name or GL code": "Search by name or GL code",
@@ -5420,7 +5423,8 @@
       "Activate tenant": "Activate the tenant {{identifier}}",
       "Deactivate tenant": "Deactivate the tenant {{identifier}} — every request for it will be refused until it is activated again",
       "Suspend tenant": "Suspend the tenant {{identifier}} — every request for it will be refused until it is activated again",
-      "Remove tenant": "Remove the registry entry for {{identifier}} — its database is left untouched and no tenant data is deleted"
+      "Remove tenant": "Remove the registry entry for {{identifier}} — its database is left untouched and no tenant data is deleted",
+      "You have unsaved changes on this page": "You have unsaved changes on this page. If you leave now, the information you entered will be lost."
     },
     "text": {
       "Manage offices description": "Offices and branches of your organization, and how they report to each other.",

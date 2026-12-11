@@ -1986,7 +1986,9 @@
       "Details": "Dettagli",
       "Copy diagnostics": "Copia diagnostica",
       "Report issue": "Segnala un problema",
-      "Create Fee Refund": "Crea rimborso commissione"
+      "Create Fee Refund": "Crea rimborso commissione",
+      "Stay on this page": "Rimani su questa pagina",
+      "Leave and discard changes": "Esci e scarta le modifiche"
     },
     "catalogs": {
       "% Amount": "Quantità",
@@ -3027,7 +3029,8 @@
       "Location": "Posizione",
       "Connection": "Connessione",
       "Versions": "Versioni",
-      "Session": "Sessione"
+      "Session": "Sessione",
+      "Unsaved Changes": "Modifiche non salvate"
     },
     "inputs": {
       "Search by name or GL code": "Cerca per nome o codice contabile",
@@ -5419,7 +5422,8 @@
       "Activate tenant": "Attivare il tenant {{identifier}}",
       "Deactivate tenant": "Disattivare il tenant {{identifier}} — ogni richiesta destinata a esso verrà rifiutata finché non viene riattivato",
       "Suspend tenant": "Sospendere il tenant {{identifier}} — ogni richiesta destinata a esso verrà rifiutata finché non viene riattivato",
-      "Remove tenant": "Rimuovere la voce di registro di {{identifier}} — il suo database resta intatto e nessun dato del tenant viene eliminato"
+      "Remove tenant": "Rimuovere la voce di registro di {{identifier}} — il suo database resta intatto e nessun dato del tenant viene eliminato",
+      "You have unsaved changes on this page": "Ci sono modifiche non salvate in questa pagina. Se esci ora, le informazioni inserite andranno perse."
     },
     "text": {
       "Manage offices description": "Uffici e filiali della tua organizzazione e la loro gerarchia.",

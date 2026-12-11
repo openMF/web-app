@@ -1986,7 +1986,9 @@
       "Details": "Detalės",
       "Copy diagnostics": "Kopijuoti diagnostiką",
       "Report issue": "Pranešti apie problemą",
-      "Create Fee Refund": "Sukurti mokesčio grąžinimą"
+      "Create Fee Refund": "Sukurti mokesčio grąžinimą",
+      "Stay on this page": "Likti šiame puslapyje",
+      "Leave and discard changes": "Išeiti ir atmesti pakeitimus"
     },
     "catalogs": {
       "% Amount": "Suma",
@@ -3027,7 +3029,8 @@
       "Location": "Vieta",
       "Connection": "Ryšys",
       "Versions": "Versijos",
-      "Session": "Sesija"
+      "Session": "Sesija",
+      "Unsaved Changes": "Neišsaugoti pakeitimai"
     },
     "inputs": {
       "Search by name or GL code": "Ieškoti pagal pavadinimą arba DK kodą",
@@ -5419,7 +5422,8 @@
       "Activate tenant": "Aktyvuoti nuomininką {{identifier}}",
       "Deactivate tenant": "Deaktyvuoti nuomininką {{identifier}} — visos jam skirtos užklausos bus atmestos, kol jis nebus vėl aktyvuotas",
       "Suspend tenant": "Sustabdyti nuomininką {{identifier}} — visos jam skirtos užklausos bus atmestos, kol jis nebus vėl aktyvuotas",
-      "Remove tenant": "Pašalinti {{identifier}} registro įrašą — jo duomenų bazė lieka nepaliesta ir jokie nuomininko duomenys nėra ištrinami"
+      "Remove tenant": "Pašalinti {{identifier}} registro įrašą — jo duomenų bazė lieka nepaliesta ir jokie nuomininko duomenys nėra ištrinami",
+      "You have unsaved changes on this page": "Šiame puslapyje yra neišsaugotų pakeitimų. Jei dabar išeisite, įvesta informacija bus prarasta."
     },
     "text": {
       "Manage offices description": "Jūsų organizacijos skyriai ir jų pavaldumas.",

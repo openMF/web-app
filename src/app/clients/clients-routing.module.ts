@@ -36,6 +36,7 @@ import { ViewChargeComponent } from './clients-view/charges/view-charge/view-cha
 import { ClientPayChargesComponent } from './clients-view/charges/client-pay-charges/client-pay-charges.component';
 import { EditClientComponent } from './edit-client/edit-client.component';
 import { CreateClientComponent } from './create-client/create-client.component';
+import { unsavedChangesGuard } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 
 /** Custom Resolvers */
 import { investmentUnsavedGuard } from '../products/investment-products/investment-access.service';
@@ -79,6 +80,7 @@ const routes: Routes = [
           path: 'create',
           data: { title: 'Create Client', breadcrumb: 'Create Client', routeParamBreadcrumb: false },
           component: CreateClientComponent,
+          canDeactivate: [unsavedChangesGuard],
           resolve: {
             clientAddressFieldConfig: ClientAddressFieldConfigurationResolver,
             clientTemplate: ClientTemplateResolver

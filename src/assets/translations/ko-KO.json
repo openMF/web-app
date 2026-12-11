@@ -1986,7 +1986,9 @@
       "Details": "세부 정보",
       "Copy diagnostics": "진단 정보 복사",
       "Report issue": "문제 신고",
-      "Create Fee Refund": "수수료 환불 생성"
+      "Create Fee Refund": "수수료 환불 생성",
+      "Stay on this page": "이 페이지에 머무르기",
+      "Leave and discard changes": "변경 사항 버리고 나가기"
     },
     "catalogs": {
       "% Amount": "양",
@@ -3027,7 +3029,8 @@
       "Location": "위치",
       "Connection": "연결",
       "Versions": "버전",
-      "Session": "세션"
+      "Session": "세션",
+      "Unsaved Changes": "저장되지 않은 변경 사항"
     },
     "inputs": {
       "Search by name or GL code": "이름 또는 GL 코드로 검색",
@@ -5419,7 +5422,8 @@
       "Activate tenant": "테넌트 {{identifier}}을(를) 활성화합니다",
       "Deactivate tenant": "테넌트 {{identifier}}을(를) 비활성화합니다 — 다시 활성화할 때까지 해당 테넌트로 향하는 모든 요청이 거부됩니다",
       "Suspend tenant": "테넌트 {{identifier}}을(를) 일시 중지합니다 — 다시 활성화할 때까지 해당 테넌트로 향하는 모든 요청이 거부됩니다",
-      "Remove tenant": "{{identifier}}의 레지스트리 항목을 제거합니다 — 데이터베이스는 그대로 유지되며 테넌트 데이터는 삭제되지 않습니다"
+      "Remove tenant": "{{identifier}}의 레지스트리 항목을 제거합니다 — 데이터베이스는 그대로 유지되며 테넌트 데이터는 삭제되지 않습니다",
+      "You have unsaved changes on this page": "이 페이지에 저장되지 않은 변경 사항이 있습니다. 지금 나가면 입력한 정보가 사라집니다."
     },
     "text": {
       "Manage offices description": "조직의 지점 및 사무소와 그 상하 관계입니다.",
