@@ -58,7 +58,7 @@ const routes: Routes = [
             {
               path: 'edit',
               component: CreateEditComponent,
-              data: { mode: 'edit', breadcrumb: 'Edit', routeParamBreadcrumb: false },
+              data: { title: 'Edit Template', mode: 'edit', breadcrumb: 'Edit', routeParamBreadcrumb: false },
               resolve: { templateData: EditTemplateResolver }
             }
           ]
