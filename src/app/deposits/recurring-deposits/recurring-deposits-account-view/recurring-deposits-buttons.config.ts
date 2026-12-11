@@ -143,7 +143,7 @@ export class RecurringDepositsButtonsConfiguration {
           {
             name: 'Add Charge',
             icon: 'plus',
-            taskPermissionName: 'ADDCHARGE_RECURRINGDEPOSITACCOUNT'
+            taskPermissionName: 'CREATE_SAVINGSACCOUNTCHARGE'
           },
           {
             name: 'Delete',
@@ -157,7 +157,7 @@ export class RecurringDepositsButtonsConfiguration {
           {
             name: 'Add Charge',
             icon: 'plus',
-            taskPermissionName: 'ADDCHARGE_RECURRINGDEPOSITACCOUNT'
+            taskPermissionName: 'CREATE_SAVINGSACCOUNTCHARGE'
           }
         ];
         break;
