@@ -105,7 +105,7 @@ export class CustomDateAdapter extends NativeDateAdapter {
     }
 
     if (typeof value !== 'string' || value.trim() === '') {
-      return super.parse(value);
+      return null;
     }
 
     const trimmed = value.trim();
@@ -113,22 +113,14 @@ export class CustomDateAdapter extends NativeDateAdapter {
     // 1. Purely numeric input (compact format like "06042006" or "060406")
     //    Must be handled BEFORE native parsing — Date.parse() misinterprets numeric strings as years.
     if (/^\d+$/.test(trimmed)) {
-      const compactResult = this.parseCompactNumeric(trimmed);
-      if (compactResult) {
-        return compactResult;
-      }
-      return null;
+      return this.parseCompactNumeric(trimmed) ?? this.invalid();
     }
 
     // 2. Numeric input with separators (e.g., "06 04 2006", "06-04-2006", "06/04/2006")
     //    Must be handled BEFORE native parsing — Date.parse() uses browser locale (US: MM/DD/YYYY)
     //    which may not match the user's configured format.
     if (this.isNumericWithSeparators(trimmed)) {
-      const separatedResult = this.parseSeparatedNumeric(trimmed);
-      if (separatedResult) {
-        return separatedResult;
-      }
-      // Fall through to native parsing if separated parsing fails
+      return this.parseSeparatedNumeric(trimmed) ?? this.invalid();
     }
 
     // 3. Non-numeric input (contains letters, e.g., "April 6, 2006", "6 April 2006")
@@ -172,8 +164,14 @@ export class CustomDateAdapter extends NativeDateAdapter {
     }
 
     const dateFormat = this.settingsService.dateFormat;
+    if (!dateFormat) {
+      return null;
+    }
+
     const order = getComponentOrder(dateFormat);
-    const shortYear = usesShortYear(dateFormat);
+    if (order.length !== 3) {
+      return null;
+    }
 
     let day = 0;
     let month = 0;
@@ -195,7 +193,8 @@ export class CustomDateAdapter extends NativeDateAdapter {
     }
 
     // Handle 2-digit year
-    if (shortYear || (year >= 0 && year <= 99 && parts[order.indexOf('year')]?.length <= 2)) {
+    const yearPart = parts[order.indexOf('year')];
+    if (yearPart && yearPart.length <= 2) {
       year = year < 50 ? 2000 + year : 1900 + year;
     }
 
@@ -210,14 +209,17 @@ export class CustomDateAdapter extends NativeDateAdapter {
       return null;
     }
 
-    const date = this.createDate(year, month - 1, day);
+    try {
+      const date = this.createDate(year, month - 1, day);
 
-    // Verify the date components match (catches invalid dates like Feb 31)
-    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+      if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+        return null;
+      }
+
+      return date;
+    } catch {
       return null;
     }
-
-    return date;
   }
 
   /**
@@ -230,9 +232,9 @@ export class CustomDateAdapter extends NativeDateAdapter {
   private parseCompactNumeric(digits: string): Date | null {
     const dateFormat = this.settingsService.dateFormat;
     const order = getComponentOrder(dateFormat);
-    const shortYear = usesShortYear(dateFormat);
 
     // Determine expected digit length
+    const shortYear = usesShortYear(dateFormat);
     const expectedLength = shortYear ? 6 : 8;
 
     if (digits.length !== expectedLength) {
@@ -257,6 +259,9 @@ export class CustomDateAdapter extends NativeDateAdapter {
    * @returns A valid Date object, or null if the extracted values are invalid
    */
   private extractDate(digits: string, order: string[], shortYear: boolean): Date | null {
+    if (order.length !== 3) {
+      return null;
+    }
     const yearLen = shortYear ? 2 : 4;
     let pos = 0;
     let day = 0;
@@ -299,14 +304,16 @@ export class CustomDateAdapter extends NativeDateAdapter {
       return null;
     }
 
-    // Create the date and validate it (e.g., Feb 30 should be invalid)
-    const date = this.createDate(year, month - 1, day);
+    try {
+      const date = this.createDate(year, month - 1, day);
 
-    // Verify the date components match what we extracted (catches invalid dates like Feb 31)
-    if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+      if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+        return null;
+      }
+
+      return date;
+    } catch {
       return null;
     }
-
-    return date;
   }
 }
