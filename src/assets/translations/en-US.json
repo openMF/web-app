@@ -8138,6 +8138,10 @@
       "previewOnly": "These entry totals are a preview. The Savings Plugin response is authoritative."
     },
     "errors": {
+      "businessDateRequired": "Business Date is required.",
+      "tellerRequired": "Teller is required.",
+      "cashierRequired": "Cashier is required.",
+      "currencyRequired": "Currency is required.",
       "cashiers": "Cashiers could not be loaded",
       "closing": "Closing could not be completed",
       "context": "Closing context could not be loaded",
@@ -8330,6 +8334,8 @@
     "invalidTeller": "Select a valid teller.",
     "invalidCurrency": "Select a valid currency.",
     "duplicate": "This reference was already used for another exchange.",
+    "exchangeToRequired": "Exchange To is required.",
+    "currencyRequired": "Currency is required.",
     "conflict": "Inventory changed. Refresh and try again."
   },
   "eod": {

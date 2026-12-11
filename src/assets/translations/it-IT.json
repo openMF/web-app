@@ -8080,7 +8080,7 @@
       "search": "Descrizione o riferimento",
       "settlementsDeposits": "Liquidazioni e depositi",
       "status": "Stato",
-      "teller": "Cassiere",
+      "teller": "Sportello",
       "toDate": "Ad oggi",
       "total": "Totale",
       "transactionType": "Tipo di Transazione"
@@ -8145,6 +8145,10 @@
       "previewOnly": "Questi totali delle voci sono un'anteprima. La risposta del plugin Saving è autorevole."
     },
     "errors": {
+      "businessDateRequired": "La data lavorativa è obbligatoria.",
+      "tellerRequired": "Lo sportello è obbligatorio.",
+      "cashierRequired": "Il cassiere è obbligatorio.",
+      "currencyRequired": "La valuta è obbligatoria.",
       "cashiers": "Impossibile caricare i cassieri",
       "closing": "Impossibile completare la chiusura",
       "context": "Impossibile caricare il contesto di chiusura",
@@ -8337,6 +8341,8 @@
     "invalidTeller": "Seleziona un cassiere valido.",
     "invalidCurrency": "Seleziona una valuta valida.",
     "duplicate": "Questo riferimento è già stato usato per un altro cambio.",
+    "exchangeToRequired": "Il campo Cambia con è obbligatorio.",
+    "currencyRequired": "La valuta è obbligatoria.",
     "conflict": "La disponibilità è cambiata. Aggiorna e riprova."
   },
   "eod": {

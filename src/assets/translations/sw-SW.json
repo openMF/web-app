@@ -8080,7 +8080,7 @@
       "search": "Maelezo au kumbukumbu",
       "settlementsDeposits": "Makazi na Amana",
       "status": "Hali",
-      "teller": "Mtangazaji",
+      "teller": "Mhudumu wa benki",
       "toDate": "Mpaka leo",
       "total": "Jumla",
       "transactionType": "Aina ya Muamala"
@@ -8145,6 +8145,10 @@
       "previewOnly": "Jumla hizi za ingizo ni onyesho la kukagua. Jibu la Programu-jalizi ya Akiba ni halali."
     },
     "errors": {
+      "businessDateRequired": "Tarehe ya Biashara inahitajika.",
+      "tellerRequired": "Mhudumu wa benki anahitajika.",
+      "cashierRequired": "Keshia anahitajika.",
+      "currencyRequired": "Sarafu inahitajika.",
       "cashiers": "Keshia hazikuweza kupakiwa",
       "closing": "Kufunga hakuweza kukamilika",
       "context": "Muktadha wa kufunga haukuweza kupakiwa",
@@ -8337,6 +8341,8 @@
     "invalidTeller": "Chagua mhudumu halali.",
     "invalidCurrency": "Chagua sarafu halali.",
     "duplicate": "Rejeleo hili tayari limetumika kwa ubadilishaji mwingine.",
+    "exchangeToRequired": "Sehemu ya Badilishana na inahitajika.",
+    "currencyRequired": "Sarafu inahitajika.",
     "conflict": "Akiba imebadilika. Sasisha na ujaribu tena."
   },
   "eod": {

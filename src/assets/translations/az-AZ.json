@@ -7930,6 +7930,10 @@
       "previewOnly": "Bu daxilolma cəmləri ilkin baxış üçündür. Savings Plugin cavabı əsas götürülür."
     },
     "errors": {
+      "businessDateRequired": "Əməliyyat tarixi tələb olunur.",
+      "tellerRequired": "Kassa tələb olunur.",
+      "cashierRequired": "Kassir tələb olunur.",
+      "currencyRequired": "Valyuta tələb olunur.",
       "cashiers": "Kassirləri yükləmək mümkün olmadı",
       "closing": "Bağlanmanı tamamlamaq mümkün olmadı",
       "context": "Bağlanma məlumatlarını yükləmək mümkün olmadı",
@@ -8325,6 +8329,8 @@
     "invalidTeller": "Etibarlı kassir seçin.",
     "invalidCurrency": "Etibarlı valyuta seçin.",
     "duplicate": "Bu istinad artıq başqa mübadilə üçün istifadə olunub.",
+    "exchangeToRequired": "Mübadilə edilən kassir tələb olunur.",
+    "currencyRequired": "Valyuta tələb olunur.",
     "conflict": "Ehtiyat dəyişib. Yeniləyin və yenidən cəhd edin."
   },
   "eod": {

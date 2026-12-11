@@ -64,6 +64,9 @@
           <mat-form-field>
             <mat-label>{{ 'web1232.fields.businessDate' | translate }}</mat-label>
             <input matInput type="date" formControlName="businessDate" required />
+            @if (contextForm.controls.businessDate.hasError('required')) {
+              <mat-error>{{ 'web1232.errors.businessDateRequired' | translate }}</mat-error>
+            }
           </mat-form-field>
 
           <mat-form-field>
@@ -73,6 +76,9 @@
                 <mat-option [value]="teller.id">{{ teller.name || teller.id }}</mat-option>
               }
             </mat-select>
+            @if (contextForm.controls.tellerId.hasError('required')) {
+              <mat-error>{{ 'web1232.errors.tellerRequired' | translate }}</mat-error>
+            }
           </mat-form-field>
 
           <mat-form-field>
@@ -84,6 +90,9 @@
                 }}</mat-option>
               }
             </mat-select>
+            @if (contextForm.controls.cashierId.hasError('required')) {
+              <mat-error>{{ 'web1232.errors.cashierRequired' | translate }}</mat-error>
+            }
           </mat-form-field>
 
           <mat-form-field>
@@ -93,6 +102,9 @@
                 <mat-option [value]="currency.code">{{ currency.code }} - {{ currency.name }}</mat-option>
               }
             </mat-select>
+            @if (contextForm.controls.currencyCode.hasError('required')) {
+              <mat-error>{{ 'web1232.errors.currencyRequired' | translate }}</mat-error>
+            }
           </mat-form-field>
 
           <div class="form-action">

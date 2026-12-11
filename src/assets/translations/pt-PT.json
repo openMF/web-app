@@ -8080,7 +8080,7 @@
       "search": "Descrição ou referência",
       "settlementsDeposits": "Liquidações e depósitos",
       "status": "Status",
-      "teller": "Caixa",
+      "teller": "Balcão",
       "toDate": "A data",
       "total": "Total",
       "transactionType": "Tipo de Transação"
@@ -8145,6 +8145,10 @@
       "previewOnly": "Esses totais de entrada são uma prévia. A resposta do Savings Plugin é oficial."
     },
     "errors": {
+      "businessDateRequired": "A Data Comercial é obrigatória.",
+      "tellerRequired": "O balcão é obrigatório.",
+      "cashierRequired": "O caixa é obrigatório.",
+      "currencyRequired": "A moeda é obrigatória.",
       "cashiers": "Não foi possível carregar os caixas",
       "closing": "Não foi possível concluir o fechamento",
       "context": "Não foi possível carregar o contexto de fechamento",
@@ -8337,6 +8341,8 @@
     "invalidTeller": "Selecione um caixa válido.",
     "invalidCurrency": "Selecione uma moeda válida.",
     "duplicate": "Esta referência já foi utilizada noutra troca.",
+    "exchangeToRequired": "O campo Trocar com é obrigatório.",
+    "currencyRequired": "A moeda é obrigatória.",
     "conflict": "As existências mudaram. Atualize e tente novamente."
   },
   "eod": {

@@ -8140,6 +8140,10 @@
       "previewOnly": "Estos totales de entrada son una vista previa. La respuesta del complemento de ahorros tiene autoridad."
     },
     "errors": {
+      "businessDateRequired": "La fecha del sistema es obligatoria.",
+      "tellerRequired": "La ventanilla es obligatoria.",
+      "cashierRequired": "El cajero es obligatorio.",
+      "currencyRequired": "La moneda es obligatoria.",
       "cashiers": "No se pudieron cargar los cajeros",
       "closing": "No se pudo completar el cierre",
       "context": "No se pudo cargar el contexto de cierre",
@@ -8332,6 +8336,8 @@
     "invalidTeller": "Seleccione un cajero válido.",
     "invalidCurrency": "Seleccione una moneda válida.",
     "duplicate": "Esta referencia ya se utilizó para otro cambio.",
+    "exchangeToRequired": "El campo Cambiar con es obligatorio.",
+    "currencyRequired": "La moneda es obligatoria.",
     "conflict": "Las existencias han cambiado. Actualice e inténtelo de nuevo."
   },
   "eod": {

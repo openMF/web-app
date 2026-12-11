@@ -22,19 +22,25 @@
       <div class="panels">
         <mat-form-field>
           <mat-label>{{ 'cashExchange.exchangeTo' | translate }}</mat-label>
-          <mat-select formControlName="cashierId">
+          <mat-select required formControlName="cashierId">
             @for (teller of context?.tellers; track teller.id) {
               <mat-option [value]="teller.id">{{ teller.name }} ({{ teller.code }})</mat-option>
             }
           </mat-select>
+          @if (form.controls.cashierId.hasError('required')) {
+            <mat-error>{{ 'cashExchange.exchangeToRequired' | translate }}</mat-error>
+          }
         </mat-form-field>
         <mat-form-field>
           <mat-label>{{ 'cashExchange.currency' | translate }}</mat-label>
-          <mat-select formControlName="currencyCode">
+          <mat-select required formControlName="currencyCode">
             @for (currency of context?.currencies; track currency.code) {
               <mat-option [value]="currency.code">{{ currency.code }} — {{ currency.name }}</mat-option>
             }
           </mat-select>
+          @if (form.controls.currencyCode.hasError('required')) {
+            <mat-error>{{ 'cashExchange.currencyRequired' | translate }}</mat-error>
+          }
         </mat-form-field>
       </div>
       @if (context && (!context.tellers.length || !context.currencies.length)) {
@@ -110,7 +116,7 @@
         <strong role="status">{{
           balanced ? (labels.balanced | translate) : ('cashExchange.notBalanced' | translate)
         }}</strong>
-        <button mat-button type="button" (click)="loadInventory()" [disabled]="loading || busy || !!pendingRequest">
+        <button mat-button type="button" (click)="refreshInventory()" [disabled]="loading || busy || !!pendingRequest">
           {{ 'cashExchange.refresh' | translate }}
         </button>
         <button mat-raised-button color="primary" type="submit" [disabled]="!canFinish">
