@@ -7836,18 +7836,10 @@
       "panelTitle": "Panel",
       "fullScreen": "Open full screen",
       "fullScreenHint": "Fill the window instead of sitting inside the page.",
-      "historyTitle": "Chat history",
-      "keepHistory": "Keep chats on this device",
-      "keepHistoryHint": "Saved in this browser only, never on the server. Turn this off on a shared machine.",
-      "clearHistory": "Saved chats",
-      "savedCount": "{{count}} saved on this device",
-      "clearHistoryAction": "Delete all",
-      "clearHistoryConfirm": "Delete permanently",
-      "cancel": "Cancel",
       "aboutTitle": "How the Copilot works",
       "aboutPermissions": "It can only see and do what your own Fineract permissions allow.",
       "aboutConfirmation": "Anything that changes a record waits for you to approve it first.",
-      "aboutStorage": "Your conversations stay in this browser and are never stored on the assistant server."
+      "aboutStorage": "Each conversation is saved in Mifos X under your login, so it is still there after you sign out. Your supervisor can review it, and it cannot be deleted."
     },
     "recent": {
       "noMatchSubtitle": "Nothing saved matches \"{{query}}\".",
@@ -7856,8 +7848,7 @@
       "searchPlaceholder": "Search chats",
       "emptyTitle": "No recent conversations",
       "emptySubtitle": "Your chat history will appear here",
-      "messages": "messages",
-      "delete": "Delete conversation"
+      "messages": "messages"
     },
     "help": {
       "capabilitiesTitle": "What Mifos X Copilot can do",

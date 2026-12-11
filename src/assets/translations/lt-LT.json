@@ -7843,18 +7843,10 @@
       "panelTitle": "Skydelis",
       "fullScreen": "Atverti per visą ekraną",
       "fullScreenHint": "Užima visą langą, o ne lieka puslapio viduje.",
-      "historyTitle": "Pokalbių istorija",
-      "keepHistory": "Išsaugoti pokalbius šiame įrenginyje",
-      "keepHistoryHint": "Saugoma tik šioje naršyklėje, niekada serveryje. Bendrame kompiuteryje išjunkite.",
-      "clearHistory": "Išsaugoti pokalbiai",
-      "savedCount": "Šiame įrenginyje išsaugota: {{count}}",
-      "clearHistoryAction": "Ištrinti viską",
-      "clearHistoryConfirm": "Ištrinti visam laikui",
-      "cancel": "Atšaukti",
       "aboutTitle": "Kaip veikia Copilot",
       "aboutPermissions": "Mato ir daro tik tai, ką leidžia jūsų pačių Fineract teisės.",
       "aboutConfirmation": "Viskas, kas keičia įrašą, pirma laukia jūsų patvirtinimo.",
-      "aboutStorage": "Jūsų pokalbiai lieka šioje naršyklėje ir niekada nesaugomi asistento serveryje."
+      "aboutStorage": "Kiekvienas pokalbis išsaugomas Mifos X su jūsų prisijungimu, todėl jis išlieka ir atsijungus. Jūsų vadovas gali jį peržiūrėti, o ištrinti jo negalima."
     },
     "recent": {
       "noMatchSubtitle": "Nė vienas įrašas neatitinka „{{query}}“.",
@@ -7863,8 +7855,7 @@
       "searchPlaceholder": "Ieškoti pokalbiuose",
       "emptyTitle": "Nėra naujausių pokalbių",
       "emptySubtitle": "Jūsų pokalbių istorija bus rodoma čia",
-      "messages": "žinutės",
-      "delete": "Ištrinti pokalbį"
+      "messages": "žinutės"
     },
     "help": {
       "capabilitiesTitle": "Ką gali Mifos X Copilot",

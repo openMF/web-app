@@ -7628,18 +7628,10 @@
       "panelTitle": "Panel",
       "fullScreen": "Tam ekranda aç",
       "fullScreenHint": "Səhifə daxilində qalmaq əvəzinə bütün pəncərəni doldurun.",
-      "historyTitle": "Söhbət tarixçəsi",
-      "keepHistory": "Söhbətləri bu cihazda saxla",
-      "keepHistoryHint": "Yalnız bu brauzerdə saxlanılır, serverdə heç vaxt saxlanılmır. Ortaq kompüterdə bunu söndürün.",
-      "clearHistory": "Saxlanılmış söhbətlər",
-      "savedCount": "Bu cihazda {{count}} söhbət saxlanılıb",
-      "clearHistoryAction": "Hamısını sil",
-      "clearHistoryConfirm": "Həmişəlik sil",
-      "cancel": "Ləğv et",
       "aboutTitle": "Copilot necə işləyir",
       "aboutPermissions": "O, yalnız sizin Fineract icazələrinizin imkan verdiklərini görə və edə bilər.",
       "aboutConfirmation": "Qeydi dəyişdirən hər bir əməliyyat əvvəlcə təsdiqinizi gözləyir.",
-      "aboutStorage": "Söhbətləriniz bu brauzerdə qalır və köməkçi serverində heç vaxt saxlanılmır."
+      "aboutStorage": "Hər söhbət sizin girişinizlə Mifos X-də saxlanılır, ona görə də sistemdən çıxdıqdan sonra da qalır. Rəhbəriniz onu nəzərdən keçirə bilər və o silinə bilməz."
     },
     "recent": {
       "noMatchSubtitle": "Saxlanılmış söhbətlərdə \"{{query}}\" sorğusuna uyğun heç nə yoxdur.",
@@ -7648,8 +7640,7 @@
       "searchPlaceholder": "Söhbətləri axtar",
       "emptyTitle": "Son söhbətlər yoxdur",
       "emptySubtitle": "Söhbət tarixçəniz burada görünəcək",
-      "messages": "mesaj",
-      "delete": "Söhbəti sil"
+      "messages": "mesaj"
     },
     "help": {
       "capabilitiesTitle": "Mifos X Copilot nə edə bilər",

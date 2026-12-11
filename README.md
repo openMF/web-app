@@ -474,12 +474,17 @@ For more detailed configuration options, refer to the `env.sample` file in the r
 
 These variables configure the Mifos Copilot, an AI assistant panel that lets officers operate Mifos X in natural language. Every action that writes data pauses for an explicit human confirmation.
 
-| Variable                   | Description                                               | Default Value |
-| -------------------------- | --------------------------------------------------------- | ------------- |
-| MIFOS_ENABLE_COPILOT       | If the Copilot panel is enabled                           | false         |
-| MIFOS_COPILOT_MCP_BASE_URL | Base URL of the Copilot gateway (empty uses mock replies) |               |
+| Variable                        | Description                                                    | Default Value        |
+| ------------------------------- | -------------------------------------------------------------- | -------------------- |
+| MIFOS_ENABLE_COPILOT            | If the Copilot panel is enabled                                | false                |
+| MIFOS_COPILOT_MCP_BASE_URL      | Base URL of the Copilot gateway (empty uses mock replies)      |                      |
+| MIFOS_COPILOT_HISTORY_DATATABLE | Fineract datatable the gateway files each conversation turn in | copilot_conversation |
 
 Set `MIFOS_ENABLE_COPILOT` to `true` to show the panel. With `MIFOS_COPILOT_MCP_BASE_URL` empty the panel answers from built-in mock responses and contacts no server, which is useful for demos and UI work without a gateway. Once a gateway URL is configured, the web app talks only to that gateway: it never holds an LLM key and never calls an LLM directly. The gateway keeps the key server-side and runs banking tools with the logged-in officer's own Fineract credential, so existing permissions and the audit trail still apply.
+
+The gateway also files every turn in a Fineract datatable under the officer's own login, so it is on Fineract's audit record. The panel reads the officer's conversations back from there when they open Recent Chats, which is how they are still there after signing out; the copy in the browser is wiped at sign-out. `MIFOS_COPILOT_HISTORY_DATATABLE` must match the gateway's `COPILOT_HISTORY_DATATABLE`. Officers need `READ_` and `CREATE_` on that datatable (`READ_copilot_conversation` and `CREATE_copilot_conversation` with the default name); without READ the panel shows only the current session. Conversations read back from Fineract stay in memory and are not written to browser storage unless the officer continues one in this session, at which point it is kept like any other conversation started here. With no gateway configured nothing is filed and nothing is read back. Setting up the datatable is described in the gateway's README.
+
+Two consequences of keeping conversations in a Fineract datatable, worth knowing before granting access: READ on the datatable lets a user read every officer's conversations through Fineract's API, not only their own, so grant it as you would `READ_AUDIT`; and CREATE lets a user write a row under another officer's user id, which would then appear in that officer's Recent Chats. Fineract's audit always records the real author.
 
 #### Remittance Module Settings
 

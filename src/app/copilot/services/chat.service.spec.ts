@@ -14,10 +14,14 @@ import { describe, it, expect, beforeEach, jest } from '@jest/globals';
 import { ChatService } from './chat.service';
 import { McpClientService } from './mcp-client.service';
 import { AiContextService } from './ai-context.service';
+import { CopilotHistoryService, FiledConversation } from './copilot-history.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { AuthenticationService } from '../../core/authentication/authentication.service';
 import { McpStreamEvent } from '../core/models/mcp-response.model';
 import { CopilotContext } from '../core/models/copilot-context.model';
+
+/** Fineract user ids of the officers this suite signs in as. */
+const USER_IDS: Record<string, number> = { priya: 7, amara: 9 };
 
 const CONTEXT: CopilotContext = {
   clientId: 42,
@@ -60,6 +64,7 @@ describe('ChatService', () => {
   let loggedIn$: BehaviorSubject<boolean>;
   let currentUser: string | null;
   let store: Record<string, string>;
+  let historyMock: { conversationsOf: jest.Mock; available: jest.Mock };
 
   beforeEach(() => {
     mcpMock = {
@@ -68,6 +73,7 @@ describe('ChatService', () => {
     };
     loggedIn$ = new BehaviorSubject<boolean>(true);
     currentUser = 'priya';
+    historyMock = { conversationsOf: jest.fn(() => of([])), available: jest.fn(() => true) };
     store = useRealLocalStorage();
     TestBed.configureTestingModule({
       providers: [
@@ -85,9 +91,10 @@ describe('ChatService', () => {
           provide: AuthenticationService,
           useValue: {
             isAuthenticated$: loggedIn$.asObservable(),
-            getCredentials: () => (currentUser ? { username: currentUser } : null)
+            getCredentials: () => (currentUser ? { username: currentUser, userId: USER_IDS[currentUser] } : null)
           }
         },
+        { provide: CopilotHistoryService, useValue: historyMock },
         { provide: TranslateService, useValue: { instant: (key: string) => key } }
       ]
     });
@@ -113,6 +120,7 @@ describe('ChatService', () => {
           provide: AuthenticationService,
           useValue: { isAuthenticated$: loggedIn$.asObservable(), getCredentials: () => ({ username: 'priya' }) }
         },
+        { provide: CopilotHistoryService, useValue: historyMock },
         { provide: TranslateService, useValue: { instant: (key: string) => key } }
       ]
     });
@@ -681,74 +689,197 @@ describe('ChatService', () => {
     expect(setItem).toHaveBeenCalledWith('mifosXCopilotChats:default:priya', expect.any(String));
   });
 
-  describe('on-device history', () => {
-    /** Branch machines are shared. A setting that only stops new writes has not done its job. */
-    it('turning it off erases what is already stored and stops writing more', () => {
-      const removeItem = jest.spyOn(window.localStorage, 'removeItem');
-      mcpMock.chat.mockReturnValue(
-        from([
-          { type: 'token', token: 'Hi' },
-          { type: 'done' }
-        ] as McpStreamEvent[])
-      );
-      service.sendMessage('Hello');
-      expect(service.conversations$.value).toHaveLength(1);
-
-      service.setHistoryEnabled(false);
-
-      expect(service.conversations$.value).toEqual([]);
-      expect(removeItem).toHaveBeenCalledWith('mifosXCopilotChats:default:priya');
-
-      const setItem = jest.spyOn(window.localStorage, 'setItem');
-      setItem.mockClear();
-      service.sendMessage('And another');
-      expect(setItem).not.toHaveBeenCalledWith('mifosXCopilotChats:default:priya', expect.any(String));
+  describe('history filed in Fineract', () => {
+    const filed = (id: string, question: string, timestamp: number): FiledConversation => ({
+      id,
+      timestamp,
+      messages: [
+        { id: `${id}-q`, role: 'user', content: question, timestamp },
+        { id: `${id}-a`, role: 'assistant', content: `Answer to ${question}`, timestamp, workingNotes: 'notes' }
+      ]
     });
 
-    /** The officer is still mid-conversation; the setting is about what outlives the session. */
-    it('leaves the conversation on screen alone', () => {
-      mcpMock.chat.mockReturnValue(
-        from([
-          { type: 'token', token: 'Hi' },
-          { type: 'done' }
-        ] as McpStreamEvent[])
-      );
-      service.sendMessage('Hello');
+    /** The point of AI-252: the copy in this browser is wiped at sign-out, the record is not. */
+    it('brings back conversations from the record after the officer signs in again', () => {
+      historyMock.conversationsOf.mockReturnValue(of([filed('conv-1', 'How much does Aisha owe?', 1_000)]));
 
-      service.setHistoryEnabled(false);
+      service.loadHistory();
 
-      expect(service.messages$.value.length).toBeGreaterThan(0);
-    });
-
-    it('turning it back on saves the conversation in progress', () => {
-      mcpMock.chat.mockReturnValue(
-        from([
-          { type: 'token', token: 'Hi' },
-          { type: 'done' }
-        ] as McpStreamEvent[])
-      );
-      service.setHistoryEnabled(false);
-      service.sendMessage('Hello');
-      expect(service.conversations$.value).toEqual([]);
-
-      service.setHistoryEnabled(true);
-
-      expect(service.conversations$.value).toHaveLength(1);
-    });
-
-    /** The officer's last choice, not a fresh default on every open. */
-    it('starts from what the officer chose last time', () => {
-      jest.spyOn(window.localStorage, 'getItem').mockReturnValue('true');
-
-      expect(freshService().historyEnabled()).toBe(false);
-    });
-
-    it('treats storage it cannot read as history being on, which is the standing default', () => {
-      jest.spyOn(window.localStorage, 'getItem').mockImplementation(() => {
-        throw new Error('storage disabled');
+      expect(historyMock.conversationsOf).toHaveBeenCalledWith(7);
+      expect(service.conversations$.value).toEqual([
+        expect.objectContaining({ id: 'conv-1', title: 'How much does Aisha owe?', messageCount: 2, timestamp: 1_000 })
+      ]);
+      expect(service.conversations$.value[0].messages?.[1]).toMatchObject({
+        role: 'assistant',
+        content: 'Answer to How much does Aisha owe?',
+        workingNotes: 'notes'
       });
+    });
 
-      expect(freshService().historyEnabled()).toBe(true);
+    it('asks for the officer who is signed in, and nobody else', () => {
+      currentUser = 'amara';
+
+      service.loadHistory();
+
+      expect(historyMock.conversationsOf).toHaveBeenCalledTimes(1);
+      expect(historyMock.conversationsOf).toHaveBeenCalledWith(9);
+    });
+
+    /** The same username can sign straight back in, to another server; a late read is still stale. */
+    it('drops a record that arrives after signing out and in again as the same officer', () => {
+      const late = new Subject<FiledConversation[]>();
+      historyMock.conversationsOf.mockReturnValue(late);
+      service.loadHistory();
+
+      loggedIn$.next(false);
+      loggedIn$.next(true);
+      historyMock.conversationsOf.mockReturnValue(of([]));
+      service.loadHistory();
+      late.next([filed('conv-old-session', 'From before', 5)]);
+
+      expect(service.conversations$.value.map((conversation) => conversation.id)).not.toContain('conv-old-session');
+    });
+
+    /** On a shared machine, closing the tab without signing out must not leave other devices' chats on disk. */
+    it("keeps conversations read from the record out of this browser's storage", () => {
+      historyMock.conversationsOf.mockReturnValue(of([filed('conv-elsewhere', 'Asked on another device', 1)]));
+      service.loadHistory();
+      mcpMock.chat.mockReturnValue(
+        from([
+          { type: 'token', token: 'Hi' },
+          { type: 'done', conversationId: 'conv-here' }
+        ] as McpStreamEvent[])
+      );
+
+      service.sendMessage('Asked here');
+
+      const stored = JSON.parse(store['mifosXCopilotChats:default:priya'] ?? '[]').map(
+        (conversation: { id: string }) => conversation.id
+      );
+      expect(stored).toContain('conv-here');
+      expect(stored).not.toContain('conv-elsewhere');
+      expect(service.conversations$.value.map((conversation) => conversation.id)).toContain('conv-elsewhere');
+    });
+
+    /** Looking at a filed conversation and moving on must not put it on disk. */
+    it.each([
+      'starting a new chat',
+      'opening another conversation'
+    ])('keeps a filed conversation out of storage after viewing it and %s', (moveOn) => {
+      historyMock.conversationsOf.mockReturnValue(
+        of([
+          filed('conv-elsewhere', 'Asked on another device', 2),
+          filed('conv-other', 'Another one', 1)
+        ])
+      );
+      service.loadHistory();
+      const byId = (id: string) => service.conversations$.value.find((conversation) => conversation.id === id)!;
+      service.openConversation(byId('conv-elsewhere'));
+
+      if (moveOn === 'starting a new chat') {
+        service.clearChat();
+      } else {
+        service.openConversation(byId('conv-other'));
+      }
+
+      const stored = JSON.parse(store['mifosXCopilotChats:default:priya'] ?? '[]').map(
+        (conversation: { id: string }) => conversation.id
+      );
+      expect(stored).not.toContain('conv-elsewhere');
+      expect(stored).not.toContain('conv-other');
+    });
+
+    it('says history is kept in Fineract only when the record can be read back', () => {
+      historyMock.available.mockReturnValue(false);
+      expect(service.historyKeptInFineract()).toBe(false);
+      historyMock.available.mockReturnValue(true);
+      expect(service.historyKeptInFineract()).toBe(true);
+    });
+
+    it('stores a filed conversation once the officer carries it on here', () => {
+      historyMock.conversationsOf.mockReturnValue(of([filed('conv-elsewhere', 'Asked on another device', 1)]));
+      service.loadHistory();
+      service.openConversation(
+        service.conversations$.value.find((conversation) => conversation.id === 'conv-elsewhere')!
+      );
+      mcpMock.chat.mockReturnValue(
+        from([
+          { type: 'token', token: 'More' },
+          { type: 'done', conversationId: 'conv-elsewhere' }
+        ] as McpStreamEvent[])
+      );
+
+      service.sendMessage('And a follow-up');
+
+      const stored = JSON.parse(store['mifosXCopilotChats:default:priya'] ?? '[]').map(
+        (conversation: { id: string }) => conversation.id
+      );
+      expect(stored).toContain('conv-elsewhere');
+    });
+
+    /** Same conversation twice: this session's copy has the steps, cards and ratings. */
+    it("prefers this session's copy of a conversation over the filed one", () => {
+      mcpMock.chat.mockReturnValue(
+        from([
+          { type: 'token', token: 'Hi' },
+          { type: 'done', conversationId: 'conv-1' }
+        ] as McpStreamEvent[])
+      );
+      service.sendMessage('Hello');
+      historyMock.conversationsOf.mockReturnValue(of([filed('conv-1', 'Hello', 1)]));
+
+      service.loadHistory();
+
+      expect(service.conversations$.value).toHaveLength(1);
+      expect(service.conversations$.value[0].timestamp).toBeGreaterThan(1);
+    });
+
+    it('lists everything newest first and keeps no more than Recent Chats shows', () => {
+      historyMock.conversationsOf.mockReturnValue(
+        of(Array.from({ length: 25 }, (_, i) => filed(`conv-${i}`, `Question ${i}`, i)))
+      );
+
+      service.loadHistory();
+
+      const listed = service.conversations$.value;
+      expect(listed).toHaveLength(20);
+      expect(listed[0].id).toBe('conv-24');
+      expect(listed.map((conversation) => conversation.timestamp)).toEqual(
+        [...listed.map((conversation) => conversation.timestamp)].sort((a, b) => b - a)
+      );
+    });
+
+    /** A slow answer must not put one officer's conversations in front of the next. */
+    it('drops a record that arrives after someone else has signed in', () => {
+      const late = new Subject<FiledConversation[]>();
+      historyMock.conversationsOf.mockReturnValue(late);
+      service.loadHistory();
+
+      currentUser = 'amara';
+      loggedIn$.next(true);
+      historyMock.conversationsOf.mockReturnValue(of([]));
+      service.loadHistory();
+      late.next([filed('conv-priya', 'Priya only', 5)]);
+
+      expect(service.conversations$.value.map((conversation) => conversation.id)).not.toContain('conv-priya');
+    });
+
+    it("still wipes this browser's copy at sign-out", () => {
+      const removeItem = jest.spyOn(window.localStorage, 'removeItem');
+      service.loadHistory();
+
+      loggedIn$.next(false);
+
+      expect(removeItem).toHaveBeenCalledWith('mifosXCopilotChats:default:priya');
+    });
+
+    /** AI-250: a supervisor must be able to review every conversation, so none can be erased. */
+    it('offers no way to delete a conversation or to stop keeping them', () => {
+      const api = service as unknown as Record<string, unknown>;
+
+      expect(api['deleteConversation']).toBeUndefined();
+      expect(api['clearAllHistory']).toBeUndefined();
+      expect(api['setHistoryEnabled']).toBeUndefined();
     });
   });
 
