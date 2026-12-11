@@ -37,6 +37,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { positiveAmountValidator } from 'app/shared/validators/positive-amount.validator';
 /**
  * Create Journal Entry component.
  */
@@ -69,19 +70,6 @@ export class CreateJournalEntryComponent implements OnInit, AfterViewInit {
   isSubmitting = false;
   submitIdempotencyKey?: string;
 
-  onAmountInput(event: Event): void {
-    const target = event.target;
-    if (!(target instanceof HTMLInputElement)) return;
-
-    const raw = target.value.trim();
-    if (raw === '') return;
-
-    const value = Number(raw);
-    if (!Number.isFinite(value) || value < 1) {
-      target.value = '1';
-      target.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-  }
   /** Minimum transaction date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum transaction date allowed. */
@@ -180,7 +168,7 @@ export class CreateJournalEntryComponent implements OnInit, AfterViewInit {
         '',
         [
           Validators.required,
-          Validators.min(1)
+          positiveAmountValidator()
         ]
       ]
     });
