@@ -107,7 +107,7 @@ export class CreateCampaignComponent {
     const smsCampaign = {
       ...this.smsCampaign,
       campaignType: this.smsCampaign.isNotification ? 2 : 1,
-      submittedOnDate: this.dateUtils.formatDate(new Date(), dateFormat),
+      submittedOnDate: this.dateUtils.formatDate(this.settingsService.businessDate, dateFormat),
       dateTimeFormat,
       dateFormat,
       locale
