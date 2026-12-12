@@ -7,8 +7,8 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, OnChanges, Input, inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, OnChanges, Input, inject } from '@angular/core';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { FormControl } from '@angular/forms';
 
 /** Custom Dialogs */
@@ -92,6 +92,13 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
   chargesDataSource: {}[] = [];
   /** Component is pristine if there has been no changes by user interaction */
   pristine = true;
+  /** The edit charge dialog while it is open. */
+  private chargeDialogRef?: MatDialogRef<FormDialogComponent>;
+
+  constructor() {
+    // The dialog stays open on browser Back until the unsaved-changes guard decides; close it once the page is left.
+    inject(DestroyRef).onDestroy(() => this.chargeDialogRef?.close());
+  }
   /** For Edit Savings Account Form */
   isChargesPatched = false;
   /** Display columns for charges table */
@@ -175,7 +182,7 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editNoteDialogRef = this.openChargeDialog(data);
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const newCharge = { ...charge, amount: response.data.value.amount };
@@ -206,7 +213,7 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editNoteDialogRef = this.openChargeDialog(data);
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         let newCharge: any;
@@ -249,7 +256,7 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editNoteDialogRef = this.openChargeDialog(data);
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const newCharge = { ...charge, feeInterval: response.data.value.feeInterval };
@@ -275,5 +282,24 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
    */
   get savingsAccountCharges() {
     return { charges: this.chargesDataSource };
+  }
+
+  /**
+   * True while an edit charge dialog is open with a changed value that is not confirmed yet.
+   */
+  hasChargeDraft(): boolean {
+    return !!this.chargeDialogRef?.componentInstance?.form?.dirty;
+  }
+
+  /** Opens an edit charge dialog and keeps track of it while it is open. */
+  private openChargeDialog(data: any): MatDialogRef<FormDialogComponent> {
+    const dialogRef = this.dialog.open(FormDialogComponent, { data, closeOnNavigation: false });
+    this.chargeDialogRef = dialogRef;
+    dialogRef.afterClosed().subscribe(() => {
+      if (this.chargeDialogRef === dialogRef) {
+        this.chargeDialogRef = undefined;
+      }
+    });
+    return dialogRef;
   }
 }

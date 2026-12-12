@@ -11,7 +11,7 @@ import localeEN from '@angular/common/locales/en';
 import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
@@ -111,25 +111,47 @@ describe('CreateSavingsAccountComponent charges', () => {
 
 describe('CreateSavingsAccountComponent unsaved changes', () => {
   let component: CreateSavingsAccountComponent;
+  let createResponse: Subject<any>;
+  let navigate: jest.Mock;
 
   beforeEach(() => {
     TestBed.resetTestingModule();
+    createResponse = new Subject<any>();
+    // The redirect to the new account does not happen, so the page stays open.
+    navigate = jest.fn().mockResolvedValue(false);
     TestBed.configureTestingModule({
       providers: [
-        { provide: ActivatedRoute, useValue: { data: of({ savingsAccountTemplate: {} }) } },
-        { provide: Router, useValue: { navigate: jest.fn() } },
-        { provide: SavingsService, useValue: {} },
+        { provide: ActivatedRoute, useValue: { data: of({ savingsAccountTemplate: { clientId: 11 } }) } },
+        { provide: Router, useValue: { navigate } },
+        { provide: SavingsService, useValue: { createSavingsAccount: jest.fn(() => createResponse) } },
         { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } },
-        { provide: SettingsService, useValue: {} },
+        { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' } },
         Dates,
         DatePipe
       ]
     });
     component = TestBed.runInInjectionContext(() => new CreateSavingsAccountComponent());
-    component.savingsAccountDetailsStep = { savingsAccountDetailsForm: { dirty: false } } as any;
-    component.savingsAccountTermsStep = { savingsAccountTermsForm: { dirty: false } } as any;
-    component.savingsAccountChargesStep = { pristine: true } as any;
+    component.savingsAccountDetailsStep = {
+      savingsAccountDetailsForm: { dirty: false },
+      savingsAccountDetails: { productId: 22, submittedOnDate: new Date(2026, 0, 1) }
+    } as any;
+    component.savingsAccountTermsStep = {
+      savingsAccountTermsForm: { dirty: false },
+      savingsAccountTerms: { nominalAnnualInterestRate: 5 }
+    } as any;
+    component.savingsAccountChargesStep = {
+      pristine: true,
+      savingsAccountCharges: { charges: [] },
+      hasChargeDraft: () => false
+    } as any;
   });
+
+  /** Fills in the application and submits it, leaving the create request pending. */
+  function submitFilledInApplication(): void {
+    (component.savingsAccountDetailsForm as any).dirty = true;
+    (component.savingsAccountTermsForm as any).dirty = true;
+    component.submit();
+  }
 
   it('has nothing to lose when the user has not touched the application', () => {
     expect(component.hasUnsavedChanges()).toBe(false);
@@ -157,5 +179,67 @@ describe('CreateSavingsAccountComponent unsaved changes', () => {
     (component.savingsAccountTermsForm as any).dirty = true;
     component.isSubmitting = true;
     expect(component.hasUnsavedChanges()).toBe(false);
+  });
+
+  it('lets the page go while the submitted application is being saved', () => {
+    submitFilledInApplication();
+
+    expect(component.isSubmitting).toBe(true);
+    expect(component.hasUnsavedChanges()).toBe(false);
+  });
+
+  it('reports an edit made while the application is being saved', () => {
+    submitFilledInApplication();
+
+    component.savingsAccountTermsStep.savingsAccountTerms.nominalAnnualInterestRate = 6;
+
+    expect(component.hasUnsavedChanges()).toBe(true);
+  });
+
+  it('reports an edit made after the account was created when the redirect fails', () => {
+    submitFilledInApplication();
+    createResponse.next({ resourceId: 77 });
+
+    expect(navigate).toHaveBeenCalled();
+    expect(component.hasUnsavedChanges()).toBe(false);
+
+    component.savingsAccountChargesStep.savingsAccountCharges.charges.push({ id: 8, amount: 5 });
+
+    expect(component.hasUnsavedChanges()).toBe(true);
+  });
+
+  it('reports an unconfirmed charge edit made after the account was created when the redirect fails', () => {
+    submitFilledInApplication();
+    createResponse.next({ resourceId: 77 });
+
+    component.savingsAccountChargesStep.hasChargeDraft = () => true;
+
+    expect(component.hasUnsavedChanges()).toBe(true);
+  });
+
+  it('reports a field left invalid after the account was created when the redirect fails', () => {
+    submitFilledInApplication();
+    createResponse.next({ resourceId: 77 });
+
+    // Unparseable text in a date field leaves the value empty, so only the form's validity shows the edit.
+    (component.savingsAccountDetailsForm as any).controls = { submittedOnDate: { invalid: true } };
+
+    expect(component.hasUnsavedChanges()).toBe(true);
+  });
+
+  it('keeps the created values clean when nothing changed after creating the account', () => {
+    submitFilledInApplication();
+    createResponse.next({ resourceId: 77 });
+
+    expect(component.isSubmitting).toBe(true);
+    expect(component.hasUnsavedChanges()).toBe(false);
+  });
+
+  it('reports the filled-in application again when the create request fails', () => {
+    submitFilledInApplication();
+    createResponse.error(new Error('400'));
+
+    expect(component.isSubmitting).toBe(false);
+    expect(component.hasUnsavedChanges()).toBe(true);
   });
 });

@@ -9,17 +9,24 @@
 import { EnvironmentInjector, createEnvironmentInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRouteSnapshot, RouterStateSnapshot } from '@angular/router';
-import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef, MatDialogState } from '@angular/material/dialog';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
-import { Observable, firstValueFrom, of } from 'rxjs';
+import { Observable, Subject, firstValueFrom, of } from 'rxjs';
 
 import {
   HasUnsavedChanges,
   confirmDiscardChanges,
+  invalidFields,
   unsavedChangesGuard,
   warnBeforeUnload
 } from './unsaved-changes.guard';
 import { UnsavedChangesDialogComponent } from './unsaved-changes-dialog/unsaved-changes-dialog.component';
+
+/** A dialog the user has already closed with `result`. */
+function closedDialog(result: unknown) {
+  return { afterClosed: () => of(result), getState: () => MatDialogState.CLOSED, close: jest.fn() };
+}
 
 describe('unsavedChangesGuard', () => {
   let dialogResult: unknown;
@@ -27,7 +34,7 @@ describe('unsavedChangesGuard', () => {
 
   beforeEach(() => {
     dialogResult = undefined;
-    dialog = { open: jest.fn(() => ({ afterClosed: () => of(dialogResult) })) };
+    dialog = { open: jest.fn(() => closedDialog(dialogResult)) };
     TestBed.configureTestingModule({ providers: [{ provide: MatDialog, useValue: dialog }] });
   });
 
@@ -100,9 +107,49 @@ describe('confirmDiscardChanges', () => {
         false
       ]
     ] as const) {
-      const dialog = { open: jest.fn(() => ({ afterClosed: () => of(closedWith) })) };
+      const dialog = { open: jest.fn(() => closedDialog(closedWith)) };
       await expect(firstValueFrom(confirmDiscardChanges(dialog as unknown as MatDialog))).resolves.toBe(expected);
     }
+  });
+
+  it('closes the dialog when the router drops the question for a newer navigation', () => {
+    const afterClosed = new Subject<unknown>();
+    const dialogRef = { afterClosed: () => afterClosed, getState: () => MatDialogState.OPEN, close: jest.fn() };
+    const dialog = { open: jest.fn(() => dialogRef) };
+
+    const subscription = confirmDiscardChanges(dialog as unknown as MatDialog).subscribe();
+    subscription.unsubscribe();
+
+    expect(dialogRef.close).toHaveBeenCalled();
+  });
+
+  it('does not close the dialog again after the user answered', async () => {
+    const dialogRef = closedDialog(true);
+    const dialog = { open: jest.fn(() => dialogRef) };
+
+    await firstValueFrom(confirmDiscardChanges(dialog as unknown as MatDialog));
+
+    expect(dialogRef.close).not.toHaveBeenCalled();
+  });
+});
+
+describe('invalidFields', () => {
+  it('names only the fields that are invalid', () => {
+    const form = new FormGroup({
+      name: new FormControl('Amina', Validators.required),
+      dateOfBirth: new FormControl(null),
+      email: new FormControl('', Validators.required)
+    });
+    form.get('dateOfBirth').setErrors({ matDatepickerParse: { text: 'abc' } });
+
+    expect(invalidFields(form)).toEqual([
+      'dateOfBirth',
+      'email'
+    ]);
+  });
+
+  it('names nothing before the form is rendered', () => {
+    expect(invalidFields(undefined)).toEqual([]);
   });
 });
 

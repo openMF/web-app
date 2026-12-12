@@ -25,7 +25,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { SavingsAccountPreviewStepComponent } from '../savings-account-stepper/savings-account-preview-step/savings-account-preview-step.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
-import { HasUnsavedChanges, warnBeforeUnload } from 'app/shared/unsaved-changes/unsaved-changes.guard';
+import { HasUnsavedChanges, invalidFields, warnBeforeUnload } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 
 /**
  * Create Savings Account Component
@@ -60,6 +60,10 @@ export class CreateSavingsAccountComponent implements HasUnsavedChanges {
 
   /** True while the create request is in flight. */
   isSubmitting = false;
+  /** What is being sent for the savings account. */
+  private submittedAccountState?: string;
+  /** What was sent for the savings account once it has been created. */
+  private createdAccountState?: string;
   /** Idempotency key reused if the same submission is retried. */
   submitIdempotencyKey?: string;
   /** Savings Account Template */
@@ -105,15 +109,34 @@ export class CreateSavingsAccountComponent implements HasUnsavedChanges {
    * Values the page fills in itself from the product do not count.
    */
   hasUnsavedChanges(): boolean {
+    // An edit charge dialog applies its value only when confirmed, so an open draft is not in the state yet.
+    const chargeDraft = !!this.savingsAccountChargesStep?.hasChargeDraft();
+    // While submitting, or once created, only edits made after submitting are unsaved.
+    const sentState = this.createdAccountState ?? (this.isSubmitting ? this.submittedAccountState : undefined);
+    if (sentState !== undefined) {
+      return chargeDraft || this.accountState() !== sentState;
+    }
     if (this.isSubmitting) {
-      // The application is on its way to the server, or already created.
       return false;
     }
     return !!(
+      chargeDraft ||
       this.savingsAccountDetailsStep?.savingsAccountDetailsForm?.dirty ||
       this.savingsAccountTermsStep?.savingsAccountTermsForm?.dirty ||
       this.savingsAccountChargesStep?.pristine === false
     );
+  }
+
+  /** Everything the page sends for the savings account, to compare before and after creating it. */
+  private accountState(): string {
+    return JSON.stringify({
+      savingsAccount: this.savingsAccount,
+      // Text that does not parse, such as in a date field, only shows as an invalid field.
+      invalidFields: [
+        invalidFields(this.savingsAccountDetailsStep?.savingsAccountDetailsForm),
+        invalidFields(this.savingsAccountTermsStep?.savingsAccountTermsForm)
+      ]
+    });
   }
 
   /**
@@ -155,6 +178,8 @@ export class CreateSavingsAccountComponent implements HasUnsavedChanges {
     if (!this.startSubmit()) {
       return;
     }
+    const submittedState = this.accountState();
+    this.submittedAccountState = submittedState;
     // TODO: Update once language and date settings are setup
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -181,6 +206,7 @@ export class CreateSavingsAccountComponent implements HasUnsavedChanges {
     this.savingsService.createSavingsAccount(savingsAccount, this.submitIdempotencyKey).subscribe({
       next: (response: any) => {
         this.submitIdempotencyKey = undefined;
+        this.createdAccountState = submittedState;
         if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
           return;
         }
