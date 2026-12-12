@@ -142,7 +142,7 @@
     "url": "https://mifosforge.jira.com/jira/software/c/projects/WEB/boards/62"
   },
   "engines": {
-    "node": ">= 20.19.0",
+    "node": ">= 26.13.0",
     "npm": ">= 10.0.0"
   },
   "lint-staged": {
