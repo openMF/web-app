@@ -8085,7 +8085,7 @@
       "search": "Description ou référence",
       "settlementsDeposits": "Règlements et dépôts",
       "status": "Statut",
-      "teller": "Caissier",
+      "teller": "Guichet",
       "toDate": "À ce jour",
       "total": "Total",
       "transactionType": "Type de transaction"
@@ -8151,7 +8151,7 @@
     },
     "errors": {
       "businessDateRequired": "La date d'affaires est requise.",
-      "tellerRequired": "Le caissier est requis.",
+      "tellerRequired": "Le guichet est requis.",
       "cashierRequired": "La caissière est requise.",
       "currencyRequired": "La devise est requise.",
       "cashiers": "Les caissiers n'ont pas pu être chargés",
