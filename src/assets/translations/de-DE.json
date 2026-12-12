@@ -8087,7 +8087,7 @@
       "search": "Beschreibung oder Referenz",
       "settlementsDeposits": "Kassenabrechnungen und Einzahlungen",
       "status": "Status",
-      "teller": "Kassierer",
+      "teller": "Schalter",
       "toDate": "Bis Datum",
       "total": "Gesamt",
       "transactionType": "Transaktionstyp"
@@ -8153,7 +8153,7 @@
     },
     "errors": {
       "businessDateRequired": "Das Geschäftsdatum ist erforderlich.",
-      "tellerRequired": "Der Kassierer ist erforderlich.",
+      "tellerRequired": "Der Schalter ist erforderlich.",
       "cashierRequired": "Der Kassierer ist erforderlich.",
       "currencyRequired": "Die Währung ist erforderlich.",
       "cashiers": "Kassen konnten nicht geladen werden",
