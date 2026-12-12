@@ -69,7 +69,8 @@
     "detailsUnavailable": "Dados da conta indisponíveis.",
     "historyUnavailable": "Transações recentes indisponíveis.",
     "safetyNotice": "Confirme a identidade do cliente e o número da conta de destino antes de continuar.",
-    "customerUnavailable": "Não foi possível confirmar o cliente e a titularidade da conta. Selecione novamente o cliente."
+    "customerUnavailable": "Não foi possível confirmar o cliente e a titularidade da conta. Selecione novamente o cliente.",
+    "searchRequired": "A pesquisa é obrigatória."
   },
   "checkerInbox": {
     "status": {

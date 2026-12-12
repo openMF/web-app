@@ -69,7 +69,8 @@
     "detailsUnavailable": "Údaje o účtu nejsou dostupné.",
     "historyUnavailable": "Nedávné transakce nejsou dostupné.",
     "safetyNotice": "Před pokračováním ověřte totožnost klienta a číslo cílového účtu.",
-    "customerUnavailable": "Klienta a vlastnictví účtu se nepodařilo potvrdit. Vyberte klienta znovu."
+    "customerUnavailable": "Klienta a vlastnictví účtu se nepodařilo potvrdit. Vyberte klienta znovu.",
+    "searchRequired": "Vyhledávání je povinné."
   },
   "checkerInbox": {
     "status": {

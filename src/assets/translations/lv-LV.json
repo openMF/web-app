@@ -69,7 +69,8 @@
     "detailsUnavailable": "Konta dati nav pieejami.",
     "historyUnavailable": "Pēdējie darījumi nav pieejami.",
     "safetyNotice": "Pirms turpināt, apstipriniet klienta identitāti un galamērķa konta numuru.",
-    "customerUnavailable": "Neizdevās apstiprināt klientu un konta īpašumtiesības. Izvēlieties klientu vēlreiz."
+    "customerUnavailable": "Neizdevās apstiprināt klientu un konta īpašumtiesības. Izvēlieties klientu vēlreiz.",
+    "searchRequired": "Meklēšana ir obligāta."
   },
   "checkerInbox": {
     "status": {

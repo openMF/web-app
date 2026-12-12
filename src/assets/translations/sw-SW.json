@@ -69,7 +69,8 @@
     "detailsUnavailable": "Maelezo ya akaunti hayapatikani.",
     "historyUnavailable": "Miamala ya hivi karibuni haipatikani.",
     "safetyNotice": "Thibitisha utambulisho wa mteja na namba ya akaunti inayopokea amana kabla ya kuendelea.",
-    "customerUnavailable": "Mteja na umiliki wa akaunti havikuweza kuthibitishwa. Chagua mteja tena."
+    "customerUnavailable": "Mteja na umiliki wa akaunti havikuweza kuthibitishwa. Chagua mteja tena.",
+    "searchRequired": "Utafutaji unahitajika."
   },
   "checkerInbox": {
     "status": {

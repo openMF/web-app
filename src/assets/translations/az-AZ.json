@@ -69,7 +69,8 @@
     "detailsUnavailable": "Hesab məlumatları mövcud deyil.",
     "historyUnavailable": "Son əməliyyatlar mövcud deyil.",
     "safetyNotice": "Davam etməzdən əvvəl müştərinin şəxsiyyətini və təyinat hesabının nömrəsini təsdiqləyin.",
-    "customerUnavailable": "Müştəri və hesab sahibliyi təsdiqlənmədi. Müştərini yenidən seçin."
+    "customerUnavailable": "Müştəri və hesab sahibliyi təsdiqlənmədi. Müştərini yenidən seçin.",
+    "searchRequired": "Axtarış tələb olunur."
   },
   "checkerInbox": {
     "status": {
