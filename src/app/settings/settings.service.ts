@@ -243,13 +243,22 @@ export class SettingsService {
   }
 
   /**
-   * Returns current Business date server
+   * Returns the business date when the business date configuration is enabled, otherwise today.
+   * The stored date is only refreshed while the configuration is enabled, so with it disabled the
+   * stored value is the day the application started; an unreadable stored value also falls back to today.
    */
   get businessDate(): Date {
-    return this.dateUtils.convertToDate(
-      this.businessDateValue() ?? localStorage.getItem('mifosXServerDate'),
-      SettingsService.businessDateFormat
-    );
+    // Read the signal on every path so computed consumers keep tracking business date changes.
+    const storedDate = this.businessDateValue() ?? localStorage.getItem('mifosXServerDate');
+    if (`${this.businessDateConfig}` === 'true') {
+      const businessDate = this.dateUtils.convertToDate(storedDate, SettingsService.businessDateFormat);
+      if (Number.isFinite(businessDate?.getTime())) {
+        return businessDate;
+      }
+    }
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return today;
   }
 
   /**
