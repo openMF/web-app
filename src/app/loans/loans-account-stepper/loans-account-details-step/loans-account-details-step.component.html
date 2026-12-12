@@ -49,7 +49,7 @@
     </mat-form-field>
   </div>
 
-  @if (loanProductSelected) {
+  @if (loanProductSelected && !productSelectionOnly) {
     <div class="layout-row-wrap layout-lt-md-column gap-2percent">
       <mat-form-field class="flex-48" (click)="submitPicker.open()">
         <mat-label>{{ 'labels.inputs.Submitted on' | translate }}</mat-label>
@@ -197,33 +197,35 @@
     </div>
   }
 
-  <div class="layout-row align-center gap-2percent margin-t responsive-column stepper-buttons">
-    <button mat-raised-button matStepperPrevious disabled>
-      <fa-icon icon="arrow-left" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Previous' | translate }}
-    </button>
-    <button
-      mat-raised-button
-      matStepperNext
-      [disabled]="
-        !loansAccountDetailsForm.get('productId')?.value ||
-        !loansAccountDetailsForm.get('expectedDisbursementDate')?.value ||
-        !loansAccountDetailsForm.get('submittedOnDate')?.value
-      "
-    >
-      {{ 'labels.buttons.Next' | translate }}
-      <fa-icon icon="arrow-right" class="m-l-10"></fa-icon>
-    </button>
-    @if (loanId) {
+  @if (!productSelectionOnly) {
+    <div class="layout-row align-center gap-2percent margin-t responsive-column stepper-buttons">
+      <button mat-raised-button matStepperPrevious disabled>
+        <fa-icon icon="arrow-left" class="m-r-10"></fa-icon>
+        {{ 'labels.buttons.Previous' | translate }}
+      </button>
       <button
         mat-raised-button
-        [routerLink]="['../', 'general']"
-        [queryParams]="{ productType: loanProductService.productType.value }"
+        matStepperNext
+        [disabled]="
+          !loansAccountDetailsForm.get('productId')?.value ||
+          !loansAccountDetailsForm.get('expectedDisbursementDate')?.value ||
+          !loansAccountDetailsForm.get('submittedOnDate')?.value
+        "
       >
-        {{ 'labels.buttons.Cancel' | translate }}
+        {{ 'labels.buttons.Next' | translate }}
+        <fa-icon icon="arrow-right" class="m-l-10"></fa-icon>
       </button>
-    }
-  </div>
+      @if (loanId) {
+        <button
+          mat-raised-button
+          [routerLink]="['../', 'general']"
+          [queryParams]="{ productType: loanProductService.productType.value }"
+        >
+          {{ 'labels.buttons.Cancel' | translate }}
+        </button>
+      }
+    </div>
+  }
 </form>
 
 <ng-template #productOption let-product="product">

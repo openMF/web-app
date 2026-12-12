@@ -19,6 +19,19 @@
       >
         {{ 'labels.heading.General' | translate }}
       </a>
+      @if (canReadCreditPolicy) {
+        <a
+          mat-tab-link
+          [routerLink]="['./credit-policy']"
+          [queryParams]="{ productType: loanProductService.productType.value }"
+          routerLinkActive
+          #creditPolicy="routerLinkActive"
+          [active]="creditPolicy.isActive"
+          data-testid="credit-policy-tab"
+        >
+          {{ 'creditProductPolicy.title' | translate }}
+        </a>
+      }
       @for (loanProductDatatable of loanProductDatatables; track loanProductDatatable) {
         <a
           mat-tab-link

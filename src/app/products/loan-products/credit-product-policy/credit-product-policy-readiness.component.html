@@ -1,0 +1,114 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="readiness" [attr.data-testid]="testId" [attr.aria-label]="heading">
+  <h3>{{ heading }}</h3>
+  <dl class="status-grid">
+    <div>
+      <dt>{{ 'creditProductPolicy.readiness.policyValid' | translate }}</dt>
+      <dd [class.state-ok]="readiness.policyValid" [class.state-blocked]="!readiness.policyValid">
+        {{ (readiness.policyValid ? 'creditProductPolicy.labels.yes' : 'creditProductPolicy.labels.no') | translate }}
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'creditProductPolicy.readiness.configurationReady' | translate }}</dt>
+      <dd [class.state-ok]="readiness.configurationReady" [class.state-blocked]="!readiness.configurationReady">
+        {{
+          (readiness.configurationReady ? 'creditProductPolicy.labels.yes' : 'creditProductPolicy.labels.no')
+            | translate
+        }}
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'creditProductPolicy.readiness.nativeExecutionReady' | translate }}</dt>
+      <dd [class.state-ok]="readiness.nativeExecutionReady" [class.state-warning]="!readiness.nativeExecutionReady">
+        {{
+          (readiness.nativeExecutionReady ? 'creditProductPolicy.labels.yes' : 'creditProductPolicy.labels.no')
+            | translate
+        }}
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'creditProductPolicy.readiness.nativeConfigurationChanged' | translate }}</dt>
+      <dd [class.state-warning]="readiness.nativeConfigurationChanged">
+        {{
+          (readiness.nativeConfigurationChanged ? 'creditProductPolicy.labels.yes' : 'creditProductPolicy.labels.no')
+            | translate
+        }}
+      </dd>
+    </div>
+    @if (publishable !== null) {
+      <div>
+        <dt>{{ 'creditProductPolicy.readiness.publishable' | translate }}</dt>
+        <dd
+          [class.state-ok]="publishable"
+          [class.state-blocked]="!publishable"
+          [attr.data-testid]="testId + '-publishable'"
+        >
+          {{ (publishable ? 'creditProductPolicy.labels.yes' : 'creditProductPolicy.labels.no') | translate }}
+        </dd>
+      </div>
+    }
+  </dl>
+
+  <h4>{{ 'creditProductPolicy.readiness.configurationBlockers' | translate }}</h4>
+  <p class="section-note">{{ 'creditProductPolicy.readiness.configurationBlockersHint' | translate }}</p>
+  <ul class="blocker-list" [attr.data-testid]="testId + '-configuration'">
+    @for (blocker of blockers('CONFIGURATION'); track $index) {
+      <li class="blocker blocker--configuration">
+        <strong>{{ title(blocker) }}</strong>
+        @if (section(blocker)) {
+          <span class="blocker-section">{{ section(blocker) | translate }}</span>
+        }
+        @if (blocker.detail) {
+          <span class="blocker-detail">{{ blocker.detail }}</span>
+        }
+      </li>
+    } @empty {
+      <li class="state-ok">{{ 'creditProductPolicy.readiness.noConfigurationBlockers' | translate }}</li>
+    }
+  </ul>
+
+  <h4>{{ 'creditProductPolicy.readiness.executionBlockers' | translate }}</h4>
+  <p class="notice notice--warning">{{ 'creditProductPolicy.readiness.executionNotice' | translate }}</p>
+  <ul class="blocker-list" [attr.data-testid]="testId + '-execution'">
+    @for (blocker of blockers('EXECUTION'); track $index) {
+      <li class="blocker blocker--execution">
+        <strong>{{ title(blocker) }}</strong>
+        @if (section(blocker)) {
+          <span class="blocker-section">{{ section(blocker) | translate }}</span>
+        }
+        @if (blocker.detail) {
+          <span class="blocker-detail">{{ blocker.detail }}</span>
+        }
+      </li>
+    } @empty {
+      <li>{{ 'creditProductPolicy.readiness.noExecutionBlockers' | translate }}</li>
+    }
+  </ul>
+
+  @if (capabilities?.length) {
+    <h4>{{ 'creditProductPolicy.readiness.unsupportedCapabilities' | translate }}</h4>
+    <ul class="blocker-list" [attr.data-testid]="testId + '-capabilities'">
+      @for (capability of unsupported; track capability.feature) {
+        <li class="blocker">
+          <strong>{{ feature(capability) }}</strong>
+          <span class="blocker-section">{{
+            (capability.configurationSupported
+              ? 'creditProductPolicy.readiness.configurationOnly'
+              : 'creditProductPolicy.readiness.notSupported'
+            ) | translate
+          }}</span>
+          @if (capability.detail) {
+            <span class="blocker-detail">{{ capability.detail }}</span>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>
