@@ -119,6 +119,11 @@ export class CreateFloatingRateComponent implements OnInit {
     return this.baseLendingRateAvailable && !this.floatingRateForm.value.isBaseLendingRate;
   }
 
+  /** Fineract allows only one active base lending rate. */
+  get hasDuplicateBaseRate(): boolean {
+    return this.baseLendingRateAvailable && this.floatingRateForm.value.isBaseLendingRate;
+  }
+
   /** Whether a period added earlier is no longer allowed to be differential. */
   get hasInvalidDifferential(): boolean {
     return (
