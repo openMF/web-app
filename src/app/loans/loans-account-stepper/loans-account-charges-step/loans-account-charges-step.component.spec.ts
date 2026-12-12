@@ -8,14 +8,14 @@
 
 import { CdkStepper } from '@angular/cdk/stepper';
 import { DecimalPipe } from '@angular/common';
-import { ChangeDetectorRef, SimpleChange } from '@angular/core';
+import { ChangeDetectorRef, EnvironmentInjector, SimpleChange, createEnvironmentInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faArrowLeft, faArrowRight, faPen, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { LoansAccountChargesStepComponent } from './loans-account-charges-step.component';
@@ -273,5 +273,96 @@ describe('LoansAccountChargesStepComponent - charge type labels', () => {
     expect(cells('chargeTimeType')).toEqual(['Desembolso']);
     expect(cells('type')).toEqual(['Monto fijo']);
     expect(cells('collectedon')).toEqual(['Cuotas vencidas']);
+  });
+});
+
+describe('LoansAccountChargesStepComponent - unconfirmed charge edits', () => {
+  const charge = {
+    chargeId: 1,
+    name: 'Fee',
+    amount: 12,
+    feeInterval: 1,
+    chargeTimeType: { value: 'Specified due date' },
+    chargeCalculationType: { code: 'chargeCalculationType.flat' }
+  };
+  let component: LoansAccountChargesStepComponent;
+  let afterClosed: Subject<unknown>;
+  let dialogForm: { dirty: boolean };
+  let close: jest.Mock;
+  let open: jest.Mock;
+  let pageInjector: EnvironmentInjector;
+
+  beforeEach(() => {
+    afterClosed = new Subject<unknown>();
+    dialogForm = { dirty: false };
+    close = jest.fn();
+    open = jest.fn(() => ({ afterClosed: () => afterClosed, componentInstance: { form: dialogForm }, close }));
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: MatDialog, useValue: { open } },
+        { provide: Dates, useValue: { formatDate: jest.fn(() => '01 January 2026') } },
+        { provide: ActivatedRoute, useValue: { snapshot: { params: {} } } },
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', maxFutureDate: new Date() } },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } }
+      ]
+    });
+    pageInjector = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
+    component = pageInjector.runInContext(() => new LoansAccountChargesStepComponent());
+    component.chargesDataSource = [charge];
+  });
+
+  it('keeps the edit charge dialog open on browser Back so the unsaved-changes guard can ask first', () => {
+    component.editChargeAmount(charge);
+
+    expect(open).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ closeOnNavigation: false }));
+  });
+
+  it('closes an open edit charge dialog once the page is left', () => {
+    component.editChargeAmount(charge);
+
+    pageInjector.destroy();
+
+    expect(close).toHaveBeenCalled();
+  });
+
+  it('has no draft while no edit charge dialog is open', () => {
+    expect(component.hasChargeDraft()).toBe(false);
+  });
+
+  it('has no draft while the open edit charge dialog is unchanged', () => {
+    component.editChargeAmount(charge);
+
+    expect(component.hasChargeDraft()).toBe(false);
+  });
+
+  it.each([
+    [
+      'amount',
+      (c: LoansAccountChargesStepComponent) => c.editChargeAmount(charge)
+    ],
+    [
+      'date',
+      (c: LoansAccountChargesStepComponent) => c.editChargeDate(charge)
+    ],
+    [
+      'fee interval',
+      (c: LoansAccountChargesStepComponent) => c.editChargeFeeInterval(charge)
+    ]
+  ])('reports a changed charge %s that is not confirmed yet', (_field, open) => {
+    open(component);
+    dialogForm.dirty = true;
+
+    expect(component.hasChargeDraft()).toBe(true);
+  });
+
+  it('drops the draft once the dialog is closed', () => {
+    component.editChargeAmount(charge);
+    dialogForm.dirty = true;
+
+    afterClosed.next(undefined);
+
+    expect(component.hasChargeDraft()).toBe(false);
   });
 });

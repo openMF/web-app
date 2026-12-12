@@ -8,12 +8,13 @@
 
 /** Angular Imports */
 import { DestroyRef, inject } from '@angular/core';
+import { AbstractControl } from '@angular/forms';
 import { CanDeactivateFn } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogState } from '@angular/material/dialog';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { finalize, map } from 'rxjs/operators';
 
 /** Custom Components */
 import { UnsavedChangesDialogComponent } from './unsaved-changes-dialog/unsaved-changes-dialog.component';
@@ -27,15 +28,35 @@ export interface HasUnsavedChanges {
 }
 
 /**
+ * Names the fields of `form` that are invalid, for a page to keep with the values it submitted.
+ *
+ * Some input never reaches a form's value, such as text in a date field that does not parse, which
+ * leaves the value empty and only sets an error. Comparing which fields are invalid shows that edit.
+ * @param {AbstractControl} form The form, or undefined before it is rendered.
+ * @returns {string[]} The names of the invalid fields.
+ */
+export function invalidFields(form: AbstractControl | null | undefined): string[] {
+  const controls = (form as { controls?: Record<string, AbstractControl> } | undefined)?.controls ?? {};
+  return Object.keys(controls).filter((name) => controls[name].invalid);
+}
+
+/**
  * Asks the user whether to leave the page and discard what they entered.
  * @param {MatDialog} dialog Dialog service.
  * @returns {Observable<boolean>} Emits true only when the user chooses to leave.
  */
 export function confirmDiscardChanges(dialog: MatDialog): Observable<boolean> {
-  return dialog
-    .open(UnsavedChangesDialogComponent, { autoFocus: 'first-tabbable', restoreFocus: true })
-    .afterClosed()
-    .pipe(map((leave) => leave === true));
+  const dialogRef = dialog.open(UnsavedChangesDialogComponent, { autoFocus: 'first-tabbable', restoreFocus: true });
+  return dialogRef.afterClosed().pipe(
+    map((leave) => leave === true),
+    // The router drops this question when another navigation replaces the one being guarded,
+    // for example the redirect after a save that finishes while the dialog is open.
+    finalize(() => {
+      if (dialogRef.getState() === MatDialogState.OPEN) {
+        dialogRef.close();
+      }
+    })
+  );
 }
 
 /**

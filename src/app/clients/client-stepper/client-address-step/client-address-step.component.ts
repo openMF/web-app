@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Input, inject } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 
 /** Custom Models */
@@ -87,6 +87,8 @@ export class ClientAddressStepComponent {
    */
   constructor() {
     this.clientAddressData = [];
+    // The dialog stays open on browser Back until the unsaved-changes guard decides; close it once the page is left.
+    inject(DestroyRef).onDestroy(() => this.addressDialogRef?.close());
   }
 
   /**
@@ -102,7 +104,11 @@ export class ClientAddressStepComponent {
         this.translateService.instant('labels.heading.Address'),
       formfields: this.getAddressFormFields()
     };
-    const addAddressDialogRef = this.dialog.open(FormDialogComponent, { data, width: '50rem' });
+    const addAddressDialogRef = this.dialog.open(FormDialogComponent, {
+      data,
+      width: '50rem',
+      closeOnNavigation: false
+    });
     this.addressDialogRef = addAddressDialogRef;
     addAddressDialogRef.afterClosed().subscribe((response: any) => {
       this.addressDialogRef = undefined;
@@ -136,7 +142,11 @@ export class ClientAddressStepComponent {
       formfields: this.getAddressFormFields(address),
       layout: { addButtonText: 'Edit' }
     };
-    const editAddressDialogRef = this.dialog.open(FormDialogComponent, { data, width: '50rem' });
+    const editAddressDialogRef = this.dialog.open(FormDialogComponent, {
+      data,
+      width: '50rem',
+      closeOnNavigation: false
+    });
     this.addressDialogRef = editAddressDialogRef;
     editAddressDialogRef.afterClosed().subscribe((response: any) => {
       this.addressDialogRef = undefined;

@@ -8,7 +8,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { LoansService } from '../loans.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { ClientsService } from 'app/clients/clients.service';
@@ -167,16 +167,35 @@ describe('CreateLoansAccountComponent — Working Capital override gating', () =
 
 describe('CreateLoansAccountComponent — unsaved changes', () => {
   let component: CreateLoansAccountComponent;
+  let createResponse: Subject<any>;
+  let navigate: jest.Mock;
 
   beforeEach(async () => {
+    createResponse = new Subject<any>();
+    // The redirect to the new loan does not happen, so the page stays open.
+    navigate = jest.fn().mockResolvedValue(false);
     await TestBed.configureTestingModule({
       imports: [CreateLoansAccountComponent],
       providers: [
         { provide: ActivatedRoute, useValue: { data: of({}), snapshot: { params: {}, queryParamMap: new Map() } } },
-        { provide: Router, useValue: { navigate: jest.fn() } },
-        { provide: LoanProductService, useValue: { isLoanProduct: true, isWorkingCapital: false } },
-        { provide: LoansService, useValue: {} },
-        { provide: SettingsService, useValue: {} },
+        { provide: Router, useValue: { navigate } },
+        {
+          provide: LoanProductService,
+          useValue: {
+            isLoanProduct: true,
+            isWorkingCapital: false,
+            loanAccountPath: 'loans',
+            productType: { value: 'loan' }
+          }
+        },
+        {
+          provide: LoansService,
+          useValue: {
+            buildLoanRequestPayload: (loansAccount: any) => ({ ...loansAccount }),
+            createLoansAccount: jest.fn(() => createResponse)
+          }
+        },
+        { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' } },
         { provide: ClientsService, useValue: {} },
         { provide: Dates, useValue: {} }
       ]
@@ -185,11 +204,30 @@ describe('CreateLoansAccountComponent — unsaved changes', () => {
       .compileComponents();
 
     component = TestBed.createComponent(CreateLoansAccountComponent).componentInstance;
-    component.loansAccountDetailsStep = { loansAccountDetailsForm: { dirty: false } } as any;
-    component.loansAccountTermsStep = { loansAccountTermsForm: { dirty: false }, pristine: true } as any;
-    component.loansAccountChargesStep = { pristine: true } as any;
-    component.loanDatatables = [{ datatableForm: { dirty: false } }] as any;
+    component.loansAccountDetailsStep = {
+      loansAccountDetailsForm: { dirty: false },
+      loansAccountDetails: { productId: 11, loanPurposeId: null }
+    } as any;
+    component.loansAccountTermsStep = {
+      loansAccountTermsForm: { dirty: false },
+      pristine: true,
+      loansAccountTerms: { principal: 1000 }
+    } as any;
+    component.loansAccountChargesStep = {
+      pristine: true,
+      loansAccountCharges: { charges: [] },
+      hasChargeDraft: () => false
+    } as any;
+    component.loanDatatables = [{ datatableForm: { dirty: false }, payload: { registeredTableName: 'dt' } }] as any;
+    component.loansAccountProductTemplate = { calendarOptions: [], datatables: [] };
   });
+
+  /** Fills in the application and submits it, leaving the create request pending. */
+  function submitFilledInApplication(): void {
+    (component.loansAccountDetailsForm as any).dirty = true;
+    (component.loansAccountTermsForm as any).dirty = true;
+    component.submit();
+  }
 
   it('has nothing to lose when the user has not touched the application', () => {
     expect(component.hasUnsavedChanges()).toBe(false);
@@ -233,5 +271,75 @@ describe('CreateLoansAccountComponent — unsaved changes', () => {
     (component.loansAccountDetailsForm as any).dirty = true;
     component.isSubmitting = true;
     expect(component.hasUnsavedChanges()).toBe(false);
+  });
+
+  it('lets the page go while the submitted application is being saved', () => {
+    submitFilledInApplication();
+
+    expect(component.isSubmitting).toBe(true);
+    expect(component.hasUnsavedChanges()).toBe(false);
+  });
+
+  it('reports an edit made while the application is being saved', () => {
+    submitFilledInApplication();
+
+    component.loansAccountTermsStep.loansAccountTerms.principal = 2000;
+
+    expect(component.hasUnsavedChanges()).toBe(true);
+  });
+
+  it('reports an edit made after the loan was created when the redirect fails', () => {
+    submitFilledInApplication();
+    createResponse.next({ resourceId: 7 });
+
+    expect(navigate).toHaveBeenCalled();
+    expect(component.hasUnsavedChanges()).toBe(false);
+
+    component.loansAccountDetailsStep.loansAccountDetails.loanPurposeId = 4;
+
+    expect(component.hasUnsavedChanges()).toBe(true);
+  });
+
+  it('reports an edit to a datatable made after the application was submitted', () => {
+    submitFilledInApplication();
+
+    (component.loanDatatables as any)[0].payload = { registeredTableName: 'dt', data: { note: 'late' } };
+
+    expect(component.hasUnsavedChanges()).toBe(true);
+  });
+
+  it('reports an unconfirmed charge edit made after the loan was created when the redirect fails', () => {
+    submitFilledInApplication();
+    createResponse.next({ resourceId: 7 });
+
+    component.loansAccountChargesStep.hasChargeDraft = () => true;
+
+    expect(component.hasUnsavedChanges()).toBe(true);
+  });
+
+  it('reports a field left invalid after the loan was created when the redirect fails', () => {
+    submitFilledInApplication();
+    createResponse.next({ resourceId: 7 });
+
+    // Unparseable text in a date field leaves the value empty, so only the form's validity shows the edit.
+    (component.loansAccountTermsForm as any).controls = { expectedDisbursementDate: { invalid: true } };
+
+    expect(component.hasUnsavedChanges()).toBe(true);
+  });
+
+  it('keeps the created values clean when nothing changed after creating the loan', () => {
+    submitFilledInApplication();
+    createResponse.next({ resourceId: 7 });
+
+    expect(component.isSubmitting).toBe(true);
+    expect(component.hasUnsavedChanges()).toBe(false);
+  });
+
+  it('reports the filled-in application again when the create request fails', () => {
+    submitFilledInApplication();
+    createResponse.error(new Error('400'));
+
+    expect(component.isSubmitting).toBe(false);
+    expect(component.hasUnsavedChanges()).toBe(true);
   });
 });

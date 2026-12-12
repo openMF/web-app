@@ -11,6 +11,7 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   OnInit,
   Input,
   OnChanges,
@@ -18,7 +19,7 @@ import {
   inject
 } from '@angular/core';
 // import { FormControl } from '@angular/forms';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import {
   MatTableDataSource,
   MatTable,
@@ -148,6 +149,8 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
   ];
   /** Component is pristine if there has been no changes by user interaction */
   pristine = true;
+  /** The edit charge dialog while it is open. */
+  private chargeDialogRef?: MatDialogRef<FormDialogComponent>;
   /** Check if value of collateral added  is more than principal amount */
   isCollateralSufficient = false;
   /** Total value of all collateral added to a loan */
@@ -162,6 +165,8 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
    */
   constructor() {
     this.loanId = this.route.snapshot.params['loanId'];
+    // The dialog stays open on browser Back until the unsaved-changes guard decides; close it once the page is left.
+    inject(DestroyRef).onDestroy(() => this.chargeDialogRef?.close());
   }
 
   ngOnInit() {
@@ -292,7 +297,7 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editNoteDialogRef = this.openChargeDialog(data);
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const newCharge = { ...charge, amount: response.data.value.amount };
@@ -327,7 +332,7 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editNoteDialogRef = this.openChargeDialog(data);
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         let newCharge: any;
@@ -369,7 +374,7 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
       layout: { addButtonText: 'Confirm' },
       formfields: formfields
     };
-    const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
+    const editNoteDialogRef = this.openChargeDialog(data);
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const newCharge = { ...charge, feeInterval: response.data.value.feeInterval };
@@ -451,5 +456,24 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
 
   private isPercentageCharge(loanCharge: LoanCharge): boolean {
     return loanCharge.chargeCalculationType.code.includes('.percent.');
+  }
+
+  /**
+   * True while an edit charge dialog is open with a changed value that is not confirmed yet.
+   */
+  hasChargeDraft(): boolean {
+    return !!this.chargeDialogRef?.componentInstance?.form?.dirty;
+  }
+
+  /** Opens an edit charge dialog and keeps track of it while it is open. */
+  private openChargeDialog(data: any): MatDialogRef<FormDialogComponent> {
+    const dialogRef = this.dialog.open(FormDialogComponent, { data, closeOnNavigation: false });
+    this.chargeDialogRef = dialogRef;
+    dialogRef.afterClosed().subscribe(() => {
+      if (this.chargeDialogRef === dialogRef) {
+        this.chargeDialogRef = undefined;
+      }
+    });
+    return dialogRef;
   }
 }
