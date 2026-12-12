@@ -1,0 +1,856 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<form [formGroup]="form" class="policy-form" (submit)="$event.preventDefault()">
+  @if (unavailableCatalogs.length) {
+    <p class="notice notice--warning" role="status">
+      {{ 'creditProductPolicy.messages.catalogUnavailable' | translate }}
+      @for (name of unavailableCatalogs; track name) {
+        <span class="catalog-name">{{ 'creditProductPolicy.catalogs.' + name | translate }}</span>
+      }
+    </p>
+  }
+
+  <mat-accordion multi displayMode="flat">
+    <!-- A. General product configuration -->
+    <mat-expansion-panel expanded>
+      <mat-expansion-panel-header>
+        <mat-panel-title>{{ 'creditProductPolicy.sections.general' | translate }}</mat-panel-title>
+        @if (sectionIssueCount('general')) {
+          <mat-panel-description class="issue-count">
+            {{ 'creditProductPolicy.messages.issueCount' | translate: { count: sectionIssueCount('general') } }}
+          </mat-panel-description>
+        }
+      </mat-expansion-panel-header>
+      <div class="policy-grid">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ 'creditProductPolicy.fields.productCode' | translate }}</mat-label>
+          <input matInput formControlName="productCode" maxlength="30" autocomplete="off" />
+          <mat-hint>{{ 'creditProductPolicy.hints.productCode' | translate }}</mat-hint>
+          <mat-error>{{ issue('productCode') | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'creditProductPolicy.fields.displayName' | translate }}</mat-label>
+          <input matInput formControlName="displayName" maxlength="100" autocomplete="off" />
+          <mat-error>{{ issue('displayName') | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'creditProductPolicy.fields.applicability' | translate }}</mat-label>
+          <mat-select formControlName="applicability" multiple>
+            @for (option of options('CreditLine'); track option) {
+              <mat-option [value]="option">{{
+                'creditProductPolicy.options.CreditLine.' + option | translate
+              }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ issue('applicability') | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'creditProductPolicy.fields.targetCustomerTypes' | translate }}</mat-label>
+          <mat-select formControlName="targetCustomerTypes" multiple>
+            @for (option of options('CustomerType'); track option) {
+              <mat-option [value]="option">{{
+                'creditProductPolicy.options.CustomerType.' + option | translate
+              }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ issue('targetCustomerTypes') | translate }}</mat-error>
+        </mat-form-field>
+        <div class="readonly-field">
+          <span class="readonly-label">{{ 'creditProductPolicy.fields.currencyCode' | translate }}</span>
+          <span class="readonly-value" [attr.data-testid]="idPrefix + '-currency'">{{ currency || '—' }}</span>
+          <small>{{ 'creditProductPolicy.hints.currencyCode' | translate }}</small>
+        </div>
+      </div>
+      @for (item of sectionIssues('general'); track $index) {
+        <p class="field-issue" role="alert">{{ 'creditProductPolicy.issues.' + item.key | translate }}</p>
+      }
+    </mat-expansion-panel>
+
+    <!-- B. Amortization and interest -->
+    <mat-expansion-panel expanded>
+      <mat-expansion-panel-header>
+        <mat-panel-title>{{ 'creditProductPolicy.sections.amortization' | translate }}</mat-panel-title>
+        @if (sectionIssueCount('amortization')) {
+          <mat-panel-description class="issue-count">
+            {{ 'creditProductPolicy.messages.issueCount' | translate: { count: sectionIssueCount('amortization') } }}
+          </mat-panel-description>
+        }
+      </mat-expansion-panel-header>
+      <p class="section-note">{{ 'creditProductPolicy.hints.amortizationExclusive' | translate }}</p>
+      <div class="policy-grid">
+        <mat-form-field>
+          <mat-label>{{ 'creditProductPolicy.fields.supportedAmortizationTypes' | translate }}</mat-label>
+          <mat-select formControlName="supportedAmortizationTypes" multiple>
+            @for (option of options('AmortizationType'); track option) {
+              <mat-option [value]="option">{{
+                'creditProductPolicy.options.AmortizationType.' + option | translate
+              }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ issue('supportedAmortizationTypes') | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'creditProductPolicy.fields.defaultAmortizationType' | translate }}</mat-label>
+          <mat-select formControlName="defaultAmortizationType">
+            @for (option of options('AmortizationType'); track option) {
+              <mat-option
+                [value]="option"
+                [disabled]="!form.controls.supportedAmortizationTypes.value.includes($any(option))"
+                >{{ 'creditProductPolicy.options.AmortizationType.' + option | translate }}</mat-option
+              >
+            }
+          </mat-select>
+          <mat-error>{{ issue('defaultAmortizationType') | translate }}</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="policy-grid" formGroupName="interestRate">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ 'creditProductPolicy.fields.defaultAnnualRate' | translate }}</mat-label>
+          <input matInput formControlName="defaultAnnualRate" inputmode="decimal" autocomplete="off" />
+          <span matTextSuffix>%</span>
+          <mat-hint>{{ 'creditProductPolicy.hints.annualRate' | translate }}</mat-hint>
+          <mat-error>{{ issue('interestRate.defaultAnnualRate') | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'creditProductPolicy.fields.minimumAnnualRate' | translate }}</mat-label>
+          <input matInput formControlName="minimumAnnualRate" inputmode="decimal" autocomplete="off" />
+          <span matTextSuffix>%</span>
+          <mat-error>{{ issue('interestRate.minimumAnnualRate') | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'creditProductPolicy.fields.maximumAnnualRate' | translate }}</mat-label>
+          <input matInput formControlName="maximumAnnualRate" inputmode="decimal" autocomplete="off" />
+          <span matTextSuffix>%</span>
+          <mat-error>{{ issue('interestRate.maximumAnnualRate') | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'creditProductPolicy.fields.interestMethod' | translate }}</mat-label>
+          <mat-select formControlName="interestMethod">
+            @for (option of options('InterestMethod'); track option) {
+              <mat-option [value]="option">{{
+                'creditProductPolicy.options.InterestMethod.' + option | translate
+              }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ issue('interestRate.interestMethod') | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'creditProductPolicy.fields.dayCountConvention' | translate }}</mat-label>
+          <mat-select formControlName="dayCountConvention">
+            @for (option of options('DayCountConvention'); track option) {
+              <mat-option [value]="option">{{
+                'creditProductPolicy.options.DayCountConvention.' + option | translate
+              }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ issue('interestRate.dayCountConvention') | translate }}</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="policy-grid" formGroupName="term">
+        <mat-form-field>
+          <mat-label>{{ 'creditProductPolicy.fields.defaultNumberOfRepayments' | translate }}</mat-label>
+          <input matInput type="number" min="1" step="1" formControlName="defaultNumberOfRepayments" />
+          <mat-error>{{ issue('term.defaultNumberOfRepayments') | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'creditProductPolicy.fields.minimumNumberOfRepayments' | translate }}</mat-label>
+          <input matInput type="number" min="1" step="1" formControlName="minimumNumberOfRepayments" />
+          <mat-error>{{ issue('term.minimumNumberOfRepayments') | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'creditProductPolicy.fields.maximumNumberOfRepayments' | translate }}</mat-label>
+          <input matInput type="number" min="1" step="1" formControlName="maximumNumberOfRepayments" />
+          <mat-error>{{ issue('term.maximumNumberOfRepayments') | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'creditProductPolicy.fields.repaymentEvery' | translate }}</mat-label>
+          <input matInput type="number" min="1" step="1" formControlName="repaymentEvery" />
+          <mat-error>{{ issue('term.repaymentEvery') | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'creditProductPolicy.fields.repaymentFrequency' | translate }}</mat-label>
+          <mat-select formControlName="repaymentFrequency">
+            @for (option of options('RepaymentFrequency'); track option) {
+              <mat-option [value]="option">{{
+                'creditProductPolicy.options.RepaymentFrequency.' + option | translate
+              }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ issue('term.repaymentFrequency') | translate }}</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="checkbox-group" formGroupName="accountOverrides">
+        <mat-checkbox formControlName="amortizationTypeSelectable">{{
+          'creditProductPolicy.fields.amortizationTypeSelectable' | translate
+        }}</mat-checkbox>
+        @if (issue('accountOverrides.amortizationTypeSelectable') && showIssues) {
+          <p class="field-issue" role="alert">
+            {{ issue('accountOverrides.amortizationTypeSelectable') | translate }}
+          </p>
+        }
+        <mat-checkbox formControlName="interestRateOverridable">{{
+          'creditProductPolicy.fields.interestRateOverridable' | translate
+        }}</mat-checkbox>
+        <mat-checkbox formControlName="numberOfRepaymentsOverridable">{{
+          'creditProductPolicy.fields.numberOfRepaymentsOverridable' | translate
+        }}</mat-checkbox>
+      </div>
+      <p class="section-note">{{ 'creditProductPolicy.hints.noSchedules' | translate }}</p>
+      @for (item of sectionIssues('amortization'); track $index) {
+        <p class="field-issue" role="alert">{{ 'creditProductPolicy.issues.' + item.key | translate }}</p>
+      }
+    </mat-expansion-panel>
+
+    <!-- C. Grace period policies -->
+    <mat-expansion-panel expanded>
+      <mat-expansion-panel-header>
+        <mat-panel-title>{{ 'creditProductPolicy.sections.grace' | translate }}</mat-panel-title>
+        @if (sectionIssueCount('grace')) {
+          <mat-panel-description class="issue-count">
+            {{ 'creditProductPolicy.messages.issueCount' | translate: { count: sectionIssueCount('grace') } }}
+          </mat-panel-description>
+        }
+      </mat-expansion-panel-header>
+      <div class="grace-grid">
+        @for (row of grace; track row; let i = $index) {
+          <fieldset class="grace-policy" [formGroup]="row">
+            <legend>
+              {{
+                'creditProductPolicy.labels.graceFor'
+                  | translate
+                    : {
+                        type:
+                          'creditProductPolicy.options.AmortizationType.' + row.controls.amortizationType.value
+                          | translate
+                      }
+              }}
+            </legend>
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>{{ 'creditProductPolicy.fields.graceMode' | translate }}</mat-label>
+              <mat-select formControlName="graceMode">
+                @for (option of options('GraceMode'); track option) {
+                  <mat-option [value]="option">{{
+                    'creditProductPolicy.options.GraceMode.' + option | translate
+                  }}</mat-option>
+                }
+              </mat-select>
+              @if (row.controls.graceMode.value) {
+                <mat-hint>{{
+                  'creditProductPolicy.descriptions.GraceMode.' + row.controls.graceMode.value | translate
+                }}</mat-hint>
+              }
+              <mat-error>{{ issue('gracePolicies[' + i + '].graceMode') | translate }}</mat-error>
+            </mat-form-field>
+            @if (row.controls.graceMode.value !== 'NONE') {
+              <mat-form-field>
+                <mat-label>{{ 'creditProductPolicy.fields.principalGracePeriods' | translate }}</mat-label>
+                <input matInput type="number" min="0" step="1" formControlName="principalGracePeriods" />
+                <mat-error>{{ issue('gracePolicies[' + i + '].principalGracePeriods') | translate }}</mat-error>
+              </mat-form-field>
+              <mat-form-field>
+                <mat-label>{{ 'creditProductPolicy.fields.maximumPrincipalGracePeriods' | translate }}</mat-label>
+                <input matInput type="number" min="0" step="1" formControlName="maximumPrincipalGracePeriods" />
+                <mat-error>{{ issue('gracePolicies[' + i + '].maximumPrincipalGracePeriods') | translate }}</mat-error>
+              </mat-form-field>
+            }
+            <div class="readonly-field">
+              <span class="readonly-label">{{
+                'creditProductPolicy.fields.interestPaymentGracePeriods' | translate
+              }}</span>
+              <span class="readonly-value">{{ interestGrace(row) }}</span>
+              <small>{{ 'creditProductPolicy.hints.interestPaymentGrace' | translate }}</small>
+            </div>
+            @if (row.controls.graceMode.value === 'ZERO_PAYMENT') {
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'creditProductPolicy.fields.deferredInterestTreatment' | translate }}</mat-label>
+                <mat-select formControlName="deferredInterestTreatment">
+                  @for (option of options('DeferredInterestTreatment'); track option) {
+                    <mat-option [value]="option" [disabled]="option === 'NOT_APPLICABLE'" class="described-option">
+                      <span>{{ 'creditProductPolicy.options.DeferredInterestTreatment.' + option | translate }}</span>
+                      <small>{{
+                        'creditProductPolicy.descriptions.DeferredInterestTreatment.' + option | translate
+                      }}</small>
+                    </mat-option>
+                  }
+                </mat-select>
+                @if (row.controls.deferredInterestTreatment.value) {
+                  <mat-hint>{{
+                    'creditProductPolicy.descriptions.DeferredInterestTreatment.' +
+                      row.controls.deferredInterestTreatment.value | translate
+                  }}</mat-hint>
+                }
+                <mat-error>{{ issue('gracePolicies[' + i + '].deferredInterestTreatment') | translate }}</mat-error>
+              </mat-form-field>
+            } @else {
+              <div class="readonly-field">
+                <span class="readonly-label">{{
+                  'creditProductPolicy.fields.deferredInterestTreatment' | translate
+                }}</span>
+                <span class="readonly-value">{{
+                  'creditProductPolicy.options.DeferredInterestTreatment.NOT_APPLICABLE' | translate
+                }}</span>
+                <small>{{
+                  'creditProductPolicy.descriptions.DeferredInterestTreatment.NOT_APPLICABLE' | translate
+                }}</small>
+              </div>
+            }
+            @if (showIssues && (issue('gracePolicies[' + i + ']') | translate); as rowIssue) {
+              <p class="field-issue" role="alert">{{ rowIssue }}</p>
+            }
+          </fieldset>
+        } @empty {
+          <p class="empty-state">{{ 'creditProductPolicy.messages.selectAmortization' | translate }}</p>
+        }
+      </div>
+      <div class="checkbox-group" formGroupName="accountOverrides">
+        <mat-checkbox formControlName="principalGraceOverridable">{{
+          'creditProductPolicy.fields.principalGraceOverridable' | translate
+        }}</mat-checkbox>
+      </div>
+      @for (item of sectionIssues('grace'); track $index) {
+        <p class="field-issue" role="alert">{{ 'creditProductPolicy.issues.' + item.key | translate }}</p>
+      }
+    </mat-expansion-panel>
+
+    <!-- D. Down payment and renewal -->
+    <mat-expansion-panel expanded>
+      <mat-expansion-panel-header>
+        <mat-panel-title>{{ 'creditProductPolicy.sections.downPayment' | translate }}</mat-panel-title>
+        @if (sectionIssueCount('downPayment')) {
+          <mat-panel-description class="issue-count">
+            {{ 'creditProductPolicy.messages.issueCount' | translate: { count: sectionIssueCount('downPayment') } }}
+          </mat-panel-description>
+        }
+      </mat-expansion-panel-header>
+      <h3>{{ 'creditProductPolicy.fields.downPayment' | translate }}</h3>
+      <div formGroupName="downPayment">
+        <div class="checkbox-group">
+          <mat-checkbox formControlName="required">{{
+            'creditProductPolicy.fields.downPaymentRequired' | translate
+          }}</mat-checkbox>
+          @if (showIssues && issue('downPayment.required')) {
+            <p class="field-issue" role="alert">{{ issue('downPayment.required') | translate }}</p>
+          }
+        </div>
+        <div class="policy-grid">
+          <mat-form-field>
+            <mat-label>{{ 'creditProductPolicy.fields.defaultPercentage' | translate }}</mat-label>
+            <input matInput formControlName="defaultPercentage" inputmode="decimal" autocomplete="off" />
+            <span matTextSuffix>%</span>
+            <mat-error>{{ issue('downPayment.defaultPercentage') | translate }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'creditProductPolicy.fields.minimumPercentage' | translate }}</mat-label>
+            <input matInput formControlName="minimumPercentage" inputmode="decimal" autocomplete="off" />
+            <span matTextSuffix>%</span>
+            <mat-error>{{ issue('downPayment.minimumPercentage') | translate }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'creditProductPolicy.fields.maximumPercentage' | translate }}</mat-label>
+            <input matInput formControlName="maximumPercentage" inputmode="decimal" autocomplete="off" />
+            <span matTextSuffix>%</span>
+            <mat-error>{{ issue('downPayment.maximumPercentage') | translate }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'creditProductPolicy.fields.minimumAmount' | translate }}</mat-label>
+            <input matInput formControlName="minimumAmount" inputmode="decimal" autocomplete="off" />
+            <span matTextSuffix>{{ currency }}</span>
+            <mat-error>{{ issue('downPayment.minimumAmount') | translate }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'creditProductPolicy.fields.maximumAmount' | translate }}</mat-label>
+            <input matInput formControlName="maximumAmount" inputmode="decimal" autocomplete="off" />
+            <span matTextSuffix>{{ currency }}</span>
+            <mat-error>{{ issue('downPayment.maximumAmount') | translate }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'creditProductPolicy.fields.inputModes' | translate }}</mat-label>
+            <mat-select formControlName="inputModes" multiple>
+              @for (option of options('DownPaymentInputMode'); track option) {
+                <mat-option [value]="option">{{
+                  'creditProductPolicy.options.DownPaymentInputMode.' + option | translate
+                }}</mat-option>
+              }
+            </mat-select>
+            <mat-error>{{ issue('downPayment.inputModes') | translate }}</mat-error>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="checkbox-group" formGroupName="accountOverrides">
+        <mat-checkbox formControlName="downPaymentOverridable">{{
+          'creditProductPolicy.fields.downPaymentOverridable' | translate
+        }}</mat-checkbox>
+      </div>
+      <p class="section-note">{{ 'creditProductPolicy.hints.financingOnBackend' | translate }}</p>
+
+      <h3>{{ 'creditProductPolicy.fields.renewal' | translate }}</h3>
+      <div formGroupName="renewal">
+        <div class="checkbox-group">
+          <mat-checkbox formControlName="allowed">{{
+            'creditProductPolicy.fields.renewalAllowed' | translate
+          }}</mat-checkbox>
+        </div>
+        @if (form.controls.renewal.controls.allowed.value) {
+          <div class="policy-grid">
+            <mat-form-field>
+              <mat-label>{{ 'creditProductPolicy.fields.eligibleLoanProductIds' | translate }}</mat-label>
+              <mat-select formControlName="eligibleLoanProductIds" multiple>
+                @for (option of renewalProductOptions; track option.id) {
+                  <mat-option [value]="option.id">
+                    {{ option.label }}
+                    @if (option.missing) {
+                      ({{ 'creditProductPolicy.messages.referenceUnavailable' | translate }})
+                    }
+                  </mat-option>
+                }
+              </mat-select>
+              <mat-error>{{ issue('renewal.eligibleLoanProductIds') | translate }}</mat-error>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ 'creditProductPolicy.fields.maximumShareOfQuotationPercentage' | translate }}</mat-label>
+              <input
+                matInput
+                formControlName="maximumShareOfQuotationPercentage"
+                inputmode="decimal"
+                autocomplete="off"
+              />
+              <span matTextSuffix>%</span>
+              <mat-error>{{ issue('renewal.maximumShareOfQuotationPercentage') | translate }}</mat-error>
+            </mat-form-field>
+          </div>
+        }
+      </div>
+      @for (item of sectionIssues('downPayment'); track $index) {
+        <p class="field-issue" role="alert">{{ 'creditProductPolicy.issues.' + item.key | translate }}</p>
+      }
+    </mat-expansion-panel>
+
+    <!-- E. Fees and recurring costs -->
+    <mat-expansion-panel expanded>
+      <mat-expansion-panel-header>
+        <mat-panel-title>{{ 'creditProductPolicy.sections.fees' | translate }}</mat-panel-title>
+        @if (sectionIssueCount('fees')) {
+          <mat-panel-description class="issue-count">
+            {{ 'creditProductPolicy.messages.issueCount' | translate: { count: sectionIssueCount('fees') } }}
+          </mat-panel-description>
+        }
+      </mat-expansion-panel-header>
+      <p class="section-note">{{ 'creditProductPolicy.hints.fees' | translate }}</p>
+      <div class="table-scroll" formArrayName="fees">
+        <table mat-table [dataSource]="feeRows" [trackBy]="trackRow" class="policy-table fee-table">
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef>{{ 'creditProductPolicy.fields.category' | translate }}</th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              [formGroup]="row"
+              [attr.data-label]="'creditProductPolicy.fields.category' | translate"
+            >
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'creditProductPolicy.fields.category' | translate }}</mat-label>
+                <mat-select formControlName="category">
+                  @for (option of options('FeeCategory'); track option) {
+                    <mat-option [value]="option">{{
+                      'creditProductPolicy.options.FeeCategory.' + option | translate
+                    }}</mat-option>
+                  }
+                </mat-select>
+                <mat-error>{{ issue('fees[' + i + '].category') | translate }}</mat-error>
+              </mat-form-field>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="code">
+            <th mat-header-cell *matHeaderCellDef>{{ 'creditProductPolicy.fields.code' | translate }}</th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              [formGroup]="row"
+              [attr.data-label]="'creditProductPolicy.fields.code' | translate"
+            >
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'creditProductPolicy.fields.code' | translate }}</mat-label>
+                <input matInput formControlName="code" maxlength="40" autocomplete="off" />
+                <mat-error>{{ issue('fees[' + i + '].code') | translate }}</mat-error>
+              </mat-form-field>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="chargeId">
+            <th mat-header-cell *matHeaderCellDef>{{ 'creditProductPolicy.fields.chargeId' | translate }}</th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              [formGroup]="row"
+              [attr.data-label]="'creditProductPolicy.fields.chargeId' | translate"
+            >
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'creditProductPolicy.fields.chargeId' | translate }}</mat-label>
+                <mat-select formControlName="chargeId">
+                  @for (option of chargeOptions(row); track option.id) {
+                    <mat-option [value]="option.id" [disabled]="option.missing">
+                      {{ option.label }}
+                      @if (option.missing) {
+                        ({{ 'creditProductPolicy.messages.referenceUnavailable' | translate }})
+                      }
+                    </mat-option>
+                  }
+                </mat-select>
+                <mat-error>{{ issue('fees[' + i + '].chargeId') | translate }}</mat-error>
+              </mat-form-field>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="recurrence">
+            <th mat-header-cell *matHeaderCellDef>{{ 'creditProductPolicy.fields.recurrence' | translate }}</th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              [formGroup]="row"
+              [attr.data-label]="'creditProductPolicy.fields.recurrence' | translate"
+            >
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'creditProductPolicy.fields.recurrence' | translate }}</mat-label>
+                <mat-select formControlName="recurrence">
+                  @for (option of options('FeeRecurrence'); track option) {
+                    <mat-option [value]="option">{{
+                      'creditProductPolicy.options.FeeRecurrence.' + option | translate
+                    }}</mat-option>
+                  }
+                </mat-select>
+                <mat-error>{{ issue('fees[' + i + '].recurrence') | translate }}</mat-error>
+              </mat-form-field>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="annualFinancing">
+            <th mat-header-cell *matHeaderCellDef>{{ 'creditProductPolicy.fields.annualFinancing' | translate }}</th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              [formGroup]="row"
+              [attr.data-label]="'creditProductPolicy.fields.annualFinancing' | translate"
+            >
+              @if (row.controls.recurrence.value === 'ANNUAL') {
+                <mat-form-field subscriptSizing="dynamic">
+                  <mat-label>{{ 'creditProductPolicy.fields.annualFinancing' | translate }}</mat-label>
+                  <mat-select formControlName="annualFinancing">
+                    @for (option of options('AnnualFeeFinancing'); track option) {
+                      <mat-option [value]="option" [disabled]="option === 'NOT_APPLICABLE'">{{
+                        'creditProductPolicy.options.AnnualFeeFinancing.' + option | translate
+                      }}</mat-option>
+                    }
+                  </mat-select>
+                  <mat-error>{{ issue('fees[' + i + '].annualFinancing') | translate }}</mat-error>
+                </mat-form-field>
+              } @else {
+                <span class="readonly-value">{{
+                  'creditProductPolicy.options.AnnualFeeFinancing.NOT_APPLICABLE' | translate
+                }}</span>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="allowedTreatments">
+            <th mat-header-cell *matHeaderCellDef>{{ 'creditProductPolicy.fields.allowedTreatments' | translate }}</th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              [formGroup]="row"
+              [attr.data-label]="'creditProductPolicy.fields.allowedTreatments' | translate"
+            >
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'creditProductPolicy.fields.allowedTreatments' | translate }}</mat-label>
+                <mat-select formControlName="allowedTreatments" multiple>
+                  @for (option of options('FeeTreatment'); track option) {
+                    <mat-option [value]="option">{{
+                      'creditProductPolicy.options.FeeTreatment.' + option | translate
+                    }}</mat-option>
+                  }
+                </mat-select>
+                <mat-error>{{ issue('fees[' + i + '].allowedTreatments') | translate }}</mat-error>
+              </mat-form-field>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="defaultTreatment">
+            <th mat-header-cell *matHeaderCellDef>{{ 'creditProductPolicy.fields.defaultTreatment' | translate }}</th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              [formGroup]="row"
+              [attr.data-label]="'creditProductPolicy.fields.defaultTreatment' | translate"
+            >
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'creditProductPolicy.fields.defaultTreatment' | translate }}</mat-label>
+                <mat-select formControlName="defaultTreatment">
+                  @for (option of options('FeeTreatment'); track option) {
+                    <mat-option [value]="option" [disabled]="!row.controls.allowedTreatments.value.includes(option)">{{
+                      'creditProductPolicy.options.FeeTreatment.' + option | translate
+                    }}</mat-option>
+                  }
+                </mat-select>
+                @if (row.controls.defaultTreatment.value) {
+                  <mat-hint>{{
+                    'creditProductPolicy.descriptions.FeeTreatment.' + row.controls.defaultTreatment.value | translate
+                  }}</mat-hint>
+                }
+                <mat-error>{{ issue('fees[' + i + '].defaultTreatment') | translate }}</mat-error>
+              </mat-form-field>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="vatApplicable">
+            <th mat-header-cell *matHeaderCellDef>{{ 'creditProductPolicy.fields.vatApplicable' | translate }}</th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              [formGroup]="row"
+              [attr.data-label]="'creditProductPolicy.fields.vatApplicable' | translate"
+            >
+              <mat-checkbox
+                formControlName="vatApplicable"
+                [aria-label]="'creditProductPolicy.fields.vatApplicable' | translate"
+              ></mat-checkbox>
+              @if (showIssues && issue('fees[' + i + '].vatApplicable')) {
+                <p class="field-issue" role="alert">{{ issue('fees[' + i + '].vatApplicable') | translate }}</p>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>
+              <span class="cdk-visually-hidden">{{ 'creditProductPolicy.labels.actions' | translate }}</span>
+            </th>
+            <td mat-cell *matCellDef="let row; let i = index">
+              @if (!readOnly) {
+                <button mat-button type="button" color="warn" (click)="removeFee(i)">
+                  {{ 'creditProductPolicy.actions.removeFee' | translate }}
+                </button>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="feeColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: feeColumns" [attr.data-testid]="idPrefix + '-fee-row'"></tr>
+        </table>
+      </div>
+      @if (!feeRows.length) {
+        <p class="empty-state">{{ 'creditProductPolicy.messages.noFees' | translate }}</p>
+      }
+      @if (!readOnly) {
+        <button mat-stroked-button type="button" color="primary" (click)="addFee()">
+          {{ 'creditProductPolicy.actions.addFee' | translate }}
+        </button>
+      }
+      @for (item of sectionIssues('fees'); track $index) {
+        <p class="field-issue" role="alert">{{ 'creditProductPolicy.issues.' + item.key | translate }}</p>
+      }
+    </mat-expansion-panel>
+
+    <!-- F. VAT, collateral and bonuses -->
+    <mat-expansion-panel expanded>
+      <mat-expansion-panel-header>
+        <mat-panel-title>{{ 'creditProductPolicy.sections.vatCollateral' | translate }}</mat-panel-title>
+        @if (sectionIssueCount('vatCollateral')) {
+          <mat-panel-description class="issue-count">
+            {{ 'creditProductPolicy.messages.issueCount' | translate: { count: sectionIssueCount('vatCollateral') } }}
+          </mat-panel-description>
+        }
+      </mat-expansion-panel-header>
+      <h3>{{ 'creditProductPolicy.fields.vat' | translate }}</h3>
+      <div formGroupName="vat">
+        <div class="checkbox-group">
+          <mat-checkbox formControlName="enabled">{{
+            'creditProductPolicy.fields.vatEnabled' | translate
+          }}</mat-checkbox>
+        </div>
+        @if (vatEnabled) {
+          <div class="policy-grid">
+            <mat-form-field>
+              <mat-label>{{ 'creditProductPolicy.fields.taxGroupId' | translate }}</mat-label>
+              <mat-select formControlName="taxGroupId">
+                @for (option of taxGroupOptions; track option.id) {
+                  <mat-option [value]="option.id" [disabled]="option.missing">
+                    {{ option.label }}
+                    @if (option.missing) {
+                      ({{ 'creditProductPolicy.messages.referenceUnavailable' | translate }})
+                    }
+                  </mat-option>
+                }
+              </mat-select>
+              <mat-error>{{ issue('vat.taxGroupId') | translate }}</mat-error>
+            </mat-form-field>
+            <div class="readonly-field">
+              <span class="readonly-label">{{ 'creditProductPolicy.fields.nativeTaxRate' | translate }}</span>
+              <span class="readonly-value" [attr.data-testid]="idPrefix + '-tax-rate'">{{
+                nativeTaxRate !== null ? nativeTaxRate + '%' : '—'
+              }}</span>
+              <small>{{ 'creditProductPolicy.hints.taxRate' | translate }}</small>
+            </div>
+          </div>
+          <div class="checkbox-group">
+            <mat-checkbox formControlName="applyToInterest">{{
+              'creditProductPolicy.fields.applyToInterest' | translate
+            }}</mat-checkbox>
+            <mat-checkbox formControlName="applyToFees">{{
+              'creditProductPolicy.fields.applyToFees' | translate
+            }}</mat-checkbox>
+          </div>
+        }
+      </div>
+
+      <h3>{{ 'creditProductPolicy.fields.collateral' | translate }}</h3>
+      <div formGroupName="collateral">
+        <div class="checkbox-group">
+          <mat-checkbox formControlName="enabled">{{
+            'creditProductPolicy.fields.collateralEnabled' | translate
+          }}</mat-checkbox>
+        </div>
+        @if (collateralEnabled) {
+          <div class="policy-grid">
+            <mat-form-field>
+              <mat-label>{{ 'creditProductPolicy.fields.maximumLoanToValuePercentage' | translate }}</mat-label>
+              <input matInput formControlName="maximumLoanToValuePercentage" inputmode="decimal" autocomplete="off" />
+              <span matTextSuffix>%</span>
+              <mat-error>{{ issue('collateral.maximumLoanToValuePercentage') | translate }}</mat-error>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ 'creditProductPolicy.fields.liquidCollateralPercentage' | translate }}</mat-label>
+              <input matInput formControlName="liquidCollateralPercentage" inputmode="decimal" autocomplete="off" />
+              <span matTextSuffix>%</span>
+              <mat-error>{{ issue('collateral.liquidCollateralPercentage') | translate }}</mat-error>
+            </mat-form-field>
+            @if (liquidRules) {
+              <mat-form-field>
+                <mat-label>{{ 'creditProductPolicy.fields.liquidCollateralBasis' | translate }}</mat-label>
+                <mat-select formControlName="liquidCollateralBasis">
+                  @for (option of options('LiquidCollateralBasis'); track option) {
+                    <mat-option [value]="option">{{
+                      'creditProductPolicy.options.LiquidCollateralBasis.' + option | translate
+                    }}</mat-option>
+                  }
+                </mat-select>
+                <mat-error>{{ issue('collateral.liquidCollateralBasis') | translate }}</mat-error>
+              </mat-form-field>
+              <mat-form-field>
+                <mat-label>{{
+                  'creditProductPolicy.fields.eligibleCollateralSavingsProductIds' | translate
+                }}</mat-label>
+                <mat-select formControlName="eligibleCollateralSavingsProductIds" multiple>
+                  @for (option of collateralProductOptions; track option.id) {
+                    <mat-option [value]="option.id">
+                      {{ option.label }}
+                      @if (option.missing) {
+                        ({{ 'creditProductPolicy.messages.referenceUnavailable' | translate }})
+                      }
+                    </mat-option>
+                  }
+                </mat-select>
+                <mat-error>{{ issue('collateral.eligibleCollateralSavingsProductIds') | translate }}</mat-error>
+              </mat-form-field>
+            }
+          </div>
+        }
+      </div>
+
+      <h3>{{ 'creditProductPolicy.fields.bonuses' | translate }}</h3>
+      <div class="table-scroll" formArrayName="bonuses">
+        <table mat-table [dataSource]="bonusRows" [trackBy]="trackRow" class="policy-table">
+          <ng-container matColumnDef="code">
+            <th mat-header-cell *matHeaderCellDef>{{ 'creditProductPolicy.fields.code' | translate }}</th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              [formGroup]="row"
+              [attr.data-label]="'creditProductPolicy.fields.code' | translate"
+            >
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'creditProductPolicy.fields.code' | translate }}</mat-label>
+                <input matInput formControlName="code" maxlength="40" autocomplete="off" />
+                <mat-error>{{ issue('bonuses[' + i + '].code') | translate }}</mat-error>
+              </mat-form-field>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="type">
+            <th mat-header-cell *matHeaderCellDef>{{ 'creditProductPolicy.fields.bonusType' | translate }}</th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              [formGroup]="row"
+              [attr.data-label]="'creditProductPolicy.fields.bonusType' | translate"
+            >
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'creditProductPolicy.fields.bonusType' | translate }}</mat-label>
+                <mat-select formControlName="type">
+                  @for (option of options('BonusType'); track option) {
+                    <mat-option [value]="option">{{
+                      'creditProductPolicy.options.BonusType.' + option | translate
+                    }}</mat-option>
+                  }
+                </mat-select>
+                <mat-error>{{ issue('bonuses[' + i + '].type') | translate }}</mat-error>
+              </mat-form-field>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="maximumPercentage">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'creditProductPolicy.fields.bonusMaximumPercentage' | translate }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              [formGroup]="row"
+              [attr.data-label]="'creditProductPolicy.fields.bonusMaximumPercentage' | translate"
+            >
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'creditProductPolicy.fields.bonusMaximumPercentage' | translate }}</mat-label>
+                <input matInput formControlName="maximumPercentage" inputmode="decimal" autocomplete="off" />
+                <span matTextSuffix>%</span>
+                <mat-error>{{ issue('bonuses[' + i + '].maximumPercentage') | translate }}</mat-error>
+              </mat-form-field>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="requiresAuthorization">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'creditProductPolicy.fields.requiresAuthorization' | translate }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let row"
+              [formGroup]="row"
+              [attr.data-label]="'creditProductPolicy.fields.requiresAuthorization' | translate"
+            >
+              <mat-checkbox
+                formControlName="requiresAuthorization"
+                [aria-label]="'creditProductPolicy.fields.requiresAuthorization' | translate"
+              ></mat-checkbox>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>
+              <span class="cdk-visually-hidden">{{ 'creditProductPolicy.labels.actions' | translate }}</span>
+            </th>
+            <td mat-cell *matCellDef="let row; let i = index">
+              @if (!readOnly) {
+                <button mat-button type="button" color="warn" (click)="removeBonus(i)">
+                  {{ 'creditProductPolicy.actions.removeBonus' | translate }}
+                </button>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="bonusColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: bonusColumns" [attr.data-testid]="idPrefix + '-bonus-row'"></tr>
+        </table>
+      </div>
+      @if (!bonusRows.length) {
+        <p class="empty-state">{{ 'creditProductPolicy.messages.noBonuses' | translate }}</p>
+      }
+      @if (!readOnly) {
+        <button mat-stroked-button type="button" color="primary" (click)="addBonus()">
+          {{ 'creditProductPolicy.actions.addBonus' | translate }}
+        </button>
+      }
+      @for (item of sectionIssues('vatCollateral'); track $index) {
+        <p class="field-issue" role="alert">{{ 'creditProductPolicy.issues.' + item.key | translate }}</p>
+      }
+    </mat-expansion-panel>
+  </mat-accordion>
+</form>

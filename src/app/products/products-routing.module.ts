@@ -21,6 +21,11 @@ import { CreateLoanProductClassicComponent } from './loan-products/create-loan-p
 import { LoanProductSelectionComponent } from './loan-products/create-loan-product/loan-product-selection.component';
 import { ViewLoanProductComponent } from './loan-products/view-loan-product/view-loan-product.component';
 import { EditLoanProductComponent } from './loan-products/edit-loan-product/edit-loan-product.component';
+import { CreditProductPolicyComponent } from './loan-products/credit-product-policy/credit-product-policy.component';
+import {
+  creditProductPolicyGuard,
+  creditProductPolicyLeaveGuard
+} from './loan-products/credit-product-policy/credit-product-policy.guard';
 import { SavingProductsComponent } from './saving-products/saving-products.component';
 import { productEditorGuard } from './saving-products/product-editor/product-editor.guard';
 import { CreateSavingProductComponent } from './saving-products/create-saving-product/create-saving-product.component';
@@ -355,6 +360,17 @@ const routes: Routes = [
                       }
                     }
                   ]
+                },
+                {
+                  path: 'credit-policy',
+                  component: CreditProductPolicyComponent,
+                  canActivate: [creditProductPolicyGuard],
+                  canDeactivate: [creditProductPolicyLeaveGuard],
+                  data: {
+                    title: 'creditProductPolicy.title',
+                    breadcrumb: 'creditProductPolicy.title',
+                    routeParamBreadcrumb: false
+                  }
                 },
                 {
                   path: 'edit',
