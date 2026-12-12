@@ -9,17 +9,8 @@
 <mat-card class="cash-exchange">
   <mat-card-content>
     <h2>{{ 'cashExchange.title' | translate }}</h2>
-    @if (error) {
-      <p role="alert" class="error">{{ error | translate }}</p>
-    }
-    @if (loading || busy || printing) {
-      <mat-spinner diameter="32" [attr.aria-label]="'cashExchange.loading' | translate"></mat-spinner>
-    }
-    @if (!context && !loading) {
-      <button mat-button (click)="loadContext()">{{ 'cashExchange.retry' | translate }}</button>
-    }
     <form [formGroup]="form" (ngSubmit)="finish()" class="exchange-form">
-      <div class="panels">
+      <div class="selectors">
         <mat-form-field>
           <mat-label>{{ 'cashExchange.exchangeTo' | translate }}</mat-label>
           <mat-select required formControlName="cashierId">
@@ -43,106 +34,269 @@
           }
         </mat-form-field>
       </div>
-      @if (context && (!context.tellers.length || !context.currencies.length)) {
-        <p>{{ 'cashExchange.empty' | translate }}</p>
+
+      <!-- Outside the state chain: a refresh can clear the draft and find no active denominations left. -->
+      @if (quantitiesCleared) {
+        <div class="state warning" role="status" data-state="quantities-cleared">
+          <mat-icon aria-hidden="true">warning</mat-icon>
+          <p>{{ 'cashExchange.quantitiesCleared' | translate }}</p>
+        </div>
       }
-      @if (inventory) {
+      @if (contextLoading) {
+        <div class="state" role="status">
+          <mat-spinner diameter="32" [attr.aria-label]="'cashExchange.loading' | translate"></mat-spinner>
+        </div>
+      } @else if (contextError) {
+        <div class="state error" role="alert">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <p>{{ contextError | translate }}</p>
+          <button mat-stroked-button type="button" (click)="loadContext()">
+            {{ 'cashExchange.retry' | translate }}
+          </button>
+        </div>
+      } @else if (context && !context.tellers.length) {
+        <div class="state warning" role="status" data-state="no-tellers">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          <p>{{ 'cashExchange.noTellers' | translate }}</p>
+        </div>
+      } @else if (context && !context.currencies.length) {
+        <div class="state warning" role="status" data-state="no-currencies">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          <p>{{ 'cashExchange.noCurrencies' | translate }}</p>
+        </div>
+      } @else if (context && !hasSelection) {
+        <p class="state hint">{{ 'cashExchange.selectPrompt' | translate }}</p>
+      } @else if (inventoryError && !inventory) {
+        <div class="state error" role="alert" data-state="inventory-error">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <p>{{ inventoryError | translate: { currency: selectedCurrency } }}</p>
+          @if (inventoryRetryable) {
+            <button mat-stroked-button type="button" (click)="refreshInventory()">
+              {{ 'cashExchange.retry' | translate }}
+            </button>
+          }
+        </div>
+      } @else if (!inventory) {
+        <div class="state" role="status">
+          <mat-spinner diameter="32" [attr.aria-label]="'cashExchange.loading' | translate"></mat-spinner>
+        </div>
+      } @else if (!inventory.denominations.length) {
+        <div class="state warning" role="status" data-state="no-denominations">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          <div>
+            <p>
+              <strong>{{ 'cashExchange.noDenominations' | translate: { currency: inventory.currencyCode } }}</strong>
+            </p>
+            @if (!canConfigureCatalog) {
+              <p>{{ 'cashExchange.noDenominationsHint' | translate }}</p>
+            }
+          </div>
+          @if (canConfigureCatalog) {
+            <a mat-stroked-button routerLink="/organization/base-teller/denomination-catalog">
+              {{ 'denominationCatalog.title' | translate }}
+            </a>
+          }
+        </div>
+      } @else {
+        @if (inventoryStale) {
+          <div class="state warning" role="alert" data-state="stale">
+            <mat-icon aria-hidden="true">warning</mat-icon>
+            <div>
+              <p>{{ inventoryError | translate: { currency: inventory.currencyCode } }}</p>
+              <p>{{ 'cashExchange.staleInventory' | translate }}</p>
+            </div>
+          </div>
+        }
+        @if (inventoryLoading) {
+          <mat-progress-bar
+            mode="indeterminate"
+            [attr.aria-label]="'cashExchange.loading' | translate"
+          ></mat-progress-bar>
+        }
         <div class="panels">
           @for (side of sides; track side) {
-            <section [formArrayName]="side">
-              <h3>
-                {{
-                  side === 'received' ? ('cashExchange.received' | translate) : ('cashExchange.delivered' | translate)
-                }}
+            <section
+              class="panel"
+              [class.inbound]="side === 'received'"
+              [class.outbound]="side === 'delivered'"
+              [attr.aria-labelledby]="'cash-exchange-' + side"
+            >
+              <h3 class="panel-title" [id]="'cash-exchange-' + side">
+                {{ (side === 'received' ? labels.receivedInbound : labels.deliveredOutbound) | translate }}
               </h3>
-              <div class="denomination-row headings" aria-hidden="true">
-                <span>{{ 'cashExchange.denomination' | translate }}</span
-                ><span>{{ 'cashExchange.quantity' | translate }}</span
-                ><span>{{ 'cashExchange.amount' | translate }}</span>
-              </div>
-              @for (line of inventory.denominations; track line.denominationId; let i = $index) {
-                <div class="denomination-row">
-                  <span
-                    >{{ displayValue(line.value) }}
-                    @if (side === 'delivered') {
-                      <small>{{ 'cashExchange.available' | translate }}: {{ line.availableQuantity }}</small>
+              <div class="table-scroll">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">{{ 'cashExchange.denomination' | translate }}</th>
+                      @if (side === 'delivered') {
+                        <th scope="col" class="numeric">{{ 'cashExchange.available' | translate }}</th>
+                      }
+                      <th scope="col" class="numeric">{{ 'cashExchange.quantity' | translate }}</th>
+                      <th scope="col" class="numeric">{{ 'cashExchange.amount' | translate }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (line of inventory.denominations; track line.denominationId; let i = $index) {
+                      <tr>
+                        <th scope="row">{{ denominationLabel(line) }}</th>
+                        @if (side === 'delivered') {
+                          <td class="numeric">{{ line.availableQuantity }}</td>
+                        }
+                        <td class="quantity">
+                          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                            <input
+                              matInput
+                              type="number"
+                              inputmode="numeric"
+                              min="0"
+                              step="1"
+                              [max]="side === 'delivered' ? line.availableQuantity : null"
+                              [formControl]="form.controls[side].at(i)"
+                              [attr.aria-label]="
+                                ((side === 'received' ? 'cashExchange.received' : 'cashExchange.delivered')
+                                  | translate) +
+                                ' · ' +
+                                ('cashExchange.quantity' | translate) +
+                                ' · ' +
+                                denominationLabel(line)
+                              "
+                            />
+                            <mat-error>{{
+                              (form.controls[side].at(i).hasError('max')
+                                ? 'cashExchange.insufficient'
+                                : labels.invalidQuantity
+                              ) | translate
+                            }}</mat-error>
+                          </mat-form-field>
+                        </td>
+                        <td class="numeric">{{ money(lineUnits(side, i)) }}</td>
+                      </tr>
                     }
-                  </span>
-                  <mat-form-field>
-                    <mat-label>
-                      {{ (side === 'received' ? 'cashExchange.received' : 'cashExchange.delivered') | translate }} ·
-                      {{ 'cashExchange.quantity' | translate }} · {{ displayValue(line.value) }}
-                    </mat-label>
-                    <input
-                      matInput
-                      type="number"
-                      min="0"
-                      step="1"
-                      [max]="side === 'delivered' ? line.availableQuantity : null"
-                      [formControlName]="i"
-                    />
-                    <mat-error>{{
-                      (form.controls[side].at(i).hasError('max') ? 'cashExchange.insufficient' : labels.invalidQuantity)
-                        | translate
-                    }}</mat-error>
-                  </mat-form-field>
-                  <span>{{ amount(side, i) }}</span>
-                </div>
-              }
-              <p class="total">
-                {{ side === 'received' ? (labels.receivedTotal | translate) : (labels.deliveredTotal | translate) }}:
-                <strong>{{ total(side) }} {{ inventory.currencyCode }}</strong>
-              </p>
+                  </tbody>
+                </table>
+              </div>
+              <div class="panel-total">
+                <span>{{
+                  (side === 'received' ? labels.inboundCash : labels.outboundCash)
+                    | translate: { currency: inventory.currencyCode }
+                }}</span>
+                <strong>{{ money(totalUnits(side)) }}</strong>
+              </div>
             </section>
           }
         </div>
-        @if (!inventory.denominations.length) {
-          <p>{{ 'cashExchange.empty' | translate }}</p>
-        }
       }
+
+      @if (error) {
+        <div class="state error" role="alert" data-state="operation-error">
+          <mat-icon aria-hidden="true">error_outline</mat-icon>
+          <p>{{ error | translate: { currency: selectedCurrency } }}</p>
+          @if (pendingRequest && !busy) {
+            <button mat-raised-button color="primary" type="button" (click)="retry()">
+              {{ 'cashExchange.retry' | translate }}
+            </button>
+          }
+        </div>
+      }
+
       <div class="actions">
-        @if (inventory) {
-          <div class="summary" aria-live="polite">
-            <span
-              >{{ labels.receivedTotal | translate }}:
-              <strong>{{ total('received') }} {{ inventory.currencyCode }}</strong></span
-            >
-            <span
-              >{{ labels.deliveredTotal | translate }}:
-              <strong>{{ total('delivered') }} {{ inventory.currencyCode }}</strong></span
-            >
-          </div>
+        @if (inventory?.denominations?.length) {
+          <span class="balance" [ngClass]="balanceState" role="status" aria-live="polite">
+            @switch (balanceState) {
+              @case ('balanced') {
+                <mat-icon aria-hidden="true">check_circle</mat-icon>
+                <span>{{ 'cashExchange.balancedDetail' | translate }}</span>
+              }
+              @case ('unbalanced') {
+                <mat-icon aria-hidden="true">error_outline</mat-icon>
+                <span>{{ 'cashExchange.notBalancedDetail' | translate: { amount: difference } }}</span>
+              }
+              @case ('invalid') {
+                <mat-icon aria-hidden="true">warning</mat-icon>
+                <span>{{ 'cashExchange.reviewQuantities' | translate }}</span>
+              }
+              @default {
+                <mat-icon aria-hidden="true">radio_button_unchecked</mat-icon>
+                <span>{{ 'cashExchange.enterDenominations' | translate }}</span>
+              }
+            }
+          </span>
         }
-        <strong role="status">{{
-          balanced ? (labels.balanced | translate) : ('cashExchange.notBalanced' | translate)
-        }}</strong>
-        <button mat-button type="button" (click)="refreshInventory()" [disabled]="loading || busy || !!pendingRequest">
-          {{ 'cashExchange.refresh' | translate }}
-        </button>
-        <button mat-raised-button color="primary" type="submit" [disabled]="!canFinish">
-          {{ 'cashExchange.finish' | translate }}
-        </button>
+        <div class="buttons">
+          @if (busy) {
+            <mat-spinner diameter="24" [attr.aria-label]="'cashExchange.loading' | translate"></mat-spinner>
+          }
+          <button
+            mat-button
+            type="button"
+            (click)="refreshInventory()"
+            [disabled]="inventoryLoading || busy || !!pendingRequest"
+          >
+            <mat-icon aria-hidden="true">refresh</mat-icon>{{ 'cashExchange.refresh' | translate }}
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="clear()"
+            [disabled]="!inventory?.denominations?.length || busy || !!pendingRequest"
+          >
+            {{ 'labels.buttons.Clear' | translate }}
+          </button>
+          <button mat-raised-button color="primary" type="submit" [disabled]="!canFinish">
+            {{ 'cashExchange.finish' | translate }}
+          </button>
+        </div>
       </div>
     </form>
-    @if (pendingRequest && !busy) {
-      <button mat-raised-button (click)="retry()">{{ 'cashExchange.retry' | translate }}</button>
-    }
+
     @if (result) {
-      <div class="success" role="status">
-        <p>{{ 'cashExchange.success' | translate }}</p>
-        <p>{{ result.receiptNumber }}</p>
+      <div class="state success" role="status" data-state="success">
+        <mat-icon aria-hidden="true">check_circle</mat-icon>
+        <div>
+          <p>
+            <strong>{{ 'cashExchange.success' | translate }}</strong>
+          </p>
+          <p>{{ 'labels.inputs.Receipt Number' | translate }}: {{ result.receiptNumber }}</p>
+        </div>
+        @if (hasPermission('REPRINT')) {
+          <button
+            class="print-action"
+            mat-stroked-button
+            type="button"
+            (click)="printReceipt()"
+            [disabled]="printing || busy || !!pendingRequest"
+          >
+            <mat-icon aria-hidden="true">print</mat-icon>{{ (receipt ? labels.reprint : labels.print) | translate }}
+          </button>
+        }
       </div>
-      @if (hasPermission('REPRINT')) {
-        <button class="print-action" mat-button (click)="printReceipt()" [disabled]="printing">
-          {{ receipt ? (labels.reprint | translate) : (labels.print | translate) }}
-        </button>
-      }
     }
     @if (receipt) {
       <section class="receipt">
-        <h3>{{ 'cashExchange.title' | translate }} · {{ receipt.receiptNumber }}</h3>
-        <p>{{ 'cashExchange.exchangeTo' | translate }}: {{ receipt.tellerName }}</p>
-        <p>{{ 'cashExchange.currency' | translate }}: {{ receipt.currencyCode }}</p>
+        <h3>{{ 'cashExchange.title' | translate }}</h3>
+        <dl>
+          <div>
+            <dt>{{ 'labels.inputs.Receipt Number' | translate }}</dt>
+            <dd>{{ receipt.receiptNumber }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'labels.inputs.Business Date' | translate }}</dt>
+            <dd>{{ businessDate(receipt) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'cashExchange.exchangeTo' | translate }}</dt>
+            <dd>{{ receipt.tellerName }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'cashExchange.currency' | translate }}</dt>
+            <dd>{{ receipt.currencyCode }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'labels.inputs.Created By' | translate }}</dt>
+            <dd>{{ receipt.processedByUsername }}</dd>
+          </div>
+        </dl>
         @for (side of sides; track side) {
           <h4>
             {{ side === 'received' ? ('cashExchange.received' | translate) : ('cashExchange.delivered' | translate) }}
@@ -151,11 +305,16 @@
             line of side === 'received' ? receipt.receivedDenominations : receipt.deliveredDenominations;
             track line.denominationId
           ) {
-            <p>{{ line.value }} × {{ line.quantity }} = {{ line.amount }}</p>
+            <p>
+              {{ receiptMoney(line.value, receipt.currencyCode, true) }} × {{ line.quantity }} =
+              {{ receiptMoney(line.amount, receipt.currencyCode) }}
+            </p>
           }
           <strong
             >{{ side === 'received' ? (labels.receivedTotal | translate) : (labels.deliveredTotal | translate) }}:
-            {{ side === 'received' ? receipt.receivedAmount : receipt.deliveredAmount }}</strong
+            {{
+              receiptMoney(side === 'received' ? receipt.receivedAmount : receipt.deliveredAmount, receipt.currencyCode)
+            }}</strong
           >
         }
       </section>
