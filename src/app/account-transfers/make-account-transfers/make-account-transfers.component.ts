@@ -143,6 +143,8 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
       case 'fromloans':
         this.accountTypeId = '1';
         this.id = this.route.snapshot.queryParams['loanId'];
+        // Only the overpaid amount can be transferred out of a loan
+        this.balance = this.accountTransferTemplateData?.fromAccount?.amtForTransfer ?? 0;
         break;
       case 'fromsavings':
       case 'interbank':
