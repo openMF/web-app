@@ -12,8 +12,15 @@ import { TestBed } from '@angular/core/testing';
 import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 import { firstValueFrom } from 'rxjs';
-import { costPreview, financingPreview, financingRequest, pluginJson } from './credit-quotation.fixtures';
-import { AmortizationRequest } from './credit-quotation.model';
+import {
+  analysisPreview,
+  costPreview,
+  financingPreview,
+  financingRequest,
+  pluginJson,
+  readinessPreview
+} from './credit-quotation.fixtures';
+import { AmortizationRequest, OriginationReadinessRequest } from './credit-quotation.model';
 import { CreditQuotationService } from './credit-quotation.service';
 
 describe('Credit quotation wire contract', () => {
@@ -79,6 +86,58 @@ describe('Credit quotation wire contract', () => {
       amortization: {
         terms: { annualInterestRate: '19.654321', firstRepaymentDate: '2027-01-11' }
       }
+    });
+  });
+  it('binds financial analysis and readiness to the reviewed hash and preserves signed and precise decimals', async () => {
+    const quotation: AmortizationRequest = {
+      financing: financingRequest(),
+      financingPreviewHash: 'a'.repeat(64),
+      amortizationType: 'PF',
+      annualInterestRate: '20.123456',
+      numberOfRepayments: 24,
+      repaymentEvery: 1,
+      repaymentFrequency: 'MONTHS',
+      principalGracePeriods: 1,
+      graceMode: 'ZERO_PAYMENT',
+      deferredInterestTreatment: 'DISTRIBUTE_EVENLY',
+      expectedDisbursementDate: '2026-12-11',
+      firstRepaymentDate: null
+    };
+    const analysis = { quotation, costPreviewHash: 'b'.repeat(64) };
+    const analysisResponse = firstValueFrom(service.financialAnalysis(analysis));
+    const analysisCall = http.expectOne('/credit-quotations/financial-analysis');
+    expect(Object.keys(JSON.parse(analysisCall.request.body))).toEqual([
+      'quotation',
+      'costPreviewHash'
+    ]);
+    expect(analysisCall.request.body).toContain('"annualInterestRate":20.123456');
+    analysisCall.flush(pluginJson(analysisPreview(analysis)));
+    await expect(analysisResponse).resolves.toMatchObject({
+      cat: { status: 'METHODOLOGY_UNAPPROVED', annualPercentage: null },
+      tir: { status: 'CALCULATED', annualPercentage: '22.345678' },
+      cashFlows: expect.arrayContaining([expect.objectContaining({ signedNetAmount: '-400000.00' })])
+    });
+
+    const readiness: OriginationReadinessRequest = {
+      ...analysis,
+      creditLine: 'AUTO',
+      valuationReference: 'APP-99',
+      previousAssessmentHash: 'c'.repeat(64)
+    };
+    const readinessResponse = firstValueFrom(service.originationReadiness(readiness));
+    const readinessCall = http.expectOne('/credit-quotations/origination-readiness');
+    expect(JSON.parse(readinessCall.request.body)).toMatchObject({
+      costPreviewHash: readiness.costPreviewHash,
+      creditLine: 'AUTO',
+      valuationReference: 'APP-99',
+      previousAssessmentHash: readiness.previousAssessmentHash
+    });
+    expect(readinessCall.request.body).not.toMatch(/appraisedValue|maximumLtvPercentage|availableBalance/);
+    readinessCall.flush(pluginJson(readinessPreview(readiness)));
+    await expect(readinessResponse).resolves.toMatchObject({
+      readyForOrigination: false,
+      ltv: { valuation: { appraisedValue: '500000.00' }, proposedLtvPercentage: '80.232' },
+      liquidCollateral: { shortfall: '10000.00' }
     });
   });
 });

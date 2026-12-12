@@ -17,8 +17,12 @@ import {
   AmortizationRequest,
   CostPreview,
   CustomerAccounts,
+  FinancialAnalysis,
+  FinancialAnalysisRequest,
   FinancingPreview,
   FinancingRequest,
+  OriginationReadinessAssessment,
+  OriginationReadinessRequest,
   QuotationFailure
 } from './credit-quotation.model';
 
@@ -74,7 +78,39 @@ const DECIMALS = [
   'interestAmount',
   'recoveredGraceInterest',
   'totalTax',
-  'initialNonFinancedFees'
+  'initialNonFinancedFees',
+  'annualPercentage',
+  'relativeResidualTolerance',
+  'relativeResidual',
+  'initialCustomerCashFlow',
+  'netDisbursement',
+  'totalRepaymentPrincipal',
+  'totalInterest',
+  'totalGraceInterest',
+  'totalVat',
+  'totalCommissions',
+  'totalRecurringCharges',
+  'totalCustomerFinancingCost',
+  'signedNetAmount',
+  'percentage',
+  'originalFeeAmount',
+  'originalFeeVat',
+  'originalTotal',
+  'minimumNativePrincipal',
+  'maximumNativePrincipal',
+  'maximumCreditLinePrincipal',
+  'maximumPermissiblePrincipal',
+  'appraisedValue',
+  'maximumLtvPercentage',
+  'proposedLtvPercentage',
+  'proposedExposure',
+  'maximumCollateralBackedExposure',
+  'maximumPermissibleExposure',
+  'remainingCapacity',
+  'excessExposure',
+  'requiredAmount',
+  'verifiedAvailableAmount',
+  'shortfall'
 ] as const;
 
 function requestContext() {
@@ -98,11 +134,19 @@ export class CreditQuotationService {
     return this.preview<CostPreview>('cost-preview', request);
   }
 
+  financialAnalysis(request: FinancialAnalysisRequest) {
+    return this.preview<FinancialAnalysis>('financial-analysis', request);
+  }
+
+  originationReadiness(request: OriginationReadinessRequest) {
+    return this.preview<OriginationReadinessAssessment>('origination-readiness', request);
+  }
+
   accounts(clientId: number) {
     return this.http.get<CustomerAccounts>(`/clients/${clientId}/accounts`, { context: requestContext() });
   }
 
-  private preview<T>(endpoint: string, request: FinancingRequest | AmortizationRequest) {
+  private preview<T>(endpoint: string, request: FinancingRequest | AmortizationRequest | FinancialAnalysisRequest) {
     return defer(() =>
       this.http.post(`/credit-quotations/${endpoint}`, serializeExactJson(request, DECIMALS), {
         headers: new HttpHeaders({ 'Content-Type': 'application/json' }),

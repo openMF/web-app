@@ -32,7 +32,7 @@ import { LoansAccountDetailsStepComponent } from '../loans-account-stepper/loans
 import { LoansAccountTermsStepComponent } from '../loans-account-stepper/loans-account-terms-step/loans-account-terms-step.component';
 import { LoansAccountChargesStepComponent } from '../loans-account-stepper/loans-account-charges-step/loans-account-charges-step.component';
 import { LoansAccountDatatableStepComponent } from '../loans-account-stepper/loans-account-datatable-step/loans-account-datatable-step.component';
-import { MatStepper, MatStepperIcon, MatStep, MatStepLabel } from '@angular/material/stepper';
+import { MatStepper, MatStepperIcon, MatStep, MatStepContent, MatStepLabel } from '@angular/material/stepper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { LoansAccountScheduleStepComponent } from '../loans-account-stepper/loans-account-schedule-step/loans-account-schedule-step.component';
 import { LoansAccountPreviewStepComponent } from '../loans-account-stepper/loans-account-preview-step/loans-account-preview-step.component';
@@ -43,6 +43,8 @@ import { Dates } from 'app/core/utils/dates';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { CreditOriginationState } from '../credit-origination/credit-origination.state';
 import { CreditOriginationStepComponent } from '../credit-origination/credit-origination-step.component';
+import { CreditPaymentCalendarComponent } from '../credit-origination/credit-payment-calendar.component';
+import { CreditQuotationSummaryComponent } from '../credit-origination/credit-quotation-summary.component';
 import { HasUnsavedChanges, invalidFields, warnBeforeUnload } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 
 /**
@@ -60,13 +62,16 @@ import { HasUnsavedChanges, invalidFields, warnBeforeUnload } from 'app/shared/u
     FaIconComponent,
     MatStep,
     MatStepLabel,
+    MatStepContent,
     LoansAccountDetailsStepComponent,
     LoansAccountTermsStepComponent,
     LoansAccountChargesStepComponent,
     LoansAccountScheduleStepComponent,
     LoansAccountDatatableStepComponent,
     LoansAccountPreviewStepComponent,
-    CreditOriginationStepComponent
+    CreditOriginationStepComponent,
+    CreditPaymentCalendarComponent,
+    CreditQuotationSummaryComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -171,6 +176,7 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
     if (this.credit.mode() !== 'credit') return;
     if (index === 1 && !this.credit.schedule()) this.credit.recalculate('conditions');
     if (index === 2 && !this.credit.cost()) this.credit.recalculate('charges');
+    if (index === 4) this.credit.openSummary();
   }
 
   private returnToDetails() {
@@ -308,6 +314,11 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
     return !!(
       chargeDraft ||
       this.loansAccountDetailsForm?.dirty ||
+      (this.credit.mode() !== 'native' &&
+        (this.credit.financingForm.dirty ||
+          this.credit.termsForm.dirty ||
+          this.credit.fees.dirty ||
+          this.credit.assessmentForm.dirty)) ||
       this.loansAccountTermsForm?.dirty ||
       this.loansAccountTermsStep?.pristine === false ||
       this.loansAccountChargesStep?.pristine === false ||

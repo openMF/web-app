@@ -11,7 +11,8 @@ import { join } from 'node:path';
 
 describe('Credit origination locale catalogs', () => {
   const directory = join(process.cwd(), 'src/assets/translations');
-  const read = (file: string) => JSON.parse(readFileSync(join(directory, file), 'utf8')).creditOriginationWizard;
+  const read = (file: string, namespace = 'creditOriginationWizard') =>
+    JSON.parse(readFileSync(join(directory, file), 'utf8'))[namespace];
   const entries = (object: Record<string, unknown>, prefix = ''): [
     string,
     string
@@ -26,14 +27,17 @@ describe('Credit origination locale catalogs', () => {
               ]] : entries(value as Record<string, unknown>, prefix + key + '.'))
     );
 
-  it('defines the same nonempty strings in every supported locale', () => {
+  it.each([
+    'creditOriginationWizard',
+    'creditReview'
+  ])('defines matching strings in every locale for %s', (namespace) => {
     const locales = readdirSync(directory).filter((file) => file.endsWith('.json'));
     expect(locales).toHaveLength(14);
-    const canonical = entries(read('en-US.json'))
+    const canonical = entries(read('en-US.json', namespace))
       .map(([key]) => key)
       .sort();
     for (const file of locales) {
-      const translated = entries(read(file));
+      const translated = entries(read(file, namespace));
       expect(translated.map(([key]) => key).sort()).toEqual(canonical);
       expect(
         translated.every(
@@ -57,6 +61,23 @@ describe('Credit origination locale catalogs', () => {
       key
     ] of template.matchAll(/'creditOriginationWizard\.([a-zA-Z.]+)'/g)) {
       if (!match.endsWith(".'")) expect(keys.has(key)).toBe(true);
+    }
+  });
+  it.each([
+    'credit-payment-calendar',
+    'credit-quotation-summary'
+  ])('resolves static review keys in %s', (component) => {
+    const english = JSON.parse(readFileSync(join(directory, 'en-US.json'), 'utf8'));
+    const keys = new Set(entries(english).map(([key]) => key));
+    const markup = readFileSync(
+      join(process.cwd(), 'src/app/loans/credit-origination', component + '.component.html'),
+      'utf8'
+    );
+    for (const [
+      ,
+      key
+    ] of markup.matchAll(/'((?:creditReview|creditProductPolicy|creditOriginationWizard|labels)\.[\w. ]+)'/g)) {
+      if (!key.endsWith('.')) expect(keys.has(key)).toBe(true);
     }
   });
 });
