@@ -37,7 +37,7 @@ import { ClientPreviewStepComponent } from '../client-stepper/client-preview-ste
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { Datatables } from 'app/core/utils/datatables';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
-import { HasUnsavedChanges, warnBeforeUnload } from 'app/shared/unsaved-changes/unsaved-changes.guard';
+import { HasUnsavedChanges, invalidFields, warnBeforeUnload } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 
 /**
  * Create Client Component.
@@ -204,7 +204,14 @@ export class CreateClientComponent implements HasUnsavedChanges {
   private clientState(): string {
     return JSON.stringify({
       client: this.client,
-      datatables: this.clientDatatables?.map((datatable) => datatable.payload) ?? []
+      // The general form also holds choices the payload leaves out, such as Open Savings Account without a product.
+      generalForm: this.clientGeneralStep?.createClientForm?.getRawValue(),
+      datatables: this.clientDatatables?.map((datatable) => datatable.payload) ?? [],
+      // Text that does not parse, such as in a date field, only shows as an invalid field.
+      invalidFields: [
+        invalidFields(this.clientGeneralStep?.createClientForm),
+        ...(this.clientDatatables?.map((datatable) => invalidFields(datatable.datatableForm)) ?? [])
+      ]
     });
   }
 
