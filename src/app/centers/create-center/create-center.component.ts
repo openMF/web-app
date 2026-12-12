@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import {
   UntypedFormGroup,
   UntypedFormBuilder,
@@ -16,6 +16,7 @@ import {
   ReactiveFormsModule
 } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 
 /** Custom Services */
 import { GroupsService } from 'app/groups/groups.service';
@@ -55,6 +56,7 @@ export class CreateCenterComponent implements OnInit {
   private settingsService = inject(SettingsService);
   private groupService = inject(GroupsService);
   private dateUtils = inject(Dates);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -72,6 +74,10 @@ export class CreateCenterComponent implements OnInit {
   groupMembers: any[] = [];
   /** Group Choice. */
   groupChoice = new UntypedFormControl('');
+  /** In-flight group request, cancelled when another office is picked. */
+  private groupsRequest?: Subscription;
+  /** In-flight staff request, cancelled when another office is picked. */
+  private staffRequest?: Subscription;
 
   /**
    * Retrieves the offices data from `resolve`.
@@ -130,21 +136,31 @@ export class CreateCenterComponent implements OnInit {
    */
   buildDependencies() {
     this.centerForm.get('officeId').valueChanges.subscribe((option: any) => {
-      this.groupService.getGroupsByOfficeId(option).subscribe((data: any) => {
+      // Staff and groups belong to an office, so the previous choices no longer apply.
+      this.centerForm.controls['staffId'].setValue('');
+      this.staffData = undefined;
+      this.groupMembers = [];
+      this.groupsData = undefined;
+      this.groupChoice.setValue('');
+      this.groupsRequest?.unsubscribe();
+      this.groupsRequest = this.groupService.getGroupsByOfficeId(option).subscribe((data: any) => {
         this.groupsData = data;
         if (!this.groupsData.length) {
           this.groupChoice.disable();
         } else {
           this.groupChoice.enable();
         }
+        this.changeDetectorRef.markForCheck();
       });
-      this.centerService.getStaff(option).subscribe((data: any) => {
+      this.staffRequest?.unsubscribe();
+      this.staffRequest = this.centerService.getStaff(option).subscribe((data: any) => {
         this.staffData = data['staffOptions'];
         if (this.staffData === undefined) {
           this.centerForm.controls['staffId'].disable();
         } else {
           this.centerForm.controls['staffId'].enable();
         }
+        this.changeDetectorRef.markForCheck();
       });
     });
     this.centerForm.get('active').valueChanges.subscribe((bool: boolean) => {
