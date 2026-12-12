@@ -25,6 +25,7 @@ import { Breach, NearBreach } from '../../models/loan-product.model';
 import { BreachDisplayComponent } from 'app/shared/loan/breach-display/breach-display.component';
 import { MatSelectTrigger } from '@angular/material/select';
 import { InputPositiveIntegerComponent } from 'app/shared/input-positive-integer/input-positive-integer.component';
+import { PositiveNumberDirective } from 'app/directives/positive-number.directive';
 
 @Component({
   selector: 'mifosx-loan-product-settings-step',
@@ -41,7 +42,8 @@ import { InputPositiveIntegerComponent } from 'app/shared/input-positive-integer
     MatStepperNext,
     MatSelectTrigger,
     BreachDisplayComponent,
-    InputPositiveIntegerComponent
+    InputPositiveIntegerComponent,
+    PositiveNumberDirective
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

@@ -109,6 +109,7 @@ import {
   secondRepaymentDayOptions
 } from 'app/shared/loan/semi-monthly/semi-monthly';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import { PositiveNumberDirective } from 'app/directives/positive-number.directive';
 
 /**
  * Fallback currency symbols for the Review banner, keyed by ISO currency code. Used only when the
@@ -282,7 +283,8 @@ const BUY_DOWN_FEE_REVIEW_FIELDS: ReadonlyArray<{ key: keyof BuyDownFee; label: 
     LoanProductPreviewStepComponent,
     GlAccountDisplayComponent,
     ViewAdvancePaymenyAllocationComponent,
-    MatAccordion
+    MatAccordion,
+    PositiveNumberDirective
   ],
   templateUrl: './loan-product-wizard.component.html',
   styleUrls: ['./loan-product-wizard.component.scss']

@@ -88,6 +88,7 @@ import {
   semiMonthlyDueDateValidator
 } from 'app/shared/loan/semi-monthly/semi-monthly';
 import { SemiMonthlyDayPipe, SemiMonthlyDueDaysPipe } from 'app/shared/loan/semi-monthly/semi-monthly-due-days.pipe';
+import { PositiveNumberDirective } from 'app/directives/positive-number.directive';
 
 interface DisbursementData {
   id?: number;
@@ -127,7 +128,8 @@ interface DisbursementData {
     YesnoPipe,
     BreachDisplayComponent,
     SemiMonthlyDayPipe,
-    SemiMonthlyDueDaysPipe
+    SemiMonthlyDueDaysPipe,
+    PositiveNumberDirective
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

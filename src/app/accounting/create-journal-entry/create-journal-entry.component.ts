@@ -39,6 +39,7 @@ import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { positiveAmountValidator } from 'app/shared/validators/positive-amount.validator';
 import { HasUnsavedChanges, warnBeforeUnload } from 'app/shared/unsaved-changes/unsaved-changes.guard';
+import { PositiveNumberDirective } from 'app/directives/positive-number.directive';
 /**
  * Create Journal Entry component.
  */
@@ -52,7 +53,8 @@ import { HasUnsavedChanges, warnBeforeUnload } from 'app/shared/unsaved-changes/
     MatIconButton,
     FaIconComponent,
     CdkTextareaAutosize,
-    MatTooltip
+    MatTooltip,
+    PositiveNumberDirective
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
