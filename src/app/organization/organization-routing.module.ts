@@ -576,7 +576,10 @@ const routes: Routes = [
         {
           path: 'base-teller/savings-account-openings',
           component: SavingsAccountOpeningComponent,
-          data: { title: 'Savings Account Opening', breadcrumb: 'Savings Account Opening' }
+          data: {
+            title: 'labels.heading.Savings Account Opening',
+            breadcrumb: 'labels.heading.Savings Account Opening'
+          }
         },
         {
           path: 'base-teller/savings-account-deposits',
