@@ -57,6 +57,8 @@ const DATE_AWARE_WORKING_CAPITAL_TEMPLATE_COMMANDS: ReadonlySet<WorkingCapitalTr
   'prepayLoan'
 ]);
 
+import { LoanPortfolioPage, LoanPortfolioQuery } from './models/loan-portfolio.model';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -65,21 +67,8 @@ export class LoansService {
   private settingsService = inject(SettingsService);
   private dateUtils = inject(Dates);
 
-  /**
-   * Retrieves a single page of loans for the loans list screen.
-   *
-   * Use a unique order for stable offsets across pages.
-   * @param {number} offset Row offset.
-   * @param {number} limit Page size.
-   * @returns {Observable<any>} A Fineract page (`{ pageItems, totalFilteredRecords }`).
-   */
-  getLoansPage(offset: number, limit: number): Observable<any> {
-    const httpParams = new HttpParams()
-      .set('offset', offset.toString())
-      .set('limit', limit.toString())
-      .set('orderBy', 'id')
-      .set('sortOrder', 'ASC');
-    return this.http.get('/loans', { params: httpParams });
+  searchLoanPortfolio(query: LoanPortfolioQuery): Observable<LoanPortfolioPage> {
+    return this.http.post<LoanPortfolioPage>('/v2/loans/search', query);
   }
 
   /**
@@ -489,38 +478,6 @@ export class LoansService {
   getLoanDatatable(loanId: string, datatableName: string) {
     const httpParams = new HttpParams().set('genericResultSet', 'true');
     return this.http.get(`/datatables/${datatableName}/${loanId}`, { params: httpParams });
-  }
-
-  /**
-   * Reads one page of rows from a loan datatable via the advanced query API.
-   *
-   * Scope reads to a batch of authorized loan IDs. ISO dates keep parsing independent
-   * of the UI locale.
-   * @param {string} datatableName Registered datatable name.
-   * @param {string[]} resultColumns Columns to fetch (must include the `loan_id` FK).
-   * @param {number} page Zero-based page number.
-   * @param {number} size Page size.
-   * @param {number[]} loanIds IDs returned by the loan listing.
-   * @returns {Observable<any>} A Spring page (`{ content, total }`).
-   */
-  queryLoanDatatableRows(
-    datatableName: string,
-    resultColumns: string[],
-    page: number,
-    size: number,
-    loanIds: number[]
-  ): Observable<any> {
-    return this.http.post(`/datatables/${encodeURIComponent(datatableName)}/query`, {
-      request: {
-        resultColumns,
-        columnFilters: [{ column: 'loan_id', filters: [{ operator: 'IN', values: loanIds.map(String) }] }]
-      },
-      page,
-      size,
-      dateFormat: 'yyyy-MM-dd',
-      dateTimeFormat: 'yyyy-MM-dd HH:mm:ss',
-      locale: 'en'
-    });
   }
 
   /**
