@@ -341,7 +341,7 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
         this.buttonConfig.addOption({
           name: 'Edit Repayment Schedule',
           icon: 'edit',
-          taskPermissionName: 'ADJUST_REPAYMENT_SCHEDULE'
+          taskPermissionName: 'CREATESCHEDULEEXCEPTIONS_LOAN'
         });
       }
     } else if (this.status === 'Approved') {

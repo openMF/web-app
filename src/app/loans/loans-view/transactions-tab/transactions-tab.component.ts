@@ -237,11 +237,7 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
         element.date = rawDate ? this.dateUtils.parseDate(rawDate) : null;
       }
     });
-    this.dataSource = new MatTableDataSource(this.transactionsData);
-    if (this.loanProductService.isLoanProduct) {
-      this.dataSource.paginator = this.paginator;
-    }
-    this.dataSource.sort = this.sort;
+    this.onFilterChange();
   }
 
   /**
@@ -261,7 +257,11 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
   }
 
   onFilterChange() {
-    this.filterTransactions(this.hideReversedParam.value, this.hideAccrualsParam.value);
+    const filtersAvailable = this.checkStatus();
+    this.filterTransactions(
+      filtersAvailable && this.hideReversedParam.value,
+      filtersAvailable && this.hideAccrualsParam.value
+    );
   }
 
   filterTransactions(hideReversed: boolean, hideAccrual: boolean): void {
