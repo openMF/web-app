@@ -11,7 +11,7 @@ import { TestBed } from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 
 import { MakeAccountTransfersComponent } from './make-account-transfers.component';
 import { AccountTransfersService } from '../account-transfers.service';
@@ -43,5 +43,127 @@ describe('MakeAccountTransfersComponent', () => {
 
     expect(component.amountExceedsBalanceValidator(new FormControl(250))).toBeNull();
     expect(component.amountExceedsBalanceValidator(new FormControl(250.01))).toEqual({ amountExceedsBalance: true });
+  });
+
+  describe('destination fields', () => {
+    const clientX = { id: 1, displayName: 'X' };
+    const clientY = { id: 2, displayName: 'Y' };
+    let requests: Subject<any>[];
+    let params: any[];
+    let getFilteredClients: jest.Mock;
+    let component: MakeAccountTransfersComponent;
+
+    beforeEach(() => {
+      requests = [];
+      params = [];
+      getFilteredClients = jest.fn(() => of({ pageItems: [] }));
+      const newAccountTranferResource = (_id: any, _type: any, formValue: any) => {
+        params.push(formValue);
+        requests.push(new Subject());
+        return requests[requests.length - 1];
+      };
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } },
+          {
+            provide: ActivatedRoute,
+            useValue: { data: of({ accountTransferTemplate: {} }), snapshot: { queryParams: {} } }
+          },
+          { provide: Router, useValue: {} },
+          { provide: AccountTransfersService, useValue: { newAccountTranferResource } },
+          { provide: SettingsService, useValue: {} },
+          { provide: ClientsService, useValue: { getFilteredClients } },
+          { provide: Dates, useValue: {} },
+          { provide: TranslateService, useValue: {} }
+        ]
+      });
+      component = TestBed.runInInjectionContext(() => new MakeAccountTransfersComponent());
+      component.ngOnInit();
+      component.ngAfterViewInit();
+      component.beneficiaryForm.patchValue({ toOfficeId: 1 });
+      component.beneficiaryForm.patchValue({ toClientId: clientX });
+      component.beneficiaryForm.patchValue({ toAccountType: 2 });
+      component.beneficiaryForm.patchValue({ toAccountId: 10 });
+    });
+
+    it('clears the client and the account when the office changes', () => {
+      component.beneficiaryForm.patchValue({ toOfficeId: 2 });
+
+      expect(component.beneficiaryForm.value).toEqual({
+        toOfficeId: 2,
+        toClientId: '',
+        toAccountType: '',
+        toAccountId: ''
+      });
+      expect(component.beneficiaryForm.valid).toBe(false);
+    });
+
+    it('clears the account and reloads options when another client is picked', () => {
+      const before = requests.length;
+      component.beneficiaryForm.patchValue({ toClientId: clientY });
+
+      expect(component.beneficiaryForm.value.toAccountType).toBe('');
+      expect(component.beneficiaryForm.value.toAccountId).toBe('');
+      expect(requests.length).toBe(before + 1);
+      expect(params[params.length - 1]).toEqual({ toOfficeId: 1, toClientId: 2 });
+    });
+
+    it('clears the account when the account type changes', () => {
+      component.beneficiaryForm.patchValue({ toAccountType: 1 });
+
+      expect(component.beneficiaryForm.value.toAccountId).toBe('');
+    });
+
+    it('searches clients in the selected office only', () => {
+      component.beneficiaryForm.patchValue({ toOfficeId: 3 });
+      component.beneficiaryForm.patchValue({ toClientId: 'Yo' });
+
+      expect(getFilteredClients).toHaveBeenLastCalledWith('displayName', 'ASC', true, 'Yo', 3);
+    });
+
+    it('does not search clients until an office is selected', () => {
+      component.beneficiaryForm.patchValue({ toOfficeId: '' });
+      component.beneficiaryForm.patchValue({ toClientId: 'Yo' });
+
+      expect(getFilteredClients).not.toHaveBeenCalled();
+    });
+
+    it('ignores late search results from the previous office', () => {
+      const stale = new Subject<any>();
+      getFilteredClients.mockReturnValueOnce(stale);
+      component.beneficiaryForm.patchValue({ toClientId: 'Yo' });
+      component.beneficiaryForm.patchValue({ toOfficeId: 2 });
+      component.beneficiaryForm.patchValue({ toClientId: 'Yo' });
+      stale.next({ pageItems: [clientY] });
+
+      expect(component.clientsData).toEqual([]);
+    });
+
+    it('ignores a late response after the client is cleared', () => {
+      component.changeEvent();
+      const stale = requests[requests.length - 1];
+      component.beneficiaryForm.patchValue({ toClientId: '' });
+      stale.next({ toAccountOptions: [{ id: 10 }] });
+
+      expect(component.toAccountData).toEqual([]);
+    });
+
+    it('keeps only the latest options response', () => {
+      component.changeEvent();
+      const stale = requests[requests.length - 1];
+      component.changeEvent();
+      stale.next({ toAccountOptions: [{ id: 10 }] });
+
+      expect(component.toAccountData).toEqual([]);
+    });
+
+    it('ignores a late response for the previous client', () => {
+      component.changeEvent();
+      const stale = requests[requests.length - 1];
+      component.beneficiaryForm.patchValue({ toClientId: clientY });
+      stale.next({ toAccountOptions: [{ id: 10 }] });
+
+      expect(component.toAccountData).toEqual([]);
+    });
   });
 });
