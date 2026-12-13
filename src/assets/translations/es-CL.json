@@ -5435,6 +5435,9 @@
       "Manage offices description": "Oficinas de su organización y la jerarquía entre ellas.",
       "Showing offices of total": "Mostrando {{shown}} de {{total}} oficinas",
       "No offices match the search": "Ninguna oficina coincide con la búsqueda.",
+      "Selected offices of total": "{{selected}} de {{total}} oficinas seleccionadas",
+      "Selecting an office also selects its sub-offices": "Al seleccionar una oficina también se seleccionan sus suboficinas.",
+      "Select at least one office": "Seleccione al menos una oficina.",
       "Investment": {
         "title": "Productos de inversión",
         "overview": "Descripción general y contabilidad",

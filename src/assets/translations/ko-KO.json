@@ -5435,6 +5435,9 @@
       "Manage offices description": "조직의 지점 및 사무소와 그 상하 관계입니다.",
       "Showing offices of total": "전체 {{total}}개 지점 중 {{shown}}개 표시",
       "No offices match the search": "검색과 일치하는 지점이 없습니다.",
+      "Selected offices of total": "전체 {{total}}개 지점 중 {{selected}}개 선택됨",
+      "Selecting an office also selects its sub-offices": "지점을 선택하면 하위 지점도 함께 선택됩니다.",
+      "Select at least one office": "지점을 하나 이상 선택하세요.",
       "Investment": {
         "title": "투자상품",
         "overview": "개요 및 회계",

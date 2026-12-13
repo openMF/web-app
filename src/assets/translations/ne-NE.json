@@ -5435,6 +5435,9 @@
       "Manage offices description": "तपाईंको संस्थाका कार्यालयहरू र तिनीहरूको पदानुक्रम।",
       "Showing offices of total": "{{total}} मध्ये {{shown}} कार्यालयहरू देखाइँदै",
       "No offices match the search": "खोजसँग मेल खाने कुनै कार्यालय छैन।",
+      "Selected offices of total": "{{total}} मध्ये {{selected}} कार्यालयहरू चयन गरिएका",
+      "Selecting an office also selects its sub-offices": "कार्यालय चयन गर्दा यसका उप-कार्यालयहरू पनि चयन हुन्छन्।",
+      "Select at least one office": "कम्तीमा एउटा कार्यालय चयन गर्नुहोस्।",
       "Investment": {
         "title": "लगानी उत्पादनहरू",
         "overview": "अवलोकन र लेखा",

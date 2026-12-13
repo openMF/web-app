@@ -5430,6 +5430,9 @@
       "Manage offices description": "Sucursales de su organización y la jerarquía entre ellas.",
       "Showing offices of total": "Mostrando {{shown}} de {{total}} sucursales",
       "No offices match the search": "Ninguna sucursal coincide con la búsqueda.",
+      "Selected offices of total": "{{selected}} de {{total}} sucursales seleccionadas",
+      "Selecting an office also selects its sub-offices": "Al seleccionar una sucursal también se seleccionan sus subsucursales.",
+      "Select at least one office": "Seleccione al menos una sucursal.",
       "Investment": {
         "title": "Productos de inversión",
         "overview": "Descripción general y contabilidad",
