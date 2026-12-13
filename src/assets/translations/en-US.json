@@ -12083,6 +12083,10 @@
     "utc": "UTC"
   },
   "recordListing": {
+    "datatableLimit": "Loans can use up to {{count}} data tables across columns and filters. Extra saved columns are hidden.",
+    "invalidDateRange": "Start date must be on or before the end date.",
+    "invalidNumberRange": "Minimum must be less than or equal to maximum.",
+    "unsupportedNumberBound": "Enter a number within the supported range.",
     "loadingMore": "Loading additional loans…",
     "incomplete": "Some loans could not be loaded. Results are incomplete.",
     "exporting": "Exporting…",

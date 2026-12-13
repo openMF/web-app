@@ -17,6 +17,8 @@
           type="text"
           #searchInput
           placeholder="{{ 'labels.text.SearchByLoan' | translate }}"
+          [attr.aria-invalid]="searchTooLong ? 'true' : null"
+          [attr.aria-describedby]="searchTooShort || searchTooLong ? 'loan-search-hint' : null"
           (input)="onSearchInput(searchInput.value)"
         />
         @if (searchInput.value) {
@@ -32,9 +34,13 @@
         }
       </mat-form-field>
 
-      @if (searchTooShort) {
-        <span class="search-hint" role="status">
-          {{ 'labels.text.Minimum search length' | translate: { count: minSearchLength } }}
+      @if (searchTooShort || searchTooLong) {
+        <span id="loan-search-hint" class="search-hint" role="status">
+          @if (searchTooLong) {
+            {{ 'errors.validation.maxLength' | translate: { requiredLength: maxSearchLength } }}
+          } @else {
+            {{ 'labels.text.Minimum search length' | translate: { count: minSearchLength } }}
+          }
         </span>
       }
 
@@ -140,6 +146,11 @@
               }
 
               <div class="col-group-title">{{ 'labels.text.Data Tables' | translate }}</div>
+              @if (datatableLimitReached) {
+                <div class="col-note" role="status">
+                  {{ 'recordListing.datatableLimit' | translate: { count: maxDatatables } }}
+                </div>
+              }
               @if (dtTablesLoading) {
                 <div class="col-note"><span class="spin"></span></div>
               } @else if (dtTablesError) {
@@ -148,20 +159,13 @@
                 <div class="col-note">{{ 'labels.text.No data tables' | translate }}</div>
               } @else {
                 @for (table of dtTables; track table.name) {
-                  <div class="col-table-name">
-                    {{ table.label }}
-                    @if (dtLoading.has(table.name)) {
-                      <span class="spin"></span>
-                    }
-                    @if (dtFailed.has(table.name)) {
-                      <span class="dt-error" title="{{ 'labels.text.Failed to load' | translate }}">!</span>
-                    }
-                  </div>
+                  <div class="col-table-name">{{ table.label }}</div>
                   @for (col of table.columns; track col.name) {
                     <label class="col-option">
                       <input
                         type="checkbox"
                         [checked]="isColumnVisible(dtColumnId(table.name, col.name))"
+                        [disabled]="!isColumnVisible(dtColumnId(table.name, col.name)) && !canUseDatatable(table.name)"
                         (change)="toggleColumn(dtColumnId(table.name, col.name))"
                       />
                       <span>{{ col.label }}</span>
@@ -176,7 +180,9 @@
     </div>
 
     @if (exporting) {
-      <p role="status">{{ 'recordListing.exporting' | translate }}</p>
+      <p role="status">
+        {{ 'recordListing.exporting' | translate }} {{ exportedRows | number }} / {{ totalRows | number }}
+      </p>
     } @else if (exportError) {
       <p role="alert">{{ 'recordListing.exportFailed' | translate }}</p>
     }
@@ -192,20 +198,6 @@
       </div>
     } @else if (pageLoading && !hasResults) {
       <mifosx-page-loader [message]="'labels.inputs.Loading loans' | translate"></mifosx-page-loader>
-    } @else if (pageLoading) {
-      <p role="status">{{ 'recordListing.loadingMore' | translate }}</p>
-    }
-
-    @if (pageDatatableLoading.size && hasResults) {
-      <p role="status">{{ 'labels.text.Loading data' | translate }}</p>
-    }
-    @if (pageDatatableFailed.size && hasResults) {
-      <div role="alert">
-        {{ 'labels.text.Data Tables' | translate }}. {{ 'labels.text.Failed to load' | translate }}
-        <button mat-button type="button" (click)="retryPageDatatables()">
-          {{ 'labels.buttons.Retry' | translate }}
-        </button>
-      </div>
     }
 
     <!-- ── List ───────────────────────────────────────────────── -->
@@ -441,15 +433,28 @@
 
           @switch (filter.type) {
             @case ('text') {
+              @let invalidText = invalidFilterText(filter);
+              @let textErrorId = 'loan-filter-text-error-' + filter.uid;
               <input
                 type="text"
                 class="filter-input"
                 #textInput
                 (input)="updateFilterText(filter, textInput.value)"
                 placeholder="{{ 'labels.text.Contains' | translate }}"
+                [attr.aria-invalid]="invalidText ? 'true' : null"
+                [attr.aria-describedby]="invalidText ? textErrorId : null"
               />
+              @if (invalidText) {
+                <div [id]="textErrorId" class="col-note error" role="status">
+                  {{ 'errors.validation.maxLength' | translate: { requiredLength: maxSearchLength } }}
+                </div>
+              }
             }
             @case ('number') {
+              @let invalidRange = invalidNumberRange(filter);
+              @let unsupportedBound =
+                unsupportedNumberBound(filter.numberMin) || unsupportedNumberBound(filter.numberMax);
+              @let rangeErrorId = 'loan-filter-range-error-' + filter.uid;
               <div class="range-row">
                 <input
                   type="number"
@@ -457,6 +462,8 @@
                   #minInput
                   (input)="updateFilterNumber(filter, 'min', minInput.value)"
                   placeholder="{{ 'labels.text.Min' | translate }}"
+                  [attr.aria-invalid]="invalidRange ? 'true' : null"
+                  [attr.aria-describedby]="invalidRange ? rangeErrorId : null"
                 />
                 <span class="range-sep">–</span>
                 <input
@@ -465,16 +472,31 @@
                   #maxInput
                   (input)="updateFilterNumber(filter, 'max', maxInput.value)"
                   placeholder="{{ 'labels.text.Max' | translate }}"
+                  [attr.aria-invalid]="invalidRange ? 'true' : null"
+                  [attr.aria-describedby]="invalidRange ? rangeErrorId : null"
                 />
               </div>
+              @if (invalidRange) {
+                <div [id]="rangeErrorId" class="col-note error" role="status">
+                  @if (unsupportedBound) {
+                    {{ 'recordListing.unsupportedNumberBound' | translate }}
+                  } @else {
+                    {{ 'recordListing.invalidNumberRange' | translate }}
+                  }
+                </div>
+              }
             }
             @case ('date') {
+              @let invalidDates = invalidDateRange(filter);
+              @let dateErrorId = 'loan-filter-date-error-' + filter.uid;
               <div class="range-row">
                 <input
                   type="date"
                   class="filter-input"
                   #dateFromInput
                   (change)="updateFilterDate(filter, 'from', dateFromInput.value)"
+                  [attr.aria-invalid]="invalidDates ? 'true' : null"
+                  [attr.aria-describedby]="invalidDates ? dateErrorId : null"
                 />
                 <span class="range-sep">–</span>
                 <input
@@ -482,8 +504,15 @@
                   class="filter-input"
                   #dateToInput
                   (change)="updateFilterDate(filter, 'to', dateToInput.value)"
+                  [attr.aria-invalid]="invalidDates ? 'true' : null"
+                  [attr.aria-describedby]="invalidDates ? dateErrorId : null"
                 />
               </div>
+              @if (invalidDates) {
+                <div [id]="dateErrorId" class="col-note error" role="status">
+                  {{ 'recordListing.invalidDateRange' | translate }}
+                </div>
+              }
             }
             @case ('boolean') {
               <mat-form-field class="filter-field-full" subscriptSizing="dynamic">
@@ -549,6 +578,11 @@
             }
 
             <div class="col-group-title">{{ 'labels.text.Data Tables' | translate }}</div>
+            @if (datatableLimitReached) {
+              <div class="col-note" role="status">
+                {{ 'recordListing.datatableLimit' | translate: { count: maxDatatables } }}
+              </div>
+            }
             @if (dtTablesLoading) {
               <div class="col-note"><span class="spin"></span></div>
             } @else if (dtTablesError) {
@@ -564,7 +598,7 @@
                     <button
                       type="button"
                       class="add-filter-option"
-                      [disabled]="isFilterActive(dtColumnId(table.name, col.name))"
+                      [disabled]="isFilterActive(dtColumnId(table.name, col.name)) || !canUseDatatable(table.name)"
                       (click)="addFilter(dtColumnId(table.name, col.name))"
                     >
                       {{ col.label }}

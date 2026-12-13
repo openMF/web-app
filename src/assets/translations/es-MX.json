@@ -12085,6 +12085,10 @@
     "utc": "UTC"
   },
   "recordListing": {
+    "datatableLimit": "Los préstamos pueden usar hasta {{count}} tablas de datos entre columnas y filtros. Se ocultan las columnas guardadas que exceden el límite.",
+    "invalidDateRange": "La fecha de inicio debe ser anterior o igual a la fecha de fin.",
+    "invalidNumberRange": "El mínimo debe ser menor o igual al máximo.",
+    "unsupportedNumberBound": "Ingresa un número dentro del rango permitido.",
     "loadingMore": "Cargando más créditos…",
     "incomplete": "No se pudieron cargar algunos créditos. Los resultados están incompletos.",
     "exporting": "Exportando…",

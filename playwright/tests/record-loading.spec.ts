@@ -11,6 +11,7 @@ import { Workbook } from 'exceljs';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { loggedSleep } from '../utils/sleep';
+import type { LoanPortfolioQuery } from '../../src/app/loans/models/loan-portfolio.model';
 
 function loanFixture(id: number, statuses?: object[]) {
   const closed = id % 5 === 0;
@@ -90,49 +91,77 @@ async function prepare(
     })
   );
 
-  const requests: { offset: number; limit: number; order: string }[] = [];
-  const clientRequests: { page: number; size: number; request: { text: string } }[] = [];
-  const datatableRequests: number[][] = [];
+  const requests: LoanPortfolioQuery[] = [];
+  const clientRequests: { page: number; size: number; request: { text: string; status?: string[] } }[] = [];
   const handlers = {
-    beforeLoans: async (_route: Route, _offset: number, _limit: number): Promise<boolean> => false,
-    beforeDatatable: async (_route: Route): Promise<boolean> => false
+    beforeLoans: async (_route: Route, _offset: number, _limit: number, _query: LoanPortfolioQuery): Promise<boolean> =>
+      false
   };
   await page.route('**/fineract-provider/**', async (route) => {
     const url = new URL(route.request().url());
     const api = decodeURIComponent(url.pathname.replace(/^.*?\/api(?:\/v1)?/, ''));
-    if (api === '/loans') {
-      const offset = Number(url.searchParams.get('offset'));
-      const limit = Number(url.searchParams.get('limit'));
-      requests.push({ offset, limit, order: url.searchParams.get('orderBy') ?? '' });
-      if (await handlers.beforeLoans(route, offset, limit)) return;
-      const pageItems = Array.from({ length: Math.max(0, Math.min(totalLoans - offset, limit)) }, (_, index) =>
-        loanFixture(offset + index + 1, statuses)
+    if (api === '/v2/loans/search') {
+      const query: LoanPortfolioQuery = route.request().postDataJSON();
+      const { offset, limit } = query;
+      requests.push(query);
+      if (await handlers.beforeLoans(route, offset, limit, query)) return;
+      const matching = Array.from({ length: totalLoans }, (_, index) => loanFixture(index + 1, statuses)).filter(
+        (row) => {
+          const status = row.status as { id: number; value: string };
+          const borrower = row.clientName ?? row.group?.name;
+          const officeId = row.clientOfficeId ?? row.group?.officeId;
+          return (
+            (query.includeClosed || ![
+                400,
+                500,
+                600,
+                601,
+                602
+              ].includes(status.id)) &&
+            (query.officeId === null || query.officeId === officeId) &&
+            (query.productId === null || query.productId === row.loanProductId) &&
+            (!query.search ||
+              [
+                row.id,
+                row.accountNo,
+                borrower,
+                row.loanProductName,
+                status.value
+              ]
+                .join(' ')
+                .toLowerCase()
+                .includes(query.search))
+          );
+        }
       );
-      await route.fulfill({ json: { pageItems, totalFilteredRecords: totalLoans } });
+      if (query.sort) {
+        const sort = query.sort;
+        const key = (row: ReturnType<typeof loanFixture>) => {
+          if (sort.field.table) return row.id === 1 ? 'Original flag' : '';
+          if (sort.field.column === 'borrower') return row.clientName ?? row.group?.name ?? '';
+          return row.accountNo;
+        };
+        const direction = sort.direction === 'desc' ? -1 : 1;
+        matching.sort((a, b) => key(a).localeCompare(key(b), 'en', { numeric: true }) * direction || a.id - b.id);
+      }
+      const pageItems = matching.slice(offset, offset + limit).map((row) => ({
+        ...row,
+        ...(query.columns.some(({ table }) => table === 'Loan Flags') && row.id === 1
+          ? { datatables: { 'Loan Flags': { note: 'Original flag' } } }
+          : {})
+      }));
+      await route.fulfill({ json: { pageItems, totalFilteredRecords: matching.length } });
     } else if (api === '/v2/clients/search') {
       const request = route.request().postDataJSON();
       clientRequests.push(request);
       const records = Array.from({ length: 42694 }, (_, index) => index + 1).filter(
-        (id) => !request.request.text || `Synthetic Client ${id}` === request.request.text
+        (id) =>
+          (!request.request.text || `Synthetic Client ${id}` === request.request.text) &&
+          (!request.request.status?.length ||
+            request.request.status.includes(id % 3 === 1 ? 'TRANSFER_IN_PROGRESS' : 'ACTIVE'))
       );
       const content = records.slice(request.page * request.size, (request.page + 1) * request.size).map(clientFixture);
       await route.fulfill({ json: { content, totalElements: records.length } });
-    } else if (api === '/datatables/Loan Flags/query') {
-      const body = route.request().postDataJSON();
-      const ids = body.request.columnFilters?.[0]?.filters?.[0]?.values.map(Number) ?? [];
-      datatableRequests.push(ids);
-      if (await handlers.beforeDatatable(route)) return;
-      await route.fulfill({
-        json: {
-          content: ids.includes(1)
-            ? [
-                { loan_id: 1, note: 'Recent flag' },
-                { loan_id: 1, note: 'Original flag' }
-              ]
-            : [],
-          total: ids.includes(1) ? 2 : 0
-        }
-      });
     } else {
       const responses: Record<string, object> = {
         '/notifications': { pageItems: [], totalFilteredRecords: 0 },
@@ -152,7 +181,7 @@ async function prepare(
       await route.fulfill({ json: responses[api] ?? [] });
     }
   });
-  return { requests, clientRequests, datatableRequests, handlers };
+  return { requests, clientRequests, handlers };
 }
 
 async function open(page: Page, route: string) {
@@ -163,7 +192,7 @@ async function open(page: Page, route: string) {
 
 const loanRows = (page: Page) => page.locator('mifosx-loans .list-row');
 
-test('renders the first usable loan rows while later pages are delayed', async ({ page }) => {
+test('loads a complete bounded first page even when later pages are delayed', async ({ page }) => {
   const { requests, handlers } = await prepare(page, 45000);
   let release = () => {};
   const pending = new Promise<void>((resolve) => {
@@ -173,17 +202,12 @@ test('renders the first usable loan rows while later pages are delayed', async (
     if (offset > 0) await pending;
     return false;
   };
-
-  const start = performance.now();
   await open(page, 'loans');
   try {
-    await expect(loanRows(page).first()).toBeVisible();
-    test
-      .info()
-      .annotations.push({ type: 'first usable rows', description: `${Math.round(performance.now() - start)} ms` });
-    await expect(loanRows(page)).toHaveCount(40);
-    await expect(page.locator('mifosx-loans .count-badge')).toHaveCount(0);
-    await expect(page.getByRole('status').filter({ hasText: 'Loading additional loans' })).toBeVisible();
+    await expect(loanRows(page)).toHaveCount(50);
+    await expect(page.locator('mifosx-loans .count-badge')).toHaveText('36,000 loans');
+    expect(requests).toHaveLength(1);
+    expect(requests[0]).toMatchObject({ offset: 0, limit: 50, includeClosed: false });
     await expect(page.getByRole('link', { name: 'Synthetic Borrower 1', exact: true })).toHaveAttribute(
       'href',
       /clients\/1\/general/
@@ -192,13 +216,27 @@ test('renders the first usable loan rows while later pages are delayed', async (
       'href',
       /groups\/99\/general/
     );
+    await page.getByRole('button', { name: 'Next page' }).click();
+    await expect(page.locator('mifosx-loans mifosx-page-loader')).toBeVisible();
+    await expect(loanRows(page)).toHaveCount(0);
   } finally {
     release();
   }
   await expect(loanRows(page)).toHaveCount(50);
-  expect(requests).toEqual([
-    { offset: 0, limit: 50, order: 'id' },
-    { offset: 50, limit: 500, order: 'id' }
+  expect(
+    requests.map(({ offset, limit }) => [
+      offset,
+      limit
+    ])
+  ).toEqual([
+    [
+      0,
+      50
+    ],
+    [
+      50,
+      50
+    ]
   ]);
 });
 
@@ -212,9 +250,23 @@ test('uses native offsets and totals for the unfiltered all-status listing', asy
   await expect(loanRows(page).nth(4)).toContainText('Synthetic Borrower 5');
   await page.getByRole('button', { name: 'Next page' }).click();
   await expect(loanRows(page).first()).toContainText('Synthetic Borrower 51');
-  expect(requests).toEqual([
-    { offset: 0, limit: 50, order: 'id' },
-    { offset: 50, limit: 50, order: 'id' }
+  expect(
+    requests.map(({ offset, limit, includeClosed }) => [
+      offset,
+      limit,
+      includeClosed
+    ])
+  ).toEqual([
+    [
+      0,
+      50,
+      true
+    ],
+    [
+      50,
+      50,
+      true
+    ]
   ]);
   await page.getByRole('button', { name: 'Last page' }).click();
   await expect(loanRows(page)).toHaveCount(20);
@@ -266,8 +318,8 @@ test('applies the latest search and preserves exact office and product matching'
     release = resolve;
   });
   let delayed = false;
-  handlers.beforeLoans = async (route, offset) => {
-    if (!delayed && offset > 0) {
+  handlers.beforeLoans = async (route, _offset, _limit, query) => {
+    if (!delayed && query.search === 'synthetic borrower 1247') {
       delayed = true;
       await pending;
       await route.abort().catch(() => {});
@@ -275,7 +327,10 @@ test('applies the latest search and preserves exact office and product matching'
     }
     return false;
   };
-  const oldRequest = page.waitForRequest((request) => request.url().includes('/loans?offset=550'));
+  const oldRequest = page.waitForRequest(
+    (request) =>
+      request.url().endsWith('/v2/loans/search') && request.postDataJSON().search === 'synthetic borrower 1247'
+  );
   await search.fill('Synthetic Borrower 1247');
   await oldRequest;
   try {
@@ -369,7 +424,7 @@ test('starts the loan and client search only after 3 characters', async ({ page 
   expect(clientRequests.map((request) => request.request.text)).toEqual(['Synthetic Client 7']);
 });
 
-test('keeps customer pagination and uses the exact pending bucket with 43 bounded requests', async ({ page }) => {
+test('keeps customer pagination and uses the exact pending bucket with one bounded request', async ({ page }) => {
   const { clientRequests } = await prepare(page);
   await open(page, 'clients');
   const rows = page.locator('mifosx-clients .list-row');
@@ -381,8 +436,12 @@ test('keeps customer pagination and uses the exact pending bucket with 43 bounde
   await page.getByRole('option', { name: 'Pending', exact: true }).click();
   await page.keyboard.press('Escape');
   await expect(page.locator('mifosx-clients .count-badge')).toContainText('14,232');
-  expect(clientRequests).toHaveLength(43);
-  expect(clientRequests.every((request) => request.size === 1000)).toBe(true);
+  expect(clientRequests).toHaveLength(1);
+  expect(clientRequests[0]).toMatchObject({ size: 50, request: { status: [
+        'PENDING',
+        'TRANSFER_IN_PROGRESS',
+        'TRANSFER_ON_HOLD'
+      ] } });
   await expect(rows.nth(1)).toContainText('Synthetic Client 4');
 });
 
@@ -399,44 +458,37 @@ test('distinguishes initial and additional failures and can retry', async ({ pag
   await expect(page.locator('mifosx-loans .empty-state')).toBeHidden();
   failAt = 50;
   await page.getByRole('button', { name: 'Retry' }).click();
-  await expect(page.getByText(/results are incomplete/i)).toBeVisible();
-  await expect(loanRows(page)).toHaveCount(40);
+  await expect(loanRows(page)).toHaveCount(50);
+  await page.getByRole('button', { name: 'Next page' }).click();
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+  await expect(loanRows(page)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Export' })).toBeDisabled();
   failAt = -1;
   await page.getByRole('button', { name: 'Retry' }).click();
-  await expect(loanRows(page)).toHaveCount(50);
+  await expect(loanRows(page)).toHaveCount(46);
+  await expect(page.locator('mifosx-loans .page-info')).toHaveText('Page 2 of 2');
 });
 
-test('batches visible datatable IDs and reports a truncated custom lookup', async ({ page }) => {
-  const { datatableRequests, handlers } = await prepare(page, 120, true);
+test('requests selected datatable columns with the current page and retries a failed projection', async ({ page }) => {
+  const { requests, handlers } = await prepare(page, 120, true);
   let blocked = true;
-  let release = () => {};
-  const pending = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  handlers.beforeDatatable = async (route) => {
-    if (!blocked) return false;
-    await pending;
-    await route.fulfill({ json: { content: [], total: 20001 } });
+  handlers.beforeLoans = async (route, _offset, _limit, query) => {
+    if (!blocked || !query.columns.length) return false;
+    await route.fulfill({ status: 503, json: {} });
     return true;
   };
   await open(page, 'loans');
-  try {
-    await expect(loanRows(page)).toHaveCount(50);
-    await expect.poll(() => datatableRequests.length).toBe(1);
-    expect(datatableRequests[0]).toHaveLength(50);
-    expect(datatableRequests[0]).not.toContain(5);
-  } finally {
-    release();
-  }
-  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+  const retry = page.getByRole('button', { name: 'Retry' });
+  await expect(retry).toBeVisible();
+  expect(requests.at(-1)).toMatchObject({ offset: 0, limit: 50, columns: [{ table: 'Loan Flags', column: 'note' }] });
   blocked = false;
-  await page.getByRole('button', { name: 'Retry' }).click();
+  await retry.click();
   await expect(loanRows(page).first()).toContainText('Original flag');
+  await expect(loanRows(page)).toHaveCount(50);
 });
 
 test('exports all matching loans, preserves global sort and refuses a partial workbook', async ({ page }) => {
-  const { handlers } = await prepare(page, 600);
+  const { handlers } = await prepare(page, 650);
   await open(page, 'loans');
   await expect(loanRows(page)).toHaveCount(50);
   handlers.beforeLoans = async (route, offset, limit) => {
@@ -456,62 +508,60 @@ test('exports all matching loans, preserves global sort and refuses a partial wo
   await sort.click();
   await expect(loanRows(page)).toHaveCount(50);
   await sort.click();
-  await expect(loanRows(page).first()).toContainText('Synthetic Borrower 599');
+  await expect(loanRows(page).first()).toContainText('Synthetic Borrower 649');
   const download = page.waitForEvent('download');
   await exportButton.click();
   const workbook = new Workbook();
   await workbook.xlsx.readFile((await (await download).path())!);
   const sheet = workbook.getWorksheet('Loans')!;
-  expect(sheet.rowCount).toBe(481);
-  expect(sheet.getCell('A2').value).toBe('Synthetic Borrower 599');
-  expect(sheet.getCell('A481').value).toBe('Synthetic Borrower 1');
+  expect(sheet.rowCount).toBe(521);
+  expect(sheet.getCell('A2').value).toBe('Synthetic Borrower 649');
+  expect(sheet.getCell('A521').value).toBe('Synthetic Borrower 1');
 });
 
-test('scopes a global custom sort to batches of authorized loans', async ({ page }) => {
-  const { datatableRequests } = await prepare(page, 600, true);
+test('requests a global custom sort and retains only the returned page', async ({ page }) => {
+  const { requests } = await prepare(page, 600, true);
   await open(page, 'loans');
   await expect(loanRows(page).first()).toContainText('Original flag');
-  datatableRequests.length = 0;
+  requests.length = 0;
   const sort = page.getByRole('button', { name: 'Note', exact: true });
   await sort.click();
+  await expect(loanRows(page).first()).toContainText('Synthetic Borrower 2');
   await expect(page.locator('mifosx-loans .count-badge')).toContainText('480');
-  expect(datatableRequests.map((ids) => ids.length)).toEqual([
-    200,
-    200,
-    200
-  ]);
-  expect(new Set(datatableRequests.flat()).size).toBe(600);
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).toMatchObject({
+    offset: 0,
+    limit: 50,
+    sort: { field: { table: 'Loan Flags', column: 'note' }, direction: 'asc' }
+  });
   await sort.click();
   await expect(loanRows(page).first()).toContainText('Original flag');
+  expect(requests).toHaveLength(2);
 });
 
-test('exports the current native portfolio and fills custom cells only for uncovered loan IDs', async ({ page }) => {
-  const { requests, datatableRequests, handlers } = await prepare(page, 120, true);
+test('exports current server results with custom cells even after a same-count portfolio change', async ({ page }) => {
+  const { requests, handlers } = await prepare(page, 120, true);
   await open(page, 'loans');
   await expect(loanRows(page).first()).toContainText('Original flag');
   const sort = page.getByRole('button', { name: 'Note', exact: true });
   await sort.click();
-  await expect(page.locator('mifosx-loans .count-badge')).toContainText('96');
+  await expect(loanRows(page).first()).toContainText('Synthetic Borrower 2');
   await sort.click();
   await expect(loanRows(page).first()).toContainText('Original flag');
   await sort.click();
   await expect(sort).not.toHaveClass(/\bactive\b/);
 
-  // Simulate a same-count change, so a count comparison cannot validate the old prefix.
+  // The server can replace a loan without changing the total.
   handlers.beforeLoans = async (route, offset, limit) => {
     const pageItems = Array.from({ length: Math.min(limit, 120 - offset) }, (_, index) => {
       const id = offset + index + 1;
-      return loanFixture(id === 120 ? 121 : id);
+      return id === 120
+        ? { ...loanFixture(121), datatables: { 'Loan Flags': { note: 'New loan flag' } } }
+        : loanFixture(id);
     });
     await route.fulfill({ json: { pageItems, totalFilteredRecords: 120 } });
     return true;
   };
-  handlers.beforeDatatable = async (route) => {
-    await route.fulfill({ json: { content: [{ loan_id: 121, note: 'New loan flag' }], total: 1 } });
-    return true;
-  };
-  datatableRequests.length = 0;
-
   await page.getByRole('switch', { name: 'Show Closed Accounts' }).click();
   await expect(page.locator('mifosx-loans .count-badge')).toContainText('120');
   requests.length = 0;
@@ -523,19 +573,21 @@ test('exports the current native portfolio and fills custom cells only for uncov
   expect(sheet.rowCount).toBe(121);
   expect(sheet.getCell('A121').value).toBe('Synthetic Borrower 121');
   expect(sheet.getCell('C121').value).toBe('New loan flag');
-  expect(requests).toEqual([{ offset: 0, limit: 500, order: 'id' }]);
-  expect(datatableRequests).toEqual([[121]]);
+  expect(requests).toHaveLength(1);
+  expect(requests[0]).toMatchObject({
+    offset: 0,
+    limit: 500,
+    includeClosed: true,
+    columns: [{ table: 'Loan Flags', column: 'note' }]
+  });
 
   await page.getByRole('button', { name: 'Last page' }).click();
   const row = loanRows(page).filter({ hasText: 'Synthetic Borrower 121' });
   await expect(row).toContainText('New loan flag');
-  expect(datatableRequests).toEqual([
-    [121],
-    [121]
-  ]);
+  expect(requests).toHaveLength(2);
 });
 
-test('shows localized progressive feedback in the dark theme on mobile', async ({ page }, testInfo) => {
+test('shows localized page-loading feedback in the dark theme on mobile', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 390, height: 840 });
   await page.addInitScript(() => localStorage.setItem('mifosXThemeDarkEnabled', 'true'));
   const { handlers } = await prepare(page, 120, false, 'es-MX');
@@ -544,14 +596,14 @@ test('shows localized progressive feedback in the dark theme on mobile', async (
     release = resolve;
   });
   handlers.beforeLoans = async (_route, offset) => {
-    if (offset > 0) await pending;
+    if (offset === 0) await pending;
     return false;
   };
   await open(page, 'loans');
   try {
     await expect(page.locator('body')).toHaveClass(/\bdark-theme\b/);
-    await expect(loanRows(page).first()).toBeVisible();
-    await expect(page.getByText('Cargando más créditos…')).toBeVisible();
+    await expect(loanRows(page)).toHaveCount(0);
+    await expect(page.getByText('Cargando préstamos...')).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath('mobile-es-MX-dark.png') });
   } finally {
     release();
