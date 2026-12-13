@@ -99,6 +99,12 @@
             <span class="badge-dot"></span>
             {{ transaction.type.value | translateKey: 'catalogs' }}
           </span>
+          @if (isAccountTransfer(transaction)) {
+            <span class="badge badge-linked">
+              <fa-icon icon="right-left" size="xs"></fa-icon>
+              {{ 'labels.text.Account Transfer' | translate }}
+            </span>
+          }
         </td>
       </ng-container>
 
@@ -191,6 +197,12 @@
                 <span>{{ 'labels.text.View Transaction' | translate }}</span>
               </button>
             }
+            @if (isAccountTransfer(transaction)) {
+              <button mat-menu-item (click)="viewAccountTransfer(transaction)">
+                <mat-icon><fa-icon icon="right-left" size="sm"></fa-icon></mat-icon>
+                <span>{{ 'labels.text.View Account Transfer' | translate }}</span>
+              </button>
+            }
             @if (canCreateInterestRefund(transaction)) {
               <button mat-menu-item (click)="openInterestRefundDialog(transaction)">
                 <mat-icon><fa-icon icon="plus" size="sm"></fa-icon></mat-icon>
@@ -237,6 +249,16 @@
               <button mat-menu-item *mifosxHasPermission="'ADJUST_LOAN'" (click)="undoTransaction(transaction, $event)">
                 <mat-icon><fa-icon icon="undo" size="sm"></fa-icon></mat-icon>
                 <span>{{ undoLabelKey(transaction) | translate }}</span>
+              </button>
+            }
+            @if (allowUndoAccountTransfer(transaction)) {
+              <button
+                mat-menu-item
+                *mifosxHasPermission="'UNDO_ACCOUNTTRANSFER'"
+                (click)="undoAccountTransfer(transaction, $event)"
+              >
+                <mat-icon><fa-icon icon="undo" size="sm"></fa-icon></mat-icon>
+                <span>{{ 'labels.buttons.undo_account_transfer' | translate }}</span>
               </button>
             }
             @if (showTransaction(transaction)) {
@@ -325,7 +347,7 @@
         mat-row
         *matRowDef="let row; columns: displayedColumns"
         [ngClass]="loanTransactionBorderClass(row)"
-        (click)="showTransactions(row)"
+        (click)="openTransaction(row)"
       ></tr>
     </table>
   </div>

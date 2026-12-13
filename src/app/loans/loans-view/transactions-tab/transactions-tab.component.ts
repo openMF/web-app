@@ -69,6 +69,8 @@ import {
   canAdjustWorkingCapitalTransaction,
   canAdjustWorkingCapitalTransactionByDelta,
   canReverseLoanTransaction,
+  canUndoLoanAccountTransfer,
+  isAccountTransferTransaction,
   loanAllowsReversal,
   WORKING_CAPITAL_ADJUST_BY_DELTA_PERMISSION
 } from '../loan-transaction-adjust.helper';
@@ -78,6 +80,7 @@ import {
   REOPEN_LOAN_WARNING_KEY
 } from '../loan-transaction-reversal.helper';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AccountTransfersService } from 'app/account-transfers/account-transfers.service';
 
 @Component({
   selector: 'mifosx-transactions-tab',
@@ -118,6 +121,7 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
   private translateService = inject(TranslateService);
   private settingsService = inject(SettingsService);
   private alertService = inject(AlertService);
+  private accountTransfersService = inject(AccountTransfersService);
   private destroyRef = inject(DestroyRef);
   private cdr = inject(ChangeDetectorRef);
 
@@ -288,6 +292,80 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
   }
 
   /**
+   * Opens the clicked row: the account transfer when the transaction is one side
+   * of a transfer, otherwise the transaction itself.
+   * @param transaction Transaction of the row
+   */
+  openTransaction(transaction: LoanTransaction): void {
+    if (this.isAccountTransfer(transaction)) {
+      this.viewAccountTransfer(transaction);
+      return;
+    }
+    this.showTransactions(transaction);
+  }
+
+  /** True when the transaction is one side of an account transfer. */
+  isAccountTransfer(transaction: LoanTransaction): boolean {
+    return isAccountTransferTransaction(transaction);
+  }
+
+  /**
+   * Opens the account transfer the transaction belongs to.
+   * @param transaction Transaction of the row
+   */
+  viewAccountTransfer(transaction: LoanTransaction): void {
+    this.router.navigate(
+      [
+        '../transfer-funds',
+        'account-transfers',
+        transaction.transfer.id
+      ],
+      { relativeTo: this.route }
+    );
+  }
+
+  /**
+   * True when the row offers Undo Account Transfer: the transaction belongs to a
+   * transfer that is still in effect and is not a disbursement to savings, which
+   * the backend refuses to undo.
+   * @param transaction Transaction of the row
+   */
+  allowUndoAccountTransfer(transaction: LoanTransaction): boolean {
+    return canUndoLoanAccountTransfer(transaction);
+  }
+
+  /**
+   * Undoes the whole account transfer the transaction belongs to, which reverses
+   * both the loan and the other account's side.
+   * @param transaction Transaction of the row
+   * @param $event Mouse Event
+   */
+  undoAccountTransfer(transaction: LoanTransaction, $event: MouseEvent): void {
+    $event.stopPropagation();
+    this.dialog
+      .open(ConfirmationDialogComponent, {
+        data: {
+          heading: this.translateService.instant('labels.heading.undo_account_transfer'),
+          dialogContext: this.translateService.instant('labels.dialogContext.undo_account_transfer')
+        }
+      })
+      .afterClosed()
+      .subscribe((response: { confirm?: boolean }) => {
+        if (!response?.confirm) {
+          return;
+        }
+        this.accountTransfersService
+          .undoAccountTransfer(transaction.transfer.id)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({
+            next: () => this.reload(),
+            // ErrorHandlerInterceptor already alerts the user about the failed request.
+            error: () => {}
+          });
+      });
+  }
+
+  /**
    * Show Transactions Details
    * @param transactionsData Transactions Data
    */
@@ -374,7 +452,8 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
 
   allowUndoTransaction(transaction: LoanTransaction): boolean {
     const alreadyReversed = transaction.manuallyReversed || transaction.reversed;
-    if (alreadyReversed || this.hasChargebackRelation(transaction)) {
+    // One side of an account transfer is undone with the whole transfer.
+    if (alreadyReversed || this.hasChargebackRelation(transaction) || this.isAccountTransfer(transaction)) {
       return false;
     }
     // Working Capital keeps its own reversal rules, matched by code as well
@@ -403,6 +482,9 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
    */
   allowAdjustTransaction(transaction: LoanTransaction): boolean {
     const alreadyReversed = transaction.manuallyReversed || transaction.reversed;
+    if (this.isAccountTransfer(transaction)) {
+      return false;
+    }
     return this.loanProductService.isWorkingCapital
       ? canAdjustWorkingCapitalTransaction(transaction.type, alreadyReversed)
       : !this.hasChargebackRelation(transaction) && canAdjustLoanTransaction(transaction.type, alreadyReversed);
@@ -465,6 +547,7 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
   allowAdjustByDeltaTransaction(transaction: LoanTransaction): boolean {
     return (
       this.loanProductService.isWorkingCapital &&
+      !this.isAccountTransfer(transaction) &&
       canAdjustWorkingCapitalTransactionByDelta(transaction.type, transaction.manuallyReversed || transaction.reversed)
     );
   }
