@@ -12,6 +12,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { AlertService } from 'app/core/alert/alert.service';
 import { TranslateService } from '@ngx-translate/core';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { ErrorHandlerInterceptor, HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 import { CheckerInboxCountService } from './checker-inbox-count.service';
 import { TasksService } from './tasks.service';
@@ -166,14 +167,14 @@ describe('TasksService maker-checker search', () => {
 
   it('lets callers with inline error states skip the global error alert', () => {
     service.getCreditApplications({ limit: 1 }).subscribe();
-    service.getCreditApplications({ limit: 1 }, true).subscribe();
+    service.getCreditApplications({ limit: 1 }, false).subscribe();
     service.getEnrollmentCases({ view: 'enrollment' }).subscribe();
     service.getEnrollmentCases({ view: 'enrollment' }, false).subscribe();
     const credit = httpMock.match((req) => req.url === '/v2/credit-applications');
     const enrollment = httpMock.match((req) => req.url === '/v2/onboarding/cases');
     expect(credit.map((req) => req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY))).toEqual([
-      false,
-      true
+      true,
+      false
     ]);
     expect(enrollment.map((req) => req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY))).toEqual([
       true,
@@ -204,6 +205,7 @@ describe('TasksService maker-checker search', () => {
     expect(request.request.params.get('productId')).toBe('7');
     expect(request.request.params.get('minAmount')).toBe('1000');
     expect(request.request.params.get('currencyCode')).toBe('USD');
+    expect(request.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
     expect(request.request.params.get('offset')).toBe('20');
     expect(request.request.params.get('limit')).toBe('10');
     expect(request.request.params.get('orderBy')).toBe('submittedOnDate');

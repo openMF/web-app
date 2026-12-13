@@ -360,14 +360,18 @@ test('a mobile dark drawer keeps non-Mexican fields and confirms before discardi
   expect((await drawer.boundingBox())?.width).toBe(390);
   await drawer.getByRole('combobox', { name: 'Country' }).click();
   await page.getByRole('option', { name: 'Canada' }).click();
+  // The country list still receives Escape during its exit animation.
+  await expect(page.getByRole('listbox', { includeHidden: true })).toHaveCount(0);
   await expect(drawer.getByText('By postal code')).toHaveCount(0);
-  await drawer.getByRole('textbox', { name: 'Postal Code' }).fill('M5V 3A8');
-  await expect(drawer.getByRole('textbox', { name: 'Postal Code' })).toHaveValue('M5V 3A8');
+  const postalCode = drawer.getByRole('textbox', { name: 'Postal Code' });
+  await postalCode.fill('M5V 3A8');
+  await expect(postalCode).toHaveValue('M5V 3A8');
   await scanDrawer(page);
   await page.screenshot({ path: info.outputPath('after-mobile-dark.png') });
-  await page.keyboard.press('Escape');
-  await expect(page.getByRole('dialog', { name: 'Discard changes?' })).toBeVisible();
-  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await postalCode.press('Escape');
+  const confirmation = page.getByRole('dialog', { name: 'Discard changes?' });
+  await expect(confirmation).toBeVisible();
+  await confirmation.getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(drawer).toHaveCount(0);
 });
 
