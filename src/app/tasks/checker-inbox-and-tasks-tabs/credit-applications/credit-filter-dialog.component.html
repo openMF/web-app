@@ -68,14 +68,18 @@
       }
     }
     @if (data.kind === 'location') {
+      @let states = data.states$ | async;
       <mat-form-field appearance="outline">
         <mat-label>{{ 'labels.inputs.State' | translate }}</mat-label>
         <mat-select formControlName="stateProvinceId">
           <mat-option [value]="''">{{ 'labels.inputs.All' | translate }}</mat-option>
-          @for (state of data.states; track state.id) {
+          @for (state of states; track state.id) {
             <mat-option [value]="state.id">{{ state.displayLabel || state.name || state.value }}</mat-option>
           }
         </mat-select>
+        @if (states === null) {
+          <mat-hint>{{ 'labels.inputs.Unavailable' | translate }}</mat-hint>
+        }
       </mat-form-field>
       <mat-form-field appearance="outline">
         <mat-label>{{ 'labels.inputs.Municipality' | translate }}</mat-label>

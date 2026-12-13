@@ -125,6 +125,12 @@ describe('CreditApplicationsComponent', () => {
       applyWorkingCapitalLoanAccountCommand: jest.fn((id) => of({ resourceId: id }))
     } as any;
     productsService = {
+      getLoanProducts: jest.fn(() =>
+        of([
+          { id: 9, name: 'Closed Term Loan' },
+          { id: 10, name: 'Term Loan' }
+        ])
+      ),
       getLoanProductsBasicDetails: jest.fn(() =>
         of([
           { id: 9, name: 'Working Capital', productType: 'working-capital' },
@@ -237,6 +243,11 @@ describe('CreditApplicationsComponent', () => {
   });
 
   it('loads filter options without requesting the loan creation template', () => {
+    expect(productsService.getLoanProducts).toHaveBeenCalledWith('loanproducts', 'id,name');
+    expect(component.workspaceProductOptions).toEqual([
+      { id: 9, name: 'Closed Term Loan' },
+      { id: 10, name: 'Term Loan' }
+    ]);
     expect(productsService.getLoanProductsBasicDetails).toHaveBeenCalled();
     expect(clientsService.getClientTemplate).toHaveBeenCalled();
     expect(clientsService.getClientAddressTemplate).toHaveBeenCalled();
@@ -538,6 +549,7 @@ describe('CreditApplicationsComponent', () => {
   });
 
   it('uses paginator offset and limit and resets paging on a new search', () => {
+    tasksService.getCreditApplications.mockReturnValue(of({ ...page, totalFilteredRecords: 51 }));
     component.changePaging({ pageIndex: 2, pageSize: 25 } as any);
 
     expect(tasksService.getCreditApplications).toHaveBeenLastCalledWith(
@@ -549,6 +561,36 @@ describe('CreditApplicationsComponent', () => {
     expect(tasksService.getCreditApplications).toHaveBeenLastCalledWith(
       expect.objectContaining({ offset: 0, limit: 25 })
     );
+  });
+
+  it('recovers when the final filtered page disappears after a refresh', () => {
+    component.selectStatus(100);
+    tasksService.getCreditApplications.mockImplementation(({ offset }) =>
+      of({ totalFilteredRecords: 25, pageItems: offset ? [] : page.pageItems })
+    );
+    tasksService.getCreditApplications.mockClear();
+
+    component.changePaging({ pageIndex: 1, pageSize: 25, length: 26 });
+
+    expect(tasksService.getCreditApplications.mock.calls).toEqual([
+      [expect.objectContaining({ status: 100, offset: 25, limit: 25 })],
+      [expect.objectContaining({ status: 100, offset: 0, limit: 25 })]
+    ]);
+    expect(component.pageIndex).toBe(0);
+    expect(component.paginator.pageIndex).toBe(0);
+    expect(component.totalFilteredRecords).toBe(25);
+    expect(component.dataSource.data).toEqual(page.pageItems);
+  });
+
+  it('resets vanished results to page one without requesting another empty page', () => {
+    tasksService.getCreditApplications.mockReturnValue(of({ totalFilteredRecords: 0, pageItems: [] }));
+
+    component.changePaging({ pageIndex: 1, pageSize: 25, length: 26 });
+
+    expect(tasksService.getCreditApplications).toHaveBeenCalledTimes(1);
+    expect(component.pageIndex).toBe(0);
+    expect(component.totalFilteredRecords).toBe(0);
+    expect(component.dataSource.data).toEqual([]);
   });
 
   it('resets paging without emitting a duplicate paginator request', () => {
@@ -908,6 +950,13 @@ describe('CreditApplicationsComponent', () => {
     expect(component.summaryCounts['100']).toBeNull();
     expect(component.loadFailed).toBe(false);
     expect(component.totalFilteredRecords).toBe(1);
+
+    tasksService.getCreditApplications.mockClear();
+    tasksService.getCreditApplications.mockReturnValue(of({ totalFilteredRecords: 1 }));
+    component.retrySummary();
+    expect(tasksService.getCreditApplications.mock.calls.every(([params]) => params.limit === 1)).toBe(true);
+    expect(component.summaryFailed).toBe(false);
+    expect(component.dataSource.data).toEqual(page.pageItems);
   });
 
   it('cancels stale page and summary requests when filters change', () => {
@@ -917,8 +966,13 @@ describe('CreditApplicationsComponent', () => {
     tasksService.getCreditApplications.mockImplementation((params: any) =>
       params.productId === 9 ? (params.limit === 1 ? oldSummary : oldPage) : newPage
     );
+    expect(component.dataSource.data).toEqual(page.pageItems);
     component.creditApplicationsForm.patchValue({ productId: 9 });
     component.applyFilters();
+    expect(component.dataSource.data).toEqual([]);
+    component.viewCreditApplication(page.pageItems[0]);
+    expect(routerNavigate).not.toHaveBeenCalled();
+
     component.creditApplicationsForm.patchValue({ productId: 10 });
     component.applyFilters();
     newPage.next({ totalFilteredRecords: 2, pageItems: [{ ...page.pageItems[0], accountNo: '000002' }] });

@@ -9,6 +9,7 @@
 /** Angular Imports */
 import { Injectable, Injector, inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 
 /** rxjs Imports */
@@ -207,12 +208,14 @@ export class TasksService {
   /**
    * Get Credit Applications Data.
    * @param {any} searchData Credit applications search and paging parameters.
+   * @param {boolean} handleErrorsLocally Whether the caller renders the load error.
    */
-  getCreditApplications(searchData?: any, handleErrorsLocally = false): Observable<any> {
+  getCreditApplications(searchData?: any, handleErrorsLocally = true): Observable<any> {
     return this.http
       .get('/v2/credit-applications', {
         params: this.buildHttpParams(searchData),
-        context: this.errorContext(handleErrorsLocally),
+        // Queue contents and totals must reflect changes made by this user or another checker.
+        context: this.errorContext(handleErrorsLocally).set(BYPASS_HTTP_CACHE, true),
         responseType: 'text'
       })
       .pipe(map((text) => parseExactJson(text, ['amount'])));

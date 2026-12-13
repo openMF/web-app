@@ -288,7 +288,8 @@ export class CreditApplicationsComponent implements OnInit {
 
   loanProductOptions: OptionItem[] = [];
   clientTypeOptions: OptionItem[] = [];
-  stateOptions: CreditStateOption[] = [];
+  workspaceProductOptions: OptionItem[] | null = [];
+  private readonly stateOptions = new BehaviorSubject<CreditStateOption[] | null>([]);
   statusOptions: OptionItem[] = [...CREDIT_APPLICATION_STATUS_OPTIONS];
 
   pageSize = this.isWorkspace ? 25 : 10;
@@ -498,6 +499,8 @@ export class CreditApplicationsComponent implements OnInit {
         switchMap(() => {
           this.loading = true;
           this.loadFailed = false;
+          this.loadedPage = [];
+          this.dataSource.data = [];
           return this.tasksService.getCreditApplications(this.buildSearchParams()).pipe(
             map((data: any) => ({ data, failed: false })),
             catchError(() => of({ data: null, failed: true }))
@@ -509,14 +512,20 @@ export class CreditApplicationsComponent implements OnInit {
         this.loading = false;
         this.loadFailed = failed;
         if (failed) {
-          this.loadedPage = [];
-          this.dataSource.data = [];
           this.clearSelection();
           this.filterError = 'labels.text.Unable to load credit applications';
         } else {
+          this.totalFilteredRecords = data?.totalFilteredRecords ?? 0;
+          if (this.pageIndex > 0 && this.pageIndex * this.pageSize >= this.totalFilteredRecords) {
+            // A refresh can shrink the result set while the user is on its last page.
+            this.resetPage();
+            if (this.totalFilteredRecords > 0) {
+              this.reads.next();
+              return;
+            }
+          }
           this.loadedPage = data?.pageItems || [];
           this.filterCurrentPage();
-          this.totalFilteredRecords = data?.totalFilteredRecords ?? 0;
           if (this.isMassRejection) this.mergeStatusOptions(this.loadedPage);
           this.pruneSelectionWithRefreshedPage(this.loadedPage);
           if (!this.appliedFilters.status && this.isWorkspace) {
@@ -697,7 +706,7 @@ export class CreditApplicationsComponent implements OnInit {
           value: this.creditApplicationsForm.getRawValue(),
           currencies$: this.currencyState.asObservable(),
           retryCurrencies: () => this.loadCurrencies(),
-          states: this.stateOptions
+          states$: this.stateOptions.asObservable()
         }
       })
       .afterClosed()
@@ -807,7 +816,7 @@ export class CreditApplicationsComponent implements OnInit {
   }
 
   viewCreditApplication(application: any): void {
-    if (application.loanId && !this.busy) {
+    if (application.loanId && !this.busy && !this.loading && !this.loadFailed) {
       this.router.navigate([
         '/loans',
         application.loanId,
@@ -825,7 +834,7 @@ export class CreditApplicationsComponent implements OnInit {
 
   stateName(stateProvinceId: number | string): string {
     return (
-      this.optionLabel(this.stateOptions.find((option) => `${option.id}` === `${stateProvinceId}`)) ||
+      this.optionLabel(this.stateOptions.value?.find((option) => `${option.id}` === `${stateProvinceId}`)) ||
       `${stateProvinceId || ''}`
     );
   }
@@ -968,7 +977,7 @@ export class CreditApplicationsComponent implements OnInit {
   retrySummary(): void {
     if (this.busy || this.summaryLoading) return;
     this.summaryScope = '';
-    this.loadCreditApplications();
+    this.loadSummaries();
   }
 
   get outcomeCounts() {
@@ -1230,7 +1239,6 @@ export class CreditApplicationsComponent implements OnInit {
         this.clearSelection();
         this.rejecting = false;
         this.creditApplicationsForm.enable({ emitEvent: false });
-        this.queueCountChange.emit(null);
         this.summaryScope = '';
         this.loadCreditApplications();
       });
@@ -1413,7 +1421,6 @@ export class CreditApplicationsComponent implements OnInit {
               : outcomes.some((row) => row.outcome === 'queued')
                 ? ''
                 : 'success';
-            this.queueCountChange.emit(null);
             this.summaryScope = '';
             this.loadCreditApplications();
           });
@@ -1720,16 +1727,38 @@ export class CreditApplicationsComponent implements OnInit {
 
   private loadFilterOptions(): void {
     this.loadCurrencies();
+    if (this.isWorkspace) {
+      // The search joins standard loan products, including products closed to new originations.
+      this.productsService
+        .getLoanProducts('loanproducts', 'id,name')
+        .pipe(
+          catchError(() => of(null)),
+          takeUntilDestroyed(this.destroyRef)
+        )
+        .subscribe((products) => {
+          this.workspaceProductOptions = products;
+          this.changeDetectorRef.markForCheck();
+        });
+      this.clientsService
+        .getClientAddressTemplate()
+        .pipe(
+          map((template: any) => template?.stateProvinceIdOptions ?? []),
+          catchError(() => of(null)),
+          takeUntilDestroyed(this.destroyRef)
+        )
+        .subscribe((states) => {
+          this.stateOptions.next(states);
+          this.changeDetectorRef.markForCheck();
+        });
+    }
     forkJoin({
       loanProducts: this.productsService.getLoanProductsBasicDetails().pipe(catchError(() => of([]))),
-      clientTemplate: this.clientsService.getClientTemplate().pipe(catchError(() => of({}))),
-      addressTemplate: this.clientsService.getClientAddressTemplate().pipe(catchError(() => of({})))
+      clientTemplate: this.clientsService.getClientTemplate().pipe(catchError(() => of({})))
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((data: any) => {
         this.loanProductOptions = data.loanProducts || [];
         this.clientTypeOptions = data.clientTemplate?.clientTypeOptions || [];
-        this.stateOptions = data.addressTemplate?.stateProvinceIdOptions || [];
         if (this.isMassRejection && !this.busy) {
           this.clearSelection();
           this.filterCurrentPage();
