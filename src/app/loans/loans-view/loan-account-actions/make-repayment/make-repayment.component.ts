@@ -175,12 +175,15 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
     if (this.loanProductService.isWorkingCapital && this.command === 'repayment') {
       return 'REPAYMENT_WORKINGCAPITALLOAN';
     }
+    if (this.loanProductService.isWorkingCapital && this.command === 'goodwillCredit') {
+      return 'GOODWILLCREDIT_WORKINGCAPITALLOAN';
+    }
     const map: Record<string, string> = {
       repayment: 'REPAYMENT_LOAN',
-      goodwillCredit: 'CREATE_GOODWILL_TRANSACTION',
-      interestPaymentWaiver: 'CREATE_INTERESTPAYMENTWAIVER_TRANSACTION',
-      payoutRefund: 'CREATE_PAYOUT_REFUND',
-      merchantIssuedRefund: 'CREATE_MERCHANT_ISSUED_REFUND',
+      goodwillCredit: 'GOODWILLCREDIT_LOAN',
+      interestPaymentWaiver: 'INTERESTPAYMENTWAIVER_LOAN',
+      payoutRefund: 'PAYOUTREFUND_LOAN',
+      merchantIssuedRefund: 'MERCHANTISSUEDREFUND_LOAN',
       buyDownFee: 'BUYDOWNFEE_LOAN',
       capitalizedIncome: 'CAPITALIZEDINCOME_LOAN'
     };
