@@ -6,10 +6,10 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
+import { NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
 import { MatCard, MatCardContent } from '@angular/material/card';
 import { MatChip } from '@angular/material/chips';
@@ -17,7 +17,8 @@ import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { _ as extract } from '@ngx-translate/core';
+import { _ as extract, TranslateService } from '@ngx-translate/core';
+import { DatetimeFormatPipe } from '@pipes/datetime-format.pipe';
 import { EMPTY, Subject, catchError, map, of, startWith, switchMap } from 'rxjs';
 
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
@@ -35,6 +36,9 @@ import {
   COMPONENT_LABELS,
   COMPONENT_STATUS_LABELS,
   ENTRY_SOURCE_LABELS,
+  evidenceSourceLabel,
+  loanStatusLabel,
+  sourceStatusLabel,
   stageLabel,
   stageStatusLabel,
   statusClass
@@ -68,8 +72,7 @@ interface TimelineEntry {
   styleUrls: ['./credit-origination-status.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
-    DatePipe,
-    DecimalPipe,
+    DatetimeFormatPipe,
     MatButton,
     MatCard,
     MatCardContent,
@@ -85,10 +88,18 @@ interface TimelineEntry {
 export class CreditOriginationStatusComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly loansService = inject(LoansService);
+  private readonly translateService = inject(TranslateService);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly reload = new Subject<void>();
+  private readonly numberFormat = toSignal(
+    this.translateService.onLangChange.pipe(map(({ lang }) => new Intl.NumberFormat(lang))),
+    { initialValue: new Intl.NumberFormat(this.translateService.currentLang || 'en-US') }
+  );
 
+  readonly evidenceSourceLabel = evidenceSourceLabel;
+  readonly loanStatusLabel = loanStatusLabel;
+  readonly sourceStatusLabel = sourceStatusLabel;
   readonly stageLabel = stageLabel;
   readonly stageStatusLabel = stageStatusLabel;
   readonly statusClass = statusClass;
@@ -148,6 +159,10 @@ export class CreditOriginationStatusComponent implements OnInit {
 
   loadBoard(): void {
     this.reload.next();
+  }
+
+  formatCount(value: number): string {
+    return this.numberFormat().format(value);
   }
 
   get selectedStage(): CreditOriginationStage | null {

@@ -14,6 +14,8 @@ import { ActivatedRoute, ParamMap, convertToParamMap, provideRouter } from '@ang
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Observable, Subject, of, throwError } from 'rxjs';
 import { describe, expect, it, jest } from '@jest/globals';
+import { readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -28,10 +30,14 @@ import {
 import { LoansService } from '../../loans.service';
 import { CreditOriginationStatusComponent } from './credit-origination-status.component';
 
+const translationDirectory = resolve('src/assets/translations');
+const catalog = (locale: string) => JSON.parse(readFileSync(resolve(translationDirectory, `${locale}.json`), 'utf8'));
+
 describe('CreditOriginationStatusComponent', () => {
   let fixture: ComponentFixture<CreditOriginationStatusComponent>;
   let getCreditOriginationBoard: jest.Mock<(id: string) => Observable<unknown>>;
   let params: BehaviorSubject<ParamMap>;
+  let settings: { dateFormat: string; datetimeFormat: string; language: { code: string } };
 
   // Backend order (CreditOriginationScoreComponent enum), deliberately not the display order.
   const components: CreditOriginationScoreComponent[] = [
@@ -123,6 +129,7 @@ describe('CreditOriginationStatusComponent', () => {
   async function setup(response: Observable<unknown> = of(board), loanId: string | null = '87'): Promise<void> {
     getCreditOriginationBoard = jest.fn(() => response);
     params = new BehaviorSubject(convertToParamMap(loanId ? { loanId } : {}));
+    settings = { dateFormat: 'dd MMMM yyyy', datetimeFormat: 'dd MMMM yyyy HH:mm:ss', language: { code: 'en' } };
     await TestBed.configureTestingModule({
       imports: [
         CreditOriginationStatusComponent,
@@ -135,7 +142,7 @@ describe('CreditOriginationStatusComponent', () => {
         { provide: ActivatedRoute, useValue: { parent: { paramMap: params } } },
         { provide: LoansService, useValue: { getCreditOriginationBoard } },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
-        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } }
+        { provide: SettingsService, useValue: settings }
       ]
     }).compileComponents();
 
@@ -147,6 +154,94 @@ describe('CreditOriginationStatusComponent', () => {
   const query = (selector: string) => Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll(selector));
 
   afterEach(() => TestBed.resetTestingModule());
+
+  it('switches real catalogs and formats every timestamp without reloading or changing the board', async () => {
+    const { responsibleStaffName: _name, responsibleStaffId: _id, ...response } = board;
+    await setup(
+      of({
+        ...response,
+        currentStageAging: { ...board.currentStageAging, daysInStage: 1364 },
+        stages: board.stages.map((stage, index) =>
+          index === 0
+            ? {
+                ...stage,
+                lastUpdatedOn: '2026-09-01T11:30:00Z',
+                details: {
+                  ...stage.details,
+                  source: 'm_prospect_registration.registration_status',
+                  sourceStatus: 'FUTURE_STATUS',
+                  loanStatus: 'CLOSED_OBLIGATIONS_MET'
+                }
+              }
+            : stage
+        )
+      })
+    );
+    query('.stage-button')[0].click();
+    const selectedBoard = fixture.componentInstance.board;
+    settings.datetimeFormat = 'dd/MMMM/yyyy HH:mm:ss';
+    const translate = TestBed.inject(TranslateService);
+    const changeLanguage = (locale: string) => {
+      settings.language.code = locale;
+      translate.setTranslation(locale, catalog(locale));
+      translate.use(locale);
+      fixture.detectChanges();
+    };
+    changeLanguage('en-US');
+    expect(text()).toContain('Stage completion');
+    changeLanguage('es-MX');
+
+    for (const label of [
+      'Actualizar',
+      'Flujo de originación',
+      'Etapas completadas',
+      '2 de 9 etapas completadas',
+      'Tiempo en la etapa actual',
+      '1,364 días naturales',
+      'Estancado',
+      'Ingresó el',
+      'Evidencia de ingreso',
+      'Finalización de la etapa anterior',
+      'Fecha de negocio',
+      'Personal responsable',
+      'El personal responsable no está disponible en este servidor.',
+      'Estado no reconocido',
+      'Registro del prospecto',
+      'event-12',
+      'Verified',
+      catalog('es-MX').labels.status['Closed (obligations met)']
+    ]) expect(text()).toContain(label);
+    expect(text()).not.toContain('FUTURE_STATUS');
+    expect(text()).not.toContain('CLOSED_OBLIGATIONS_MET');
+    for (const selector of [
+      '.aging-card',
+      '.stage-detail',
+      '.score-card',
+      '.timeline-card'
+    ]) {
+      expect(
+        query(`${selector} dd, ${selector} .timeline .note`).some((element) =>
+          /\/septiembre\/2026 \d{2}:\d{2}:\d{2}/.test(element.textContent ?? '')
+        )
+      ).toBe(true);
+    }
+    expect(
+      query('.stage-detail dd')
+        .slice(0, 3)
+        .every((date) => date.textContent?.includes('septiembre'))
+    ).toBe(true);
+
+    changeLanguage('en-US');
+    expect(text()).toContain('Stage completion');
+    expect(text()).toContain('September');
+    changeLanguage('de-DE');
+    expect(text()).toContain('1.364 Kalendertage');
+    expect(query('.stage-button')[0].getAttribute('aria-pressed')).toBe('true');
+    expect(query('.stage-button')[2].getAttribute('aria-current')).toBe('step');
+    expect(fixture.componentInstance.board).toBe(selectedBoard);
+    expect(fixture.componentInstance.completedCount).toBe(2);
+    expect(getCreditOriginationBoard).toHaveBeenCalledTimes(1);
+  });
 
   it('requests the board for the parent loan route identifier', async () => {
     await setup();
@@ -468,6 +563,32 @@ describe('CreditOriginationStatusComponent', () => {
 
     expect(getCreditOriginationBoard).toHaveBeenCalledTimes(2);
     expect(query('.stage')).toHaveLength(9);
+  });
+});
+
+describe('Credit Origination Status catalogs', () => {
+  it('provides the same origination keys and interpolation parameters in all 14 catalogs', () => {
+    const keysAndParameters = (branch: Record<string, unknown>, prefix = ''): Record<string, string[]> =>
+      Object.assign(
+        {},
+        ...Object.entries(branch).map(
+          ([
+            key,
+            value
+          ]) => {
+            const path = prefix + key;
+            if (typeof value !== 'string') return keysAndParameters(value as Record<string, unknown>, `${path}.`);
+            expect(value.trim()).not.toBe('');
+            return { [path]: Array.from(value.matchAll(/{{\s*(\w+)\s*}}/g), (match) => match[1]).sort() };
+          }
+        )
+      );
+    const locales = readdirSync(translationDirectory).filter((file) => file.endsWith('.json'));
+    expect(locales).toHaveLength(14);
+    const reference = keysAndParameters(catalog('en-US').creditOrigination);
+    for (const file of locales) {
+      expect(keysAndParameters(catalog(file.slice(0, -5)).creditOrigination)).toEqual(reference);
+    }
   });
 });
 

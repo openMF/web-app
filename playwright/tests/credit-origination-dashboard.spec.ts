@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 import { test as base, expect, Locator, Page } from '@playwright/test';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 
 const STAGES = [
   'ONBOARDING',
@@ -340,7 +340,8 @@ test.beforeEach(async ({ page, mifosPermissions }) => {
     else if (path.includes('/actuator/')) data = { status: 'UP' };
     else if (/\/clients\/\d+$/.test(path))
       data = { id: 90, displayName: 'Synthetic Client', officeId: 1, status: { id: 300, value: 'Active' } };
-    else if (/\/(clients|loans|savingsaccounts)$/.test(path)) data = { totalFilteredRecords: 0, pageItems: [] };
+    else if (/\/(clients|loans|notifications|savingsaccounts)$/.test(path))
+      data = { totalFilteredRecords: 0, pageItems: [] };
     return route.fulfill({ json: data });
   });
 });
@@ -366,6 +367,105 @@ async function openBoard(page: Page, id = 87) {
 
 const containedHorizontally = (locator: Locator) =>
   locator.evaluate((node) => node.scrollWidth <= node.clientWidth + 1);
+
+test.describe('board localization', () => {
+  test.use({ timezoneId: 'America/Mexico_City', viewport: { width: 1920, height: 1100 } });
+
+  test('localizes the open loan board when switching languages', async ({ page }) => {
+    const localizationEvidence = process.env.WEB1590_EVIDENCE;
+    const requests: string[] = [];
+    page.on('request', (request) => {
+      const path = new URL(request.url()).pathname;
+      if (path.includes('/fineract-provider/') && !path.endsWith('/notifications')) requests.push(request.url());
+    });
+    await page.route('**/credit-applications/88/origination-board', (route) => {
+      boardRequests.push('88');
+      const { responsibleStaffId: _staffId, responsibleStaffName: _staffName, ...response } = board(88);
+      return route.fulfill({
+        json: {
+          ...response,
+          currentStage: 'COMPLIANCE',
+          currentStageAging: {
+            ...response.currentStageAging,
+            stage: 'COMPLIANCE',
+            enteredOn: '2025-12-08T00:00:00Z',
+            businessDate: '2026-12-07',
+            daysInStage: 364
+          },
+          stages: response.stages.map((stage) => ({
+            ...stage,
+            status: [
+              'ONBOARDING',
+              'APPROVAL',
+              'DISBURSEMENT'
+            ].includes(stage.code) ? 'COMPLETED' : stage.code === 'COMPLIANCE' ? 'CURRENT' : 'PENDING'
+          }))
+        }
+      });
+    });
+    await openBoard(page, 88);
+    const panel = boardPanel(page);
+    const language = page.locator('mat-toolbar mifosx-language-selector mat-select');
+    const selectLanguage = async (name: RegExp) => {
+      await language.click();
+      await page.getByRole('option', { name }).click();
+    };
+    const assertTitle = async (title: string) => {
+      await expect(page).toHaveTitle(title);
+      await expect(page.locator('.breadcrumb-title')).toHaveText(title);
+      await expect(page.locator('.breadcrumb-current')).toHaveText(title);
+      await expect(panel.getByRole('heading', { name: title, exact: true })).toBeVisible();
+    };
+
+    await assertTitle('Credit Origination Status');
+    const start = await page.evaluate(() => performance.timeOrigin);
+    const loanUrl = page.url();
+    const requestCount = requests.length;
+    const spanishResponse = page.waitForResponse('**/assets/translations/es-MX.json');
+    await selectLanguage(/^Español(?: \(Spanish\))?$/);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es-MX');
+    const catalog = await spanishResponse;
+    expect(catalog.ok()).toBe(true);
+    expect((await catalog.json()).creditOrigination.progress.title).toBe('Etapas completadas');
+    if (localizationEvidence) {
+      await mkdir(localizationEvidence, { recursive: true });
+      await writeFile(`${localizationEvidence}/${before ? 'before' : 'after'}-es-MX-served.json`, await catalog.body());
+      await expect(panel.locator('.progress-card')).toContainText('3 de 9 etapas completadas');
+      await page.screenshot({ path: `${localizationEvidence}/${before ? 'before' : 'after'}-spanish.png` });
+    }
+    if (before) return;
+
+    await assertTitle('Estado de originación del crédito');
+    await expect(panel.getByRole('button', { name: 'Actualizar' })).toBeVisible();
+    await expect(panel.getByRole('heading', { name: 'Flujo de originación' })).toBeVisible();
+    await expect(panel.getByRole('progressbar', { name: 'Etapas completadas' })).toBeVisible();
+    await expect(panel.locator('.progress-card')).toContainText('3 de 9 etapas completadas');
+    await expect(panel.locator('.aging-card')).toContainText('364 días naturales');
+    await expect(panel.locator('.aging-card')).toContainText('07 diciembre 2025 18:00:00');
+    await expect(panel.locator('.staff-card')).toContainText('El personal responsable no está disponible');
+    const selected = panel.locator('.stage-button').nth(0);
+    await selected.click();
+    await expect(panel.locator('.stage-detail h3')).toHaveText('Incorporación');
+
+    await selectLanguage(/^English/);
+    await assertTitle('Credit Origination Status');
+    await expect(panel.locator('.stage-detail h3')).toHaveText('Onboarding');
+    await expect(panel.locator('.aging-card')).toContainText('07 December 2025 18:00:00');
+    await selectLanguage(/^Español(?: \(Spanish\))?$/);
+    await assertTitle('Estado de originación del crédito');
+    await selectLanguage(/^Français/);
+    await assertTitle('Statut d’octroi du crédit');
+    await expect(panel.locator('.stage-detail h3')).toHaveText('Intégration');
+    await expect(panel.locator('.aging-card')).toContainText('364 jours calendaires');
+    await expect(panel.locator('.aging-card')).toContainText('07 décembre 2025 18:00:00');
+    await expect(selected).toHaveAttribute('aria-pressed', 'true');
+    await expect(panel.locator('[aria-current="step"]')).toContainText('Conformité');
+    await expect(page).toHaveURL(loanUrl);
+    expect(await page.evaluate(() => performance.timeOrigin)).toBe(start);
+    expect(boardRequests).toEqual(['88']);
+    expect(requests).toHaveLength(requestCount);
+  });
+});
 
 test.describe('verification', () => {
   test.skip(before, 'Baseline capture only');
@@ -423,7 +523,7 @@ test.describe('verification', () => {
     await panel.locator('.stage-button').nth(0).focus();
     await page.keyboard.press('Enter');
     await expect(panel.locator('.stage-detail')).toContainText('Selected stage');
-    await expect(panel.locator('.stage-detail')).toContainText('m_prospect_registration');
+    await expect(panel.locator('.stage-detail')).toContainText('Prospect registration');
     await expect(panel.locator('.stage-detail')).toContainText(
       'The server does not publish requirements for this stage.'
     );

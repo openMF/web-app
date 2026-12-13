@@ -91,7 +91,7 @@
                   } @else if (isTerminal(stage.status)) {
                     <mat-icon>priority_high</mat-icon>
                   } @else {
-                    {{ $index + 1 }}
+                    {{ formatCount($index + 1) }}
                   }
                 </span>
                 <span class="stage-name">{{ stageLabel(stage.code) | translate }}</span>
@@ -113,7 +113,12 @@
         <mat-card-content>
           <h3>{{ 'creditOrigination.progress.title' | translate }}</h3>
           <strong class="metric">{{
-            'creditOrigination.progress.value' | translate: { completed: completedCount, total: board.stages.length }
+            'creditOrigination.progress.value'
+              | translate
+                : {
+                    completed: formatCount(completedCount),
+                    total: formatCount(board.stages.length)
+                  }
           }}</strong>
           <mat-progress-bar
             mode="determinate"
@@ -133,7 +138,7 @@
             <div class="metric-row">
               <strong class="metric">
                 @if (aging.daysInStage !== null) {
-                  {{ 'creditOrigination.aging.days' | translate: { days: (aging.daysInStage | number) } }}
+                  {{ 'creditOrigination.aging.days' | translate: { days: formatCount(aging.daysInStage) } }}
                 } @else {
                   {{ 'creditOrigination.aging.unknownDays' | translate }}
                 }
@@ -151,7 +156,7 @@
                 <dt>{{ 'creditOrigination.fields.enteredOn' | translate }}</dt>
                 <dd>
                   @if (aging.enteredOn) {
-                    {{ aging.enteredOn | date: 'medium' }}
+                    {{ aging.enteredOn | datetimeFormat }}
                   } @else {
                     {{ 'creditOrigination.unavailable' | translate }}
                   }
@@ -173,7 +178,9 @@
             @if (aging.status === 'UNKNOWN') {
               <p class="note">{{ 'creditOrigination.aging.unknownNote' | translate }}</p>
             }
-            <p class="note">{{ 'creditOrigination.aging.threshold' | translate: { days: aging.thresholdDays } }}</p>
+            <p class="note">
+              {{ 'creditOrigination.aging.threshold' | translate: { days: formatCount(aging.thresholdDays) } }}
+            </p>
           } @else {
             <p>{{ 'creditOrigination.aging.unavailable' | translate }}</p>
           }
@@ -221,7 +228,7 @@
                 <dt>{{ 'creditOrigination.fields.enteredOn' | translate }}</dt>
                 <dd>
                   @if (stage.enteredOn) {
-                    {{ stage.enteredOn | date: 'medium' }}
+                    {{ stage.enteredOn | datetimeFormat }}
                   } @else {
                     {{ 'creditOrigination.unavailable' | translate }}
                   }
@@ -230,25 +237,25 @@
               @if (stage.completedOn) {
                 <div>
                   <dt>{{ 'creditOrigination.fields.completedOn' | translate }}</dt>
-                  <dd>{{ stage.completedOn | date: 'medium' }}</dd>
+                  <dd>{{ stage.completedOn | datetimeFormat }}</dd>
                 </div>
               }
               @if (stage.lastUpdatedOn) {
                 <div>
                   <dt>{{ 'creditOrigination.fields.lastUpdatedOn' | translate }}</dt>
-                  <dd>{{ stage.lastUpdatedOn | date: 'medium' }}</dd>
+                  <dd>{{ stage.lastUpdatedOn | datetimeFormat }}</dd>
                 </div>
               }
-              @if (stage.details?.source) {
+              @if (stage.details?.source; as source) {
                 <div>
                   <dt>{{ 'creditOrigination.fields.source' | translate }}</dt>
-                  <dd>{{ stage.details?.source }}</dd>
+                  <dd>{{ (evidenceSourceLabel(source) | translate) || source }}</dd>
                 </div>
               }
-              @if (stage.details?.sourceStatus) {
+              @if (stage.details?.sourceStatus; as status) {
                 <div>
                   <dt>{{ 'creditOrigination.fields.sourceStatus' | translate }}</dt>
-                  <dd>{{ stage.details?.sourceStatus }}</dd>
+                  <dd>{{ sourceStatusLabel(status) | translate }}</dd>
                 </div>
               }
               @if (stage.details?.actorName || stage.details?.actorId) {
@@ -275,10 +282,10 @@
                   <dd>{{ stage.details?.amount }} {{ stage.details?.currencyCode }}</dd>
                 </div>
               }
-              @if (stage.details?.loanStatus) {
+              @if (stage.details?.loanStatus; as status) {
                 <div>
                   <dt>{{ 'creditOrigination.fields.loanStatus' | translate }}</dt>
-                  <dd>{{ stage.details?.loanStatus }}</dd>
+                  <dd>{{ loanStatusLabel(status) | translate }}</dd>
                 </div>
               }
               @if (stage.details?.reason) {
@@ -336,10 +343,10 @@
                     component.evidenceReference || component.evidenceSource || component.occurredOn || component.reason
                   ) {
                     <dl>
-                      @if (component.evidenceSource) {
+                      @if (component.evidenceSource; as source) {
                         <div>
                           <dt>{{ 'creditOrigination.fields.evidenceSource' | translate }}</dt>
-                          <dd>{{ component.evidenceSource }}</dd>
+                          <dd>{{ (evidenceSourceLabel(source) | translate) || source }}</dd>
                         </div>
                       }
                       @if (component.evidenceReference) {
@@ -351,7 +358,7 @@
                       @if (component.occurredOn) {
                         <div>
                           <dt>{{ 'creditOrigination.fields.occurredOn' | translate }}</dt>
-                          <dd>{{ component.occurredOn | date: 'medium' }}</dd>
+                          <dd>{{ component.occurredOn | datetimeFormat }}</dd>
                         </div>
                       }
                       @if (component.reason) {
@@ -418,9 +425,9 @@
                   <div>
                     <strong>{{ entry.kind | translate: { stage: (stageLabel(entry.stage) | translate) } }}</strong>
                     <span class="note">
-                      {{ entry.on | date: 'medium' }}
+                      {{ entry.on | datetimeFormat }}
                       @if (entry.source) {
-                        · {{ entry.source }}
+                        · {{ (evidenceSourceLabel(entry.source) | translate) || entry.source }}
                       }
                     </span>
                   </div>
