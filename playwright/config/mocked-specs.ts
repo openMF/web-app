@@ -33,6 +33,7 @@ export const MOCKED_SPECS: string[] = [
   'kyc/export-kyc.spec.ts',
   'loan-approval-workspace.spec.ts',
   'loans/loan-documents.spec.ts',
+  'loans/loan-transactions.spec.ts',
   'login-connection-card.spec.ts',
   'mass-rejection.spec.ts',
   'organization/office-address.contract.spec.ts',
