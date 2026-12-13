@@ -36,7 +36,7 @@ import {
   output,
   HostListener
 } from '@angular/core';
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, Location } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -65,6 +65,7 @@ import {
   catchError,
   distinctUntilChanged,
   expand,
+  filter,
   finalize,
   map,
   mergeMap,
@@ -214,6 +215,7 @@ export class CreditApplicationsComponent implements OnInit {
   private dialog = inject(MatDialog);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private location = inject(Location);
   private changeDetectorRef = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
 
@@ -655,8 +657,20 @@ export class CreditApplicationsComponent implements OnInit {
           this.changeDetectorRef.markForCheck();
         });
     }
+    const restoredRequestFilters = this.isRequests && this.restoreRequestFilters();
     this.loadFilterOptions();
     this.loadCreditApplications();
+    if (restoredRequestFilters) {
+      // The restored table and status cards are filtered. The queue badge still needs the overall count.
+      this.tasksService
+        .getCreditApplications({ offset: 0, limit: 1 })
+        .pipe(
+          catchError(() => EMPTY),
+          takeUntil(this.reads.pipe(filter(() => Object.keys(this.appliedFilters).length === 0))),
+          takeUntilDestroyed(this.destroyRef)
+        )
+        .subscribe((page) => this.queueCountChange.emit(page?.totalFilteredRecords ?? null));
+    }
   }
 
   get busy(): boolean {
@@ -755,6 +769,7 @@ export class CreditApplicationsComponent implements OnInit {
       return;
     }
     this.appliedFilters = this.filterParams();
+    if (this.isRequests) this.saveRequestFilters();
     this.clearSelection();
     this.resetPage();
     this.loadCreditApplications();
@@ -768,6 +783,7 @@ export class CreditApplicationsComponent implements OnInit {
     this.clientLookupFailed = false;
     this.creditApplicationsForm.reset();
     this.appliedFilters = {};
+    if (this.isRequests) this.saveRequestFilters();
     this.filterError = '';
     this.clearSelection();
     this.resetPage();
@@ -1824,6 +1840,36 @@ export class CreditApplicationsComponent implements OnInit {
       orderBy: this.orderBy,
       sortOrder: this.sortOrder
     };
+  }
+
+  private saveRequestFilters(): void {
+    const { clientId, status, ...requestFilters } = this.appliedFilters;
+    // Keep the filter scope with this browser entry so Back and refresh restore the same search.
+    // Page text, selected customers, pagination and workflow selections are transient.
+    const historyState = this.location.getState() as Record<string, unknown>;
+    this.location.replaceState(this.location.path(true), '', { ...historyState, requestFilters });
+  }
+
+  private restoreRequestFilters(): boolean {
+    const state = this.location.getState() as { requestFilters?: Record<string, unknown> } | null;
+    const requestFilters = state?.requestFilters;
+    if (!requestFilters || !Object.keys(requestFilters).length) return false;
+
+    const { submittedFrom, submittedTo, ...values } = requestFilters;
+    this.creditApplicationsForm.patchValue(
+      {
+        ...values,
+        submittedFrom: submittedFrom ? creditCalendarDate(submittedFrom).toDate() : null,
+        submittedTo: submittedTo ? creditCalendarDate(submittedTo).toDate() : null
+      },
+      { emitEvent: false }
+    );
+    if (creditFilterError(this.creditApplicationsForm.value)) {
+      this.creditApplicationsForm.reset({}, { emitEvent: false });
+      return false;
+    }
+    this.appliedFilters = this.filterParams();
+    return Object.keys(this.appliedFilters).length > 0;
   }
 
   private filterParams(): any {

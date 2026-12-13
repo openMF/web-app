@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe, Location } from '@angular/common';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
@@ -104,7 +104,8 @@ describe('CreditApplicationsComponent', () => {
   function createComponent(
     creditApplicationsResponse: Observable<any> | ((params: any) => Observable<any>) = of(page),
     permissions: string[] = ['REJECT_LOAN'],
-    routePath = 'requests'
+    routePath = 'requests',
+    historyState?: unknown
   ) {
     const businessDate = signal<Date | null>(new Date(2026, 8, 8));
     tasksService = {
@@ -224,6 +225,7 @@ describe('CreditApplicationsComponent', () => {
     fixture = TestBed.createComponent(CreditApplicationsComponent);
     component = fixture.componentInstance;
     routerNavigate = jest.spyOn((component as any).router, 'navigate');
+    if (historyState) TestBed.inject(Location).replaceState('/checker-inbox-and-tasks/' + routePath, '', historyState);
     fixture.detectChanges();
   }
 
@@ -689,6 +691,46 @@ describe('CreditApplicationsComponent', () => {
       42,
       'general'
     ]);
+  });
+
+  it('restores all six request filters and fetches the unfiltered queue count on return', () => {
+    component.creditApplicationsForm.patchValue({
+      submittedFrom: new Date(2026, 0, 15),
+      submittedTo: new Date(2026, 0, 15),
+      clientTypeId: 3,
+      productId: 10,
+      minAmount: '9007199254740993.01',
+      maxAmount: '9007199254740993.02',
+      currencyCode: 'USD',
+      stateProvinceId: 7,
+      municipality: 'Austin',
+      clientId: 1,
+      pageSearch: 'Alex'
+    });
+    component.applyFilters();
+    const historyState = TestBed.inject(Location).getState();
+    const expectedFilters = {
+      submittedFrom: '2026-01-15',
+      submittedTo: '2026-01-15',
+      clientTypeId: 3,
+      productId: 10,
+      minAmount: '9007199254740993.01',
+      maxAmount: '9007199254740993.02',
+      currencyCode: 'USD',
+      stateProvinceId: 7,
+      municipality: 'Austin'
+    };
+    expect(historyState).toMatchObject({ requestFilters: expectedFilters });
+    expect((historyState as any).requestFilters).toEqual(expectedFilters);
+
+    TestBed.resetTestingModule();
+    createComponent(of(page), ['READ_LOAN'], 'requests', historyState);
+    expect(tasksService.getCreditApplications.mock.calls.filter(([params]) => params.limit > 1)).toEqual([
+      [{ ...expectedFilters, offset: 0, limit: 25, orderBy: 'submittedOnDate', sortOrder: 'DESC' }]
+    ]);
+    expect(tasksService.getCreditApplications).toHaveBeenLastCalledWith({ offset: 0, limit: 1 });
+    expect(component.creditApplicationsForm.get('submittedFrom').value).toEqual(new Date(2026, 0, 15));
+    expect(component.selectedApplicationIds.size).toBe(0);
   });
 
   it('selects and deselects rejectable rows only', () => {
