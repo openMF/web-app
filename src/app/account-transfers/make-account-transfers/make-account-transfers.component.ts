@@ -19,6 +19,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { AbstractControl, FormBuilder, FormGroup, ValidationErrors, Validators, FormsModule } from '@angular/forms';
 
 /** Custom Services */
@@ -113,6 +114,8 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
   id: any;
   /** Clients Data */
   clientsData: any;
+  /** Pending request for the destination options */
+  private optionsRequest?: Subscription;
   /** interbank transfer */
   interbank: boolean = false;
   /** Interbank transfer form flag */
@@ -284,12 +287,15 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
   /** Executes on change of various select options */
   changeEvent() {
     const formValue = this.refineObject({ ...this.beneficiaryForm.value });
-    this.accountTransfersService
+    // A late response would list the accounts of a previously selected client
+    this.optionsRequest?.unsubscribe();
+    this.optionsRequest = this.accountTransfersService
       .newAccountTranferResource(this.id, this.accountTypeId, formValue)
       .subscribe((response: any) => {
         this.accountTransferTemplateData = response;
         this.toClientTypeData = response.toClientOptions;
         this.setOptions();
+        this.cdr.markForCheck();
       });
   }
 
@@ -310,27 +316,42 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
     return dataObj;
   }
 
+  /** Clears destination fields that depend on a changed one */
+  private clearFields(...names: string[]) {
+    this.optionsRequest?.unsubscribe();
+    this.toAccountData = [];
+    names.forEach((name) => this.beneficiaryForm.controls[name].reset(''));
+  }
+
   /**
-   * Subscribes to Clients search filter:
+   * Subscribes to destination field changes and the Clients search filter
    */
   ngAfterViewInit() {
     if (!this.interbank && this.beneficiaryForm) {
-      this.beneficiaryForm.controls.toClientId.valueChanges
+      const { toOfficeId, toClientId, toAccountType } = this.beneficiaryForm.controls;
+      toOfficeId.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+        this.clientsData = [];
+        this.clearFields('toClientId');
+      });
+      toAccountType.valueChanges
         .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((value: any) => {
-          if (typeof value === 'string' && value.length >= 2) {
-            const searchedValue = value;
-            this.clientsService.getFilteredClients('displayName', 'ASC', true, value).subscribe((data: any) => {
-              if (this.beneficiaryForm.controls.toClientId.value !== searchedValue) {
-                return;
-              }
-              this.clientsData = data.pageItems;
-              this.cdr.markForCheck();
-            });
-          } else if (typeof value === 'number') {
-            this.changeEvent();
-          }
-        });
+        .subscribe(() => this.clearFields('toAccountId'));
+      toClientId.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value: any) => {
+        this.clearFields('toAccountType', 'toAccountId');
+        const officeId = toOfficeId.value;
+        // Without an office the search would cover every office
+        if (typeof value === 'string' && value.length >= 2 && officeId) {
+          this.clientsService.getFilteredClients('displayName', 'ASC', true, value, officeId).subscribe((data: any) => {
+            if (toClientId.value !== value || toOfficeId.value !== officeId) {
+              return;
+            }
+            this.clientsData = data.pageItems;
+            this.cdr.markForCheck();
+          });
+        } else if (value?.id) {
+          this.changeEvent();
+        }
+      });
     }
   }
 
