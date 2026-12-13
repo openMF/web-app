@@ -72,7 +72,7 @@ export class CheckerInboxAndTasksComponent {
             'APPROVE_LOAN',
             'APPROVE_LOAN_CHECKER'
           ] },
-        { path: 'requests', label: 'labels.inputs.Credit Applications', permissions: ['READ_LOAN'] },
+        { path: 'requests', label: 'labels.inputs.Requests', permissions: ['READ_LOAN'] },
         { path: 'pending-prospects', label: 'labels.inputs.Pending Prospects', permissions: ['READ_PROSPECT'] }
       ]
     },

@@ -264,7 +264,7 @@ for (const width of [
     await expect(page.locator('.visible-range')).toContainText('1–25 of 52');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     if (width <= 960) await page.locator('.queue-toggle').click();
-    await expect(page.locator('nav a[aria-current="page"]')).toContainText('Credit');
+    await expect(page.locator('nav a[aria-current="page"]')).toContainText('Requests');
     await page.screenshot({ path: info.outputPath(`after-${width}.png`), fullPage: true });
     if (width <= 960) await page.locator('.queue-toggle').click();
     await selectFirst(page);
@@ -283,9 +283,7 @@ for (const width of [
   });
 }
 
-test('filters by status, product, dates, currency-aware amounts and location using supported parameters', async ({
-  page
-}) => {
+test('combines all six Requests filters using supported parameters', async ({ page }) => {
   rows[8].stateProvinceId = 8;
   rows[9].municipality = 'Another town';
   rows[10].currencyCode = 'JPY';
@@ -303,6 +301,8 @@ test('filters by status, product, dates, currency-aware amounts and location usi
         ?.searchParams.get('status')
     )
     .toBe('300');
+  await page.getByRole('combobox', { name: 'Customer Type', exact: true }).click();
+  await page.getByRole('option', { name: 'Business', exact: true }).click();
   await page.locator('form').getByRole('button', { name: 'Submitted Date', exact: true }).click();
   await page.locator('input[formcontrolname="submittedFrom"]').fill('01 November 2026');
   await page.locator('input[formcontrolname="submittedTo"]').fill('22 November 2026');
@@ -331,6 +331,7 @@ test('filters by status, product, dates, currency-aware amounts and location usi
     )
     .toBe('10');
   const params = Object.fromEntries(reads.filter((u) => u.searchParams.get('limit') === '25').at(-1)!.searchParams);
+  expect(params.clientTypeId).toBe('3');
   expect(params).toMatchObject({
     status: '300',
     submittedFrom: '2026-11-01',
@@ -365,9 +366,13 @@ test('filters by status, product, dates, currency-aware amounts and location usi
         ?.searchParams.has('status')
     )
     .toBe(false);
+  await page.getByRole('combobox', { name: 'Product', exact: true }).click();
+  await page.getByRole('option', { name: 'Other Loan', exact: true }).click();
+  await expect(page.getByText('No credit applications found.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next page', exact: true })).toBeDisabled();
 });
 
-test('opens Credits from the mobile task panel, refreshes, and consults the selected loan', async ({ page }) => {
+test('opens Requests from the mobile task panel, refreshes, and consults the selected loan', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 950 });
   await page.goto('/#/checker-inbox-and-tasks/checker-inbox');
   await expect(page.locator('mifosx-checker-inbox')).toBeVisible();
@@ -375,19 +380,19 @@ test('opens Credits from the mobile task panel, refreshes, and consults the sele
   const toggle = page.locator('.queue-toggle');
   await toggle.focus();
   await toggle.press('Enter');
-  const creditLink = page.getByRole('navigation', { name: 'Pending Tasks' }).getByRole('link', {
-    name: 'Credit Applications'
-  });
-  await creditLink.focus();
-  await creditLink.press('Enter');
+  const requestsLink = page
+    .getByRole('navigation', { name: 'Pending Tasks' })
+    .getByRole('link', { name: /^Requests\b/ });
+  await requestsLink.focus();
+  await requestsLink.press('Enter');
   await expect(page).toHaveURL(/\/checker-inbox-and-tasks\/requests$/);
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 
   await page.reload();
   await expect(page.locator('tbody tr')).toHaveCount(25);
   await toggle.click();
-  await expect(creditLink).toHaveAttribute('aria-current', 'page');
-  await expect(creditLink.locator('.queue-count')).toHaveText('52');
+  await expect(requestsLink).toHaveAttribute('aria-current', 'page');
+  await expect(requestsLink.locator('.queue-count')).toHaveText('52');
   await toggle.click();
 
   const detailsRead = page.waitForRequest(
@@ -633,6 +638,9 @@ for (const role of [
       await expect(page.locator('tbody tr')).toHaveCount(25);
       if (role === 'READ_LOAN') {
         await expect(page.getByRole('checkbox', { name: 'Select application 000000001', exact: true })).toBeDisabled();
+        await page.getByRole('button', { name: 'Application actions', exact: true }).first().click();
+        await expect(page.getByRole('menuitem', { name: 'View', exact: true })).toBeVisible();
+        await expect(page.getByRole('menuitem', { name: 'Client Details' })).toHaveCount(0);
       } else {
         await selectFirst(page);
         if (role === 'APPROVE_LOAN')
@@ -907,6 +915,100 @@ test('legacy Credit links redirect to the canonical workspace while Mass Rejecti
   await expect(page.locator('.rejection-panel')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Advanced Search', exact: true })).toHaveCount(0);
   await expect(page.locator('tbody tr')).toHaveCount(10);
+});
+
+test('opens Requests from Pending Prospects and restores the filters after visiting Client Details', async ({
+  page
+}) => {
+  rows[0].clientTypeId = null;
+  const application = rows[1];
+  await page.route(/\/v2\/prospects\?/, (route) =>
+    route.fulfill({
+      json: {
+        totalFilteredRecords: 1,
+        pageItems: [
+          {
+            prospectId: 1,
+            displayName: application.clientName,
+            registrationStatus: 'IN_PROGRESS',
+            clientId: application.clientId
+          }
+        ]
+      }
+    })
+  );
+  await page.route(/\/v1\/loans\/2\?/, (route) =>
+    route.fulfill({
+      json: {
+        id: application.loanId,
+        accountNo: application.accountNo,
+        clientId: application.clientId,
+        clientName: application.clientName,
+        loanProductName: application.productName,
+        status: { ...pending, pendingApproval: true },
+        currency: { code: 'USD', decimalPlaces: 2 },
+        timeline: { submittedOnDate: [
+            2026,
+            11,
+            18
+          ] },
+        transactions: []
+      }
+    })
+  );
+  await page.route(/\/v1\/clients\/101(?:\?|$)/, (route) =>
+    route.fulfill({
+      json: {
+        id: 101,
+        accountNo: '000101',
+        displayName: application.clientName,
+        officeId: 1,
+        status: { id: 300, value: 'Active' }
+      }
+    })
+  );
+  await page.setViewportSize({ width: 390, height: 950 });
+  await page.goto('/#/checker-inbox-and-tasks/pending-prospects');
+  await expect(page.locator('mifosx-pending-prospects tbody')).toContainText(application.clientName);
+  expect(reads).toHaveLength(0);
+  const toggle = page.getByRole('button', { name: 'Pending Tasks', exact: true });
+  await toggle.press('Enter');
+  const requests = page.getByRole('navigation', { name: 'Pending Tasks' }).getByRole('link', { name: /^Requests\b/ });
+  await requests.press('Enter');
+  await expect(page).toHaveURL(/\/requests$/);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.visible-range')).toHaveText('1–25 of 52 applications');
+
+  await page.getByRole('combobox', { name: 'Customer Type', exact: true }).click();
+  await page.getByRole('option', { name: 'Business', exact: true }).click();
+  await expect(page.locator('.visible-range')).toHaveText('1–25 of 51 applications');
+  await page.getByRole('button', { name: application.accountNo, exact: true }).press('Enter');
+  await expect(page).toHaveURL(/\/loans\/2\/general$/);
+  await expect(page.locator('mifosx-loans-view')).toContainText(application.accountNo);
+  await page.goBack();
+  await expect(page.locator('.visible-range')).toHaveText('1–25 of 51 applications');
+  const row = page.locator('tbody tr').first();
+  await expect(row).toContainText(application.accountNo);
+  await row.getByRole('button', { name: 'Application actions', exact: true }).click();
+  const clientLink = page.getByRole('menuitem', { name: 'Client Details' });
+  await expect(clientLink).toHaveAttribute('href', '#/clients/101/general');
+  await clientLink.click();
+  await expect(page).toHaveURL(/\/clients\/101\/general$/);
+  await expect(page.getByRole('img', { name: application.clientName, exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/requests$/);
+  await expect(page.locator('.visible-range')).toHaveText('1–25 of 51 applications');
+  await page.reload();
+  await expect(page.locator('.visible-range')).toHaveText('1–25 of 51 applications');
+  await expect(page.getByRole('combobox', { name: 'Customer Type', exact: true })).toContainText('Business');
+  await toggle.click();
+  await expect(requests).toHaveAttribute('aria-current', 'page');
+  await expect(requests.locator('.queue-count')).toHaveText('52');
+  await toggle.click();
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await page.reload();
+  await expect(page.locator('.visible-range')).toHaveText('1–25 of 52 applications');
+  expect(writes).toHaveLength(0);
 });
 
 for (const operation of [

@@ -563,11 +563,16 @@
             >
               <i class="fa fa-ellipsis-h" aria-hidden="true"></i>
             </button>
-            <mat-menu #rowMenu="matMenu"
-              ><button mat-menu-item (click)="viewCreditApplication(application)">
+            <mat-menu #rowMenu="matMenu">
+              <button mat-menu-item (click)="viewCreditApplication(application)">
                 {{ 'labels.buttons.View' | translate }}
-              </button></mat-menu
-            >
+              </button>
+              @if (!loading && application.clientId && hasPermission('READ_CLIENT')) {
+                <a mat-menu-item [routerLink]="['/clients', application.clientId, 'general']">
+                  {{ 'labels.inputs.Client Details' | translate }}
+                </a>
+              }
+            </mat-menu>
           </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
