@@ -20,12 +20,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatTableDataSource } from '@angular/material/table';
 
 /** rxjs Imports */
-import { Subject, Subscription, from, of } from 'rxjs';
-import { debounceTime, mergeMap, map, switchMap, toArray } from 'rxjs/operators';
+import { Subject, Subscription } from 'rxjs';
+import { debounceTime, map } from 'rxjs/operators';
 
 /** Custom Services */
 import { environment } from '../../environments/environment';
-import { ClientsService } from './clients.service';
+import { ClientSearchStatus, ClientsService } from './clients.service';
 import { AccountNumberComponent } from '../shared/account-number/account-number.component';
 import { ExternalIdentifierComponent } from '../shared/external-identifier/external-identifier.component';
 import { LegalFormId } from './models/legal-form.enum';
@@ -33,22 +33,31 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { DateFormatPipe } from '../pipes/date-format.pipe';
 import { nameInitials } from 'app/core/utils/name-initials';
 import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
-import { addListingIds, validateListingPage } from 'app/core/utils/listing-page';
+import { validateListingPage } from 'app/core/utils/listing-page';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { isSearchTooShort, MIN_SEARCH_LENGTH, searchQuery } from 'app/core/utils/search-text';
 
 export const DEBOUNCE_MS = 500;
 
-/** Chunk size used to page through the full search result set when a status filter is active. */
-const FILTER_PAGE_SIZE = 1000;
-/** How many pages of the full result set are fetched concurrently. */
-const MAX_PARALLEL_REQUESTS = 6;
-
 type Severity = 'active' | 'pending' | 'closed' | 'rejected' | 'neutral';
 
 /** Status buckets offered by the list's status filter, aligned with the row severity classes. */
 export type StatusFilterKey = 'active' | 'pending' | 'closed' | 'rejected';
+
+const CLIENT_SEARCH_STATUSES: Record<StatusFilterKey, ClientSearchStatus[]> = {
+  active: ['ACTIVE'],
+  pending: [
+    'PENDING',
+    'TRANSFER_IN_PROGRESS',
+    'TRANSFER_ON_HOLD'
+  ],
+  closed: [
+    'CLOSED',
+    'WITHDRAWN'
+  ],
+  rejected: ['REJECTED']
+};
 
 @Component({
   selector: 'mifosx-clients',
@@ -192,8 +201,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
   /** Status buckets currently selected; empty means no status filter. */
   selectedStatuses: StatusFilterKey[] = [];
 
-  /** The complete text-search result is kept only while filtering within this workspace. */
-  private allRows: any[] | null = null;
   /**
    * The list display before the search text changed. A cancelled search shows it again.
    * Null when the list must load again, for example because a request was in progress.
@@ -276,7 +283,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
     }
     this.searchPending = false;
     this.displayBeforeSearch = null;
-    this.allRows = null;
     this.filterText = query;
     this.resetPaginator();
   }
@@ -304,7 +310,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
    * Called from the new list-header click handlers.
    */
   setSort(attribute: string) {
-    this.allRows = null;
     if (this.sortAttribute === attribute) {
       // Cycle: asc → desc → none
       if (this.sortDirection === 'asc') {
@@ -337,11 +342,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
     this.getClients();
   }
 
-  /**
-   * Updates the selected status buckets. Reuses the cached full result set when
-   * the search text and sort order are unchanged, otherwise refetches from the
-   * server.
-   */
   onStatusFilterChange(selected: StatusFilterKey[]) {
     if (
       selected.length === this.selectedStatuses.length &&
@@ -350,7 +350,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
       return;
     }
     this.selectedStatuses = selected;
-    if (selected.length === 0) this.allRows = null;
     this.currentPage = 0;
     this.getClients();
   }
@@ -363,7 +362,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
   }
 
   retryClients() {
-    this.allRows = null;
     this.getClients();
   }
 
@@ -385,11 +383,9 @@ export class ClientsComponent implements OnInit, OnDestroy {
     const scope = this.listingScope();
     if (scope !== this.scope) {
       this.scope = scope;
-      this.allRows = null;
       this.currentPage = 0;
     }
     if (this.waitsForQuery) {
-      this.allRows = null;
       this.loadError = false;
       this.isLoading = false;
       this.existsClientsToFilter = false;
@@ -400,10 +396,6 @@ export class ClientsComponent implements OnInit, OnDestroy {
       return;
     }
     this.loadError = false;
-    if (this.selectedStatuses.length > 0 && this.allRows !== null) {
-      this.applyStatusFilter();
-      return;
-    }
     this.isLoading = true;
     this.existsClientsToFilter = false;
     this.notExistsClientsToFilter = false;
@@ -411,8 +403,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
     this.dataSource.data = [];
     this.cdr.markForCheck();
 
-    const statusFiltered = this.selectedStatuses.length > 0;
-    const request = statusFiltered ? this.loadAllClients() : this.fetchClients(this.currentPage, this.pageSize);
+    const request = this.fetchClients(this.currentPage, this.pageSize);
     const subscription = new Subscription();
     this.clientsRequestSub = subscription;
     subscription.add(
@@ -422,10 +413,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
             this.getClients();
             return;
           }
-          if (statusFiltered) {
-            this.allRows = rows;
-            this.applyStatusFilter();
-          } else if (rows.length === 0 && this.currentPage > 0) {
+          if (rows.length === 0 && this.currentPage > 0) {
             this.currentPage = Math.max(0, Math.ceil(total / this.pageSize) - 1);
             this.getClients();
           } else {
@@ -441,47 +429,23 @@ export class ClientsComponent implements OnInit, OnDestroy {
     );
   }
 
-  private fetchClients(page: number, size: number, expectedTotal?: number) {
-    return this.clientService.searchByText(this.filterText, page, size, this.sortAttribute, this.sortDirection).pipe(
-      map((result: any) => ({
-        rows: validateListingPage(result?.content, result?.totalElements, page * size, size, expectedTotal),
-        total: result.totalElements as number
-      }))
-    );
-  }
-
-  /** Native text search has no status predicate. Collect larger, bounded pages for an exact filtered count. */
-  private loadAllClients() {
-    return this.fetchClients(0, FILTER_PAGE_SIZE).pipe(
-      switchMap(({ rows, total }) => {
-        const pageCount = Math.ceil(total / FILTER_PAGE_SIZE);
-        if (pageCount <= 1) return of({ rows, total });
-        const pages = Array.from({ length: pageCount - 1 }, (_, index) => index + 1);
-        return from(pages).pipe(
-          mergeMap(
-            (page) =>
-              this.fetchClients(page, FILTER_PAGE_SIZE, total).pipe(map((result) => ({ page, rows: result.rows }))),
-            MAX_PARALLEL_REQUESTS
-          ),
-          toArray(),
-          map((chunks) => {
-            const allRows = rows.concat(chunks.sort((a, b) => a.page - b.page).flatMap((chunk) => chunk.rows));
-            addListingIds(new Set(), allRows);
-            return { rows: allRows, total };
-          })
-        );
-      })
-    );
-  }
-
-  private applyStatusFilter() {
-    const filtered = this.allRows.filter((row) => {
-      const severity = this.severity(row);
-      return severity !== 'neutral' && this.selectedStatuses.includes(severity);
-    });
-    this.currentPage = Math.min(this.currentPage, Math.max(0, Math.ceil(filtered.length / this.pageSize) - 1));
-    const start = this.currentPage * this.pageSize;
-    this.showRows(filtered.slice(start, start + this.pageSize), filtered.length);
+  private fetchClients(page: number, size: number) {
+    const statuses = this.selectedStatuses.flatMap((bucket) => CLIENT_SEARCH_STATUSES[bucket]);
+    return this.clientService
+      .searchByText(this.filterText, page, size, this.sortAttribute, this.sortDirection, statuses)
+      .pipe(
+        map((result: any) => {
+          const total = result?.totalElements;
+          const rows = validateListingPage(result?.content, total, page * size, size);
+          if (
+            statuses.length &&
+            rows.some((row) => !this.selectedStatuses.includes(this.severity(row) as StatusFilterKey))
+          ) {
+            throw new Error('Client status filter was not applied');
+          }
+          return { rows, total: total as number };
+        })
+      );
   }
 
   private showRows(rows: any[], total: number) {

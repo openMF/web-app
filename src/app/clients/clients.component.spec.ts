@@ -78,7 +78,7 @@ describe('ClientsComponent — debounce search', () => {
     component.onSearchInput('amara');
     jest.advanceTimersByTime(DEBOUNCE_MS);
     expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
-    expect(clientsService.searchByText).toHaveBeenCalledWith('amara', 0, expect.any(Number), '', '');
+    expect(clientsService.searchByText).toHaveBeenCalledWith('amara', 0, expect.any(Number), '', '', []);
   });
 
   it('should reset the timer on rapid typing and fire only once', () => {
@@ -89,7 +89,7 @@ describe('ClientsComponent — debounce search', () => {
     component.onSearchInput('kwame');
     jest.advanceTimersByTime(DEBOUNCE_MS);
     expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
-    expect(clientsService.searchByText).toHaveBeenCalledWith('kwame', 0, expect.any(Number), '', '');
+    expect(clientsService.searchByText).toHaveBeenCalledWith('kwame', 0, expect.any(Number), '', '', []);
   });
 
   it('should ignore duplicate consecutive values', () => {
@@ -103,7 +103,7 @@ describe('ClientsComponent — debounce search', () => {
   it('should search immediately when Enter is pressed', () => {
     component.search('bob');
     expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
-    expect(clientsService.searchByText).toHaveBeenCalledWith('bob', 0, expect.any(Number), '', '');
+    expect(clientsService.searchByText).toHaveBeenCalledWith('bob', 0, expect.any(Number), '', '', []);
   });
 
   it('should not fire a second request when Enter is pressed while debounce is pending', () => {
@@ -145,7 +145,7 @@ describe('ClientsComponent — debounce search', () => {
     component.onSearchInput('مريم');
     jest.advanceTimersByTime(DEBOUNCE_MS);
     expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
-    expect(clientsService.searchByText).toHaveBeenCalledWith('مريم', 0, expect.any(Number), '', '');
+    expect(clientsService.searchByText).toHaveBeenCalledWith('مريم', 0, expect.any(Number), '', '', []);
   });
 
   const typeSearch = (value: string) => {
@@ -202,7 +202,7 @@ describe('ClientsComponent — debounce search', () => {
     typeSearch('amara');
 
     expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
-    expect(clientsService.searchByText).toHaveBeenCalledWith('amara', 0, expect.any(Number), '', '');
+    expect(clientsService.searchByText).toHaveBeenCalledWith('amara', 0, expect.any(Number), '', '', []);
     expect(component.isLoading).toBe(false);
   });
 
@@ -220,7 +220,7 @@ describe('ClientsComponent — debounce search', () => {
 
     component.search('abc');
     expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
-    expect(clientsService.searchByText).toHaveBeenCalledWith('abc', 0, expect.any(Number), '', '');
+    expect(clientsService.searchByText).toHaveBeenCalledWith('abc', 0, expect.any(Number), '', '', []);
   });
 
   it('goes back to the full list when the text gets shorter than 3 characters', () => {
@@ -261,7 +261,7 @@ describe('ClientsComponent — debounce search', () => {
 
     jest.advanceTimersByTime(DEBOUNCE_MS);
     expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
-    expect(clientsService.searchByText).toHaveBeenCalledWith('مريم', 0, expect.any(Number), '', '');
+    expect(clientsService.searchByText).toHaveBeenCalledWith('مريم', 0, expect.any(Number), '', '', []);
   });
 
   it('should not fire debounced search after component is destroyed', () => {
@@ -308,10 +308,14 @@ describe('ClientsComponent — status filter', () => {
 
   /** Mimics the server paginating a dataset for any (page, size) pair. */
   const paginating = (all: any[]) =>
-    jest.fn((_text: string, page: number, size: number) => {
+    jest.fn((_text: string, page: number, size: number, _sort = '', _direction = '', statuses: string[] = []) => {
+      const filtered = all.filter((row) => {
+        const key = row.status.code.split('.').slice(1).join('_').toUpperCase();
+        return statuses.length === 0 || statuses.includes(key);
+      });
       const start = page * size;
-      const content = all.slice(start, start + size);
-      return of({ content, totalElements: all.length, numberOfElements: content.length });
+      const content = filtered.slice(start, start + size);
+      return of({ content, totalElements: filtered.length, numberOfElements: content.length });
     });
 
   beforeEach(async () => {
@@ -378,13 +382,13 @@ describe('ClientsComponent — status filter', () => {
     expect(fixture.nativeElement.querySelector('.status-filter-clear')).toBeNull();
   });
 
-  it('fetches the complete result set and filters client-side when a single status is selected', () => {
+  it('fetches only the requested page and exact count when a single status is selected', () => {
     clientsService.searchByText.mockImplementation(paginating(ALL_ROWS));
 
     component.onStatusFilterChange(['active']);
 
     expect(clientsService.searchByText).toHaveBeenCalledTimes(1);
-    expect(clientsService.searchByText).toHaveBeenCalledWith('', 0, 1000, '', '');
+    expect(clientsService.searchByText).toHaveBeenCalledWith('', 0, 50, '', '', ['ACTIVE']);
 
     expect(component.totalRows).toBe(220);
     expect(component.dataSource.data).toHaveLength(50);
@@ -405,7 +409,7 @@ describe('ClientsComponent — status filter', () => {
     expect(component.dataSource.data).toHaveLength(50);
   });
 
-  it('keeps the filter consistent across pages without any server refetch', () => {
+  it('keeps the filter consistent while requesting exactly one server page at a time', () => {
     clientsService.searchByText.mockImplementation(paginating(ALL_ROWS));
 
     component.onStatusFilterChange(['active']);
@@ -415,18 +419,19 @@ describe('ClientsComponent — status filter', () => {
 
     component.goToPage(1);
     expect(component.currentPage).toBe(1);
-    expect(clientsService.searchByText).not.toHaveBeenCalled();
+    expect(clientsService.searchByText).toHaveBeenCalledWith('', 1, 50, '', '', ['ACTIVE']);
     expect(component.dataSource.data).toHaveLength(50);
     expect(component.dataSource.data[0].displayName).toBe('Client 51');
 
     // Last page holds the remainder (220 % 50 = 20).
     component.goToPage(4);
-    expect(clientsService.searchByText).not.toHaveBeenCalled();
+    expect(clientsService.searchByText).toHaveBeenNthCalledWith(2, '', 4, 50, '', '', ['ACTIVE']);
+    expect(clientsService.searchByText).toHaveBeenCalledTimes(2);
     expect(component.dataSource.data).toHaveLength(20);
     expect(component.dataSource.data[0].displayName).toBe('Client 201');
   });
 
-  it('re-paginates client-side on page size change while a filter is active', () => {
+  it('fetches a new bounded page when the page size changes while filtered', () => {
     clientsService.searchByText.mockImplementation(paginating(ALL_ROWS));
 
     component.onStatusFilterChange(['active']);
@@ -434,7 +439,7 @@ describe('ClientsComponent — status filter', () => {
 
     component.onPageSizeChange(25);
 
-    expect(clientsService.searchByText).not.toHaveBeenCalled();
+    expect(clientsService.searchByText).toHaveBeenCalledWith('', 0, 25, '', '', ['ACTIVE']);
     expect(component.pageSize).toBe(25);
     expect(component.dataSource.data).toHaveLength(25);
   });
@@ -445,7 +450,7 @@ describe('ClientsComponent — status filter', () => {
     component.filterText = 'amara';
     component.onStatusFilterChange(['active']);
 
-    expect(clientsService.searchByText).toHaveBeenCalledWith('amara', 0, 1000, '', '');
+    expect(clientsService.searchByText).toHaveBeenCalledWith('amara', 0, 50, '', '', ['ACTIVE']);
   });
 
   it('shows the empty state when no client matches the selected status', () => {
@@ -468,14 +473,15 @@ describe('ClientsComponent — status filter', () => {
     expect(fixture.nativeElement.querySelector('.empty-state').getAttribute('hidden')).toBeNull();
   });
 
-  it('withholds the total on a failed later page and retries the complete query', () => {
+  it('withholds the total after a failed later page and retries that page', () => {
     const records = Array.from({ length: 1266 }, (_, index) => statusRow(index + 1, 'clientStatusType.active'));
     const fetch = paginating(records);
-    clientsService.searchByText.mockImplementation((text, page, size) =>
-      page === 1 ? throwError(() => new Error('Failed page')) : fetch(text, page, size)
+    clientsService.searchByText.mockImplementation((text, page, size, sort, direction, statuses) =>
+      page === 1 ? throwError(() => new Error('Failed page')) : fetch(text, page, size, sort, direction, statuses)
     );
 
     component.onStatusFilterChange(['active']);
+    component.goToPage(1);
     expect(component.totalRows).toBe(0);
     expect(component.loadError).toBe(true);
     expect(component.notExistsClientsToFilter).toBe(false);
@@ -487,9 +493,10 @@ describe('ClientsComponent — status filter', () => {
     expect(component.loadError).toBe(false);
     expect(component.totalRows).toBe(1266);
     expect(component.dataSource.data).toHaveLength(50);
+    expect(clientsService.searchByText).toHaveBeenLastCalledWith('', 1, 50, '', '', ['ACTIVE']);
   });
 
-  it('reuses the complete full-set load when only the selected statuses change', () => {
+  it('requests one page for each distinct status selection and deduplicates identical selections', () => {
     clientsService.searchByText.mockImplementation(paginating(ALL_ROWS));
 
     component.onStatusFilterChange(['active']);
@@ -504,10 +511,16 @@ describe('ClientsComponent — status filter', () => {
     expect(component.totalRows).toBe(250);
     component.onStatusFilterChange(['pending']);
     expect(component.totalRows).toBe(30);
-    expect(clientsService.searchByText).not.toHaveBeenCalled();
+    component.onStatusFilterChange(['pending']);
+    expect(clientsService.searchByText).toHaveBeenCalledTimes(2);
+    expect(clientsService.searchByText).toHaveBeenLastCalledWith('', 0, 50, '', '', [
+      'PENDING',
+      'TRANSFER_IN_PROGRESS',
+      'TRANSFER_ON_HOLD'
+    ]);
   });
 
-  it('refetches the full set when the search text changes while a filter is active', () => {
+  it('fetches one filtered page when the search text changes while a filter is active', () => {
     clientsService.searchByText.mockImplementation(paginating(ALL_ROWS));
 
     component.onStatusFilterChange(['active']);
@@ -517,11 +530,11 @@ describe('ClientsComponent — status filter', () => {
 
     component.search('amara');
 
-    expect(clientsService.searchByText).toHaveBeenCalledWith('amara', 0, 1000, '', '');
+    expect(clientsService.searchByText).toHaveBeenCalledWith('amara', 0, 50, '', '', ['ACTIVE']);
     expect(component.totalRows).toBe(220);
   });
 
-  it('refetches the full set when the sort changes while a filter is active', () => {
+  it('fetches one filtered page when the sort changes while a filter is active', () => {
     clientsService.searchByText.mockImplementation(paginating(ALL_ROWS));
 
     component.onStatusFilterChange(['active']);
@@ -531,14 +544,19 @@ describe('ClientsComponent — status filter', () => {
 
     component.setSort('displayName');
 
-    expect(clientsService.searchByText).toHaveBeenCalledWith('', 0, 1000, 'displayName', 'asc');
+    expect(clientsService.searchByText).toHaveBeenCalledWith('', 0, 50, 'displayName', 'asc', ['ACTIVE']);
     expect(component.totalRows).toBe(220);
   });
 
-  it('rejects duplicates across status-filter pages even when their lengths agree with the count', () => {
-    const rows = Array.from({ length: 1000 }, (_, index) => statusRow(index + 1, 'clientStatusType.active'));
-    clientsService.searchByText.mockImplementation((_text, page) =>
-      of({ content: page === 0 ? rows : rows.slice(0, 1), totalElements: 1001 })
+  it('rejects duplicates inside a status-filtered page even when its length agrees with the count', () => {
+    const row = statusRow(1, 'clientStatusType.active');
+    clientsService.searchByText.mockReturnValue(
+      of(
+        pageOf([
+          row,
+          row
+        ])
+      )
     );
 
     component.onStatusFilterChange(['active']);
@@ -546,7 +564,7 @@ describe('ClientsComponent — status filter', () => {
     expect(component.existsClientsToFilter).toBe(false);
   });
 
-  it('invalidates a complete status result when the tenant changes', () => {
+  it('requests a fresh filtered page when the tenant changes', () => {
     clientsService.searchByText.mockImplementation(paginating(ALL_ROWS));
     component.onStatusFilterChange(['active']);
     clientsService.searchByText.mockClear();
@@ -568,7 +586,7 @@ describe('ClientsComponent — status filter', () => {
     component.clearStatusFilter();
 
     expect(component.selectedStatuses).toEqual([]);
-    expect(clientsService.searchByText).toHaveBeenCalledWith('', 0, 50, '', '');
+    expect(clientsService.searchByText).toHaveBeenCalledWith('', 0, 50, '', '', []);
     expect(component.totalRows).toBe(ALL_ROWS.length);
     expect(component.dataSource.data).toHaveLength(50);
   });
@@ -589,13 +607,15 @@ describe('ClientsComponent — status filter', () => {
 
   it('unsubscribes an in-flight page request when the status filter is applied', () => {
     let pending: Subject<any> | null = null;
-    clientsService.searchByText.mockImplementation((text: string, page: number, size: number) => {
-      if (size === 1000) {
-        return of(pageOf(ACTIVE_ROWS));
+    clientsService.searchByText.mockImplementation(
+      (text: string, page: number, size: number, _sort, _direction, statuses) => {
+        if (statuses.length > 0) {
+          return of({ content: ACTIVE_ROWS.slice(0, size), totalElements: ACTIVE_ROWS.length });
+        }
+        pending = new Subject<any>();
+        return pending;
       }
-      pending = new Subject<any>();
-      return pending;
-    });
+    );
 
     component.search('alpha');
     expect(pending).not.toBeNull();
@@ -606,10 +626,10 @@ describe('ClientsComponent — status filter', () => {
     expect(pending!.observers.length).toBe(0);
   });
 
-  it('unsubscribes an in-flight full-set fetch when a new search starts', () => {
+  it('unsubscribes an in-flight status-filtered page when a new search starts', () => {
     const inFlight: Subject<any>[] = [];
     clientsService.searchByText.mockImplementation((text: string, page: number, size: number) => {
-      if (size === 1000 && page === 0) {
+      if (text === '' && page === 0 && size === 50) {
         const fullFetch = new Subject<any>();
         inFlight.push(fullFetch);
         return fullFetch;

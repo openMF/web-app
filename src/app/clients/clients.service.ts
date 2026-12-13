@@ -32,6 +32,9 @@ export interface ClientIdentifierPayload {
 /**
  * Clients service.
  */
+export type ClientSearchStatus =
+  'PENDING' | 'ACTIVE' | 'TRANSFER_IN_PROGRESS' | 'TRANSFER_ON_HOLD' | 'CLOSED' | 'REJECTED' | 'WITHDRAWN';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -482,27 +485,28 @@ export class ClientsService {
     return this.http.get(`/clients/${clientId}/collaterals/template`);
   }
 
-  searchByText(text: string, page: number, pageSize: number, sortAttribute: string = '', sortDirection: string = '') {
-    let request: any = {
-      request: {
-        text
-      },
+  searchByText(
+    text: string,
+    page: number,
+    pageSize: number,
+    sortAttribute: string = '',
+    sortDirection: string = '',
+    status: ClientSearchStatus[] = []
+  ) {
+    const request = {
+      request: { text, ...(status.length ? { status } : {}) },
       page,
-      size: pageSize
+      size: pageSize,
+      ...(sortAttribute && sortDirection
+        ? {
+            sorts: [
+              { direction: sortDirection, property: sortAttribute },
+              ...(sortAttribute === 'id' ? [] : [{ direction: 'asc', property: 'id' }])
+            ]
+          }
+        : {})
     };
-    if (sortAttribute !== '' && sortDirection !== '') {
-      request = {
-        ...request,
-        sorts: [
-          {
-            direction: sortDirection,
-            property: sortAttribute
-          },
-          ...(sortAttribute === 'id' ? [] : [{ direction: 'asc', property: 'id' }])
-        ]
-      };
-    }
-    return this.http.post(`/v2/clients/search`, request);
+    return this.http.post('/v2/clients/search', request);
   }
 
   /**
