@@ -152,6 +152,7 @@
               <input
                 matInput
                 formControlName="toClientId"
+                [readonly]="!beneficiaryForm.controls['toOfficeId'].value"
                 [matAutocomplete]="clientsAutocomplete"
                 placeholder="{{ 'labels.text.SelectOrTypeClientName' | translate }}"
                 [title]="'labels.inputs.Client Name' | translate"
