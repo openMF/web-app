@@ -87,8 +87,6 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
   recurringDepositsAccountData: any;
   /** Button Configuration */
   buttonConfig: RecurringDepositsButtonsConfiguration;
-  /** Charges Data */
-  charges: any;
   /** Savings Data Tables */
   savingsDatatables: any;
   /** Is Prematured Allowed */
@@ -105,7 +103,6 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
   constructor() {
     this.route.data.subscribe((data: { recurringDepositsAccountData: any; savingsDatatables: any }) => {
       this.recurringDepositsAccountData = data.recurringDepositsAccountData;
-      this.charges = this.recurringDepositsAccountData.charges;
       this.savingsDatatables = data.savingsDatatables;
       this.currency = this.recurringDepositsAccountData.currency;
       this.isprematureAllowed = data.recurringDepositsAccountData.maturityDate != null;
@@ -138,32 +135,11 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
       });
     }
 
-    if (this.recurringDepositsAccountData.charges && this.recurringDepositsAccountData.status.value === 'Matured') {
-      this.charges.forEach((element: any) => {
-        if (element.name === 'Annual fee - INR') {
-          this.buttonConfig.addOption({
-            name: 'Apply Annual Fees',
-            taskPermissionName: 'APPLYANNUALFEE_SAVINGSACCOUNT'
-          });
-        }
-      });
-    }
-
     if (this.recurringDepositsAccountData.clientId && this.recurringDepositsAccountData.status.value === 'Active') {
       if (this.recurringDepositsAccountData.allowWithdrawal === true) {
         this.buttonConfig.addOption({
           name: 'Withdrawal',
           taskPermissionName: 'WITHDRAW_RECURRINGDEPOSITACCOUNT'
-        });
-      }
-      if (this.recurringDepositsAccountData.charges) {
-        this.charges.forEach((element: any) => {
-          if (element.name === 'Annual fee - INR') {
-            this.buttonConfig.addOption({
-              name: 'Apply Annual Fees',
-              taskPermissionName: 'APPLYANNUALFEE_SAVINGSACCOUNT'
-            });
-          }
         });
       }
 

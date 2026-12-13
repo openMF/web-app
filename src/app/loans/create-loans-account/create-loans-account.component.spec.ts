@@ -7,6 +7,7 @@
  */
 
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { LoansService } from '../loans.service';
@@ -14,6 +15,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { ClientsService } from 'app/clients/clients.service';
 import { Dates } from 'app/core/utils/dates';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
+import { loanProduct } from '../credit-origination/credit-quotation.fixtures';
 import { CreateLoansAccountComponent } from './create-loans-account.component';
 
 // The stepper pulls in the schedule tab, whose PDF export imports these ES-module-only packages.
@@ -62,6 +64,7 @@ describe('CreateLoansAccountComponent — Working Capital override gating', () =
     await TestBed.configureTestingModule({
       imports: [CreateLoansAccountComponent],
       providers: [
+        provideHttpClient(),
         { provide: ActivatedRoute, useValue: { data: of({}), snapshot: { params: {}, queryParamMap: new Map() } } },
         { provide: Router, useValue: { navigate: jest.fn() } },
         {
@@ -73,7 +76,6 @@ describe('CreateLoansAccountComponent — Working Capital override gating', () =
             productType: { value: 'working-capital' }
           }
         },
-        { provide: LoansService, useValue: { createLoansAccount } },
         { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' } },
         { provide: ClientsService, useValue: {} },
         { provide: Dates, useValue: { formatDate: (value: string) => value } }
@@ -82,6 +84,7 @@ describe('CreateLoansAccountComponent — Working Capital override gating', () =
       .overrideComponent(CreateLoansAccountComponent, { set: { template: '', imports: [] } })
       .compileComponents();
 
+    jest.spyOn(TestBed.inject(LoansService), 'createLoansAccount').mockImplementation(createLoansAccount);
     component = TestBed.createComponent(CreateLoansAccountComponent).componentInstance;
     component.loansAccountDetailsStep = {
       loansAccountDetails: {
@@ -90,7 +93,10 @@ describe('CreateLoansAccountComponent — Working Capital override gating', () =
         expectedDisbursementDate: '01 January 2026'
       }
     } as any;
-    component.loansAccountTermsStep = { loansAccountTerms: { ...RAW_TERMS } } as any;
+    component.loansAccountTermsStep = {
+      loansAccountTerms: { ...RAW_TERMS },
+      disbursementData: { disbursementData: [] }
+    } as any;
     component.loansAccountProductTemplate = { client: { id: 3 } };
   });
 
@@ -141,6 +147,33 @@ describe('CreateLoansAccountComponent — Working Capital override gating', () =
     });
   });
 
+  it('keeps every native submission entry point unavailable for policy-backed quotations', () => {
+    component.credit.mode.set('credit');
+    component.submit();
+    component.submitLoanProduct();
+    component.submitWorkingCapitalProduct();
+    expect(createLoansAccount).not.toHaveBeenCalled();
+  });
+
+  it('submits a group-only application to the native loans endpoint with its group ID', () => {
+    Object.assign(TestBed.inject(LoanProductService), {
+      isLoanProduct: true,
+      isWorkingCapital: false,
+      loanAccountPath: 'loans',
+      productType: { value: 'loan' }
+    });
+    component.loansAccountTemplate = { group: { id: 5 } };
+    component.selectOriginationProduct(loanProduct);
+    component.submit();
+
+    expect(createLoansAccount).toHaveBeenCalledWith(
+      'loans',
+      expect.objectContaining({ groupId: 5, loanType: 'group' }),
+      expect.any(String)
+    );
+    expect(createLoansAccount.mock.calls[0][1]).not.toHaveProperty('clientId');
+  });
+
   it('forwards nulls from cleared terms (getter already normalised empties to null)', () => {
     component.loansAccountTermsStep = {
       loansAccountTerms: {
@@ -162,5 +195,77 @@ describe('CreateLoansAccountComponent — Working Capital override gating', () =
     expect(payload.breachId).toBeNull();
     expect(payload.breachGraceDays).toBeNull();
     expect(payload.nearBreachId).toBeNull();
+  });
+});
+
+describe('CreateLoansAccountComponent — unsaved changes', () => {
+  let component: CreateLoansAccountComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [CreateLoansAccountComponent],
+      providers: [
+        provideHttpClient(),
+        { provide: ActivatedRoute, useValue: { data: of({}), snapshot: { params: {}, queryParamMap: new Map() } } },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: LoanProductService, useValue: { isLoanProduct: true, isWorkingCapital: false } },
+        { provide: LoansService, useValue: {} },
+        { provide: SettingsService, useValue: {} },
+        { provide: ClientsService, useValue: {} },
+        { provide: Dates, useValue: {} }
+      ]
+    })
+      .overrideComponent(CreateLoansAccountComponent, { set: { template: '', imports: [] } })
+      .compileComponents();
+
+    component = TestBed.createComponent(CreateLoansAccountComponent).componentInstance;
+    component.loansAccountDetailsStep = { loansAccountDetailsForm: { dirty: false } } as any;
+    component.loansAccountTermsStep = { loansAccountTermsForm: { dirty: false }, pristine: true } as any;
+    component.loansAccountChargesStep = { pristine: true } as any;
+    component.loanDatatables = [{ datatableForm: { dirty: false } }] as any;
+  });
+
+  it('has nothing to lose when the user has not touched the application', () => {
+    expect(component.hasUnsavedChanges()).toBe(false);
+  });
+
+  it('has nothing to lose before the steps are rendered', () => {
+    component.loansAccountDetailsStep = undefined;
+    component.loansAccountTermsStep = undefined;
+    component.loansAccountChargesStep = undefined;
+    component.loanDatatables = undefined;
+    expect(component.hasUnsavedChanges()).toBe(false);
+  });
+
+  it.each([
+    [
+      'the details step',
+      (c: CreateLoansAccountComponent) => ((c.loansAccountDetailsForm as any).dirty = true)
+    ],
+    [
+      'the terms step',
+      (c: CreateLoansAccountComponent) => ((c.loansAccountTermsForm as any).dirty = true)
+    ],
+    [
+      'collateral or tranches on the terms step',
+      (c: CreateLoansAccountComponent) => (c.loansAccountTermsStep.pristine = false)
+    ],
+    [
+      'the charges step',
+      (c: CreateLoansAccountComponent) => (c.loansAccountChargesStep.pristine = false)
+    ],
+    [
+      'a datatable step',
+      (c: CreateLoansAccountComponent) => ((c.loanDatatables as any)[0].datatableForm.dirty = true)
+    ]
+  ])('reports unsaved changes made on %s', (_step, edit) => {
+    edit(component);
+    expect(component.hasUnsavedChanges()).toBe(true);
+  });
+
+  it('lets the page go once the application has been submitted', () => {
+    (component.loansAccountDetailsForm as any).dirty = true;
+    component.isSubmitting = true;
+    expect(component.hasUnsavedChanges()).toBe(false);
   });
 });

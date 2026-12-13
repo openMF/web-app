@@ -38,6 +38,7 @@ import { MatCheckbox } from '@angular/material/checkbox';
 import { MatIconButton, MatButton } from '@angular/material/button';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Create Group component.
@@ -57,6 +58,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateGroupComponent implements OnInit, AfterViewInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(UntypedFormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -331,6 +333,9 @@ export class CreateGroupComponent implements OnInit, AfterViewInit {
     this.isSubmitting = true;
     this.groupService.createGroup(data).subscribe({
       next: (response: any) => {
+        if (this.pendingApproval.handle(response, ['/groups'])) {
+          return;
+        }
         this.router.navigate([
           '../groups',
           response.resourceId,

@@ -35,6 +35,7 @@ import { AsyncPipe } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatAutocompleteTrigger, MatAutocomplete, MatOption } from '@angular/material/autocomplete';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * View provisioning entry component.
@@ -66,6 +67,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ViewProvisioningEntryComponent implements OnInit, AfterViewInit {
+  private pendingApproval = inject(PendingApprovalService);
   private accountingService = inject(AccountingService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -306,6 +308,9 @@ export class ViewProvisioningEntryComponent implements OnInit, AfterViewInit {
    */
   createProvisioningJournalEntries() {
     this.accountingService.createProvisioningJournalEntries(this.provisioningEntryId).subscribe((response: any) => {
+      if (this.pendingApproval.handle(response)) {
+        return;
+      }
       this.router.navigate(
         [
           '../../journal-entries/view',

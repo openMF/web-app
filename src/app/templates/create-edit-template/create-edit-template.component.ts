@@ -37,6 +37,7 @@ import {
   MatExpansionPanelTitle
 } from '@angular/material/expansion';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** A template type offered by the backend for the Type select. */
 interface TemplateTypeOption {
@@ -69,6 +70,7 @@ interface TemplateTypeOption {
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateEditComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -361,6 +363,9 @@ export class CreateEditComponent implements OnInit {
     };
     if (this.mode === 'create') {
       this.templateService.createTemplate(template).subscribe((response: any) => {
+        if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+          return;
+        }
         this.router.navigate(
           [
             '../',

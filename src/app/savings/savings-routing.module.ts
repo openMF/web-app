@@ -19,6 +19,7 @@ import { ChargesTabComponent } from './savings-account-view/charges-tab/charges-
 import { StandingInstructionsTabComponent } from './savings-account-view/standing-instructions-tab/standing-instructions-tab.component';
 import { DatatableTabsComponent } from './savings-account-view/datatable-tabs/datatable-tabs.component';
 import { CreateSavingsAccountComponent } from './create-savings-account/create-savings-account.component';
+import { unsavedChangesGuard } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 import { EditSavingsAccountComponent } from './edit-savings-account/edit-savings-account.component';
 import { ViewTransactionComponent } from './savings-account-view/transactions/view-transaction/view-transaction.component';
 import { ViewChargeComponent } from './savings-account-view/view-charge/view-charge.component';
@@ -68,6 +69,7 @@ export const routes: Routes = [
         path: 'create',
         data: { title: 'Create Savings Account', breadcrumb: 'Create Savings Account' },
         component: CreateSavingsAccountComponent,
+        canDeactivate: [unsavedChangesGuard],
         resolve: {
           savingsAccountTemplate: SavingsAccountTemplateResolver
         }

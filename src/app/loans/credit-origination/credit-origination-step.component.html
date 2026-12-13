@@ -1,0 +1,626 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="credit-step" [attr.aria-busy]="calculating">
+  @if (calculating) {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'creditOriginationWizard.calculating' | translate" />
+    <p role="status">{{ 'creditOriginationWizard.calculating' | translate }}</p>
+  }
+
+  @if (failure; as problem) {
+    <div class="notice error" role="alert">
+      <strong>{{ 'creditOriginationWizard.failure.' + problem.kind | translate }}</strong>
+      @for (issue of problem.details; track $index) {
+        <p>{{ issue.message }}</p>
+      }
+    </div>
+  }
+
+  @if (state.mode() === 'credit' && state.context(); as context) {
+    @let policy = context.version.policy;
+    @let currency = context.version.nativeContext.product;
+    @let financing = state.financing();
+    @let schedule = state.schedule();
+    @let cost = state.cost();
+    @let terms = state.termsForm.controls;
+    @switch (stage()) {
+      @case ('details') {
+        <dl class="metrics">
+          <div>
+            <dt>{{ 'labels.inputs.Client' | translate }}</dt>
+            <dd>{{ customerName() || ('AccountManagement.NotEstablished' | translate) }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'creditOriginationWizard.customerType' | translate }}</dt>
+            <dd>
+              @if (context.customerType) {
+                {{ 'creditProductPolicy.options.CustomerType.' + context.customerType | translate }}
+              } @else {
+                {{ 'AccountManagement.NotEstablished' | translate }}
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'creditProductPolicy.fields.applicability' | translate }}</dt>
+            <dd>
+              @for (line of policy.applicability; track line; let last = $last) {
+                {{ 'creditProductPolicy.options.CreditLine.' + line | translate }}{{ last ? '' : ' · ' }}
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'creditProductPolicy.fields.currencyCode' | translate }}</dt>
+            <dd>{{ policy.currencyCode }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'creditProductPolicy.summary.effectiveVersion' | translate }}</dt>
+            <dd>{{ context.version.version }} · {{ context.version.effectiveFrom | dateFormat }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'creditProductPolicy.history.businessDate' | translate }}</dt>
+            <dd>{{ state.businessDate() | dateFormat }}</dd>
+          </div>
+        </dl>
+
+        @if (!state.eligible()) {
+          <p class="notice error" role="alert">
+            {{
+              (context.customerFailure?.kind === 'permission'
+                ? 'creditOriginationWizard.failure.permission'
+                : 'creditOriginationWizard.ineligible'
+              ) | translate
+            }}
+          </p>
+        } @else if (!state.inputReady) {
+          <p class="notice error" role="alert">{{ 'creditOriginationWizard.productBlocked' | translate }}</p>
+        }
+
+        @if (state.inputReady) {
+          <form [formGroup]="state.financingForm" class="fields" (submit)="$event.preventDefault()">
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>{{ 'creditOriginationWizard.amounts.quotationAmount' | translate }}</mat-label>
+              <input matInput formControlName="quotationAmount" inputmode="decimal" required />
+              <span matTextSuffix>{{ policy.currencyCode }}</span>
+            </mat-form-field>
+
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>{{ 'creditProductPolicy.fields.downPayment' | translate }}</mat-label>
+              <mat-select formControlName="downPaymentMode">
+                @for (mode of state.downPaymentModes; track mode) {
+                  <mat-option [value]="mode">{{
+                    (mode === 'POLICY_DEFAULT' || mode === 'PERCENTAGE_AND_AMOUNT'
+                      ? 'creditOriginationWizard.' + mode
+                      : 'creditProductPolicy.options.DownPaymentInputMode.' + mode
+                    ) | translate
+                  }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            @if (downPaymentMode === 'PERCENTAGE' || downPaymentMode === 'PERCENTAGE_AND_AMOUNT') {
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'creditOriginationWizard.downPaymentPercentage' | translate }}</mat-label>
+                <input matInput formControlName="downPaymentPercentage" inputmode="decimal" />
+                <span matTextSuffix>%</span>
+                <mat-hint
+                  >{{ limits.minimumPercentage | creditMoney }}–{{ limits.maximumPercentage | creditMoney }}%</mat-hint
+                >
+              </mat-form-field>
+            }
+            @if (downPaymentMode === 'AMOUNT' || downPaymentMode === 'PERCENTAGE_AND_AMOUNT') {
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'creditOriginationWizard.amounts.downPaymentAmount' | translate }}</mat-label>
+                <input matInput formControlName="downPaymentAmount" inputmode="decimal" />
+                <span matTextSuffix>{{ policy.currencyCode }}</span>
+              </mat-form-field>
+            }
+            @if (policy.renewal.allowed) {
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'creditOriginationWizard.creditToRenew' | translate }}</mat-label>
+                <mat-select formControlName="renewalLoanId">
+                  <mat-option [value]="null">{{ 'creditProductPolicy.summary.none' | translate }}</mat-option>
+                  @for (loan of state.renewalLoans(); track loan.id) {
+                    <mat-option [value]="loan.id">{{ loan.accountNo }} · {{ loan.productName }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            }
+            @if (state.collateralRequired()) {
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'creditOriginationWizard.collateralAccounts' | translate }}</mat-label>
+                <mat-select formControlName="collateralSavingsAccountIds" multiple>
+                  @for (account of state.collateralAccounts(); track account.id) {
+                    <mat-option [value]="account.id">{{ account.accountNo }} · {{ account.productName }}</mat-option>
+                  }
+                </mat-select>
+                @if (!state.collateralAccounts().length) {
+                  <mat-hint>{{ 'creditOriginationWizard.noCollateral' | translate }}</mat-hint>
+                }
+              </mat-form-field>
+            }
+          </form>
+          @if (context.accountFailure; as problem) {
+            <p class="notice error" role="alert">{{ 'creditOriginationWizard.failure.' + problem.kind | translate }}</p>
+          }
+          @if (state.financingForm.dirty && !state.financingRequest()) {
+            <p class="notice error" role="alert">{{ 'creditOriginationWizard.invalidFinancing' | translate }}</p>
+          }
+          @if (policy.bonuses.length) {
+            <p class="notice" role="status">{{ 'creditOriginationWizard.adjustmentsUnavailable' | translate }}</p>
+          }
+        }
+
+        @if (financing) {
+          <mat-card appearance="outlined">
+            <mat-card-content>
+              <h3>{{ 'creditOriginationWizard.financingPreview' | translate }}</h3>
+              <ng-container *ngTemplateOutlet="amounts; context: { $implicit: financing, fields: financingFields }" />
+              <dl class="metrics">
+                <div>
+                  <dt>{{ 'creditOriginationWizard.downPaymentPercentage' | translate }}</dt>
+                  <dd>
+                    {{ financing.amounts.downPaymentPercentage | creditMoney
+                    }}{{ financing.amounts.downPaymentPercentage !== null ? '%' : '' }}
+                  </dd>
+                </div>
+                @for (account of financing.collateral; track account.savingsAccountId) {
+                  <div>
+                    <dt>{{ 'creditOriginationWizard.tcgBalance' | translate }} · {{ account.savingsAccountId }}</dt>
+                    <dd>
+                      {{ account.availableBalance | creditMoney: financing.currencyCode : financing.currencyDigits }}
+                    </dd>
+                  </div>
+                }
+              </dl>
+              @if (financing.reconciliation.length) {
+                <details>
+                  <summary>{{ 'creditOriginationWizard.reconciliation' | translate }}</summary>
+                  <ol>
+                    @for (line of financing.reconciliation; track $index) {
+                      <li>
+                        {{ 'creditOriginationWizard.operations.' + line.step.split(':')[0] | translate }}
+                        @if (line.step.includes(':')) {
+                          · {{ line.step.split(':')[1] }}
+                        }
+                        {{ line.operation }}
+                        {{ line.amount | creditMoney: financing.currencyCode : financing.currencyDigits }}
+                        <strong>
+                          → {{ line.result | creditMoney: financing.currencyCode : financing.currencyDigits }}</strong
+                        >
+                      </li>
+                    }
+                  </ol>
+                </details>
+              }
+            </mat-card-content>
+          </mat-card>
+        }
+      }
+      @case ('conditions') {
+        <form [formGroup]="state.termsForm" (submit)="$event.preventDefault()">
+          @if (policy.accountOverrides.amortizationTypeSelectable) {
+            <mat-radio-group
+              class="amortization-options"
+              formControlName="amortizationType"
+              [attr.aria-label]="'creditOriginationWizard.amortizationType' | translate"
+            >
+              @for (type of policy.supportedAmortizationTypes; track type) {
+                <div class="amortization-option" [class.selected]="terms.amortizationType.value === type">
+                  <mat-radio-button color="primary" [value]="type">
+                    {{ 'creditProductPolicy.options.AmortizationType.' + type | translate }}
+                  </mat-radio-button>
+                  <p>{{ 'creditOriginationWizard.explain.' + type | translate }}</p>
+                </div>
+              }
+            </mat-radio-group>
+          } @else {
+            <p>
+              <strong>{{
+                'creditProductPolicy.options.AmortizationType.' + terms.amortizationType.value | translate
+              }}</strong>
+            </p>
+            <p>{{ 'creditOriginationWizard.explain.' + terms.amortizationType.value | translate }}</p>
+          }
+          <div class="fields">
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>{{ 'creditProductPolicy.fields.defaultAnnualRate' | translate }}</mat-label>
+              <input
+                matInput
+                formControlName="annualInterestRate"
+                inputmode="decimal"
+                [readonly]="!policy.accountOverrides.interestRateOverridable"
+                required
+              />
+              <span matTextSuffix>%</span>
+              <mat-hint
+                >{{ policy.interestRate.minimumAnnualRate | creditMoney }}–{{
+                  policy.interestRate.maximumAnnualRate | creditMoney
+                }}%</mat-hint
+              >
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>{{ 'creditProductPolicy.fields.defaultNumberOfRepayments' | translate }}</mat-label>
+              <input
+                matInput
+                formControlName="numberOfRepayments"
+                type="number"
+                [min]="policy.term.minimumNumberOfRepayments"
+                [max]="policy.term.maximumNumberOfRepayments"
+                [readonly]="!policy.accountOverrides.numberOfRepaymentsOverridable"
+                required
+              />
+              <mat-hint
+                >{{ policy.term.minimumNumberOfRepayments }}–{{ policy.term.maximumNumberOfRepayments }}</mat-hint
+              >
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>{{ 'creditProductPolicy.fields.repaymentEvery' | translate }}</mat-label>
+              <input matInput readonly [value]="policy.term.repaymentEvery" />
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>{{ 'creditProductPolicy.fields.repaymentFrequency' | translate }}</mat-label>
+              <input
+                matInput
+                readonly
+                [value]="'creditProductPolicy.options.RepaymentFrequency.' + policy.term.repaymentFrequency | translate"
+              />
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>{{ 'creditProductPolicy.fields.principalGracePeriods' | translate }}</mat-label>
+              <input
+                matInput
+                formControlName="principalGracePeriods"
+                type="number"
+                min="0"
+                [max]="state.graceFor(terms.amortizationType.value)?.maximumPrincipalGracePeriods"
+                [readonly]="!policy.accountOverrides.principalGraceOverridable"
+                required
+              />
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>{{ 'labels.inputs.Expected disbursement on' | translate }}</mat-label>
+              <input matInput formControlName="expectedDisbursementDate" [matDatepicker]="disbursement" />
+              <mat-datepicker-toggle matSuffix [for]="disbursement" />
+              <mat-datepicker #disbursement />
+              <mat-hint>{{ schedule?.terms.expectedDisbursementDate || state.businessDate() | dateFormat }}</mat-hint>
+              <mat-error>{{ 'creditOriginationWizard.invalidConditions' | translate }}</mat-error>
+            </mat-form-field>
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>{{ 'labels.inputs.First repayment on' | translate }}</mat-label>
+              <input matInput formControlName="firstRepaymentDate" [matDatepicker]="repayment" />
+              <mat-datepicker-toggle matSuffix [for]="repayment" />
+              <mat-datepicker #repayment />
+              <mat-hint>{{
+                (schedule?.terms.firstRepaymentDate | dateFormat) ||
+                  ('creditOriginationWizard.POLICY_DEFAULT' | translate)
+              }}</mat-hint>
+              <mat-error>{{ 'creditOriginationWizard.invalidConditions' | translate }}</mat-error>
+            </mat-form-field>
+          </div>
+        </form>
+        <dl class="metrics">
+          <div>
+            <dt>{{ 'creditProductPolicy.fields.graceMode' | translate }}</dt>
+            <dd>{{ 'creditProductPolicy.options.GraceMode.' + state.graceMode | translate }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'creditProductPolicy.fields.deferredInterestTreatment' | translate }}</dt>
+            <dd>
+              {{ 'creditProductPolicy.options.DeferredInterestTreatment.' + state.deferredTreatment | translate }}
+            </dd>
+          </div>
+        </dl>
+        <p>{{ 'creditProductPolicy.descriptions.GraceMode.' + state.graceMode | translate }}</p>
+        @if (state.graceMode === 'ZERO_PAYMENT') {
+          <p>
+            {{ 'creditProductPolicy.descriptions.DeferredInterestTreatment.' + state.deferredTreatment | translate }}
+          </p>
+        }
+        @if (financing && !state.amortizationRequest(state.financingRequest(), financing)) {
+          <p class="notice error" role="alert">{{ 'creditOriginationWizard.invalidConditions' | translate }}</p>
+        }
+        @if (schedule) {
+          <mat-card appearance="outlined">
+            <mat-card-content>
+              <h3>{{ 'creditOriginationWizard.schedulePreview' | translate }}</h3>
+              <p role="status">
+                {{
+                  (schedule.complete ? 'creditOriginationWizard.calculated' : 'creditOriginationWizard.incomplete')
+                    | translate
+                }}
+              </p>
+              <dl class="metrics">
+                <div>
+                  <dt>
+                    {{
+                      (schedule.terms.amortizationType === 'PF'
+                        ? 'creditOriginationWizard.fixedInstallment'
+                        : 'creditOriginationWizard.principalInstallment'
+                      ) | translate
+                    }}
+                  </dt>
+                  <dd>
+                    {{
+                      (schedule.terms.amortizationType === 'PF'
+                        ? schedule.schedule?.fixedInstallment
+                        : schedule.schedule?.principalInstallment
+                      ) | creditMoney: schedule.currencyCode : schedule.currencyDigits
+                    }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'creditOriginationWizard.amounts.totalFinancedPrincipal' | translate }}</dt>
+                  <dd>
+                    {{
+                      schedule.financing.amounts.totalFinancedPrincipal
+                        | creditMoney: schedule.currencyCode : schedule.currencyDigits
+                    }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'labels.inputs.Maturity Date' | translate }}</dt>
+                  <dd>{{ schedule.terms.maturityDate | dateFormat }}</dd>
+                </div>
+              </dl>
+            </mat-card-content>
+          </mat-card>
+        }
+      }
+      @case ('charges') {
+        <div class="fee-grid">
+          @for (fee of policy.fees; track fee.code) {
+            @let charge =
+              cost?.amortization.financing.charges || schedule?.financing.charges || [] | creditFee: fee.code;
+            @let nativeCharge = context.version.nativeContext.charges | creditNativeCharge: fee.chargeId;
+            <mat-card appearance="outlined">
+              <mat-card-content>
+                <h3>
+                  {{
+                    charge?.name ||
+                      nativeCharge?.name ||
+                      ('creditProductPolicy.options.FeeCategory.' + fee.category | translate)
+                  }}
+                </h3>
+                <dl class="metrics">
+                  <div>
+                    <dt>{{ 'creditProductPolicy.fields.category' | translate }}</dt>
+                    <dd>{{ 'creditProductPolicy.options.FeeCategory.' + fee.category | translate }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'creditProductPolicy.fields.recurrence' | translate }}</dt>
+                    <dd>{{ 'creditProductPolicy.options.FeeRecurrence.' + fee.recurrence | translate }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'creditProductPolicy.fields.vatApplicable' | translate }}</dt>
+                    <dd>
+                      {{
+                        (fee.vatApplicable ? 'creditProductPolicy.labels.yes' : 'creditProductPolicy.labels.no')
+                          | translate
+                      }}
+                    </dd>
+                  </div>
+                  @if (fee.recurrence === 'ANNUAL') {
+                    <div>
+                      <dt>{{ 'creditProductPolicy.fields.annualFinancing' | translate }}</dt>
+                      <dd>{{ 'creditProductPolicy.options.AnnualFeeFinancing.' + fee.annualFinancing | translate }}</dd>
+                    </div>
+                  }
+                  <div>
+                    <dt>{{ 'creditOriginationWizard.feeAmountOrRate' | translate }}</dt>
+                    <dd>
+                      @if (charge?.rate) {
+                        {{ charge.rate | creditMoney }}%
+                      } @else if (charge?.amount) {
+                        {{ charge.amount | creditMoney: currency.currencyCode : currency.currencyDigits }}
+                      } @else if (nativeCharge?.calculation === 1) {
+                        {{ nativeCharge.amount | creditMoney: currency.currencyCode : currency.currencyDigits }}
+                      } @else if (
+                        nativeCharge?.amount && (nativeCharge.calculation === 2 || nativeCharge.calculation === 5)
+                      ) {
+                        {{ nativeCharge.amount | creditMoney }}%
+                      } @else {
+                        {{ 'AccountManagement.NotEstablished' | translate }}
+                      }
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'creditOriginationWizard.calculationStatus' | translate }}</dt>
+                    <dd>
+                      {{
+                        (charge?.amount ? 'creditOriginationWizard.calculated' : 'AccountManagement.NotEstablished')
+                          | translate
+                      }}
+                    </dd>
+                  </div>
+                </dl>
+                <mat-form-field subscriptSizing="dynamic">
+                  <mat-label>{{ 'creditOriginationWizard.feeTreatment' | translate }}</mat-label>
+                  @if (treatments(fee).length > 1) {
+                    <mat-select [formControl]="state.fees.controls[fee.code]">
+                      @for (treatment of treatments(fee); track treatment) {
+                        <mat-option [value]="treatment">{{
+                          'creditProductPolicy.options.FeeTreatment.' + treatment | translate
+                        }}</mat-option>
+                      }
+                    </mat-select>
+                  } @else {
+                    <input
+                      matInput
+                      readonly
+                      [value]="
+                        'creditProductPolicy.options.FeeTreatment.' + state.fees.controls[fee.code]?.value | translate
+                      "
+                    />
+                  }
+                </mat-form-field>
+              </mat-card-content>
+            </mat-card>
+          } @empty {
+            <p>{{ 'creditProductPolicy.messages.noFees' | translate }}</p>
+          }
+        </div>
+        @if (cost) {
+          @let revised = cost.amortization.financing;
+          <mat-card appearance="outlined">
+            <mat-card-content>
+              <h3>{{ 'creditOriginationWizard.costPreview' | translate }}</h3>
+              <p role="status">
+                {{
+                  (cost.complete ? 'creditOriginationWizard.calculated' : 'creditOriginationWizard.incomplete')
+                    | translate
+                }}
+              </p>
+              <ng-container *ngTemplateOutlet="amounts; context: { $implicit: revised, fields: updatedFields }" />
+              <dl class="metrics">
+                <div>
+                  <dt>{{ 'creditOriginationWizard.initialNonFinancedFees' | translate }}</dt>
+                  <dd>
+                    {{ cost.initialNonFinancedFees | creditMoney: revised.currencyCode : revised.currencyDigits }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'creditOriginationWizard.installmentFees' | translate }}</dt>
+                  <dd>
+                    {{
+                      cost.amortization.schedule?.totals.otherCharges
+                        | creditMoney: revised.currencyCode : revised.currencyDigits
+                    }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'creditProductPolicy.fields.applyToFees' | translate }}</dt>
+                  <dd>{{ cost.vat.feeVat | creditMoney: revised.currencyCode : revised.currencyDigits }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'creditProductPolicy.fields.applyToInterest' | translate }}</dt>
+                  <dd>{{ cost.vat.interestVat | creditMoney: revised.currencyCode : revised.currencyDigits }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'creditOriginationWizard.totalVat' | translate }}</dt>
+                  <dd>{{ cost.vat.totalTax | creditMoney: revised.currencyCode : revised.currencyDigits }}</dd>
+                </div>
+              </dl>
+              <h4>{{ 'creditOriginationWizard.assessments' | translate }}</h4>
+              <p>{{ 'creditOriginationWizard.aggregateUnavailable' | translate }}</p>
+              <ul class="assessment-list">
+                @for (assessment of revised.feeAssessments; track $index) {
+                  <li>
+                    <strong>{{ (revised.charges | creditFee: assessment.code)?.name || assessment.code }}</strong>
+                    <span
+                      >{{ assessment.coverageFrom | dateFormat }} ·
+                      {{ 'creditOriginationWizard.collection.' + assessment.collection | translate }}</span
+                    >
+                    <span>
+                      {{ assessment.collectionDate | dateFormat }}
+                      @if (assessment.vatRate !== null) {
+                        · {{ 'creditProductPolicy.fields.vat' | translate }} {{ assessment.vatRate | creditMoney }}% ({{
+                          assessment.feeVat | creditMoney: revised.currencyCode : revised.currencyDigits
+                        }})
+                      }
+                    </span>
+                    <strong>{{ assessment.total | creditMoney: revised.currencyCode : revised.currencyDigits }}</strong>
+                  </li>
+                } @empty {
+                  <li>{{ 'creditProductPolicy.messages.noFees' | translate }}</li>
+                }
+              </ul>
+              <h4>{{ 'creditOriginationWizard.accounting' | translate }}</h4>
+              <dl class="metrics">
+                <div>
+                  <dt>{{ 'creditOriginationWizard.allocationVerified' | translate }}</dt>
+                  <dd>
+                    {{
+                      (cost.accounting.allocationVerified
+                        ? 'creditProductPolicy.labels.yes'
+                        : 'creditProductPolicy.labels.no'
+                      ) | translate
+                    }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'creditOriginationWizard.mappingsVerified' | translate }}</dt>
+                  <dd>
+                    {{
+                      (cost.accounting.requiredMappingsVerified
+                        ? 'creditProductPolicy.labels.yes'
+                        : 'creditProductPolicy.labels.no'
+                      ) | translate
+                    }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'creditProductPolicy.readiness.nativeExecutionReady' | translate }}</dt>
+                  <dd>
+                    {{
+                      (state.costReadyForExecution ? 'creditProductPolicy.labels.yes' : 'creditProductPolicy.labels.no')
+                        | translate
+                    }}
+                  </dd>
+                </div>
+              </dl>
+            </mat-card-content>
+          </mat-card>
+        }
+        <p class="notice" role="status">{{ 'creditOriginationWizard.quotationOnly' | translate }}</p>
+      }
+    }
+  }
+
+  @if (blockers.length) {
+    <div class="notice" role="status">
+      <h3>{{ 'creditOriginationWizard.blockers' | translate }}</h3>
+      <ul>
+        @for (blocker of blockers; track $index) {
+          <li>{{ blocker.detail || blockerLabel(blocker.code) }}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (state.mode() !== 'checking') {
+    <div class="actions">
+      @if (stage() !== 'details') {
+        <button type="button" mat-stroked-button (click)="back()">{{ 'labels.buttons.Back' | translate }}</button>
+      }
+      <button type="button" mat-stroked-button (click)="recalculate()" [disabled]="calculating">
+        {{ 'creditOriginationWizard.recalculate' | translate }}
+      </button>
+      @if (stage() === 'details' && state.mode() === 'credit') {
+        <button
+          type="button"
+          mat-flat-button
+          color="primary"
+          matStepperNext
+          [disabled]="!state.detailsGate.value || calculating"
+        >
+          {{ 'labels.buttons.Next' | translate }}
+        </button>
+      } @else if (stage() === 'conditions') {
+        <button
+          type="button"
+          mat-flat-button
+          color="primary"
+          matStepperNext
+          [disabled]="!state.conditionsGate.value || calculating"
+        >
+          {{ 'creditOriginationWizard.reviewCharges' | translate }}
+        </button>
+      }
+    </div>
+  }
+</section>
+
+<ng-template #amounts let-preview let-fields="fields">
+  <dl class="metrics">
+    @for (key of fields; track key) {
+      <div [class.emphasis]="key === 'netCustomerProceeds'">
+        <dt>{{ 'creditOriginationWizard.amounts.' + key | translate }}</dt>
+        <dd>{{ preview.amounts[key] | creditMoney: preview.currencyCode : preview.currencyDigits }}</dd>
+      </div>
+    }
+  </dl>
+</ng-template>

@@ -1156,6 +1156,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
         this.disbursementDataSource = this.disbursementDataSource.concat([]);
         this.totalMultiDisbursed -= principal;
         this.isMultiDisbursedCompleted = this.totalMultiDisbursed === currentPrincipalAmount;
+        this.pristine = false;
       }
     });
   }
@@ -1179,6 +1180,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
         this.collateralOptions = this.collateralOptions.filter(
           (user: any) => user.collateralId !== response.data.value.collateral.collateralId
         );
+        this.pristine = false;
         if (this.loanPrincipal < this.totalCollateralValue) {
           this.isCollateralSufficient = true;
         } else {

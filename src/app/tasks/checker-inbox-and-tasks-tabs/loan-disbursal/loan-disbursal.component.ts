@@ -148,7 +148,7 @@ export class LoanDisbursalComponent implements AfterViewInit {
 
   bulkLoanDisbursal() {
     const dateFormat = this.settingsService.dateFormat;
-    const actualDisbursementDate = this.dateUtils.formatDate(new Date(), dateFormat);
+    const actualDisbursementDate = this.dateUtils.formatDate(this.settingsService.businessDate, dateFormat);
     const locale = this.settingsService.language.code;
     const formData = {
       dateFormat,

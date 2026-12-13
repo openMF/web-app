@@ -35,9 +35,20 @@
         }
       </mat-form-field>
 
-      <mat-checkbox class="is-differential" formControlName="isDifferentialToBaseLendingRate" labelPosition="after">
+      <mat-checkbox
+        class="is-differential"
+        formControlName="isDifferentialToBaseLendingRate"
+        labelPosition="after"
+        disabledInteractive
+        [aria-describedby]="data?.canBeDifferential ? null : 'differential-hint'"
+      >
         {{ 'labels.inputs.Is Differential' | translate }}?
       </mat-checkbox>
+      @if (!data?.canBeDifferential) {
+        <mat-hint id="differential-hint">{{
+          'labels.inputs.Differential rate needs a base lending rate' | translate
+        }}</mat-hint>
+      }
     </div>
   </form>
 </mat-dialog-content>

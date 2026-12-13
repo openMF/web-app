@@ -19,6 +19,7 @@ import { Route } from '../core/route/route.service';
 import { AccountingComponent } from './accounting.component';
 import { FrequentPostingsComponent } from './frequent-postings/frequent-postings.component';
 import { CreateJournalEntryComponent } from './create-journal-entry/create-journal-entry.component';
+import { unsavedChangesGuard } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 import { SearchJournalEntryComponent } from './search-journal-entry/search-journal-entry.component';
 import { FinancialActivityMappingsComponent } from './financial-activity-mappings/financial-activity-mappings.component';
 import { CreateFinancialActivityMappingComponent } from './financial-activity-mappings/create-financial-activity-mapping/create-financial-activity-mapping.component';
@@ -109,6 +110,7 @@ const routes: Routes = [
             {
               path: 'create',
               component: CreateJournalEntryComponent,
+              canDeactivate: [unsavedChangesGuard],
               data: { title: 'Create Journal Entry', breadcrumb: 'Create' },
               resolve: {
                 offices: OfficesResolver,

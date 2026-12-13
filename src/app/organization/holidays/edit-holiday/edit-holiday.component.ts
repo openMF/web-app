@@ -20,6 +20,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { AlertService } from 'app/core/alert/alert.service';
 import { TranslateService } from '@ngx-translate/core';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Edit Holiday component.
@@ -34,6 +35,7 @@ import { TranslateService } from '@ngx-translate/core';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EditHolidayComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private alertService = inject(AlertService);
   private formBuilder = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
@@ -197,7 +199,8 @@ export class EditHolidayComponent implements OnInit {
       .updateHoliday(this.holidayData.id, data)
       .pipe(take(1))
       .subscribe((response) => {
-        /** TODO Add Redirects to ViewMakerCheckerTask page. */
+        // A change queued for a checker gets a notice that it awaits approval.
+        this.pendingApproval.handle(response);
         this.router.navigate(['../'], { relativeTo: this.route });
       });
   }

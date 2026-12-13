@@ -1,0 +1,324 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="credit-policy" aria-labelledby="credit-policy-title">
+  <header class="credit-policy-header">
+    <h2 id="credit-policy-title">{{ 'creditProductPolicy.title' | translate }}</h2>
+    <p>{{ 'creditProductPolicy.intro' | translate }}</p>
+  </header>
+
+  @switch (state) {
+    @case ('loading') {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      <p role="status">{{ 'creditProductPolicy.states.loading' | translate }}</p>
+    }
+    @case ('denied') {
+      <p class="notice notice--error" role="alert" data-testid="credit-policy-state">
+        {{ 'creditProductPolicy.states.denied' | translate }}
+      </p>
+    }
+    @case ('notFound') {
+      <p class="notice notice--error" role="alert" data-testid="credit-policy-state">
+        {{ 'creditProductPolicy.states.notFound' | translate }}
+      </p>
+    }
+    @case ('unavailable') {
+      <p class="notice notice--warning" role="alert" data-testid="credit-policy-state">
+        {{ 'creditProductPolicy.states.unavailable' | translate }}
+      </p>
+    }
+    @case ('failed') {
+      <p class="notice notice--error" role="alert" data-testid="credit-policy-state">
+        {{ 'creditProductPolicy.states.failed' | translate }}
+      </p>
+      <button mat-stroked-button type="button" (click)="load()">
+        {{ 'creditProductPolicy.actions.retry' | translate }}
+      </button>
+    }
+    @case ('ready') {
+      <!-- Policy status and versions -->
+      <dl class="status-grid" data-testid="credit-policy-status">
+        <div>
+          <dt>{{ 'creditProductPolicy.summary.status' | translate }}</dt>
+          <dd>
+            <span class="status-chip" [attr.data-status]="configuration.status">{{
+              'creditProductPolicy.status.' + configuration.status | translate
+            }}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'creditProductPolicy.summary.revision' | translate }}</dt>
+          <dd data-testid="credit-policy-revision">
+            {{ configuration.revision || ('creditProductPolicy.summary.none' | translate) }}
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'creditProductPolicy.summary.latestVersion' | translate }}</dt>
+          <dd data-testid="credit-policy-latest-version">
+            @if (configuration.latestVersion; as latest) {
+              {{
+                'creditProductPolicy.summary.versionLine'
+                  | translate
+                    : {
+                        version: latest.version,
+                        status: 'creditProductPolicy.status.' + latest.status | translate,
+                        date: latest.effectiveFrom
+                      }
+              }}
+            } @else {
+              {{ 'creditProductPolicy.summary.none' | translate }}
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'creditProductPolicy.summary.effectiveVersion' | translate }}</dt>
+          <dd data-testid="credit-policy-effective-version">
+            @if (configuration.effectiveVersion; as effective) {
+              {{
+                (effective.effectiveTo
+                  ? 'creditProductPolicy.summary.effectiveLine'
+                  : 'creditProductPolicy.summary.effectiveOpenLine'
+                ) | translate: { version: effective.version, from: effective.effectiveFrom, to: effective.effectiveTo }
+              }}
+            } @else {
+              {{ 'creditProductPolicy.summary.noEffective' | translate }}
+            }
+          </dd>
+        </div>
+      </dl>
+
+      <!-- Native loan product: the authoritative financial definition -->
+      @if (native) {
+        <section class="native-product" data-testid="credit-policy-native" aria-labelledby="credit-policy-native-title">
+          <h3 id="credit-policy-native-title">{{ 'creditProductPolicy.native.heading' | translate }}</h3>
+          <dl class="status-grid">
+            <div>
+              <dt>{{ 'creditProductPolicy.native.product' | translate }}</dt>
+              <dd>{{ native.name }} ({{ native.shortName }}) · #{{ native.loanProductId }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'creditProductPolicy.native.currency' | translate }}</dt>
+              <dd>
+                {{
+                  'creditProductPolicy.native.currencyLine'
+                    | translate: { code: native.currencyCode, digits: native.currencyDigits }
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'creditProductPolicy.native.openPeriod' | translate }}</dt>
+              <dd>
+                {{
+                  (native.closeDate ? 'creditProductPolicy.labels.dateRange' : 'creditProductPolicy.labels.openRange')
+                    | translate: { from: native.startDate || '—', to: native.closeDate }
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'creditProductPolicy.native.principal' | translate }}</dt>
+              <dd>
+                {{
+                  'creditProductPolicy.native.rangeLine'
+                    | translate
+                      : {
+                          value: native.defaultPrincipal || '—',
+                          min: native.minimumPrincipal || '—',
+                          max: native.maximumPrincipal || '—'
+                        }
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'creditProductPolicy.native.repayments' | translate }}</dt>
+              <dd>
+                {{
+                  'creditProductPolicy.native.rangeLine'
+                    | translate
+                      : {
+                          value: native.numberOfRepayments ?? '—',
+                          min: native.minimumNumberOfRepayments ?? '—',
+                          max: native.maximumNumberOfRepayments ?? '—'
+                        }
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'creditProductPolicy.native.scheduleType' | translate }}</dt>
+              <dd>{{ native.loanScheduleType || '—' }}</dd>
+            </div>
+          </dl>
+          <p class="section-note">{{ 'creditProductPolicy.native.authoritative' | translate }}</p>
+          <a mat-stroked-button [routerLink]="['../general']" [queryParams]="{ productType: 'loan' }">
+            {{ 'creditProductPolicy.native.view' | translate }}
+          </a>
+        </section>
+      }
+
+      @if (template.restrictions?.length) {
+        <ul class="restrictions" data-testid="credit-policy-restrictions">
+          @for (code of template.restrictions; track code) {
+            <li>{{ restriction(code) }}</li>
+          }
+        </ul>
+      }
+
+      @if (!canUpdate) {
+        <p class="notice notice--info" role="status" data-testid="credit-policy-read-only">
+          {{ 'creditProductPolicy.messages.readOnly' | translate }}
+        </p>
+      }
+
+      <mifosx-credit-product-policy-form
+        [form]="form"
+        [template]="template"
+        [references]="references"
+        [nativeContext]="validation?.nativeContext || configuration.nativeContext"
+        [readOnly]="!canUpdate"
+      ></mifosx-credit-product-policy-form>
+
+      <!-- Feedback for the last action -->
+      <div class="feedback" aria-live="polite">
+        @if (invalidAttempt && issues.length) {
+          <div class="notice notice--error" role="alert" data-testid="credit-policy-issues">
+            <p>{{ 'creditProductPolicy.messages.invalidForm' | translate: { count: issues.length } }}</p>
+            <ul>
+              @for (section of issueSections; track section) {
+                <li>{{ 'creditProductPolicy.sections.' + section | translate }}</li>
+              }
+            </ul>
+          </div>
+        }
+        @if (conflict) {
+          <div class="notice notice--error" role="alert" data-testid="credit-policy-conflict">
+            <p>{{ 'creditProductPolicy.failures.conflict' | translate }}</p>
+            <button mat-raised-button color="primary" type="button" (click)="reloadLatest()">
+              {{ 'creditProductPolicy.actions.reloadLatest' | translate }}
+            </button>
+          </div>
+        } @else if (failure) {
+          <div class="notice notice--error" role="alert" data-testid="credit-policy-failure">
+            <p>{{ 'creditProductPolicy.failures.' + failure.kind | translate }}</p>
+            @if (failure.details.length) {
+              <ul>
+                @for (detail of failure.details; track $index) {
+                  <li>
+                    @if (detail.field) {
+                      <code>{{ detail.field }}</code>
+                    }
+                    {{ detail.message }}
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+        @if (notice) {
+          <p class="notice notice--success" role="status" data-testid="credit-policy-notice">
+            {{ notice.key | translate: notice.params }}
+          </p>
+        }
+      </div>
+
+      @if (canUpdate) {
+        <div class="editor-actions">
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            data-testid="credit-policy-save"
+            (click)="saveDraft()"
+            [disabled]="busy || conflict"
+          >
+            {{ 'creditProductPolicy.actions.save' | translate }}
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            data-testid="credit-policy-validate"
+            (click)="validateDraft()"
+            [disabled]="busy || conflict"
+          >
+            {{ 'creditProductPolicy.actions.validate' | translate }}
+          </button>
+        </div>
+      }
+
+      @if (validation) {
+        <mifosx-credit-product-policy-readiness
+          [heading]="'creditProductPolicy.readiness.validationHeading' | translate"
+          [readiness]="validation.readiness"
+          testId="credit-policy-validation"
+        ></mifosx-credit-product-policy-readiness>
+      }
+
+      <!-- Publication -->
+      <section class="publication" aria-labelledby="credit-policy-publication-title">
+        <h2 id="credit-policy-publication-title">{{ 'creditProductPolicy.sections.publication' | translate }}</h2>
+        <div class="editor-actions">
+          <button
+            mat-stroked-button
+            type="button"
+            data-testid="credit-policy-readiness-refresh"
+            (click)="reviewReadiness()"
+            [disabled]="busy || checkingReadiness"
+          >
+            {{
+              (needsPublicationRefresh ? 'labels.buttons.Retry' : 'creditProductPolicy.actions.readiness') | translate
+            }}
+          </button>
+        </div>
+        @if (publication) {
+          <mifosx-credit-product-policy-readiness
+            [heading]="
+              'creditProductPolicy.readiness.publicationHeading' | translate: { revision: publication.revision }
+            "
+            [readiness]="publication.readiness"
+            [publishable]="publication.publishable"
+            [capabilities]="publication.capabilities"
+            testId="credit-policy-readiness"
+          ></mifosx-credit-product-policy-readiness>
+        }
+        @if (canPublish) {
+          <form [formGroup]="publishForm" class="editor-actions" (ngSubmit)="publish()">
+            <mat-form-field subscriptSizing="dynamic">
+              <mat-label>{{ 'creditProductPolicy.fields.effectiveFrom' | translate }}</mat-label>
+              <input matInput type="date" formControlName="effectiveFrom" [min]="businessDate" required />
+              <mat-hint>{{
+                'creditProductPolicy.hints.effectiveFrom'
+                  | translate: { date: businessDate || ('creditProductPolicy.summary.none' | translate) }
+              }}</mat-hint>
+            </mat-form-field>
+            <button
+              mat-raised-button
+              color="primary"
+              type="submit"
+              data-testid="credit-policy-publish"
+              [disabled]="!canPublishNow"
+            >
+              {{ 'creditProductPolicy.actions.publish' | translate }}
+            </button>
+          </form>
+          @if (publishBlockedReason; as reason) {
+            <p class="section-note" data-testid="credit-policy-publish-blocked">{{ reason | translate }}</p>
+          }
+        } @else {
+          <p class="section-note" data-testid="credit-policy-publish-denied">
+            {{ 'creditProductPolicy.publish.noPermission' | translate }}
+          </p>
+        }
+      </section>
+
+      <mifosx-credit-product-policy-history
+        [loanProductId]="loanProductId"
+        [template]="template"
+        [references]="references"
+        [refresh]="historyRefresh"
+      ></mifosx-credit-product-policy-history>
+    }
+  }
+</section>

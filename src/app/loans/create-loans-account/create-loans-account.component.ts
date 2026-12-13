@@ -16,6 +16,7 @@ import {
   QueryList,
   ViewChild,
   ViewChildren,
+  effect,
   inject
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -39,6 +40,10 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProductBasicDetails } from '../models/loan-product.model';
 import { LoanProductBaseComponent } from 'app/products/loan-products/common/loan-product-base.component';
 import { Dates } from 'app/core/utils/dates';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import { CreditOriginationState } from '../credit-origination/credit-origination.state';
+import { CreditOriginationStepComponent } from '../credit-origination/credit-origination-step.component';
+import { HasUnsavedChanges, warnBeforeUnload } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 
 /**
  * Create loans account
@@ -47,6 +52,7 @@ import { Dates } from 'app/core/utils/dates';
   selector: 'mifosx-create-loans-account',
   templateUrl: './create-loans-account.component.html',
   styleUrls: ['./create-loans-account.component.scss'],
+  providers: [CreditOriginationState],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     MatStepper,
@@ -59,11 +65,13 @@ import { Dates } from 'app/core/utils/dates';
     LoansAccountChargesStepComponent,
     LoansAccountScheduleStepComponent,
     LoansAccountDatatableStepComponent,
-    LoansAccountPreviewStepComponent
+    LoansAccountPreviewStepComponent,
+    CreditOriginationStepComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CreateLoansAccountComponent extends LoanProductBaseComponent implements AfterViewInit {
+export class CreateLoansAccountComponent extends LoanProductBaseComponent implements AfterViewInit, HasUnsavedChanges {
+  private pendingApproval = inject(PendingApprovalService);
   private readonly destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);
   private loansService = inject(LoansService);
@@ -71,6 +79,8 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
   private clientService = inject(ClientsService);
   private cdr = inject(ChangeDetectorRef);
   private dateUtils = inject(Dates);
+  readonly credit = inject(CreditOriginationState);
+  @ViewChild(MatStepper) private stepper?: MatStepper;
 
   /** Imports all the step component */
   @ViewChild(LoansAccountDetailsStepComponent, { static: false })
@@ -116,13 +126,51 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
    */
   constructor() {
     super();
+    warnBeforeUnload(this);
     this.loanProductsBasicDetails = [];
+    effect(() => {
+      const mode = this.credit.mode();
+      if (mode === 'checking' || mode === 'blocked') this.returnToDetails();
+    });
     this.route.data
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((data: { loansAccountTemplate: any; loanProductsBasicDetails: LoanProductBasicDetails[] }) => {
+        if (this.loansAccountTemplate && this.customerKey !== this.templateCustomerKey(data.loansAccountTemplate)) {
+          this.returnToDetails();
+          this.credit.select(null, null);
+          this.productId = null;
+          this.loansAccountProductTemplate = null;
+          this.collateralOptions = null;
+        }
         this.loanProductsBasicDetails = data.loanProductsBasicDetails;
         this.loansAccountTemplate = data.loansAccountTemplate;
       });
+  }
+
+  get customerKey() {
+    return this.templateCustomerKey(this.loansAccountTemplate);
+  }
+
+  private templateCustomerKey(template: { clientId?: number; group?: { id: number } } | null | undefined) {
+    return template?.clientId ? `client-${template.clientId}` : `group-${template?.group?.id}`;
+  }
+
+  selectOriginationProduct(product: LoanProductBasicDetails) {
+    this.returnToDetails();
+    const clientId = this.loansAccountTemplate?.clientId ?? null;
+    // Quotations require a client. A group-only loan uses the native group application.
+    const groupOnly = !clientId && this.loansAccountTemplate?.group?.id;
+    this.credit.select(groupOnly ? null : product, clientId);
+  }
+
+  originationStepChanged(index: number) {
+    if (this.credit.mode() !== 'credit') return;
+    if (index === 1 && !this.credit.schedule()) this.credit.recalculate('conditions');
+    if (index === 2 && !this.credit.cost()) this.credit.recalculate('charges');
+  }
+
+  private returnToDetails() {
+    if (this.stepper && this.stepper.selectedIndex !== 0) this.stepper.selectedIndex = 0;
   }
 
   ngAfterViewInit() {
@@ -156,7 +204,9 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
       const clientId = this.loansAccountTemplate.clientId;
       if (!!clientId) {
         this.clientService.getCollateralTemplate(clientId).subscribe((response: any) => {
-          this.collateralOptions = response;
+          if (this.productId === templateData.product.id && this.loansAccountTemplate.clientId === clientId) {
+            this.collateralOptions = response;
+          }
         });
       } else {
         // Fineract API doesn't have "Group Collateral Management" endpoint; from the obsolete
@@ -174,6 +224,7 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
     this.productType = $event;
     this.loanProductService.initialize(this.productType);
     this.loansAccountProductTemplate = null;
+    this.collateralOptions = null;
     this.productId = null;
     this.cdr.detectChanges();
   }
@@ -235,7 +286,26 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
     return {};
   }
 
+  /**
+   * True when the user has entered anything in the application that has not been submitted.
+   * Values the page fills in itself (product defaults, the business date) do not count.
+   */
+  hasUnsavedChanges(): boolean {
+    if (this.isSubmitting) {
+      // The application is on its way to the server, or already created.
+      return false;
+    }
+    return !!(
+      this.loansAccountDetailsForm?.dirty ||
+      this.loansAccountTermsForm?.dirty ||
+      this.loansAccountTermsStep?.pristine === false ||
+      this.loansAccountChargesStep?.pristine === false ||
+      this.loanDatatables?.some((datatable) => datatable.datatableForm?.dirty)
+    );
+  }
+
   submit(): void {
+    if (this.credit.mode() !== 'native') return;
     if (this.loanProductService.isLoanProduct) {
       if (this.startSubmit()) {
         this.submitLoanProduct();
@@ -273,6 +343,7 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
   }
 
   submitLoanProduct() {
+    if (this.credit.mode() !== 'native') return;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const payload = this.loansService.buildLoanRequestPayload(
@@ -296,6 +367,9 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
       .subscribe({
         next: (response: any) => {
           this.submitIdempotencyKey = undefined;
+          if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
+            return;
+          }
           this.router.navigate(
             [
               '../',
@@ -315,6 +389,7 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
   }
 
   submitWorkingCapitalProduct() {
+    if (this.credit.mode() !== 'native') return;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const payload = {
@@ -370,6 +445,9 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
       .subscribe({
         next: (response: any) => {
           this.submitIdempotencyKey = undefined;
+          if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
+            return;
+          }
           this.router.navigate(
             [
               '../',

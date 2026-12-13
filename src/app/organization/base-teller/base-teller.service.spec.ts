@@ -13,6 +13,7 @@ import { firstValueFrom } from 'rxjs';
 import { describe, expect, it, beforeEach, afterEach } from '@jest/globals';
 
 import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { BaseTellerService, CashAllocationContext } from './base-teller.service';
 import { CashierClosingRequest, CashOperationRequest } from './cash-management/cash-management.models';
 
@@ -474,6 +475,8 @@ describe('BaseTellerService', () => {
     expect(contextRequest.request.params.get('officeId')).toBe('1');
     expect(contextRequest.request.params.get('currencyCode')).toBe('CRC');
     expect(contextRequest.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    // Balances change with every posting: a cached context would show a vault that was already opened as empty.
+    expect(contextRequest.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
     contextRequest.flush({ businessDate: '2026-09-26', currencies: [], cashiers: [] });
     expect((await contextPromise).businessDate).toBe('2026-09-26');
 
@@ -491,6 +494,7 @@ describe('BaseTellerService', () => {
     expect(previewRequest.request.method).toBe('POST');
     expect(previewRequest.request.body).toEqual(payload);
     expect(previewRequest.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(previewRequest.request.context.get(BYPASS_HTTP_CACHE)).toBe(false);
     previewRequest.flush({ authoritativeTotal: '100.00' });
     expect((await previewPromise).authoritativeTotal).toBe('100.00');
 
@@ -506,6 +510,7 @@ describe('BaseTellerService', () => {
     const retrieveRequest = httpMock.expectOne('/v2/base-teller/cash-allocations/77');
     expect(retrieveRequest.request.method).toBe('GET');
     expect(retrieveRequest.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(retrieveRequest.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
     retrieveRequest.flush({ id: 77, reference: 'CA-77' });
     expect((await retrievePromise).reference).toBe('CA-77');
 
@@ -513,6 +518,8 @@ describe('BaseTellerService', () => {
     const reprintRequest = httpMock.expectOne('/v2/base-teller/cash-allocations/77/receipt');
     expect(reprintRequest.request.method).toBe('GET');
     expect(reprintRequest.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    // Every reprint is authorized and audited by the backend, so it is never answered from a cache.
+    expect(reprintRequest.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
     reprintRequest.flush({ id: 77, reference: 'CA-77' });
     expect((await reprintPromise).reference).toBe('CA-77');
   });
@@ -604,6 +611,7 @@ describe('BaseTellerService', () => {
     expect(list.request.method).toBe('GET');
     expect(list.request.params.keys()).toEqual([]);
     expect(list.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(list.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
     list.flush([]);
     expect(await listPromise).toEqual([]);
 

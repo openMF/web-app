@@ -1,0 +1,22 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h1 id="unsaved-changes-dialog-title" mat-dialog-title>{{ 'labels.heading.Unsaved Changes' | translate }}</h1>
+<mat-dialog-content>
+  <p id="unsaved-changes-dialog-message">
+    {{ 'labels.dialogContext.You have unsaved changes on this page' | translate }}
+  </p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button id="unsaved-changes-dialog-stay" mat-raised-button [mat-dialog-close]="false">
+    {{ 'labels.buttons.Stay on this page' | translate }}
+  </button>
+  <button id="unsaved-changes-dialog-leave" mat-raised-button color="warn" [mat-dialog-close]="true">
+    {{ 'labels.buttons.Leave and discard changes' | translate }}
+  </button>
+</mat-dialog-actions>

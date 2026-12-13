@@ -30,6 +30,7 @@
           <div class="checkbox-wrapper flex-30">
             <mat-checkbox
               formControlName="isBaseLendingRate"
+              [aria-describedby]="hasInvalidDifferential ? 'differential-error' : null"
               matTooltip="{{ 'tooltips.Base lending rate for the organisation' | translate }}"
               class="checkbox"
               labelPosition="before"
@@ -63,6 +64,12 @@
             <fa-icon icon="plus"></fa-icon>
           </button>
         </div>
+
+        @if (hasInvalidDifferential) {
+          <mat-error id="differential-error" role="alert" class="m-b-10">{{
+            'labels.inputs.Differential rate needs a base lending rate' | translate
+          }}</mat-error>
+        }
 
         <table mat-table [dataSource]="dataSource" matSort>
           <ng-container matColumnDef="fromDate">
@@ -163,7 +170,7 @@
           mat-raised-button
           type="submit"
           color="primary"
-          [disabled]="!floatingRateForm.valid || floatingRatePeriodsData.length === 0"
+          [disabled]="!floatingRateForm.valid || hasInvalidDifferential || floatingRatePeriodsData.length === 0"
           *mifosxHasPermission="'CREATE_FLOATINGRATE'"
         >
           {{ 'labels.buttons.Submit' | translate }}

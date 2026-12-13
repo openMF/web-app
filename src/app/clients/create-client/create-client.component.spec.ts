@@ -8,6 +8,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
+import { FormControl, FormGroup } from '@angular/forms';
 import { of, BehaviorSubject, Subject, throwError } from 'rxjs';
 import { CreateClientComponent } from './create-client.component';
 import { ClientsService } from '../clients.service';
@@ -19,6 +20,7 @@ import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import * as solidIcons from '@fortawesome/free-solid-svg-icons';
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
+import { AlertService } from 'app/core/alert/alert.service';
 
 describe('CreateClientComponent - Integration Tests', () => {
   let component: CreateClientComponent;
@@ -68,7 +70,7 @@ describe('CreateClientComponent - Integration Tests', () => {
 
   beforeEach(async () => {
     mockRouter = {
-      navigate: jest.fn()
+      navigate: jest.fn(() => Promise.resolve(true))
     } as any;
 
     routeDataSubject = new BehaviorSubject({
@@ -373,6 +375,21 @@ describe('CreateClientComponent - Integration Tests', () => {
       );
     });
 
+    it('returns to the clients list and reports the request when maker-checker queues it', () => {
+      const mockActivatedRoute = TestBed.inject(ActivatedRoute);
+      const alert = jest.spyOn(TestBed.inject(AlertService), 'alert');
+      mockClientsService.createClient.mockReturnValueOnce(of({ commandId: 323, rollbackTransaction: true }) as any);
+
+      component.submit();
+
+      expect(mockRouter.navigate).toHaveBeenCalledTimes(1);
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['../'], { relativeTo: mockActivatedRoute });
+      expect(alert).toHaveBeenCalledWith({
+        type: 'Pending Approval',
+        message: 'labels.text.Request sent for approval'
+      });
+    });
+
     it('should include address data in submission when address is enabled', () => {
       component.clientTemplate.isAddressEnabled = true;
 
@@ -611,6 +628,121 @@ describe('CreateClientComponent - Integration Tests', () => {
         ]),
         expect.any(Object)
       );
+    });
+  });
+
+  describe('Unsaved changes', () => {
+    beforeEach(() => {
+      fixture.detectChanges();
+    });
+
+    function typeFirstName(value: string): void {
+      const input: HTMLInputElement = fixture.nativeElement.querySelector('input[formControlName="firstname"]');
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    }
+
+    it('has nothing to lose on a freshly opened form, including the defaults the page fills in', () => {
+      expect(component.hasUnsavedChanges()).toBe(false);
+    });
+
+    it('reports unsaved changes once the user types in the form', () => {
+      typeFirstName('Amina');
+      expect(component.hasUnsavedChanges()).toBe(true);
+    });
+
+    it('reports unsaved changes when a family member or address has been added', () => {
+      component.clientFamilyMembersStep.clientFamilyMembers.push({ firstName: 'Juma' });
+      expect(component.hasUnsavedChanges()).toBe(true);
+
+      component.clientFamilyMembersStep.clientFamilyMembers.length = 0;
+      component.clientAddressStep.clientAddressData.push({ addressTypeId: 1 });
+      expect(component.hasUnsavedChanges()).toBe(true);
+    });
+
+    it('reports a family member typed into the open dialog before it is confirmed', () => {
+      const closed = new Subject<any>();
+      const memberForm = new FormGroup({ firstName: new FormControl('') });
+      const familyStep = component.clientFamilyMembersStep;
+      familyStep.clientTemplate = { familyMemberOptions: {} };
+      jest.spyOn(familyStep.dialog, 'open').mockReturnValue({
+        componentInstance: { familyMemberForm: memberForm },
+        afterClosed: () => closed.asObservable()
+      } as any);
+
+      familyStep.addFamilyMember();
+      expect(component.hasUnsavedChanges()).toBe(false);
+
+      memberForm.get('firstName').setValue('Juma');
+      memberForm.markAsDirty();
+      expect(component.hasUnsavedChanges()).toBe(true);
+
+      closed.next(undefined);
+      expect(component.hasUnsavedChanges()).toBe(false);
+    });
+
+    it('reports an address typed into the open dialog before it is confirmed', () => {
+      const closed = new Subject<any>();
+      const addressForm = new FormGroup({ street: new FormControl('') });
+      const addressStep = component.clientAddressStep as any;
+      jest.spyOn(addressStep, 'getAddressFormFields').mockReturnValue([]);
+      jest.spyOn(addressStep.dialog, 'open').mockReturnValue({
+        componentInstance: { form: addressForm },
+        afterClosed: () => closed.asObservable()
+      } as any);
+
+      addressStep.addAddress();
+      expect(component.hasUnsavedChanges()).toBe(false);
+
+      addressForm.get('street').setValue('Market Street');
+      addressForm.markAsDirty();
+      expect(component.hasUnsavedChanges()).toBe(true);
+
+      closed.next(undefined);
+      expect(component.hasUnsavedChanges()).toBe(false);
+    });
+
+    it('only reports edits made after the client was created when the page could not open it', async () => {
+      mockRouter.navigate.mockReturnValue(Promise.resolve(false));
+      typeFirstName('Amina');
+
+      component.submit();
+      await Promise.resolve();
+      await Promise.resolve();
+
+      expect(component.hasUnsavedChanges()).toBe(false);
+
+      typeFirstName('Amina Juma');
+      expect(component.hasUnsavedChanges()).toBe(true);
+    });
+
+    it('asks about edits made while the client is still being created', () => {
+      mockClientsService.createClient.mockReturnValue(new Subject<any>().asObservable());
+      typeFirstName('Amina');
+
+      component.submit();
+      expect(component.hasUnsavedChanges()).toBe(false);
+
+      typeFirstName('Amina Juma');
+      expect(component.hasUnsavedChanges()).toBe(true);
+    });
+
+    it('asks about edits made while the client was being created when the page moves on', () => {
+      typeFirstName('Amina');
+
+      component.submit();
+      expect(component.hasUnsavedChanges()).toBe(false);
+
+      typeFirstName('Amina Juma');
+      expect(component.isSubmitting).toBe(true);
+      expect(component.hasUnsavedChanges()).toBe(true);
+    });
+
+    it('lets the page go once the client has been submitted', () => {
+      typeFirstName('Amina');
+      component.isSubmitting = true;
+      expect(component.hasUnsavedChanges()).toBe(false);
     });
   });
 });

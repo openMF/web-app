@@ -10,9 +10,10 @@
   @if (loanProductsBasicDetails.length > 0) {
     <mat-stepper
       orientation="vertical"
-      [linear]="false"
+      [linear]="credit.mode() !== 'native'"
       class="mat-elevation-z8"
       labelPosition="bottom"
+      (selectionChange)="originationStepChanged($event.selectedIndex)"
       #loansAccountStepper
     >
       <ng-template matStepperIcon="number">
@@ -35,20 +36,37 @@
         <fa-icon icon="eye" size="sm"></fa-icon>
       </ng-template>
 
-      <mat-step [stepControl]="loansAccountDetailsForm">
-        <ng-template matStepLabel>{{ 'labels.inputs.DETAILS' | translate }}</ng-template>
+      <mat-step [stepControl]="credit.mode() === 'native' ? loansAccountDetailsForm : credit.detailsGate">
+        <ng-template matStepLabel>
+          {{ (credit.mode() === 'native' ? 'labels.inputs.DETAILS' : 'creditOriginationWizard.details') | translate }}
+        </ng-template>
 
-        <mifosx-loans-account-details-step
-          [loansAccountTemplate]="loansAccountTemplate"
-          [loanProductsBasicDetails]="loanProductsBasicDetails"
-          (loansAccountProductTemplate)="setTemplate($event)"
-          (loansProductType)="setProductType($event)"
-          #loansAccountDetailsForm
-        >
-        </mifosx-loans-account-details-step>
+        @for (customer of [customerKey]; track customer) {
+          <mifosx-loans-account-details-step
+            [loansAccountTemplate]="loansAccountTemplate"
+            [loanProductsBasicDetails]="loanProductsBasicDetails"
+            [productSelectionOnly]="credit.mode() !== 'native'"
+            (loansAccountProductTemplate)="setTemplate($event)"
+            (loansProductType)="setProductType($event)"
+            (originationProduct)="selectOriginationProduct($event)"
+            #loansAccountDetailsForm
+          ></mifosx-loans-account-details-step>
+        }
+        @if (credit.mode() !== 'native') {
+          <mifosx-credit-origination-step stage="details" [customerName]="loansAccountTemplate.clientName" />
+        }
       </mat-step>
 
-      @if (productId) {
+      @if (credit.mode() === 'credit') {
+        <mat-step [stepControl]="credit.conditionsGate">
+          <ng-template matStepLabel>{{ 'creditOriginationWizard.conditions' | translate }}</ng-template>
+          <mifosx-credit-origination-step stage="conditions" />
+        </mat-step>
+        <mat-step [completed]="credit.cost()?.complete === true">
+          <ng-template matStepLabel>{{ 'creditOriginationWizard.charges' | translate }}</ng-template>
+          <mifosx-credit-origination-step stage="charges" />
+        </mat-step>
+      } @else if (credit.mode() === 'native' && productId) {
         <mat-step [stepControl]="loansAccountTermsForm">
           <ng-template matStepLabel>{{ 'labels.inputs.TERMS' | translate }}</ng-template>
 

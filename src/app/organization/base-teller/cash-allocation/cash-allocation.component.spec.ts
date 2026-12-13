@@ -122,6 +122,8 @@ describe('CashAllocationComponent', () => {
   };
 
   beforeEach(async () => {
+    // jsdom has no layout; a rejection scrolls the form actions into view (WEB-1586).
+    HTMLElement.prototype.scrollIntoView = jest.fn();
     const storage = new Map<string, string>();
     jest.spyOn(sessionStorage, 'getItem').mockImplementation((key) => storage.get(key) ?? null);
     jest.spyOn(sessionStorage, 'setItem').mockImplementation((key, value) => {
@@ -1638,5 +1640,307 @@ describe('CashAllocationComponent', () => {
     expect(component.context).toBeUndefined();
     expect(component.errorMessage).toBe('cashAllocation.errors.office');
     expect(component.isLoading).toBe(false);
+  });
+
+  describe('WEB-1586 vault opening', () => {
+    /** The catalog as the backend returns it: active MXN lines, identifiers distinct from values, newest first. */
+    const mxn: CashAllocationCurrency = {
+      code: 'MXN',
+      name: 'Mexican Peso',
+      displaySymbol: '$',
+      decimalPlaces: 2,
+      denominations: [
+        { identifier: 'MXN-1000', type: 'BANKNOTE', value: 1000 },
+        { identifier: 'MXN-500', type: 'BANKNOTE', value: 500 },
+        { identifier: 'MXN-200', type: 'BANKNOTE', value: 200 },
+        { identifier: 'MXN-100', type: 'BANKNOTE', value: 100 },
+        { identifier: 'MXN-50', type: 'BANKNOTE', value: 50 },
+        { identifier: 'MXN-20', type: 'BANKNOTE', value: 20 },
+        { identifier: 'MXN-10', type: 'COIN', value: 10 },
+        { identifier: 'MXN-5', type: 'BANKNOTE', value: 5 },
+        { identifier: 'MXN-2', type: 'BANKNOTE', value: 2 },
+        { identifier: 'MXN-1', type: 'BANKNOTE', value: 1 },
+        { identifier: 'MXN-0.50', type: 'BANKNOTE', value: 0.5 }
+      ].map((denomination) => ({ ...denomination, quantity: 0, subtotal: 0 }))
+    };
+    const mxnContext: CashAllocationContext = {
+      ...context,
+      businessDate: '2026-12-07',
+      officeName: 'Insurgentes',
+      currencyCode: 'MXN',
+      vaultBalance: 0,
+      currencies: [mxn]
+    };
+    /** The breakdown from the WEB-1586 recording: MXN 31,394.00 in 1,006 pieces. */
+    const reported = [
+      { denominationId: 'MXN-1000', quantity: 10 },
+      { denominationId: 'MXN-500', quantity: 20 },
+      { denominationId: 'MXN-200', quantity: 30 },
+      { denominationId: 'MXN-100', quantity: 4 },
+      { denominationId: 'MXN-50', quantity: 23 },
+      { denominationId: 'MXN-20', quantity: 34 },
+      { denominationId: 'MXN-10', quantity: 76 },
+      { denominationId: 'MXN-5', quantity: 400 },
+      { denominationId: 'MXN-2', quantity: 20 },
+      { denominationId: 'MXN-1', quantity: 339 },
+      { denominationId: 'MXN-0.50', quantity: 50 }
+    ];
+    /** The preview rejection captured in the recording, as Fineract returns it. */
+    const missingContra = {
+      status: 404,
+      error: {
+        developerMessage: 'The requested resource is not available.',
+        httpStatusCode: '404',
+        defaultUserMessage: 'The requested resource is not available.',
+        userMessageGlobalisationCode: 'error.msg.resource.not.found',
+        errors: [
+          {
+            developerMessage: 'Financial Activity account with for the financial Activity with Id 300 does not exist',
+            defaultUserMessage: 'Financial Activity account with for the financial Activity with Id 300 does not exist',
+            userMessageGlobalisationCode: 'error.msg.financialActivityAccount.not.found',
+            parameterName: 'id',
+            args: [{ value: 300 }]
+          }
+        ]
+      }
+    };
+
+    function openMxn(permissions?: string[]): HTMLElement {
+      fixture.destroy();
+      if (permissions) {
+        const auth = TestBed.inject(AuthenticationService);
+        jest.spyOn(auth, 'getCredentials').mockReturnValue({ ...auth.getCredentials()!, permissions });
+      }
+      service.getCashAllocationContext
+        .mockReset()
+        .mockImplementation((_officeId, currencyCode) => of({ ...mxnContext, currencyCode: currencyCode ?? null }));
+      fixture = TestBed.createComponent(CashAllocationComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      reported.forEach(({ denominationId, quantity }) =>
+        component.denominations.controls
+          .find((control) => control.controls.denominationId.value === denominationId)!
+          .controls.quantity.setValue(quantity)
+      );
+      return fixture.nativeElement;
+    }
+
+    it('previews the reported MXN 31,394.00 opening with catalog identifiers, the context date and no cashier', () => {
+      openMxn();
+
+      expect(component.total).toBe('31394.00');
+      component.preview();
+
+      const request = service.previewCashAllocation.mock.calls[0][0];
+      expect(request).toEqual({
+        idempotencyKey: expect.any(String),
+        operationType: 'SAFE_VAULT_OPENING',
+        officeId: 1,
+        businessDate: '2026-12-07',
+        currencyCode: 'MXN',
+        amount: '31394.00',
+        denominations: reported
+      });
+      expect(request).not.toHaveProperty('sourceCashierId');
+      expect(request).not.toHaveProperty('destinationCashierId');
+      expect(request.denominations.reduce((pieces, line) => pieces + line.quantity, 0)).toBe(1006);
+      expect(dialog.open).toHaveBeenCalledTimes(1);
+    });
+
+    it('names the missing opening balance contra mapping beside Preview, posts nothing and allows a new preview', () => {
+      const element = openMxn();
+      service.previewCashAllocation.mockReturnValueOnce(throwError(() => missingContra));
+
+      component.preview();
+      fixture.detectChanges();
+
+      expect(component.errorMessage).toBe('cashAllocation.errors.accountingMapping');
+      expect(component.accountingMapping).toBe('labels.accounting.financialActivity.openingBalancesTransferContra');
+      expect(dialog.open).not.toHaveBeenCalled();
+      expect(service.createCashAllocation).not.toHaveBeenCalled();
+      const actionError = element.querySelector('[data-testid="cash-allocation-action-error"]');
+      expect(actionError?.textContent).toContain('cashAllocation.errors.accountingMapping');
+      expect(actionError?.nextElementSibling?.classList).toContain('actions');
+      expect(element.querySelectorAll('[role="alert"]')).toHaveLength(1);
+      expect(element.querySelector('[data-testid="cash-allocation-request-accounting"]')).not.toBeNull();
+      expect(element.querySelector('[data-testid="cash-allocation-configure-accounting"]')).toBeNull();
+      expect(element.textContent).not.toContain('Financial Activity account with');
+      expect(component.denominations.at(7).controls.quantity.value).toBe(400);
+      const scroll = HTMLElement.prototype.scrollIntoView as jest.Mock;
+      TestBed.tick();
+      expect(scroll).toHaveBeenCalledTimes(1);
+      expect(scroll).toHaveBeenCalledWith({ block: 'nearest' });
+      expect(scroll.mock.contexts[0]).toBe(actionError?.nextElementSibling);
+
+      component.preview();
+      fixture.detectChanges();
+      expect(service.previewCashAllocation).toHaveBeenCalledTimes(2);
+      expect(dialog.open).toHaveBeenCalledTimes(1);
+      expect(element.querySelector('[data-testid="cash-allocation-action-error"]')).toBeNull();
+    });
+
+    it.each([
+      { granted: 'ALL_FUNCTIONS', linked: true },
+      { granted: 'READ_FINANCIALACTIVITYACCOUNT CREATE_FINANCIALACTIVITYACCOUNT', linked: true },
+      { granted: 'ALL_FUNCTIONS_READ CREATE_FINANCIALACTIVITYACCOUNT', linked: true },
+      { granted: 'ALL_FUNCTIONS_READ', linked: false },
+      { granted: 'READ_FINANCIALACTIVITYACCOUNT', linked: false }
+    ])('with $granted offers the Financial Activity Mappings link: $linked', ({ granted, linked }) => {
+      const element = openMxn([
+        'READ_BASE_TELLER_CASH_ALLOCATION',
+        'CREATE_BASE_TELLER_CASH_ALLOCATION',
+        ...granted.split(' ')
+      ]);
+      service.previewCashAllocation.mockReturnValueOnce(throwError(() => missingContra));
+
+      component.preview();
+      fixture.detectChanges();
+
+      const link = element.querySelector('[data-testid="cash-allocation-configure-accounting"]');
+      expect(link?.getAttribute('href') ?? null).toBe(linked ? '/accounting/financial-activity-mappings' : null);
+      expect(element.textContent).toContain(
+        linked ? 'cashAllocation.guidance.configureAccounting' : 'cashAllocation.guidance.requestAccounting'
+      );
+    });
+
+    it.each([
+      { activity: 101, label: 'labels.accounting.financialActivity.cashAtMainVault' },
+      { activity: 102, label: 'labels.accounting.financialActivity.cashAtTeller' },
+      { activity: '300', label: 'labels.accounting.financialActivity.openingBalancesTransferContra' }
+    ])('names financial activity $activity from the backend arguments', ({ activity, label }) => {
+      openMxn();
+      service.previewCashAllocation.mockReturnValueOnce(
+        throwError(() => ({
+          status: 404,
+          error: {
+            errors: [
+              {
+                userMessageGlobalisationCode: 'error.msg.financialActivityAccount.not.found',
+                args: [{ value: activity }]
+              }
+            ]
+          }
+        }))
+      );
+      component.preview();
+      expect(component.accountingMapping).toBe(label);
+    });
+
+    it.each([
+      [[{ value: 999 }]],
+      [[{ value: 'constructor' }]],
+      [undefined]
+    ])('falls back to the general accounting guidance for unknown arguments %j', (args) => {
+      openMxn();
+      service.previewCashAllocation.mockReturnValueOnce(
+        throwError(() => ({
+          status: 404,
+          error: { errors: [{ userMessageGlobalisationCode: 'error.msg.financialActivityAccount.not.found', args }] }
+        }))
+      );
+      component.preview();
+      expect(component.errorMessage).toBe('cashAllocation.errors.accounting');
+      expect(component.accountingMapping).toBe('');
+    });
+
+    it('names a mapping removed between preview and confirmation beside Preview without posting again', () => {
+      const element = openMxn();
+      dialog.open.mockReturnValue({ afterClosed: () => of(true) });
+      service.createCashAllocation.mockReturnValueOnce(throwError(() => missingContra));
+
+      component.preview();
+      fixture.detectChanges();
+
+      expect(component.errorMessage).toBe('cashAllocation.errors.accountingMapping');
+      expect(component.receipt).toBeUndefined();
+      expect(service.createCashAllocation).toHaveBeenCalledTimes(1);
+      expect(component.canRetryPost).toBe(false);
+      expect(element.querySelector('[data-testid="cash-allocation-action-error"]')?.textContent).toContain(
+        'cashAllocation.errors.accountingMapping'
+      );
+      expect(component.denominations.at(0).controls.quantity.enabled).toBe(true);
+    });
+
+    it('keeps an unresolved post above the form with its same-transaction retry', () => {
+      const element = openMxn();
+      dialog.open.mockReturnValue({ afterClosed: () => of(true) });
+      service.createCashAllocation.mockReturnValueOnce(throwError(() => ({ status: 0 })));
+
+      component.preview();
+      fixture.detectChanges();
+
+      expect(component.canRetryPost).toBe(true);
+      expect(element.querySelector('[data-testid="cash-allocation-action-error"]')).toBeNull();
+      expect(element.querySelector('[data-testid="cash-allocation-error"]')).not.toBeNull();
+      expect(element.textContent).toContain('cashAllocation.actions.retrySameTransaction');
+    });
+
+    it('reports a posted allocation with a failed receipt as recorded and only rereads the receipt', () => {
+      service.getCashAllocation
+        .mockReturnValueOnce(throwError(() => ({ status: 503, error: { defaultUserMessage: 'Service unavailable' } })))
+        .mockReturnValueOnce(of(receipt));
+      dialog.open.mockReturnValue({ afterClosed: () => of(true) });
+      enterCash();
+
+      component.preview();
+      fixture.detectChanges();
+
+      const element: HTMLElement = fixture.nativeElement;
+      expect(component.errorMessage).toBe('cashAllocation.errors.receipt');
+      expect(element.querySelector('[data-testid="cash-allocation-recorded"]')?.textContent).toContain(
+        'cashAllocation.guidance.recorded'
+      );
+      expect(element.textContent).not.toContain('cashAllocation.guidance.pending');
+      expect(element.textContent).not.toContain('cashAllocation.actions.retrySameTransaction');
+      expect(element.textContent).not.toContain('Service unavailable');
+
+      component.retryPosting();
+
+      expect(service.createCashAllocation).toHaveBeenCalledTimes(1);
+      expect(service.getCashAllocation).toHaveBeenNthCalledWith(2, 77);
+      expect(component.receipt).toEqual(receipt);
+    });
+
+    it('refreshes only the selected currency for a new operation after a completed opening', () => {
+      dialog.open.mockReturnValue({ afterClosed: () => of(true) });
+      enterCash();
+      component.preview();
+      expect(component.receipt).toEqual(receipt);
+      service.getCashAllocationContext
+        .mockClear()
+        .mockReturnValueOnce(
+          of({ ...context, currencyCode: 'CRC', vaultBalance: '1200.75', currencies: [context.currencies[0]] })
+        );
+
+      component.newOperation();
+
+      expect(service.getCashAllocationContext).toHaveBeenCalledTimes(1);
+      expect(service.getCashAllocationContext).toHaveBeenCalledWith(1, 'CRC');
+      expect(component.receipt).toBeUndefined();
+      expect(component.context?.vaultBalance).toBe('1200.75');
+      expect(component.currencyOptions.map((currency) => currency.code).join()).toBe('CRC,JPY');
+      expect(component.denominations.controls.every((control) => control.controls.quantity.value === 0)).toBe(true);
+      expect(component.canPreview).toBe(false);
+    });
+
+    it('rediscovers currencies for a new operation when the office changed after the opening', () => {
+      dialog.open.mockReturnValue({ afterClosed: () => of(true) });
+      enterCash();
+      component.preview();
+      const auth = TestBed.inject(AuthenticationService);
+      jest.spyOn(auth, 'getCredentials').mockReturnValue({ ...auth.getCredentials()!, officeId: 2 });
+      service.getCashAllocationContext
+        .mockClear()
+        .mockImplementation((_officeId, currencyCode) =>
+          of({ ...context, officeId: 2, currencyCode: currencyCode ?? null, currencies: [context.currencies[1]] })
+        );
+
+      component.newOperation();
+
+      expect(service.getCashAllocationContext).toHaveBeenNthCalledWith(1, 2, undefined);
+      expect(service.getCashAllocationContext).toHaveBeenNthCalledWith(2, 2, 'JPY');
+      expect(component.currencyOptions.map((currency) => currency.code)).toEqual(['JPY']);
+      expect(component.context?.officeId).toBe(2);
+    });
   });
 });

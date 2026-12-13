@@ -224,4 +224,71 @@ describe('Datatables JSON support', () => {
 
     expect(payload).toEqual({ locale: 'en', children: 2, income: 1500.75, loans_elsewhere: 0 });
   });
+
+  it('keeps blank optional date fields as null without attaching dateFormat and formats entered dates', () => {
+    const inputs = [
+      { columnName: 'birth_date', columnDisplayType: 'DATE' },
+      { columnName: 'verified_at', columnDisplayType: 'DATETIME' }
+    ];
+
+    const blankPayload = datatables.buildPayload(inputs, { birth_date: '', verified_at: null }, 'yyyy-MM-dd', {
+      locale: 'en'
+    });
+    expect(blankPayload).toEqual({ locale: 'en', birth_date: null, verified_at: null });
+    expect('dateFormat' in blankPayload).toBe(false);
+
+    const populatedPayload = datatables.buildPayload(
+      inputs,
+      { birth_date: new Date(2024, 0, 15), verified_at: undefined },
+      'yyyy-MM-dd',
+      { locale: 'en' }
+    );
+    expect(populatedPayload).toEqual({
+      locale: 'en',
+      birth_date: '2024-01-15',
+      verified_at: null,
+      dateFormat: 'yyyy-MM-dd'
+    });
+  });
+
+  it('handles null or non-array inputs safely in buildPayload, getFormfields, filterSystemColumns, getInputName, and getCodeLookupValue', () => {
+    expect(datatables.buildPayload(null as any, null as any, 'yyyy-MM-dd', { locale: 'en' })).toEqual({
+      locale: 'en'
+    });
+    expect(datatables.buildPayload(undefined as any, undefined as any, 'yyyy-MM-dd', undefined as any)).toEqual({});
+    expect(datatables.getFormfields(null as any, null as any, null as any)).toEqual([]);
+    expect(datatables.filterSystemColumns(null as any)).toEqual([]);
+    expect(datatables.getInputName(null as any)).toBe('');
+    expect(datatables.getInputName({ columnName: 'gender_cd_gender' })).toBe('gender');
+    expect(datatables.getCodeLookupValue({ columnValues: 'invalid' }, 10)).toBe('');
+    expect(datatables.getCodeLookupValue({ columnValues: [{ id: 10, value: 'Active' }] }, 10)).toBe('Active');
+    expect(datatables.getCodeLookupValue({ columnValues: [{ id: 10, value: 'Active' }] }, 99)).toBe('99');
+
+    const filtered = datatables.filterSystemColumns([
+      { columnName: 'id' },
+      { columnName: 'custom_field' }
+    ]);
+    expect(filtered).toEqual([{ columnName: 'custom_field', idx: 1 }]);
+  });
+
+  it('matches snake_case and compact phone field names while rejecting non-phone names', () => {
+    expect(datatables.isPhoneNumberField('client_phone')).toBe(true);
+    expect(datatables.isPhoneNumberField('office_phone_number')).toBe(true);
+    expect(datatables.isPhoneNumberField('home_phone')).toBe(true);
+    expect(datatables.isPhoneNumberField('officePhone')).toBe(true);
+    expect(datatables.isPhoneNumberField('officephone')).toBe(true);
+    expect(datatables.isPhoneNumberField('mobile_no')).toBe(true);
+    expect(datatables.isPhoneNumberField('client_name')).toBe(false);
+    expect(datatables.isPhoneNumberField('')).toBe(false);
+    expect(datatables.isPhoneNumberField(null as any)).toBe(false);
+  });
+
+  it('accepts only http and https URLs in isValidUrl', () => {
+    expect(datatables.isValidUrl('https://mifos.org/path')).toBe(true);
+    expect(datatables.isValidUrl('http://localhost:4200')).toBe(true);
+    expect(datatables.isValidUrl('httpd://example.com')).toBe(false);
+    expect(datatables.isValidUrl('javascript:alert(1)')).toBe(false);
+    expect(datatables.isValidUrl('not-a-url')).toBe(false);
+    expect(datatables.isValidUrl('')).toBe(false);
+  });
 });

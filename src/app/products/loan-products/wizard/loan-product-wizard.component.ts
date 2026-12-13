@@ -108,6 +108,7 @@ import {
   isValidRepaymentDayPair,
   secondRepaymentDayOptions
 } from 'app/shared/loan/semi-monthly/semi-monthly';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Fallback currency symbols for the Review banner, keyed by ISO currency code. Used only when the
@@ -287,6 +288,7 @@ const BUY_DOWN_FEE_REVIEW_FIELDS: ReadonlyArray<{ key: keyof BuyDownFee; label: 
   styleUrls: ['./loan-product-wizard.component.scss']
 })
 export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewChecked, OnDestroy {
+  private pendingApproval = inject(PendingApprovalService);
   private readonly fb = inject(FormBuilder);
   private readonly productsService = inject(ProductsService);
   private readonly loanProducts = inject(LoanProducts);
@@ -2831,6 +2833,13 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
     this.productsService
       .createLoanProduct(this.loanProductService.loanProductPath, payload)
       .subscribe((response: any) => {
+        if (
+          this.pendingApproval.handle(response, ['/products/loan-products'], {
+            queryParams: { productType: this.loanProductService.productType.value }
+          })
+        ) {
+          return;
+        }
         this.router.navigate(
           [
             '/',

@@ -108,3 +108,54 @@ describe('CreateSavingsAccountComponent charges', () => {
     expect(submittedCharge(2).feeOnMonthDay).toBeNull();
   });
 });
+
+describe('CreateSavingsAccountComponent unsaved changes', () => {
+  let component: CreateSavingsAccountComponent;
+
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ActivatedRoute, useValue: { data: of({ savingsAccountTemplate: {} }) } },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: SavingsService, useValue: {} },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } },
+        { provide: SettingsService, useValue: {} },
+        Dates,
+        DatePipe
+      ]
+    });
+    component = TestBed.runInInjectionContext(() => new CreateSavingsAccountComponent());
+    component.savingsAccountDetailsStep = { savingsAccountDetailsForm: { dirty: false } } as any;
+    component.savingsAccountTermsStep = { savingsAccountTermsForm: { dirty: false } } as any;
+    component.savingsAccountChargesStep = { pristine: true } as any;
+  });
+
+  it('has nothing to lose when the user has not touched the application', () => {
+    expect(component.hasUnsavedChanges()).toBe(false);
+  });
+
+  it.each([
+    [
+      'the details step',
+      (c: CreateSavingsAccountComponent) => ((c.savingsAccountDetailsForm as any).dirty = true)
+    ],
+    [
+      'the terms step',
+      (c: CreateSavingsAccountComponent) => ((c.savingsAccountTermsForm as any).dirty = true)
+    ],
+    [
+      'the charges step',
+      (c: CreateSavingsAccountComponent) => (c.savingsAccountChargesStep.pristine = false)
+    ]
+  ])('reports unsaved changes made on %s', (_step, edit) => {
+    edit(component);
+    expect(component.hasUnsavedChanges()).toBe(true);
+  });
+
+  it('lets the page go once the application has been submitted', () => {
+    (component.savingsAccountTermsForm as any).dirty = true;
+    component.isSubmitting = true;
+    expect(component.hasUnsavedChanges()).toBe(false);
+  });
+});

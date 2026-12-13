@@ -18,8 +18,35 @@
         </div>
       }
 
-      @if (errorMessage) {
-        <div class="error-message" role="alert">{{ errorMessage | translate }}</div>
+      <ng-template #errorAlert>
+        <div class="error-message" role="alert" data-testid="cash-allocation-error">
+          {{ errorMessage | translate: { mapping: accountingMapping | translate } }}
+        </div>
+        @if (errorMessage === 'cashAllocation.errors.accountingMapping') {
+          @if (canConfigureAccounting) {
+            <p class="workflow-guidance">
+              {{
+                'cashAllocation.guidance.configureAccounting' | translate: { mapping: accountingMapping | translate }
+              }}
+            </p>
+            <a
+              mat-stroked-button
+              class="accounting-link"
+              routerLink="/accounting/financial-activity-mappings"
+              data-testid="cash-allocation-configure-accounting"
+            >
+              {{ 'labels.text.Financial Activity Mappings' | translate }}
+            </a>
+          } @else {
+            <p class="workflow-guidance" data-testid="cash-allocation-request-accounting">
+              {{ 'cashAllocation.guidance.requestAccounting' | translate: { mapping: accountingMapping | translate } }}
+            </p>
+          }
+        }
+      </ng-template>
+
+      @if (errorMessage && !showsErrorAtActions) {
+        <ng-container [ngTemplateOutlet]="errorAlert"></ng-container>
         @if (canRead && (!context || denominations.length === 0) && !receipt) {
           <button
             data-testid="cash-allocation-context-retry"
@@ -50,14 +77,24 @@
       }
 
       @if (canRetryPost) {
-        <p class="workflow-guidance" role="status">{{ 'cashAllocation.guidance.pending' | translate }}</p>
+        @if (allocationRecorded) {
+          <p class="workflow-guidance" role="status" data-testid="cash-allocation-recorded">
+            {{ 'cashAllocation.guidance.recorded' | translate }}
+          </p>
+        } @else {
+          <p class="workflow-guidance" role="status">{{ 'cashAllocation.guidance.pending' | translate }}</p>
+        }
         <p>
           {{ 'cashAllocation.labels.businessDate' | translate }}: {{ recoveryRequest?.businessDate }} ·
           {{ 'cashAllocation.labels.totalCash' | translate }}: {{ recoveryRequest?.amount }}
           {{ recoveryRequest?.currencyCode }}
         </p>
         <button mat-stroked-button type="button" (click)="retryPosting()" [disabled]="isPosting">
-          {{ 'cashAllocation.actions.retrySameTransaction' | translate }}
+          @if (allocationRecorded) {
+            {{ 'labels.buttons.Retry' | translate }}
+          } @else {
+            {{ 'cashAllocation.actions.retrySameTransaction' | translate }}
+          }
         </button>
       }
 
@@ -231,7 +268,12 @@
             @if (insufficientSourceBalance) {
               <p class="error-message" role="alert">{{ 'cashAllocation.errors.insufficientSource' | translate }}</p>
             }
-            <div class="actions">
+            @if (showsErrorAtActions) {
+              <div class="action-error" data-testid="cash-allocation-action-error">
+                <ng-container [ngTemplateOutlet]="errorAlert"></ng-container>
+              </div>
+            }
+            <div class="actions" #formActions>
               <button mat-raised-button color="primary" type="submit" [disabled]="!canPreview">
                 @if (isPreviewing || isPosting) {
                   {{ 'cashAllocation.status.processing' | translate }}
