@@ -157,8 +157,8 @@ const routes: Routes = [
             component: CreditOriginationStatusComponent,
             canActivate: [creditOriginationStatusGuard],
             data: {
-              title: 'Credit Origination Status',
-              breadcrumb: 'Credit Origination Status',
+              title: 'creditOrigination.title',
+              breadcrumb: 'creditOrigination.title',
               routeParamBreadcrumb: false,
               permissions: [CREDIT_ORIGINATION_BOARD_PERMISSION]
             }

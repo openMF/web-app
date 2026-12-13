@@ -7,6 +7,7 @@
  */
 
 import { _ as extract } from '@ngx-translate/core';
+import { statusLabelKey, UNKNOWN_STATUS_LABEL_KEY } from '@pipes/status-label.pipe';
 
 /** Translation keys for backend codes; unknown codes fall back to a neutral label, never the raw enum. */
 export const STAGE_LABELS: Record<string, string> = {
@@ -64,12 +65,49 @@ export const ENTRY_SOURCE_LABELS: Record<string, string> = {
   STAGE_REOPENED: extract('creditOrigination.aging.sources.STAGE_REOPENED')
 };
 
+/** System sources published by CreditOriginationStageDerivation. Event rows can also carry provider text. */
+const EVIDENCE_SOURCE_LABELS: Record<string, string> = {
+  ...ENTRY_SOURCE_LABELS,
+  m_prospect_registration: ENTRY_SOURCE_LABELS['m_prospect_registration.created_on_utc'],
+  'm_prospect_registration.registration_status': ENTRY_SOURCE_LABELS['m_prospect_registration.created_on_utc'],
+  'm_client.status_enum,m_client.activation_date': extract('labels.inputs.Client Status'),
+  m_client_kyc_verification: STAGE_LABELS['COMPLIANCE'],
+  'm_client_kyc_verification,m_client_kyc_decision': STAGE_LABELS['COMPLIANCE'],
+  'm_loan.loan_status_id,m_loan.approvedon_date': STAGE_LABELS['APPROVAL'],
+  'm_loan.disbursedon_date': extract('labels.inputs.Disbursement Date'),
+  'm_loan.loan_status_id,m_loan_transaction': extract('labels.inputs.Loan Account')
+};
+
+export function evidenceSourceLabel(source: string): string | null {
+  return Object.hasOwn(EVIDENCE_SOURCE_LABELS, source) ? EVIDENCE_SOURCE_LABELS[source] : null;
+}
+
+export function loanStatusLabel(status: string): string {
+  // The plugin sends the Fineract LoanStatus enum name. Resolve it through the existing Fineract labels.
+  const code = `loanStatusType.${status.trim().toLowerCase().replaceAll('_', '.')}`;
+  const label = statusLabelKey('loan', code);
+  return label === UNKNOWN_STATUS_LABEL_KEY ? (statusLabelKey('loan', status) ?? label) : label;
+}
+
+export function sourceStatusLabel(status: string): string {
+  const code = status.trim().toUpperCase().replaceAll(' ', '_');
+  if (code === 'SUBMITTED') return extract('labels.text.Submitted');
+  if (code === 'DECLINED') return STATUS_LABELS['REJECTED'];
+  if (code === 'IN_REVIEW') return COMPONENT_STATUS_LABELS['IN_PROGRESS'];
+  if (Object.hasOwn(STATUS_LABELS, code)) return STATUS_LABELS[code];
+  if (Object.hasOwn(COMPONENT_STATUS_LABELS, code)) return COMPONENT_STATUS_LABELS[code];
+  const label = loanStatusLabel(status);
+  return label === UNKNOWN_STATUS_LABEL_KEY ? stageStatusLabel(null) : label;
+}
+
 export function stageLabel(code: string | null | undefined): string {
   return STAGE_LABELS[code ?? ''] ?? extract('creditOrigination.unknownStage');
 }
 
 export function stageStatusLabel(status: string | null | undefined): string {
-  return STATUS_LABELS[status ?? ''] ?? extract('creditOrigination.statuses.UNKNOWN');
+  return status && Object.hasOwn(STATUS_LABELS, status)
+    ? STATUS_LABELS[status]
+    : extract('creditOrigination.statuses.UNKNOWN');
 }
 
 export function statusClass(status: string | null | undefined): string {
