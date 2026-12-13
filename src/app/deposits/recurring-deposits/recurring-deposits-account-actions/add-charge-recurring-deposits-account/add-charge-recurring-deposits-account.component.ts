@@ -27,6 +27,8 @@ import { catchError, switchMap } from 'rxjs/operators';
 import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PositiveNumberDirective } from 'app/directives/positive-number.directive';
+import { greaterThanZeroValidator } from 'app/shared/validators/working-capital-pricing.validator';
 
 /**
  * Add Recurring Deposits Charge component.
@@ -37,7 +39,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   templateUrl: './add-charge-recurring-deposits-account.component.html',
   styleUrls: ['./add-charge-recurring-deposits-account.component.scss'],
   imports: [
-    ...STANDALONE_SHARED_IMPORTS
+    ...STANDALONE_SHARED_IMPORTS,
+    PositiveNumberDirective
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -139,7 +142,10 @@ export class AddChargeRecurringDepositsAccountComponent implements OnInit {
       ],
       amount: [
         '',
-        Validators.required
+        [
+          Validators.required,
+          greaterThanZeroValidator()
+        ]
       ],
       chargeCalculationType: [{ value: '', disabled: true }],
       chargeTimeType: [{ value: '', disabled: true }]
