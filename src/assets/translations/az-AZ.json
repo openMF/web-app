@@ -3671,6 +3671,7 @@
       "Is Dependent": "Himayədədir",
       "Is Dependent?": "Himayədədir",
       "Differential rate needs a base lending rate": "Diferensial dərəcə üçün aktiv baza kredit dərəcəsi lazımdır və baza kredit dərəcəsi diferensial ola bilməz",
+      "Only one base lending rate is allowed": "Artıq başqa aktiv baza kredit dərəcəsi mövcuddur. Yalnız birinə icazə verilir",
       "Is Differential": "Fərq tətbiq olunur",
       "Is Equal Amortization": "Bərabər amortizasiyadırmı?",
       "Is Floating Rate": "Dəyişən dərəcədir",

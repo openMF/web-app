@@ -21,13 +21,14 @@ import { EditFloatingRateComponent } from './edit-floating-rate.component';
 describe('EditFloatingRateComponent differential periods', () => {
   const markForCheck = jest.fn();
 
-  function createScreen(floatingrates: object[]): EditFloatingRateComponent {
+  function createScreen(floatingrates: object[], overrides: object = {}): EditFloatingRateComponent {
     const floatingRate = {
       id: 1,
       name: 'Edited',
       isBaseLendingRate: false,
       isActive: true,
-      ratePeriods: [{ fromDate: '2030-01-01', isDifferentialToBaseLendingRate: true }]
+      ratePeriods: [{ fromDate: '2030-01-01', isDifferentialToBaseLendingRate: true }],
+      ...overrides
     };
     TestBed.configureTestingModule({
       providers: [
@@ -74,6 +75,33 @@ describe('EditFloatingRateComponent differential periods', () => {
     const component = createScreen([base(2)]);
     component.floatingRateForm.patchValue({ isBaseLendingRate: true });
     expect(component.hasInvalidDifferential).toBe(true);
+  });
+
+  it('blocks a second base lending rate', () => {
+    const component = createScreen([base(2)]);
+    expect(component.hasDuplicateBaseRate).toBe(false);
+    component.floatingRateForm.patchValue({ isBaseLendingRate: true });
+    expect(component.hasDuplicateBaseRate).toBe(true);
+  });
+
+  it.each([
+    [
+      'it is the current base rate',
+      [base(1)]
+    ],
+    [
+      'the other base rate is inactive',
+      [base(2, false)]
+    ]
+  ])('allows ticking base lending rate when %s', (_, floatingrates) => {
+    const component = createScreen(floatingrates);
+    component.floatingRateForm.patchValue({ isBaseLendingRate: true });
+    expect(component.hasDuplicateBaseRate).toBe(false);
+  });
+
+  it('blocks saving an inactive base rate while another one is active', () => {
+    const component = createScreen([base(2)], { isBaseLendingRate: true, isActive: false });
+    expect(component.hasDuplicateBaseRate).toBe(true);
   });
 
   it('clears the error and refreshes the view when the period is deleted', () => {

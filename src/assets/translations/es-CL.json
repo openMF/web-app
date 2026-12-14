@@ -3848,6 +3848,7 @@
       "Is Dependent": "Es dependiente",
       "Is Dependent?": "¿Es dependiente?",
       "Differential rate needs a base lending rate": "Una tasa diferencial requiere una tasa base de préstamo activa, y una tasa base de préstamo no puede ser diferencial",
+      "Only one base lending rate is allowed": "Ya existe otra tasa base de préstamo activa. Solo se permite una",
       "Is Differential": "¿Es diferencial",
       "Is Equal Amortization": "¿Amortizaciones iguales?",
       "Is Floating Rate": "¿Es tasa variable",

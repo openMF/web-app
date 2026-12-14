@@ -3849,6 +3849,7 @@
       "Is Dependent": "Je závislý",
       "Is Dependent?": "Je závislý",
       "Differential rate needs a base lending rate": "Diferenciální sazba vyžaduje aktivní základní úvěrovou sazbu a základní úvěrová sazba nemůže být diferenciální",
+      "Only one base lending rate is allowed": "Jiná aktivní základní úvěrová sazba již existuje. Povolena je pouze jedna",
       "Is Differential": "Je Diferenciální",
       "Is Equal Amortization": "Je Rovná amortizace",
       "Is Floating Rate": "Je pohyblivá sazba",

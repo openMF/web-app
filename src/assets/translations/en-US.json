@@ -3877,6 +3877,7 @@
       "Is Dependent": "Is Dependent",
       "Is Dependent?": "Is Dependent",
       "Differential rate needs a base lending rate": "A differential rate needs an active base lending rate, and a base lending rate cannot be differential",
+      "Only one base lending rate is allowed": "Another active base lending rate already exists. Only one is allowed",
       "Is Differential": "Is Differential",
       "Is Equal Amortization": "Is Equal Amortization?",
       "Is Floating Rate": "Is Floating Rate",
