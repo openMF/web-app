@@ -280,6 +280,85 @@ describe('GeneralTabComponent accounts', () => {
     }
   });
 
+  it('shows the original amount of the most recently submitted loan as Last Loan Amount', () => {
+    const loan = (id: number, originalLoan: number, submittedOnDate: number[]) => ({
+      id,
+      accountNo: String(id).padStart(9, '0'),
+      productName: 'Personal Loan',
+      status: { value: 'Closed (obligations met)', closed: true },
+      currency: { code: 'USD' },
+      originalLoan,
+      timeline: { submittedOnDate }
+    });
+    load({
+      loanAccounts: [
+        loan(
+          1,
+          1000,
+          [
+            2025,
+            1,
+            10
+          ]
+        ),
+        loan(
+          2,
+          5000,
+          [
+            2026,
+            3,
+            5
+          ]
+        ),
+        loan(
+          3,
+          2500,
+          [
+            2025,
+            11,
+            20
+          ]
+        )
+      ]
+    });
+
+    expect(component.performanceHistory.lastLoanAmount).toBe(5000);
+  });
+
+  it('skips a newer loan that has no disbursed amount yet for Last Loan Amount', () => {
+    load({
+      loanAccounts: [
+        {
+          id: 1,
+          accountNo: '000000001',
+          productName: 'Personal Loan',
+          status: { value: 'Active', active: true },
+          currency: { code: 'USD' },
+          originalLoan: 5000,
+          timeline: { submittedOnDate: [
+              2025,
+              6,
+              1
+            ] }
+        },
+        {
+          id: 2,
+          accountNo: '000000002',
+          productName: 'Personal Loan',
+          status: { value: 'Submitted and pending approval', pendingApproval: true },
+          currency: { code: 'USD' },
+          timeline: { submittedOnDate: [
+              2026,
+              2,
+              1
+            ] }
+        }
+      ]
+    });
+
+    expect(component.performanceHistory.lastLoanAmount).toBe(5000);
+  });
+
   it('updates an already checked OnPush child after asynchronous route data arrives', async () => {
     select('fixed');
     await Promise.resolve();
