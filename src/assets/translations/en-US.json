@@ -69,7 +69,8 @@
     "detailsUnavailable": "Account details unavailable.",
     "historyUnavailable": "Recent transactions unavailable.",
     "safetyNotice": "Confirm the customer’s identity and the destination account number before continuing.",
-    "customerUnavailable": "The customer and account ownership could not be confirmed. Please select the customer again."
+    "customerUnavailable": "The customer and account ownership could not be confirmed. Please select the customer again.",
+    "searchRequired": "Search is required."
   },
   "checkerInbox": {
     "status": {

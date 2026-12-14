@@ -69,7 +69,8 @@
     "detailsUnavailable": "Sąskaitos duomenys nepasiekiami.",
     "historyUnavailable": "Naujausios operacijos nepasiekiamos.",
     "safetyNotice": "Prieš tęsdami patvirtinkite kliento tapatybę ir paskirties sąskaitos numerį.",
-    "customerUnavailable": "Nepavyko patvirtinti kliento ir sąskaitos nuosavybės. Pasirinkite klientą iš naujo."
+    "customerUnavailable": "Nepavyko patvirtinti kliento ir sąskaitos nuosavybės. Pasirinkite klientą iš naujo.",
+    "searchRequired": "Paieška yra privaloma."
   },
   "checkerInbox": {
     "status": {

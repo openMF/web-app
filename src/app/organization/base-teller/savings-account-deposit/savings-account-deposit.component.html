@@ -76,6 +76,9 @@
                           <mat-icon>close</mat-icon>
                         </button>
                       }
+                      @if (lookupForm.controls.search.hasError('required')) {
+                        <mat-error>{{ 'depositSelection.searchRequired' | translate }}</mat-error>
+                      }
                     </mat-form-field>
                     <mat-autocomplete
                       #lookupAutocomplete="matAutocomplete"

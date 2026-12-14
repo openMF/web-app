@@ -222,7 +222,7 @@ export class CreditApplicationsComponent implements OnInit {
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
   private routePath = this.route.snapshot.routeConfig?.path;
-  isMassRejection = this.routePath === 'mass-rejection' || this.route.snapshot.data['title'] === 'Mass Rejection';
+  isMassRejection = this.routePath === 'mass-rejection';
   isRequests = !this.isMassRejection;
   creditApplicationsForm: UntypedFormGroup = this.createSearchForm();
 
