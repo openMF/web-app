@@ -11835,6 +11835,10 @@
       "CASHIER_TRANSACTION": "Transacción de caja"
     },
     "operations": {
+      "multiDeposit": {
+        "description": "Usa el efectivo contado para uno o más depósitos y concilia el cambio.",
+        "terms": "entradas, depósitos, multidepósito, efectivo, caja, cambio"
+      },
       "cashOperationHistory": {
         "title": "Historial de operaciones de efectivo",
         "description": "Depósitos bancarios y en tránsito registrados",
@@ -12672,6 +12676,75 @@
       "NET_CUSTOMER_PROCEEDS": "Importe neto para el cliente",
       "ADJUSTMENT": "Ajuste",
       "RETAINED_FINANCED_CHARGE": "Cargo financiado retenido"
+    }
+  },
+  "multiDeposit": {
+    "projectedRemaining": "Saldo remanente previsto",
+    "ineligible": "No admite depósitos",
+    "title": "Depósitos en efectivo",
+    "refresh": "Actualizar sesión",
+    "loading": "Cargando sesión…",
+    "unavailable": "El servicio de sesiones de depósito en efectivo no está disponible.",
+    "refreshRequired": "Actualiza la sesión para verificar su estado antes de continuar.",
+    "storageBlocked": "Este navegador no puede guardar la referencia para recuperarla. Los envíos de la sesión están bloqueados.",
+    "nativeBlocked": "La contabilización en efectivo está bloqueada porque los depósitos de ahorro requieren aprobación de un supervisor.",
+    "recoveryHint": "Actualiza la sesión para verificar el resultado. Si es necesario, reanuda la solicitud original con la misma referencia.",
+    "resumeRequest": "Reanudar solicitud original",
+    "remaining": "Saldo remanente",
+    "cashReceived": "Efectivo recibido",
+    "deposited": "Total depositado",
+    "pendingAllocations": "Importes reservados",
+    "changeReturned": "Cambio entregado",
+    "available": "Disponible para depósitos",
+    "differentCashier": "Esta sesión pertenece a otro cajero. Solo el cajero que la inició puede registrar efectivo o aplicar depósitos.",
+    "inflows": "Entradas de efectivo",
+    "outflows": "Salidas de efectivo",
+    "nativeCash": "Efectivo contabilizado en caja",
+    "reconciled": "Sesión completada y conciliada",
+    "reconciliationPending": "El servidor todavía no confirma la conciliación final. Actualiza la sesión para verificarla.",
+    "reconcile": "Conciliar sesión",
+    "anotherDeposit": "Realizar otro depósito",
+    "finishChange": "Finalizar y entregar cambio",
+    "complete": "Completar sesión",
+    "newSession": "Iniciar una nueva sesión",
+    "recoverSession": "Reanudar una sesión activa",
+    "changeConfirmed": "Entregué al cliente el cambio contado.",
+    "deliverChange": "Confirmar cambio y cerrar",
+    "searchHint": "Busca por número de cliente o nombre. Escribe * antes de una razón social.",
+    "eligible": "Admite depósitos",
+    "loanAccounts": "Créditos del cliente · Solo consulta",
+    "additionalCash": "Efectivo adicional recibido",
+    "covered": "Cubierto por el efectivo de la sesión",
+    "shortfall": "Efectivo adicional requerido",
+    "recordAdditional": "Registrar efectivo adicional",
+    "recordInitial": "Registrar efectivo recibido",
+    "postDeposit": "Aplicar depósito",
+    "countHint": "Cuenta los billetes y monedas del efectivo recibido o devuelto.",
+    "catalogError": "No se pudo cargar el catálogo de denominaciones.",
+    "catalogUnavailable": "No hay denominaciones verificadas para esta moneda.",
+    "expectedTender": "Efectivo esperado",
+    "operation": {
+      "submitting": "Enviando",
+      "posted": "Depósito aplicado",
+      "pending": "Depósito pendiente",
+      "uncertain": "Resultado incierto",
+      "failed": "Operación fallida",
+      "reconciliation": "Verificando la conciliación contable"
+    },
+    "status": {
+      "OPEN": "Abierta",
+      "AWAITING_ADDITIONAL_CASH": "Pendiente de efectivo adicional",
+      "RECONCILIATION_REQUIRED": "Requiere conciliación",
+      "COMPLETED": "Completada",
+      "CANCELLED": "Cancelada"
+    },
+    "allocation": {
+      "RESERVED": "Pendiente",
+      "UNCERTAIN": "Resultado incierto",
+      "POSTED": "Aplicado",
+      "PENDING_COLLECTION": "Pendiente de cobro",
+      "FAILED": "Fallido",
+      "REVERSED": "Revertido"
     }
   }
 }

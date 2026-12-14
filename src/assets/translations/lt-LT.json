@@ -11700,6 +11700,10 @@
       "CASHIER_TRANSACTION": "Kasininko operacija"
     },
     "operations": {
+      "multiDeposit": {
+        "description": "Naudokite suskaičiuotus grynuosius vienai ar kelioms įmokoms ir suderinkite grąžą.",
+        "terms": "įplaukos, įmokos, kelios įmokos, grynieji, kasa, grąža"
+      },
       "cashOperationHistory": {
         "title": "Grynųjų pinigų operacijų istorija",
         "description": "Užregistruoti banko indėliai ir įmokos kelyje",
@@ -12533,6 +12537,75 @@
       "NET_CUSTOMER_PROCEEDS": "Grynoji išmoka klientui",
       "ADJUSTMENT": "Korekcija",
       "RETAINED_FINANCED_CHARGE": "Sulaikytas finansuojamas mokestis"
+    }
+  },
+  "multiDeposit": {
+    "projectedRemaining": "Numatoma likusi suma",
+    "ineligible": "Įmokų priimti negalima",
+    "title": "Grynųjų pinigų įmokos",
+    "refresh": "Atnaujinti seansą",
+    "loading": "Įkeliamas seansas…",
+    "unavailable": "Grynųjų įmokų seansų paslauga nepasiekiama.",
+    "refreshRequired": "Atnaujinkite seansą ir patikrinkite jo būseną prieš tęsdami.",
+    "storageBlocked": "Ši naršyklė negali išsaugoti operacijos nuorodos atkūrimui. Seanso operacijos užblokuotos.",
+    "nativeBlocked": "Grynųjų įmokų registravimas užblokuotas, nes taupymo įmokoms reikia antro darbuotojo patvirtinimo.",
+    "recoveryHint": "Atnaujinkite seansą ir patikrinkite rezultatą. Jei reikia, tęskite pradinę užklausą su ta pačia nuoroda.",
+    "resumeRequest": "Tęsti pradinę užklausą",
+    "remaining": "Likusi suma",
+    "cashReceived": "Gauta grynųjų",
+    "deposited": "Bendra įmokų suma",
+    "pendingAllocations": "Rezervuotos sumos",
+    "changeReturned": "Grąžinta grąža",
+    "available": "Galima skirti įmokoms",
+    "differentCashier": "Šis seansas priklauso kitam kasininkui. Tik jį pradėjęs kasininkas gali registruoti grynuosius ar įmokas.",
+    "inflows": "Grynųjų įplaukos",
+    "outflows": "Grynųjų išlaidos",
+    "nativeCash": "Kasoje apskaityti grynieji",
+    "reconciled": "Seansas užbaigtas ir suderintas",
+    "reconciliationPending": "Serveris dar nepatvirtino galutinio suderinimo. Atnaujinkite seansą ir patikrinkite.",
+    "reconcile": "Suderinti seansą",
+    "anotherDeposit": "Atlikti kitą įmoką",
+    "finishChange": "Užbaigti ir atiduoti grąžą",
+    "complete": "Užbaigti seansą",
+    "newSession": "Pradėti naują seansą",
+    "recoverSession": "Tęsti aktyvų seansą",
+    "changeConfirmed": "Atidaviau klientui suskaičiuotą grąžą.",
+    "deliverChange": "Patvirtinti grąžą ir užbaigti",
+    "searchHint": "Ieškokite pagal kliento numerį ar vardą. Prieš įmonės pavadinimą įveskite *.",
+    "eligible": "Galima įmokėti",
+    "loanAccounts": "Paskolų sąskaitos · Tik peržiūra",
+    "additionalCash": "Papildomai gauta grynųjų",
+    "covered": "Padengta seanso grynaisiais",
+    "shortfall": "Reikia papildomų grynųjų",
+    "recordAdditional": "Registruoti papildomus grynuosius",
+    "recordInitial": "Registruoti gautus grynuosius",
+    "postDeposit": "Registruoti įmoką",
+    "countHint": "Suskaičiuokite gaunamų arba grąžinamų grynųjų banknotus ir monetas.",
+    "catalogError": "Nepavyko įkelti nominalų katalogo.",
+    "catalogUnavailable": "Šiai valiutai nėra patvirtintų nominalų.",
+    "expectedTender": "Numatyta grynųjų suma",
+    "operation": {
+      "submitting": "Siunčiama",
+      "posted": "Įmoka užregistruota",
+      "pending": "Įmoka laukiama",
+      "uncertain": "Rezultatas neaiškus",
+      "failed": "Operacija nepavyko",
+      "reconciliation": "Tikrinamas apskaitos suderinimas"
+    },
+    "status": {
+      "OPEN": "Atidarytas",
+      "AWAITING_ADDITIONAL_CASH": "Laukiama papildomų grynųjų",
+      "RECONCILIATION_REQUIRED": "Reikia suderinti",
+      "COMPLETED": "Užbaigtas",
+      "CANCELLED": "Atšauktas"
+    },
+    "allocation": {
+      "RESERVED": "Laukiama",
+      "UNCERTAIN": "Rezultatas neaiškus",
+      "POSTED": "Užregistruota",
+      "PENDING_COLLECTION": "Laukiama inkasavimo",
+      "FAILED": "Nepavyko",
+      "REVERSED": "Atšaukta priešingu įrašu"
     }
   }
 }

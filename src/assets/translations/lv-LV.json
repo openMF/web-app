@@ -11700,6 +11700,10 @@
       "CASHIER_TRANSACTION": "Kasiera darījums"
     },
     "operations": {
+      "multiDeposit": {
+        "description": "Izmantojiet saskaitīto skaidro naudu vienai vai vairākām iemaksām un saskaņojiet izdoto atlikumu.",
+        "terms": "ienākošie maksājumi, iemaksas, vairākas iemaksas, skaidra nauda, kase, atlikums"
+      },
       "cashOperationHistory": {
         "title": "Skaidras naudas operāciju vēsture",
         "description": "Reģistrētie bankas depozīti un depozīti tranzītā",
@@ -12533,6 +12537,75 @@
       "NET_CUSTOMER_PROCEEDS": "Klienta neto saņemtā summa",
       "ADJUSTMENT": "Korekcija",
       "RETAINED_FINANCED_CHARGE": "Ieturētā finansētā maksa"
+    }
+  },
+  "multiDeposit": {
+    "projectedRemaining": "Paredzamā atlikusī summa",
+    "ineligible": "Nepieņem iemaksas",
+    "title": "Skaidras naudas iemaksas",
+    "refresh": "Atsvaidzināt sesiju",
+    "loading": "Ielādē sesiju…",
+    "unavailable": "Skaidras naudas iemaksu sesiju pakalpojums nav pieejams.",
+    "refreshRequired": "Pirms turpināt, atsvaidziniet sesiju un pārbaudiet tās statusu.",
+    "storageBlocked": "Šī pārlūkprogramma nevar saglabāt operācijas atsauci atjaunošanai. Sesijas darbības ir bloķētas.",
+    "nativeBlocked": "Skaidras naudas grāmatošana ir bloķēta, jo iemaksām krājkontos nepieciešams otra darbinieka apstiprinājums.",
+    "recoveryHint": "Atsvaidziniet sesiju, lai pārbaudītu rezultātu. Vajadzības gadījumā atsāciet sākotnējo pieprasījumu ar to pašu atsauci.",
+    "resumeRequest": "Atsākt sākotnējo pieprasījumu",
+    "remaining": "Atlikusī summa",
+    "cashReceived": "Saņemtā skaidrā nauda",
+    "deposited": "Kopā iemaksāts",
+    "pendingAllocations": "Rezervētās summas",
+    "changeReturned": "Izdotais atlikums",
+    "available": "Pieejams iemaksām",
+    "differentCashier": "Šī sesija pieder citam kasierim. Tikai kasieris, kurš to atvēra, var reģistrēt skaidru naudu vai grāmatot iemaksas.",
+    "inflows": "Skaidras naudas ieplūde",
+    "outflows": "Skaidras naudas izplūde",
+    "nativeCash": "Kasē iegrāmatotā skaidrā nauda",
+    "reconciled": "Sesija pabeigta un saskaņota",
+    "reconciliationPending": "Serveris vēl nav apstiprinājis galīgo saskaņošanu. Atsvaidziniet sesiju, lai to pārbaudītu.",
+    "reconcile": "Saskaņot sesiju",
+    "anotherDeposit": "Veikt vēl vienu iemaksu",
+    "finishChange": "Pabeigt un izdot atlikumu",
+    "complete": "Pabeigt sesiju",
+    "newSession": "Sākt jaunu sesiju",
+    "recoverSession": "Atsākt aktīvu sesiju",
+    "changeConfirmed": "Es izdevu klientam saskaitīto atlikumu.",
+    "deliverChange": "Apstiprināt atlikuma izdošanu un slēgt",
+    "searchHint": "Meklējiet pēc klienta numura vai vārda. Pirms uzņēmuma nosaukuma ievadiet *.",
+    "eligible": "Pieņem iemaksas",
+    "loanAccounts": "Aizdevumu konti · Tikai apskatei",
+    "additionalCash": "Papildus saņemtā skaidrā nauda",
+    "covered": "Segts ar sesijas skaidro naudu",
+    "shortfall": "Nepieciešama papildu skaidrā nauda",
+    "recordAdditional": "Reģistrēt papildu skaidro naudu",
+    "recordInitial": "Reģistrēt saņemto skaidro naudu",
+    "postDeposit": "Grāmatot iemaksu",
+    "countHint": "Saskaitiet saņemtās vai atdotās skaidrās naudas banknotes un monētas.",
+    "catalogError": "Neizdevās ielādēt nominālu katalogu.",
+    "catalogUnavailable": "Šai valūtai nav pārbaudītu nominālu.",
+    "expectedTender": "Paredzētā skaidrā nauda",
+    "operation": {
+      "submitting": "Nosūta",
+      "posted": "Iemaksa iegrāmatota",
+      "pending": "Iemaksa gaida apstrādi",
+      "uncertain": "Rezultāts nav skaidrs",
+      "failed": "Operācija neizdevās",
+      "reconciliation": "Pārbauda grāmatvedības saskaņošanu"
+    },
+    "status": {
+      "OPEN": "Atvērta",
+      "AWAITING_ADDITIONAL_CASH": "Gaida papildu skaidro naudu",
+      "RECONCILIATION_REQUIRED": "Nepieciešama saskaņošana",
+      "COMPLETED": "Pabeigta",
+      "CANCELLED": "Atcelta"
+    },
+    "allocation": {
+      "RESERVED": "Gaida apstrādi",
+      "UNCERTAIN": "Rezultāts nav skaidrs",
+      "POSTED": "Iegrāmatots",
+      "PENDING_COLLECTION": "Gaida iekasēšanu",
+      "FAILED": "Neizdevās",
+      "REVERSED": "Atgrāmatots"
     }
   }
 }

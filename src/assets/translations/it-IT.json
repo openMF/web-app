@@ -11700,6 +11700,10 @@
       "CASHIER_TRANSACTION": "Transazione di cassa"
     },
     "operations": {
+      "multiDeposit": {
+        "description": "Usa il contante contato per uno o più versamenti e riconcilia il resto.",
+        "terms": "entrate, versamenti, versamenti multipli, contanti, cassa, resto"
+      },
       "cashOperationHistory": {
         "title": "Storico operazioni di contanti",
         "description": "Depositi bancari e in transito registrati",
@@ -12533,6 +12537,75 @@
       "NET_CUSTOMER_PROCEEDS": "Importo netto al cliente",
       "ADJUSTMENT": "Rettifica",
       "RETAINED_FINANCED_CHARGE": "Onere finanziato trattenuto"
+    }
+  },
+  "multiDeposit": {
+    "projectedRemaining": "Saldo residuo stimato",
+    "ineligible": "Non abilitato ai versamenti",
+    "title": "Versamenti in contanti",
+    "refresh": "Aggiorna sessione",
+    "loading": "Caricamento della sessione…",
+    "unavailable": "Il servizio per i versamenti in contanti non è disponibile.",
+    "refreshRequired": "Aggiorna la sessione per verificarne lo stato prima di proseguire.",
+    "storageBlocked": "Questo browser non può conservare il riferimento per il recupero. Le operazioni della sessione sono bloccate.",
+    "nativeBlocked": "La contabilizzazione in contanti è bloccata perché i versamenti di risparmio richiedono una doppia approvazione.",
+    "recoveryHint": "Aggiorna la sessione per controllare l’esito. Se necessario, riprendi la richiesta originale con lo stesso riferimento.",
+    "resumeRequest": "Riprendi la richiesta originale",
+    "remaining": "Saldo residuo",
+    "cashReceived": "Contante ricevuto",
+    "deposited": "Totale versato",
+    "pendingAllocations": "Importi riservati",
+    "changeReturned": "Resto consegnato",
+    "available": "Disponibile per i versamenti",
+    "differentCashier": "Questa sessione appartiene a un altro cassiere. Solo il cassiere che l’ha aperta può registrare contanti o contabilizzare versamenti.",
+    "inflows": "Entrate di contante",
+    "outflows": "Uscite di contante",
+    "nativeCash": "Contante contabilizzato in cassa",
+    "reconciled": "Sessione completata e riconciliata",
+    "reconciliationPending": "Il server deve ancora confermare la riconciliazione finale. Aggiorna la sessione per verificarla.",
+    "reconcile": "Riconcilia sessione",
+    "anotherDeposit": "Effettua un altro versamento",
+    "finishChange": "Termina e consegna il resto",
+    "complete": "Completa sessione",
+    "newSession": "Avvia una nuova sessione",
+    "recoverSession": "Riprendi una sessione attiva",
+    "changeConfirmed": "Ho consegnato al cliente il resto contato.",
+    "deliverChange": "Conferma il resto e chiudi",
+    "searchHint": "Cerca per numero o nome cliente. Digita * prima del nome di un’azienda.",
+    "eligible": "Abilitato ai versamenti",
+    "loanAccounts": "Conti di prestito · Sola consultazione",
+    "additionalCash": "Contante aggiuntivo ricevuto",
+    "covered": "Coperto dal contante della sessione",
+    "shortfall": "Contante aggiuntivo richiesto",
+    "recordAdditional": "Registra contante aggiuntivo",
+    "recordInitial": "Registra contante ricevuto",
+    "postDeposit": "Contabilizza versamento",
+    "countHint": "Conta le banconote e le monete del contante ricevuto o restituito.",
+    "catalogError": "Impossibile caricare il catalogo dei tagli.",
+    "catalogUnavailable": "Non ci sono tagli verificati per questa valuta.",
+    "expectedTender": "Contante atteso",
+    "operation": {
+      "submitting": "Invio in corso",
+      "posted": "Versamento contabilizzato",
+      "pending": "Versamento in sospeso",
+      "uncertain": "Esito incerto",
+      "failed": "Operazione non riuscita",
+      "reconciliation": "Verifica della riconciliazione contabile"
+    },
+    "status": {
+      "OPEN": "Aperta",
+      "AWAITING_ADDITIONAL_CASH": "In attesa di altro contante",
+      "RECONCILIATION_REQUIRED": "Riconciliazione necessaria",
+      "COMPLETED": "Completata",
+      "CANCELLED": "Annullata"
+    },
+    "allocation": {
+      "RESERVED": "In sospeso",
+      "UNCERTAIN": "Esito incerto",
+      "POSTED": "Contabilizzato",
+      "PENDING_COLLECTION": "In attesa di incasso",
+      "FAILED": "Non riuscito",
+      "REVERSED": "Stornato"
     }
   }
 }

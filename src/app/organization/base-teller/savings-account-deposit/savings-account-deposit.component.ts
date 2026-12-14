@@ -15,9 +15,10 @@ import {
   DestroyRef,
   Injector,
   OnInit,
+  viewChild,
   inject
 } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -32,8 +33,11 @@ import {
 } from '@angular/forms';
 import { MatAutocomplete, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
-import { fromUnits, toUnits } from '../cash-exchange/cash-exchange.models';
+import { formatUnits, fromUnits, toUnits } from '../cash-exchange/cash-exchange.models';
 import { MAX_DEPOSIT_QUANTITY, MXN_DEPOSIT_DENOMINATIONS } from './deposit-denominations.config';
+import { NgTemplateOutlet } from '@angular/common';
+import { MatActionList, MatListItem } from '@angular/material/list';
+import { MatCheckbox } from '@angular/material/checkbox';
 import { MatIconButton } from '@angular/material/button';
 import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
 import { MatIcon } from '@angular/material/icon';
@@ -58,6 +62,7 @@ import {
   forkJoin,
   map,
   merge,
+  Observable,
   Subject,
   timer,
   of,
@@ -75,8 +80,9 @@ import { environment } from 'environments/environment';
 import {
   BaseTellerService,
   DepositClient,
-  DepositAccountTransaction,
   DepositClientAccounts,
+  DepositAccountTransaction,
+  DenominationCatalogEntry,
   DepositPaymentType,
   DepositSavingsAccount,
   DepositSearchResult,
@@ -108,6 +114,21 @@ import { TellerAmlScreeningComponent } from '../aml/teller-aml-screening.compone
 import { TellerAmlEscalationDialogComponent } from '../aml/teller-aml-escalation-dialog.component';
 import { TellerAmlService, TellerAmlTransaction } from '../aml/teller-aml.service';
 import { DepositReceiptExportService, DepositReceiptField } from './deposit-receipt-export.service';
+import { BaseTellerMultiDepositService } from './base-teller-multi-deposit.service';
+import { READ_DENOMINATION_CATALOG } from '../denomination-catalog/denomination-catalog.guard';
+import {
+  CashCatalog,
+  DepositPosition,
+  DepositPositionAccount,
+  DepositResult,
+  MultiDepositSession,
+  SessionMutation,
+  allocationLabels,
+  cashCatalog,
+  depositOperationLabels,
+  sessionStatusLabels,
+  sessionAmount
+} from './multi-deposit.models';
 import { resolveLocale } from '../workspace/teller-workspace.view';
 
 function extract(value: string): string {
@@ -127,7 +148,7 @@ type LookupFormGroup = FormGroup<{
 type DepositFormGroup = FormGroup<{
   depositType: FormControl<DepositType | null>;
   transactionDate: FormControl<Date | string | null>;
-  transactionAmount: FormControl<number | null>;
+  transactionAmount: FormControl<number | string | null>;
   paymentTypeId: FormControl<FineractId | '' | null>;
   accountNumber: FormControl<string | null>;
   checkNumber: FormControl<string | null>;
@@ -145,8 +166,13 @@ type DepositFormGroup = FormGroup<{
   selector: 'mifosx-base-teller-savings-account-deposit',
   templateUrl: './savings-account-deposit.component.html',
   styleUrls: ['./savings-account-deposit.component.scss'],
+  providers: [BaseTellerMultiDepositService],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    NgTemplateOutlet,
+    MatCheckbox,
+    MatActionList,
+    MatListItem,
     MatButtonToggle,
     MatButtonToggleGroup,
     MatIconButton,
@@ -179,6 +205,32 @@ export class SavingsAccountDepositComponent implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private injector = inject(Injector);
   private router = inject(Router);
+  private route = inject(ActivatedRoute, { optional: true });
+  readonly multiDeposit =
+    this.route?.snapshot.data?.['multiDeposit'] === true ? this.injector.get(BaseTellerMultiDepositService) : null;
+  private readonly depositStepper = viewChild(MatStepper);
+  readonly cashReceived = new FormControl('', { nonNullable: true });
+  readonly allocationLabels = allocationLabels;
+  readonly sessionStatusLabels = sessionStatusLabels;
+  readonly depositOperationLabels = depositOperationLabels;
+  readonly sessionMessages = {
+    additionalCash: extract('multiDeposit.additionalCash'),
+    catalogError: extract('multiDeposit.catalogError'),
+    catalogUnavailable: extract('multiDeposit.catalogUnavailable'),
+    countHint: extract('multiDeposit.countHint'),
+    expectedTender: extract('multiDeposit.expectedTender'),
+    ineligible: extract('multiDeposit.ineligible'),
+    recordAdditional: extract('multiDeposit.recordAdditional'),
+    recordInitial: extract('multiDeposit.recordInitial'),
+    searchHint: extract('multiDeposit.searchHint')
+  };
+  readonly changeConfirmed = new FormControl(false, { nonNullable: true });
+  changeMode = false;
+  loanAccounts: DepositPositionAccount[] = [];
+  private catalog: DenominationCatalogEntry[] = [];
+  sessionDenominations: CashCatalog = [];
+  catalogUnavailable = false;
+  catalogLoading = false;
   private translate = inject(TranslateService);
   private receiptExport = inject(DepositReceiptExportService);
   private reconciliationService = inject(DepositReconciliationService);
@@ -354,7 +406,8 @@ export class SavingsAccountDepositComponent implements OnInit {
   }
 
   get currencyPrecision(): number {
-    const precision = this.selectedSavingsAccount?.currency?.decimalPlaces;
+    const precision =
+      this.multiDeposit?.session()?.decimalPlaces ?? this.selectedSavingsAccount?.currency?.decimalPlaces;
     if (precision != null && Number.isInteger(precision) && precision >= 0 && precision <= 20) return precision;
     const currency = this.accountCurrencyCode();
     // Before account metadata is available, retain the existing six-place calculation scale.
@@ -383,14 +436,16 @@ export class SavingsAccountDepositComponent implements OnInit {
   }
 
   get usesPresetDenominations(): boolean {
-    return this.accountCurrencyCode() === 'MXN' && this.currencyPrecision >= 2;
+    return !!this.multiDeposit || (this.accountCurrencyCode() === 'MXN' && this.currencyPrecision >= 2);
   }
 
   get banknoteCount(): number {
+    if (this.multiDeposit) return this.sessionDenominations.filter((item) => item.kind === 'banknote').length;
     return MXN_DEPOSIT_DENOMINATIONS.filter((item) => item.kind === 'banknote').length;
   }
 
   get presetDenominationCount(): number {
+    if (this.multiDeposit) return this.sessionDenominations.length;
     return this.usesPresetDenominations ? MXN_DEPOSIT_DENOMINATIONS.length : 0;
   }
 
@@ -439,6 +494,7 @@ export class SavingsAccountDepositComponent implements OnInit {
   }
 
   get cashDenominationsReconcile(): boolean {
+    if (this.multiDeposit) return this.sessionCountMatches;
     if (this.depositType !== 'CASH') return true;
     const units = this.toMoneyUnits(this.depositForm?.controls.transactionAmount.value);
     const counted = this.countedUnits();
@@ -454,6 +510,14 @@ export class SavingsAccountDepositComponent implements OnInit {
   };
 
   get reconciliationState(): 'neutral' | 'matched' | 'missing' | 'excess' | 'invalid' {
+    if (this.multiDeposit) {
+      const expected = this.expectedCashUnits;
+      const counted = this.countedUnits();
+      if (expected == null || expected <= 0n) return 'neutral';
+      if (counted == null) return 'invalid';
+      if (expected === counted) return 'matched';
+      return counted < expected ? 'missing' : 'excess';
+    }
     if (!this.depositForm.controls.transactionAmount.valid) return 'neutral';
     if (!this.denominations.valid || this.countedUnits() == null) return 'invalid';
     if (this.cashDenominationsReconcile) return 'matched';
@@ -559,9 +623,9 @@ export class SavingsAccountDepositComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.canAccessWorkflow = this.hasPermission('DEPOSIT_SAVINGSACCOUNT');
+    this.canAccessWorkflow = !!this.multiDeposit || this.hasPermission('DEPOSIT_SAVINGSACCOUNT');
     this.maxDate = this.settingsService.businessDate;
-    const pending = this.canAccessWorkflow ? this.submissionState.pending : null;
+    const pending = this.canAccessWorkflow && !this.multiDeposit ? this.submissionState.pending : null;
     if (pending) {
       this.outcomeUncertain = true;
       this.submittedContext = pending.context || undefined;
@@ -574,7 +638,15 @@ export class SavingsAccountDepositComponent implements OnInit {
     }
     this.watchLookup();
     this.watchDepositType();
-    this.addDenomination();
+    if (this.multiDeposit) {
+      this.denominations.valueChanges
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe(() => this.changeConfirmed.reset());
+      const id = this.route?.snapshot.queryParamMap.get('session');
+      void this.refreshMultiDeposit(id && /^[1-9]\d*$/.test(id) ? Number(id) : undefined);
+    } else {
+      this.addDenomination();
+    }
     if (pending?.context) {
       const context = pending.context;
       this.customer = context.customer;
@@ -602,7 +674,7 @@ export class SavingsAccountDepositComponent implements OnInit {
         Validators.pattern(/^(CASH|CHECK)$/)
       ]),
       transactionDate: new FormControl<Date | string | null>(this.settingsService.businessDate, Validators.required),
-      transactionAmount: new FormControl<number | null>(null, [
+      transactionAmount: new FormControl<number | string | null>(null, [
         Validators.required,
         this.moneyValidator()
       ]),
@@ -619,12 +691,483 @@ export class SavingsAccountDepositComponent implements OnInit {
       denominations: new FormArray<DenominationFormGroup>([])
     });
     this.depositForm.addValidators(() => {
+      if (this.multiDeposit) return null;
       if (!this.cashDenominationsReconcile) return { cashReconciliation: true };
       const paymentId = this.depositForm.controls.paymentTypeId.value;
       return paymentId && !this.filteredPaymentTypeOptions.some((option) => option.id === paymentId)
         ? { incompatiblePayment: true }
         : null;
     });
+  }
+
+  private mapPosition(position: DepositPosition) {
+    const customer = position.customer;
+    return {
+      customer: {
+        ...customer,
+        id: customer.clientId,
+        active: Number(customer.status) === 300,
+        status: { id: Number(customer.status) }
+      },
+      accounts: {
+        loanAccounts: position.loanAccounts,
+        savingsAccounts: position.savingsAccounts.map((account): DepositSavingsAccount => ({
+          id: account.accountId,
+          clientId: customer.clientId,
+          accountNo: account.accountNo,
+          productName: account.productName,
+          currencyCode: account.currencyCode,
+          status: { id: Number(account.status), active: Number(account.status) === 300 },
+          positionBalance: account.balance,
+          depositEligible: account.depositEligible,
+          depositRestrictions: account.depositRestrictions,
+          depositType: {
+            id: ({ SAVINGS: 100, FIXED_DEPOSIT: 200, RECURRING_DEPOSIT: 300 } as Record<string, number>)[
+              account.accountType
+            ]
+          }
+        }))
+      }
+    };
+  }
+
+  canSelectAccount(account: DepositSavingsAccount): boolean {
+    if (!this.multiDeposit) return this.isActiveSavingsAccount(account);
+    const session = this.multiDeposit.session();
+    return (
+      this.customer?.active === true &&
+      account.depositEligible === true &&
+      (!session ||
+        (session.customer.clientId === Number(account.clientId) &&
+          session.currencyCode === (account.currency?.code ?? account.currencyCode)))
+    );
+  }
+
+  positionMoney(value: string | number | null | undefined, currency?: string): string {
+    if (value == null || !currency) return '—';
+    if (typeof value === 'number') return this.formatMoney(value, { currencyCode: currency });
+    const scale = value.includes('.') ? value.split('.')[1].length : 0;
+    const units = sessionAmount(value.replace(/^-/, ''), scale);
+    return units == null
+      ? '—'
+      : (value.startsWith('-') ? '−' : '') + formatUnits(units, scale, currency, this.displayLocale);
+  }
+
+  loanStatus(account: DepositPositionAccount): string {
+    return statusLabelKey('loan', { id: Number(account.status) }) ?? UNKNOWN_STATUS_LABEL_KEY;
+  }
+
+  async refreshMultiDeposit(id?: number): Promise<void> {
+    const workflow = this.multiDeposit!;
+    const pending = workflow.pending();
+    await workflow.refresh(id);
+    if (this.destroyRef.destroyed) return;
+    if (pending && !workflow.pending()) this.clearSessionDraft();
+    if (workflow.stale()) {
+      this.cdr.markForCheck();
+      return;
+    }
+    const snapshot = workflow.session();
+    if (snapshot) this.showSession(snapshot);
+    if (workflow.availability() === 'available' && !this.catalog.length && !this.catalogLoading) this.loadCashCatalog();
+    this.cdr.markForCheck();
+  }
+
+  private showSession(session: MultiDepositSession): void {
+    if (this.route?.snapshot.queryParamMap.get('session') !== String(session.id)) {
+      void this.router.navigate([], { relativeTo: this.route, queryParams: { session: session.id }, replaceUrl: true });
+    }
+    if ([
+        'COMPLETED',
+        'CANCELLED'
+      ].includes(session.status)) this.changeMode = false;
+    if (String(this.customer?.id) !== String(session.customer.clientId)) {
+      this.clearSelectedAccount();
+      this.lookupForm.controls.search.setValue({ displayName: session.customer.displayName }, { emitEvent: false });
+      if (this.multiDeposit!.hasPermission('READ_BASE_TELLER_DEPOSIT') && ![
+          'COMPLETED',
+          'CANCELLED'
+        ].includes(session.status)) {
+        this.loadClientAccounts(session.customer.clientId, session.pendingShortfall?.savingsAccountId);
+        this.depositForm.controls.transactionAmount.setValue(session.pendingShortfall?.requestedAmount ?? null);
+      }
+    }
+    this.configureSessionDenominations();
+  }
+
+  get canReadCashCatalog(): boolean {
+    return this.multiDeposit?.hasPermission(READ_DENOMINATION_CATALOG) ?? false;
+  }
+
+  loadCashCatalog(): void {
+    if (!this.canReadCashCatalog || this.catalogLoading) return;
+    this.catalogLoading = true;
+    this.catalogUnavailable = false;
+    this.baseTellerService
+      .getDenominationCatalog()
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          this.catalogLoading = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: (catalog) => {
+          this.catalog = catalog;
+          this.denominationContext = '';
+          this.configureSessionDenominations();
+        },
+        error: () => {
+          this.catalogUnavailable = true;
+        }
+      });
+  }
+
+  private configureSessionDenominations(): void {
+    const currency = this.accountCurrencyCode();
+    const precision = this.currencyPrecision;
+    const key = currency + ':' + precision;
+    if (key === this.denominationContext) return;
+    this.denominationContext = key;
+    this.denominations.clear({ emitEvent: false });
+    try {
+      this.sessionDenominations = cashCatalog(this.catalog, currency, precision);
+    } catch {
+      this.sessionDenominations = [];
+    }
+    this.sessionDenominations.forEach((entry) => this.addDenomination(entry.value));
+    this.depositForm.controls.transactionAmount.updateValueAndValidity({ emitEvent: false });
+  }
+
+  get sessionActive(): boolean {
+    const status = this.multiDeposit?.session()?.status;
+    return !!status && status !== 'COMPLETED' && status !== 'CANCELLED';
+  }
+
+  get showSessionWizard(): boolean {
+    const workflow = this.multiDeposit!;
+    return (
+      !this.changeMode &&
+      workflow.hasPermission('READ_BASE_TELLER_DEPOSIT') &&
+      (!workflow.session()
+        ? workflow.canSearch || (workflow.busy() && !!this.customer)
+        : this.sessionActive && workflow.ownsSession)
+    );
+  }
+
+  get canEditSessionDeposit(): boolean {
+    const workflow = this.multiDeposit!;
+    const session = workflow.session();
+    return (
+      !this.workflowLocked &&
+      (!session || session.availableActions.includes('ADD_CASH')) &&
+      workflow.hasPermission('CREATE_BASE_TELLER_DEPOSIT') &&
+      workflow.hasPermission('DEPOSIT_SAVINGSACCOUNT')
+    );
+  }
+
+  get sessionDepositUnits(): bigint | null {
+    const units = this.toMoneyUnits(this.depositForm.controls.transactionAmount.value);
+    return units != null && units > 0n ? units : null;
+  }
+
+  get availableSessionUnits(): bigint {
+    return this.toMoneyUnits(this.multiDeposit?.session()?.balance.available) ?? 0n;
+  }
+
+  get shortfallUnits(): bigint {
+    const amount = this.sessionDepositUnits ?? 0n;
+    return amount > this.availableSessionUnits ? amount - this.availableSessionUnits : 0n;
+  }
+
+  get projectedRemainingUnits(): bigint | null {
+    const requested = this.sessionDepositUnits;
+    if (requested == null) return null;
+    const available = this.availableSessionUnits;
+    const tender = this.expectedCashUnits ?? 0n;
+    const total = this.sessionCountMatches && this.showSessionCount ? available + tender : available;
+    return total >= requested ? total - requested : null;
+  }
+
+  get hasShortfall(): boolean {
+    return this.shortfallUnits > 0n;
+  }
+
+  get coveredUnits(): bigint {
+    const amount = this.sessionDepositUnits ?? 0n;
+    return amount > this.availableSessionUnits ? this.availableSessionUnits : amount;
+  }
+
+  get expectedCashUnits(): bigint | null {
+    return this.toMoneyUnits(
+      this.changeMode ? this.multiDeposit?.session()?.balance.remaining : this.cashReceived.value
+    );
+  }
+
+  get showSessionCount(): boolean {
+    return this.changeMode || !this.multiDeposit?.session() || this.shortfallUnits > 0n;
+  }
+
+  get sessionCountMatches(): boolean {
+    const expected = this.expectedCashUnits;
+    const count = this.countedUnits();
+    return (
+      expected != null &&
+      expected > 0n &&
+      count === expected &&
+      this.denominations.valid &&
+      this.sessionDenominations.length > 0 &&
+      this.cashLines().length <= 200
+    );
+  }
+
+  get sessionCounted(): string {
+    return this.sessionUnitMoney(this.countedUnits());
+  }
+
+  get sessionDifference(): string {
+    const expected = this.expectedCashUnits;
+    const counted = this.countedUnits();
+    return this.sessionUnitMoney(
+      expected == null || counted == null ? null : expected >= counted ? expected - counted : counted - expected
+    );
+  }
+
+  sessionMoney(amount: string | number): string {
+    return this.sessionUnitMoney(this.toMoneyUnits(amount));
+  }
+
+  sessionUnitMoney(units: bigint | null): string {
+    const currency = this.accountCurrencyCode();
+    return units != null && currency ? formatUnits(units, this.currencyPrecision, currency, this.displayLocale) : '—';
+  }
+
+  denominationLabel(value: number | string | null): string {
+    return this.multiDeposit ? this.sessionUnitMoney(this.toMoneyUnits(value)) : this.money(Number(value));
+  }
+
+  async reconcileSession(): Promise<void> {
+    await this.multiDeposit!.reconcile();
+    this.cdr.markForCheck();
+  }
+
+  sessionLineTotal(i: number): string {
+    const row = this.denominations.at(i);
+    const entry = this.sessionDenominations[i];
+    return row.valid && entry ? this.sessionUnitMoney(entry.units * BigInt(Number(row.controls.quantity.value))) : '—';
+  }
+
+  get canRecordTender(): boolean {
+    const workflow = this.multiDeposit!;
+    const expected = this.expectedCashUnits ?? 0n;
+    const account = this.selectedSavingsAccount;
+    if (
+      !this.canEditSessionDeposit ||
+      !this.selectionReady ||
+      !account ||
+      !this.sessionCountMatches ||
+      this.sessionDepositUnits == null ||
+      expected < this.shortfallUnits ||
+      this.changeMode
+    )
+      return false;
+    if (workflow.session()) return this.shortfallUnits > 0n && workflow.canApply('cash-tenders');
+    const payment = this.depositForm.controls.paymentTypeId.value;
+    return (
+      workflow.canApply('open') &&
+      account.currency?.decimalPlaces != null &&
+      workflow.hasPermission('DELIVERCHANGE_BASE_TELLER_DEPOSIT_SESSION') &&
+      workflow.hasPermission('COMPLETE_BASE_TELLER_DEPOSIT_SESSION') &&
+      this.filteredPaymentTypeOptions.some((option) => option.id === payment)
+    );
+  }
+
+  get canPostSessionDeposit(): boolean {
+    return (
+      this.multiDeposit!.canApply('deposits') &&
+      this.selectionReady &&
+      this.sessionDepositUnits != null &&
+      this.shortfallUnits === 0n
+    );
+  }
+
+  get finalReconciled(): boolean {
+    const session = this.multiDeposit!.session();
+    const reconciliation = this.multiDeposit!.reconciliation();
+    return (
+      session?.status === 'COMPLETED' &&
+      reconciliation?.status === 'COMPLETED' &&
+      reconciliation.reconciliationStatus === 'RECONCILED' &&
+      !reconciliation.blockers.length &&
+      this.toMoneyUnits(session.balance.remaining) === 0n
+    );
+  }
+
+  private cashLines() {
+    return this.sessionDenominations
+      .map((entry, i) => ({
+        denominationId: entry.id,
+        quantity: Number(this.denominations.at(i).controls.quantity.value)
+      }))
+      .filter((line) => line.quantity > 0);
+  }
+
+  async recordTender(): Promise<void> {
+    if (!this.canRecordTender) return;
+    const body = {
+      amount: fromUnits(this.expectedCashUnits!, this.currencyPrecision),
+      denominations: this.cashLines()
+    };
+    await this.runSessionOperation(
+      this.multiDeposit!.session()
+        ? { kind: 'cash-tenders', body }
+        : {
+            kind: 'open',
+            body: {
+              ...body,
+              clientId: Number(this.customer!.id),
+              paymentTypeId: Number(this.depositForm.controls.paymentTypeId.value),
+              currencyCode: this.accountCurrencyCode()
+            }
+          }
+    );
+  }
+
+  async postSessionDeposit(): Promise<void> {
+    if (!this.canPostSessionDeposit) return;
+    await this.runSessionOperation({
+      kind: 'deposits',
+      body: {
+        savingsAccountId: Number(this.selectedSavingsAccountId()),
+        fundingType: 'CASH',
+        amount: fromUnits(this.sessionDepositUnits!, this.currencyPrecision),
+        transactionDate: this.multiDeposit!.session()!.businessDate
+      }
+    });
+  }
+
+  startChange(): void {
+    if (!this.multiDeposit!.canApply('change-delivery')) return;
+    this.changeMode = true;
+    this.changeConfirmed.reset();
+    this.configureSessionDenominations();
+    this.clearCount();
+    this.focusSession('session-change-heading');
+  }
+
+  async deliverChange(): Promise<void> {
+    if (
+      !this.changeMode ||
+      !this.changeConfirmed.value ||
+      !this.sessionCountMatches ||
+      !this.multiDeposit!.canApply('change-delivery')
+    )
+      return;
+    this.changeConfirmed.reset();
+    await this.runSessionOperation({
+      kind: 'change-delivery',
+      body: {
+        amount: fromUnits(this.expectedCashUnits!, this.currencyPrecision),
+        denominations: this.cashLines(),
+        confirmed: true
+      }
+    });
+  }
+
+  async completeSession(): Promise<void> {
+    await this.runSessionOperation({ kind: 'complete', body: { confirmed: true } });
+  }
+
+  async makeAnotherDeposit(): Promise<void> {
+    await this.refreshMultiDeposit();
+    const session = this.multiDeposit!.session();
+    if (!session || this.multiDeposit!.stale() || !this.canEditSessionDeposit) return;
+    this.changeMode = false;
+    this.depositForm.controls.transactionAmount.reset();
+    this.cashReceived.reset();
+    this.clearCount();
+    this.lookupForm.controls.savingsAccount.setValue('');
+    this.loadClientAccounts(session.customer.clientId);
+    const stepper = this.depositStepper();
+    if (stepper) stepper.selectedIndex = 0;
+    this.focusSession('accounts-heading');
+  }
+
+  async resumeSessionRequest(): Promise<void> {
+    const workflow = this.multiDeposit!;
+    if (!workflow.canResumeRequest) return;
+    if (workflow.pending()?.mutation.kind === 'change-delivery') {
+      if (!this.changeConfirmed.value) return;
+      this.changeConfirmed.reset();
+    }
+    const response = await workflow.resumeRequest();
+    this.handleSessionResponse(response);
+  }
+
+  async newSession(): Promise<void> {
+    const workflow = this.multiDeposit!;
+    if (workflow.session()?.status === 'COMPLETED' && !this.finalReconciled) return;
+    await this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
+    this.clearSelectedAccount();
+    this.lookupForm.controls.search.reset('');
+    this.depositForm.controls.transactionAmount.reset();
+    await workflow.leaveCompleted();
+    const session = workflow.session();
+    if (session) this.showSession(session);
+  }
+
+  private async runSessionOperation(mutation: SessionMutation): Promise<void> {
+    const response = await this.multiDeposit!.mutate(mutation);
+    this.handleSessionResponse(response);
+  }
+
+  private clearSessionDraft(): void {
+    this.depositForm.controls.transactionAmount.reset();
+    this.cashReceived.reset();
+    this.clearCount();
+    this.changeConfirmed.reset();
+  }
+
+  private handleSessionResponse(response: MultiDepositSession | DepositResult | null): void {
+    if (this.destroyRef.destroyed) return;
+    if (response) {
+      this.onSessionOperation(response);
+    } else {
+      const workflow = this.multiDeposit!;
+      const session = workflow.session();
+      if (session && !workflow.stale()) {
+        this.showSession(session);
+        if (!workflow.pending()) this.clearSessionDraft();
+      }
+    }
+    this.cdr.markForCheck();
+  }
+
+  private onSessionOperation(response: MultiDepositSession | DepositResult): void {
+    if ('outcome' in response) {
+      if (response.outcome === 'POSTED' || response.outcome === 'PENDING_COLLECTION') {
+        this.depositForm.controls.transactionAmount.reset();
+        this.focusSession('session-summary-heading');
+      }
+      this.showSession(response.session);
+    } else {
+      this.showSession(response);
+      this.cashReceived.reset();
+      this.clearCount();
+      this.changeConfirmed.reset();
+      if (response.status === 'COMPLETED') this.focusSession('session-summary-heading');
+    }
+    this.cdr.markForCheck();
+  }
+
+  private focusSession(id: string): void {
+    afterNextRender(() => document.getElementById(id)?.focus(), { injector: this.injector });
+    this.cdr.markForCheck();
+  }
+
+  private canSearchFor(term: string): boolean {
+    return this.multiDeposit ? this.multiDeposit.canSearch && term.length > 0 : term.length >= 2;
   }
 
   watchLookup(): void {
@@ -652,7 +1195,7 @@ export class SavingsAccountDepositComponent implements OnInit {
         // Switching before the debounce cancels an old request immediately, but equivalent
         // trimmed queries keep their current results or in-flight request.
         switchMap((searchTerm) => {
-          if (searchTerm === null || searchTerm.length < 2) {
+          if (searchTerm === null || !this.canSearchFor(searchTerm)) {
             this.cdr.markForCheck();
             return EMPTY;
           }
@@ -661,7 +1204,19 @@ export class SavingsAccountDepositComponent implements OnInit {
               this.isSearching = true;
               this.errorMessage = '';
               this.cdr.markForCheck();
-              return this.baseTellerService.searchDepositCustomersAndAccounts(searchTerm).pipe(
+              const response: Observable<DepositSearchResponse> = this.multiDeposit
+                ? this.multiDeposit.search(searchTerm).pipe(
+                    map((customers) =>
+                      customers.map((client) => ({
+                        clientId: client.clientId,
+                        entityType: 'client',
+                        displayName: client.displayName,
+                        accountNo: client.accountNo
+                      }))
+                    )
+                  )
+                : this.baseTellerService.searchDepositCustomersAndAccounts(searchTerm);
+              return response.pipe(
                 catchError((error: unknown) => {
                   this.searchResults = [];
                   this.errorMessage =
@@ -700,7 +1255,7 @@ export class SavingsAccountDepositComponent implements OnInit {
         if (
           !account ||
           typeof account !== 'object' ||
-          !this.isActiveSavingsAccount(account) ||
+          !this.canSelectAccount(account) ||
           !this.savingsAccounts.some(
             (option) => String(this.savingsAccountId(option)) === String(this.savingsAccountId(account))
           )
@@ -721,7 +1276,12 @@ export class SavingsAccountDepositComponent implements OnInit {
         this.selectedSavingsAccount = account;
         this.configureDenominations();
         this.loadSelectedAccountDetails(account);
-        if (this.selectedSavingsAccount) this.loadDepositTemplate(this.savingsAccountId(account));
+        if (this.selectedSavingsAccount && !this.multiDeposit?.session())
+          this.loadDepositTemplate(this.savingsAccountId(account));
+        else {
+          this.updateSelectionValidity();
+          if (this.multiDeposit?.session()) this.loadSessionPaymentName(this.savingsAccountId(account));
+        }
       });
   }
 
@@ -765,10 +1325,16 @@ export class SavingsAccountDepositComponent implements OnInit {
   loadClientAccounts(clientId: FineractId, selectedId?: FineractId): void {
     const requestId = ++this.accountLoadRequestId;
     this.isLoadingAccounts = true;
-    forkJoin({
-      customer: this.baseTellerService.getDepositClient(clientId),
-      accounts: this.baseTellerService.getDepositClientAccounts(clientId)
-    })
+    const position: Observable<{
+      customer: DepositClient;
+      accounts: DepositClientAccounts & { loanAccounts?: DepositPositionAccount[] };
+    }> = this.multiDeposit
+      ? this.multiDeposit.position(clientId).pipe(map((result) => this.mapPosition(result)))
+      : forkJoin({
+          customer: this.baseTellerService.getDepositClient(clientId),
+          accounts: this.baseTellerService.getDepositClientAccounts(clientId)
+        });
+    position
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         finalize(() => {
@@ -779,7 +1345,7 @@ export class SavingsAccountDepositComponent implements OnInit {
         })
       )
       .subscribe({
-        next: ({ customer, accounts }: { customer: DepositClient | null; accounts: DepositClientAccounts }) => {
+        next: ({ customer, accounts }) => {
           if (requestId !== this.accountLoadRequestId) {
             return;
           }
@@ -788,12 +1354,13 @@ export class SavingsAccountDepositComponent implements OnInit {
             return;
           }
           this.customer = customer;
+          this.loanAccounts = accounts.loanAccounts ?? [];
           this.savingsAccounts = accounts?.savingsAccounts || accounts?.savingAccounts || [];
           if (selectedId !== undefined) {
             const selected = this.savingsAccounts.find(
               (account) => String(this.savingsAccountId(account)) === String(selectedId)
             );
-            if (selected && this.isActiveSavingsAccount(selected)) {
+            if (selected && this.canSelectAccount(selected)) {
               this.lookupForm.controls.savingsAccount.setValue(selected);
             } else {
               this.errorMessage = 'depositSelection.ineligible';
@@ -841,6 +1408,21 @@ export class SavingsAccountDepositComponent implements OnInit {
           }
           this.errorMessage = this.extractErrorMessage(error) || 'labels.text.Savings account could not be loaded';
         }
+      });
+  }
+
+  private loadSessionPaymentName(savingsId: FineractId): void {
+    const requestId = this.templateLoadRequestId;
+    this.baseTellerService
+      .getSavingsDepositTemplate(savingsId)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        catchError(() => EMPTY)
+      )
+      .subscribe((template) => {
+        if (this.templateLoadRequestId !== requestId) return;
+        this.paymentTypeOptions = template?.paymentTypeOptions ?? [];
+        this.cdr.markForCheck();
       });
   }
 
@@ -892,9 +1474,9 @@ export class SavingsAccountDepositComponent implements OnInit {
     return (
       !!this.customer?.id &&
       !!this.selectedSavingsAccount &&
-      this.isActiveSavingsAccount(this.selectedSavingsAccount) &&
+      this.canSelectAccount(this.selectedSavingsAccount) &&
       this.lookupForm.valid &&
-      this.templateReady &&
+      (this.templateReady || !!this.multiDeposit?.session()) &&
       !this.isLoadingAccounts &&
       !this.isLoadingTemplate
     );
@@ -914,13 +1496,13 @@ export class SavingsAccountDepositComponent implements OnInit {
   }
 
   changeCustomer(input: HTMLInputElement): void {
-    if (this.workflowLocked) return;
+    if (this.workflowLocked || (this.multiDeposit && !this.multiDeposit.canSearch)) return;
     this.lookupForm.controls.search.setValue('');
     input.focus();
   }
 
   selectAccount(account: DepositSavingsAccount): void {
-    if (this.workflowLocked || !this.isActiveSavingsAccount(account)) return;
+    if (this.workflowLocked || !this.canSelectAccount(account)) return;
     if (String(this.selectedSavingsAccountId()) === String(this.savingsAccountId(account))) return;
     this.lookupForm.controls.savingsAccount.setValue(account);
   }
@@ -932,7 +1514,7 @@ export class SavingsAccountDepositComponent implements OnInit {
     } else {
       const result = this.lookupForm.controls.search.value;
       if (result && typeof result === 'object') this.selectLookupResult(result);
-      else if (typeof result === 'string' && result.trim().length >= 2) {
+      else if (typeof result === 'string' && this.canSearchFor(result.trim())) {
         this.searchRetry.next();
         searchInput?.focus();
       }
@@ -1087,6 +1669,13 @@ export class SavingsAccountDepositComponent implements OnInit {
           // Preserve known identifiers only; status, currency and balances come from details.
           const detailedAccount: DepositSavingsAccount = {
             ...details,
+            ...(this.multiDeposit
+              ? {
+                  depositEligible: account.depositEligible,
+                  depositRestrictions: account.depositRestrictions,
+                  positionBalance: account.positionBalance
+                }
+              : {}),
             productName:
               details.productName || details.savingsProductName || account.productName || account.savingsProductName,
             accountNo: details.accountNo || details.accountNumber || account.accountNo || account.accountNumber
@@ -1113,14 +1702,18 @@ export class SavingsAccountDepositComponent implements OnInit {
   private updateSelectionValidity(): void {
     const control = this.lookupForm.controls.savingsAccount;
     control.updateValueAndValidity({ emitEvent: false });
-    if (!this.selectedSavingsAccount || !this.isActiveSavingsAccount(this.selectedSavingsAccount)) {
+    if (!this.selectedSavingsAccount || !this.canSelectAccount(this.selectedSavingsAccount)) {
       control.setErrors({ ineligible: true });
-    } else if (!this.templateReady || this.isLoadingTemplate) {
+    } else if ((!this.templateReady && !this.multiDeposit?.session()) || this.isLoadingTemplate) {
       control.setErrors({ selectionPending: true });
     }
   }
 
   private configureDenominations(): void {
+    if (this.multiDeposit) {
+      this.configureSessionDenominations();
+      return;
+    }
     const key = `${this.selectedSavingsAccountId()}:${this.accountCurrencyCode()}:${this.currencyPrecision}`;
     if (key !== this.denominationContext) {
       this.denominationContext = key;
@@ -1137,7 +1730,7 @@ export class SavingsAccountDepositComponent implements OnInit {
     this.depositForm.updateValueAndValidity({ emitEvent: false });
   }
 
-  addDenomination(value?: number): void {
+  addDenomination(value?: number | string): void {
     this.denominations.push(
       new FormGroup({
         denomination: new FormControl<number | string | null>(value ?? '', [
@@ -1195,7 +1788,7 @@ export class SavingsAccountDepositComponent implements OnInit {
       )
         return null;
       total += units * BigInt(quantity);
-      if (total > BigInt(Number.MAX_SAFE_INTEGER)) return null;
+      if (!this.multiDeposit && total > BigInt(Number.MAX_SAFE_INTEGER)) return null;
     }
     return total;
   }
@@ -1234,6 +1827,7 @@ export class SavingsAccountDepositComponent implements OnInit {
   }
 
   submit(): void {
+    if (this.multiDeposit) return;
     if (!this.amlPostingAvailable || this.workflowLocked || !this.canAccessWorkflow) return;
     this.errorMessage = '';
     if (!hasDepositCurrency(this.selectedSavingsAccount)) {
@@ -1334,6 +1928,8 @@ export class SavingsAccountDepositComponent implements OnInit {
   }
 
   get workflowLocked(): boolean {
+    if (this.multiDeposit)
+      return this.multiDeposit.busy() || this.multiDeposit.stale() || !!this.multiDeposit.pending();
     return this.isSubmitting || !!this.commandResult || this.outcomeUncertain || !!this.recordedNonPosting;
   }
 
@@ -1602,7 +2198,12 @@ export class SavingsAccountDepositComponent implements OnInit {
   }
 
   accountCurrencyCode(): string {
-    return this.selectedSavingsAccount?.currency?.code || this.selectedSavingsAccount?.currencyCode || '';
+    return (
+      this.multiDeposit?.session()?.currencyCode ||
+      this.selectedSavingsAccount?.currency?.code ||
+      this.selectedSavingsAccount?.currencyCode ||
+      ''
+    );
   }
 
   private loadReceipt(transactionId: FineractId): void {
@@ -1750,6 +2351,7 @@ export class SavingsAccountDepositComponent implements OnInit {
   }
 
   private toMoneyUnits(value: unknown): bigint | null {
+    if (this.multiDeposit) return sessionAmount(value, this.currencyPrecision);
     if ((typeof value !== 'number' && typeof value !== 'string') || value === '' || !Number.isFinite(Number(value)))
       return null;
     try {
@@ -1783,6 +2385,7 @@ export class SavingsAccountDepositComponent implements OnInit {
   }
 
   private clearSelectedAccount(): void {
+    if (this.multiDeposit) this.clearSessionDraft();
     this.detailLoadRequestId++;
     this.accountDetails.clear();
     this.isLoadingDetails = false;
@@ -1805,10 +2408,11 @@ export class SavingsAccountDepositComponent implements OnInit {
     this.pdfError = false;
     this.customer = null;
     this.savingsAccounts = [];
+    this.loanAccounts = [];
     this.selectedSavingsAccount = null;
     this.denominationContext = '';
     this.denominations.clear({ emitEvent: false });
-    this.addDenomination();
+    if (!this.multiDeposit) this.addDenomination();
     this.paymentTypeOptions = [];
     this.commandResult = undefined;
     this.receipt = undefined;
