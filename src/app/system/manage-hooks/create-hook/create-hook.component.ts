@@ -26,6 +26,9 @@ import {
 } from '@angular/material/table';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
+/** Custom Models */
+import { HookEvent } from '../hook-event.model';
+
 /** Custom Services */
 import { SystemService } from '../../system.service';
 
@@ -88,9 +91,9 @@ export class CreateHookComponent implements OnInit {
     'actions'
   ];
   /** Data source for events table. */
-  dataSource: MatTableDataSource<any>;
+  dataSource: MatTableDataSource<HookEvent>;
   /** Events Data. */
-  eventsData: any[] = [];
+  eventsData: HookEvent[] = [];
   /** Sorter for events table. */
   @ViewChild(MatSort, { static: true }) sort: MatSort;
 
@@ -201,21 +204,18 @@ export class CreateHookComponent implements OnInit {
   }
 
   /**
-   * Removes the event form from given events form array at given index.
-   * @param {number} index Array index from where event form needs to be removed.
+   * Removes the event form from the events form array.
+   * @param {HookEvent} event Event to remove. The table can be sorted, so a row number is not an array index.
    */
-  deleteEvent(index: number) {
+  deleteEvent(event: HookEvent) {
     const deleteEventDialogRef = this.dialog.open(DeleteDialogComponent, {
       data: {
-        deleteContext:
-          this.translateService.instant('labels.inputs.event with entity name of') +
-          ' ' +
-          this.eventsData[index].entityName
+        deleteContext: this.translateService.instant('labels.inputs.event with entity name of') + ' ' + event.entityName
       }
     });
     deleteEventDialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
-        this.eventsData.splice(index, 1);
+        this.eventsData.splice(this.eventsData.indexOf(event), 1);
         this.dataSource.connect().next(this.eventsData);
       }
     });
