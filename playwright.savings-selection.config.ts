@@ -15,7 +15,9 @@ export default defineConfig({
   testMatch: [
     'savings-deposit-selection.spec.ts',
     'savings-deposit-details.spec.ts',
-    'savings-deposit-confirmation.spec.ts'
+    'savings-deposit-confirmation.spec.ts',
+    'cash-multi-deposit.spec.ts',
+    'check-multi-deposit.spec.ts'
   ],
   timeout: 60000,
   workers: 1,

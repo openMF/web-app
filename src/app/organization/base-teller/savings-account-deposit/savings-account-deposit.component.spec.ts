@@ -36,6 +36,9 @@ import {
 import { DepositSubmissionStateService } from './deposit-submission-state.service';
 import { DepositReceiptExportService } from './deposit-receipt-export.service';
 import { TellerAmlService } from '../aml/teller-aml.service';
+import { cashCatalog, DepositCustomer, MultiDepositSession, SessionMutation } from './multi-deposit.models';
+import { READ_DENOMINATION_CATALOG } from '../denomination-catalog/denomination-catalog.guard';
+import type { BaseTellerMultiDepositService } from './base-teller-multi-deposit.service';
 import { SavingsAccountDepositComponent } from './savings-account-deposit.component';
 
 // Exercise the retained execution and receipt code independently of the WEB-1421 release hold.
@@ -68,6 +71,7 @@ describe('SavingsAccountDepositComponent', () => {
       })
     };
     baseTellerService = {
+      getDenominationCatalog: jest.fn(() => of([])),
       searchDepositCustomersAndAccounts: jest.fn(() => of([])),
       getDepositClient: jest.fn(() => of({ id: 10, displayName: 'Amina Doe', accountNo: 'CL-10' })),
       getDepositClientAccounts: jest.fn(() => of({ savingsAccounts: [activeSavingsAccount] })),
@@ -145,6 +149,162 @@ describe('SavingsAccountDepositComponent', () => {
     const stepper = fixture.debugElement.query(By.directive(MatStepper)).componentInstance as MatStepper;
     component.startNewDeposit(stepper, fixture.nativeElement.querySelector('input[formControlName="search"]'));
   }
+
+  describe('cash session mode', () => {
+    let session: MultiDepositSession | null;
+    let sessionStale: boolean;
+    let catalogPermission: boolean;
+    let pendingChange: boolean;
+    const search = jest.fn<(term: string) => ReturnType<BaseTellerMultiDepositService['search']>>();
+    const mutate = jest.fn<(mutation: SessionMutation) => Promise<null>>();
+    const resumeRequest = jest.fn<() => Promise<null>>();
+
+    beforeEach(() => {
+      session = null;
+      sessionStale = false;
+      catalogPermission = true;
+      pendingChange = false;
+      Object.defineProperty(component, 'multiDeposit', {
+        value: {
+          session: () => session,
+          busy: () => false,
+          stale: () => sessionStale,
+          pending: () => (pendingChange ? { mutation: { kind: 'change-delivery' } } : null),
+          hasPermission: (permission: string) => permission !== READ_DENOMINATION_CATALOG || catalogPermission,
+          canApply: () => true,
+          canSearch: true,
+          get canResumeRequest() {
+            return pendingChange && !sessionStale;
+          },
+          search,
+          mutate,
+          resumeRequest
+        }
+      });
+      component.customer = { id: 10, displayName: 'Amina Doe', active: true };
+    });
+
+    afterEach(() => jest.useRealTimers());
+
+    it('retries a one-character session search after an error', () => {
+      jest.useFakeTimers();
+      const results = [{ clientId: 10, displayName: 'Amina Doe' }] as DepositCustomer[];
+      search.mockReturnValueOnce(throwError(() => new Error('offline'))).mockReturnValueOnce(of(results));
+      component.lookupForm.controls.search.setValue(' A ');
+      jest.advanceTimersByTime(300);
+      expect(component.errorMessage).toBe('offline');
+
+      component.retrySelection();
+      jest.advanceTimersByTime(300);
+      expect(search.mock.calls).toEqual([
+        ['A'],
+        ['A']
+      ]);
+      expect(component.searchResults).toEqual([expect.objectContaining({ clientId: 10 })]);
+    });
+
+    it('requires catalog read permission before requesting cash denominations', () => {
+      catalogPermission = false;
+      component.loadCashCatalog();
+      expect(baseTellerService.getDenominationCatalog).not.toHaveBeenCalled();
+      expect(component.canReadCashCatalog).toBe(false);
+
+      catalogPermission = true;
+      component.loadCashCatalog();
+      expect(baseTellerService.getDenominationCatalog).toHaveBeenCalledTimes(1);
+    });
+
+    it('consumes the confirmation before both initial change delivery and explicit replay', async () => {
+      session = { currencyCode: 'USD', decimalPlaces: 2, balance: { remaining: '250.00' } } as MultiDepositSession;
+      component.changeMode = true;
+      component.denominations.clear();
+      component.addDenomination('50');
+      component.denominations.at(0).controls.quantity.setValue(5);
+      component.sessionDenominations = cashCatalog(
+        [{ id: 1, identifier: 'N50', currencyCode: 'USD', value: '50', denominationType: 'BANKNOTE', active: true }],
+        'USD',
+        2
+      );
+      mutate.mockImplementation(async () => {
+        expect(component.changeConfirmed.value).toBe(false);
+        pendingChange = true;
+        sessionStale = true;
+        return null;
+      });
+      resumeRequest.mockImplementation(async () => {
+        expect(component.changeConfirmed.value).toBe(false);
+        sessionStale = true;
+        return null;
+      });
+
+      component.changeConfirmed.setValue(true);
+      await component.deliverChange();
+      expect(mutate).toHaveBeenCalledWith({
+        kind: 'change-delivery',
+        body: { amount: '250.00', denominations: [{ denominationId: 'N50', quantity: 5 }], confirmed: true }
+      });
+      sessionStale = false;
+      await component.resumeSessionRequest();
+      expect(resumeRequest).not.toHaveBeenCalled();
+      component.changeConfirmed.setValue(true);
+      await component.resumeSessionRequest();
+      sessionStale = false;
+      await component.resumeSessionRequest();
+      expect(resumeRequest).toHaveBeenCalledTimes(1);
+    });
+
+    it('selects only backend-eligible accounts owned by the customer in the session currency', () => {
+      const eligible = { ...activeSavingsAccount, depositEligible: true };
+      expect(component.canSelectAccount(eligible)).toBe(true);
+      expect(component.canSelectAccount({ ...eligible, depositEligible: false })).toBe(false);
+      session = {
+        customer: { clientId: 10 },
+        currencyCode: 'USD'
+      } as MultiDepositSession;
+      expect(component.canSelectAccount({ ...eligible, clientId: 11 })).toBe(false);
+      expect(component.canSelectAccount({ ...eligible, currency: { code: 'MXN' } })).toBe(false);
+      expect(component.canSelectAccount(eligible)).toBe(true);
+    });
+
+    it('matches counted tender independently of the deposit and previews a shortfall exactly', () => {
+      component.selectedSavingsAccount = activeSavingsAccount;
+      component.depositForm.controls.transactionAmount.setValue('3250.00');
+      component.cashReceived.setValue('5000.00');
+      component.denominations.clear();
+      component.addDenomination('1000.00');
+      component.sessionDenominations = cashCatalog(
+        [
+          {
+            id: 1,
+            identifier: 'N1000',
+            currencyCode: 'USD',
+            value: '1000',
+            denominationType: 'BANKNOTE',
+            active: true
+          }
+        ],
+        'USD',
+        2
+      );
+      component.denominations.at(0).controls.quantity.setValue(5);
+      expect(component.cashDenominationsReconcile).toBe(true);
+      expect(component.projectedRemainingUnits).toBe(175000n);
+      component.denominations.at(0).controls.quantity.setValue(-1);
+      expect(component.cashDenominationsReconcile).toBe(false);
+      component.denominations.at(0).controls.quantity.setValue(5);
+      component.cashReceived.setValue('5000.001');
+      expect(component.cashDenominationsReconcile).toBe(false);
+
+      session = {
+        currencyCode: 'USD',
+        decimalPlaces: 2,
+        balance: { available: '1750.00' }
+      } as MultiDepositSession;
+      component.depositForm.controls.transactionAmount.setValue('2000.00');
+      expect(component.shortfallUnits).toBe(25000n);
+      expect(component.coveredUnits).toBe(175000n);
+    });
+  });
 
   it('displays and submits the default editable note', () => {
     makeFormsValid();

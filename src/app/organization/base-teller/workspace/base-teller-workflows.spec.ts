@@ -165,6 +165,11 @@ const RETIRED = ['catalogUpdates'];
 /** Operations added after WEB-1484, with their route and permission. */
 const ADDED: typeof PREVIOUS_INVENTORY = [
   [
+    'multiDeposit',
+    'deposits',
+    'READ_BASE_TELLER_DEPOSIT_SESSION'
+  ],
+  [
     'denominationCatalog',
     'denomination-catalog',
     'READ_BASE_TELLER_DENOMINATION_CATALOG'
@@ -193,7 +198,7 @@ describe('Base Teller operation registry', () => {
 
   describe('inventory', () => {
     it('contains the operations of the previous landing page, less the retired ones, plus those added since', () => {
-      expect(BASE_TELLER_WORKFLOWS).toHaveLength(25);
+      expect(BASE_TELLER_WORKFLOWS).toHaveLength(26);
       expect(BASE_TELLER_WORKFLOWS.map((workflow) => workflow.id).sort()).toEqual(
         STILL_IN_BASE_TELLER.map(([id]) => id).sort()
       );
@@ -213,8 +218,8 @@ describe('Base Teller operation registry', () => {
     );
 
     it('has unique ids and unique routes, so nothing is merged or lost', () => {
-      expect(new Set(BASE_TELLER_WORKFLOWS.map((workflow) => workflow.id)).size).toBe(25);
-      expect(new Set(BASE_TELLER_WORKFLOWS.map((workflow) => workflow.route.join('/'))).size).toBe(25);
+      expect(new Set(BASE_TELLER_WORKFLOWS.map((workflow) => workflow.id)).size).toBe(26);
+      expect(new Set(BASE_TELLER_WORKFLOWS.map((workflow) => workflow.route.join('/'))).size).toBe(26);
     });
 
     it('no longer offers the retired Catalog Updates, its route or its permission (WEB-1567)', () => {
@@ -282,8 +287,9 @@ describe('Base Teller operation registry', () => {
     const idsIn = (category: Parameters<typeof workflowsInCategory>[1]) =>
       workflowsInCategory(BASE_TELLER_WORKFLOWS, category).map((workflow) => workflow.id);
 
-    it('orders the customer group with the frequent four first', () => {
+    it('places cash deposits with the other customer operations', () => {
       expect(idsIn('customer')).toEqual([
+        'multiDeposit',
         'savingsDeposit',
         'withdrawal',
         'loanPayment',
@@ -355,7 +361,7 @@ describe('Base Teller operation registry', () => {
     });
 
     it('shows everything to ALL_FUNCTIONS in production', () => {
-      expect(visible(['ALL_FUNCTIONS'])).toHaveLength(25);
+      expect(visible(['ALL_FUNCTIONS'])).toHaveLength(26);
     });
 
     it('lets ALL_FUNCTIONS_READ open read screens but not the FX screen or create-only deposits', () => {
@@ -446,7 +452,7 @@ describe('Base Teller operation registry', () => {
       environment.productionMode = false;
       const service = workflowById('servicePayment');
       expect(isWorkflowAuthorized(service!, ['ALL_FUNCTIONS'])).toBe(false);
-      expect(authorizedWorkflows(['ALL_FUNCTIONS'])).toHaveLength(24);
+      expect(authorizedWorkflows(['ALL_FUNCTIONS'])).toHaveLength(25);
     });
 
     it('shows Bill and Service Payment in production mode', () => {
