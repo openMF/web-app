@@ -256,6 +256,18 @@ const remaining = (page: Page) => page.getByTestId('session-remaining');
 const quantity = (page: Page, denomination: string) =>
   page.getByRole('spinbutton', { name: 'Quantity of ' + denomination, exact: true });
 
+/** WEB-1566: every deposit goes through the final review; posting needs the teller's explicit confirmation. */
+async function reviewAndPost(page: Page) {
+  await page.getByTestId('review-deposit').click();
+  await expect(page.getByRole('heading', { name: 'Review and confirm' })).toBeFocused();
+  const post = page.getByTestId('confirm-deposit');
+  await expect(post).toBeDisabled();
+  await page
+    .getByRole('checkbox', { name: 'I reviewed these details with the customer and confirm this deposit.' })
+    .check();
+  await post.click();
+}
+
 test('cash tender, linked deposits, additional cash, change and refresh recovery (mocked)', async ({ page }, info) => {
   const { writes, queries } = await mockSession(page);
   const search = page.locator('input[formcontrolname=search]');
@@ -280,9 +292,9 @@ test('cash tender, linked deposits, additional cash, change and refresh recovery
   await quantity(page, '$1,000.00').fill('5');
   await page.getByRole('button', { name: 'Record cash received' }).click();
   await expect(remaining(page)).toContainText('5,000.00');
-  await page.getByRole('button', { name: 'Post deposit', exact: true }).click();
+  await reviewAndPost(page);
   await expect(remaining(page)).toContainText('1,750.00');
-  await expect(page.getByRole('button', { name: 'Post deposit', exact: true })).toBeDisabled();
+  await expect(page.getByTestId('review-deposit')).toBeDisabled();
   await expect(page.getByText(/DEP-1/)).toBeVisible();
   await page.screenshot({ path: info.outputPath('cash-session-surplus.png'), fullPage: true });
 
@@ -294,12 +306,12 @@ test('cash tender, linked deposits, additional cash, change and refresh recovery
   await depositAmount(page).fill('2000');
   await expect(page.getByText('Additional cash required', { exact: true })).toBeVisible();
   await expect(page.locator('.session-shortfall')).toContainText('250.00');
-  await expect(page.getByRole('button', { name: 'Post deposit', exact: true })).toBeDisabled();
+  await expect(page.getByTestId('review-deposit')).toBeDisabled();
   await page.getByRole('textbox', { name: 'Additional cash received' }).fill('500');
   await quantity(page, '$500.00').fill('1');
   await page.getByRole('button', { name: 'Record additional cash' }).click();
   await expect(remaining(page)).toContainText('2,250.00');
-  await page.getByRole('button', { name: 'Post deposit', exact: true }).click();
+  await reviewAndPost(page);
   await expect(remaining(page)).toContainText('250.00');
 
   await page.getByRole('button', { name: 'Finish and deliver change' }).click();

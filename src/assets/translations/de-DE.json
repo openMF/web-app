@@ -12592,7 +12592,8 @@
       "pending": "Einzahlung ausstehend",
       "uncertain": "Ergebnis unklar",
       "failed": "Vorgang fehlgeschlagen",
-      "reconciliation": "Buchungsabgleich wird geprüft"
+      "reconciliation": "Buchungsabgleich wird geprüft",
+      "unconfirmed": "Erfasst; Buchung nicht bestätigt"
     },
     "status": {
       "OPEN": "Offen",
@@ -12609,5 +12610,178 @@
       "FAILED": "Fehlgeschlagen",
       "REVERSED": "Storniert"
     }
+  },
+  "depositChecks": {
+    "title": "Schecks",
+    "hint": "Erfassen Sie jeden Scheck. Gebucht wird erst, wenn Sie die abschließende Prüfung bestätigen.",
+    "declaredAmount": "Angegebener Einzahlungsbetrag",
+    "noSessionNote": "Ohne Bargeldsitzung wird diese Scheckeinzahlung einzeln erfasst. Schecks finanzieren nie Wechselgeld.",
+    "balanceNote": "Schecks unter Eingangsvorbehalt ändern das verfügbare Guthaben erst nach der Verrechnung.",
+    "banks": {
+      "loading": "Ausstellende Banken werden geladen…",
+      "denied": "Sie haben keine Berechtigung, den Bankkatalog zu lesen. Schecks können nicht erfasst werden.",
+      "empty": "Es sind keine ausstellenden Banken konfiguriert. Bitten Sie einen Administrator, Banken anzulegen.",
+      "error": "Die ausstellenden Banken konnten nicht geladen werden.",
+      "none": "Keine ausstellenden Banken verfügbar"
+    },
+    "fields": {
+      "checkType": "Scheckart",
+      "bank": "Ausstellende Bank",
+      "checkNumber": "Schecknummer",
+      "amount": "Betrag",
+      "accountNumber": "Kontonummer des Ausstellers",
+      "routingCode": "Bankleitzahl",
+      "clearingStatus": "Verrechnungsstatus",
+      "actions": "Aktionen"
+    },
+    "hints": {
+      "checkType": "Wie auf dem Scheck angegeben, zum Beispiel Privat- oder Bankscheck."
+    },
+    "errors": {
+      "checkType": "Geben Sie die Scheckart ein (bis zu 50 Zeichen).",
+      "bank": "Wählen Sie die ausstellende Bank.",
+      "unknownBank": "Die gewählte Bank ist nicht mehr im Katalog. Wählen Sie eine andere Bank.",
+      "checkNumber": "Geben Sie die Schecknummer mit Buchstaben, Ziffern oder Bindestrichen ein.",
+      "amount": "Geben Sie einen Betrag größer als null ein.",
+      "precision": "Verwenden Sie höchstens {{places}} Nachkommastellen.",
+      "identifier": "Nur Buchstaben, Ziffern oder Bindestriche verwenden."
+    },
+    "subjectToCollectionHint": "Standard. Die Mittel bleiben bis zur Verrechnung des Schecks gesperrt.",
+    "clearedHint": "Die Mittel werden als verfügbar gebucht. Erfordert eine Verrechnungsfreigabe.",
+    "clearedLocked": "Erfordert die Berechtigung zur Freigabe der Scheckverrechnung.",
+    "collectionNotice": "Die Mittel stehen unter Eingangsvorbehalt und sind nicht sofort verfügbar.",
+    "clearedWarning": "Verrechnete Schecks werden als verfügbare Mittel gebucht. Bestätigen Sie, dass die Mittel bereits eingegangen sind; Ihre Freigabe wird protokolliert.",
+    "clearedAcknowledge": "Ich bestätige, dass die Mittel eingegangen sind und ich zur Freigabe berechtigt bin.",
+    "issues": {
+      "duplicate": "Dieser Scheck ist bereits in der Liste.",
+      "mixed": "Alle Schecks einer Einzahlung müssen denselben Verrechnungsstatus haben. Buchen Sie verrechnete Schecks und Schecks unter Eingangsvorbehalt als getrennte Einzahlungen.",
+      "tooMany": "Eine Einzahlung kann höchstens 50 Schecks enthalten.",
+      "catalog": "Zum Erfassen von Schecks werden die ausstellenden Banken benötigt.",
+      "empty": "Fügen Sie mindestens einen Scheck hinzu.",
+      "editing": "Speichern oder verwerfen Sie den Scheck, den Sie bearbeiten.",
+      "invalidRow": "Korrigieren Sie die markierten Schecks.",
+      "declared": "Geben Sie den angegebenen Einzahlungsbetrag ein.",
+      "mismatch": "Die Summe der Schecks muss dem angegebenen Einzahlungsbetrag entsprechen."
+    },
+    "actions": {
+      "add": "Scheck hinzufügen",
+      "saveEdit": "Scheck speichern",
+      "cancelEdit": "Bearbeitung abbrechen",
+      "edit": "Scheck {{number}} bearbeiten",
+      "remove": "Scheck {{number}} entfernen",
+      "clear": "Scheckliste leeren"
+    },
+    "tableCaption": "Schecks in dieser Einzahlung: {{count}}",
+    "empty": "Noch keine Schecks hinzugefügt.",
+    "totals": {
+      "count": "Anzahl der Schecks",
+      "total": "Scheckbetrag gesamt",
+      "declared": "Angegebener Einzahlungsbetrag",
+      "difference": "Differenz"
+    },
+    "clearing": {
+      "SUBJECT_TO_COLLECTION": "Eingang vorbehalten",
+      "CLEARED": "Verrechnet"
+    },
+    "status": {
+      "IN_PROGRESS": "In Bearbeitung",
+      "PENDING_COLLECTION": "Einzug ausstehend",
+      "DEPOSIT_POSTED": "Einzahlung gebucht",
+      "COMPLETED": "Abgeschlossen",
+      "FAILED": "Fehlgeschlagen"
+    },
+    "outcome": {
+      "posted": "Auf dem Konto gebucht",
+      "pending": "Bis zum Einzug gesperrt, nicht verfügbar",
+      "failed": "Nicht gebucht",
+      "inProgress": "Wird noch verarbeitet",
+      "unconfirmed": "Buchung nicht bestätigt"
+    },
+    "receiptStatus": {
+      "IN_PROGRESS": "Sitzung läuft",
+      "PENDING_COLLECTION": "Schecks mit ausstehendem Einzug",
+      "COMPLETED": "Abgeschlossen",
+      "CANCELLED": "Storniert",
+      "FAILED": "Fehlgeschlagen",
+      "RECONCILIATION_REQUIRED": "Abstimmung erforderlich"
+    }
+  },
+  "depositReceipts": {
+    "title": "Belege",
+    "depositTitle": "Einzahlungsbeleg",
+    "sessionTitle": "Sitzungsbeleg",
+    "close": "Belege schließen",
+    "view": "Beleg {{number}} anzeigen",
+    "receiptNumber": "Belegnummer",
+    "status": "Status",
+    "customer": "Kunde",
+    "account": "Konto",
+    "method": "Zahlungsart",
+    "amount": "Betrag",
+    "businessDate": "Geschäftsdatum",
+    "checks": "Schecks",
+    "checkLine": "Scheck {{index}}",
+    "authorizedBy": "Verrechnet durch {{user}}",
+    "denominations": "Bargeldstückelung",
+    "denomination": "Stückelung {{value}}",
+    "resultingBalance": "Saldo nach Einzahlung",
+    "balanceNotCredited": "Nicht dem verfügbaren Guthaben gutgeschrieben",
+    "nativeReference": "Spartransaktion",
+    "noNative": "Keine gebuchte Spartransaktion",
+    "operator": "Bearbeiter",
+    "teller": "Schalter und Kassierer",
+    "recordedAt": "Erfasst am",
+    "completedAt": "Abgeschlossen am",
+    "failure": "Fehlergrund",
+    "unconfirmedNotice": "Die Einzahlung ist erfasst, aber eine gebuchte Spartransaktion ist nicht bestätigt. Sie wartet möglicherweise auf Freigabe. Buchen Sie sie nicht erneut.",
+    "partial": "Sitzung noch offen, Teilbeleg",
+    "cashSection": "Bargeld",
+    "checkSection": "Schecks",
+    "initialCash": "Anfänglich erhaltenes Bargeld",
+    "additionalCash": "Zusätzlich erhaltenes Bargeld",
+    "cashReceived": "Erhaltenes Bargeld gesamt",
+    "cashDeposits": "Eingezahltes Bargeld",
+    "changeReturned": "Ausgegebenes Wechselgeld",
+    "remainingCash": "Verbleibendes Bargeld",
+    "postedChecks": "Gebuchte Scheckeinzahlungen",
+    "pendingChecks": "Scheckeinzahlungen mit ausstehendem Einzug",
+    "postedTotal": "Gebucht gesamt",
+    "postedTotalHint": "Gebucht gesamt umfasst nur Bargeld und verrechnete Schecks. Schecks mit ausstehendem Einzug sind keine verfügbaren Mittel.",
+    "depositLines": "Einzahlungen",
+    "depositLine": "Einzahlung {{index}}",
+    "pendingLines": "Einzug ausstehend",
+    "reconciliation": "Abstimmung",
+    "reconciled": "Abgestimmt",
+    "reconciliationRequired": "Abstimmung erforderlich",
+    "copy": "Kopie",
+    "reprintNotice": "Aus dem gespeicherten Beleg nachgedruckt. Es wurde keine Transaktion gebucht.",
+    "reprint": "Erneut drucken",
+    "printerNotice": "Gedruckt wird über den Druckdialog des Browsers. Wählen Sie dort den Belegdrucker.",
+    "missing": "Für diese Referenz wurde kein gespeicherter Beleg gefunden.",
+    "denied": "Sie haben keine Berechtigung, Einzahlungsbelege zu lesen.",
+    "error": "Der Beleg konnte nicht geladen werden."
+  },
+  "depositReview": {
+    "step": "Prüfung",
+    "open": "Einzahlung prüfen",
+    "title": "Prüfen und bestätigen",
+    "sessionReference": "Bargeldsitzung",
+    "noSession": "Keine Bargeldsitzung",
+    "cashCount": "In dieser Sitzung gezähltes Bargeld",
+    "accountImpact": "Erwartete Auswirkung auf das Konto",
+    "impact": {
+      "cash": "Nach der Buchung werden dem Konto {{amount}} {{currency}} gutgeschrieben.",
+      "cleared": "Nach der Buchung werden dem Konto {{amount}} {{currency}} als verfügbare Mittel gutgeschrieben.",
+      "pending": "{{amount}} {{currency}} bleiben bis zum Einzug gesperrt. Das verfügbare Guthaben ändert sich erst nach der Verrechnung der Schecks."
+    },
+    "currentBalance": "Aktueller Kontosaldo",
+    "cashier": "Auswirkung auf die Kasse",
+    "cashierCash": "Diese Einzahlung verwendet bereits in der Sitzung erhaltenes Bargeld. Die Kasse ändert sich nicht.",
+    "cashierChecks": "Schecks sind kein Bargeld. Kasse, verbleibendes Bargeld und Wechselgeld sind nicht betroffen.",
+    "remainingAfter": "Verbleibendes Kundenbargeld nach dieser Einzahlung",
+    "verified": "Um {{time}} mit dem Server geprüft. Der Server prüft die Einzahlung beim Bestätigen erneut.",
+    "confirm": "Ich habe diese Angaben mit dem Kunden geprüft und bestätige diese Einzahlung.",
+    "clearedConfirm": "Ich bestätige, dass ich berechtigt bin, diese Schecks als verrechnete Mittel zu buchen.",
+    "unavailable": "Prüfen Sie die Einzahlungsdaten, um fortzufahren."
   }
 }

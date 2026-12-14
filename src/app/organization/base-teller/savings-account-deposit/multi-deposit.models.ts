@@ -10,6 +10,7 @@ import { _ as extract } from '@ngx-translate/core';
 import { toUnits } from '../cash-exchange/cash-exchange.models';
 import { DenominationCatalogEntry } from '../base-teller.service';
 import { MXN_DEPOSIT_DENOMINATIONS } from './deposit-denominations.config';
+import type { BaseTellerDepositReceipt, CheckDepositRequest, SessionCheckDeposit } from './deposit-checks.models';
 
 export type Decimal = string | number;
 export type SessionStatus = 'OPEN' | 'AWAITING_ADDITIONAL_CASH' | 'RECONCILIATION_REQUIRED' | 'COMPLETED' | 'CANCELLED';
@@ -69,11 +70,13 @@ export type Closing = { confirmed?: true };
 export type SessionMutation =
   | { kind: 'open'; body: OpenTender }
   | { kind: 'cash-tenders'; body: AdditionalTender }
-  | { kind: 'deposits'; body: CashDeposit }
+  | { kind: 'deposits'; body: CashDeposit | SessionCheckDeposit }
   | { kind: 'change-delivery'; body: ChangeDelivery }
-  | { kind: 'complete'; body: Closing };
+  | { kind: 'complete'; body: Closing }
+  | { kind: 'check-deposit'; body: CheckDepositRequest };
 
-export type OperationState = 'submitting' | 'posted' | 'pending' | 'uncertain' | 'failed' | 'reconciliation';
+export type OperationState =
+  'submitting' | 'posted' | 'pending' | 'uncertain' | 'failed' | 'reconciliation' | 'unconfirmed';
 
 export interface SessionBlocker {
   code: string;
@@ -90,7 +93,9 @@ export interface Allocation {
   productName: string;
   amount: Decimal;
   status: AllocationStatus;
+  depositId?: number | null;
   receiptNumber: string | null;
+  savingsTransactionId?: number | string | null;
   failureMessage: string | null;
 }
 
@@ -157,6 +162,7 @@ export interface ActiveDepositSession {
 export interface DepositResult {
   outcome: 'POSTED' | 'PENDING_COLLECTION' | 'SHORTFALL' | 'FAILED' | 'UNCERTAIN';
   deposit: Allocation | null;
+  receipt?: BaseTellerDepositReceipt | null;
   shortfall: Shortfall | null;
   failureMessage: string | null;
   session: MultiDepositSession;
@@ -236,7 +242,8 @@ export const depositOperationLabels: Record<OperationState, string> = {
   pending: extract('multiDeposit.operation.pending'),
   uncertain: extract('multiDeposit.operation.uncertain'),
   failed: extract('multiDeposit.operation.failed'),
-  reconciliation: extract('multiDeposit.operation.reconciliation')
+  reconciliation: extract('multiDeposit.operation.reconciliation'),
+  unconfirmed: extract('multiDeposit.operation.unconfirmed')
 };
 
 export const allocationLabels: Record<AllocationStatus, string> = {

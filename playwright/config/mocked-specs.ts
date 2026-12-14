@@ -26,6 +26,7 @@ export const MOCKED_SPECS: string[] = [
   'cash-allocation-readiness.spec.ts',
   'cash-multi-deposit.spec.ts',
   'cash-register-closing.spec.ts',
+  'check-multi-deposit.spec.ts',
   'checker-inbox-workspace.spec.ts',
   'client-approval-workspace.spec.ts',
   'clients/account-management.contract.spec.ts',

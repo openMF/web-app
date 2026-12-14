@@ -12590,7 +12590,8 @@
       "pending": "Depósito pendente",
       "uncertain": "Resultado incerto",
       "failed": "Operação falhou",
-      "reconciliation": "A verificar a reconciliação contabilística"
+      "reconciliation": "A verificar a reconciliação contabilística",
+      "unconfirmed": "Registado; lançamento não confirmado"
     },
     "status": {
       "OPEN": "Aberta",
@@ -12607,5 +12608,178 @@
       "FAILED": "Falhou",
       "REVERSED": "Estornado"
     }
+  },
+  "depositChecks": {
+    "title": "Cheques",
+    "hint": "Registe cada cheque. Nada é lançado até confirmar a revisão final.",
+    "declaredAmount": "Montante declarado do depósito",
+    "noSessionNote": "Sem uma sessão de numerário, este depósito de cheques é registado isoladamente. Os cheques nunca financiam troco em numerário.",
+    "balanceNote": "Os cheques sujeitos a boa cobrança não alteram o saldo disponível até serem compensados.",
+    "banks": {
+      "loading": "A carregar bancos emissores…",
+      "denied": "Não tem permissão para consultar o catálogo de bancos emissores. Não é possível registar cheques.",
+      "empty": "Não existem bancos emissores configurados. Peça a um administrador para adicionar bancos.",
+      "error": "Não foi possível carregar os bancos emissores.",
+      "none": "Nenhum banco emissor disponível"
+    },
+    "fields": {
+      "checkType": "Tipo de cheque",
+      "bank": "Banco emissor",
+      "checkNumber": "Número do cheque",
+      "amount": "Montante",
+      "accountNumber": "Número de conta do sacador",
+      "routingCode": "Código de encaminhamento",
+      "clearingStatus": "Estado de compensação",
+      "actions": "Ações"
+    },
+    "hints": {
+      "checkType": "Tal como impresso no cheque, por exemplo pessoal ou bancário."
+    },
+    "errors": {
+      "checkType": "Introduza o tipo de cheque (até 50 caracteres).",
+      "bank": "Selecione o banco emissor.",
+      "unknownBank": "O banco selecionado já não está no catálogo. Selecione outro banco.",
+      "checkNumber": "Introduza o número do cheque com letras, dígitos ou hífenes.",
+      "amount": "Introduza um montante superior a zero.",
+      "precision": "Use no máximo {{places}} casas decimais.",
+      "identifier": "Use apenas letras, dígitos ou hífenes."
+    },
+    "subjectToCollectionHint": "Predefinição. Os fundos ficam retidos até o cheque ser compensado.",
+    "clearedHint": "Os fundos são lançados como disponíveis. Requer autorização de compensação.",
+    "clearedLocked": "Requer a permissão de autorização de compensação de cheques.",
+    "collectionNotice": "Os fundos estão sujeitos a cobrança e não ficam disponíveis de imediato.",
+    "clearedWarning": "Os cheques compensados são lançados como fundos disponíveis. Confirme que os fundos já foram cobrados; a sua autorização fica registada.",
+    "clearedAcknowledge": "Confirmo que estes fundos estão cobrados e que estou autorizado a compensá-los.",
+    "issues": {
+      "duplicate": "Este cheque já está na lista.",
+      "mixed": "Todos os cheques de um depósito têm de ter o mesmo estado de compensação. Registe os cheques compensados e os sujeitos a boa cobrança em depósitos separados.",
+      "tooMany": "Um depósito pode incluir no máximo 50 cheques.",
+      "catalog": "Os bancos emissores são necessários para registar cheques.",
+      "empty": "Adicione pelo menos um cheque.",
+      "editing": "Guarde ou cancele o cheque que está a editar.",
+      "invalidRow": "Corrija os cheques assinalados.",
+      "declared": "Introduza o montante declarado do depósito.",
+      "mismatch": "O total dos cheques tem de ser igual ao montante declarado do depósito."
+    },
+    "actions": {
+      "add": "Adicionar cheque",
+      "saveEdit": "Guardar cheque",
+      "cancelEdit": "Cancelar edição",
+      "edit": "Editar cheque {{number}}",
+      "remove": "Remover cheque {{number}}",
+      "clear": "Limpar lista de cheques"
+    },
+    "tableCaption": "Cheques neste depósito: {{count}}",
+    "empty": "Ainda não foram adicionados cheques.",
+    "totals": {
+      "count": "Número de cheques",
+      "total": "Montante total dos cheques",
+      "declared": "Montante declarado do depósito",
+      "difference": "Diferença"
+    },
+    "clearing": {
+      "SUBJECT_TO_COLLECTION": "Sujeito a boa cobrança",
+      "CLEARED": "Compensado"
+    },
+    "status": {
+      "IN_PROGRESS": "Em curso",
+      "PENDING_COLLECTION": "Cobrança pendente",
+      "DEPOSIT_POSTED": "Depósito lançado",
+      "COMPLETED": "Concluído",
+      "FAILED": "Falhou"
+    },
+    "outcome": {
+      "posted": "Lançado na conta",
+      "pending": "Retido até à cobrança, não disponível",
+      "failed": "Não lançado",
+      "inProgress": "Ainda em processamento",
+      "unconfirmed": "Lançamento não confirmado"
+    },
+    "receiptStatus": {
+      "IN_PROGRESS": "Sessão em curso",
+      "PENDING_COLLECTION": "Cheques com cobrança pendente",
+      "COMPLETED": "Concluída",
+      "CANCELLED": "Cancelada",
+      "FAILED": "Falhou",
+      "RECONCILIATION_REQUIRED": "Reconciliação necessária"
+    }
+  },
+  "depositReceipts": {
+    "title": "Recibos",
+    "depositTitle": "Recibo de depósito",
+    "sessionTitle": "Recibo da sessão",
+    "close": "Fechar recibos",
+    "view": "Ver recibo {{number}}",
+    "receiptNumber": "Número do recibo",
+    "status": "Estado",
+    "customer": "Cliente",
+    "account": "Conta",
+    "method": "Método",
+    "amount": "Montante",
+    "businessDate": "Data contabilística",
+    "checks": "Cheques",
+    "checkLine": "Cheque {{index}}",
+    "authorizedBy": "Compensado por {{user}}",
+    "denominations": "Denominações em numerário",
+    "denomination": "Denominação {{value}}",
+    "resultingBalance": "Saldo após o depósito",
+    "balanceNotCredited": "Não creditado no saldo disponível",
+    "nativeReference": "Transação de poupança",
+    "noNative": "Nenhuma transação de poupança lançada",
+    "operator": "Operador",
+    "teller": "Balcão e caixa",
+    "recordedAt": "Registado em",
+    "completedAt": "Concluído em",
+    "failure": "Motivo da falha",
+    "unconfirmedNotice": "O depósito está registado, mas não foi confirmada uma transação de poupança lançada. Pode estar a aguardar aprovação. Não o lance novamente.",
+    "partial": "Sessão ainda aberta, recibo parcial",
+    "cashSection": "Numerário",
+    "checkSection": "Cheques",
+    "initialCash": "Numerário inicial recebido",
+    "additionalCash": "Numerário adicional recebido",
+    "cashReceived": "Total de numerário recebido",
+    "cashDeposits": "Numerário depositado",
+    "changeReturned": "Troco entregue",
+    "remainingCash": "Numerário restante",
+    "postedChecks": "Depósitos de cheques lançados",
+    "pendingChecks": "Depósitos de cheques com cobrança pendente",
+    "postedTotal": "Total lançado",
+    "postedTotalHint": "O total lançado inclui apenas numerário e cheques compensados. Os cheques com cobrança pendente não são fundos disponíveis.",
+    "depositLines": "Depósitos",
+    "depositLine": "Depósito {{index}}",
+    "pendingLines": "Cobrança pendente",
+    "reconciliation": "Reconciliação",
+    "reconciled": "Reconciliado",
+    "reconciliationRequired": "Reconciliação necessária",
+    "copy": "Cópia",
+    "reprintNotice": "Reimpresso a partir do recibo guardado. Nenhuma transação foi lançada.",
+    "reprint": "Reimprimir",
+    "printerNotice": "A impressão usa a caixa de diálogo de impressão do navegador. Selecione aí a impressora de recibos.",
+    "missing": "Não foi encontrado nenhum recibo guardado para esta referência.",
+    "denied": "Não tem permissão para consultar recibos de depósito.",
+    "error": "Não foi possível carregar o recibo."
+  },
+  "depositReview": {
+    "step": "Revisão",
+    "open": "Rever depósito",
+    "title": "Rever e confirmar",
+    "sessionReference": "Sessão de numerário",
+    "noSession": "Sem sessão de numerário",
+    "cashCount": "Numerário contado nesta sessão",
+    "accountImpact": "Efeito esperado na conta",
+    "impact": {
+      "cash": "Quando lançado, a conta é creditada em {{amount}} {{currency}}.",
+      "cleared": "Quando lançado, a conta é creditada em {{amount}} {{currency}} como fundos disponíveis.",
+      "pending": "{{amount}} {{currency}} fica retido com cobrança pendente. O saldo disponível não muda até os cheques serem compensados."
+    },
+    "currentBalance": "Saldo atual da conta",
+    "cashier": "Efeito na caixa",
+    "cashierCash": "Este depósito usa numerário já recebido na sessão. A caixa não muda.",
+    "cashierChecks": "Os cheques não são numerário. A caixa, o numerário restante e o troco não são afetados.",
+    "remainingAfter": "Numerário do cliente restante após este depósito",
+    "verified": "Verificado com o servidor às {{time}}. O servidor valida novamente o depósito ao confirmar.",
+    "confirm": "Revi estes dados com o cliente e confirmo este depósito.",
+    "clearedConfirm": "Confirmo que estou autorizado a lançar estes cheques como fundos compensados.",
+    "unavailable": "Reveja os dados do depósito para continuar."
   }
 }

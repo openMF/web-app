@@ -13,7 +13,8 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 import { SettingsService } from 'app/settings/settings.service';
 import { filter, firstValueFrom, Subject, tap, timeout } from 'rxjs';
 import { BaseTellerMultiDepositService } from './base-teller-multi-deposit.service';
-import { MultiDepositSession, OpenTender, cashCatalog, sessionAmount } from './multi-deposit.models';
+import { MultiDepositSession, OpenTender, SessionMutation, cashCatalog, sessionAmount } from './multi-deposit.models';
+import { BaseTellerDepositReceipt, DepositCheckRequest } from './deposit-checks.models';
 
 const api = '/v2/base-teller/multi-deposit-sessions';
 const customer = {
@@ -405,6 +406,295 @@ describe('Base Teller cash session contract', () => {
     );
     await closing;
     expect(service.reconciliation()?.reconciliationStatus).toBe('RECONCILED');
+  });
+
+  describe('WEB-1566 check deposits', () => {
+    const teller = [
+      'READ_BASE_TELLER_DEPOSIT_SESSION',
+      'READ_CLIENT',
+      'READ_SAVINGSACCOUNT',
+      'CREATE_BASE_TELLER_DEPOSIT',
+      'CREATE_SAVINGSACCOUNT',
+      'DEPOSIT_SAVINGSACCOUNT',
+      'READ_BASE_TELLER_DEPOSIT'
+    ];
+    const sbc = (checkNumber: string, amount: string): DepositCheckRequest => ({
+      checkType: 'Personal',
+      bank: 'BBVA',
+      checkNumber,
+      amount,
+      clearingStatus: 'SUBJECT_TO_COLLECTION'
+    });
+    const checks = [
+      sbc('0001', '1000.00'),
+      sbc('0002', '500.50')
+    ];
+    const sessionChecks = {
+      kind: 'deposits',
+      body: {
+        savingsAccountId: 77,
+        fundingType: 'CHECK',
+        amount: '1500.50',
+        transactionDate: '2026-12-14',
+        paymentTypeId: 4,
+        checks
+      }
+    } as const;
+    const standalone: Extract<SessionMutation, { kind: 'check-deposit' }> = {
+      kind: 'check-deposit',
+      body: {
+        clientId: 8,
+        savingsAccountId: 77,
+        locale: 'en',
+        dateFormat: 'yyyy-MM-dd',
+        funding: { type: 'CHECK', amount: '1500.50', currencyCode: 'MXN', paymentTypeId: 4, denominations: [], checks }
+      }
+    };
+    const noCash = () =>
+      snapshot({
+        balance: {
+          cashReceived: '0.00',
+          allocated: '0.00',
+          reserved: '0.00',
+          changeDelivered: '0.00',
+          available: '0.00',
+          remaining: '0.00'
+        },
+        availableActions: ['ADD_CASH']
+      });
+    function receipt(receiptNumber: string, changes: Partial<BaseTellerDepositReceipt> = {}): BaseTellerDepositReceipt {
+      return {
+        receiptNumber,
+        status: 'PENDING_COLLECTION',
+        failureMessage: null,
+        clientId: 8,
+        customerName: 'Alex Test',
+        savingsAccountId: 77,
+        savingsAccountNo: '000077',
+        savingsProductId: 1,
+        savingsProductName: 'Savings',
+        savingsTransactionId: null,
+        fundingType: 'CHECK',
+        amount: '1500.50',
+        currencyCode: 'MXN',
+        resultingBalance: null,
+        tellerId: 4,
+        cashierId: 2,
+        operatorId: 9,
+        operatorName: 'teller',
+        officeId: 1,
+        officeName: 'Test',
+        createdOnUtc: '2026-12-14T10:00:00Z',
+        completedOnUtc: null,
+        denominations: [],
+        checks: checks.map((check) => ({
+          ...check,
+          accountNumber: null as string | null,
+          routingCode: null as string | null,
+          clearingAuthorizedBy: null as number | null,
+          clearingAuthorizedByUsername: null as string | null,
+          clearingAuthorizedOnUtc: null as string | null
+        })),
+        ...changes
+      };
+    }
+    const notFound = JSON.stringify({
+      errors: [{ userMessageGlobalisationCode: 'error.msg.base.teller.deposit.receipt.not.found' }]
+    });
+
+    it('posts session checks without session cash and blocks invalid lists before any request', async () => {
+      permissions = teller;
+      await recover(noCash());
+      expect(service.canApply('deposits')).toBe(false);
+      expect(service.canApply('deposits', 'CHECK')).toBe(true);
+      expect(service.canAuthorizeClearing).toBe(false);
+
+      const cleared = checks.map((check) => ({ ...check, clearingStatus: 'CLEARED' as const }));
+      for (const invalid of [
+        cleared,
+        [
+          checks[0],
+          { ...checks[1], clearingStatus: 'CLEARED' as const }
+        ],
+        [
+          checks[0],
+          { ...checks[1], amount: '500.49' }
+        ],
+        [
+          checks[0],
+          { ...checks[0], amount: '500.50' }
+        ],
+        []
+      ]) {
+        expect(await service.mutate({ ...sessionChecks, body: { ...sessionChecks.body, checks: invalid } })).toBeNull();
+      }
+      expect(
+        await service.mutate({ ...sessionChecks, body: { ...sessionChecks.body, transactionDate: '2026-12-15' } })
+      ).toBeNull();
+      http.expectNone(api + '/6/deposits');
+
+      const posting = service.mutate(sessionChecks);
+      const post = http.expectOne(api + '/6/deposits');
+      const body = JSON.parse(post.request.body);
+      expect(body).toEqual({
+        ...sessionChecks.body,
+        amount: 1500.5,
+        checks: [
+          { ...checks[0], amount: 1000 },
+          { ...checks[1], amount: 500.5 }
+        ],
+        expectedVersion: 1,
+        idempotencyKey: expect.stringMatching(/^[0-9a-f]{32}$/)
+      });
+      expect(post.request.body).toContain('"amount":1500.50');
+      expect(body.denominations).toBeUndefined();
+      expect(await service.mutate(sessionChecks)).toBeNull();
+      post.flush(
+        JSON.stringify({
+          outcome: 'PENDING_COLLECTION',
+          deposit: { operationId: 'MDS-6-D1', status: 'PENDING_COLLECTION', receiptNumber: 'BTD-MDS-6-D1' },
+          receipt: receipt('BTD-MDS-6-D1'),
+          session: noCash()
+        })
+      );
+      await posting;
+      expect(service.state()).toBe('pending');
+      expect(service.lastReceipt()?.status).toBe('PENDING_COLLECTION');
+      expect(service.session()?.balance.cashReceived).toBe('0.00');
+      expect(service.pending()).toBeNull();
+    });
+
+    it('never reports a check posting without a native savings transaction as posted', async () => {
+      await recover(noCash());
+      const cleared = checks.map((check) => ({ ...check, clearingStatus: 'CLEARED' as const }));
+      const posting = service.mutate({ ...sessionChecks, body: { ...sessionChecks.body, checks: cleared } });
+      http.expectOne(api + '/6/deposits').flush(
+        JSON.stringify({
+          outcome: 'POSTED',
+          deposit: { operationId: 'MDS-6-D1', status: 'POSTED' },
+          receipt: receipt('BTD-MDS-6-D1', { status: 'DEPOSIT_POSTED', savingsTransactionId: null }),
+          session: noCash()
+        })
+      );
+      await posting;
+      expect(service.state()).toBe('unconfirmed');
+    });
+
+    it('keeps a rejected clearing authorization failed and never retries it', async () => {
+      await recover(noCash());
+      const cleared = checks.map((check) => ({ ...check, clearingStatus: 'CLEARED' as const }));
+      const posting = service.mutate({ ...sessionChecks, body: { ...sessionChecks.body, checks: cleared } });
+      http.expectOne(api + '/6/deposits').flush(
+        JSON.stringify({
+          errors: [{ userMessageGlobalisationCode: 'error.msg.not.authorized', defaultUserMessage: 'Not authorized' }]
+        }),
+        { status: 403, statusText: 'Forbidden' }
+      );
+      expect(await posting).toBeNull();
+      expect(service.state()).toBe('failed');
+      expect(service.error()).toBe('Not authorized');
+      expect(service.pending()).toBeNull();
+      http.expectNone(api + '/6/deposits');
+    });
+
+    it('withholds every check posting while a teller AML decision holds it', async () => {
+      await recover(noCash());
+      const posting = service.mutate(sessionChecks);
+      http
+        .expectOne(api + '/6/deposits')
+        .flush(
+          JSON.stringify({ errors: [{ userMessageGlobalisationCode: 'error.msg.base.teller.aml.review_required' }] }),
+          { status: 403, statusText: 'Forbidden' }
+        );
+      await posting;
+      expect(service.amlPostingHeld).toBe(true);
+      expect(service.canApply('deposits', 'CHECK')).toBe(false);
+      expect(await service.mutate(sessionChecks)).toBeNull();
+      http.expectNone(api + '/6/deposits');
+    });
+
+    it('leaves a rejected check-only deposit failed and ready for correction without a refresh', async () => {
+      await recover();
+      const posting = service.mutate(standalone);
+      http
+        .expectOne('/v2/base-teller/deposits')
+        .flush(JSON.stringify({ errors: [{ userMessageGlobalisationCode: 'error.msg.base.teller.aml.blocked' }] }), {
+          status: 403,
+          statusText: 'Forbidden'
+        });
+      expect(await posting).toBeNull();
+      expect(service.state()).toBe('failed');
+      expect(service.pending()).toBeNull();
+      expect(service.stale()).toBe(false);
+      expect(service.amlPostingHeld).toBe(true);
+      expect(service.canApply('check-deposit')).toBe(false);
+      http.expectNone('/v2/base-teller/deposits');
+    });
+
+    it('records check-only deposits outside a session and recovers an interrupted one by its receipt', async () => {
+      await recover();
+      expect(service.canApply('check-deposit')).toBe(true);
+      const first = service.mutate(standalone);
+      const request = http.expectOne('/v2/base-teller/deposits');
+      const body = JSON.parse(request.request.body);
+      expect(body).toEqual({
+        ...standalone.body,
+        funding: {
+          ...standalone.body.funding,
+          amount: 1500.5,
+          checks: [
+            { ...checks[0], amount: 1000 },
+            { ...checks[1], amount: 500.5 }
+          ]
+        },
+        idempotencyKey: expect.stringMatching(/^[0-9a-f]{32}$/)
+      });
+      request.flush(JSON.stringify(receipt('BTD-' + body.idempotencyKey)));
+      expect(await first).toEqual(expect.objectContaining({ status: 'PENDING_COLLECTION' }));
+      expect(service.state()).toBe('pending');
+      expect(service.operationReference()).toBe('BTD-' + body.idempotencyKey);
+
+      const second = service.mutate(standalone);
+      const interrupted = http.expectOne('/v2/base-teller/deposits');
+      const original = interrupted.request.body;
+      const key = JSON.parse(original).idempotencyKey;
+      const active = waitForGet(api + '/active');
+      interrupted.error(new ProgressEvent('error'));
+      const read = waitForGet('/v2/base-teller/deposits/BTD-' + key);
+      (await active).flush('[]');
+      (await read).flush(notFound, { status: 403, statusText: 'Forbidden' });
+      expect(await second).toBeNull();
+      expect(service.state()).toBe('uncertain');
+      expect(service.receiptMissing()).toBe(true);
+      expect(service.canApply('check-deposit')).toBe(false);
+      expect(service.canResumeRequest).toBe(true);
+
+      const replay = service.resumeRequest();
+      const same = http.expectOne('/v2/base-teller/deposits');
+      expect(same.request.body).toBe(original);
+      same.flush(JSON.stringify(receipt('BTD-' + key, { status: 'COMPLETED', savingsTransactionId: 91 })));
+      await replay;
+      expect(service.state()).toBe('posted');
+      expect(service.pending()).toBeNull();
+    });
+
+    it('blocks a replay when the receipt read itself fails', async () => {
+      await recover();
+      const posting = service.mutate(standalone);
+      const request = http.expectOne('/v2/base-teller/deposits');
+      const key = JSON.parse(request.request.body).idempotencyKey;
+      const active = waitForGet(api + '/active');
+      request.error(new ProgressEvent('error'));
+      const read = waitForGet('/v2/base-teller/deposits/BTD-' + key);
+      (await active).flush('[]');
+      (await read).flush('', { status: 500, statusText: 'Server Error' });
+      await posting;
+      expect(service.state()).toBe('uncertain');
+      expect(service.receiptMissing()).toBe(false);
+      expect(service.canResumeRequest).toBe(false);
+      expect(await service.resumeRequest()).toBeNull();
+      http.expectNone('/v2/base-teller/deposits');
+    });
   });
 });
 

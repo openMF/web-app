@@ -1,0 +1,265 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="check-capture" aria-labelledby="check-capture-heading" data-testid="check-capture">
+  <header class="check-header">
+    <h3 id="check-capture-heading">{{ 'depositChecks.title' | translate }}</h3>
+    <p>{{ 'depositChecks.hint' | translate }}</p>
+  </header>
+
+  @switch (bankState()) {
+    @case ('loading') {
+      <p class="check-status" role="status">
+        <mat-progress-spinner mode="indeterminate" diameter="16"></mat-progress-spinner>
+        {{ 'depositChecks.banks.loading' | translate }}
+      </p>
+    }
+    @case ('denied') {
+      <p class="message error-message" role="alert">{{ 'depositChecks.banks.denied' | translate }}</p>
+    }
+    @case ('empty') {
+      <p class="message error-message" role="alert">{{ 'depositChecks.banks.empty' | translate }}</p>
+    }
+    @case ('error') {
+      <div class="message error-message check-retry" role="alert">
+        <span>{{ 'depositChecks.banks.error' | translate }}</span>
+        <button type="button" mat-button color="primary" (click)="loadBanks()">
+          {{ 'labels.buttons.Retry' | translate }}
+        </button>
+      </div>
+    }
+  }
+
+  <!-- The list sits inside the parent's deposit form: keep this submit from marking that form submitted. -->
+  <form
+    class="check-entry"
+    [formGroup]="entry"
+    (ngSubmit)="saveCheck()"
+    (submit)="$event.stopPropagation()"
+    data-testid="check-entry"
+  >
+    <div class="check-grid">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'depositChecks.fields.checkType' | translate }}</mat-label>
+        <input matInput formControlName="checkType" [maxlength]="limits.checkType" required />
+        <mat-hint>{{ 'depositChecks.hints.checkType' | translate }}</mat-hint>
+        <mat-error>{{ 'depositChecks.errors.checkType' | translate }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'depositChecks.fields.bank' | translate }}</mat-label>
+        <mat-select formControlName="bank" required>
+          @for (bank of banks(); track bank.id) {
+            <mat-option [value]="bank.code">{{ bank.name }} · {{ bank.code }}</mat-option>
+          } @empty {
+            <mat-option disabled>{{ 'depositChecks.banks.none' | translate }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>
+          {{
+            (entry.controls.bank.hasError('unknownBank')
+              ? 'depositChecks.errors.unknownBank'
+              : 'depositChecks.errors.bank'
+            ) | translate
+          }}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'depositChecks.fields.checkNumber' | translate }}</mat-label>
+        <input matInput formControlName="checkNumber" [maxlength]="limits.checkNumber" autocomplete="off" required />
+        <mat-error>{{ 'depositChecks.errors.checkNumber' | translate }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ 'depositChecks.fields.amount' | translate }}</mat-label>
+        <input matInput inputmode="decimal" formControlName="amount" autocomplete="off" required />
+        <span matSuffix class="currency-code">{{ currency() }}</span>
+        <mat-error>
+          {{
+            (entry.controls.amount.hasError('precision')
+              ? 'depositChecks.errors.precision'
+              : 'depositChecks.errors.amount'
+            ) | translate: { places: precision() }
+          }}
+        </mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label
+          >{{ 'depositChecks.fields.accountNumber' | translate }} ·
+          {{ 'depositDetails.optional' | translate }}</mat-label
+        >
+        <input matInput formControlName="accountNumber" [maxlength]="limits.accountNumber" autocomplete="off" />
+        <mat-error>{{ 'depositChecks.errors.identifier' | translate }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label
+          >{{ 'depositChecks.fields.routingCode' | translate }} · {{ 'depositDetails.optional' | translate }}</mat-label
+        >
+        <input matInput formControlName="routingCode" [maxlength]="limits.routingCode" autocomplete="off" />
+        <mat-error>{{ 'depositChecks.errors.identifier' | translate }}</mat-error>
+      </mat-form-field>
+    </div>
+
+    <fieldset class="clearing-choice">
+      <legend>{{ 'depositChecks.fields.clearingStatus' | translate }}</legend>
+      <mat-radio-group formControlName="clearingStatus" class="clearing-options">
+        <mat-radio-button value="SUBJECT_TO_COLLECTION" class="clearing-option">
+          <strong>{{ clearingLabels.SUBJECT_TO_COLLECTION | translate }}</strong>
+          <span class="secondary-text">{{ 'depositChecks.subjectToCollectionHint' | translate }}</span>
+        </mat-radio-button>
+        <mat-radio-button value="CLEARED" class="clearing-option" [disabled]="!canAuthorizeClearing() || locked()">
+          <strong
+            >{{ clearingLabels.CLEARED | translate }}
+            @if (!canAuthorizeClearing()) {
+              <mat-icon class="lock-icon" aria-hidden="true">lock</mat-icon>
+            }
+          </strong>
+          <span class="secondary-text">{{
+            (canAuthorizeClearing() ? 'depositChecks.clearedHint' : 'depositChecks.clearedLocked') | translate
+          }}</span>
+        </mat-radio-button>
+      </mat-radio-group>
+      <p class="check-notice" data-testid="collection-notice">
+        <mat-icon aria-hidden="true">info_outline</mat-icon>
+        <span>{{ 'depositChecks.collectionNotice' | translate }}</span>
+      </p>
+      @if (selectedClearing === 'CLEARED') {
+        <div class="clearing-warning" role="alert" data-testid="clearing-warning">
+          <p>
+            <mat-icon aria-hidden="true">warning_amber</mat-icon>
+            <span>{{ 'depositChecks.clearedWarning' | translate }}</span>
+          </p>
+          <mat-checkbox [formControl]="clearingAcknowledged">{{
+            'depositChecks.clearedAcknowledge' | translate
+          }}</mat-checkbox>
+        </div>
+      }
+    </fieldset>
+
+    @if (entryDuplicate) {
+      <p class="message error-message" role="alert">{{ 'depositChecks.issues.duplicate' | translate }}</p>
+    }
+    @if (entryMixed) {
+      <p class="message error-message" role="alert">{{ 'depositChecks.issues.mixed' | translate }}</p>
+    }
+    @if (checks.length >= limits.checks && editingIndex() === null) {
+      <p class="message error-message" role="alert">{{ 'depositChecks.issues.tooMany' | translate }}</p>
+    }
+
+    <div class="check-entry-actions">
+      @if (editingIndex() !== null) {
+        <button type="button" mat-stroked-button (click)="cancelEdit()" [disabled]="locked()">
+          {{ 'depositChecks.actions.cancelEdit' | translate }}
+        </button>
+        <button type="submit" mat-flat-button color="primary" [disabled]="locked() || !canSaveEntry">
+          <mat-icon>check</mat-icon>{{ 'depositChecks.actions.saveEdit' | translate }}
+        </button>
+      } @else {
+        <button type="submit" mat-stroked-button color="primary" [disabled]="locked() || !canSaveEntry">
+          <mat-icon>add</mat-icon>{{ 'depositChecks.actions.add' | translate }}
+        </button>
+      }
+    </div>
+  </form>
+
+  <div class="check-table-wrapper">
+    <table mat-table [dataSource]="value().checks" class="check-table" data-testid="check-table">
+      <caption>
+        {{
+          'depositChecks.tableCaption' | translate: { count: checks.length }
+        }}
+      </caption>
+      <ng-container matColumnDef="sequence">
+        <th mat-header-cell *matHeaderCellDef scope="col">#</th>
+        <td mat-cell *matCellDef="let check; let i = index">{{ i + 1 }}</td>
+      </ng-container>
+      <ng-container matColumnDef="checkType">
+        <th mat-header-cell *matHeaderCellDef scope="col">{{ 'depositChecks.fields.checkType' | translate }}</th>
+        <td mat-cell *matCellDef="let check">{{ check.checkType }}</td>
+      </ng-container>
+      <ng-container matColumnDef="bank">
+        <th mat-header-cell *matHeaderCellDef scope="col">{{ 'depositChecks.fields.bank' | translate }}</th>
+        <td mat-cell *matCellDef="let check">{{ bankName(check.bank) }}</td>
+      </ng-container>
+      <ng-container matColumnDef="checkNumber">
+        <th mat-header-cell *matHeaderCellDef scope="col">{{ 'depositChecks.fields.checkNumber' | translate }}</th>
+        <td mat-cell *matCellDef="let check" class="account-number">{{ check.checkNumber }}</td>
+      </ng-container>
+      <ng-container matColumnDef="amount">
+        <th mat-header-cell *matHeaderCellDef scope="col" class="numeric">
+          {{ 'depositChecks.fields.amount' | translate }}
+        </th>
+        <td mat-cell *matCellDef="let check" class="numeric">{{ rowMoney(check.amount) }}</td>
+      </ng-container>
+      <ng-container matColumnDef="clearingStatus">
+        <th mat-header-cell *matHeaderCellDef scope="col">{{ 'depositChecks.fields.clearingStatus' | translate }}</th>
+        <td mat-cell *matCellDef="let check">
+          <span class="clearing-chip" [class.cleared]="check.clearingStatus === 'CLEARED'">{{
+            clearingLabels[check.clearingStatus] | translate
+          }}</span>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef scope="col">
+          <span class="cdk-visually-hidden">{{ 'depositChecks.fields.actions' | translate }}</span>
+        </th>
+        <td mat-cell *matCellDef="let check; let i = index" class="check-actions">
+          <button
+            type="button"
+            mat-icon-button
+            (click)="editCheck(i)"
+            [disabled]="locked()"
+            [attr.aria-label]="'depositChecks.actions.edit' | translate: { number: check.checkNumber }"
+          >
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button
+            type="button"
+            mat-icon-button
+            class="remove-check"
+            (click)="removeCheck(i)"
+            [disabled]="locked()"
+            [attr.aria-label]="'depositChecks.actions.remove' | translate: { number: check.checkNumber }"
+          >
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns; let i = index" [class.editing]="editingIndex() === i"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell empty-row" [attr.colspan]="columns.length">{{ 'depositChecks.empty' | translate }}</td>
+      </tr>
+    </table>
+  </div>
+
+  <dl class="check-totals" aria-live="polite" data-testid="check-totals">
+    <div>
+      <dt>{{ 'depositChecks.totals.count' | translate }}</dt>
+      <dd>{{ checks.length }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'depositChecks.totals.total' | translate }}</dt>
+      <dd>{{ money(totalUnits) }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'depositChecks.totals.declared' | translate }}</dt>
+      <dd>{{ money(declaredUnits) }}</dd>
+    </div>
+    <div [class.difference-open]="differenceOpen">
+      <dt>{{ 'depositChecks.totals.difference' | translate }}</dt>
+      <dd>{{ money(differenceUnits) }}</dd>
+    </div>
+  </dl>
+  @if (checks.length && value().issue; as issue) {
+    <p class="message error-message" role="status" data-testid="check-issue">{{ issue | translate }}</p>
+  }
+  <div class="check-list-actions">
+    <button type="button" mat-button (click)="clearList()" [disabled]="locked() || !checks.length">
+      <mat-icon>clear_all</mat-icon>{{ 'depositChecks.actions.clear' | translate }}
+    </button>
+  </div>
+</section>

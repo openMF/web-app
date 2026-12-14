@@ -12590,7 +12590,8 @@
       "pending": "Versamento in sospeso",
       "uncertain": "Esito incerto",
       "failed": "Operazione non riuscita",
-      "reconciliation": "Verifica della riconciliazione contabile"
+      "reconciliation": "Verifica della riconciliazione contabile",
+      "unconfirmed": "Registrato; contabilizzazione non confermata"
     },
     "status": {
       "OPEN": "Aperta",
@@ -12607,5 +12608,178 @@
       "FAILED": "Non riuscito",
       "REVERSED": "Stornato"
     }
+  },
+  "depositChecks": {
+    "title": "Assegni",
+    "hint": "Registra ogni assegno. Nulla viene contabilizzato finché non confermi la verifica finale.",
+    "declaredAmount": "Importo dichiarato del deposito",
+    "noSessionNote": "Senza una sessione di contanti, questo deposito di assegni viene registrato da solo. Gli assegni non finanziano mai il resto in contanti.",
+    "balanceNote": "Gli assegni salvo buon fine non modificano il saldo disponibile finché non vengono compensati.",
+    "banks": {
+      "loading": "Caricamento delle banche emittenti…",
+      "denied": "Non hai l'autorizzazione per consultare il catalogo delle banche emittenti. Non è possibile registrare assegni.",
+      "empty": "Nessuna banca emittente configurata. Chiedi a un amministratore di aggiungere le banche.",
+      "error": "Impossibile caricare le banche emittenti.",
+      "none": "Nessuna banca emittente disponibile"
+    },
+    "fields": {
+      "checkType": "Tipo di assegno",
+      "bank": "Banca emittente",
+      "checkNumber": "Numero dell'assegno",
+      "amount": "Importo",
+      "accountNumber": "Numero di conto del traente",
+      "routingCode": "Codice di instradamento",
+      "clearingStatus": "Stato di compensazione",
+      "actions": "Azioni"
+    },
+    "hints": {
+      "checkType": "Come riportato sull'assegno, ad esempio personale o circolare."
+    },
+    "errors": {
+      "checkType": "Inserisci il tipo di assegno (massimo 50 caratteri).",
+      "bank": "Seleziona la banca emittente.",
+      "unknownBank": "La banca selezionata non è più nel catalogo. Seleziona un'altra banca.",
+      "checkNumber": "Inserisci il numero dell'assegno con lettere, cifre o trattini.",
+      "amount": "Inserisci un importo maggiore di zero.",
+      "precision": "Usa al massimo {{places}} decimali.",
+      "identifier": "Usa solo lettere, cifre o trattini."
+    },
+    "subjectToCollectionHint": "Predefinito. I fondi restano bloccati fino alla compensazione dell'assegno.",
+    "clearedHint": "I fondi vengono contabilizzati come disponibili. Richiede l'autorizzazione alla compensazione.",
+    "clearedLocked": "Richiede l'autorizzazione alla compensazione degli assegni.",
+    "collectionNotice": "I fondi sono soggetti a incasso e non sono immediatamente disponibili.",
+    "clearedWarning": "Gli assegni compensati vengono contabilizzati come fondi disponibili. Conferma che i fondi sono già incassati; la tua autorizzazione viene registrata.",
+    "clearedAcknowledge": "Confermo che questi fondi sono incassati e che sono autorizzato a compensarli.",
+    "issues": {
+      "duplicate": "Questo assegno è già nell'elenco.",
+      "mixed": "Tutti gli assegni di un deposito devono avere lo stesso stato di compensazione. Registra gli assegni compensati e quelli salvo buon fine in depositi separati.",
+      "tooMany": "Un deposito può includere al massimo 50 assegni.",
+      "catalog": "Le banche emittenti sono necessarie per registrare gli assegni.",
+      "empty": "Aggiungi almeno un assegno.",
+      "editing": "Salva o annulla l'assegno che stai modificando.",
+      "invalidRow": "Correggi gli assegni evidenziati.",
+      "declared": "Inserisci l'importo dichiarato del deposito.",
+      "mismatch": "Il totale degli assegni deve essere uguale all'importo dichiarato del deposito."
+    },
+    "actions": {
+      "add": "Aggiungi assegno",
+      "saveEdit": "Salva assegno",
+      "cancelEdit": "Annulla modifica",
+      "edit": "Modifica assegno {{number}}",
+      "remove": "Rimuovi assegno {{number}}",
+      "clear": "Svuota elenco assegni"
+    },
+    "tableCaption": "Assegni in questo deposito: {{count}}",
+    "empty": "Nessun assegno aggiunto.",
+    "totals": {
+      "count": "Numero di assegni",
+      "total": "Importo totale degli assegni",
+      "declared": "Importo dichiarato del deposito",
+      "difference": "Differenza"
+    },
+    "clearing": {
+      "SUBJECT_TO_COLLECTION": "Salvo buon fine",
+      "CLEARED": "Compensato"
+    },
+    "status": {
+      "IN_PROGRESS": "In corso",
+      "PENDING_COLLECTION": "Incasso in sospeso",
+      "DEPOSIT_POSTED": "Deposito contabilizzato",
+      "COMPLETED": "Completato",
+      "FAILED": "Non riuscito"
+    },
+    "outcome": {
+      "posted": "Contabilizzato sul conto",
+      "pending": "Bloccato fino all'incasso, non disponibile",
+      "failed": "Non contabilizzato",
+      "inProgress": "Elaborazione in corso",
+      "unconfirmed": "Contabilizzazione non confermata"
+    },
+    "receiptStatus": {
+      "IN_PROGRESS": "Sessione in corso",
+      "PENDING_COLLECTION": "Assegni in attesa di incasso",
+      "COMPLETED": "Completata",
+      "CANCELLED": "Annullata",
+      "FAILED": "Non riuscita",
+      "RECONCILIATION_REQUIRED": "Riconciliazione necessaria"
+    }
+  },
+  "depositReceipts": {
+    "title": "Ricevute",
+    "depositTitle": "Ricevuta di deposito",
+    "sessionTitle": "Ricevuta della sessione",
+    "close": "Chiudi ricevute",
+    "view": "Visualizza ricevuta {{number}}",
+    "receiptNumber": "Numero di ricevuta",
+    "status": "Stato",
+    "customer": "Cliente",
+    "account": "Conto",
+    "method": "Modalità",
+    "amount": "Importo",
+    "businessDate": "Data contabile",
+    "checks": "Assegni",
+    "checkLine": "Assegno {{index}}",
+    "authorizedBy": "Compensato da {{user}}",
+    "denominations": "Tagli in contanti",
+    "denomination": "Taglio {{value}}",
+    "resultingBalance": "Saldo dopo il deposito",
+    "balanceNotCredited": "Non accreditato sul saldo disponibile",
+    "nativeReference": "Transazione di risparmio",
+    "noNative": "Nessuna transazione di risparmio contabilizzata",
+    "operator": "Operatore",
+    "teller": "Sportello e cassiere",
+    "recordedAt": "Registrato il",
+    "completedAt": "Completato il",
+    "failure": "Motivo dell'errore",
+    "unconfirmedNotice": "Il deposito è registrato, ma non è confermata alcuna transazione di risparmio contabilizzata. Potrebbe essere in attesa di approvazione. Non contabilizzarlo di nuovo.",
+    "partial": "Sessione ancora aperta, ricevuta parziale",
+    "cashSection": "Contanti",
+    "checkSection": "Assegni",
+    "initialCash": "Contanti iniziali ricevuti",
+    "additionalCash": "Contanti aggiuntivi ricevuti",
+    "cashReceived": "Totale contanti ricevuti",
+    "cashDeposits": "Contanti depositati",
+    "changeReturned": "Resto consegnato",
+    "remainingCash": "Contanti rimanenti",
+    "postedChecks": "Depositi di assegni contabilizzati",
+    "pendingChecks": "Depositi di assegni in attesa di incasso",
+    "postedTotal": "Totale contabilizzato",
+    "postedTotalHint": "Il totale contabilizzato include solo contanti e assegni compensati. Gli assegni in attesa di incasso non sono fondi disponibili.",
+    "depositLines": "Depositi",
+    "depositLine": "Deposito {{index}}",
+    "pendingLines": "In attesa di incasso",
+    "reconciliation": "Riconciliazione",
+    "reconciled": "Riconciliato",
+    "reconciliationRequired": "Riconciliazione necessaria",
+    "copy": "Copia",
+    "reprintNotice": "Ristampata dalla ricevuta archiviata. Nessuna transazione è stata contabilizzata.",
+    "reprint": "Ristampa",
+    "printerNotice": "La stampa usa la finestra di stampa del browser. Seleziona lì la stampante delle ricevute.",
+    "missing": "Nessuna ricevuta archiviata trovata per questo riferimento.",
+    "denied": "Non hai l'autorizzazione per consultare le ricevute di deposito.",
+    "error": "Impossibile caricare la ricevuta."
+  },
+  "depositReview": {
+    "step": "Verifica",
+    "open": "Verifica deposito",
+    "title": "Verifica e conferma",
+    "sessionReference": "Sessione di contanti",
+    "noSession": "Nessuna sessione di contanti",
+    "cashCount": "Contanti contati in questa sessione",
+    "accountImpact": "Effetto previsto sul conto",
+    "impact": {
+      "cash": "Alla contabilizzazione, il conto viene accreditato di {{amount}} {{currency}}.",
+      "cleared": "Alla contabilizzazione, il conto viene accreditato di {{amount}} {{currency}} come fondi disponibili.",
+      "pending": "{{amount}} {{currency}} resta bloccato in attesa di incasso. Il saldo disponibile non cambia finché gli assegni non vengono compensati."
+    },
+    "currentBalance": "Saldo attuale del conto",
+    "cashier": "Effetto sulla cassa",
+    "cashierCash": "Questo deposito usa contanti già ricevuti nella sessione. La cassa non cambia.",
+    "cashierChecks": "Gli assegni non sono contanti. Cassa, contanti rimanenti e resto non sono interessati.",
+    "remainingAfter": "Contanti del cliente rimanenti dopo questo deposito",
+    "verified": "Verificato con il server alle {{time}}. Il server convalida di nuovo il deposito alla conferma.",
+    "confirm": "Ho verificato questi dati con il cliente e confermo questo deposito.",
+    "clearedConfirm": "Confermo di essere autorizzato a contabilizzare questi assegni come fondi compensati.",
+    "unavailable": "Verifica i dati del deposito per continuare."
   }
 }

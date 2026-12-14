@@ -130,6 +130,10 @@ import {
   sessionAmount
 } from './multi-deposit.models';
 import { resolveLocale } from '../workspace/teller-workspace.view';
+import { DepositCheckListComponent } from './deposit-check-list.component';
+import { DepositReceiptPanelComponent } from './deposit-receipt-panel.component';
+import { DepositReview, DepositReviewComponent } from './deposit-review.component';
+import { BaseTellerDepositReceipt, CheckClearingStatus, receiptOutcome } from './deposit-checks.models';
 
 function extract(value: string): string {
   return value;
@@ -192,7 +196,10 @@ type DepositFormGroup = FormGroup<{
     TellerAmlScreeningComponent,
     CdkTextareaAutosize,
     FaIconComponent,
-    StatusLabelPipe
+    StatusLabelPipe,
+    DepositCheckListComponent,
+    DepositReceiptPanelComponent,
+    DepositReviewComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -225,6 +232,17 @@ export class SavingsAccountDepositComponent implements OnInit {
     searchHint: extract('multiDeposit.searchHint')
   };
   readonly changeConfirmed = new FormControl(false, { nonNullable: true });
+  private readonly checkList = viewChild(DepositCheckListComponent);
+  /** The check list is created on first use and kept while the teller switches funding, so no capture is lost. */
+  checkCaptureStarted = false;
+  /** The exact request the teller reviewed. Confirming submits this request once, never a recomputed one. */
+  review: { model: DepositReview; mutation: SessionMutation } | null = null;
+  isPreparingReview = false;
+  readonly reviewConfirmed = new FormControl(false, { nonNullable: true });
+  readonly clearedConfirmed = new FormControl(false, { nonNullable: true });
+  /** A stored receipt the teller opened from the session list. */
+  viewedReceipt: string | null = null;
+  showSessionReceipt = false;
   changeMode = false;
   loanAccounts: DepositPositionAccount[] = [];
   private catalog: DenominationCatalogEntry[] = [];
@@ -762,7 +780,7 @@ export class SavingsAccountDepositComponent implements OnInit {
     const pending = workflow.pending();
     await workflow.refresh(id);
     if (this.destroyRef.destroyed) return;
-    if (pending && !workflow.pending()) this.clearSessionDraft();
+    if (pending && !workflow.pending()) this.settleResolvedRequest(pending.mutation);
     if (workflow.stale()) {
       this.cdr.markForCheck();
       return;
@@ -851,7 +869,8 @@ export class SavingsAccountDepositComponent implements OnInit {
       !this.changeMode &&
       workflow.hasPermission('READ_BASE_TELLER_DEPOSIT') &&
       (!workflow.session()
-        ? workflow.canSearch || (workflow.busy() && !!this.customer)
+        ? workflow.canSearch ||
+          (!!this.customer && (workflow.busy() || workflow.pending()?.mutation.kind === 'check-deposit'))
         : this.sessionActive && workflow.ownsSession)
     );
   }
@@ -1034,17 +1053,206 @@ export class SavingsAccountDepositComponent implements OnInit {
     );
   }
 
-  async postSessionDeposit(): Promise<void> {
-    if (!this.canPostSessionDeposit) return;
-    await this.runSessionOperation({
-      kind: 'deposits',
-      body: {
-        savingsAccountId: Number(this.selectedSavingsAccountId()),
-        fundingType: 'CASH',
-        amount: fromUnits(this.sessionDepositUnits!, this.currencyPrecision),
-        transactionDate: this.multiDeposit!.session()!.businessDate
-      }
-    });
+  /** Checks are available only with every permission the plugin's check deposit commands check. */
+  get canChooseChecks(): boolean {
+    return !!this.multiDeposit?.canDepositChecks && !this.changeMode;
+  }
+
+  get checkPaymentTypeId(): number | null {
+    const id = this.depositForm.controls.paymentTypeId.value;
+    return id !== '' &&
+      id != null &&
+      this.filteredPaymentTypeOptions.some((option) => option.id === id) &&
+      Number(id) > 0
+      ? Number(id)
+      : null;
+  }
+
+  get canReviewSessionDeposit(): boolean {
+    return (
+      !this.workflowLocked && !this.isPreparingReview && !this.changeMode && this.sessionDepositMutation() !== null
+    );
+  }
+
+  /**
+   * The request for the current draft, or null when it is not ready. Cash comes from the session's counted cash; checks
+   * never use session cash and, without a cash session, go to the plugin's single-deposit API.
+   */
+  private sessionDepositMutation(): SessionMutation | null {
+    const workflow = this.multiDeposit!;
+    const session = workflow.session();
+    const units = this.sessionDepositUnits;
+    if (!this.selectionReady || units == null || !this.customer?.id) return null;
+    const amount = fromUnits(units, this.currencyPrecision);
+    const savingsAccountId = Number(this.selectedSavingsAccountId());
+    if (this.depositType === 'CASH') {
+      return session && this.canPostSessionDeposit
+        ? {
+            kind: 'deposits',
+            body: { savingsAccountId, fundingType: 'CASH', amount, transactionDate: session.businessDate }
+          }
+        : null;
+    }
+    const draft = this.checkList()?.value();
+    const paymentTypeId = this.checkPaymentTypeId;
+    if (!draft?.ready || paymentTypeId == null || draft.declaredUnits !== units) return null;
+    const checks = draft.checks.map((check) => ({ ...check }));
+    if (session) {
+      return workflow.canApply('deposits', 'CHECK')
+        ? {
+            kind: 'deposits',
+            body: {
+              savingsAccountId,
+              fundingType: 'CHECK',
+              amount,
+              transactionDate: session.businessDate,
+              paymentTypeId,
+              checks
+            }
+          }
+        : null;
+    }
+    return workflow.canApply('check-deposit') && hasDepositCurrency(this.selectedSavingsAccount)
+      ? {
+          kind: 'check-deposit',
+          body: {
+            clientId: Number(this.customer.id),
+            savingsAccountId,
+            locale: 'en',
+            dateFormat: 'yyyy-MM-dd',
+            funding: {
+              type: 'CHECK',
+              amount,
+              currencyCode: this.accountCurrencyCode(),
+              paymentTypeId,
+              denominations: [],
+              checks
+            }
+          }
+        }
+      : null;
+  }
+
+  /** Reads the session and permissions again before the teller sees the final review. The read never posts. */
+  async openReview(stepper: MatStepper): Promise<void> {
+    if (!this.canReviewSessionDeposit) return;
+    this.isPreparingReview = true;
+    this.discardReview();
+    try {
+      await this.refreshMultiDeposit();
+    } finally {
+      this.isPreparingReview = false;
+    }
+    if (this.destroyRef.destroyed) return;
+    const mutation = this.multiDeposit!.stale() ? null : this.sessionDepositMutation();
+    if (mutation) {
+      this.review = { mutation, model: this.reviewModel(mutation) };
+      this.cdr.detectChanges();
+      stepper.selectedIndex = 2;
+      this.focusSession('deposit-review-heading');
+    }
+    this.cdr.markForCheck();
+  }
+
+  get reviewClearing(): CheckClearingStatus | null {
+    return this.review?.model.clearing ?? null;
+  }
+
+  get canConfirmReview(): boolean {
+    const review = this.review;
+    if (!review || this.workflowLocked || !this.reviewConfirmed.value) return false;
+    if (review.model.clearing === 'CLEARED' && !this.clearedConfirmed.value) return false;
+    const mutation = review.mutation;
+    return mutation.kind === 'deposits'
+      ? this.multiDeposit!.canApply('deposits', mutation.body.fundingType)
+      : this.multiDeposit!.canApply(mutation.kind);
+  }
+
+  /** Submits the reviewed request once. A changed draft needs a new review; nothing is retried automatically. */
+  async confirmReview(): Promise<void> {
+    const review = this.review;
+    if (!review || !this.canConfirmReview) return;
+    if (JSON.stringify(this.sessionDepositMutation()) !== JSON.stringify(review.mutation)) {
+      this.discardReview();
+      this.cdr.markForCheck();
+      return;
+    }
+    this.reviewConfirmed.reset();
+    this.clearedConfirmed.reset();
+    await this.runSessionOperation(review.mutation);
+  }
+
+  discardReview(): void {
+    this.review = null;
+    this.reviewConfirmed.reset();
+    this.clearedConfirmed.reset();
+  }
+
+  onStepChange(index: number): void {
+    if (this.multiDeposit && index < 2 && this.review && !this.workflowLocked) this.discardReview();
+  }
+
+  private reviewModel(mutation: SessionMutation): DepositReview {
+    const workflow = this.multiDeposit!;
+    const session = workflow.session();
+    const account = this.selectedSavingsAccount!;
+    const units = this.sessionDepositUnits!;
+    const check = mutation.kind === 'check-deposit' ? mutation.body.funding : mutation.body;
+    const checks = 'checks' in check ? check.checks : [];
+    const list = this.checkList();
+    const cash = this.depositType === 'CASH';
+    const available = this.availableSessionUnits;
+    return {
+      method: cash ? 'CASH' : 'CHECK',
+      customer: this.customerName,
+      account: String(account.accountNo || account.accountNumber || this.selectedSavingsAccountId()),
+      product: account.productName || account.savingsProductName || '—',
+      amount: this.sessionUnitMoney(units),
+      currency: this.accountCurrencyCode(),
+      businessDate: session?.businessDate ?? this.dateUtils.formatDate(this.settingsService.businessDate, 'yyyy-MM-dd'),
+      paymentType: this.paymentTypeName(cash ? session?.paymentTypeId : (this.checkPaymentTypeId ?? '')) || '—',
+      sessionReference: session?.reference ?? null,
+      clearing: checks[0]?.clearingStatus ?? null,
+      checks: checks.map((item) => ({
+        checkType: item.checkType,
+        bank: list?.bankName(item.bank) ?? item.bank,
+        checkNumber: item.checkNumber,
+        amount: this.sessionMoney(item.amount),
+        clearingStatus: item.clearingStatus
+      })),
+      cashCount: cash
+        ? (session?.tenders ?? []).flatMap((tender) =>
+            tender.denominations.map((line) => ({
+              label: line.quantity + ' × ' + this.sessionMoney(line.value),
+              total: this.sessionMoney(line.lineTotal)
+            }))
+          )
+        : [],
+      currentBalance: this.positionMoney(account.positionBalance ?? null, this.accountCurrencyCode()),
+      cashReceived: session ? this.sessionMoney(session.balance.cashReceived) : null,
+      changeReturned: session ? this.sessionMoney(session.balance.changeDelivered) : null,
+      availableCash: session ? this.sessionMoney(session.balance.available) : null,
+      remainingAfter: cash && session && available >= units ? this.sessionUnitMoney(available - units) : null,
+      verifiedAt: new Intl.DateTimeFormat(this.displayLocale, { timeStyle: 'medium' }).format(new Date())
+    };
+  }
+
+  viewReceipt(receiptNumber: string | null): void {
+    if (!receiptNumber || !this.multiDeposit?.hasPermission('READ_BASE_TELLER_DEPOSIT')) return;
+    this.viewedReceipt = receiptNumber;
+    this.focusSession('deposit-receipts-heading');
+  }
+
+  openSessionReceipt(): void {
+    if (!this.multiDeposit?.session() || !this.multiDeposit.hasPermission('READ_BASE_TELLER_DEPOSIT')) return;
+    this.showSessionReceipt = true;
+    this.focusSession('deposit-receipts-heading');
+  }
+
+  closeReceipts(): void {
+    this.viewedReceipt = null;
+    this.showSessionReceipt = false;
+    this.multiDeposit?.clearResult();
   }
 
   startChange(): void {
@@ -1084,6 +1292,8 @@ export class SavingsAccountDepositComponent implements OnInit {
     const session = this.multiDeposit!.session();
     if (!session || this.multiDeposit!.stale() || !this.canEditSessionDeposit) return;
     this.changeMode = false;
+    this.discardReview();
+    this.viewedReceipt = null;
     this.depositForm.controls.transactionAmount.reset();
     this.cashReceived.reset();
     this.clearCount();
@@ -1091,6 +1301,7 @@ export class SavingsAccountDepositComponent implements OnInit {
     this.loadClientAccounts(session.customer.clientId);
     const stepper = this.depositStepper();
     if (stepper) stepper.selectedIndex = 0;
+    this.startCleanDetails();
     this.focusSession('accounts-heading');
   }
 
@@ -1109,6 +1320,10 @@ export class SavingsAccountDepositComponent implements OnInit {
     const workflow = this.multiDeposit!;
     if (workflow.session()?.status === 'COMPLETED' && !this.finalReconciled) return;
     await this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
+    this.discardReview();
+    this.viewedReceipt = null;
+    this.showSessionReceipt = false;
+    this.checkList()?.reset();
     this.clearSelectedAccount();
     this.lookupForm.controls.search.reset('');
     this.depositForm.controls.transactionAmount.reset();
@@ -1122,35 +1337,94 @@ export class SavingsAccountDepositComponent implements OnInit {
     this.handleSessionResponse(response);
   }
 
+  /**
+   * A read resolved an interrupted request. Checks are cleared only when the server recorded the deposit; a failure or
+   * a request fenced by a newer session version keeps them for the teller to compare and correct.
+   */
+  private settleResolvedRequest(mutation: SessionMutation): void {
+    const checks =
+      mutation.kind === 'check-deposit' || (mutation.kind === 'deposits' && mutation.body.fundingType === 'CHECK');
+    if (!checks) {
+      this.discardReview();
+      this.clearSessionDraft();
+      return;
+    }
+    const state = this.multiDeposit!.state();
+    this.onDepositSettled(state === 'posted' || state === 'pending' || state === 'unconfirmed' ? state : 'failed');
+  }
+
   private clearSessionDraft(): void {
     this.depositForm.controls.transactionAmount.reset();
     this.cashReceived.reset();
     this.clearCount();
     this.changeConfirmed.reset();
+    this.startCleanDetails();
   }
 
-  private handleSessionResponse(response: MultiDepositSession | DepositResult | null): void {
+  /**
+   * Material shows every invalid field of a step the teller has left as an error, touched or not. A cleared draft
+   * starts afresh: its empty fields show errors once touched, as on the first deposit.
+   */
+  private startCleanDetails(): void {
+    const details = this.depositStepper()?.steps.get(1);
+    if (details) details.interacted = false;
+  }
+
+  private handleSessionResponse(response: MultiDepositSession | DepositResult | BaseTellerDepositReceipt | null): void {
     if (this.destroyRef.destroyed) return;
-    if (response) {
+    const workflow = this.multiDeposit!;
+    if (response && ('outcome' in response || 'version' in response)) {
       this.onSessionOperation(response);
+    } else if (response) {
+      // A check deposit outside a session returns the stored receipt itself.
+      this.onDepositSettled(receiptOutcome(response as BaseTellerDepositReceipt));
     } else {
-      const workflow = this.multiDeposit!;
       const session = workflow.session();
       if (session && !workflow.stale()) {
         this.showSession(session);
         if (!workflow.pending()) this.clearSessionDraft();
       }
+      if (this.review && workflow.state() === 'failed') this.onDepositSettled('failed');
     }
     this.cdr.markForCheck();
   }
 
+  /**
+   * A server-recorded result clears the draft; a rejection keeps every unsent value for correction. An uncertain
+   * outcome keeps the review and draft as evidence until it is reconciled.
+   */
+  private onDepositSettled(
+    outcome: 'posted' | 'pending' | 'unconfirmed' | 'failed' | 'inProgress' | 'shortfall'
+  ): void {
+    if (outcome === 'inProgress') return;
+    this.discardReview();
+    const cleared = outcome !== 'failed' && outcome !== 'shortfall';
+    if (cleared) {
+      this.checkList()?.reset();
+      this.depositForm.controls.transactionAmount.reset();
+      // Before the refresh below, so the check list (OnPush) settles its field states without stale errors.
+      this.startCleanDetails();
+      this.focusSession(this.multiDeposit!.lastReceipt() ? 'deposit-receipts-heading' : 'session-summary-heading');
+    }
+    const stepper = this.depositStepper();
+    if (stepper && stepper.selectedIndex > 1) {
+      // The stepper refuses to move back to a step it still sees as locked, so refresh its bindings first.
+      this.cdr.detectChanges();
+      stepper.selectedIndex = 1;
+    }
+  }
+
   private onSessionOperation(response: MultiDepositSession | DepositResult): void {
     if ('outcome' in response) {
-      if (response.outcome === 'POSTED' || response.outcome === 'PENDING_COLLECTION') {
-        this.depositForm.controls.transactionAmount.reset();
-        this.focusSession('session-summary-heading');
-      }
       this.showSession(response.session);
+      const outcomes: Record<DepositResult['outcome'], Parameters<typeof this.onDepositSettled>[0]> = {
+        POSTED: response.receipt && receiptOutcome(response.receipt) === 'unconfirmed' ? 'unconfirmed' : 'posted',
+        PENDING_COLLECTION: 'pending',
+        FAILED: 'failed',
+        SHORTFALL: 'shortfall',
+        UNCERTAIN: 'inProgress'
+      };
+      this.onDepositSettled(outcomes[response.outcome] ?? 'inProgress');
     } else {
       this.showSession(response);
       this.cashReceived.reset();
@@ -1290,7 +1564,11 @@ export class SavingsAccountDepositComponent implements OnInit {
       .get('depositType')
       ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((depositType: DepositType | null) => {
-        this.applyCheckValidators(depositType || 'CASH');
+        // The cash session captures checks in its own list; the single-check fields belong to the standalone page.
+        if (this.multiDeposit) {
+          if (depositType === 'CHECK') this.checkCaptureStarted = true;
+          this.discardReview();
+        } else this.applyCheckValidators(depositType || 'CASH');
         if (depositType === 'CHECK') this.denominations.disable({ emitEvent: false });
         else this.denominations.enable({ emitEvent: false });
         this.syncSelectedPaymentType();
