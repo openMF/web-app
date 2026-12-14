@@ -121,14 +121,32 @@
                           <span
                             ><strong>{{ item.productName }} · {{ item.savingsAccountNo }}</strong>
                             <small
-                              >{{ item.receiptNumber || item.operationId }} ·
-                              {{ allocationLabels[item.status] | translate }}</small
+                              >{{
+                                (item.fundingType === 'CHECK' ? 'labels.inputs.Check' : 'labels.inputs.Cash')
+                                  | translate
+                              }}
+                              · {{ item.receiptNumber || item.operationId }} ·
+                              <span [class.pending-collection]="item.status === 'PENDING_COLLECTION'">{{
+                                allocationLabels[item.status] | translate
+                              }}</span></small
                             >
                             @if (item.failureMessage) {
                               <small>{{ item.failureMessage }}</small>
                             }
                           </span>
-                          <strong>{{ sessionMoney(item.amount) }}</strong>
+                          <span class="session-line-amount">
+                            <strong>{{ sessionMoney(item.amount) }}</strong>
+                            @if (item.receiptNumber && workflow.hasPermission('READ_BASE_TELLER_DEPOSIT')) {
+                              <button
+                                type="button"
+                                mat-icon-button
+                                (click)="viewReceipt(item.receiptNumber)"
+                                [attr.aria-label]="'depositReceipts.view' | translate: { number: item.receiptNumber }"
+                              >
+                                <mat-icon>receipt_long</mat-icon>
+                              </button>
+                            }
+                          </span>
                         </li>
                       }
                     </ul>
@@ -181,6 +199,16 @@
                     }
                   }
                   <div class="session-actions">
+                    @if (workflow.hasPermission('READ_BASE_TELLER_DEPOSIT')) {
+                      <button
+                        type="button"
+                        mat-stroked-button
+                        (click)="openSessionReceipt()"
+                        data-testid="session-receipt"
+                      >
+                        <mat-icon>receipt_long</mat-icon>{{ 'depositReceipts.sessionTitle' | translate }}
+                      </button>
+                    }
                     @if (workflow.canReconcile()) {
                       <button type="button" mat-flat-button color="primary" (click)="reconcileSession()">
                         {{ 'multiDeposit.reconcile' | translate }}
@@ -273,12 +301,39 @@
             }
           </div>
         }
+        @if (multiDeposit; as workflow) {
+          @if (workflow.lastReceipt() || viewedReceipt || (showSessionReceipt && workflow.session())) {
+            <!-- Receipt panels stay direct children of this section: print isolation relies on it. -->
+            <section
+              class="receipt-print-root"
+              aria-labelledby="deposit-receipts-heading"
+              data-testid="deposit-receipts"
+            >
+              <div class="receipt-root-header">
+                <h3 id="deposit-receipts-heading" tabindex="-1">{{ 'depositReceipts.title' | translate }}</h3>
+                <button type="button" mat-stroked-button (click)="closeReceipts()" [disabled]="workflow.busy()">
+                  {{ 'depositReceipts.close' | translate }}
+                </button>
+              </div>
+              @if (workflow.lastReceipt(); as receipt) {
+                <mifosx-deposit-receipt-panel [receiptNumber]="receipt.receiptNumber" [initial]="receipt" />
+              }
+              @if (viewedReceipt && viewedReceipt !== workflow.lastReceipt()?.receiptNumber) {
+                <mifosx-deposit-receipt-panel [receiptNumber]="viewedReceipt" />
+              }
+              @if (showSessionReceipt && workflow.session(); as session) {
+                <mifosx-deposit-receipt-panel [sessionId]="session.id" />
+              }
+            </section>
+          }
+        }
         @if (!multiDeposit || showSessionWizard) {
           <mat-stepper
             orientation="horizontal"
             [linear]="!outcomeUncertain"
             [selectedIndex]="initialStepIndex"
             labelPosition="end"
+            (selectionChange)="onStepChange($event.selectedIndex)"
             #depositStepper
           >
             <ng-template matStepperIcon="edit" let-index="index">{{ index + 1 }}</ng-template>
@@ -671,7 +726,7 @@
 
             <mat-step
               [stepControl]="multiDeposit ? null : depositForm"
-              [completed]="canContinueDetails || !!commandResult"
+              [completed]="multiDeposit ? !!review : canContinueDetails || !!commandResult"
               [editable]="!workflowLocked"
             >
               <ng-template matStepLabel>{{ 'labels.heading.Deposit Details' | translate }}</ng-template>
@@ -702,18 +757,41 @@
                     <div class="amount-type-grid">
                       @if (multiDeposit) {
                         <mat-form-field appearance="outline" class="deposit-amount" subscriptSizing="dynamic">
-                          <mat-label>{{ 'depositDetails.depositAmount' | translate }}</mat-label>
+                          <mat-label>{{
+                            (depositType === 'CHECK' ? 'depositChecks.declaredAmount' : 'depositDetails.depositAmount')
+                              | translate
+                          }}</mat-label>
                           <input
                             matInput
                             inputmode="decimal"
                             formControlName="transactionAmount"
-                            [readonly]="!canEditSessionDeposit"
+                            [readonly]="depositType === 'CHECK' ? workflowLocked : !canEditSessionDeposit"
                             required
                           />
                           <span matSuffix class="currency-code">{{ accountCurrencyCode() }}</span>
                           <mat-error>{{ 'depositDetails.amountInvalid' | translate }}</mat-error>
                         </mat-form-field>
-                        @if (showSessionCount) {
+                        @if (canChooseChecks) {
+                          <div class="deposit-type-field">
+                            <span id="session-funding-label">{{ 'labels.inputs.Deposit Type' | translate }}</span>
+                            <mat-button-toggle-group
+                              formControlName="depositType"
+                              aria-labelledby="session-funding-label"
+                              class="deposit-type-toggle"
+                              data-testid="funding-toggle"
+                            >
+                              <mat-button-toggle value="CASH" [disabled]="workflowLocked"
+                                ><mat-icon aria-hidden="true">payments</mat-icon
+                                >{{ 'labels.inputs.Cash' | translate }}</mat-button-toggle
+                              >
+                              <mat-button-toggle value="CHECK" [disabled]="workflowLocked"
+                                ><mat-icon aria-hidden="true">request_quote</mat-icon
+                                >{{ 'labels.inputs.Check' | translate }}</mat-button-toggle
+                              >
+                            </mat-button-toggle-group>
+                          </div>
+                        }
+                        @if (depositType === 'CASH' && showSessionCount) {
                           <mat-form-field appearance="outline" subscriptSizing="dynamic">
                             <mat-label>{{
                               (multiDeposit.session() ? sessionMessages.additionalCash : 'multiDeposit.cashReceived')
@@ -767,7 +845,7 @@
                       }
                     </div>
                     <div class="deposit-metadata">
-                      @if (multiDeposit?.session(); as session) {
+                      @if (depositType === 'CASH' && multiDeposit?.session(); as session) {
                         <mat-form-field appearance="outline" subscriptSizing="dynamic">
                           <mat-label>{{ 'labels.inputs.Payment Type' | translate }}</mat-label>
                           <input
@@ -820,7 +898,7 @@
                         </mat-form-field>
                       }
                     </div>
-                    @if (multiDeposit && sessionDepositUnits !== null) {
+                    @if (multiDeposit && depositType === 'CASH' && sessionDepositUnits !== null) {
                       <dl class="session-totals" aria-live="polite">
                         @if (multiDeposit.session()) {
                           <div>
@@ -846,7 +924,22 @@
                   @if (depositType === 'CASH' && (!multiDeposit || showSessionCount)) {
                     <ng-container [ngTemplateOutlet]="cashCount"></ng-container>
                   }
-                  @if (depositType === 'CHECK') {
+                  @if (multiDeposit && checkCaptureStarted) {
+                    <!-- Kept while the teller switches funding so captured checks are never lost. -->
+                    <mifosx-deposit-check-list
+                      class="check-list-section"
+                      [hidden]="depositType !== 'CHECK'"
+                      [currency]="accountCurrencyCode()"
+                      [precision]="currencyPrecision"
+                      [declaredAmount]="depositForm.controls.transactionAmount.value"
+                      [canAuthorizeClearing]="multiDeposit.canAuthorizeClearing"
+                      [locked]="workflowLocked"
+                    />
+                    @if (depositType === 'CHECK' && !multiDeposit.session()) {
+                      <p class="session-check-note" role="note">{{ 'depositChecks.noSessionNote' | translate }}</p>
+                    }
+                  }
+                  @if (depositType === 'CHECK' && !multiDeposit) {
                     <section class="funding-panel form-grid">
                       <mat-form-field>
                         <mat-label>{{ 'labels.inputs.Account Number' | translate }}</mat-label>
@@ -908,7 +1001,7 @@
                       <button type="button" mat-stroked-button matStepperPrevious [disabled]="workflowLocked">
                         <mat-icon>arrow_back</mat-icon>{{ 'labels.buttons.Previous' | translate }}
                       </button>
-                      @if (showSessionCount) {
+                      @if (depositType === 'CASH' && showSessionCount) {
                         <button
                           type="button"
                           mat-flat-button
@@ -922,15 +1015,19 @@
                           }}
                         </button>
                       }
-                      @if (multiDeposit.session()) {
+                      @if (depositType === 'CHECK' || multiDeposit.session()) {
                         <button
                           type="button"
                           mat-flat-button
                           color="primary"
-                          (click)="postSessionDeposit()"
-                          [disabled]="!canPostSessionDeposit"
+                          (click)="openReview(depositStepper)"
+                          [disabled]="!canReviewSessionDeposit"
+                          data-testid="review-deposit"
                         >
-                          {{ 'multiDeposit.postDeposit' | translate }}
+                          @if (isPreparingReview) {
+                            <mat-spinner diameter="20"></mat-spinner>
+                          }
+                          {{ 'depositReview.open' | translate }}
                         </button>
                       }
                     </footer>
@@ -965,11 +1062,17 @@
                           depositForm.controls.transactionAmount.valid ? '+ ' + money(depositAmount) : '—'
                         }}</strong>
                       </div>
-                      <div class="estimated-balance">
-                        <span>{{ 'depositDetails.estimatedBalance' | translate }}</span
-                        ><strong>{{ money(estimatedBalance) }}</strong
-                        ><span>{{ accountCurrencyCode() }}</span>
-                      </div>
+                      @if (multiDeposit && depositType === 'CHECK') {
+                        <p class="estimated-balance check-balance-note" data-testid="check-balance-note">
+                          {{ 'depositChecks.balanceNote' | translate }}
+                        </p>
+                      } @else {
+                        <div class="estimated-balance">
+                          <span>{{ 'depositDetails.estimatedBalance' | translate }}</span
+                          ><strong>{{ money(estimatedBalance) }}</strong
+                          ><span>{{ accountCurrencyCode() }}</span>
+                        </div>
+                      }
                       <dl class="summary-details">
                         <div>
                           <dt>{{ 'labels.inputs.Deposit Type' | translate }}</dt>
@@ -1002,7 +1105,56 @@
               </div>
             </mat-step>
 
-            @if (!multiDeposit) {
+            @if (multiDeposit) {
+              <mat-step [completed]="false" [editable]="!workflowLocked">
+                <ng-template matStepLabel>{{ 'depositReview.step' | translate }}</ng-template>
+                @if (review; as current) {
+                  <div class="details-card session-review">
+                    <mifosx-deposit-review [review]="current.model" />
+                    @if (current.model.clearing === 'CLEARED') {
+                      <div class="message warning-message" role="alert" data-testid="review-cleared-warning">
+                        <p>{{ 'depositChecks.clearedWarning' | translate }}</p>
+                        <mat-checkbox [formControl]="clearedConfirmed">{{
+                          'depositReview.clearedConfirm' | translate
+                        }}</mat-checkbox>
+                      </div>
+                    }
+                    <mat-checkbox [formControl]="reviewConfirmed" data-testid="review-confirm">{{
+                      'depositReview.confirm' | translate
+                    }}</mat-checkbox>
+                    <footer class="details-footer session-actions">
+                      <button
+                        type="button"
+                        mat-stroked-button
+                        matStepperPrevious
+                        (click)="discardReview()"
+                        [disabled]="workflowLocked"
+                      >
+                        <mat-icon>arrow_back</mat-icon>{{ 'labels.buttons.Previous' | translate }}
+                      </button>
+                      <p>{{ 'depositReceipt.explicitConfirmation' | translate }}</p>
+                      <button
+                        type="button"
+                        mat-flat-button
+                        color="primary"
+                        (click)="confirmReview()"
+                        [disabled]="!canConfirmReview"
+                        data-testid="confirm-deposit"
+                      >
+                        {{ 'multiDeposit.postDeposit' | translate }}
+                      </button>
+                    </footer>
+                  </div>
+                } @else {
+                  <p class="message" role="status">{{ 'depositReview.unavailable' | translate }}</p>
+                  <footer class="details-footer session-actions">
+                    <button type="button" mat-stroked-button matStepperPrevious [disabled]="workflowLocked">
+                      <mat-icon>arrow_back</mat-icon>{{ 'labels.buttons.Previous' | translate }}
+                    </button>
+                  </footer>
+                }
+              </mat-step>
+            } @else {
               <mat-step>
                 <ng-template matStepLabel>{{ 'labels.heading.Preview' | translate }}</ng-template>
                 <section

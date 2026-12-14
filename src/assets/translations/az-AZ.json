@@ -12578,7 +12578,8 @@
       "pending": "Mədaxil gözləmədədir",
       "uncertain": "Nəticə qeyri-müəyyəndir",
       "failed": "Əməliyyat uğursuz oldu",
-      "reconciliation": "Mühasibat üzləşdirməsi yoxlanılır"
+      "reconciliation": "Mühasibat üzləşdirməsi yoxlanılır",
+      "unconfirmed": "Qeydə alındı; mühasibat yazılışı təsdiqlənməyib"
     },
     "status": {
       "OPEN": "Açıq",
@@ -12595,5 +12596,178 @@
       "FAILED": "Uğursuz oldu",
       "REVERSED": "Əks yazılışla ləğv edilib"
     }
+  },
+  "depositChecks": {
+    "title": "Çeklər",
+    "hint": "Hər çeki daxil edin. Yekun yoxlamanı təsdiqləyənə qədər heç nə yazılmır.",
+    "declaredAmount": "Bəyan edilmiş depozit məbləği",
+    "noSessionNote": "Nağd pul sessiyası olmadan bu çek depoziti ayrıca qeydə alınır. Çeklər heç vaxt nağd qalığı maliyyələşdirmir.",
+    "balanceNote": "İnkasso şərti ilə qəbul edilən çeklər ödənilənə qədər mövcud qalığı dəyişmir.",
+    "banks": {
+      "loading": "Çeki verən banklar yüklənir…",
+      "denied": "Çeki verən banklar kataloqunu oxumaq icazəniz yoxdur. Çekləri daxil etmək mümkün deyil.",
+      "empty": "Heç bir çeki verən bank qurulmayıb. Administratordan bank əlavə etməyi xahiş edin.",
+      "error": "Çeki verən bankları yükləmək mümkün olmadı.",
+      "none": "Mövcud çeki verən bank yoxdur"
+    },
+    "fields": {
+      "checkType": "Çekin növü",
+      "bank": "Çeki verən bank",
+      "checkNumber": "Çekin nömrəsi",
+      "amount": "Məbləğ",
+      "accountNumber": "Çeki yazanın hesab nömrəsi",
+      "routingCode": "Marşrut kodu",
+      "clearingStatus": "Klirinq statusu",
+      "actions": "Əməliyyatlar"
+    },
+    "hints": {
+      "checkType": "Çekdə yazıldığı kimi, məsələn, şəxsi və ya bank çeki."
+    },
+    "errors": {
+      "checkType": "Çekin növünü daxil edin (50 simvola qədər).",
+      "bank": "Çeki verən bankı seçin.",
+      "unknownBank": "Seçilmiş bank artıq kataloqda deyil. Başqa bank seçin.",
+      "checkNumber": "Çekin nömrəsini hərf, rəqəm və ya defislə daxil edin.",
+      "amount": "Sıfırdan böyük məbləğ daxil edin.",
+      "precision": "Ən çox {{places}} onluq rəqəmdən istifadə edin.",
+      "identifier": "Yalnız hərf, rəqəm və ya defisdən istifadə edin."
+    },
+    "subjectToCollectionHint": "Standart. Çek ödənilənə qədər vəsait bloklanmış qalır.",
+    "clearedHint": "Vəsait mövcud kimi yazılır. Klirinq icazəsi tələb olunur.",
+    "clearedLocked": "Çek klirinqinin təsdiqi icazəsi tələb olunur.",
+    "collectionNotice": "Vəsait inkassoya tabedir və dərhal istifadəyə yararlı deyil.",
+    "clearedWarning": "Ödənilmiş çeklər mövcud vəsait kimi yazılır. Vəsaitin artıq toplandığını təsdiqləyin; təsdiqiniz qeydə alınır.",
+    "clearedAcknowledge": "Bu vəsaitin toplandığını və onları ödənilmiş kimi qeyd etməyə səlahiyyətli olduğumu təsdiqləyirəm.",
+    "issues": {
+      "duplicate": "Bu çek artıq siyahıdadır.",
+      "mixed": "Bir depozitdəki bütün çeklərin klirinq statusu eyni olmalıdır. Ödənilmiş və inkasso şərti ilə olan çekləri ayrı depozitlər kimi yazın.",
+      "tooMany": "Bir depozitə ən çox 50 çek daxil edilə bilər.",
+      "catalog": "Çekləri daxil etmək üçün çeki verən banklar tələb olunur.",
+      "empty": "Ən azı bir çek əlavə edin.",
+      "editing": "Redaktə etdiyiniz çeki yadda saxlayın və ya ləğv edin.",
+      "invalidRow": "İşarələnmiş çekləri düzəldin.",
+      "declared": "Bəyan edilmiş depozit məbləğini daxil edin.",
+      "mismatch": "Çeklərin cəmi bəyan edilmiş depozit məbləğinə bərabər olmalıdır."
+    },
+    "actions": {
+      "add": "Çek əlavə et",
+      "saveEdit": "Çeki yadda saxla",
+      "cancelEdit": "Redaktəni ləğv et",
+      "edit": "{{number}} nömrəli çeki redaktə et",
+      "remove": "{{number}} nömrəli çeki sil",
+      "clear": "Çek siyahısını təmizlə"
+    },
+    "tableCaption": "Bu depozitdəki çeklər: {{count}}",
+    "empty": "Hələ heç bir çek əlavə edilməyib.",
+    "totals": {
+      "count": "Çeklərin sayı",
+      "total": "Çeklərin ümumi məbləği",
+      "declared": "Bəyan edilmiş depozit məbləği",
+      "difference": "Fərq"
+    },
+    "clearing": {
+      "SUBJECT_TO_COLLECTION": "İnkasso şərti ilə",
+      "CLEARED": "Ödənilmiş"
+    },
+    "status": {
+      "IN_PROGRESS": "İcra olunur",
+      "PENDING_COLLECTION": "İnkasso gözlənilir",
+      "DEPOSIT_POSTED": "Depozit yazıldı",
+      "COMPLETED": "Tamamlandı",
+      "FAILED": "Uğursuz oldu"
+    },
+    "outcome": {
+      "posted": "Hesaba yazıldı",
+      "pending": "İnkassoya qədər bloklanıb, istifadəyə yararlı deyil",
+      "failed": "Yazılmadı",
+      "inProgress": "Hələ emal olunur",
+      "unconfirmed": "Yazılış təsdiqlənməyib"
+    },
+    "receiptStatus": {
+      "IN_PROGRESS": "Sessiya davam edir",
+      "PENDING_COLLECTION": "İnkasso gözləyən çeklər",
+      "COMPLETED": "Tamamlandı",
+      "CANCELLED": "Ləğv edildi",
+      "FAILED": "Uğursuz oldu",
+      "RECONCILIATION_REQUIRED": "Uzlaşdırma tələb olunur"
+    }
+  },
+  "depositReceipts": {
+    "title": "Qəbzlər",
+    "depositTitle": "Depozit qəbzi",
+    "sessionTitle": "Sessiya qəbzi",
+    "close": "Qəbzləri bağla",
+    "view": "{{number}} nömrəli qəbzə bax",
+    "receiptNumber": "Qəbz nömrəsi",
+    "status": "Status",
+    "customer": "Müştəri",
+    "account": "Hesab",
+    "method": "Üsul",
+    "amount": "Məbləğ",
+    "businessDate": "İş tarixi",
+    "checks": "Çeklər",
+    "checkLine": "Çek {{index}}",
+    "authorizedBy": "{{user}} tərəfindən ödənilmiş kimi qeyd edilib",
+    "denominations": "Nağd pul nominalları",
+    "denomination": "Nominal {{value}}",
+    "resultingBalance": "Depozitdən sonrakı qalıq",
+    "balanceNotCredited": "Mövcud qalığa köçürülməyib",
+    "nativeReference": "Əmanət əməliyyatı",
+    "noNative": "Yazılmış əmanət əməliyyatı yoxdur",
+    "operator": "Operator",
+    "teller": "Kassa və kassir",
+    "recordedAt": "Qeydə alınma vaxtı",
+    "completedAt": "Tamamlanma vaxtı",
+    "failure": "Uğursuzluğun səbəbi",
+    "unconfirmedNotice": "Depozit qeydə alınıb, lakin yazılmış əmanət əməliyyatı təsdiqlənməyib. Təsdiq gözləyə bilər. Onu yenidən yazmayın.",
+    "partial": "Sessiya hələ açıqdır, qismən qəbz",
+    "cashSection": "Nağd pul",
+    "checkSection": "Çeklər",
+    "initialCash": "İlkin qəbul edilmiş nağd pul",
+    "additionalCash": "Əlavə qəbul edilmiş nağd pul",
+    "cashReceived": "Cəmi qəbul edilmiş nağd pul",
+    "cashDeposits": "Depozitə qoyulmuş nağd pul",
+    "changeReturned": "Qaytarılmış qalıq",
+    "remainingCash": "Qalan nağd pul",
+    "postedChecks": "Yazılmış çek depozitləri",
+    "pendingChecks": "İnkasso gözləyən çek depozitləri",
+    "postedTotal": "Cəmi yazılmış",
+    "postedTotalHint": "Cəmi yazılmışa yalnız nağd pul və ödənilmiş çeklər daxildir. İnkasso gözləyən çeklər mövcud vəsait deyil.",
+    "depositLines": "Depozitlər",
+    "depositLine": "Depozit {{index}}",
+    "pendingLines": "İnkasso gözlənilir",
+    "reconciliation": "Uzlaşdırma",
+    "reconciled": "Uzlaşdırıldı",
+    "reconciliationRequired": "Uzlaşdırma tələb olunur",
+    "copy": "Surət",
+    "reprintNotice": "Saxlanmış qəbzdən təkrar çap edildi. Heç bir əməliyyat yazılmadı.",
+    "reprint": "Təkrar çap et",
+    "printerNotice": "Çap brauzerin çap pəncərəsindən istifadə edir. Qəbz printerini orada seçin.",
+    "missing": "Bu istinad üçün saxlanmış qəbz tapılmadı.",
+    "denied": "Depozit qəbzlərini oxumaq icazəniz yoxdur.",
+    "error": "Qəbzi yükləmək mümkün olmadı."
+  },
+  "depositReview": {
+    "step": "Yoxlama",
+    "open": "Depoziti yoxla",
+    "title": "Yoxlayın və təsdiqləyin",
+    "sessionReference": "Nağd pul sessiyası",
+    "noSession": "Nağd pul sessiyası yoxdur",
+    "cashCount": "Bu sessiyada sayılmış nağd pul",
+    "accountImpact": "Hesaba gözlənilən təsir",
+    "impact": {
+      "cash": "Yazıldıqdan sonra hesaba {{amount}} {{currency}} köçürülür.",
+      "cleared": "Yazıldıqdan sonra hesaba {{amount}} {{currency}} mövcud vəsait kimi köçürülür.",
+      "pending": "{{amount}} {{currency}} inkasso gözlənilərkən bloklanır. Çeklər ödənilənə qədər mövcud qalıq dəyişmir."
+    },
+    "currentBalance": "Hesabın cari qalığı",
+    "cashier": "Kassaya təsir",
+    "cashierCash": "Bu depozit sessiyada artıq qəbul edilmiş nağd puldan istifadə edir. Kassa dəyişmir.",
+    "cashierChecks": "Çeklər nağd pul deyil. Kassa, qalan nağd pul və qalıq dəyişmir.",
+    "remainingAfter": "Bu depozitdən sonra müştərinin qalan nağd pulu",
+    "verified": "{{time}} vaxtında serverlə yoxlanıldı. Təsdiqlədikdə server depoziti yenidən yoxlayır.",
+    "confirm": "Bu məlumatları müştəri ilə yoxladım və bu depoziti təsdiqləyirəm.",
+    "clearedConfirm": "Bu çekləri ödənilmiş vəsait kimi yazmağa səlahiyyətli olduğumu təsdiqləyirəm.",
+    "unavailable": "Davam etmək üçün depozit məlumatlarını yoxlayın."
   }
 }

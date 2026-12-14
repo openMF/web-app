@@ -12590,7 +12590,8 @@
       "pending": "Amana inasubiri",
       "uncertain": "Matokeo hayajathibitishwa",
       "failed": "Muamala umeshindwa",
-      "reconciliation": "Ulinganishaji wa hesabu unakaguliwa"
+      "reconciliation": "Ulinganishaji wa hesabu unakaguliwa",
+      "unconfirmed": "Imerekodiwa; uingizaji haujathibitishwa"
     },
     "status": {
       "OPEN": "Wazi",
@@ -12607,5 +12608,178 @@
       "FAILED": "Imeshindwa",
       "REVERSED": "Imebatilishwa"
     }
+  },
+  "depositChecks": {
+    "title": "Hundi",
+    "hint": "Ingiza kila hundi. Hakuna kitakachoingizwa hadi uthibitishe ukaguzi wa mwisho.",
+    "declaredAmount": "Kiasi cha amana kilichotangazwa",
+    "noSessionNote": "Bila kikao cha fedha taslimu, amana hii ya hundi inarekodiwa peke yake. Hundi hazitumiki kamwe kutoa chenji ya fedha taslimu.",
+    "balanceNote": "Hundi zinazosubiri kukusanywa hazibadilishi salio linalopatikana hadi zitakapolipwa.",
+    "banks": {
+      "loading": "Inapakia benki zilizotoa hundi…",
+      "denied": "Huna ruhusa ya kusoma orodha ya benki zinazotoa hundi. Hundi haziwezi kuingizwa.",
+      "empty": "Hakuna benki zinazotoa hundi zilizowekwa. Mwombe msimamizi aongeze benki.",
+      "error": "Benki zinazotoa hundi hazikuweza kupakiwa.",
+      "none": "Hakuna benki zinazotoa hundi zinazopatikana"
+    },
+    "fields": {
+      "checkType": "Aina ya hundi",
+      "bank": "Benki iliyotoa hundi",
+      "checkNumber": "Namba ya hundi",
+      "amount": "Kiasi",
+      "accountNumber": "Namba ya akaunti ya mwandishi wa hundi",
+      "routingCode": "Msimbo wa uelekezaji",
+      "clearingStatus": "Hali ya ulipaji",
+      "actions": "Vitendo"
+    },
+    "hints": {
+      "checkType": "Kama ilivyochapishwa kwenye hundi, kwa mfano ya binafsi au ya benki."
+    },
+    "errors": {
+      "checkType": "Ingiza aina ya hundi (hadi herufi 50).",
+      "bank": "Chagua benki iliyotoa hundi.",
+      "unknownBank": "Benki iliyochaguliwa haipo tena kwenye orodha. Chagua benki nyingine.",
+      "checkNumber": "Ingiza namba ya hundi kwa herufi, tarakimu au vistari.",
+      "amount": "Ingiza kiasi kikubwa kuliko sifuri.",
+      "precision": "Tumia nafasi za desimali zisizozidi {{places}}.",
+      "identifier": "Tumia herufi, tarakimu au vistari pekee."
+    },
+    "subjectToCollectionHint": "Chaguo-msingi. Fedha zinashikiliwa hadi hundi itakapolipwa.",
+    "clearedHint": "Fedha zinaingizwa kama zinazopatikana. Inahitaji idhini ya ulipaji.",
+    "clearedLocked": "Inahitaji ruhusa ya kuidhinisha ulipaji wa hundi.",
+    "collectionNotice": "Fedha zinategemea kukusanywa na hazipatikani mara moja.",
+    "clearedWarning": "Hundi zilizolipwa zinaingizwa kama fedha zinazopatikana. Thibitisha kuwa fedha tayari zimekusanywa; idhini yako inarekodiwa.",
+    "clearedAcknowledge": "Ninathibitisha kuwa fedha hizi zimekusanywa na nina idhini ya kuzilipa.",
+    "issues": {
+      "duplicate": "Hundi hii tayari iko kwenye orodha.",
+      "mixed": "Hundi zote za amana moja lazima ziwe na hali moja ya ulipaji. Ingiza hundi zilizolipwa na zinazosubiri kukusanywa kama amana tofauti.",
+      "tooMany": "Amana moja inaweza kuwa na hundi zisizozidi 50.",
+      "catalog": "Benki zinazotoa hundi zinahitajika ili kuingiza hundi.",
+      "empty": "Ongeza angalau hundi moja.",
+      "editing": "Hifadhi au ghairi hundi unayohariri.",
+      "invalidRow": "Sahihisha hundi zilizowekwa alama.",
+      "declared": "Ingiza kiasi cha amana kilichotangazwa.",
+      "mismatch": "Jumla ya hundi lazima ilingane na kiasi cha amana kilichotangazwa."
+    },
+    "actions": {
+      "add": "Ongeza hundi",
+      "saveEdit": "Hifadhi hundi",
+      "cancelEdit": "Ghairi uhariri",
+      "edit": "Hariri hundi {{number}}",
+      "remove": "Ondoa hundi {{number}}",
+      "clear": "Futa orodha ya hundi"
+    },
+    "tableCaption": "Hundi katika amana hii: {{count}}",
+    "empty": "Bado hakuna hundi zilizoongezwa.",
+    "totals": {
+      "count": "Idadi ya hundi",
+      "total": "Jumla ya kiasi cha hundi",
+      "declared": "Kiasi cha amana kilichotangazwa",
+      "difference": "Tofauti"
+    },
+    "clearing": {
+      "SUBJECT_TO_COLLECTION": "Inasubiri kukusanywa",
+      "CLEARED": "Imelipwa"
+    },
+    "status": {
+      "IN_PROGRESS": "Inaendelea",
+      "PENDING_COLLECTION": "Inasubiri kukusanywa",
+      "DEPOSIT_POSTED": "Amana imeingizwa",
+      "COMPLETED": "Imekamilika",
+      "FAILED": "Imeshindwa"
+    },
+    "outcome": {
+      "posted": "Imeingizwa kwenye akaunti",
+      "pending": "Imeshikiliwa hadi ikusanywe, haipatikani",
+      "failed": "Haijaingizwa",
+      "inProgress": "Bado inashughulikiwa",
+      "unconfirmed": "Uingizaji haujathibitishwa"
+    },
+    "receiptStatus": {
+      "IN_PROGRESS": "Kikao kinaendelea",
+      "PENDING_COLLECTION": "Hundi zinazosubiri kukusanywa",
+      "COMPLETED": "Kimekamilika",
+      "CANCELLED": "Kimeghairiwa",
+      "FAILED": "Kimeshindwa",
+      "RECONCILIATION_REQUIRED": "Upatanisho unahitajika"
+    }
+  },
+  "depositReceipts": {
+    "title": "Risiti",
+    "depositTitle": "Risiti ya amana",
+    "sessionTitle": "Risiti ya kikao",
+    "close": "Funga risiti",
+    "view": "Tazama risiti {{number}}",
+    "receiptNumber": "Namba ya risiti",
+    "status": "Hali",
+    "customer": "Mteja",
+    "account": "Akaunti",
+    "method": "Njia",
+    "amount": "Kiasi",
+    "businessDate": "Tarehe ya biashara",
+    "checks": "Hundi",
+    "checkLine": "Hundi {{index}}",
+    "authorizedBy": "Imelipwa na {{user}}",
+    "denominations": "Thamani za fedha taslimu",
+    "denomination": "Thamani {{value}}",
+    "resultingBalance": "Salio baada ya amana",
+    "balanceNotCredited": "Haijaongezwa kwenye salio linalopatikana",
+    "nativeReference": "Muamala wa akiba",
+    "noNative": "Hakuna muamala wa akiba ulioingizwa",
+    "operator": "Mhudumu",
+    "teller": "Dirisha na keshia",
+    "recordedAt": "Ilirekodiwa",
+    "completedAt": "Ilikamilika",
+    "failure": "Sababu ya kushindwa",
+    "unconfirmedNotice": "Amana imerekodiwa, lakini muamala wa akiba ulioingizwa haujathibitishwa. Huenda inasubiri idhini. Usiiingize tena.",
+    "partial": "Kikao bado kiko wazi, risiti ya sehemu",
+    "cashSection": "Fedha taslimu",
+    "checkSection": "Hundi",
+    "initialCash": "Fedha taslimu za awali zilizopokelewa",
+    "additionalCash": "Fedha taslimu za ziada zilizopokelewa",
+    "cashReceived": "Jumla ya fedha taslimu zilizopokelewa",
+    "cashDeposits": "Fedha taslimu zilizowekwa",
+    "changeReturned": "Chenji iliyorudishwa",
+    "remainingCash": "Fedha taslimu zilizobaki",
+    "postedChecks": "Amana za hundi zilizoingizwa",
+    "pendingChecks": "Amana za hundi zinazosubiri kukusanywa",
+    "postedTotal": "Jumla iliyoingizwa",
+    "postedTotalHint": "Jumla iliyoingizwa inajumuisha fedha taslimu na hundi zilizolipwa pekee. Hundi zinazosubiri kukusanywa si fedha zinazopatikana.",
+    "depositLines": "Amana",
+    "depositLine": "Amana {{index}}",
+    "pendingLines": "Inasubiri kukusanywa",
+    "reconciliation": "Upatanisho",
+    "reconciled": "Imepatanishwa",
+    "reconciliationRequired": "Upatanisho unahitajika",
+    "copy": "Nakala",
+    "reprintNotice": "Imechapishwa tena kutoka kwenye risiti iliyohifadhiwa. Hakuna muamala ulioingizwa.",
+    "reprint": "Chapisha tena",
+    "printerNotice": "Uchapishaji unatumia dirisha la uchapishaji la kivinjari. Chagua printa ya risiti hapo.",
+    "missing": "Hakuna risiti iliyohifadhiwa iliyopatikana kwa rejea hii.",
+    "denied": "Huna ruhusa ya kusoma risiti za amana.",
+    "error": "Risiti haikuweza kupakiwa."
+  },
+  "depositReview": {
+    "step": "Ukaguzi",
+    "open": "Kagua amana",
+    "title": "Kagua na uthibitishe",
+    "sessionReference": "Kikao cha fedha taslimu",
+    "noSession": "Hakuna kikao cha fedha taslimu",
+    "cashCount": "Fedha taslimu zilizohesabiwa katika kikao hiki",
+    "accountImpact": "Athari inayotarajiwa kwenye akaunti",
+    "impact": {
+      "cash": "Ikiingizwa, akaunti itaongezewa {{amount}} {{currency}}.",
+      "cleared": "Ikiingizwa, akaunti itaongezewa {{amount}} {{currency}} kama fedha zinazopatikana.",
+      "pending": "{{amount}} {{currency}} zimeshikiliwa zikisubiri kukusanywa. Salio linalopatikana halibadiliki hadi hundi zitakapolipwa."
+    },
+    "currentBalance": "Salio la sasa la akaunti",
+    "cashier": "Athari kwa keshia",
+    "cashierCash": "Amana hii inatumia fedha taslimu ambazo tayari zimepokelewa katika kikao. Droo ya fedha haibadiliki.",
+    "cashierChecks": "Hundi si fedha taslimu. Droo ya fedha, fedha taslimu zilizobaki na chenji haziathiriwi.",
+    "remainingAfter": "Fedha taslimu za mteja zilizobaki baada ya amana hii",
+    "verified": "Imethibitishwa na seva saa {{time}}. Seva inathibitisha amana tena unapothibitisha.",
+    "confirm": "Nimekagua maelezo haya pamoja na mteja na ninathibitisha amana hii.",
+    "clearedConfirm": "Ninathibitisha kuwa nina idhini ya kuingiza hundi hizi kama fedha zilizolipwa.",
+    "unavailable": "Kagua maelezo ya amana ili kuendelea."
   }
 }

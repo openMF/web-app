@@ -16,6 +16,20 @@ import { SettingsService } from 'app/settings/settings.service';
 import { parseExchangeResponse } from '../cash-exchange/cash-exchange.service';
 import { hasTellerPermission, SESSION_RESOURCE } from './multi-deposit.guard';
 import {
+  BaseTellerDepositReceipt,
+  CHECK_CLEARING_PERMISSION,
+  CHECK_DEPOSIT_PERMISSIONS,
+  CheckDepositRequest,
+  DepositCheckRequest,
+  SessionReceipt,
+  SessionCheckDeposit,
+  checkIdentity,
+  checkTotalUnits,
+  clearingStatuses,
+  receiptOutcome,
+  standaloneReceiptNumber
+} from './deposit-checks.models';
+import {
   ActiveDepositSession,
   DepositCustomer,
   DepositPosition,
@@ -36,14 +50,33 @@ interface PendingOperation {
 }
 
 const SESSION_PATH = '/v2/base-teller/multi-deposit-sessions';
-const CUSTOMERS_PATH = '/v2/base-teller/deposits/customers';
+const DEPOSITS_PATH = '/v2/base-teller/deposits';
+const CUSTOMERS_PATH = DEPOSITS_PATH + '/customers';
 const SESSION_PERMISSIONS: Record<SessionMutation['kind'], string> = {
   open: 'CREATE_' + SESSION_RESOURCE,
   'cash-tenders': 'ADDCASH_' + SESSION_RESOURCE,
   deposits: 'CREATE_BASE_TELLER_DEPOSIT',
   'change-delivery': 'DELIVERCHANGE_' + SESSION_RESOURCE,
-  complete: 'COMPLETE_' + SESSION_RESOURCE
+  complete: 'COMPLETE_' + SESSION_RESOURCE,
+  'check-deposit': 'CREATE_BASE_TELLER_DEPOSIT'
 };
+const RECEIPT_NOT_FOUND = 'error.msg.base.teller.deposit.receipt.not.found';
+const MAX_CHECKS = 50;
+
+/** Local mirror of the server's check rules; the server stays authoritative. */
+function validCheckList(checks: DepositCheckRequest[], amount: string): boolean {
+  const total = checkTotalUnits(checks, 6);
+  return (
+    Array.isArray(checks) &&
+    checks.length > 0 &&
+    checks.length <= MAX_CHECKS &&
+    total != null &&
+    total === sessionAmount(amount, 6) &&
+    clearingStatuses(checks).size === 1 &&
+    new Set(checks.map(checkIdentity)).size === checks.length &&
+    checks.every((check) => check.checkType.trim() && check.bank.trim() && check.checkNumber.trim())
+  );
+}
 
 @Injectable()
 export class BaseTellerMultiDepositService {
@@ -63,6 +96,10 @@ export class BaseTellerMultiDepositService {
   readonly operationReference = signal('');
   readonly pending = signal<PendingOperation | null>(null);
   readonly storageBlocked = signal(false);
+  /** Authoritative receipt of the latest check deposit, as returned or read back by the server. */
+  readonly lastReceipt = signal<BaseTellerDepositReceipt | null>(null);
+  /** A fresh read found no record of an interrupted standalone check deposit. */
+  readonly receiptMissing = signal(false);
   private reconciliationNeedsRefresh = false;
 
   private readonly storageKey =
@@ -109,11 +146,21 @@ export class BaseTellerMultiDepositService {
     );
   }
 
+  /** Any teller AML decision that withholds posting: unavailable enforcement, block, review or escalation. */
   get amlPostingHeld(): boolean {
-    return this.errorCode() === 'error.msg.base.teller.aml.native.enforcement.unavailable';
+    return this.errorCode().startsWith('error.msg.base.teller.aml.');
   }
 
-  canApply(kind: SessionMutation['kind']): boolean {
+  /** Session operations check one permission; check deposits also need the nested savings deposit permissions. */
+  get canDepositChecks(): boolean {
+    return CHECK_DEPOSIT_PERMISSIONS.every((permission) => this.hasPermission(permission));
+  }
+
+  get canAuthorizeClearing(): boolean {
+    return this.hasPermission(CHECK_CLEARING_PERMISSION);
+  }
+
+  canApply(kind: SessionMutation['kind'], funding: 'CASH' | 'CHECK' = 'CASH'): boolean {
     if (
       this.busy() ||
       this.stale() ||
@@ -125,10 +172,20 @@ export class BaseTellerMultiDepositService {
       return false;
     const session = this.session();
     if (kind === 'open') return this.canSearch;
+    // Checks without a cash session use the plugin's single-deposit API; they never open a session.
+    if (kind === 'check-deposit') return this.canSearch && this.canDepositChecks && !this.amlPostingHeld;
     if (!session || !this.ownsSession) return false;
     const actions = session.availableActions;
     switch (kind) {
       case 'deposits':
+        if (funding === 'CHECK')
+          // A check never draws on session cash, so it needs an operational session rather than available cash.
+          return (
+            actions.includes('ADD_CASH') &&
+            !session.blockers.some((blocker) => blocker.code === 'BUSINESS_DATE_CHANGED') &&
+            !this.amlPostingHeld &&
+            this.canDepositChecks
+          );
         return (
           !session.blockers.some((blocker) => blocker.code === 'BUSINESS_DATE_CHANGED') &&
           actions.includes('MAKE_ANOTHER_DEPOSIT') &&
@@ -186,6 +243,8 @@ export class BaseTellerMultiDepositService {
         }
         if (snapshot.status === 'COMPLETED') await this.readReconciliation(snapshot.id);
       }
+      const operation = this.pending();
+      if (operation?.mutation.kind === 'check-deposit') await this.resolveCheckDeposit(operation);
       if (this.reconciliationNeedsRefresh) {
         this.state.set(this.pending() ? 'uncertain' : null);
         this.reconciliationNeedsRefresh = false;
@@ -212,6 +271,9 @@ export class BaseTellerMultiDepositService {
     const operation = this.pending();
     if (!operation || this.busy() || this.stale() || this.availability() !== 'available') return false;
     if (operation.mutation.kind === 'open') return this.hasPermission(SESSION_PERMISSIONS.open);
+    // Only after a fresh read found no deposit for the original key; the replay reuses that key.
+    if (operation.mutation.kind === 'check-deposit')
+      return this.receiptMissing() && this.hasPermission(SESSION_PERMISSIONS['check-deposit']);
     return (
       this.ownsSession &&
       this.session()?.id === operation.sessionId &&
@@ -220,8 +282,11 @@ export class BaseTellerMultiDepositService {
     );
   }
 
-  async mutate(mutation: SessionMutation): Promise<DepositResult | MultiDepositSession | null> {
-    if (!this.canApply(mutation.kind)) return null;
+  async mutate(
+    mutation: SessionMutation
+  ): Promise<DepositResult | MultiDepositSession | BaseTellerDepositReceipt | null> {
+    const funding = mutation.kind === 'deposits' ? mutation.body.fundingType : 'CASH';
+    if (!this.canApply(mutation.kind, funding)) return null;
     const session = this.session();
     if (mutation.kind === 'change-delivery') {
       const remaining = sessionAmount(session!.balance.remaining, session!.decimalPlaces);
@@ -232,7 +297,11 @@ export class BaseTellerMultiDepositService {
       )
         return null;
     }
-    if (mutation.kind === 'deposits') {
+    if (mutation.kind === 'deposits' && mutation.body.fundingType === 'CHECK') {
+      if (!this.acceptableChecks(mutation.body)) return null;
+      if (mutation.body.transactionDate !== session!.businessDate) return null;
+      if (sessionAmount(mutation.body.amount, session!.decimalPlaces) == null) return null;
+    } else if (mutation.kind === 'deposits') {
       const amount = sessionAmount(mutation.body.amount, session!.decimalPlaces);
       const available = sessionAmount(session!.balance.available, session!.decimalPlaces);
       if (
@@ -244,6 +313,7 @@ export class BaseTellerMultiDepositService {
       )
         return null;
     }
+    if (mutation.kind === 'check-deposit' && !this.acceptableChecks(mutation.body.funding)) return null;
     const operation: PendingOperation = {
       key: this.operationKey(),
       sessionId: session?.id ?? null,
@@ -258,7 +328,38 @@ export class BaseTellerMultiDepositService {
       return null;
     }
     this.pending.set(operation);
+    this.lastReceipt.set(null);
     return this.dispatch(operation);
+  }
+
+  private acceptableChecks(body: Pick<SessionCheckDeposit, 'amount' | 'paymentTypeId' | 'checks'>): boolean {
+    return (
+      Number.isSafeInteger(body.paymentTypeId) &&
+      body.paymentTypeId > 0 &&
+      validCheckList(body.checks, body.amount) &&
+      // The UI never offers CLEARED without the permission; the server checks it again.
+      (!clearingStatuses(body.checks).has('CLEARED') || this.canAuthorizeClearing)
+    );
+  }
+
+  /** `GET /v2/base-teller/deposits/{receiptNumber}`: reprints and recovery read stored data only. */
+  depositReceipt(receiptNumber: string) {
+    return this.get<BaseTellerDepositReceipt>(DEPOSITS_PATH + '/' + encodeURIComponent(receiptNumber));
+  }
+
+  /** `GET /{sessionId}/receipt`: the consolidated session receipt. Reading it never posts. */
+  sessionReceipt(sessionId: number) {
+    return this.get<SessionReceipt>(SESSION_PATH + '/' + sessionId + '/receipt');
+  }
+
+  /** Leaves a resolved standalone check result. A pending operation keeps its evidence on screen. */
+  clearResult(): void {
+    if (this.pending() || this.busy()) return;
+    this.lastReceipt.set(null);
+    this.state.set(null);
+    this.error.set('');
+    this.errorCode.set('');
+    this.operationReference.set('');
   }
 
   resumeRequest() {
@@ -268,7 +369,7 @@ export class BaseTellerMultiDepositService {
   private async dispatch(
     operation: PendingOperation,
     replay = false
-  ): Promise<DepositResult | MultiDepositSession | null> {
+  ): Promise<DepositResult | MultiDepositSession | BaseTellerDepositReceipt | null> {
     this.busy.set(true);
     this.stale.set(true);
     this.state.set('submitting');
@@ -277,7 +378,14 @@ export class BaseTellerMultiDepositService {
     this.operationReference.set(operation.key);
     const kind = operation.mutation.kind;
     const body = { ...operation.mutation.body, idempotencyKey: operation.key };
+    this.receiptMissing.set(false);
     try {
+      if (kind === 'check-deposit') {
+        const receipt = await this.post<BaseTellerDepositReceipt>(DEPOSITS_PATH, body);
+        this.acceptReceipt(receipt, standaloneReceiptNumber(operation.key));
+        this.stale.set(false);
+        return receipt;
+      }
       const response =
         kind === 'open'
           ? await this.post<MultiDepositSession>(SESSION_PATH, body)
@@ -301,6 +409,12 @@ export class BaseTellerMultiDepositService {
         this.state.set(outcomes[result.outcome]);
         if (result.deposit?.operationId) this.operationReference.set(result.deposit.operationId);
         if (result.failureMessage) this.error.set(result.failureMessage);
+        if (result.receipt) {
+          this.lastReceipt.set(result.receipt);
+          // A posted check whose native command left no savings transaction is not a confirmed posting.
+          if (result.outcome === 'POSTED' && receiptOutcome(result.receipt) === 'unconfirmed')
+            this.state.set('unconfirmed');
+        }
       } else {
         this.state.set(null);
       }
@@ -321,6 +435,8 @@ export class BaseTellerMultiDepositService {
       if (!replay && this.definiteRejection(error)) {
         this.clearPending();
         this.state.set('failed');
+        // A rejected check deposit outside a session changed no session state, so nothing needs a refresh.
+        if (kind === 'check-deposit') this.stale.set(false);
       } else {
         this.state.set('uncertain');
         this.busy.set(false);
@@ -331,6 +447,45 @@ export class BaseTellerMultiDepositService {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /** Reconciles an interrupted standalone check deposit through its receipt. Never resubmits. */
+  private async resolveCheckDeposit(operation: PendingOperation): Promise<void> {
+    const receiptNumber = standaloneReceiptNumber(operation.key);
+    try {
+      this.acceptReceipt(await firstValueFrom(this.depositReceipt(receiptNumber)), receiptNumber);
+    } catch (error) {
+      const envelope = this.envelope(error);
+      const code = envelope.errors?.[0]?.userMessageGlobalisationCode || envelope.userMessageGlobalisationCode;
+      // Any other failure leaves the outcome unknown: keep the request and block a replay.
+      if (code === RECEIPT_NOT_FOUND) this.receiptMissing.set(true);
+      else this.report(error);
+      this.state.set('uncertain');
+    }
+  }
+
+  private acceptReceipt(receipt: BaseTellerDepositReceipt, receiptNumber: string): void {
+    if (
+      receipt?.receiptNumber !== receiptNumber ||
+      receipt.fundingType !== 'CHECK' ||
+      sessionAmount(receipt.amount, 6) == null ||
+      !Array.isArray(receipt.checks)
+    )
+      throw new Error('Unexpected deposit receipt');
+    this.lastReceipt.set(receipt);
+    this.operationReference.set(receipt.receiptNumber);
+    const outcome = receiptOutcome(receipt);
+    if (outcome === 'inProgress') {
+      // The server has the operation but has not finished it: keep the original request and read again later.
+      this.state.set('uncertain');
+      return;
+    }
+    this.clearPending();
+    this.receiptMissing.set(false);
+    this.state.set(
+      ({ posted: 'posted', pending: 'pending', failed: 'failed', unconfirmed: 'unconfirmed' } as const)[outcome]
+    );
+    this.error.set(outcome === 'failed' ? (receipt.failureMessage ?? '') : '');
   }
 
   canReconcile(actions: SessionAction[] = this.session()?.availableActions ?? []): boolean {

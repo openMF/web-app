@@ -12590,7 +12590,8 @@
       "pending": "Įmoka laukiama",
       "uncertain": "Rezultatas neaiškus",
       "failed": "Operacija nepavyko",
-      "reconciliation": "Tikrinamas apskaitos suderinimas"
+      "reconciliation": "Tikrinamas apskaitos suderinimas",
+      "unconfirmed": "Užregistruota; įrašymas nepatvirtintas"
     },
     "status": {
       "OPEN": "Atidarytas",
@@ -12607,5 +12608,178 @@
       "FAILED": "Nepavyko",
       "REVERSED": "Atšaukta priešingu įrašu"
     }
+  },
+  "depositChecks": {
+    "title": "Čekiai",
+    "hint": "Įveskite kiekvieną čekį. Niekas neįrašoma, kol nepatvirtinsite galutinės peržiūros.",
+    "declaredAmount": "Deklaruota įmokos suma",
+    "noSessionNote": "Be grynųjų pinigų sesijos ši čekių įmoka užregistruojama atskirai. Čekiai niekada nefinansuoja grąžos grynaisiais.",
+    "balanceNote": "Čekiai, kuriems taikoma inkaso sąlyga, nekeičia laisvo likučio, kol nėra įskaityti.",
+    "banks": {
+      "loading": "Įkeliami čekius išdavę bankai…",
+      "denied": "Neturite teisės skaityti bankų katalogo. Čekių įvesti negalima.",
+      "empty": "Nesukonfigūruota jokių čekius išduodančių bankų. Paprašykite administratoriaus pridėti bankus.",
+      "error": "Nepavyko įkelti čekius išduodančių bankų.",
+      "none": "Nėra prieinamų čekius išduodančių bankų"
+    },
+    "fields": {
+      "checkType": "Čekio tipas",
+      "bank": "Čekį išdavęs bankas",
+      "checkNumber": "Čekio numeris",
+      "amount": "Suma",
+      "accountNumber": "Čekio davėjo sąskaitos numeris",
+      "routingCode": "Maršruto kodas",
+      "clearingStatus": "Įskaitymo būsena",
+      "actions": "Veiksmai"
+    },
+    "hints": {
+      "checkType": "Kaip nurodyta čekyje, pavyzdžiui, asmeninis arba banko."
+    },
+    "errors": {
+      "checkType": "Įveskite čekio tipą (iki 50 simbolių).",
+      "bank": "Pasirinkite čekį išdavusį banką.",
+      "unknownBank": "Pasirinkto banko kataloge nebėra. Pasirinkite kitą banką.",
+      "checkNumber": "Įveskite čekio numerį raidėmis, skaitmenimis arba brūkšneliais.",
+      "amount": "Įveskite didesnę nei nulis sumą.",
+      "precision": "Naudokite ne daugiau kaip {{places}} skaitmenis po kablelio.",
+      "identifier": "Naudokite tik raides, skaitmenis arba brūkšnelius."
+    },
+    "subjectToCollectionHint": "Numatytoji. Lėšos lieka užblokuotos, kol čekis bus įskaitytas.",
+    "clearedHint": "Lėšos įrašomos kaip laisvos. Reikia įskaitymo įgaliojimo.",
+    "clearedLocked": "Reikia čekių įskaitymo tvirtinimo teisės.",
+    "collectionNotice": "Lėšoms taikoma inkaso sąlyga ir jos nėra iš karto prieinamos.",
+    "clearedWarning": "Įskaityti čekiai įrašomi kaip laisvos lėšos. Patvirtinkite, kad lėšos jau gautos; jūsų patvirtinimas užregistruojamas.",
+    "clearedAcknowledge": "Patvirtinu, kad šios lėšos gautos ir aš turiu teisę jas įskaityti.",
+    "issues": {
+      "duplicate": "Šis čekis jau yra sąraše.",
+      "mixed": "Visi vienos įmokos čekiai turi turėti tą pačią įskaitymo būseną. Įskaitytus čekius ir čekius su inkaso sąlyga įrašykite atskiromis įmokomis.",
+      "tooMany": "Įmokoje gali būti ne daugiau kaip 50 čekių.",
+      "catalog": "Čekiams įvesti reikalingi čekius išduodantys bankai.",
+      "empty": "Pridėkite bent vieną čekį.",
+      "editing": "Išsaugokite arba atšaukite redaguojamą čekį.",
+      "invalidRow": "Pataisykite pažymėtus čekius.",
+      "declared": "Įveskite deklaruotą įmokos sumą.",
+      "mismatch": "Čekių suma turi būti lygi deklaruotai įmokos sumai."
+    },
+    "actions": {
+      "add": "Pridėti čekį",
+      "saveEdit": "Išsaugoti čekį",
+      "cancelEdit": "Atšaukti redagavimą",
+      "edit": "Redaguoti čekį {{number}}",
+      "remove": "Pašalinti čekį {{number}}",
+      "clear": "Išvalyti čekių sąrašą"
+    },
+    "tableCaption": "Čekiai šioje įmokoje: {{count}}",
+    "empty": "Čekių dar nepridėta.",
+    "totals": {
+      "count": "Čekių skaičius",
+      "total": "Bendra čekių suma",
+      "declared": "Deklaruota įmokos suma",
+      "difference": "Skirtumas"
+    },
+    "clearing": {
+      "SUBJECT_TO_COLLECTION": "Su inkaso sąlyga",
+      "CLEARED": "Įskaitytas"
+    },
+    "status": {
+      "IN_PROGRESS": "Vykdoma",
+      "PENDING_COLLECTION": "Laukiama inkaso",
+      "DEPOSIT_POSTED": "Įmoka įrašyta",
+      "COMPLETED": "Užbaigta",
+      "FAILED": "Nepavyko"
+    },
+    "outcome": {
+      "posted": "Įrašyta į sąskaitą",
+      "pending": "Užblokuota iki inkaso, neprieinama",
+      "failed": "Neįrašyta",
+      "inProgress": "Vis dar apdorojama",
+      "unconfirmed": "Įrašymas nepatvirtintas"
+    },
+    "receiptStatus": {
+      "IN_PROGRESS": "Sesija vyksta",
+      "PENDING_COLLECTION": "Čekiai laukia inkaso",
+      "COMPLETED": "Užbaigta",
+      "CANCELLED": "Atšaukta",
+      "FAILED": "Nepavyko",
+      "RECONCILIATION_REQUIRED": "Reikia suderinimo"
+    }
+  },
+  "depositReceipts": {
+    "title": "Kvitai",
+    "depositTitle": "Įmokos kvitas",
+    "sessionTitle": "Sesijos kvitas",
+    "close": "Uždaryti kvitus",
+    "view": "Peržiūrėti kvitą {{number}}",
+    "receiptNumber": "Kvito numeris",
+    "status": "Būsena",
+    "customer": "Klientas",
+    "account": "Sąskaita",
+    "method": "Būdas",
+    "amount": "Suma",
+    "businessDate": "Apskaitos data",
+    "checks": "Čekiai",
+    "checkLine": "Čekis {{index}}",
+    "authorizedBy": "Įskaitė {{user}}",
+    "denominations": "Grynųjų pinigų nominalai",
+    "denomination": "Nominalas {{value}}",
+    "resultingBalance": "Likutis po įmokos",
+    "balanceNotCredited": "Neįskaityta į laisvą likutį",
+    "nativeReference": "Taupymo operacija",
+    "noNative": "Nėra įrašytos taupymo operacijos",
+    "operator": "Operatorius",
+    "teller": "Langelis ir kasininkas",
+    "recordedAt": "Užregistruota",
+    "completedAt": "Užbaigta",
+    "failure": "Nesėkmės priežastis",
+    "unconfirmedNotice": "Įmoka užregistruota, tačiau įrašyta taupymo operacija nepatvirtinta. Ji gali laukti patvirtinimo. Neįrašykite jos dar kartą.",
+    "partial": "Sesija dar atidaryta, dalinis kvitas",
+    "cashSection": "Grynieji pinigai",
+    "checkSection": "Čekiai",
+    "initialCash": "Pradžioje gauti grynieji",
+    "additionalCash": "Papildomai gauti grynieji",
+    "cashReceived": "Iš viso gauta grynųjų",
+    "cashDeposits": "Įmokėti grynieji",
+    "changeReturned": "Grąžinta grąža",
+    "remainingCash": "Likę grynieji",
+    "postedChecks": "Įrašytos čekių įmokos",
+    "pendingChecks": "Čekių įmokos, laukiančios inkaso",
+    "postedTotal": "Iš viso įrašyta",
+    "postedTotalHint": "Iš viso įrašyta apima tik grynuosius ir įskaitytus čekius. Inkaso laukiantys čekiai nėra laisvos lėšos.",
+    "depositLines": "Įmokos",
+    "depositLine": "Įmoka {{index}}",
+    "pendingLines": "Laukiama inkaso",
+    "reconciliation": "Suderinimas",
+    "reconciled": "Suderinta",
+    "reconciliationRequired": "Reikia suderinimo",
+    "copy": "Kopija",
+    "reprintNotice": "Pakartotinai išspausdinta iš išsaugoto kvito. Jokia operacija neįrašyta.",
+    "reprint": "Spausdinti dar kartą",
+    "printerNotice": "Spausdinama naršyklės spausdinimo lange. Jame pasirinkite kvitų spausdintuvą.",
+    "missing": "Šiai nuorodai išsaugoto kvito nerasta.",
+    "denied": "Neturite teisės skaityti įmokų kvitų.",
+    "error": "Nepavyko įkelti kvito."
+  },
+  "depositReview": {
+    "step": "Peržiūra",
+    "open": "Peržiūrėti įmoką",
+    "title": "Peržiūrėti ir patvirtinti",
+    "sessionReference": "Grynųjų pinigų sesija",
+    "noSession": "Nėra grynųjų pinigų sesijos",
+    "cashCount": "Šioje sesijoje suskaičiuoti grynieji",
+    "accountImpact": "Numatomas poveikis sąskaitai",
+    "impact": {
+      "cash": "Įrašius sąskaitai bus įskaityta {{amount}} {{currency}}.",
+      "cleared": "Įrašius sąskaitai bus įskaityta {{amount}} {{currency}} kaip laisvos lėšos.",
+      "pending": "{{amount}} {{currency}} užblokuota laukiant inkaso. Laisvas likutis nesikeičia, kol čekiai nebus įskaityti."
+    },
+    "currentBalance": "Dabartinis sąskaitos likutis",
+    "cashier": "Poveikis kasai",
+    "cashierCash": "Ši įmoka naudoja sesijoje jau gautus grynuosius. Kasa nesikeičia.",
+    "cashierChecks": "Čekiai nėra grynieji pinigai. Kasai, likusiems gryniesiems ir grąžai jie neturi poveikio.",
+    "remainingAfter": "Kliento grynųjų likutis po šios įmokos",
+    "verified": "Patikrinta su serveriu {{time}}. Patvirtinus serveris įmoką patikrina dar kartą.",
+    "confirm": "Peržiūrėjau šiuos duomenis su klientu ir patvirtinu šią įmoką.",
+    "clearedConfirm": "Patvirtinu, kad turiu teisę įrašyti šiuos čekius kaip įskaitytas lėšas.",
+    "unavailable": "Norėdami tęsti, peržiūrėkite įmokos duomenis."
   }
 }
