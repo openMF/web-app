@@ -827,6 +827,7 @@ describe('BaseTellerComponent', () => {
           'foreignCurrency',
           'globalCashCount',
           'loanPayment',
+          'multiDeposit',
           'returnedCheck',
           'savingsDeposit',
           'savingsOpening',

@@ -11833,6 +11833,10 @@
       "CASHIER_TRANSACTION": "Cashier transaction"
     },
     "operations": {
+      "multiDeposit": {
+        "description": "Use counted cash for one or more deposits and reconcile any change.",
+        "terms": "inflows, deposits, multi-deposit, cash, teller, change"
+      },
       "cashOperationHistory": {
         "title": "Cash Operation History",
         "description": "Recorded bank deposits and deposits in transit",
@@ -12670,6 +12674,75 @@
       "NET_CUSTOMER_PROCEEDS": "Net customer proceeds",
       "ADJUSTMENT": "Adjustment",
       "RETAINED_FINANCED_CHARGE": "Retained financed charge"
+    }
+  },
+  "multiDeposit": {
+    "projectedRemaining": "Projected remaining balance",
+    "ineligible": "Ineligible for deposits",
+    "title": "Cash Deposits",
+    "refresh": "Refresh session",
+    "loading": "Loading session…",
+    "unavailable": "The cash deposit session service is unavailable.",
+    "refreshRequired": "Refresh the session to verify its current state before continuing.",
+    "storageBlocked": "This browser cannot preserve the operation reference for recovery. Session submissions are blocked.",
+    "nativeBlocked": "Cash posting is blocked because savings deposits require maker-checker approval.",
+    "recoveryHint": "Refresh the session to check the outcome. If needed, resume the original request using the same reference.",
+    "resumeRequest": "Resume original request",
+    "remaining": "Remaining balance",
+    "cashReceived": "Cash received",
+    "deposited": "Total deposited",
+    "pendingAllocations": "Pending allocations",
+    "changeReturned": "Change returned",
+    "available": "Available for deposits",
+    "differentCashier": "This session belongs to another cashier. Only the originating cashier can move cash or post deposits.",
+    "inflows": "Cash inflows",
+    "outflows": "Cash outflows",
+    "nativeCash": "Cash posted to the teller",
+    "reconciled": "Session complete and reconciled",
+    "reconciliationPending": "The server has yet to confirm final reconciliation. Refresh the session to verify.",
+    "reconcile": "Reconcile session",
+    "anotherDeposit": "Make another deposit",
+    "finishChange": "Finish and deliver change",
+    "complete": "Complete session",
+    "newSession": "Start a new session",
+    "recoverSession": "Resume an active session",
+    "changeConfirmed": "I handed the counted change to the customer.",
+    "deliverChange": "Confirm change and close",
+    "searchHint": "Search by customer number or name. Enter * before a corporate name.",
+    "eligible": "Eligible for deposits",
+    "loanAccounts": "Loan accounts · View only",
+    "additionalCash": "Additional cash received",
+    "covered": "Covered by session cash",
+    "shortfall": "Additional cash required",
+    "recordAdditional": "Record additional cash",
+    "recordInitial": "Record cash received",
+    "postDeposit": "Post deposit",
+    "countHint": "Count the bills and coins that match the cash being received or returned.",
+    "catalogError": "The cash denomination catalog could not be loaded.",
+    "catalogUnavailable": "No verified cash denominations are available for this currency.",
+    "expectedTender": "Expected cash",
+    "operation": {
+      "submitting": "Submitting",
+      "posted": "Deposit posted",
+      "pending": "Deposit pending",
+      "uncertain": "Outcome uncertain",
+      "failed": "Operation failed",
+      "reconciliation": "Checking native reconciliation"
+    },
+    "status": {
+      "OPEN": "Open",
+      "AWAITING_ADDITIONAL_CASH": "Awaiting additional cash",
+      "RECONCILIATION_REQUIRED": "Reconciliation required",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "allocation": {
+      "RESERVED": "Pending",
+      "UNCERTAIN": "Outcome uncertain",
+      "POSTED": "Posted",
+      "PENDING_COLLECTION": "Pending collection",
+      "FAILED": "Failed",
+      "REVERSED": "Reversed"
     }
   }
 }

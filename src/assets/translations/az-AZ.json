@@ -11688,6 +11688,10 @@
       "CASHIER_TRANSACTION": "Cashier transaction"
     },
     "operations": {
+      "multiDeposit": {
+        "description": "Sayılan nağd pulla bir və ya bir neçə mədaxil edin və qaytarılan qalığı üzləşdirin.",
+        "terms": "mədaxil, əmanət, çoxsaylı mədaxil, nağd pul, kassa, qalıq"
+      },
       "cashOperationHistory": {
         "title": "Nağd pul əməliyyatları tarixçəsi",
         "description": "Recorded bank deposits and deposits in transit",
@@ -12521,6 +12525,75 @@
       "NET_CUSTOMER_PROCEEDS": "Müştəriyə ödənilən xalis məbləğ",
       "ADJUSTMENT": "Düzəliş",
       "RETAINED_FINANCED_CHARGE": "Tutulmuş maliyyələşdirilən haqq"
+    }
+  },
+  "multiDeposit": {
+    "projectedRemaining": "Gözlənilən qalıq",
+    "ineligible": "Mədaxil qəbul etmir",
+    "title": "Nağd pul mədaxili",
+    "refresh": "Sessiyanı yenilə",
+    "loading": "Sessiya yüklənir…",
+    "unavailable": "Nağd mədaxil sessiyası xidməti əlçatan deyil.",
+    "refreshRequired": "Davam etməzdən əvvəl sessiyanı yeniləyib cari vəziyyəti yoxlayın.",
+    "storageBlocked": "Bu brauzer əməliyyatın istinadını bərpa üçün saxlaya bilmir. Sessiya əməliyyatları bloklanıb.",
+    "nativeBlocked": "Əmanət mədaxili ikinci əməkdaşın təsdiqini tələb etdiyinə görə nağd mədaxilin uçotu bloklanıb.",
+    "recoveryHint": "Nəticəni yoxlamaq üçün sessiyanı yeniləyin. Lazım gələrsə, eyni istinadla ilkin sorğunu davam etdirin.",
+    "resumeRequest": "İlkin sorğunu davam etdir",
+    "remaining": "Qalan məbləğ",
+    "cashReceived": "Alınan nağd pul",
+    "deposited": "Mədaxilin cəmi",
+    "pendingAllocations": "Ehtiyatda saxlanılan məbləğlər",
+    "changeReturned": "Qaytarılan qalıq",
+    "available": "Mədaxil üçün mövcuddur",
+    "differentCashier": "Bu sessiya başqa kassirə məxsusdur. Yalnız sessiyanı açan kassir nağd pulu və mədaxilləri qeydə ala bilər.",
+    "inflows": "Nağd pul daxilolmaları",
+    "outflows": "Nağd pul çıxışları",
+    "nativeCash": "Kassada uçota alınan nağd pul",
+    "reconciled": "Sessiya tamamlandı və üzləşdirildi",
+    "reconciliationPending": "Server yekun üzləşdirməni hələ təsdiqləməyib. Yoxlamaq üçün sessiyanı yeniləyin.",
+    "reconcile": "Sessiyanı üzləşdir",
+    "anotherDeposit": "Daha bir mədaxil et",
+    "finishChange": "Bitir və qalığı qaytar",
+    "complete": "Sessiyanı tamamla",
+    "newSession": "Yeni sessiya başlat",
+    "recoverSession": "Aktiv sessiyanı davam etdir",
+    "changeConfirmed": "Sayılan qalığı müştəriyə qaytardım.",
+    "deliverChange": "Qalığın qaytarılmasını təsdiqlə və bağla",
+    "searchHint": "Müştəri nömrəsi və ya adı ilə axtarın. Şirkət adından əvvəl * yazın.",
+    "eligible": "Mədaxil qəbul edir",
+    "loanAccounts": "Kredit hesabları · Yalnız baxış",
+    "additionalCash": "Alınan əlavə nağd pul",
+    "covered": "Sessiyadakı nağd pulla qarşılanır",
+    "shortfall": "Əlavə nağd pul tələb olunur",
+    "recordAdditional": "Əlavə nağd pulu qeydə al",
+    "recordInitial": "Alınan nağd pulu qeydə al",
+    "postDeposit": "Mədaxili uçota al",
+    "countHint": "Alınan və ya qaytarılan kağız və metal pulları sayın.",
+    "catalogError": "Nağd pul nominalları kataloqu yüklənmədi.",
+    "catalogUnavailable": "Bu valyuta üçün təsdiqlənmiş nominal yoxdur.",
+    "expectedTender": "Gözlənilən nağd pul",
+    "operation": {
+      "submitting": "Göndərilir",
+      "posted": "Mədaxil uçota alındı",
+      "pending": "Mədaxil gözləmədədir",
+      "uncertain": "Nəticə qeyri-müəyyəndir",
+      "failed": "Əməliyyat uğursuz oldu",
+      "reconciliation": "Mühasibat üzləşdirməsi yoxlanılır"
+    },
+    "status": {
+      "OPEN": "Açıq",
+      "AWAITING_ADDITIONAL_CASH": "Əlavə nağd pul gözlənilir",
+      "RECONCILIATION_REQUIRED": "Üzləşdirmə tələb olunur",
+      "COMPLETED": "Tamamlanıb",
+      "CANCELLED": "Ləğv edilib"
+    },
+    "allocation": {
+      "RESERVED": "Gözləmədədir",
+      "UNCERTAIN": "Nəticə qeyri-müəyyəndir",
+      "POSTED": "Uçota alınıb",
+      "PENDING_COLLECTION": "İnkasso gözlənilir",
+      "FAILED": "Uğursuz oldu",
+      "REVERSED": "Əks yazılışla ləğv edilib"
     }
   }
 }

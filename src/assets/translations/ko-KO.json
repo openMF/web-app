@@ -11700,6 +11700,10 @@
       "CASHIER_TRANSACTION": "Cashier transaction"
     },
     "operations": {
+      "multiDeposit": {
+        "description": "계수한 현금으로 한 건 이상 입금하고 거스름돈을 대사합니다.",
+        "terms": "자금 유입, 입금, 다중 입금, 현금, 창구, 거스름돈"
+      },
       "cashOperationHistory": {
         "title": "현금 업무 내역",
         "description": "Recorded bank deposits and deposits in transit",
@@ -12533,6 +12537,75 @@
       "NET_CUSTOMER_PROCEEDS": "고객 순수령액",
       "ADJUSTMENT": "조정",
       "RETAINED_FINANCED_CHARGE": "지급액에서 보류된 융자 수수료"
+    }
+  },
+  "multiDeposit": {
+    "projectedRemaining": "예상 잔액",
+    "ineligible": "입금 불가",
+    "title": "현금 입금",
+    "refresh": "세션 새로 고침",
+    "loading": "세션을 불러오는 중…",
+    "unavailable": "현금 입금 세션 서비스를 사용할 수 없습니다.",
+    "refreshRequired": "계속하기 전에 세션을 새로 고쳐 현재 상태를 확인하세요.",
+    "storageBlocked": "이 브라우저는 복구에 필요한 거래 참조를 보관할 수 없습니다. 세션 작업이 차단되었습니다.",
+    "nativeBlocked": "저축 입금에 이중 승인이 필요하므로 현금 입금을 전기할 수 없습니다.",
+    "recoveryHint": "세션을 새로 고쳐 결과를 확인하세요. 필요한 경우 동일한 참조로 원래 요청을 재개하세요.",
+    "resumeRequest": "원래 요청 재개",
+    "remaining": "남은 잔액",
+    "cashReceived": "받은 현금",
+    "deposited": "총 입금액",
+    "pendingAllocations": "예약된 금액",
+    "changeReturned": "반환한 거스름돈",
+    "available": "입금 가능 금액",
+    "differentCashier": "다른 창구 직원의 세션입니다. 세션을 개설한 직원만 현금을 기록하거나 입금을 전기할 수 있습니다.",
+    "inflows": "현금 유입",
+    "outflows": "현금 유출",
+    "nativeCash": "창구에 전기된 현금",
+    "reconciled": "세션 완료 및 대사 확인",
+    "reconciliationPending": "서버에서 최종 대사를 아직 확인하지 않았습니다. 세션을 새로 고쳐 확인하세요.",
+    "reconcile": "세션 대사",
+    "anotherDeposit": "추가 입금",
+    "finishChange": "거스름돈을 지급하고 종료",
+    "complete": "세션 완료",
+    "newSession": "새 세션 시작",
+    "recoverSession": "활성 세션 재개",
+    "changeConfirmed": "계수한 거스름돈을 고객에게 지급했습니다.",
+    "deliverChange": "거스름돈 지급 확인 및 종료",
+    "searchHint": "고객 번호 또는 이름으로 검색하세요. 법인명 앞에는 *를 입력하세요.",
+    "eligible": "입금 가능",
+    "loanAccounts": "대출 계좌 · 조회 전용",
+    "additionalCash": "추가로 받은 현금",
+    "covered": "세션 현금으로 충당",
+    "shortfall": "필요한 추가 현금",
+    "recordAdditional": "추가 현금 기록",
+    "recordInitial": "받은 현금 기록",
+    "postDeposit": "입금 전기",
+    "countHint": "받거나 돌려주는 현금의 지폐와 동전을 계수하세요.",
+    "catalogError": "현금 권종 목록을 불러오지 못했습니다.",
+    "catalogUnavailable": "이 통화에 확인된 권종이 없습니다.",
+    "expectedTender": "예상 현금",
+    "operation": {
+      "submitting": "제출 중",
+      "posted": "입금 전기 완료",
+      "pending": "입금 보류 중",
+      "uncertain": "처리 결과 미확인",
+      "failed": "작업 실패",
+      "reconciliation": "회계 대사 확인 중"
+    },
+    "status": {
+      "OPEN": "열림",
+      "AWAITING_ADDITIONAL_CASH": "추가 현금 대기 중",
+      "RECONCILIATION_REQUIRED": "대사 필요",
+      "COMPLETED": "완료",
+      "CANCELLED": "취소"
+    },
+    "allocation": {
+      "RESERVED": "보류 중",
+      "UNCERTAIN": "처리 결과 미확인",
+      "POSTED": "전기 완료",
+      "PENDING_COLLECTION": "추심 대기 중",
+      "FAILED": "실패",
+      "REVERSED": "역분개됨"
     }
   }
 }

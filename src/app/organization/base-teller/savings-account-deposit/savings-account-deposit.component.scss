@@ -1845,3 +1845,84 @@
   min-width: 0;
   flex: 1;
 }
+
+.session-workflow {
+  display: grid;
+  gap: 16px;
+  margin-block-end: 16px;
+}
+
+.session-header,
+.session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.session-remaining {
+  display: grid;
+  border-inline-start: 4px solid var(--ds-blue-700);
+  padding: 8px 16px;
+  background: color-mix(in srgb, var(--ds-blue-700) 12%, var(--ds-surface));
+  color: var(--ds-text-1);
+
+  strong {
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.session-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-block: 16px;
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.session-shortfall {
+  color: var(--ds-alert);
+}
+
+.session-list {
+  list-style: none;
+  margin-block: 16px;
+  padding: 0;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding-block: 8px;
+    border-block-start: 1px solid var(--ds-border);
+  }
+
+  small {
+    display: block;
+  }
+}
+
+.session-actions {
+  justify-content: flex-end;
+  margin-block-start: 16px;
+}
+
+.session-operation .account-number {
+  overflow-wrap: anywhere;
+}
+
+.change-card {
+  padding: 16px;
+}
+
+.session-toolbar {
+  justify-self: end;
+}

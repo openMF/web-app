@@ -11702,6 +11702,10 @@
       "CASHIER_TRANSACTION": "Cashier transaction"
     },
     "operations": {
+      "multiDeposit": {
+        "description": "Použijte spočítanou hotovost pro jeden či více vkladů a odsouhlaste vydané peníze.",
+        "terms": "příjmy, vklady, více vkladů, hotovost, pokladna, vrácené peníze"
+      },
       "cashOperationHistory": {
         "title": "Historie hotovostních operací",
         "description": "Recorded bank deposits and deposits in transit",
@@ -12535,6 +12539,75 @@
       "NET_CUSTOMER_PROCEEDS": "Čistý výnos klienta",
       "ADJUSTMENT": "Úprava",
       "RETAINED_FINANCED_CHARGE": "Zadržený financovaný poplatek"
+    }
+  },
+  "multiDeposit": {
+    "projectedRemaining": "Odhad zbývajícího zůstatku",
+    "ineligible": "Nepřijímá vklady",
+    "title": "Hotovostní vklady",
+    "refresh": "Aktualizovat relaci",
+    "loading": "Načítání relace…",
+    "unavailable": "Služba hotovostních vkladů není dostupná.",
+    "refreshRequired": "Před pokračováním aktualizujte relaci a ověřte její stav.",
+    "storageBlocked": "Prohlížeč nemůže uložit referenci pro obnovení. Operace v relaci jsou zablokovány.",
+    "nativeBlocked": "Zaúčtování hotovosti je zablokováno, protože vklady na spořicí účty vyžadují schválení druhou osobou.",
+    "recoveryHint": "Aktualizujte relaci a ověřte výsledek. V případě potřeby obnovte původní požadavek se stejnou referencí.",
+    "resumeRequest": "Obnovit původní požadavek",
+    "remaining": "Zbývající zůstatek",
+    "cashReceived": "Přijatá hotovost",
+    "deposited": "Celkem vloženo",
+    "pendingAllocations": "Rezervované částky",
+    "changeReturned": "Vrácená hotovost",
+    "available": "K dispozici pro vklady",
+    "differentCashier": "Relace patří jinému pokladníkovi. Pouze pokladník, který ji zahájil, může evidovat hotovost nebo účtovat vklady.",
+    "inflows": "Příjmy hotovosti",
+    "outflows": "Výdaje hotovosti",
+    "nativeCash": "Hotovost zaúčtovaná na pokladně",
+    "reconciled": "Relace dokončena a odsouhlasena",
+    "reconciliationPending": "Server dosud nepotvrdil konečné odsouhlasení. Aktualizujte relaci a ověřte je.",
+    "reconcile": "Odsouhlasit relaci",
+    "anotherDeposit": "Provést další vklad",
+    "finishChange": "Dokončit a vrátit hotovost",
+    "complete": "Dokončit relaci",
+    "newSession": "Zahájit novou relaci",
+    "recoverSession": "Obnovit aktivní relaci",
+    "changeConfirmed": "Předal jsem zákazníkovi spočítanou hotovost.",
+    "deliverChange": "Potvrdit vrácení a uzavřít",
+    "searchHint": "Hledejte podle čísla nebo jména zákazníka. Před názvem firmy zadejte *.",
+    "eligible": "Přijímá vklady",
+    "loanAccounts": "Úvěrové účty · Pouze k zobrazení",
+    "additionalCash": "Další přijatá hotovost",
+    "covered": "Pokryto hotovostí z relace",
+    "shortfall": "Je nutná další hotovost",
+    "recordAdditional": "Zaevidovat další hotovost",
+    "recordInitial": "Zaevidovat přijatou hotovost",
+    "postDeposit": "Zaúčtovat vklad",
+    "countHint": "Spočítejte bankovky a mince přijaté nebo vrácené hotovosti.",
+    "catalogError": "Katalog nominálních hodnot se nepodařilo načíst.",
+    "catalogUnavailable": "Pro tuto měnu nejsou ověřeny žádné nominální hodnoty.",
+    "expectedTender": "Očekávaná hotovost",
+    "operation": {
+      "submitting": "Odesílání",
+      "posted": "Vklad zaúčtován",
+      "pending": "Vklad čeká na zpracování",
+      "uncertain": "Nejistý výsledek",
+      "failed": "Operace se nezdařila",
+      "reconciliation": "Ověřování účetního odsouhlasení"
+    },
+    "status": {
+      "OPEN": "Otevřená",
+      "AWAITING_ADDITIONAL_CASH": "Čeká na další hotovost",
+      "RECONCILIATION_REQUIRED": "Vyžaduje odsouhlasení",
+      "COMPLETED": "Dokončená",
+      "CANCELLED": "Zrušená"
+    },
+    "allocation": {
+      "RESERVED": "Čeká na zpracování",
+      "UNCERTAIN": "Nejistý výsledek",
+      "POSTED": "Zaúčtováno",
+      "PENDING_COLLECTION": "Čeká na inkaso",
+      "FAILED": "Nezdařilo se",
+      "REVERSED": "Stornováno"
     }
   }
 }
