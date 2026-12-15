@@ -5437,6 +5437,9 @@
       "Manage offices description": "Filialen Ihrer Organisation und ihre Über- und Unterordnung.",
       "Showing offices of total": "{{shown}} von {{total}} Filialen werden angezeigt",
       "No offices match the search": "Keine Filialen entsprechen der Suche.",
+      "Selected offices of total": "{{selected}} von {{total}} Filialen ausgewählt",
+      "Selecting an office also selects its sub-offices": "Wenn Sie eine Filiale auswählen, werden auch ihre Unterfilialen ausgewählt.",
+      "Select at least one office": "Wählen Sie mindestens eine Filiale aus.",
       "Investment": {
         "title": "Anlageprodukte",
         "overview": "Übersicht & Buchhaltung",

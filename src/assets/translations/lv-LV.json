@@ -5435,6 +5435,9 @@
       "Manage offices description": "Jūsu organizācijas biroji un filiāles un to pakļautība.",
       "Showing offices of total": "Rāda {{shown}} no {{total}} birojiem",
       "No offices match the search": "Meklēšanai neatbilst neviens birojs.",
+      "Selected offices of total": "Atlasīti {{selected}} no {{total}} birojiem",
+      "Selecting an office also selects its sub-offices": "Atlasot biroju, tiek atlasīti arī tā pakārtotie biroji.",
+      "Select at least one office": "Atlasiet vismaz vienu biroju.",
       "Investment": {
         "title": "Investment Products",
         "overview": "Pārskats un grāmatvedība",

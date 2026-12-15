@@ -5436,6 +5436,9 @@
       "Manage offices description": "Offices and branches of your organization, and how they report to each other.",
       "Showing offices of total": "Showing {{shown}} of {{total}} offices",
       "No offices match the search": "No offices match the search.",
+      "Selected offices of total": "{{selected}} of {{total}} offices selected",
+      "Selecting an office also selects its sub-offices": "Selecting an office also selects its sub-offices.",
+      "Select at least one office": "Select at least one office.",
       "Investment": {
         "title": "Investment Products",
         "overview": "Overview & Accounting",

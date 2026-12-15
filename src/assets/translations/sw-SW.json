@@ -5435,6 +5435,9 @@
       "Manage offices description": "Ofisi na matawi ya shirika lako na ngazi zake.",
       "Showing offices of total": "Inaonyesha ofisi {{shown}} kati ya {{total}}",
       "No offices match the search": "Hakuna ofisi inayolingana na utafutaji.",
+      "Selected offices of total": "Ofisi {{selected}} kati ya {{total}} zimechaguliwa",
+      "Selecting an office also selects its sub-offices": "Kuchagua ofisi pia huchagua ofisi zake ndogo.",
+      "Select at least one office": "Chagua angalau ofisi moja.",
       "Investment": {
         "title": "Bidhaa za Uwekezaji",
         "overview": "Muhtasari na Uhasibu",

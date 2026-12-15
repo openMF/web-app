@@ -5435,6 +5435,9 @@
       "Manage offices description": "Jūsų organizacijos skyriai ir jų pavaldumas.",
       "Showing offices of total": "Rodoma skyrių: {{shown}} iš {{total}}",
       "No offices match the search": "Paieškos neatitinka nė vienas skyrius.",
+      "Selected offices of total": "Pasirinkta skyrių: {{selected}} iš {{total}}",
+      "Selecting an office also selects its sub-offices": "Pasirinkus skyrių, pasirenkami ir jo pavaldūs skyriai.",
+      "Select at least one office": "Pasirinkite bent vieną skyrių.",
       "Investment": {
         "title": "Investiciniai produktai",
         "overview": "Apžvalga ir apskaita",

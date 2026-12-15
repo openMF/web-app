@@ -5435,6 +5435,9 @@
       "Manage offices description": "Escritórios e agências da sua organização e a respetiva hierarquia.",
       "Showing offices of total": "A mostrar {{shown}} de {{total}} escritórios",
       "No offices match the search": "Nenhum escritório corresponde à pesquisa.",
+      "Selected offices of total": "{{selected}} de {{total}} escritórios selecionados",
+      "Selecting an office also selects its sub-offices": "Ao selecionar um escritório, também são selecionados os seus subescritórios.",
+      "Select at least one office": "Selecione pelo menos um escritório.",
       "Investment": {
         "title": "Produtos de investimento",
         "overview": "Visão geral e contabilidade",

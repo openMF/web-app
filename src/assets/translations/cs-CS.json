@@ -5436,6 +5436,9 @@
       "Manage offices description": "Kanceláře a pobočky vaší organizace a jejich vzájemná podřízenost.",
       "Showing offices of total": "Zobrazeno {{shown}} z {{total}} kanceláří",
       "No offices match the search": "Hledání neodpovídá žádná kancelář.",
+      "Selected offices of total": "Vybráno {{selected}} z {{total}} kanceláří",
+      "Selecting an office also selects its sub-offices": "Výběrem kanceláře se vyberou i její podřízené kanceláře.",
+      "Select at least one office": "Vyberte alespoň jednu kancelář.",
       "Investment": {
         "title": "Investiční produkty",
         "overview": "Přehled a účetnictví",
