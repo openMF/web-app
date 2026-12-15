@@ -232,4 +232,34 @@ describe('PositiveNumberDirective', () => {
     toggleInputEl.dispatchEvent(pasteEvent);
     expect(pasteEvent.defaultPrevented).toBe(false);
   });
+
+  it('should prevent ArrowDown when current value is negative', () => {
+    inputEl.value = '-5';
+    const event = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true });
+    inputEl.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
+
+  it('should allow ArrowUp when current value is 0 or negative', () => {
+    inputEl.value = '0';
+    const zeroEvent = new KeyboardEvent('keydown', { key: 'ArrowUp', cancelable: true });
+    inputEl.dispatchEvent(zeroEvent);
+    expect(zeroEvent.defaultPrevented).toBe(false);
+
+    inputEl.value = '-5';
+    const negEvent = new KeyboardEvent('keydown', { key: 'ArrowUp', cancelable: true });
+    inputEl.dispatchEvent(negEvent);
+    expect(negEvent.defaultPrevented).toBe(false);
+  });
+
+  it('should allow ArrowDown at 0 when mifosxPositiveNumber is false', () => {
+    const toggleFixture = TestBed.createComponent(ToggleTestHostComponent);
+    toggleFixture.detectChanges();
+    const toggleInputEl: HTMLInputElement = toggleFixture.debugElement.query(By.css('input')).nativeElement;
+
+    toggleInputEl.value = '0';
+    const event = new KeyboardEvent('keydown', { key: 'ArrowDown', cancelable: true });
+    toggleInputEl.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(false);
+  });
 });
