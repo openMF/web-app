@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ClientsService } from 'app/clients/clients.service';
@@ -66,6 +66,7 @@ export class ViewChargeComponent {
   private router = inject(Router);
   private clientService = inject(ClientsService);
   private destroyRef = inject(DestroyRef);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Charge Data. */
   chargeData: any;
@@ -116,6 +117,7 @@ export class ViewChargeComponent {
   getChargeData() {
     this.clientService.getSelectedChargeData(this.chargeData.clientId, this.chargeData.id).subscribe((data: any) => {
       this.chargeData = data;
+      this.changeDetectorRef.markForCheck();
     });
   }
 
