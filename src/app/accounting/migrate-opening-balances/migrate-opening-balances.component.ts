@@ -15,6 +15,7 @@ import {
   ElementRef,
   ViewChild,
   AfterViewInit,
+  ChangeDetectorRef,
   inject
 } from '@angular/core';
 import {
@@ -64,6 +65,7 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
   private configurationWizardService = inject(ConfigurationWizardService);
   private popoverService = inject(PopoverService);
   private translateService = inject(TranslateService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Minimum opening balances date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -166,10 +168,18 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
    * Retrieves gl accounts on the basis of specified office.
    */
   retrieveOpeningBalances() {
+    if (this.openingBalancesForm.controls.officeId.invalid) {
+      this.openingBalancesForm.controls.officeId.markAsTouched();
+      return;
+    }
     this.accountingService
       .retrieveOpeningBalances(this.openingBalancesForm.value.officeId)
       .subscribe((openingBalancesData: any) => {
-        const entry = this.openingBalancesForm.get('glAccountEntries') as UntypedFormArray;
+        // A new array on every Retrieve, so the rows of the previous one do not stay behind.
+        const entry = this.formBuilder.array([]);
+        this.openingBalancesForm.setControl('glAccountEntries', entry);
+        this.debitsSum = 0;
+        this.creditsSum = 0;
 
         openingBalancesData.glAccounts = openingBalancesData.assetAccountOpeningBalances.concat(
           openingBalancesData.liabityAccountOpeningBalances,
@@ -192,6 +202,7 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
             this.creditsSum += value.value.credit;
           });
         });
+        this.changeDetectorRef.markForCheck();
       });
   }
 
