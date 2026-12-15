@@ -173,7 +173,23 @@ export class CreateGlAccountComponent implements OnInit, AfterViewInit {
           this.tagData = this.chartOfAccountsData.allowedExpensesTagOptions;
           break;
       }
+      this.clearUnavailableSelections();
     });
+  }
+
+  /**
+   * Clears the parent and the tag when they are not offered for the chosen account type.
+   * A parent set up front (sub-ledger account) stays when its type is picked.
+   */
+  private clearUnavailableSelections() {
+    const parentId = this.glAccountForm.get('parentId').value;
+    if (parentId && !(this.parentData ?? []).some((parent: GLAccount) => parent.id === parentId)) {
+      this.glAccountForm.get('parentId').setValue(undefined);
+    }
+    const tagId = this.glAccountForm.get('tagId').value;
+    if (tagId && !(this.tagData ?? []).some((tag: any) => tag.id === tagId)) {
+      this.glAccountForm.get('tagId').setValue('');
+    }
   }
 
   /**
