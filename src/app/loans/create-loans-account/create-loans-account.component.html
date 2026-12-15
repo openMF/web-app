@@ -62,9 +62,21 @@
           <ng-template matStepLabel>{{ 'creditOriginationWizard.conditions' | translate }}</ng-template>
           <mifosx-credit-origination-step stage="conditions" />
         </mat-step>
-        <mat-step [completed]="credit.cost()?.complete === true">
+        <mat-step [stepControl]="credit.chargesGate">
           <ng-template matStepLabel>{{ 'creditOriginationWizard.charges' | translate }}</ng-template>
           <mifosx-credit-origination-step stage="charges" />
+        </mat-step>
+        <mat-step [stepControl]="credit.calendarGate">
+          <ng-template matStepLabel>{{ 'creditReview.calendar' | translate }}</ng-template>
+          <ng-template matStepContent>
+            <mifosx-credit-payment-calendar />
+          </ng-template>
+        </mat-step>
+        <mat-step state="preview">
+          <ng-template matStepLabel>{{ 'creditReview.summary' | translate }}</ng-template>
+          <ng-template matStepContent>
+            <mifosx-credit-quotation-summary [customerName]="loansAccountTemplate.clientName" />
+          </ng-template>
         </mat-step>
       } @else if (credit.mode() === 'native' && productId) {
         <mat-step [stepControl]="loansAccountTermsForm">

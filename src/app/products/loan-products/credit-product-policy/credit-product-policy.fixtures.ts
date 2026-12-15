@@ -93,7 +93,8 @@ export function creditPolicy(): CreditProductPolicy {
           'PAID_SEPARATELY'
         ],
         annualFinancing: 'NOT_APPLICABLE',
-        vatApplicable: true
+        vatApplicable: true,
+        vatAmountMode: 'TAX_EXCLUSIVE'
       },
       {
         code: 'GPS_RENEWAL',
@@ -106,7 +107,8 @@ export function creditPolicy(): CreditProductPolicy {
           'PAID_SEPARATELY'
         ],
         annualFinancing: 'CUSTOMER_PAYS_FIRST_YEAR_FINANCE_SUBSEQUENT',
-        vatApplicable: false
+        vatApplicable: false,
+        vatAmountMode: null
       }
     ],
     vat: { taxGroupId: 3, applyToInterest: true, applyToFees: true },
@@ -114,7 +116,8 @@ export function creditPolicy(): CreditProductPolicy {
       maximumLoanToValuePercentage: '80',
       liquidCollateralPercentage: '10',
       liquidCollateralBasis: 'BASE_AMOUNT_TO_FINANCE',
-      eligibleCollateralSavingsProductIds: [21]
+      eligibleCollateralSavingsProductIds: [21],
+      ltvExposureBasis: 'TOTAL_FINANCED_PRINCIPAL'
     },
     bonuses: [{ code: 'LOYALTY', type: 'COMMISSION_DISCOUNT', maximumPercentage: '50', requiresAuthorization: true }],
     accountOverrides: {
@@ -123,7 +126,13 @@ export function creditPolicy(): CreditProductPolicy {
       numberOfRepaymentsOverridable: true,
       principalGraceOverridable: true,
       downPaymentOverridable: true
-    }
+    },
+    tirConvention: 'DATED_ACTUAL_365_FIXED',
+    // Not in classification order, and with exact decimal text, to prove both survive a round trip.
+    creditLineLimits: [
+      { creditLine: 'AUTO', maximumFinancedPrincipal: '750000.00' },
+      { creditLine: 'CSAF', maximumFinancedPrincipal: '1500000.5' }
+    ]
   };
 }
 

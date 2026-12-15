@@ -15,16 +15,19 @@ import { Subscription, startWith } from 'rxjs';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import {
   BonusForm,
+  CreditLineLimitForm,
   CreditPolicyForm,
   CreditPolicyTemplate,
   FeeForm,
   GraceForm,
   NativeContext,
   OptionName,
+  POLICY_FIELD_OPTIONS,
   POLICY_SECTIONS,
   PolicyIssue,
   PolicySection,
   bonusGroup,
+  creditLineLimitGroup,
   feeGroup,
   interestPaymentGrace,
   sectionOf,
@@ -103,6 +106,7 @@ export class CreditProductPolicyFormComponent implements OnChanges {
     'allowedTreatments',
     'defaultTreatment',
     'vatApplicable',
+    'vatAmountMode',
     'actions'
   ];
   readonly bonusColumns = [
@@ -112,8 +116,14 @@ export class CreditProductPolicyFormComponent implements OnChanges {
     'requiresAuthorization',
     'actions'
   ];
+  readonly limitColumns = [
+    'creditLine',
+    'maximumFinancedPrincipal',
+    'actions'
+  ];
   feeRows: FeeForm[] = [];
   bonusRows: BonusForm[] = [];
+  limitRows: CreditLineLimitForm[] = [];
 
   constructor() {
     this.destroyRef.onDestroy(() => this.subscription?.unsubscribe());
@@ -134,14 +144,18 @@ export class CreditProductPolicyFormComponent implements OnChanges {
   /** Table data must be a new array only when rows were added or removed. */
   private refreshRows() {
     const fees = this.form.controls.fees.controls,
-      bonuses = this.form.controls.bonuses.controls;
+      bonuses = this.form.controls.bonuses.controls,
+      limits = this.form.controls.creditLineLimits.controls;
     if (fees.length !== this.feeRows.length || fees.some((row, i) => row !== this.feeRows[i])) this.feeRows = [...fees];
     if (bonuses.length !== this.bonusRows.length || bonuses.some((row, i) => row !== this.bonusRows[i]))
       this.bonusRows = [...bonuses];
+    if (limits.length !== this.limitRows.length || limits.some((row, i) => row !== this.limitRows[i]))
+      this.limitRows = [...limits];
   }
 
-  options(name: OptionName): string[] {
-    return this.template?.options?.[name] || [];
+  /** The template's list, or the client's copy of a plugin enum the template does not advertise. */
+  options(name: OptionName): readonly string[] {
+    return this.template?.options?.[name] || POLICY_FIELD_OPTIONS[name] || [];
   }
   get issues(): PolicyIssue[] {
     return this.form.errors?.['policy'] || [];
@@ -176,6 +190,14 @@ export class CreditProductPolicyFormComponent implements OnChanges {
   get collateralEnabled(): boolean {
     return this.form.controls.collateral.controls.enabled.value;
   }
+  /** An LTV basis applies only to a maximum LTV. */
+  get ltvRules(): boolean {
+    return !!(this.form.controls.collateral.controls.maximumLoanToValuePercentage.value || '').trim();
+  }
+  /** Credit lines a limit can cap: those of the policy classification. */
+  get classifiedLines(): readonly string[] {
+    return this.form.controls.applicability.value;
+  }
   /** Liquid collateral rules apply only to a positive percentage. */
   get liquidRules(): boolean {
     const value = (this.form.controls.collateral.controls.liquidCollateralPercentage.value || '').trim();
@@ -200,6 +222,14 @@ export class CreditProductPolicyFormComponent implements OnChanges {
   removeBonus(index: number) {
     this.form.controls.bonuses.removeAt(index);
     this.form.controls.bonuses.markAsDirty();
+  }
+  addCreditLineLimit() {
+    this.form.controls.creditLineLimits.push(creditLineLimitGroup(this.builder));
+    this.form.controls.creditLineLimits.markAsDirty();
+  }
+  removeCreditLineLimit(index: number) {
+    this.form.controls.creditLineLimits.removeAt(index);
+    this.form.controls.creditLineLimits.markAsDirty();
   }
 
   /**

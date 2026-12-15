@@ -155,6 +155,17 @@ describe('CreateLoansAccountComponent — Working Capital override gating', () =
     expect(createLoansAccount).not.toHaveBeenCalled();
   });
 
+  it('sends one idempotent native request while the submission is in flight', () => {
+    component.productDetails = { allowAttributeOverrides: {} };
+    const pending = new Subject<object>();
+    createLoansAccount.mockReturnValueOnce(pending);
+    component.submit();
+    component.submit();
+    expect(createLoansAccount).toHaveBeenCalledTimes(1);
+    expect(createLoansAccount.mock.calls[0][2]).toEqual(expect.any(String));
+    pending.complete();
+  });
+
   it('submits a group-only application to the native loans endpoint with its group ID', () => {
     Object.assign(TestBed.inject(LoanProductService), {
       isLoanProduct: true,
@@ -273,6 +284,18 @@ describe('CreateLoansAccountComponent — unsaved changes', () => {
     component.loansAccountChargesStep = undefined;
     component.loanDatatables = undefined;
     expect(component.hasUnsavedChanges()).toBe(false);
+  });
+
+  it.each([
+    'credit',
+    'checking',
+    'blocked'
+  ] as const)('reports unsaved quotation edits in %s mode', (mode) => {
+    component.credit.mode.set(mode);
+    expect(component.hasUnsavedChanges()).toBe(false);
+
+    component.credit.financingForm.markAsDirty();
+    expect(component.hasUnsavedChanges()).toBe(true);
   });
 
   it.each([

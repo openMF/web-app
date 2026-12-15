@@ -609,6 +609,16 @@
         >
           {{ 'creditOriginationWizard.reviewCharges' | translate }}
         </button>
+      } @else if (stage() === 'charges') {
+        <button
+          type="button"
+          mat-flat-button
+          color="primary"
+          (click)="reviewCalendar()"
+          [disabled]="!state.cost() || calculating || !!failure"
+        >
+          {{ 'creditReview.calendar' | translate }}
+        </button>
       }
     </div>
   }

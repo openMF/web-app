@@ -15,6 +15,8 @@ import {
 } from '../../src/app/products/loan-products/credit-product-policy/credit-product-policy.fixtures';
 import {
   accounts,
+  analysisPreview,
+  readinessPreview,
   businessDate,
   costPreview,
   financingPreview,
@@ -24,7 +26,9 @@ import {
 } from '../../src/app/loans/credit-origination/credit-quotation.fixtures';
 import type {
   AmortizationRequest,
-  FinancingRequest
+  FinancingRequest,
+  FinancialAnalysisRequest,
+  OriginationReadinessRequest
 } from '../../src/app/loans/credit-origination/credit-quotation.model';
 
 const createUrl = '/#/clients/42/loans-accounts/create';
@@ -69,6 +73,12 @@ async function mockBackend(page: Page, policyStatus = 200) {
     financing: [] as FinancingRequest[],
     amortization: [] as AmortizationRequest[],
     cost: [] as AmortizationRequest[],
+    analysis: [] as FinancialAnalysisRequest[],
+    readiness: [] as OriginationReadinessRequest[],
+    analysisStatus: 200,
+    readinessStatus: 200,
+    mismatchedCalendar: false,
+    nativeScheduleCalls: 0,
     nativeWrites: [] as string[],
     scheduleConflict: false,
     collateralUnavailable: false
@@ -158,7 +168,9 @@ async function mockBackend(page: Page, policyStatus = 200) {
           interestTypeOptions: [decliningBalance],
           interestCalculationPeriodTypeOptions: [sameAsRepayment],
           interestRateFrequencyTypeOptions: [annual],
+          transactionProcessingStrategyCode: 'mifos-standard-strategy',
           transactionProcessingStrategyOptions: [],
+          calendarOptions: [],
           clientActiveLoanOptions: [],
           loanOfficerOptions: [],
           loanPurposeOptions: [],
@@ -191,7 +203,27 @@ async function mockBackend(page: Page, policyStatus = 200) {
     if (path === '/credit-quotations/cost-preview') {
       const input: AmortizationRequest = body();
       requests.cost.push(input);
-      return respond(costPreview(input));
+      const cost = costPreview(input);
+      if (requests.mismatchedCalendar) cost.payments[0].date = '2027-01-12';
+      return respond(cost);
+    }
+    if (path === '/credit-quotations/financial-analysis') {
+      const input: FinancialAnalysisRequest = body();
+      requests.analysis.push(input);
+      if (requests.analysisStatus !== 200) return respond({}, requests.analysisStatus);
+      expect(input.costPreviewHash).toBe(costPreview(input.quotation).previewHash);
+      return respond(analysisPreview(input));
+    }
+    if (path === '/credit-quotations/origination-readiness') {
+      const input: OriginationReadinessRequest = body();
+      requests.readiness.push(input);
+      if (requests.readinessStatus !== 200) return respond({}, requests.readinessStatus);
+      expect(input.costPreviewHash).toBe(costPreview(input.quotation).previewHash);
+      return respond(readinessPreview(input));
+    }
+    if (path === '/loans' && url.searchParams.get('command') === 'calculateLoanSchedule') {
+      requests.nativeScheduleCalls++;
+      return respond({ currency: loanProduct.currency, periods: [], totalRepaymentExpected: 100000 });
     }
     if (request.method() !== 'GET') {
       requests.nativeWrites.push(path);
@@ -227,6 +259,15 @@ async function completeFinancing(page: Page) {
 async function captureStage(page: Page, anchor: Locator, path: string) {
   await anchor.evaluate((element) => element.scrollIntoView({ block: 'start' }));
   await page.screenshot({ path, animations: 'disabled' });
+}
+
+async function openCalendar(page: Page) {
+  await selectProduct(page);
+  await completeFinancing(page);
+  await page.getByRole('button', { name: 'Next', exact: true }).click();
+  await page.getByRole('button', { name: 'Review Charges' }).click();
+  await page.getByRole('button', { name: 'Payment Calendar', exact: true }).click();
+  return page.getByRole('tabpanel', { name: 'Payment Calendar' });
 }
 
 test.describe('WEB-1555 credit origination wizard with a mocked Savings Plugin', () => {
@@ -362,7 +403,7 @@ test.describe('WEB-1555 credit origination wizard with a mocked Savings Plugin',
     await captureStage(page, conditions.getByRole('radiogroup'), testInfo.outputPath('04-dark-mobile-conditions.png'));
   });
 
-  test('shows the native details for a standard product and blocks a denied policy read', async ({ page }) => {
+  test('preserves native loan scheduling and preview and blocks a denied policy read', async ({ page }, testInfo) => {
     const pageErrors: Error[] = [];
     page.on('pageerror', (error) => pageErrors.push(error));
     const requests = await mockBackend(page, 403);
@@ -372,11 +413,183 @@ test.describe('WEB-1555 credit origination wizard with a mocked Savings Plugin',
     await expect(page.getByRole('tab', { name: 'TERMS' })).toBeVisible();
     expect(pageErrors).toEqual([]);
     await expect(page.getByRole('textbox', { name: 'Quotation amount' })).toHaveCount(0);
+    await page.getByRole('tab', { name: 'REPAYMENT SCHEDULE' }).click();
+    await page.getByRole('button', { name: 'Generate Repayment Schedule' }).click();
+    await expect.poll(() => requests.nativeScheduleCalls).toBe(1);
+    await page.getByRole('tab', { name: 'PREVIEW' }).click();
+    await expect(page.getByRole('button', { name: 'Submit', exact: true })).toBeEnabled();
+    await captureStage(
+      page,
+      page.getByRole('tab', { name: 'PREVIEW' }),
+      testInfo.outputPath('13-native-loan-preview.png')
+    );
+    await page.getByRole('tab', { name: 'DETAILS' }).click();
     await page.getByRole('combobox', { name: 'Product Name' }).click();
     await page.getByRole('option', { name: /Auto MXN/ }).click();
     await expect(page.getByText('Permission is required to read or calculate this quotation.')).toBeVisible();
     await expect(page.getByRole('textbox', { name: 'Submitted on' })).toHaveCount(0);
     expect(requests.financing).toHaveLength(0);
     expect(requests.nativeWrites).toEqual([]);
+  });
+  test('reviews PF zero-payment grace, exact fees and VAT, cash flows and blocked readiness', async ({
+    page
+  }, testInfo) => {
+    const requests = await mockBackend(page);
+    const calendar = await openCalendar(page);
+    const table = calendar.getByRole('table', { name: 'Fixed payments (PF)', exact: true });
+    await expect(table).toBeVisible();
+    await expect(calendar.getByRole('table')).toHaveCount(1);
+    await expect(table.getByRole('columnheader', { name: 'Deferred-interest balance' })).toBeVisible();
+    await expect(table.locator('tr.grace-row').first()).toContainText('Zero payment');
+    await expect(table.locator('tr.grace-row').first().getByText('0.00 MXN', { exact: true }).first()).toBeVisible();
+    await expect(table.getByText('800.00 MXN', { exact: true })).toBeVisible();
+    await expect(calendar.getByText('6,560.00 MXN')).toBeVisible();
+    await captureStage(page, calendar.getByRole('heading'), testInfo.outputPath('05-pf-payment-calendar.png'));
+
+    const paymentRegion = calendar.getByRole('region', { name: 'Fixed payments (PF)' });
+    await paymentRegion.evaluate((element) => {
+      element.scrollLeft = element.scrollWidth;
+    });
+    await captureStage(page, calendar.getByRole('heading'), testInfo.outputPath('14-pf-fees-and-totals.png'));
+
+    await calendar.getByRole('button', { name: 'Final Quotation Summary' }).click();
+    const summary = page.getByRole('tabpanel', { name: 'Final Quotation Summary' });
+    await expect(summary.getByText('22.345678%')).toBeVisible();
+    await expect(summary.getByText('Methodology awaiting approval')).toBeVisible();
+    await expect(summary.getByText('Andrea Rivera (42)')).toBeVisible();
+    await captureStage(
+      page,
+      summary.getByRole('heading', { name: 'Financial indicators' }),
+      testInfo.outputPath('15-cat-tir-analysis.png')
+    );
+    await captureStage(
+      page,
+      summary.getByRole('heading', { name: 'Customer and product' }),
+      testInfo.outputPath('06-final-summary.png')
+    );
+    await summary.getByRole('button', { name: 'Dated customer cash flow' }).click();
+    const flows = summary.getByRole('table', { name: 'Dated customer cash flow' });
+    await expect(flows.getByText('-400,000.00 MXN')).toBeVisible();
+    await expect(flows.getByText('Reference only · excluded from the dated net')).toBeVisible();
+    await expect(flows.getByText(/Financed fee retained/)).toBeVisible();
+    await expect(flows.getByText(/Fee collected with installment/)).toBeVisible();
+    await captureStage(page, flows, testInfo.outputPath('07-customer-cash-flow.png'));
+
+    await summary.getByRole('combobox', { name: 'Credit line' }).click();
+    await page.getByRole('option', { name: /Auto/ }).click();
+    await summary.getByRole('button', { name: 'Check origination readiness' }).click();
+    await expect(summary.getByText('Approval evidence unavailable')).toBeVisible();
+    await summary.getByRole('textbox', { name: 'Approved appraisal reference' }).fill('APP-99');
+    await expect(summary.getByText('Approval evidence unavailable')).toHaveCount(0);
+    await summary.getByRole('button', { name: 'Check origination readiness' }).click();
+    await expect(summary.getByText('80.232%')).toBeVisible();
+    await expect(summary.getByText('500,000.00 MXN', { exact: true })).toBeVisible();
+    await expect(summary.getByText('Liquid collateral shortfall', { exact: true }).locator('..')).toContainText(
+      '10,000.00 MXN'
+    );
+    await expect(summary.getByText(/exceeds the permitted limit/)).toBeVisible();
+    await expect(summary.getByText('Native schedule is not equivalent')).toBeVisible();
+    await expect(summary.getByRole('button', { name: 'Submit', exact: true })).toHaveCount(0);
+    expect(requests.readiness.at(-1)).toMatchObject({
+      creditLine: 'AUTO',
+      valuationReference: 'APP-99',
+      previousAssessmentHash: null
+    });
+    expect(requests.nativeWrites).toEqual([]);
+    await captureStage(
+      page,
+      summary.getByRole('heading', { name: 'Collateral and eligibility' }),
+      testInfo.outputPath('08-blocked-readiness.png')
+    );
+  });
+
+  test('replaces PF with a keyboard-scrollable PD calendar in dark mode', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => localStorage.setItem('mifosXThemeDarkEnabled', 'true'));
+    const requests = await mockBackend(page);
+    const calendar = await openCalendar(page);
+    await expect(calendar.getByRole('table', { name: 'Fixed payments (PF)' })).toBeVisible();
+
+    await page.getByRole('tab', { name: 'Credit Conditions' }).click();
+    await page.getByRole('radio', { name: /Decreasing payments/ }).click();
+    await page.getByRole('button', { name: 'Review Charges' }).click();
+    await page.getByRole('button', { name: 'Payment Calendar', exact: true }).click();
+    const table = calendar.getByRole('table', { name: 'Decreasing payments (PD)' });
+    await expect(table).toBeVisible();
+    await expect(calendar.getByRole('table', { name: 'Fixed payments (PF)' })).toHaveCount(0);
+    await expect(table.locator('tr.grace-row').first()).toContainText('Interest only');
+    await expect(table.getByText('7,888.00 MXN')).toBeVisible();
+    await expect(table.getByText('1,088.00 MXN').first()).toBeVisible();
+    expect(requests.amortization.map((request) => request.amortizationType)).toEqual([
+      'PF',
+      'PD'
+    ]);
+    const region = calendar.getByRole('region', { name: 'Decreasing payments (PD)' });
+    expect(await region.evaluate((element) => element.scrollWidth)).toBeGreaterThan(
+      await region.evaluate((element) => element.clientWidth)
+    );
+    await region.focus();
+    await expect(region).toBeFocused();
+    await region.press('ArrowRight');
+    await expect.poll(() => region.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+    const periodLabels = table.getByRole('rowheader');
+    await expect(periodLabels).toHaveCount(4);
+    await expect(periodLabels.first()).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    await expect(periodLabels.last()).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+    await captureStage(page, calendar.getByRole('heading'), testInfo.outputPath('09-dark-mobile-pd-calendar.png'));
+
+    await calendar.getByRole('button', { name: 'Final Quotation Summary' }).click();
+    await expect(page.getByRole('tabpanel', { name: 'Final Quotation Summary' }).getByText('22.345678%')).toBeVisible();
+    expect(requests.analysis.at(-1)?.quotation.amortizationType).toBe('PD');
+  });
+
+  test('requests fresh review after a final analysis conflict', async ({ page }, testInfo) => {
+    const requests = await mockBackend(page);
+    requests.analysisStatus = 409;
+    const calendar = await openCalendar(page);
+    await calendar.getByRole('button', { name: 'Final Quotation Summary' }).click();
+    const summary = page.getByRole('tabpanel', { name: 'Final Quotation Summary' });
+    await expect(summary.getByRole('alert')).toContainText('The policy or preview evidence changed');
+    await expect(summary.getByText('22.345678%')).toHaveCount(0);
+    await captureStage(page, summary.getByRole('alert'), testInfo.outputPath('10-summary-conflict.png'));
+    await summary.getByRole('button', { name: 'Recalculate' }).click();
+    await expect(
+      page.getByRole('tabpanel', { name: 'Credit Details' }).getByRole('button', { name: 'Next', exact: true })
+    ).toBeEnabled();
+    expect(requests.analysis).toHaveLength(1);
+    expect(requests.nativeWrites).toEqual([]);
+  });
+
+  test('blocks a mismatched cost and schedule from reaching final review', async ({ page }, testInfo) => {
+    const requests = await mockBackend(page);
+    requests.mismatchedCalendar = true;
+    const calendar = await openCalendar(page);
+    await expect(calendar.getByRole('alert')).toContainText('The schedule and cost preview disagree');
+    await expect(calendar.getByRole('table')).toHaveCount(0);
+    await expect(calendar.getByRole('button', { name: 'Final Quotation Summary' })).toBeDisabled();
+    await captureStage(page, calendar.getByRole('alert'), testInfo.outputPath('11-calendar-mismatch.png'));
+    expect(requests.analysis).toEqual([]);
+  });
+
+  test('handles denied financial analysis and an undeployed readiness resource', async ({ page }, testInfo) => {
+    const requests = await mockBackend(page);
+    requests.analysisStatus = 403;
+    requests.readinessStatus = 404;
+    const calendar = await openCalendar(page);
+    await calendar.getByRole('button', { name: 'Final Quotation Summary' }).click();
+    const summary = page.getByRole('tabpanel', { name: 'Final Quotation Summary' });
+    await expect(summary.getByText('Permission is required to read or calculate this quotation.')).toBeVisible();
+    await summary.getByRole('combobox', { name: 'Credit line' }).click();
+    await page.getByRole('option', { name: /Auto/ }).click();
+    await summary.getByRole('button', { name: 'Check origination readiness' }).click();
+    await expect(summary.getByText('The credit quotation data could not be loaded. Try again.')).toBeVisible();
+    await expect(summary.getByRole('textbox', { name: 'Approved appraisal reference' })).toHaveCount(0);
+    await expect(summary.getByRole('button', { name: 'Submit', exact: true })).toHaveCount(0);
+    await captureStage(
+      page,
+      summary.getByRole('heading', { name: 'Collateral and eligibility' }),
+      testInfo.outputPath('12-readiness-unavailable.png')
+    );
   });
 });
