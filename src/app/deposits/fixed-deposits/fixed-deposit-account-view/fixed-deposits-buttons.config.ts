@@ -10,11 +10,13 @@
 export class FixedDepositsButtonsConfiguration {
   optionArray: {
     name: string;
+    taskPermissionName: string;
   }[];
 
   buttonsArray: {
     name: string;
     icon: string;
+    taskPermissionName: string;
   }[];
 
   constructor(status: string) {
@@ -36,11 +38,13 @@ export class FixedDepositsButtonsConfiguration {
         this.buttonsArray = [
           {
             name: 'Premature Close',
-            icon: 'fa fa-arrow-left'
+            icon: 'fa fa-arrow-left',
+            taskPermissionName: 'PREMATURECLOSE_FIXEDDEPOSITACCOUNT'
           },
           {
             name: 'Calculate Interest',
-            icon: 'fa fa-table'
+            icon: 'fa fa-table',
+            taskPermissionName: 'CALCULATEINTEREST_FIXEDDEPOSITACCOUNT'
           }
         ];
         break;
@@ -48,11 +52,13 @@ export class FixedDepositsButtonsConfiguration {
         this.buttonsArray = [
           {
             name: 'Close',
-            icon: 'fa fa-arrow-right'
+            icon: 'fa fa-arrow-right',
+            taskPermissionName: 'CLOSE_FIXEDDEPOSITACCOUNT'
           },
           {
             name: 'Calculate Interest',
-            icon: 'fa fa-table'
+            icon: 'fa fa-table',
+            taskPermissionName: 'CALCULATEINTEREST_FIXEDDEPOSITACCOUNT'
           }
         ];
         break;
@@ -60,11 +66,13 @@ export class FixedDepositsButtonsConfiguration {
         this.buttonsArray = [
           {
             name: 'Modify Application',
-            icon: 'fa fa-pencil '
+            icon: 'fa fa-pencil ',
+            taskPermissionName: 'UPDATE_FIXEDDEPOSITACCOUNT'
           },
           {
             name: 'Approve',
-            icon: 'fa fa-check'
+            icon: 'fa fa-check',
+            taskPermissionName: 'APPROVE_FIXEDDEPOSITACCOUNT'
           }
         ];
         break;
@@ -72,11 +80,13 @@ export class FixedDepositsButtonsConfiguration {
         this.buttonsArray = [
           {
             name: 'Undo Approval',
-            icon: 'fa fa-undo'
+            icon: 'fa fa-undo',
+            taskPermissionName: 'APPROVALUNDO_FIXEDDEPOSITACCOUNT'
           },
           {
             name: 'Activate',
-            icon: 'fa fa-check'
+            icon: 'fa fa-check',
+            taskPermissionName: 'ACTIVATE_FIXEDDEPOSITACCOUNT'
           }
         ];
         break;
@@ -91,26 +101,32 @@ export class FixedDepositsButtonsConfiguration {
       case 'Matured':
         this.optionArray = [
           {
-            name: 'Post Interest'
+            name: 'Post Interest',
+            taskPermissionName: 'POSTINTEREST_FIXEDDEPOSITACCOUNT'
           },
           {
-            name: 'Add Charge'
+            name: 'Add Charge',
+            taskPermissionName: 'CREATE_SAVINGSACCOUNTCHARGE'
           }
         ];
         break;
       case 'Submitted and pending approval':
         this.optionArray = [
           {
-            name: 'Reject'
+            name: 'Reject',
+            taskPermissionName: 'REJECT_FIXEDDEPOSITACCOUNT'
           },
           {
-            name: 'Withdrawn by Client'
+            name: 'Withdrawn by Client',
+            taskPermissionName: 'WITHDRAW_FIXEDDEPOSITACCOUNT'
           },
           {
-            name: 'Add Charge'
+            name: 'Add Charge',
+            taskPermissionName: 'CREATE_SAVINGSACCOUNTCHARGE'
           },
           {
-            name: 'Delete'
+            name: 'Delete',
+            taskPermissionName: 'DELETE_FIXEDDEPOSITACCOUNT'
           }
         ];
         break;
@@ -120,7 +136,7 @@ export class FixedDepositsButtonsConfiguration {
     }
   }
 
-  addOption(option: { name: string }) {
+  addOption(option: { name: string; taskPermissionName: string }) {
     this.optionArray.push(option);
   }
 }
