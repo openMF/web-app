@@ -107,7 +107,9 @@
         }
 
         @if (buttonConfig.options.length) {
-          <button mat-menu-item [matMenuTriggerFor]="More">{{ 'labels.menus.More' | translate }}</button>
+          <button mat-menu-item *mifosxHasPermission="buttonConfig.optionPermissions" [matMenuTriggerFor]="More">
+            {{ 'labels.menus.More' | translate }}
+          </button>
           <mat-menu #More="matMenu">
             @for (option of buttonConfig.options; track option) {
               <span>

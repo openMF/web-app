@@ -19,6 +19,13 @@ export class SharesButtonsConfiguration {
     taskPermissionName: string;
   }[];
 
+  /**
+   * Permissions of the options, so the More menu can be hidden when the user has none of them.
+   * It is a stored array and not a getter, because a new array on every check would make the
+   * directive rebuild the menu entry.
+   */
+  optionPermissions: string[] = [];
+
   constructor(status: string) {
     this.setOptions(status);
     this.setButtons(status);
@@ -113,10 +120,15 @@ export class SharesButtonsConfiguration {
       default:
         this.optionArray = [];
     }
+    this.optionPermissions = this.optionArray.map((option) => option.taskPermissionName);
   }
 
   addOption(option: { name: string; taskPermissionName: string }) {
     this.optionArray.push(option);
+    this.optionPermissions = [
+      ...this.optionPermissions,
+      option.taskPermissionName
+    ];
   }
 
   removeButton(name: string) {

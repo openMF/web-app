@@ -72,4 +72,26 @@ describe('FixedDepositsButtonsConfiguration', () => {
     // the page saves the charge through the savings charges endpoint
     expect(addCharge?.taskPermissionName).toBe('CREATE_SAVINGSACCOUNTCHARGE');
   });
+
+  it('lists the permission of every option, so the More menu can be checked against them', () => {
+    const config = new FixedDepositsButtonsConfiguration('Active');
+
+    expect(config.optionPermissions).toEqual([
+      'POSTINTEREST_FIXEDDEPOSITACCOUNT',
+      'CREATE_SAVINGSACCOUNTCHARGE'
+    ]);
+  });
+
+  it('keeps the same permissions array between reads, and replaces it when an option is added', () => {
+    const config = new FixedDepositsButtonsConfiguration('Active');
+    const before = config.optionPermissions;
+
+    // a new array on every read would make the directive rebuild the More entry
+    expect(config.optionPermissions).toBe(before);
+
+    config.addOption({ name: 'Enable Withhold Tax', taskPermissionName: 'UPDATEWITHHOLDTAX_SAVINGSACCOUNT' });
+
+    expect(config.optionPermissions).not.toBe(before);
+    expect(config.optionPermissions).toContain('UPDATEWITHHOLDTAX_SAVINGSACCOUNT');
+  });
 });
