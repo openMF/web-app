@@ -49,7 +49,7 @@ const mifosRoutes: Routes = [
   {
     path: 'self-service',
     component: SelfServiceUsersComponent,
-    data: { title: 'Self-Service Users', breadcrumb: 'Self-Service Users' }
+    data: { title: 'Self Service Users', breadcrumb: 'Self Service Users' }
   },
   {
     path: 'create',
@@ -91,7 +91,7 @@ const zitadelRoutes: Routes = [
   {
     path: 'self-service',
     component: SelfServiceUsersComponent,
-    data: { title: 'Self-Service Users', breadcrumb: 'Self-Service Users' }
+    data: { title: 'Self Service Users', breadcrumb: 'Self Service Users' }
   },
   {
     path: 'create',
