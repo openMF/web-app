@@ -19,3 +19,14 @@ export function readEnvFlag(value: unknown, defaultValue: boolean): boolean {
   if (text === 'false') return false;
   return defaultValue;
 }
+
+/**
+ * Reads a whole number greater than zero from `window.env`.
+ * An empty, missing, zero, negative, fractional or non-numeric value gives the default value.
+ */
+export function readEnvPositiveInteger(value: unknown, defaultValue: number): number {
+  const text = String(value ?? '').trim();
+  if (!/^\d+$/.test(text)) return defaultValue;
+  const parsed = Number(text);
+  return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : defaultValue;
+}

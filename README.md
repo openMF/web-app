@@ -362,7 +362,8 @@ Available languages:
 | MIFOS_DEFAULT_CHAR_DELIMITER      | Character delimiter for CSV exports                                                               | ,             |
 | MIFOS_WAIT_TIME_FOR_NOTIFICATIONS | Wait time in seconds for reading notifications                                                    | 60            |
 | MIFOS_WAIT_TIME_FOR_CATCHUP       | Wait time in seconds for reading COB Catch-Up status                                              | 30            |
-| MIFOS_HTTP_CACHE_ENABLED          | whether to use HTTP Get calls with cache                                                          | false         |
+| MIFOS_HTTP_CACHE_ENABLED          | Cache GET responses. Cleared on login, logout and after any save                                  | false         |
+| MIFOS_HTTP_CACHE_TTL_SECONDS      | Seconds a cached GET response stays fresh when the HTTP cache is enabled                          | 300           |
 
 #### Password Policy Settings
 

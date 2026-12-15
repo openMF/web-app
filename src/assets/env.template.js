@@ -105,6 +105,8 @@
 
   // Enable or Disable HTTP Cache
   window['env']['httpCacheEnabled'] = '$MIFOS_HTTP_CACHE_ENABLED';
+  // Seconds a cached GET response stays fresh (default 300)
+  window['env']['httpCacheTtlSeconds'] = '$MIFOS_HTTP_CACHE_TTL_SECONDS';
 
   // Hide client data (mask names)
   window['env']['complianceHideClientData'] = '$MIFOS_COMPLIANCE_HIDE_CLIENT_DATA';

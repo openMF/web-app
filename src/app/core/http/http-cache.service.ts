@@ -15,6 +15,7 @@ import { each } from 'lodash';
 
 /** Custom Services */
 import { Logger } from '../logger/logger.service';
+import { currentSessionEpoch } from '../authentication/session-epoch';
 
 /** Initialize Logger */
 const log = new Logger('HttpCacheService');
@@ -36,8 +37,24 @@ export class HttpCacheService {
   private cachedData: { [key: string]: HttpCacheEntry } = {};
   private storage: Storage | null = null;
 
+  /** Session generation the cached entries belong to. */
+  private sessionEpoch = currentSessionEpoch();
+
+  /** Advances each time the whole cache is emptied, e.g. after a write or a session change. */
+  private generation = 0;
+
   constructor() {
     this.loadCacheData();
+  }
+
+  /**
+   * Returns the current cache generation. A response read while the generation was
+   * different may be older than the last write and must not be stored.
+   * @return {number} The cache generation.
+   */
+  currentGeneration(): number {
+    this.dropEntriesOfEndedSession();
+    return this.generation;
   }
 
   /**
@@ -47,6 +64,7 @@ export class HttpCacheService {
    * @param {Date=} lastUpdated The cache last update, current date is used if not specified.
    */
   setCacheData(url: string, data: HttpResponse<any>, lastUpdated?: Date) {
+    this.dropEntriesOfEndedSession();
     this.cachedData[url] = {
       lastUpdated: lastUpdated || new Date(),
       data: data
@@ -58,17 +76,25 @@ export class HttpCacheService {
   /**
    * Gets the cached data for the specified request.
    * @param {!string} url The request URL.
+   * @param {number=} maxAgeMs If given, an entry older than this many milliseconds is dropped and not returned.
    * @return {?ResponseOptions} The cached data or null if no cached data exists for this request.
    */
-  getCacheData(url: string): HttpResponse<any> | null {
+  getCacheData(url: string, maxAgeMs?: number): HttpResponse<any> | null {
+    this.dropEntriesOfEndedSession();
     const cacheEntry = this.cachedData[url];
 
-    if (cacheEntry) {
-      log.debug(`Cache hit for key: "${url}"`);
-      return cacheEntry.data;
+    if (!cacheEntry) {
+      return null;
     }
 
-    return null;
+    if (maxAgeMs !== undefined && Date.now() - new Date(cacheEntry.lastUpdated).getTime() > maxAgeMs) {
+      log.debug(`Cache expired for key: "${url}"`);
+      this.clearCache(url);
+      return null;
+    }
+
+    log.debug(`Cache hit for key: "${url}"`);
+    return cacheEntry.data;
   }
 
   /**
@@ -77,7 +103,22 @@ export class HttpCacheService {
    * @return {?HttpCacheEntry} The cache entry or null if no cache entry exists for this request.
    */
   getHttpCacheEntry(url: string): HttpCacheEntry | null {
+    this.dropEntriesOfEndedSession();
     return this.cachedData[url] || null;
+  }
+
+  /**
+   * Empties the cache when a session has started or ended since the entries were stored
+   * (a login, logout, sign-in in another tab or a session the server rejected), so one
+   * user's responses are never served to the next user of the same browser tab.
+   */
+  private dropEntriesOfEndedSession(): void {
+    const epoch = currentSessionEpoch();
+    if (epoch !== this.sessionEpoch) {
+      this.sessionEpoch = epoch;
+      this.cleanCache();
+      log.debug('Cache cleared because the session changed');
+    }
   }
 
   /**
@@ -106,6 +147,7 @@ export class HttpCacheService {
       this.saveCacheData();
     } else {
       this.cachedData = {};
+      this.generation++;
       if (this.storage) {
         if (typeof this.storage.removeItem === 'function') {
           this.storage.removeItem(this.cachePersistenceStorageKey);

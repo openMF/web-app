@@ -8,6 +8,7 @@
 
 import { HttpHeaders, HttpResponse } from '@angular/common/http';
 import { HttpCacheService } from './http-cache.service';
+import { nextSessionEpoch } from '../authentication/session-epoch';
 
 describe('HttpCacheService', () => {
   let service: HttpCacheService;
@@ -219,5 +220,44 @@ describe('HttpCacheService', () => {
     const response = new HttpResponse({ body: 'test' });
     expect(() => service.setCacheData('/api/v1/quota', response)).not.toThrow();
     expect(service.getCacheData('/api/v1/quota')).toBe(response);
+  });
+
+  it('drops every entry once a session starts or ends', () => {
+    service.setCacheData('/api/v1/clients/1', new HttpResponse({ body: { user: 'previous' } }));
+
+    nextSessionEpoch();
+
+    expect(service.getCacheData('/api/v1/clients/1')).toBeNull();
+    expect(service.getHttpCacheEntry('/api/v1/clients/1')).toBeNull();
+  });
+
+  it('keeps entries stored in the current session', () => {
+    nextSessionEpoch();
+    const response = new HttpResponse({ body: { user: 'current' } });
+    service.setCacheData('/api/v1/clients/1', response);
+
+    expect(service.getCacheData('/api/v1/clients/1')).toBe(response);
+  });
+
+  it('drops an entry older than the given maximum age', () => {
+    const url = '/api/v1/offices';
+    service.setCacheData(url, new HttpResponse({ body: [] }), new Date(Date.now() - 10_000));
+
+    expect(service.getCacheData(url, 60_000)).not.toBeNull();
+    expect(service.getCacheData(url, 5_000)).toBeNull();
+    expect(service.getHttpCacheEntry(url)).toBeNull();
+  });
+
+  it('advances the generation each time the whole cache is emptied', () => {
+    const start = service.currentGeneration();
+
+    service.cleanCache(new Date());
+    expect(service.currentGeneration()).toBe(start);
+
+    service.cleanCache();
+    expect(service.currentGeneration()).toBe(start + 1);
+
+    nextSessionEpoch();
+    expect(service.currentGeneration()).toBe(start + 2);
   });
 });
