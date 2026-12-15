@@ -380,12 +380,18 @@ export class GeneralTabComponent implements OnDestroy {
       }
       return false;
     }).length;
-    // Loan Amount: most recent loan by submittedOnDate
-    if (allLoans.length > 0) {
-      const sortedLoans = [...allLoans].sort(
-        (a, b) => new Date(b.submittedOnDate).getTime() - new Date(a.submittedOnDate).getTime()
-      );
-      this.performanceHistory.lastLoanAmount = sortedLoans[0].principal || 0;
+    // Loan Amount: most recently submitted loan. The accounts API sends the amount as
+    // originalLoan and the date as timeline.submittedOnDate ([year, month, day]).
+    // originalLoan is the disbursed principal and is left out until the loan is disbursed,
+    // so loans without it are skipped.
+    const loansWithAmount = allLoans.filter((loan: any) => loan.originalLoan != null);
+    if (loansWithAmount.length > 0) {
+      const submitted = (loan: any) => {
+        const date = loan.timeline?.submittedOnDate;
+        return Array.isArray(date) ? new Date(date[0], date[1] - 1, date[2]).getTime() : 0;
+      };
+      const sortedLoans = [...loansWithAmount].sort((a, b) => submitted(b) - submitted(a) || b.id - a.id);
+      this.performanceHistory.lastLoanAmount = Number(sortedLoans[0].originalLoan);
     } else {
       this.performanceHistory.lastLoanAmount = 0;
     }
