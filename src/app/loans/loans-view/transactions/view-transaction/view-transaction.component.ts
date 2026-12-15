@@ -58,6 +58,7 @@ import {
   canAdjustWorkingCapitalTransaction,
   canAdjustWorkingCapitalTransactionByDelta,
   canReverseLoanTransaction,
+  isAccountTransferTransaction,
   loanAllowsReversal,
   WORKING_CAPITAL_ADJUST_BY_DELTA_PERMISSION
 } from '../../loan-transaction-adjust.helper';
@@ -74,7 +75,6 @@ const DEFAULT_UNDO_PERMISSION = 'ADJUST_LOAN';
 
 /**
  * View Transaction Component.
- * TODO: Add support for account transfers.
  */
 @Component({
   selector: 'mifosx-view-transaction',
@@ -153,6 +153,12 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
   /** What is left of the discount pool; an exhausted one leaves nothing to adjust. */
   private remainingDiscount = 0;
   existTransactionRelations = false;
+  /**
+   * True when the transaction is one side of an account transfer. The backend
+   * rejects adjusting, undoing or charging it back on its own, so the page links
+   * to the transfer, where the whole transfer is undone, instead.
+   */
+  isAccountTransfer = false;
   loanScheduleType: { code?: string } | null = null;
 
   paymentTypeOptions: {}[] = [];
@@ -193,6 +199,7 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
       // between :id values reuses this OnPush component, so stale RELATED rows otherwise linger.
       this.transactionRelations.data = [];
       this.existTransactionRelations = false;
+      this.isAccountTransfer = false;
       this.isFullRelated = false;
       this.amountRelationsAllowed = 0;
       if (this.loanProductService.isWorkingCapital) {
@@ -262,6 +269,13 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
         this.allowEdition = false;
       }
       if (this.isWorkingCapital) {
+        this.allowChargeback = false;
+      }
+      this.isAccountTransfer = isAccountTransferTransaction(this.transactionData);
+      if (this.isAccountTransfer) {
+        this.allowEdition = false;
+        this.allowAdjustByDelta = false;
+        this.allowUndo = false;
         this.allowChargeback = false;
       }
       this.refreshDiscountFeeAdjustment();

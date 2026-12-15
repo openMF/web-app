@@ -13,7 +13,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
 import { TranslateService } from '@ngx-translate/core';
-import { of, Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
+import { AccountTransfersService } from 'app/account-transfers/account-transfers.service';
 import { AlertService } from 'app/core/alert/alert.service';
 import { Dates } from 'app/core/utils/dates';
 import { LoansService } from 'app/loans/loans.service';
@@ -24,6 +25,7 @@ import { TransactionsTabComponent } from './transactions-tab.component';
 
 describe('TransactionsTabComponent', () => {
   let loansServiceStub: any;
+  let accountTransfersServiceStub: any;
   let dialogStub: any;
   let routerStub: any;
   let dialogResult: any;
@@ -85,6 +87,7 @@ describe('TransactionsTabComponent', () => {
         },
         { provide: Router, useValue: routerStub },
         { provide: LoansService, useValue: loansServiceStub },
+        { provide: AccountTransfersService, useValue: accountTransfersServiceStub },
         { provide: MatDialog, useValue: dialogStub },
         { provide: TranslateService, useValue: { instant: (key: string) => key } },
         { provide: AlertService, useValue: { alert: jest.fn() } },
@@ -115,6 +118,7 @@ describe('TransactionsTabComponent', () => {
     loansServiceStub = {
       executeLoansAccountTransactionsCommand: jest.fn().mockReturnValue(of({ resourceId: 77 }))
     };
+    accountTransfersServiceStub = { undoAccountTransfer: jest.fn().mockReturnValue(of({ resourceId: 9 })) };
     dialogStub = { open: jest.fn().mockReturnValue({ afterClosed: () => of(dialogResult) }) };
     routerStub = {
       url: '/clients/1/loans-accounts/1/transactions',
@@ -631,6 +635,114 @@ describe('TransactionsTabComponent', () => {
         ],
         expect.objectContaining({ queryParams: { productType: 'workingCapital' } })
       );
+    });
+  });
+
+  describe('account transfer transactions', () => {
+    const transfer = { id: 9, reversed: false };
+    const clickEvent = () => ({ stopPropagation: jest.fn() }) as unknown as MouseEvent;
+
+    it('offers neither undo nor adjust on one side of a transfer, which the backend rejects', () => {
+      const component = createComponent();
+      const row = transaction(2, { transfer });
+
+      expect(component.isAccountTransfer(row)).toBe(true);
+      expect(component.allowUndoTransaction(row)).toBe(false);
+      expect(component.allowAdjustTransaction(row)).toBe(false);
+    });
+
+    it('keeps undo and adjust on a repayment without a transfer', () => {
+      const component = createComponent();
+      const row = transaction(2, { transfer: null });
+
+      expect(component.isAccountTransfer(row)).toBe(false);
+      expect(component.allowUndoTransaction(row)).toBe(true);
+      expect(component.allowAdjustTransaction(row)).toBe(true);
+      expect(component.allowUndoAccountTransfer(row)).toBe(false);
+    });
+
+    it('offers no adjustment by difference on a Working Capital transfer', () => {
+      const component = createComponent(true);
+      const row = transaction(2, { reversed: false, transfer });
+
+      expect(component.allowAdjustTransaction(row)).toBe(false);
+      expect(component.allowAdjustByDeltaTransaction(row)).toBe(false);
+    });
+
+    it('offers Undo Account Transfer only while the transfer is in effect', () => {
+      const component = createComponent();
+
+      expect(component.allowUndoAccountTransfer(transaction(2, { transfer }))).toBe(true);
+      expect(component.allowUndoAccountTransfer(transaction(2, { transfer: { id: 9, reversed: true } }))).toBe(false);
+      expect(component.allowUndoAccountTransfer(transaction(2, { transfer, manuallyReversed: true }))).toBe(false);
+    });
+
+    it('offers no Undo Account Transfer on a disbursement to savings, which the backend cannot undo', () => {
+      const component = createComponent();
+      const disbursement = transaction(1, {
+        type: { id: 1, code: 'loanTransactionType.disbursement', value: 'Disbursement', disbursement: true },
+        transfer
+      });
+
+      expect(component.isAccountTransfer(disbursement)).toBe(true);
+      expect(component.allowUndoAccountTransfer(disbursement)).toBe(false);
+    });
+
+    it('opens the account transfer when a transfer row is clicked', () => {
+      const component = createComponent();
+
+      component.openTransaction(transaction(2, { transfer }));
+
+      expect(routerStub.navigate).toHaveBeenCalledWith(
+        [
+          '../transfer-funds',
+          'account-transfers',
+          9
+        ],
+        expect.objectContaining({ relativeTo: expect.anything() })
+      );
+    });
+
+    it('opens the transaction itself when a row without a transfer is clicked', () => {
+      const component = createComponent();
+
+      component.openTransaction(transaction(2));
+
+      expect(routerStub.navigate).toHaveBeenCalledWith(
+        [77],
+        expect.objectContaining({ relativeTo: expect.anything() })
+      );
+    });
+
+    it('undoes the whole transfer once confirmed and reloads the loan', () => {
+      dialogResult = { confirm: true };
+      const component = createComponent();
+      const event = clickEvent();
+
+      component.undoAccountTransfer(transaction(2, { transfer }), event);
+
+      expect(event.stopPropagation).toHaveBeenCalled();
+      expect(accountTransfersServiceStub.undoAccountTransfer).toHaveBeenCalledWith(9);
+      expect(loansServiceStub.executeLoansAccountTransactionsCommand).not.toHaveBeenCalled();
+      expect(routerStub.navigateByUrl).toHaveBeenCalled();
+    });
+
+    it('does nothing when the confirmation is dismissed', () => {
+      dialogResult = undefined;
+      const component = createComponent();
+
+      component.undoAccountTransfer(transaction(2, { transfer }), clickEvent());
+
+      expect(accountTransfersServiceStub.undoAccountTransfer).not.toHaveBeenCalled();
+    });
+
+    it('stays on the loan when undoing the transfer fails', () => {
+      dialogResult = { confirm: true };
+      accountTransfersServiceStub.undoAccountTransfer.mockReturnValue(throwError(() => new Error('API error')));
+      const component = createComponent();
+
+      expect(() => component.undoAccountTransfer(transaction(2, { transfer }), clickEvent())).not.toThrow();
+      expect(routerStub.navigateByUrl).not.toHaveBeenCalled();
     });
   });
 });
