@@ -135,7 +135,7 @@
             <mat-label>{{ 'labels.inputs.Validity To' | translate }}</mat-label>
             <input
               matInput
-              [min]="minDate"
+              [min]="editStandingInstructionsForm.controls.validFrom.value || minDate"
               [max]="maxDate"
               [matDatepicker]="validTillDatePicker"
               required
@@ -147,6 +147,12 @@
               <mat-error>
                 {{ 'labels.inputs.Valid Till Date' | translate }} {{ 'labels.commons.is' | translate }}
                 <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+            @if (editStandingInstructionsForm.controls.validTill.hasError('beforeStartDate')) {
+              <mat-error>
+                {{ 'labels.inputs.Validity To' | translate }}
+                {{ 'labels.commons.must be after or equal to start date' | translate }}
               </mat-error>
             }
           </mat-form-field>

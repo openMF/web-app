@@ -17,6 +17,7 @@ import { AccountTransfersService } from '../account-transfers.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { notBeforeDateValidator } from 'app/shared/validators/not-before-date.validator';
 
 /**
  * Create Standing Instructions
@@ -200,7 +201,10 @@ export class CreateStandingInstructionsComponent implements OnInit {
       ],
       validTill: [
         '',
-        Validators.required
+        [
+          Validators.required,
+          notBeforeDateValidator(() => this.createStandingInstructionsForm?.get('validFrom').value)
+        ]
       ],
       recurrenceType: [
         '',
@@ -245,6 +249,11 @@ export class CreateStandingInstructionsComponent implements OnInit {
    * Changes the value on change of destination value
    */
   buildDependencies() {
+    // The end date is checked against the start date, so check it again when the start date changes.
+    this.createStandingInstructionsForm
+      .get('validFrom')
+      .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.createStandingInstructionsForm.get('validTill').updateValueAndValidity());
     this.createStandingInstructionsForm
       .get('destination')
       .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
