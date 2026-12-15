@@ -60,6 +60,19 @@ export class FixedDepositsService {
   }
 
   /**
+   * Returns the transaction together with the template the edit form needs.
+   * @param {string} accountId Fixed Deposits Account Id
+   * @param {string} transactionId Transaction Id
+   * @returns {Observable<any>}
+   */
+  getFixedDepositsAccountTransactionTemplateById(accountId: string, transactionId: string): Observable<any> {
+    const httpParams = new HttpParams().set('template', 'true');
+    return this.http.get(`/fixeddepositaccounts/${accountId}/transactions/${transactionId}`, {
+      params: httpParams
+    });
+  }
+
+  /**
    * @param {string} accountId Fixed Deposits Account Id
    * @param {string} command Command
    * @param {any} data Data
