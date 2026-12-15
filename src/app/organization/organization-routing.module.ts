@@ -39,6 +39,7 @@ import { ViewAdhocQueryComponent } from './adhoc-query/view-adhoc-query/view-adh
 import { TellersComponent } from './tellers/tellers.component';
 import { ViewTellerComponent } from './tellers/view-teller/view-teller.component';
 import { SavingsAccountOpeningComponent } from './base-teller/savings-account-opening/savings-account-opening.component';
+import { multiDepositGuard } from './base-teller/savings-account-deposit/multi-deposit.guard';
 import { SavingsAccountDepositComponent } from './base-teller/savings-account-deposit/savings-account-deposit.component';
 import { ReturnedCheckPaymentComponent } from './base-teller/returned-check-payment/returned-check-payment.component';
 import { returnedCheckPaymentGuard } from './base-teller/returned-check-payment/returned-check-payment.guard';
@@ -580,6 +581,12 @@ const routes: Routes = [
             title: 'labels.heading.Savings Account Opening',
             breadcrumb: 'labels.heading.Savings Account Opening'
           }
+        },
+        {
+          path: 'base-teller/deposits',
+          component: SavingsAccountDepositComponent,
+          canActivate: [multiDepositGuard],
+          data: { title: 'multiDeposit.title', breadcrumb: 'multiDeposit.title', multiDeposit: true }
         },
         {
           path: 'base-teller/savings-account-deposits',

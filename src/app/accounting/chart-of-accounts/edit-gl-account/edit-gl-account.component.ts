@@ -85,24 +85,24 @@ export class EditGlAccountComponent implements OnInit {
         Validators.required
       ],
       name: [
-        this.glAccount.name,
+        this.glAccount?.name ?? '',
         Validators.required
       ],
       usage: [
-        this.glAccount.usage.id,
+        this.glAccount?.usage?.id ?? '',
         Validators.required
       ],
       glCode: [
-        this.glAccount.glCode,
+        this.glAccount?.glCode ?? '',
         Validators.required
       ],
-      parentId: [this.glAccount.parentId],
-      tagId: [this.glAccount.tagId.id],
+      parentId: [this.glAccount?.parentId],
+      tagId: [this.glAccount?.tagId?.id],
       manualEntriesAllowed: [
-        this.glAccount.manualEntriesAllowed,
+        this.glAccount?.manualEntriesAllowed ?? false,
         Validators.required
       ],
-      description: [this.glAccount.description]
+      description: [this.glAccount?.description ?? '']
     });
   }
 
@@ -110,34 +110,34 @@ export class EditGlAccountComponent implements OnInit {
    * Sets gl account form for selected account type.
    */
   setGLAccountForm() {
-    this.accountTypeData = this.glAccount.accountTypeOptions;
-    this.accountUsageData = this.glAccount.usageOptions;
+    this.accountTypeData = this.glAccount?.accountTypeOptions ?? [];
+    this.accountUsageData = this.glAccount?.usageOptions ?? [];
     this.glAccountForm.get('type').valueChanges.subscribe((accountTypeId) => {
       switch (accountTypeId) {
         case 1:
-          this.parentData = this.glAccount.assetHeaderAccountOptions;
-          this.tagData = this.glAccount.allowedAssetsTagOptions;
+          this.parentData = this.glAccount?.assetHeaderAccountOptions ?? [];
+          this.tagData = this.glAccount?.allowedAssetsTagOptions ?? [];
           break;
         case 2:
-          this.parentData = this.glAccount.liabilityHeaderAccountOptions;
-          this.tagData = this.glAccount.allowedLiabilitiesTagOptions;
+          this.parentData = this.glAccount?.liabilityHeaderAccountOptions ?? [];
+          this.tagData = this.glAccount?.allowedLiabilitiesTagOptions ?? [];
           break;
         case 3:
-          this.parentData = this.glAccount.equityHeaderAccountOptions;
-          this.tagData = this.glAccount.allowedEquityTagOptions;
+          this.parentData = this.glAccount?.equityHeaderAccountOptions ?? [];
+          this.tagData = this.glAccount?.allowedEquityTagOptions ?? [];
           break;
         case 4:
-          this.parentData = this.glAccount.incomeHeaderAccountOptions;
-          this.tagData = this.glAccount.allowedIncomeTagOptions;
+          this.parentData = this.glAccount?.incomeHeaderAccountOptions ?? [];
+          this.tagData = this.glAccount?.allowedIncomeTagOptions ?? [];
           break;
         case 5:
-          this.parentData = this.glAccount.expenseHeaderAccountOptions;
-          this.tagData = this.glAccount.allowedExpensesTagOptions;
+          this.parentData = this.glAccount?.expenseHeaderAccountOptions ?? [];
+          this.tagData = this.glAccount?.allowedExpensesTagOptions ?? [];
           break;
       }
     });
 
-    this.glAccountForm.get('type').setValue(this.glAccount.type.id);
+    this.glAccountForm.get('type').setValue(this.glAccount?.type?.id ?? '');
   }
 
   /**

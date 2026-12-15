@@ -69,7 +69,8 @@
     "detailsUnavailable": "Detalles de la cuenta no disponibles.",
     "historyUnavailable": "Últimos movimientos no disponibles.",
     "safetyNotice": "Confirma la identidad del cliente y el número de la cuenta de destino antes de continuar.",
-    "customerUnavailable": "No se pudo confirmar el cliente y la titularidad de la cuenta. Selecciona de nuevo al cliente."
+    "customerUnavailable": "No se pudo confirmar el cliente y la titularidad de la cuenta. Selecciona de nuevo al cliente.",
+    "searchRequired": "La búsqueda es obligatoria."
   },
   "checkerInbox": {
     "status": {
@@ -3854,6 +3855,7 @@
       "Is Dependent": "¿Es dependiente",
       "Is Dependent?": "¿Es dependiente?",
       "Differential rate needs a base lending rate": "Una tasa diferencial requiere una tasa base de préstamo activa, y una tasa base de préstamo no puede ser diferencial",
+      "Only one base lending rate is allowed": "Ya existe otra tasa base de préstamo activa. Solo se permite una",
       "Is Differential": "¿Es diferencial",
       "Is Equal Amortization": "¿Amortizaciones iguales?",
       "Is Floating Rate": "¿Es tasa variable",
@@ -6984,7 +6986,8 @@
         "RECURRINGDEPOSITPRODUCT": "Producto de depósito recurrente",
         "RECURRINGDEPOSITACCOUNT": "Cuenta de depósito recurrente",
         "ACCOUNTTRANSFER": "Transferencia de cuenta",
-        "SSBENEFICIARYTPT": "Beneficiarios TPT Autoservicio"
+        "SSBENEFICIARYTPT": "Beneficiarios TPT Autoservicio",
+        "copilot_conversation": "Conversación con Copilot"
       },
       "fields": {
         "name": "Nombre",
@@ -7004,7 +7007,15 @@
         "submittedOnDate": "Fecha de solicitud",
         "numberOfRepayments": "Número de reembolsos",
         "repaymentEvery": "Intervalo de pago",
-        "interestRatePerPeriod": "Tasa de interés"
+        "interestRatePerPeriod": "Tasa de interés",
+        "conversation_id": "Conversación",
+        "user_id": "ID de usuario",
+        "prompt": "Pregunta",
+        "reasoning": "Razonamiento",
+        "response": "Respuesta",
+        "model": "Modelo",
+        "provider": "Proveedor",
+        "client_id": "ID del cliente"
       },
       "statuses": {
         "Processed": "Procesado",
@@ -11824,6 +11835,10 @@
       "CASHIER_TRANSACTION": "Transacción de caja"
     },
     "operations": {
+      "multiDeposit": {
+        "description": "Usa el efectivo contado para uno o más depósitos y concilia el cambio.",
+        "terms": "entradas, depósitos, multidepósito, efectivo, caja, cambio"
+      },
       "cashOperationHistory": {
         "title": "Historial de operaciones de efectivo",
         "description": "Depósitos bancarios y en tránsito registrados",
@@ -12662,5 +12677,248 @@
       "ADJUSTMENT": "Ajuste",
       "RETAINED_FINANCED_CHARGE": "Cargo financiado retenido"
     }
+  },
+  "multiDeposit": {
+    "projectedRemaining": "Saldo remanente previsto",
+    "ineligible": "No admite depósitos",
+    "title": "Depósitos en efectivo",
+    "refresh": "Actualizar sesión",
+    "loading": "Cargando sesión…",
+    "unavailable": "El servicio de sesiones de depósito en efectivo no está disponible.",
+    "refreshRequired": "Actualiza la sesión para verificar su estado antes de continuar.",
+    "storageBlocked": "Este navegador no puede guardar la referencia para recuperarla. Los envíos de la sesión están bloqueados.",
+    "nativeBlocked": "La contabilización en efectivo está bloqueada porque los depósitos de ahorro requieren aprobación de un supervisor.",
+    "recoveryHint": "Actualiza la sesión para verificar el resultado. Si es necesario, reanuda la solicitud original con la misma referencia.",
+    "resumeRequest": "Reanudar solicitud original",
+    "remaining": "Saldo remanente",
+    "cashReceived": "Efectivo recibido",
+    "deposited": "Total depositado",
+    "pendingAllocations": "Importes reservados",
+    "changeReturned": "Cambio entregado",
+    "available": "Disponible para depósitos",
+    "differentCashier": "Esta sesión pertenece a otro cajero. Solo el cajero que la inició puede registrar efectivo o aplicar depósitos.",
+    "inflows": "Entradas de efectivo",
+    "outflows": "Salidas de efectivo",
+    "nativeCash": "Efectivo contabilizado en caja",
+    "reconciled": "Sesión completada y conciliada",
+    "reconciliationPending": "El servidor todavía no confirma la conciliación final. Actualiza la sesión para verificarla.",
+    "reconcile": "Conciliar sesión",
+    "anotherDeposit": "Realizar otro depósito",
+    "finishChange": "Finalizar y entregar cambio",
+    "complete": "Completar sesión",
+    "newSession": "Iniciar una nueva sesión",
+    "recoverSession": "Reanudar una sesión activa",
+    "changeConfirmed": "Entregué al cliente el cambio contado.",
+    "deliverChange": "Confirmar cambio y cerrar",
+    "searchHint": "Busca por número de cliente o nombre. Escribe * antes de una razón social.",
+    "eligible": "Admite depósitos",
+    "loanAccounts": "Créditos del cliente · Solo consulta",
+    "additionalCash": "Efectivo adicional recibido",
+    "covered": "Cubierto por el efectivo de la sesión",
+    "shortfall": "Efectivo adicional requerido",
+    "recordAdditional": "Registrar efectivo adicional",
+    "recordInitial": "Registrar efectivo recibido",
+    "postDeposit": "Aplicar depósito",
+    "countHint": "Cuenta los billetes y monedas del efectivo recibido o devuelto.",
+    "catalogError": "No se pudo cargar el catálogo de denominaciones.",
+    "catalogUnavailable": "No hay denominaciones verificadas para esta moneda.",
+    "expectedTender": "Efectivo esperado",
+    "operation": {
+      "submitting": "Enviando",
+      "posted": "Depósito aplicado",
+      "pending": "Depósito pendiente",
+      "uncertain": "Resultado incierto",
+      "failed": "Operación fallida",
+      "reconciliation": "Verificando la conciliación contable",
+      "unconfirmed": "Registrado; aplicación no confirmada"
+    },
+    "status": {
+      "OPEN": "Abierta",
+      "AWAITING_ADDITIONAL_CASH": "Pendiente de efectivo adicional",
+      "RECONCILIATION_REQUIRED": "Requiere conciliación",
+      "COMPLETED": "Completada",
+      "CANCELLED": "Cancelada"
+    },
+    "allocation": {
+      "RESERVED": "Pendiente",
+      "UNCERTAIN": "Resultado incierto",
+      "POSTED": "Aplicado",
+      "PENDING_COLLECTION": "Pendiente de cobro",
+      "FAILED": "Fallido",
+      "REVERSED": "Revertido"
+    }
+  },
+  "depositChecks": {
+    "title": "Cheques",
+    "hint": "Captura cada cheque. No se aplica nada hasta que confirmes la revisión final.",
+    "declaredAmount": "Monto declarado del depósito",
+    "noSessionNote": "Sin una sesión de efectivo, este depósito de cheques se registra por separado. Los cheques nunca financian cambio en efectivo.",
+    "balanceNote": "Los cheques salvo buen cobro no modifican el saldo disponible hasta que se compensan.",
+    "banks": {
+      "loading": "Cargando bancos emisores…",
+      "denied": "No tienes permiso para consultar el catálogo de bancos emisores. No se pueden capturar cheques.",
+      "empty": "No hay bancos emisores configurados. Pide a un administrador que agregue bancos antes de capturar cheques.",
+      "error": "No se pudieron cargar los bancos emisores.",
+      "none": "No hay bancos emisores disponibles"
+    },
+    "fields": {
+      "checkType": "Tipo de cheque",
+      "bank": "Banco emisor",
+      "checkNumber": "Número de cheque",
+      "amount": "Monto",
+      "accountNumber": "Número de cuenta del librador",
+      "routingCode": "Código de ruta",
+      "clearingStatus": "Estado de compensación",
+      "actions": "Acciones"
+    },
+    "hints": {
+      "checkType": "Como aparece en el cheque, por ejemplo Personal o de Caja."
+    },
+    "errors": {
+      "checkType": "Ingresa el tipo de cheque (hasta 50 caracteres).",
+      "bank": "Selecciona el banco emisor.",
+      "unknownBank": "El banco seleccionado ya no está en el catálogo. Selecciona otro banco.",
+      "checkNumber": "Ingresa el número de cheque con letras, dígitos o guiones.",
+      "amount": "Ingresa un monto mayor que cero.",
+      "precision": "Usa como máximo {{places}} decimales.",
+      "identifier": "Usa solo letras, dígitos o guiones."
+    },
+    "subjectToCollectionHint": "Predeterminado. Los fondos quedan retenidos hasta que el cheque se compense.",
+    "clearedHint": "Los fondos se aplican como disponibles. Requiere autorización de compensación.",
+    "clearedLocked": "Requiere el permiso de autorización de compensación de cheques.",
+    "collectionNotice": "Los fondos están sujetos a cobro y no están disponibles de inmediato.",
+    "clearedWarning": "Los cheques en firme se aplican como fondos disponibles. Confirma que los fondos ya fueron cobrados; tu autorización queda registrada.",
+    "clearedAcknowledge": "Confirmo que estos fondos están cobrados y que estoy autorizado para darlos en firme.",
+    "issues": {
+      "duplicate": "Este cheque ya está en la lista.",
+      "mixed": "Todos los cheques de un depósito deben tener el mismo estado de compensación. Registra los cheques en firme y los salvo buen cobro en depósitos separados.",
+      "tooMany": "Un depósito puede incluir como máximo 50 cheques.",
+      "catalog": "Se requieren los bancos emisores para capturar cheques.",
+      "empty": "Agrega al menos un cheque.",
+      "editing": "Guarda o cancela el cheque que estás editando.",
+      "invalidRow": "Corrige los cheques marcados.",
+      "declared": "Ingresa el monto declarado del depósito.",
+      "mismatch": "El total de los cheques debe ser igual al monto declarado del depósito."
+    },
+    "actions": {
+      "add": "Agregar cheque",
+      "saveEdit": "Guardar cheque",
+      "cancelEdit": "Cancelar edición",
+      "edit": "Editar cheque {{number}}",
+      "remove": "Quitar cheque {{number}}",
+      "clear": "Vaciar lista de cheques"
+    },
+    "tableCaption": "Cheques en este depósito: {{count}}",
+    "empty": "Aún no se han agregado cheques.",
+    "totals": {
+      "count": "Número de cheques",
+      "total": "Total de cheques",
+      "declared": "Monto declarado del depósito",
+      "difference": "Diferencia"
+    },
+    "clearing": {
+      "SUBJECT_TO_COLLECTION": "Salvo buen cobro (SBC)",
+      "CLEARED": "En firme"
+    },
+    "status": {
+      "IN_PROGRESS": "En proceso",
+      "PENDING_COLLECTION": "Pendiente de cobro",
+      "DEPOSIT_POSTED": "Depósito aplicado",
+      "COMPLETED": "Completado",
+      "FAILED": "Fallido"
+    },
+    "outcome": {
+      "posted": "Aplicado a la cuenta",
+      "pending": "Retenido hasta compensación, no disponible",
+      "failed": "No aplicado",
+      "inProgress": "Aún en proceso",
+      "unconfirmed": "Aplicación no confirmada"
+    },
+    "receiptStatus": {
+      "IN_PROGRESS": "Sesión en curso",
+      "PENDING_COLLECTION": "Cheques pendientes de cobro",
+      "COMPLETED": "Completada",
+      "CANCELLED": "Cancelada",
+      "FAILED": "Fallida",
+      "RECONCILIATION_REQUIRED": "Requiere conciliación"
+    }
+  },
+  "depositReceipts": {
+    "title": "Comprobantes",
+    "depositTitle": "Comprobante de depósito",
+    "sessionTitle": "Comprobante de la sesión",
+    "close": "Cerrar comprobantes",
+    "view": "Ver comprobante {{number}}",
+    "receiptNumber": "Número de comprobante",
+    "status": "Estado",
+    "customer": "Cliente",
+    "account": "Cuenta",
+    "method": "Forma de pago",
+    "amount": "Monto",
+    "businessDate": "Fecha contable",
+    "checks": "Cheques",
+    "checkLine": "Cheque {{index}}",
+    "authorizedBy": "Dado en firme por {{user}}",
+    "denominations": "Denominaciones de efectivo",
+    "denomination": "Denominación {{value}}",
+    "resultingBalance": "Saldo después del depósito",
+    "balanceNotCredited": "No acreditado al saldo disponible",
+    "nativeReference": "Transacción de ahorro",
+    "noNative": "Sin transacción de ahorro aplicada",
+    "operator": "Operador",
+    "teller": "Caja y cajero",
+    "recordedAt": "Registrado el",
+    "completedAt": "Completado el",
+    "failure": "Motivo del fallo",
+    "unconfirmedNotice": "El depósito está registrado, pero no se confirmó una transacción de ahorro aplicada. Puede estar pendiente de aprobación. No lo vuelvas a aplicar.",
+    "partial": "Sesión aún abierta, comprobante parcial",
+    "cashSection": "Efectivo",
+    "checkSection": "Cheques",
+    "initialCash": "Efectivo inicial recibido",
+    "additionalCash": "Efectivo adicional recibido",
+    "cashReceived": "Total de efectivo recibido",
+    "cashDeposits": "Efectivo depositado",
+    "changeReturned": "Cambio entregado",
+    "remainingCash": "Efectivo restante",
+    "postedChecks": "Depósitos con cheque aplicados",
+    "pendingChecks": "Depósitos con cheque pendientes de cobro",
+    "postedTotal": "Total aplicado",
+    "postedTotalHint": "El total aplicado incluye solo efectivo y cheques en firme. Los cheques pendientes de cobro no son fondos disponibles.",
+    "depositLines": "Depósitos",
+    "depositLine": "Depósito {{index}}",
+    "pendingLines": "Pendientes de cobro",
+    "reconciliation": "Conciliación",
+    "reconciled": "Conciliado",
+    "reconciliationRequired": "Requiere conciliación",
+    "copy": "Copia",
+    "reprintNotice": "Reimpreso desde el comprobante guardado. No se aplicó ninguna transacción.",
+    "reprint": "Reimprimir",
+    "printerNotice": "La impresión usa el diálogo de impresión del navegador. Selecciona ahí la impresora de comprobantes.",
+    "missing": "No se encontró un comprobante guardado para esta referencia.",
+    "denied": "No tienes permiso para consultar comprobantes de depósito.",
+    "error": "No se pudo cargar el comprobante."
+  },
+  "depositReview": {
+    "step": "Revisión",
+    "open": "Revisar depósito",
+    "title": "Revisar y confirmar",
+    "sessionReference": "Sesión de efectivo",
+    "noSession": "Sin sesión de efectivo",
+    "cashCount": "Efectivo contado en esta sesión",
+    "accountImpact": "Efecto esperado en la cuenta",
+    "impact": {
+      "cash": "Al aplicarse, la cuenta recibe un abono de {{amount}} {{currency}}.",
+      "cleared": "Al aplicarse, la cuenta recibe un abono de {{amount}} {{currency}} como fondos disponibles.",
+      "pending": "{{amount}} {{currency}} queda retenido pendiente de cobro. El saldo disponible no cambia hasta que los cheques se compensen."
+    },
+    "currentBalance": "Saldo actual de la cuenta",
+    "cashier": "Efecto en la caja",
+    "cashierCash": "Este depósito usa efectivo ya recibido en la sesión. La caja no cambia.",
+    "cashierChecks": "Los cheques no son efectivo. No afectan la caja, el efectivo restante ni el cambio.",
+    "remainingAfter": "Efectivo del cliente restante después de este depósito",
+    "verified": "Verificado con el servidor a las {{time}}. El servidor vuelve a validar el depósito al confirmar.",
+    "confirm": "Revisé estos datos con el cliente y confirmo este depósito.",
+    "clearedConfirm": "Confirmo que estoy autorizado para aplicar estos cheques como fondos en firme.",
+    "unavailable": "Revisa los datos del depósito para continuar."
   }
 }

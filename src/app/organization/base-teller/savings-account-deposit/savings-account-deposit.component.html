@@ -21,1188 +21,1790 @@
           <div class="message error-message" role="alert">{{ errorMessage | translate }}</div>
         }
 
-        <mat-stepper
-          orientation="horizontal"
-          [linear]="!outcomeUncertain"
-          [selectedIndex]="initialStepIndex"
-          labelPosition="end"
-          #depositStepper
-        >
-          <ng-template matStepperIcon="edit" let-index="index">{{ index + 1 }}</ng-template>
-          <ng-template matStepperIcon="done">
-            <fa-icon icon="check" size="sm"></fa-icon>
-          </ng-template>
-
-          <mat-step [stepControl]="lookupForm" [completed]="selectionReady" [editable]="!workflowLocked">
-            <ng-template matStepLabel>{{ 'labels.heading.Customer and Account' | translate }}</ng-template>
-            <div class="selection-layout">
-              <form [formGroup]="lookupForm" class="selection-card">
-                <section class="selection-section" aria-labelledby="customer-heading">
-                  <div class="selection-heading">
-                    <span class="section-number" aria-hidden="true">1</span>
-                    <div>
-                      <h3 id="customer-heading">{{ 'labels.inputs.Client' | translate }}</h3>
-                      <p>{{ 'depositSelection.searchHint' | translate }}</p>
-                    </div>
-                  </div>
-                  <div class="section-body">
-                    <mat-form-field appearance="outline" class="customer-search" subscriptSizing="dynamic">
-                      <mat-label>{{ 'labels.buttons.Search' | translate }}</mat-label>
-                      <mat-icon matPrefix>search</mat-icon>
-                      <input
-                        matInput
-                        #customerSearch
-                        formControlName="search"
-                        [matAutocomplete]="lookupAutocomplete"
-                        [readonly]="workflowLocked"
-                        (keydown.escape)="changeCustomer(customerSearch)"
-                        required
-                      />
-                      @if (isSearching) {
-                        <mat-spinner
-                          matSuffix
-                          diameter="20"
-                          [attr.aria-label]="'depositSelection.searching' | translate"
-                        ></mat-spinner>
-                      } @else if (lookupForm.controls.search.value && !commandResult) {
-                        <button
-                          type="button"
-                          mat-icon-button
-                          matSuffix
-                          (click)="changeCustomer(customerSearch)"
-                          [disabled]="isSubmitting"
-                          [attr.aria-label]="'depositSelection.clearSearch' | translate"
-                        >
-                          <mat-icon>close</mat-icon>
-                        </button>
-                      }
-                    </mat-form-field>
-                    <mat-autocomplete
-                      #lookupAutocomplete="matAutocomplete"
-                      [displayWith]="displayLookupResult"
-                      (optionSelected)="selectLookupResult($event.option.value)"
-                    >
-                      @for (result of searchResults; track result) {
-                        <mat-option [value]="result">
-                          {{ result.entityName || result.displayName || result.name }} ·
-                          {{ result.entityAccountNo || result.accountNo || result.entityId || result.accountId }} ({{
-                            (entityType(result) === 'savings'
-                              ? 'labels.heading.Savings Account'
-                              : 'labels.inputs.Client'
-                            ) | translate
-                          }})
-                        </mat-option>
-                      }
-                      @if (hasSearched && !searchResults.length) {
-                        <mat-option disabled>{{ 'depositSelection.noResults' | translate }}</mat-option>
-                      }
-                    </mat-autocomplete>
-                    <div aria-live="polite" class="selection-status">
-                      @if (isSearching) {
-                        <p>{{ 'depositSelection.searching' | translate }}</p>
-                      }
-                      @if (isLoadingAccounts) {
-                        <div class="loading-state">
-                          <mat-spinner diameter="24"></mat-spinner>{{ 'depositSelection.loadingAccounts' | translate }}
-                        </div>
-                      }
-                    </div>
-                    @if (customer) {
-                      <div class="customer-card" data-testid="customer-card">
-                        <span class="customer-avatar" aria-hidden="true">{{ customerInitials }}</span>
-                        <div class="customer-information">
-                          <div class="customer-title">
-                            <strong>{{ customerName }}</strong>
-                            @if (customerStatusLabel(customer); as customerStatusKey) {
-                              <span class="status-badge" [class.active]="customer.active === true">
-                                {{ customerStatusKey | translate }}
-                              </span>
-                            }
-                          </div>
-                          <div class="customer-metadata">
-                            <span
-                              >{{ 'labels.inputs.Client ID' | translate }}
-                              <strong>{{ customer.accountNo || customer.id }}</strong></span
-                            >
-                            @if (customer.mobileNo) {
-                              <span
-                                >{{ 'labels.inputs.Phone' | translate }} <strong>{{ customer.mobileNo }}</strong></span
-                              >
-                            }
-                            @if (customer.officeName) {
-                              <span
-                                >{{ 'labels.inputs.Office' | translate }}
-                                <strong>{{ customer.officeName }}</strong></span
-                              >
-                            }
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          mat-button
-                          class="change-customer"
-                          (click)="changeCustomer(customerSearch)"
-                          [disabled]="workflowLocked"
-                        >
-                          {{ 'depositSelection.changeCustomer' | translate }}
-                        </button>
-                      </div>
-                    }
-                  </div>
-                </section>
-                <section class="selection-section" aria-labelledby="accounts-heading">
-                  <div class="selection-heading">
-                    <span class="section-number" aria-hidden="true">2</span>
-                    <div>
-                      <h3 id="accounts-heading">{{ 'labels.heading.Savings Account' | translate }}</h3>
-                      <p>{{ 'depositSelection.accountHint' | translate }}</p>
-                    </div>
-                  </div>
-                  <div class="section-body">
-                    <mat-radio-group
-                      formControlName="savingsAccount"
-                      aria-labelledby="accounts-heading"
-                      class="account-options"
-                    >
-                      @for (account of savingsAccounts; track savingsAccountId(account)) {
-                        <mat-radio-button
-                          class="account-card"
-                          [value]="account"
-                          [class.selected]="
-                            savingsAccountId(account) === savingsAccountId(selectedSavingsAccount || {})
-                          "
-                          [class.ineligible]="!isActiveSavingsAccount(account)"
-                          [disabled]="!isActiveSavingsAccount(account) || workflowLocked"
-                        >
-                          <span class="account-card-content">
-                            <span class="account-information">
-                              <span class="account-title"
-                                ><strong>{{
-                                  account.productName ||
-                                    account.savingsProductName ||
-                                    ('labels.heading.Savings Account' | translate)
-                                }}</strong>
-                                <span class="status-badge" [class.active]="isActiveSavingsAccount(account)">
-                                  {{ accountStatusLabel(account) | translate }}
-                                </span>
-                              </span>
-                              <span class="account-number">{{
-                                account.accountNo || account.accountNumber || account.id
-                              }}</span>
-                              @if (account.depositType | statusLabel: 'depositType'; as depositTypeKey) {
-                                <span class="secondary-text">{{ depositTypeKey | translate }}</span>
-                              }
-                              @if (!isActiveSavingsAccount(account)) {
-                                <span class="ineligible-reason"
-                                  ><mat-icon>block</mat-icon>{{ 'depositSelection.ineligible' | translate }}</span
-                                >
-                              }
-                            </span>
-                            <span class="account-balance">
-                              <span class="secondary-text">{{ balanceLabel(account) | translate }}</span>
-                              @if (accountBalance(account) !== null) {
-                                <span
-                                  ><strong>{{ formatMoney(accountBalance(account), account) }}</strong>
-                                  <span class="secondary-text">{{
-                                    account.currency?.code || account.currencyCode
-                                  }}</span></span
-                                >
-                              } @else {
-                                <span class="secondary-text">{{ 'depositSelection.unavailable' | translate }}</span>
-                              }
-                            </span>
-                          </span>
-                        </mat-radio-button>
-                      }
-                    </mat-radio-group>
-                    @if (!isLoadingAccounts && !savingsAccounts.length) {
-                      <p class="empty-state">
-                        {{ (customer ? 'depositSelection.noAccounts' : 'depositSelection.chooseCustomer') | translate }}
-                      </p>
-                    }
-                    @if (isLoadingTemplate || isLoadingDetails) {
-                      <div class="loading-state" role="status">
-                        <mat-spinner diameter="24"></mat-spinner>{{ 'depositSelection.loadingSelection' | translate }}
-                      </div>
-                    }
-                    @if (errorMessage && !isLoadingAccounts && !isLoadingTemplate) {
-                      <button type="button" mat-button (click)="retrySelection(customerSearch)">
-                        {{ 'labels.buttons.Retry' | translate }}
-                      </button>
-                    }
-                  </div>
-                </section>
-                <footer class="selection-footer">
-                  <a mat-stroked-button [routerLink]="['/organization/base-teller']" [disabled]="isSubmitting">{{
-                    'labels.buttons.Cancel' | translate
-                  }}</a>
-                  <p class="destination-summary" data-testid="destination-summary">
-                    @if (selectedSavingsAccount) {
-                      {{ 'depositSelection.depositInto' | translate }}
-                      <strong>{{
-                        selectedSavingsAccount.productName || selectedSavingsAccount.savingsProductName
-                      }}</strong>
-                      ·
-                      {{ selectedSavingsAccount.accountNo || selectedSavingsAccount.accountNumber }}
-                    } @else {
-                      {{ 'depositSelection.chooseAccount' | translate }}
-                    }
-                  </p>
-                  <button
-                    type="button"
-                    mat-flat-button
-                    matStepperNext
-                    class="selection-next"
-                    [disabled]="!selectionReady"
-                  >
-                    {{ 'labels.buttons.Next' | translate }}<mat-icon iconPositionEnd>arrow_forward</mat-icon>
-                  </button>
-                </footer>
-              </form>
-              <aside
-                class="account-context"
-                [attr.aria-label]="'depositSelection.selectedAccount' | translate"
-                aria-live="polite"
-              >
-                <mat-card class="account-details">
-                  <mat-card-content>
-                    <h3>{{ 'depositSelection.selectedAccount' | translate }}</h3>
-                    @if (selectedSavingsAccount; as selected) {
-                      <div class="balance-panel">
-                        <span>{{ balanceLabel(selected) | translate }}</span>
-                        @if (accountBalance(selected) !== null) {
-                          <div>
-                            <strong>{{ formatMoney(accountBalance(selected), selected) }}</strong>
-                            {{ selected.currency?.code || selected.currencyCode }}
-                          </div>
-                        } @else {
-                          <p>{{ 'depositSelection.unavailable' | translate }}</p>
-                        }
-                      </div>
-                      <dl class="account-details-grid">
-                        <div>
-                          <dt>{{ 'labels.inputs.Product' | translate }}</dt>
-                          <dd>
-                            {{
-                              selected.productName ||
-                                selected.savingsProductName ||
-                                ('depositSelection.unavailable' | translate)
-                            }}
-                          </dd>
-                        </div>
-                        @if (selected.timeline?.activatedOnDate) {
-                          <div>
-                            <dt>{{ 'labels.inputs.Opening Date' | translate }}</dt>
-                            <dd>{{ formatAccountDate(selected.timeline.activatedOnDate) }}</dd>
-                          </div>
-                        }
-                        @if (selected.nominalAnnualInterestRate !== undefined) {
-                          <div>
-                            <dt>{{ 'labels.inputs.Nominal Annual Interest' | translate }}</dt>
-                            <dd>{{ selected.nominalAnnualInterestRate | number }}%</dd>
-                          </div>
-                        }
-                        @if (selected.minRequiredBalance !== undefined) {
-                          <div>
-                            <dt>{{ 'labels.inputs.Minimum Balance' | translate }}</dt>
-                            <dd>{{ formatMoney(selected.minRequiredBalance, selected) }}</dd>
-                          </div>
-                        }
-                      </dl>
-                      @if (accountDetailsUnavailable) {
-                        <p class="secondary-text" role="status">
-                          {{ 'depositSelection.detailsUnavailable' | translate }}
-                        </p>
-                      }
-                      <h4>{{ 'labels.heading.Recent Transactions' | translate }}</h4>
-                      @if (isLoadingDetails) {
-                        <p class="secondary-text">{{ 'depositSelection.loadingSelection' | translate }}</p>
-                      } @else {
-                        @for (transaction of recentTransactions; track transaction.id) {
-                          <div class="recent-transaction">
-                            <span
-                              class="movement-icon"
-                              [class.credit]="transactionDirection(transaction) === '+'"
-                              [class.debit]="transactionDirection(transaction) === '−'"
-                              aria-hidden="true"
-                            >
-                              <mat-icon>{{
-                                transactionDirection(transaction) === '+'
-                                  ? 'arrow_upward'
-                                  : transactionDirection(transaction) === '−'
-                                    ? 'arrow_downward'
-                                    : 'history'
-                              }}</mat-icon>
-                            </span>
-                            <div class="movement-description">
-                              <strong>{{
-                                transaction.transactionType?.value || ('labels.inputs.Transaction' | translate)
-                              }}</strong>
-                              <span class="secondary-text"
-                                >{{ formatAccountDate(transaction.date) }}
-                                @if (transaction.reversed || transaction.isReversal) {
-                                  · {{ 'labels.inputs.Reversed' | translate }}
-                                }
-                              </span>
-                            </div>
-                            <strong
-                              class="movement-amount"
-                              [class.credit]="transactionDirection(transaction) === '+'"
-                              [class.debit]="transactionDirection(transaction) === '−'"
-                            >
-                              {{ transactionDirection(transaction)
-                              }}{{
-                                formatMoney(transaction.amount, selected, transaction.currency || selected.currency)
-                              }}
-                              <span>{{
-                                transaction.currency?.code || selected.currency?.code || selected.currencyCode
-                              }}</span>
-                            </strong>
-                          </div>
-                        } @empty {
-                          <p class="secondary-text">{{ 'depositSelection.historyUnavailable' | translate }}</p>
-                        }
-                      }
-                    } @else {
-                      <p class="empty-state">{{ 'depositSelection.chooseAccount' | translate }}</p>
-                    }
-                  </mat-card-content>
-                </mat-card>
-                <div class="safety-notice">
-                  <mat-icon aria-hidden="true">info_outline</mat-icon>
-                  <p>{{ 'depositSelection.safetyNotice' | translate }}</p>
-                </div>
-              </aside>
+        @if (multiDeposit; as workflow) {
+          <div class="session-workflow">
+            <div class="session-toolbar">
+              <button type="button" mat-stroked-button (click)="refreshMultiDeposit()" [disabled]="workflow.busy()">
+                <mat-icon>refresh</mat-icon>{{ 'multiDeposit.refresh' | translate }}
+              </button>
             </div>
-          </mat-step>
-
-          <mat-step
-            [stepControl]="depositForm"
-            [completed]="canContinueDetails || !!commandResult"
-            [editable]="!workflowLocked"
-          >
-            <ng-template matStepLabel>{{ 'labels.heading.Deposit Details' | translate }}</ng-template>
-            @if (selectedSavingsAccount; as account) {
-              <div class="deposit-context" data-testid="deposit-context">
-                <span class="customer-avatar" aria-hidden="true">{{ customerInitials }}</span>
-                <strong>{{ customerName }}</strong>
-                <span class="context-product">{{ account.productName || account.savingsProductName }}</span>
-                <span class="account-number">{{ account.accountNo || account.accountNumber }}</span>
-                <span
-                  >{{ 'labels.inputs.Account Balance' | translate }} <strong>{{ money(currentBalance) }}</strong></span
-                >
+            @if (workflow.busy() && !workflow.state()) {
+              <p role="status">{{ 'multiDeposit.loading' | translate }}</p>
+            }
+            @if (workflow.availability() === 'unavailable') {
+              <p class="message error-message" role="alert">{{ 'multiDeposit.unavailable' | translate }}</p>
+            } @else if (workflow.stale() && !workflow.busy()) {
+              <p class="message error-message" role="alert">{{ 'multiDeposit.refreshRequired' | translate }}</p>
+            }
+            @if (workflow.storageBlocked()) {
+              <p class="message error-message" role="alert">{{ 'multiDeposit.storageBlocked' | translate }}</p>
+            }
+            @if (workflow.error()) {
+              <p class="message error-message" role="alert">{{ workflow.error() }}</p>
+            }
+            @if (workflow.errorCode() === 'maker.checker.unsupported') {
+              <p class="message error-message" role="alert">{{ 'multiDeposit.nativeBlocked' | translate }}</p>
+            } @else if (workflow.amlPostingHeld) {
+              <p class="message error-message" role="alert">{{ 'tellerAml.postingHeld' | translate }}</p>
+            }
+            @if (workflow.state(); as state) {
+              <p class="session-operation" role="status">
+                {{ depositOperationLabels[state] | translate }}
+                @if (workflow.operationReference()) {
+                  <span class="account-number">{{ workflow.operationReference() }}</span>
+                }
+              </p>
+            }
+            @if (workflow.pending() && !workflow.busy()) {
+              <p>{{ 'multiDeposit.recoveryHint' | translate }}</p>
+              @if (workflow.canResumeRequest) {
+                @if (workflow.pending()?.mutation?.kind === 'change-delivery') {
+                  <mat-checkbox [formControl]="changeConfirmed">{{
+                    'multiDeposit.changeConfirmed' | translate
+                  }}</mat-checkbox>
+                }
                 <button
                   type="button"
-                  mat-button
-                  color="primary"
-                  (click)="changeDestination(depositStepper)"
-                  [disabled]="workflowLocked"
+                  mat-stroked-button
+                  (click)="resumeSessionRequest()"
+                  [disabled]="workflow.pending()?.mutation?.kind === 'change-delivery' && !changeConfirmed.value"
                 >
-                  {{ 'depositDetails.changeAccount' | translate }}
+                  {{ 'multiDeposit.resumeRequest' | translate }}
                 </button>
-              </div>
+              }
             }
-            <div class="details-layout">
-              <form [formGroup]="depositForm" class="details-card">
-                <section class="details-entry">
-                  <div class="amount-type-grid">
-                    <mat-form-field appearance="outline" class="deposit-amount" subscriptSizing="dynamic">
-                      <mat-label>{{ 'depositDetails.depositAmount' | translate }}</mat-label>
-                      <input
-                        type="number"
-                        inputmode="decimal"
-                        matInput
-                        formControlName="transactionAmount"
-                        [step]="currencyStep"
-                        [min]="currencyStep"
-                        required
-                      />
-                      <span matPrefix class="currency-prefix">{{ currencySymbol }}</span>
-                      <span matSuffix class="currency-code">{{ accountCurrencyCode() }}</span>
-                      <mat-hint>{{
-                        depositForm.controls.transactionAmount.valid ? money(depositAmount) : ''
-                      }}</mat-hint>
-                      <mat-error>{{ 'depositDetails.amountInvalid' | translate }}</mat-error>
-                    </mat-form-field>
-                    <div class="deposit-type-field">
-                      <span id="deposit-type-label">{{ 'labels.inputs.Deposit Type' | translate }}</span>
-                      <mat-button-toggle-group
-                        formControlName="depositType"
-                        aria-labelledby="deposit-type-label"
-                        class="deposit-type-toggle"
-                      >
-                        <mat-button-toggle value="CASH"
-                          ><mat-icon aria-hidden="true">payments</mat-icon
-                          >{{ 'labels.inputs.Cash' | translate }}</mat-button-toggle
-                        >
-                        <mat-button-toggle value="CHECK"
-                          ><mat-icon aria-hidden="true">credit_card</mat-icon
-                          >{{ 'labels.inputs.Check' | translate }}</mat-button-toggle
-                        >
-                      </mat-button-toggle-group>
+            @if (workflow.session(); as session) {
+              <mat-card appearance="outlined" class="session-summary">
+                <mat-card-content>
+                  <div class="session-header">
+                    <div>
+                      <h3 id="session-summary-heading" tabindex="-1">
+                        {{ session.reference }} · {{ session.customer.displayName }}
+                      </h3>
+                      <p>
+                        {{ session.cashier.cashierName }} · {{ session.businessDate }} ·
+                        {{ sessionStatusLabels[session.status] | translate }}
+                      </p>
+                    </div>
+                    <div class="session-remaining" data-testid="session-remaining" aria-live="polite">
+                      <span>{{ 'multiDeposit.remaining' | translate }}</span>
+                      <strong>{{ sessionMoney(session.balance.remaining) }}</strong>
+                      <span>{{ session.currencyCode }}</span>
                     </div>
                   </div>
-                  <div class="deposit-metadata">
-                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                      <mat-label>{{ 'labels.inputs.Payment Type' | translate }}</mat-label>
-                      <mat-select formControlName="paymentTypeId" required>
-                        @for (paymentType of filteredPaymentTypeOptions; track paymentType.id) {
-                          <mat-option [value]="paymentType.id">{{ paymentType.name || paymentType.value }}</mat-option>
-                        } @empty {
-                          <mat-option disabled>{{
-                            'labels.text.No eligible payment types available' | translate
-                          }}</mat-option>
-                        }
-                      </mat-select>
-                      <mat-error>{{ 'depositDetails.paymentRequired' | translate }}</mat-error>
-                    </mat-form-field>
-                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                      <mat-label>{{ 'labels.inputs.Transaction Date' | translate }}</mat-label>
-                      <input
-                        matInput
-                        [min]="minDate"
-                        [max]="maxDate"
-                        [matDatepicker]="transactionDatePicker"
-                        formControlName="transactionDate"
-                        required
-                      />
-                      <mat-datepicker-toggle matSuffix [for]="transactionDatePicker"></mat-datepicker-toggle>
-                      <mat-datepicker #transactionDatePicker></mat-datepicker>
-                      <mat-error>{{ 'depositDetails.dateInvalid' | translate }}</mat-error>
-                    </mat-form-field>
-                    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="receipt-field">
-                      <mat-label>{{ 'labels.inputs.Receipt Number' | translate }}</mat-label>
-                      <input matInput formControlName="receiptNumber" maxlength="50" readonly />
-                      <mat-hint>{{ 'depositDetails.generatedReceipt' | translate }}</mat-hint>
-                    </mat-form-field>
-                  </div>
-                </section>
-                @if (depositType === 'CASH') {
-                  <section class="cash-count" aria-labelledby="cash-heading">
-                    <div class="section-heading">
-                      <div>
-                        <h2 id="cash-heading">{{ 'depositDetails.cashCounting' | translate }}</h2>
-                        <p>{{ 'depositDetails.countHint' | translate }}</p>
-                      </div>
-                      <button type="button" mat-button color="primary" (click)="clearCount()">
-                        {{ 'depositDetails.clearCount' | translate }}
-                      </button>
+                  <dl class="session-totals">
+                    <div>
+                      <dt>{{ 'multiDeposit.cashReceived' | translate }}</dt>
+                      <dd>{{ sessionMoney(session.balance.cashReceived) }}</dd>
                     </div>
-                    <div
-                      formArrayName="denominations"
-                      class="cash-columns"
-                      [class.manual-count]="!usesPresetDenominations"
-                    >
-                      @for (group of denominationGroups; track group.label) {
-                        <div class="cash-group" [class.manual-count]="!group.preset">
-                          <h3>{{ group.label | translate }}</h3>
-                          @for (row of group.rows; track row; let i = $index) {
-                            <div
-                              [formGroupName]="group.offset + i"
-                              class="cash-row"
-                              [class.has-quantity]="row.controls.quantity.valid && +row.controls.quantity.value! > 0"
+                    <div>
+                      <dt>{{ 'multiDeposit.deposited' | translate }}</dt>
+                      <dd>{{ sessionMoney(session.balance.allocated) }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'multiDeposit.pendingAllocations' | translate }}</dt>
+                      <dd>{{ sessionMoney(session.balance.reserved) }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'multiDeposit.changeReturned' | translate }}</dt>
+                      <dd>{{ sessionMoney(session.balance.changeDelivered) }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'multiDeposit.available' | translate }}</dt>
+                      <dd>{{ sessionMoney(session.balance.available) }}</dd>
+                    </div>
+                  </dl>
+                  @if (session.deposits.length) {
+                    <ul class="session-list" [attr.aria-label]="'multiDeposit.deposited' | translate">
+                      @for (item of session.deposits; track item.id) {
+                        <li>
+                          <span
+                            ><strong>{{ item.productName }} · {{ item.savingsAccountNo }}</strong>
+                            <small
+                              >{{
+                                (item.fundingType === 'CHECK' ? 'labels.inputs.Check' : 'labels.inputs.Cash')
+                                  | translate
+                              }}
+                              · {{ item.receiptNumber || item.operationId }} ·
+                              <span [class.pending-collection]="item.status === 'PENDING_COLLECTION'">{{
+                                allocationLabels[item.status] | translate
+                              }}</span></small
                             >
-                              @if (group.preset) {
-                                <span class="denomination-value" [class.coin]="group.offset > 0">{{
-                                  money(+row.controls.denomination.value!)
-                                }}</span>
-                              } @else {
-                                <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                                  <mat-label>{{ 'labels.inputs.Denomination' | translate }}</mat-label>
-                                  <input
-                                    matInput
-                                    type="number"
-                                    inputmode="decimal"
-                                    formControlName="denomination"
-                                    [step]="currencyStep"
-                                    [min]="currencyStep"
-                                    required
-                                  />
-                                  <mat-error>{{ 'depositDetails.amountInvalid' | translate }}</mat-error>
-                                </mat-form-field>
-                              }
-                              <div class="quantity-stepper">
-                                <button
-                                  type="button"
-                                  mat-icon-button
-                                  (click)="adjustQuantity(group.offset + i, -1)"
-                                  [disabled]="row.controls.quantity.invalid || +row.controls.quantity.value! <= 0"
-                                  [attr.aria-label]="
-                                    'depositDetails.decrease'
-                                      | translate: { value: money(+row.controls.denomination.value!) }
-                                  "
-                                >
-                                  <mat-icon>remove</mat-icon>
-                                </button>
-                                <input
-                                  matInput
-                                  type="number"
-                                  inputmode="numeric"
-                                  formControlName="quantity"
-                                  min="0"
-                                  [max]="maxQuantity"
-                                  step="1"
-                                  required
-                                  [attr.aria-invalid]="row.controls.quantity.invalid"
-                                  [attr.aria-label]="
-                                    'depositDetails.quantityFor'
-                                      | translate: { value: money(+row.controls.denomination.value!) }
-                                  "
-                                />
-                                <button
-                                  type="button"
-                                  mat-icon-button
-                                  (click)="adjustQuantity(group.offset + i, 1)"
-                                  [disabled]="
-                                    row.controls.quantity.invalid || +row.controls.quantity.value! >= maxQuantity
-                                  "
-                                  [attr.aria-label]="
-                                    'depositDetails.increase'
-                                      | translate: { value: money(+row.controls.denomination.value!) }
-                                  "
-                                >
-                                  <mat-icon>add</mat-icon>
-                                </button>
-                              </div>
-                              <strong class="cash-subtotal">{{
-                                row.valid ? money(selectedDenominationLineTotal(row)) : '—'
-                              }}</strong>
-                              @if (!group.preset) {
-                                <button
-                                  type="button"
-                                  mat-icon-button
-                                  (click)="removeDenomination(group.offset + i)"
-                                  [attr.aria-label]="'labels.buttons.Delete' | translate"
-                                >
-                                  <mat-icon>delete_outline</mat-icon>
-                                </button>
-                              }
-                              @if (row.controls.quantity.invalid) {
-                                <span class="quantity-error">{{
-                                  'depositDetails.quantityInvalid' | translate: { max: maxQuantity }
-                                }}</span>
-                              }
-                            </div>
-                          }
-                        </div>
+                            @if (item.failureMessage) {
+                              <small>{{ item.failureMessage }}</small>
+                            }
+                          </span>
+                          <span class="session-line-amount">
+                            <strong>{{ sessionMoney(item.amount) }}</strong>
+                            @if (item.receiptNumber && workflow.hasPermission('READ_BASE_TELLER_DEPOSIT')) {
+                              <button
+                                type="button"
+                                mat-icon-button
+                                (click)="viewReceipt(item.receiptNumber)"
+                                [attr.aria-label]="'depositReceipts.view' | translate: { number: item.receiptNumber }"
+                              >
+                                <mat-icon>receipt_long</mat-icon>
+                              </button>
+                            }
+                          </span>
+                        </li>
                       }
-                    </div>
-                    <button type="button" mat-button color="primary" (click)="addDenomination()">
-                      <mat-icon>add</mat-icon>{{ 'labels.buttons.Add' | translate }}
-                    </button>
-                    <div
-                      class="reconciliation"
-                      [class.matched]="reconciliationState === 'matched'"
-                      [class.mismatch]="reconciliationState === 'missing' || reconciliationState === 'excess'"
-                      role="status"
-                      aria-live="polite"
-                      aria-atomic="true"
-                    >
-                      <mat-icon aria-hidden="true">{{
-                        reconciliationState === 'matched'
-                          ? 'check_circle'
-                          : reconciliationState === 'neutral'
-                            ? 'info_outline'
-                            : 'warning_amber'
-                      }}</mat-icon>
-                      <div class="reconciliation-message">
-                        <strong>{{
-                          'depositDetails.' + reconciliationState | translate: { difference: money(cashDifference) }
-                        }}</strong>
-                        @if (usesPresetDenominations && denominations.valid && !hasCountedCustomDenominations) {
-                          <span>{{ 'depositDetails.pieces' | translate: pieceCounts }}</span>
-                        }
-                      </div>
-                      <div class="reconciliation-totals">
-                        <span
-                          >{{ 'depositDetails.counted' | translate
-                          }}<strong>{{ validCashCount ? money(denominationTotal) : '—' }}</strong></span
-                        ><span
-                          >{{ 'depositDetails.depositAmount' | translate
-                          }}<strong>{{
-                            depositForm.controls.transactionAmount.valid ? money(depositAmount) : '—'
-                          }}</strong></span
-                        >
-                      </div>
-                    </div>
-                  </section>
-                }
-                @if (depositType === 'CHECK') {
-                  <section class="funding-panel form-grid">
-                    <mat-form-field>
-                      <mat-label>{{ 'labels.inputs.Account Number' | translate }}</mat-label>
-                      <input matInput formControlName="accountNumber" required maxlength="50" />
-                      <mat-error>{{ 'depositDetails.checkRequired' | translate }}</mat-error>
-                    </mat-form-field>
-                    <mat-form-field>
-                      <mat-label>{{ 'labels.inputs.Cheque Number' | translate }}</mat-label>
-                      <input matInput formControlName="checkNumber" required maxlength="50" />
-                      <mat-error>{{ 'depositDetails.checkRequired' | translate }}</mat-error>
-                    </mat-form-field>
-                    <mat-form-field>
-                      <mat-label>{{ 'labels.inputs.Routing Code' | translate }}</mat-label>
-                      <input matInput formControlName="routingCode" required maxlength="50" />
-                      <mat-error>{{ 'depositDetails.checkRequired' | translate }}</mat-error>
-                    </mat-form-field>
-                    <mat-form-field>
-                      <mat-label>{{ 'labels.inputs.Bank Number' | translate }}</mat-label>
-                      <input matInput formControlName="bankNumber" required maxlength="50" />
-                      <mat-error>{{ 'depositDetails.checkRequired' | translate }}</mat-error>
-                    </mat-form-field>
-                  </section>
-                }
-
-                <section class="deposit-notes">
-                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                    <mat-label
-                      >{{ 'labels.inputs.Notes' | translate }} · {{ 'depositDetails.optional' | translate }}</mat-label
-                    >
-                    <textarea
-                      matInput
-                      formControlName="note"
-                      cdkTextareaAutosize
-                      cdkAutosizeMinRows="2"
-                      [placeholder]="'depositDetails.notesHint' | translate"
-                    ></textarea>
-                  </mat-form-field>
-                </section>
-                <footer class="details-footer">
-                  <button type="button" mat-stroked-button matStepperPrevious>
-                    <mat-icon>arrow_back</mat-icon>{{ 'labels.buttons.Previous' | translate }}
+                    </ul>
+                  }
+                  @if (session.change; as change) {
+                    <p>{{ 'multiDeposit.changeReturned' | translate }} · {{ change.confirmedByUsername }}</p>
+                    <ul class="session-list">
+                      @for (line of change.denominations; track line.denominationId) {
+                        <li>
+                          <span>{{ line.quantity }} × {{ sessionMoney(line.value) }}</span
+                          ><strong>{{ sessionMoney(line.lineTotal) }}</strong>
+                        </li>
+                      }
+                    </ul>
+                  }
+                  @if (!workflow.ownsSession && sessionActive) {
+                    <p class="message error-message" role="alert">{{ 'multiDeposit.differentCashier' | translate }}</p>
+                  }
+                  @for (blocker of session.blockers; track $index) {
+                    <p class="message error-message" role="status">{{ blocker.message }}</p>
+                  }
+                  @if (session.status === 'COMPLETED') {
+                    @if (finalReconciled) {
+                      <p role="status">
+                        <strong>{{ 'multiDeposit.reconciled' | translate }}</strong>
+                      </p>
+                      @if (workflow.reconciliation(); as result) {
+                        <dl class="session-totals">
+                          <div>
+                            <dt>{{ 'multiDeposit.inflows' | translate }}</dt>
+                            <dd>{{ sessionMoney(result.summary.physicalInflows) }}</dd>
+                          </div>
+                          <div>
+                            <dt>{{ 'multiDeposit.outflows' | translate }}</dt>
+                            <dd>{{ sessionMoney(result.summary.physicalOutflows) }}</dd>
+                          </div>
+                          <div>
+                            <dt>{{ 'multiDeposit.nativeCash' | translate }}</dt>
+                            <dd>{{ sessionMoney(result.summary.nativeCashierInflows) }}</dd>
+                          </div>
+                        </dl>
+                      }
+                    } @else {
+                      <p class="message error-message" role="alert">
+                        {{ 'multiDeposit.reconciliationPending' | translate }}
+                      </p>
+                      @for (blocker of workflow.reconciliation()?.blockers; track $index) {
+                        <p class="message error-message" role="alert">{{ blocker.message }}</p>
+                      }
+                    }
+                  }
+                  <div class="session-actions">
+                    @if (workflow.hasPermission('READ_BASE_TELLER_DEPOSIT')) {
+                      <button
+                        type="button"
+                        mat-stroked-button
+                        (click)="openSessionReceipt()"
+                        data-testid="session-receipt"
+                      >
+                        <mat-icon>receipt_long</mat-icon>{{ 'depositReceipts.sessionTitle' | translate }}
+                      </button>
+                    }
+                    @if (workflow.canReconcile()) {
+                      <button type="button" mat-flat-button color="primary" (click)="reconcileSession()">
+                        {{ 'multiDeposit.reconcile' | translate }}
+                      </button>
+                    }
+                    @if (
+                      sessionActive &&
+                      !changeMode &&
+                      workflow.ownsSession &&
+                      session.availableActions.includes('ADD_CASH')
+                    ) {
+                      <button
+                        type="button"
+                        mat-stroked-button
+                        (click)="makeAnotherDeposit()"
+                        [disabled]="!canEditSessionDeposit"
+                      >
+                        {{ 'multiDeposit.anotherDeposit' | translate }}
+                      </button>
+                    }
+                    @if (!changeMode && session.availableActions.includes('FINISH_AND_DELIVER_CHANGE')) {
+                      <button
+                        type="button"
+                        mat-flat-button
+                        color="primary"
+                        (click)="startChange()"
+                        [disabled]="!workflow.canApply('change-delivery')"
+                      >
+                        {{ 'multiDeposit.finishChange' | translate }}
+                      </button>
+                    }
+                    @if (session.availableActions.includes('COMPLETE')) {
+                      <button
+                        type="button"
+                        mat-flat-button
+                        color="primary"
+                        (click)="completeSession()"
+                        [disabled]="!workflow.canApply('complete')"
+                      >
+                        {{ 'multiDeposit.complete' | translate }}
+                      </button>
+                    }
+                    @if (finalReconciled || session.status === 'CANCELLED') {
+                      <button type="button" mat-stroked-button (click)="newSession()" [disabled]="workflow.busy()">
+                        {{ 'multiDeposit.newSession' | translate }}
+                      </button>
+                    }
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            } @else if (workflow.active().length) {
+              <h3>{{ 'multiDeposit.recoverSession' | translate }}</h3>
+              <mat-action-list>
+                @for (active of workflow.active(); track active.id) {
+                  <button
+                    type="button"
+                    mat-list-item
+                    (click)="refreshMultiDeposit(active.id)"
+                    [disabled]="workflow.busy()"
+                  >
+                    {{ active.reference }} · {{ active.customerName }} · {{ active.currencyCode }}
                   </button>
-                  <p>{{ detailsValidationMessage | translate }}</p>
+                }
+              </mat-action-list>
+            }
+            @if (changeMode && workflow.session() && sessionActive) {
+              <form class="details-card change-card" [formGroup]="depositForm">
+                <h3 id="session-change-heading" tabindex="-1">{{ 'multiDeposit.finishChange' | translate }}</h3>
+                <ng-container [ngTemplateOutlet]="cashCount"></ng-container>
+                @if (!workflow.pending()) {
+                  <mat-checkbox [formControl]="changeConfirmed">{{
+                    'multiDeposit.changeConfirmed' | translate
+                  }}</mat-checkbox>
+                }
+                <div class="session-actions">
+                  <button type="button" mat-stroked-button (click)="changeMode = false" [disabled]="workflow.busy()">
+                    {{ 'labels.buttons.Previous' | translate }}
+                  </button>
                   <button
                     type="button"
                     mat-flat-button
                     color="primary"
-                    class="details-next"
-                    [disabled]="!canContinueDetails"
-                    (click)="goToPreview(depositStepper)"
+                    (click)="deliverChange()"
+                    [disabled]="!workflow.canApply('change-delivery') || !changeConfirmed.value || !sessionCountMatches"
                   >
-                    {{ 'labels.buttons.Next' | translate }}<mat-icon iconPositionEnd>arrow_forward</mat-icon>
+                    {{ 'multiDeposit.deliverChange' | translate }}
                   </button>
-                </footer>
-              </form>
-              <aside class="deposit-sidebar" aria-labelledby="deposit-summary-heading">
-                @if (selectedSavingsAccount && !depositCurrencyReady) {
-                  <div class="receipt-recovery" role="alert">
-                    <p>{{ 'depositReceipt.currencyRequired' | translate }}</p>
-                    <button
-                      mat-button
-                      type="button"
-                      color="primary"
-                      (click)="retryDepositCurrency()"
-                      [disabled]="isLoadingDetails"
-                      data-testid="retry-deposit-currency"
-                    >
-                      {{ 'depositSelection.retry' | translate }}
-                    </button>
-                  </div>
-                }
-                <mat-card class="deposit-summary" data-testid="deposit-summary">
-                  <mat-card-content>
-                    <h2 id="deposit-summary-heading">{{ 'depositDetails.summary' | translate }}</h2>
-                    <div class="summary-line">
-                      <span>{{ 'labels.inputs.Account Balance' | translate }}</span
-                      ><strong>{{ money(currentBalance) }}</strong>
-                    </div>
-                    <div class="summary-line">
-                      <span>{{ 'labels.inputs.Deposit' | translate }}</span
-                      ><strong>{{
-                        depositForm.controls.transactionAmount.valid ? '+ ' + money(depositAmount) : '—'
-                      }}</strong>
-                    </div>
-                    <div class="estimated-balance">
-                      <span>{{ 'depositDetails.estimatedBalance' | translate }}</span
-                      ><strong>{{ money(estimatedBalance) }}</strong
-                      ><span>{{ accountCurrencyCode() }}</span>
-                    </div>
-                    <dl class="summary-details">
-                      <div>
-                        <dt>{{ 'labels.inputs.Deposit Type' | translate }}</dt>
-                        <dd>
-                          {{ (depositType === 'CASH' ? 'labels.inputs.Cash' : 'labels.inputs.Check') | translate }}
-                        </dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'labels.inputs.Transaction Date' | translate }}</dt>
-                        <dd>{{ summaryDate }}</dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'labels.inputs.Payment Type' | translate }}</dt>
-                        <dd>{{ paymentTypeName(depositForm.controls.paymentTypeId.value) || '—' }}</dd>
-                      </div>
-                      <div>
-                        <dt>{{ 'labels.inputs.Receipt Number' | translate }}</dt>
-                        <dd>{{ depositForm.controls.receiptNumber.value || '—' }}</dd>
-                      </div>
-                    </dl>
-                  </mat-card-content>
-                </mat-card>
-                <div class="safety-notice">
-                  <mat-icon aria-hidden="true">info_outline</mat-icon>
-                  <p>{{ 'depositDetails.notice' | translate }}</p>
                 </div>
-              </aside>
-            </div>
-          </mat-step>
-
-          <mat-step>
-            <ng-template matStepLabel>{{ 'labels.heading.Preview' | translate }}</ng-template>
-            <section class="confirmation-root" [attr.aria-label]="'labels.heading.Savings Account Deposit' | translate">
-              @if (depositStepper.selectedIndex === 2 && amlTransaction; as screeningTransaction) {
-                <mifosx-teller-aml-screening
-                  [transaction]="screeningTransaction"
-                  [customer]="customerName"
-                  [account]="selectedSavingsAccount?.accountNo || selectedSavingsAccount?.accountNumber || ''"
-                  (closed)="depositStepper.previous()"
-                />
+              </form>
+            }
+          </div>
+        }
+        @if (multiDeposit; as workflow) {
+          @if (workflow.lastReceipt() || viewedReceipt || (showSessionReceipt && workflow.session())) {
+            <!-- Receipt panels stay direct children of this section: print isolation relies on it. -->
+            <section
+              class="receipt-print-root"
+              aria-labelledby="deposit-receipts-heading"
+              data-testid="deposit-receipts"
+            >
+              <div class="receipt-root-header">
+                <h3 id="deposit-receipts-heading" tabindex="-1">{{ 'depositReceipts.title' | translate }}</h3>
+                <button type="button" mat-stroked-button (click)="closeReceipts()" [disabled]="workflow.busy()">
+                  {{ 'depositReceipts.close' | translate }}
+                </button>
+              </div>
+              @if (workflow.lastReceipt(); as receipt) {
+                <mifosx-deposit-receipt-panel [receiptNumber]="receipt.receiptNumber" [initial]="receipt" />
               }
-              @if (recordedNonPosting; as decision) {
-                <mat-card class="confirmation-card decision-recorded" role="status">
-                  <mat-card-content>
-                    <h2>{{ 'depositReceipt.nonPostingRecorded' | translate }}</h2>
-                    <p>
-                      {{ 'depositReceipt.requestReference' | translate }}: <strong>{{ decision.reference }}</strong>
-                    </p>
-                    <p>
-                      {{ 'depositReceipt.decisionNote' | translate }}: <strong>{{ decision.noteId }}</strong>
-                    </p>
-                  </mat-card-content>
-                </mat-card>
-              } @else if (receiptView; as view) {
-                <div class="confirmation-layout" [class.preview-summary]="!commandResult">
-                  <div class="confirmation-main">
-                    @if (commandResult) {
-                      <section
-                        class="confirmation-banner"
-                        role="status"
-                        aria-live="polite"
-                        data-testid="deposit-success"
-                      >
-                        <span class="confirmation-icon"><mat-icon aria-hidden="true">check_circle</mat-icon></span>
-                        <div class="confirmation-message">
-                          <span class="confirmation-status">{{ 'labels.inputs.Completed' | translate }}</span>
-                          <h2>{{ 'depositReceipt.success' | translate }}</h2>
-                          <p>{{ 'depositReceipt.confirmed' | translate }}</p>
-                        </div>
-                        <div class="confirmation-amount">
-                          <span>{{ 'labels.inputs.Amount' | translate }}</span>
-                          <div>
-                            <strong>{{ receiptMoney(view.amount) }}</strong> <span>{{ view.currency }}</span>
-                          </div>
-                        </div>
-                      </section>
-                    } @else {
-                      <section
-                        class="preview-notice"
-                        [class.uncertain]="outcomeUncertain"
-                        role="status"
-                        aria-live="polite"
-                      >
-                        @if (isSubmitting) {
+              @if (viewedReceipt && viewedReceipt !== workflow.lastReceipt()?.receiptNumber) {
+                <mifosx-deposit-receipt-panel [receiptNumber]="viewedReceipt" />
+              }
+              @if (showSessionReceipt && workflow.session(); as session) {
+                <mifosx-deposit-receipt-panel [sessionId]="session.id" />
+              }
+            </section>
+          }
+        }
+        @if (!multiDeposit || showSessionWizard) {
+          <mat-stepper
+            orientation="horizontal"
+            [linear]="!outcomeUncertain"
+            [selectedIndex]="initialStepIndex"
+            labelPosition="end"
+            (selectionChange)="onStepChange($event.selectedIndex)"
+            #depositStepper
+          >
+            <ng-template matStepperIcon="edit" let-index="index">{{ index + 1 }}</ng-template>
+            <ng-template matStepperIcon="done">
+              <fa-icon icon="check" size="sm"></fa-icon>
+            </ng-template>
+
+            <mat-step [stepControl]="lookupForm" [completed]="selectionReady" [editable]="!workflowLocked">
+              <ng-template matStepLabel>{{ 'labels.heading.Customer and Account' | translate }}</ng-template>
+              <div class="selection-layout">
+                <form [formGroup]="lookupForm" class="selection-card">
+                  <section class="selection-section" aria-labelledby="customer-heading">
+                    <div class="selection-heading">
+                      <span class="section-number" aria-hidden="true">1</span>
+                      <div>
+                        <h3 id="customer-heading">{{ 'labels.inputs.Client' | translate }}</h3>
+                        <p>
+                          {{ (multiDeposit ? sessionMessages.searchHint : 'depositSelection.searchHint') | translate }}
+                        </p>
+                      </div>
+                    </div>
+                    <div class="section-body">
+                      <mat-form-field appearance="outline" class="customer-search" subscriptSizing="dynamic">
+                        <mat-label>{{ 'labels.buttons.Search' | translate }}</mat-label>
+                        <mat-icon matPrefix>search</mat-icon>
+                        <input
+                          matInput
+                          #customerSearch
+                          formControlName="search"
+                          [matAutocomplete]="lookupAutocomplete"
+                          [readonly]="workflowLocked || !!multiDeposit?.session()"
+                          (keydown.escape)="changeCustomer(customerSearch)"
+                          required
+                        />
+                        @if (isSearching) {
                           <mat-spinner
-                            diameter="32"
-                            [attr.aria-label]="'depositReceipt.processing' | translate"
+                            matSuffix
+                            diameter="20"
+                            [attr.aria-label]="'depositSelection.searching' | translate"
                           ></mat-spinner>
-                        } @else {
-                          <mat-icon aria-hidden="true">{{
-                            outcomeUncertain ? 'warning_amber' : 'fact_check'
-                          }}</mat-icon>
-                        }
-                        <div>
-                          <h2>
-                            {{
-                              (isSubmitting
-                                ? 'depositReceipt.processing'
-                                : outcomeUncertain
-                                  ? receiptMessages.uncertain
-                                  : receiptMessages.review
-                              ) | translate
-                            }}
-                          </h2>
-                          <p>
-                            {{
-                              (outcomeUncertain
-                                ? receiptMessages.reconcile
-                                : isSubmitting
-                                  ? receiptMessages.wait
-                                  : receiptMessages.reviewHint
-                              ) | translate
-                            }}
-                          </p>
-                          @if (outcomeUncertain) {
-                            <p class="request-reference">
-                              {{ 'depositReceipt.requestReference' | translate }}:
-                              <strong>{{ view.receiptNumber || '—' }}</strong>
-                            </p>
-                            @if (accountHistoryRoute) {
-                              <a mat-button color="primary" [routerLink]="accountHistoryRoute">{{
-                                'depositReceipt.reviewHistory' | translate
-                              }}</a>
-                              <div class="deposit-recovery-controls">
-                                <p>{{ 'depositReceipt.recoveryHint' | translate }}</p>
-                                <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                                  <mat-label>{{ 'labels.inputs.Transaction Id' | translate }}</mat-label>
-                                  <input
-                                    matInput
-                                    [formControl]="recoveryTransactionId"
-                                    inputmode="numeric"
-                                    maxlength="64"
-                                    [readonly]="isVerifyingDeposit || isRecordingDecision"
-                                  />
-                                </mat-form-field>
-                                <button
-                                  mat-stroked-button
-                                  type="button"
-                                  color="primary"
-                                  (click)="verifyUncertainDeposit()"
-                                  [disabled]="
-                                    recoveryTransactionId.invalid || isVerifyingDeposit || isRecordingDecision
-                                  "
-                                >
-                                  {{
-                                    (isVerifyingDeposit ? receiptMessages.verifying : receiptMessages.verifyTransaction)
-                                      | translate
-                                  }}
-                                </button>
-                                @if (recoveryError) {
-                                  <p role="alert">{{ recoveryError | translate }}</p>
-                                }
-                              </div>
-                            }
-                            @if (canRecordNonPosting) {
-                              <section class="non-posting-reconciliation" [formGroup]="nonPostingForm">
-                                <h3>{{ 'depositReceipt.nonPostingTitle' | translate }}</h3>
-                                <p>{{ 'depositReceipt.nonPostingHint' | translate }}</p>
-                                <div class="non-posting-fields">
-                                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                                    <mat-label>{{ 'labels.inputs.Status' | translate }}</mat-label>
-                                    <mat-select formControlName="outcome" [disabled]="isRecordingDecision">
-                                      <mat-option value="NOT_POSTED">{{
-                                        'depositReceipt.notPosted' | translate
-                                      }}</mat-option>
-                                      <mat-option value="REJECTED">{{
-                                        'depositReceipt.definitivelyRejected' | translate
-                                      }}</mat-option>
-                                    </mat-select>
-                                  </mat-form-field>
-                                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                                    <mat-label>{{ 'depositReceipt.repeatReference' | translate }}</mat-label>
-                                    <input
-                                      matInput
-                                      formControlName="reference"
-                                      maxlength="50"
-                                      [readonly]="isRecordingDecision"
-                                    />
-                                  </mat-form-field>
-                                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                                    <mat-label>{{ 'depositReceipt.evidenceReference' | translate }}</mat-label>
-                                    <input
-                                      matInput
-                                      formControlName="evidence"
-                                      maxlength="100"
-                                      [readonly]="isRecordingDecision"
-                                    />
-                                  </mat-form-field>
-                                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-                                    <mat-label>{{ 'depositReceipt.decisionReason' | translate }}</mat-label>
-                                    <textarea
-                                      matInput
-                                      formControlName="reason"
-                                      maxlength="400"
-                                      rows="3"
-                                      [readonly]="isRecordingDecision"
-                                    ></textarea>
-                                  </mat-form-field>
-                                </div>
-                                <mat-checkbox formControlName="acknowledged" [disabled]="isRecordingDecision">{{
-                                  'depositReceipt.nonPostingAcknowledgment' | translate
-                                }}</mat-checkbox>
-                                <button
-                                  mat-stroked-button
-                                  type="button"
-                                  color="primary"
-                                  (click)="recordNonPostingDecision()"
-                                  [disabled]="!canSubmitNonPosting"
-                                  [attr.aria-busy]="isRecordingDecision"
-                                >
-                                  {{ 'depositReceipt.recordNonPosting' | translate }}
-                                </button>
-                              </section>
-                            }
-                          }
-                        </div>
-                      </section>
-                    }
-
-                    <mat-card class="confirmation-card account-confirmation">
-                      <mat-card-content>
-                        <div class="confirmation-card-heading">
-                          <h2>{{ 'labels.inputs.Account' | translate }}</h2>
-                          @if (accountRoute && !isSubmitting) {
-                            <a mat-button color="primary" [routerLink]="accountRoute">{{
-                              'depositReceipt.viewAccount' | translate
-                            }}</a>
-                          }
-                        </div>
-                        <div class="confirmed-account">
-                          <span class="confirmed-avatar" aria-hidden="true">{{ customerInitials }}</span>
-                          <div>
-                            <strong>{{ view.customer || '—' }}</strong
-                            ><span>{{ 'labels.inputs.Client' | translate }} {{ view.customerNumber }}</span>
-                          </div>
-                          <div>
-                            <span>{{ 'labels.heading.Savings Account' | translate }}</span
-                            ><strong class="receipt-identifier">{{ view.accountNumber || '—' }}</strong>
-                          </div>
-                          <div>
-                            <span>{{ 'labels.inputs.Product' | translate }}</span
-                            ><strong>{{ view.product || '—' }}</strong>
-                          </div>
-                          <div>
-                            <span>{{ 'labels.inputs.Currency' | translate }}</span
-                            ><strong>{{ view.currency || '—' }}</strong>
-                          </div>
-                        </div>
-                        @if (commandResult) {
-                          <div
-                            class="balance-reconciliation"
-                            [class.balance-equation]="view.previousBalance !== null"
-                            data-testid="confirmed-balances"
+                        } @else if (lookupForm.controls.search.value && !commandResult && !multiDeposit?.session()) {
+                          <button
+                            type="button"
+                            mat-icon-button
+                            matSuffix
+                            (click)="changeCustomer(customerSearch)"
+                            [disabled]="isSubmitting"
+                            [attr.aria-label]="'depositSelection.clearSearch' | translate"
                           >
-                            @if (view.previousBalance !== null) {
-                              <div>
-                                <span>{{ 'depositReceipt.previousBalance' | translate }}</span
-                                ><strong>{{ receiptMoney(view.previousBalance) }}</strong>
-                              </div>
-                              <span class="balance-operator" aria-hidden="true">+</span>
-                            }
-                            <div>
-                              <span>{{ 'labels.inputs.Deposit' | translate }}</span
-                              ><strong>{{ receiptMoney(view.amount) }}</strong>
+                            <mat-icon>close</mat-icon>
+                          </button>
+                        }
+                        @if (lookupForm.controls.search.hasError('required')) {
+                          <mat-error>{{ 'depositSelection.searchRequired' | translate }}</mat-error>
+                        }
+                      </mat-form-field>
+                      <mat-autocomplete
+                        #lookupAutocomplete="matAutocomplete"
+                        [displayWith]="displayLookupResult"
+                        (optionSelected)="selectLookupResult($event.option.value)"
+                      >
+                        @for (result of searchResults; track result) {
+                          <mat-option [value]="result">
+                            {{ result.entityName || result.displayName || result.name }} ·
+                            {{ result.entityAccountNo || result.accountNo || result.entityId || result.accountId }} ({{
+                              (entityType(result) === 'savings'
+                                ? 'labels.heading.Savings Account'
+                                : 'labels.inputs.Client'
+                              ) | translate
+                            }})
+                          </mat-option>
+                        }
+                        @if (hasSearched && !searchResults.length) {
+                          <mat-option disabled>{{ 'depositSelection.noResults' | translate }}</mat-option>
+                        }
+                      </mat-autocomplete>
+                      <div aria-live="polite" class="selection-status">
+                        @if (isSearching) {
+                          <p>{{ 'depositSelection.searching' | translate }}</p>
+                        }
+                        @if (isLoadingAccounts) {
+                          <div class="loading-state">
+                            <mat-spinner diameter="24"></mat-spinner
+                            >{{ 'depositSelection.loadingAccounts' | translate }}
+                          </div>
+                        }
+                      </div>
+                      @if (customer) {
+                        <div class="customer-card" data-testid="customer-card">
+                          <span class="customer-avatar" aria-hidden="true">{{ customerInitials }}</span>
+                          <div class="customer-information">
+                            <div class="customer-title">
+                              <strong>{{ customerName }}</strong>
+                              @if (customerStatusLabel(customer); as customerStatusKey) {
+                                <span class="status-badge" [class.active]="customer.active === true">
+                                  {{ customerStatusKey | translate }}
+                                </span>
+                              }
                             </div>
-                            @if (view.previousBalance !== null) {
-                              <span class="balance-operator" aria-hidden="true">=</span>
-                            }
-                            <div class="confirmed-balance">
-                              <span>{{ 'depositReceipt.resultingBalance' | translate }}</span
-                              ><strong>{{
-                                view.resultingBalance === null
-                                  ? ('depositReceipt.unavailable' | translate)
-                                  : receiptMoney(view.resultingBalance)
-                              }}</strong
-                              ><span>{{ view.currency }}</span>
+                            <div class="customer-metadata">
+                              <span
+                                >{{ 'labels.inputs.Client ID' | translate }}
+                                <strong>{{ customer.accountNo || customer.id }}</strong></span
+                              >
+                              @if (customer.mobileNo) {
+                                <span
+                                  >{{ 'labels.inputs.Phone' | translate }}
+                                  <strong>{{ customer.mobileNo }}</strong></span
+                                >
+                              }
+                              @if (customer.officeName) {
+                                <span
+                                  >{{ 'labels.inputs.Office' | translate }}
+                                  <strong>{{ customer.officeName }}</strong></span
+                                >
+                              }
                             </div>
                           </div>
-                          @if (view.previousBalance === null) {
-                            <p class="balance-explanation">{{ 'depositReceipt.balanceNotice' | translate }}</p>
-                          }
+                          <button
+                            type="button"
+                            mat-button
+                            class="change-customer"
+                            (click)="changeCustomer(customerSearch)"
+                            [disabled]="workflowLocked || !!multiDeposit?.session()"
+                          >
+                            {{ 'depositSelection.changeCustomer' | translate }}
+                          </button>
+                        </div>
+                      }
+                    </div>
+                  </section>
+                  <section class="selection-section" aria-labelledby="accounts-heading">
+                    <div class="selection-heading">
+                      <span class="section-number" aria-hidden="true">2</span>
+                      <div>
+                        <h3 id="accounts-heading" tabindex="-1">{{ 'labels.heading.Savings Account' | translate }}</h3>
+                        <p>{{ 'depositSelection.accountHint' | translate }}</p>
+                      </div>
+                    </div>
+                    <div class="section-body">
+                      <mat-radio-group
+                        formControlName="savingsAccount"
+                        aria-labelledby="accounts-heading"
+                        class="account-options"
+                      >
+                        @for (account of savingsAccounts; track savingsAccountId(account)) {
+                          <mat-radio-button
+                            class="account-card"
+                            [value]="account"
+                            [class.selected]="
+                              savingsAccountId(account) === savingsAccountId(selectedSavingsAccount || {})
+                            "
+                            [class.ineligible]="!canSelectAccount(account)"
+                            [disabled]="!canSelectAccount(account) || workflowLocked"
+                            (dblclick)="selectAccount(account)"
+                          >
+                            <span class="account-card-content">
+                              <span class="account-information">
+                                <span class="account-title"
+                                  ><strong>{{
+                                    account.productName ||
+                                      account.savingsProductName ||
+                                      ('labels.heading.Savings Account' | translate)
+                                  }}</strong>
+                                  <span class="status-badge" [class.active]="isActiveSavingsAccount(account)">
+                                    {{ accountStatusLabel(account) | translate }}
+                                  </span>
+                                </span>
+                                <span class="account-number">{{
+                                  account.accountNo || account.accountNumber || account.id
+                                }}</span>
+                                @if (account.depositType | statusLabel: 'depositType'; as depositTypeKey) {
+                                  <span class="secondary-text">{{ depositTypeKey | translate }}</span>
+                                }
+                                @if (multiDeposit && canSelectAccount(account)) {
+                                  <span class="secondary-text">{{ 'multiDeposit.eligible' | translate }}</span>
+                                }
+                                @if (!canSelectAccount(account)) {
+                                  <span class="ineligible-reason"
+                                    ><mat-icon>block</mat-icon
+                                    >{{
+                                      (multiDeposit ? sessionMessages.ineligible : 'depositSelection.ineligible')
+                                        | translate
+                                    }}</span
+                                  >
+                                }
+                              </span>
+                              <span class="account-balance">
+                                <span class="secondary-text">{{ balanceLabel(account) | translate }}</span>
+                                @if (
+                                  accountBalance(account) === null &&
+                                  account.positionBalance !== null &&
+                                  account.positionBalance !== undefined
+                                ) {
+                                  <span
+                                    ><strong>{{ positionMoney(account.positionBalance, account.currencyCode) }}</strong>
+                                    <span class="secondary-text">{{ account.currencyCode }}</span>
+                                  </span>
+                                } @else if (accountBalance(account) !== null) {
+                                  <span
+                                    ><strong>{{ formatMoney(accountBalance(account), account) }}</strong>
+                                    <span class="secondary-text">{{
+                                      account.currency?.code || account.currencyCode
+                                    }}</span></span
+                                  >
+                                } @else {
+                                  <span class="secondary-text">{{ 'depositSelection.unavailable' | translate }}</span>
+                                }
+                              </span>
+                            </span>
+                          </mat-radio-button>
                         }
-                      </mat-card-content>
-                    </mat-card>
-
-                    <mat-card class="confirmation-card">
-                      <mat-card-content>
-                        <h2>{{ 'labels.heading.Deposit Details' | translate }}</h2>
-                        <dl class="confirmation-details">
+                      </mat-radio-group>
+                      @if (loanAccounts.length) {
+                        <h3>{{ 'multiDeposit.loanAccounts' | translate }}</h3>
+                        <ul class="session-list">
+                          @for (loan of loanAccounts; track loan.accountId) {
+                            <li>
+                              <span
+                                ><strong>{{ loan.productName }} · {{ loan.accountNo }}</strong>
+                                <small>{{ loanStatus(loan) | translate }} · {{ loan.currencyCode }}</small></span
+                              >
+                              <strong>{{ positionMoney(loan.balance, loan.currencyCode) }}</strong>
+                            </li>
+                          }
+                        </ul>
+                      }
+                      @if (!isLoadingAccounts && !savingsAccounts.length) {
+                        <p class="empty-state">
+                          {{
+                            (customer ? 'depositSelection.noAccounts' : 'depositSelection.chooseCustomer') | translate
+                          }}
+                        </p>
+                      }
+                      @if (isLoadingTemplate || isLoadingDetails) {
+                        <div class="loading-state" role="status">
+                          <mat-spinner diameter="24"></mat-spinner>{{ 'depositSelection.loadingSelection' | translate }}
+                        </div>
+                      }
+                      @if (errorMessage && !isLoadingAccounts && !isLoadingTemplate) {
+                        <button type="button" mat-button (click)="retrySelection(customerSearch)">
+                          {{ 'labels.buttons.Retry' | translate }}
+                        </button>
+                      }
+                    </div>
+                  </section>
+                  <footer class="selection-footer">
+                    <a mat-stroked-button [routerLink]="['/organization/base-teller']" [disabled]="isSubmitting">{{
+                      'labels.buttons.Cancel' | translate
+                    }}</a>
+                    <p class="destination-summary" data-testid="destination-summary">
+                      @if (selectedSavingsAccount) {
+                        {{ 'depositSelection.depositInto' | translate }}
+                        <strong>{{
+                          selectedSavingsAccount.productName || selectedSavingsAccount.savingsProductName
+                        }}</strong>
+                        ·
+                        {{ selectedSavingsAccount.accountNo || selectedSavingsAccount.accountNumber }}
+                      } @else {
+                        {{ 'depositSelection.chooseAccount' | translate }}
+                      }
+                    </p>
+                    <button
+                      type="button"
+                      mat-flat-button
+                      matStepperNext
+                      class="selection-next"
+                      [disabled]="!selectionReady || workflowLocked"
+                    >
+                      {{ 'labels.buttons.Next' | translate }}<mat-icon iconPositionEnd>arrow_forward</mat-icon>
+                    </button>
+                  </footer>
+                </form>
+                <aside
+                  class="account-context"
+                  [attr.aria-label]="'depositSelection.selectedAccount' | translate"
+                  aria-live="polite"
+                >
+                  <mat-card class="account-details">
+                    <mat-card-content>
+                      <h3>{{ 'depositSelection.selectedAccount' | translate }}</h3>
+                      @if (selectedSavingsAccount; as selected) {
+                        <div class="balance-panel">
+                          <span>{{ balanceLabel(selected) | translate }}</span>
+                          @if (accountBalance(selected) !== null) {
+                            <div>
+                              <strong>{{ formatMoney(accountBalance(selected), selected) }}</strong>
+                              {{ selected.currency?.code || selected.currencyCode }}
+                            </div>
+                          } @else {
+                            <p>{{ 'depositSelection.unavailable' | translate }}</p>
+                          }
+                        </div>
+                        <dl class="account-details-grid">
                           <div>
-                            <dt>{{ 'labels.inputs.Deposit Type' | translate }}</dt>
+                            <dt>{{ 'labels.inputs.Product' | translate }}</dt>
                             <dd>
                               {{
-                                (view.depositType === 'CASH' ? 'labels.inputs.Cash' : 'labels.inputs.Check') | translate
+                                selected.productName ||
+                                  selected.savingsProductName ||
+                                  ('depositSelection.unavailable' | translate)
                               }}
                             </dd>
                           </div>
-                          <div>
-                            <dt>{{ 'labels.inputs.Payment Type' | translate }}</dt>
-                            <dd>{{ view.paymentMethod || '—' }}</dd>
-                          </div>
-                          <div>
-                            <dt>
-                              {{
-                                (view.dateFromReceipt ? 'labels.inputs.Transaction Date' : 'depositReceipt.requestDate')
-                                  | translate
-                              }}
-                            </dt>
-                            <dd>{{ receiptDate }}</dd>
-                          </div>
-                          <div>
-                            <dt>{{ 'labels.inputs.Notes' | translate }}</dt>
-                            <dd class="receipt-note">{{ view.note || ('depositReceipt.noNote' | translate) }}</dd>
-                          </div>
-                        </dl>
-                      </mat-card-content>
-                    </mat-card>
-                  </div>
-
-                  @if (commandResult) {
-                    <mat-card class="confirmation-card receipt" aria-labelledby="receipt-heading">
-                      <mat-card-content>
-                        <div class="receipt-brand">
-                          <img src="assets/images/MifosX_logo.png" alt="Mifos X" /><strong>Mifos X</strong>
-                        </div>
-                        <div class="receipt-total">
-                          <h2 id="receipt-heading">{{ 'labels.heading.Payment Receipt' | translate }}</h2>
-                          <strong>{{ receiptMoney(view.amount) }}</strong
-                          ><span>{{ view.currency }}</span>
-                        </div>
-                        @if (!view.amountFromReceipt) {
-                          <p class="receipt-data-notice">{{ 'depositReceipt.requestAmount' | translate }}</p>
-                        }
-                        @if (isLoadingReceipt) {
-                          <div class="receipt-recovery" role="status">
-                            <mat-spinner diameter="24"></mat-spinner
-                            ><span>{{ 'depositReceipt.loading' | translate }}</span>
-                          </div>
-                        }
-                        @if (receiptUnavailable) {
-                          <div class="receipt-recovery" role="status">
-                            <p>{{ 'depositReceipt.detailsUnavailable' | translate }}</p>
-                            @if (view.transactionId) {
-                              <button
-                                mat-button
-                                type="button"
-                                color="primary"
-                                (click)="retryReceipt()"
-                                [disabled]="isLoadingReceipt || isExportingPdf"
-                              >
-                                {{ 'depositReceipt.retryDetails' | translate }}
-                              </button>
-                            }
-                          </div>
-                        }
-                        <dl class="receipt-fields">
-                          @for (field of receiptFields; track field.label) {
+                          @if (selected.timeline?.activatedOnDate) {
                             <div>
-                              <dt>{{ field.label }}</dt>
-                              <dd>{{ field.value }}</dd>
+                              <dt>{{ 'labels.inputs.Opening Date' | translate }}</dt>
+                              <dd>{{ formatAccountDate(selected.timeline.activatedOnDate) }}</dd>
+                            </div>
+                          }
+                          @if (selected.nominalAnnualInterestRate !== undefined) {
+                            <div>
+                              <dt>{{ 'labels.inputs.Nominal Annual Interest' | translate }}</dt>
+                              <dd>{{ selected.nominalAnnualInterestRate | number }}%</dd>
+                            </div>
+                          }
+                          @if (selected.minRequiredBalance !== undefined) {
+                            <div>
+                              <dt>{{ 'labels.inputs.Minimum Balance' | translate }}</dt>
+                              <dd>{{ formatMoney(selected.minRequiredBalance, selected) }}</dd>
                             </div>
                           }
                         </dl>
-                        @if (!view.receiptConfirmed) {
-                          <p class="receipt-data-notice">{{ 'depositReceipt.referenceNotice' | translate }}</p>
+                        @if (accountDetailsUnavailable) {
+                          <p class="secondary-text" role="status">
+                            {{ 'depositSelection.detailsUnavailable' | translate }}
+                          </p>
                         }
-                        <div class="receipt-actions">
-                          <button
-                            mat-flat-button
-                            type="button"
-                            color="primary"
-                            (click)="printReceipt()"
-                            [disabled]="isLoadingReceipt || isExportingPdf"
-                          >
-                            <mat-icon>print</mat-icon>{{ 'labels.buttons.Print Receipt' | translate }}
-                          </button>
-                          <button
-                            mat-stroked-button
-                            type="button"
-                            color="primary"
-                            (click)="downloadReceiptPdf()"
-                            [disabled]="isExportingPdf || isLoadingReceipt"
-                            [attr.aria-label]="'depositReceipt.downloadPdf' | translate"
-                          >
-                            @if (isExportingPdf) {
-                              <mat-spinner diameter="20"></mat-spinner>
-                            } @else {
-                              <mat-icon>download</mat-icon>
-                            }
-                            {{ 'depositReceipt.downloadPdf' | translate }}
-                          </button>
-                        </div>
-                        @if (pdfError) {
-                          <p class="receipt-export-error" role="alert">{{ 'depositReceipt.pdfFailed' | translate }}</p>
+                        <h4>{{ 'labels.heading.Recent Transactions' | translate }}</h4>
+                        @if (isLoadingDetails) {
+                          <p class="secondary-text">{{ 'depositSelection.loadingSelection' | translate }}</p>
+                        } @else {
+                          @for (transaction of recentTransactions; track transaction.id) {
+                            <div class="recent-transaction">
+                              <span
+                                class="movement-icon"
+                                [class.credit]="transactionDirection(transaction) === '+'"
+                                [class.debit]="transactionDirection(transaction) === '−'"
+                                aria-hidden="true"
+                              >
+                                <mat-icon>{{
+                                  transactionDirection(transaction) === '+'
+                                    ? 'arrow_upward'
+                                    : transactionDirection(transaction) === '−'
+                                      ? 'arrow_downward'
+                                      : 'history'
+                                }}</mat-icon>
+                              </span>
+                              <div class="movement-description">
+                                <strong>{{
+                                  transaction.transactionType?.value || ('labels.inputs.Transaction' | translate)
+                                }}</strong>
+                                <span class="secondary-text"
+                                  >{{ formatAccountDate(transaction.date) }}
+                                  @if (transaction.reversed || transaction.isReversal) {
+                                    · {{ 'labels.inputs.Reversed' | translate }}
+                                  }
+                                </span>
+                              </div>
+                              <strong
+                                class="movement-amount"
+                                [class.credit]="transactionDirection(transaction) === '+'"
+                                [class.debit]="transactionDirection(transaction) === '−'"
+                              >
+                                {{ transactionDirection(transaction)
+                                }}{{
+                                  formatMoney(transaction.amount, selected, transaction.currency || selected.currency)
+                                }}
+                                <span>{{
+                                  transaction.currency?.code || selected.currency?.code || selected.currencyCode
+                                }}</span>
+                              </strong>
+                            </div>
+                          } @empty {
+                            <p class="secondary-text">{{ 'depositSelection.historyUnavailable' | translate }}</p>
+                          }
                         }
-                      </mat-card-content>
-                    </mat-card>
-                  } @else {
-                    <mat-card class="confirmation-card preview-total">
-                      <mat-card-content>
-                        <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
-                        <h2>{{ 'depositDetails.depositAmount' | translate }}</h2>
-                        <strong>{{ receiptMoney(view.amount) }}</strong
-                        ><span>{{ view.currency }}</span>
-                        <p>
-                          {{
-                            (isSubmitting
-                              ? 'depositReceipt.processing'
-                              : outcomeUncertain
-                                ? receiptMessages.uncertain
-                                : receiptMessages.notSubmitted
-                            ) | translate
-                          }}
-                        </p>
-                        <div class="preview-reference">
-                          <span>{{ 'depositReceipt.requestReference' | translate }}</span
-                          ><strong>{{ view.receiptNumber || '—' }}</strong>
-                        </div>
-                      </mat-card-content>
-                    </mat-card>
-                  }
-                </div>
-              } @else {
-                <p class="preview-notice" role="alert">
-                  {{ (outcomeUncertain ? receiptMessages.reconcile : 'depositDetails.selectionInvalid') | translate }}
-                </p>
-              }
+                      } @else {
+                        <p class="empty-state">{{ 'depositSelection.chooseAccount' | translate }}</p>
+                      }
+                    </mat-card-content>
+                  </mat-card>
+                  <div class="safety-notice">
+                    <mat-icon aria-hidden="true">info_outline</mat-icon>
+                    <p>{{ 'depositSelection.safetyNotice' | translate }}</p>
+                  </div>
+                </aside>
+              </div>
+            </mat-step>
 
-              <footer class="confirmation-footer">
-                @if (commandResult || recordedNonPosting) {
-                  @if (commandResult) {
-                    <div class="reversal-guidance">
-                      <mat-icon aria-hidden="true">info_outline</mat-icon>
-                      <p>
-                        {{ 'depositReceipt.reversalGuidance' | translate }}
-                        @if (canReviewReversal && accountHistoryRoute) {
-                          <a [routerLink]="accountHistoryRoute">{{ 'depositReceipt.reviewHistory' | translate }}</a>
+            <mat-step
+              [stepControl]="multiDeposit ? null : depositForm"
+              [completed]="multiDeposit ? !!review : canContinueDetails || !!commandResult"
+              [editable]="!workflowLocked"
+            >
+              <ng-template matStepLabel>{{ 'labels.heading.Deposit Details' | translate }}</ng-template>
+              @if (selectedSavingsAccount; as account) {
+                <div class="deposit-context" data-testid="deposit-context">
+                  <span class="customer-avatar" aria-hidden="true">{{ customerInitials }}</span>
+                  <strong>{{ customerName }}</strong>
+                  <span class="context-product">{{ account.productName || account.savingsProductName }}</span>
+                  <span class="account-number">{{ account.accountNo || account.accountNumber }}</span>
+                  <span
+                    >{{ 'labels.inputs.Account Balance' | translate }}
+                    <strong>{{ money(currentBalance) }}</strong></span
+                  >
+                  <button
+                    type="button"
+                    mat-button
+                    color="primary"
+                    (click)="changeDestination(depositStepper)"
+                    [disabled]="workflowLocked"
+                  >
+                    {{ 'depositDetails.changeAccount' | translate }}
+                  </button>
+                </div>
+              }
+              <div class="details-layout">
+                <form [formGroup]="depositForm" class="details-card">
+                  <section class="details-entry">
+                    <div class="amount-type-grid">
+                      @if (multiDeposit) {
+                        <mat-form-field appearance="outline" class="deposit-amount" subscriptSizing="dynamic">
+                          <mat-label>{{
+                            (depositType === 'CHECK' ? 'depositChecks.declaredAmount' : 'depositDetails.depositAmount')
+                              | translate
+                          }}</mat-label>
+                          <input
+                            matInput
+                            inputmode="decimal"
+                            formControlName="transactionAmount"
+                            [readonly]="depositType === 'CHECK' ? workflowLocked : !canEditSessionDeposit"
+                            required
+                          />
+                          <span matSuffix class="currency-code">{{ accountCurrencyCode() }}</span>
+                          <mat-error>{{ 'depositDetails.amountInvalid' | translate }}</mat-error>
+                        </mat-form-field>
+                        @if (canChooseChecks) {
+                          <div class="deposit-type-field">
+                            <span id="session-funding-label">{{ 'labels.inputs.Deposit Type' | translate }}</span>
+                            <mat-button-toggle-group
+                              formControlName="depositType"
+                              aria-labelledby="session-funding-label"
+                              class="deposit-type-toggle"
+                              data-testid="funding-toggle"
+                            >
+                              <mat-button-toggle value="CASH" [disabled]="workflowLocked"
+                                ><mat-icon aria-hidden="true">payments</mat-icon
+                                >{{ 'labels.inputs.Cash' | translate }}</mat-button-toggle
+                              >
+                              <mat-button-toggle value="CHECK" [disabled]="workflowLocked"
+                                ><mat-icon aria-hidden="true">request_quote</mat-icon
+                                >{{ 'labels.inputs.Check' | translate }}</mat-button-toggle
+                              >
+                            </mat-button-toggle-group>
+                          </div>
                         }
-                      </p>
+                        @if (depositType === 'CASH' && showSessionCount) {
+                          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                            <mat-label>{{
+                              (multiDeposit.session() ? sessionMessages.additionalCash : 'multiDeposit.cashReceived')
+                                | translate
+                            }}</mat-label>
+                            <input
+                              matInput
+                              inputmode="decimal"
+                              [formControl]="cashReceived"
+                              [readonly]="!canEditSessionDeposit"
+                            />
+                            <span matSuffix class="currency-code">{{ accountCurrencyCode() }}</span>
+                          </mat-form-field>
+                        }
+                      } @else {
+                        <mat-form-field appearance="outline" class="deposit-amount" subscriptSizing="dynamic">
+                          <mat-label>{{ 'depositDetails.depositAmount' | translate }}</mat-label>
+                          <input
+                            type="number"
+                            inputmode="decimal"
+                            matInput
+                            formControlName="transactionAmount"
+                            [step]="currencyStep"
+                            [min]="currencyStep"
+                            required
+                          />
+                          <span matPrefix class="currency-prefix">{{ currencySymbol }}</span>
+                          <span matSuffix class="currency-code">{{ accountCurrencyCode() }}</span>
+                          <mat-hint>{{
+                            depositForm.controls.transactionAmount.valid ? money(depositAmount) : ''
+                          }}</mat-hint>
+                          <mat-error>{{ 'depositDetails.amountInvalid' | translate }}</mat-error>
+                        </mat-form-field>
+                        <div class="deposit-type-field">
+                          <span id="deposit-type-label">{{ 'labels.inputs.Deposit Type' | translate }}</span>
+                          <mat-button-toggle-group
+                            formControlName="depositType"
+                            aria-labelledby="deposit-type-label"
+                            class="deposit-type-toggle"
+                          >
+                            <mat-button-toggle value="CASH"
+                              ><mat-icon aria-hidden="true">payments</mat-icon
+                              >{{ 'labels.inputs.Cash' | translate }}</mat-button-toggle
+                            >
+                            <mat-button-toggle value="CHECK"
+                              ><mat-icon aria-hidden="true">credit_card</mat-icon
+                              >{{ 'labels.inputs.Check' | translate }}</mat-button-toggle
+                            >
+                          </mat-button-toggle-group>
+                        </div>
+                      }
+                    </div>
+                    <div class="deposit-metadata">
+                      @if (depositType === 'CASH' && multiDeposit?.session(); as session) {
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                          <mat-label>{{ 'labels.inputs.Payment Type' | translate }}</mat-label>
+                          <input
+                            matInput
+                            [value]="paymentTypeName(session.paymentTypeId) || session.paymentTypeId"
+                            readonly
+                          />
+                        </mat-form-field>
+                      } @else {
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                          <mat-label>{{ 'labels.inputs.Payment Type' | translate }}</mat-label>
+                          <mat-select formControlName="paymentTypeId" required>
+                            @for (paymentType of filteredPaymentTypeOptions; track paymentType.id) {
+                              <mat-option [value]="paymentType.id">{{
+                                paymentType.name || paymentType.value
+                              }}</mat-option>
+                            } @empty {
+                              <mat-option disabled>{{
+                                'labels.text.No eligible payment types available' | translate
+                              }}</mat-option>
+                            }
+                          </mat-select>
+                          <mat-error>{{ 'depositDetails.paymentRequired' | translate }}</mat-error>
+                        </mat-form-field>
+                      }
+                      @if (multiDeposit) {
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                          <mat-label>{{ 'labels.inputs.Transaction Date' | translate }}</mat-label>
+                          <input matInput [value]="multiDeposit.session()?.businessDate || summaryDate" readonly />
+                        </mat-form-field>
+                      } @else {
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                          <mat-label>{{ 'labels.inputs.Transaction Date' | translate }}</mat-label>
+                          <input
+                            matInput
+                            [min]="minDate"
+                            [max]="maxDate"
+                            [matDatepicker]="transactionDatePicker"
+                            formControlName="transactionDate"
+                            required
+                          />
+                          <mat-datepicker-toggle matSuffix [for]="transactionDatePicker"></mat-datepicker-toggle>
+                          <mat-datepicker #transactionDatePicker></mat-datepicker>
+                          <mat-error>{{ 'depositDetails.dateInvalid' | translate }}</mat-error>
+                        </mat-form-field>
+                        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="receipt-field">
+                          <mat-label>{{ 'labels.inputs.Receipt Number' | translate }}</mat-label>
+                          <input matInput formControlName="receiptNumber" maxlength="50" readonly />
+                          <mat-hint>{{ 'depositDetails.generatedReceipt' | translate }}</mat-hint>
+                        </mat-form-field>
+                      }
+                    </div>
+                    @if (multiDeposit && depositType === 'CASH' && sessionDepositUnits !== null) {
+                      <dl class="session-totals" aria-live="polite">
+                        @if (multiDeposit.session()) {
+                          <div>
+                            <dt>{{ 'multiDeposit.covered' | translate }}</dt>
+                            <dd>{{ sessionUnitMoney(coveredUnits) }}</dd>
+                          </div>
+                        }
+                        @if (projectedRemainingUnits !== null) {
+                          <div>
+                            <dt>{{ 'multiDeposit.projectedRemaining' | translate }}</dt>
+                            <dd>{{ sessionUnitMoney(projectedRemainingUnits) }}</dd>
+                          </div>
+                        }
+                        @if (multiDeposit.session() && hasShortfall) {
+                          <div class="session-shortfall">
+                            <dt>{{ 'multiDeposit.shortfall' | translate }}</dt>
+                            <dd>{{ sessionUnitMoney(shortfallUnits) }}</dd>
+                          </div>
+                        }
+                      </dl>
+                    }
+                  </section>
+                  @if (depositType === 'CASH' && (!multiDeposit || showSessionCount)) {
+                    <ng-container [ngTemplateOutlet]="cashCount"></ng-container>
+                  }
+                  @if (multiDeposit && checkCaptureStarted) {
+                    <!-- Kept while the teller switches funding so captured checks are never lost. -->
+                    <mifosx-deposit-check-list
+                      class="check-list-section"
+                      [hidden]="depositType !== 'CHECK'"
+                      [currency]="accountCurrencyCode()"
+                      [precision]="currencyPrecision"
+                      [declaredAmount]="depositForm.controls.transactionAmount.value"
+                      [canAuthorizeClearing]="multiDeposit.canAuthorizeClearing"
+                      [locked]="workflowLocked"
+                    />
+                    @if (depositType === 'CHECK' && !multiDeposit.session()) {
+                      <p class="session-check-note" role="note">{{ 'depositChecks.noSessionNote' | translate }}</p>
+                    }
+                  }
+                  @if (depositType === 'CHECK' && !multiDeposit) {
+                    <section class="funding-panel form-grid">
+                      <mat-form-field>
+                        <mat-label>{{ 'labels.inputs.Account Number' | translate }}</mat-label>
+                        <input matInput formControlName="accountNumber" required maxlength="50" />
+                        <mat-error>{{ 'depositDetails.checkRequired' | translate }}</mat-error>
+                      </mat-form-field>
+                      <mat-form-field>
+                        <mat-label>{{ 'labels.inputs.Cheque Number' | translate }}</mat-label>
+                        <input matInput formControlName="checkNumber" required maxlength="50" />
+                        <mat-error>{{ 'depositDetails.checkRequired' | translate }}</mat-error>
+                      </mat-form-field>
+                      <mat-form-field>
+                        <mat-label>{{ 'labels.inputs.Routing Code' | translate }}</mat-label>
+                        <input matInput formControlName="routingCode" required maxlength="50" />
+                        <mat-error>{{ 'depositDetails.checkRequired' | translate }}</mat-error>
+                      </mat-form-field>
+                      <mat-form-field>
+                        <mat-label>{{ 'labels.inputs.Bank Number' | translate }}</mat-label>
+                        <input matInput formControlName="bankNumber" required maxlength="50" />
+                        <mat-error>{{ 'depositDetails.checkRequired' | translate }}</mat-error>
+                      </mat-form-field>
+                    </section>
+                  }
+
+                  @if (!multiDeposit) {
+                    <section class="deposit-notes">
+                      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                        <mat-label
+                          >{{ 'labels.inputs.Notes' | translate }} ·
+                          {{ 'depositDetails.optional' | translate }}</mat-label
+                        >
+                        <textarea
+                          matInput
+                          formControlName="note"
+                          cdkTextareaAutosize
+                          cdkAutosizeMinRows="2"
+                          [placeholder]="'depositDetails.notesHint' | translate"
+                        ></textarea>
+                      </mat-form-field>
+                    </section>
+                    <footer class="details-footer">
+                      <button type="button" mat-stroked-button matStepperPrevious>
+                        <mat-icon>arrow_back</mat-icon>{{ 'labels.buttons.Previous' | translate }}
+                      </button>
+                      <p>{{ detailsValidationMessage | translate }}</p>
+                      <button
+                        type="button"
+                        mat-flat-button
+                        color="primary"
+                        class="details-next"
+                        [disabled]="!canContinueDetails"
+                        (click)="goToPreview(depositStepper)"
+                      >
+                        {{ 'labels.buttons.Next' | translate }}<mat-icon iconPositionEnd>arrow_forward</mat-icon>
+                      </button>
+                    </footer>
+                  } @else {
+                    <footer class="details-footer session-actions">
+                      <button type="button" mat-stroked-button matStepperPrevious [disabled]="workflowLocked">
+                        <mat-icon>arrow_back</mat-icon>{{ 'labels.buttons.Previous' | translate }}
+                      </button>
+                      @if (depositType === 'CASH' && showSessionCount) {
+                        <button
+                          type="button"
+                          mat-flat-button
+                          color="primary"
+                          (click)="recordTender()"
+                          [disabled]="!canRecordTender"
+                        >
+                          {{
+                            (multiDeposit.session() ? sessionMessages.recordAdditional : sessionMessages.recordInitial)
+                              | translate
+                          }}
+                        </button>
+                      }
+                      @if (depositType === 'CHECK' || multiDeposit.session()) {
+                        <button
+                          type="button"
+                          mat-flat-button
+                          color="primary"
+                          (click)="openReview(depositStepper)"
+                          [disabled]="!canReviewSessionDeposit"
+                          data-testid="review-deposit"
+                        >
+                          @if (isPreparingReview) {
+                            <mat-spinner diameter="20"></mat-spinner>
+                          }
+                          {{ 'depositReview.open' | translate }}
+                        </button>
+                      }
+                    </footer>
+                  }
+                </form>
+                <aside class="deposit-sidebar" aria-labelledby="deposit-summary-heading">
+                  @if (selectedSavingsAccount && !depositCurrencyReady) {
+                    <div class="receipt-recovery" role="alert">
+                      <p>{{ 'depositReceipt.currencyRequired' | translate }}</p>
+                      <button
+                        mat-button
+                        type="button"
+                        color="primary"
+                        (click)="retryDepositCurrency()"
+                        [disabled]="isLoadingDetails"
+                        data-testid="retry-deposit-currency"
+                      >
+                        {{ 'depositSelection.retry' | translate }}
+                      </button>
+                    </div>
+                  }
+                  <mat-card class="deposit-summary" data-testid="deposit-summary">
+                    <mat-card-content>
+                      <h2 id="deposit-summary-heading">{{ 'depositDetails.summary' | translate }}</h2>
+                      <div class="summary-line">
+                        <span>{{ 'labels.inputs.Account Balance' | translate }}</span
+                        ><strong>{{ money(currentBalance) }}</strong>
+                      </div>
+                      <div class="summary-line">
+                        <span>{{ 'labels.inputs.Deposit' | translate }}</span
+                        ><strong>{{
+                          depositForm.controls.transactionAmount.valid ? '+ ' + money(depositAmount) : '—'
+                        }}</strong>
+                      </div>
+                      @if (multiDeposit && depositType === 'CHECK') {
+                        <p class="estimated-balance check-balance-note" data-testid="check-balance-note">
+                          {{ 'depositChecks.balanceNote' | translate }}
+                        </p>
+                      } @else {
+                        <div class="estimated-balance">
+                          <span>{{ 'depositDetails.estimatedBalance' | translate }}</span
+                          ><strong>{{ money(estimatedBalance) }}</strong
+                          ><span>{{ accountCurrencyCode() }}</span>
+                        </div>
+                      }
+                      <dl class="summary-details">
+                        <div>
+                          <dt>{{ 'labels.inputs.Deposit Type' | translate }}</dt>
+                          <dd>
+                            {{ (depositType === 'CASH' ? 'labels.inputs.Cash' : 'labels.inputs.Check') | translate }}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'labels.inputs.Transaction Date' | translate }}</dt>
+                          <dd>{{ summaryDate }}</dd>
+                        </div>
+                        <div>
+                          <dt>{{ 'labels.inputs.Payment Type' | translate }}</dt>
+                          <dd>{{ paymentTypeName(depositForm.controls.paymentTypeId.value) || '—' }}</dd>
+                        </div>
+                        @if (!multiDeposit) {
+                          <div>
+                            <dt>{{ 'labels.inputs.Receipt Number' | translate }}</dt>
+                            <dd>{{ depositForm.controls.receiptNumber.value || '—' }}</dd>
+                          </div>
+                        }
+                      </dl>
+                    </mat-card-content>
+                  </mat-card>
+                  <div class="safety-notice">
+                    <mat-icon aria-hidden="true">info_outline</mat-icon>
+                    <p>{{ 'depositDetails.notice' | translate }}</p>
+                  </div>
+                </aside>
+              </div>
+            </mat-step>
+
+            @if (multiDeposit) {
+              <mat-step [completed]="false" [editable]="!workflowLocked">
+                <ng-template matStepLabel>{{ 'depositReview.step' | translate }}</ng-template>
+                @if (review; as current) {
+                  <div class="details-card session-review">
+                    <mifosx-deposit-review [review]="current.model" />
+                    @if (current.model.clearing === 'CLEARED') {
+                      <div class="message warning-message" role="alert" data-testid="review-cleared-warning">
+                        <p>{{ 'depositChecks.clearedWarning' | translate }}</p>
+                        <mat-checkbox [formControl]="clearedConfirmed">{{
+                          'depositReview.clearedConfirm' | translate
+                        }}</mat-checkbox>
+                      </div>
+                    }
+                    <mat-checkbox [formControl]="reviewConfirmed" data-testid="review-confirm">{{
+                      'depositReview.confirm' | translate
+                    }}</mat-checkbox>
+                    <footer class="details-footer session-actions">
+                      <button
+                        type="button"
+                        mat-stroked-button
+                        matStepperPrevious
+                        (click)="discardReview()"
+                        [disabled]="workflowLocked"
+                      >
+                        <mat-icon>arrow_back</mat-icon>{{ 'labels.buttons.Previous' | translate }}
+                      </button>
+                      <p>{{ 'depositReceipt.explicitConfirmation' | translate }}</p>
+                      <button
+                        type="button"
+                        mat-flat-button
+                        color="primary"
+                        (click)="confirmReview()"
+                        [disabled]="!canConfirmReview"
+                        data-testid="confirm-deposit"
+                      >
+                        {{ 'multiDeposit.postDeposit' | translate }}
+                      </button>
+                    </footer>
+                  </div>
+                } @else {
+                  <p class="message" role="status">{{ 'depositReview.unavailable' | translate }}</p>
+                  <footer class="details-footer session-actions">
+                    <button type="button" mat-stroked-button matStepperPrevious [disabled]="workflowLocked">
+                      <mat-icon>arrow_back</mat-icon>{{ 'labels.buttons.Previous' | translate }}
+                    </button>
+                  </footer>
+                }
+              </mat-step>
+            } @else {
+              <mat-step>
+                <ng-template matStepLabel>{{ 'labels.heading.Preview' | translate }}</ng-template>
+                <section
+                  class="confirmation-root"
+                  [attr.aria-label]="'labels.heading.Savings Account Deposit' | translate"
+                >
+                  @if (depositStepper.selectedIndex === 2 && amlTransaction; as screeningTransaction) {
+                    <mifosx-teller-aml-screening
+                      [transaction]="screeningTransaction"
+                      [customer]="customerName"
+                      [account]="selectedSavingsAccount?.accountNo || selectedSavingsAccount?.accountNumber || ''"
+                      (closed)="depositStepper.previous()"
+                    />
+                  }
+                  @if (recordedNonPosting; as decision) {
+                    <mat-card class="confirmation-card decision-recorded" role="status">
+                      <mat-card-content>
+                        <h2>{{ 'depositReceipt.nonPostingRecorded' | translate }}</h2>
+                        <p>
+                          {{ 'depositReceipt.requestReference' | translate }}: <strong>{{ decision.reference }}</strong>
+                        </p>
+                        <p>
+                          {{ 'depositReceipt.decisionNote' | translate }}: <strong>{{ decision.noteId }}</strong>
+                        </p>
+                      </mat-card-content>
+                    </mat-card>
+                  } @else if (receiptView; as view) {
+                    <div class="confirmation-layout" [class.preview-summary]="!commandResult">
+                      <div class="confirmation-main">
+                        @if (commandResult) {
+                          <section
+                            class="confirmation-banner"
+                            role="status"
+                            aria-live="polite"
+                            data-testid="deposit-success"
+                          >
+                            <span class="confirmation-icon"><mat-icon aria-hidden="true">check_circle</mat-icon></span>
+                            <div class="confirmation-message">
+                              <span class="confirmation-status">{{ 'labels.inputs.Completed' | translate }}</span>
+                              <h2>{{ 'depositReceipt.success' | translate }}</h2>
+                              <p>{{ 'depositReceipt.confirmed' | translate }}</p>
+                            </div>
+                            <div class="confirmation-amount">
+                              <span>{{ 'labels.inputs.Amount' | translate }}</span>
+                              <div>
+                                <strong>{{ receiptMoney(view.amount) }}</strong> <span>{{ view.currency }}</span>
+                              </div>
+                            </div>
+                          </section>
+                        } @else {
+                          <section
+                            class="preview-notice"
+                            [class.uncertain]="outcomeUncertain"
+                            role="status"
+                            aria-live="polite"
+                          >
+                            @if (isSubmitting) {
+                              <mat-spinner
+                                diameter="32"
+                                [attr.aria-label]="'depositReceipt.processing' | translate"
+                              ></mat-spinner>
+                            } @else {
+                              <mat-icon aria-hidden="true">{{
+                                outcomeUncertain ? 'warning_amber' : 'fact_check'
+                              }}</mat-icon>
+                            }
+                            <div>
+                              <h2>
+                                {{
+                                  (isSubmitting
+                                    ? 'depositReceipt.processing'
+                                    : outcomeUncertain
+                                      ? receiptMessages.uncertain
+                                      : receiptMessages.review
+                                  ) | translate
+                                }}
+                              </h2>
+                              <p>
+                                {{
+                                  (outcomeUncertain
+                                    ? receiptMessages.reconcile
+                                    : isSubmitting
+                                      ? receiptMessages.wait
+                                      : receiptMessages.reviewHint
+                                  ) | translate
+                                }}
+                              </p>
+                              @if (outcomeUncertain) {
+                                <p class="request-reference">
+                                  {{ 'depositReceipt.requestReference' | translate }}:
+                                  <strong>{{ view.receiptNumber || '—' }}</strong>
+                                </p>
+                                @if (accountHistoryRoute) {
+                                  <a mat-button color="primary" [routerLink]="accountHistoryRoute">{{
+                                    'depositReceipt.reviewHistory' | translate
+                                  }}</a>
+                                  <div class="deposit-recovery-controls">
+                                    <p>{{ 'depositReceipt.recoveryHint' | translate }}</p>
+                                    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                      <mat-label>{{ 'labels.inputs.Transaction Id' | translate }}</mat-label>
+                                      <input
+                                        matInput
+                                        [formControl]="recoveryTransactionId"
+                                        inputmode="numeric"
+                                        maxlength="64"
+                                        [readonly]="isVerifyingDeposit || isRecordingDecision"
+                                      />
+                                    </mat-form-field>
+                                    <button
+                                      mat-stroked-button
+                                      type="button"
+                                      color="primary"
+                                      (click)="verifyUncertainDeposit()"
+                                      [disabled]="
+                                        recoveryTransactionId.invalid || isVerifyingDeposit || isRecordingDecision
+                                      "
+                                    >
+                                      {{
+                                        (isVerifyingDeposit
+                                          ? receiptMessages.verifying
+                                          : receiptMessages.verifyTransaction
+                                        ) | translate
+                                      }}
+                                    </button>
+                                    @if (recoveryError) {
+                                      <p role="alert">{{ recoveryError | translate }}</p>
+                                    }
+                                  </div>
+                                }
+                                @if (canRecordNonPosting) {
+                                  <section class="non-posting-reconciliation" [formGroup]="nonPostingForm">
+                                    <h3>{{ 'depositReceipt.nonPostingTitle' | translate }}</h3>
+                                    <p>{{ 'depositReceipt.nonPostingHint' | translate }}</p>
+                                    <div class="non-posting-fields">
+                                      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                        <mat-label>{{ 'labels.inputs.Status' | translate }}</mat-label>
+                                        <mat-select formControlName="outcome" [disabled]="isRecordingDecision">
+                                          <mat-option value="NOT_POSTED">{{
+                                            'depositReceipt.notPosted' | translate
+                                          }}</mat-option>
+                                          <mat-option value="REJECTED">{{
+                                            'depositReceipt.definitivelyRejected' | translate
+                                          }}</mat-option>
+                                        </mat-select>
+                                      </mat-form-field>
+                                      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                        <mat-label>{{ 'depositReceipt.repeatReference' | translate }}</mat-label>
+                                        <input
+                                          matInput
+                                          formControlName="reference"
+                                          maxlength="50"
+                                          [readonly]="isRecordingDecision"
+                                        />
+                                      </mat-form-field>
+                                      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                        <mat-label>{{ 'depositReceipt.evidenceReference' | translate }}</mat-label>
+                                        <input
+                                          matInput
+                                          formControlName="evidence"
+                                          maxlength="100"
+                                          [readonly]="isRecordingDecision"
+                                        />
+                                      </mat-form-field>
+                                      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                                        <mat-label>{{ 'depositReceipt.decisionReason' | translate }}</mat-label>
+                                        <textarea
+                                          matInput
+                                          formControlName="reason"
+                                          maxlength="400"
+                                          rows="3"
+                                          [readonly]="isRecordingDecision"
+                                        ></textarea>
+                                      </mat-form-field>
+                                    </div>
+                                    <mat-checkbox formControlName="acknowledged" [disabled]="isRecordingDecision">{{
+                                      'depositReceipt.nonPostingAcknowledgment' | translate
+                                    }}</mat-checkbox>
+                                    <button
+                                      mat-stroked-button
+                                      type="button"
+                                      color="primary"
+                                      (click)="recordNonPostingDecision()"
+                                      [disabled]="!canSubmitNonPosting"
+                                      [attr.aria-busy]="isRecordingDecision"
+                                    >
+                                      {{ 'depositReceipt.recordNonPosting' | translate }}
+                                    </button>
+                                  </section>
+                                }
+                              }
+                            </div>
+                          </section>
+                        }
+
+                        <mat-card class="confirmation-card account-confirmation">
+                          <mat-card-content>
+                            <div class="confirmation-card-heading">
+                              <h2>{{ 'labels.inputs.Account' | translate }}</h2>
+                              @if (accountRoute && !isSubmitting) {
+                                <a mat-button color="primary" [routerLink]="accountRoute">{{
+                                  'depositReceipt.viewAccount' | translate
+                                }}</a>
+                              }
+                            </div>
+                            <div class="confirmed-account">
+                              <span class="confirmed-avatar" aria-hidden="true">{{ customerInitials }}</span>
+                              <div>
+                                <strong>{{ view.customer || '—' }}</strong
+                                ><span>{{ 'labels.inputs.Client' | translate }} {{ view.customerNumber }}</span>
+                              </div>
+                              <div>
+                                <span>{{ 'labels.heading.Savings Account' | translate }}</span
+                                ><strong class="receipt-identifier">{{ view.accountNumber || '—' }}</strong>
+                              </div>
+                              <div>
+                                <span>{{ 'labels.inputs.Product' | translate }}</span
+                                ><strong>{{ view.product || '—' }}</strong>
+                              </div>
+                              <div>
+                                <span>{{ 'labels.inputs.Currency' | translate }}</span
+                                ><strong>{{ view.currency || '—' }}</strong>
+                              </div>
+                            </div>
+                            @if (commandResult) {
+                              <div
+                                class="balance-reconciliation"
+                                [class.balance-equation]="view.previousBalance !== null"
+                                data-testid="confirmed-balances"
+                              >
+                                @if (view.previousBalance !== null) {
+                                  <div>
+                                    <span>{{ 'depositReceipt.previousBalance' | translate }}</span
+                                    ><strong>{{ receiptMoney(view.previousBalance) }}</strong>
+                                  </div>
+                                  <span class="balance-operator" aria-hidden="true">+</span>
+                                }
+                                <div>
+                                  <span>{{ 'labels.inputs.Deposit' | translate }}</span
+                                  ><strong>{{ receiptMoney(view.amount) }}</strong>
+                                </div>
+                                @if (view.previousBalance !== null) {
+                                  <span class="balance-operator" aria-hidden="true">=</span>
+                                }
+                                <div class="confirmed-balance">
+                                  <span>{{ 'depositReceipt.resultingBalance' | translate }}</span
+                                  ><strong>{{
+                                    view.resultingBalance === null
+                                      ? ('depositReceipt.unavailable' | translate)
+                                      : receiptMoney(view.resultingBalance)
+                                  }}</strong
+                                  ><span>{{ view.currency }}</span>
+                                </div>
+                              </div>
+                              @if (view.previousBalance === null) {
+                                <p class="balance-explanation">{{ 'depositReceipt.balanceNotice' | translate }}</p>
+                              }
+                            }
+                          </mat-card-content>
+                        </mat-card>
+
+                        <mat-card class="confirmation-card">
+                          <mat-card-content>
+                            <h2>{{ 'labels.heading.Deposit Details' | translate }}</h2>
+                            <dl class="confirmation-details">
+                              <div>
+                                <dt>{{ 'labels.inputs.Deposit Type' | translate }}</dt>
+                                <dd>
+                                  {{
+                                    (view.depositType === 'CASH' ? 'labels.inputs.Cash' : 'labels.inputs.Check')
+                                      | translate
+                                  }}
+                                </dd>
+                              </div>
+                              <div>
+                                <dt>{{ 'labels.inputs.Payment Type' | translate }}</dt>
+                                <dd>{{ view.paymentMethod || '—' }}</dd>
+                              </div>
+                              <div>
+                                <dt>
+                                  {{
+                                    (view.dateFromReceipt
+                                      ? 'labels.inputs.Transaction Date'
+                                      : 'depositReceipt.requestDate'
+                                    ) | translate
+                                  }}
+                                </dt>
+                                <dd>{{ receiptDate }}</dd>
+                              </div>
+                              <div>
+                                <dt>{{ 'labels.inputs.Notes' | translate }}</dt>
+                                <dd class="receipt-note">{{ view.note || ('depositReceipt.noNote' | translate) }}</dd>
+                              </div>
+                            </dl>
+                          </mat-card-content>
+                        </mat-card>
+                      </div>
+
+                      @if (commandResult) {
+                        <mat-card class="confirmation-card receipt" aria-labelledby="receipt-heading">
+                          <mat-card-content>
+                            <div class="receipt-brand">
+                              <img src="assets/images/MifosX_logo.png" alt="Mifos X" /><strong>Mifos X</strong>
+                            </div>
+                            <div class="receipt-total">
+                              <h2 id="receipt-heading">{{ 'labels.heading.Payment Receipt' | translate }}</h2>
+                              <strong>{{ receiptMoney(view.amount) }}</strong
+                              ><span>{{ view.currency }}</span>
+                            </div>
+                            @if (!view.amountFromReceipt) {
+                              <p class="receipt-data-notice">{{ 'depositReceipt.requestAmount' | translate }}</p>
+                            }
+                            @if (isLoadingReceipt) {
+                              <div class="receipt-recovery" role="status">
+                                <mat-spinner diameter="24"></mat-spinner
+                                ><span>{{ 'depositReceipt.loading' | translate }}</span>
+                              </div>
+                            }
+                            @if (receiptUnavailable) {
+                              <div class="receipt-recovery" role="status">
+                                <p>{{ 'depositReceipt.detailsUnavailable' | translate }}</p>
+                                @if (view.transactionId) {
+                                  <button
+                                    mat-button
+                                    type="button"
+                                    color="primary"
+                                    (click)="retryReceipt()"
+                                    [disabled]="isLoadingReceipt || isExportingPdf"
+                                  >
+                                    {{ 'depositReceipt.retryDetails' | translate }}
+                                  </button>
+                                }
+                              </div>
+                            }
+                            <dl class="receipt-fields">
+                              @for (field of receiptFields; track field.label) {
+                                <div>
+                                  <dt>{{ field.label }}</dt>
+                                  <dd>{{ field.value }}</dd>
+                                </div>
+                              }
+                            </dl>
+                            @if (!view.receiptConfirmed) {
+                              <p class="receipt-data-notice">{{ 'depositReceipt.referenceNotice' | translate }}</p>
+                            }
+                            <div class="receipt-actions">
+                              <button
+                                mat-flat-button
+                                type="button"
+                                color="primary"
+                                (click)="printReceipt()"
+                                [disabled]="isLoadingReceipt || isExportingPdf"
+                              >
+                                <mat-icon>print</mat-icon>{{ 'labels.buttons.Print Receipt' | translate }}
+                              </button>
+                              <button
+                                mat-stroked-button
+                                type="button"
+                                color="primary"
+                                (click)="downloadReceiptPdf()"
+                                [disabled]="isExportingPdf || isLoadingReceipt"
+                                [attr.aria-label]="'depositReceipt.downloadPdf' | translate"
+                              >
+                                @if (isExportingPdf) {
+                                  <mat-spinner diameter="20"></mat-spinner>
+                                } @else {
+                                  <mat-icon>download</mat-icon>
+                                }
+                                {{ 'depositReceipt.downloadPdf' | translate }}
+                              </button>
+                            </div>
+                            @if (pdfError) {
+                              <p class="receipt-export-error" role="alert">
+                                {{ 'depositReceipt.pdfFailed' | translate }}
+                              </p>
+                            }
+                          </mat-card-content>
+                        </mat-card>
+                      } @else {
+                        <mat-card class="confirmation-card preview-total">
+                          <mat-card-content>
+                            <mat-icon aria-hidden="true">account_balance_wallet</mat-icon>
+                            <h2>{{ 'depositDetails.depositAmount' | translate }}</h2>
+                            <strong>{{ receiptMoney(view.amount) }}</strong
+                            ><span>{{ view.currency }}</span>
+                            <p>
+                              {{
+                                (isSubmitting
+                                  ? 'depositReceipt.processing'
+                                  : outcomeUncertain
+                                    ? receiptMessages.uncertain
+                                    : receiptMessages.notSubmitted
+                                ) | translate
+                              }}
+                            </p>
+                            <div class="preview-reference">
+                              <span>{{ 'depositReceipt.requestReference' | translate }}</span
+                              ><strong>{{ view.receiptNumber || '—' }}</strong>
+                            </div>
+                          </mat-card-content>
+                        </mat-card>
+                      }
                     </div>
                   } @else {
-                    <p>{{ 'depositReceipt.nonPostingRecorded' | translate }}</p>
+                    <p class="preview-notice" role="alert">
+                      {{
+                        (outcomeUncertain ? receiptMessages.reconcile : 'depositDetails.selectionInvalid') | translate
+                      }}
+                    </p>
                   }
-                  <button
-                    mat-stroked-button
-                    type="button"
-                    (click)="startNewDeposit(depositStepper, customerSearch)"
-                    [disabled]="isSubmitting || isExportingPdf"
-                  >
-                    <mat-icon>add</mat-icon>{{ 'depositSelection.newDeposit' | translate }}
-                  </button>
-                  <button
-                    mat-flat-button
-                    type="button"
-                    color="primary"
-                    (click)="finish()"
-                    [disabled]="isSubmitting || isExportingPdf"
-                  >
-                    {{ 'depositReceipt.finish' | translate }}
-                  </button>
-                } @else {
-                  <button mat-stroked-button type="button" matStepperPrevious [disabled]="workflowLocked">
-                    <mat-icon>arrow_back</mat-icon>{{ 'labels.buttons.Previous' | translate }}
-                  </button>
-                  <p>
-                    {{ (outcomeUncertain ? receiptMessages.reconcile : 'tellerAml.postingHeld') | translate }}
-                  </p>
-                  <button
-                    mat-flat-button
-                    type="button"
-                    color="primary"
-                    (click)="submit()"
-                    [disabled]="!amlPostingAvailable || !canContinueDetails || workflowLocked"
-                    *mifosxHasPermission="'DEPOSIT_SAVINGSACCOUNT'"
-                  >
-                    @if (isSubmitting) {
-                      <mat-spinner diameter="20"></mat-spinner>
+
+                  <footer class="confirmation-footer">
+                    @if (commandResult || recordedNonPosting) {
+                      @if (commandResult) {
+                        <div class="reversal-guidance">
+                          <mat-icon aria-hidden="true">info_outline</mat-icon>
+                          <p>
+                            {{ 'depositReceipt.reversalGuidance' | translate }}
+                            @if (canReviewReversal && accountHistoryRoute) {
+                              <a [routerLink]="accountHistoryRoute">{{ 'depositReceipt.reviewHistory' | translate }}</a>
+                            }
+                          </p>
+                        </div>
+                      } @else {
+                        <p>{{ 'depositReceipt.nonPostingRecorded' | translate }}</p>
+                      }
+                      <button
+                        mat-stroked-button
+                        type="button"
+                        (click)="startNewDeposit(depositStepper, customerSearch)"
+                        [disabled]="isSubmitting || isExportingPdf"
+                      >
+                        <mat-icon>add</mat-icon>{{ 'depositSelection.newDeposit' | translate }}
+                      </button>
+                      <button
+                        mat-flat-button
+                        type="button"
+                        color="primary"
+                        (click)="finish()"
+                        [disabled]="isSubmitting || isExportingPdf"
+                      >
+                        {{ 'depositReceipt.finish' | translate }}
+                      </button>
+                    } @else {
+                      <button mat-stroked-button type="button" matStepperPrevious [disabled]="workflowLocked">
+                        <mat-icon>arrow_back</mat-icon>{{ 'labels.buttons.Previous' | translate }}
+                      </button>
+                      <p>
+                        {{ (outcomeUncertain ? receiptMessages.reconcile : 'tellerAml.postingHeld') | translate }}
+                      </p>
+                      <button
+                        mat-flat-button
+                        type="button"
+                        color="primary"
+                        (click)="submit()"
+                        [disabled]="!amlPostingAvailable || !canContinueDetails || workflowLocked"
+                        *mifosxHasPermission="'DEPOSIT_SAVINGSACCOUNT'"
+                      >
+                        @if (isSubmitting) {
+                          <mat-spinner diameter="20"></mat-spinner>
+                        }
+                        {{ 'depositReceipt.confirmDeposit' | translate }}
+                      </button>
                     }
-                    {{ 'depositReceipt.confirmDeposit' | translate }}
-                  </button>
-                }
-              </footer>
-            </section>
-          </mat-step>
-        </mat-stepper>
+                  </footer>
+                </section>
+              </mat-step>
+            }
+          </mat-stepper>
+        }
       }
     </mat-card-content>
   </mat-card>
 </div>
+
+<ng-template #cashCount>
+  <div [formGroup]="depositForm">
+    <section class="cash-count" aria-labelledby="cash-heading">
+      <div class="section-heading">
+        <div>
+          <h2 id="cash-heading">{{ 'depositDetails.cashCounting' | translate }}</h2>
+          <p>{{ (multiDeposit ? sessionMessages.countHint : 'depositDetails.countHint') | translate }}</p>
+          @if (multiDeposit && !canReadCashCatalog) {
+            <p role="status">{{ 'denominationCatalog.errors.readForbidden' | translate }}</p>
+          } @else if (multiDeposit && !sessionDenominations.length) {
+            <p role="status">
+              {{
+                (catalogLoading
+                  ? 'multiDeposit.loading'
+                  : catalogUnavailable
+                    ? sessionMessages.catalogError
+                    : sessionMessages.catalogUnavailable
+                ) | translate
+              }}
+            </p>
+            <button mat-button type="button" (click)="loadCashCatalog()" [disabled]="workflowLocked">
+              {{ 'labels.buttons.Retry' | translate }}
+            </button>
+          }
+        </div>
+        <button type="button" mat-button color="primary" (click)="clearCount()" [disabled]="workflowLocked">
+          {{ 'depositDetails.clearCount' | translate }}
+        </button>
+      </div>
+      <div formArrayName="denominations" class="cash-columns" [class.manual-count]="!usesPresetDenominations">
+        @for (group of denominationGroups; track group.label) {
+          <div class="cash-group" [class.manual-count]="!group.preset">
+            <h3>{{ group.label | translate }}</h3>
+            @for (row of group.rows; track row; let i = $index) {
+              <div
+                [formGroupName]="group.offset + i"
+                class="cash-row"
+                [class.has-quantity]="row.controls.quantity.valid && +row.controls.quantity.value! > 0"
+              >
+                @if (group.preset) {
+                  <span class="denomination-value" [class.coin]="group.offset > 0">{{
+                    denominationLabel(row.controls.denomination.value)
+                  }}</span>
+                } @else {
+                  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                    <mat-label>{{ 'labels.inputs.Denomination' | translate }}</mat-label>
+                    <input
+                      matInput
+                      type="number"
+                      inputmode="decimal"
+                      formControlName="denomination"
+                      [step]="currencyStep"
+                      [min]="currencyStep"
+                      required
+                    />
+                    <mat-error>{{ 'depositDetails.amountInvalid' | translate }}</mat-error>
+                  </mat-form-field>
+                }
+                <div class="quantity-stepper">
+                  <button
+                    type="button"
+                    mat-icon-button
+                    (click)="adjustQuantity(group.offset + i, -1)"
+                    [disabled]="workflowLocked || row.controls.quantity.invalid || +row.controls.quantity.value! <= 0"
+                    [attr.aria-label]="
+                      'depositDetails.decrease'
+                        | translate: { value: denominationLabel(row.controls.denomination.value) }
+                    "
+                  >
+                    <mat-icon>remove</mat-icon>
+                  </button>
+                  <input
+                    matInput
+                    type="number"
+                    inputmode="numeric"
+                    formControlName="quantity"
+                    min="0"
+                    [max]="maxQuantity"
+                    [readonly]="workflowLocked"
+                    step="1"
+                    required
+                    [attr.aria-invalid]="row.controls.quantity.invalid"
+                    [attr.aria-label]="
+                      'depositDetails.quantityFor'
+                        | translate: { value: denominationLabel(row.controls.denomination.value) }
+                    "
+                  />
+                  <button
+                    type="button"
+                    mat-icon-button
+                    (click)="adjustQuantity(group.offset + i, 1)"
+                    [disabled]="
+                      workflowLocked || row.controls.quantity.invalid || +row.controls.quantity.value! >= maxQuantity
+                    "
+                    [attr.aria-label]="
+                      'depositDetails.increase'
+                        | translate: { value: denominationLabel(row.controls.denomination.value) }
+                    "
+                  >
+                    <mat-icon>add</mat-icon>
+                  </button>
+                </div>
+                <strong class="cash-subtotal">{{
+                  multiDeposit
+                    ? sessionLineTotal(group.offset + i)
+                    : row.valid
+                      ? money(selectedDenominationLineTotal(row))
+                      : '—'
+                }}</strong>
+                @if (!group.preset) {
+                  <button
+                    type="button"
+                    mat-icon-button
+                    (click)="removeDenomination(group.offset + i)"
+                    [attr.aria-label]="'labels.buttons.Delete' | translate"
+                  >
+                    <mat-icon>delete_outline</mat-icon>
+                  </button>
+                }
+                @if (row.controls.quantity.invalid) {
+                  <span class="quantity-error">{{
+                    'depositDetails.quantityInvalid' | translate: { max: maxQuantity }
+                  }}</span>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+      @if (!multiDeposit) {
+        <button type="button" mat-button color="primary" (click)="addDenomination()">
+          <mat-icon>add</mat-icon>{{ 'labels.buttons.Add' | translate }}
+        </button>
+      }
+      <div
+        class="reconciliation"
+        [class.matched]="reconciliationState === 'matched'"
+        [class.mismatch]="reconciliationState === 'missing' || reconciliationState === 'excess'"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        <mat-icon aria-hidden="true">{{
+          reconciliationState === 'matched'
+            ? 'check_circle'
+            : reconciliationState === 'neutral'
+              ? 'info_outline'
+              : 'warning_amber'
+        }}</mat-icon>
+        <div class="reconciliation-message">
+          <strong>{{
+            'depositDetails.' + reconciliationState
+              | translate: { difference: multiDeposit ? sessionDifference : money(cashDifference) }
+          }}</strong>
+          @if (usesPresetDenominations && denominations.valid && !hasCountedCustomDenominations) {
+            <span>{{ 'depositDetails.pieces' | translate: pieceCounts }}</span>
+          }
+        </div>
+        <div class="reconciliation-totals">
+          <span
+            >{{ 'depositDetails.counted' | translate
+            }}<strong>{{
+              multiDeposit ? sessionCounted : validCashCount ? money(denominationTotal) : '—'
+            }}</strong></span
+          ><span
+            >{{ (multiDeposit ? sessionMessages.expectedTender : 'depositDetails.depositAmount') | translate
+            }}<strong>{{
+              multiDeposit
+                ? sessionUnitMoney(expectedCashUnits)
+                : depositForm.controls.transactionAmount.valid
+                  ? money(depositAmount)
+                  : '—'
+            }}</strong></span
+          >
+        </div>
+      </div>
+    </section>
+  </div>
+</ng-template>

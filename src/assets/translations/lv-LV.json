@@ -69,7 +69,8 @@
     "detailsUnavailable": "Konta dati nav pieejami.",
     "historyUnavailable": "Pēdējie darījumi nav pieejami.",
     "safetyNotice": "Pirms turpināt, apstipriniet klienta identitāti un galamērķa konta numuru.",
-    "customerUnavailable": "Neizdevās apstiprināt klientu un konta īpašumtiesības. Izvēlieties klientu vēlreiz."
+    "customerUnavailable": "Neizdevās apstiprināt klientu un konta īpašumtiesības. Izvēlieties klientu vēlreiz.",
+    "searchRequired": "Meklēšana ir obligāta."
   },
   "checkerInbox": {
     "status": {
@@ -3848,6 +3849,7 @@
       "Is Dependent": "Ir Atkarīgs",
       "Is Dependent?": "Ir Atkarīgs",
       "Differential rate needs a base lending rate": "Diferenciālajai likmei ir nepieciešama aktīva bāzes aizdevuma likme, un bāzes aizdevuma likme nevar būt diferenciāla",
+      "Only one base lending rate is allowed": "Jau pastāv cita aktīva bāzes aizdevuma likme. Atļauta tikai viena",
       "Is Differential": "Ir diferenciāls",
       "Is Equal Amortization": "Ir vienāda amortizācija",
       "Is Floating Rate": "Ir mainīgā likme",
@@ -6989,7 +6991,8 @@
         "RECURRINGDEPOSITPRODUCT": "Periodiskā noguldījuma produkts",
         "RECURRINGDEPOSITACCOUNT": "Periodiskā noguldījuma konts",
         "ACCOUNTTRANSFER": "Konta pārvedums",
-        "SSBENEFICIARYTPT": "Labuma Saņēmēji TPT Pašapkalpošanās"
+        "SSBENEFICIARYTPT": "Labuma Saņēmēji TPT Pašapkalpošanās",
+        "copilot_conversation": "Copilot saruna"
       },
       "fields": {
         "name": "Vārds",
@@ -7009,7 +7012,15 @@
         "submittedOnDate": "Iesniegts",
         "numberOfRepayments": "Atmaksu skaits",
         "repaymentEvery": "Atmaksas intervāls",
-        "interestRatePerPeriod": "Procentu likme"
+        "interestRatePerPeriod": "Procentu likme",
+        "conversation_id": "Saruna",
+        "user_id": "Lietotāja ID",
+        "prompt": "Jautājums",
+        "reasoning": "Spriedums",
+        "response": "Atbilde",
+        "model": "Modelis",
+        "provider": "Nodrošinātājs",
+        "client_id": "Klienta ID"
       },
       "statuses": {
         "Processed": "Apstrādāts",
@@ -11689,6 +11700,10 @@
       "CASHIER_TRANSACTION": "Kasiera darījums"
     },
     "operations": {
+      "multiDeposit": {
+        "description": "Izmantojiet saskaitīto skaidro naudu vienai vai vairākām iemaksām un saskaņojiet izdoto atlikumu.",
+        "terms": "ienākošie maksājumi, iemaksas, vairākas iemaksas, skaidra nauda, kase, atlikums"
+      },
       "cashOperationHistory": {
         "title": "Skaidras naudas operāciju vēsture",
         "description": "Reģistrētie bankas depozīti un depozīti tranzītā",
@@ -12523,5 +12538,248 @@
       "ADJUSTMENT": "Korekcija",
       "RETAINED_FINANCED_CHARGE": "Ieturētā finansētā maksa"
     }
+  },
+  "multiDeposit": {
+    "projectedRemaining": "Paredzamā atlikusī summa",
+    "ineligible": "Nepieņem iemaksas",
+    "title": "Skaidras naudas iemaksas",
+    "refresh": "Atsvaidzināt sesiju",
+    "loading": "Ielādē sesiju…",
+    "unavailable": "Skaidras naudas iemaksu sesiju pakalpojums nav pieejams.",
+    "refreshRequired": "Pirms turpināt, atsvaidziniet sesiju un pārbaudiet tās statusu.",
+    "storageBlocked": "Šī pārlūkprogramma nevar saglabāt operācijas atsauci atjaunošanai. Sesijas darbības ir bloķētas.",
+    "nativeBlocked": "Skaidras naudas grāmatošana ir bloķēta, jo iemaksām krājkontos nepieciešams otra darbinieka apstiprinājums.",
+    "recoveryHint": "Atsvaidziniet sesiju, lai pārbaudītu rezultātu. Vajadzības gadījumā atsāciet sākotnējo pieprasījumu ar to pašu atsauci.",
+    "resumeRequest": "Atsākt sākotnējo pieprasījumu",
+    "remaining": "Atlikusī summa",
+    "cashReceived": "Saņemtā skaidrā nauda",
+    "deposited": "Kopā iemaksāts",
+    "pendingAllocations": "Rezervētās summas",
+    "changeReturned": "Izdotais atlikums",
+    "available": "Pieejams iemaksām",
+    "differentCashier": "Šī sesija pieder citam kasierim. Tikai kasieris, kurš to atvēra, var reģistrēt skaidru naudu vai grāmatot iemaksas.",
+    "inflows": "Skaidras naudas ieplūde",
+    "outflows": "Skaidras naudas izplūde",
+    "nativeCash": "Kasē iegrāmatotā skaidrā nauda",
+    "reconciled": "Sesija pabeigta un saskaņota",
+    "reconciliationPending": "Serveris vēl nav apstiprinājis galīgo saskaņošanu. Atsvaidziniet sesiju, lai to pārbaudītu.",
+    "reconcile": "Saskaņot sesiju",
+    "anotherDeposit": "Veikt vēl vienu iemaksu",
+    "finishChange": "Pabeigt un izdot atlikumu",
+    "complete": "Pabeigt sesiju",
+    "newSession": "Sākt jaunu sesiju",
+    "recoverSession": "Atsākt aktīvu sesiju",
+    "changeConfirmed": "Es izdevu klientam saskaitīto atlikumu.",
+    "deliverChange": "Apstiprināt atlikuma izdošanu un slēgt",
+    "searchHint": "Meklējiet pēc klienta numura vai vārda. Pirms uzņēmuma nosaukuma ievadiet *.",
+    "eligible": "Pieņem iemaksas",
+    "loanAccounts": "Aizdevumu konti · Tikai apskatei",
+    "additionalCash": "Papildus saņemtā skaidrā nauda",
+    "covered": "Segts ar sesijas skaidro naudu",
+    "shortfall": "Nepieciešama papildu skaidrā nauda",
+    "recordAdditional": "Reģistrēt papildu skaidro naudu",
+    "recordInitial": "Reģistrēt saņemto skaidro naudu",
+    "postDeposit": "Grāmatot iemaksu",
+    "countHint": "Saskaitiet saņemtās vai atdotās skaidrās naudas banknotes un monētas.",
+    "catalogError": "Neizdevās ielādēt nominālu katalogu.",
+    "catalogUnavailable": "Šai valūtai nav pārbaudītu nominālu.",
+    "expectedTender": "Paredzētā skaidrā nauda",
+    "operation": {
+      "submitting": "Nosūta",
+      "posted": "Iemaksa iegrāmatota",
+      "pending": "Iemaksa gaida apstrādi",
+      "uncertain": "Rezultāts nav skaidrs",
+      "failed": "Operācija neizdevās",
+      "reconciliation": "Pārbauda grāmatvedības saskaņošanu",
+      "unconfirmed": "Reģistrēts; grāmatojums nav apstiprināts"
+    },
+    "status": {
+      "OPEN": "Atvērta",
+      "AWAITING_ADDITIONAL_CASH": "Gaida papildu skaidro naudu",
+      "RECONCILIATION_REQUIRED": "Nepieciešama saskaņošana",
+      "COMPLETED": "Pabeigta",
+      "CANCELLED": "Atcelta"
+    },
+    "allocation": {
+      "RESERVED": "Gaida apstrādi",
+      "UNCERTAIN": "Rezultāts nav skaidrs",
+      "POSTED": "Iegrāmatots",
+      "PENDING_COLLECTION": "Gaida iekasēšanu",
+      "FAILED": "Neizdevās",
+      "REVERSED": "Atgrāmatots"
+    }
+  },
+  "depositChecks": {
+    "title": "Čeki",
+    "hint": "Ievadiet katru čeku. Nekas netiek grāmatots, kamēr neapstiprināt galīgo pārskatu.",
+    "declaredAmount": "Deklarētā iemaksas summa",
+    "noSessionNote": "Bez skaidras naudas sesijas šī čeku iemaksa tiek reģistrēta atsevišķi. Čeki nekad nefinansē atlikumu skaidrā naudā.",
+    "balanceNote": "Čeki ar inkasācijas nosacījumu nemaina pieejamo atlikumu, līdz tie nav dzēsti.",
+    "banks": {
+      "loading": "Notiek izdevējbanku ielāde…",
+      "denied": "Jums nav atļaujas lasīt izdevējbanku katalogu. Čekus nevar ievadīt.",
+      "empty": "Nav konfigurēta neviena izdevējbanka. Lūdziet administratoram pievienot bankas.",
+      "error": "Izdevējbankas neizdevās ielādēt.",
+      "none": "Nav pieejamu izdevējbanku"
+    },
+    "fields": {
+      "checkType": "Čeka veids",
+      "bank": "Izdevējbanka",
+      "checkNumber": "Čeka numurs",
+      "amount": "Summa",
+      "accountNumber": "Čeka izrakstītāja konta numurs",
+      "routingCode": "Maršrutēšanas kods",
+      "clearingStatus": "Dzēšanas statuss",
+      "actions": "Darbības"
+    },
+    "hints": {
+      "checkType": "Kā norādīts uz čeka, piemēram, personīgais vai bankas."
+    },
+    "errors": {
+      "checkType": "Ievadiet čeka veidu (līdz 50 rakstzīmēm).",
+      "bank": "Izvēlieties izdevējbanku.",
+      "unknownBank": "Izvēlētā banka vairs nav katalogā. Izvēlieties citu banku.",
+      "checkNumber": "Ievadiet čeka numuru ar burtiem, cipariem vai defisēm.",
+      "amount": "Ievadiet summu, kas lielāka par nulli.",
+      "precision": "Izmantojiet ne vairāk kā {{places}} decimālzīmes.",
+      "identifier": "Izmantojiet tikai burtus, ciparus vai defises."
+    },
+    "subjectToCollectionHint": "Noklusējums. Līdzekļi paliek bloķēti, līdz čeks ir dzēsts.",
+    "clearedHint": "Līdzekļi tiek grāmatoti kā pieejami. Nepieciešama dzēšanas autorizācija.",
+    "clearedLocked": "Nepieciešama čeku dzēšanas autorizācijas atļauja.",
+    "collectionNotice": "Līdzekļiem piemēro inkasācijas nosacījumu, un tie nav pieejami nekavējoties.",
+    "clearedWarning": "Dzēsti čeki tiek grāmatoti kā pieejami līdzekļi. Apstipriniet, ka līdzekļi jau ir saņemti; jūsu autorizācija tiek reģistrēta.",
+    "clearedAcknowledge": "Apstiprinu, ka šie līdzekļi ir saņemti un man ir tiesības tos dzēst.",
+    "issues": {
+      "duplicate": "Šis čeks jau ir sarakstā.",
+      "mixed": "Visiem vienas iemaksas čekiem jābūt ar vienādu dzēšanas statusu. Dzēstos čekus un čekus ar inkasācijas nosacījumu grāmatojiet kā atsevišķas iemaksas.",
+      "tooMany": "Iemaksā var būt ne vairāk kā 50 čeki.",
+      "catalog": "Čeku ievadīšanai nepieciešamas izdevējbankas.",
+      "empty": "Pievienojiet vismaz vienu čeku.",
+      "editing": "Saglabājiet vai atceliet rediģējamo čeku.",
+      "invalidRow": "Izlabojiet iezīmētos čekus.",
+      "declared": "Ievadiet deklarēto iemaksas summu.",
+      "mismatch": "Čeku kopsummai jābūt vienādai ar deklarēto iemaksas summu."
+    },
+    "actions": {
+      "add": "Pievienot čeku",
+      "saveEdit": "Saglabāt čeku",
+      "cancelEdit": "Atcelt rediģēšanu",
+      "edit": "Rediģēt čeku {{number}}",
+      "remove": "Noņemt čeku {{number}}",
+      "clear": "Notīrīt čeku sarakstu"
+    },
+    "tableCaption": "Čeki šajā iemaksā: {{count}}",
+    "empty": "Vēl nav pievienots neviens čeks.",
+    "totals": {
+      "count": "Čeku skaits",
+      "total": "Čeku kopsumma",
+      "declared": "Deklarētā iemaksas summa",
+      "difference": "Starpība"
+    },
+    "clearing": {
+      "SUBJECT_TO_COLLECTION": "Ar inkasācijas nosacījumu",
+      "CLEARED": "Dzēsts"
+    },
+    "status": {
+      "IN_PROGRESS": "Notiek",
+      "PENDING_COLLECTION": "Gaida inkasāciju",
+      "DEPOSIT_POSTED": "Iemaksa grāmatota",
+      "COMPLETED": "Pabeigts",
+      "FAILED": "Neizdevās"
+    },
+    "outcome": {
+      "posted": "Grāmatots kontā",
+      "pending": "Bloķēts līdz inkasācijai, nav pieejams",
+      "failed": "Nav grāmatots",
+      "inProgress": "Joprojām tiek apstrādāts",
+      "unconfirmed": "Grāmatojums nav apstiprināts"
+    },
+    "receiptStatus": {
+      "IN_PROGRESS": "Sesija notiek",
+      "PENDING_COLLECTION": "Čeki gaida inkasāciju",
+      "COMPLETED": "Pabeigta",
+      "CANCELLED": "Atcelta",
+      "FAILED": "Neizdevās",
+      "RECONCILIATION_REQUIRED": "Nepieciešama saskaņošana"
+    }
+  },
+  "depositReceipts": {
+    "title": "Kvītis",
+    "depositTitle": "Iemaksas kvīts",
+    "sessionTitle": "Sesijas kvīts",
+    "close": "Aizvērt kvītis",
+    "view": "Skatīt kvīti {{number}}",
+    "receiptNumber": "Kvīts numurs",
+    "status": "Statuss",
+    "customer": "Klients",
+    "account": "Konts",
+    "method": "Veids",
+    "amount": "Summa",
+    "businessDate": "Uzskaites datums",
+    "checks": "Čeki",
+    "checkLine": "Čeks {{index}}",
+    "authorizedBy": "Dzēsa {{user}}",
+    "denominations": "Skaidras naudas nominālvērtības",
+    "denomination": "Nominālvērtība {{value}}",
+    "resultingBalance": "Atlikums pēc iemaksas",
+    "balanceNotCredited": "Nav ieskaitīts pieejamajā atlikumā",
+    "nativeReference": "Krājkonta darījums",
+    "noNative": "Nav grāmatota krājkonta darījuma",
+    "operator": "Operators",
+    "teller": "Lodziņš un kasieris",
+    "recordedAt": "Reģistrēts",
+    "completedAt": "Pabeigts",
+    "failure": "Kļūmes iemesls",
+    "unconfirmedNotice": "Iemaksa ir reģistrēta, bet grāmatots krājkonta darījums nav apstiprināts. Tas var gaidīt apstiprinājumu. Negrāmatojiet to atkārtoti.",
+    "partial": "Sesija joprojām atvērta, daļēja kvīts",
+    "cashSection": "Skaidra nauda",
+    "checkSection": "Čeki",
+    "initialCash": "Sākotnēji saņemtā skaidrā nauda",
+    "additionalCash": "Papildus saņemtā skaidrā nauda",
+    "cashReceived": "Kopā saņemtā skaidrā nauda",
+    "cashDeposits": "Iemaksātā skaidrā nauda",
+    "changeReturned": "Izsniegtais atlikums",
+    "remainingCash": "Atlikusī skaidrā nauda",
+    "postedChecks": "Grāmatotās čeku iemaksas",
+    "pendingChecks": "Čeku iemaksas, kas gaida inkasāciju",
+    "postedTotal": "Kopā grāmatots",
+    "postedTotalHint": "Kopā grāmatots ietver tikai skaidru naudu un dzēstus čekus. Čeki, kas gaida inkasāciju, nav pieejami līdzekļi.",
+    "depositLines": "Iemaksas",
+    "depositLine": "Iemaksa {{index}}",
+    "pendingLines": "Gaida inkasāciju",
+    "reconciliation": "Saskaņošana",
+    "reconciled": "Saskaņots",
+    "reconciliationRequired": "Nepieciešama saskaņošana",
+    "copy": "Kopija",
+    "reprintNotice": "Atkārtoti izdrukāts no saglabātās kvīts. Neviens darījums netika grāmatots.",
+    "reprint": "Drukāt atkārtoti",
+    "printerNotice": "Drukāšanai tiek izmantots pārlūka drukas dialogs. Tajā izvēlieties kvīšu printeri.",
+    "missing": "Šai atsaucei netika atrasta saglabāta kvīts.",
+    "denied": "Jums nav atļaujas lasīt iemaksu kvītis.",
+    "error": "Kvīti neizdevās ielādēt."
+  },
+  "depositReview": {
+    "step": "Pārskats",
+    "open": "Pārskatīt iemaksu",
+    "title": "Pārskatīt un apstiprināt",
+    "sessionReference": "Skaidras naudas sesija",
+    "noSession": "Nav skaidras naudas sesijas",
+    "cashCount": "Šajā sesijā saskaitītā skaidrā nauda",
+    "accountImpact": "Paredzamā ietekme uz kontu",
+    "impact": {
+      "cash": "Pēc grāmatošanas kontā tiks ieskaitīti {{amount}} {{currency}}.",
+      "cleared": "Pēc grāmatošanas kontā tiks ieskaitīti {{amount}} {{currency}} kā pieejami līdzekļi.",
+      "pending": "{{amount}} {{currency}} ir bloķēti, gaidot inkasāciju. Pieejamais atlikums nemainās, līdz čeki nav dzēsti."
+    },
+    "currentBalance": "Pašreizējais konta atlikums",
+    "cashier": "Ietekme uz kasi",
+    "cashierCash": "Šī iemaksa izmanto sesijā jau saņemto skaidro naudu. Kase nemainās.",
+    "cashierChecks": "Čeki nav skaidra nauda. Kase, atlikusī skaidrā nauda un atlikums netiek ietekmēti.",
+    "remainingAfter": "Klienta atlikusī skaidrā nauda pēc šīs iemaksas",
+    "verified": "Pārbaudīts ar serveri plkst. {{time}}. Apstiprinot serveris iemaksu pārbauda vēlreiz.",
+    "confirm": "Esmu pārskatījis šos datus kopā ar klientu un apstiprinu šo iemaksu.",
+    "clearedConfirm": "Apstiprinu, ka man ir tiesības grāmatot šos čekus kā dzēstus līdzekļus.",
+    "unavailable": "Lai turpinātu, pārskatiet iemaksas datus."
   }
 }

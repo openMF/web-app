@@ -1,0 +1,221 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  min-width: 0;
+  color: var(--ds-text-1);
+}
+
+// The parent hides the list while the teller works in cash; author display rules would otherwise win over [hidden].
+:host([hidden]) {
+  display: none;
+}
+
+.check-capture {
+  display: grid;
+  gap: 16px;
+}
+
+.check-header {
+  h3 {
+    margin: 0;
+  }
+
+  p {
+    margin: 0;
+    color: var(--ds-text-2);
+  }
+}
+
+.message {
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: var(--ds-radius);
+}
+
+.error-message {
+  color: var(--ds-alert);
+  background: var(--ds-alert-bg);
+}
+
+.check-status,
+.check-retry,
+.check-notice,
+.clearing-warning p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.check-retry {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.check-grid {
+  display: grid;
+  /* stylelint-disable-next-line unit-allowed-list -- Fluid columns that wrap on narrow screens. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  align-items: start;
+  gap: 16px;
+}
+
+/* The same currency chip as the deposit amount on the page. */
+.currency-code {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px;
+  margin-right: 8px;
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface-alt);
+  color: var(--ds-text-2);
+}
+
+.clearing-choice {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-block-end: 8px;
+    font-weight: 600;
+  }
+}
+
+.clearing-options {
+  display: grid;
+  /* stylelint-disable-next-line unit-allowed-list -- Fluid columns that wrap on narrow screens. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+
+.clearing-option {
+  padding: 8px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+
+  strong,
+  span {
+    display: block;
+  }
+}
+
+.lock-icon {
+  width: 16px;
+  height: 16px;
+  font-size: 16px;
+  vertical-align: middle;
+}
+
+.secondary-text,
+.check-notice {
+  color: var(--ds-text-2);
+}
+
+.clearing-warning {
+  display: grid;
+  gap: 8px;
+  padding: 8px 16px;
+  border-inline-start: 4px solid var(--ds-partial);
+  border-radius: var(--ds-radius);
+  background: var(--ds-partial-bg);
+  color: var(--ds-text-1);
+}
+
+.check-entry-actions,
+.check-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-block-start: 16px;
+}
+
+.check-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg);
+}
+
+.check-table {
+  width: 100%;
+
+  caption {
+    padding: 8px 16px;
+    text-align: start;
+    font-weight: 600;
+  }
+
+  .numeric {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .editing {
+    background: var(--ds-blue-50);
+  }
+
+  .empty-row {
+    padding: 16px;
+    color: var(--ds-text-2);
+  }
+}
+
+.account-number {
+  font-family: monospace;
+}
+
+.check-actions {
+  white-space: nowrap;
+  text-align: end;
+}
+
+.remove-check {
+  color: var(--ds-alert);
+}
+
+.clearing-chip {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: var(--ds-radius-sm);
+  background: var(--ds-partial-bg);
+  color: var(--ds-partial);
+  font-size: 0.875rem;
+  white-space: nowrap;
+
+  &.cleared {
+    background: var(--ds-paid-bg);
+    color: var(--ds-paid);
+  }
+}
+
+.check-totals {
+  display: grid;
+  /* stylelint-disable-next-line unit-allowed-list -- Fluid columns that wrap on narrow screens. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 16px;
+  margin: 0;
+
+  dt {
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .difference-open dd {
+    color: var(--ds-alert);
+  }
+}

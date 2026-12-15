@@ -30,7 +30,10 @@
           <div class="checkbox-wrapper flex-25">
             <mat-checkbox
               formControlName="isBaseLendingRate"
-              [aria-describedby]="hasInvalidDifferential ? 'differential-error' : null"
+              [aria-describedby]="
+                (hasDuplicateBaseRate ? 'base-rate-error ' : '') +
+                  (hasInvalidDifferential ? 'differential-error' : '') || null
+              "
               matTooltip="{{ 'tooltips.Base lending rate for the organisation' | translate }}"
               class="checkbox"
               labelPosition="before"
@@ -50,6 +53,12 @@
             </mat-checkbox>
           </div>
         </div>
+
+        @if (hasDuplicateBaseRate) {
+          <mat-error id="base-rate-error" role="alert">{{
+            'labels.inputs.Only one base lending rate is allowed' | translate
+          }}</mat-error>
+        }
 
         <br />
 
@@ -163,6 +172,7 @@
           color="primary"
           [disabled]="
             !floatingRateForm.valid ||
+            hasDuplicateBaseRate ||
             hasInvalidDifferential ||
             (floatingRateForm.pristine && isFloatingRateFormPristine)
           "
