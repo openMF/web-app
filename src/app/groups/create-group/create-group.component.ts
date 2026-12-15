@@ -99,6 +99,8 @@ export class CreateGroupComponent implements OnInit, AfterViewInit {
   private offices: any;
   /** In-flight client search, cancelled when superseded or when the form is reset. */
   private clientSearch?: Subscription;
+  /** In-flight staff request, cancelled when another office is picked. */
+  private staffRequest?: Subscription;
 
   /**
    * Retrieves the offices data from `resolve`.
@@ -164,17 +166,25 @@ export class CreateGroupComponent implements OnInit, AfterViewInit {
     this.centerTemplateLoaded = false;
     this.officeData = this.offices;
     this.staffData = undefined;
-    this.clientMembers = [];
-    // Clients are searched within the office, so the previous search no longer applies.
-    this.clientSearch?.unsubscribe();
-    this.clientChoice.setValue('', { emitEvent: false });
-    this.clientsData = [];
+    this.staffRequest?.unsubscribe();
+    this.clearClients();
     this.cancelRoute = centerId ? [
           '/centers',
           centerId
         ] : ['../'];
     this.createGroupForm();
     this.changeDetectorRef.markForCheck();
+  }
+
+  /**
+   * Drops the added clients and the client search. Clients are searched within the
+   * office, so neither applies once the office changes.
+   */
+  private clearClients() {
+    this.clientMembers = [];
+    this.clientSearch?.unsubscribe();
+    this.clientChoice.setValue('', { emitEvent: false });
+    this.clientsData = [];
   }
 
   /**
@@ -251,13 +261,19 @@ export class CreateGroupComponent implements OnInit, AfterViewInit {
     // In center mode the office is fixed and staff options come from the center's template.
     if (!this.centerId) {
       this.groupForm.get('officeId').valueChanges.subscribe((option: any) => {
-        this.groupService.getStaff(option).subscribe((data) => {
+        // Staff and clients belong to an office, so the previous choices no longer apply.
+        this.groupForm.controls['staffId'].setValue('');
+        this.staffData = undefined;
+        this.clearClients();
+        this.staffRequest?.unsubscribe();
+        this.staffRequest = this.groupService.getStaff(option).subscribe((data) => {
           this.staffData = data['staffOptions'];
           if (this.staffData === undefined) {
             this.groupForm.controls['staffId'].disable();
           } else {
             this.groupForm.controls['staffId'].enable();
           }
+          this.changeDetectorRef.markForCheck();
         });
       });
     }
