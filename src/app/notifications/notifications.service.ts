@@ -8,11 +8,14 @@
 
 /** Angular Imports */
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 
 /** rxjs Imports */
 import { Observable, of } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
+
+/** Custom Imports */
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 
 /**
  * Notification service.
@@ -24,11 +27,15 @@ export class NotificationsService {
   private http = inject(HttpClient);
 
   /**
+   * Read fresh on every call, since the notifications tray polls it for new notifications.
    * @returns {Observable<any>} Notifications.
    */
   getNotifications(isRead: boolean, limit: number): Observable<any> {
     const httpParams = new HttpParams().set('isRead', isRead.toString()).set('limit', limit);
-    return this.http.get('/notifications', { params: httpParams });
+    return this.http.get('/notifications', {
+      params: httpParams,
+      context: new HttpContext().set(BYPASS_HTTP_CACHE, true)
+    });
   }
 
   /**
