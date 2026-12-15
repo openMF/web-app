@@ -6,18 +6,28 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { HttpContext, HttpHeaders, HttpRequest, HttpResponse } from '@angular/common/http';
+import { HttpContext, HttpErrorResponse, HttpHeaders, HttpRequest, HttpResponse } from '@angular/common/http';
 import { Observable, of, Subject, throwError } from 'rxjs';
-import { BYPASS_HTTP_CACHE, CacheInterceptor } from './cache.interceptor';
+import { BYPASS_HTTP_CACHE, CacheInterceptor, cacheKey } from './cache.interceptor';
 import { HttpCacheService } from './http-cache.service';
+import { nextSessionEpoch } from '../authentication/session-epoch';
 import { environment } from '../../../environments/environment';
 
 describe('CacheInterceptor', () => {
   let httpCacheService: HttpCacheService;
   let interceptor: CacheInterceptor;
   let nextHandler: { handle: jest.Mock };
+  let prevCacheSetting: boolean;
+  let prevCacheTtl: number;
+
+  const tenantRequest = (url: string, tenantId: string) =>
+    new HttpRequest('GET', url, { headers: new HttpHeaders({ 'Fineract-Platform-TenantId': tenantId }) });
 
   beforeEach(() => {
+    prevCacheSetting = environment.httpCacheEnabled;
+    prevCacheTtl = environment.httpCacheTtlSeconds;
+    environment.httpCacheEnabled = true;
+    environment.httpCacheTtlSeconds = 300;
     httpCacheService = new HttpCacheService();
     interceptor = new CacheInterceptor(httpCacheService);
     nextHandler = {
@@ -25,7 +35,27 @@ describe('CacheInterceptor', () => {
     };
   });
 
-  it('passes non-GET requests directly without caching', (done) => {
+  afterEach(() => {
+    environment.httpCacheEnabled = prevCacheSetting;
+    environment.httpCacheTtlSeconds = prevCacheTtl;
+  });
+
+  it('neither reads nor stores the cache when the HTTP cache is disabled', (done) => {
+    environment.httpCacheEnabled = false;
+    const request = new HttpRequest('GET', '/api/v1/clients/1');
+    const stale = new HttpResponse({ body: { displayName: 'Asha Rao' }, status: 200 });
+    const fresh = new HttpResponse({ body: { displayName: 'Asha Kumar' }, status: 200 });
+    httpCacheService.setCacheData(cacheKey(request), stale);
+    nextHandler.handle.mockReturnValue(of(fresh));
+
+    interceptor.intercept(request, nextHandler as any).subscribe((event) => {
+      expect(event).toBe(fresh);
+      expect(httpCacheService.getCacheData(cacheKey(request))).toBe(stale);
+      done();
+    });
+  });
+
+  it('passes non-GET requests directly without caching them', (done) => {
     const request = new HttpRequest('POST', '/api/v1/clients', { name: 'Client' });
     const response = new HttpResponse({ status: 201 });
     nextHandler.handle.mockReturnValue(of(response));
@@ -46,7 +76,7 @@ describe('CacheInterceptor', () => {
     const headers = new HttpHeaders({ 'X-Custom': 'val' });
     const cachedResponse = new HttpResponse({ body: { id: 1 }, headers, status: 200, url });
 
-    httpCacheService.setCacheData(request.urlWithParams, cachedResponse);
+    httpCacheService.setCacheData(cacheKey(request), cachedResponse);
 
     interceptor.intercept(request, nextHandler as any).subscribe((event) => {
       expect(event).toBeInstanceOf(HttpResponse);
@@ -58,20 +88,157 @@ describe('CacheInterceptor', () => {
     });
   });
 
-  it('fetches and caches response on cache miss when httpCacheEnabled is true', (done) => {
+  it('fetches and caches response on cache miss', (done) => {
     const url = '/api/v1/clients';
     const request = new HttpRequest('GET', url);
     const response = new HttpResponse({ body: [{ id: 10 }], status: 200 });
     nextHandler.handle.mockReturnValue(of(response));
 
-    const prevCacheSetting = environment.httpCacheEnabled;
-    environment.httpCacheEnabled = true;
-
     interceptor.intercept(request, nextHandler as any).subscribe((event) => {
       expect(event).toBe(response);
       expect(nextHandler.handle).toHaveBeenCalledWith(request);
-      expect(httpCacheService.getCacheData(request.urlWithParams)?.body).toEqual([{ id: 10 }]);
-      environment.httpCacheEnabled = prevCacheSetting;
+      expect(httpCacheService.getCacheData(cacheKey(request))?.body).toEqual([{ id: 10 }]);
+      done();
+    });
+  });
+
+  it('keeps the entries of each tenant apart', (done) => {
+    const tenantA = tenantRequest('/api/v1/clients/1', 'default');
+    const tenantB = tenantRequest('/api/v1/clients/1', 'other');
+    httpCacheService.setCacheData(cacheKey(tenantA), new HttpResponse({ body: { tenant: 'default' }, status: 200 }));
+    const fresh = new HttpResponse({ body: { tenant: 'other' }, status: 200 });
+    nextHandler.handle.mockReturnValue(of(fresh));
+
+    expect(cacheKey(tenantA)).not.toBe(cacheKey(tenantB));
+    interceptor.intercept(tenantB, nextHandler as any).subscribe((event) => {
+      expect(event).toBe(fresh);
+      expect(nextHandler.handle).toHaveBeenCalledWith(tenantB);
+      done();
+    });
+  });
+
+  it('does not serve a response cached before a login or logout', (done) => {
+    const request = new HttpRequest('GET', '/api/v1/clients/1');
+    httpCacheService.setCacheData(cacheKey(request), new HttpResponse({ body: { user: 'previous' }, status: 200 }));
+    const fresh = new HttpResponse({ body: { user: 'current' }, status: 200 });
+    nextHandler.handle.mockReturnValue(of(fresh));
+
+    nextSessionEpoch();
+
+    interceptor.intercept(request, nextHandler as any).subscribe((event) => {
+      expect(event).toBe(fresh);
+      expect(nextHandler.handle).toHaveBeenCalledWith(request);
+      done();
+    });
+  });
+
+  it('does not store a response that arrives after the session changed', () => {
+    const request = new HttpRequest('GET', '/api/v1/clients/1');
+    const response$ = new Subject<HttpResponse<any>>();
+    nextHandler.handle.mockReturnValue(response$);
+
+    interceptor.intercept(request, nextHandler as any).subscribe();
+    nextSessionEpoch();
+    response$.next(new HttpResponse({ body: { user: 'previous' }, status: 200 }));
+    response$.complete();
+
+    expect(httpCacheService.getCacheData(cacheKey(request))).toBeNull();
+  });
+
+  it('does not store a read that was still pending when a write completed', () => {
+    const read = new HttpRequest('GET', '/api/v1/clients/1');
+    const readResponse$ = new Subject<HttpResponse<any>>();
+    nextHandler.handle.mockReturnValueOnce(readResponse$);
+    interceptor.intercept(read, nextHandler as any).subscribe();
+
+    const write = new HttpRequest('PUT', '/api/v1/clients/1', { lastname: 'Kumar' });
+    nextHandler.handle.mockReturnValueOnce(of(new HttpResponse({ status: 200 })));
+    interceptor.intercept(write, nextHandler as any).subscribe();
+
+    readResponse$.next(new HttpResponse({ body: { lastname: 'Rao' }, status: 200 }));
+    readResponse$.complete();
+
+    expect(httpCacheService.getCacheData(cacheKey(read))).toBeNull();
+  });
+
+  it('stores a read that started after the last write completed', () => {
+    nextHandler.handle.mockReturnValueOnce(of(new HttpResponse({ status: 200 })));
+    interceptor.intercept(new HttpRequest('PUT', '/api/v1/clients/1', {}), nextHandler as any).subscribe();
+
+    const read = new HttpRequest('GET', '/api/v1/clients/1');
+    const response = new HttpResponse({ body: { lastname: 'Kumar' }, status: 200 });
+    nextHandler.handle.mockReturnValueOnce(of(response));
+    interceptor.intercept(read, nextHandler as any).subscribe();
+
+    expect(httpCacheService.getCacheData(cacheKey(read))).toBe(response);
+  });
+
+  it.each([
+    'POST',
+    'PUT',
+    'PATCH',
+    'DELETE'
+  ])('empties the cache after a successful %s', (method) => {
+    const read = new HttpRequest('GET', '/api/v1/clients/1');
+    httpCacheService.setCacheData(cacheKey(read), new HttpResponse({ body: { lastname: 'Rao' }, status: 200 }));
+    const write = new HttpRequest(method, '/api/v1/clients/1', { lastname: 'Kumar' });
+    nextHandler.handle.mockReturnValue(of(new HttpResponse({ status: 200 })));
+
+    interceptor.intercept(write, nextHandler as any).subscribe();
+
+    expect(httpCacheService.getCacheData(cacheKey(read))).toBeNull();
+  });
+
+  it('empties the cache after a failed write, since the server may have applied it', (done) => {
+    const read = new HttpRequest('GET', '/api/v1/loans/1');
+    httpCacheService.setCacheData(cacheKey(read), new HttpResponse({ body: { id: 1 }, status: 200 }));
+    const write = new HttpRequest('POST', '/api/v1/loans/1/transactions', {});
+    const error = new HttpErrorResponse({ status: 504 });
+    nextHandler.handle.mockReturnValue(throwError(() => error));
+
+    interceptor.intercept(write, nextHandler as any).subscribe({
+      error: (err) => {
+        expect(err).toBe(error);
+        expect(httpCacheService.getCacheData(cacheKey(read))).toBeNull();
+        done();
+      }
+    });
+  });
+
+  it('keeps the cache while a write is still in flight', () => {
+    const read = new HttpRequest('GET', '/api/v1/clients/1');
+    const cached = new HttpResponse({ body: { id: 1 }, status: 200 });
+    httpCacheService.setCacheData(cacheKey(read), cached);
+    nextHandler.handle.mockReturnValue(new Subject<HttpResponse<any>>());
+
+    interceptor.intercept(new HttpRequest('PUT', '/api/v1/clients/1', {}), nextHandler as any).subscribe();
+
+    expect(httpCacheService.getCacheData(cacheKey(read))).toBe(cached);
+  });
+
+  it('reads an entry older than the configured time to live from the server again', (done) => {
+    environment.httpCacheTtlSeconds = 60;
+    const request = new HttpRequest('GET', '/api/v1/offices');
+    httpCacheService.setCacheData(
+      cacheKey(request),
+      new HttpResponse({ body: 'old-data', status: 200 }),
+      new Date(Date.now() - 61 * 1000)
+    );
+    nextHandler.handle.mockReturnValue(of(new HttpResponse({ body: 'fresh-data', status: 200 })));
+
+    interceptor.intercept(request, nextHandler as any).subscribe((event) => {
+      expect((event as HttpResponse<any>).body).toBe('fresh-data');
+      expect(nextHandler.handle).toHaveBeenCalledWith(request);
+      done();
+    });
+  });
+
+  it('only stores 200 responses', (done) => {
+    const request = new HttpRequest('GET', '/api/v1/clients/1/images');
+    nextHandler.handle.mockReturnValue(of(new HttpResponse({ body: null, status: 204 })));
+
+    interceptor.intercept(request, nextHandler as any).subscribe(() => {
+      expect(httpCacheService.getCacheData(cacheKey(request))).toBeNull();
       done();
     });
   });
@@ -81,16 +248,13 @@ describe('CacheInterceptor', () => {
     const request = new HttpRequest('GET', '/api/v1/charges', { context, responseType: 'text' });
     const stale = new HttpResponse({ body: '[]', status: 200 });
     const fresh = new HttpResponse({ body: '[{"id":77}]', status: 200 });
-    httpCacheService.setCacheData(request.urlWithParams, stale);
+    httpCacheService.setCacheData(cacheKey(request), stale);
     nextHandler.handle.mockReturnValue(of(fresh));
-    const prevCacheSetting = environment.httpCacheEnabled;
-    environment.httpCacheEnabled = true;
 
     interceptor.intercept(request, nextHandler as any).subscribe((event) => {
       expect(event).toBe(fresh);
       expect(nextHandler.handle).toHaveBeenCalledWith(request);
-      expect(httpCacheService.getCacheData(request.urlWithParams)).toBe(stale);
-      environment.httpCacheEnabled = prevCacheSetting;
+      expect(httpCacheService.getCacheData(cacheKey(request))).toBe(stale);
       done();
     });
   });
@@ -101,7 +265,7 @@ describe('CacheInterceptor', () => {
     const cachedResponse = new HttpResponse({ body: 'old-data' });
     const freshResponse = new HttpResponse({ body: 'fresh-data' });
 
-    httpCacheService.setCacheData(request.urlWithParams, cachedResponse);
+    httpCacheService.setCacheData(cacheKey(request), cachedResponse);
     nextHandler.handle.mockReturnValue(of(freshResponse));
 
     const configured = interceptor.configure({ update: true });
@@ -156,20 +320,13 @@ describe('CacheInterceptor', () => {
     const response = new HttpResponse({ body: [{ id: 1 }], status: 200 });
     nextHandler.handle.mockReturnValue(of(response));
 
-    const prevCacheSetting = environment.httpCacheEnabled;
-    environment.httpCacheEnabled = true;
-
     interceptor.intercept(request, nextHandler as any).subscribe({
       next: (event) => {
         expect(event).toBe(response);
-        expect(httpCacheService.getCacheData(request.urlWithParams)).toBe(response);
-        environment.httpCacheEnabled = prevCacheSetting;
+        expect(httpCacheService.getCacheData(cacheKey(request))).toBe(response);
         done();
       },
-      error: () => {
-        environment.httpCacheEnabled = prevCacheSetting;
-        done.fail('Request should have succeeded despite cache failure');
-      }
+      error: () => done.fail('Request should have succeeded despite cache failure')
     });
   });
 });
