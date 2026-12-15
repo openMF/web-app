@@ -11,6 +11,7 @@ import { NgModule } from '@angular/core';
 /** Routing Imports */
 import { RouterModule, Routes } from '@angular/router';
 import { Route } from '../core/route/route.service';
+import { unsavedChangesGuard } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 
 /** Component Imports */
 import { AccountNumberPreferencesComponent } from './account-number-preferences/account-number-preferences.component';
@@ -401,6 +402,7 @@ const routes: Routes = [
           path: 'configure-mc-tasks',
           data: { title: 'Configure Maker Checker Tasks', breadcrumb: 'Configure Maker Checker Tasks' },
           component: ConfigureMakerCheckerTasksComponent,
+          canDeactivate: [unsavedChangesGuard],
           resolve: {
             permissions: MakerCheckerTasksResolver
           }
