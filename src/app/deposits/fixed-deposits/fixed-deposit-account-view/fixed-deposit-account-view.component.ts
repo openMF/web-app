@@ -131,11 +131,13 @@ export class FixedDepositAccountViewComponent implements OnInit {
     if (this.fixedDepositsAccountData.taxGroup && status === 'Active') {
       if (this.fixedDepositsAccountData.withHoldTax) {
         this.buttonConfig.addOption({
-          name: 'Disable Withhold Tax'
+          name: 'Disable Withhold Tax',
+          taskPermissionName: 'UPDATEWITHHOLDTAX_SAVINGSACCOUNT'
         });
       } else {
         this.buttonConfig.addOption({
-          name: 'Enable Withhold Tax'
+          name: 'Enable Withhold Tax',
+          taskPermissionName: 'UPDATEWITHHOLDTAX_SAVINGSACCOUNT'
         });
       }
     }
