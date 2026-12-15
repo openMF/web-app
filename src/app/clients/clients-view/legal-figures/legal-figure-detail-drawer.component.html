@@ -1,0 +1,369 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@let state = detail();
+@let figure = state.value;
+<header class="drawer-header">
+  @if (figure) {
+    <span class="avatar" [attr.data-type]="figure.personType" aria-hidden="true">{{
+      initials(figure.identity.displayName)
+    }}</span>
+  }
+  <div>
+    <h2 mat-dialog-title id="legal-figure-drawer-title">
+      @if (figure) {
+        {{ figure.identity.displayName }}
+      } @else {
+        {{ 'labels.legalFigures.detail' | translate }}
+      }
+    </h2>
+    @if (figure) {
+      <p class="muted">
+        {{ personTypeLabel(figure.personType) | translate }}
+        @if (figure.identity.rfc) {
+          · RFC {{ figure.identity.rfc }}
+        }
+      </p>
+      <mifosx-figure-roles
+        [roles]="figure.roles"
+        [gender]="figure.identity.gender"
+        [position]="figure.position"
+        [percentage]="figure.shareholding?.ownershipPercentage"
+      />
+    }
+  </div>
+  <button
+    mat-icon-button
+    type="button"
+    [disabled]="removalBusy()"
+    [attr.aria-label]="'labels.buttons.Close' | translate"
+    (click)="close()"
+  >
+    <mat-icon>close</mat-icon>
+  </button>
+</header>
+
+<mat-dialog-content class="drawer-body">
+  @if (state.error) {
+    <div class="notice" role="alert">
+      <p>{{ state.error | translate }}</p>
+      <button mat-button color="primary" type="button" (click)="reloadDetail()">
+        {{ 'labels.buttons.Retry' | translate }}
+      </button>
+    </div>
+  } @else if (figure) {
+    @if (figure.status === 'REMOVED') {
+      <mat-card appearance="outlined" class="removed-record">
+        <mat-card-content>
+          <h3>{{ 'labels.legalFigures.removed' | translate }}</h3>
+          @if (figure.removal; as removal) {
+            <p>
+              {{ removal.removedOn | dateFormat: 'd MMM yyyy, HH:mm' }}
+              @if (actorName(removal.removedBy); as actor) {
+                · {{ actor }}
+              }
+            </p>
+            @if (removal.reason; as reason) {
+              @let label = reasonLabel(reason);
+              <p>
+                <strong>{{ 'labels.inputs.Reason' | translate }}</strong>
+                {{ label ? (label | translate) : reason.description || reason.code || reason.id }}
+              </p>
+            }
+            @if (removal.note) {
+              <p class="note">{{ removal.note }}</p>
+            }
+          }
+        </mat-card-content>
+      </mat-card>
+    }
+
+    @if (figure.shareholding; as shares) {
+      <section>
+        <h3>{{ 'labels.legalFigures.shareholding' | translate }}</h3>
+        <dl class="tiles">
+          <div>
+            <dt>{{ 'labels.legalFigures.shares' | translate }}</dt>
+            <dd>
+              @if ((shares.totalShares ?? null) !== null) {
+                {{
+                  'labels.legalFigures.sharesOfTotal'
+                    | translate: { assigned: (shares.shares | number), total: (shares.totalShares | number) }
+                }}
+              } @else {
+                {{ shares.shares | number }}
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'labels.inputs.Percentage' | translate }}</dt>
+            <dd>
+              @if ((shares.ownershipPercentage ?? null) === null) {
+                {{ 'labels.legalFigures.unknownCapital' | translate }}
+              } @else {
+                {{ shares.ownershipPercentage | number: '1.2-2' }}%
+              }
+            </dd>
+          </div>
+          @if (shares.industryClassId) {
+            <div>
+              <dt>{{ 'labels.legalFigures.activity' | translate }}</dt>
+              <dd>{{ 'labels.legalFigures.catalogUnavailable' | translate }}</dd>
+            </div>
+          }
+          @if (shares.occupationId) {
+            <div>
+              <dt>{{ 'labels.inputs.Occupation' | translate }}</dt>
+              <dd>{{ 'labels.legalFigures.catalogUnavailable' | translate }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+    }
+    @if (figure.controlCriteria?.length) {
+      <section>
+        <h3>{{ 'labels.legalFigures.control' | translate }}</h3>
+        <ul class="criteria">
+          @for (criterion of figure.controlCriteria; track criterion.code) {
+            <li>
+              <mat-icon>check_circle</mat-icon
+              ><span
+                >{{ criterionLabel(criterion.code) | translate }}
+                @if (criterion.derived) {
+                  <small class="muted"> ({{ 'labels.legalFigures.derived' | translate }})</small>
+                }
+              </span>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    @if (figure.powerOfAttorney; as power) {
+      <section>
+        <h3>{{ 'labels.legalFigures.powerOfAttorney' | translate }}</h3>
+        <mat-card appearance="outlined">
+          <mat-card-content>
+            <dl class="details">
+              @if (power.deedNumber) {
+                <dt>{{ 'labels.legalFigures.deed' | translate }}</dt>
+                <dd>{{ power.deedNumber }}</dd>
+              }
+              @if (power.volume) {
+                <dt>{{ 'labels.legalFigures.volume' | translate }}</dt>
+                <dd>{{ power.volume }}</dd>
+              }
+              @if (power.registrationDate) {
+                <dt>{{ 'labels.legalFigures.registeredOn' | translate }}</dt>
+                <dd>{{ power.registrationDate | dateFormat }}</dd>
+              }
+              @if (power.city?.name) {
+                <dt>{{ 'labels.inputs.City' | translate }}</dt>
+                <dd>{{ power.city.name }}</dd>
+              }
+              @if (power.notaryName || (power.notaryNumber ?? null) !== null) {
+                <dt>{{ 'labels.legalFigures.notary' | translate }}</dt>
+                <dd>
+                  {{ power.notaryName }}
+                  @if ((power.notaryNumber ?? null) !== null) {
+                    · {{ power.notaryNumber }}
+                  }
+                </dd>
+              }
+              @if (power.mercantileFolio) {
+                <dt>{{ 'labels.legalFigures.mercantileFolio' | translate }}</dt>
+                <dd>{{ power.mercantileFolio }}</dd>
+              }
+            </dl>
+            @if (figure.status === 'REMOVED' && power.status) {
+              <mifosx-figure-document
+                [document]="{
+                  type: 'POWER_OF_ATTORNEY',
+                  statusCode: power.status,
+                  severity: power.status === 'REVOKED' ? 'CRITICAL' : 'INFO',
+                  referenceDate: power.revokedOn
+                }"
+              />
+            }
+          </mat-card-content>
+        </mat-card>
+      </section>
+    }
+    @if (
+      figure.position?.boardPosition || figure.position?.executivePosition || figure.position?.executivePositionOther
+    ) {
+      <section>
+        <h3>{{ 'labels.legalFigures.position' | translate }}</h3>
+        <dl class="details">
+          @if (position(figure, 'BOARD_MEMBER'); as board) {
+            @let label = positionName(figure, 'BOARD_MEMBER');
+            <dt>{{ 'labels.legalFigures.boardMember' | translate }}</dt>
+            <dd>{{ label ? (label | translate) : board.description || board.code }}</dd>
+          }
+          @if (position(figure, 'EXECUTIVE'); as executive) {
+            @let label = positionName(figure, 'EXECUTIVE');
+            <dt>{{ 'labels.legalFigures.executive' | translate }}</dt>
+            <dd>
+              {{
+                figure.position.executivePositionOther ||
+                  (label ? (label | translate) : executive.description || executive.code)
+              }}
+            </dd>
+          }
+        </dl>
+      </section>
+    }
+    @if (figure.identification; as id) {
+      <section>
+        <h3>{{ 'labels.inputs.Identification' | translate }}</h3>
+        <mat-card appearance="outlined">
+          <mat-card-content>
+            <dl class="details">
+              @if (id.type?.description || id.typeCode) {
+                <dt>{{ 'labels.inputs.Type' | translate }}</dt>
+                <dd>{{ id.type?.description || id.typeCode }}</dd>
+              }
+              @if (id.folio) {
+                <dt>{{ 'labels.legalFigures.folio' | translate }}</dt>
+                <dd>{{ id.folio }}</dd>
+              }
+              @if (id.expiryDate) {
+                <dt>{{ 'labels.legalFigures.expiresOn' | translate }}</dt>
+                <dd>{{ id.expiryDate | dateFormat }}</dd>
+              }
+            </dl>
+          </mat-card-content>
+        </mat-card>
+      </section>
+    }
+    @if (figure.documentStatus?.documents?.length) {
+      <section>
+        <h3>{{ 'labels.inputs.Documents' | translate }}</h3>
+        <ul class="document-cards">
+          @for (document of figure.documentStatus.documents; track document.type) {
+            <li>
+              <mat-card appearance="outlined"
+                ><mat-card-content><mifosx-figure-document [document]="document" /></mat-card-content
+              ></mat-card>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+    @if (
+      figure.linkedClient ||
+      figure.identity.curp ||
+      figure.identity.nationality ||
+      figure.identity.email ||
+      figure.identity.phone ||
+      figure.identity.constitutionDate ||
+      figure.address
+    ) {
+      <section>
+        <h3>{{ 'labels.legalFigures.identity' | translate }}</h3>
+        <dl class="details">
+          @if (figure.linkedClient; as linked) {
+            <dt>{{ 'labels.legalFigures.linkedClient' | translate }}</dt>
+            <dd>
+              <a [routerLink]="['/clients', linked.id, 'general']" (click)="close()"
+                >{{ linked.displayName }} · {{ linked.accountNo }}</a
+              >
+            </dd>
+          }
+          @if (figure.identity.curp) {
+            <dt>CURP</dt>
+            <dd>{{ figure.identity.curp }}</dd>
+          }
+          @if (figure.identity.nationality; as nationality) {
+            <dt>{{ 'labels.inputs.Nationality' | translate }}</dt>
+            <dd>{{ nationality.description || nationality.code }}</dd>
+          }
+          @if (figure.identity.email) {
+            <dt>{{ 'labels.inputs.Email' | translate }}</dt>
+            <dd>{{ figure.identity.email }}</dd>
+          }
+          @if (figure.identity.phone) {
+            <dt>{{ 'labels.inputs.Phone' | translate }}</dt>
+            <dd>{{ figure.identity.phone }}</dd>
+          }
+          @if (figure.identity.constitutionDate) {
+            <dt>{{ 'labels.legalFigures.constitution' | translate }}</dt>
+            <dd>{{ figure.identity.constitutionDate | dateFormat }}</dd>
+          }
+          @if (figure.address; as address) {
+            <dt>{{ 'labels.inputs.Address' | translate }}</dt>
+            <dd>
+              {{ address.street }} {{ address.exteriorNumber }} {{ address.interiorNumber }}
+              @for (
+                part of [address.settlement, address.city, address.municipality, address.state, address.postalCode];
+                track $index
+              ) {
+                @if (part) {
+                  <span> · {{ part }}</span>
+                }
+              }
+            </dd>
+          }
+        </dl>
+      </section>
+    }
+    <mat-expansion-panel class="history" [hideToggle]="false">
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+          <div>
+            <strong>{{ 'labels.legalFigures.history' | translate }}</strong>
+            @let audit = figure.history ?? figure.audit;
+            @if (audit) {
+              <p class="muted">
+                {{ audit.createdOn | dateFormat: 'd MMM yyyy' }}
+                @if (actorName(audit.createdBy); as actor) {
+                  · {{ actor }}
+                }
+                @if (figure.history; as history) {
+                  ·
+                  {{ historySummaryLabel(history.changeCount) | translate: { count: (history.changeCount | number) } }}
+                }
+              </p>
+            }
+          </div>
+        </mat-panel-title>
+      </mat-expansion-panel-header>
+      <ng-template matExpansionPanelContent>
+        <mifosx-figure-history [companyId]="data.companyId" [figureId]="data.figureId" />
+      </ng-template>
+    </mat-expansion-panel>
+
+    @if (canRemove() && removalOpen()) {
+      <mifosx-figure-removal
+        #removalPanel
+        tabindex="-1"
+        [companyId]="data.companyId"
+        [figureId]="data.figureId"
+        [name]="figure.identity.displayName"
+        [gender]="figure.identity.gender"
+        [reasons]="data.template().removalReasonOptions"
+        [previousAttempt]="attempt()"
+        (busyChange)="setRemovalBusy($event)"
+        (attemptChange)="setAttempt($event)"
+        (canceled)="cancelRemoval()"
+        (completed)="close($event)"
+      />
+    }
+  } @else {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="'labels.legalFigures.loading' | translate" />
+  }
+</mat-dialog-content>
+
+@if (canRemove()) {
+  <footer class="drawer-footer">
+    @if (!removalOpen()) {
+      <button #removeButton mat-stroked-button type="button" class="destructive" (click)="openRemoval()">
+        <mat-icon>delete_outline</mat-icon>{{ 'labels.buttons.Remove' | translate }}
+      </button>
+    }
+  </footer>
+}

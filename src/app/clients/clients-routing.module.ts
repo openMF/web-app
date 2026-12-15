@@ -27,6 +27,7 @@ import { DisputeManagementComponent } from './clients-view/dispute-management/di
 import { AuditTrailComponent } from './clients-view/audit-trail/audit-trail.component';
 import { DocumentsTabComponent } from './clients-view/documents-tab/documents-tab.component';
 import { DatatableTabComponent } from './clients-view/datatable-tab/datatable-tab.component';
+import { legalFiguresGuard } from './clients-view/legal-figures/legal-figures.guard';
 import { AddressTabComponent } from './clients-view/address-tab/address-tab.component';
 import { PersonalDataTabComponent } from './clients-view/personal-data-tab/personal-data-tab.component';
 import { EnrollmentStatusComponent } from './clients-view/enrollment-status/enrollment-status.component';
@@ -132,6 +133,19 @@ const routes: Routes = [
                 clientIdentities: ClientIdentitiesResolver,
                 clientIdentifierTemplate: ClientIdentifierTemplateResolver,
                 clientDocuments: ClientDocumentsResolver
+              }
+            },
+            {
+              path: 'legal-figures',
+              canActivate: [legalFiguresGuard],
+              loadComponent: () =>
+                import('./clients-view/legal-figures/legal-figures-tab.component').then(
+                  (feature) => feature.LegalFiguresTabComponent
+                ),
+              data: {
+                title: 'labels.legalFigures.title',
+                breadcrumb: 'labels.legalFigures.title',
+                routeParamBreadcrumb: false
               }
             },
             {

@@ -1,0 +1,140 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="workspace" aria-labelledby="legal-figures-title">
+  <header>
+    <h2 #heading id="legal-figures-title" tabindex="-1">{{ 'labels.legalFigures.title' | translate }}</h2>
+    <p>{{ 'labels.legalFigures.subtitle' | translate }}</p>
+  </header>
+
+  @if (removalNotice(); as result) {
+    <div class="notice" role="status">
+      @if (result === 'committed') {
+        <span class="signal" data-tone="ok"
+          ><mat-icon>check_circle</mat-icon>{{ 'labels.legalFigures.removedNotice' | translate }}</span
+        >
+      } @else {
+        <span class="signal"><mat-icon>schedule</mat-icon>{{ 'labels.legalFigures.pendingNotice' | translate }}</span>
+      }
+    </div>
+  }
+
+  @let summary = company.summary();
+  @let error = listError();
+  @let committed = removalNotice() === 'committed';
+  @if (summary.error || error || template().error) {
+    <div class="notice" role="alert">
+      <mat-icon>info</mat-icon>
+      <p>
+        {{
+          (committed && (summary.error || error) ? refreshError : summary.error || error || template().error)
+            | translate
+        }}
+      </p>
+      <button mat-button color="primary" type="button" (click)="retry()">
+        {{ 'labels.buttons.Retry' | translate }}
+      </button>
+    </div>
+  }
+  @if (summary.value; as totals) {
+    <mifosx-figure-summary [summary]="totals" />
+  }
+
+  @if (error !== 'errors.legalFigures.unavailable' && error !== 'errors.legalFigures.forbidden') {
+    <mat-card appearance="outlined" class="figure-list">
+      <mat-card-content>
+        <div class="list-tools">
+          <div class="filters" role="group" [attr.aria-label]="'labels.inputs.Roles' | translate">
+            @for (option of filters(); track option.key) {
+              <button
+                mat-stroked-button
+                type="button"
+                [class.selected]="filter() === option.role"
+                [attr.aria-pressed]="filter() === option.role"
+                (click)="setFilter(option.role)"
+              >
+                {{ option.key | translate }}
+                @if ((option.count ?? null) !== null) {
+                  <span>{{ option.count | number }}</span>
+                }
+              </button>
+            }
+          </div>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-icon matPrefix>search</mat-icon>
+            <mat-label>{{ 'labels.legalFigures.search' | translate }}</mat-label>
+            <input matInput type="search" [formControl]="search" maxlength="100" autocomplete="off" />
+          </mat-form-field>
+        </div>
+        @if (busy()) {
+          <mat-progress-bar mode="indeterminate" [attr.aria-label]="'labels.legalFigures.loading' | translate" />
+        }
+        @if (page(); as list) {
+          @if (!list.pageItems.length && !busy() && !error) {
+            <p class="empty" role="status">{{ (search.value.trim() || filter() ? noMatches : empty) | translate }}</p>
+          }
+          <ul class="rows" [attr.aria-busy]="busy()" [attr.aria-label]="'labels.legalFigures.title' | translate">
+            @for (figure of list.pageItems; track figure.id) {
+              <li class="figure-row">
+                <div class="identity">
+                  <span class="avatar" [attr.data-type]="figure.personType" aria-hidden="true">{{
+                    initials(figure.displayName)
+                  }}</span>
+                  <div>
+                    <strong>{{ figure.displayName }}</strong
+                    ><span class="muted">{{ personTypeLabel(figure.personType) | translate }}</span>
+                  </div>
+                </div>
+                <mifosx-figure-roles
+                  [roles]="figure.roles"
+                  [gender]="figure.gender"
+                  [position]="figure.position"
+                  [percentage]="figure.shareholding?.ownershipPercentage"
+                />
+                <mifosx-figure-document [document]="figure.documentStatus" />
+                <div class="row-actions">
+                  <button
+                    mat-icon-button
+                    color="primary"
+                    type="button"
+                    [attr.aria-label]="'labels.legalFigures.viewPerson' | translate: { name: figure.displayName }"
+                    (click)="openDrawer(figure.id, false)"
+                  >
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                  @if (template().value?.permissions?.canRemove) {
+                    <button
+                      mat-icon-button
+                      type="button"
+                      class="destructive"
+                      [attr.aria-label]="'labels.legalFigures.removePerson' | translate: { name: figure.displayName }"
+                      (click)="openDrawer(figure.id, true)"
+                    >
+                      <mat-icon>delete_outline</mat-icon>
+                    </button>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+          @if (list.totalFilteredRecords > 0) {
+            <mat-paginator
+              [length]="paginatorLength(list)"
+              [pageIndex]="list.offset / list.limit"
+              [pageSize]="list.limit"
+              [pageSizeOptions]="[10, 20, 50, 100]"
+              [disabled]="busy()"
+              [attr.aria-label]="'labels.legalFigures.title' | translate"
+              (page)="changePage($event)"
+            />
+          }
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+</section>
