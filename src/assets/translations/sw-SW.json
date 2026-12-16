@@ -1530,7 +1530,83 @@
     "validation.msg.WORKINGCAPITALLOAN.repaymentFrequencyType.override.not.allowed.by.product": "Thamani hii haiwezi kubadilishwa: bidhaa hairuhusu.",
     "validation.msg.wc.loan.transaction.adjust.by.delta.not.supported": "Aina hii ya muamala haiwezi kurekebishwa kwa tofauti kwenye mkopo wa mtaji wa kazi.",
     "validation.msg.WORKINGCAPITALLOAN.transactionAmount.zero.amount.not.supported": "Kiasi cha marekebisho hakiwezi kuwa sifuri.",
-    "validation.msg.WORKINGCAPITALLOAN.transactionAmount.delta.amount.should.not.result.in.negative": "Marekebisho hayawezi kupunguza muamala chini ya sifuri."
+    "validation.msg.WORKINGCAPITALLOAN.transactionAmount.delta.amount.should.not.result.in.negative": "Marekebisho hayawezi kupunguza muamala chini ya sifuri.",
+    "economicActivity": {
+      "catalog": {
+        "unavailable": "Katalogi ya uainishaji bado haipatikani. Mwombe msimamizi aingize na kuwezesha toleo.",
+        "forbidden": "Huna ruhusa ya kusoma katalogi za uainishaji.",
+        "notFound": "Kipengee cha katalogi hakikupatikana.",
+        "invalid": "Katalogi haikuweza kujibu ombi hili.",
+        "error": "Katalogi haikuweza kupakiwa. Jaribu tena."
+      },
+      "search": {
+        "tooLong": "Tumia herufi zisizozidi 100.",
+        "codeTooLong": "Msimbo huu una tarakimu nyingi mno.",
+        "tooManyWords": "Tumia maneno yasiyozidi 6."
+      },
+      "class": {
+        "unavailable": "Katalogi ya uainishaji haipatikani.",
+        "forbidden": "Huna ruhusa ya kusoma katalogi za uainishaji.",
+        "notFound": "Daraja hili halipatikani tena katika katalogi ya sasa. Chagua jingine.",
+        "invalid": "Daraja hili halikuweza kusomwa.",
+        "error": "Maelezo ya daraja hayakuweza kupakiwa. Lichague tena ili kujaribu tena.",
+        "required": "Chagua shughuli ya kiuchumi.",
+        "inactive": "Daraja {{code}} haliwezi kuchaguliwa tena. Chagua daraja linalotumika la katalogi ya sasa.",
+        "unresolved": "Shughuli iliyohifadhiwa ({{value}}) haikuweza kupakiwa."
+      },
+      "occupation": {
+        "required": "Chagua kazi.",
+        "inactive": "Kazi {{code}} haiwezi kuchaguliwa tena. Chagua kazi inayotumika.",
+        "incomplete": "Chagua kazi kutoka kwenye orodha.",
+        "unresolved": "Kazi iliyohifadhiwa ({{id}}) haikuweza kupakiwa."
+      },
+      "work": {
+        "employer": "Tumia herufi zisizozidi {{max}}.",
+        "phone": "Weka tarakimu {{digits}}.",
+        "dependents": "Weka namba kamili kutoka {{min}} hadi {{max}}."
+      },
+      "creation": {
+        "incomplete": "Chagua kazi na shughuli, au futa hatua hii."
+      },
+      "load": {
+        "failed": "Shughuli ya kiuchumi haikuweza kupakiwa.",
+        "forbidden": "Huna ruhusa ya kuona shughuli ya kiuchumi.",
+        "notFound": "Mteja hakupatikana."
+      },
+      "refresh": {
+        "failed": "Shughuli ya kiuchumi ya hivi karibuni haikuweza kupakiwa. Jaribu tena kabla ya kuhifadhi.",
+        "afterWrite": "Badiliko limehifadhiwa, lakini ukurasa haukuweza kupakia matokeo. Jaribu tena ili kuyaona."
+      },
+      "risk": {
+        "previewFailed": "Onyesho la awali la hatari halikuweza kukokotolewa.",
+        "policyUnavailable": "Sera ya hatari haijasanidiwa, kwa hivyo hatari haiwezi kukokotolewa."
+      },
+      "save": {
+        "stale": "Mtu mwingine amebadilisha shughuli hii ya kiuchumi. Thamani za hivi karibuni zimepakiwa na mabadiliko yako yamehifadhiwa. Yakague kisha uhifadhi tena.",
+        "blocked": "Thibitisha jozi ya kazi na shughuli kabla ya kuhifadhi.",
+        "forbidden": "Huna ruhusa ya kubadilisha shughuli ya kiuchumi.",
+        "invalid": "Baadhi ya thamani zimekataliwa. Kagua sehemu zilizowekwa alama.",
+        "ineligible": "Hali au muundo wa kisheria wa mteja hauruhusu badiliko hili.",
+        "notFound": "Mteja au ingizo la katalogi lililochaguliwa halikupatikana.",
+        "policyUnavailable": "Sera ya hatari haijasanidiwa, kwa hivyo badiliko haliwezi kuhifadhiwa.",
+        "uncertain": "Matokeo hayajulikani. Hifadhi tena: ombi lilelile linarudiwa na halitumiki mara mbili.",
+        "failed": "Shughuli ya kiuchumi haikuweza kuhifadhiwa. Jaribu tena.",
+        "fields": {
+          "occupationId": "Kazi hii haiwezi kutumika. Chagua kazi iliyo hai.",
+          "industryClassCode": "Shughuli hii haiwezi kutumika. Chagua daraja lililo hai.",
+          "employerName": "Jina la mwajiri limekataliwa.",
+          "seniorityId": "Chaguo hili la muda wa ajira si halali.",
+          "workPhone": "Simu ya kazini imekataliwa.",
+          "economicDependents": "Idadi ya wategemezi imekataliwa."
+        }
+      },
+      "acknowledge": {
+        "stale": "Shughuli ya kiuchumi imebadilika. Thamani za hivi karibuni zimepakiwa; thibitisha jozi tena.",
+        "uncertain": "Matokeo hayajulikani. Thibitisha tena: ombi lilelile linarudiwa na halitumiki mara mbili.",
+        "failed": "Jozi haikuweza kuthibitishwa. Jaribu tena."
+      }
+    },
+    "error.msg.economic.activity.legacy.read.only": "Sehemu hizi sasa zinasimamiwa kwenye kichupo cha Shughuli ya kiuchumi na haziwezi kubadilishwa hapa."
   },
   "labels": {
     "legalFigures": {
@@ -7593,6 +7669,211 @@
       "loanChargeId": "Ada / Kamisheni ID",
       "debitAccountId": "Akaunti ya leja ID (DEBIT)",
       "creditAccountId": "Akaunti ya leja ID (CREDIT)"
+    },
+    "economicActivity": {
+      "choose": "Chagua shughuli",
+      "change": "Badilisha shughuli",
+      "resolving": "Inapakia shughuli iliyohifadhiwa…",
+      "retry": "Jaribu tena",
+      "groups": {
+        "PRIMARIA": "Msingi",
+        "SECUNDARIA": "Upili",
+        "TERCIARIA": "Huduma"
+      },
+      "levels": {
+        "SECTOR": "Sekta",
+        "SUBSECTOR": "Sekta ndogo",
+        "RAMA": "Tawi",
+        "SUBRAMA": "Tawi dogo",
+        "CLASE": "Daraja"
+      },
+      "picker": {
+        "title": "Chagua shughuli ya kiuchumi",
+        "subtitle": "Katalogi ya SCIAN México {{version}} · madaraja {{count}}",
+        "searchLabel": "Tafuta shughuli za kiuchumi",
+        "searchPlaceholder": "Tafuta kwa jina au msimbo, k.m. “gas natural” au “2111”",
+        "mode": "Mwonekano",
+        "search": "Tafuta",
+        "browse": "Vinjari",
+        "keyboardHelp": "Andika ili kutafuta kwa jina au msimbo. Katika hali ya Vinjari, tumia vitufe vya mishale kusogea kati ya safu na ndani yake, Enter kufungua au kuchagua kipengee, / kurudi kwenye kisanduku cha utafutaji na Esc kufunga.",
+        "popular": "Zinazotumika zaidi katika tawi lako",
+        "savedUnavailable": "Shughuli iliyohifadhiwa {{code}} · {{name}} (SCIAN {{version}}) haiwezi kuchaguliwa tena. Chagua daraja linalotumika la katalogi ya sasa.",
+        "loadingCatalog": "Inapakia katalogi ya SCIAN…",
+        "loading": "Inapakia…",
+        "noChildren": "Hakuna vipengee vinavyotumika.",
+        "chooseSector": "Chagua sekta.",
+        "chooseSubsector": "Chagua sekta ndogo.",
+        "chooseRama": "Chagua tawi.",
+        "results": "Madaraja yanayolingana",
+        "searchHint": "Andika jina au msimbo ili kutafuta madaraja.",
+        "searching": "Inatafuta…",
+        "noResults": "Hakuna daraja linalolingana na “{{query}}”.",
+        "resultCount": "Madaraja {{count}}",
+        "truncated": "Ni matokeo bora tu yanayoonyeshwa. Andika zaidi ya jina au msimbo ili kupunguza orodha.",
+        "selected": "Imechaguliwa",
+        "nothingSelected": "Bado hakuna daraja lililochaguliwa",
+        "use": "Tumia shughuli hii"
+      },
+      "summary": {
+        "empty": "Bado hakuna shughuli ya kiuchumi iliyochaguliwa.",
+        "inactive": "Daraja {{code}} halitumiki tena. Chagua daraja la sasa.",
+        "historical": "Daraja {{code}} ni la SCIAN {{version}}, ambayo si katalogi ya sasa tena. Chagua daraja la katalogi ya sasa.",
+        "hierarchy": "Mpangilio wa uainishaji",
+        "group": "Kundi",
+        "sector": "Sekta",
+        "subsector": "Sekta ndogo",
+        "readOnly": "Kusoma tu, hujazwa kutoka kwenye shughuli",
+        "derivedNote": "Kundi, sekta na sekta ndogo hujazwa kutoka kwenye shughuli iliyochaguliwa. Hazichaguliwi tena kando.",
+        "title": "Muhtasari",
+        "noActivity": "Hakuna shughuli iliyochaguliwa",
+        "scian": "SCIAN {{code}}",
+        "occupation": "Kazi",
+        "employer": "Mwajiri",
+        "monthlyIncome": "Mapato ya mwezi",
+        "sourceOfFunds": "Chanzo cha fedha",
+        "profileSource": "Mapato ya mwezi na chanzo cha fedha vinatoka kwenye wasifu wa miamala."
+      },
+      "occupation": {
+        "label": "Kazi",
+        "placeholder": "Tafuta kwa jina au msimbo wa SINCO",
+        "clear": "Futa kazi",
+        "truncated": "Kazi zaidi zinalingana. Endelea kuandika ili kupunguza orodha.",
+        "resolving": "Inapakia kazi iliyohifadhiwa…",
+        "code": "SINCO {{code}}",
+        "catalogName": "SINCO",
+        "noResults": "Hakuna kazi inayolingana na “{{query}}”."
+      },
+      "tab": {
+        "title": "Shughuli ya kiuchumi",
+        "subtitle": "Kazi, shughuli ya kiuchumi na taarifa za kazi zinazotumika kwa faili la mteja na wasifu wa hatari wa AML."
+      },
+      "sideColumn": "Muhtasari na hatari",
+      "sections": {
+        "occupation": "Kazi",
+        "activity": "Shughuli ya kiuchumi",
+        "work": "Taarifa za kazi"
+      },
+      "class": {
+        "label": "Shughuli ya kiuchumi (SCIAN)"
+      },
+      "unsaved": "Mabadiliko ambayo hayajahifadhiwa",
+      "readOnly": {
+        "permission": "Unaweza kuona shughuli ya kiuchumi, lakini huwezi kuibadilisha.",
+        "catalog": "Katalogi za uainishaji bado hazipatikani, kwa hivyo shughuli ya kiuchumi haiwezi kubadilishwa.",
+        "ineligible": "Hali au muundo wa kisheria wa mteja hauruhusu kubadilisha shughuli ya kiuchumi."
+      },
+      "work": {
+        "employer": "Mwajiri",
+        "seniority": "Muda wa ajira",
+        "noSeniority": "Haijabainishwa",
+        "phone": "Simu ya kazini",
+        "phoneHint": "Tarakimu {{digits}}",
+        "dependents": "Wategemezi wa kiuchumi",
+        "dependentsHint": "Kutoka {{min}} hadi {{max}}"
+      },
+      "risk": {
+        "title": "Athari kwa wasifu wa hatari",
+        "preview": "Onyesho la awali, halijahifadhiwa",
+        "saved": "Imehifadhiwa",
+        "calculating": "Inakokotoa hatari…",
+        "chooseBoth": "Chagua kazi na shughuli ili kuona athari yake kwa wasifu wa hatari.",
+        "notCalculated": "Wasifu wa hatari bado haujakokotolewa.",
+        "activity": "Hatari ya shughuli",
+        "occupation": "Hatari ya kazi",
+        "transactional": "Hatari ya wasifu wa miamala",
+        "overall": "Hatari ya jumla",
+        "overallUnavailable": "Hatari ya jumla haiwezi kukokotolewa hadi vipengele vyote vipatikane.",
+        "calculatedOn": "Imekokotolewa tarehe {{date}}",
+        "transactionalStatus": {
+          "SOURCE_UNAVAILABLE": "Chanzo cha wasifu wa miamala hakijasanidiwa.",
+          "MISSING": "Mteja bado hana wasifu wa miamala.",
+          "UNMAPPED": "Thamani ya wasifu wa miamala haina kiwango cha hatari kilichopangwa.",
+          "UNKNOWN": "Haipatikani."
+        }
+      },
+      "congruence": {
+        "title": "Kagua upatanifu",
+        "incompatible": "Kazi “{{occupation}}” kwa kawaida haiendani na shughuli “{{activity}}”. Thibitisha jozi ikiwa ni sahihi, au badilisha shughuli.",
+        "confirm": "Ni sahihi",
+        "change": "Badilisha shughuli",
+        "blocking": "Shughuli ya kiuchumi haiwezi kuhifadhiwa hadi jozi hii ithibitishwe.",
+        "requiresApproval": "Uthibitisho wako utatumwa kwa idhini.",
+        "noPermission": "Huna ruhusa ya kuthibitisha jozi hii. Badilisha shughuli au muulize msimamizi.",
+        "pending": "Uthibitisho wa jozi hii unasubiri idhini.",
+        "pendingNotice": "Uthibitisho umetumwa kwa idhini. Utatumika mara mkaguzi atakapouidhinisha.",
+        "acknowledged": "Jozi isiyoendana imethibitishwa kuwa sahihi.",
+        "noRule": "Hakuna kanuni ya upatanifu kwa jozi hii, kwa hivyo haijathibitishwa kuwa inaendana.",
+        "proposed": "Jozi imethibitishwa. Hifadhi mabadiliko ili kuitumia.",
+        "confirmed": "Jozi imethibitishwa kuwa sahihi."
+      },
+      "legacy": {
+        "title": "Rekodi ya awali",
+        "readOnly": "Kusoma tu",
+        "apply": "Tumia thamani zilizooanishwa",
+        "applied": "Kazi na shughuli zilizooanishwa zimenakiliwa kwenye fomu. Zikague kisha uhifadhi.",
+        "status": {
+          "ALREADY_SELECTED": "Shughuli tayari imechaguliwa.",
+          "NO_DATA": "Hakuna rekodi ya awali.",
+          "UNAVAILABLE": "Rekodi ya awali haikuweza kusomwa.",
+          "UNMAPPED": "Thamani hizi hazina uoanishaji ulioidhinishwa kwenye katalogi mpya. Chagua kazi na shughuli.",
+          "AMBIGUOUS": "Thamani hizi zinalingana na zaidi ya ingizo moja la katalogi. Chagua kazi na shughuli.",
+          "MAPPED": "Thamani hizi zimeoanishwa na kazi na shughuli zilizoidhinishwa."
+        },
+        "fields": {
+          "occupation": "Kazi",
+          "industryClass": "Shughuli ya kiuchumi",
+          "employerName": "Mwajiri",
+          "workPhone": "Simu ya kazini",
+          "economicDependents": "Wategemezi wa kiuchumi"
+        }
+      },
+      "audit": {
+        "lastChange": "Badiliko la mwisho: {{date}} · {{user}}",
+        "never": "Bado haijahifadhiwa",
+        "unknownUser": "mtumiaji asiyejulikana"
+      },
+      "save": {
+        "action": "Hifadhi mabadiliko",
+        "saving": "Inahifadhi…",
+        "saved": "Shughuli ya kiuchumi imehifadhiwa.",
+        "pending": "Badiliko limetumwa kwa idhini. Thamani zilizohifadhiwa zinaendelea kutumika hadi mkaguzi aliidhinishe.",
+        "pendingBanner": "Badiliko la shughuli ya kiuchumi linasubiri idhini."
+      },
+      "completeness": {
+        "title": "Faili la mteja",
+        "unavailable": "Haipatikani",
+        "fields": "Sehemu {{complete}} kati ya {{required}} za lazima",
+        "valueText": "{{percentage}} % imekamilika, sehemu {{complete}} kati ya {{required}} za lazima",
+        "scope": "Sehemu ya data za lazima za mteja zilizojazwa. Hii si idhini ya KYC wala kibali cha AML."
+      },
+      "creation": {
+        "step": "SHUGHULI YA KIUCHUMI",
+        "intro": "Si lazima. Chagua kazi na shughuli, au acha hatua hii tupu na uikamilishe baadaye kutoka kwa mteja.",
+        "activityFailed": "Mteja ameundwa, lakini shughuli yake ya kiuchumi haikuhifadhiwa. Ikague kwenye kichupo cha Shughuli ya kiuchumi.",
+        "clientPending": "Mteja ametumwa kwa idhini. Ongeza shughuli ya kiuchumi baada ya mteja kuidhinishwa.",
+        "reviewCongruence": "Mteja ameundwa. Kagua upatanifu wa kazi na shughuli yake.",
+        "draftRestored": "Shughuli ya kiuchumi iliyowekwa wakati wa kuunda mteja haikuhifadhiwa. Ikague kisha uhifadhi.",
+        "alreadySaved": "Shughuli ya kiuchumi iliyowekwa wakati wa kuunda mteja imehifadhiwa."
+      }
+    },
+    "risk": {
+      "standard": {
+        "HIGH": "Hatari kubwa",
+        "MEDIUM": "Hatari ya wastani",
+        "LOW": "Hatari ndogo",
+        "UNKNOWN": "Hatari haipatikani"
+      },
+      "pld": {
+        "HIGH": "Hatari ya AML: kubwa",
+        "MEDIUM": "Hatari ya AML: wastani",
+        "LOW": "Hatari ya AML: ndogo",
+        "UNKNOWN": "Hatari ya AML haipatikani"
+      },
+      "defaultHint": "Kiwango chaguomsingi cha katalogi: Idara ya Uzingatiaji haijaweka kiwango cha kipengee hiki."
+    },
+    "numberStepper": {
+      "decrease": "Punguza {{label}}",
+      "increase": "Ongeza {{label}}"
     }
   },
   "languages": {

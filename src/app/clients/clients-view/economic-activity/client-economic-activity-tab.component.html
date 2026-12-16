@@ -1,0 +1,171 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="economic-activity" [attr.aria-busy]="loadState() === 'loading' || saving()">
+  <header class="tab-head">
+    <h2 id="economic-activity-title">{{ 'labels.economicActivity.tab.title' | translate }}</h2>
+    <p class="subtitle">{{ 'labels.economicActivity.tab.subtitle' | translate }}</p>
+  </header>
+
+  @if (loadState() === 'loading' || saving() || acknowledging()) {
+    <mat-progress-bar mode="indeterminate" class="progress"></mat-progress-bar>
+  }
+
+  <div #noticeRegion class="notice-region" tabindex="-1" aria-live="polite" data-testid="economic-activity-notice">
+    @if (notice(); as current) {
+      <div [class]="'notice notice-' + current.kind" [attr.role]="current.kind === 'error' ? 'alert' : 'status'">
+        <p>{{ current.key | translate }}</p>
+        @if (current.detail) {
+          <p class="detail">{{ current.detail | translate }}</p>
+        }
+        @if (loadState() === 'failed') {
+          <button mat-stroked-button type="button" (click)="load()">
+            {{ 'labels.economicActivity.retry' | translate }}
+          </button>
+        }
+        @if (refreshFailed()) {
+          <button mat-stroked-button type="button" (click)="retryRefresh()">
+            {{ 'labels.economicActivity.retry' | translate }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+
+  @if (loadState() === 'ready' && template(); as tpl) {
+    @if (readOnlyReason(); as reason) {
+      <p class="notice notice-info read-only" role="status" data-testid="economic-activity-read-only">
+        {{ reason | translate }}
+      </p>
+    }
+    @if (updatePending()) {
+      <p class="notice notice-info" role="status">{{ 'labels.economicActivity.save.pendingBanner' | translate }}</p>
+    }
+
+    <form class="layout" [formGroup]="form" (ngSubmit)="save()" aria-labelledby="economic-activity-title">
+      <div class="main-column">
+        <section class="section" aria-labelledby="section-occupation">
+          <h3 id="section-occupation">
+            <span class="step" aria-hidden="true">1</span
+            >{{ 'labels.economicActivity.sections.occupation' | translate }}
+          </h3>
+          <mifosx-occupation-autocomplete
+            formControlName="occupationId"
+            [occupation]="occupationSeed()"
+            [catalogMetadata]="tpl.occupationCatalog"
+            [required]="tpl.capabilities.requiresOccupation"
+            [readonly]="!editable()"
+          ></mifosx-occupation-autocomplete>
+        </section>
+
+        <section class="section" aria-labelledby="section-activity">
+          <h3 id="section-activity">
+            <span class="step" aria-hidden="true">2</span>{{ 'labels.economicActivity.sections.activity' | translate }}
+          </h3>
+          @if (showLegacy()) {
+            <mifosx-legacy-activity-panel
+              [legacy]="legacy()"
+              [applicable]="legacyApplicable()"
+              (apply)="applyLegacy()"
+            ></mifosx-legacy-activity-panel>
+          }
+          <mifosx-industry-class-field
+            formControlName="industryClassCode"
+            valueType="code"
+            [industryClass]="classSeed()"
+            [catalogMetadata]="tpl.industryCatalog"
+            [readonly]="!editable()"
+          >
+            {{ 'labels.economicActivity.class.label' | translate }}
+          </mifosx-industry-class-field>
+        </section>
+
+        <section class="section" aria-labelledby="section-work">
+          <h3 id="section-work">
+            <span class="step" aria-hidden="true">3</span>{{ 'labels.economicActivity.sections.work' | translate }}
+          </h3>
+          <mifosx-work-information-fields
+            [form]="form"
+            [seniorityOptions]="tpl.seniorityOptions"
+          ></mifosx-work-information-fields>
+        </section>
+      </div>
+
+      <aside class="side-column" [attr.aria-label]="'labels.economicActivity.sideColumn' | translate">
+        <mifosx-economic-activity-summary
+          [industryClass]="selectedClass()"
+          [occupation]="selectedOccupation()"
+          [employerName]="employerName()"
+          [monthlyIncome]="activity()?.monthlyIncome ?? null"
+          [sourceOfFunds]="activity()?.sourceOfFunds ?? null"
+        ></mifosx-economic-activity-summary>
+
+        <mifosx-congruence-alert
+          [congruence]="congruence()"
+          [occupationName]="selectedOccupation()?.name ?? null"
+          [activityName]="selectedClass()?.name ?? null"
+          [canAcknowledge]="canAcknowledge()"
+          [canChange]="editable()"
+          [requiresApproval]="!!tpl.capabilities.acknowledgementRequiresApproval"
+          [blocking]="tpl.congruenceBlocking"
+          [pending]="acknowledgementPending()"
+          [busy]="acknowledging() || saving()"
+          (confirm)="acknowledge()"
+          (changeActivity)="changeActivity()"
+        ></mifosx-congruence-alert>
+
+        <mifosx-risk-effect-card
+          [risk]="riskState().risk"
+          [source]="riskState().source"
+          [loading]="riskState().loading"
+          [failure]="riskState().failure"
+          (retry)="retryPreview()"
+        ></mifosx-risk-effect-card>
+      </aside>
+
+      <footer class="footer">
+        <p class="audit" data-testid="economic-activity-audit">
+          @if (activity()?.lastModifiedOn) {
+            {{
+              'labels.economicActivity.audit.lastChange'
+                | translate
+                  : {
+                      date: activity()?.lastModifiedOn | dateFormat,
+                      user:
+                        activity()?.lastModifiedByUsername || ('labels.economicActivity.audit.unknownUser' | translate)
+                    }
+            }}
+          } @else {
+            {{ 'labels.economicActivity.audit.never' | translate }}
+          }
+        </p>
+        @if (editable()) {
+          <div class="footer-actions">
+            @if (dirty()) {
+              <span class="dirty-note" role="status">{{ 'labels.economicActivity.unsaved' | translate }}</span>
+            }
+            <button mat-stroked-button type="button" [disabled]="!dirty() || saving()" (click)="cancel()">
+              {{ 'labels.buttons.Cancel' | translate }}
+            </button>
+            <button
+              mat-flat-button
+              color="primary"
+              type="submit"
+              data-testid="economic-activity-save"
+              [disabled]="!canSave()"
+            >
+              {{
+                (saving() ? 'labels.economicActivity.save.saving' : 'labels.economicActivity.save.action') | translate
+              }}
+            </button>
+          </div>
+        }
+      </footer>
+    </form>
+  }
+</div>

@@ -1530,7 +1530,83 @@
     "validation.msg.WORKINGCAPITALLOAN.repaymentFrequencyType.override.not.allowed.by.product": "Šo vērtību nevar mainīt: produkts to neatļauj.",
     "validation.msg.wc.loan.transaction.adjust.by.delta.not.supported": "Šāda veida darījumu apgrozāmā kapitāla aizdevumam nevar koriģēt pēc starpības.",
     "validation.msg.WORKINGCAPITALLOAN.transactionAmount.zero.amount.not.supported": "Korekcijas summa nedrīkst būt nulle.",
-    "validation.msg.WORKINGCAPITALLOAN.transactionAmount.delta.amount.should.not.result.in.negative": "Korekcija nedrīkst samazināt darījumu zem nulles."
+    "validation.msg.WORKINGCAPITALLOAN.transactionAmount.delta.amount.should.not.result.in.negative": "Korekcija nedrīkst samazināt darījumu zem nulles.",
+    "economicActivity": {
+      "catalog": {
+        "unavailable": "Klasifikācijas katalogs vēl nav pieejams. Lūdziet administratoram importēt un aktivizēt versiju.",
+        "forbidden": "Jums nav atļaujas lasīt klasifikācijas katalogus.",
+        "notFound": "Kataloga ieraksts netika atrasts.",
+        "invalid": "Katalogs nevarēja atbildēt uz šo pieprasījumu.",
+        "error": "Katalogu neizdevās ielādēt. Mēģiniet vēlreiz."
+      },
+      "search": {
+        "tooLong": "Izmantojiet ne vairāk kā 100 rakstzīmes.",
+        "codeTooLong": "Šajā kodā ir pārāk daudz ciparu.",
+        "tooManyWords": "Izmantojiet ne vairāk kā 6 vārdus."
+      },
+      "class": {
+        "unavailable": "Klasifikācijas katalogs nav pieejams.",
+        "forbidden": "Jums nav atļaujas lasīt klasifikācijas katalogus.",
+        "notFound": "Šī klase spēkā esošajā katalogā vairs nav pieejama. Izvēlieties citu.",
+        "invalid": "Šo klasi neizdevās nolasīt.",
+        "error": "Klases datus neizdevās ielādēt. Izvēlieties to vēlreiz, lai mēģinātu atkārtoti.",
+        "required": "Izvēlieties saimniecisko darbību.",
+        "inactive": "Klasi {{code}} vairs nevar izvēlēties. Izvēlieties aktīvu spēkā esošā kataloga klasi.",
+        "unresolved": "Saglabāto darbību ({{value}}) neizdevās ielādēt."
+      },
+      "occupation": {
+        "required": "Izvēlieties profesiju.",
+        "inactive": "Profesiju {{code}} vairs nevar izvēlēties. Izvēlieties aktīvu profesiju.",
+        "incomplete": "Izvēlieties profesiju no saraksta.",
+        "unresolved": "Saglabāto profesiju ({{id}}) neizdevās ielādēt."
+      },
+      "work": {
+        "employer": "Izmantojiet ne vairāk kā {{max}} rakstzīmes.",
+        "phone": "Ievadiet {{digits}} ciparus.",
+        "dependents": "Ievadiet veselu skaitli no {{min}} līdz {{max}}."
+      },
+      "creation": {
+        "incomplete": "Izvēlieties profesiju un darbību vai notīriet šo soli."
+      },
+      "load": {
+        "failed": "Saimniecisko darbību nevarēja ielādēt.",
+        "forbidden": "Jums nav atļaujas skatīt saimniecisko darbību.",
+        "notFound": "Klients netika atrasts."
+      },
+      "refresh": {
+        "failed": "Jaunāko saimniecisko darbību nevarēja ielādēt. Mēģiniet vēlreiz pirms saglabāšanas.",
+        "afterWrite": "Izmaiņas saglabātas, taču lapa nevarēja ielādēt rezultātu. Mēģiniet vēlreiz."
+      },
+      "risk": {
+        "previewFailed": "Riska priekšskatījumu nevarēja aprēķināt.",
+        "policyUnavailable": "Riska politika nav konfigurēta, tāpēc risku nevar aprēķināt."
+      },
+      "save": {
+        "stale": "Kāds cits mainīja šo saimniecisko darbību. Jaunākās vērtības ir ielādētas, un jūsu izmaiņas saglabātas. Pārbaudiet tās un saglabājiet vēlreiz.",
+        "blocked": "Pirms saglabāšanas apstipriniet profesijas un darbības kombināciju.",
+        "forbidden": "Jums nav atļaujas mainīt saimniecisko darbību.",
+        "invalid": "Dažas vērtības tika noraidītas. Pārbaudiet iezīmētos laukus.",
+        "ineligible": "Klienta statuss vai juridiskā forma neļauj veikt šīs izmaiņas.",
+        "notFound": "Klients vai atlasītais kataloga ieraksts netika atrasts.",
+        "policyUnavailable": "Riska politika nav konfigurēta, tāpēc izmaiņas nevar saglabāt.",
+        "uncertain": "Rezultāts nav zināms. Saglabājiet vēlreiz: tas pats pieprasījums tiek atkārtots un netiek piemērots divreiz.",
+        "failed": "Saimniecisko darbību nevarēja saglabāt. Mēģiniet vēlreiz.",
+        "fields": {
+          "occupationId": "Šo profesiju nevar izmantot. Izvēlieties aktīvu profesiju.",
+          "industryClassCode": "Šo darbību nevar izmantot. Izvēlieties aktīvu klasi.",
+          "employerName": "Darba devēja nosaukums tika noraidīts.",
+          "seniorityId": "Šī darba stāža izvēle nav derīga.",
+          "workPhone": "Darba tālrunis tika noraidīts.",
+          "economicDependents": "Apgādājamo skaits tika noraidīts."
+        }
+      },
+      "acknowledge": {
+        "stale": "Saimnieciskā darbība ir mainījusies. Jaunākās vērtības ir ielādētas; apstipriniet kombināciju vēlreiz.",
+        "uncertain": "Rezultāts nav zināms. Apstipriniet vēlreiz: tas pats pieprasījums tiek atkārtots un netiek piemērots divreiz.",
+        "failed": "Kombināciju nevarēja apstiprināt. Mēģiniet vēlreiz."
+      }
+    },
+    "error.msg.economic.activity.legacy.read.only": "Šie lauki tagad tiek pārvaldīti cilnē Saimnieciskā darbība, un tos šeit nevar mainīt."
   },
   "labels": {
     "legalFigures": {
@@ -7593,6 +7669,211 @@
       "loanChargeId": "Maksas / Komisijas ID",
       "debitAccountId": "Virsgrāmatas konts ID (DEBIT)",
       "creditAccountId": "Virsgrāmatas konts ID (CREDIT)"
+    },
+    "economicActivity": {
+      "choose": "Izvēlēties darbību",
+      "change": "Mainīt darbību",
+      "resolving": "Ielādē saglabāto darbību…",
+      "retry": "Mēģināt vēlreiz",
+      "groups": {
+        "PRIMARIA": "Primārā",
+        "SECUNDARIA": "Sekundārā",
+        "TERCIARIA": "Terciārā"
+      },
+      "levels": {
+        "SECTOR": "Sektors",
+        "SUBSECTOR": "Apakšsektors",
+        "RAMA": "Nozare",
+        "SUBRAMA": "Apakšnozare",
+        "CLASE": "Klase"
+      },
+      "picker": {
+        "title": "Izvēlēties saimniecisko darbību",
+        "subtitle": "Katalogs SCIAN México {{version}} · klašu skaits: {{count}}",
+        "searchLabel": "Meklēt saimnieciskās darbības",
+        "searchPlaceholder": "Meklējiet pēc nosaukuma vai koda, piem., “gas natural” vai “2111”",
+        "mode": "Skats",
+        "search": "Meklēt",
+        "browse": "Pārlūkot",
+        "keyboardHelp": "Rakstiet, lai meklētu pēc nosaukuma vai koda. Pārlūkošanas režīmā ar bultiņām pārvietojieties starp kolonnām un to ietvaros, ar Enter atveriet vai izvēlieties ierakstu, ar / atgriezieties meklēšanas laukā un ar Esc aizveriet logu.",
+        "popular": "Visbiežāk izmantotās jūsu filiālē",
+        "savedUnavailable": "Saglabāto darbību {{code}} · {{name}} (SCIAN {{version}}) vairs nevar izvēlēties. Izvēlieties aktīvu spēkā esošā kataloga klasi.",
+        "loadingCatalog": "Ielādē SCIAN katalogu…",
+        "loading": "Ielādē…",
+        "noChildren": "Nav aktīvu ierakstu.",
+        "chooseSector": "Izvēlieties sektoru.",
+        "chooseSubsector": "Izvēlieties apakšsektoru.",
+        "chooseRama": "Izvēlieties nozari.",
+        "results": "Atrastās klases",
+        "searchHint": "Ievadiet nosaukumu vai kodu, lai meklētu klases.",
+        "searching": "Meklē…",
+        "noResults": "Neviena klase neatbilst “{{query}}”.",
+        "resultCount": "Klašu skaits: {{count}}",
+        "truncated": "Tiek rādītas tikai labākās atbilstības. Ievadiet vairāk no nosaukuma vai koda, lai sašaurinātu sarakstu.",
+        "selected": "Izvēlēta",
+        "nothingSelected": "Klase vēl nav izvēlēta",
+        "use": "Izmantot šo darbību"
+      },
+      "summary": {
+        "empty": "Saimnieciskā darbība vēl nav izvēlēta.",
+        "inactive": "Klase {{code}} vairs nav aktīva. Izvēlieties spēkā esošu klasi.",
+        "historical": "Klase {{code}} pieder SCIAN {{version}}, kas vairs nav spēkā esošais katalogs. Izvēlieties spēkā esošā kataloga klasi.",
+        "hierarchy": "Klasifikācijas hierarhija",
+        "group": "Grupa",
+        "sector": "Sektors",
+        "subsector": "Apakšsektors",
+        "readOnly": "Tikai lasāms, aizpildās no darbības",
+        "derivedNote": "Grupa, sektors un apakšsektors aizpildās no izvēlētās darbības. Tie vairs netiek izvēlēti atsevišķi.",
+        "title": "Kopsavilkums",
+        "noActivity": "Darbība nav atlasīta",
+        "scian": "SCIAN {{code}}",
+        "occupation": "Profesija",
+        "employer": "Darba devējs",
+        "monthlyIncome": "Mēneša ienākumi",
+        "sourceOfFunds": "Līdzekļu izcelsme",
+        "profileSource": "Mēneša ienākumi un līdzekļu izcelsme tiek ņemti no darījumu profila."
+      },
+      "occupation": {
+        "label": "Profesija",
+        "placeholder": "Meklējiet pēc nosaukuma vai SINCO koda",
+        "clear": "Notīrīt profesiju",
+        "truncated": "Atbilst vairāk profesiju. Turpiniet rakstīt, lai sašaurinātu sarakstu.",
+        "resolving": "Ielādē saglabāto profesiju…",
+        "code": "SINCO {{code}}",
+        "catalogName": "SINCO",
+        "noResults": "Neviena profesija neatbilst “{{query}}”."
+      },
+      "tab": {
+        "title": "Saimnieciskā darbība",
+        "subtitle": "Profesija, saimnieciskā darbība un darba informācija, ko izmanto klienta lietā un NILL riska profilā."
+      },
+      "sideColumn": "Kopsavilkums un risks",
+      "sections": {
+        "occupation": "Profesija",
+        "activity": "Saimnieciskā darbība",
+        "work": "Darba informācija"
+      },
+      "class": {
+        "label": "Saimnieciskā darbība (SCIAN)"
+      },
+      "unsaved": "Nesaglabātas izmaiņas",
+      "readOnly": {
+        "permission": "Saimniecisko darbību varat skatīt, bet nevarat mainīt.",
+        "catalog": "Klasifikācijas katalogi vēl nav pieejami, tāpēc saimniecisko darbību nevar mainīt.",
+        "ineligible": "Klienta statuss vai juridiskā forma neļauj mainīt saimniecisko darbību."
+      },
+      "work": {
+        "employer": "Darba devējs",
+        "seniority": "Darba stāžs",
+        "noSeniority": "Nav norādīts",
+        "phone": "Darba tālrunis",
+        "phoneHint": "{{digits}} cipari",
+        "dependents": "Apgādājamie",
+        "dependentsHint": "No {{min}} līdz {{max}}"
+      },
+      "risk": {
+        "title": "Ietekme uz riska profilu",
+        "preview": "Priekšskatījums, nav saglabāts",
+        "saved": "Saglabāts",
+        "calculating": "Aprēķina risku…",
+        "chooseBoth": "Izvēlieties profesiju un darbību, lai redzētu to ietekmi uz riska profilu.",
+        "notCalculated": "Riska profils vēl nav aprēķināts.",
+        "activity": "Darbības risks",
+        "occupation": "Profesijas risks",
+        "transactional": "Darījumu profila risks",
+        "overall": "Kopējais risks",
+        "overallUnavailable": "Kopējo risku nevar aprēķināt, kamēr nav pieejami visi faktori.",
+        "calculatedOn": "Aprēķināts {{date}}",
+        "transactionalStatus": {
+          "SOURCE_UNAVAILABLE": "Darījumu profila avots nav konfigurēts.",
+          "MISSING": "Klientam vēl nav darījumu profila.",
+          "UNMAPPED": "Darījumu profila vērtībai nav piešķirts riska līmenis.",
+          "UNKNOWN": "Nav pieejams."
+        }
+      },
+      "congruence": {
+        "title": "Pārbaudiet atbilstību",
+        "incompatible": "Profesija “{{occupation}}” parasti neatbilst darbībai “{{activity}}”. Apstipriniet kombināciju, ja tā ir pareiza, vai mainiet darbību.",
+        "confirm": "Tā ir pareiza",
+        "change": "Mainīt darbību",
+        "blocking": "Saimniecisko darbību nevar saglabāt, kamēr šī kombinācija nav apstiprināta.",
+        "requiresApproval": "Jūsu apstiprinājums tiks nosūtīts apstiprināšanai.",
+        "noPermission": "Jums nav atļaujas apstiprināt šo kombināciju. Mainiet darbību vai vērsieties pie vadītāja.",
+        "pending": "Šīs kombinācijas apstiprinājums gaida apstiprināšanu.",
+        "pendingNotice": "Apstiprinājums nosūtīts apstiprināšanai. Tas stāsies spēkā, kad pārbaudītājs to apstiprinās.",
+        "acknowledged": "Neatbilstoša kombinācija apstiprināta kā pareiza.",
+        "noRule": "Šai kombinācijai nav atbilstības noteikuma, tāpēc tā nav apstiprināta kā saderīga.",
+        "proposed": "Kombinācija apstiprināta. Saglabājiet izmaiņas, lai to piemērotu.",
+        "confirmed": "Kombinācija apstiprināta kā pareiza."
+      },
+      "legacy": {
+        "title": "Iepriekšējais ieraksts",
+        "readOnly": "Tikai lasāms",
+        "apply": "Izmantot piesaistītās vērtības",
+        "applied": "Piesaistītā profesija un darbība ir nokopētas veidlapā. Pārbaudiet un saglabājiet.",
+        "status": {
+          "ALREADY_SELECTED": "Darbība jau ir atlasīta.",
+          "NO_DATA": "Iepriekšēja ieraksta nav.",
+          "UNAVAILABLE": "Iepriekšējo ierakstu nevarēja nolasīt.",
+          "UNMAPPED": "Šīm vērtībām nav apstiprinātas piesaistes jaunajiem katalogiem. Izvēlieties profesiju un darbību.",
+          "AMBIGUOUS": "Šīs vērtības atbilst vairākiem kataloga ierakstiem. Izvēlieties profesiju un darbību.",
+          "MAPPED": "Šīs vērtības ir piesaistītas apstiprinātai profesijai un darbībai."
+        },
+        "fields": {
+          "occupation": "Profesija",
+          "industryClass": "Saimnieciskā darbība",
+          "employerName": "Darba devējs",
+          "workPhone": "Darba tālrunis",
+          "economicDependents": "Apgādājamie"
+        }
+      },
+      "audit": {
+        "lastChange": "Pēdējās izmaiņas: {{date}} · {{user}}",
+        "never": "Vēl nav saglabāts",
+        "unknownUser": "nezināms lietotājs"
+      },
+      "save": {
+        "action": "Saglabāt izmaiņas",
+        "saving": "Saglabā…",
+        "saved": "Saimnieciskā darbība ir saglabāta.",
+        "pending": "Izmaiņas nosūtītas apstiprināšanai. Saglabātās vērtības ir spēkā, līdz pārbaudītājs tās apstiprinās.",
+        "pendingBanner": "Saimnieciskās darbības izmaiņas gaida apstiprināšanu."
+      },
+      "completeness": {
+        "title": "Klienta lieta",
+        "unavailable": "Nav pieejams",
+        "fields": "{{complete}} no {{required}} obligātajiem laukiem",
+        "valueText": "{{percentage}} % aizpildīts, {{complete}} no {{required}} obligātajiem laukiem",
+        "scope": "Aizpildīto obligāto klienta datu īpatsvars. Tas nav KYC apstiprinājums vai NILL atļauja."
+      },
+      "creation": {
+        "step": "SAIMNIECISKĀ DARBĪBA",
+        "intro": "Neobligāti. Izvēlieties profesiju un darbību vai atstājiet šo soli tukšu un aizpildiet to vēlāk klienta skatā.",
+        "activityFailed": "Klients ir izveidots, taču tā saimnieciskā darbība netika saglabāta. Pārbaudiet to cilnē Saimnieciskā darbība.",
+        "clientPending": "Klients nosūtīts apstiprināšanai. Pievienojiet saimniecisko darbību, kad klients būs apstiprināts.",
+        "reviewCongruence": "Klients ir izveidots. Pārbaudiet tā profesijas un darbības atbilstību.",
+        "draftRestored": "Klienta izveides laikā ievadītā saimnieciskā darbība netika saglabāta. Pārbaudiet un saglabājiet.",
+        "alreadySaved": "Klienta izveides laikā ievadītā saimnieciskā darbība ir saglabāta."
+      }
+    },
+    "risk": {
+      "standard": {
+        "HIGH": "Augsts risks",
+        "MEDIUM": "Vidējs risks",
+        "LOW": "Zems risks",
+        "UNKNOWN": "Risks nav pieejams"
+      },
+      "pld": {
+        "HIGH": "AML risks: augsts",
+        "MEDIUM": "AML risks: vidējs",
+        "LOW": "AML risks: zems",
+        "UNKNOWN": "AML risks nav pieejams"
+      },
+      "defaultHint": "Kataloga noklusējuma līmenis: atbilstības nodaļa šim ierakstam līmeni nav noteikusi."
+    },
+    "numberStepper": {
+      "decrease": "Samazināt: {{label}}",
+      "increase": "Palielināt: {{label}}"
     }
   },
   "languages": {

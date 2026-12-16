@@ -1532,7 +1532,83 @@
     "validation.msg.WORKINGCAPITALLOAN.repaymentFrequencyType.override.not.allowed.by.product": "Tuto hodnotu nelze přepsat: produkt to nepovoluje.",
     "validation.msg.wc.loan.transaction.adjust.by.delta.not.supported": "Tento typ transakce nelze u úvěru na provozní kapitál upravit o rozdíl.",
     "validation.msg.WORKINGCAPITALLOAN.transactionAmount.zero.amount.not.supported": "Částka úpravy nesmí být nula.",
-    "validation.msg.WORKINGCAPITALLOAN.transactionAmount.delta.amount.should.not.result.in.negative": "Úprava nesmí snížit transakci pod nulu."
+    "validation.msg.WORKINGCAPITALLOAN.transactionAmount.delta.amount.should.not.result.in.negative": "Úprava nesmí snížit transakci pod nulu.",
+    "economicActivity": {
+      "catalog": {
+        "unavailable": "Klasifikační katalog zatím není k dispozici. Požádejte správce, aby importoval a aktivoval verzi.",
+        "forbidden": "Nemáte oprávnění číst klasifikační katalogy.",
+        "notFound": "Položka katalogu nebyla nalezena.",
+        "invalid": "Katalog na tento požadavek nedokázal odpovědět.",
+        "error": "Katalog se nepodařilo načíst. Zkuste to znovu."
+      },
+      "search": {
+        "tooLong": "Použijte nejvýše 100 znaků.",
+        "codeTooLong": "Tento kód má příliš mnoho číslic.",
+        "tooManyWords": "Použijte nejvýše 6 slov."
+      },
+      "class": {
+        "unavailable": "Klasifikační katalog není k dispozici.",
+        "forbidden": "Nemáte oprávnění číst klasifikační katalogy.",
+        "notFound": "Tato třída už v platném katalogu není k dispozici. Vyberte jinou.",
+        "invalid": "Tuto třídu se nepodařilo načíst.",
+        "error": "Údaje o třídě se nepodařilo načíst. Vyberte ji znovu a zkuste to znovu.",
+        "required": "Vyberte ekonomickou činnost.",
+        "inactive": "Třídu {{code}} už nelze vybrat. Vyberte aktivní třídu platného katalogu.",
+        "unresolved": "Uloženou činnost ({{value}}) se nepodařilo načíst."
+      },
+      "occupation": {
+        "required": "Vyberte povolání.",
+        "inactive": "Povolání {{code}} už nelze vybrat. Vyberte aktivní povolání.",
+        "incomplete": "Vyberte povolání ze seznamu.",
+        "unresolved": "Uložené povolání ({{id}}) se nepodařilo načíst."
+      },
+      "work": {
+        "employer": "Použijte nejvýše {{max}} znaků.",
+        "phone": "Zadejte {{digits}} číslic.",
+        "dependents": "Zadejte celé číslo od {{min}} do {{max}}."
+      },
+      "creation": {
+        "incomplete": "Vyberte povolání i činnost, nebo tento krok vymažte."
+      },
+      "load": {
+        "failed": "Ekonomickou činnost nelze načíst.",
+        "forbidden": "Nemáte oprávnění zobrazit ekonomickou činnost.",
+        "notFound": "Klient nebyl nalezen."
+      },
+      "refresh": {
+        "failed": "Nejnovější ekonomickou činnost nelze načíst. Před uložením to zkuste znovu.",
+        "afterWrite": "Změna byla uložena, ale stránka nemohla načíst výsledek. Zkuste to znovu."
+      },
+      "risk": {
+        "previewFailed": "Náhled rizika nelze vypočítat.",
+        "policyUnavailable": "Riziková politika není nastavena, proto nelze riziko vypočítat."
+      },
+      "save": {
+        "stale": "Někdo jiný změnil tuto ekonomickou činnost. Byly načteny nejnovější hodnoty a vaše změny zůstaly zachovány. Zkontrolujte je a uložte znovu.",
+        "blocked": "Před uložením potvrďte kombinaci povolání a činnosti.",
+        "forbidden": "Nemáte oprávnění měnit ekonomickou činnost.",
+        "invalid": "Některé hodnoty byly odmítnuty. Zkontrolujte označená pole.",
+        "ineligible": "Stav nebo právní forma klienta tuto změnu neumožňuje.",
+        "notFound": "Klient nebo vybraná položka katalogu nebyla nalezena.",
+        "policyUnavailable": "Riziková politika není nastavena, proto nelze změnu uložit.",
+        "uncertain": "Výsledek není znám. Uložte znovu: stejný požadavek se zopakuje a neuplatní se dvakrát.",
+        "failed": "Ekonomickou činnost nelze uložit. Zkuste to znovu.",
+        "fields": {
+          "occupationId": "Toto povolání nelze použít. Vyberte aktivní povolání.",
+          "industryClassCode": "Tuto činnost nelze použít. Vyberte aktivní třídu.",
+          "employerName": "Název zaměstnavatele byl odmítnut.",
+          "seniorityId": "Tato možnost délky zaměstnání není platná.",
+          "workPhone": "Pracovní telefon byl odmítnut.",
+          "economicDependents": "Počet závislých osob byl odmítnut."
+        }
+      },
+      "acknowledge": {
+        "stale": "Ekonomická činnost se změnila. Byly načteny nejnovější hodnoty; potvrďte kombinaci znovu.",
+        "uncertain": "Výsledek není znám. Potvrďte znovu: stejný požadavek se zopakuje a neuplatní se dvakrát.",
+        "failed": "Kombinaci nelze potvrdit. Zkuste to znovu."
+      }
+    },
+    "error.msg.economic.activity.legacy.read.only": "Tato pole se nyní spravují na kartě Ekonomická činnost a zde je nelze měnit."
   },
   "labels": {
     "legalFigures": {
@@ -7595,6 +7671,211 @@
       "loanChargeId": "Poplatky / Provize ID",
       "debitAccountId": "Účet hlavní knihy ID (DEBIT)",
       "creditAccountId": "Účet hlavní knihy ID (CREDIT)"
+    },
+    "economicActivity": {
+      "choose": "Vybrat činnost",
+      "change": "Změnit činnost",
+      "resolving": "Načítá se uložená činnost…",
+      "retry": "Zkusit znovu",
+      "groups": {
+        "PRIMARIA": "Primární",
+        "SECUNDARIA": "Sekundární",
+        "TERCIARIA": "Terciární"
+      },
+      "levels": {
+        "SECTOR": "Sektor",
+        "SUBSECTOR": "Podsektor",
+        "RAMA": "Odvětví",
+        "SUBRAMA": "Pododvětví",
+        "CLASE": "Třída"
+      },
+      "picker": {
+        "title": "Vybrat ekonomickou činnost",
+        "subtitle": "Katalog SCIAN México {{version}} · {{count}} tříd",
+        "searchLabel": "Hledat ekonomické činnosti",
+        "searchPlaceholder": "Hledejte podle názvu nebo kódu, např. „gas natural“ nebo „2111“",
+        "mode": "Zobrazení",
+        "search": "Hledat",
+        "browse": "Procházet",
+        "keyboardHelp": "Pište pro hledání podle názvu nebo kódu. V režimu Procházet se šipkami přesouváte mezi sloupci i v nich, klávesou Enter otevřete nebo vyberete položku, klávesou / se vrátíte do vyhledávání a klávesou Esc dialog zavřete.",
+        "popular": "Nejpoužívanější na vaší pobočce",
+        "savedUnavailable": "Uloženou činnost {{code}} · {{name}} (SCIAN {{version}}) už nelze vybrat. Vyberte aktivní třídu platného katalogu.",
+        "loadingCatalog": "Načítá se katalog SCIAN…",
+        "loading": "Načítá se…",
+        "noChildren": "Žádné aktivní položky.",
+        "chooseSector": "Vyberte sektor.",
+        "chooseSubsector": "Vyberte podsektor.",
+        "chooseRama": "Vyberte odvětví.",
+        "results": "Nalezené třídy",
+        "searchHint": "Zadejte název nebo kód a vyhledejte třídy.",
+        "searching": "Hledá se…",
+        "noResults": "Výrazu „{{query}}“ neodpovídá žádná třída.",
+        "resultCount": "Počet tříd: {{count}}",
+        "truncated": "Zobrazují se jen nejlepší shody. Zadejte více z názvu nebo kódu a seznam se zúží.",
+        "selected": "Vybráno",
+        "nothingSelected": "Zatím není vybrána žádná třída",
+        "use": "Použít tuto činnost"
+      },
+      "summary": {
+        "empty": "Zatím není vybrána žádná ekonomická činnost.",
+        "inactive": "Třída {{code}} už není aktivní. Vyberte platnou třídu.",
+        "historical": "Třída {{code}} patří do SCIAN {{version}}, který už není platným katalogem. Vyberte třídu platného katalogu.",
+        "hierarchy": "Hierarchie klasifikace",
+        "group": "Skupina",
+        "sector": "Sektor",
+        "subsector": "Podsektor",
+        "readOnly": "Jen pro čtení, vyplní se podle činnosti",
+        "derivedNote": "Skupina, sektor a podsektor se vyplní podle vybrané činnosti. Už se nevybírají zvlášť.",
+        "title": "Souhrn",
+        "noActivity": "Není vybrána žádná činnost",
+        "scian": "SCIAN {{code}}",
+        "occupation": "Povolání",
+        "employer": "Zaměstnavatel",
+        "monthlyIncome": "Měsíční příjem",
+        "sourceOfFunds": "Původ prostředků",
+        "profileSource": "Měsíční příjem a původ prostředků pocházejí z transakčního profilu."
+      },
+      "occupation": {
+        "label": "Povolání",
+        "placeholder": "Hledejte podle názvu nebo kódu SINCO",
+        "clear": "Vymazat povolání",
+        "truncated": "Odpovídá více povolání. Pokračujte v psaní a seznam se zúží.",
+        "resolving": "Načítá se uložené povolání…",
+        "code": "SINCO {{code}}",
+        "catalogName": "SINCO",
+        "noResults": "Výrazu „{{query}}“ neodpovídá žádné povolání."
+      },
+      "tab": {
+        "title": "Ekonomická činnost",
+        "subtitle": "Povolání, ekonomická činnost a pracovní údaje pro spis klienta a rizikový profil AML."
+      },
+      "sideColumn": "Souhrn a riziko",
+      "sections": {
+        "occupation": "Povolání",
+        "activity": "Ekonomická činnost",
+        "work": "Pracovní údaje"
+      },
+      "class": {
+        "label": "Ekonomická činnost (SCIAN)"
+      },
+      "unsaved": "Neuložené změny",
+      "readOnly": {
+        "permission": "Ekonomickou činnost si můžete prohlédnout, ale nemůžete ji změnit.",
+        "catalog": "Klasifikační katalogy zatím nejsou k dispozici, proto nelze ekonomickou činnost změnit.",
+        "ineligible": "Stav nebo právní forma klienta neumožňuje změnit ekonomickou činnost."
+      },
+      "work": {
+        "employer": "Zaměstnavatel",
+        "seniority": "Délka zaměstnání",
+        "noSeniority": "Neuvedeno",
+        "phone": "Pracovní telefon",
+        "phoneHint": "{{digits}} číslic",
+        "dependents": "Ekonomicky závislé osoby",
+        "dependentsHint": "Od {{min}} do {{max}}"
+      },
+      "risk": {
+        "title": "Vliv na rizikový profil",
+        "preview": "Náhled, neuloženo",
+        "saved": "Uloženo",
+        "calculating": "Výpočet rizika…",
+        "chooseBoth": "Vyberte povolání a činnost, abyste viděli jejich vliv na rizikový profil.",
+        "notCalculated": "Rizikový profil zatím nebyl vypočten.",
+        "activity": "Riziko činnosti",
+        "occupation": "Riziko povolání",
+        "transactional": "Riziko transakčního profilu",
+        "overall": "Celkové riziko",
+        "overallUnavailable": "Celkové riziko nelze vypočítat, dokud nejsou k dispozici všechny faktory.",
+        "calculatedOn": "Vypočteno {{date}}",
+        "transactionalStatus": {
+          "SOURCE_UNAVAILABLE": "Zdroj transakčního profilu není nastaven.",
+          "MISSING": "Klient zatím nemá transakční profil.",
+          "UNMAPPED": "Hodnota transakčního profilu nemá přiřazenou úroveň rizika.",
+          "UNKNOWN": "Není k dispozici."
+        }
+      },
+      "congruence": {
+        "title": "Zkontrolujte soulad",
+        "incompatible": "Povolání „{{occupation}}“ obvykle neodpovídá činnosti „{{activity}}“. Pokud je kombinace správná, potvrďte ji, jinak změňte činnost.",
+        "confirm": "Je správná",
+        "change": "Změnit činnost",
+        "blocking": "Ekonomickou činnost nelze uložit, dokud tato kombinace není potvrzena.",
+        "requiresApproval": "Vaše potvrzení bude odesláno ke schválení.",
+        "noPermission": "Nemáte oprávnění tuto kombinaci potvrdit. Změňte činnost nebo se obraťte na nadřízeného.",
+        "pending": "Potvrzení této kombinace čeká na schválení.",
+        "pendingNotice": "Potvrzení bylo odesláno ke schválení. Platí, jakmile ho schvalovatel schválí.",
+        "acknowledged": "Nesouladná kombinace potvrzena jako správná.",
+        "noRule": "Pro tuto kombinaci neexistuje pravidlo souladu, proto nebyla potvrzena jako slučitelná.",
+        "proposed": "Kombinace potvrzena. Uložte změny, aby se uplatnila.",
+        "confirmed": "Kombinace potvrzena jako správná."
+      },
+      "legacy": {
+        "title": "Dřívější záznam",
+        "readOnly": "Pouze ke čtení",
+        "apply": "Použít přiřazené hodnoty",
+        "applied": "Přiřazené povolání a činnost byly zkopírovány do formuláře. Zkontrolujte je a uložte.",
+        "status": {
+          "ALREADY_SELECTED": "Činnost je již vybrána.",
+          "NO_DATA": "Neexistuje žádný dřívější záznam.",
+          "UNAVAILABLE": "Dřívější záznam nelze načíst.",
+          "UNMAPPED": "Tyto hodnoty nemají schválené přiřazení k novým katalogům. Vyberte povolání a činnost.",
+          "AMBIGUOUS": "Tyto hodnoty odpovídají více položkám katalogu. Vyberte povolání a činnost.",
+          "MAPPED": "Tyto hodnoty odpovídají schválenému povolání a činnosti."
+        },
+        "fields": {
+          "occupation": "Povolání",
+          "industryClass": "Ekonomická činnost",
+          "employerName": "Zaměstnavatel",
+          "workPhone": "Pracovní telefon",
+          "economicDependents": "Ekonomicky závislé osoby"
+        }
+      },
+      "audit": {
+        "lastChange": "Poslední změna: {{date}} · {{user}}",
+        "never": "Zatím neuloženo",
+        "unknownUser": "neznámý uživatel"
+      },
+      "save": {
+        "action": "Uložit změny",
+        "saving": "Ukládání…",
+        "saved": "Ekonomická činnost byla uložena.",
+        "pending": "Změna byla odeslána ke schválení. Uložené hodnoty platí, dokud ji schvalovatel neschválí.",
+        "pendingBanner": "Změna ekonomické činnosti čeká na schválení."
+      },
+      "completeness": {
+        "title": "Spis klienta",
+        "unavailable": "Není k dispozici",
+        "fields": "{{complete}} z {{required}} povinných polí",
+        "valueText": "{{percentage}} % hotovo, {{complete}} z {{required}} povinných polí",
+        "scope": "Podíl vyplněných povinných údajů klienta. Nejde o schválení KYC ani o prověření AML."
+      },
+      "creation": {
+        "step": "EKONOMICKÁ ČINNOST",
+        "intro": "Volitelné. Vyberte povolání i činnost, nebo tento krok nechte prázdný a doplňte ho později u klienta.",
+        "activityFailed": "Klient byl vytvořen, ale jeho ekonomická činnost nebyla uložena. Zkontrolujte ji na kartě Ekonomická činnost.",
+        "clientPending": "Klient byl odeslán ke schválení. Ekonomickou činnost doplňte po schválení klienta.",
+        "reviewCongruence": "Klient byl vytvořen. Zkontrolujte soulad jeho povolání a činnosti.",
+        "draftRestored": "Ekonomická činnost zadaná při vytváření klienta nebyla uložena. Zkontrolujte ji a uložte.",
+        "alreadySaved": "Ekonomická činnost zadaná při vytváření klienta byla uložena."
+      }
+    },
+    "risk": {
+      "standard": {
+        "HIGH": "Vysoké riziko",
+        "MEDIUM": "Střední riziko",
+        "LOW": "Nízké riziko",
+        "UNKNOWN": "Riziko není k dispozici"
+      },
+      "pld": {
+        "HIGH": "Riziko AML: vysoké",
+        "MEDIUM": "Riziko AML: střední",
+        "LOW": "Riziko AML: nízké",
+        "UNKNOWN": "Riziko AML není k dispozici"
+      },
+      "defaultHint": "Výchozí úroveň katalogu: oddělení compliance pro tuto položku úroveň nenastavilo."
+    },
+    "numberStepper": {
+      "decrease": "Snížit {{label}}",
+      "increase": "Zvýšit {{label}}"
     }
   },
   "languages": {

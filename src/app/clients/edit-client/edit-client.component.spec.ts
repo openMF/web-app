@@ -15,6 +15,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { TranslateModule } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 
 import { EditClientComponent } from './edit-client.component';
 import { ClientsService } from '../clients.service';
@@ -300,6 +301,10 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
             parseDate: jest.fn((value: any) => new Date(value)),
             parseDatetime: jest.fn((value: any) => new Date(value))
           }
+        },
+        {
+          provide: AuthenticationService,
+          useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) }
         },
         provideNativeDateAdapter(),
         provideAnimationsAsync()
@@ -591,6 +596,36 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
         locale: 'en'
       })
     );
+  });
+
+  it('leaves the columns the economic activity tab replaces out of the editable socioeconomic row', () => {
+    const enabled = environment.enableEconomicActivity;
+    environment.enableEconomicActivity = true;
+    try {
+      configureTestingModule(true);
+      const section = component.datatableSections('socioeconomic')[0];
+      expect(section.columns.map((column) => column.columnName)).toEqual(['average_monthly_income']);
+
+      const form = component.personalDataTableForms[component.datatableFormKey(section, section.records[0])];
+      form.patchValue({ average_monthly_income: '26000' });
+      form.markAsDirty();
+      component.submit();
+
+      expect(systemService.editEntityDatatableEntryOneToMany).toHaveBeenCalledWith(
+        '1',
+        '7',
+        'client_socioeconomic_information',
+        expect.not.objectContaining({ occupation: expect.anything() })
+      );
+      expect(systemService.editEntityDatatableEntryOneToMany).toHaveBeenCalledWith(
+        '1',
+        '7',
+        'client_socioeconomic_information',
+        expect.objectContaining({ average_monthly_income: 26000 })
+      );
+    } finally {
+      environment.enableEconomicActivity = enabled;
+    }
   });
 
   it('keeps the save button enabled for an invalid dirty DataTable row and marks it touched on submit', () => {

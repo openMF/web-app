@@ -1530,7 +1530,83 @@
     "validation.msg.WORKINGCAPITALLOAN.repaymentFrequencyType.override.not.allowed.by.product": "Cette valeur ne peut pas être modifiée : le produit ne le permet pas.",
     "validation.msg.wc.loan.transaction.adjust.by.delta.not.supported": "Ce type de transaction ne peut pas être ajusté par différence sur un prêt de fonds de roulement.",
     "validation.msg.WORKINGCAPITALLOAN.transactionAmount.zero.amount.not.supported": "Le montant de l'ajustement ne peut pas être zéro.",
-    "validation.msg.WORKINGCAPITALLOAN.transactionAmount.delta.amount.should.not.result.in.negative": "L'ajustement ne peut pas réduire la transaction en dessous de zéro."
+    "validation.msg.WORKINGCAPITALLOAN.transactionAmount.delta.amount.should.not.result.in.negative": "L'ajustement ne peut pas réduire la transaction en dessous de zéro.",
+    "economicActivity": {
+      "catalog": {
+        "unavailable": "Le catalogue de classification n’est pas encore disponible. Demandez à un administrateur d’importer et d’activer une version.",
+        "forbidden": "Vous n’êtes pas autorisé à consulter les catalogues de classification.",
+        "notFound": "L’élément du catalogue est introuvable.",
+        "invalid": "Le catalogue n’a pas pu traiter cette demande.",
+        "error": "Le catalogue n’a pas pu être chargé. Réessayez."
+      },
+      "search": {
+        "tooLong": "Utilisez au maximum 100 caractères.",
+        "codeTooLong": "Ce code comporte trop de chiffres.",
+        "tooManyWords": "Utilisez au maximum 6 mots."
+      },
+      "class": {
+        "unavailable": "Le catalogue de classification n’est pas disponible.",
+        "forbidden": "Vous n’êtes pas autorisé à consulter les catalogues de classification.",
+        "notFound": "Cette classe n’est plus disponible dans le catalogue en vigueur. Choisissez-en une autre.",
+        "invalid": "Cette classe n’a pas pu être lue.",
+        "error": "Les détails de la classe n’ont pas pu être chargés. Choisissez-la de nouveau pour réessayer.",
+        "required": "Choisissez une activité économique.",
+        "inactive": "La classe {{code}} ne peut plus être choisie. Choisissez une classe active du catalogue en vigueur.",
+        "unresolved": "L’activité enregistrée ({{value}}) n’a pas pu être chargée."
+      },
+      "occupation": {
+        "required": "Choisissez une profession.",
+        "inactive": "La profession {{code}} ne peut plus être choisie. Choisissez une profession active.",
+        "incomplete": "Choisissez une profession dans la liste.",
+        "unresolved": "La profession enregistrée ({{id}}) n’a pas pu être chargée."
+      },
+      "work": {
+        "employer": "Utilisez au plus {{max}} caractères.",
+        "phone": "Saisissez {{digits}} chiffres.",
+        "dependents": "Saisissez un nombre entier de {{min}} à {{max}}."
+      },
+      "creation": {
+        "incomplete": "Choisissez la profession et l’activité, ou videz cette étape."
+      },
+      "load": {
+        "failed": "L’activité économique n’a pas pu être chargée.",
+        "forbidden": "Vous n’avez pas l’autorisation de consulter l’activité économique.",
+        "notFound": "Le client est introuvable."
+      },
+      "refresh": {
+        "failed": "La dernière version de l’activité économique n’a pas pu être chargée. Réessayez avant d’enregistrer.",
+        "afterWrite": "La modification a été enregistrée, mais la page n’a pas pu charger le résultat. Réessayez pour l’afficher."
+      },
+      "risk": {
+        "previewFailed": "L’aperçu du risque n’a pas pu être calculé.",
+        "policyUnavailable": "La politique de risque n’est pas configurée ; le risque ne peut donc pas être calculé."
+      },
+      "save": {
+        "stale": "Quelqu’un d’autre a modifié cette activité économique. Les dernières valeurs ont été chargées et vos modifications conservées. Vérifiez-les et enregistrez à nouveau.",
+        "blocked": "Confirmez la combinaison profession et activité avant d’enregistrer.",
+        "forbidden": "Vous n’avez pas l’autorisation de modifier l’activité économique.",
+        "invalid": "Certaines valeurs ont été refusées. Vérifiez les champs signalés.",
+        "ineligible": "Le statut ou la forme juridique du client ne permet pas cette modification.",
+        "notFound": "Le client ou une entrée de catalogue sélectionnée est introuvable.",
+        "policyUnavailable": "La politique de risque n’est pas configurée ; la modification ne peut donc pas être enregistrée.",
+        "uncertain": "Le résultat est inconnu. Enregistrez à nouveau : la même requête est renvoyée et n’est pas appliquée deux fois.",
+        "failed": "L’activité économique n’a pas pu être enregistrée. Réessayez.",
+        "fields": {
+          "occupationId": "Cette profession ne peut pas être utilisée. Choisissez une profession active.",
+          "industryClassCode": "Cette activité ne peut pas être utilisée. Choisissez une classe active.",
+          "employerName": "Le nom de l’employeur a été refusé.",
+          "seniorityId": "Cette option d’ancienneté n’est pas valide.",
+          "workPhone": "Le téléphone professionnel a été refusé.",
+          "economicDependents": "Le nombre de personnes à charge a été refusé."
+        }
+      },
+      "acknowledge": {
+        "stale": "L’activité économique a changé. Les dernières valeurs ont été chargées ; confirmez à nouveau la combinaison.",
+        "uncertain": "Le résultat est inconnu. Confirmez à nouveau : la même requête est renvoyée et n’est pas appliquée deux fois.",
+        "failed": "La combinaison n’a pas pu être confirmée. Réessayez."
+      }
+    },
+    "error.msg.economic.activity.legacy.read.only": "Ces champs sont désormais gérés dans l’onglet Activité économique et ne peuvent pas être modifiés ici."
   },
   "labels": {
     "legalFigures": {
@@ -7593,6 +7669,211 @@
       "loanChargeId": "Frais / Commissions ID",
       "debitAccountId": "Compte général ID (DEBIT)",
       "creditAccountId": "Compte général ID (CREDIT)"
+    },
+    "economicActivity": {
+      "choose": "Choisir l’activité",
+      "change": "Modifier l’activité",
+      "resolving": "Chargement de l’activité enregistrée…",
+      "retry": "Réessayer",
+      "groups": {
+        "PRIMARIA": "Primaire",
+        "SECUNDARIA": "Secondaire",
+        "TERCIARIA": "Tertiaire"
+      },
+      "levels": {
+        "SECTOR": "Secteur",
+        "SUBSECTOR": "Sous-secteur",
+        "RAMA": "Branche",
+        "SUBRAMA": "Sous-branche",
+        "CLASE": "Classe"
+      },
+      "picker": {
+        "title": "Choisir l’activité économique",
+        "subtitle": "Catalogue SCIAN México {{version}} · {{count}} classes",
+        "searchLabel": "Rechercher des activités économiques",
+        "searchPlaceholder": "Rechercher par nom ou code, p. ex. « gas natural » ou « 2111 »",
+        "mode": "Affichage",
+        "search": "Rechercher",
+        "browse": "Parcourir",
+        "keyboardHelp": "Saisissez un nom ou un code pour rechercher. En mode Parcourir, utilisez les flèches pour passer d’une colonne à l’autre et vous y déplacer, Entrée pour ouvrir ou choisir un élément, / pour revenir à la recherche et Échap pour fermer.",
+        "popular": "Les plus utilisées dans votre agence",
+        "savedUnavailable": "L’activité enregistrée {{code}} · {{name}} (SCIAN {{version}}) ne peut plus être choisie. Choisissez une classe active du catalogue en vigueur.",
+        "loadingCatalog": "Chargement du catalogue SCIAN…",
+        "loading": "Chargement…",
+        "noChildren": "Aucun élément actif.",
+        "chooseSector": "Choisissez un secteur.",
+        "chooseSubsector": "Choisissez un sous-secteur.",
+        "chooseRama": "Choisissez une branche.",
+        "results": "Classes trouvées",
+        "searchHint": "Saisissez un nom ou un code pour rechercher les classes.",
+        "searching": "Recherche…",
+        "noResults": "Aucune classe ne correspond à « {{query}} ».",
+        "resultCount": "{{count}} classes",
+        "truncated": "Seuls les meilleurs résultats sont affichés. Saisissez davantage du nom ou du code pour affiner la liste.",
+        "selected": "Sélection",
+        "nothingSelected": "Aucune classe sélectionnée",
+        "use": "Utiliser cette activité"
+      },
+      "summary": {
+        "empty": "Aucune activité économique sélectionnée.",
+        "inactive": "La classe {{code}} n’est plus active. Choisissez une classe en vigueur.",
+        "historical": "La classe {{code}} appartient au SCIAN {{version}}, qui n’est plus le catalogue en vigueur. Choisissez une classe du catalogue en vigueur.",
+        "hierarchy": "Hiérarchie de la classification",
+        "group": "Groupe",
+        "sector": "Secteur",
+        "subsector": "Sous-secteur",
+        "readOnly": "Lecture seule, rempli à partir de l’activité",
+        "derivedNote": "Le groupe, le secteur et le sous-secteur sont remplis à partir de l’activité choisie. Ils ne se choisissent plus séparément.",
+        "title": "Résumé",
+        "noActivity": "Aucune activité sélectionnée",
+        "scian": "SCIAN {{code}}",
+        "occupation": "Profession",
+        "employer": "Employeur",
+        "monthlyIncome": "Revenu mensuel",
+        "sourceOfFunds": "Origine des fonds",
+        "profileSource": "Le revenu mensuel et l’origine des fonds proviennent du profil transactionnel."
+      },
+      "occupation": {
+        "label": "Profession",
+        "placeholder": "Rechercher par nom ou code SINCO",
+        "code": "SINCO {{code}}",
+        "catalogName": "SINCO",
+        "clear": "Effacer la profession",
+        "truncated": "D’autres professions correspondent. Continuez à saisir pour affiner la liste.",
+        "resolving": "Chargement de la profession enregistrée…",
+        "noResults": "Aucune profession ne correspond à « {{query}} »."
+      },
+      "tab": {
+        "title": "Activité économique",
+        "subtitle": "Profession, activité économique et informations professionnelles utilisées pour le dossier client et le profil de risque LCB-FT."
+      },
+      "sideColumn": "Résumé et risque",
+      "sections": {
+        "occupation": "Profession",
+        "activity": "Activité économique",
+        "work": "Informations professionnelles"
+      },
+      "class": {
+        "label": "Activité économique (SCIAN)"
+      },
+      "unsaved": "Modifications non enregistrées",
+      "readOnly": {
+        "permission": "Vous pouvez consulter l’activité économique, mais pas la modifier.",
+        "catalog": "Les catalogues de classification ne sont pas encore disponibles ; l’activité économique ne peut donc pas être modifiée.",
+        "ineligible": "Le statut ou la forme juridique du client ne permet pas de modifier l’activité économique."
+      },
+      "work": {
+        "employer": "Employeur",
+        "seniority": "Ancienneté",
+        "noSeniority": "Non précisé",
+        "phone": "Téléphone professionnel",
+        "phoneHint": "{{digits}} chiffres",
+        "dependents": "Personnes à charge",
+        "dependentsHint": "De {{min}} à {{max}}"
+      },
+      "risk": {
+        "title": "Effet sur le profil de risque",
+        "preview": "Aperçu, non enregistré",
+        "saved": "Enregistré",
+        "calculating": "Calcul du risque…",
+        "chooseBoth": "Choisissez une profession et une activité pour voir leur effet sur le profil de risque.",
+        "notCalculated": "Le profil de risque n’a pas encore été calculé.",
+        "activity": "Risque de l’activité",
+        "occupation": "Risque de la profession",
+        "transactional": "Risque du profil transactionnel",
+        "overall": "Risque global",
+        "overallUnavailable": "Le risque global ne peut pas être calculé tant que tous les facteurs ne sont pas disponibles.",
+        "calculatedOn": "Calculé le {{date}}",
+        "transactionalStatus": {
+          "SOURCE_UNAVAILABLE": "La source du profil transactionnel n’est pas configurée.",
+          "MISSING": "Le client n’a pas encore de profil transactionnel.",
+          "UNMAPPED": "La valeur du profil transactionnel n’a pas de niveau de risque associé.",
+          "UNKNOWN": "Non disponible."
+        }
+      },
+      "congruence": {
+        "title": "Vérifiez la cohérence",
+        "incompatible": "La profession « {{occupation}} » n’est généralement pas compatible avec l’activité « {{activity}} ». Confirmez la combinaison si elle est correcte ou changez l’activité.",
+        "confirm": "Elle est correcte",
+        "change": "Changer d’activité",
+        "blocking": "L’activité économique ne peut pas être enregistrée tant que cette combinaison n’est pas confirmée.",
+        "requiresApproval": "Votre confirmation sera soumise à approbation.",
+        "noPermission": "Vous n’avez pas l’autorisation de confirmer cette combinaison. Changez l’activité ou demandez à un responsable.",
+        "pending": "La confirmation de cette combinaison est en attente d’approbation.",
+        "pendingNotice": "La confirmation a été soumise à approbation. Elle s’appliquera dès qu’un valideur l’aura approuvée.",
+        "acknowledged": "Combinaison incompatible confirmée comme correcte.",
+        "noRule": "Aucune règle de cohérence n’existe pour cette combinaison ; elle n’a donc pas été confirmée comme compatible.",
+        "proposed": "Combinaison confirmée. Enregistrez les modifications pour l’appliquer.",
+        "confirmed": "Combinaison confirmée comme correcte."
+      },
+      "legacy": {
+        "title": "Enregistrement antérieur",
+        "readOnly": "Lecture seule",
+        "apply": "Utiliser les valeurs associées",
+        "applied": "La profession et l’activité associées ont été copiées dans le formulaire. Vérifiez-les et enregistrez.",
+        "status": {
+          "ALREADY_SELECTED": "Une activité est déjà sélectionnée.",
+          "NO_DATA": "Il n’y a pas d’enregistrement antérieur.",
+          "UNAVAILABLE": "L’enregistrement antérieur n’a pas pu être lu.",
+          "UNMAPPED": "Ces valeurs n’ont pas de correspondance approuvée dans les nouveaux catalogues. Choisissez la profession et l’activité.",
+          "AMBIGUOUS": "Ces valeurs correspondent à plusieurs entrées du catalogue. Choisissez la profession et l’activité.",
+          "MAPPED": "Ces valeurs correspondent à une profession et une activité approuvées."
+        },
+        "fields": {
+          "occupation": "Profession",
+          "industryClass": "Activité économique",
+          "employerName": "Employeur",
+          "workPhone": "Téléphone professionnel",
+          "economicDependents": "Personnes à charge"
+        }
+      },
+      "audit": {
+        "lastChange": "Dernière modification : {{date}} · {{user}}",
+        "never": "Pas encore enregistré",
+        "unknownUser": "utilisateur inconnu"
+      },
+      "save": {
+        "action": "Enregistrer les modifications",
+        "saving": "Enregistrement…",
+        "saved": "L’activité économique a été enregistrée.",
+        "pending": "La modification a été soumise à approbation. Les valeurs enregistrées restent en vigueur jusqu’à son approbation par un valideur.",
+        "pendingBanner": "Une modification de l’activité économique est en attente d’approbation."
+      },
+      "completeness": {
+        "title": "Dossier client",
+        "unavailable": "Non disponible",
+        "fields": "{{complete}} sur {{required}} champs obligatoires",
+        "valueText": "{{percentage}} % complet, {{complete}} sur {{required}} champs obligatoires",
+        "scope": "Part des données client obligatoires qui sont renseignées. Ce n’est ni une approbation KYC ni une validation LCB-FT."
+      },
+      "creation": {
+        "step": "ACTIVITÉ ÉCONOMIQUE",
+        "intro": "Facultatif. Choisissez la profession et l’activité, ou laissez cette étape vide et complétez-la plus tard depuis le client.",
+        "activityFailed": "Le client a été créé, mais son activité économique n’a pas été enregistrée. Vérifiez-la dans l’onglet Activité économique.",
+        "clientPending": "Le client a été soumis à approbation. Ajoutez l’activité économique une fois le client approuvé.",
+        "reviewCongruence": "Le client a été créé. Vérifiez la cohérence entre sa profession et son activité.",
+        "draftRestored": "L’activité économique saisie lors de la création du client n’a pas été enregistrée. Vérifiez-la et enregistrez.",
+        "alreadySaved": "L’activité économique saisie lors de la création du client a été enregistrée."
+      }
+    },
+    "risk": {
+      "standard": {
+        "HIGH": "Risque élevé",
+        "MEDIUM": "Risque moyen",
+        "LOW": "Risque faible",
+        "UNKNOWN": "Risque indisponible"
+      },
+      "pld": {
+        "HIGH": "Risque LCB-FT : élevé",
+        "MEDIUM": "Risque LCB-FT : moyen",
+        "LOW": "Risque LCB-FT : faible",
+        "UNKNOWN": "Risque LCB-FT indisponible"
+      },
+      "defaultHint": "Niveau par défaut du catalogue : la Conformité n’a pas défini de niveau pour cet élément."
+    },
+    "numberStepper": {
+      "decrease": "Diminuer {{label}}",
+      "increase": "Augmenter {{label}}"
     }
   },
   "languages": {
