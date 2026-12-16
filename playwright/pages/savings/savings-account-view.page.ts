@@ -96,6 +96,19 @@ export class SavingsAccountViewPage extends BasePage {
     return this.page.getByRole(SAVINGS_ACCOUNT_VIEW_SELECTORS.tabRole, { name });
   }
 
+  /**
+   * A row of the transactions table, by transaction type. Visible after
+   * {@link gotoTransactions}.
+   *
+   * @param transactionType - Type as shown in the table, e.g.
+   *   `'Deposit'` or `'Withdrawal'`.
+   */
+  transactionRow(transactionType: string): Locator {
+    return this.page
+      .locator(SAVINGS_ACCOUNT_VIEW_SELECTORS.transactionRow)
+      .filter({ has: this.page.getByRole('cell', { name: transactionType, exact: true }) });
+  }
+
   // ── Actions ────────────────────────────────────────────────────────
 
   /**
@@ -164,5 +177,33 @@ export class SavingsAccountViewPage extends BasePage {
     const tab = this.tab(name);
     await this.waitForVisible(tab, 10000);
     await tab.click();
+  }
+
+  /** Opens the transactions of the account and waits for the first row. */
+  async gotoTransactions(): Promise<void> {
+    const tab = this.tab(SAVINGS_ACCOUNT_VIEW_SELECTORS.transactionsTab);
+    // A click on a tab can take the focus without switching the tab
+    // while the account view is still settling, so it is repeated
+    // until the tab reports itself selected.
+    await expect(async () => {
+      await this.gotoTab(SAVINGS_ACCOUNT_VIEW_SELECTORS.transactionsTab);
+      await expect(tab).toHaveAttribute('aria-selected', 'true', { timeout: 2000 });
+    }).toPass({ timeout: 20000 });
+    await this.waitForVisible(this.page.locator(SAVINGS_ACCOUNT_VIEW_SELECTORS.transactionRow).first(), 15000);
+  }
+
+  /**
+   * Opens the journal entries of a transaction through its row menu.
+   * Call {@link gotoTransactions} first.
+   *
+   * @param transactionType - Type as shown in the table, e.g.
+   *   `'Deposit'`. With several transactions of the same type the
+   *   first row is used.
+   */
+  async openJournalEntriesOf(transactionType: string): Promise<void> {
+    const row = this.transactionRow(transactionType).first();
+    await this.waitForVisible(row, 15000);
+    await row.locator(SAVINGS_ACCOUNT_VIEW_SELECTORS.transactionMenuButton).click();
+    await this.actionMenuItem(SAVINGS_ACCOUNT_VIEW_SELECTORS.viewJournalEntriesMenuItem).click();
   }
 }
