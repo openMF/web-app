@@ -139,12 +139,18 @@ export class BulkLoanReassignmnetComponent implements OnInit {
   }
 
   /**
-   * Get From Officers.
+   * Get From Officers. The loans picked so far belong to the previous officer, and Fineract refuses
+   * the whole batch when one of them is in it.
    * @param officerId Office Id.
    */
   getFromOfficers(officerId: any) {
     this.toLoanOfficers = this.fromLoanOfficers?.filter((officer: any) => officer.id !== officerId) || [];
     this.officerRequest?.unsubscribe();
+    this.officerTemplate = undefined;
+    this.loans = [];
+    if (this.bulkLoanForm.controls.toLoanOfficerId.value === officerId) {
+      this.bulkLoanForm.controls.toLoanOfficerId.setValue('');
+    }
     if (officerId && this.officeTemplate && this.officeTemplate.officeId) {
       this.officerRequest = this.organizationSevice
         .getOfficerTemplate(officerId, this.officeTemplate.officeId)
@@ -153,8 +159,6 @@ export class BulkLoanReassignmnetComponent implements OnInit {
           this.officerTemplate = response;
           this.changeDetectorRef.markForCheck();
         });
-    } else {
-      this.officerTemplate = undefined;
     }
   }
 
