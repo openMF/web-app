@@ -31,7 +31,12 @@ const ACTIVATED_ON_DATE = '05 January 2024';
 const TRANSACTION_DATE = '06 January 2024';
 
 test.describe('Savings transactions', () => {
-  test('deposits funds and increases the account balance', async ({ page, fineractApi, apiSetup, cleanupGuard }) => {
+  test('deposits funds and increases the account balance @smoke', async ({
+    page,
+    fineractApi,
+    apiSetup,
+    cleanupGuard
+  }) => {
     const client = await createActiveTestClient(apiSetup, cleanupGuard);
     const account = await createActiveSavingsAccount(apiSetup, cleanupGuard, client.resourceId, {
       submittedOnDate: SUBMITTED_ON_DATE,
@@ -54,7 +59,12 @@ test.describe('Savings transactions', () => {
     expect(details.summary?.accountBalance).toBe(500);
   });
 
-  test('withdraws funds and decreases the account balance', async ({ page, fineractApi, apiSetup, cleanupGuard }) => {
+  test('withdraws funds and decreases the account balance @smoke', async ({
+    page,
+    fineractApi,
+    apiSetup,
+    cleanupGuard
+  }) => {
     const client = await createActiveTestClient(apiSetup, cleanupGuard);
     const account = await createActiveSavingsAccount(apiSetup, cleanupGuard, client.resourceId, {
       submittedOnDate: SUBMITTED_ON_DATE,

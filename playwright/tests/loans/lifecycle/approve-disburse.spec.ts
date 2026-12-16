@@ -26,7 +26,7 @@ const APPROVED_ON_DATE = '04 January 2024';
 const DISBURSEMENT_DATE = '05 January 2024';
 
 test.describe('Loan lifecycle · Approve and Disburse', () => {
-  test('approves a pending loan', async ({ page, fineractApi, apiSetup, cleanupGuard }) => {
+  test('approves a pending loan @smoke', async ({ page, fineractApi, apiSetup, cleanupGuard }) => {
     const client = await createActiveTestClient(apiSetup, cleanupGuard);
     const loan = await createTestLoan(apiSetup, cleanupGuard, client.resourceId, {
       submittedOnDate: SUBMITTED_ON_DATE
@@ -58,7 +58,12 @@ test.describe('Loan lifecycle · Approve and Disburse', () => {
     ]);
   });
 
-  test('disburses an approved loan at its full principal', async ({ page, fineractApi, apiSetup, cleanupGuard }) => {
+  test('disburses an approved loan at its full principal @smoke', async ({
+    page,
+    fineractApi,
+    apiSetup,
+    cleanupGuard
+  }) => {
     const client = await createActiveTestClient(apiSetup, cleanupGuard);
     const loan = await createApprovedLoan(apiSetup, cleanupGuard, client.resourceId, {
       submittedOnDate: SUBMITTED_ON_DATE,
