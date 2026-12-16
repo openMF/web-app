@@ -8803,7 +8803,14 @@
       "elapsedDays": "Siku zilizopita",
       "source": "Chanzo",
       "kycEvidence": "Ushahidi wa KYC",
-      "days": "Siku {{count}}"
+      "days": "Siku {{count}}",
+      "enteredOn": "Tarehe ya kuingia katika hatua",
+      "daysSinceAction": "Siku tangu hatua ya mwisho",
+      "responsible": "Mtu au idara inayowajibika",
+      "reason": "Sababu ya hatua inayohitajika",
+      "requirements": "Mahitaji ambayo hayajatimizwa",
+      "mifosClientId": "Kitambulisho cha mteja katika Mifos",
+      "lastVerified": "Uthibitishaji wa mwisho"
     },
     "traffic": {
       "yellow": "Njano (siku 1–5)",
@@ -8816,6 +8823,35 @@
       "clientNotFound": "Mteja hakupatikana.",
       "forbidden": "Huna ruhusa ya kuona taarifa hizi za usajili.",
       "generic": "Imeshindwa kupakia hali ya usajili. Tafadhali jaribu tena."
+    },
+    "messages": {
+      "unavailable": "Hali ya usajili haipatikani.",
+      "missing": "Hakuna rekodi inayolingana ya usajili.",
+      "stale": "Taarifa za usajili zimepitwa na wakati.",
+      "activationPending": "Uamilishaji wa mteja bado haujathibitishwa.",
+      "noRequirements": "Hakuna mahitaji ambayo hayajatimizwa yaliyorekodiwa"
+    },
+    "crmStatuses": {
+      "NEW": "Mpya",
+      "DATA_COLLECTED": "Taarifa zimekusanywa",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Nyaraka za utambulisho na za kodi",
+      "UNDER_VERIFICATION": "Inathibitishwa",
+      "ACTION_REQUIRED": "Hatua inahitajika",
+      "VERIFIED": "Imethibitishwa",
+      "HUMAN_REVIEW": "Ukaguzi wa mhusika",
+      "COMPLIANCE_REVIEW": "Ukaguzi wa uzingatiaji",
+      "WON": "Imefanikiwa",
+      "LOST": "Haikufanikiwa"
+    },
+    "decisions": {
+      "title": "Historia ya maamuzi ya wahusika",
+      "empty": "Hakuna maamuzi ya wahusika yaliyorekodiwa.",
+      "humanReview": "Ukaguzi wa mhusika",
+      "creditBureau": "Idhini ya kupata taarifa kutoka ofisi ya mikopo",
+      "aml": "Uamuzi kuhusu kuzuia utakatishaji fedha",
+      "onboardingApproval": "Idhini ya usajili",
+      "decision": "Uamuzi",
+      "recordedAt": "Tarehe na Wakati"
     }
   },
   "cashExchange": {

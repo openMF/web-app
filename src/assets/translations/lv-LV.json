@@ -8803,7 +8803,14 @@
       "elapsedDays": "Pagājušās dienas",
       "source": "Avots",
       "kycEvidence": "KYC pierādījumi",
-      "days": "{{count}} dienas"
+      "days": "{{count}} dienas",
+      "enteredOn": "Posma sākuma datums",
+      "daysSinceAction": "Dienas kopš pēdējās darbības",
+      "responsible": "Atbildīgā persona vai nodaļa",
+      "reason": "Nepieciešamās darbības iemesls",
+      "requirements": "Neizpildītās prasības",
+      "mifosClientId": "Mifos klienta ID",
+      "lastVerified": "Pēdējā pārbaude"
     },
     "traffic": {
       "yellow": "Dzeltens (1–5 dienas)",
@@ -8816,6 +8823,35 @@
       "clientNotFound": "Klients nav atrasts.",
       "forbidden": "Jums nav atļaujas skatīt šo reģistrācijas informāciju.",
       "generic": "Neizdevās ielādēt reģistrācijas statusu. Lūdzu, mēģiniet vēlreiz."
+    },
+    "messages": {
+      "unavailable": "Reģistrācijas statuss nav pieejams.",
+      "missing": "Nav pieejams atbilstošs reģistrācijas ieraksts.",
+      "stale": "Reģistrācijas dati ir novecojuši.",
+      "activationPending": "Klienta aktivizācija vēl nav apstiprināta.",
+      "noRequirements": "Nav reģistrētu neizpildītu prasību"
+    },
+    "crmStatuses": {
+      "NEW": "Jauns",
+      "DATA_COLLECTED": "Dati apkopoti",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Personu apliecinoši un nodokļu dokumenti",
+      "UNDER_VERIFICATION": "Notiek pārbaude",
+      "ACTION_REQUIRED": "Nepieciešama darbība",
+      "VERIFIED": "Pārbaudīts",
+      "HUMAN_REVIEW": "Manuāla pārskatīšana",
+      "COMPLIANCE_REVIEW": "Atbilstības pārbaude",
+      "WON": "Iegūts",
+      "LOST": "Zaudēts"
+    },
+    "decisions": {
+      "title": "Manuālo lēmumu vēsture",
+      "empty": "Nav reģistrētu manuālo lēmumu.",
+      "humanReview": "Manuāla pārskatīšana",
+      "creditBureau": "Atļauja pieprasīt datus no kredītbiroja",
+      "aml": "Lēmums par noziedzīgi iegūtu līdzekļu legalizācijas novēršanu",
+      "onboardingApproval": "Reģistrācijas apstiprinājums",
+      "decision": "Lēmums",
+      "recordedAt": "Datums un laiks"
     }
   },
   "cashExchange": {

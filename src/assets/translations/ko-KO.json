@@ -8803,7 +8803,14 @@
       "elapsedDays": "경과 일수",
       "source": "출처",
       "kycEvidence": "KYC 증빙",
-      "days": "{{count}}일"
+      "days": "{{count}}일",
+      "enteredOn": "단계 진입일",
+      "daysSinceAction": "마지막 조치 이후 경과 일수",
+      "responsible": "담당자 또는 부서",
+      "reason": "조치가 필요한 이유",
+      "requirements": "미완료 요구 사항",
+      "mifosClientId": "Mifos 고객 ID",
+      "lastVerified": "마지막 확인"
     },
     "traffic": {
       "yellow": "노란색(1~5일)",
@@ -8816,6 +8823,35 @@
       "clientNotFound": "고객을 찾을 수 없습니다.",
       "forbidden": "이 등록 정보를 볼 권한이 없습니다.",
       "generic": "등록 상태를 불러올 수 없습니다. 다시 시도해 주세요."
+    },
+    "messages": {
+      "unavailable": "등록 상태를 확인할 수 없습니다.",
+      "missing": "일치하는 등록 기록이 없습니다.",
+      "stale": "등록 데이터가 최신 상태가 아닙니다.",
+      "activationPending": "고객 활성화가 아직 확인되지 않았습니다.",
+      "noRequirements": "기록된 미완료 요구 사항이 없습니다"
+    },
+    "crmStatuses": {
+      "NEW": "신규",
+      "DATA_COLLECTED": "데이터 수집 완료",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "신분증 및 세무 서류",
+      "UNDER_VERIFICATION": "검증 중",
+      "ACTION_REQUIRED": "조치 필요",
+      "VERIFIED": "검증 완료",
+      "HUMAN_REVIEW": "수동 검토",
+      "COMPLIANCE_REVIEW": "규정 준수 검토",
+      "WON": "성사",
+      "LOST": "미성사"
+    },
+    "decisions": {
+      "title": "담당자 결정 이력",
+      "empty": "기록된 담당자 결정이 없습니다.",
+      "humanReview": "수동 검토",
+      "creditBureau": "신용정보기관 조회 승인",
+      "aml": "자금 세탁 방지 결정",
+      "onboardingApproval": "가입 승인",
+      "decision": "결정",
+      "recordedAt": "날짜와 시간"
     }
   },
   "cashExchange": {

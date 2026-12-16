@@ -8805,7 +8805,14 @@
       "elapsedDays": "Vergangene Tage",
       "source": "Quelle",
       "kycEvidence": "KYC-Nachweise",
-      "days": "{{count}} Tage"
+      "days": "{{count}} Tage",
+      "enteredOn": "Eintrittsdatum",
+      "daysSinceAction": "Tage seit der letzten Aktion",
+      "responsible": "Zuständige Person oder Abteilung",
+      "reason": "Grund für den Handlungsbedarf",
+      "requirements": "Offene Anforderungen",
+      "mifosClientId": "Mifos-Kunden-ID",
+      "lastVerified": "Zuletzt verifiziert"
     },
     "traffic": {
       "yellow": "Gelb (1–5 Tage)",
@@ -8818,6 +8825,35 @@
       "clientNotFound": "Kunde wurde nicht gefunden.",
       "forbidden": "Sie sind nicht berechtigt, diese Registrierungsinformationen anzuzeigen.",
       "generic": "Der Registrierungsstatus konnte nicht geladen werden. Versuchen Sie es erneut."
+    },
+    "messages": {
+      "unavailable": "Der Registrierungsstatus ist nicht verfügbar.",
+      "missing": "Es ist kein passender Registrierungseintrag verfügbar.",
+      "stale": "Die Registrierungsdaten sind veraltet.",
+      "activationPending": "Die Kundenaktivierung wurde noch nicht bestätigt.",
+      "noRequirements": "Keine offenen Anforderungen erfasst"
+    },
+    "crmStatuses": {
+      "NEW": "Neu",
+      "DATA_COLLECTED": "Daten erfasst",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Identitäts- und Steuerdokumente",
+      "UNDER_VERIFICATION": "In Prüfung",
+      "ACTION_REQUIRED": "Aktion erforderlich",
+      "VERIFIED": "Verifiziert",
+      "HUMAN_REVIEW": "Manuelle Prüfung",
+      "COMPLIANCE_REVIEW": "Compliance-Prüfung",
+      "WON": "Gewonnen",
+      "LOST": "Verloren"
+    },
+    "decisions": {
+      "title": "Verlauf manueller Entscheidungen",
+      "empty": "Keine manuellen Entscheidungen erfasst.",
+      "humanReview": "Manuelle Prüfung",
+      "creditBureau": "Einwilligung zur Bonitätsauskunft",
+      "aml": "Entscheidung zur Geldwäscheprüfung",
+      "onboardingApproval": "Onboarding-Genehmigung",
+      "decision": "Entscheidung",
+      "recordedAt": "Datum und Uhrzeit"
     }
   },
   "cashExchange": {

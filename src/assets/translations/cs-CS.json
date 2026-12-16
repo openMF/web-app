@@ -8805,7 +8805,14 @@
       "elapsedDays": "Uplynulé dny",
       "source": "Zdroj",
       "kycEvidence": "Doklady KYC",
-      "days": "{{count}} dní"
+      "days": "{{count}} dní",
+      "enteredOn": "Datum vstupu do fáze",
+      "daysSinceAction": "Dny od poslední akce",
+      "responsible": "Odpovědná osoba nebo oddělení",
+      "reason": "Důvod požadované akce",
+      "requirements": "Nesplněné požadavky",
+      "mifosClientId": "ID klienta v Mifosu",
+      "lastVerified": "Poslední ověření"
     },
     "traffic": {
       "yellow": "Žlutá (1–5 dní)",
@@ -8818,6 +8825,35 @@
       "clientNotFound": "Klient nebyl nalezen.",
       "forbidden": "Nemáte oprávnění zobrazit tyto informace o registraci.",
       "generic": "Stav registrace se nepodařilo načíst. Zkuste to znovu."
+    },
+    "messages": {
+      "unavailable": "Stav registrace není dostupný.",
+      "missing": "Není dostupný žádný odpovídající záznam o registraci.",
+      "stale": "Údaje o registraci nejsou aktuální.",
+      "activationPending": "Aktivace klienta dosud nebyla potvrzena.",
+      "noRequirements": "Nejsou evidovány žádné nesplněné požadavky"
+    },
+    "crmStatuses": {
+      "NEW": "Nové",
+      "DATA_COLLECTED": "Údaje shromážděny",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Doklady totožnosti a daňové doklady",
+      "UNDER_VERIFICATION": "Probíhá ověřování",
+      "ACTION_REQUIRED": "Vyžaduje akci",
+      "VERIFIED": "Ověřeno",
+      "HUMAN_REVIEW": "Ruční kontrola",
+      "COMPLIANCE_REVIEW": "Kontrola souladu",
+      "WON": "Získáno",
+      "LOST": "Ztraceno"
+    },
+    "decisions": {
+      "title": "Historie ručních rozhodnutí",
+      "empty": "Nejsou evidována žádná ruční rozhodnutí.",
+      "humanReview": "Ruční kontrola",
+      "creditBureau": "Souhlas s nahlédnutím do úvěrového registru",
+      "aml": "Rozhodnutí AML",
+      "onboardingApproval": "Schválení registrace",
+      "decision": "Rozhodnutí",
+      "recordedAt": "Datum a čas"
     }
   },
   "cashExchange": {

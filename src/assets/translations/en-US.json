@@ -8796,7 +8796,14 @@
       "elapsedDays": "Elapsed Days",
       "source": "Source",
       "kycEvidence": "KYC Evidence",
-      "days": "{{count}} days"
+      "days": "{{count}} days",
+      "enteredOn": "Entry date",
+      "daysSinceAction": "Days since last action",
+      "responsible": "Responsible person or department",
+      "reason": "Reason for action",
+      "requirements": "Pending requirements",
+      "mifosClientId": "Mifos client ID",
+      "lastVerified": "Last verified"
     },
     "traffic": {
       "yellow": "Yellow (1–5 days)",
@@ -8809,6 +8816,35 @@
       "clientNotFound": "Client not found.",
       "forbidden": "You do not have permission to view this enrollment information.",
       "generic": "Unable to load enrollment status. Please try again."
+    },
+    "messages": {
+      "unavailable": "Enrollment status is unavailable.",
+      "missing": "No matching enrollment record is available.",
+      "stale": "Enrollment data is out of date.",
+      "activationPending": "Customer activation has yet to be confirmed.",
+      "noRequirements": "No pending requirements recorded"
+    },
+    "crmStatuses": {
+      "NEW": "New",
+      "DATA_COLLECTED": "Data collected",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Identification and tax documents",
+      "UNDER_VERIFICATION": "Under verification",
+      "ACTION_REQUIRED": "Action required",
+      "VERIFIED": "Verified",
+      "HUMAN_REVIEW": "Human review",
+      "COMPLIANCE_REVIEW": "Compliance review",
+      "WON": "Won",
+      "LOST": "Lost"
+    },
+    "decisions": {
+      "title": "Human decision history",
+      "empty": "No human decisions recorded.",
+      "humanReview": "Human review",
+      "creditBureau": "Credit Bureau authorization",
+      "aml": "AML decision",
+      "onboardingApproval": "Onboarding approval",
+      "decision": "Decision",
+      "recordedAt": "Date and Time"
     }
   },
   "cashExchange": {

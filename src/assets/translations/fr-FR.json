@@ -8803,7 +8803,14 @@
       "elapsedDays": "Jours écoulés",
       "source": "Source",
       "kycEvidence": "Justificatifs KYC",
-      "days": "{{count}} jours"
+      "days": "{{count}} jours",
+      "enteredOn": "Date d’entrée dans l’étape",
+      "daysSinceAction": "Jours depuis la dernière action",
+      "responsible": "Personne ou service responsable",
+      "reason": "Motif de l’action requise",
+      "requirements": "Exigences en attente",
+      "mifosClientId": "Identifiant client Mifos",
+      "lastVerified": "Dernière vérification"
     },
     "traffic": {
       "yellow": "Jaune (1 à 5 jours)",
@@ -8816,6 +8823,35 @@
       "clientNotFound": "Client introuvable.",
       "forbidden": "Vous n’êtes pas autorisé à consulter ces informations d’inscription.",
       "generic": "Impossible de charger le statut d’inscription. Veuillez réessayer."
+    },
+    "messages": {
+      "unavailable": "Le statut de l’inscription est indisponible.",
+      "missing": "Aucun dossier d’inscription correspondant n’est disponible.",
+      "stale": "Les données d’inscription sont obsolètes.",
+      "activationPending": "L’activation du client reste à confirmer.",
+      "noRequirements": "Aucune exigence en attente enregistrée"
+    },
+    "crmStatuses": {
+      "NEW": "Nouveau",
+      "DATA_COLLECTED": "Données collectées",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Pièces d’identité et documents fiscaux",
+      "UNDER_VERIFICATION": "En cours de vérification",
+      "ACTION_REQUIRED": "Action requise",
+      "VERIFIED": "Vérifié",
+      "HUMAN_REVIEW": "Examen manuel",
+      "COMPLIANCE_REVIEW": "Examen de conformité",
+      "WON": "Gagné",
+      "LOST": "Perdu"
+    },
+    "decisions": {
+      "title": "Historique des décisions manuelles",
+      "empty": "Aucune décision manuelle enregistrée.",
+      "humanReview": "Examen manuel",
+      "creditBureau": "Autorisation de consultation du bureau de crédit",
+      "aml": "Décision de lutte contre le blanchiment",
+      "onboardingApproval": "Approbation de l’inscription",
+      "decision": "Décision",
+      "recordedAt": "Date et l'heure"
     }
   },
   "cashExchange": {

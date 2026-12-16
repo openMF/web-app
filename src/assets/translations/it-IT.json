@@ -8803,7 +8803,14 @@
       "elapsedDays": "Giorni trascorsi",
       "source": "Origine",
       "kycEvidence": "Prove KYC",
-      "days": "{{count}} giorni"
+      "days": "{{count}} giorni",
+      "enteredOn": "Data di ingresso nella fase",
+      "daysSinceAction": "Giorni dall’ultima azione",
+      "responsible": "Persona o reparto responsabile",
+      "reason": "Motivo dell’azione richiesta",
+      "requirements": "Requisiti in sospeso",
+      "mifosClientId": "ID cliente Mifos",
+      "lastVerified": "Ultima verifica"
     },
     "traffic": {
       "yellow": "Giallo (1–5 giorni)",
@@ -8816,6 +8823,35 @@
       "clientNotFound": "Cliente non trovato.",
       "forbidden": "Non disponi delle autorizzazioni per visualizzare queste informazioni.",
       "generic": "Impossibile caricare lo stato di registrazione. Riprova."
+    },
+    "messages": {
+      "unavailable": "Lo stato dell’iscrizione non è disponibile.",
+      "missing": "Non è disponibile alcuna iscrizione corrispondente.",
+      "stale": "I dati di iscrizione non sono aggiornati.",
+      "activationPending": "L’attivazione del cliente è ancora da confermare.",
+      "noRequirements": "Nessun requisito in sospeso registrato"
+    },
+    "crmStatuses": {
+      "NEW": "Nuovo",
+      "DATA_COLLECTED": "Dati raccolti",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Documenti di identità e fiscali",
+      "UNDER_VERIFICATION": "In verifica",
+      "ACTION_REQUIRED": "Azione richiesta",
+      "VERIFIED": "Verificato",
+      "HUMAN_REVIEW": "Revisione manuale",
+      "COMPLIANCE_REVIEW": "Verifica di conformità",
+      "WON": "Acquisito",
+      "LOST": "Perso"
+    },
+    "decisions": {
+      "title": "Storico delle decisioni manuali",
+      "empty": "Nessuna decisione manuale registrata.",
+      "humanReview": "Revisione manuale",
+      "creditBureau": "Autorizzazione alla consultazione del sistema di informazioni creditizie",
+      "aml": "Decisione antiriciclaggio",
+      "onboardingApproval": "Approvazione dell’iscrizione",
+      "decision": "Decisione",
+      "recordedAt": "Data e ora"
     }
   },
   "cashExchange": {

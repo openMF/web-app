@@ -8803,7 +8803,14 @@
       "elapsedDays": "Días transcurridos",
       "source": "Origen",
       "kycEvidence": "Evidencia KYC",
-      "days": "{{count}} días"
+      "days": "{{count}} días",
+      "enteredOn": "Fecha de ingreso a la etapa",
+      "daysSinceAction": "Días desde la última acción",
+      "responsible": "Persona o área responsable",
+      "reason": "Motivo de la acción requerida",
+      "requirements": "Requisitos pendientes",
+      "mifosClientId": "ID del cliente en Mifos",
+      "lastVerified": "Última verificación"
     },
     "traffic": {
       "yellow": "Amarillo (1–5 días)",
@@ -8816,6 +8823,35 @@
       "clientNotFound": "No se encontró el cliente.",
       "forbidden": "No tiene permiso para ver esta información de enrolamiento.",
       "generic": "No se pudo cargar el estado de enrolamiento. Inténtelo nuevamente."
+    },
+    "messages": {
+      "unavailable": "El estado de incorporación no está disponible.",
+      "missing": "No hay un registro de incorporación que coincida.",
+      "stale": "Los datos de incorporación están desactualizados.",
+      "activationPending": "Aún no se ha confirmado la activación del cliente.",
+      "noRequirements": "No se registraron requisitos pendientes"
+    },
+    "crmStatuses": {
+      "NEW": "Nuevo",
+      "DATA_COLLECTED": "Datos recopilados",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Documentos de identidad y tributarios",
+      "UNDER_VERIFICATION": "En verificación",
+      "ACTION_REQUIRED": "Acción requerida",
+      "VERIFIED": "Verificado",
+      "HUMAN_REVIEW": "Revisión humana",
+      "COMPLIANCE_REVIEW": "Revisión de Cumplimiento",
+      "WON": "Ganado",
+      "LOST": "Perdido"
+    },
+    "decisions": {
+      "title": "Historial de decisiones humanas",
+      "empty": "No se registraron decisiones humanas.",
+      "humanReview": "Revisión humana",
+      "creditBureau": "Autorización de consulta al buró de crédito",
+      "aml": "Decisión sobre prevención de lavado de activos",
+      "onboardingApproval": "Aprobación de la incorporación",
+      "decision": "Decisión",
+      "recordedAt": "Fecha y hora"
     }
   },
   "cashExchange": {
