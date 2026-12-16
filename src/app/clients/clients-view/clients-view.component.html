@@ -472,6 +472,20 @@
         </svg>
         {{ 'labels.inputs.Personal Data' | translate }}
       </a>
+      @if (legalFigures.scope()) {
+        <a
+          mat-tab-link
+          [routerLink]="['./legal-figures']"
+          routerLinkActive
+          #figures="routerLinkActive"
+          [active]="figures.isActive"
+        >
+          {{ 'labels.legalFigures.title' | translate }}
+          @if (legalFigures.summary().value; as figureSummary) {
+            ({{ figureSummary.totalActiveFigures | number }})
+          }
+        </a>
+      }
       <a
         mat-tab-link
         [routerLink]="['./address']"
