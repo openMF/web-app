@@ -1,0 +1,120 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  --fig-border: var(--mat-sys-outline-variant, var(--ds-border, light-dark(#dce1e8, #526171)));
+  --fig-muted: var(--mat-sys-on-surface-variant, var(--ds-text-secondary, light-dark(#465365, #bec8d6)));
+  --fig-primary: var(--mat-sys-primary, light-dark(#1265a8, #a4cfff));
+  --fig-ok: var(--ds-success, light-dark(#17683a, #8bdfab));
+  --fig-warning: light-dark(#815100, #ffcb78);
+  --fig-critical: light-dark(#b3261e, #ffb4ab);
+  --fig-purple: light-dark(#654485, #ddbcff);
+
+  display: block;
+  min-width: 0;
+}
+
+.avatar {
+  display: grid;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--fig-primary) 12%, transparent);
+  color: var(--fig-primary);
+  font-weight: 600;
+
+  &[data-type='LEGAL'] {
+    border-radius: 8px;
+  }
+}
+
+.role-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.role-chip {
+  --chip-color: var(--fig-muted);
+
+  padding: 0 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--chip-color) 12%, transparent);
+  color: var(--chip-color);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+
+  &[data-role='SHAREHOLDER'] {
+    --chip-color: var(--fig-ok);
+  }
+
+  &[data-role='BENEFICIAL_OWNER'] {
+    --chip-color: var(--fig-purple);
+  }
+
+  &[data-role='ATTORNEY'],
+  &[data-role='LEGAL_REPRESENTATIVE'] {
+    --chip-color: var(--fig-primary);
+  }
+
+  &[data-role='BOARD_MEMBER'],
+  &[data-role='EXECUTIVE'] {
+    --chip-color: var(--fig-warning);
+  }
+}
+
+.document,
+.signal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fig-muted);
+  overflow-wrap: anywhere;
+
+  &[data-tone='ok'] {
+    color: var(--fig-ok);
+  }
+
+  &[data-tone='warning'] {
+    color: var(--fig-warning);
+  }
+
+  &[data-tone='critical'] {
+    color: var(--fig-critical);
+  }
+
+  mat-icon {
+    flex: 0 0 auto;
+  }
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+
+  p {
+    margin: 0;
+  }
+}
+
+.muted {
+  color: var(--fig-muted);
+}
+
+:host-context(.dark-theme) {
+  color-scheme: dark;
+}

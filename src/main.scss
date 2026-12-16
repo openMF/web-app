@@ -1040,7 +1040,8 @@ mat-card {
   }
 }
 
-.customer-address-drawer {
+.customer-address-drawer,
+.legal-figure-drawer {
   --mat-dialog-container-shape: 0;
   --mdc-dialog-container-shape: 0;
 }
