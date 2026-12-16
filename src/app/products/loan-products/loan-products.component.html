@@ -59,7 +59,7 @@
     </mat-form-field>
     <mat-form-field class="flex-28">
       <mat-label>{{ 'labels.inputs.Product' | translate }}</mat-label>
-      <mat-select (selectionChange)="fetchProducts()" [formControl]="loanProductSelector">
+      <mat-select (selectionChange)="onProductTypeChange()" [formControl]="loanProductSelector">
         @for (loanProduct of loanProductOptions; track loanProduct.type) {
           <mat-option [value]="loanProduct.type">
             {{ loanProduct.label | translateKey: 'catalogs' }}
@@ -109,7 +109,7 @@
         mat-row
         *matRowDef="let row; columns: displayedColumns"
         [routerLink]="[row.id]"
-        [queryParams]="{ productType: loanProductService.productType.value }"
+        [queryParams]="{ productType: rowsProductType }"
         class="select-row"
       ></tr>
     </table>
