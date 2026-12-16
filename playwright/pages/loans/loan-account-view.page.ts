@@ -91,6 +91,32 @@ export class LoanAccountViewPage extends BasePage {
     return this.page.getByRole(LOAN_ACCOUNT_VIEW_SELECTORS.tabRole, { name });
   }
 
+  /** Heading that carries the account number and the loan status. */
+  get statusHeading(): Locator {
+    return this.page.getByRole('heading', { name: LOAN_ACCOUNT_VIEW_SELECTORS.statusHeading });
+  }
+
+  /**
+   * Totals row of the repayment schedule: due, paid and outstanding
+   * amounts over all installments. Visible after {@link gotoSchedule}.
+   */
+  get scheduleTotalRow(): Locator {
+    return this.page.getByRole('row', { name: LOAN_ACCOUNT_VIEW_SELECTORS.scheduleTotalRow });
+  }
+
+  /**
+   * A row of the transactions table, by transaction type. Visible after
+   * {@link gotoTransactions}.
+   *
+   * @param transactionType - Type as shown in the table, e.g.
+   *   `'Disbursement'` or `'Repayment'`.
+   */
+  transactionRow(transactionType: string): Locator {
+    return this.page
+      .locator(LOAN_ACCOUNT_VIEW_SELECTORS.transactionRow)
+      .filter({ has: this.page.getByRole('cell', { name: transactionType, exact: true }) });
+  }
+
   // ── Actions ────────────────────────────────────────────────────────
 
   /** Waits until the loan general view is loaded and interactive. */
@@ -160,5 +186,62 @@ export class LoanAccountViewPage extends BasePage {
     const tab = this.tab(name);
     await this.waitForVisible(tab, 10000);
     await tab.click();
+  }
+
+  /**
+   * Waits until the loan account is shown on any of its tabs.
+   *
+   * Approve and Disburse return to the general tab, which
+   * {@link waitForLoad} checks. A payment returns to the transactions
+   * tab instead, so a spec that only needs "back on the account" waits
+   * with this.
+   */
+  async waitForAnyTab(): Promise<void> {
+    await expect(this.page).toHaveURL(
+      new RegExp(`/clients/${this.clientId}/loans-accounts/${this.loanId}/(?!actions/)`)
+    );
+    await this.waitForVisible(this.actionsButton, 30000);
+  }
+
+  /**
+   * Activates a tab and waits until it reports itself selected.
+   *
+   * Right after an action the account view is still settling, and a
+   * click on a tab can take the focus without switching the tab. So
+   * the click is repeated until the tab is selected.
+   */
+  private async selectTab(name: string): Promise<void> {
+    const tab = this.tab(name);
+    await expect(async () => {
+      await this.gotoTab(name);
+      await expect(tab).toHaveAttribute('aria-selected', 'true', { timeout: 2000 });
+    }).toPass({ timeout: 20000 });
+  }
+
+  /** Opens the repayment schedule of the loan and waits for its totals. */
+  async gotoSchedule(): Promise<void> {
+    await this.selectTab(LOAN_ACCOUNT_VIEW_SELECTORS.scheduleTab);
+    await this.waitForVisible(this.scheduleTotalRow, 15000);
+  }
+
+  /** Opens the transactions of the loan and waits for the first row. */
+  async gotoTransactions(): Promise<void> {
+    await this.selectTab(LOAN_ACCOUNT_VIEW_SELECTORS.transactionsTab);
+    await this.waitForVisible(this.page.locator(LOAN_ACCOUNT_VIEW_SELECTORS.transactionRow).first(), 15000);
+  }
+
+  /**
+   * Opens the journal entries of a transaction through its row menu.
+   * Call {@link gotoTransactions} first.
+   *
+   * @param transactionType - Type as shown in the table, e.g.
+   *   `'Disbursement'` or `'Repayment'`. With several transactions of
+   *   the same type the first row is used.
+   */
+  async openJournalEntriesOf(transactionType: string): Promise<void> {
+    const row = this.transactionRow(transactionType).first();
+    await this.waitForVisible(row, 15000);
+    await row.locator(LOAN_ACCOUNT_VIEW_SELECTORS.transactionMenuButton).click();
+    await this.actionMenuItem(LOAN_ACCOUNT_VIEW_SELECTORS.viewJournalEntriesMenuItem).click();
   }
 }

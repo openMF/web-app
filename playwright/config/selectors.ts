@@ -492,6 +492,14 @@ export interface SavingsAccountViewSelectors {
   successSnackbar: string;
   overlayBackdrop: string;
   tabRole: 'tab';
+  /** Name of the tab that lists the transactions of the account. */
+  transactionsTab: string;
+  /** One transaction in the transactions table. */
+  transactionRow: string;
+  /** Structural: the row menu trigger is an icon-only button with an empty aria-label. */
+  transactionMenuButton: string;
+  /** Row menu entry that opens the journal entries of the transaction. */
+  viewJournalEntriesMenuItem: string;
 }
 
 export const SAVINGS_ACCOUNT_VIEW_SELECTORS: SavingsAccountViewSelectors = {
@@ -502,7 +510,11 @@ export const SAVINGS_ACCOUNT_VIEW_SELECTORS: SavingsAccountViewSelectors = {
   accountBalanceRow: 'table.account-overview',
   successSnackbar: '.mat-mdc-snack-bar-container',
   overlayBackdrop: '.cdk-overlay-backdrop',
-  tabRole: 'tab'
+  tabRole: 'tab',
+  transactionsTab: 'Transactions',
+  transactionRow: 'mifosx-transactions-tab tr.mat-mdc-row',
+  transactionMenuButton: 'button.action-button',
+  viewJournalEntriesMenuItem: 'View Journal Entries'
 };
 
 // ---------------------------------------------------------------------------
@@ -709,6 +721,20 @@ export interface LoanAccountViewSelectors {
   successSnackbar: string;
   overlayBackdrop: string;
   tabRole: 'tab';
+  /** Accessible name of the account status heading, e.g. "Account No.:000000001 Active". */
+  statusHeading: RegExp;
+  /** Name of the tab that holds the repayment schedule. */
+  scheduleTab: string;
+  /** Accessible-name prefix of the totals row at the bottom of the schedule table. */
+  scheduleTotalRow: RegExp;
+  /** Name of the tab that lists the transactions of the loan. */
+  transactionsTab: string;
+  /** One transaction in the transactions table. */
+  transactionRow: string;
+  /** Structural: the row menu trigger is an icon-only button with no accessible name. */
+  transactionMenuButton: string;
+  /** Row menu entry that opens the journal entries of the transaction. */
+  viewJournalEntriesMenuItem: string;
 }
 
 export const LOAN_ACCOUNT_VIEW_SELECTORS: LoanAccountViewSelectors = {
@@ -719,7 +745,14 @@ export const LOAN_ACCOUNT_VIEW_SELECTORS: LoanAccountViewSelectors = {
   statusBadge: '.status-dot',
   successSnackbar: '.mat-mdc-snack-bar-container',
   overlayBackdrop: '.cdk-overlay-backdrop',
-  tabRole: 'tab'
+  tabRole: 'tab',
+  statusHeading: /^Account No\./,
+  scheduleTab: 'Repayment Schedule',
+  scheduleTotalRow: /^Total /,
+  transactionsTab: 'Transactions',
+  transactionRow: 'mifosx-transactions-tab tr.mat-mdc-row',
+  transactionMenuButton: 'button.act-btn',
+  viewJournalEntriesMenuItem: 'View Journal Entries'
 };
 
 // ---------------------------------------------------------------------------
@@ -743,6 +776,8 @@ export interface LoanAccountActionSelectors {
   expectedDisbursementDateInput: string;
   actualDisbursementDateInput: string;
   rejectedOnDateInput: string;
+  /** Date of a payment transaction (Make Repayment). */
+  transactionDateInput: string;
   amountInput: string;
   noteInput: string;
   submitButton: string;
@@ -754,6 +789,7 @@ export const LOAN_ACCOUNT_ACTION_SELECTORS: LoanAccountActionSelectors = {
   expectedDisbursementDateInput: 'input[formcontrolname="expectedDisbursementDate"]',
   actualDisbursementDateInput: 'input[formcontrolname="actualDisbursementDate"]',
   rejectedOnDateInput: 'input[formcontrolname="rejectedOnDate"]',
+  transactionDateInput: 'input[formcontrolname="transactionDate"]',
   amountInput: 'mifosx-input-amount input',
   noteInput: 'textarea[formcontrolname="note"]',
   submitButton: 'Submit',
@@ -1315,4 +1351,79 @@ export const RUN_REPORT_SELECTORS: RunReportSelectors = {
   resultsShell: 'mifosx-run-report .results-shell',
   pentahoFrame: 'mifosx-pentaho iframe',
   pentahoDownloadLink: 'mifosx-pentaho .pentaho-download__link'
+};
+
+// ---------------------------------------------------------------------------
+// Accounting — journal entries of one transaction
+// ---------------------------------------------------------------------------
+
+/**
+ * Journal entries of one transaction
+ * (`/#/accounting/journal-entries/transactions/view/:id`).
+ *
+ * The debit and credit sides are told apart by a row class, because
+ * the two amount columns carry no accessible name of their own.
+ */
+export interface JournalEntryTransactionSelectors {
+  /** Transaction id in the page header, shown as `#L12` or `#S34`. */
+  transactionId: string;
+  /** Any posting row. */
+  entryRow: string;
+  /** A posting on the debit side. */
+  debitRow: string;
+  /** A posting on the credit side. */
+  creditRow: string;
+}
+
+export const JOURNAL_ENTRY_TRANSACTION_SELECTORS: JournalEntryTransactionSelectors = {
+  transactionId: 'mifosx-view-journal-entry-transaction .tx-id',
+  entryRow: 'table.je-table tr.mat-mdc-row',
+  debitRow: 'table.je-table tr.debit-row',
+  creditRow: 'table.je-table tr.credit-row'
+};
+
+// ---------------------------------------------------------------------------
+// Accounting — chart of accounts
+// ---------------------------------------------------------------------------
+
+/**
+ * Chart of accounts (`/#/accounting/chart-of-accounts`).
+ *
+ * The page opens in a tree view grouped by account type. The list view
+ * shows one flat row per account, which is what a search by GL code
+ * needs, so the page object switches to it.
+ */
+export interface ChartOfAccountsSelectors {
+  /** Accessible name of the button that opens the create form. */
+  addAccountButton: string;
+  /** Accessible name of the search box. */
+  searchInput: string;
+  /** Accessible name of the toggle that switches to the flat list. */
+  listViewToggle: string;
+  /** One account row of the list view. The tree view table is excluded. */
+  accountRow: string;
+}
+
+export const CHART_OF_ACCOUNTS_SELECTORS: ChartOfAccountsSelectors = {
+  addAccountButton: 'Add Account',
+  searchInput: 'Search by name or GL code',
+  listViewToggle: 'List',
+  accountRow: 'table.coa-table:not(.coa-tree-table) tr.mat-mdc-row'
+};
+
+/** Create GL account form (`/#/accounting/chart-of-accounts/gl-accounts/create`). */
+export interface CreateGlAccountSelectors {
+  typeDropdown: string;
+  nameInput: string;
+  usageDropdown: string;
+  glCodeInput: string;
+  submitButton: string;
+}
+
+export const CREATE_GL_ACCOUNT_SELECTORS: CreateGlAccountSelectors = {
+  typeDropdown: 'mat-select[formcontrolname="type"]',
+  nameInput: 'input[formcontrolname="name"]',
+  usageDropdown: 'mat-select[formcontrolname="usage"]',
+  glCodeInput: 'input[formcontrolname="glCode"]',
+  submitButton: 'Submit'
 };
