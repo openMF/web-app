@@ -73,7 +73,18 @@ export class CreateAccountNumberPreferenceComponent implements OnInit {
         this.accountNumberPreferencesTemplateData.prefixTypeOptions[
           `accountType.${this.accountNumberPreferencesTemplateData.accountTypeOptions.find((accountType: any) => accountType.id === accountId).value.toLowerCase()}`
         ];
+      this.clearUnavailablePrefix();
     });
+  }
+
+  /**
+   * Clears the chosen prefix when the new account type doesn't offer it.
+   */
+  private clearUnavailablePrefix() {
+    const prefixType = this.accountNumberPreferenceForm.get('prefixType');
+    if (prefixType.value && !(this.prefixTypeData ?? []).some((prefix: any) => prefix.id === prefixType.value)) {
+      prefixType.setValue('');
+    }
   }
 
   /**
