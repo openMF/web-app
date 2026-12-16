@@ -19,7 +19,7 @@ import { fillDateField, fillIfVisible } from '../material-form-helpers';
  * These strings are also the URL segment Angular reads as the `:name`
  * route param, so the union doubles as the route contract.
  */
-export type SavingsAccountAction = 'Approve' | 'Activate' | 'Reject' | 'Undo Approval';
+export type SavingsAccountAction = 'Approve' | 'Activate' | 'Reject' | 'Undo Approval' | 'Close';
 
 /**
  * SavingsAccountActionPage — Page Object for the savings lifecycle
@@ -29,19 +29,23 @@ export type SavingsAccountAction = 'Approve' | 'Activate' | 'Reject' | 'Undo App
  *   - selectors: `SAVINGS_ACCOUNT_ACTION_SELECTORS`
  *   - routes:    `ROUTES.savingsAccountAction(...)`
  *
- * ── Why one class covers four actions ───────────────────────────────
+ * ── Why one class covers these actions ──────────────────────────────
  *
- * Approve, Activate, Reject and Undo Approval are four separate
+ * Approve, Activate, Reject, Undo Approval and Close are separate
  * Angular components, but structurally they are the same form: an
  * optional date, an optional note, Confirm and Cancel. Giving each one
- * its own page object would produce four near-identical files that
+ * its own page object would produce near-identical files that
  * drift apart on maintenance — the client-action pages in this suite
  * already show that pattern's cost.
  *
  * The one real difference is the date field's form-control name, which
  * varies per action (`approvedOnDate`, `activatedOnDate`,
- * `rejectedOnDate`) and is absent entirely for Undo Approval. That
- * mapping lives in {@link dateInput} and nowhere else.
+ * `rejectedOnDate`, `closedOnDate`) and is absent entirely for Undo
+ * Approval. That mapping lives in {@link dateInput} and nowhere else.
+ *
+ * Close has more fields (withdraw the balance, payment type). An
+ * account with a zero balance needs none of them, and that is the only
+ * case this page object covers.
  */
 export class SavingsAccountActionPage extends BasePage {
   readonly url: string;
@@ -80,6 +84,8 @@ export class SavingsAccountActionPage extends BasePage {
         return this.page.locator(SAVINGS_ACCOUNT_ACTION_SELECTORS.activatedOnDateInput);
       case 'Reject':
         return this.page.locator(SAVINGS_ACCOUNT_ACTION_SELECTORS.rejectedOnDateInput);
+      case 'Close':
+        return this.page.locator(SAVINGS_ACCOUNT_ACTION_SELECTORS.closedOnDateInput);
       case 'Undo Approval':
       default:
         return null;

@@ -31,7 +31,7 @@ import { SavingsAccountViewPage } from '../../pages/savings/savings-account-view
 const SUBMITTED_ON_DATE = '03 January 2024';
 
 test.describe('Savings account · Create', () => {
-  test('creates a savings account from the client applications menu', async ({
+  test('creates a savings account from the client applications menu @smoke', async ({
     page,
     fineractApi,
     apiSetup,

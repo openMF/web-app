@@ -135,6 +135,8 @@ export interface CreateClientSelectors {
 
   // ── Preview step ───────────────────────────────────────────────────
   previewSubmitButton: string;
+  /** Message the app shows when the backend refuses a request. */
+  errorSnackbar: string;
 }
 
 export const CREATE_CLIENT_SELECTORS: CreateClientSelectors = {
@@ -192,7 +194,8 @@ export const CREATE_CLIENT_SELECTORS: CreateClientSelectors = {
   addressSubmitButton: 'Add',
 
   // Preview step — final submit emits via (click)="submitEvent.emit()".
-  previewSubmitButton: 'Submit'
+  previewSubmitButton: 'Submit',
+  errorSnackbar: '.mat-mdc-snack-bar-container'
 };
 
 // ---------------------------------------------------------------------------
@@ -492,6 +495,14 @@ export interface SavingsAccountViewSelectors {
   successSnackbar: string;
   overlayBackdrop: string;
   tabRole: 'tab';
+  /** Name of the tab that lists the transactions of the account. */
+  transactionsTab: string;
+  /** One transaction in the transactions table. */
+  transactionRow: string;
+  /** Structural: the row menu trigger is an icon-only button with an empty aria-label. */
+  transactionMenuButton: string;
+  /** Row menu entry that opens the journal entries of the transaction. */
+  viewJournalEntriesMenuItem: string;
 }
 
 export const SAVINGS_ACCOUNT_VIEW_SELECTORS: SavingsAccountViewSelectors = {
@@ -502,7 +513,11 @@ export const SAVINGS_ACCOUNT_VIEW_SELECTORS: SavingsAccountViewSelectors = {
   accountBalanceRow: 'table.account-overview',
   successSnackbar: '.mat-mdc-snack-bar-container',
   overlayBackdrop: '.cdk-overlay-backdrop',
-  tabRole: 'tab'
+  tabRole: 'tab',
+  transactionsTab: 'Transactions',
+  transactionRow: 'mifosx-transactions-tab tr.mat-mdc-row',
+  transactionMenuButton: 'button.action-button',
+  viewJournalEntriesMenuItem: 'View Journal Entries'
 };
 
 // ---------------------------------------------------------------------------
@@ -524,6 +539,7 @@ export interface SavingsAccountActionSelectors {
   approvedOnDateInput: string;
   activatedOnDateInput: string;
   rejectedOnDateInput: string;
+  closedOnDateInput: string;
   noteInput: string;
   confirmButton: string;
   cancelButton: string;
@@ -533,6 +549,7 @@ export const SAVINGS_ACCOUNT_ACTION_SELECTORS: SavingsAccountActionSelectors = {
   approvedOnDateInput: 'input[formcontrolname="approvedOnDate"]',
   activatedOnDateInput: 'input[formcontrolname="activatedOnDate"]',
   rejectedOnDateInput: 'input[formcontrolname="rejectedOnDate"]',
+  closedOnDateInput: 'input[formcontrolname="closedOnDate"]',
   noteInput: 'textarea[formcontrolname="note"]',
   confirmButton: 'Confirm',
   cancelButton: 'Cancel'
@@ -709,6 +726,20 @@ export interface LoanAccountViewSelectors {
   successSnackbar: string;
   overlayBackdrop: string;
   tabRole: 'tab';
+  /** Accessible name of the account status heading, e.g. "Account No.:000000001 Active". */
+  statusHeading: RegExp;
+  /** Name of the tab that holds the repayment schedule. */
+  scheduleTab: string;
+  /** Accessible-name prefix of the totals row at the bottom of the schedule table. */
+  scheduleTotalRow: RegExp;
+  /** Name of the tab that lists the transactions of the loan. */
+  transactionsTab: string;
+  /** One transaction in the transactions table. */
+  transactionRow: string;
+  /** Structural: the row menu trigger is an icon-only button with no accessible name. */
+  transactionMenuButton: string;
+  /** Row menu entry that opens the journal entries of the transaction. */
+  viewJournalEntriesMenuItem: string;
 }
 
 export const LOAN_ACCOUNT_VIEW_SELECTORS: LoanAccountViewSelectors = {
@@ -719,7 +750,14 @@ export const LOAN_ACCOUNT_VIEW_SELECTORS: LoanAccountViewSelectors = {
   statusBadge: '.status-dot',
   successSnackbar: '.mat-mdc-snack-bar-container',
   overlayBackdrop: '.cdk-overlay-backdrop',
-  tabRole: 'tab'
+  tabRole: 'tab',
+  statusHeading: /^Account No\./,
+  scheduleTab: 'Repayment Schedule',
+  scheduleTotalRow: /^Total /,
+  transactionsTab: 'Transactions',
+  transactionRow: 'mifosx-transactions-tab tr.mat-mdc-row',
+  transactionMenuButton: 'button.act-btn',
+  viewJournalEntriesMenuItem: 'View Journal Entries'
 };
 
 // ---------------------------------------------------------------------------
@@ -743,6 +781,8 @@ export interface LoanAccountActionSelectors {
   expectedDisbursementDateInput: string;
   actualDisbursementDateInput: string;
   rejectedOnDateInput: string;
+  /** Date of a payment transaction (Make Repayment). */
+  transactionDateInput: string;
   amountInput: string;
   noteInput: string;
   submitButton: string;
@@ -754,6 +794,7 @@ export const LOAN_ACCOUNT_ACTION_SELECTORS: LoanAccountActionSelectors = {
   expectedDisbursementDateInput: 'input[formcontrolname="expectedDisbursementDate"]',
   actualDisbursementDateInput: 'input[formcontrolname="actualDisbursementDate"]',
   rejectedOnDateInput: 'input[formcontrolname="rejectedOnDate"]',
+  transactionDateInput: 'input[formcontrolname="transactionDate"]',
   amountInput: 'mifosx-input-amount input',
   noteInput: 'textarea[formcontrolname="note"]',
   submitButton: 'Submit',
@@ -1306,6 +1347,27 @@ export interface RunReportSelectors {
   pentahoFrame: string;
   /** Download link the renderer shows for an output it will not preview. */
   pentahoDownloadLink: string;
+  /**
+   * One report parameter: its label and its control. The label is not
+   * connected to the control, so a parameter is found as the field
+   * that contains the label text.
+   */
+  parameterField: string;
+  parameterLabel: string;
+  /** The dropdown inside a parameter field. */
+  parameterDropdown: string;
+  /** Result table of a Table report. */
+  resultTable: string;
+  /** One data row of the result table. */
+  resultRow: string;
+  /** Accessible name of the button that opens the CSV export dialog. */
+  exportCsvButton: string;
+  /** Accessible name of the export dialog. */
+  exportDialog: string;
+  /** Accessible name of the file name field of the export dialog. */
+  exportFileNameInput: string;
+  /** Accessible name of the button that starts the download. */
+  exportConfirmButton: string;
 }
 
 export const RUN_REPORT_SELECTORS: RunReportSelectors = {
@@ -1314,5 +1376,275 @@ export const RUN_REPORT_SELECTORS: RunReportSelectors = {
   outputTypeTag: '.tag',
   resultsShell: 'mifosx-run-report .results-shell',
   pentahoFrame: 'mifosx-pentaho iframe',
-  pentahoDownloadLink: 'mifosx-pentaho .pentaho-download__link'
+  pentahoDownloadLink: 'mifosx-pentaho .pentaho-download__link',
+  parameterField: 'mifosx-run-report .field',
+  parameterLabel: 'label.field-label',
+  parameterDropdown: 'mat-select',
+  resultTable: 'table#report-table',
+  resultRow: 'table#report-table tr.rep-row',
+  exportCsvButton: 'Export CSV',
+  exportDialog: 'Export data to File',
+  exportFileNameInput: 'File Name',
+  exportConfirmButton: 'Export to File'
+};
+
+// ---------------------------------------------------------------------------
+// Accounting — journal entries of one transaction
+// ---------------------------------------------------------------------------
+
+/**
+ * Journal entries of one transaction
+ * (`/#/accounting/journal-entries/transactions/view/:id`).
+ *
+ * The debit and credit sides are told apart by a row class, because
+ * the two amount columns carry no accessible name of their own.
+ */
+export interface JournalEntryTransactionSelectors {
+  /** Transaction id in the page header, shown as `#L12` or `#S34`. */
+  transactionId: string;
+  /** Any posting row. */
+  entryRow: string;
+  /** A posting on the debit side. */
+  debitRow: string;
+  /** A posting on the credit side. */
+  creditRow: string;
+}
+
+export const JOURNAL_ENTRY_TRANSACTION_SELECTORS: JournalEntryTransactionSelectors = {
+  transactionId: 'mifosx-view-journal-entry-transaction .tx-id',
+  entryRow: 'table.je-table tr.mat-mdc-row',
+  debitRow: 'table.je-table tr.debit-row',
+  creditRow: 'table.je-table tr.credit-row'
+};
+
+// ---------------------------------------------------------------------------
+// Accounting — chart of accounts
+// ---------------------------------------------------------------------------
+
+/**
+ * Chart of accounts (`/#/accounting/chart-of-accounts`).
+ *
+ * The page opens in a tree view grouped by account type. The list view
+ * shows one flat row per account, which is what a search by GL code
+ * needs, so the page object switches to it.
+ */
+export interface ChartOfAccountsSelectors {
+  /** Accessible name of the button that opens the create form. */
+  addAccountButton: string;
+  /** Accessible name of the search box. */
+  searchInput: string;
+  /** Accessible name of the toggle that switches to the flat list. */
+  listViewToggle: string;
+  /** One account row of the list view. The tree view table is excluded. */
+  accountRow: string;
+}
+
+export const CHART_OF_ACCOUNTS_SELECTORS: ChartOfAccountsSelectors = {
+  addAccountButton: 'Add Account',
+  searchInput: 'Search by name or GL code',
+  listViewToggle: 'List',
+  accountRow: 'table.coa-table:not(.coa-tree-table) tr.mat-mdc-row'
+};
+
+/** Create GL account form (`/#/accounting/chart-of-accounts/gl-accounts/create`). */
+export interface CreateGlAccountSelectors {
+  typeDropdown: string;
+  nameInput: string;
+  usageDropdown: string;
+  glCodeInput: string;
+  submitButton: string;
+}
+
+export const CREATE_GL_ACCOUNT_SELECTORS: CreateGlAccountSelectors = {
+  typeDropdown: 'mat-select[formcontrolname="type"]',
+  nameInput: 'input[formcontrolname="name"]',
+  usageDropdown: 'mat-select[formcontrolname="usage"]',
+  glCodeInput: 'input[formcontrolname="glCode"]',
+  submitButton: 'Submit'
+};
+
+// ---------------------------------------------------------------------------
+// Organization — offices and employees
+// ---------------------------------------------------------------------------
+
+/**
+ * Manage Offices (`/#/organization/offices`).
+ *
+ * The page opens as a tree. A search filters it and keeps the matching
+ * offices visible, so the page object does not switch views.
+ */
+export interface OfficesListSelectors {
+  /** Accessible name of the button that opens the create form. */
+  createOfficeButton: string;
+  /** Accessible name of the search box. */
+  searchInput: string;
+}
+
+export const OFFICES_LIST_SELECTORS: OfficesListSelectors = {
+  createOfficeButton: 'Create Office',
+  searchInput: 'Search by office name or external ID'
+};
+
+/** Create Office form (`/#/organization/offices/create`). */
+export interface CreateOfficeSelectors {
+  nameInput: string;
+  parentOfficeDropdown: string;
+  openedOnInput: string;
+  externalIdInput: string;
+  submitButton: string;
+}
+
+export const CREATE_OFFICE_SELECTORS: CreateOfficeSelectors = {
+  nameInput: 'input[formcontrolname="name"]',
+  parentOfficeDropdown: 'mat-select[formcontrolname="parentId"]',
+  openedOnInput: 'input[formcontrolname="openingDate"]',
+  externalIdInput: 'input[formcontrolname="externalId"]',
+  submitButton: 'Submit'
+};
+
+/** Manage Employees (`/#/organization/employees`). */
+export interface EmployeesListSelectors {
+  /** Accessible name of the button that opens the create form. */
+  createEmployeeButton: string;
+  /** Accessible name of the filter box. */
+  filterInput: string;
+}
+
+export const EMPLOYEES_LIST_SELECTORS: EmployeesListSelectors = {
+  createEmployeeButton: 'Create Employee',
+  filterInput: 'Filter'
+};
+
+/** Create Employee form (`/#/organization/employees/create`). */
+export interface CreateEmployeeSelectors {
+  officeDropdown: string;
+  firstnameInput: string;
+  lastnameInput: string;
+  loanOfficerCheckbox: string;
+  mobileNumberInput: string;
+  joiningDateInput: string;
+  submitButton: string;
+}
+
+export const CREATE_EMPLOYEE_SELECTORS: CreateEmployeeSelectors = {
+  officeDropdown: 'mat-select[formcontrolname="officeId"]',
+  firstnameInput: 'input[formcontrolname="firstname"]',
+  lastnameInput: 'input[formcontrolname="lastname"]',
+  loanOfficerCheckbox: 'Is Loan Officer',
+  mobileNumberInput: 'input[formcontrolname="mobileNo"]',
+  joiningDateInput: 'input[formcontrolname="joiningDate"]',
+  submitButton: 'Submit'
+};
+
+// ---------------------------------------------------------------------------
+// Logout — confirmation dialog
+// ---------------------------------------------------------------------------
+
+/**
+ * Sign-out controls and the confirmation dialog.
+ *
+ * The toolbar user menu is the one sign-out control that is always on
+ * screen. The side navigation has a second one, but only while it is
+ * expanded, and it has no accessible name.
+ *
+ * The dialog and its buttons are found by id: after a login the app
+ * also opens a notice dialog, so a lookup by the `dialog` role alone
+ * would match two dialogs.
+ */
+export interface LogoutSelectors {
+  /** Accessible name of the toolbar button that opens the user menu. */
+  userMenuButton: string;
+  /** The sign-out entry of the user menu. */
+  signOutMenuItem: string;
+  /** The confirmation dialog, found by its title. */
+  dialogTitle: string;
+  confirmButton: string;
+  cancelButton: string;
+  /** Close button of the notice dialog shown after a login. */
+  loginNoticeCloseButton: string;
+}
+
+export const LOGOUT_SELECTORS: LogoutSelectors = {
+  userMenuButton: 'User Profile',
+  signOutMenuItem: '#logout',
+  dialogTitle: '#logout-dialog-title',
+  confirmButton: '#logout-dialog-confirm',
+  cancelButton: '#logout-dialog-cancel',
+  loginNoticeCloseButton: 'mat-dialog-container button:has-text("Close")'
+};
+
+// ---------------------------------------------------------------------------
+// Products — create loan product and create savings product
+// ---------------------------------------------------------------------------
+
+/**
+ * Create loan product, the step-by-step form
+ * (`/#/products/loan-products/create/classic`).
+ *
+ * The stepper is not linear, so a step is opened by its header. The
+ * Preview step with the Submit button appears once every step is
+ * valid. Only the fields without a default are filled.
+ */
+export interface CreateLoanProductSelectors {
+  /** Step headers have the `tab` role. Their names end with these words. */
+  stepHeaderRole: 'tab';
+  stepCurrency: RegExp;
+  stepTerms: RegExp;
+  stepPreview: RegExp;
+  nameInput: string;
+  shortNameInput: string;
+  currencyDropdown: string;
+  decimalPlacesInput: string;
+  principalInput: string;
+  numberOfRepaymentsInput: string;
+  interestRateInput: string;
+  repaidEveryInput: string;
+  submitButton: string;
+}
+
+export const CREATE_LOAN_PRODUCT_SELECTORS: CreateLoanProductSelectors = {
+  stepHeaderRole: 'tab',
+  stepCurrency: /CURRENCY$/,
+  stepTerms: /TERMS$/,
+  stepPreview: /PREVIEW$/,
+  nameInput: 'input[formcontrolname="name"]',
+  shortNameInput: 'input[formcontrolname="shortName"]',
+  currencyDropdown: 'mat-select[formcontrolname="currencyCode"]',
+  decimalPlacesInput: 'input[formcontrolname="digitsAfterDecimal"]',
+  principalInput: 'input[formcontrolname="principal"]',
+  numberOfRepaymentsInput: 'input[formcontrolname="numberOfRepayments"]',
+  interestRateInput: 'input[formcontrolname="interestRatePerPeriod"]',
+  repaidEveryInput: 'input[formcontrolname="repaymentEvery"]',
+  submitButton: 'Submit'
+};
+
+/**
+ * Create savings product, the step-by-step form
+ * (`/#/products/saving-products/create?core=1`). Same stepper pattern
+ * as the loan product form.
+ */
+export interface CreateSavingsProductSelectors {
+  stepHeaderRole: 'tab';
+  stepCurrency: RegExp;
+  stepTerms: RegExp;
+  stepPreview: RegExp;
+  nameInput: string;
+  shortNameInput: string;
+  currencyDropdown: string;
+  decimalPlacesInput: string;
+  nominalAnnualInterestRateInput: string;
+  submitButton: string;
+}
+
+export const CREATE_SAVINGS_PRODUCT_SELECTORS: CreateSavingsProductSelectors = {
+  stepHeaderRole: 'tab',
+  stepCurrency: /CURRENCY$/,
+  stepTerms: /TERMS$/,
+  stepPreview: /PREVIEW$/,
+  nameInput: 'input[formcontrolname="name"]',
+  shortNameInput: 'input[formcontrolname="shortName"]',
+  currencyDropdown: 'mat-select[formcontrolname="currencyCode"]',
+  decimalPlacesInput: 'input[formcontrolname="digitsAfterDecimal"]',
+  nominalAnnualInterestRateInput: 'input[formcontrolname="nominalAnnualInterestRate"]',
+  submitButton: 'Submit'
 };
