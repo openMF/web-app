@@ -8803,7 +8803,14 @@
       "elapsedDays": "Praėjusios dienos",
       "source": "Šaltinis",
       "kycEvidence": "KYC įrodymai",
-      "days": "{{count}} d."
+      "days": "{{count}} d.",
+      "enteredOn": "Etapo pradžios data",
+      "daysSinceAction": "Dienos nuo paskutinio veiksmo",
+      "responsible": "Atsakingas asmuo arba padalinys",
+      "reason": "Reikalaujamo veiksmo priežastis",
+      "requirements": "Neįvykdyti reikalavimai",
+      "mifosClientId": "Mifos kliento ID",
+      "lastVerified": "Paskutinį kartą patikrinta"
     },
     "traffic": {
       "yellow": "Geltona (1–5 dienos)",
@@ -8816,6 +8823,35 @@
       "clientNotFound": "Klientas nerastas.",
       "forbidden": "Neturite leidimo peržiūrėti šios registracijos informacijos.",
       "generic": "Nepavyko įkelti registracijos būsenos. Bandykite dar kartą."
+    },
+    "messages": {
+      "unavailable": "Registracijos būsena nepasiekiama.",
+      "missing": "Atitinkamo registracijos įrašo nėra.",
+      "stale": "Registracijos duomenys pasenę.",
+      "activationPending": "Kliento aktyvinimas dar nepatvirtintas.",
+      "noRequirements": "Neįvykdytų reikalavimų neužregistruota"
+    },
+    "crmStatuses": {
+      "NEW": "Nauja",
+      "DATA_COLLECTED": "Duomenys surinkti",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Tapatybės ir mokesčių dokumentai",
+      "UNDER_VERIFICATION": "Tikrinama",
+      "ACTION_REQUIRED": "Reikia imtis veiksmų",
+      "VERIFIED": "Patikrinta",
+      "HUMAN_REVIEW": "Rankinė peržiūra",
+      "COMPLIANCE_REVIEW": "Atitikties patikra",
+      "WON": "Laimėta",
+      "LOST": "Prarasta"
+    },
+    "decisions": {
+      "title": "Darbuotojų sprendimų istorija",
+      "empty": "Darbuotojų sprendimų neužregistruota.",
+      "humanReview": "Rankinė peržiūra",
+      "creditBureau": "Leidimas kreiptis į kredito biurą",
+      "aml": "Sprendimas dėl pinigų plovimo prevencijos",
+      "onboardingApproval": "Registracijos patvirtinimas",
+      "decision": "Sprendimas",
+      "recordedAt": "Data ir laikas"
     }
   },
   "cashExchange": {

@@ -8588,7 +8588,14 @@
       "elapsedDays": "Keçən günlər",
       "source": "Mənbə",
       "kycEvidence": "KYC sübutları",
-      "days": "{{count}} gün"
+      "days": "{{count}} gün",
+      "enteredOn": "Mərhələyə giriş tarixi",
+      "daysSinceAction": "Son əməliyyatdan keçən günlər",
+      "responsible": "Məsul şəxs və ya şöbə",
+      "reason": "Tələb olunan tədbirin səbəbi",
+      "requirements": "Gözləyən tələblər",
+      "mifosClientId": "Mifos müştəri ID-si",
+      "lastVerified": "Son təsdiqləmə"
     },
     "traffic": {
       "yellow": "Sarı (1–5 gün)",
@@ -8601,6 +8608,35 @@
       "clientNotFound": "Müştəri tapılmadı.",
       "forbidden": "Bu qeydiyyat məlumatına baxmaq icazəniz yoxdur.",
       "generic": "Qeydiyyat statusunu yükləmək mümkün olmadı. Yenidən cəhd edin."
+    },
+    "messages": {
+      "unavailable": "Qeydiyyat statusu əlçatan deyil.",
+      "missing": "Uyğun qeydiyyat qeydi yoxdur.",
+      "stale": "Qeydiyyat məlumatları köhnəlib.",
+      "activationPending": "Müştərinin aktivləşdirilməsi hələ təsdiqlənməyib.",
+      "noRequirements": "Gözləyən tələb qeydə alınmayıb"
+    },
+    "crmStatuses": {
+      "NEW": "Yeni",
+      "DATA_COLLECTED": "Məlumatlar toplanıb",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Şəxsiyyət və vergi sənədləri",
+      "UNDER_VERIFICATION": "Yoxlanılır",
+      "ACTION_REQUIRED": "Tədbir tələb olunur",
+      "VERIFIED": "Yoxlanılıb",
+      "HUMAN_REVIEW": "Əl ilə baxış",
+      "COMPLIANCE_REVIEW": "Uyğunluq yoxlaması",
+      "WON": "Qazanılıb",
+      "LOST": "İtirilib"
+    },
+    "decisions": {
+      "title": "Əl ilə verilən qərarların tarixçəsi",
+      "empty": "Əl ilə verilən qərar qeydə alınmayıb.",
+      "humanReview": "Əl ilə baxış",
+      "creditBureau": "Kredit bürosuna sorğu üçün icazə",
+      "aml": "Çirkli pulların yuyulmasına qarşı qərar",
+      "onboardingApproval": "Qeydiyyatın təsdiqi",
+      "decision": "Qərar",
+      "recordedAt": "Tarix və vaxt"
     }
   },
   "creditOrigination": {

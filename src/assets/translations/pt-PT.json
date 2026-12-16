@@ -8803,7 +8803,14 @@
       "elapsedDays": "Dias decorridos",
       "source": "Origem",
       "kycEvidence": "Evidências KYC",
-      "days": "{{count}} dias"
+      "days": "{{count}} dias",
+      "enteredOn": "Data de entrada na etapa",
+      "daysSinceAction": "Dias desde a última ação",
+      "responsible": "Pessoa ou departamento responsável",
+      "reason": "Motivo da ação necessária",
+      "requirements": "Requisitos pendentes",
+      "mifosClientId": "ID do cliente no Mifos",
+      "lastVerified": "Última verificação"
     },
     "traffic": {
       "yellow": "Amarelo (1–5 dias)",
@@ -8816,6 +8823,35 @@
       "clientNotFound": "Cliente não encontrado.",
       "forbidden": "Não tem permissão para consultar esta informação de inscrição.",
       "generic": "Não foi possível carregar o estado da inscrição. Tente novamente."
+    },
+    "messages": {
+      "unavailable": "O estado da adesão está indisponível.",
+      "missing": "Não há um registo de adesão correspondente.",
+      "stale": "Os dados de adesão estão desatualizados.",
+      "activationPending": "A ativação do cliente ainda não foi confirmada.",
+      "noRequirements": "Não há requisitos pendentes registados"
+    },
+    "crmStatuses": {
+      "NEW": "Novo",
+      "DATA_COLLECTED": "Dados recolhidos",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Documentos de identificação e fiscais",
+      "UNDER_VERIFICATION": "Em verificação",
+      "ACTION_REQUIRED": "Ação necessária",
+      "VERIFIED": "Verificado",
+      "HUMAN_REVIEW": "Revisão manual",
+      "COMPLIANCE_REVIEW": "Revisão de conformidade",
+      "WON": "Ganho",
+      "LOST": "Perdido"
+    },
+    "decisions": {
+      "title": "Histórico de decisões manuais",
+      "empty": "Não há decisões manuais registadas.",
+      "humanReview": "Revisão manual",
+      "creditBureau": "Autorização de consulta à central de crédito",
+      "aml": "Decisão sobre prevenção do branqueamento de capitais",
+      "onboardingApproval": "Aprovação da adesão",
+      "decision": "Decisão",
+      "recordedAt": "Data e hora"
     }
   },
   "cashExchange": {

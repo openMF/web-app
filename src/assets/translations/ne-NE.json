@@ -8803,7 +8803,14 @@
       "elapsedDays": "बितेका दिनहरू",
       "source": "स्रोत",
       "kycEvidence": "KYC प्रमाण",
-      "days": "{{count}} दिन"
+      "days": "{{count}} दिन",
+      "enteredOn": "चरण प्रवेश मिति",
+      "daysSinceAction": "पछिल्लो कारबाहीदेखि बितेका दिन",
+      "responsible": "जिम्मेवार व्यक्ति वा विभाग",
+      "reason": "कारबाही आवश्यक हुनुको कारण",
+      "requirements": "बाँकी आवश्यकताहरू",
+      "mifosClientId": "Mifos ग्राहक आईडी",
+      "lastVerified": "अन्तिम प्रमाणीकरण"
     },
     "traffic": {
       "yellow": "पहेंलो (१–५ दिन)",
@@ -8816,6 +8823,35 @@
       "clientNotFound": "ग्राहक फेला परेन।",
       "forbidden": "यो दर्ता जानकारी हेर्ने अनुमति तपाईंसँग छैन।",
       "generic": "दर्ता स्थिति लोड गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।"
+    },
+    "messages": {
+      "unavailable": "दर्ताको स्थिति उपलब्ध छैन।",
+      "missing": "मिल्दो दर्ता अभिलेख उपलब्ध छैन।",
+      "stale": "दर्ताको जानकारी अद्यावधिक छैन।",
+      "activationPending": "ग्राहक सक्रिय भएको पुष्टि हुन बाँकी छ।",
+      "noRequirements": "कुनै बाँकी आवश्यकता अभिलेख गरिएको छैन"
+    },
+    "crmStatuses": {
+      "NEW": "नयाँ",
+      "DATA_COLLECTED": "तथ्याङ्क सङ्कलन भयो",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "पहिचान तथा करसम्बन्धी कागजातहरू",
+      "UNDER_VERIFICATION": "प्रमाणीकरण हुँदै",
+      "ACTION_REQUIRED": "कारबाही आवश्यक",
+      "VERIFIED": "प्रमाणित",
+      "HUMAN_REVIEW": "मानवीय समीक्षा",
+      "COMPLIANCE_REVIEW": "अनुपालन समीक्षा",
+      "WON": "सफल",
+      "LOST": "असफल"
+    },
+    "decisions": {
+      "title": "मानवीय निर्णयहरूको इतिहास",
+      "empty": "कुनै मानवीय निर्णय अभिलेख गरिएको छैन।",
+      "humanReview": "मानवीय समीक्षा",
+      "creditBureau": "क्रेडिट ब्युरोमा सोधपुछको अनुमति",
+      "aml": "सम्पत्ति शुद्धीकरण निवारणसम्बन्धी निर्णय",
+      "onboardingApproval": "दर्ता स्वीकृति",
+      "decision": "निर्णय",
+      "recordedAt": "मिति र समय"
     }
   },
   "cashExchange": {
