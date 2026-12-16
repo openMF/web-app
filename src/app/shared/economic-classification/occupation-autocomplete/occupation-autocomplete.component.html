@@ -1,0 +1,105 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<mat-form-field appearance="outline" subscriptSizing="dynamic" class="occupation-field">
+  <mat-label>{{ label() | translate }}</mat-label>
+  <fa-icon matPrefix icon="search" class="search-icon" aria-hidden="true"></fa-icon>
+  <input
+    #occupationInput
+    matInput
+    type="text"
+    autocomplete="off"
+    [class.chosen]="!!selected()"
+    [attr.maxlength]="queryLength"
+    [attr.placeholder]="'labels.economicActivity.occupation.placeholder' | translate"
+    [formControl]="query"
+    [matAutocomplete]="occupationOptions"
+    [matAutocompleteDisabled]="readonly() || disabled()"
+    [readonly]="readonly()"
+    [required]="required()"
+    [errorStateMatcher]="errorStateMatcher"
+    (blur)="onBlur()"
+  />
+  @if (selected(); as occupation) {
+    <span matTextSuffix class="sinco-code">{{
+      'labels.economicActivity.occupation.code' | translate: { code: occupation.code }
+    }}</span>
+  }
+  @if ((selected() || query.value) && !readonly() && !disabled()) {
+    <button
+      matSuffix
+      mat-icon-button
+      type="button"
+      (click)="clear()"
+      [attr.aria-label]="'labels.economicActivity.occupation.clear' | translate"
+    >
+      <fa-icon icon="times" aria-hidden="true"></fa-icon>
+    </button>
+  }
+  <mat-autocomplete
+    #occupationOptions="matAutocomplete"
+    class="occupation-autocomplete-panel"
+    autoActiveFirstOption
+    [displayWith]="display"
+    (optionSelected)="onSelected($event)"
+  >
+    @switch (search().state) {
+      @case ('loading') {
+        <mat-option disabled>{{ 'labels.economicActivity.picker.searching' | translate }}</mat-option>
+      }
+      @case ('problem') {
+        <mat-option disabled>{{ 'errors.economicActivity.search.' + search().problem | translate }}</mat-option>
+      }
+      @case ('failed') {
+        <mat-option disabled>{{ 'errors.economicActivity.catalog.' + search().failure | translate }}</mat-option>
+      }
+      @case ('ready') {
+        @for (occupation of results(); track occupation.id) {
+          <mat-option [value]="occupation" [disabled]="!isWritable(occupation)">
+            <span class="option-name">
+              @for (part of highlight(occupation.name); track $index) {
+                @if (part.match) {
+                  <mark>{{ part.text }}</mark>
+                } @else {
+                  {{ part.text }}
+                }
+              }
+            </span>
+            <span class="option-code"
+              >{{ 'labels.economicActivity.occupation.catalogName' | translate }}
+              @for (part of highlight(occupation.code, true); track $index) {
+                @if (part.match) {
+                  <mark>{{ part.text }}</mark>
+                } @else {
+                  {{ part.text }}
+                }
+              }
+            </span>
+          </mat-option>
+        } @empty {
+          <mat-option disabled>{{
+            'labels.economicActivity.occupation.noResults' | translate: { query: search().query }
+          }}</mat-option>
+        }
+        @if (search().result?.truncated) {
+          <mat-option disabled class="truncated-option">{{
+            'labels.economicActivity.occupation.truncated' | translate
+          }}</mat-option>
+        }
+      }
+    }
+  </mat-autocomplete>
+  @if (resolving()) {
+    <mat-hint>{{ 'labels.economicActivity.occupation.resolving' | translate }}</mat-hint>
+  } @else if (hint() && !errorKey()) {
+    <mat-hint>{{ hint()! | translate }}</mat-hint>
+  }
+  @if (errorKey(); as key) {
+    <mat-error>{{ key | translate: { id: unresolvedId(), code: selected()?.code } }}</mat-error>
+  }
+</mat-form-field>

@@ -46,11 +46,16 @@ import { AccountHeaderComponent } from 'app/shared/account-header/account-header
 import { InvestmentAccessService } from 'app/products/investment-products/investment-access.service';
 
 import { LegalFiguresScope, apiTargetOf } from './legal-figures/legal-figures-scope';
+import { ClientFileCompleteness } from './economic-activity/client-file-completeness.scope';
+import { ClientFileCompletenessComponent } from './economic-activity/client-file-completeness.component';
 import { legalFigureCompanyId } from './legal-figures/legal-figures.guard';
 
 @Component({
   selector: 'mifosx-clients-view',
-  providers: [LegalFiguresScope],
+  providers: [
+    LegalFiguresScope,
+    ClientFileCompleteness
+  ],
   templateUrl: './clients-view.component.html',
   styleUrls: ['./clients-view.component.scss'],
   imports: [
@@ -73,7 +78,8 @@ import { legalFigureCompanyId } from './legal-figures/legal-figures.guard';
     MatTabNavPanel,
     RouterOutlet,
     DateFormatPipe,
-    StatusLookupPipe
+    StatusLookupPipe,
+    ClientFileCompletenessComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -144,6 +150,7 @@ export class ClientsViewComponent implements OnInit {
     this.investmentAccess.has('READ_FIXEDDEPOSITPRODUCT');
 
   readonly legalFigures = inject(LegalFiguresScope);
+  readonly fileCompleteness = inject(ClientFileCompleteness);
 
   clientViewData: any;
   clientDatatables: any;
@@ -155,6 +162,7 @@ export class ClientsViewComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((data: { clientViewData: any; clientTemplateData: any; clientDatatables: any }) => {
         this.clientViewData = data.clientViewData;
+        this.fileCompleteness.setClient(data.clientViewData?.id);
         this.legalFigures.setCompany(
           legalFigureCompanyId(data.clientViewData),
           data.clientViewData?.displayName ?? '',

@@ -1532,7 +1532,83 @@
     "validation.msg.WORKINGCAPITALLOAN.repaymentFrequencyType.override.not.allowed.by.product": "This value cannot be overridden: the product does not allow it.",
     "validation.msg.wc.loan.transaction.adjust.by.delta.not.supported": "This transaction type cannot be adjusted by difference on a Working Capital loan.",
     "validation.msg.WORKINGCAPITALLOAN.transactionAmount.zero.amount.not.supported": "The adjustment amount cannot be zero.",
-    "validation.msg.WORKINGCAPITALLOAN.transactionAmount.delta.amount.should.not.result.in.negative": "The adjustment cannot decrease the transaction below zero."
+    "validation.msg.WORKINGCAPITALLOAN.transactionAmount.delta.amount.should.not.result.in.negative": "The adjustment cannot decrease the transaction below zero.",
+    "economicActivity": {
+      "catalog": {
+        "unavailable": "The classification catalog is not available yet. Ask an administrator to import and activate a version.",
+        "forbidden": "You do not have permission to read the classification catalogs.",
+        "notFound": "The catalog entry was not found.",
+        "invalid": "The catalog could not answer this request.",
+        "error": "The catalog could not be loaded. Try again."
+      },
+      "search": {
+        "tooLong": "Use at most 100 characters.",
+        "codeTooLong": "This code has too many digits.",
+        "tooManyWords": "Use at most 6 words."
+      },
+      "class": {
+        "unavailable": "The classification catalog is not available.",
+        "forbidden": "You do not have permission to read the classification catalogs.",
+        "notFound": "This class is no longer available in the active catalog. Choose another one.",
+        "invalid": "This class could not be read.",
+        "error": "The class details could not be loaded. Choose it again to retry.",
+        "required": "Choose an economic activity.",
+        "inactive": "Class {{code}} can no longer be chosen. Choose an active class of the current catalog.",
+        "unresolved": "The saved activity ({{value}}) could not be loaded."
+      },
+      "occupation": {
+        "required": "Choose an occupation.",
+        "inactive": "Occupation {{code}} can no longer be chosen. Choose an active occupation.",
+        "incomplete": "Choose an occupation from the list.",
+        "unresolved": "The saved occupation ({{id}}) could not be loaded."
+      },
+      "work": {
+        "employer": "Use at most {{max}} characters.",
+        "phone": "Enter {{digits}} digits.",
+        "dependents": "Enter a whole number from {{min}} to {{max}}."
+      },
+      "creation": {
+        "incomplete": "Choose both the occupation and the activity, or clear this step."
+      },
+      "load": {
+        "failed": "The economic activity could not be loaded.",
+        "forbidden": "You do not have permission to view the economic activity.",
+        "notFound": "The client was not found."
+      },
+      "refresh": {
+        "failed": "The latest economic activity could not be loaded. Try again before saving.",
+        "afterWrite": "The change was saved, but the page could not load the result. Try again to see it."
+      },
+      "risk": {
+        "previewFailed": "The risk preview could not be calculated.",
+        "policyUnavailable": "The risk policy is not configured, so the risk cannot be calculated."
+      },
+      "save": {
+        "stale": "Someone else changed this economic activity. The latest values were loaded and your changes were kept. Review them and save again.",
+        "blocked": "Confirm the occupation and activity pair before saving.",
+        "forbidden": "You do not have permission to change the economic activity.",
+        "invalid": "Some values were rejected. Review the highlighted fields.",
+        "ineligible": "The client's status or legal form does not allow this change.",
+        "notFound": "The client or a selected catalog entry was not found.",
+        "policyUnavailable": "The risk policy is not configured, so the change cannot be saved.",
+        "uncertain": "The result is unknown. Save again: the same request is repeated and is not applied twice.",
+        "failed": "The economic activity could not be saved. Try again.",
+        "fields": {
+          "occupationId": "This occupation cannot be used. Choose an active occupation.",
+          "industryClassCode": "This activity cannot be used. Choose an active class.",
+          "employerName": "The employer name was rejected.",
+          "seniorityId": "This seniority option is not valid.",
+          "workPhone": "The work phone was rejected.",
+          "economicDependents": "The number of dependents was rejected."
+        }
+      },
+      "acknowledge": {
+        "stale": "The economic activity changed. The latest values were loaded; confirm the pair again.",
+        "uncertain": "The result is unknown. Confirm again: the same request is repeated and is not applied twice.",
+        "failed": "The pair could not be confirmed. Try again."
+      }
+    },
+    "error.msg.economic.activity.legacy.read.only": "These fields are now managed on the Economic activity tab and cannot be changed here."
   },
   "labels": {
     "legalFigures": {
@@ -7594,6 +7670,211 @@
       "loanChargeId": "Fees / Commissions ID",
       "debitAccountId": "GL Account ID (DEBIT)",
       "creditAccountId": "GL Account ID (CREDIT)"
+    },
+    "economicActivity": {
+      "choose": "Choose activity",
+      "change": "Change activity",
+      "resolving": "Loading the saved activity…",
+      "retry": "Try again",
+      "groups": {
+        "PRIMARIA": "Primary",
+        "SECUNDARIA": "Secondary",
+        "TERCIARIA": "Tertiary"
+      },
+      "levels": {
+        "SECTOR": "Sector",
+        "SUBSECTOR": "Subsector",
+        "RAMA": "Branch",
+        "SUBRAMA": "Sub-branch",
+        "CLASE": "Class"
+      },
+      "picker": {
+        "title": "Choose economic activity",
+        "subtitle": "SCIAN México {{version}} catalog · {{count}} classes",
+        "searchLabel": "Search economic activities",
+        "searchPlaceholder": "Search by name or code, e.g. “gas natural” or “2111”",
+        "mode": "View",
+        "search": "Search",
+        "browse": "Browse",
+        "keyboardHelp": "Type to search by name or code. In Browse, use the arrow keys to move between and within the columns, Enter to open or choose an entry, / to return to the search box and Escape to close.",
+        "popular": "Most used in your office",
+        "savedUnavailable": "The saved activity {{code}} · {{name}} (SCIAN {{version}}) can no longer be chosen. Choose an active class of the current catalog.",
+        "loadingCatalog": "Loading the SCIAN catalog…",
+        "loading": "Loading…",
+        "noChildren": "No active entries.",
+        "chooseSector": "Choose a sector.",
+        "chooseSubsector": "Choose a subsector.",
+        "chooseRama": "Choose a branch.",
+        "results": "Matching classes",
+        "searchHint": "Type a name or a code to search the classes.",
+        "searching": "Searching…",
+        "noResults": "No classes match “{{query}}”.",
+        "resultCount": "{{count}} classes",
+        "truncated": "Only the best matches are shown. Type more of the name or code to narrow the list.",
+        "selected": "Selected",
+        "nothingSelected": "No class selected yet",
+        "use": "Use this activity"
+      },
+      "summary": {
+        "empty": "No economic activity selected yet.",
+        "inactive": "Class {{code}} is no longer active. Choose a current class.",
+        "historical": "Class {{code}} belongs to SCIAN {{version}}, which is no longer the active catalog. Choose a class of the current catalog.",
+        "hierarchy": "Classification hierarchy",
+        "group": "Group",
+        "sector": "Sector",
+        "subsector": "Subsector",
+        "readOnly": "Read-only, filled in from the activity",
+        "derivedNote": "Group, sector and subsector are filled in from the chosen activity. They are no longer chosen separately.",
+        "title": "Summary",
+        "noActivity": "No activity selected",
+        "scian": "SCIAN {{code}}",
+        "occupation": "Occupation",
+        "employer": "Employer",
+        "monthlyIncome": "Monthly income",
+        "sourceOfFunds": "Source of funds",
+        "profileSource": "Monthly income and source of funds come from the transactional profile."
+      },
+      "occupation": {
+        "label": "Occupation",
+        "placeholder": "Search by name or SINCO code",
+        "code": "SINCO {{code}}",
+        "catalogName": "SINCO",
+        "clear": "Clear occupation",
+        "truncated": "More occupations match. Keep typing to narrow the list.",
+        "resolving": "Loading the saved occupation…",
+        "noResults": "No occupations match “{{query}}”."
+      },
+      "tab": {
+        "title": "Economic activity",
+        "subtitle": "Occupation, economic activity and work information used for the client file and the AML risk profile."
+      },
+      "sideColumn": "Summary and risk",
+      "sections": {
+        "occupation": "Occupation",
+        "activity": "Economic activity",
+        "work": "Work information"
+      },
+      "class": {
+        "label": "Economic activity (SCIAN)"
+      },
+      "unsaved": "Unsaved changes",
+      "readOnly": {
+        "permission": "You can view the economic activity but not change it.",
+        "catalog": "The classification catalogs are not available yet, so the economic activity cannot be changed.",
+        "ineligible": "This client's status or legal form does not allow changing the economic activity."
+      },
+      "work": {
+        "employer": "Employer",
+        "seniority": "Seniority",
+        "noSeniority": "Not specified",
+        "phone": "Work phone",
+        "phoneHint": "{{digits}} digits",
+        "dependents": "Economic dependents",
+        "dependentsHint": "From {{min}} to {{max}}"
+      },
+      "risk": {
+        "title": "Effect on the risk profile",
+        "preview": "Preview, not saved",
+        "saved": "Saved",
+        "calculating": "Calculating the risk…",
+        "chooseBoth": "Choose an occupation and an activity to see their effect on the risk profile.",
+        "notCalculated": "The risk profile has not been calculated yet.",
+        "activity": "Activity risk",
+        "occupation": "Occupation risk",
+        "transactional": "Transactional profile risk",
+        "overall": "Overall risk",
+        "overallUnavailable": "The overall risk cannot be calculated until every factor is available.",
+        "calculatedOn": "Calculated on {{date}}",
+        "transactionalStatus": {
+          "SOURCE_UNAVAILABLE": "The transactional profile source is not configured.",
+          "MISSING": "The client has no transactional profile yet.",
+          "UNMAPPED": "The transactional profile value has no risk mapping.",
+          "UNKNOWN": "Not available."
+        }
+      },
+      "congruence": {
+        "title": "Review the congruence",
+        "incompatible": "The occupation “{{occupation}}” is not usually compatible with the activity “{{activity}}”. Confirm the pair if it is correct, or change the activity.",
+        "confirm": "It is correct",
+        "change": "Change activity",
+        "blocking": "The economic activity cannot be saved until this pair is confirmed.",
+        "requiresApproval": "Your confirmation will be sent for approval.",
+        "noPermission": "You do not have permission to confirm this pair. Change the activity or ask a supervisor.",
+        "pending": "The confirmation of this pair is waiting for approval.",
+        "pendingNotice": "The confirmation was sent for approval. It applies once a checker approves it.",
+        "acknowledged": "Incompatible pair confirmed as correct.",
+        "noRule": "No congruence rule exists for this pair, so it has not been confirmed as compatible.",
+        "proposed": "Pair confirmed. Save the changes to apply it.",
+        "confirmed": "Pair confirmed as correct."
+      },
+      "legacy": {
+        "title": "Earlier record",
+        "readOnly": "Read only",
+        "apply": "Use the mapped values",
+        "applied": "The mapped occupation and activity were copied into the form. Review them and save.",
+        "status": {
+          "ALREADY_SELECTED": "An activity is already selected.",
+          "NO_DATA": "There is no earlier record.",
+          "UNAVAILABLE": "The earlier record could not be read.",
+          "UNMAPPED": "These values have no approved mapping to the new catalogs. Choose the occupation and the activity.",
+          "AMBIGUOUS": "These values match more than one catalog entry. Choose the occupation and the activity.",
+          "MAPPED": "These values map to an approved occupation and activity."
+        },
+        "fields": {
+          "occupation": "Occupation",
+          "industryClass": "Economic activity",
+          "employerName": "Employer",
+          "workPhone": "Work phone",
+          "economicDependents": "Economic dependents"
+        }
+      },
+      "audit": {
+        "lastChange": "Last change: {{date}} · {{user}}",
+        "never": "Not saved yet",
+        "unknownUser": "unknown user"
+      },
+      "save": {
+        "action": "Save changes",
+        "saving": "Saving…",
+        "saved": "The economic activity was saved.",
+        "pending": "The change was sent for approval. The saved values stay in effect until a checker approves it.",
+        "pendingBanner": "A change of the economic activity is waiting for approval."
+      },
+      "completeness": {
+        "title": "Client file",
+        "unavailable": "Unavailable",
+        "fields": "{{complete}} of {{required}} required fields",
+        "valueText": "{{percentage}} % complete, {{complete}} of {{required}} required fields",
+        "scope": "Share of the required client data that is filled in. It is not a KYC approval or an AML clearance."
+      },
+      "creation": {
+        "step": "ECONOMIC ACTIVITY",
+        "intro": "Optional. Choose both the occupation and the activity, or leave this step empty and complete it later from the client.",
+        "activityFailed": "The client was created, but its economic activity was not saved. Review it on the Economic activity tab.",
+        "clientPending": "The client was sent for approval. Add the economic activity once the client is approved.",
+        "reviewCongruence": "The client was created. Review the congruence of its occupation and activity.",
+        "draftRestored": "The economic activity entered while creating the client was not saved. Review it and save.",
+        "alreadySaved": "The economic activity entered while creating the client was saved."
+      }
+    },
+    "risk": {
+      "standard": {
+        "HIGH": "High risk",
+        "MEDIUM": "Medium risk",
+        "LOW": "Low risk",
+        "UNKNOWN": "Risk unavailable"
+      },
+      "pld": {
+        "HIGH": "AML risk: high",
+        "MEDIUM": "AML risk: medium",
+        "LOW": "AML risk: low",
+        "UNKNOWN": "AML risk unavailable"
+      },
+      "defaultHint": "Catalog default level: Compliance has not set a level for this entry."
+    },
+    "numberStepper": {
+      "decrease": "Decrease {{label}}",
+      "increase": "Increase {{label}}"
     }
   },
   "languages": {

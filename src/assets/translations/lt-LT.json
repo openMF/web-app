@@ -1530,7 +1530,83 @@
     "validation.msg.WORKINGCAPITALLOAN.repaymentFrequencyType.override.not.allowed.by.product": "Šios reikšmės pakeisti negalima: produktas to neleidžia.",
     "validation.msg.wc.loan.transaction.adjust.by.delta.not.supported": "Šio tipo operacijos apyvartinio kapitalo paskolai negalima koreguoti skirtumu.",
     "validation.msg.WORKINGCAPITALLOAN.transactionAmount.zero.amount.not.supported": "Koregavimo suma negali būti nulis.",
-    "validation.msg.WORKINGCAPITALLOAN.transactionAmount.delta.amount.should.not.result.in.negative": "Koregavimas negali sumažinti operacijos žemiau nulio."
+    "validation.msg.WORKINGCAPITALLOAN.transactionAmount.delta.amount.should.not.result.in.negative": "Koregavimas negali sumažinti operacijos žemiau nulio.",
+    "economicActivity": {
+      "catalog": {
+        "unavailable": "Klasifikacijos katalogas dar nepasiekiamas. Paprašykite administratoriaus importuoti ir aktyvuoti versiją.",
+        "forbidden": "Neturite teisės skaityti klasifikacijos katalogų.",
+        "notFound": "Katalogo įrašas nerastas.",
+        "invalid": "Katalogas negalėjo atsakyti į šią užklausą.",
+        "error": "Nepavyko įkelti katalogo. Bandykite dar kartą."
+      },
+      "search": {
+        "tooLong": "Naudokite ne daugiau kaip 100 simbolių.",
+        "codeTooLong": "Šiame kode per daug skaitmenų.",
+        "tooManyWords": "Naudokite ne daugiau kaip 6 žodžius."
+      },
+      "class": {
+        "unavailable": "Klasifikacijos katalogas nepasiekiamas.",
+        "forbidden": "Neturite teisės skaityti klasifikacijos katalogų.",
+        "notFound": "Šios klasės galiojančiame kataloge nebėra. Pasirinkite kitą.",
+        "invalid": "Nepavyko perskaityti šios klasės.",
+        "error": "Nepavyko įkelti klasės duomenų. Pasirinkite ją dar kartą, kad bandytumėte iš naujo.",
+        "required": "Pasirinkite ekonominę veiklą.",
+        "inactive": "Klasės {{code}} nebegalima pasirinkti. Pasirinkite aktyvią galiojančio katalogo klasę.",
+        "unresolved": "Nepavyko įkelti išsaugotos veiklos ({{value}})."
+      },
+      "occupation": {
+        "required": "Pasirinkite profesiją.",
+        "inactive": "Profesijos {{code}} nebegalima pasirinkti. Pasirinkite aktyvią profesiją.",
+        "incomplete": "Pasirinkite profesiją iš sąrašo.",
+        "unresolved": "Nepavyko įkelti išsaugotos profesijos ({{id}})."
+      },
+      "work": {
+        "employer": "Naudokite ne daugiau kaip {{max}} simbolių.",
+        "phone": "Įveskite {{digits}} skaitmenis.",
+        "dependents": "Įveskite sveikąjį skaičių nuo {{min}} iki {{max}}."
+      },
+      "creation": {
+        "incomplete": "Pasirinkite profesiją ir veiklą arba išvalykite šį žingsnį."
+      },
+      "load": {
+        "failed": "Nepavyko įkelti ekonominės veiklos.",
+        "forbidden": "Neturite teisės peržiūrėti ekonominės veiklos.",
+        "notFound": "Klientas nerastas."
+      },
+      "refresh": {
+        "failed": "Nepavyko įkelti naujausios ekonominės veiklos. Bandykite dar kartą prieš išsaugodami.",
+        "afterWrite": "Pakeitimas išsaugotas, bet puslapis negalėjo įkelti rezultato. Bandykite dar kartą."
+      },
+      "risk": {
+        "previewFailed": "Nepavyko apskaičiuoti rizikos peržiūros.",
+        "policyUnavailable": "Rizikos politika nesukonfigūruota, todėl rizikos apskaičiuoti negalima."
+      },
+      "save": {
+        "stale": "Kažkas kitas pakeitė šią ekonominę veiklą. Įkeltos naujausios reikšmės, o jūsų pakeitimai išsaugoti. Peržiūrėkite juos ir išsaugokite dar kartą.",
+        "blocked": "Prieš išsaugodami patvirtinkite profesijos ir veiklos derinį.",
+        "forbidden": "Neturite teisės keisti ekonominės veiklos.",
+        "invalid": "Kai kurios reikšmės atmestos. Peržiūrėkite pažymėtus laukus.",
+        "ineligible": "Kliento būsena arba teisinė forma neleidžia šio pakeitimo.",
+        "notFound": "Klientas arba pasirinktas katalogo įrašas nerastas.",
+        "policyUnavailable": "Rizikos politika nesukonfigūruota, todėl pakeitimo išsaugoti negalima.",
+        "uncertain": "Rezultatas nežinomas. Išsaugokite dar kartą: ta pati užklausa pakartojama ir nepritaikoma du kartus.",
+        "failed": "Nepavyko išsaugoti ekonominės veiklos. Bandykite dar kartą.",
+        "fields": {
+          "occupationId": "Šios profesijos naudoti negalima. Pasirinkite aktyvią profesiją.",
+          "industryClassCode": "Šios veiklos naudoti negalima. Pasirinkite aktyvią klasę.",
+          "employerName": "Darbdavio pavadinimas atmestas.",
+          "seniorityId": "Ši darbo stažo parinktis negalioja.",
+          "workPhone": "Darbo telefonas atmestas.",
+          "economicDependents": "Išlaikomų asmenų skaičius atmestas."
+        }
+      },
+      "acknowledge": {
+        "stale": "Ekonominė veikla pasikeitė. Įkeltos naujausios reikšmės; patvirtinkite derinį dar kartą.",
+        "uncertain": "Rezultatas nežinomas. Patvirtinkite dar kartą: ta pati užklausa pakartojama ir nepritaikoma du kartus.",
+        "failed": "Nepavyko patvirtinti derinio. Bandykite dar kartą."
+      }
+    },
+    "error.msg.economic.activity.legacy.read.only": "Šie laukai dabar tvarkomi skirtuke Ekonominė veikla ir čia jų keisti negalima."
   },
   "labels": {
     "legalFigures": {
@@ -7593,6 +7669,211 @@
       "loanChargeId": "Mokesčiai / Komisiniai ID",
       "debitAccountId": "DK sąskaita ID (DEBIT)",
       "creditAccountId": "DK sąskaita ID (CREDIT)"
+    },
+    "economicActivity": {
+      "choose": "Pasirinkti veiklą",
+      "change": "Keisti veiklą",
+      "resolving": "Įkeliama išsaugota veikla…",
+      "retry": "Bandyti dar kartą",
+      "groups": {
+        "PRIMARIA": "Pirminis",
+        "SECUNDARIA": "Antrinis",
+        "TERCIARIA": "Tretinis"
+      },
+      "levels": {
+        "SECTOR": "Sektorius",
+        "SUBSECTOR": "Posektoris",
+        "RAMA": "Šaka",
+        "SUBRAMA": "Pošakė",
+        "CLASE": "Klasė"
+      },
+      "picker": {
+        "title": "Pasirinkti ekonominę veiklą",
+        "subtitle": "SCIAN México {{version}} katalogas · klasių: {{count}}",
+        "searchLabel": "Ieškoti ekonominės veiklos",
+        "searchPlaceholder": "Ieškokite pagal pavadinimą arba kodą, pvz., „gas natural“ arba „2111“",
+        "mode": "Rodinys",
+        "search": "Ieškoti",
+        "browse": "Naršyti",
+        "keyboardHelp": "Rašykite, kad ieškotumėte pagal pavadinimą arba kodą. Naršymo režime rodyklėmis judėkite tarp stulpelių ir jų viduje, Enter atidaro arba pasirenka įrašą, / grąžina į paieškos lauką, o Esc uždaro langą.",
+        "popular": "Dažniausiai naudojamos jūsų skyriuje",
+        "savedUnavailable": "Išsaugotos veiklos {{code}} · {{name}} (SCIAN {{version}}) nebegalima pasirinkti. Pasirinkite aktyvią galiojančio katalogo klasę.",
+        "loadingCatalog": "Įkeliamas SCIAN katalogas…",
+        "loading": "Įkeliama…",
+        "noChildren": "Aktyvių įrašų nėra.",
+        "chooseSector": "Pasirinkite sektorių.",
+        "chooseSubsector": "Pasirinkite posektorį.",
+        "chooseRama": "Pasirinkite šaką.",
+        "results": "Rastos klasės",
+        "searchHint": "Įveskite pavadinimą arba kodą, kad ieškotumėte klasių.",
+        "searching": "Ieškoma…",
+        "noResults": "Nė viena klasė neatitinka „{{query}}“.",
+        "resultCount": "Klasių: {{count}}",
+        "truncated": "Rodomi tik geriausi atitikmenys. Įveskite daugiau pavadinimo ar kodo, kad susiaurintumėte sąrašą.",
+        "selected": "Pasirinkta",
+        "nothingSelected": "Klasė dar nepasirinkta",
+        "use": "Naudoti šią veiklą"
+      },
+      "summary": {
+        "empty": "Ekonominė veikla dar nepasirinkta.",
+        "inactive": "Klasė {{code}} nebeaktyvi. Pasirinkite galiojančią klasę.",
+        "historical": "Klasė {{code}} priklauso SCIAN {{version}}, kuris nebėra galiojantis katalogas. Pasirinkite galiojančio katalogo klasę.",
+        "hierarchy": "Klasifikacijos hierarchija",
+        "group": "Grupė",
+        "sector": "Sektorius",
+        "subsector": "Posektoris",
+        "readOnly": "Tik skaitymui, užpildoma pagal veiklą",
+        "derivedNote": "Grupė, sektorius ir posektoris užpildomi pagal pasirinktą veiklą. Jų nebereikia rinktis atskirai.",
+        "title": "Santrauka",
+        "noActivity": "Veikla nepasirinkta",
+        "scian": "SCIAN {{code}}",
+        "occupation": "Profesija",
+        "employer": "Darbdavys",
+        "monthlyIncome": "Mėnesio pajamos",
+        "sourceOfFunds": "Lėšų kilmė",
+        "profileSource": "Mėnesio pajamos ir lėšų kilmė imamos iš operacijų profilio."
+      },
+      "occupation": {
+        "label": "Profesija",
+        "placeholder": "Ieškokite pagal pavadinimą arba SINCO kodą",
+        "clear": "Išvalyti profesiją",
+        "truncated": "Atitinka daugiau profesijų. Rašykite toliau, kad susiaurintumėte sąrašą.",
+        "resolving": "Įkeliama išsaugota profesija…",
+        "code": "SINCO {{code}}",
+        "catalogName": "SINCO",
+        "noResults": "Nė viena profesija neatitinka „{{query}}“."
+      },
+      "tab": {
+        "title": "Ekonominė veikla",
+        "subtitle": "Profesija, ekonominė veikla ir darbo informacija, naudojama kliento byloje ir pinigų plovimo prevencijos rizikos profilyje."
+      },
+      "sideColumn": "Santrauka ir rizika",
+      "sections": {
+        "occupation": "Profesija",
+        "activity": "Ekonominė veikla",
+        "work": "Darbo informacija"
+      },
+      "class": {
+        "label": "Ekonominė veikla (SCIAN)"
+      },
+      "unsaved": "Neišsaugoti pakeitimai",
+      "readOnly": {
+        "permission": "Ekonominę veiklą galite peržiūrėti, bet negalite jos keisti.",
+        "catalog": "Klasifikavimo katalogai dar nepasiekiami, todėl ekonominės veiklos pakeisti negalima.",
+        "ineligible": "Kliento būsena arba teisinė forma neleidžia keisti ekonominės veiklos."
+      },
+      "work": {
+        "employer": "Darbdavys",
+        "seniority": "Darbo stažas",
+        "noSeniority": "Nenurodyta",
+        "phone": "Darbo telefonas",
+        "phoneHint": "{{digits}} skaitmenys",
+        "dependents": "Išlaikomi asmenys",
+        "dependentsHint": "Nuo {{min}} iki {{max}}"
+      },
+      "risk": {
+        "title": "Poveikis rizikos profiliui",
+        "preview": "Peržiūra, neišsaugota",
+        "saved": "Išsaugota",
+        "calculating": "Skaičiuojama rizika…",
+        "chooseBoth": "Pasirinkite profesiją ir veiklą, kad pamatytumėte jų poveikį rizikos profiliui.",
+        "notCalculated": "Rizikos profilis dar neapskaičiuotas.",
+        "activity": "Veiklos rizika",
+        "occupation": "Profesijos rizika",
+        "transactional": "Operacijų profilio rizika",
+        "overall": "Bendra rizika",
+        "overallUnavailable": "Bendros rizikos negalima apskaičiuoti, kol nepasiekiami visi veiksniai.",
+        "calculatedOn": "Apskaičiuota {{date}}",
+        "transactionalStatus": {
+          "SOURCE_UNAVAILABLE": "Operacijų profilio šaltinis nesukonfigūruotas.",
+          "MISSING": "Klientas dar neturi operacijų profilio.",
+          "UNMAPPED": "Operacijų profilio reikšmei nepriskirtas rizikos lygis.",
+          "UNKNOWN": "Nepasiekiama."
+        }
+      },
+      "congruence": {
+        "title": "Patikrinkite atitiktį",
+        "incompatible": "Profesija „{{occupation}}“ paprastai nesuderinama su veikla „{{activity}}“. Patvirtinkite derinį, jei jis teisingas, arba pakeiskite veiklą.",
+        "confirm": "Jis teisingas",
+        "change": "Keisti veiklą",
+        "blocking": "Ekonominės veiklos negalima išsaugoti, kol šis derinys nepatvirtintas.",
+        "requiresApproval": "Jūsų patvirtinimas bus išsiųstas tvirtinti.",
+        "noPermission": "Neturite teisės patvirtinti šio derinio. Pakeiskite veiklą arba kreipkitės į vadovą.",
+        "pending": "Šio derinio patvirtinimas laukia tvirtinimo.",
+        "pendingNotice": "Patvirtinimas išsiųstas tvirtinti. Jis bus pritaikytas, kai tikrintojas jį patvirtins.",
+        "acknowledged": "Nesuderinamas derinys patvirtintas kaip teisingas.",
+        "noRule": "Šiam deriniui nėra atitikties taisyklės, todėl jis nepatvirtintas kaip suderinamas.",
+        "proposed": "Derinys patvirtintas. Išsaugokite pakeitimus, kad jis būtų pritaikytas.",
+        "confirmed": "Derinys patvirtintas kaip teisingas."
+      },
+      "legacy": {
+        "title": "Ankstesnis įrašas",
+        "readOnly": "Tik skaityti",
+        "apply": "Naudoti susietas reikšmes",
+        "applied": "Susieta profesija ir veikla nukopijuotos į formą. Peržiūrėkite ir išsaugokite.",
+        "status": {
+          "ALREADY_SELECTED": "Veikla jau pasirinkta.",
+          "NO_DATA": "Ankstesnio įrašo nėra.",
+          "UNAVAILABLE": "Nepavyko perskaityti ankstesnio įrašo.",
+          "UNMAPPED": "Šios reikšmės neturi patvirtinto susiejimo su naujais katalogais. Pasirinkite profesiją ir veiklą.",
+          "AMBIGUOUS": "Šios reikšmės atitinka daugiau nei vieną katalogo įrašą. Pasirinkite profesiją ir veiklą.",
+          "MAPPED": "Šios reikšmės susietos su patvirtinta profesija ir veikla."
+        },
+        "fields": {
+          "occupation": "Profesija",
+          "industryClass": "Ekonominė veikla",
+          "employerName": "Darbdavys",
+          "workPhone": "Darbo telefonas",
+          "economicDependents": "Išlaikomi asmenys"
+        }
+      },
+      "audit": {
+        "lastChange": "Paskutinis pakeitimas: {{date}} · {{user}}",
+        "never": "Dar neišsaugota",
+        "unknownUser": "nežinomas naudotojas"
+      },
+      "save": {
+        "action": "Išsaugoti pakeitimus",
+        "saving": "Išsaugoma…",
+        "saved": "Ekonominė veikla išsaugota.",
+        "pending": "Pakeitimas išsiųstas tvirtinti. Išsaugotos reikšmės galioja, kol tikrintojas jį patvirtins.",
+        "pendingBanner": "Ekonominės veiklos pakeitimas laukia tvirtinimo."
+      },
+      "completeness": {
+        "title": "Kliento byla",
+        "unavailable": "Nepasiekiama",
+        "fields": "{{complete}} iš {{required}} privalomų laukų",
+        "valueText": "{{percentage}} % užpildyta, {{complete}} iš {{required}} privalomų laukų",
+        "scope": "Užpildytų privalomų kliento duomenų dalis. Tai nėra KYC patvirtinimas ar pinigų plovimo prevencijos leidimas."
+      },
+      "creation": {
+        "step": "EKONOMINĖ VEIKLA",
+        "intro": "Neprivaloma. Pasirinkite profesiją ir veiklą arba palikite šį žingsnį tuščią ir užpildykite vėliau kliento lange.",
+        "activityFailed": "Klientas sukurtas, bet jo ekonominė veikla neišsaugota. Peržiūrėkite ją skirtuke Ekonominė veikla.",
+        "clientPending": "Klientas išsiųstas tvirtinti. Ekonominę veiklą pridėkite, kai klientas bus patvirtintas.",
+        "reviewCongruence": "Klientas sukurtas. Patikrinkite jo profesijos ir veiklos atitiktį.",
+        "draftRestored": "Kuriant klientą įvesta ekonominė veikla neišsaugota. Peržiūrėkite ir išsaugokite.",
+        "alreadySaved": "Kuriant klientą įvesta ekonominė veikla išsaugota."
+      }
+    },
+    "risk": {
+      "standard": {
+        "HIGH": "Didelė rizika",
+        "MEDIUM": "Vidutinė rizika",
+        "LOW": "Maža rizika",
+        "UNKNOWN": "Rizika nepasiekiama"
+      },
+      "pld": {
+        "HIGH": "AML rizika: didelė",
+        "MEDIUM": "AML rizika: vidutinė",
+        "LOW": "AML rizika: maža",
+        "UNKNOWN": "AML rizika nepasiekiama"
+      },
+      "defaultHint": "Numatytasis katalogo lygis: atitikties skyrius šiam įrašui lygio nenustatė."
+    },
+    "numberStepper": {
+      "decrease": "Sumažinti: {{label}}",
+      "increase": "Padidinti: {{label}}"
     }
   },
   "languages": {
