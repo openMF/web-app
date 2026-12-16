@@ -40,6 +40,7 @@ import {
 
 /** Custom Utilities */
 import { DEFAULT_RETURN_URL, sanitizeReturnUrl } from '../utils/return-url.utils';
+import { IdleTimeoutService } from '../../home/timeout-dialog/idle-timeout.service';
 
 /**
  * Result of a silent token refresh:
@@ -65,6 +66,7 @@ export class AuthenticationService {
   private oauthService = inject(OAuthService);
   private translateService = inject(TranslateService);
   private sessionSyncService = inject(SessionSyncService);
+  private idleTimeoutService = inject(IdleTimeoutService);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
 
@@ -267,8 +269,17 @@ export class AuthenticationService {
   /** Reacts to login/logout/token-refresh events from other tabs. */
   private subscribeToCrossTabEvents(): void {
     this.sessionSyncService.onCrossTabLogin$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((sourceStorage) => {
+      const incoming = this.identityOf(this.getSavedCredentials(sourceStorage));
+      const replaced = !!this.credentials || (!!this.sessionIdentity && incoming !== this.sessionIdentity);
       this.sessionInvalidated = false;
       this.startSessionEpoch();
+      // This tab takes over the other tab's sign-in, so a login here that stopped at the second factor
+      // or a password change is abandoned.
+      delete this.credentials;
+      if (replaced) {
+        // Its idle time belongs to the sign-in it replaces. A copy of the same sign-in keeps it.
+        this.idleTimeoutService.discardSignIn();
+      }
       this.restoreSession(sourceStorage);
       if (this.router.url.startsWith('/login')) {
         const returnUrl = sanitizeReturnUrl(this.router.parseUrl(this.router.url).queryParams['returnUrl']);
@@ -278,6 +289,8 @@ export class AuthenticationService {
 
     this.sessionSyncService.onCrossTabLogout$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.startSessionEpoch();
+      // A login waiting for its one-time password or a password change ends with the session.
+      delete this.credentials;
       this.authenticationInterceptor.removeAuthorization();
       this.authenticationInterceptor.removeTwoFactorAuthorization();
       this.setCredentials(undefined, false);
@@ -297,6 +310,8 @@ export class AuthenticationService {
           // session, not a refresh.
           this.sessionInvalidated = false;
           this.startSessionEpoch();
+          delete this.credentials;
+          this.idleTimeoutService.discardSignIn();
         }
         this.restoreSession(sourceStorage);
       });
@@ -324,6 +339,16 @@ export class AuthenticationService {
         });
       }
     }
+  }
+
+  /**
+   * Identifies the current sign-in, or null when signed out. A copy of the same sign-in received
+   * from another tab keeps the id; signing in again gives a new one. A sign-in still waiting for its
+   * second factor or a password change already has its id, and keeps it once it completes.
+   */
+  get currentSignIn(): string | null {
+    // A pending sign-in replaces whatever session this tab had, so it comes first.
+    return this.identityOf(this.credentials) ?? this.sessionIdentity;
   }
 
   /**
@@ -459,6 +484,8 @@ export class AuthenticationService {
     // randomUUID() exists only in secure contexts, so plain HTTP from another host uses the fallback.
     credentials.sessionId =
       globalThis.crypto?.randomUUID?.() ?? `session-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    // A new sign-in starts a new idle period; a restored session keeps the one it had.
+    this.idleTimeoutService.startSignIn();
     this.userLoggedIn$.next(true); // ✅ notify observers
     // Ensure the rememberMe value is preserved in credentials
     credentials.rememberMe = this.rememberMe;
@@ -482,6 +509,7 @@ export class AuthenticationService {
           message: this.translateService.instant('errors.auth.passwordExpired.message')
         });
       } else {
+        this.idleTimeoutService.completeSignIn();
         this.setCredentials(credentials);
         this.alertService.alert({
           type: this.translateService.instant('errors.auth.success.type'),
@@ -567,6 +595,8 @@ export class AuthenticationService {
     sessionStorage.removeItem('oauth_callback_query');
 
     this.startSessionEpoch();
+    // A login waiting for its one-time password or a password change ends with the session.
+    delete this.credentials;
     this.authenticationInterceptor.removeAuthorization();
     this.setCredentials();
     this.resetDialog();
@@ -990,6 +1020,7 @@ export class AuthenticationService {
       });
     } else {
       this.storage.setItem(this.twoFactorAuthenticationTokenStorageKey, JSON.stringify(response));
+      this.idleTimeoutService.completeSignIn();
       this.setCredentials(this.credentials);
       this.alertService.alert({
         type: this.translateService.instant('errors.auth.success.type'),

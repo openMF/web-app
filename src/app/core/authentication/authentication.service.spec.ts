@@ -16,6 +16,7 @@ import { Subject, firstValueFrom, of } from 'rxjs';
 import { AuthenticationService } from './authentication.service';
 import { AuthenticationInterceptor } from './authentication.interceptor';
 import { SessionSyncService } from './session-sync.service';
+import { IdleTimeoutService } from '../../home/timeout-dialog/idle-timeout.service';
 import { AuthMode } from './oauth.config';
 import { AlertService } from '../alert/alert.service';
 import { TENANT_MASTER_CREDENTIALS_KEY } from 'app/system/tenant-management/models/tenant.model';
@@ -57,6 +58,7 @@ describe('AuthenticationService', () => {
     onCrossTabLogout$: Subject<Storage>;
     onCrossTabTokenRefresh$: Subject<Storage>;
   };
+  let idleTimeout: { startSignIn: jest.Mock; completeSignIn: jest.Mock; discardSignIn: jest.Mock };
   let oauth: {
     refreshToken: jest.Mock;
     getAccessToken: jest.Mock;
@@ -114,6 +116,7 @@ describe('AuthenticationService', () => {
       onCrossTabLogout$: new Subject<Storage>(),
       onCrossTabTokenRefresh$: new Subject<Storage>()
     };
+    idleTimeout = { startSignIn: jest.fn(), completeSignIn: jest.fn(), discardSignIn: jest.fn() };
     oauth = {
       refreshToken: jest.fn(),
       getAccessToken: jest.fn(),
@@ -130,6 +133,7 @@ describe('AuthenticationService', () => {
         { provide: AuthenticationInterceptor, useValue: interceptor },
         { provide: OAuthService, useValue: oauth },
         { provide: SessionSyncService, useValue: sessionSync },
+        { provide: IdleTimeoutService, useValue: idleTimeout },
         { provide: Router, useValue: router }
       ]
     });
@@ -345,6 +349,7 @@ describe('AuthenticationService', () => {
           { provide: AuthenticationInterceptor, useValue: interceptor },
           { provide: OAuthService, useValue: oauth },
           { provide: SessionSyncService, useValue: sessionSync },
+          { provide: IdleTimeoutService, useValue: idleTimeout },
           { provide: Router, useValue: router }
         ]
       });
@@ -569,6 +574,7 @@ describe('AuthenticationService', () => {
             { provide: AuthenticationInterceptor, useValue: interceptor },
             { provide: OAuthService, useValue: oauth },
             { provide: SessionSyncService, useValue: sessionSync },
+            { provide: IdleTimeoutService, useValue: idleTimeout },
             { provide: Router, useValue: router }
           ]
         });
@@ -699,6 +705,137 @@ describe('AuthenticationService', () => {
     });
   });
 
+  describe('idle period', () => {
+    function respondToLogin(response: object): void {
+      const http = TestBed.inject(HttpClient) as unknown as { post: jest.Mock };
+      http.post.mockReturnValue(of(response));
+    }
+
+    it('keeps the idle period of a restored session', () => {
+      // beforeEach restored the stored session.
+      expect(service.isAuthenticated()).toBe(true);
+      expect(idleTimeout.startSignIn).not.toHaveBeenCalled();
+      expect(idleTimeout.completeSignIn).not.toHaveBeenCalled();
+    });
+
+    it('starts a new idle period on a new sign-in, before announcing it', () => {
+      respondToLogin({ username: 'mifos', base64EncodedAuthenticationKey: 'bWlmb3M6cGFzc3dvcmQ=' });
+      const startedBeforeAnnounced: boolean[] = [];
+      service.isAuthenticated$.subscribe(() =>
+        startedBeforeAnnounced.push(idleTimeout.startSignIn.mock.calls.length > 0)
+      );
+
+      service.login({ username: 'mifos', password: 'password', remember: false }).subscribe();
+
+      expect(idleTimeout.startSignIn).toHaveBeenCalledTimes(1);
+      expect(startedBeforeAnnounced[startedBeforeAnnounced.length - 1]).toBe(true);
+    });
+
+    it('shares the sign-in with other tabs before storing its credentials', () => {
+      respondToLogin({ username: 'mifos', base64EncodedAuthenticationKey: 'bWlmb3M6cGFzc3dvcmQ=' });
+      const sharedBeforeStored: boolean[] = [];
+      sessionSync.broadcastSessionStorageChange.mockImplementation(() =>
+        sharedBeforeStored.push(idleTimeout.completeSignIn.mock.calls.length > 0)
+      );
+
+      service.login({ username: 'mifos', password: 'password', remember: false }).subscribe();
+
+      expect(idleTimeout.completeSignIn).toHaveBeenCalledTimes(1);
+      expect(sharedBeforeStored).toEqual([true]);
+    });
+
+    it('keeps the id of a sign-in waiting for its second factor once it completes', () => {
+      respondToLogin({
+        username: 'mifos',
+        base64EncodedAuthenticationKey: 'bWlmb3M6cGFzc3dvcmQ=',
+        isTwoFactorAuthenticationRequired: true
+      });
+      service.login({ username: 'mifos', password: 'password', remember: false }).subscribe();
+      const pending = service.currentSignIn;
+      expect(pending).toBeTruthy();
+
+      respondToLogin({ token: 'tfa', validTo: Date.now() + 60000 });
+      service.validateOTP('123456').subscribe();
+
+      expect(service.currentSignIn).toBe(pending);
+    });
+
+    describe('when another tab signs in while a sign-in here waits for its second factor', () => {
+      const otherTabSignIn = () =>
+        sessionStorage.setItem(
+          credentialsKey,
+          JSON.stringify({ username: 'other', base64EncodedAuthenticationKey: 'b3Ro', sessionId: 'other-tab' })
+        );
+
+      beforeEach(() => {
+        respondToLogin({
+          username: 'mifos',
+          base64EncodedAuthenticationKey: 'bWlmb3M6cGFzc3dvcmQ=',
+          isTwoFactorAuthenticationRequired: true
+        });
+        service.login({ username: 'mifos', password: 'password', remember: false }).subscribe();
+        expect(service.currentSignIn).not.toBe('other-tab');
+      });
+
+      it('reports the other tab sign-in once it is taken over', () => {
+        otherTabSignIn();
+
+        sessionSync.onCrossTabLogin$.next(sessionStorage);
+
+        expect(service.currentSignIn).toBe('other-tab');
+        expect(idleTimeout.discardSignIn).toHaveBeenCalledTimes(1);
+      });
+
+      it('reports the other tab sign-in when it arrives as a new sign-in over this session', () => {
+        otherTabSignIn();
+
+        sessionSync.onCrossTabTokenRefresh$.next(sessionStorage);
+
+        expect(service.currentSignIn).toBe('other-tab');
+        expect(idleTimeout.discardSignIn).toHaveBeenCalledTimes(1);
+      });
+
+      it('forgets the pending sign-in when another tab signs out', () => {
+        sessionSync.onCrossTabLogout$.next(sessionStorage);
+
+        expect(service.currentSignIn).toBeNull();
+      });
+    });
+
+    it('keeps the idle time when another tab only shares the same sign-in again', () => {
+      // beforeEach restored the stored session; another tab sends a copy of it.
+      sessionSync.onCrossTabLogin$.next(sessionStorage);
+
+      expect(idleTimeout.discardSignIn).not.toHaveBeenCalled();
+    });
+
+    it('forgets a sign-in waiting for its second factor on logout', () => {
+      respondToLogin({
+        username: 'mifos',
+        base64EncodedAuthenticationKey: 'bWlmb3M6cGFzc3dvcmQ=',
+        isTwoFactorAuthenticationRequired: true
+      });
+      service.login({ username: 'mifos', password: 'password', remember: false }).subscribe();
+
+      service.logout().subscribe();
+
+      expect(service.currentSignIn).toBeNull();
+    });
+
+    it('does not share a sign-in that still needs a second factor', () => {
+      respondToLogin({
+        username: 'mifos',
+        base64EncodedAuthenticationKey: 'bWlmb3M6cGFzc3dvcmQ=',
+        isTwoFactorAuthenticationRequired: true
+      });
+
+      service.login({ username: 'mifos', password: 'password', remember: false }).subscribe();
+
+      expect(idleTimeout.startSignIn).toHaveBeenCalledTimes(1);
+      expect(idleTimeout.completeSignIn).not.toHaveBeenCalled();
+    });
+  });
+
   describe('validateOTP', () => {
     it('ignores a one-time password accepted after the login it completes was ended', () => {
       const http = TestBed.inject(HttpClient) as unknown as { post: jest.Mock };
@@ -716,6 +853,16 @@ describe('AuthenticationService', () => {
       expect(interceptor.setTwoFactorAccessToken).not.toHaveBeenCalled();
       expect(sessionStorage.getItem(credentialsKey)).toBeNull();
       expect(service.isAuthenticated()).toBe(false);
+    });
+
+    it('shares the sign-in with other tabs once the second factor is accepted', () => {
+      const http = TestBed.inject(HttpClient) as unknown as { post: jest.Mock };
+      http.post.mockReturnValue(of({ token: 'tfa', validTo: Date.now() + 60000 }));
+      (service as unknown as { credentials: unknown }).credentials = { username: 'mifos', shouldRenewPassword: false };
+
+      service.validateOTP('123456').subscribe();
+
+      expect(idleTimeout.completeSignIn).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -768,6 +915,10 @@ describe('AuthenticationService', () => {
               onCrossTabLogout$: new Subject(),
               onCrossTabTokenRefresh$: new Subject()
             }
+          },
+          {
+            provide: IdleTimeoutService,
+            useValue: { startSignIn: jest.fn(), completeSignIn: jest.fn(), discardSignIn: jest.fn() }
           },
           { provide: Router, useValue: router }
         ]
