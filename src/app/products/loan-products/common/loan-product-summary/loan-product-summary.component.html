@@ -1208,15 +1208,17 @@
             [withTitle]="'47%'"
           >
           </mifosx-gl-account-display>
-          @if (loanProduct.accountingRule.id === 3 || loanProduct.accountingRule.id === 4) {
+          @if (showReceivableAccounts) {
             <div class="flex-fill layout-row-wrap responsive-column">
-              <mifosx-gl-account-display
-                class="flex-100"
-                [accountTitle]="'Interest Receivable'"
-                [glAccount]="accountingMappings.receivableInterestAccount"
-                [withTitle]="'47%'"
-              >
-              </mifosx-gl-account-display>
+              @if (loanProductService.isLoanProduct) {
+                <mifosx-gl-account-display
+                  class="flex-100"
+                  [accountTitle]="'Interest Receivable'"
+                  [glAccount]="accountingMappings.receivableInterestAccount"
+                  [withTitle]="'47%'"
+                >
+                </mifosx-gl-account-display>
+              }
               <mifosx-gl-account-display
                 class="flex-100"
                 [accountTitle]="'Fees Receivable'"
@@ -1321,6 +1323,33 @@
             class="flex-100"
             [accountTitle]="'Income from Buy down fees'"
             [glAccount]="accountingMappings.incomeFromBuyDownAccount"
+            [withTitle]="'47%'"
+          >
+          </mifosx-gl-account-display>
+        }
+        @if (accountingMappings.incomeFromGoodwillCreditInterestAccount) {
+          <mifosx-gl-account-display
+            class="flex-100"
+            [accountTitle]="'Income from Goodwill Credit Interest'"
+            [glAccount]="accountingMappings.incomeFromGoodwillCreditInterestAccount"
+            [withTitle]="'47%'"
+          >
+          </mifosx-gl-account-display>
+        }
+        @if (accountingMappings.incomeFromGoodwillCreditFeesAccount) {
+          <mifosx-gl-account-display
+            class="flex-100"
+            [accountTitle]="'Income from Goodwill Credit Fees'"
+            [glAccount]="accountingMappings.incomeFromGoodwillCreditFeesAccount"
+            [withTitle]="'47%'"
+          >
+          </mifosx-gl-account-display>
+        }
+        @if (accountingMappings.incomeFromGoodwillCreditPenaltyAccount) {
+          <mifosx-gl-account-display
+            class="flex-100"
+            [accountTitle]="'Income from Goodwill Credit Penalty'"
+            [glAccount]="accountingMappings.incomeFromGoodwillCreditPenaltyAccount"
             [withTitle]="'47%'"
           >
           </mifosx-gl-account-display>

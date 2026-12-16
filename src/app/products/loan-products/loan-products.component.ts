@@ -45,8 +45,10 @@ import { StatusLookupPipe } from '../../pipes/status-lookup.pipe';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { UntypedFormControl } from '@angular/forms';
-import { LOAN_PRODUCT_TYPE, PRODUCT_TYPES } from './models/loan-product.model';
+import { LOAN_PRODUCT_TYPE, LoanProductType, PRODUCT_TYPES } from './models/loan-product.model';
+import { Subscription } from 'rxjs';
 import { LoanProductBaseComponent } from './common/loan-product-base.component';
+import { LoanProductService } from './services/loan-product.service';
 import { environment } from '../../../environments/environment';
 
 @Component({
@@ -101,6 +103,9 @@ export class LoanProductsComponent extends LoanProductBaseComponent implements O
   ];
   dataSource: MatTableDataSource<any>;
   loanProductOptions: any = PRODUCT_TYPES;
+  /** The product type the rows on screen were loaded for; row links use it, so an id never pairs with the wrong type. */
+  rowsProductType: LoanProductType = LOAN_PRODUCT_TYPE.LOAN;
+  private productsRequest?: Subscription;
 
   @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
   @ViewChild(MatSort, { static: true }) sort: MatSort;
@@ -135,7 +140,27 @@ export class LoanProductsComponent extends LoanProductBaseComponent implements O
     this.dataSource = new MatTableDataSource(this.loanProductsData);
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
-    this.loanProductSelector.patchValue(this.loanProductOptions[0].type);
+    // Follow the product type in the URL: on entry, and when the router reuses this list for a new `?productType`.
+    // A change that came from the selector already matches, so it is not loaded twice.
+    this.route.queryParamMap.subscribe((params) => {
+      const productType = LoanProductService.fromQueryParam(params.get('productType'));
+      if (productType !== this.loanProductSelector.value) {
+        this.loanProductSelector.patchValue(productType);
+        this.fetchProducts();
+      }
+    });
+  }
+
+  /**
+   * Keeps `?productType` in step with the selector, so the view, Back and shared links return to the same list.
+   * replaceUrl: switching the type should not add a history entry per click.
+   */
+  onProductTypeChange(): void {
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { productType: this.loanProductSelector.value },
+      replaceUrl: true
+    });
     this.fetchProducts();
   }
 
@@ -208,12 +233,16 @@ export class LoanProductsComponent extends LoanProductBaseComponent implements O
     } else {
       this.loanProductService.initialize(LOAN_PRODUCT_TYPE.WORKING_CAPITAL);
     }
+    const requestedType = this.loanProductService.productType.value;
     this.loanProductsData = [];
     this.dataSource.data = this.loanProductsData;
-    this.productsService.getLoanProducts(this.loanProductService.loanProductPath).subscribe({
+    // Cancel a list request still in flight for the other type, so a late response can't replace these rows.
+    this.productsRequest?.unsubscribe();
+    this.productsRequest = this.productsService.getLoanProducts(this.loanProductService.loanProductPath).subscribe({
       next: (data: any) => {
         this.loanProductsData = data;
         this.dataSource.data = this.loanProductsData;
+        this.rowsProductType = requestedType;
       },
       error: () => {
         // Error already handled by ErrorHandlerService
