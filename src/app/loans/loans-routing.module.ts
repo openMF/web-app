@@ -52,6 +52,7 @@ import {
 
 /** Custom Resolvers */
 import { LoanDetailsResolver } from './common-resolvers/loan-details.resolver';
+import { LoanSummaryResolver } from './common-resolvers/loan-summary.resolver';
 import { LoanNotesResolver } from './common-resolvers/loan-notes.resolver';
 import { LoanDatatableResolver } from './common-resolvers/loan-datatable.resolver';
 import { LoanActionButtonResolver } from './common-resolvers/loan-action-button.resolver';
@@ -408,7 +409,8 @@ const routes: Routes = [
         path: ':loanId/transactions/:id',
         data: { title: 'Loans Account Transactions', breadcrumb: 'Transactions', routeParamBreadcrumb: false },
         resolve: {
-          loanDetailsAssociationData: LoanDetailsResolver
+          // The transaction pages only read a few loan fields, not its history.
+          loanDetailsAssociationData: LoanSummaryResolver
         },
         children: [
           {
@@ -550,6 +552,7 @@ const routes: Routes = [
   declarations: [],
   providers: [
     LoanDetailsResolver,
+    LoanSummaryResolver,
     LoanNotesResolver,
     LoanDatatableResolver,
     LoanDelinquencyTagsResolver,
