@@ -17,6 +17,7 @@ import { AccountTransfersService } from '../account-transfers.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { notBeforeDateValidator } from 'app/shared/validators/not-before-date.validator';
 
 /**
  * Edit Standing Instructions
@@ -157,7 +158,10 @@ export class EditStandingInstructionsComponent implements OnInit {
       ],
       validTill: [
         '',
-        Validators.required
+        [
+          Validators.required,
+          notBeforeDateValidator(() => this.editStandingInstructionsForm?.get('validFrom').value)
+        ]
       ],
       recurrenceType: [
         '',
@@ -167,6 +171,11 @@ export class EditStandingInstructionsComponent implements OnInit {
       recurrenceFrequency: '',
       recurrenceOnMonthDay: ''
     });
+    // The end date is checked against the start date, so check it again when the start date changes.
+    this.editStandingInstructionsForm
+      .get('validFrom')
+      .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.editStandingInstructionsForm.get('validTill').updateValueAndValidity());
   }
 
   setOptions() {

@@ -71,6 +71,23 @@ describe('EditStandingInstructionsComponent', () => {
     return component;
   }
 
+  it('should flag a validity end that is before the validity start', () => {
+    const component = createComponent(standingInstruction({ validFrom: '2026-07-01', validTill: '2026-06-01' }));
+
+    expect(component.editStandingInstructionsForm.controls.validTill.hasError('beforeStartDate')).toBe(true);
+  });
+
+  it('should check the validity end again when the validity start changes', () => {
+    const component = createComponent(standingInstruction({ validFrom: '2026-07-01', validTill: '2026-12-31' }));
+    const { validFrom, validTill } = component.editStandingInstructionsForm.controls;
+
+    validFrom.setValue(new Date(2027, 0, 15));
+    expect(validTill.hasError('beforeStartDate')).toBe(true);
+
+    validFrom.setValue(new Date(2026, 6, 1));
+    expect(validTill.hasError('beforeStartDate')).toBe(false);
+  });
+
   it('should show the saved day of the month', () => {
     const component = createComponent(standingInstruction());
 
