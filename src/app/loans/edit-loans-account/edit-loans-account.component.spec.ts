@@ -9,6 +9,7 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of } from 'rxjs';
+import { ClientsService } from 'app/clients/clients.service';
 import { LoansService } from '../loans.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
@@ -69,6 +70,7 @@ describe('EditLoansAccountComponent — Working Capital override gating', () => 
           }
         },
         { provide: LoansService, useValue: { updateLoansAccount, getWorkingCapitalLoansAccountTemplate } },
+        { provide: ClientsService, useValue: {} },
         { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' } },
         { provide: Dates, useValue: { formatDate: (value: string) => value } }
       ]
@@ -127,5 +129,75 @@ describe('EditLoansAccountComponent — Working Capital override gating', () => 
       'repaymentEvery',
       'repaymentFrequencyType'
     ].forEach((key) => expect(payload).not.toHaveProperty(key));
+  });
+});
+
+describe('EditLoansAccountComponent — collateral', () => {
+  let component: EditLoansAccountComponent;
+  let updateLoansAccount: jest.Mock;
+  let getCollateralTemplate: jest.Mock;
+
+  beforeEach(async () => {
+    updateLoansAccount = jest.fn().mockReturnValue(of({}));
+    getCollateralTemplate = jest.fn().mockReturnValue(of([{ collateralId: 9, name: 'Gold' }]));
+    await TestBed.configureTestingModule({
+      imports: [EditLoansAccountComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({ loansAccountAndTemplate: { id: 1, clientId: 3, currency: { code: 'EUR' } } }),
+            snapshot: { params: { loanId: '1' }, queryParamMap: new Map() }
+          }
+        },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        {
+          provide: LoanProductService,
+          useValue: {
+            initialize: jest.fn(),
+            isLoanProduct: true,
+            isWorkingCapital: false,
+            loanAccountPath: 'loans',
+            productType: { value: 'loan' }
+          }
+        },
+        { provide: LoansService, useValue: { updateLoansAccount } },
+        { provide: ClientsService, useValue: { getCollateralTemplate } },
+        { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' } },
+        { provide: Dates, useValue: { formatDate: (value: string) => value } }
+      ]
+    })
+      .overrideComponent(EditLoansAccountComponent, { set: { template: '', imports: [] } })
+      .compileComponents();
+
+    component = TestBed.createComponent(EditLoansAccountComponent).componentInstance;
+  });
+
+  it('loads the collateral options from the client, as the create screen does', () => {
+    component.setTemplate({ currency: { code: 'EUR' }, product: {} });
+
+    expect(getCollateralTemplate).toHaveBeenCalledWith(3);
+    expect(component.collateralOptions).toEqual([{ collateralId: 9, name: 'Gold' }]);
+  });
+
+  it('submits saved and new collateral as id, clientCollateralId and quantity', () => {
+    component.loansAccountProductTemplate = { calendarOptions: [] };
+    Object.defineProperty(component, 'loansAccount', {
+      get: () => ({
+        principalAmount: 1000,
+        disbursementData: [],
+        collateral: [
+          { id: 7, type: { collateralId: 4, name: 'Gold' }, value: 3 },
+          { type: { collateralId: 9, name: 'Land' }, value: 1 }
+        ]
+      })
+    });
+
+    component.submitLoanProduct();
+
+    expect(updateLoansAccount.mock.calls[0][2].collateral).toEqual([
+      { id: 7, clientCollateralId: 4, quantity: 3 },
+      { clientCollateralId: 9, quantity: 1 }
+    ]);
   });
 });

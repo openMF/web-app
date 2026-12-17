@@ -1058,6 +1058,70 @@ describe('LoansAccountTermsStepComponent — collateral and tranche edits', () =
     expect(component.pristine).toBe(false);
   });
 
+  const goldOption = { collateralId: 4, name: 'Gold', basePrice: 10, pctToBase: 50, quantity: 0 };
+  const savedGold = { id: 7, clientCollateralId: 4, quantity: 3, total: 30, totalCollateral: 15 };
+
+  it('shows saved collateral with its name, quantity and totals', () => {
+    component.collateralOptions = [goldOption];
+    component.setCollateralRows([savedGold]);
+
+    expect(component.collateralDataSource).toEqual([
+      { id: 7, type: { collateralId: 4, name: 'Gold', basePrice: 10, pctToBase: 50 }, value: 3 }
+    ]);
+    expect(component.totalCollateralValue).toBe(15);
+  });
+
+  it('fills in saved collateral once the client collateral options arrive', () => {
+    component.loanId = 1;
+    component.loansAccountTermsData = { collateral: [savedGold] };
+    component.setCollateralRows([savedGold]);
+    component.collateralOptions = [goldOption];
+
+    component.ngOnChanges({ collateralOptions: new SimpleChange(undefined, [goldOption], false) });
+
+    expect(component.collateralDataSource[0]).toMatchObject({ type: { name: 'Gold' }, value: 3 });
+    expect(component.totalCollateralValue).toBe(15);
+  });
+
+  it('removes a saved collateral row and its value without throwing', () => {
+    component.collateralOptions = [goldOption];
+    component.setCollateralRows([savedGold]);
+    dialogResponse = { delete: true };
+
+    component.deleteCollateral(0);
+
+    expect(component.collateralDataSource).toHaveLength(0);
+    expect(component.totalCollateralValue).toBe(0);
+    expect(component.collateralOptions).toHaveLength(1);
+    expect(component.pristine).toBe(false);
+  });
+
+  it('keeps a deleted saved row deleted and keeps an added row when the template is re-applied', () => {
+    component.loanId = 1;
+    component.collateralOptions = [goldOption];
+    component.setCollateralRows([savedGold]);
+    dialogResponse = { delete: true };
+    component.deleteCollateral(0);
+    const land = { collateralId: 9, name: 'Land', basePrice: 100, pctToBase: 80, quantity: 0 };
+    dialogResponse = { data: { value: { collateral: land, quantity: 1 } } };
+    component.addCollateral();
+
+    component.setCollateralRows([savedGold]);
+
+    expect(component.collateralDataSource).toEqual([{ type: land, value: 1 }]);
+    expect(component.totalCollateralValue).toBe(80);
+  });
+
+  it('opens the add dialog and deletes a row before the client collateral options have loaded', () => {
+    component.collateralOptions = undefined;
+    component.setCollateralRows([savedGold]);
+    dialogResponse = { delete: true };
+
+    expect(() => component.deleteCollateral(0)).not.toThrow();
+    expect(() => component.addCollateral()).not.toThrow();
+    expect(component.collateralDataSource).toHaveLength(0);
+  });
+
   it('leaves the step unchanged when adding a collateral is cancelled', () => {
     component.collateralOptions = [];
     component.addCollateral();

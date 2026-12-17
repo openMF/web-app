@@ -9,6 +9,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ViewChild, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { ClientsService } from 'app/clients/clients.service';
 import { LoansService } from '../loans.service';
 import { LoansAccountDetailsStepComponent } from '../loans-account-stepper/loans-account-details-step/loans-account-details-step.component';
 import { LoansAccountTermsStepComponent } from '../loans-account-stepper/loans-account-terms-step/loans-account-terms-step.component';
@@ -53,6 +54,7 @@ export class EditLoansAccountComponent extends LoanProductBaseComponent {
   private route = inject(ActivatedRoute);
   private dateUtils = inject(Dates);
   private loansService = inject(LoansService);
+  private clientService = inject(ClientsService);
   private settingsService = inject(SettingsService);
 
   @ViewChild(LoansAccountDetailsStepComponent, { static: true })
@@ -122,12 +124,11 @@ export class EditLoansAccountComponent extends LoanProductBaseComponent {
         breachStartTypeOptions: templateData.breachStartTypeOptions
       };
     }
-    if (this.loansAccountProductTemplate.loanProductId) {
-      this.loansService
-        .getLoansCollateralTemplateResource(this.loansAccountProductTemplate.loanProductId)
-        .subscribe((response: any) => {
-          this.collateralOptions = response.loanCollateralOptions;
-        });
+    const clientId = this.loansAccountAndTemplate?.clientId;
+    if (this.loanProductService.isLoanProduct && clientId) {
+      this.clientService.getCollateralTemplate(clientId).subscribe((response: any) => {
+        this.collateralOptions = response;
+      });
     }
   }
 
@@ -231,9 +232,9 @@ export class EditLoansAccountComponent extends LoanProductBaseComponent {
         return result;
       }),
       collateral: this.loansAccount.collateral.map((collateralEle: any) => ({
-        type: collateralEle.type,
-        value: collateralEle.value,
-        description: collateralEle.description
+        ...(collateralEle.id && { id: collateralEle.id }),
+        clientCollateralId: collateralEle.type.collateralId,
+        quantity: collateralEle.value
       })),
       disbursementData: this.loansAccount.disbursementData.map((item: any) => ({
         expectedDisbursementDate: this.dateUtils.formatDate(item.expectedDisbursementDate, dateFormat),
