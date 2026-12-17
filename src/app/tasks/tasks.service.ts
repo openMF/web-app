@@ -14,6 +14,7 @@ import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.intercept
 
 /** rxjs Imports */
 import { map, Observable, tap } from 'rxjs';
+import type { EnrollmentDashboard } from './enrollment-dashboard.models';
 import type { MakerCheckerRecord } from './checker-inbox-and-tasks-tabs/checker-inbox/checker-inbox-audit';
 import { parseExactJson } from 'app/products/saving-products/product-editor/interest-rate.model';
 import { CheckerInboxCountService } from './checker-inbox-count.service';
@@ -61,6 +62,7 @@ export interface EnrollmentCase {
   clientLifecycleStatus?: string | { code?: string; value?: string; id?: number | string };
   enrollmentStages?: EnrollmentStage[];
   kycEvidence?: KycEvidence | null;
+  enrollmentDashboard?: EnrollmentDashboard | null;
 }
 
 export interface EnrollmentStage {
@@ -232,9 +234,11 @@ export class TasksService {
     searchData: EnrollmentCasesSearchParams,
     handleErrorsLocally = true
   ): Observable<EnrollmentCasesResponse> {
+    const profileRead = searchData.clientId != null && searchData.clientId !== '';
     return this.http.get<EnrollmentCasesResponse>('/v2/onboarding/cases', {
       params: this.buildHttpParams(searchData),
-      context: this.errorContext(handleErrorsLocally)
+      context: this.errorContext(handleErrorsLocally).set(BYPASS_HTTP_CACHE, profileRead),
+      headers: profileRead ? { 'Cache-Control': 'no-cache, no-store' } : undefined
     });
   }
 

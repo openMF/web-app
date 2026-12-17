@@ -157,6 +157,75 @@ describe('audit presentation integrity', () => {
     expect(safeCommand('{"externalId":"00123","name":"x\\\" 123"}').json).toContain('00123');
     expect(safeCommand('{"name":"__audit_number_0","amount":2}').fields[0].value).toBe('"__audit_number_0"');
   });
+  describe('Copilot turns', () => {
+    const turn = JSON.stringify({
+      conversation_id: 'conv-7f3a',
+      user_id: 5,
+      prompt: 'How much does Aisha still owe?',
+      reasoning: 'Look the loan up first.\nThen the schedule.',
+      response: '[Loan 42](https://example.org) has 500 outstanding.\n\nNext instalment: 1 March.',
+      model: 'qwen/qwen3.6-27b',
+      provider: 'groq',
+      client_id: 9,
+      accessToken: 'SECRET'
+    });
+
+    /** AI-249/AI-250: a supervisor reviewing a conversation has to be able to read it. */
+    it("shows what was asked and answered on the Copilot datatable's own entries", () => {
+      const result = safeCommand(turn, 'copilot_conversation');
+
+      const value = (key: string) => result.fields.find((field) => field.key === key)?.value;
+      const text = (key: string) => result.fields.find((field) => field.key === key)?.text;
+      expect(result.fields.map((field) => field.key)).toEqual([
+        'conversation_id',
+        'user_id',
+        'prompt',
+        'reasoning',
+        'response',
+        'model',
+        'provider',
+        'client_id'
+      ]);
+      // As written: line breaks kept, and an answer opening with "[" is not taken for encoded JSON.
+      expect(text('response')).toBe('[Loan 42](https://example.org) has 500 outstanding.\n\nNext instalment: 1 March.');
+      expect(text('reasoning')).toBe('Look the loan up first.\nThen the schedule.');
+      // The value stays JSON for every field, as every reader of it expects.
+      expect(JSON.parse(value('response'))).toBe(text('response'));
+      expect(value('model')).toBe('"qwen/qwen3.6-27b"');
+      expect(text('model')).toBeUndefined();
+      expect(value('client_id')).toBe('9');
+      expect(result.json).toContain('How much does Aisha still owe?');
+    });
+
+    it('still redacts anything else on a Copilot entry', () => {
+      const result = safeCommand(turn, 'copilot_conversation');
+
+      expect(result.json).not.toContain('SECRET');
+      expect(result.fields.map((field) => field.key)).not.toContain('accessToken');
+    });
+
+    it.each([
+      undefined,
+      'CLIENT',
+      'other_datatable',
+      'COPILOT_CONVERSATION'
+    ])('keeps the same names redacted on any other entity (%s)', (entityName) => {
+      const result = safeCommand(turn, entityName);
+
+      expect(result.fields).toEqual([]);
+      expect(result.json).not.toContain('Aisha');
+      expect(result.json).not.toContain('qwen');
+    });
+
+    it('does not show a text field that arrives as something other than text', () => {
+      const result = safeCommand(
+        JSON.stringify({ prompt: { password: 'SECRET' }, response: { token: 'SECRET' } }),
+        'copilot_conversation'
+      );
+
+      expect(result.json).not.toContain('SECRET');
+    });
+  });
   it('bounds command size and nesting', () => {
     expect(safeCommand(' '.repeat(65537)).valid).toBe(false);
   });

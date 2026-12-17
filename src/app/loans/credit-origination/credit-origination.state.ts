@@ -7,21 +7,24 @@
  */
 
 import { HttpErrorResponse } from '@angular/common/http';
-import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DestroyRef, Injectable, Injector, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ClientsService } from 'app/clients/clients.service';
 import { LegalFormId } from 'app/clients/models/legal-form.enum';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Dates } from 'app/core/utils/dates';
 import { LoanProductBasicDetails } from 'app/loans/models/loan-product.model';
 import { compareDecimal } from 'app/products/investment-products/investment-json';
 import {
   AmortizationType,
+  CreditLine,
   CreditPolicyVersion,
   CustomerType,
   DownPaymentInputMode,
   FeeTreatment,
-  Readiness
+  Readiness,
+  creditPolicyPermission
 } from 'app/products/loan-products/credit-product-policy/credit-product-policy.model';
 import { CreditProductPolicyService } from 'app/products/loan-products/credit-product-policy/credit-product-policy.service';
 import { LOAN_PRODUCT_TYPE } from 'app/products/loan-products/models/loan-product.model';
@@ -33,14 +36,30 @@ import {
   AmortizationRequest,
   CostPreview,
   CustomerAccounts,
+  FinancialAnalysis,
+  FinancialAnalysisRequest,
   FinancingPreview,
   FinancingRequest,
+  OriginationReadinessAssessment,
+  OriginationReadinessRequest,
   QuotationFailure,
   availableTreatments
 } from './credit-quotation.model';
+import { reconcileCalendar } from './credit-calendar';
 import { CreditQuotationService, quotationFailure } from './credit-quotation.service';
 
 export type CreditStage = 'details' | 'conditions' | 'charges';
+const ANALYZE_QUOTATION = 'CALCULATE_CREDIT_FINANCIAL_ANALYSIS';
+const ASSESS_ORIGINATION = 'ASSESS_CREDIT_ORIGINATION_READINESS';
+
+interface SummaryEvidence {
+  policy: FinancingPreview['policy'];
+  currencyCode: string;
+  costPreviewHash: string;
+  amortizationPreviewHash: string;
+  financingPreviewHash: string;
+}
+
 type ProductMode = 'native' | 'checking' | 'credit' | 'blocked';
 type DownPaymentMode = 'POLICY_DEFAULT' | DownPaymentInputMode | 'PERCENTAGE_AND_AMOUNT';
 
@@ -87,11 +106,15 @@ export class CreditOriginationState {
   private readonly policies = inject(CreditProductPolicyService);
   private readonly quotations = inject(CreditQuotationService);
   private readonly clients = inject(ClientsService);
+  private readonly injector = inject(Injector);
   private readonly dates = inject(Dates);
   private readonly fb = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
   private readonly selections = new Subject<Selection | null>();
   private readonly calculations = new Subject<{ stage: CreditStage; delay: number } | null>();
+  private readonly analysisRequests = new Subject<FinancialAnalysisRequest | null>();
+  private readonly assessmentRequests = new Subject<OriginationReadinessRequest | null>();
+  private reviewedQuotation: AmortizationRequest | null = null;
   private readonly configuredProductIds = new Set<number>();
   private selection: Selection | null = null;
 
@@ -104,6 +127,19 @@ export class CreditOriginationState {
   readonly financing = signal<FinancingPreview | null>(null);
   readonly schedule = signal<AmortizationPreview | null>(null);
   readonly cost = signal<CostPreview | null>(null);
+  readonly analysis = signal<FinancialAnalysis | null>(null);
+  readonly assessment = signal<OriginationReadinessAssessment | null>(null);
+  readonly loadingAnalysis = signal(false);
+  readonly loadingAssessment = signal(false);
+  readonly assessmentAvailable = signal(false);
+  readonly analysisFailure = signal<QuotationFailure | null>(null);
+  readonly assessmentFailure = signal<QuotationFailure | null>(null);
+  readonly calendar = computed(() => {
+    const schedule = this.schedule();
+    const cost = this.cost();
+    return schedule && cost ? reconcileCalendar(schedule, cost) : null;
+  });
+  readonly product = computed(() => (this.context() ? this.selection?.product : null));
   readonly policy = computed(() => this.context()?.version.policy);
   readonly eligible = computed(() => {
     const context = this.context();
@@ -122,6 +158,16 @@ export class CreditOriginationState {
 
   readonly detailsGate = new FormControl(false, { nonNullable: true, validators: Validators.requiredTrue });
   readonly conditionsGate = new FormControl(false, { nonNullable: true, validators: Validators.requiredTrue });
+
+  readonly chargesGate = new FormControl(false, { nonNullable: true, validators: Validators.requiredTrue });
+  readonly calendarGate = new FormControl(false, { nonNullable: true, validators: Validators.requiredTrue });
+  // The lazy review steps stay mounted when the user goes back. Notify their OnPush templates on every review.
+  readonly chargesReviewed = toSignal(this.chargesGate.valueChanges, { initialValue: false });
+  readonly calendarReviewed = toSignal(this.calendarGate.valueChanges, { initialValue: false });
+  readonly assessmentForm = this.fb.group({
+    creditLine: this.fb.control<CreditLine | null>(null, Validators.required),
+    valuationReference: this.fb.nonNullable.control('', Validators.pattern(/^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,79}$/))
+  });
 
   readonly financingForm = this.fb.group({
     quotationAmount: this.fb.nonNullable.control('', Validators.required),
@@ -170,6 +216,66 @@ export class CreditOriginationState {
       )
       .subscribe();
 
+    this.analysisRequests
+      .pipe(
+        switchMap((request) =>
+          request
+            ? this.quotations.financialAnalysis(request).pipe(
+                tap((analysis) => {
+                  this.verifySummary(analysis);
+                  const financing = request.quotation.financing;
+                  if (analysis.clientId !== financing.clientId || analysis.loanProductId !== financing.loanProductId)
+                    throw new HttpErrorResponse({ status: 409 });
+                  this.analysis.set(analysis);
+                }),
+                catchError((error) => {
+                  this.loadingAnalysis.set(false);
+                  this.handleSummaryFailure(error, this.analysisFailure);
+                  return EMPTY;
+                }),
+                tap(() => this.loadingAnalysis.set(false))
+              )
+            : EMPTY
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe();
+
+    this.assessmentRequests
+      .pipe(
+        switchMap((request) =>
+          request
+            ? this.quotations.originationReadiness(request).pipe(
+                tap((assessment) => {
+                  this.verifySummary(assessment);
+                  if (
+                    assessment.customer?.clientId !== request.quotation.financing.clientId ||
+                    assessment.creditLine !== request.creditLine ||
+                    assessment.businessDate !== this.schedule()?.businessDate ||
+                    !assessment.assessmentHash
+                  )
+                    throw new HttpErrorResponse({ status: 409 });
+                  this.assessmentAvailable.set(true);
+                  this.assessment.set(assessment);
+                }),
+                catchError((error) => {
+                  this.loadingAssessment.set(false);
+                  if (status(error, 404) || status(error, 501)) this.assessmentAvailable.set(false);
+                  this.handleSummaryFailure(error, this.assessmentFailure);
+                  return EMPTY;
+                }),
+                tap(() => this.loadingAssessment.set(false))
+              )
+            : EMPTY
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe();
+
+    this.assessmentForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.resetAssessment();
+    });
+
     this.financingForm.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => this.queue('details', 350));
@@ -190,6 +296,7 @@ export class CreditOriginationState {
 
   select(product: LoanProductBasicDetails | null, clientId: number | null) {
     this.context.set(null);
+    this.assessmentForm.reset({}, { emitEvent: false });
     this.selection = product?.productType === LOAN_PRODUCT_TYPE.LOAN ? { product, clientId } : null;
     this.financingForm.reset({}, { emitEvent: false });
     this.termsForm.reset({}, { emitEvent: false });
@@ -214,6 +321,109 @@ export class CreditOriginationState {
       return;
     }
     this.queue(stage, 0);
+  }
+
+  reviewCharges(): boolean {
+    const reviewed = !!this.cost() && !this.calculating() && !this.failure();
+    this.chargesGate.setValue(reviewed);
+    return reviewed;
+  }
+
+  reviewCalendar(): boolean {
+    const reviewed = this.chargesGate.valid && !!this.calendar()?.length && !this.calculating() && !this.failure();
+    this.calendarGate.setValue(reviewed);
+    return reviewed;
+  }
+
+  openSummary() {
+    if (!this.analysis() && !this.loadingAnalysis() && !this.analysisFailure()) this.loadAnalysis();
+    if (!this.assessment() && !this.loadingAssessment() && !this.assessmentFailure()) this.loadAssessment();
+  }
+
+  get canAnalyze(): boolean {
+    return this.hasPermission(ANALYZE_QUOTATION);
+  }
+
+  get canAssess(): boolean {
+    return this.canAnalyze && this.hasPermission(ASSESS_ORIGINATION);
+  }
+
+  loadAnalysis() {
+    const request = this.summaryRequest();
+    if (!request || this.loadingAnalysis()) return;
+    this.analysis.set(null);
+    this.analysisFailure.set(null);
+    if (!this.canAnalyze) {
+      this.analysisFailure.set({ kind: 'permission', details: [] });
+      return;
+    }
+    this.loadingAnalysis.set(true);
+    this.analysisRequests.next(request);
+  }
+
+  loadAssessment() {
+    const request = this.summaryRequest();
+    const { creditLine, valuationReference } = this.assessmentForm.getRawValue();
+    if (!request || this.loadingAssessment()) return;
+    if (!this.canAssess) {
+      this.resetAssessment();
+      this.assessmentFailure.set({ kind: 'permission', details: [] });
+      return;
+    }
+    if (!creditLine || !this.policy()?.applicability.includes(creditLine) || this.assessmentForm.invalid) return;
+    const previousAssessmentHash = this.assessment()?.assessmentHash ?? null;
+    this.resetAssessment();
+    this.loadingAssessment.set(true);
+    this.assessmentRequests.next({
+      ...request,
+      creditLine,
+      valuationReference: valuationReference || null,
+      previousAssessmentHash
+    });
+  }
+
+  private hasPermission(permission: string): boolean {
+    return creditPolicyPermission(this.injector.get(AuthenticationService).getCredentials()?.permissions, permission);
+  }
+
+  private summaryRequest(): FinancialAnalysisRequest | null {
+    const cost = this.cost();
+    return this.calendarGate.valid && cost && this.reviewedQuotation
+      ? { quotation: this.reviewedQuotation, costPreviewHash: cost.previewHash }
+      : null;
+  }
+
+  private verifySummary(evidence: SummaryEvidence) {
+    const cost = this.cost();
+    const quote = cost?.amortization;
+    if (
+      !quote ||
+      evidence?.costPreviewHash !== cost.previewHash ||
+      evidence.amortizationPreviewHash !== quote.previewHash ||
+      evidence.financingPreviewHash !== quote.financing.previewHash ||
+      evidence.currencyCode !== quote.currencyCode ||
+      evidence.policy?.loanProductId !== quote.loanProductId ||
+      evidence.policy?.version !== quote.policy.version ||
+      evidence.policy?.policyHash !== quote.policy.policyHash
+    )
+      throw new HttpErrorResponse({ status: 409 });
+  }
+
+  private handleSummaryFailure(error: unknown, target: { set(value: QuotationFailure): void }) {
+    const failure = quotationFailure(error);
+    if (failure.kind === 'conflict') {
+      this.invalidate('details');
+      this.failure.set(failure);
+    } else {
+      target.set(failure);
+    }
+  }
+
+  private resetAssessment() {
+    this.assessmentRequests.next(null);
+    this.assessment.set(null);
+    this.assessmentFailure.set(null);
+    this.loadingAssessment.set(false);
   }
 
   get downPaymentModes(): DownPaymentMode[] {
@@ -499,6 +709,12 @@ export class CreditOriginationState {
     const policy = version.policy;
     const keepInputs = previous?.loanProductId === version.loanProductId && previous.policyHash === version.policyHash;
     this.context.set(result.context);
+    const selectedLine = this.assessmentForm.controls.creditLine.value;
+    const defaultLine = policy.applicability.length === 1 ? policy.applicability[0] : null;
+    if (!selectedLine || !policy.applicability.includes(selectedLine)) {
+      this.assessmentForm.controls.creditLine.setValue(defaultLine, { emitEvent: false });
+    }
+    if (!keepInputs) this.assessmentForm.controls.valuationReference.reset('', { emitEvent: false });
     this.businessDate.set(version.businessDate);
     if (!keepInputs || !this.termsForm.controls.annualInterestRate.value) {
       this.financingForm.patchValue(
@@ -552,6 +768,15 @@ export class CreditOriginationState {
       this.conditionsGate.setValue(false);
     }
     this.cost.set(null);
+    this.reviewedQuotation = null;
+    this.chargesGate.setValue(false);
+    this.calendarGate.setValue(false);
+    this.analysisRequests.next(null);
+    this.analysis.set(null);
+    this.analysisFailure.set(null);
+    this.loadingAnalysis.set(false);
+    this.resetAssessment();
+    this.assessmentAvailable.set(false);
   }
 
   private queue(stage: CreditStage, delay: number, invalidateFrom = stage) {
@@ -585,7 +810,9 @@ export class CreditOriginationState {
             this.verifyEvidence(schedule.financing, request);
             if (
               schedule.businessDate !== preview.businessDate ||
-              schedule.financing.businessDate !== preview.businessDate
+              schedule.financing.businessDate !== preview.businessDate ||
+              schedule.terms.amortizationType !== terms.amortizationType ||
+              (schedule.schedule && schedule.schedule.terms.amortizationType !== terms.amortizationType)
             )
               throw new HttpErrorResponse({ status: 409 });
             this.schedule.set(schedule);
@@ -598,6 +825,7 @@ export class CreditOriginationState {
                 this.verifyEvidence(cost.amortization.financing, request);
                 if (!cost.previewHash || cost.amortization.previewHash !== schedule.previewHash)
                   throw new HttpErrorResponse({ status: 409 });
+                this.reviewedQuotation = terms;
                 this.cost.set(cost);
               })
             );

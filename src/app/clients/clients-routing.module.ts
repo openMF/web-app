@@ -27,6 +27,8 @@ import { DisputeManagementComponent } from './clients-view/dispute-management/di
 import { AuditTrailComponent } from './clients-view/audit-trail/audit-trail.component';
 import { DocumentsTabComponent } from './clients-view/documents-tab/documents-tab.component';
 import { DatatableTabComponent } from './clients-view/datatable-tab/datatable-tab.component';
+import { legalFiguresGuard } from './clients-view/legal-figures/legal-figures.guard';
+import { economicActivityGuard } from './clients-view/economic-activity/economic-activity-access';
 import { AddressTabComponent } from './clients-view/address-tab/address-tab.component';
 import { PersonalDataTabComponent } from './clients-view/personal-data-tab/personal-data-tab.component';
 import { EnrollmentStatusComponent } from './clients-view/enrollment-status/enrollment-status.component';
@@ -132,6 +134,34 @@ const routes: Routes = [
                 clientIdentities: ClientIdentitiesResolver,
                 clientIdentifierTemplate: ClientIdentifierTemplateResolver,
                 clientDocuments: ClientDocumentsResolver
+              }
+            },
+            {
+              path: 'economic-activity',
+              canActivate: [economicActivityGuard],
+              canDeactivate: [unsavedChangesGuard],
+              loadComponent: () =>
+                import('./clients-view/economic-activity/client-economic-activity-tab.component').then(
+                  (feature) => feature.ClientEconomicActivityTabComponent
+                ),
+              data: {
+                title: 'labels.economicActivity.tab.title',
+                breadcrumb: 'labels.economicActivity.tab.title',
+                routeParamBreadcrumb: false
+              }
+            },
+            {
+              path: 'legal-figures',
+              canActivate: [legalFiguresGuard],
+              canDeactivate: [(component: { canLeave: () => boolean }) => component.canLeave()],
+              loadComponent: () =>
+                import('./clients-view/legal-figures/legal-figures-tab.component').then(
+                  (feature) => feature.LegalFiguresTabComponent
+                ),
+              data: {
+                title: 'labels.legalFigures.title',
+                breadcrumb: 'labels.legalFigures.title',
+                routeParamBreadcrumb: false
               }
             },
             {

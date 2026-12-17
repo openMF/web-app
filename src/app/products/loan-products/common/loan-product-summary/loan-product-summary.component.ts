@@ -234,6 +234,18 @@ export class LoanProductSummaryComponent extends LoanProductBaseComponent implem
           incomeAccountData
         ),
         incomeFromBuyDownAccount: this.glAccountLookUp(this.loanProduct.incomeFromBuyDownAccountId, incomeAccountData),
+        incomeFromGoodwillCreditInterestAccount: this.glAccountLookUp(
+          this.loanProduct.incomeFromGoodwillCreditInterestAccountId,
+          incomeAccountData
+        ),
+        incomeFromGoodwillCreditFeesAccount: this.glAccountLookUp(
+          this.loanProduct.incomeFromGoodwillCreditFeesAccountId,
+          incomeAccountData
+        ),
+        incomeFromGoodwillCreditPenaltyAccount: this.glAccountLookUp(
+          this.loanProduct.incomeFromGoodwillCreditPenaltyAccountId,
+          incomeAccountData
+        ),
 
         writeOffAccount: this.glAccountLookUp(this.loanProduct.writeOffAccountId, expenseAccountData),
         goodwillCreditAccount: this.glAccountLookUp(this.loanProduct.goodwillCreditAccountId, expenseAccountData),
@@ -697,6 +709,17 @@ export class LoanProductSummaryComponent extends LoanProductBaseComponent implem
 
   get isAccountingAccrualBased(): boolean {
     return this.accountingRule() === 3 || this.accountingRule() === 4;
+  }
+
+  /**
+   * Receivable accounts belong to the accrual rules: periodic or upfront accrual (3, 4) for a loan product, accrual
+   * with deferred revenue amortization for a working capital product. Goes through accountingRule() so it reads both
+   * the saved product's option object (View) and the plain form value (create/edit Preview).
+   */
+  get showReceivableAccounts(): boolean {
+    return this.loanProductService.isWorkingCapital
+      ? this.accountingRule() === 'ACC_DEF_REV_AM'
+      : this.isAccountingAccrualBased;
   }
 
   isAccountingEnabled(): boolean {

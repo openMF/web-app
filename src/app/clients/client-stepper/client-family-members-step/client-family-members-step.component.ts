@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, Input, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, Input, inject } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 
 /** Custom Components */
@@ -62,6 +62,11 @@ export class ClientFamilyMembersStepComponent {
   /** The add or edit family member dialog while it is open. */
   private memberDialogRef?: MatDialogRef<ClientFamilyMemberDialogComponent>;
 
+  constructor() {
+    // The dialog stays open on browser Back until the unsaved-changes guard decides; close it once the page is left.
+    inject(DestroyRef).onDestroy(() => this.memberDialogRef?.close());
+  }
+
   /**
    * Adds a family member.
    */
@@ -71,7 +76,8 @@ export class ClientFamilyMembersStepComponent {
         context: this.translateService.instant('labels.buttons.Add'),
         options: this.clientTemplate.familyMemberOptions
       },
-      width: '50rem'
+      width: '50rem',
+      closeOnNavigation: false
     });
     this.memberDialogRef = addFamilyMemberDialogRef;
     addFamilyMemberDialogRef.afterClosed().subscribe((response: any) => {
@@ -94,7 +100,8 @@ export class ClientFamilyMembersStepComponent {
         member: member,
         options: this.clientTemplate.familyMemberOptions
       },
-      width: '50rem'
+      width: '50rem',
+      closeOnNavigation: false
     });
     this.memberDialogRef = addFamilyMemberDialogRef;
     addFamilyMemberDialogRef.afterClosed().subscribe((response: any) => {

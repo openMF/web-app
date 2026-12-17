@@ -20,6 +20,13 @@ import { FinancingAmounts, FinancingPreview, availableTreatments } from './credi
 
 @Pipe({ name: 'creditMoney', pure: false })
 export class CreditMoneyPipe extends AccountMoneyPipe implements PipeTransform {
+  private readonly translation = inject(TranslateService);
+
+  override transform(value: string | null | undefined, currency?: string, digits?: number): string {
+    if (value == null || !this.accepts(value, digits)) return this.translation.instant('creditReview.unavailable');
+    return super.transform(value, currency, digits);
+  }
+
   /** Totals may have more digits than a single input. Keep the shared exact formatter. */
   protected override accepts(value: string, digits?: number): boolean {
     const match = /^-?\d+(?:\.(\d+))?$/.exec(value);
@@ -127,6 +134,10 @@ export class CreditOriginationStepComponent {
 
   blockerLabel(code: string): string {
     return translatedCode(this.translate, 'creditProductPolicy.blockers.' + code, code);
+  }
+
+  reviewCalendar() {
+    if (this.state.reviewCharges()) this.stepper.next();
   }
 
   recalculate() {

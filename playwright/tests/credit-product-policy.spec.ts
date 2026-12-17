@@ -76,9 +76,19 @@ async function session(page: Page, permissions: string[]) {
   });
 }
 
+/** A draft saved before the plugin added these members: they are absent, not null. */
+function draftWithoutQuotationFields() {
+  const policy: Record<string, any> = creditPolicy();
+  delete policy['tirConvention'];
+  delete policy['creditLineLimits'];
+  delete policy['collateral']['ltvExposureBasis'];
+  policy['fees'].forEach((fee: Record<string, unknown>) => delete fee['vatAmountMode']);
+  return policy as ReturnType<typeof creditPolicy>;
+}
+
 /** A stateful plugin: optimistic revisions, publication and history follow the plugin's contract. */
-async function plugin(page: Page, options: { policyStatus?: number } = {}) {
-  const draftPolicy = creditPolicy();
+async function plugin(page: Page, options: { policyStatus?: number; legacyDraft?: boolean } = {}) {
+  const draftPolicy = options.legacyDraft ? draftWithoutQuotationFields() : creditPolicy();
   const state = {
     configuration: configuration({ policy: draftPolicy }),
     draftPolicy,
@@ -261,7 +271,60 @@ test.describe('Unified credit configuration (WEB-1555) — mocked plugin', () =>
     expect(save.body).toContain('"expectedRevision":3');
     expect(save.body).toContain('"defaultAnnualRate":21.123456');
     expect(save.body).toContain('"maximumAmount":9999999999999.99');
+    // The PUT replaces the whole policy: editing the rate keeps every field quotations depend on.
+    expect(save.body).toContain('"tirConvention":"DATED_ACTUAL_365_FIXED"');
+    expect(save.body).toContain('"ltvExposureBasis":"TOTAL_FINANCED_PRINCIPAL"');
+    expect(save.body).toContain('"vatAmountMode":"TAX_EXCLUSIVE"');
+    expect(save.body).toContain('"creditLineLimits":[{"creditLine":"AUTO","maximumFinancedPrincipal":750000.00}');
     await expect(page.getByTestId('credit-policy-audit')).toContainText('Revision 3 → 4');
+  });
+
+  test('sets the TIR convention, credit-line cap, LTV basis and fee VAT mode that quotations need', async ({
+    page
+  }) => {
+    await session(page, [
+      READ,
+      UPDATE,
+      PUBLISH
+    ]);
+    const backend = await plugin(page, { legacyDraft: true });
+    await page.goto(policyUrl);
+    const form = editor(page);
+    await expect(form.getByTestId('credit-policy-tir-convention-hint')).toHaveText(
+      'Without an approved convention, quotations show TIR as awaiting methodology approval.'
+    );
+    await expect(form.getByText('No credit line limits. The native principal range applies.')).toBeVisible();
+    await expect(form.getByText('Without a basis, quotations cannot assess LTV.')).toBeVisible();
+    await expect(form.getByText('Required to price this fee and its VAT in quotations.')).toBeVisible();
+
+    await form.getByRole('combobox', { name: 'TIR convention' }).click();
+    await page.getByRole('option', { name: 'Dated cash flows, actual/365' }).click();
+    await form.getByRole('button', { name: 'Add Credit Line Limit' }).click();
+    const limit = form.getByTestId('credit-policy-credit-line-limit-row');
+    await limit.getByRole('combobox', { name: 'Credit line' }).click();
+    // Only classified credit lines can be capped.
+    await expect(page.getByRole('option', { name: 'C.Simple' })).toHaveAttribute('aria-disabled', 'true');
+    await page.getByRole('option', { name: 'Auto' }).click();
+    await limit.getByLabel('Maximum financed principal').fill('750000.00');
+    await form.getByRole('combobox', { name: 'Amount subject to LTV' }).click();
+    await page.getByRole('option', { name: 'Total financed principal' }).click();
+    const taxableFee = form.getByTestId('credit-policy-fee-row').first();
+    await taxableFee.getByRole('combobox', { name: 'VAT in charge amount' }).click();
+    await page.getByRole('option', { name: 'VAT is added to the charge amount' }).click();
+    await expect(form.getByTestId('credit-policy-fee-row').nth(1)).toContainText('No VAT');
+
+    await page.getByTestId('credit-policy-save').click();
+    await expect(page.getByTestId('credit-policy-notice')).toHaveText('Draft revision 4 saved.');
+    const save = backend.writes.at(-1);
+    expect(save).toMatchObject({ method: 'PUT', path: '/credit-product-policies/7' });
+    const policy = JSON.parse(save.body).policy;
+    expect(policy.tirConvention).toBe('DATED_ACTUAL_365_FIXED');
+    expect(policy.collateral.ltvExposureBasis).toBe('TOTAL_FINANCED_PRINCIPAL');
+    expect(policy.fees.map((fee: { vatAmountMode: string | null }) => fee.vatAmountMode)).toEqual([
+      'TAX_EXCLUSIVE',
+      null
+    ]);
+    expect(save.body).toContain('"creditLineLimits":[{"creditLine":"AUTO","maximumFinancedPrincipal":750000.00}]');
   });
 
   test('reports a revision conflict, keeps the edit unsent and reloads the latest revision', async ({ page }) => {

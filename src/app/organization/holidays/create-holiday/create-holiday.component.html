@@ -106,30 +106,137 @@
             <input matInput formControlName="description" />
           </mat-form-field>
 
-          <label>{{ 'labels.inputs.Select applicable offices' | translate }}</label>
+          <!-- Offices the holiday applies to -->
+          <div
+            class="office-select"
+            role="group"
+            aria-labelledby="officeSelectLabel"
+            [attr.aria-describedby]="showOfficesError ? 'officeSelectError' : null"
+          >
+            <div class="office-select-header">
+              <span id="officeSelectLabel" class="office-select-label">
+                {{ 'labels.inputs.Select applicable offices' | translate }} *
+              </span>
+              <span class="office-select-summary" aria-live="polite">
+                {{
+                  'labels.text.Selected offices of total'
+                    | translate: { selected: selectedOffices.size, total: officeNodes.length }
+                }}
+              </span>
+            </div>
 
-          <mat-tree [dataSource]="dataSource" [treeControl]="treeControl">
-            <mat-tree-node *matTreeNodeDef="let node" matTreeNodeToggle matTreeNodePadding>
-              <button mat-icon-button disabled></button>
-              <mat-checkbox
-                class="checklist-leaf-node"
-                [checked]="checklistSelection.isSelected(node)"
-                (change)="officeLeafItemSelectionToggle(node)"
-                >{{ officesDict[node.item].name }}</mat-checkbox
-              >
-            </mat-tree-node>
+            <div class="office-select-card" [class.office-select-card-invalid]="showOfficesError">
+              <div class="office-select-toolbar">
+                <mat-form-field class="office-select-search" appearance="outline" subscriptSizing="dynamic">
+                  <fa-icon matPrefix icon="search" class="office-select-search-icon"></fa-icon>
+                  <input
+                    matInput
+                    type="search"
+                    [formControl]="officeSearch"
+                    (keydown.enter)="$event.preventDefault()"
+                    [placeholder]="'labels.inputs.Search by office name or external ID' | translate"
+                    [attr.aria-label]="'labels.inputs.Search by office name or external ID' | translate"
+                  />
+                </mat-form-field>
 
-            <mat-tree-node *matTreeNodeDef="let node; when: hasChild" matTreeNodePadding>
-              <button type="button" mat-icon-button matTreeNodeToggle [attr.aria-label]="'toggle ' + node.filename">
-                <mat-icon class="mat-icon-rtl-mirror">
-                  {{ treeControl.isExpanded(node) ? 'expand_more' : 'chevron_right' }}
-                </mat-icon>
-              </button>
-              <mat-checkbox [checked]="descendantsAllSelected(node)" (change)="officeItemSelectionToggle(node)">{{
-                officesDict[node.item].name
-              }}</mat-checkbox>
-            </mat-tree-node>
-          </mat-tree>
+                <div class="office-select-actions">
+                  <button
+                    mat-button
+                    color="primary"
+                    type="button"
+                    [disabled]="!matchingOffices.length || allMatchingOfficesSelected"
+                    (click)="selectAllOffices()"
+                  >
+                    {{ 'labels.buttons.Select All' | translate }}
+                  </button>
+                  <button mat-button type="button" [disabled]="!hasSelectedMatchingOffices" (click)="clearOffices()">
+                    {{ 'labels.buttons.Clear' | translate }}
+                  </button>
+                  <span class="office-select-divider"></span>
+                  <button mat-button type="button" (click)="expandAll()">
+                    {{ 'labels.buttons.Expand All' | translate }}
+                  </button>
+                  <button mat-button type="button" (click)="collapseAll()">
+                    {{ 'labels.buttons.Collapse All' | translate }}
+                  </button>
+                </div>
+              </div>
+
+              <div class="office-select-list">
+                @for (row of officeRows; track row.node) {
+                  <div class="office-select-row" [class.office-select-row-selected]="row.selected">
+                    @for (guide of row.guides; track guide) {
+                      <span class="office-select-guide" [style.inset-inline-start.px]="32 + guide * 32"></span>
+                    }
+                    <div class="office-select-office" [style.padding-inline-start.px]="row.level * 32">
+                      @if (row.expandable) {
+                        <button
+                          mat-icon-button
+                          type="button"
+                          class="office-select-toggle"
+                          [attr.aria-expanded]="row.expanded"
+                          [attr.aria-label]="
+                            ((row.expanded ? 'labels.buttons.Collapse' : 'labels.buttons.Expand') | translate) +
+                            ' ' +
+                            row.node.name
+                          "
+                          (click)="toggleRow(row)"
+                        >
+                          <fa-icon
+                            class="mat-icon-rtl-mirror"
+                            [icon]="row.expanded ? 'chevron-down' : 'chevron-right'"
+                            size="xs"
+                          ></fa-icon>
+                        </button>
+                      } @else {
+                        <span class="office-select-toggle-spacer"></span>
+                      }
+                      <mat-checkbox
+                        class="office-select-checkbox"
+                        [checked]="row.checked"
+                        [indeterminate]="row.partlySelected"
+                        (change)="toggleOffice(row.node)"
+                      >
+                        <span class="office-select-name">
+                          <fa-icon
+                            icon="building"
+                            class="office-select-icon"
+                            [class.office-select-icon-parent]="row.node.children.length"
+                          ></fa-icon>
+                          <span [class.office-select-name-parent]="row.node.children.length">{{ row.node.name }}</span>
+                        </span>
+                      </mat-checkbox>
+                      @if (row.node.children.length) {
+                        <span class="office-select-count">{{ row.node.children.length }}</span>
+                      }
+                      @if (row.node.hierarchy === '.') {
+                        <span class="office-select-chip">{{ 'labels.inputs.Head Office' | translate }}</span>
+                      }
+                    </div>
+                  </div>
+                } @empty {
+                  <div class="office-select-empty">{{ 'labels.text.No offices match the search' | translate }}</div>
+                }
+              </div>
+
+              <div class="office-select-footer">
+                {{ 'labels.text.Selecting an office also selects its sub-offices' | translate }}
+              </div>
+            </div>
+
+            <!-- Kept on the page so the message is announced when it appears -->
+            <div
+              class="office-select-error-region"
+              [class.office-select-error-region-empty]="!showOfficesError"
+              aria-live="polite"
+            >
+              @if (showOfficesError) {
+                <mat-error id="officeSelectError" class="office-select-error">{{
+                  'labels.text.Select at least one office' | translate
+                }}</mat-error>
+              }
+            </div>
+          </div>
         </div>
       </mat-card-content>
 

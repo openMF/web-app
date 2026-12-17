@@ -9,6 +9,7 @@
 import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 import { template } from './credit-product-policy.fixtures';
+import { POLICY_FIELD_OPTIONS } from './credit-product-policy.model';
 
 type Catalog = { [key: string]: string | Catalog };
 
@@ -96,6 +97,13 @@ describe('credit product policy translations', () => {
       expectKey(`descriptions.DeferredInterestTreatment.${value}`)
     );
     fixture.options.FeeTreatment.forEach((value) => expectKey(`descriptions.FeeTreatment.${value}`));
+    // Plugin enums the template does not advertise; the client keeps its own option lists for them.
+    Object.entries(POLICY_FIELD_OPTIONS).forEach(
+      ([
+        name,
+        values
+      ]) => values.forEach((value) => expectKey(`options.${name}.${value}`))
+    );
     fixture.capabilities.forEach((capability) => expectKey(`capabilities.${capability.feature}`));
     fixture.restrictions.forEach((restriction) => expectKey(`restrictions.${restriction}`));
     [

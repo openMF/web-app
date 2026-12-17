@@ -13,6 +13,8 @@ import {
   canAdjustWorkingCapitalDiscountFee,
   canAdjustWorkingCapitalTransaction,
   canReverseLoanTransaction,
+  canUndoLoanAccountTransfer,
+  isAccountTransferTransaction,
   isReverseOnlyLoanTransaction,
   loanAllowsReversal
 } from './loan-transaction-adjust.helper';
@@ -324,6 +326,48 @@ describe('LoanTransactionAdjustHelper', () => {
       expect(adjustmentReopensLoan(null)).toBe(false);
       expect(adjustmentReopensLoan(undefined)).toBe(false);
       expect(adjustmentReopensLoan({})).toBe(false);
+    });
+  });
+
+  describe('isAccountTransferTransaction', () => {
+    it('is true for one side of an account transfer', () => {
+      expect(isAccountTransferTransaction({ transfer: { id: 9 } })).toBe(true);
+      expect(isAccountTransferTransaction({ transfer: { id: 0 } })).toBe(true);
+    });
+
+    it('is false without a transfer', () => {
+      expect(isAccountTransferTransaction({})).toBe(false);
+      expect(isAccountTransferTransaction({ transfer: null })).toBe(false);
+      expect(isAccountTransferTransaction({ transfer: {} })).toBe(false);
+      expect(isAccountTransferTransaction(null)).toBe(false);
+      expect(isAccountTransferTransaction(undefined)).toBe(false);
+    });
+  });
+
+  describe('canUndoLoanAccountTransfer', () => {
+    const repayment = { id: 2, repayment: true, code: 'loanTransactionType.repayment' };
+    const disbursement = { id: 1, disbursement: true, code: 'loanTransactionType.disbursement' };
+
+    it('allows undoing a transfer that is still in effect', () => {
+      expect(canUndoLoanAccountTransfer({ type: repayment, transfer: { id: 9, reversed: false } })).toBe(true);
+    });
+
+    it('refuses a disbursement to savings, which the backend cannot undo', () => {
+      expect(canUndoLoanAccountTransfer({ type: disbursement, transfer: { id: 9, reversed: false } })).toBe(false);
+      // Matched by code too, for payloads without the type flags.
+      expect(
+        canUndoLoanAccountTransfer({
+          type: { code: 'loanTransactionType.disbursement' },
+          transfer: { id: 9, reversed: false }
+        })
+      ).toBe(false);
+    });
+
+    it('refuses a reversed transfer or transaction, and a transaction without a transfer', () => {
+      expect(canUndoLoanAccountTransfer({ type: repayment, transfer: { id: 9, reversed: true } })).toBe(false);
+      expect(canUndoLoanAccountTransfer({ type: repayment, transfer: { id: 9 }, manuallyReversed: true })).toBe(false);
+      expect(canUndoLoanAccountTransfer({ type: repayment, transfer: null })).toBe(false);
+      expect(canUndoLoanAccountTransfer(undefined)).toBe(false);
     });
   });
 });

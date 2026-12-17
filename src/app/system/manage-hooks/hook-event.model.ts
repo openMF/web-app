@@ -6,13 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { Injectable } from '@angular/core';
-
-@Injectable({
-  providedIn: 'root'
-})
-export class OfficeItemFlatNode {
-  item: string;
-  level: number;
-  expandable: boolean;
+/** Event a hook listens to. */
+export interface HookEvent {
+  entityName: string;
+  actionName: string;
 }

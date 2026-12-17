@@ -58,6 +58,7 @@ describe('credit product policy model', () => {
       expect(body).toContain('"maximumAnnualRate":24.123456');
       expect(body).toContain('"productCode":"CSAF-AUTO"');
       expect(body).toContain('"chargeId":11');
+      expect(body).toContain('"maximumFinancedPrincipal":750000.00');
       expect(() => serializeWriteRequest(-1, creditPolicy())).toThrow();
       expect(() => serializeWriteRequest(1.5, creditPolicy())).toThrow();
     });
@@ -101,9 +102,38 @@ describe('credit product policy model', () => {
         'displayName:DisplayName',
         'applicability:ApplicabilityRequired',
         'targetCustomerTypes:CustomerTypesRequired',
-        'currencyCode:CurrencyMismatch'
+        'currencyCode:CurrencyMismatch',
+        // Without a classification the stored credit-line caps no longer apply to any line.
+        'creditLineLimits[0].creditLine:CreditLineNotClassified',
+        'creditLineLimits[1].creditLine:CreditLineNotClassified'
       ]);
       expect(issuesOf((p) => (p.currencyCode = 'USD'), null)).toEqual([]);
+    });
+
+    it('allows one positive principal cap per classified credit line in the product currency', () => {
+      expect(issuesOf((p) => (p.creditLineLimits = null))).toEqual([]);
+      expect(issuesOf((p) => (p.applicability = ['CSAF']))).toEqual([
+        'creditLineLimits[0].creditLine:CreditLineNotClassified'
+      ]);
+      expect(issuesOf((p) => (p.creditLineLimits[1].creditLine = 'AUTO'))).toEqual([
+        'creditLineLimits[1].creditLine:CreditLineDuplicate'
+      ]);
+      expect(issuesOf((p) => (p.creditLineLimits[0].creditLine = null))).toEqual([
+        'creditLineLimits[0].creditLine:Required'
+      ]);
+      expect(issuesOf((p) => (p.creditLineLimits[0].maximumFinancedPrincipal = ''))).toEqual([
+        'creditLineLimits[0].maximumFinancedPrincipal:Required'
+      ]);
+      expect(issuesOf((p) => (p.creditLineLimits[0].maximumFinancedPrincipal = '0.00'))).toEqual([
+        'creditLineLimits[0].maximumFinancedPrincipal:PositiveAmount'
+      ]);
+      expect(issuesOf((p) => (p.creditLineLimits[0].maximumFinancedPrincipal = '-1'))).toEqual([
+        'creditLineLimits[0].maximumFinancedPrincipal:Decimal'
+      ]);
+      expect(issuesOf((p) => (p.creditLineLimits[0].maximumFinancedPrincipal = '750000.001'))).toEqual([
+        'creditLineLimits[0].maximumFinancedPrincipal:CurrencyPrecision'
+      ]);
+      expect(issuesOf((p) => (p.creditLineLimits[0].maximumFinancedPrincipal = '750000.001'), null)).toEqual([]);
     });
 
     it('keeps PF and PD consistent with the default method and quotation selection', () => {
@@ -274,9 +304,17 @@ describe('credit product policy model', () => {
           p.vat.applyToFees = false;
           p.vat.applyToInterest = false;
           p.fees[0].vatApplicable = false;
+          p.fees[0].vatAmountMode = null;
         })
       ).toEqual(['vat:VatScope']);
       expect(issuesOf((p) => (p.vat.taxGroupId = null))).toEqual(['vat.taxGroupId:Required']);
+    });
+
+    it('accepts a VAT amount mode only for a taxable fee, and leaves an unset mode to the backend readiness', () => {
+      expect(issuesOf((p) => (p.fees[1].vatAmountMode = 'TAX_INCLUSIVE'))).toEqual([
+        'fees[1].vatAmountMode:FeeVatAmountMode'
+      ]);
+      expect(issuesOf((p) => (p.fees[0].vatAmountMode = null))).toEqual([]);
     });
 
     it('validates collateral, LTV and liquid guarantee rules', () => {
@@ -301,11 +339,16 @@ describe('credit product policy model', () => {
             maximumLoanToValuePercentage: null,
             liquidCollateralPercentage: '0',
             liquidCollateralBasis: null,
-            eligibleCollateralSavingsProductIds: []
+            eligibleCollateralSavingsProductIds: [],
+            ltvExposureBasis: null
           };
         })
       ).toEqual(['collateral:CollateralEmpty']);
       expect(issuesOf((p) => (p.collateral = null))).toEqual([]);
+      expect(issuesOf((p) => (p.collateral.maximumLoanToValuePercentage = null))).toEqual([
+        'collateral.ltvExposureBasis:LtvBasisWithoutLimit'
+      ]);
+      expect(issuesOf((p) => (p.collateral.ltvExposureBasis = null))).toEqual([]);
     });
 
     it('validates commission and life-insurance bonuses', () => {
@@ -331,6 +374,58 @@ describe('credit product policy model', () => {
       expect(toCreditPolicy(form)).toEqual(creditPolicy());
     });
 
+    it('saves the TIR convention, credit-line caps, LTV basis and fee VAT modes of a loaded policy unchanged', () => {
+      // The plugin's PUT replaces the whole policy, so a field the form drops is erased by the next save.
+      const response =
+        '{"revision":3,"policy":' +
+        JSON.stringify(creditPolicy()).replace(/"(\w+)":"(\d+(?:\.\d+)?)"/g, '"$1":$2') +
+        '}';
+      const loaded = parseCreditPolicyJson<{ policy: CreditProductPolicy }>(response).policy;
+      expect(loaded.tirConvention).toBe('DATED_ACTUAL_365_FIXED');
+      expect(loaded.collateral.ltvExposureBasis).toBe('TOTAL_FINANCED_PRINCIPAL');
+      expect(loaded.fees.map((fee) => fee.vatAmountMode)).toEqual([
+        'TAX_EXCLUSIVE',
+        null
+      ]);
+      expect(loaded.creditLineLimits).toEqual([
+        { creditLine: 'AUTO', maximumFinancedPrincipal: '750000.00' },
+        { creditLine: 'CSAF', maximumFinancedPrincipal: '1500000.5' }
+      ]);
+
+      const form = createCreditPolicyForm(builder);
+      patchCreditPolicyForm(form, builder, loaded, { currencyCode: 'MXN', name: 'Auto MXN' });
+      const body = serializeWriteRequest(3, toCreditPolicy(form));
+      expect(parseCreditPolicyJson<{ policy: CreditProductPolicy }>(body).policy).toEqual(loaded);
+      expect(body).toContain('"tirConvention":"DATED_ACTUAL_365_FIXED"');
+      expect(body).toContain('"ltvExposureBasis":"TOTAL_FINANCED_PRINCIPAL"');
+      expect(body).toContain('"vatAmountMode":"TAX_EXCLUSIVE"');
+      expect(body).toContain(
+        '"creditLineLimits":[{"creditLine":"AUTO","maximumFinancedPrincipal":750000.00},' +
+          '{"creditLine":"CSAF","maximumFinancedPrincipal":1500000.5}]'
+      );
+    });
+
+    it('loads a policy saved before these fields existed and writes them as explicit nulls', () => {
+      const legacy = JSON.parse(JSON.stringify(creditPolicy()));
+      delete legacy.tirConvention;
+      delete legacy.creditLineLimits;
+      delete legacy.collateral.ltvExposureBasis;
+      legacy.fees.forEach((fee: Record<string, unknown>) => delete fee['vatAmountMode']);
+      const form = createCreditPolicyForm(builder);
+      patchCreditPolicyForm(form, builder, legacy, null);
+      const policy = toCreditPolicy(form);
+      expect(policy.tirConvention).toBeNull();
+      expect(policy.creditLineLimits).toBeNull();
+      expect(policy.collateral.ltvExposureBasis).toBeNull();
+      expect(policy.fees.map((fee) => fee.vatAmountMode)).toEqual([
+        null,
+        null
+      ]);
+      const body = serializeWriteRequest(3, policy);
+      expect(body).toContain('"tirConvention":null');
+      expect(body).toContain('"creditLineLimits":null');
+    });
+
     it('starts a new policy from the native identity only, without inferring financial choices', () => {
       const form = createCreditPolicyForm(builder);
       patchCreditPolicyForm(form, builder, null, { currencyCode: 'MXN', name: 'Auto MXN' });
@@ -345,6 +440,8 @@ describe('credit product policy model', () => {
       expect(policy.vat).toBeNull();
       expect(policy.collateral).toBeNull();
       expect(policy.fees).toEqual([]);
+      expect(policy.tirConvention).toBeNull();
+      expect(policy.creditLineLimits).toBeNull();
     });
 
     it('clears only conditionally inapplicable values', () => {
@@ -353,8 +450,10 @@ describe('credit product policy model', () => {
       form.controls.gracePolicies.at(1).patchValue({ graceMode: 'NONE', deferredInterestTreatment: 'CAPITALIZE' });
       form.controls.renewal.controls.allowed.setValue(false);
       form.controls.fees.at(1).patchValue({ recurrence: 'ONE_TIME' });
+      form.controls.fees.at(0).controls.vatApplicable.setValue(false);
       form.controls.vat.controls.enabled.setValue(false);
       form.controls.collateral.patchValue({ liquidCollateralPercentage: ' 0 ' });
+      form.controls.creditLineLimits.clear();
       const policy = toCreditPolicy(form);
       expect(policy.gracePolicies[1]).toEqual({
         amortizationType: 'PD',
@@ -372,13 +471,22 @@ describe('credit product policy model', () => {
       });
       expect(policy.fees[1].annualFinancing).toBe('NOT_APPLICABLE');
       expect(policy.fees[1].defaultTreatment).toBe('PAID_SEPARATELY');
+      expect(policy.fees[0].vatAmountMode).toBeNull();
       expect(policy.vat).toBeNull();
       expect(policy.collateral).toEqual({
         maximumLoanToValuePercentage: '80',
         liquidCollateralPercentage: '0',
         liquidCollateralBasis: null,
-        eligibleCollateralSavingsProductIds: []
+        eligibleCollateralSavingsProductIds: [],
+        ltvExposureBasis: 'TOTAL_FINANCED_PRINCIPAL'
       });
+      expect(policy.creditLineLimits).toBeNull();
+      expect(policy.tirConvention).toBe('DATED_ACTUAL_365_FIXED');
+
+      form.controls.collateral.patchValue({ maximumLoanToValuePercentage: ' ', liquidCollateralPercentage: '10' });
+      expect(toCreditPolicy(form).collateral).toEqual(
+        expect.objectContaining({ maximumLoanToValuePercentage: null, ltvExposureBasis: null })
+      );
     });
 
     it('keeps exactly one grace policy per supported method and preserves existing entries', () => {
@@ -420,6 +528,11 @@ describe('credit product policy model', () => {
     expect(sectionOf('accountOverrides.downPaymentOverridable')).toBe('downPayment');
     expect(sectionOf('accountOverrides.interestRateOverridable')).toBe('amortization');
     expect(sectionOf('vat.taxGroupId')).toBe('vatCollateral');
+    expect(sectionOf('collateral.ltvExposureBasis')).toBe('vatCollateral');
+    expect(sectionOf('fees[0].vatAmountMode')).toBe('fees');
+    expect(sectionOf('creditLineLimits[1].maximumFinancedPrincipal')).toBe('general');
+    expect(sectionOf('creditLineLimits.maximumFinancedPrincipal')).toBe('general');
+    expect(sectionOf('tirConvention')).toBe('amortization');
     expect(sectionOf('expectedRevision')).toBeNull();
     expect(sectionOf(null)).toBeNull();
   });
@@ -433,6 +546,13 @@ describe('credit product policy model', () => {
       'interestRate'
     ]);
     expect(changedPolicyFields(creditPolicy(), creditPolicy())).toEqual([]);
+    const unapproved = creditPolicy();
+    unapproved.tirConvention = null;
+    unapproved.creditLineLimits = null;
+    expect(changedPolicyFields(creditPolicy(), unapproved)).toEqual([
+      'creditLineLimits',
+      'tirConvention'
+    ]);
     expect(changedPolicyFields(null, next)).toEqual([]);
   });
 

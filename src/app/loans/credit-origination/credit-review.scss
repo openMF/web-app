@@ -1,0 +1,66 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.table-scroll {
+  max-width: 100%;
+  overflow: auto;
+
+  &:focus-visible {
+    outline: 2px solid var(--brand-primary-500, currentcolor);
+    outline-offset: 2px;
+  }
+}
+
+table {
+  width: 100%;
+
+  th,
+  td {
+    padding: 8px;
+  }
+}
+
+.money {
+  text-align: end;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.grace-row {
+  background: var(--ds-blue-50);
+  color: var(--ds-text-1);
+}
+
+.mat-mdc-table .mat-mdc-table-sticky.mat-column-period {
+  background-color: var(--ds-surface, Canvas);
+}
+
+.mat-mdc-table .grace-row .mat-mdc-table-sticky.mat-column-period {
+  background-color: var(--ds-blue-50);
+}
+
+.mat-column-dueDate {
+  white-space: nowrap;
+}
+
+.notice.error {
+  border-inline-start-color: var(--ds-alert);
+}
+
+.grace-label {
+  display: block;
+  font-size: 0.875em;
+}
+
+.readiness-checks {
+  margin-block: 16px;
+}
+
+.quotation-reference {
+  overflow-wrap: anywhere;
+}

@@ -672,6 +672,10 @@ describe('CreateClientComponent - Integration Tests', () => {
       } as any);
 
       familyStep.addFamilyMember();
+      expect(familyStep.dialog.open).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ closeOnNavigation: false })
+      );
       expect(component.hasUnsavedChanges()).toBe(false);
 
       memberForm.get('firstName').setValue('Juma');
@@ -693,6 +697,10 @@ describe('CreateClientComponent - Integration Tests', () => {
       } as any);
 
       addressStep.addAddress();
+      expect(addressStep.dialog.open).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.objectContaining({ closeOnNavigation: false })
+      );
       expect(component.hasUnsavedChanges()).toBe(false);
 
       addressForm.get('street').setValue('Market Street');
@@ -701,6 +709,64 @@ describe('CreateClientComponent - Integration Tests', () => {
 
       closed.next(undefined);
       expect(component.hasUnsavedChanges()).toBe(false);
+    });
+
+    it('closes an open address dialog once the page is left', () => {
+      const close = jest.fn();
+      const addressStep = component.clientAddressStep as any;
+      jest.spyOn(addressStep, 'getAddressFormFields').mockReturnValue([]);
+      jest.spyOn(addressStep.dialog, 'open').mockReturnValue({
+        componentInstance: { form: new FormGroup({}) },
+        afterClosed: () => new Subject<any>().asObservable(),
+        close
+      } as any);
+
+      addressStep.addAddress();
+      fixture.destroy();
+
+      expect(close).toHaveBeenCalled();
+    });
+
+    it('closes an open family member dialog once the page is left', () => {
+      const close = jest.fn();
+      const familyStep = component.clientFamilyMembersStep;
+      familyStep.clientTemplate = { familyMemberOptions: {} };
+      jest.spyOn(familyStep.dialog, 'open').mockReturnValue({
+        componentInstance: { familyMemberForm: new FormGroup({}) },
+        afterClosed: () => new Subject<any>().asObservable(),
+        close
+      } as any);
+
+      familyStep.addFamilyMember();
+      fixture.destroy();
+
+      expect(close).toHaveBeenCalled();
+    });
+
+    it('asks about text that does not parse, typed while the client is still being created', () => {
+      mockClientsService.createClient.mockReturnValue(new Subject<any>().asObservable());
+      typeFirstName('Amina');
+
+      component.submit();
+      expect(component.hasUnsavedChanges()).toBe(false);
+
+      // A date field holds no value for unparseable text, so only its error shows the edit.
+      const form = component.clientGeneralStep.createClientForm;
+      form.get('firstname').setErrors({ matDatepickerParse: true });
+      form.markAsDirty();
+      expect(component.hasUnsavedChanges()).toBe(true);
+    });
+
+    it('asks about Open Savings Account ticked while the client is still being created', () => {
+      mockClientsService.createClient.mockReturnValue(new Subject<any>().asObservable());
+      typeFirstName('Amina');
+
+      component.submit();
+      expect(component.hasUnsavedChanges()).toBe(false);
+
+      // Without a savings product the payload is the same, but the choice would still be lost.
+      component.clientGeneralStep.createClientForm.get('addSavings').setValue(true);
+      expect(component.hasUnsavedChanges()).toBe(true);
     });
 
     it('only reports edits made after the client was created when the page could not open it', async () => {

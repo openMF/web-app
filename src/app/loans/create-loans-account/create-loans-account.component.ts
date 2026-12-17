@@ -32,7 +32,7 @@ import { LoansAccountDetailsStepComponent } from '../loans-account-stepper/loans
 import { LoansAccountTermsStepComponent } from '../loans-account-stepper/loans-account-terms-step/loans-account-terms-step.component';
 import { LoansAccountChargesStepComponent } from '../loans-account-stepper/loans-account-charges-step/loans-account-charges-step.component';
 import { LoansAccountDatatableStepComponent } from '../loans-account-stepper/loans-account-datatable-step/loans-account-datatable-step.component';
-import { MatStepper, MatStepperIcon, MatStep, MatStepLabel } from '@angular/material/stepper';
+import { MatStepper, MatStepperIcon, MatStep, MatStepContent, MatStepLabel } from '@angular/material/stepper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { LoansAccountScheduleStepComponent } from '../loans-account-stepper/loans-account-schedule-step/loans-account-schedule-step.component';
 import { LoansAccountPreviewStepComponent } from '../loans-account-stepper/loans-account-preview-step/loans-account-preview-step.component';
@@ -43,7 +43,9 @@ import { Dates } from 'app/core/utils/dates';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { CreditOriginationState } from '../credit-origination/credit-origination.state';
 import { CreditOriginationStepComponent } from '../credit-origination/credit-origination-step.component';
-import { HasUnsavedChanges, warnBeforeUnload } from 'app/shared/unsaved-changes/unsaved-changes.guard';
+import { CreditPaymentCalendarComponent } from '../credit-origination/credit-payment-calendar.component';
+import { CreditQuotationSummaryComponent } from '../credit-origination/credit-quotation-summary.component';
+import { HasUnsavedChanges, invalidFields, warnBeforeUnload } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 
 /**
  * Create loans account
@@ -60,13 +62,16 @@ import { HasUnsavedChanges, warnBeforeUnload } from 'app/shared/unsaved-changes/
     FaIconComponent,
     MatStep,
     MatStepLabel,
+    MatStepContent,
     LoansAccountDetailsStepComponent,
     LoansAccountTermsStepComponent,
     LoansAccountChargesStepComponent,
     LoansAccountScheduleStepComponent,
     LoansAccountDatatableStepComponent,
     LoansAccountPreviewStepComponent,
-    CreditOriginationStepComponent
+    CreditOriginationStepComponent,
+    CreditPaymentCalendarComponent,
+    CreditQuotationSummaryComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -113,6 +118,10 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
   productType: string | null = null;
   /** True while the create request is in flight. */
   isSubmitting = false;
+  /** What is being sent for the loan account. */
+  private submittedLoanState?: string;
+  /** What was sent for the loan account once it has been created. */
+  private createdLoanState?: string;
   /** Idempotency key reused if the same submission is retried. */
   submitIdempotencyKey?: string;
 
@@ -167,6 +176,7 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
     if (this.credit.mode() !== 'credit') return;
     if (index === 1 && !this.credit.schedule()) this.credit.recalculate('conditions');
     if (index === 2 && !this.credit.cost()) this.credit.recalculate('charges');
+    if (index === 4) this.credit.openSummary();
   }
 
   private returnToDetails() {
@@ -291,17 +301,43 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
    * Values the page fills in itself (product defaults, the business date) do not count.
    */
   hasUnsavedChanges(): boolean {
+    // An edit charge dialog applies its value only when confirmed, so an open draft is not in the state yet.
+    const chargeDraft = !!this.loansAccountChargesStep?.hasChargeDraft();
+    // While submitting, or once created, only edits made after submitting are unsaved.
+    const sentState = this.createdLoanState ?? (this.isSubmitting ? this.submittedLoanState : undefined);
+    if (sentState !== undefined) {
+      return chargeDraft || this.loanState() !== sentState;
+    }
     if (this.isSubmitting) {
-      // The application is on its way to the server, or already created.
       return false;
     }
     return !!(
+      chargeDraft ||
       this.loansAccountDetailsForm?.dirty ||
+      (this.credit.mode() !== 'native' &&
+        (this.credit.financingForm.dirty ||
+          this.credit.termsForm.dirty ||
+          this.credit.fees.dirty ||
+          this.credit.assessmentForm.dirty)) ||
       this.loansAccountTermsForm?.dirty ||
       this.loansAccountTermsStep?.pristine === false ||
       this.loansAccountChargesStep?.pristine === false ||
       this.loanDatatables?.some((datatable) => datatable.datatableForm?.dirty)
     );
+  }
+
+  /** Everything the page sends for the loan account, to compare before and after creating it. */
+  private loanState(): string {
+    return JSON.stringify({
+      loansAccount: this.loansAccount,
+      datatables: this.loanDatatables?.map((datatable) => datatable.payload) ?? [],
+      // Text that does not parse, such as in a date field, only shows as an invalid field.
+      invalidFields: [
+        invalidFields(this.loansAccountDetailsForm),
+        invalidFields(this.loansAccountTermsForm),
+        ...(this.loanDatatables?.map((datatable) => invalidFields(datatable.datatableForm)) ?? [])
+      ]
+    });
   }
 
   submit(): void {
@@ -331,6 +367,7 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
     }
     this.isSubmitting = true;
     this.cdr.markForCheck();
+    this.submittedLoanState = this.loanState();
     return true;
   }
 
@@ -367,6 +404,7 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
       .subscribe({
         next: (response: any) => {
           this.submitIdempotencyKey = undefined;
+          this.createdLoanState = this.submittedLoanState;
           if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
             return;
           }
@@ -445,6 +483,7 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
       .subscribe({
         next: (response: any) => {
           this.submitIdempotencyKey = undefined;
+          this.createdLoanState = this.submittedLoanState;
           if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
             return;
           }

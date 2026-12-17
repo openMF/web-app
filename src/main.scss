@@ -1040,7 +1040,8 @@ mat-card {
   }
 }
 
-.customer-address-drawer {
+.customer-address-drawer,
+.legal-figure-drawer {
   --mat-dialog-container-shape: 0;
   --mdc-dialog-container-shape: 0;
 }
@@ -1048,4 +1049,49 @@ mat-card {
 .address-municipality-options .mat-mdc-option .mdc-list-item__primary-text {
   flex: 1;
   min-inline-size: 0;
+}
+
+.industry-class-picker-panel {
+  --mat-dialog-container-max-width: 100vw;
+  --mat-dialog-container-small-max-width: 100vw;
+
+  // The CDK wrapper is absolutely positioned and grows with single-line names; keep rows to the viewport width.
+  .results-viewport .cdk-virtual-scroll-content-wrapper {
+    width: 100%;
+  }
+}
+
+.industry-class-picker-fullscreen {
+  --mat-dialog-container-shape: 0;
+  --mdc-dialog-container-shape: 0;
+}
+
+.industry-class-picker-backdrop {
+  backdrop-filter: blur(4px);
+}
+
+.occupation-autocomplete-panel .mat-mdc-option .mdc-list-item__primary-text {
+  display: flex;
+  flex: 1;
+  gap: 16px;
+  align-items: baseline;
+  justify-content: space-between;
+  min-inline-size: 0;
+}
+
+.occupation-autocomplete-panel .option-name {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.occupation-autocomplete-panel .option-code {
+  flex: 0 0 auto;
+  color: var(--mat-sys-on-surface-variant, var(--ds-text-2));
+  font-family: monospace;
+}
+
+.occupation-autocomplete-panel mark {
+  border-radius: 2px;
+  background: var(--ds-blue-100);
+  color: var(--ds-text-1);
 }

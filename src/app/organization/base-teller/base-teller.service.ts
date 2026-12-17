@@ -63,6 +63,9 @@ export interface DepositClient {
 }
 
 export interface DepositSavingsAccount {
+  depositEligible?: boolean;
+  depositRestrictions?: string[];
+  positionBalance?: string | number | null;
   id?: FineractId;
   accountId?: FineractId;
   savingsId?: FineractId;

@@ -47,6 +47,8 @@ export type FeeCategory =
   | 'PROPERTY_INSURANCE'
   | 'OTHER';
 export type FeeTreatment = 'FINANCED' | 'DEDUCTED_FROM_DISBURSEMENT' | 'PAID_SEPARATELY';
+/** Whether the native charge amount of a taxable fee already includes VAT. */
+export type VatAmountMode = 'TAX_INCLUSIVE' | 'TAX_EXCLUSIVE';
 export type FeeRecurrence = 'ONE_TIME' | 'ANNUAL';
 export type AnnualFeeFinancing =
   | 'NOT_APPLICABLE'
@@ -55,6 +57,15 @@ export type AnnualFeeFinancing =
   | 'FINANCE_FIRST_YEAR_ONLY'
   | 'EXCLUDE_FUTURE_YEARS';
 export type LiquidCollateralBasis = 'BASE_AMOUNT_TO_FINANCE' | 'TOTAL_FINANCED_PRINCIPAL';
+/** The quotation amount compared with the appraised value for the LTV cap. */
+export type LtvExposureBasis =
+  | 'QUOTATION_AMOUNT'
+  | 'BASE_AMOUNT_TO_FINANCE'
+  | 'TOTAL_FINANCED_PRINCIPAL'
+  | 'GROSS_DISBURSEMENT'
+  | 'NET_CUSTOMER_PROCEEDS';
+/** Approved TIR methodology; quotations calculate TIR only when the effective published policy selects one. */
+export type TirConvention = 'DATED_ACTUAL_365_FIXED';
 export type BonusType = 'COMMISSION_DISCOUNT' | 'LIFE_INSURANCE_BONUS';
 export type PolicyStatus = 'UNCONFIGURED' | 'DRAFT';
 export type BlockerType = 'CONFIGURATION' | 'EXECUTION';
@@ -76,7 +87,29 @@ export type OptionName =
   | 'FeeRecurrence'
   | 'AnnualFeeFinancing'
   | 'LiquidCollateralBasis'
-  | 'BonusType';
+  | 'BonusType'
+  | 'VatAmountMode'
+  | 'LtvExposureBasis'
+  | 'TirConvention';
+
+/**
+ * Option lists the plugin template does not advertise yet. They mirror the plugin enums; a list the template does
+ * provide takes precedence.
+ */
+export const POLICY_FIELD_OPTIONS: Readonly<Partial<Record<OptionName, readonly string[]>>> = {
+  VatAmountMode: [
+    'TAX_INCLUSIVE',
+    'TAX_EXCLUSIVE'
+  ],
+  LtvExposureBasis: [
+    'QUOTATION_AMOUNT',
+    'BASE_AMOUNT_TO_FINANCE',
+    'TOTAL_FINANCED_PRINCIPAL',
+    'GROSS_DISBURSEMENT',
+    'NET_CUSTOMER_PROCEEDS'
+  ],
+  TirConvention: ['DATED_ACTUAL_365_FIXED']
+};
 
 /** Decimals stay exact decimal text in the client; rates and percentages are annual nominal percentages. */
 export interface InterestRatePolicy {
@@ -125,6 +158,8 @@ export interface FeePolicy {
   allowedTreatments: FeeTreatment[];
   annualFinancing: AnnualFeeFinancing;
   vatApplicable: boolean;
+  /** Only for taxable fees. Without it, quotations cannot price the fee or its VAT. */
+  vatAmountMode: VatAmountMode | null;
 }
 /** References a native tax group; its components carry the VAT rate. */
 export interface VatPolicy {
@@ -137,6 +172,13 @@ export interface CollateralPolicy {
   liquidCollateralPercentage: string;
   liquidCollateralBasis: LiquidCollateralBasis | null;
   eligibleCollateralSavingsProductIds: number[] | null;
+  /** Only with a maximum LTV. Without it, quotations cannot assess LTV. */
+  ltvExposureBasis: LtvExposureBasis | null;
+}
+/** A cap on the total financed principal of quotations in one classified credit line, in the product currency. */
+export interface CreditLineLimit {
+  creditLine: CreditLine;
+  maximumFinancedPrincipal: string;
 }
 export interface BonusPolicy {
   code: string;
@@ -169,6 +211,9 @@ export interface CreditProductPolicy {
   collateral: CollateralPolicy | null;
   bonuses: BonusPolicy[];
   accountOverrides: AccountOverrides;
+  tirConvention: TirConvention | null;
+  /** Null when no credit line is capped. */
+  creditLineLimits: CreditLineLimit[] | null;
 }
 export interface NativeOverrides {
   amortization: boolean | null;
@@ -379,6 +424,7 @@ export const CREDIT_POLICY_DECIMAL_FIELDS: readonly string[] = [
   'maximumShareOfQuotationPercentage',
   'maximumLoanToValuePercentage',
   'liquidCollateralPercentage',
+  'maximumFinancedPrincipal',
   'defaultPrincipal',
   'minimumPrincipal',
   'maximumPrincipal',
@@ -425,6 +471,7 @@ const SECTION_BY_FIELD: Record<string, PolicySection> = {
   applicability: 'general',
   targetCustomerTypes: 'general',
   currencyCode: 'general',
+  creditLineLimits: 'general',
   loanProductId: 'general',
   nativeContext: 'general',
   policy: 'general',
@@ -432,6 +479,7 @@ const SECTION_BY_FIELD: Record<string, PolicySection> = {
   defaultAmortizationType: 'amortization',
   interestRate: 'amortization',
   term: 'amortization',
+  tirConvention: 'amortization',
   'accountOverrides.amortizationTypeSelectable': 'amortization',
   'accountOverrides.interestRateOverridable': 'amortization',
   'accountOverrides.numberOfRepaymentsOverridable': 'amortization',
@@ -553,6 +601,22 @@ export function policyIssues(p: CreditProductPolicy, native: NativeIdentity | nu
   if (!p.applicability?.length) fail('applicability', 'ApplicabilityRequired');
   if (!p.targetCustomerTypes?.length) fail('targetCustomerTypes', 'CustomerTypesRequired');
   if (native && p.currencyCode !== native.currencyCode) fail('currencyCode', 'CurrencyMismatch');
+
+  // Credit-line caps: at most one positive principal cap per classified credit line, in the product currency.
+  const limits = p.creditLineLimits || [];
+  limits.forEach((limit, i) => {
+    const field = `creditLineLimits[${i}]`;
+    if (!limit.creditLine) fail(field + '.creditLine', 'Required');
+    else if (!p.applicability?.includes(limit.creditLine)) fail(field + '.creditLine', 'CreditLineNotClassified');
+    else if (limits.findIndex((other) => other.creditLine === limit.creditLine) !== i)
+      fail(field + '.creditLine', 'CreditLineDuplicate');
+    const amount = field + '.maximumFinancedPrincipal';
+    if (requiredDecimal(limit.maximumFinancedPrincipal, amount)) {
+      if (!positive(limit.maximumFinancedPrincipal)) fail(amount, 'PositiveAmount');
+      else if (native && !validMoney(limit.maximumFinancedPrincipal, native.currencyDigits))
+        fail(amount, 'CurrencyPrecision');
+    }
+  });
 
   // Amortization: PF and PD may both be offered, but each quotation selects exactly one.
   const types = p.supportedAmortizationTypes || [];
@@ -718,6 +782,7 @@ export function policyIssues(p: CreditProductPolicy, native: NativeIdentity | nu
       (f.defaultTreatment === 'FINANCED' || !f.allowedTreatments?.includes('FINANCED'))
     )
       fail(field + '.allowedTreatments', 'FeeCustomerFirstYear');
+    if (!f.vatApplicable && f.vatAmountMode) fail(field + '.vatAmountMode', 'FeeVatAmountMode');
     if (f.vatApplicable && !p.vat?.applyToFees) fail(field + '.vatApplicable', 'FeeVat');
   });
 
@@ -735,6 +800,8 @@ export function policyIssues(p: CreditProductPolicy, native: NativeIdentity | nu
       (!positive(c.maximumLoanToValuePercentage) || compareMoney(c.maximumLoanToValuePercentage, '100') > 0)
     )
       fail('collateral.maximumLoanToValuePercentage', 'PercentageRange');
+    if (!c.maximumLoanToValuePercentage && c.ltvExposureBasis)
+      fail('collateral.ltvExposureBasis', 'LtvBasisWithoutLimit');
     if (requiredDecimal(c.liquidCollateralPercentage, 'collateral.liquidCollateralPercentage')) {
       if (compareMoney(c.liquidCollateralPercentage, '100') > 0)
         fail('collateral.liquidCollateralPercentage', 'PercentageRange');
@@ -785,7 +852,14 @@ export function feeGroup(builder: FormBuilder, value?: FeePolicy) {
     defaultTreatment: builder.control<FeeTreatment | null>(value?.defaultTreatment ?? null),
     allowedTreatments: builder.nonNullable.control<FeeTreatment[]>(value?.allowedTreatments ?? []),
     annualFinancing: builder.control<AnnualFeeFinancing | null>(value?.annualFinancing ?? null),
-    vatApplicable: builder.nonNullable.control(value?.vatApplicable ?? false)
+    vatApplicable: builder.nonNullable.control(value?.vatApplicable ?? false),
+    vatAmountMode: builder.control<VatAmountMode | null>(value?.vatAmountMode ?? null)
+  });
+}
+export function creditLineLimitGroup(builder: FormBuilder, value?: CreditLineLimit) {
+  return builder.group({
+    creditLine: builder.control<CreditLine | null>(value?.creditLine ?? null),
+    maximumFinancedPrincipal: builder.nonNullable.control(value?.maximumFinancedPrincipal ?? '')
   });
 }
 export function bonusGroup(builder: FormBuilder, value?: BonusPolicy) {
@@ -799,6 +873,7 @@ export function bonusGroup(builder: FormBuilder, value?: BonusPolicy) {
 export type GraceForm = ReturnType<typeof graceGroup>;
 export type FeeForm = ReturnType<typeof feeGroup>;
 export type BonusForm = ReturnType<typeof bonusGroup>;
+export type CreditLineLimitForm = ReturnType<typeof creditLineLimitGroup>;
 
 export function createCreditPolicyForm(builder: FormBuilder) {
   const text = () => builder.nonNullable.control('');
@@ -809,6 +884,7 @@ export function createCreditPolicyForm(builder: FormBuilder) {
     applicability: builder.nonNullable.control<CreditLine[]>([]),
     targetCustomerTypes: builder.nonNullable.control<CustomerType[]>([]),
     currencyCode: text(),
+    creditLineLimits: builder.array<CreditLineLimitForm>([]),
     supportedAmortizationTypes: builder.nonNullable.control<AmortizationType[]>([]),
     defaultAmortizationType: builder.control<AmortizationType | null>(null),
     interestRate: builder.group({
@@ -825,6 +901,7 @@ export function createCreditPolicyForm(builder: FormBuilder) {
       repaymentEvery: builder.control<number | null>(null),
       repaymentFrequency: builder.control<RepaymentFrequency | null>(null)
     }),
+    tirConvention: builder.control<TirConvention | null>(null),
     gracePolicies: builder.array<GraceForm>([]),
     downPayment: builder.group({
       required: flag(),
@@ -850,6 +927,7 @@ export function createCreditPolicyForm(builder: FormBuilder) {
     collateral: builder.group({
       enabled: flag(),
       maximumLoanToValuePercentage: text(),
+      ltvExposureBasis: builder.control<LtvExposureBasis | null>(null),
       liquidCollateralPercentage: text(),
       liquidCollateralBasis: builder.control<LiquidCollateralBasis | null>(null),
       eligibleCollateralSavingsProductIds: builder.nonNullable.control<number[]>([])
@@ -887,6 +965,7 @@ export function patchCreditPolicyForm(
   native: { currencyCode: string; name: string } | null
 ): void {
   const text = (value: string | null | undefined) => value ?? '';
+  form.controls.creditLineLimits.clear({ emitEvent: false });
   form.controls.gracePolicies.clear({ emitEvent: false });
   form.controls.fees.clear({ emitEvent: false });
   form.controls.bonuses.clear({ emitEvent: false });
@@ -898,6 +977,9 @@ export function patchCreditPolicyForm(
       { emitEvent: false }
     );
   } else {
+    (policy.creditLineLimits || []).forEach((limit) =>
+      form.controls.creditLineLimits.push(creditLineLimitGroup(builder, limit), { emitEvent: false })
+    );
     policy.gracePolicies.forEach((g) =>
       form.controls.gracePolicies.push(graceGroup(builder, g.amortizationType, g), { emitEvent: false })
     );
@@ -917,6 +999,8 @@ export function patchCreditPolicyForm(
         defaultAmortizationType: policy.defaultAmortizationType,
         interestRate: { ...policy.interestRate },
         term: { ...policy.term },
+        // A policy saved before these fields existed has no member at all; patching undefined would keep it.
+        tirConvention: policy.tirConvention ?? null,
         downPayment: {
           ...d,
           defaultPercentage: text(d.defaultPercentage),
@@ -934,6 +1018,7 @@ export function patchCreditPolicyForm(
           ? {
               enabled: true,
               maximumLoanToValuePercentage: text(c.maximumLoanToValuePercentage),
+              ltvExposureBasis: c.ltvExposureBasis ?? null,
               liquidCollateralPercentage: c.liquidCollateralPercentage,
               liquidCollateralBasis: c.liquidCollateralBasis,
               eligibleCollateralSavingsProductIds: [...(c.eligibleCollateralSavingsProductIds || [])]
@@ -954,10 +1039,14 @@ export function interestPaymentGrace(mode: GraceMode | null, principalGracePerio
   return mode === 'ZERO_PAYMENT' ? (principalGracePeriods ?? 0) : 0;
 }
 
+/** Every member of T, whatever its value type: a policy field the mapping omits is a compile error. */
+type Complete<T> = Record<keyof T, unknown>;
+
 /**
- * Converts the form into the backend policy. Only conditionally inapplicable values are cleared (disabled sections,
- * grace without deferral, one-time fees, renewal and liquid collateral that are switched off); no financial choice
- * is inferred.
+ * Converts the form into the backend policy. The plugin's PUT replaces the whole policy, so every policy field must be
+ * mapped here or a save erases it. Only conditionally inapplicable values are cleared (disabled sections, grace
+ * without deferral, one-time fees, the VAT amount mode of untaxed fees, an LTV basis without an LTV cap, renewal and
+ * liquid collateral that are switched off); no financial choice is inferred.
  */
 export function toCreditPolicy(form: CreditPolicyForm | AbstractControl): CreditProductPolicy {
   const v = (form as CreditPolicyForm).getRawValue();
@@ -965,7 +1054,8 @@ export function toCreditPolicy(form: CreditPolicyForm | AbstractControl): Credit
   const optional = (value: string) => trimmed(value) || null;
   const liquid = trimmed(v.collateral.liquidCollateralPercentage);
   const liquidRules = !validDecimal(liquid) || compareMoney(liquid, '0') > 0;
-  return {
+  const maximumLtv = optional(v.collateral.maximumLoanToValuePercentage);
+  const policy = {
     productCode: trimmed(v.productCode),
     displayName: v.displayName ?? '',
     applicability: v.applicability,
@@ -979,8 +1069,8 @@ export function toCreditPolicy(form: CreditPolicyForm | AbstractControl): Credit
       maximumAnnualRate: trimmed(v.interestRate.maximumAnnualRate),
       interestMethod: v.interestRate.interestMethod,
       dayCountConvention: v.interestRate.dayCountConvention
-    },
-    term: { ...v.term },
+    } satisfies Complete<InterestRatePolicy>,
+    term: { ...v.term } satisfies Complete<TermPolicy>,
     gracePolicies: v.gracePolicies.map((g) => {
       const none = g.graceMode === 'NONE';
       return {
@@ -990,7 +1080,7 @@ export function toCreditPolicy(form: CreditPolicyForm | AbstractControl): Credit
         interestPaymentGracePeriods: interestPaymentGrace(g.graceMode, g.principalGracePeriods),
         maximumPrincipalGracePeriods: none ? 0 : g.maximumPrincipalGracePeriods,
         deferredInterestTreatment: g.graceMode === 'ZERO_PAYMENT' ? g.deferredInterestTreatment : 'NOT_APPLICABLE'
-      };
+      } satisfies Complete<GracePolicy>;
     }),
     downPayment: {
       required: v.downPayment.required,
@@ -1000,43 +1090,71 @@ export function toCreditPolicy(form: CreditPolicyForm | AbstractControl): Credit
       minimumAmount: optional(v.downPayment.minimumAmount),
       maximumAmount: optional(v.downPayment.maximumAmount),
       inputModes: v.downPayment.inputModes
-    },
-    renewal: v.renewal.allowed
+    } satisfies Complete<DownPaymentPolicy>,
+    renewal: (v.renewal.allowed
       ? {
           allowed: true,
           eligibleLoanProductIds: v.renewal.eligibleLoanProductIds,
           maximumShareOfQuotationPercentage: optional(v.renewal.maximumShareOfQuotationPercentage)
         }
-      : { allowed: false, eligibleLoanProductIds: [], maximumShareOfQuotationPercentage: null },
-    fees: v.fees.map((f) => ({
-      code: trimmed(f.code),
-      category: f.category,
-      chargeId: f.chargeId,
-      recurrence: f.recurrence,
-      defaultTreatment: f.defaultTreatment,
-      allowedTreatments: f.allowedTreatments,
-      annualFinancing: f.recurrence === 'ONE_TIME' ? 'NOT_APPLICABLE' : f.annualFinancing,
-      vatApplicable: f.vatApplicable
-    })),
+      : {
+          allowed: false,
+          eligibleLoanProductIds: [],
+          maximumShareOfQuotationPercentage: null
+        }) satisfies Complete<RenewalPolicy>,
+    fees: v.fees.map(
+      (f) =>
+        ({
+          code: trimmed(f.code),
+          category: f.category,
+          chargeId: f.chargeId,
+          recurrence: f.recurrence,
+          defaultTreatment: f.defaultTreatment,
+          allowedTreatments: f.allowedTreatments,
+          annualFinancing: f.recurrence === 'ONE_TIME' ? 'NOT_APPLICABLE' : f.annualFinancing,
+          vatApplicable: f.vatApplicable,
+          vatAmountMode: f.vatApplicable ? f.vatAmountMode : null
+        }) satisfies Complete<FeePolicy>
+    ),
     vat: v.vat.enabled
-      ? { taxGroupId: v.vat.taxGroupId, applyToInterest: v.vat.applyToInterest, applyToFees: v.vat.applyToFees }
+      ? ({
+          taxGroupId: v.vat.taxGroupId,
+          applyToInterest: v.vat.applyToInterest,
+          applyToFees: v.vat.applyToFees
+        } satisfies Complete<VatPolicy>)
       : null,
     collateral: v.collateral.enabled
-      ? {
-          maximumLoanToValuePercentage: optional(v.collateral.maximumLoanToValuePercentage),
+      ? ({
+          maximumLoanToValuePercentage: maximumLtv,
           liquidCollateralPercentage: liquid,
           liquidCollateralBasis: liquidRules ? v.collateral.liquidCollateralBasis : null,
-          eligibleCollateralSavingsProductIds: liquidRules ? v.collateral.eligibleCollateralSavingsProductIds : []
-        }
+          eligibleCollateralSavingsProductIds: liquidRules ? v.collateral.eligibleCollateralSavingsProductIds : [],
+          ltvExposureBasis: maximumLtv ? v.collateral.ltvExposureBasis : null
+        } satisfies Complete<CollateralPolicy>)
       : null,
-    bonuses: v.bonuses.map((b) => ({
-      code: trimmed(b.code),
-      type: b.type,
-      maximumPercentage: trimmed(b.maximumPercentage),
-      requiresAuthorization: b.requiresAuthorization
-    })),
-    accountOverrides: { ...v.accountOverrides }
-  } as CreditProductPolicy;
+    bonuses: v.bonuses.map(
+      (b) =>
+        ({
+          code: trimmed(b.code),
+          type: b.type,
+          maximumPercentage: trimmed(b.maximumPercentage),
+          requiresAuthorization: b.requiresAuthorization
+        }) satisfies Complete<BonusPolicy>
+    ),
+    accountOverrides: { ...v.accountOverrides } satisfies Complete<AccountOverrides>,
+    tirConvention: v.tirConvention,
+    creditLineLimits: v.creditLineLimits.length
+      ? v.creditLineLimits.map(
+          (limit) =>
+            ({
+              creditLine: limit.creditLine,
+              maximumFinancedPrincipal: trimmed(limit.maximumFinancedPrincipal)
+            }) satisfies Complete<CreditLineLimit>
+        )
+      : null
+  } satisfies Complete<CreditProductPolicy>;
+  // Form controls allow null while a choice is pending; policyIssues reports those values instead.
+  return policy as CreditProductPolicy;
 }
 
 /** Form-level validator: `{ policy: PolicyIssue[] }` while any mirrored backend rule fails. */

@@ -9,6 +9,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ClientsService } from 'app/clients/clients.service';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Dates } from 'app/core/utils/dates';
 import {
   configuration,
@@ -19,9 +20,12 @@ import {
 } from 'app/products/loan-products/credit-product-policy/credit-product-policy.fixtures';
 import { CreditProductPolicyService } from 'app/products/loan-products/credit-product-policy/credit-product-policy.service';
 import { Subject, of, throwError } from 'rxjs';
+import { environment } from '../../../environments/environment';
 import { CreditOriginationState } from './credit-origination.state';
 import {
   accounts,
+  analysisPreview,
+  readinessPreview,
   businessDate,
   costPreview,
   financingPreview,
@@ -29,7 +33,15 @@ import {
   loanProduct,
   schedulePreview
 } from './credit-quotation.fixtures';
-import { AmortizationRequest, FinancingPreview, FinancingRequest, availableTreatments } from './credit-quotation.model';
+import {
+  AmortizationRequest,
+  FinancialAnalysis,
+  FinancialAnalysisRequest,
+  FinancingPreview,
+  FinancingRequest,
+  OriginationReadinessRequest,
+  availableTreatments
+} from './credit-quotation.model';
 import { CreditQuotationService } from './credit-quotation.service';
 
 describe('Credit origination quotation state', () => {
@@ -41,11 +53,20 @@ describe('Credit origination quotation state', () => {
   });
   let state: CreditOriginationState;
   let policies: { configuration: jest.Mock; effective: jest.Mock; readiness: jest.Mock; template: jest.Mock };
-  let quotes: { financing: jest.Mock; amortization: jest.Mock; cost: jest.Mock; accounts: jest.Mock };
+  let quotes: {
+    financing: jest.Mock;
+    amortization: jest.Mock;
+    cost: jest.Mock;
+    accounts: jest.Mock;
+    financialAnalysis: jest.Mock;
+    originationReadiness: jest.Mock;
+  };
+  let permissions: string[];
   let getClientLegalForm: jest.Mock;
 
   beforeEach(() => {
     jest.useFakeTimers();
+    permissions = ['ALL_FUNCTIONS'];
     policies = {
       configuration: jest.fn().mockReturnValue(of(configuration())),
       effective: jest.fn().mockReturnValue(of(version)),
@@ -56,11 +77,14 @@ describe('Credit origination quotation state', () => {
       financing: jest.fn((request: FinancingRequest) => of(financingPreview(request))),
       amortization: jest.fn((request: AmortizationRequest) => of(schedulePreview(request))),
       cost: jest.fn((request: AmortizationRequest) => of(costPreview(request))),
-      accounts: jest.fn().mockReturnValue(of(accounts))
+      accounts: jest.fn().mockReturnValue(of(accounts)),
+      financialAnalysis: jest.fn((request: FinancialAnalysisRequest) => of(analysisPreview(request))),
+      originationReadiness: jest.fn((request: OriginationReadinessRequest) => of(readinessPreview(request)))
     };
     getClientLegalForm = jest.fn((id: number) => of({ id, legalForm: { id: 1 } }));
     TestBed.configureTestingModule({ providers: [
         CreditOriginationState,
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
         { provide: CreditProductPolicyService, useValue: policies },
         { provide: CreditQuotationService, useValue: quotes },
         { provide: ClientsService, useValue: { getClientLegalForm } },
@@ -391,5 +415,120 @@ describe('Credit origination quotation state', () => {
     expect(state.detailsGate.invalid).toBe(true);
     expect(getClientLegalForm).toHaveBeenLastCalledWith(43);
     expect(state.financingForm.controls.quotationAmount.value).toBe('');
+  });
+  function reviewQuotation() {
+    selectCredit();
+    state.recalculate('charges');
+    jest.runOnlyPendingTimers();
+    expect(state.reviewCharges()).toBe(true);
+    expect(state.reviewCalendar()).toBe(true);
+    state.assessmentForm.controls.creditLine.setValue('AUTO');
+  }
+
+  it('uses the exact reviewed request and hash for analysis and rechecks the same assessment evidence', () => {
+    reviewQuotation();
+    state.openSummary();
+    const request = { quotation: quotes.cost.mock.calls.at(-1)[0], costPreviewHash: state.cost()?.previewHash };
+    expect(quotes.financialAnalysis).toHaveBeenCalledWith(request);
+    expect(quotes.originationReadiness).toHaveBeenLastCalledWith({
+      ...request,
+      creditLine: 'AUTO',
+      valuationReference: null,
+      previousAssessmentHash: null
+    });
+    expect(state.assessment()?.readyForOrigination).toBe(false);
+    const assessmentHash = state.assessment()?.assessmentHash;
+
+    state.loadAssessment();
+    expect(quotes.originationReadiness).toHaveBeenLastCalledWith(
+      expect.objectContaining({ previousAssessmentHash: assessmentHash })
+    );
+    state.assessmentForm.controls.valuationReference.setValue('APP-99');
+    expect(state.assessment()).toBeNull();
+    expect(state.analysis()).not.toBeNull();
+    state.loadAssessment();
+    expect(quotes.originationReadiness).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        previousAssessmentHash: null,
+        valuationReference: 'APP-99'
+      })
+    );
+  });
+
+  it('drops late analysis after PF/PD changes and requires a fresh review', () => {
+    reviewQuotation();
+    const pending = new Subject<FinancialAnalysis>();
+    quotes.financialAnalysis.mockReturnValueOnce(pending);
+    state.openSummary();
+    expect(state.loadingAnalysis()).toBe(true);
+    expect(state.assessment()).not.toBeNull();
+    const request = quotes.financialAnalysis.mock.calls[0][0];
+    state.termsForm.controls.amortizationType.setValue('PD');
+    pending.next(analysisPreview(request));
+    expect(state.analysis()).toBeNull();
+    expect(state.assessment()).toBeNull();
+    expect(state.cost()).toBeNull();
+    expect(state.calendarGate.invalid).toBe(true);
+    state.openSummary();
+    expect(quotes.financialAnalysis).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    true,
+    false
+  ])('reopens quotation review on HTTP or evidence hash conflicts (%s)', (httpConflict) => {
+    reviewQuotation();
+    if (httpConflict) {
+      quotes.financialAnalysis.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 409 })));
+    } else {
+      quotes.financialAnalysis.mockImplementationOnce((request) =>
+        of({
+          ...analysisPreview(request),
+          amortizationPreviewHash: 'different'
+        })
+      );
+    }
+    state.openSummary();
+    expect(state.failure()?.kind).toBe('conflict');
+    expect(state.analysis()).toBeNull();
+    expect(state.assessment()).toBeNull();
+    expect(state.chargesGate.invalid).toBe(true);
+    expect(state.calendarGate.invalid).toBe(true);
+    expect(quotes.originationReadiness).not.toHaveBeenCalled();
+  });
+
+  it('keeps the reviewed quotation when the backend denies analysis and has no assessment route', () => {
+    reviewQuotation();
+    quotes.financialAnalysis.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 403 })));
+    quotes.originationReadiness.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 404 })));
+    state.openSummary();
+    expect(state.analysisFailure()?.kind).toBe('permission');
+    expect(state.assessmentFailure()?.kind).toBe('unavailable');
+    expect(state.assessmentAvailable()).toBe(false);
+    expect(state.calendarGate.valid).toBe(true);
+    expect(state.cost()).not.toBeNull();
+  });
+  it('requires the exact analysis and assessment permissions when RBAC is enabled', () => {
+    const before = environment.productionModeEnableRBAC;
+    environment.productionModeEnableRBAC = true;
+    try {
+      permissions = ['ALL_FUNCTIONS_READ'];
+      reviewQuotation();
+      state.openSummary();
+      expect(quotes.financialAnalysis).not.toHaveBeenCalled();
+      expect(quotes.originationReadiness).not.toHaveBeenCalled();
+
+      permissions = ['CALCULATE_CREDIT_FINANCIAL_ANALYSIS'];
+      state.loadAnalysis();
+      state.loadAssessment();
+      expect(quotes.financialAnalysis).toHaveBeenCalledTimes(1);
+      expect(quotes.originationReadiness).not.toHaveBeenCalled();
+
+      permissions.push('ASSESS_CREDIT_ORIGINATION_READINESS');
+      state.loadAssessment();
+      expect(quotes.originationReadiness).toHaveBeenCalledTimes(1);
+    } finally {
+      environment.productionModeEnableRBAC = before;
+    }
   });
 });

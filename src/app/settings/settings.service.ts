@@ -8,6 +8,7 @@
 
 /** Angular Imports */
 import { Injectable, inject, signal } from '@angular/core';
+import { Subject } from 'rxjs';
 import { AlertService } from 'app/core/alert/alert.service';
 import { Dates } from 'app/core/utils/dates';
 
@@ -24,6 +25,9 @@ export class SettingsService {
   private alertService = inject(AlertService);
   private dateUtils = inject(Dates);
 
+  private readonly apiScopeChanged = new Subject<void>();
+  readonly apiScopeChanged$ = this.apiScopeChanged.asObservable();
+
   public static businessDateFormat = 'yyyy-MM-dd';
   public static businessDateConfigName = 'enable-business-date';
   public static businessDateType = 'BUSINESS_DATE';
@@ -33,6 +37,21 @@ export class SettingsService {
 
   /** Reactive backing for the business date so signal consumers recompute when it changes. */
   private readonly businessDateValue = signal<string | null>(localStorage.getItem('mifosXServerDate'));
+
+  /** Reactive backing for the business date configuration, so signal consumers recompute when it is toggled. */
+  private readonly businessDateEnabledValue = signal<string | null>(
+    localStorage.getItem('mifosXServerBusinessDateEnabled')
+  );
+
+  constructor() {
+    // Another tab changed the configuration (or cleared the storage): the storage event only reaches the other tabs,
+    // so refresh the signal from localStorage there. Same-tab changes go through setBusinessDateConfig().
+    window.addEventListener('storage', (event: StorageEvent) => {
+      if (event.key === 'mifosXServerBusinessDateEnabled' || event.key === null) {
+        this.businessDateEnabledValue.set(localStorage.getItem('mifosXServerBusinessDateEnabled'));
+      }
+    });
+  }
 
   /**
    * Sets date format setting throughout the app.
@@ -76,6 +95,7 @@ export class SettingsService {
    */
   setServer(url: string) {
     localStorage.setItem('mifosXServerURL', url);
+    this.apiScopeChanged.next();
   }
 
   /**
@@ -111,6 +131,7 @@ export class SettingsService {
    */
   setTenantIdentifier(tenantIdentifier: string) {
     localStorage.setItem('mifosXTenantIdentifier', tenantIdentifier);
+    this.apiScopeChanged.next();
   }
 
   /**
@@ -128,6 +149,7 @@ export class SettingsService {
    */
   setBusinessDateConfig(enabled: string) {
     localStorage.setItem('mifosXServerBusinessDateEnabled', enabled);
+    this.businessDateEnabledValue.set(enabled);
   }
 
   /**
@@ -243,20 +265,29 @@ export class SettingsService {
   }
 
   /**
-   * Returns current Business date server
+   * Returns the business date when the business date configuration is enabled, otherwise today.
+   * The stored date is only refreshed while the configuration is enabled, so with it disabled the
+   * stored value is the day the application started; an unreadable stored value also falls back to today.
    */
   get businessDate(): Date {
-    return this.dateUtils.convertToDate(
-      this.businessDateValue() ?? localStorage.getItem('mifosXServerDate'),
-      SettingsService.businessDateFormat
-    );
+    // Read both signals on every path so computed consumers keep tracking the date and the configuration.
+    const storedDate = this.businessDateValue() ?? localStorage.getItem('mifosXServerDate');
+    if (`${this.businessDateConfig}` === 'true') {
+      const businessDate = this.dateUtils.convertToDate(storedDate, SettingsService.businessDateFormat);
+      if (Number.isFinite(businessDate?.getTime())) {
+        return businessDate;
+      }
+    }
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    return today;
   }
 
   /**
    * Returns current Business date Config if it's enabled
    */
   get businessDateConfig(): any {
-    return localStorage.getItem('mifosXServerBusinessDateEnabled');
+    return this.businessDateEnabledValue() ?? localStorage.getItem('mifosXServerBusinessDateEnabled');
   }
 
   /**

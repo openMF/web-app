@@ -105,6 +105,8 @@
 
   // Enable or Disable HTTP Cache
   window['env']['httpCacheEnabled'] = '$MIFOS_HTTP_CACHE_ENABLED';
+  // Seconds a cached GET response stays fresh (default 300)
+  window['env']['httpCacheTtlSeconds'] = '$MIFOS_HTTP_CACHE_TTL_SECONDS';
 
   // Hide client data (mask names)
   window['env']['complianceHideClientData'] = '$MIFOS_COMPLIANCE_HIDE_CLIENT_DATA';
@@ -130,6 +132,9 @@
   // Base URL of the Copilot gateway, which holds the LLM key server-side and runs banking
   // tools as the logged-in officer. Leave unset to use the built-in mock responses.
   window['env']['copilotMcpBaseUrl'] = '$MIFOS_COPILOT_MCP_BASE_URL';
+  // Fineract datatable the gateway files each Copilot turn in, shown in Audit Trails.
+  // Must match the gateway's COPILOT_HISTORY_DATATABLE.
+  window['env']['copilotHistoryDatatable'] = '$MIFOS_COPILOT_HISTORY_DATATABLE';
 
   // Optional enrollment evidence consultation; requires the savings plugin (off by default).
   window['env']['enableEnrollmentPipeline'] = '$MIFOS_ENABLE_ENROLLMENT_PIPELINE';
@@ -155,6 +160,9 @@
   window['env']['externalEmailRegex'] = '$EXTERNAL_EMAIL_REGEX';
 
   // Client Address Location (latitude, longitude, and map)
+  window['env']['enableLegalFigures'] = '$MIFOS_ENABLE_LEGAL_FIGURES';
+  // WEB-1571 client economic activity tab, risk preview and file completeness (savings plugin)
+  window['env']['enableEconomicActivity'] = '$MIFOS_ENABLE_ECONOMIC_ACTIVITY';
   window['env']['enableClientAddressLocation'] = '$MIFOS_ENABLE_CLIENT_ADDRESS_LOCATION';
 
   window['env']['enableNpaAccounting'] = '$MIFOS_ENABLE_NPA_ACCOUNTING';

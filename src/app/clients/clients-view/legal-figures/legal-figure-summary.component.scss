@@ -1,0 +1,145 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)); /* stylelint-disable-line unit-allowed-list */
+  gap: 16px;
+
+  mat-card {
+    border-color: var(--fig-border);
+  }
+
+  strong {
+    display: block;
+    margin: 0 0 8px;
+    font-size: 1.5rem;
+    line-height: 1.15;
+  }
+
+  p {
+    margin: 0;
+    color: var(--fig-muted);
+  }
+}
+
+h3 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.ownership {
+  margin-top: 16px;
+  border-color: var(--fig-border);
+}
+
+.ownership-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  .signal {
+    margin-inline-start: auto;
+  }
+}
+
+.ownership-bar {
+  display: flex;
+  height: 16px;
+  margin-block: 8px;
+  overflow: hidden;
+  border: 1px solid var(--fig-border);
+  border-radius: 8px;
+
+  span + span {
+    border-inline-start: 1px solid var(--fig-border);
+  }
+}
+
+.ownership-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 8px 0 0;
+  max-height: 128px;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+}
+
+[data-color='0'] {
+  background: #1967ac;
+}
+
+[data-color='1'] {
+  background: #4d785a;
+}
+
+[data-color='2'] {
+  background: #8464ac;
+}
+
+[data-color='3'] {
+  background: #a46033;
+}
+
+[data-color='4'] {
+  background: #228091;
+}
+
+[data-color='5'] {
+  background: #914d70;
+}
+
+[data-color='6'] {
+  background: #5d6aab;
+}
+
+[data-color='7'] {
+  background: #7c7935;
+}
+
+[data-color='8'] {
+  background: #52657a;
+}
+
+[data-color='9'] {
+  background: repeating-linear-gradient(45deg, transparent 0 4px, var(--fig-border) 4px 8px);
+}
+
+@media (width <= 960px) {
+  .summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)); /* stylelint-disable-line unit-allowed-list */
+  }
+}
+
+@media (width <= 480px) {
+  .summary-grid {
+    gap: 8px;
+  }
+
+  .ownership-heading .signal {
+    margin-inline-start: 0;
+  }
+}

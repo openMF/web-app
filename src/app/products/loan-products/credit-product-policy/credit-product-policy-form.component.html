@@ -67,6 +67,77 @@
           <small>{{ 'creditProductPolicy.hints.currencyCode' | translate }}</small>
         </div>
       </div>
+      <h3>{{ 'creditProductPolicy.fields.creditLineLimits' | translate }}</h3>
+      <p class="section-note">{{ 'creditProductPolicy.hints.creditLineLimits' | translate }}</p>
+      <div class="table-scroll" formArrayName="creditLineLimits">
+        <table mat-table [dataSource]="limitRows" [trackBy]="trackRow" class="policy-table">
+          <ng-container matColumnDef="creditLine">
+            <th mat-header-cell *matHeaderCellDef>{{ 'creditProductPolicy.fields.creditLine' | translate }}</th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              [formGroup]="row"
+              [attr.data-label]="'creditProductPolicy.fields.creditLine' | translate"
+            >
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'creditProductPolicy.fields.creditLine' | translate }}</mat-label>
+                <mat-select formControlName="creditLine">
+                  @for (option of options('CreditLine'); track option) {
+                    <mat-option [value]="option" [disabled]="!classifiedLines.includes(option)">{{
+                      'creditProductPolicy.options.CreditLine.' + option | translate
+                    }}</mat-option>
+                  }
+                </mat-select>
+                <mat-error>{{ issue('creditLineLimits[' + i + '].creditLine') | translate }}</mat-error>
+              </mat-form-field>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="maximumFinancedPrincipal">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'creditProductPolicy.fields.maximumFinancedPrincipal' | translate }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              [formGroup]="row"
+              [attr.data-label]="'creditProductPolicy.fields.maximumFinancedPrincipal' | translate"
+            >
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'creditProductPolicy.fields.maximumFinancedPrincipal' | translate }}</mat-label>
+                <input matInput formControlName="maximumFinancedPrincipal" inputmode="decimal" autocomplete="off" />
+                <span matTextSuffix>{{ currency }}</span>
+                <mat-error>{{ issue('creditLineLimits[' + i + '].maximumFinancedPrincipal') | translate }}</mat-error>
+              </mat-form-field>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>
+              <span class="cdk-visually-hidden">{{ 'creditProductPolicy.labels.actions' | translate }}</span>
+            </th>
+            <td mat-cell *matCellDef="let row; let i = index">
+              @if (!readOnly) {
+                <button mat-button type="button" color="warn" (click)="removeCreditLineLimit(i)">
+                  {{ 'creditProductPolicy.actions.removeCreditLineLimit' | translate }}
+                </button>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="limitColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: limitColumns"
+            [attr.data-testid]="idPrefix + '-credit-line-limit-row'"
+          ></tr>
+        </table>
+      </div>
+      @if (!limitRows.length) {
+        <p class="empty-state">{{ 'creditProductPolicy.messages.noCreditLineLimits' | translate }}</p>
+      }
+      @if (!readOnly) {
+        <button mat-stroked-button type="button" color="primary" (click)="addCreditLineLimit()">
+          {{ 'creditProductPolicy.actions.addCreditLineLimit' | translate }}
+        </button>
+      }
       @for (item of sectionIssues('general'); track $index) {
         <p class="field-issue" role="alert">{{ 'creditProductPolicy.issues.' + item.key | translate }}</p>
       }
@@ -183,6 +254,25 @@
             }
           </mat-select>
           <mat-error>{{ issue('term.repaymentFrequency') | translate }}</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="policy-grid">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ 'creditProductPolicy.fields.tirConvention' | translate }}</mat-label>
+          <mat-select formControlName="tirConvention">
+            <mat-option [value]="null">{{ 'creditProductPolicy.labels.notApproved' | translate }}</mat-option>
+            @for (option of options('TirConvention'); track option) {
+              <mat-option [value]="option">{{
+                'creditProductPolicy.options.TirConvention.' + option | translate
+              }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint [attr.data-testid]="idPrefix + '-tir-convention-hint'">{{
+            (form.controls.tirConvention.value
+              ? 'creditProductPolicy.hints.tirConvention'
+              : 'creditProductPolicy.hints.tirConventionUnset'
+            ) | translate
+          }}</mat-hint>
         </mat-form-field>
       </div>
       <div class="checkbox-group" formGroupName="accountOverrides">
@@ -616,6 +706,35 @@
               }
             </td>
           </ng-container>
+          <ng-container matColumnDef="vatAmountMode">
+            <th mat-header-cell *matHeaderCellDef>{{ 'creditProductPolicy.fields.vatAmountMode' | translate }}</th>
+            <td
+              mat-cell
+              *matCellDef="let row; let i = index"
+              [formGroup]="row"
+              [attr.data-label]="'creditProductPolicy.fields.vatAmountMode' | translate"
+            >
+              @if (row.controls.vatApplicable.value) {
+                <mat-form-field subscriptSizing="dynamic">
+                  <mat-label>{{ 'creditProductPolicy.fields.vatAmountMode' | translate }}</mat-label>
+                  <mat-select formControlName="vatAmountMode">
+                    <mat-option [value]="null">{{ 'creditProductPolicy.labels.notSpecified' | translate }}</mat-option>
+                    @for (option of options('VatAmountMode'); track option) {
+                      <mat-option [value]="option">{{
+                        'creditProductPolicy.options.VatAmountMode.' + option | translate
+                      }}</mat-option>
+                    }
+                  </mat-select>
+                  @if (!row.controls.vatAmountMode.value) {
+                    <mat-hint>{{ 'creditProductPolicy.hints.vatAmountModeUnset' | translate }}</mat-hint>
+                  }
+                  <mat-error>{{ issue('fees[' + i + '].vatAmountMode') | translate }}</mat-error>
+                </mat-form-field>
+              } @else {
+                <span class="readonly-value">{{ 'creditProductPolicy.labels.noVat' | translate }}</span>
+              }
+            </td>
+          </ng-container>
           <ng-container matColumnDef="actions">
             <th mat-header-cell *matHeaderCellDef>
               <span class="cdk-visually-hidden">{{ 'creditProductPolicy.labels.actions' | translate }}</span>
@@ -712,6 +831,26 @@
               <span matTextSuffix>%</span>
               <mat-error>{{ issue('collateral.maximumLoanToValuePercentage') | translate }}</mat-error>
             </mat-form-field>
+            @if (ltvRules) {
+              <mat-form-field subscriptSizing="dynamic">
+                <mat-label>{{ 'creditProductPolicy.fields.ltvExposureBasis' | translate }}</mat-label>
+                <mat-select formControlName="ltvExposureBasis">
+                  <mat-option [value]="null">{{ 'creditProductPolicy.labels.notSpecified' | translate }}</mat-option>
+                  @for (option of options('LtvExposureBasis'); track option) {
+                    <mat-option [value]="option">{{
+                      'creditProductPolicy.options.LtvExposureBasis.' + option | translate
+                    }}</mat-option>
+                  }
+                </mat-select>
+                <mat-hint>{{
+                  (form.controls.collateral.controls.ltvExposureBasis.value
+                    ? 'creditProductPolicy.hints.ltvExposureBasis'
+                    : 'creditProductPolicy.hints.ltvExposureBasisUnset'
+                  ) | translate
+                }}</mat-hint>
+                <mat-error>{{ issue('collateral.ltvExposureBasis') | translate }}</mat-error>
+              </mat-form-field>
+            }
             <mat-form-field>
               <mat-label>{{ 'creditProductPolicy.fields.liquidCollateralPercentage' | translate }}</mat-label>
               <input matInput formControlName="liquidCollateralPercentage" inputmode="decimal" autocomplete="off" />

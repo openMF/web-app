@@ -197,6 +197,88 @@ describe('CreditProductPolicyFormComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('[data-testid="credit-policy-bonus-row"]').length).toBe(1);
   });
 
+  it('edits the credit-line caps, TIR convention, LTV basis and fee VAT modes that quotations need', () => {
+    create();
+    const limitRows = () =>
+      Array.from(
+        fixture.nativeElement.querySelectorAll('[data-testid="credit-policy-credit-line-limit-row"]')
+      ) as HTMLElement[];
+    const amounts = () =>
+      limitRows().map(
+        (row) => (row.querySelector('input[formControlName="maximumFinancedPrincipal"]') as HTMLInputElement).value
+      );
+    expect(amounts()).toEqual([
+      '750000.00',
+      '1500000.5'
+    ]);
+    expect(limitRows()[0].querySelector('mat-select[formControlName="creditLine"]')).not.toBeNull();
+    expect(component.classifiedLines).toEqual([
+      'CSAF',
+      'AUTO'
+    ]);
+
+    // A new cap is written from its own input, after the stored caps.
+    component.addCreditLineLimit();
+    fixture.detectChanges();
+    expect(limitRows()).toHaveLength(3);
+    form.controls.creditLineLimits.at(2).controls.creditLine.setValue('CSAF');
+    form.controls.creditLineLimits.at(1).controls.creditLine.setValue('C_SIMPLE');
+    const amount: HTMLInputElement = limitRows()[2].querySelector('input[formControlName="maximumFinancedPrincipal"]');
+    amount.value = ' 250000.50 ';
+    amount.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+    expect(toCreditPolicy(form).creditLineLimits).toEqual([
+      { creditLine: 'AUTO', maximumFinancedPrincipal: '750000.00' },
+      { creditLine: 'C_SIMPLE', maximumFinancedPrincipal: '1500000.5' },
+      { creditLine: 'CSAF', maximumFinancedPrincipal: '250000.50' }
+    ]);
+    expect(form.errors.policy).toEqual([{ field: 'creditLineLimits[1].creditLine', key: 'CreditLineNotClassified' }]);
+    component.removeCreditLineLimit(1);
+    component.removeCreditLineLimit(0);
+    component.removeCreditLineLimit(0);
+    fixture.detectChanges();
+    expect(toCreditPolicy(form).creditLineLimits).toBeNull();
+    expect(text()).toContain('No credit line limits. The native principal range applies.');
+
+    // TIR is calculated only with an approved convention.
+    expect(testId('credit-policy-tir-convention-hint').textContent).toContain('counting actual days over a 365-day');
+    form.controls.tirConvention.setValue(null);
+    fixture.detectChanges();
+    expect(testId('credit-policy-tir-convention-hint').textContent).toContain('awaiting methodology approval');
+
+    // The VAT amount mode is asked only for taxable fees.
+    const feeRows = () =>
+      Array.from(fixture.nativeElement.querySelectorAll('[data-testid="credit-policy-fee-row"]')) as HTMLElement[];
+    expect(feeRows()[0].querySelector('mat-select[formControlName="vatAmountMode"]')).not.toBeNull();
+    expect(feeRows()[0].textContent).not.toContain('Required to price this fee');
+    expect(feeRows()[1].querySelector('mat-select[formControlName="vatAmountMode"]')).toBeNull();
+    expect(feeRows()[1].textContent).toContain('No VAT');
+    form.controls.fees.at(0).controls.vatAmountMode.setValue(null);
+    fixture.detectChanges();
+    expect(feeRows()[0].textContent).toContain('Required to price this fee and its VAT in quotations.');
+
+    // The LTV basis belongs to a maximum LTV.
+    expect(text()).toContain('Amount subject to LTV');
+    expect(text()).toContain('This amount is compared with the appraised value to obtain the LTV.');
+    form.controls.collateral.controls.maximumLoanToValuePercentage.setValue('');
+    fixture.detectChanges();
+    expect(component.ltvRules).toBe(false);
+    expect(text()).not.toContain('Amount subject to LTV');
+    expect(toCreditPolicy(form).collateral.ltvExposureBasis).toBeNull();
+  });
+
+  it('offers the plugin enums the template does not advertise, unless the template lists them', () => {
+    create();
+    expect(component.options('TirConvention')).toEqual(['DATED_ACTUAL_365_FIXED']);
+    expect(component.options('LtvExposureBasis')).toHaveLength(5);
+    expect(component.options('VatAmountMode')).toEqual([
+      'TAX_INCLUSIVE',
+      'TAX_EXCLUSIVE'
+    ]);
+    component.template = { ...template(), options: { ...template().options, VatAmountMode: ['TAX_EXCLUSIVE'] } };
+    expect(component.options('VatAmountMode')).toEqual(['TAX_EXCLUSIVE']);
+  });
+
   it('hides editing actions in read-only mode', () => {
     create({ readOnly: true });
     expect(text()).not.toContain('Add Fee');
