@@ -8,7 +8,7 @@
 services:
   web-app:
     build: !reset null
-    image: nginx:1.31.7-alpine3.24
+    image: nginx:1.31.11-alpine3.24
     volumes:
       - ./dist/web-app/browser:/usr/share/nginx/html
     # Same as the base command, plus the .mjs MIME fix the Dockerfile applies
