@@ -771,7 +771,7 @@ const routes: Routes = [
                     },
                     {
                       path: 'create',
-                      data: { title: 'Cashiers', breadcrumb: 'Create Cashier' },
+                      data: { title: 'Create Cashier', breadcrumb: 'Create Cashier' },
                       component: CreateCashierComponent,
                       resolve: {
                         cashierTemplate: EditCashierResolver
