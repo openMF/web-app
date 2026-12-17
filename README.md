@@ -222,7 +222,7 @@ Use the provided localhost proxy file (recommended for `ng serve`):
    ng serve --proxy-config proxy.localhost.conf.js
    ```
 
-2. Ensure your local Fineract instance is running on `http://localhost:8443`.
+2. Ensure your local Fineract instance is running on `https://localhost:8443`.
 
 Notes:
 
@@ -251,7 +251,7 @@ curl -i "http://localhost:4200/fineract-provider/api/v1/runreports/FullClientRep
 Expected: HTTP 200 response with proxied data from the demo environment. Server console shows:
 
 ```text
-[Proxy] Proxying: GET /fineract-provider/api/v1/runreports/... -> https://demo.mifos.community/api/v1/runreports/...
+[Proxy] Proxying: GET /fineract-provider/api/v1/runreports/... -> https://demo.mifos.community/fineract-provider/api/v1/runreports/...
 ```
 
 **Simulated proxy error (backend unreachable):**
