@@ -27,6 +27,9 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
+/** rxjs Imports */
+import { Subscription } from 'rxjs';
+
 /** Custom Services */
 import { AccountingService } from '../accounting.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -75,6 +78,8 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
   openingBalancesForm: UntypedFormGroup;
   /** Opening balances data. */
   openingBalancesData: any;
+  /** The running request for the opening balances. */
+  private retrieval?: Subscription;
   /** Office data. */
   officeData: any;
   /** Currency data. */
@@ -172,15 +177,17 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
       this.openingBalancesForm.controls.officeId.markAsTouched();
       return;
     }
-    this.accountingService
+    // Until the answer is here there is nothing to submit, so the amounts of the last office can't go to the new one.
+    this.retrieval?.unsubscribe();
+    const entry = this.formBuilder.array([]);
+    this.openingBalancesForm.setControl('glAccountEntries', entry);
+    this.openingBalancesData = null;
+    this.debitsSum = 0;
+    this.creditsSum = 0;
+
+    this.retrieval = this.accountingService
       .retrieveOpeningBalances(this.openingBalancesForm.value.officeId)
       .subscribe((openingBalancesData: any) => {
-        // A new array on every Retrieve, so the rows of the previous one do not stay behind.
-        const entry = this.formBuilder.array([]);
-        this.openingBalancesForm.setControl('glAccountEntries', entry);
-        this.debitsSum = 0;
-        this.creditsSum = 0;
-
         openingBalancesData.glAccounts = openingBalancesData.assetAccountOpeningBalances.concat(
           openingBalancesData.liabityAccountOpeningBalances,
           openingBalancesData.equityAccountOpeningBalances,
