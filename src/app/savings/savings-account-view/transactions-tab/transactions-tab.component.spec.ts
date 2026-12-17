@@ -19,6 +19,13 @@ import { SettingsService } from 'app/settings/settings.service';
 import { LoansService } from 'app/loans/loans.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { environment } from 'environments/environment';
+import { DatePipe } from '@angular/common';
+import { OverlayContainer } from '@angular/cdk/overlay';
+import { provideRouter } from '@angular/router';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { TranslateModule } from '@ngx-translate/core';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faEye, faReceipt, faTableCells, faUndo } from '@fortawesome/free-solid-svg-icons';
 import {
   TransactionsTabComponent,
   UndoTransferDetails,
@@ -473,5 +480,95 @@ describe('TransactionsTabComponent', () => {
         expect(accountTransfersServiceStub.getViewAccountTransferDetails).toHaveBeenCalledWith('1', true);
       });
     });
+  });
+});
+
+describe('Undo Transaction menu item', () => {
+  const businessDate = new Date(2026, 0, 10);
+
+  const transaction: any = {
+    id: 3,
+    date: [
+      2026,
+      3,
+      1
+    ],
+    transactionType: { value: 'Deposit', deposit: true },
+    amount: 300,
+    currency: { code: 'USD', displaySymbol: '$', displayLabel: 'US Dollar ($)' }
+  };
+
+  let rbacWasEnabled: boolean;
+
+  /** Opens the row menu of the real tab for a user who holds exactly these permissions. */
+  function openRowMenu(permissions: string[]): HTMLElement {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [
+        TransactionsTabComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        provideRouter([]),
+        provideNoopAnimations(),
+        DatePipe,
+        Dates,
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            parent: {
+              parent: {
+                data: of({
+                  savingsAccountData: {
+                    transactions: [transaction],
+                    status: { value: 'Active' },
+                    currency: { code: 'USD', displaySymbol: '$', decimalPlaces: 2 }
+                  }
+                }),
+                snapshot: { params: { clientId: '100', savingAccountId: '1' } }
+              },
+              snapshot: { params: { clientId: '100' } }
+            },
+            data: of({})
+          }
+        },
+        { provide: SavingsService, useValue: { executeSavingsAccountTransactionsCommand: jest.fn(() => of({})) } },
+        { provide: AccountTransfersService, useValue: { undoAccountTransfer: jest.fn(() => of({})) } },
+        { provide: LoansService, useValue: { getLoanAccountResource: jest.fn(() => of({ transactions: [] })) } },
+        { provide: SettingsService, useValue: { businessDate, dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
+        { provide: MatDialog, useValue: { open: jest.fn() } }
+      ]
+    });
+
+    TestBed.inject(FaIconLibrary).addIcons(faEye, faReceipt, faTableCells, faUndo);
+
+    const fixture = TestBed.createComponent(TransactionsTabComponent);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('table button.action-button').click();
+    fixture.detectChanges();
+    return TestBed.inject(OverlayContainer).getContainerElement();
+  }
+
+  function menuLabels(permissions: string[]): string[] {
+    const items = openRowMenu(permissions).querySelectorAll('button');
+    return Array.from(items).map((item: any) => item.textContent.trim());
+  }
+
+  beforeEach(() => {
+    rbacWasEnabled = environment.productionModeEnableRBAC;
+    environment.productionModeEnableRBAC = true;
+  });
+
+  afterEach(() => {
+    environment.productionModeEnableRBAC = rbacWasEnabled;
+  });
+
+  it('is shown to a user who may undo a savings transaction', () => {
+    expect(menuLabels(['UNDOTRANSACTION_SAVINGSACCOUNT'])).toContain('tooltips.Undo Transaction');
+  });
+
+  it('is hidden from a user who may only adjust a savings transaction', () => {
+    expect(menuLabels(['ADJUSTTRANSACTION_SAVINGSACCOUNT'])).not.toContain('tooltips.Undo Transaction');
   });
 });
