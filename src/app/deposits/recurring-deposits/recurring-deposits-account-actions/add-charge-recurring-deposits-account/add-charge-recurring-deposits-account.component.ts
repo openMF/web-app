@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   UntypedFormGroup,
@@ -52,6 +52,7 @@ export class AddChargeRecurringDepositsAccountComponent implements OnInit {
   private savingsService = inject(SavingsService);
   private settingsService = inject(SettingsService);
   private destroyRef = inject(DestroyRef);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Minimum Due Date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -128,6 +129,8 @@ export class AddChargeRecurringDepositsAccountComponent implements OnInit {
           chargeCalculationType: data.chargeCalculationType.id,
           chargeTimeType: data.chargeTimeType.id
         });
+        // The fields below the charge are drawn from this answer.
+        this.changeDetectorRef.markForCheck();
       });
   }
 
