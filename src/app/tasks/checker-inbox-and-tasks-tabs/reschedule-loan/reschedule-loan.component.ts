@@ -114,18 +114,15 @@ export class RescheduleLoanComponent {
     });
   }
 
-  /** Whether the number of selected elements matches the total number of rows. */
+  /** Whether every row that matches the filter is selected. */
   isAllSelected() {
-    const numSelected = this.selection.selected.length;
-    const numRows = this.dataSource.data.length;
-    return numSelected === numRows;
+    const rows = this.dataSource.filteredData;
+    return rows.length > 0 && rows.every((row: any) => this.selection.isSelected(row));
   }
 
-  /** Selects all rows if they are not all selected; otherwise clear selection. */
+  /** Selects the rows that match the filter if they are not all selected; otherwise clear selection. */
   masterToggle() {
-    this.isAllSelected()
-      ? this.selection.clear()
-      : this.dataSource.data.forEach((row: any) => this.selection.select(row));
+    this.isAllSelected() ? this.selection.clear() : this.selection.select(...this.dataSource.filteredData);
   }
 
   /** The label for the checkbox on the passed row */
@@ -182,6 +179,9 @@ export class RescheduleLoanComponent {
 
   applyFilter(filterValue: string = '') {
     this.dataSource.filter = filterValue.trim().toLowerCase();
+    // A row hidden by the filter must not stay selected for the bulk action.
+    const hidden = this.selection.selected.filter((row: any) => !this.dataSource.filteredData.includes(row));
+    this.selection.deselect(...hidden);
   }
 
   /**
