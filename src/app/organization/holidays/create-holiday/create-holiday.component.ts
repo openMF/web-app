@@ -386,7 +386,7 @@ export class CreateHolidayComponent implements OnInit {
    */
   submit() {
     const holidayFormData = this.holidayForm.value;
-    const dateFormat = this.settings.dateFormat;
+    const dateFormat = 'dd MMMM yyyy';
     const locale = this.settings.language.code;
     const momentFormat = 'DD MMMM YYYY';
     const coerceDate = (value: unknown): Date | null => {

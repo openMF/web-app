@@ -33,7 +33,7 @@ describe('CreateHolidayComponent', () => {
     { id: 4, name: 'Sub Office A1', hierarchy: '.2.4.', parentId: 2 }
   ];
 
-  function setup(officesData: Office[] = offices) {
+  function setup(officesData: Office[] = offices, dateFormat = 'dd MMMM yyyy') {
     const organizationService = { createHoliday: jest.fn().mockReturnValue(of({ resourceId: 9 })) };
     TestBed.configureTestingModule({
       providers: [
@@ -42,7 +42,7 @@ describe('CreateHolidayComponent', () => {
         { provide: Router, useValue: { navigate: jest.fn() } },
         { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } },
         { provide: OrganizationService, useValue: organizationService },
-        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
+        { provide: SettingsService, useValue: { dateFormat, language: { code: 'en' } } },
         { provide: Dates, useValue: { formatDateAsString: jest.fn((date: Date) => date.toISOString()) } },
         { provide: PendingApprovalService, useValue: { handle: jest.fn().mockReturnValue(false) } }
       ]
@@ -241,6 +241,18 @@ describe('CreateHolidayComponent', () => {
           { officeId: 4 }
         ]
       })
+    );
+  });
+
+  it('sends the format the dates are written in, not the date format setting', () => {
+    const { component, organizationService } = setup(offices, 'dd/MM/yyyy');
+    fillOtherFields(component);
+    component.toggleOffice(office(component, 'Branch B'));
+
+    component.submit();
+
+    expect(organizationService.createHoliday).toHaveBeenCalledWith(
+      expect.objectContaining({ dateFormat: 'dd MMMM yyyy', locale: 'en' })
     );
   });
 });
