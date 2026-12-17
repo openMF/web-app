@@ -15,7 +15,7 @@ import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faArrowLeft, faArrowRight } from '@fortawesome/free-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 
 import { ClientDatatableStepComponent } from 'app/clients/client-stepper/client-datatable-step/client-datatable-step.component';
 import { LoansAccountDatatableStepComponent } from 'app/loans/loans-account-stepper/loans-account-datatable-step/loans-account-datatable-step.component';
@@ -59,6 +59,9 @@ describe.each(steps)('Data table step of a new %s', (_, component) => {
         { id: 28, value: 'Treasurer' }
       ]
     });
+    // With a translation for the name of the code both dropdowns would get the same label.
+    TestBed.inject(TranslateService).setTranslation('en', { labels: { inputs: { Contact: 'Contact' } } });
+    TestBed.inject(TranslateService).use('en');
     const fixture = TestBed.createComponent(component);
     fixture.componentInstance.datatableData = {
       registeredTableName: 'contacts',
