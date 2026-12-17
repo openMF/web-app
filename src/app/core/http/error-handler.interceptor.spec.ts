@@ -14,7 +14,7 @@ import { TranslateDefaultParser, TranslateService } from '@ngx-translate/core';
 import { AlertService } from '../alert/alert.service';
 import { AuthenticationService } from '../authentication/authentication.service';
 import { currentSessionEpoch, nextSessionEpoch } from '../authentication/session-epoch';
-import { ErrorHandlerInterceptor, HANDLE_HTTP_ERROR_LOCALLY } from './error-handler.interceptor';
+import { ErrorHandlerInterceptor, HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from './error-handler.interceptor';
 import { BRANDING_API_PATH } from 'app/shared/theme-picker/theme.model';
 import { ACCOUNT_MANAGEMENT_REQUEST } from './account-management-request';
 import { environment } from '../../../environments/environment';
@@ -1085,6 +1085,21 @@ describe('ErrorHandlerInterceptor', () => {
 
       expect(auth.invalidateSession).toHaveBeenCalledTimes(1);
       expect(alert).toHaveBeenCalledWith(sessionExpiredAlert);
+    });
+
+    it.each([
+      '/v2/credit-applications/origination-dashboard',
+      '/v2/credit-applications/12/origination-board',
+      '/v2/credit-applications/prospects/SOL-12/origination-board'
+    ])('ends a rejected session for a locally handled %s request', (url) => {
+      const request = new HttpRequest('GET', url, {
+        context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true).set(HANDLE_SESSION_EXPIRY, true)
+      });
+      const outcome = send(request, rejectWith(401));
+
+      expect(auth.invalidateSession).toHaveBeenCalledTimes(1);
+      expect(alert).toHaveBeenCalledWith(sessionExpiredAlert);
+      expect((outcome.error as HttpErrorResponse).status).toBe(401);
     });
 
     it('leaves a rejected login alone', () => {

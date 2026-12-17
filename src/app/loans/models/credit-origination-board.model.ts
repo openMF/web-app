@@ -248,7 +248,7 @@ function normalizeDetails(value: unknown): CreditOriginationStageDetails | null 
   };
 }
 
-function normalizeStage(stage: unknown): CreditOriginationStage | null {
+export function normalizeCreditOriginationStage(stage: unknown): CreditOriginationStage | null {
   if (!isRecord(stage) || typeof stage.code !== 'string' || typeof stage.status !== 'string') return null;
   const components = normalizeComponents(stage.scoreComponents);
   const pending = stage.pendingRequirements;
@@ -290,7 +290,7 @@ export function normalizeCreditOriginationBoard(value: unknown): CreditOriginati
   ) {
     return null;
   }
-  const stages = value.stages.map(normalizeStage);
+  const stages = value.stages.map(normalizeCreditOriginationStage);
   if (stages.some((stage) => stage === null)) return null;
   const aging = normalizeAging(value.currentStageAging);
   if (aging === undefined) return null;
