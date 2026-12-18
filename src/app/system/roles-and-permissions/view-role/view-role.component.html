@@ -88,7 +88,7 @@
     </div>
 
     <div class="permissions-progress" aria-hidden="true">
-      <span class="permissions-progress-bar" [style.width.%]="grantedPercent"></span>
+      <span class="permissions-progress-bar" [style.width.%]="selectedPercent"></span>
     </div>
 
     @if (isSuperUser) {
@@ -123,8 +123,8 @@
         [attr.aria-label]="'labels.inputs.Status' | translate"
       >
         <mat-button-toggle value="all">{{ 'labels.inputs.All' | translate }}</mat-button-toggle>
-        <mat-button-toggle value="granted">{{ 'labels.inputs.Granted' | translate }}</mat-button-toggle>
-        <mat-button-toggle value="notGranted">{{ 'labels.inputs.Not granted' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="selected">{{ 'labels.inputs.Granted' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="notSelected">{{ 'labels.inputs.Not granted' | translate }}</mat-button-toggle>
         @if (editing) {
           <mat-button-toggle value="changed">
             {{ 'labels.inputs.Changed' | translate }}
