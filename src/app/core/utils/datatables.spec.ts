@@ -196,6 +196,19 @@ describe('Datatables JSON support', () => {
     expect(JSON.parse(payload.profile)).toEqual({ customerType: 'business', risk: { score: 12 } });
   });
 
+  it('submits the answer of each dropdown when two columns use the same code', () => {
+    const inputs = [
+      { columnName: 'Contact_cd_first_contact', columnDisplayType: 'CODELOOKUP' },
+      { columnName: 'Contact_cd_second_contact', columnDisplayType: 'CODELOOKUP' }
+    ];
+    const answers = { [datatables.getInputName(inputs[0])]: 24, [datatables.getInputName(inputs[1])]: 25 };
+
+    expect(datatables.buildPayload(inputs, answers, 'yyyy-MM-dd', {})).toEqual({
+      Contact_cd_first_contact: 24,
+      Contact_cd_second_contact: 25
+    });
+  });
+
   it('keeps blank optional number fields empty instead of submitting 0', () => {
     const inputs = [
       { columnName: 'never_touched', columnDisplayType: 'INTEGER' },
@@ -259,7 +272,7 @@ describe('Datatables JSON support', () => {
     expect(datatables.getFormfields(null as any, null as any, null as any)).toEqual([]);
     expect(datatables.filterSystemColumns(null as any)).toEqual([]);
     expect(datatables.getInputName(null as any)).toBe('');
-    expect(datatables.getInputName({ columnName: 'gender_cd_gender' })).toBe('gender');
+    expect(datatables.getInputName({ columnName: 'gender_cd_gender' })).toBe('gender_cd_gender');
     expect(datatables.getCodeLookupValue({ columnValues: 'invalid' }, 10)).toBe('');
     expect(datatables.getCodeLookupValue({ columnValues: [{ id: 10, value: 'Active' }] }, 10)).toBe('Active');
     expect(datatables.getCodeLookupValue({ columnValues: [{ id: 10, value: 'Active' }] }, 99)).toBe('99');

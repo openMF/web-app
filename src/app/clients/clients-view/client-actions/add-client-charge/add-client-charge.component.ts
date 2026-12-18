@@ -22,6 +22,8 @@ import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { ClientActionNotifierService } from '../client-action-notifier.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PositiveNumberDirective } from 'app/directives/positive-number.directive';
+import { greaterThanZeroValidator } from 'app/shared/validators/working-capital-pricing.validator';
 
 /**
  * Add Clients Charge component.
@@ -31,7 +33,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   templateUrl: './add-client-charge.component.html',
   styleUrls: ['./add-client-charge.component.scss'],
   imports: [
-    ...STANDALONE_SHARED_IMPORTS
+    ...STANDALONE_SHARED_IMPORTS,
+    PositiveNumberDirective
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -136,7 +139,10 @@ export class AddClientChargeComponent implements OnInit {
       ],
       amount: [
         '',
-        Validators.required
+        [
+          Validators.required,
+          greaterThanZeroValidator()
+        ]
       ],
       chargeCalculationType: [{ value: '', disabled: true }],
       chargeTimeType: [{ value: '', disabled: true }]

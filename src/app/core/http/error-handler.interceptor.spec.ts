@@ -14,7 +14,7 @@ import { TranslateDefaultParser, TranslateService } from '@ngx-translate/core';
 import { AlertService } from '../alert/alert.service';
 import { AuthenticationService } from '../authentication/authentication.service';
 import { currentSessionEpoch, nextSessionEpoch } from '../authentication/session-epoch';
-import { ErrorHandlerInterceptor, HANDLE_HTTP_ERROR_LOCALLY } from './error-handler.interceptor';
+import { ErrorHandlerInterceptor, HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from './error-handler.interceptor';
 import { BRANDING_API_PATH } from 'app/shared/theme-picker/theme.model';
 import { ACCOUNT_MANAGEMENT_REQUEST } from './account-management-request';
 import { environment } from '../../../environments/environment';
@@ -1087,6 +1087,21 @@ describe('ErrorHandlerInterceptor', () => {
       expect(alert).toHaveBeenCalledWith(sessionExpiredAlert);
     });
 
+    it.each([
+      '/v2/credit-applications/origination-dashboard',
+      '/v2/credit-applications/12/origination-board',
+      '/v2/credit-applications/prospects/SOL-12/origination-board'
+    ])('ends a rejected session for a locally handled %s request', (url) => {
+      const request = new HttpRequest('GET', url, {
+        context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true).set(HANDLE_SESSION_EXPIRY, true)
+      });
+      const outcome = send(request, rejectWith(401));
+
+      expect(auth.invalidateSession).toHaveBeenCalledTimes(1);
+      expect(alert).toHaveBeenCalledWith(sessionExpiredAlert);
+      expect((outcome.error as HttpErrorResponse).status).toBe(401);
+    });
+
     it('leaves a rejected login alone', () => {
       send(new HttpRequest('POST', '/fineract-provider/api/v1/authentication', {}), rejectWith(401));
 
@@ -1275,6 +1290,35 @@ describe('ErrorHandlerInterceptor', () => {
         expect(auth.invalidateSession).not.toHaveBeenCalled();
         expect(alert).not.toHaveBeenCalled();
         expect((outcome.error as HttpErrorResponse).status).toBe(401);
+      });
+
+      it('leaves the 401 to the screen without an alert when the token endpoint cannot be reached', async () => {
+        auth.canRefreshSession.mockReturnValue(true);
+        auth.refreshSession.mockResolvedValue({ outcome: 'unavailable' });
+
+        const outcome = send(local('/accounttransfers/4'), rejectWith(401));
+        await settle();
+
+        expect(auth.invalidateSession).not.toHaveBeenCalled();
+        expect(alert).not.toHaveBeenCalled();
+        expect((outcome.error as HttpErrorResponse).status).toBe(401);
+      });
+
+      it('still reports the outage once to an ordinary request that shares the failed refresh', async () => {
+        auth.canRefreshSession.mockReturnValue(true);
+        // Both requests wait on the same refresh, so they receive the same result.
+        const unavailable = { outcome: 'unavailable' };
+        auth.refreshSession.mockResolvedValue(unavailable);
+
+        send(local('/accounttransfers/4'), rejectWith(401));
+        send(new HttpRequest('GET', '/clients'), rejectWith(401));
+        await settle();
+
+        expect(alert).toHaveBeenCalledTimes(1);
+        expect(alert).toHaveBeenCalledWith({
+          type: 'errors.http.serviceUnavailable.title',
+          message: 'errors.http.serviceUnavailable.message'
+        });
       });
 
       it('does not renew the token for a teller authorization failure', () => {

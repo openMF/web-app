@@ -45,7 +45,8 @@ const WRITE_METHODS = new Set([
  *
  * - Entries are kept per tenant and per session: a login or logout empties the cache.
  * - Any request that can change data (POST, PUT, PATCH, DELETE) empties the cache once it
- *   completes, whether it succeeded or not, so a page re-read after a save shows the saved data.
+ *   completes, whether it succeeded, failed or was cancelled, so a page re-read after a save shows
+ *   the saved data.
  * - Entries older than `MIFOS_HTTP_CACHE_TTL_SECONDS` are read again from the server.
  * - Only 200 responses are stored.
  * Use ExtendedHttpClient fluent API to configure caching for each request.
@@ -84,7 +85,10 @@ export class CacheInterceptor implements HttpInterceptor {
               clearCache();
             }
           },
-          error: clearCache
+          error: clearCache,
+          // A write cancelled before its response (e.g. the user left the page) may still have
+          // been applied by the server. tap only calls this when no response or error arrived first.
+          unsubscribe: clearCache
         })
       );
     }

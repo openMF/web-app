@@ -23,7 +23,16 @@ export const CREDIT_ORIGINATION_DASHBOARD_DEFAULT_LIMIT = 50;
 export const CREDIT_ORIGINATION_DASHBOARD_MAX_LIMIT = 200;
 export const CREDIT_ORIGINATION_DASHBOARD_MAX_OFFSET = 10_000;
 
+export const CREDIT_CUSTOMER_PROFILES = [
+  'NATURAL_PERSON',
+  'SOLE_PROPRIETORSHIP',
+  'LEGAL_ENTITY'
+] as const;
+
+export type CreditCustomerProfile = (typeof CREDIT_CUSTOMER_PROFILES)[number];
+
 export interface CreditOriginationDashboardQuery {
+  customerProfile?: CreditCustomerProfile | null;
   officeId?: number | null;
   productId?: number | null;
   offset: number;

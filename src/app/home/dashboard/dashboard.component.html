@@ -25,7 +25,9 @@
     </mat-tab>
     <mat-tab label="{{ 'commercialPipeline.tab' | translate }}">
       <ng-template matTabContent>
-        <mifosx-commercial-panel [offices]="offices"></mifosx-commercial-panel>
+        @if (selectedTab() === 2) {
+          <mifosx-commercial-panel [offices]="offices" [products]="products"></mifosx-commercial-panel>
+        }
       </ng-template>
     </mat-tab>
     <mat-tab label="{{ 'operations.title' | translate }}">

@@ -48,6 +48,7 @@ Mifos® X Web App is a modern single-page application (SPA) built on top of the 
 - [Role-Based Access Control](#role-based-access-control-rbac)
 - [Mifos Copilot](#mifos-copilot)
 - [Releases](#releases)
+- [Pull Request Previews](#pull-request-previews)
 - [Contributing](#contributing)
 - [Related Projects](#related-projects)
 
@@ -221,7 +222,7 @@ Use the provided localhost proxy file (recommended for `ng serve`):
    ng serve --proxy-config proxy.localhost.conf.js
    ```
 
-2. Ensure your local Fineract instance is running on `http://localhost:8443`.
+2. Ensure your local Fineract instance is running on `https://localhost:8443`.
 
 Notes:
 
@@ -250,7 +251,7 @@ curl -i "http://localhost:4200/fineract-provider/api/v1/runreports/FullClientRep
 Expected: HTTP 200 response with proxied data from the demo environment. Server console shows:
 
 ```text
-[Proxy] Proxying: GET /fineract-provider/api/v1/runreports/... -> https://demo.mifos.community/api/v1/runreports/...
+[Proxy] Proxying: GET /fineract-provider/api/v1/runreports/... -> https://demo.mifos.community/fineract-provider/api/v1/runreports/...
 ```
 
 **Simulated proxy error (backend unreachable):**
@@ -632,6 +633,16 @@ This is the first official release of the Mifos® X web application:
 - GLIM support limited
 - JLG not yet supported
 - Surveys not yet supported
+
+## Pull Request Previews
+
+Maintainers can comment `/preview` on a pull request to get a temporary public
+link to the web app built from that pull request. The preview signs in against
+the demo backend (`https://demo.mifos.community`) with the default login
+credentials. The link stays up for 30 minutes, or for a chosen time with
+`/preview 45` (up to 60 minutes), and then closes. Only people with write
+access to this repository can start a preview, and since the preview builds the
+pull request's code, only start one for a pull request you have looked over.
 
 ## Contributing
 

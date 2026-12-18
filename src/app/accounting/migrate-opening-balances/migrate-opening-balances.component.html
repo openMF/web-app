@@ -32,7 +32,7 @@
           </div>
 
           <div class="flex-15">
-            <button mat-raised-button color="primary" (click)="retrieveOpeningBalances()">
+            <button type="button" mat-raised-button color="primary" (click)="retrieveOpeningBalances()">
               {{ 'labels.buttons.Retrieve' | translate }}
             </button>
           </div>
@@ -104,7 +104,7 @@
             </div>
             @for (credit of glAccountEntries.controls; track credit; let i = $index) {
               <div class="flex-fill layout-row-wrap responsive-column content" formArrayName="glAccountEntries">
-                <div class="flex-fill layout-row-wrap gap-2percent responsive-column" [formGroupName]="i">
+                <div class="flex-100 layout-row-wrap gap-2percent responsive-column" [formGroupName]="i">
                   <div class="flex-8">
                     {{
                       openingBalancesData.glAccounts[i].glAccountType.value !==

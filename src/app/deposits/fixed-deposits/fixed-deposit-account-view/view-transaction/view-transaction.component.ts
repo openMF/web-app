@@ -70,6 +70,22 @@ export class ViewTransactionComponent {
     return false;
   }
 
+  /**
+   * Fineract can only edit a deposit or withdrawal that is not reversed and not part of a transfer,
+   * and only when the fixed deposit account is active or matured.
+   */
+  allowEdit(): boolean {
+    const transactionType = this.transactionData.transactionType;
+    const accountData = this.route.parent.snapshot.data['fixedDepositsAccountData'];
+    const status = accountData?.status;
+    return (
+      !!(status?.active || status?.matured) &&
+      !this.transactionData.reversed &&
+      !this.transactionData.transfer &&
+      !!(transactionType.deposit || transactionType.withdrawal)
+    );
+  }
+
   undoTransaction(): void {
     const undoTransactionAccountDialogRef = this.dialog.open(UndoTransactionDialogComponent);
     undoTransactionAccountDialogRef.afterClosed().subscribe((response: any) => {

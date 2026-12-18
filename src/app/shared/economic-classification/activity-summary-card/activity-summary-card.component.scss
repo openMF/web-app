@@ -1,0 +1,187 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  --activity-primary: var(--mat-sys-primary, var(--ds-blue-700));
+  --activity-muted: var(--mat-sys-on-surface-variant, var(--ds-text-2));
+  --activity-outline: var(--mat-sys-outline-variant, var(--ds-border));
+
+  display: block;
+  min-width: 0;
+}
+
+.activity-card {
+  border: 1px solid var(--activity-primary);
+  border-radius: var(--ds-radius-lg);
+  overflow: hidden;
+  background: var(--ds-surface);
+
+  &.unavailable {
+    border-color: var(--ds-partial);
+  }
+}
+
+.activity-head {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+  background: var(--ds-blue-20);
+  border-block-end: 1px solid var(--activity-outline);
+}
+
+.activity-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--ds-radius);
+  color: var(--ds-action-on-fill);
+  background: var(--activity-primary);
+}
+
+.activity-title {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.activity-code {
+  color: var(--activity-primary);
+  font-family: monospace;
+  font-weight: 600;
+}
+
+.activity-name {
+  overflow-wrap: anywhere;
+}
+
+.activity-notice {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  margin: 0;
+  padding: 8px 16px;
+  color: var(--ds-partial);
+  background: var(--ds-partial-bg);
+}
+
+.hierarchy {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding: 16px;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  li + li::before {
+    content: '›';
+    color: var(--activity-muted);
+  }
+}
+
+.chip {
+  display: inline-flex;
+  gap: 4px;
+  align-items: baseline;
+  max-width: 100%;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--activity-outline);
+  border-radius: var(--ds-radius-sm);
+  font-size: 0.875rem;
+
+  b {
+    font-family: monospace;
+  }
+}
+
+.chip-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.class-chip {
+  border-color: var(--activity-primary);
+  color: var(--activity-primary);
+}
+
+.derived-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin: 16px 0 0;
+}
+
+.derived-field {
+  flex: 1 1 160px;
+  min-width: 0;
+
+  &.wide {
+    flex-grow: 2;
+  }
+
+  dt {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-block-end: 8px;
+    font-weight: 600;
+
+    fa-icon {
+      color: var(--activity-muted);
+      font-size: 0.75rem;
+    }
+  }
+
+  dd {
+    margin: 0;
+    padding: 12px 16px;
+    border: 1px solid var(--activity-outline);
+    border-radius: var(--ds-radius);
+    background: var(--ds-surface-alt);
+    overflow-wrap: anywhere;
+  }
+}
+
+.derived-note {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0 0;
+  color: var(--activity-muted);
+  font-size: 0.875rem;
+}
+
+.activity-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  padding: 24px 16px;
+  border: 1px dashed var(--activity-outline);
+  border-radius: var(--ds-radius-lg);
+  color: var(--activity-muted);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}

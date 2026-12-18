@@ -1,0 +1,122 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.side-card {
+  border: 1px solid var(--mat-sys-outline-variant, var(--ds-border));
+  border-radius: var(--ds-radius-lg);
+  padding: 16px;
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow-xs);
+
+  > header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: 16px;
+  }
+
+  h3 {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.source-tag {
+  padding: 0 8px;
+  border: 1px solid var(--mat-sys-outline-variant, var(--ds-border));
+  border-radius: var(--ds-radius-sm);
+  color: var(--mat-sys-on-surface-variant, var(--ds-text-2));
+  font-size: 0.75rem;
+  line-height: 1.5rem;
+
+  &.preview {
+    border-color: var(--mat-sys-primary, var(--ds-blue-700));
+    color: var(--mat-sys-primary, var(--ds-blue-700));
+    background: var(--ds-blue-20);
+  }
+}
+
+.state {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+  color: var(--mat-sys-on-surface-variant, var(--ds-text-2));
+}
+
+dl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  transition: opacity 150ms ease;
+
+  &.stale {
+    opacity: 0.6;
+  }
+}
+
+.row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 8px;
+  border-block-end: 1px solid var(--mat-sys-outline-variant, var(--ds-border));
+
+  &:last-child {
+    border-block-end: 0;
+  }
+
+  dt {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  dd {
+    flex: 0 0 auto;
+    margin: 0;
+  }
+
+  &.overall dt {
+    font-weight: 600;
+  }
+}
+
+.note,
+.footnote {
+  color: var(--mat-sys-on-surface-variant, var(--ds-text-2));
+  font-size: 0.75rem;
+}
+
+.footnote {
+  margin-block-start: 8px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 16px;
+}

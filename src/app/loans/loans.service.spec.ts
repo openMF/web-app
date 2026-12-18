@@ -11,6 +11,7 @@ import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@a
 import { provideHttpClient } from '@angular/common/http';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
+import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 import { LoansService } from './loans.service';
 import { WorkingCapitalTransactionTemplateCommand } from './models/working-capital/working-capital-loan-account.model';
 import { CreditOriginationBoard } from './models/credit-origination-board.model';
@@ -113,12 +114,21 @@ describe('LoansService - Working Capital transaction template', () => {
     req.flush({});
   });
 
-  it('sends selected office and product identifiers and clamps paging to the backend bounds', () => {
-    service.getCreditOriginationDashboard({ officeId: 3, productId: 9, offset: 20000, limit: 500 }).subscribe();
+  it('sends selected office, product and customer profile and clamps paging to the backend bounds', () => {
+    service
+      .getCreditOriginationDashboard({
+        officeId: 3,
+        productId: 9,
+        customerProfile: 'SOLE_PROPRIETORSHIP',
+        offset: 20000,
+        limit: 500
+      })
+      .subscribe();
     const req = httpMock.expectOne((r) => r.url === '/v2/credit-applications/origination-dashboard');
 
     expect(req.request.params.get('officeId')).toBe('3');
     expect(req.request.params.get('productId')).toBe('9');
+    expect(req.request.params.get('customerProfile')).toBe('SOLE_PROPRIETORSHIP');
     expect(req.request.params.get('offset')).toBe('10000');
     expect(req.request.params.get('limit')).toBe('200');
     req.flush({});
@@ -333,5 +343,42 @@ describe('LoansService.isDownPaymentEnabled', () => {
     httpMock.expectOne((r) => r.url === '/loans/7').flush(null, { status: 500, statusText: 'Server Error' });
     expect(failed).toBe(true);
     expect(result).toBeUndefined();
+  });
+});
+
+describe('LoansService.getLoanAccountResource', () => {
+  let service: LoansService;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        LoansService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
+        { provide: Dates, useValue: { formatDate: () => '10 January 2026' } }
+      ]
+    });
+    service = TestBed.inject(LoansService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  it('keeps the global error alert by default', () => {
+    service.getLoanAccountResource('7', 'transactions').subscribe();
+
+    const req = httpMock.expectOne((r) => r.url === '/loans/7' && r.params.get('associations') === 'transactions');
+    expect(req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(false);
+    req.flush({});
+  });
+
+  it('skips the global error alert when asked to handle errors locally', () => {
+    service.getLoanAccountResource('7', 'transactions', true).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url === '/loans/7' && r.params.get('associations') === 'transactions');
+    expect(req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    req.flush({});
   });
 });

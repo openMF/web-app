@@ -6,34 +6,95 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
-import { of } from 'rxjs';
+import { Component } from '@angular/core';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter } from '@angular/router';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faBell } from '@fortawesome/free-solid-svg-icons';
+import { TranslateModule } from '@ngx-translate/core';
+import { delay, of } from 'rxjs';
 
 import { NotificationsService } from 'app/notifications/notifications.service';
 import { NotificationsTrayComponent } from './notifications-tray.component';
 
-describe('NotificationsTrayComponent', () => {
-  let getNotifications: jest.Mock;
+/** The toolbar only hosts the bell. It never redraws the bell by itself. */
+@Component({
+  template: '<mifosx-notifications-tray></mifosx-notifications-tray>',
+  imports: [NotificationsTrayComponent]
+})
+class ToolbarComponent {}
 
-  beforeEach(async () => {
-    getNotifications = jest.fn((isRead: boolean) =>
-      of({ pageItems: isRead ? [{ id: 1, isRead: true }] : [{ id: 2, isRead: false }] })
-    );
-    await TestBed.configureTestingModule({
-      imports: [NotificationsTrayComponent],
+describe('NotificationsTrayComponent', () => {
+  let unread: any[];
+  let fixture: ComponentFixture<ToolbarComponent>;
+
+  const badge = () => {
+    const button = fixture.nativeElement.querySelector('button');
+    return button.classList.contains('mat-badge-hidden')
+      ? 'hidden'
+      : button.querySelector('.mat-badge-content').textContent;
+  };
+  const notifications = (count: number) =>
+    Array.from({ length: count }, (_, id) => ({ id, content: 'New client created', createdAt: '2026-12-16' }));
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        ToolbarComponent,
+        TranslateModule.forRoot()
+      ],
       providers: [
-        { provide: NotificationsService, useValue: { getNotifications } },
-        { provide: Router, useValue: {} }
+        provideNoopAnimations(),
+        provideRouter([]),
+        {
+          provide: NotificationsService,
+          useValue: {
+            getNotifications: (isRead: boolean) => of({ pageItems: isRead ? [] : unread }).pipe(delay(100))
+          }
+        }
       ]
-    })
-      .overrideComponent(NotificationsTrayComponent, { set: { template: '', imports: [] } })
-      .compileComponents();
+    });
+    TestBed.inject(FaIconLibrary).addIcons(faBell);
   });
 
-  it('fetches read and unread notifications once each when it starts', () => {
-    const fixture = TestBed.createComponent(NotificationsTrayComponent);
-    fixture.componentInstance.ngOnInit();
+  it('shows the number of unread notifications as soon as they arrive', fakeAsync(() => {
+    unread = notifications(3);
+    fixture = TestBed.createComponent(ToolbarComponent);
+    fixture.detectChanges();
+    expect(badge()).toBe('hidden');
+
+    tick(100);
+    fixture.detectChanges();
+
+    expect(badge()).toBe('3');
+    fixture.destroy();
+  }));
+
+  it('updates the number when the next check finds a new notification', fakeAsync(() => {
+    unread = notifications(1);
+    fixture = TestBed.createComponent(ToolbarComponent);
+    fixture.detectChanges();
+    tick(100);
+    fixture.detectChanges();
+
+    unread = notifications(2);
+    tick(60 * 1000 + 100);
+    fixture.detectChanges();
+
+    expect(badge()).toBe('2');
+    fixture.destroy();
+  }));
+
+  it('fetches read and unread notifications once each when it starts', fakeAsync(() => {
+    const getNotifications = jest
+      .spyOn(TestBed.inject(NotificationsService), 'getNotifications')
+      .mockImplementation((isRead: boolean) =>
+        of({ pageItems: isRead ? [{ id: 1, isRead: true }] : [{ id: 2, isRead: false }] })
+      );
+    fixture = TestBed.createComponent(ToolbarComponent);
+    fixture.detectChanges();
 
     expect(getNotifications.mock.calls).toEqual([
       [
@@ -45,9 +106,9 @@ describe('NotificationsTrayComponent', () => {
         9
       ]
     ]);
-    expect(fixture.componentInstance.readNotifications).toEqual([{ id: 1, isRead: true }]);
-    expect(fixture.componentInstance.unreadNotifications).toEqual([{ id: 2, isRead: false }]);
-
-    fixture.componentInstance.ngOnDestroy();
-  });
+    const tray = fixture.debugElement.query(By.directive(NotificationsTrayComponent)).componentInstance;
+    expect(tray.readNotifications).toEqual([{ id: 1, isRead: true }]);
+    expect(tray.unreadNotifications).toEqual([{ id: 2, isRead: false }]);
+    fixture.destroy();
+  }));
 });

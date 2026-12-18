@@ -43,6 +43,9 @@ const log = new Logger('ErrorHandlerInterceptor');
 /** Screens with complete inline error states may suppress duplicate global alerts. */
 export const HANDLE_HTTP_ERROR_LOCALLY = new HttpContextToken<boolean>(() => false);
 
+/** Preserves shared renewal and session cleanup for 401s on locally handled requests. */
+export const HANDLE_SESSION_EXPIRY = new HttpContextToken<boolean>(() => false);
+
 /** Marks a request already retried after a token refresh, so it is never retried twice. */
 const RETRIED_AFTER_REFRESH = new HttpContextToken<boolean>(() => false);
 
@@ -85,6 +88,7 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
   private routeError(error: any, request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     if (request.context.get(HANDLE_HTTP_ERROR_LOCALLY)) {
       const handlesSessionExpiry =
+        request.context.get(HANDLE_SESSION_EXPIRY) ||
         /\/base-teller\/(?:cash-allocations|transaction-reversals|transaction-history)(?:[/?]|$)/.test(request.url) ||
         /\/users\/\d+(?:\?|$)/.test(request.url);
       if (error?.status === 401 && handlesSessionExpiry) {
@@ -254,7 +258,9 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
           if (result.outcome === 'unavailable') {
             // The token endpoint could not be reached, which says nothing about the
             // session: keep it and report the outage once for all requests that waited.
-            if (!this.reportedRefreshFailures.has(result)) {
+            // A screen that shows its own errors gets the 401 back without an alert, and
+            // the outage is left unreported so an ordinary request sharing it still alerts.
+            if (whenNotRenewed === 'endSession' && !this.reportedRefreshFailures.has(result)) {
               this.reportedRefreshFailures.add(result);
               this.alertService.alert({
                 type: this.translate.instant('errors.http.serviceUnavailable.title'),

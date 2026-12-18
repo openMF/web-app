@@ -79,6 +79,9 @@
 
     <!-- Metadata tables -->
     <div accountMetadata>
+      @if (fileCompleteness.enabled) {
+        <mifosx-client-file-completeness></mifosx-client-file-completeness>
+      }
       <div class="layout-row responsive-column">
         <div class="flex-50">
           <table class="account-overview">
@@ -472,6 +475,21 @@
         </svg>
         {{ 'labels.inputs.Personal Data' | translate }}
       </a>
+      @if (fileCompleteness.enabled) {
+        <a
+          mat-tab-link
+          [routerLink]="['./economic-activity']"
+          routerLinkActive
+          #economicActivity="routerLinkActive"
+          [active]="economicActivity.isActive"
+          data-testid="economic-activity-tab"
+        >
+          <svg class="tab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 7h18v13H3zM8 7V4h8v3"></path>
+          </svg>
+          {{ 'labels.economicActivity.tab.title' | translate }}
+        </a>
+      }
       @if (legalFigures.scope()) {
         <a
           mat-tab-link

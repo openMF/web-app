@@ -1530,7 +1530,83 @@
     "validation.msg.WORKINGCAPITALLOAN.repaymentFrequencyType.override.not.allowed.by.product": "이 값은 변경할 수 없습니다: 상품에서 허용하지 않습니다.",
     "validation.msg.wc.loan.transaction.adjust.by.delta.not.supported": "이 거래 유형은 운전자본 대출에서 차액으로 조정할 수 없습니다.",
     "validation.msg.WORKINGCAPITALLOAN.transactionAmount.zero.amount.not.supported": "조정 금액은 0일 수 없습니다.",
-    "validation.msg.WORKINGCAPITALLOAN.transactionAmount.delta.amount.should.not.result.in.negative": "조정으로 거래를 0 미만으로 줄일 수 없습니다."
+    "validation.msg.WORKINGCAPITALLOAN.transactionAmount.delta.amount.should.not.result.in.negative": "조정으로 거래를 0 미만으로 줄일 수 없습니다.",
+    "economicActivity": {
+      "catalog": {
+        "unavailable": "분류 카탈로그를 아직 사용할 수 없습니다. 관리자에게 버전을 가져와 활성화하도록 요청하세요.",
+        "forbidden": "분류 카탈로그를 조회할 권한이 없습니다.",
+        "notFound": "카탈로그 항목을 찾을 수 없습니다.",
+        "invalid": "카탈로그가 이 요청에 응답할 수 없습니다.",
+        "error": "카탈로그를 불러오지 못했습니다. 다시 시도하세요."
+      },
+      "search": {
+        "tooLong": "최대 100자까지 입력하세요.",
+        "codeTooLong": "코드의 자릿수가 너무 많습니다.",
+        "tooManyWords": "최대 6개 단어까지 입력하세요."
+      },
+      "class": {
+        "unavailable": "분류 카탈로그를 사용할 수 없습니다.",
+        "forbidden": "분류 카탈로그를 조회할 권한이 없습니다.",
+        "notFound": "이 분류는 현재 카탈로그에서 더 이상 사용할 수 없습니다. 다른 분류를 선택하세요.",
+        "invalid": "이 분류를 읽지 못했습니다.",
+        "error": "분류 세부 정보를 불러오지 못했습니다. 다시 선택해 재시도하세요.",
+        "required": "경제 활동을 선택하세요.",
+        "inactive": "분류 {{code}}은(는) 더 이상 선택할 수 없습니다. 현재 카탈로그의 활성 분류를 선택하세요.",
+        "unresolved": "저장된 활동({{value}})을 불러오지 못했습니다."
+      },
+      "occupation": {
+        "required": "직업을 선택하세요.",
+        "inactive": "직업 {{code}}은(는) 더 이상 선택할 수 없습니다. 활성 직업을 선택하세요.",
+        "incomplete": "목록에서 직업을 선택하세요.",
+        "unresolved": "저장된 직업({{id}})을 불러오지 못했습니다."
+      },
+      "work": {
+        "employer": "최대 {{max}}자까지 입력하세요.",
+        "phone": "{{digits}}자리 숫자를 입력하세요.",
+        "dependents": "{{min}}부터 {{max}}까지의 정수를 입력하세요."
+      },
+      "creation": {
+        "incomplete": "직업과 활동을 모두 선택하거나 이 단계를 비우세요."
+      },
+      "load": {
+        "failed": "경제 활동을 불러올 수 없습니다.",
+        "forbidden": "경제 활동을 볼 권한이 없습니다.",
+        "notFound": "고객을 찾을 수 없습니다."
+      },
+      "refresh": {
+        "failed": "최신 경제 활동을 불러올 수 없습니다. 저장하기 전에 다시 시도하세요.",
+        "afterWrite": "변경 사항은 저장되었지만 페이지에서 결과를 불러올 수 없습니다. 다시 시도하세요."
+      },
+      "risk": {
+        "previewFailed": "위험 미리 보기를 계산할 수 없습니다.",
+        "policyUnavailable": "위험 정책이 구성되지 않아 위험을 계산할 수 없습니다."
+      },
+      "save": {
+        "stale": "다른 사용자가 이 경제 활동을 변경했습니다. 최신 값을 불러왔으며 변경 사항은 유지되었습니다. 검토한 후 다시 저장하세요.",
+        "blocked": "저장하기 전에 직업과 활동 조합을 확인하세요.",
+        "forbidden": "경제 활동을 변경할 권한이 없습니다.",
+        "invalid": "일부 값이 거부되었습니다. 표시된 항목을 검토하세요.",
+        "ineligible": "고객의 상태 또는 법적 형태로 인해 이 변경을 할 수 없습니다.",
+        "notFound": "고객 또는 선택한 카탈로그 항목을 찾을 수 없습니다.",
+        "policyUnavailable": "위험 정책이 구성되지 않아 변경 사항을 저장할 수 없습니다.",
+        "uncertain": "결과를 알 수 없습니다. 다시 저장하세요. 같은 요청이 반복되며 두 번 적용되지 않습니다.",
+        "failed": "경제 활동을 저장할 수 없습니다. 다시 시도하세요.",
+        "fields": {
+          "occupationId": "이 직업은 사용할 수 없습니다. 활성 직업을 선택하세요.",
+          "industryClassCode": "이 활동은 사용할 수 없습니다. 활성 분류를 선택하세요.",
+          "employerName": "고용주 이름이 거부되었습니다.",
+          "seniorityId": "이 근속 기간 옵션은 유효하지 않습니다.",
+          "workPhone": "직장 전화가 거부되었습니다.",
+          "economicDependents": "부양가족 수가 거부되었습니다."
+        }
+      },
+      "acknowledge": {
+        "stale": "경제 활동이 변경되었습니다. 최신 값을 불러왔으니 조합을 다시 확인하세요.",
+        "uncertain": "결과를 알 수 없습니다. 다시 확인하세요. 같은 요청이 반복되며 두 번 적용되지 않습니다.",
+        "failed": "조합을 확인할 수 없습니다. 다시 시도하세요."
+      }
+    },
+    "error.msg.economic.activity.legacy.read.only": "이 항목은 이제 경제 활동 탭에서 관리되며 여기에서 변경할 수 없습니다."
   },
   "labels": {
     "legalFigures": {
@@ -1995,6 +2071,7 @@
       "Enable": "할 수 있게 하다",
       "Enable Delinquency": "연체 평가 활성화",
       "Expand All": "모두 확장",
+      "Edit Tasks": "작업 편집",
       "Export": "내보내다",
       "Export CSV": "CSV 내보내기",
       "Export KYC": "KYC 내보내기",
@@ -2055,6 +2132,7 @@
       "Pay Charge": "수수료 납부",
       "Payments": "결제",
       "Permissions": "권한",
+      "Edit Permissions": "권한 편집",
       "Pie Chart": "파이 차트",
       "Post Dividend": "배당 후",
       "Preview": "미리보기",
@@ -3590,6 +3668,10 @@
       "Configurable Terms and Settings": "구성 가능한 조건 및 설정",
       "Configuration Name": "구성 이름",
       "Configure Maker-Checker Tasks": "Maker-Checker 작업 구성",
+      "Search by task name or code": "작업 이름 또는 코드로 검색",
+      "Needs approval": "승인 필요",
+      "No approval needed": "승인 불필요",
+      "Changed tasks": "변경됨",
       "Confirm Approve": "확인 승인",
       "Confirm Password": "비밀번호 확인",
       "Confirmation Number": "확인 번호",
@@ -4625,6 +4707,12 @@
       "Search Client": "고객 검색",
       "Search Journal Entries": "저널 항목 검색",
       "Search Permissions": "권한 검색",
+      "Allowed": "허용",
+      "Changed": "변경됨",
+      "Granted": "부여됨",
+      "Not granted": "부여되지 않음",
+      "Permission": "권한",
+      "Search by permission name or code": "권한 이름 또는 코드로 검색",
       "Select Action": "작업 선택",
       "Select Client Members for Transfer": "이전할 고객 구성원 선택",
       "Select Currency": "통화 선택",
@@ -5468,6 +5556,7 @@
       "Payments": "결제",
       "Payout Refund": "지불금 환불",
       "Post Interest": "관심 게시",
+      "Update Deposit Amount": "입금 금액 업데이트",
       "Post Interest As On": "이자 게시를 현재 상태로 유지",
       "Premature Close": "조기 가까운 곳",
       "Prepay Loan": "선불대출",
@@ -5858,6 +5947,7 @@
       "Create Accounting Rule": "회계 규칙 생성",
       "Create Adhoc Query": "임시 쿼리 만들기",
       "Create Breach": "위반 생성",
+      "Create Cashier": "계산원 생성",
       "Create Center": "센터 만들기",
       "Create Charge": "청구 생성",
       "Create Client": "클라이언트 생성",
@@ -6206,6 +6296,13 @@
       "No pending loans for approval": "승인을 위해 보류 중인 대출이 없습니다.",
       "No pending rescheduled loan available for this account": "이 계좌에는 보류 중인 재예약 대출이 없습니다.",
       "No permissions found": "권한이 없습니다",
+      "Permissions granted of total": "전체 {{total}}개 중 {{granted}}개 권한 부여됨",
+      "Unsaved permission changes": "저장되지 않은 변경 {{count}}개",
+      "Permissions saved": "권한이 저장되었습니다.",
+      "Super user role cannot be edited": "Super user 역할은 모든 권한을 가지며 변경할 수 없습니다.",
+      "Role has all functions": "이 역할에는 모든 기능 권한이 있으므로 아래 선택과 관계없이 모든 작업을 할 수 있습니다.",
+      "Allowed permission hint": "이 역할은 이 작업을 수행할 수 있습니다",
+      "Checker permission hint": "메이커-체커가 켜져 있을 때 이 역할은 이 작업을 승인할 수 있습니다",
       "No repayment schedule available": "상환 일정을 사용할 수 없습니다",
       "No transaction data available": "거래 데이터가 없습니다",
       "No transactions yet": "아직 거래가 없습니다",
@@ -6395,6 +6492,12 @@
       "This will navigate the user to the searched activity.": "그러면 사용자가 검색된 활동으로 이동합니다.",
       "To": "에게",
       "To add or remove a task from the Maker-Checker list": "Maker-Checker 목록에서 작업을 추가하거나 제거합니다.",
+      "Maker checker tasks need approval of total": "{{total}}개 작업 중 {{selected}}개가 승인 필요",
+      "Unsaved task changes": "저장되지 않은 변경 {{count}}개",
+      "Maker checker tasks saved": "메이커-체커 작업이 저장되었습니다.",
+      "Needs approval hint": "이 작업은 적용되기 전에 다른 사용자의 승인이 필요합니다",
+      "Maker checker is turned off": "전역 구성에서 메이커-체커가 꺼져 있으므로 켜기 전까지는 어떤 작업도 승인이 필요하지 않습니다.",
+      "No tasks found": "작업을 찾을 수 없습니다",
       "To create a new role": "새 역할을 생성합니다.",
       "To create code,create": "코드를 생성하려면 코드 생성을 클릭하고 코드 이름을 입력하세요.",
       "To define new mapping.": "새 매핑을 정의합니다.",
@@ -7593,6 +7696,211 @@
       "loanChargeId": "수수료 ID",
       "debitAccountId": "GL 계정 ID (DEBIT)",
       "creditAccountId": "GL 계정 ID (CREDIT)"
+    },
+    "economicActivity": {
+      "choose": "활동 선택",
+      "change": "활동 변경",
+      "resolving": "저장된 활동을 불러오는 중…",
+      "retry": "다시 시도",
+      "groups": {
+        "PRIMARIA": "1차 산업",
+        "SECUNDARIA": "2차 산업",
+        "TERCIARIA": "3차 산업"
+      },
+      "levels": {
+        "SECTOR": "부문",
+        "SUBSECTOR": "하위 부문",
+        "RAMA": "업종",
+        "SUBRAMA": "세부 업종",
+        "CLASE": "분류"
+      },
+      "picker": {
+        "title": "경제 활동 선택",
+        "subtitle": "SCIAN México {{version}} 카탈로그 · {{count}}개 분류",
+        "searchLabel": "경제 활동 검색",
+        "searchPlaceholder": "이름 또는 코드로 검색 (예: “gas natural” 또는 “2111”)",
+        "mode": "보기",
+        "search": "검색",
+        "browse": "탐색",
+        "keyboardHelp": "이름 또는 코드를 입력해 검색하세요. 탐색 모드에서는 화살표 키로 열 사이와 열 안에서 이동하고, Enter 키로 항목을 열거나 선택하고, / 키로 검색창으로 돌아가고, Esc 키로 닫습니다.",
+        "popular": "내 지점에서 가장 많이 사용",
+        "savedUnavailable": "저장된 활동 {{code}} · {{name}} (SCIAN {{version}})은(는) 더 이상 선택할 수 없습니다. 현재 카탈로그의 활성 분류를 선택하세요.",
+        "loadingCatalog": "SCIAN 카탈로그를 불러오는 중…",
+        "loading": "불러오는 중…",
+        "noChildren": "활성 항목이 없습니다.",
+        "chooseSector": "부문을 선택하세요.",
+        "chooseSubsector": "하위 부문을 선택하세요.",
+        "chooseRama": "업종을 선택하세요.",
+        "results": "일치하는 분류",
+        "searchHint": "이름 또는 코드를 입력해 분류를 검색하세요.",
+        "searching": "검색 중…",
+        "noResults": "“{{query}}”와(과) 일치하는 분류가 없습니다.",
+        "resultCount": "{{count}}개 분류",
+        "truncated": "가장 잘 일치하는 결과만 표시됩니다. 이름이나 코드를 더 입력해 목록을 좁히세요.",
+        "selected": "선택됨",
+        "nothingSelected": "아직 선택된 분류가 없습니다",
+        "use": "이 활동 사용"
+      },
+      "summary": {
+        "empty": "아직 선택된 경제 활동이 없습니다.",
+        "inactive": "분류 {{code}}은(는) 더 이상 활성 상태가 아닙니다. 현재 분류를 선택하세요.",
+        "historical": "분류 {{code}}은(는) 현재 카탈로그가 아닌 SCIAN {{version}}에 속합니다. 현재 카탈로그의 분류를 선택하세요.",
+        "hierarchy": "분류 계층",
+        "group": "그룹",
+        "sector": "부문",
+        "subsector": "하위 부문",
+        "readOnly": "읽기 전용, 활동에서 자동 입력됨",
+        "derivedNote": "그룹, 부문, 하위 부문은 선택한 활동에서 자동으로 입력됩니다. 더 이상 따로 선택하지 않습니다.",
+        "title": "요약",
+        "noActivity": "선택된 활동 없음",
+        "scian": "SCIAN {{code}}",
+        "occupation": "직업",
+        "employer": "고용주",
+        "monthlyIncome": "월 소득",
+        "sourceOfFunds": "자금 출처",
+        "profileSource": "월 소득과 자금 출처는 거래 프로필에서 가져옵니다."
+      },
+      "occupation": {
+        "label": "직업",
+        "placeholder": "이름 또는 SINCO 코드로 검색",
+        "clear": "직업 지우기",
+        "truncated": "일치하는 직업이 더 있습니다. 계속 입력해 목록을 좁히세요.",
+        "resolving": "저장된 직업을 불러오는 중…",
+        "code": "SINCO {{code}}",
+        "catalogName": "SINCO",
+        "noResults": "“{{query}}”와(과) 일치하는 직업이 없습니다."
+      },
+      "tab": {
+        "title": "경제 활동",
+        "subtitle": "고객 파일과 자금세탁방지(AML) 위험 프로필에 사용되는 직업, 경제 활동 및 근무 정보입니다."
+      },
+      "sideColumn": "요약 및 위험",
+      "sections": {
+        "occupation": "직업",
+        "activity": "경제 활동",
+        "work": "근무 정보"
+      },
+      "class": {
+        "label": "경제 활동(SCIAN)"
+      },
+      "unsaved": "저장되지 않은 변경 사항",
+      "readOnly": {
+        "permission": "경제 활동을 볼 수는 있지만 변경할 수는 없습니다.",
+        "catalog": "분류 카탈로그를 아직 사용할 수 없어 경제 활동을 변경할 수 없습니다.",
+        "ineligible": "고객의 상태 또는 법적 형태로 인해 경제 활동을 변경할 수 없습니다."
+      },
+      "work": {
+        "employer": "고용주",
+        "seniority": "근속 기간",
+        "noSeniority": "지정 안 함",
+        "phone": "직장 전화",
+        "phoneHint": "{{digits}}자리",
+        "dependents": "경제적 부양가족",
+        "dependentsHint": "{{min}}~{{max}}"
+      },
+      "risk": {
+        "title": "위험 프로필에 미치는 영향",
+        "preview": "미리 보기, 저장되지 않음",
+        "saved": "저장됨",
+        "calculating": "위험 계산 중…",
+        "chooseBoth": "직업과 활동을 선택하면 위험 프로필에 미치는 영향을 볼 수 있습니다.",
+        "notCalculated": "위험 프로필이 아직 계산되지 않았습니다.",
+        "activity": "활동 위험",
+        "occupation": "직업 위험",
+        "transactional": "거래 프로필 위험",
+        "overall": "전체 위험",
+        "overallUnavailable": "모든 요소를 사용할 수 있을 때까지 전체 위험을 계산할 수 없습니다.",
+        "calculatedOn": "{{date}}에 계산됨",
+        "transactionalStatus": {
+          "SOURCE_UNAVAILABLE": "거래 프로필 소스가 구성되지 않았습니다.",
+          "MISSING": "고객에게 아직 거래 프로필이 없습니다.",
+          "UNMAPPED": "거래 프로필 값에 위험 수준이 지정되지 않았습니다.",
+          "UNKNOWN": "사용할 수 없음."
+        }
+      },
+      "congruence": {
+        "title": "일치 여부 검토",
+        "incompatible": "직업 “{{occupation}}”은(는) 일반적으로 활동 “{{activity}}”과(와) 맞지 않습니다. 올바른 조합이면 확인하고, 그렇지 않으면 활동을 변경하세요.",
+        "confirm": "올바릅니다",
+        "change": "활동 변경",
+        "blocking": "이 조합이 확인될 때까지 경제 활동을 저장할 수 없습니다.",
+        "requiresApproval": "확인 요청이 승인을 위해 전송됩니다.",
+        "noPermission": "이 조합을 확인할 권한이 없습니다. 활동을 변경하거나 관리자에게 문의하세요.",
+        "pending": "이 조합의 확인이 승인을 기다리고 있습니다.",
+        "pendingNotice": "확인 요청이 승인을 위해 전송되었습니다. 검토자가 승인하면 적용됩니다.",
+        "acknowledged": "맞지 않는 조합이 올바른 것으로 확인되었습니다.",
+        "noRule": "이 조합에 대한 일치 규칙이 없어 호환되는 것으로 확인되지 않았습니다.",
+        "proposed": "조합이 확인되었습니다. 적용하려면 변경 사항을 저장하세요.",
+        "confirmed": "조합이 올바른 것으로 확인되었습니다."
+      },
+      "legacy": {
+        "title": "이전 기록",
+        "readOnly": "읽기 전용",
+        "apply": "매핑된 값 사용",
+        "applied": "매핑된 직업과 활동이 양식에 복사되었습니다. 검토한 후 저장하세요.",
+        "status": {
+          "ALREADY_SELECTED": "이미 활동이 선택되어 있습니다.",
+          "NO_DATA": "이전 기록이 없습니다.",
+          "UNAVAILABLE": "이전 기록을 읽을 수 없습니다.",
+          "UNMAPPED": "이 값들은 새 카탈로그에 승인된 매핑이 없습니다. 직업과 활동을 선택하세요.",
+          "AMBIGUOUS": "이 값들은 여러 카탈로그 항목과 일치합니다. 직업과 활동을 선택하세요.",
+          "MAPPED": "이 값들은 승인된 직업과 활동에 매핑됩니다."
+        },
+        "fields": {
+          "occupation": "직업",
+          "industryClass": "경제 활동",
+          "employerName": "고용주",
+          "workPhone": "직장 전화",
+          "economicDependents": "경제적 부양가족"
+        }
+      },
+      "audit": {
+        "lastChange": "최종 변경: {{date}} · {{user}}",
+        "never": "아직 저장되지 않음",
+        "unknownUser": "알 수 없는 사용자"
+      },
+      "save": {
+        "action": "변경 사항 저장",
+        "saving": "저장 중…",
+        "saved": "경제 활동이 저장되었습니다.",
+        "pending": "변경 사항이 승인을 위해 전송되었습니다. 검토자가 승인할 때까지 저장된 값이 유지됩니다.",
+        "pendingBanner": "경제 활동 변경이 승인을 기다리고 있습니다."
+      },
+      "completeness": {
+        "title": "고객 파일",
+        "unavailable": "사용할 수 없음",
+        "fields": "필수 항목 {{required}}개 중 {{complete}}개",
+        "valueText": "{{percentage}}% 완료, 필수 항목 {{required}}개 중 {{complete}}개",
+        "scope": "입력된 필수 고객 데이터의 비율입니다. KYC 승인이나 AML 승인이 아닙니다."
+      },
+      "creation": {
+        "step": "경제 활동",
+        "intro": "선택 사항입니다. 직업과 활동을 모두 선택하거나, 이 단계를 비워 두고 나중에 고객 화면에서 완료하세요.",
+        "activityFailed": "고객이 생성되었지만 경제 활동은 저장되지 않았습니다. 경제 활동 탭에서 검토하세요.",
+        "clientPending": "고객이 승인을 위해 전송되었습니다. 고객이 승인되면 경제 활동을 추가하세요.",
+        "reviewCongruence": "고객이 생성되었습니다. 직업과 활동의 일치 여부를 검토하세요.",
+        "draftRestored": "고객을 생성할 때 입력한 경제 활동이 저장되지 않았습니다. 검토한 후 저장하세요.",
+        "alreadySaved": "고객을 생성할 때 입력한 경제 활동이 저장되었습니다."
+      }
+    },
+    "risk": {
+      "standard": {
+        "HIGH": "높은 위험",
+        "MEDIUM": "중간 위험",
+        "LOW": "낮은 위험",
+        "UNKNOWN": "위험 정보 없음"
+      },
+      "pld": {
+        "HIGH": "자금세탁방지 위험: 높음",
+        "MEDIUM": "자금세탁방지 위험: 중간",
+        "LOW": "자금세탁방지 위험: 낮음",
+        "UNKNOWN": "자금세탁방지 위험 정보 없음"
+      },
+      "defaultHint": "카탈로그 기본 수준: 준법감시 부서가 이 항목의 수준을 설정하지 않았습니다."
+    },
+    "numberStepper": {
+      "decrease": "{{label}} 줄이기",
+      "increase": "{{label}} 늘리기"
     }
   },
   "languages": {
@@ -8522,7 +8830,14 @@
       "elapsedDays": "경과 일수",
       "source": "출처",
       "kycEvidence": "KYC 증빙",
-      "days": "{{count}}일"
+      "days": "{{count}}일",
+      "enteredOn": "단계 진입일",
+      "daysSinceAction": "마지막 조치 이후 경과 일수",
+      "responsible": "담당자 또는 부서",
+      "reason": "조치가 필요한 이유",
+      "requirements": "미완료 요구 사항",
+      "mifosClientId": "Mifos 고객 ID",
+      "lastVerified": "마지막 확인"
     },
     "traffic": {
       "yellow": "노란색(1~5일)",
@@ -8535,6 +8850,35 @@
       "clientNotFound": "고객을 찾을 수 없습니다.",
       "forbidden": "이 등록 정보를 볼 권한이 없습니다.",
       "generic": "등록 상태를 불러올 수 없습니다. 다시 시도해 주세요."
+    },
+    "messages": {
+      "unavailable": "등록 상태를 확인할 수 없습니다.",
+      "missing": "일치하는 등록 기록이 없습니다.",
+      "stale": "등록 데이터가 최신 상태가 아닙니다.",
+      "activationPending": "고객 활성화가 아직 확인되지 않았습니다.",
+      "noRequirements": "기록된 미완료 요구 사항이 없습니다"
+    },
+    "crmStatuses": {
+      "NEW": "신규",
+      "DATA_COLLECTED": "데이터 수집 완료",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "신분증 및 세무 서류",
+      "UNDER_VERIFICATION": "검증 중",
+      "ACTION_REQUIRED": "조치 필요",
+      "VERIFIED": "검증 완료",
+      "HUMAN_REVIEW": "수동 검토",
+      "COMPLIANCE_REVIEW": "규정 준수 검토",
+      "WON": "성사",
+      "LOST": "미성사"
+    },
+    "decisions": {
+      "title": "담당자 결정 이력",
+      "empty": "기록된 담당자 결정이 없습니다.",
+      "humanReview": "수동 검토",
+      "creditBureau": "신용정보기관 조회 승인",
+      "aml": "자금 세탁 방지 결정",
+      "onboardingApproval": "가입 승인",
+      "decision": "결정",
+      "recordedAt": "날짜와 시간"
     }
   },
   "cashExchange": {
@@ -11520,6 +11864,56 @@
     "rejectOne": "신청 1건 거절",
     "searchScope": "텍스트 검색은 현재 페이지만 포함합니다. 추천 고객을 선택하면 해당 고객의 모든 신청을 검색합니다. 날짜 및 상품 필터는 모든 결과에 적용됩니다.",
     "pendingScope": "페이지 수는 대기 중인 신청을 기준으로 합니다. 상품 적격성은 각 페이지에서 확인합니다."
+  },
+  "commercialPortfolio": {
+    "applications": "신청",
+    "searchApplication": "신청 ID 또는 고객으로 검색",
+    "agingAttention": "확인 필요 · 1–5일",
+    "agingRecent": "미처리 0일",
+    "crmTimeline": "Twenty CRM 감사 타임라인",
+    "encryptedFile": "암호화된 고객 파일 열기",
+    "noApplications": "이 필터에 해당하는 신청이 없습니다.",
+    "title": "상업 포트폴리오 대시보드",
+    "stale": "새로 고침에 실패했습니다. 마지막으로 불러온 결과를 표시합니다.",
+    "crmUnavailable": "Twenty CRM 데이터가 없거나 오래되었습니다. 포트폴리오 결과가 불완전할 수 있습니다.",
+    "inOrigination": "대출 심사 진행 중",
+    "overTenDays": "10일 초과 미처리",
+    "cycleTime": "대출 실행까지 걸린 시간",
+    "actionRequiredRate": "조치 필요 비율",
+    "tenDayCompliance": "10일 규칙 준수율",
+    "funnel": "단계별 퍼널",
+    "conversionUnavailable": "전환율 없음",
+    "overdueList": "10일 넘게 미처리된 신청",
+    "agingOrder": "미처리 기간이 긴 순서",
+    "progress": "진행률",
+    "crmStatus": "Twenty CRM 상태",
+    "applicationDetail": "선택한 신청",
+    "openBoard": "개별 대시보드 열기",
+    "operations": "운영",
+    "loading": "여신 심사 대시보드를 불러오는 중...",
+    "error": "여신 심사 대시보드를 불러올 수 없습니다. 다시 시도하세요.",
+    "empty": "이 필터에 해당하는 정체된 신청이 없습니다.",
+    "slaCompliance": "SLA 준수율",
+    "scoreDistribution": "점수 분포",
+    "profile": "고객 프로필",
+    "clearFilters": "필터 초기화",
+    "applicationCount": "신청 {{count}}건",
+    "application": "신청",
+    "inactivity": "미처리 일수",
+    "score": "점수",
+    "responsible": "담당 직원",
+    "recordedDecisions": "담당자 결정",
+    "scores": {
+      "PRE_APPROVED": "사전 승인",
+      "HUMAN_REVIEW": "검토 중",
+      "REJECTED": "거부됨",
+      "notFinalized": "최종 점수 대기 중"
+    },
+    "profiles": {
+      "NATURAL_PERSON": "자연인",
+      "LEGAL_ENTITY": "법인",
+      "SOLE_PROPRIETORSHIP": "개인사업자"
+    }
   },
   "commercialPipeline": {
     "tab": "영업 패널",

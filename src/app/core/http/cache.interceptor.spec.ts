@@ -205,6 +205,31 @@ describe('CacheInterceptor', () => {
     });
   });
 
+  it('empties the cache when a write is cancelled before its response arrives', () => {
+    const read = new HttpRequest('GET', '/api/v1/clients/1/notes');
+    httpCacheService.setCacheData(cacheKey(read), new HttpResponse({ body: [], status: 200 }));
+    nextHandler.handle.mockReturnValue(new Subject<HttpResponse<any>>());
+
+    const subscription = interceptor
+      .intercept(new HttpRequest('POST', '/api/v1/clients/1/notes', { note: 'Called' }), nextHandler as any)
+      .subscribe();
+    subscription.unsubscribe();
+
+    expect(httpCacheService.getCacheData(cacheKey(read))).toBeNull();
+  });
+
+  it('empties the cache once for a write that completed before it was unsubscribed', () => {
+    const cleanCache = jest.spyOn(httpCacheService, 'cleanCache');
+    nextHandler.handle.mockReturnValue(of(new HttpResponse({ status: 200 })));
+
+    const subscription = interceptor
+      .intercept(new HttpRequest('POST', '/api/v1/clients/1/notes', { note: 'Called' }), nextHandler as any)
+      .subscribe();
+    subscription.unsubscribe();
+
+    expect(cleanCache).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps the cache while a write is still in flight', () => {
     const read = new HttpRequest('GET', '/api/v1/clients/1');
     const cached = new HttpResponse({ body: { id: 1 }, status: 200 });

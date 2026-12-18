@@ -98,6 +98,26 @@ describe('BulkLoanReassignmnetComponent', () => {
     expect(component.loans).toEqual([]);
   });
 
+  it('should send only the loans of the officer that is selected now', () => {
+    pickOfficeAndOfficer();
+
+    component.getFromOfficers(11);
+    component.getLoans({ checked: true }, 8);
+    component.submit();
+
+    expect(organizationService.createLoanReassignment).toHaveBeenCalledWith(expect.objectContaining({ loans: [8] }));
+  });
+
+  it('should drop the old loans from the page and an officer that is now on both sides', () => {
+    pickOfficeAndOfficer();
+    organizationService.getOfficerTemplate.mockReturnValueOnce(new Subject<any>());
+
+    component.getFromOfficers(11);
+
+    expect(component.officerTemplate).toBeUndefined();
+    expect(component.bulkLoanForm.controls.toLoanOfficerId.value).toBe('');
+  });
+
   it('should ignore responses that arrive late for the previous office', () => {
     const office$ = new Subject<any>();
     const officer$ = new Subject<any>();

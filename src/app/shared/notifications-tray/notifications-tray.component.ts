@@ -7,7 +7,15 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, ViewEncapsulation, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  OnDestroy,
+  ViewEncapsulation,
+  inject
+} from '@angular/core';
 import { Router } from '@angular/router';
 
 /** Custom Services */
@@ -45,6 +53,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 export class NotificationsTrayComponent implements OnInit, OnDestroy {
   notificationsService = inject(NotificationsService);
   private router = inject(Router);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Wait time between API status calls 60 seg */
   waitTime = environment.waitTimeForNotifications || 60;
@@ -93,6 +102,8 @@ export class NotificationsTrayComponent implements OnInit, OnDestroy {
   setNotifications() {
     const length = this.unreadNotifications.length;
     this.displayedReadNotifications = length < 9 ? this.readNotifications.slice(0, 9 - length) : [];
+    // The notifications arrive after the bell is drawn, so it has to be told to draw the new count.
+    this.changeDetectorRef.markForCheck();
   }
 
   /**

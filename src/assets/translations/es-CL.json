@@ -1530,7 +1530,83 @@
     "validation.msg.WORKINGCAPITALLOAN.repaymentFrequencyType.override.not.allowed.by.product": "Este valor no se puede modificar: el producto no lo permite.",
     "validation.msg.wc.loan.transaction.adjust.by.delta.not.supported": "Este tipo de transacción no se puede ajustar por diferencia en un préstamo de Capital de Trabajo.",
     "validation.msg.WORKINGCAPITALLOAN.transactionAmount.zero.amount.not.supported": "El monto del ajuste no puede ser cero.",
-    "validation.msg.WORKINGCAPITALLOAN.transactionAmount.delta.amount.should.not.result.in.negative": "El ajuste no puede reducir la transacción por debajo de cero."
+    "validation.msg.WORKINGCAPITALLOAN.transactionAmount.delta.amount.should.not.result.in.negative": "El ajuste no puede reducir la transacción por debajo de cero.",
+    "economicActivity": {
+      "catalog": {
+        "unavailable": "El catálogo de clasificación aún no está disponible. Pide a un administrador que importe y active una versión.",
+        "forbidden": "No tienes permiso para consultar los catálogos de clasificación.",
+        "notFound": "No se encontró el elemento del catálogo.",
+        "invalid": "El catálogo no pudo atender esta solicitud.",
+        "error": "No se pudo cargar el catálogo. Inténtalo de nuevo."
+      },
+      "search": {
+        "tooLong": "Usa como máximo 100 caracteres.",
+        "codeTooLong": "El código tiene demasiados dígitos.",
+        "tooManyWords": "Usa como máximo 6 palabras."
+      },
+      "class": {
+        "unavailable": "El catálogo de clasificación no está disponible.",
+        "forbidden": "No tienes permiso para consultar los catálogos de clasificación.",
+        "notFound": "Esta clase ya no está disponible en el catálogo vigente. Elige otra.",
+        "invalid": "No se pudo leer esta clase.",
+        "error": "No se pudieron cargar los datos de la clase. Elígela de nuevo para reintentar.",
+        "required": "Elige una actividad económica.",
+        "inactive": "La clase {{code}} ya no se puede elegir. Elige una clase activa del catálogo vigente.",
+        "unresolved": "No se pudo cargar la actividad guardada ({{value}})."
+      },
+      "occupation": {
+        "required": "Elige una ocupación.",
+        "inactive": "La ocupación {{code}} ya no se puede elegir. Elige una ocupación activa.",
+        "incomplete": "Elige una ocupación de la lista.",
+        "unresolved": "No se pudo cargar la ocupación guardada ({{id}})."
+      },
+      "work": {
+        "employer": "Use como máximo {{max}} caracteres.",
+        "phone": "Ingrese {{digits}} dígitos.",
+        "dependents": "Ingrese un número entero de {{min}} a {{max}}."
+      },
+      "creation": {
+        "incomplete": "Elija la ocupación y la actividad, o deje vacío este paso."
+      },
+      "load": {
+        "failed": "No se pudo cargar la actividad económica.",
+        "forbidden": "No tiene permiso para consultar la actividad económica.",
+        "notFound": "No se encontró el cliente."
+      },
+      "refresh": {
+        "failed": "No se pudo cargar la actividad económica más reciente. Inténtelo de nuevo antes de guardar.",
+        "afterWrite": "El cambio se guardó, pero la página no pudo cargar el resultado. Inténtelo de nuevo para verlo."
+      },
+      "risk": {
+        "previewFailed": "No se pudo calcular la vista previa del riesgo.",
+        "policyUnavailable": "La política de riesgo no está configurada, por lo que no se puede calcular el riesgo."
+      },
+      "save": {
+        "stale": "Otra persona modificó esta actividad económica. Se cargaron los valores más recientes y se conservaron sus cambios. Revíselos y guarde de nuevo.",
+        "blocked": "Confirme la combinación de ocupación y actividad antes de guardar.",
+        "forbidden": "No tiene permiso para modificar la actividad económica.",
+        "invalid": "Algunos valores fueron rechazados. Revise los campos marcados.",
+        "ineligible": "El estado o la forma jurídica del cliente no permite este cambio.",
+        "notFound": "No se encontró el cliente o una entrada seleccionada del catálogo.",
+        "policyUnavailable": "La política de riesgo no está configurada, por lo que no se puede guardar el cambio.",
+        "uncertain": "Se desconoce el resultado. Guarde de nuevo: se repite la misma solicitud y no se aplica dos veces.",
+        "failed": "No se pudo guardar la actividad económica. Inténtelo de nuevo.",
+        "fields": {
+          "occupationId": "Esta ocupación no se puede usar. Elija una ocupación activa.",
+          "industryClassCode": "Esta actividad no se puede usar. Elija una clase activa.",
+          "employerName": "Se rechazó el nombre de la empresa.",
+          "seniorityId": "Esta opción de antigüedad no es válida.",
+          "workPhone": "Se rechazó el teléfono del trabajo.",
+          "economicDependents": "Se rechazó el número de dependientes."
+        }
+      },
+      "acknowledge": {
+        "stale": "La actividad económica cambió. Se cargaron los valores más recientes; confirme la combinación de nuevo.",
+        "uncertain": "Se desconoce el resultado. Confirme de nuevo: se repite la misma solicitud y no se aplica dos veces.",
+        "failed": "No se pudo confirmar la combinación. Inténtelo de nuevo."
+      }
+    },
+    "error.msg.economic.activity.legacy.read.only": "Estos campos ahora se administran en la pestaña Actividad económica y no se pueden modificar aquí."
   },
   "labels": {
     "legalFigures": {
@@ -1997,6 +2073,7 @@
       "Enable": "Permitir",
       "Enable Delinquency": "Habilitar Morosidad",
       "Expand All": "Expandir Todo",
+      "Edit Tasks": "Editar tareas",
       "Export": "Exportar",
       "Export CSV": "Exportar CSV",
       "Export KYC": "Exportar KYC",
@@ -2057,6 +2134,7 @@
       "Pay Charge": "Pagar Cargo",
       "Payments": "Pagos",
       "Permissions": "Permisos",
+      "Edit Permissions": "Editar permisos",
       "Pie Chart": "Gráfico circular",
       "Post Dividend": "Publicar dividendo",
       "Preview": "Vista previa",
@@ -3590,6 +3668,10 @@
       "Configurable Terms and Settings": "Términos y Condiciones configurables",
       "Configuration Name": "Nombre de configuración",
       "Configure Maker-Checker Tasks": "Configurar tareas de Maker-Checker",
+      "Search by task name or code": "Buscar por nombre o código de tarea",
+      "Needs approval": "Requiere aprobación",
+      "No approval needed": "No requiere aprobación",
+      "Changed tasks": "Modificado",
       "Confirm Approve": "Confirmar Aprobar",
       "Confirm Password": "Confirmar Contraseña",
       "Confirmation Number": "Número de confirmación",
@@ -4628,6 +4710,12 @@
       "Search Client": "Buscar cliente",
       "Search Journal Entries": "Buscar entradas de diario",
       "Search Permissions": "Buscar permisos",
+      "Allowed": "Permitido",
+      "Changed": "Modificado",
+      "Granted": "Otorgado",
+      "Not granted": "No otorgado",
+      "Permission": "Permiso",
+      "Search by permission name or code": "Buscar por nombre o código de permiso",
       "Select Action": "Seleccionar acción",
       "Select Client Members for Transfer": "Seleccionar miembros clientes para transferir",
       "Select Currency": "Seleccione el tipo de moneda",
@@ -5469,6 +5557,7 @@
       "Payments": "Pagos",
       "Payout Refund": "Reembolso de pago",
       "Post Interest": "Publicar interés",
+      "Update Deposit Amount": "Actualizar cantidad del depósito",
       "Post Interest As On": "Publicar interés como en",
       "Premature Close": "Cierre prematuro",
       "Prepay Loan": "Prepagar crédito",
@@ -5859,6 +5948,7 @@
       "Create Accounting Rule": "Crear regla de contabilidad",
       "Create Adhoc Query": "Crear consulta ad hoc",
       "Create Breach": "Crear Incumplimiento",
+      "Create Cashier": "Crear cajero",
       "Create Center": "Crear centro",
       "Create Charge": "Crear cargo",
       "Create Client": "Crear cliente",
@@ -6211,6 +6301,13 @@
       "No pending loans for approval": "No hay Créditos pendientes de aprobación.",
       "No pending rescheduled loan available for this account": "No hay ningún Crédito reprogramado pendiente encontrado para esta cuenta.",
       "No permissions found": "No se encontraron permisos",
+      "Permissions granted of total": "{{granted}} de {{total}} permisos otorgados",
+      "Unsaved permission changes": "{{count}} cambios sin guardar",
+      "Permissions saved": "Permisos guardados.",
+      "Super user role cannot be edited": "El rol Super user tiene todos los permisos y no se puede modificar.",
+      "Role has all functions": "Este rol tiene el permiso Todas las funciones, por lo que puede hacer todo, sin importar lo que se seleccione abajo.",
+      "Allowed permission hint": "El rol puede realizar esta acción",
+      "Checker permission hint": "El rol puede aprobar esta acción cuando el control maker-checker está activado",
       "No repayment schedule available": "No hay cronograma de pagos encontrado",
       "No transaction data available": "No hay datos de transacciones disponibles",
       "No transactions yet": "Aún no hay transacciones",
@@ -6411,6 +6508,12 @@
       "This will navigate the user to the searched activity.": "Esto llevará al usuario a la actividad buscada.",
       "To": "a",
       "To add or remove a task from the Maker-Checker list": "Para agregar o eliminar una tarea de la lista de Maker-Checker.",
+      "Maker checker tasks need approval of total": "{{selected}} de {{total}} tareas requieren aprobación",
+      "Unsaved task changes": "{{count}} cambios sin guardar",
+      "Maker checker tasks saved": "Tareas de maker-checker guardadas.",
+      "Needs approval hint": "Un segundo usuario debe aprobar esta tarea antes de que tenga efecto",
+      "Maker checker is turned off": "Maker-checker está desactivado en Configuraciones globales, por lo que ninguna tarea requiere aprobación hasta que se active.",
+      "No tasks found": "No se encontraron tareas",
       "To create a new role": "Para crear un nuevo rol.",
       "To create code,create": "Para crear código, haga clic en crear código e ingrese el nombre del código.",
       "To define new mapping.": "Para definir un nuevo mapeo.",
@@ -7593,6 +7696,211 @@
       "loanChargeId": "Cargos / Comisiones ID",
       "debitAccountId": "Cuenta de mayor ID (DEBIT)",
       "creditAccountId": "Cuenta de mayor ID (CREDIT)"
+    },
+    "economicActivity": {
+      "choose": "Elegir actividad",
+      "change": "Cambiar actividad",
+      "resolving": "Cargando la actividad guardada…",
+      "retry": "Reintentar",
+      "groups": {
+        "PRIMARIA": "Primaria",
+        "SECUNDARIA": "Secundaria",
+        "TERCIARIA": "Terciaria"
+      },
+      "levels": {
+        "SECTOR": "Sector",
+        "SUBSECTOR": "Subsector",
+        "RAMA": "Rama",
+        "SUBRAMA": "Subrama",
+        "CLASE": "Clase"
+      },
+      "picker": {
+        "title": "Elegir actividad económica",
+        "subtitle": "Catálogo SCIAN México {{version}} · {{count}} clases",
+        "searchLabel": "Buscar actividades económicas",
+        "searchPlaceholder": "Busca por nombre o código, p. ej. “gas natural” o “2111”",
+        "mode": "Vista",
+        "search": "Buscar",
+        "browse": "Explorar",
+        "keyboardHelp": "Escribe para buscar por nombre o código. En Explorar, usa las flechas para moverte entre las columnas y dentro de ellas, Enter para abrir o elegir una opción, / para volver a la búsqueda y Esc para cerrar.",
+        "popular": "Más usadas en tu sucursal",
+        "savedUnavailable": "La actividad guardada {{code}} · {{name}} (SCIAN {{version}}) ya no se puede elegir. Elige una clase activa del catálogo vigente.",
+        "loadingCatalog": "Cargando el catálogo SCIAN…",
+        "loading": "Cargando…",
+        "noChildren": "No hay elementos activos.",
+        "chooseSector": "Elige un sector.",
+        "chooseSubsector": "Elige un subsector.",
+        "chooseRama": "Elige una rama.",
+        "results": "Clases encontradas",
+        "searchHint": "Escribe un nombre o un código para buscar clases.",
+        "searching": "Buscando…",
+        "noResults": "Ninguna clase coincide con “{{query}}”.",
+        "resultCount": "{{count}} clases",
+        "truncated": "Solo se muestran las mejores coincidencias. Escribe más del nombre o del código para acotar la lista.",
+        "selected": "Seleccionada",
+        "nothingSelected": "Aún no hay una clase seleccionada",
+        "use": "Usar esta actividad"
+      },
+      "summary": {
+        "empty": "Aún no se ha elegido una actividad económica.",
+        "inactive": "La clase {{code}} ya no está activa. Elige una clase vigente.",
+        "historical": "La clase {{code}} pertenece a SCIAN {{version}}, que ya no es el catálogo vigente. Elige una clase del catálogo vigente.",
+        "hierarchy": "Jerarquía de la clasificación",
+        "group": "Grupo",
+        "sector": "Sector",
+        "subsector": "Subsector",
+        "readOnly": "Solo lectura; se llena a partir de la actividad",
+        "derivedNote": "Grupo, sector y subsector se llenan solos al elegir la actividad. Ya no se consultan por separado.",
+        "title": "Resumen",
+        "noActivity": "Sin actividad seleccionada",
+        "scian": "SCIAN {{code}}",
+        "occupation": "Ocupación",
+        "employer": "Empresa",
+        "monthlyIncome": "Ingreso mensual",
+        "sourceOfFunds": "Origen de los recursos",
+        "profileSource": "El ingreso mensual y el origen de los recursos provienen del perfil transaccional."
+      },
+      "occupation": {
+        "label": "Ocupación",
+        "placeholder": "Busca por nombre o código SINCO",
+        "code": "SINCO {{code}}",
+        "catalogName": "SINCO",
+        "clear": "Quitar ocupación",
+        "truncated": "Hay más ocupaciones que coinciden. Sigue escribiendo para acotar la lista.",
+        "resolving": "Cargando la ocupación guardada…",
+        "noResults": "Ninguna ocupación coincide con “{{query}}”."
+      },
+      "tab": {
+        "title": "Actividad económica",
+        "subtitle": "Ocupación, actividad económica e información laboral para el expediente del cliente y el perfil de riesgo PLD."
+      },
+      "sideColumn": "Resumen y riesgo",
+      "sections": {
+        "occupation": "Ocupación",
+        "activity": "Actividad económica",
+        "work": "Información laboral"
+      },
+      "class": {
+        "label": "Actividad económica (SCIAN)"
+      },
+      "unsaved": "Cambios sin guardar",
+      "readOnly": {
+        "permission": "Puede consultar la actividad económica, pero no modificarla.",
+        "catalog": "Los catálogos de clasificación aún no están disponibles, por lo que no se puede modificar la actividad económica.",
+        "ineligible": "El estado o la forma jurídica del cliente no permite modificar la actividad económica."
+      },
+      "work": {
+        "employer": "Empresa donde trabaja",
+        "seniority": "Antigüedad",
+        "noSeniority": "Sin especificar",
+        "phone": "Teléfono del trabajo",
+        "phoneHint": "{{digits}} dígitos",
+        "dependents": "Dependientes económicos",
+        "dependentsHint": "De {{min}} a {{max}}"
+      },
+      "risk": {
+        "title": "Efecto en el perfil de riesgo",
+        "preview": "Vista previa, sin guardar",
+        "saved": "Guardado",
+        "calculating": "Calculando el riesgo…",
+        "chooseBoth": "Elija una ocupación y una actividad para ver su efecto en el perfil de riesgo.",
+        "notCalculated": "El perfil de riesgo aún no se ha calculado.",
+        "activity": "Riesgo de la actividad",
+        "occupation": "Riesgo de la ocupación",
+        "transactional": "Riesgo del perfil transaccional",
+        "overall": "Riesgo general",
+        "overallUnavailable": "El riesgo general no se puede calcular hasta que todos los factores estén disponibles.",
+        "calculatedOn": "Calculado el {{date}}",
+        "transactionalStatus": {
+          "SOURCE_UNAVAILABLE": "La fuente del perfil transaccional no está configurada.",
+          "MISSING": "El cliente aún no tiene perfil transaccional.",
+          "UNMAPPED": "El valor del perfil transaccional no tiene un nivel de riesgo asignado.",
+          "UNKNOWN": "No disponible."
+        }
+      },
+      "congruence": {
+        "title": "Revisa la congruencia",
+        "incompatible": "La ocupación “{{occupation}}” no suele ser compatible con la actividad “{{activity}}”. Confirme la combinación si es correcta o cambie la actividad.",
+        "confirm": "Es correcta",
+        "change": "Cambiar actividad",
+        "blocking": "La actividad económica no se puede guardar hasta confirmar esta combinación.",
+        "requiresApproval": "Su confirmación se enviará a aprobación.",
+        "noPermission": "No tiene permiso para confirmar esta combinación. Cambie la actividad o consulte a un supervisor.",
+        "pending": "La confirmación de esta combinación está pendiente de aprobación.",
+        "pendingNotice": "La confirmación se envió a aprobación. Se aplicará cuando un autorizador la apruebe.",
+        "acknowledged": "Combinación incompatible confirmada como correcta.",
+        "noRule": "No existe una regla de congruencia para esta combinación, por lo que no se ha confirmado como compatible.",
+        "proposed": "Combinación confirmada. Guarde los cambios para aplicarla.",
+        "confirmed": "Combinación confirmada como correcta."
+      },
+      "legacy": {
+        "title": "Registro anterior",
+        "readOnly": "Solo lectura",
+        "apply": "Usar los valores asignados",
+        "applied": "La ocupación y la actividad asignadas se copiaron al formulario. Revíselas y guarde.",
+        "status": {
+          "ALREADY_SELECTED": "Ya hay una actividad seleccionada.",
+          "NO_DATA": "No hay registro anterior.",
+          "UNAVAILABLE": "No se pudo leer el registro anterior.",
+          "UNMAPPED": "Estos valores no tienen una equivalencia aprobada en los nuevos catálogos. Elija la ocupación y la actividad.",
+          "AMBIGUOUS": "Estos valores coinciden con más de una entrada del catálogo. Elija la ocupación y la actividad.",
+          "MAPPED": "Estos valores corresponden a una ocupación y una actividad aprobadas."
+        },
+        "fields": {
+          "occupation": "Ocupación",
+          "industryClass": "Actividad económica",
+          "employerName": "Empresa donde trabaja",
+          "workPhone": "Teléfono del trabajo",
+          "economicDependents": "Dependientes económicos"
+        }
+      },
+      "audit": {
+        "lastChange": "Último cambio: {{date}} · {{user}}",
+        "never": "Aún no se ha guardado",
+        "unknownUser": "usuario desconocido"
+      },
+      "save": {
+        "action": "Guardar cambios",
+        "saving": "Guardando…",
+        "saved": "Se guardó la actividad económica.",
+        "pending": "El cambio se envió a aprobación. Los valores guardados siguen vigentes hasta que un autorizador lo apruebe.",
+        "pendingBanner": "Un cambio de la actividad económica está pendiente de aprobación."
+      },
+      "completeness": {
+        "title": "Expediente",
+        "unavailable": "No disponible",
+        "fields": "{{complete}} de {{required}} campos requeridos",
+        "valueText": "{{percentage}} % completo, {{complete}} de {{required}} campos requeridos",
+        "scope": "Proporción de los datos requeridos del cliente que están ingresados. No es una aprobación KYC ni una validación PLD."
+      },
+      "creation": {
+        "step": "ACTIVIDAD ECONÓMICA",
+        "intro": "Opcional. Elija la ocupación y la actividad, o deje este paso vacío y complételo después desde el cliente.",
+        "activityFailed": "El cliente se creó, pero su actividad económica no se guardó. Revísela en la pestaña Actividad económica.",
+        "clientPending": "El cliente se envió a aprobación. Agregue la actividad económica cuando el cliente sea aprobado.",
+        "reviewCongruence": "El cliente se creó. Revise la congruencia entre su ocupación y su actividad.",
+        "draftRestored": "La actividad económica ingresada al crear el cliente no se guardó. Revísela y guarde.",
+        "alreadySaved": "La actividad económica ingresada al crear el cliente se guardó."
+      }
+    },
+    "risk": {
+      "standard": {
+        "HIGH": "Riesgo alto",
+        "MEDIUM": "Riesgo medio",
+        "LOW": "Riesgo bajo",
+        "UNKNOWN": "Riesgo no disponible"
+      },
+      "pld": {
+        "HIGH": "Riesgo PLA alto",
+        "MEDIUM": "Riesgo PLA medio",
+        "LOW": "Riesgo PLA bajo",
+        "UNKNOWN": "Riesgo PLA no disponible"
+      },
+      "defaultHint": "Nivel predeterminado del catálogo: Cumplimiento no ha asignado un nivel a este elemento."
+    },
+    "numberStepper": {
+      "decrease": "Disminuir {{label}}",
+      "increase": "Aumentar {{label}}"
     }
   },
   "languages": {
@@ -8522,7 +8830,14 @@
       "elapsedDays": "Días transcurridos",
       "source": "Origen",
       "kycEvidence": "Evidencia KYC",
-      "days": "{{count}} días"
+      "days": "{{count}} días",
+      "enteredOn": "Fecha de ingreso a la etapa",
+      "daysSinceAction": "Días desde la última acción",
+      "responsible": "Persona o área responsable",
+      "reason": "Motivo de la acción requerida",
+      "requirements": "Requisitos pendientes",
+      "mifosClientId": "ID del cliente en Mifos",
+      "lastVerified": "Última verificación"
     },
     "traffic": {
       "yellow": "Amarillo (1–5 días)",
@@ -8535,6 +8850,35 @@
       "clientNotFound": "No se encontró el cliente.",
       "forbidden": "No tiene permiso para ver esta información de enrolamiento.",
       "generic": "No se pudo cargar el estado de enrolamiento. Inténtelo nuevamente."
+    },
+    "messages": {
+      "unavailable": "El estado de incorporación no está disponible.",
+      "missing": "No hay un registro de incorporación que coincida.",
+      "stale": "Los datos de incorporación están desactualizados.",
+      "activationPending": "Aún no se ha confirmado la activación del cliente.",
+      "noRequirements": "No se registraron requisitos pendientes"
+    },
+    "crmStatuses": {
+      "NEW": "Nuevo",
+      "DATA_COLLECTED": "Datos recopilados",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Documentos de identidad y tributarios",
+      "UNDER_VERIFICATION": "En verificación",
+      "ACTION_REQUIRED": "Acción requerida",
+      "VERIFIED": "Verificado",
+      "HUMAN_REVIEW": "Revisión humana",
+      "COMPLIANCE_REVIEW": "Revisión de Cumplimiento",
+      "WON": "Ganado",
+      "LOST": "Perdido"
+    },
+    "decisions": {
+      "title": "Historial de decisiones humanas",
+      "empty": "No se registraron decisiones humanas.",
+      "humanReview": "Revisión humana",
+      "creditBureau": "Autorización de consulta al buró de crédito",
+      "aml": "Decisión sobre prevención de lavado de activos",
+      "onboardingApproval": "Aprobación de la incorporación",
+      "decision": "Decisión",
+      "recordedAt": "Fecha y hora"
     }
   },
   "cashExchange": {
@@ -11368,6 +11712,56 @@
     "rejectOne": "Rechazar 1 solicitud",
     "searchScope": "El texto busca solo en esta página. Seleccione un cliente sugerido para buscar todas sus solicitudes; los filtros de fecha y producto abarcan todos los resultados.",
     "pendingScope": "La paginación cuenta solicitudes pendientes. La elegibilidad del producto se comprueba en cada página."
+  },
+  "commercialPortfolio": {
+    "applications": "Solicitudes",
+    "searchApplication": "Buscar por ID de solicitud o cliente",
+    "agingAttention": "Requiere atención · 1–5 días",
+    "agingRecent": "0 días sin acción",
+    "crmTimeline": "Historial de auditoría de Twenty CRM",
+    "encryptedFile": "Abrir expediente cifrado",
+    "noApplications": "No hay solicitudes que coincidan con estos filtros.",
+    "title": "Panel de cartera comercial",
+    "stale": "Falló la actualización. Se muestran los últimos resultados disponibles.",
+    "crmUnavailable": "Los datos de Twenty CRM no están disponibles o están desactualizados. Los resultados de la cartera pueden estar incompletos.",
+    "inOrigination": "En originación",
+    "overTenDays": "Más de 10 días sin acción",
+    "cycleTime": "Ciclo de originación",
+    "actionRequiredRate": "Tasa de acción requerida",
+    "tenDayCompliance": "Cumplimiento de la regla de 10 días",
+    "funnel": "Embudo por etapa",
+    "conversionUnavailable": "Conversión no disponible",
+    "overdueList": "Solicitudes con más de 10 días sin acción",
+    "agingOrder": "Mayor inactividad primero",
+    "progress": "Avance",
+    "crmStatus": "Estado en Twenty CRM",
+    "applicationDetail": "Solicitud seleccionada",
+    "openBoard": "Abrir tablero individual",
+    "operations": "Operaciones",
+    "loading": "Cargando tablero de originación...",
+    "error": "No se pudo cargar el tablero de originación. Inténtelo de nuevo.",
+    "empty": "No hay solicitudes estancadas con estos filtros.",
+    "slaCompliance": "Cumplimiento de SLA",
+    "scoreDistribution": "Distribución de puntajes",
+    "profile": "Perfil del cliente",
+    "clearFilters": "Restablecer filtros",
+    "applicationCount": "{{count}} solicitudes",
+    "application": "Solicitud",
+    "inactivity": "Días sin acción",
+    "score": "Puntos",
+    "responsible": "Personal responsable",
+    "recordedDecisions": "Decisión humana",
+    "scores": {
+      "PRE_APPROVED": "Preaprobada",
+      "HUMAN_REVIEW": "En revisión",
+      "REJECTED": "Rechazado",
+      "notFinalized": "Sin puntaje final"
+    },
+    "profiles": {
+      "NATURAL_PERSON": "Persona natural",
+      "LEGAL_ENTITY": "Persona jurídica",
+      "SOLE_PROPRIETORSHIP": "Persona natural con giro comercial"
+    }
   },
   "commercialPipeline": {
     "tab": "Panel comercial",

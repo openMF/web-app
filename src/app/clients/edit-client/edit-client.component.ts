@@ -44,6 +44,9 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { SystemService } from 'app/system/system.service';
 import { environment } from 'environments/environment';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { economicActivityReadable } from '../clients-view/economic-activity/economic-activity-access';
+import { isLegacyActivityColumn } from '../clients-view/economic-activity/economic-activity-legacy-columns';
 import {
   ENTITY_PERSONAL_DATA_DATATABLES,
   PERSON_PERSONAL_DATA_DATATABLES
@@ -86,6 +89,9 @@ export class EditClientComponent implements OnInit {
   private changeDetectorRef = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
   private translateService = inject(TranslateService);
+  /** The economic activity tab captures occupation, activity and work data instead of the legacy columns. */
+  private readonly economicActivityAvailable =
+    environment.enableEconomicActivity && economicActivityReadable(inject(AuthenticationService));
   private readonly addressTypeValidator = (control: AbstractControl): ValidationErrors | null => {
     const value = control.value;
     if (value === null || value === undefined || value === '') {
@@ -462,13 +468,37 @@ export class EditClientComponent implements OnInit {
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((viewModel) => {
-        this.productionViewModel = viewModel;
+        this.productionViewModel = this.withoutLegacyActivityColumns(viewModel);
         this.buildProductionAddressForm(viewModel?.addresses || []);
         this.buildIdentifierForms(viewModel);
         this.buildDatatableForms(viewModel);
         this.loadingProductionEditData = false;
         this.changeDetectorRef.markForCheck();
       });
+  }
+
+  /** Leaves the legacy columns the economic activity tab replaces out of the editable sections. */
+  private withoutLegacyActivityColumns(viewModel: PersonalDataViewModel | null): PersonalDataViewModel | null {
+    if (!viewModel || !this.economicActivityAvailable) return viewModel;
+    const datatableSections = Object.fromEntries(
+      Object.entries(viewModel.datatableSections || {}).map(
+        ([
+          key,
+          sections
+        ]) => [
+          key,
+          sections.map((section) => ({
+            ...section,
+            // A mandatory column stays: a new row could not be created without it.
+            columns: section.columns.filter(
+              (column) =>
+                column.isColumnNullable === false || !isLegacyActivityColumn(section.sourceName, column.columnName)
+            )
+          }))
+        ]
+      )
+    );
+    return { ...viewModel, datatableSections };
   }
 
   private buildProductionAddressForm(addresses: any[]): void {

@@ -1329,7 +1329,83 @@
     "validation.msg.WORKINGCAPITALLOAN.repaymentFrequencyType.override.not.allowed.by.product": "Bu dəyər dəyişdirilə bilməz: məhsul buna icazə vermir.",
     "validation.msg.wc.loan.transaction.adjust.by.delta.not.supported": "Bu əməliyyat növü dövriyyə kapitalı krediti üzrə fərqlə düzəliş edilə bilməz.",
     "validation.msg.WORKINGCAPITALLOAN.transactionAmount.zero.amount.not.supported": "Düzəliş məbləği sıfır ola bilməz.",
-    "validation.msg.WORKINGCAPITALLOAN.transactionAmount.delta.amount.should.not.result.in.negative": "Düzəliş əməliyyatı sıfırdan aşağı sala bilməz."
+    "validation.msg.WORKINGCAPITALLOAN.transactionAmount.delta.amount.should.not.result.in.negative": "Düzəliş əməliyyatı sıfırdan aşağı sala bilməz.",
+    "economicActivity": {
+      "catalog": {
+        "unavailable": "Təsnifat kataloqu hələ mövcud deyil. Administratordan versiyanı idxal edib aktivləşdirməsini xahiş edin.",
+        "forbidden": "Təsnifat kataloqlarını oxumaq icazəniz yoxdur.",
+        "notFound": "Kataloq elementi tapılmadı.",
+        "invalid": "Kataloq bu sorğuya cavab verə bilmədi.",
+        "error": "Kataloq yüklənmədi. Yenidən cəhd edin."
+      },
+      "search": {
+        "tooLong": "Ən çoxu 100 simvoldan istifadə edin.",
+        "codeTooLong": "Bu kodda çox rəqəm var.",
+        "tooManyWords": "Ən çoxu 6 sözdən istifadə edin."
+      },
+      "class": {
+        "unavailable": "Təsnifat kataloqu mövcud deyil.",
+        "forbidden": "Təsnifat kataloqlarını oxumaq icazəniz yoxdur.",
+        "notFound": "Bu sinif qüvvədə olan kataloqda artıq mövcud deyil. Başqasını seçin.",
+        "invalid": "Bu sinfi oxumaq mümkün olmadı.",
+        "error": "Sinfin məlumatları yüklənmədi. Yenidən cəhd etmək üçün onu yenidən seçin.",
+        "required": "İqtisadi fəaliyyət seçin.",
+        "inactive": "{{code}} sinfi artıq seçilə bilməz. Qüvvədə olan kataloqun aktiv sinfini seçin.",
+        "unresolved": "Saxlanmış fəaliyyət ({{value}}) yüklənmədi."
+      },
+      "occupation": {
+        "required": "Peşə seçin.",
+        "inactive": "{{code}} peşəsi artıq seçilə bilməz. Aktiv peşə seçin.",
+        "incomplete": "Siyahıdan peşə seçin.",
+        "unresolved": "Saxlanmış peşə ({{id}}) yüklənmədi."
+      },
+      "work": {
+        "employer": "Ən çox {{max}} simvol istifadə edin.",
+        "phone": "{{digits}} rəqəm daxil edin.",
+        "dependents": "{{min}}-dən {{max}}-dək tam ədəd daxil edin."
+      },
+      "creation": {
+        "incomplete": "Peşəni və fəaliyyəti seçin və ya bu addımı təmizləyin."
+      },
+      "load": {
+        "failed": "İqtisadi fəaliyyəti yükləmək mümkün olmadı.",
+        "forbidden": "İqtisadi fəaliyyətə baxmaq icazəniz yoxdur.",
+        "notFound": "Müştəri tapılmadı."
+      },
+      "refresh": {
+        "failed": "Ən son iqtisadi fəaliyyəti yükləmək mümkün olmadı. Saxlamazdan əvvəl yenidən cəhd edin.",
+        "afterWrite": "Dəyişiklik saxlanıldı, lakin səhifə nəticəni yükləyə bilmədi. Görmək üçün yenidən cəhd edin."
+      },
+      "risk": {
+        "previewFailed": "Riskin ilkin baxışını hesablamaq mümkün olmadı.",
+        "policyUnavailable": "Risk siyasəti konfiqurasiya edilməyib, buna görə risk hesablana bilməz."
+      },
+      "save": {
+        "stale": "Başqa biri bu iqtisadi fəaliyyəti dəyişdi. Ən son dəyərlər yükləndi və dəyişiklikləriniz saxlanıldı. Yoxlayın və yenidən saxlayın.",
+        "blocked": "Saxlamazdan əvvəl peşə və fəaliyyət cütünü təsdiqləyin.",
+        "forbidden": "İqtisadi fəaliyyəti dəyişmək icazəniz yoxdur.",
+        "invalid": "Bəzi dəyərlər rədd edildi. İşarələnmiş sahələri yoxlayın.",
+        "ineligible": "Müştərinin statusu və ya hüquqi forması bu dəyişikliyə imkan vermir.",
+        "notFound": "Müştəri və ya seçilmiş kataloq qeydi tapılmadı.",
+        "policyUnavailable": "Risk siyasəti konfiqurasiya edilməyib, buna görə dəyişiklik saxlanıla bilməz.",
+        "uncertain": "Nəticə məlum deyil. Yenidən saxlayın: eyni sorğu təkrarlanır və iki dəfə tətbiq olunmur.",
+        "failed": "İqtisadi fəaliyyəti saxlamaq mümkün olmadı. Yenidən cəhd edin.",
+        "fields": {
+          "occupationId": "Bu peşədən istifadə etmək olmaz. Aktiv peşə seçin.",
+          "industryClassCode": "Bu fəaliyyətdən istifadə etmək olmaz. Aktiv sinif seçin.",
+          "employerName": "İşəgötürənin adı rədd edildi.",
+          "seniorityId": "Bu iş stajı seçimi etibarlı deyil.",
+          "workPhone": "İş telefonu rədd edildi.",
+          "economicDependents": "Himayədə olanların sayı rədd edildi."
+        }
+      },
+      "acknowledge": {
+        "stale": "İqtisadi fəaliyyət dəyişdi. Ən son dəyərlər yükləndi; cütü yenidən təsdiqləyin.",
+        "uncertain": "Nəticə məlum deyil. Yenidən təsdiqləyin: eyni sorğu təkrarlanır və iki dəfə tətbiq olunmur.",
+        "failed": "Cütü təsdiqləmək mümkün olmadı. Yenidən cəhd edin."
+      }
+    },
+    "error.msg.economic.activity.legacy.read.only": "Bu sahələr indi İqtisadi fəaliyyət tabında idarə olunur və burada dəyişdirilə bilməz."
   },
   "labels": {
     "legalFigures": {
@@ -1800,6 +1876,7 @@
       "Edit Survey": "Sorğunu redaktə et",
       "Enable": "Aktivləşdir",
       "Expand All": "Hamısını genişləndir",
+      "Edit Tasks": "Tapşırıqları redaktə et",
       "Export": "İxrac et",
       "Export CSV": "CSV formatında ixrac et",
       "Export KYC": "Müştərinin tanınması məlumatlarını ixrac et",
@@ -1859,6 +1936,7 @@
       "Pay Charge": "Haqqı ödə",
       "Payments": "Ödənişlər",
       "Permissions": "İcazələr",
+      "Edit Permissions": "İcazələri redaktə et",
       "Pie Chart": "Dairəvi diaqram",
       "Post Dividend": "Dividendi uçota al",
       "Preview": "Önbaxış göstər",
@@ -3383,6 +3461,10 @@
       "Configurable Terms and Settings": "Tənzimlənə bilən şərtlər və parametrlər",
       "Configuration Name": "Konfiqurasiyanın adı",
       "Configure Maker-Checker Tasks": "Yaradan-yoxlayan tapşırıqlarını tənzimlə",
+      "Search by task name or code": "Tapşırıq adı və ya kodu ilə axtar",
+      "Needs approval": "Təsdiq tələb olunur",
+      "No approval needed": "Təsdiq tələb olunmur",
+      "Changed tasks": "Dəyişdirilib",
       "Confirm Approve": "Təsdiq qərarını təsdiqlə",
       "Confirm Password": "Parolu təsdiqlə",
       "Confirmation Number": "Təsdiq nömrəsi",
@@ -4459,6 +4541,12 @@
       "Search Client": "Müştəri axtar",
       "Search Journal Entries": "Jurnal qeydlərini axtar",
       "Search Permissions": "İcazələri axtar",
+      "Allowed": "İcazə verilib",
+      "Changed": "Dəyişdirilib",
+      "Granted": "Verilib",
+      "Not granted": "Verilməyib",
+      "Permission": "İcazə",
+      "Search by permission name or code": "İcazə adı və ya kodu ilə axtar",
       "Select Action": "Əməliyyat seç",
       "Select Client Members for Transfer": "Köçürmə üçün müştəri üzvləri seç",
       "Select Currency": "Valyuta seç",
@@ -5266,6 +5354,7 @@
       "Process Remittance": "Pul köçürməsini emal et",
       "Payout Refund": "Ödənilmiş məbləği geri qaytar",
       "Post Interest": "Faizi uçota al",
+      "Update Deposit Amount": "Əmanət məbləğini yenilə",
       "Post Interest As On": "Göstərilən tarixə faizi uçota al",
       "Premature Close": "Vaxtından əvvəl bağla",
       "Prepay Loan": "Krediti əvvəlcədən ödə",
@@ -5709,6 +5798,7 @@
       "Create Accounting Rule": "Mühasibat uçotu qaydası yarat",
       "Create Adhoc Query": "Xüsusi sorğu yarat",
       "Create Breach": "Pozuntu yarat",
+      "Create Cashier": "Kassir yarat",
       "Create Center": "Mərkəz yarat",
       "Create Charge": "Haqq yarat",
       "Create Client": "Müştəri yarat",
@@ -6155,6 +6245,13 @@
       "No pending loans for approval": "Təsdiq gözləyən kredit yoxdur.",
       "No pending rescheduled loan available for this account": "Bu hesab üçün cədvəlinin yenidən tərtibini gözləyən kredit yoxdur.",
       "No permissions found": "İcazə tapılmadı",
+      "Permissions granted of total": "{{total}} icazədən {{granted}} verilib",
+      "Unsaved permission changes": "Yadda saxlanılmamış dəyişikliklər: {{count}}",
+      "Permissions saved": "İcazələr yadda saxlanıldı.",
+      "Super user role cannot be edited": "Super user rolunun bütün icazələri var və onu dəyişmək olmaz.",
+      "Role has all functions": "Bu rolun Bütün funksiyalar icazəsi var, ona görə aşağıda nə seçilməsindən asılı olmayaraq hər şeyi edə bilər.",
+      "Allowed permission hint": "Rol bu əməliyyatı yerinə yetirə bilər",
+      "Checker permission hint": "Maker-checker nəzarəti aktiv olduqda rol bu əməliyyatı təsdiqləyə bilər",
       "No eligible payment types available": "Uyğun ödəniş növü yoxdur",
       "No active savings accounts available": "Aktiv əmanət hesabı yoxdur.",
       "No active savings accounts available for this customer": "Bu müştərinin aktiv əmanət hesabı yoxdur.",
@@ -6385,6 +6482,12 @@
       "This will navigate the user to the searched activity.": "Bu, istifadəçini axtarılan fəaliyyətə yönləndirəcək.",
       "To": "qədər",
       "To add or remove a task from the Maker-Checker list": "İcraçı-yoxlayıcı siyahısına tapşırıq əlavə etmək və ya siyahıdan çıxarmaq üçün.",
+      "Maker checker tasks need approval of total": "{{total}} tapşırıqdan {{selected}} təsdiq tələb edir",
+      "Unsaved task changes": "{{count}} yadda saxlanmamış dəyişiklik",
+      "Maker checker tasks saved": "Maker-checker tapşırıqları yadda saxlanıldı.",
+      "Needs approval hint": "Bu tapşırıq qüvvəyə minməzdən əvvəl ikinci istifadəçi tərəfindən təsdiqlənməlidir",
+      "Maker checker is turned off": "Maker-checker Qlobal Konfiqurasiyalarda söndürülüb, ona görə də yandırılana qədər heç bir tapşırıq təsdiq tələb etmir.",
+      "No tasks found": "Tapşırıq tapılmadı",
       "To create a new role": "Yeni rol yaratmaq üçün.",
       "To create additional codes.": "Əlavə kodlar yaratmaq üçün.",
       "To create code,create": "Kod yaratmaq üçün Kod yarat düyməsinə bas və kodun adını daxil et.",
@@ -7386,6 +7489,211 @@
       "loanChargeId": "Haqlar / Komissiyalar ID",
       "debitAccountId": "Baş kitab hesabı ID (DEBIT)",
       "creditAccountId": "Baş kitab hesabı ID (CREDIT)"
+    },
+    "economicActivity": {
+      "choose": "Fəaliyyət seçin",
+      "change": "Fəaliyyəti dəyişin",
+      "resolving": "Saxlanmış fəaliyyət yüklənir…",
+      "retry": "Yenidən cəhd et",
+      "groups": {
+        "PRIMARIA": "İlkin",
+        "SECUNDARIA": "İkinci",
+        "TERCIARIA": "Üçüncü"
+      },
+      "levels": {
+        "SECTOR": "Sektor",
+        "SUBSECTOR": "Yarımsektor",
+        "RAMA": "Sahə",
+        "SUBRAMA": "Alt sahə",
+        "CLASE": "Sinif"
+      },
+      "picker": {
+        "title": "İqtisadi fəaliyyət seçin",
+        "subtitle": "SCIAN México {{version}} kataloqu · {{count}} sinif",
+        "searchLabel": "İqtisadi fəaliyyətləri axtarın",
+        "searchPlaceholder": "Ad və ya koda görə axtarın, məs. “gas natural” və ya “2111”",
+        "mode": "Görünüş",
+        "search": "Axtar",
+        "browse": "Gözdən keçir",
+        "keyboardHelp": "Ad və ya koda görə axtarmaq üçün yazın. Gözdən keçirmə rejimində sütunlar arasında və sütun daxilində ox düymələri ilə hərəkət edin, Enter ilə elementi açın və ya seçin, / ilə axtarış sahəsinə qayıdın, Esc ilə pəncərəni bağlayın.",
+        "popular": "Filialınızda ən çox istifadə olunanlar",
+        "savedUnavailable": "Saxlanmış {{code}} · {{name}} (SCIAN {{version}}) fəaliyyəti artıq seçilə bilməz. Qüvvədə olan kataloqun aktiv sinfini seçin.",
+        "loadingCatalog": "SCIAN kataloqu yüklənir…",
+        "loading": "Yüklənir…",
+        "noChildren": "Aktiv element yoxdur.",
+        "chooseSector": "Sektor seçin.",
+        "chooseSubsector": "Yarımsektor seçin.",
+        "chooseRama": "Sahə seçin.",
+        "results": "Tapılan siniflər",
+        "searchHint": "Sinifləri axtarmaq üçün ad və ya kod yazın.",
+        "searching": "Axtarılır…",
+        "noResults": "“{{query}}” ilə uyğun sinif yoxdur.",
+        "resultCount": "{{count}} sinif",
+        "truncated": "Yalnız ən yaxşı uyğunluqlar göstərilir. Siyahını daraltmaq üçün addan və ya koddan daha çox yazın.",
+        "selected": "Seçilib",
+        "nothingSelected": "Hələ sinif seçilməyib",
+        "use": "Bu fəaliyyətdən istifadə edin"
+      },
+      "summary": {
+        "empty": "Hələ iqtisadi fəaliyyət seçilməyib.",
+        "inactive": "{{code}} sinfi artıq aktiv deyil. Qüvvədə olan sinif seçin.",
+        "historical": "{{code}} sinfi artıq qüvvədə olan kataloq olmayan SCIAN {{version}} versiyasına aiddir. Qüvvədə olan kataloqdan sinif seçin.",
+        "hierarchy": "Təsnifat iyerarxiyası",
+        "group": "Qrup",
+        "sector": "Sektor",
+        "subsector": "Yarımsektor",
+        "readOnly": "Yalnız oxumaq üçün, fəaliyyətdən doldurulur",
+        "derivedNote": "Qrup, sektor və yarımsektor seçilmiş fəaliyyətdən avtomatik doldurulur. Onlar artıq ayrıca seçilmir.",
+        "title": "Xülasə",
+        "noActivity": "Fəaliyyət seçilməyib",
+        "scian": "SCIAN {{code}}",
+        "occupation": "Peşə",
+        "employer": "İşəgötürən",
+        "monthlyIncome": "Aylıq gəlir",
+        "sourceOfFunds": "Vəsaitlərin mənbəyi",
+        "profileSource": "Aylıq gəlir və vəsaitlərin mənbəyi tranzaksiya profilindən götürülür."
+      },
+      "occupation": {
+        "label": "Peşə",
+        "placeholder": "Ad və ya SINCO koduna görə axtarın",
+        "clear": "Peşəni təmizləyin",
+        "truncated": "Daha çox peşə uyğun gəlir. Siyahını daraltmaq üçün yazmağa davam edin.",
+        "resolving": "Saxlanmış peşə yüklənir…",
+        "code": "SINCO {{code}}",
+        "catalogName": "SINCO",
+        "noResults": "“{{query}}” ilə uyğun peşə yoxdur."
+      },
+      "tab": {
+        "title": "İqtisadi fəaliyyət",
+        "subtitle": "Müştəri faylı və AML risk profili üçün istifadə olunan peşə, iqtisadi fəaliyyət və iş məlumatları."
+      },
+      "sideColumn": "Xülasə və risk",
+      "sections": {
+        "occupation": "Peşə",
+        "activity": "İqtisadi fəaliyyət",
+        "work": "İş məlumatları"
+      },
+      "class": {
+        "label": "İqtisadi fəaliyyət (SCIAN)"
+      },
+      "unsaved": "Yadda saxlanılmamış dəyişikliklər",
+      "readOnly": {
+        "permission": "İqtisadi fəaliyyətə baxa bilərsiniz, lakin onu dəyişə bilməzsiniz.",
+        "catalog": "Təsnifat kataloqları hələ əlçatan deyil, buna görə iqtisadi fəaliyyəti dəyişmək mümkün deyil.",
+        "ineligible": "Müştərinin statusu və ya hüquqi forması iqtisadi fəaliyyəti dəyişməyə imkan vermir."
+      },
+      "work": {
+        "employer": "İşəgötürən",
+        "seniority": "İş stajı",
+        "noSeniority": "Göstərilməyib",
+        "phone": "İş telefonu",
+        "phoneHint": "{{digits}} rəqəm",
+        "dependents": "İqtisadi himayədə olanlar",
+        "dependentsHint": "{{min}}-dən {{max}}-dək"
+      },
+      "risk": {
+        "title": "Risk profilinə təsir",
+        "preview": "İlkin baxış, saxlanılmayıb",
+        "saved": "Saxlanılıb",
+        "calculating": "Risk hesablanır…",
+        "chooseBoth": "Risk profilinə təsirini görmək üçün peşə və fəaliyyət seçin.",
+        "notCalculated": "Risk profili hələ hesablanmayıb.",
+        "activity": "Fəaliyyət riski",
+        "occupation": "Peşə riski",
+        "transactional": "Tranzaksiya profili riski",
+        "overall": "Ümumi risk",
+        "overallUnavailable": "Bütün amillər əlçatan olmayana qədər ümumi risk hesablana bilməz.",
+        "calculatedOn": "{{date}} tarixində hesablanıb",
+        "transactionalStatus": {
+          "SOURCE_UNAVAILABLE": "Tranzaksiya profilinin mənbəyi konfiqurasiya edilməyib.",
+          "MISSING": "Müştərinin hələ tranzaksiya profili yoxdur.",
+          "UNMAPPED": "Tranzaksiya profili dəyəri üçün risk səviyyəsi təyin edilməyib.",
+          "UNKNOWN": "Əlçatan deyil."
+        }
+      },
+      "congruence": {
+        "title": "Uyğunluğu yoxlayın",
+        "incompatible": "“{{occupation}}” peşəsi adətən “{{activity}}” fəaliyyəti ilə uyğun gəlmir. Düzdürsə, cütü təsdiqləyin və ya fəaliyyəti dəyişin.",
+        "confirm": "Düzdür",
+        "change": "Fəaliyyəti dəyiş",
+        "blocking": "Bu cüt təsdiqlənənə qədər iqtisadi fəaliyyət saxlanıla bilməz.",
+        "requiresApproval": "Təsdiqiniz təsdiq üçün göndəriləcək.",
+        "noPermission": "Bu cütü təsdiqləmək icazəniz yoxdur. Fəaliyyəti dəyişin və ya rəhbərə müraciət edin.",
+        "pending": "Bu cütün təsdiqi təsdiq gözləyir.",
+        "pendingNotice": "Təsdiq təsdiq üçün göndərildi. Yoxlayıcı onu təsdiqlədikdən sonra tətbiq olunur.",
+        "acknowledged": "Uyğun olmayan cüt düzgün kimi təsdiqlənib.",
+        "noRule": "Bu cüt üçün uyğunluq qaydası yoxdur, buna görə uyğun kimi təsdiqlənməyib.",
+        "proposed": "Cüt təsdiqləndi. Tətbiq etmək üçün dəyişiklikləri saxlayın.",
+        "confirmed": "Cüt düzgün kimi təsdiqləndi."
+      },
+      "legacy": {
+        "title": "Əvvəlki qeyd",
+        "readOnly": "Yalnız oxumaq üçün",
+        "apply": "Uyğunlaşdırılmış dəyərlərdən istifadə et",
+        "applied": "Uyğunlaşdırılmış peşə və fəaliyyət formaya köçürüldü. Yoxlayın və saxlayın.",
+        "status": {
+          "ALREADY_SELECTED": "Fəaliyyət artıq seçilib.",
+          "NO_DATA": "Əvvəlki qeyd yoxdur.",
+          "UNAVAILABLE": "Əvvəlki qeydi oxumaq mümkün olmadı.",
+          "UNMAPPED": "Bu dəyərlərin yeni kataloqlarda təsdiqlənmiş uyğunluğu yoxdur. Peşəni və fəaliyyəti seçin.",
+          "AMBIGUOUS": "Bu dəyərlər birdən çox kataloq qeydinə uyğundur. Peşəni və fəaliyyəti seçin.",
+          "MAPPED": "Bu dəyərlər təsdiqlənmiş peşə və fəaliyyətə uyğundur."
+        },
+        "fields": {
+          "occupation": "Peşə",
+          "industryClass": "İqtisadi fəaliyyət",
+          "employerName": "İşəgötürən",
+          "workPhone": "İş telefonu",
+          "economicDependents": "İqtisadi himayədə olanlar"
+        }
+      },
+      "audit": {
+        "lastChange": "Son dəyişiklik: {{date}} · {{user}}",
+        "never": "Hələ saxlanılmayıb",
+        "unknownUser": "naməlum istifadəçi"
+      },
+      "save": {
+        "action": "Dəyişiklikləri saxla",
+        "saving": "Saxlanılır…",
+        "saved": "İqtisadi fəaliyyət saxlanıldı.",
+        "pending": "Dəyişiklik təsdiq üçün göndərildi. Yoxlayıcı təsdiqləyənə qədər saxlanılmış dəyərlər qüvvədə qalır.",
+        "pendingBanner": "İqtisadi fəaliyyətin dəyişikliyi təsdiq gözləyir."
+      },
+      "completeness": {
+        "title": "Müştəri faylı",
+        "unavailable": "Əlçatan deyil",
+        "fields": "{{required}} məcburi sahədən {{complete}}",
+        "valueText": "{{percentage}} % tamamlanıb, {{required}} məcburi sahədən {{complete}}",
+        "scope": "Doldurulmuş məcburi müştəri məlumatlarının payı. Bu, KYC təsdiqi və ya AML icazəsi deyil."
+      },
+      "creation": {
+        "step": "İQTİSADİ FƏALİYYƏT",
+        "intro": "İstəyə bağlı. Peşəni və fəaliyyəti seçin və ya bu addımı boş buraxıb sonra müştəridən tamamlayın.",
+        "activityFailed": "Müştəri yaradıldı, lakin onun iqtisadi fəaliyyəti saxlanılmadı. İqtisadi fəaliyyət tabında yoxlayın.",
+        "clientPending": "Müştəri təsdiq üçün göndərildi. Müştəri təsdiqləndikdən sonra iqtisadi fəaliyyəti əlavə edin.",
+        "reviewCongruence": "Müştəri yaradıldı. Peşə ilə fəaliyyətin uyğunluğunu yoxlayın.",
+        "draftRestored": "Müştəri yaradılarkən daxil edilmiş iqtisadi fəaliyyət saxlanılmadı. Yoxlayın və saxlayın.",
+        "alreadySaved": "Müştəri yaradılarkən daxil edilmiş iqtisadi fəaliyyət saxlanıldı."
+      }
+    },
+    "risk": {
+      "standard": {
+        "HIGH": "Yüksək risk",
+        "MEDIUM": "Orta risk",
+        "LOW": "Aşağı risk",
+        "UNKNOWN": "Risk mövcud deyil"
+      },
+      "pld": {
+        "HIGH": "AML riski: yüksək",
+        "MEDIUM": "AML riski: orta",
+        "LOW": "AML riski: aşağı",
+        "UNKNOWN": "AML riski mövcud deyil"
+      },
+      "defaultHint": "Kataloqun standart səviyyəsi: Uyğunluq şöbəsi bu element üçün səviyyə təyin etməyib."
+    },
+    "numberStepper": {
+      "decrease": "{{label}} azalt",
+      "increase": "{{label}} artır"
     }
   },
   "languages": {
@@ -8307,7 +8615,14 @@
       "elapsedDays": "Keçən günlər",
       "source": "Mənbə",
       "kycEvidence": "KYC sübutları",
-      "days": "{{count}} gün"
+      "days": "{{count}} gün",
+      "enteredOn": "Mərhələyə giriş tarixi",
+      "daysSinceAction": "Son əməliyyatdan keçən günlər",
+      "responsible": "Məsul şəxs və ya şöbə",
+      "reason": "Tələb olunan tədbirin səbəbi",
+      "requirements": "Gözləyən tələblər",
+      "mifosClientId": "Mifos müştəri ID-si",
+      "lastVerified": "Son təsdiqləmə"
     },
     "traffic": {
       "yellow": "Sarı (1–5 gün)",
@@ -8320,6 +8635,35 @@
       "clientNotFound": "Müştəri tapılmadı.",
       "forbidden": "Bu qeydiyyat məlumatına baxmaq icazəniz yoxdur.",
       "generic": "Qeydiyyat statusunu yükləmək mümkün olmadı. Yenidən cəhd edin."
+    },
+    "messages": {
+      "unavailable": "Qeydiyyat statusu əlçatan deyil.",
+      "missing": "Uyğun qeydiyyat qeydi yoxdur.",
+      "stale": "Qeydiyyat məlumatları köhnəlib.",
+      "activationPending": "Müştərinin aktivləşdirilməsi hələ təsdiqlənməyib.",
+      "noRequirements": "Gözləyən tələb qeydə alınmayıb"
+    },
+    "crmStatuses": {
+      "NEW": "Yeni",
+      "DATA_COLLECTED": "Məlumatlar toplanıb",
+      "IDENTIFICATION_AND_TAX_DOCUMENTS": "Şəxsiyyət və vergi sənədləri",
+      "UNDER_VERIFICATION": "Yoxlanılır",
+      "ACTION_REQUIRED": "Tədbir tələb olunur",
+      "VERIFIED": "Yoxlanılıb",
+      "HUMAN_REVIEW": "Əl ilə baxış",
+      "COMPLIANCE_REVIEW": "Uyğunluq yoxlaması",
+      "WON": "Qazanılıb",
+      "LOST": "İtirilib"
+    },
+    "decisions": {
+      "title": "Əl ilə verilən qərarların tarixçəsi",
+      "empty": "Əl ilə verilən qərar qeydə alınmayıb.",
+      "humanReview": "Əl ilə baxış",
+      "creditBureau": "Kredit bürosuna sorğu üçün icazə",
+      "aml": "Çirkli pulların yuyulmasına qarşı qərar",
+      "onboardingApproval": "Qeydiyyatın təsdiqi",
+      "decision": "Qərar",
+      "recordedAt": "Tarix və vaxt"
     }
   },
   "creditOrigination": {
@@ -11508,6 +11852,56 @@
     "rejectOne": "1 müraciəti rədd et",
     "searchScope": "Mətn axtarışı yalnız bu səhifəni əhatə edir. Bütün müraciətləri üçün təklif olunan müştərini seçin; tarix və məhsul filtrləri bütün nəticələrə tətbiq olunur.",
     "pendingScope": "Səhifələmə gözləyən müraciətləri sayır. Məhsul uyğunluğu hər səhifədə yoxlanılır."
+  },
+  "commercialPortfolio": {
+    "applications": "Müraciətlər",
+    "searchApplication": "Müraciət ID-si və ya müştəri üzrə axtarış",
+    "agingAttention": "Diqqət tələb olunur · 1–5 gün",
+    "agingRecent": "0 gün fəaliyyətsiz",
+    "crmTimeline": "Twenty CRM audit tarixçəsi",
+    "encryptedFile": "Şifrələnmiş müştəri faylını aç",
+    "noApplications": "Bu filtrlərə uyğun müraciət yoxdur.",
+    "title": "Kommersiya portfeli paneli",
+    "stale": "Yeniləmə alınmadı. Son uğurlu nəticələr göstərilir.",
+    "crmUnavailable": "Twenty CRM məlumatları mövcud deyil və ya köhnəlib. Portfel nəticələri natamam ola bilər.",
+    "inOrigination": "Rəsmiləşdirmə mərhələsində",
+    "overTenDays": "10 gündən çox fəaliyyətsiz",
+    "cycleTime": "Rəsmiləşdirmə müddəti",
+    "actionRequiredRate": "Tədbir tələb edən müraciətlərin faizi",
+    "tenDayCompliance": "10 günlük qaydaya uyğunluq",
+    "funnel": "Mərhələlər üzrə qıf",
+    "conversionUnavailable": "Konversiya mövcud deyil",
+    "overdueList": "10 gündən çox fəaliyyətsiz müraciətlər",
+    "agingOrder": "Ən uzun fəaliyyətsizlik əvvəl",
+    "progress": "İrəliləyiş",
+    "crmStatus": "Twenty CRM statusu",
+    "applicationDetail": "Seçilmiş müraciət",
+    "openBoard": "Fərdi paneli aç",
+    "operations": "Əməliyyatlar",
+    "loading": "Kredit verilmə paneli yüklənir...",
+    "error": "Kredit verilmə panelini yükləmək mümkün olmadı. Yenidən cəhd edin.",
+    "empty": "Bu filtrlər üçün ləngiyən müraciət yoxdur.",
+    "slaCompliance": "SLA tələblərinə uyğunluq",
+    "scoreDistribution": "Balların paylanması",
+    "profile": "Müştəri profili",
+    "clearFilters": "Filtrləri sıfırla",
+    "applicationCount": "{{count}} müraciət",
+    "application": "Müraciət",
+    "inactivity": "Hərəkətsiz günlər",
+    "score": "Bal",
+    "responsible": "Məsul əməkdaş",
+    "recordedDecisions": "İnsan qərarı",
+    "scores": {
+      "PRE_APPROVED": "İlkin təsdiqlənib",
+      "HUMAN_REVIEW": "Baxılır",
+      "REJECTED": "Rədd edilib",
+      "notFinalized": "Yekun bal gözlənilir"
+    },
+    "profiles": {
+      "NATURAL_PERSON": "Fiziki şəxs",
+      "LEGAL_ENTITY": "Hüquqi şəxs",
+      "SOLE_PROPRIETORSHIP": "Fərdi sahibkar"
+    }
   },
   "commercialPipeline": {
     "tab": "Kommersiya paneli",

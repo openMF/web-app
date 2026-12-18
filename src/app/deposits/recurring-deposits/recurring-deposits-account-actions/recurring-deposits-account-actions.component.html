@@ -33,3 +33,6 @@
 @if (actions['Deposit'] || actions['Withdrawal']) {
   <mifosx-deposit-recurring-deposits-account [currency]="currency"></mifosx-deposit-recurring-deposits-account>
 }
+@if (actions['Update Deposit Amount']) {
+  <mifosx-update-deposit-amount-recurring-deposits-account></mifosx-update-deposit-amount-recurring-deposits-account>
+}

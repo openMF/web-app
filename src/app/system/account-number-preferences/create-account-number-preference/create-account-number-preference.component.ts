@@ -69,9 +69,12 @@ export class CreateAccountNumberPreferenceComponent implements OnInit {
    */
   getPrefixTypeValue() {
     this.accountNumberPreferenceForm.get('accountType').valueChanges.subscribe((accountId) => {
+      // The prefix options are keyed by the account type's code, such as `accountType.workingCapitalLoan`.
       this.prefixTypeData =
         this.accountNumberPreferencesTemplateData.prefixTypeOptions[
-          `accountType.${this.accountNumberPreferencesTemplateData.accountTypeOptions.find((accountType: any) => accountType.id === accountId).value.toLowerCase()}`
+          this.accountNumberPreferencesTemplateData.accountTypeOptions.find(
+            (accountType: any) => accountType.id === accountId
+          ).code
         ];
     });
   }

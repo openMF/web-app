@@ -28,6 +28,7 @@ import { AuditTrailComponent } from './clients-view/audit-trail/audit-trail.comp
 import { DocumentsTabComponent } from './clients-view/documents-tab/documents-tab.component';
 import { DatatableTabComponent } from './clients-view/datatable-tab/datatable-tab.component';
 import { legalFiguresGuard } from './clients-view/legal-figures/legal-figures.guard';
+import { economicActivityGuard } from './clients-view/economic-activity/economic-activity-access';
 import { AddressTabComponent } from './clients-view/address-tab/address-tab.component';
 import { PersonalDataTabComponent } from './clients-view/personal-data-tab/personal-data-tab.component';
 import { EnrollmentStatusComponent } from './clients-view/enrollment-status/enrollment-status.component';
@@ -133,6 +134,20 @@ const routes: Routes = [
                 clientIdentities: ClientIdentitiesResolver,
                 clientIdentifierTemplate: ClientIdentifierTemplateResolver,
                 clientDocuments: ClientDocumentsResolver
+              }
+            },
+            {
+              path: 'economic-activity',
+              canActivate: [economicActivityGuard],
+              canDeactivate: [unsavedChangesGuard],
+              loadComponent: () =>
+                import('./clients-view/economic-activity/client-economic-activity-tab.component').then(
+                  (feature) => feature.ClientEconomicActivityTabComponent
+                ),
+              data: {
+                title: 'labels.economicActivity.tab.title',
+                breadcrumb: 'labels.economicActivity.tab.title',
+                routeParamBreadcrumb: false
               }
             },
             {

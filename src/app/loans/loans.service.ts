@@ -8,7 +8,8 @@
 
 /** Angular Imports */
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpEvent, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpEvent, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 
 /** rxjs Imports */
 import { Observable, of } from 'rxjs';
@@ -76,23 +77,36 @@ export class LoansService {
    * @param creditApplicationId Fineract loan application identifier.
    * @returns The nine-stage credit origination board.
    */
-  getCreditOriginationBoard(creditApplicationId: number | string): Observable<CreditOriginationBoard> {
-    return this.http.get<CreditOriginationBoard>(`/v2/credit-applications/${creditApplicationId}/origination-board`);
+  getCreditOriginationBoard(
+    creditApplicationId: number | string,
+    context?: HttpContext
+  ): Observable<CreditOriginationBoard> {
+    return this.http.get<CreditOriginationBoard>(`/v2/credit-applications/${creditApplicationId}/origination-board`, {
+      context
+    });
+  }
+
+  getCreditProspectOriginationBoard(applicationId: string, context?: HttpContext): Observable<unknown> {
+    return this.http.get<unknown>(
+      `/v2/credit-applications/prospects/${encodeURIComponent(applicationId)}/origination-board`,
+      { context }
+    );
   }
 
   /**
    * Retrieves the office-scoped credit origination dashboard (KPIs, stage distribution, stalled page).
    * Unselected filters are omitted and paging is kept inside the backend's accepted bounds.
-   * @param query Optional office/product filters and stalled-application paging.
+   * @param query Optional office, product and customer profile filters and stalled-application paging.
    * @returns The raw dashboard response; callers validate it before display.
    */
-  getCreditOriginationDashboard(query: CreditOriginationDashboardQuery): Observable<unknown> {
+  getCreditOriginationDashboard(query: CreditOriginationDashboardQuery, context?: HttpContext): Observable<unknown> {
     let params = new HttpParams()
       .set('offset', Math.min(Math.max(Math.trunc(query.offset), 0), CREDIT_ORIGINATION_DASHBOARD_MAX_OFFSET))
       .set('limit', Math.min(Math.max(Math.trunc(query.limit), 1), CREDIT_ORIGINATION_DASHBOARD_MAX_LIMIT));
     if (query.officeId) params = params.set('officeId', query.officeId);
     if (query.productId) params = params.set('productId', query.productId);
-    return this.http.get<unknown>('/v2/credit-applications/origination-dashboard', { params });
+    if (query.customerProfile) params = params.set('customerProfile', query.customerProfile);
+    return this.http.get<unknown>('/v2/credit-applications/origination-dashboard', { params, context });
   }
 
   /**
@@ -170,9 +184,17 @@ export class LoansService {
     return this.http.get(`/loans/${loanId}/transactions/template`, { params: httpParams });
   }
 
-  getLoanAccountResource(loanId: string, associations: string): Observable<any> {
+  /**
+   * @param loanId Loan id
+   * @param associations Associations to include, e.g. `transactions`
+   * @param handleErrorLocally When true, a failed request does not raise the global error alert
+   */
+  getLoanAccountResource(loanId: string, associations: string, handleErrorLocally = false): Observable<any> {
     const httpParams = new HttpParams().set('associations', associations);
-    return this.http.get(`/loans/${loanId}`, { params: httpParams });
+    return this.http.get(`/loans/${loanId}`, {
+      params: httpParams,
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorLocally)
+    });
   }
 
   getGuarantors(loanId: string): Observable<any> {

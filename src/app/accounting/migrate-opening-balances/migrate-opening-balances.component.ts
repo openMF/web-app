@@ -15,6 +15,7 @@ import {
   ElementRef,
   ViewChild,
   AfterViewInit,
+  ChangeDetectorRef,
   inject
 } from '@angular/core';
 import {
@@ -25,6 +26,9 @@ import {
   ReactiveFormsModule
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+
+/** rxjs Imports */
+import { Subscription } from 'rxjs';
 
 /** Custom Services */
 import { AccountingService } from '../accounting.service';
@@ -64,6 +68,7 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
   private configurationWizardService = inject(ConfigurationWizardService);
   private popoverService = inject(PopoverService);
   private translateService = inject(TranslateService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Minimum opening balances date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -73,6 +78,8 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
   openingBalancesForm: UntypedFormGroup;
   /** Opening balances data. */
   openingBalancesData: any;
+  /** The running request for the opening balances. */
+  private retrieval?: Subscription;
   /** Office data. */
   officeData: any;
   /** Currency data. */
@@ -166,11 +173,21 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
    * Retrieves gl accounts on the basis of specified office.
    */
   retrieveOpeningBalances() {
-    this.accountingService
+    if (this.openingBalancesForm.controls.officeId.invalid) {
+      this.openingBalancesForm.controls.officeId.markAsTouched();
+      return;
+    }
+    // Until the answer is here there is nothing to submit, so the amounts of the last office can't go to the new one.
+    this.retrieval?.unsubscribe();
+    const entry = this.formBuilder.array([]);
+    this.openingBalancesForm.setControl('glAccountEntries', entry);
+    this.openingBalancesData = null;
+    this.debitsSum = 0;
+    this.creditsSum = 0;
+
+    this.retrieval = this.accountingService
       .retrieveOpeningBalances(this.openingBalancesForm.value.officeId)
       .subscribe((openingBalancesData: any) => {
-        const entry = this.openingBalancesForm.get('glAccountEntries') as UntypedFormArray;
-
         openingBalancesData.glAccounts = openingBalancesData.assetAccountOpeningBalances.concat(
           openingBalancesData.liabityAccountOpeningBalances,
           openingBalancesData.equityAccountOpeningBalances,
@@ -192,6 +209,7 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
             this.creditsSum += value.value.credit;
           });
         });
+        this.changeDetectorRef.markForCheck();
       });
   }
 
