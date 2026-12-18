@@ -46,17 +46,17 @@ export class SharesButtonsConfiguration {
           {
             name: 'Apply Additional Shares',
             icon: 'arrow-right',
-            taskPermissionName: 'APPLYADDITIONAL_SHAREACCOUNT'
+            taskPermissionName: 'APPLYADDITIONALSHARES_SHAREACCOUNT'
           },
           {
             name: 'Approve Additional Shares',
             icon: 'arrow-right',
-            taskPermissionName: 'APPROVEADDITIONAL_SHAREACCOUNT'
+            taskPermissionName: 'APPROVEADDITIONALSHARES_SHAREACCOUNT'
           },
           {
             name: 'Reject Additional Shares',
             icon: 'arrow-left',
-            taskPermissionName: 'REJECTADDITIONAL_SHAREACCOUNT'
+            taskPermissionName: 'REJECTADDITIONALSHARES_SHAREACCOUNT'
           },
           {
             name: 'Redeem Shares',
@@ -84,7 +84,7 @@ export class SharesButtonsConfiguration {
           {
             name: 'Undo Approval',
             icon: 'undo',
-            taskPermissionName: 'APPROVALUNDO_SHAREACCOUNT'
+            taskPermissionName: 'UNDOAPPROVAL_SHAREACCOUNT'
           },
           {
             name: 'Activate',
