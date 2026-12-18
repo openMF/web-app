@@ -80,9 +80,34 @@ export class ViewDividendComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.dataSource = new MatTableDataSource(this.dividendData.pageItems);
+    this.dataSource = new MatTableDataSource(this.dividendData?.pageItems ?? []);
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
+    this.dataSource.sortingDataAccessor = (dividend: any, property: string) => {
+      switch (property) {
+        case 'clientName':
+          return (dividend.accountData?.clientName ?? '').toLowerCase();
+        case 'shareAccount':
+          return dividend.accountData?.accountNo ?? '';
+        case 'dividendAmount':
+          return Number(dividend.amount ?? 0);
+        case 'status':
+          return (dividend.status?.value ?? '').toLowerCase();
+        default:
+          return dividend[property];
+      }
+    };
+    this.dataSource.filterPredicate = (dividend: any, filter: string) => {
+      const normalized = filter.trim().toLowerCase();
+      return (
+        (dividend.accountData?.clientName ?? '').toLowerCase().includes(normalized) ||
+        (dividend.accountData?.accountNo ?? '').toLowerCase().includes(normalized) ||
+        String(dividend.amount ?? '')
+          .toLowerCase()
+          .includes(normalized) ||
+        (dividend.status?.value ?? '').toLowerCase().includes(normalized)
+      );
+    };
   }
 
   postDividends() {
