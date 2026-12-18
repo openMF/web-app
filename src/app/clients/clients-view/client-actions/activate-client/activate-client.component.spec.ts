@@ -195,7 +195,8 @@ describe('ActivateClientComponent - Unit Tests', () => {
 
       expect(mockNotifier.notifyAndNavigate).toHaveBeenCalledWith(
         'clients.actions.activate.success',
-        TestBed.inject(ActivatedRoute)
+        TestBed.inject(ActivatedRoute),
+        expect.anything()
       );
     });
 

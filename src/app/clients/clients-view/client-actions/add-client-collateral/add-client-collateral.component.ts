@@ -129,7 +129,8 @@ export class AddClientCollateralComponent implements OnInit {
       locale
     };
     this.clientsService.createClientCollateral(this.clientId, clientCollateral).subscribe({
-      next: () => this.notifier.notifyAndNavigate('clients.actions.addCollateral.success', this.route),
+      next: (response) =>
+        this.notifier.notifyAndNavigate('clients.actions.addCollateral.success', this.route, response),
       error: () => this.notifier.notify('clients.actions.addCollateral.failure')
     });
   }

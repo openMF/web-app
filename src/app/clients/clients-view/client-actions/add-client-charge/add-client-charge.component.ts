@@ -176,7 +176,7 @@ export class AddClientChargeComponent implements OnInit {
       }
     }
     this.clientsService.createClientCharge(this.clientId, clientCharge).subscribe({
-      next: () => this.notifier.notifyAndNavigate('clients.actions.addCharge.success', this.route),
+      next: (response) => this.notifier.notifyAndNavigate('clients.actions.addCharge.success', this.route, response),
       error: () => this.notifier.notify('clients.actions.addCharge.failure')
     });
   }
