@@ -114,12 +114,21 @@ describe('LoansService - Working Capital transaction template', () => {
     req.flush({});
   });
 
-  it('sends selected office and product identifiers and clamps paging to the backend bounds', () => {
-    service.getCreditOriginationDashboard({ officeId: 3, productId: 9, offset: 20000, limit: 500 }).subscribe();
+  it('sends selected office, product and customer profile and clamps paging to the backend bounds', () => {
+    service
+      .getCreditOriginationDashboard({
+        officeId: 3,
+        productId: 9,
+        customerProfile: 'SOLE_PROPRIETORSHIP',
+        offset: 20000,
+        limit: 500
+      })
+      .subscribe();
     const req = httpMock.expectOne((r) => r.url === '/v2/credit-applications/origination-dashboard');
 
     expect(req.request.params.get('officeId')).toBe('3');
     expect(req.request.params.get('productId')).toBe('9');
+    expect(req.request.params.get('customerProfile')).toBe('SOLE_PROPRIETORSHIP');
     expect(req.request.params.get('offset')).toBe('10000');
     expect(req.request.params.get('limit')).toBe('200');
     req.flush({});

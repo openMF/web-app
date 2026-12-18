@@ -43,6 +43,9 @@ const log = new Logger('ErrorHandlerInterceptor');
 /** Screens with complete inline error states may suppress duplicate global alerts. */
 export const HANDLE_HTTP_ERROR_LOCALLY = new HttpContextToken<boolean>(() => false);
 
+/** Preserves shared renewal and session cleanup for 401s on locally handled requests. */
+export const HANDLE_SESSION_EXPIRY = new HttpContextToken<boolean>(() => false);
+
 /** Marks a request already retried after a token refresh, so it is never retried twice. */
 const RETRIED_AFTER_REFRESH = new HttpContextToken<boolean>(() => false);
 
@@ -85,6 +88,7 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
   private routeError(error: any, request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
     if (request.context.get(HANDLE_HTTP_ERROR_LOCALLY)) {
       const handlesSessionExpiry =
+        request.context.get(HANDLE_SESSION_EXPIRY) ||
         /\/base-teller\/(?:cash-allocations|transaction-reversals|transaction-history)(?:[/?]|$)/.test(request.url) ||
         /\/users\/\d+(?:\?|$)/.test(request.url);
       if (error?.status === 401 && handlesSessionExpiry) {
