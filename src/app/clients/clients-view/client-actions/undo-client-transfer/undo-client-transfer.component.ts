@@ -94,8 +94,8 @@ export class UndoClientTransferComponent implements OnInit {
     const data = {
       ...undoClientTransferFormData
     };
-    this.clientsService.executeClientCommand(this.clientId, 'withdrawTransfer', data).subscribe(() => {
-      this.notifier.notifyAndNavigate('clients.actions.undoTransfer.success', this.route);
+    this.clientsService.executeClientCommand(this.clientId, 'withdrawTransfer', data).subscribe((response) => {
+      this.notifier.notifyAndNavigate('clients.actions.undoTransfer.success', this.route, response);
     });
   }
 }

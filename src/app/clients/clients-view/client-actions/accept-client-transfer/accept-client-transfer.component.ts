@@ -91,7 +91,8 @@ export class AcceptClientTransferComponent implements OnInit {
       ...acceptClientTransferFormData
     };
     this.clientsService.executeClientCommand(this.clientId, 'acceptTransfer', data).subscribe({
-      next: () => this.notifier.notifyAndNavigate('clients.actions.acceptTransfer.success', this.route),
+      next: (response) =>
+        this.notifier.notifyAndNavigate('clients.actions.acceptTransfer.success', this.route, response),
       error: () => this.notifier.notify('clients.actions.acceptTransfer.failure')
     });
   }

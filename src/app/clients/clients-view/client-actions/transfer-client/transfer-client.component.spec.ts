@@ -126,7 +126,8 @@ describe('TransferClientComponent', () => {
 
     expect(notifier.notifyAndNavigate).toHaveBeenCalledWith(
       'clients.actions.transfer.success',
-      TestBed.inject(ActivatedRoute)
+      TestBed.inject(ActivatedRoute),
+      expect.anything()
     );
   });
 

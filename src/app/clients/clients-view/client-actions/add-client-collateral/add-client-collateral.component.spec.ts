@@ -98,7 +98,8 @@ describe('AddClientCollateralComponent', () => {
 
     expect(notifier.notifyAndNavigate).toHaveBeenCalledWith(
       'clients.actions.addCollateral.success',
-      TestBed.inject(ActivatedRoute)
+      TestBed.inject(ActivatedRoute),
+      expect.anything()
     );
   });
 

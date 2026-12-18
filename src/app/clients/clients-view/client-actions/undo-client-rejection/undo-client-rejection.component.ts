@@ -93,7 +93,8 @@ export class UndoClientRejectionComponent implements OnInit {
       locale
     };
     this.clientsService.executeClientCommand(this.clientId, 'undoRejection', data).subscribe({
-      next: () => this.notifier.notifyAndNavigate('clients.actions.undoRejection.success', this.route),
+      next: (response) =>
+        this.notifier.notifyAndNavigate('clients.actions.undoRejection.success', this.route, response),
       error: () => this.notifier.notify('clients.actions.undoRejection.failure')
     });
   }
