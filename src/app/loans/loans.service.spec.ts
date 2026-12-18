@@ -8,10 +8,11 @@
 
 import { TestBed } from '@angular/core/testing';
 import { HttpTestingController, TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { HttpContext, provideHttpClient } from '@angular/common/http';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
-import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
+import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
 import { LoansService } from './loans.service';
 import { WorkingCapitalTransactionTemplateCommand } from './models/working-capital/working-capital-loan-account.model';
 import { CreditOriginationBoard } from './models/credit-origination-board.model';
@@ -97,6 +98,9 @@ describe('LoansService - Working Capital transaction template', () => {
     const req = httpMock.expectOne('/v2/credit-applications/87/origination-board');
 
     expect(req.request.method).toBe('GET');
+    expect(req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(req.request.context.get(HANDLE_SESSION_EXPIRY)).toBe(true);
+    expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
     req.flush(board);
   });
 
@@ -105,6 +109,9 @@ describe('LoansService - Working Capital transaction template', () => {
     const req = httpMock.expectOne((r) => r.url === '/v2/credit-applications/origination-dashboard');
 
     expect(req.request.method).toBe('GET');
+    expect(req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(req.request.context.get(HANDLE_SESSION_EXPIRY)).toBe(true);
+    expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
     expect(req.request.params.keys().sort()).toEqual([
       'limit',
       'offset'
@@ -112,6 +119,23 @@ describe('LoansService - Working Capital transaction template', () => {
     expect(req.request.params.get('offset')).toBe('0');
     expect(req.request.params.get('limit')).toBe('50');
     req.flush({});
+  });
+
+  it('sends a caller-supplied origination context unchanged', () => {
+    const context = new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true);
+    service.getCreditOriginationDashboard({ offset: 0, limit: 50 }, context).subscribe();
+    service.getCreditOriginationBoard(87, context).subscribe();
+    const requests = [
+      httpMock.expectOne((r) => r.url === '/v2/credit-applications/origination-dashboard'),
+      httpMock.expectOne('/v2/credit-applications/87/origination-board')
+    ];
+
+    for (const req of requests) {
+      expect(req.request.context).toBe(context);
+      expect(req.request.context.get(HANDLE_SESSION_EXPIRY)).toBe(false);
+      expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(false);
+      req.flush({});
+    }
   });
 
   it('sends selected office, product and customer profile and clamps paging to the backend bounds', () => {

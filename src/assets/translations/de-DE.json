@@ -765,7 +765,14 @@
       "title": "Verweildauer in der aktuellen Stufe",
       "unavailable": "Die Verweildauer ist auf diesem Server nicht verfügbar.",
       "unknownDays": "Unbekannt",
-      "unknownNote": "Der Nachweis für den Stufeneintritt fehlt oder ist ungültig, daher kann die Verweildauer nicht bestimmt werden."
+      "unknownNote": "Der Nachweis für den Stufeneintritt fehlt oder ist ungültig, daher kann die Verweildauer nicht bestimmt werden.",
+      "inactivity": "Tage ohne Aktivität",
+      "lastAction": "Letzte erfasste Aktivität",
+      "traffic": {
+        "YELLOW": "1–5 Tage",
+        "ORANGE": "6–10 Tage",
+        "RED": "Mehr als 10 Tage"
+      }
     },
     "dashboard": {
       "description": "Aktive Kreditanträge in Ihrer Filialhierarchie nach aktueller Vergabestufe.",
@@ -793,7 +800,8 @@
         "allProducts": "Alle Produkte",
         "office": "Filiale",
         "product": "Kreditprodukt",
-        "reset": "Filter zurücksetzen"
+        "reset": "Filter zurücksetzen",
+        "allProfiles": "Alle Kundenprofile"
       },
       "kpis": {
         "activeProspects": "Aktive Interessenten",
@@ -803,7 +811,9 @@
         "prospectNote": "Interessenten sind eindeutige Kunden; ein Kunde kann mehrere Anträge haben.",
         "scoring": "In parametrischer Bewertung",
         "stalled": "Seit mehr als {{days}} Tagen verzögert",
-        "unknownAging": "{{count}} Anträge mit unbekannter Verweildauer werden nicht als pünktlich gezählt."
+        "unknownAging": "{{count}} Anträge mit unbekannter Verweildauer werden nicht als pünktlich gezählt.",
+        "scoreDistribution": "Punkteverteilung",
+        "slaCompliance": "SLA-Einhaltung"
       },
       "loading": "Vergabe-Dashboard wird geladen...",
       "scoringBreakdown": {
@@ -815,7 +825,7 @@
         "customer": "Kunde",
         "days": "Tage in der Stufe",
         "description": "Anträge, die seit mehr als {{days}} Kalendertagen in ihrer aktuellen Stufe sind, längste zuerst.",
-        "empty": "Für diese Filter sind keine Anträge verzögert.",
+        "empty": "Für diese Filter überschreitet kein Antrag die rote Grenze von {{days}} Kalendertagen.",
         "noProspect": "Kein Interessentendatensatz",
         "offsetLimit": "Nur die ersten {{max}} verzögerten Anträge können durchblättert werden. Schränken Sie die Filter ein, um die übrigen zu sehen.",
         "openApplication": "Vergabestatus für Antrag {{id}} öffnen",
@@ -846,7 +856,11 @@
         "RPC": "RPC – Öffentliches Handelsregister",
         "RUG": "RUG – Register für bewegliche Sicherheiten",
         "SAT": "SAT – Steuerbehörde",
-        "SYNTAGE": "Syntage-Score"
+        "SYNTAGE": "Syntage-Score",
+        "IDENTITY": "Identität",
+        "BANK_STATEMENTS": "Kontoauszüge",
+        "LEGAL_DOCUMENTATION": "Rechtliche Unterlagen",
+        "PAYMENT_CAPACITY": "Zahlungsfähigkeit"
       },
       "description": "SAT, Kreditauskunftei und Syntage-Score sind verpflichtend. RUG und RPC dienen der Information und blockieren den Fortschritt nicht.",
       "missing": "Pflichtnachweis fehlt.",
@@ -858,11 +872,31 @@
         "IN_PROGRESS": "In Bearbeitung",
         "PENDING": "Ausstehend",
         "REJECTED": "Abgelehnt",
-        "UNAVAILABLE": "Kein Nachweis"
+        "UNAVAILABLE": "Kein Nachweis",
+        "NOT_APPLICABLE": "Nicht zutreffend",
+        "INVALID_EVIDENCE": "Ungültiger Nachweis",
+        "POLICY_UNRESOLVED": "Klärung der Richtlinie ausstehend"
       },
       "title": "Parametrische Bewertung",
       "unavailable": "Nachweise zu Bewertungskomponenten sind auf diesem Server nicht verfügbar.",
-      "unknownComponent": "Unbekannte Komponente"
+      "unknownComponent": "Unbekannte Komponente",
+      "mandatoryFilters": "Pflichtprüfungen",
+      "weightedComponents": "Gewichtete Komponenten",
+      "optionalComponents": "Optionale Komponenten",
+      "resultUnavailable": "Gesamtpunktzahl und Ergebnis sind nicht verfügbar.",
+      "unavailablePoints": "— / {{max}}",
+      "outcomes": {
+        "PRE_APPROVED": "Vorab genehmigt",
+        "HUMAN_REVIEW": "In Prüfung"
+      },
+      "finalScore": "Endpunktzahl",
+      "accumulatedPoints": "Gesammelte Punkte",
+      "projectedOutcome": "Voraussichtliches Ergebnis · {{outcome}}",
+      "notFinalized": "Endpunktzahl ausstehend",
+      "filtersPending": "Pflichtprüfungen ausstehend",
+      "statementMonths": "{{received}} Monate erhalten · {{required}} erforderlich",
+      "paused": "Antrag pausiert",
+      "capacityPause": "Verpflichtungen betragen mindestens 30 % des Einkommens."
     },
     "staff": {
       "none": "Kein Kreditsachbearbeiter zugewiesen.",
@@ -876,14 +910,31 @@
       "entered": "{{stage}} begonnen",
       "note": "Nur aus den Zeitstempeln dieser Übersicht erstellt. Dies ist kein vollständiger Aktivitätsverlauf.",
       "title": "Erfasste Stufenzeitpunkte",
-      "updated": "{{stage}} aktualisiert"
+      "updated": "{{stage}} aktualisiert",
+      "humanDecision": "Menschliche Entscheidung",
+      "bureauAuthorization": "Genehmigung der Kreditauskunft",
+      "amlDecision": "AML/CFT-Entscheidung",
+      "onboardingApproval": "Onboarding-Genehmigung",
+      "committeeDecision": "Ausschussentscheidung",
+      "auditTitle": "Prüfverlauf der Kreditvergabe"
     },
     "tracker": {
       "label": "Vergabe-Workflow",
       "viewing": "Ausgewählte Stufe"
     },
     "unavailable": "Nicht verfügbar",
-    "unknownStage": "Unbekannte Stufe"
+    "unknownStage": "Unbekannte Stufe",
+    "readOnly": "Schreibgeschützt",
+    "customerProfile": "Kundenprofil",
+    "crmSync": "CRM-Synchronisierung",
+    "profiles": {
+      "SOLE_PROPRIETORSHIP": "Einzelunternehmer"
+    },
+    "sync": {
+      "available": "Synchronisiert",
+      "missing": "Keine CRM-Zuordnung",
+      "stale": "CRM-Daten sind veraltet"
+    }
   },
   "acquisition": {
     "title": "Akquisitionsstatus",

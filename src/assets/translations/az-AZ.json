@@ -8759,7 +8759,14 @@
       "title": "Cari mərhələdə keçən vaxt",
       "unavailable": "Mərhələ müddəti bu serverdə mövcud deyil.",
       "unknownDays": "Naməlum",
-      "unknownNote": "Mərhələyə daxilolma sübutu yoxdur və ya etibarsızdır, ona görə mərhələdə keçən vaxt müəyyən edilə bilmir."
+      "unknownNote": "Mərhələyə daxilolma sübutu yoxdur və ya etibarsızdır, ona görə mərhələdə keçən vaxt müəyyən edilə bilmir.",
+      "inactivity": "Hərəkətsiz günlər",
+      "lastAction": "Son qeydə alınmış hərəkət",
+      "traffic": {
+        "YELLOW": "1–5 gün",
+        "ORANGE": "6–10 gün",
+        "RED": "10 gündən çox"
+      }
     },
     "dashboard": {
       "description": "Filial iyerarxiyanızdakı aktiv kredit müraciətləri, cari verilmə mərhələsinə görə.",
@@ -8787,7 +8794,8 @@
         "allProducts": "Bütün məhsullar",
         "office": "Filial",
         "product": "Kredit məhsulu",
-        "reset": "Filtrləri sıfırla"
+        "reset": "Filtrləri sıfırla",
+        "allProfiles": "Bütün müştəri profilləri"
       },
       "kpis": {
         "activeProspects": "Aktiv potensial müştərilər",
@@ -8797,7 +8805,9 @@
         "prospectNote": "Potensial müştərilər fərqli müştərilərdir; bir müştərinin bir neçə müraciəti ola bilər.",
         "scoring": "Parametrik qiymətləndirmədə",
         "stalled": "{{days}} gündən çox ləngiyənlər",
-        "unknownAging": "Müddəti naməlum {{count}} müraciət vaxtında sayılmır."
+        "unknownAging": "Müddəti naməlum {{count}} müraciət vaxtında sayılmır.",
+        "scoreDistribution": "Balların paylanması",
+        "slaCompliance": "SLA tələblərinə uyğunluq"
       },
       "loading": "Kredit verilmə paneli yüklənir...",
       "scoringBreakdown": {
@@ -8809,7 +8819,7 @@
         "customer": "Müştəri",
         "days": "Mərhələdəki günlər",
         "description": "Cari mərhələsində {{days}} təqvim günündən çox qalan müraciətlər, ən uzunu birinci.",
-        "empty": "Bu filtrlər üçün ləngiyən müraciət yoxdur.",
+        "empty": "Bu filtrlər üçün {{days}} təqvim günlük qırmızı həddi keçən müraciət yoxdur.",
         "noProspect": "Potensial müştəri qeydi yoxdur",
         "offsetLimit": "Yalnız ilk {{max}} ləngiyən müraciəti səhifələmək olar. Qalanlarını görmək üçün filtrləri daraldın.",
         "openApplication": "{{id}} nömrəli müraciətin verilmə statusunu açın",
@@ -8840,7 +8850,11 @@
         "RPC": "RPC – İctimai Kommersiya Reyestri",
         "RUG": "RUG – Daşınan Əmlak Girovu Reyestri",
         "SAT": "SAT – Vergi orqanı",
-        "SYNTAGE": "Syntage balı"
+        "SYNTAGE": "Syntage balı",
+        "IDENTITY": "Şəxsiyyət",
+        "BANK_STATEMENTS": "Bank çıxarışları",
+        "LEGAL_DOCUMENTATION": "Hüquqi sənədlər",
+        "PAYMENT_CAPACITY": "Ödəniş qabiliyyəti"
       },
       "description": "SAT, Kredit Bürosu və Syntage balı məcburidir. RUG və RPC məlumat xarakterlidir və irəliləyişi bloklamır.",
       "missing": "Məcburi sübut çatışmır.",
@@ -8852,11 +8866,31 @@
         "IN_PROGRESS": "İcra olunur",
         "PENDING": "Gözləyir",
         "REJECTED": "Rədd edilib",
-        "UNAVAILABLE": "Sübut yoxdur"
+        "UNAVAILABLE": "Sübut yoxdur",
+        "NOT_APPLICABLE": "Tətbiq edilmir",
+        "INVALID_EVIDENCE": "Etibarsız sübut",
+        "POLICY_UNRESOLVED": "Qayda üzrə qərar gözlənilir"
       },
       "title": "Parametrik qiymətləndirmə",
       "unavailable": "Qiymətləndirmə komponentlərinin sübutları bu serverdə mövcud deyil.",
-      "unknownComponent": "Tanınmayan komponent"
+      "unknownComponent": "Tanınmayan komponent",
+      "mandatoryFilters": "Məcburi filtrlər",
+      "weightedComponents": "Çəkili komponentlər",
+      "optionalComponents": "İxtiyari komponentlər",
+      "resultUnavailable": "Ümumi bal və nəticə əlçatan deyil.",
+      "unavailablePoints": "— / {{max}}",
+      "outcomes": {
+        "PRE_APPROVED": "İlkin təsdiqlənib",
+        "HUMAN_REVIEW": "Baxılır"
+      },
+      "finalScore": "Yekun bal",
+      "accumulatedPoints": "Toplanan ballar",
+      "projectedOutcome": "Proqnozlaşdırılan nəticə · {{outcome}}",
+      "notFinalized": "Yekun bal gözlənilir",
+      "filtersPending": "Məcburi filtrlər gözlənilir",
+      "statementMonths": "{{received}} ay alınıb · {{required}} ay tələb olunur",
+      "paused": "Müraciət dayandırılıb",
+      "capacityPause": "Öhdəliklər gəlirin ən azı 30%-ni təşkil edir."
     },
     "staff": {
       "none": "Kredit əməkdaşı təyin edilməyib.",
@@ -8870,14 +8904,31 @@
       "entered": "{{stage}} başladı",
       "note": "Yalnız bu lövhədəki vaxt qeydlərindən qurulub. Bu, tam fəaliyyət tarixçəsi deyil.",
       "title": "Qeydə alınmış mərhələ vaxtları",
-      "updated": "{{stage}} yeniləndi"
+      "updated": "{{stage}} yeniləndi",
+      "humanDecision": "İnsan qərarı",
+      "bureauAuthorization": "Kredit bürosuna sorğu icazəsi",
+      "amlDecision": "PL/TM qərarı",
+      "onboardingApproval": "Qeydiyyatın təsdiqi",
+      "committeeDecision": "Komitənin qərarı",
+      "auditTitle": "Kredit rəsmiləşdirməsinin audit tarixçəsi"
     },
     "tracker": {
       "label": "Verilmə iş axını",
       "viewing": "Seçilmiş mərhələ"
     },
     "unavailable": "Mövcud deyil",
-    "unknownStage": "Tanınmayan mərhələ"
+    "unknownStage": "Tanınmayan mərhələ",
+    "readOnly": "Yalnız oxuma",
+    "customerProfile": "Müştəri profili",
+    "crmSync": "CRM sinxronizasiyası",
+    "profiles": {
+      "SOLE_PROPRIETORSHIP": "Fərdi sahibkar"
+    },
+    "sync": {
+      "available": "Sinxronlaşdırılıb",
+      "missing": "CRM uyğunluğu yoxdur",
+      "stale": "CRM məlumatları köhnəlib"
+    }
   },
   "cashExchange": {
     "title": "Nağd pul mübadiləsi",

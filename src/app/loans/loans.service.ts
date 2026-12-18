@@ -9,7 +9,8 @@
 /** Angular Imports */
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpEvent, HttpHeaders, HttpParams } from '@angular/common/http';
-import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
+import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
 
 /** rxjs Imports */
 import { Observable, of } from 'rxjs';
@@ -33,7 +34,6 @@ import {
   WorkingCapitalNearBreachActions
 } from './models/working-capital/working-capital-loan-account.model';
 import { parseExactJson } from 'app/products/saving-products/product-editor/interest-rate.model';
-import { CreditOriginationBoard } from './models/credit-origination-board.model';
 import {
   CREDIT_ORIGINATION_DASHBOARD_MAX_LIMIT,
   CREDIT_ORIGINATION_DASHBOARD_MAX_OFFSET,
@@ -60,6 +60,14 @@ const DATE_AWARE_WORKING_CAPITAL_TEMPLATE_COMMANDS: ReadonlySet<WorkingCapitalTr
 
 import { LoanPortfolioPage, LoanPortfolioQuery } from './models/loan-portfolio.model';
 
+/** Origination screens show their own error states, keep shared session cleanup and always read current data. */
+function localCreditOriginationContext(): HttpContext {
+  return new HttpContext()
+    .set(HANDLE_HTTP_ERROR_LOCALLY, true)
+    .set(HANDLE_SESSION_EXPIRY, true)
+    .set(BYPASS_HTTP_CACHE, true);
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -75,14 +83,11 @@ export class LoansService {
   /**
    * Retrieves the backend-owned credit origination workflow for a loan application.
    * @param creditApplicationId Fineract loan application identifier.
-   * @returns The nine-stage credit origination board.
+   * @returns The raw board response; callers validate it before display.
    */
-  getCreditOriginationBoard(
-    creditApplicationId: number | string,
-    context?: HttpContext
-  ): Observable<CreditOriginationBoard> {
-    return this.http.get<CreditOriginationBoard>(`/v2/credit-applications/${creditApplicationId}/origination-board`, {
-      context
+  getCreditOriginationBoard(creditApplicationId: number | string, context?: HttpContext): Observable<unknown> {
+    return this.http.get<unknown>(`/v2/credit-applications/${creditApplicationId}/origination-board`, {
+      context: context ?? localCreditOriginationContext()
     });
   }
 
@@ -106,7 +111,10 @@ export class LoansService {
     if (query.officeId) params = params.set('officeId', query.officeId);
     if (query.productId) params = params.set('productId', query.productId);
     if (query.customerProfile) params = params.set('customerProfile', query.customerProfile);
-    return this.http.get<unknown>('/v2/credit-applications/origination-dashboard', { params, context });
+    return this.http.get<unknown>('/v2/credit-applications/origination-dashboard', {
+      params,
+      context: context ?? localCreditOriginationContext()
+    });
   }
 
   /**
