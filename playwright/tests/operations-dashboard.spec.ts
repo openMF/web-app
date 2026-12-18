@@ -65,6 +65,9 @@ test.beforeEach(async ({ page, operationsPermissions }) => {
       return route.fulfill({ status: 403, json: { errors: [] } });
     }
     requests.push(url);
+    if (path.endsWith('/v2/credit-applications/origination-dashboard')) {
+      return route.fulfill({ status: 404, json: { errors: [] } });
+    }
     if (path.endsWith('/v2/prospects')) {
       const pageItems = [
         {
