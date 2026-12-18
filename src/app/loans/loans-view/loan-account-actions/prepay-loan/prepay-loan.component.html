@@ -141,7 +141,7 @@
           <button
             mat-raised-button
             color="primary"
-            [disabled]="!prepayLoanForm.valid"
+            [disabled]="!prepayLoanForm.valid || isSubmitting"
             *mifosxHasPermission="'REPAYMENT_LOAN'"
           >
             {{ 'labels.buttons.Submit' | translate }}

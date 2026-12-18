@@ -6,7 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { Dates } from 'app/core/utils/dates';
 import { Currency } from 'app/shared/models/general.model';
@@ -29,6 +30,8 @@ import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.co
 export class LoanCreditBalanceRefundComponent extends LoanAccountActionsBaseComponent implements OnInit {
   private formBuilder = inject(UntypedFormBuilder);
   private dateUtils = inject(Dates);
+  private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   /** Minimum Date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -37,6 +40,8 @@ export class LoanCreditBalanceRefundComponent extends LoanAccountActionsBaseComp
   /** Credit Balance Loan Form */
   creditBalanceLoanForm: UntypedFormGroup;
   currency: Currency;
+  /** Whether the submission request is in flight. */
+  isSubmitting = false;
 
   constructor() {
     super();
@@ -85,6 +90,12 @@ export class LoanCreditBalanceRefundComponent extends LoanAccountActionsBaseComp
 
   /** Submits the Credit Balance form */
   submit() {
+    if (this.creditBalanceLoanForm.invalid || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+
     const creditBalanceLoanFormData = this.creditBalanceLoanForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -101,8 +112,17 @@ export class LoanCreditBalanceRefundComponent extends LoanAccountActionsBaseComp
     const request = this.isWorkingCapital
       ? this.loanService.applyWorkingCapitalLoanActionCommand(this.loanId, data, 'creditBalanceRefund')
       : this.loanService.submitLoanActionButton(this.loanId, data, this.dataObject.type.code.split('.')[1]);
-    request.subscribe((_response: any) => {
-      this.gotoLoanView('transactions');
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (_response: any) => {
+        this.gotoLoanView('transactions');
+      },
+      error: () => {
+        // ErrorHandlerInterceptor already alerts the user about the failed request. Reset the
+        // submitting state only on error so the user can retry, while keeping the button
+        // disabled after success until navigation completes.
+        this.isSubmitting = false;
+        this.cdr.markForCheck();
+      }
     });
   }
 }
