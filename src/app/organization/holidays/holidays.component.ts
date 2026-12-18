@@ -101,6 +101,8 @@ export class HolidaysComponent implements OnInit, AfterViewInit {
   ];
   /** Data source for holidays table. */
   dataSource: MatTableDataSource<any>;
+  /** Active filter text preserved across office changes. */
+  private filterValue = '';
 
   /** Paginator for holidays table. */
   @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
@@ -136,7 +138,10 @@ export class HolidaysComponent implements OnInit, AfterViewInit {
    * @param {string} filterValue Value to filter data.
    */
   applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.filterValue = filterValue.trim().toLowerCase();
+    if (this.dataSource) {
+      this.dataSource.filter = this.filterValue;
+    }
   }
 
   /**
@@ -199,6 +204,7 @@ export class HolidaysComponent implements OnInit, AfterViewInit {
         (holiday.status?.value ?? '').toLowerCase().includes(normalized)
       );
     };
+    this.dataSource.filter = this.filterValue;
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
   }
