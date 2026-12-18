@@ -382,6 +382,7 @@ const routes: Routes = [
                 {
                   path: '',
                   component: ViewRoleComponent,
+                  canDeactivate: [unsavedChangesGuard],
                   resolve: {
                     roledetails: ViewRoleResolver
                   }
