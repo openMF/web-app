@@ -13,61 +13,22 @@ we also have setup a backend proxy to redirect API calls to whatever URL and por
 
 In the root folder you will find a `proxy.conf.js`, containing the backend proxy configuration.
 
-The interesting part is there:
+The default configuration forwards the `/fineract-provider` prefix to the demo backend unchanged. For example,
+`/fineract-provider/api/v1/clients` is forwarded to
+`https://demo.mifos.community/fineract-provider/api/v1/clients`.
 
-```js
-const proxyConfig = [
-  {
-    context: ['/fineract-provider'],
-    target: 'https://demo.mifos.community',
-    changeOrigin: true,
-    secure: true,
-    logLevel: 'debug',
-    on: {
-      proxyReq: function (proxyReq, req, res) {
-        console.log('[Proxy] Proxying:', req.method, req.url, '->', 'https://demo.mifos.community' + req.url);
-      },
-      error: function (err, req, res) {
-        console.error(
-          '[Proxy] Error while proxying request:',
-          req && req.method,
-          req && req.url,
-          '-> https://demo.mifos.community -',
-          err && err.message
-        );
-        if (res && !res.headersSent) {
-          res.writeHead(502, { 'Content-Type': 'text/plain' });
-          res.end('Proxy error: ' + (err && err.message ? err.message : 'Unknown error'));
-        }
-      }
-    }
-  }
-];
+For other endpoints, `proxy.conf.js` uses `pathRewrite` to map `/external-nationalid` to
+`/1.0/nationalid` and `/remittance-api` to `/1.0/remittance` on the upstream server.
+
+To use a local Fineract instance instead, start the dev server with the provided local configuration:
+
+```bash
+ng serve --proxy-config proxy.localhost.conf.js
 ```
 
-This forwards requests sent to `/fineract-provider/...` on the dev server to the Fineract backend with the `/fineract-provider` prefix preserved (for example, `/fineract-provider/api/v1/...` becomes `https://demo.mifos.community/fineract-provider/api/v1/...`). For endpoints exposed under a different upstream path (such as `/external-nationalid` or `/remittance-api`), `proxy.conf.js` uses `pathRewrite`. For a local Fineract server on `https://localhost:8443`, use `proxy.localhost.conf.js` (which sets `secure: false` for self-signed certificates).
+The `/fineract-provider` entry targets `https://localhost:8443` and disables certificate verification for local development.
 
-**Error Handling:**
-
-The `on.error` handler (`http-proxy-middleware` v3 syntax) captures proxy failures (network errors, backend unreachable, timeouts, etc.) and:
-
-- Logs detailed error information to the server console (method, URL, target, error message)
-- Returns HTTP 502 (Bad Gateway) to the client with a plain-text error message
-
-Example server console output when proxy fails:
-
-```text
-[Proxy] Error while proxying request: GET /fineract-provider/api/v1/clients -> https://demo.mifos.community - ECONNREFUSED
-```
-
-Example client response:
-
-```http
-HTTP/1.1 502 Bad Gateway
-Content-Type: text/plain
-
-Proxy error: connect ECONNREFUSED
-```
+Angular's Vite-based dev server does not register the configuration's `on.proxyReq` or `on.error` callbacks. The custom request log and 502 response in those callbacks therefore do not run. When the target is unreachable, Vite logs a proxy error and returns HTTP 500 with an empty response body. HTTP responses received from the backend are forwarded normally.
 
 You can add multiple rules or change the `target` to point to other environments (demo, localhost, etc.).
 

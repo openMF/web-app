@@ -250,51 +250,22 @@ Notes:
 ### Proxy Features
 
 - **CORS Avoidance:** Eliminates cross-origin issues during local development
-- **Error Handling:** Gracefully handles proxy failures with detailed logging
+- **Error Handling:** Vite reports connection failures with HTTP 500
 - **Corporate Proxy Support:** Maintains support for corporate proxy agents via `HTTP_PROXY` environment variable
-- **Debug Logging:** All proxy requests are logged for troubleshooting
 
 The proxy is configured to work with Fineract endpoints as described in this section.
 
 ### Testing the Proxy
 
-To verify the proxy is working correctly, start the development server (`ng serve`) and test with curl:
-
-**Successful proxy request:**
+Start the development server with `ng serve` and send a request to the proxy.
 
 ```bash
-curl -i "http://localhost:4200/fineract-provider/api/v1/runreports/FullClientReport?R_officeId=1&output-type=HTML&R_loanOfficerId=-1"
+curl -i "http://localhost:4200/fineract-provider/api/v1/clients"
 ```
 
-Expected: HTTP 200 response with proxied data from the demo environment. Server console shows:
-
-```text
-[Proxy] Proxying: GET /fineract-provider/api/v1/runreports/... -> https://demo.mifos.community/fineract-provider/api/v1/runreports/...
-```
-
-**Simulated proxy error (backend unreachable):**
-
-If the backend is unreachable or returns an error, the proxy returns HTTP 502:
-
-```bash
-# Stop your Fineract backend (if using localhost) or test with an invalid target
-# The proxy will log the error and return:
-```
-
-Server console (example):
-
-```text
-[Proxy] Error while proxying request: GET /fineract-provider/... -> https://demo.mifos.community - ECONNREFUSED
-```
-
-HTTP response:
-
-```http
-HTTP/1.1 502 Bad Gateway
-Content-Type: text/plain
-
-Proxy error: connect ECONNREFUSED
-```
+The backend's HTTP response is forwarded to the client. If the target cannot be reached, the Vite-based
+dev server logs a proxy error and returns HTTP 500 with an empty body. The configuration's
+`on.proxyReq` and `on.error` callbacks are not registered by the active dev server.
 
 ## Configuration Options
 
