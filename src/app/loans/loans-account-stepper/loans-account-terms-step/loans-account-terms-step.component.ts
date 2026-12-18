@@ -192,6 +192,8 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
   totalCollateralValue: any = 0;
   /** Collateral Data Source */
   collateralDataSource: {}[] = [];
+  /** Saved collateral rows the user removed; a template refresh must not bring them back. */
+  private removedCollateralIds = new Set<number>();
   /** Columns to be displayed in collateral table. */
   loanCollateralDisplayedColumns: string[] = [
     'type',
@@ -249,6 +251,9 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
    * Executes on change of input values
    */
   ngOnChanges(changes: SimpleChanges) {
+    if (changes['collateralOptions'] && this.loanId != null && this.loansAccountTermsData?.collateral) {
+      this.setCollateralRows(this.loansAccountTermsData.collateral);
+    }
     // Re-seed the form only when the template the values come from actually changed. Angular
     // also runs ngOnChanges when an unrelated input flips — `loansAccountFormValid` tracks this
     // very form's validity — and re-patching then overwrites what the user is still typing. A
@@ -336,7 +341,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
             )
           );
         }
-        this.collateralDataSource = this.loansAccountTermsData.collateral || [];
+        this.setCollateralRows(this.loansAccountTermsData.collateral || []);
         if (this.productEnableDownPayment) {
           const enableDownPayment = this.loansAccountTermsData['enableDownPayment'] === false ? false : true;
           this.loansAccountTermsForm.addControl('enableDownPayment', new UntypedFormControl(enableDownPayment));
@@ -1161,12 +1166,41 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
     });
   }
 
+  /** Saved collateral comes back flat (clientCollateralId, quantity); name and prices come from the client's collateral options. */
+  setCollateralRows(savedCollateral: any[]) {
+    const addedRows = this.loanId != null ? this.collateralDataSource.filter((row: any) => row.id == null) : [];
+    const keptRows: {}[] = savedCollateral
+      .filter((item: any) => !this.removedCollateralIds.has(item.id))
+      .map((item: any) => {
+        const option = (this.collateralOptions || []).find((o: any) => o.collateralId === item.clientCollateralId);
+        return {
+          id: item.id,
+          type: {
+            collateralId: item.clientCollateralId,
+            name: item.name ?? option?.name,
+            basePrice: item.unitPrice ?? option?.basePrice,
+            pctToBase: item.pctToBase ?? option?.pctToBase
+          },
+          value: item.quantity
+        };
+      });
+    this.collateralDataSource = keptRows.concat(addedRows);
+    this.totalCollateralValue = this.collateralDataSource.reduce(
+      (sum: number, row: any) => sum + (row.type.pctToBase * row.type.basePrice * row.value) / 100,
+      0
+    );
+  }
+
   /**
    * Add a Collateral to the loan
    */
   addCollateral() {
     const addCollateralDialogRef = this.dialog.open(LoansAccountAddCollateralDialogComponent, {
-      data: { collateralOptions: this.collateralOptions }
+      data: {
+        collateralOptions: (this.collateralOptions || []).filter(
+          (option: any) => !this.collateralDataSource.some((row: any) => row.type.collateralId === option.collateralId)
+        )
+      }
     });
     addCollateralDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
@@ -1177,7 +1211,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
         this.totalCollateralValue +=
           (collateralData.type.pctToBase * collateralData.type.basePrice * collateralData.value) / 100;
         this.collateralDataSource = this.collateralDataSource.concat(collateralData);
-        this.collateralOptions = this.collateralOptions.filter(
+        this.collateralOptions = (this.collateralOptions || []).filter(
           (user: any) => user.collateralId !== response.data.value.collateral.collateralId
         );
         this.pristine = false;
@@ -1200,7 +1234,14 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
     deleteCollateralDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
         const removed: any = this.collateralDataSource.splice(id, 1);
-        this.collateralOptions = this.collateralOptions.concat(removed[0].type);
+        if (removed[0].id != null) {
+          this.removedCollateralIds.add(removed[0].id);
+        }
+        if (
+          !(this.collateralOptions || []).some((option: any) => option.collateralId === removed[0].type.collateralId)
+        ) {
+          this.collateralOptions = (this.collateralOptions || []).concat(removed[0].type);
+        }
         this.totalCollateralValue -= (removed[0].type.pctToBase * removed[0].type.basePrice * removed[0].value) / 100;
         this.collateralDataSource = this.collateralDataSource.concat([]);
         this.pristine = false;

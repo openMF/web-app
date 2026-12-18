@@ -683,18 +683,6 @@ export class LoansService {
   }
 
   /**
-   * Get Loans Collateral Template
-   * @param {any} productId Product ID
-   */
-  getLoansCollateralTemplateResource(productId: any): Observable<any> {
-    const httpParams = new HttpParams()
-      .set('fields', 'id, loanCollateralOptions')
-      .set('productId', productId)
-      .set('templateType', 'collateral');
-    return this.http.get('/loans/template', { params: httpParams });
-  }
-
-  /**
    * Creates Loans Account
    * @param {any} loanAccount Loan Account
    */
