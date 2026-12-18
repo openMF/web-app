@@ -196,6 +196,22 @@ describe('Datatables JSON support', () => {
     expect(JSON.parse(payload.profile)).toEqual({ customerType: 'business', risk: { score: 12 } });
   });
 
+  it('tells two columns with the same code apart, also when the name of the code is translated', () => {
+    const instant = TestBed.inject(TranslateService).instant as jest.Mock;
+    instant.mockImplementation((key: string) => (key === 'labels.inputs.Gender' ? 'Género' : key));
+    const columns = [
+      { columnName: 'Gender_cd_applicant_gender', columnDisplayType: 'CODELOOKUP' },
+      { columnName: 'Gender_cd_spouse_gender', columnDisplayType: 'CODELOOKUP' }
+    ];
+    const labels = (headers: any[]) => datatables.getFormfields(headers, [], {}).map((field: any) => field.label);
+
+    expect(labels(columns)).toEqual([
+      'applicant gender',
+      'spouse gender'
+    ]);
+    expect(labels([columns[0]])).toEqual(['Género']);
+  });
+
   it('submits the answer of each dropdown when two columns use the same code', () => {
     const inputs = [
       { columnName: 'Contact_cd_first_contact', columnDisplayType: 'CODELOOKUP' },

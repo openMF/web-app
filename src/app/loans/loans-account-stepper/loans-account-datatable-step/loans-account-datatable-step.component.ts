@@ -85,7 +85,7 @@ export class LoansAccountDatatableStepComponent implements OnInit {
   }
 
   getDisplayLabel(datatableInput: any): string {
-    return this.datatableService.getDisplayLabel(datatableInput.columnName);
+    return this.datatableService.getDisplayLabel(datatableInput.columnName, this.datatableInputs);
   }
 
   isNumeric(columnType: string) {

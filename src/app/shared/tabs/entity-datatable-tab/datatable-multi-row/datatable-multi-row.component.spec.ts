@@ -385,6 +385,16 @@ describe('DatatableMultiRowComponent', () => {
     expect(component.getInputName('Marital Status_cd_Estado Civil')).toBe('Marital Status');
   });
 
+  it('tells two columns with the same code apart', () => {
+    component.dataObject.columnHeaders = [
+      { columnName: 'Gender_cd_applicant' },
+      { columnName: 'Gender_cd_spouse' }
+    ];
+
+    expect(component.getInputName('Gender_cd_applicant')).toBe('applicant');
+    expect(component.getInputName('Gender_cd_spouse')).toBe('spouse');
+  });
+
   it('renders a paginator for multi row data tables', () => {
     const paginator = fixture.nativeElement.querySelector('mat-paginator');
 

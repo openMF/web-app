@@ -52,7 +52,7 @@ export class Datatables {
       return [];
     }
     return columns.map((column: any) => {
-      const displayLabel = this.getDisplayLabel(column.columnName);
+      const displayLabel = this.getDisplayLabel(column.columnName, columns);
       const colName = column.columnName ? column.columnName.toLowerCase().replace(/[_\s]+/g, '') : '';
       const isMinSavingsAmount = colName.includes('minimumsavingsamountpermeeting');
       const isPriceOneShare = colName.includes('priceofoneshare');
@@ -290,11 +290,21 @@ export class Datatables {
     return columnName;
   }
 
-  public getDisplayLabel(columnName: string): string {
+  /** Whether another of the columns uses the same code, so the name of the code can't tell them apart. */
+  public sharesCode(columnName: string, columns: any[]): boolean {
+    const code = this.getName(columnName);
+    return code !== columnName && columns.filter((column) => this.getName(column.columnName) === code).length > 1;
+  }
+
+  /**
+   * The label of a column. The translation of its code name comes first, unless another column has the same code.
+   * @param columns All columns of the data table.
+   */
+  public getDisplayLabel(columnName: string, columns: any[] = []): string {
     const normalizedColumnName = this.getName(columnName);
     const rawKey = `labels.inputs.${normalizedColumnName}`;
     const translatedRawLabel = this.translateService?.instant(rawKey) ?? rawKey;
-    if (translatedRawLabel !== rawKey) {
+    if (translatedRawLabel !== rawKey && !this.sharesCode(columnName, columns)) {
       return translatedRawLabel;
     }
     const displayLabel = this.toDisplayLabel(columnName);
