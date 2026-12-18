@@ -196,6 +196,7 @@ export const routes: Routes = [
               },
               {
                 path: 'general',
+                data: { title: 'View Transaction', breadcrumb: false, routeParamBreadcrumb: false },
                 component: SavingsTransactionGeneralTabComponent,
                 resolve: {
                   savingsAccountTransaction: SavingsAccountTransactionResolver
