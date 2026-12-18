@@ -132,7 +132,13 @@
       <ng-container matColumnDef="actions">
         <th mat-header-cell class="center" *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
         <td mat-cell class="center" *matCellDef="let transaction">
-          <button mat-icon-button [matMenuTriggerFor]="transactionMenu" aria-label="" class="action-button">
+          <button
+            mat-icon-button
+            [matMenuTriggerFor]="transactionMenu"
+            (menuOpened)="checkUndoTransfer(transaction)"
+            aria-label=""
+            class="action-button"
+          >
             <mat-icon>more_vert</mat-icon>
           </button>
           <mat-menu #transactionMenu="matMenu">
@@ -144,7 +150,7 @@
               <span>
                 <button
                   mat-menu-item
-                  *mifosxHasPermission="'ADJUSTTRANSACTION_SAVINGSACCOUNT'"
+                  *mifosxHasPermission="'UNDOTRANSACTION_SAVINGSACCOUNT'"
                   (click)="undoTransaction(transaction, $event)"
                 >
                   <mat-icon><fa-icon icon="undo" size="sm"></fa-icon></mat-icon>
@@ -152,7 +158,7 @@
                 </button>
               </span>
             }
-            @if (!transaction.reversed && transaction.transfer) {
+            @if (canUndoTransfer(transaction)) {
               <span>
                 <button
                   mat-menu-item
@@ -176,7 +182,7 @@
             <button
               mat-menu-item
               (click)="routeEdit($event)"
-              [routerLink]="['/', 'journal-entry', 'view', 'S' + transaction.id]"
+              [routerLink]="['/', 'accounting', 'journal-entry', 'view', 'S' + transaction.id]"
             >
               <mat-icon><fa-icon icon="table-cells" size="sm"></fa-icon></mat-icon>
               <span>{{ 'tooltips.View Journal Entries' | translate }}</span>

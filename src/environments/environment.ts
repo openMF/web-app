@@ -171,6 +171,8 @@ export const environment = {
   enablePostalCodeLookup:
     loadedEnv.enablePostalCodeLookup === 'true' || loadedEnv.enablePostalCodeLookup === true || false,
 
+  enableLegalFigures: loadedEnv.enableLegalFigures === 'true' || loadedEnv.enableLegalFigures === true,
+  enableEconomicActivity: loadedEnv.enableEconomicActivity === 'true' || loadedEnv.enableEconomicActivity === true,
   enableClientAddressLocation:
     loadedEnv.enableClientAddressLocation === 'true' || loadedEnv.enableClientAddressLocation === true || false,
 

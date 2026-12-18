@@ -1,0 +1,274 @@
+name: Preview pull request
+
+# A maintainer comments "/preview" on a pull request to get a temporary,
+# public link to the web app built from that pull request. The app is served
+# from the Actions runner itself, signs in against the demo backend
+# (https://demo.mifos.community), and goes away when the time is up.
+#
+#   /preview        keep the preview up for 30 minutes
+#   /preview 45     keep it up for 45 minutes (1 to 60)
+#
+# Only people with write, maintain or admin access to this repository can
+# start a preview. A new "/preview" on the same pull request replaces the
+# one that is running.
+#
+# The preview builds the pull request's code, so only start one for a pull
+# request you have looked over. The build runs in its own job with a
+# read-only token and no secrets; the job that comments on the pull request
+# only serves the built files and never runs the pull request's code.
+
+on:
+  issue_comment:
+    types:
+      - created
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/preview')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    outputs:
+      allowed: ${{ steps.check.outputs.allowed }}
+      sha: ${{ steps.check.outputs.sha }}
+      minutes: ${{ steps.check.outputs.minutes }}
+      status_comment_id: ${{ steps.announce.outputs.status_comment_id }}
+
+    steps:
+      - name: Check who asked and what they asked for
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          ACTOR: ${{ github.event.comment.user.login }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          BODY: ${{ github.event.comment.body }}
+        run: |
+          set -euo pipefail
+
+          reply() {
+            gh api "repos/$REPO/issues/$PR/comments" -f body="$1" > /dev/null
+          }
+
+          # Only "/preview" or "/preview <minutes>" on the first line counts.
+          first_line=$(printf '%s\n' "$BODY" | head -n 1 | tr -d '\r' | xargs)
+          if [[ "$first_line" == "/preview" ]]; then
+            minutes=30
+          elif [[ "$first_line" =~ ^/preview\ +([0-9]+)$ ]]; then
+            minutes=$((10#${BASH_REMATCH[1]}))
+          else
+            echo "Not a preview command, nothing to do."
+            echo "allowed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          permission=$(gh api "repos/$REPO/collaborators/$ACTOR/permission" --jq .permission 2>/dev/null || echo none)
+          case "$permission" in
+            admin|maintain|write) ;;
+            *)
+              reply "@$ACTOR only maintainers can start a preview of this pull request."
+              echo "allowed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+              ;;
+          esac
+
+          if (( minutes < 1 || minutes > 60 )); then
+            reply "@$ACTOR a preview can stay up for 1 to 60 minutes. Try \`/preview\` for 30 minutes, or \`/preview 45\`."
+            echo "allowed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          state=$(gh api "repos/$REPO/pulls/$PR" --jq .state)
+          if [[ "$state" != "open" ]]; then
+            reply "@$ACTOR this pull request is closed, so there is nothing to preview."
+            echo "allowed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          # Record the commit once, when this job starts, so the build and the
+          # comments all use the same one even if more commits are pushed
+          # later. A push in the few seconds between the comment and this
+          # point would be the one built; the bot comment shows its short SHA.
+          sha=$(gh api "repos/$REPO/pulls/$PR" --jq .head.sha)
+
+          gh api "repos/$REPO/issues/comments/$COMMENT_ID/reactions" -f content=eyes > /dev/null || true
+
+          {
+            echo "allowed=true"
+            echo "sha=$sha"
+            echo "minutes=$minutes"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Let the pull request know a preview is on the way
+        id: announce
+        if: steps.check.outputs.allowed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          ACTOR: ${{ github.event.comment.user.login }}
+          SHA: ${{ steps.check.outputs.sha }}
+        run: |
+          set -euo pipefail
+          short=${SHA:0:7}
+          id=$(gh api "repos/$REPO/issues/$PR/comments" \
+                 -f body="Building a preview of \`$short\` for @$ACTOR. The build takes several minutes; the link will appear here when it is ready." \
+                 --jq .id)
+          echo "status_comment_id=$id" >> "$GITHUB_OUTPUT"
+
+  # Runs the pull request's code (npm ci and the Angular build), so it gets a
+  # read-only token, no secrets and no dependency cache. setup-node would
+  # turn the npm cache on by itself if package.json had a "packageManager"
+  # field, and a pull request can add one, so the cache is switched off.
+  build:
+    needs: check
+    if: needs.check.outputs.allowed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    concurrency:
+      group: preview-pr-build-${{ github.event.issue.number }}
+      cancel-in-progress: true
+
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.check.outputs.sha }}
+          persist-credentials: false
+
+      - name: Use Node.js 26
+        uses: actions/setup-node@v6
+        with:
+          node-version: '26.13.0'
+          package-manager-cache: false
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build the web app
+        run: npm run build:prod
+
+      - name: Point the preview at the demo backend
+        run: |
+          set -euo pipefail
+          env_file=dist/web-app/browser/assets/env.js
+          test -f "$env_file"
+          printf '\nwindow["env"]["fineractApiUrl"] = %s;\n' "'https://demo.mifos.community'" >> "$env_file"
+
+      - name: Keep the built app for the preview
+        uses: actions/upload-artifact@v7
+        with:
+          name: preview-site
+          path: dist/web-app/browser
+          retention-days: 1
+          if-no-files-found: error
+
+  # Only serves the built files; it never runs the pull request's code.
+  preview:
+    needs: [check, build]
+    if: always() && needs.check.outputs.allowed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    concurrency:
+      group: preview-pr-${{ github.event.issue.number }}
+      cancel-in-progress: true
+    # GH_TOKEN is set only on the steps that edit the comment, so the
+    # cloudflared binary never sees it.
+    env:
+      REPO: ${{ github.repository }}
+      CLOUDFLARED_VERSION: '2026.12.1'
+      CLOUDFLARED_SHA256: '0b11d07d65a43a66da5f9a883a8defe8aa5da0d69b4cfcf461601cd32cbf7657'
+      SHA: ${{ needs.check.outputs.sha }}
+      MINUTES: ${{ needs.check.outputs.minutes }}
+      STATUS_COMMENT_ID: ${{ needs.check.outputs.status_comment_id }}
+
+    steps:
+      - name: Get the built app
+        if: needs.build.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: preview-site
+          path: _site
+
+      - name: Serve the app and open a temporary public link
+        if: needs.build.result == 'success'
+        run: |
+          set -euo pipefail
+
+          nohup python3 -m http.server 8080 --bind 127.0.0.1 --directory _site > server.log 2>&1 &
+
+          curl -fsSL -o "$RUNNER_TEMP/cloudflared" \
+            "https://github.com/cloudflare/cloudflared/releases/download/$CLOUDFLARED_VERSION/cloudflared-linux-amd64"
+          echo "$CLOUDFLARED_SHA256  $RUNNER_TEMP/cloudflared" | sha256sum --check --strict
+          chmod +x "$RUNNER_TEMP/cloudflared"
+          nohup "$RUNNER_TEMP/cloudflared" tunnel --no-autoupdate --url http://127.0.0.1:8080 > tunnel.log 2>&1 &
+
+          url=""
+          for _ in $(seq 1 60); do
+            url=$(grep -oE 'https://[-a-z0-9]+\.trycloudflare\.com' tunnel.log | head -n 1 || true)
+            [ -n "$url" ] && break
+            sleep 2
+          done
+          if [ -z "$url" ]; then
+            echo "The temporary link did not come up."
+            cat tunnel.log
+            exit 1
+          fi
+
+          # The new address can take a few seconds to start answering.
+          for _ in $(seq 1 30); do
+            curl -fs -o /dev/null "$url/" && break
+            sleep 2
+          done
+
+          echo "PREVIEW_URL=$url" >> "$GITHUB_ENV"
+
+      - name: Post the preview link
+        if: needs.build.result == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          short=${SHA:0:7}
+          until=$(date -u -d "+$MINUTES minutes" '+%H:%M UTC')
+          body=$(cat <<EOF
+          **Preview of \`$short\` is live:** $PREVIEW_URL
+
+          It signs in against the demo backend (https://demo.mifos.community) with the demo account. It stays up for $MINUTES minutes, until about $until. Comment \`/preview\` again for a fresh one after new commits.
+          EOF
+          )
+          gh api -X PATCH "repos/$REPO/issues/comments/$STATUS_COMMENT_ID" -f body="$body" > /dev/null
+
+      - name: Keep the preview up
+        if: needs.build.result == 'success'
+        run: sleep $((MINUTES * 60))
+
+      - name: Mark the preview as closed
+        if: always() && env.STATUS_COMMENT_ID != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_RESULT: ${{ needs.build.result }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          short=${SHA:0:7}
+          if [ -n "${PREVIEW_URL:-}" ]; then
+            body="The preview of \`$short\` has closed. Comment \`/preview\` to start a new one."
+          elif [ "$BUILD_RESULT" = "cancelled" ] || [ "$JOB_STATUS" = "cancelled" ]; then
+            body="The preview of \`$short\` was cancelled before it started, most likely because a newer \`/preview\` replaced it."
+          else
+            body="The preview of \`$short\` could not be started. See the [workflow run]($GITHUB_SERVER_URL/$REPO/actions/runs/$GITHUB_RUN_ID) for details."
+          fi
+          gh api -X PATCH "repos/$REPO/issues/comments/$STATUS_COMMENT_ID" -f body="$body" > /dev/null

@@ -132,6 +132,12 @@ export class RecurringDepositsButtonsConfiguration {
             icon: 'plus',
             // the charge is saved through the savings charges endpoint
             taskPermissionName: 'CREATE_SAVINGSACCOUNTCHARGE'
+          },
+          // Fineract only takes this command while the account is active
+          {
+            name: 'Update Deposit Amount',
+            icon: 'edit',
+            taskPermissionName: 'UPDATEDEPOSITAMOUNT_RECURRINGDEPOSITACCOUNT'
           }
         ];
         break;

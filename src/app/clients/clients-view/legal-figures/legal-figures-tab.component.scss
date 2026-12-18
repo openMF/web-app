@@ -1,0 +1,136 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.workspace {
+  display: grid;
+  gap: 16px;
+  padding-block: 16px;
+}
+
+header {
+  h2 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 8px 0 0;
+    color: var(--fig-muted);
+  }
+}
+
+.figure-list {
+  border-color: var(--fig-border);
+
+  > mat-card-content {
+    padding: 0;
+  }
+}
+
+.list-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 16px;
+
+  mat-form-field {
+    width: min(100%, 280px);
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  button {
+    border-radius: 24px;
+  }
+
+  span {
+    margin-inline-start: 4px;
+    font-weight: 600;
+  }
+
+  .selected {
+    border-color: var(--fig-primary);
+    background: var(--fig-primary);
+    color: var(--mat-sys-on-primary, light-dark(white, #10263a));
+  }
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.figure-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) minmax(0, 1fr) auto; /* stylelint-disable-line unit-allowed-list */
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--fig-border);
+
+  &:hover {
+    background: color-mix(in srgb, var(--fig-primary) 4%, transparent);
+  }
+}
+
+.identity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+
+  div {
+    display: grid;
+    overflow-wrap: anywhere;
+  }
+}
+
+.row-actions {
+  display: flex;
+}
+
+.destructive {
+  color: var(--fig-critical);
+}
+
+.empty {
+  margin: 0;
+  padding: 24px 16px;
+  color: var(--fig-muted);
+}
+
+@media (width <= 1000px) {
+  .figure-row {
+    grid-template-columns: minmax(0, 1fr) auto; /* stylelint-disable-line unit-allowed-list */
+    gap: 8px;
+  }
+
+  .row-actions {
+    grid-area: 1 / 2;
+  }
+
+  mifosx-figure-roles,
+  mifosx-figure-document {
+    grid-column: 1 / -1;
+  }
+}
+
+.workspace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}

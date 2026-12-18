@@ -160,6 +160,9 @@
   window['env']['externalEmailRegex'] = '$EXTERNAL_EMAIL_REGEX';
 
   // Client Address Location (latitude, longitude, and map)
+  window['env']['enableLegalFigures'] = '$MIFOS_ENABLE_LEGAL_FIGURES';
+  // WEB-1571 client economic activity tab, risk preview and file completeness (savings plugin)
+  window['env']['enableEconomicActivity'] = '$MIFOS_ENABLE_ECONOMIC_ACTIVITY';
   window['env']['enableClientAddressLocation'] = '$MIFOS_ENABLE_CLIENT_ADDRESS_LOCATION';
 
   window['env']['enableNpaAccounting'] = '$MIFOS_ENABLE_NPA_ACCOUNTING';

@@ -8,7 +8,8 @@
 
 /** Angular Imports */
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpEvent, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpEvent, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 
 /** rxjs Imports */
 import { Observable, of } from 'rxjs';
@@ -170,9 +171,17 @@ export class LoansService {
     return this.http.get(`/loans/${loanId}/transactions/template`, { params: httpParams });
   }
 
-  getLoanAccountResource(loanId: string, associations: string): Observable<any> {
+  /**
+   * @param loanId Loan id
+   * @param associations Associations to include, e.g. `transactions`
+   * @param handleErrorLocally When true, a failed request does not raise the global error alert
+   */
+  getLoanAccountResource(loanId: string, associations: string, handleErrorLocally = false): Observable<any> {
     const httpParams = new HttpParams().set('associations', associations);
-    return this.http.get(`/loans/${loanId}`, { params: httpParams });
+    return this.http.get(`/loans/${loanId}`, {
+      params: httpParams,
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorLocally)
+    });
   }
 
   getGuarantors(loanId: string): Observable<any> {

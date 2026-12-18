@@ -17,7 +17,7 @@ import { CdkStepper } from '@angular/cdk/stepper';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import * as solidIcons from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule, TranslateLoader, TranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { Subject, of } from 'rxjs';
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
 import { ClientGeneralStepComponent } from './client-general-step.component';
@@ -459,5 +459,110 @@ describe('ClientGeneralStepComponent WEB-1330 mobile country calling code', () =
     callingCodeControl().patchValue('IN');
 
     expect(component.clientGeneralDetails).not.toHaveProperty('mobileNo');
+  });
+});
+
+describe('ClientGeneralStepComponent WEB-1640 office change', () => {
+  let fixture: ComponentFixture<ClientGeneralStepComponent>;
+  let component: ClientGeneralStepComponent;
+
+  const clientTemplate: any = {
+    officeOptions: [
+      { id: 1, name: 'Head Office' },
+      { id: 2, name: 'Branch Office' }
+    ],
+    staffOptions: [{ id: 10, displayName: 'Old Office Staff' }],
+    clientLegalFormOptions: [{ id: LegalFormId.PERSON, value: 'PERSON' }],
+    clientTypeOptions: [],
+    clientClassificationOptions: [],
+    clientNonPersonMainBusinessLineOptions: [],
+    clientNonPersonConstitutionOptions: [],
+    genderOptions: [],
+    savingProductOptions: []
+  };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [
+        ClientGeneralStepComponent,
+        TranslateModule.forRoot({
+          loader: {
+            provide: TranslateLoader,
+            useValue: {
+              getTranslation: () => of({})
+            }
+          }
+        })
+      ],
+      providers: [
+        provideNativeDateAdapter(),
+        provideNoopAnimations(),
+        { provide: CdkStepper, useValue: { next: jest.fn(), previous: jest.fn() } },
+        { provide: Dates, useValue: { formatDate: jest.fn(() => '15 January 2026') } },
+        {
+          provide: SettingsService,
+          useValue: {
+            businessDate: new Date(2026, 0, 15),
+            maxFutureDate: new Date(2100, 0, 1),
+            dateFormat: 'dd MMMM yyyy',
+            language: { code: 'en-US' }
+          }
+        },
+        { provide: ClientsService, useValue: { getClientWithOfficeTemplate: jest.fn(() => of(clientTemplate)) } }
+      ]
+    }).compileComponents();
+
+    TestBed.inject(TranslateService).setDefaultLang('en');
+
+    const faIconLibrary = TestBed.inject(FaIconLibrary);
+    faIconLibrary.addIcons(
+      ...Object.keys(solidIcons)
+        .filter((key) => key !== 'fas' && key !== 'prefix' && key.startsWith('fa'))
+        .map((icon) => (solidIcons as any)[icon])
+    );
+
+    fixture = TestBed.createComponent(ClientGeneralStepComponent);
+    component = fixture.componentInstance;
+    component.clientTemplate = clientTemplate;
+    fixture.detectChanges();
+  });
+
+  it('clears staffId and updates staffOptions when officeId changes', () => {
+    const clientService = TestBed.inject(ClientsService);
+    const getTemplateSpy = jest.spyOn(clientService, 'getClientWithOfficeTemplate').mockReturnValue(
+      of({
+        staffOptions: [{ id: 99, displayName: 'New Office Staff' }]
+      })
+    );
+
+    component.createClientForm.get('staffId')?.setValue(10);
+    expect(component.createClientForm.get('staffId')?.value).toBe(10);
+
+    component.createClientForm.get('officeId')?.setValue(2);
+    fixture.detectChanges();
+
+    expect(component.createClientForm.get('staffId')?.value).toBe('');
+    expect(getTemplateSpy).toHaveBeenCalledWith(2);
+    expect(component.staffOptions).toEqual([{ id: 99, displayName: 'New Office Staff' }]);
+  });
+
+  it('clears staffOptions immediately while the new office template is loading', () => {
+    const templateSubject = new Subject<any>();
+    const clientService = TestBed.inject(ClientsService);
+    jest.spyOn(clientService, 'getClientWithOfficeTemplate').mockReturnValue(templateSubject.asObservable());
+
+    expect(component.staffOptions).toEqual([{ id: 10, displayName: 'Old Office Staff' }]);
+
+    component.createClientForm.get('officeId')?.setValue(2);
+    fixture.detectChanges();
+
+    expect(component.staffOptions).toEqual([]);
+
+    templateSubject.next({
+      staffOptions: [{ id: 99, displayName: 'New Office Staff' }]
+    });
+    fixture.detectChanges();
+
+    expect(component.staffOptions).toEqual([{ id: 99, displayName: 'New Office Staff' }]);
   });
 });

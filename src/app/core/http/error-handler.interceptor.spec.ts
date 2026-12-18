@@ -1277,6 +1277,35 @@ describe('ErrorHandlerInterceptor', () => {
         expect((outcome.error as HttpErrorResponse).status).toBe(401);
       });
 
+      it('leaves the 401 to the screen without an alert when the token endpoint cannot be reached', async () => {
+        auth.canRefreshSession.mockReturnValue(true);
+        auth.refreshSession.mockResolvedValue({ outcome: 'unavailable' });
+
+        const outcome = send(local('/accounttransfers/4'), rejectWith(401));
+        await settle();
+
+        expect(auth.invalidateSession).not.toHaveBeenCalled();
+        expect(alert).not.toHaveBeenCalled();
+        expect((outcome.error as HttpErrorResponse).status).toBe(401);
+      });
+
+      it('still reports the outage once to an ordinary request that shares the failed refresh', async () => {
+        auth.canRefreshSession.mockReturnValue(true);
+        // Both requests wait on the same refresh, so they receive the same result.
+        const unavailable = { outcome: 'unavailable' };
+        auth.refreshSession.mockResolvedValue(unavailable);
+
+        send(local('/accounttransfers/4'), rejectWith(401));
+        send(new HttpRequest('GET', '/clients'), rejectWith(401));
+        await settle();
+
+        expect(alert).toHaveBeenCalledTimes(1);
+        expect(alert).toHaveBeenCalledWith({
+          type: 'errors.http.serviceUnavailable.title',
+          message: 'errors.http.serviceUnavailable.message'
+        });
+      });
+
       it('does not renew the token for a teller authorization failure', () => {
         auth.canRefreshSession.mockReturnValue(true);
         const body = { errors: [{ userMessageGlobalisationCode: 'authorization.invalid' }] };

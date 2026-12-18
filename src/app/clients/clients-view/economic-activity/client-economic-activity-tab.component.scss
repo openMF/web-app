@@ -1,0 +1,200 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+}
+
+.economic-activity {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-block: 16px;
+}
+
+.tab-head {
+  h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+
+  .subtitle {
+    margin: 4px 0 0;
+    color: var(--mat-sys-on-surface-variant, var(--ds-text-2));
+  }
+}
+
+.notice-region:focus {
+  outline: none;
+}
+
+.notice-region:focus-visible {
+  outline: 2px solid var(--mat-sys-primary, var(--ds-blue-700));
+  outline-offset: 2px;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: var(--ds-radius);
+  border-inline-start: 4px solid currentcolor;
+
+  p {
+    margin: 0;
+  }
+
+  .detail {
+    flex-basis: 100%;
+    font-size: 0.875rem;
+  }
+}
+
+.notice-success {
+  color: var(--ds-paid);
+  background: var(--ds-paid-bg);
+}
+
+.notice-info {
+  color: var(--mat-sys-primary, var(--ds-blue-700));
+  background: var(--ds-blue-20);
+}
+
+.notice-warning {
+  border-inline-start-color: var(--ds-partial);
+  color: var(--ds-text-1);
+  background: var(--ds-partial-bg);
+}
+
+.notice-error {
+  color: var(--ds-alert);
+  background: var(--ds-alert-bg);
+}
+
+.layout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.main-column {
+  display: flex;
+  flex: 7 1 0;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.side-column {
+  position: sticky;
+  top: 16px;
+  display: flex;
+  flex: 3 1 0;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 280px;
+}
+
+.section {
+  padding: 24px;
+  border: 1px solid var(--mat-sys-outline-variant, var(--ds-border));
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+
+  h3 {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin: 0 0 16px;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+.step {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  color: var(--ds-action-on-fill);
+  background: var(--mat-sys-primary, var(--ds-blue-700));
+  font-size: 0.75rem;
+}
+
+.footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  border: 1px solid var(--mat-sys-outline-variant, var(--ds-border));
+  border-radius: var(--ds-radius-lg);
+  background: var(--ds-surface);
+  box-shadow: var(--ds-shadow-md);
+}
+
+.audit {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant, var(--ds-text-2));
+  font-size: 0.875rem;
+}
+
+.footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.dirty-note {
+  color: var(--ds-text-2);
+  font-size: 0.875rem;
+}
+
+@media (width < 1280px) {
+  .layout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .main-column,
+  .side-column {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .side-column {
+    position: static;
+  }
+}
+
+@media (width < 600px) {
+  .section {
+    padding: 16px;
+  }
+
+  .footer {
+    padding: 8px 16px;
+  }
+
+  .footer-actions {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+}

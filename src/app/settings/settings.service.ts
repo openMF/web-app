@@ -8,6 +8,7 @@
 
 /** Angular Imports */
 import { Injectable, inject, signal } from '@angular/core';
+import { Subject } from 'rxjs';
 import { AlertService } from 'app/core/alert/alert.service';
 import { Dates } from 'app/core/utils/dates';
 
@@ -23,6 +24,9 @@ import { environment } from '../../environments/environment';
 export class SettingsService {
   private alertService = inject(AlertService);
   private dateUtils = inject(Dates);
+
+  private readonly apiScopeChanged = new Subject<void>();
+  readonly apiScopeChanged$ = this.apiScopeChanged.asObservable();
 
   public static businessDateFormat = 'yyyy-MM-dd';
   public static businessDateConfigName = 'enable-business-date';
@@ -91,6 +95,7 @@ export class SettingsService {
    */
   setServer(url: string) {
     localStorage.setItem('mifosXServerURL', url);
+    this.apiScopeChanged.next();
   }
 
   /**
@@ -126,6 +131,7 @@ export class SettingsService {
    */
   setTenantIdentifier(tenantIdentifier: string) {
     localStorage.setItem('mifosXTenantIdentifier', tenantIdentifier);
+    this.apiScopeChanged.next();
   }
 
   /**

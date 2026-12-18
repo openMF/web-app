@@ -254,7 +254,9 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
           if (result.outcome === 'unavailable') {
             // The token endpoint could not be reached, which says nothing about the
             // session: keep it and report the outage once for all requests that waited.
-            if (!this.reportedRefreshFailures.has(result)) {
+            // A screen that shows its own errors gets the 401 back without an alert, and
+            // the outage is left unreported so an ordinary request sharing it still alerts.
+            if (whenNotRenewed === 'endSession' && !this.reportedRefreshFailures.has(result)) {
               this.reportedRefreshFailures.add(result);
               this.alertService.alert({
                 type: this.translate.instant('errors.http.serviceUnavailable.title'),

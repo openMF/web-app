@@ -1,0 +1,31 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="field-head">
+  <div class="field-title"><ng-content></ng-content></div>
+  @if (!readonly()) {
+    <button mat-stroked-button type="button" [disabled]="disabled() || resolving()" (click)="open()">
+      <fa-icon icon="search" aria-hidden="true"></fa-icon>
+      {{ (selected() ? 'labels.economicActivity.change' : 'labels.economicActivity.choose') | translate }}
+    </button>
+  }
+</div>
+
+@if (resolving()) {
+  <p class="field-status" role="status">{{ 'labels.economicActivity.resolving' | translate }}</p>
+} @else {
+  <mifosx-activity-summary-card
+    [industryClass]="selected()"
+    [metadata]="metadata()"
+    [showDerivedFields]="showDerivedFields()"
+  ></mifosx-activity-summary-card>
+}
+
+@if (errorKey(); as key) {
+  <p class="field-error" role="alert">{{ key | translate: { value: unresolved(), code: selected()?.code } }}</p>
+}

@@ -181,7 +181,11 @@ describe('TasksService maker-checker search', () => {
       false
     ]);
     credit.forEach((req) => req.flush('{"totalFilteredRecords":0,"pageItems":[]}'));
-    enrollment.forEach((req) => req.flush({ totalFilteredRecords: 0, pageItems: [] }));
+    enrollment.forEach((req) => {
+      expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(false);
+      expect(req.request.headers.has('Cache-Control')).toBe(false);
+      req.flush({ totalFilteredRecords: 0, pageItems: [] });
+    });
   });
 
   it('requests credit applications with only populated server-side parameters', () => {
@@ -277,6 +281,8 @@ describe('TasksService maker-checker search', () => {
     expect(request.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
     expect(request.request.params.get('view')).toBe('enrollment');
     expect(request.request.params.get('clientId')).toBe('123');
+    expect(request.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    expect(request.request.headers.get('Cache-Control')).toBe('no-cache, no-store');
     expect(request.request.params.get('offset')).toBe('20');
     expect(request.request.params.get('limit')).toBe('10');
     request.flush({ totalFilteredRecords: 0, pageItems: [] });

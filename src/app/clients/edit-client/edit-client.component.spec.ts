@@ -15,6 +15,7 @@ import { provideAnimationsAsync } from '@angular/platform-browser/animations/asy
 import { TranslateModule } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
 import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 
 import { EditClientComponent } from './edit-client.component';
 import { ClientsService } from '../clients.service';
@@ -301,6 +302,10 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
             parseDatetime: jest.fn((value: any) => new Date(value))
           }
         },
+        {
+          provide: AuthenticationService,
+          useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) }
+        },
         provideNativeDateAdapter(),
         provideAnimationsAsync()
       ]
@@ -575,7 +580,7 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
     component.personalDataTableForms[newRowKey].patchValue({
       occupation: 'Teacher',
       average_monthly_income: '30000',
-      risk_level: 5
+      risk_level_cd_risk_level: 5
     });
     component.personalDataTableForms[newRowKey].markAsDirty();
 
@@ -591,6 +596,36 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
         locale: 'en'
       })
     );
+  });
+
+  it('leaves the columns the economic activity tab replaces out of the editable socioeconomic row', () => {
+    const enabled = environment.enableEconomicActivity;
+    environment.enableEconomicActivity = true;
+    try {
+      configureTestingModule(true);
+      const section = component.datatableSections('socioeconomic')[0];
+      expect(section.columns.map((column) => column.columnName)).toEqual(['average_monthly_income']);
+
+      const form = component.personalDataTableForms[component.datatableFormKey(section, section.records[0])];
+      form.patchValue({ average_monthly_income: '26000' });
+      form.markAsDirty();
+      component.submit();
+
+      expect(systemService.editEntityDatatableEntryOneToMany).toHaveBeenCalledWith(
+        '1',
+        '7',
+        'client_socioeconomic_information',
+        expect.not.objectContaining({ occupation: expect.anything() })
+      );
+      expect(systemService.editEntityDatatableEntryOneToMany).toHaveBeenCalledWith(
+        '1',
+        '7',
+        'client_socioeconomic_information',
+        expect.objectContaining({ average_monthly_income: 26000 })
+      );
+    } finally {
+      environment.enableEconomicActivity = enabled;
+    }
   });
 
   it('keeps the save button enabled for an invalid dirty DataTable row and marks it touched on submit', () => {
@@ -739,9 +774,9 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
     const record = section.records[0];
     const form = component.personalDataTableForms[component.datatableFormKey(section, record)];
 
-    expect(form.value.risk_level).toBe(5);
+    expect(form.value.risk_level_cd_risk_level).toBe(5);
 
-    form.patchValue({ risk_level: 6 });
+    form.patchValue({ risk_level_cd_risk_level: 6 });
     form.markAsDirty();
     component.submit();
 

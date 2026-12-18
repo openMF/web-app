@@ -166,15 +166,12 @@ export class Datatables {
     });
   }
 
+  /**
+   * The form control name of a column. It is the whole column name: the part before `_cd_` is the code,
+   * and two columns can use the same code.
+   */
   public getInputName(datatableInput: any): string {
-    const columnName = datatableInput?.columnName;
-    if (!columnName) {
-      return '';
-    }
-    if (columnName.includes('_cd_')) {
-      return columnName.split('_cd_')[0];
-    }
-    return columnName;
+    return datatableInput?.columnName || '';
   }
 
   public isNumeric(columnType: string): boolean {

@@ -46,8 +46,36 @@ describe('RecurringDepositsButtonsConfiguration', () => {
 
     expect(config.optionPermissions).toEqual([
       'POSTINTEREST_RECURRINGDEPOSITACCOUNT',
-      'CREATE_SAVINGSACCOUNTCHARGE'
+      'CREATE_SAVINGSACCOUNTCHARGE',
+      'UPDATEDEPOSITAMOUNT_RECURRINGDEPOSITACCOUNT'
     ]);
+  });
+
+  it('offers Update Deposit Amount on an active account', () => {
+    const config = new RecurringDepositsButtonsConfiguration('Active');
+    const updateDepositAmount = config.options.find((option) => option.name === 'Update Deposit Amount');
+
+    expect(updateDepositAmount?.taskPermissionName).toBe('UPDATEDEPOSITAMOUNT_RECURRINGDEPOSITACCOUNT');
+  });
+
+  it('does not offer Update Deposit Amount on an account that is not active', () => {
+    // Fineract refuses the command unless the account is active
+    const statuses = [
+      'Submitted and pending approval',
+      'Approved',
+      'Matured',
+      'Closed'
+    ];
+
+    statuses.forEach((status) => {
+      const config = new RecurringDepositsButtonsConfiguration(status);
+      const names = [
+        ...config.singleButtons,
+        ...config.options
+      ].map((button) => button.name);
+
+      expect(names).not.toContain('Update Deposit Amount');
+    });
   });
 
   it('keeps the same permissions array between reads, and replaces it when an option is added', () => {
