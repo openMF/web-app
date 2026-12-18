@@ -7,7 +7,8 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse, provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { DefaultUrlSerializer, Router, UrlTree } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { OAuthService } from 'angular-oauth2-oidc';
@@ -18,6 +19,7 @@ import { AuthenticationInterceptor } from './authentication.interceptor';
 import { SessionSyncService } from './session-sync.service';
 import { AuthMode } from './oauth.config';
 import { AlertService } from '../alert/alert.service';
+import { HANDLE_HTTP_ERROR_LOCALLY } from '../http/error-handler.interceptor';
 import { TENANT_MASTER_CREDENTIALS_KEY } from 'app/system/tenant-management/models/tenant.model';
 import { environment } from '../../../environments/environment';
 import { currentSessionEpoch, nextSessionEpoch } from './session-epoch';
@@ -862,6 +864,190 @@ describe('AuthenticationService', () => {
       });
       expect(oauthService.initCodeFlow).not.toHaveBeenCalled();
       expect(sessionStorage.getItem(returnUrlKey)).toBeNull();
+    });
+  });
+});
+
+const CREDENTIALS_KEY = 'mifosXCredentials';
+const TWO_FACTOR_KEY = 'mifosXTwoFactorAuthenticationToken';
+
+/* An in-memory map backs both localStorage and sessionStorage while these tests run,
+   so the session is found whichever storage the "Remember me" choice selects. */
+let store: Map<string, string>;
+
+const mockInterceptor = {
+  setAuthorizationToken: jest.fn(),
+  setTwoFactorAccessToken: jest.fn(),
+  removeAuthorization: jest.fn(),
+  removeTwoFactorAuthorization: jest.fn()
+};
+
+const mockSessionSync = {
+  onCrossTabLogin$: new Subject<Storage>(),
+  onCrossTabLogout$: new Subject<Storage>(),
+  onCrossTabTokenRefresh$: new Subject<Storage>(),
+  broadcastSessionStorageChange: jest.fn()
+};
+
+const mockOAuthService = {
+  configure: jest.fn(),
+  setStorage: jest.fn(),
+  loadDiscoveryDocumentAndTryLogin: jest.fn(() => Promise.resolve(false)),
+  setupAutomaticSilentRefresh: jest.fn(),
+  events: of(),
+  hasValidAccessToken: jest.fn(() => false),
+  getRefreshToken: jest.fn(() => null as string | null),
+  getAccessToken: jest.fn(() => null as string | null),
+  refreshToken: jest.fn(() => Promise.resolve({})),
+  logOut: jest.fn()
+};
+
+const mockAlertService = { alert: jest.fn() };
+
+const mockRouter = { url: '/profile', navigate: jest.fn(), navigateByUrl: jest.fn() };
+
+const storedCredentials = () => ({
+  userId: 1,
+  username: 'mifos',
+  authenticated: true,
+  base64EncodedAuthenticationKey: 'b2xkLWtleQ==',
+  officeId: 1,
+  officeName: 'Head Office',
+  permissions: ['ALL_FUNCTIONS'],
+  roles: [] as unknown[],
+  shouldRenewPassword: false,
+  rememberMe: false
+});
+
+describe('AuthenticationService changeOwnPassword', () => {
+  let service: AuthenticationService;
+  let httpMock: HttpTestingController;
+
+  const createService = (authMode: AuthMode) => {
+    mockAuthMode = authMode;
+    TestBed.configureTestingModule({
+      providers: [
+        AuthenticationService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: AuthenticationInterceptor, useValue: mockInterceptor },
+        { provide: SessionSyncService, useValue: mockSessionSync },
+        { provide: OAuthService, useValue: mockOAuthService },
+        { provide: AlertService, useValue: mockAlertService },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } },
+        { provide: Router, useValue: mockRouter }
+      ]
+    });
+    service = TestBed.inject(AuthenticationService);
+    httpMock = TestBed.inject(HttpTestingController);
+  };
+
+  beforeEach(() => {
+    store = new Map<string, string>();
+    store.set(CREDENTIALS_KEY, JSON.stringify(storedCredentials()));
+    store.set(TWO_FACTOR_KEY, JSON.stringify({ token: '2fa-token', validTo: Date.now() + 60000 }));
+    [
+      localStorage,
+      sessionStorage
+    ].forEach((storage) => {
+      (storage.getItem as jest.Mock).mockImplementation((key: string) => store.get(key) ?? null);
+      (storage.setItem as jest.Mock).mockImplementation((key: string, value: string) => store.set(key, value));
+      (storage.removeItem as jest.Mock).mockImplementation((key: string) => store.delete(key));
+    });
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+    [
+      localStorage,
+      sessionStorage
+    ].forEach((storage) => {
+      (storage.getItem as jest.Mock).mockReset();
+      (storage.setItem as jest.Mock).mockReset();
+      (storage.removeItem as jest.Mock).mockReset();
+    });
+  });
+
+  describe('changeOwnPassword with Basic authentication', () => {
+    const passwords = { password: 'new-password', repeatPassword: 'new-password' };
+
+    beforeEach(() => createService(AuthMode.Basic));
+
+    it('changes the password, ends the session and goes to the login page', () => {
+      const done = jest.fn();
+      service.changeOwnPassword(1, passwords).subscribe(done);
+
+      const update = httpMock.expectOne('/users/1');
+      expect(update.request.method).toBe('PUT');
+      expect(update.request.body).toEqual(passwords);
+      update.flush({ resourceId: 1 });
+      const invalidate = httpMock.expectOne('/twofactor/invalidate');
+      expect(invalidate.request.body).toEqual({ token: '2fa-token' });
+      expect(invalidate.request.headers.get('Authorization')).toBe(`Basic ${btoa('mifos:new-password')}`);
+      expect(invalidate.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+      invalidate.flush({});
+
+      httpMock.expectNone('/authentication');
+      expect(mockAlertService.alert).toHaveBeenCalledWith({
+        type: 'errors.auth.passwordReset.type',
+        message: 'errors.auth.passwordReset.message'
+      });
+      expect(mockInterceptor.removeAuthorization).toHaveBeenCalled();
+      expect(mockInterceptor.removeTwoFactorAuthorization).toHaveBeenCalled();
+      expect(store.has(CREDENTIALS_KEY)).toBe(false);
+      expect(store.has(TWO_FACTOR_KEY)).toBe(false);
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/login'], { replaceUrl: true });
+      expect(done).toHaveBeenCalledWith({ resourceId: 1 });
+    });
+
+    it('still goes to the login page when invalidating the two-factor token is rejected', () => {
+      const done = jest.fn();
+      service.changeOwnPassword(1, passwords).subscribe(done);
+
+      httpMock.expectOne('/users/1').flush({});
+      httpMock.expectOne('/twofactor/invalidate').flush({}, { status: 401, statusText: 'Unauthorized' });
+      httpMock.expectNone('/twofactor/invalidate');
+
+      expect(done).toHaveBeenCalled();
+      expect(store.has(CREDENTIALS_KEY)).toBe(false);
+      expect(mockRouter.navigate).toHaveBeenCalledWith(['/login'], { replaceUrl: true });
+    });
+
+    it('keeps the session when the password update fails', () => {
+      const error = jest.fn();
+      service.changeOwnPassword(1, passwords).subscribe({ error });
+
+      httpMock.expectOne('/users/1').flush({}, { status: 403, statusText: 'Forbidden' });
+
+      expect(error).toHaveBeenCalled();
+      expect(mockAlertService.alert).not.toHaveBeenCalled();
+      expect(mockInterceptor.removeAuthorization).not.toHaveBeenCalled();
+      expect(JSON.parse(store.get(CREDENTIALS_KEY)).base64EncodedAuthenticationKey).toBe('b2xkLWtleQ==');
+      expect(mockRouter.navigate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('changeOwnPassword with OAuth2', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+      jest.spyOn(window, 'open').mockReturnValue(null);
+      createService(AuthMode.OAuth2);
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+      (window.open as jest.Mock).mockRestore();
+    });
+
+    it('ends the session through the OAuth2 logout, which goes to the login page itself', () => {
+      service.changeOwnPassword(1, { password: 'x', repeatPassword: 'x' }).subscribe();
+
+      httpMock.expectOne('/users/1').flush({ resourceId: 1 });
+      httpMock.match('/twofactor/invalidate').forEach((request) => request.flush({}));
+
+      expect(mockOAuthService.logOut).toHaveBeenCalledWith(true);
+      expect(store.has(CREDENTIALS_KEY)).toBe(false);
+      expect(mockRouter.navigate).not.toHaveBeenCalled();
     });
   });
 });
