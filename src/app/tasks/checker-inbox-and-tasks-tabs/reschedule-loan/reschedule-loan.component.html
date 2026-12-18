@@ -20,6 +20,7 @@
       <button
         mat-raised-button
         *mifosxHasPermission="'APPROVE_RESCHEDULELOAN'"
+        [disabled]="sending || !selection.hasValue()"
         (click)="bulkLoanReschedule('Approve')"
         class="tasks-action-btn mat-success"
       >
@@ -28,6 +29,7 @@
       <button
         mat-raised-button
         *mifosxHasPermission="'REJECT_RESCHEDULELOAN'"
+        [disabled]="sending || !selection.hasValue()"
         (click)="bulkLoanReschedule('Reject')"
         class="tasks-action-btn mat-reject"
       >
