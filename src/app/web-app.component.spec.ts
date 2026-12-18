@@ -9,7 +9,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -685,5 +685,36 @@ describe('WebAppComponent', () => {
         submitButton.remove();
       }
     });
+  });
+});
+
+describe('WebAppComponent page title', () => {
+  const routeWithTitle = (title: string) => ({ outlet: 'primary', firstChild: null as any, data: of({ title }) });
+
+  it('uses the current route tree after the injected root route is replaced', async () => {
+    // Setting shouldReuseRoute to false makes the router replace the root route, so the
+    // ActivatedRoute injected at startup keeps pointing at the old page (here: Reports).
+    const staleRoot = { outlet: 'primary', firstChild: routeWithTitle('Reports'), data: of({}) };
+    const currentRoot = { outlet: 'primary', firstChild: routeWithTitle('Clients'), data: of({}) };
+    const navigationEvents = new Subject<any>();
+    const router = { ...mockRouter, events: navigationEvents, routerState: { root: currentRoot } };
+    const translateService = { ...mockTranslateService, get: jest.fn((key: string) => of(key)) };
+
+    await TestBed.configureTestingModule({
+      ...testingModuleMetadata,
+      providers: [
+        ...testingModuleMetadata.providers,
+        { provide: Router, useValue: router },
+        { provide: ActivatedRoute, useValue: staleRoot },
+        { provide: TranslateService, useValue: translateService }
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(WebAppComponent);
+    fixture.detectChanges();
+
+    navigationEvents.next(new NavigationEnd(1, '/clients', '/clients'));
+
+    expect(mockTitle.setTitle).toHaveBeenLastCalledWith('Clients');
+    fixture.destroy();
   });
 });

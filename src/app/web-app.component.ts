@@ -194,7 +194,9 @@ export class WebAppComponent implements OnInit, OnDestroy {
     merge(this.translateService.onLangChange, onNavigationEnd)
       .pipe(
         map(() => {
-          let route = this.activatedRoute;
+          // Start from the router's current root. Some components set shouldReuseRoute to
+          // false, after which the injected root route is replaced and no longer updates.
+          let route = this.router.routerState.root;
           while (route.firstChild) {
             route = route.firstChild;
           }
