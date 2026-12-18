@@ -99,10 +99,26 @@ export class StandingInstructionsHistoryComponent implements OnInit {
   /** Data source for instructions table. */
   dataSource: MatTableDataSource<any>;
 
+  private _paginator: MatPaginator;
+  private _sort: MatSort;
+
   /** Paginator for instructions table. */
-  @ViewChild(MatPaginator) paginator: MatPaginator;
+  @ViewChild(MatPaginator)
+  set paginator(paginator: MatPaginator) {
+    this._paginator = paginator;
+    if (this.dataSource) {
+      this.dataSource.paginator = paginator;
+    }
+  }
+
   /** Sorter for instructions table. */
-  @ViewChild(MatSort) sort: MatSort;
+  @ViewChild(MatSort)
+  set sort(sort: MatSort) {
+    this._sort = sort;
+    if (this.dataSource) {
+      this.dataSource.sort = sort;
+    }
+  }
 
   /**
    * Retrieves the instructions template from `resolve`.
@@ -159,8 +175,40 @@ export class StandingInstructionsHistoryComponent implements OnInit {
    */
   setInstructions(data: any) {
     this.dataSource = new MatTableDataSource(data);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+    this.dataSource.paginator = this._paginator;
+    this.dataSource.sort = this._sort;
+    this.dataSource.sortingDataAccessor = (instruction: any, property: string) => {
+      switch (property) {
+        case 'fromClient':
+          return (instruction.fromClient?.displayName ?? '').toLowerCase();
+        case 'fromAccount':
+          return (instruction.fromAccount?.productName ?? '').toLowerCase();
+        case 'toClient':
+          return (instruction.toClient?.displayName ?? '').toLowerCase();
+        case 'toAccount':
+          return (instruction.toAccount?.productName ?? '').toLowerCase();
+        case 'executionTime': {
+          const execTime = instruction.executionTime;
+          if (Array.isArray(execTime)) {
+            const [
+              year = 0,
+              month = 0,
+              day = 0
+            ] = execTime;
+            return year * 10000 + month * 100 + day;
+          }
+          return execTime ? new Date(execTime).getTime() || 0 : 0;
+        }
+        case 'amount':
+          return Number(instruction.amount ?? 0);
+        case 'status':
+          return (instruction.status ?? '').toLowerCase();
+        case 'errorLog':
+          return (instruction.errorLog ?? '').toLowerCase();
+        default:
+          return instruction[property];
+      }
+    };
   }
 
   /**
