@@ -264,6 +264,23 @@ describe('HolidaysComponent', () => {
     ]);
   });
 
+  it('re-applies active filter when changing office', () => {
+    component.applyFilter('pending');
+    expect(component.dataSource.filteredData.map((h) => h.name)).toEqual([
+      'founder Day',
+      'Spring Festival'
+    ]);
+
+    component.officeSelector.setValue(2);
+    fixture.detectChanges();
+
+    expect(component.dataSource.filter).toBe('pending');
+    expect(component.dataSource.filteredData.map((h) => h.name)).toEqual([
+      'founder Day',
+      'Spring Festival'
+    ]);
+  });
+
   it('handles rows with missing fields safely during sorting and filtering', () => {
     expect(component.dataSource.sortingDataAccessor({}, 'name')).toBe('');
     expect(component.dataSource.sortingDataAccessor({}, 'fromDate')).toBe(0);
