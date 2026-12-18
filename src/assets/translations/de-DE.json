@@ -887,43 +887,90 @@
   },
   "acquisition": {
     "title": "Akquisitionsstatus",
+    "description": "Verfolgen Sie den Akquisitionsverlauf dieses Kontos von der kommerziellen Registrierung bis zur ersten Auszahlung.",
     "loading": "Akquisitionsstatus wird geladen...",
     "empty": "Für dieses Konto sind keine Akquisitionsstatusdaten verfügbar.",
     "retry": "Erneut versuchen",
     "currentStage": "Aktuelle Phase",
     "notAvailable": "Nicht verfügbar",
+    "journey": "Akquisitionsverlauf",
+    "step": "Schritt {{step}} von {{total}}",
+    "viewTransaction": "Transaktion {{id}} anzeigen",
     "errors": {
       "forbidden": "Sie sind nicht berechtigt, diesen Akquisitionsstatus anzuzeigen.",
       "notFound": "Für dieses Konto wurde kein Akquisitionsstatus gefunden.",
       "generic": "Der Akquisitionsstatus konnte nicht geladen werden. Bitte versuchen Sie es erneut."
     },
     "stages": {
-      "ONBOARDING": "Handelsregister / Onboarding",
-      "COMPLIANCE": "Unterlagen / Compliance",
-      "APPROVAL": "Genehmigung / Prüfung durch Ausschuss oder interne Kontrolle",
-      "ACTIVATION": "Aktivierung / Geschäftsbetrieb",
-      "DEPOSIT": "Einzahlung / Geldautomat",
-      "WITHDRAWAL": "Auszahlung / Geldautomat"
+      "ONBOARDING": "Kommerzielle Registrierung / Onboarding",
+      "COMPLIANCE": "Akte / Compliance",
+      "APPROVAL": "Genehmigung / Interne Kontrolle",
+      "ACTIVATION": "Kontoaktivierung",
+      "DEPOSIT": "Einzahlung",
+      "WITHDRAWAL": "Auszahlung"
     },
     "statuses": {
-      "COMPLETED": "ABGESCHLOSSEN",
-      "CURRENT": "AKTUELL",
-      "PENDING": "AUSSTEHEND",
-      "BLOCKED": "BLOCKIERT",
-      "CANCELLED": "ABGEBROCHEN",
-      "CLOSED": "GESCHLOSSEN",
-      "FAILED": "FEHLGESCHLAGEN",
-      "REJECTED": "ABGELEHNT",
-      "WITHDRAWN": "ZURÜCKGEZOGEN",
-      "UNKNOWN": "STATUS NICHT VERFÜGBAR"
+      "COMPLETED": "Abgeschlossen",
+      "CURRENT": "In Bearbeitung",
+      "PENDING": "Ausstehend",
+      "BLOCKED": "Blockiert",
+      "CANCELLED": "Storniert",
+      "CLOSED": "Geschlossen",
+      "FAILED": "Fehlgeschlagen",
+      "REJECTED": "Abgelehnt",
+      "WITHDRAWN": "Zurückgezogen",
+      "UNKNOWN": "Status nicht verfügbar"
     },
     "fields": {
       "completedOn": "Abgeschlossen am",
       "sourceStatus": "Quellstatus",
-      "actor": "Akteur",
+      "actor": "Verantwortlicher Benutzer",
       "amount": "Betrag",
       "accountStatus": "Kontostatus",
-      "reason": "Grund"
+      "reason": "Grund",
+      "approvedOn": "Genehmigt am",
+      "activatedOn": "Aktiviert am",
+      "transactionDate": "Transaktionsdatum",
+      "area": "Verantwortlicher Bereich",
+      "transaction": "Transaktion",
+      "requirement": "Offene Anforderung"
+    },
+    "summary": {
+      "title": "Akquisitionsübersicht",
+      "status": "Status",
+      "progress": "Fortschritt",
+      "completedCount": "{{completed}} von {{total}} Phasen abgeschlossen",
+      "allCompleted": "Alle Phasen abgeschlossen",
+      "blocked": "Die Akquisition ist in der Phase {{stage}} blockiert."
+    },
+    "messages": {
+      "noReason": "Kein Grund erfasst."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Vertrieb / Betrieb",
+      "COMPLIANCE": "Compliance",
+      "INTERNAL_CONTROL": "Ausschuss / Interne Kontrolle",
+      "ATM": "Geldautomat"
+    },
+    "requirements": {
+      "ONBOARDING": "Die kommerzielle Registrierung des Kunden abschließen.",
+      "COMPLIANCE": "Compliance muss die Kundenakte prüfen.",
+      "APPROVAL": "Der Ausschuss oder die interne Kontrolle muss die Vollständigkeit der Akte bestätigen.",
+      "ACTIVATION": "Vertrieb oder Betrieb muss das Konto aktivieren.",
+      "DEPOSIT": "Die erste Einzahlung auf das Konto buchen.",
+      "WITHDRAWAL": "Die erste Auszahlung vom Konto buchen."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Eingereicht, Genehmigung ausstehend",
+      "APPROVED": "Genehmigt",
+      "ACTIVE": "Aktiv",
+      "TRANSFER_IN_PROGRESS": "Übertragung läuft",
+      "TRANSFER_ON_HOLD": "Übertragung angehalten",
+      "WITHDRAWN_BY_APPLICANT": "Vom Antragsteller zurückgezogen",
+      "REJECTED": "Abgelehnt",
+      "CLOSED": "Geschlossen",
+      "PRE_MATURE_CLOSURE": "Vorzeitig geschlossen",
+      "MATURED": "Fällig"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

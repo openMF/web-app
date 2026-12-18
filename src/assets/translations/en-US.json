@@ -887,43 +887,90 @@
   },
   "acquisition": {
     "title": "Acquisition Status",
+    "description": "Track the acquisition journey of this account, from commercial registration to its first withdrawal.",
     "loading": "Loading acquisition status...",
     "empty": "No acquisition status data is available for this account.",
     "retry": "Retry",
     "currentStage": "Current stage",
     "notAvailable": "Not available",
+    "journey": "Acquisition journey",
+    "step": "Step {{step}} of {{total}}",
+    "viewTransaction": "View transaction {{id}}",
     "errors": {
       "forbidden": "You do not have permission to view this acquisition status.",
       "notFound": "Acquisition status was not found for this account.",
       "generic": "Unable to load acquisition status. Please try again."
     },
     "stages": {
-      "ONBOARDING": "Commercial Registration / Onboarding",
+      "ONBOARDING": "Commercial registration / Onboarding",
       "COMPLIANCE": "File / Compliance",
-      "APPROVAL": "Approval / Committee or Internal Control Validation",
-      "ACTIVATION": "Activation / Commercial-Operations",
-      "DEPOSIT": "Deposit / ATM",
-      "WITHDRAWAL": "Withdrawal / ATM"
+      "APPROVAL": "Approval / Internal control",
+      "ACTIVATION": "Account activation",
+      "DEPOSIT": "Deposit",
+      "WITHDRAWAL": "Withdrawal"
     },
     "statuses": {
-      "COMPLETED": "COMPLETED",
-      "CURRENT": "CURRENT",
-      "PENDING": "PENDING",
-      "BLOCKED": "BLOCKED",
-      "CANCELLED": "CANCELLED",
-      "CLOSED": "CLOSED",
-      "FAILED": "FAILED",
-      "REJECTED": "REJECTED",
-      "WITHDRAWN": "WITHDRAWN",
-      "UNKNOWN": "STATUS UNAVAILABLE"
+      "COMPLETED": "Completed",
+      "CURRENT": "In progress",
+      "PENDING": "Pending",
+      "BLOCKED": "Blocked",
+      "CANCELLED": "Cancelled",
+      "CLOSED": "Closed",
+      "FAILED": "Failed",
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn",
+      "UNKNOWN": "Status unavailable"
     },
     "fields": {
       "completedOn": "Completed on",
       "sourceStatus": "Source status",
-      "actor": "Actor",
+      "actor": "Responsible user",
       "amount": "Amount",
       "accountStatus": "Account status",
-      "reason": "Reason"
+      "reason": "Reason",
+      "approvedOn": "Approved on",
+      "activatedOn": "Activated on",
+      "transactionDate": "Transaction date",
+      "area": "Responsible area",
+      "transaction": "Transaction",
+      "requirement": "Pending requirement"
+    },
+    "summary": {
+      "title": "Acquisition summary",
+      "status": "Status",
+      "progress": "Progress",
+      "completedCount": "{{completed}} of {{total}} stages completed",
+      "allCompleted": "All stages completed",
+      "blocked": "The acquisition is blocked at {{stage}}."
+    },
+    "messages": {
+      "noReason": "No reason recorded."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Commercial / Operations",
+      "COMPLIANCE": "Compliance",
+      "INTERNAL_CONTROL": "Committee / Internal control",
+      "ATM": "ATM"
+    },
+    "requirements": {
+      "ONBOARDING": "Complete the commercial registration of the customer.",
+      "COMPLIANCE": "Compliance must validate the customer file.",
+      "APPROVAL": "The committee or internal control must confirm that the file is complete.",
+      "ACTIVATION": "Commercial or Operations must activate the account.",
+      "DEPOSIT": "Post the first deposit to the account.",
+      "WITHDRAWAL": "Post the first withdrawal from the account."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Submitted and pending approval",
+      "APPROVED": "Approved",
+      "ACTIVE": "Active",
+      "TRANSFER_IN_PROGRESS": "Transfer in progress",
+      "TRANSFER_ON_HOLD": "Transfer on hold",
+      "WITHDRAWN_BY_APPLICANT": "Withdrawn by applicant",
+      "REJECTED": "Rejected",
+      "CLOSED": "Closed",
+      "PRE_MATURE_CLOSURE": "Premature closure",
+      "MATURED": "Matured"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

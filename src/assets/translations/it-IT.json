@@ -887,11 +887,15 @@
   },
   "acquisition": {
     "title": "Stato di acquisizione",
+    "description": "Segui il percorso di acquisizione di questo conto, dalla registrazione commerciale al primo prelievo.",
     "loading": "Caricamento dello stato di acquisizione...",
     "empty": "Nessun dato sullo stato di acquisizione è disponibile per questo conto.",
     "retry": "Riprova",
     "currentStage": "Fase corrente",
     "notAvailable": "Non disponibile",
+    "journey": "Percorso di acquisizione",
+    "step": "Passaggio {{step}} di {{total}}",
+    "viewTransaction": "Visualizza la transazione {{id}}",
     "errors": {
       "forbidden": "Non si dispone dell’autorizzazione per visualizzare questo stato di acquisizione.",
       "notFound": "Stato di acquisizione non trovato per questo conto.",
@@ -900,30 +904,73 @@
     "stages": {
       "ONBOARDING": "Registrazione commerciale / Onboarding",
       "COMPLIANCE": "Fascicolo / Conformità",
-      "APPROVAL": "Approvazione / Convalida del comitato o controllo interno",
-      "ACTIVATION": "Attivazione / Operazioni commerciali",
-      "DEPOSIT": "Deposito / Sportello automatico",
-      "WITHDRAWAL": "Prelievo / Sportello automatico"
+      "APPROVAL": "Approvazione / Controllo interno",
+      "ACTIVATION": "Attivazione del conto",
+      "DEPOSIT": "Deposito",
+      "WITHDRAWAL": "Prelievo"
     },
     "statuses": {
-      "COMPLETED": "COMPLETATO",
-      "CURRENT": "CORRENTE",
-      "PENDING": "IN ATTESA",
-      "BLOCKED": "BLOCCATO",
-      "CANCELLED": "ANNULLATO",
-      "CLOSED": "CHIUSO",
-      "FAILED": "NON RIUSCITO",
-      "REJECTED": "RIFIUTATO",
-      "WITHDRAWN": "RITIRATO",
-      "UNKNOWN": "STATO NON DISPONIBILE"
+      "COMPLETED": "Completata",
+      "CURRENT": "In corso",
+      "PENDING": "In attesa",
+      "BLOCKED": "Bloccata",
+      "CANCELLED": "Annullata",
+      "CLOSED": "Chiusa",
+      "FAILED": "Non riuscita",
+      "REJECTED": "Rifiutata",
+      "WITHDRAWN": "Ritirata",
+      "UNKNOWN": "Stato non disponibile"
     },
     "fields": {
       "completedOn": "Completato il",
       "sourceStatus": "Stato di origine",
-      "actor": "Attore",
+      "actor": "Utente responsabile",
       "amount": "Importo",
       "accountStatus": "Stato del conto",
-      "reason": "Motivo"
+      "reason": "Motivo",
+      "approvedOn": "Approvato il",
+      "activatedOn": "Attivato il",
+      "transactionDate": "Data della transazione",
+      "area": "Area responsabile",
+      "transaction": "Transazione",
+      "requirement": "Requisito in sospeso"
+    },
+    "summary": {
+      "title": "Riepilogo dell’acquisizione",
+      "status": "Stato",
+      "progress": "Avanzamento",
+      "completedCount": "{{completed}} fasi completate su {{total}}",
+      "allCompleted": "Tutte le fasi completate",
+      "blocked": "L’acquisizione è bloccata nella fase {{stage}}."
+    },
+    "messages": {
+      "noReason": "Nessun motivo registrato."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Commerciale / Operazioni",
+      "COMPLIANCE": "Conformità",
+      "INTERNAL_CONTROL": "Comitato / Controllo interno",
+      "ATM": "Sportello automatico"
+    },
+    "requirements": {
+      "ONBOARDING": "Completare la registrazione commerciale del cliente.",
+      "COMPLIANCE": "La conformità deve convalidare il fascicolo del cliente.",
+      "APPROVAL": "Il comitato o il controllo interno deve confermare che il fascicolo è completo.",
+      "ACTIVATION": "L’area commerciale o le operazioni devono attivare il conto.",
+      "DEPOSIT": "Registrare il primo deposito sul conto.",
+      "WITHDRAWAL": "Registrare il primo prelievo dal conto."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Inviato e in attesa di approvazione",
+      "APPROVED": "Approvato",
+      "ACTIVE": "Attivo",
+      "TRANSFER_IN_PROGRESS": "Trasferimento in corso",
+      "TRANSFER_ON_HOLD": "Trasferimento sospeso",
+      "WITHDRAWN_BY_APPLICANT": "Ritirato dal richiedente",
+      "REJECTED": "Rifiutato",
+      "CLOSED": "Chiuso",
+      "PRE_MATURE_CLOSURE": "Chiusura anticipata",
+      "MATURED": "Scaduto"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

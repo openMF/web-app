@@ -887,43 +887,90 @@
   },
   "acquisition": {
     "title": "Stav akvizice",
+    "description": "Sledujte průběh akvizice tohoto účtu od obchodní registrace po první výběr.",
     "loading": "Načítání stavu akvizice...",
     "empty": "Pro tento účet nejsou k dispozici žádné údaje o stavu akvizice.",
     "retry": "Zkusit znovu",
     "currentStage": "Aktuální fáze",
     "notAvailable": "Není k dispozici",
+    "journey": "Průběh akvizice",
+    "step": "Krok {{step}} z {{total}}",
+    "viewTransaction": "Zobrazit transakci {{id}}",
     "errors": {
       "forbidden": "Nemáte oprávnění zobrazit tento stav akvizice.",
       "notFound": "Stav akvizice pro tento účet nebyl nalezen.",
       "generic": "Stav akvizice se nepodařilo načíst. Zkuste to znovu."
     },
     "stages": {
-      "ONBOARDING": "Obchodní registrace / Začlenění",
-      "COMPLIANCE": "Dokumentace / Soulad",
-      "APPROVAL": "Schválení / Ověření výborem nebo interní kontrolou",
-      "ACTIVATION": "Aktivace / Obchodní operace",
-      "DEPOSIT": "Vklad / Bankomat",
-      "WITHDRAWAL": "Výběr / Bankomat"
+      "ONBOARDING": "Obchodní registrace / Onboarding",
+      "COMPLIANCE": "Spis / Compliance",
+      "APPROVAL": "Schválení / Interní kontrola",
+      "ACTIVATION": "Aktivace účtu",
+      "DEPOSIT": "Vklad",
+      "WITHDRAWAL": "Výběr"
     },
     "statuses": {
-      "COMPLETED": "DOKONČENO",
-      "CURRENT": "AKTUÁLNÍ",
-      "PENDING": "ČEKÁ",
-      "BLOCKED": "BLOKOVÁNO",
-      "CANCELLED": "ZRUŠENO",
-      "CLOSED": "UZAVŘENO",
-      "FAILED": "SELHALO",
-      "REJECTED": "ZAMÍTNUTO",
-      "WITHDRAWN": "STAŽENO",
-      "UNKNOWN": "STAV NENÍ K DISPOZICI"
+      "COMPLETED": "Dokončeno",
+      "CURRENT": "Probíhá",
+      "PENDING": "Čeká",
+      "BLOCKED": "Zablokováno",
+      "CANCELLED": "Zrušeno",
+      "CLOSED": "Uzavřeno",
+      "FAILED": "Selhalo",
+      "REJECTED": "Zamítnuto",
+      "WITHDRAWN": "Staženo",
+      "UNKNOWN": "Stav není k dispozici"
     },
     "fields": {
       "completedOn": "Dokončeno",
       "sourceStatus": "Zdrojový stav",
-      "actor": "Aktér",
+      "actor": "Odpovědný uživatel",
       "amount": "Částka",
       "accountStatus": "Stav účtu",
-      "reason": "Důvod"
+      "reason": "Důvod",
+      "approvedOn": "Schváleno dne",
+      "activatedOn": "Aktivováno dne",
+      "transactionDate": "Datum transakce",
+      "area": "Odpovědné oddělení",
+      "transaction": "Transakce",
+      "requirement": "Nesplněný požadavek"
+    },
+    "summary": {
+      "title": "Souhrn akvizice",
+      "status": "Stav",
+      "progress": "Průběh",
+      "completedCount": "Dokončeno {{completed}} z {{total}} fází",
+      "allCompleted": "Všechny fáze jsou dokončeny",
+      "blocked": "Akvizice je zablokována ve fázi {{stage}}."
+    },
+    "messages": {
+      "noReason": "Důvod nebyl zaznamenán."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Obchod / Provoz",
+      "COMPLIANCE": "Compliance",
+      "INTERNAL_CONTROL": "Výbor / Interní kontrola",
+      "ATM": "Bankomat"
+    },
+    "requirements": {
+      "ONBOARDING": "Dokončete obchodní registraci klienta.",
+      "COMPLIANCE": "Compliance musí ověřit spis klienta.",
+      "APPROVAL": "Výbor nebo interní kontrola musí potvrdit, že je spis úplný.",
+      "ACTIVATION": "Obchod nebo provoz musí aktivovat účet.",
+      "DEPOSIT": "Zaúčtujte první vklad na účet.",
+      "WITHDRAWAL": "Zaúčtujte první výběr z účtu."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Podáno, čeká na schválení",
+      "APPROVED": "Schváleno",
+      "ACTIVE": "Aktivní",
+      "TRANSFER_IN_PROGRESS": "Převod probíhá",
+      "TRANSFER_ON_HOLD": "Převod pozastaven",
+      "WITHDRAWN_BY_APPLICANT": "Staženo žadatelem",
+      "REJECTED": "Zamítnuto",
+      "CLOSED": "Uzavřeno",
+      "PRE_MATURE_CLOSURE": "Předčasně uzavřeno",
+      "MATURED": "Splatné"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

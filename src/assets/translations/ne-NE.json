@@ -887,11 +887,15 @@
   },
   "acquisition": {
     "title": "प्राप्ति स्थिति",
+    "description": "व्यावसायिक दर्तादेखि पहिलो निकासीसम्म यस खाताको प्राप्ति प्रक्रिया ट्र्याक गर्नुहोस्।",
     "loading": "प्राप्ति स्थिति लोड हुँदैछ...",
     "empty": "यस खाताका लागि प्राप्ति स्थिति डेटा उपलब्ध छैन।",
     "retry": "पुनः प्रयास गर्नुहोस्",
     "currentStage": "हालको चरण",
     "notAvailable": "उपलब्ध छैन",
+    "journey": "प्राप्ति प्रक्रिया",
+    "step": "{{total}} मध्ये चरण {{step}}",
+    "viewTransaction": "कारोबार {{id}} हेर्नुहोस्",
     "errors": {
       "forbidden": "तपाईंसँग यो प्राप्ति स्थिति हेर्ने अनुमति छैन।",
       "notFound": "यस खाताको प्राप्ति स्थिति फेला परेन।",
@@ -900,30 +904,73 @@
     "stages": {
       "ONBOARDING": "व्यावसायिक दर्ता / अनबोर्डिङ",
       "COMPLIANCE": "फाइल / अनुपालन",
-      "APPROVAL": "स्वीकृति / समिति वा आन्तरिक नियन्त्रण प्रमाणीकरण",
-      "ACTIVATION": "सक्रियता / व्यावसायिक सञ्चालन",
-      "DEPOSIT": "जम्मा / एटीएम",
-      "WITHDRAWAL": "निकासी / एटीएम"
+      "APPROVAL": "स्वीकृति / आन्तरिक नियन्त्रण",
+      "ACTIVATION": "खाता सक्रियता",
+      "DEPOSIT": "जम्मा",
+      "WITHDRAWAL": "निकासी"
     },
     "statuses": {
-      "COMPLETED": "सम्पन्न",
-      "CURRENT": "हालको",
+      "COMPLETED": "पूरा भयो",
+      "CURRENT": "प्रगतिमा",
       "PENDING": "बाँकी",
-      "BLOCKED": "रोकिएको",
-      "CANCELLED": "रद्द गरिएको",
+      "BLOCKED": "अवरुद्ध",
+      "CANCELLED": "रद्द गरियो",
       "CLOSED": "बन्द",
       "FAILED": "असफल",
       "REJECTED": "अस्वीकृत",
-      "WITHDRAWN": "फिर्ता लिइएको",
+      "WITHDRAWN": "फिर्ता लिइयो",
       "UNKNOWN": "स्थिति उपलब्ध छैन"
     },
     "fields": {
       "completedOn": "सम्पन्न मिति",
       "sourceStatus": "स्रोत स्थिति",
-      "actor": "कार्यकर्ता",
+      "actor": "जिम्मेवार प्रयोगकर्ता",
       "amount": "रकम",
       "accountStatus": "खाता स्थिति",
-      "reason": "कारण"
+      "reason": "कारण",
+      "approvedOn": "स्वीकृत मिति",
+      "activatedOn": "सक्रिय मिति",
+      "transactionDate": "कारोबार मिति",
+      "area": "जिम्मेवार विभाग",
+      "transaction": "कारोबार",
+      "requirement": "बाँकी आवश्यकता"
+    },
+    "summary": {
+      "title": "प्राप्ति सारांश",
+      "status": "स्थिति",
+      "progress": "प्रगति",
+      "completedCount": "{{total}} मध्ये {{completed}} चरण पूरा भए",
+      "allCompleted": "सबै चरण पूरा भए",
+      "blocked": "प्राप्ति {{stage}} चरणमा अवरुद्ध छ।"
+    },
+    "messages": {
+      "noReason": "कुनै कारण रेकर्ड गरिएको छैन।"
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "व्यावसायिक / सञ्चालन",
+      "COMPLIANCE": "अनुपालन",
+      "INTERNAL_CONTROL": "समिति / आन्तरिक नियन्त्रण",
+      "ATM": "एटीएम"
+    },
+    "requirements": {
+      "ONBOARDING": "ग्राहकको व्यावसायिक दर्ता पूरा गर्नुहोस्।",
+      "COMPLIANCE": "अनुपालन विभागले ग्राहकको फाइल प्रमाणित गर्नुपर्छ।",
+      "APPROVAL": "समिति वा आन्तरिक नियन्त्रणले फाइल पूरा भएको पुष्टि गर्नुपर्छ।",
+      "ACTIVATION": "व्यावसायिक वा सञ्चालन विभागले खाता सक्रिय गर्नुपर्छ।",
+      "DEPOSIT": "खातामा पहिलो जम्मा रेकर्ड गर्नुहोस्।",
+      "WITHDRAWAL": "खाताबाट पहिलो निकासी रेकर्ड गर्नुहोस्।"
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "पेश गरिएको र स्वीकृति बाँकी",
+      "APPROVED": "स्वीकृत",
+      "ACTIVE": "सक्रिय",
+      "TRANSFER_IN_PROGRESS": "स्थानान्तरण प्रगतिमा",
+      "TRANSFER_ON_HOLD": "स्थानान्तरण रोकिएको",
+      "WITHDRAWN_BY_APPLICANT": "आवेदकद्वारा फिर्ता लिइएको",
+      "REJECTED": "अस्वीकृत",
+      "CLOSED": "बन्द",
+      "PRE_MATURE_CLOSURE": "समयअगावै बन्द",
+      "MATURED": "परिपक्व"
     }
   },
   "APP_NAME": "Mifos® X WebApp",
