@@ -20,34 +20,36 @@ const proxyConfig = [
   {
     context: ['/fineract-provider'],
     target: 'https://demo.mifos.community',
-    pathRewrite: { '^/fineract-provider': '' },
     changeOrigin: true,
     secure: true,
     logLevel: 'debug',
-    onProxyReq: function (proxyReq, req, res) {
-      // Log the rewritten path so the console shows the actual forwarded URL
-      const rewrittenPath = (req.url || '').replace(/^\/fineract-provider/, '');
-      console.log('[Proxy] Proxying:', req.method, req.url, '->', this.target + rewrittenPath);
-    },
-    onError: function (err, req, res) {
-      // Log proxy errors and return HTTP 502 to the client
-      console.error('[Proxy] Error while proxying request:', req.method, req.url, '->', this.target, '-', err.message);
-      if (res && !res.headersSent) {
-        res.writeHead(502, { 'Content-Type': 'text/plain' });
-        res.end('Proxy error: ' + err.message);
+    on: {
+      proxyReq: function (proxyReq, req, res) {
+        console.log('[Proxy] Proxying:', req.method, req.url, '->', 'https://demo.mifos.community' + req.url);
+      },
+      error: function (err, req, res) {
+        console.error(
+          '[Proxy] Error while proxying request:',
+          req && req.method,
+          req && req.url,
+          '-> https://demo.mifos.community -',
+          err && err.message
+        );
+        if (res && !res.headersSent) {
+          res.writeHead(502, { 'Content-Type': 'text/plain' });
+          res.end('Proxy error: ' + (err && err.message ? err.message : 'Unknown error'));
+        }
       }
     }
   }
 ];
 ```
 
-This forwards requests sent to `/fineract-provider/...` on the dev server to the Fineract backend root (for example,
-`/fineract-provider/1.0/...` becomes `https://demo.mifos.community/1.0/...`). Use `pathRewrite` to strip the prefix
-because the demo exposes Fineract APIs at the root path.
+This forwards requests sent to `/fineract-provider/...` on the dev server to the Fineract backend with the `/fineract-provider` prefix preserved (for example, `/fineract-provider/api/v1/...` becomes `https://demo.mifos.community/fineract-provider/api/v1/...`). For endpoints exposed under a different upstream path (such as `/external-nationalid` or `/remittance-api`), `proxy.conf.js` uses `pathRewrite`. For a local Fineract server on `https://localhost:8443`, use `proxy.localhost.conf.js` (which sets `secure: false` for self-signed certificates).
 
 **Error Handling:**
 
-The `onError` handler captures proxy failures (network errors, backend unreachable, timeouts, etc.) and:
+The `on.error` handler (`http-proxy-middleware` v3 syntax) captures proxy failures (network errors, backend unreachable, timeouts, etc.) and:
 
 - Logs detailed error information to the server console (method, URL, target, error message)
 - Returns HTTP 502 (Bad Gateway) to the client with a plain-text error message
