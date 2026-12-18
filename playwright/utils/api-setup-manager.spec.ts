@@ -527,6 +527,49 @@ test.describe('ApiSetupManager product wrappers', () => {
     expect(calls).toBe(2);
   });
 
+  test('accounting product wrappers create each product at most once', async () => {
+    const calls = { loan: 0, savings: 0 };
+    const stub = {
+      ensureAccountingLoanProduct: async () => {
+        calls.loan += 1;
+        return { id: 11, name: 'E2E Loan Product With Accounting' };
+      },
+      ensureAccountingSavingsProduct: async () => {
+        calls.savings += 1;
+        return { id: 12, name: 'E2E Savings Product With Accounting' };
+      }
+    } as unknown as FineractApiClient;
+    const manager = new ApiSetupManager(stub, { cache: new Map() });
+
+    const loans = await Promise.all([
+      manager.ensureAccountingLoanProduct(),
+      manager.ensureAccountingLoanProduct()
+    ]);
+    const savings = await Promise.all([
+      manager.ensureAccountingSavingsProduct(),
+      manager.ensureAccountingSavingsProduct()
+    ]);
+
+    expect(calls).toEqual({ loan: 1, savings: 1 });
+    expect(loans[1]).toBe(loans[0]);
+    expect(savings[1]).toBe(savings[0]);
+  });
+
+  test('accounting and minimal products do not share a cache entry', async () => {
+    const stub = {
+      ensureMinimalLoanProduct: async () => ({ id: 1 }),
+      ensureAccountingLoanProduct: async () => ({ id: 11 }),
+      ensureMinimalSavingsProduct: async () => ({ id: 2 }),
+      ensureAccountingSavingsProduct: async () => ({ id: 12 })
+    } as unknown as FineractApiClient;
+    const manager = new ApiSetupManager(stub, { cache: new Map() });
+
+    expect(await manager.ensureMinimalLoanProduct()).toEqual({ id: 1 });
+    expect(await manager.ensureAccountingLoanProduct()).toEqual({ id: 11 });
+    expect(await manager.ensureMinimalSavingsProduct()).toEqual({ id: 2 });
+    expect(await manager.ensureAccountingSavingsProduct()).toEqual({ id: 12 });
+  });
+
   test('getSavingsProductTemplate() is fetched once per run', async () => {
     let calls = 0;
     const stub = {

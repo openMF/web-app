@@ -7,8 +7,9 @@
  */
 
 import { test, expect } from '../fixtures/test-fixtures';
-import { createActiveTestClient } from './client.factory';
+import { createActiveTestClient, DEFAULT_ACCOUNT_OPENING_DATE } from './client.factory';
 import { createTestLoan, createApprovedLoan, createActiveLoan } from './loan.factory';
+import { FineractApiClient } from '../fixtures/fineract-api';
 
 // Live-backend specs — `integration` Playwright project. No browser.
 test.use({ storageState: { cookies: [], origins: [] } });
@@ -97,5 +98,53 @@ test.describe('createActiveLoan() against live Fineract', () => {
     // missing or had unexpectedly succeeded.
     const summary = await cleanupGuard.flush();
     expect(summary.failed.some((entry) => entry.label === `loan:${loan.resourceId}`)).toBe(true);
+  });
+});
+
+test.describe('createActiveLoan() with accounting against live Fineract', () => {
+  test('a disbursement writes journal entries the test can read', async ({ apiSetup, cleanupGuard }) => {
+    const client = await createActiveTestClient(apiSetup, cleanupGuard);
+    const loan = await createActiveLoan(apiSetup, cleanupGuard, client.resourceId, { withAccounting: true });
+
+    const entries = await apiSetup.api.getJournalEntries({ loanId: loan.resourceId });
+    const debits = entries.filter((entry) => entry.entryType?.value === 'DEBIT');
+    const credits = entries.filter((entry) => entry.entryType?.value === 'CREDIT');
+
+    // Cash accounting: the disbursement moves the principal from the
+    // fund source into the loan portfolio. One debit, one credit.
+    const gl = FineractApiClient.E2E_GL_ACCOUNTS;
+    expect(debits.map((entry) => entry.glAccountCode)).toEqual([gl.loanPortfolio.glCode]);
+    expect(credits.map((entry) => entry.glAccountCode)).toEqual([gl.cash.glCode]);
+    expect(debits[0].amount).toBe(loan.principal);
+    expect(credits[0].amount).toBe(loan.principal);
+    // Both sides belong to the same loan transaction.
+    expect(debits[0].transactionId).toMatch(/^L\d+$/);
+    expect(credits[0].transactionId).toBe(debits[0].transactionId);
+  });
+
+  test('a repayment adds its own journal entries', async ({ apiSetup, cleanupGuard }) => {
+    const client = await createActiveTestClient(apiSetup, cleanupGuard);
+    const loan = await createActiveLoan(apiSetup, cleanupGuard, client.resourceId, { withAccounting: true });
+
+    await apiSetup.api.repayLoan(loan.resourceId, DEFAULT_ACCOUNT_OPENING_DATE, 100);
+
+    const entries = await apiSetup.api.getJournalEntries({ loanId: loan.resourceId });
+    const transactionIds = new Set(entries.map((entry) => entry.transactionId));
+    expect(transactionIds.size).toBe(2);
+
+    // The repayment is the newer transaction: cash in, loan portfolio down.
+    const gl = FineractApiClient.E2E_GL_ACCOUNTS;
+    const repayment = entries.filter((entry) => entry.amount === 100);
+    expect(repayment.find((entry) => entry.entryType?.value === 'DEBIT')?.glAccountCode).toBe(gl.cash.glCode);
+    expect(repayment.find((entry) => entry.entryType?.value === 'CREDIT')?.glAccountCode).toBe(gl.loanPortfolio.glCode);
+  });
+
+  test('the minimal product still writes no journal entries', async ({ apiSetup, cleanupGuard }) => {
+    const client = await createActiveTestClient(apiSetup, cleanupGuard);
+    const loan = await createActiveLoan(apiSetup, cleanupGuard, client.resourceId);
+
+    // Guards the reason the accounting product exists. If this starts
+    // returning entries, the default product has changed.
+    expect(await apiSetup.api.getJournalEntries({ loanId: loan.resourceId })).toEqual([]);
   });
 });
