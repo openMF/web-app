@@ -39,6 +39,7 @@ import { ConfigurationWizardService } from '../../configuration-wizard/configura
 /** Custom Validators */
 import { onlyOneOfTheFieldsIsRequiredValidator } from './only-one-of-the-fields-is-required.validator';
 import { Dates } from 'app/core/utils/dates';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { TranslateService } from '@ngx-translate/core';
 import { CurrencyPipe } from '@angular/common';
 import { GlAccountDisplayComponent } from '../../shared/accounting/gl-account-display/gl-account-display.component';
@@ -59,6 +60,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(UntypedFormBuilder);
   private accountingService = inject(AccountingService);
   private settingsService = inject(SettingsService);
@@ -240,6 +242,10 @@ export class MigrateOpeningBalancesComponent implements OnInit, AfterViewInit {
       });
       delete openingBalances.glAccountEntries;
       this.accountingService.defineOpeningBalances(openingBalances).subscribe((response: any) => {
+        // Held opening balances have no transaction to open yet, so go to the journal entries instead.
+        if (this.pendingApproval.handle(response, ['/accounting/journal-entries'])) {
+          return;
+        }
         this.router.navigate([
           '/accounting/journal-entries/transactions/view',
           response.transactionId

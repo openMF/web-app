@@ -26,6 +26,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { AccountingService } from '../accounting.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { PopoverService } from '../../configuration-wizard/popover/popover.service';
 import { ConfigurationWizardService } from '../../configuration-wizard/configuration-wizard.service';
 
@@ -57,6 +58,7 @@ import { HasUnsavedChanges, warnBeforeUnload } from 'app/shared/unsaved-changes/
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateJournalEntryComponent implements OnInit, AfterViewInit, HasUnsavedChanges {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(UntypedFormBuilder);
   private accountingService = inject(AccountingService);
   private settingsService = inject(SettingsService);
@@ -264,14 +266,14 @@ export class CreateJournalEntryComponent implements OnInit, AfterViewInit, HasUn
       next: (response) => {
         this.submitIdempotencyKey = undefined;
         this.postedValue = submittedValue;
-        this.router
-          .navigate(
-            [
+        // A held entry has no transaction to open yet, so go back to the journal entries instead.
+        const target = this.pendingApproval.handle(response) ? ['../'] : [
               '../transactions/view',
               response.transactionId
-            ],
-            { relativeTo: this.route }
-          )
+            ];
+        // Stay locked until the redirect settles; it can be canceled from the unsaved-changes dialog.
+        this.router
+          .navigate(target, { relativeTo: this.route })
           .then((navigated) => {
             if (!navigated) {
               this.isSubmitting = false;
