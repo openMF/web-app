@@ -63,6 +63,15 @@ export const BEHAVIOR = {
   authStorage: 'session' as 'session' | 'local',
 
   /**
+   * Whether the login setup writes the Fineract URL under
+   * `serverStorageKey` before it saves the session. Angular needs it:
+   * without a stored server the app falls back to its build-time
+   * `baseApiUrl`. The React suite runs its app behind a same-origin
+   * proxy and must not store a server, so its value is `false`.
+   */
+  seedServerUrlAfterLogin: true,
+
+  /**
    * localStorage key holding the Fineract server URL the app talks to.
    * The auth setup seeds it with `E2E_FINERACT_URL` so browser-side API
    * calls reach the local Fineract instead of the default server.
