@@ -136,7 +136,8 @@ export class SavingsAccountDashboardComponent implements OnInit, AfterViewInit, 
 
     const summary = this.savingsAccountData.summary || {};
     this.currentBalance = summary.accountBalance || 0;
-    this.availableBalance = summary.availableBalance || summary.accountBalance || 0;
+    // availableBalance is 0 when all of the money is on hold. Fall back only when it is missing.
+    this.availableBalance = summary.availableBalance ?? summary.accountBalance ?? 0;
     this.totalDeposits = summary.totalDeposits || 0;
     this.totalWithdrawals = summary.totalWithdrawals || 0;
     this.interestEarned = summary.totalInterestEarned || 0;
