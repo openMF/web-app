@@ -6,311 +6,663 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<section class="operations" [attr.aria-label]="'operations.title' | translate" [attr.aria-busy]="loading">
+<section
+  class="operations"
+  [attr.aria-label]="'operations.title' | translate"
+  [attr.aria-busy]="listState() === 'loading' || summaryState() === 'loading'"
+>
   <header class="operations-header">
-    <div>
+    <div class="title-block">
       <h1>{{ 'operations.title' | translate }}</h1>
       <p class="muted">{{ 'operations.subtitle' | translate }}</p>
+      <div class="header-badges">
+        <span class="badge read-only"
+          ><mat-icon aria-hidden="true">visibility</mat-icon>{{ 'operations.readOnly' | translate }}</span
+        >
+        <span class="badge sync" [class]="'badge sync ' + syncState()" role="status">
+          <mat-icon aria-hidden="true">{{
+            syncState() === 'synced' ? 'sync' : syncState() === 'unknown' ? 'sync_disabled' : 'sync_problem'
+          }}</mat-icon>
+          <span
+            >{{ 'operations.syncLabel' | translate }} · {{ 'operations.syncStates.' + syncState() | translate }}</span
+          >
+          @if (syncObservedAt(); as observed) {
+            <time [attr.datetime]="observed">{{ observed | date: 'mediumTime' }}</time>
+          }
+        </span>
+        <span class="badge sla"><mat-icon aria-hidden="true">timer</mat-icon>{{ 'operations.sla' | translate }}</span>
+      </div>
     </div>
-    <button mat-stroked-button type="button" color="primary" (click)="refresh()" [disabled]="loading">
-      <mat-icon aria-hidden="true">refresh</mat-icon>{{ 'operations.refresh' | translate }}
-    </button>
+    <div class="header-actions">
+      <button
+        mat-stroked-button
+        type="button"
+        color="primary"
+        (click)="refresh()"
+        [disabled]="!allowed() || listState() === 'loading'"
+      >
+        <mat-icon aria-hidden="true">refresh</mat-icon>{{ 'operations.refresh' | translate }}
+      </button>
+      @if (allowed()) {
+        <button
+          mat-flat-button
+          type="button"
+          color="primary"
+          (click)="toggleReport()"
+          [attr.aria-expanded]="reportOpen()"
+          aria-controls="operations-report"
+        >
+          <mat-icon aria-hidden="true">download</mat-icon>{{ 'operations.report.button' | translate }}
+        </button>
+      }
+    </div>
   </header>
-  <div class="rule-banner" role="status">
-    <mat-icon aria-hidden="true">info_outline</mat-icon>
-    <div>
-      <strong>{{ 'operations.rule' | translate }}</strong>
-      <p>{{ 'operations.ruleUnavailable' | translate }}</p>
-    </div>
-  </div>
-  @if (loading) {
-    <div class="loading" role="status">
-      <mat-spinner diameter="24"></mat-spinner>{{ 'operations.loading' | translate }}
-    </div>
+
+  @if (summary()?.generatedAt; as generatedAt) {
+    <p class="updated muted">
+      {{ 'operations.updated' | translate: { time: (generatedAt | date: 'mediumTime') } }}
+      @if (summary()?.businessDate; as businessDate) {
+        · {{ 'operations.businessDate' | translate: { date: (businessDate | date: 'mediumDate') } }}
+      }
+    </p>
   }
-  @if (partialError) {
-    <p role="alert" class="error">{{ 'operations.partialError' | translate }}</p>
+
+  @if (reportOpen() && allowed()) {
+    <form
+      id="operations-report"
+      class="report-panel"
+      [formGroup]="reportForm"
+      (ngSubmit)="downloadReport()"
+      [attr.aria-label]="'operations.report.title' | translate"
+    >
+      <div class="report-fields">
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'operations.report.fromDate' | translate }}</mat-label>
+          <input matInput type="date" formControlName="fromDate" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'operations.report.toDate' | translate }}</mat-label>
+          <input matInput type="date" formControlName="toDate" />
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ 'operations.report.scope' | translate }}</mat-label>
+          <mat-select formControlName="scope">
+            <mat-option value="section">{{ 'operations.sections.' + section() | translate }}</mat-option>
+            <mat-option value="all">{{ 'operations.report.allSections' | translate }}</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <button mat-flat-button color="primary" type="submit" [disabled]="reportState() === 'loading'">
+          {{ 'operations.report.download' | translate }}
+        </button>
+      </div>
+      <p class="muted">{{ 'operations.report.hint' | translate }}</p>
+      <div aria-live="polite">
+        @switch (reportState()) {
+          @case ('loading') {
+            <p class="inline-status" role="status">
+              <mat-spinner diameter="18"></mat-spinner>{{ 'operations.report.loading' | translate }}
+            </p>
+          }
+          @case ('done') {
+            <p class="notice success" role="status">
+              {{ 'operations.report.done' | translate: { count: reportResult()?.total } }}
+              @if (reportResult()?.complete === false) {
+                {{ 'operations.report.incomplete' | translate }}
+              }
+            </p>
+          }
+          @case ('invalid') {
+            <p class="notice error" role="alert">{{ 'operations.report.invalid' | translate }}</p>
+          }
+          @case ('tooLarge') {
+            <p class="notice error" role="alert">{{ 'operations.report.tooLarge' | translate }}</p>
+          }
+          @case ('forbidden') {
+            <p class="notice error" role="alert">{{ 'operations.report.forbidden' | translate }}</p>
+          }
+          @case ('unavailable') {
+            <p class="notice error" role="alert">{{ 'operations.report.unavailable' | translate }}</p>
+          }
+          @case ('error') {
+            <p class="notice error" role="alert">{{ 'operations.report.error' | translate }}</p>
+          }
+        }
+      </div>
+    </form>
   }
-  @if (denied) {
-    <p role="status">{{ 'operations.denied' | translate }}</p>
-  }
-  <div class="summary-grid">
-    @for (card of cards; track card.area) {
+
+  @if (!allowed()) {
+    <p class="notice" role="status">{{ 'operations.denied' | translate }}</p>
+  } @else {
+    @switch (summaryState()) {
+      @case ('unavailable') {
+        <!-- Panel-wide only when both endpoints are missing; otherwise only the summary is. -->
+        <p class="notice error" role="alert">
+          {{
+            (listState() === 'unavailable' ? 'operations.serviceUnavailable' : 'operations.summaryError') | translate
+          }}
+        </p>
+      }
+      @case ('forbidden') {
+        <p class="notice" role="status">{{ 'operations.denied' | translate }}</p>
+      }
+      @case ('error') {
+        <p class="notice error" role="alert">
+          {{ (summaryStale() ? 'operations.summaryStale' : 'operations.summaryError') | translate }}
+        </p>
+      }
+    }
+    @if (syncState() === 'unavailable' || syncState() === 'stale') {
+      <p class="notice warning" role="status">{{ 'operations.syncWarning.' + syncState() | translate }}</p>
+    }
+
+    <div class="lifecycle" role="group" [attr.aria-label]="'operations.lifecycle' | translate">
+      @for (item of sections; track item; let index = $index) {
+        @let summaryItem = sectionOf(item);
+        <mat-card
+          class="lifecycle-card"
+          role="button"
+          [class.active]="section() === item"
+          [class.disabled]="!isAuthorized(item)"
+          [attr.tabindex]="isAuthorized(item) ? 0 : -1"
+          [attr.aria-pressed]="section() === item"
+          [attr.aria-disabled]="!isAuthorized(item)"
+          (click)="setSection(item)"
+          (keydown.enter)="setSection(item)"
+          (keydown.space)="$event.preventDefault(); setSection(item)"
+        >
+          <mat-card-content>
+            <span class="step">{{ 'operations.step' | translate: { step: index + 1 } }}</span>
+            <span class="source">{{ 'operations.sources.' + sources[item] | translate }}</span>
+            <span class="card-title">{{ 'operations.sections.' + item | translate }}</span>
+            @if (summaryItem && !summaryItem.authorized && !summaryItem.unavailable) {
+              <span class="card-note">{{ 'operations.sectionDenied' | translate }}</span>
+            } @else if (summaryItem?.pending !== null && summaryItem?.pending !== undefined) {
+              <span class="count">{{ summaryItem!.pending }}</span>
+              <span class="pending-label">{{ 'operations.pendingCount' | translate }}</span>
+              <span class="aging-bar" aria-hidden="true">
+                @for (segment of segments(summaryItem); track segment.light) {
+                  <span [class]="'segment ' + segment.light" [style.width.%]="segment.width"></span>
+                }
+              </span>
+              <span class="aging-legend">
+                <span class="red">{{
+                  'operations.cardAging.red' | translate: { count: summaryItem!.aging!.red }
+                }}</span>
+                <span class="orange">{{
+                  'operations.cardAging.orange' | translate: { count: summaryItem!.aging!.orange }
+                }}</span>
+                <span class="yellow">{{
+                  'operations.cardAging.yellow' | translate: { count: summaryItem!.aging!.yellow }
+                }}</span>
+                @if (summaryItem!.aging!.unknown) {
+                  <span class="unknown">{{
+                    'operations.cardAging.unknown' | translate: { count: summaryItem!.aging!.unknown }
+                  }}</span>
+                }
+              </span>
+            } @else {
+              <span class="count unavailable">—</span>
+              <span class="pending-label">{{
+                (summaryState() === 'loading' ? 'operations.loading' : 'operations.unavailable') | translate
+              }}</span>
+            }
+            @for (code of summaryItem?.coverage ?? []; track code) {
+              <span class="card-note">{{ coverageKey(code) | translate }}</span>
+            }
+          </mat-card-content>
+        </mat-card>
+        @if (index < sections.length - 1) {
+          <mat-icon class="connector" aria-hidden="true">chevron_right</mat-icon>
+        }
+      }
+      @let target = summary()?.prospectTenDayTarget;
+      @let ruleDisabled = !target || target.actual === null || !isAuthorized('PROSPECTS');
       <mat-card
-        class="summary-card"
-        [class.active]="area === card.area"
+        class="rule-card"
         role="button"
-        tabindex="0"
-        [attr.aria-label]="card.title | translate"
-        [attr.aria-pressed]="area === card.area"
-        (click)="setArea(card.area)"
-        (keydown.enter)="setArea(card.area)"
-        (keydown.space)="$event.preventDefault(); setArea(card.area)"
+        [class.met]="target?.met === true"
+        [class.breached]="target?.met === false"
+        [class.disabled]="ruleDisabled"
+        [attr.tabindex]="ruleDisabled ? -1 : 0"
+        [attr.aria-disabled]="ruleDisabled"
+        [attr.aria-pressed]="section() === 'PROSPECTS' && aging() === 'RED'"
+        (click)="!ruleDisabled && showOverThreshold()"
+        (keydown.enter)="!ruleDisabled && showOverThreshold()"
+        (keydown.space)="$event.preventDefault(); !ruleDisabled && showOverThreshold()"
       >
         <mat-card-content>
-          <div class="card-heading">
-            <span class="area-icon" [class]="'area-icon ' + card.area"
-              ><mat-icon aria-hidden="true">{{ card.icon }}</mat-icon></span
-            >
-            <h2>{{ card.title | translate }}</h2>
-            <small>{{
-              areaCount(card.area) === null
-                ? ('operations.unavailable' | translate)
-                : ('operations.loadedCount' | translate: { count: areaCount(card.area) })
-            }}</small>
-          </div>
-          <div class="metrics">
-            @if (card.area === 'prospect') {
-              <div>
-                <span>{{ 'operations.onboarding' | translate }}</span
-                ><strong>{{ countQueue('enrollment') ?? '—' }}</strong>
-              </div>
-              <div>
-                <span>{{ 'operations.registrations' | translate }}</span
-                ><strong>{{ countQueue('registrations') ?? '—' }}</strong>
-              </div>
-            } @else {
-              <div>
-                <span>{{ 'operations.toApprove' | translate }}</span
-                ><strong>{{ approvals ?? '—' }}</strong>
-              </div>
-            }
-          </div>
-          <div class="distribution" aria-hidden="true">
-            @for (category of ['neutral', 'on-time', 'at-risk', 'overdue', 'unknown']; track category) {
-              <span [class]="category" [style.width.%]="distribution(card.area, category)"></span>
-            }
-          </div>
-          <div class="legend">
-            <span class="on-time">{{ 'operations.onTime' | translate }}</span
-            ><span class="at-risk">{{ 'operations.atRisk' | translate }}</span
-            ><span class="overdue">{{ 'operations.overdue' | translate }}</span>
-          </div>
-          <small class="metric-scope">{{
-            (card.area === 'prospect' ? 'operations.prospectScope' : 'operations.loanScope') | translate
-          }}</small>
+          <span class="step">{{ 'operations.rule.title' | translate: { days: target?.thresholdDays ?? 10 } }}</span>
+          <span class="count">{{ target?.actual ?? '—' }}</span>
+          <span class="pending-label">{{
+            'operations.rule.exceeding' | translate: { days: target?.thresholdDays ?? 10 }
+          }}</span>
+          <span class="target"
+            ><mat-icon aria-hidden="true">{{ target?.met ? 'check_circle' : 'flag' }}</mat-icon
+            >{{ 'operations.rule.target' | translate: { target: target?.target ?? 0 } }}</span
+          >
         </mat-card-content>
       </mat-card>
-    }
-  </div>
-  <div class="workspace">
-    <mat-card class="task-card">
-      <div class="task-toolbar">
-        <h2>{{ 'operations.pendingTasks' | translate }}</h2>
-        <div class="age-filters" [attr.aria-label]="'operations.ageFilter' | translate">
-          @for (option of filters; track option.id) {
-            <button
-              mat-button
-              type="button"
-              [class.active]="age === option.id"
-              [attr.aria-pressed]="age === option.id"
-              (click)="setAge(option.id)"
-            >
-              {{ option.label | translate }} <span>{{ countAge(option.id) }}</span>
-            </button>
+    </div>
+
+    <div class="workspace">
+      <mat-card class="task-card">
+        <div class="task-toolbar">
+          <h2 id="operations-task-heading">{{ 'operations.pending.' + section() | translate }}</h2>
+          @if (page(); as current) {
+            <span class="total muted" role="status">{{
+              'operations.total' | translate: { count: current.total }
+            }}</span>
           }
         </div>
-      </div>
-      <div class="search-row">
-        <mat-form-field appearance="outline"
-          ><mat-label>{{ 'operations.search' | translate }}</mat-label
-          ><input matInput [formControl]="search" maxlength="100" /><mat-icon matSuffix aria-hidden="true"
-            >search</mat-icon
-          ></mat-form-field
-        >
-      </div>
-      <div class="scope-note filter-summary" role="status">
-        <span>{{ 'operations.loadedScope' | translate: { count: visible.length, total: tasks.length } }}</span>
-        @if (area) {
-          <button mat-button type="button" (click)="setArea('')">{{ 'operations.clearArea' | translate }}</button>
-        }
-      </div>
-      <div class="table-scroll">
-        <table mat-table [dataSource]="visible" [attr.aria-label]="'operations.pendingTasks' | translate">
-          <ng-container matColumnDef="select"
-            ><th mat-header-cell *matHeaderCellDef>{{ 'operations.select' | translate }}</th>
-            <td mat-cell *matCellDef="let task">
-              <mat-radio-button
-                name="operations-task"
-                color="primary"
-                [checked]="selected?.key === task.key"
-                (change)="select(task)"
-                [aria-label]="
-                  ('operations.selectTask' | translate) + ' ' + (task.customerName || task.reference || task.sourceId)
-                "
-              ></mat-radio-button></td
-          ></ng-container>
-          <ng-container matColumnDef="age"
-            ><th mat-header-cell *matHeaderCellDef>{{ 'operations.age' | translate }}</th>
-            <td mat-cell *matCellDef="let task">
-              <span [class]="'age-chip ' + task.agingCategory">{{
-                task.daysWaiting === null
-                  ? ('operations.unknown' | translate)
-                  : ((task.daysWaiting === 1 ? 'operations.day' : 'operations.days')
-                    | translate: { count: task.daysWaiting })
-              }}</span>
-            </td></ng-container
-          >
-          <ng-container matColumnDef="task"
-            ><th mat-header-cell *matHeaderCellDef>{{ 'operations.task' | translate }}</th>
-            <td mat-cell *matCellDef="let task">
-              <button mat-button class="task-name" type="button" (click)="select(task)">
-                {{ task.title | translate }}</button
-              ><small
-                >{{ task.customerName || ('operations.missing' | translate) }}
-                <span class="reference">{{ task.reference || task.sourceId }}</span></small
-              >
-            </td></ng-container
-          >
-          <ng-container matColumnDef="area"
-            ><th mat-header-cell *matHeaderCellDef>{{ 'operations.area' | translate }}</th>
-            <td mat-cell *matCellDef="let task">
-              <span [class]="'area-badge ' + task.source">{{ 'operations.' + task.source | translate }}</span>
-            </td></ng-container
-          >
-          <tr mat-header-row *matHeaderRowDef="columns"></tr>
-          <tr mat-row *matRowDef="let row; columns: columns" [class.selected]="selected?.key === row.key"></tr>
-        </table>
-      </div>
-      @if (!loading && !visible.length) {
-        <p class="empty" role="status">{{ 'operations.empty' | translate }}</p>
-      }
-      <div class="queue-pages">
-        @for (pageState of pages; track pageState.queue) {
-          <div class="queue-page">
-            <span
-              >{{ 'operations.' + pageState.queue | translate }}
-              <small>{{
-                (pageState.state === 'ready'
-                  ? 'operations.sourcePage'
-                  : pageState.state === 'error'
-                    ? 'operations.sourceError'
-                    : 'operations.sourceDenied'
-                ) | translate: { page: pageIndex[pageState.queue] + 1, count: pageState.count, total: pageState.total }
-              }}</small></span
-            >
-            <div>
-              <button
-                mat-button
-                type="button"
-                [disabled]="loading || pageIndex[pageState.queue] === 0"
-                (click)="page(pageState.queue, -1)"
-                [attr.aria-label]="
-                  ('operations.previous' | translate) + ' ' + ('operations.' + pageState.queue | translate)
-                "
-              >
-                {{ 'operations.previous' | translate }}</button
-              ><button
-                mat-button
-                type="button"
-                [disabled]="
-                  loading ||
-                  pageState.state !== 'ready' ||
-                  (pageIndex[pageState.queue] + 1) * data.pageSize >= pageState.total
-                "
-                (click)="page(pageState.queue, 1)"
-                [attr.aria-label]="
-                  ('operations.next' | translate) + ' ' + ('operations.' + pageState.queue | translate)
-                "
-              >
-                {{ 'operations.next' | translate }}
-              </button>
-            </div>
-          </div>
-        }
-      </div>
-    </mat-card>
-    <mat-card class="detail-card"
-      ><mat-card-content>
-        @if (lookupLoading) {
-          <p role="status">{{ 'operations.loading' | translate }}</p>
-        }
-        @if (requestedMissing) {
-          <p role="status">{{ 'operations.requestedMissing' | translate }}</p>
-        }
-        @if (selected; as task) {
-          <div class="detail-badges">
-            <span [class]="'area-badge ' + task.source">{{ 'operations.' + task.source | translate }}</span
-            ><span [class]="'age-chip ' + task.agingCategory">{{
-              task.daysWaiting === null
-                ? ('operations.unknownAge' | translate)
-                : ((task.daysWaiting === 1 ? 'operations.day' : 'operations.days')
-                  | translate: { count: task.daysWaiting })
-            }}</span>
-          </div>
-          <h2>{{ task.customerName || ('operations.missing' | translate) }}</h2>
-          <p class="muted">{{ task.title | translate }}</p>
-          <dl>
-            <div>
-              <dt>{{ 'operations.reference' | translate }}</dt>
-              <dd>{{ task.reference || task.sourceId }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'operations.status' | translate }}</dt>
-              <dd>{{ 'operations.statuses.' + task.status | translate }}</dd>
-            </div>
-          </dl>
-          <h3>{{ 'operations.statusSummary' | translate }}</h3>
-          <p>{{ task.title | translate }}</p>
-          <h3>{{ 'operations.history' | translate }}</h3>
-          @if (task.source === 'loan') {
-            <small>{{ 'operations.historyScope' | translate }}</small>
-          }
-          @if (historyLoading) {
-            <p role="status">{{ 'operations.loading' | translate }}</p>
-          } @else if (history === null) {
-            <p class="muted">{{ 'operations.historyGap' | translate }}</p>
-          } @else {
-            <ol class="history">
-              @for (event of history; track event.id) {
-                <li>
-                  <strong>{{ event.actionName | translateKey: 'auditTrail.actions' }}</strong
-                  ><span>{{ event.madeOnDate | date: 'medium' }}</span
-                  ><span>{{ event.maker || ('operations.missing' | translate) }} · {{ event.processingResult }}</span>
-                </li>
-              } @empty {
-                <li>{{ 'operations.noEvents' | translate }}</li>
+        <div class="filters">
+          <mat-form-field appearance="outline" class="search">
+            <mat-label>{{ 'operations.search' | translate }}</mat-label>
+            <input matInput [formControl]="search" maxlength="100" />
+            <mat-icon matSuffix aria-hidden="true">search</mat-icon>
+          </mat-form-field>
+          <mat-form-field appearance="outline" class="responsible">
+            <mat-label>{{ 'operations.responsible' | translate }}</mat-label>
+            <mat-select [formControl]="responsible">
+              <mat-option [value]="null">{{ 'operations.allResponsible' | translate }}</mat-option>
+              @if (myStaffId(); as staffId) {
+                <mat-option [value]="staffId">{{ 'operations.assignedToMe' | translate }}</mat-option>
               }
-            </ol>
+              @for (person of staffOptions(); track person.id) {
+                <mat-option [value]="person.id">{{ person.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+        <mat-chip-listbox
+          class="chips"
+          [value]="stage() ?? 'ALL'"
+          (change)="setStage($event.value && $event.value !== 'ALL' ? $event.value : null)"
+          [attr.aria-label]="'operations.stageFilter' | translate"
+          hideSingleSelectionIndicator
+        >
+          <mat-chip-option value="ALL">
+            {{ 'operations.all' | translate }}<span class="chip-count">{{ stageCount(null) ?? '' }}</span>
+          </mat-chip-option>
+          @for (code of stages(); track code) {
+            <mat-chip-option [value]="code">
+              {{ stageKey(code) | translate }}<span class="chip-count">{{ stageCount(code) ?? '' }}</span>
+            </mat-chip-option>
           }
-          @if (fileRoute(task); as route) {
-            <a mat-flat-button color="primary" [routerLink]="route">{{ 'operations.openFile' | translate }}</a>
+        </mat-chip-listbox>
+        <mat-chip-listbox
+          class="chips aging-chips"
+          [value]="aging() ?? 'ALL'"
+          (change)="setAging($event.value && $event.value !== 'ALL' ? $event.value : null)"
+          [attr.aria-label]="'operations.ageFilter' | translate"
+          hideSingleSelectionIndicator
+        >
+          <mat-chip-option value="ALL">
+            {{ 'operations.all' | translate }}<span class="chip-count">{{ agingCount(null) ?? '' }}</span>
+          </mat-chip-option>
+          @for (light of agingFilters; track light) {
+            <mat-chip-option [value]="light" [class]="'light ' + agingClass(light)">
+              <span class="dot" aria-hidden="true"></span>{{ agingLabels[light] | translate
+              }}<span class="chip-count">{{ agingCount(light) ?? '' }}</span>
+            </mat-chip-option>
           }
-        } @else {
-          <h2>{{ 'operations.details' | translate }}</h2>
-          <p class="muted">{{ 'operations.selectPrompt' | translate }}</p>
+        </mat-chip-listbox>
+
+        @switch (listState()) {
+          @case ('loading') {
+            <p class="inline-status" role="status">
+              <mat-spinner diameter="20"></mat-spinner>{{ 'operations.loading' | translate }}
+            </p>
+          }
+          @case ('forbidden') {
+            <p class="notice" role="status">{{ 'operations.sectionForbidden' | translate }}</p>
+          }
+          @case ('unavailable') {
+            <!-- A panel-wide outage is already reported above the cards. -->
+            @if (summaryState() !== 'unavailable') {
+              <p class="notice error" role="alert">{{ 'operations.listError' | translate }}</p>
+            }
+          }
+          @case ('error') {
+            <p class="notice error" role="alert">
+              {{ (listStale() ? 'operations.listStale' : 'operations.listError') | translate }}
+            </p>
+          }
         }
-      </mat-card-content></mat-card
-    >
-  </div>
-  <mat-card class="activity-card"
-    ><mat-card-content
-      ><header>
-        <h2>{{ 'operations.activity' | translate }}</h2>
-        <small>{{ 'operations.activityScope' | translate }}</small>
-      </header>
-      @if (activityLoading) {
-        <p role="status">{{ 'operations.loading' | translate }}</p>
-      } @else if (activity === null) {
-        <p class="muted">{{ 'operations.activityGap' | translate }}</p>
-      } @else {
-        <ol class="activity-list">
-          @for (event of activity; track event.id) {
-            <li>
-              <time>{{ event.madeOnDate | date: 'medium' }}</time
-              ><mat-icon aria-hidden="true">history</mat-icon
-              ><span
-                ><strong>{{ event.maker || ('operations.missing' | translate) }}</strong>
-                {{ event.actionName | translateKey: 'auditTrail.actions' }} ·
-                {{ event.entityName | translateKey: 'auditTrail.entities' }} {{ event.resourceId }}</span
-              ><small>{{ event.processingResult }}</small>
-            </li>
-          } @empty {
-            <li>{{ 'operations.noEvents' | translate }}</li>
+
+        @if (page(); as current) {
+          <div class="table-scroll">
+            <table mat-table [dataSource]="current.items" aria-labelledby="operations-task-heading">
+              <ng-container matColumnDef="application">
+                <th mat-header-cell *matHeaderCellDef>{{ 'operations.columns.application' | translate }}</th>
+                <td mat-cell *matCellDef="let task">
+                  <button
+                    mat-button
+                    type="button"
+                    class="task-name"
+                    [attr.aria-pressed]="selected()?.taskKey === task.taskKey"
+                    (click)="$event.stopPropagation(); select(task)"
+                  >
+                    {{ task.customerName || ('operations.missing' | translate) }}
+                  </button>
+                  <small
+                    >{{ task.applicationId || task.loanAccountNo || task.prospectExternalRef || task.taskKey }}
+                    @if (task.productName) {
+                      · {{ task.productName }}
+                    }
+                  </small>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="stage">
+                <th mat-header-cell *matHeaderCellDef>{{ 'operations.columns.stage' | translate }}</th>
+                <td mat-cell *matCellDef="let task">
+                  <span class="stage-badge">{{
+                    stageKey(task.stageCode) ? (stageKey(task.stageCode) | translate) : task.stageName || task.stageCode
+                  }}</span>
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="responsible">
+                <th mat-header-cell *matHeaderCellDef>{{ 'operations.columns.responsible' | translate }}</th>
+                <td mat-cell *matCellDef="let task">
+                  {{ responsibleOf(task) || ('operations.unassigned' | translate) }}
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="lastAction">
+                <th mat-header-cell *matHeaderCellDef>{{ 'operations.columns.lastAction' | translate }}</th>
+                <td mat-cell *matCellDef="let task">
+                  @if (task.lastAction?.occurredOn) {
+                    <span class="action">{{ task.lastAction.description || ('operations.missing' | translate) }}</span>
+                    <small>{{
+                      task.lastAction.precision === 'DATE'
+                        ? (task.lastAction.occurredOn | date: 'mediumDate' : 'UTC')
+                        : (task.lastAction.occurredOn | date: 'short')
+                    }}</small>
+                  } @else {
+                    <span class="muted">{{ 'operations.noAction' | translate }}</span>
+                  }
+                </td>
+              </ng-container>
+              <ng-container matColumnDef="aging">
+                <th
+                  mat-header-cell
+                  *matHeaderCellDef
+                  [attr.aria-sort]="sortOrder() === 'DESC' ? 'descending' : 'ascending'"
+                >
+                  <button mat-button type="button" class="sort" (click)="toggleSort()">
+                    {{ 'operations.columns.aging' | translate }}
+                    <mat-icon aria-hidden="true">{{
+                      sortOrder() === 'DESC' ? 'arrow_downward' : 'arrow_upward'
+                    }}</mat-icon>
+                  </button>
+                </th>
+                <td mat-cell *matCellDef="let task">
+                  <span [class]="'age-chip ' + agingClass(task.trafficLight)">
+                    @if (task.days === null) {
+                      {{ 'operations.unknown' | translate }}
+                    } @else {
+                      {{ (task.days === 1 ? 'operations.day' : 'operations.days') | translate: { count: task.days } }}
+                    }
+                  </span>
+                </td>
+              </ng-container>
+              <tr mat-header-row *matHeaderRowDef="columns"></tr>
+              <tr
+                mat-row
+                *matRowDef="let row; columns: columns"
+                [class.selected]="selected()?.taskKey === row.taskKey"
+                (click)="select(row)"
+              ></tr>
+            </table>
+          </div>
+          @if (!current.items.length) {
+            <p class="empty" role="status">{{ 'operations.empty' | translate }}</p>
           }
-        </ol>
-        <a mat-button color="primary" routerLink="/system/audit-trails">{{ 'operations.allActivity' | translate }}</a>
-      }
-    </mat-card-content></mat-card
-  >
+          <mat-paginator
+            [length]="current.total"
+            [pageIndex]="pageIndex()"
+            [pageSize]="pageSize()"
+            [pageSizeOptions]="pageSizes"
+            (page)="changePage($event)"
+            [attr.aria-label]="'operations.pagination' | translate"
+          ></mat-paginator>
+        }
+      </mat-card>
+
+      <mat-card class="detail-card" [attr.aria-label]="'operations.details' | translate">
+        <mat-card-content>
+          @switch (requestState()) {
+            @case ('loading') {
+              <p class="inline-status" role="status">
+                <mat-spinner diameter="18"></mat-spinner>{{ 'operations.loading' | translate }}
+              </p>
+            }
+            @case ('missing') {
+              <p class="notice" role="status">{{ 'operations.requestedMissing' | translate }}</p>
+            }
+            @case ('failed') {
+              <p class="notice error" role="alert">{{ 'operations.requestedFailed' | translate }}</p>
+            }
+            @case ('activation') {
+              <p class="notice" role="status">{{ 'operations.activationNotListed' | translate }}</p>
+              @if (activationRoute(); as route) {
+                <a mat-stroked-button color="primary" [routerLink]="route">{{ 'operations.openClient' | translate }}</a>
+              }
+            }
+          }
+          @if (selected(); as task) {
+            <span class="eyebrow">{{ 'operations.selected.' + task.section | translate }}</span>
+            <h2>{{ task.customerName || ('operations.missing' | translate) }}</h2>
+            <div class="detail-meta">
+              <span
+                >{{ 'operations.application' | translate }}:
+                <strong>{{
+                  task.applicationId || task.loanAccountNo || task.prospectExternalRef || task.taskKey
+                }}</strong></span
+              >
+              <span [class]="'age-chip ' + agingClass(task.trafficLight)">
+                @if (task.days === null) {
+                  {{ 'operations.unknown' | translate }}
+                } @else if (task.trafficLight === 'NOT_APPLICABLE') {
+                  {{
+                    (task.days === 1 ? 'operations.sinceActionOne' : 'operations.sinceAction')
+                      | translate: { count: task.days }
+                  }}
+                } @else {
+                  {{
+                    (task.days === 1 ? 'operations.withoutActionOne' : 'operations.withoutAction')
+                      | translate: { count: task.days }
+                  }}
+                }
+              </span>
+            </div>
+            @if (task.days === null) {
+              <p class="muted small">{{ unknownReasonKey(task.unknownReason) | translate }}</p>
+            }
+            <dl>
+              <div>
+                <dt>{{ 'operations.product' | translate }}</dt>
+                <dd>{{ task.productName || ('operations.missing' | translate) }}</dd>
+              </div>
+              <div>
+                <dt>
+                  {{ (task.section === 'COLLECTIONS' ? 'operations.status' : 'operations.crmStage') | translate }}
+                </dt>
+                <dd>
+                  {{
+                    stageKey(task.stageCode) ? (stageKey(task.stageCode) | translate) : task.stageName || task.stageCode
+                  }}
+                  @if (task.crmStatus) {
+                    <small>{{ task.crmStatus }}</small>
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'operations.columns.responsible' | translate }}</dt>
+                <dd>{{ responsibleOf(task) || ('operations.unassigned' | translate) }}</dd>
+              </div>
+              @if (task.officeName) {
+                <div>
+                  <dt>{{ 'operations.office' | translate }}</dt>
+                  <dd>{{ task.officeName }}</dd>
+                </div>
+              }
+              @if (task.pendingTask) {
+                <div>
+                  <dt>{{ 'operations.pendingTask' | translate }}</dt>
+                  <dd>{{ task.pendingTask }}</dd>
+                </div>
+              }
+              @if (task.score; as score) {
+                <div>
+                  <dt>{{ 'operations.score' | translate }}</dt>
+                  <dd>
+                    {{ score.finalScore }}
+                    @if (score.outcome) {
+                      @let outcomeLabel = scoreOutcomeLabels.get(score.outcome);
+                      <small>{{ outcomeLabel ? (outcomeLabel | translate) : score.outcome }}</small>
+                    }
+                  </dd>
+                </div>
+              }
+              @if (task.collection; as collection) {
+                <div>
+                  <dt>{{ 'operations.loanAccount' | translate }}</dt>
+                  <dd>{{ task.loanAccountNo || ('operations.missing' | translate) }}</dd>
+                </div>
+                @if (collection.overdueAmount !== null) {
+                  <div>
+                    <dt>{{ 'operations.overdueAmount' | translate }}</dt>
+                    <dd>{{ collection.overdueAmount | number: '1.2-2' }} {{ collection.currencyCode }}</dd>
+                  </div>
+                }
+                @if (collection.overdueSince) {
+                  <div>
+                    <dt>{{ 'operations.overdueSince' | translate }}</dt>
+                    <dd>{{ collection.overdueSince | date: 'mediumDate' }}</dd>
+                  </div>
+                }
+                <div>
+                  <dt>{{ 'operations.delinquency' | translate }}</dt>
+                  <dd>
+                    {{ collection.classification || ('operations.noDelinquency' | translate) }}
+                    @if (collection.classifiedOn) {
+                      <small>{{ collection.classifiedOn | date: 'mediumDate' }}</small>
+                    }
+                    @if (collection.paused) {
+                      <small>{{ 'operations.delinquencyPaused' | translate }}</small>
+                    }
+                  </dd>
+                </div>
+                @if (collection.disbursedOn) {
+                  <div>
+                    <dt>{{ 'operations.disbursedOn' | translate }}</dt>
+                    <dd>{{ collection.disbursedOn | date: 'mediumDate' }}</dd>
+                  </div>
+                }
+              }
+              @if (task.sync; as sync) {
+                <div>
+                  <dt>{{ 'operations.source' | translate }}</dt>
+                  <dd>
+                    {{ 'operations.sources.' + sync.source | translate }} ·
+                    {{ 'operations.syncStatus.' + sync.status | translate }}
+                  </dd>
+                </div>
+              }
+            </dl>
+            @if (task.pendingRequirements.length) {
+              <h3>{{ 'operations.requirements' | translate }}</h3>
+              <ul class="requirements">
+                @for (requirement of task.pendingRequirements; track $index) {
+                  <li>{{ requirement }}</li>
+                }
+              </ul>
+            }
+
+            <h3>
+              {{ (task.section === 'COLLECTIONS' ? 'operations.timeline' : 'operations.crmTimeline') | translate }}
+            </h3>
+            @if (historyState() === 'loading' && !history()) {
+              <p class="inline-status" role="status">
+                <mat-spinner diameter="18"></mat-spinner>{{ 'operations.loading' | translate }}
+              </p>
+            } @else if (!history()) {
+              <p class="muted">
+                {{
+                  (historyState() === 'forbidden'
+                    ? 'operations.historyForbidden'
+                    : historyState() === 'unavailable'
+                      ? 'operations.historyUnavailable'
+                      : 'operations.historyGap'
+                  ) | translate
+                }}
+              </p>
+            } @else {
+              @if (historyStale()) {
+                <p class="notice warning" role="status">{{ 'operations.historyStale' | translate }}</p>
+              }
+              <ol class="timeline">
+                @for (event of timeline(); track $index) {
+                  <li [class.decision]="isHumanDecision(event)">
+                    <span class="marker" aria-hidden="true"></span>
+                    <div>
+                      <strong>{{ event.actionDescription || event.type }}</strong>
+                      @if (isHumanDecision(event)) {
+                        <span class="decision-badge">{{ 'operations.humanDecision' | translate }}</span>
+                      }
+                      <small>
+                        {{ event.responsible || ('operations.actor.SYSTEM' | translate) }}
+                        ({{ actorType(event) | translate }}) ·
+                        @if (event.occurredOn) {
+                          {{
+                            event.timestampPrecision === 'DATE'
+                              ? (event.occurredOn | date: 'mediumDate' : 'UTC')
+                              : (event.occurredOn | date: 'medium')
+                          }}
+                        } @else {
+                          {{ 'operations.noTimestamp' | translate }}
+                        }
+                      </small>
+                      @if (event.previousStatus || event.newStatus) {
+                        <small class="transition"
+                          >{{ event.previousStatus || '—' }} → {{ event.newStatus || '—' }}</small
+                        >
+                      }
+                    </div>
+                  </li>
+                } @empty {
+                  <li>{{ 'operations.noEvents' | translate }}</li>
+                }
+              </ol>
+              @if (!history()!.complete) {
+                <div class="completeness">
+                  <p class="muted small">{{ 'operations.historyPartial' | translate }}</p>
+                  <ul>
+                    @for (gap of history()!.completeness; track gap.source) {
+                      @if (gap.status !== 'COMPLETE') {
+                        <li>{{ gap.source }} · {{ 'operations.completeness.' + gap.status | translate }}</li>
+                      }
+                    }
+                  </ul>
+                </div>
+              }
+            }
+            <p class="muted small sla-note">{{ 'operations.slaPending' | translate }}</p>
+            @if (fileRoute(task); as route) {
+              <a mat-flat-button color="primary" class="file-link" [routerLink]="route"
+                ><mat-icon aria-hidden="true">lock</mat-icon>{{ 'operations.openFile' | translate }}</a
+              >
+            } @else {
+              <p class="muted small">
+                {{ (task.clientId ? 'operations.fileForbidden' : 'operations.fileUnlinked') | translate }}
+              </p>
+            }
+          } @else if (requestState() === 'none') {
+            <h2>{{ 'operations.details' | translate }}</h2>
+            <p class="muted">{{ 'operations.selectPrompt' | translate }}</p>
+          }
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
 </section>
