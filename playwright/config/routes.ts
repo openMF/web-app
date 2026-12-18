@@ -75,6 +75,17 @@ export interface AppRoutes {
    */
   loanAccountAction: (clientId: number, loanId: number, action: string) => string;
 
+  // ── Accounting ────────────────────────────────────────────────────
+  /** Chart of accounts. */
+  chartOfAccounts: string;
+  /** Create GL account form. */
+  glAccountCreate: string;
+  /**
+   * Journal entries of one transaction. `transactionId` is the ledger
+   * id: `L<id>` for a loan transaction, `S<id>` for a savings one.
+   */
+  journalEntryTransaction: (transactionId: string) => string;
+
   groups: string;
   groupCreate: string;
   groupView: (id: number) => string;
@@ -146,6 +157,10 @@ export const ROUTES: AppRoutes = {
   loanAccountView: (clientId, loanId) => `/#/clients/${clientId}/loans-accounts/${loanId}/general`,
   loanAccountAction: (clientId, loanId, action) =>
     `/#/clients/${clientId}/loans-accounts/${loanId}/actions/${encodeURIComponent(action)}`,
+
+  chartOfAccounts: '/#/accounting/chart-of-accounts',
+  glAccountCreate: '/#/accounting/chart-of-accounts/gl-accounts/create',
+  journalEntryTransaction: (transactionId) => `/#/accounting/journal-entries/transactions/view/${transactionId}`,
 
   groups: '/#/groups',
   groupCreate: '/#/groups/create',
