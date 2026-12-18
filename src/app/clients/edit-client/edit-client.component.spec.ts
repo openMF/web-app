@@ -580,7 +580,7 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
     component.personalDataTableForms[newRowKey].patchValue({
       occupation: 'Teacher',
       average_monthly_income: '30000',
-      risk_level: 5
+      risk_level_cd_risk_level: 5
     });
     component.personalDataTableForms[newRowKey].markAsDirty();
 
@@ -774,9 +774,9 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
     const record = section.records[0];
     const form = component.personalDataTableForms[component.datatableFormKey(section, record)];
 
-    expect(form.value.risk_level).toBe(5);
+    expect(form.value.risk_level_cd_risk_level).toBe(5);
 
-    form.patchValue({ risk_level: 6 });
+    form.patchValue({ risk_level_cd_risk_level: 6 });
     form.markAsDirty();
     component.submit();
 
