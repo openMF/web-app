@@ -887,11 +887,15 @@
   },
   "acquisition": {
     "title": "고객 획득 상태",
+    "description": "상업 등록부터 첫 출금까지 이 계좌의 고객 획득 과정을 추적합니다.",
     "loading": "고객 획득 상태를 불러오는 중...",
     "empty": "이 계좌에 사용할 수 있는 고객 획득 상태 데이터가 없습니다.",
     "retry": "다시 시도",
     "currentStage": "현재 단계",
     "notAvailable": "사용할 수 없음",
+    "journey": "고객 획득 과정",
+    "step": "{{total}}단계 중 {{step}}단계",
+    "viewTransaction": "거래 {{id}} 보기",
     "errors": {
       "forbidden": "이 고객 획득 상태를 볼 권한이 없습니다.",
       "notFound": "이 계좌의 고객 획득 상태를 찾을 수 없습니다.",
@@ -899,15 +903,15 @@
     },
     "stages": {
       "ONBOARDING": "상업 등록 / 온보딩",
-      "COMPLIANCE": "서류 / 규정 준수",
-      "APPROVAL": "승인 / 위원회 또는 내부 통제 검증",
-      "ACTIVATION": "활성화 / 영업 운영",
-      "DEPOSIT": "입금 / ATM",
-      "WITHDRAWAL": "출금 / ATM"
+      "COMPLIANCE": "파일 / 컴플라이언스",
+      "APPROVAL": "승인 / 내부 통제",
+      "ACTIVATION": "계좌 활성화",
+      "DEPOSIT": "입금",
+      "WITHDRAWAL": "출금"
     },
     "statuses": {
       "COMPLETED": "완료",
-      "CURRENT": "현재",
+      "CURRENT": "진행 중",
       "PENDING": "대기 중",
       "BLOCKED": "차단됨",
       "CANCELLED": "취소됨",
@@ -920,10 +924,53 @@
     "fields": {
       "completedOn": "완료일",
       "sourceStatus": "원본 상태",
-      "actor": "처리자",
+      "actor": "담당 사용자",
       "amount": "금액",
       "accountStatus": "계좌 상태",
-      "reason": "사유"
+      "reason": "사유",
+      "approvedOn": "승인일",
+      "activatedOn": "활성화일",
+      "transactionDate": "거래일",
+      "area": "담당 부서",
+      "transaction": "거래",
+      "requirement": "미결 요건"
+    },
+    "summary": {
+      "title": "고객 획득 요약",
+      "status": "상태",
+      "progress": "진행률",
+      "completedCount": "{{total}}개 단계 중 {{completed}}개 완료",
+      "allCompleted": "모든 단계 완료",
+      "blocked": "고객 획득이 {{stage}} 단계에서 차단되었습니다."
+    },
+    "messages": {
+      "noReason": "기록된 사유가 없습니다."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "영업 / 운영",
+      "COMPLIANCE": "컴플라이언스",
+      "INTERNAL_CONTROL": "위원회 / 내부 통제",
+      "ATM": "ATM"
+    },
+    "requirements": {
+      "ONBOARDING": "고객의 상업 등록을 완료하십시오.",
+      "COMPLIANCE": "컴플라이언스 부서가 고객 파일을 검증해야 합니다.",
+      "APPROVAL": "위원회 또는 내부 통제 부서가 파일이 완전한지 확인해야 합니다.",
+      "ACTIVATION": "영업 또는 운영 부서가 계좌를 활성화해야 합니다.",
+      "DEPOSIT": "계좌에 첫 입금을 기록하십시오.",
+      "WITHDRAWAL": "계좌에서 첫 출금을 기록하십시오."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "제출됨, 승인 대기 중",
+      "APPROVED": "승인됨",
+      "ACTIVE": "활성",
+      "TRANSFER_IN_PROGRESS": "이체 진행 중",
+      "TRANSFER_ON_HOLD": "이체 보류",
+      "WITHDRAWN_BY_APPLICANT": "신청자가 철회함",
+      "REJECTED": "거부됨",
+      "CLOSED": "해지됨",
+      "PRE_MATURE_CLOSURE": "중도 해지",
+      "MATURED": "만기"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

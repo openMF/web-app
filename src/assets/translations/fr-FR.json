@@ -887,43 +887,90 @@
   },
   "acquisition": {
     "title": "Statut d’acquisition",
+    "description": "Suivez le parcours d’acquisition de ce compte, de l’enregistrement commercial jusqu’à son premier retrait.",
     "loading": "Chargement du statut d’acquisition...",
     "empty": "Aucune donnée d’acquisition n’est disponible pour ce compte.",
     "retry": "Réessayer",
     "currentStage": "Étape actuelle",
     "notAvailable": "Non disponible",
+    "journey": "Parcours d’acquisition",
+    "step": "Étape {{step}} sur {{total}}",
+    "viewTransaction": "Voir la transaction {{id}}",
     "errors": {
       "forbidden": "Vous n’avez pas l’autorisation de consulter ce statut d’acquisition.",
       "notFound": "Le statut d’acquisition de ce compte est introuvable.",
       "generic": "Impossible de charger le statut d’acquisition. Veuillez réessayer."
     },
     "stages": {
-      "ONBOARDING": "Immatriculation commerciale / Intégration",
+      "ONBOARDING": "Enregistrement commercial / Intégration",
       "COMPLIANCE": "Dossier / Conformité",
-      "APPROVAL": "Approbation / Validation du comité ou du contrôle interne",
-      "ACTIVATION": "Activation / Opérations commerciales",
-      "DEPOSIT": "Dépôt / Guichet automatique",
-      "WITHDRAWAL": "Retrait / Guichet automatique"
+      "APPROVAL": "Approbation / Contrôle interne",
+      "ACTIVATION": "Activation du compte",
+      "DEPOSIT": "Dépôt",
+      "WITHDRAWAL": "Retrait"
     },
     "statuses": {
-      "COMPLETED": "TERMINÉ",
-      "CURRENT": "ACTUEL",
-      "PENDING": "EN ATTENTE",
-      "BLOCKED": "BLOQUÉ",
-      "CANCELLED": "ANNULÉ",
-      "CLOSED": "FERMÉ",
-      "FAILED": "ÉCHEC",
-      "REJECTED": "REJETÉ",
-      "WITHDRAWN": "RETIRÉ",
-      "UNKNOWN": "STATUT INDISPONIBLE"
+      "COMPLETED": "Terminé",
+      "CURRENT": "En cours",
+      "PENDING": "En attente",
+      "BLOCKED": "Bloqué",
+      "CANCELLED": "Annulé",
+      "CLOSED": "Clôturé",
+      "FAILED": "Échoué",
+      "REJECTED": "Rejeté",
+      "WITHDRAWN": "Retiré",
+      "UNKNOWN": "Statut indisponible"
     },
     "fields": {
       "completedOn": "Terminé le",
       "sourceStatus": "Statut source",
-      "actor": "Acteur",
+      "actor": "Utilisateur responsable",
       "amount": "Montant",
       "accountStatus": "Statut du compte",
-      "reason": "Motif"
+      "reason": "Motif",
+      "approvedOn": "Approuvé le",
+      "activatedOn": "Activé le",
+      "transactionDate": "Date de la transaction",
+      "area": "Service responsable",
+      "transaction": "Transaction",
+      "requirement": "Exigence en attente"
+    },
+    "summary": {
+      "title": "Synthèse de l’acquisition",
+      "status": "Statut",
+      "progress": "Avancement",
+      "completedCount": "{{completed}} étapes terminées sur {{total}}",
+      "allCompleted": "Toutes les étapes sont terminées",
+      "blocked": "L’acquisition est bloquée à l’étape {{stage}}."
+    },
+    "messages": {
+      "noReason": "Aucun motif enregistré."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Commercial / Opérations",
+      "COMPLIANCE": "Conformité",
+      "INTERNAL_CONTROL": "Comité / Contrôle interne",
+      "ATM": "Guichet automatique"
+    },
+    "requirements": {
+      "ONBOARDING": "Terminer l’enregistrement commercial du client.",
+      "COMPLIANCE": "La conformité doit valider le dossier du client.",
+      "APPROVAL": "Le comité ou le contrôle interne doit confirmer que le dossier est complet.",
+      "ACTIVATION": "Le service commercial ou les opérations doivent activer le compte.",
+      "DEPOSIT": "Enregistrer le premier dépôt sur le compte.",
+      "WITHDRAWAL": "Enregistrer le premier retrait du compte."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Soumis et en attente d’approbation",
+      "APPROVED": "Approuvé",
+      "ACTIVE": "Actif",
+      "TRANSFER_IN_PROGRESS": "Transfert en cours",
+      "TRANSFER_ON_HOLD": "Transfert suspendu",
+      "WITHDRAWN_BY_APPLICANT": "Retiré par le demandeur",
+      "REJECTED": "Rejeté",
+      "CLOSED": "Clôturé",
+      "PRE_MATURE_CLOSURE": "Clôture anticipée",
+      "MATURED": "Échu"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

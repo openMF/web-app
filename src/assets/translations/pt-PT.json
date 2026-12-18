@@ -887,11 +887,15 @@
   },
   "acquisition": {
     "title": "Estado de aquisição",
+    "description": "Acompanhe o percurso de aquisição desta conta, desde o registo comercial até ao primeiro levantamento.",
     "loading": "A carregar o estado de aquisição...",
     "empty": "Não existem dados de estado de aquisição para esta conta.",
     "retry": "Tentar novamente",
     "currentStage": "Etapa atual",
     "notAvailable": "Não disponível",
+    "journey": "Percurso de aquisição",
+    "step": "Passo {{step}} de {{total}}",
+    "viewTransaction": "Ver a transação {{id}}",
     "errors": {
       "forbidden": "Não tem permissão para ver este estado de aquisição.",
       "notFound": "Não foi encontrado o estado de aquisição desta conta.",
@@ -900,30 +904,73 @@
     "stages": {
       "ONBOARDING": "Registo comercial / Integração",
       "COMPLIANCE": "Processo / Conformidade",
-      "APPROVAL": "Aprovação / Validação do comité ou controlo interno",
-      "ACTIVATION": "Ativação / Operações comerciais",
-      "DEPOSIT": "Depósito / Caixa automática",
-      "WITHDRAWAL": "Levantamento / Caixa automática"
+      "APPROVAL": "Aprovação / Controlo interno",
+      "ACTIVATION": "Ativação da conta",
+      "DEPOSIT": "Depósito",
+      "WITHDRAWAL": "Levantamento"
     },
     "statuses": {
-      "COMPLETED": "CONCLUÍDO",
-      "CURRENT": "ATUAL",
-      "PENDING": "PENDENTE",
-      "BLOCKED": "BLOQUEADO",
-      "CANCELLED": "CANCELADO",
-      "CLOSED": "ENCERRADO",
-      "FAILED": "FALHOU",
-      "REJECTED": "REJEITADO",
-      "WITHDRAWN": "RETIRADO",
-      "UNKNOWN": "ESTADO INDISPONÍVEL"
+      "COMPLETED": "Concluído",
+      "CURRENT": "Em curso",
+      "PENDING": "Pendente",
+      "BLOCKED": "Bloqueado",
+      "CANCELLED": "Cancelado",
+      "CLOSED": "Fechado",
+      "FAILED": "Falhou",
+      "REJECTED": "Rejeitado",
+      "WITHDRAWN": "Retirado",
+      "UNKNOWN": "Estado indisponível"
     },
     "fields": {
       "completedOn": "Concluído em",
       "sourceStatus": "Estado de origem",
-      "actor": "Interveniente",
+      "actor": "Utilizador responsável",
       "amount": "Montante",
       "accountStatus": "Estado da conta",
-      "reason": "Motivo"
+      "reason": "Motivo",
+      "approvedOn": "Aprovado em",
+      "activatedOn": "Ativado em",
+      "transactionDate": "Data da transação",
+      "area": "Área responsável",
+      "transaction": "Transação",
+      "requirement": "Requisito pendente"
+    },
+    "summary": {
+      "title": "Resumo da aquisição",
+      "status": "Estado",
+      "progress": "Progresso",
+      "completedCount": "{{completed}} de {{total}} etapas concluídas",
+      "allCompleted": "Todas as etapas concluídas",
+      "blocked": "A aquisição está bloqueada em {{stage}}."
+    },
+    "messages": {
+      "noReason": "Nenhum motivo registado."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Comercial / Operações",
+      "COMPLIANCE": "Conformidade",
+      "INTERNAL_CONTROL": "Comité / Controlo interno",
+      "ATM": "Caixa automático"
+    },
+    "requirements": {
+      "ONBOARDING": "Concluir o registo comercial do cliente.",
+      "COMPLIANCE": "A conformidade tem de validar o processo do cliente.",
+      "APPROVAL": "O comité ou o controlo interno tem de confirmar que o processo está completo.",
+      "ACTIVATION": "A área comercial ou as operações têm de ativar a conta.",
+      "DEPOSIT": "Registar o primeiro depósito na conta.",
+      "WITHDRAWAL": "Registar o primeiro levantamento da conta."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Submetida e a aguardar aprovação",
+      "APPROVED": "Aprovada",
+      "ACTIVE": "Ativa",
+      "TRANSFER_IN_PROGRESS": "Transferência em curso",
+      "TRANSFER_ON_HOLD": "Transferência suspensa",
+      "WITHDRAWN_BY_APPLICANT": "Retirada pelo requerente",
+      "REJECTED": "Rejeitada",
+      "CLOSED": "Fechada",
+      "PRE_MATURE_CLOSURE": "Encerramento antecipado",
+      "MATURED": "Vencida"
     }
   },
   "APP_NAME": "Mifos® X WebApp",
