@@ -25,6 +25,7 @@ import { MatIconButton, MatButton } from '@angular/material/button';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PositiveNumberDirective } from 'app/directives/positive-number.directive';
 /**
  * Frequent Postings component.
  */
@@ -36,7 +37,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     ...STANDALONE_SHARED_IMPORTS,
     MatIconButton,
     FaIconComponent,
-    CdkTextareaAutosize
+    CdkTextareaAutosize,
+    PositiveNumberDirective
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
