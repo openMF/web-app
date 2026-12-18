@@ -97,15 +97,14 @@ export class EditGlAccountComponent implements OnInit {
         Validators.required
       ],
       parentId: [this.glAccount?.parentId],
-      tagId: [this.glAccount?.tagId?.id],
+      // GL account tags are optional; default to an empty value when no tag is assigned.
+      tagId: [this.glAccount?.tagId?.id ?? ''],
       manualEntriesAllowed: [
-        this.glAccount?.manualEntriesAllowed ?? false,
-        Validators.required
+        this.glAccount?.manualEntriesAllowed ?? false
       ],
       description: [this.glAccount?.description ?? '']
     });
   }
-
   /**
    * Sets gl account form for selected account type.
    */
