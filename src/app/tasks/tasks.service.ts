@@ -10,7 +10,7 @@
 import { Injectable, Injector, inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
-import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
+import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
 
 /** rxjs Imports */
 import { map, Observable, tap } from 'rxjs';
@@ -256,6 +256,41 @@ export class TasksService {
     const configurableHttp = this.http as HttpClient & { skipErrorHandler?: () => HttpClient };
     const http = configurableHttp.skipErrorHandler ? configurableHttp.skipErrorHandler() : this.http;
     return http.get<PendingProspectsResponse>('/v2/prospects', { params: this.buildHttpParams(searchData) });
+  }
+
+  /**
+   * Financial panel (WEB-1671 BE-01) reads. All are read-only GETs from the plugin. Each caller renders its own error
+   * state and reads fresh data, because the panel refreshes within the one-minute synchronization window.
+   */
+  getFinancialPanelSummary(params: { officeId?: number | null } = {}): Observable<unknown> {
+    return this.http.get('/v2/financial-panel/summary', {
+      params: this.buildHttpParams(params),
+      context: this.financialPanelContext()
+    });
+  }
+
+  getFinancialPanelTasks(params: Record<string, string | number | null | undefined>): Observable<unknown> {
+    return this.http.get('/v2/financial-panel/tasks', {
+      params: this.buildHttpParams(params),
+      context: this.financialPanelContext()
+    });
+  }
+
+  getFinancialPanelTaskHistory(taskKey: string): Observable<unknown> {
+    return this.http.get(`/v2/financial-panel/tasks/${encodeURIComponent(taskKey)}/history`, {
+      context: this.financialPanelContext()
+    });
+  }
+
+  getTimeAndMotionReport(params: Record<string, string | number | null | undefined>): Observable<unknown> {
+    return this.http.get('/v2/financial-panel/time-and-motion-report', {
+      params: this.buildHttpParams(params),
+      context: this.financialPanelContext()
+    });
+  }
+
+  private financialPanelContext(): HttpContext {
+    return this.errorContext(true).set(HANDLE_SESSION_EXPIRY, true).set(BYPASS_HTTP_CACHE, true);
   }
 
   /**
