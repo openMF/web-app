@@ -6,10 +6,11 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { LoansService } from 'app/loans/loans.service';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
@@ -18,6 +19,7 @@ import { ChargeOffComponent } from './charge-off.component';
 
 describe('ChargeOffComponent', () => {
   let loansServiceStub: { submitLoanActionButton: jest.Mock };
+  let cdr: { markForCheck: jest.Mock };
 
   /**
    * Builds the component against stubbed collaborators and runs ngOnInit, without rendering the template.
@@ -25,10 +27,12 @@ describe('ChargeOffComponent', () => {
    */
   function createComponent(): ChargeOffComponent {
     loansServiceStub = { submitLoanActionButton: jest.fn(() => of({})) };
+    cdr = { markForCheck: jest.fn() };
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
         UntypedFormBuilder,
+        { provide: ChangeDetectorRef, useValue: cdr },
         { provide: ActivatedRoute, useValue: { snapshot: { params: { loanId: '1' } }, pathFromRoot: [] } },
         { provide: Router, useValue: { navigate: jest.fn() } },
         { provide: LoansService, useValue: loansServiceStub },
@@ -73,5 +77,53 @@ describe('ChargeOffComponent', () => {
 
     const data = loansServiceStub.submitLoanActionButton.mock.calls[0][1];
     expect(data.chargeOffReasonId).toBe(5);
+  });
+
+  it('ignores repeated submit calls while a request is in flight', () => {
+    const component = createComponent();
+    const gotoSpy = jest.spyOn(component, 'gotoLoanDefaultView').mockImplementation(() => undefined);
+    const inFlight = new Subject<any>();
+    loansServiceStub.submitLoanActionButton.mockReturnValueOnce(inFlight);
+
+    component.submit();
+    component.submit();
+
+    expect(loansServiceStub.submitLoanActionButton).toHaveBeenCalledTimes(1);
+    expect(component.isSubmitting).toBe(true);
+    expect(cdr.markForCheck).toHaveBeenCalledTimes(1);
+
+    inFlight.next({});
+    expect(gotoSpy).toHaveBeenCalledTimes(1);
+    expect(component.isSubmitting).toBe(true);
+
+    inFlight.complete();
+    expect(component.isSubmitting).toBe(true);
+    expect(cdr.markForCheck).toHaveBeenCalledTimes(1);
+  });
+
+  it('restores isSubmitting on error and allows retrying', () => {
+    const component = createComponent();
+    const gotoSpy = jest.spyOn(component, 'gotoLoanDefaultView').mockImplementation(() => undefined);
+    loansServiceStub.submitLoanActionButton
+      .mockReturnValueOnce(throwError(() => new Error('boom')))
+      .mockReturnValueOnce(of({}));
+
+    component.submit();
+    expect(component.isSubmitting).toBe(false);
+    expect(gotoSpy).not.toHaveBeenCalled();
+
+    component.submit();
+    expect(loansServiceStub.submitLoanActionButton).toHaveBeenCalledTimes(2);
+    expect(gotoSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not call the API when the form is invalid', () => {
+    const component = createComponent();
+    component.chargeoffLoanForm.controls['transactionDate'].setValue('');
+
+    component.submit();
+
+    expect(loansServiceStub.submitLoanActionButton).not.toHaveBeenCalled();
+    expect(component.isSubmitting).toBe(false);
   });
 });

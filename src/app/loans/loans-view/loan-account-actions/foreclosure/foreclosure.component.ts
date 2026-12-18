@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 
@@ -30,6 +30,7 @@ export class ForeclosureComponent extends LoanAccountActionsBaseComponent implem
   private readonly destroyRef = inject(DestroyRef);
   private formBuilder = inject(UntypedFormBuilder);
   private dateUtils = inject(Dates);
+  private cdr = inject(ChangeDetectorRef);
 
   foreclosureForm: UntypedFormGroup;
   /** Minimum Date allowed. */
@@ -37,6 +38,8 @@ export class ForeclosureComponent extends LoanAccountActionsBaseComponent implem
   /** Maximum Date allowed. */
   maxDate = new Date();
   foreclosuredata: any;
+  /** Whether the submission request is in flight. */
+  isSubmitting = false;
 
   constructor() {
     super();
@@ -97,6 +100,12 @@ export class ForeclosureComponent extends LoanAccountActionsBaseComponent implem
   }
 
   submit() {
+    if (this.foreclosureForm.invalid || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+
     const foreclosureFormData = this.foreclosureForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -110,8 +119,20 @@ export class ForeclosureComponent extends LoanAccountActionsBaseComponent implem
       locale
     };
 
-    this.loanService.loanForclosureData(this.loanId, data).subscribe((response: any) => {
-      this.gotoLoanDefaultView();
-    });
+    this.loanService
+      .loanForclosureData(this.loanId, data)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (response: any) => {
+          this.gotoLoanDefaultView();
+        },
+        error: () => {
+          // ErrorHandlerInterceptor already alerts the user about the failed request. Reset the
+          // submitting state only on error so the user can retry, while keeping the button
+          // disabled after success until navigation completes.
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        }
+      });
   }
 }

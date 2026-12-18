@@ -7,7 +7,16 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, Input, OnInit, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  Input,
+  OnInit,
+  inject
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   UntypedFormGroup,
   UntypedFormBuilder,
@@ -50,6 +59,8 @@ export class DepositRecurringDepositsAccountComponent implements OnInit {
   private dateUtils = inject(Dates);
   private recurringDepositsService = inject(RecurringDepositsService);
   private settingsService = inject(SettingsService);
+  private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   @Input() currency: Currency;
 
@@ -69,6 +80,8 @@ export class DepositRecurringDepositsAccountComponent implements OnInit {
   maxDate = new Date();
   /** Deposits Recurring Deposit Account form. */
   depositRecurringDepositForm: UntypedFormGroup;
+  /** Whether the submission request is in flight. */
+  isSubmitting = false;
 
   action: string;
   actionName: string;
@@ -165,6 +178,12 @@ export class DepositRecurringDepositsAccountComponent implements OnInit {
    * Submits the deposits recurring deposit form
    */
   submit() {
+    if (this.depositRecurringDepositForm.invalid || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+
     const depositRecurringDepositFormData = this.depositRecurringDepositForm.value;
     const dateFormat = this.settingsService.dateFormat;
     const locale = this.settingsService.language.code;
@@ -182,8 +201,18 @@ export class DepositRecurringDepositsAccountComponent implements OnInit {
     data['transactionAmount'] = data['transactionAmount'] * 1;
     this.recurringDepositsService
       .executeRecurringDepositsAccountCommand(this.accountId, this.action, data)
-      .subscribe(() => {
-        this.router.navigate(['../../'], { relativeTo: this.route });
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.router.navigate(['../../'], { relativeTo: this.route });
+        },
+        error: () => {
+          // ErrorHandlerInterceptor already alerts the user about the failed request. Reset the
+          // submitting state only on error so the user can retry, while keeping the button
+          // disabled after success until navigation completes.
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        }
       });
   }
 }
