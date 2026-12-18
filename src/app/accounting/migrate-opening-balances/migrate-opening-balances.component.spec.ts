@@ -131,6 +131,40 @@ describe('MigrateOpeningBalancesComponent', () => {
     expect(component.debitsSum).toBe(0);
   });
 
+  it('has nothing to submit while the next office is loading or after its request failed', () => {
+    const submitButton = () => fixture.nativeElement.querySelector('mat-card-actions button[color="primary"]');
+    component.openingBalancesForm.patchValue({ officeId: 3 });
+    clickRetrieve();
+    fineractAnswers();
+    component.openingBalancesForm.patchValue({ currencyCode: 'USD', transactionDate: postingDate });
+    component.glAccountEntries.at(0).patchValue({ debit: 1000 });
+    component.glAccountEntries.at(1).patchValue({ credit: 1000 });
+    expect(submitButton()).not.toBeNull();
+
+    component.openingBalancesForm.patchValue({ officeId: 4 });
+    clickRetrieve();
+    expect(debitInputs()).toHaveLength(0);
+    expect(submitButton()).toBeNull();
+
+    answer.error(new Error('Fineract is down'));
+    fixture.detectChanges();
+    component.submit();
+    expect(submitButton()).toBeNull();
+    expect(accountingService.defineOpeningBalances).not.toHaveBeenCalled();
+  });
+
+  it('ignores a late answer for the office that was picked before', () => {
+    component.openingBalancesForm.patchValue({ officeId: 3 });
+    clickRetrieve();
+    const firstAnswer = answer;
+    component.openingBalancesForm.patchValue({ officeId: 4 });
+    clickRetrieve();
+
+    expect(firstAnswer.observed).toBe(false);
+    fineractAnswers();
+    expect(debitInputs()).toHaveLength(2);
+  });
+
   it('asks for the office before sending the request', () => {
     clickRetrieve();
 
