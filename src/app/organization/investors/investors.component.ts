@@ -7,7 +7,7 @@
  */
 
 import { animate, state, style, transition, trigger } from '@angular/animations';
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild, inject } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { take } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
@@ -70,6 +70,7 @@ export class InvestorsComponent implements OnInit {
   private externalAssetOwner = inject(ExternalAssetOwner);
   private externalAssetOwnerService = inject(ExternalAssetOwnerService);
   private dateUtils = inject(Dates);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Minimum transaction date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -198,6 +199,8 @@ export class InvestorsComponent implements OnInit {
         this.dataSource.data = response.content;
         this.searchResults = response.content;
         this.isLoading = false;
+        // OnPush: the response arrives after the click, so the view has to be told to update.
+        this.cdr.markForCheck();
       });
   }
 
