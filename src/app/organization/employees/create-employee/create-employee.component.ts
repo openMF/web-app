@@ -99,6 +99,18 @@ export class CreateEmployeeComponent implements OnInit, AfterViewInit {
   ngOnInit() {
     this.maxDate = this.settingsService.businessDate;
     this.createEmployeeForm();
+    this.setOfficeFromQueryParams();
+  }
+
+  /**
+   * Selects the office passed in the `officeId` query parameter,
+   * so an employee can be added from an office in the list of employees.
+   */
+  private setOfficeFromQueryParams() {
+    const officeId = Number(this.route.snapshot.queryParamMap.get('officeId'));
+    if (this.officeData?.some((office: { id: number }) => office.id === officeId)) {
+      this.employeeForm.patchValue({ officeId });
+    }
   }
 
   /**

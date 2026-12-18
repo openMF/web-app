@@ -6,18 +6,452 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-table {
-  width: 100%;
+.employees {
+  --employees-accent: var(--brand-primary-500, #1074b9);
 
-  .select-row:hover {
-    cursor: pointer;
+  padding-bottom: 24px;
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .employees {
+  --employees-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+}
+
+// The lightened accent needs dark text on the selected status.
+:host-context(.dark-theme) .employees-statuses .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+// ===== Page heading =====
+.employees-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.employees-subtitle {
+  margin: 0;
+  color: var(--ds-text-2);
+}
+
+.employees-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+// ===== Status filter =====
+.employees-statuses {
+  margin-bottom: 16px;
+
+  .mat-mdc-chip {
+    --mat-chip-container-height: 40px;
+    --mat-chip-container-shape-radius: 20px;
+    --mat-chip-elevated-container-color: var(--ds-surface);
+    --mat-chip-elevated-selected-container-color: var(--employees-accent);
+    --mat-chip-label-text-color: var(--ds-text-1);
+    --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+    border: 1px solid var(--ds-border);
+    font-weight: 500;
+
+    &.mat-mdc-chip-selected {
+      border-color: var(--employees-accent);
+    }
   }
 }
 
-.true {
-  color: #32cd32;
+.employees-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background-color: var(--ds-paid);
 }
 
-.false {
-  color: #f44366;
+.employees-dot-inactive {
+  background-color: var(--ds-text-3);
+}
+
+.employees-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+// ===== Layout =====
+.employees-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.employees-card {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+  overflow: hidden;
+}
+
+// ===== Search, filters and view switch =====
+.employees-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+  --mat-button-toggle-height: 40px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.employees-search {
+  flex: 1 1 240px;
+  max-width: 400px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.employees-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.employees-filter {
+  width: 184px;
+}
+
+.employees-expand-actions {
+  display: flex;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+// ===== Tree and list tables =====
+.employees-table-wrapper {
+  overflow-x: auto;
+}
+
+.employees-table {
+  --mat-table-row-item-container-height: 56px;
+  --mat-table-header-container-height: 48px;
+
+  width: 100%;
+  background-color: transparent;
+
+  .mat-mdc-header-cell {
+    color: var(--ds-text-2);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+}
+
+// Hover gives a light tint and a faint left bar; the selected row below uses a stronger
+// tint and a solid bar, so the two stay distinguishable.
+.employees-row {
+  --employees-row-background: transparent;
+
+  background-color: var(--employees-row-background);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+
+  &:hover,
+  &:focus-visible {
+    --employees-row-background: color-mix(in srgb, var(--employees-accent) 6%, transparent);
+
+    box-shadow: inset 4px 0 0 color-mix(in srgb, var(--employees-accent) 40%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--employees-accent);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+// The dark theme stripes the rows of every table with !important, which would hide the tints.
+:host-context(.dark-theme) .employees .employees-table .employees-row {
+  background-color: var(--employees-row-background) !important;
+}
+
+.employees-row.employees-row-office {
+  --employees-row-background: color-mix(in srgb, var(--ds-text-1) 3%, transparent);
+}
+
+.employees-row.employees-row-selected {
+  --employees-row-background: color-mix(in srgb, var(--employees-accent) 12%, transparent);
+
+  box-shadow: inset 4px 0 0 var(--employees-accent);
+}
+
+.employees-row-inactive .employees-name {
+  opacity: 0.6;
+}
+
+.employees-name-cell {
+  position: relative;
+}
+
+// A guide line runs down from each expanded office, so it is clear which employees work there.
+.employees-guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: var(--employees-accent);
+}
+
+.employees-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 240px;
+}
+
+.employees-toggle {
+  --mat-icon-button-state-layer-size: 32px;
+  --mdc-icon-button-state-layer-size: 32px;
+
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--ds-text-2);
+}
+
+.employees-toggle-spacer {
+  flex: none;
+  width: 32px;
+}
+
+.employees-office-icon {
+  flex: none;
+  color: var(--employees-accent);
+}
+
+.employees-office-name {
+  font-weight: 500;
+}
+
+.employees-count {
+  flex: none;
+  padding: 0 8px;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, currentcolor 10%, transparent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.employees-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--employees-accent) 14%, transparent);
+  color: var(--employees-accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.employees-avatar-large {
+  width: 48px;
+  height: 48px;
+  font-size: 16px;
+}
+
+.employees-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--ds-text-3) 16%, transparent);
+  color: var(--ds-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.employees-chip-active {
+  background-color: var(--ds-paid-bg);
+  color: var(--ds-paid);
+}
+
+.employees-chip-loan-officer {
+  background-color: color-mix(in srgb, var(--employees-accent) 14%, transparent);
+  color: var(--employees-accent);
+}
+
+.employees-chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: currentcolor;
+}
+
+.employees-muted {
+  color: var(--ds-text-3);
+}
+
+.employees-code {
+  font-family: 'Roboto Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.employees-date {
+  white-space: nowrap;
+}
+
+.employees-actions-cell {
+  width: 48px;
+  text-align: end;
+}
+
+.employees-empty {
+  padding: 32px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+}
+
+.employees-footer {
+  padding: 16px;
+  border-top: 1px solid var(--ds-border);
+  color: var(--ds-text-2);
+  font-size: 12px;
+}
+
+// ===== Details of the selected employee =====
+.employees-details {
+  position: sticky;
+  top: 16px;
+  flex: none;
+  width: 352px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.employees-details-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.employees-details-kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ds-text-2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.employees-details-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 0 16px;
+}
+
+.employees-details-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.employees-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: var(--ds-text-2);
+  font-size: 12px;
+
+  strong {
+    color: var(--ds-text-1);
+  }
+}
+
+.employees-attributes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin: 0 0 16px;
+
+  > div {
+    flex: 1 1 calc(50% - 8px);
+    min-width: 0;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--ds-border);
+  }
+
+  dt {
+    color: var(--ds-text-2);
+    font-size: 12px;
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+}
+
+.employees-attributes > .employees-attribute-wide {
+  flex-basis: 100%;
+}
+
+.employees-details-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+// ===== Small screens =====
+@media (width <= 960px) {
+  .employees-body {
+    flex-direction: column;
+  }
+
+  .employees-card,
+  .employees-details {
+    width: 100%;
+  }
+
+  .employees-details {
+    position: static;
+  }
+
+  .employees-expand-actions {
+    margin-inline-start: 0;
+  }
 }
