@@ -7,6 +7,7 @@
  */
 
 import { DecimalPipe } from '@angular/common';
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
@@ -81,7 +82,8 @@ describe('LoansViewComponent', () => {
         },
         { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy' } },
         { provide: ErrorHandlerService, useValue: { handleError: jest.fn() } },
-        { provide: MatDialog, useValue: { open: jest.fn() } }
+        { provide: MatDialog, useValue: { open: jest.fn() } },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } }
       ]
     });
   }
@@ -183,6 +185,47 @@ describe('LoansViewComponent', () => {
 
     expect(component.loanDatatables).toEqual(datatables);
     expect(component.datatablesReady).toBe(true);
+  });
+
+  it('shows the datatable tabs when their list arrives after the page is drawn', () => {
+    permissions = ['READ_loan_extra'];
+    routeData$.next({ loanDetailsData: { ...loanDetailsData, loanProductId: 1 } });
+    const checks$ = new Subject<any>();
+    loansServiceStub.getEntityDataTableChecks.mockReturnValue(checks$);
+    configureLoanView();
+    TestBed.inject(FaIconLibrary).addIcons(faBars, faCheck, faCopy, faEdit, faPlus, faTimes);
+    const fixture = TestBed.createComponent(LoansViewComponent);
+    const tabs = () => {
+      fixture.detectChanges();
+      return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('[role="tab"]'), (tab) =>
+        tab.textContent.trim()
+      ).join();
+    };
+    fixture.detectChanges();
+
+    datatables$.next([{ registeredTableName: 'loan_extra' }]);
+    datatables$.complete();
+    expect(tabs()).not.toMatch(/loan.extra/i);
+
+    checks$.next({ pageItems: [] });
+    checks$.complete();
+    expect(tabs()).toMatch(/loan.extra/i);
+  });
+
+  it('hides the past due days when the setting for arrears only arrives after the page is drawn', () => {
+    routeData$.next({ loanDetailsData: { ...loanDetailsData, delinquent: { pastDueDays: 90 } } });
+    configureLoanView();
+    TestBed.inject(FaIconLibrary).addIcons(faBars, faCheck, faCopy, faEdit, faPlus, faTimes);
+    const fixture = TestBed.createComponent(LoansViewComponent);
+    fixture.detectChanges();
+    fixture.detectChanges(); // The tab bar marks the page once more after the first draw.
+    expect(fixture.nativeElement.textContent).toContain('labels.inputs.Past Due Days');
+
+    arrearsConfiguration$.next({ value: 1 });
+    arrearsConfiguration$.complete();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).not.toContain('labels.inputs.Past Due Days');
   });
 
   describe('action menu on an active loan', () => {
