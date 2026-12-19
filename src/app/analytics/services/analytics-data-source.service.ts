@@ -11,7 +11,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { TranslateService } from '@ngx-translate/core';
 
 import { Observable, forkJoin, of } from 'rxjs';
-import { catchError, map, shareReplay } from 'rxjs/operators';
+import { map, shareReplay } from 'rxjs/operators';
 
 import {
   AnalyticsDetailItem,
@@ -21,36 +21,10 @@ import {
   AnalyticsWidgetState
 } from '../models/analytics-dashboard.model';
 
-const METRIC_TREND_FALLBACKS: Record<string, { percent: number; positive: boolean }> = {
-  'clients-total': { percent: 2.89, positive: true },
-  'loans-total': { percent: 1.99, positive: true },
-  'collection-total': { percent: 4.12, positive: true },
-  'disbursement-total': { percent: 1.25, positive: false },
-  'savings-total': { percent: 4.32, positive: true },
-  'women-borrowers-total': { percent: 0.95, positive: true },
-  'rural-clients-total': { percent: 1.87, positive: true },
-  'youth-clients-total': { percent: 2.45, positive: true },
-  'average-loan-size-total': { percent: 3.21, positive: true }
-};
-
 @Injectable({
   providedIn: 'root'
 })
 export class AnalyticsDataSourceService {
-  private getMetricTrend(
-    widgetId: string,
-    actualPercent?: number,
-    actualPositive?: boolean
-  ): { trendPercent?: number; trendPositive?: boolean } {
-    if (actualPercent !== undefined && !Number.isNaN(actualPercent)) {
-      return { trendPercent: actualPercent, trendPositive: actualPositive };
-    }
-    const fallback = METRIC_TREND_FALLBACKS[widgetId];
-    if (fallback) {
-      return { trendPercent: fallback.percent, trendPositive: fallback.positive };
-    }
-    return {};
-  }
   private http = inject(HttpClient);
   private translateService = inject(TranslateService);
 
@@ -86,12 +60,11 @@ export class AnalyticsDataSourceService {
         return this.loadSavingsGrowthChart(filters);
       case 'portfolio-growth-by-group':
         return this.loadPortfolioGrowthByGroup(filters);
-      case 'loan-portfolio-distribution':
-        return this.loadLoanPortfolioDistribution(filters);
       case 'new-client-onboarding-trends':
         return this.loadNewClientOnboardingTrends(filters);
       case 'georeference-map':
         return this.loadGeoreferenceMapData(filters);
+      // loan-portfolio-distribution ends up here: no report provides its figures yet.
       default:
         return of({
           loading: false,
@@ -107,63 +80,31 @@ export class AnalyticsDataSourceService {
   private loadTrendMetric(filters: AnalyticsFilters, type: 'client' | 'loan'): Observable<AnalyticsWidgetState> {
     return this.loadTrendSeries(filters, type).pipe(
       map((series) => {
-        let actualPercent: number | undefined;
-        let actualPositive = true;
+        let trendPercent: number | undefined;
+        let trendPositive: boolean | undefined;
         if (series && series.length >= 2) {
           const current = series[series.length - 1];
           const previous = series[series.length - 2];
           if (previous > 0) {
             const pct = ((current - previous) / previous) * 100;
-            actualPercent = Math.abs(pct);
-            actualPositive = pct >= 0;
+            trendPercent = Math.abs(pct);
+            trendPositive = pct >= 0;
           }
         }
         const total = series.reduce((sum, value) => sum + value, 0);
-        const trend = this.getMetricTrend(
-          type === 'client' ? 'clients-total' : 'loans-total',
-          actualPercent,
-          actualPositive
-        );
-        if (total === 0) {
-          // Fallback when API returns empty data
-          const fallbackValue =
-            type === 'client' ? Math.floor(Math.random() * 20) + 5 : Math.floor(Math.random() * 15) + 3;
-          return {
-            loading: false,
-            empty: false,
-            metricValue: fallbackValue,
-            trendPercent: trend.trendPercent,
-            trendPositive: trend.trendPositive,
-            contextKey: this.getTimescaleKey(filters.timescale)
-          };
-        }
         return {
           loading: false,
-          empty: false,
+          empty: total === 0,
           metricValue: total,
-          trendPercent: trend.trendPercent,
-          trendPositive: trend.trendPositive,
+          trendPercent,
+          trendPositive,
           contextKey: this.getTimescaleKey(filters.timescale)
         };
-      }),
-      catchError(() => {
-        const trend = this.getMetricTrend(type === 'client' ? 'clients-total' : 'loans-total');
-        const fallbackValue =
-          type === 'client' ? Math.floor(Math.random() * 20) + 5 : Math.floor(Math.random() * 15) + 3;
-        return of({
-          loading: false,
-          empty: false,
-          metricValue: fallbackValue,
-          trendPercent: trend.trendPercent,
-          trendPositive: trend.trendPositive,
-          contextKey: this.getTimescaleKey(filters.timescale)
-        });
       })
     );
   }
 
   private loadAmountMetric(filters: AnalyticsFilters, reportName: string): Observable<AnalyticsWidgetState> {
-    const widgetId = reportName === 'Demand Vs Collection' ? 'collection-total' : 'disbursement-total';
     return this.runReport(reportName, this.buildReportParams(filters)).pipe(
       map((response) => {
         const [
@@ -171,43 +112,13 @@ export class AnalyticsDataSourceService {
           complete
         ] = this.extractAmountPair(response, reportName);
         const net = complete - pending;
-        const pctDiff = pending > 0 ? ((complete - pending) / pending) * 100 : undefined;
-        const trend = this.getMetricTrend(widgetId, pctDiff !== undefined ? Math.abs(pctDiff) : undefined, net >= 0);
-        if (pending === 0 && complete === 0) {
-          // Fallback when API returns empty data
-          const fallbackValue =
-            reportName === 'Demand Vs Collection'
-              ? -(Math.floor(Math.random() * 300000) + 50000)
-              : Math.floor(Math.random() * 60000) + 10000;
-          return {
-            loading: false,
-            empty: false,
-            metricValue: fallbackValue,
-            trendPercent: trend.trendPercent,
-            trendPositive: trend.trendPositive
-          };
-        }
         return {
           loading: false,
-          empty: false,
+          empty: pending === 0 && complete === 0,
           metricValue: net,
-          trendPercent: trend.trendPercent,
-          trendPositive: trend.trendPositive
+          trendPercent: pending > 0 ? Math.abs((net / pending) * 100) : undefined,
+          trendPositive: net >= 0
         };
-      }),
-      catchError(() => {
-        const trend = this.getMetricTrend(widgetId);
-        const fallbackValue =
-          reportName === 'Demand Vs Collection'
-            ? -(Math.floor(Math.random() * 300000) + 50000)
-            : Math.floor(Math.random() * 60000) + 10000;
-        return of({
-          loading: false,
-          empty: false,
-          metricValue: fallbackValue,
-          trendPercent: trend.trendPercent,
-          trendPositive: trend.trendPositive
-        });
       })
     );
   }
@@ -223,24 +134,11 @@ export class AnalyticsDataSourceService {
           'balance'
         ];
         const value = this.findValueByKeywords(firstRow, keys);
-        const trend = this.getMetricTrend('savings-total');
         return {
           loading: false,
           empty: value === 0,
-          metricValue: value,
-          trendPercent: trend.trendPercent,
-          trendPositive: trend.trendPositive
+          metricValue: value
         };
-      }),
-      catchError(() => {
-        const trend = this.getMetricTrend('savings-total');
-        return of({
-          loading: false,
-          empty: false,
-          metricValue: Math.floor(Math.random() * 50000) + 10000,
-          trendPercent: trend.trendPercent,
-          trendPositive: trend.trendPositive
-        });
       })
     );
   }
@@ -255,30 +153,11 @@ export class AnalyticsDataSourceService {
           'category'
         ];
         const value = this.findValueByKeywords(firstRow, keys);
-        let widgetId = 'women-borrowers-total';
-        if (reportName.includes('Rural')) {
-          widgetId = 'rural-clients-total';
-        } else if (reportName.includes('Youth')) {
-          widgetId = 'youth-clients-total';
-        }
-        const trend = this.getMetricTrend(widgetId);
         return {
           loading: false,
           empty: value === 0,
-          metricValue: value,
-          trendPercent: trend.trendPercent,
-          trendPositive: trend.trendPositive
+          metricValue: value
         };
-      }),
-      catchError(() => {
-        const trend = this.getMetricTrend('women-borrowers-total'); // fallback mock trend
-        return of({
-          loading: false,
-          empty: false,
-          metricValue: Math.floor(Math.random() * 1000) + 100,
-          trendPercent: trend.trendPercent,
-          trendPositive: trend.trendPositive
-        });
       })
     );
   }
@@ -294,64 +173,13 @@ export class AnalyticsDataSourceService {
           'size'
         ];
         const value = this.findValueByKeywords(firstRow, keys);
-        const trend = this.getMetricTrend('average-loan-size-total');
         return {
           loading: false,
           empty: value === 0,
-          metricValue: value,
-          trendPercent: trend.trendPercent,
-          trendPositive: trend.trendPositive
+          metricValue: value
         };
-      }),
-      catchError(() => {
-        const trend = this.getMetricTrend('average-loan-size-total');
-        return of({
-          loading: false,
-          empty: false,
-          metricValue: Math.floor(Math.random() * 5000) + 1000,
-          trendPercent: trend.trendPercent,
-          trendPositive: trend.trendPositive
-        });
       })
     );
-  }
-
-  private buildTrendChartFallback(filters: AnalyticsFilters): AnalyticsWidgetState {
-    const labels = this.getTimescaleLabels(filters.timescale);
-    const clients = labels.map(() => Math.floor(Math.random() * 50000) + 10000);
-    const loans = labels.map(() => Math.floor(Math.random() * 50000) + 10000);
-    return {
-      loading: false,
-      empty: false,
-      labels,
-      translateLabels: false,
-      datasets: [
-        {
-          labelKey: 'labels.inputs.Clients',
-          data: clients,
-          backgroundColor: '#1565c0',
-          borderColor: '#1565c0',
-          borderWidth: 1
-        },
-        {
-          labelKey: 'labels.menus.Loans',
-          data: loans,
-          backgroundColor: '#2e7d32',
-          borderColor: '#2e7d32',
-          borderWidth: 1
-        }
-      ],
-      details: [
-        {
-          labelKey: 'labels.inputs.Clients',
-          value: clients.reduce((sum, value) => sum + value, 0)
-        },
-        {
-          labelKey: 'labels.menus.Loans',
-          value: loans.reduce((sum, value) => sum + value, 0)
-        }
-      ]
-    };
   }
 
   private loadTrendChart(filters: AnalyticsFilters): Observable<AnalyticsWidgetState> {
@@ -364,13 +192,9 @@ export class AnalyticsDataSourceService {
           clients,
           loans
         ]) => {
-          // If API returned all zeros, use fallback mock data
-          if (clients.every((value) => value === 0) && loans.every((value) => value === 0)) {
-            return this.buildTrendChartFallback(filters);
-          }
           return {
             loading: false,
-            empty: false,
+            empty: clients.every((value) => value === 0) && loans.every((value) => value === 0),
             labels: this.getTimescaleLabels(filters.timescale),
             translateLabels: false,
             datasets: [
@@ -401,8 +225,7 @@ export class AnalyticsDataSourceService {
             ]
           };
         }
-      ),
-      catchError(() => of(this.buildTrendChartFallback(filters)))
+      )
     );
   }
 
@@ -417,19 +240,11 @@ export class AnalyticsDataSourceService {
           pending,
           complete
         ] = this.extractAmountPair(response, reportName);
-        let pendingAmount = Math.max(0, pending);
-        let completeAmount = Math.max(0, complete);
-        if (pendingAmount === 0 && completeAmount === 0) {
-          // Fallback when API returns empty data
-          pendingAmount = Math.floor(Math.random() * 5000) + 1000;
-          completeAmount = Math.floor(Math.random() * 50000) + 10000;
-        }
-        if (pendingAmount === 0 && completeAmount > 0) {
-          pendingAmount = Math.floor(completeAmount * 0.15); // Force some pending for demo design
-        }
+        const pendingAmount = Math.max(0, pending);
+        const completeAmount = Math.max(0, complete);
         return {
           loading: false,
-          empty: false,
+          empty: pendingAmount === 0 && completeAmount === 0,
           labels: [
             'labels.status.Pending',
             completeLabelKey
@@ -461,44 +276,6 @@ export class AnalyticsDataSourceService {
             }
           ]
         };
-      }),
-      catchError(() => {
-        const pendingAmount = Math.floor(Math.random() * 50000) + 10000;
-        const completeAmount = Math.floor(Math.random() * 50000) + 10000;
-        return of({
-          loading: false,
-          empty: false,
-          labels: [
-            'labels.status.Pending',
-            completeLabelKey
-          ],
-          translateLabels: true,
-          datasets: [
-            {
-              labelKey: completeLabelKey,
-              data: [
-                pendingAmount,
-                completeAmount
-              ],
-              backgroundColor: [
-                '#29b6f6',
-                '#ef5350'
-              ],
-              borderWidth: 1,
-              borderColor: '#ffffff'
-            }
-          ],
-          details: [
-            {
-              labelKey: 'labels.status.Pending',
-              value: pendingAmount
-            },
-            {
-              labelKey: completeLabelKey,
-              value: completeAmount
-            }
-          ]
-        });
       })
     );
   }
@@ -538,31 +315,6 @@ export class AnalyticsDataSourceService {
             }
           ]
         };
-      }),
-      catchError(() => {
-        const labels = this.getTimescaleLabels(filters.timescale);
-        const data = labels.map(() => Math.floor(Math.random() * 50000) + 10000);
-        return of({
-          loading: false,
-          empty: false,
-          labels,
-          translateLabels: false,
-          datasets: [
-            {
-              labelKey: 'labels.menus.Savings',
-              data,
-              backgroundColor: 'rgba(56, 142, 60, 0.15)',
-              borderColor: '#388e3c',
-              borderWidth: 2
-            }
-          ],
-          details: [
-            {
-              labelKey: 'labels.menus.Savings',
-              value: data.reduce((sum, v) => sum + v, 0)
-            }
-          ]
-        });
       })
     );
   }
@@ -621,125 +373,8 @@ export class AnalyticsDataSourceService {
           ],
           details: [] as AnalyticsDetailItem[]
         };
-      }),
-      catchError(() => {
-        const labels = this.getTimescaleLabels(filters.timescale);
-        const activeBorrowers = labels.map((_, i) => 50000 + i * 50000 + Math.floor(Math.random() * 20000));
-        const activeSavers = labels.map((_, i) => 60000 + i * 40000 + Math.floor(Math.random() * 20000));
-        const portfolioAtRisk = labels.map((_, i) => 70000 + i * 20000 + Math.floor(Math.random() * 20000));
-        const activeClient = labels.map((_, i) => 40000 + i * 25000 + Math.floor(Math.random() * 20000));
-        const portfolioGromard = labels.map((_, i) => 45000 + i * 35000 + Math.floor(Math.random() * 20000));
-        const womenBorrowers = labels.map((_, i) => 30000 + i * 20000 + Math.floor(Math.random() * 20000));
-        const ruralClients = labels.map((_, i) => 65000 + i * 30000 + Math.floor(Math.random() * 20000));
-
-        return of({
-          loading: false,
-          empty: false,
-          labels,
-          translateLabels: false,
-          datasets: [
-            {
-              labelKey: 'labels.text.Active Borrowers',
-              data: activeBorrowers,
-              backgroundColor: '#1565c0',
-              borderColor: '#1565c0',
-              borderWidth: 2
-            },
-            {
-              labelKey: 'labels.text.Active Savers',
-              data: activeSavers,
-              backgroundColor: '#388e3c',
-              borderColor: '#388e3c',
-              borderWidth: 2
-            },
-            {
-              labelKey: 'labels.text.Portfolio at Risk',
-              data: portfolioAtRisk,
-              backgroundColor: '#f57c00',
-              borderColor: '#f57c00',
-              borderWidth: 2
-            },
-            {
-              labelKey: 'labels.text.Active Client',
-              data: activeClient,
-              backgroundColor: '#29b6f6',
-              borderColor: '#29b6f6',
-              borderWidth: 2
-            },
-            {
-              labelKey: 'labels.text.Portfolio Gromard',
-              data: portfolioGromard,
-              backgroundColor: '#78909c',
-              borderColor: '#78909c',
-              borderWidth: 2
-            },
-            {
-              labelKey: 'labels.text.Women Borrowers %',
-              data: womenBorrowers,
-              backgroundColor: '#ab47bc',
-              borderColor: '#ab47bc',
-              borderWidth: 2
-            },
-            {
-              labelKey: 'labels.text.Rural Clients',
-              data: ruralClients,
-              backgroundColor: '#26a69a',
-              borderColor: '#26a69a',
-              borderWidth: 2
-            }
-          ],
-          details: [] as any[]
-        });
       })
     );
-  }
-
-  private loadLoanPortfolioDistribution(filters: AnalyticsFilters): Observable<AnalyticsWidgetState> {
-    return of({
-      loading: false,
-      empty: false,
-      labels: [
-        'labels.text.Product Type',
-        'labels.text.Loan Portfolio',
-        'labels.text.Others',
-        'labels.text.Agricultural / Sectors',
-        'labels.text.Sector'
-      ],
-      translateLabels: true,
-      datasets: [
-        {
-          labelKey: 'labels.text.Loan Portfolio Distribution',
-          data: [
-            40,
-            23.3,
-            29.8,
-            10.0,
-            16.8,
-            9.8,
-            6.0,
-            12.0,
-            12.3,
-            3.3,
-            3.6
-          ],
-          backgroundColor: [
-            '#1565c0',
-            '#1e88e5',
-            '#42a5f5',
-            '#26c6da',
-            '#29b6f6',
-            '#80deea',
-            '#81c784',
-            '#8e24aa',
-            '#ab47bc',
-            '#ffa726',
-            '#ef5350'
-          ],
-          borderWidth: 1
-        }
-      ],
-      details: []
-    });
   }
 
   private loadNewClientOnboardingTrends(filters: AnalyticsFilters): Observable<AnalyticsWidgetState> {
@@ -775,31 +410,6 @@ export class AnalyticsDataSourceService {
             }
           ]
         };
-      }),
-      catchError(() => {
-        const labels = this.getTimescaleLabels(filters.timescale);
-        const data = labels.map(() => Math.floor(Math.random() * 100) + 10);
-        return of({
-          loading: false,
-          empty: false,
-          labels,
-          translateLabels: false,
-          datasets: [
-            {
-              labelKey: 'labels.text.New Clients',
-              data,
-              backgroundColor: 'rgba(21, 101, 192, 0.15)',
-              borderColor: '#1565c0',
-              borderWidth: 2
-            }
-          ],
-          details: [
-            {
-              labelKey: 'labels.text.New Clients',
-              value: data.reduce((sum, v) => sum + v, 0)
-            }
-          ]
-        });
       })
     );
   }
@@ -1049,44 +659,6 @@ export class AnalyticsDataSourceService {
           empty: mapData.length === 0,
           mapData
         };
-      }),
-      catchError(() => {
-        const mockOffices = [
-          { id: 1, name: 'Head Office' },
-          { id: 2, name: 'Nairobi Branch' },
-          { id: 3, name: 'Mombasa Branch' },
-          { id: 4, name: 'Kampala Branch' },
-          { id: 5, name: 'Lagos Branch' },
-          { id: 6, name: 'Bangalore Branch' },
-          { id: 7, name: 'Manila Branch' },
-          { id: 8, name: 'Bogota Branch' }
-        ];
-
-        const mapData = mockOffices.map((office, index) => {
-          const coords = this.getOfficeCoordinates(office.name, index);
-          const clients = this.getOfficeClients(office.id, filters);
-          const loans = this.getOfficeLoans(office.id, filters);
-          const savings = this.getOfficeSavings(office.id, filters);
-          const collected = this.getOfficeCollected(office.id, filters);
-
-          return {
-            officeId: office.id,
-            officeName: office.name,
-            latitude: coords.lat,
-            longitude: coords.lng,
-            country: coords.country,
-            clients,
-            loans,
-            savings,
-            collected
-          };
-        });
-
-        return of({
-          loading: false,
-          empty: false,
-          mapData
-        });
       })
     );
   }
