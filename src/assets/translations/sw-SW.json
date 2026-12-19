@@ -81,6 +81,8 @@
     "error": {
       "failedIds": "ID za rekodi zilizoshindwa:",
       "load": "Imeshindikana kupakia kikasha cha ukaguzi. Tafadhali jaribu utafutaji wako tena.",
+      "forbidden": "Fineract imemkatalia mtumiaji huyu ufikiaji wa kikasha cha ukaguzi. Mwombe msimamizi akague ruhusa zako za mkaguzi.",
+      "invalid": "Jibu la kikasha cha ukaguzi halikuweza kusomwa. Onyesha upya kikasha, na wasiliana na msimamizi wako tatizo likiendelea.",
       "permission": "Huna ruhusa ya kuchukua hatua kwenye vipengee vya ukaguzi katika orodha hii."
     },
     "review": {
@@ -96,6 +98,8 @@
       "more": "Vitendo zaidi",
       "unknown": "Matokeo hayajulikani kwa maombi: {{ids}}. Onyesha upya na ukague rekodi ya ukaguzi kabla ya kuamua tena.",
       "requests": "Maombi yanayosubiri",
+      "emptyHint": "Mabadiliko ambayo watumiaji wengine huwasilisha kwa idhini ya pili huonekana hapa yakisubiri uamuzi. Tumia Onyesha upya kuangalia tena.",
+      "noMatchHint": "Hakuna ombi linalosubiri linalolingana na vichujio vya sasa. Weka upya vichujio ili kuona maombi yote yanayosubiri.",
       "resource": "Rasilimali",
       "unavailable": "Haipatikani",
       "reviewRequest": "Kagua ombi {{id}}",

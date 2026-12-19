@@ -57,6 +57,7 @@ import { TranslateService, _ as extract } from '@ngx-translate/core';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { serializeMakerCheckerDate } from './maker-checker-date-serializer';
 import { LegalFormId } from 'app/clients/models/legal-form.enum';
+import type { ResolvedMakerCheckers } from '../../common-resolvers/getmakercheckers.resolver';
 import {
   AuditPresentation,
   LegalForm,
@@ -80,6 +81,14 @@ interface BulkActionResult {
 type Decision = 'approve' | 'reject' | 'delete';
 type Outcome = { id: number; state: 'succeeded' | 'failed' | 'unknown' };
 type PersonState = LegalForm | 'loading' | 'unavailable' | 'notApplicable';
+/** Why an inbox read failed: denied by Fineract, an unreadable answer, or any other failure. */
+type SearchFailure = 'load' | 'forbidden' | 'invalid';
+
+const searchFailureKeys: Record<SearchFailure, string> = {
+  load: extract('checkerInbox.error.load'),
+  forbidden: extract('checkerInbox.error.forbidden'),
+  invalid: extract('checkerInbox.error.invalid')
+};
 
 const personTypeKeys: Record<PersonState, string> = {
   [LegalFormId.PERSON]: extract('checkerInbox.review.personIndividual'),
@@ -134,10 +143,11 @@ export class CheckerInboxComponent implements OnInit {
   @ViewChild('dateStart') private dateStart?: ElementRef<HTMLInputElement>;
   @ViewChild('inboxSearch') private inboxSearch?: ElementRef<HTMLInputElement>;
   @ViewChild('dateTrigger', { read: ElementRef }) private dateTrigger?: ElementRef<HTMLButtonElement>;
-  noSearchedData = false;
   checkerData = false;
   loading = false;
   searchError = false;
+  /** Why the last inbox read failed; only meaningful while `searchError` is set. */
+  searchFailure: SearchFailure = 'load';
   processing = false;
   confirming = false;
   processingCount = 0;
@@ -193,14 +203,13 @@ export class CheckerInboxComponent implements OnInit {
     this.route.data
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(
-        (data: {
-          makerCheckerResource: { scope: string; rows: MakerCheckerRecord[] };
-          makerCheckerTemplate: CheckerSearchTemplate;
-        }) => {
+        (data: { makerCheckerResource: ResolvedMakerCheckers; makerCheckerTemplate: CheckerSearchTemplate }) => {
           this.makerCheckerTemplate = data.makerCheckerTemplate || {};
           const resolved = data.makerCheckerResource;
           this.loadedScope = resolved?.scope ?? '';
           this.setRecords(this.loadedScope === this.counts.scope() ? (resolved?.rows ?? []) : []);
+          // A failed first read is an error, never an empty inbox; Refresh reads it again.
+          if (resolved?.failed) this.failSearch('load');
         }
       );
     this.destroyRef.onDestroy(() => {
@@ -388,21 +397,40 @@ export class CheckerInboxComponent implements OnInit {
           if (requestId !== this.searchRequestId) return;
           if (scope !== this.counts.scope()) {
             this.setRecords([]);
-            this.searchError = true;
+            this.failSearch('load');
             return;
           }
           if (!Array.isArray(response)) {
-            this.searchError = true;
+            this.failSearch('invalid');
             return;
           }
           this.loadedScope = scope;
           this.setRecords(response);
-          this.noSearchedData = response.length === 0;
         },
-        error: () => {
-          if (requestId === this.searchRequestId) this.searchError = true;
+        error: (error: { status?: number } | undefined) => {
+          if (requestId === this.searchRequestId) this.failSearch(error?.status === 403 ? 'forbidden' : 'load');
         }
       });
+  }
+
+  private failSearch(failure: SearchFailure): void {
+    this.searchError = true;
+    this.searchFailure = failure;
+  }
+
+  searchFailureKey(): string {
+    return searchFailureKeys[this.searchFailure];
+  }
+
+  /** Whether a filter on the server query or on the loaded list is set, so an empty list means "no match". */
+  hasActiveFilters(): boolean {
+    return (
+      Object.values(this.makerCheckerSearchForm.getRawValue()).some(
+        (value) => value !== '' && value !== null && value !== undefined
+      ) ||
+      !!this.customerControl.value ||
+      !!this.personTypeControl.value
+    );
   }
 
   private setRecords(records: MakerCheckerRecord[]): void {

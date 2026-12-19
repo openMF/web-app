@@ -81,6 +81,8 @@
     "error": {
       "failedIds": "ID dei record non riusciti:",
       "load": "Impossibile caricare la posta in arrivo del controllo. Riprovare la ricerca.",
+      "forbidden": "Fineract ha negato a questo utente l’accesso alla posta in arrivo del controllo. Chiedere a un amministratore di verificare i permessi di controllo.",
+      "invalid": "Impossibile leggere la risposta della posta in arrivo del controllo. Aggiornare la posta in arrivo e contattare l’amministratore se il problema persiste.",
       "permission": "Non si dispone dell’autorizzazione per intervenire sugli elementi di controllo di questo elenco."
     },
     "review": {
@@ -96,6 +98,8 @@
       "more": "Altre azioni",
       "unknown": "Esito sconosciuto per le richieste: {{ids}}. Aggiornare e consultare l’audit prima di decidere nuovamente.",
       "requests": "Richieste in sospeso",
+      "emptyHint": "Le modifiche che altri utenti inviano per una seconda approvazione compaiono qui mentre attendono una decisione. Usare Aggiorna per controllare di nuovo.",
+      "noMatchHint": "Nessuna richiesta in sospeso corrisponde ai filtri attuali. Ripristinare i filtri per vedere tutte le richieste in sospeso.",
       "resource": "Risorsa",
       "unavailable": "Non disponibile",
       "reviewRequest": "Esamina richiesta {{id}}",

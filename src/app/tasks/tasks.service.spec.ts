@@ -12,7 +12,9 @@ import { TestBed } from '@angular/core/testing';
 
 import { AlertService } from 'app/core/alert/alert.service';
 import { TranslateService } from '@ngx-translate/core';
-import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
+import { BYPASS_HTTP_CACHE, CacheInterceptor } from 'app/core/http/cache.interceptor';
+import { HttpCacheService } from 'app/core/http/http-cache.service';
+import { environment } from 'environments/environment';
 import {
   ErrorHandlerInterceptor,
   HANDLE_HTTP_ERROR_LOCALLY,
@@ -231,6 +233,28 @@ describe('TasksService maker-checker search', () => {
     expect(result.pageItems[0].loanId).toBe(42);
   });
 
+  it('reads maker-checker lists, pending rechecks and details past the HTTP cache', () => {
+    service.getMakerCheckerData().subscribe();
+    service.getMakerCheckerData({ actionName: 'UPDATE', makerId: '' }).subscribe();
+    service.getPendingCheckerRecord({ id: 23, actionName: 'UPDATE', entityName: 'CLIENT', resourceId: 1 }).subscribe();
+    service.getCheckerInboxDetail(23).subscribe();
+
+    const lists = httpMock.match((req) => req.url === '/makercheckers');
+    expect(lists.map((req) => req.request.context.get(BYPASS_HTTP_CACHE))).toEqual([
+      true,
+      true,
+      true
+    ]);
+    // Empty filters are never sent, so an unrestricted search is the plain list.
+    expect(lists[0].request.params.keys()).toEqual([]);
+    expect(lists[1].request.params.keys()).toEqual(['actionName']);
+    expect(lists[2].request.params.get('resourceId')).toBe('1');
+    lists.forEach((req) => req.flush([]));
+    const detail = httpMock.expectOne('/audits/23');
+    expect(detail.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    detail.flush({ id: 23 });
+  });
+
   it('converts the epoch-seconds madeOnDate served by /makercheckers to milliseconds', () => {
     let records: any[];
     service.getMakerCheckerData().subscribe((response: any[]) => (records = response));
@@ -435,5 +459,62 @@ describe('TasksService enrollment errors with the application interceptor', () =
     request.flush({ defaultUserMessage: 'Resource not found' }, { status, statusText: 'Synthetic error' });
     expect(errorStatus).toBe(status);
     expect(alert).not.toHaveBeenCalled();
+  });
+});
+
+describe('TasksService maker-checker reads with the HTTP cache enabled', () => {
+  let service: TasksService;
+  let httpMock: HttpTestingController;
+  let previousCacheSetting: boolean;
+
+  beforeEach(() => {
+    previousCacheSetting = environment.httpCacheEnabled;
+    environment.httpCacheEnabled = true;
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: CheckerInboxCountService,
+          useValue: { scope: () => 'test', update: jest.fn(), begin: jest.fn(() => 1) }
+        },
+        TasksService,
+        HttpCacheService,
+        { provide: HTTP_INTERCEPTORS, useClass: CacheInterceptor, multi: true },
+        provideHttpClient(withInterceptorsFromDi()),
+        provideHttpClientTesting()
+      ]
+    });
+    service = TestBed.inject(TasksService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => {
+    httpMock.verify();
+    TestBed.inject(HttpCacheService).cleanCache();
+    environment.httpCacheEnabled = previousCacheSetting;
+  });
+
+  it('never lets an earlier empty inbox hide a request another user submitted since', () => {
+    // The search template is cacheable, which shows the cache is active in this test.
+    service.getMakerCheckerTemplate().subscribe();
+    httpMock.expectOne('/makercheckers/searchtemplate').flush({ actionNames: ['UPDATE'] });
+    service.getMakerCheckerTemplate().subscribe();
+    httpMock.expectNone('/makercheckers/searchtemplate');
+
+    let first: unknown[];
+    service.getMakerCheckerData().subscribe((rows) => (first = rows));
+    httpMock.expectOne('/makercheckers').flush([]);
+    expect(first).toEqual([]);
+
+    let refreshed: { id: number }[];
+    service.getMakerCheckerData().subscribe((rows) => (refreshed = rows));
+    httpMock
+      .expectOne('/makercheckers')
+      .flush([{ id: 41, actionName: 'UPDATE', entityName: 'CLIENT', processingResult: 'awaiting.approval' }]);
+    expect(refreshed.map((row) => row.id)).toEqual([41]);
+
+    service.getCheckerInboxDetail(41).subscribe();
+    httpMock.expectOne('/audits/41').flush({ id: 41 });
+    service.getCheckerInboxDetail(41).subscribe();
+    httpMock.expectOne('/audits/41').flush({ id: 41 });
   });
 });

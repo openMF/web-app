@@ -81,6 +81,8 @@
     "error": {
       "failedIds": "ID de los registros fallidos:",
       "load": "No se pudo cargar la bandeja de entrada del revisor. Vuelva a intentar la búsqueda.",
+      "forbidden": "Fineract denegó a este usuario el acceso a la bandeja del revisor. Pida a un administrador que revise sus permisos de revisor.",
+      "invalid": "No se pudo leer la respuesta de la bandeja del revisor. Actualice la bandeja y, si el problema continúa, comuníquese con su administrador.",
       "permission": "No tiene permiso para actuar sobre los elementos de revisión de esta lista."
     },
     "review": {
@@ -96,6 +98,8 @@
       "more": "Más acciones",
       "unknown": "Resultado desconocido para las solicitudes: {{ids}}. Actualice y revise la auditoría antes de decidir de nuevo.",
       "requests": "Solicitudes pendientes",
+      "emptyHint": "Los cambios que otros usuarios envían para una segunda aprobación aparecen aquí mientras esperan una decisión. Use Actualizar para volver a consultar.",
+      "noMatchHint": "Ninguna solicitud pendiente coincide con los filtros actuales. Reinicie los filtros para ver todas las solicitudes pendientes.",
       "resource": "Recurso",
       "unavailable": "No disponible",
       "reviewRequest": "Revisar solicitud {{id}}",

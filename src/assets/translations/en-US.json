@@ -81,6 +81,8 @@
     "error": {
       "failedIds": "Failed record IDs:",
       "load": "Unable to load checker inbox. Please try your search again.",
+      "forbidden": "Fineract denied this user access to the checker inbox. Ask an administrator to review your checker permissions.",
+      "invalid": "The checker inbox response could not be read. Refresh the inbox, and contact your administrator if the problem continues.",
       "permission": "You do not have permission to action the checker items in this list."
     },
     "review": {
@@ -96,6 +98,8 @@
       "more": "More actions",
       "unknown": "Outcome unknown for request IDs: {{ids}}. Refresh and inspect the audit before deciding again.",
       "requests": "Pending requests",
+      "emptyHint": "Changes that other users submit for a second approval appear here while they await a decision. Use Refresh to check again.",
+      "noMatchHint": "No pending request matches the current filters. Reset the filters to see every pending request.",
       "resource": "Resource",
       "unavailable": "Unavailable",
       "reviewRequest": "Review request {{id}}",

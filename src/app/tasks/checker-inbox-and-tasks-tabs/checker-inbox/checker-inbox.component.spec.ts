@@ -48,6 +48,8 @@ interface InboxSetup {
   clientLookup?: (clientId: number) => Observable<unknown>;
   /** commandAsJson returned for pending CREATE CLIENT requests, by request ID. */
   payloads?: Record<number, string>;
+  /** The route resolver's initial `/makercheckers` read failed. */
+  failed?: boolean;
 }
 
 describe('CheckerInboxComponent', () => {
@@ -86,7 +88,8 @@ describe('CheckerInboxComponent', () => {
     {
       rows = [record],
       clientLookup = (clientId) => of({ id: clientId, legalForm: { id: LegalFormId.PERSON } }),
-      payloads = {}
+      payloads = {},
+      failed
     }: InboxSetup = {}
   ) {
     permissionsState = permissions;
@@ -144,7 +147,7 @@ describe('CheckerInboxComponent', () => {
           useValue: {
             queryParamMap: queryParams,
             data: of({
-              makerCheckerResource: { scope: currentScope, rows },
+              makerCheckerResource: { scope: currentScope, rows, failed },
               makerCheckerTemplate: { actionNames: ['UPDATE'], entityNames: ['CLIENT'] }
             })
           }
@@ -178,6 +181,63 @@ describe('CheckerInboxComponent', () => {
   function renderedText(): string {
     return (fixture.nativeElement as HTMLElement).textContent || '';
   }
+
+  describe('inbox load states (WEB-1692)', () => {
+    it('explains when pending requests appear in an empty inbox', () => {
+      createComponent(undefined, ['ALL_FUNCTIONS'], { rows: [] });
+      useLocale('en-US');
+      expect(renderedText()).toContain('appear here while they await a decision');
+    });
+
+    it('tells a search without matches apart from an empty inbox', fakeAsync(() => {
+      createComponent();
+      useLocale('en-US');
+      getMakerCheckerData.mockReturnValue(of([]));
+      component.makerCheckerSearchForm.get('actionName').setValue('DELETE');
+      tick(250);
+      render();
+      expect(renderedText()).toContain('No checker inbox data available for this search');
+      expect(renderedText()).toContain('Reset the filters to see every pending request.');
+      component.resetFilters();
+      tick(300);
+      render();
+      expect(getMakerCheckerData.mock.calls.at(-1)[0].actionName).toBeNull();
+      expect(renderedText()).toContain('No checker inbox data available for this account');
+      expect(renderedText()).not.toContain('for this search');
+    }));
+
+    it('opens in an error state when the initial read failed, and recovers on refresh', () => {
+      createComponent(undefined, ['ALL_FUNCTIONS'], { rows: [], failed: true });
+      useLocale('en-US');
+      expect(renderedText()).toContain('Unable to load checker inbox');
+      expect(renderedText()).not.toContain('No checker inbox data available');
+      expect(fixture.nativeElement.querySelector('.inbox-footer').textContent).toContain('Unavailable');
+      getMakerCheckerData.mockReturnValue(of([record]));
+      component.reload();
+      render();
+      expect(renderedText()).not.toContain('Unable to load checker inbox');
+      expect(renderedText()).toContain('#23');
+      expect(renderedText()).toContain('1 pending');
+    });
+
+    it('names a denied or unreadable inbox response instead of showing an empty inbox', () => {
+      createComponent();
+      useLocale('en-US');
+      getMakerCheckerData.mockReturnValue(throwError(() => ({ status: 403 })));
+      component.search();
+      render();
+      expect(renderedText()).toContain('Fineract denied this user access to the checker inbox.');
+      getMakerCheckerData.mockReturnValue(of({ unexpected: true }));
+      component.search();
+      render();
+      expect(renderedText()).toContain('The checker inbox response could not be read.');
+      getMakerCheckerData.mockReturnValue(throwError(() => ({ status: 0 })));
+      component.search();
+      render();
+      expect(renderedText()).toContain('Unable to load checker inbox');
+      expect(renderedText()).not.toContain('No checker inbox data available');
+    });
+  });
 
   /** The visible type-of-person label of every rendered row, in display order. */
   function rowTypes(): string[] {

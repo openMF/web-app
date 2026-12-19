@@ -325,6 +325,30 @@ test.afterEach(async () => {
 });
 
 if (!process.env.CHECKER_BASELINE) {
+  test('reads the inbox fresh with the HTTP cache enabled, so Refresh shows a newly submitted request', async ({
+    page
+  }) => {
+    // Registered after the shared route, so this env.js answer wins.
+    await page.route('**/assets/env.js', (route) =>
+      route.fulfill({
+        contentType: 'application/javascript',
+        body: "window.env = { productionModeEnableRBAC: true, httpCacheEnabled: 'true', httpCacheTtlSeconds: '300' };"
+      })
+    );
+    const submitted = rows;
+    rows = [];
+    await page.goto('/#/checker-inbox-and-tasks/checker-inbox');
+    await expect(page.locator('.empty-state')).toContainText('No checker inbox data available for this account', {
+      timeout: 15000
+    });
+    const before = reads.length;
+    rows = submitted;
+    await page.getByRole('button', { name: 'Refresh inbox', exact: true }).click();
+    await expect(page.locator('mifosx-checker-inbox tbody tr')).toHaveCount(7);
+    await expect(page.locator('.queue-count')).toHaveText('7');
+    expect(reads.length).toBeGreaterThan(before);
+  });
+
   test('filters automatically, preserves authoritative badges and resets all controls', async ({ page }) => {
     await open(page);
     await expect(page.locator('.queue-count')).toHaveText('7');

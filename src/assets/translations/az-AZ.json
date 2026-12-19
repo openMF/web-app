@@ -81,6 +81,8 @@
     "error": {
       "failedIds": "Uğursuz qeyd ID-ləri:",
       "load": "Yoxlayıcının gələnlər qutusunu yükləmək mümkün olmadı. Axtarışınızı yenidən cəhd edin.",
+      "forbidden": "Fineract bu istifadəçiyə yoxlayıcının gələnlər qutusuna girişi rədd etdi. Yoxlayıcı icazələrinizi yoxlamaq üçün administratora müraciət edin.",
+      "invalid": "Yoxlayıcının gələnlər qutusunun cavabını oxumaq mümkün olmadı. Gələnləri yeniləyin və problem davam edərsə, administratorla əlaqə saxlayın.",
       "permission": "Bu siyahıdakı yoxlama elementləri üzərində əməliyyat aparmaq üçün icazəniz yoxdur."
     },
     "review": {
@@ -96,6 +98,8 @@
       "more": "Digər əməliyyatlar",
       "unknown": "Sorğuların nəticəsi məlum deyil: {{ids}}. Yenidən qərar verməzdən əvvəl yeniləyin və auditə baxın.",
       "requests": "Gözləyən sorğular",
+      "emptyHint": "Digər istifadəçilərin ikinci təsdiq üçün göndərdiyi dəyişikliklər qərar gözlədikləri müddətdə burada görünür. Yenidən yoxlamaq üçün Yeniləyin.",
+      "noMatchHint": "Cari filtrlərə uyğun gözləyən sorğu yoxdur. Bütün gözləyən sorğuları görmək üçün filtrləri sıfırlayın.",
       "resource": "Resurs",
       "unavailable": "Əlçatan deyil",
       "reviewRequest": "{{id}} sorğusunu nəzərdən keçirin",

@@ -10,12 +10,20 @@
 import { Injectable, inject } from '@angular/core';
 
 /** rxjs Imports */
-import { map, Observable } from 'rxjs';
+import { catchError, map, Observable, of } from 'rxjs';
 
 /** Custom Services */
 import { CheckerInboxCountService } from '../checker-inbox-count.service';
 import type { MakerCheckerRecord } from '../checker-inbox-and-tasks-tabs/checker-inbox/checker-inbox-audit';
 import { TasksService } from '../tasks.service';
+
+/** The initial inbox read, tagged with the session scope it was made for. */
+export interface ResolvedMakerCheckers {
+  scope: string;
+  rows: MakerCheckerRecord[];
+  /** The read failed, so the rows say nothing about what is pending. */
+  failed?: boolean;
+}
 
 /**
  * Maker Checker Data data resolver.
@@ -26,11 +34,15 @@ export class GetMakerCheckers {
   private tasksService = inject(TasksService);
 
   /**
-   * Returns the maker checker data.
-   * @returns {Observable<{scope: string; rows: MakerCheckerRecord[]}>}
+   * Returns the maker checker data. A failed read still opens the inbox, which then shows the
+   * load error instead of an empty inbox; the error interceptor has already reported it.
+   * @returns {Observable<ResolvedMakerCheckers>}
    */
-  resolve(): Observable<{ scope: string; rows: MakerCheckerRecord[] }> {
+  resolve(): Observable<ResolvedMakerCheckers> {
     const scope = this.counts.scope();
-    return this.tasksService.getMakerCheckerData().pipe(map((rows) => ({ scope, rows })));
+    return this.tasksService.getMakerCheckerData().pipe(
+      map((rows: MakerCheckerRecord[]): ResolvedMakerCheckers => ({ scope, rows })),
+      catchError(() => of({ scope, rows: [], failed: true }))
+    );
   }
 }

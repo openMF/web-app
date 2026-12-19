@@ -81,6 +81,8 @@
     "error": {
       "failedIds": "ID dos registos falhados:",
       "load": "Não foi possível carregar a caixa de entrada do verificador. Tente novamente a pesquisa.",
+      "forbidden": "O Fineract negou a este utilizador o acesso à caixa de entrada do verificador. Peça a um administrador que reveja as suas permissões de verificador.",
+      "invalid": "Não foi possível ler a resposta da caixa de entrada do verificador. Atualize a caixa de entrada e contacte o administrador se o problema persistir.",
       "permission": "Não tem permissão para agir sobre os itens de verificação desta lista."
     },
     "review": {
@@ -96,6 +98,8 @@
       "more": "Mais ações",
       "unknown": "Resultado desconhecido para os pedidos: {{ids}}. Atualize e consulte a auditoria antes de decidir novamente.",
       "requests": "Pedidos pendentes",
+      "emptyHint": "As alterações que outros utilizadores submetem para uma segunda aprovação aparecem aqui enquanto aguardam decisão. Use Atualizar para verificar novamente.",
+      "noMatchHint": "Nenhum pedido pendente corresponde aos filtros atuais. Reinicie os filtros para ver todos os pedidos pendentes.",
       "resource": "Recurso",
       "unavailable": "Indisponível",
       "reviewRequest": "Rever pedido {{id}}",

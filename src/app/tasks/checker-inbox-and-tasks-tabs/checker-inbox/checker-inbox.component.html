@@ -198,7 +198,7 @@
     @if (loading) {
       <div class="notice" role="status">{{ 'checkerInbox.status.loading' | translate }}</div>
     } @else if (searchError) {
-      <div class="notice" role="alert">{{ 'checkerInbox.error.load' | translate }}</div>
+      <div class="notice" role="alert">{{ searchFailureKey() | translate }}</div>
     } @else if (makerCheckerSearchForm.invalid) {
       <p class="notice">{{ 'labels.catalogs.Invalid' | translate }}</p>
     } @else if (dataSource.filteredData.length) {
@@ -303,14 +303,13 @@
     } @else {
       <div class="empty-state" role="status">
         <mat-icon>inbox</mat-icon>
-        <p>
-          {{
-            (noSearchedData || customerControl.value || personTypeControl.value
-              ? 'labels.text.No checker inbox data available for this search'
-              : 'labels.text.No checker inbox data available for this account'
-            ) | translate
-          }}
-        </p>
+        @if (hasActiveFilters()) {
+          <p>{{ 'labels.text.No checker inbox data available for this search' | translate }}</p>
+          <p class="empty-hint">{{ 'checkerInbox.review.noMatchHint' | translate }}</p>
+        } @else {
+          <p>{{ 'labels.text.No checker inbox data available for this account' | translate }}</p>
+          <p class="empty-hint">{{ 'checkerInbox.review.emptyHint' | translate }}</p>
+        }
       </div>
     }
     <footer class="inbox-footer">

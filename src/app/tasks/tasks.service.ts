@@ -37,6 +37,11 @@ function madeOnDateToMillis(record: any): any {
   return { ...record, madeOnDate: Math.round(record.madeOnDate * 1000) };
 }
 
+/** Maker-checker reads decide what a checker may approve, so they always reach Fineract. */
+function freshMakerCheckerRead(): HttpContext {
+  return new HttpContext().set(BYPASS_HTTP_CACHE, true);
+}
+
 export interface CheckerSearchTemplate {
   appUsers?: { id: number; username: string }[];
   actionNames?: string[];
@@ -215,7 +220,9 @@ export class TasksService {
     const params = this.buildHttpParams(searchData);
     const unfiltered = params.keys().length === 0;
     const version = unfiltered ? this.checkerCount.begin(scope) : undefined;
-    return this.http.get('/makercheckers', { params }).pipe(
+    // Another user's new request, or a decision taken elsewhere, never clears this browser's
+    // HTTP cache, so a cached list could hide pending requests or offer processed ones.
+    return this.http.get('/makercheckers', { params, context: freshMakerCheckerRead() }).pipe(
       map((records: any[]) => {
         if (!Array.isArray(records)) throw new Error('Invalid maker-checker response');
         return records.map(madeOnDateToMillis);
@@ -464,6 +471,9 @@ export class TasksService {
    * @param {makerCheckerId} MakerCheckerId
    */
   getCheckerInboxDetail(makerCheckerId: any): Observable<any> {
-    return this.http.get(`/audits/${makerCheckerId}`).pipe(map(madeOnDateToMillis));
+    // The detail decides whether the request is still pending, so it is never served from the cache.
+    return this.http
+      .get(`/audits/${makerCheckerId}`, { context: freshMakerCheckerRead() })
+      .pipe(map(madeOnDateToMillis));
   }
 }

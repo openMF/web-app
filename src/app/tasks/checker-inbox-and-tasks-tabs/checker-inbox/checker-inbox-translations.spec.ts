@@ -73,6 +73,8 @@ describe('Checker inbox review translations', () => {
       'personRequested',
       'personRequestedValue',
       'personFilterIncomplete',
+      'emptyHint',
+      'noMatchHint',
       'personFilterCount'
     ];
     for (const key of requiredKeys) expect(english[key]).toEqual(expect.stringMatching(/\S/));

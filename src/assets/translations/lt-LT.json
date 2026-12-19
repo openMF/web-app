@@ -81,6 +81,8 @@
     "error": {
       "failedIds": "Nepavykusių įrašų ID:",
       "load": "Nepavyko įkelti tikrintuvo gautųjų. Bandykite paiešką dar kartą.",
+      "forbidden": "Fineract šiam naudotojui neleido pasiekti tikrintuvo gautųjų. Paprašykite administratoriaus patikrinti jūsų tikrintojo leidimus.",
+      "invalid": "Nepavyko perskaityti tikrintuvo gautųjų atsakymo. Atnaujinkite gautuosius ir, jei problema išlieka, susisiekite su administratoriumi.",
       "permission": "Neturite leidimo atlikti veiksmus su šio sąrašo tikrinimo elementais."
     },
     "review": {
@@ -96,6 +98,8 @@
       "more": "Daugiau veiksmų",
       "unknown": "Nežinomas užklausų rezultatas: {{ids}}. Prieš spręsdami dar kartą atnaujinkite ir peržiūrėkite auditą.",
       "requests": "Laukiančios užklausos",
+      "emptyHint": "Kitų naudotojų antram patvirtinimui pateikti pakeitimai rodomi čia, kol laukia sprendimo. Norėdami patikrinti dar kartą, naudokite Atnaujinti.",
+      "noMatchHint": "Dabartinius filtrus atitinkančių laukiančių užklausų nėra. Nustatykite filtrus iš naujo, kad matytumėte visas laukiančias užklausas.",
       "resource": "Išteklius",
       "unavailable": "Nepasiekiama",
       "reviewRequest": "Peržiūrėti užklausą {{id}}",

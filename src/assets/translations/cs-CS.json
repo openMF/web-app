@@ -81,6 +81,8 @@
     "error": {
       "failedIds": "ID neúspěšných záznamů:",
       "load": "Kontrolu doručené pošty se nepodařilo načíst. Zkuste vyhledávání znovu.",
+      "forbidden": "Fineract tomuto uživateli odepřel přístup ke schránce kontroly. Požádejte správce o kontrolu vašich oprávnění kontrolora.",
+      "invalid": "Odpověď schránky kontroly nelze přečíst. Obnovte schránku a pokud problém přetrvává, kontaktujte správce.",
       "permission": "Nemáte oprávnění provádět akce s položkami kontroly v tomto seznamu."
     },
     "review": {
@@ -96,6 +98,8 @@
       "more": "Další akce",
       "unknown": "Neznámý výsledek žádostí: {{ids}}. Před dalším rozhodnutím obnovte seznam a zkontrolujte audit.",
       "requests": "Čekající žádosti",
+      "emptyHint": "Změny, které ostatní uživatelé odešlou k druhému schválení, se zde zobrazí, dokud čekají na rozhodnutí. Znovu zkontrolujete pomocí Obnovit.",
+      "noMatchHint": "Aktuálním filtrům neodpovídá žádná čekající žádost. Resetujte filtry a zobrazí se všechny čekající žádosti.",
       "resource": "Zdroj",
       "unavailable": "Nedostupné",
       "reviewRequest": "Zkontrolovat žádost {{id}}",

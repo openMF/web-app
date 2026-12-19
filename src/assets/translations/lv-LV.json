@@ -81,6 +81,8 @@
     "error": {
       "failedIds": "Neizdevušos ierakstu ID:",
       "load": "Neizdevās ielādēt pārbaudītāja iesūtni. Mēģiniet meklēt vēlreiz.",
+      "forbidden": "Fineract šim lietotājam liedza piekļuvi pārbaudītāja iesūtnei. Lūdziet administratoram pārbaudīt jūsu pārbaudītāja atļaujas.",
+      "invalid": "Pārbaudītāja iesūtnes atbildi neizdevās nolasīt. Atsvaidziniet iesūtni un, ja problēma saglabājas, sazinieties ar administratoru.",
       "permission": "Jums nav atļaujas veikt darbības ar šī saraksta pārbaudes elementiem."
     },
     "review": {
@@ -96,6 +98,8 @@
       "more": "Citas darbības",
       "unknown": "Nezināms pieprasījumu rezultāts: {{ids}}. Pirms atkārtota lēmuma atsvaidziniet un pārbaudiet auditu.",
       "requests": "Gaidošie pieprasījumi",
+      "emptyHint": "Izmaiņas, ko citi lietotāji iesniedz otrajai apstiprināšanai, šeit tiek rādītas, kamēr tās gaida lēmumu. Lai pārbaudītu vēlreiz, izmantojiet Atsvaidzināt.",
+      "noMatchHint": "Pašreizējiem filtriem neatbilst neviens gaidošs pieprasījums. Atiestatiet filtrus, lai redzētu visus gaidošos pieprasījumus.",
       "resource": "Resurss",
       "unavailable": "Nav pieejams",
       "reviewRequest": "Pārskatīt pieprasījumu {{id}}",
