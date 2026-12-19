@@ -375,7 +375,8 @@ Available languages:
 
 | Variable                          | Description                                                                                       | Default Value |
 | --------------------------------- | ------------------------------------------------------------------------------------------------- | ------------- |
-| MIFOS_SESSION_IDLE_TIMEOUT        | Session timeout in milliseconds                                                                   | 300000        |
+| MIFOS_SESSION_IDLE_TIMEOUT        | Session timeout in milliseconds. 0 turns it off                                                   | 300000        |
+| MIFOS_SESSION_IDLE_WARNING        | Milliseconds before the session timeout at which the user is warned and can stay signed in        | 60000         |
 | MIFOS_PRELOAD_CLIENTS             | Load the client list when the Clients view opens. If false, the list loads after a search         | true          |
 | MIFOS_PRELOAD_LOANS               | Load the loan list when the Loans view opens. If false, the list loads after a search or a filter | true          |
 | MIFOS_DEFAULT_CHAR_DELIMITER      | Character delimiter for CSV exports                                                               | ,             |

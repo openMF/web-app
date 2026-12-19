@@ -63,6 +63,9 @@
   // Time in milliseconds for Session idle timeout, default 300000 seconds
   window['env']['sessionIdleTimeout'] = '0';
 
+  // Time in milliseconds before the idle timeout at which the user is warned, default 60000 (1 minute)
+  window['env']['sessionIdleWarning'] = '';
+
   // OAuth Server Enabled
   window['env']['oauthServerEnabled'] = false;
 
