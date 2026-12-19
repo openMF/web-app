@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, inject, DestroyRef } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SelectionModel } from '@angular/cdk/collections';
@@ -32,6 +32,8 @@ import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/conf
 
 /** Custom Services */
 import { TasksService } from '../../tasks.service';
+import { BatchItem, refusedCommands } from '../batch-response';
+import { AlertService } from 'app/core/alert/alert.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { TranslateService } from '@ngx-translate/core';
@@ -78,6 +80,8 @@ export class RescheduleLoanComponent {
   private translateService = inject(TranslateService);
   private tasksService = inject(TasksService);
   private destroyRef = inject(DestroyRef);
+  private alertService = inject(AlertService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Loans Data */
   loans: any;
@@ -87,6 +91,8 @@ export class RescheduleLoanComponent {
   selection: SelectionModel<any>;
   /** Batch Requests */
   batchRequests: any[];
+  /** True from sending a batch until the page is loaded again, so a request can't be sent twice. */
+  sending = false;
   /** Displayed Columns */
   displayedColumns: string[] = [
     'select',
@@ -172,9 +178,45 @@ export class RescheduleLoanComponent {
       const batchData = { requestId: reqId++, relativeUrl: url, method: 'POST', body: bodyData };
       this.batchRequests.push(batchData);
     });
-    this.tasksService.submitBatchData(this.batchRequests).subscribe((response: any) => {
-      this.reload();
+    this.sending = true;
+    this.changeDetectorRef.markForCheck();
+    // The request runs to the end even when the page is left, because Fineract may already be applying it.
+    // Its result belongs to this page: once the page is left, for another tab or at sign-out, nothing is shown.
+    let left = false;
+    this.destroyRef.onDestroy(() => (left = true));
+    this.tasksService.submitBatchData(this.batchRequests).subscribe({
+      next: (response: BatchItem[]) => {
+        if (!left) {
+          try {
+            this.showRefusedRequests(listSelectedAccounts, response);
+          } finally {
+            this.reload();
+          }
+        }
+      },
+      error: () => {
+        // The error interceptor shows the error. The requests stay listed, so they can be checked and sent again.
+        if (!left) {
+          this.sending = false;
+          this.changeDetectorRef.markForCheck();
+        }
+      }
     });
+  }
+
+  /** Names the reschedule requests that Fineract refused, with the reason. */
+  private showRefusedRequests(requests: { id: number }[], response: BatchItem[]) {
+    const refused = refusedCommands(response).map(({ index, reason }) => {
+      const text = reason ?? this.translateService.instant('errors.error.server.internal.message');
+      // An answer that matches none of the sent requests is shown without a number, so it can't point to the wrong one.
+      return requests[index] ? `#${requests[index].id}: ${text}` : text;
+    });
+    if (refused.length > 0) {
+      this.alertService.alert({
+        type: this.translateService.instant('labels.heading.Reschedule Loan'),
+        message: refused.join(' ')
+      });
+    }
   }
 
   applyFilter(filterValue: string = '') {

@@ -10,8 +10,10 @@ import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
+import { TranslateService } from '@ngx-translate/core';
 import { of, Subject } from 'rxjs';
 
+import { AlertService } from 'app/core/alert/alert.service';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { ConfigurationWizardService } from '../../configuration-wizard/configuration-wizard.service';
@@ -44,7 +46,9 @@ describe('CreateJournalEntryComponent unsaved changes', () => {
         { provide: MatDialog, useValue: {} },
         { provide: ConfigurationWizardService, useValue: {} },
         { provide: PopoverService, useValue: {} },
-        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } }
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } },
+        { provide: AlertService, useValue: { alert: jest.fn() } },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } }
       ]
     });
     component = TestBed.runInInjectionContext(() => new CreateJournalEntryComponent());
@@ -150,5 +154,34 @@ describe('CreateJournalEntryComponent unsaved changes', () => {
     component.journalEntryForm.get('comments').setValue('Opening balance, corrected');
     expect(component.isSubmitting).toBe(true);
     expect(component.hasUnsavedChanges()).toBe(true);
+  });
+
+  it('goes back to the journal entries and says the entry waits for approval when maker-checker holds it', async () => {
+    const services = component as any;
+    const router = TestBed.inject(Router);
+    let settle: (navigated: boolean) => void = () => undefined;
+    (router.navigate as jest.Mock).mockReturnValue(new Promise<boolean>((resolve) => (settle = resolve)));
+    services.accountingService = {
+      createJournalEntry: jest.fn(() => of({ commandId: 12, rollbackTransaction: true }))
+    };
+    services.router = router;
+    services.settingsService = { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' };
+    services.cdr = { markForCheck: jest.fn() };
+    services.submitIdempotencyKey = 'journal-entry-key';
+    Object.defineProperty(component.journalEntryForm, 'invalid', { get: () => false });
+
+    component.submit();
+
+    expect(router.navigate).toHaveBeenCalledTimes(1);
+    expect(router.navigate).toHaveBeenCalledWith(['../'], { relativeTo: TestBed.inject(ActivatedRoute) });
+    expect(TestBed.inject(AlertService).alert).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'Pending Approval' })
+    );
+    // Locked while the redirect runs, so a second click cannot send another POST.
+    expect(component.isSubmitting).toBe(true);
+
+    settle(false);
+    await Promise.resolve();
+    expect(component.isSubmitting).toBe(false);
   });
 });

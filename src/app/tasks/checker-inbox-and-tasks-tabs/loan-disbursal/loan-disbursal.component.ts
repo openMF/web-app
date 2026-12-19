@@ -43,6 +43,7 @@ import { finalize } from 'rxjs/operators';
 
 /** Custom Services */
 import { TasksService } from '../../tasks.service';
+import { BatchItem, refusedCommands } from '../batch-response';
 import { AlertService } from 'app/core/alert/alert.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
@@ -51,19 +52,6 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
-
-/** One answer in the response of the batch API. */
-interface BatchItem {
-  requestId: number;
-  statusCode: number;
-  body?: string;
-}
-
-/** The parts of a Fineract error that can be shown to the user. */
-interface FineractError {
-  defaultUserMessage?: string;
-  errors?: { defaultUserMessage?: string }[];
-}
 
 @Component({
   selector: 'mifosx-loan-disbursal',
@@ -204,18 +192,12 @@ export class LoanDisbursalComponent implements AfterViewInit {
       .subscribe((response: BatchItem[]) => this.showRefusedLoans(listSelectedAccounts, response));
   }
 
-  /** The batch itself answers 200, so a loan that Fineract refused is only visible in its own item. */
+  /** Names the loans that Fineract refused, with the reason. */
   private showRefusedLoans(accounts: { accountNo: string }[], response: BatchItem[]) {
-    const refused = response
-      .filter((item) => Number(item.statusCode) >= 400)
-      .map((item) => {
-        const error: FineractError = JSON.parse(item.body || '{}');
-        const message =
-          error.errors?.[0]?.defaultUserMessage ??
-          error.defaultUserMessage ??
-          this.translateService.instant('errors.error.server.internal.message');
-        return `${accounts[item.requestId - 1].accountNo}: ${message}`;
-      });
+    const refused = refusedCommands(response).map(
+      ({ index, reason }) =>
+        `${accounts[index].accountNo}: ${reason ?? this.translateService.instant('errors.error.server.internal.message')}`
+    );
     if (refused.length > 0) {
       this.alertService.alert({
         type: this.translateService.instant('labels.heading.Loan Disbursal'),

@@ -8,10 +8,11 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNativeDateAdapter } from '@angular/material/core';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, Subject } from 'rxjs';
 
+import { AlertService } from 'app/core/alert/alert.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
@@ -60,7 +61,8 @@ describe('MigrateOpeningBalancesComponent', () => {
         },
         { provide: Dates, useValue: { formatDate: () => '01 January 2026' } },
         { provide: ConfigurationWizardService, useValue: {} },
-        { provide: PopoverService, useValue: {} }
+        { provide: PopoverService, useValue: {} },
+        { provide: AlertService, useValue: { alert: jest.fn() } }
       ]
     }).compileComponents();
     fixture = TestBed.createComponent(MigrateOpeningBalancesComponent);
@@ -170,5 +172,26 @@ describe('MigrateOpeningBalancesComponent', () => {
 
     expect(accountingService.retrieveOpeningBalances).not.toHaveBeenCalled();
     expect(fixture.nativeElement.querySelector('mat-error')).not.toBeNull();
+  });
+
+  it('goes to the journal entries and says the balances wait for approval when maker-checker holds them', () => {
+    const posted = new Subject<any>();
+    accountingService.defineOpeningBalances.mockReturnValue(posted);
+    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    component.openingBalancesForm.patchValue({ officeId: 3 });
+    clickRetrieve();
+    fineractAnswers();
+    component.openingBalancesForm.patchValue({ currencyCode: 'USD', transactionDate: postingDate });
+    component.glAccountEntries.at(0).patchValue({ debit: 1000 });
+    component.glAccountEntries.at(1).patchValue({ credit: 1000 });
+
+    component.submit();
+    posted.next({ commandId: 12, rollbackTransaction: true });
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith(['/accounting/journal-entries'], undefined);
+    expect(TestBed.inject(AlertService).alert).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'Pending Approval' })
+    );
   });
 });

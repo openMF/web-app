@@ -55,6 +55,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   selector: 'mifosx-holidays',
   templateUrl: './holidays.component.html',
   styleUrls: ['./holidays.component.scss'],
+  providers: [DateFormatPipe],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     FaIconComponent,
@@ -82,6 +83,7 @@ export class HolidaysComponent implements OnInit, AfterViewInit {
   private configurationWizardService = inject(ConfigurationWizardService);
   private popoverService = inject(PopoverService);
   private destroyRef = inject(DestroyRef);
+  private dateFormatPipe = inject(DateFormatPipe);
 
   /** Office selector. */
   officeSelector = new FormControl();
@@ -167,8 +169,64 @@ export class HolidaysComponent implements OnInit, AfterViewInit {
    */
   setHolidays() {
     this.dataSource = new MatTableDataSource(this.holidaysData);
+    this.dataSource.sortingDataAccessor = (holiday: any, property: string) => {
+      switch (property) {
+        case 'name':
+          return (holiday.name ?? '').toLowerCase();
+        case 'fromDate':
+          return this.toSortableDate(holiday.fromDate);
+        case 'toDate':
+          return this.toSortableDate(holiday.toDate);
+        case 'repaymentsRescheduledTo':
+          return holiday.reschedulingType === 1
+            ? Number.MAX_SAFE_INTEGER
+            : this.toSortableDate(holiday.repaymentsRescheduledTo);
+        case 'status':
+          return (holiday.status?.value ?? '').toLowerCase();
+        default:
+          return holiday[property];
+      }
+    };
+    this.dataSource.filterPredicate = (holiday: any, filter: string) => {
+      const normalized = filter.trim().toLowerCase();
+      const rescheduledText =
+        holiday.reschedulingType === 1 ? 'next repayment date' : this.formatFilterDate(holiday.repaymentsRescheduledTo);
+      return (
+        (holiday.name ?? '').toLowerCase().includes(normalized) ||
+        this.formatFilterDate(holiday.fromDate).includes(normalized) ||
+        this.formatFilterDate(holiday.toDate).includes(normalized) ||
+        rescheduledText.includes(normalized) ||
+        (holiday.status?.value ?? '').toLowerCase().includes(normalized)
+      );
+    };
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
+  }
+
+  private toSortableDate(value: unknown): number {
+    if (Array.isArray(value)) {
+      const [
+        year = 0,
+        month = 0,
+        day = 0
+      ] = value;
+      return year * 10000 + month * 100 + day;
+    }
+    return value ? new Date(value as string | Date).getTime() || 0 : 0;
+  }
+
+  private formatFilterDate(value: unknown): string {
+    const formatted = String(this.dateFormatPipe.transform(value) ?? '').toLowerCase();
+    if (Array.isArray(value)) {
+      const [
+        year = 0,
+        month = 0,
+        day = 0
+      ] = value;
+      const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+      return `${iso} ${formatted}`.trim();
+    }
+    return `${String(value ?? '').toLowerCase()} ${formatted}`.trim();
   }
 
   /**

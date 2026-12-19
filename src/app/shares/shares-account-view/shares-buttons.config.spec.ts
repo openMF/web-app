@@ -16,6 +16,23 @@ describe('SharesButtonsConfiguration', () => {
     expect(redeem.taskPermissionName).toBe('REDEEMSHARES_SHAREACCOUNT');
   });
 
+  it('checks the additional shares permissions Fineract defines for an active account', () => {
+    const config = new SharesButtonsConfiguration('Active');
+    const permissionOf = (name: string) =>
+      config.singleButtons.find((button) => button.name === name).taskPermissionName;
+
+    expect(permissionOf('Apply Additional Shares')).toBe('APPLYADDITIONALSHARES_SHAREACCOUNT');
+    expect(permissionOf('Approve Additional Shares')).toBe('APPROVEADDITIONALSHARES_SHAREACCOUNT');
+    expect(permissionOf('Reject Additional Shares')).toBe('REJECTADDITIONALSHARES_SHAREACCOUNT');
+  });
+
+  it('checks the undo approval permission for Undo Approval, as Fineract does', () => {
+    const config = new SharesButtonsConfiguration('Approved');
+    const undo = config.singleButtons.find((button) => button.name === 'Undo Approval');
+
+    expect(undo.taskPermissionName).toBe('UNDOAPPROVAL_SHAREACCOUNT');
+  });
+
   it('lists the permission of every option, so the More menu can be checked against them', () => {
     const config = new SharesButtonsConfiguration('Active');
 

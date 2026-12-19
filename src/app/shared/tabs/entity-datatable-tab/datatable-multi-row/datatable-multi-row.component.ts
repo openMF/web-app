@@ -563,6 +563,9 @@ export class DatatableMultiRowComponent implements OnInit, AfterViewInit, OnDest
     if (translationKey) {
       return this.translateService.instant(translationKey);
     }
+    if (this.datatables.sharesCode(attr, this.dataObject.columnHeaders)) {
+      return this.datatables.getDisplayLabel(attr, this.dataObject.columnHeaders);
+    }
     const label = this.datatables.getName(attr);
     return this.translateDatatableLabel(label, this.datatables.toDisplayLabel(label));
   }
