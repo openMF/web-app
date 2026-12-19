@@ -175,7 +175,7 @@ export class LoanRescheduleComponent extends LoanAccountActionsBaseComponent imp
   /** Submit the reschedule after penalties are waived */
   private submitReschedule(data: any) {
     this.loanService.submitRescheduleData(data).subscribe((response: any) => {
-      this.gotoLoanDefaultView();
+      this.gotoLoanDefaultView(response);
     });
   }
 

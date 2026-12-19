@@ -82,7 +82,7 @@ export class CloseAsRescheduledComponent extends LoanAccountActionsBaseComponent
       locale
     };
     this.loanService.submitLoanActionButton(this.loanId, data, 'close-rescheduled').subscribe((response: any) => {
-      this.gotoLoanDefaultView();
+      this.gotoLoanDefaultView(response);
     });
   }
 }

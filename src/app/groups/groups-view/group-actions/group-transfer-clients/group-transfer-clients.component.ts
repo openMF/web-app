@@ -18,6 +18,7 @@ import { MatOption, MatAutocompleteTrigger, MatAutocomplete } from '@angular/mat
 import { MatCheckbox } from '@angular/material/checkbox';
 import { DateFormatPipe } from '../../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Group Transfer Clients component.
@@ -42,6 +43,7 @@ export class GroupTransferClientsComponent implements OnInit, AfterViewInit {
   private groupsService = inject(GroupsService);
   private settingsService = inject(SettingsService);
   private changeDetectorRef = inject(ChangeDetectorRef);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Transfer Clients form. */
   transferClientsForm: UntypedFormGroup;
@@ -128,7 +130,8 @@ export class GroupTransferClientsComponent implements OnInit, AfterViewInit {
       destinationGroupId: this.transferClientsForm.get('destinationGroupId').value.id,
       locale
     };
-    this.groupsService.executeGroupCommand(this.groupData.id, 'transferClients', data).subscribe(() => {
+    this.groupsService.executeGroupCommand(this.groupData.id, 'transferClients', data).subscribe((response: any) => {
+      this.pendingApproval.handle(response);
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }

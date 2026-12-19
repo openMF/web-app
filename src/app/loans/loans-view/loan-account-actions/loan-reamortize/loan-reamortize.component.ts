@@ -127,7 +127,7 @@ export class LoanReamortizeComponent extends LoanAccountActionsBaseComponent imp
   submit(): void {
     const data = this.prepareReAmortizeData();
     this.loanService.submitLoanActionButton(this.loanId, data, 'reAmortize').subscribe((response: any) => {
-      this.gotoLoanView('transactions');
+      this.gotoLoanView('transactions', response);
     });
   }
 
