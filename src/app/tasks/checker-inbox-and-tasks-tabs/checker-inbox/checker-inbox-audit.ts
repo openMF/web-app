@@ -42,18 +42,32 @@ export function isOwnRequest(row: MakerCheckerRecord, credentials: Credentials |
   );
 }
 
-export function canReviewRequest(row: MakerCheckerRecord, credentials: Credentials | null): boolean {
+/**
+ * Whether the user may approve or reject the request. Like Fineract, a user may check their own
+ * request only when enable-same-maker-checker is on or they are a checker super user.
+ */
+export function canReviewRequest(
+  row: MakerCheckerRecord,
+  credentials: Credentials | null,
+  sameMakerCheckerEnabled = false
+): boolean {
   if (
     !Number.isSafeInteger(row?.id) ||
     row.id <= 0 ||
     typeof row?.maker !== 'string' ||
     !row.maker.trim() ||
     typeof credentials?.username !== 'string' ||
-    !credentials.username ||
-    isOwnRequest(row, credentials)
+    !credentials.username
   )
     return false;
   const permissions = credentials.permissions || [];
+  const checkerSuperUser =
+    Array.isArray(permissions) &&
+    permissions.some((permission) => [
+        'ALL_FUNCTIONS',
+        'CHECKER_SUPER_USER'
+      ].includes(permission));
+  if (isOwnRequest(row, credentials) && !sameMakerCheckerEnabled && !checkerSuperUser) return false;
   return (
     typeof row.actionName === 'string' &&
     !!row.actionName &&

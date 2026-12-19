@@ -18,6 +18,16 @@ const test = base.extend<{ checkerPermissions: string[]; checkerLanguage: string
     { option: true }
   ]
 });
+/** Checks every synthetic action without ALL_FUNCTIONS or CHECKER_SUPER_USER, so, as in Fineract, their own request stays locked. */
+const plainChecker = [
+  'ALL_FUNCTIONS_READ',
+  'UPDATE_CLIENT_CHECKER',
+  'CREATE_CLIENT_CHECKER',
+  'DISBURSE_LOAN_CHECKER',
+  'DELETE_CLIENT_CHECKER',
+  'UPDATE_LOAN_CHECKER',
+  'ACTIVATE_CLIENT_CHECKER'
+];
 let rows: any[];
 /** Synthetic `legalForm` of each client, as `GET /clients/{id}?fields=id,legalForm` returns it. */
 const legalForms: Record<number, { id: number; code: string; value: string } | null> = {
@@ -181,7 +191,13 @@ test.beforeEach(async ({ page, checkerPermissions, checkerLanguage }) => {
       return route.fulfill({ json: filtered });
     }
     if (/\/audits\/\d+$/.test(path)) {
-      if (!checkerPermissions.includes('ALL_FUNCTIONS')) return route.fulfill({ status: 403, json: { errors: [] } });
+      if (
+        !checkerPermissions.some((permission) => [
+            'ALL_FUNCTIONS',
+            'ALL_FUNCTIONS_READ'
+          ].includes(permission))
+      )
+        return route.fulfill({ status: 403, json: { errors: [] } });
       const row = rows.find((r) => r.id === Number(path.split('/').pop()));
       return route.fulfill({
         json: {
@@ -270,7 +286,8 @@ if (process.env.CHECKER_BASELINE) {
       await expect(page.locator('.request-json')).toHaveCount(0);
       await page.getByRole('checkbox', { name: 'Select request 2187', exact: true }).check();
       await expect(page.locator('.selection-toolbar')).toContainText('1 selected');
-      await expect(page.getByRole('checkbox', { name: 'Select request 2183', exact: true })).toHaveCount(0);
+      // ALL_FUNCTIONS makes the reviewer a checker super user, who may check their own request as in Fineract.
+      await expect(page.getByRole('checkbox', { name: 'Select request 2183', exact: true })).toHaveCount(1);
       expect(writes).toHaveLength(0);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const rgb = await page
@@ -419,35 +436,49 @@ if (!process.env.CHECKER_BASELINE) {
     expect(writes.at(-1)).toEqual({ id: 2186, command: 'delete' });
   });
 
-  test('select all excludes own requests and reports mixed results without retry', async ({ page }) => {
-    partial = true;
-    await open(page);
-    await page.getByRole('checkbox', { name: 'Select all eligible requests', exact: true }).check();
-    await expect(page.locator('.selection-toolbar')).toContainText('6 selected');
-    await page.locator('.selection-toolbar').getByRole('button', { name: 'Approve', exact: true }).click();
-    expect(writes).toHaveLength(0);
-    await page.getByRole('button', { name: 'Confirm', exact: true }).click();
-    await expect(page.locator('mifosx-checker-inbox')).toContainText('4 succeeded, 1 failed');
-    await expect(page.locator('mifosx-checker-inbox')).toContainText('Outcome unknown for request IDs: 2185');
-    await expect(page.locator('mifosx-checker-inbox tbody tr')).toHaveCount(3);
-    expect(writes).toHaveLength(6);
-    expect(new Set(writes.map((write) => write.id)).size).toBe(6);
-    expect(writes.some((write) => write.id === 2183)).toBe(false);
-  });
+  test.describe('checker without super user rights', () => {
+    test.use({ checkerPermissions: plainChecker });
+    test('select all excludes own requests and reports mixed results without retry', async ({ page }) => {
+      partial = true;
+      await open(page);
+      await page.getByRole('checkbox', { name: 'Select all eligible requests', exact: true }).check();
+      await expect(page.locator('.selection-toolbar')).toContainText('6 selected');
+      await page.locator('.selection-toolbar').getByRole('button', { name: 'Approve', exact: true }).click();
+      expect(writes).toHaveLength(0);
+      await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+      await expect(page.locator('mifosx-checker-inbox')).toContainText('4 succeeded, 1 failed');
+      await expect(page.locator('mifosx-checker-inbox')).toContainText('Outcome unknown for request IDs: 2185');
+      await expect(page.locator('mifosx-checker-inbox tbody tr')).toHaveCount(3);
+      expect(writes).toHaveLength(6);
+      expect(new Set(writes.map((write) => write.id)).size).toBe(6);
+      expect(writes.some((write) => write.id === 2183)).toBe(false);
+    });
 
-  test('locks own individual decisions, redacts nested JSON and supports keyboard review', async ({ page }) => {
-    await open(page);
-    const button = page.getByRole('button', { name: 'Review request 2183', exact: true });
-    await button.focus();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('.detail-panel')).toBeFocused();
-    await expect(page.locator('.detail-panel')).toContainText('cannot approve or reject your own request');
-    await expect(page.locator('.detail-panel').getByRole('button', { name: 'Approve', exact: true })).toBeDisabled();
-    await expect(page.locator('.detail-panel').getByRole('button', { name: 'Reject', exact: true })).toBeDisabled();
-    await page.getByRole('button', { name: 'View request JSON', exact: true }).click();
-    await expect(page.locator('.request-json')).toContainText('[REDACTED]');
-    await expect(page.locator('mifosx-checker-inbox')).not.toContainText('never-display');
-    expect(writes).toHaveLength(0);
+    test('locks own individual decisions, redacts nested JSON and supports keyboard review', async ({ page }) => {
+      await open(page);
+      const button = page.getByRole('button', { name: 'Review request 2183', exact: true });
+      await button.focus();
+      await page.keyboard.press('Enter');
+      await expect(page.locator('.detail-panel')).toBeFocused();
+      await expect(page.locator('.detail-panel')).toContainText('cannot approve or reject your own request');
+      await expect(page.locator('.detail-panel').getByRole('button', { name: 'Approve', exact: true })).toBeDisabled();
+      await expect(page.locator('.detail-panel').getByRole('button', { name: 'Reject', exact: true })).toBeDisabled();
+      await page.getByRole('button', { name: 'View request JSON', exact: true }).click();
+      await expect(page.locator('.request-json')).toContainText('[REDACTED]');
+      await expect(page.locator('mifosx-checker-inbox')).not.toContainText('never-display');
+      expect(writes).toHaveLength(0);
+    });
+
+    test('legacy request links open the same safe inline review workflow', async ({ page }) => {
+      await page.goto('/#/checker-inbox-and-tasks/checker-inbox/2183/view');
+      await expect(page.locator('.detail-panel')).toContainText('Synthetic Own Request');
+      await expect(page.locator('.detail-panel').getByRole('button', { name: 'Approve', exact: true })).toBeDisabled();
+      expect(writes).toHaveLength(0);
+      await page.getByRole('button', { name: 'Close details', exact: true }).click();
+      await expect(
+        page.getByRole('combobox', { name: 'Search customer, account or resource ID', exact: true })
+      ).toBeFocused();
+    });
   });
 
   test('handles malformed detail and list errors without enabling stale actions', async ({ page }) => {
@@ -503,17 +534,6 @@ if (!process.env.CHECKER_BASELINE) {
     await expect(page.locator('.request-json')).toHaveCount(0);
     await page.getByRole('button', { name: 'Close details', exact: true }).click();
     await expect(current).toBeFocused();
-  });
-
-  test('legacy request links open the same safe inline review workflow', async ({ page }) => {
-    await page.goto('/#/checker-inbox-and-tasks/checker-inbox/2183/view');
-    await expect(page.locator('.detail-panel')).toContainText('Synthetic Own Request');
-    await expect(page.locator('.detail-panel').getByRole('button', { name: 'Approve', exact: true })).toBeDisabled();
-    expect(writes).toHaveLength(0);
-    await page.getByRole('button', { name: 'Close details', exact: true }).click();
-    await expect(
-      page.getByRole('combobox', { name: 'Search customer, account or resource ID', exact: true })
-    ).toBeFocused();
   });
 
   test('dark mode keeps blue decisions and readable surfaces', async ({ page }) => {
