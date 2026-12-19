@@ -51,6 +51,7 @@ import {
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { CheckerInboxCountService } from '../../checker-inbox-count.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { SystemService } from 'app/system/system.service';
 import { CheckerSearchTemplate, TasksService } from '../../tasks.service';
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 import { TranslateService, _ as extract } from '@ngx-translate/core';
@@ -124,6 +125,9 @@ export class CheckerInboxComponent implements OnInit {
     return this.settings.datetimeFormat || 'dd MMM yyyy HH:mm';
   }
   private counts = inject(CheckerInboxCountService);
+  private systemService = inject(SystemService);
+  /** Fineract's enable-same-maker-checker setting; off until read, so own requests stay locked by default. */
+  private sameMakerCheckerEnabled = false;
   readonly checkerInboxWorkspace = true;
   searchData: MakerCheckerRecord[] = [];
   makerCheckerTemplate: CheckerSearchTemplate = {};
@@ -212,6 +216,17 @@ export class CheckerInboxComponent implements OnInit {
 
   ngOnInit() {
     this.createMakerCheckerSearchForm();
+    this.systemService
+      .getConfigurationByName('enable-same-maker-checker', true)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (config: { enabled?: boolean }) => {
+          this.sameMakerCheckerEnabled = config?.enabled === true;
+          this.changeDetectorRef.markForCheck();
+        },
+        // Users who cannot read configurations keep the default; Fineract still decides on approval.
+        error: () => {}
+      });
     this.authenticationService.isAuthenticated$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((authenticated) => {
       if (!authenticated) {
         this.invalidateSearch();
@@ -647,7 +662,7 @@ export class CheckerInboxComponent implements OnInit {
     return isOwnRequest(row, this.authenticationService.getCredentials());
   }
   canAction(row: MakerCheckerRecord): boolean {
-    return canReviewRequest(row, this.authenticationService.getCredentials());
+    return canReviewRequest(row, this.authenticationService.getCredentials(), this.sameMakerCheckerEnabled);
   }
   hasActionableRows(): boolean {
     return this.dataSource.filteredData.some((row) => this.canAction(row));
