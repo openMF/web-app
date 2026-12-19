@@ -652,27 +652,6 @@ $copilot-warning: #f59e0b;
         box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
       }
 
-      &__button {
-        background: $surface;
-        color: $text-1;
-        border-color: $divider;
-
-        &:hover:not(:disabled) {
-          background: $muted;
-        }
-
-        /* Erasing saved conversations cannot be undone, and should not look routine. */
-        &--danger {
-          color: $warn500;
-          border-color: $warn500;
-
-          &:hover:not(:disabled) {
-            background: $warn500;
-            color: $on-warn;
-          }
-        }
-      }
-
       &__facts {
         color: $text-2;
       }
@@ -838,20 +817,6 @@ $copilot-warning: #f59e0b;
 
       &__item-meta {
         color: $text-3;
-      }
-
-      &__item-delete {
-        svg {
-          fill: $text-3;
-        }
-
-        &:hover {
-          background: $danger-bg;
-
-          svg {
-            fill: $danger-text;
-          }
-        }
       }
     }
 

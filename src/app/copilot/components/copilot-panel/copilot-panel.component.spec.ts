@@ -40,9 +40,7 @@ describe('CopilotPanelComponent', () => {
     setVote: jest.Mock;
     repeat: jest.Mock;
     sendMessage: jest.Mock;
-    historyEnabled: jest.Mock;
-    setHistoryEnabled: jest.Mock;
-    clearAllHistory: jest.Mock;
+    historyKeptInFineract: jest.Mock;
   };
   let exporter: { export: jest.Mock; share: jest.Mock };
   /** Stands in for the one preference this panel keeps; the suite stubs storage out. */
@@ -72,9 +70,7 @@ describe('CopilotPanelComponent', () => {
       setVote: jest.fn(),
       repeat: jest.fn(),
       sendMessage: jest.fn(() => true),
-      historyEnabled: jest.fn(() => true),
-      setHistoryEnabled: jest.fn(),
-      clearAllHistory: jest.fn()
+      historyKeptInFineract: jest.fn(() => true)
     };
     exporter = {
       export: jest.fn(() => Promise.resolve()),
@@ -190,29 +186,6 @@ describe('CopilotPanelComponent', () => {
 
       const switches = fixture.nativeElement.querySelectorAll('.prefs__switch[role="switch"]');
       expect(switches.length).toBeGreaterThan(0);
-    });
-
-    it('reflects what the service says about on-device history', () => {
-      chat.historyEnabled.mockReturnValue(false);
-
-      build();
-
-      expect(component.historyEnabled).toBe(false);
-    });
-
-    it('turning history off tells the service, which is what erases what is stored', () => {
-      chat.setHistoryEnabled.mockImplementation(() => chat.historyEnabled.mockReturnValue(false));
-
-      component.setHistoryEnabled(false);
-
-      expect(chat.setHistoryEnabled).toHaveBeenCalledWith(false);
-      expect(component.historyEnabled).toBe(false);
-    });
-
-    it('erasing saved chats goes through the service', () => {
-      component.clearAllHistory();
-
-      expect(chat.clearAllHistory).toHaveBeenCalled();
     });
   });
 
