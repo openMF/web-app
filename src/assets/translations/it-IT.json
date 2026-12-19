@@ -765,7 +765,14 @@
       "title": "Tempo nella fase attuale",
       "unavailable": "L'anzianità della fase non è disponibile su questo server.",
       "unknownDays": "Sconosciuto",
-      "unknownNote": "L'evidenza di ingresso nella fase è mancante o non valida, quindi non è possibile determinare il tempo nella fase."
+      "unknownNote": "L'evidenza di ingresso nella fase è mancante o non valida, quindi non è possibile determinare il tempo nella fase.",
+      "inactivity": "Giorni senza attività",
+      "lastAction": "Ultima azione registrata",
+      "traffic": {
+        "YELLOW": "1–5 giorni",
+        "ORANGE": "6–10 giorni",
+        "RED": "Oltre 10 giorni"
+      }
     },
     "dashboard": {
       "description": "Richieste di credito attive nella tua gerarchia di filiali, per fase di erogazione attuale.",
@@ -793,7 +800,8 @@
         "allProducts": "Tutti i prodotti",
         "office": "Filiale",
         "product": "Prodotto di prestito",
-        "reset": "Reimposta filtri"
+        "reset": "Reimposta filtri",
+        "allProfiles": "Tutti i profili cliente"
       },
       "kpis": {
         "activeProspects": "Potenziali clienti attivi",
@@ -803,7 +811,9 @@
         "prospectNote": "I potenziali clienti sono clienti distinti; un cliente può avere più richieste.",
         "scoring": "In valutazione parametrica",
         "stalled": "Bloccati da più di {{days}} giorni",
-        "unknownAging": "{{count}} richieste con anzianità sconosciuta non sono conteggiate come nei tempi."
+        "unknownAging": "{{count}} richieste con anzianità sconosciuta non sono conteggiate come nei tempi.",
+        "scoreDistribution": "Distribuzione dei punteggi",
+        "slaCompliance": "Rispetto dello SLA"
       },
       "loading": "Caricamento della dashboard di erogazione...",
       "scoringBreakdown": {
@@ -815,7 +825,7 @@
         "customer": "Cliente",
         "days": "Giorni nella fase",
         "description": "Richieste nella fase attuale da più di {{days}} giorni di calendario, dalla più vecchia.",
-        "empty": "Nessuna richiesta bloccata per questi filtri.",
+        "empty": "Nessuna richiesta supera la soglia rossa di {{days}} giorni di calendario per questi filtri.",
         "noProspect": "Nessun record di potenziale cliente",
         "offsetLimit": "È possibile scorrere solo le prime {{max}} richieste bloccate. Restringi i filtri per vedere le altre.",
         "openApplication": "Apri lo stato di erogazione della richiesta {{id}}",
@@ -846,7 +856,11 @@
         "RPC": "RPC – Registro pubblico del commercio",
         "RUG": "RUG – Registro delle garanzie mobiliari",
         "SAT": "SAT – Autorità fiscale",
-        "SYNTAGE": "Punteggio Syntage"
+        "SYNTAGE": "Punteggio Syntage",
+        "IDENTITY": "Identità",
+        "BANK_STATEMENTS": "Estratti conto",
+        "LEGAL_DOCUMENTATION": "Documentazione legale",
+        "PAYMENT_CAPACITY": "Capacità di pagamento"
       },
       "description": "SAT, Centrale rischi e Punteggio Syntage sono obbligatori. RUG e RPC sono informativi e non bloccano l'avanzamento.",
       "missing": "Manca un'evidenza obbligatoria.",
@@ -858,11 +872,31 @@
         "IN_PROGRESS": "In corso",
         "PENDING": "In sospeso",
         "REJECTED": "Rifiutato",
-        "UNAVAILABLE": "Nessuna evidenza"
+        "UNAVAILABLE": "Nessuna evidenza",
+        "NOT_APPLICABLE": "Non applicabile",
+        "INVALID_EVIDENCE": "Evidenza non valida",
+        "POLICY_UNRESOLVED": "In attesa di una decisione sulle regole"
       },
       "title": "Valutazione parametrica",
       "unavailable": "Le evidenze dei componenti della valutazione non sono disponibili su questo server.",
-      "unknownComponent": "Componente non riconosciuto"
+      "unknownComponent": "Componente non riconosciuto",
+      "mandatoryFilters": "Controlli obbligatori",
+      "weightedComponents": "Componenti ponderati",
+      "optionalComponents": "Componenti facoltativi",
+      "resultUnavailable": "Punteggio complessivo ed esito non disponibili.",
+      "unavailablePoints": "— / {{max}}",
+      "outcomes": {
+        "PRE_APPROVED": "Preapprovata",
+        "HUMAN_REVIEW": "In revisione"
+      },
+      "finalScore": "Punteggio finale",
+      "accumulatedPoints": "Punti accumulati",
+      "projectedOutcome": "Esito previsto · {{outcome}}",
+      "notFinalized": "Punteggio finale in sospeso",
+      "filtersPending": "Controlli obbligatori in sospeso",
+      "statementMonths": "{{received}} mesi ricevuti · {{required}} richiesti",
+      "paused": "Domanda sospesa",
+      "capacityPause": "Gli impegni rappresentano almeno il 30% del reddito."
     },
     "staff": {
       "none": "Nessun funzionario del credito assegnato.",
@@ -876,14 +910,31 @@
       "entered": "Ingresso in {{stage}}",
       "note": "Costruito solo dagli orari presenti in questa bacheca. Non è una cronologia completa delle attività.",
       "title": "Orari delle fasi registrati",
-      "updated": "{{stage}} aggiornata"
+      "updated": "{{stage}} aggiornata",
+      "humanDecision": "Decisione umana",
+      "bureauAuthorization": "Autorizzazione alla verifica creditizia",
+      "amlDecision": "Decisione AML/CFT",
+      "onboardingApproval": "Approvazione della registrazione",
+      "committeeDecision": "Decisione del comitato",
+      "auditTitle": "Cronologia di audit della concessione"
     },
     "tracker": {
       "label": "Flusso di erogazione",
       "viewing": "Fase selezionata"
     },
     "unavailable": "Non disponibile",
-    "unknownStage": "Fase non riconosciuta"
+    "unknownStage": "Fase non riconosciuta",
+    "readOnly": "Sola lettura",
+    "customerProfile": "Profilo cliente",
+    "crmSync": "Sincronizzazione con il CRM",
+    "profiles": {
+      "SOLE_PROPRIETORSHIP": "Imprenditore individuale"
+    },
+    "sync": {
+      "available": "Sincronizzato",
+      "missing": "Nessuna corrispondenza nel CRM",
+      "stale": "Dati CRM obsoleti"
+    }
   },
   "acquisition": {
     "title": "Stato di acquisizione",

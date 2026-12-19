@@ -765,7 +765,14 @@
       "title": "Doba v aktuální fázi",
       "unavailable": "Doba ve fázi není na tomto serveru k dispozici.",
       "unknownDays": "Neznámé",
-      "unknownNote": "Doklad o vstupu do fáze chybí nebo je neplatný, proto nelze určit dobu ve fázi."
+      "unknownNote": "Doklad o vstupu do fáze chybí nebo je neplatný, proto nelze určit dobu ve fázi.",
+      "inactivity": "Dny bez aktivity",
+      "lastAction": "Poslední zaznamenaná aktivita",
+      "traffic": {
+        "YELLOW": "1–5 dnů",
+        "ORANGE": "6–10 dnů",
+        "RED": "Více než 10 dnů"
+      }
     },
     "dashboard": {
       "description": "Aktivní žádosti o úvěr ve vaší hierarchii poboček podle aktuální fáze poskytnutí.",
@@ -793,7 +800,8 @@
         "allProducts": "Všechny produkty",
         "office": "Pobočka",
         "product": "Úvěrový produkt",
-        "reset": "Obnovit filtry"
+        "reset": "Obnovit filtry",
+        "allProfiles": "Všechny profily zákazníků"
       },
       "kpis": {
         "activeProspects": "Aktivní zájemci",
@@ -803,7 +811,9 @@
         "prospectNote": "Zájemci jsou jedineční klienti; jeden klient může mít více žádostí.",
         "scoring": "V parametrickém hodnocení",
         "stalled": "Uvízlé déle než {{days}} dní",
-        "unknownAging": "{{count}} žádostí s neznámou dobou se nepočítá jako včasné."
+        "unknownAging": "{{count}} žádostí s neznámou dobou se nepočítá jako včasné.",
+        "scoreDistribution": "Rozložení skóre",
+        "slaCompliance": "Dodržení SLA"
       },
       "loading": "Načítání přehledu poskytování úvěrů...",
       "scoringBreakdown": {
@@ -815,7 +825,7 @@
         "customer": "Zákazník",
         "days": "Dní ve fázi",
         "description": "Žádosti, které jsou v aktuální fázi déle než {{days}} kalendářních dní, od nejdelší.",
-        "empty": "Pro tyto filtry nejsou žádné uvízlé žádosti.",
+        "empty": "Pro tyto filtry žádná žádost nepřekročila červený limit {{days}} kalendářních dní.",
         "noProspect": "Bez záznamu zájemce",
         "offsetLimit": "Stránkovat lze pouze prvních {{max}} uvízlých žádostí. Pro zobrazení ostatních zužte filtry.",
         "openApplication": "Otevřít stav poskytnutí žádosti {{id}}",
@@ -846,7 +856,11 @@
         "RPC": "RPC – Veřejný obchodní rejstřík",
         "RUG": "RUG – Rejstřík zajištění movitým majetkem",
         "SAT": "SAT – Daňová správa",
-        "SYNTAGE": "Skóre Syntage"
+        "SYNTAGE": "Skóre Syntage",
+        "IDENTITY": "Totožnost",
+        "BANK_STATEMENTS": "Bankovní výpisy",
+        "LEGAL_DOCUMENTATION": "Právní dokumentace",
+        "PAYMENT_CAPACITY": "Platební schopnost"
       },
       "description": "SAT, Úvěrový registr a Skóre Syntage jsou povinné. RUG a RPC jsou informativní a postup neblokují.",
       "missing": "Chybí povinný doklad.",
@@ -858,11 +872,31 @@
         "IN_PROGRESS": "Probíhá",
         "PENDING": "Čeká",
         "REJECTED": "Zamítnuto",
-        "UNAVAILABLE": "Bez dokladu"
+        "UNAVAILABLE": "Bez dokladu",
+        "NOT_APPLICABLE": "Nevztahuje se",
+        "INVALID_EVIDENCE": "Neplatný podklad",
+        "POLICY_UNRESOLVED": "Čeká na vyjasnění pravidel"
       },
       "title": "Parametrické hodnocení",
       "unavailable": "Doklady ke složkám hodnocení nejsou na tomto serveru k dispozici.",
-      "unknownComponent": "Nerozpoznaná složka"
+      "unknownComponent": "Nerozpoznaná složka",
+      "mandatoryFilters": "Povinné filtry",
+      "weightedComponents": "Vážené složky",
+      "optionalComponents": "Volitelné složky",
+      "resultUnavailable": "Celkové skóre a výsledek nejsou k dispozici.",
+      "unavailablePoints": "— / {{max}}",
+      "outcomes": {
+        "PRE_APPROVED": "Předschváleno",
+        "HUMAN_REVIEW": "Posuzuje se"
+      },
+      "finalScore": "Konečné skóre",
+      "accumulatedPoints": "Získané body",
+      "projectedOutcome": "Předpokládaný výsledek · {{outcome}}",
+      "notFinalized": "Čeká na konečné skóre",
+      "filtersPending": "Čeká na povinné kontroly",
+      "statementMonths": "Obdrženo {{received}} měsíců · požadováno {{required}}",
+      "paused": "Žádost pozastavena",
+      "capacityPause": "Závazky tvoří nejméně 30 % příjmu."
     },
     "staff": {
       "none": "Není přiřazen žádný úvěrový referent.",
@@ -876,14 +910,31 @@
       "entered": "Vstup do fáze {{stage}}",
       "note": "Sestaveno pouze z časových údajů tohoto přehledu. Nejde o úplnou historii aktivit.",
       "title": "Zaznamenané časy fází",
-      "updated": "{{stage}} aktualizováno"
+      "updated": "{{stage}} aktualizováno",
+      "humanDecision": "Rozhodnutí člověka",
+      "bureauAuthorization": "Povolení dotazu do úvěrového registru",
+      "amlDecision": "Rozhodnutí AML/CFT",
+      "onboardingApproval": "Schválení registrace",
+      "committeeDecision": "Rozhodnutí výboru",
+      "auditTitle": "Časová osa auditu úvěrové žádosti"
     },
     "tracker": {
       "label": "Postup poskytnutí úvěru",
       "viewing": "Vybraná fáze"
     },
     "unavailable": "Není k dispozici",
-    "unknownStage": "Nerozpoznaná fáze"
+    "unknownStage": "Nerozpoznaná fáze",
+    "readOnly": "Pouze pro čtení",
+    "customerProfile": "Profil zákazníka",
+    "crmSync": "Synchronizace s CRM",
+    "profiles": {
+      "SOLE_PROPRIETORSHIP": "Osoba samostatně výdělečně činná"
+    },
+    "sync": {
+      "available": "Synchronizováno",
+      "missing": "Bez shody v CRM",
+      "stale": "Data CRM jsou zastaralá"
+    }
   },
   "acquisition": {
     "title": "Stav akvizice",

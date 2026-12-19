@@ -20,6 +20,7 @@
   --origination-success: #2e7d32;
   --origination-pending: #b26a00;
   --origination-danger: #c62828;
+  --origination-yellow: #806000;
   --origination-neutral: color-mix(in srgb, var(--origination-ink) 56%, var(--origination-surface));
 }
 
@@ -28,6 +29,7 @@
   --origination-success: #81c784;
   --origination-pending: #ffb74d;
   --origination-danger: #ef9a9a;
+  --origination-yellow: #ffe082;
 }
 
 .credit-origination-status {
@@ -36,8 +38,10 @@
 }
 
 .board-header,
+.board-actions,
 .detail-header,
 .metric-row,
+.refresh-warning,
 .score-heading {
   display: flex;
   flex-wrap: wrap;
@@ -220,6 +224,7 @@ mat-chip,
 }
 
 .co-status-completed,
+.co-status-pre-approved,
 .aging-on_time {
   --status-color: var(--origination-success);
 }
@@ -230,6 +235,10 @@ mat-chip,
 }
 
 .co-status-pending,
+.co-status-human-review,
+.co-status-orange,
+.co-status-paused,
+.co-status-policy-unresolved,
 .pill-required {
   --status-color: var(--origination-pending);
 }
@@ -240,6 +249,8 @@ mat-chip,
 .co-status-cancelled,
 .co-status-withdrawn,
 .co-status-written-off,
+.co-status-invalid-evidence,
+.co-status-red,
 .aging-stalled {
   --status-color: var(--origination-danger);
 }
@@ -312,6 +323,10 @@ dd {
   list-style: none;
 }
 
+.score-list {
+  --status-color: var(--origination-neutral);
+}
+
 .requirements li {
   display: flex;
   gap: 8px;
@@ -319,7 +334,7 @@ dd {
   padding: 8px 0;
 }
 
-.score-item {
+.component-row {
   padding: 16px 0;
   border-top: 1px solid var(--origination-border);
 }
@@ -405,5 +420,58 @@ dd {
 
   .stage-marker {
     grid-row: span 3;
+  }
+}
+
+.points {
+  color: var(--origination-muted);
+  white-space: nowrap;
+}
+
+.customer-name {
+  margin: 8px 0 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.score-result {
+  padding: 16px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--origination-primary) 8%, var(--origination-surface));
+}
+
+.score-result mat-progress-bar {
+  margin-bottom: 8px;
+}
+
+.score-result .note {
+  margin-top: 0;
+}
+
+.co-status-yellow {
+  --status-color: var(--origination-yellow);
+}
+
+.timeline .pill {
+  margin-inline-start: 8px;
+}
+
+.stage-score {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--origination-border);
+}
+
+.timeline-card {
+  grid-column: 1 / -1;
+}
+
+.actions-card {
+  align-self: start;
+}
+
+@media (width <= 599px) {
+  mat-card-content {
+    padding-inline: 16px;
   }
 }
