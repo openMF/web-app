@@ -1140,3 +1140,43 @@ describe('LoansAccountTermsStepComponent — collateral and tranche edits', () =
     expect(component.pristine).toBe(false);
   });
 });
+
+describe('LoansAccountTermsStepComponent — collateral for a JLG application', () => {
+  let component: LoansAccountTermsStepComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [LoansAccountTermsStepComponent],
+      providers: [
+        { provide: LoanProductService, useValue: { isLoanProduct: true, isWorkingCapital: false } },
+        { provide: Router, useValue: {} },
+        { provide: MatDialog, useValue: {} },
+        DatePipe,
+        { provide: SettingsService, useValue: { maxFutureDate: new Date() } },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { params: {}, queryParamMap: new Map() } }
+        }
+      ]
+    })
+      .overrideComponent(LoansAccountTermsStepComponent, { set: { template: '', imports: [] } })
+      .compileComponents();
+
+    component = TestBed.createComponent(LoansAccountTermsStepComponent).componentInstance;
+    component.collateralDataSource = [{ type: { collateralId: 4 }, value: 2 }];
+  });
+
+  it('does not offer collateral, or send it, for a client in a group', () => {
+    component.loansAccountTemplate = { clientId: 1, group: { id: 2 } };
+
+    expect(component.collateralAllowed).toBe(false);
+    expect(component.loanCollateral.collateral).toEqual([]);
+  });
+
+  it('keeps collateral for an individual loan', () => {
+    component.loansAccountTemplate = { clientId: 1 };
+
+    expect(component.collateralAllowed).toBe(true);
+    expect(component.loanCollateral.collateral).toEqual([{ type: { collateralId: 4 }, value: 2 }]);
+  });
+});
