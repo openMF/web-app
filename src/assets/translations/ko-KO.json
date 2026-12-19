@@ -379,7 +379,10 @@
       "printReceipt": "영수증 인쇄",
       "reprintReceipt": "영수증 재인쇄",
       "retrySameTransaction": "동일 거래 다시 시도",
-      "configureDenominations": "권종 구성"
+      "configureDenominations": "권종 구성",
+      "standardFund": "표준 자금 사용 · {{amount}}",
+      "clear": "지우기",
+      "review": "검토 및 확인"
     },
     "denominationTypes": {
       "BANKNOTE": "지폐",
@@ -413,7 +416,15 @@
       "cashier": "이 지점과 영업일에 적격 출납원 배정이 없습니다.",
       "businessDate": "영업일이 변경되었습니다. 현재 배정 정보를 가져오려면 페이지를 새로고침하세요.",
       "accounting": "필수 회계 매핑이 없습니다. 권한 있는 관리자에게 금고, 출납원 현금 및 기초 잔액 상대 계정 매핑 확인을 요청하세요.",
-      "accountingMapping": "{{mapping}} 재무 활동에 매핑된 총계정원장 계정이 없어 이 거래를 전기할 수 없습니다. 아무것도 전기되지 않았습니다."
+      "accountingMapping": "{{mapping}} 재무 활동에 매핑된 총계정원장 계정이 없어 이 거래를 전기할 수 없습니다. 아무것도 전기되지 않았습니다.",
+      "signatureRequired": "이 배정에는 두 번째 사람의 서명이 필요합니다.",
+      "signatureInvalid": "서명이 이 배정에 유효하지 않거나 만료되었습니다. 다시 요청하세요.",
+      "signatureSelf": "다른 사람이 서명해야 합니다.",
+      "signatureScope": "지점이 서명자의 계층 밖에 있습니다.",
+      "signatureReceiver": "수령 출납원만 이 공급에 서명할 수 있습니다.",
+      "signatureSigner": "현금 배정에 서명할 수 있는 활성 사용자를 선택하세요.",
+      "signatureInitiator": "배정을 준비하는 사용자가 활성 상태가 아닙니다.",
+      "signatureClosed": "요청이 더 이상 열려 있지 않습니다: 처리, 철회 또는 만료되었습니다."
     },
     "labels": {
       "businessDate": "영업일",
@@ -437,7 +448,11 @@
       "type": "유형",
       "vaultBalance": "금고 잔액",
       "vouchersInflow": "바우처 유입",
-      "vouchersOutflow": "바우처 유출"
+      "vouchersOutflow": "바우처 유출",
+      "vault": "금고",
+      "fundingSource": "자금 출처",
+      "openingBalances": "개시 잔액 (회계 매핑)",
+      "availableToTransfer": "이체 가능 금액"
     },
     "operations": {
       "HEAD_CASHIER_ALLOCATION": "수석 출납원 현금 공급",
@@ -455,7 +470,12 @@
       "sourceAfter": "출처 사후 잔액",
       "sourceBefore": "출처 사전 잔액",
       "status": "상태",
-      "title": "현금 배정 영수증"
+      "title": "현금 배정 영수증",
+      "roles": {
+        "CUSTODIAN": "보관 책임자",
+        "DELIVERER": "전달",
+        "RECEIVER": "수령"
+      }
     },
     "status": {
       "loading": "현금 배정 구성을 불러오는 중...",
@@ -478,6 +498,126 @@
       "storage": "현금 배정 복구 정보에 접근할 수 없습니다. 세션 저장소를 확인하고 다시 시도하세요.",
       "scope": "이 배정은 다른 서버, 테넌트, 사용자 또는 지점에 속합니다. 복구하려면 원래 로그인 범위로 돌아가세요.",
       "changed": "복구 정보 또는 로그인 범위가 변경되었습니다. 현재 요청을 복구하려면 새로고침하세요."
+    },
+    "progress": {
+      "label": "진행 단계",
+      "step1": "작업",
+      "step2": "계수",
+      "step3": "확인"
+    },
+    "cards": {
+      "SAFE_VAULT_OPENING": {
+        "title": "금고 개설",
+        "description": "당일 개시 자금. 날짜와 통화별로 한 번."
+      },
+      "HEAD_CASHIER_ALLOCATION": {
+        "title": "수석 출납원 공급",
+        "description": "금고 → 수석 출납원."
+      },
+      "OPERATIONAL_TELLER_ALLOCATION": {
+        "title": "운영 출납원 공급",
+        "description": "수석 출납원 → 운영 출납원."
+      },
+      "VAULT_RESTOCK": {
+        "title": "금고 보충",
+        "description": "은행에서 받은 현금."
+      },
+      "doneToday": "오늘 {{currency}}로 이미 등록됨",
+      "suppliedToday": "오늘 완료 · {{amount}} {{currency}}",
+      "requiresOpenVault": "금고가 열려 있어야 함",
+      "requiresHeadCashier": "공급된 수석 출납원이 필요함",
+      "noVaultPermission": "금고 권한이 필요함",
+      "previewOnly": "미리보기 전용"
+    },
+    "vault": {
+      "open": "열림",
+      "closed": "닫힘"
+    },
+    "count": {
+      "openingTitle": "개시 현금 계수",
+      "openingHint": "금고에 들어가는 액면별 수량을 기록하세요.",
+      "supplyHint": "출처에서 나가는 수량을 세세요. 액면별 소계가 표시됩니다.",
+      "billsHeading": "지폐",
+      "coinsHeading": "동전",
+      "bills": "지폐",
+      "coins": "동전",
+      "pieces": "수량",
+      "openingAmount": "개시 금액",
+      "transferAmount": "이체 금액",
+      "decrease": "{{value}} 한 장 빼기",
+      "increase": "{{value}} 한 장 더하기",
+      "quantityOf": "{{value}} 수량"
+    },
+    "summary": {
+      "title": "요약",
+      "vaultBalance": "금고 잔액",
+      "sourceBalance": "출처 잔액",
+      "afterOpening": "개설 후",
+      "afterTransfer": "이체 후",
+      "vaultLimit": "금고 한도 {{amount}}",
+      "sourceUsage": "출처 잔액 사용률",
+      "custodians": "보관 책임자",
+      "signatures": "서명",
+      "you": "나 · {{role}}",
+      "roleCustodian": "보관 책임자",
+      "roleDeliverer": "인계",
+      "secondCustodian": "두 번째 보관 책임자",
+      "receiver": "수령 출납원",
+      "requiredOpening": "금고를 열려면 필수",
+      "requiredSupply": "현금을 인계하려면 필수",
+      "optional": "선택"
+    },
+    "checks": {
+      "noOpeningToday": "오늘 {{currency}} 개설 기록 없음",
+      "openedToday": "오늘 {{currency}} 개설이 이미 기록됨",
+      "withinSource": "금액이 출처 잔액을 넘지 않음",
+      "overSource": "금액이 출처 잔액을 초과함",
+      "denominations": "{{currency}} 액면 설정됨",
+      "noDenominations": "{{currency}} 액면이 설정되지 않음",
+      "withinLimit": "금고 한도 이내",
+      "overLimit": "금고 한도 초과",
+      "custodianMissing": "두 번째 보관 책임자 없음",
+      "receiverMissing": "수령인 확인 없음",
+      "custodianSigned": "두 번째 보관 책임자가 서명함",
+      "receiverSigned": "수령 출납원이 서명함",
+      "signaturePending": "두 번째 서명 대기 중"
+    },
+    "rules": {
+      "SAFE_VAULT_OPENING": "개설은 날짜와 통화별로 한 번만 합니다. 나중에 금고에 추가하는 현금은 <strong>{{restock}}</strong>을 거치며, 입금을 미리 볼 수는 있지만 아직 기록할 수는 없습니다.",
+      "HEAD_CASHIER_ALLOCATION": "공급은 열린 금고의 현금을 출납 서랍으로 옮깁니다. 그날 첫 공급이 서랍을 열고, 이후 공급은 현금을 추가합니다.",
+      "OPERATIONAL_TELLER_ALLOCATION": "운영 서랍은 금고가 아니라 수석 출납원에게서 공급받습니다. 수석 출납원의 현금이 부족하면 먼저 <strong>{{head}}</strong>을 사용하세요."
+    },
+    "footer": {
+      "opening": "금고 개설 금액",
+      "transfer": "이체"
+    },
+    "signature": {
+      "chooseCustodian": "두 번째 보관 책임자 선택",
+      "ask": "서명 요청",
+      "askAgain": "다시 요청",
+      "withdraw": "요청 철회",
+      "withdrawFailed": "철회한 요청을 취소하지 못해 두 번째 사람이 아직 서명할 수 있습니다.",
+      "retryWithdraw": "다시 철회",
+      "ownSession": "본인 세션에서 서명합니다.",
+      "waiting": "{{name}}님의 서명을 기다리는 중",
+      "approved": "서명됨",
+      "rejected": "{{name}}님이 서명을 거절했습니다",
+      "expired": "요청이 만료되었습니다",
+      "cancelled": "요청이 철회되었습니다",
+      "changed": "요청 후 배정이 변경되었습니다. 서명을 다시 요청하세요.",
+      "noCustodians": "이 지점에서 서명할 수 있는 다른 보관 책임자가 없습니다.",
+      "error": "서명 요청을 보낼 수 없습니다.",
+      "reviewLocked": "두 번째 사람이 서명하면 검토할 수 있습니다."
+    },
+    "inbox": {
+      "title": "내 서명을 기다리는 요청",
+      "asks": "{{name}}님이 서명을 요청했습니다",
+      "approve": "서명",
+      "reject": "거절",
+      "expires": "{{time}}에 만료",
+      "pieces": "{{count}}개",
+      "to": "받는 사람: {{name}}",
+      "error": "요청을 처리할 수 없습니다."
     }
   },
   "denominationCatalog": {

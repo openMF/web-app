@@ -379,7 +379,10 @@
       "printReceipt": "Print Receipt",
       "reprintReceipt": "Reprint Receipt",
       "retrySameTransaction": "Retry Same Transaction",
-      "configureDenominations": "Configure Denominations"
+      "configureDenominations": "Configure Denominations",
+      "standardFund": "Use standard fund · {{amount}}",
+      "clear": "Clear",
+      "review": "Review and confirm"
     },
     "denominationTypes": {
       "BANKNOTE": "Banknote",
@@ -413,7 +416,15 @@
       "cashier": "No eligible cashier assignment is available for this office and business date.",
       "businessDate": "The business date has changed. Reload the page to retrieve the current allocation context.",
       "accounting": "Required accounting mappings are missing. Ask an authorized administrator to review the vault, teller cash and opening balance contra mappings.",
-      "accountingMapping": "No GL account is mapped to the {{mapping}} financial activity, so this transaction cannot be posted. Nothing was posted."
+      "accountingMapping": "No GL account is mapped to the {{mapping}} financial activity, so this transaction cannot be posted. Nothing was posted.",
+      "signatureRequired": "A second person must sign this allocation.",
+      "signatureInvalid": "The signature is not valid for this allocation, or it expired. Request it again.",
+      "signatureSelf": "A different person must sign the allocation.",
+      "signatureScope": "The office is outside the signer's hierarchy.",
+      "signatureReceiver": "Only the receiving cashier can sign this supply.",
+      "signatureSigner": "Choose an active user who can sign cash allocations.",
+      "signatureInitiator": "The user preparing the allocation is not active.",
+      "signatureClosed": "The request is no longer open: it was decided, withdrawn or expired."
     },
     "labels": {
       "businessDate": "Business Date",
@@ -437,7 +448,11 @@
       "type": "Type",
       "vaultBalance": "Vault Balance",
       "vouchersInflow": "Vouchers Inflow",
-      "vouchersOutflow": "Vouchers Outflow"
+      "vouchersOutflow": "Vouchers Outflow",
+      "vault": "Vault",
+      "fundingSource": "Source of funds",
+      "openingBalances": "Opening balances (accounting mapping)",
+      "availableToTransfer": "Available to transfer"
     },
     "operations": {
       "HEAD_CASHIER_ALLOCATION": "Head Cashier Provisioning",
@@ -455,7 +470,12 @@
       "sourceAfter": "Source Balance After",
       "sourceBefore": "Source Balance Before",
       "status": "Status",
-      "title": "Cash Allocation Receipt"
+      "title": "Cash Allocation Receipt",
+      "roles": {
+        "CUSTODIAN": "Custodian",
+        "DELIVERER": "Delivers",
+        "RECEIVER": "Receives"
+      }
     },
     "status": {
       "loading": "Loading cash allocation configuration...",
@@ -478,6 +498,126 @@
       "storage": "Cash allocation recovery information could not be accessed. Check session storage and try again.",
       "scope": "This allocation belongs to a different server, tenant, user or office. Return to the original sign-in scope to recover it.",
       "changed": "Recovery information or the signed-in scope changed. Reload to recover the current request."
+    },
+    "progress": {
+      "label": "Progress",
+      "step1": "Operation",
+      "step2": "Count",
+      "step3": "Confirmation"
+    },
+    "cards": {
+      "SAFE_VAULT_OPENING": {
+        "title": "Vault opening",
+        "description": "Opening cash of the day. Once per date and currency."
+      },
+      "HEAD_CASHIER_ALLOCATION": {
+        "title": "Head cashier supply",
+        "description": "Vault to head cashier."
+      },
+      "OPERATIONAL_TELLER_ALLOCATION": {
+        "title": "Operational teller supply",
+        "description": "Head cashier to operational teller."
+      },
+      "VAULT_RESTOCK": {
+        "title": "Vault restock",
+        "description": "Cash received from the bank."
+      },
+      "doneToday": "Already recorded today in {{currency}}",
+      "suppliedToday": "Done today · {{amount}} {{currency}}",
+      "requiresOpenVault": "Requires an open vault",
+      "requiresHeadCashier": "Requires a supplied head cashier",
+      "noVaultPermission": "Requires vault permission",
+      "previewOnly": "Preview only"
+    },
+    "vault": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "count": {
+      "openingTitle": "Opening cash count",
+      "openingHint": "Record how many pieces of each denomination go into the vault.",
+      "supplyHint": "Count the pieces leaving the source. Each denomination shows its subtotal.",
+      "billsHeading": "Bills",
+      "coinsHeading": "Coins",
+      "bills": "Bills",
+      "coins": "Coins",
+      "pieces": "Pieces",
+      "openingAmount": "Opening amount",
+      "transferAmount": "Amount to transfer",
+      "decrease": "Remove one {{value}}",
+      "increase": "Add one {{value}}",
+      "quantityOf": "Quantity of {{value}}"
+    },
+    "summary": {
+      "title": "Summary",
+      "vaultBalance": "Vault balance",
+      "sourceBalance": "Source balance",
+      "afterOpening": "After the opening",
+      "afterTransfer": "After the transfer",
+      "vaultLimit": "Vault limit {{amount}}",
+      "sourceUsage": "Use of the source balance",
+      "custodians": "Custodians",
+      "signatures": "Signatures",
+      "you": "You · {{role}}",
+      "roleCustodian": "custodian",
+      "roleDeliverer": "delivers",
+      "secondCustodian": "Second custodian",
+      "receiver": "Receiving cashier",
+      "requiredOpening": "Required to open the vault",
+      "requiredSupply": "Required to deliver the cash",
+      "optional": "Optional"
+    },
+    "checks": {
+      "noOpeningToday": "No opening recorded today in {{currency}}",
+      "openedToday": "An opening was already recorded today in {{currency}}",
+      "withinSource": "The amount does not exceed the source balance",
+      "overSource": "The amount exceeds the source balance",
+      "denominations": "{{currency}} denominations configured",
+      "noDenominations": "No {{currency}} denominations are configured",
+      "withinLimit": "Within the vault limit",
+      "overLimit": "Exceeds the vault limit",
+      "custodianMissing": "Second custodian missing",
+      "receiverMissing": "Receiving cashier confirmation missing",
+      "custodianSigned": "Second custodian signed",
+      "receiverSigned": "Receiving cashier signed",
+      "signaturePending": "Waiting for the second signature"
+    },
+    "rules": {
+      "SAFE_VAULT_OPENING": "The opening happens only once per date and currency. Cash added to the vault later goes through <strong>{{restock}}</strong>, which can preview a deposit but cannot record one yet.",
+      "HEAD_CASHIER_ALLOCATION": "A supply moves cash from the open vault to a drawer. The first supply of the day opens the drawer; later supplies add to it.",
+      "OPERATIONAL_TELLER_ALLOCATION": "Operational drawers are supplied from the head cashier, not the vault. If the head cashier does not have enough, first use <strong>{{head}}</strong>."
+    },
+    "footer": {
+      "opening": "Open the vault with",
+      "transfer": "Transfer"
+    },
+    "signature": {
+      "chooseCustodian": "Choose the second custodian",
+      "ask": "Request signature",
+      "askAgain": "Request again",
+      "withdraw": "Withdraw request",
+      "withdrawFailed": "A request you withdrew could not be cancelled, so the second person can still sign it.",
+      "retryWithdraw": "Withdraw again",
+      "ownSession": "They sign from their own session.",
+      "waiting": "Waiting for {{name}} to sign",
+      "approved": "Signed",
+      "rejected": "{{name}} declined to sign",
+      "expired": "The request expired",
+      "cancelled": "Request withdrawn",
+      "changed": "The allocation changed after the request. Request the signature again.",
+      "noCustodians": "No other custodian can sign in this office.",
+      "error": "The signature request could not be sent.",
+      "reviewLocked": "Review unlocks once the second person signs."
+    },
+    "inbox": {
+      "title": "Signatures waiting for you",
+      "asks": "{{name}} asks for your signature",
+      "approve": "Sign",
+      "reject": "Decline",
+      "expires": "Expires at {{time}}",
+      "pieces": "{{count}} pieces",
+      "to": "To {{name}}",
+      "error": "The request could not be decided."
     }
   },
   "denominationCatalog": {
