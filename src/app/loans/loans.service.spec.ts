@@ -382,3 +382,67 @@ describe('LoansService.getLoanAccountResource', () => {
     req.flush({});
   });
 });
+
+describe('LoansService - JLG loan application', () => {
+  let service: LoansService;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        LoansService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
+        { provide: Dates, useValue: { formatDate: () => '19 December 2026' } }
+      ]
+    });
+    service = TestBed.inject(LoansService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  const build = (template: any) =>
+    service.buildLoanRequestPayload(
+      { principalAmount: 1000, disbursementData: [] },
+      template,
+      [],
+      'en',
+      'dd MMMM yyyy'
+    );
+
+  it('asks Fineract for the jlg template of the member in the group', () => {
+    service.getJlgLoansAccountTemplateResource(2, 1, 5).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url === '/loans/template');
+    expect(req.request.params.get('templateType')).toBe('jlg');
+    expect(req.request.params.get('groupId')).toBe('2');
+    expect(req.request.params.get('clientId')).toBe('1');
+    expect(req.request.params.get('productId')).toBe('5');
+    req.flush({});
+  });
+
+  it('leaves the product out until one is chosen', () => {
+    service.getJlgLoansAccountTemplateResource(2, 1).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url === '/loans/template');
+    expect(req.request.params.has('productId')).toBe(false);
+    req.flush({});
+  });
+
+  it('sends a loan to a group member as a jlg loan with the client and the group', () => {
+    const payload = build({ clientId: 1, group: { id: 2 } });
+
+    expect(payload.loanType).toBe('jlg');
+    expect(payload.clientId).toBe(1);
+    expect(payload.groupId).toBe(2);
+  });
+
+  it('keeps individual and group loans as they were', () => {
+    expect(build({ clientId: 1 }).loanType).toBe('individual');
+    expect(build({ clientId: 1 }).groupId).toBeUndefined();
+    expect(build({ group: { id: 2 } }).loanType).toBe('group');
+    expect(build({ group: { id: 2 } }).clientId).toBeUndefined();
+  });
+});
