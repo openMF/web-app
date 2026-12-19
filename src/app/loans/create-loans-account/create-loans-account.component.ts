@@ -150,9 +150,16 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
           this.productId = null;
           this.loansAccountProductTemplate = null;
           this.collateralOptions = null;
+          // The new borrower's application has sent nothing yet, even if the previous one was created.
+          this.isSubmitting = false;
+          this.submittedLoanState = undefined;
+          this.createdLoanState = undefined;
+          this.submitIdempotencyKey = undefined;
         }
         this.loanProductsBasicDetails = data.loanProductsBasicDetails;
         this.loansAccountTemplate = data.loansAccountTemplate;
+        // A query-only change of member reuses this view, so it has to be checked again for the new borrower.
+        this.cdr.markForCheck();
       });
   }
 
@@ -161,15 +168,21 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
   }
 
   private templateCustomerKey(template: { clientId?: number; group?: { id: number } } | null | undefined) {
-    return template?.clientId ? `client-${template.clientId}` : `group-${template?.group?.id}`;
+    // A JLG loan is for a client in a group, so the borrower is the pair and either one changing starts over.
+    if (template?.clientId) {
+      return template.group?.id
+        ? `client-${template.clientId}-group-${template.group.id}`
+        : `client-${template.clientId}`;
+    }
+    return `group-${template?.group?.id}`;
   }
 
   selectOriginationProduct(product: LoanProductBasicDetails) {
     this.returnToDetails();
     const clientId = this.loansAccountTemplate?.clientId ?? null;
-    // Quotations require a client. A group-only loan uses the native group application.
-    const groupOnly = !clientId && this.loansAccountTemplate?.group?.id;
-    this.credit.select(groupOnly ? null : product, clientId);
+    // Quotations require a client and create individual loans, so group and JLG loans use the native application.
+    const inGroup = !!this.loansAccountTemplate?.group?.id;
+    this.credit.select(inGroup ? null : product, clientId);
   }
 
   originationStepChanged(index: number) {
@@ -296,6 +309,11 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
     return {};
   }
 
+  /** True while the create request has been sent and its answer has not arrived. */
+  isSubmissionPending(): boolean {
+    return this.isSubmitting && this.createdLoanState === undefined;
+  }
+
   /**
    * True when the user has entered anything in the application that has not been submitted.
    * Values the page fills in itself (product defaults, the business date) do not count.
@@ -358,7 +376,8 @@ export class CreateLoansAccountComponent extends LoanProductBaseComponent implem
    * @returns false if a submission is already in flight.
    */
   private startSubmit(): boolean {
-    if (this.isSubmitting) {
+    // A navigation under way may hand the form to another member, so the request waits until it is settled.
+    if (this.isSubmitting || this.router.currentNavigation()) {
       return false;
     }
     if (!this.submitIdempotencyKey) {

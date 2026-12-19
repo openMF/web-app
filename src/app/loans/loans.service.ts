@@ -668,6 +668,23 @@ export class LoansService {
     return this.http.get('/loans/template', { params: httpParams });
   }
 
+  /**
+   * Gets the template for a JLG loan: a loan to one client that belongs to the group.
+   * @param {any} groupId Group ID
+   * @param {any} clientId Client ID of a group member
+   * @param {any} productId Product ID
+   */
+  getJlgLoansAccountTemplateResource(groupId: any, clientId: any, productId?: any): Observable<any> {
+    let httpParams = new HttpParams()
+      .set('activeOnly', 'true')
+      .set('staffInSelectedOfficeOnly', 'true')
+      .set('templateType', 'jlg')
+      .set('groupId', groupId)
+      .set('clientId', clientId);
+    httpParams = productId ? httpParams.set('productId', productId) : httpParams;
+    return this.http.get('/loans/template', { params: httpParams });
+  }
+
   getWorkingCapitalLoansAccountTemplate(clientId: number, productId?: number): Observable<any> {
     let httpParams = new HttpParams().set('clientId', clientId);
     httpParams = productId ? httpParams.set('productId', productId) : httpParams;
@@ -1074,7 +1091,7 @@ export class LoansService {
     if (loansAccountTemplate.clientId && loansAccountTemplate.group?.id) {
       loansAccountData.clientId = loansAccountTemplate.clientId;
       loansAccountData.groupId = loansAccountTemplate.group.id;
-      loansAccountData.loanType = 'glim';
+      loansAccountData.loanType = 'jlg';
     } else if (loansAccountTemplate.clientId) {
       loansAccountData.clientId = loansAccountTemplate.clientId;
       loansAccountData.loanType = 'individual';
