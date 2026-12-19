@@ -121,6 +121,18 @@ describe('Safe requested audit presentation', () => {
       );
     }
   });
+  it('lets a user check their own request only like Fineract does', () => {
+    const own = { id: 1, maker: 'Maker', actionName: 'APPROVE', entityName: 'LOAN' };
+    const checker = { username: 'maker', permissions: ['APPROVE_LOAN_CHECKER'] } as any;
+    const superUser = { username: 'maker', permissions: ['CHECKER_SUPER_USER'] } as any;
+    const admin = { username: 'maker', permissions: ['ALL_FUNCTIONS'] } as any;
+
+    expect(canReviewRequest(own, checker)).toBe(false);
+    expect(canReviewRequest(own, checker, true)).toBe(true);
+    expect(canReviewRequest(own, superUser)).toBe(true);
+    expect(canReviewRequest(own, admin)).toBe(true);
+    expect(canReviewRequest(own, { username: 'maker', permissions: ['READ_LOAN'] } as any, true)).toBe(false);
+  });
   it('recognizes only verified pending status encodings', () => {
     for (const processingResult of [
       'Awaiting Approval',
