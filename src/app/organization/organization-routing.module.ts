@@ -115,6 +115,7 @@ import { CreateHolidayComponent } from './holidays/create-holiday/create-holiday
 import { LoanProvisioningCriteriaResolver } from './loan-provisioning-criteria/common-resolvers/loan-provisioning-criteria.resolver';
 import { OfficesResolver } from './offices/common-resolvers/offices.resolver';
 import { EmployeesResolver } from './employees/employees.resolver';
+import { EmployeesOfficesResolver } from './employees/employees-offices.resolver';
 import { EmployeeResolver } from './employees/employee.resolver';
 import { EditEmployeeResolver } from './employees/edit-employee.resolver';
 import { CurrenciesResolver } from './currencies/currencies.resolver';
@@ -316,7 +317,8 @@ const routes: Routes = [
               path: '',
               component: EmployeesComponent,
               resolve: {
-                employees: EmployeesResolver
+                employees: EmployeesResolver,
+                offices: EmployeesOfficesResolver
               }
             },
             {
@@ -1086,6 +1088,7 @@ const routes: Routes = [
     LoanProvisioningCriteriaResolver,
     OfficesResolver,
     EmployeesResolver,
+    EmployeesOfficesResolver,
     EmployeeResolver,
     EditEmployeeResolver,
     CurrenciesResolver,

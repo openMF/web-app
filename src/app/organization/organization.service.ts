@@ -8,13 +8,14 @@
 
 /** Angular Imports */
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
 
 /** Custom Imports. */
 import { SettingsService } from 'app/settings/settings.service';
+import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
 
 /**
  * Organization service.
@@ -75,10 +76,17 @@ export class OrganizationService {
   }
 
   /**
+   * @param {boolean} handleErrorLocally When true, a failed request does not raise the global error alert;
+   * an expired session is still handled as usual
    * @returns {Observable<any>} Offices data
    */
-  getOffices(): Observable<any> {
-    return this.http.get('/offices');
+  getOffices(handleErrorLocally = false): Observable<any> {
+    if (!handleErrorLocally) {
+      return this.http.get('/offices');
+    }
+    return this.http.get('/offices', {
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true).set(HANDLE_SESSION_EXPIRY, true)
+    });
   }
 
   /**
