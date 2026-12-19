@@ -73,7 +73,7 @@ export class ClientPayChargesComponent implements OnInit {
     this.maxDate = this.settingsService.businessDate;
     this.transactionForm = this.formBuilder.group({
       amount: [
-        this.transactionData.amount,
+        this.transactionData.amountOutstanding,
         Validators.required
       ],
       transactionDate: [
