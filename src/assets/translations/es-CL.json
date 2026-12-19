@@ -9421,6 +9421,9 @@
     }
   },
   "pendingProspects": {
+    "endpointUnavailable": "La búsqueda de prospectos no está disponible en este momento.",
+    "invalidResponse": "El servidor devolvió una respuesta de prospectos no válida.",
+    "networkError": "No se pudo establecer conexión con el servidor.",
     "stageUnavailable": "Etapa del proceso no disponible",
     "stepUnavailable": "No se pudo determinar el paso pendiente",
     "statusUnavailable": "Estado de registro no disponible",

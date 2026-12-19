@@ -9421,6 +9421,9 @@
     }
   },
   "pendingProspects": {
+    "endpointUnavailable": "A pesquisa de potenciais clientes está indisponível de momento.",
+    "invalidResponse": "O servidor devolveu uma resposta inválida para a pesquisa de potenciais clientes.",
+    "networkError": "Não foi possível estabelecer ligação ao servidor.",
     "stageUnavailable": "Etapa do processo indisponível",
     "stepUnavailable": "Não foi possível determinar a etapa pendente",
     "statusUnavailable": "Estado do registo indisponível",

@@ -9421,6 +9421,9 @@
     }
   },
   "pendingProspects": {
+    "endpointUnavailable": "현재 잠재 고객 검색을 사용할 수 없습니다.",
+    "invalidResponse": "서버가 잠재 고객 검색에 잘못된 응답을 반환했습니다.",
+    "networkError": "서버에 연결할 수 없습니다.",
     "stageUnavailable": "프로세스 단계 정보 없음",
     "stepUnavailable": "미완료 단계를 확인할 수 없습니다",
     "statusUnavailable": "등록 상태 정보 없음",

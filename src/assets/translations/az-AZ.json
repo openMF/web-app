@@ -9409,6 +9409,9 @@
     }
   },
   "pendingProspects": {
+    "endpointUnavailable": "Potensial müştərilərin axtarışı hazırda əlçatan deyil.",
+    "invalidResponse": "Server etibarsız cavab qaytardı.",
+    "networkError": "Serverlə əlaqə qurmaq mümkün olmadı.",
     "stageUnavailable": "Proses mərhələsi mövcud deyil",
     "stepUnavailable": "Gözləyən addımı müəyyən etmək mümkün olmadı",
     "statusUnavailable": "Qeydiyyat statusu mövcud deyil",

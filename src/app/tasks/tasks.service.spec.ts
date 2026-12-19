@@ -13,9 +13,13 @@ import { TestBed } from '@angular/core/testing';
 import { AlertService } from 'app/core/alert/alert.service';
 import { TranslateService } from '@ngx-translate/core';
 import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
-import { ErrorHandlerInterceptor, HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
+import {
+  ErrorHandlerInterceptor,
+  HANDLE_HTTP_ERROR_LOCALLY,
+  HANDLE_SESSION_EXPIRY
+} from 'app/core/http/error-handler.interceptor';
 import { CheckerInboxCountService } from './checker-inbox-count.service';
-import { TasksService } from './tasks.service';
+import { InvalidPendingProspectsResponse, PendingProspectsResponse, TasksService } from './tasks.service';
 import { serializeMakerCheckerDate } from './checker-inbox-and-tasks-tabs/checker-inbox/maker-checker-date-serializer';
 
 describe('TasksService maker-checker search', () => {
@@ -290,7 +294,7 @@ describe('TasksService maker-checker search', () => {
 
   it('requests pending prospects with only populated server-side parameters', () => {
     service
-      .getPendingProspects({
+      .getPendingProspectsPage({
         q: 'acme',
         registrationStatus: 'IN_PROGRESS',
         createdFrom: '2026-01-01',
@@ -311,12 +315,16 @@ describe('TasksService maker-checker search', () => {
     expect(request.request.params.get('limit')).toBe('10');
     expect(request.request.params.get('orderBy')).toBe('lastUpdatedAt');
     expect(request.request.params.get('sortOrder')).toBe('DESC');
+    expect(request.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    expect(request.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(request.request.context.get(HANDLE_SESSION_EXPIRY)).toBe(true);
+    expect(request.request.headers.get('Cache-Control')).toBe('no-cache, no-store');
     request.flush({ totalFilteredRecords: 0, pageItems: [] });
   });
 
   it('uses the verified prospect search and office-scope parameters', () => {
     service
-      .getPendingProspects({
+      .getPendingProspectsPage({
         q: 'Synthetic folio',
         officeId: 42,
         offset: 0,
@@ -335,7 +343,7 @@ describe('TasksService maker-checker search', () => {
 
   it('omits empty pending prospect filters', () => {
     service
-      .getPendingProspects({
+      .getPendingProspectsPage({
         q: '',
         registrationStatus: null as any,
         createdFrom: undefined,
@@ -353,6 +361,45 @@ describe('TasksService maker-checker search', () => {
     expect(request.request.params.get('offset')).toBe('0');
     expect(request.request.params.get('limit')).toBe('10');
     request.flush({ totalFilteredRecords: 0, pageItems: [] });
+  });
+
+  it('reads fresh results after a valid empty page for the same search', () => {
+    const emit = jest.fn();
+    const first: PendingProspectsResponse = { totalFilteredRecords: 0, pageItems: [] };
+    const second: PendingProspectsResponse = {
+      totalFilteredRecords: 1,
+      pageItems: [{ prospectId: 7, clientId: null, pendingCreditCount: 0 }]
+    };
+    service.getPendingProspectsPage({}).subscribe(emit);
+    httpMock.expectOne('/v2/prospects').flush(first);
+    service.getPendingProspectsPage({}).subscribe(emit);
+    httpMock.expectOne('/v2/prospects').flush(second);
+    expect(emit.mock.calls).toEqual([
+      [first],
+      [second]
+    ]);
+  });
+
+  it.each([
+    null,
+    '<html>Unavailable</html>',
+    { pageItems: [] },
+    { totalFilteredRecords: 0 },
+    { totalFilteredRecords: '0', pageItems: [] },
+    { totalFilteredRecords: -1, pageItems: [] },
+    { totalFilteredRecords: 1, pageItems: [] },
+    { totalFilteredRecords: 0, pageItems: [{ prospectId: 7 }] },
+    { totalFilteredRecords: 1, pageItems: [null] },
+    { totalFilteredRecords: 1, pageItems: [{ displayName: 'Missing ID' }] },
+    { totalFilteredRecords: 1, pageItems: [{ prospectId: 7, currentStage: 4 }] }
+  ])('rejects an invalid successful prospect response (%j)', (body) => {
+    const next = jest.fn();
+    const error = jest.fn();
+    service.getPendingProspectsPage({}).subscribe({ next, error });
+    const request = httpMock.expectOne('/v2/prospects');
+    request.flush(body, { status: 200, statusText: 'OK' });
+    expect(next).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledWith(expect.any(InvalidPendingProspectsResponse));
   });
 });
 

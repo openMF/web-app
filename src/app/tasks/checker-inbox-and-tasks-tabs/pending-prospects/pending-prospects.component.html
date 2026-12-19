@@ -52,16 +52,21 @@
   }
 
   @if (loadError) {
-    <div class="alert error" role="alert">
-      <div class="message">
-        <mat-icon class="alert-check">error</mat-icon>
+    <div class="alert error load-error">
+      <div class="message" role="alert">
+        <mat-icon class="alert-check" aria-hidden="true">error</mat-icon>
         {{ loadError | translate }}
       </div>
+      @if (canRetry) {
+        <button mat-button type="button" (click)="loadPendingProspects()">
+          {{ 'labels.buttons.Retry' | translate }}
+        </button>
+      }
     </div>
   }
 
   @if (loading) {
-    <div class="alert">
+    <div class="alert" role="status">
       <div class="message">
         <mat-icon class="alert-check loading-icon">sync</mat-icon>
         {{ 'labels.text.Loading pending prospects' | translate }}
@@ -69,8 +74,21 @@
     </div>
   }
 
-  <div class="table-wrapper" [attr.aria-busy]="loading">
-    <table mat-table [dataSource]="dataSource" matSort (matSortChange)="sortData($event)">
+  <div
+    class="table-wrapper"
+    role="region"
+    tabindex="0"
+    [attr.aria-label]="'labels.inputs.Pending Prospects' | translate"
+    [attr.aria-busy]="loading"
+  >
+    <table
+      mat-table
+      [dataSource]="prospects"
+      matSort
+      matSortActive="lastUpdatedAt"
+      matSortDirection="desc"
+      (matSortChange)="sortData($event)"
+    >
       <ng-container matColumnDef="displayName">
         <th mat-header-cell *matHeaderCellDef mat-sort-header="displayName">
           {{ 'labels.inputs.Prospect' | translate }}
@@ -155,8 +173,8 @@
     </table>
   </div>
 
-  @if (!loading && !loadError && dataSource.data.length === 0) {
-    <div class="alert">
+  @if (totalFilteredRecords === 0 && !filterError) {
+    <div class="alert" role="status">
       <div class="message">
         <mat-icon class="alert-check">info</mat-icon>
         {{ 'labels.text.No pending prospects found' | translate }}
@@ -164,13 +182,16 @@
     </div>
   }
 
-  <mat-paginator
-    [length]="totalFilteredRecords"
-    [pageSize]="pageSize"
-    [pageIndex]="pageIndex"
-    [pageSizeOptions]="[10, 25, 50, 100]"
-    showFirstLastButtons
-    (page)="changePaging($event)"
-  >
-  </mat-paginator>
+  @if (!loadError) {
+    <mat-paginator
+      [length]="totalFilteredRecords ?? 0"
+      [pageSize]="pageSize"
+      [pageIndex]="pageIndex"
+      [pageSizeOptions]="[10, 25, 50, 100]"
+      [disabled]="loading"
+      showFirstLastButtons
+      (page)="changePaging($event)"
+    >
+    </mat-paginator>
+  }
 </div>

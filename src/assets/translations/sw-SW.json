@@ -9421,6 +9421,9 @@
     }
   },
   "pendingProspects": {
+    "endpointUnavailable": "Utafutaji wa wateja watarajiwa haupatikani kwa sasa.",
+    "invalidResponse": "Seva ilitoa jibu batili la utafutaji wa wateja watarajiwa.",
+    "networkError": "Haikuwezekana kuunganisha kwenye seva.",
     "stageUnavailable": "Hatua ya mchakato haipatikani",
     "stepUnavailable": "Hatua inayosubiri haikuweza kubainishwa",
     "statusUnavailable": "Hali ya usajili haipatikani",

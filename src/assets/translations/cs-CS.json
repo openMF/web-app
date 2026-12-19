@@ -9423,6 +9423,9 @@
     }
   },
   "pendingProspects": {
+    "endpointUnavailable": "Vyhledávání zájemců je momentálně nedostupné.",
+    "invalidResponse": "Server vrátil neplatnou odpověď.",
+    "networkError": "Nepodařilo se připojit k serveru.",
     "stageUnavailable": "Fáze procesu není dostupná",
     "stepUnavailable": "Čekající krok nelze určit",
     "statusUnavailable": "Stav registrace není dostupný",
