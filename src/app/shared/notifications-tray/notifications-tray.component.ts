@@ -18,9 +18,6 @@ import {
 } from '@angular/core';
 import { Router } from '@angular/router';
 
-/** RxJS Imports */
-import { forkJoin } from 'rxjs';
-
 /** Custom Services */
 import { NotificationsService } from 'app/notifications/notifications.service';
 import { environment } from '../../../environments/environment';
@@ -85,21 +82,12 @@ export class NotificationsTrayComponent implements OnInit, OnDestroy {
     loanProduct: '/products/loan-products/'
   };
 
-  /**
-   * @param {NotificationsService} notificationsService Notifications Service
-   */
-  constructor() {
-    forkJoin([
-      this.notificationsService.getNotifications(true, 9),
-      this.notificationsService.getNotifications(false, 9)
-    ]).subscribe((response: any[]) => {
-      this.readNotifications = response[0].pageItems;
-      this.unreadNotifications = response[1].pageItems;
+  ngOnInit() {
+    // Read notifications are fetched once; fetchUnreadNotifications fetches the unread ones and keeps polling them.
+    this.notificationsService.getNotifications(true, 9).subscribe((response: any) => {
+      this.readNotifications = response.pageItems;
       this.setNotifications();
     });
-  }
-
-  ngOnInit() {
     this.fetchUnreadNotifications();
   }
 

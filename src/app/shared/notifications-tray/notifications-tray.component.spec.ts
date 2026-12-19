@@ -8,6 +8,7 @@
 
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
@@ -83,6 +84,31 @@ describe('NotificationsTrayComponent', () => {
     fixture.detectChanges();
 
     expect(badge()).toBe('2');
+    fixture.destroy();
+  }));
+
+  it('fetches read and unread notifications once each when it starts', fakeAsync(() => {
+    const getNotifications = jest
+      .spyOn(TestBed.inject(NotificationsService), 'getNotifications')
+      .mockImplementation((isRead: boolean) =>
+        of({ pageItems: isRead ? [{ id: 1, isRead: true }] : [{ id: 2, isRead: false }] })
+      );
+    fixture = TestBed.createComponent(ToolbarComponent);
+    fixture.detectChanges();
+
+    expect(getNotifications.mock.calls).toEqual([
+      [
+        true,
+        9
+      ],
+      [
+        false,
+        9
+      ]
+    ]);
+    const tray = fixture.debugElement.query(By.directive(NotificationsTrayComponent)).componentInstance;
+    expect(tray.readNotifications).toEqual([{ id: 1, isRead: true }]);
+    expect(tray.unreadNotifications).toEqual([{ id: 2, isRead: false }]);
     fixture.destroy();
   }));
 });
