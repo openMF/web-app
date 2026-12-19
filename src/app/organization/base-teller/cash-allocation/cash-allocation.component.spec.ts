@@ -6,13 +6,15 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DatePipe } from '@angular/common';
+import { ChangeDetectorRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { By } from '@angular/platform-browser';
 import { MatSelect } from '@angular/material/select';
 import { MatDialog } from '@angular/material/dialog';
 import { Router, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Subject, finalize, of, throwError } from 'rxjs';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 
@@ -23,9 +25,10 @@ import {
   CashAllocationContext,
   CashAllocationCurrency,
   CashAllocationPreview,
-  CashAllocationReceipt
+  CashAllocationReceipt,
+  CashAllocationSignatureRequest
 } from '../base-teller.service';
-import { CashAllocationComponent } from './cash-allocation.component';
+import { CashAllocationComponent, SIGNATURE_POLL_MS } from './cash-allocation.component';
 
 describe('CashAllocationComponent', () => {
   let component: CashAllocationComponent;
@@ -121,6 +124,25 @@ describe('CashAllocationComponent', () => {
     denominations: context.currencies[0].denominations
   };
 
+  const signatureRequest: CashAllocationSignatureRequest = {
+    id: 31,
+    status: 'PENDING',
+    operationType: 'SAFE_VAULT_OPENING',
+    officeId: 1,
+    officeName: 'Head Office',
+    businessDate: '2026-09-26',
+    currencyCode: 'CRC',
+    amount: '200.75',
+    denominations: [],
+    initiatorId: 1453,
+    initiatorName: 'Iris Inicia',
+    signerId: 8,
+    signerName: 'Ana Custodia',
+    signerRole: 'CUSTODIAN',
+    createdOnUtc: '2026-09-26T10:00:00Z',
+    expiresOnUtc: '2026-09-26T10:15:00Z'
+  };
+
   beforeEach(async () => {
     // jsdom has no layout; a rejection scrolls the form actions into view (WEB-1586).
     HTMLElement.prototype.scrollIntoView = jest.fn();
@@ -145,7 +167,13 @@ describe('CashAllocationComponent', () => {
       previewCashAllocation: jest.fn(() => of(preview)),
       createCashAllocation: jest.fn(() => of(receipt)),
       getCashAllocation: jest.fn(() => of(receipt)),
-      reprintCashAllocationReceipt: jest.fn(() => of(receipt))
+      reprintCashAllocationReceipt: jest.fn(() => of(receipt)),
+      requestCashAllocationSignature: jest.fn(() => of(signatureRequest)),
+      getCashAllocationSignatureRequests: jest.fn(() => of([])),
+      getCashAllocationSignatureRequest: jest.fn(() => of(signatureRequest)),
+      approveCashAllocationSignatureRequest: jest.fn(() => of({ ...signatureRequest, status: 'APPROVED' })),
+      rejectCashAllocationSignatureRequest: jest.fn(() => of({ ...signatureRequest, status: 'REJECTED' })),
+      cancelCashAllocationSignatureRequest: jest.fn(() => of({ ...signatureRequest, status: 'CANCELLED' }))
     } as unknown as jest.Mocked<BaseTellerService>;
     dialog = { open: jest.fn(() => ({ afterClosed: () => of(false) })) };
 
@@ -158,8 +186,14 @@ describe('CashAllocationComponent', () => {
         { provide: BaseTellerService, useValue: service },
         {
           provide: SettingsService,
-          useValue: { baseServerUrl: 'synthetic-backend', tenantIdentifier: 'test', language: { code: 'en-US' } }
+          useValue: {
+            baseServerUrl: 'synthetic-backend',
+            tenantIdentifier: 'test',
+            language: { code: 'en-US' },
+            dateFormat: 'dd MMMM yyyy'
+          }
         },
+        DatePipe,
         {
           provide: AuthenticationService,
           useValue: {
@@ -1343,8 +1377,15 @@ describe('CashAllocationComponent', () => {
     print.mockRestore();
     jest.useRealTimers();
   });
+  /** Each offered currency as "CODE — Name": the switch shows the code and keeps the name in its tooltip. */
   function currencyOptions(): string[] {
     fixture.detectChanges();
+    const toggles = fixture.debugElement.queryAll(By.css('mat-button-toggle'));
+    if (toggles.length > 0)
+      return toggles.map(
+        (toggle) =>
+          `${(toggle.nativeElement as HTMLElement).textContent?.trim()} \u2014 ${(toggle.nativeElement as HTMLElement).getAttribute('title')}`
+      );
     const select = fixture.debugElement.query(By.css('mat-select[formControlName="currencyCode"]'))
       .componentInstance as MatSelect;
     return select.options.map((option) => option.viewValue);
@@ -1416,6 +1457,24 @@ describe('CashAllocationComponent', () => {
       'CRC \u2014 Col\u00f3n',
       'JPY \u2014 Yen'
     ]);
+  });
+
+  it('switches currency with a toggle and falls back to a dropdown above four currencies (WEB-1739)', () => {
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('mat-button-toggle')).toHaveLength(2);
+    const many = [
+      'AAA',
+      'BBB',
+      'CCC',
+      'DDD',
+      'EEE'
+    ].map((code) => ({ ...context.currencies[1], code, name: code }));
+    service.getCashAllocationContext
+      .mockReturnValueOnce(of({ ...context, currencyCode: null, currencies: many }))
+      .mockReturnValueOnce(of({ ...context, currencyCode: 'AAA', currencies: [many[0]] }));
+    restart();
+    expect(fixture.nativeElement.querySelector('mat-button-toggle-group')).toBeNull();
+    expect(currencyOptions()).toHaveLength(5);
   });
 
   it('uses the code as final fallback when no localized name is available', () => {
@@ -1549,7 +1608,7 @@ describe('CashAllocationComponent', () => {
     expect(component.isLoading).toBe(true);
     expect(component.denominations.length).toBe(0);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('mat-select[formControlName="currencyCode"]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('mat-button-toggle-group[formControlName="currencyCode"]')).toBeTruthy();
     selectCurrency('CRC');
     expect(slow.observed).toBe(false);
     expect(component.isLoading).toBe(true);
@@ -1941,6 +2000,885 @@ describe('CashAllocationComponent', () => {
       expect(service.getCashAllocationContext).toHaveBeenNthCalledWith(2, 2, 'JPY');
       expect(component.currencyOptions.map((currency) => currency.code)).toEqual(['JPY']);
       expect(component.context?.officeId).toBe(2);
+    });
+  });
+
+  describe('operation cards and context row (WEB-1739)', () => {
+    /** Serves the context with the WEB-1747 day-state fields a current Savings Plugin returns. */
+    function withDayState(extra: Partial<CashAllocationContext>): void {
+      service.getCashAllocationContext.mockImplementation((_officeId, currencyCode) =>
+        of({
+          ...context,
+          ...extra,
+          currencyCode: currencyCode ?? null,
+          currencies: currencyCode
+            ? context.currencies.filter((currency) => currency.code === currencyCode)
+            : context.currencies
+        })
+      );
+      restart();
+    }
+
+    function card(id: string): HTMLButtonElement {
+      fixture.detectChanges();
+      return fixture.nativeElement.querySelector(`[data-testid="cash-allocation-card-${id}"]`);
+    }
+
+    it('shows why supplies wait for the vault while it is closed', () => {
+      withDayState({ vaultOpenedToday: false, vaultBalance: '0.00' });
+      expect(component.operationType).toBe('SAFE_VAULT_OPENING');
+      expect(card('SAFE_VAULT_OPENING').disabled).toBe(false);
+      expect(card('SAFE_VAULT_OPENING').getAttribute('aria-checked')).toBe('true');
+      for (const id of [
+        'HEAD_CASHIER_ALLOCATION',
+        'OPERATIONAL_TELLER_ALLOCATION'
+      ]) {
+        expect(card(id).disabled).toBe(true);
+        expect(card(id).textContent).toContain('cashAllocation.cards.requiresOpenVault');
+      }
+      expect(fixture.nativeElement.querySelector('[data-testid="cash-allocation-vault-status"]').textContent).toContain(
+        'cashAllocation.vault.closed'
+      );
+    });
+
+    it('moves to the head cashier supply once the vault was opened today', () => {
+      withDayState({ vaultOpenedToday: true });
+      expect(component.operationType).toBe('HEAD_CASHIER_ALLOCATION');
+      expect(card('SAFE_VAULT_OPENING').disabled).toBe(true);
+      expect(card('SAFE_VAULT_OPENING').textContent).toContain('cashAllocation.cards.doneToday');
+      expect(card('HEAD_CASHIER_ALLOCATION').getAttribute('aria-checked')).toBe('true');
+      expect(fixture.nativeElement.querySelector('[data-testid="cash-allocation-available"]').textContent).toContain(
+        '1000.00 CRC'
+      );
+    });
+
+    it('marks the head cashier supply as done today with its amount', () => {
+      withDayState({
+        vaultOpenedToday: true,
+        cashiers: [
+          { ...context.cashiers[0], dayStatus: 'SUPPLIED', suppliedAmount: '2000.00' },
+          context.cashiers[1]
+        ]
+      });
+      expect(component.cardState(component.operationCards[1])).toEqual({
+        disabled: false,
+        doneKey: 'cashAllocation.cards.suppliedToday',
+        params: { amount: '2000.00', currency: 'CRC' }
+      });
+    });
+
+    it('requires a funded head cashier for the operational teller supply', () => {
+      withDayState({ vaultOpenedToday: true, cashiers: [context.cashiers[1]] });
+      expect(card('OPERATIONAL_TELLER_ALLOCATION').disabled).toBe(true);
+      expect(card('OPERATIONAL_TELLER_ALLOCATION').textContent).toContain('cashAllocation.cards.requiresHeadCashier');
+    });
+
+    it('switches operation from a card and clears the previous cashiers', () => {
+      withDayState({ vaultOpenedToday: true });
+      component.allocationForm.patchValue({ destinationCashierId: 10 });
+      card('OPERATIONAL_TELLER_ALLOCATION').click();
+      expect(component.operationType).toBe('OPERATIONAL_TELLER_ALLOCATION');
+      expect(component.allocationForm.controls.destinationCashierId.value).toBeNull();
+      component.allocationForm.patchValue({ sourceCashierId: 10 });
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('[data-testid="cash-allocation-available"]').textContent).toContain(
+        '500.00 CRC'
+      );
+    });
+
+    it('ignores a disabled card and keeps the operation while a request is reviewed', () => {
+      withDayState({ vaultOpenedToday: false });
+      component.selectOperation(component.operationCards[1]);
+      expect(component.operationType).toBe('SAFE_VAULT_OPENING');
+      component.allocationForm.disable();
+      withDayState({ vaultOpenedToday: true });
+      component.allocationForm.disable();
+      component.selectOperation(component.operationCards[2]);
+      expect(component.operationType).not.toBe('OPERATIONAL_TELLER_ALLOCATION');
+    });
+
+    it('links the vault restock card to the vault cash deposit page for users who can read the vault', () => {
+      const credentials = TestBed.inject(AuthenticationService).getCredentials as jest.Mock;
+      credentials.mockReturnValue({
+        officeId: 1,
+        userId: 1453,
+        permissions: [
+          'READ_BASE_TELLER_CASH_ALLOCATION',
+          'CREATE_BASE_TELLER_CASH_ALLOCATION',
+          'ALL_FUNCTIONS_READ'
+        ]
+      });
+      const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      withDayState({ vaultOpenedToday: true });
+      card('VAULT_RESTOCK').click();
+      expect(navigate).toHaveBeenCalledWith(['/organization/base-teller/vault-cash-deposit']);
+    });
+
+    it('disables the vault restock card without the vault permission', () => {
+      withDayState({ vaultOpenedToday: true });
+      expect(card('VAULT_RESTOCK').disabled).toBe(true);
+      expect(card('VAULT_RESTOCK').textContent).toContain('cashAllocation.cards.noVaultPermission');
+    });
+
+    it('keeps every allocation card available on a deployment that does not report the vault state', () => {
+      fixture.detectChanges();
+      expect(component.vaultOpened).toBeUndefined();
+      expect(card('SAFE_VAULT_OPENING').disabled).toBe(false);
+      expect(card('HEAD_CASHIER_ALLOCATION').disabled).toBe(false);
+      expect(fixture.nativeElement.querySelector('[data-testid="cash-allocation-vault-status"]')).toBeNull();
+      expect(fixture.nativeElement.querySelector('[data-testid="cash-allocation-funding-source"]')).toBeNull();
+    });
+
+    it('sends the chosen funding source only with a vault opening', () => {
+      withDayState({
+        vaultOpenedToday: false,
+        fundingSources: [
+          { id: 4, name: 'Fondeo inicial del banco' },
+          { id: 5, name: 'Traspaso de sucursal' }
+        ]
+      });
+      expect(fixture.nativeElement.querySelector('[data-testid="cash-allocation-funding-source"]')).toBeTruthy();
+      component.allocationForm.controls.fundingSourceId.setValue(4);
+      enterCash();
+      component.preview();
+      expect(service.previewCashAllocation.mock.calls.at(-1)?.[0].fundingSourceId).toBe(4);
+
+      component.allocationForm.controls.fundingSourceId.setValue(null);
+      component.preview();
+      expect(service.previewCashAllocation.mock.calls.at(-1)?.[0]).not.toHaveProperty('fundingSourceId');
+    });
+
+    it('drops a funding source that is no longer offered after a reload', () => {
+      withDayState({ vaultOpenedToday: false, fundingSources: [{ id: 4, name: 'Fondeo inicial del banco' }] });
+      component.allocationForm.controls.fundingSourceId.setValue(4);
+      service.getCashAllocationContext.mockReturnValue(
+        of({ ...context, vaultOpenedToday: false, fundingSources: [], currencies: [context.currencies[0]] })
+      );
+      component.retryContext();
+      expect(component.allocationForm.controls.fundingSourceId.value).toBeNull();
+    });
+
+    it('shows the count step while the operation is prepared and the confirmation step with the receipt', () => {
+      fixture.detectChanges();
+      const current = () =>
+        Array.from(
+          fixture.nativeElement.querySelectorAll('[data-testid="cash-allocation-progress-step"]') as NodeListOf<Element>
+        ).findIndex((step) => step.getAttribute('aria-current') === 'step') + 1;
+      expect(current()).toBe(2);
+      dialog.open.mockReturnValue({ afterClosed: () => of(true) });
+      enterCash();
+      component.preview();
+      fixture.detectChanges();
+      expect(component.receipt).toEqual(receipt);
+      expect(current()).toBe(3);
+    });
+  });
+
+  describe('denomination tiles (WEB-1739)', () => {
+    function tile(id: string): HTMLElement {
+      fixture.detectChanges();
+      return fixture.nativeElement.querySelector(`[data-testid="cash-allocation-tile-${id}"]`);
+    }
+
+    /** Re-renders after a change made in code rather than through the DOM; the component is OnPush. */
+    function render(): void {
+      fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+      fixture.detectChanges();
+    }
+
+    /** The totals row as "label amount" pairs. */
+    function totals(): string {
+      render();
+      const items = fixture.nativeElement.querySelectorAll(
+        '[data-testid="cash-allocation-totals"] > div'
+      ) as NodeListOf<HTMLElement>;
+      return Array.from(items)
+        .map(
+          (item) =>
+            `${item.querySelector('span')?.textContent?.trim()} ${item.querySelector('strong')?.textContent?.trim()}`
+        )
+        .join(' | ');
+    }
+
+    function withFund(standardFund: CashAllocationContext['standardFund']): void {
+      service.getCashAllocationContext.mockImplementation((_officeId, currencyCode) =>
+        of({
+          ...context,
+          standardFund,
+          currencyCode: currencyCode ?? null,
+          currencies: currencyCode
+            ? context.currencies.filter((currency) => currency.code === currencyCode)
+            : context.currencies
+        })
+      );
+      restart();
+    }
+
+    it('groups bills and coins and shows each face value with the currency symbol', () => {
+      fixture.detectChanges();
+      const headings = Array.from(fixture.nativeElement.querySelectorAll('.group-label') as NodeListOf<Element>).map(
+        (heading) => heading.textContent?.trim()
+      );
+      expect(headings).toEqual([
+        'cashAllocation.count.billsHeading',
+        'cashAllocation.count.coinsHeading'
+      ]);
+      expect(tile('crc-note-100').querySelector('.face')?.textContent?.trim()).toBe('₡100');
+      expect(tile('crc-coin-025').querySelector('.face')?.textContent?.trim()).toBe('₡0.25');
+      expect(tile('crc-coin-025').classList).toContain('coin');
+    });
+
+    it('steps quantities with the + and − buttons without going below zero', () => {
+      const note = tile('crc-note-100');
+      const decrease = note.querySelector('[data-testid="cash-allocation-decrease"]') as HTMLButtonElement;
+      const increase = note.querySelector('[data-testid="cash-allocation-increase"]') as HTMLButtonElement;
+      expect(decrease.disabled).toBe(true);
+      increase.click();
+      increase.click();
+      expect(component.denominations.at(0).controls.quantity.value).toBe(2);
+      expect(tile('crc-note-100').classList).toContain('filled');
+      expect(tile('crc-note-100').querySelector('.tile-subtotal')?.textContent?.trim()).toBe('₡200.00');
+      (tile('crc-note-100').querySelector('[data-testid="cash-allocation-decrease"]') as HTMLButtonElement).click();
+      expect(component.denominations.at(0).controls.quantity.value).toBe(1);
+      component.denominations.at(1).controls.quantity.setValue(1.5);
+      component.step(component.denominations.at(1), 1);
+      expect(component.denominations.at(1).controls.quantity.value).toBe(1);
+      component.step(component.denominations.at(1), -1);
+      component.step(component.denominations.at(1), -1);
+      expect(component.denominations.at(1).controls.quantity.value).toBe(0);
+    });
+
+    it('labels the stepper buttons and the quantity input with the face value', () => {
+      const note = tile('crc-note-100');
+      expect(note.querySelector('[data-testid="cash-allocation-increase"]')?.getAttribute('aria-label')).toBe(
+        'cashAllocation.count.increase'
+      );
+      expect(note.querySelector('input')?.getAttribute('aria-label')).toBe('cashAllocation.count.quantityOf');
+    });
+
+    it('totals bills, coins, pieces and the opening amount exactly', () => {
+      enterCash();
+      expect(totals()).toContain('cashAllocation.count.bills ₡200.00');
+      expect(totals()).toContain('cashAllocation.count.coins ₡0.75');
+      expect(totals()).toContain('cashAllocation.count.pieces 5');
+      expect(totals()).toContain('cashAllocation.count.openingAmount ₡200.75');
+      component.allocationForm.controls.operationType.setValue('HEAD_CASHIER_ALLOCATION');
+      expect(totals()).toContain('cashAllocation.count.transferAmount ₡200.75');
+    });
+
+    it('formats large amounts from the exact decimal with digit grouping', () => {
+      expect(component.formatAmount('12345678901234.5')).toBe('₡12,345,678,901,234.50');
+      expect(component.formatAmount('1000.00', true)).toBe('₡1,000');
+      expect(component.formatAmount('0.25', true)).toBe('₡0.25');
+      expect(component.formatAmount(null)).toBe('');
+    });
+
+    it('clears the count, and offers Clear only when something is counted', () => {
+      const clear = () =>
+        fixture.nativeElement.querySelector('[data-testid="cash-allocation-clear"]') as HTMLButtonElement;
+      fixture.detectChanges();
+      expect(clear().disabled).toBe(true);
+      enterCash();
+      render();
+      expect(clear().disabled).toBe(false);
+      clear().click();
+      expect(component.denominations.controls.map((control) => control.controls.quantity.value)).toEqual([
+        0,
+        0
+      ]);
+    });
+
+    it('fills a vault opening with the standard fund, matching identifiers regardless of case', () => {
+      withFund({ amount: '300.00', denominations: [{ denominationId: 'CRC-NOTE-100', quantity: 3 }] });
+      enterCash();
+      const button = () =>
+        fixture.nativeElement.querySelector('[data-testid="cash-allocation-standard-fund"]') as HTMLButtonElement;
+      fixture.detectChanges();
+      expect(button().textContent).toContain('cashAllocation.actions.standardFund');
+      button().click();
+      expect(component.denominations.controls.map((control) => control.controls.quantity.value)).toEqual([
+        3,
+        0
+      ]);
+      expect(component.total).toBe('300.00');
+    });
+
+    it('does not offer the standard fund outside a vault opening or with a denomination missing here', () => {
+      withFund({ amount: '300.00', denominations: [{ denominationId: 'crc-note-100', quantity: 3 }] });
+      component.allocationForm.controls.operationType.setValue('HEAD_CASHIER_ALLOCATION');
+      render();
+      expect(fixture.nativeElement.querySelector('[data-testid="cash-allocation-standard-fund"]')).toBeNull();
+
+      withFund({ amount: '300.00', denominations: [{ denominationId: 'crc-note-500', quantity: 1 }] });
+      expect(component.standardFund).toBeUndefined();
+      component.applyStandardFund();
+      expect(component.hasCount).toBe(false);
+    });
+  });
+
+  describe('summary panel and footer (WEB-1739)', () => {
+    function withContext(extra: Partial<CashAllocationContext>): void {
+      service.getCashAllocationContext.mockImplementation((_officeId, currencyCode) =>
+        of({
+          ...context,
+          ...extra,
+          currencyCode: currencyCode ?? null,
+          currencies: currencyCode
+            ? context.currencies.filter((currency) => currency.code === currencyCode)
+            : context.currencies
+        })
+      );
+      restart();
+    }
+
+    function render(): void {
+      fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+      fixture.detectChanges();
+    }
+
+    function text(testId: string): string {
+      render();
+      return (
+        (fixture.nativeElement.querySelector(`[data-testid="${testId}"]`) as HTMLElement | null)?.textContent ?? ''
+      )
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function checks(): Array<{ state: string; text: string }> {
+      render();
+      return Array.from(
+        fixture.nativeElement.querySelectorAll('[data-testid="cash-allocation-checks"] li') as NodeListOf<HTMLElement>
+      ).map((item) => ({ state: item.className, text: item.querySelector('span')!.textContent!.trim() }));
+    }
+
+    it('shows the vault before and after the opening', () => {
+      enterCash();
+      expect(text('cash-allocation-summary')).toContain('₡1,000.00');
+      expect(text('cash-allocation-summary-after')).toBe('₡1,200.75');
+    });
+
+    it('measures the vault after the opening against its limit', () => {
+      withContext({ vaultOpenedToday: false, vaultLimit: '2000' });
+      enterCash();
+      expect(component.usagePercent).toBe(60);
+      expect(text('cash-allocation-usage')).toContain('cashAllocation.summary.vaultLimit');
+      expect(text('cash-allocation-usage')).toContain('60%');
+      expect(checks()).toContainEqual({ state: 'ok', text: 'cashAllocation.checks.withinLimit' });
+    });
+
+    it('flags an opening that would exceed the vault limit', () => {
+      withContext({ vaultOpenedToday: false, vaultLimit: '1100' });
+      enterCash();
+      expect(component.overVaultLimit).toBe(true);
+      render();
+      const usage = fixture.nativeElement.querySelector('[data-testid="cash-allocation-usage"]') as HTMLElement;
+      expect(usage.classList).toContain('over');
+      expect(usage.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('100');
+      expect(checks()).toContainEqual({ state: 'error', text: 'cashAllocation.checks.overLimit' });
+    });
+
+    it('flags an opening just past the vault limit, which the rounded percentage would hide', () => {
+      withContext({ vaultOpenedToday: false, vaultLimit: '1200.74' });
+      enterCash();
+      expect(component.usagePercent).toBe(100);
+      expect(component.overVaultLimit).toBe(true);
+      expect(checks()).toContainEqual({ state: 'error', text: 'cashAllocation.checks.overLimit' });
+
+      withContext({ vaultOpenedToday: false, vaultLimit: '1200.75' });
+      enterCash();
+      expect(component.overVaultLimit).toBe(false);
+    });
+
+    it('lists the opening rules and the missing second custodian when dual control is on', () => {
+      withContext({ vaultOpenedToday: false, signatureRequired: true });
+      expect(checks()).toEqual([
+        { state: 'ok', text: 'cashAllocation.checks.noOpeningToday' },
+        { state: 'ok', text: 'cashAllocation.checks.denominations' },
+        { state: 'pending', text: 'cashAllocation.checks.custodianMissing' }
+      ]);
+      render();
+      const second = fixture.nativeElement.querySelector('[data-testid="cash-allocation-second-signer"]');
+      expect(second.classList).toContain('required');
+      expect(second.textContent).toContain('cashAllocation.summary.requiredOpening');
+    });
+
+    it('marks the second custodian optional while dual control is off', () => {
+      withContext({ vaultOpenedToday: false, signatureRequired: false });
+      expect(text('cash-allocation-second-signer')).toContain('cashAllocation.summary.optional');
+      expect(checks().map((check) => check.text)).not.toContain('cashAllocation.checks.custodianMissing');
+    });
+
+    it('follows the source of a supply and checks the amount against it', () => {
+      withContext({ vaultOpenedToday: true });
+      enterCash();
+      expect(component.operationType).toBe('HEAD_CASHIER_ALLOCATION');
+      expect(component.summaryBalance).toEqual({ before: '1000.00', after: '799.25' });
+      expect(component.usagePercent).toBe(20);
+      expect(checks()[0]).toEqual({ state: 'ok', text: 'cashAllocation.checks.withinSource' });
+      component.denominations.at(0).controls.quantity.setValue(20);
+      expect(checks()[0]).toEqual({ state: 'error', text: 'cashAllocation.checks.overSource' });
+    });
+
+    it('names the preparing user from their staff record and shows their initials', () => {
+      const credentials = TestBed.inject(AuthenticationService).getCredentials as jest.Mock;
+      credentials.mockReturnValue({
+        officeId: 1,
+        userId: 1453,
+        username: 'mramirez',
+        staffDisplayName: 'Marisol Ramírez',
+        permissions: ['READ_BASE_TELLER_CASH_ALLOCATION']
+      });
+      expect(component.currentUserName).toBe('Marisol Ramírez');
+      expect(component.initials(component.currentUserName)).toBe('MR');
+      credentials.mockReturnValue({ officeId: 1, userId: 1453, username: 'mramirez', permissions: [] });
+      expect(component.currentUserName).toBe('mramirez');
+    });
+
+    it('states the opening rule and points to the operations that add cash later', () => {
+      const translate = TestBed.inject(TranslateService);
+      translate.setTranslation('en', {
+        cashAllocation: {
+          rules: { SAFE_VAULT_OPENING: 'Later use <strong>{{head}}</strong> or <strong>{{restock}}</strong>.' },
+          cards: {
+            HEAD_CASHIER_ALLOCATION: { title: 'Head supply' },
+            VAULT_RESTOCK: { title: 'Vault restock' }
+          }
+        }
+      });
+      translate.use('en');
+      render();
+      const rule = fixture.nativeElement.querySelector('[data-testid="cash-allocation-rule"] p') as HTMLElement;
+      expect(rule.innerHTML).toBe('Later use <strong>Head supply</strong> or <strong>Vault restock</strong>.');
+    });
+
+    it('shows the amount about to be committed next to Review and confirm', () => {
+      enterCash();
+      expect(text('cash-allocation-footer-summary')).toBe('cashAllocation.footer.opening ₡200.75 · CRC');
+      render();
+      const submit = fixture.nativeElement.querySelector('button[type="submit"]') as HTMLButtonElement;
+      expect(submit.textContent).toContain('cashAllocation.actions.review');
+      expect(submit.disabled).toBe(false);
+    });
+
+    it('cancels back to the Base Teller workspace, but not while a request may be posted', () => {
+      const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+      (fixture.nativeElement.querySelector('[data-testid="cash-allocation-cancel"]') as HTMLButtonElement).click();
+      expect(navigate).toHaveBeenCalledWith(['/organization/base-teller']);
+      navigate.mockClear();
+      component.isPosting = true;
+      component.cancel();
+      expect(navigate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('second signature (WEB-1739)', () => {
+    const custodians = [{ userId: 8, displayName: 'Ana Custodia' }];
+
+    function withContext(extra: Partial<CashAllocationContext>): void {
+      service.getCashAllocationContext.mockImplementation((_officeId, currencyCode) =>
+        of({
+          ...context,
+          ...extra,
+          currencyCode: currencyCode ?? null,
+          currencies: currencyCode
+            ? context.currencies.filter((currency) => currency.code === currencyCode)
+            : context.currencies
+        })
+      );
+      restart();
+    }
+
+    function render(): void {
+      fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+      fixture.detectChanges();
+    }
+
+    function element(testId: string): HTMLElement | null {
+      render();
+      return fixture.nativeElement.querySelector(`[data-testid="${testId}"]`);
+    }
+
+    function text(testId: string): string {
+      return (element(testId)?.textContent ?? '').replace(/\s+/g, ' ').trim();
+    }
+
+    function checkTexts(): string[] {
+      render();
+      return Array.from(
+        fixture.nativeElement.querySelectorAll(
+          '[data-testid="cash-allocation-checks"] li span'
+        ) as NodeListOf<HTMLElement>
+      ).map((item) => item.textContent!.trim());
+    }
+
+    function askCustodian(): void {
+      withContext({ vaultOpenedToday: false, signatureRequired: true, custodians });
+      enterCash();
+      component.custodianControl.setValue(8);
+      (element('cash-allocation-signature-request') as HTMLButtonElement).click();
+    }
+
+    it('asks the chosen custodian to sign the counted opening and holds the review', () => {
+      withContext({ vaultOpenedToday: false, signatureRequired: true, custodians });
+      expect(component.canRequestSignature).toBe(false);
+      enterCash();
+      expect(component.canRequestSignature).toBe(false);
+      expect(element('cash-allocation-custodian')).not.toBeNull();
+      component.custodianControl.setValue(8);
+      expect(component.canRequestSignature).toBe(true);
+      expect(text('cash-allocation-second-signer')).toContain('Ana Custodia');
+
+      (element('cash-allocation-signature-request') as HTMLButtonElement).click();
+
+      expect(service.requestCashAllocationSignature).toHaveBeenCalledWith(
+        expect.objectContaining({
+          operationType: 'SAFE_VAULT_OPENING',
+          amount: '200.75',
+          idempotencyKey: expect.any(String)
+        }),
+        8
+      );
+      expect(component.signaturePending).toBe(true);
+      expect(text('cash-allocation-signature-status')).toBe('cashAllocation.signature.waiting');
+      expect(element('cash-allocation-signature-request')).toBeNull();
+      expect(element('cash-allocation-signature-withdraw')).not.toBeNull();
+      expect(component.canPreview).toBe(false);
+      expect(text('cash-allocation-signature-hint')).toBe('cashAllocation.signature.reviewLocked');
+      expect(checkTexts()).toContain('cashAllocation.checks.signaturePending');
+    });
+
+    it('follows the request and reviews the allocation with the approved signature', () => {
+      jest.useFakeTimers();
+      try {
+        askCustodian();
+        const asked = service.requestCashAllocationSignature.mock.calls[0][0];
+        service.getCashAllocationSignatureRequest.mockReturnValueOnce(of({ ...signatureRequest, status: 'APPROVED' }));
+        jest.advanceTimersByTime(SIGNATURE_POLL_MS);
+        expect(service.getCashAllocationSignatureRequest).toHaveBeenCalledWith(31);
+        expect(component.signatureApproved).toBe(true);
+        expect(component.canPreview).toBe(true);
+        expect(element('cash-allocation-signature-hint')).toBeNull();
+        expect(checkTexts()).toContain('cashAllocation.checks.custodianSigned');
+
+        component.preview();
+        expect(service.previewCashAllocation).toHaveBeenCalledWith(
+          expect.objectContaining({ idempotencyKey: asked.idempotencyKey, signatureRequestId: 31 })
+        );
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('keeps following an approval and locks the review again when the server lets it expire', () => {
+      jest.useFakeTimers();
+      try {
+        askCustodian();
+        service.getCashAllocationSignatureRequest.mockReturnValue(of({ ...signatureRequest, status: 'APPROVED' }));
+        jest.advanceTimersByTime(SIGNATURE_POLL_MS * 3);
+        expect(service.getCashAllocationSignatureRequest).toHaveBeenCalledTimes(3);
+        expect(component.canPreview).toBe(true);
+
+        service.getCashAllocationSignatureRequest.mockReturnValue(of({ ...signatureRequest, status: 'EXPIRED' }));
+        jest.advanceTimersByTime(SIGNATURE_POLL_MS);
+        expect(component.signatureApproved).toBe(false);
+        expect(component.canPreview).toBe(false);
+        expect(text('cash-allocation-signature-status')).toBe('cashAllocation.signature.expired');
+        expect(text('cash-allocation-signature-request')).toContain('cashAllocation.signature.askAgain');
+
+        jest.advanceTimersByTime(SIGNATURE_POLL_MS * 3);
+        expect(service.getCashAllocationSignatureRequest).toHaveBeenCalledTimes(4);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('rereads the approval when the preview refuses its signature', () => {
+      jest.useFakeTimers();
+      try {
+        askCustodian();
+        service.getCashAllocationSignatureRequest.mockReturnValueOnce(of({ ...signatureRequest, status: 'APPROVED' }));
+        jest.advanceTimersByTime(SIGNATURE_POLL_MS);
+        service.previewCashAllocation.mockReturnValueOnce(
+          throwError(() => ({
+            status: 403,
+            error: {
+              errors: [{ userMessageGlobalisationCode: 'error.msg.base.teller.cash.allocation.signature.invalid' }]
+            }
+          }))
+        );
+        service.getCashAllocationSignatureRequest.mockReturnValueOnce(of({ ...signatureRequest, status: 'CANCELLED' }));
+        component.preview();
+        expect(component.signatureApproved).toBe(false);
+        expect(text('cash-allocation-signature-status')).toBe('cashAllocation.signature.cancelled');
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('withdraws a request that comes back after the operation changed', () => {
+      withContext({ vaultOpenedToday: false, signatureRequired: true, custodians });
+      enterCash();
+      component.custodianControl.setValue(8);
+      const asking = new Subject<CashAllocationSignatureRequest>();
+      service.requestCashAllocationSignature.mockReturnValueOnce(asking);
+      component.requestSignature();
+      component.allocationForm.controls.operationType.setValue('HEAD_CASHIER_ALLOCATION');
+      component.operationChanged();
+
+      asking.next(signatureRequest);
+      asking.complete();
+      expect(service.cancelCashAllocationSignatureRequest).toHaveBeenCalledWith(31);
+      expect(component.signatureRequest).toBeUndefined();
+      expect(service.getCashAllocationSignatureRequest).not.toHaveBeenCalled();
+    });
+
+    it('keeps a withdrawal the server did not confirm and sends it again', () => {
+      askCustodian();
+      service.cancelCashAllocationSignatureRequest.mockReturnValueOnce(throwError(() => ({ status: 503 })));
+      (element('cash-allocation-signature-withdraw') as HTMLButtonElement).click();
+      expect(component.unwithdrawnRequests.map((request) => request.id)).toEqual([31]);
+      expect(text('cash-allocation-withdraw-failed')).toContain('cashAllocation.signature.withdrawFailed');
+
+      (element('cash-allocation-withdraw-retry') as HTMLButtonElement).click();
+      expect(service.cancelCashAllocationSignatureRequest).toHaveBeenCalledTimes(2);
+      expect(component.unwithdrawnRequests).toEqual([]);
+      expect(element('cash-allocation-withdraw-failed')).toBeNull();
+    });
+
+    it('is done with a withdrawal the server already closed', () => {
+      askCustodian();
+      service.cancelCashAllocationSignatureRequest.mockReturnValueOnce(
+        throwError(() => ({
+          status: 403,
+          error: {
+            errors: [{ userMessageGlobalisationCode: 'error.msg.base.teller.cash.allocation.signature.request.closed' }]
+          }
+        }))
+      );
+      (element('cash-allocation-signature-withdraw') as HTMLButtonElement).click();
+      expect(component.unwithdrawnRequests).toEqual([]);
+    });
+
+    it('keeps the approval beside the request in the recovery record and restores it', () => {
+      jest.useFakeTimers();
+      try {
+        askCustodian();
+        service.getCashAllocationSignatureRequest.mockReturnValueOnce(of({ ...signatureRequest, status: 'APPROVED' }));
+        jest.advanceTimersByTime(SIGNATURE_POLL_MS);
+        dialog.open.mockReturnValue({ afterClosed: () => of(true) });
+        service.createCashAllocation.mockReturnValueOnce(new Subject<CashAllocationReceipt>());
+        component.preview();
+      } finally {
+        jest.useRealTimers();
+      }
+      const saves = (sessionStorage.setItem as jest.Mock).mock.calls;
+      const record = JSON.parse(saves[saves.length - 1][1]);
+      expect(record.request.signatureRequestId).toBeUndefined();
+      expect(record.secondSignature).toEqual({ signatureRequestId: 31 });
+
+      restart();
+      expect(component.recoveryRequest?.signatureRequestId).toBe(31);
+      expect(component.recoveryRequest?.idempotencyKey).toBe(record.request.idempotencyKey);
+    });
+
+    it('reports a declined request and offers to ask again', () => {
+      jest.useFakeTimers();
+      try {
+        askCustodian();
+        service.getCashAllocationSignatureRequest.mockReturnValueOnce(of({ ...signatureRequest, status: 'REJECTED' }));
+        jest.advanceTimersByTime(SIGNATURE_POLL_MS);
+        expect(text('cash-allocation-signature-status')).toBe('cashAllocation.signature.rejected');
+        expect(text('cash-allocation-signature-request')).toContain('cashAllocation.signature.askAgain');
+        expect(component.canPreview).toBe(false);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it('stops covering an allocation whose count changed, and withdraws it when asking again', () => {
+      askCustodian();
+      component.denominations.at(0).controls.quantity.setValue(5);
+      expect(component.signatureCurrent).toBe(false);
+      expect(text('cash-allocation-signature-status')).toBe('cashAllocation.signature.changed');
+      expect(component.canRequestSignature).toBe(true);
+
+      (element('cash-allocation-signature-request') as HTMLButtonElement).click();
+      expect(service.cancelCashAllocationSignatureRequest).toHaveBeenCalledWith(31);
+      expect(service.requestCashAllocationSignature).toHaveBeenCalledTimes(2);
+      const [
+        first,
+        second
+      ] = service.requestCashAllocationSignature.mock.calls.map((call) => call[0]);
+      expect(second.idempotencyKey).not.toBe(first.idempotencyKey);
+    });
+
+    it('withdraws a pending request', () => {
+      askCustodian();
+      (element('cash-allocation-signature-withdraw') as HTMLButtonElement).click();
+      expect(service.cancelCashAllocationSignatureRequest).toHaveBeenCalledWith(31);
+      expect(component.signatureRequest).toBeUndefined();
+      expect(element('cash-allocation-signature-request')).not.toBeNull();
+    });
+
+    it('asks the receiving cashier of a supply without naming a signer', () => {
+      withContext({ signatureRequired: true, custodians });
+      component.allocationForm.controls.operationType.setValue('HEAD_CASHIER_ALLOCATION');
+      component.operationChanged();
+      component.allocationForm.controls.destinationCashierId.setValue(10);
+      enterCash();
+      expect(element('cash-allocation-custodian')).toBeNull();
+      expect(text('cash-allocation-second-signer')).toContain('Head Cashier');
+      expect(checkTexts()).toContain('cashAllocation.checks.receiverMissing');
+
+      (element('cash-allocation-signature-request') as HTMLButtonElement).click();
+
+      expect(service.requestCashAllocationSignature).toHaveBeenCalledWith(
+        expect.objectContaining({ operationType: 'HEAD_CASHIER_ALLOCATION', destinationCashierId: 10 }),
+        null
+      );
+    });
+
+    it('explains why a signature request was refused', () => {
+      service.requestCashAllocationSignature.mockReturnValueOnce(
+        throwError(() => ({
+          status: 403,
+          error: {
+            errors: [{ userMessageGlobalisationCode: 'error.msg.base.teller.cash.allocation.signature.signer.invalid' }]
+          }
+        }))
+      );
+      askCustodian();
+      expect(text('cash-allocation-signature-error')).toBe('cashAllocation.errors.signatureSigner');
+      expect(component.signatureRequest).toBeUndefined();
+    });
+
+    it('says when no other custodian can sign in the office', () => {
+      withContext({ vaultOpenedToday: false, signatureRequired: true, custodians: [] });
+      enterCash();
+      expect(text('cash-allocation-no-custodians')).toBe('cashAllocation.signature.noCustodians');
+      expect(component.canRequestSignature).toBe(false);
+    });
+
+    it('keeps the approved request on a recovered post and retries the same identity', () => {
+      jest.useFakeTimers();
+      try {
+        askCustodian();
+        service.getCashAllocationSignatureRequest.mockReturnValueOnce(of({ ...signatureRequest, status: 'APPROVED' }));
+        jest.advanceTimersByTime(SIGNATURE_POLL_MS);
+      } finally {
+        jest.useRealTimers();
+      }
+      service.createCashAllocation.mockReturnValueOnce(throwError(() => ({ status: 0 })));
+      dialog.open.mockReturnValue({ afterClosed: () => of(true) });
+      component.preview();
+      const posted = service.createCashAllocation.mock.calls[0][0];
+      expect(posted.signatureRequestId).toBe(31);
+
+      restart();
+      expect(component.recoveryWarning).toBe('');
+      expect(component.canRetryPost).toBe(true);
+      component.retryPosting();
+      expect(service.createCashAllocation.mock.calls[1][0]).toEqual(posted);
+      expect(component.receipt).toEqual(receipt);
+    });
+
+    it('lists who signed on the receipt', () => {
+      component.receipt = {
+        ...receipt,
+        signatures: [
+          { role: 'CUSTODIAN', userId: 1453, displayName: 'Iris Inicia', signedOnUtc: '2026-09-26T10:00:00Z' },
+          { role: 'CUSTODIAN', userId: 8, displayName: 'Ana Custodia', signedOnUtc: '2026-09-26T10:00:00Z' }
+        ]
+      };
+      render();
+      const signers = Array.from(
+        fixture.nativeElement.querySelectorAll(
+          '[data-testid="cash-allocation-receipt-signatures"] li'
+        ) as NodeListOf<HTMLElement>
+      ).map((item) => item.querySelector('strong')!.textContent!.trim());
+      expect(signers).toEqual([
+        'Iris Inicia',
+        'Ana Custodia'
+      ]);
+      expect(text('cash-allocation-receipt-signatures')).toContain('cashAllocation.receipt.roles.CUSTODIAN');
+    });
+
+    it('leaves the signer list off a receipt nobody co-signed', () => {
+      component.receipt = { ...receipt, signatures: [] };
+      expect(element('cash-allocation-receipt-signatures')).toBeNull();
+    });
+
+    describe('signatures waiting for me', () => {
+      const waiting = {
+        ...signatureRequest,
+        id: 44,
+        operationType: 'HEAD_CASHIER_ALLOCATION' as const,
+        destinationCashierId: 10,
+        signerRole: 'RECEIVER' as const,
+        denominations: [
+          { denominationId: 'crc-note-100', quantity: 2 },
+          { denominationId: 'crc-coin-025', quantity: 3 }
+        ]
+      };
+
+      it('lists the requests and signs one', () => {
+        service.getCashAllocationSignatureRequests.mockReturnValue(of([waiting]));
+        restart();
+        expect(service.getCashAllocationSignatureRequests).toHaveBeenCalled();
+        const inbox = text('cash-allocation-inbox');
+        expect(inbox).toContain('cashAllocation.inbox.title');
+        expect(inbox).toContain('cashAllocation.inbox.asks');
+        expect(inbox).toContain('₡200.75');
+        expect(component.inboxPieces(waiting)).toBe(5);
+        expect(component.inboxCashier(waiting)).toBe('Head Cashier');
+        expect(element('cash-allocation-inbox-source')).toBeNull();
+
+        (element('cash-allocation-inbox-approve') as HTMLButtonElement).click();
+        expect(service.approveCashAllocationSignatureRequest).toHaveBeenCalledWith(44);
+        expect(element('cash-allocation-inbox')).toBeNull();
+      });
+
+      it('shows where the cash of an opening comes from', () => {
+        service.getCashAllocationSignatureRequests.mockReturnValue(
+          of([{ ...signatureRequest, fundingSourceId: 1, fundingSourceName: 'Bank seed funding' }])
+        );
+        restart();
+        expect(text('cash-allocation-inbox-source')).toBe('cashAllocation.labels.fundingSource: Bank seed funding');
+      });
+
+      it('declines a request', () => {
+        service.getCashAllocationSignatureRequests.mockReturnValue(of([waiting]));
+        restart();
+        (element('cash-allocation-inbox-reject') as HTMLButtonElement).click();
+        expect(service.rejectCashAllocationSignatureRequest).toHaveBeenCalledWith(44);
+        expect(component.signatureInbox).toEqual([]);
+      });
+
+      it('keeps a request that could not be decided and says why', () => {
+        service.getCashAllocationSignatureRequests.mockReturnValue(of([waiting]));
+        service.approveCashAllocationSignatureRequest.mockReturnValueOnce(
+          throwError(() => ({
+            status: 403,
+            error: {
+              errors: [
+                { userMessageGlobalisationCode: 'error.msg.base.teller.cash.allocation.signature.request.closed' }
+              ]
+            }
+          }))
+        );
+        restart();
+        (element('cash-allocation-inbox-approve') as HTMLButtonElement).click();
+        expect(text('cash-allocation-inbox-error')).toBe('cashAllocation.errors.signatureClosed');
+        expect(component.signatureInbox).toEqual([waiting]);
+      });
+
+      it('shows nothing when no request is waiting or the list cannot be read', () => {
+        service.getCashAllocationSignatureRequests.mockReturnValue(throwError(() => ({ status: 403 })));
+        restart();
+        expect(element('cash-allocation-inbox')).toBeNull();
+        expect(component.errorMessage).toBe('');
+      });
     });
   });
 });

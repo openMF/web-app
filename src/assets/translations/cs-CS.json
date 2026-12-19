@@ -372,7 +372,10 @@
       "printReceipt": "Vytisknout stvrzenku",
       "reprintReceipt": "Znovu vytisknout stvrzenku",
       "retrySameTransaction": "Opakovat stejnou transakci",
-      "configureDenominations": "Konfigurovat nominální hodnoty"
+      "configureDenominations": "Konfigurovat nominální hodnoty",
+      "standardFund": "Použít standardní fond · {{amount}}",
+      "clear": "Vymazat",
+      "review": "Zkontrolovat a potvrdit"
     },
     "denominationTypes": {
       "BANKNOTE": "Bankovka",
@@ -406,7 +409,15 @@
       "cashier": "Pro tuto pobočku a obchodní den není dostupné způsobilé přiřazení pokladníka.",
       "businessDate": "Obchodní den se změnil. Znovu načtěte stránku pro aktuální kontext.",
       "accounting": "Chybí povinné účetní mapování. Požádejte oprávněného správce o kontrolu účtů trezoru, pokladny a protiúčtu počátečních zůstatků.",
-      "accountingMapping": "K finanční aktivitě {{mapping}} není přiřazen žádný účet hlavní knihy, proto tuto transakci nelze zaúčtovat. Nic nebylo zaúčtováno."
+      "accountingMapping": "K finanční aktivitě {{mapping}} není přiřazen žádný účet hlavní knihy, proto tuto transakci nelze zaúčtovat. Nic nebylo zaúčtováno.",
+      "signatureRequired": "Toto přidělení musí podepsat druhá osoba.",
+      "signatureInvalid": "Podpis pro toto přidělení neplatí nebo vypršel. Požádejte o něj znovu.",
+      "signatureSelf": "Podepsat musí jiná osoba.",
+      "signatureScope": "Pobočka je mimo hierarchii podepisujícího.",
+      "signatureReceiver": "Toto zásobení může podepsat jen přijímající pokladník.",
+      "signatureSigner": "Vyberte aktivního uživatele, který smí podepisovat přidělení hotovosti.",
+      "signatureInitiator": "Uživatel připravující přidělení není aktivní.",
+      "signatureClosed": "Žádost už není otevřená: byla vyřízena, stažena nebo vypršela."
     },
     "labels": {
       "businessDate": "Obchodní datum",
@@ -430,7 +441,11 @@
       "type": "Typ",
       "vaultBalance": "Zůstatek trezoru",
       "vouchersInflow": "Příjem poukázek",
-      "vouchersOutflow": "Výdej poukázek"
+      "vouchersOutflow": "Výdej poukázek",
+      "vault": "Trezor",
+      "fundingSource": "Původ prostředků",
+      "openingBalances": "Počáteční zůstatky (účetní mapování)",
+      "availableToTransfer": "K dispozici k převodu"
     },
     "operations": {
       "HEAD_CASHIER_ALLOCATION": "Zásobení hlavního pokladníka",
@@ -448,7 +463,12 @@
       "sourceAfter": "Konečný zůstatek zdroje",
       "sourceBefore": "Počáteční zůstatek zdroje",
       "status": "Stav",
-      "title": "Stvrzenka o přidělení hotovosti"
+      "title": "Stvrzenka o přidělení hotovosti",
+      "roles": {
+        "CUSTODIAN": "Správce",
+        "DELIVERER": "Předává",
+        "RECEIVER": "Přijímá"
+      }
     },
     "status": {
       "loading": "Načítá se konfigurace přidělení hotovosti...",
@@ -471,6 +491,125 @@
       "storage": "Údaje pro obnovu přidělení hotovosti nejsou dostupné. Zkontrolujte úložiště relace a zkuste to znovu.",
       "scope": "Toto přidělení patří jinému serveru, tenantovi, uživateli nebo pobočce. Pro obnovu se vraťte do původního přihlášení.",
       "changed": "Údaje pro obnovu nebo rozsah přihlášení se změnily. Načtěte stránku znovu pro obnovu aktuálního požadavku."
+    },
+    "progress": {
+      "label": "Průběh",
+      "step1": "Operace",
+      "step2": "Počítání",
+      "step3": "Potvrzení"
+    },
+    "cards": {
+      "SAFE_VAULT_OPENING": {
+        "title": "Otevření pokladny / trezoru",
+        "description": "Počáteční hotovost dne. Jednou za datum a měnu."
+      },
+      "HEAD_CASHIER_ALLOCATION": {
+        "title": "Zásobení hlavního pokladníka",
+        "description": "Trezor → hlavní pokladník."
+      },
+      "OPERATIONAL_TELLER_ALLOCATION": {
+        "title": "Zásobení provozního pokladníka",
+        "description": "Hlavní pokladník → provozní pokladník."
+      },
+      "VAULT_RESTOCK": {
+        "title": "Doplnění trezoru",
+        "description": "Hotovost přijatá z banky."
+      },
+      "doneToday": "Dnes již zaznamenáno v {{currency}}",
+      "suppliedToday": "Dnes hotovo · {{amount}} {{currency}}",
+      "requiresOpenVault": "Vyžaduje otevřený trezor",
+      "requiresHeadCashier": "Vyžaduje zásobeného hlavního pokladníka",
+      "noVaultPermission": "Vyžaduje oprávnění k trezoru"
+    },
+    "vault": {
+      "open": "Otevřený",
+      "closed": "Zavřený"
+    },
+    "count": {
+      "openingTitle": "Počítání otevírací hotovosti",
+      "openingHint": "Zaznamenejte, kolik kusů každé nominální hodnoty jde do trezoru.",
+      "supplyHint": "Spočítejte kusy, které opouštějí zdroj. Každá nominální hodnota ukazuje mezisoučet.",
+      "billsHeading": "Bankovky",
+      "coinsHeading": "Mince",
+      "bills": "Bankovky",
+      "coins": "Mince",
+      "pieces": "Kusy",
+      "openingAmount": "Otevírací částka",
+      "transferAmount": "Částka k převodu",
+      "decrease": "Odebrat jeden kus {{value}}",
+      "increase": "Přidat jeden kus {{value}}",
+      "quantityOf": "Počet {{value}}"
+    },
+    "summary": {
+      "title": "Souhrn",
+      "vaultBalance": "Zůstatek trezoru",
+      "sourceBalance": "Zůstatek zdroje",
+      "afterOpening": "Po otevření",
+      "afterTransfer": "Po převodu",
+      "vaultLimit": "Limit trezoru {{amount}}",
+      "sourceUsage": "Využití zůstatku zdroje",
+      "custodians": "Správci",
+      "signatures": "Podpisy",
+      "you": "Vy · {{role}}",
+      "roleCustodian": "správce",
+      "roleDeliverer": "předává",
+      "secondCustodian": "Druhý správce",
+      "receiver": "Přijímající pokladník",
+      "requiredOpening": "Povinné pro otevření trezoru",
+      "requiredSupply": "Povinné pro předání hotovosti",
+      "optional": "Volitelné"
+    },
+    "checks": {
+      "noOpeningToday": "Dnes žádné otevření v {{currency}}",
+      "openedToday": "Dnes již bylo zaznamenáno otevření v {{currency}}",
+      "withinSource": "Částka nepřesahuje zůstatek zdroje",
+      "overSource": "Částka přesahuje zůstatek zdroje",
+      "denominations": "Nominální hodnoty {{currency}} nastaveny",
+      "noDenominations": "Nejsou nastaveny nominální hodnoty {{currency}}",
+      "withinLimit": "V rámci limitu trezoru",
+      "overLimit": "Překračuje limit trezoru",
+      "custodianMissing": "Chybí druhý správce",
+      "receiverMissing": "Chybí potvrzení příjemce",
+      "custodianSigned": "Druhý správce podepsal",
+      "receiverSigned": "Přijímající pokladník podepsal",
+      "signaturePending": "Čeká se na druhý podpis"
+    },
+    "rules": {
+      "SAFE_VAULT_OPENING": "Otevření probíhá jen jednou za datum a měnu. Chcete-li později přidat hotovost do trezoru, použijte <strong>{{restock}}</strong>.",
+      "HEAD_CASHIER_ALLOCATION": "Zásobení přesouvá hotovost z otevřeného trezoru do pokladny. První zásobení dne pokladnu otevře, další do ní hotovost přidávají.",
+      "OPERATIONAL_TELLER_ALLOCATION": "Provozní pokladny se zásobují od hlavního pokladníka, ne z trezoru. Pokud hlavní pokladník nemá dost, nejprve použijte <strong>{{head}}</strong>."
+    },
+    "footer": {
+      "opening": "Otevřít trezor s",
+      "transfer": "Převést"
+    },
+    "signature": {
+      "chooseCustodian": "Vyberte druhého správce",
+      "ask": "Požádat o podpis",
+      "askAgain": "Požádat znovu",
+      "withdraw": "Stáhnout žádost",
+      "withdrawFailed": "Žádost, kterou jste stáhli, se nepodařilo zrušit, takže ji druhá osoba stále může podepsat.",
+      "retryWithdraw": "Stáhnout znovu",
+      "ownSession": "Podepisuje ve vlastní relaci.",
+      "waiting": "Čeká se na podpis: {{name}}",
+      "approved": "Podepsáno",
+      "rejected": "{{name}} odmítl(a) podepsat",
+      "expired": "Žádost vypršela",
+      "cancelled": "Žádost stažena",
+      "changed": "Přidělení se po žádosti změnilo. Požádejte o podpis znovu.",
+      "noCustodians": "V této pobočce nemůže podepsat žádný jiný správce.",
+      "error": "Žádost o podpis se nepodařilo odeslat.",
+      "reviewLocked": "Kontrola bude možná, až druhá osoba podepíše."
+    },
+    "inbox": {
+      "title": "Podpisy čekající na vás",
+      "asks": "{{name}} žádá o váš podpis",
+      "approve": "Podepsat",
+      "reject": "Odmítnout",
+      "expires": "Vyprší v {{time}}",
+      "pieces": "{{count}} ks",
+      "to": "Pro {{name}}",
+      "error": "Žádost se nepodařilo vyřídit."
     }
   },
   "denominationCatalog": {

@@ -7,390 +7,907 @@
 -->
 
 <div class="container cash-allocation">
-  <mat-card>
-    <mat-card-content>
+  <div class="page">
+    <header class="page-header">
       <h2>{{ 'cashAllocation.title' | translate }}</h2>
-
-      @if (isLoading) {
-        <div class="loading-state" role="status" aria-live="polite">
-          <mat-spinner diameter="40"></mat-spinner>
-          <span>{{ 'cashAllocation.status.loading' | translate }}</span>
-        </div>
-      }
-
-      <ng-template #errorAlert>
-        <div class="error-message" role="alert" data-testid="cash-allocation-error">
-          {{ errorMessage | translate: { mapping: accountingMapping | translate } }}
-        </div>
-        @if (errorMessage === 'cashAllocation.errors.accountingMapping') {
-          @if (canConfigureAccounting) {
-            <p class="workflow-guidance">
-              {{
-                'cashAllocation.guidance.configureAccounting' | translate: { mapping: accountingMapping | translate }
-              }}
-            </p>
-            <a
-              mat-stroked-button
-              class="accounting-link"
-              routerLink="/accounting/financial-activity-mappings"
-              data-testid="cash-allocation-configure-accounting"
+      @if (canRead) {
+        <ol class="progress-steps" [attr.aria-label]="'cashAllocation.progress.label' | translate">
+          @for (step of [1, 2, 3]; track step) {
+            <li
+              [class.done]="step < progressStep"
+              [class.current]="step === progressStep"
+              [attr.aria-current]="step === progressStep ? 'step' : null"
+              data-testid="cash-allocation-progress-step"
             >
-              {{ 'labels.text.Financial Activity Mappings' | translate }}
-            </a>
-          } @else {
-            <p class="workflow-guidance" data-testid="cash-allocation-request-accounting">
-              {{ 'cashAllocation.guidance.requestAccounting' | translate: { mapping: accountingMapping | translate } }}
-            </p>
+              <span class="step-marker" aria-hidden="true">
+                @if (step < progressStep) {
+                  <mat-icon>check</mat-icon>
+                } @else {
+                  {{ step }}
+                }
+              </span>
+              <span>{{ 'cashAllocation.progress.step' + step | translate }}</span>
+            </li>
           }
-        }
-      </ng-template>
+        </ol>
+      }
+    </header>
 
-      @if (errorMessage && !showsErrorAtActions) {
-        <ng-container [ngTemplateOutlet]="errorAlert"></ng-container>
-        @if (canRead && (!context || denominations.length === 0) && !receipt) {
-          <button
-            data-testid="cash-allocation-context-retry"
+    @if (canSign && signatureInbox.length > 0) {
+      <section
+        class="panel signature-inbox"
+        data-testid="cash-allocation-inbox"
+        aria-labelledby="cash-allocation-inbox-title"
+      >
+        <h3 id="cash-allocation-inbox-title">
+          <mat-icon aria-hidden="true">draw</mat-icon>
+          {{ 'cashAllocation.inbox.title' | translate }}
+        </h3>
+        <ul>
+          @for (request of signatureInbox; track request.id) {
+            <li data-testid="cash-allocation-inbox-request">
+              <span class="avatar" aria-hidden="true">{{ initials(request.initiatorName) }}</span>
+              <div class="inbox-text">
+                <strong>{{ 'cashAllocation.inbox.asks' | translate: { name: request.initiatorName } }}</strong>
+                <span>
+                  {{ 'cashAllocation.cards.' + request.operationType + '.title' | translate }} ·
+                  <strong>{{ inboxAmount(request) }}</strong> ·
+                  {{ 'cashAllocation.inbox.pieces' | translate: { count: inboxPieces(request) } }}
+                  @if (inboxCashier(request); as cashier) {
+                    · {{ 'cashAllocation.inbox.to' | translate: { name: cashier } }}
+                  }
+                  @if (request.fundingSourceName) {
+                    ·
+                    <span data-testid="cash-allocation-inbox-source"
+                      >{{ 'cashAllocation.labels.fundingSource' | translate }}: {{ request.fundingSourceName }}</span
+                    >
+                  }
+                </span>
+                <span class="inbox-meta">
+                  {{
+                    (request.signerRole === 'CUSTODIAN'
+                      ? 'cashAllocation.summary.secondCustodian'
+                      : 'cashAllocation.summary.receiver'
+                    ) | translate
+                  }}
+                  ·
+                  {{ 'cashAllocation.inbox.expires' | translate: { time: (request.expiresOnUtc | date: 'shortTime') } }}
+                  @if (request.note) {
+                    · {{ request.note }}
+                  }
+                </span>
+              </div>
+              <div class="inbox-actions">
+                <button
+                  mat-stroked-button
+                  type="button"
+                  data-testid="cash-allocation-inbox-reject"
+                  [disabled]="decidingRequestId !== undefined"
+                  (click)="decideSignatureRequest(request, false)"
+                >
+                  {{ 'cashAllocation.inbox.reject' | translate }}
+                </button>
+                <button
+                  mat-flat-button
+                  color="primary"
+                  type="button"
+                  data-testid="cash-allocation-inbox-approve"
+                  [disabled]="decidingRequestId !== undefined"
+                  (click)="decideSignatureRequest(request, true)"
+                >
+                  {{ 'cashAllocation.inbox.approve' | translate }}
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+        @if (inboxError) {
+          <p class="signature-error" role="alert" data-testid="cash-allocation-inbox-error">
+            {{ inboxError | translate }}
+          </p>
+        }
+      </section>
+    }
+
+    @if (isLoading) {
+      <div class="loading-state" role="status" aria-live="polite">
+        <mat-spinner diameter="40"></mat-spinner>
+        <span>{{ 'cashAllocation.status.loading' | translate }}</span>
+      </div>
+    }
+
+    <ng-template #errorAlert>
+      <div class="error-message" role="alert" data-testid="cash-allocation-error">
+        {{ errorMessage | translate: { mapping: accountingMapping | translate } }}
+      </div>
+      @if (errorMessage === 'cashAllocation.errors.accountingMapping') {
+        @if (canConfigureAccounting) {
+          <p class="workflow-guidance">
+            {{ 'cashAllocation.guidance.configureAccounting' | translate: { mapping: accountingMapping | translate } }}
+          </p>
+          <a
             mat-stroked-button
-            type="button"
-            (click)="retryContext()"
-            [disabled]="isLoading"
+            class="accounting-link"
+            routerLink="/accounting/financial-activity-mappings"
+            data-testid="cash-allocation-configure-accounting"
           >
-            {{ 'labels.buttons.Retry' | translate }}
-          </button>
+            {{ 'labels.text.Financial Activity Mappings' | translate }}
+          </a>
+        } @else {
+          <p class="workflow-guidance" data-testid="cash-allocation-request-accounting">
+            {{ 'cashAllocation.guidance.requestAccounting' | translate: { mapping: accountingMapping | translate } }}
+          </p>
         }
       }
+    </ng-template>
 
-      @if (recoveryWarning) {
-        <p class="error-message" role="alert" data-testid="cash-allocation-recovery-warning">
-          {{ recoveryWarning | translate }}
-        </p>
-      }
-      @if (canDiscardRecovery) {
+    @if (errorMessage && !showsErrorAtActions) {
+      <ng-container [ngTemplateOutlet]="errorAlert"></ng-container>
+      @if (canRead && (!context || denominations.length === 0) && !receipt) {
         <button
+          data-testid="cash-allocation-context-retry"
           mat-stroked-button
           type="button"
-          data-testid="cash-allocation-discard-recovery"
-          (click)="discardRecovery()"
+          (click)="retryContext()"
+          [disabled]="isLoading"
         >
-          {{ 'cashAllocation.recovery.discard' | translate }}
+          {{ 'labels.buttons.Retry' | translate }}
         </button>
       }
+    }
 
-      @if (canRetryPost) {
-        @if (allocationRecorded) {
-          <p class="workflow-guidance" role="status" data-testid="cash-allocation-recorded">
-            {{ 'cashAllocation.guidance.recorded' | translate }}
-          </p>
-        } @else {
-          <p class="workflow-guidance" role="status">{{ 'cashAllocation.guidance.pending' | translate }}</p>
-        }
-        <p>
-          {{ 'cashAllocation.labels.businessDate' | translate }}: {{ recoveryRequest?.businessDate }} ·
-          {{ 'cashAllocation.labels.totalCash' | translate }}: {{ recoveryRequest?.amount }}
-          {{ recoveryRequest?.currencyCode }}
+    @if (recoveryWarning) {
+      <p class="error-message" role="alert" data-testid="cash-allocation-recovery-warning">
+        {{ recoveryWarning | translate }}
+      </p>
+    }
+    @if (canDiscardRecovery) {
+      <button
+        mat-stroked-button
+        type="button"
+        data-testid="cash-allocation-discard-recovery"
+        (click)="discardRecovery()"
+      >
+        {{ 'cashAllocation.recovery.discard' | translate }}
+      </button>
+    }
+
+    @if (canRetryPost) {
+      @if (allocationRecorded) {
+        <p class="workflow-guidance" role="status" data-testid="cash-allocation-recorded">
+          {{ 'cashAllocation.guidance.recorded' | translate }}
         </p>
-        <button mat-stroked-button type="button" (click)="retryPosting()" [disabled]="isPosting">
-          @if (allocationRecorded) {
-            {{ 'labels.buttons.Retry' | translate }}
-          } @else {
-            {{ 'cashAllocation.actions.retrySameTransaction' | translate }}
-          }
-        </button>
+      } @else {
+        <p class="workflow-guidance" role="status">{{ 'cashAllocation.guidance.pending' | translate }}</p>
       }
+      <p>
+        {{ 'cashAllocation.labels.businessDate' | translate }}: {{ recoveryRequest?.businessDate }} ·
+        {{ 'cashAllocation.labels.totalCash' | translate }}: {{ recoveryRequest?.amount }}
+        {{ recoveryRequest?.currencyCode }}
+      </p>
+      <button mat-stroked-button type="button" (click)="retryPosting()" [disabled]="isPosting">
+        @if (allocationRecorded) {
+          {{ 'labels.buttons.Retry' | translate }}
+        } @else {
+          {{ 'cashAllocation.actions.retrySameTransaction' | translate }}
+        }
+      </button>
+    }
 
-      @if (!receipt && canRead) {
-        @if (context && !isLoading && currencyOptions.length === 0) {
-          <div class="empty-state" role="status">{{ 'cashAllocation.empty.currencies' | translate }}</div>
-        } @else if (currencyOptions.length > 0) {
-          <form [formGroup]="allocationForm" (ngSubmit)="preview()">
-            <div class="form-grid">
-              <mat-form-field>
-                <mat-label>{{ 'cashAllocation.labels.operation' | translate }}</mat-label>
-                <mat-select formControlName="operationType" (selectionChange)="operationChanged()">
-                  @for (operation of operationTypes; track operation) {
-                    <mat-option [value]="operation">
-                      {{ 'cashAllocation.operations.' + operation | translate }}
-                    </mat-option>
+    @if (!receipt && canRead) {
+      @if (context && !isLoading && currencyOptions.length === 0) {
+        <div class="empty-state" role="status">{{ 'cashAllocation.empty.currencies' | translate }}</div>
+      } @else if (currencyOptions.length > 0) {
+        <form [formGroup]="allocationForm" (ngSubmit)="preview()">
+          <div
+            class="operation-cards"
+            role="radiogroup"
+            [attr.aria-label]="'cashAllocation.labels.operation' | translate"
+          >
+            @for (card of operationCards; track card.id) {
+              @let state = cardState(card);
+              <button
+                type="button"
+                role="radio"
+                class="operation-card"
+                [class.selected]="card.id === operationType"
+                [attr.aria-checked]="card.id === operationType"
+                [disabled]="state.disabled || (!canSwitchOperation && card.id !== operationType)"
+                [attr.data-testid]="'cash-allocation-card-' + card.id"
+                (click)="selectOperation(card)"
+              >
+                <span class="card-icon" aria-hidden="true"
+                  ><mat-icon>{{ card.icon }}</mat-icon></span
+                >
+                <span class="card-text">
+                  <strong>{{ card.titleKey | translate }}</strong>
+                  <span class="card-description">{{ card.descriptionKey | translate }}</span>
+                  @if (state.reasonKey) {
+                    <span class="card-badge reason">
+                      <mat-icon aria-hidden="true">lock</mat-icon>{{ state.reasonKey | translate: state.params }}
+                    </span>
                   }
-                </mat-select>
-              </mat-form-field>
+                  @if (state.doneKey) {
+                    <span class="card-badge done">
+                      <mat-icon aria-hidden="true">check</mat-icon>{{ state.doneKey | translate: state.params }}
+                    </span>
+                  }
+                </span>
+                @if (card.id === operationType) {
+                  <mat-icon class="card-check" aria-hidden="true">radio_button_checked</mat-icon>
+                }
+              </button>
+            }
+          </div>
 
-              <mat-form-field>
-                <mat-label>{{ 'cashAllocation.labels.currency' | translate }}</mat-label>
-                <mat-select formControlName="currencyCode" (selectionChange)="currencyChanged()">
+          <section class="panel context-strip" data-testid="cash-allocation-context">
+            @if (context && !isLoading) {
+              <div class="context-item">
+                <span>{{ 'cashAllocation.labels.businessDate' | translate }}</span>
+                <strong>{{ context.businessDate | dateFormat }}</strong>
+              </div>
+              <div class="context-item">
+                <span>{{ 'cashAllocation.labels.office' | translate }}</span>
+                <strong>{{ context.officeName }}</strong>
+              </div>
+              <div class="context-item">
+                <span>{{ 'cashAllocation.labels.vault' | translate }}</span>
+                <strong data-testid="cash-allocation-vault-balance"
+                  >{{ context.vaultBalance }} {{ allocationForm.controls.currencyCode.value }}</strong
+                >
+                @if (vaultOpened !== undefined) {
+                  <span
+                    class="vault-status"
+                    [class.open]="vaultOpened"
+                    [class.closed]="!vaultOpened"
+                    data-testid="cash-allocation-vault-status"
+                  >
+                    {{ (vaultOpened ? 'cashAllocation.vault.open' : 'cashAllocation.vault.closed') | translate }}
+                  </span>
+                }
+              </div>
+            }
+            <div class="context-item">
+              <span id="cash-allocation-currency-label">{{ 'cashAllocation.labels.currency' | translate }}</span>
+              @if (currencyOptions.length <= currencyToggleLimit) {
+                <mat-button-toggle-group
+                  formControlName="currencyCode"
+                  hideSingleSelectionIndicator
+                  aria-labelledby="cash-allocation-currency-label"
+                  (change)="currencyChanged()"
+                >
                   @for (currency of currencyOptions; track currency.code) {
-                    <mat-option [value]="currency.code">
-                      {{ currency.code }} — {{ currency.name?.trim() || (currency.code | currencyName) }}
-                    </mat-option>
+                    <mat-button-toggle
+                      [value]="currency.code"
+                      [title]="currency.name?.trim() || (currency.code | currencyName)"
+                      [aria-label]="currency.code + ' — ' + (currency.name?.trim() || (currency.code | currencyName))"
+                      >{{ currency.code }}</mat-button-toggle
+                    >
                   }
-                </mat-select>
-              </mat-form-field>
+                </mat-button-toggle-group>
+              } @else {
+                <mat-form-field subscriptSizing="dynamic">
+                  <mat-select
+                    formControlName="currencyCode"
+                    aria-labelledby="cash-allocation-currency-label"
+                    (selectionChange)="currencyChanged()"
+                  >
+                    @for (currency of currencyOptions; track currency.code) {
+                      <mat-option [value]="currency.code">
+                        {{ currency.code }} — {{ currency.name?.trim() || (currency.code | currencyName) }}
+                      </mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              }
             </div>
-
             @if (context && !isLoading) {
               @if (operationType === 'SAFE_VAULT_OPENING') {
-                <p class="workflow-guidance">{{ 'cashAllocation.guidance.opening' | translate }}</p>
-              }
-
-              <div class="context-summary">
-                <div>
-                  <span>{{ 'cashAllocation.labels.businessDate' | translate }}</span
-                  ><strong>{{ context.businessDate }}</strong>
-                </div>
-                <div>
-                  <span>{{ 'cashAllocation.labels.office' | translate }}</span
-                  ><strong>{{ context.officeName }}</strong>
-                </div>
-                <div>
-                  <span>{{ 'cashAllocation.labels.vaultBalance' | translate }}</span
-                  ><strong>{{ context.vaultBalance }} {{ allocationForm.controls.currencyCode.value }}</strong>
-                </div>
-              </div>
-
-              @if (operationType === 'OPERATIONAL_TELLER_ALLOCATION') {
-                <mat-form-field class="full-width">
-                  <mat-label>{{ 'cashAllocation.labels.transferFrom' | translate }}</mat-label>
-                  <mat-select formControlName="sourceCashierId" required>
-                    @for (cashier of sourceCashiers; track cashier.cashierId) {
-                      <mat-option [value]="cashier.cashierId">
-                        {{ cashier.cashierName }} — {{ cashier.tellerName }} ({{ cashier.currentBalance }}
-                        {{ allocationForm.controls.currencyCode.value }})
-                      </mat-option>
-                    }
-                  </mat-select>
-                  @if (sourceCashiers.length === 0) {
-                    <mat-hint>{{ 'cashAllocation.empty.headCashiers' | translate }}</mat-hint>
-                  }
-                </mat-form-field>
-              }
-
-              @if (operationType !== 'SAFE_VAULT_OPENING') {
-                <mat-form-field class="full-width">
-                  <mat-label>{{ 'cashAllocation.labels.transferTo' | translate }}</mat-label>
-                  <mat-select formControlName="destinationCashierId" required>
-                    @for (cashier of destinationCashiers; track cashier.cashierId) {
-                      <mat-option [value]="cashier.cashierId">
-                        {{ cashier.cashierName }} — {{ cashier.tellerName }}
-                      </mat-option>
-                    }
-                  </mat-select>
-                  @if (destinationCashiers.length === 0) {
-                    <mat-hint>{{ 'cashAllocation.empty.cashiers' | translate }}</mat-hint>
-                  }
-                </mat-form-field>
-              }
-
-              <section class="denominations">
-                <h3>{{ 'cashAllocation.labels.denominationBreakdown' | translate }}</h3>
-                @if (denominations.length === 0 && !errorMessage) {
-                  <div class="empty-state" role="status">
-                    <p>{{ 'cashAllocation.empty.denominations' | translate }}</p>
-                    <button
-                      mat-stroked-button
-                      type="button"
-                      data-testid="cash-allocation-denominations-retry"
-                      (click)="retryContext()"
-                      [disabled]="isLoading || isPreviewing || isConfirming || isPosting"
-                    >
-                      {{ 'labels.buttons.Retry' | translate }}
-                    </button>
-                    @if (canConfigureDenominations) {
-                      <p>
-                        {{
-                          'cashAllocation.guidance.configureDenominations'
-                            | translate: { currency: allocationForm.controls.currencyCode.value }
-                        }}
-                      </p>
-                      <a
-                        mat-stroked-button
-                        routerLink="/organization/base-teller/denomination-catalog"
-                        [queryParams]="{
-                          currencyCode: allocationForm.controls.currencyCode.value,
-                          from: 'cash-allocation'
-                        }"
-                        data-testid="cash-allocation-configure-denominations"
+                @if (fundingSources.length > 0) {
+                  <div class="context-item funding-source">
+                    <span id="cash-allocation-funding-label">{{
+                      'cashAllocation.labels.fundingSource' | translate
+                    }}</span>
+                    <mat-form-field subscriptSizing="dynamic">
+                      <mat-select
+                        formControlName="fundingSourceId"
+                        aria-labelledby="cash-allocation-funding-label"
+                        data-testid="cash-allocation-funding-source"
                       >
-                        {{ 'cashAllocation.actions.configureDenominations' | translate }}
-                      </a>
-                    } @else {
-                      <p>
-                        {{
-                          'cashAllocation.guidance.denominations'
-                            | translate: { currency: allocationForm.controls.currencyCode.value }
-                        }}
-                      </p>
+                        <mat-option [value]="null">{{
+                          'cashAllocation.labels.openingBalances' | translate
+                        }}</mat-option>
+                        @for (source of fundingSources; track source.id) {
+                          <mat-option [value]="source.id">{{ source.name }}</mat-option>
+                        }
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+                }
+              } @else if (availableToTransfer !== undefined) {
+                <div class="context-item">
+                  <span>{{ 'cashAllocation.labels.availableToTransfer' | translate }}</span>
+                  <strong class="emphasis" data-testid="cash-allocation-available"
+                    >{{ availableToTransfer }} {{ allocationForm.controls.currencyCode.value }}</strong
+                  >
+                </div>
+              }
+            }
+          </section>
+
+          <div class="workspace">
+            <section class="panel main-panel">
+              @if (context && !isLoading) {
+                @if (operationType === 'OPERATIONAL_TELLER_ALLOCATION') {
+                  <mat-form-field class="full-width">
+                    <mat-label>{{ 'cashAllocation.labels.transferFrom' | translate }}</mat-label>
+                    <mat-select formControlName="sourceCashierId" required>
+                      @for (cashier of sourceCashiers; track cashier.cashierId) {
+                        <mat-option [value]="cashier.cashierId">
+                          {{ cashier.cashierName }} — {{ cashier.tellerName }} ({{ cashier.currentBalance }}
+                          {{ allocationForm.controls.currencyCode.value }})
+                        </mat-option>
+                      }
+                    </mat-select>
+                    @if (sourceCashiers.length === 0) {
+                      <mat-hint>{{ 'cashAllocation.empty.headCashiers' | translate }}</mat-hint>
                     }
-                  </div>
-                } @else if (denominations.length > 0) {
-                  <div class="denomination-header">
-                    <span>{{ 'cashAllocation.labels.type' | translate }}</span>
-                    <span>{{ 'cashAllocation.labels.denomination' | translate }}</span>
-                    <span>{{ 'cashAllocation.labels.quantity' | translate }}</span>
-                    <span>{{ 'cashAllocation.labels.subtotal' | translate }}</span>
-                  </div>
-                  <div formArrayName="denominations">
-                    @for (
-                      denomination of denominations.controls;
-                      track denomination.controls.denominationId.value;
-                      let index = $index
-                    ) {
-                      <div class="denomination-row" [formGroupName]="index">
-                        <span>{{
-                          'cashAllocation.denominationTypes.' + denomination.controls.type.value | translate
-                        }}</span>
-                        <strong
-                          >{{ denomination.controls.value.value }}
-                          {{ allocationForm.controls.currencyCode.value }}</strong
+                  </mat-form-field>
+                }
+
+                @if (operationType !== 'SAFE_VAULT_OPENING') {
+                  <mat-form-field class="full-width">
+                    <mat-label>{{ 'cashAllocation.labels.transferTo' | translate }}</mat-label>
+                    <mat-select formControlName="destinationCashierId" required>
+                      @for (cashier of destinationCashiers; track cashier.cashierId) {
+                        <mat-option [value]="cashier.cashierId">
+                          {{ cashier.cashierName }} — {{ cashier.tellerName }}
+                        </mat-option>
+                      }
+                    </mat-select>
+                    @if (destinationCashiers.length === 0) {
+                      <mat-hint>{{ 'cashAllocation.empty.cashiers' | translate }}</mat-hint>
+                    }
+                  </mat-form-field>
+                }
+
+                <section class="denominations">
+                  @if (denominations.length === 0 && !errorMessage) {
+                    <h3>{{ 'cashAllocation.labels.denominationBreakdown' | translate }}</h3>
+                    <div class="empty-state" role="status">
+                      <p>{{ 'cashAllocation.empty.denominations' | translate }}</p>
+                      <button
+                        mat-stroked-button
+                        type="button"
+                        data-testid="cash-allocation-denominations-retry"
+                        (click)="retryContext()"
+                        [disabled]="isLoading || isPreviewing || isConfirming || isPosting"
+                      >
+                        {{ 'labels.buttons.Retry' | translate }}
+                      </button>
+                      @if (canConfigureDenominations) {
+                        <p>
+                          {{
+                            'cashAllocation.guidance.configureDenominations'
+                              | translate: { currency: allocationForm.controls.currencyCode.value }
+                          }}
+                        </p>
+                        <a
+                          mat-stroked-button
+                          routerLink="/organization/base-teller/denomination-catalog"
+                          [queryParams]="{
+                            currencyCode: allocationForm.controls.currencyCode.value,
+                            from: 'cash-allocation'
+                          }"
+                          data-testid="cash-allocation-configure-denominations"
                         >
-                        <mat-form-field>
-                          <mat-label>{{ 'cashAllocation.labels.quantity' | translate }}</mat-label>
-                          <input matInput type="number" min="0" step="1" formControlName="quantity" />
-                          @if (denomination.controls.quantity.hasError('integer')) {
-                            <mat-error>{{ 'cashAllocation.errors.integerQuantity' | translate }}</mat-error>
-                          }
-                        </mat-form-field>
-                        <strong>{{ lineTotal(denomination) }} {{ allocationForm.controls.currencyCode.value }}</strong>
+                          {{ 'cashAllocation.actions.configureDenominations' | translate }}
+                        </a>
+                      } @else {
+                        <p>
+                          {{
+                            'cashAllocation.guidance.denominations'
+                              | translate: { currency: allocationForm.controls.currencyCode.value }
+                          }}
+                        </p>
+                      }
+                    </div>
+                  } @else if (denominations.length > 0) {
+                    <div class="count-header">
+                      <span class="section-number" aria-hidden="true">2</span>
+                      <div class="count-title">
+                        <h3>
+                          {{
+                            (operationType === 'SAFE_VAULT_OPENING'
+                              ? 'cashAllocation.count.openingTitle'
+                              : 'cashAllocation.labels.denominationBreakdown'
+                            ) | translate
+                          }}
+                        </h3>
+                        <p>
+                          {{
+                            (operationType === 'SAFE_VAULT_OPENING'
+                              ? 'cashAllocation.count.openingHint'
+                              : 'cashAllocation.count.supplyHint'
+                            ) | translate
+                          }}
+                        </p>
+                      </div>
+                      <div class="count-actions">
+                        @if (standardFund; as fund) {
+                          <button
+                            mat-stroked-button
+                            type="button"
+                            class="standard-fund"
+                            data-testid="cash-allocation-standard-fund"
+                            [disabled]="allocationForm.disabled"
+                            (click)="applyStandardFund()"
+                          >
+                            {{
+                              'cashAllocation.actions.standardFund' | translate: { amount: formatAmount(fund.amount) }
+                            }}
+                          </button>
+                        }
+                        <button
+                          mat-stroked-button
+                          type="button"
+                          data-testid="cash-allocation-clear"
+                          [disabled]="allocationForm.disabled || !hasCount"
+                          (click)="clearCount()"
+                        >
+                          {{ 'cashAllocation.actions.clear' | translate }}
+                        </button>
+                      </div>
+                    </div>
+
+                    @for (group of denominationGroups; track group.type) {
+                      <h4 class="group-label">{{ group.labelKey | translate }}</h4>
+                      <div class="tiles">
+                        @for (denomination of group.controls; track denomination.controls.denominationId.value) {
+                          @let face = formatAmount(denomination.controls.value.value, true);
+                          <div
+                            class="tile"
+                            [class.filled]="(denomination.controls.quantity.value ?? 0) > 0"
+                            [class.coin]="group.type === 'COIN'"
+                            [formGroup]="denomination"
+                            [attr.data-testid]="'cash-allocation-tile-' + denomination.controls.denominationId.value"
+                          >
+                            <span class="face">
+                              @if (group.type === 'COIN') {
+                                <span class="coin-mark" aria-hidden="true"></span>
+                              }
+                              {{ face }}
+                            </span>
+                            <div class="stepper">
+                              <button
+                                type="button"
+                                class="step"
+                                data-testid="cash-allocation-decrease"
+                                [disabled]="
+                                  allocationForm.disabled || !((denomination.controls.quantity.value ?? 0) > 0)
+                                "
+                                [attr.aria-label]="'cashAllocation.count.decrease' | translate: { value: face }"
+                                (click)="step(denomination, -1)"
+                              >
+                                <mat-icon aria-hidden="true">remove</mat-icon>
+                              </button>
+                              <input
+                                type="number"
+                                inputmode="numeric"
+                                min="0"
+                                step="1"
+                                formControlName="quantity"
+                                [attr.aria-label]="'cashAllocation.count.quantityOf' | translate: { value: face }"
+                              />
+                              <button
+                                type="button"
+                                class="step"
+                                data-testid="cash-allocation-increase"
+                                [disabled]="allocationForm.disabled"
+                                [attr.aria-label]="'cashAllocation.count.increase' | translate: { value: face }"
+                                (click)="step(denomination, 1)"
+                              >
+                                <mat-icon aria-hidden="true">add</mat-icon>
+                              </button>
+                            </div>
+                            @if (denomination.controls.quantity.hasError('integer')) {
+                              <span class="tile-error" role="alert">{{
+                                'cashAllocation.errors.integerQuantity' | translate
+                              }}</span>
+                            }
+                            <strong class="tile-subtotal">{{ formatAmount(lineTotal(denomination)) }}</strong>
+                          </div>
+                        }
                       </div>
                     }
-                  </div>
-                  <div class="allocation-total">
-                    <span>{{ 'cashAllocation.labels.totalCash' | translate }}</span>
-                    <strong>{{ total }} {{ allocationForm.controls.currencyCode.value }}</strong>
-                  </div>
-                }
-              </section>
 
-              <mat-form-field class="full-width">
-                <mat-label>{{ 'cashAllocation.labels.note' | translate }}</mat-label>
-                <textarea matInput formControlName="note" rows="3" maxlength="500"></textarea>
-              </mat-form-field>
-            }
-            @if (insufficientSourceBalance) {
-              <p class="error-message" role="alert">{{ 'cashAllocation.errors.insufficientSource' | translate }}</p>
-            }
-            @if (showsErrorAtActions) {
-              <div class="action-error" data-testid="cash-allocation-action-error">
-                <ng-container [ngTemplateOutlet]="errorAlert"></ng-container>
-              </div>
-            }
-            <div class="actions" #formActions>
-              <button mat-raised-button color="primary" type="submit" [disabled]="!canPreview">
-                @if (isPreviewing || isPosting) {
-                  {{ 'cashAllocation.status.processing' | translate }}
-                } @else {
-                  {{ 'cashAllocation.actions.preview' | translate }}
+                    <div class="count-totals" data-testid="cash-allocation-totals">
+                      <div>
+                        <span>{{ 'cashAllocation.count.bills' | translate }}</span>
+                        <strong>{{ formatAmount(billsTotal) }}</strong>
+                      </div>
+                      <div>
+                        <span>{{ 'cashAllocation.count.coins' | translate }}</span>
+                        <strong>{{ formatAmount(coinsTotal) }}</strong>
+                      </div>
+                      <div>
+                        <span>{{ 'cashAllocation.count.pieces' | translate }}</span>
+                        <strong>{{ pieces }}</strong>
+                      </div>
+                      <div class="grand-total">
+                        <span>{{
+                          (operationType === 'SAFE_VAULT_OPENING'
+                            ? 'cashAllocation.count.openingAmount'
+                            : 'cashAllocation.count.transferAmount'
+                          ) | translate
+                        }}</span>
+                        <strong data-testid="cash-allocation-total">{{ formatAmount(total) }}</strong>
+                      </div>
+                    </div>
+                  }
+                </section>
+
+                <mat-form-field class="full-width">
+                  <mat-label>{{ 'cashAllocation.labels.note' | translate }}</mat-label>
+                  <textarea matInput formControlName="note" rows="3" maxlength="500"></textarea>
+                </mat-form-field>
+              }
+              @if (insufficientSourceBalance) {
+                <p class="error-message" role="alert">{{ 'cashAllocation.errors.insufficientSource' | translate }}</p>
+              }
+              @if (showsErrorAtActions) {
+                <div class="action-error" data-testid="cash-allocation-action-error">
+                  <ng-container [ngTemplateOutlet]="errorAlert"></ng-container>
+                </div>
+              }
+              <div class="actions form-footer" #formActions>
+                <button
+                  mat-stroked-button
+                  type="button"
+                  data-testid="cash-allocation-cancel"
+                  [disabled]="isPosting || isConfirming || postAttempted"
+                  (click)="cancel()"
+                >
+                  {{ 'labels.buttons.Cancel' | translate }}
+                </button>
+                @if (context && !isLoading && denominations.length > 0) {
+                  <span class="footer-summary" data-testid="cash-allocation-footer-summary">
+                    {{
+                      (operationType === 'SAFE_VAULT_OPENING'
+                        ? 'cashAllocation.footer.opening'
+                        : 'cashAllocation.footer.transfer'
+                      ) | translate
+                    }}
+                    <strong>{{ formatAmount(total) }}</strong> · {{ allocationForm.controls.currencyCode.value }}
+                  </span>
                 }
-              </button>
+                @if (waitingForSignature) {
+                  <span class="footer-hint" data-testid="cash-allocation-signature-hint">{{
+                    'cashAllocation.signature.reviewLocked' | translate
+                  }}</span>
+                }
+                <button mat-flat-button color="primary" type="submit" [disabled]="!canPreview">
+                  @if (isPreviewing || isPosting) {
+                    {{ 'cashAllocation.status.processing' | translate }}
+                  } @else {
+                    {{ 'cashAllocation.actions.review' | translate }}
+                    <mat-icon iconPositionEnd aria-hidden="true">arrow_forward</mat-icon>
+                  }
+                </button>
+              </div>
+            </section>
+
+            @if (context && !isLoading) {
+              <aside class="summary-column">
+                <section
+                  class="panel summary"
+                  data-testid="cash-allocation-summary"
+                  aria-labelledby="cash-allocation-summary-title"
+                >
+                  <h3 id="cash-allocation-summary-title">{{ 'cashAllocation.summary.title' | translate }}</h3>
+                  @if (summaryBalance; as balance) {
+                    <div class="balance-box">
+                      <div>
+                        <span>{{
+                          (operationType === 'SAFE_VAULT_OPENING'
+                            ? 'cashAllocation.summary.vaultBalance'
+                            : 'cashAllocation.summary.sourceBalance'
+                          ) | translate
+                        }}</span>
+                        <strong>{{ formatAmount(balance.before) }}</strong>
+                      </div>
+                      <div class="after">
+                        <span>{{
+                          (operationType === 'SAFE_VAULT_OPENING'
+                            ? 'cashAllocation.summary.afterOpening'
+                            : 'cashAllocation.summary.afterTransfer'
+                          ) | translate
+                        }}</span>
+                        <strong data-testid="cash-allocation-summary-after">{{ formatAmount(balance.after) }}</strong>
+                      </div>
+                    </div>
+                  }
+                  @if (usagePercent !== undefined) {
+                    @let usage = usagePercent!;
+                    @let usageLabel =
+                      vaultLimit !== undefined
+                        ? ('cashAllocation.summary.vaultLimit' | translate: { amount: formatAmount(vaultLimit) })
+                        : ('cashAllocation.summary.sourceUsage' | translate);
+                    <div class="usage" [class.over]="usage > 100" data-testid="cash-allocation-usage">
+                      <div class="usage-label">
+                        <span>{{ usageLabel }}</span>
+                        <strong>{{ usage }}%</strong>
+                      </div>
+                      <div
+                        class="usage-bar"
+                        role="progressbar"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        [attr.aria-valuenow]="usage > 100 ? 100 : usage"
+                        [attr.aria-label]="usageLabel"
+                      >
+                        <span [style.width.%]="usage > 100 ? 100 : usage"></span>
+                      </div>
+                    </div>
+                  }
+
+                  <h4>
+                    {{
+                      (operationType === 'SAFE_VAULT_OPENING'
+                        ? 'cashAllocation.summary.custodians'
+                        : 'cashAllocation.summary.signatures'
+                      ) | translate
+                    }}
+                  </h4>
+                  <div class="person signed">
+                    <span class="avatar" aria-hidden="true">{{ initials(currentUserName) }}</span>
+                    <span class="person-text">
+                      <strong>{{ currentUserName }}</strong>
+                      <span>{{
+                        'cashAllocation.summary.you'
+                          | translate
+                            : {
+                                role:
+                                  (operationType === 'SAFE_VAULT_OPENING'
+                                    ? 'cashAllocation.summary.roleCustodian'
+                                    : 'cashAllocation.summary.roleDeliverer'
+                                  ) | translate
+                              }
+                      }}</span>
+                    </span>
+                    <mat-icon class="person-state" aria-hidden="true">check_circle</mat-icon>
+                  </div>
+                  @let signerRoleKey =
+                    operationType === 'SAFE_VAULT_OPENING'
+                      ? 'cashAllocation.summary.secondCustodian'
+                      : 'cashAllocation.summary.receiver';
+                  <div
+                    class="person"
+                    [class.pending]="!signatureApproved"
+                    [class.signed]="signatureApproved"
+                    [class.required]="signatureRequired && !signatureApproved"
+                    data-testid="cash-allocation-second-signer"
+                  >
+                    <span class="avatar" aria-hidden="true">{{
+                      secondSignerName ? initials(secondSignerName) : '?'
+                    }}</span>
+                    <span class="person-text">
+                      <strong>{{ secondSignerName || (signerRoleKey | translate) }}</strong>
+                      <span data-testid="cash-allocation-signature-status">{{
+                        secondSignerStatus | translate: { name: secondSignerName }
+                      }}</span>
+                    </span>
+                    @if (signatureApproved) {
+                      <mat-icon class="person-state" aria-hidden="true">check_circle</mat-icon>
+                    } @else if (signaturePending) {
+                      <mat-spinner class="person-state" diameter="18" aria-hidden="true"></mat-spinner>
+                    }
+                  </div>
+                  @if (canCreate && !receipt) {
+                    <div class="signature-actions" aria-live="polite">
+                      @if (signaturePending) {
+                        <span class="signature-hint">{{ 'cashAllocation.signature.ownSession' | translate }}</span>
+                        <button
+                          mat-button
+                          type="button"
+                          data-testid="cash-allocation-signature-withdraw"
+                          (click)="withdrawSignatureRequest()"
+                        >
+                          {{ 'cashAllocation.signature.withdraw' | translate }}
+                        </button>
+                      } @else if (!signatureApproved) {
+                        @if (operationType === 'SAFE_VAULT_OPENING') {
+                          @if (custodians.length > 0) {
+                            <mat-form-field class="custodian-field" subscriptSizing="dynamic">
+                              <mat-label>{{ 'cashAllocation.signature.chooseCustodian' | translate }}</mat-label>
+                              <mat-select [formControl]="custodianControl" data-testid="cash-allocation-custodian">
+                                @for (custodian of custodians; track custodian.userId) {
+                                  <mat-option [value]="custodian.userId">{{ custodian.displayName }}</mat-option>
+                                }
+                              </mat-select>
+                            </mat-form-field>
+                          } @else {
+                            <span class="signature-hint" data-testid="cash-allocation-no-custodians">{{
+                              'cashAllocation.signature.noCustodians' | translate
+                            }}</span>
+                          }
+                        }
+                        <button
+                          mat-stroked-button
+                          color="primary"
+                          type="button"
+                          data-testid="cash-allocation-signature-request"
+                          [disabled]="!canRequestSignature"
+                          (click)="requestSignature()"
+                        >
+                          <mat-icon aria-hidden="true">draw</mat-icon>
+                          {{
+                            (signatureRequest ? 'cashAllocation.signature.askAgain' : 'cashAllocation.signature.ask')
+                              | translate
+                          }}
+                        </button>
+                      }
+                      @if (signatureError) {
+                        <p class="signature-error" role="alert" data-testid="cash-allocation-signature-error">
+                          {{ signatureError | translate }}
+                        </p>
+                      }
+                      @if (unwithdrawnRequests.length > 0) {
+                        <p class="signature-error" role="alert" data-testid="cash-allocation-withdraw-failed">
+                          {{ 'cashAllocation.signature.withdrawFailed' | translate }}
+                          <button
+                            mat-button
+                            type="button"
+                            data-testid="cash-allocation-withdraw-retry"
+                            (click)="retryWithdrawals()"
+                          >
+                            {{ 'cashAllocation.signature.retryWithdraw' | translate }}
+                          </button>
+                        </p>
+                      }
+                    </div>
+                  }
+
+                  <ul class="checks" data-testid="cash-allocation-checks">
+                    @for (check of checks; track check.key) {
+                      <li [class]="check.state">
+                        <mat-icon aria-hidden="true">{{
+                          check.state === 'ok' ? 'check' : check.state === 'pending' ? 'schedule' : 'error_outline'
+                        }}</mat-icon>
+                        <span>{{ check.key | translate: check.params }}</span>
+                      </li>
+                    }
+                  </ul>
+                </section>
+
+                <section class="panel rule-note" data-testid="cash-allocation-rule">
+                  <mat-icon aria-hidden="true">info_outline</mat-icon>
+                  <p [innerHTML]="'cashAllocation.rules.' + operationType | translate: ruleParams"></p>
+                </section>
+              </aside>
+            }
+          </div>
+        </form>
+      }
+    }
+
+    @if (receipt) {
+      <section class="panel receipt">
+        <h3>{{ 'cashAllocation.receipt.title' | translate }}</h3>
+        <dl class="receipt-details">
+          <div>
+            <dt>{{ 'cashAllocation.receipt.reference' | translate }}</dt>
+            <dd>{{ receipt.reference }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'cashAllocation.labels.operation' | translate }}</dt>
+            <dd>{{ 'cashAllocation.operations.' + receipt.operationType | translate }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'cashAllocation.receipt.status' | translate }}</dt>
+            <dd>{{ receipt.status }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'cashAllocation.labels.businessDate' | translate }}</dt>
+            <dd>{{ receipt.businessDate }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'cashAllocation.labels.office' | translate }}</dt>
+            <dd>{{ receipt.officeName }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'cashAllocation.labels.source' | translate }}</dt>
+            <dd>{{ receipt.source }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'cashAllocation.labels.destination' | translate }}</dt>
+            <dd>{{ receipt.destination }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'cashAllocation.labels.totalCash' | translate }}</dt>
+            <dd>{{ receipt.totalAmount }} {{ receipt.currencyCode }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'cashAllocation.receipt.operator' | translate }}</dt>
+            <dd>{{ receipt.initiatedByUsername }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'cashAllocation.receipt.createdOn' | translate }}</dt>
+            <dd>{{ receipt.createdOn }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'cashAllocation.receipt.completedOn' | translate }}</dt>
+            <dd>{{ receipt.completedOn }}</dd>
+          </div>
+          @if (receipt.sourceBalanceBefore !== null && receipt.sourceBalanceBefore !== undefined) {
+            <div>
+              <dt>{{ 'cashAllocation.receipt.sourceBefore' | translate }}</dt>
+              <dd>{{ receipt.sourceBalanceBefore }} {{ receipt.currencyCode }}</dd>
             </div>
-          </form>
+            <div>
+              <dt>{{ 'cashAllocation.receipt.sourceAfter' | translate }}</dt>
+              <dd>{{ receipt.sourceBalanceAfter }} {{ receipt.currencyCode }}</dd>
+            </div>
+          }
+          <div>
+            <dt>{{ 'cashAllocation.receipt.destinationBefore' | translate }}</dt>
+            <dd>{{ receipt.destinationBalanceBefore }} {{ receipt.currencyCode }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'cashAllocation.receipt.destinationAfter' | translate }}</dt>
+            <dd>{{ receipt.destinationBalanceAfter }} {{ receipt.currencyCode }}</dd>
+          </div>
+          @if (receipt.accountingTransactionId) {
+            <div>
+              <dt>{{ 'cashAllocation.receipt.accountingTransaction' | translate }}</dt>
+              <dd>{{ receipt.accountingTransactionId }}</dd>
+            </div>
+          }
+        </dl>
+
+        @if (receipt.signatures?.length) {
+          <h4>{{ 'cashAllocation.summary.signatures' | translate }}</h4>
+          <ul class="receipt-signatures" data-testid="cash-allocation-receipt-signatures">
+            @for (signer of receipt.signatures; track signer.userId) {
+              <li>
+                <strong>{{ signer.displayName }}</strong>
+                <span>{{ 'cashAllocation.receipt.roles.' + signer.role | translate }}</span>
+                <span>{{ signer.signedOnUtc | date: 'medium' }}</span>
+              </li>
+            }
+          </ul>
         }
-      }
 
-      @if (receipt) {
-        <section class="receipt">
-          <h3>{{ 'cashAllocation.receipt.title' | translate }}</h3>
-          <dl class="receipt-details">
+        <h4>{{ 'cashAllocation.labels.denominationBreakdown' | translate }}</h4>
+        <div class="receipt-denominations">
+          @for (denomination of receipt.denominations; track denomination.identifier) {
             <div>
-              <dt>{{ 'cashAllocation.receipt.reference' | translate }}</dt>
-              <dd>{{ receipt.reference }}</dd>
+              <span>{{ denomination.value }} × {{ denomination.quantity }}</span>
+              <strong>{{ denomination.subtotal }} {{ receipt.currencyCode }}</strong>
             </div>
-            <div>
-              <dt>{{ 'cashAllocation.labels.operation' | translate }}</dt>
-              <dd>{{ 'cashAllocation.operations.' + receipt.operationType | translate }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'cashAllocation.receipt.status' | translate }}</dt>
-              <dd>{{ receipt.status }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'cashAllocation.labels.businessDate' | translate }}</dt>
-              <dd>{{ receipt.businessDate }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'cashAllocation.labels.office' | translate }}</dt>
-              <dd>{{ receipt.officeName }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'cashAllocation.labels.source' | translate }}</dt>
-              <dd>{{ receipt.source }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'cashAllocation.labels.destination' | translate }}</dt>
-              <dd>{{ receipt.destination }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'cashAllocation.labels.totalCash' | translate }}</dt>
-              <dd>{{ receipt.totalAmount }} {{ receipt.currencyCode }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'cashAllocation.receipt.operator' | translate }}</dt>
-              <dd>{{ receipt.initiatedByUsername }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'cashAllocation.receipt.createdOn' | translate }}</dt>
-              <dd>{{ receipt.createdOn }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'cashAllocation.receipt.completedOn' | translate }}</dt>
-              <dd>{{ receipt.completedOn }}</dd>
-            </div>
-            @if (receipt.sourceBalanceBefore !== null && receipt.sourceBalanceBefore !== undefined) {
-              <div>
-                <dt>{{ 'cashAllocation.receipt.sourceBefore' | translate }}</dt>
-                <dd>{{ receipt.sourceBalanceBefore }} {{ receipt.currencyCode }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'cashAllocation.receipt.sourceAfter' | translate }}</dt>
-                <dd>{{ receipt.sourceBalanceAfter }} {{ receipt.currencyCode }}</dd>
-              </div>
-            }
-            <div>
-              <dt>{{ 'cashAllocation.receipt.destinationBefore' | translate }}</dt>
-              <dd>{{ receipt.destinationBalanceBefore }} {{ receipt.currencyCode }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'cashAllocation.receipt.destinationAfter' | translate }}</dt>
-              <dd>{{ receipt.destinationBalanceAfter }} {{ receipt.currencyCode }}</dd>
-            </div>
-            @if (receipt.accountingTransactionId) {
-              <div>
-                <dt>{{ 'cashAllocation.receipt.accountingTransaction' | translate }}</dt>
-                <dd>{{ receipt.accountingTransactionId }}</dd>
-              </div>
-            }
-          </dl>
+          }
+        </div>
 
-          <h4>{{ 'cashAllocation.labels.denominationBreakdown' | translate }}</h4>
-          <div class="receipt-denominations">
-            @for (denomination of receipt.denominations; track denomination.identifier) {
-              <div>
-                <span>{{ denomination.value }} × {{ denomination.quantity }}</span>
-                <strong>{{ denomination.subtotal }} {{ receipt.currencyCode }}</strong>
-              </div>
-            }
-          </div>
-
-          <div class="actions receipt-actions">
-            <button mat-stroked-button type="button" (click)="newOperation()">
-              {{ 'cashAllocation.actions.newOperation' | translate }}
+        <div class="actions receipt-actions">
+          <button mat-stroked-button type="button" (click)="newOperation()">
+            {{ 'cashAllocation.actions.newOperation' | translate }}
+          </button>
+          <button mat-raised-button color="primary" type="button" (click)="printReceipt()" [disabled]="isReprinting">
+            {{ 'cashAllocation.actions.printReceipt' | translate }}
+          </button>
+          @if (canReprint) {
+            <button
+              mat-raised-button
+              color="primary"
+              type="button"
+              (click)="reprintReceipt()"
+              [disabled]="isReprinting"
+            >
+              {{ 'cashAllocation.actions.reprintReceipt' | translate }}
             </button>
-            <button mat-raised-button color="primary" type="button" (click)="printReceipt()" [disabled]="isReprinting">
-              {{ 'cashAllocation.actions.printReceipt' | translate }}
-            </button>
-            @if (canReprint) {
-              <button
-                mat-raised-button
-                color="primary"
-                type="button"
-                (click)="reprintReceipt()"
-                [disabled]="isReprinting"
-              >
-                {{ 'cashAllocation.actions.reprintReceipt' | translate }}
-              </button>
-            }
-          </div>
-        </section>
-      }
-    </mat-card-content>
-  </mat-card>
+          }
+        </div>
+      </section>
+    }
+  </div>
 </div>

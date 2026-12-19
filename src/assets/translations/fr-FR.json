@@ -372,7 +372,10 @@
       "printReceipt": "Imprimer le reçu",
       "reprintReceipt": "Réimprimer le reçu",
       "retrySameTransaction": "Réessayer la même transaction",
-      "configureDenominations": "Configurer les coupures"
+      "configureDenominations": "Configurer les coupures",
+      "standardFund": "Utiliser le fonds standard · {{amount}}",
+      "clear": "Effacer",
+      "review": "Vérifier et confirmer"
     },
     "denominationTypes": {
       "BANKNOTE": "Billet",
@@ -406,7 +409,15 @@
       "cashier": "Aucune affectation de caissier éligible pour cette agence et cette date comptable.",
       "businessDate": "La date comptable a changé. Rechargez la page pour obtenir le contexte actuel.",
       "accounting": "Des correspondances comptables requises sont absentes. Demandez à un administrateur autorisé de vérifier les comptes du coffre, de la caisse et de contrepartie des soldes d’ouverture.",
-      "accountingMapping": "Aucun compte du grand livre n’est associé à l’activité financière {{mapping}} ; cette transaction ne peut donc pas être comptabilisée. Rien n’a été comptabilisé."
+      "accountingMapping": "Aucun compte du grand livre n’est associé à l’activité financière {{mapping}} ; cette transaction ne peut donc pas être comptabilisée. Rien n’a été comptabilisé.",
+      "signatureRequired": "Une seconde personne doit signer cette allocation.",
+      "signatureInvalid": "La signature n'est pas valide pour cette allocation ou a expiré. Redemandez-la.",
+      "signatureSelf": "Une autre personne doit signer.",
+      "signatureScope": "L'agence est hors de la hiérarchie du signataire.",
+      "signatureReceiver": "Seul le caissier destinataire peut signer cet approvisionnement.",
+      "signatureSigner": "Choisissez un utilisateur actif autorisé à signer les allocations d’espèces.",
+      "signatureInitiator": "L'utilisateur qui prépare l'allocation n'est pas actif.",
+      "signatureClosed": "La demande n'est plus ouverte : traitée, retirée ou expirée."
     },
     "labels": {
       "businessDate": "Date d’activité",
@@ -430,7 +441,11 @@
       "type": "Type",
       "vaultBalance": "Solde du coffre",
       "vouchersInflow": "Entrées de bons",
-      "vouchersOutflow": "Sorties de bons"
+      "vouchersOutflow": "Sorties de bons",
+      "vault": "Coffre",
+      "fundingSource": "Origine des fonds",
+      "openingBalances": "Soldes d'ouverture (mappage comptable)",
+      "availableToTransfer": "Disponible à transférer"
     },
     "operations": {
       "HEAD_CASHIER_ALLOCATION": "Approvisionnement du caissier principal",
@@ -448,7 +463,12 @@
       "sourceAfter": "Solde source après",
       "sourceBefore": "Solde source avant",
       "status": "Statut",
-      "title": "Reçu d’affectation d’espèces"
+      "title": "Reçu d’affectation d’espèces",
+      "roles": {
+        "CUSTODIAN": "Gardien",
+        "DELIVERER": "Remet",
+        "RECEIVER": "Reçoit"
+      }
     },
     "status": {
       "loading": "Chargement de la configuration de l’affectation d’espèces...",
@@ -471,6 +491,125 @@
       "storage": "Les informations de récupération d’allocation sont inaccessibles. Vérifiez le stockage de session et réessayez.",
       "scope": "Cette allocation appartient à un autre serveur, locataire, utilisateur ou agence. Reconnectez-vous dans le périmètre d’origine pour la récupérer.",
       "changed": "Les informations de récupération ou le périmètre de connexion ont changé. Rechargez pour récupérer la demande actuelle."
+    },
+    "progress": {
+      "label": "Progression",
+      "step1": "Opération",
+      "step2": "Comptage",
+      "step3": "Confirmation"
+    },
+    "cards": {
+      "SAFE_VAULT_OPENING": {
+        "title": "Ouverture de caisse / coffre",
+        "description": "Fonds initial du jour. Une fois par date et devise."
+      },
+      "HEAD_CASHIER_ALLOCATION": {
+        "title": "Approvisionnement du caissier principal",
+        "description": "Coffre → caissier principal."
+      },
+      "OPERATIONAL_TELLER_ALLOCATION": {
+        "title": "Approvisionnement du caissier opérationnel",
+        "description": "Caissier principal → caissier opérationnel."
+      },
+      "VAULT_RESTOCK": {
+        "title": "Réapprovisionnement du coffre",
+        "description": "Espèces reçues de la banque."
+      },
+      "doneToday": "Déjà enregistrée aujourd'hui en {{currency}}",
+      "suppliedToday": "Fait aujourd'hui · {{amount}} {{currency}}",
+      "requiresOpenVault": "Nécessite un coffre ouvert",
+      "requiresHeadCashier": "Nécessite un caissier principal approvisionné",
+      "noVaultPermission": "Nécessite la permission du coffre"
+    },
+    "vault": {
+      "open": "Ouvert",
+      "closed": "Fermé"
+    },
+    "count": {
+      "openingTitle": "Comptage des espèces d'ouverture",
+      "openingHint": "Indiquez combien de pièces de chaque coupure entrent dans le coffre.",
+      "supplyHint": "Comptez les pièces qui quittent la source. Chaque coupure affiche son sous-total.",
+      "billsHeading": "Billets",
+      "coinsHeading": "Pièces",
+      "bills": "Billets",
+      "coins": "Pièces",
+      "pieces": "Unités",
+      "openingAmount": "Montant d'ouverture",
+      "transferAmount": "Montant à transférer",
+      "decrease": "Retirer une unité de {{value}}",
+      "increase": "Ajouter une unité de {{value}}",
+      "quantityOf": "Quantité de {{value}}"
+    },
+    "summary": {
+      "title": "Résumé",
+      "vaultBalance": "Solde du coffre",
+      "sourceBalance": "Solde de la source",
+      "afterOpening": "Après l'ouverture",
+      "afterTransfer": "Après le transfert",
+      "vaultLimit": "Limite du coffre {{amount}}",
+      "sourceUsage": "Utilisation du solde de la source",
+      "custodians": "Gardiens",
+      "signatures": "Signatures",
+      "you": "Vous · {{role}}",
+      "roleCustodian": "gardien",
+      "roleDeliverer": "remet",
+      "secondCustodian": "Second gardien",
+      "receiver": "Caissier destinataire",
+      "requiredOpening": "Obligatoire pour ouvrir le coffre",
+      "requiredSupply": "Obligatoire pour remettre les espèces",
+      "optional": "Facultatif"
+    },
+    "checks": {
+      "noOpeningToday": "Aucune ouverture enregistrée aujourd'hui en {{currency}}",
+      "openedToday": "Une ouverture a déjà été enregistrée aujourd'hui en {{currency}}",
+      "withinSource": "Le montant ne dépasse pas le solde de la source",
+      "overSource": "Le montant dépasse le solde de la source",
+      "denominations": "Coupures {{currency}} configurées",
+      "noDenominations": "Aucune coupure {{currency}} configurée",
+      "withinLimit": "Dans la limite du coffre",
+      "overLimit": "Dépasse la limite du coffre",
+      "custodianMissing": "Second gardien manquant",
+      "receiverMissing": "Confirmation du destinataire manquante",
+      "custodianSigned": "Le second gardien a signé",
+      "receiverSigned": "Le caissier destinataire a signé",
+      "signaturePending": "En attente de la seconde signature"
+    },
+    "rules": {
+      "SAFE_VAULT_OPENING": "L'ouverture n'a lieu qu'une fois par date et devise. Pour ajouter des espèces au coffre ensuite, utilisez <strong>{{restock}}</strong>.",
+      "HEAD_CASHIER_ALLOCATION": "L'approvisionnement déplace des espèces du coffre ouvert vers une caisse. Le premier approvisionnement du jour ouvre la caisse ; les suivants y ajoutent des espèces.",
+      "OPERATIONAL_TELLER_ALLOCATION": "Les caisses opérationnelles sont approvisionnées par le caissier principal, pas par le coffre. S'il n'a pas assez, utilisez d'abord <strong>{{head}}</strong>."
+    },
+    "footer": {
+      "opening": "Ouvrir le coffre avec",
+      "transfer": "Transférer"
+    },
+    "signature": {
+      "chooseCustodian": "Choisir le second gardien",
+      "ask": "Demander la signature",
+      "askAgain": "Redemander",
+      "withdraw": "Retirer la demande",
+      "withdrawFailed": "Une demande que vous avez retirée n'a pas pu être annulée ; la seconde personne peut encore la signer.",
+      "retryWithdraw": "Retirer à nouveau",
+      "ownSession": "Il signe depuis sa propre session.",
+      "waiting": "En attente de la signature de {{name}}",
+      "approved": "Signé",
+      "rejected": "{{name}} a refusé de signer",
+      "expired": "La demande a expiré",
+      "cancelled": "Demande retirée",
+      "changed": "L'allocation a changé après la demande. Redemandez la signature.",
+      "noCustodians": "Aucun autre gardien ne peut signer dans cette agence.",
+      "error": "La demande de signature n'a pas pu être envoyée.",
+      "reviewLocked": "La vérification sera possible dès que la seconde personne aura signé."
+    },
+    "inbox": {
+      "title": "Signatures en attente pour vous",
+      "asks": "{{name}} demande votre signature",
+      "approve": "Signer",
+      "reject": "Refuser",
+      "expires": "Expire à {{time}}",
+      "pieces": "{{count}} pièces",
+      "to": "Pour {{name}}",
+      "error": "La demande n'a pas pu être traitée."
     }
   },
   "denominationCatalog": {
