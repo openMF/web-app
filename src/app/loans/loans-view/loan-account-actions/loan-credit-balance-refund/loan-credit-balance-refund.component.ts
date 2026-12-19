@@ -101,8 +101,8 @@ export class LoanCreditBalanceRefundComponent extends LoanAccountActionsBaseComp
     const request = this.isWorkingCapital
       ? this.loanService.applyWorkingCapitalLoanActionCommand(this.loanId, data, 'creditBalanceRefund')
       : this.loanService.submitLoanActionButton(this.loanId, data, this.dataObject.type.code.split('.')[1]);
-    request.subscribe((_response: any) => {
-      this.gotoLoanView('transactions');
+    request.subscribe((response: any) => {
+      this.gotoLoanView('transactions', response);
     });
   }
 }

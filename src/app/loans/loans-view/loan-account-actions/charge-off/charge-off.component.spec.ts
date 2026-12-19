@@ -9,7 +9,9 @@
 import { TestBed } from '@angular/core/testing';
 import { UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
+import { AlertService } from 'app/core/alert/alert.service';
 import { Dates } from 'app/core/utils/dates';
 import { LoansService } from 'app/loans/loans.service';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
@@ -18,19 +20,25 @@ import { ChargeOffComponent } from './charge-off.component';
 
 describe('ChargeOffComponent', () => {
   let loansServiceStub: { submitLoanActionButton: jest.Mock };
+  let alertStub: { alert: jest.Mock };
+  let routerStub: { navigate: jest.Mock };
 
   /**
    * Builds the component against stubbed collaborators and runs ngOnInit, without rendering the template.
    * @returns The initialised component.
    */
-  function createComponent(): ChargeOffComponent {
-    loansServiceStub = { submitLoanActionButton: jest.fn(() => of({})) };
+  function createComponent(response: object = {}): ChargeOffComponent {
+    loansServiceStub = { submitLoanActionButton: jest.fn(() => of(response)) };
+    alertStub = { alert: jest.fn() };
+    routerStub = { navigate: jest.fn() };
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
         UntypedFormBuilder,
         { provide: ActivatedRoute, useValue: { snapshot: { params: { loanId: '1' } }, pathFromRoot: [] } },
-        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: Router, useValue: routerStub },
+        { provide: AlertService, useValue: alertStub },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } },
         { provide: LoansService, useValue: loansServiceStub },
         {
           provide: LoanProductService,
@@ -73,5 +81,26 @@ describe('ChargeOffComponent', () => {
 
     const data = loansServiceStub.submitLoanActionButton.mock.calls[0][1];
     expect(data.chargeOffReasonId).toBe(5);
+  });
+
+  it('says the charge-off was sent for approval when maker-checker holds it', () => {
+    const component = createComponent({ commandId: 7, rollbackTransaction: true });
+
+    component.submit();
+
+    expect(alertStub.alert).toHaveBeenCalledWith({
+      type: 'Pending Approval',
+      message: 'labels.text.Request sent for approval'
+    });
+    expect(routerStub.navigate).toHaveBeenCalled();
+  });
+
+  it('shows no approval notice when the charge-off runs straight away', () => {
+    const component = createComponent({ loanId: 1, resourceId: 10 });
+
+    component.submit();
+
+    expect(alertStub.alert).not.toHaveBeenCalled();
+    expect(routerStub.navigate).toHaveBeenCalled();
   });
 });

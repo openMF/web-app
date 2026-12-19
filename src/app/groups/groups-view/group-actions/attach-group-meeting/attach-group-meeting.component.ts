@@ -23,6 +23,7 @@ import { GroupsService } from 'app/groups/groups.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Group Meetings Component
@@ -44,6 +45,7 @@ export class AttachGroupMeetingComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private settingsService = inject(SettingsService);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -183,6 +185,7 @@ export class AttachGroupMeetingComponent implements OnInit {
       locale
     };
     this.groupsService.createGroupMeeting(this.groupId, data).subscribe((response: any) => {
+      this.pendingApproval.handle(response);
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }

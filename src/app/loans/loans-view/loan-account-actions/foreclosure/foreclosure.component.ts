@@ -111,7 +111,7 @@ export class ForeclosureComponent extends LoanAccountActionsBaseComponent implem
     };
 
     this.loanService.loanForclosureData(this.loanId, data).subscribe((response: any) => {
-      this.gotoLoanDefaultView();
+      this.gotoLoanDefaultView(response);
     });
   }
 }

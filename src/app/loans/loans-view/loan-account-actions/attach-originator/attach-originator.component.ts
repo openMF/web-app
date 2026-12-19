@@ -69,7 +69,7 @@ export class AttachOriginatorComponent extends LoanAccountActionsBaseComponent i
     this.loanService
       .attachLoanOriginator(this.loanProductService.loanAccountPath, this.loanId, approveLoanFormData.originatorId)
       .subscribe((response: any) => {
-        this.gotoLoanView('originators');
+        this.gotoLoanView('originators', response);
       });
   }
 }

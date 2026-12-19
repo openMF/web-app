@@ -91,7 +91,7 @@ export class ChargeOffComponent extends LoanAccountActionsBaseComponent implemen
     }
     const command = 'charge-off';
     this.loanService.submitLoanActionButton(this.loanId, data, command).subscribe((response: any) => {
-      this.gotoLoanDefaultView();
+      this.gotoLoanDefaultView(response);
     });
   }
 }

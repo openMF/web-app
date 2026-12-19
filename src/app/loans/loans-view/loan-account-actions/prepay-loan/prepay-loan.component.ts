@@ -226,6 +226,7 @@ export class PrepayLoanComponent extends LoanAccountActionsBaseComponent impleme
     };
     data['transactionAmount'] = data['transactionAmount'] * 1;
     this.loanService.submitLoanActionButton(this.loanId, data, 'repayment').subscribe((response: any) => {
+      this.pendingApproval.handle(response);
       this.router.navigate(['../../general'], {
         queryParams: {
           productType: this.loanProductService.productType.value
@@ -249,7 +250,7 @@ export class PrepayLoanComponent extends LoanAccountActionsBaseComponent impleme
       locale
     };
     this.loanService.loanActionButtons(this.loanId, 'contractTermination', data).subscribe((response: any) => {
-      this.gotoLoanDefaultView();
+      this.gotoLoanDefaultView(response);
     });
   }
 

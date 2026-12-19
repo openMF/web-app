@@ -105,7 +105,7 @@ describe('AddInterestPauseComponent', () => {
       dateFormat: 'dd MMMM yyyy',
       locale: 'en'
     });
-    expect(gotoSpy).toHaveBeenCalledWith('term-variations');
+    expect(gotoSpy).toHaveBeenCalledWith('term-variations', expect.anything());
     expect(component.isSubmitting).toBe(false);
   });
 
@@ -151,7 +151,7 @@ describe('AddInterestPauseComponent', () => {
     component.submit();
 
     expect(loansServiceStub.addInterestPauseToLoan).toHaveBeenCalledTimes(2);
-    expect(gotoSpy).toHaveBeenCalledWith('term-variations');
+    expect(gotoSpy).toHaveBeenCalledWith('term-variations', expect.anything());
     expect(component.isSubmitting).toBe(false);
   });
 
