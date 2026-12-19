@@ -7,7 +7,16 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, Input, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnInit,
+  Input,
+  inject
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
@@ -36,6 +45,8 @@ export class ApplySharesComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private settingsService = inject(SettingsService);
+  private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   /** Shares account data. */
   sharesAccountData: any;
@@ -48,6 +59,8 @@ export class ApplySharesComponent implements OnInit {
   applySharesForm: UntypedFormGroup;
   /** Shares Account Id */
   accountId: any;
+  /** Whether the submission request is in flight. */
+  isSubmitting = false;
 
   /**
    * @param {FormBuilder} formBuilder Form Builder
@@ -97,6 +110,12 @@ export class ApplySharesComponent implements OnInit {
    * if successful redirects to the share account.
    */
   submit() {
+    if (this.applySharesForm.invalid || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+
     const applySharesFormData = this.applySharesForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -110,8 +129,20 @@ export class ApplySharesComponent implements OnInit {
       dateFormat,
       locale
     };
-    this.sharesService.executeSharesAccountCommand(this.accountId, 'applyadditionalshares', data).subscribe(() => {
-      this.router.navigate(['../../'], { relativeTo: this.route });
-    });
+    this.sharesService
+      .executeSharesAccountCommand(this.accountId, 'applyadditionalshares', data)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.router.navigate(['../../'], { relativeTo: this.route });
+        },
+        error: () => {
+          // ErrorHandlerInterceptor already alerts the user about the failed request. Reset the
+          // submitting state only on error so the user can retry, while keeping the button
+          // disabled after success until navigation completes.
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        }
+      });
   }
 }
