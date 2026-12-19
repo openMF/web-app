@@ -205,7 +205,8 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
     recoverScheduleDialogRef.afterClosed().subscribe((responseConfirmation: { confirm?: boolean }) => {
       if (responseConfirmation?.confirm) {
         this.loanService.applyCommandLoanScheduleVariations(this.loanId, 'deleteVariations', {}).subscribe({
-          next: () => {
+          next: (response) => {
+            this.pendingApproval.handle(response);
             this.getRepaymentSchedule();
             this.wasChanged = false;
             this.wasValidated = false;
@@ -246,8 +247,8 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
 
   submit(): void {
     this.loanService.applyCommandLoanScheduleVariations(this.loanId, 'addVariations', this.getPayload()).subscribe({
-      next: () => {
-        this.gotoLoanView('repayment-schedule');
+      next: (response) => {
+        this.gotoLoanView('repayment-schedule', response);
       },
       error: (err) => {
         console.error('Failed to add schedule variations:', err);

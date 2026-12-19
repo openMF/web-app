@@ -91,7 +91,7 @@ export class WaiveInterestComponent extends LoanAccountActionsBaseComponent impl
     };
     data['transactionAmount'] = data['transactionAmount'] * 1;
     this.loanService.submitLoanActionButton(this.loanId, data, 'waiveinterest').subscribe((response: any) => {
-      this.gotoLoanDefaultView();
+      this.gotoLoanDefaultView(response);
     });
   }
 }

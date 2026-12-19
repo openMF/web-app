@@ -89,7 +89,7 @@ export class WriteOffPageComponent extends LoanAccountActionsBaseComponent imple
     };
     delete data.amount;
     this.loanService.submitLoanActionButton(this.loanId, data, 'writeoff').subscribe((response: any) => {
-      this.gotoLoanDefaultView();
+      this.gotoLoanDefaultView(response);
     });
   }
 }

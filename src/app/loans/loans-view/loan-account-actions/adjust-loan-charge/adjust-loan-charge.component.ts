@@ -152,7 +152,7 @@ export class AdjustLoanChargeComponent extends LoanAccountActionsBaseComponent i
       )
       .subscribe({
         next: (response: any) => {
-          this.gotoLoanChargesView();
+          this.gotoLoanChargesView(response);
         },
         error: () => {
           // ErrorHandlerInterceptor already alerts the user about the failed request. Handle the
@@ -162,7 +162,7 @@ export class AdjustLoanChargeComponent extends LoanAccountActionsBaseComponent i
       });
   }
 
-  gotoLoanChargesView(): void {
-    this.gotoLoanView('charges');
+  gotoLoanChargesView(response?: unknown): void {
+    this.gotoLoanView('charges', response);
   }
 }
