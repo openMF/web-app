@@ -78,10 +78,16 @@
 </mat-dialog-actions>
 <ng-template #fields let-form="form">
   <form [formGroup]="form" class="metadata-fields">
-    <mat-form-field appearance="outline"
-      ><mat-label>{{ 'labels.inputs.Name' | translate }}</mat-label
-      ><input matInput formControlName="name" required
-    /></mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'labels.inputs.Name' | translate }}</mat-label>
+      <input matInput formControlName="name" required />
+      @if (form.get('name')?.hasError('required') || form.get('name')?.hasError('pattern')) {
+        <mat-error>
+          {{ 'labels.inputs.Name' | translate }} {{ 'labels.commons.is' | translate }}
+          <strong>{{ 'labels.commons.required' | translate }}</strong>
+        </mat-error>
+      }
+    </mat-form-field>
     <mat-form-field appearance="outline"
       ><mat-label>{{ 'labels.inputs.Description' | translate }}</mat-label
       ><textarea matInput formControlName="description"></textarea>

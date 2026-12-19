@@ -198,7 +198,11 @@ const routes: Routes = [
           {
             path: 'breach-schedule',
             component: LoanBreachScheduleTabComponent,
-            data: { title: 'Breach Schedule', breadcrumb: 'Breach Schedule', routeParamBreadcrumb: false },
+            data: {
+              title: 'labels.inputs.Breach Schedule',
+              breadcrumb: 'labels.inputs.Breach Schedule',
+              routeParamBreadcrumb: false
+            },
             resolve: {
               breachSchedule: LoanBreachScheduleResolver,
               loanBreachActions: LoanBreachActionsResolver
@@ -240,7 +244,11 @@ const routes: Routes = [
           },
           {
             path: 'deferred-income',
-            data: { title: 'Loans Deferred Income', breadcrumb: 'Deferred income', routeParamBreadcrumb: false },
+            data: {
+              title: 'Loans Deferred Income',
+              breadcrumb: 'labels.inputs.Deferred income',
+              routeParamBreadcrumb: false
+            },
             resolve: {
               loanDeferredIncomeData: LoanDeferredIncomeDataResolver
             },
@@ -253,7 +261,11 @@ const routes: Routes = [
           },
           {
             path: 'delinquencytags',
-            data: { title: 'Loans Delinquency Tags', breadcrumb: 'Delinquency Tags', routeParamBreadcrumb: false },
+            data: {
+              title: 'Loans Delinquency Tags',
+              breadcrumb: 'labels.inputs.Delinquency Tags',
+              routeParamBreadcrumb: false
+            },
             resolve: {
               loanDelinquencyTagsData: LoanDelinquencyTagsResolver,
               loanDelinquencyData: LoanDelinquencyDataResolver,
@@ -296,8 +308,8 @@ const routes: Routes = [
             path: 'guarantors',
             component: LoanGuarantorsTabComponent,
             data: {
-              title: 'Guarantors',
-              breadcrumb: 'Guarantors',
+              title: 'labels.heading.Guarantors',
+              breadcrumb: 'labels.heading.Guarantors',
               routeParamBreadcrumb: false
             },
             resolve: {
@@ -384,7 +396,7 @@ const routes: Routes = [
           },
           {
             path: 'originators',
-            data: { title: 'Loan Originators', breadcrumb: 'Originators', routeParamBreadcrumb: false },
+            data: { title: 'Loan Originators', breadcrumb: 'labels.inputs.Originators', routeParamBreadcrumb: false },
             resolve: {
               loanOriginatorsData: LoanOriginatorsResolver
             },
@@ -450,7 +462,7 @@ const routes: Routes = [
           {
             path: 'reciept',
             component: ViewRecieptComponent,
-            data: { breadcrumb: 'Reciept', routeParamBreadcrumb: false },
+            data: { breadcrumb: 'labels.inputs.Reciept', routeParamBreadcrumb: false },
             resolve: {
               loansTransactionReciept: LoansTransactionRecieptResolver
             }
@@ -487,7 +499,7 @@ const routes: Routes = [
           },
           {
             path: ':id/adjustment',
-            data: { routeParamBreadcrumb: 'id', breadcrumb: 'Adjustment' },
+            data: { routeParamBreadcrumb: false, breadcrumb: 'labels.buttons.Adjustment' },
             component: AdjustLoanChargeComponent,
             resolve: {
               loansAccountCharge: LoansAccountChargeResolver,

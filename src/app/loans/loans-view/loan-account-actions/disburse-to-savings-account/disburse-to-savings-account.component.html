@@ -55,7 +55,13 @@
           @if (dataObject.fixedEmiAmount) {
             <mat-form-field>
               <mat-label>{{ 'labels.inputs.Fixed EMI amount' | translate }}</mat-label>
-              <input matInput type="number" formControlName="fixedEmiAmount" />
+              <input matInput type="number" required formControlName="fixedEmiAmount" />
+              @if (disbursementForm.get('fixedEmiAmount')?.hasError('required')) {
+                <mat-error>
+                  {{ 'labels.inputs.Fixed EMI amount' | translate }} {{ 'labels.commons.is' | translate }}
+                  <strong>{{ 'labels.commons.required' | translate }}</strong>
+                </mat-error>
+              }
             </mat-form-field>
           }
 

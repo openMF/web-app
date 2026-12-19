@@ -13,13 +13,19 @@
         <div class="layout-column">
           <mat-form-field>
             <mat-label>{{ 'labels.inputs.Loan Originator' | translate }}</mat-label>
-            <mat-select formControlName="originatorId">
+            <mat-select required formControlName="originatorId">
               @for (loanOriginator of loanOriginators; track loanOriginator) {
                 <mat-option [value]="loanOriginator.id">
                   {{ loanOriginator.name }}
                 </mat-option>
               }
             </mat-select>
+            @if (attachLoanOriginatorForm.controls.originatorId.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Loan Originator' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
           </mat-form-field>
         </div>
 
