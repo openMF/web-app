@@ -135,34 +135,44 @@
         </button>
       </div>
     </section>
-    @if (selection.hasValue()) {
+    @if (showDecisionToolbar()) {
+      @let targets = decisionTargets().length;
+      @let decisionsOff = !canDecide();
       <section class="selection-toolbar" [attr.aria-label]="'checkerInbox.review.bulkActions' | translate">
-        <strong>{{ 'checkerInbox.review.selected' | translate: { count: selection.selected.length } }}</strong>
+        <strong>{{ 'checkerInbox.review.selected' | translate: { count: targets } }}</strong>
         <button
           mat-flat-button
           color="primary"
           class="approve-action"
           (click)="approveChecker()"
-          [disabled]="busy || loading"
+          [disabled]="decisionsOff"
+          [attr.aria-describedby]="targets ? null : 'checker-decision-hint'"
         >
           <mat-icon>check</mat-icon>{{ 'labels.buttons.Approve' | translate }}
         </button>
-        <button mat-stroked-button class="reject-action" (click)="rejectChecker()" [disabled]="busy || loading">
+        <button
+          mat-stroked-button
+          class="reject-action"
+          (click)="rejectChecker()"
+          [disabled]="decisionsOff"
+          [attr.aria-describedby]="targets ? null : 'checker-decision-hint'"
+        >
           <mat-icon>close</mat-icon>{{ 'labels.buttons.Reject' | translate }}
         </button>
         <button
-          mat-icon-button
-          [matMenuTriggerFor]="moreActions"
-          [disabled]="busy || loading"
-          [attr.aria-label]="'checkerInbox.review.more' | translate"
+          mat-button
+          class="delete-action"
+          (click)="deleteChecker()"
+          [disabled]="decisionsOff"
+          [attr.aria-describedby]="targets ? null : 'checker-decision-hint'"
         >
-          <mat-icon>more_horiz</mat-icon>
+          <mat-icon>delete_outline</mat-icon>{{ 'labels.buttons.Delete' | translate }}
         </button>
-        <mat-menu #moreActions="matMenu"
-          ><button mat-menu-item (click)="deleteChecker()" [disabled]="busy">
-            <mat-icon>delete_outline</mat-icon>{{ 'labels.buttons.Delete' | translate }}
-          </button></mat-menu
-        >
+        @if (!targets) {
+          <span id="checker-decision-hint" class="decision-hint">{{
+            'checkerInbox.review.selectToAct' | translate
+          }}</span>
+        }
       </section>
     }
     @if (processing) {
@@ -281,8 +291,25 @@
           <ng-container matColumnDef="user">
             <th mat-header-cell *matHeaderCellDef>{{ 'checkerInbox.review.madeBy' | translate }}</th>
             <td mat-cell *matCellDef="let row">
-              <strong>{{ row.maker || ('checkerInbox.review.unavailable' | translate) }}</strong
-              ><span class="metadata">{{ row.madeOnDate | dateFormat: timestampFormat }}</span>
+              <strong>{{ row.maker || ('checkerInbox.review.unavailable' | translate) }}</strong>
+              @if (row.madeOnDate) {
+                <span class="metadata"
+                  >{{ 'checkerInbox.review.submitted' | translate }} ·
+                  {{ row.madeOnDate | dateFormat: timestampFormat }}</span
+                >
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Status' | translate }}</th>
+            <td mat-cell *matCellDef="let row">
+              @if (isPending(row)) {
+                <span class="status-badge">{{ 'labels.status.Pending' | translate }}</span>
+              } @else {
+                <span class="metadata">{{
+                  row.processingResult || ('checkerInbox.review.unavailable' | translate)
+                }}</span>
+              }
             </td>
           </ng-container>
           <ng-container matColumnDef="id"

@@ -72,6 +72,9 @@ describe('Checker inbox review translations', () => {
       'personCurrent',
       'personRequested',
       'personRequestedValue',
+      'selectToAct',
+      'countUnavailable',
+      'confirmDeleteScope',
       'personFilterIncomplete',
       'personFilterCount'
     ];

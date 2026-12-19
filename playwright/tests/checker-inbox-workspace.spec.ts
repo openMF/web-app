@@ -246,6 +246,14 @@ function personType(page: Page, id: number) {
 async function alerts(page: Page): Promise<string[]> {
   return page.evaluate(() => (window as any).checkerAlerts);
 }
+/** Approve, Reject and Delete in the inbox toolbar are present and cannot be used. */
+async function expectDecisionsDisabled(page: Page) {
+  for (const name of [
+    'Approve',
+    'Reject',
+    'Delete'
+  ]) await expect(page.locator('.selection-toolbar').getByRole('button', { name, exact: true })).toBeDisabled();
+}
 if (process.env.CHECKER_BASELINE) {
   test('before screenshot', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1200 });
@@ -461,8 +469,9 @@ if (!process.env.CHECKER_BASELINE) {
     listFailure = true;
     await page.getByRole('button', { name: 'Refresh inbox', exact: true }).click();
     await expect(page.locator('mifosx-checker-inbox')).toContainText('Unable to load checker inbox');
-    await expect(page.locator('.queue-count')).toHaveCount(0);
-    await expect(page.locator('.selection-toolbar')).toHaveCount(0);
+    await expect(page.locator('.queue-count')).toHaveText('–');
+    await expect(page.locator('.queue-count')).toHaveAttribute('aria-label', 'Pending count unavailable');
+    await expectDecisionsDisabled(page);
     expect(writes).toHaveLength(0);
   });
 
@@ -632,7 +641,7 @@ if (!process.env.CHECKER_BASELINE) {
     await expect(page.locator('.detail-panel')).toContainText('Synthetic Rosario');
     await typeFilter.click();
     await page.getByRole('option', { name: 'Legal Entity', exact: true }).click();
-    await expect(page.locator('.selection-toolbar')).toHaveCount(0);
+    await expect(page.locator('.selection-toolbar')).toContainText('0 selected');
     await expect(page.locator('.detail-panel')).toHaveCount(0);
     await expect(requests).toHaveCount(2);
     await page.getByRole('checkbox', { name: 'Select all eligible requests', exact: true }).check();
@@ -641,7 +650,7 @@ if (!process.env.CHECKER_BASELINE) {
     await page.getByRole('button', { name: 'Reset', exact: true }).click();
     await expect(requests).toHaveCount(7);
     await expect(typeFilter).toHaveText('All');
-    await expect(page.locator('.selection-toolbar')).toHaveCount(0);
+    await expect(page.locator('.selection-toolbar')).toContainText('0 selected');
     await page.getByRole('combobox', { name: 'Entity', exact: true }).click();
     await page.getByRole('option', { name: 'LOAN', exact: true }).click();
     await expect(requests).toHaveCount(2);
@@ -740,6 +749,119 @@ if (!process.env.CHECKER_BASELINE) {
       await page.getByRole('checkbox', { name: 'Select all eligible requests', exact: true }).check();
       await expect(page.locator('.selection-toolbar')).toContainText('1 selected');
       expect(writes).toHaveLength(0);
+    });
+  });
+
+  test.describe('WEB-1692 decision toolbar (mocked backend)', () => {
+    const toolbar = (page: Page) => page.locator('.selection-toolbar');
+    const requests = (page: Page) => page.locator('mifosx-checker-inbox tbody tr');
+
+    test('offers disabled decisions on an empty inbox, then approves, rejects and deletes requests found by Refresh', async ({
+      page
+    }) => {
+      const submitted = rows;
+      rows = [];
+      await page.goto('/#/checker-inbox-and-tasks/checker-inbox');
+      await expect(page.locator('.empty-state')).toContainText('No checker inbox data available for this account', {
+        timeout: 15000
+      });
+      await expect(page.locator('.queue-count')).toHaveText('0');
+      await expect(page.locator('.inbox-footer')).toContainText('0 pending');
+      await expect(toolbar(page)).toContainText('0 selected');
+      await expect(toolbar(page)).toContainText('Select at least one eligible pending request');
+      await expectDecisionsDisabled(page);
+
+      // Other users submit requests for a second approval; Refresh reads them from the maker-checker API.
+      rows = submitted;
+      await page.getByRole('button', { name: 'Refresh inbox', exact: true }).click();
+      await expect(requests(page)).toHaveCount(7);
+      await expect(page.locator('.queue-count')).toHaveText('7');
+      await expect(page.locator('.inbox-footer')).toContainText('7 pending');
+      await expect(requests(page).first().locator('.mat-column-status')).toHaveText('Pending');
+      await expectDecisionsDisabled(page);
+
+      await page.getByRole('checkbox', { name: 'Select request 2187', exact: true }).check();
+      await expect(toolbar(page)).toContainText('1 selected');
+      for (const name of [
+        'Approve',
+        'Reject',
+        'Delete'
+      ]) await expect(toolbar(page).getByRole('button', { name, exact: true })).toBeEnabled();
+      await toolbar(page).getByRole('button', { name: 'Approve', exact: true }).click();
+      await expect(page.getByRole('dialog')).toContainText('#2187');
+      // The open confirmation locks the toolbar, so a second decision cannot start.
+      await expectDecisionsDisabled(page);
+      expect(writes).toEqual([]);
+      await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+      await expect(requests(page)).toHaveCount(6);
+      await expect(page.getByRole('button', { name: 'Review request 2187', exact: true })).toHaveCount(0);
+      await expect(page.locator('.queue-count')).toHaveText('6');
+
+      await page.getByRole('checkbox', { name: 'Select request 2186', exact: true }).check();
+      await toolbar(page).getByRole('button', { name: 'Reject', exact: true }).click();
+      await expect(page.getByRole('dialog')).toContainText('#2186');
+      await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+      await expect(requests(page)).toHaveCount(5);
+
+      await page.getByRole('checkbox', { name: 'Select request 2185', exact: true }).check();
+      await toolbar(page).getByRole('button', { name: 'Delete', exact: true }).click();
+      await expect(page.getByRole('dialog')).toContainText(
+        'Only the pending maker-checker request is deleted, not the customer, account or financial record it concerns.'
+      );
+      await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+      await expect(requests(page)).toHaveCount(4);
+      await expect(page.locator('.queue-count')).toHaveText('4');
+      await expect(page.locator('.inbox-footer')).toContainText('4 pending');
+      expect(writes).toEqual([
+        { id: 2187, command: 'approve' },
+        { id: 2186, command: 'reject' },
+        { id: 2185, command: 'delete' }
+      ]);
+      expect(await alerts(page)).toEqual([]);
+    });
+
+    test('refuses a decision on a request another checker processed while the confirmation was open', async ({
+      page
+    }) => {
+      await open(page);
+      await page.getByRole('checkbox', { name: 'Select request 2187', exact: true }).check();
+      await toolbar(page).getByRole('button', { name: 'Approve', exact: true }).click();
+      rows = rows.filter((row) => row.id !== 2187);
+      await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+      await expect(page.locator('mifosx-checker-inbox')).toContainText('0 succeeded, 1 failed');
+      await expect(requests(page)).toHaveCount(6);
+      expect(writes).toEqual([]);
+    });
+
+    test.describe('checker limited to client updates', () => {
+      test.use({ checkerPermissions: [
+          'ALL_FUNCTIONS_READ',
+          'UPDATE_CLIENT_CHECKER'
+        ] });
+      test('keeps requests outside the checker permission out of every decision', async ({ page }) => {
+        await open(page);
+        await expectDecisionsDisabled(page);
+        await expect(page.getByRole('checkbox', { name: 'Select request 2186', exact: true })).toHaveCount(0);
+        await page.getByRole('checkbox', { name: 'Select all eligible requests', exact: true }).check();
+        await expect(toolbar(page)).toContainText('1 selected');
+        await toolbar(page).getByRole('button', { name: 'Reject', exact: true }).click();
+        await expect(page.getByRole('dialog')).toContainText('Reject 1 pending request(s): #2187');
+        await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+        expect(writes).toEqual([]);
+      });
+    });
+
+    test.describe('user without checker permissions', () => {
+      test.use({ checkerPermissions: ['ALL_FUNCTIONS_READ'] });
+      test('sees the pending list without any decision control', async ({ page }) => {
+        await open(page);
+        await expect(toolbar(page)).toHaveCount(0);
+        await expect(page.locator('mifosx-checker-inbox')).toContainText(
+          'You do not have permission to action the checker items in this list.'
+        );
+        await expect(page.getByRole('checkbox', { name: /^Select request/ })).toHaveCount(0);
+        expect(writes).toEqual([]);
+      });
     });
   });
 }

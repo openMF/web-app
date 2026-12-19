@@ -293,3 +293,21 @@ export function requestedLegalForm(record: MakerCheckerRecord | null): LegalForm
     value instanceof ExactNumber ? /^([12])(?:\.0+)?$/.exec(value.digits)?.[1] : typeof value === 'string' ? value : '';
   return supportedLegalForm(digits === '1' || digits === '2' ? Number(digits) : undefined);
 }
+
+/**
+ * Whether the user holds any checker permission, and so may decide some maker-checker requests.
+ * It only decides whether the decision controls are offered: each request is still checked
+ * against its own action permission (`canReviewRequest`), and Fineract rechecks every decision.
+ */
+export function hasCheckerAuthority(credentials: Credentials | null): boolean {
+  const permissions = credentials?.permissions;
+  return (
+    Array.isArray(permissions) &&
+    permissions.some(
+      (permission) =>
+        permission === 'ALL_FUNCTIONS' ||
+        permission === 'CHECKER_SUPER_USER' ||
+        (typeof permission === 'string' && permission.endsWith('_CHECKER'))
+    )
+  );
+}

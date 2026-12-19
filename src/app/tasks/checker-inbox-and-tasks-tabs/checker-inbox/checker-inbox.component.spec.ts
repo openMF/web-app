@@ -175,6 +175,14 @@ describe('CheckerInboxComponent', () => {
     render();
   }
 
+  /** Approve, Reject and Delete in the inbox toolbar, in that order. */
+  function decisionButtons(): HTMLButtonElement[] {
+    render();
+    return Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.selection-toolbar button')
+    );
+  }
+
   function renderedText(): string {
     return (fixture.nativeElement as HTMLElement).textContent || '';
   }
@@ -375,7 +383,12 @@ describe('CheckerInboxComponent', () => {
     expect(renderedText()).toContain('maker');
     expect(renderedText()).toContain('2026');
     expect(getMakerCheckerData).not.toHaveBeenCalled();
-    expect(fixture.nativeElement.querySelector('.selection-toolbar')).toBeNull();
+    // The decision controls are present from the start, and stay disabled until a request is selected.
+    expect(decisionButtons().map((button) => button.disabled)).toEqual([
+      true,
+      true,
+      true
+    ]);
   });
 
   it.each([
@@ -522,11 +535,11 @@ describe('CheckerInboxComponent', () => {
     render();
     expect(component.selection.selected.map((row) => row.id)).toEqual([23]);
     expect(component.isAllSelected()).toBe(true);
-    expect(fixture.nativeElement.querySelector('.selection-toolbar')).not.toBeNull();
+    expect(decisionButtons().every((button) => !button.disabled)).toBe(true);
     component.applyFilter('24');
     render();
     expect(component.selection.hasValue()).toBe(false);
-    expect(fixture.nativeElement.querySelector('.selection-toolbar')).toBeNull();
+    expect(decisionButtons().every((button) => button.disabled)).toBe(true);
     component.masterToggle();
     expect(component.selection.hasValue()).toBe(false);
   });
@@ -1187,6 +1200,223 @@ describe('CheckerInboxComponent', () => {
       expect(labels).toContain('Entidad');
       expect(labels).toContain('Tipo de persona');
       expect(labels).not.toContain('Persona Moral');
+    });
+  });
+  describe('persistent decision toolbar (WEB-1692)', () => {
+    function toolbar(): HTMLElement | null {
+      render();
+      return fixture.nativeElement.querySelector('.selection-toolbar');
+    }
+
+    it('shows Approve, Reject and Delete to a checker before any selection, disabled with an explanation', () => {
+      createComponent();
+      useLocale('en-US');
+      const buttons = decisionButtons();
+      expect(buttons).toHaveLength(3);
+      [
+        'Approve',
+        'Reject',
+        'Delete'
+      ].forEach((label, index) => expect(buttons[index].textContent).toContain(label));
+      expect(buttons.every((button) => button.disabled)).toBe(true);
+      expect(buttons.every((button) => button.getAttribute('aria-describedby') === 'checker-decision-hint')).toBe(true);
+      expect(fixture.nativeElement.querySelector('#checker-decision-hint').textContent).toContain(
+        'Select at least one eligible pending request to approve, reject or delete it.'
+      );
+      expect(toolbar().textContent).toContain('0 selected');
+      // Delete is a direct control, not hidden in an overflow menu.
+      expect(fixture.nativeElement.querySelector('[aria-label="More actions"]')).toBeNull();
+    });
+
+    it('keeps the disabled controls on an empty inbox', () => {
+      createComponent(undefined, ['ALL_FUNCTIONS'], { rows: [] });
+      useLocale('en-US');
+      expect(decisionButtons().map((button) => button.disabled)).toEqual([
+        true,
+        true,
+        true
+      ]);
+      expect(renderedText()).toContain('No checker inbox data available for this account');
+      expect(renderedText()).not.toContain('for this search');
+      expect(renderedText()).toContain('0 pending');
+    });
+
+    it.each([
+      [
+        ['ALL_FUNCTIONS'],
+        true
+      ],
+      [
+        ['CHECKER_SUPER_USER'],
+        true
+      ],
+      [
+        ['UPDATE_CLIENT_CHECKER'],
+        true
+      ],
+      [
+        [
+          'READ_CLIENT',
+          'UPDATE_CLIENT'
+        ],
+        false
+      ],
+      [
+        [],
+        false
+      ]
+    ])('offers decision controls to %j: %s', (permissions, shown) => {
+      createComponent(undefined, permissions);
+      expect(!!toolbar()).toBe(shown);
+    });
+
+    it('removes the controls and the selection when the session ends', () => {
+      createComponent();
+      component.masterToggle();
+      expect(component.canDecide()).toBe(true);
+      authenticated.next(false);
+      expect(toolbar()).toBeNull();
+      expect(component.decisionTargets()).toEqual([]);
+      expect(component.canDecide()).toBe(false);
+    });
+
+    it('enables decisions only for a settled, current, eligible and pending selection', () => {
+      createComponent();
+      useLocale('en-US');
+      component.masterToggle();
+      expect(component.canDecide()).toBe(true);
+      expect(decisionButtons().every((button) => !button.disabled)).toBe(true);
+      expect(toolbar().textContent).toContain('1 selected');
+      expect(fixture.nativeElement.querySelector('#checker-decision-hint')).toBeNull();
+      for (const state of [
+        'loading',
+        'searchError',
+        'confirming',
+        'processing'
+      ] as const) {
+        component[state] = true;
+        expect(component.canDecide()).toBe(false);
+        expect(decisionButtons().every((button) => button.disabled)).toBe(true);
+        component[state] = false;
+      }
+      // A list loaded for another session, tenant or user is stale.
+      currentScope = 'session-two';
+      expect(component.canDecide()).toBe(false);
+      currentScope = 'session-one';
+      expect(component.canDecide()).toBe(true);
+      // A request that is no longer pending is not a target, even while selected.
+      component.selection.clear();
+      component.selection.select({ ...record, processingResult: 'Processed' });
+      expect(component.decisionTargets()).toEqual([]);
+      expect(component.canDecide()).toBe(false);
+      component.approveChecker();
+      expect(openDialog).not.toHaveBeenCalled();
+    });
+
+    it('never makes own or unauthorized requests selectable through the toolbar', () => {
+      createComponent(undefined, ['UPDATE_CLIENT_CHECKER'], {
+        rows: [
+          { ...record, id: 41, maker: 'reviewer' },
+          { ...record, id: 42, entityName: 'LOAN' },
+          { ...record, id: 43, maker: undefined }
+        ]
+      });
+      component.masterToggle();
+      component.toggleRow(component.dataSource.data[0]);
+      expect(component.selection.hasValue()).toBe(false);
+      expect(decisionButtons().every((button) => button.disabled)).toBe(true);
+      component.deleteChecker();
+      expect(openDialog).not.toHaveBeenCalled();
+    });
+
+    it('derives eligibility from canAction, so the WEB-1752 same-maker-checker rule applies unchanged', () => {
+      // A plain checker: own requests stay locked here with or without WEB-1752 and enable-same-maker-checker off.
+      createComponent(undefined, ['UPDATE_CLIENT_CHECKER'], { rows: [{ ...record, maker: 'reviewer' }] });
+      component.masterToggle();
+      expect(component.canDecide()).toBe(false);
+      // WEB-1752 widens canAction() when Fineract lets a user check their own request.
+      jest.spyOn(component, 'canAction').mockReturnValue(true);
+      component.masterToggle();
+      expect(component.canDecide()).toBe(true);
+      component.approveChecker();
+      expect(openDialog).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      [
+        'approve',
+        0
+      ],
+      [
+        'reject',
+        1
+      ],
+      [
+        'delete',
+        2
+      ]
+    ] as const)(
+      'sends %s through the toolbar once, with the audit command ID, and refreshes the inbox',
+      (action, index) => {
+        const audit = { ...record, id: 31, resourceId: 7, clientId: 7 };
+        createComponent(undefined, ['ALL_FUNCTIONS'], { rows: [audit] });
+        useLocale('en-US');
+        executeMakerCheckerAction.mockReturnValue(of({ commandId: 31 }));
+        deleteMakerChecker.mockReturnValue(of({ commandId: 31 }));
+        const confirmation = new Subject<any>();
+        openDialog.mockReturnValue({ afterClosed: () => confirmation });
+        component.masterToggle();
+        decisionButtons()[index].click();
+        // The open confirmation disables the toolbar and ignores a second click.
+        expect(decisionButtons().every((button) => button.disabled)).toBe(true);
+        component.approveChecker();
+        component.deleteChecker();
+        expect(openDialog).toHaveBeenCalledTimes(1);
+        const data = openDialog.mock.calls[0][1].data;
+        expect(data.dialogContext).toContain('#31');
+        expect(data.type).toBe(action === 'approve' ? 'Basic' : 'Strong');
+        if (action === 'delete')
+          expect(data.dialogContext).toContain(
+            'Only the pending maker-checker request is deleted, not the customer, account or financial record'
+          );
+        else expect(data.dialogContext).not.toContain('Only the pending maker-checker request');
+        expect(getPendingCheckerRecord).not.toHaveBeenCalled();
+        const reads = getMakerCheckerData.mock.calls.length;
+        confirmation.next({ confirm: true });
+        confirmation.complete();
+        expect(getPendingCheckerRecord).toHaveBeenCalledTimes(1);
+        if (action === 'delete') {
+          expect(deleteMakerChecker).toHaveBeenCalledWith(31);
+          expect(executeMakerCheckerAction).not.toHaveBeenCalled();
+        } else {
+          expect(executeMakerCheckerAction).toHaveBeenCalledWith(31, action);
+          expect(deleteMakerChecker).not.toHaveBeenCalled();
+        }
+        expect(component.actionResult).toEqual({ action, succeeded: 1, failed: [], unknown: [] });
+        expect(getMakerCheckerData.mock.calls.length).toBeGreaterThan(reads);
+      }
+    );
+
+    it('does not decide when the request stopped being pending during the confirmation', () => {
+      createComponent();
+      const confirmation = new Subject<any>();
+      openDialog.mockReturnValue({ afterClosed: () => confirmation });
+      component.masterToggle();
+      component.approveChecker();
+      getPendingCheckerRecord.mockReturnValueOnce(of(undefined));
+      confirmation.next({ confirm: true });
+      expect(executeMakerCheckerAction).not.toHaveBeenCalled();
+      expect(component.actionResult.failed).toEqual([{ id: 23 }]);
+    });
+
+    it('shows the processing status and the submitted date of each pending request', () => {
+      createComponent();
+      useLocale('en-US');
+      const row: HTMLElement = fixture.nativeElement.querySelector('tbody tr');
+      expect(row.querySelector('.mat-column-status').textContent.trim()).toBe('Pending');
+      expect(row.querySelector('.mat-column-user').textContent).toContain('Submitted');
+      expect(row.querySelector('.mat-column-id').textContent.trim()).toBe('#23');
+      expect(renderedText()).not.toMatch(/completed|checked on/i);
     });
   });
 });

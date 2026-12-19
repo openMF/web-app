@@ -64,6 +64,7 @@ import {
   canReviewRequest,
   checkerPermission,
   clientLegalForm,
+  hasCheckerAuthority,
   isOwnRequest,
   isPendingAudit,
   personTypeSource,
@@ -161,6 +162,7 @@ export class CheckerInboxComponent implements OnInit {
     'action',
     'resource',
     'user',
+    'status',
     'id'
   ];
   readonly LegalFormId = LegalFormId;
@@ -678,6 +680,33 @@ export class CheckerInboxComponent implements OnInit {
     );
   }
 
+  /** Users with any checker permission always see the decision controls; they enable only for eligible requests. */
+  showDecisionToolbar(): boolean {
+    return hasCheckerAuthority(this.authenticationService.getCredentials());
+  }
+
+  /** The selected requests a decision would act on now: still listed, pending and reviewable by this user. */
+  decisionTargets(): MakerCheckerRecord[] {
+    return this.selection.selected.filter(
+      (row) =>
+        this.canAction(row) && isPendingAudit(row) && this.dataSource.filteredData.some((item) => item.id === row.id)
+    );
+  }
+
+  /** Decisions need a settled, valid list from this session and at least one eligible selected request. */
+  canDecide(): boolean {
+    const scope = this.counts.scope();
+    return (
+      !this.busy &&
+      !this.loading &&
+      !this.searchError &&
+      !this.makerCheckerSearchForm.invalid &&
+      !!scope &&
+      scope === this.loadedScope &&
+      this.decisionTargets().length > 0
+    );
+  }
+
   resourceTitle(row: MakerCheckerRecord): string {
     return (
       row.loanAccountNo ||
@@ -822,7 +851,8 @@ export class CheckerInboxComponent implements OnInit {
   private confirmDecision(action: Decision, records = this.selection.selected): void {
     if (this.busy || this.loading || this.searchError || this.makerCheckerSearchForm.invalid) return;
     const snapshot = records.filter(
-      (row) => this.canAction(row) && this.dataSource.filteredData.some((item) => item.id === row.id)
+      (row) =>
+        this.canAction(row) && isPendingAudit(row) && this.dataSource.filteredData.some((item) => item.id === row.id)
     );
     const scope = this.counts.scope();
     if (!snapshot.length || !scope || scope !== this.loadedScope) return;
@@ -840,14 +870,20 @@ export class CheckerInboxComponent implements OnInit {
         : action === 'reject'
           ? extract('checkerInbox.review.confirmReject')
           : extract('checkerInbox.review.confirmDelete');
+    const question = this.translateService.instant(context, {
+      count: snapshot.length,
+      ids: snapshot.map((row) => '#' + row.id).join(', ')
+    });
     this.dialog
       .open(ConfirmationDialogComponent, {
         data: {
           heading: this.translateService.instant(heading),
-          dialogContext: this.translateService.instant(context, {
-            count: snapshot.length,
-            ids: snapshot.map((row) => '#' + row.id).join(', ')
-          })
+          // Deleting removes only the pending request, never the customer or account it concerns.
+          dialogContext:
+            action === 'delete'
+              ? `${this.translateService.instant(extract('checkerInbox.review.confirmDeleteScope'))} ${question}`
+              : question,
+          type: action === 'approve' ? 'Basic' : 'Strong'
         }
       })
       .afterClosed()
