@@ -247,7 +247,8 @@ export class TransactionsTabComponent implements OnInit {
       .then(() => this.router.navigate([url]));
   }
 
-  isFirstTransaction(idx: number): boolean {
-    return idx + 1 === this.transactionsData.length;
+  /** The oldest transaction of the account, which can not be undone. */
+  isFirstTransaction(transaction: SavingsAccountTransaction): boolean {
+    return transaction.id === this.transactionsData[this.transactionsData.length - 1]?.id;
   }
 }
