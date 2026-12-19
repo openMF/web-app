@@ -887,11 +887,15 @@
   },
   "acquisition": {
     "title": "Įsigijimo būsena",
+    "description": "Stebėkite šios sąskaitos įsigijimo eigą nuo komercinės registracijos iki pirmojo išėmimo.",
     "loading": "Įkeliama įsigijimo būsena...",
     "empty": "Šiai sąskaitai nėra įsigijimo būsenos duomenų.",
     "retry": "Bandyti dar kartą",
     "currentStage": "Dabartinis etapas",
     "notAvailable": "Nėra duomenų",
+    "journey": "Įsigijimo eiga",
+    "step": "{{step}} žingsnis iš {{total}}",
+    "viewTransaction": "Peržiūrėti operaciją {{id}}",
     "errors": {
       "forbidden": "Neturite leidimo peržiūrėti šią įsigijimo būseną.",
       "notFound": "Šios sąskaitos įsigijimo būsena nerasta.",
@@ -899,31 +903,74 @@
     },
     "stages": {
       "ONBOARDING": "Komercinė registracija / Įtraukimas",
-      "COMPLIANCE": "Dokumentai / Atitiktis",
-      "APPROVAL": "Patvirtinimas / Komiteto arba vidaus kontrolės patikra",
-      "ACTIVATION": "Aktyvinimas / Komercinės operacijos",
-      "DEPOSIT": "Įmoka / Bankomatas",
-      "WITHDRAWAL": "Išėmimas / Bankomatas"
+      "COMPLIANCE": "Byla / Atitiktis",
+      "APPROVAL": "Patvirtinimas / Vidaus kontrolė",
+      "ACTIVATION": "Sąskaitos aktyvavimas",
+      "DEPOSIT": "Įmoka",
+      "WITHDRAWAL": "Išėmimas"
     },
     "statuses": {
-      "COMPLETED": "UŽBAIGTA",
-      "CURRENT": "DABARTINĖ",
-      "PENDING": "LAUKIAMA",
-      "BLOCKED": "UŽBLOKUOTA",
-      "CANCELLED": "ATŠAUKTA",
-      "CLOSED": "UŽDARYTA",
-      "FAILED": "NEPAVYKO",
-      "REJECTED": "ATMESTA",
-      "WITHDRAWN": "ATŠAUKTA",
-      "UNKNOWN": "BŪSENA NEPASIEKIAMA"
+      "COMPLETED": "Užbaigta",
+      "CURRENT": "Vykdoma",
+      "PENDING": "Laukiama",
+      "BLOCKED": "Užblokuota",
+      "CANCELLED": "Atšaukta",
+      "CLOSED": "Uždaryta",
+      "FAILED": "Nepavyko",
+      "REJECTED": "Atmesta",
+      "WITHDRAWN": "Atsiimta",
+      "UNKNOWN": "Būsena nepasiekiama"
     },
     "fields": {
       "completedOn": "Užbaigta",
       "sourceStatus": "Šaltinio būsena",
-      "actor": "Vykdytojas",
+      "actor": "Atsakingas naudotojas",
       "amount": "Suma",
       "accountStatus": "Sąskaitos būsena",
-      "reason": "Priežastis"
+      "reason": "Priežastis",
+      "approvedOn": "Patvirtinta",
+      "activatedOn": "Aktyvuota",
+      "transactionDate": "Operacijos data",
+      "area": "Atsakingas padalinys",
+      "transaction": "Operacija",
+      "requirement": "Neįvykdytas reikalavimas"
+    },
+    "summary": {
+      "title": "Įsigijimo santrauka",
+      "status": "Būsena",
+      "progress": "Pažanga",
+      "completedCount": "Užbaigta {{completed}} iš {{total}} etapų",
+      "allCompleted": "Visi etapai užbaigti",
+      "blocked": "Įsigijimas užblokuotas etape {{stage}}."
+    },
+    "messages": {
+      "noReason": "Priežastis neužregistruota."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Komercija / Operacijos",
+      "COMPLIANCE": "Atitiktis",
+      "INTERNAL_CONTROL": "Komitetas / Vidaus kontrolė",
+      "ATM": "Bankomatas"
+    },
+    "requirements": {
+      "ONBOARDING": "Užbaikite kliento komercinę registraciją.",
+      "COMPLIANCE": "Atitikties padalinys turi patvirtinti kliento bylą.",
+      "APPROVAL": "Komitetas arba vidaus kontrolė turi patvirtinti, kad byla yra išsami.",
+      "ACTIVATION": "Komercijos arba operacijų padalinys turi aktyvuoti sąskaitą.",
+      "DEPOSIT": "Užregistruokite pirmąją įmoką į sąskaitą.",
+      "WITHDRAWAL": "Užregistruokite pirmąjį išėmimą iš sąskaitos."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Pateikta, laukia patvirtinimo",
+      "APPROVED": "Patvirtinta",
+      "ACTIVE": "Aktyvi",
+      "TRANSFER_IN_PROGRESS": "Vykdomas pervedimas",
+      "TRANSFER_ON_HOLD": "Pervedimas sustabdytas",
+      "WITHDRAWN_BY_APPLICANT": "Atsiimta pareiškėjo",
+      "REJECTED": "Atmesta",
+      "CLOSED": "Uždaryta",
+      "PRE_MATURE_CLOSURE": "Uždaryta anksčiau laiko",
+      "MATURED": "Sukakęs terminas"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

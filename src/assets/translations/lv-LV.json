@@ -887,43 +887,90 @@
   },
   "acquisition": {
     "title": "Piesaistes statuss",
+    "description": "Sekojiet šī konta piesaistes gaitai no komerciālās reģistrācijas līdz pirmajai izmaksai.",
     "loading": "Notiek piesaistes statusa ielāde...",
     "empty": "Šim kontam nav pieejami piesaistes statusa dati.",
     "retry": "Mēģināt vēlreiz",
     "currentStage": "Pašreizējais posms",
     "notAvailable": "Nav pieejams",
+    "journey": "Piesaistes gaita",
+    "step": "{{step}}. solis no {{total}}",
+    "viewTransaction": "Skatīt darījumu {{id}}",
     "errors": {
       "forbidden": "Jums nav atļaujas skatīt šo piesaistes statusu.",
       "notFound": "Šim kontam piesaistes statuss netika atrasts.",
       "generic": "Neizdevās ielādēt piesaistes statusu. Mēģiniet vēlreiz."
     },
     "stages": {
-      "ONBOARDING": "Komercreģistrācija / Uzņemšana",
-      "COMPLIANCE": "Dokumenti / Atbilstība",
-      "APPROVAL": "Apstiprināšana / Komitejas vai iekšējās kontroles pārbaude",
-      "ACTIVATION": "Aktivizēšana / Komercdarbība",
-      "DEPOSIT": "Iemaksa / Bankomāts",
-      "WITHDRAWAL": "Izmaksa / Bankomāts"
+      "ONBOARDING": "Komerciālā reģistrācija / Iesaiste",
+      "COMPLIANCE": "Lieta / Atbilstība",
+      "APPROVAL": "Apstiprināšana / Iekšējā kontrole",
+      "ACTIVATION": "Konta aktivizēšana",
+      "DEPOSIT": "Iemaksa",
+      "WITHDRAWAL": "Izmaksa"
     },
     "statuses": {
-      "COMPLETED": "PABEIGTS",
-      "CURRENT": "PAŠREIZĒJS",
-      "PENDING": "GAIDA",
-      "BLOCKED": "BLOĶĒTS",
-      "CANCELLED": "ATCELTS",
-      "CLOSED": "SLĒGTS",
-      "FAILED": "NEIZDEVĀS",
-      "REJECTED": "NORAIDĪTS",
-      "WITHDRAWN": "ATSAUKTS",
-      "UNKNOWN": "STATUSS NAV PIEEJAMS"
+      "COMPLETED": "Pabeigts",
+      "CURRENT": "Notiek",
+      "PENDING": "Gaida",
+      "BLOCKED": "Bloķēts",
+      "CANCELLED": "Atcelts",
+      "CLOSED": "Slēgts",
+      "FAILED": "Neizdevās",
+      "REJECTED": "Noraidīts",
+      "WITHDRAWN": "Atsaukts",
+      "UNKNOWN": "Statuss nav pieejams"
     },
     "fields": {
       "completedOn": "Pabeigts",
       "sourceStatus": "Avota statuss",
-      "actor": "Izpildītājs",
+      "actor": "Atbildīgais lietotājs",
       "amount": "Summa",
       "accountStatus": "Konta statuss",
-      "reason": "Iemesls"
+      "reason": "Iemesls",
+      "approvedOn": "Apstiprināts",
+      "activatedOn": "Aktivizēts",
+      "transactionDate": "Darījuma datums",
+      "area": "Atbildīgā nodaļa",
+      "transaction": "Darījums",
+      "requirement": "Neizpildīta prasība"
+    },
+    "summary": {
+      "title": "Piesaistes kopsavilkums",
+      "status": "Statuss",
+      "progress": "Progress",
+      "completedCount": "Pabeigti {{completed}} no {{total}} posmiem",
+      "allCompleted": "Visi posmi pabeigti",
+      "blocked": "Piesaiste ir bloķēta posmā {{stage}}."
+    },
+    "messages": {
+      "noReason": "Iemesls nav reģistrēts."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Komercdarbība / Operācijas",
+      "COMPLIANCE": "Atbilstība",
+      "INTERNAL_CONTROL": "Komiteja / Iekšējā kontrole",
+      "ATM": "Bankomāts"
+    },
+    "requirements": {
+      "ONBOARDING": "Pabeidziet klienta komerciālo reģistrāciju.",
+      "COMPLIANCE": "Atbilstības nodaļai jāpārbauda klienta lieta.",
+      "APPROVAL": "Komitejai vai iekšējai kontrolei jāapstiprina, ka lieta ir pilnīga.",
+      "ACTIVATION": "Komercdarbības vai operāciju nodaļai jāaktivizē konts.",
+      "DEPOSIT": "Reģistrējiet pirmo iemaksu kontā.",
+      "WITHDRAWAL": "Reģistrējiet pirmo izmaksu no konta."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Iesniegts, gaida apstiprinājumu",
+      "APPROVED": "Apstiprināts",
+      "ACTIVE": "Aktīvs",
+      "TRANSFER_IN_PROGRESS": "Notiek pārskaitījums",
+      "TRANSFER_ON_HOLD": "Pārskaitījums apturēts",
+      "WITHDRAWN_BY_APPLICANT": "Atsaucis pieteicējs",
+      "REJECTED": "Noraidīts",
+      "CLOSED": "Slēgts",
+      "PRE_MATURE_CLOSURE": "Slēgts pirms termiņa",
+      "MATURED": "Termiņš beidzies"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

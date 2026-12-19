@@ -887,11 +887,15 @@
   },
   "acquisition": {
     "title": "Estado de adquisición",
+    "description": "Dé seguimiento al proceso de adquisición de esta cuenta, desde el registro comercial hasta su primer retiro.",
     "loading": "Cargando estado de adquisición...",
     "empty": "No hay datos de estado de adquisición disponibles para esta cuenta.",
     "retry": "Reintentar",
     "currentStage": "Etapa actual",
     "notAvailable": "No disponible",
+    "journey": "Proceso de adquisición",
+    "step": "Paso {{step}} de {{total}}",
+    "viewTransaction": "Ver la transacción {{id}}",
     "errors": {
       "forbidden": "No tiene permiso para ver este estado de adquisición.",
       "notFound": "No se encontró el estado de adquisición para esta cuenta.",
@@ -900,30 +904,73 @@
     "stages": {
       "ONBOARDING": "Registro comercial / Incorporación",
       "COMPLIANCE": "Expediente / Cumplimiento",
-      "APPROVAL": "Aprobación / Validación del comité o control interno",
-      "ACTIVATION": "Activación / Operaciones comerciales",
-      "DEPOSIT": "Depósito / Cajero automático",
-      "WITHDRAWAL": "Retiro / Cajero automático"
+      "APPROVAL": "Aprobación / Control interno",
+      "ACTIVATION": "Activación de la cuenta",
+      "DEPOSIT": "Depósito",
+      "WITHDRAWAL": "Retiro"
     },
     "statuses": {
-      "COMPLETED": "COMPLETADO",
-      "CURRENT": "ACTUAL",
-      "PENDING": "PENDIENTE",
-      "BLOCKED": "BLOQUEADO",
-      "CANCELLED": "CANCELADO",
-      "CLOSED": "CERRADO",
-      "FAILED": "FALLIDO",
-      "REJECTED": "RECHAZADO",
-      "WITHDRAWN": "RETIRADO",
-      "UNKNOWN": "ESTADO NO DISPONIBLE"
+      "COMPLETED": "Completado",
+      "CURRENT": "En curso",
+      "PENDING": "Pendiente",
+      "BLOCKED": "Bloqueado",
+      "CANCELLED": "Cancelado",
+      "CLOSED": "Cerrado",
+      "FAILED": "Fallido",
+      "REJECTED": "Rechazado",
+      "WITHDRAWN": "Retirado",
+      "UNKNOWN": "Estado no disponible"
     },
     "fields": {
       "completedOn": "Completado el",
       "sourceStatus": "Estado de origen",
-      "actor": "Actor",
+      "actor": "Usuario responsable",
       "amount": "Importe",
       "accountStatus": "Estado de la cuenta",
-      "reason": "Motivo"
+      "reason": "Motivo",
+      "approvedOn": "Aprobado el",
+      "activatedOn": "Activado el",
+      "transactionDate": "Fecha de la transacción",
+      "area": "Área responsable",
+      "transaction": "Transacción",
+      "requirement": "Requisito pendiente"
+    },
+    "summary": {
+      "title": "Resumen de adquisición",
+      "status": "Estado",
+      "progress": "Avance",
+      "completedCount": "{{completed}} de {{total}} etapas completadas",
+      "allCompleted": "Todas las etapas completadas",
+      "blocked": "La adquisición está bloqueada en {{stage}}."
+    },
+    "messages": {
+      "noReason": "No se registró un motivo."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Comercial / Operaciones",
+      "COMPLIANCE": "Cumplimiento",
+      "INTERNAL_CONTROL": "Comité / Control interno",
+      "ATM": "Cajero automático"
+    },
+    "requirements": {
+      "ONBOARDING": "Completar el registro comercial del cliente.",
+      "COMPLIANCE": "Cumplimiento debe validar el expediente del cliente.",
+      "APPROVAL": "El comité o control interno debe confirmar que el expediente está completo.",
+      "ACTIVATION": "Comercial u Operaciones debe activar la cuenta.",
+      "DEPOSIT": "Registrar el primer depósito en la cuenta.",
+      "WITHDRAWAL": "Registrar el primer retiro de la cuenta."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Enviada y pendiente de aprobación",
+      "APPROVED": "Aprobada",
+      "ACTIVE": "Activa",
+      "TRANSFER_IN_PROGRESS": "Transferencia en curso",
+      "TRANSFER_ON_HOLD": "Transferencia en espera",
+      "WITHDRAWN_BY_APPLICANT": "Retirada por el solicitante",
+      "REJECTED": "Rechazada",
+      "CLOSED": "Cerrada",
+      "PRE_MATURE_CLOSURE": "Cierre anticipado",
+      "MATURED": "Vencida"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

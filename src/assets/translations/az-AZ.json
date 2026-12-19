@@ -684,43 +684,90 @@
   },
   "acquisition": {
     "title": "Müştəri cəlbinin vəziyyəti",
+    "description": "Bu hesabın kommersiya qeydiyyatından ilk məxaricə qədər cəlb prosesini izləyin.",
     "loading": "Müştəri cəlbinin vəziyyəti yüklənir...",
     "empty": "Bu hesab üçün müştəri cəlbinin vəziyyəti barədə məlumat yoxdur.",
     "retry": "Yenidən cəhd et",
     "currentStage": "Cari mərhələ",
     "notAvailable": "Mövcud deyil",
+    "journey": "Cəlb prosesi",
+    "step": "Addım {{step}} / {{total}}",
+    "viewTransaction": "{{id}} əməliyyatına bax",
     "errors": {
       "forbidden": "Bu müştəri cəlbinin vəziyyətinə baxmağa icazəniz yoxdur.",
       "notFound": "Bu hesab üçün müştəri cəlbinin vəziyyəti tapılmadı.",
       "generic": "Müştəri cəlbinin vəziyyətini yükləmək mümkün olmadı. Yenidən cəhd edin."
     },
     "stages": {
-      "ONBOARDING": "Kommersiya qeydiyyatı / Qeydiyyata qəbul",
-      "COMPLIANCE": "Sənədlər / Uyğunluq",
-      "APPROVAL": "Təsdiq / Komitə və ya daxili nəzarətin yoxlaması",
-      "ACTIVATION": "Aktivləşdirmə / Kommersiya əməliyyatları",
-      "DEPOSIT": "Vəsaitin yatırılması / ATM",
-      "WITHDRAWAL": "Vəsaitin çıxarılması / ATM"
+      "ONBOARDING": "Kommersiya qeydiyyatı / Onboarding",
+      "COMPLIANCE": "Dosye / Uyğunluq",
+      "APPROVAL": "Təsdiq / Daxili nəzarət",
+      "ACTIVATION": "Hesabın aktivləşdirilməsi",
+      "DEPOSIT": "Mədaxil",
+      "WITHDRAWAL": "Məxaric"
     },
     "statuses": {
       "COMPLETED": "Tamamlanıb",
-      "CURRENT": "Cari",
+      "CURRENT": "İcra olunur",
       "PENDING": "Gözləmədə",
       "BLOCKED": "Bloklanıb",
       "CANCELLED": "Ləğv edilib",
       "CLOSED": "Bağlanıb",
-      "FAILED": "Uğursuz olub",
+      "FAILED": "Uğursuz",
       "REJECTED": "Rədd edilib",
       "WITHDRAWN": "Geri götürülüb",
-      "UNKNOWN": "Vəziyyət mövcud deyil"
+      "UNKNOWN": "Vəziyyət əlçatan deyil"
     },
     "fields": {
       "completedOn": "Tamamlanma tarixi",
       "sourceStatus": "Mənbədəki vəziyyət",
-      "actor": "İcraçı",
+      "actor": "Məsul istifadəçi",
       "amount": "Məbləğ",
       "accountStatus": "Hesabın vəziyyəti",
-      "reason": "Səbəb"
+      "reason": "Səbəb",
+      "approvedOn": "Təsdiq tarixi",
+      "activatedOn": "Aktivləşdirmə tarixi",
+      "transactionDate": "Əməliyyat tarixi",
+      "area": "Məsul bölmə",
+      "transaction": "Əməliyyat",
+      "requirement": "Gözləyən tələb"
+    },
+    "summary": {
+      "title": "Cəlb xülasəsi",
+      "status": "Vəziyyət",
+      "progress": "İrəliləyiş",
+      "completedCount": "{{total}} mərhələdən {{completed}} tamamlanıb",
+      "allCompleted": "Bütün mərhələlər tamamlanıb",
+      "blocked": "Cəlb prosesi {{stage}} mərhələsində bloklanıb."
+    },
+    "messages": {
+      "noReason": "Səbəb qeyd olunmayıb."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Kommersiya / Əməliyyatlar",
+      "COMPLIANCE": "Uyğunluq",
+      "INTERNAL_CONTROL": "Komitə / Daxili nəzarət",
+      "ATM": "Bankomat"
+    },
+    "requirements": {
+      "ONBOARDING": "Müştərinin kommersiya qeydiyyatını tamamlayın.",
+      "COMPLIANCE": "Uyğunluq bölməsi müştəri dosyesini təsdiqləməlidir.",
+      "APPROVAL": "Komitə və ya daxili nəzarət dosyenin tam olduğunu təsdiqləməlidir.",
+      "ACTIVATION": "Kommersiya və ya əməliyyatlar bölməsi hesabı aktivləşdirməlidir.",
+      "DEPOSIT": "Hesaba ilk mədaxili qeydə alın.",
+      "WITHDRAWAL": "Hesabdan ilk məxarici qeydə alın."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Təqdim edilib və təsdiq gözləyir",
+      "APPROVED": "Təsdiqlənib",
+      "ACTIVE": "Aktiv",
+      "TRANSFER_IN_PROGRESS": "Köçürmə icra olunur",
+      "TRANSFER_ON_HOLD": "Köçürmə dayandırılıb",
+      "WITHDRAWN_BY_APPLICANT": "Ərizəçi tərəfindən geri götürülüb",
+      "REJECTED": "Rədd edilib",
+      "CLOSED": "Bağlanıb",
+      "PRE_MATURE_CLOSURE": "Vaxtından əvvəl bağlanma",
+      "MATURED": "Müddəti başa çatıb"
     }
   },
   "APP_NAME": "Mifos® X veb tətbiqi",
