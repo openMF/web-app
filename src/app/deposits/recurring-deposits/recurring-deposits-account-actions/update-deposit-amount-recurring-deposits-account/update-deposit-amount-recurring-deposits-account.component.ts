@@ -60,7 +60,7 @@ export class UpdateDepositAmountRecurringDepositsAccountComponent implements OnI
   }
 
   ngOnInit() {
-    this.maxDate = this.settingsService.businessDate;
+    this.maxDate = this.settingsService.maxFutureDate;
     this.createUpdateDepositAmountForm();
   }
 

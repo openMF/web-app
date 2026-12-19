@@ -42,6 +42,12 @@
             />
             <mat-datepicker-toggle matSuffix [for]="disbursementDatePicker"></mat-datepicker-toggle>
             <mat-datepicker #disbursementDatePicker></mat-datepicker>
+            @if (approveLoanForm.controls.expectedDisbursementDate.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Expected disbursement on' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
           </mat-form-field>
 
           <mifosx-input-amount

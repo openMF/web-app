@@ -58,10 +58,16 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     DateFormatPipe,
     FormatNumberPipe
   ],
+  providers: [
+    DateFormatPipe,
+    FormatNumberPipe
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ManageTaxComponentsComponent implements OnInit {
   private route = inject(ActivatedRoute);
+  private dateFormatPipe = inject(DateFormatPipe);
+  private formatNumberPipe = inject(FormatNumberPipe);
 
   /** Tax Components data. */
   taxComponentData: any;
@@ -109,8 +115,60 @@ export class ManageTaxComponentsComponent implements OnInit {
    * Initializes the data source, paginator and sorter for tax component table.
    */
   setTaxComponents() {
-    this.dataSource = new MatTableDataSource(this.taxComponentData);
+    this.dataSource = new MatTableDataSource(this.taxComponentData ?? []);
+    this.dataSource.sortingDataAccessor = (taxComponent: any, property: string) => {
+      switch (property) {
+        case 'name':
+          return (taxComponent.name ?? '').toLowerCase();
+        case 'percentage':
+          return Number(taxComponent.percentage ?? 0);
+        case 'startDate':
+          return this.getDateTimestamp(taxComponent.startDate);
+        case 'glAccount':
+          return this.formatGlAccount(taxComponent);
+        default:
+          return taxComponent[property];
+      }
+    };
+    this.dataSource.filterPredicate = (taxComponent: any, filter: string) => {
+      const normalized = filter.trim().toLowerCase();
+      if (!normalized) {
+        return true;
+      }
+      const name = (taxComponent.name ?? '').toLowerCase();
+      const percentage = String(this.formatNumberPipe.transform(taxComponent.percentage) ?? '').toLowerCase();
+      const startDate = String(this.dateFormatPipe.transform(taxComponent.startDate) ?? '').toLowerCase();
+      const glAccount = this.formatGlAccount(taxComponent);
+      return (
+        name.includes(normalized) ||
+        percentage.includes(normalized) ||
+        startDate.includes(normalized) ||
+        glAccount.includes(normalized)
+      );
+    };
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
+  }
+
+  private getDateTimestamp(dateValue: any): number {
+    if (!dateValue) {
+      return 0;
+    }
+    if (Array.isArray(dateValue)) {
+      const [
+        year,
+        month,
+        day
+      ] = dateValue;
+      return new Date(year, month - 1, day).getTime();
+    }
+    const timestamp = new Date(dateValue).getTime();
+    return Number.isNaN(timestamp) ? 0 : timestamp;
+  }
+
+  private formatGlAccount(taxComponent: any): string {
+    const glCode = taxComponent.creditAccount?.glCode ?? '';
+    const name = taxComponent.creditAccount?.name ?? '';
+    return `(${glCode}) ${name}`.trim().toLowerCase();
   }
 }

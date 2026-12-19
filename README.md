@@ -20,7 +20,7 @@ Mifos® X Web App is a modern single-page application (SPA) built on top of the 
   - [Frontend Setup](#frontend-setup-web-app)
     - [Method 1: Manual Installation](#method-1-manual-installation)
     - [Method 2: Docker](#method-2-docker-container-only)
-    - [Method 3: Docker Compose](#method-3-docker-compose-frontend--backend)
+    - [Method 3: Docker Compose](#method-3-docker-compose-frontend-only)
 - [Default Login Credentials](#default-login-credentials)
 - [Development Commands](#development-commands)
 - [Proxy Configuration](#proxy-configuration)
@@ -86,8 +86,9 @@ Before installing the web app, you need to set up the Apache Fineract® backend 
 
      [Installation Guide](https://github.com/apache/fineract?tab=readme-ov-file#instructions-how-to-run-for-local-development)
 
-   - **Option C: Docker Compose for full stack**
-     - See Docker Compose section below for one-step backend+frontend setup
+   - **Option C: Docker Compose for local full-stack E2E testing**
+     - `docker-compose.e2e.yml` starts PostgreSQL, Apache Fineract®, and the Web App together (note that the root `docker-compose.yml` starts the frontend only).
+     - See [playwright/README.md](./playwright/README.md) for E2E stack commands: `npm run e2e:docker` is a one-shot test run that stops and removes the backend and frontend containers when it finishes, whereas `npm run e2e:docker:up` keeps the stack running with the E2E frontend already serving on `http://localhost:4200/`. When that stack is running, use its frontend directly instead of starting Method 2 or Method 3 (which also use port `4200`).
 
 2. **Configure environment files to point to your backend:**
    - Update `src/environments/environment.ts` (development)
@@ -135,20 +136,35 @@ Choose ONE of the following methods to install the web app:
 1. Pull the Docker image:
 
    ```bash
-   docker pull openmf/web-app:1.15.0
+   docker pull openmf/web-app:1.14
    ```
 
-   _(Note: You can use `:latest` for the newest stable release, or `:dev` for the latest development build. Pinning to a specific version like `:1.15.0` is recommended for production.)_
+   _(Note: Pinning to a release tag such as `:1.14` is recommended for production; use `:dev` for the latest development build.)_
 
 2. Run the container:
+
+   Pass environment variables inline with `-e`:
+
    ```bash
-   docker run -d -p 4200:80 --env-file .env openmf/web-app:1.15.0
+   docker run -d -p 4200:80 \
+     -e FINERACT_API_URL=https://demo.mifos.community \
+     -e FINERACT_API_URLS=https://demo.mifos.community,https://localhost:8443 \
+     openmf/web-app:1.14
    ```
+
+   Or, if you have cloned the repository, create a `.env` file from [`env.sample`](./env.sample) and pass `--env-file .env`:
+
+   ```bash
+   cp env.sample .env
+   # Edit .env to configure your Fineract backend URL and settings
+   docker run -d -p 4200:80 --env-file .env openmf/web-app:1.14
+   ```
+
 3. Access the application at `http://localhost:4200/`
 
-#### Method 3: Docker Compose (Frontend + Backend)
+#### Method 3: Docker Compose (Frontend Only)
 
-This sets up both the Mifos® X Web App and Apache Fineract® backend:
+`docker-compose.yml` builds and runs the `mifosx-web-app` frontend container (by default pointing `FINERACT_API_URL` to `https://localhost:8443`, so ensure an Apache Fineract® backend is already running or update `FINERACT_API_URL` in `docker-compose.yml`):
 
 1. Clone the repository:
    ```
@@ -165,6 +181,8 @@ This sets up both the Mifos® X Web App and Apache Fineract® backend:
    docker compose up -d
    ```
 3. Access the application at `http://localhost:4200/`
+
+_(Note: If you need a single Docker Compose stack that also starts PostgreSQL and Apache Fineract® for E2E testing, see `docker-compose.e2e.yml` and [playwright/README.md](./playwright/README.md)—the E2E stack runs its own frontend container on port `4200`.)_
 
 ## Default Login Credentials
 
