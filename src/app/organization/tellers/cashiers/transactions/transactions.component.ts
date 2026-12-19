@@ -7,7 +7,15 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject, DestroyRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  ViewChild,
+  inject,
+  DestroyRef
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { take } from 'rxjs';
 import { MatPaginator } from '@angular/material/paginator';
@@ -67,6 +75,7 @@ export class TransactionsComponent implements OnInit {
   private organizationService = inject(OrganizationService);
   private route = inject(ActivatedRoute);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Currency selector. */
   currencySelector = new FormControl();
@@ -88,12 +97,23 @@ export class TransactionsComponent implements OnInit {
     'settlement'
   ];
   /** Data source for transactions table. */
-  dataSource: MatTableDataSource<any>;
+  dataSource = new MatTableDataSource<any>([]);
+  /** Transaction type shown in each amount column. */
+  private amountColumnTypes: { [column: string]: string } = {
+    allocation: 'Allocate Cash',
+    cashIn: 'Cash In',
+    cashOut: 'Cash Out',
+    settlement: 'Settle Cash'
+  };
 
-  /** Paginator for transactions table. */
-  @ViewChild(MatPaginator) paginator: MatPaginator;
-  /** Sorter for transactions table. */
-  @ViewChild(MatSort) sort: MatSort;
+  /** Paginator for transactions table, attached once the table renders. */
+  @ViewChild(MatPaginator) set paginator(value: MatPaginator) {
+    this.dataSource.paginator = value;
+  }
+  /** Sorter for transactions table, attached once the table renders. */
+  @ViewChild(MatSort) set sort(value: MatSort) {
+    this.dataSource.sort = value;
+  }
 
   /**
    * Retrieves the currencies data from `resolve`.
@@ -106,6 +126,23 @@ export class TransactionsComponent implements OnInit {
     });
     this.tellerId = this.route.parent.parent.parent.snapshot.params['id'];
     this.cashierId = this.route.parent.snapshot.params['id'];
+    // The column ids are not fields of the row, so map each column to the value it shows.
+    this.dataSource.sortingDataAccessor = (row: any, column: string) => {
+      switch (column) {
+        case 'date': {
+          const [
+            year,
+            month,
+            day
+          ] = row.txnDate;
+          return year * 10000 + month * 100 + day;
+        }
+        case 'transactions':
+          return row.txnType?.value;
+        default:
+          return row.txnType?.value === this.amountColumnTypes[column] ? row.txnAmount : null;
+      }
+    };
   }
 
   /**
@@ -142,8 +179,7 @@ export class TransactionsComponent implements OnInit {
    * Initializes the data source, paginator and sorter for transactions table.
    */
   setTransactions() {
-    this.dataSource = new MatTableDataSource(this.cashierData.cashierTransactions.pageItems);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+    this.dataSource.data = this.cashierData.cashierTransactions.pageItems;
+    this.cdr.markForCheck();
   }
 }
