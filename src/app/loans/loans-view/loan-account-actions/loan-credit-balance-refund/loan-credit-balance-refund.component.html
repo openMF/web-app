@@ -57,7 +57,7 @@
           <button
             mat-raised-button
             color="primary"
-            [disabled]="!creditBalanceLoanForm.valid"
+            [disabled]="!creditBalanceLoanForm.valid || isSubmitting"
             *mifosxHasPermission="requiredPermission"
           >
             {{ 'labels.buttons.Submit' | translate }}

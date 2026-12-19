@@ -48,7 +48,7 @@
         <button type="button" mat-raised-button [routerLink]="['../../']">
           {{ 'labels.buttons.Cancel' | translate }}
         </button>
-        <button mat-raised-button color="primary" [disabled]="!applyAnnualFeesForm.valid">
+        <button mat-raised-button color="primary" [disabled]="!applyAnnualFeesForm.valid || isSubmitting">
           {{ 'labels.buttons.Confirm' | translate }}
         </button>
       </mat-card-actions>

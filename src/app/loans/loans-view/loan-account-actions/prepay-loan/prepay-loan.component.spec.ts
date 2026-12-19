@@ -10,7 +10,7 @@ import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { of, Subject } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { LoansService } from 'app/loans/loans.service';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
@@ -128,7 +128,8 @@ describe('PrepayLoanComponent - contract termination', () => {
       ),
       getLoanContractTerminationTemplate: jest.fn().mockReturnValue(of(futureDatedTemplate)),
       getLoanPrepayLoanActionTemplate: jest.fn().mockReturnValue(of(contractTerminationTemplate)),
-      loanActionButtons: jest.fn().mockReturnValue(of({}))
+      loanActionButtons: jest.fn().mockReturnValue(of({})),
+      submitLoanActionButton: jest.fn().mockReturnValue(of({}))
     };
     routerStub = { navigate: jest.fn() };
   });
@@ -260,5 +261,84 @@ describe('PrepayLoanComponent - contract termination', () => {
 
     expect(component.prepayLoanForm.value.transactionDate).toBe(businessDate);
     expect(component.prepayLoanForm.value.transactionAmount).toBe(contractTerminationTemplate.amount);
+  });
+
+  it('prevents duplicate contract termination submissions while a request is in flight', () => {
+    const component = createComponent();
+    const inFlight = new Subject<any>();
+    loansServiceStub.loanActionButtons.mockReturnValueOnce(inFlight);
+
+    component.submit();
+    component.submitContractTermination();
+
+    expect(loansServiceStub.loanActionButtons).toHaveBeenCalledTimes(1);
+    expect(component.isSubmitting).toBe(true);
+
+    inFlight.next({});
+    expect(routerStub.navigate).toHaveBeenCalledTimes(1);
+    expect(component.isSubmitting).toBe(true);
+
+    inFlight.complete();
+    expect(component.isSubmitting).toBe(true);
+  });
+
+  it('restores isSubmitting on contract termination error and allows retrying', () => {
+    const component = createComponent();
+    loansServiceStub.loanActionButtons
+      .mockReturnValueOnce(throwError(() => new Error('boom')))
+      .mockReturnValueOnce(of({}));
+
+    component.submit();
+    expect(component.isSubmitting).toBe(false);
+    expect(routerStub.navigate).not.toHaveBeenCalled();
+
+    component.submit();
+    expect(loansServiceStub.loanActionButtons).toHaveBeenCalledTimes(2);
+    expect(routerStub.navigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('prevents duplicate prepay repayment submissions while a request is in flight', () => {
+    const component = createComponent({ ...contractTerminationTemplate, actionName: 'Prepay Loan' });
+    const inFlight = new Subject<any>();
+    loansServiceStub.submitLoanActionButton.mockReturnValueOnce(inFlight);
+
+    component.submit();
+    component.submitRepayment();
+
+    expect(loansServiceStub.submitLoanActionButton).toHaveBeenCalledTimes(1);
+    expect(component.isSubmitting).toBe(true);
+
+    inFlight.next({});
+    expect(routerStub.navigate).toHaveBeenCalledTimes(1);
+    expect(component.isSubmitting).toBe(true);
+
+    inFlight.complete();
+    expect(component.isSubmitting).toBe(true);
+  });
+
+  it('restores isSubmitting on prepay repayment error and allows retrying', () => {
+    const component = createComponent({ ...contractTerminationTemplate, actionName: 'Prepay Loan' });
+    loansServiceStub.submitLoanActionButton
+      .mockReturnValueOnce(throwError(() => new Error('boom')))
+      .mockReturnValueOnce(of({}));
+
+    component.submit();
+    expect(component.isSubmitting).toBe(false);
+    expect(routerStub.navigate).not.toHaveBeenCalled();
+
+    component.submit();
+    expect(loansServiceStub.submitLoanActionButton).toHaveBeenCalledTimes(2);
+    expect(routerStub.navigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not call the API when the prepay form is invalid', () => {
+    const component = createComponent({ ...contractTerminationTemplate, actionName: 'Prepay Loan' });
+    component.prepayLoanForm.controls['transactionAmount'].setValue('');
+
+    component.submit();
+    component.submitRepayment();
+
+    expect(loansServiceStub.submitLoanActionButton).not.toHaveBeenCalled();
+    expect(component.isSubmitting).toBe(false);
   });
 });

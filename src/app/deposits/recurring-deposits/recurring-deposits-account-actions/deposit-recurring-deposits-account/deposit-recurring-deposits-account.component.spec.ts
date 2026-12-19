@@ -6,10 +6,11 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { UntypedFormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { RecurringDepositsService } from '../../recurring-deposits.service';
@@ -18,6 +19,8 @@ import { DepositRecurringDepositsAccountComponent } from './deposit-recurring-de
 describe('DepositRecurringDepositsAccountComponent', () => {
   const businessDate = new Date(2026, 9, 18);
   let recurringDepositsService: { executeRecurringDepositsAccountCommand: jest.Mock };
+  let router: { navigate: jest.Mock };
+  let cdr: { markForCheck: jest.Mock };
 
   /**
    * Builds the component for an action with the given transaction template, without rendering the template.
@@ -27,10 +30,13 @@ describe('DepositRecurringDepositsAccountComponent', () => {
    */
   function createComponent(action: string, template: any): DepositRecurringDepositsAccountComponent {
     recurringDepositsService = { executeRecurringDepositsAccountCommand: jest.fn(() => of({})) };
+    router = { navigate: jest.fn() };
+    cdr = { markForCheck: jest.fn() };
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
         UntypedFormBuilder,
+        { provide: ChangeDetectorRef, useValue: cdr },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -39,7 +45,7 @@ describe('DepositRecurringDepositsAccountComponent', () => {
             parent: { snapshot: { params: { recurringDepositAccountId: '5' } } }
           }
         },
-        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: Router, useValue: router },
         { provide: RecurringDepositsService, useValue: recurringDepositsService },
         {
           provide: SettingsService,
@@ -83,5 +89,52 @@ describe('DepositRecurringDepositsAccountComponent', () => {
       'deposit',
       expect.objectContaining({ transactionAmount: 100, transactionDate: '18 October 2026', paymentTypeId: 1 })
     );
+  });
+
+  it('should not submit again while the first request is in flight', () => {
+    const component = createComponent('Deposit', { amount: 100, paymentTypeOptions: [] });
+    component.depositRecurringDepositForm.patchValue({ paymentTypeId: 1 });
+    const inFlight = new Subject<any>();
+    recurringDepositsService.executeRecurringDepositsAccountCommand.mockReturnValueOnce(inFlight);
+
+    component.submit();
+    component.submit();
+
+    expect(recurringDepositsService.executeRecurringDepositsAccountCommand).toHaveBeenCalledTimes(1);
+    expect(component.isSubmitting).toBe(true);
+    expect(cdr.markForCheck).toHaveBeenCalledTimes(1);
+
+    inFlight.next({});
+    expect(component.isSubmitting).toBe(true);
+    expect(router.navigate).toHaveBeenCalledWith(['../../'], { relativeTo: TestBed.inject(ActivatedRoute) });
+
+    inFlight.complete();
+    expect(component.isSubmitting).toBe(true);
+    expect(cdr.markForCheck).toHaveBeenCalledTimes(1);
+  });
+
+  it('should reset isSubmitting on error and allow retrying', () => {
+    const component = createComponent('Deposit', { amount: 100, paymentTypeOptions: [] });
+    component.depositRecurringDepositForm.patchValue({ paymentTypeId: 1 });
+    recurringDepositsService.executeRecurringDepositsAccountCommand
+      .mockReturnValueOnce(throwError(() => new Error('boom')))
+      .mockReturnValueOnce(of({}));
+
+    component.submit();
+    expect(component.isSubmitting).toBe(false);
+    expect(router.navigate).not.toHaveBeenCalled();
+
+    component.submit();
+    expect(recurringDepositsService.executeRecurringDepositsAccountCommand).toHaveBeenCalledTimes(2);
+    expect(router.navigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not call the API when the form is invalid', () => {
+    const component = createComponent('Deposit', { amount: 100, paymentTypeOptions: [] });
+
+    component.submit();
+
+    expect(recurringDepositsService.executeRecurringDepositsAccountCommand).not.toHaveBeenCalled();
+    expect(component.isSubmitting).toBe(false);
   });
 });
