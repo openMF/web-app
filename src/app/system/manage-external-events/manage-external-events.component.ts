@@ -6,7 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import {
@@ -26,6 +27,7 @@ import { ActivatedRoute } from '@angular/router';
 import { SystemService } from '../system.service';
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
+import { TranslateService } from '@ngx-translate/core';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 @Component({
@@ -55,6 +57,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 export class ManageExternalEventsComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private systemService = inject(SystemService);
+  private translateService = inject(TranslateService);
+  private destroyRef = inject(DestroyRef);
 
   /** Events Data. */
   eventsData: any;
@@ -83,6 +87,10 @@ export class ManageExternalEventsComponent implements OnInit {
 
   ngOnInit() {
     this.setEventDatasource();
+    // The sort and filter use the translated names, so run them again in the new language.
+    this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.dataSource.data = [...this.dataSource.data];
+    });
   }
 
   /**
@@ -90,8 +98,19 @@ export class ManageExternalEventsComponent implements OnInit {
    */
   setEventDatasource() {
     this.dataSource = new MatTableDataSource(this.eventsData);
+    this.dataSource.sortingDataAccessor = (event: any, property: string) =>
+      property === 'status' ? Number(event.enabled) : this.getEventLabel(event).toLowerCase();
+    this.dataSource.filterPredicate = (event: any, filter: string) =>
+      this.getEventLabel(event).toLowerCase().includes(filter) || event.type.toLowerCase().includes(filter);
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
+  }
+
+  /**
+   * Event name as shown in the table.
+   */
+  private getEventLabel(event: any): string {
+    return this.translateService.instant(`labels.text.${event.type}`);
   }
 
   /**
@@ -103,7 +122,7 @@ export class ManageExternalEventsComponent implements OnInit {
   }
 
   /**
-   * Filter using the event type value
+   * Filter using the event name shown in the table, or the event type value
    */
   applyFilter(filterValue: string) {
     this.dataSource.filter = filterValue.trim().toLowerCase();
