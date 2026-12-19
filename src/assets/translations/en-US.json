@@ -2456,7 +2456,10 @@
       "Create Fee Refund": "Create Fee Refund",
       "Stay on this page": "Stay on this page",
       "Leave and discard changes": "Leave and discard changes",
-      "Clear filters": "Clear filters"
+      "Clear filters": "Clear filters",
+      "Clear selection": "Clear selection",
+      "View Error Log": "View Error Log",
+      "Open": "Open"
     },
     "catalogs": {
       "% Amount": "% Amount",
@@ -2761,7 +2764,11 @@
       "Dates and holidays": "Dates and holidays",
       "Events and integrations": "Events and integrations",
       "Locked after setup": "Locked after setup",
-      "Security": "Security"
+      "Security": "Security",
+      "Suspended": "Suspended",
+      "Failed": "Failed",
+      "Never run": "Never run",
+      "Succeeded": "Succeeded"
     },
     "commons": {
       "50 characters long": "50 characters long",
@@ -3508,7 +3515,8 @@
       "Connection": "Connection",
       "Versions": "Versions",
       "Session": "Session",
-      "Unsaved Changes": "Unsaved Changes"
+      "Unsaved Changes": "Unsaved Changes",
+      "Why the last run failed": "Why the last run failed"
     },
     "inputs": {
       "Search by name or GL code": "Search by name or GL code",
@@ -5650,7 +5658,9 @@
       "Total Interest Refund": "Total Interest Refund",
       "Total Fee Refund": "Total Fee Refund",
       "Search reports": "Search by name, description or parameter",
-      "Search configurations": "Search by name, description or value"
+      "Search configurations": "Search by name, description or value",
+      "Search jobs by name or short name": "Search jobs by name or short name",
+      "Select all": "Select all"
     },
     "links": {
       "Community": "Community",
@@ -7254,7 +7264,17 @@
       "Global configurations description": "System-wide settings that control how the platform behaves.",
       "No configurations found": "No configurations found.",
       "No configurations match the filters": "No configurations match the filters.",
-      "Not set": "Not set"
+      "Not set": "Not set",
+      "Scheduler active description": "Active jobs run automatically on their schedules.",
+      "Scheduler suspended description": "Jobs do not run on their schedules until the scheduler is activated. You can still run them manually.",
+      "Jobs selected": "{{count}} selected",
+      "Scheduler jobs could not be loaded": "Scheduler jobs could not be loaded.",
+      "Scheduler status could not be loaded": "The scheduler status could not be loaded.",
+      "Not scheduled": "Not scheduled",
+      "No jobs match the filters": "No jobs match the filters.",
+      "No scheduler jobs found": "No scheduler jobs found.",
+      "This job has not run yet": "This job has not run yet.",
+      "No error message was recorded": "No error message was recorded."
     },
     "permissions": {
       "actions": {

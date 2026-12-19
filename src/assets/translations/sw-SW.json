@@ -2454,7 +2454,10 @@
       "Create Fee Refund": "Unda Marejesho ya Ada",
       "Stay on this page": "Baki kwenye ukurasa huu",
       "Leave and discard changes": "Ondoka na utupe mabadiliko",
-      "Clear filters": "Futa vichujio"
+      "Clear filters": "Futa vichujio",
+      "Clear selection": "Futa uteuzi",
+      "View Error Log": "Tazama Kumbukumbu ya Hitilafu",
+      "Open": "Fungua"
     },
     "catalogs": {
       "% Amount": "Kiasi",
@@ -2759,7 +2762,11 @@
       "Dates and holidays": "Tarehe na sikukuu",
       "Events and integrations": "Matukio na miunganisho",
       "Locked after setup": "Imefungwa baada ya kusanidi",
-      "Security": "Usalama"
+      "Security": "Usalama",
+      "Suspended": "Imesimamishwa",
+      "Failed": "Imeshindwa",
+      "Never run": "Haijawahi kuendeshwa",
+      "Succeeded": "Imefanikiwa"
     },
     "commons": {
       "50 characters long": "Urefu wa herufi 50",
@@ -3505,7 +3512,8 @@
       "Connection": "Muunganisho",
       "Versions": "Matoleo",
       "Session": "Kipindi",
-      "Unsaved Changes": "Mabadiliko ambayo hayajahifadhiwa"
+      "Unsaved Changes": "Mabadiliko ambayo hayajahifadhiwa",
+      "Why the last run failed": "Kwa nini uendeshaji wa mwisho ulishindwa"
     },
     "inputs": {
       "Search by name or GL code": "Tafuta kwa jina au msimbo wa GL",
@@ -5649,7 +5657,9 @@
       "Total Interest Refund": "Jumla ya Marejesho ya Riba",
       "Total Fee Refund": "Jumla ya Marejesho ya Ada",
       "Search reports": "Tafuta kwa jina, maelezo au kigezo",
-      "Search configurations": "Tafuta kwa jina, maelezo au thamani"
+      "Search configurations": "Tafuta kwa jina, maelezo au thamani",
+      "Search jobs by name or short name": "Tafuta kazi kwa jina au jina fupi",
+      "Select all": "Chagua zote"
     },
     "links": {
       "Community": "Jumuiya",
@@ -7253,7 +7263,17 @@
       "Global configurations description": "Mipangilio ya mfumo mzima inayodhibiti jinsi jukwaa linavyofanya kazi.",
       "No configurations found": "Hakuna usanidi uliopatikana.",
       "No configurations match the filters": "Hakuna usanidi unaolingana na vichujio.",
-      "Not set": "Haijawekwa"
+      "Not set": "Haijawekwa",
+      "Scheduler active description": "Kazi zinazotumika huendeshwa kiotomatiki kulingana na ratiba zao.",
+      "Scheduler suspended description": "Kazi haziendeshwi kulingana na ratiba hadi mratibu awashwe. Bado unaweza kuziendesha mwenyewe.",
+      "Jobs selected": "{{count}} zimechaguliwa",
+      "Scheduler jobs could not be loaded": "Kazi za mratibu hazikuweza kupakiwa.",
+      "Scheduler status could not be loaded": "Hali ya mratibu haikuweza kupakiwa.",
+      "Not scheduled": "Haijapangwa",
+      "No jobs match the filters": "Hakuna kazi zinazolingana na vichujio.",
+      "No scheduler jobs found": "Hakuna kazi za mratibu zilizopatikana.",
+      "This job has not run yet": "Kazi hii bado haijaendeshwa.",
+      "No error message was recorded": "Hakuna ujumbe wa hitilafu uliorekodiwa."
     },
     "permissions": {
       "actions": {
