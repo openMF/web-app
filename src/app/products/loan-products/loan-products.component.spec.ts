@@ -6,12 +6,16 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DatePipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
+import { MatSort } from '@angular/material/sort';
 import { ActivatedRoute, convertToParamMap, ParamMap, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { PopoverService } from '../../configuration-wizard/popover/popover.service';
 import { ConfigurationWizardService } from '../../configuration-wizard/configuration-wizard.service';
+import { DateFormatPipe } from '../../pipes/date-format.pipe';
+import { SettingsService } from '../../settings/settings.service';
 import { ProductsService } from '../products.service';
 import { LoanProductService } from './services/loan-product.service';
 import { LoanProductsComponent } from './loan-products.component';
@@ -40,8 +44,31 @@ describe('LoanProductsComponent (product type selector)', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        DatePipe,
+        DateFormatPipe,
         LoanProductService,
-        { provide: TranslateService, useValue: { instant: (key: string) => key } },
+        {
+          provide: TranslateService,
+          useValue: {
+            instant: (key: string) => {
+              if (key === 'labels.inputs.Active') {
+                return 'Active';
+              }
+              if (key === 'labels.catalogs.Inactive') {
+                return 'Inactive';
+              }
+              return key;
+            },
+            onLangChange: of(null)
+          }
+        },
+        {
+          provide: SettingsService,
+          useValue: {
+            dateFormat: 'dd MMMM yyyy',
+            language: { code: 'en' }
+          }
+        },
         { provide: Router, useValue: router },
         { provide: ActivatedRoute, useValue: route },
         { provide: ProductsService, useValue: productsService },
@@ -119,5 +146,108 @@ describe('LoanProductsComponent (product type selector)', () => {
     queryParamMap.next(convertToParamMap({ productType: 'working-capital' }));
 
     expect(productsService.getLoanProducts).not.toHaveBeenCalled();
+  });
+
+  it('sorts rows by name, shortName, closeDate, and status', () => {
+    const sampleProducts = [
+      {
+        id: 1,
+        name: 'Zebra Loan',
+        shortName: 'ZL',
+        closeDate: [
+          2025,
+          10,
+          5
+        ],
+        status: 'loanProduct.active'
+      },
+      {
+        id: 2,
+        name: 'alpha Loan',
+        shortName: 'AL',
+        closeDate: [
+          2025,
+          2,
+          15
+        ],
+        status: 'loanProduct.inActive'
+      },
+      {
+        id: 3,
+        name: 'Business Loan',
+        shortName: 'BL',
+        status: 'loanProduct.active'
+      }
+    ];
+    const component = createComponent(null);
+    component.dataSource.data = sampleProducts;
+    const sort = new MatSort();
+    const sortBy = (active: string, direction: 'asc' | 'desc') => {
+      sort.active = active;
+      sort.direction = direction;
+      return component.dataSource.sortData(component.dataSource.data.slice(), sort).map((item) => item.id);
+    };
+
+    expect(sortBy('name', 'asc')).toEqual([
+      2,
+      3,
+      1
+    ]);
+    expect(sortBy('shortName', 'asc')).toEqual([
+      2,
+      3,
+      1
+    ]);
+    expect(sortBy('closeDate', 'asc')).toEqual([
+      3,
+      2,
+      1
+    ]);
+    expect(sortBy('status', 'asc')).toEqual([
+      1,
+      3,
+      2
+    ]);
+  });
+
+  it('filters rows by name, shortName, formatted closeDate, and status', () => {
+    const sampleProducts = [
+      {
+        id: 1,
+        name: 'Zebra Loan',
+        shortName: 'ZL',
+        closeDate: [
+          2025,
+          10,
+          5
+        ],
+        status: 'loanProduct.active'
+      },
+      {
+        id: 2,
+        name: 'Alpha Loan',
+        shortName: 'AL',
+        closeDate: [
+          2025,
+          2,
+          15
+        ],
+        status: 'loanProduct.inActive'
+      }
+    ];
+    const component = createComponent(null);
+    component.dataSource.data = sampleProducts;
+
+    component.applyFilter('15 february 2025');
+    expect(component.dataSource.filteredData.map((item) => item.id)).toEqual([2]);
+
+    component.applyFilter('inactive');
+    expect(component.dataSource.filteredData.map((item) => item.id)).toEqual([2]);
+
+    component.applyFilter('zl');
+    expect(component.dataSource.filteredData.map((item) => item.id)).toEqual([1]);
+
+    component.applyFilter('');
+    expect(component.dataSource.filteredData.length).toBe(2);
   });
 });
