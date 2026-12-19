@@ -19,22 +19,32 @@ describe('ClientPayChargesComponent', () => {
   /** A business date behind the computer clock, as on a tenant whose close of business has not run yet. */
   const businessDate = new Date(2026, 9, 20);
 
-  it('starts the payment on the business date, the latest date Fineract accepts', () => {
+  const payFormFor = (transactionData: object) => {
     TestBed.configureTestingModule({
       providers: [
         FormBuilder,
         { provide: ClientsService, useValue: {} },
-        { provide: ActivatedRoute, useValue: { data: of({ transactionData: { clientId: 2, id: 1, amount: 5 } }) } },
+        { provide: ActivatedRoute, useValue: { data: of({ transactionData }) } },
         { provide: Router, useValue: {} },
         { provide: Dates, useValue: {} },
         { provide: SettingsService, useValue: { businessDate } }
       ]
     });
     const component = TestBed.runInInjectionContext(() => new ClientPayChargesComponent());
-
     component.ngOnInit();
+    return component;
+  };
+
+  it('starts the payment on the business date, the latest date Fineract accepts', () => {
+    const component = payFormFor({ clientId: 2, id: 1, amount: 5, amountOutstanding: 5 });
 
     expect(component.transactionForm.value.transactionDate).toBe(businessDate);
     expect(component.maxDate).toBe(businessDate);
+  });
+
+  it('suggests what is still owed after a partial payment, not the whole fee', () => {
+    const component = payFormFor({ clientId: 2, id: 1, amount: 100, amountPaid: 40, amountOutstanding: 60 });
+
+    expect(component.transactionForm.value.amount).toBe(60);
   });
 });
