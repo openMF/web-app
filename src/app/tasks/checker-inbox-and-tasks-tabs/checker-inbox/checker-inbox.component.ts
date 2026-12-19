@@ -52,12 +52,18 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 import { CheckerInboxCountService } from '../../checker-inbox-count.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { SystemService } from 'app/system/system.service';
-import { CheckerSearchTemplate, TasksService } from '../../tasks.service';
+import {
+  CheckerSearchTemplate,
+  MakerCheckerReadFailure,
+  makerCheckerReadFailure,
+  TasksService
+} from '../../tasks.service';
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 import { TranslateService, _ as extract } from '@ngx-translate/core';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { serializeMakerCheckerDate } from './maker-checker-date-serializer';
 import { LegalFormId } from 'app/clients/models/legal-form.enum';
+import type { ResolvedMakerCheckers } from '../../common-resolvers/getmakercheckers.resolver';
 import {
   AuditPresentation,
   LegalForm,
@@ -65,6 +71,7 @@ import {
   canReviewRequest,
   checkerPermission,
   clientLegalForm,
+  hasCheckerAuthority,
   isOwnRequest,
   isPendingAudit,
   personTypeSource,
@@ -81,6 +88,12 @@ interface BulkActionResult {
 type Decision = 'approve' | 'reject' | 'delete';
 type Outcome = { id: number; state: 'succeeded' | 'failed' | 'unknown' };
 type PersonState = LegalForm | 'loading' | 'unavailable' | 'notApplicable';
+/** Why an inbox read failed: denied by Fineract, an unreadable answer, or any other failure. */
+const searchFailureKeys: Record<MakerCheckerReadFailure, string> = {
+  load: extract('checkerInbox.error.load'),
+  forbidden: extract('checkerInbox.error.forbidden'),
+  invalid: extract('checkerInbox.error.invalid')
+};
 
 const personTypeKeys: Record<PersonState, string> = {
   [LegalFormId.PERSON]: extract('checkerInbox.review.personIndividual'),
@@ -138,10 +151,11 @@ export class CheckerInboxComponent implements OnInit {
   @ViewChild('dateStart') private dateStart?: ElementRef<HTMLInputElement>;
   @ViewChild('inboxSearch') private inboxSearch?: ElementRef<HTMLInputElement>;
   @ViewChild('dateTrigger', { read: ElementRef }) private dateTrigger?: ElementRef<HTMLButtonElement>;
-  noSearchedData = false;
   checkerData = false;
   loading = false;
   searchError = false;
+  /** Why the last inbox read failed; only meaningful while `searchError` is set. */
+  searchFailure: MakerCheckerReadFailure = 'load';
   processing = false;
   confirming = false;
   processingCount = 0;
@@ -165,6 +179,7 @@ export class CheckerInboxComponent implements OnInit {
     'action',
     'resource',
     'user',
+    'status',
     'id'
   ];
   readonly LegalFormId = LegalFormId;
@@ -197,14 +212,13 @@ export class CheckerInboxComponent implements OnInit {
     this.route.data
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(
-        (data: {
-          makerCheckerResource: { scope: string; rows: MakerCheckerRecord[] };
-          makerCheckerTemplate: CheckerSearchTemplate;
-        }) => {
+        (data: { makerCheckerResource: ResolvedMakerCheckers; makerCheckerTemplate: CheckerSearchTemplate }) => {
           this.makerCheckerTemplate = data.makerCheckerTemplate || {};
           const resolved = data.makerCheckerResource;
           this.loadedScope = resolved?.scope ?? '';
           this.setRecords(this.loadedScope === this.counts.scope() ? (resolved?.rows ?? []) : []);
+          // A failed first read is an error, never an empty inbox; Refresh reads it again.
+          if (resolved?.failure) this.failSearch(resolved.failure);
         }
       );
     this.destroyRef.onDestroy(() => {
@@ -403,21 +417,36 @@ export class CheckerInboxComponent implements OnInit {
           if (requestId !== this.searchRequestId) return;
           if (scope !== this.counts.scope()) {
             this.setRecords([]);
-            this.searchError = true;
-            return;
-          }
-          if (!Array.isArray(response)) {
-            this.searchError = true;
+            this.failSearch('load');
             return;
           }
           this.loadedScope = scope;
           this.setRecords(response);
-          this.noSearchedData = response.length === 0;
         },
-        error: () => {
-          if (requestId === this.searchRequestId) this.searchError = true;
+        error: (error: unknown) => {
+          if (requestId === this.searchRequestId) this.failSearch(makerCheckerReadFailure(error));
         }
       });
+  }
+
+  private failSearch(failure: MakerCheckerReadFailure): void {
+    this.searchError = true;
+    this.searchFailure = failure;
+  }
+
+  searchFailureKey(): string {
+    return searchFailureKeys[this.searchFailure];
+  }
+
+  /** Whether a filter on the server query or on the loaded list is set, so an empty list means "no match". */
+  hasActiveFilters(): boolean {
+    return (
+      Object.values(this.makerCheckerSearchForm.getRawValue()).some(
+        (value) => value !== '' && value !== null && value !== undefined
+      ) ||
+      !!this.customerControl.value ||
+      !!this.personTypeControl.value
+    );
   }
 
   private setRecords(records: MakerCheckerRecord[]): void {
@@ -693,6 +722,33 @@ export class CheckerInboxComponent implements OnInit {
     );
   }
 
+  /** Users with any checker permission always see the decision controls; they enable only for eligible requests. */
+  showDecisionToolbar(): boolean {
+    return hasCheckerAuthority(this.authenticationService.getCredentials());
+  }
+
+  /** The selected requests a decision would act on now: still listed, pending and reviewable by this user. */
+  decisionTargets(): MakerCheckerRecord[] {
+    return this.selection.selected.filter(
+      (row) =>
+        this.canAction(row) && isPendingAudit(row) && this.dataSource.filteredData.some((item) => item.id === row.id)
+    );
+  }
+
+  /** Decisions need a settled, valid list from this session and at least one eligible selected request. */
+  canDecide(): boolean {
+    const scope = this.counts.scope();
+    return (
+      !this.busy &&
+      !this.loading &&
+      !this.searchError &&
+      !this.makerCheckerSearchForm.invalid &&
+      !!scope &&
+      scope === this.loadedScope &&
+      this.decisionTargets().length > 0
+    );
+  }
+
   resourceTitle(row: MakerCheckerRecord): string {
     return (
       row.loanAccountNo ||
@@ -837,7 +893,8 @@ export class CheckerInboxComponent implements OnInit {
   private confirmDecision(action: Decision, records = this.selection.selected): void {
     if (this.busy || this.loading || this.searchError || this.makerCheckerSearchForm.invalid) return;
     const snapshot = records.filter(
-      (row) => this.canAction(row) && this.dataSource.filteredData.some((item) => item.id === row.id)
+      (row) =>
+        this.canAction(row) && isPendingAudit(row) && this.dataSource.filteredData.some((item) => item.id === row.id)
     );
     const scope = this.counts.scope();
     if (!snapshot.length || !scope || scope !== this.loadedScope) return;
@@ -855,14 +912,20 @@ export class CheckerInboxComponent implements OnInit {
         : action === 'reject'
           ? extract('checkerInbox.review.confirmReject')
           : extract('checkerInbox.review.confirmDelete');
+    const question = this.translateService.instant(context, {
+      count: snapshot.length,
+      ids: snapshot.map((row) => '#' + row.id).join(', ')
+    });
     this.dialog
       .open(ConfirmationDialogComponent, {
         data: {
           heading: this.translateService.instant(heading),
-          dialogContext: this.translateService.instant(context, {
-            count: snapshot.length,
-            ids: snapshot.map((row) => '#' + row.id).join(', ')
-          })
+          // Deleting removes only the pending request, never the customer or account it concerns.
+          dialogContext:
+            action === 'delete'
+              ? `${this.translateService.instant(extract('checkerInbox.review.confirmDeleteScope'))} ${question}`
+              : question,
+          type: action === 'approve' ? 'Basic' : 'Strong'
         }
       })
       .afterClosed()
