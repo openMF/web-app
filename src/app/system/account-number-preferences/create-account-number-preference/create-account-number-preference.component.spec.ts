@@ -65,4 +65,26 @@ describe('CreateAccountNumberPreferenceComponent', () => {
 
     expect(component.prefixTypeData).toEqual(template.prefixTypeOptions['accountType.client']);
   });
+
+  it('should clear a prefix the new account type does not offer', () => {
+    const component = createComponent();
+    const { accountType, prefixType } = component.accountNumberPreferenceForm.controls;
+    accountType.setValue(2);
+    prefixType.setValue(201);
+
+    accountType.setValue(1);
+
+    expect(prefixType.value).toBe('');
+  });
+
+  it('should keep a prefix the new account type also offers', () => {
+    const component = createComponent();
+    const { accountType, prefixType } = component.accountNumberPreferenceForm.controls;
+    accountType.setValue(2);
+    prefixType.setValue(1);
+
+    accountType.setValue(1);
+
+    expect(prefixType.value).toBe(1);
+  });
 });
