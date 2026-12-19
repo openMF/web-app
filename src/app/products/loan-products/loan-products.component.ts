@@ -50,6 +50,7 @@ import { Subscription } from 'rxjs';
 import { LoanProductBaseComponent } from './common/loan-product-base.component';
 import { LoanProductService } from './services/loan-product.service';
 import { environment } from '../../../environments/environment';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'mifosx-loan-products',
@@ -78,6 +79,7 @@ import { environment } from '../../../environments/environment';
     StatusLookupPipe,
     DateFormatPipe
   ],
+  providers: [DateFormatPipe],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class LoanProductsComponent extends LoanProductBaseComponent implements OnInit, AfterViewInit {
@@ -85,6 +87,8 @@ export class LoanProductsComponent extends LoanProductBaseComponent implements O
   private configurationWizardService = inject(ConfigurationWizardService);
   private popoverService = inject(PopoverService);
   private productsService = inject(ProductsService);
+  private dateFormatPipe = inject(DateFormatPipe);
+  private translateService = inject(TranslateService);
 
   loanProductSelector = new UntypedFormControl();
 
@@ -137,7 +141,37 @@ export class LoanProductsComponent extends LoanProductBaseComponent implements O
   }
 
   ngOnInit() {
-    this.dataSource = new MatTableDataSource(this.loanProductsData);
+    this.dataSource = new MatTableDataSource(this.loanProductsData ?? []);
+    this.dataSource.sortingDataAccessor = (loanProduct: any, property: string) => {
+      switch (property) {
+        case 'name':
+          return (loanProduct.name ?? '').toLowerCase();
+        case 'shortName':
+          return (loanProduct.shortName ?? '').toLowerCase();
+        case 'closeDate':
+          return this.getDateTimestamp(loanProduct.closeDate);
+        case 'status':
+          return this.getStatusLabel(loanProduct.status).toLowerCase();
+        default:
+          return loanProduct[property];
+      }
+    };
+    this.dataSource.filterPredicate = (loanProduct: any, filter: string) => {
+      const normalized = filter.trim().toLowerCase();
+      if (!normalized) {
+        return true;
+      }
+      const name = (loanProduct.name ?? '').toLowerCase();
+      const shortName = (loanProduct.shortName ?? '').toLowerCase();
+      const closeDate = String(this.dateFormatPipe.transform(loanProduct.closeDate) ?? '').toLowerCase();
+      const status = this.getStatusLabel(loanProduct.status).toLowerCase();
+      return (
+        name.includes(normalized) ||
+        shortName.includes(normalized) ||
+        closeDate.includes(normalized) ||
+        status.includes(normalized)
+      );
+    };
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
     // Follow the product type in the URL: on entry, and when the router reuses this list for a new `?productType`.
@@ -248,5 +282,26 @@ export class LoanProductsComponent extends LoanProductBaseComponent implements O
         // Error already handled by ErrorHandlerService
       }
     });
+  }
+
+  private getDateTimestamp(dateValue: any): number {
+    if (!dateValue) {
+      return 0;
+    }
+    if (Array.isArray(dateValue)) {
+      const [
+        year,
+        month,
+        day
+      ] = dateValue;
+      return new Date(year, month - 1, day).getTime();
+    }
+    const timestamp = new Date(dateValue).getTime();
+    return Number.isNaN(timestamp) ? 0 : timestamp;
+  }
+
+  private getStatusLabel(status: string): string {
+    const key = status === 'loanProduct.active' ? 'labels.inputs.Active' : 'labels.catalogs.Inactive';
+    return String(this.translateService.instant(key) ?? '');
   }
 }
