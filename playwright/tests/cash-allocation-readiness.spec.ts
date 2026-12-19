@@ -159,7 +159,7 @@ test('explains missing MXN denominations on mobile and sends no financial POST',
     'href',
     /denomination-catalog\?currencyCode=MXN&from=cash-allocation$/
   );
-  await expect(page.getByRole('button', { name: 'Preview Transaction' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Review and confirm/ })).toBeDisabled();
   expect(posts).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await guidance.scrollIntoViewIfNeeded();
@@ -173,13 +173,13 @@ test('renders the selected-response catalog and preserves explicit confirmation 
   await page.goto('/#/organization/base-teller/cash-allocations');
   await page.locator('input[formcontrolname="quantity"]').fill('3');
   await expect(page.getByText('3.00 MXN', { exact: true }).last()).toBeVisible();
-  await page.getByRole('button', { name: 'Preview Transaction' }).click();
+  await page.getByRole('button', { name: /Review and confirm/ }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.getByRole('dialog')).not.toBeVisible();
   expect(contextCalls).toBe(2);
   expect(posts).toHaveLength(1);
-  await expect(page.getByRole('button', { name: 'Preview Transaction' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /Review and confirm/ })).toBeEnabled();
   await page.screenshot({ path: testInfo.outputPath('configured-denominations.png'), fullPage: true });
 });
 
@@ -192,7 +192,7 @@ test('renders decimal quantity validation without crashing and keeps preview dis
   await quantity.fill('1.5');
   await quantity.blur();
   await expect(page.getByText('Enter a whole number of items')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Preview Transaction' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Review and confirm/ })).toBeDisabled();
   expect(posts).toEqual([]);
   expect(errors).toEqual([]);
 });
@@ -201,7 +201,7 @@ test('preserves the duplicate-opening guard and displays a safe localized error'
   catalog = [unit];
   await page.goto('/#/organization/base-teller/cash-allocations');
   await page.locator('input[formcontrolname="quantity"]').fill('1');
-  await page.getByRole('button', { name: 'Preview Transaction' }).click();
+  await page.getByRole('button', { name: /Review and confirm/ }).click();
   await page.getByRole('button', { name: 'Confirm and Post' }).click();
   await expect(page.locator('mifosx-cash-allocation [role="alert"]')).toContainText('Opening is already completed');
   await expect(page.getByText('SQL private database detail', { exact: false })).not.toBeVisible();
@@ -214,11 +214,11 @@ test('locks edits after an uncertain create and retries with the original idempo
   failCreate = true;
   await page.goto('/#/organization/base-teller/cash-allocations');
   await page.locator('input[formcontrolname="quantity"]').fill('1');
-  await page.getByRole('button', { name: 'Preview Transaction' }).click();
+  await page.getByRole('button', { name: /Review and confirm/ }).click();
   await page.getByRole('button', { name: 'Confirm and Post' }).click();
   await expect(page.getByText(/The transaction outcome is unresolved/)).toBeVisible();
   await expect(page.locator('input[formcontrolname="quantity"]')).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Preview Transaction' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Review and confirm/ })).toBeDisabled();
   await page.getByRole('button', { name: 'Retry Same Transaction' }).click();
   await expect.poll(() => requestKeys.length).toBe(2);
   expect(requestKeys[1]).toBe(requestKeys[0]);
@@ -244,19 +244,19 @@ test('offers a reachable retry after context retrieval fails', async ({ page }) 
   await expect(page.locator('input[formcontrolname="quantity"]')).toHaveCount(0);
   await page.getByRole('button', { name: 'Retry', exact: true }).click();
   await expect(page.locator('input[formcontrolname="quantity"]')).toHaveValue('0');
-  await expect(page.getByRole('button', { name: 'Preview Transaction' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Review and confirm/ })).toBeDisabled();
   expect(posts).toEqual([]);
 });
 
 test('refreshes a newly configured single-currency catalog without reloading the page', async ({ page }) => {
   await page.goto('/#/organization/base-teller/cash-allocations');
   await expect(page.getByTestId('cash-allocation-denominations-retry')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Preview Transaction' })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Review and confirm/ })).toBeDisabled();
   catalog = [unit];
   await page.getByTestId('cash-allocation-denominations-retry').click();
   await expect(page.locator('input[formcontrolname="quantity"]')).toHaveValue('0');
   await page.locator('input[formcontrolname="quantity"]').fill('1');
-  await expect(page.getByRole('button', { name: 'Preview Transaction' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /Review and confirm/ })).toBeEnabled();
   expect(posts).toEqual([]);
 });
 
@@ -289,21 +289,20 @@ test('can supersede a slow currency request using the still-mounted selector', a
   try {
     await page.goto('/#/organization/base-teller/cash-allocations');
     await expect(page.locator('input[formcontrolname="quantity"]')).toBeVisible();
-    const selector = page.locator('mat-select[formcontrolname="currencyCode"]');
+    // Two currencies are offered as toggles; the group stays mounted while a currency loads.
+    const selector = page.locator('mat-button-toggle-group[formcontrolname="currencyCode"]');
     const element = await selector.elementHandle();
-    await selector.click();
-    await page.getByRole('option', { name: 'JPY — Yen', exact: true }).click();
+    await selector.locator('mat-button-toggle', { hasText: 'JPY' }).click();
     await expect(page.getByText('Loading cash allocation configuration...')).toBeVisible();
     expect(await element!.evaluate((node) => node.isConnected)).toBe(true);
-    await expect(page.locator('.context-summary')).toHaveCount(0);
+    await expect(page.getByTestId('cash-allocation-vault-balance')).toHaveCount(0);
     await expect(page.locator('input[formcontrolname="quantity"]')).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Preview Transaction' })).toBeDisabled();
-    await selector.click();
-    await page.getByRole('option', { name: 'MXN — Mexican Peso', exact: true }).click();
+    await expect(page.getByRole('button', { name: /Review and confirm/ })).toBeDisabled();
+    await selector.locator('mat-button-toggle', { hasText: 'MXN' }).click();
     await expect(page.locator('input[formcontrolname="quantity"]')).toBeVisible();
     release();
-    await expect(selector).toContainText('MXN');
-    await expect(page.locator('.context-summary')).toContainText('7.00 MXN');
+    await expect(selector.locator('mat-button-toggle.mat-button-toggle-checked')).toHaveText('MXN');
+    await expect(page.getByTestId('cash-allocation-vault-balance')).toHaveText('7.00 MXN');
     expect(posts).toEqual([]);
   } finally {
     release();
@@ -335,14 +334,12 @@ test('can select another currency after the selected currency fails to load', as
   });
   await page.goto('/#/organization/base-teller/cash-allocations');
   await expect(page.locator('input[formcontrolname="quantity"]')).toBeVisible();
-  const selector = page.locator('mat-select[formcontrolname="currencyCode"]');
-  await selector.click();
-  await page.getByRole('option', { name: 'JPY — Yen', exact: true }).click();
+  const selector = page.locator('mat-button-toggle-group[formcontrolname="currencyCode"]');
+  await selector.locator('mat-button-toggle', { hasText: 'JPY' }).click();
   await expect(page.getByTestId('cash-allocation-context-retry')).toBeVisible();
   await expect(selector).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Preview Transaction' })).toBeDisabled();
-  await selector.click();
-  await page.getByRole('option', { name: 'MXN — Mexican Peso', exact: true }).click();
+  await expect(page.getByRole('button', { name: /Review and confirm/ })).toBeDisabled();
+  await selector.locator('mat-button-toggle', { hasText: 'MXN' }).click();
   await expect(page.locator('input[formcontrolname="quantity"]')).toHaveValue('0');
   expect(posts).toEqual([]);
 });
@@ -352,7 +349,7 @@ test('can explicitly discard a restored previous-day request after a rejected re
   failCreate = true;
   await page.goto('/#/organization/base-teller/cash-allocations');
   await page.locator('input[formcontrolname="quantity"]').fill('1');
-  await page.getByRole('button', { name: 'Preview Transaction' }).click();
+  await page.getByRole('button', { name: /Review and confirm/ }).click();
   await page.getByRole('button', { name: 'Confirm and Post', exact: true }).click();
   await expect(page.getByTestId('cash-allocation-discard-recovery')).toBeVisible();
   businessDate = '2026-11-21';
@@ -365,14 +362,14 @@ test('can explicitly discard a restored previous-day request after a rejected re
   expect(requestKeys[0]).toBe(requestKeys[1]);
   await page.getByTestId('cash-allocation-discard-recovery').click();
   await expect(page.getByRole('dialog')).toContainText('earlier request may already have posted');
-  await page.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.locator('input[formcontrolname="quantity"]')).toBeDisabled();
   await page.getByTestId('cash-allocation-discard-recovery').click();
-  await page.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirm', exact: true }).click();
   await expect(page.locator('input[formcontrolname="quantity"]')).toBeEnabled();
   await expect(page.locator('input[formcontrolname="quantity"]')).toHaveValue('0');
-  await expect(page.locator('.context-summary')).toContainText('2026-11-21');
-  await expect(page.getByRole('button', { name: 'Preview Transaction' })).toBeDisabled();
+  await expect(page.getByTestId('cash-allocation-context')).toContainText('21 November 2026');
+  await expect(page.getByRole('button', { name: /Review and confirm/ })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Retry Same Transaction' })).toHaveCount(0);
   expect(requestKeys).toHaveLength(2);
   expect(await page.evaluate(() => Object.keys(sessionStorage).some((key) => key.startsWith('cash-allocation:')))).toBe(
@@ -427,7 +424,7 @@ test.describe('WEB-1586 vault opening', () => {
       index,
       line
     ] of reported.entries()) await quantities.nth(index).fill(String(line.quantity));
-    const preview = page.getByRole('button', { name: 'Preview Transaction' });
+    const preview = page.getByRole('button', { name: /Review and confirm/ });
     await preview.click();
 
     const alert = page.getByTestId('cash-allocation-action-error').getByRole('alert');
@@ -458,7 +455,7 @@ test.describe('WEB-1586 vault opening', () => {
     createSucceeds = true;
     await page.goto('/#/organization/base-teller/cash-allocations');
     await page.locator('input[formcontrolname="quantity"]').fill('5');
-    await page.getByRole('button', { name: 'Preview Transaction' }).click();
+    await page.getByRole('button', { name: /Review and confirm/ }).click();
     await page.getByRole('button', { name: 'Confirm and Post', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Cash Allocation Receipt' })).toBeVisible();
     await page.evaluate(() => ((window as unknown as { web1586: boolean }).web1586 = true));
@@ -467,7 +464,7 @@ test.describe('WEB-1586 vault opening', () => {
     await page.getByRole('button', { name: 'New Operation' }).click();
 
     await expect(page.locator('input[formcontrolname="quantity"]')).toHaveValue('0');
-    await expect(page.locator('.context-summary')).toContainText('5.00 MXN');
+    await expect(page.getByTestId('cash-allocation-vault-balance')).toHaveText('5.00 MXN');
     const contextAfter = requested.filter((path) => path.includes('/cash-allocations/context'));
     expect(contextAfter.slice(contextBefore.length)).toEqual([
       expect.stringMatching(/\/cash-allocations\/context\?officeId=1&currencyCode=MXN$/)

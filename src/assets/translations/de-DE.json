@@ -372,7 +372,10 @@
       "printReceipt": "Beleg drucken",
       "reprintReceipt": "Beleg erneut drucken",
       "retrySameTransaction": "Dieselbe Transaktion erneut versuchen",
-      "configureDenominations": "Stückelungen konfigurieren"
+      "configureDenominations": "Stückelungen konfigurieren",
+      "standardFund": "Standardfonds verwenden · {{amount}}",
+      "clear": "Leeren",
+      "review": "Prüfen und bestätigen"
     },
     "denominationTypes": {
       "BANKNOTE": "Banknote",
@@ -406,7 +409,15 @@
       "cashier": "Für diese Geschäftsstelle und diesen Geschäftstag ist keine zulässige Kassiererzuweisung verfügbar.",
       "businessDate": "Der Geschäftstag hat sich geändert. Laden Sie die Seite neu, um den aktuellen Kontext abzurufen.",
       "accounting": "Erforderliche Kontenzuordnungen fehlen. Lassen Sie die Zuordnungen für Tresor, Kasse und Eröffnungsgegenkonto von einem berechtigten Administrator prüfen.",
-      "accountingMapping": "Der Finanzaktivität {{mapping}} ist kein Sachkonto zugeordnet, daher kann diese Transaktion nicht gebucht werden. Es wurde nichts gebucht."
+      "accountingMapping": "Der Finanzaktivität {{mapping}} ist kein Sachkonto zugeordnet, daher kann diese Transaktion nicht gebucht werden. Es wurde nichts gebucht.",
+      "signatureRequired": "Eine zweite Person muss diese Zuweisung unterschreiben.",
+      "signatureInvalid": "Die Unterschrift gilt nicht für diese Zuweisung oder ist abgelaufen. Fordern Sie sie erneut an.",
+      "signatureSelf": "Eine andere Person muss unterschreiben.",
+      "signatureScope": "Die Filiale liegt außerhalb der Hierarchie des Unterzeichners.",
+      "signatureReceiver": "Nur der empfangende Kassierer kann diese Versorgung unterschreiben.",
+      "signatureSigner": "Wählen Sie einen aktiven Benutzer, der Bargeldzuweisungen unterschreiben darf.",
+      "signatureInitiator": "Der Benutzer, der die Zuweisung vorbereitet, ist nicht aktiv.",
+      "signatureClosed": "Die Anfrage ist nicht mehr offen: entschieden, zurückgezogen oder abgelaufen."
     },
     "labels": {
       "businessDate": "Geschäftsdatum",
@@ -430,7 +441,11 @@
       "type": "Typ",
       "vaultBalance": "Tresorbestand",
       "vouchersInflow": "Gutscheinzufluss",
-      "vouchersOutflow": "Gutscheinabfluss"
+      "vouchersOutflow": "Gutscheinabfluss",
+      "vault": "Tresor",
+      "fundingSource": "Mittelherkunft",
+      "openingBalances": "Eröffnungssalden (Kontenzuordnung)",
+      "availableToTransfer": "Zum Transfer verfügbar"
     },
     "operations": {
       "HEAD_CASHIER_ALLOCATION": "Bargeldbereitstellung für Hauptkassierer",
@@ -448,7 +463,12 @@
       "sourceAfter": "Quellbestand danach",
       "sourceBefore": "Quellbestand davor",
       "status": "Status",
-      "title": "Beleg der Bargeldzuweisung"
+      "title": "Beleg der Bargeldzuweisung",
+      "roles": {
+        "CUSTODIAN": "Verwahrer",
+        "DELIVERER": "Übergibt",
+        "RECEIVER": "Empfängt"
+      }
     },
     "status": {
       "loading": "Konfiguration der Bargeldzuweisung wird geladen...",
@@ -471,6 +491,125 @@
       "storage": "Auf die Wiederherstellungsdaten der Bargeldzuweisung konnte nicht zugegriffen werden. Prüfen Sie den Sitzungsspeicher und versuchen Sie es erneut.",
       "scope": "Diese Zuweisung gehört zu einem anderen Server, Mandanten, Benutzer oder einer anderen Geschäftsstelle. Melden Sie sich zur Wiederherstellung im ursprünglichen Bereich an.",
       "changed": "Die Wiederherstellungsdaten oder der Anmeldebereich haben sich geändert. Laden Sie die Seite neu, um die aktuelle Anfrage wiederherzustellen."
+    },
+    "progress": {
+      "label": "Fortschritt",
+      "step1": "Vorgang",
+      "step2": "Zählung",
+      "step3": "Bestätigung"
+    },
+    "cards": {
+      "SAFE_VAULT_OPENING": {
+        "title": "Kassen-/Tresoröffnung",
+        "description": "Anfangsbestand des Tages. Einmal pro Datum und Währung."
+      },
+      "HEAD_CASHIER_ALLOCATION": {
+        "title": "Versorgung des Hauptkassierers",
+        "description": "Tresor → Hauptkassierer."
+      },
+      "OPERATIONAL_TELLER_ALLOCATION": {
+        "title": "Versorgung des operativen Kassierers",
+        "description": "Hauptkassierer → operativer Kassierer."
+      },
+      "VAULT_RESTOCK": {
+        "title": "Tresorauffüllung",
+        "description": "Von der Bank erhaltenes Bargeld."
+      },
+      "doneToday": "Heute bereits in {{currency}} erfasst",
+      "suppliedToday": "Heute erledigt · {{amount}} {{currency}}",
+      "requiresOpenVault": "Erfordert einen geöffneten Tresor",
+      "requiresHeadCashier": "Erfordert einen versorgten Hauptkassierer",
+      "noVaultPermission": "Erfordert Tresorberechtigung"
+    },
+    "vault": {
+      "open": "Geöffnet",
+      "closed": "Geschlossen"
+    },
+    "count": {
+      "openingTitle": "Zählung des Eröffnungsbargelds",
+      "openingHint": "Erfassen Sie, wie viele Stück jedes Nennwerts in den Tresor gehen.",
+      "supplyHint": "Zählen Sie die Stücke, die die Quelle verlassen. Jeder Nennwert zeigt seine Zwischensumme.",
+      "billsHeading": "Banknoten",
+      "coinsHeading": "Münzen",
+      "bills": "Banknoten",
+      "coins": "Münzen",
+      "pieces": "Stück",
+      "openingAmount": "Eröffnungsbetrag",
+      "transferAmount": "Zu übertragender Betrag",
+      "decrease": "Ein Stück {{value}} entfernen",
+      "increase": "Ein Stück {{value}} hinzufügen",
+      "quantityOf": "Anzahl {{value}}"
+    },
+    "summary": {
+      "title": "Zusammenfassung",
+      "vaultBalance": "Tresorbestand",
+      "sourceBalance": "Bestand der Quelle",
+      "afterOpening": "Nach der Eröffnung",
+      "afterTransfer": "Nach dem Transfer",
+      "vaultLimit": "Tresorlimit {{amount}}",
+      "sourceUsage": "Nutzung des Quellbestands",
+      "custodians": "Verwahrer",
+      "signatures": "Unterschriften",
+      "you": "Sie · {{role}}",
+      "roleCustodian": "Verwahrer",
+      "roleDeliverer": "übergibt",
+      "secondCustodian": "Zweiter Verwahrer",
+      "receiver": "Empfangender Kassierer",
+      "requiredOpening": "Erforderlich, um den Tresor zu öffnen",
+      "requiredSupply": "Erforderlich, um das Bargeld zu übergeben",
+      "optional": "Optional"
+    },
+    "checks": {
+      "noOpeningToday": "Heute keine Eröffnung in {{currency}} erfasst",
+      "openedToday": "Heute wurde bereits eine Eröffnung in {{currency}} erfasst",
+      "withinSource": "Der Betrag übersteigt den Quellbestand nicht",
+      "overSource": "Der Betrag übersteigt den Quellbestand",
+      "denominations": "{{currency}}-Nennwerte eingerichtet",
+      "noDenominations": "Keine {{currency}}-Nennwerte eingerichtet",
+      "withinLimit": "Innerhalb des Tresorlimits",
+      "overLimit": "Überschreitet das Tresorlimit",
+      "custodianMissing": "Zweiter Verwahrer fehlt",
+      "receiverMissing": "Bestätigung des Empfängers fehlt",
+      "custodianSigned": "Zweiter Verwahrer hat unterschrieben",
+      "receiverSigned": "Empfangender Kassierer hat unterschrieben",
+      "signaturePending": "Warten auf die zweite Unterschrift"
+    },
+    "rules": {
+      "SAFE_VAULT_OPENING": "Die Eröffnung erfolgt nur einmal pro Datum und Währung. Um dem Tresor später Bargeld hinzuzufügen, verwenden Sie <strong>{{restock}}</strong>.",
+      "HEAD_CASHIER_ALLOCATION": "Die Versorgung bewegt Bargeld vom geöffneten Tresor in eine Kasse. Die erste Versorgung des Tages eröffnet die Kasse, weitere fügen Bargeld hinzu.",
+      "OPERATIONAL_TELLER_ALLOCATION": "Operative Kassen werden vom Hauptkassierer versorgt, nicht vom Tresor. Hat der Hauptkassierer nicht genug, verwenden Sie zuerst <strong>{{head}}</strong>."
+    },
+    "footer": {
+      "opening": "Tresor öffnen mit",
+      "transfer": "Übertragen"
+    },
+    "signature": {
+      "chooseCustodian": "Zweiten Verwahrer wählen",
+      "ask": "Unterschrift anfordern",
+      "askAgain": "Erneut anfordern",
+      "withdraw": "Anfrage zurückziehen",
+      "withdrawFailed": "Eine zurückgezogene Anfrage konnte nicht storniert werden; die zweite Person kann sie noch unterschreiben.",
+      "retryWithdraw": "Erneut zurückziehen",
+      "ownSession": "Unterschreibt in der eigenen Sitzung.",
+      "waiting": "Warten auf die Unterschrift von {{name}}",
+      "approved": "Unterschrieben",
+      "rejected": "{{name}} hat die Unterschrift abgelehnt",
+      "expired": "Die Anfrage ist abgelaufen",
+      "cancelled": "Anfrage zurückgezogen",
+      "changed": "Die Zuweisung wurde nach der Anfrage geändert. Fordern Sie die Unterschrift erneut an.",
+      "noCustodians": "In dieser Filiale kann kein anderer Verwahrer unterschreiben.",
+      "error": "Die Unterschriftsanfrage konnte nicht gesendet werden.",
+      "reviewLocked": "Die Prüfung ist möglich, sobald die zweite Person unterschreibt."
+    },
+    "inbox": {
+      "title": "Unterschriften, die auf Sie warten",
+      "asks": "{{name}} bittet um Ihre Unterschrift",
+      "approve": "Unterschreiben",
+      "reject": "Ablehnen",
+      "expires": "Läuft um {{time}} ab",
+      "pieces": "{{count}} Stück",
+      "to": "An {{name}}",
+      "error": "Die Anfrage konnte nicht bearbeitet werden."
     }
   },
   "denominationCatalog": {

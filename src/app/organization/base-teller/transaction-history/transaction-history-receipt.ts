@@ -504,7 +504,8 @@ function cashAllocation(receipt: unknown, scope: Scope): ReceiptBody {
         field(extract('cashAllocation.labels.source'), text(r.source)),
         field(extract('cashAllocation.labels.destination'), text(r.destination)),
         field(extract('cashAllocation.receipt.operator'), text(r.initiatedByUsername)),
-        moneyField(extract('cashAllocation.labels.totalCash'), requiredMoney(r.totalAmount, currency))
+        moneyField(extract('cashAllocation.labels.totalCash'), requiredMoney(r.totalAmount, currency)),
+        ...signerFields(r.signatures)
       ])
     ],
     denominations: denominations<CashAllocationDenomination>(
@@ -514,6 +515,41 @@ function cashAllocation(receipt: unknown, scope: Scope): ReceiptBody {
       (line) => ({ value: line.value, quantity: line.quantity, type: line.type, amount: line.subtotal })
     )
   };
+}
+
+/**
+ * Who signed a dual-control allocation, one line per person under their role, as the allocation's own receipt shows.
+ * Receipts from before dual control have no signers; an entry with an unknown role is not printed.
+ */
+function signerFields(signatures: unknown): ReceiptField[] {
+  if (signatures === null || signatures === undefined) return [];
+  if (!Array.isArray(signatures)) return malformed();
+  return signatures
+    .map((signer) => {
+      const entry = record<{ role: unknown; displayName: unknown }>(signer);
+      return keyedText(
+        'cashAllocation.receipt.roles.',
+        entry.role,
+        [
+          'CUSTODIAN',
+          'DELIVERER',
+          'RECEIVER'
+        ],
+        text(entry.displayName)
+      );
+    })
+    .filter((entry): entry is ReceiptField => entry !== null);
+}
+
+/** A plain-text line whose label is an allowlisted code translated through an existing key. */
+function keyedText(
+  prefix: string,
+  code: unknown,
+  allowed: readonly string[],
+  value: string | null
+): ReceiptField | null {
+  const key = text(code);
+  return key && allowed.includes(key) ? field(prefix + key, value) : null;
 }
 
 function cashierClosing(receipt: unknown, scope: Scope): ReceiptBody {

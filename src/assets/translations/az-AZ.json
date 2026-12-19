@@ -372,7 +372,10 @@
       "printReceipt": "Qəbzi çap et",
       "reprintReceipt": "Qəbzi yenidən çap et",
       "retrySameTransaction": "Eyni əməliyyatı yenidən sına",
-      "configureDenominations": "Nominalları konfiqurasiya et"
+      "configureDenominations": "Nominalları konfiqurasiya et",
+      "standardFund": "Standart fondu istifadə et · {{amount}}",
+      "clear": "Təmizlə",
+      "review": "Yoxla və təsdiqlə"
     },
     "denominationTypes": {
       "BANKNOTE": "Əskinas",
@@ -406,7 +409,15 @@
       "cashier": "Bu filial və iş günü üçün uyğun kassir təyinatı yoxdur.",
       "businessDate": "İş günü dəyişib. Cari məlumatları almaq üçün səhifəni yeniləyin.",
       "accounting": "Tələb olunan mühasibat hesabı uyğunluqları yoxdur. Səlahiyyətli administratordan seyf, kassa və açılış qalığı qarşı hesab uyğunluqlarını yoxlamasını istəyin.",
-      "accountingMapping": "{{mapping}} maliyyə fəaliyyətinə heç bir baş kitab hesabı uyğunlaşdırılmayıb, buna görə bu əməliyyat qeydə alına bilməz. Heç nə qeydə alınmadı."
+      "accountingMapping": "{{mapping}} maliyyə fəaliyyətinə heç bir baş kitab hesabı uyğunlaşdırılmayıb, buna görə bu əməliyyat qeydə alına bilməz. Heç nə qeydə alınmadı.",
+      "signatureRequired": "Bu bölgünü ikinci şəxs imzalamalıdır.",
+      "signatureInvalid": "İmza bu bölgü üçün etibarlı deyil və ya vaxtı bitib. Yenidən istəyin.",
+      "signatureSelf": "Başqa şəxs imzalamalıdır.",
+      "signatureScope": "Filial imzalayanın iyerarxiyasından kənardadır.",
+      "signatureReceiver": "Bu təchizatı yalnız qəbul edən kassir imzalaya bilər.",
+      "signatureSigner": "Nağd bölgüləri imzalaya bilən aktiv istifadəçi seçin.",
+      "signatureInitiator": "Bölgünü hazırlayan istifadəçi aktiv deyil.",
+      "signatureClosed": "Sorğu artıq açıq deyil: qərar verilib, geri götürülüb və ya vaxtı bitib."
     },
     "labels": {
       "businessDate": "Əməliyyat tarixi",
@@ -430,7 +441,11 @@
       "type": "Növ",
       "vaultBalance": "Seyf qalığı",
       "vouchersInflow": "Vauçer mədaxili",
-      "vouchersOutflow": "Vauçer məxarici"
+      "vouchersOutflow": "Vauçer məxarici",
+      "vault": "Seyf",
+      "fundingSource": "Vəsaitlərin mənbəyi",
+      "openingBalances": "İlkin qalıqlar (mühasibat uyğunlaşdırması)",
+      "availableToTransfer": "Köçürmə üçün mövcud"
     },
     "operations": {
       "HEAD_CASHIER_ALLOCATION": "Baş kassirin təminatı",
@@ -448,7 +463,12 @@
       "sourceAfter": "Mənbənin sonrakı qalığı",
       "sourceBefore": "Mənbənin əvvəlki qalığı",
       "status": "Status",
-      "title": "Nağd pul bölgüsü qəbzi"
+      "title": "Nağd pul bölgüsü qəbzi",
+      "roles": {
+        "CUSTODIAN": "Mühafizəçi",
+        "DELIVERER": "Təhvil verir",
+        "RECEIVER": "Qəbul edir"
+      }
     },
     "status": {
       "loading": "Nağd pul bölgüsü konfiqurasiyası yüklənir...",
@@ -471,6 +491,125 @@
       "storage": "Nağd vəsait ayırmasının bərpa məlumatlarına daxil olmaq mümkün olmadı. Sessiya yaddaşını yoxlayıb təkrar sınayın.",
       "scope": "Bu ayırma başqa serverə, tenant-a, istifadəçiyə və ya filiala aiddir. Bərpa etmək üçün ilkin giriş əhatəsinə qayıdın.",
       "changed": "Bərpa məlumatları və ya giriş əhatəsi dəyişib. Cari sorğunu bərpa etmək üçün səhifəni yeniləyin."
+    },
+    "progress": {
+      "label": "Gediş",
+      "step1": "Əməliyyat",
+      "step2": "Sayma",
+      "step3": "Təsdiq"
+    },
+    "cards": {
+      "SAFE_VAULT_OPENING": {
+        "title": "Kassa / seyf açılışı",
+        "description": "Günün ilkin fondu. Hər tarix və valyuta üçün bir dəfə."
+      },
+      "HEAD_CASHIER_ALLOCATION": {
+        "title": "Baş kassirin təchizatı",
+        "description": "Seyf → baş kassir."
+      },
+      "OPERATIONAL_TELLER_ALLOCATION": {
+        "title": "Əməliyyat kassirinin təchizatı",
+        "description": "Baş kassir → əməliyyat kassiri."
+      },
+      "VAULT_RESTOCK": {
+        "title": "Seyfin doldurulması",
+        "description": "Bankdan alınan nağd pul."
+      },
+      "doneToday": "Bu gün artıq {{currency}} ilə qeydə alınıb",
+      "suppliedToday": "Bu gün edildi · {{amount}} {{currency}}",
+      "requiresOpenVault": "Açıq seyf tələb olunur",
+      "requiresHeadCashier": "Təchiz olunmuş baş kassir tələb olunur",
+      "noVaultPermission": "Seyf icazəsi tələb olunur"
+    },
+    "vault": {
+      "open": "Açıq",
+      "closed": "Bağlı"
+    },
+    "count": {
+      "openingTitle": "Açılış nağdının sayılması",
+      "openingHint": "Hər nominaldan neçə ədədin seyfə daxil olduğunu qeyd edin.",
+      "supplyHint": "Mənbədən çıxan ədədləri sayın. Hər nominal öz ara cəmini göstərir.",
+      "billsHeading": "Əskinaslar",
+      "coinsHeading": "Sikkələr",
+      "bills": "Əskinaslar",
+      "coins": "Sikkələr",
+      "pieces": "Ədəd",
+      "openingAmount": "Açılış məbləği",
+      "transferAmount": "Köçürüləcək məbləğ",
+      "decrease": "{{value}} bir ədəd çıxar",
+      "increase": "{{value}} bir ədəd əlavə et",
+      "quantityOf": "{{value}} sayı"
+    },
+    "summary": {
+      "title": "Xülasə",
+      "vaultBalance": "Seyf qalığı",
+      "sourceBalance": "Mənbə qalığı",
+      "afterOpening": "Açılışdan sonra",
+      "afterTransfer": "Köçürmədən sonra",
+      "vaultLimit": "Seyf limiti {{amount}}",
+      "sourceUsage": "Mənbə qalığının istifadəsi",
+      "custodians": "Mühafizəçilər",
+      "signatures": "İmzalar",
+      "you": "Siz · {{role}}",
+      "roleCustodian": "mühafizəçi",
+      "roleDeliverer": "təhvil verir",
+      "secondCustodian": "İkinci mühafizəçi",
+      "receiver": "Qəbul edən kassir",
+      "requiredOpening": "Seyfi açmaq üçün məcburidir",
+      "requiredSupply": "Nağd pulu təhvil vermək üçün məcburidir",
+      "optional": "İstəyə bağlı"
+    },
+    "checks": {
+      "noOpeningToday": "Bu gün {{currency}} ilə açılış qeydə alınmayıb",
+      "openedToday": "Bu gün {{currency}} ilə açılış artıq qeydə alınıb",
+      "withinSource": "Məbləğ mənbə qalığını keçmir",
+      "overSource": "Məbləğ mənbə qalığını keçir",
+      "denominations": "{{currency}} nominalları quraşdırılıb",
+      "noDenominations": "{{currency}} nominalları quraşdırılmayıb",
+      "withinLimit": "Seyf limiti daxilində",
+      "overLimit": "Seyf limitini keçir",
+      "custodianMissing": "İkinci mühafizəçi yoxdur",
+      "receiverMissing": "Qəbul edənin təsdiqi yoxdur",
+      "custodianSigned": "İkinci mühafizəçi imzaladı",
+      "receiverSigned": "Qəbul edən kassir imzaladı",
+      "signaturePending": "İkinci imza gözlənilir"
+    },
+    "rules": {
+      "SAFE_VAULT_OPENING": "Açılış hər tarix və valyuta üçün yalnız bir dəfə edilir. Sonra seyfə nağd pul əlavə etmək üçün <strong>{{restock}}</strong> istifadə edin.",
+      "HEAD_CASHIER_ALLOCATION": "Təchizat nağd pulu açıq seyfdən kassaya köçürür. Günün ilk təchizatı kassanı açır, sonrakılar ona nağd pul əlavə edir.",
+      "OPERATIONAL_TELLER_ALLOCATION": "Əməliyyat kassaları seyfdən deyil, baş kassirdən təchiz olunur. Baş kassirdə kifayət qədər yoxdursa, əvvəlcə <strong>{{head}}</strong> istifadə edin."
+    },
+    "footer": {
+      "opening": "Seyfi bu məbləğlə aç",
+      "transfer": "Köçür"
+    },
+    "signature": {
+      "chooseCustodian": "İkinci mühafizəçini seçin",
+      "ask": "İmza istəyin",
+      "askAgain": "Yenidən istəyin",
+      "withdraw": "Sorğunu geri götürün",
+      "withdrawFailed": "Geri çəkdiyiniz sorğu ləğv edilə bilmədi, ikinci şəxs onu hələ də imzalaya bilər.",
+      "retryWithdraw": "Yenidən geri çək",
+      "ownSession": "Öz sessiyasından imzalayır.",
+      "waiting": "{{name}} imzasını gözləyirik",
+      "approved": "İmzalanıb",
+      "rejected": "{{name}} imzalamaqdan imtina etdi",
+      "expired": "Sorğunun vaxtı bitdi",
+      "cancelled": "Sorğu geri götürüldü",
+      "changed": "Sorğudan sonra bölgü dəyişdi. İmzanı yenidən istəyin.",
+      "noCustodians": "Bu filialda başqa mühafizəçi imzalaya bilməz.",
+      "error": "İmza sorğusu göndərilə bilmədi.",
+      "reviewLocked": "İkinci şəxs imzaladıqdan sonra yoxlaya bilərsiniz."
+    },
+    "inbox": {
+      "title": "Sizi gözləyən imzalar",
+      "asks": "{{name}} imzanızı istəyir",
+      "approve": "İmzala",
+      "reject": "İmtina et",
+      "expires": "{{time}} radələrində bitir",
+      "pieces": "{{count}} ədəd",
+      "to": "{{name}} üçün",
+      "error": "Sorğu üzrə qərar verilə bilmədi."
     }
   },
   "denominationCatalog": {

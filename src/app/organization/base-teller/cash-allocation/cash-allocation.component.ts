@@ -27,12 +27,27 @@ import {
   ValidationErrors,
   Validators
 } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService, _ as extract } from '@ngx-translate/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { EMPTY, Subject, catchError, finalize, map, of, switchMap, tap } from 'rxjs';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatIconModule } from '@angular/material/icon';
+import {
+  EMPTY,
+  Subject,
+  Subscription,
+  catchError,
+  finalize,
+  interval,
+  map,
+  of,
+  startWith,
+  switchMap,
+  takeWhile,
+  tap
+} from 'rxjs';
 
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 import { SettingsService } from 'app/settings/settings.service';
@@ -41,18 +56,91 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { environment } from 'environments/environment';
 import {
   BaseTellerService,
+  CashAllocationAmount,
   CashAllocationCashier,
   CashAllocationContext,
   CashAllocationCurrency,
+  CashAllocationCustodian,
   CashAllocationDenomination,
+  CashAllocationFundingSource,
   CashAllocationPreview,
   CashAllocationReceipt,
   CashAllocationRequest,
+  CashAllocationSignatureRequest,
+  CashAllocationStandardFund,
   CashAllocationType,
   FineractId
 } from '../base-teller.service';
 import { CashAllocationConfirmDialogComponent } from './cash-allocation-confirm-dialog.component';
 import { canConfigureDenominationCatalog } from '../denomination-catalog/denomination-catalog.guard';
+import { canReadVault } from '../vault-cash-deposit/vault-cash-deposit.guard';
+
+/** One of the operation cards at the top of the page (WEB-1739). */
+export interface CashAllocationOperationCard {
+  id: CashAllocationType | 'VAULT_RESTOCK';
+  icon: string;
+  titleKey: string;
+  descriptionKey: string;
+}
+
+/** Whether a card can be picked, and the short reason or status shown under it. */
+export interface CashAllocationCardState {
+  disabled: boolean;
+  /** Why the card cannot be picked, e.g. the vault is still closed. */
+  reasonKey?: string;
+  /** What already happened today, e.g. the vault was opened. */
+  doneKey?: string;
+  params?: Record<string, string>;
+}
+
+/** Cards in page order: the three allocations, then the link to the vault cash deposit page. */
+const OPERATION_CARDS: readonly CashAllocationOperationCard[] = [
+  {
+    id: 'SAFE_VAULT_OPENING',
+    icon: 'savings',
+    titleKey: extract('cashAllocation.cards.SAFE_VAULT_OPENING.title'),
+    descriptionKey: extract('cashAllocation.cards.SAFE_VAULT_OPENING.description')
+  },
+  {
+    id: 'HEAD_CASHIER_ALLOCATION',
+    icon: 'point_of_sale',
+    titleKey: extract('cashAllocation.cards.HEAD_CASHIER_ALLOCATION.title'),
+    descriptionKey: extract('cashAllocation.cards.HEAD_CASHIER_ALLOCATION.description')
+  },
+  {
+    id: 'OPERATIONAL_TELLER_ALLOCATION',
+    icon: 'move_down',
+    titleKey: extract('cashAllocation.cards.OPERATIONAL_TELLER_ALLOCATION.title'),
+    descriptionKey: extract('cashAllocation.cards.OPERATIONAL_TELLER_ALLOCATION.description')
+  },
+  {
+    id: 'VAULT_RESTOCK',
+    icon: 'swap_horiz',
+    titleKey: extract('cashAllocation.cards.VAULT_RESTOCK.title'),
+    descriptionKey: extract('cashAllocation.cards.VAULT_RESTOCK.description')
+  }
+];
+
+/** One line of the summary checklist: a rule the allocation meets, may still miss, or breaks. */
+export interface CashAllocationCheck {
+  state: 'ok' | 'pending' | 'error';
+  key: string;
+  params?: Record<string, string>;
+}
+
+/** Bills first, then coins, each under its own heading (WEB-1739). */
+const DENOMINATION_GROUPS: ReadonlyArray<{ type: string; labelKey: string }> = [
+  { type: 'BANKNOTE', labelKey: extract('cashAllocation.count.billsHeading') },
+  { type: 'COIN', labelKey: extract('cashAllocation.count.coinsHeading') }
+];
+
+/** Above this many currencies the switch becomes a dropdown so the context row keeps its width. */
+const CURRENCY_TOGGLE_LIMIT = 4;
+
+/** How often the initiator's screen asks whether the second person has signed. */
+export const SIGNATURE_POLL_MS = 4000;
+/** How often a signer's screen looks for new requests to sign. */
+export const SIGNATURE_INBOX_POLL_MS = 10000;
 
 type DenominationGroup = FormGroup<{
   denominationId: FormControl<string>;
@@ -95,7 +183,9 @@ function canConfigureAccountingMappings(permissions: readonly string[]): boolean
   styleUrls: ['./cash-allocation.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatButtonToggleModule,
+    MatIconModule
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -109,6 +199,7 @@ export class CashAllocationComponent implements OnInit {
   private settingsService = inject(SettingsService);
   private translate = inject(TranslateService);
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private injector = inject(Injector);
   private readonly formActions = viewChild<ElementRef<HTMLElement>>('formActions');
   private contextRequests = new Subject<string | undefined>();
@@ -121,11 +212,15 @@ export class CashAllocationComponent implements OnInit {
     'OPERATIONAL_TELLER_ALLOCATION'
   ];
 
+  readonly operationCards = OPERATION_CARDS;
+  readonly currencyToggleLimit = CURRENCY_TOGGLE_LIMIT;
+
   readonly allocationForm = this.formBuilder.group({
     operationType: new FormControl<CashAllocationType>('SAFE_VAULT_OPENING', { nonNullable: true }),
     currencyCode: new FormControl<string>('', { nonNullable: true, validators: Validators.required }),
     sourceCashierId: new FormControl<FineractId | null>(null),
     destinationCashierId: new FormControl<FineractId | null>(null),
+    fundingSourceId: new FormControl<FineractId | null>(null),
     note: new FormControl<string>('', { nonNullable: true, validators: Validators.maxLength(500) }),
     denominations: new FormArray<DenominationGroup>([])
   });
@@ -152,6 +247,27 @@ export class CashAllocationComponent implements OnInit {
   accountingMapping = '';
   /** Accounting administrators get a link to Financial Activity Mappings; others are told whom to ask. */
   canConfigureAccounting = false;
+  /** The vault restock card links to the vault cash deposit page, which needs its own read permission. */
+  canRestockVault = false;
+  /** The user may sign allocations others prepared, and sees the requests waiting for them. */
+  canSign = false;
+  /** WEB-1747: the second signature this user asked for, and the allocation it was asked for. */
+  signatureRequest?: CashAllocationSignatureRequest;
+  private signatureRequestFor = '';
+  private signaturePolling?: Subscription;
+  /** The second custodian chosen for a vault opening. A supply is signed by its receiving cashier. */
+  readonly custodianControl = new FormControl<FineractId | null>(null);
+  isRequestingSignature = false;
+  /** Requests withdrawn here that the server has not confirmed withdrawn yet: the second person could still sign. */
+  unwithdrawnRequests: CashAllocationSignatureRequest[] = [];
+  /** Bumped whenever the request asked for is dropped, so an ask still on its way cannot come back as current. */
+  private signatureAsk = 0;
+  signatureError = '';
+  /** Allocations other users asked this user to sign. */
+  signatureInbox: CashAllocationSignatureRequest[] = [];
+  /** The inbox request being approved or rejected. */
+  decidingRequestId?: FineractId;
+  inboxError = '';
   /**
    * The backend rejected the preview or the post and nothing was posted. The error is then shown beside the Preview
    * button, where the user is, not above a long breakdown.
@@ -170,6 +286,81 @@ export class CashAllocationComponent implements OnInit {
 
   get operationType(): CashAllocationType {
     return this.allocationForm.controls.operationType.value;
+  }
+
+  /** The vault's state today, or undefined when the deployment does not report it. */
+  get vaultOpened(): boolean | undefined {
+    const opened = this.context?.vaultOpenedToday;
+    return typeof opened === 'boolean' ? opened : undefined;
+  }
+
+  get fundingSources(): CashAllocationFundingSource[] {
+    return Array.isArray(this.context?.fundingSources) ? this.context!.fundingSources : [];
+  }
+
+  /** Cash the source of the selected operation can give: the vault, or the selected head cashier. */
+  get availableToTransfer(): CashAllocationAmount | undefined {
+    if (this.operationType === 'HEAD_CASHIER_ALLOCATION') return this.context?.vaultBalance;
+    if (this.operationType !== 'OPERATIONAL_TELLER_ALLOCATION') return undefined;
+    const sourceId = this.allocationForm.controls.sourceCashierId.value;
+    return this.sourceCashiers.find((cashier) => String(cashier.cashierId) === String(sourceId))?.currentBalance;
+  }
+
+  /** The page's three steps: 1 operation, 2 count, 3 confirmation. Returns the current one. */
+  get progressStep(): 1 | 2 | 3 {
+    if (this.receipt || this.isConfirming || this.isPosting || this.postAttempted) return 3;
+    return this.context ? 2 : 1;
+  }
+
+  cardState(card: CashAllocationOperationCard): CashAllocationCardState {
+    const currency = this.allocationForm.controls.currencyCode.value;
+    const opened = this.vaultOpened;
+    switch (card.id) {
+      case 'SAFE_VAULT_OPENING':
+        return opened
+          ? { disabled: true, doneKey: extract('cashAllocation.cards.doneToday'), params: { currency } }
+          : { disabled: false };
+      case 'HEAD_CASHIER_ALLOCATION': {
+        if (opened === false) return { disabled: true, reasonKey: extract('cashAllocation.cards.requiresOpenVault') };
+        const supplied = (this.context?.cashiers ?? []).find(
+          (cashier) => cashier.headCashierSource && cashier.dayStatus === 'SUPPLIED'
+        )?.suppliedAmount;
+        return supplied !== undefined && supplied !== null
+          ? {
+              disabled: false,
+              doneKey: extract('cashAllocation.cards.suppliedToday'),
+              params: { amount: String(supplied), currency }
+            }
+          : { disabled: false };
+      }
+      case 'OPERATIONAL_TELLER_ALLOCATION':
+        if (opened === false) return { disabled: true, reasonKey: extract('cashAllocation.cards.requiresOpenVault') };
+        return this.context && this.sourceCashiers.length === 0
+          ? { disabled: true, reasonKey: extract('cashAllocation.cards.requiresHeadCashier') }
+          : { disabled: false };
+      case 'VAULT_RESTOCK':
+        if (!this.canRestockVault)
+          return { disabled: true, reasonKey: extract('cashAllocation.cards.noVaultPermission') };
+        return opened === false
+          ? { disabled: true, reasonKey: extract('cashAllocation.cards.requiresOpenVault') }
+          : { disabled: false };
+    }
+  }
+
+  /** Whether the form can switch operation now: not while a request is being reviewed or recovered. */
+  get canSwitchOperation(): boolean {
+    return !this.allocationForm.disabled && !this.receipt && !this.isLoading;
+  }
+
+  selectOperation(card: CashAllocationOperationCard): void {
+    if (!this.canSwitchOperation || this.cardState(card).disabled) return;
+    if (card.id === 'VAULT_RESTOCK') {
+      this.router.navigate(['/organization/base-teller/vault-cash-deposit']);
+      return;
+    }
+    if (card.id === this.operationType) return;
+    this.allocationForm.controls.operationType.setValue(card.id);
+    this.operationChanged();
   }
 
   get selectedCurrency(): CashAllocationCurrency | undefined {
@@ -191,6 +382,344 @@ export class CashAllocationComponent implements OnInit {
     return Number.isInteger(value) && value! >= 0 && value! <= 12 ? value! : 0;
   }
 
+  /** The count's tiles, bills then coins; empty groups are left out. */
+  get denominationGroups(): Array<{ type: string; labelKey: string; controls: DenominationGroup[] }> {
+    return DENOMINATION_GROUPS.map((group) => ({
+      ...group,
+      controls: this.denominations.controls.filter((control) => control.controls.type.value === group.type)
+    })).filter((group) => group.controls.length > 0);
+  }
+
+  get billsTotal(): string {
+    return this.typeTotal('BANKNOTE');
+  }
+
+  get coinsTotal(): string {
+    return this.typeTotal('COIN');
+  }
+
+  /** Number of pieces counted, exact for any quantity. */
+  get pieces(): string {
+    return this.denominations.controls
+      .reduce((sum, control) => sum + this.quantityUnits(control.controls.quantity.value), 0n)
+      .toString();
+  }
+
+  get hasCount(): boolean {
+    return this.denominations.controls.some((control) => (control.controls.quantity.value ?? 0) !== 0);
+  }
+
+  /**
+   * The office's standard fund for a vault opening, when every denomination in it is still in this currency's catalog.
+   * The backend already leaves out a fund with a deactivated denomination; this also covers a stale catalog here.
+   */
+  get standardFund(): CashAllocationStandardFund | undefined {
+    const fund = this.context?.standardFund;
+    if (this.operationType !== 'SAFE_VAULT_OPENING' || !fund || !Array.isArray(fund.denominations)) return undefined;
+    if (fund.denominations.length === 0) return undefined;
+    const offered = new Set(
+      this.denominations.controls.map((control) => control.controls.denominationId.value.toLowerCase())
+    );
+    const usable = fund.denominations.every(
+      (line) =>
+        typeof line?.denominationId === 'string' &&
+        offered.has(line.denominationId.toLowerCase()) &&
+        Number.isSafeInteger(line.quantity) &&
+        line.quantity > 0
+    );
+    return usable ? fund : undefined;
+  }
+
+  /** Adds or removes one piece; a blank or invalid quantity counts as zero. */
+  step(control: DenominationGroup, delta: 1 | -1): void {
+    if (this.allocationForm.disabled) return;
+    const current = control.controls.quantity.value;
+    const quantity = Number.isSafeInteger(current) && current! >= 0 ? current! : 0;
+    const next = Math.max(0, quantity + delta);
+    if (!Number.isSafeInteger(next)) return;
+    control.controls.quantity.setValue(next);
+    control.controls.quantity.markAsDirty();
+  }
+
+  /** Fills the count with the standard fund; denominations outside the fund are set to zero. */
+  applyStandardFund(): void {
+    const fund = this.standardFund;
+    if (!fund || this.allocationForm.disabled) return;
+    const quantities = new Map(
+      fund.denominations.map((line) => [
+        line.denominationId.toLowerCase(),
+        line.quantity
+      ])
+    );
+    this.denominations.controls.forEach((control) => {
+      control.controls.quantity.setValue(quantities.get(control.controls.denominationId.value.toLowerCase()) ?? 0);
+      control.controls.quantity.markAsDirty();
+    });
+  }
+
+  clearCount(): void {
+    if (this.allocationForm.disabled) return;
+    this.denominations.controls.forEach((control) => control.controls.quantity.setValue(0));
+  }
+
+  /**
+   * An amount in the selected currency with its symbol and the language's digit grouping, computed from the exact
+   * decimal so no digit is lost to floating point. `compact` drops a zero fraction, for face values such as $1,000.
+   */
+  formatAmount(value: CashAllocationAmount | null | undefined, compact = false): string {
+    if (value === null || value === undefined || value === '') return '';
+    const precision = this.precision;
+    const units = this.toUnits(value, precision);
+    const negative = units < 0n;
+    const absolute = negative ? -units : units;
+    const scale = 10n ** BigInt(precision);
+    const locale = this.numberLocale;
+    const integer = new Intl.NumberFormat(locale).format(absolute / scale);
+    const fractionUnits = absolute % scale;
+    const decimal =
+      new Intl.NumberFormat(locale).formatToParts(1.1).find((part) => part.type === 'decimal')?.value ?? '.';
+    const fraction =
+      precision > 0 && !(compact && fractionUnits === 0n)
+        ? decimal + fractionUnits.toString().padStart(precision, '0')
+        : '';
+    const currency = this.selectedCurrency;
+    const symbol = currency?.displaySymbol?.trim();
+    const amount = `${integer}${fraction}`;
+    const signed = symbol ? `${symbol}${amount}` : `${amount} ${currency?.code ?? ''}`.trim();
+    return negative ? `-${signed}` : signed;
+  }
+
+  private get numberLocale(): string {
+    const code = this.settingsService.language?.code;
+    try {
+      return code ? (Intl.NumberFormat.supportedLocalesOf(code)[0] ?? 'en-US') : 'en-US';
+    } catch {
+      return 'en-US';
+    }
+  }
+
+  private typeTotal(type: string): string {
+    const precision = this.precision;
+    return this.fromUnits(
+      this.denominations.controls
+        .filter((control) => control.controls.type.value === type)
+        .reduce(
+          (sum, control) =>
+            sum +
+            this.toUnits(control.controls.value.value, precision) * this.quantityUnits(control.controls.quantity.value),
+          0n
+        ),
+      precision
+    );
+  }
+
+  /** Who is preparing the allocation, as the custodian list names them. */
+  get currentUserName(): string {
+    const credentials = this.authenticationService.getCredentials();
+    return credentials?.staffDisplayName?.trim() || credentials?.username || '';
+  }
+
+  /** Dual control is enabled: a second person must sign every allocation. */
+  get signatureRequired(): boolean {
+    return this.context?.signatureRequired === true;
+  }
+
+  /** Who may be asked to be the second custodian of a vault opening: other signers of this office. */
+  get custodians(): CashAllocationCustodian[] {
+    return Array.isArray(this.context?.custodians) ? this.context!.custodians : [];
+  }
+
+  /** The drawer that receives the supply; its cashier is the second signer. */
+  get receivingCashier(): CashAllocationCashier | undefined {
+    if (this.operationType === 'SAFE_VAULT_OPENING') return undefined;
+    const id = this.allocationForm.controls.destinationCashierId.value;
+    return id === null
+      ? undefined
+      : this.destinationCashiers.find((cashier) => String(cashier.cashierId) === String(id));
+  }
+
+  /** The signature asked for still covers the allocation on screen. */
+  get signatureCurrent(): boolean {
+    return !!this.signatureRequest && this.signatureRequestFor === JSON.stringify(this.unsignedRequest());
+  }
+
+  get signatureApproved(): boolean {
+    return this.signatureCurrent && this.signatureRequest!.status === 'APPROVED';
+  }
+
+  get signaturePending(): boolean {
+    return this.signatureCurrent && this.signatureRequest!.status === 'PENDING';
+  }
+
+  /** The second signer's name: who was asked, else the custodian chosen or the receiving cashier. */
+  get secondSignerName(): string {
+    if (this.signatureCurrent) return this.signatureRequest!.signerName;
+    if (this.operationType !== 'SAFE_VAULT_OPENING') return this.receivingCashier?.cashierName ?? '';
+    const chosen = this.custodianControl.value;
+    return this.custodians.find((custodian) => String(custodian.userId) === String(chosen))?.displayName ?? '';
+  }
+
+  /** What the second signer's card says about the signature. */
+  get secondSignerStatus(): string {
+    if (this.signatureRequest && !this.signatureCurrent) return extract('cashAllocation.signature.changed');
+    switch (this.signatureCurrent ? this.signatureRequest!.status : undefined) {
+      case 'APPROVED':
+        return extract('cashAllocation.signature.approved');
+      case 'PENDING':
+        return extract('cashAllocation.signature.waiting');
+      case 'REJECTED':
+        return extract('cashAllocation.signature.rejected');
+      case 'EXPIRED':
+        return extract('cashAllocation.signature.expired');
+      case 'CANCELLED':
+        return extract('cashAllocation.signature.cancelled');
+    }
+    if (!this.signatureRequired) return extract('cashAllocation.summary.optional');
+    return this.operationType === 'SAFE_VAULT_OPENING'
+      ? extract('cashAllocation.summary.requiredOpening')
+      : extract('cashAllocation.summary.requiredSupply');
+  }
+
+  /** Dual control holds the review until the second person signs the allocation on screen. */
+  get waitingForSignature(): boolean {
+    return this.signatureRequired && !this.signatureApproved && !this.receipt && !this.postAttempted;
+  }
+
+  /** The allocation is complete enough to be signed, and nobody is signing it yet. */
+  get canRequestSignature(): boolean {
+    return (
+      this.readyForReview &&
+      !this.isRequestingSignature &&
+      !this.signaturePending &&
+      !this.signatureApproved &&
+      (this.operationType !== 'SAFE_VAULT_OPENING' || this.custodianControl.value !== null)
+    );
+  }
+
+  /**
+   * The balance the summary follows: the vault for an opening, the source for a supply (the vault for the head
+   * cashier, the selected head cashier for an operational teller). Undefined until a source is known.
+   */
+  get summaryBalance(): { before: string; after: string } | undefined {
+    const before = this.operationType === 'SAFE_VAULT_OPENING' ? this.context?.vaultBalance : this.availableToTransfer;
+    if (before === undefined || before === null) return undefined;
+    const precision = this.precision;
+    const units = this.toUnits(before, precision);
+    const after = this.operationType === 'SAFE_VAULT_OPENING' ? units + this.totalUnits : units - this.totalUnits;
+    return { before: this.fromUnits(units, precision), after: this.fromUnits(after, precision) };
+  }
+
+  /** The vault limit of an opening, when the office has one for this currency. */
+  get vaultLimit(): string | undefined {
+    const limit = this.context?.vaultLimit;
+    if (this.operationType !== 'SAFE_VAULT_OPENING' || limit === undefined || limit === null) return undefined;
+    const units = this.toUnits(limit, this.precision);
+    return units > 0n ? this.fromUnits(units, this.precision) : undefined;
+  }
+
+  /**
+   * Share of the bar to fill: the vault after the opening against its limit, or what leaves the source against what
+   * it holds. One decimal; above 100 when the count breaks the rule.
+   */
+  get usagePercent(): number | undefined {
+    const balance = this.summaryBalance;
+    if (!balance) return undefined;
+    const precision = this.precision;
+    let used: bigint;
+    let of: bigint;
+    if (this.operationType === 'SAFE_VAULT_OPENING') {
+      if (this.vaultLimit === undefined) return undefined;
+      used = this.toUnits(balance.after, precision);
+      of = this.toUnits(this.vaultLimit, precision);
+    } else {
+      used = this.totalUnits;
+      of = this.toUnits(balance.before, precision);
+    }
+    if (of <= 0n) return used > 0n ? 100 : 0;
+    return Number((used * 1000n) / of) / 10;
+  }
+
+  /** Compared in exact minor units: the rounded percentage would let a balance just past the limit through. */
+  get overVaultLimit(): boolean {
+    if (this.operationType !== 'SAFE_VAULT_OPENING' || this.vaultLimit === undefined) return false;
+    const balance = this.summaryBalance;
+    if (!balance) return false;
+    const precision = this.precision;
+    return this.toUnits(balance.after, precision) > this.toUnits(this.vaultLimit, precision);
+  }
+
+  /** The rules the summary lists, in the mockup's order, for what the backend will check. */
+  get checks(): CashAllocationCheck[] {
+    const currency = this.allocationForm.controls.currencyCode.value;
+    const checks: CashAllocationCheck[] = [];
+    if (this.operationType === 'SAFE_VAULT_OPENING') {
+      if (this.vaultOpened === false)
+        checks.push({ state: 'ok', key: extract('cashAllocation.checks.noOpeningToday'), params: { currency } });
+      if (this.vaultOpened === true)
+        checks.push({ state: 'error', key: extract('cashAllocation.checks.openedToday'), params: { currency } });
+    } else if (this.summaryBalance) {
+      checks.push(
+        this.insufficientSourceBalance
+          ? { state: 'error', key: extract('cashAllocation.checks.overSource') }
+          : { state: 'ok', key: extract('cashAllocation.checks.withinSource') }
+      );
+    }
+    checks.push(
+      this.denominations.length > 0
+        ? { state: 'ok', key: extract('cashAllocation.checks.denominations'), params: { currency } }
+        : { state: 'error', key: extract('cashAllocation.checks.noDenominations'), params: { currency } }
+    );
+    if (this.vaultLimit !== undefined)
+      checks.push(
+        this.overVaultLimit
+          ? { state: 'error', key: extract('cashAllocation.checks.overLimit') }
+          : { state: 'ok', key: extract('cashAllocation.checks.withinLimit') }
+      );
+    const opening = this.operationType === 'SAFE_VAULT_OPENING';
+    if (this.signatureApproved)
+      checks.push({
+        state: 'ok',
+        key: opening
+          ? extract('cashAllocation.checks.custodianSigned')
+          : extract('cashAllocation.checks.receiverSigned')
+      });
+    else if (this.signaturePending)
+      checks.push({ state: 'pending', key: extract('cashAllocation.checks.signaturePending') });
+    else if (this.signatureRequired)
+      checks.push({
+        state: 'pending',
+        key: opening
+          ? extract('cashAllocation.checks.custodianMissing')
+          : extract('cashAllocation.checks.receiverMissing')
+      });
+    return checks;
+  }
+
+  /** Operation names the rule sentence points to, in the user's language. */
+  get ruleParams(): Record<string, string> {
+    return {
+      opening: this.translate.instant(extract('cashAllocation.cards.SAFE_VAULT_OPENING.title')),
+      head: this.translate.instant(extract('cashAllocation.cards.HEAD_CASHIER_ALLOCATION.title')),
+      restock: this.translate.instant(extract('cashAllocation.cards.VAULT_RESTOCK.title'))
+    };
+  }
+
+  /** Up to two initials for a person's avatar. */
+  initials(name: string): string {
+    return name
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]!.toUpperCase())
+      .join('');
+  }
+
+  /** Leaves the page for the Base Teller workspace, unless a request is being posted or recovered. */
+  cancel(): void {
+    if (this.isPosting || this.isConfirming || this.postAttempted) return;
+    this.router.navigate(['/organization/base-teller']);
+  }
+
   get total(): string {
     const precision = this.precision;
     const totalUnits = this.denominations.controls.reduce(
@@ -203,7 +732,13 @@ export class CashAllocationComponent implements OnInit {
     return this.fromUnits(totalUnits, precision);
   }
 
+  /** Under dual control the allocation is reviewed only once the second person has signed it. */
   get canPreview(): boolean {
+    return this.readyForReview && (!this.signatureRequired || this.signatureApproved);
+  }
+
+  /** Everything the backend needs to review the allocation is on screen. */
+  private get readyForReview(): boolean {
     return (
       this.canCreate &&
       !!this.context &&
@@ -261,10 +796,13 @@ export class CashAllocationComponent implements OnInit {
     const permissions = this.authenticationService.getCredentials()?.permissions ?? [];
     this.canConfigureDenominations = canConfigureDenominationCatalog(permissions);
     this.canConfigureAccounting = canConfigureAccountingMappings(permissions);
+    this.canRestockVault = canReadVault(permissions);
+    this.canSign = this.hasPermission('SIGN_BASE_TELLER_CASH_ALLOCATION');
     if (!this.canRead) {
       this.errorMessage = 'cashAllocation.errors.noReadPermission';
       return;
     }
+    if (this.canSign) this.watchSignatureInbox();
     this.contextRequests
       .pipe(
         switchMap((currencyCode) => {
@@ -338,6 +876,8 @@ export class CashAllocationComponent implements OnInit {
               this.setDenominations(selected?.denominations ?? []);
               if (this.postAttempted) this.allocationForm.disable();
               this.allocationForm.patchValue({ sourceCashierId: null, destinationCashierId: null });
+              this.keepFundingSourceOffered();
+              this.selectAvailableOperation();
             }),
             catchError((error: unknown) => {
               this.context = undefined;
@@ -368,8 +908,237 @@ export class CashAllocationComponent implements OnInit {
 
   operationChanged(): void {
     if (this.allocationForm.disabled) return;
-    this.allocationForm.patchValue({ sourceCashierId: null, destinationCashierId: null });
+    this.allocationForm.patchValue({ sourceCashierId: null, destinationCashierId: null, fundingSourceId: null });
     this.clearPendingRequest();
+    this.dropSignatureRequest();
+    this.custodianControl.setValue(null);
+  }
+
+  /**
+   * Asks the second person to sign the allocation on screen: the chosen custodian of a vault opening, or the
+   * receiving cashier of a supply. Their screen lists the request; this one follows it until they decide.
+   */
+  requestSignature(): void {
+    if (!this.canRequestSignature) return;
+    const request = this.buildRequest();
+    const signedFor = JSON.stringify(this.unsignedRequest());
+    const signer = this.operationType === 'SAFE_VAULT_OPENING' ? this.custodianControl.value : null;
+    this.dropSignatureRequest();
+    const ask = this.signatureAsk;
+    this.isRequestingSignature = true;
+    this.signatureError = '';
+    this.baseTellerService
+      .requestCashAllocationSignature(request, signer)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          this.isRequestingSignature = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: (asked) => {
+          // The operation or the currency changed while asking: nobody should sign this one.
+          if (ask !== this.signatureAsk) {
+            this.withdraw(asked);
+            return;
+          }
+          this.signatureRequest = asked;
+          this.signatureRequestFor = signedFor;
+          this.watchSignatureRequest();
+        },
+        error: (error: unknown) => {
+          if (ask !== this.signatureAsk) return;
+          this.signatureError = this.extractErrorMessage(error) || extract('cashAllocation.signature.error');
+        }
+      });
+  }
+
+  /** Withdraws the request: the second person can no longer sign it. */
+  withdrawSignatureRequest(): void {
+    if (!this.signatureRequest) return;
+    this.dropSignatureRequest();
+  }
+
+  /** Signs, or declines to sign, an allocation another user prepared. */
+  decideSignatureRequest(request: CashAllocationSignatureRequest, approve: boolean): void {
+    if (this.decidingRequestId !== undefined) return;
+    this.decidingRequestId = request.id;
+    this.inboxError = '';
+    (approve
+      ? this.baseTellerService.approveCashAllocationSignatureRequest(request.id)
+      : this.baseTellerService.rejectCashAllocationSignatureRequest(request.id)
+    )
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          this.decidingRequestId = undefined;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: () => {
+          this.signatureInbox = this.signatureInbox.filter((item) => item.id !== request.id);
+        },
+        error: (error: unknown) => {
+          this.inboxError = this.extractErrorMessage(error) || extract('cashAllocation.inbox.error');
+        }
+      });
+  }
+
+  /** An inbox request's amount, in the selected currency's format when it is that currency. */
+  inboxAmount(request: CashAllocationSignatureRequest): string {
+    return request.currencyCode === this.allocationForm.controls.currencyCode.value && this.selectedCurrency
+      ? this.formatAmount(String(request.amount))
+      : `${request.currencyCode} ${request.amount}`;
+  }
+
+  inboxPieces(request: CashAllocationSignatureRequest): number {
+    return (request.denominations ?? []).reduce((sum, line) => sum + (Number(line.quantity) || 0), 0);
+  }
+
+  /** The drawer an inbox request supplies, when this screen knows it. */
+  inboxCashier(request: CashAllocationSignatureRequest): string {
+    if (request.destinationCashierId == null) return '';
+    return (
+      (this.context?.cashiers ?? []).find(
+        (cashier) => String(cashier.cashierId) === String(request.destinationCashierId)
+      )?.cashierName ?? ''
+    );
+  }
+
+  /**
+   * Follows the request this user asked for while it can still sign the allocation: pending, then approved until the
+   * allocation uses it. An approval the server lets expire comes back EXPIRED and locks the review again.
+   */
+  private watchSignatureRequest(): void {
+    this.signaturePolling?.unsubscribe();
+    const asked = this.signatureRequest;
+    if (!asked || asked.status !== 'PENDING') return;
+    this.signaturePolling = interval(SIGNATURE_POLL_MS)
+      .pipe(
+        switchMap(() =>
+          this.baseTellerService.getCashAllocationSignatureRequest(asked.id).pipe(catchError(() => EMPTY))
+        ),
+        takeWhile((request) => request.status === 'PENDING' || request.status === 'APPROVED', true),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((request) => {
+        if (this.signatureRequest?.id !== asked.id) return;
+        this.signatureRequest = request;
+        this.cdr.markForCheck();
+      });
+  }
+
+  /** Lists the requests waiting for this user's signature, now and then every few seconds. */
+  private watchSignatureInbox(): void {
+    interval(SIGNATURE_INBOX_POLL_MS)
+      .pipe(
+        startWith(0),
+        switchMap(() =>
+          this.baseTellerService.getCashAllocationSignatureRequests().pipe(catchError(() => of(undefined)))
+        ),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((requests) => {
+        if (!Array.isArray(requests) || this.decidingRequestId !== undefined) return;
+        this.signatureInbox = requests;
+        this.cdr.markForCheck();
+      });
+  }
+
+  /** Sends the withdrawals that failed again. */
+  retryWithdrawals(): void {
+    this.unwithdrawnRequests.forEach((request) => this.withdraw(request));
+  }
+
+  /** Forgets the request asked for, withdrawing it while the second person could still sign it. */
+  private dropSignatureRequest(): void {
+    this.signatureAsk++;
+    this.signaturePolling?.unsubscribe();
+    this.signaturePolling = undefined;
+    const asked = this.signatureRequest;
+    this.signatureRequest = undefined;
+    this.signatureRequestFor = '';
+    this.signatureError = '';
+    if (asked && (asked.status === 'PENDING' || asked.status === 'APPROVED')) this.withdraw(asked);
+  }
+
+  /**
+   * Withdraws a request on the server. One that could not be withdrawn is kept, and shown with a retry, until the server
+   * confirms it; one the server already closed (decided, used or expired) or no longer finds is done with.
+   */
+  private withdraw(request: CashAllocationSignatureRequest): void {
+    this.baseTellerService
+      .cancelCashAllocationSignatureRequest(request.id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.forgetWithdrawal(request.id),
+        error: (error: unknown) => {
+          if (this.withdrawalSettled(error)) {
+            this.forgetWithdrawal(request.id);
+            return;
+          }
+          if (!this.unwithdrawnRequests.some((item) => item.id === request.id)) this.unwithdrawnRequests = [
+              ...this.unwithdrawnRequests,
+              request
+            ];
+          this.cdr.markForCheck();
+        }
+      });
+  }
+
+  private forgetWithdrawal(id: FineractId): void {
+    if (!this.unwithdrawnRequests.some((item) => item.id === id)) return;
+    this.unwithdrawnRequests = this.unwithdrawnRequests.filter((item) => item.id !== id);
+    this.cdr.markForCheck();
+  }
+
+  private withdrawalSettled(error: unknown): boolean {
+    const status = (error as { status?: number } | null)?.status;
+    return (
+      status === 404 ||
+      this.errorCodes(error).includes('error.msg.base.teller.cash.allocation.signature.request.closed')
+    );
+  }
+
+  /** Reads the request asked for again, after the server refused the signature it carries. */
+  private refreshSignatureRequest(): void {
+    const asked = this.signatureRequest;
+    if (!asked) return;
+    this.baseTellerService
+      .getCashAllocationSignatureRequest(asked.id)
+      .pipe(
+        catchError(() => EMPTY),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((request) => {
+        if (this.signatureRequest?.id !== asked.id) return;
+        this.signatureRequest = request;
+        this.cdr.markForCheck();
+      });
+  }
+
+  /** A source that is no longer active is not offered, so it is not kept either. */
+  private keepFundingSourceOffered(): void {
+    const control = this.allocationForm.controls.fundingSourceId;
+    if (control.value !== null && !this.fundingSources.some((source) => String(source.id) === String(control.value)))
+      control.setValue(null);
+  }
+
+  /**
+   * After the context loads, moves off a card that cannot be picked now (the vault already opened today, or still
+   * closed) to the first one that can. A request being recovered keeps its operation.
+   */
+  private selectAvailableOperation(): void {
+    if (this.allocationForm.disabled || this.pendingRequest) return;
+    const current = this.operationCards.find((card) => card.id === this.operationType);
+    if (current && !this.cardState(current).disabled) return;
+    const available = this.operationCards.find((card) => card.id !== 'VAULT_RESTOCK' && !this.cardState(card).disabled);
+    if (available && available.id !== 'VAULT_RESTOCK') {
+      this.allocationForm.controls.operationType.setValue(available.id);
+      this.allocationForm.patchValue({ sourceCashierId: null, destinationCashierId: null, fundingSourceId: null });
+    }
   }
 
   retryContext(): void {
@@ -382,6 +1151,7 @@ export class CashAllocationComponent implements OnInit {
     if (this.allocationForm.disabled) return;
     const currencyCode = this.allocationForm.controls.currencyCode.value;
     this.clearPendingRequest();
+    this.dropSignatureRequest();
     this.loadContext(currencyCode);
   }
 
@@ -424,6 +1194,11 @@ export class CashAllocationComponent implements OnInit {
         error: (error: unknown) => {
           this.showError(error, 'cashAllocation.errors.preview');
           this.revealRejection();
+          // An approval refused here may have expired or been withdrawn: show what it is now.
+          if (
+            this.errorCodes(error).some((code) => code.startsWith('error.msg.base.teller.cash.allocation.signature.'))
+          )
+            this.refreshSignatureRequest();
         }
       });
   }
@@ -571,9 +1346,12 @@ export class CashAllocationComponent implements OnInit {
     this.allocationForm.enable();
     this.errorMessage = '';
     this.clearPendingRequest();
+    this.dropSignatureRequest();
+    this.custodianControl.setValue(null);
     this.allocationForm.patchValue({
       sourceCashierId: null,
       destinationCashierId: null,
+      fundingSourceId: null,
       note: ''
     });
     this.denominations.controls.forEach((control) => control.controls.quantity.setValue(0));
@@ -791,6 +1569,10 @@ export class CashAllocationComponent implements OnInit {
           this.receipt = receipt;
           this.recoveryWarning = '';
           this.clearPendingRequest();
+          // The allocation used the signature; there is nothing left to withdraw.
+          this.signaturePolling?.unsubscribe();
+          this.signatureRequest = undefined;
+          this.signatureRequestFor = '';
         },
         error: (error: unknown) => {
           const status = (error as { status?: number })?.status;
@@ -843,6 +1625,10 @@ export class CashAllocationComponent implements OnInit {
           this.receipt = receipt;
           this.recoveryWarning = '';
           this.clearPendingRequest();
+          // The allocation used the signature; there is nothing left to withdraw.
+          this.signaturePolling?.unsubscribe();
+          this.signatureRequest = undefined;
+          this.signatureRequestFor = '';
         },
         error: (error: unknown) => {
           this.errorMessage = this.extractErrorMessage(error) || 'cashAllocation.errors.receipt';
@@ -857,9 +1643,10 @@ export class CashAllocationComponent implements OnInit {
     return receipt;
   }
 
-  private buildRequest(): CashAllocationRequest {
+  /** The allocation on screen, without the idempotency key and the second signature. */
+  private unsignedRequest(): Omit<CashAllocationRequest, 'idempotencyKey'> {
     const raw = this.allocationForm.getRawValue();
-    const unsignedRequest = {
+    return {
       operationType: raw.operationType,
       officeId: this.context?.officeId as FineractId,
       ...(raw.operationType === 'OPERATIONAL_TELLER_ALLOCATION' && raw.sourceCashierId
@@ -875,8 +1662,19 @@ export class CashAllocationComponent implements OnInit {
         denominationId: denomination.denominationId,
         quantity: denomination.quantity ?? 0
       })),
-      ...(raw.note.trim() ? { note: raw.note.trim() } : {})
+      ...(raw.note.trim() ? { note: raw.note.trim() } : {}),
+      ...(raw.operationType === 'SAFE_VAULT_OPENING' && raw.fundingSourceId !== null
+        ? { fundingSourceId: raw.fundingSourceId }
+        : {})
     };
+  }
+
+  /**
+   * The request to review and post. Its idempotency key is kept while the allocation on screen is unchanged, so
+   * a signature asked for it still covers it; an approved signature request is attached.
+   */
+  private buildRequest(): CashAllocationRequest {
+    const unsignedRequest = this.unsignedRequest();
     const signature = JSON.stringify(unsignedRequest);
     if (!this.pendingRequest || this.pendingSignature !== signature) {
       this.postAttempted = false;
@@ -886,7 +1684,11 @@ export class CashAllocationComponent implements OnInit {
         ...unsignedRequest
       };
     }
-    return this.pendingRequest;
+    const request: CashAllocationRequest = { ...this.pendingRequest };
+    delete request.signatureRequestId;
+    if (this.signatureApproved) request.signatureRequestId = this.signatureRequest!.id;
+    this.pendingRequest = request;
+    return request;
   }
 
   private hasRequiredCashiers(): boolean {
@@ -931,12 +1733,16 @@ export class CashAllocationComponent implements OnInit {
     if (!this.pendingRequest || !this.pendingRecoveryStorageKey) return;
     const stored = sessionStorage.getItem(this.pendingRecoveryStorageKey);
     if (stored && !this.ownsRecoveryRecord(stored)) throw new Error('Recovery record belongs to another request');
+    // The second signature is kept beside the request, not in it: the request stays the allocation the record names, so
+    // a client without dual control still reads the record and can replay the post by its idempotency key.
+    const { signatureRequestId, ...request } = this.pendingRequest;
     sessionStorage.setItem(
       this.pendingRecoveryStorageKey,
       JSON.stringify({
-        request: this.pendingRequest,
+        request,
         signature: this.pendingSignature,
-        allocationId: this.pendingAllocationId
+        allocationId: this.pendingAllocationId,
+        ...(signatureRequestId != null ? { secondSignature: { signatureRequestId } } : {})
       })
     );
   }
@@ -947,8 +1753,12 @@ export class CashAllocationComponent implements OnInit {
     try {
       stored = sessionStorage.getItem(scope);
       if (!stored) return;
-      const { request, signature, allocationId } = JSON.parse(stored);
+      const { request, signature, allocationId, secondSignature } = JSON.parse(stored);
       const { idempotencyKey, ...unsigned } = request;
+      // The second signature is not part of the allocation the record names.
+      delete unsigned.signatureRequestId;
+      delete unsigned.signatureNumber;
+      if (secondSignature?.signatureRequestId != null) request.signatureRequestId = secondSignature.signatureRequestId;
       if (
         String(request.officeId) !== String(this.authenticationService.getCredentials()?.officeId) ||
         typeof idempotencyKey !== 'string' ||
@@ -1042,20 +1852,27 @@ export class CashAllocationComponent implements OnInit {
     return undefined;
   }
 
-  private extractErrorMessage(error: unknown): string {
+  /** The Fineract error codes of a failed call: the top-level one, then each error's. */
+  private errorCodes(error: unknown): string[] {
     const response = error as {
-      error?: {
-        defaultUserMessage?: string;
-        userMessageGlobalisationCode?: string;
-        errors?: Array<{ defaultUserMessage?: string; userMessageGlobalisationCode?: string }>;
-      };
+      error?: { userMessageGlobalisationCode?: string; errors?: Array<{ userMessageGlobalisationCode?: string }> };
     };
-    const codes = [
+    return [
       response?.error?.userMessageGlobalisationCode,
       ...(Array.isArray(response?.error?.errors)
         ? response.error.errors.map((item) => item?.userMessageGlobalisationCode)
         : [])
-    ];
+    ].filter((code): code is string => typeof code === 'string' && code !== '');
+  }
+
+  private extractErrorMessage(error: unknown): string {
+    const response = error as {
+      error?: {
+        defaultUserMessage?: string;
+        errors?: Array<{ defaultUserMessage?: string }>;
+      };
+    };
+    const codes = this.errorCodes(error);
     const errors: Record<string, string> = {
       'drawer.already.opened': extract('cashAllocation.errors.alreadyOpened'),
       'drawer.closed': extract('cashAllocation.errors.drawerClosed'),
@@ -1065,7 +1882,15 @@ export class CashAllocationComponent implements OnInit {
       'denomination.unsupported': extract('cashAllocation.errors.configuration'),
       'denomination.configuration.invalid': extract('cashAllocation.errors.configuration'),
       'cashier.invalid': extract('cashAllocation.errors.cashier'),
-      'business.date.invalid': extract('cashAllocation.errors.businessDate')
+      'business.date.invalid': extract('cashAllocation.errors.businessDate'),
+      'signature.required': extract('cashAllocation.errors.signatureRequired'),
+      'signature.invalid': extract('cashAllocation.errors.signatureInvalid'),
+      'signature.self': extract('cashAllocation.errors.signatureSelf'),
+      'signature.scope': extract('cashAllocation.errors.signatureScope'),
+      'signature.receiver.invalid': extract('cashAllocation.errors.signatureReceiver'),
+      'signature.signer.invalid': extract('cashAllocation.errors.signatureSigner'),
+      'signature.initiator.invalid': extract('cashAllocation.errors.signatureInitiator'),
+      'signature.request.closed': extract('cashAllocation.errors.signatureClosed')
     };
     for (const code of codes) {
       if (code === 'error.msg.financialActivityAccount.not.found') return extract('cashAllocation.errors.accounting');
