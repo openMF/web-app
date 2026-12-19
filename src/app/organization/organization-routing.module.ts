@@ -267,12 +267,20 @@ const routes: Routes = [
                 {
                   path: 'services',
                   component: ServicesTabComponent,
-                  data: { title: 'Services', breadcrumb: 'Services', routeParamBreadcrumb: false }
+                  data: {
+                    title: 'labels.heading.Services',
+                    breadcrumb: 'labels.heading.Services',
+                    routeParamBreadcrumb: false
+                  }
                 },
                 {
                   path: 'schedules',
                   component: SchedulesTabComponent,
-                  data: { title: 'Schedules', breadcrumb: 'Schedules', routeParamBreadcrumb: false }
+                  data: {
+                    title: 'labels.heading.Schedules',
+                    breadcrumb: 'labels.heading.Schedules',
+                    routeParamBreadcrumb: false
+                  }
                 },
                 {
                   path: 'change-history',
@@ -281,7 +289,11 @@ const routes: Routes = [
                     import('./offices/view-office/change-history-tab/change-history-tab.component').then(
                       (m) => m.ChangeHistoryTabComponent
                     ),
-                  data: { title: 'branchHistory.title', routeParamBreadcrumb: false }
+                  data: {
+                    title: 'branchHistory.title',
+                    breadcrumb: 'branchHistory.title',
+                    routeParamBreadcrumb: false
+                  }
                 },
                 {
                   path: 'datatables',
@@ -390,7 +402,7 @@ const routes: Routes = [
             },
             {
               path: 'create',
-              data: { title: 'Create SMS Campaign', breadcrumb: 'Create Campaign' },
+              data: { title: 'Create SMS Campaign', breadcrumb: 'Create SMS Campaign' },
               component: CreateCampaignComponent,
               resolve: {
                 smsCampaignTemplate: SmsCampaignTemplateResolver
