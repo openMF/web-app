@@ -9421,6 +9421,9 @@
     }
   },
   "pendingProspects": {
+    "endpointUnavailable": "Potencialių klientų paieška šiuo metu nepasiekiama.",
+    "invalidResponse": "Serveris pateikė netinkamą potencialių klientų paieškos atsakymą.",
+    "networkError": "Nepavyko prisijungti prie serverio.",
     "stageUnavailable": "Proceso etapas nepasiekiamas",
     "stepUnavailable": "Nepavyko nustatyti laukiančio veiksmo",
     "statusUnavailable": "Registracijos būsena nepasiekiama",

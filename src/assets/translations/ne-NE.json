@@ -9421,6 +9421,9 @@
     }
   },
   "pendingProspects": {
+    "endpointUnavailable": "सम्भावित ग्राहक खोजी हाल उपलब्ध छैन।",
+    "invalidResponse": "सर्भरले सम्भावित ग्राहक खोजीका लागि अमान्य प्रतिक्रिया पठायो।",
+    "networkError": "सर्भरसँग जडान गर्न सकिएन।",
     "stageUnavailable": "प्रक्रियाको चरण उपलब्ध छैन",
     "stepUnavailable": "बाँकी चरण निर्धारण गर्न सकिएन",
     "statusUnavailable": "दर्ता स्थिति उपलब्ध छैन",
