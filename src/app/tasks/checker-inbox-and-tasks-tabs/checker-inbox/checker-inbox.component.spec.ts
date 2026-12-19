@@ -28,6 +28,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { environment } from 'environments/environment';
 import { CheckerInboxCountService } from '../../checker-inbox-count.service';
 import { TasksService } from '../../tasks.service';
+import { SystemService } from 'app/system/system.service';
 import { MakerCheckerRecord } from './checker-inbox-audit';
 import { CheckerInboxComponent } from './checker-inbox.component';
 
@@ -66,6 +67,7 @@ describe('CheckerInboxComponent', () => {
   let currentScope: string;
   let authenticated: BehaviorSubject<boolean>;
   let getClientLegalForm: jest.Mock;
+  let sameMakerCheckerEnabled: boolean;
 
   const record = {
     maker: 'maker',
@@ -140,6 +142,10 @@ describe('CheckerInboxComponent', () => {
         },
         { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
         {
+          provide: SystemService,
+          useValue: { getConfigurationByName: jest.fn(() => of({ enabled: sameMakerCheckerEnabled })) }
+        },
+        {
           provide: ActivatedRoute,
           useValue: {
             queryParamMap: queryParams,
@@ -196,6 +202,10 @@ describe('CheckerInboxComponent', () => {
       (entry) => `${entry.querySelector('dt').textContent.trim()}: ${entry.querySelector('dd').textContent.trim()}`
     );
   }
+
+  beforeEach(() => {
+    sameMakerCheckerEnabled = false;
+  });
 
   afterEach(() => {
     environment.productionModeEnableRBAC = originalRbac;
@@ -508,11 +518,24 @@ describe('CheckerInboxComponent', () => {
     expect(component.canAction({ ...record, entityName: 'LOAN' })).toBe(false);
     permissionsState = ['CHECKER_SUPER_USER'];
     expect(component.canAction({ ...record, entityName: 'LOAN' })).toBe(true);
+    // Fineract lets a checker super user check their own request.
+    expect(component.canAction({ ...record, maker: 'reviewer' })).toBe(true);
+  });
+
+  it('keeps own requests locked for a checker while enable-same-maker-checker is off', () => {
+    createComponent(of({ content: [] }), ['UPDATE_CLIENT_CHECKER']);
     expect(component.canAction({ ...record, maker: 'reviewer' })).toBe(false);
   });
 
+  it('unlocks own requests for a checker when enable-same-maker-checker is on', () => {
+    sameMakerCheckerEnabled = true;
+    createComponent(of({ content: [] }), ['UPDATE_CLIENT_CHECKER']);
+    expect(component.canAction({ ...record, maker: 'reviewer' })).toBe(true);
+    expect(component.canAction({ ...record, maker: 'reviewer', entityName: 'LOAN' })).toBe(false);
+  });
+
   it('selects only visible eligible requests and shows contextual actions only while selected', () => {
-    createComponent();
+    createComponent(of({ content: [] }), ['UPDATE_CLIENT_CHECKER']);
     component.dataSource.data = [
       record,
       { ...record, id: 24, maker: 'reviewer' },
@@ -574,7 +597,7 @@ describe('CheckerInboxComponent', () => {
   });
 
   it('revalidates permissions, identity, processing status and session before writes', () => {
-    createComponent();
+    createComponent(of({ content: [] }), ['UPDATE_CLIENT_CHECKER']);
     getPendingCheckerRecord.mockReturnValueOnce(of({ ...record, maker: 'reviewer' }));
     component.masterToggle();
     component.approveChecker();
