@@ -9421,6 +9421,9 @@
     }
   },
   "pendingProspects": {
+    "endpointUnavailable": "Potenciālo klientu meklēšana pašlaik nav pieejama.",
+    "invalidResponse": "Serveris atgrieza nederīgu potenciālo klientu meklēšanas atbildi.",
+    "networkError": "Neizdevās izveidot savienojumu ar serveri.",
     "stageUnavailable": "Procesa posms nav pieejams",
     "stepUnavailable": "Nevarēja noteikt nepabeigto soli",
     "statusUnavailable": "Reģistrācijas statuss nav pieejams",

@@ -9423,6 +9423,9 @@
     }
   },
   "pendingProspects": {
+    "endpointUnavailable": "Die Suche nach Interessenten ist derzeit nicht verfügbar.",
+    "invalidResponse": "Der Server hat eine ungültige Antwort zurückgegeben.",
+    "networkError": "Der Server konnte nicht erreicht werden.",
     "stageUnavailable": "Prozessschritt nicht verfügbar",
     "stepUnavailable": "Ausstehender Schritt konnte nicht ermittelt werden",
     "statusUnavailable": "Registrierungsstatus nicht verfügbar",

@@ -127,18 +127,54 @@ export interface PendingProspectsResponse {
 
 export interface PendingProspect {
   prospectId?: number | string;
-  externalRef?: string;
-  displayName?: string;
-  officeId?: number | string;
-  clientId?: number | string;
+  externalRef?: string | null;
+  displayName?: string | null;
+  officeId?: number | string | null;
+  clientId?: number | string | null;
   registrationStatus?: string | null;
-  createdAt?: string | number[];
-  submittedAt?: string | number[];
-  lastUpdatedAt?: string | number[];
+  createdAt?: string | number[] | null;
+  submittedAt?: string | number[] | null;
+  lastUpdatedAt?: string | number[] | null;
   currentStage?: string | null;
   lastCompletedStage?: string | null;
   stoppedAtStage?: string | null;
-  pendingCreditCount?: number;
+  pendingCreditCount?: number | null;
+}
+
+export class InvalidPendingProspectsResponse extends Error {}
+
+const PROSPECTS_PATH = '/v2/prospects';
+
+function isProspectId(id: unknown): boolean {
+  return typeof id === 'number' ? Number.isSafeInteger(id) && id > 0 : typeof id === 'string' && /^[1-9]\d*$/.test(id);
+}
+
+function isPendingProspect(row: PendingProspect | null): boolean {
+  return (
+    !!row &&
+    isProspectId(row.prospectId) &&
+    (row.officeId == null || isProspectId(row.officeId)) &&
+    (row.clientId == null || isProspectId(row.clientId)) &&
+    [
+      row.externalRef,
+      row.displayName,
+      row.registrationStatus,
+      row.currentStage,
+      row.lastCompletedStage,
+      row.stoppedAtStage
+    ].every((field) => field == null || typeof field === 'string') &&
+    [
+      row.createdAt,
+      row.submittedAt,
+      row.lastUpdatedAt
+    ].every(
+      (date) =>
+        date == null ||
+        (typeof date === 'string' && Number.isFinite(Date.parse(date))) ||
+        (Array.isArray(date) && date.length === 3 && date.every(Number.isInteger))
+    ) &&
+    (row.pendingCreditCount == null || (Number.isSafeInteger(row.pendingCreditCount) && row.pendingCreditCount >= 0))
+  );
 }
 
 /**
@@ -252,10 +288,40 @@ export class TasksService {
    * @param {PendingProspectsSearchParams} searchData Pending prospects search, paging, and sorting parameters.
    */
   getPendingProspects(searchData?: PendingProspectsSearchParams): Observable<PendingProspectsResponse> {
-    // This consultation renders safe, localized error states itself. Preserve all other task requests.
     const configurableHttp = this.http as HttpClient & { skipErrorHandler?: () => HttpClient };
     const http = configurableHttp.skipErrorHandler ? configurableHttp.skipErrorHandler() : this.http;
-    return http.get<PendingProspectsResponse>('/v2/prospects', { params: this.buildHttpParams(searchData) });
+    return http.get<PendingProspectsResponse>(PROSPECTS_PATH, { params: this.buildHttpParams(searchData) });
+  }
+
+  /** The task tray requires a fresh page with authoritative pagination metadata. */
+  getPendingProspectsPage(searchData: PendingProspectsSearchParams): Observable<Required<PendingProspectsResponse>> {
+    return this.http
+      .get<Required<PendingProspectsResponse>>(PROSPECTS_PATH, {
+        params: this.buildHttpParams(searchData),
+        context: this.errorContext(true).set(HANDLE_SESSION_EXPIRY, true).set(BYPASS_HTTP_CACHE, true),
+        headers: { 'Cache-Control': 'no-cache, no-store' }
+      })
+      .pipe(
+        map((page) => {
+          const offset = searchData.offset ?? 0;
+          if (
+            !page ||
+            !Number.isSafeInteger(page.totalFilteredRecords) ||
+            page.totalFilteredRecords < 0 ||
+            !Array.isArray(page.pageItems) ||
+            !page.pageItems.every(isPendingProspect)
+          ) {
+            throw new InvalidPendingProspectsResponse();
+          }
+
+          const remaining = Math.max(0, page.totalFilteredRecords - offset);
+          const rowCount = page.pageItems.length;
+          if (rowCount > Math.min(remaining, searchData.limit ?? 50) || (rowCount === 0 && remaining > 0)) {
+            throw new InvalidPendingProspectsResponse();
+          }
+          return page;
+        })
+      );
   }
 
   /**

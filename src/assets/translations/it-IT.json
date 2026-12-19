@@ -9421,6 +9421,9 @@
     }
   },
   "pendingProspects": {
+    "endpointUnavailable": "La ricerca dei potenziali clienti non è al momento disponibile.",
+    "invalidResponse": "Il server ha restituito una risposta non valida per i potenziali clienti.",
+    "networkError": "Impossibile connettersi al server.",
     "stageUnavailable": "Fase del processo non disponibile",
     "stepUnavailable": "Impossibile determinare il passaggio in sospeso",
     "statusUnavailable": "Stato di registrazione non disponibile",
