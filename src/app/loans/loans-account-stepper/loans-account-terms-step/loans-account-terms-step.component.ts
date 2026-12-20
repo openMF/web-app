@@ -166,6 +166,26 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
   get collateralAllowed(): boolean {
     return !(this.loansAccountTemplate?.clientId && this.loansAccountTemplate?.group?.id);
   }
+
+  /**
+   * Whether the page can link the loan to the group's meeting. Off by default: the GLIM and edit pages
+   * share this step but build their own requests.
+   */
+  @Input() allowMeetingSync = false;
+
+  /**
+   * Offered for group and JLG loans whose group has a meeting. Fineract has no semi-monthly meetings
+   * and rejects the link for that frequency.
+   */
+  get canSyncRepaymentsWithMeeting(): boolean {
+    return (
+      this.allowMeetingSync &&
+      this.loanProductService.isLoanProduct &&
+      !!this.loansAccountTemplate?.group?.id &&
+      !!this.loansAccountProductTemplate?.calendarOptions?.length &&
+      !this.isSemiMonthly()
+    );
+  }
   // @Input loanPrincipal: Loan Principle
   @Input() loanPrincipal: any;
 
@@ -973,6 +993,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
         ],
         repaymentFrequencyNthDayType: [''],
         repaymentFrequencyDayOfWeekType: [''],
+        syncRepaymentsWithMeeting: [false],
         // Only meaningful for the semi-monthly frequency; validators are managed by `applySemiMonthlyRules`.
         firstRepaymentDayOfMonth: [null],
         secondRepaymentDayOfMonth: [null],
@@ -1325,6 +1346,9 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
       if (terms.breachId == null) {
         terms.nearBreachId = null;
       }
+    }
+    if (!this.canSyncRepaymentsWithMeeting) {
+      delete terms.syncRepaymentsWithMeeting;
     }
     // Both days or neither; an edited loan whose days did not change sends neither and keeps them.
     applyRepaymentDaysToPayload(terms, terms.repaymentFrequencyType, this.savedRepaymentDays);

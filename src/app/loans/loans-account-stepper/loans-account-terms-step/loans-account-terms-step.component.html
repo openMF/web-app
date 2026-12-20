@@ -539,6 +539,12 @@
         </mat-form-field>
       }
 
+      @if (canSyncRepaymentsWithMeeting) {
+        <mat-checkbox labelPosition="before" formControlName="syncRepaymentsWithMeeting" class="margin-b flex-73">
+          {{ 'labels.inputs.Sync repayments with meeting' | translate }}
+        </mat-checkbox>
+      }
+
       @if (productEnableDownPayment) {
         <mat-checkbox
           labelPosition="before"
