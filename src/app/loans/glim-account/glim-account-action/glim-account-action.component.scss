@@ -1,0 +1,50 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.glim-action {
+  margin: 24px 0;
+  padding: 24px;
+  border: 1px solid rgb(128 128 128 / 40%);
+  border-radius: 4px;
+
+  .fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 16px;
+
+    mat-form-field {
+      flex: 1 1 14rem;
+    }
+  }
+
+  .amounts-container {
+    margin-bottom: 16px;
+    overflow-x: auto;
+  }
+
+  .amounts {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: 8px 16px;
+      text-align: left;
+      border-bottom: 1px solid rgb(128 128 128 / 40%);
+    }
+
+    .amount {
+      text-align: right;
+    }
+
+    .amount-field {
+      width: 10rem;
+    }
+  }
+}
