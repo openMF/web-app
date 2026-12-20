@@ -96,6 +96,23 @@
   }
 }
 
+.decision-hint {
+  flex: 1 1 240px;
+  color: var(--ds-text-2);
+  font-size: 0.875rem;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 0 8px;
+  border-radius: var(--ds-radius);
+  background: var(--ds-partial-bg);
+  color: var(--ds-text-1);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.75;
+}
+
 mat-checkbox {
   --mat-checkbox-selected-icon-color: var(--md-sys-color-primary);
   --mat-checkbox-selected-focus-icon-color: var(--md-sys-color-primary);
@@ -282,6 +299,12 @@ tr.own-request {
   padding: 48px 24px;
   text-align: center;
   color: var(--ds-text-2);
+
+  .empty-hint {
+    max-width: 560px;
+    margin: 8px auto 0;
+    font-size: 0.875rem;
+  }
 }
 
 .inbox-footer {

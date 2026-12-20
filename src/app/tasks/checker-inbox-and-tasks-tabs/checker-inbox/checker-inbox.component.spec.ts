@@ -16,7 +16,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faCheck, faSearch, faTimes, faTrash, faUndo } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { BehaviorSubject, Observable, of, Subject, throwError } from 'rxjs';
+import { BehaviorSubject, map, Observable, of, Subject, throwError } from 'rxjs';
 import enUs from 'assets/translations/en-US.json';
 import esMx from 'assets/translations/es-MX.json';
 import frFr from 'assets/translations/fr-FR.json';
@@ -27,7 +27,7 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 import { SettingsService } from 'app/settings/settings.service';
 import { environment } from 'environments/environment';
 import { CheckerInboxCountService } from '../../checker-inbox-count.service';
-import { TasksService } from '../../tasks.service';
+import { MakerCheckerReadFailure, TasksService, toMakerCheckerRecords } from '../../tasks.service';
 import { SystemService } from 'app/system/system.service';
 import { MakerCheckerRecord } from './checker-inbox-audit';
 import { CheckerInboxComponent } from './checker-inbox.component';
@@ -49,6 +49,8 @@ interface InboxSetup {
   clientLookup?: (clientId: number) => Observable<unknown>;
   /** commandAsJson returned for pending CREATE CLIENT requests, by request ID. */
   payloads?: Record<number, string>;
+  /** Why the route resolver's initial `/makercheckers` read failed. */
+  failure?: MakerCheckerReadFailure;
 }
 
 describe('CheckerInboxComponent', () => {
@@ -88,7 +90,8 @@ describe('CheckerInboxComponent', () => {
     {
       rows = [record],
       clientLookup = (clientId) => of({ id: clientId, legalForm: { id: LegalFormId.PERSON } }),
-      payloads = {}
+      payloads = {},
+      failure
     }: InboxSetup = {}
   ) {
     permissionsState = permissions;
@@ -150,7 +153,7 @@ describe('CheckerInboxComponent', () => {
           useValue: {
             queryParamMap: queryParams,
             data: of({
-              makerCheckerResource: { scope: currentScope, rows },
+              makerCheckerResource: { scope: currentScope, rows, failure },
               makerCheckerTemplate: { actionNames: ['UPDATE'], entityNames: ['CLIENT'] }
             })
           }
@@ -179,6 +182,14 @@ describe('CheckerInboxComponent', () => {
   function useLocale(locale: 'en-US' | 'fr-FR' | 'es-MX') {
     translate.use(locale);
     render();
+  }
+
+  /** Approve, Reject and Delete in the inbox toolbar, in that order. */
+  function decisionButtons(): HTMLButtonElement[] {
+    render();
+    return Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('.selection-toolbar button')
+    );
   }
 
   function renderedText(): string {
@@ -385,7 +396,12 @@ describe('CheckerInboxComponent', () => {
     expect(renderedText()).toContain('maker');
     expect(renderedText()).toContain('2026');
     expect(getMakerCheckerData).not.toHaveBeenCalled();
-    expect(fixture.nativeElement.querySelector('.selection-toolbar')).toBeNull();
+    // The decision controls are present from the start, and stay disabled until a request is selected.
+    expect(decisionButtons().map((button) => button.disabled)).toEqual([
+      true,
+      true,
+      true
+    ]);
   });
 
   it.each([
@@ -545,11 +561,11 @@ describe('CheckerInboxComponent', () => {
     render();
     expect(component.selection.selected.map((row) => row.id)).toEqual([23]);
     expect(component.isAllSelected()).toBe(true);
-    expect(fixture.nativeElement.querySelector('.selection-toolbar')).not.toBeNull();
+    expect(decisionButtons().every((button) => !button.disabled)).toBe(true);
     component.applyFilter('24');
     render();
     expect(component.selection.hasValue()).toBe(false);
-    expect(fixture.nativeElement.querySelector('.selection-toolbar')).toBeNull();
+    expect(decisionButtons().every((button) => button.disabled)).toBe(true);
     component.masterToggle();
     expect(component.selection.hasValue()).toBe(false);
   });
@@ -1210,6 +1226,303 @@ describe('CheckerInboxComponent', () => {
       expect(labels).toContain('Entidad');
       expect(labels).toContain('Tipo de persona');
       expect(labels).not.toContain('Persona Moral');
+    });
+  });
+  describe('persistent decision toolbar (WEB-1692)', () => {
+    function toolbar(): HTMLElement | null {
+      render();
+      return fixture.nativeElement.querySelector('.selection-toolbar');
+    }
+
+    it('shows Approve, Reject and Delete to a checker before any selection, disabled with an explanation', () => {
+      createComponent();
+      useLocale('en-US');
+      const buttons = decisionButtons();
+      expect(buttons).toHaveLength(3);
+      [
+        'Approve',
+        'Reject',
+        'Delete'
+      ].forEach((label, index) => expect(buttons[index].textContent).toContain(label));
+      expect(buttons.every((button) => button.disabled)).toBe(true);
+      expect(buttons.every((button) => button.getAttribute('aria-describedby') === 'checker-decision-hint')).toBe(true);
+      expect(fixture.nativeElement.querySelector('#checker-decision-hint').textContent).toContain(
+        'Select at least one eligible pending request to approve, reject or delete it.'
+      );
+      expect(toolbar().textContent).toContain('0 selected');
+      // Delete is a direct control, not hidden in an overflow menu.
+      expect(fixture.nativeElement.querySelector('[aria-label="More actions"]')).toBeNull();
+    });
+
+    it('keeps the disabled controls on an empty inbox and explains when requests appear', () => {
+      createComponent(undefined, ['ALL_FUNCTIONS'], { rows: [] });
+      useLocale('en-US');
+      expect(decisionButtons().map((button) => button.disabled)).toEqual([
+        true,
+        true,
+        true
+      ]);
+      expect(renderedText()).toContain('No checker inbox data available for this account');
+      expect(renderedText()).toContain('appear here while they await a decision');
+      expect(renderedText()).not.toContain('for this search');
+      expect(renderedText()).toContain('0 pending');
+    });
+
+    it('tells a search without matches apart from an empty inbox', fakeAsync(() => {
+      createComponent();
+      useLocale('en-US');
+      getMakerCheckerData.mockReturnValue(of([]));
+      component.makerCheckerSearchForm.get('actionName').setValue('DELETE');
+      tick(250);
+      render();
+      expect(renderedText()).toContain('No checker inbox data available for this search');
+      expect(renderedText()).toContain('Reset the filters to see every pending request.');
+      component.resetFilters();
+      tick(300);
+      render();
+      expect(getMakerCheckerData.mock.calls.at(-1)[0].actionName).toBeNull();
+      expect(renderedText()).toContain('No checker inbox data available for this account');
+      expect(renderedText()).not.toContain('for this search');
+    }));
+
+    it.each([
+      [
+        ['ALL_FUNCTIONS'],
+        true
+      ],
+      [
+        ['CHECKER_SUPER_USER'],
+        true
+      ],
+      [
+        ['UPDATE_CLIENT_CHECKER'],
+        true
+      ],
+      [
+        [
+          'READ_CLIENT',
+          'UPDATE_CLIENT'
+        ],
+        false
+      ],
+      [
+        [],
+        false
+      ]
+    ])('offers decision controls to %j: %s', (permissions, shown) => {
+      createComponent(undefined, permissions);
+      expect(!!toolbar()).toBe(shown);
+    });
+
+    it('removes the controls and the selection when the session ends', () => {
+      createComponent();
+      component.masterToggle();
+      expect(component.canDecide()).toBe(true);
+      authenticated.next(false);
+      expect(toolbar()).toBeNull();
+      expect(component.decisionTargets()).toEqual([]);
+      expect(component.canDecide()).toBe(false);
+    });
+
+    it('enables decisions only for a settled, current, eligible and pending selection', () => {
+      createComponent();
+      useLocale('en-US');
+      component.masterToggle();
+      expect(component.canDecide()).toBe(true);
+      expect(decisionButtons().every((button) => !button.disabled)).toBe(true);
+      expect(toolbar().textContent).toContain('1 selected');
+      expect(fixture.nativeElement.querySelector('#checker-decision-hint')).toBeNull();
+      for (const state of [
+        'loading',
+        'searchError',
+        'confirming',
+        'processing'
+      ] as const) {
+        component[state] = true;
+        expect(component.canDecide()).toBe(false);
+        expect(decisionButtons().every((button) => button.disabled)).toBe(true);
+        component[state] = false;
+      }
+      // A list loaded for another session, tenant or user is stale.
+      currentScope = 'session-two';
+      expect(component.canDecide()).toBe(false);
+      currentScope = 'session-one';
+      expect(component.canDecide()).toBe(true);
+      // A request that is no longer pending is not a target, even while selected.
+      component.selection.clear();
+      component.selection.select({ ...record, processingResult: 'Processed' });
+      expect(component.decisionTargets()).toEqual([]);
+      expect(component.canDecide()).toBe(false);
+      component.approveChecker();
+      expect(openDialog).not.toHaveBeenCalled();
+    });
+
+    it('never makes own or unauthorized requests selectable through the toolbar', () => {
+      createComponent(undefined, ['UPDATE_CLIENT_CHECKER'], {
+        rows: [
+          { ...record, id: 41, maker: 'reviewer' },
+          { ...record, id: 42, entityName: 'LOAN' },
+          { ...record, id: 43, maker: undefined }
+        ]
+      });
+      component.masterToggle();
+      component.toggleRow(component.dataSource.data[0]);
+      expect(component.selection.hasValue()).toBe(false);
+      expect(decisionButtons().every((button) => button.disabled)).toBe(true);
+      component.deleteChecker();
+      expect(openDialog).not.toHaveBeenCalled();
+    });
+
+    it('derives eligibility from canAction, so the WEB-1752 same-maker-checker rule applies unchanged', () => {
+      // A plain checker: own requests stay locked here with or without WEB-1752 and enable-same-maker-checker off.
+      createComponent(undefined, ['UPDATE_CLIENT_CHECKER'], { rows: [{ ...record, maker: 'reviewer' }] });
+      component.masterToggle();
+      expect(component.canDecide()).toBe(false);
+      // WEB-1752 widens canAction() when Fineract lets a user check their own request.
+      jest.spyOn(component, 'canAction').mockReturnValue(true);
+      component.masterToggle();
+      expect(component.canDecide()).toBe(true);
+      component.approveChecker();
+      expect(openDialog).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      [
+        'approve',
+        0
+      ],
+      [
+        'reject',
+        1
+      ],
+      [
+        'delete',
+        2
+      ]
+    ] as const)(
+      'sends %s through the toolbar once, with the audit command ID, and refreshes the inbox',
+      (action, index) => {
+        const audit = { ...record, id: 31, resourceId: 7, clientId: 7 };
+        createComponent(undefined, ['ALL_FUNCTIONS'], { rows: [audit] });
+        useLocale('en-US');
+        executeMakerCheckerAction.mockReturnValue(of({ commandId: 31 }));
+        deleteMakerChecker.mockReturnValue(of({ commandId: 31 }));
+        const confirmation = new Subject<any>();
+        openDialog.mockReturnValue({ afterClosed: () => confirmation });
+        component.masterToggle();
+        decisionButtons()[index].click();
+        // The open confirmation disables the toolbar and ignores a second click.
+        expect(decisionButtons().every((button) => button.disabled)).toBe(true);
+        component.approveChecker();
+        component.deleteChecker();
+        expect(openDialog).toHaveBeenCalledTimes(1);
+        const data = openDialog.mock.calls[0][1].data;
+        expect(data.dialogContext).toContain('#31');
+        expect(data.type).toBe(action === 'approve' ? 'Basic' : 'Strong');
+        if (action === 'delete')
+          expect(data.dialogContext).toContain(
+            'Only the pending maker-checker request is deleted, not the customer, account or financial record'
+          );
+        else expect(data.dialogContext).not.toContain('Only the pending maker-checker request');
+        expect(getPendingCheckerRecord).not.toHaveBeenCalled();
+        const reads = getMakerCheckerData.mock.calls.length;
+        confirmation.next({ confirm: true });
+        confirmation.complete();
+        expect(getPendingCheckerRecord).toHaveBeenCalledTimes(1);
+        if (action === 'delete') {
+          expect(deleteMakerChecker).toHaveBeenCalledWith(31);
+          expect(executeMakerCheckerAction).not.toHaveBeenCalled();
+        } else {
+          expect(executeMakerCheckerAction).toHaveBeenCalledWith(31, action);
+          expect(deleteMakerChecker).not.toHaveBeenCalled();
+        }
+        expect(component.actionResult).toEqual({ action, succeeded: 1, failed: [], unknown: [] });
+        expect(getMakerCheckerData.mock.calls.length).toBeGreaterThan(reads);
+      }
+    );
+
+    it('does not decide when the request stopped being pending during the confirmation', () => {
+      createComponent();
+      const confirmation = new Subject<any>();
+      openDialog.mockReturnValue({ afterClosed: () => confirmation });
+      component.masterToggle();
+      component.approveChecker();
+      getPendingCheckerRecord.mockReturnValueOnce(of(undefined));
+      confirmation.next({ confirm: true });
+      expect(executeMakerCheckerAction).not.toHaveBeenCalled();
+      expect(component.actionResult.failed).toEqual([{ id: 23 }]);
+    });
+
+    it('opens in an error state when the initial read failed, and recovers on refresh', () => {
+      createComponent(undefined, ['ALL_FUNCTIONS'], { rows: [], failure: 'load' });
+      useLocale('en-US');
+      expect(renderedText()).toContain('Unable to load checker inbox');
+      expect(renderedText()).not.toContain('No checker inbox data available');
+      expect(fixture.nativeElement.querySelector('.inbox-footer').textContent).toContain('Unavailable');
+      expect(decisionButtons().every((button) => button.disabled)).toBe(true);
+      getMakerCheckerData.mockReturnValue(of([record]));
+      component.reload();
+      render();
+      expect(renderedText()).not.toContain('Unable to load checker inbox');
+      expect(renderedText()).toContain('#23');
+      expect(renderedText()).toContain('1 pending');
+    });
+
+    it.each([
+      [
+        'forbidden',
+        { status: 403 },
+        'Fineract denied this user access to the checker inbox.'
+      ],
+      [
+        'invalid',
+        of({ unexpected: true }),
+        'The checker inbox response could not be read.'
+      ]
+    ] as const)('shows the same %s state for the initial read as for Refresh', (failure, refreshAnswer, message) => {
+      createComponent(undefined, ['ALL_FUNCTIONS'], { rows: [], failure });
+      useLocale('en-US');
+      expect(renderedText()).toContain(message);
+      expect(decisionButtons().every((button) => button.disabled)).toBe(true);
+      getMakerCheckerData.mockReturnValue(
+        refreshAnswer instanceof Observable
+          ? refreshAnswer.pipe(map(toMakerCheckerRecords))
+          : throwError(() => refreshAnswer)
+      );
+      component.reload();
+      render();
+      expect(renderedText()).toContain(message);
+      expect(renderedText()).not.toContain('No checker inbox data available');
+    });
+
+    it('names a denied or unreadable inbox response instead of showing an empty inbox', () => {
+      createComponent();
+      useLocale('en-US');
+      getMakerCheckerData.mockReturnValue(throwError(() => ({ status: 403 })));
+      component.search();
+      render();
+      expect(renderedText()).toContain('Fineract denied this user access to the checker inbox.');
+      // Through the service's own validation, which rejects a response that is not a list.
+      getMakerCheckerData.mockReturnValue(of({ unexpected: true }).pipe(map(toMakerCheckerRecords)));
+      component.search();
+      render();
+      expect(renderedText()).toContain('The checker inbox response could not be read.');
+      getMakerCheckerData.mockReturnValue(throwError(() => ({ status: 0 })));
+      component.search();
+      render();
+      expect(renderedText()).toContain('Unable to load checker inbox');
+      expect(renderedText()).not.toContain('No checker inbox data available');
+      expect(decisionButtons().every((button) => button.disabled)).toBe(true);
+    });
+
+    it('shows the processing status and the submitted date of each pending request', () => {
+      createComponent();
+      useLocale('en-US');
+      const row: HTMLElement = fixture.nativeElement.querySelector('tbody tr');
+      expect(row.querySelector('.mat-column-status').textContent.trim()).toBe('Pending');
+      expect(row.querySelector('.mat-column-user').textContent).toContain('Submitted');
+      expect(row.querySelector('.mat-column-id').textContent.trim()).toBe('#23');
+      expect(renderedText()).not.toMatch(/completed|checked on/i);
     });
   });
 });

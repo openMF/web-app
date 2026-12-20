@@ -37,6 +37,37 @@ function madeOnDateToMillis(record: any): any {
   return { ...record, madeOnDate: Math.round(record.madeOnDate * 1000) };
 }
 
+/** Maker-checker reads decide what a checker may approve, so they always reach Fineract. */
+function freshMakerCheckerRead(): HttpContext {
+  return new HttpContext().set(BYPASS_HTTP_CACHE, true);
+}
+
+/** `/makercheckers` answered with something other than a list of requests. */
+export class InvalidMakerCheckerResponse extends Error {
+  constructor() {
+    super('Invalid maker-checker response');
+    this.name = 'InvalidMakerCheckerResponse';
+  }
+}
+
+/** Why a maker-checker list read failed: denied by Fineract, unreadable, or not completed. */
+export type MakerCheckerReadFailure = 'load' | 'forbidden' | 'invalid';
+
+/** Classifies an error from {@link TasksService.getMakerCheckerData}. */
+export function makerCheckerReadFailure(error: unknown): MakerCheckerReadFailure {
+  if (error instanceof InvalidMakerCheckerResponse) return 'invalid';
+  return (error as { status?: unknown } | null)?.status === 403 ? 'forbidden' : 'load';
+}
+
+/**
+ * Validates a `/makercheckers` response and converts its dates.
+ * @throws {InvalidMakerCheckerResponse} when the response is not a list.
+ */
+export function toMakerCheckerRecords(response: unknown): MakerCheckerRecord[] {
+  if (!Array.isArray(response)) throw new InvalidMakerCheckerResponse();
+  return response.map(madeOnDateToMillis);
+}
+
 export interface CheckerSearchTemplate {
   appUsers?: { id: number; username: string }[];
   actionNames?: string[];
@@ -215,11 +246,10 @@ export class TasksService {
     const params = this.buildHttpParams(searchData);
     const unfiltered = params.keys().length === 0;
     const version = unfiltered ? this.checkerCount.begin(scope) : undefined;
-    return this.http.get('/makercheckers', { params }).pipe(
-      map((records: any[]) => {
-        if (!Array.isArray(records)) throw new Error('Invalid maker-checker response');
-        return records.map(madeOnDateToMillis);
-      }),
+    // Another user's new request, or a decision taken elsewhere, never clears this browser's
+    // HTTP cache, so a cached list could hide pending requests or offer processed ones.
+    return this.http.get('/makercheckers', { params, context: freshMakerCheckerRead() }).pipe(
+      map(toMakerCheckerRecords),
       tap({
         next: (records) => {
           if (unfiltered) this.checkerCount.update(records.length, scope, version);
@@ -464,6 +494,9 @@ export class TasksService {
    * @param {makerCheckerId} MakerCheckerId
    */
   getCheckerInboxDetail(makerCheckerId: any): Observable<any> {
-    return this.http.get(`/audits/${makerCheckerId}`).pipe(map(madeOnDateToMillis));
+    // The detail decides whether the request is still pending, so it is never served from the cache.
+    return this.http
+      .get(`/audits/${makerCheckerId}`, { context: freshMakerCheckerRead() })
+      .pipe(map(madeOnDateToMillis));
   }
 }
