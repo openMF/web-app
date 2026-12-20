@@ -11,6 +11,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { LoansService } from 'app/loans/loans.service';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 @Directive()
 export abstract class LoanAccountActionsBaseComponent {
@@ -19,6 +20,7 @@ export abstract class LoanAccountActionsBaseComponent {
   protected loanProductService = inject(LoanProductService);
   protected loanService = inject(LoansService);
   protected settingsService = inject(SettingsService);
+  protected pendingApproval = inject(PendingApprovalService);
 
   /** Loan Id. */
   protected loanId: string;
@@ -37,11 +39,16 @@ export abstract class LoanAccountActionsBaseComponent {
     return this.loanProductService.isLoanProduct;
   }
 
-  gotoLoanDefaultView(): void {
-    this.gotoLoanViewTab('general');
+  /**
+   * Goes back to the loan. Pass the command response so a command held by maker-checker
+   * is reported as sent for approval rather than silently treated as done.
+   */
+  gotoLoanDefaultView(response?: unknown): void {
+    this.gotoLoanView('general', response);
   }
 
-  gotoLoanView(tabName: string): void {
+  gotoLoanView(tabName: string, response?: unknown): void {
+    this.pendingApproval.handle(response);
     this.gotoLoanViewTab(tabName);
   }
 

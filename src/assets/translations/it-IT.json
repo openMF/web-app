@@ -772,7 +772,14 @@
       "title": "Tempo nella fase attuale",
       "unavailable": "L'anzianità della fase non è disponibile su questo server.",
       "unknownDays": "Sconosciuto",
-      "unknownNote": "L'evidenza di ingresso nella fase è mancante o non valida, quindi non è possibile determinare il tempo nella fase."
+      "unknownNote": "L'evidenza di ingresso nella fase è mancante o non valida, quindi non è possibile determinare il tempo nella fase.",
+      "inactivity": "Giorni senza attività",
+      "lastAction": "Ultima azione registrata",
+      "traffic": {
+        "YELLOW": "1–5 giorni",
+        "ORANGE": "6–10 giorni",
+        "RED": "Oltre 10 giorni"
+      }
     },
     "dashboard": {
       "description": "Richieste di credito attive nella tua gerarchia di filiali, per fase di erogazione attuale.",
@@ -800,7 +807,8 @@
         "allProducts": "Tutti i prodotti",
         "office": "Filiale",
         "product": "Prodotto di prestito",
-        "reset": "Reimposta filtri"
+        "reset": "Reimposta filtri",
+        "allProfiles": "Tutti i profili cliente"
       },
       "kpis": {
         "activeProspects": "Potenziali clienti attivi",
@@ -810,7 +818,9 @@
         "prospectNote": "I potenziali clienti sono clienti distinti; un cliente può avere più richieste.",
         "scoring": "In valutazione parametrica",
         "stalled": "Bloccati da più di {{days}} giorni",
-        "unknownAging": "{{count}} richieste con anzianità sconosciuta non sono conteggiate come nei tempi."
+        "unknownAging": "{{count}} richieste con anzianità sconosciuta non sono conteggiate come nei tempi.",
+        "scoreDistribution": "Distribuzione dei punteggi",
+        "slaCompliance": "Rispetto dello SLA"
       },
       "loading": "Caricamento della dashboard di erogazione...",
       "scoringBreakdown": {
@@ -822,7 +832,7 @@
         "customer": "Cliente",
         "days": "Giorni nella fase",
         "description": "Richieste nella fase attuale da più di {{days}} giorni di calendario, dalla più vecchia.",
-        "empty": "Nessuna richiesta bloccata per questi filtri.",
+        "empty": "Nessuna richiesta supera la soglia rossa di {{days}} giorni di calendario per questi filtri.",
         "noProspect": "Nessun record di potenziale cliente",
         "offsetLimit": "È possibile scorrere solo le prime {{max}} richieste bloccate. Restringi i filtri per vedere le altre.",
         "openApplication": "Apri lo stato di erogazione della richiesta {{id}}",
@@ -853,7 +863,11 @@
         "RPC": "RPC – Registro pubblico del commercio",
         "RUG": "RUG – Registro delle garanzie mobiliari",
         "SAT": "SAT – Autorità fiscale",
-        "SYNTAGE": "Punteggio Syntage"
+        "SYNTAGE": "Punteggio Syntage",
+        "IDENTITY": "Identità",
+        "BANK_STATEMENTS": "Estratti conto",
+        "LEGAL_DOCUMENTATION": "Documentazione legale",
+        "PAYMENT_CAPACITY": "Capacità di pagamento"
       },
       "description": "SAT, Centrale rischi e Punteggio Syntage sono obbligatori. RUG e RPC sono informativi e non bloccano l'avanzamento.",
       "missing": "Manca un'evidenza obbligatoria.",
@@ -865,11 +879,31 @@
         "IN_PROGRESS": "In corso",
         "PENDING": "In sospeso",
         "REJECTED": "Rifiutato",
-        "UNAVAILABLE": "Nessuna evidenza"
+        "UNAVAILABLE": "Nessuna evidenza",
+        "NOT_APPLICABLE": "Non applicabile",
+        "INVALID_EVIDENCE": "Evidenza non valida",
+        "POLICY_UNRESOLVED": "In attesa di una decisione sulle regole"
       },
       "title": "Valutazione parametrica",
       "unavailable": "Le evidenze dei componenti della valutazione non sono disponibili su questo server.",
-      "unknownComponent": "Componente non riconosciuto"
+      "unknownComponent": "Componente non riconosciuto",
+      "mandatoryFilters": "Controlli obbligatori",
+      "weightedComponents": "Componenti ponderati",
+      "optionalComponents": "Componenti facoltativi",
+      "resultUnavailable": "Punteggio complessivo ed esito non disponibili.",
+      "unavailablePoints": "— / {{max}}",
+      "outcomes": {
+        "PRE_APPROVED": "Preapprovata",
+        "HUMAN_REVIEW": "In revisione"
+      },
+      "finalScore": "Punteggio finale",
+      "accumulatedPoints": "Punti accumulati",
+      "projectedOutcome": "Esito previsto · {{outcome}}",
+      "notFinalized": "Punteggio finale in sospeso",
+      "filtersPending": "Controlli obbligatori in sospeso",
+      "statementMonths": "{{received}} mesi ricevuti · {{required}} richiesti",
+      "paused": "Domanda sospesa",
+      "capacityPause": "Gli impegni rappresentano almeno il 30% del reddito."
     },
     "staff": {
       "none": "Nessun funzionario del credito assegnato.",
@@ -883,22 +917,43 @@
       "entered": "Ingresso in {{stage}}",
       "note": "Costruito solo dagli orari presenti in questa bacheca. Non è una cronologia completa delle attività.",
       "title": "Orari delle fasi registrati",
-      "updated": "{{stage}} aggiornata"
+      "updated": "{{stage}} aggiornata",
+      "humanDecision": "Decisione umana",
+      "bureauAuthorization": "Autorizzazione alla verifica creditizia",
+      "amlDecision": "Decisione AML/CFT",
+      "onboardingApproval": "Approvazione della registrazione",
+      "committeeDecision": "Decisione del comitato",
+      "auditTitle": "Cronologia di audit della concessione"
     },
     "tracker": {
       "label": "Flusso di erogazione",
       "viewing": "Fase selezionata"
     },
     "unavailable": "Non disponibile",
-    "unknownStage": "Fase non riconosciuta"
+    "unknownStage": "Fase non riconosciuta",
+    "readOnly": "Sola lettura",
+    "customerProfile": "Profilo cliente",
+    "crmSync": "Sincronizzazione con il CRM",
+    "profiles": {
+      "SOLE_PROPRIETORSHIP": "Imprenditore individuale"
+    },
+    "sync": {
+      "available": "Sincronizzato",
+      "missing": "Nessuna corrispondenza nel CRM",
+      "stale": "Dati CRM obsoleti"
+    }
   },
   "acquisition": {
     "title": "Stato di acquisizione",
+    "description": "Segui il percorso di acquisizione di questo conto, dalla registrazione commerciale al primo prelievo.",
     "loading": "Caricamento dello stato di acquisizione...",
     "empty": "Nessun dato sullo stato di acquisizione è disponibile per questo conto.",
     "retry": "Riprova",
     "currentStage": "Fase corrente",
     "notAvailable": "Non disponibile",
+    "journey": "Percorso di acquisizione",
+    "step": "Passaggio {{step}} di {{total}}",
+    "viewTransaction": "Visualizza la transazione {{id}}",
     "errors": {
       "forbidden": "Non si dispone dell’autorizzazione per visualizzare questo stato di acquisizione.",
       "notFound": "Stato di acquisizione non trovato per questo conto.",
@@ -907,30 +962,73 @@
     "stages": {
       "ONBOARDING": "Registrazione commerciale / Onboarding",
       "COMPLIANCE": "Fascicolo / Conformità",
-      "APPROVAL": "Approvazione / Convalida del comitato o controllo interno",
-      "ACTIVATION": "Attivazione / Operazioni commerciali",
-      "DEPOSIT": "Deposito / Sportello automatico",
-      "WITHDRAWAL": "Prelievo / Sportello automatico"
+      "APPROVAL": "Approvazione / Controllo interno",
+      "ACTIVATION": "Attivazione del conto",
+      "DEPOSIT": "Deposito",
+      "WITHDRAWAL": "Prelievo"
     },
     "statuses": {
-      "COMPLETED": "COMPLETATO",
-      "CURRENT": "CORRENTE",
-      "PENDING": "IN ATTESA",
-      "BLOCKED": "BLOCCATO",
-      "CANCELLED": "ANNULLATO",
-      "CLOSED": "CHIUSO",
-      "FAILED": "NON RIUSCITO",
-      "REJECTED": "RIFIUTATO",
-      "WITHDRAWN": "RITIRATO",
-      "UNKNOWN": "STATO NON DISPONIBILE"
+      "COMPLETED": "Completata",
+      "CURRENT": "In corso",
+      "PENDING": "In attesa",
+      "BLOCKED": "Bloccata",
+      "CANCELLED": "Annullata",
+      "CLOSED": "Chiusa",
+      "FAILED": "Non riuscita",
+      "REJECTED": "Rifiutata",
+      "WITHDRAWN": "Ritirata",
+      "UNKNOWN": "Stato non disponibile"
     },
     "fields": {
       "completedOn": "Completato il",
       "sourceStatus": "Stato di origine",
-      "actor": "Attore",
+      "actor": "Utente responsabile",
       "amount": "Importo",
       "accountStatus": "Stato del conto",
-      "reason": "Motivo"
+      "reason": "Motivo",
+      "approvedOn": "Approvato il",
+      "activatedOn": "Attivato il",
+      "transactionDate": "Data della transazione",
+      "area": "Area responsabile",
+      "transaction": "Transazione",
+      "requirement": "Requisito in sospeso"
+    },
+    "summary": {
+      "title": "Riepilogo dell’acquisizione",
+      "status": "Stato",
+      "progress": "Avanzamento",
+      "completedCount": "{{completed}} fasi completate su {{total}}",
+      "allCompleted": "Tutte le fasi completate",
+      "blocked": "L’acquisizione è bloccata nella fase {{stage}}."
+    },
+    "messages": {
+      "noReason": "Nessun motivo registrato."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Commerciale / Operazioni",
+      "COMPLIANCE": "Conformità",
+      "INTERNAL_CONTROL": "Comitato / Controllo interno",
+      "ATM": "Sportello automatico"
+    },
+    "requirements": {
+      "ONBOARDING": "Completare la registrazione commerciale del cliente.",
+      "COMPLIANCE": "La conformità deve convalidare il fascicolo del cliente.",
+      "APPROVAL": "Il comitato o il controllo interno deve confermare che il fascicolo è completo.",
+      "ACTIVATION": "L’area commerciale o le operazioni devono attivare il conto.",
+      "DEPOSIT": "Registrare il primo deposito sul conto.",
+      "WITHDRAWAL": "Registrare il primo prelievo dal conto."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Inviato e in attesa di approvazione",
+      "APPROVED": "Approvato",
+      "ACTIVE": "Attivo",
+      "TRANSFER_IN_PROGRESS": "Trasferimento in corso",
+      "TRANSFER_ON_HOLD": "Trasferimento sospeso",
+      "WITHDRAWN_BY_APPLICANT": "Ritirato dal richiedente",
+      "REJECTED": "Rifiutato",
+      "CLOSED": "Chiuso",
+      "PRE_MATURE_CLOSURE": "Chiusura anticipata",
+      "MATURED": "Scaduto"
     }
   },
   "APP_NAME": "Mifos® X WebApp",
@@ -1932,6 +2030,7 @@
     "buttons": {
       "Add sub-account": "Aggiungi sottoconto",
       "Add sub-office": "Aggiungi sottoufficio",
+      "Add employee": "Aggiungi dipendente",
       "Expand": "Espandi",
       "Collapse": "Comprimi",
       "Clone": "Clona",
@@ -3340,6 +3439,9 @@
       "Parent account": "Conto principale",
       "Sub-accounts": "Sottoconti",
       "Search by office name or external ID": "Cerca per nome ufficio o ID esterno",
+      "Search by name, office or mobile number": "Cerca per nome, ufficio o numero di cellulare",
+      "Inactive": "Inattivo",
+      "Employee": "Dipendente",
       "Sub-offices": "Sottouffici",
       "Tree": "Albero",
       "List": "Elenco",
@@ -5738,6 +5840,9 @@
       "Manage offices description": "Uffici e filiali della tua organizzazione e la loro gerarchia.",
       "Showing offices of total": "Visualizzati {{shown}} di {{total}} uffici",
       "No offices match the search": "Nessun ufficio corrisponde alla ricerca.",
+      "Manage employees description": "Dipendenti della tua organizzazione, raggruppati per l'ufficio in cui lavorano.",
+      "Showing employees of total": "Visualizzati {{shown}} di {{total}} dipendenti",
+      "No employees match the search": "Nessun dipendente corrisponde alla ricerca.",
       "Selected offices of total": "{{selected}} di {{total}} uffici selezionati",
       "Selecting an office also selects its sub-offices": "Selezionando un ufficio vengono selezionati anche i suoi sottouffici.",
       "Select at least one office": "Seleziona almeno un ufficio.",
@@ -12543,7 +12648,7 @@
     "details": "Dettagli dell'attività",
     "requestedMissing": "L'attività collegata non è nel pannello finanziario o non puoi consultarla.",
     "requestedFailed": "Impossibile caricare l'attività collegata. Aggiorna per riprovare.",
-    "activationNotListed": "L'attivazione del cliente non è un'attività del pannello finanziario. Seguila nella bacheca di onboarding.",
+    "activationNotListed": "L’attivazione del cliente si gestisce nel fascicolo del cliente.",
     "openClient": "Apri cliente",
     "openTask": "Apri attività della dashboard",
     "selected": {
@@ -12633,6 +12738,7 @@
     }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Clienti e conti di risparmio in sospeso",
     "description": "Consulta le prove registrate di iscrizione clienti in sei fasi.",
     "cases": "Pratiche di iscrizione clienti",
     "pldAlerts": "Avvisi PLD da esaminare",

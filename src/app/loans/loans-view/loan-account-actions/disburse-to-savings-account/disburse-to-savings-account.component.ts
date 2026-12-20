@@ -134,6 +134,7 @@ export class DisburseToSavingsAccountComponent extends LoanAccountActionsBaseCom
     }
     this.loanService.loanActionButtons(this.loanId, 'disbursetosavings', data).subscribe({
       next: (response: any) => {
+        this.pendingApproval.handle(response);
         this.router.navigate(['../../general'], {
           queryParams: {
             productType: this.loanProductService.productType.value

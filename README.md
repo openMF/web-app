@@ -222,7 +222,7 @@ FINERACT_API_ACTUATOR=/fineract-provider
 FINERACT_API_VERSION=/v1
 FINERACT_PLATFORM_TENANT_IDENTIFIER=default
 MIFOS_DEFAULT_LANGUAGE=en-US
-MIFOS_SUPPORTED_LANGUAGES=az-AZ,cs-CS,de-DE,en-US,es-MX,fr-FR,it-IT,ko-KO,lt-LT,lv-LV,ne-NE,pt-PT,sw-SW
+MIFOS_SUPPORTED_LANGUAGES=az-AZ,cs-CS,de-DE,en-US,es-MX,es-CL,fr-FR,it-IT,ko-KO,lt-LT,lv-LV,ne-NE,pt-PT,sw-SW
 MIFOS_PRELOAD_CLIENTS=true
 MIFOS_PRELOAD_LOANS=true
 MIFOS_DEFAULT_CHAR_DELIMITER=,
@@ -250,51 +250,22 @@ Notes:
 ### Proxy Features
 
 - **CORS Avoidance:** Eliminates cross-origin issues during local development
-- **Error Handling:** Gracefully handles proxy failures with detailed logging
+- **Error Handling:** Vite reports connection failures with HTTP 500
 - **Corporate Proxy Support:** Maintains support for corporate proxy agents via `HTTP_PROXY` environment variable
-- **Debug Logging:** All proxy requests are logged for troubleshooting
 
 The proxy is configured to work with Fineract endpoints as described in this section.
 
 ### Testing the Proxy
 
-To verify the proxy is working correctly, start the development server (`ng serve`) and test with curl:
-
-**Successful proxy request:**
+Start the development server with `ng serve` and send a request to the proxy.
 
 ```bash
-curl -i "http://localhost:4200/fineract-provider/api/v1/runreports/FullClientReport?R_officeId=1&output-type=HTML&R_loanOfficerId=-1"
+curl -i "http://localhost:4200/fineract-provider/api/v1/clients"
 ```
 
-Expected: HTTP 200 response with proxied data from the demo environment. Server console shows:
-
-```text
-[Proxy] Proxying: GET /fineract-provider/api/v1/runreports/... -> https://demo.mifos.community/fineract-provider/api/v1/runreports/...
-```
-
-**Simulated proxy error (backend unreachable):**
-
-If the backend is unreachable or returns an error, the proxy returns HTTP 502:
-
-```bash
-# Stop your Fineract backend (if using localhost) or test with an invalid target
-# The proxy will log the error and return:
-```
-
-Server console (example):
-
-```text
-[Proxy] Error while proxying request: GET /fineract-provider/... -> https://demo.mifos.community - ECONNREFUSED
-```
-
-HTTP response:
-
-```http
-HTTP/1.1 502 Bad Gateway
-Content-Type: text/plain
-
-Proxy error: connect ECONNREFUSED
-```
+The backend's HTTP response is forwarded to the client. If the target cannot be reached, the Vite-based
+dev server logs a proxy error and returns HTTP 500 with an empty body. The configuration's
+`on.proxyReq` and `on.error` callbacks are not registered by the active dev server.
 
 ## Configuration Options
 
@@ -314,10 +285,10 @@ All these environment variables can be set when using Docker or Docker Compose:
 
 #### Language Settings (i18n)
 
-| Variable                  | Description                 | Default Value                                                                 |
-| ------------------------- | --------------------------- | ----------------------------------------------------------------------------- |
-| MIFOS_DEFAULT_LANGUAGE    | Default language            | en-US                                                                         |
-| MIFOS_SUPPORTED_LANGUAGES | List of supported languages | az-AZ,cs-CS,de-DE,en-US,es-MX,fr-FR,it-IT,ko-KO,lt-LT,lv-LV,ne-NE,pt-PT,sw-SW |
+| Variable                  | Description                 | Default Value                                                                       |
+| ------------------------- | --------------------------- | ----------------------------------------------------------------------------------- |
+| MIFOS_DEFAULT_LANGUAGE    | Default language            | en-US                                                                               |
+| MIFOS_SUPPORTED_LANGUAGES | List of supported languages | az-AZ,cs-CS,de-DE,en-US,es-MX,es-CL,fr-FR,it-IT,ko-KO,lt-LT,lv-LV,ne-NE,pt-PT,sw-SW |
 
 #### Date and Datetime Format Settings
 
@@ -355,21 +326,22 @@ These values are read by the application when it starts and are used as the defa
 
 Available languages:
 
-| Language    | Code | File       |
-| ----------- | ---- | ---------- |
-| Azerbaijani | az   | az-AZ.json |
-| Czech       | cs   | cs-CS.json |
-| German      | de   | de-DE.json |
-| English     | en   | en-US.json |
-| Spanish     | es   | es-MX.json |
-| French      | fr   | fr-FR.json |
-| Italian     | it   | it-IT.json |
-| Korean      | ko   | ko-KO.json |
-| Lithuanian  | lt   | lt-LT.json |
-| Latvian     | lv   | lv-LV.json |
-| Nepali      | ne   | ne-NE.json |
-| Portuguese  | pt   | pt-PT.json |
-| Swahili     | sw   | sw-SW.json |
+| Language        | Code  | File       |
+| --------------- | ----- | ---------- |
+| Azerbaijani     | az    | az-AZ.json |
+| Czech           | cs    | cs-CS.json |
+| German          | de    | de-DE.json |
+| English         | en    | en-US.json |
+| Spanish         | es    | es-MX.json |
+| Spanish (Chile) | es-CL | es-CL.json |
+| French          | fr    | fr-FR.json |
+| Italian         | it    | it-IT.json |
+| Korean          | ko    | ko-KO.json |
+| Lithuanian      | lt    | lt-LT.json |
+| Latvian         | lv    | lv-LV.json |
+| Nepali          | ne    | ne-NE.json |
+| Portuguese      | pt    | pt-PT.json |
+| Swahili         | sw    | sw-SW.json |
 
 #### Session & Performance Settings
 

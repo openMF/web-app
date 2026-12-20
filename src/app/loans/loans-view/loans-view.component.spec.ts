@@ -262,4 +262,20 @@ describe('LoansViewComponent', () => {
       expect(names).not.toContain('Add Interest Pause');
     });
   });
+
+  it('names the client as the borrower of a JLG loan opened from its group', () => {
+    const component = createComponent();
+    routeData$.next({
+      loanDetailsData: {
+        ...loanDetailsData,
+        clientName: 'Asha Rao',
+        group: { id: 2, name: 'Lotus Group', accountNo: '000000002' }
+      }
+    });
+    // The route's loan is already shown, so ngOnInit does not reload it.
+    component.loanId = 1;
+    component.ngOnInit();
+
+    expect(component.entityType).toBe('Client');
+  });
 });

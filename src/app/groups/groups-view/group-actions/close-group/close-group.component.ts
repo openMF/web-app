@@ -16,6 +16,7 @@ import { Dates } from 'app/core/utils/dates';
 import { GroupsService } from 'app/groups/groups.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Close Group Component
@@ -36,6 +37,7 @@ export class CloseGroupComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private settingsService = inject(SettingsService);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -100,7 +102,8 @@ export class CloseGroupComponent implements OnInit {
       dateFormat,
       locale
     };
-    this.groupsService.executeGroupCommand(this.groupId, 'close', data).subscribe(() => {
+    this.groupsService.executeGroupCommand(this.groupId, 'close', data).subscribe((response: any) => {
+      this.pendingApproval.handle(response);
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }

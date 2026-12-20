@@ -158,6 +158,14 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
   @Input() loansAccountFormValid: boolean = false;
   // @Input collateralOptions: Collateral Options
   @Input() collateralOptions: any;
+
+  /**
+   * Fineract reads collateral only for individual loans, so a JLG application (a client in a group)
+   * would lose it without an error: the section is not offered there.
+   */
+  get collateralAllowed(): boolean {
+    return !(this.loansAccountTemplate?.clientId && this.loansAccountTemplate?.group?.id);
+  }
   // @Input loanPrincipal: Loan Principle
   @Input() loanPrincipal: any;
 
@@ -1400,7 +1408,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
 
   get loanCollateral() {
     return {
-      collateral: this.collateralDataSource
+      collateral: this.collateralAllowed ? this.collateralDataSource : []
     };
   }
 

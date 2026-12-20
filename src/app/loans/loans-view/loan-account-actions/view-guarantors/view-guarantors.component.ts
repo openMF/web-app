@@ -122,7 +122,8 @@ export class ViewGuarantorsComponent extends LoanAccountActionsBaseComponent imp
     });
     deleteGuarantorDialogRef.afterClosed().subscribe((response?: { delete?: boolean }) => {
       if (response?.delete) {
-        this.loanService.deleteGuarantor(this.loanId, id).subscribe(() => {
+        this.loanService.deleteGuarantor(this.loanId, id).subscribe((deleted) => {
+          this.pendingApproval.handle(deleted);
           this.refreshGuarantors();
         });
       }
@@ -157,7 +158,8 @@ export class ViewGuarantorsComponent extends LoanAccountActionsBaseComponent imp
               delete payload[key];
             }
           });
-          this.loanService.updateGuarantor(this.loanId, guarantorData.id, payload).subscribe(() => {
+          this.loanService.updateGuarantor(this.loanId, guarantorData.id, payload).subscribe((updated) => {
+            this.pendingApproval.handle(updated);
             this.refreshGuarantors();
           });
         }

@@ -75,7 +75,7 @@ describe('LoanCreditBalanceRefundComponent', () => {
       },
       'creditBalanceRefund'
     );
-    expect(gotoSpy).toHaveBeenCalledWith('transactions');
+    expect(gotoSpy).toHaveBeenCalledWith('transactions', {});
   });
 
   it('ignores repeated submit calls while a request is in flight', () => {
@@ -92,7 +92,7 @@ describe('LoanCreditBalanceRefundComponent', () => {
     expect(cdr.markForCheck).toHaveBeenCalledTimes(1);
 
     inFlight.next({});
-    expect(gotoSpy).toHaveBeenCalledWith('transactions');
+    expect(gotoSpy).toHaveBeenCalledWith('transactions', {});
     expect(component.isSubmitting).toBe(true);
 
     inFlight.complete();

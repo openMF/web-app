@@ -170,15 +170,15 @@ describe('InvestmentReferenceStore', () => {
   let credentials: { userId: number; rememberMe: boolean } | null;
   let tenant: string;
   let store: InvestmentReferenceStore;
-  // setup-jest.ts replaces both Web Storage objects with one shared mock; back it with a map for these tests.
+  // The stores use sessionStorage when rememberMe is false. A map holds the data of the sessionStorage mock.
   let entries: Map<string, string>;
   const storageKey = 'mifosXInvestmentReferences:default:1:7';
 
   beforeEach(() => {
     entries = new Map();
-    (localStorage.getItem as jest.Mock).mockImplementation((key: string) => entries.get(key) ?? null);
-    (localStorage.setItem as jest.Mock).mockImplementation((key: string, value: string) => entries.set(key, value));
-    (localStorage.removeItem as jest.Mock).mockImplementation((key: string) => entries.delete(key));
+    (sessionStorage.getItem as jest.Mock).mockImplementation((key: string) => entries.get(key) ?? null);
+    (sessionStorage.setItem as jest.Mock).mockImplementation((key: string, value: string) => entries.set(key, value));
+    (sessionStorage.removeItem as jest.Mock).mockImplementation((key: string) => entries.delete(key));
     credentials = { userId: 1, rememberMe: false };
     tenant = 'default';
     TestBed.configureTestingModule({
@@ -197,9 +197,9 @@ describe('InvestmentReferenceStore', () => {
     store = TestBed.inject(InvestmentReferenceStore);
   });
   afterEach(() => {
-    (localStorage.getItem as jest.Mock).mockReset();
-    (localStorage.setItem as jest.Mock).mockReset();
-    (localStorage.removeItem as jest.Mock).mockReset();
+    (sessionStorage.getItem as jest.Mock).mockReset();
+    (sessionStorage.setItem as jest.Mock).mockReset();
+    (sessionStorage.removeItem as jest.Mock).mockReset();
   });
 
   it('partitions references by tenant, user and customer', () => {
@@ -257,7 +257,7 @@ describe('InvestmentReferenceStore', () => {
   });
 
   it('survives storage that refuses writes', () => {
-    (localStorage.setItem as jest.Mock).mockImplementation(() => {
+    (sessionStorage.setItem as jest.Mock).mockImplementation(() => {
       throw new Error('QuotaExceededError');
     });
     expect(() => store.remember(7, servicingId)).not.toThrow();
@@ -274,9 +274,9 @@ describe('InvestmentRequestKeyStore', () => {
 
   beforeEach(() => {
     entries = new Map();
-    (localStorage.getItem as jest.Mock).mockImplementation((key: string) => entries.get(key) ?? null);
-    (localStorage.setItem as jest.Mock).mockImplementation((key: string, value: string) => entries.set(key, value));
-    (localStorage.removeItem as jest.Mock).mockImplementation((key: string) => entries.delete(key));
+    (sessionStorage.getItem as jest.Mock).mockImplementation((key: string) => entries.get(key) ?? null);
+    (sessionStorage.setItem as jest.Mock).mockImplementation((key: string, value: string) => entries.set(key, value));
+    (sessionStorage.removeItem as jest.Mock).mockImplementation((key: string) => entries.delete(key));
     credentials = { userId: 1, rememberMe: false };
     tenant = 'default';
     TestBed.configureTestingModule({
@@ -295,9 +295,9 @@ describe('InvestmentRequestKeyStore', () => {
     store = TestBed.inject(InvestmentRequestKeyStore);
   });
   afterEach(() => {
-    (localStorage.getItem as jest.Mock).mockReset();
-    (localStorage.setItem as jest.Mock).mockReset();
-    (localStorage.removeItem as jest.Mock).mockReset();
+    (sessionStorage.getItem as jest.Mock).mockReset();
+    (sessionStorage.setItem as jest.Mock).mockReset();
+    (sessionStorage.removeItem as jest.Mock).mockReset();
   });
 
   it('keeps one unresolved key per tenant, user, application and action until cleared', () => {
@@ -324,7 +324,7 @@ describe('InvestmentRequestKeyStore', () => {
   });
 
   it('keeps the key in memory when storage refuses writes', () => {
-    (localStorage.setItem as jest.Mock).mockImplementation(() => {
+    (sessionStorage.setItem as jest.Mock).mockImplementation(() => {
       throw new Error('QuotaExceededError');
     });
     const reconcile = store.slot(servicingId, 'MATURITY_RECONCILE');

@@ -16,6 +16,7 @@ import { CentersService } from 'app/centers/centers.service';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Close Center Component
@@ -36,6 +37,7 @@ export class CloseCenterComponent implements OnInit {
   private dateUtils = inject(Dates);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -100,7 +102,8 @@ export class CloseCenterComponent implements OnInit {
       dateFormat,
       locale
     };
-    this.centersService.executeCenterActionCommand(this.centerId, 'close', data).subscribe(() => {
+    this.centersService.executeCenterActionCommand(this.centerId, 'close', data).subscribe((response: any) => {
+      this.pendingApproval.handle(response);
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }

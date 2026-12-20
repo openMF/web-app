@@ -521,8 +521,8 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
         .submitLoanActionButton(this.loanId, payload, this.command)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
-          next: () => {
-            this.gotoLoanView('transactions');
+          next: (response) => {
+            this.gotoLoanView('transactions', response);
           },
           error: () => {
             this.isSubmitting = false;
@@ -534,8 +534,8 @@ export class MakeRepaymentComponent extends LoanAccountActionsBaseComponent impl
         .applyWorkingCapitalLoanActionCommand(this.loanId, payload, this.command)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
-          next: () => {
-            this.gotoLoanView('transactions');
+          next: (response) => {
+            this.gotoLoanView('transactions', response);
           },
           error: () => {
             this.isSubmitting = false;

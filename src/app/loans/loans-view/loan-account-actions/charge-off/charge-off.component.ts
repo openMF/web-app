@@ -106,7 +106,7 @@ export class ChargeOffComponent extends LoanAccountActionsBaseComponent implemen
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response: any) => {
-          this.gotoLoanDefaultView();
+          this.gotoLoanDefaultView(response);
         },
         error: () => {
           // ErrorHandlerInterceptor already alerts the user about the failed request. Reset the

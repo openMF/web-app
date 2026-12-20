@@ -48,13 +48,13 @@ export class UndoApprovalComponent extends LoanAccountActionsBaseComponent imple
       this.loanService
         .loanActionButtons(this.loanId, loanCommand, { note: this.note.value })
         .subscribe((response: any) => {
-          this.gotoLoanDefaultView();
+          this.gotoLoanDefaultView(response);
         });
     } else if (this.isWorkingCapital) {
       this.loanService
         .applyWorkingCapitalLoanAccountCommand(this.loanId, loanCommand, { note: this.note.value })
         .subscribe((response: any) => {
-          this.gotoLoanDefaultView();
+          this.gotoLoanDefaultView(response);
         });
     }
   }

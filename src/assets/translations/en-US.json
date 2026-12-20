@@ -772,7 +772,14 @@
       "title": "Time in current stage",
       "unavailable": "Stage aging is not available from this server.",
       "unknownDays": "Unknown",
-      "unknownNote": "Stage-entry evidence is missing or invalid, so the time in stage cannot be determined."
+      "unknownNote": "Stage-entry evidence is missing or invalid, so the time in stage cannot be determined.",
+      "inactivity": "Days without action",
+      "lastAction": "Last recorded action",
+      "traffic": {
+        "YELLOW": "1–5 days",
+        "ORANGE": "6–10 days",
+        "RED": "More than 10 days"
+      }
     },
     "dashboard": {
       "description": "Active credit applications in your office hierarchy, by current origination stage.",
@@ -800,7 +807,8 @@
         "allProducts": "All products",
         "office": "Branch",
         "product": "Loan product",
-        "reset": "Reset filters"
+        "reset": "Reset filters",
+        "allProfiles": "All customer profiles"
       },
       "kpis": {
         "activeProspects": "Active prospects",
@@ -810,7 +818,9 @@
         "prospectNote": "Prospect counts are distinct clients; one client can have several applications.",
         "scoring": "In parametric scoring",
         "stalled": "Stalled for more than {{days}} days",
-        "unknownAging": "{{count}} applications with unknown aging are not counted as on time."
+        "unknownAging": "{{count}} applications with unknown aging are not counted as on time.",
+        "scoreDistribution": "Score distribution",
+        "slaCompliance": "SLA compliance"
       },
       "loading": "Loading origination dashboard...",
       "scoringBreakdown": {
@@ -822,7 +832,7 @@
         "customer": "Customer",
         "days": "Days in stage",
         "description": "Applications in their current stage for more than {{days}} calendar days, longest first.",
-        "empty": "No applications are stalled for these filters.",
+        "empty": "No applications are past the red cutoff of {{days}} calendar days for these filters.",
         "noProspect": "No prospect record",
         "offsetLimit": "Only the first {{max}} stalled applications can be paged. Narrow the filters to see the rest.",
         "openApplication": "Open origination status for application {{id}}",
@@ -853,7 +863,11 @@
         "RPC": "RPC – Public Commercial Registry",
         "RUG": "RUG – Movable Collateral Registry",
         "SAT": "SAT – Tax Authority",
-        "SYNTAGE": "Syntage Score"
+        "SYNTAGE": "Syntage Score",
+        "IDENTITY": "Identity",
+        "BANK_STATEMENTS": "Bank statements",
+        "LEGAL_DOCUMENTATION": "Legal documentation",
+        "PAYMENT_CAPACITY": "Payment capacity"
       },
       "description": "SAT, Credit Bureau and Syntage Score are mandatory. RUG and RPC are informational and do not block progression.",
       "missing": "Mandatory evidence is missing.",
@@ -865,11 +879,31 @@
         "IN_PROGRESS": "In progress",
         "PENDING": "Pending",
         "REJECTED": "Rejected",
-        "UNAVAILABLE": "No evidence"
+        "UNAVAILABLE": "No evidence",
+        "NOT_APPLICABLE": "Not applicable",
+        "INVALID_EVIDENCE": "Invalid evidence",
+        "POLICY_UNRESOLVED": "Awaiting policy resolution"
       },
       "title": "Parametric score",
       "unavailable": "Score component evidence is not available from this server.",
-      "unknownComponent": "Unrecognized component"
+      "unknownComponent": "Unrecognized component",
+      "mandatoryFilters": "Mandatory filters",
+      "weightedComponents": "Weighted components",
+      "optionalComponents": "Optional components",
+      "resultUnavailable": "Overall score and outcome unavailable.",
+      "unavailablePoints": "— / {{max}}",
+      "outcomes": {
+        "PRE_APPROVED": "Pre-approved",
+        "HUMAN_REVIEW": "Under review"
+      },
+      "finalScore": "Final score",
+      "accumulatedPoints": "Accumulated points",
+      "projectedOutcome": "Projected outcome · {{outcome}}",
+      "notFinalized": "Pending final score",
+      "filtersPending": "Mandatory filters pending",
+      "statementMonths": "{{received}} months received · {{required}} required",
+      "paused": "Application paused",
+      "capacityPause": "Commitments are at least 30% of income."
     },
     "staff": {
       "none": "No loan officer is assigned.",
@@ -883,54 +917,118 @@
       "entered": "{{stage}} entered",
       "note": "Built only from timestamps on this board. It is not a complete activity history.",
       "title": "Recorded stage timestamps",
-      "updated": "{{stage}} updated"
+      "updated": "{{stage}} updated",
+      "humanDecision": "Human decision",
+      "bureauAuthorization": "Credit Bureau authorization",
+      "amlDecision": "AML/CFT decision",
+      "onboardingApproval": "Onboarding approval",
+      "committeeDecision": "Committee decision",
+      "auditTitle": "Origination audit timeline"
     },
     "tracker": {
       "label": "Origination workflow",
       "viewing": "Selected stage"
     },
     "unavailable": "Not available",
-    "unknownStage": "Unrecognized stage"
+    "unknownStage": "Unrecognized stage",
+    "readOnly": "Read-only",
+    "customerProfile": "Customer profile",
+    "crmSync": "CRM synchronization",
+    "profiles": {
+      "SOLE_PROPRIETORSHIP": "Sole proprietor"
+    },
+    "sync": {
+      "available": "Synchronized",
+      "missing": "No CRM match",
+      "stale": "CRM data is stale"
+    }
   },
   "acquisition": {
     "title": "Acquisition Status",
+    "description": "Track the acquisition journey of this account, from commercial registration to its first withdrawal.",
     "loading": "Loading acquisition status...",
     "empty": "No acquisition status data is available for this account.",
     "retry": "Retry",
     "currentStage": "Current stage",
     "notAvailable": "Not available",
+    "journey": "Acquisition journey",
+    "step": "Step {{step}} of {{total}}",
+    "viewTransaction": "View transaction {{id}}",
     "errors": {
       "forbidden": "You do not have permission to view this acquisition status.",
       "notFound": "Acquisition status was not found for this account.",
       "generic": "Unable to load acquisition status. Please try again."
     },
     "stages": {
-      "ONBOARDING": "Commercial Registration / Onboarding",
+      "ONBOARDING": "Commercial registration / Onboarding",
       "COMPLIANCE": "File / Compliance",
-      "APPROVAL": "Approval / Committee or Internal Control Validation",
-      "ACTIVATION": "Activation / Commercial-Operations",
-      "DEPOSIT": "Deposit / ATM",
-      "WITHDRAWAL": "Withdrawal / ATM"
+      "APPROVAL": "Approval / Internal control",
+      "ACTIVATION": "Account activation",
+      "DEPOSIT": "Deposit",
+      "WITHDRAWAL": "Withdrawal"
     },
     "statuses": {
-      "COMPLETED": "COMPLETED",
-      "CURRENT": "CURRENT",
-      "PENDING": "PENDING",
-      "BLOCKED": "BLOCKED",
-      "CANCELLED": "CANCELLED",
-      "CLOSED": "CLOSED",
-      "FAILED": "FAILED",
-      "REJECTED": "REJECTED",
-      "WITHDRAWN": "WITHDRAWN",
-      "UNKNOWN": "STATUS UNAVAILABLE"
+      "COMPLETED": "Completed",
+      "CURRENT": "In progress",
+      "PENDING": "Pending",
+      "BLOCKED": "Blocked",
+      "CANCELLED": "Cancelled",
+      "CLOSED": "Closed",
+      "FAILED": "Failed",
+      "REJECTED": "Rejected",
+      "WITHDRAWN": "Withdrawn",
+      "UNKNOWN": "Status unavailable"
     },
     "fields": {
       "completedOn": "Completed on",
       "sourceStatus": "Source status",
-      "actor": "Actor",
+      "actor": "Responsible user",
       "amount": "Amount",
       "accountStatus": "Account status",
-      "reason": "Reason"
+      "reason": "Reason",
+      "approvedOn": "Approved on",
+      "activatedOn": "Activated on",
+      "transactionDate": "Transaction date",
+      "area": "Responsible area",
+      "transaction": "Transaction",
+      "requirement": "Pending requirement"
+    },
+    "summary": {
+      "title": "Acquisition summary",
+      "status": "Status",
+      "progress": "Progress",
+      "completedCount": "{{completed}} of {{total}} stages completed",
+      "allCompleted": "All stages completed",
+      "blocked": "The acquisition is blocked at {{stage}}."
+    },
+    "messages": {
+      "noReason": "No reason recorded."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Commercial / Operations",
+      "COMPLIANCE": "Compliance",
+      "INTERNAL_CONTROL": "Committee / Internal control",
+      "ATM": "ATM"
+    },
+    "requirements": {
+      "ONBOARDING": "Complete the commercial registration of the customer.",
+      "COMPLIANCE": "Compliance must validate the customer file.",
+      "APPROVAL": "The committee or internal control must confirm that the file is complete.",
+      "ACTIVATION": "Commercial or Operations must activate the account.",
+      "DEPOSIT": "Post the first deposit to the account.",
+      "WITHDRAWAL": "Post the first withdrawal from the account."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Submitted and pending approval",
+      "APPROVED": "Approved",
+      "ACTIVE": "Active",
+      "TRANSFER_IN_PROGRESS": "Transfer in progress",
+      "TRANSFER_ON_HOLD": "Transfer on hold",
+      "WITHDRAWN_BY_APPLICANT": "Withdrawn by applicant",
+      "REJECTED": "Rejected",
+      "CLOSED": "Closed",
+      "PRE_MATURE_CLOSURE": "Premature closure",
+      "MATURED": "Matured"
     }
   },
   "APP_NAME": "Mifos® X WebApp",
@@ -1934,6 +2032,7 @@
     "buttons": {
       "Add sub-account": "Add sub-account",
       "Add sub-office": "Add sub-office",
+      "Add employee": "Add employee",
       "Expand": "Expand",
       "Collapse": "Collapse",
       "Accept Transfer": "Accept Transfer",
@@ -3343,6 +3442,9 @@
       "Parent account": "Parent account",
       "Sub-accounts": "Sub-accounts",
       "Search by office name or external ID": "Search by office name or external ID",
+      "Search by name, office or mobile number": "Search by name, office or mobile number",
+      "Inactive": "Inactive",
+      "Employee": "Employee",
       "Sub-offices": "Sub-offices",
       "Tree": "Tree",
       "List": "List",
@@ -5739,6 +5841,9 @@
       "Manage offices description": "Offices and branches of your organization, and how they report to each other.",
       "Showing offices of total": "Showing {{shown}} of {{total}} offices",
       "No offices match the search": "No offices match the search.",
+      "Manage employees description": "Employees of your organization, grouped by the office they work in.",
+      "Showing employees of total": "Showing {{shown}} of {{total}} employees",
+      "No employees match the search": "No employees match the search.",
       "Selected offices of total": "{{selected}} of {{total}} offices selected",
       "Selecting an office also selects its sub-offices": "Selecting an office also selects its sub-offices.",
       "Select at least one office": "Select at least one office.",
@@ -12676,7 +12781,7 @@
     "details": "Task details",
     "requestedMissing": "The linked task is not on the financial panel, or you cannot read it.",
     "requestedFailed": "The linked task could not be loaded. Refresh to retry.",
-    "activationNotListed": "Client activation is not a financial panel task. Follow it on the Onboarding board.",
+    "activationNotListed": "Client activation is handled in the client file.",
     "openClient": "Open client",
     "openTask": "Open dashboard task",
     "selected": {
@@ -12766,6 +12871,7 @@
     }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Pending clients and savings accounts",
     "description": "Review recorded client enrollment evidence across six stages.",
     "cases": "Client enrollment cases",
     "pldAlerts": "PLD alerts to review",

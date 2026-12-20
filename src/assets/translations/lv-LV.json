@@ -772,7 +772,14 @@
       "title": "Laiks pašreizējā posmā",
       "unavailable": "Posma ilgums šajā serverī nav pieejams.",
       "unknownDays": "Nav zināms",
-      "unknownNote": "Posma sākuma pierādījums trūkst vai ir nederīgs, tāpēc laiku posmā nevar noteikt."
+      "unknownNote": "Posma sākuma pierādījums trūkst vai ir nederīgs, tāpēc laiku posmā nevar noteikt.",
+      "inactivity": "Dienas bez darbības",
+      "lastAction": "Pēdējā reģistrētā darbība",
+      "traffic": {
+        "YELLOW": "1–5 dienas",
+        "ORANGE": "6–10 dienas",
+        "RED": "Vairāk nekā 10 dienas"
+      }
     },
     "dashboard": {
       "description": "Aktīvie kredīta pieteikumi jūsu filiāļu hierarhijā pa pašreizējiem piešķiršanas posmiem.",
@@ -800,7 +807,8 @@
         "allProducts": "Visi produkti",
         "office": "Filiāle",
         "product": "Aizdevuma produkts",
-        "reset": "Atiestatīt filtrus"
+        "reset": "Atiestatīt filtrus",
+        "allProfiles": "Visi klientu profili"
       },
       "kpis": {
         "activeProspects": "Aktīvie potenciālie klienti",
@@ -810,7 +818,9 @@
         "prospectNote": "Potenciālie klienti ir unikāli klienti; vienam klientam var būt vairāki pieteikumi.",
         "scoring": "Parametriskajā vērtēšanā",
         "stalled": "Iestrēguši ilgāk par {{days}} dienām",
-        "unknownAging": "{{count}} pieteikumi ar nezināmu ilgumu netiek uzskatīti par laikā esošiem."
+        "unknownAging": "{{count}} pieteikumi ar nezināmu ilgumu netiek uzskatīti par laikā esošiem.",
+        "scoreDistribution": "Vērtējumu sadalījums",
+        "slaCompliance": "SLA ievērošana"
       },
       "loading": "Ielādē kredītu piešķiršanas paneli...",
       "scoringBreakdown": {
@@ -822,7 +832,7 @@
         "customer": "Klients",
         "days": "Dienas posmā",
         "description": "Pieteikumi, kas pašreizējā posmā ir ilgāk par {{days}} kalendārajām dienām, sākot ar ilgākajiem.",
-        "empty": "Šiem filtriem nav iestrēgušu pieteikumu.",
+        "empty": "Šiem filtriem neviens pieteikums nepārsniedz sarkano {{days}} kalendāro dienu robežu.",
         "noProspect": "Nav potenciālā klienta ieraksta",
         "offsetLimit": "Lapot var tikai pirmos {{max}} iestrēgušos pieteikumus. Sašauriniet filtrus, lai redzētu pārējos.",
         "openApplication": "Atvērt pieteikuma {{id}} piešķiršanas statusu",
@@ -853,7 +863,11 @@
         "RPC": "RPC – Publiskais komercreģistrs",
         "RUG": "RUG – Kustamās mantas ķīlu reģistrs",
         "SAT": "SAT – Nodokļu administrācija",
-        "SYNTAGE": "Syntage vērtējums"
+        "SYNTAGE": "Syntage vērtējums",
+        "IDENTITY": "Identitāte",
+        "BANK_STATEMENTS": "Bankas kontu izraksti",
+        "LEGAL_DOCUMENTATION": "Juridiskie dokumenti",
+        "PAYMENT_CAPACITY": "Maksātspēja"
       },
       "description": "SAT, Kredītbirojs un Syntage vērtējums ir obligāti. RUG un RPC ir informatīvi un virzību nebloķē.",
       "missing": "Trūkst obligātā pierādījuma.",
@@ -865,11 +879,31 @@
         "IN_PROGRESS": "Procesā",
         "PENDING": "Gaida",
         "REJECTED": "Noraidīts",
-        "UNAVAILABLE": "Nav pierādījumu"
+        "UNAVAILABLE": "Nav pierādījumu",
+        "NOT_APPLICABLE": "Nav piemērojams",
+        "INVALID_EVIDENCE": "Nederīgs pierādījums",
+        "POLICY_UNRESOLVED": "Tiek gaidīts noteikumu precizējums"
       },
       "title": "Parametriskais vērtējums",
       "unavailable": "Vērtēšanas komponentu pierādījumi šajā serverī nav pieejami.",
-      "unknownComponent": "Neatpazīts komponents"
+      "unknownComponent": "Neatpazīts komponents",
+      "mandatoryFilters": "Obligātās pārbaudes",
+      "weightedComponents": "Svērti komponenti",
+      "optionalComponents": "Papildu komponenti",
+      "resultUnavailable": "Kopējais vērtējums un rezultāts nav pieejams.",
+      "unavailablePoints": "— / {{max}}",
+      "outcomes": {
+        "PRE_APPROVED": "Iepriekš apstiprināts",
+        "HUMAN_REVIEW": "Tiek izskatīts"
+      },
+      "finalScore": "Galīgais vērtējums",
+      "accumulatedPoints": "Uzkrātie punkti",
+      "projectedOutcome": "Prognozētais rezultāts · {{outcome}}",
+      "notFinalized": "Tiek gaidīts galīgais vērtējums",
+      "filtersPending": "Obligātās pārbaudes vēl nav pabeigtas",
+      "statementMonths": "Saņemti {{received}} mēneši · nepieciešami {{required}}",
+      "paused": "Pieteikums apturēts",
+      "capacityPause": "Saistības veido vismaz 30 % no ienākumiem."
     },
     "staff": {
       "none": "Aizdevumu speciālists nav piešķirts.",
@@ -883,54 +917,118 @@
       "entered": "Sākts {{stage}}",
       "note": "Izveidots tikai no šī paneļa laika zīmogiem. Tā nav pilna darbību vēsture.",
       "title": "Reģistrētie posmu laika zīmogi",
-      "updated": "{{stage}} atjaunināts"
+      "updated": "{{stage}} atjaunināts",
+      "humanDecision": "Cilvēka lēmums",
+      "bureauAuthorization": "Atļauja pieprasīt kredītbiroja datus",
+      "amlDecision": "AML/CFT lēmums",
+      "onboardingApproval": "Reģistrācijas apstiprināšana",
+      "committeeDecision": "Komitejas lēmums",
+      "auditTitle": "Kredīta izsniegšanas audita vēsture"
     },
     "tracker": {
       "label": "Piešķiršanas darbplūsma",
       "viewing": "Atlasītais posms"
     },
     "unavailable": "Nav pieejams",
-    "unknownStage": "Neatpazīts posms"
+    "unknownStage": "Neatpazīts posms",
+    "readOnly": "Tikai lasāms",
+    "customerProfile": "Klienta profils",
+    "crmSync": "CRM sinhronizācija",
+    "profiles": {
+      "SOLE_PROPRIETORSHIP": "Individuālais komersants"
+    },
+    "sync": {
+      "available": "Sinhronizēts",
+      "missing": "Nav atbilstības CRM",
+      "stale": "CRM dati ir novecojuši"
+    }
   },
   "acquisition": {
     "title": "Piesaistes statuss",
+    "description": "Sekojiet šī konta piesaistes gaitai no komerciālās reģistrācijas līdz pirmajai izmaksai.",
     "loading": "Notiek piesaistes statusa ielāde...",
     "empty": "Šim kontam nav pieejami piesaistes statusa dati.",
     "retry": "Mēģināt vēlreiz",
     "currentStage": "Pašreizējais posms",
     "notAvailable": "Nav pieejams",
+    "journey": "Piesaistes gaita",
+    "step": "{{step}}. solis no {{total}}",
+    "viewTransaction": "Skatīt darījumu {{id}}",
     "errors": {
       "forbidden": "Jums nav atļaujas skatīt šo piesaistes statusu.",
       "notFound": "Šim kontam piesaistes statuss netika atrasts.",
       "generic": "Neizdevās ielādēt piesaistes statusu. Mēģiniet vēlreiz."
     },
     "stages": {
-      "ONBOARDING": "Komercreģistrācija / Uzņemšana",
-      "COMPLIANCE": "Dokumenti / Atbilstība",
-      "APPROVAL": "Apstiprināšana / Komitejas vai iekšējās kontroles pārbaude",
-      "ACTIVATION": "Aktivizēšana / Komercdarbība",
-      "DEPOSIT": "Iemaksa / Bankomāts",
-      "WITHDRAWAL": "Izmaksa / Bankomāts"
+      "ONBOARDING": "Komerciālā reģistrācija / Iesaiste",
+      "COMPLIANCE": "Lieta / Atbilstība",
+      "APPROVAL": "Apstiprināšana / Iekšējā kontrole",
+      "ACTIVATION": "Konta aktivizēšana",
+      "DEPOSIT": "Iemaksa",
+      "WITHDRAWAL": "Izmaksa"
     },
     "statuses": {
-      "COMPLETED": "PABEIGTS",
-      "CURRENT": "PAŠREIZĒJS",
-      "PENDING": "GAIDA",
-      "BLOCKED": "BLOĶĒTS",
-      "CANCELLED": "ATCELTS",
-      "CLOSED": "SLĒGTS",
-      "FAILED": "NEIZDEVĀS",
-      "REJECTED": "NORAIDĪTS",
-      "WITHDRAWN": "ATSAUKTS",
-      "UNKNOWN": "STATUSS NAV PIEEJAMS"
+      "COMPLETED": "Pabeigts",
+      "CURRENT": "Notiek",
+      "PENDING": "Gaida",
+      "BLOCKED": "Bloķēts",
+      "CANCELLED": "Atcelts",
+      "CLOSED": "Slēgts",
+      "FAILED": "Neizdevās",
+      "REJECTED": "Noraidīts",
+      "WITHDRAWN": "Atsaukts",
+      "UNKNOWN": "Statuss nav pieejams"
     },
     "fields": {
       "completedOn": "Pabeigts",
       "sourceStatus": "Avota statuss",
-      "actor": "Izpildītājs",
+      "actor": "Atbildīgais lietotājs",
       "amount": "Summa",
       "accountStatus": "Konta statuss",
-      "reason": "Iemesls"
+      "reason": "Iemesls",
+      "approvedOn": "Apstiprināts",
+      "activatedOn": "Aktivizēts",
+      "transactionDate": "Darījuma datums",
+      "area": "Atbildīgā nodaļa",
+      "transaction": "Darījums",
+      "requirement": "Neizpildīta prasība"
+    },
+    "summary": {
+      "title": "Piesaistes kopsavilkums",
+      "status": "Statuss",
+      "progress": "Progress",
+      "completedCount": "Pabeigti {{completed}} no {{total}} posmiem",
+      "allCompleted": "Visi posmi pabeigti",
+      "blocked": "Piesaiste ir bloķēta posmā {{stage}}."
+    },
+    "messages": {
+      "noReason": "Iemesls nav reģistrēts."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Komercdarbība / Operācijas",
+      "COMPLIANCE": "Atbilstība",
+      "INTERNAL_CONTROL": "Komiteja / Iekšējā kontrole",
+      "ATM": "Bankomāts"
+    },
+    "requirements": {
+      "ONBOARDING": "Pabeidziet klienta komerciālo reģistrāciju.",
+      "COMPLIANCE": "Atbilstības nodaļai jāpārbauda klienta lieta.",
+      "APPROVAL": "Komitejai vai iekšējai kontrolei jāapstiprina, ka lieta ir pilnīga.",
+      "ACTIVATION": "Komercdarbības vai operāciju nodaļai jāaktivizē konts.",
+      "DEPOSIT": "Reģistrējiet pirmo iemaksu kontā.",
+      "WITHDRAWAL": "Reģistrējiet pirmo izmaksu no konta."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Iesniegts, gaida apstiprinājumu",
+      "APPROVED": "Apstiprināts",
+      "ACTIVE": "Aktīvs",
+      "TRANSFER_IN_PROGRESS": "Notiek pārskaitījums",
+      "TRANSFER_ON_HOLD": "Pārskaitījums apturēts",
+      "WITHDRAWN_BY_APPLICANT": "Atsaucis pieteicējs",
+      "REJECTED": "Noraidīts",
+      "CLOSED": "Slēgts",
+      "PRE_MATURE_CLOSURE": "Slēgts pirms termiņa",
+      "MATURED": "Termiņš beidzies"
     }
   },
   "APP_NAME": "Mifos® X WebApp",
@@ -1932,6 +2030,7 @@
     "buttons": {
       "Add sub-account": "Pievienot apakškontu",
       "Add sub-office": "Pievienot pakārtotu biroju",
+      "Add employee": "Pievienot darbinieku",
       "Expand": "Izvērst",
       "Collapse": "Sakļaut",
       "Clone": "Klonēt",
@@ -3340,6 +3439,9 @@
       "Parent account": "Virskonts",
       "Sub-accounts": "Apakškonti",
       "Search by office name or external ID": "Meklēt pēc biroja nosaukuma vai ārējā ID",
+      "Search by name, office or mobile number": "Meklēt pēc vārda, biroja vai mobilā tālruņa numura",
+      "Inactive": "Neaktīvs",
+      "Employee": "Darbinieks",
       "Sub-offices": "Pakārtotie biroji",
       "Tree": "Koks",
       "List": "Saraksts",
@@ -5738,6 +5840,9 @@
       "Manage offices description": "Jūsu organizācijas biroji un filiāles un to pakļautība.",
       "Showing offices of total": "Rāda {{shown}} no {{total}} birojiem",
       "No offices match the search": "Meklēšanai neatbilst neviens birojs.",
+      "Manage employees description": "Jūsu organizācijas darbinieki, sagrupēti pēc biroja, kurā viņi strādā.",
+      "Showing employees of total": "Rāda {{shown}} no {{total}} darbiniekiem",
+      "No employees match the search": "Meklēšanai neatbilst neviens darbinieks.",
       "Selected offices of total": "Atlasīti {{selected}} no {{total}} birojiem",
       "Selecting an office also selects its sub-offices": "Atlasot biroju, tiek atlasīti arī tā pakārtotie biroji.",
       "Select at least one office": "Atlasiet vismaz vienu biroju.",
@@ -12543,7 +12648,7 @@
     "details": "Uzdevuma informācija",
     "requestedMissing": "Saistītais uzdevums nav finanšu panelī, vai jūs to nevarat skatīt.",
     "requestedFailed": "Neizdevās ielādēt saistīto uzdevumu. Atsvaidziniet, lai mēģinātu vēlreiz.",
-    "activationNotListed": "Klienta aktivizēšana nav finanšu paneļa uzdevums. Sekojiet tai pievienošanas dēlī.",
+    "activationNotListed": "Klienta aktivizēšanu veic klienta lietā.",
     "openClient": "Atvērt klientu",
     "openTask": "Atvērt informācijas paneļa uzdevumu",
     "selected": {
@@ -12633,6 +12738,7 @@
     }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Neapstiprinātie klienti un krājkonti",
     "description": "Pārskatiet sešos klientu reģistrācijas posmos reģistrētos pierādījumus.",
     "cases": "Klientu reģistrācijas lietas",
     "pldAlerts": "Pārskatāmi PLD brīdinājumi",

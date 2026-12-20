@@ -35,7 +35,8 @@ let failSummary: boolean;
 let reportFailure: number | null;
 const evidence = 'test-results/operations/evidence';
 const panel = (page: Page) => page.locator('mifosx-operations-dashboard');
-const tasks: Task[] = [
+let tasks: Task[];
+const taskFixtures: Task[] = [
   {
     taskKey: 'REGISTRATION-1',
     section: 'PROSPECTS',
@@ -338,6 +339,7 @@ function transitions(taskKey: string) {
 }
 
 test.beforeEach(async ({ page, operationsPermissions }) => {
+  tasks = [...taskFixtures];
   writes = [];
   requests = [];
   failSummary = false;
@@ -420,7 +422,7 @@ test.beforeEach(async ({ page, operationsPermissions }) => {
         }
       });
     }
-    // The Commercial and Onboarding boards link into the panel with WEB-1481 keys.
+    // The Commercial Panel still links to the Financial Panel using a WEB-1481 key.
     if (path.endsWith('/v2/credit-applications/origination-dashboard'))
       return route.fulfill({ status: 404, json: { errors: [] } });
     if (path.endsWith('/v2/prospects'))
@@ -480,11 +482,11 @@ const taskReads = () => requests.filter((url) => url.pathname.endsWith('/v2/fina
 async function gotoPanel(page: Page, query = '') {
   await page.goto('/#/dashboard' + query);
   if (!query.includes('operationsTask='))
-    await page.getByRole('tab', { name: 'Financial Panel Dashboard', exact: true }).click();
+    await page.getByRole('tab', { name: 'Onboarding Board', exact: true }).click();
 }
 async function open(page: Page, query = '') {
   await gotoPanel(page, query);
-  await expect(panel(page).getByRole('heading', { name: 'Financial Panel Dashboard', exact: true })).toBeVisible();
+  await expect(panel(page).getByRole('heading', { name: 'Onboarding Board', exact: true })).toBeVisible();
   await expect(panel(page).locator('tbody tr').first()).toBeVisible();
 }
 
@@ -565,6 +567,25 @@ test.describe('Financial panel', () => {
     await expect(panel(page)).toContainText('No pending tasks match these filters.');
     expect(taskReads().at(-1)?.searchParams.get('q')).toBe('SOL-26-0000003');
     expect(taskReads().at(-1)?.searchParams.get('aging')).toBe('RED');
+  });
+
+  test('paginates on the server and keeps the authoritative lifecycle count', async ({ page }) => {
+    const example = taskFixtures.find((task) => task.section === 'PROSPECTS')!;
+    tasks.push(
+      ...Array.from({ length: 9 }, (_, index) => ({
+        ...example,
+        taskKey: `REGISTRATION-${100 + index}`,
+        customerName: `Synthetic prospect ${100 + index}`
+      }))
+    );
+    await open(page);
+    await expect(panel(page).locator('.lifecycle-card .count').first()).toHaveText('13');
+    await expect(panel(page).locator('tbody tr')).toHaveCount(10);
+    await panel(page).getByRole('button', { name: 'Next page' }).click();
+    await expect(panel(page).locator('tbody tr')).toHaveCount(3);
+    expect(taskReads().at(-1)?.searchParams.get('offset')).toBe('10');
+    expect(taskReads().at(-1)?.searchParams.get('limit')).toBe('10');
+    await expect(panel(page).locator('.lifecycle-card .count').first()).toHaveText('13');
   });
 
   test('works from the keyboard', async ({ page }) => {
@@ -684,25 +705,91 @@ test.describe('Financial panel', () => {
     await expect(page.getByRole('tab', { name: 'Dashboard', exact: true })).toHaveAttribute('aria-selected', 'true');
     await expect(page.locator('mifosx-analytics-dashboard')).toBeVisible();
     expect(panelReads()).toHaveLength(0);
-    await page.getByRole('tab', { name: 'Financial Panel Dashboard', exact: true }).click();
+    await page.getByRole('tab', { name: 'Onboarding Board', exact: true }).click();
     await expect(panel(page).locator('tbody tr')).toHaveCount(4);
   });
 
-  test('opens WEB-1481 task links from the Commercial and Onboarding boards', async ({ page }) => {
+  test('opens a Commercial Panel bookmark and restores tabs on browser back and forward', async ({ page }) => {
     await page.goto('/#/dashboard');
-    await page.getByRole('tab', { name: 'Commercial panel', exact: true }).click();
+    const commercial = page.getByRole('tab', { name: 'Commercial panel', exact: true });
+    const onboarding = page.getByRole('tab', { name: 'Onboarding Board', exact: true });
+    await expect(page.getByRole('tab')).toHaveText([
+      'Dashboard',
+      'Onboarding Board',
+      'Commercial panel',
+      'Origination'
+    ]);
+    await commercial.click();
     await page.getByRole('link', { name: 'Open dashboard task' }).click();
-    await expect(page.getByRole('tab', { name: 'Financial Panel Dashboard', exact: true })).toHaveAttribute(
-      'aria-selected',
-      'true'
-    );
+    await expect(onboarding).toHaveAttribute('aria-selected', 'true');
     await expect(panel(page).locator('.detail-card h2')).toHaveText('María Fernanda López');
-    expect(taskReads().some((url) => url.searchParams.get('q') === 'REGISTRATION-1')).toBe(true);
-    await page.getByRole('tab', { name: 'Onboarding Board', exact: true }).click();
-    await page.locator('mifosx-onboarding-board').getByRole('link', { name: 'Open dashboard task' }).first().click();
-    await expect(panel(page).locator('.detail-card h2')).toHaveText('Synthetic Credit');
-    await expect(panel(page).getByRole('heading', { name: 'Pending credits' })).toBeVisible();
+    const lookups = () => taskReads().filter((url) => url.searchParams.get('q') === 'REGISTRATION-1');
+    expect(lookups()).toHaveLength(1);
+    await page.goBack();
+    await expect(commercial).toHaveAttribute('aria-selected', 'true');
+    await expect(panel(page)).toHaveCount(0);
+    await page.goForward();
+    await expect(onboarding).toHaveAttribute('aria-selected', 'true');
+    await expect(panel(page).locator('.detail-card h2')).toHaveText('María Fernanda López');
+    expect(lookups()).toHaveLength(2);
+    await page.reload();
+    await expect(onboarding).toHaveAttribute('aria-selected', 'true');
+    await expect(panel(page).locator('.detail-card h2')).toHaveText('María Fernanda López');
+    expect(lookups()).toHaveLength(3);
+    await commercial.click();
+    await expect(page).not.toHaveURL(/operationsTask=/);
     expect(writes).toEqual([]);
+  });
+
+  for (const key of [
+    'loan:1:approval',
+    'loan:1:disbursement',
+    'LOAN-1'
+  ]) {
+    test(`resolves the credit bookmark ${key} inside Onboarding Board`, async ({ page }) => {
+      await open(page, `?operationsTask=${encodeURIComponent(key)}`);
+      await expect(panel(page).locator('.detail-card h2')).toHaveText('Synthetic Credit');
+      await expect(panel(page).getByRole('heading', { name: 'Pending credits' })).toBeVisible();
+      expect(taskReads().filter((url) => url.searchParams.get('q') === 'LOAN-1')).toHaveLength(1);
+      expect(requests.filter((url) => url.pathname.endsWith('/loans'))).toHaveLength(0);
+    });
+  }
+
+  for (const key of [
+    'REGISTRATION-1',
+    'CRM-SOL-D1'
+  ]) {
+    test(`resolves the Financial Panel key ${key}`, async ({ page }) => {
+      await open(page, `?operationsTask=${key}`);
+      await expect(panel(page).locator('.detail-card h2')).toHaveText(
+        taskFixtures.find((task) => task.taskKey === key)!.customerName
+      );
+      const search = key.startsWith('CRM-') ? key.slice(4) : key;
+      expect(taskReads().filter((url) => url.searchParams.get('q') === search)).toHaveLength(1);
+    });
+  }
+
+  test('offers the existing client route for an activation bookmark without a task lookup', async ({ page }) => {
+    await open(page, '?operationsTask=enrollment:12:ACTIVATION');
+    await expect(panel(page).locator('.detail-card a')).toHaveAttribute('href', /clients\/12\/general/);
+    await expect(panel(page).locator('.detail-card h2')).toHaveCount(0);
+    expect(taskReads().filter((url) => url.searchParams.has('q'))).toHaveLength(0);
+  });
+
+  test('refreshes every minute only while Onboarding Board is selected', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-01-20T12:00:00Z') });
+    await open(page);
+    const summaries = () => panelReads().filter((url) => url.pathname.endsWith('/summary'));
+    expect(summaries()).toHaveLength(1);
+    expect(taskReads()).toHaveLength(1);
+    expect(requests.filter((url) => /\/(loans|savingsaccounts)$/.test(url.pathname))).toHaveLength(0);
+    await page.clock.fastForward(60000);
+    await expect.poll(() => summaries().length).toBe(2);
+    await expect(panel(page).locator('.detail-card h2')).toBeVisible();
+    await page.getByRole('tab', { name: 'Dashboard', exact: true }).click();
+    await expect(panel(page)).toHaveCount(0);
+    await page.clock.fastForward(120000);
+    expect(summaries()).toHaveLength(2);
   });
 
   test('handles a missing linked task without showing another customer', async ({ page }) => {
@@ -771,6 +858,7 @@ test.describe('Permission restrictions', () => {
       ] });
     test('shows the task but not the customer file', async ({ page }) => {
       await open(page);
+      await expect(page.getByRole('tab', { name: 'Origination', exact: true })).toHaveCount(0);
       await expect(panel(page).locator('.detail-card')).toContainText('María Fernanda López');
       await expect(panel(page).getByRole('link', { name: 'Open encrypted customer file' })).toHaveCount(0);
       await expect(panel(page).locator('.detail-card')).toContainText(

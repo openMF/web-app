@@ -772,7 +772,14 @@
       "title": "Tempo na etapa atual",
       "unavailable": "A antiguidade da etapa não está disponível neste servidor.",
       "unknownDays": "Desconhecido",
-      "unknownNote": "A evidência de entrada na etapa está em falta ou é inválida, pelo que não é possível determinar o tempo na etapa."
+      "unknownNote": "A evidência de entrada na etapa está em falta ou é inválida, pelo que não é possível determinar o tempo na etapa.",
+      "inactivity": "Dias sem atividade",
+      "lastAction": "Última ação registada",
+      "traffic": {
+        "YELLOW": "1–5 dias",
+        "ORANGE": "6–10 dias",
+        "RED": "Mais de 10 dias"
+      }
     },
     "dashboard": {
       "description": "Pedidos de crédito ativos na sua hierarquia de balcões, por etapa de originação atual.",
@@ -800,7 +807,8 @@
         "allProducts": "Todos os produtos",
         "office": "Balcão",
         "product": "Produto de empréstimo",
-        "reset": "Repor filtros"
+        "reset": "Repor filtros",
+        "allProfiles": "Todos os perfis de clientes"
       },
       "kpis": {
         "activeProspects": "Prospetos ativos",
@@ -810,7 +818,9 @@
         "prospectNote": "Os prospetos são clientes distintos; um cliente pode ter vários pedidos.",
         "scoring": "Em pontuação paramétrica",
         "stalled": "Parados há mais de {{days}} dias",
-        "unknownAging": "{{count}} pedidos com antiguidade desconhecida não são contados como dentro do prazo."
+        "unknownAging": "{{count}} pedidos com antiguidade desconhecida não são contados como dentro do prazo.",
+        "scoreDistribution": "Distribuição das pontuações",
+        "slaCompliance": "Cumprimento do SLA"
       },
       "loading": "A carregar o painel de originação...",
       "scoringBreakdown": {
@@ -822,7 +832,7 @@
         "customer": "Cliente",
         "days": "Dias na etapa",
         "description": "Pedidos na etapa atual há mais de {{days}} dias de calendário, do mais antigo para o mais recente.",
-        "empty": "Não há pedidos parados para estes filtros.",
+        "empty": "Nenhum pedido ultrapassa o limite vermelho de {{days}} dias de calendário para estes filtros.",
         "noProspect": "Sem registo de prospeto",
         "offsetLimit": "Só é possível paginar os primeiros {{max}} pedidos parados. Restrinja os filtros para ver os restantes.",
         "openApplication": "Abrir o estado de originação do pedido {{id}}",
@@ -853,7 +863,11 @@
         "RPC": "RPC – Registo Público do Comércio",
         "RUG": "RUG – Registo de Garantias Mobiliárias",
         "SAT": "SAT – Autoridade Tributária",
-        "SYNTAGE": "Pontuação Syntage"
+        "SYNTAGE": "Pontuação Syntage",
+        "IDENTITY": "Identidade",
+        "BANK_STATEMENTS": "Extratos bancários",
+        "LEGAL_DOCUMENTATION": "Documentação legal",
+        "PAYMENT_CAPACITY": "Capacidade de pagamento"
       },
       "description": "SAT, Central de crédito e Pontuação Syntage são obrigatórios. RUG e RPC são informativos e não bloqueiam o progresso.",
       "missing": "Falta evidência obrigatória.",
@@ -865,11 +879,31 @@
         "IN_PROGRESS": "Em curso",
         "PENDING": "Pendente",
         "REJECTED": "Rejeitado",
-        "UNAVAILABLE": "Sem evidência"
+        "UNAVAILABLE": "Sem evidência",
+        "NOT_APPLICABLE": "Não aplicável",
+        "INVALID_EVIDENCE": "Comprovativo inválido",
+        "POLICY_UNRESOLVED": "A aguardar clarificação das regras"
       },
       "title": "Pontuação paramétrica",
       "unavailable": "A evidência dos componentes de pontuação não está disponível neste servidor.",
-      "unknownComponent": "Componente não reconhecido"
+      "unknownComponent": "Componente não reconhecido",
+      "mandatoryFilters": "Verificações obrigatórias",
+      "weightedComponents": "Componentes ponderados",
+      "optionalComponents": "Componentes opcionais",
+      "resultUnavailable": "Pontuação total e resultado indisponíveis.",
+      "unavailablePoints": "— / {{max}}",
+      "outcomes": {
+        "PRE_APPROVED": "Pré-aprovada",
+        "HUMAN_REVIEW": "Em análise"
+      },
+      "finalScore": "Pontuação final",
+      "accumulatedPoints": "Pontos acumulados",
+      "projectedOutcome": "Resultado previsto · {{outcome}}",
+      "notFinalized": "Pontuação final pendente",
+      "filtersPending": "Verificações obrigatórias pendentes",
+      "statementMonths": "{{received}} meses recebidos · {{required}} necessários",
+      "paused": "Pedido suspenso",
+      "capacityPause": "As obrigações representam pelo menos 30% dos rendimentos."
     },
     "staff": {
       "none": "Nenhum gestor de crédito atribuído.",
@@ -883,22 +917,43 @@
       "entered": "Entrada em {{stage}}",
       "note": "Construído apenas a partir dos carimbos temporais deste quadro. Não é um histórico de atividade completo.",
       "title": "Carimbos temporais registados",
-      "updated": "{{stage}} atualizada"
+      "updated": "{{stage}} atualizada",
+      "humanDecision": "Decisão humana",
+      "bureauAuthorization": "Autorização de consulta ao serviço de crédito",
+      "amlDecision": "Decisão BC/FT",
+      "onboardingApproval": "Aprovação do registo",
+      "committeeDecision": "Decisão do comité",
+      "auditTitle": "Histórico de auditoria da concessão"
     },
     "tracker": {
       "label": "Fluxo de originação",
       "viewing": "Etapa selecionada"
     },
     "unavailable": "Não disponível",
-    "unknownStage": "Etapa não reconhecida"
+    "unknownStage": "Etapa não reconhecida",
+    "readOnly": "Só de leitura",
+    "customerProfile": "Perfil do cliente",
+    "crmSync": "Sincronização com o CRM",
+    "profiles": {
+      "SOLE_PROPRIETORSHIP": "Empresário em nome individual"
+    },
+    "sync": {
+      "available": "Sincronizado",
+      "missing": "Sem correspondência no CRM",
+      "stale": "Dados do CRM desatualizados"
+    }
   },
   "acquisition": {
     "title": "Estado de aquisição",
+    "description": "Acompanhe o percurso de aquisição desta conta, desde o registo comercial até ao primeiro levantamento.",
     "loading": "A carregar o estado de aquisição...",
     "empty": "Não existem dados de estado de aquisição para esta conta.",
     "retry": "Tentar novamente",
     "currentStage": "Etapa atual",
     "notAvailable": "Não disponível",
+    "journey": "Percurso de aquisição",
+    "step": "Passo {{step}} de {{total}}",
+    "viewTransaction": "Ver a transação {{id}}",
     "errors": {
       "forbidden": "Não tem permissão para ver este estado de aquisição.",
       "notFound": "Não foi encontrado o estado de aquisição desta conta.",
@@ -907,30 +962,73 @@
     "stages": {
       "ONBOARDING": "Registo comercial / Integração",
       "COMPLIANCE": "Processo / Conformidade",
-      "APPROVAL": "Aprovação / Validação do comité ou controlo interno",
-      "ACTIVATION": "Ativação / Operações comerciais",
-      "DEPOSIT": "Depósito / Caixa automática",
-      "WITHDRAWAL": "Levantamento / Caixa automática"
+      "APPROVAL": "Aprovação / Controlo interno",
+      "ACTIVATION": "Ativação da conta",
+      "DEPOSIT": "Depósito",
+      "WITHDRAWAL": "Levantamento"
     },
     "statuses": {
-      "COMPLETED": "CONCLUÍDO",
-      "CURRENT": "ATUAL",
-      "PENDING": "PENDENTE",
-      "BLOCKED": "BLOQUEADO",
-      "CANCELLED": "CANCELADO",
-      "CLOSED": "ENCERRADO",
-      "FAILED": "FALHOU",
-      "REJECTED": "REJEITADO",
-      "WITHDRAWN": "RETIRADO",
-      "UNKNOWN": "ESTADO INDISPONÍVEL"
+      "COMPLETED": "Concluído",
+      "CURRENT": "Em curso",
+      "PENDING": "Pendente",
+      "BLOCKED": "Bloqueado",
+      "CANCELLED": "Cancelado",
+      "CLOSED": "Fechado",
+      "FAILED": "Falhou",
+      "REJECTED": "Rejeitado",
+      "WITHDRAWN": "Retirado",
+      "UNKNOWN": "Estado indisponível"
     },
     "fields": {
       "completedOn": "Concluído em",
       "sourceStatus": "Estado de origem",
-      "actor": "Interveniente",
+      "actor": "Utilizador responsável",
       "amount": "Montante",
       "accountStatus": "Estado da conta",
-      "reason": "Motivo"
+      "reason": "Motivo",
+      "approvedOn": "Aprovado em",
+      "activatedOn": "Ativado em",
+      "transactionDate": "Data da transação",
+      "area": "Área responsável",
+      "transaction": "Transação",
+      "requirement": "Requisito pendente"
+    },
+    "summary": {
+      "title": "Resumo da aquisição",
+      "status": "Estado",
+      "progress": "Progresso",
+      "completedCount": "{{completed}} de {{total}} etapas concluídas",
+      "allCompleted": "Todas as etapas concluídas",
+      "blocked": "A aquisição está bloqueada em {{stage}}."
+    },
+    "messages": {
+      "noReason": "Nenhum motivo registado."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Comercial / Operações",
+      "COMPLIANCE": "Conformidade",
+      "INTERNAL_CONTROL": "Comité / Controlo interno",
+      "ATM": "Caixa automático"
+    },
+    "requirements": {
+      "ONBOARDING": "Concluir o registo comercial do cliente.",
+      "COMPLIANCE": "A conformidade tem de validar o processo do cliente.",
+      "APPROVAL": "O comité ou o controlo interno tem de confirmar que o processo está completo.",
+      "ACTIVATION": "A área comercial ou as operações têm de ativar a conta.",
+      "DEPOSIT": "Registar o primeiro depósito na conta.",
+      "WITHDRAWAL": "Registar o primeiro levantamento da conta."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Submetida e a aguardar aprovação",
+      "APPROVED": "Aprovada",
+      "ACTIVE": "Ativa",
+      "TRANSFER_IN_PROGRESS": "Transferência em curso",
+      "TRANSFER_ON_HOLD": "Transferência suspensa",
+      "WITHDRAWN_BY_APPLICANT": "Retirada pelo requerente",
+      "REJECTED": "Rejeitada",
+      "CLOSED": "Fechada",
+      "PRE_MATURE_CLOSURE": "Encerramento antecipado",
+      "MATURED": "Vencida"
     }
   },
   "APP_NAME": "Mifos® X WebApp",
@@ -1932,6 +2030,7 @@
     "buttons": {
       "Add sub-account": "Adicionar subconta",
       "Add sub-office": "Adicionar subescritório",
+      "Add employee": "Adicionar funcionário",
       "Expand": "Expandir",
       "Collapse": "Recolher",
       "Clone": "Clonar",
@@ -3340,6 +3439,9 @@
       "Parent account": "Conta principal",
       "Sub-accounts": "Subcontas",
       "Search by office name or external ID": "Pesquisar por nome do escritório ou ID externo",
+      "Search by name, office or mobile number": "Pesquisar por nome, escritório ou número de telemóvel",
+      "Inactive": "Inativo",
+      "Employee": "Funcionário",
       "Sub-offices": "Subescritórios",
       "Tree": "Árvore",
       "List": "Lista",
@@ -5738,6 +5840,9 @@
       "Manage offices description": "Escritórios e agências da sua organização e a respetiva hierarquia.",
       "Showing offices of total": "A mostrar {{shown}} de {{total}} escritórios",
       "No offices match the search": "Nenhum escritório corresponde à pesquisa.",
+      "Manage employees description": "Funcionários da sua organização, agrupados pelo escritório onde trabalham.",
+      "Showing employees of total": "A mostrar {{shown}} de {{total}} funcionários",
+      "No employees match the search": "Nenhum funcionário corresponde à pesquisa.",
       "Selected offices of total": "{{selected}} de {{total}} escritórios selecionados",
       "Selecting an office also selects its sub-offices": "Ao selecionar um escritório, também são selecionados os seus subescritórios.",
       "Select at least one office": "Selecione pelo menos um escritório.",
@@ -12543,7 +12648,7 @@
     "details": "Detalhes da tarefa",
     "requestedMissing": "A tarefa ligada não está no painel financeiro ou não tem permissão para a consultar.",
     "requestedFailed": "Não foi possível carregar a tarefa ligada. Atualize para tentar de novo.",
-    "activationNotListed": "A ativação do cliente não é uma tarefa do painel financeiro. Acompanhe-a no quadro de integração.",
+    "activationNotListed": "A ativação do cliente é gerida no respetivo processo.",
     "openClient": "Abrir cliente",
     "openTask": "Abrir tarefa do painel",
     "selected": {
@@ -12633,6 +12738,7 @@
     }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Clientes e contas de poupança pendentes",
     "description": "Consulte as evidências registadas de adesão de clientes em seis etapas.",
     "cases": "Processos de adesão de clientes",
     "pldAlerts": "Alertas PLD a rever",

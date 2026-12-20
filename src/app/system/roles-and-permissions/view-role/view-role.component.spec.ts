@@ -276,14 +276,14 @@ describe('ViewRoleComponent', () => {
     component.startEditing();
 
     // Create Client is shown because CREATE_CLIENT is granted; its checker permission is not.
-    component.statusFilter.setValue('granted');
+    component.statusFilter.setValue('selected');
     expect(component.allMatchingSelected).toBe(true);
     component.selectAllMatching();
     expect(component.selected.has('CREATE_CLIENT_CHECKER')).toBe(false);
     expect(component.changedCount).toBe(0);
 
     // Create Client is shown because CREATE_CLIENT_CHECKER is not granted; CREATE_CLIENT is.
-    component.statusFilter.setValue('notGranted');
+    component.statusFilter.setValue('notSelected');
     expect(component.someMatchingSelected).toBe(false);
     component.clearMatching();
     expect(component.selected.has('CREATE_CLIENT')).toBe(true);
@@ -295,7 +295,7 @@ describe('ViewRoleComponent', () => {
     const { component } = setup();
     component.startEditing();
 
-    component.statusFilter.setValue('granted');
+    component.statusFilter.setValue('selected');
     expect(component.rows.filter((r) => r.type === 'permission').map((r) => r.code)).toEqual(['READ_CLIENT']);
 
     component.toggleColumn(component.rows.find((r) => r.code === 'READ_CLIENT').allow);

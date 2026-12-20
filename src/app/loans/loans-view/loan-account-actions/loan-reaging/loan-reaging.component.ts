@@ -170,7 +170,7 @@ export class LoanReagingComponent extends LoanAccountActionsBaseComponent implem
     }
     this.loanService.submitLoanActionButton(this.loanId, data, 'reAge').subscribe({
       next: (response: any) => {
-        this.gotoLoanView('transactions');
+        this.gotoLoanView('transactions', response);
       },
       error: (error) => {
         console.error('Error submitting re-age:', error);
