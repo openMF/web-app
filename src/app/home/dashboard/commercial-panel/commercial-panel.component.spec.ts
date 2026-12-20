@@ -5,7 +5,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { HttpErrorResponse } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
@@ -68,10 +68,13 @@ describe('CommercialPanelComponent', () => {
         {
           provide: LoansService,
           useValue: {
+            // Neither dashboard endpoint is deployed: the panel keeps the WEB-1479 prospect view.
+            getCreditCommercialPortfolio: () => throwError(() => new HttpErrorResponse({ status: 404 })),
             getCreditOriginationDashboard: () =>
               timer(0).pipe(switchMap(() => throwError(() => new HttpErrorResponse({ status: 404 }))))
           }
         },
+        { provide: HttpClient, useValue: { get: () => of([]) } },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } }
       ]
     });

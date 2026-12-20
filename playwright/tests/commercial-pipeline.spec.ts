@@ -91,6 +91,10 @@ test.beforeEach(async ({ page, prospectPermissions }) => {
       writes.push(`${request.method()} ${path}`);
       return route.fulfill({ status: 403, json: { errors: [] } });
     }
+    // Older backends: neither the WEB-1670 portfolio nor the WEB-1669 dashboard is deployed.
+    if (path.endsWith('/v2/credit-applications/commercial-portfolio')) {
+      return route.fulfill({ status: 404, json: { errors: [] } });
+    }
     if (path.endsWith('/v2/credit-applications/origination-dashboard')) {
       return route.fulfill({ status: 404, json: { errors: [] } });
     }
@@ -555,4 +559,462 @@ test.describe('WEB-1669 portfolio data', () => {
     );
     expect(queries).toEqual([]);
   });
+});
+
+/** WEB-1670 BE-01 application, as CreditCommercialPortfolioProjector assembles it (synthetic data). */
+interface PortfolioRow {
+  applicationId: string | null;
+  loanId: number | null;
+  clientId: number | null;
+  customerName: string;
+  officeId: number;
+  staffId: number;
+  stage: string;
+  days: number | null;
+  light: string;
+  pendingReason?: string;
+}
+
+const portfolioStages = stageCodes.slice(0, 8);
+const portfolioEvidence = '../WEB-1693-evidence';
+
+function portfolioRows(): PortfolioRow[] {
+  const rows: PortfolioRow[] = [
+    {
+      applicationId: 'SOL-0001',
+      loanId: 1,
+      clientId: 101,
+      customerName: 'Synthetic Overdue',
+      officeId: 2,
+      staffId: 7,
+      stage: 'COMPLIANCE',
+      days: 14,
+      light: 'RED',
+      pendingReason: 'Proof of address pending'
+    },
+    {
+      applicationId: 'CRM-0002',
+      loanId: null,
+      clientId: null,
+      customerName: 'Synthetic CRM Prospect',
+      officeId: 2,
+      staffId: 8,
+      stage: 'ONBOARDING',
+      days: 8,
+      light: 'ORANGE'
+    },
+    {
+      applicationId: 'SOL-0003',
+      loanId: 3,
+      clientId: 103,
+      customerName: 'Synthetic On Time',
+      officeId: 1,
+      staffId: 7,
+      stage: 'CREDIT_ANALYSIS',
+      days: 2,
+      light: 'YELLOW'
+    },
+    {
+      applicationId: 'CRM-0004',
+      loanId: null,
+      clientId: null,
+      customerName: 'Synthetic Today',
+      officeId: 1,
+      staffId: 8,
+      stage: 'ONBOARDING',
+      days: 0,
+      light: 'NONE'
+    },
+    {
+      applicationId: 'CRM-0005',
+      loanId: null,
+      clientId: null,
+      customerName: 'Synthetic Unknown',
+      officeId: 2,
+      staffId: 8,
+      stage: 'PARAMETRIC_SCORE',
+      days: null,
+      light: 'UNKNOWN'
+    }
+  ];
+  for (let index = 0; index < 9; index++) {
+    rows.push({
+      applicationId: `SOL-${String(index + 10).padStart(4, '0')}`,
+      loanId: index + 10,
+      clientId: index + 110,
+      customerName: `Synthetic Applicant ${index + 10}`,
+      officeId: index % 2 ? 1 : 2,
+      staffId: index % 2 ? 7 : 8,
+      stage: portfolioStages[index % 7],
+      days: index + 1,
+      light: index < 5 ? 'YELLOW' : index < 9 ? 'ORANGE' : 'RED'
+    });
+  }
+  return rows;
+}
+
+function portfolioResponse(rows: PortfolioRow[], url: URL) {
+  const param = (name: string) => url.searchParams.get(name);
+  const q = (param('q') || '').toLowerCase();
+  const matching = rows.filter(
+    (row) =>
+      (!param('officeId') || String(row.officeId) === param('officeId')) &&
+      (!param('executiveId') || String(row.staffId) === param('executiveId')) &&
+      (!param('stage') || row.stage === param('stage')) &&
+      (!param('aging') || row.light === param('aging')) &&
+      (!q || `${row.applicationId} ${row.customerName}`.toLowerCase().includes(q))
+  );
+  const sign = param('sortOrder') === 'ASC' ? 1 : -1;
+  const ordered = [...matching].sort(
+    (left, right) =>
+      Number(left.days === null) - Number(right.days === null) ||
+      (left.days === null || right.days === null ? 0 : sign * (left.days - right.days)) ||
+      String(left.applicationId).localeCompare(String(right.applicationId))
+  );
+  const count = (light: string, list = matching) => list.filter((row) => row.light === light).length;
+  const offset = Number(param('offset')),
+    limit = Number(param('limit'));
+  const within = count('NONE') + count('YELLOW') + count('ORANGE');
+  return {
+    filters: {
+      q: param('q'),
+      officeId: param('officeId') ? Number(param('officeId')) : null,
+      executiveId: param('executiveId') ? Number(param('executiveId')) : null,
+      productId: null,
+      customerProfile: null,
+      stage: param('stage'),
+      aging: param('aging'),
+      orderBy: param('orderBy'),
+      sortOrder: param('sortOrder')
+    },
+    period: { from: '2026-11-01', to: '2026-11-26' },
+    agingUnit: 'CALENDAR_DAYS',
+    inactiveThresholdDays: 10,
+    metrics: {
+      totalApplications: matching.length,
+      inOrigination: matching.length,
+      disbursedInPeriod: 0,
+      aging: {
+        none: count('NONE'),
+        yellow: count('YELLOW'),
+        orange: count('ORANGE'),
+        red: count('RED'),
+        unknown: count('UNKNOWN')
+      },
+      tenDayRule: { compliancePercent: within + count('RED') ? (within * 100) / (within + count('RED')) : null },
+      cycleTime: { averageDays: 21.5 },
+      actionRequired: { percent: matching.length ? 25 : null },
+      scoreDistribution: { preApproved: 1, humanReview: 0, rejected: 0, notScored: Math.max(0, matching.length - 1) },
+      businessHourSlaCompliance: null,
+      businessHourSlaAvailability: 'UNDEFINED'
+    },
+    stages: portfolioStages.map((code) => {
+      const atStage = matching.filter((row) => row.stage === code);
+      return {
+        code,
+        applications: atStage.length,
+        completed: 0,
+        yellow: count('YELLOW', atStage),
+        orange: count('ORANGE', atStage),
+        red: count('RED', atStage),
+        unknownAging: count('UNKNOWN', atStage),
+        conversion: { percent: matching.length ? 50 : null }
+      };
+    }),
+    applications: {
+      totalFilteredRecords: matching.length,
+      pageItems: ordered.slice(offset, offset + limit).map((row) => ({
+        applicationId: row.applicationId,
+        references: {
+          clientId: row.clientId,
+          loanId: row.loanId,
+          loanAccountNo: row.loanId ? `00000${row.loanId}` : null
+        },
+        customerName: row.customerName,
+        productId: 3,
+        productName: 'Synthetic Credit',
+        customerProfile: 'LEGAL_ENTITY',
+        officeId: row.officeId,
+        officeName: row.officeId === 1 ? 'Synthetic Central' : 'Synthetic East',
+        executive: { staffId: row.staffId, name: row.staffId === 7 ? 'Synthetic Executive' : 'Synthetic Officer' },
+        currentStage: row.stage,
+        stageStatus: 'CURRENT',
+        crmStatus: row.loanId ? 'UNDER_VERIFICATION' : 'NEW',
+        progress: {
+          stages: portfolioStages.map((code, index) => ({
+            code,
+            status:
+              index < portfolioStages.indexOf(row.stage) ? 'COMPLETED' : code === row.stage ? 'CURRENT' : 'PENDING'
+          }))
+        },
+        score: { state: 'IN_PROGRESS', finalScore: null, outcome: null },
+        aging: {
+          lastActionOn: row.days === null ? null : '2026-11-12T00:00:00Z',
+          daysSinceLastAction: row.days,
+          trafficLight: row.light
+        },
+        pendingItems: row.pendingReason
+          ? [{ code: 'UNDER_VERIFICATION', status: 'CURRENT', reason: row.pendingReason }]
+          : [],
+        crmSync: { status: 'AVAILABLE' }
+      }))
+    },
+    crmSync: { status: 'AVAILABLE', staleCount: 0 }
+  };
+}
+
+test.describe('WEB-1693 commercial portfolio data', () => {
+  test.use({ prospectPermissions: [
+      'READ_LOAN',
+      'READ_CLIENT',
+      'READ_STAFF'
+    ] });
+  let requests: URL[];
+  let histories: string[];
+  let portfolioStatus: number;
+
+  test.beforeEach(async ({ page }) => {
+    requests = [];
+    histories = [];
+    portfolioStatus = 200;
+    const rows = portfolioRows();
+    await page.route('**/v2/credit-applications/commercial-portfolio?*', (route) => {
+      const url = new URL(route.request().url());
+      requests.push(url);
+      if (portfolioStatus !== 200) return route.fulfill({ status: portfolioStatus, json: { errors: [] } });
+      return route.fulfill({ json: portfolioResponse(rows, url) });
+    });
+    await page.route('**/v2/credit-applications/commercial-portfolio/*/*/history', (route) => {
+      const path = new URL(route.request().url()).pathname;
+      histories.push(path.slice(path.indexOf('/commercial-portfolio/')));
+      const id = decodeURIComponent(path.split('/').at(-2)!);
+      const loanId = /^\d+$/.test(id) && path.includes('/applications/') ? Number(id) : null;
+      const row = rows.find((item) => (loanId ? item.loanId === loanId : item.applicationId === id));
+      return route.fulfill({
+        json: {
+          creditApplicationId: loanId,
+          applicationId: row?.applicationId ?? null,
+          events: [
+            {
+              occurredOn: '2026-11-12T10:00:00Z',
+              type: 'CRM_STAGE_ACTION',
+              stage: row?.stage,
+              actorName: 'Synthetic Executive',
+              reason: 'Requested proof of address'
+            },
+            { occurredOn: '2026-11-02T09:00:00Z', type: 'PROSPECT_REGISTERED', actorName: 'Synthetic Teller' }
+          ],
+          truncated: false,
+          humanDecisions: [],
+          crmSync: { status: 'AVAILABLE' }
+        }
+      });
+    });
+    await page.route('**/fineract-provider/api/v1/staff?*', (route) =>
+      route.fulfill({
+        json: [
+          { id: 8, displayName: 'Synthetic Officer' },
+          { id: 7, displayName: 'Synthetic Executive' }
+        ]
+      })
+    );
+  });
+
+  const portfolio = (page: Page) => page.locator('mifosx-commercial-portfolio');
+  const categories = (page: Page) => portfolio(page).getByRole('group', { name: 'Days without action' });
+  const folios = (page: Page) => portfolio(page).locator('tbody tr td:first-child button');
+
+  test('shows eligible prospects and switches aging categories on the server', async ({ page }) => {
+    await open(page);
+    await expect(folios(page)).toHaveCount(10);
+    expect(requests[0].searchParams.get('orderBy')).toBe('daysSinceLastAction');
+    expect(requests[0].searchParams.get('sortOrder')).toBe('DESC');
+    expect(requests[0].searchParams.has('aging')).toBe(false);
+    expect(queries).toEqual([]);
+    await expect(portfolio(page).locator('.summary-grid.full strong')).toHaveText([
+      '14',
+      '6',
+      '5',
+      '1',
+      '21.5 calendar days',
+      '25%',
+      '92.3%',
+      'Unavailable'
+    ]);
+    await expect(folios(page).first()).toHaveText('SOL-0001');
+    await expect(portfolio(page).locator('tbody')).toContainText('CRM-0002');
+    await expect(categories(page).getByRole('button')).toHaveCount(4);
+    for (const [
+      index,
+      name
+    ] of [
+      'All 14',
+      'On time · 1–5 days 6',
+      'At risk · 6–10 days 5',
+      'Overdue · more than 10 days 1'
+    ].entries()) {
+      await expect(categories(page).getByRole('button').nth(index)).toHaveAccessibleName(name);
+    }
+    await mkdir(portfolioEvidence, { recursive: true });
+    await page.screenshot({ path: `${portfolioEvidence}/after-all-1280.png`, fullPage: true });
+
+    for (const [
+      name,
+      light,
+      expected
+    ] of [
+      [
+        'On time',
+        'YELLOW',
+        6
+      ],
+      [
+        'At risk',
+        'ORANGE',
+        5
+      ],
+      [
+        'Overdue',
+        'RED',
+        1
+      ]
+    ] as const) {
+      await categories(page)
+        .getByRole('button', { name: new RegExp(`^${name}`) })
+        .click();
+      await expect(categories(page).getByRole('button', { name: new RegExp(`^${name}`) })).toHaveAttribute(
+        'aria-pressed',
+        'true'
+      );
+      await expect(folios(page)).toHaveCount(expected);
+      expect(requests.at(-1)!.searchParams.get('aging')).toBe(light);
+      expect(requests.at(-1)!.searchParams.get('offset')).toBe('0');
+    }
+    await expect(portfolio(page).locator('tbody')).toContainText('Proof of address pending');
+    await page.screenshot({ path: `${portfolioEvidence}/after-overdue-1280.png`, fullPage: true });
+    await categories(page).getByRole('button', { name: /^All/ }).click();
+    await expect(folios(page)).toHaveCount(10);
+    expect(requests.at(-1)!.searchParams.has('aging')).toBe(false);
+    expect(writes).toEqual([]);
+  });
+
+  test('combines branch, executive and aging filters with server pagination and sorting', async ({ page }) => {
+    await open(page);
+    await expect(folios(page)).toHaveCount(10);
+    await portfolio(page).getByRole('button', { name: 'Next page' }).click();
+    await expect(folios(page)).toHaveCount(4);
+    expect(requests.at(-1)!.searchParams.get('offset')).toBe('10');
+    await portfolio(page).getByRole('combobox', { name: 'Branch', exact: true }).click();
+    await page.getByRole('option', { name: 'Synthetic East', exact: true }).click();
+    await expect(folios(page)).toHaveCount(8);
+    expect(requests.at(-1)!.searchParams.get('officeId')).toBe('2');
+    expect(requests.at(-1)!.searchParams.get('offset')).toBe('0');
+    await categories(page)
+      .getByRole('button', { name: /^At risk/ })
+      .click();
+    await expect(folios(page)).toHaveText([
+      'SOL-0018',
+      'CRM-0002',
+      'SOL-0016'
+    ]);
+    expect(requests.at(-1)!.searchParams.get('officeId')).toBe('2');
+    expect(requests.at(-1)!.searchParams.get('aging')).toBe('ORANGE');
+    await portfolio(page).getByRole('combobox', { name: 'Executive', exact: true }).click();
+    await page.getByRole('option', { name: 'Synthetic Officer', exact: true }).click();
+    await expect(folios(page)).toHaveCount(3);
+    expect(requests.at(-1)!.searchParams.get('executiveId')).toBe('8');
+    await portfolio(page)
+      .getByRole('button', { name: /Days without action/ })
+      .click();
+    await expect(folios(page)).toHaveText([
+      'SOL-0016',
+      'CRM-0002',
+      'SOL-0018'
+    ]);
+    expect(requests.at(-1)!.searchParams.get('sortOrder')).toBe('ASC');
+    await portfolio(page).getByRole('button', { name: 'Reset filters' }).click();
+    await expect(folios(page)).toHaveCount(10);
+    expect(requests.at(-1)!.searchParams.has('officeId')).toBe(false);
+    expect(requests.at(-1)!.searchParams.has('executiveId')).toBe(false);
+  });
+
+  test('searches the server after typing stops and shows a search-specific empty state', async ({ page }) => {
+    await open(page);
+    await expect(folios(page)).toHaveCount(10);
+    const reads = requests.length;
+    await portfolio(page).getByRole('textbox', { name: 'Search by application ID or customer' }).fill('CRM Prospect');
+    await expect(folios(page)).toHaveText(['CRM-0002']);
+    expect(requests.length).toBe(reads + 1);
+    expect(requests.at(-1)!.searchParams.get('q')).toBe('CRM Prospect');
+    await portfolio(page).getByRole('textbox', { name: 'Search by application ID or customer' }).fill('nobody');
+    await expect(portfolio(page)).toContainText('No applications match this search.');
+    await expect(portfolio(page)).not.toContainText('Unable to load');
+  });
+
+  test('loads history for linked and CRM-only applications without a CRM loan route', async ({ page }) => {
+    await open(page);
+    await expect(folios(page)).toHaveCount(10);
+    expect(histories).toEqual([]);
+    await portfolio(page).locator('tbody').getByRole('button', { name: 'SOL-0001', exact: true }).click();
+    await expect(portfolio(page).locator('.timeline')).toContainText('Requested proof of address');
+    expect(histories[0]).toBe('/commercial-portfolio/applications/1/history');
+    await expect(portfolio(page).getByRole('link', { name: 'Open individual dashboard' })).toHaveAttribute(
+      'href',
+      /clients\/101\/loans-accounts\/1\/origination-status$/
+    );
+    await portfolio(page).locator('tbody').getByRole('button', { name: 'CRM-0002', exact: true }).click();
+    await expect(portfolio(page).locator('.timeline')).toContainText('Prospect registered');
+    expect(histories.at(-1)).toBe('/commercial-portfolio/prospects/CRM-0002/history');
+    await expect(portfolio(page).getByRole('link', { name: 'Open individual dashboard' })).toHaveCount(0);
+    await expect(portfolio(page).locator('.attention-card')).toContainText('SOL-0001');
+    await expect(portfolio(page).locator('.attention-card')).toContainText('1 overdue');
+    await portfolio(page).locator('.detail-grid').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${portfolioEvidence}/after-traceability-1280.png`, fullPage: true });
+    expect(writes).toEqual([]);
+  });
+
+  test('does not fall back to older views when the portfolio refuses access', async ({ page }) => {
+    portfolioStatus = 403;
+    await open(page);
+    await expect(portfolio(page).getByRole('alert')).toHaveText(
+      'You do not have permission to view the origination dashboard.'
+    );
+    expect(queries).toEqual([]);
+  });
+
+  for (const [
+    width,
+    dark
+  ] of [
+    [
+      390,
+      true
+    ],
+    [
+      768,
+      false
+    ],
+    [
+      1920,
+      true
+    ]
+  ] as const) {
+    test(`keeps the portfolio contained at ${width}px in ${dark ? 'dark' : 'light'} theme`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 1200 });
+      await page.addInitScript((dark) => localStorage.setItem('mifosXThemeDarkEnabled', JSON.stringify(dark)), dark);
+      await open(page);
+      await expect(folios(page)).toHaveCount(10);
+      await categories(page)
+        .getByRole('button', { name: /^At risk/ })
+        .focus();
+      await page.keyboard.press('Enter');
+      await expect(folios(page)).toHaveCount(5);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await mkdir(portfolioEvidence, { recursive: true });
+      await page.screenshot({
+        path: `${portfolioEvidence}/after-at-risk-${width}-${dark ? 'dark' : 'light'}.png`,
+        fullPage: true
+      });
+    });
+  }
 });

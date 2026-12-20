@@ -7,7 +7,13 @@
  */
 
 import { CREDIT_ORIGINATION_STAGE_CODES } from 'app/loans/models/credit-origination-board.model';
-import { portfolioAging, readCommercialPortfolio, readPortfolioDetail } from './commercial-portfolio.model';
+import {
+  PortfolioQuery,
+  readCommercialPortfolio,
+  readFullPortfolio,
+  readPortfolioDetail,
+  readPortfolioHistory
+} from './commercial-portfolio.model';
 
 const query = { offset: 0, limit: 10 };
 const row = {
@@ -51,35 +57,12 @@ describe('commercial portfolio source contract', () => {
     expect(result.rows[0].daysInactive).toBeNull();
   });
 
-  it.each([
-    [
-      0,
-      'recent'
-    ],
-    [
-      1,
-      'attention'
-    ],
-    [
-      5,
-      'attention'
-    ],
-    [
-      6,
-      'atRisk'
-    ],
-    [
-      10,
-      'atRisk'
-    ],
-    [
-      11,
-      'overdue'
-    ]
-  ])('maps %i days since a recorded action to %s', (daysInactive, expected) => {
-    const application = readCommercialPortfolio(response, query).rows[0];
-    expect(portfolioAging({ ...application, daysInactive })).toBe(expected);
-    expect(portfolioAging({ ...application, daysInactive, lastActionOn: null })).toBe('unknown');
+  it('keeps every WEB-1669 row overdue or unknown, never a computed category', () => {
+    const result = readCommercialPortfolio(response, query);
+    expect(result.scope).toBe('overdue');
+    expect(result.rows[0].aging).toBe('RED');
+    const unknown = { totalFilteredRecords: 1, pageItems: [{ ...row, daysSinceLastAction: 4 }] };
+    expect(readCommercialPortfolio({ ...response, stalledApplications: unknown }, query).rows[0].aging).toBe('UNKNOWN');
   });
 
   it('excludes recovery from the origination KPI using the complete stage aggregate', () => {
@@ -123,5 +106,242 @@ describe('commercial portfolio source contract', () => {
       readPortfolioDetail({ ...board, parametricScore: { ...board.parametricScore, state: 'IN_PROGRESS' } }, selected)
         .finalScore
     ).toBeNull();
+  });
+});
+
+const STAGES = CREDIT_ORIGINATION_STAGE_CODES.filter((code) => code !== 'RECOVERY');
+const fullQuery: PortfolioQuery = {
+  search: '',
+  officeId: null,
+  productId: null,
+  customerProfile: null,
+  executiveId: null,
+  stage: null,
+  aging: null,
+  agingOrder: 'DESC',
+  offset: 0,
+  limit: 10
+};
+
+function fullApplication(
+  days: number | null,
+  trafficLight: string,
+  overrides: Record<string, unknown> = {}
+): Record<string, unknown> {
+  return {
+    applicationId: `SOL-${days}-${trafficLight}`,
+    references: { clientId: 9, loanId: null, loanAccountNo: null },
+    customerName: 'Applicant',
+    currentStage: 'COMPLIANCE',
+    stageStatus: 'CURRENT',
+    progress: { stages: STAGES.map((code) => ({ code, status: code === 'ONBOARDING' ? 'COMPLETED' : 'PENDING' })) },
+    score: { state: 'IN_PROGRESS', finalScore: 90, outcome: 'PRE_APPROVED' },
+    aging: { lastActionOn: '2026-12-01T00:00:00Z', daysSinceLastAction: days, trafficLight },
+    pendingItems: [{ code: 'DOC', status: 'CURRENT', reason: 'Recorded reason' }],
+    crmSync: { status: 'AVAILABLE' },
+    ...overrides
+  };
+}
+
+function fullResponse(items: unknown[], overrides: Record<string, unknown> = {}): Record<string, unknown> {
+  return {
+    filters: { q: null, sortOrder: 'DESC' },
+    inactiveThresholdDays: 10,
+    period: { from: [
+        2026,
+        12,
+        1
+      ], to: '2026-12-20' },
+    metrics: {
+      totalApplications: items.length,
+      inOrigination: items.length,
+      disbursedInPeriod: 0,
+      aging: { none: 0, yellow: 0, orange: 0, red: 0, unknown: items.length },
+      tenDayRule: { compliancePercent: null },
+      cycleTime: { averageDays: null },
+      actionRequired: { percent: 0 },
+      scoreDistribution: { preApproved: 0, humanReview: 0, rejected: 0, notScored: items.length },
+      businessHourSlaCompliance: null
+    },
+    stages: STAGES.map((code) => ({ code, applications: 0, completed: 0, yellow: 0, orange: 0, red: 0 })),
+    applications: { totalFilteredRecords: items.length, pageItems: items },
+    crmSync: { status: 'AVAILABLE', staleCount: 0 },
+    ...overrides
+  };
+}
+
+describe('WEB-1670 commercial portfolio contract', () => {
+  it.each([
+    [
+      0,
+      'NONE'
+    ],
+    [
+      1,
+      'YELLOW'
+    ],
+    [
+      5,
+      'YELLOW'
+    ],
+    [
+      6,
+      'ORANGE'
+    ],
+    [
+      10,
+      'ORANGE'
+    ],
+    [
+      11,
+      'RED'
+    ],
+    [
+      null,
+      'UNKNOWN'
+    ],
+    [
+      3,
+      'NOT_APPLICABLE'
+    ]
+  ])('keeps %s days with the backend traffic light %s', (days, light) => {
+    const result = readFullPortfolio(fullResponse([fullApplication(days, light)]), fullQuery);
+    expect(result.rows[0]).toMatchObject({ aging: light, daysInactive: days });
+  });
+
+  it('uses the backend light even where the day count would suggest another category', () => {
+    const result = readFullPortfolio(fullResponse([fullApplication(2, 'RED')]), fullQuery);
+    expect(result.rows[0].aging).toBe('RED');
+  });
+
+  it('keeps a CRM-only application, a finalized score only, and recorded pending items', () => {
+    const result = readFullPortfolio(fullResponse([fullApplication(4, 'YELLOW')]), fullQuery);
+    expect(result).toMatchObject({ scope: 'portfolio', period: { from: '2026-12-01', to: '2026-12-20' } });
+    expect(result.rows[0]).toMatchObject({
+      key: 'crm:SOL-4-YELLOW',
+      creditApplicationId: null,
+      clientId: 9,
+      finalScore: null,
+      outcome: null,
+      pendingReason: 'Recorded reason',
+      progress: { ONBOARDING: 'COMPLETED', COMPLIANCE: 'PENDING' }
+    });
+  });
+
+  it('keys a linked application by its loan and keeps valid zero and unavailable metrics apart', () => {
+    const linked = fullApplication(2, 'YELLOW', {
+      references: { clientId: 9, loanId: 41, loanAccountNo: '000000041' },
+      score: { state: 'FINALIZED', finalScore: 84, outcome: 'PRE_APPROVED' }
+    });
+    const result = readFullPortfolio(fullResponse([linked]), fullQuery);
+    expect(result.rows[0]).toMatchObject({ key: 'loan:41', creditApplicationId: 41, finalScore: 84 });
+    expect(result).toMatchObject({
+      actionRequiredRate: 0,
+      tenDayCompliance: null,
+      cycleTimeDays: null,
+      slaCompliance: null
+    });
+  });
+
+  it.each([
+    [
+      'other filters',
+      { filters: { q: null, aging: 'RED', sortOrder: 'DESC' } }
+    ],
+    [
+      'another sort order',
+      { filters: { q: null, sortOrder: 'ASC' } }
+    ],
+    [
+      'a page longer than the total',
+      { applications: { totalFilteredRecords: 0, pageItems: [fullApplication(1, 'YELLOW')] } }
+    ],
+    [
+      'aging counts that do not add up',
+      {
+        metrics: {
+          totalApplications: 1,
+          inOrigination: 1,
+          disbursedInPeriod: 0,
+          aging: { none: 0, yellow: 0, orange: 0, red: 0, unknown: 0 }
+        }
+      }
+    ],
+    [
+      'seven stages',
+      { stages: STAGES.slice(1).map((code) => ({ code, applications: 0, completed: 0, yellow: 0, orange: 0, red: 0 })) }
+    ]
+  ])('rejects a response with %s', (_case, overrides) => {
+    expect(readFullPortfolio(fullResponse([fullApplication(1, 'YELLOW')], overrides), fullQuery)).toBeNull();
+  });
+
+  it.each([
+    [
+      'no identity',
+      { applicationId: null }
+    ],
+    [
+      'an unknown traffic light',
+      { aging: { daysSinceLastAction: 1, trafficLight: 'GREEN' } }
+    ],
+    [
+      'a Recovery stage',
+      { currentStage: 'RECOVERY' }
+    ]
+  ])('rejects an application with %s', (_case, overrides) => {
+    expect(readFullPortfolio(fullResponse([fullApplication(1, 'YELLOW', overrides)]), fullQuery)).toBeNull();
+  });
+
+  it('reads history for the selected application only, newest first', () => {
+    const row = readFullPortfolio(fullResponse([fullApplication(1, 'YELLOW')]), fullQuery).rows[0];
+    const value = {
+      applicationId: row.applicationId,
+      events: [
+        { type: 'CRM_STAGE_ENTERED', occurredOn: '2026-11-01T00:00:00Z', stage: 'ONBOARDING', actorName: 'CRM' },
+        { type: 'CRM_STAGE_ACTION', occurredOn: '2026-12-01T00:00:00Z', reason: 'Called customer' }
+      ],
+      humanDecisions: [
+        { type: 'BUREAU', decision: 'Authorized', responsibleUser: 'Staff', decidedAt: '2026-11-15T00:00:00Z' }
+      ],
+      crmSync: { status: 'AVAILABLE' }
+    };
+    expect(readPortfolioHistory(value, row).timeline.map((entry) => entry.type)).toEqual([
+      'CRM_STAGE_ACTION',
+      'BUREAU',
+      'CRM_STAGE_ENTERED'
+    ]);
+    expect(readPortfolioHistory({ ...value, applicationId: 'OTHER' }, row)).toBeNull();
+    expect(readPortfolioHistory({ ...value, events: [{ occurredOn: 'no type' }] }, row)).toBeNull();
+  });
+
+  it('shows a CRM human decision once although the backend also lists it in humanDecisions', () => {
+    const row = readFullPortfolio(fullResponse([fullApplication(1, 'YELLOW')]), fullQuery).rows[0];
+    // Shape of the live savings-plugin response: the decision is an event and a summary entry.
+    const decision = {
+      type: 'ONBOARDING_APPROVAL',
+      decision: 'APPROVED',
+      responsibleUser: 'Synthetic Reviewer',
+      decidedAt: '2026-12-15T17:53:33.933Z',
+      source: 'TWENTY_CRM'
+    };
+    const value = {
+      applicationId: row.applicationId,
+      events: [
+        {
+          type: 'CRM_HUMAN_DECISION',
+          occurredOn: '2026-12-15T17:53:33.933Z',
+          subject: 'ONBOARDING_APPROVAL',
+          status: 'APPROVED',
+          actorName: 'Synthetic Reviewer'
+        }
+      ],
+      humanDecisions: [decision],
+      truncated: false
+    };
+    expect(readPortfolioHistory(value, row).timeline.map((entry) => entry.type)).toEqual(['CRM_HUMAN_DECISION']);
+    // A bounded event list may leave the decision out: the summary entry then keeps it visible.
+    expect(
+      readPortfolioHistory({ ...value, events: [], truncated: true }, row).timeline.map((entry) => entry.type)
+    ).toEqual(['ONBOARDING_APPROVAL']);
   });
 });

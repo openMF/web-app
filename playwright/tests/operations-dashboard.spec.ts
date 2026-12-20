@@ -422,8 +422,12 @@ test.beforeEach(async ({ page, operationsPermissions }) => {
         }
       });
     }
-    // The Commercial Panel still links to the Financial Panel using a WEB-1481 key.
-    if (path.endsWith('/v2/credit-applications/origination-dashboard'))
+    // The Commercial Panel still links to the Financial Panel using a WEB-1481 key. Without the WEB-1693 portfolio
+    // and WEB-1669 dashboard endpoints it shows the WEB-1479 prospect view that carries the link.
+    if (
+      path.endsWith('/v2/credit-applications/commercial-portfolio') ||
+      path.endsWith('/v2/credit-applications/origination-dashboard')
+    )
       return route.fulfill({ status: 404, json: { errors: [] } });
     if (path.endsWith('/v2/prospects'))
       return route.fulfill({
