@@ -23,6 +23,7 @@ import { CheckerInboxAndTasksComponent } from './checker-inbox-and-tasks.compone
 describe('CheckerInboxAndTasksComponent', () => {
   let fixture: ComponentFixture<CheckerInboxAndTasksComponent>;
   const rbacEnabled = environment.productionModeEnableRBAC;
+  let countUnavailable = false;
 
   function createComponent(permissions: string[] = ['APPROVE_LOAN_CHECKER']) {
     TestBed.resetTestingModule();
@@ -37,6 +38,7 @@ describe('CheckerInboxAndTasksComponent', () => {
           provide: CheckerInboxCountService,
           useValue: {
             count: (): number | null => null,
+            unavailable: (): boolean => countUnavailable,
             scope: () => 'test',
             update: jest.fn(),
             begin: jest.fn(() => 1)
@@ -69,6 +71,7 @@ describe('CheckerInboxAndTasksComponent', () => {
           provide: CheckerInboxCountService,
           useValue: {
             count: (): number | null => null,
+            unavailable: (): boolean => countUnavailable,
             scope: () => 'test',
             update: jest.fn(),
             begin: jest.fn(() => 1)
@@ -267,6 +270,20 @@ describe('CheckerInboxAndTasksComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.queue-count').textContent.trim()).toBe('0');
   });
+  it('marks the checker inbox count unavailable after a failed read instead of hiding it or showing zero', () => {
+    countUnavailable = true;
+    try {
+      createComponent(['ALL_FUNCTIONS']);
+    } finally {
+      countUnavailable = false;
+    }
+    const badge = fixture.nativeElement.querySelector('.queue-count.count-unavailable');
+    expect(badge.textContent.trim()).toBe('–');
+    expect(badge.getAttribute('aria-label')).toBe('checkerInbox.review.countUnavailable');
+    expect(badge.closest('a').getAttribute('href')).toContain('/checker-inbox');
+    expect(fixture.nativeElement.querySelectorAll('.queue-count')).toHaveLength(1);
+  });
+
   it('places the authoritative count beside Requests only', () => {
     createComponent(['READ_LOAN']);
     fixture.componentInstance.onActivate({
