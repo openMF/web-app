@@ -550,6 +550,14 @@ describe('CheckerInboxComponent', () => {
     expect(component.canAction({ ...record, maker: 'reviewer', entityName: 'LOAN' })).toBe(false);
   });
 
+  it('gives the own-request reason only when the checker permission alone would allow the request', () => {
+    createComponent(of({ content: [] }), ['UPDATE_CLIENT_CHECKER']);
+    expect(component.lockedAsOwnRequest({ ...record, maker: 'reviewer' })).toBe(true);
+    // Locked for the missing LOAN checker permission, not for being their own request.
+    expect(component.lockedAsOwnRequest({ ...record, maker: 'reviewer', entityName: 'LOAN' })).toBe(false);
+    expect(component.lockedAsOwnRequest({ ...record, entityName: 'LOAN' })).toBe(false);
+  });
+
   it('selects only visible eligible requests and shows contextual actions only while selected', () => {
     createComponent(of({ content: [] }), ['UPDATE_CLIENT_CHECKER']);
     component.dataSource.data = [
