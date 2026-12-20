@@ -169,36 +169,52 @@ export class LoanAccountDashboardComponent implements OnInit, AfterViewInit, OnD
     const isDark = document.body.classList.contains('dark-theme');
     const isPie = this.statusChartType === 'pie';
 
-    const repaidPercentage = Math.min(
-      100,
-      Math.max(0, this.totalExpected > 0 ? (this.totalRepaid / this.totalExpected) * 100 : 0)
+    const percentOfExpected = (amount: number) =>
+      Math.min(100, Math.max(0, this.totalExpected > 0 ? (amount / this.totalExpected) * 100 : 0));
+    const repaidPercentage = percentOfExpected(this.totalRepaid);
+    const overduePercentage = percentOfExpected(this.totalOverdue);
+    // Fineract splits the expected repayment into repaid, waived, written off and outstanding (overdue is part of
+    // outstanding), so a waived or written-off amount is not outstanding either
+    const waivedPercentage = percentOfExpected(this.loanData?.summary?.totalWaived || 0);
+    const writtenOffPercentage = percentOfExpected(this.loanData?.summary?.totalWrittenOff || 0);
+    const outstandingPercentage = Math.max(
+      0,
+      100 - repaidPercentage - overduePercentage - waivedPercentage - writtenOffPercentage
     );
-    const overduePercentage = Math.min(
-      100,
-      Math.max(0, this.totalExpected > 0 ? (this.totalOverdue / this.totalExpected) * 100 : 0)
-    );
-    const outstandingPercentage = Math.max(0, 100 - repaidPercentage - overduePercentage);
+
+    const parts = [
+      { label: this.translate.instant('labels.inputs.Total Repaid'), value: repaidPercentage, color: '#10b981' },
+      {
+        label: this.translate.instant('labels.inputs.Over Due') || 'Over Due',
+        value: overduePercentage,
+        color: '#ef4444'
+      },
+      {
+        label: this.translate.instant('labels.inputs.Outstanding Balance'),
+        value: outstandingPercentage,
+        color: '#2563eb'
+      }
+    ];
+    // Waived and Written Off show only when the loan has them
+    if (waivedPercentage > 0) {
+      parts.push({ label: this.translate.instant('labels.inputs.Waived'), value: waivedPercentage, color: '#8b5cf6' });
+    }
+    if (writtenOffPercentage > 0) {
+      parts.push({
+        label: this.translate.instant('labels.inputs.Written Off'),
+        value: writtenOffPercentage,
+        color: '#64748b'
+      });
+    }
 
     this.statusChart = new Chart(ctx, {
       type: isPie ? 'pie' : 'doughnut',
       data: {
-        labels: [
-          this.translate.instant('labels.inputs.Total Repaid'),
-          this.translate.instant('labels.inputs.Over Due') || 'Over Due',
-          this.translate.instant('labels.inputs.Outstanding Balance')
-        ],
+        labels: parts.map((part) => part.label),
         datasets: [
           {
-            data: [
-              repaidPercentage,
-              overduePercentage,
-              outstandingPercentage
-            ],
-            backgroundColor: [
-              '#10b981',
-              '#ef4444',
-              '#2563eb'
-            ],
+            data: parts.map((part) => part.value),
+            backgroundColor: parts.map((part) => part.color),
             borderWidth: 0,
             borderColor: 'transparent',
             hoverBorderWidth: 3,
