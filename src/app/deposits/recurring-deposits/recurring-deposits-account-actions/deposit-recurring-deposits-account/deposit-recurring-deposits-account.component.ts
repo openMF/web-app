@@ -199,7 +199,6 @@ export class DepositRecurringDepositsAccountComponent implements OnInit {
       locale
     };
 
-    delete data['note'];
     data['transactionAmount'] = data['transactionAmount'] * 1;
     this.recurringDepositsService
       .executeRecurringDepositsAccountCommand(this.accountId, this.action, data)

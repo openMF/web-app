@@ -165,7 +165,6 @@ export class FixedDepositsCashTransactionComponent implements OnInit {
       dateFormat,
       locale
     };
-    delete data.note;
     data['transactionAmount'] = data['transactionAmount'] * 1;
     this.fixedDepositsService
       .executeFixedDepositsAccountTransactionsCommand(this.accountId, this.transactionCommand, data)
