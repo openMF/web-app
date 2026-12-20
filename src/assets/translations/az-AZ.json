@@ -2433,7 +2433,11 @@
       "All types": "Bütün növlər",
       "Core": "Əsas",
       "Custom": "Fərdi",
-      "Uncategorized": "Kateqoriyasız"
+      "Uncategorized": "Kateqoriyasız",
+      "Dates and holidays": "Tarixlər və bayramlar",
+      "Events and integrations": "Hadisələr və inteqrasiyalar",
+      "Locked after setup": "Quraşdırmadan sonra kilidlənib",
+      "Security": "Təhlükəsizlik"
     },
     "commons": {
       "50 characters long": "50 simvol uzunluğunda",
@@ -5316,7 +5320,8 @@
       "Skip Fee Refund Transaction Posting": "Komissiya qaytarma əməliyyatının uçota alınmasını ötür",
       "Total Interest Refund": "Ümumi faiz qaytarılması",
       "Total Fee Refund": "Ümumi komissiya qaytarılması",
-      "Search reports": "Ad, təsvir və ya parametrə görə axtar"
+      "Search reports": "Ad, təsvir və ya parametrə görə axtar",
+      "Search configurations": "Ad, təsvir və ya dəyərə görə axtar"
     },
     "links": {
       "Community": "İcma",
@@ -6911,7 +6916,16 @@
       "No reports match the filters": "Filtrlərə uyğun hesabat yoxdur.",
       "Report has no parameters": "Bu hesabatın parametri yoxdur.",
       "Reports could not be loaded": "Hesabatları yükləmək mümkün olmadı.",
-      "Reports summary": "{{total}} hesabat: {{core}} əsas və {{custom}} fərdi"
+      "Reports summary": "{{total}} hesabat: {{core}} əsas və {{custom}} fərdi",
+      "Configuration disabled": "{{name}} söndürüldü",
+      "Configuration enabled": "{{name}} aktivləşdirildi",
+      "Configuration locked description": "Hər hansı kredit, əmanət və ya pay hesabı mövcud olduqdan sonra bu konfiqurasiyanı dəyişmək olmaz.",
+      "Configurations could not be loaded": "Konfiqurasiyaları yükləmək mümkün olmadı.",
+      "Configurations enabled summary": "{{total}} konfiqurasiyadan {{enabled}} aktivdir",
+      "Global configurations description": "Platformanın işini idarə edən sistem üzrə parametrlər.",
+      "No configurations found": "Konfiqurasiya tapılmadı.",
+      "No configurations match the filters": "Filtrlərə uyğun konfiqurasiya yoxdur.",
+      "Not set": "Təyin edilməyib"
     },
     "permissions": {
       "actions": {
