@@ -268,8 +268,8 @@ export class CreateGuarantorComponent extends LoanAccountActionsBaseComponent im
       }
     });
 
-    this.loanService.createNewGuarantor(this.loanId, data).subscribe(() => {
-      this.gotoLoanView('guarantors');
+    this.loanService.createNewGuarantor(this.loanId, data).subscribe((response) => {
+      this.gotoLoanView('guarantors', response);
     });
   }
 }

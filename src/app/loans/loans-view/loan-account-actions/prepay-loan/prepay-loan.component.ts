@@ -238,6 +238,7 @@ export class PrepayLoanComponent extends LoanAccountActionsBaseComponent impleme
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response: any) => {
+          this.pendingApproval.handle(response);
           this.router.navigate(['../../general'], {
             queryParams: {
               productType: this.loanProductService.productType.value
@@ -279,7 +280,7 @@ export class PrepayLoanComponent extends LoanAccountActionsBaseComponent impleme
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response: any) => {
-          this.gotoLoanDefaultView();
+          this.gotoLoanDefaultView(response);
         },
         error: () => {
           // ErrorHandlerInterceptor already alerts the user about the failed request. Reset the

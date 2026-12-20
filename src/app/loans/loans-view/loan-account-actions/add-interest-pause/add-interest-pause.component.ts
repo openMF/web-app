@@ -119,7 +119,7 @@ export class AddInterestPauseComponent extends LoanAccountActionsBaseComponent i
       )
       .subscribe({
         next: (response: any) => {
-          this.gotoLoanView('term-variations');
+          this.gotoLoanView('term-variations', response);
         },
         error: () => {
           // ErrorHandlerInterceptor already alerts the user about the failed request. Handle the

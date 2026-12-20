@@ -196,7 +196,7 @@ export class AddLoanChargeComponent extends LoanAccountActionsBaseComponent impl
       locale
     };
     this.loanService.createLoanCharge(this.loanProductService.loanAccountPath, this.loanId, data).subscribe({
-      next: () => this.gotoLoanView('charges'),
+      next: (response) => this.gotoLoanView('charges', response),
       error: () => this.isSubmitting.set(false)
     });
   }
