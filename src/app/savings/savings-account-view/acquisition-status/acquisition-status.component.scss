@@ -6,154 +6,340 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+:host {
+  /* Mifos blue, defined for both themes in src/theme/_material-web.scss. */
+  --acquisition-primary: var(--md-sys-color-primary, #1074b9);
+  --acquisition-completed: var(--ds-paid, #2e7d32);
+  --acquisition-blocked: var(--ds-alert, #c62828);
+  --acquisition-pending: var(--ds-text-2, #4a6785);
+  --acquisition-text: var(--ds-text-1, #0d1b2a);
+  --acquisition-muted: var(--ds-text-2, #4a6785);
+  --acquisition-outline: var(--ds-border-strong, #c0d0e4);
+  --acquisition-surface: var(--ds-surface, #fff);
+  --acquisition-panel: var(--ds-surface-alt, #f4f7fb);
+  --acquisition-marker-size: 48px;
+  --acquisition-gap: 16px;
+
+  display: block;
+}
+
 .acquisition-status {
   padding: 24px 16px;
+  overflow-wrap: anywhere;
 }
 
-.state-panel,
-.state-card mat-card-content {
-  align-items: center;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  justify-content: center;
-  min-height: 160px;
-  text-align: center;
+.page-header {
+  margin-bottom: 24px;
+
+  h2 {
+    margin: 0 0 8px;
+  }
+
+  p {
+    margin: 0;
+    color: var(--acquisition-muted);
+  }
 }
 
-.error-state mat-icon {
-  height: 32px;
-  width: 32px;
+.summary mat-card-content,
+.journey mat-card-content {
+  padding: 24px;
 }
 
-.stage-flow {
-  display: flex;
+.journey {
+  margin-top: 16px;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); /* stylelint-disable-line unit-allowed-list */
   gap: 24px;
-  overflow-x: auto;
-  padding: 16px 0 24px;
+  align-items: start;
 }
 
-.stage {
+.summary-item {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+.summary-label {
+  color: var(--acquisition-muted);
+  font-size: 0.8125rem;
+}
+
+.summary-value {
+  color: var(--acquisition-text);
+  font-weight: 600;
+}
+
+.summary-progress {
+  justify-items: stretch;
+}
+
+.blocked-notice {
   display: flex;
-  flex: 1 0 240px;
-  min-width: 240px;
-  position: relative;
+  gap: 16px;
+  align-items: flex-start;
+  padding: 16px;
+  margin-top: 24px;
+  border-inline-start: 4px solid var(--acquisition-blocked);
+  border-radius: 8px;
+  color: var(--acquisition-text);
+  background: var(--ds-alert-bg, #ffebee);
+
+  mat-icon {
+    flex-shrink: 0;
+    color: var(--acquisition-blocked);
+  }
+
+  p {
+    margin: 0;
+  }
+
+  .blocked-title {
+    margin-bottom: 8px;
+    font-weight: 600;
+  }
 }
 
-.stage-marker {
+.status-pill,
+.current-indicator {
+  display: inline-flex;
+  gap: 8px;
   align-items: center;
-  background: var(--md-sys-color-surface-variant);
-  border-radius: 50%;
-  display: flex;
-  flex: 0 0 40px;
-  height: 40px;
-  justify-content: center;
-  margin-right: 8px;
-  position: relative;
-  width: 40px;
-  z-index: 1;
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-weight: 600;
+
+  mat-icon {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
 }
 
-.connector {
-  background: var(--md-sys-color-outline-variant);
-  height: 2px;
-  left: 40px;
-  position: absolute;
-  right: -24px;
-  top: 19px;
-}
+/* The label keeps the body text colour, so it passes AA on any tone; the tone colours the icon and border. */
+.status-pill {
+  border: 1px solid var(--tone-color);
+  color: var(--acquisition-text);
+  background: color-mix(in srgb, var(--tone-color) 12%, transparent);
 
-.stage-card {
-  flex: 1;
-  margin-top: 48px;
-}
-
-.stage-card h3 {
-  margin-top: 0;
-}
-
-.current-stage .stage-card {
-  border: 2px solid var(--md-sys-color-primary);
+  mat-icon {
+    color: var(--tone-color);
+  }
 }
 
 .current-indicator {
-  align-items: center;
-  display: flex;
-  gap: 8px;
+  color: var(--acquisition-text);
+
+  mat-icon {
+    color: var(--acquisition-primary);
+  }
 }
 
-dl div {
-  border-top: 1px solid var(--md-sys-color-outline-variant);
+.tone-completed {
+  --tone-color: var(--acquisition-completed);
+}
+
+.tone-current {
+  --tone-color: var(--acquisition-primary);
+}
+
+.tone-pending {
+  --tone-color: var(--acquisition-pending);
+}
+
+.tone-blocked {
+  --tone-color: var(--acquisition-blocked);
+}
+
+.journey mat-card-content {
+  container-type: inline-size;
+}
+
+.journey-track {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr); /* stylelint-disable-line unit-allowed-list */
+  gap: var(--acquisition-gap);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+/* Narrow containers: a vertical timeline with the marker beside each stage. */
+.stage-node {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--acquisition-marker-size) minmax(0, 1fr); /* stylelint-disable-line unit-allowed-list */
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+
+  &:not(:last-child)::before {
+    position: absolute;
+    inset-block: var(--acquisition-marker-size) calc(-1 * var(--acquisition-gap));
+    inset-inline-start: calc(var(--acquisition-marker-size) / 2 - 1px);
+    width: 2px;
+    background: var(--acquisition-outline);
+    content: '';
+  }
+
+  &.connector-completed:not(:last-child)::before {
+    background: var(--acquisition-completed);
+  }
+}
+
+.stage-marker {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: var(--acquisition-marker-size);
+  height: var(--acquisition-marker-size);
+  box-sizing: border-box;
+  border: 2px solid var(--tone-color);
+  border-radius: 50%;
+  color: var(--acquisition-surface);
+  background: var(--tone-color);
+  place-items: center;
+
+  &.tone-pending {
+    color: var(--tone-color);
+    background: var(--acquisition-surface);
+  }
+}
+
+.stage-content {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--acquisition-outline);
+  border-radius: 8px;
+  background: var(--acquisition-surface);
+}
+
+.current-stage .stage-content {
+  border: 2px solid var(--acquisition-primary);
+  box-shadow: var(--ds-shadow-sm, none);
+}
+
+.stage-header {
+  h3 {
+    margin: 0;
+    color: var(--acquisition-text);
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+}
+
+.stage-step {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--acquisition-muted);
+  font-size: 0.8125rem;
+}
+
+.stage-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.stage-details {
   display: grid;
   gap: 8px;
-  grid-template-columns: 50% 50%;
-  padding: 8px 0;
+  margin: 16px 0 0;
+
+  > div {
+    padding-top: 8px;
+    border-top: 1px solid var(--acquisition-outline);
+  }
+
+  dt {
+    color: var(--acquisition-muted);
+    font-size: 0.8125rem;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--acquisition-text);
+    font-weight: 500;
+  }
+
+  a {
+    color: var(--acquisition-primary);
+  }
 }
 
-dt {
-  font-weight: 500;
+/* Wide containers: the connected horizontal journey from the specification mockup. */
+@container (width >= 1200px) {
+  .journey-track {
+    grid-template-columns: repeat(6, minmax(0, 1fr)); /* stylelint-disable-line unit-allowed-list */
+  }
+
+  .stage-node {
+    grid-template-rows: auto 1fr; /* stylelint-disable-line unit-allowed-list */
+    grid-template-columns: minmax(0, 1fr); /* stylelint-disable-line unit-allowed-list */
+    place-items: stretch;
+
+    &:not(:last-child)::before {
+      inset-block: calc(var(--acquisition-marker-size) / 2 - 1px) auto;
+      inset-inline-start: calc(50% + var(--acquisition-marker-size) / 2);
+      width: calc(100% + var(--acquisition-gap) - var(--acquisition-marker-size));
+      height: 2px;
+    }
+  }
+
+  .stage-marker {
+    justify-self: center;
+  }
+
+  .stage-header {
+    min-height: 72px;
+  }
 }
 
-dd {
-  margin: 0;
-  overflow-wrap: anywhere;
-  text-align: right;
+.state-message {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  min-height: 128px;
+  padding: 16px;
+  border-radius: 8px;
+  color: var(--acquisition-text);
+  background: var(--acquisition-panel);
+  text-align: center;
+
+  mat-icon {
+    flex-shrink: 0;
+  }
 }
 
-.status-completed {
-  background: var(--md-sys-color-tertiary, #2e7d32);
-  color: var(--md-sys-color-on-tertiary, #fff);
-}
+.error-state {
+  background: var(--ds-alert-bg, #ffebee);
 
-.status-current {
-  background: var(--md-sys-color-primary, #1074b9);
-  color: var(--md-sys-color-on-primary, #fff);
-}
-
-.status-pending,
-.status-closed,
-.status-unknown {
-  background: var(--md-sys-color-surface-variant);
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.status-error {
-  background: var(--md-sys-color-error, #ba1a1a);
-  color: var(--md-sys-color-on-error, #fff);
-}
-
-.connector-completed {
-  background: var(--md-sys-color-tertiary, #2e7d32);
-}
-
-.stage-marker mat-icon {
-  font-size: 24px;
-  height: 24px;
-  width: 24px;
-}
-
-.stage-card mat-chip mat-icon {
-  color: inherit;
+  > mat-icon {
+    color: var(--acquisition-blocked);
+  }
 }
 
 @media (width <= 959px) {
-  .stage-flow {
-    flex-direction: column;
-    overflow-x: visible;
+  .summary-grid {
+    grid-template-columns: minmax(0, 1fr); /* stylelint-disable-line unit-allowed-list */
+    gap: 16px;
+  }
+}
+
+@media (width <= 600px) {
+  .acquisition-status {
+    padding-inline: 8px;
   }
 
-  .stage {
-    flex-basis: auto;
-    min-width: 0;
-  }
-
-  .stage-card {
-    margin-top: 0;
-  }
-
-  .connector {
-    height: auto;
-    inset: 40px auto -24px 19px;
-    width: 2px;
+  .summary mat-card-content,
+  .journey mat-card-content {
+    padding: 16px;
   }
 }

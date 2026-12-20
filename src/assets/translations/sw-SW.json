@@ -765,7 +765,14 @@
       "title": "Muda katika hatua ya sasa",
       "unavailable": "Muda wa hatua haupatikani kwenye seva hii.",
       "unknownDays": "Haijulikani",
-      "unknownNote": "Ushahidi wa kuingia kwenye hatua haupo au si sahihi, kwa hiyo muda katika hatua hauwezi kubainishwa."
+      "unknownNote": "Ushahidi wa kuingia kwenye hatua haupo au si sahihi, kwa hiyo muda katika hatua hauwezi kubainishwa.",
+      "inactivity": "Siku bila hatua",
+      "lastAction": "Hatua ya mwisho iliyorekodiwa",
+      "traffic": {
+        "YELLOW": "Siku 1–5",
+        "ORANGE": "Siku 6–10",
+        "RED": "Zaidi ya siku 10"
+      }
     },
     "dashboard": {
       "description": "Maombi ya mkopo yanayoendelea katika daraja la ofisi zako, kwa hatua ya sasa ya utoaji.",
@@ -793,7 +800,8 @@
         "allProducts": "Bidhaa zote",
         "office": "Tawi",
         "product": "Bidhaa ya mkopo",
-        "reset": "Weka upya vichujio"
+        "reset": "Weka upya vichujio",
+        "allProfiles": "Wasifu wote wa wateja"
       },
       "kpis": {
         "activeProspects": "Wateja watarajiwa wanaoendelea",
@@ -803,7 +811,9 @@
         "prospectNote": "Wateja watarajiwa ni wateja tofauti; mteja mmoja anaweza kuwa na maombi kadhaa.",
         "scoring": "Katika alama za kipimo",
         "stalled": "Wamekwama zaidi ya siku {{days}}",
-        "unknownAging": "Maombi {{count}} yenye muda usiojulikana hayahesabiwi kuwa kwa wakati."
+        "unknownAging": "Maombi {{count}} yenye muda usiojulikana hayahesabiwi kuwa kwa wakati.",
+        "scoreDistribution": "Mgawanyo wa alama",
+        "slaCompliance": "Uzingatiaji wa SLA"
       },
       "loading": "Inapakia dashibodi ya utoaji wa mikopo...",
       "scoringBreakdown": {
@@ -815,7 +825,7 @@
         "customer": "Mteja",
         "days": "Siku katika hatua",
         "description": "Maombi yaliyo katika hatua yao ya sasa kwa zaidi ya siku {{days}} za kalenda, marefu zaidi kwanza.",
-        "empty": "Hakuna maombi yaliyokwama kwa vichujio hivi.",
+        "empty": "Hakuna maombi yaliyozidi kikomo chekundu cha siku {{days}} za kalenda kwa vichujio hivi.",
         "noProspect": "Hakuna rekodi ya mteja mtarajiwa",
         "offsetLimit": "Ni maombi {{max}} ya kwanza yaliyokwama tu yanayoweza kupitiwa kwa kurasa. Punguza vichujio ili kuona mengine.",
         "openApplication": "Fungua hali ya utoaji ya ombi {{id}}",
@@ -846,7 +856,11 @@
         "RPC": "RPC – Sajili ya Umma ya Biashara",
         "RUG": "RUG – Sajili ya Dhamana za Mali Zinazohamishika",
         "SAT": "SAT – Mamlaka ya Kodi",
-        "SYNTAGE": "Alama ya Syntage"
+        "SYNTAGE": "Alama ya Syntage",
+        "IDENTITY": "Utambulisho",
+        "BANK_STATEMENTS": "Taarifa za benki",
+        "LEGAL_DOCUMENTATION": "Nyaraka za kisheria",
+        "PAYMENT_CAPACITY": "Uwezo wa kulipa"
       },
       "description": "SAT, Ofisi ya Mikopo na Alama ya Syntage ni za lazima. RUG na RPC ni za taarifa na hazizuii maendeleo.",
       "missing": "Ushahidi wa lazima haupo.",
@@ -858,11 +872,31 @@
         "IN_PROGRESS": "Inaendelea",
         "PENDING": "Inasubiri",
         "REJECTED": "Imekataliwa",
-        "UNAVAILABLE": "Hakuna ushahidi"
+        "UNAVAILABLE": "Hakuna ushahidi",
+        "NOT_APPLICABLE": "Haitumiki",
+        "INVALID_EVIDENCE": "Ushahidi si halali",
+        "POLICY_UNRESOLVED": "Uamuzi kuhusu sera unasubiriwa"
       },
       "title": "Alama ya kipimo",
       "unavailable": "Ushahidi wa vipengele vya alama haupatikani kwenye seva hii.",
-      "unknownComponent": "Kipengele kisichotambulika"
+      "unknownComponent": "Kipengele kisichotambulika",
+      "mandatoryFilters": "Ukaguzi wa lazima",
+      "weightedComponents": "Vipengele vyenye uzani",
+      "optionalComponents": "Vipengele vya hiari",
+      "resultUnavailable": "Jumla ya alama na matokeo hayapatikani.",
+      "unavailablePoints": "— / {{max}}",
+      "outcomes": {
+        "PRE_APPROVED": "Imeidhinishwa awali",
+        "HUMAN_REVIEW": "Inakaguliwa"
+      },
+      "finalScore": "Alama ya mwisho",
+      "accumulatedPoints": "Alama zilizokusanywa",
+      "projectedOutcome": "Matokeo yanayotarajiwa · {{outcome}}",
+      "notFinalized": "Alama ya mwisho inasubiriwa",
+      "filtersPending": "Ukaguzi wa lazima unasubiriwa",
+      "statementMonths": "Miezi {{received}} imepokelewa · {{required}} inahitajika",
+      "paused": "Ombi limesitishwa",
+      "capacityPause": "Madeni yanachukua angalau asilimia 30 ya mapato."
     },
     "staff": {
       "none": "Hakuna afisa wa mikopo aliyepangiwa.",
@@ -876,54 +910,118 @@
       "entered": "{{stage}} imeanza",
       "note": "Imetengenezwa kwa nyakati zilizo kwenye ubao huu tu. Si historia kamili ya shughuli.",
       "title": "Nyakati za hatua zilizorekodiwa",
-      "updated": "{{stage}} imesasishwa"
+      "updated": "{{stage}} imesasishwa",
+      "humanDecision": "Uamuzi wa mtu",
+      "bureauAuthorization": "Idhini ya kuuliza ofisi ya mikopo",
+      "amlDecision": "Uamuzi wa AML/CFT",
+      "onboardingApproval": "Idhini ya usajili",
+      "committeeDecision": "Uamuzi wa kamati",
+      "auditTitle": "Historia ya ukaguzi wa maombi ya mkopo"
     },
     "tracker": {
       "label": "Mtiririko wa utoaji",
       "viewing": "Hatua iliyochaguliwa"
     },
     "unavailable": "Haipatikani",
-    "unknownStage": "Hatua isiyotambulika"
+    "unknownStage": "Hatua isiyotambulika",
+    "readOnly": "Kusoma tu",
+    "customerProfile": "Wasifu wa mteja",
+    "crmSync": "Usawazishaji na CRM",
+    "profiles": {
+      "SOLE_PROPRIETORSHIP": "Mfanyabiashara binafsi"
+    },
+    "sync": {
+      "available": "Imesawazishwa",
+      "missing": "Hakuna rekodi inayolingana kwenye CRM",
+      "stale": "Data ya CRM imepitwa na wakati"
+    }
   },
   "acquisition": {
     "title": "Hali ya upataji",
+    "description": "Fuatilia mchakato wa upataji wa akaunti hii, kuanzia usajili wa kibiashara hadi utoaji wake wa kwanza.",
     "loading": "Inapakia hali ya upataji...",
     "empty": "Hakuna data ya hali ya upataji kwa akaunti hii.",
     "retry": "Jaribu tena",
     "currentStage": "Hatua ya sasa",
     "notAvailable": "Haipatikani",
+    "journey": "Mchakato wa upataji",
+    "step": "Hatua {{step}} kati ya {{total}}",
+    "viewTransaction": "Tazama muamala {{id}}",
     "errors": {
       "forbidden": "Huna ruhusa ya kuona hali hii ya upataji.",
       "notFound": "Hali ya upataji haikupatikana kwa akaunti hii.",
       "generic": "Imeshindikana kupakia hali ya upataji. Tafadhali jaribu tena."
     },
     "stages": {
-      "ONBOARDING": "Usajili wa kibiashara / Usajili",
-      "COMPLIANCE": "Jalada / Uzingatiaji",
-      "APPROVAL": "Uidhinishaji / Uthibitishaji wa kamati au udhibiti wa ndani",
-      "ACTIVATION": "Uanzishaji / Shughuli za kibiashara",
-      "DEPOSIT": "Amana / ATM",
-      "WITHDRAWAL": "Utoaji / ATM"
+      "ONBOARDING": "Usajili wa kibiashara / Uandikishaji",
+      "COMPLIANCE": "Faili / Uzingatiaji",
+      "APPROVAL": "Uidhinishaji / Udhibiti wa ndani",
+      "ACTIVATION": "Uanzishaji wa akaunti",
+      "DEPOSIT": "Amana",
+      "WITHDRAWAL": "Utoaji"
     },
     "statuses": {
-      "COMPLETED": "IMEKAMILIKA",
-      "CURRENT": "YA SASA",
-      "PENDING": "INASUBIRI",
-      "BLOCKED": "IMEZUIWA",
-      "CANCELLED": "IMEGHAFIRIWA",
-      "CLOSED": "IMEFUNGWA",
-      "FAILED": "IMESHINDWA",
-      "REJECTED": "IMEKATALIWA",
-      "WITHDRAWN": "IMEONDOLEWA",
-      "UNKNOWN": "HALI HAIPATIKANI"
+      "COMPLETED": "Imekamilika",
+      "CURRENT": "Inaendelea",
+      "PENDING": "Inasubiri",
+      "BLOCKED": "Imezuiwa",
+      "CANCELLED": "Imeghairiwa",
+      "CLOSED": "Imefungwa",
+      "FAILED": "Imeshindwa",
+      "REJECTED": "Imekataliwa",
+      "WITHDRAWN": "Imeondolewa",
+      "UNKNOWN": "Hali haipatikani"
     },
     "fields": {
       "completedOn": "Imekamilika tarehe",
       "sourceStatus": "Hali ya chanzo",
-      "actor": "Mhusika",
+      "actor": "Mtumiaji anayewajibika",
       "amount": "Kiasi",
       "accountStatus": "Hali ya akaunti",
-      "reason": "Sababu"
+      "reason": "Sababu",
+      "approvedOn": "Iliidhinishwa tarehe",
+      "activatedOn": "Ilianzishwa tarehe",
+      "transactionDate": "Tarehe ya muamala",
+      "area": "Idara inayowajibika",
+      "transaction": "Muamala",
+      "requirement": "Sharti linalosubiri"
+    },
+    "summary": {
+      "title": "Muhtasari wa upataji",
+      "status": "Hali",
+      "progress": "Maendeleo",
+      "completedCount": "Hatua {{completed}} kati ya {{total}} zimekamilika",
+      "allCompleted": "Hatua zote zimekamilika",
+      "blocked": "Upataji umezuiwa katika hatua ya {{stage}}."
+    },
+    "messages": {
+      "noReason": "Hakuna sababu iliyorekodiwa."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Biashara / Uendeshaji",
+      "COMPLIANCE": "Uzingatiaji",
+      "INTERNAL_CONTROL": "Kamati / Udhibiti wa ndani",
+      "ATM": "ATM"
+    },
+    "requirements": {
+      "ONBOARDING": "Kamilisha usajili wa kibiashara wa mteja.",
+      "COMPLIANCE": "Idara ya uzingatiaji lazima ithibitishe faili ya mteja.",
+      "APPROVAL": "Kamati au udhibiti wa ndani lazima uthibitishe kuwa faili imekamilika.",
+      "ACTIVATION": "Idara ya biashara au uendeshaji lazima ianzishe akaunti.",
+      "DEPOSIT": "Rekodi amana ya kwanza kwenye akaunti.",
+      "WITHDRAWAL": "Rekodi utoaji wa kwanza kutoka kwenye akaunti."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Imewasilishwa na inasubiri uidhinishaji",
+      "APPROVED": "Imeidhinishwa",
+      "ACTIVE": "Hai",
+      "TRANSFER_IN_PROGRESS": "Uhamisho unaendelea",
+      "TRANSFER_ON_HOLD": "Uhamisho umesitishwa",
+      "WITHDRAWN_BY_APPLICANT": "Imeondolewa na mwombaji",
+      "REJECTED": "Imekataliwa",
+      "CLOSED": "Imefungwa",
+      "PRE_MATURE_CLOSURE": "Imefungwa mapema",
+      "MATURED": "Imekomaa"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

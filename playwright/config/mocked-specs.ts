@@ -35,6 +35,7 @@ export const MOCKED_SPECS: string[] = [
   'clients/enrollment-status.spec.ts',
   'clients/legal-figures.spec.ts',
   'commercial-pipeline.spec.ts',
+  'credit-origination-dashboard.spec.ts',
   'kyc/export-kyc.spec.ts',
   'loan-approval-workspace.spec.ts',
   'loans/loan-documents.spec.ts',
@@ -49,5 +50,6 @@ export const MOCKED_SPECS: string[] = [
   'savings-deposit-confirmation.spec.ts',
   'savings-deposit-details.spec.ts',
   'savings-deposit-selection.spec.ts',
+  'savings/acquisition-status.spec.ts',
   'savings/unified-savings-integration.contract.spec.ts'
 ].map((spec) => `**/playwright/tests/${spec}`);

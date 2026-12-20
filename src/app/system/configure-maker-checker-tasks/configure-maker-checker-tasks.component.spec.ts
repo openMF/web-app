@@ -181,7 +181,7 @@ describe('ConfigureMakerCheckerTasksComponent', () => {
   it('shows only the tasks that need approval, or only those that do not', () => {
     const { component } = setup();
 
-    component.statusFilter.setValue('enabled');
+    component.statusFilter.setValue('selected');
     expect(rowNames(component)).toEqual([
       'Account transfer',
       'Create Standinginstruction',
@@ -190,7 +190,7 @@ describe('ConfigureMakerCheckerTasksComponent', () => {
       'Activate'
     ]);
 
-    component.statusFilter.setValue('notEnabled');
+    component.statusFilter.setValue('notSelected');
     expect(rowNames(component)).toEqual([
       'Portfolio',
       'Client',

@@ -765,7 +765,14 @@
       "title": "Temps dans l'étape actuelle",
       "unavailable": "L'ancienneté de l'étape n'est pas disponible sur ce serveur.",
       "unknownDays": "Inconnu",
-      "unknownNote": "La preuve d'entrée dans l'étape est absente ou invalide ; le temps passé dans l'étape ne peut pas être déterminé."
+      "unknownNote": "La preuve d'entrée dans l'étape est absente ou invalide ; le temps passé dans l'étape ne peut pas être déterminé.",
+      "inactivity": "Jours sans activité",
+      "lastAction": "Dernière action enregistrée",
+      "traffic": {
+        "YELLOW": "1–5 jours",
+        "ORANGE": "6–10 jours",
+        "RED": "Plus de 10 jours"
+      }
     },
     "dashboard": {
       "description": "Demandes de crédit actives de votre hiérarchie d'agences, par étape d'octroi actuelle.",
@@ -793,7 +800,8 @@
         "allProducts": "Tous les produits",
         "office": "Agence",
         "product": "Produit de prêt",
-        "reset": "Réinitialiser les filtres"
+        "reset": "Réinitialiser les filtres",
+        "allProfiles": "Tous les profils clients"
       },
       "kpis": {
         "activeProspects": "Prospects actifs",
@@ -803,7 +811,9 @@
         "prospectNote": "Les prospects sont des clients distincts ; un client peut avoir plusieurs demandes.",
         "scoring": "En notation paramétrique",
         "stalled": "Bloqués depuis plus de {{days}} jours",
-        "unknownAging": "{{count}} demandes à ancienneté inconnue ne sont pas comptées comme dans les délais."
+        "unknownAging": "{{count}} demandes à ancienneté inconnue ne sont pas comptées comme dans les délais.",
+        "scoreDistribution": "Répartition des scores",
+        "slaCompliance": "Respect du SLA"
       },
       "loading": "Chargement du tableau de bord d'octroi...",
       "scoringBreakdown": {
@@ -815,7 +825,7 @@
         "customer": "Client",
         "days": "Jours dans l'étape",
         "description": "Demandes dans leur étape actuelle depuis plus de {{days}} jours calendaires, les plus anciennes d'abord.",
-        "empty": "Aucune demande n'est bloquée pour ces filtres.",
+        "empty": "Aucune demande ne dépasse le seuil rouge de {{days}} jours calendaires pour ces filtres.",
         "noProspect": "Aucun dossier de prospect",
         "offsetLimit": "Seules les {{max}} premières demandes bloquées peuvent être parcourues. Affinez les filtres pour voir les autres.",
         "openApplication": "Ouvrir le statut d'octroi de la demande {{id}}",
@@ -846,7 +856,11 @@
         "RPC": "RPC – Registre public du commerce",
         "RUG": "RUG – Registre des sûretés mobilières",
         "SAT": "SAT – Administration fiscale",
-        "SYNTAGE": "Score Syntage"
+        "SYNTAGE": "Score Syntage",
+        "IDENTITY": "Identité",
+        "BANK_STATEMENTS": "Relevés bancaires",
+        "LEGAL_DOCUMENTATION": "Documents juridiques",
+        "PAYMENT_CAPACITY": "Capacité de paiement"
       },
       "description": "SAT, Bureau de crédit et Score Syntage sont obligatoires. RUG et RPC sont informatifs et ne bloquent pas la progression.",
       "missing": "Une preuve obligatoire est manquante.",
@@ -858,11 +872,31 @@
         "IN_PROGRESS": "En cours",
         "PENDING": "En attente",
         "REJECTED": "Rejeté",
-        "UNAVAILABLE": "Aucune preuve"
+        "UNAVAILABLE": "Aucune preuve",
+        "NOT_APPLICABLE": "Sans objet",
+        "INVALID_EVIDENCE": "Justificatif non valide",
+        "POLICY_UNRESOLVED": "En attente de clarification des règles"
       },
       "title": "Notation paramétrique",
       "unavailable": "Les preuves des composantes de notation ne sont pas disponibles sur ce serveur.",
-      "unknownComponent": "Composante non reconnue"
+      "unknownComponent": "Composante non reconnue",
+      "mandatoryFilters": "Contrôles obligatoires",
+      "weightedComponents": "Composants pondérés",
+      "optionalComponents": "Composants facultatifs",
+      "resultUnavailable": "Score global et résultat indisponibles.",
+      "unavailablePoints": "— / {{max}}",
+      "outcomes": {
+        "PRE_APPROVED": "Préapprouvé",
+        "HUMAN_REVIEW": "En cours d’examen"
+      },
+      "finalScore": "Score final",
+      "accumulatedPoints": "Points cumulés",
+      "projectedOutcome": "Résultat prévisionnel · {{outcome}}",
+      "notFinalized": "Score final en attente",
+      "filtersPending": "Contrôles obligatoires en attente",
+      "statementMonths": "{{received}} mois reçus · {{required}} requis",
+      "paused": "Demande en pause",
+      "capacityPause": "Les engagements représentent au moins 30 % des revenus."
     },
     "staff": {
       "none": "Aucun agent de crédit n'est attribué.",
@@ -876,54 +910,118 @@
       "entered": "Entrée en {{stage}}",
       "note": "Construit uniquement à partir des horodatages de ce tableau. Il ne s'agit pas d'un historique d'activité complet.",
       "title": "Horodatages d'étape enregistrés",
-      "updated": "{{stage}} mise à jour"
+      "updated": "{{stage}} mise à jour",
+      "humanDecision": "Décision humaine",
+      "bureauAuthorization": "Autorisation de consulter le bureau de crédit",
+      "amlDecision": "Décision LCB/FT",
+      "onboardingApproval": "Approbation de l’inscription",
+      "committeeDecision": "Décision du comité",
+      "auditTitle": "Journal d’audit de l’octroi"
     },
     "tracker": {
       "label": "Processus d'octroi",
       "viewing": "Étape sélectionnée"
     },
     "unavailable": "Non disponible",
-    "unknownStage": "Étape non reconnue"
+    "unknownStage": "Étape non reconnue",
+    "readOnly": "Lecture seule",
+    "customerProfile": "Profil du client",
+    "crmSync": "Synchronisation avec le CRM",
+    "profiles": {
+      "SOLE_PROPRIETORSHIP": "Entrepreneur individuel"
+    },
+    "sync": {
+      "available": "Synchronisé",
+      "missing": "Aucune correspondance dans le CRM",
+      "stale": "Données du CRM obsolètes"
+    }
   },
   "acquisition": {
     "title": "Statut d’acquisition",
+    "description": "Suivez le parcours d’acquisition de ce compte, de l’enregistrement commercial jusqu’à son premier retrait.",
     "loading": "Chargement du statut d’acquisition...",
     "empty": "Aucune donnée d’acquisition n’est disponible pour ce compte.",
     "retry": "Réessayer",
     "currentStage": "Étape actuelle",
     "notAvailable": "Non disponible",
+    "journey": "Parcours d’acquisition",
+    "step": "Étape {{step}} sur {{total}}",
+    "viewTransaction": "Voir la transaction {{id}}",
     "errors": {
       "forbidden": "Vous n’avez pas l’autorisation de consulter ce statut d’acquisition.",
       "notFound": "Le statut d’acquisition de ce compte est introuvable.",
       "generic": "Impossible de charger le statut d’acquisition. Veuillez réessayer."
     },
     "stages": {
-      "ONBOARDING": "Immatriculation commerciale / Intégration",
+      "ONBOARDING": "Enregistrement commercial / Intégration",
       "COMPLIANCE": "Dossier / Conformité",
-      "APPROVAL": "Approbation / Validation du comité ou du contrôle interne",
-      "ACTIVATION": "Activation / Opérations commerciales",
-      "DEPOSIT": "Dépôt / Guichet automatique",
-      "WITHDRAWAL": "Retrait / Guichet automatique"
+      "APPROVAL": "Approbation / Contrôle interne",
+      "ACTIVATION": "Activation du compte",
+      "DEPOSIT": "Dépôt",
+      "WITHDRAWAL": "Retrait"
     },
     "statuses": {
-      "COMPLETED": "TERMINÉ",
-      "CURRENT": "ACTUEL",
-      "PENDING": "EN ATTENTE",
-      "BLOCKED": "BLOQUÉ",
-      "CANCELLED": "ANNULÉ",
-      "CLOSED": "FERMÉ",
-      "FAILED": "ÉCHEC",
-      "REJECTED": "REJETÉ",
-      "WITHDRAWN": "RETIRÉ",
-      "UNKNOWN": "STATUT INDISPONIBLE"
+      "COMPLETED": "Terminé",
+      "CURRENT": "En cours",
+      "PENDING": "En attente",
+      "BLOCKED": "Bloqué",
+      "CANCELLED": "Annulé",
+      "CLOSED": "Clôturé",
+      "FAILED": "Échoué",
+      "REJECTED": "Rejeté",
+      "WITHDRAWN": "Retiré",
+      "UNKNOWN": "Statut indisponible"
     },
     "fields": {
       "completedOn": "Terminé le",
       "sourceStatus": "Statut source",
-      "actor": "Acteur",
+      "actor": "Utilisateur responsable",
       "amount": "Montant",
       "accountStatus": "Statut du compte",
-      "reason": "Motif"
+      "reason": "Motif",
+      "approvedOn": "Approuvé le",
+      "activatedOn": "Activé le",
+      "transactionDate": "Date de la transaction",
+      "area": "Service responsable",
+      "transaction": "Transaction",
+      "requirement": "Exigence en attente"
+    },
+    "summary": {
+      "title": "Synthèse de l’acquisition",
+      "status": "Statut",
+      "progress": "Avancement",
+      "completedCount": "{{completed}} étapes terminées sur {{total}}",
+      "allCompleted": "Toutes les étapes sont terminées",
+      "blocked": "L’acquisition est bloquée à l’étape {{stage}}."
+    },
+    "messages": {
+      "noReason": "Aucun motif enregistré."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Commercial / Opérations",
+      "COMPLIANCE": "Conformité",
+      "INTERNAL_CONTROL": "Comité / Contrôle interne",
+      "ATM": "Guichet automatique"
+    },
+    "requirements": {
+      "ONBOARDING": "Terminer l’enregistrement commercial du client.",
+      "COMPLIANCE": "La conformité doit valider le dossier du client.",
+      "APPROVAL": "Le comité ou le contrôle interne doit confirmer que le dossier est complet.",
+      "ACTIVATION": "Le service commercial ou les opérations doivent activer le compte.",
+      "DEPOSIT": "Enregistrer le premier dépôt sur le compte.",
+      "WITHDRAWAL": "Enregistrer le premier retrait du compte."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Soumis et en attente d’approbation",
+      "APPROVED": "Approuvé",
+      "ACTIVE": "Actif",
+      "TRANSFER_IN_PROGRESS": "Transfert en cours",
+      "TRANSFER_ON_HOLD": "Transfert suspendu",
+      "WITHDRAWN_BY_APPLICANT": "Retiré par le demandeur",
+      "REJECTED": "Rejeté",
+      "CLOSED": "Clôturé",
+      "PRE_MATURE_CLOSURE": "Clôture anticipée",
+      "MATURED": "Échu"
     }
   },
   "APP_NAME": "Mifos® X WebApp",

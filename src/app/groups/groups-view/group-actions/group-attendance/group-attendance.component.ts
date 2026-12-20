@@ -42,6 +42,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FindPipe } from '../../../../pipes/find.pipe';
 import { DateFormatPipe } from '../../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Group Attendance component.
@@ -79,6 +80,7 @@ export class GroupAttendanceComponent implements OnInit {
   private groupsService = inject(GroupsService);
   dialog = inject(MatDialog);
   private settingsService = inject(SettingsService);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Members data. */
   membersData: any;
@@ -185,7 +187,8 @@ export class GroupAttendanceComponent implements OnInit {
     };
     this.groupsService
       .assignGroupAttendance(this.groupData.id, this.groupData.collectionMeetingCalendar.id, data)
-      .subscribe(() => {
+      .subscribe((response: any) => {
+        this.pendingApproval.handle(response);
         this.router.navigate(['../../'], { relativeTo: this.route });
       });
   }

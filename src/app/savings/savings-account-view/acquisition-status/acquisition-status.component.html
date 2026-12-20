@@ -6,135 +6,230 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<section class="acquisition-status" aria-live="polite">
-  <h2>{{ 'acquisition.title' | translate }}</h2>
+<section class="acquisition-status mat-typography" aria-labelledby="acquisition-title">
+  <header class="page-header">
+    <h2 id="acquisition-title">{{ 'acquisition.title' | translate }}</h2>
+    <p>{{ 'acquisition.description' | translate }}</p>
+  </header>
 
-  @if (isLoading) {
-    <div class="state-panel">
-      <mat-spinner diameter="40"></mat-spinner>
-      <p>{{ 'acquisition.loading' | translate }}</p>
-    </div>
-  } @else if (isUnavailable) {
-    <mat-card class="state-card">
-      <mat-card-content>
-        <mat-icon>info_outline</mat-icon>
-        <p>{{ 'acquisition.empty' | translate }}</p>
-      </mat-card-content>
-    </mat-card>
-  } @else if (error) {
-    <mat-card class="state-card error-state">
-      <mat-card-content>
-        <mat-icon color="warn">error_outline</mat-icon>
-        @if (error === 'forbidden') {
-          <p>{{ 'acquisition.errors.forbidden' | translate }}</p>
-        } @else if (error === 'not-found') {
-          <p>{{ 'acquisition.errors.notFound' | translate }}</p>
-        } @else {
-          <p>{{ 'acquisition.errors.generic' | translate }}</p>
-        }
-        <button mat-stroked-button color="primary" type="button" (click)="loadBoard()">
-          {{ 'acquisition.retry' | translate }}
-        </button>
-      </mat-card-content>
-    </mat-card>
-  } @else if (!board?.stages?.length) {
-    <mat-card class="state-card">
-      <mat-card-content>
-        <mat-icon>info_outline</mat-icon>
-        <p>{{ 'acquisition.empty' | translate }}</p>
-      </mat-card-content>
-    </mat-card>
-  } @else {
-    <div class="stage-flow">
-      @for (stage of stages; track stage.code; let last = $last) {
-        <article
-          class="stage"
-          [class.current-stage]="
-            board?.currentStage !== null && board?.currentStage !== undefined
-              ? board?.currentStage === stage.code
-              : stage.status === 'CURRENT'
-          "
-          [attr.aria-labelledby]="'acquisition-stage-' + stage.code"
-        >
-          <div
-            class="stage-marker"
-            [ngClass]="statusClass(stage.status)"
-            role="img"
-            [attr.aria-label]="'acquisition.statuses.' + statusTranslationKey(stage.status) | translate"
-          >
-            <mat-icon aria-hidden="true">{{ statusIcon(stage.status) }}</mat-icon>
-          </div>
-          <mat-card class="stage-card">
-            <mat-card-content>
-              <h3 [id]="'acquisition-stage-' + stage.code">
-                @switch (stage.code) {
-                  @case ('ONBOARDING') {
-                    {{ 'acquisition.stages.ONBOARDING' | translate }}
-                  }
-                  @case ('COMPLIANCE') {
-                    {{ 'acquisition.stages.COMPLIANCE' | translate }}
-                  }
-                  @case ('APPROVAL') {
-                    {{ 'acquisition.stages.APPROVAL' | translate }}
-                  }
-                  @case ('ACTIVATION') {
-                    {{ 'acquisition.stages.ACTIVATION' | translate }}
-                  }
-                  @case ('DEPOSIT') {
-                    {{ 'acquisition.stages.DEPOSIT' | translate }}
-                  }
-                  @case ('WITHDRAWAL') {
-                    {{ 'acquisition.stages.WITHDRAWAL' | translate }}
-                  }
+  @let state = view();
+  @switch (state.kind) {
+    @case ('loading') {
+      <div class="state-message" role="status">
+        <mat-spinner diameter="32" aria-hidden="true"></mat-spinner>
+        <span>{{ 'acquisition.loading' | translate }}</span>
+      </div>
+    }
+    @case ('dashboard') {
+      <mat-card class="summary" role="region" [attr.aria-label]="'acquisition.summary.title' | translate">
+        <mat-card-content>
+          <div class="summary-grid">
+            <div class="summary-item">
+              <span class="summary-label">{{ 'acquisition.currentStage' | translate }}</span>
+              <span class="summary-value">
+                @if (state.current; as current) {
+                  {{ current.label | translate }}
+                } @else if (state.allCompleted) {
+                  {{ 'acquisition.summary.allCompleted' | translate }}
+                } @else {
+                  {{ 'acquisition.notAvailable' | translate }}
                 }
-              </h3>
-              <mat-chip [ngClass]="statusClass(stage.status)" [attr.data-status]="statusTranslationKey(stage.status)">
-                <mat-icon aria-hidden="true">{{ statusIcon(stage.status) }}</mat-icon>
-                {{ 'acquisition.statuses.' + statusTranslationKey(stage.status) | translate }}
-              </mat-chip>
-
-              @if (
-                board?.currentStage !== null && board?.currentStage !== undefined
-                  ? board?.currentStage === stage.code
-                  : stage.status === 'CURRENT'
-              ) {
-                <p class="current-indicator">
-                  <mat-icon>play_arrow</mat-icon>
-                  {{ 'acquisition.currentStage' | translate }}
-                </p>
+              </span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-label">{{ 'acquisition.summary.status' | translate }}</span>
+              @if (state.current; as current) {
+                <span [class]="'status-pill tone-' + current.tone">
+                  <mat-icon aria-hidden="true">{{ current.icon }}</mat-icon>
+                  {{ current.statusLabel | translate }}
+                </span>
+              } @else if (state.allCompleted) {
+                <span class="status-pill tone-completed">
+                  <mat-icon aria-hidden="true">check</mat-icon>
+                  {{ 'acquisition.statuses.COMPLETED' | translate }}
+                </span>
+              } @else {
+                <span class="summary-value">{{ 'acquisition.notAvailable' | translate }}</span>
               }
+            </div>
+            <div class="summary-item summary-progress">
+              <span class="summary-label" id="acquisition-progress-label">
+                {{ 'acquisition.summary.progress' | translate }}
+              </span>
+              <span class="summary-value">
+                {{
+                  'acquisition.summary.completedCount'
+                    | translate: { completed: state.completedCount, total: totalStages }
+                }}
+              </span>
+              <mat-progress-bar
+                mode="determinate"
+                [value]="(state.completedCount / totalStages) * 100"
+                aria-labelledby="acquisition-progress-label"
+              ></mat-progress-bar>
+            </div>
+          </div>
 
-              <dl>
-                <div>
-                  <dt>{{ 'acquisition.fields.completedOn' | translate }}</dt>
-                  <dd>{{ stage.completedOn || ('acquisition.notAvailable' | translate) }}</dd>
-                </div>
-                @if (stage.details?.actorName) {
-                  <div>
-                    <dt>{{ 'acquisition.fields.actor' | translate }}</dt>
-                    <dd>{{ stage.details?.actorName }}</dd>
-                  </div>
-                }
-                @if (stage.details?.amount !== null && stage.details?.amount !== undefined) {
-                  <div>
-                    <dt>{{ 'acquisition.fields.amount' | translate }}</dt>
-                    <dd>{{ stage.details?.amount }} {{ stage.details?.currencyCode }}</dd>
-                  </div>
-                }
-                @if (stage.details?.reason) {
-                  <div>
-                    <dt>{{ 'acquisition.fields.reason' | translate }}</dt>
-                    <dd>{{ stage.details?.reason }}</dd>
-                  </div>
-                }
-              </dl>
-            </mat-card-content>
-          </mat-card>
-          @if (!last) {
-            <div class="connector" [class.connector-completed]="stage.status === 'COMPLETED'" aria-hidden="true"></div>
+          @if (state.blocked; as blocked) {
+            <div class="blocked-notice" role="alert">
+              <mat-icon aria-hidden="true">{{ blocked.icon }}</mat-icon>
+              <div>
+                <p class="blocked-title">
+                  {{ 'acquisition.summary.blocked' | translate: { stage: (blocked.label | translate) } }}
+                </p>
+                <p>{{ blocked.reason || ('acquisition.messages.noReason' | translate) }}</p>
+              </div>
+            </div>
           }
-        </article>
-      }
-    </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="journey">
+        <mat-card-content>
+          <ol class="journey-track" [attr.aria-label]="'acquisition.journey' | translate">
+            @for (stage of state.stages; track stage.code; let index = $index) {
+              <li
+                class="stage-node"
+                [class.current-stage]="stage.current"
+                [class.connector-completed]="stage.completed"
+                [attr.data-stage]="stage.code"
+                [attr.data-tone]="stage.tone"
+                [attr.aria-current]="stage.current ? 'step' : null"
+                [attr.aria-labelledby]="'acquisition-stage-' + stage.code"
+              >
+                <div [class]="'stage-marker tone-' + stage.tone" aria-hidden="true">
+                  <mat-icon>{{ stage.icon }}</mat-icon>
+                </div>
+
+                <div class="stage-content">
+                  <header class="stage-header">
+                    <span class="stage-step">
+                      {{ 'acquisition.step' | translate: { step: index + 1, total: totalStages } }}
+                    </span>
+                    <h3 [id]="'acquisition-stage-' + stage.code">{{ stage.label | translate }}</h3>
+                  </header>
+
+                  <div class="stage-badges">
+                    <span [class]="'status-pill tone-' + stage.tone">
+                      <mat-icon aria-hidden="true">{{ stage.icon }}</mat-icon>
+                      {{ stage.statusLabel | translate }}
+                    </span>
+                    @if (stage.current) {
+                      <span class="current-indicator">
+                        <mat-icon aria-hidden="true">play_arrow</mat-icon>
+                        {{ 'acquisition.currentStage' | translate }}
+                      </span>
+                    }
+                  </div>
+
+                  <dl class="stage-details">
+                    @if (stage.area; as area) {
+                      <div>
+                        <dt>{{ 'acquisition.fields.area' | translate }}</dt>
+                        <dd>{{ area | translate }}</dd>
+                      </div>
+                    }
+                    @if (stage.showActor) {
+                      <div>
+                        <dt>{{ 'acquisition.fields.actor' | translate }}</dt>
+                        <dd>{{ stage.actorName || ('acquisition.notAvailable' | translate) }}</dd>
+                      </div>
+                    }
+                    <div>
+                      <dt>{{ stage.dateLabel | translate }}</dt>
+                      <dd>
+                        @if (stage.date; as date) {
+                          <time [attr.datetime]="date">
+                            {{ stage.dateHasTime ? (date | datetimeFormat) : (date | dateFormat) }}
+                          </time>
+                        } @else {
+                          {{ 'acquisition.notAvailable' | translate }}
+                        }
+                      </dd>
+                    </div>
+                    @if (stage.accountStatusLabel; as accountStatus) {
+                      <div>
+                        <dt>{{ 'acquisition.fields.accountStatus' | translate }}</dt>
+                        <dd>{{ accountStatus | translate }}</dd>
+                      </div>
+                    }
+                    @if (stage.showTransaction) {
+                      <div>
+                        <dt>{{ 'acquisition.fields.amount' | translate }}</dt>
+                        <dd>
+                          @if (stage.formattedExactAmount !== null) {
+                            {{ stage.formattedExactAmount }} {{ stage.currencyCode }}
+                          } @else if (stage.amount !== null) {
+                            {{ stage.amount | formatNumber }} {{ stage.currencyCode }}
+                          } @else {
+                            {{ 'acquisition.notAvailable' | translate }}
+                          }
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{{ 'acquisition.fields.transaction' | translate }}</dt>
+                        <dd>
+                          @if (stage.transactionId !== null) {
+                            <a
+                              [routerLink]="['../transactions', stage.transactionId]"
+                              [attr.aria-label]="'acquisition.viewTransaction' | translate: { id: stage.transactionId }"
+                            >
+                              #{{ stage.transactionId }}
+                            </a>
+                          } @else {
+                            {{ 'acquisition.notAvailable' | translate }}
+                          }
+                        </dd>
+                      </div>
+                    }
+                    @if (stage.requirement; as requirement) {
+                      <div>
+                        <dt>{{ 'acquisition.fields.requirement' | translate }}</dt>
+                        <dd>{{ requirement | translate }}</dd>
+                      </div>
+                    }
+                    @if (stage.showReason) {
+                      <div>
+                        <dt>{{ 'acquisition.fields.reason' | translate }}</dt>
+                        <dd>{{ stage.reason || ('acquisition.messages.noReason' | translate) }}</dd>
+                      </div>
+                    }
+                  </dl>
+                </div>
+              </li>
+            }
+          </ol>
+        </mat-card-content>
+      </mat-card>
+    }
+    @case ('error') {
+      <div class="state-message error-state" role="alert">
+        <mat-icon aria-hidden="true">error_outline</mat-icon>
+        <span>
+          @switch (state.error) {
+            @case ('forbidden') {
+              {{ 'acquisition.errors.forbidden' | translate }}
+            }
+            @case ('not-found') {
+              {{ 'acquisition.errors.notFound' | translate }}
+            }
+            @default {
+              {{ 'acquisition.errors.generic' | translate }}
+            }
+          }
+        </span>
+        @if (state.error !== 'forbidden') {
+          <button mat-stroked-button color="primary" type="button" (click)="retry()">
+            {{ 'acquisition.retry' | translate }}
+          </button>
+        }
+      </div>
+    }
+    @default {
+      <div class="state-message" role="status">
+        <mat-icon aria-hidden="true">info_outline</mat-icon>
+        <span>{{ 'acquisition.empty' | translate }}</span>
+      </div>
+    }
   }
 </section>

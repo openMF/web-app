@@ -55,7 +55,7 @@
     </div>
 
     <div class="tasks-progress" aria-hidden="true">
-      <span class="tasks-progress-bar" [style.width.%]="enabledPercent"></span>
+      <span class="tasks-progress-bar" [style.width.%]="selectedPercent"></span>
     </div>
 
     @if (makerCheckerEnabled === false) {
@@ -93,8 +93,8 @@
         [attr.aria-label]="'labels.inputs.Status' | translate"
       >
         <mat-button-toggle value="all">{{ 'labels.inputs.All' | translate }}</mat-button-toggle>
-        <mat-button-toggle value="enabled">{{ 'labels.inputs.Needs approval' | translate }}</mat-button-toggle>
-        <mat-button-toggle value="notEnabled">{{ 'labels.inputs.No approval needed' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="selected">{{ 'labels.inputs.Needs approval' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="notSelected">{{ 'labels.inputs.No approval needed' | translate }}</mat-button-toggle>
         @if (editing) {
           <mat-button-toggle value="changed">
             {{ 'labels.inputs.Changed tasks' | translate }}

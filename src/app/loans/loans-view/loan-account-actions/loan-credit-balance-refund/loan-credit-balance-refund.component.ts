@@ -113,8 +113,8 @@ export class LoanCreditBalanceRefundComponent extends LoanAccountActionsBaseComp
       ? this.loanService.applyWorkingCapitalLoanActionCommand(this.loanId, data, 'creditBalanceRefund')
       : this.loanService.submitLoanActionButton(this.loanId, data, this.dataObject.type.code.split('.')[1]);
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (_response: any) => {
-        this.gotoLoanView('transactions');
+      next: (response: any) => {
+        this.gotoLoanView('transactions', response);
       },
       error: () => {
         // ErrorHandlerInterceptor already alerts the user about the failed request. Reset the
