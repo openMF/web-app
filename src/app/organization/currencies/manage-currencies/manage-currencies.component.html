@@ -37,7 +37,7 @@
           mat-raised-button
           class="add-currency-button"
           color="primary"
-          [disabled]="!currencyForm.valid"
+          [disabled]="!currencyForm.valid || isSubmitting"
           (click)="addCurrency()"
           [attr.aria-label]="'labels.buttons.Add Currency' | translate"
           [title]="'labels.buttons.Add Currency' | translate"
