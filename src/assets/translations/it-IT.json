@@ -2451,7 +2451,8 @@
       "Report issue": "Segnala un problema",
       "Create Fee Refund": "Crea rimborso commissione",
       "Stay on this page": "Rimani su questa pagina",
-      "Leave and discard changes": "Esci e scarta le modifiche"
+      "Leave and discard changes": "Esci e scarta le modifiche",
+      "Clear filters": "Cancella filtri"
     },
     "catalogs": {
       "% Amount": "Quantità",
@@ -2748,7 +2749,11 @@
       "Deposit Type": "Tipo di deposito",
       "Share Building Contribution": "Contributo alla costituzione di quote",
       "Share Solidarity Fund": "Fondo di solidarietà delle quote",
-      "Fee Refund": "Rimborso commissione"
+      "Fee Refund": "Rimborso commissione",
+      "All types": "Tutti i tipi",
+      "Core": "Di base",
+      "Custom": "Personalizzato",
+      "Uncategorized": "Senza categoria"
     },
     "commons": {
       "50 characters long": "50 caratteri di lunghezza",
@@ -5636,7 +5641,8 @@
       "Supported Fee Refund Types": "Tipi di rimborso commissione supportati",
       "Skip Fee Refund Transaction Posting": "Salta la registrazione del rimborso commissione",
       "Total Interest Refund": "Rimborso interessi totale",
-      "Total Fee Refund": "Rimborso commissione totale"
+      "Total Fee Refund": "Rimborso commissione totale",
+      "Search reports": "Cerca per nome, descrizione o parametro"
     },
     "links": {
       "Community": "Comunità",
@@ -7225,7 +7231,13 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Su Windows e Linux, le combinazioni di tasti AltGr nei campi modulo non attivano scorciatoie.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Esegui report utilizza P e Disconnetti utilizza O per evitare conflitti con le scorciatoie di sistema del desktop.",
       "Request sent for approval": "La richiesta n. {{commandId}} è stata inviata per l'approvazione. Avrà effetto quando un verificatore la approverà nella casella del verificatore.",
-      "Sent for approval": "La richiesta è stata inviata per l'approvazione. Avrà effetto quando un verificatore la approverà nella casella del verificatore."
+      "Sent for approval": "La richiesta è stata inviata per l'approvazione. Avrà effetto quando un verificatore la approverà nella casella del verificatore.",
+      "No description": "Nessuna descrizione",
+      "No reports found": "Nessun report trovato.",
+      "No reports match the filters": "Nessun report corrisponde ai filtri.",
+      "Report has no parameters": "Questo report non ha parametri.",
+      "Reports could not be loaded": "Impossibile caricare i report.",
+      "Reports summary": "{{total}} report: {{core}} di base e {{custom}} personalizzati"
     },
     "permissions": {
       "actions": {

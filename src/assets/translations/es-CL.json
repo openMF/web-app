@@ -2451,7 +2451,8 @@
       "Report issue": "Reportar problema",
       "Create Fee Refund": "Crear reembolso de comisión",
       "Stay on this page": "Permanecer en esta página",
-      "Leave and discard changes": "Salir y descartar cambios"
+      "Leave and discard changes": "Salir y descartar cambios",
+      "Clear filters": "Borrar filtros"
     },
     "catalogs": {
       "% Amount": "% Monto",
@@ -2748,7 +2749,11 @@
       "Share Building Contribution": "Aporte para la formación de acciones",
       "Share Solidarity Fund": "Fondo de solidaridad de acciones",
       "SemiWeeks": "SemiWeeks",
-      "Fee Refund": "Reembolso de comisión"
+      "Fee Refund": "Reembolso de comisión",
+      "All types": "Todos los tipos",
+      "Core": "Básico",
+      "Custom": "Personalizado",
+      "Uncategorized": "Sin categoría"
     },
     "commons": {
       "50 characters long": "50 caracteres de largo",
@@ -5636,7 +5641,8 @@
       "Supported Fee Refund Types": "Tipos de reembolso de comisión admitidos",
       "Skip Fee Refund Transaction Posting": "Omitir el registro del reembolso de comisión",
       "Total Interest Refund": "Reembolso total de intereses",
-      "Total Fee Refund": "Reembolso total de comisión"
+      "Total Fee Refund": "Reembolso total de comisión",
+      "Search reports": "Buscar por nombre, descripción o parámetro"
     },
     "links": {
       "Community": "Comunidad",
@@ -7225,7 +7231,13 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "En Windows y Linux, las combinaciones de teclas AltGr en campos de formulario no activan atajos.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Ejecutar reporte usa P y Cerrar sesión usa O para evitar conflictos con los atajos del sistema de escritorio.",
       "Request sent for approval": "La solicitud #{{commandId}} fue enviada para aprobación. Se aplicará cuando un verificador la apruebe en la bandeja del verificador.",
-      "Sent for approval": "La solicitud fue enviada para aprobación. Se aplicará cuando un verificador la apruebe en la bandeja del verificador."
+      "Sent for approval": "La solicitud fue enviada para aprobación. Se aplicará cuando un verificador la apruebe en la bandeja del verificador.",
+      "No description": "Sin descripción",
+      "No reports found": "No se encontraron reportes.",
+      "No reports match the filters": "Ningún reporte coincide con los filtros.",
+      "Report has no parameters": "Este reporte no tiene parámetros.",
+      "Reports could not be loaded": "No se pudieron cargar los reportes.",
+      "Reports summary": "{{total}} reportes: {{core}} básicos y {{custom}} personalizados"
     },
     "permissions": {
       "actions": {

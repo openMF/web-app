@@ -2451,7 +2451,8 @@
       "Report issue": "Ziņot par problēmu",
       "Create Fee Refund": "Izveidot maksas atmaksu",
       "Stay on this page": "Palikt šajā lapā",
-      "Leave and discard changes": "Aiziet un atmest izmaiņas"
+      "Leave and discard changes": "Aiziet un atmest izmaiņas",
+      "Clear filters": "Notīrīt filtrus"
     },
     "catalogs": {
       "% Amount": "Summa",
@@ -2748,7 +2749,11 @@
       "Deposit Type": "Noguldījuma veids",
       "Share Building Contribution": "Iemaksa daļu veidošanai",
       "Share Solidarity Fund": "Daļu solidaritātes fonds",
-      "Fee Refund": "Maksas atmaksa"
+      "Fee Refund": "Maksas atmaksa",
+      "All types": "Visi veidi",
+      "Core": "Pamata",
+      "Custom": "Pielāgots",
+      "Uncategorized": "Bez kategorijas"
     },
     "commons": {
       "50 characters long": "50 rakstzīmes garš",
@@ -5636,7 +5641,8 @@
       "Supported Fee Refund Types": "Atbalstītie maksas atmaksas veidi",
       "Skip Fee Refund Transaction Posting": "Izlaist maksas atmaksas ierakstu",
       "Total Interest Refund": "Kopējā procentu atmaksa",
-      "Total Fee Refund": "Kopējā maksas atmaksa"
+      "Total Fee Refund": "Kopējā maksas atmaksa",
+      "Search reports": "Meklēt pēc nosaukuma, apraksta vai parametra"
     },
     "links": {
       "Community": "kopiena",
@@ -7225,7 +7231,13 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Operētājsistēmās Windows un Linux AltGr taustiņu kombinācijas formas laukos neaktivizē saīsnes.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Palaist ziņojumu izmanto P un Izlogoties izmanto O, lai izvairītos no konfliktiem ar darbvirsmas sistēmas saīsnēm.",
       "Request sent for approval": "Pieprasījums Nr. {{commandId}} nosūtīts apstiprināšanai. Tas stāsies spēkā, kad pārbaudītājs to apstiprinās pārbaudītāja iesūtnē.",
-      "Sent for approval": "Pieprasījums nosūtīts apstiprināšanai. Tas stāsies spēkā, kad pārbaudītājs to apstiprinās pārbaudītāja iesūtnē."
+      "Sent for approval": "Pieprasījums nosūtīts apstiprināšanai. Tas stāsies spēkā, kad pārbaudītājs to apstiprinās pārbaudītāja iesūtnē.",
+      "No description": "Nav apraksta",
+      "No reports found": "Atskaites netika atrastas.",
+      "No reports match the filters": "Filtriem neatbilst neviena atskaite.",
+      "Report has no parameters": "Šai atskaitei nav parametru.",
+      "Reports could not be loaded": "Atskaites neizdevās ielādēt.",
+      "Reports summary": "Atskaites: {{total}} ({{core}} pamata un {{custom}} pielāgotas)"
     },
     "permissions": {
       "actions": {

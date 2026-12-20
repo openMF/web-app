@@ -2451,7 +2451,8 @@
       "Report issue": "문제 신고",
       "Create Fee Refund": "수수료 환불 생성",
       "Stay on this page": "이 페이지에 머무르기",
-      "Leave and discard changes": "변경 사항 버리고 나가기"
+      "Leave and discard changes": "변경 사항 버리고 나가기",
+      "Clear filters": "필터 지우기"
     },
     "catalogs": {
       "% Amount": "양",
@@ -2748,7 +2749,11 @@
       "Deposit Type": "입금 유형",
       "Share Building Contribution": "출자금 적립 기여금",
       "Share Solidarity Fund": "출자 연대 기금",
-      "Fee Refund": "수수료 환불"
+      "Fee Refund": "수수료 환불",
+      "All types": "모든 유형",
+      "Core": "기본",
+      "Custom": "사용자 지정",
+      "Uncategorized": "분류 없음"
     },
     "commons": {
       "50 characters long": "50자(영문 기준)",
@@ -5636,7 +5641,8 @@
       "Supported Fee Refund Types": "지원되는 수수료 환불 유형",
       "Skip Fee Refund Transaction Posting": "수수료 환불 거래 게시 건너뛰기",
       "Total Interest Refund": "총 이자 환불",
-      "Total Fee Refund": "총 수수료 환불"
+      "Total Fee Refund": "총 수수료 환불",
+      "Search reports": "이름, 설명 또는 매개변수로 검색"
     },
     "links": {
       "Community": "지역 사회",
@@ -7225,7 +7231,13 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Windows 및 Linux에서는 양식 필드의 AltGr 키 조합이 단축키를 실행하지 않습니다.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "데스크톱 시스템 단축키와의 충돌을 방지하기 위해 보고서 실행은 P를, 로그아웃은 O를 사용합니다.",
       "Request sent for approval": "요청 #{{commandId}}이(가) 승인을 위해 전송되었습니다. 검토자가 검토자 수신함에서 승인하면 적용됩니다.",
-      "Sent for approval": "요청이 승인을 위해 전송되었습니다. 검토자가 검토자 수신함에서 승인하면 적용됩니다."
+      "Sent for approval": "요청이 승인을 위해 전송되었습니다. 검토자가 검토자 수신함에서 승인하면 적용됩니다.",
+      "No description": "설명 없음",
+      "No reports found": "보고서를 찾을 수 없습니다.",
+      "No reports match the filters": "필터와 일치하는 보고서가 없습니다.",
+      "Report has no parameters": "이 보고서에는 매개변수가 없습니다.",
+      "Reports could not be loaded": "보고서를 불러올 수 없습니다.",
+      "Reports summary": "보고서 {{total}}개: 기본 {{core}}개, 사용자 지정 {{custom}}개"
     },
     "permissions": {
       "actions": {
