@@ -26,6 +26,7 @@ export const STATUS_LABELS: Record<string, string> = {
   COMPLETED: extract('creditOrigination.statuses.COMPLETED'),
   CURRENT: extract('creditOrigination.statuses.CURRENT'),
   PENDING: extract('creditOrigination.statuses.PENDING'),
+  PAUSED: extract('creditOrigination.scoring.paused'),
   REJECTED: extract('creditOrigination.statuses.REJECTED'),
   BLOCKED: extract('creditOrigination.statuses.BLOCKED'),
   FAILED: extract('creditOrigination.statuses.FAILED'),
@@ -35,6 +36,11 @@ export const STATUS_LABELS: Record<string, string> = {
 };
 
 export const COMPONENT_LABELS: Record<string, string> = {
+  IDENTITY: extract('creditOrigination.scoring.components.IDENTITY'),
+  BANK_STATEMENTS: extract('creditOrigination.scoring.components.BANK_STATEMENTS'),
+  LEGAL_DOCUMENTATION: extract('creditOrigination.scoring.components.LEGAL_DOCUMENTATION'),
+  CUSTOMER_PROFILE: extract('creditOrigination.customerProfile'),
+  PAYMENT_CAPACITY: extract('creditOrigination.scoring.components.PAYMENT_CAPACITY'),
   SAT: extract('creditOrigination.scoring.components.SAT'),
   CREDIT_BUREAU: extract('creditOrigination.scoring.components.CREDIT_BUREAU'),
   RUG: extract('creditOrigination.scoring.components.RUG'),
@@ -48,7 +54,41 @@ export const COMPONENT_STATUS_LABELS: Record<string, string> = {
   COMPLETED: extract('creditOrigination.scoring.statuses.COMPLETED'),
   FAILED: extract('creditOrigination.scoring.statuses.FAILED'),
   REJECTED: extract('creditOrigination.scoring.statuses.REJECTED'),
-  UNAVAILABLE: extract('creditOrigination.scoring.statuses.UNAVAILABLE')
+  UNAVAILABLE: extract('creditOrigination.scoring.statuses.UNAVAILABLE'),
+  NOT_APPLICABLE: extract('creditOrigination.scoring.statuses.NOT_APPLICABLE'),
+  PAUSED: extract('creditOrigination.scoring.paused'),
+  INVALID_EVIDENCE: extract('creditOrigination.scoring.statuses.INVALID_EVIDENCE'),
+  POLICY_UNRESOLVED: extract('creditOrigination.scoring.statuses.POLICY_UNRESOLVED')
+};
+
+export const CUSTOMER_PROFILE_LABELS = {
+  NATURAL_PERSON: extract('labels.heading.Natural Person'),
+  SOLE_PROPRIETORSHIP: extract('creditOrigination.profiles.SOLE_PROPRIETORSHIP'),
+  LEGAL_ENTITY: extract('labels.heading.Legal Entity')
+};
+
+export const SCORE_OUTCOME_LABELS = {
+  PRE_APPROVED: extract('creditOrigination.scoring.outcomes.PRE_APPROVED'),
+  HUMAN_REVIEW: extract('creditOrigination.scoring.outcomes.HUMAN_REVIEW'),
+  REJECTED: extract('creditOrigination.statuses.REJECTED')
+};
+
+export const CRM_SYNC_LABELS: Record<string, string> = {
+  AVAILABLE: extract('creditOrigination.sync.available'),
+  MISSING: extract('creditOrigination.sync.missing'),
+  STALE: extract('creditOrigination.sync.stale'),
+  UNAVAILABLE: extract('creditOrigination.unavailable')
+};
+
+export const DECISION_LABELS: Record<string, { label: string; stage: string }> = {
+  CREDIT_BUREAU_AUTHORIZATION: {
+    label: extract('creditOrigination.timeline.bureauAuthorization'),
+    stage: 'PARAMETRIC_SCORE'
+  },
+  HUMAN_REVIEW: { label: SCORE_OUTCOME_LABELS.HUMAN_REVIEW, stage: 'CREDIT_ANALYSIS' },
+  AML_DECISION: { label: extract('creditOrigination.timeline.amlDecision'), stage: 'CREDIT_ANALYSIS' },
+  ONBOARDING_APPROVAL: { label: extract('creditOrigination.timeline.onboardingApproval'), stage: 'ONBOARDING' },
+  COMMITTEE_DECISION: { label: extract('creditOrigination.timeline.committeeDecision'), stage: 'APPROVAL' }
 };
 
 export const AGING_LABELS: Record<string, string> = {

@@ -765,7 +765,14 @@
       "title": "현재 단계 경과 시간",
       "unavailable": "이 서버에서는 단계 경과 기간을 제공하지 않습니다.",
       "unknownDays": "알 수 없음",
-      "unknownNote": "단계 진입 증빙이 없거나 유효하지 않아 단계 경과 시간을 확인할 수 없습니다."
+      "unknownNote": "단계 진입 증빙이 없거나 유효하지 않아 단계 경과 시간을 확인할 수 없습니다.",
+      "inactivity": "미처리 일수",
+      "lastAction": "마지막 기록된 조치",
+      "traffic": {
+        "YELLOW": "1~5일",
+        "ORANGE": "6~10일",
+        "RED": "10일 초과"
+      }
     },
     "dashboard": {
       "description": "사용자의 지점 계층에 있는 활성 여신 신청을 현재 심사 단계별로 보여줍니다.",
@@ -793,7 +800,8 @@
         "allProducts": "모든 상품",
         "office": "지점",
         "product": "대출 상품",
-        "reset": "필터 초기화"
+        "reset": "필터 초기화",
+        "allProfiles": "모든 고객 프로필"
       },
       "kpis": {
         "activeProspects": "활성 잠재 고객",
@@ -803,7 +811,9 @@
         "prospectNote": "잠재 고객 수는 고유 고객 기준이며, 한 고객이 여러 신청을 가질 수 있습니다.",
         "scoring": "파라메트릭 평가 중",
         "stalled": "{{days}}일 초과 정체",
-        "unknownAging": "경과 기간을 알 수 없는 신청 {{count}}건은 정상으로 집계되지 않습니다."
+        "unknownAging": "경과 기간을 알 수 없는 신청 {{count}}건은 정상으로 집계되지 않습니다.",
+        "scoreDistribution": "점수 분포",
+        "slaCompliance": "SLA 준수율"
       },
       "loading": "여신 심사 대시보드를 불러오는 중...",
       "scoringBreakdown": {
@@ -815,7 +825,7 @@
         "customer": "고객",
         "days": "단계 경과 일수",
         "description": "현재 단계에 달력 기준 {{days}}일을 초과하여 머문 신청이며, 가장 오래된 순서로 표시됩니다.",
-        "empty": "이 필터에 해당하는 정체된 신청이 없습니다.",
+        "empty": "이 필터에서 빨간색 기준인 달력 기준 {{days}}일을 초과한 신청이 없습니다.",
         "noProspect": "잠재 고객 기록 없음",
         "offsetLimit": "정체된 신청은 처음 {{max}}건까지만 페이지로 볼 수 있습니다. 나머지를 보려면 필터를 좁히세요.",
         "openApplication": "신청 {{id}}의 심사 상태 열기",
@@ -846,7 +856,11 @@
         "RPC": "RPC – 공공 상업 등기부",
         "RUG": "RUG – 동산 담보 등기부",
         "SAT": "SAT – 국세청",
-        "SYNTAGE": "Syntage 점수"
+        "SYNTAGE": "Syntage 점수",
+        "IDENTITY": "신원",
+        "BANK_STATEMENTS": "은행 거래 명세서",
+        "LEGAL_DOCUMENTATION": "법적 서류",
+        "PAYMENT_CAPACITY": "상환 능력"
       },
       "description": "SAT, 신용평가기관, Syntage 점수는 필수입니다. RUG와 RPC는 참고용이며 진행을 막지 않습니다.",
       "missing": "필수 증빙이 없습니다.",
@@ -858,11 +872,31 @@
         "IN_PROGRESS": "진행 중",
         "PENDING": "대기 중",
         "REJECTED": "거부됨",
-        "UNAVAILABLE": "증빙 없음"
+        "UNAVAILABLE": "증빙 없음",
+        "NOT_APPLICABLE": "해당 없음",
+        "INVALID_EVIDENCE": "유효하지 않은 증빙",
+        "POLICY_UNRESOLVED": "정책 검토 대기 중"
       },
       "title": "파라메트릭 평가",
       "unavailable": "이 서버에서는 평가 구성 요소 증빙을 제공하지 않습니다.",
-      "unknownComponent": "알 수 없는 구성 요소"
+      "unknownComponent": "알 수 없는 구성 요소",
+      "mandatoryFilters": "필수 검증 항목",
+      "weightedComponents": "가중 평가 항목",
+      "optionalComponents": "선택 평가 항목",
+      "resultUnavailable": "종합 점수와 결과를 확인할 수 없습니다.",
+      "unavailablePoints": "— / {{max}}",
+      "outcomes": {
+        "PRE_APPROVED": "사전 승인",
+        "HUMAN_REVIEW": "검토 중"
+      },
+      "finalScore": "최종 점수",
+      "accumulatedPoints": "누적 점수",
+      "projectedOutcome": "예상 결과 · {{outcome}}",
+      "notFinalized": "최종 점수 대기 중",
+      "filtersPending": "필수 검증 대기 중",
+      "statementMonths": "{{received}}개월 제출 · {{required}}개월 필요",
+      "paused": "신청 보류",
+      "capacityPause": "금융 약정이 소득의 30% 이상입니다."
     },
     "staff": {
       "none": "배정된 대출 담당자가 없습니다.",
@@ -876,14 +910,31 @@
       "entered": "{{stage}} 진입",
       "note": "이 보드의 시각 정보로만 구성되었습니다. 전체 활동 기록이 아닙니다.",
       "title": "기록된 단계 시각",
-      "updated": "{{stage}} 업데이트"
+      "updated": "{{stage}} 업데이트",
+      "humanDecision": "담당자 결정",
+      "bureauAuthorization": "신용정보 조회 승인",
+      "amlDecision": "AML/CFT 결정",
+      "onboardingApproval": "등록 승인",
+      "committeeDecision": "위원회 결정",
+      "auditTitle": "대출 심사 감사 기록"
     },
     "tracker": {
       "label": "심사 워크플로",
       "viewing": "선택한 단계"
     },
     "unavailable": "사용할 수 없음",
-    "unknownStage": "알 수 없는 단계"
+    "unknownStage": "알 수 없는 단계",
+    "readOnly": "읽기 전용",
+    "customerProfile": "고객 프로필",
+    "crmSync": "CRM 동기화",
+    "profiles": {
+      "SOLE_PROPRIETORSHIP": "개인사업자"
+    },
+    "sync": {
+      "available": "동기화됨",
+      "missing": "일치하는 CRM 기록 없음",
+      "stale": "CRM 데이터가 오래됨"
+    }
   },
   "acquisition": {
     "title": "고객 획득 상태",

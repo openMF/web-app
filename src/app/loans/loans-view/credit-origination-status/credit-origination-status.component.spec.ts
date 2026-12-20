@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { DatePipe } from '@angular/common';
+import { DOCUMENT, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
@@ -24,6 +24,7 @@ import {
   CreditOriginationBoard,
   CreditOriginationScoreComponent,
   CreditOriginationStageStatus,
+  CreditParametricScore,
   normalizeCreditOriginationBoard,
   normalizeTimestamp
 } from '../../models/credit-origination-board.model';
@@ -109,6 +110,19 @@ describe('CreditOriginationStatusComponent', () => {
             }
           : null
     }))
+  };
+
+  const completeScore: CreditParametricScore = {
+    state: 'FINALIZED',
+    customerProfile: 'NATURAL_PERSON',
+    scoringProfile: 'NATURAL_PERSON',
+    accumulatedPoints: 100,
+    maxPoints: 100,
+    finalScore: 100,
+    outcome: 'PRE_APPROVED',
+    projectedOutcome: null,
+    pendingRequirements: [],
+    pauseReason: null
   };
 
   /** A response from a plugin that predates WEB-1412. */
@@ -368,27 +382,252 @@ describe('CreditOriginationStatusComponent', () => {
 
     const items = query('.score-item');
     expect(items.map((item) => item.querySelector('strong')?.textContent?.trim())).toEqual([
-      'creditOrigination.scoring.components.SAT',
       'creditOrigination.scoring.components.CREDIT_BUREAU',
+      'creditOrigination.scoring.components.SYNTAGE',
+      'creditOrigination.scoring.components.SAT',
       'creditOrigination.scoring.components.RUG',
-      'creditOrigination.scoring.components.RPC',
-      'creditOrigination.scoring.components.SYNTAGE'
+      'creditOrigination.scoring.components.RPC'
     ]);
     expect(items.map((item) => item.querySelector('.pill')?.textContent?.trim())).toEqual([
       'creditOrigination.scoring.required',
       'creditOrigination.scoring.required',
+      'creditOrigination.scoring.required',
       'creditOrigination.scoring.optional',
-      'creditOrigination.scoring.optional',
-      'creditOrigination.scoring.required'
+      'creditOrigination.scoring.optional'
     ]);
-    expect(items[0].querySelector('.score-status')?.classList).toContain('co-status-completed');
-    expect(items[1].querySelector('.score-status')?.classList).toContain('co-status-failed');
-    expect(items[2].querySelector('.score-status')?.classList).toContain('co-status-in-progress');
-    expect(items[4].querySelector('.score-status')?.textContent).toContain(
+    expect(items[0].querySelector('.score-status')?.classList).toContain('co-status-failed');
+    expect(items[1].querySelector('.score-status')?.textContent).toContain(
       'creditOrigination.scoring.statuses.UNAVAILABLE'
     );
-    expect(items[0].textContent).toContain('sat-77');
-    expect(items[1].textContent).toContain('Provider timeout');
+    expect(items[2].querySelector('.score-status')?.classList).toContain('co-status-completed');
+    expect(items[3].querySelector('.score-status')?.classList).toContain('co-status-in-progress');
+    expect(items[2].textContent).toContain('sat-77');
+    expect(items[0].textContent).toContain('Provider timeout');
+  });
+
+  it.each([
+    { finalScore: 100, outcome: 'PRE_APPROVED', label: 'creditOrigination.scoring.outcomes.PRE_APPROVED' },
+    { finalScore: 74, outcome: 'HUMAN_REVIEW', label: 'creditOrigination.scoring.outcomes.HUMAN_REVIEW' },
+    { finalScore: 0, outcome: 'REJECTED', label: 'creditOrigination.statuses.REJECTED' }
+  ] as const)(
+    'renders the supplied final score $finalScore and outcome $outcome',
+    async ({ finalScore, outcome, label }) => {
+      await setup(of({ ...board, parametricScore: { ...completeScore, finalScore, outcome } }));
+      const [result] = query('.score-result');
+      expect(result.textContent).toContain(`${finalScore}/100`);
+      expect(result.textContent).toContain(label);
+      expect(result.textContent).toContain('creditOrigination.scoring.finalScore');
+    }
+  );
+
+  it('shows pending scoring requirements even without component details', async () => {
+    const parametricScore: CreditParametricScore = {
+      ...completeScore,
+      state: 'FILTERS_PENDING',
+      finalScore: null,
+      outcome: null,
+      pendingRequirements: [
+        'BANK_STATEMENTS',
+        'LEGAL_DOCUMENTATION'
+      ]
+    };
+    const stages = board.stages.map(({ scoreComponents: _components, ...stage }) => stage);
+    await setup(of({ ...board, currentStage: 'COMPLIANCE', parametricScore, stages }));
+
+    const blockers = query('.score-item.missing');
+    expect(blockers.map((row) => row.querySelector('strong')?.textContent?.trim())).toEqual([
+      'creditOrigination.scoring.components.BANK_STATEMENTS',
+      'creditOrigination.scoring.components.LEGAL_DOCUMENTATION'
+    ]);
+    expect(blockers.every((row) => row.querySelector('.co-status-pending.score-status'))).toBe(true);
+  });
+
+  it('falls back to component status for a blank evaluation and honors a supplied evaluation', async () => {
+    const scoreComponents = [
+      { ...components[0], evaluation: '  ' },
+      { ...components[1], evaluation: 'PENDING' }
+    ];
+    const stages = board.stages.map((stage) =>
+      stage.code === 'PARAMETRIC_SCORE' ? { ...stage, scoreComponents, pendingRequirements: [] } : stage
+    );
+    await setup(of({ ...board, stages }));
+
+    expect(query('.score-item').map((row) => row.querySelector('.score-status')?.textContent?.trim())).toEqual([
+      'creditOrigination.scoring.statuses.PENDING',
+      'creditOrigination.scoring.statuses.COMPLETED'
+    ]);
+  });
+
+  it('shows a finalized outcome when its numeric score is unavailable', async () => {
+    const parametricScore: CreditParametricScore = { ...completeScore, finalScore: null };
+    await setup(of({ ...board, parametricScore }));
+
+    const [result] = query('.score-result');
+    expect(result.textContent).toContain('creditOrigination.unavailable');
+    expect(result.textContent).toContain('creditOrigination.scoring.outcomes.PRE_APPROVED');
+    expect(result.textContent).not.toContain('creditOrigination.scoring.projectedOutcome');
+    expect(result.querySelector('mat-progress-bar')).toBeNull();
+  });
+
+  it.each([
+    80,
+    null
+  ])('shows a projected outcome when accumulated points are %s', async (accumulatedPoints) => {
+    const parametricScore: CreditParametricScore = {
+      ...completeScore,
+      state: 'IN_PROGRESS',
+      finalScore: null,
+      outcome: null,
+      accumulatedPoints,
+      projectedOutcome: 'PRE_APPROVED',
+      pendingRequirements: ['SAT']
+    };
+    const stages = board.stages.map((stage) =>
+      stage.code === 'PARAMETRIC_SCORE' ? { ...stage, pendingRequirements: null } : stage
+    );
+    await setup(of({ ...board, parametricScore, stages }));
+
+    const [result] = query('.score-result');
+    expect(result.textContent).toContain(accumulatedPoints === null ? 'creditOrigination.unavailable' : '80/100');
+    expect(result.textContent).toContain('creditOrigination.scoring.accumulatedPoints');
+    expect(result.textContent).toContain('creditOrigination.scoring.projectedOutcome');
+    expect(result.textContent).not.toContain('creditOrigination.scoring.finalScore');
+    expect(query('.requirements li')[0].textContent).toContain('creditOrigination.scoring.components.SAT');
+  });
+
+  it('shows profile-specific backend requirements and an unavailable total', async () => {
+    const scoreComponents: CreditOriginationScoreComponent[] = [
+      { code: 'IDENTITY', displayName: 'Identity', required: true, status: 'COMPLETED', kind: 'FILTER' },
+      {
+        code: 'BANK_STATEMENTS',
+        displayName: 'Bank statements',
+        required: true,
+        status: 'COMPLETED',
+        evaluation: 'PENDING',
+        kind: 'FILTER',
+        measuredValue: 2,
+        requiredValue: 6
+      },
+      {
+        code: 'LEGAL_DOCUMENTATION',
+        displayName: 'Legal documentation',
+        required: true,
+        status: 'PENDING',
+        kind: 'FILTER'
+      },
+      {
+        code: 'RPC',
+        displayName: 'RPC',
+        required: false,
+        status: 'UNAVAILABLE',
+        applicability: 'NOT_APPLICABLE',
+        kind: 'OPTIONAL'
+      }
+    ];
+    const parametricScore: CreditParametricScore = {
+      ...completeScore,
+      state: 'FILTERS_PENDING',
+      customerProfile: 'LEGAL_ENTITY',
+      scoringProfile: 'LEGAL_ENTITY',
+      accumulatedPoints: null,
+      finalScore: null,
+      outcome: null,
+      pendingRequirements: [
+        'BANK_STATEMENTS',
+        'LEGAL_DOCUMENTATION'
+      ]
+    };
+    await setup(
+      of({
+        ...board,
+        parametricScore,
+        stages: board.stages.map((stage) => (stage.code === 'PARAMETRIC_SCORE' ? { ...stage, scoreComponents } : stage))
+      })
+    );
+
+    expect(query('.score-result')[0].textContent).toContain('creditOrigination.scoring.filtersPending');
+    expect(query('.score-result')[0].textContent).not.toContain('/100');
+    expect(query('.score-item.missing')).toHaveLength(2);
+    expect(query('.score-item')[1].querySelector('.score-status')?.classList).toContain('co-status-pending');
+    expect(text()).toContain('creditOrigination.scoring.statementMonths');
+    expect(text()).toContain('labels.heading.Legal Entity');
+    expect(text()).not.toContain('creditOrigination.scoring.components.RPC');
+  });
+
+  it('shows recorded human decisions, actors and the associated stages', async () => {
+    await setup(
+      of({
+        ...board,
+        applicationId: 'SYN-42',
+        customerName: 'Synthetic Applicant',
+        crmSync: { status: 'AVAILABLE', observedAt: '2026-09-04T10:00:00Z' },
+        humanDecisions: [
+          {
+            type: 'CREDIT_BUREAU_AUTHORIZATION',
+            decision: 'Authorized',
+            responsibleUser: 'Synthetic reviewer',
+            decidedAt: '2026-09-03T10:30:00Z',
+            source: 'CRM'
+          },
+          {
+            type: 'HUMAN_REVIEW',
+            decision: 'Reviewed',
+            responsibleUser: 'Synthetic underwriter',
+            decidedAt: '2026-09-04T09:00:00Z'
+          },
+          {
+            type: 'AML_DECISION',
+            decision: 'Cleared',
+            responsibleUser: 'Synthetic compliance',
+            decidedAt: '2026-09-03T10:40:00Z'
+          },
+          {
+            type: 'ONBOARDING_APPROVAL',
+            decision: 'Approved',
+            responsibleUser: 'Synthetic officer',
+            decidedAt: '2026-09-02T10:45:00Z'
+          }
+        ]
+      })
+    );
+
+    const entries = query('.timeline li').filter((entry) => entry.querySelector('.pill'));
+    expect(entries).toHaveLength(4);
+    expect(entries[0].textContent).toContain('Synthetic underwriter');
+    expect(entries[0].textContent).toContain('creditOrigination.stages.CREDIT_ANALYSIS');
+    expect(entries[1].querySelector('.note')?.textContent).toContain('· Cleared');
+    expect(entries[2].textContent).toContain('creditOrigination.stages.PARAMETRIC_SCORE');
+    expect(entries[3].textContent).toContain('creditOrigination.stages.ONBOARDING');
+    expect(text()).toContain('SYN-42');
+    expect(text()).toContain('creditOrigination.sync.available');
+  });
+
+  it.each([
+    { decision: null },
+    {}
+  ])('keeps the actor and date in the timeline when decision text is absent (%j)', async (decisionText) => {
+    await setup(
+      of({
+        ...board,
+        humanDecisions: [
+          {
+            type: 'HUMAN_REVIEW',
+            responsibleUser: 'Synthetic reviewer',
+            decidedAt: '2026-09-03T10:30:00',
+            ...decisionText
+          }
+        ]
+      })
+    );
+
+    const [entry] = query('.timeline li').filter((item) => item.querySelector('.pill'));
+    const [
+      stage,
+      metadata
+    ] = Array.from(entry.querySelectorAll('.note'));
+    expect(stage.textContent?.trim()).toBe('creditOrigination.stages.CREDIT_ANALYSIS');
+    expect(metadata.textContent).toContain('03 September 2026 10:30:00');
+    expect(metadata.textContent).toContain('Synthetic reviewer');
   });
 
   it('flags only the mandatory components the backend reports as missing', async () => {
@@ -409,14 +648,17 @@ describe('CreditOriginationStatusComponent', () => {
     await setup(
       of({
         ...board,
+        parametricScore: { ...completeScore, pendingRequirements: ['BANK_STATEMENTS'] },
         stages: board.stages.map((stage) =>
-          stage.code === 'PARAMETRIC_SCORE' ? { ...stage, pendingRequirements: [] } : stage
+          stage.code === 'PARAMETRIC_SCORE' ? { ...stage, status: 'COMPLETED', pendingRequirements: [] } : stage
         )
       })
     );
     expect(fixture.nativeElement.querySelector('.requirements-none').textContent).toContain(
       'creditOrigination.requirements.none'
     );
+    expect(query('.requirements li')).toHaveLength(0);
+    expect(query('.score-item.missing').some((row) => row.textContent?.includes('BANK_STATEMENTS'))).toBe(true);
 
     query('.stage-button')[1].click();
     fixture.detectChanges();
@@ -459,14 +701,135 @@ describe('CreditOriginationStatusComponent', () => {
     expect(fixture.componentInstance.board?.currentStageAging?.daysInStage).toBeNull();
   });
 
+  it('keeps days and status on the stage metric for an unrecognized traffic light', async () => {
+    await setup(
+      of({
+        ...board,
+        currentStageAging: { ...board.currentStageAging, trafficLight: 'NEW_LIGHT', daysSinceLastAction: 2 }
+      })
+    );
+
+    const [aging] = query('.aging-card');
+    expect(aging.querySelector('h3')?.textContent).toContain('creditOrigination.aging.title');
+    expect(aging.querySelector('.pill')?.textContent).toContain('creditOrigination.aging.statuses.STALLED');
+    expect(aging.textContent).toContain('creditOrigination.aging.threshold');
+  });
+
+  it('keeps the timeline scope note when the API returns an empty decisions array', async () => {
+    await setup(of({ ...board, humanDecisions: [] }));
+
+    const [timeline] = query('.timeline-card');
+    expect(timeline.querySelector('h3')?.textContent).toContain('creditOrigination.timeline.title');
+    expect(timeline.textContent).toContain('creditOrigination.timeline.note');
+  });
+
   it('keeps the existing board working against a plugin without the WEB-1412 fields', async () => {
     await setup(of(legacyBoard));
 
     expect(query('.stage')).toHaveLength(9);
     expect(text()).toContain('creditOrigination.scoring.unavailable');
+    expect(query('.component-row')).toHaveLength(0);
     expect(text()).toContain('creditOrigination.aging.unavailable');
     expect(text()).toContain('creditOrigination.staff.unavailable');
     expect(text()).not.toContain('creditOrigination.staff.none');
+  });
+
+  it('refreshes when visible and finishes in-flight work before another refresh', async () => {
+    await setup();
+    const document = TestBed.inject(DOCUMENT);
+    const updates = new Subject<CreditOriginationBoard>();
+    getCreditOriginationBoard.mockReturnValue(updates);
+    fixture.componentInstance.selectStage('COMPLIANCE');
+
+    document.dispatchEvent(new Event('visibilitychange'));
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    expect(getCreditOriginationBoard).toHaveBeenCalledTimes(2);
+    expect(fixture.componentInstance.board?.creditApplicationId).toBe(87);
+    expect(fixture.componentInstance.isRefreshing).toBe(true);
+
+    updates.next(board);
+    updates.complete();
+    expect(fixture.componentInstance.selectedCode).toBe('COMPLIANCE');
+    expect(fixture.componentInstance.isRefreshing).toBe(false);
+
+    fixture.destroy();
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(getCreditOriginationBoard).toHaveBeenCalledTimes(2);
+  });
+
+  it('retains the board and stage on a refresh network error and clears the warning on retry', async () => {
+    await setup();
+    const component = fixture.componentInstance;
+    const previousBoard = component.board;
+    component.selectStage('COMPLIANCE');
+    getCreditOriginationBoard.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 0 })));
+
+    component.loadBoard();
+    fixture.detectChanges();
+
+    expect(component.board).toBe(previousBoard);
+    expect(component.selectedCode).toBe('COMPLIANCE');
+    expect(query('.stage')).toHaveLength(9);
+    expect(query('.refresh-warning')[0].textContent).toContain('creditOrigination.errors.network');
+
+    query('.refresh-warning button')[0].click();
+    fixture.detectChanges();
+
+    expect(getCreditOriginationBoard).toHaveBeenCalledTimes(3);
+    expect(component.selectedCode).toBe('COMPLIANCE');
+    expect(query('.refresh-warning')).toHaveLength(0);
+  });
+
+  it.each([
+    401,
+    403
+  ])('clears the cached board when a refresh returns HTTP %s', async (status) => {
+    await setup();
+    getCreditOriginationBoard.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status })));
+
+    fixture.componentInstance.loadBoard();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.board).toBeNull();
+    expect(query('.stage')).toHaveLength(0);
+    expect(query('mat-card-content[role="alert"] button')).toHaveLength(0);
+  });
+
+  it('does not retain the previous board on a network error after changing loans', async () => {
+    await setup();
+    getCreditOriginationBoard.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 0 })));
+    params.next(convertToParamMap({ loanId: '88' }));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.board).toBeNull();
+    expect(query('.refresh-warning')).toHaveLength(0);
+    expect(text()).toContain('creditOrigination.errors.network');
+  });
+
+  it('stops automatic refresh after a missing board and keeps manual Retry', async () => {
+    await setup(throwError(() => new HttpErrorResponse({ status: 404 })));
+    TestBed.inject(DOCUMENT).dispatchEvent(new Event('visibilitychange'));
+
+    expect(getCreditOriginationBoard).toHaveBeenCalledTimes(1);
+    getCreditOriginationBoard.mockReturnValueOnce(of(board));
+    query('[role="alert"] button')[0].click();
+    fixture.detectChanges();
+
+    expect(getCreditOriginationBoard).toHaveBeenCalledTimes(2);
+    expect(query('.stage')).toHaveLength(9);
+  });
+
+  it('shows an unassigned officer when the modern API omits both null fields', async () => {
+    const { responsibleStaffId: _staffId, responsibleStaffName: _staffName, ...response } = board;
+    await setup(
+      of({
+        ...response,
+        currentStageAging: { ...board.currentStageAging, inactiveThresholdDays: 10 }
+      })
+    );
+
+    expect(query('.staff-card')[0].textContent).toContain('creditOrigination.staff.none');
   });
 
   it('states that no loan officer is assigned when the backend reports none', async () => {
@@ -484,6 +847,35 @@ describe('CreditOriginationStatusComponent', () => {
     expect(entries[0].textContent).toContain('creditOrigination.timeline.entered');
     expect(entries[entries.length - 1].textContent).toContain('creditOrigination.timeline.entered');
   });
+
+  it.each([
+    { distinctUpdate: false, attributedEvent: 'creditOrigination.timeline.completed' },
+    { distinctUpdate: true, attributedEvent: 'creditOrigination.timeline.updated' }
+  ])(
+    'attributes the actor only to $attributedEvent when timestamps coincide',
+    async ({ distinctUpdate, attributedEvent }) => {
+      const stage = board.stages[0];
+      const enteredOn = '2026-09-01T10:30:00Z';
+      await setup(
+        of({
+          ...board,
+          currentStage: stage.code,
+          stages: [
+            {
+              ...stage,
+              enteredOn,
+              lastUpdatedOn: enteredOn,
+              completedOn: distinctUpdate ? '2026-09-01T10:00:00Z' : '2026-09-01T10:30:00+00:00'
+            }
+          ]
+        })
+      );
+
+      const attributedRows = query('.timeline li').filter((row) => row.textContent?.includes('mifos'));
+      expect(attributedRows).toHaveLength(1);
+      expect(attributedRows[0].textContent).toContain(attributedEvent);
+    }
+  );
 
   it('links quick actions only to existing workflows and offers no workflow commands', async () => {
     await setup();

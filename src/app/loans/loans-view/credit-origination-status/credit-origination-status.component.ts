@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { NgClass } from '@angular/common';
+import { DOCUMENT, NgClass, NgTemplateOutlet } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
@@ -19,11 +19,25 @@ import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { _ as extract, TranslateService } from '@ngx-translate/core';
 import { DatetimeFormatPipe } from '@pipes/datetime-format.pipe';
-import { EMPTY, Subject, catchError, map, of, startWith, switchMap } from 'rxjs';
+import {
+  EMPTY,
+  Subject,
+  TimeoutError,
+  catchError,
+  distinctUntilChanged,
+  filter,
+  map,
+  merge,
+  of,
+  startWith,
+  switchMap,
+  timeout
+} from 'rxjs';
+import { CREDIT_ORIGINATION_REQUEST_TIMEOUT_MS, creditOriginationRefresh } from './credit-origination-refresh';
 
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import {
-  CREDIT_ORIGINATION_SCORE_DISPLAY_ORDER,
+  CREDIT_ORIGINATION_SCORE_WEIGHTS,
   CREDIT_ORIGINATION_TERMINAL_STATUSES,
   CreditOriginationBoard,
   CreditOriginationScoreComponent,
@@ -33,6 +47,10 @@ import {
 import { LoansService } from '../../loans.service';
 import {
   AGING_LABELS,
+  CRM_SYNC_LABELS,
+  CUSTOMER_PROFILE_LABELS,
+  DECISION_LABELS,
+  SCORE_OUTCOME_LABELS,
   COMPONENT_LABELS,
   COMPONENT_STATUS_LABELS,
   ENTRY_SOURCE_LABELS,
@@ -47,16 +65,12 @@ import {
 export type CreditOriginationError = 'unauthorized' | 'forbidden' | 'not-found' | 'network' | 'invalid' | 'generic';
 
 export function creditOriginationError(error: unknown): CreditOriginationError {
+  if (error instanceof TimeoutError) return 'network';
   const status = error instanceof HttpErrorResponse ? error.status : -1;
-  return status === 401
-    ? 'unauthorized'
-    : status === 403
-      ? 'forbidden'
-      : status === 404
-        ? 'not-found'
-        : status === 0
-          ? 'network'
-          : 'generic';
+  if (status === 401) return 'unauthorized';
+  if (status === 403) return 'forbidden';
+  if (status === 404 || status === 405 || status === 501) return 'not-found';
+  return status === 0 ? 'network' : 'generic';
 }
 
 interface TimelineEntry {
@@ -64,6 +78,9 @@ interface TimelineEntry {
   kind: string;
   stage: string;
   source?: string | null;
+  actor?: string | number | null;
+  decision?: string | null;
+  humanDecision?: boolean;
 }
 
 @Component({
@@ -81,11 +98,13 @@ interface TimelineEntry {
     MatProgressBar,
     MatProgressSpinner,
     NgClass,
+    NgTemplateOutlet,
     RouterLink
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreditOriginationStatusComponent implements OnInit {
+  private readonly document = inject(DOCUMENT);
   private readonly route = inject(ActivatedRoute);
   private readonly loansService = inject(LoansService);
   private readonly translateService = inject(TranslateService);
@@ -103,14 +122,26 @@ export class CreditOriginationStatusComponent implements OnInit {
   readonly stageLabel = stageLabel;
   readonly stageStatusLabel = stageStatusLabel;
   readonly statusClass = statusClass;
+  readonly profileLabels = CUSTOMER_PROFILE_LABELS;
+  readonly outcomeLabels = SCORE_OUTCOME_LABELS;
+  readonly weights = CREDIT_ORIGINATION_SCORE_WEIGHTS;
+  readonly mandatoryCodes = [
+    'IDENTITY',
+    'BANK_STATEMENTS',
+    'LEGAL_DOCUMENTATION'
+  ];
 
   board: CreditOriginationBoard | null = null;
   isLoading = true;
+  isRefreshing = false;
   isUnavailable = false;
   error: CreditOriginationError | null = null;
   selectedCode: string | null = null;
 
+  mandatoryComponents: CreditOriginationScoreComponent[] = [];
+  optionalComponents: CreditOriginationScoreComponent[] = [];
   scoreComponents: CreditOriginationScoreComponent[] | null = null;
+  pendingScoreRequirements: string[] = [];
   timeline: TimelineEntry[] = [];
   completedCount = 0;
 
@@ -124,21 +155,39 @@ export class CreditOriginationStatusComponent implements OnInit {
     parent.paramMap
       .pipe(
         map((params) => params.get('loanId')),
+        distinctUntilChanged(),
         switchMap((id) => {
+          this.setBoard(null);
           if (!id || !/^[1-9]\d*$/.test(id)) {
             this.showUnavailable();
             return EMPTY;
           }
-          return this.reload.pipe(
+          return merge(
+            this.reload,
+            creditOriginationRefresh(this.document).pipe(
+              filter(
+                () =>
+                  !this.isLoading &&
+                  !this.isRefreshing &&
+                  this.error !== 'unauthorized' &&
+                  this.error !== 'forbidden' &&
+                  this.error !== 'not-found'
+              )
+            )
+          ).pipe(
             startWith(undefined),
             switchMap(() => {
-              this.isLoading = true;
+              this.isLoading = !this.board;
+              this.isRefreshing = !!this.board;
               this.isUnavailable = false;
               this.error = null;
-              this.setBoard(null);
               this.changeDetectorRef.markForCheck();
               return this.loansService.getCreditOriginationBoard(id).pipe(
-                map((response) => normalizeCreditOriginationBoard(response) ?? ('invalid' as const)),
+                timeout(CREDIT_ORIGINATION_REQUEST_TIMEOUT_MS),
+                map((response) => {
+                  const board = normalizeCreditOriginationBoard(response);
+                  return board?.creditApplicationId === Number(id) ? board : ('invalid' as const);
+                }),
                 catchError((error: unknown) => of(creditOriginationError(error)))
               );
             })
@@ -149,10 +198,12 @@ export class CreditOriginationStatusComponent implements OnInit {
       .subscribe((result) => {
         if (typeof result === 'string') {
           this.error = result;
+          if (result !== 'network') this.setBoard(null);
         } else {
           this.setBoard(result);
         }
         this.isLoading = false;
+        this.isRefreshing = false;
         this.changeDetectorRef.markForCheck();
       });
   }
@@ -163,6 +214,22 @@ export class CreditOriginationStatusComponent implements OnInit {
 
   formatCount(value: number): string {
     return this.numberFormat().format(value);
+  }
+
+  get productName(): string | null {
+    const loan = this.route.parent?.snapshot?.data['loanDetailsData'];
+    return loan?.loanProductName || loan?.product?.name || null;
+  }
+
+  get branchName(): string | null {
+    const client = this.route.pathFromRoot?.find((route) => route.snapshot.data['clientViewData'])?.snapshot.data[
+      'clientViewData'
+    ];
+    return client?.officeId === this.board?.officeId ? (client?.officeName ?? null) : null;
+  }
+
+  scoreComponent(code: string): CreditOriginationScoreComponent | undefined {
+    return this.scoreComponents?.find((component) => component.code === code);
   }
 
   get selectedStage(): CreditOriginationStage | null {
@@ -182,60 +249,137 @@ export class CreditOriginationStatusComponent implements OnInit {
   }
 
   componentLabel(code: string): string {
-    return COMPONENT_LABELS[code] ?? extract('creditOrigination.scoring.unknownComponent');
+    return Object.hasOwn(COMPONENT_LABELS, code)
+      ? COMPONENT_LABELS[code]
+      : extract('creditOrigination.scoring.unknownComponent');
   }
 
-  componentStatusLabel(status: string): string {
-    return COMPONENT_STATUS_LABELS[status] ?? extract('creditOrigination.statuses.UNKNOWN');
+  componentStatusLabel(status: string | null): string {
+    return (
+      (status && Object.hasOwn(COMPONENT_STATUS_LABELS, status) ? COMPONENT_STATUS_LABELS[status] : null) ??
+      extract('creditOrigination.statuses.UNKNOWN')
+    );
+  }
+
+  syncLabel(status: string | null | undefined): string {
+    return status && Object.hasOwn(CRM_SYNC_LABELS, status)
+      ? CRM_SYNC_LABELS[status]
+      : extract('creditOrigination.unavailable');
+  }
+
+  scoringStatus(component: CreditOriginationScoreComponent | undefined): string | null {
+    return component?.evaluation?.trim() || component?.status || null;
+  }
+
+  hasInactivityMetric(trafficLight: string | null | undefined): boolean {
+    return (
+      trafficLight === 'NONE' ||
+      trafficLight === 'YELLOW' ||
+      trafficLight === 'ORANGE' ||
+      trafficLight === 'RED' ||
+      trafficLight === 'UNKNOWN' ||
+      trafficLight === 'NOT_APPLICABLE'
+    );
+  }
+
+  trafficLabel(trafficLight: string, fallback: string): string {
+    if (trafficLight === 'YELLOW') return extract('creditOrigination.aging.traffic.YELLOW');
+    if (trafficLight === 'ORANGE') return extract('creditOrigination.aging.traffic.ORANGE');
+    if (trafficLight === 'RED') return extract('creditOrigination.aging.traffic.RED');
+    return this.agingLabel(fallback);
   }
 
   agingLabel(status: string): string {
-    return AGING_LABELS[status] ?? AGING_LABELS['UNKNOWN'];
+    return Object.hasOwn(AGING_LABELS, status) ? AGING_LABELS[status] : AGING_LABELS['UNKNOWN'];
   }
 
   entrySourceLabel(source: string): string {
-    return ENTRY_SOURCE_LABELS[source] ?? extract('creditOrigination.aging.sources.OTHER');
+    return Object.hasOwn(ENTRY_SOURCE_LABELS, source)
+      ? ENTRY_SOURCE_LABELS[source]
+      : extract('creditOrigination.aging.sources.OTHER');
   }
 
   /** Mandatory components the backend reports as missing, so they can be named in the card. */
-  isMissing(component: CreditOriginationScoreComponent): boolean {
-    const scoring = this.board?.stages.find((stage) => stage.code === 'PARAMETRIC_SCORE');
-    return !!scoring?.pendingRequirements?.includes(component.code);
+  isMissing(code: string): boolean {
+    return this.pendingScoreRequirements.includes(code);
   }
 
   private setBoard(board: CreditOriginationBoard | null): void {
+    const selection = this.selectedCode === this.board?.currentStage ? null : this.selectedCode;
     this.board = board;
     const stages = board?.stages ?? [];
     this.completedCount = stages.filter((stage) => stage.status === 'COMPLETED').length;
-    this.selectedCode = board?.currentStage ?? stages[0]?.code ?? null;
-    const scoring = stages.find((stage) => stage.code === 'PARAMETRIC_SCORE')?.scoreComponents ?? null;
-    this.scoreComponents = scoring
-      ? [...scoring].sort((left, right) => this.componentRank(left.code) - this.componentRank(right.code))
-      : null;
-    this.timeline = stages
-      .flatMap((stage) =>
-        (<{ on?: string | null; kind: string }[]>[
-          { on: stage.enteredOn, kind: extract('creditOrigination.timeline.entered') },
-          { on: stage.completedOn, kind: extract('creditOrigination.timeline.completed') },
-          // Only list an update that is distinct from the completion it records.
-          {
-            on: stage.lastUpdatedOn !== stage.completedOn ? stage.lastUpdatedOn : null,
-            kind: extract('creditOrigination.timeline.updated')
-          }
-        ])
-          .filter((entry): entry is { on: string; kind: string } => !!entry.on)
-          .map((entry) => ({ ...entry, stage: stage.code, source: stage.details?.source }))
-      )
-      .sort((left, right) => Date.parse(right.on) - Date.parse(left.on));
-  }
-
-  private componentRank(code: string): number {
-    const index = CREDIT_ORIGINATION_SCORE_DISPLAY_ORDER.indexOf(code as never);
-    return index < 0 ? CREDIT_ORIGINATION_SCORE_DISPLAY_ORDER.length : index;
+    this.selectedCode = stages.some((stage) => stage.code === selection)
+      ? selection
+      : (board?.currentStage ?? stages[0]?.code ?? null);
+    const scoreStage = stages.find((stage) => stage.code === 'PARAMETRIC_SCORE');
+    const scoring = scoreStage?.scoreComponents ?? null;
+    this.scoreComponents = scoring;
+    this.pendingScoreRequirements =
+      board?.parametricScore?.pendingRequirements ?? scoreStage?.pendingRequirements ?? [];
+    const nonWeighted = (scoring ?? []).filter(
+      (component) => !this.weights.some((weight) => weight.code === component.code)
+    );
+    this.mandatoryComponents = nonWeighted.filter(
+      (component) =>
+        (component.kind === 'FILTER' || component.required) && !this.mandatoryCodes.includes(component.code)
+    );
+    this.optionalComponents = nonWeighted.filter(
+      (component) =>
+        !component.required &&
+        component.kind !== 'FILTER' &&
+        component.applicability !== 'NOT_APPLICABLE' &&
+        !this.mandatoryCodes.includes(component.code)
+    );
+    const stageTimeline = stages.flatMap((stage): TimelineEntry[] => {
+      const actor = stage.details?.actorName ?? stage.details?.actorId;
+      // Only list an update that is distinct from the completion it records.
+      const completedOn = stage.completedOn;
+      const lastUpdatedOn = stage.lastUpdatedOn;
+      const updatedOn =
+        lastUpdatedOn && (!completedOn || Date.parse(lastUpdatedOn) !== Date.parse(completedOn)) ? lastUpdatedOn : null;
+      return [
+        { on: stage.enteredOn, kind: extract('creditOrigination.timeline.entered') },
+        {
+          on: stage.completedOn,
+          kind: extract('creditOrigination.timeline.completed'),
+          actor: updatedOn ? null : actor
+        },
+        { on: updatedOn, kind: extract('creditOrigination.timeline.updated'), actor }
+      ].flatMap(({ on, ...event }) =>
+        on
+          ? [
+              {
+                ...event,
+                on,
+                stage: stage.code,
+                source: stage.details?.source
+              }
+            ]
+          : []
+      );
+    });
+    const decisionTimeline = (board?.humanDecisions ?? []).map((decision): TimelineEntry => {
+      const type = Object.hasOwn(DECISION_LABELS, decision.type) ? DECISION_LABELS[decision.type] : null;
+      return {
+        on: decision.decidedAt,
+        stage: type?.stage ?? '',
+        kind: type?.label ?? extract('creditOrigination.timeline.humanDecision'),
+        actor: decision.responsibleUser,
+        source: decision.source,
+        decision: decision.decision,
+        humanDecision: true
+      };
+    });
+    this.timeline = [
+      ...stageTimeline,
+      ...decisionTimeline
+    ].sort((left, right) => Date.parse(right.on) - Date.parse(left.on));
   }
 
   private showUnavailable(): void {
     this.isLoading = false;
+    this.isRefreshing = false;
     this.isUnavailable = true;
     this.error = null;
     this.setBoard(null);

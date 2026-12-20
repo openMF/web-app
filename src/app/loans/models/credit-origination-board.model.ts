@@ -48,25 +48,80 @@ export const CREDIT_ORIGINATION_TERMINAL_STATUSES: readonly string[] = [
   'WRITTEN_OFF'
 ];
 
-export type CreditOriginationScoreComponentCode = 'SAT' | 'CREDIT_BUREAU' | 'SYNTAGE' | 'RUG' | 'RPC';
+export type CreditOriginationScoreComponentCode =
+  | 'IDENTITY'
+  | 'BANK_STATEMENTS'
+  | 'LEGAL_DOCUMENTATION'
+  | 'CREDIT_BUREAU'
+  | 'PAYMENT_CAPACITY'
+  | 'SYNTAGE'
+  | 'SAT'
+  | 'RUG'
+  | 'RPC';
 
-/** Reference UI order. The backend's `required` flag stays authoritative. */
-export const CREDIT_ORIGINATION_SCORE_DISPLAY_ORDER: readonly CreditOriginationScoreComponentCode[] = [
-  'SAT',
-  'CREDIT_BUREAU',
-  'RUG',
-  'RPC',
-  'SYNTAGE'
-];
+/** Display caps from the specification. Scoring and decisions are managed by the backend. */
+export const CREDIT_ORIGINATION_SCORE_WEIGHTS = [
+  { code: 'CREDIT_BUREAU', points: 40 },
+  { code: 'PAYMENT_CAPACITY', points: 40 },
+  { code: 'SYNTAGE', points: 15 },
+  { code: 'SAT', points: 5 }
+] as const;
 
 export type CreditOriginationScoreComponentStatus =
-  'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'FAILED' | 'REJECTED' | 'UNAVAILABLE';
+  'PENDING' | 'IN_PROGRESS' | 'COMPLETED' | 'FAILED' | 'REJECTED' | 'UNAVAILABLE' | 'NOT_APPLICABLE';
+
+export const CREDIT_CUSTOMER_PROFILES = [
+  'NATURAL_PERSON',
+  'SOLE_PROPRIETORSHIP',
+  'LEGAL_ENTITY'
+] as const;
+export type CreditCustomerProfile = (typeof CREDIT_CUSTOMER_PROFILES)[number];
+
+export const CREDIT_SCORE_OUTCOMES = [
+  'PRE_APPROVED',
+  'HUMAN_REVIEW',
+  'REJECTED'
+] as const;
+export type CreditScoreOutcome = (typeof CREDIT_SCORE_OUTCOMES)[number];
+
+export interface CreditParametricScore {
+  state: ForwardCompatible<'FILTERS_PENDING' | 'IN_PROGRESS' | 'PAUSED' | 'FINALIZED'>;
+  customerProfile: CreditCustomerProfile | null;
+  scoringProfile: CreditCustomerProfile | null;
+  accumulatedPoints: number | null;
+  maxPoints: number;
+  finalScore: number | null;
+  outcome: CreditScoreOutcome | null;
+  projectedOutcome: CreditScoreOutcome | null;
+  pendingRequirements: string[] | null;
+  pauseReason: string | null;
+}
+
+export interface CreditOriginationSync {
+  status: ForwardCompatible<'AVAILABLE' | 'MISSING' | 'STALE' | 'UNAVAILABLE'>;
+  observedAt: string | null;
+}
+
+export interface CreditOriginationDecision {
+  type: string;
+  decision: string | null;
+  responsibleUser: string | null;
+  decidedAt: string;
+  source: string | null;
+}
 
 export interface CreditOriginationScoreComponent {
   code: ForwardCompatible<CreditOriginationScoreComponentCode>;
   displayName: string;
   required: boolean;
   status: ForwardCompatible<CreditOriginationScoreComponentStatus>;
+  kind?: 'FILTER' | 'BLOCK' | 'OPTIONAL' | null;
+  applicability?: 'REQUIRED' | 'OPTIONAL' | 'NOT_APPLICABLE' | null;
+  evaluation?: string | null;
+  points?: number | null;
+  maxPoints?: number | null;
+  measuredValue?: number | null;
+  requiredValue?: number | null;
   evidenceSource?: string | null;
   evidenceReference?: string | null;
   occurredOn?: string | null;
@@ -76,12 +131,19 @@ export interface CreditOriginationScoreComponent {
 
 export type CreditOriginationAgingStatus = 'ON_TIME' | 'STALLED' | 'UNKNOWN' | 'NOT_APPLICABLE';
 
+export type CreditOriginationTrafficLight = 'NONE' | 'YELLOW' | 'ORANGE' | 'RED' | 'UNKNOWN' | 'NOT_APPLICABLE';
+
 export interface CreditOriginationAgingData {
   stage: ForwardCompatible<CreditOriginationStageCode> | null;
   enteredOn: string | null;
   enteredOnSource: string | null;
   businessDate: string | null;
   daysInStage: number | null;
+  daysSinceLastAction?: number | null;
+  lastActionOn?: string | null;
+  lastActionSource?: string | null;
+  trafficLight?: ForwardCompatible<CreditOriginationTrafficLight> | null;
+  inactiveThresholdDays?: number | null;
   status: ForwardCompatible<CreditOriginationAgingStatus>;
   thresholdDays: number;
   unit: string;
@@ -115,9 +177,16 @@ export interface CreditOriginationStage {
 }
 
 export interface CreditOriginationBoard {
-  creditApplicationId: number;
-  clientId: number;
-  loanId: number;
+  creditApplicationId: number | null;
+  clientId: number | null;
+  loanId: number | null;
+  applicationId?: string | null;
+  customerName?: string | null;
+  customerProfile?: CreditCustomerProfile | null;
+  responsibleParty?: string | null;
+  parametricScore?: CreditParametricScore | null;
+  humanDecisions?: CreditOriginationDecision[] | null;
+  crmSync?: CreditOriginationSync | null;
   prospectId?: number | null;
   currentStage?: ForwardCompatible<CreditOriginationStageCode> | null;
   stages: CreditOriginationStage[];
@@ -147,10 +216,70 @@ export function isStageCode(value: unknown): value is CreditOriginationStageCode
 export const optionalString = (value: unknown): value is string | null | undefined =>
   value === null || value === undefined || typeof value === 'string';
 
+export function isApplicationId(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0 && value.length <= 256;
+}
+
 export const stringOrNull = (value: unknown): string | null => (typeof value === 'string' ? value : null);
 
 const numberOrNull = (value: unknown): number | null =>
   typeof value === 'number' && Number.isFinite(value) ? value : null;
+
+export const countOrNull = (value: unknown): number | null => (isCount(value) ? value : null);
+
+export function isCreditCustomerProfile(value: unknown): value is CreditCustomerProfile {
+  return CREDIT_CUSTOMER_PROFILES.some((profile) => profile === value);
+}
+
+function scoreOutcome(value: unknown): CreditScoreOutcome | null {
+  return CREDIT_SCORE_OUTCOMES.find((outcome) => outcome === value) ?? null;
+}
+
+function pointsOrNull(value: unknown, max: number): number | null {
+  return isCount(value) && value <= max ? value : null;
+}
+
+export function normalizeParametricScore(value: unknown): CreditParametricScore | null {
+  if (!isRecord(value) || typeof value.state !== 'string' || !isPositiveId(value.maxPoints)) return null;
+  const pending = value.pendingRequirements;
+  return {
+    state: value.state,
+    customerProfile: isCreditCustomerProfile(value.customerProfile) ? value.customerProfile : null,
+    scoringProfile: isCreditCustomerProfile(value.scoringProfile) ? value.scoringProfile : null,
+    accumulatedPoints:
+      value.state === 'IN_PROGRESS' || value.state === 'PAUSED' || value.state === 'FINALIZED'
+        ? pointsOrNull(value.accumulatedPoints, value.maxPoints)
+        : null,
+    maxPoints: value.maxPoints,
+    finalScore: value.state === 'FINALIZED' ? pointsOrNull(value.finalScore, value.maxPoints) : null,
+    outcome: value.state === 'FINALIZED' ? scoreOutcome(value.outcome) : null,
+    projectedOutcome: scoreOutcome(value.projectedOutcome),
+    pendingRequirements: Array.isArray(pending)
+      ? [...new Set(pending.filter((code): code is string => typeof code === 'string'))]
+      : null,
+    pauseReason: stringOrNull(value.pauseReason)
+  };
+}
+
+export function normalizeOriginationSync(value: unknown): CreditOriginationSync | null {
+  return isRecord(value) && typeof value.status === 'string'
+    ? { status: value.status, observedAt: normalizeTimestamp(value.observedAt) }
+    : null;
+}
+
+function normalizeDecision(value: unknown): CreditOriginationDecision | null {
+  if (!isRecord(value) || typeof value.type !== 'string' || !optionalString(value.decision)) return null;
+  const decidedAt = normalizeTimestamp(value.decidedAt);
+  return decidedAt
+    ? {
+        type: value.type,
+        decision: value.decision ?? null,
+        responsibleUser: stringOrNull(value.responsibleUser),
+        decidedAt,
+        source: stringOrNull(value.source)
+      }
+    : null;
+}
 
 const idOrNull = (value: unknown): number | null => (isPositiveId(value) ? value : null);
 
@@ -187,7 +316,12 @@ function normalizeAging(value: unknown): CreditOriginationAgingData | null | und
     enteredOnSource: stringOrNull(value.enteredOnSource),
     businessDate: normalizeLocalDate(value.businessDate),
     // Missing or malformed days remain unknown; they never become zero.
-    daysInStage: isCount(value.daysInStage) ? value.daysInStage : null,
+    daysInStage: countOrNull(value.daysInStage),
+    daysSinceLastAction: countOrNull(value.daysSinceLastAction),
+    lastActionOn: normalizeTimestamp(value.lastActionOn),
+    lastActionSource: stringOrNull(value.lastActionSource),
+    trafficLight: stringOrNull(value.trafficLight),
+    inactiveThresholdDays: countOrNull(value.inactiveThresholdDays),
     // Unrecognized statuses keep their value and render with the neutral "unknown" label.
     status: value.status,
     thresholdDays: isCount(value.thresholdDays) ? value.thresholdDays : 7,
@@ -215,6 +349,16 @@ function normalizeComponent(item: unknown): CreditOriginationScoreComponent | nu
     displayName: stringOrNull(item.displayName) ?? item.code,
     required: item.required,
     status: item.status,
+    kind: item.kind === 'FILTER' || item.kind === 'BLOCK' || item.kind === 'OPTIONAL' ? item.kind : null,
+    applicability:
+      item.applicability === 'REQUIRED' || item.applicability === 'OPTIONAL' || item.applicability === 'NOT_APPLICABLE'
+        ? item.applicability
+        : null,
+    evaluation: stringOrNull(item.evaluation),
+    points: isPositiveId(item.maxPoints) ? pointsOrNull(item.points, item.maxPoints) : null,
+    maxPoints: countOrNull(item.maxPoints),
+    measuredValue: numberOrNull(item.measuredValue),
+    requiredValue: countOrNull(item.requiredValue),
     evidenceSource: stringOrNull(item.evidenceSource),
     evidenceReference: stringOrNull(item.evidenceReference),
     occurredOn: normalizeTimestamp(item.occurredOn),
@@ -227,7 +371,8 @@ function normalizeComponents(value: unknown): CreditOriginationScoreComponent[] 
   if (value === null || value === undefined) return null;
   if (!Array.isArray(value)) return undefined;
   const components = value.map(normalizeComponent);
-  return components.every((component) => component !== null)
+  return components.every((component) => component !== null) &&
+    new Set(components.map((component) => component?.code)).size === components.length
     ? (components as CreditOriginationScoreComponent[])
     : undefined;
 }
@@ -282,22 +427,41 @@ export function normalizeCreditOriginationStage(stage: unknown): CreditOriginati
  * cannot be trusted.
  */
 export function normalizeCreditOriginationBoard(value: unknown): CreditOriginationBoard | null {
+  if (!isRecord(value)) return null;
+  const creditApplicationId = value.creditApplicationId ?? null;
+  const clientId = value.clientId ?? null;
   if (
-    !isRecord(value) ||
-    !isPositiveId(value.creditApplicationId) ||
-    !isPositiveId(value.clientId) ||
+    (!isPositiveId(creditApplicationId) && !(creditApplicationId === null && isApplicationId(value.applicationId))) ||
+    (!isPositiveId(clientId) && !(creditApplicationId === null && clientId === null)) ||
     !Array.isArray(value.stages)
   ) {
     return null;
   }
   const stages = value.stages.map(normalizeCreditOriginationStage);
   if (stages.some((stage) => stage === null)) return null;
+  if (new Set(stages.map((stage) => stage?.code)).size !== stages.length) return null;
   const aging = normalizeAging(value.currentStageAging);
   if (aging === undefined) return null;
+  // Modern responses omit both officer fields when a loan is unassigned.
+  const hasStaffData =
+    'responsibleStaffId' in value ||
+    'responsibleStaffName' in value ||
+    aging?.inactiveThresholdDays != null ||
+    isRecord(value.crmSync) ||
+    isRecord(value.parametricScore);
   return {
-    creditApplicationId: value.creditApplicationId,
-    clientId: value.clientId,
-    loanId: idOrNull(value.loanId) ?? value.creditApplicationId,
+    creditApplicationId: idOrNull(value.creditApplicationId),
+    clientId: idOrNull(value.clientId),
+    loanId: idOrNull(value.loanId) ?? idOrNull(value.creditApplicationId),
+    applicationId: isApplicationId(value.applicationId) ? value.applicationId : null,
+    customerName: stringOrNull(value.customerName),
+    customerProfile: isCreditCustomerProfile(value.customerProfile) ? value.customerProfile : null,
+    responsibleParty: stringOrNull(value.responsibleParty),
+    parametricScore: normalizeParametricScore(value.parametricScore),
+    humanDecisions: Array.isArray(value.humanDecisions)
+      ? value.humanDecisions.map(normalizeDecision).filter((decision) => decision !== null)
+      : null,
+    crmSync: normalizeOriginationSync(value.crmSync),
     prospectId: idOrNull(value.prospectId),
     currentStage: stringOrNull(value.currentStage),
     stages: stages as CreditOriginationStage[],
@@ -306,11 +470,7 @@ export function normalizeCreditOriginationBoard(value: unknown): CreditOriginati
     responsibleStaffId: idOrNull(value.responsibleStaffId),
     // Undefined means the server predates the field; null means no loan officer is assigned.
     responsibleStaffName:
-      typeof value.responsibleStaffName === 'string'
-        ? value.responsibleStaffName
-        : 'responsibleStaffId' in value || 'responsibleStaffName' in value
-          ? null
-          : undefined,
+      typeof value.responsibleStaffName === 'string' ? value.responsibleStaffName : hasStaffData ? null : undefined,
     currentStageAging: aging
   };
 }
