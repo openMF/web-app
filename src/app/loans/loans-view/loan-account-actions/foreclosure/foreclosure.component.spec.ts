@@ -122,6 +122,48 @@ describe('ForeclosureComponent', () => {
     expect(gotoSpy).toHaveBeenCalledTimes(1);
   });
 
+  it('shows the total for the new date when the date changes', () => {
+    const component = createComponent();
+    loansServiceStub.getForeclosureData.mockReturnValueOnce(
+      of({ principalPortion: 100, interestPortion: 4, feeChargesPortion: 0, penaltyChargesPortion: 0, amount: 104 })
+    );
+
+    component.foreclosureForm.controls.transactionDate.setValue(new Date(2026, 9, 1));
+
+    expect(component.foreclosureForm.getRawValue()).toEqual(
+      expect.objectContaining({ outstandingInterestPortion: 4, transactionAmount: 104 })
+    );
+  });
+
+  it('keeps the total of the date picked last when the answer for the date before comes later', () => {
+    const component = createComponent();
+    const first = new Subject<any>();
+    const second = new Subject<any>();
+    loansServiceStub.getForeclosureData.mockReturnValueOnce(first).mockReturnValueOnce(second);
+
+    component.foreclosureForm.controls.transactionDate.setValue(new Date(2026, 9, 1));
+    component.foreclosureForm.controls.transactionDate.setValue(new Date(2026, 9, 10));
+    expect(first.observed).toBe(false);
+    second.next({
+      principalPortion: 100,
+      interestPortion: 7,
+      feeChargesPortion: 0,
+      penaltyChargesPortion: 0,
+      amount: 107
+    });
+    first.next({
+      principalPortion: 100,
+      interestPortion: 4,
+      feeChargesPortion: 0,
+      penaltyChargesPortion: 0,
+      amount: 104
+    });
+
+    expect(component.foreclosureForm.getRawValue()).toEqual(
+      expect.objectContaining({ outstandingInterestPortion: 7, transactionAmount: 107 })
+    );
+  });
+
   it('does not call the API when the form is invalid', () => {
     const component = createComponent();
 
