@@ -12629,7 +12629,7 @@
     "details": "Tapşırığın təfərrüatları",
     "requestedMissing": "Əlaqəli tapşırıq maliyyə panelində deyil və ya onu görə bilməzsiniz.",
     "requestedFailed": "Əlaqəli tapşırığı yükləmək alınmadı. Yenidən cəhd etmək üçün yeniləyin.",
-    "activationNotListed": "Müştərinin aktivləşdirilməsi maliyyə paneli tapşırığı deyil. Onu qoşulma lövhəsində izləyin.",
+    "activationNotListed": "Müştərinin aktivləşdirilməsi müştəri faylında aparılır.",
     "openClient": "Müştərini aç",
     "openTask": "Panel tapşırığını aç",
     "selected": {
@@ -12719,6 +12719,7 @@
     }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Gözləyən müştərilər və əmanət hesabları",
     "description": "Müştəri qeydiyyatının altı mərhələsi üzrə qeydə alınmış sübutları yoxlayın.",
     "cases": "Müştəri qeydiyyatı işləri",
     "pldAlerts": "Yoxlanmalı PLD xəbərdarlıqları",

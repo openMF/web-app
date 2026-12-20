@@ -12641,7 +12641,7 @@
     "details": "작업 상세",
     "requestedMissing": "연결된 작업이 재무 패널에 없거나 조회할 수 없습니다.",
     "requestedFailed": "연결된 작업을 불러오지 못했습니다. 새로 고쳐 다시 시도하세요.",
-    "activationNotListed": "고객 활성화는 재무 패널 작업이 아닙니다. 온보딩 보드에서 확인하세요.",
+    "activationNotListed": "고객 활성화는 고객 파일에서 처리합니다.",
     "openClient": "고객 열기",
     "openTask": "대시보드 작업 열기",
     "selected": {
@@ -12731,6 +12731,7 @@
     }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "대기 중인 고객 및 저축 계좌",
     "description": "6개 단계에 걸쳐 기록된 고객 등록 증거를 확인합니다.",
     "cases": "고객 등록 건",
     "pldAlerts": "검토할 PLD 알림",

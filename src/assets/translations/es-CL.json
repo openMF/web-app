@@ -12489,7 +12489,7 @@
     "details": "Detalle de la tarea",
     "requestedMissing": "La tarea vinculada no está en el panel financiero o no tiene permiso para consultarla.",
     "requestedFailed": "No se pudo cargar la tarea vinculada. Actualice para reintentar.",
-    "activationNotListed": "La activación del cliente no es una tarea del panel financiero. Dele seguimiento en el tablero de incorporación.",
+    "activationNotListed": "La activación del cliente se gestiona en su expediente.",
     "openClient": "Abrir cliente",
     "openTask": "Abrir tarea del tablero",
     "selected": {
@@ -12579,6 +12579,7 @@
     }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Clientes y cuentas de ahorro pendientes",
     "description": "Consulte la evidencia registrada de alta de clientes en seis etapas.",
     "cases": "Casos de alta de clientes",
     "pldAlerts": "Alertas PLD por revisar",

@@ -12774,7 +12774,7 @@
     "details": "Task details",
     "requestedMissing": "The linked task is not on the financial panel, or you cannot read it.",
     "requestedFailed": "The linked task could not be loaded. Refresh to retry.",
-    "activationNotListed": "Client activation is not a financial panel task. Follow it on the Onboarding board.",
+    "activationNotListed": "Client activation is handled in the client file.",
     "openClient": "Open client",
     "openTask": "Open dashboard task",
     "selected": {
@@ -12864,6 +12864,7 @@
     }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Pending clients and savings accounts",
     "description": "Review recorded client enrollment evidence across six stages.",
     "cases": "Client enrollment cases",
     "pldAlerts": "PLD alerts to review",

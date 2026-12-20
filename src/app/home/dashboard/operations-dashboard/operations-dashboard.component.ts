@@ -265,8 +265,11 @@ export class OperationsDashboardComponent implements OnInit {
 
     this.summaryLoads
       .pipe(
-        tap(() => this.summaryState.set('loading')),
-        switchMap(() => this.data.summary()),
+        switchMap(() => {
+          if (!this.allowed()) return EMPTY;
+          this.summaryState.set('loading');
+          return this.data.summary();
+        }),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((result) => {
@@ -289,14 +292,13 @@ export class OperationsDashboardComponent implements OnInit {
 
     this.loads
       .pipe(
-        tap((cause) => {
+        switchMap((cause) => {
+          if (!this.allowed()) return EMPTY;
           if (cause !== 'refresh' && cause !== 'page') {
             this.page.set(null);
             this.listStale.set(false);
           }
           this.listState.set('loading');
-        }),
-        switchMap((cause) => {
           const pinned = this.pinnedKey;
           const lookup = pinned && (cause === 'link' || cause === 'refresh') ? this.data.lookup(pinned) : of(null);
           return (cause === 'search' ? timer(300) : of(0)).pipe(
@@ -356,10 +358,21 @@ export class OperationsDashboardComponent implements OnInit {
     });
     this.responsible.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.changeQuery());
 
-    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const key = params.get('operationsTask') ?? '';
-      if (validTaskKey(key)) this.openLink(key);
-    });
+    this.route.queryParamMap
+      .pipe(
+        map((params) => params.get('operationsTask')),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((key) => {
+        if (key !== null) {
+          this.openLink(key);
+        } else if (this.pinnedKey || this.requestState() !== 'none') {
+          this.leaveLink();
+          this.select(null, false);
+          if (this.currentIdentity && this.allowed() && this.listState() === 'loading') this.loads.next('query');
+        }
+      });
 
     // Refresh while visible, within the one-minute synchronization requirement. Never overlap requests.
     merge(interval(REFRESH_INTERVAL_MS), fromEvent(this.document, 'visibilitychange'))
@@ -422,6 +435,8 @@ export class OperationsDashboardComponent implements OnInit {
     if (!this.allowed()) {
       this.summaryState.set('forbidden');
       this.listState.set('forbidden');
+      this.summaryLoads.next();
+      this.loads.next('refresh');
       return;
     }
     if (newIdentity)
@@ -438,14 +453,16 @@ export class OperationsDashboardComponent implements OnInit {
   }
 
   private openLink(key: string): void {
-    const panelKey = panelTaskKey(key);
+    const panelKey = validTaskKey(key) ? panelTaskKey(key) : null;
     this.activationClient.set(null);
     if (!panelKey) {
-      // Client activation is not a financial panel task. Say so instead of selecting another customer.
       this.unpin();
-      this.select(null);
-      this.activationClient.set(activationClientId(key));
-      this.requestState.set('activation');
+      this.select(null, false);
+      const clientId = activationClientId(key);
+      this.activationClient.set(clientId);
+      this.requestState.set(clientId ? 'activation' : 'missing');
+      // Cancel a superseded lookup without issuing another request when the list is already loaded.
+      if (this.currentIdentity && this.allowed() && this.listState() === 'loading') this.loads.next('refresh');
       return;
     }
     // Never keep showing the previous customer while a different linked task is resolved.
@@ -665,7 +682,7 @@ export class OperationsDashboardComponent implements OnInit {
 
   activationRoute(): (string | number)[] | null {
     const clientId = this.activationClient();
-    return clientId && this.data.hasPermission('READ_CLIENT') ? [
+    return clientId && this.data.hasPermission('READ_CLIENT') && this.data.hasPermission('READ_ENROLLMENT_STATUS') ? [
           '/clients',
           clientId,
           'general'

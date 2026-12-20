@@ -12641,7 +12641,7 @@
     "details": "Maelezo ya kazi",
     "requestedMissing": "Kazi iliyounganishwa haipo kwenye paneli ya fedha au huwezi kuiona.",
     "requestedFailed": "Kazi iliyounganishwa haikuweza kupakiwa. Onyesha upya ujaribu tena.",
-    "activationNotListed": "Uanzishaji wa mteja si kazi ya paneli ya fedha. Ifuatilie kwenye ubao wa usajili.",
+    "activationNotListed": "Uanzishaji wa mteja hushughulikiwa kwenye faili lake.",
     "openClient": "Fungua mteja",
     "openTask": "Fungua kazi ya dashibodi",
     "selected": {
@@ -12731,6 +12731,7 @@
     }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Wateja na akaunti za akiba zinazosubiri",
     "description": "Kagua ushahidi uliorekodiwa wa usajili wa wateja katika hatua sita.",
     "cases": "Kesi za usajili wa wateja",
     "pldAlerts": "Tahadhari za PLD za kukaguliwa",

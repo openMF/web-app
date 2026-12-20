@@ -12643,7 +12643,7 @@
     "details": "Aufgabendetails",
     "requestedMissing": "Die verlinkte Aufgabe ist nicht im Finanzpanel oder Sie dürfen sie nicht anzeigen.",
     "requestedFailed": "Die verlinkte Aufgabe konnte nicht geladen werden. Zum erneuten Versuch aktualisieren.",
-    "activationNotListed": "Die Kundenaktivierung ist keine Aufgabe des Finanzpanels. Verfolgen Sie sie im Onboarding-Board.",
+    "activationNotListed": "Die Kundenaktivierung erfolgt in der Kundenakte.",
     "openClient": "Kunde öffnen",
     "openTask": "Dashboard-Aufgabe öffnen",
     "selected": {
@@ -12733,6 +12733,7 @@
     }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Ausstehende Kunden und Sparkonten",
     "description": "Erfasste Nachweise der Kundenaufnahme in sechs Schritten prüfen.",
     "cases": "Kundenaufnahmefälle",
     "pldAlerts": "Zu prüfende PLD-Meldungen",

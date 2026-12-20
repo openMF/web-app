@@ -42,6 +42,8 @@ export const MOCKED_SPECS: string[] = [
   'loans/loan-transactions.spec.ts',
   'login-connection-card.spec.ts',
   'mass-rejection.spec.ts',
+  'onboarding-pipeline.spec.ts',
+  'operations-dashboard.spec.ts',
   'pending-prospects-task-tray.spec.ts',
   'organization/office-address.contract.spec.ts',
   'organization/office-change-history.contract.spec.ts',

@@ -12641,7 +12641,7 @@
     "details": "Detalhes da tarefa",
     "requestedMissing": "A tarefa ligada não está no painel financeiro ou não tem permissão para a consultar.",
     "requestedFailed": "Não foi possível carregar a tarefa ligada. Atualize para tentar de novo.",
-    "activationNotListed": "A ativação do cliente não é uma tarefa do painel financeiro. Acompanhe-a no quadro de integração.",
+    "activationNotListed": "A ativação do cliente é gerida no respetivo processo.",
     "openClient": "Abrir cliente",
     "openTask": "Abrir tarefa do painel",
     "selected": {
@@ -12731,6 +12731,7 @@
     }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Clientes e contas de poupança pendentes",
     "description": "Consulte as evidências registadas de adesão de clientes em seis etapas.",
     "cases": "Processos de adesão de clientes",
     "pldAlerts": "Alertas PLD a rever",

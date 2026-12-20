@@ -639,14 +639,41 @@ describe('Financial panel dashboard', () => {
   });
 
   it('explains client activation links, which the panel does not list', () => {
+    permissions.add('READ_ENROLLMENT_STATUS');
     params.next(convertToParamMap({ operationsTask: 'enrollment:12:ACTIVATION' }));
     render();
     expect(data.lookup).not.toHaveBeenCalled();
-    expect(text()).toContain('Client activation is not a financial panel task.');
+    expect(text()).toContain('Client activation is handled in the client file.');
     expect(component.selected()).toBeNull();
     expect(element.querySelector<HTMLAnchorElement>('.detail-card a')!.getAttribute('href')).toBe(
       '/clients/12/general'
     );
+  });
+
+  it('offers the existing activation route independently of the financial panel grant', () => {
+    permissions.delete('READ_FINANCIAL_PANEL');
+    permissions.add('READ_ENROLLMENT_STATUS');
+    params.next(convertToParamMap({ operationsTask: 'enrollment:12:ACTIVATION' }));
+    render();
+    expect(data.lookup).not.toHaveBeenCalled();
+    expect(data.summary).not.toHaveBeenCalled();
+    expect(data.list).not.toHaveBeenCalled();
+    expect(element.querySelector<HTMLAnchorElement>('a')?.getAttribute('href')).toBe('/clients/12/general');
+  });
+
+  it('withholds the activation route without enrollment read permission', () => {
+    params.next(convertToParamMap({ operationsTask: 'enrollment:12:ACTIVATION' }));
+    render();
+    expect(data.lookup).not.toHaveBeenCalled();
+    expect(element.querySelector('.detail-card a')).toBeNull();
+  });
+
+  it('handles invalid task links without looking up the key or selecting another customer', () => {
+    params.next(convertToParamMap({ operationsTask: 'loan:invalid:approval' }));
+    render();
+    expect(data.lookup).not.toHaveBeenCalled();
+    expect(component.selected()).toBeNull();
+    expect(text()).toContain('The linked task is not on the financial panel');
   });
 
   describe('time-and-motion report', () => {
@@ -815,6 +842,26 @@ describe('Financial panel dashboard', () => {
     appRef.tick();
     expect(host.location.nativeElement.querySelectorAll('tbody tr')).toHaveLength(2);
     host.destroy();
+  });
+
+  it('cancels in-flight summary and list reads when the new scope cannot read the panel', () => {
+    const summary = new Subject();
+    const list = new Subject();
+    data.summary.mockReturnValue(summary);
+    data.list.mockReturnValue(list);
+    render();
+    expect(summary.observed).toBe(true);
+    expect(list.observed).toBe(true);
+    identity = 'restricted-user';
+    permissions.delete('READ_FINANCIAL_PANEL');
+    (component as unknown as { scopeChanged: () => void }).scopeChanged();
+    fixture.detectChanges();
+    expect(summary.observed).toBe(false);
+    expect(list.observed).toBe(false);
+    expect(component.summary()).toBeNull();
+    expect(component.page()).toBeNull();
+    expect(component.selected()).toBeNull();
+    expect(text()).toContain('You do not have permission to read the financial panel.');
   });
 
   it('clears selection and data when the user or tenant changes', () => {
