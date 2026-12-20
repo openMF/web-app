@@ -701,7 +701,8 @@
       "notFound": "Kredito paraiška arba jos suteikimo eigos lentelė nerasta.",
       "generic": "Nepavyko įkelti kredito suteikimo būsenos. Bandykite dar kartą.",
       "invalid": "Serveris grąžino suteikimo lentą, kurios nepavyko patikrinti.",
-      "network": "Nepavyko pasiekti serverio. Patikrinkite ryšį ir bandykite dar kartą."
+      "network": "Nepavyko pasiekti serverio. Patikrinkite ryšį ir bandykite dar kartą.",
+      "crmUnavailable": "Šios paraiškos Twenty CRM projekcija nepasiekiama arba senesnė nei viena minutė. Netrukus bandykite dar kartą."
     },
     "stages": {
       "ONBOARDING": "Įtraukimas",
@@ -724,7 +725,8 @@
       "CANCELLED": "Atšaukta",
       "WITHDRAWN": "Atsiimta",
       "WRITTEN_OFF": "Nurašyta",
-      "UNKNOWN": "Neatpažinta būsena"
+      "UNKNOWN": "Neatpažinta būsena",
+      "LOST": "Prarasta"
     },
     "fields": {
       "completedOn": "Užbaigta",
@@ -748,7 +750,10 @@
       "documents": "Paskolos dokumentai",
       "notes": "Pastabos",
       "readOnly": "Ši lenta skirta tik peržiūrai. Kiekvieno etapo eigą registruoja už jį atsakingi darbo procesai.",
-      "title": "Greiti veiksmai"
+      "title": "Greiti veiksmai",
+      "transactions": "Paskolos operacijos",
+      "loanBoard": "Paskolos suteikimo būsena",
+      "prospectOnly": "Ši paraiška dar neturi paskolos Mifos X sistemoje. Jos etapai gaunami iš Twenty CRM projekcijos."
     },
     "aging": {
       "businessDate": "Veiklos data",
@@ -839,10 +844,12 @@
         "prospect": "Potencialus klientas {{id}}",
         "status": "Etapo būsena",
         "title": "Užstrigusios paraiškos",
-        "unassigned": "Nepriskirta"
+        "unassigned": "Nepriskirta",
+        "scope": "Čia rodomos tik paraiškos, kuriose daugiau nei {{days}} d. neužregistruota jokių veiksmų. Visos aktyvios paraiškos įskaičiuotos aukščiau esančiuose rodikliuose."
       },
       "tab": "Kredito suteikimas",
-      "title": "Kredito suteikimo skydelis"
+      "title": "Kredito suteikimo skydelis",
+      "emptyAll": "Jūsų padalinių hierarchijoje nėra užregistruotų aktyvių kredito paraiškų."
     },
     "progress": {
       "note": "Skaičiuojami tik etapai, kuriuos serveris nurodo kaip baigtus. Tai nėra skydelio pažangos rodiklis.",
@@ -941,6 +948,67 @@
       "available": "Sinchronizuota",
       "missing": "CRM atitikmens nėra",
       "stale": "CRM duomenys pasenę"
+    },
+    "guidance": {
+      "title": "Kitas būtinas veiksmas",
+      "why": "Etapas „{{stage}}“ dar neturi užregistruoto užbaigimo, todėl tolesni etapai negali prasidėti.",
+      "whyLast": "Etapas „{{stage}}“ yra paskutinis ir dar neturi užregistruoto užbaigimo.",
+      "stage": "Dėmesio reikalaujantis etapas",
+      "evidence": "Užregistruoti įrodymai",
+      "recordedStatus": "Užregistruota būsena: {{status}}",
+      "evidenceRecorded": "Įrodymai užregistruoti, bet užbaigimo nėra.",
+      "noEvidence": "Šiam etapui dar neužregistruota jokių įrodymų.",
+      "department": "Atsakingas skyrius",
+      "assigned": "Priskirtas asmuo",
+      "unassigned": "Konkretus asmuo nepriskirtas. Šį etapą tvarko atsakingas skyrius.",
+      "recordedByLabel": "Kur registruojama pažanga",
+      "following": "Kitas etapas",
+      "lastStage": "Nėra. Tai paskutinis etapas.",
+      "noRequirementModel": "Serveris nenurodo konkrečių šio etapo reikalavimų, todėl trūkstamų dalykų čia patvirtinti negalima.",
+      "specification": "Suteikimo specifikacijos gairės (tai nėra patikrintas sąrašas)",
+      "workflowNote": "Esamas ekranas taiko savo teises ir „maker-checker“ taisykles. Ši lenta parodo rezultatą, kai jis užregistruojamas.",
+      "workflowUnavailable": "Šio etapo ekranas jums čia nepasiekiamas. Kreipkitės į atsakingą skyrių.",
+      "noWorkflow": "Joks Mifos X ekranas neregistruoja šio etapo. Jis atnaujinamas, kai Twenty CRM orkestratorius paskelbia etapo įvykį.",
+      "allCompleted": "Visi etapai turi užregistruotą užbaigimą. Šioje lentoje nėra laukiančių veiksmų.",
+      "currentUnknown": "Serveris nenurodo, kuris etapas yra dabartinis, todėl kito veiksmo nustatyti negalima.",
+      "terminal": "Suteikimas baigėsi etape „{{stage}}“ rezultatu „{{status}}“. Tolesnių etapų nėra.",
+      "outOfSequence": "Etapas „{{stage}}“ užregistruotas kaip užbaigtas, tačiau šie ankstesni etapai neturi užregistruoto užbaigimo:",
+      "outOfSequenceKept": "Užregistruotas užbaigimas paliekamas toks, koks pateiktas. Ankstesniems etapams vis tiek reikia savų įrodymų.",
+      "outOfSequenceCount": "{{count}} iš šių užbaigimų užregistruota prieš patikrinant ankstesnius etapus.",
+      "recordedAhead": "Užregistruota anksčiau",
+      "notVerified": "Nepatikrinta",
+      "waitingFor": "Šis etapas prasidės, kai bus užbaigti šie ankstesni etapai:",
+      "departments": {
+        "ONBOARDING": "Komercijos vadybininkas",
+        "COMPLIANCE": "Atitiktis, su sistemos patikra",
+        "PARAMETRIC_SCORE": "Suteikimas, su sistemos vertinimu (suteikimo skyrius leidžia užklausą kredito biurui)",
+        "FILE_INTEGRATION": "Komercijos vadybininkas",
+        "CREDIT_ANALYSIS": "Kreditai ir PPTFP",
+        "APPROVAL": "Kredito komitetas",
+        "LEGAL_INSTRUMENTATION": "Teisės skyrius",
+        "DISBURSEMENT": "Operacijos",
+        "RECOVERY": "Išieškojimas"
+      },
+      "steps": {
+        "ONBOARDING": "Užregistruokite potencialų klientą arba klientą ir užfiksuokite tapatybės bei mokesčių dokumentus.",
+        "COMPLIANCE": "Patikrinkite privalomus kliento atitikties filtrus, įskaitant KYC ir pinigų plovimo prevenciją.",
+        "PARAMETRIC_SCORE": "Patvirtinkite privalomus filtrus (tapatybę, banko išrašus, o juridiniams asmenims – įstatus, įgaliojimus ir RPC), tada įvertinkite kredito biurą, mokumą, Syntage balą ir SAT išvadą. RUG ir informacinės RPC užklausos neprivalomos.",
+        "FILE_INTEGRATION": "Komercijos vadybininkas padeda klientui pateikti dalykus, pažymėtus „Reikia veiksmo“.",
+        "CREDIT_ANALYSIS": "Užregistruokite kredito analizę, žmogaus peržiūrą, kai balas yra nuo 60 iki 79, ir PPTFP išvadą.",
+        "APPROVAL": "Užregistruokite kredito komiteto sprendimą. Patvirtinimas Mifos X sistemoje vyksta pagal sukonfigūruotas „maker-checker“ taisykles.",
+        "LEGAL_INSTRUMENTATION": "Užregistruokite pasiūlymą, kliento patvirtinimą ir elektroninį parašą.",
+        "DISBURSEMENT": "Išmokėkite patvirtintą paskolą Mifos X sistemoje.",
+        "RECOVERY": "Stebėkite įmokas ir išieškojimą paskolos sąskaitoje Mifos X sistemoje."
+      },
+      "recordedBy": {
+        "ONBOARDING": "Potencialaus kliento registracija arba kliento aktyvavimas Mifos X sistemoje arba Twenty CRM orkestratoriaus įtraukimo įvykis.",
+        "COMPLIANCE": "KYC patikros sprendimas Mifos X sistemoje arba orkestratoriaus atitikties įvykis.",
+        "PARAMETRIC_SCORE": "Twenty CRM orkestratoriaus paskelbti balo komponentų įvykiai.",
+        "EVENTS_ONLY": "Tik Twenty CRM orkestratoriaus paskelbti etapų įvykiai.",
+        "APPROVAL": "Paskolos patvirtinimas Mifos X sistemoje arba orkestratoriaus komiteto sprendimo įvykis.",
+        "DISBURSEMENT": "Paskolos išmokėjimas Mifos X sistemoje.",
+        "RECOVERY": "Įmokos ir paskolos uždarymas Mifos X sistemoje."
+      }
     }
   },
   "acquisition": {

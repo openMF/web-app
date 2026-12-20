@@ -701,7 +701,8 @@
       "notFound": "The credit application or its origination board was not found.",
       "generic": "Unable to load credit origination status. Please try again.",
       "invalid": "The server returned an origination board that could not be verified.",
-      "network": "The server could not be reached. Check your connection and try again."
+      "network": "The server could not be reached. Check your connection and try again.",
+      "crmUnavailable": "The Twenty CRM projection for this application is unavailable or more than one minute old. Try again shortly."
     },
     "stages": {
       "ONBOARDING": "Onboarding",
@@ -724,7 +725,8 @@
       "CANCELLED": "Cancelled",
       "WITHDRAWN": "Withdrawn",
       "WRITTEN_OFF": "Written Off",
-      "UNKNOWN": "Unrecognized status"
+      "UNKNOWN": "Unrecognized status",
+      "LOST": "Lost"
     },
     "fields": {
       "completedOn": "Completed on",
@@ -748,7 +750,10 @@
       "documents": "Loan documents",
       "notes": "Notes",
       "readOnly": "This board is read-only. Stage progress is recorded by the workflows that own each stage.",
-      "title": "Quick actions"
+      "title": "Quick actions",
+      "transactions": "Loan transactions",
+      "loanBoard": "Loan origination status",
+      "prospectOnly": "This application has no Mifos X loan yet. Its stages come from the Twenty CRM projection."
     },
     "aging": {
       "businessDate": "Business date",
@@ -839,10 +844,12 @@
         "prospect": "Prospect {{id}}",
         "status": "Stage status",
         "title": "Stalled applications",
-        "unassigned": "Unassigned"
+        "unassigned": "Unassigned",
+        "scope": "Only applications with more than {{days}} days without a recorded action are listed here. Every active application is counted in the figures above."
       },
       "tab": "Origination",
-      "title": "Origination dashboard"
+      "title": "Origination dashboard",
+      "emptyAll": "No active credit applications are recorded in your office hierarchy."
     },
     "progress": {
       "note": "Counts only stages the server reports as completed. This is not the dashboard progress rate.",
@@ -941,6 +948,67 @@
       "available": "Synchronized",
       "missing": "No CRM match",
       "stale": "CRM data is stale"
+    },
+    "guidance": {
+      "title": "Next required action",
+      "why": "{{stage}} has no recorded completion yet, so the stages after it cannot start.",
+      "whyLast": "{{stage}} is the last stage and has no recorded completion yet.",
+      "stage": "Stage requiring attention",
+      "evidence": "Recorded evidence",
+      "recordedStatus": "Recorded status: {{status}}",
+      "evidenceRecorded": "Evidence is recorded, without a completion.",
+      "noEvidence": "No evidence has been recorded for this stage yet.",
+      "department": "Responsible department",
+      "assigned": "Assigned person",
+      "unassigned": "No specific person is assigned. The responsible department handles this stage.",
+      "recordedByLabel": "Where progress is recorded",
+      "following": "Following stage",
+      "lastStage": "None. This is the last stage.",
+      "noRequirementModel": "The server does not report specific requirements for this stage, so missing items cannot be confirmed here.",
+      "specification": "Guidance from the origination specification (not a verified list)",
+      "workflowNote": "The existing screen applies its own permissions and maker-checker rules. This board shows the result once it is recorded.",
+      "workflowUnavailable": "The screen for this stage is not available to you here. Contact the responsible department.",
+      "noWorkflow": "No Mifos X screen records this stage. It updates when the Twenty CRM orchestrator publishes the stage event.",
+      "allCompleted": "Every stage reports a recorded completion. No further action is pending on this board.",
+      "currentUnknown": "The server does not report which stage is current, so the next action cannot be determined.",
+      "terminal": "Origination ended at {{stage}} with the outcome {{status}}. No later stage follows.",
+      "outOfSequence": "{{stage}} is recorded as completed, but these earlier stages have no recorded completion:",
+      "outOfSequenceKept": "The recorded completion is kept as reported. The earlier stages still need their own evidence.",
+      "outOfSequenceCount": "{{count}} of these completions were recorded before earlier stages were verified.",
+      "recordedAhead": "Recorded ahead",
+      "notVerified": "Not verified",
+      "waitingFor": "This stage starts after these earlier stages are completed:",
+      "departments": {
+        "ONBOARDING": "Commercial executive",
+        "COMPLIANCE": "Compliance, with system verification",
+        "PARAMETRIC_SCORE": "Origination, with system scoring (Origination authorizes the Bureau inquiry)",
+        "FILE_INTEGRATION": "Commercial executive",
+        "CREDIT_ANALYSIS": "Credit and AML/CFT",
+        "APPROVAL": "Credit committee",
+        "LEGAL_INSTRUMENTATION": "Legal",
+        "DISBURSEMENT": "Operations",
+        "RECOVERY": "Collections"
+      },
+      "steps": {
+        "ONBOARDING": "Register the prospect or customer and capture the identification and tax documents.",
+        "COMPLIANCE": "Verify the mandatory compliance filters for the customer, including KYC and AML.",
+        "PARAMETRIC_SCORE": "Validate the mandatory filters (identity, bank statements and, for legal entities, articles, powers of attorney and RPC), then evaluate the Credit Bureau, payment capacity, Syntage score and SAT opinion. RUG and informational RPC checks are optional.",
+        "FILE_INTEGRATION": "The commercial executive helps the customer provide the items marked as Action required.",
+        "CREDIT_ANALYSIS": "Record the credit analysis, the human review when the score is between 60 and 79, and the AML/CFT opinion.",
+        "APPROVAL": "Record the credit committee decision. Approval in Mifos X follows the configured maker-checker rules.",
+        "LEGAL_INSTRUMENTATION": "Record the proposal, the customer's confirmation and the electronic signature.",
+        "DISBURSEMENT": "Disburse the approved loan in Mifos X.",
+        "RECOVERY": "Follow up repayments and collections on the loan account in Mifos X."
+      },
+      "recordedBy": {
+        "ONBOARDING": "Prospect registration or client activation in Mifos X, or an onboarding event from the Twenty CRM orchestrator.",
+        "COMPLIANCE": "The KYC verification decision in Mifos X, or a compliance event from the orchestrator.",
+        "PARAMETRIC_SCORE": "Score component events published by the Twenty CRM orchestrator.",
+        "EVENTS_ONLY": "Stage events published by the Twenty CRM orchestrator only.",
+        "APPROVAL": "Loan approval in Mifos X, or a committee decision event from the orchestrator.",
+        "DISBURSEMENT": "Loan disbursement in Mifos X.",
+        "RECOVERY": "Repayments and loan closure in Mifos X."
+      }
     }
   },
   "acquisition": {

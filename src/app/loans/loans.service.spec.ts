@@ -104,6 +104,17 @@ describe('LoansService - Working Capital transaction template', () => {
     req.flush(board);
   });
 
+  it('bypasses the HTTP cache for a prospect board so Refresh and polling read current CRM stages', () => {
+    service.getCreditProspectOriginationBoard('CRM 42/A').subscribe();
+    const req = httpMock.expectOne('/v2/credit-applications/prospects/CRM%2042%2FA/origination-board');
+
+    expect(req.request.method).toBe('GET');
+    expect(req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(req.request.context.get(HANDLE_SESSION_EXPIRY)).toBe(true);
+    expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    req.flush({});
+  });
+
   it('omits unselected dashboard filters and sends the default paging', () => {
     service.getCreditOriginationDashboard({ offset: 0, limit: 50 }).subscribe();
     const req = httpMock.expectOne((r) => r.url === '/v2/credit-applications/origination-dashboard');
@@ -125,9 +136,11 @@ describe('LoansService - Working Capital transaction template', () => {
     const context = new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true);
     service.getCreditOriginationDashboard({ offset: 0, limit: 50 }, context).subscribe();
     service.getCreditOriginationBoard(87, context).subscribe();
+    service.getCreditProspectOriginationBoard('CRM-42', context).subscribe();
     const requests = [
       httpMock.expectOne((r) => r.url === '/v2/credit-applications/origination-dashboard'),
-      httpMock.expectOne('/v2/credit-applications/87/origination-board')
+      httpMock.expectOne('/v2/credit-applications/87/origination-board'),
+      httpMock.expectOne('/v2/credit-applications/prospects/CRM-42/origination-board')
     ];
 
     for (const req of requests) {

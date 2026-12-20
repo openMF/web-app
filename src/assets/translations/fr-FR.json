@@ -701,7 +701,8 @@
       "notFound": "La demande de crédit ou son tableau d’octroi est introuvable.",
       "generic": "Impossible de charger le statut d’octroi du crédit. Veuillez réessayer.",
       "invalid": "Le serveur a renvoyé un tableau d'octroi qui n'a pas pu être vérifié.",
-      "network": "Le serveur est injoignable. Vérifiez votre connexion et réessayez."
+      "network": "Le serveur est injoignable. Vérifiez votre connexion et réessayez.",
+      "crmUnavailable": "La projection Twenty CRM de cette demande est indisponible ou date de plus d'une minute. Réessayez dans un instant."
     },
     "stages": {
       "ONBOARDING": "Intégration",
@@ -724,7 +725,8 @@
       "CANCELLED": "Annulé",
       "WITHDRAWN": "Retiré",
       "WRITTEN_OFF": "Passé en perte",
-      "UNKNOWN": "Statut non reconnu"
+      "UNKNOWN": "Statut non reconnu",
+      "LOST": "Perdu"
     },
     "fields": {
       "completedOn": "Terminé le",
@@ -748,7 +750,10 @@
       "documents": "Documents du prêt",
       "notes": "Notes",
       "readOnly": "Ce tableau est en lecture seule. L'avancement de chaque étape est enregistré par les processus qui en sont responsables.",
-      "title": "Actions rapides"
+      "title": "Actions rapides",
+      "transactions": "Transactions du prêt",
+      "loanBoard": "Statut d'origination du prêt",
+      "prospectOnly": "Cette demande n'a pas encore de prêt dans Mifos X. Ses étapes proviennent de la projection Twenty CRM."
     },
     "aging": {
       "businessDate": "Date métier",
@@ -839,10 +844,12 @@
         "prospect": "Prospect {{id}}",
         "status": "Statut de l'étape",
         "title": "Demandes bloquées",
-        "unassigned": "Non attribué"
+        "unassigned": "Non attribué",
+        "scope": "Seules les demandes sans action enregistrée depuis plus de {{days}} jours sont listées ici. Toutes les demandes actives sont comptées dans les indicateurs ci-dessus."
       },
       "tab": "Octroi",
-      "title": "Tableau de bord d'octroi"
+      "title": "Tableau de bord d'octroi",
+      "emptyAll": "Aucune demande de crédit active n'est enregistrée dans votre hiérarchie d'agences."
     },
     "progress": {
       "note": "Ne compte que les étapes que le serveur déclare terminées. Il ne s'agit pas du taux de progression du tableau de bord.",
@@ -941,6 +948,67 @@
       "available": "Synchronisé",
       "missing": "Aucune correspondance dans le CRM",
       "stale": "Données du CRM obsolètes"
+    },
+    "guidance": {
+      "title": "Prochaine action requise",
+      "why": "{{stage}} n'a pas encore d'achèvement enregistré ; les étapes suivantes ne peuvent donc pas commencer.",
+      "whyLast": "{{stage}} est la dernière étape et n'a pas encore d'achèvement enregistré.",
+      "stage": "Étape à traiter",
+      "evidence": "Preuve enregistrée",
+      "recordedStatus": "Statut enregistré : {{status}}",
+      "evidenceRecorded": "Une preuve est enregistrée, sans achèvement.",
+      "noEvidence": "Aucune preuve n'a encore été enregistrée pour cette étape.",
+      "department": "Service responsable",
+      "assigned": "Personne assignée",
+      "unassigned": "Aucune personne précise n'est assignée. Le service responsable traite cette étape.",
+      "recordedByLabel": "Où l'avancement est enregistré",
+      "following": "Étape suivante",
+      "lastStage": "Aucune. C'est la dernière étape.",
+      "noRequirementModel": "Le serveur ne signale pas d'exigences précises pour cette étape ; les éléments manquants ne peuvent donc pas être confirmés ici.",
+      "specification": "Indications de la spécification d'origination (pas une liste vérifiée)",
+      "workflowNote": "L'écran existant applique ses propres autorisations et règles maker-checker. Ce tableau affiche le résultat une fois enregistré.",
+      "workflowUnavailable": "L'écran de cette étape ne vous est pas accessible ici. Contactez le service responsable.",
+      "noWorkflow": "Aucun écran de Mifos X n'enregistre cette étape. Elle est mise à jour lorsque l'orchestrateur Twenty CRM publie l'événement d'étape.",
+      "allCompleted": "Toutes les étapes indiquent un achèvement enregistré. Aucune action n'est en attente sur ce tableau.",
+      "currentUnknown": "Le serveur n'indique pas l'étape en cours ; la prochaine action ne peut donc pas être déterminée.",
+      "terminal": "L'origination s'est terminée à l'étape {{stage}} avec le résultat {{status}}. Aucune étape ne suit.",
+      "outOfSequence": "{{stage}} est enregistrée comme terminée, mais ces étapes précédentes n'ont pas d'achèvement enregistré :",
+      "outOfSequenceKept": "L'achèvement enregistré est conservé tel que déclaré. Les étapes précédentes ont toujours besoin de leurs propres preuves.",
+      "outOfSequenceCount": "{{count}} de ces achèvements ont été enregistrés avant la vérification des étapes précédentes.",
+      "recordedAhead": "Enregistrée en avance",
+      "notVerified": "Non vérifiée",
+      "waitingFor": "Cette étape commence une fois ces étapes précédentes terminées :",
+      "departments": {
+        "ONBOARDING": "Chargé commercial",
+        "COMPLIANCE": "Conformité, avec vérification système",
+        "PARAMETRIC_SCORE": "Origination, avec notation système (l'Origination autorise la consultation du bureau de crédit)",
+        "FILE_INTEGRATION": "Chargé commercial",
+        "CREDIT_ANALYSIS": "Crédit et LCB-FT",
+        "APPROVAL": "Comité de crédit",
+        "LEGAL_INSTRUMENTATION": "Juridique",
+        "DISBURSEMENT": "Opérations",
+        "RECOVERY": "Recouvrement"
+      },
+      "steps": {
+        "ONBOARDING": "Enregistrez le prospect ou le client et saisissez ses pièces d'identité et documents fiscaux.",
+        "COMPLIANCE": "Vérifiez les filtres de conformité obligatoires du client, y compris KYC et LCB.",
+        "PARAMETRIC_SCORE": "Validez les filtres obligatoires (identité, relevés bancaires et, pour les personnes morales, statuts, pouvoirs et RPC), puis évaluez le bureau de crédit, la capacité de remboursement, le score Syntage et l'avis du SAT. Les consultations RUG et RPC informatives sont facultatives.",
+        "FILE_INTEGRATION": "Le chargé commercial aide le client à fournir les éléments marqués « Action requise ».",
+        "CREDIT_ANALYSIS": "Enregistrez l'analyse de crédit, la revue humaine lorsque le score est entre 60 et 79, et l'avis LCB-FT.",
+        "APPROVAL": "Enregistrez la décision du comité de crédit. L'approbation dans Mifos X suit les règles maker-checker configurées.",
+        "LEGAL_INSTRUMENTATION": "Enregistrez la proposition, la confirmation du client et la signature électronique.",
+        "DISBURSEMENT": "Décaissez le prêt approuvé dans Mifos X.",
+        "RECOVERY": "Suivez les remboursements et le recouvrement sur le compte de prêt dans Mifos X."
+      },
+      "recordedBy": {
+        "ONBOARDING": "L'enregistrement du prospect ou l'activation du client dans Mifos X, ou un événement d'intégration de l'orchestrateur Twenty CRM.",
+        "COMPLIANCE": "La décision de vérification KYC dans Mifos X, ou un événement de conformité de l'orchestrateur.",
+        "PARAMETRIC_SCORE": "Les événements de composantes du score publiés par l'orchestrateur Twenty CRM.",
+        "EVENTS_ONLY": "Uniquement les événements d'étape publiés par l'orchestrateur Twenty CRM.",
+        "APPROVAL": "L'approbation du prêt dans Mifos X, ou un événement de décision du comité de l'orchestrateur.",
+        "DISBURSEMENT": "Le décaissement du prêt dans Mifos X.",
+        "RECOVERY": "Les remboursements et la clôture du prêt dans Mifos X."
+      }
     }
   },
   "acquisition": {

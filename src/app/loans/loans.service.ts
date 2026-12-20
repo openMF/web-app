@@ -96,7 +96,7 @@ export class LoansService {
   getCreditProspectOriginationBoard(applicationId: string, context?: HttpContext): Observable<unknown> {
     return this.http.get<unknown>(
       `/v2/credit-applications/prospects/${encodeURIComponent(applicationId)}/origination-board`,
-      { context }
+      { context: context ?? localCreditOriginationContext() }
     );
   }
 

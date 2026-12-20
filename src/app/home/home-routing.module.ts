@@ -17,6 +17,11 @@ import { Route } from '../core/route/route.service';
 import { HomeComponent } from './home.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { ReportingDashboardComponent } from './reporting-dashboard/reporting-dashboard.component';
+import { CreditOriginationStatusComponent } from '../loans/loans-view/credit-origination-status/credit-origination-status.component';
+import {
+  CREDIT_ORIGINATION_BOARD_PERMISSION,
+  creditOriginationStatusGuard
+} from '../loans/loans-view/credit-origination-status/credit-origination-status.guard';
 
 /** Custom Resolvers */
 import { OfficesResolver } from '../accounting/common-resolvers/offices.resolver';
@@ -42,6 +47,17 @@ const routes: Routes = [
       resolve: {
         offices: OfficesResolver,
         products: LoanProductsResolver
+      }
+    },
+    {
+      // Read-only board of a Twenty CRM application without a Mifos X loan, keyed by its Application ID.
+      path: 'dashboard/origination/prospects/:applicationId',
+      component: CreditOriginationStatusComponent,
+      canActivate: [creditOriginationStatusGuard],
+      data: {
+        title: 'creditOrigination.title',
+        breadcrumb: 'creditOrigination.title',
+        permissions: [CREDIT_ORIGINATION_BOARD_PERMISSION]
       }
     },
     {

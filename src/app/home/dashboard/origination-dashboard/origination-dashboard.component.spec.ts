@@ -344,7 +344,10 @@ describe('OriginationDashboardComponent', () => {
     expect(query('.legend .swatch.red')).toHaveLength(1);
     expect(query('.legend .swatch.stalled')).toHaveLength(0);
     expect(query('tr.mat-mdc-row')[0].textContent).toContain('SYN-42');
-    expect(query('tr.mat-mdc-row')[0].querySelector('a')).toBeNull();
+    // A CRM-only row opens its read-only prospect board, never a loan or client route.
+    expect(Array.from(query('tr.mat-mdc-row')[0].querySelectorAll('a'), (link) => link.getAttribute('href'))).toEqual([
+      '/dashboard/origination/prospects/SYN-42'
+    ]);
     expect(query('tr.mat-mdc-row')[0].textContent).toContain('Synthetic executive');
 
     component().resetFilters();
@@ -380,7 +383,13 @@ describe('OriginationDashboardComponent', () => {
     const [row] = query('tr.mat-mdc-row');
     expect(row.textContent).toContain('CRM-42');
     expect(row.querySelector('.days')?.textContent?.trim()).toBe('15');
-    expect(row.querySelector('a')).toBeNull();
+    expect(Array.from(row.querySelectorAll('a'), (link) => link.getAttribute('href'))).toEqual([
+      '/dashboard/origination/prospects/CRM-42'
+    ]);
+    // The red table states that it lists only inactive applications, not the whole population.
+    expect(fixture.nativeElement.querySelector('.table-scope').textContent).toContain(
+      'creditOrigination.dashboard.stalled.scope'
+    );
   });
 
   it('shows stage days under the legacy column heading', async () => {
@@ -748,6 +757,30 @@ describe('OriginationDashboardComponent', () => {
       )
     );
 
+    expect(text()).toContain('creditOrigination.dashboard.emptyAll');
+    expect(text()).toContain('creditOrigination.dashboard.stalled.empty');
+  });
+
+  it('distinguishes an empty filter result from an empty population', async () => {
+    const empty = (query: CreditOriginationDashboardQuery) =>
+      of(
+        dashboard(query, {
+          summary: {
+            ...dashboard().summary,
+            activeProspects: 0,
+            activeApplications: 0,
+            stalledProspects: 0,
+            stalledApplications: 0,
+            unknownAgingApplications: 0
+          },
+          stalledApplications: { totalFilteredRecords: 0, pageItems: [] }
+        })
+      );
+    await setup(empty);
+    component().office.setValue(1);
+    fixture.detectChanges();
+
+    expect(text()).not.toContain('creditOrigination.dashboard.emptyAll');
     expect(text()).toContain('creditOrigination.dashboard.empty');
     expect(text()).toContain('creditOrigination.dashboard.stalled.empty');
   });
