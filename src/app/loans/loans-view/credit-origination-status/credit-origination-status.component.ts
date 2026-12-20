@@ -34,14 +34,23 @@ import {
   timeout
 } from 'rxjs';
 import { CREDIT_ORIGINATION_REQUEST_TIMEOUT_MS, creditOriginationRefresh } from './credit-origination-refresh';
+import {
+  CreditOriginationSequence,
+  CreditOriginationStageGuidance,
+  originationSequence,
+  stageGuidance
+} from './credit-origination-guidance';
 
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { environment } from 'environments/environment';
 import {
   CREDIT_ORIGINATION_SCORE_WEIGHTS,
   CREDIT_ORIGINATION_TERMINAL_STATUSES,
   CreditOriginationBoard,
   CreditOriginationScoreComponent,
   CreditOriginationStage,
+  isApplicationId,
   normalizeCreditOriginationBoard
 } from '../../models/credit-origination-board.model';
 import { LoansService } from '../../loans.service';
@@ -62,7 +71,8 @@ import {
   statusClass
 } from './credit-origination-labels';
 
-export type CreditOriginationError = 'unauthorized' | 'forbidden' | 'not-found' | 'network' | 'invalid' | 'generic';
+export type CreditOriginationError =
+  'unauthorized' | 'forbidden' | 'not-found' | 'crm-unavailable' | 'network' | 'invalid' | 'generic';
 
 export function creditOriginationError(error: unknown): CreditOriginationError {
   if (error instanceof TimeoutError) return 'network';
@@ -70,7 +80,17 @@ export function creditOriginationError(error: unknown): CreditOriginationError {
   if (status === 401) return 'unauthorized';
   if (status === 403) return 'forbidden';
   if (status === 404 || status === 405 || status === 501) return 'not-found';
+  // A CRM prospect board needs a Twenty CRM projection observed within the last minute.
+  if (status === 503) return 'crm-unavailable';
   return status === 0 ? 'network' : 'generic';
+}
+
+/** A link to an existing Mifos X screen; relative routes are resolved against the loan route. */
+export interface CreditOriginationWorkflowLink {
+  route: (string | number)[];
+  label: string;
+  icon: string;
+  relative: boolean;
 }
 
 interface TimelineEntry {
@@ -107,6 +127,7 @@ export class CreditOriginationStatusComponent implements OnInit {
   private readonly document = inject(DOCUMENT);
   private readonly route = inject(ActivatedRoute);
   private readonly loansService = inject(LoansService);
+  private readonly auth = inject(AuthenticationService);
   private readonly translateService = inject(TranslateService);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
@@ -131,7 +152,10 @@ export class CreditOriginationStatusComponent implements OnInit {
     'LEGAL_DOCUMENTATION'
   ];
 
+  /** A Fineract loan application, or a Twenty CRM application that has no Mifos X loan yet. */
+  mode: 'loan' | 'prospect' = 'loan';
   board: CreditOriginationBoard | null = null;
+  sequence: CreditOriginationSequence = originationSequence(null);
   isLoading = true;
   isRefreshing = false;
   isUnavailable = false;
@@ -146,19 +170,22 @@ export class CreditOriginationStatusComponent implements OnInit {
   completedCount = 0;
 
   ngOnInit(): void {
-    const parent = this.route.parent;
-    if (!parent) {
+    // The prospect route carries the CRM Application ID itself; the loan route is a child of the loan.
+    const prospect = this.route.snapshot?.paramMap?.has('applicationId') === true;
+    this.mode = prospect ? 'prospect' : 'loan';
+    const params = prospect ? this.route.paramMap : this.route.parent?.paramMap;
+    if (!params) {
       this.showUnavailable();
       return;
     }
-    // A new loan id cancels the previous request so another application's board is never shown.
-    parent.paramMap
+    // A new identifier cancels the previous request so another application's board is never shown.
+    params
       .pipe(
-        map((params) => params.get('loanId')),
+        map((values) => values.get(prospect ? 'applicationId' : 'loanId')),
         distinctUntilChanged(),
         switchMap((id) => {
           this.setBoard(null);
-          if (!id || !/^[1-9]\d*$/.test(id)) {
+          if (!id || !(prospect ? isApplicationId(id) : /^[1-9]\d*$/.test(id))) {
             this.showUnavailable();
             return EMPTY;
           }
@@ -182,11 +209,16 @@ export class CreditOriginationStatusComponent implements OnInit {
               this.isUnavailable = false;
               this.error = null;
               this.changeDetectorRef.markForCheck();
-              return this.loansService.getCreditOriginationBoard(id).pipe(
+              const request = prospect
+                ? this.loansService.getCreditProspectOriginationBoard(id)
+                : this.loansService.getCreditOriginationBoard(id);
+              return request.pipe(
                 timeout(CREDIT_ORIGINATION_REQUEST_TIMEOUT_MS),
                 map((response) => {
                   const board = normalizeCreditOriginationBoard(response);
-                  return board?.creditApplicationId === Number(id) ? board : ('invalid' as const);
+                  // A CRM application that already has a loan is answered with that loan's board.
+                  const matches = prospect ? board?.applicationId === id : board?.creditApplicationId === Number(id);
+                  return board && matches ? board : ('invalid' as const);
                 }),
                 catchError((error: unknown) => of(creditOriginationError(error)))
               );
@@ -248,6 +280,90 @@ export class CreditOriginationStatusComponent implements OnInit {
     return CREDIT_ORIGINATION_TERMINAL_STATUSES.includes(status);
   }
 
+  guidance(code: string): CreditOriginationStageGuidance | null {
+    return stageGuidance(code);
+  }
+
+  /** Server-reported pending requirements; null when the backend has no requirement model for the stage. */
+  requirementsFor(stage: CreditOriginationStage): string[] | null {
+    return (
+      stage.pendingRequirements ??
+      (stage.code === 'PARAMETRIC_SCORE' ? (this.board?.parametricScore?.pendingRequirements ?? null) : null)
+    );
+  }
+
+  /** Earlier stages without recorded completion when this stage is recorded as completed ahead of them. */
+  unverifiedBefore(code: string): string[] {
+    return this.sequence.outOfSequence.find((entry) => entry.stage === code)?.unverified ?? [];
+  }
+
+  /** Earlier stages without recorded completion that a stage still waits for. */
+  waitingFor(code: string): string[] {
+    return this.sequence.waitingFor[code] ?? [];
+  }
+
+  /** The existing screen where the stage's work is done, if the user may open it. */
+  workflowLink(code: string): CreditOriginationWorkflowLink | null {
+    const board = this.board;
+    const loan = this.mode === 'loan';
+    switch (stageGuidance(code)?.workflow) {
+      case 'client':
+        return board?.clientId && this.hasPermission('READ_CLIENT')
+          ? {
+              route: [
+                '/clients',
+                board.clientId,
+                'general'
+              ],
+              label: extract('creditOrigination.actions.client'),
+              icon: 'person',
+              relative: false
+            }
+          : null;
+      case 'documents':
+        return loan && this.hasPermission('READ_DOCUMENT')
+          ? {
+              route: ['../loan-documents'],
+              label: extract('creditOrigination.actions.documents'),
+              icon: 'folder_open',
+              relative: true
+            }
+          : null;
+      case 'account':
+        return loan
+          ? {
+              route: ['../general'],
+              label: extract('creditOrigination.actions.account'),
+              icon: 'description',
+              relative: true
+            }
+          : null;
+      case 'transactions':
+        return loan
+          ? {
+              route: ['../transactions'],
+              label: extract('creditOrigination.actions.transactions'),
+              icon: 'receipt_long',
+              relative: true
+            }
+          : null;
+      default:
+        return null;
+    }
+  }
+
+  /** The individual board of the loan a CRM application is linked to. */
+  get loanBoardRoute(): (string | number)[] | null {
+    const board = this.board;
+    return this.mode === 'prospect' && board?.clientId && board.creditApplicationId ? [
+          '/clients',
+          board.clientId,
+          'loans-accounts',
+          board.creditApplicationId,
+          'origination-status'
+        ] : null;
+  }
+
   componentLabel(code: string): string {
     return Object.hasOwn(COMPONENT_LABELS, code)
       ? COMPONENT_LABELS[code]
@@ -304,9 +420,20 @@ export class CreditOriginationStatusComponent implements OnInit {
     return this.pendingScoreRequirements.includes(code);
   }
 
+  private hasPermission(permission: string): boolean {
+    const granted = this.auth.getCredentials()?.permissions ?? [];
+    return (
+      !environment.productionModeEnableRBAC ||
+      granted.includes('ALL_FUNCTIONS') ||
+      granted.includes(permission) ||
+      (permission.startsWith('READ_') && granted.includes('ALL_FUNCTIONS_READ'))
+    );
+  }
+
   private setBoard(board: CreditOriginationBoard | null): void {
     const selection = this.selectedCode === this.board?.currentStage ? null : this.selectedCode;
     this.board = board;
+    this.sequence = originationSequence(board);
     const stages = board?.stages ?? [];
     this.completedCount = stages.filter((stage) => stage.status === 'COMPLETED').length;
     this.selectedCode = stages.some((stage) => stage.code === selection)

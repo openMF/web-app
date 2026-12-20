@@ -221,6 +221,12 @@ mat-card-content {
   font-weight: 500;
 }
 
+/* The red table is a work queue, not the population: say so under its heading. */
+.table-scope {
+  display: block;
+  margin-top: 8px;
+}
+
 .counts {
   font-size: 0.875rem;
   font-weight: 400;

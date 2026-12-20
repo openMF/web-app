@@ -32,7 +32,8 @@ export const STATUS_LABELS: Record<string, string> = {
   FAILED: extract('creditOrigination.statuses.FAILED'),
   CANCELLED: extract('creditOrigination.statuses.CANCELLED'),
   WITHDRAWN: extract('creditOrigination.statuses.WITHDRAWN'),
-  WRITTEN_OFF: extract('creditOrigination.statuses.WRITTEN_OFF')
+  WRITTEN_OFF: extract('creditOrigination.statuses.WRITTEN_OFF'),
+  LOST: extract('creditOrigination.statuses.LOST')
 };
 
 export const COMPONENT_LABELS: Record<string, string> = {

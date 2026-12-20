@@ -701,7 +701,8 @@
       "notFound": "Ombi la mkopo au bodi yake ya uanzishaji haikupatikana.",
       "generic": "Imeshindikana kupakia hali ya uanzishaji wa mkopo. Tafadhali jaribu tena.",
       "invalid": "Seva imerudisha ubao wa utoaji ambao haukuweza kuthibitishwa.",
-      "network": "Seva haipatikani. Angalia muunganisho wako na ujaribu tena."
+      "network": "Seva haipatikani. Angalia muunganisho wako na ujaribu tena.",
+      "crmUnavailable": "Makadirio ya Twenty CRM ya ombi hili hayapatikani au ni ya zaidi ya dakika moja. Jaribu tena baada ya muda mfupi."
     },
     "stages": {
       "ONBOARDING": "Usajili",
@@ -724,7 +725,8 @@
       "CANCELLED": "Imeghairiwa",
       "WITHDRAWN": "Imeondolewa",
       "WRITTEN_OFF": "Imefutwa",
-      "UNKNOWN": "Hali isiyotambulika"
+      "UNKNOWN": "Hali isiyotambulika",
+      "LOST": "Imepotea"
     },
     "fields": {
       "completedOn": "Imekamilika tarehe",
@@ -748,7 +750,10 @@
       "documents": "Nyaraka za mkopo",
       "notes": "Maelezo",
       "readOnly": "Ubao huu ni wa kusoma tu. Maendeleo ya kila hatua hurekodiwa na mitiririko ya kazi inayohusika na hatua hiyo.",
-      "title": "Vitendo vya haraka"
+      "title": "Vitendo vya haraka",
+      "transactions": "Miamala ya mkopo",
+      "loanBoard": "Hali ya uanzishaji wa mkopo",
+      "prospectOnly": "Ombi hili bado halina mkopo katika Mifos X. Hatua zake zinatoka kwenye makadirio ya Twenty CRM."
     },
     "aging": {
       "businessDate": "Tarehe ya biashara",
@@ -839,10 +844,12 @@
         "prospect": "Mteja mtarajiwa {{id}}",
         "status": "Hali ya hatua",
         "title": "Maombi yaliyokwama",
-        "unassigned": "Hajapangiwa"
+        "unassigned": "Hajapangiwa",
+        "scope": "Hapa yanaorodheshwa tu maombi ambayo hayana hatua iliyorekodiwa kwa zaidi ya siku {{days}}. Maombi yote yanayoendelea yamehesabiwa katika viashiria vilivyo juu."
       },
       "tab": "Utoaji wa mikopo",
-      "title": "Dashibodi ya utoaji wa mikopo"
+      "title": "Dashibodi ya utoaji wa mikopo",
+      "emptyAll": "Hakuna maombi ya mkopo yanayoendelea yaliyorekodiwa katika muundo wa ofisi zako."
     },
     "progress": {
       "note": "Huhesabu tu hatua ambazo seva inaripoti zimekamilika. Hiki si kiwango cha maendeleo cha dashibodi.",
@@ -941,6 +948,67 @@
       "available": "Imesawazishwa",
       "missing": "Hakuna rekodi inayolingana kwenye CRM",
       "stale": "Data ya CRM imepitwa na wakati"
+    },
+    "guidance": {
+      "title": "Hatua inayofuata inayohitajika",
+      "why": "{{stage}} bado haina ukamilishaji uliorekodiwa, hivyo hatua zinazofuata haziwezi kuanza.",
+      "whyLast": "{{stage}} ndiyo hatua ya mwisho na bado haina ukamilishaji uliorekodiwa.",
+      "stage": "Hatua inayohitaji umakini",
+      "evidence": "Ushahidi uliorekodiwa",
+      "recordedStatus": "Hali iliyorekodiwa: {{status}}",
+      "evidenceRecorded": "Ushahidi umerekodiwa, lakini bila ukamilishaji.",
+      "noEvidence": "Bado hakuna ushahidi uliorekodiwa kwa hatua hii.",
+      "department": "Idara inayohusika",
+      "assigned": "Mtu aliyepangiwa",
+      "unassigned": "Hakuna mtu mahususi aliyepangiwa. Idara inayohusika inashughulikia hatua hii.",
+      "recordedByLabel": "Mahali maendeleo yanaporekodiwa",
+      "following": "Hatua inayofuata",
+      "lastStage": "Hakuna. Hii ndiyo hatua ya mwisho.",
+      "noRequirementModel": "Seva haitoi mahitaji mahususi ya hatua hii, kwa hivyo vipengele vinavyokosekana haviwezi kuthibitishwa hapa.",
+      "specification": "Mwongozo kutoka kwa vipimo vya uanzishaji (si orodha iliyothibitishwa)",
+      "workflowNote": "Skrini iliyopo inatumia ruhusa zake na kanuni za maker-checker. Ubao huu unaonyesha matokeo yakisharekodiwa.",
+      "workflowUnavailable": "Skrini ya hatua hii haipatikani kwako hapa. Wasiliana na idara inayohusika.",
+      "noWorkflow": "Hakuna skrini ya Mifos X inayorekodi hatua hii. Inasasishwa mratibu wa Twenty CRM anapochapisha tukio la hatua.",
+      "allCompleted": "Hatua zote zina ukamilishaji uliorekodiwa. Hakuna hatua inayosubiri kwenye ubao huu.",
+      "currentUnknown": "Seva haionyeshi hatua ya sasa ni ipi, hivyo hatua inayofuata haiwezi kubainishwa.",
+      "terminal": "Uanzishaji uliishia kwenye {{stage}} kwa matokeo {{status}}. Hakuna hatua inayofuata.",
+      "outOfSequence": "{{stage}} imerekodiwa kuwa imekamilika, lakini hatua hizi za awali hazina ukamilishaji uliorekodiwa:",
+      "outOfSequenceKept": "Ukamilishaji uliorekodiwa unabaki kama ulivyoripotiwa. Hatua za awali bado zinahitaji ushahidi wake.",
+      "outOfSequenceCount": "{{count}} kati ya ukamilishaji huu ulirekodiwa kabla hatua za awali hazijathibitishwa.",
+      "recordedAhead": "Imerekodiwa mapema",
+      "notVerified": "Haijathibitishwa",
+      "waitingFor": "Hatua hii itaanza baada ya hatua hizi za awali kukamilika:",
+      "departments": {
+        "ONBOARDING": "Afisa wa biashara",
+        "COMPLIANCE": "Uzingatiaji, pamoja na uthibitishaji wa mfumo",
+        "PARAMETRIC_SCORE": "Uanzishaji, pamoja na alama za mfumo (Uanzishaji huidhinisha uchunguzi wa ofisi ya mikopo)",
+        "FILE_INTEGRATION": "Afisa wa biashara",
+        "CREDIT_ANALYSIS": "Mikopo na AML/CFT",
+        "APPROVAL": "Kamati ya mikopo",
+        "LEGAL_INSTRUMENTATION": "Sheria",
+        "DISBURSEMENT": "Uendeshaji",
+        "RECOVERY": "Ukusanyaji"
+      },
+      "steps": {
+        "ONBOARDING": "Sajili mteja mtarajiwa au mteja na uweke hati za utambulisho na za kodi.",
+        "COMPLIANCE": "Thibitisha vichujio vya lazima vya uzingatiaji vya mteja, ikiwemo KYC na AML.",
+        "PARAMETRIC_SCORE": "Thibitisha vichujio vya lazima (utambulisho, taarifa za benki na, kwa mashirika, katiba, hati za uwakilishi na RPC), kisha tathmini ofisi ya mikopo, uwezo wa kulipa, alama ya Syntage na maoni ya SAT. Ukaguzi wa RUG na RPC wa taarifa ni wa hiari.",
+        "FILE_INTEGRATION": "Afisa wa biashara anamsaidia mteja kuwasilisha vipengele vilivyowekwa alama ya Hatua inahitajika.",
+        "CREDIT_ANALYSIS": "Rekodi uchambuzi wa mkopo, ukaguzi wa binadamu alama zikiwa kati ya 60 na 79, na maoni ya AML/CFT.",
+        "APPROVAL": "Rekodi uamuzi wa kamati ya mikopo. Uidhinishaji katika Mifos X unafuata kanuni za maker-checker zilizowekwa.",
+        "LEGAL_INSTRUMENTATION": "Rekodi pendekezo, uthibitisho wa mteja na sahihi ya kielektroniki.",
+        "DISBURSEMENT": "Toa mkopo ulioidhinishwa katika Mifos X.",
+        "RECOVERY": "Fuatilia marejesho na ukusanyaji kwenye akaunti ya mkopo katika Mifos X."
+      },
+      "recordedBy": {
+        "ONBOARDING": "Usajili wa mteja mtarajiwa au uamilishaji wa mteja katika Mifos X, au tukio la usajili kutoka kwa mratibu wa Twenty CRM.",
+        "COMPLIANCE": "Uamuzi wa uthibitishaji wa KYC katika Mifos X, au tukio la uzingatiaji kutoka kwa mratibu.",
+        "PARAMETRIC_SCORE": "Matukio ya vipengele vya alama yaliyochapishwa na mratibu wa Twenty CRM.",
+        "EVENTS_ONLY": "Matukio ya hatua yaliyochapishwa na mratibu wa Twenty CRM pekee.",
+        "APPROVAL": "Uidhinishaji wa mkopo katika Mifos X, au tukio la uamuzi wa kamati kutoka kwa mratibu.",
+        "DISBURSEMENT": "Utoaji wa mkopo katika Mifos X.",
+        "RECOVERY": "Marejesho na kufungwa kwa mkopo katika Mifos X."
+      }
     }
   },
   "acquisition": {

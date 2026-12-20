@@ -701,7 +701,8 @@
       "notFound": "La richiesta di credito o il relativo quadro di concessione non è stato trovato.",
       "generic": "Impossibile caricare lo stato di concessione del credito. Riprovare.",
       "invalid": "Il server ha restituito una bacheca di erogazione che non è stato possibile verificare.",
-      "network": "Impossibile raggiungere il server. Controlla la connessione e riprova."
+      "network": "Impossibile raggiungere il server. Controlla la connessione e riprova.",
+      "crmUnavailable": "La proiezione Twenty CRM di questa richiesta non è disponibile o è più vecchia di un minuto. Riprova tra poco."
     },
     "stages": {
       "ONBOARDING": "Onboarding",
@@ -724,7 +725,8 @@
       "CANCELLED": "Annullato",
       "WITHDRAWN": "Ritirato",
       "WRITTEN_OFF": "Stralciato",
-      "UNKNOWN": "Stato non riconosciuto"
+      "UNKNOWN": "Stato non riconosciuto",
+      "LOST": "Perso"
     },
     "fields": {
       "completedOn": "Completato il",
@@ -748,7 +750,10 @@
       "documents": "Documenti del prestito",
       "notes": "Note",
       "readOnly": "Questa bacheca è di sola lettura. L'avanzamento di ogni fase è registrato dai flussi di lavoro che ne sono responsabili.",
-      "title": "Azioni rapide"
+      "title": "Azioni rapide",
+      "transactions": "Transazioni del prestito",
+      "loanBoard": "Stato di origination del prestito",
+      "prospectOnly": "Questa richiesta non ha ancora un prestito in Mifos X. Le sue fasi provengono dalla proiezione Twenty CRM."
     },
     "aging": {
       "businessDate": "Data contabile",
@@ -839,10 +844,12 @@
         "prospect": "Potenziale cliente {{id}}",
         "status": "Stato della fase",
         "title": "Richieste bloccate",
-        "unassigned": "Non assegnato"
+        "unassigned": "Non assegnato",
+        "scope": "Qui sono elencate solo le richieste senza azioni registrate da più di {{days}} giorni. Tutte le richieste attive sono conteggiate negli indicatori sopra."
       },
       "tab": "Erogazione",
-      "title": "Dashboard di erogazione"
+      "title": "Dashboard di erogazione",
+      "emptyAll": "Nella tua gerarchia di filiali non risultano richieste di credito attive."
     },
     "progress": {
       "note": "Conta solo le fasi che il server indica come completate. Non è il tasso di avanzamento della dashboard.",
@@ -941,6 +948,67 @@
       "available": "Sincronizzato",
       "missing": "Nessuna corrispondenza nel CRM",
       "stale": "Dati CRM obsoleti"
+    },
+    "guidance": {
+      "title": "Prossima azione richiesta",
+      "why": "{{stage}} non ha ancora un completamento registrato, quindi le fasi successive non possono iniziare.",
+      "whyLast": "{{stage}} è l'ultima fase e non ha ancora un completamento registrato.",
+      "stage": "Fase che richiede attenzione",
+      "evidence": "Evidenza registrata",
+      "recordedStatus": "Stato registrato: {{status}}",
+      "evidenceRecorded": "È registrata un'evidenza, ma nessun completamento.",
+      "noEvidence": "Per questa fase non è ancora stata registrata alcuna evidenza.",
+      "department": "Reparto responsabile",
+      "assigned": "Persona assegnata",
+      "unassigned": "Nessuna persona specifica è assegnata. Il reparto responsabile gestisce questa fase.",
+      "recordedByLabel": "Dove viene registrato l'avanzamento",
+      "following": "Fase successiva",
+      "lastStage": "Nessuna. Questa è l'ultima fase.",
+      "noRequirementModel": "Il server non riporta requisiti specifici per questa fase, quindi qui non è possibile confermare gli elementi mancanti.",
+      "specification": "Indicazioni dalla specifica di origination (non un elenco verificato)",
+      "workflowNote": "La schermata esistente applica i propri permessi e le regole maker-checker. Questa bacheca mostra il risultato una volta registrato.",
+      "workflowUnavailable": "La schermata di questa fase non è disponibile per te qui. Contatta il reparto responsabile.",
+      "noWorkflow": "Nessuna schermata di Mifos X registra questa fase. Si aggiorna quando l'orchestratore Twenty CRM pubblica l'evento di fase.",
+      "allCompleted": "Tutte le fasi riportano un completamento registrato. Su questa bacheca non ci sono azioni in sospeso.",
+      "currentUnknown": "Il server non indica la fase corrente, quindi non è possibile determinare la prossima azione.",
+      "terminal": "L'origination si è conclusa in {{stage}} con esito {{status}}. Non segue alcuna fase.",
+      "outOfSequence": "{{stage}} risulta completata, ma queste fasi precedenti non hanno un completamento registrato:",
+      "outOfSequenceKept": "Il completamento registrato viene mantenuto come riportato. Le fasi precedenti richiedono ancora le proprie evidenze.",
+      "outOfSequenceCount": "{{count}} di questi completamenti sono stati registrati prima della verifica delle fasi precedenti.",
+      "recordedAhead": "Registrata in anticipo",
+      "notVerified": "Non verificata",
+      "waitingFor": "Questa fase inizia dopo il completamento di queste fasi precedenti:",
+      "departments": {
+        "ONBOARDING": "Executive commerciale",
+        "COMPLIANCE": "Compliance, con verifica di sistema",
+        "PARAMETRIC_SCORE": "Origination, con punteggio di sistema (l'Origination autorizza la consultazione della centrale rischi)",
+        "FILE_INTEGRATION": "Executive commerciale",
+        "CREDIT_ANALYSIS": "Credito e AML/CFT",
+        "APPROVAL": "Comitato crediti",
+        "LEGAL_INSTRUMENTATION": "Legale",
+        "DISBURSEMENT": "Operazioni",
+        "RECOVERY": "Recupero crediti"
+      },
+      "steps": {
+        "ONBOARDING": "Registra il prospect o il cliente e acquisisci i documenti d'identità e fiscali.",
+        "COMPLIANCE": "Verifica i filtri di compliance obbligatori del cliente, inclusi KYC e antiriciclaggio.",
+        "PARAMETRIC_SCORE": "Convalida i filtri obbligatori (identità, estratti conto bancari e, per le persone giuridiche, atto costitutivo, procure e RPC), poi valuta centrale rischi, capacità di rimborso, punteggio Syntage e parere SAT. Le verifiche RUG e RPC informative sono facoltative.",
+        "FILE_INTEGRATION": "L'executive commerciale aiuta il cliente a fornire gli elementi contrassegnati come Azione richiesta.",
+        "CREDIT_ANALYSIS": "Registra l'analisi del credito, la revisione umana quando il punteggio è tra 60 e 79 e il parere AML/CFT.",
+        "APPROVAL": "Registra la decisione del comitato crediti. L'approvazione in Mifos X segue le regole maker-checker configurate.",
+        "LEGAL_INSTRUMENTATION": "Registra la proposta, la conferma del cliente e la firma elettronica.",
+        "DISBURSEMENT": "Eroga il prestito approvato in Mifos X.",
+        "RECOVERY": "Segui rimborsi e recupero crediti sul conto del prestito in Mifos X."
+      },
+      "recordedBy": {
+        "ONBOARDING": "La registrazione del prospect o l'attivazione del cliente in Mifos X, oppure un evento di onboarding dell'orchestratore Twenty CRM.",
+        "COMPLIANCE": "La decisione di verifica KYC in Mifos X, oppure un evento di compliance dell'orchestratore.",
+        "PARAMETRIC_SCORE": "Gli eventi delle componenti del punteggio pubblicati dall'orchestratore Twenty CRM.",
+        "EVENTS_ONLY": "Solo gli eventi di fase pubblicati dall'orchestratore Twenty CRM.",
+        "APPROVAL": "L'approvazione del prestito in Mifos X, oppure un evento di decisione del comitato dell'orchestratore.",
+        "DISBURSEMENT": "L'erogazione del prestito in Mifos X.",
+        "RECOVERY": "I rimborsi e la chiusura del prestito in Mifos X."
+      }
     }
   },
   "acquisition": {

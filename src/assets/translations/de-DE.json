@@ -701,7 +701,8 @@
       "notFound": "Der Kreditantrag oder die zugehörige Kreditvergabeseite wurde nicht gefunden.",
       "generic": "Der Status der Kreditvergabe konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
       "invalid": "Der Server hat eine Vergabeübersicht geliefert, die nicht überprüft werden konnte.",
-      "network": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+      "network": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+      "crmUnavailable": "Die Twenty-CRM-Projektion dieses Antrags ist nicht verfügbar oder älter als eine Minute. Versuchen Sie es in Kürze erneut."
     },
     "stages": {
       "ONBOARDING": "Onboarding",
@@ -724,7 +725,8 @@
       "CANCELLED": "Abgebrochen",
       "WITHDRAWN": "Zurückgezogen",
       "WRITTEN_OFF": "Abgeschrieben",
-      "UNKNOWN": "Unbekannter Status"
+      "UNKNOWN": "Unbekannter Status",
+      "LOST": "Verloren"
     },
     "fields": {
       "completedOn": "Abgeschlossen am",
@@ -748,7 +750,10 @@
       "documents": "Kreditdokumente",
       "notes": "Notizen",
       "readOnly": "Diese Übersicht ist schreibgeschützt. Der Stufenfortschritt wird von den Workflows erfasst, die für die jeweilige Stufe zuständig sind.",
-      "title": "Schnellaktionen"
+      "title": "Schnellaktionen",
+      "transactions": "Kredittransaktionen",
+      "loanBoard": "Originierungsstatus des Kredits",
+      "prospectOnly": "Dieser Antrag hat noch keinen Kredit in Mifos X. Seine Phasen stammen aus der Twenty-CRM-Projektion."
     },
     "aging": {
       "businessDate": "Geschäftsdatum",
@@ -839,10 +844,12 @@
         "prospect": "Interessent {{id}}",
         "status": "Stufenstatus",
         "title": "Verzögerte Anträge",
-        "unassigned": "Nicht zugewiesen"
+        "unassigned": "Nicht zugewiesen",
+        "scope": "Hier werden nur Anträge mit mehr als {{days}} Tagen ohne erfasste Aktion aufgeführt. Alle aktiven Anträge sind in den Kennzahlen oben enthalten."
       },
       "tab": "Kreditvergabe",
-      "title": "Vergabe-Dashboard"
+      "title": "Vergabe-Dashboard",
+      "emptyAll": "In Ihrer Filialhierarchie sind keine aktiven Kreditanträge erfasst."
     },
     "progress": {
       "note": "Zählt nur Stufen, die der Server als abgeschlossen meldet. Dies ist nicht die Fortschrittsrate des Dashboards.",
@@ -941,6 +948,67 @@
       "available": "Synchronisiert",
       "missing": "Keine CRM-Zuordnung",
       "stale": "CRM-Daten sind veraltet"
+    },
+    "guidance": {
+      "title": "Nächste erforderliche Aktion",
+      "why": "Für {{stage}} ist noch kein Abschluss erfasst, daher können die folgenden Phasen nicht beginnen.",
+      "whyLast": "{{stage}} ist die letzte Phase und hat noch keinen erfassten Abschluss.",
+      "stage": "Phase, die Aufmerksamkeit erfordert",
+      "evidence": "Erfasster Nachweis",
+      "recordedStatus": "Erfasster Status: {{status}}",
+      "evidenceRecorded": "Ein Nachweis ist erfasst, aber kein Abschluss.",
+      "noEvidence": "Für diese Phase wurde noch kein Nachweis erfasst.",
+      "department": "Verantwortliche Abteilung",
+      "assigned": "Zugewiesene Person",
+      "unassigned": "Keine bestimmte Person ist zugewiesen. Die verantwortliche Abteilung bearbeitet diese Phase.",
+      "recordedByLabel": "Wo der Fortschritt erfasst wird",
+      "following": "Nächste Phase",
+      "lastStage": "Keine. Dies ist die letzte Phase.",
+      "noRequirementModel": "Der Server meldet für diese Phase keine konkreten Anforderungen, daher können fehlende Punkte hier nicht bestätigt werden.",
+      "specification": "Hinweise aus der Originierungsspezifikation (keine geprüfte Liste)",
+      "workflowNote": "Der vorhandene Bildschirm wendet eigene Berechtigungen und Maker-Checker-Regeln an. Dieses Board zeigt das Ergebnis, sobald es erfasst ist.",
+      "workflowUnavailable": "Der Bildschirm für diese Phase steht Ihnen hier nicht zur Verfügung. Wenden Sie sich an die verantwortliche Abteilung.",
+      "noWorkflow": "Kein Mifos-X-Bildschirm erfasst diese Phase. Sie wird aktualisiert, wenn der Twenty-CRM-Orchestrator das Phasenereignis veröffentlicht.",
+      "allCompleted": "Alle Phasen melden einen erfassten Abschluss. Auf diesem Board ist keine Aktion mehr offen.",
+      "currentUnknown": "Der Server meldet keine aktuelle Phase, daher lässt sich die nächste Aktion nicht bestimmen.",
+      "terminal": "Die Originierung endete bei {{stage}} mit dem Ergebnis {{status}}. Es folgt keine weitere Phase.",
+      "outOfSequence": "{{stage}} ist als abgeschlossen erfasst, aber diese früheren Phasen haben keinen erfassten Abschluss:",
+      "outOfSequenceKept": "Der erfasste Abschluss bleibt wie gemeldet erhalten. Die früheren Phasen benötigen weiterhin eigene Nachweise.",
+      "outOfSequenceCount": "{{count}} dieser Abschlüsse wurden erfasst, bevor frühere Phasen geprüft waren.",
+      "recordedAhead": "Vorzeitig erfasst",
+      "notVerified": "Nicht geprüft",
+      "waitingFor": "Diese Phase beginnt, wenn diese früheren Phasen abgeschlossen sind:",
+      "departments": {
+        "ONBOARDING": "Vertriebsmitarbeiter",
+        "COMPLIANCE": "Compliance mit Systemprüfung",
+        "PARAMETRIC_SCORE": "Originierung mit Systembewertung (die Originierung genehmigt die Auskunfteiabfrage)",
+        "FILE_INTEGRATION": "Vertriebsmitarbeiter",
+        "CREDIT_ANALYSIS": "Kredit und AML/CFT",
+        "APPROVAL": "Kreditausschuss",
+        "LEGAL_INSTRUMENTATION": "Recht",
+        "DISBURSEMENT": "Betrieb",
+        "RECOVERY": "Inkasso"
+      },
+      "steps": {
+        "ONBOARDING": "Registrieren Sie den Interessenten oder Kunden und erfassen Sie Ausweis- und Steuerdokumente.",
+        "COMPLIANCE": "Prüfen Sie die verpflichtenden Compliance-Filter des Kunden, einschließlich KYC und AML.",
+        "PARAMETRIC_SCORE": "Validieren Sie die Pflichtfilter (Identität, Kontoauszüge und bei juristischen Personen Satzung, Vollmachten und RPC) und bewerten Sie anschließend Kreditauskunftei, Zahlungsfähigkeit, Syntage-Score und SAT-Stellungnahme. RUG- und informative RPC-Abfragen sind optional.",
+        "FILE_INTEGRATION": "Der Vertriebsmitarbeiter hilft dem Kunden, die als „Aktion erforderlich“ markierten Unterlagen einzureichen.",
+        "CREDIT_ANALYSIS": "Erfassen Sie die Kreditanalyse, die manuelle Prüfung bei einem Score zwischen 60 und 79 und die AML/CFT-Stellungnahme.",
+        "APPROVAL": "Erfassen Sie die Entscheidung des Kreditausschusses. Die Genehmigung in Mifos X folgt den konfigurierten Maker-Checker-Regeln.",
+        "LEGAL_INSTRUMENTATION": "Erfassen Sie das Angebot, die Bestätigung des Kunden und die elektronische Signatur.",
+        "DISBURSEMENT": "Zahlen Sie den genehmigten Kredit in Mifos X aus.",
+        "RECOVERY": "Verfolgen Sie Rückzahlungen und Inkasso auf dem Kreditkonto in Mifos X."
+      },
+      "recordedBy": {
+        "ONBOARDING": "Die Interessentenregistrierung oder Kundenaktivierung in Mifos X oder ein Onboarding-Ereignis des Twenty-CRM-Orchestrators.",
+        "COMPLIANCE": "Die KYC-Prüfentscheidung in Mifos X oder ein Compliance-Ereignis des Orchestrators.",
+        "PARAMETRIC_SCORE": "Vom Twenty-CRM-Orchestrator veröffentlichte Ereignisse zu Score-Komponenten.",
+        "EVENTS_ONLY": "Nur vom Twenty-CRM-Orchestrator veröffentlichte Phasenereignisse.",
+        "APPROVAL": "Die Kreditgenehmigung in Mifos X oder ein Ausschussentscheidungs-Ereignis des Orchestrators.",
+        "DISBURSEMENT": "Die Kreditauszahlung in Mifos X.",
+        "RECOVERY": "Rückzahlungen und Kreditabschluss in Mifos X."
+      }
     }
   },
   "acquisition": {

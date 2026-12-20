@@ -368,15 +368,29 @@ export class OriginationDashboardComponent implements OnInit {
     return stalledApplicationAge(row, this.data?.inactiveThresholdDays);
   }
 
+  /** True when the shown response was scoped by a filter, so an empty population is a filter result. */
+  get filteredResponse(): boolean {
+    const data = this.data;
+    return !!data && (data.officeId !== null || data.productId !== null || (data.customerProfile ?? null) !== null);
+  }
+
   applicationRoute(row: CreditOriginationStalledApplication): (string | number)[] | null {
-    if (row.clientId === null || row.creditApplicationId === null) return null;
-    return [
-      '/clients',
-      row.clientId,
-      'loans-accounts',
-      row.creditApplicationId,
-      'origination-status'
-    ];
+    if (row.clientId !== null && row.creditApplicationId !== null) {
+      return [
+        '/clients',
+        row.clientId,
+        'loans-accounts',
+        row.creditApplicationId,
+        'origination-status'
+      ];
+    }
+    // A CRM application without a Fineract loan opens its own read-only board; its ID never forms a loan route.
+    return row.creditApplicationId === null && row.applicationId ? [
+          '/dashboard',
+          'origination',
+          'prospects',
+          row.applicationId
+        ] : null;
   }
 
   clientRoute(row: CreditOriginationStalledApplication): (string | number)[] | null {

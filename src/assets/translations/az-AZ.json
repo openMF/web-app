@@ -8749,7 +8749,8 @@
       "notFound": "Kredit müraciəti və ya onun rəsmiləşdirmə paneli tapılmadı.",
       "generic": "Kreditin rəsmiləşdirilməsi vəziyyətini yükləmək mümkün olmadı. Yenidən cəhd edin.",
       "invalid": "Server yoxlanıla bilməyən verilmə lövhəsi qaytardı.",
-      "network": "Serverə qoşulmaq mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin."
+      "network": "Serverə qoşulmaq mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin.",
+      "crmUnavailable": "Bu müraciətin Twenty CRM proyeksiyası əlçatan deyil və ya bir dəqiqədən köhnədir. Bir azdan yenidən cəhd edin."
     },
     "stages": {
       "ONBOARDING": "Qeydiyyata qəbul",
@@ -8772,7 +8773,8 @@
       "CANCELLED": "Ləğv edilib",
       "WITHDRAWN": "Geri götürülüb",
       "WRITTEN_OFF": "Silinib",
-      "UNKNOWN": "Tanınmayan status"
+      "UNKNOWN": "Tanınmayan status",
+      "LOST": "İtirilib"
     },
     "fields": {
       "completedOn": "Tamamlanma tarixi",
@@ -8796,7 +8798,10 @@
       "documents": "Kredit sənədləri",
       "notes": "Qeydlər",
       "readOnly": "Bu lövhə yalnız oxumaq üçündür. Hər mərhələnin irəliləyişi onu idarə edən iş axınları tərəfindən qeydə alınır.",
-      "title": "Sürətli əməliyyatlar"
+      "title": "Sürətli əməliyyatlar",
+      "transactions": "Kredit əməliyyatları",
+      "loanBoard": "Kreditin rəsmiləşdirilmə statusu",
+      "prospectOnly": "Bu müraciətin hələ Mifos X-də krediti yoxdur. Onun mərhələləri Twenty CRM proyeksiyasından gəlir."
     },
     "aging": {
       "businessDate": "İş tarixi",
@@ -8887,10 +8892,12 @@
         "prospect": "Potensial müştəri {{id}}",
         "status": "Mərhələ statusu",
         "title": "Ləngiyən müraciətlər",
-        "unassigned": "Təyin edilməyib"
+        "unassigned": "Təyin edilməyib",
+        "scope": "Burada yalnız {{days}} gündən çox qeydə alınmış hərəkəti olmayan müraciətlər göstərilir. Bütün aktiv müraciətlər yuxarıdakı göstəricilərə daxildir."
       },
       "tab": "Kredit verilməsi",
-      "title": "Kredit verilmə paneli"
+      "title": "Kredit verilmə paneli",
+      "emptyAll": "Ofis iyerarxiyanızda qeydə alınmış aktiv kredit müraciəti yoxdur."
     },
     "progress": {
       "note": "Yalnız serverin tamamlanmış kimi bildirdiyi mərhələləri sayır. Bu, panelin irəliləyiş dərəcəsi deyil.",
@@ -8989,6 +8996,67 @@
       "available": "Sinxronlaşdırılıb",
       "missing": "CRM uyğunluğu yoxdur",
       "stale": "CRM məlumatları köhnəlib"
+    },
+    "guidance": {
+      "title": "Növbəti tələb olunan addım",
+      "why": "{{stage}} mərhələsinin hələ qeydə alınmış tamamlanması yoxdur, ona görə sonrakı mərhələlər başlaya bilməz.",
+      "whyLast": "{{stage}} son mərhələdir və hələ qeydə alınmış tamamlanması yoxdur.",
+      "stage": "Diqqət tələb edən mərhələ",
+      "evidence": "Qeydə alınmış sübut",
+      "recordedStatus": "Qeydə alınmış status: {{status}}",
+      "evidenceRecorded": "Sübut qeydə alınıb, lakin tamamlanma yoxdur.",
+      "noEvidence": "Bu mərhələ üçün hələ heç bir sübut qeydə alınmayıb.",
+      "department": "Məsul şöbə",
+      "assigned": "Təyin edilmiş şəxs",
+      "unassigned": "Konkret şəxs təyin edilməyib. Bu mərhələni məsul şöbə idarə edir.",
+      "recordedByLabel": "İrəliləyiş harada qeydə alınır",
+      "following": "Növbəti mərhələ",
+      "lastStage": "Yoxdur. Bu, son mərhələdir.",
+      "noRequirementModel": "Server bu mərhələ üçün konkret tələblər bildirmir, ona görə çatışmayan elementləri burada təsdiqləmək mümkün deyil.",
+      "specification": "Rəsmiləşdirmə spesifikasiyasından tövsiyə (yoxlanılmış siyahı deyil)",
+      "workflowNote": "Mövcud ekran öz icazələrini və maker-checker qaydalarını tətbiq edir. Bu lövhə nəticəni qeydə alındıqdan sonra göstərir.",
+      "workflowUnavailable": "Bu mərhələnin ekranı burada sizin üçün əlçatan deyil. Məsul şöbə ilə əlaqə saxlayın.",
+      "noWorkflow": "Heç bir Mifos X ekranı bu mərhələni qeydə almır. Twenty CRM orkestratoru mərhələ hadisəsini dərc etdikdə yenilənir.",
+      "allCompleted": "Bütün mərhələlərin qeydə alınmış tamamlanması var. Bu lövhədə gözləyən addım yoxdur.",
+      "currentUnknown": "Server cari mərhələni bildirmir, ona görə növbəti addımı müəyyən etmək mümkün deyil.",
+      "terminal": "Rəsmiləşdirmə {{stage}} mərhələsində {{status}} nəticəsi ilə başa çatdı. Sonrakı mərhələ yoxdur.",
+      "outOfSequence": "{{stage}} tamamlanmış kimi qeydə alınıb, lakin bu əvvəlki mərhələlərin qeydə alınmış tamamlanması yoxdur:",
+      "outOfSequenceKept": "Qeydə alınmış tamamlanma bildirildiyi kimi saxlanılır. Əvvəlki mərhələlərə hələ də öz sübutları lazımdır.",
+      "outOfSequenceCount": "Bu tamamlanmalardan {{count}} əvvəlki mərhələlər yoxlanılmadan qeydə alınıb.",
+      "recordedAhead": "Əvvəlcədən qeydə alınıb",
+      "notVerified": "Yoxlanılmayıb",
+      "waitingFor": "Bu mərhələ aşağıdakı əvvəlki mərhələlər tamamlandıqdan sonra başlayır:",
+      "departments": {
+        "ONBOARDING": "Kommersiya meneceri",
+        "COMPLIANCE": "Uyğunluq, sistem yoxlaması ilə",
+        "PARAMETRIC_SCORE": "Rəsmiləşdirmə, sistem qiymətləndirməsi ilə (Rəsmiləşdirmə kredit bürosu sorğusuna icazə verir)",
+        "FILE_INTEGRATION": "Kommersiya meneceri",
+        "CREDIT_ANALYSIS": "Kredit və AML/CFT",
+        "APPROVAL": "Kredit komitəsi",
+        "LEGAL_INSTRUMENTATION": "Hüquq",
+        "DISBURSEMENT": "Əməliyyatlar",
+        "RECOVERY": "Borcların yığılması"
+      },
+      "steps": {
+        "ONBOARDING": "Potensial müştərini və ya müştərini qeydiyyata alın və şəxsiyyət və vergi sənədlərini daxil edin.",
+        "COMPLIANCE": "Müştərinin məcburi uyğunluq filtrlərini, o cümlədən KYC və AML-i yoxlayın.",
+        "PARAMETRIC_SCORE": "Məcburi filtrləri (şəxsiyyət, bank çıxarışları və hüquqi şəxslər üçün nizamnamə, etibarnamələr və RPC) təsdiqləyin, sonra kredit bürosunu, ödəmə qabiliyyətini, Syntage balını və SAT rəyini qiymətləndirin. RUG və məlumat xarakterli RPC yoxlamaları isteğe bağlıdır.",
+        "FILE_INTEGRATION": "Kommersiya meneceri müştəriyə \"Tələb olunan addım\" kimi işarələnmiş elementləri təqdim etməkdə kömək edir.",
+        "CREDIT_ANALYSIS": "Kredit təhlilini, bal 60 ilə 79 arasında olduqda insan baxışını və AML/CFT rəyini qeydə alın.",
+        "APPROVAL": "Kredit komitəsinin qərarını qeydə alın. Mifos X-də təsdiq konfiqurasiya edilmiş maker-checker qaydalarına uyğun aparılır.",
+        "LEGAL_INSTRUMENTATION": "Təklifi, müştərinin təsdiqini və elektron imzanı qeydə alın.",
+        "DISBURSEMENT": "Təsdiqlənmiş krediti Mifos X-də ödəyin.",
+        "RECOVERY": "Mifos X-də kredit hesabı üzrə ödənişləri və borcların yığılmasını izləyin."
+      },
+      "recordedBy": {
+        "ONBOARDING": "Mifos X-də potensial müştərinin qeydiyyatı və ya müştərinin aktivləşdirilməsi, ya da Twenty CRM orkestratorundan qoşulma hadisəsi.",
+        "COMPLIANCE": "Mifos X-də KYC yoxlama qərarı və ya orkestratordan uyğunluq hadisəsi.",
+        "PARAMETRIC_SCORE": "Twenty CRM orkestratorunun dərc etdiyi bal komponenti hadisələri.",
+        "EVENTS_ONLY": "Yalnız Twenty CRM orkestratorunun dərc etdiyi mərhələ hadisələri.",
+        "APPROVAL": "Mifos X-də kreditin təsdiqi və ya orkestratordan komitə qərarı hadisəsi.",
+        "DISBURSEMENT": "Mifos X-də kreditin ödənilməsi.",
+        "RECOVERY": "Mifos X-də ödənişlər və kreditin bağlanması."
+      }
     }
   },
   "cashExchange": {
