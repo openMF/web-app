@@ -14,7 +14,7 @@ import { from, of } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { AccountTransfersService } from '../account-transfers.service';
-import { ListStandingInstructionsComponent } from './list-standing-instructions.component';
+import { ListStandingInstructionsComponent, StandingInstructionSearch } from './list-standing-instructions.component';
 
 describe('ListStandingInstructionsComponent', () => {
   const fromClient = { id: 2, displayName: 'Asha Rao' };
@@ -25,7 +25,7 @@ describe('ListStandingInstructionsComponent', () => {
     fromAccount: { accountNo: `source-${index + 1}` },
     fromAccountType: { value: 'Savings Account' }
   }));
-  let requests: any[];
+  let requests: StandingInstructionSearch[];
   /** When set, the next request fails, as when Fineract answers with an error. */
   let failNext: boolean;
 
@@ -33,7 +33,7 @@ describe('ListStandingInstructionsComponent', () => {
     requests = [];
     failNext = false;
     // Answers like Fineract: one page of rows and the total. The answer comes later, as from the server.
-    const getStandingInstructions = (search: { limit: number; offset: number }) => {
+    const getStandingInstructions = (search: StandingInstructionSearch) => {
       requests.push(search);
       if (failNext) {
         failNext = false;
@@ -91,6 +91,17 @@ describe('ListStandingInstructionsComponent', () => {
       '2'
     ]);
     expect(table.textContent).toContain('source-16 ');
+  });
+
+  it('asks Fineract for the same order on every page, so no instruction is repeated or skipped', async () => {
+    const fixture = await render();
+    fixture.componentInstance.paginator.lastPage();
+    await fixture.whenStable();
+
+    expect(requests).toHaveLength(2);
+    for (const search of requests) {
+      expect(search).toMatchObject({ orderBy: 'atsi.id', sortOrder: 'ASC' });
+    }
   });
 
   it('goes back to the first page when the user filters', async () => {
