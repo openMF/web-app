@@ -13,7 +13,7 @@
 >
   <header class="operations-header">
     <div class="title-block">
-      <h1>{{ 'operations.title' | translate }}</h1>
+      <h1>{{ 'labels.heading.Onboarding Board' | translate }}</h1>
       <p class="muted">{{ 'operations.subtitle' | translate }}</p>
       <div class="header-badges">
         <span class="badge read-only"
@@ -133,6 +133,9 @@
 
   @if (!allowed()) {
     <p class="notice" role="status">{{ 'operations.denied' | translate }}</p>
+    @if (requestState() === 'activation') {
+      <ng-container *ngTemplateOutlet="activationLink"></ng-container>
+    }
   } @else {
     @switch (summaryState()) {
       @case ('unavailable') {
@@ -443,10 +446,7 @@
               <p class="notice error" role="alert">{{ 'operations.requestedFailed' | translate }}</p>
             }
             @case ('activation') {
-              <p class="notice" role="status">{{ 'operations.activationNotListed' | translate }}</p>
-              @if (activationRoute(); as route) {
-                <a mat-stroked-button color="primary" [routerLink]="route">{{ 'operations.openClient' | translate }}</a>
-              }
+              <ng-container *ngTemplateOutlet="activationLink"></ng-container>
             }
           }
           @if (selected(); as task) {
@@ -666,3 +666,10 @@
     </div>
   }
 </section>
+
+<ng-template #activationLink>
+  <p class="notice" role="status">{{ 'operations.activationNotListed' | translate }}</p>
+  @if (activationRoute(); as route) {
+    <a mat-stroked-button color="primary" [routerLink]="route">{{ 'operations.openClient' | translate }}</a>
+  }
+</ng-template>

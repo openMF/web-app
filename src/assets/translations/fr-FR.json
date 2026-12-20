@@ -12641,7 +12641,7 @@
     "details": "Détails de la tâche",
     "requestedMissing": "La tâche liée n'est pas dans le panel financier, ou vous ne pouvez pas la consulter.",
     "requestedFailed": "La tâche liée n'a pas pu être chargée. Actualisez pour réessayer.",
-    "activationNotListed": "L'activation client n'est pas une tâche du panel financier. Suivez-la sur le tableau d'intégration.",
+    "activationNotListed": "L’activation du client se fait dans son dossier.",
     "openClient": "Ouvrir le client",
     "openTask": "Ouvrir la tâche du tableau de bord",
     "selected": {
@@ -12731,6 +12731,7 @@
     }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Clients et comptes d’épargne en attente",
     "description": "Consultez les preuves enregistrées d’inscription des clients en six étapes.",
     "cases": "Dossiers d’inscription clients",
     "pldAlerts": "Alertes PLD à examiner",

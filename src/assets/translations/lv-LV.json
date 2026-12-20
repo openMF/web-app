@@ -12641,7 +12641,7 @@
     "details": "Uzdevuma informācija",
     "requestedMissing": "Saistītais uzdevums nav finanšu panelī, vai jūs to nevarat skatīt.",
     "requestedFailed": "Neizdevās ielādēt saistīto uzdevumu. Atsvaidziniet, lai mēģinātu vēlreiz.",
-    "activationNotListed": "Klienta aktivizēšana nav finanšu paneļa uzdevums. Sekojiet tai pievienošanas dēlī.",
+    "activationNotListed": "Klienta aktivizēšanu veic klienta lietā.",
     "openClient": "Atvērt klientu",
     "openTask": "Atvērt informācijas paneļa uzdevumu",
     "selected": {
@@ -12731,6 +12731,7 @@
     }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Neapstiprinātie klienti un krājkonti",
     "description": "Pārskatiet sešos klientu reģistrācijas posmos reģistrētos pierādījumus.",
     "cases": "Klientu reģistrācijas lietas",
     "pldAlerts": "Pārskatāmi PLD brīdinājumi",

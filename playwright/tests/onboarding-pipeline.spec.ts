@@ -23,7 +23,8 @@ let contradictory: boolean;
 let wrongDetail: boolean;
 let pendingLoans: unknown[];
 let pendingSavings: unknown[];
-const panel = (page: Page) => page.locator('mifosx-onboarding-board');
+const board = (page: Page) => page.locator('mifosx-onboarding-board');
+const panel = (page: Page) => board(page).locator('.enrollment-panel');
 
 function synthetic(id: number) {
   return {
@@ -156,8 +157,8 @@ test.beforeEach(async ({ page, enrollmentPermissions, enrollmentEnabled }) => {
 async function open(page: Page) {
   await page.goto('/#/dashboard');
   await page.getByRole('tab', { name: 'Onboarding Board', exact: true }).click();
+  await board(page).getByRole('button', { name: 'Enrollment Status', exact: true }).click();
   await expect(panel(page)).toBeVisible();
-  await panel(page).getByRole('button', { name: 'Enrollment Status', exact: true }).click();
 }
 
 test('preserves Dashboard and Commercial tabs with lazy onboarding loading', async ({ page }) => {
@@ -165,9 +166,9 @@ test('preserves Dashboard and Commercial tabs with lazy onboarding loading', asy
   await expect(page.getByRole('tab', { name: 'Dashboard', exact: true })).toHaveAttribute('aria-selected', 'true');
   expect(queries).toHaveLength(0);
   await page.getByRole('tab', { name: 'Onboarding Board', exact: true }).click();
-  await expect(page.locator('mifosx-onboarding-tasks')).toBeVisible();
+  await expect(board(page).locator('mifosx-operations-dashboard')).toBeVisible();
   expect(queries).toHaveLength(0);
-  await panel(page).getByRole('button', { name: 'Enrollment Status', exact: true }).click();
+  await board(page).getByRole('button', { name: 'Enrollment Status', exact: true }).click();
   await expect(panel(page).locator('.matrix-card tbody tr')).toHaveCount(5);
   expect(queries[0].searchParams.get('limit')).toBe('10');
   await page.getByRole('tab', { name: 'Commercial panel', exact: true }).click();
@@ -308,7 +309,9 @@ test('rejects mismatched detail identities without showing another client', asyn
   await expect(panel(page).locator('.actions a')).toHaveCount(0);
 });
 
-test('shows operational tasks immediately with group routes and nullable names', async ({ page }, testInfo) => {
+test('lazily consults pending accounts and preserves group savings routes without loan duplicates', async ({
+  page
+}, testInfo) => {
   pendingLoans = [
     {
       id: 11,
@@ -327,22 +330,26 @@ test('shows operational tasks immediately with group routes and nullable names',
       groupId: 4,
       groupName: 'Synthetic savings group',
       accountNo: 'S-12',
-      officeName: 'Central'
-    }
+      officeName: 'Central',
+      status: { id: 100 }
+    },
+    { id: 13, groupId: 4, accountNo: 'S-13', status: { id: 300 } }
   ];
   await page.goto('/#/dashboard');
   await page.getByRole('tab', { name: 'Onboarding Board', exact: true }).click();
   const tasks = page.locator('mifosx-onboarding-tasks');
+  await expect(tasks).toHaveCount(0);
+  await board(page).getByRole('button', { name: 'Pending clients and savings accounts' }).click();
   await expect(tasks).toBeVisible();
-  await expect(tasks.locator('tbody tr')).toHaveCount(2);
-  await expect(tasks.getByRole('link', { name: 'View', exact: true }).first()).toHaveAttribute(
-    'href',
-    /groups\/3\/loans-accounts\/11/
-  );
+  await expect(tasks.locator('tbody tr')).toHaveCount(1);
+  await expect(tasks).not.toContainText('L-11');
+  await expect(tasks).not.toContainText('S-13');
   await expect(tasks.getByRole('link', { name: 'View', exact: true }).last()).toHaveAttribute(
     'href',
     /groups\/4\/savings-accounts\/12/
   );
+  await tasks.getByRole('textbox', { name: 'Filter by name', exact: true }).fill('S-13');
+  await expect(tasks.locator('tbody tr')).toHaveCount(0);
   await tasks.getByRole('textbox', { name: 'Filter by name', exact: true }).fill('S-12');
   await expect(tasks.locator('tbody tr')).toHaveCount(1);
   expect(queries).toHaveLength(0);
@@ -449,6 +456,25 @@ test.describe('restricted permissions', () => {
   });
 });
 
+test.describe('enrollment without financial panel access', () => {
+  test.use({ enrollmentPermissions: [
+      'READ_CLIENT',
+      'READ_ENROLLMENT_STATUS'
+    ] });
+  test('keeps authorized enrollment evidence and client navigation available', async ({ page }) => {
+    await open(page);
+    await expect(board(page).locator('mifosx-operations-dashboard')).toContainText(
+      'You do not have permission to read the financial panel.'
+    );
+    await expect(panel(page).locator('tbody tr')).toHaveCount(5);
+    await expect(panel(page).getByRole('link', { name: 'Enrollment Status', exact: true })).toHaveAttribute(
+      'href',
+      /clients\/1\/enrollment-status/
+    );
+    await expect(page.getByRole('tab', { name: 'Origination', exact: true })).toHaveCount(0);
+  });
+});
+
 test.describe('read-only permissions', () => {
   test.use({ enrollmentPermissions: ['ALL_FUNCTIONS_READ'] });
   test('does not offer client-note writes with an all-functions read grant', async ({ page }) => {
@@ -462,7 +488,7 @@ test('handles a missing plugin endpoint inline without a global alert', async ({
   failure = 404;
   await open(page);
   await expect(panel(page).getByRole('alert')).toContainText('Enrollment consultation is unavailable');
-  await expect(page.locator('mifosx-onboarding-tasks')).toBeVisible();
+  await expect(board(page).locator('mifosx-operations-dashboard')).toBeVisible();
   await expect(page.locator('.mat-mdc-snack-bar-container')).toHaveCount(0);
 });
 
@@ -471,8 +497,8 @@ test.describe('ordinary Fineract deployment', () => {
   test('keeps the task view and never queries or offers the plugin consultation', async ({ page }) => {
     await page.goto('/#/dashboard');
     await page.getByRole('tab', { name: 'Onboarding Board', exact: true }).click();
-    await expect(page.locator('mifosx-onboarding-tasks')).toBeVisible();
-    await expect(panel(page).locator('.consultation-panel')).toHaveCount(0);
+    await expect(board(page).locator('mifosx-operations-dashboard')).toBeVisible();
+    await expect(board(page).locator('.enrollment-consultation')).toHaveCount(0);
     expect(queries).toHaveLength(0);
   });
 });

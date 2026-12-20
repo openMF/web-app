@@ -12641,7 +12641,7 @@
     "details": "Dettagli dell'attività",
     "requestedMissing": "L'attività collegata non è nel pannello finanziario o non puoi consultarla.",
     "requestedFailed": "Impossibile caricare l'attività collegata. Aggiorna per riprovare.",
-    "activationNotListed": "L'attivazione del cliente non è un'attività del pannello finanziario. Seguila nella bacheca di onboarding.",
+    "activationNotListed": "L’attivazione del cliente si gestisce nel fascicolo del cliente.",
     "openClient": "Apri cliente",
     "openTask": "Apri attività della dashboard",
     "selected": {
@@ -12731,6 +12731,7 @@
     }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Clienti e conti di risparmio in sospeso",
     "description": "Consulta le prove registrate di iscrizione clienti in sei fasi.",
     "cases": "Pratiche di iscrizione clienti",
     "pldAlerts": "Avvisi PLD da esaminare",

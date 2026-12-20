@@ -12643,7 +12643,7 @@
     "details": "Podrobnosti úkolu",
     "requestedMissing": "Odkazovaný úkol není ve finančním panelu nebo ho nemůžete zobrazit.",
     "requestedFailed": "Odkazovaný úkol se nepodařilo načíst. Obnovte pro nový pokus.",
-    "activationNotListed": "Aktivace klienta není úkol finančního panelu. Sledujte ji na tabuli onboardingu.",
+    "activationNotListed": "Aktivace klienta se provádí v jeho záznamu.",
     "openClient": "Otevřít klienta",
     "openTask": "Otevřít úkol přehledu",
     "selected": {
@@ -12733,6 +12733,7 @@
     }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Čekající klienti a spořicí účty",
     "description": "Zkontrolujte zaznamenané důkazy registrace klientů v šesti fázích.",
     "cases": "Případy registrace klientů",
     "pldAlerts": "Upozornění PLD ke kontrole",
