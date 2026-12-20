@@ -71,6 +71,23 @@ mat-card-content {
   grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
+.summary-grid.full {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.summary-grid small {
+  display: block;
+  margin-top: 4px;
+  color: color-mix(in srgb, var(--portfolio-ink) 78%, var(--portfolio-surface));
+}
+
+.scope-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+}
+
 .summary-grid strong {
   display: block;
   margin-top: 8px;
@@ -229,7 +246,8 @@ dd {
 }
 
 @media (width <= 1200px) {
-  .summary-grid {
+  .summary-grid,
+  .summary-grid.full {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
@@ -240,6 +258,7 @@ dd {
 
 @media (width <= 760px) {
   .summary-grid,
+  .summary-grid.full,
   .funnel,
   .detail-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -249,7 +268,8 @@ dd {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .toolbar mat-form-field {
+  .toolbar mat-form-field,
+  .aging-categories .category {
     width: 100%;
   }
 }
@@ -272,18 +292,94 @@ dd {
   align-self: end;
 }
 
-.attention {
+.yellow {
   background: #e6b800;
 }
 
-.orange,
-.atRisk {
+.orange {
   background: #ef7418;
 }
 
-.red,
-.overdue {
+.red {
   background: #d32f2f;
+}
+
+.aging-categories {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.aging-categories .category {
+  gap: 8px;
+}
+
+.aging-categories .selected {
+  border-color: var(--portfolio-primary);
+  background: var(--portfolio-tint);
+  font-weight: 700;
+}
+
+.aging-categories .count {
+  padding: 0 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--portfolio-ink) 8%, var(--portfolio-surface));
+}
+
+.category-scope {
+  display: block;
+  margin: 8px 0 16px;
+  color: color-mix(in srgb, var(--portfolio-ink) 78%, var(--portfolio-surface));
+}
+
+.side-column {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.attention-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.attention-card small,
+.pending-items small,
+.event-detail {
+  display: block;
+  color: color-mix(in srgb, var(--portfolio-ink) 78%, var(--portfolio-surface));
+}
+
+.attention-totals {
+  margin: 8px 0;
+  font-weight: 600;
+}
+
+.attention-item {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--portfolio-border);
+  overflow-wrap: anywhere;
+}
+
+.reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  list-style: none;
+  padding: 0;
+  margin: 4px 0;
+}
+
+.reasons li {
+  padding: 0 8px;
+  border: 1px solid var(--portfolio-border);
+  border-radius: 8px;
+}
+
+.pending-items {
+  padding-inline-start: 24px;
 }
 
 .search-field {

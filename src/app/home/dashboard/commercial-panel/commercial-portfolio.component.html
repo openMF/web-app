@@ -25,66 +25,146 @@
   } @else {
     @if (state() === 'loading') {
       <p role="status">{{ 'commercialPortfolio.loading' | translate }}</p>
-    } @else if (state() === 'unavailable' && !data()) {
-      <p role="alert">{{ 'creditOrigination.dashboard.errors.unsupported' | translate }}</p>
     } @else if (state() !== 'ready') {
-      <p role="alert">{{ (data() ? 'commercialPortfolio.stale' : 'commercialPortfolio.error') | translate }}</p>
+      <p role="alert">{{ (data() ? 'commercialPortfolio.stale' : errorLabel()) | translate }}</p>
     }
 
-    @if (data()?.crmStatus === 'STALE' || data()?.crmStatus === 'UNAVAILABLE') {
+    @if (data()?.crmStatus === 'UNAVAILABLE') {
       <p role="status">{{ 'commercialPortfolio.crmUnavailable' | translate }}</p>
+    } @else if (isCrmIncomplete(data()?.crmStatus, data()?.crmStaleCount)) {
+      <p role="status">{{ 'commercialPortfolio.crmStale' | translate }}</p>
     }
 
-    <div class="summary-grid">
-      <mat-card>
-        <mat-card-content>
-          {{ 'commercialPortfolio.inOrigination' | translate }}
-          <strong>{{ (data()?.activeApplications | number) ?? ('commercialPipeline.unavailable' | translate) }}</strong>
-        </mat-card-content>
-      </mat-card>
-      <mat-card [class.warning]="data()?.overdue > 0">
-        <mat-card-content>
-          {{ 'commercialPortfolio.overTenDays' | translate }}
-          <strong>{{ (data()?.overdue | number) ?? ('commercialPipeline.unavailable' | translate) }}</strong>
-        </mat-card-content>
-      </mat-card>
-      <mat-card>
-        <mat-card-content>
-          {{ 'commercialPortfolio.cycleTime' | translate }}
-          <strong>
-            @if ((data()?.cycleTimeDays ?? null) !== null) {
-              {{ 'creditOrigination.aging.days' | translate: { days: data().cycleTimeDays | number } }}
-            } @else {
-              {{ 'commercialPipeline.unavailable' | translate }}
-            }
-          </strong>
-        </mat-card-content>
-      </mat-card>
-      <mat-card>
-        <mat-card-content>
-          {{ 'commercialPortfolio.actionRequiredRate' | translate }}
-          <strong>{{
-            (data()?.actionRequiredRate | percent: '1.0-1') ?? ('commercialPipeline.unavailable' | translate)
-          }}</strong>
-        </mat-card-content>
-      </mat-card>
-      <mat-card>
-        <mat-card-content>
-          {{ 'commercialPortfolio.tenDayCompliance' | translate }}
-          <strong>{{
-            (data()?.tenDayCompliance | percent: '1.0-1') ?? ('commercialPipeline.unavailable' | translate)
-          }}</strong>
-        </mat-card-content>
-      </mat-card>
-      <mat-card>
-        <mat-card-content>
-          {{ 'commercialPortfolio.slaCompliance' | translate }}
-          <strong>{{
-            (data()?.slaCompliance | percent: '1.0-1') ?? ('commercialPipeline.unavailable' | translate)
-          }}</strong>
-        </mat-card-content>
-      </mat-card>
-    </div>
+    @if (fullPortfolio()) {
+      @let metrics = data();
+      <div class="summary-grid full">
+        <mat-card>
+          <mat-card-content>
+            {{ 'commercialPipeline.inProgress' | translate }}
+            <strong>{{
+              (metrics?.activeApplications | number) ?? ('commercialPipeline.unavailable' | translate)
+            }}</strong>
+          </mat-card-content>
+        </mat-card>
+        @for (category of agingCategories; track category) {
+          <mat-card [class.warning]="category === 'RED' && metrics?.agingCounts?.RED > 0">
+            <mat-card-content>
+              <span class="aging"
+                ><span class="dot" [ngClass]="agingDot(category)" aria-hidden="true"></span
+                >{{ agingLabel(category) | translate }}</span
+              >
+              <strong>{{
+                (metrics?.agingCounts?.[category] | number) ?? ('commercialPipeline.unavailable' | translate)
+              }}</strong>
+              @if (category === 'RED') {
+                <small>{{ 'commercialPipeline.rule' | translate }}</small>
+              }
+            </mat-card-content>
+          </mat-card>
+        }
+        <mat-card>
+          <mat-card-content>
+            {{ 'commercialPipeline.average' | translate }}
+            <strong>
+              @if ((metrics?.cycleTimeDays ?? null) !== null) {
+                {{ 'creditOrigination.aging.days' | translate: { days: metrics.cycleTimeDays | number: '1.0-1' } }}
+              } @else {
+                {{ 'commercialPipeline.unavailable' | translate }}
+              }
+            </strong>
+          </mat-card-content>
+        </mat-card>
+        <mat-card>
+          <mat-card-content>
+            {{ 'commercialPortfolio.actionRequiredRate' | translate }}
+            <strong>{{
+              (metrics?.actionRequiredRate | percent: '1.0-1') ?? ('commercialPipeline.unavailable' | translate)
+            }}</strong>
+          </mat-card-content>
+        </mat-card>
+        <mat-card>
+          <mat-card-content>
+            {{ 'commercialPortfolio.tenDayCompliance' | translate }}
+            <strong>{{
+              (metrics?.tenDayCompliance | percent: '1.0-1') ?? ('commercialPipeline.unavailable' | translate)
+            }}</strong>
+          </mat-card-content>
+        </mat-card>
+        <mat-card>
+          <mat-card-content>
+            {{ 'commercialPortfolio.slaCompliance' | translate }}
+            <strong>{{
+              (metrics?.slaCompliance | percent: '1.0-1') ?? ('commercialPipeline.unavailable' | translate)
+            }}</strong>
+          </mat-card-content>
+        </mat-card>
+      </div>
+      <p class="scope-note">
+        <mat-icon aria-hidden="true">info_outline</mat-icon>
+        <span
+          >{{ 'commercialPortfolio.kpiScope' | translate }}
+          @if (metrics?.period; as period) {
+            {{
+              'commercialPortfolio.period'
+                | translate: { from: period.from | date: 'mediumDate', to: period.to | date: 'mediumDate' }
+            }}
+          }
+        </span>
+      </p>
+    } @else {
+      <div class="summary-grid">
+        <mat-card>
+          <mat-card-content>
+            {{ 'commercialPortfolio.inOrigination' | translate }}
+            <strong>{{
+              (data()?.activeApplications | number) ?? ('commercialPipeline.unavailable' | translate)
+            }}</strong>
+          </mat-card-content>
+        </mat-card>
+        <mat-card [class.warning]="data()?.overdue > 0">
+          <mat-card-content>
+            {{ 'commercialPortfolio.overTenDays' | translate }}
+            <strong>{{ (data()?.overdue | number) ?? ('commercialPipeline.unavailable' | translate) }}</strong>
+          </mat-card-content>
+        </mat-card>
+        <mat-card>
+          <mat-card-content>
+            {{ 'commercialPortfolio.cycleTime' | translate }}
+            <strong>
+              @if ((data()?.cycleTimeDays ?? null) !== null) {
+                {{ 'creditOrigination.aging.days' | translate: { days: data().cycleTimeDays | number } }}
+              } @else {
+                {{ 'commercialPipeline.unavailable' | translate }}
+              }
+            </strong>
+          </mat-card-content>
+        </mat-card>
+        <mat-card>
+          <mat-card-content>
+            {{ 'commercialPortfolio.actionRequiredRate' | translate }}
+            <strong>{{
+              (data()?.actionRequiredRate | percent: '1.0-1') ?? ('commercialPipeline.unavailable' | translate)
+            }}</strong>
+          </mat-card-content>
+        </mat-card>
+        <mat-card>
+          <mat-card-content>
+            {{ 'commercialPortfolio.tenDayCompliance' | translate }}
+            <strong>{{
+              (data()?.tenDayCompliance | percent: '1.0-1') ?? ('commercialPipeline.unavailable' | translate)
+            }}</strong>
+          </mat-card-content>
+        </mat-card>
+        <mat-card>
+          <mat-card-content>
+            {{ 'commercialPortfolio.slaCompliance' | translate }}
+            <strong>{{
+              (data()?.slaCompliance | percent: '1.0-1') ?? ('commercialPipeline.unavailable' | translate)
+            }}</strong>
+          </mat-card-content>
+        </mat-card>
+      </div>
+    }
 
     <mat-card>
       <mat-card-content>
@@ -103,7 +183,7 @@
                     ('commercialPortfolio.conversionUnavailable' | translate)
                 }}</small>
               </div>
-              @if (fullPortfolio) {
+              @if (fullPortfolio()) {
                 <button
                   mat-button
                   color="primary"
@@ -126,12 +206,17 @@
               <div>
                 {{ 'commercialPortfolio.applicationCount' | translate: { count: (stats?.count | number) ?? '—' } }}
               </div>
+              @if ((stats?.completed ?? null) !== null) {
+                <small>{{
+                  'commercialPortfolio.disbursedCount' | translate: { count: stats.completed | number }
+                }}</small>
+              }
               @if (stats?.eventsOnly && stats.count === 0) {
                 <small>{{ 'creditOrigination.dashboard.distribution.eventsOnly' | translate }}</small>
               }
               @if (stats?.attention > 0) {
                 <small class="aging"
-                  ><span class="dot attention" aria-hidden="true"></span>{{ agingLabel('attention') | translate }} ·
+                  ><span class="dot yellow" aria-hidden="true"></span>{{ 'commercialPipeline.onTime' | translate }} ·
                   {{ stats.attention | number }}</small
                 >
               }
@@ -162,7 +247,7 @@
     <mat-card>
       <mat-card-content>
         <div class="toolbar" [formGroup]="filters">
-          @if (fullPortfolio) {
+          @if (fullPortfolio()) {
             <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search-field">
               <mat-label>{{ 'commercialPortfolio.searchApplication' | translate }}</mat-label>
               <input matInput [formControl]="search" maxlength="100" />
@@ -196,15 +281,19 @@
               }
             </mat-select>
           </mat-form-field>
-          @if (fullPortfolio) {
+          @if (fullPortfolio()) {
             <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
               <mat-label>{{ 'commercialPipeline.executive' | translate }}</mat-label>
-              <mat-select formControlName="executiveId">
-                <mat-option [value]="null">{{ 'commercialPipeline.all' | translate }}</mat-option>
-                @for (executive of executives(); track executive.id) {
-                  <mat-option [value]="executive.id">{{ executive.name }}</mat-option>
-                }
-              </mat-select>
+              @if (executives(); as options) {
+                <mat-select formControlName="executiveId">
+                  <mat-option [value]="null">{{ 'commercialPipeline.all' | translate }}</mat-option>
+                  @for (executive of options; track executive.id) {
+                    <mat-option [value]="executive.id">{{ executive.name }}</mat-option>
+                  }
+                </mat-select>
+              } @else {
+                <mat-select disabled [placeholder]="'commercialPipeline.unavailable' | translate"></mat-select>
+              }
             </mat-form-field>
             <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
               <mat-label>{{ 'creditOrigination.currentStage' | translate }}</mat-label>
@@ -217,31 +306,49 @@
                 }
               </mat-select>
             </mat-form-field>
-            <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic">
-              <mat-label>{{ 'commercialPortfolio.inactivity' | translate }}</mat-label>
-              <mat-select formControlName="aging">
-                <mat-option [value]="null">{{ 'commercialPipeline.all' | translate }}</mat-option>
-                @for (option of agingOptions; track option) {
-                  <mat-option [value]="option">{{ agingLabel(option) | translate }}</mat-option>
-                }
-              </mat-select>
-            </mat-form-field>
           }
           <button mat-button color="primary" type="button" (click)="clearFilters()" [disabled]="!hasFilters">
             {{ 'commercialPortfolio.clearFilters' | translate }}
           </button>
         </div>
+        @if (fullPortfolio()) {
+          <div class="aging-categories" role="group" [attr.aria-label]="'commercialPortfolio.inactivity' | translate">
+            @for (category of agingFilters; track $index) {
+              @let active = filters.controls.aging.value === category;
+              @let count = categoryCount(category);
+              <button
+                mat-stroked-button
+                type="button"
+                class="category"
+                [class.selected]="active"
+                [attr.aria-pressed]="active"
+                (click)="selectAging(category)"
+              >
+                @if (active) {
+                  <mat-icon aria-hidden="true">check</mat-icon>
+                } @else if (category) {
+                  <span class="dot" [ngClass]="agingDot(category)" aria-hidden="true"></span>
+                }
+                {{ (category ? agingLabel(category) : 'commercialPipeline.all') | translate }}
+                @if (count !== null) {
+                  <span class="count">{{ count | number }}</span>
+                }
+              </button>
+            }
+          </div>
+          <small class="category-scope">{{ 'commercialPortfolio.categoryScope' | translate }}</small>
+        }
         <div class="table-heading">
-          <h3>{{ listLabel | translate }}</h3>
-          @if (!fullPortfolio) {
+          <h3>{{ listLabel() | translate }}</h3>
+          @if (!fullPortfolio()) {
             <small>{{ 'commercialPortfolio.agingOrder' | translate }}</small>
           }
         </div>
 
         @if (data(); as portfolio) {
           @if (portfolio.rows.length) {
-            <div class="table-scroll" tabindex="0" role="region" [attr.aria-label]="listLabel | translate">
-              <table mat-table [dataSource]="portfolio.rows">
+            <div class="table-scroll" tabindex="0" role="region" [attr.aria-label]="listLabel() | translate">
+              <table mat-table [dataSource]="portfolio.rows" [trackBy]="trackRow">
                 <ng-container matColumnDef="application">
                   <th mat-header-cell *matHeaderCellDef scope="col">
                     {{ 'commercialPortfolio.application' | translate }}
@@ -254,12 +361,16 @@
                       (click)="select(row)"
                       [attr.aria-pressed]="selected()?.key === row.key"
                     >
-                      {{ row.applicationId || row.creditApplicationId }}
+                      {{ folio(row) }}
                     </button>
                     <div>{{ row.customerName || ('commercialPipeline.unknown' | translate) }}</div>
                     <small
-                      >{{ optionName(products, row.productId) || ('commercialPipeline.unavailable' | translate) }} ·
-                      {{ profileLabel(row.customerProfile) | translate }}</small
+                      >{{
+                        row.productName ||
+                          optionName(products, row.productId) ||
+                          ('commercialPipeline.unavailable' | translate)
+                      }}
+                      · {{ profileLabel(row.customerProfile) | translate }}</small
                     >
                   </td>
                 </ng-container>
@@ -293,7 +404,7 @@
                     scope="col"
                     [attr.aria-sort]="agingOrder() === 'DESC' ? 'descending' : 'ascending'"
                   >
-                    @if (fullPortfolio) {
+                    @if (fullPortfolio()) {
                       <button mat-button type="button" (click)="toggleAgingOrder()">
                         {{ 'commercialPortfolio.inactivity' | translate }}
                         <mat-icon aria-hidden="true">{{
@@ -305,16 +416,18 @@
                     }
                   </th>
                   <td mat-cell *matCellDef="let row">
-                    @let category = aging(row);
-                    @if (category !== 'unknown') {
+                    @let dot = agingDot(row.aging);
+                    @if (
+                      dot || (row.daysInactive !== null && row.aging !== 'UNKNOWN' && row.aging !== 'NOT_APPLICABLE')
+                    ) {
                       <span class="aging">
-                        @if (category !== 'recent') {
-                          <span class="dot" [ngClass]="category" aria-hidden="true"></span>
+                        @if (dot) {
+                          <span class="dot" [ngClass]="dot" aria-hidden="true"></span>
                         }
                         {{ row.daysInactive | number }}
                       </span>
                     }
-                    <small>{{ agingLabel(category) | translate }}</small>
+                    <small>{{ agingLabel(row.aging) | translate }}</small>
                   </td>
                 </ng-container>
                 <ng-container matColumnDef="crm">
@@ -335,6 +448,9 @@
                     } @else {
                       {{ 'commercialPipeline.unavailable' | translate }}
                     }
+                    @if (isCrmIncomplete(row.crmSync)) {
+                      <small>{{ 'commercialPortfolio.crmRowStale' | translate }}</small>
+                    }
                   </td>
                 </ng-container>
                 <ng-container matColumnDef="score">
@@ -353,6 +469,9 @@
                   </th>
                   <td mat-cell *matCellDef="let row">
                     {{ row.executive || row.responsibleParty || (departmentLabel(row.currentStage) | translate) }}
+                    @if (row.officeName || optionName(offices, row.officeId); as branch) {
+                      <small>{{ branch }}</small>
+                    }
                   </td>
                 </ng-container>
                 <tr mat-header-row *matHeaderRowDef="columns"></tr>
@@ -364,9 +483,7 @@
               </table>
             </div>
           } @else {
-            <p role="status">
-              {{ (fullPortfolio ? 'commercialPortfolio.noApplications' : 'commercialPortfolio.empty') | translate }}
-            </p>
+            <p role="status">{{ emptyLabel() | translate }}</p>
           }
           @if (portfolio.total > pageLength) {
             <p>{{ 'creditOrigination.dashboard.stalled.offsetLimit' | translate: { max: pageLength } }}</p>
@@ -379,7 +496,7 @@
               [pageSizeOptions]="[10, 25, 50]"
               [disabled]="state() === 'loading'"
               (page)="changePage($event)"
-              [attr.aria-label]="listLabel | translate"
+              [attr.aria-label]="listLabel() | translate"
             ></mat-paginator>
           }
         }
@@ -393,16 +510,28 @@
           @if (selected(); as row) {
             <p>
               <strong>{{ row.customerName || ('commercialPipeline.unknown' | translate) }}</strong> ·
-              {{ row.applicationId || row.creditApplicationId }}
+              {{ folio(row) }}
             </p>
             <dl class="detail-fields">
               <div>
                 <dt>{{ 'labels.inputs.Product' | translate }}</dt>
-                <dd>{{ optionName(products, row.productId) || ('commercialPipeline.unavailable' | translate) }}</dd>
+                <dd>
+                  {{
+                    row.productName ||
+                      optionName(products, row.productId) ||
+                      ('commercialPipeline.unavailable' | translate)
+                  }}
+                </dd>
               </div>
               <div>
                 <dt>{{ 'commercialPipeline.branch' | translate }}</dt>
-                <dd>{{ optionName(offices, row.officeId) || ('commercialPipeline.unavailable' | translate) }}</dd>
+                <dd>
+                  {{
+                    row.officeName ||
+                      optionName(offices, row.officeId) ||
+                      ('commercialPipeline.unavailable' | translate)
+                  }}
+                </dd>
               </div>
               <div>
                 <dt>{{ 'commercialPortfolio.profile' | translate }}</dt>
@@ -426,10 +555,46 @@
                   {{ scoreLabel(displayOutcome(row)) | translate }}
                 </dd>
               </div>
+              @if (fullPortfolio()) {
+                <div>
+                  <dt>{{ 'commercialPortfolio.inactivity' | translate }}</dt>
+                  <dd>
+                    @if (row.daysInactive !== null && row.aging !== 'UNKNOWN' && row.aging !== 'NOT_APPLICABLE') {
+                      {{ row.daysInactive | number }} ·
+                    }
+                    {{ agingLabel(row.aging) | translate }}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'commercialPortfolio.crmStatus' | translate }}</dt>
+                  <dd>
+                    {{ row.crmStatus || ('commercialPipeline.unavailable' | translate) }}
+                    @if (isCrmIncomplete(row.crmSync)) {
+                      · {{ 'commercialPortfolio.crmRowStale' | translate }}
+                    }
+                  </dd>
+                </div>
+              }
             </dl>
+            @if (row.pendingItems.length) {
+              <h4>{{ 'commercialPortfolio.pendingItems' | translate }}</h4>
+              <ul class="pending-items">
+                @for (item of row.pendingItems; track $index) {
+                  <li>
+                    <strong>{{ item.code || ('commercialPipeline.unknown' | translate) }}</strong>
+                    @if (item.status) {
+                      · {{ recordedStatus(item.status) | translate }}
+                    }
+                    @if (item.reason) {
+                      <small>{{ item.reason }}</small>
+                    }
+                  </li>
+                }
+              </ul>
+            }
             <h4>
               {{
-                (fullPortfolio ? 'commercialPortfolio.crmTimeline' : 'commercialPortfolio.recordedDecisions')
+                (fullPortfolio() ? 'commercialPipeline.traceability' : 'commercialPortfolio.recordedDecisions')
                   | translate
               }}
             </h4>
@@ -440,18 +605,37 @@
                 {{
                   (detailState() === 'forbidden'
                     ? 'creditOrigination.errors.forbidden'
-                    : detail()
-                      ? 'commercialPortfolio.stale'
-                      : 'commercialPipeline.unavailable'
+                    : detailState() === 'crmUnavailable'
+                      ? 'commercialPortfolio.historyCrmUnavailable'
+                      : detail()
+                        ? 'commercialPortfolio.stale'
+                        : 'commercialPipeline.unavailable'
                   ) | translate
                 }}
               </p>
+            } @else if (isCrmIncomplete(detail()?.crmSync)) {
+              <p role="status">{{ 'commercialPortfolio.historyCrmUnavailable' | translate }}</p>
             }
             @if (detail()?.timeline?.length) {
               <ol class="timeline">
                 @for (event of detail().timeline; track $index) {
                   <li>
-                    <strong>{{ event.decision || event.type }}</strong>
+                    <strong>{{ eventLabel(event) | translate }}</strong>
+                    @if (eventDetails(event); as details) {
+                      @if (details.length) {
+                        <span class="event-detail">
+                          @for (part of details; track $index) {
+                            @if (!$first) {
+                              ·
+                            }
+                            <span>{{ part | translate }}</span>
+                          }
+                        </span>
+                      }
+                    }
+                    @if (event.reason) {
+                      <small>{{ event.reason }}</small>
+                    }
                     <small
                       >{{ event.actor || ('commercialPipeline.unknown' | translate) }} ·
                       {{ (event.timestamp | date: 'medium') ?? ('commercialPipeline.unavailable' | translate) }}</small
@@ -459,6 +643,9 @@
                   </li>
                 }
               </ol>
+              @if (detail().truncated) {
+                <small>{{ 'commercialPortfolio.historyTruncated' | translate }}</small>
+              }
             } @else if (detailState() === 'ready') {
               <p>{{ 'commercialPipeline.unavailable' | translate }}</p>
             }
@@ -475,28 +662,82 @@
               }
             </div>
           } @else {
-            <p>{{ 'commercialPipeline.unavailable' | translate }}</p>
+            <p>{{ 'commercialPortfolio.selectApplication' | translate }}</p>
           }
         </mat-card-content>
       </mat-card>
-      <mat-card>
-        <mat-card-content>
-          <h3>{{ 'commercialPortfolio.scoreDistribution' | translate }}</h3>
-          <dl class="score-distribution">
-            @for (bucket of buckets; track bucket.key) {
-              <div>
-                <dt>
-                  {{ scoreLabel(bucket.outcome) | translate }}
-                  @if (bucket.range) {
-                    · {{ bucket.range }}
-                  }
-                </dt>
-                <dd>{{ (data()?.scores?.[bucket.key] | number) ?? ('commercialPipeline.unavailable' | translate) }}</dd>
+      <div class="side-column">
+        @if (fullPortfolio()) {
+          <mat-card class="attention-card">
+            <mat-card-content>
+              <div class="attention-heading">
+                <h3>{{ 'commercialPipeline.attention' | translate }}</h3>
+                <span>{{ attention().length | number }}</span>
               </div>
-            }
-          </dl>
-        </mat-card-content>
-      </mat-card>
+              <small>{{ 'commercialPortfolio.attentionScope' | translate }}</small>
+              @if (data()?.agingCounts; as counts) {
+                <p class="attention-totals">
+                  {{
+                    'commercialPortfolio.attentionTotals'
+                      | translate
+                        : {
+                            atRisk: counts.ORANGE | number,
+                            overdue: counts.RED | number,
+                            unknown: counts.UNKNOWN | number
+                          }
+                  }}
+                </p>
+              }
+              @for (item of attention(); track item.row.key) {
+                <div class="attention-item">
+                  <button
+                    mat-button
+                    color="primary"
+                    type="button"
+                    (click)="select(item.row)"
+                    [attr.aria-pressed]="selected()?.key === item.row.key"
+                  >
+                    {{ folio(item.row) }}
+                  </button>
+                  <div>{{ item.row.customerName || ('commercialPipeline.unknown' | translate) }}</div>
+                  <ul class="reasons">
+                    @for (reason of item.reasons; track reason) {
+                      <li>{{ attentionLabel(reason) | translate }}</li>
+                    }
+                  </ul>
+                  @if (item.row.pendingReason) {
+                    <small>{{ item.row.pendingReason }}</small>
+                  }
+                </div>
+              } @empty {
+                @if (data()) {
+                  <p>{{ 'commercialPortfolio.noAttention' | translate }}</p>
+                }
+              }
+            </mat-card-content>
+          </mat-card>
+        }
+        <mat-card>
+          <mat-card-content>
+            <h3>{{ 'commercialPortfolio.scoreDistribution' | translate }}</h3>
+            <dl class="score-distribution">
+              @for (bucket of buckets; track bucket.key) {
+                <div>
+                  <dt>
+                    {{ scoreLabel(bucket.outcome) | translate }}
+                    @if (bucket.range) {
+                      · {{ bucket.range }}
+                    }
+                  </dt>
+                  <dd>
+                    {{ (data()?.scores?.[bucket.key] | number) ?? ('commercialPipeline.unavailable' | translate) }}
+                  </dd>
+                </div>
+              }
+            </dl>
+          </mat-card-content>
+        </mat-card>
+      </div>
     </div>
   }
 </section>
