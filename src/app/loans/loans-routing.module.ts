@@ -29,6 +29,7 @@ import { FloatingInterestRatesComponent } from './loans-view/floating-interest-r
 import { LoanTrancheDetailsComponent } from './loans-view/loan-tranche-details/loan-tranche-details.component';
 import { LoanCollateralTabComponent } from './loans-view/loan-collateral-tab/loan-collateral-tab.component';
 import { CreateLoansAccountComponent } from './create-loans-account/create-loans-account.component';
+import { keepBorrowerWhileSubmittingGuard } from './create-loans-account/keep-borrower-while-submitting.guard';
 import { unsavedChangesGuard } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 import { LoanDocumentsTabComponent } from './loans-view/loan-documents-tab/loan-documents-tab.component';
 import { StandingInstructionsTabComponent } from 'app/loans/loans-view/standing-instructions-tab/standing-instructions-tab.component';
@@ -115,7 +116,12 @@ const routes: Routes = [
         path: 'create',
         data: { title: 'Create Loans Account', breadcrumb: 'Create Loans Account' },
         component: CreateLoansAccountComponent,
-        canDeactivate: [unsavedChangesGuard],
+        canDeactivate: [
+          keepBorrowerWhileSubmittingGuard,
+          unsavedChangesGuard
+        ],
+        // From a group, the member's client id in the query string selects the borrower of a JLG loan.
+        runGuardsAndResolvers: 'paramsOrQueryParamsChange',
         resolve: {
           loansAccountTemplate: LoansAccountTemplateResolver,
           loanProductsBasicDetails: LoanProductsResolver,
