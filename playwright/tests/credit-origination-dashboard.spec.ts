@@ -125,7 +125,36 @@ function dashboard(url: URL) {
   };
 }
 
-function board(id: number) {
+/** WEB-1696: a Fineract loan approval recorded while compliance has no KYC decision yet. */
+const APPROVED_AHEAD = 96;
+
+/** WEB-1696: a Twenty CRM application without a Mifos X loan, opened by its Application ID. */
+function prospectBoard(applicationId: string) {
+  const base = baseBoard(0);
+  return {
+    ...base,
+    creditApplicationId: null,
+    clientId: null,
+    loanId: null,
+    prospectId: null,
+    applicationId,
+    currentStage: 'FILE_INTEGRATION',
+    responsibleStaffId: null,
+    responsibleStaffName: null,
+    responsibleParty: 'Synthetic executive',
+    currentStageAging: null,
+    stages: base.stages.map((stage, index) => ({
+      ...stage,
+      status: index < 3 ? 'COMPLETED' : index === 3 ? 'CURRENT' : 'PENDING',
+      completedOn: index < 3 ? '2026-11-12T16:00:00Z' : null,
+      details: null,
+      pendingRequirements: null,
+      scoreComponents: null
+    }))
+  };
+}
+
+function baseBoard(id: number) {
   const components = [
     {
       code: 'SAT',
@@ -234,6 +263,33 @@ function board(id: number) {
   };
 }
 
+function board(id: number) {
+  if (id === APPROVED_AHEAD) {
+    const original = baseBoard(87);
+    return {
+      ...original,
+      creditApplicationId: id,
+      loanId: id,
+      currentStage: 'COMPLIANCE',
+      currentStageAging: { ...original.currentStageAging, stage: 'COMPLIANCE' },
+      stages: original.stages.map((stage, index) => ({
+        ...stage,
+        status: index === 0 || stage.code === 'APPROVAL' ? 'COMPLETED' : index === 1 ? 'CURRENT' : 'PENDING',
+        completedOn: index === 0 ? stage.completedOn : stage.code === 'APPROVAL' ? '2026-11-20T10:00:00Z' : null,
+        details:
+          stage.code === 'APPROVAL'
+            ? { ...original.stages[0].details, source: 'm_loan', sourceStatus: 'APPROVED', loanStatus: 'APPROVED' }
+            : index === 0
+              ? stage.details
+              : null,
+        pendingRequirements: null,
+        scoreComponents: null
+      }))
+    };
+  }
+  return baseBoard(id);
+}
+
 function loan(id: number) {
   return {
     id,
@@ -318,6 +374,11 @@ test.beforeEach(async ({ page, mifosPermissions }) => {
       if (dashboardMode === 'unsupported') return route.fulfill({ status: 404, json: {} });
       if (dashboardMode === 'failure') return route.fulfill({ status: 503, json: { errors: [] } });
       return route.fulfill({ json: dashboard(url) });
+    }
+    const prospectMatch = /\/v2\/credit-applications\/prospects\/([^/]+)\/origination-board$/.exec(path);
+    if (prospectMatch) {
+      boardRequests.push(`prospect:${decodeURIComponent(prospectMatch[1])}`);
+      return route.fulfill({ json: prospectBoard(decodeURIComponent(prospectMatch[1])) });
     }
     const boardMatch = /\/v2\/credit-applications\/(\d+)\/origination-board$/.exec(path);
     if (boardMatch) {
@@ -632,6 +693,54 @@ test.describe('verification', () => {
     await expect(page).toHaveURL(/#\/clients\/90\/loans-accounts\/87\/loan-documents\?productType=loan$/);
   });
 
+  test('explains the next action when an approval is recorded ahead of compliance', async ({ page }) => {
+    await openBoard(page, APPROVED_AHEAD);
+    const panel = boardPanel(page);
+    const card = panel.locator('.next-action-card');
+
+    // The recorded approval is kept; nothing is completed, downgraded or reordered.
+    const approval = panel.locator('.stage').nth(STAGES.indexOf('APPROVAL'));
+    await expect(approval).toHaveClass(/co-status-completed/);
+    await expect(approval).toHaveClass(/out-of-sequence/);
+    await expect(approval).toContainText('Recorded ahead');
+    await expect(panel.locator('.stage').nth(1).locator('[aria-current="step"]')).toHaveCount(1);
+    await expect(panel.locator('.stage.missing-prerequisite')).toHaveCount(3);
+
+    await expect(card.getByRole('heading', { name: 'Next required action' })).toBeVisible();
+    await expect(card).toContainText('Compliance has no recorded completion yet');
+    await expect(card).toContainText('Compliance, with system verification');
+    await expect(card).toContainText('Synthetic Officer');
+    await expect(card).toContainText('Following stage');
+    await expect(card).toContainText('cannot be confirmed here');
+    await expect(card).toContainText('Guidance from the origination specification (not a verified list)');
+    await expect(card).not.toContainText('No pending requirements');
+    await expect(card.locator('.sequence-warning li')).toHaveText([
+      'Compliance',
+      'Parametric Score',
+      'File Integration',
+      'Credit Analysis'
+    ]);
+    // No stage command exists; the only button besides stage selection is refresh.
+    await expect(panel.locator('button:not(.stage-button)')).toHaveCount(1);
+    await expect(panel.locator('button:not(.stage-button)')).toContainText('Refresh');
+
+    await card.getByRole('link', { name: 'Client profile' }).click();
+    await expect(page).toHaveURL(/#\/clients\/90\/general$/);
+  });
+
+  test('opens a CRM application without a loan read-only by its Application ID', async ({ page }) => {
+    await page.goto('/#/dashboard/origination/prospects/CRM-42');
+    const panel = boardPanel(page);
+    await expect(panel.locator('.stage')).toHaveCount(9);
+    expect(boardRequests).toEqual(['prospect:CRM-42']);
+
+    await expect(panel.locator('.stage').nth(3).locator('[aria-current="step"]')).toHaveCount(1);
+    await expect(panel).toContainText('This application has no Mifos X loan yet.');
+    await expect(panel.locator('.next-action-card')).toContainText('Synthetic executive');
+    await expect(panel.locator('.next-action-card')).toContainText('is not available to you here');
+    await expect(panel.locator('.quick-actions a')).toHaveCount(0);
+  });
+
   test('renders KPI cards, the undefined progress rate and nine stage bars', async ({ page }) => {
     await openDashboard(page);
     const panel = dashboardPanel(page);
@@ -721,7 +830,8 @@ test.describe('verification', () => {
 
     dashboardMode = 'empty';
     await panel.getByRole('button', { name: 'Retry' }).click();
-    await expect(panel).toContainText('No active credit applications match these filters.');
+    // Without filters an empty response describes the whole authorized population.
+    await expect(panel).toContainText('No active credit applications are recorded in your office hierarchy.');
     await expect(panel).toContainText('No applications are past the red cutoff of 10 calendar days for these filters.');
   });
 });

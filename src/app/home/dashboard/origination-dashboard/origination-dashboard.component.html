@@ -250,7 +250,11 @@
       @if (!data.summary.activeApplications) {
         <mat-card>
           <mat-card-content class="state" role="status">
-            <mat-icon>inbox</mat-icon>{{ 'creditOrigination.dashboard.empty' | translate }}
+            <mat-icon>inbox</mat-icon
+            >{{
+              (filteredResponse ? 'creditOrigination.dashboard.empty' : 'creditOrigination.dashboard.emptyAll')
+                | translate
+            }}
           </mat-card-content>
         </mat-card>
       }
@@ -354,6 +358,9 @@
                   @if (data.inactiveThresholdDays === redStalledDays) {
                     {{ 'creditOrigination.aging.inactivity' | translate }} ·
                     {{ 'creditOrigination.aging.traffic.RED' | translate }}
+                    <span class="table-scope">{{
+                      'creditOrigination.dashboard.stalled.scope' | translate: { days: redStalledDays }
+                    }}</span>
                   } @else {
                     {{ 'creditOrigination.dashboard.stalled.description' | translate: { days: redStalledDays } }}
                   }

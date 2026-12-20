@@ -701,7 +701,8 @@
       "notFound": "Kredīta pieteikums vai tā noformēšanas pārskats netika atrasts.",
       "generic": "Neizdevās ielādēt kredīta noformēšanas statusu. Mēģiniet vēlreiz.",
       "invalid": "Serveris atgrieza piešķiršanas paneli, kuru nevarēja pārbaudīt.",
-      "network": "Serveris nav sasniedzams. Pārbaudiet savienojumu un mēģiniet vēlreiz."
+      "network": "Serveris nav sasniedzams. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
+      "crmUnavailable": "Šī pieteikuma Twenty CRM projekcija nav pieejama vai ir vecāka par vienu minūti. Pēc brīža mēģiniet vēlreiz."
     },
     "stages": {
       "ONBOARDING": "Uzņemšana",
@@ -724,7 +725,8 @@
       "CANCELLED": "Atcelts",
       "WITHDRAWN": "Atsaukts",
       "WRITTEN_OFF": "Norakstīts",
-      "UNKNOWN": "Neatpazīts statuss"
+      "UNKNOWN": "Neatpazīts statuss",
+      "LOST": "Zaudēts"
     },
     "fields": {
       "completedOn": "Pabeigts",
@@ -748,7 +750,10 @@
       "documents": "Aizdevuma dokumenti",
       "notes": "Piezīmes",
       "readOnly": "Šis panelis ir tikai lasāms. Katra posma virzību reģistrē par to atbildīgās darbplūsmas.",
-      "title": "Ātrās darbības"
+      "title": "Ātrās darbības",
+      "transactions": "Aizdevuma darījumi",
+      "loanBoard": "Aizdevuma izsniegšanas statuss",
+      "prospectOnly": "Šim pieteikumam vēl nav aizdevuma sistēmā Mifos X. Tā posmi tiek iegūti no Twenty CRM projekcijas."
     },
     "aging": {
       "businessDate": "Darba datums",
@@ -839,10 +844,12 @@
         "prospect": "Potenciālais klients {{id}}",
         "status": "Posma statuss",
         "title": "Iestrēgušie pieteikumi",
-        "unassigned": "Nav piešķirts"
+        "unassigned": "Nav piešķirts",
+        "scope": "Šeit ir norādīti tikai pieteikumi, kuros vairāk nekā {{days}} dienas nav reģistrēta neviena darbība. Visi aktīvie pieteikumi ir ieskaitīti rādītājos augstāk."
       },
       "tab": "Kredītu piešķiršana",
-      "title": "Kredītu piešķiršanas panelis"
+      "title": "Kredītu piešķiršanas panelis",
+      "emptyAll": "Jūsu filiāļu hierarhijā nav reģistrētu aktīvu kredīta pieteikumu."
     },
     "progress": {
       "note": "Skaita tikai posmus, kurus serveris norāda kā pabeigtus. Tas nav paneļa progresa rādītājs.",
@@ -941,6 +948,67 @@
       "available": "Sinhronizēts",
       "missing": "Nav atbilstības CRM",
       "stale": "CRM dati ir novecojuši"
+    },
+    "guidance": {
+      "title": "Nākamā nepieciešamā darbība",
+      "why": "Posmam “{{stage}}” vēl nav reģistrēta pabeigšana, tāpēc nākamie posmi nevar sākties.",
+      "whyLast": "Posms “{{stage}}” ir pēdējais, un tam vēl nav reģistrēta pabeigšana.",
+      "stage": "Posms, kam jāpievērš uzmanība",
+      "evidence": "Reģistrētie pierādījumi",
+      "recordedStatus": "Reģistrētais statuss: {{status}}",
+      "evidenceRecorded": "Pierādījumi ir reģistrēti, bet bez pabeigšanas.",
+      "noEvidence": "Šim posmam vēl nav reģistrēti pierādījumi.",
+      "department": "Atbildīgā nodaļa",
+      "assigned": "Piešķirtā persona",
+      "unassigned": "Konkrēta persona nav piešķirta. Šo posmu apstrādā atbildīgā nodaļa.",
+      "recordedByLabel": "Kur tiek reģistrēta virzība",
+      "following": "Nākamais posms",
+      "lastStage": "Nav. Šis ir pēdējais posms.",
+      "noRequirementModel": "Serveris nenorāda konkrētas šī posma prasības, tāpēc trūkstošos elementus šeit nevar apstiprināt.",
+      "specification": "Norādījumi no izsniegšanas specifikācijas (nav pārbaudīts saraksts)",
+      "workflowNote": "Esošais ekrāns piemēro savas atļaujas un “maker-checker” noteikumus. Šis panelis parāda rezultātu, kad tas ir reģistrēts.",
+      "workflowUnavailable": "Šī posma ekrāns jums šeit nav pieejams. Sazinieties ar atbildīgo nodaļu.",
+      "noWorkflow": "Neviens Mifos X ekrāns nereģistrē šo posmu. Tas tiek atjaunināts, kad Twenty CRM orķestrētājs publicē posma notikumu.",
+      "allCompleted": "Visiem posmiem ir reģistrēta pabeigšana. Šajā panelī nav gaidošu darbību.",
+      "currentUnknown": "Serveris nenorāda, kurš posms ir pašreizējais, tāpēc nākamo darbību nevar noteikt.",
+      "terminal": "Izsniegšana beidzās posmā “{{stage}}” ar rezultātu “{{status}}”. Nākamo posmu nav.",
+      "outOfSequence": "Posms “{{stage}}” ir reģistrēts kā pabeigts, bet šiem iepriekšējiem posmiem nav reģistrētas pabeigšanas:",
+      "outOfSequenceKept": "Reģistrētā pabeigšana tiek saglabāta, kā ziņots. Iepriekšējiem posmiem joprojām vajadzīgi savi pierādījumi.",
+      "outOfSequenceCount": "{{count}} no šīm pabeigšanām tika reģistrētas, pirms iepriekšējie posmi tika pārbaudīti.",
+      "recordedAhead": "Reģistrēts priekšlaicīgi",
+      "notVerified": "Nav pārbaudīts",
+      "waitingFor": "Šis posms sāksies, kad būs pabeigti šie iepriekšējie posmi:",
+      "departments": {
+        "ONBOARDING": "Komercdarbības vadītājs",
+        "COMPLIANCE": "Atbilstība ar sistēmas pārbaudi",
+        "PARAMETRIC_SCORE": "Izsniegšana ar sistēmas novērtējumu (izsniegšanas nodaļa atļauj kredītbiroja pieprasījumu)",
+        "FILE_INTEGRATION": "Komercdarbības vadītājs",
+        "CREDIT_ANALYSIS": "Kredīti un NILLTPF",
+        "APPROVAL": "Kredītkomiteja",
+        "LEGAL_INSTRUMENTATION": "Juridiskā nodaļa",
+        "DISBURSEMENT": "Operācijas",
+        "RECOVERY": "Parādu piedziņa"
+      },
+      "steps": {
+        "ONBOARDING": "Reģistrējiet potenciālo klientu vai klientu un ievadiet personu apliecinošos un nodokļu dokumentus.",
+        "COMPLIANCE": "Pārbaudiet klienta obligātos atbilstības filtrus, tostarp KYC un NILL novēršanu.",
+        "PARAMETRIC_SCORE": "Apstipriniet obligātos filtrus (identitāti, bankas izrakstus un juridiskām personām statūtus, pilnvaras un RPC), pēc tam novērtējiet kredītbiroju, maksātspēju, Syntage vērtējumu un SAT atzinumu. RUG un informatīvās RPC pārbaudes nav obligātas.",
+        "FILE_INTEGRATION": "Komercdarbības vadītājs palīdz klientam iesniegt elementus, kas atzīmēti kā “Nepieciešama darbība”.",
+        "CREDIT_ANALYSIS": "Reģistrējiet kredīta analīzi, cilvēka pārskatu, ja vērtējums ir no 60 līdz 79, un NILLTPF atzinumu.",
+        "APPROVAL": "Reģistrējiet kredītkomitejas lēmumu. Apstiprināšana sistēmā Mifos X notiek pēc konfigurētajiem “maker-checker” noteikumiem.",
+        "LEGAL_INSTRUMENTATION": "Reģistrējiet piedāvājumu, klienta apstiprinājumu un elektronisko parakstu.",
+        "DISBURSEMENT": "Izmaksājiet apstiprināto aizdevumu sistēmā Mifos X.",
+        "RECOVERY": "Sekojiet atmaksām un parādu piedziņai aizdevuma kontā sistēmā Mifos X."
+      },
+      "recordedBy": {
+        "ONBOARDING": "Potenciālā klienta reģistrācija vai klienta aktivizēšana sistēmā Mifos X vai Twenty CRM orķestrētāja piesaistes notikums.",
+        "COMPLIANCE": "KYC pārbaudes lēmums sistēmā Mifos X vai orķestrētāja atbilstības notikums.",
+        "PARAMETRIC_SCORE": "Twenty CRM orķestrētāja publicētie vērtējuma komponentu notikumi.",
+        "EVENTS_ONLY": "Tikai Twenty CRM orķestrētāja publicētie posmu notikumi.",
+        "APPROVAL": "Aizdevuma apstiprināšana sistēmā Mifos X vai orķestrētāja komitejas lēmuma notikums.",
+        "DISBURSEMENT": "Aizdevuma izmaksa sistēmā Mifos X.",
+        "RECOVERY": "Atmaksas un aizdevuma slēgšana sistēmā Mifos X."
+      }
     }
   },
   "acquisition": {

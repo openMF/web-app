@@ -132,6 +132,13 @@ mat-card-content {
   background: var(--origination-success);
 }
 
+/* Beyond the current stage nothing is verified in sequence, so completions there are never joined in green. */
+.stage.after-current:not(:last-child)::after {
+  height: 0;
+  border-top: 2px dashed var(--origination-border);
+  background: none;
+}
+
 .stage-button {
   display: flex;
   flex-direction: column;
@@ -188,7 +195,8 @@ mat-card-content {
 .co-status-failed .stage-marker,
 .co-status-cancelled .stage-marker,
 .co-status-withdrawn .stage-marker,
-.co-status-written-off .stage-marker {
+.co-status-written-off .stage-marker,
+.co-status-lost .stage-marker {
   border-color: var(--origination-danger);
   color: var(--origination-danger);
 }
@@ -203,6 +211,34 @@ mat-card-content {
   color: var(--origination-primary);
   font-size: 0.75rem;
   font-weight: 500;
+}
+
+/* A completion recorded ahead of earlier stages keeps its check but loses the solid success ring. */
+.out-of-sequence .stage-marker {
+  border-style: dashed;
+  border-color: var(--origination-pending);
+  background: var(--origination-surface);
+  color: var(--origination-success);
+}
+
+.missing-prerequisite .stage-marker {
+  border-style: dashed;
+  border-color: var(--origination-pending);
+}
+
+.sequence-indicator {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.sequence-indicator mat-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--origination-pending);
+  font-size: 16px;
 }
 
 /* Status chips and pills share one semantic palette. */
@@ -249,6 +285,7 @@ mat-chip,
 .co-status-cancelled,
 .co-status-withdrawn,
 .co-status-written-off,
+.co-status-lost,
 .co-status-invalid-evidence,
 .co-status-red,
 .aging-stalled {
@@ -260,6 +297,87 @@ mat-chip,
 .stage-detail .co-status-pending,
 .stage-detail.co-status-pending {
   --status-color: var(--origination-neutral);
+}
+
+/* Next required action */
+.next-action-card {
+  border-left: 4px solid var(--origination-primary);
+}
+
+.next-action-summary {
+  margin: 0 0 8px;
+  font-weight: 500;
+}
+
+.next-action-facts {
+  margin-top: 0;
+}
+
+.next-action-facts .pill {
+  margin-inline-start: 8px;
+}
+
+.spec-guidance {
+  margin-top: 16px;
+  padding: 8px 16px;
+  border-left: 4px solid var(--origination-border);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--origination-primary) 6%, var(--origination-surface));
+}
+
+.spec-guidance .eyebrow {
+  display: block;
+  margin: 0;
+}
+
+.spec-guidance p {
+  margin: 8px 0 0;
+}
+
+.next-action-workflow {
+  margin-top: 16px;
+}
+
+.next-action-workflow mat-icon {
+  margin-right: 8px;
+}
+
+.sequence-warning,
+.prerequisites {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 8px 16px;
+  border: 1px solid color-mix(in srgb, var(--origination-pending) 48%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--origination-pending) 10%, var(--origination-surface));
+}
+
+.prerequisites {
+  display: block;
+  border-color: var(--origination-border);
+  background: none;
+}
+
+.sequence-warning > mat-icon {
+  flex: none;
+  color: var(--origination-pending);
+}
+
+.sequence-warning p,
+.prerequisites p {
+  margin: 0;
+}
+
+.sequence-warning ul,
+.prerequisites ul {
+  margin: 8px 0;
+  padding-inline-start: 24px;
+}
+
+.caution {
+  margin: 8px 0 0;
+  font-weight: 500;
 }
 
 /* Summary row */
@@ -316,6 +434,7 @@ dd {
 }
 
 .requirements,
+.next-action-requirements,
 .score-list,
 .timeline {
   margin: 0;
@@ -327,7 +446,8 @@ dd {
   --status-color: var(--origination-neutral);
 }
 
-.requirements li {
+.requirements li,
+.next-action-requirements li {
   display: flex;
   gap: 8px;
   align-items: center;
@@ -408,6 +528,13 @@ dd {
     width: 2px;
     height: auto;
     transform: translateX(-50%);
+  }
+
+  .stage.after-current:not(:last-child)::after {
+    width: 0;
+    height: auto;
+    border-top: 0;
+    border-left: 2px dashed var(--origination-border);
   }
 
   .stage-button {

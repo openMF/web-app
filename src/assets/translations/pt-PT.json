@@ -701,7 +701,8 @@
       "notFound": "O pedido de crédito ou o respetivo quadro de concessão não foi encontrado.",
       "generic": "Não foi possível carregar o estado de concessão do crédito. Tente novamente.",
       "invalid": "O servidor devolveu um quadro de originação que não foi possível verificar.",
-      "network": "Não foi possível contactar o servidor. Verifique a ligação e tente novamente."
+      "network": "Não foi possível contactar o servidor. Verifique a ligação e tente novamente.",
+      "crmUnavailable": "A projeção do Twenty CRM deste pedido não está disponível ou tem mais de um minuto. Tente novamente dentro de momentos."
     },
     "stages": {
       "ONBOARDING": "Integração",
@@ -724,7 +725,8 @@
       "CANCELLED": "Cancelado",
       "WITHDRAWN": "Retirado",
       "WRITTEN_OFF": "Abatido",
-      "UNKNOWN": "Estado não reconhecido"
+      "UNKNOWN": "Estado não reconhecido",
+      "LOST": "Perdido"
     },
     "fields": {
       "completedOn": "Concluído em",
@@ -748,7 +750,10 @@
       "documents": "Documentos do empréstimo",
       "notes": "Notas",
       "readOnly": "Este quadro é só de leitura. O progresso de cada etapa é registado pelos fluxos de trabalho responsáveis por ela.",
-      "title": "Ações rápidas"
+      "title": "Ações rápidas",
+      "transactions": "Transações do empréstimo",
+      "loanBoard": "Estado de originação do empréstimo",
+      "prospectOnly": "Este pedido ainda não tem um empréstimo no Mifos X. As suas etapas vêm da projeção do Twenty CRM."
     },
     "aging": {
       "businessDate": "Data de negócio",
@@ -839,10 +844,12 @@
         "prospect": "Prospeto {{id}}",
         "status": "Estado da etapa",
         "title": "Pedidos parados",
-        "unassigned": "Não atribuído"
+        "unassigned": "Não atribuído",
+        "scope": "Aqui só são listados os pedidos com mais de {{days}} dias sem uma ação registada. Todos os pedidos ativos são contados nos indicadores acima."
       },
       "tab": "Originação",
-      "title": "Painel de originação"
+      "title": "Painel de originação",
+      "emptyAll": "Não existem pedidos de crédito ativos registados na sua hierarquia de balcões."
     },
     "progress": {
       "note": "Conta apenas as etapas que o servidor indica como concluídas. Não é a taxa de progresso do painel.",
@@ -941,6 +948,67 @@
       "available": "Sincronizado",
       "missing": "Sem correspondência no CRM",
       "stale": "Dados do CRM desatualizados"
+    },
+    "guidance": {
+      "title": "Próxima ação necessária",
+      "why": "{{stage}} ainda não tem uma conclusão registada, pelo que as etapas seguintes não podem começar.",
+      "whyLast": "{{stage}} é a última etapa e ainda não tem uma conclusão registada.",
+      "stage": "Etapa que requer atenção",
+      "evidence": "Evidência registada",
+      "recordedStatus": "Estado registado: {{status}}",
+      "evidenceRecorded": "Existe evidência registada, mas sem conclusão.",
+      "noEvidence": "Ainda não foi registada evidência para esta etapa.",
+      "department": "Departamento responsável",
+      "assigned": "Pessoa atribuída",
+      "unassigned": "Não há uma pessoa específica atribuída. O departamento responsável trata desta etapa.",
+      "recordedByLabel": "Onde o progresso é registado",
+      "following": "Etapa seguinte",
+      "lastStage": "Nenhuma. Esta é a última etapa.",
+      "noRequirementModel": "O servidor não indica requisitos específicos para esta etapa, pelo que os elementos em falta não podem ser confirmados aqui.",
+      "specification": "Orientação da especificação de originação (não é uma lista verificada)",
+      "workflowNote": "O ecrã existente aplica as suas próprias permissões e regras de maker-checker. Este painel mostra o resultado depois de registado.",
+      "workflowUnavailable": "O ecrã desta etapa não está disponível para si aqui. Contacte o departamento responsável.",
+      "noWorkflow": "Nenhum ecrã do Mifos X regista esta etapa. É atualizada quando o orquestrador do Twenty CRM publica o evento da etapa.",
+      "allCompleted": "Todas as etapas indicam uma conclusão registada. Não há ações pendentes neste painel.",
+      "currentUnknown": "O servidor não indica qual é a etapa atual, pelo que não é possível determinar a próxima ação.",
+      "terminal": "A originação terminou em {{stage}} com o resultado {{status}}. Não se segue nenhuma etapa.",
+      "outOfSequence": "{{stage}} está registada como concluída, mas estas etapas anteriores não têm conclusão registada:",
+      "outOfSequenceKept": "A conclusão registada mantém-se tal como foi reportada. As etapas anteriores continuam a precisar da sua própria evidência.",
+      "outOfSequenceCount": "{{count}} destas conclusões foram registadas antes de as etapas anteriores serem verificadas.",
+      "recordedAhead": "Registada antecipadamente",
+      "notVerified": "Não verificada",
+      "waitingFor": "Esta etapa começa depois de concluídas estas etapas anteriores:",
+      "departments": {
+        "ONBOARDING": "Executivo comercial",
+        "COMPLIANCE": "Conformidade, com verificação do sistema",
+        "PARAMETRIC_SCORE": "Originação, com pontuação do sistema (a Originação autoriza a consulta ao bureau de crédito)",
+        "FILE_INTEGRATION": "Executivo comercial",
+        "CREDIT_ANALYSIS": "Crédito e BC/FT",
+        "APPROVAL": "Comité de crédito",
+        "LEGAL_INSTRUMENTATION": "Jurídico",
+        "DISBURSEMENT": "Operações",
+        "RECOVERY": "Cobranças"
+      },
+      "steps": {
+        "ONBOARDING": "Registe o prospeto ou cliente e recolha os documentos de identificação e fiscais.",
+        "COMPLIANCE": "Verifique os filtros de conformidade obrigatórios do cliente, incluindo KYC e BC.",
+        "PARAMETRIC_SCORE": "Valide os filtros obrigatórios (identidade, extratos bancários e, para pessoas coletivas, estatutos, procurações e RPC) e depois avalie o bureau de crédito, a capacidade de pagamento, o score Syntage e o parecer do SAT. As consultas RUG e RPC informativas são opcionais.",
+        "FILE_INTEGRATION": "O executivo comercial ajuda o cliente a entregar os elementos marcados como Ação necessária.",
+        "CREDIT_ANALYSIS": "Registe a análise de crédito, a revisão humana quando a pontuação está entre 60 e 79 e o parecer de BC/FT.",
+        "APPROVAL": "Registe a decisão do comité de crédito. A aprovação no Mifos X segue as regras de maker-checker configuradas.",
+        "LEGAL_INSTRUMENTATION": "Registe a proposta, a confirmação do cliente e a assinatura eletrónica.",
+        "DISBURSEMENT": "Desembolse o empréstimo aprovado no Mifos X.",
+        "RECOVERY": "Acompanhe os reembolsos e as cobranças na conta do empréstimo no Mifos X."
+      },
+      "recordedBy": {
+        "ONBOARDING": "O registo do prospeto ou a ativação do cliente no Mifos X, ou um evento de integração do orquestrador do Twenty CRM.",
+        "COMPLIANCE": "A decisão de verificação KYC no Mifos X, ou um evento de conformidade do orquestrador.",
+        "PARAMETRIC_SCORE": "Os eventos de componentes da pontuação publicados pelo orquestrador do Twenty CRM.",
+        "EVENTS_ONLY": "Apenas os eventos de etapa publicados pelo orquestrador do Twenty CRM.",
+        "APPROVAL": "A aprovação do empréstimo no Mifos X, ou um evento de decisão do comité do orquestrador.",
+        "DISBURSEMENT": "O desembolso do empréstimo no Mifos X.",
+        "RECOVERY": "Os reembolsos e o encerramento do empréstimo no Mifos X."
+      }
     }
   },
   "acquisition": {
