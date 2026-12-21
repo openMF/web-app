@@ -50,6 +50,11 @@
   --mat-progress-bar-track-color: color-mix(in srgb, var(--brand-primary-500, #1074b9) 25%, transparent);
 }
 
+// Alerts that list several errors put each one on its own line.
+.mat-mdc-snack-bar-label {
+  white-space: pre-line;
+}
+
 .custom-snackbar-top-right {
   top: 76px !important;
   right: 24px !important;

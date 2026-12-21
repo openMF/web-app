@@ -1390,4 +1390,112 @@ describe('ErrorHandlerInterceptor', () => {
       expect(changed).toHaveLength(0);
     });
   });
+
+  describe('a 400 that lists several validation errors', () => {
+    const validationError = (...errors: unknown[]) => ({
+      developerMessage:
+        'The request was invalid. This typically will happen due to validation errors which are provided.',
+      httpStatusCode: '400',
+      defaultUserMessage: 'Validation errors exist.',
+      userMessageGlobalisationCode: 'validation.msg.validation.errors.exist',
+      errors
+    });
+    const principal = {
+      parameterName: 'principal',
+      userMessageGlobalisationCode: 'validation.msg.loan.principal.amount.is.not.within.min.max.range',
+      defaultUserMessage: 'The parameter `principal` amount 10000.0 must be between 1000.00 and 5000.00 .'
+    };
+    const repayments = {
+      parameterName: 'numberOfRepayments',
+      userMessageGlobalisationCode: 'validation.msg.loan.numberOfRepayments.is.not.within.expected.range',
+      defaultUserMessage: 'The parameter `numberOfRepayments` must be between 6 and 12.'
+    };
+    const interestRate = {
+      parameterName: 'interestRatePerPeriod',
+      userMessageGlobalisationCode: 'validation.msg.loan.interestRatePerPeriod.amount.is.not.within.min.max.range',
+      defaultUserMessage: 'The parameter `interestRatePerPeriod` amount 10.0 must be between 1.0 and 3.0 .'
+    };
+    const shownMessage = (): string => alert.mock.calls[0][0].message;
+
+    beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => undefined));
+    afterEach(() => jest.restoreAllMocks());
+
+    it('shows every error Fineract sent, one per line, in the order it sent them', () => {
+      expect(intercept('/loans', 400, 'POST', validationError(principal, repayments, interestRate))).toBe('threw');
+
+      expect(alert).toHaveBeenCalledTimes(1);
+      expect(shownMessage().split('\n')).toEqual([
+        `[principal] ${principal.defaultUserMessage}`,
+        `[numberOfRepayments] ${repayments.defaultUserMessage}`,
+        `[interestRatePerPeriod] ${interestRate.defaultUserMessage}`
+      ]);
+    });
+
+    it('keeps the message of a single error as it was', () => {
+      intercept('/loans', 400, 'POST', validationError(principal));
+
+      expect(shownMessage()).toBe(`[principal] ${principal.defaultUserMessage}`);
+    });
+
+    it('shows a repeated error once', () => {
+      intercept('/loans', 400, 'POST', validationError(principal, repayments, principal));
+
+      expect(shownMessage().split('\n')).toEqual([
+        `[principal] ${principal.defaultUserMessage}`,
+        `[numberOfRepayments] ${repayments.defaultUserMessage}`
+      ]);
+    });
+
+    it('shows an error without a parameter name, and skips entries that are not errors', () => {
+      intercept(
+        '/loans',
+        400,
+        'POST',
+        validationError(principal, 'not an error', null, { defaultUserMessage: 'Something else is wrong.' })
+      );
+
+      expect(shownMessage().split('\n')).toEqual([
+        `[principal] ${principal.defaultUserMessage}`,
+        'Something else is wrong.'
+      ]);
+    });
+
+    it('uses the generic message for an error that carries no text', () => {
+      intercept('/loans', 400, 'POST', validationError(principal, { parameterName: 'externalId' }));
+
+      expect(shownMessage().split('\n')).toEqual([
+        `[principal] ${principal.defaultUserMessage}`,
+        '[externalId] errors.interceptor.invalidParams'
+      ]);
+    });
+
+    it('translates each error code that has a translation', () => {
+      const translations: Record<string, string> = {
+        [`errors.${principal.userMessageGlobalisationCode}`]: 'Principal is outside the product range.',
+        [`errors.${repayments.userMessageGlobalisationCode}`]: 'Number of repayments is outside the product range.'
+      };
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          ErrorHandlerInterceptor,
+          { provide: AlertService, useValue: { alert } },
+          { provide: TranslateService, useValue: { instant: (key: string) => translations[key] ?? key } }
+        ]
+      });
+      interceptor = TestBed.inject(ErrorHandlerInterceptor);
+
+      intercept('/loans', 400, 'POST', validationError(principal, repayments));
+
+      expect(shownMessage().split('\n')).toEqual([
+        '[principal] Principal is outside the product range.',
+        '[numberOfRepayments] Number of repayments is outside the product range.'
+      ]);
+    });
+
+    it('lists only the first error for statuses other than 400', () => {
+      intercept('/loans', 403, 'POST', validationError(principal, repayments));
+
+      expect(shownMessage()).toBe(principal.defaultUserMessage);
+    });
+  });
 });

@@ -1276,3 +1276,140 @@ describe('LoansAccountTermsStepComponent — collateral for a JLG application', 
     expect(component.loanCollateral.collateral).toEqual([{ type: { collateralId: 4 }, value: 2 }]);
   });
 });
+
+describe('LoansAccountTermsStepComponent — product limits', () => {
+  let component: LoansAccountTermsStepComponent;
+
+  /** Product template of a loan product that allows 1,000 to 5,000, 6 to 12 repayments and 1% to 3%. */
+  function limitedTemplate(product: Record<string, unknown> = {}): any {
+    return {
+      ...LOAN_PRODUCT_TEMPLATE,
+      principal: 2000,
+      numberOfRepayments: 6,
+      interestRatePerPeriod: 2,
+      product: {
+        ...LOAN_PRODUCT_TEMPLATE.product,
+        minPrincipal: 1000,
+        maxPrincipal: 5000,
+        minNumberOfRepayments: 6,
+        maxNumberOfRepayments: 12,
+        minInterestRatePerPeriod: 1,
+        maxInterestRatePerPeriod: 3,
+        ...product
+      }
+    };
+  }
+
+  function receive(template: any, previous?: any): void {
+    component.loansAccountProductTemplate = template;
+    component.ngOnChanges({
+      loansAccountProductTemplate: new SimpleChange(previous, template, previous === undefined)
+    });
+  }
+
+  function control(name: string) {
+    return component.loansAccountTermsForm.get(name)!;
+  }
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [LoansAccountTermsStepComponent],
+      providers: [
+        { provide: LoanProductService, useValue: { isLoanProduct: true, isWorkingCapital: false } },
+        { provide: Router, useValue: {} },
+        { provide: MatDialog, useValue: {} },
+        DatePipe,
+        { provide: SettingsService, useValue: { maxFutureDate: new Date() } },
+        { provide: ActivatedRoute, useValue: { snapshot: { params: {}, queryParamMap: new Map() } } }
+      ]
+    })
+      .overrideComponent(LoansAccountTermsStepComponent, { set: { template: '', imports: [] } })
+      .compileComponents();
+
+    component = TestBed.createComponent(LoansAccountTermsStepComponent).componentInstance;
+    component.loansAccountTemplate = {};
+  });
+
+  it('accepts the product defaults', () => {
+    receive(limitedTemplate());
+
+    expect(control('principalAmount').valid).toBe(true);
+    expect(control('numberOfRepayments').valid).toBe(true);
+    expect(control('interestRatePerPeriod').valid).toBe(true);
+  });
+
+  it('flags each term that is outside the product range, with the range it must be in', () => {
+    receive(limitedTemplate());
+
+    control('principalAmount').setValue('10000');
+    control('numberOfRepayments').setValue(24);
+    control('interestRatePerPeriod').setValue('10');
+
+    expect(control('principalAmount').getError('outOfRange')).toEqual({ min: 1000, max: 5000 });
+    expect(control('numberOfRepayments').getError('outOfRange')).toEqual({ min: 6, max: 12 });
+    expect(control('interestRatePerPeriod').getError('outOfRange')).toEqual({ min: 1, max: 3 });
+    expect(component.loansAccountTermsForm.valid).toBe(false);
+  });
+
+  it('accepts values exactly on the limits', () => {
+    receive(limitedTemplate());
+
+    control('principalAmount').setValue('5000');
+    control('numberOfRepayments').setValue(6);
+    control('interestRatePerPeriod').setValue('3');
+
+    expect(control('principalAmount').hasError('outOfRange')).toBe(false);
+    expect(control('numberOfRepayments').hasError('outOfRange')).toBe(false);
+    expect(control('interestRatePerPeriod').hasError('outOfRange')).toBe(false);
+  });
+
+  it('checks nothing for a product without limits', () => {
+    receive(LOAN_PRODUCT_TEMPLATE);
+
+    control('principalAmount').setValue('99999999');
+    control('numberOfRepayments').setValue(500);
+    control('interestRatePerPeriod').setValue('99');
+
+    expect(control('principalAmount').hasError('outOfRange')).toBe(false);
+    expect(control('numberOfRepayments').hasError('outOfRange')).toBe(false);
+    expect(control('interestRatePerPeriod').hasError('outOfRange')).toBe(false);
+  });
+
+  it('leaves the ranges to the server for a product that varies them by borrower cycle', () => {
+    receive(limitedTemplate({ useBorrowerCycle: true }));
+
+    control('principalAmount').setValue('10000');
+    control('numberOfRepayments').setValue(24);
+
+    expect(control('principalAmount').hasError('outOfRange')).toBe(false);
+    expect(control('numberOfRepayments').hasError('outOfRange')).toBe(false);
+  });
+
+  it('uses the limits of the newly picked product', () => {
+    const first = limitedTemplate();
+    receive(first);
+    control('principalAmount').setValue('8000');
+    expect(control('principalAmount').hasError('outOfRange')).toBe(true);
+
+    const second = limitedTemplate({ maxPrincipal: 10000 });
+    receive({ ...second, principal: 8000 }, first);
+
+    expect(control('principalAmount').value).toBe(8000);
+    expect(control('principalAmount').hasError('outOfRange')).toBe(false);
+  });
+
+  it('shows a saved value that is outside the range as soon as the step opens', () => {
+    receive({ ...limitedTemplate(), numberOfRepayments: 24 });
+
+    expect(control('numberOfRepayments').hasError('outOfRange')).toBe(true);
+    expect(control('numberOfRepayments').touched).toBe(true);
+    expect(control('principalAmount').touched).toBe(false);
+  });
+
+  it('checks the interest rate range only while the product has an interest rate field', () => {
+    receive(limitedTemplate({ fixedLength: 6 }));
+
+    expect(control('interestRatePerPeriod').disabled).toBe(true);
+    expect(control('interestRatePerPeriod').hasError('outOfRange')).toBe(false);
+  });
+});

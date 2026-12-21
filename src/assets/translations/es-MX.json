@@ -1627,6 +1627,8 @@
     "validation.emailInvalid": "Correo electrónico no válido",
     "validation.requiredField": "{{label}} es un campo obligatorio.",
     "validation.mustBeAtLeast": "{{field}} debe ser al menos {{min}}",
+    "validation.mustBeAtMost": "{{field}} debe ser como máximo {{max}}",
+    "validation.mustBeBetween": "{{field}} debe estar entre {{min}} y {{max}}",
     "validation.mustBePositive": "{{field}} debe ser un número positivo.",
     "breach": {
       "alreadyDisabled": "La evaluación de incumplimiento ya está deshabilitada para este préstamo.",
