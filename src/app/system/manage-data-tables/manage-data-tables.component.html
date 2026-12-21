@@ -6,49 +6,280 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container m-b-20 layout-row align-end gap-20px">
-  <div #createDatatableRef class="in-block">
-    <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_DATATABLE'">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Create Data Table' | translate }}
+<div class="data-tables">
+  <!-- Summary -->
+  <section class="data-tables-summary">
+    <span class="data-tables-summary-icon" aria-hidden="true">
+      <fa-icon icon="table"></fa-icon>
+    </span>
+    <div class="data-tables-summary-text">
+      <h2 class="data-tables-summary-title">{{ 'labels.text.Data Tables' | translate }}</h2>
+      <p class="data-tables-summary-count">
+        {{ 'labels.inputs.Total' | translate }}: <strong>{{ dataTableData().length }}</strong>
+      </p>
+    </div>
+    <button
+      mat-icon-button
+      type="button"
+      (click)="refresh()"
+      [disabled]="loading()"
+      [matTooltip]="'labels.buttons.Refresh' | translate"
+      [attr.aria-label]="'labels.buttons.Refresh' | translate"
+    >
+      <fa-icon icon="sync" [class.fa-spin]="loading()"></fa-icon>
     </button>
-  </div>
-</div>
+    <div #createDatatableRef class="in-block">
+      <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_DATATABLE'">
+        <fa-icon icon="plus" class="data-tables-icon-start"></fa-icon>
+        {{ 'labels.buttons.Create Data Table' | translate }}
+      </button>
+    </div>
+  </section>
 
-<div class="container">
-  <div #filter class="layout-row gap-20px">
-    <mat-form-field class="flex-fill">
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)" />
-    </mat-form-field>
-  </div>
+  <!-- Entities the data tables are associated with, also a filter -->
+  <mat-chip-listbox
+    class="data-tables-chips data-tables-entities"
+    [formControl]="entityControl"
+    [attr.aria-label]="'labels.inputs.Associated With' | translate"
+    hideSingleSelectionIndicator
+    required
+  >
+    <mat-chip-option value="ALL">
+      {{ 'labels.text.All' | translate }}
+      <span class="data-tables-chip-count">{{ entityCounts().get('ALL') }}</span>
+    </mat-chip-option>
+    @for (entity of entities(); track entity) {
+      <mat-chip-option [value]="entity">
+        <fa-icon [icon]="entityIcon(entity)" class="data-tables-icon-start"></fa-icon>
+        {{ label(entityName(entity)) }}
+        <span class="data-tables-chip-count">{{ entityCounts().get(entity) ?? 0 }}</span>
+      </mat-chip-option>
+    }
+  </mat-chip-listbox>
 
-  <div #datatablesList class="mat-elevation-z8">
-    <table mat-table [dataSource]="dataSource" matSort>
-      <ng-container matColumnDef="registeredTableName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Data Table Name' | translate }}</th>
-        <td mat-cell *matCellDef="let dataTable">{{ dataTable.registeredTableName }}</td>
-      </ng-container>
+  <div class="data-tables-body">
+    <div #datatablesList class="data-tables-card mat-elevation-z2">
+      <!-- Search and sub type -->
+      <div class="data-tables-toolbar">
+        <div #filter class="data-tables-search">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <fa-icon matPrefix icon="search" class="data-tables-search-icon"></fa-icon>
+            <input
+              matInput
+              type="search"
+              [formControl]="searchControl"
+              [placeholder]="'labels.buttons.Search' | translate"
+              [attr.aria-label]="'labels.buttons.Search' | translate"
+            />
+          </mat-form-field>
+        </div>
 
-      <ng-container matColumnDef="applicationTableName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Associated With' | translate }}</th>
-        <td mat-cell *matCellDef="let dataTable">{{ dataTable.applicationTableName }}</td>
-      </ng-container>
+        @if (subTypes().length) {
+          <mat-chip-listbox
+            class="data-tables-chips data-tables-chips-small data-tables-filters"
+            [formControl]="subTypeControl"
+            [attr.aria-label]="'labels.inputs.Sub Type' | translate"
+            hideSingleSelectionIndicator
+            required
+          >
+            <mat-chip-option value="ALL">
+              {{ 'labels.text.All' | translate }}
+              <span class="data-tables-chip-count">{{ subTypeCounts().get('ALL') }}</span>
+            </mat-chip-option>
+            @for (subType of subTypes(); track subType) {
+              <mat-chip-option [value]="subType">
+                {{ label(subType) }}
+                <span class="data-tables-chip-count">{{ subTypeCounts().get(subType) ?? 0 }}</span>
+              </mat-chip-option>
+            }
+          </mat-chip-listbox>
+        }
+      </div>
 
-      <ng-container matColumnDef="entitySubType">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Sub Type' | translate }}</th>
-        <td mat-cell *matCellDef="let dataTable">{{ dataTable.entitySubType }}</td>
-      </ng-container>
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr
-        mat-row
-        *matRowDef="let row; columns: displayedColumns"
-        [routerLink]="[row.registeredTableName]"
-        class="select-row"
-      ></tr>
-    </table>
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" class="data-tables-progress"></mat-progress-bar>
+      }
 
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+      <div class="data-tables-table-wrapper">
+        <table mat-table class="data-tables-table" [dataSource]="dataSource" matSort>
+          <ng-container matColumnDef="registeredTableName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Data Table Name' | translate }}</th>
+            <td mat-cell *matCellDef="let dataTable" class="data-tables-name-cell">
+              {{ dataTable.registeredTableName }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="applicationTableName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Associated With' | translate }}</th>
+            <td mat-cell *matCellDef="let dataTable">
+              <span class="data-tables-with-icon">
+                <fa-icon [icon]="entityIcon(dataTable.applicationTableName)"></fa-icon>
+                {{ label(entityName(dataTable.applicationTableName)) }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="entitySubType">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Sub Type' | translate }}</th>
+            <td mat-cell *matCellDef="let dataTable">
+              @if (subTypeName(dataTable.entitySubType); as subType) {
+                <span class="data-tables-badge">{{ label(subType) }}</span>
+              } @else {
+                <span class="data-tables-secondary">&mdash;</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="columns">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              mat-sort-header
+              arrowPosition="before"
+              class="data-tables-number-cell"
+            >
+              {{ 'labels.inputs.Columns' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let dataTable" class="data-tables-number-cell">
+              {{ customColumns(dataTable).length }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="multiRow">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Multi Row' | translate }}</th>
+            <td mat-cell *matCellDef="let dataTable">
+              {{ (isMultiRow(dataTable) ? 'labels.buttons.Yes' : 'labels.buttons.No') | translate }}
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="data-tables-actions-cell">
+              <span class="cdk-visually-hidden">{{ 'labels.inputs.Actions' | translate }}</span>
+            </th>
+            <td mat-cell *matCellDef="let dataTable" class="data-tables-actions-cell">
+              <button
+                mat-icon-button
+                type="button"
+                *mifosxHasPermission="'UPDATE_DATATABLE'"
+                [routerLink]="[dataTable.registeredTableName, 'edit']"
+                (click)="$event.stopPropagation()"
+                (keydown.enter)="$event.stopPropagation()"
+                [matTooltip]="'labels.buttons.Edit' | translate"
+                [attr.aria-label]="('labels.buttons.Edit' | translate) + ' ' + dataTable.registeredTableName"
+              >
+                <fa-icon icon="edit"></fa-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let dataTable; columns: displayedColumns"
+            class="data-tables-row"
+            [class.data-tables-row-selected]="dataTable.registeredTableName === selectedName()"
+            tabindex="0"
+            [attr.aria-selected]="dataTable.registeredTableName === selectedName()"
+            (click)="toggleDetails(dataTable)"
+            (keydown.enter)="toggleDetails(dataTable)"
+          ></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell" [attr.colspan]="displayedColumns.length">
+              <div class="data-tables-message">
+                <fa-icon icon="search" size="2x"></fa-icon>
+                <p>
+                  {{
+                    (hasFilters ? 'labels.inputs.No records match the selected filter' : 'labels.text.No data tables')
+                      | translate
+                  }}
+                </p>
+                @if (hasFilters) {
+                  <button mat-stroked-button type="button" (click)="clearFilters()">
+                    {{ 'labels.buttons.Clear filters' | translate }}
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="25" showFirstLastButtons></mat-paginator>
+    </div>
+
+    <!-- Details of the selected data table -->
+    @if (selectedDataTable(); as dataTable) {
+      <aside class="data-tables-detail mat-elevation-z2" [attr.aria-label]="dataTable.registeredTableName">
+        <header class="data-tables-detail-header">
+          <h3 class="data-tables-detail-title">{{ dataTable.registeredTableName }}</h3>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeDetails()"
+            [matTooltip]="'labels.buttons.Close' | translate"
+            [attr.aria-label]="'labels.buttons.Close' | translate"
+          >
+            <fa-icon icon="times"></fa-icon>
+          </button>
+        </header>
+
+        <dl class="data-tables-detail-list">
+          <dt>{{ 'labels.inputs.Associated With' | translate }}</dt>
+          <dd>
+            {{ label(entityName(dataTable.applicationTableName)) }}
+            <span class="data-tables-secondary">({{ dataTable.applicationTableName }})</span>
+          </dd>
+
+          @if (subTypeName(dataTable.entitySubType); as subType) {
+            <dt>{{ 'labels.inputs.Sub Type' | translate }}</dt>
+            <dd>{{ label(subType) }}</dd>
+          }
+
+          <dt>{{ 'labels.inputs.Multi Row' | translate }}</dt>
+          <dd>{{ (isMultiRow(dataTable) ? 'labels.buttons.Yes' : 'labels.buttons.No') | translate }}</dd>
+        </dl>
+
+        @let columns = customColumns(dataTable);
+        <h4 class="data-tables-detail-subtitle">
+          {{ 'labels.inputs.Columns' | translate }}
+          <span class="data-tables-badge">{{ columns.length }}</span>
+        </h4>
+        @if (columns.length) {
+          <ul class="data-tables-columns" tabindex="0" [attr.aria-label]="'labels.inputs.Columns' | translate">
+            @for (column of columns; track column.columnName) {
+              <li>
+                <span class="data-tables-column-name">{{ columnLabel(column, dataTable) }}</span>
+                @if (!column.isColumnNullable) {
+                  <span class="data-tables-badge">{{ 'labels.inputs.Mandatory' | translate }}</span>
+                }
+                @if (column.isColumnUnique) {
+                  <span class="data-tables-badge">{{ 'labels.inputs.Unique' | translate }}</span>
+                }
+                <span class="data-tables-secondary">{{ label(columnTypeName(column)) }}</span>
+              </li>
+            }
+          </ul>
+        }
+
+        <div class="data-tables-detail-actions">
+          <button mat-stroked-button type="button" [routerLink]="[dataTable.registeredTableName]">
+            <fa-icon icon="eye" class="data-tables-icon-start"></fa-icon>
+            {{ 'labels.buttons.View' | translate }}
+          </button>
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            *mifosxHasPermission="'UPDATE_DATATABLE'"
+            [routerLink]="[dataTable.registeredTableName, 'edit']"
+          >
+            <fa-icon icon="edit" class="data-tables-icon-start"></fa-icon>
+            {{ 'labels.buttons.Edit' | translate }}
+          </button>
+        </div>
+      </aside>
+    }
   </div>
 </div>
 
