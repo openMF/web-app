@@ -376,6 +376,7 @@
       "confirmPost": "Confirmer et comptabiliser",
       "newOperation": "Nouvelle opération",
       "preview": "Aperçu de la transaction",
+      "resolvePreviousClosing": "Résoudre la clôture précédente",
       "printReceipt": "Imprimer le reçu",
       "reprintReceipt": "Réimprimer le reçu",
       "retrySameTransaction": "Réessayer la même transaction",
@@ -408,6 +409,7 @@
       "configuration": "La configuration de la devise ou des coupures est invalide. Demandez à un administrateur autorisé de vérifier le catalogue et la précision de la devise.",
       "alreadyOpened": "L’ouverture est déjà terminée pour cette destination, date comptable et devise. Utilisez un transfert autorisé pour ajouter des fonds.",
       "drawerClosed": "Cette caisse a été rapprochée. L’allocation d’espèces est indisponible.",
+      "previousClosingRequired": "Clôturez la caisse pour la date d’activité du {{date}} avant de l’ouvrir à nouveau.",
       "insufficientSource": "L’allocation dépasse le solde disponible à la source. L’aperçu est indisponible ; vérifiez le solde officiel et le montant.",
       "sourceCashier": "Sélectionnez un caissier principal éligible disposant de fonds comme source.",
       "cashier": "Aucune affectation de caissier éligible pour cette agence et cette date comptable.",
@@ -8921,7 +8923,13 @@
       "unresolved": "Le résultat de la clôture est incertain. Conservez cette demande sans modification et vérifiez son état avant une autre clôture.",
       "statusUnavailable": "L’état de la caisse n’a pas pu être vérifié. Rechargez le contexte.",
       "refreshFailed": "Le reçu confirmé est conservé, mais l’actualisation de l’état a échoué. Vérifiez à nouveau l’état.",
-      "checkStatus": "Vérifier la clôture"
+      "checkStatus": "Vérifier la clôture",
+      "selfAuthorizationRejected": "Une autre personne doit autoriser la clôture de caisse.",
+      "supervisorHandoff": "Demandez à un responsable habilité d’ouvrir cette caisse dans sa propre session et de confirmer le comptage.",
+      "copyRegisterLink": "Copier le lien de la caisse",
+      "validationFailed": "La clôture a été refusée. Vérifiez la caisse et les espèces déclarées avant de réessayer.",
+      "retrySameRequest": "Réessayer la même demande",
+      "recoveryUnavailable": "Le stockage de récupération de la clôture est indisponible. Actualisez la page avant l’envoi."
     },
     "operation": {
       "confirmText": "Publier ce dépôt final pour {{cashier}} le {{date}} en {{currency}} ? Espèces : {{cash}} ; chèques : {{checks}}."

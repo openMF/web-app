@@ -180,6 +180,34 @@
                 </mat-form-field>
               }
 
+              @if (previousUnclosedDrawer; as previous) {
+                <div class="action-error" role="status">
+                  <p class="error-message">
+                    {{
+                      'cashAllocation.errors.previousClosingRequired'
+                        | translate: { date: previous.previousUnclosedBusinessDate }
+                    }}
+                  </p>
+                  @if (canViewRegisterClosing) {
+                    <a
+                      mat-stroked-button
+                      routerLink="/organization/base-teller/cash-register-closing"
+                      [queryParams]="{
+                        tellerId: previous.tellerId,
+                        cashierId: previous.cashierId,
+                        currencyCode: allocationForm.controls.currencyCode.value,
+                        businessDate: previous.previousUnclosedBusinessDate
+                      }"
+                    >
+                      {{ 'cashAllocation.actions.resolvePreviousClosing' | translate }}
+                    </a>
+                  }
+                  <button mat-stroked-button type="button" (click)="retryContext()" [disabled]="isLoading">
+                    {{ 'labels.buttons.Refresh' | translate }}
+                  </button>
+                </div>
+              }
+
               <section class="denominations">
                 <h3>{{ 'cashAllocation.labels.denominationBreakdown' | translate }}</h3>
                 @if (denominations.length === 0 && !errorMessage) {

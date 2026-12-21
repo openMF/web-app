@@ -376,6 +376,7 @@
       "confirmPost": "Conferma e registra",
       "newOperation": "Nuova operazione",
       "preview": "Anteprima transazione",
+      "resolvePreviousClosing": "Risolvi la chiusura precedente",
       "printReceipt": "Stampa ricevuta",
       "reprintReceipt": "Ristampa ricevuta",
       "retrySameTransaction": "Riprova la stessa transazione",
@@ -408,6 +409,7 @@
       "configuration": "La configurazione della valuta o dei tagli non è valida. Chiedere a un amministratore autorizzato di verificare il catalogo e la precisione della valuta.",
       "alreadyOpened": "L’apertura è già completata per questa destinazione, data operativa e valuta. Usare un trasferimento consentito per aggiungere fondi.",
       "drawerClosed": "Questa cassa è stata riconciliata. L’assegnazione di contante non è disponibile.",
+      "previousClosingRequired": "Chiudi la cassa per la data operativa {{date}} prima di riaprirla.",
       "insufficientSource": "L’assegnazione supera il saldo disponibile all’origine. L’anteprima non è disponibile; verificare il saldo ufficiale e l’importo.",
       "sourceCashier": "Selezionare come origine un cassiere principale idoneo con fondi.",
       "cashier": "Nessuna assegnazione di cassiere idonea per questa filiale e data operativa.",
@@ -8921,7 +8923,13 @@
       "unresolved": "L’esito della chiusura è incerto. Conservare questa richiesta senza modifiche e verificarne lo stato prima di un’altra chiusura.",
       "statusUnavailable": "Impossibile verificare lo stato della cassa. Ricaricare il contesto.",
       "refreshFailed": "La ricevuta confermata è conservata, ma l’aggiornamento dello stato non è riuscito. Verificare di nuovo lo stato.",
-      "checkStatus": "Verifica stato chiusura"
+      "checkStatus": "Verifica stato chiusura",
+      "selfAuthorizationRejected": "La chiusura della cassa deve essere autorizzata da un utente diverso.",
+      "supervisorHandoff": "Chiedi a un supervisore autorizzato di aprire questa cassa nella propria sessione e confermare il conteggio.",
+      "copyRegisterLink": "Copia link della cassa",
+      "validationFailed": "La chiusura è stata respinta. Verifica la cassa e il contante dichiarato prima di riprovare.",
+      "retrySameRequest": "Riprova la stessa richiesta",
+      "recoveryUnavailable": "L’archiviazione per il recupero della chiusura non è disponibile. Ricarica la pagina prima dell’invio."
     },
     "operation": {
       "confirmText": "Inviare questo deposito finale per {{cashier}} il {{date}} in {{currency}}? Contanti: {{cash}}; assegni: {{checks}}."

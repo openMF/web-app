@@ -248,6 +248,25 @@ test('uncertain POST remains locked across status checks and page reload', async
   await expect(page.getByRole('button', { name: 'Check Closing Status' })).toBeVisible();
   expect(posts).toHaveLength(1);
 });
+test('shows a definitive self-authorization rejection and keeps the open drawer count editable', async ({ page }) => {
+  await load(page);
+  await declare(page);
+  await page.context().route('**/closings', async (route) => {
+    posts.push(route.request().postDataJSON());
+    await route.fulfill({
+      status: 403,
+      json: { errors: [{ userMessageGlobalisationCode: 'error.msg.base.teller.closing.self.authorization.forbidden' }] }
+    });
+  });
+  await confirm(page);
+  await expect(page.getByRole('alert')).toContainText('A cashier closing must be authorized by a different user.');
+  await expect(page.locator('.register-status')).toContainText('Open');
+  await expect(page.locator('input[formcontrolname="quantity"]')).toBeEditable();
+  await expect(page.locator('input[formcontrolname="quantity"]')).toHaveValue('100');
+  await expect(page.getByRole('button', { name: 'Copy Register Link' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Check Closing Status' })).toHaveCount(0);
+  expect(posts).toHaveLength(1);
+});
 test('confirmed receipt survives a failed context refresh', async ({ page }) => {
   await load(page);
   await declare(page);

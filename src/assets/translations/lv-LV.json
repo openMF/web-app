@@ -376,6 +376,7 @@
       "confirmPost": "Apstiprināt un iegrāmatot",
       "newOperation": "Jauna operācija",
       "preview": "Darījuma priekšskatījums",
+      "resolvePreviousClosing": "Atrisināt iepriekšējo slēgšanu",
       "printReceipt": "Drukāt kvīti",
       "reprintReceipt": "Atkārtoti drukāt kvīti",
       "retrySameTransaction": "Atkārtot to pašu darījumu",
@@ -408,6 +409,7 @@
       "configuration": "Valūtas vai nominālu konfigurācija nav derīga. Lūdziet pilnvarotam administratoram pārbaudīt katalogu un valūtas precizitāti.",
       "alreadyOpened": "Atvēršana šim saņēmējam, darba dienai un valūtai jau ir pabeigta. Papildu līdzekļiem izmantojiet atļautu skaidras naudas pārvedumu.",
       "drawerClosed": "Šī kase ir saskaņota. Skaidras naudas piešķiršana nav pieejama.",
+      "previousClosingRequired": "Pirms atkārtotas kases atvēršanas pabeidziet darba datuma {{date}} kases slēgšanu.",
       "insufficientSource": "Piešķīrums pārsniedz pieejamo avota skaidras naudas atlikumu. Priekšskatījums nav pieejams; pārbaudiet oficiālo atlikumu un summu.",
       "sourceCashier": "Kā avotu izvēlieties piemērotu galveno kasieri ar līdzekļiem.",
       "cashier": "Šai filiālei un darba dienai nav pieejams piemērots kasiera norīkojums.",
@@ -8921,7 +8923,13 @@
       "unresolved": "Slēgšanas rezultāts nav apstiprināts. Nemainiet šo pieprasījumu un pirms citas slēgšanas pārbaudiet tā statusu.",
       "statusUnavailable": "Kases statusu nevarēja pārbaudīt. Ielādējiet datus vēlreiz.",
       "refreshFailed": "Apstiprinātā kvīts ir saglabāta, bet statusa atjaunināšana neizdevās. Pārbaudiet statusu vēlreiz.",
-      "checkStatus": "Pārbaudīt slēgšanas statusu"
+      "checkStatus": "Pārbaudīt slēgšanas statusu",
+      "selfAuthorizationRejected": "Kases slēgšana jāapstiprina citam lietotājam.",
+      "supervisorHandoff": "Lūdziet pilnvarotam uzraugam atvērt šo kasi savā sesijā un apstiprināt skaitījumu.",
+      "copyRegisterLink": "Kopēt kases saiti",
+      "validationFailed": "Slēgšana tika noraidīta. Pirms atkārtota mēģinājuma pārbaudiet kasi un deklarēto skaidro naudu.",
+      "retrySameRequest": "Atkārtot to pašu pieprasījumu",
+      "recoveryUnavailable": "Slēgšanas atkopšanas krātuve nav pieejama. Pirms iesniegšanas pārlādējiet lapu."
     },
     "operation": {
       "confirmText": "Pārskaitīt šo pēdējo depozītu par {{cashier}} šādā datumā: {{date}} šādā valūtā: {{currency}}? Skaidra nauda: {{cash}}; čeki: {{checks}}."

@@ -376,6 +376,7 @@
       "confirmPost": "Thibitisha na Uweke Kumbukumbu",
       "newOperation": "Operesheni Mpya",
       "preview": "Hakiki Muamala",
+      "resolvePreviousClosing": "Tatua suala la kufunga droo ya awali",
       "printReceipt": "Chapisha Risiti",
       "reprintReceipt": "Chapisha Risiti Tena",
       "retrySameTransaction": "Jaribu Tena Muamala Huu",
@@ -408,6 +409,7 @@
       "configuration": "Usanidi wa sarafu au madhehebu si sahihi. Mwombe msimamizi mwenye ruhusa akague orodha na usahihi wa sarafu.",
       "alreadyOpened": "Ufunguzi umekamilika kwa lengwa, tarehe ya biashara na sarafu hii. Tumia uhamisho unaoruhusiwa kuongeza fedha.",
       "drawerClosed": "Droo hii imelinganishwa. Ugawaji wa pesa taslimu haupatikani.",
+      "previousClosingRequired": "Funga droo ya tarehe ya kazi {{date}} kabla ya kuifungua tena.",
       "insufficientSource": "Ugawaji unazidi salio la pesa taslimu linalopatikana kwenye chanzo. Hakiki haipatikani; kagua salio rasmi na kiasi.",
       "sourceCashier": "Chagua mtunza fedha mkuu anayestahili na mwenye fedha kama chanzo.",
       "cashier": "Hakuna mgawo wa mtunza fedha anayestahili kwa ofisi na tarehe hii ya biashara.",
@@ -8921,7 +8923,13 @@
       "unresolved": "Matokeo ya kufunga hayajathibitishwa. Usibadilishe ombi hili na ukague hali yake kabla ya kujaribu kufunga tena.",
       "statusUnavailable": "Hali ya sajili haikuweza kuthibitishwa. Pakia taarifa tena.",
       "refreshFailed": "Risiti iliyothibitishwa imehifadhiwa, lakini hali haikusasishwa. Kagua hali tena.",
-      "checkStatus": "Kagua hali ya kufunga"
+      "checkStatus": "Kagua hali ya kufunga",
+      "selfAuthorizationRejected": "Kufunga droo ya fedha lazima kuidhinishwe na mtumiaji mwingine.",
+      "supervisorHandoff": "Mwombe msimamizi aliyeidhinishwa afungue droo hii katika kipindi chake na athibitishe hesabu.",
+      "copyRegisterLink": "Nakili kiungo cha droo",
+      "validationFailed": "Ombi la kufunga limekataliwa. Kagua droo na fedha zilizotangazwa kabla ya kujaribu tena.",
+      "retrySameRequest": "Jaribu tena ombi lilelile",
+      "recoveryUnavailable": "Hifadhi ya kurejesha ombi la kufunga haipatikani. Pakia ukurasa upya kabla ya kutuma."
     },
     "operation": {
       "confirmText": "Ungependa kutuma amana hii ya mwisho ya {{cashier}} tarehe {{date}} kwa {{currency}}? Fedha: {{cash}}; hundi: {{checks}}."
