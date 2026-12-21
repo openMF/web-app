@@ -1629,6 +1629,8 @@
     "validation.emailInvalid": "Email not valid",
     "validation.requiredField": "{{label}} is a required field.",
     "validation.mustBeAtLeast": "{{field}} must be at least {{min}}",
+    "validation.mustBeAtMost": "{{field}} must be at most {{max}}",
+    "validation.mustBeBetween": "{{field}} must be between {{min}} and {{max}}",
     "validation.mustBePositive": "{{field}} must be a positive number.",
     "validation.invalidTime": "Enter a valid time.",
     "officeSchedules": {

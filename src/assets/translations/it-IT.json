@@ -1626,6 +1626,8 @@
     "validation.emailInvalid": "Email non valida",
     "validation.requiredField": "{{label}} è un campo obbligatorio.",
     "validation.mustBeAtLeast": "{{field}} deve essere almeno {{min}}",
+    "validation.mustBeAtMost": "{{field}} deve essere al massimo {{max}}",
+    "validation.mustBeBetween": "{{field}} deve essere compreso tra {{min}} e {{max}}",
     "validation.mustBePositive": "{{field}} deve essere un numero positivo.",
     "breach": {
       "alreadyDisabled": "La valutazione delle violazioni è già disabilitata per questo prestito.",

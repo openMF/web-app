@@ -179,6 +179,24 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
   }
 
   /**
+   * Message for one entry of the `errors` list of a Fineract error response. A domain rule
+   * violation carries the meaningful code on the entry, not on the envelope, so the code is
+   * looked up first, then the raw message the server sent.
+   * @param entry One entry of the response's `errors` list
+   */
+  private nestedErrorMessage(entry: any): string | null {
+    const code = entry.userMessageGlobalisationCode;
+    if (code && this.databaseErrorCodes.includes(code)) {
+      return this.translate.instant('errors.error.msg.data.integrity.issue');
+    }
+    return (
+      this.translateErrorCode(code, entry.args) ||
+      (typeof entry.defaultUserMessage === 'string' ? entry.defaultUserMessage.replace(/\\./g, ' ') : null) ||
+      (typeof entry.developerMessage === 'string' ? entry.developerMessage.replace(/\\./g, ' ') : null)
+    );
+  }
+
+  /**
    * The error texts show the backend's `args` as `{{params[0].value}}`. The translate parser
    * reads `params[0]` as a plain key, not as an array index, so each arg is set under that key.
    * @param args Values the backend sent with the error
@@ -478,25 +496,15 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
         : nestedMessage
       : topLevelMessage;
     let parameterName: string | null = null;
-    // Read the nested error from the parsed body rather than from the raw
+    // Read the nested errors from the parsed body rather than from the raw
     // response, so a body delivered as an ArrayBuffer goes through the same
     // lookup instead of falling back to the untranslated server message.
-    const nestedError = errorBody?.errors?.[0];
-    if (nestedError && typeof nestedError === 'object') {
-      const nestedCode = nestedError.userMessageGlobalisationCode;
-      if (nestedCode && this.databaseErrorCodes.indexOf(nestedCode) > -1) {
-        errorMessage = this.translate.instant('errors.error.msg.data.integrity.issue');
-      } else {
-        // A domain rule violation carries the meaningful code on the nested
-        // error, not on the envelope, so it is looked up here before falling
-        // back to the raw message the server sent.
-        errorMessage =
-          this.translateErrorCode(nestedCode, nestedError.args) ||
-          (typeof nestedError.defaultUserMessage === 'string'
-            ? nestedError.defaultUserMessage.replace(/\\./g, ' ')
-            : null) ||
-          (typeof nestedError.developerMessage === 'string' ? nestedError.developerMessage.replace(/\\./g, ' ') : null);
-      }
+    const nestedErrors: any[] = Array.isArray(errorBody?.errors)
+      ? errorBody.errors.filter((entry: unknown) => entry && typeof entry === 'object')
+      : [];
+    const nestedError = nestedErrors[0];
+    if (nestedError) {
+      errorMessage = this.nestedErrorMessage(nestedError);
       if ('parameterName' in nestedError) {
         parameterName = nestedError.parameterName;
       }
@@ -549,7 +557,22 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
       });
     } else if (status === 400) {
       const fallback = this.translate.instant('errors.interceptor.invalidParams');
-      const message = parameterName ? `[${parameterName}] ${errorMessage || fallback}` : `${errorMessage || fallback}`;
+      const firstLine = parameterName
+        ? `[${parameterName}] ${errorMessage || fallback}`
+        : `${errorMessage || fallback}`;
+      // Fineract validates the whole request before it answers, so a 400 lists every
+      // rejected parameter. All of them are shown, one per line, so the user can fix
+      // them in one go instead of finding them one submit at a time.
+      const lines = [firstLine];
+      for (const entry of nestedErrors.slice(1)) {
+        const entryMessage = this.nestedErrorMessage(entry) || fallback;
+        const line =
+          typeof entry.parameterName === 'string' ? `[${entry.parameterName}] ${entryMessage}` : entryMessage;
+        if (!lines.includes(line)) {
+          lines.push(line);
+        }
+      }
+      const message = lines.join('\n');
       this.alertService.alert({
         type: this.translate.instant('errors.error.bad.request.type'),
         message: message || this.translate.instant('errors.error.bad.request.message')

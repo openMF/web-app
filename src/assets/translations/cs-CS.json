@@ -1628,6 +1628,8 @@
     "validation.emailInvalid": "E-mail není platný",
     "validation.requiredField": "{{label}} je povinné pole.",
     "validation.mustBeAtLeast": "{{field}} musí být alespoň {{min}}",
+    "validation.mustBeAtMost": "{{field}} smí být nejvýše {{max}}",
+    "validation.mustBeBetween": "{{field}} musí být mezi {{min}} a {{max}}",
     "validation.mustBePositive": "{{field}} musí být kladné číslo.",
     "breach": {
       "alreadyDisabled": "Hodnocení porušení je pro tento úvěr již zakázáno.",

@@ -1626,6 +1626,8 @@
     "validation.emailInvalid": "E-pasts nav derīgs",
     "validation.requiredField": "{{label}} ir obligāts lauks.",
     "validation.mustBeAtLeast": "{{field}} jābūt vismaz {{min}}",
+    "validation.mustBeAtMost": "{{field}} jābūt ne vairāk kā {{max}}",
+    "validation.mustBeBetween": "{{field}} jābūt no {{min}} līdz {{max}}",
     "validation.mustBePositive": "{{field}} jābūt pozitīvam skaitlim.",
     "breach": {
       "alreadyDisabled": "Šim aizdevumam pārkāpumu novērtēšana jau ir atspējota.",
