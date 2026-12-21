@@ -205,6 +205,7 @@ export class GroupsComponent implements OnInit, OnDestroy {
 
   private getGroups() {
     this.groupsRequestSub?.unsubscribe();
+    this.notExistsGroupsToFilter = false;
     this.isLoading = true;
     this.cdr.markForCheck();
     const filterBy = [
