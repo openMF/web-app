@@ -2755,7 +2755,11 @@
       "All types": "Tous les types",
       "Core": "Standard",
       "Custom": "Personnalisé",
-      "Uncategorized": "Sans catégorie"
+      "Uncategorized": "Sans catégorie",
+      "Dates and holidays": "Dates et jours fériés",
+      "Events and integrations": "Événements et intégrations",
+      "Locked after setup": "Verrouillée après la mise en place",
+      "Security": "Sécurité"
     },
     "commons": {
       "50 characters long": "50 caractères",
@@ -5644,7 +5648,8 @@
       "Skip Fee Refund Transaction Posting": "Ignorer la comptabilisation du remboursement de frais",
       "Total Interest Refund": "Remboursement d’intérêts total",
       "Total Fee Refund": "Remboursement de frais total",
-      "Search reports": "Rechercher par nom, description ou paramètre"
+      "Search reports": "Rechercher par nom, description ou paramètre",
+      "Search configurations": "Rechercher par nom, description ou valeur"
     },
     "links": {
       "Community": "Communauté",
@@ -7239,7 +7244,16 @@
       "No reports match the filters": "Aucun rapport ne correspond aux filtres.",
       "Report has no parameters": "Ce rapport n'a aucun paramètre.",
       "Reports could not be loaded": "Les rapports n'ont pas pu être chargés.",
-      "Reports summary": "{{total}} rapports : {{core}} standard et {{custom}} personnalisés"
+      "Reports summary": "{{total}} rapports : {{core}} standard et {{custom}} personnalisés",
+      "Configuration disabled": "{{name}} désactivée",
+      "Configuration enabled": "{{name}} activée",
+      "Configuration locked description": "Cette configuration ne peut plus être modifiée dès qu'un compte de prêt, d'épargne ou de parts existe.",
+      "Configurations could not be loaded": "Les configurations n'ont pas pu être chargées.",
+      "Configurations enabled summary": "{{enabled}} configurations activées sur {{total}}",
+      "Global configurations description": "Paramètres globaux qui contrôlent le comportement de la plateforme.",
+      "No configurations found": "Aucune configuration trouvée.",
+      "No configurations match the filters": "Aucune configuration ne correspond aux filtres.",
+      "Not set": "Non défini"
     },
     "permissions": {
       "actions": {

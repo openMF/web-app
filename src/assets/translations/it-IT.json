@@ -2755,7 +2755,11 @@
       "All types": "Tutti i tipi",
       "Core": "Di base",
       "Custom": "Personalizzato",
-      "Uncategorized": "Senza categoria"
+      "Uncategorized": "Senza categoria",
+      "Dates and holidays": "Date e festività",
+      "Events and integrations": "Eventi e integrazioni",
+      "Locked after setup": "Bloccata dopo la configurazione iniziale",
+      "Security": "Sicurezza"
     },
     "commons": {
       "50 characters long": "50 caratteri di lunghezza",
@@ -5644,7 +5648,8 @@
       "Skip Fee Refund Transaction Posting": "Salta la registrazione del rimborso commissione",
       "Total Interest Refund": "Rimborso interessi totale",
       "Total Fee Refund": "Rimborso commissione totale",
-      "Search reports": "Cerca per nome, descrizione o parametro"
+      "Search reports": "Cerca per nome, descrizione o parametro",
+      "Search configurations": "Cerca per nome, descrizione o valore"
     },
     "links": {
       "Community": "Comunità",
@@ -7239,7 +7244,16 @@
       "No reports match the filters": "Nessun report corrisponde ai filtri.",
       "Report has no parameters": "Questo report non ha parametri.",
       "Reports could not be loaded": "Impossibile caricare i report.",
-      "Reports summary": "{{total}} report: {{core}} di base e {{custom}} personalizzati"
+      "Reports summary": "{{total}} report: {{core}} di base e {{custom}} personalizzati",
+      "Configuration disabled": "{{name}} disattivata",
+      "Configuration enabled": "{{name}} attivata",
+      "Configuration locked description": "Questa configurazione non può essere modificata una volta che esiste un conto di prestito, risparmio o azioni.",
+      "Configurations could not be loaded": "Impossibile caricare le configurazioni.",
+      "Configurations enabled summary": "{{enabled}} configurazioni su {{total}} sono attive",
+      "Global configurations description": "Impostazioni di sistema che controllano il comportamento della piattaforma.",
+      "No configurations found": "Nessuna configurazione trovata.",
+      "No configurations match the filters": "Nessuna configurazione corrisponde ai filtri.",
+      "Not set": "Non impostato"
     },
     "permissions": {
       "actions": {

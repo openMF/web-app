@@ -2755,7 +2755,11 @@
       "All types": "Aina zote",
       "Core": "Msingi",
       "Custom": "Maalum",
-      "Uncategorized": "Bila kategoria"
+      "Uncategorized": "Bila kategoria",
+      "Dates and holidays": "Tarehe na sikukuu",
+      "Events and integrations": "Matukio na miunganisho",
+      "Locked after setup": "Imefungwa baada ya kusanidi",
+      "Security": "Usalama"
     },
     "commons": {
       "50 characters long": "Urefu wa herufi 50",
@@ -5644,7 +5648,8 @@
       "Skip Fee Refund Transaction Posting": "Ruka uchapishaji wa muamala wa kurejesha ada",
       "Total Interest Refund": "Jumla ya Marejesho ya Riba",
       "Total Fee Refund": "Jumla ya Marejesho ya Ada",
-      "Search reports": "Tafuta kwa jina, maelezo au kigezo"
+      "Search reports": "Tafuta kwa jina, maelezo au kigezo",
+      "Search configurations": "Tafuta kwa jina, maelezo au thamani"
     },
     "links": {
       "Community": "Jumuiya",
@@ -7239,7 +7244,16 @@
       "No reports match the filters": "Hakuna ripoti zinazolingana na vichujio.",
       "Report has no parameters": "Ripoti hii haina vigezo.",
       "Reports could not be loaded": "Ripoti hazikuweza kupakiwa.",
-      "Reports summary": "Ripoti {{total}}: {{core}} za msingi na {{custom}} maalum"
+      "Reports summary": "Ripoti {{total}}: {{core}} za msingi na {{custom}} maalum",
+      "Configuration disabled": "{{name}} imezimwa",
+      "Configuration enabled": "{{name}} imewashwa",
+      "Configuration locked description": "Usanidi huu hauwezi kubadilishwa mara tu akaunti yoyote ya mkopo, akiba au hisa inapokuwepo.",
+      "Configurations could not be loaded": "Imeshindwa kupakia usanidi.",
+      "Configurations enabled summary": "Usanidi {{enabled}} kati ya {{total}} umewashwa",
+      "Global configurations description": "Mipangilio ya mfumo mzima inayodhibiti jinsi jukwaa linavyofanya kazi.",
+      "No configurations found": "Hakuna usanidi uliopatikana.",
+      "No configurations match the filters": "Hakuna usanidi unaolingana na vichujio.",
+      "Not set": "Haijawekwa"
     },
     "permissions": {
       "actions": {

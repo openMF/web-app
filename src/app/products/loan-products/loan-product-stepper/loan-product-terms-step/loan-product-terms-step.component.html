@@ -323,6 +323,12 @@
             </mat-option>
           }
         </mat-select>
+        @if (loanProductTermsForm.get('repaymentStartDateType')?.hasError('required')) {
+          <mat-error>
+            {{ 'labels.inputs.Installment day calculation from' | translate }}
+            {{ 'labels.commons.is required' | translate }}
+          </mat-error>
+        }
       </mat-form-field>
 
       <h4 class="mat-h4 flex-98">

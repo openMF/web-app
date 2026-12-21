@@ -281,6 +281,12 @@
             </mat-option>
           }
         </mat-select>
+        @if (loanProductSettingsForm.get('loanScheduleType')?.hasError('required')) {
+          <mat-error>
+            {{ 'labels.inputs.Loan Schedule Type' | translate }} {{ 'labels.commons.is' | translate }}
+            <strong>{{ 'labels.commons.required' | translate }}</strong>
+          </mat-error>
+        }
       </mat-form-field>
 
       <mat-form-field class="flex-30">
@@ -316,6 +322,12 @@
               </mat-option>
             }
           </mat-select>
+          @if (loanProductSettingsForm.get('loanScheduleProcessingType')?.hasError('required')) {
+            <mat-error>
+              {{ 'labels.inputs.Loan Schedule Processing Type' | translate }} {{ 'labels.commons.is' | translate }}
+              <strong>{{ 'labels.commons.required' | translate }}</strong>
+            </mat-error>
+          }
         </mat-form-field>
       }
 
@@ -441,6 +453,12 @@
                   </mat-option>
                 }
               </mat-select>
+              @if (loanProductSettingsForm.get('chargeOffBehaviour')?.hasError('required')) {
+                <mat-error>
+                  {{ 'labels.inputs.Loan Charge-off behaviour' | translate }} {{ 'labels.commons.is' | translate }}
+                  <strong>{{ 'labels.commons.required' | translate }}</strong>
+                </mat-error>
+              }
             </mat-form-field>
           </div>
         }
@@ -758,6 +776,12 @@
                     </mat-option>
                   }
                 </mat-select>
+                @if (loanProductSettingsForm.get('recalculationCompoundingFrequencyType')?.hasError('required')) {
+                  <mat-error>
+                    {{ 'labels.inputs.Frequency for compounding' | translate }}
+                    {{ 'labels.commons.is' | translate }} <strong>{{ 'labels.commons.required' | translate }}</strong>
+                  </mat-error>
+                }
               </mat-form-field>
               @if (loanProductSettingsForm.value.recalculationCompoundingFrequencyType === 4) {
                 <div class="flex-31 layout-row layout-lt-md-column">

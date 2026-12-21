@@ -2757,7 +2757,11 @@
       "All types": "All types",
       "Core": "Core",
       "Custom": "Custom",
-      "Uncategorized": "Uncategorized"
+      "Uncategorized": "Uncategorized",
+      "Dates and holidays": "Dates and holidays",
+      "Events and integrations": "Events and integrations",
+      "Locked after setup": "Locked after setup",
+      "Security": "Security"
     },
     "commons": {
       "50 characters long": "50 characters long",
@@ -5645,7 +5649,8 @@
       "Skip Fee Refund Transaction Posting": "Skip Fee Refund Transaction Posting",
       "Total Interest Refund": "Total Interest Refund",
       "Total Fee Refund": "Total Fee Refund",
-      "Search reports": "Search by name, description or parameter"
+      "Search reports": "Search by name, description or parameter",
+      "Search configurations": "Search by name, description or value"
     },
     "links": {
       "Community": "Community",
@@ -7240,7 +7245,16 @@
       "No reports match the filters": "No reports match the filters.",
       "Report has no parameters": "This report has no parameters.",
       "Reports could not be loaded": "Reports could not be loaded.",
-      "Reports summary": "{{total}} reports: {{core}} core and {{custom}} custom"
+      "Reports summary": "{{total}} reports: {{core}} core and {{custom}} custom",
+      "Configuration disabled": "{{name}} disabled",
+      "Configuration enabled": "{{name}} enabled",
+      "Configuration locked description": "This configuration can't be changed once any loan, savings or share account exists.",
+      "Configurations could not be loaded": "Configurations could not be loaded.",
+      "Configurations enabled summary": "{{enabled}} of {{total}} configurations are enabled",
+      "Global configurations description": "System-wide settings that control how the platform behaves.",
+      "No configurations found": "No configurations found.",
+      "No configurations match the filters": "No configurations match the filters.",
+      "Not set": "Not set"
     },
     "permissions": {
       "actions": {

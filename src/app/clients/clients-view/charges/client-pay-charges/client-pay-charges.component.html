@@ -12,11 +12,16 @@
       <div class="layout-column">
         <mat-form-field>
           <mat-label> {{ 'labels.inputs.Amount' | translate }} </mat-label>
-          <input matInput required autofocus formControlName="amount" />
+          <input matInput type="number" step="any" required autofocus formControlName="amount" />
           @if (transactionForm.controls.amount.hasError('required')) {
             <mat-error>
               {{ 'labels.inputs.Amount' | translate }} {{ 'labels.commons.is' | translate }}
               <strong>{{ 'labels.commons.required' | translate }}</strong>
+            </mat-error>
+          }
+          @if (transactionForm.controls.amount.hasError('positiveAmount')) {
+            <mat-error>
+              {{ 'errors.validation.msg.charge.amount.not.greater.than.zero' | translate }}
             </mat-error>
           }
         </mat-form-field>
@@ -46,7 +51,7 @@
         <button type="button" mat-raised-button [routerLink]="['../../..', 'general']">
           {{ 'labels.buttons.Cancel' | translate }}
         </button>
-        <button mat-raised-button color="primary" [disabled]="!transactionForm.valid">
+        <button mat-raised-button color="primary" [disabled]="!transactionForm.valid || isSubmitting">
           {{ 'labels.buttons.Submit' | translate }}
         </button>
       </div>
