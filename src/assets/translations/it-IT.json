@@ -2454,7 +2454,10 @@
       "Create Fee Refund": "Crea rimborso commissione",
       "Stay on this page": "Rimani su questa pagina",
       "Leave and discard changes": "Esci e scarta le modifiche",
-      "Clear filters": "Cancella filtri"
+      "Clear filters": "Cancella filtri",
+      "Clear selection": "Cancella selezione",
+      "View Error Log": "Visualizza registro degli errori",
+      "Open": "Apri"
     },
     "catalogs": {
       "% Amount": "Quantità",
@@ -2759,7 +2762,11 @@
       "Dates and holidays": "Date e festività",
       "Events and integrations": "Eventi e integrazioni",
       "Locked after setup": "Bloccata dopo la configurazione iniziale",
-      "Security": "Sicurezza"
+      "Security": "Sicurezza",
+      "Suspended": "Sospeso",
+      "Failed": "Fallito",
+      "Never run": "Mai eseguito",
+      "Succeeded": "Riuscito"
     },
     "commons": {
       "50 characters long": "50 caratteri di lunghezza",
@@ -3505,7 +3512,8 @@
       "Connection": "Connessione",
       "Versions": "Versioni",
       "Session": "Sessione",
-      "Unsaved Changes": "Modifiche non salvate"
+      "Unsaved Changes": "Modifiche non salvate",
+      "Why the last run failed": "Perché l’ultima esecuzione non è riuscita"
     },
     "inputs": {
       "Search by name or GL code": "Cerca per nome o codice contabile",
@@ -5649,7 +5657,9 @@
       "Total Interest Refund": "Rimborso interessi totale",
       "Total Fee Refund": "Rimborso commissione totale",
       "Search reports": "Cerca per nome, descrizione o parametro",
-      "Search configurations": "Cerca per nome, descrizione o valore"
+      "Search configurations": "Cerca per nome, descrizione o valore",
+      "Search jobs by name or short name": "Cerca lavori per nome o nome breve",
+      "Select all": "Seleziona tutto"
     },
     "links": {
       "Community": "Comunità",
@@ -7253,7 +7263,17 @@
       "Global configurations description": "Impostazioni di sistema che controllano il comportamento della piattaforma.",
       "No configurations found": "Nessuna configurazione trovata.",
       "No configurations match the filters": "Nessuna configurazione corrisponde ai filtri.",
-      "Not set": "Non impostato"
+      "Not set": "Non impostato",
+      "Scheduler active description": "I lavori attivi vengono eseguiti automaticamente secondo la loro pianificazione.",
+      "Scheduler suspended description": "I lavori non vengono eseguiti secondo la pianificazione finché lo scheduler non viene attivato. È comunque possibile eseguirli manualmente.",
+      "Jobs selected": "{{count}} selezionati",
+      "Scheduler jobs could not be loaded": "Impossibile caricare i lavori dello scheduler.",
+      "Scheduler status could not be loaded": "Impossibile caricare lo stato dello scheduler.",
+      "Not scheduled": "Non pianificato",
+      "No jobs match the filters": "Nessun lavoro corrisponde ai filtri.",
+      "No scheduler jobs found": "Nessun lavoro dello scheduler trovato.",
+      "This job has not run yet": "Questo lavoro non è ancora stato eseguito.",
+      "No error message was recorded": "Non è stato registrato alcun messaggio di errore."
     },
     "permissions": {
       "actions": {

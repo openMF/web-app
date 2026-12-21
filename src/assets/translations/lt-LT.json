@@ -2454,7 +2454,10 @@
       "Create Fee Refund": "Sukurti mokesčio grąžinimą",
       "Stay on this page": "Likti šiame puslapyje",
       "Leave and discard changes": "Išeiti ir atmesti pakeitimus",
-      "Clear filters": "Išvalyti filtrus"
+      "Clear filters": "Išvalyti filtrus",
+      "Clear selection": "Išvalyti pasirinkimą",
+      "View Error Log": "Peržiūrėti klaidų žurnalą",
+      "Open": "Atidaryti"
     },
     "catalogs": {
       "% Amount": "Suma",
@@ -2759,7 +2762,11 @@
       "Dates and holidays": "Datos ir šventės",
       "Events and integrations": "Įvykiai ir integracijos",
       "Locked after setup": "Užrakinta po sąrankos",
-      "Security": "Sauga"
+      "Security": "Sauga",
+      "Suspended": "Sustabdyta",
+      "Failed": "Nepavyko",
+      "Never run": "Niekada nevykdyta",
+      "Succeeded": "Pavyko"
     },
     "commons": {
       "50 characters long": "50 simbolių ilgio",
@@ -3505,7 +3512,8 @@
       "Connection": "Ryšys",
       "Versions": "Versijos",
       "Session": "Sesija",
-      "Unsaved Changes": "Neišsaugoti pakeitimai"
+      "Unsaved Changes": "Neišsaugoti pakeitimai",
+      "Why the last run failed": "Kodėl paskutinis vykdymas nepavyko"
     },
     "inputs": {
       "Search by name or GL code": "Ieškoti pagal pavadinimą arba DK kodą",
@@ -5649,7 +5657,9 @@
       "Total Interest Refund": "Bendras palūkanų grąžinimas",
       "Total Fee Refund": "Bendras mokesčio grąžinimas",
       "Search reports": "Ieškoti pagal pavadinimą, aprašymą ar parametrą",
-      "Search configurations": "Ieškoti pagal pavadinimą, aprašymą ar reikšmę"
+      "Search configurations": "Ieškoti pagal pavadinimą, aprašymą ar reikšmę",
+      "Search jobs by name or short name": "Ieškoti darbų pagal pavadinimą arba trumpąjį pavadinimą",
+      "Select all": "Pasirinkti viską"
     },
     "links": {
       "Community": "bendruomenė",
@@ -7253,7 +7263,17 @@
       "Global configurations description": "Visos sistemos nustatymai, valdantys platformos veikimą.",
       "No configurations found": "Konfigūracijų nerasta.",
       "No configurations match the filters": "Nė viena konfigūracija neatitinka filtrų.",
-      "Not set": "Nenustatyta"
+      "Not set": "Nenustatyta",
+      "Scheduler active description": "Aktyvūs darbai vykdomi automatiškai pagal jų tvarkaraštį.",
+      "Scheduler suspended description": "Kol planuoklis neįjungtas, darbai pagal tvarkaraštį nevykdomi. Juos vis tiek galite paleisti rankiniu būdu.",
+      "Jobs selected": "Pasirinkta: {{count}}",
+      "Scheduler jobs could not be loaded": "Nepavyko įkelti planuoklio darbų.",
+      "Scheduler status could not be loaded": "Nepavyko įkelti planuoklio būsenos.",
+      "Not scheduled": "Nesuplanuota",
+      "No jobs match the filters": "Filtrus atitinkančių darbų nėra.",
+      "No scheduler jobs found": "Planuoklio darbų nerasta.",
+      "This job has not run yet": "Šis darbas dar nebuvo vykdytas.",
+      "No error message was recorded": "Klaidos pranešimas neužregistruotas."
     },
     "permissions": {
       "actions": {

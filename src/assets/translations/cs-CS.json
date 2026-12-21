@@ -2455,7 +2455,10 @@
       "Create Fee Refund": "Vytvořit vrácení poplatku",
       "Stay on this page": "Zůstat na stránce",
       "Leave and discard changes": "Odejít a zahodit změny",
-      "Clear filters": "Vymazat filtry"
+      "Clear filters": "Vymazat filtry",
+      "Clear selection": "Zrušit výběr",
+      "View Error Log": "Zobrazit protokol chyb",
+      "Open": "Otevřít"
     },
     "catalogs": {
       "% Amount": "% částky",
@@ -2760,7 +2763,11 @@
       "Dates and holidays": "Data a svátky",
       "Events and integrations": "Události a integrace",
       "Locked after setup": "Uzamčeno po nastavení",
-      "Security": "Zabezpečení"
+      "Security": "Zabezpečení",
+      "Suspended": "Pozastaveno",
+      "Failed": "Neúspěšné",
+      "Never run": "Nikdy nespuštěno",
+      "Succeeded": "Úspěšné"
     },
     "commons": {
       "50 characters long": "50 znaků dlouhé",
@@ -3506,7 +3513,8 @@
       "Connection": "Připojení",
       "Versions": "Verze",
       "Session": "Relace",
-      "Unsaved Changes": "Neuložené změny"
+      "Unsaved Changes": "Neuložené změny",
+      "Why the last run failed": "Proč poslední běh selhal"
     },
     "inputs": {
       "Search by name or GL code": "Hledat podle názvu nebo kódu hlavní knihy",
@@ -5650,7 +5658,9 @@
       "Total Interest Refund": "Celkové vrácení úroků",
       "Total Fee Refund": "Celkové vrácení poplatku",
       "Search reports": "Hledat podle názvu, popisu nebo parametru",
-      "Search configurations": "Hledat podle názvu, popisu nebo hodnoty"
+      "Search configurations": "Hledat podle názvu, popisu nebo hodnoty",
+      "Search jobs by name or short name": "Hledat úlohy podle názvu nebo zkratky",
+      "Select all": "Vybrat vše"
     },
     "links": {
       "Community": "Společenství",
@@ -7254,7 +7264,17 @@
       "Global configurations description": "Celosystémová nastavení, která řídí chování platformy.",
       "No configurations found": "Nebyly nalezeny žádné konfigurace.",
       "No configurations match the filters": "Filtrům neodpovídají žádné konfigurace.",
-      "Not set": "Nenastaveno"
+      "Not set": "Nenastaveno",
+      "Scheduler active description": "Aktivní úlohy se spouštějí automaticky podle svého plánu.",
+      "Scheduler suspended description": "Úlohy se podle plánu nespouštějí, dokud plánovač neaktivujete. Ručně je spustit můžete i nadále.",
+      "Jobs selected": "Vybráno: {{count}}",
+      "Scheduler jobs could not be loaded": "Úlohy plánovače se nepodařilo načíst.",
+      "Scheduler status could not be loaded": "Stav plánovače se nepodařilo načíst.",
+      "Not scheduled": "Nenaplánováno",
+      "No jobs match the filters": "Filtrům neodpovídají žádné úlohy.",
+      "No scheduler jobs found": "Nebyly nalezeny žádné úlohy plánovače.",
+      "This job has not run yet": "Tato úloha se ještě nespustila.",
+      "No error message was recorded": "Nebyla zaznamenána žádná chybová zpráva."
     },
     "permissions": {
       "actions": {

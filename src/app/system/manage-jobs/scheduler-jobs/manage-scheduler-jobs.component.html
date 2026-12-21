@@ -6,179 +6,405 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container m-b-20 space-top layout-row gap-20px">
-  <div #schedulerStatus>
-    <h2 class="no-m">
-      {{ 'labels.heading.Scheduler Status' | translate }}:<span class="m-l-20 m-r-20">{{
-        schedulerActive ? ('labels.inputs.Active' | translate) : ('labels.catalogs.Inactive' | translate)
-      }}</span>
-    </h2>
-  </div>
-  @if (schedulerActive) {
-    <button mat-raised-button class="suspend" (click)="suspendScheduler()">
-      <fa-icon icon="times-circle" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Suspend' | translate }}
-    </button>
-  }
-  @if (!schedulerActive) {
-    <button mat-raised-button class="activate" (click)="activateScheduler()">
-      <fa-icon icon="times-circle" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Activate' | translate }}
-    </button>
-  }
-</div>
+<div class="jobs">
+  <!-- Scheduler status -->
+  <section
+    #schedulerStatus
+    class="jobs-scheduler"
+    [class.jobs-scheduler-active]="schedulerActive() === true"
+    [class.jobs-scheduler-suspended]="schedulerActive() === false"
+    [attr.aria-label]="'labels.heading.Scheduler Status' | translate"
+  >
+    <span class="jobs-scheduler-icon" aria-hidden="true">
+      <fa-icon [icon]="schedulerActive() === false ? 'pause' : 'play'"></fa-icon>
+    </span>
+    <div class="jobs-scheduler-text">
+      <h2 class="jobs-scheduler-title">
+        {{ 'labels.heading.Scheduler Status' | translate }}
+        @if (schedulerActive() !== null) {
+          <span class="jobs-badge" [class]="schedulerActive() ? 'jobs-badge-success' : 'jobs-badge-warning'">
+            {{ (schedulerActive() ? 'labels.catalogs.Active' : 'labels.catalogs.Suspended') | translate }}
+          </span>
+        }
+      </h2>
+      @if (schedulerActive() !== null) {
+        <p class="jobs-scheduler-description">
+          {{
+            (schedulerActive()
+              ? 'labels.text.Scheduler active description'
+              : 'labels.text.Scheduler suspended description'
+            ) | translate
+          }}
+        </p>
+      }
+      @if (schedulerStatusFailed()) {
+        <p class="jobs-scheduler-description" role="alert">
+          {{ 'labels.text.Scheduler status could not be loaded' | translate }}
+        </p>
+      }
+    </div>
+    @if (schedulerStatusFailed()) {
+      <button mat-stroked-button type="button" (click)="getScheduler()">
+        <fa-icon icon="sync" class="jobs-icon-start"></fa-icon>
+        {{ 'labels.buttons.Retry' | translate }}
+      </button>
+    }
+    @if (schedulerActive() === true) {
+      <button mat-stroked-button type="button" [disabled]="schedulerUpdating()" (click)="suspendScheduler()">
+        <fa-icon icon="pause" class="jobs-icon-start"></fa-icon>
+        {{ 'labels.buttons.Suspend' | translate }}
+      </button>
+    }
+    @if (schedulerActive() === false) {
+      <button
+        mat-raised-button
+        color="primary"
+        type="button"
+        [disabled]="schedulerUpdating()"
+        (click)="activateScheduler()"
+      >
+        <fa-icon icon="play" class="jobs-icon-start"></fa-icon>
+        {{ 'labels.buttons.Activate' | translate }}
+      </button>
+    }
+  </section>
 
-<div class="container">
-  <div #filter class="layout-row gap-20px">
-    <mat-form-field class="flex-fill">
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)" />
-    </mat-form-field>
-  </div>
+  <!-- Jobs by state, also the quick filter -->
+  <mat-chip-listbox
+    class="jobs-statuses"
+    [formControl]="statusControl"
+    [attr.aria-label]="'labels.inputs.Status' | translate"
+    hideSingleSelectionIndicator
+    required
+  >
+    @for (status of statusFilters; track status) {
+      <mat-chip-option [value]="status">
+        @if (status !== 'ALL') {
+          <span class="jobs-dot" [class]="'jobs-dot jobs-dot-' + status.toLowerCase()"></span>
+        }
+        {{ statusFilterLabels[status] | translate }}
+        <span class="jobs-chip-count">{{ statusCounts()[status] }}</span>
+      </mat-chip-option>
+    }
+  </mat-chip-listbox>
 
-  <div class="space-top layout-row gap-10px">
-    <button mat-raised-button color="primary" (click)="openRunSelectedJobsDialog()" [disabled]="!isAnyJobSelected()">
-      <fa-icon icon="play" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Run Selected Jobs' | translate }}
-    </button>
-    <button mat-raised-button color="primary" (click)="openCustomParametersDialog()" [disabled]="!isAnyJobSelected()">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Add Custom Parameters' | translate }}
-    </button>
-    <button mat-raised-button color="primary" (click)="refresh()">
-      <fa-icon icon="sync" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Refresh' | translate }}
-    </button>
-  </div>
+  <div class="jobs-body">
+    <div #jobsTable class="jobs-card mat-elevation-z2">
+      <!-- Search and actions -->
+      <div class="jobs-toolbar">
+        <div #filter class="jobs-search">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <fa-icon matPrefix icon="search" class="jobs-search-icon"></fa-icon>
+            <input
+              matInput
+              type="search"
+              [formControl]="searchControl"
+              [placeholder]="'labels.inputs.Search jobs by name or short name' | translate"
+              [attr.aria-label]="'labels.inputs.Search jobs by name or short name' | translate"
+            />
+          </mat-form-field>
+        </div>
 
-  <div #jobsTable class="mat-elevation-z8 space-top">
-    <table mat-table [dataSource]="dataSource" matSort>
-      <ng-container matColumnDef="select">
-        <th mat-header-cell *matHeaderCellDef>
-          <mat-checkbox
-            class="m-r-10"
-            (change)="$event ? masterToggle() : null"
-            [checked]="selection.hasValue() && isAllSelected()"
-            [indeterminate]="selection.hasValue() && !isAllSelected()"
-          >
-          </mat-checkbox>
-        </th>
-        <td mat-cell *matCellDef="let row">
-          @if (!row.currentlyRunning) {
-            <mat-checkbox
-              class="m-r-10"
-              (click)="$event.stopPropagation()"
-              (change)="$event ? selection.toggle(row) : null"
-              [checked]="selection.isSelected(row)"
-            >
-            </mat-checkbox>
-          }
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="displayName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Name' | translate }}</th>
-        <td mat-cell *matCellDef="let job" [routerLink]="[job.jobId]">{{ job.displayName }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="active">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Active' | translate }}</th>
-        <td mat-cell *matCellDef="let job" class="center">
-          <div [className]="job.active === true ? 'currently-running' : 'not-currently-running'">
-            <fa-icon
-              matTooltip="{{ job.active === true | yesNo }}"
-              matTooltipPosition="right"
-              icon="circle"
-              size="lg"
-            ></fa-icon>
-          </div>
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="previousRunTime">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Previous Run' | translate }}</th>
-        <td mat-cell *matCellDef="let job">
-          @if (job.lastRunHistory) {
-            <div>
-              @if (job.lastRunHistory.status === 'success') {
-                <fa-icon
-                  class="success"
-                  [matTooltip]="'tooltips.Successful' | translate"
-                  matTooltipPosition="right"
-                  icon="check-circle"
-                  size="lg"
-                ></fa-icon>
-              }
-              @if (!(job.lastRunHistory.status === 'success')) {
-                <fa-icon
-                  class="fail"
-                  [matTooltip]="'tooltips.Failed' | translate"
-                  matTooltipPosition="right"
-                  icon="times-circle"
-                  size="lg"
-                ></fa-icon>
-              }
-              @if (job.lastRunHistory) {
-                <span class="m-l-5"> {{ job.lastRunHistory.jobRunStartTime | datetimeFormat }}</span>
-              }
-            </div>
-          }
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="nextRunTime">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Next Run' | translate }}</th>
-        <td mat-cell *matCellDef="let job">{{ job.nextRunTime | datetimeFormat }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="currentlyRunning">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Currently Running' | translate }}</th>
-        <td mat-cell *matCellDef="let job" class="center">
-          <div [className]="job.currentlyRunning === true ? 'currently-running' : 'not-currently-running'">
-            <fa-icon
-              matTooltip="{{ job.currentlyRunning === true | yesNo }}"
-              matTooltipPosition="right"
-              icon="circle"
-              size="lg"
-            ></fa-icon>
-          </div>
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="errorLog">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Error Log' | translate }}</th>
-        <td mat-cell *matCellDef="let job" class="center">
-          @if (jobWithError(job)) {
-            <button
-              mat-icon-button
-              class="errorlog"
-              (click)="showErrorLog(job)"
-              matTooltip="{{ 'labels.inputs.Error Log' | translate }}"
-              matTooltipPosition="right"
-            >
-              <fa-icon icon="exclamation-circle" size="lg"></fa-icon>
+        @if (selectedCount() > 0) {
+          <span class="jobs-selection" role="status">
+            {{ 'labels.text.Jobs selected' | translate: { count: selectedCount() } }}
+            <button mat-button type="button" (click)="clearSelection()">
+              {{ 'labels.buttons.Clear selection' | translate }}
             </button>
+          </span>
+        }
+
+        <div class="jobs-actions">
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            (click)="openRunSelectedJobsDialog()"
+            [disabled]="!isAnyJobSelected()"
+          >
+            <fa-icon icon="play" class="jobs-icon-start"></fa-icon>
+            {{ 'labels.buttons.Run Selected Jobs' | translate }}
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            (click)="openCustomParametersDialog()"
+            [disabled]="!isAnyJobSelected()"
+          >
+            <fa-icon icon="plus" class="jobs-icon-start"></fa-icon>
+            {{ 'labels.buttons.Add Custom Parameters' | translate }}
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="refresh()"
+            [disabled]="loading()"
+            [matTooltip]="'labels.buttons.Refresh' | translate"
+            [attr.aria-label]="'labels.buttons.Refresh' | translate"
+          >
+            <fa-icon icon="sync" [class.fa-spin]="loading()"></fa-icon>
+          </button>
+        </div>
+      </div>
+
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" class="jobs-progress"></mat-progress-bar>
+      }
+
+      @if (loadFailed()) {
+        <div class="jobs-message jobs-message-error" role="alert">
+          <fa-icon icon="exclamation-triangle" size="2x"></fa-icon>
+          <p>{{ 'labels.text.Scheduler jobs could not be loaded' | translate }}</p>
+          <button mat-stroked-button type="button" [disabled]="loading()" (click)="refresh()">
+            <fa-icon icon="sync" class="jobs-icon-start"></fa-icon>
+            {{ 'labels.buttons.Retry' | translate }}
+          </button>
+        </div>
+      }
+
+      <div class="jobs-table-wrapper" [class.jobs-hidden]="loadFailed()">
+        <table mat-table class="jobs-table" [dataSource]="dataSource" matSort>
+          <ng-container matColumnDef="select">
+            <th mat-header-cell *matHeaderCellDef class="jobs-select-cell">
+              <mat-checkbox
+                (change)="masterToggle()"
+                [checked]="allVisibleSelected()"
+                [indeterminate]="someVisibleSelected()"
+                [attr.aria-label]="'labels.inputs.Select all' | translate"
+              >
+              </mat-checkbox>
+            </th>
+            <td mat-cell *matCellDef="let job" class="jobs-select-cell">
+              @if (!job.currentlyRunning) {
+                <mat-checkbox
+                  (click)="$event.stopPropagation()"
+                  (keydown.enter)="$event.stopPropagation()"
+                  (change)="selection.toggle(job)"
+                  [checked]="selection.isSelected(job)"
+                  [attr.aria-label]="job.displayName"
+                >
+                </mat-checkbox>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="displayName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Job Name' | translate }}</th>
+            <td mat-cell *matCellDef="let job">
+              <span class="jobs-name">{{ job.displayName }}</span>
+              @if (job.shortName) {
+                <span class="jobs-short-name">{{ job.shortName }}</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Status' | translate }}</th>
+            <td mat-cell *matCellDef="let job">
+              <div class="jobs-badges">
+                <span class="jobs-badge" [class]="job.active ? 'jobs-badge-success' : 'jobs-badge-neutral'">
+                  {{ (job.active ? 'labels.catalogs.Active' : 'labels.catalogs.Inactive') | translate }}
+                </span>
+                @if (job.currentlyRunning) {
+                  <span class="jobs-badge jobs-badge-info">
+                    <fa-icon icon="sync" class="jobs-icon-start-sm fa-spin"></fa-icon>
+                    {{ 'labels.catalogs.Running' | translate }}
+                  </span>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="lastRun">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Previous Run' | translate }}</th>
+            <td mat-cell *matCellDef="let job">
+              @let state = runState(job);
+              <div class="jobs-run">
+                <span class="jobs-run-state" [class]="'jobs-run-state jobs-run-' + state">
+                  <fa-icon
+                    [icon]="state === 'success' ? 'check-circle' : state === 'failed' ? 'times-circle' : 'minus-circle'"
+                  ></fa-icon>
+                  {{ runStateLabels[state] | translate }}
+                </span>
+                @if (job.lastRunHistory) {
+                  <span class="jobs-secondary">{{ job.lastRunHistory.jobRunStartTime | datetimeFormat }}</span>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="nextRunTime">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Next Run' | translate }}</th>
+            <td mat-cell *matCellDef="let job">
+              @if (job.nextRunTime) {
+                {{ job.nextRunTime | datetimeFormat }}
+              } @else {
+                <span class="jobs-secondary">{{ 'labels.text.Not scheduled' | translate }}</span>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let job; columns: displayedColumns"
+            class="jobs-row"
+            [class.jobs-row-failed]="runState(job) === 'failed'"
+            [class.jobs-row-selected]="job.jobId === selectedJobId()"
+            tabindex="0"
+            [attr.aria-selected]="job.jobId === selectedJobId()"
+            (click)="toggleDetails(job)"
+            (keydown.enter)="toggleDetails(job)"
+          ></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell" [attr.colspan]="displayedColumns.length">
+              @if (jobs() !== null) {
+                <div class="jobs-message">
+                  <fa-icon icon="search" size="2x"></fa-icon>
+                  <p>
+                    {{
+                      (hasFilters ? 'labels.text.No jobs match the filters' : 'labels.text.No scheduler jobs found')
+                        | translate
+                    }}
+                  </p>
+                  @if (hasFilters) {
+                    <button mat-stroked-button type="button" (click)="clearFilters()">
+                      {{ 'labels.buttons.Clear filters' | translate }}
+                    </button>
+                  }
+                </div>
+              }
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[50, 100]" showFirstLastButtons [class.jobs-hidden]="loadFailed()">
+      </mat-paginator>
+    </div>
+
+    <!-- Details of the selected job -->
+    @if (selectedJob(); as job) {
+      <aside class="jobs-detail mat-elevation-z2" [attr.aria-label]="job.displayName">
+        <header class="jobs-detail-header">
+          <div>
+            <h3 class="jobs-detail-title">{{ job.displayName }}</h3>
+            @if (job.shortName) {
+              <span class="jobs-short-name">{{ job.shortName }}</span>
+            }
+          </div>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeDetails()"
+            [matTooltip]="'labels.buttons.Close' | translate"
+            [attr.aria-label]="'labels.buttons.Close' | translate"
+          >
+            <fa-icon icon="times"></fa-icon>
+          </button>
+        </header>
+
+        <div class="jobs-badges">
+          <span class="jobs-badge" [class]="job.active ? 'jobs-badge-success' : 'jobs-badge-neutral'">
+            {{ (job.active ? 'labels.catalogs.Active' : 'labels.catalogs.Inactive') | translate }}
+          </span>
+          @if (job.currentlyRunning) {
+            <span class="jobs-badge jobs-badge-info">{{ 'labels.catalogs.Running' | translate }}</span>
           }
-        </td>
-      </ng-container>
+        </div>
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns" class="select-row" ngClass="{{ rowColor(row) }}"></tr>
-    </table>
+        <h4 class="jobs-detail-heading">{{ 'labels.inputs.Schedule' | translate }}</h4>
+        <dl class="jobs-detail-list">
+          <dt>{{ 'labels.inputs.Cron Expression' | translate }}</dt>
+          <dd>
+            <code>{{ job.cronExpression }}</code>
+          </dd>
+          <dt>{{ 'labels.inputs.Next Run' | translate }}</dt>
+          <dd>
+            @if (job.nextRunTime) {
+              {{ job.nextRunTime | datetimeFormat }}
+            } @else {
+              {{ 'labels.text.Not scheduled' | translate }}
+            }
+          </dd>
+        </dl>
 
-    <mat-paginator [pageSizeOptions]="[50, 100]" showFirstLastButtons></mat-paginator>
+        @let state = runState(job);
+        <h4 class="jobs-detail-heading">{{ 'labels.inputs.Previous Run' | translate }}</h4>
+        <span class="jobs-run-state" [class]="'jobs-run-state jobs-run-' + state">
+          <fa-icon
+            [icon]="state === 'success' ? 'check-circle' : state === 'failed' ? 'times-circle' : 'minus-circle'"
+          ></fa-icon>
+          {{ runStateLabels[state] | translate }}
+        </span>
+        @if (job.lastRunHistory; as run) {
+          <dl class="jobs-detail-list">
+            <dt>{{ 'labels.inputs.Start Time' | translate }}</dt>
+            <dd>{{ run.jobRunStartTime | datetimeFormat }}</dd>
+            <dt>{{ 'labels.inputs.End Time' | translate }}</dt>
+            <dd>{{ run.jobRunEndTime | datetimeFormat }}</dd>
+            @if (duration(job); as took) {
+              <dt>{{ 'labels.inputs.Duration' | translate }}</dt>
+              <dd class="jobs-tabular">{{ took }}</dd>
+            }
+            @if (run.triggerType) {
+              <dt>{{ 'labels.inputs.Trigger Type' | translate }}</dt>
+              <dd class="jobs-capitalize">{{ run.triggerType }}</dd>
+            }
+          </dl>
+        } @else {
+          <p class="jobs-secondary">{{ 'labels.text.This job has not run yet' | translate }}</p>
+        }
+
+        @if (state === 'failed') {
+          <div class="jobs-error" role="note">
+            <h4 class="jobs-detail-heading">
+              <fa-icon icon="exclamation-circle" class="jobs-icon-start"></fa-icon>
+              {{ 'labels.heading.Why the last run failed' | translate }}
+            </h4>
+            @if (selectedJobError(); as error) {
+              <p class="jobs-error-headline">{{ error.headline }}</p>
+              @if (error.causes.length) {
+                <ul class="jobs-error-causes">
+                  @for (cause of error.causes; track $index) {
+                    <li>
+                      <span class="jobs-error-type">{{ cause.type }}</span>
+                      <span>{{ cause.message }}</span>
+                      @if (cause.count > 1) {
+                        <span class="jobs-error-count">×{{ cause.count }}</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+            } @else {
+              <p class="jobs-secondary">{{ 'labels.text.No error message was recorded' | translate }}</p>
+            }
+            <button mat-stroked-button type="button" (click)="showErrorLog(job)">
+              <fa-icon icon="file-alt" class="jobs-icon-start"></fa-icon>
+              {{ 'labels.buttons.View Error Log' | translate }}
+            </button>
+          </div>
+        }
+
+        <div class="jobs-detail-actions">
+          <button mat-stroked-button type="button" [routerLink]="[job.jobId, 'viewhistory']">
+            <fa-icon icon="history" class="jobs-icon-start"></fa-icon>
+            {{ 'labels.buttons.View History' | translate }}
+          </button>
+          <button mat-stroked-button type="button" [routerLink]="[job.jobId, 'edit']">
+            <fa-icon icon="edit" class="jobs-icon-start"></fa-icon>
+            {{ 'labels.buttons.Edit' | translate }}
+          </button>
+          <button mat-raised-button color="primary" type="button" [routerLink]="[job.jobId]">
+            {{ 'labels.buttons.Open' | translate }}
+            <fa-icon icon="arrow-right" class="jobs-icon-end"></fa-icon>
+          </button>
+        </div>
+      </aside>
+    }
   </div>
-</div>
-
-<div class="container space-top layout-row gap-10px">
-  <button mat-raised-button color="primary" (click)="openRunSelectedJobsDialog()" [disabled]="!isAnyJobSelected()">
-    <fa-icon icon="play" class="m-r-10"></fa-icon>
-    {{ 'labels.buttons.Run Selected Jobs' | translate }}
-  </button>
-  <button mat-raised-button color="primary" (click)="refresh()">
-    <fa-icon icon="sync" class="m-r-10"></fa-icon>
-    {{ 'labels.buttons.Refresh' | translate }}
-  </button>
 </div>
 
 <ng-template #templateSchedulerStatus let-data let-popover="popover">
