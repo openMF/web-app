@@ -7,7 +7,16 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, OnChanges, OnInit, Input, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnChanges,
+  OnInit,
+  Input,
+  inject
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, FormBuilder, Validators, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { SettingsService } from 'app/settings/settings.service';
@@ -38,6 +47,16 @@ export class SavingsAccountTermsStepComponent implements OnChanges, OnInit {
   private formBuilder = inject(FormBuilder);
   private settingsService = inject(SettingsService);
   private destroyRef = inject(DestroyRef);
+  private changeDetectorRef = inject(ChangeDetectorRef);
+
+  private static readonly OVERDRAFT_CONTROL_NAMES = [
+    'minOverdraftForInterestCalculation',
+    'nominalAnnualInterestRateOverdraft',
+    'overdraftLimit'
+  ] as const;
+
+  /** Tracks whether the initial product template emission in edit mode has been handled. */
+  private hasSkippedInitialProductPatch = false;
 
   /** Savings Account and Product Template */
   @Input() savingsAccountProductTemplate: any;
@@ -71,48 +90,80 @@ export class SavingsAccountTermsStepComponent implements OnChanges, OnInit {
   }
 
   ngOnChanges() {
-    if (this.savingsAccountProductTemplate) {
-      this.savingsAccountTermsForm.patchValue({
-        currencyCode: this.savingsAccountProductTemplate.currency.code,
-        decimal: this.savingsAccountProductTemplate.currency.decimalPlaces,
-        minBalanceForInterestCalculation: this.savingsAccountProductTemplate.minBalanceForInterestCalculation,
-        nominalAnnualInterestRate: this.savingsAccountProductTemplate.nominalAnnualInterestRate,
-        interestCompoundingPeriodType: this.savingsAccountProductTemplate.interestCompoundingPeriodType.id,
-        interestPostingPeriodType: this.savingsAccountProductTemplate.interestPostingPeriodType.id,
-        interestCalculationType: this.savingsAccountProductTemplate.interestCalculationType.id,
-        interestCalculationDaysInYearType: this.savingsAccountProductTemplate.interestCalculationDaysInYearType.id,
-        minRequiredOpeningBalance: this.savingsAccountProductTemplate.minRequiredOpeningBalance,
-        allowOverdraft: this.savingsAccountProductTemplate.allowOverdraft,
-        overdraftLimit: this.savingsAccountProductTemplate.overdraftLimit,
-        enforceMinRequiredBalance: this.savingsAccountProductTemplate.enforceMinRequiredBalance,
-        minOverdraftForInterestCalculation: this.savingsAccountProductTemplate.minOverdraftForInterestCalculation,
-        nominalAnnualInterestRateOverdraft: this.savingsAccountProductTemplate.nominalAnnualInterestRateOverdraft,
-        minRequiredBalance: this.savingsAccountProductTemplate.minRequiredBalance,
-        withdrawalFeeForTransfers: this.savingsAccountProductTemplate.withdrawalFeeForTransfers
-      });
-      this.setOptions();
+    if (!this.savingsAccountProductTemplate) {
+      return;
     }
+
+    this.setOptions();
+
+    if (this.savingsAccountTemplate && !this.hasSkippedInitialProductPatch) {
+      this.hasSkippedInitialProductPatch = true;
+      const matchesSavedProduct =
+        this.savingsAccountProductTemplate.savingsProductId === undefined ||
+        this.savingsAccountProductTemplate.savingsProductId === this.savingsAccountTemplate.savingsProductId;
+      if (matchesSavedProduct) {
+        // In edit mode, preserve the existing account's saved terms on initial load instead of
+        // overwriting them with product template defaults.
+        this.savingsAccountTermsForm.patchValue({
+          currencyCode: this.savingsAccountProductTemplate.currency?.code,
+          decimal: this.savingsAccountProductTemplate.currency?.decimalPlaces,
+          minBalanceForInterestCalculation: this.savingsAccountProductTemplate.minBalanceForInterestCalculation
+        });
+        this.changeDetectorRef.markForCheck();
+        return;
+      }
+    }
+
+    const allowOverdraft = Boolean(this.savingsAccountProductTemplate.allowOverdraft);
+    this.setOverdraftControls(allowOverdraft);
+
+    this.savingsAccountTermsForm.patchValue({
+      currencyCode: this.savingsAccountProductTemplate.currency?.code,
+      decimal: this.savingsAccountProductTemplate.currency?.decimalPlaces,
+      minBalanceForInterestCalculation: this.savingsAccountProductTemplate.minBalanceForInterestCalculation,
+      nominalAnnualInterestRate: this.savingsAccountProductTemplate.nominalAnnualInterestRate,
+      interestCompoundingPeriodType: this.savingsAccountProductTemplate.interestCompoundingPeriodType?.id,
+      interestPostingPeriodType: this.savingsAccountProductTemplate.interestPostingPeriodType?.id,
+      interestCalculationType: this.savingsAccountProductTemplate.interestCalculationType?.id,
+      interestCalculationDaysInYearType: this.savingsAccountProductTemplate.interestCalculationDaysInYearType?.id,
+      minRequiredOpeningBalance: this.savingsAccountProductTemplate.minRequiredOpeningBalance ?? '',
+      lockinPeriodFrequency: this.savingsAccountProductTemplate.lockinPeriodFrequency ?? '',
+      lockinPeriodFrequencyType: this.savingsAccountProductTemplate.lockinPeriodFrequencyType?.id ?? '',
+      allowOverdraft,
+      overdraftLimit: this.savingsAccountProductTemplate.overdraftLimit ?? '',
+      minOverdraftForInterestCalculation: this.savingsAccountProductTemplate.minOverdraftForInterestCalculation ?? '',
+      nominalAnnualInterestRateOverdraft: this.savingsAccountProductTemplate.nominalAnnualInterestRateOverdraft ?? '',
+      enforceMinRequiredBalance: Boolean(this.savingsAccountProductTemplate.enforceMinRequiredBalance),
+      minRequiredBalance: this.savingsAccountProductTemplate.minRequiredBalance ?? '',
+      withdrawalFeeForTransfers: Boolean(this.savingsAccountProductTemplate.withdrawalFeeForTransfers)
+    });
+    this.changeDetectorRef.markForCheck();
   }
 
   ngOnInit() {
     this.maxDate = this.settingsService.businessDate;
     if (this.savingsAccountTemplate) {
+      const allowOverdraft = Boolean(this.savingsAccountTemplate.allowOverdraft);
+      this.setOverdraftControls(allowOverdraft);
+
       this.savingsAccountTermsForm.patchValue({
         nominalAnnualInterestRate: this.savingsAccountTemplate.nominalAnnualInterestRate,
-        interestCompoundingPeriodType: this.savingsAccountTemplate.interestCompoundingPeriodType.id,
-        interestPostingPeriodType: this.savingsAccountTemplate.interestPostingPeriodType.id,
-        interestCalculationType: this.savingsAccountTemplate.interestCalculationType.id,
-        interestCalculationDaysInYearType: this.savingsAccountTemplate.interestCalculationDaysInYearType.id,
+        interestCompoundingPeriodType: this.savingsAccountTemplate.interestCompoundingPeriodType?.id,
+        interestPostingPeriodType: this.savingsAccountTemplate.interestPostingPeriodType?.id,
+        interestCalculationType: this.savingsAccountTemplate.interestCalculationType?.id,
+        interestCalculationDaysInYearType: this.savingsAccountTemplate.interestCalculationDaysInYearType?.id,
         minRequiredOpeningBalance: this.savingsAccountTemplate.minRequiredOpeningBalance,
         withdrawalFeeForTransfers: this.savingsAccountTemplate.withdrawalFeeForTransfers,
         lockinPeriodFrequency: this.savingsAccountTemplate.lockinPeriodFrequency,
-        lockinPeriodFrequencyType:
-          this.savingsAccountTemplate.lockinPeriodFrequencyType &&
-          this.savingsAccountTemplate.lockinPeriodFrequencyType.id,
-        allowOverdraft: this.savingsAccountTemplate.allowOverdraft,
+        lockinPeriodFrequencyType: this.savingsAccountTemplate.lockinPeriodFrequencyType?.id,
+        allowOverdraft,
+        minOverdraftForInterestCalculation: this.savingsAccountTemplate.minOverdraftForInterestCalculation,
+        nominalAnnualInterestRateOverdraft: this.savingsAccountTemplate.nominalAnnualInterestRateOverdraft,
+        overdraftLimit: this.savingsAccountTemplate.overdraftLimit,
         enforceMinRequiredBalance: this.savingsAccountTemplate.enforceMinRequiredBalance,
         minRequiredBalance: this.savingsAccountTemplate.minRequiredBalance
       });
+      this.changeDetectorRef.markForCheck();
     }
   }
 
@@ -179,6 +230,21 @@ export class SavingsAccountTermsStepComponent implements OnChanges, OnInit {
   }
 
   /**
+   * Ensures overdraft form controls exist when overdraft is enabled and removes them otherwise.
+   */
+  private setOverdraftControls(allowOverdraft: boolean): void {
+    for (const controlName of SavingsAccountTermsStepComponent.OVERDRAFT_CONTROL_NAMES) {
+      if (allowOverdraft) {
+        if (!this.savingsAccountTermsForm.contains(controlName)) {
+          this.savingsAccountTermsForm.addControl(controlName, new FormControl('', Validators.min(0)));
+        }
+      } else if (this.savingsAccountTermsForm.contains(controlName)) {
+        this.savingsAccountTermsForm.removeControl(controlName);
+      }
+    }
+  }
+
+  /**
    * Subscribes to value changes and sets new form controls accordingly.
    */
   buildDependencies() {
@@ -194,21 +260,8 @@ export class SavingsAccountTermsStepComponent implements OnChanges, OnInit {
       .get('allowOverdraft')
       .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((allowOverdraft: any) => {
-        if (allowOverdraft) {
-          this.savingsAccountTermsForm.addControl(
-            'minOverdraftForInterestCalculation',
-            new FormControl('', Validators.min(0))
-          );
-          this.savingsAccountTermsForm.addControl(
-            'nominalAnnualInterestRateOverdraft',
-            new FormControl('', Validators.min(0))
-          );
-          this.savingsAccountTermsForm.addControl('overdraftLimit', new FormControl('', Validators.min(0)));
-        } else {
-          this.savingsAccountTermsForm.removeControl('minOverdraftForInterestCalculation');
-          this.savingsAccountTermsForm.removeControl('nominalAnnualInterestRateOverdraft');
-          this.savingsAccountTermsForm.removeControl('overdraftLimit');
-        }
+        this.setOverdraftControls(Boolean(allowOverdraft));
+        this.changeDetectorRef.markForCheck();
       });
   }
 
