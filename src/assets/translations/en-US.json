@@ -14059,5 +14059,27 @@
       "INTEREST_VAT": "Interest VAT",
       "FEE_VAT": "Fee VAT"
     }
+  },
+  "repaymentSchedule": {
+    "installment": "Installment",
+    "loanBalance": "Loan balance",
+    "ordinaryInterest": "Ordinary Interest",
+    "lateInterest": "Late Interest",
+    "vat": "VAT",
+    "vatUnavailable": "VAT unavailable.",
+    "unavailable": "Unavailable",
+    "notApplicable": "Not applicable",
+    "partial": "Partial",
+    "pending": "Pending",
+    "exportExcel": "Export to Excel",
+    "vatLegend": "… Unavailable · — Not applicable",
+    "vatBasis": "Projected VAT is outside the amounts due. Recorded VAT is included.",
+    "loadingVat": "Loading VAT breakdown…",
+    "partialVat": "Some VAT details are unavailable.",
+    "vatForbidden": "You do not have permission to view the VAT breakdown.",
+    "outsideCharges": "Charges outside installments: {{amount}} plus {{vat}} recorded VAT.",
+    "deferredInterest": "Ordinary interest includes any recovered deferred interest.",
+    "projectedVat": "Projected VAT",
+    "recordedVat": "Recorded VAT"
   }
 }

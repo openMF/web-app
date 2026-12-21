@@ -14061,5 +14061,27 @@
       "INTEREST_VAT": "IVA sobre intereses",
       "FEE_VAT": "IVA del cargo"
     }
+  },
+  "repaymentSchedule": {
+    "installment": "Parcialidad",
+    "loanBalance": "Saldo del préstamo",
+    "ordinaryInterest": "Interés ordinario",
+    "lateInterest": "Interés moratorio",
+    "vat": "IVA",
+    "vatUnavailable": "IVA no disponible.",
+    "unavailable": "No disponible",
+    "notApplicable": "No aplica",
+    "partial": "Parcial",
+    "pending": "Pendiente",
+    "exportExcel": "Exportar a Excel",
+    "vatLegend": "… No disponible · — No aplica",
+    "vatBasis": "El IVA proyectado queda fuera de los importes adeudados. El IVA registrado está incluido.",
+    "loadingVat": "Cargando el desglose del IVA…",
+    "partialVat": "Algunos datos de IVA no están disponibles.",
+    "vatForbidden": "No tiene permiso para consultar el desglose del IVA.",
+    "outsideCharges": "Cargos fuera de las parcialidades: {{amount}} más {{vat}} de IVA registrado.",
+    "deferredInterest": "El interés ordinario incluye los intereses diferidos recuperados.",
+    "projectedVat": "IVA proyectado",
+    "recordedVat": "IVA registrado"
   }
 }

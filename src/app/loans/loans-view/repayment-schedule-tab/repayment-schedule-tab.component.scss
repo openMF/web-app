@@ -14,17 +14,9 @@ table {
   margin: 2% 0%;
 }
 
-.table-row {
-  font-size: small;
-}
-
 .container {
   padding-bottom: 2%;
   width: 98%;
-}
-
-.check {
-  padding-left: 15px;
 }
 
 .amount-changed {
@@ -45,26 +37,6 @@ table {
   font-weight: 600;
 }
 
-.additional {
-  color: $status-approved;
-}
-
-.downpayment {
-  color: $status-downpayment;
-}
-
-.paid {
-  color: $status-paid;
-}
-
-.current {
-  color: $status-active;
-}
-
-.overdued {
-  color: $status-matured;
-}
-
 #repaymentSchedule,
 #repaymentScheduleEdit {
   width: 100%;
@@ -83,4 +55,167 @@ table {
 div.container {
   overflow: auto;
   max-width: 100%;
+}
+
+.schedule-toolbar,
+.schedule-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.schedule-toolbar {
+  justify-content: space-between;
+  padding-block: 8px;
+  font-size: 0.8125rem;
+
+  p {
+    margin: 0;
+  }
+}
+
+.schedule-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+
+  &:focus-visible {
+    outline: 2px solid var(--md-sys-color-primary);
+    outline-offset: -2px;
+  }
+}
+
+#repaymentSchedule {
+  --schedule-primary: var(--brand-primary-700, #004989);
+  --schedule-fee: #603da0;
+  --schedule-late: #874400;
+  --schedule-paid: #166243;
+
+  min-width: 56rem;
+  margin: 0;
+  color: var(--mat-app-text-color);
+  font-variant-numeric: tabular-nums;
+
+  th,
+  td {
+    padding: 4px;
+    font-size: 0.75rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  th {
+    font-weight: 600;
+    vertical-align: bottom;
+  }
+
+  td.numeric {
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  th.numeric {
+    text-align: end;
+  }
+
+  .mat-column-days {
+    min-width: 2rem;
+    white-space: nowrap;
+  }
+
+  .mat-column-date,
+  .mat-column-paiddate {
+    min-width: 4.5rem;
+  }
+
+  .mat-mdc-header-row,
+  .mat-mdc-row,
+  .mat-mdc-footer-row {
+    height: auto;
+  }
+
+  .schedule-groups th {
+    text-align: start;
+    color: var(--schedule-primary);
+    border-bottom-color: currentcolor;
+  }
+
+  .schedule-headings [colspan] {
+    text-align: center;
+  }
+
+  .mat-column-ordinary-interest,
+  .mat-column-interestVat {
+    color: var(--schedule-primary);
+    background-color: color-mix(in srgb, var(--schedule-primary) 8%, transparent);
+  }
+
+  .mat-column-fees-group,
+  .mat-column-feeVat {
+    color: var(--schedule-fee);
+    background-color: color-mix(in srgb, var(--schedule-fee) 8%, transparent);
+  }
+
+  .mat-column-late-interest,
+  .mat-column-lateInterestVat {
+    color: var(--schedule-late);
+    background-color: color-mix(in srgb, var(--schedule-late) 8%, transparent);
+  }
+
+  .mat-column-due,
+  .mat-column-outstanding,
+  .mat-mdc-footer-cell {
+    font-weight: 700;
+  }
+
+  .mat-column-outstanding {
+    color: var(--schedule-primary);
+  }
+
+  .schedule-current td {
+    background-color: color-mix(in srgb, var(--schedule-primary) 8%, transparent);
+  }
+
+  .schedule-current td:first-child {
+    box-shadow: inset 2px 0 var(--schedule-primary);
+  }
+
+  .schedule-overdue .mat-column-date {
+    color: var(--schedule-late);
+  }
+
+  .schedule-additional .mat-column-date {
+    color: var(--schedule-paid);
+  }
+
+  .schedule-downpayment .mat-column-date {
+    color: var(--schedule-primary);
+  }
+
+  .installment-status {
+    display: table;
+    padding-inline: 4px;
+    border-radius: 8px;
+    white-space: nowrap;
+    background-color: color-mix(in srgb, currentcolor 10%, transparent);
+  }
+
+  .status-paid {
+    color: var(--schedule-paid);
+  }
+
+  .status-partial {
+    color: var(--schedule-late);
+  }
+
+  .breakdown-marker {
+    font-weight: 600;
+  }
+}
+
+:host-context(.dark-theme) #repaymentSchedule {
+  --schedule-primary: var(--brand-primary-100, #5ba2ec);
+  --schedule-fee: #d5baff;
+  --schedule-late: #ffca8a;
+  --schedule-paid: #a6e9c5;
 }

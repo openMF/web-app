@@ -13922,5 +13922,27 @@
       "INTEREST_VAT": "이자 부가가치세",
       "FEE_VAT": "수수료 부가가치세"
     }
+  },
+  "repaymentSchedule": {
+    "installment": "상환 회차",
+    "loanBalance": "대출 잔액",
+    "ordinaryInterest": "일반 이자",
+    "lateInterest": "연체 이자",
+    "vat": "부가가치세",
+    "vatUnavailable": "부가가치세 정보를 확인할 수 없습니다.",
+    "unavailable": "확인 불가",
+    "notApplicable": "해당 없음",
+    "partial": "일부 납부",
+    "pending": "납부 대기",
+    "exportExcel": "Excel로 내보내기",
+    "vatLegend": "… 확인 불가 · — 해당 없음",
+    "vatBasis": "예상 부가가치세는 납부액에 포함되지 않습니다. 기록된 부가가치세는 포함됩니다.",
+    "loadingVat": "부가가치세 내역을 불러오는 중…",
+    "partialVat": "일부 부가가치세 정보를 확인할 수 없습니다.",
+    "vatForbidden": "부가가치세 내역을 조회할 권한이 없습니다.",
+    "outsideCharges": "분할 상환 외 비용: {{amount}} 및 기록된 부가가치세 {{vat}}.",
+    "deferredInterest": "일반 이자에는 회수된 이연 이자가 포함됩니다.",
+    "projectedVat": "예상 부가가치세",
+    "recordedVat": "기록된 부가가치세"
   }
 }

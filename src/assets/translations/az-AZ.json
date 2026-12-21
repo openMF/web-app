@@ -13910,5 +13910,27 @@
       "INTEREST_VAT": "Faizə görə ƏDV",
       "FEE_VAT": "Komissiya üzrə ƏDV"
     }
+  },
+  "repaymentSchedule": {
+    "installment": "Ödəniş",
+    "loanBalance": "Kredit qalığı",
+    "ordinaryInterest": "Adi faiz",
+    "lateInterest": "Gecikmə faizi",
+    "vat": "ƏDV",
+    "vatUnavailable": "ƏDV məlumatı mövcud deyil.",
+    "unavailable": "Mövcud deyil",
+    "notApplicable": "Tətbiq edilmir",
+    "partial": "Qismən",
+    "pending": "Gözləmədə",
+    "exportExcel": "Excel-ə ixrac et",
+    "vatLegend": "… Mövcud deyil · — Tətbiq edilmir",
+    "vatBasis": "Proqnozlaşdırılan ƏDV ödəniləcək məbləğlərə daxil deyil. Qeydə alınan ƏDV daxildir.",
+    "loadingVat": "ƏDV təfərrüatları yüklənir…",
+    "partialVat": "Bəzi ƏDV məlumatları mövcud deyil.",
+    "vatForbidden": "ƏDV təfərrüatlarını görmək üçün icazəniz yoxdur.",
+    "outsideCharges": "Ödənişlərdən kənar haqlar: {{amount}} və {{vat}} qeydə alınmış ƏDV.",
+    "deferredInterest": "Adi faizə bərpa edilmiş təxirə salınmış faiz də daxildir.",
+    "projectedVat": "Proqnozlaşdırılan ƏDV",
+    "recordedVat": "Qeydə alınmış ƏDV"
   }
 }

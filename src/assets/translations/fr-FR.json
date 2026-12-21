@@ -13922,5 +13922,27 @@
       "INTEREST_VAT": "TVA sur les intérêts",
       "FEE_VAT": "TVA sur les frais"
     }
+  },
+  "repaymentSchedule": {
+    "installment": "Échéance",
+    "loanBalance": "Solde du prêt",
+    "ordinaryInterest": "Intérêts ordinaires",
+    "lateInterest": "Intérêts de retard",
+    "vat": "TVA",
+    "vatUnavailable": "TVA indisponible.",
+    "unavailable": "Indisponible",
+    "notApplicable": "Sans objet",
+    "partial": "Partiel",
+    "pending": "En attente",
+    "exportExcel": "Exporter vers Excel",
+    "vatLegend": "… Indisponible · — Sans objet",
+    "vatBasis": "La TVA projetée est hors des montants dus. La TVA enregistrée est comprise.",
+    "loadingVat": "Chargement du détail de la TVA…",
+    "partialVat": "Certains détails de TVA sont indisponibles.",
+    "vatForbidden": "Vous n’avez pas l’autorisation de consulter le détail de la TVA.",
+    "outsideCharges": "Frais hors échéances : {{amount}} plus {{vat}} de TVA enregistrée.",
+    "deferredInterest": "Les intérêts ordinaires incluent les éventuels intérêts différés récupérés.",
+    "projectedVat": "TVA projetée",
+    "recordedVat": "TVA enregistrée"
   }
 }

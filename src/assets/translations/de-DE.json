@@ -13924,5 +13924,27 @@
       "INTEREST_VAT": "MwSt. auf Zinsen",
       "FEE_VAT": "MwSt. auf Gebühren"
     }
+  },
+  "repaymentSchedule": {
+    "installment": "Rate",
+    "loanBalance": "Darlehenssaldo",
+    "ordinaryInterest": "Vertragszins",
+    "lateInterest": "Verzugszins",
+    "vat": "MwSt.",
+    "vatUnavailable": "MwSt. nicht verfügbar.",
+    "unavailable": "Nicht verfügbar",
+    "notApplicable": "Nicht anwendbar",
+    "partial": "Teilbezahlt",
+    "pending": "Ausstehend",
+    "exportExcel": "Nach Excel exportieren",
+    "vatLegend": "… Nicht verfügbar · — Nicht anwendbar",
+    "vatBasis": "Voraussichtliche MwSt. liegt außerhalb der fälligen Beträge. Erfasste MwSt. ist enthalten.",
+    "loadingVat": "MwSt.-Aufschlüsselung wird geladen…",
+    "partialVat": "Einige MwSt.-Angaben sind nicht verfügbar.",
+    "vatForbidden": "Sie sind nicht berechtigt, die MwSt.-Aufschlüsselung anzuzeigen.",
+    "outsideCharges": "Gebühren außerhalb der Raten: {{amount}} zuzüglich {{vat}} erfasster MwSt.",
+    "deferredInterest": "Der Vertragszins enthält gegebenenfalls nachgeholte gestundete Zinsen.",
+    "projectedVat": "Voraussichtliche MwSt.",
+    "recordedVat": "Erfasste MwSt."
   }
 }

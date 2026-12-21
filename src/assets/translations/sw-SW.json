@@ -13922,5 +13922,27 @@
       "INTEREST_VAT": "VAT ya riba",
       "FEE_VAT": "VAT ya ada"
     }
+  },
+  "repaymentSchedule": {
+    "installment": "Awamu",
+    "loanBalance": "Salio la mkopo",
+    "ordinaryInterest": "Riba ya kawaida",
+    "lateInterest": "Riba ya kuchelewa",
+    "vat": "VAT",
+    "vatUnavailable": "Taarifa za VAT hazipatikani.",
+    "unavailable": "Haipatikani",
+    "notApplicable": "Haitumiki",
+    "partial": "Sehemu",
+    "pending": "Inasubiri",
+    "exportExcel": "Hamisha hadi Excel",
+    "vatLegend": "… Haipatikani · — Haitumiki",
+    "vatBasis": "VAT inayokadiriwa haijajumuishwa kwenye kiasi kinachodaiwa. VAT iliyorekodiwa imejumuishwa.",
+    "loadingVat": "Inapakia mchanganuo wa VAT…",
+    "partialVat": "Baadhi ya taarifa za VAT hazipatikani.",
+    "vatForbidden": "Huna ruhusa ya kuona mchanganuo wa VAT.",
+    "outsideCharges": "Ada nje ya awamu: {{amount}} pamoja na VAT iliyorekodiwa ya {{vat}}.",
+    "deferredInterest": "Riba ya kawaida inajumuisha riba iliyoahirishwa na kurejeshwa.",
+    "projectedVat": "VAT inayokadiriwa",
+    "recordedVat": "VAT iliyorekodiwa"
   }
 }

@@ -13922,5 +13922,27 @@
       "INTEREST_VAT": "ब्याजको भ्याट",
       "FEE_VAT": "शुल्कको भ्याट"
     }
+  },
+  "repaymentSchedule": {
+    "installment": "किस्ता",
+    "loanBalance": "ऋण बाँकी",
+    "ordinaryInterest": "साधारण ब्याज",
+    "lateInterest": "ढिलाइ ब्याज",
+    "vat": "मू.अ.कर",
+    "vatUnavailable": "मू.अ.करको विवरण उपलब्ध छैन।",
+    "unavailable": "उपलब्ध छैन",
+    "notApplicable": "लागू हुँदैन",
+    "partial": "आंशिक",
+    "pending": "बाँकी",
+    "exportExcel": "Excel मा निर्यात गर्नुहोस्",
+    "vatLegend": "… उपलब्ध छैन · — लागू हुँदैन",
+    "vatBasis": "अनुमानित मू.अ.कर तिर्नुपर्ने रकममा समावेश छैन। अभिलेखित मू.अ.कर समावेश छ।",
+    "loadingVat": "मू.अ.करको विवरण लोड हुँदैछ…",
+    "partialVat": "मू.अ.करका केही विवरण उपलब्ध छैनन्।",
+    "vatForbidden": "मू.अ.करको विवरण हेर्न अनुमति छैन।",
+    "outsideCharges": "किस्ताबाहिरका शुल्क: {{amount}} र अभिलेखित मू.अ.कर {{vat}}।",
+    "deferredInterest": "साधारण ब्याजमा असुल गरिएको स्थगित ब्याज समावेश हुन्छ।",
+    "projectedVat": "अनुमानित मू.अ.कर",
+    "recordedVat": "अभिलेखित मू.अ.कर"
   }
 }

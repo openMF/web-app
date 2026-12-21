@@ -59,6 +59,26 @@ describe('LoansService - Working Capital transaction template', () => {
     expect(result.proposedPrincipal).toBe('90071992547409.91');
   });
 
+  it('reads VAT reconciliation amounts exactly and preserves shared session cleanup', () => {
+    const result = jest.fn();
+    service.getRepaymentScheduleVat(42).subscribe(result);
+
+    const response = httpMock.expectOne('/v1/loans/42/repayment-schedule/vat-breakdown');
+    const { request } = response;
+    expect(request.responseType).toBe('text');
+    expect(request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(request.context.get(HANDLE_SESSION_EXPIRY)).toBe(true);
+    expect(request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    response.flush(
+      '{"loanId":42,"periods":[{"installment":1,"principal":90071992547409.91,"nativeTotalDue":90071992547410.01}]}'
+    );
+
+    expect(result).toHaveBeenCalledWith({
+      loanId: 42,
+      periods: [{ installment: 1, principal: '90071992547409.91', nativeTotalDue: '90071992547410.01' }]
+    });
+  });
+
   it('preserves the exact approval amount in an approval-template read', () => {
     let response: any;
     service.getLoanApprovalTemplate('42', true).subscribe((data) => (response = data));

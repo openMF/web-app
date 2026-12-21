@@ -8,222 +8,173 @@
 
 <div class="container">
   @if (!forEditing) {
-    <div class="layout-row m-t-20 align-end align-items-center">
-      <button mat-raised-button color="primary" (click)="exportToPDF()">
-        <fa-icon icon="download" class="m-r-10"></fa-icon>{{ 'labels.buttons.Export to PDF' | translate }}
-      </button>
-    </div>
-  }
-
-  @if (!forEditing) {
-    <table mat-table [dataSource]="repaymentScheduleDetails?.periods" id="repaymentSchedule">
-      <ng-container matColumnDef="number">
-        <th mat-header-cell class="center mat-header-cell" *matHeaderCellDef>#</th>
-        <td mat-cell class="right" *matCellDef="let item">{{ item.period }}</td>
-        <td mat-footer-cell *matFooterCellDef>&nbsp;</td>
-      </ng-container>
-      <ng-container matColumnDef="days">
-        <th mat-header-cell class="center mat-header-cell" *matHeaderCellDef>{{ 'labels.inputs.Days' | translate }}</th>
-        <td mat-cell class="center" *matCellDef="let item" [ngClass]="installmentStyle(item)">
-          {{ item.daysInPeriod }}
-        </td>
-        <td mat-footer-cell class="center" *matFooterCellDef>
-          <b>{{ 'labels.inputs.Total' | translate }}</b>
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="date">
-        <th mat-header-cell class="center mat-header-cell" *matHeaderCellDef>{{ 'labels.inputs.Date' | translate }}</th>
-        <td mat-cell class="m-r-5" *matCellDef="let item" [ngClass]="installmentStyle(item)">
-          {{ item.dueDate | dateFormat }}
-        </td>
-        <td mat-footer-cell *matFooterCellDef></td>
-      </ng-container>
-      <ng-container matColumnDef="paiddate">
-        <th mat-header-cell class="center mat-header-cell" *matHeaderCellDef>
-          {{ 'labels.inputs.Paid Date' | translate }}
-        </th>
-        <td mat-cell class="center" *matCellDef="let item" [ngClass]="installmentStyle(item)">
-          {{ item.obligationsMetOnDate | dateFormat }}
-        </td>
-        <td mat-footer-cell *matFooterCellDef></td>
-      </ng-container>
-      <ng-container matColumnDef="check">
-        <th mat-header-cell *matHeaderCellDef>&nbsp;</th>
-        <td mat-cell class="center" *matCellDef="let item" [ngClass]="installmentStyle(item)">
-          @if (item.obligationsMetOnDate) {
-            <span> <i class="fa fa-check"></i> </span>
+    <div class="schedule-toolbar">
+      <div>
+        @if (scheduleCurrencyCode) {
+          <strong>{{ scheduleCurrencyCode }}</strong>
+        }
+        <div id="repayment-schedule-note">
+          @if (vatStatusKeys[vatState]; as message) {
+            <p role="status">{{ message | translate }}</p>
           }
-        </td>
-        <td mat-footer-cell *matFooterCellDef></td>
-      </ng-container>
-      <ng-container matColumnDef="balanceOfLoan">
-        <th mat-header-cell class="r-amount mat-header-cell" *matHeaderCellDef>
-          {{ 'labels.inputs.Balance Of Loan' | translate }}
-        </th>
-        <td mat-cell class="r-amount" *matCellDef="let item" [ngClass]="installmentStyle(item)">
-          {{ item.principalLoanBalanceOutstanding | formatNumber }}
-        </td>
-        <td mat-footer-cell class="r-amount" *matFooterCellDef>&nbsp;</td>
-      </ng-container>
-      <ng-container matColumnDef="principalDue">
-        <th mat-header-cell class="r-amount mat-header-cell" *matHeaderCellDef>
-          {{ 'labels.inputs.Principal Due' | translate }}
-        </th>
-        <td mat-cell class="check r-amount" *matCellDef="let item" [ngClass]="installmentStyle(item)">
-          {{ item.principalDue | formatNumber }}
-        </td>
-        <td mat-footer-cell class="check r-amount" *matFooterCellDef>
-          <b>
-            {{
-              repaymentScheduleDetails?.totalPrincipalExpected | currency: currencyCode : 'symbol-narrow' : '1.2-2'
-            }}</b
+          @if (hasVatBreakdown) {
+            <p>{{ 'repaymentSchedule.vatBasis' | translate }}</p>
+          }
+          <p>{{ 'repaymentSchedule.vatLegend' | translate }}</p>
+          @if (outsideChargesAmount !== null && outsideChargesVat !== null) {
+            <p>
+              {{
+                'repaymentSchedule.outsideCharges'
+                  | translate
+                    : {
+                        amount: (outsideChargesAmount | accountMoney: scheduleCurrencyCode : currencyDigits),
+                        vat: (outsideChargesVat | accountMoney: scheduleCurrencyCode : currencyDigits)
+                      }
+              }}
+            </p>
+          }
+        </div>
+      </div>
+      <div class="schedule-actions">
+        <button type="button" mat-stroked-button (click)="exportToPDF()" [disabled]="!schedule?.periods?.length">
+          <fa-icon icon="download" aria-hidden="true"></fa-icon>
+          {{ 'labels.buttons.Export to PDF' | translate }}
+        </button>
+        <button type="button" mat-stroked-button (click)="exportToExcel()" [disabled]="!schedule?.periods?.length">
+          <fa-icon icon="download" aria-hidden="true"></fa-icon>
+          {{ 'repaymentSchedule.exportExcel' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <ng-template #moneyCell let-column let-period="period">
+      @let value = amount(column, period);
+      @if (markerLabel(value); as label) {
+        <span class="breakdown-marker" aria-hidden="true">{{ value }}</span>
+        <span class="cdk-visually-hidden">{{ label | translate }}</span>
+      } @else if (value !== null) {
+        @if (column.vat && vatLabel(column, period); as basis) {
+          <span class="cdk-visually-hidden">{{ basis | translate }}</span>
+        }
+        @if (column.id === 'interest' && period && hasOrdinaryInterestBreakdown(period)) {
+          <span tabindex="0" [matTooltip]="'repaymentSchedule.deferredInterest' | translate">
+            {{ value | accountMoney: undefined : currencyDigits }}
+          </span>
+        } @else if (column.id === 'interestVat' && period && projectedVatRate(period) !== null) {
+          <span
+            tabindex="0"
+            [matTooltip]="('repaymentSchedule.projectedVat' | translate) + ' (' + projectedVatRate(period) + '%)'"
           >
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="interest">
-        <th mat-header-cell class="r-amount mat-header-cell" *matHeaderCellDef>
-          {{ 'labels.inputs.Interest' | translate }}
-        </th>
-        <td mat-cell class="r-amount" *matCellDef="let item" [ngClass]="installmentStyle(item)">
-          {{ item.interestOriginalDue | formatNumber }}
-        </td>
-        <td mat-footer-cell class="r-amount" *matFooterCellDef>
-          <b>
-            {{ repaymentScheduleDetails?.totalInterestCharged | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
-          </b>
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="fees">
-        <th mat-header-cell class="r-amount mat-header-cell" *matHeaderCellDef>
-          {{ 'labels.inputs.Fees' | translate }}
-        </th>
-        <td mat-cell class="r-amount" *matCellDef="let item" [ngClass]="installmentStyle(item)">
-          {{ item.feeChargesDue | formatNumber }}
-        </td>
-        <td mat-footer-cell class="r-amount" *matFooterCellDef>
-          <b>
-            {{ repaymentScheduleDetails?.totalFeeChargesCharged | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
-          </b>
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="penalties">
-        <th mat-header-cell class="r-amount mat-header-cell" *matHeaderCellDef>
-          {{ 'labels.inputs.Penalties' | translate }}
-        </th>
-        <td mat-cell class="r-amount" *matCellDef="let item" [ngClass]="installmentStyle(item)">
-          {{ item.penaltyChargesDue | formatNumber }}
-        </td>
-        <td mat-footer-cell class="r-amount" *matFooterCellDef>
-          <b>
-            {{
-              repaymentScheduleDetails?.totalPenaltyChargesCharged | currency: currencyCode : 'symbol-narrow' : '1.2-2'
-            }}
-          </b>
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="due">
-        <th mat-header-cell class="r-amount mat-header-cell" *matHeaderCellDef>
-          {{ 'labels.inputs.Due' | translate }}
-        </th>
-        <td mat-cell class="r-amount" *matCellDef="let item" [ngClass]="installmentStyle(item)">
-          {{ item.totalDueForPeriod | formatNumber }}
-        </td>
-        <td mat-footer-cell class="r-amount" *matFooterCellDef>
-          <b>
-            {{ repaymentScheduleDetails?.totalRepaymentExpected | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
-          </b>
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="paid">
-        <th mat-header-cell class="r-amount mat-header-cell" *matHeaderCellDef>
-          {{ 'labels.inputs.Paid' | translate }}
-        </th>
-        <td mat-cell class="r-amount" *matCellDef="let item" [ngClass]="installmentStyle(item)">
-          {{ item.totalPaidForPeriod | formatNumber }}
-        </td>
-        <td mat-footer-cell class="r-amount" *matFooterCellDef>
-          <b> {{ repaymentScheduleDetails?.totalRepayment | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} </b>
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="inadvance">
-        <th mat-header-cell class="r-amount mat-header-cell" *matHeaderCellDef>
-          {{ 'labels.inputs.In advance' | translate }}
-        </th>
-        <td mat-cell class="r-amount" *matCellDef="let item" [ngClass]="installmentStyle(item)">
-          {{ item.totalPaidInAdvanceForPeriod | formatNumber }}
-        </td>
-        <td mat-footer-cell class="r-amount" *matFooterCellDef>
-          <b>
-            {{ repaymentScheduleDetails?.totalPaidInAdvance | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
-          </b>
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="late">
-        <th mat-header-cell class="r-amount mat-header-cell" *matHeaderCellDef>
-          {{ 'labels.inputs.Late' | translate }}
-        </th>
-        <td mat-cell class="r-amount" *matCellDef="let item" [ngClass]="installmentStyle(item)">
-          {{ item.totalPaidLateForPeriod | formatNumber }}
-        </td>
-        <td mat-footer-cell class="r-amount" *matFooterCellDef>
-          <b> {{ repaymentScheduleDetails?.totalPaidLate | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} </b>
-        </td>
-      </ng-container>
-      @if (isWaived) {
-        <ng-container matColumnDef="waived">
-          <th mat-header-cell class="r-amount mat-header-cell" *matHeaderCellDef>
-            {{ 'labels.inputs.Waived' | translate }}
-          </th>
-          <td mat-cell class="r-amount" *matCellDef="let item" [ngClass]="installmentStyle(item)">
-            {{ item.totalWaivedForPeriod | formatNumber }}
-          </td>
-          <td mat-footer-cell class="r-amount" *matFooterCellDef>
-            <b> {{ repaymentScheduleDetails?.totalWaived | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} </b>
-          </td>
-        </ng-container>
+            {{ value | accountMoney: undefined : currencyDigits }}
+          </span>
+        } @else if (isExactMoney(value)) {
+          {{ value | accountMoney: undefined : currencyDigits }}
+        } @else {
+          {{ value | formatNumber: '' : currencyDigits }}
+        }
       }
-      @if (!isWaived) {
-        <ng-container matColumnDef="waived">
-          <th mat-header-cell *matHeaderCellDef></th>
-          <td mat-cell *matCellDef="let item"></td>
-          <td mat-footer-cell *matFooterCellDef><b> </b></td>
-        </ng-container>
-      }
-      <ng-container matColumnDef="outstanding">
-        <th mat-header-cell class="r-amount mat-header-cell" *matHeaderCellDef>
-          {{ 'labels.inputs.Outstanding' | translate }}
-        </th>
-        <td mat-cell class="r-amount" *matCellDef="let item">{{ item.totalOutstandingForPeriod | formatNumber }}</td>
-        <td mat-footer-cell class="r-amount" *matFooterCellDef>
-          <b> {{ repaymentScheduleDetails?.totalOutstanding | currency: currencyCode : 'symbol-narrow' : '1.2-2' }} </b>
-        </td>
-      </ng-container>
-      <ng-container matColumnDef="header">
-        <th mat-header-cell *matHeaderCellDef [attr.colspan]="5"></th>
-      </ng-container>
-      <ng-container matColumnDef="header-amount">
-        <th mat-header-cell class="center mat-header-cell" *matHeaderCellDef [attr.colspan]="2">
-          {{ 'labels.inputs.Loan Amount and Balance' | translate }}
-        </th>
-      </ng-container>
-      <ng-container matColumnDef="header-total-cost">
-        <th mat-header-cell class="center mat-header-cell" *matHeaderCellDef [attr.colspan]="3">
-          {{ 'labels.inputs.Total Cost of Loan' | translate }}
-        </th>
-      </ng-container>
-      <ng-container matColumnDef="header-installment-totals">
-        <th mat-header-cell class="center mat-header-cell" *matHeaderCellDef [attr.colspan]="6">
-          {{ 'labels.inputs.Installment Totals' | translate }}
-        </th>
-      </ng-container>
-      <tr
-        mat-header-row
-        *matHeaderRowDef="['header', 'header-amount', 'header-total-cost', 'header-installment-totals']"
-      ></tr>
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns" class="table-row"></tr>
-      <tr mat-footer-row *matFooterRowDef="displayedColumns"></tr>
-    </table>
+    </ng-template>
+
+    <div
+      class="schedule-scroll"
+      tabindex="0"
+      role="region"
+      [attr.aria-label]="'labels.inputs.Repayment Schedule' | translate"
+    >
+      <table
+        mat-table
+        [dataSource]="schedule?.periods ?? []"
+        id="repaymentSchedule"
+        [attr.aria-label]="
+          ('labels.inputs.Repayment Schedule' | translate) + (scheduleCurrencyCode ? ' · ' + scheduleCurrencyCode : '')
+        "
+        aria-describedby="repayment-schedule-note"
+      >
+        @for (group of table.groups; track group.id) {
+          <ng-container [matColumnDef]="group.id">
+            <th mat-header-cell *matHeaderCellDef scope="colgroup" [attr.colspan]="group.columns.length">
+              {{ group.label | translate }}
+            </th>
+          </ng-container>
+        }
+
+        @for (group of table.subgroups; track group.id) {
+          <ng-container [matColumnDef]="group.id">
+            <th mat-header-cell *matHeaderCellDef scope="colgroup" [attr.colspan]="group.columns.length">
+              {{ group.label | translate }}
+            </th>
+          </ng-container>
+        }
+
+        @for (column of table.columns; track column.id) {
+          <ng-container [matColumnDef]="column.id">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              scope="col"
+              [attr.rowspan]="column.groupLabel ? null : 2"
+              [class.numeric]="column.periodAmount || column.category"
+              [attr.aria-label]="
+                column.id === 'number'
+                  ? ('repaymentSchedule.installment' | translate)
+                  : column.groupLabel
+                    ? (column.groupLabel | translate) + ' · ' + (column.label | translate)
+                    : null
+              "
+            >
+              {{ column.label | translate }}
+            </th>
+            <td mat-cell *matCellDef="let item" [class.numeric]="column.periodAmount || column.category">
+              @switch (column.id) {
+                @case ('number') {
+                  {{ item.period }}
+                }
+                @case ('days') {
+                  {{ item.daysInPeriod }}
+                }
+                @case ('date') {
+                  {{ item.dueDate | dateFormat }}
+                }
+                @case ('paiddate') {
+                  @let status = installmentStatus(item);
+                  {{ item.obligationsMetOnDate | dateFormat }}
+                  @if (status) {
+                    <span
+                      class="installment-status"
+                      [class.status-paid]="status === 'labels.inputs.Paid'"
+                      [class.status-partial]="status === 'repaymentSchedule.partial'"
+                    >
+                      @if (item.obligationsMetOnDate) {
+                        <fa-icon icon="check" aria-hidden="true"></fa-icon>
+                      }
+                      {{ status | translate }}
+                    </span>
+                  }
+                }
+                @default {
+                  <ng-container *ngTemplateOutlet="moneyCell; context: { $implicit: column, period: item }" />
+                }
+              }
+            </td>
+            <td mat-footer-cell *matFooterCellDef [class.numeric]="column.periodAmount || column.category">
+              @if (column.id === 'date') {
+                {{ 'labels.inputs.Total' | translate }}
+              } @else if (column.totalAmount || column.category) {
+                <ng-container *ngTemplateOutlet="moneyCell; context: { $implicit: column }" />
+              }
+            </td>
+          </ng-container>
+        }
+
+        <tr mat-header-row *matHeaderRowDef="table.groupIds" class="schedule-groups"></tr>
+        <tr mat-header-row *matHeaderRowDef="table.subheader" class="schedule-headings"></tr>
+        <tr mat-header-row *matHeaderRowDef="table.breakdownColumns" class="schedule-breakdown"></tr>
+        <tr mat-row *matRowDef="let row; columns: table.displayedColumns" [ngClass]="installmentStyle(row)"></tr>
+        @if (schedule?.periods?.length) {
+          <tr mat-footer-row *matFooterRowDef="table.displayedColumns"></tr>
+        }
+      </table>
+    </div>
   }
 
   <!-- Repayment Schedule to be Edited -->

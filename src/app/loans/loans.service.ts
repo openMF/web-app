@@ -19,6 +19,7 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 export type LoanAccountPath = 'loans' | 'working-capital-loans';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
+import { LoanScheduleVatBreakdown } from './models/loan-schedule-vat.model';
 import { DisbursementData } from './models/loan-account.model';
 import { PeriodPaymentRateChange } from './models/working-capital-loan-account.model';
 import { BreachSchedule } from './models/working-capital-loan-account.model';
@@ -62,8 +63,8 @@ const DATE_AWARE_WORKING_CAPITAL_TEMPLATE_COMMANDS: ReadonlySet<WorkingCapitalTr
 
 import { LoanPortfolioPage, LoanPortfolioQuery } from './models/loan-portfolio.model';
 
-/** Origination screens show their own error states, keep shared session cleanup and always read current data. */
-function localCreditOriginationContext(): HttpContext {
+/** Loan reads with inline errors still use shared session cleanup and bypass the cache. */
+function localLoanReadContext(): HttpContext {
   return new HttpContext()
     .set(HANDLE_HTTP_ERROR_LOCALLY, true)
     .set(HANDLE_SESSION_EXPIRY, true)
@@ -89,14 +90,14 @@ export class LoansService {
    */
   getCreditOriginationBoard(creditApplicationId: number | string, context?: HttpContext): Observable<unknown> {
     return this.http.get<unknown>(`/v2/credit-applications/${creditApplicationId}/origination-board`, {
-      context: context ?? localCreditOriginationContext()
+      context: context ?? localLoanReadContext()
     });
   }
 
   getCreditProspectOriginationBoard(applicationId: string, context?: HttpContext): Observable<unknown> {
     return this.http.get<unknown>(
       `/v2/credit-applications/prospects/${encodeURIComponent(applicationId)}/origination-board`,
-      { context: context ?? localCreditOriginationContext() }
+      { context: context ?? localLoanReadContext() }
     );
   }
 
@@ -115,7 +116,7 @@ export class LoansService {
     if (query.customerProfile) params = params.set('customerProfile', query.customerProfile);
     return this.http.get<unknown>('/v2/credit-applications/origination-dashboard', {
       params,
-      context: context ?? localCreditOriginationContext()
+      context: context ?? localLoanReadContext()
     });
   }
 
@@ -251,6 +252,23 @@ export class LoansService {
       params: httpParams,
       context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorLocally)
     });
+  }
+
+  getRepaymentScheduleVat(loanId: number): Observable<LoanScheduleVatBreakdown> {
+    const context = localLoanReadContext();
+    return this.http
+      .get(`/v1/loans/${loanId}/repayment-schedule/vat-breakdown`, { context, responseType: 'text' })
+      .pipe(
+        map((body) =>
+          parseExactJson<LoanScheduleVatBreakdown>(body, [
+            'amount',
+            'vat',
+            'vatRate',
+            'principal',
+            'nativeTotalDue'
+          ])
+        )
+      );
   }
 
   getGuarantors(loanId: string): Observable<any> {

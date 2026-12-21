@@ -13922,5 +13922,27 @@
       "INTEREST_VAT": "IVA sobre juros",
       "FEE_VAT": "IVA sobre encargos"
     }
+  },
+  "repaymentSchedule": {
+    "installment": "Prestação",
+    "loanBalance": "Saldo do empréstimo",
+    "ordinaryInterest": "Juros remuneratórios",
+    "lateInterest": "Juros de mora",
+    "vat": "IVA",
+    "vatUnavailable": "IVA indisponível.",
+    "unavailable": "Indisponível",
+    "notApplicable": "Não aplicável",
+    "partial": "Parcial",
+    "pending": "Pendente",
+    "exportExcel": "Exportar para Excel",
+    "vatLegend": "… Indisponível · — Não aplicável",
+    "vatBasis": "O IVA projetado fica fora dos montantes devidos. O IVA registado está incluído.",
+    "loadingVat": "A carregar a discriminação do IVA…",
+    "partialVat": "Alguns dados do IVA estão indisponíveis.",
+    "vatForbidden": "Não tem permissão para consultar a discriminação do IVA.",
+    "outsideCharges": "Encargos fora das prestações: {{amount}} mais {{vat}} de IVA registado.",
+    "deferredInterest": "Os juros remuneratórios incluem os juros diferidos recuperados, quando aplicável.",
+    "projectedVat": "IVA projetado",
+    "recordedVat": "IVA registado"
   }
 }

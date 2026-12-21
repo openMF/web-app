@@ -13922,5 +13922,27 @@
       "INTEREST_VAT": "Palūkanų PVM",
       "FEE_VAT": "Mokesčio PVM"
     }
+  },
+  "repaymentSchedule": {
+    "installment": "Įmoka",
+    "loanBalance": "Paskolos likutis",
+    "ordinaryInterest": "Įprastos palūkanos",
+    "lateInterest": "Delspinigiai",
+    "vat": "PVM",
+    "vatUnavailable": "PVM duomenys neprieinami.",
+    "unavailable": "Neprieinama",
+    "notApplicable": "Netaikoma",
+    "partial": "Dalinė",
+    "pending": "Laukiama",
+    "exportExcel": "Eksportuoti į „Excel“",
+    "vatLegend": "… Neprieinama · — Netaikoma",
+    "vatBasis": "Prognozuojamas PVM į mokėtinas sumas neįtrauktas. Užregistruotas PVM įtrauktas.",
+    "loadingVat": "Įkeliama PVM išklotinė…",
+    "partialVat": "Kai kurie PVM duomenys neprieinami.",
+    "vatForbidden": "Neturite teisės peržiūrėti PVM išklotinės.",
+    "outsideCharges": "Mokesčiai ne pagal įmokas: {{amount}} ir {{vat}} užregistruoto PVM.",
+    "deferredInterest": "Įprastos palūkanos apima visas susigrąžintas atidėtas palūkanas.",
+    "projectedVat": "Prognozuojamas PVM",
+    "recordedVat": "Užregistruotas PVM"
   }
 }

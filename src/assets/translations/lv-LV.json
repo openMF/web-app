@@ -13922,5 +13922,27 @@
       "INTEREST_VAT": "Procentu PVN",
       "FEE_VAT": "Maksas PVN"
     }
+  },
+  "repaymentSchedule": {
+    "installment": "Maksājums",
+    "loanBalance": "Aizdevuma atlikums",
+    "ordinaryInterest": "Parastie procenti",
+    "lateInterest": "Nokavējuma procenti",
+    "vat": "PVN",
+    "vatUnavailable": "PVN dati nav pieejami.",
+    "unavailable": "Nav pieejams",
+    "notApplicable": "Nav piemērojams",
+    "partial": "Daļējs",
+    "pending": "Gaida apmaksu",
+    "exportExcel": "Eksportēt uz Excel",
+    "vatLegend": "… Nav pieejams · — Nav piemērojams",
+    "vatBasis": "Prognozētais PVN nav iekļauts maksājamajās summās. Reģistrētais PVN ir iekļauts.",
+    "loadingVat": "Ielādē PVN sadalījumu…",
+    "partialVat": "Daži PVN dati nav pieejami.",
+    "vatForbidden": "Jums nav atļaujas skatīt PVN sadalījumu.",
+    "outsideCharges": "Izmaksas ārpus maksājumu grafika: {{amount}} un {{vat}} reģistrētais PVN.",
+    "deferredInterest": "Parastajos procentos ietverti atgūtie atliktie procenti.",
+    "projectedVat": "Prognozētais PVN",
+    "recordedVat": "Reģistrētais PVN"
   }
 }

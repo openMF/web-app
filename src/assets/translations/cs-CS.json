@@ -13924,5 +13924,27 @@
       "INTEREST_VAT": "DPH z úroků",
       "FEE_VAT": "DPH z poplatku"
     }
+  },
+  "repaymentSchedule": {
+    "installment": "Splátka",
+    "loanBalance": "Zůstatek úvěru",
+    "ordinaryInterest": "Řádný úrok",
+    "lateInterest": "Úrok z prodlení",
+    "vat": "DPH",
+    "vatUnavailable": "DPH není k dispozici.",
+    "unavailable": "Nedostupné",
+    "notApplicable": "Nevztahuje se",
+    "partial": "Částečně uhrazeno",
+    "pending": "Čeká na úhradu",
+    "exportExcel": "Exportovat do Excelu",
+    "vatLegend": "… Nedostupné · — Nevztahuje se",
+    "vatBasis": "Předpokládaná DPH není ve splatných částkách. Evidovaná DPH je zahrnuta.",
+    "loadingVat": "Načítání rozpisu DPH…",
+    "partialVat": "Některé údaje o DPH nejsou k dispozici.",
+    "vatForbidden": "Nemáte oprávnění zobrazit rozpis DPH.",
+    "outsideCharges": "Poplatky mimo splátky: {{amount}} plus {{vat}} evidované DPH.",
+    "deferredInterest": "Řádný úrok zahrnuje případný splacený odložený úrok.",
+    "projectedVat": "Předpokládaná DPH",
+    "recordedVat": "Evidovaná DPH"
   }
 }

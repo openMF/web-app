@@ -13922,5 +13922,27 @@
       "INTEREST_VAT": "IVA sugli interessi",
       "FEE_VAT": "IVA sugli oneri"
     }
+  },
+  "repaymentSchedule": {
+    "installment": "Rata",
+    "loanBalance": "Saldo del prestito",
+    "ordinaryInterest": "Interessi ordinari",
+    "lateInterest": "Interessi di mora",
+    "vat": "IVA",
+    "vatUnavailable": "IVA non disponibile.",
+    "unavailable": "Non disponibile",
+    "notApplicable": "Non applicabile",
+    "partial": "Parziale",
+    "pending": "In sospeso",
+    "exportExcel": "Esporta in Excel",
+    "vatLegend": "… Non disponibile · — Non applicabile",
+    "vatBasis": "L’IVA prevista è esclusa dagli importi dovuti. L’IVA registrata è inclusa.",
+    "loadingVat": "Caricamento del dettaglio IVA…",
+    "partialVat": "Alcuni dati IVA non sono disponibili.",
+    "vatForbidden": "Non hai il permesso di visualizzare il dettaglio IVA.",
+    "outsideCharges": "Spese fuori rata: {{amount}} più {{vat}} di IVA registrata.",
+    "deferredInterest": "Gli interessi ordinari includono gli eventuali interessi differiti recuperati.",
+    "projectedVat": "IVA prevista",
+    "recordedVat": "IVA registrata"
   }
 }
