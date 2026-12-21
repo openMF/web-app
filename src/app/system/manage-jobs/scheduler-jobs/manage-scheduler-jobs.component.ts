@@ -8,15 +8,20 @@
 
 /** Angular Imports */
 import {
+  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  ElementRef,
   OnInit,
   TemplateRef,
-  ElementRef,
   ViewChild,
-  AfterViewInit,
-  inject
+  computed,
+  inject,
+  signal
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl } from '@angular/forms';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import {
@@ -30,36 +35,61 @@ import {
   MatHeaderRowDef,
   MatHeaderRow,
   MatRowDef,
-  MatRow
+  MatRow,
+  MatNoDataRow
 } from '@angular/material/table';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { SelectionModel } from '@angular/cdk/collections';
 import { MatDialog } from '@angular/material/dialog';
-
-/** rxjs Imports */
-import { SystemService } from '../../system.service';
+import { MatChipListbox, MatChipOption } from '@angular/material/chips';
+import { MatIconButton } from '@angular/material/button';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatPrefix } from '@angular/material/form-field';
+import { MatTooltip } from '@angular/material/tooltip';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { Subscription } from 'rxjs';
+import { debounceTime, finalize } from 'rxjs/operators';
 
 /** Custom Services */
+import { SystemService } from '../../system.service';
 import { PopoverService } from '../../../configuration-wizard/popover/popover.service';
 import { ConfigurationWizardService } from '../../../configuration-wizard/configuration-wizard.service';
 
 /** Custom Dialog Component */
 import { NextStepDialogComponent } from '../../../configuration-wizard/next-step-dialog/next-step-dialog.component';
 import { CustomParametersPopoverComponent } from './custom-parameters-popover/custom-parameters-popover.component';
-import { SchedulerJob } from './models/scheduler-job.model';
 import { ErrorLogPopoverComponent } from './error-log-popover/error-log-popover.component';
 import { RunSelectedJobsPopoverComponent } from './run-selected-jobs-popover/run-selected-jobs-popover.component';
-import { NgClass } from '@angular/common';
-import { MatButton, MatIconButton } from '@angular/material/button';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { MatCheckbox } from '@angular/material/checkbox';
-import { MatTooltip } from '@angular/material/tooltip';
+
+/** Custom Models and Helpers */
+import { SchedulerJob } from './models/scheduler-job.model';
+import {
+  JOB_RUN_STATE_LABELS,
+  JOB_STATUS_FILTER_LABELS,
+  JOB_STATUS_FILTERS,
+  JobErrorSummary,
+  JobRunState,
+  JobStatusFilter,
+  compareJobsForDisplay,
+  countJobsByStatus,
+  jobRunState,
+  jobSortValue,
+  lastRunDuration,
+  matchesSearch,
+  matchesStatusFilter,
+  summarizeJobError
+} from './scheduler-job-presentation';
 import { DatetimeFormatPipe } from '../../../pipes/datetime-format.pipe';
-import { YesnoPipe } from '../../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+
+/** How long to wait after typing before filtering the table. */
+export const SEARCH_DEBOUNCE_MS = 250;
 
 /**
  * Manage scheduler jobs component.
+ *
+ * Shows the scheduler's status, a summary of the jobs by state that doubles as a quick filter, the jobs table and a
+ * panel with the details and last run of the selected job.
  */
 @Component({
   selector: 'mifosx-manage-scheduler-jobs',
@@ -68,12 +98,15 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     FaIconComponent,
+    MatChipListbox,
+    MatChipOption,
+    MatPrefix,
+    MatProgressBar,
     MatTable,
     MatSort,
     MatColumnDef,
     MatHeaderCellDef,
     MatHeaderCell,
-    MatCheckbox,
     MatCellDef,
     MatCell,
     MatSortHeader,
@@ -83,43 +116,75 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatHeaderRow,
     MatRowDef,
     MatRow,
-    NgClass,
+    MatNoDataRow,
     MatPaginator,
-    DatetimeFormatPipe,
-    YesnoPipe
+    DatetimeFormatPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ManageSchedulerJobsComponent implements OnInit, AfterViewInit {
-  private route = inject(ActivatedRoute);
   private systemService = inject(SystemService);
   private router = inject(Router);
   private dialog = inject(MatDialog);
-  private configurationWizardService = inject(ConfigurationWizardService);
+  private destroyRef = inject(DestroyRef);
+  configurationWizardService = inject(ConfigurationWizardService);
   private popoverService = inject(PopoverService);
 
-  /** Jobs data. */
-  jobData: any;
-  /** Scheduler data */
-  schedulerData: any;
   /** Columns to be displayed in manage scheduler jobs table. */
-  displayedColumns: string[] = [
+  readonly displayedColumns: string[] = [
     'select',
     'displayName',
-    'active',
-    'previousRunTime',
-    'currentlyRunning',
-    'nextRunTime',
-    'errorLog'
+    'status',
+    'lastRun',
+    'nextRunTime'
   ];
+  readonly statusFilters = JOB_STATUS_FILTERS;
+  readonly statusFilterLabels = JOB_STATUS_FILTER_LABELS;
+  readonly runStateLabels = JOB_RUN_STATE_LABELS;
+
   /** Data source for manage scheduler jobs table. */
-  dataSource: MatTableDataSource<any>;
-  /** Initialize Selection */
-  selection = new SelectionModel<any>(true, []);
-  /** Scheduler Status */
-  schedulerActive = false;
-  /** Jobs counter */
-  jobsCounter: any = 0;
+  readonly dataSource = new MatTableDataSource<SchedulerJob>([]);
+  /** Jobs chosen to run or to run with custom parameters. */
+  readonly selection = new SelectionModel<SchedulerJob>(true, [], true, (a, b) => a.jobId === b.jobId);
+
+  readonly searchControl = new FormControl('', { nonNullable: true });
+  readonly statusControl = new FormControl<JobStatusFilter>('ALL', { nonNullable: true });
+
+  /** Every job Fineract returned, or `null` before the first load. */
+  readonly jobs = signal<SchedulerJob[] | null>(null);
+  readonly loading = signal(false);
+  readonly loadFailed = signal(false);
+  /** Whether the scheduler runs jobs on their schedules, or `null` while unknown. */
+  readonly schedulerActive = signal<boolean | null>(null);
+  readonly schedulerStatusFailed = signal(false);
+  /** True from sending a scheduler command until its status has been read again. */
+  readonly schedulerUpdating = signal(false);
+  /** The scheduler status read still pending, cancelled when a newer read or a command replaces it. */
+  private schedulerStatusRead?: Subscription;
+  /** Id of the job shown in the details panel. */
+  readonly selectedJobId = signal<number | null>(null);
+  /** Bumped when the selection or the filtered rows change, so the toolbar and header checkbox update. */
+  private readonly selectionVersion = signal(0);
+
+  readonly statusCounts = computed(() => countJobsByStatus(this.jobs() ?? []));
+  readonly selectedJob = computed(() => this.jobs()?.find((job) => job.jobId === this.selectedJobId()) ?? null);
+  readonly selectedJobError = computed<JobErrorSummary | null>(() => {
+    const job = this.selectedJob();
+    return job && jobRunState(job) === 'failed' ? summarizeJobError(job.lastRunHistory?.jobRunErrorMessage) : null;
+  });
+  readonly selectedCount = computed(() => {
+    this.selectionVersion();
+    return this.selection.selected.length;
+  });
+  readonly allVisibleSelected = computed(() => {
+    this.selectionVersion();
+    const selectable = this.selectableRows();
+    return selectable.length > 0 && selectable.every((job) => this.selection.isSelected(job));
+  });
+  readonly someVisibleSelected = computed(() => {
+    this.selectionVersion();
+    return !this.allVisibleSelected() && this.selectableRows().some((job) => this.selection.isSelected(job));
+  });
 
   /** Paginator for table. */
   @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
@@ -135,126 +200,170 @@ export class ManageSchedulerJobsComponent implements OnInit, AfterViewInit {
   /* Template for popover on jobs table */
   @ViewChild('templateJobsTable') templateJobsTable: TemplateRef<any>;
 
-  /**
-   * Retrieves the scheduler jobs data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {Matdialog} matdialog Matdialog.
-   * @param {Router} router Router for navigation.
-   * @param {ConfigurationWizardService} configurationWizardService ConfigurationWizard Service.
-   * @param {PopoverService} popoverService PopoverService.
-   */
-  constructor() {
-    this.route.data.subscribe((data: { jobsScheduler: any }) => {
-      if (data.jobsScheduler) {
-        this.jobData = data.jobsScheduler[0];
-        this.schedulerData = data.jobsScheduler[1];
-      }
-    });
-  }
-
-  /**
-   * Filters data in manage scheduler jobs table based on passed value.
-   * @param {string} filterValue Value to filter data.
-   */
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-  }
-
-  /**
-   * Whether the number of selected elements matches the total number of rows.
-   */
-  isAllSelected() {
-    const numSelected = this.selection.selected.length;
-    return numSelected === this.jobsCounter;
-  }
-
-  /**
-   * Selects all rows if they are not all selected; otherwise clear selection.
-   */
-  masterToggle() {
-    this.isAllSelected() ? this.selection.clear() : this.dataSource.data.forEach((row) => this.selection.select(row));
-  }
-
-  /**
-   * Sets the manage scheduler jobs table.
-   */
   ngOnInit() {
+    this.dataSource.paginator = this.paginator;
+    this.dataSource.sort = this.sort;
+    this.dataSource.sortingDataAccessor = (job, column) => jobSortValue(job, column);
+    this.dataSource.filterPredicate = (job) =>
+      matchesStatusFilter(job, this.statusControl.value) &&
+      matchesSearch(job, this.searchControl.value.trim().toLowerCase());
+
+    this.searchControl.valueChanges
+      .pipe(debounceTime(SEARCH_DEBOUNCE_MS), takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.applyFilters());
+    this.statusControl.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((status) => {
+      // Clicking the selected chip deselects it, so an empty selection falls back to all jobs.
+      if (!status) {
+        this.statusControl.setValue('ALL');
+        return;
+      }
+      this.applyFilters();
+    });
+    this.selection.changed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.selectionChanged());
+
     this.setJobs();
     this.getScheduler();
   }
 
-  /**
-   * Initializes the data source, paginator and sorter for manage scheduler jobs table.
-   */
+  /** Loads the jobs, keeping the details panel on the same job when it is still listed. */
   setJobs() {
-    this.systemService.getJobs().subscribe((jobData: any[]) => {
-      const sortedData = jobData.sort((a, b) => b.active - a.active || this.sortByName(a, b));
-      this.dataSource = new MatTableDataSource(sortedData);
-      this.dataSource.paginator = this.paginator;
-      this.dataSource.sort = this.sort;
-      this.jobsCounter = sortedData.length;
-      this.selection.clear();
-      this.dataSource.sortingDataAccessor = (item, property) => {
-        switch (property) {
-          case 'previousRunStatus':
-            return item.lastRunHistory.status;
-          case 'errorLog':
-            return item.lastRunHistory.status;
-          case 'previousRunTime':
-            return new Date(item.lastRunHistory.jobRunStartTime);
-          case 'nextRunTime':
-            return new Date(item.nextRunTime);
-          default:
-            return item[property];
+    this.loading.set(true);
+    this.systemService
+      .getJobs()
+      .pipe(
+        finalize(() => this.loading.set(false)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: (jobData: SchedulerJob[]) => {
+          const jobs = [...(jobData ?? [])].sort(compareJobsForDisplay);
+          // Cleared only now, so the rows of a failed load stay hidden while a retry is pending.
+          this.loadFailed.set(false);
+          this.selection.clear();
+          this.jobs.set(jobs);
+          this.dataSource.data = jobs;
+          this.applyFilters();
+          if (!jobs.some((job) => job.jobId === this.selectedJobId())) this.selectedJobId.set(null);
+        },
+        error: () => {
+          // The rows are hidden, so no job should stay selected to run.
+          this.selection.clear();
+          this.loadFailed.set(true);
         }
-      };
-    });
+      });
   }
 
-  sortByName(a: any, b: any): number {
-    // Sort on name
-    if (a.displayName < b.displayName) {
-      return -1;
-    }
-    if (a.displayName > b.displayName) {
-      return 1;
-    }
-    // Both idential, return 0
-    return 0;
-  }
-
-  getScheduler() {
-    this.systemService.getScheduler().subscribe((schedulerData: any) => {
-      this.schedulerData = schedulerData;
-      this.schedulerActive = this.schedulerData.active;
-    });
+  /** Reads the scheduler's status, cancelling any read still pending so an older answer never replaces a newer one. */
+  getScheduler(): void {
+    this.schedulerStatusRead?.unsubscribe();
+    this.schedulerStatusRead = this.systemService
+      .getScheduler()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (schedulerData: { active: boolean }) => {
+          this.schedulerActive.set(schedulerData?.active === true);
+          this.schedulerStatusFailed.set(false);
+          this.schedulerUpdating.set(false);
+        },
+        error: () => {
+          this.schedulerActive.set(null);
+          this.schedulerStatusFailed.set(true);
+          this.schedulerUpdating.set(false);
+        }
+      });
   }
 
   suspendScheduler(): void {
-    this.systemService.runCommandOnScheduler('stop').subscribe(() => {
-      this.getScheduler();
-    });
+    this.runSchedulerCommand('stop');
   }
 
   activateScheduler(): void {
-    this.systemService.runCommandOnScheduler('start').subscribe(() => {
-      this.getScheduler();
-    });
+    this.runSchedulerCommand('start');
   }
 
-  isAnyJobSelected(): boolean {
-    return this.selection.selected.length > 0;
-  }
-
-  runSelectedJobs(): void {
-    this.selection.selected.forEach((job) => {
-      this.systemService.runSelectedJob(job.jobId);
-    });
+  /** Sends a scheduler command, keeping the action disabled until the status has been read again. */
+  private runSchedulerCommand(command: 'start' | 'stop'): void {
+    // A status read from before the command must not replace the one read after it.
+    this.schedulerStatusRead?.unsubscribe();
+    this.schedulerUpdating.set(true);
+    this.systemService
+      .runCommandOnScheduler(command)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({ next: () => this.getScheduler(), error: () => this.getScheduler() });
   }
 
   refresh(): void {
     this.setJobs();
+    // While a command is pending, its own status read follows it.
+    if (!this.schedulerUpdating()) this.getScheduler();
   }
+
+  /** Shows only the jobs under the given quick filter. */
+  filterByStatus(filter: JobStatusFilter): void {
+    this.statusControl.setValue(filter);
+  }
+
+  clearFilters(): void {
+    this.searchControl.setValue('', { emitEvent: false });
+    this.statusControl.setValue('ALL', { emitEvent: false });
+    this.applyFilters();
+  }
+
+  get hasFilters(): boolean {
+    return this.statusControl.value !== 'ALL' || this.searchControl.value.trim() !== '';
+  }
+
+  private applyFilters(): void {
+    // Any non-empty value makes the table run the predicate, which reads the controls directly.
+    this.dataSource.filter = `${this.statusControl.value}|${this.searchControl.value.trim().toLowerCase()}`;
+    this.paginator?.firstPage();
+    this.selectionChanged();
+  }
+
+  private selectionChanged(): void {
+    this.selectionVersion.update((version) => version + 1);
+  }
+
+  /** Visible jobs that can be selected: a running job cannot be started again. */
+  private selectableRows(): SchedulerJob[] {
+    return this.dataSource.filteredData.filter((job) => !job.currentlyRunning);
+  }
+
+  isAnyJobSelected(): boolean {
+    return this.selectedCount() > 0;
+  }
+
+  /** Selects every visible job that can run, or clears them when they are all selected already. */
+  masterToggle(): void {
+    const rows = this.selectableRows();
+    if (this.allVisibleSelected()) {
+      this.selection.deselect(...rows);
+    } else {
+      this.selection.select(...rows);
+    }
+  }
+
+  clearSelection(): void {
+    this.selection.clear();
+  }
+
+  /** Opens the job in the details panel, or closes the panel when it is already open on it. */
+  toggleDetails(job: SchedulerJob): void {
+    this.selectedJobId.set(this.selectedJobId() === job.jobId ? null : job.jobId);
+  }
+
+  closeDetails(): void {
+    this.selectedJobId.set(null);
+  }
+
+  runState(job: SchedulerJob): JobRunState {
+    return jobRunState(job);
+  }
+
+  duration(job: SchedulerJob): string | null {
+    return lastRunDuration(job);
+  }
+
   /**
    * Popover function
    * @param template TemplateRef<any>.
@@ -364,10 +473,9 @@ export class ManageSchedulerJobsComponent implements OnInit, AfterViewInit {
 
     dialog.componentInstance.confirmedJobs.subscribe((result) => {
       if (result) {
-        const selectedJobs = this.selection.selected;
         const confirmedJobIds = result.map((job) => job.jobId);
 
-        selectedJobs.forEach((job) => {
+        this.selection.selected.forEach((job) => {
           if (!confirmedJobIds.includes(job.jobId)) {
             this.selection.deselect(job);
           }
@@ -376,16 +484,5 @@ export class ManageSchedulerJobsComponent implements OnInit, AfterViewInit {
         dialog.close();
       }
     });
-  }
-
-  jobWithError(job: any): boolean {
-    return !(job.lastRunHistory && job.lastRunHistory.status === 'success');
-  }
-
-  rowColor(job: any): string {
-    if (this.jobWithError(job)) {
-      return 'job-error';
-    }
-    return '';
   }
 }

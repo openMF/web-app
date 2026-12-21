@@ -2240,6 +2240,7 @@
       "Edit Code": "Editar código",
       "Edit Criteria Definition": "Editar Definição de Critérios",
       "Edit Job Custom Parameters": "Editar parâmetros personalizados do trabalho",
+      "Edit Payment": "Editar pagamento",
       "Edit Schedule": "Editar agendamento",
       "Edit Survey": "Editar pesquisa",
       "Enable": "Habilitar",
@@ -2454,7 +2455,10 @@
       "Create Fee Refund": "Criar reembolso de taxa",
       "Stay on this page": "Permanecer nesta página",
       "Leave and discard changes": "Sair e descartar alterações",
-      "Clear filters": "Limpar filtros"
+      "Clear filters": "Limpar filtros",
+      "Clear selection": "Limpar seleção",
+      "View Error Log": "Ver registo de erros",
+      "Open": "Abrir"
     },
     "catalogs": {
       "% Amount": "Quantia",
@@ -2759,7 +2763,11 @@
       "Dates and holidays": "Datas e feriados",
       "Events and integrations": "Eventos e integrações",
       "Locked after setup": "Bloqueada após a configuração inicial",
-      "Security": "Segurança"
+      "Security": "Segurança",
+      "Suspended": "Suspenso",
+      "Failed": "Falhou",
+      "Never run": "Nunca executado",
+      "Succeeded": "Concluído com êxito"
     },
     "commons": {
       "50 characters long": "50 caracteres",
@@ -3505,7 +3513,8 @@
       "Connection": "Ligação",
       "Versions": "Versões",
       "Session": "Sessão",
-      "Unsaved Changes": "Alterações não guardadas"
+      "Unsaved Changes": "Alterações não guardadas",
+      "Why the last run failed": "Porque falhou a última execução"
     },
     "inputs": {
       "Search by name or GL code": "Pesquisar por nome ou código contabilístico",
@@ -5649,7 +5658,9 @@
       "Total Interest Refund": "Reembolso total de juros",
       "Total Fee Refund": "Reembolso total de taxa",
       "Search reports": "Pesquisar por nome, descrição ou parâmetro",
-      "Search configurations": "Pesquisar por nome, descrição ou valor"
+      "Search configurations": "Pesquisar por nome, descrição ou valor",
+      "Search jobs by name or short name": "Pesquisar trabalhos por nome ou nome curto",
+      "Select all": "Selecionar tudo"
     },
     "links": {
       "Community": "Comunidade",
@@ -7253,7 +7264,17 @@
       "Global configurations description": "Definições de todo o sistema que controlam o comportamento da plataforma.",
       "No configurations found": "Nenhuma configuração encontrada.",
       "No configurations match the filters": "Nenhuma configuração corresponde aos filtros.",
-      "Not set": "Não definido"
+      "Not set": "Não definido",
+      "Scheduler active description": "Os trabalhos ativos são executados automaticamente de acordo com o respetivo agendamento.",
+      "Scheduler suspended description": "Os trabalhos não são executados de acordo com o agendamento até o agendador ser ativado. Pode continuar a executá-los manualmente.",
+      "Jobs selected": "{{count}} selecionados",
+      "Scheduler jobs could not be loaded": "Não foi possível carregar os trabalhos do agendador.",
+      "Scheduler status could not be loaded": "Não foi possível carregar o estado do agendador.",
+      "Not scheduled": "Não agendado",
+      "No jobs match the filters": "Nenhum trabalho corresponde aos filtros.",
+      "No scheduler jobs found": "Não foram encontrados trabalhos do agendador.",
+      "This job has not run yet": "Este trabalho ainda não foi executado.",
+      "No error message was recorded": "Não foi registada nenhuma mensagem de erro."
     },
     "permissions": {
       "actions": {

@@ -2242,6 +2242,7 @@
       "Edit Code": "Editar Código",
       "Edit Criteria Definition": "Editar Definición de Criterios",
       "Edit Job Custom Parameters": "Editar parámetros personalizados del trabajo",
+      "Edit Payment": "Editar Pago",
       "Edit Schedule": "Editar Calendario",
       "Edit Survey": "Editar Encuesta",
       "Enable": "Permitir",
@@ -2454,7 +2455,10 @@
       "Create Fee Refund": "Crear reembolso de comisión",
       "Stay on this page": "Permanecer en esta página",
       "Leave and discard changes": "Salir y descartar cambios",
-      "Clear filters": "Borrar filtros"
+      "Clear filters": "Borrar filtros",
+      "Clear selection": "Borrar selección",
+      "View Error Log": "Ver registro de errores",
+      "Open": "Abrir"
     },
     "catalogs": {
       "% Amount": "% Monto",
@@ -2759,7 +2763,11 @@
       "Dates and holidays": "Fechas y feriados",
       "Events and integrations": "Eventos e integraciones",
       "Locked after setup": "Bloqueada tras la configuración inicial",
-      "Security": "Seguridad"
+      "Security": "Seguridad",
+      "Suspended": "Suspendido",
+      "Failed": "Fallido",
+      "Never run": "Nunca ejecutado",
+      "Succeeded": "Exitoso"
     },
     "commons": {
       "50 characters long": "50 caracteres de largo",
@@ -3505,7 +3513,8 @@
       "Connection": "Conexión",
       "Versions": "Versiones",
       "Session": "Sesión",
-      "Unsaved Changes": "Cambios sin guardar"
+      "Unsaved Changes": "Cambios sin guardar",
+      "Why the last run failed": "Por qué falló la última ejecución"
     },
     "inputs": {
       "Search by name or GL code": "Buscar por nombre o código contable",
@@ -5649,7 +5658,9 @@
       "Total Interest Refund": "Reembolso total de intereses",
       "Total Fee Refund": "Reembolso total de comisión",
       "Search reports": "Buscar por nombre, descripción o parámetro",
-      "Search configurations": "Buscar por nombre, descripción o valor"
+      "Search configurations": "Buscar por nombre, descripción o valor",
+      "Search jobs by name or short name": "Buscar procesos por nombre o clave",
+      "Select all": "Seleccionar todo"
     },
     "links": {
       "Community": "Comunidad",
@@ -7253,7 +7264,17 @@
       "Global configurations description": "Ajustes de todo el sistema que controlan el comportamiento de la plataforma.",
       "No configurations found": "No se encontraron configuraciones.",
       "No configurations match the filters": "Ninguna configuración coincide con los filtros.",
-      "Not set": "Sin definir"
+      "Not set": "Sin definir",
+      "Scheduler active description": "Los procesos activos se ejecutan automáticamente según su programación.",
+      "Scheduler suspended description": "Los procesos no se ejecutan según su programación hasta que se active el programador. Aún puede ejecutarlos manualmente.",
+      "Jobs selected": "{{count}} seleccionados",
+      "Scheduler jobs could not be loaded": "No se pudieron cargar los procesos del programador.",
+      "Scheduler status could not be loaded": "No se pudo cargar el estado del programador.",
+      "Not scheduled": "Sin programar",
+      "No jobs match the filters": "Ningún proceso coincide con los filtros.",
+      "No scheduler jobs found": "No se encontraron procesos del programador.",
+      "This job has not run yet": "Este proceso aún no se ha ejecutado.",
+      "No error message was recorded": "No se registró ningún mensaje de error."
     },
     "permissions": {
       "actions": {

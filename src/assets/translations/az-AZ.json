@@ -1927,6 +1927,7 @@
       "Edit Code": "Kodu redaktə et",
       "Edit Criteria Definition": "Meyarın tərifini redaktə et",
       "Edit Job Custom Parameters": "Tapşırığın fərdi parametrlərini redaktə et",
+      "Edit Payment": "Ödənişi redaktə et",
       "Edit Schedule": "Qrafiki redaktə et",
       "Edit Survey": "Sorğunu redaktə et",
       "Enable": "Aktivləşdir",
@@ -2134,7 +2135,10 @@
       "Create Fee Refund": "Komissiya qaytarılmasını yarat",
       "Stay on this page": "Bu səhifədə qal",
       "Leave and discard changes": "Çıx və dəyişiklikləri ləğv et",
-      "Clear filters": "Filtrləri təmizlə"
+      "Clear filters": "Filtrləri təmizlə",
+      "Clear selection": "Seçimi təmizlə",
+      "View Error Log": "Xəta jurnalına bax",
+      "Open": "Aç"
     },
     "catalogs": {
       "% Amount": "Məbləğin %-i",
@@ -2439,7 +2443,11 @@
       "Dates and holidays": "Tarixlər və bayramlar",
       "Events and integrations": "Hadisələr və inteqrasiyalar",
       "Locked after setup": "Quraşdırmadan sonra kilidlənib",
-      "Security": "Təhlükəsizlik"
+      "Security": "Təhlükəsizlik",
+      "Suspended": "Dayandırılıb",
+      "Failed": "Uğursuz",
+      "Never run": "Heç icra olunmayıb",
+      "Succeeded": "Uğurlu"
     },
     "commons": {
       "50 characters long": "50 simvol uzunluğunda",
@@ -3185,7 +3193,8 @@
       "Connection": "Bağlantı",
       "Versions": "Versiyalar",
       "Session": "Sessiya",
-      "Unsaved Changes": "Saxlanmamış dəyişikliklər"
+      "Unsaved Changes": "Saxlanmamış dəyişikliklər",
+      "Why the last run failed": "Son icra niyə uğursuz oldu"
     },
     "inputs": {
       "Search by name or GL code": "Ad və ya BK kodu ilə axtarın",
@@ -5323,7 +5332,9 @@
       "Total Interest Refund": "Ümumi faiz qaytarılması",
       "Total Fee Refund": "Ümumi komissiya qaytarılması",
       "Search reports": "Ad, təsvir və ya parametrə görə axtar",
-      "Search configurations": "Ad, təsvir və ya dəyərə görə axtar"
+      "Search configurations": "Ad, təsvir və ya dəyərə görə axtar",
+      "Search jobs by name or short name": "Tapşırıqları ada və ya qısa ada görə axtar",
+      "Select all": "Hamısını seç"
     },
     "links": {
       "Community": "İcma",
@@ -6927,7 +6938,17 @@
       "Global configurations description": "Platformanın işini idarə edən sistem üzrə parametrlər.",
       "No configurations found": "Konfiqurasiya tapılmadı.",
       "No configurations match the filters": "Filtrlərə uyğun konfiqurasiya yoxdur.",
-      "Not set": "Təyin edilməyib"
+      "Not set": "Təyin edilməyib",
+      "Scheduler active description": "Aktiv tapşırıqlar cədvəllərinə uyğun avtomatik icra olunur.",
+      "Scheduler suspended description": "Planlaşdırıcı aktivləşdirilənə qədər tapşırıqlar cədvəl üzrə icra olunmur. Onları yenə də əl ilə icra edə bilərsiniz.",
+      "Jobs selected": "{{count}} seçilib",
+      "Scheduler jobs could not be loaded": "Planlaşdırıcı tapşırıqları yüklənə bilmədi.",
+      "Scheduler status could not be loaded": "Planlaşdırıcının statusu yüklənə bilmədi.",
+      "Not scheduled": "Planlaşdırılmayıb",
+      "No jobs match the filters": "Filtrlərə uyğun tapşırıq yoxdur.",
+      "No scheduler jobs found": "Planlaşdırıcı tapşırığı tapılmadı.",
+      "This job has not run yet": "Bu tapşırıq hələ icra olunmayıb.",
+      "No error message was recorded": "Heç bir xəta mesajı qeydə alınmayıb."
     },
     "permissions": {
       "actions": {

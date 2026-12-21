@@ -2240,6 +2240,7 @@
       "Edit Code": "Rediģēt kodu",
       "Edit Criteria Definition": "Rediģēt kritēriju definīciju",
       "Edit Job Custom Parameters": "Rediģēt darba pielāgotos parametrus",
+      "Edit Payment": "Rediģēt maksājumu",
       "Edit Schedule": "Rediģēt grafiku",
       "Edit Survey": "Rediģēt aptauju",
       "Enable": "Iespējot",
@@ -2454,7 +2455,10 @@
       "Create Fee Refund": "Izveidot maksas atmaksu",
       "Stay on this page": "Palikt šajā lapā",
       "Leave and discard changes": "Aiziet un atmest izmaiņas",
-      "Clear filters": "Notīrīt filtrus"
+      "Clear filters": "Notīrīt filtrus",
+      "Clear selection": "Notīrīt atlasi",
+      "View Error Log": "Skatīt kļūdu žurnālu",
+      "Open": "Atvērt"
     },
     "catalogs": {
       "% Amount": "Summa",
@@ -2759,7 +2763,11 @@
       "Dates and holidays": "Datumi un svētku dienas",
       "Events and integrations": "Notikumi un integrācijas",
       "Locked after setup": "Bloķēta pēc iestatīšanas",
-      "Security": "Drošība"
+      "Security": "Drošība",
+      "Suspended": "Apturēts",
+      "Failed": "Neizdevās",
+      "Never run": "Nekad nav palaists",
+      "Succeeded": "Izdevās"
     },
     "commons": {
       "50 characters long": "50 rakstzīmes garš",
@@ -3505,7 +3513,8 @@
       "Connection": "Savienojums",
       "Versions": "Versijas",
       "Session": "Sesija",
-      "Unsaved Changes": "Nesaglabātas izmaiņas"
+      "Unsaved Changes": "Nesaglabātas izmaiņas",
+      "Why the last run failed": "Kāpēc pēdējā izpilde neizdevās"
     },
     "inputs": {
       "Search by name or GL code": "Meklēt pēc nosaukuma vai virsgrāmatas koda",
@@ -5649,7 +5658,9 @@
       "Total Interest Refund": "Kopējā procentu atmaksa",
       "Total Fee Refund": "Kopējā maksas atmaksa",
       "Search reports": "Meklēt pēc nosaukuma, apraksta vai parametra",
-      "Search configurations": "Meklēt pēc nosaukuma, apraksta vai vērtības"
+      "Search configurations": "Meklēt pēc nosaukuma, apraksta vai vērtības",
+      "Search jobs by name or short name": "Meklēt darbus pēc nosaukuma vai īsā nosaukuma",
+      "Select all": "Atlasīt visu"
     },
     "links": {
       "Community": "kopiena",
@@ -7253,7 +7264,17 @@
       "Global configurations description": "Visas sistēmas iestatījumi, kas nosaka platformas darbību.",
       "No configurations found": "Konfigurācijas nav atrastas.",
       "No configurations match the filters": "Neviena konfigurācija neatbilst filtriem.",
-      "Not set": "Nav iestatīts"
+      "Not set": "Nav iestatīts",
+      "Scheduler active description": "Aktīvie darbi tiek izpildīti automātiski saskaņā ar to grafiku.",
+      "Scheduler suspended description": "Kamēr plānotājs nav aktivizēts, darbi netiek izpildīti saskaņā ar grafiku. Tos joprojām var palaist manuāli.",
+      "Jobs selected": "Atlasīti: {{count}}",
+      "Scheduler jobs could not be loaded": "Neizdevās ielādēt plānotāja darbus.",
+      "Scheduler status could not be loaded": "Neizdevās ielādēt plānotāja statusu.",
+      "Not scheduled": "Nav ieplānots",
+      "No jobs match the filters": "Neviens darbs neatbilst filtriem.",
+      "No scheduler jobs found": "Plānotāja darbi nav atrasti.",
+      "This job has not run yet": "Šis darbs vēl nav izpildīts.",
+      "No error message was recorded": "Kļūdas ziņojums netika reģistrēts."
     },
     "permissions": {
       "actions": {

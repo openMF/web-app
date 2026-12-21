@@ -2240,6 +2240,7 @@
       "Edit Code": "कोड सम्पादन गर्नुहोस्",
       "Edit Criteria Definition": "मापदण्ड परिभाषा सम्पादन गर्नुहोस्",
       "Edit Job Custom Parameters": "कार्य अनुकूलन प्यारामिटरहरू सम्पादन गर्नुहोस्",
+      "Edit Payment": "भुक्तानी सम्पादन गर्नुहोस्",
       "Edit Schedule": "तालिका सम्पादन गर्नुहोस्",
       "Edit Survey": "सर्वेक्षण सम्पादन गर्नुहोस्",
       "Enable": "सक्षम गर्नुहोस्",
@@ -2454,7 +2455,10 @@
       "Create Fee Refund": "शुल्क फिर्ता सिर्जना गर्नुहोस्",
       "Stay on this page": "यही पृष्ठमा रहनुहोस्",
       "Leave and discard changes": "छोड्नुहोस् र परिवर्तनहरू खारेज गर्नुहोस्",
-      "Clear filters": "फिल्टरहरू हटाउनुहोस्"
+      "Clear filters": "फिल्टरहरू हटाउनुहोस्",
+      "Clear selection": "चयन हटाउनुहोस्",
+      "View Error Log": "त्रुटि लग हेर्नुहोस्",
+      "Open": "खोल्नुहोस्"
     },
     "catalogs": {
       "% Amount": "रकम",
@@ -2759,7 +2763,11 @@
       "Dates and holidays": "मिति र बिदाहरू",
       "Events and integrations": "घटनाहरू र एकीकरणहरू",
       "Locked after setup": "सेटअपपछि लक गरिएको",
-      "Security": "सुरक्षा"
+      "Security": "सुरक्षा",
+      "Suspended": "निलम्बित",
+      "Failed": "असफल",
+      "Never run": "कहिल्यै चलेको छैन",
+      "Succeeded": "सफल"
     },
     "commons": {
       "50 characters long": "५० वर्ण लामो",
@@ -3505,7 +3513,8 @@
       "Connection": "जडान",
       "Versions": "संस्करणहरू",
       "Session": "सत्र",
-      "Unsaved Changes": "सुरक्षित नगरिएका परिवर्तनहरू"
+      "Unsaved Changes": "सुरक्षित नगरिएका परिवर्तनहरू",
+      "Why the last run failed": "अन्तिम रन किन असफल भयो"
     },
     "inputs": {
       "Search by name or GL code": "नाम वा GL कोडबाट खोज्नुहोस्",
@@ -5649,7 +5658,9 @@
       "Total Interest Refund": "कुल ब्याज फिर्ता",
       "Total Fee Refund": "कुल शुल्क फिर्ता",
       "Search reports": "नाम, विवरण वा प्यारामिटरबाट खोज्नुहोस्",
-      "Search configurations": "नाम, विवरण वा मानद्वारा खोज्नुहोस्"
+      "Search configurations": "नाम, विवरण वा मानद्वारा खोज्नुहोस्",
+      "Search jobs by name or short name": "नाम वा छोटो नामद्वारा कार्यहरू खोज्नुहोस्",
+      "Select all": "सबै चयन गर्नुहोस्"
     },
     "links": {
       "Community": "समुदाय",
@@ -7253,7 +7264,17 @@
       "Global configurations description": "प्लेटफर्मले कसरी काम गर्छ भनी नियन्त्रण गर्ने प्रणालीव्यापी सेटिङहरू।",
       "No configurations found": "कुनै कन्फिगरेसन फेला परेन।",
       "No configurations match the filters": "फिल्टरसँग मेल खाने कुनै कन्फिगरेसन छैन।",
-      "Not set": "सेट गरिएको छैन"
+      "Not set": "सेट गरिएको छैन",
+      "Scheduler active description": "सक्रिय कार्यहरू आफ्नो तालिका अनुसार स्वचालित रूपमा चल्छन्।",
+      "Scheduler suspended description": "अनुसूचक सक्रिय नगरेसम्म कार्यहरू तालिका अनुसार चल्दैनन्। तपाईं तिनीहरूलाई अझै पनि म्यानुअल रूपमा चलाउन सक्नुहुन्छ।",
+      "Jobs selected": "{{count}} चयन गरियो",
+      "Scheduler jobs could not be loaded": "अनुसूचक कार्यहरू लोड गर्न सकिएन।",
+      "Scheduler status could not be loaded": "अनुसूचकको स्थिति लोड गर्न सकिएन।",
+      "Not scheduled": "तालिकाबद्ध छैन",
+      "No jobs match the filters": "फिल्टरसँग मेल खाने कुनै कार्य छैन।",
+      "No scheduler jobs found": "कुनै अनुसूचक कार्य फेला परेन।",
+      "This job has not run yet": "यो कार्य अहिलेसम्म चलेको छैन।",
+      "No error message was recorded": "कुनै त्रुटि सन्देश रेकर्ड गरिएको छैन।"
     },
     "permissions": {
       "actions": {

@@ -2242,6 +2242,7 @@
       "Edit Code": "Code bearbeiten",
       "Edit Criteria Definition": "Kriteriendefinition bearbeiten",
       "Edit Job Custom Parameters": "Bearbeiten Sie benutzerdefinierte Auftragsparameter",
+      "Edit Payment": "Zahlung bearbeiten",
       "Edit Schedule": "Zeitplan bearbeiten",
       "Edit Survey": "Umfrage bearbeiten",
       "Enable": "Aktivieren",
@@ -2456,7 +2457,10 @@
       "Create Fee Refund": "Gebührenerstattung erstellen",
       "Stay on this page": "Auf dieser Seite bleiben",
       "Leave and discard changes": "Verlassen und Änderungen verwerfen",
-      "Clear filters": "Filter zurücksetzen"
+      "Clear filters": "Filter zurücksetzen",
+      "Clear selection": "Auswahl aufheben",
+      "View Error Log": "Fehlerprotokoll anzeigen",
+      "Open": "Öffnen"
     },
     "catalogs": {
       "% Amount": "Menge",
@@ -2761,7 +2765,11 @@
       "Dates and holidays": "Datum und Feiertage",
       "Events and integrations": "Ereignisse und Integrationen",
       "Locked after setup": "Nach der Einrichtung gesperrt",
-      "Security": "Sicherheit"
+      "Security": "Sicherheit",
+      "Suspended": "Angehalten",
+      "Failed": "Fehlgeschlagen",
+      "Never run": "Nie ausgeführt",
+      "Succeeded": "Erfolgreich"
     },
     "commons": {
       "50 characters long": "50 Zeichen lang",
@@ -3507,7 +3515,8 @@
       "Connection": "Verbindung",
       "Versions": "Versionen",
       "Session": "Sitzung",
-      "Unsaved Changes": "Nicht gespeicherte Änderungen"
+      "Unsaved Changes": "Nicht gespeicherte Änderungen",
+      "Why the last run failed": "Warum der letzte Lauf fehlgeschlagen ist"
     },
     "inputs": {
       "Search by name or GL code": "Nach Name oder Hauptbuchcode suchen",
@@ -5651,7 +5660,9 @@
       "Total Interest Refund": "Zinsrückerstattung gesamt",
       "Total Fee Refund": "Gebührenerstattung gesamt",
       "Search reports": "Nach Name, Beschreibung oder Parameter suchen",
-      "Search configurations": "Nach Name, Beschreibung oder Wert suchen"
+      "Search configurations": "Nach Name, Beschreibung oder Wert suchen",
+      "Search jobs by name or short name": "Jobs nach Name oder Kurzname suchen",
+      "Select all": "Alle auswählen"
     },
     "links": {
       "Community": "Gemeinschaft",
@@ -7255,7 +7266,17 @@
       "Global configurations description": "Systemweite Einstellungen, die das Verhalten der Plattform steuern.",
       "No configurations found": "Keine Konfigurationen gefunden.",
       "No configurations match the filters": "Keine Konfigurationen entsprechen den Filtern.",
-      "Not set": "Nicht festgelegt"
+      "Not set": "Nicht festgelegt",
+      "Scheduler active description": "Aktive Jobs werden automatisch nach ihrem Zeitplan ausgeführt.",
+      "Scheduler suspended description": "Jobs werden erst wieder nach Zeitplan ausgeführt, wenn der Planer aktiviert wird. Sie können sie weiterhin manuell ausführen.",
+      "Jobs selected": "{{count}} ausgewählt",
+      "Scheduler jobs could not be loaded": "Die Planer-Jobs konnten nicht geladen werden.",
+      "Scheduler status could not be loaded": "Der Status des Planers konnte nicht geladen werden.",
+      "Not scheduled": "Nicht geplant",
+      "No jobs match the filters": "Keine Jobs entsprechen den Filtern.",
+      "No scheduler jobs found": "Keine Planer-Jobs gefunden.",
+      "This job has not run yet": "Dieser Job wurde noch nicht ausgeführt.",
+      "No error message was recorded": "Es wurde keine Fehlermeldung aufgezeichnet."
     },
     "permissions": {
       "actions": {
