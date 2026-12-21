@@ -6,79 +6,344 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container">
-  <div #filter class="layout-row">
-    <mat-form-field class="flex-fill">
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)" />
-    </mat-form-field>
-  </div>
+<div class="config">
+  <!-- Summary -->
+  <section class="config-summary">
+    <span class="config-summary-icon" aria-hidden="true">
+      <fa-icon icon="sliders-h"></fa-icon>
+    </span>
+    <div class="config-summary-text">
+      <h2 class="config-summary-title">{{ 'labels.inputs.Global Configurations' | translate }}</h2>
+      <p class="config-summary-description">
+        @if (configurations() !== null) {
+          {{
+            'labels.text.Configurations enabled summary' | translate: { enabled: enabledCount(), total: totalCount() }
+          }}
+        } @else {
+          {{ 'labels.text.Global configurations description' | translate }}
+        }
+      </p>
+    </div>
+    <button
+      mat-icon-button
+      type="button"
+      (click)="setConfigurationData()"
+      [disabled]="loading()"
+      [matTooltip]="'labels.buttons.Refresh' | translate"
+      [attr.aria-label]="'labels.buttons.Refresh' | translate"
+    >
+      <fa-icon icon="sync" [class.fa-spin]="loading()"></fa-icon>
+    </button>
+  </section>
 
-  <div #configurationsTable class="mat-elevation-z8 m-b-10">
-    <table mat-table [dataSource]="dataSource" matSort>
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.name' | translate }}</th>
-        <td mat-cell *matCellDef="let configuration">
-          <span class="m-r-10">{{ configuration.name }}</span>
-          @if (configuration.description) {
-            <fa-icon
-              icon="question-circle"
-              matTooltip="{{ configuration.description | translate }}"
-              matTooltipPosition="right"
-            ></fa-icon>
+  <!-- Categories, also a filter -->
+  <mat-chip-listbox
+    class="config-chips config-categories"
+    [formControl]="categoryControl"
+    [attr.aria-label]="'labels.inputs.Category' | translate"
+    hideSingleSelectionIndicator
+    required
+  >
+    <mat-chip-option value="ALL">
+      {{ categoryLabels.ALL | translate }}
+      <span class="config-chip-count">{{ categoryCounts().ALL }}</span>
+    </mat-chip-option>
+    @for (category of categories; track category) {
+      <mat-chip-option [value]="category">
+        <fa-icon [icon]="categoryIcons[category]" class="config-icon-start"></fa-icon>
+        {{ categoryLabels[category] | translate }}
+        <span class="config-chip-count">{{ categoryCounts()[category] }}</span>
+      </mat-chip-option>
+    }
+  </mat-chip-listbox>
+
+  <div class="config-body">
+    <div #configurationsTable class="config-card mat-elevation-z2">
+      <!-- Search and status -->
+      <div class="config-toolbar">
+        <div #filter class="config-search">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <fa-icon matPrefix icon="search" class="config-search-icon"></fa-icon>
+            <input
+              matInput
+              type="search"
+              [formControl]="searchControl"
+              [placeholder]="'labels.inputs.Search configurations' | translate"
+              [attr.aria-label]="'labels.inputs.Search configurations' | translate"
+            />
+          </mat-form-field>
+        </div>
+
+        <mat-chip-listbox
+          class="config-chips config-statuses"
+          [formControl]="statusControl"
+          [attr.aria-label]="'labels.inputs.Status' | translate"
+          hideSingleSelectionIndicator
+          required
+        >
+          @for (status of statusFilters; track status) {
+            <mat-chip-option [value]="status">
+              @if (status !== 'ALL') {
+                <span class="config-dot" [class]="'config-dot config-dot-' + status.toLowerCase()"></span>
+              }
+              {{ statusFilterLabels[status] | translate }}
+              <span class="config-chip-count">{{ statusCounts()[status] }}</span>
+            </mat-chip-option>
           }
-        </td>
-      </ng-container>
+        </mat-chip-listbox>
+      </div>
 
-      <ng-container matColumnDef="enabled">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Status' | translate }}</th>
-        <td mat-cell *matCellDef="let configuration">
-          <mat-slide-toggle
-            [(ngModel)]="configuration.enabled"
-            name="{{ configuration.name }}"
-            (click)="toggleStatus(configuration)"
-          >
-            <div [className]="configuration.enabled ? 'enabled' : 'disabled'">
-              @if (configuration.enabled) {
-                <span>{{ 'labels.inputs.Enabled' | translate }}</span>
-              }
-              @if (!configuration.enabled) {
-                <span>{{ 'labels.inputs.Disabled' | translate }}</span>
-              }
-            </div>
-          </mat-slide-toggle>
-        </td>
-      </ng-container>
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" class="config-progress"></mat-progress-bar>
+      }
 
-      <ng-container matColumnDef="value">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Value' | translate }}</th>
-        <td mat-cell *matCellDef="let configuration">{{ configuration.value }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="stringValue">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.String Value' | translate }}</th>
-        <td mat-cell *matCellDef="let configuration">{{ configuration.stringValue }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="dateValue">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Date Value' | translate }}</th>
-        <td mat-cell *matCellDef="let configuration">{{ configuration.dateValue | dateFormat }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="edit">
-        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
-        <td mat-cell *matCellDef="let configuration">
-          <button mat-button color="primary" [routerLink]="[configuration.id, 'edit']">
-            <fa-icon icon="edit"></fa-icon>
+      @if (loadFailed()) {
+        <div class="config-message config-message-error" role="alert">
+          <fa-icon icon="exclamation-triangle" size="2x"></fa-icon>
+          <p>{{ 'labels.text.Configurations could not be loaded' | translate }}</p>
+          <button mat-stroked-button type="button" (click)="setConfigurationData()">
+            <fa-icon icon="sync" class="config-icon-start"></fa-icon>
+            {{ 'labels.buttons.Retry' | translate }}
           </button>
-        </td>
-      </ng-container>
+        </div>
+      }
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-    </table>
+      <div class="config-table-wrapper" [class.config-hidden]="loadFailed()">
+        <table mat-table class="config-table" [dataSource]="dataSource" matSort>
+          <ng-container matColumnDef="displayName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.name' | translate }}</th>
+            <td mat-cell *matCellDef="let configuration" class="config-name-cell">
+              <span class="config-name">
+                {{ configuration.displayName }}
+                @if (configuration.trapDoor) {
+                  <fa-icon
+                    icon="lock"
+                    class="config-lock"
+                    [matTooltip]="'labels.text.Configuration locked description' | translate"
+                    [attr.aria-label]="'labels.catalogs.Locked after setup' | translate"
+                  ></fa-icon>
+                }
+              </span>
+              <span class="config-key">{{ configuration.name }}</span>
+              @if (configuration.description) {
+                <span class="config-description" [matTooltip]="configuration.description" matTooltipShowDelay="500">
+                  {{ configuration.description }}
+                </span>
+              }
+            </td>
+          </ng-container>
 
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Category' | translate }}</th>
+            <td mat-cell *matCellDef="let configuration">
+              <span class="config-category">
+                <fa-icon [icon]="categoryIcons[configuration.category]"></fa-icon>
+                {{ categoryLabels[configuration.category] | translate }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="value">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Value' | translate }}</th>
+            <td mat-cell *matCellDef="let configuration" class="config-value-cell">
+              @switch (configuration.valueKind) {
+                @case ('string') {
+                  <code class="config-code" [matTooltip]="configuration.stringValue" matTooltipShowDelay="500">{{
+                    configuration.stringValue
+                  }}</code>
+                }
+                @case ('date') {
+                  <span class="config-tabular">{{ configuration.dateValue | dateFormat }}</span>
+                }
+                @default {
+                  @if (hasValue(configuration.value)) {
+                    <span class="config-tabular" [class.config-secondary]="configuration.value === 0">{{
+                      configuration.value
+                    }}</span>
+                  } @else {
+                    <span class="config-secondary">{{ 'labels.text.Not set' | translate }}</span>
+                  }
+                }
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="enabled">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Status' | translate }}</th>
+            <td mat-cell *matCellDef="let configuration" class="config-status-cell">
+              <mat-slide-toggle
+                [checked]="configuration.enabled"
+                [disabled]="updating().has(configuration.id)"
+                [attr.aria-label]="configuration.displayName"
+                (change)="onToggle(configuration, $event)"
+                (click)="$event.stopPropagation()"
+                (keydown.enter)="$event.stopPropagation()"
+              >
+                <span class="config-status" [class.config-status-on]="configuration.enabled">
+                  {{ (configuration.enabled ? 'labels.catalogs.Enabled' : 'labels.catalogs.Disabled') | translate }}
+                </span>
+              </mat-slide-toggle>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="config-actions-cell">
+              <span class="cdk-visually-hidden">{{ 'labels.inputs.Actions' | translate }}</span>
+            </th>
+            <td mat-cell *matCellDef="let configuration" class="config-actions-cell">
+              <button
+                mat-icon-button
+                type="button"
+                [routerLink]="[configuration.id, 'edit']"
+                (click)="$event.stopPropagation()"
+                (keydown.enter)="$event.stopPropagation()"
+                [matTooltip]="'labels.buttons.Edit' | translate"
+                [attr.aria-label]="('labels.buttons.Edit' | translate) + ' ' + configuration.displayName"
+              >
+                <fa-icon icon="edit"></fa-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let configuration; columns: displayedColumns"
+            class="config-row"
+            [class.config-row-disabled]="!configuration.enabled"
+            [class.config-row-selected]="configuration.id === selectedId()"
+            tabindex="0"
+            [attr.aria-selected]="configuration.id === selectedId()"
+            (click)="toggleDetails(configuration)"
+            (keydown.enter)="toggleDetails(configuration)"
+          ></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell" [attr.colspan]="displayedColumns.length">
+              @if (configurations() !== null) {
+                <div class="config-message">
+                  <fa-icon icon="search" size="2x"></fa-icon>
+                  <p>
+                    {{
+                      (hasFilters
+                        ? 'labels.text.No configurations match the filters'
+                        : 'labels.text.No configurations found'
+                      ) | translate
+                    }}
+                  </p>
+                  @if (hasFilters) {
+                    <button mat-stroked-button type="button" (click)="clearFilters()">
+                      {{ 'labels.buttons.Clear filters' | translate }}
+                    </button>
+                  }
+                </div>
+              }
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator
+        [pageSizeOptions]="[25, 50, 100]"
+        showFirstLastButtons
+        [class.config-hidden]="loadFailed()"
+      ></mat-paginator>
+    </div>
+
+    <!-- Details of the selected configuration -->
+    @if (selectedConfiguration(); as configuration) {
+      <aside class="config-detail mat-elevation-z2" [attr.aria-label]="configuration.displayName">
+        <header class="config-detail-header">
+          <div>
+            <h3 class="config-detail-title">{{ configuration.displayName }}</h3>
+            <span class="config-key">{{ configuration.name }}</span>
+          </div>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeDetails()"
+            [matTooltip]="'labels.buttons.Close' | translate"
+            [attr.aria-label]="'labels.buttons.Close' | translate"
+          >
+            <fa-icon icon="times"></fa-icon>
+          </button>
+        </header>
+
+        <div class="config-badges">
+          <span class="config-badge" [class]="configuration.enabled ? 'config-badge-success' : 'config-badge-neutral'">
+            {{ (configuration.enabled ? 'labels.catalogs.Enabled' : 'labels.catalogs.Disabled') | translate }}
+          </span>
+          <span class="config-badge config-badge-neutral">
+            <fa-icon [icon]="categoryIcons[configuration.category]" class="config-icon-start-sm"></fa-icon>
+            {{ categoryLabels[configuration.category] | translate }}
+          </span>
+          @if (configuration.trapDoor) {
+            <span class="config-badge config-badge-warning">
+              <fa-icon icon="lock" class="config-icon-start-sm"></fa-icon>
+              {{ 'labels.catalogs.Locked after setup' | translate }}
+            </span>
+          }
+        </div>
+
+        <h4 class="config-detail-heading">{{ 'labels.inputs.Description' | translate }}</h4>
+        @if (configuration.description) {
+          <p class="config-detail-text">{{ configuration.description }}</p>
+        } @else {
+          <p class="config-secondary">{{ 'labels.text.No description' | translate }}</p>
+        }
+
+        <h4 class="config-detail-heading">{{ 'labels.inputs.Value' | translate }}</h4>
+        <dl class="config-detail-list">
+          <dt>{{ 'labels.inputs.Number Value' | translate }}</dt>
+          <dd>
+            @if (hasValue(configuration.value)) {
+              <span class="config-tabular">{{ configuration.value }}</span>
+            } @else {
+              <span class="config-secondary">{{ 'labels.text.Not set' | translate }}</span>
+            }
+          </dd>
+          <dt>{{ 'labels.inputs.String Value' | translate }}</dt>
+          <dd>
+            @if (hasValue(configuration.stringValue)) {
+              <code class="config-code config-code-wrap">{{ configuration.stringValue }}</code>
+            } @else {
+              <span class="config-secondary">{{ 'labels.text.Not set' | translate }}</span>
+            }
+          </dd>
+          <dt>{{ 'labels.inputs.Date Value' | translate }}</dt>
+          <dd>
+            @if (hasValue(configuration.dateValue)) {
+              {{ configuration.dateValue | dateFormat }}
+            } @else {
+              <span class="config-secondary">{{ 'labels.text.Not set' | translate }}</span>
+            }
+          </dd>
+        </dl>
+
+        @if (configuration.trapDoor) {
+          <div class="config-note" role="note">
+            <fa-icon icon="lock" class="config-icon-start"></fa-icon>
+            <span>{{ 'labels.text.Configuration locked description' | translate }}</span>
+          </div>
+        }
+
+        <div class="config-detail-actions">
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="updating().has(configuration.id)"
+            (click)="setEnabled(configuration, !configuration.enabled)"
+          >
+            <fa-icon [icon]="configuration.enabled ? 'ban' : 'check'" class="config-icon-start"></fa-icon>
+            {{ (configuration.enabled ? 'labels.buttons.Disable' : 'labels.buttons.Enable') | translate }}
+          </button>
+          <button mat-raised-button color="primary" type="button" [routerLink]="[configuration.id, 'edit']">
+            <fa-icon icon="edit" class="config-icon-start"></fa-icon>
+            {{ 'labels.buttons.Edit' | translate }}
+          </button>
+        </div>
+      </aside>
+    }
   </div>
 </div>
 

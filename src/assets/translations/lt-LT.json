@@ -2753,7 +2753,11 @@
       "All types": "Visi tipai",
       "Core": "Pagrindinė",
       "Custom": "Pasirinktinė",
-      "Uncategorized": "Be kategorijos"
+      "Uncategorized": "Be kategorijos",
+      "Dates and holidays": "Datos ir šventės",
+      "Events and integrations": "Įvykiai ir integracijos",
+      "Locked after setup": "Užrakinta po sąrankos",
+      "Security": "Sauga"
     },
     "commons": {
       "50 characters long": "50 simbolių ilgio",
@@ -5642,7 +5646,8 @@
       "Skip Fee Refund Transaction Posting": "Praleisti mokesčio grąžinimo įrašą",
       "Total Interest Refund": "Bendras palūkanų grąžinimas",
       "Total Fee Refund": "Bendras mokesčio grąžinimas",
-      "Search reports": "Ieškoti pagal pavadinimą, aprašymą ar parametrą"
+      "Search reports": "Ieškoti pagal pavadinimą, aprašymą ar parametrą",
+      "Search configurations": "Ieškoti pagal pavadinimą, aprašymą ar reikšmę"
     },
     "links": {
       "Community": "bendruomenė",
@@ -7237,7 +7242,16 @@
       "No reports match the filters": "Filtrus atitinkančių ataskaitų nėra.",
       "Report has no parameters": "Ši ataskaita neturi parametrų.",
       "Reports could not be loaded": "Nepavyko įkelti ataskaitų.",
-      "Reports summary": "Ataskaitų: {{total}} ({{core}} pagrindinės ir {{custom}} pasirinktinės)"
+      "Reports summary": "Ataskaitų: {{total}} ({{core}} pagrindinės ir {{custom}} pasirinktinės)",
+      "Configuration disabled": "{{name}} išjungta",
+      "Configuration enabled": "{{name}} įjungta",
+      "Configuration locked description": "Šios konfigūracijos nebegalima keisti, kai yra bent viena paskolos, taupymo ar akcijų sąskaita.",
+      "Configurations could not be loaded": "Nepavyko įkelti konfigūracijų.",
+      "Configurations enabled summary": "Įjungta {{enabled}} iš {{total}} konfigūracijų",
+      "Global configurations description": "Visos sistemos nustatymai, valdantys platformos veikimą.",
+      "No configurations found": "Konfigūracijų nerasta.",
+      "No configurations match the filters": "Nė viena konfigūracija neatitinka filtrų.",
+      "Not set": "Nenustatyta"
     },
     "permissions": {
       "actions": {

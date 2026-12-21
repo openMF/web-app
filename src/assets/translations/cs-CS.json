@@ -2754,7 +2754,11 @@
       "All types": "Všechny typy",
       "Core": "Základní",
       "Custom": "Vlastní",
-      "Uncategorized": "Bez kategorie"
+      "Uncategorized": "Bez kategorie",
+      "Dates and holidays": "Data a svátky",
+      "Events and integrations": "Události a integrace",
+      "Locked after setup": "Uzamčeno po nastavení",
+      "Security": "Zabezpečení"
     },
     "commons": {
       "50 characters long": "50 znaků dlouhé",
@@ -5643,7 +5647,8 @@
       "Skip Fee Refund Transaction Posting": "Přeskočit zaúčtování vrácení poplatku",
       "Total Interest Refund": "Celkové vrácení úroků",
       "Total Fee Refund": "Celkové vrácení poplatku",
-      "Search reports": "Hledat podle názvu, popisu nebo parametru"
+      "Search reports": "Hledat podle názvu, popisu nebo parametru",
+      "Search configurations": "Hledat podle názvu, popisu nebo hodnoty"
     },
     "links": {
       "Community": "Společenství",
@@ -7238,7 +7243,16 @@
       "No reports match the filters": "Filtrům neodpovídají žádné sestavy.",
       "Report has no parameters": "Tato sestava nemá žádné parametry.",
       "Reports could not be loaded": "Sestavy se nepodařilo načíst.",
-      "Reports summary": "{{total}} sestav: {{core}} základních a {{custom}} vlastních"
+      "Reports summary": "{{total}} sestav: {{core}} základních a {{custom}} vlastních",
+      "Configuration disabled": "{{name}} vypnuto",
+      "Configuration enabled": "{{name}} zapnuto",
+      "Configuration locked description": "Toto nastavení nelze změnit, jakmile existuje jakýkoli úvěrový, spořicí nebo podílový účet.",
+      "Configurations could not be loaded": "Konfigurace se nepodařilo načíst.",
+      "Configurations enabled summary": "Zapnuto {{enabled}} z {{total}} konfigurací",
+      "Global configurations description": "Celosystémová nastavení, která řídí chování platformy.",
+      "No configurations found": "Nebyly nalezeny žádné konfigurace.",
+      "No configurations match the filters": "Filtrům neodpovídají žádné konfigurace.",
+      "Not set": "Nenastaveno"
     },
     "permissions": {
       "actions": {

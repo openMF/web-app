@@ -2753,7 +2753,11 @@
       "All types": "모든 유형",
       "Core": "기본",
       "Custom": "사용자 지정",
-      "Uncategorized": "분류 없음"
+      "Uncategorized": "분류 없음",
+      "Dates and holidays": "날짜 및 공휴일",
+      "Events and integrations": "이벤트 및 연동",
+      "Locked after setup": "설정 후 잠김",
+      "Security": "보안"
     },
     "commons": {
       "50 characters long": "50자(영문 기준)",
@@ -5642,7 +5646,8 @@
       "Skip Fee Refund Transaction Posting": "수수료 환불 거래 게시 건너뛰기",
       "Total Interest Refund": "총 이자 환불",
       "Total Fee Refund": "총 수수료 환불",
-      "Search reports": "이름, 설명 또는 매개변수로 검색"
+      "Search reports": "이름, 설명 또는 매개변수로 검색",
+      "Search configurations": "이름, 설명 또는 값으로 검색"
     },
     "links": {
       "Community": "지역 사회",
@@ -7237,7 +7242,16 @@
       "No reports match the filters": "필터와 일치하는 보고서가 없습니다.",
       "Report has no parameters": "이 보고서에는 매개변수가 없습니다.",
       "Reports could not be loaded": "보고서를 불러올 수 없습니다.",
-      "Reports summary": "보고서 {{total}}개: 기본 {{core}}개, 사용자 지정 {{custom}}개"
+      "Reports summary": "보고서 {{total}}개: 기본 {{core}}개, 사용자 지정 {{custom}}개",
+      "Configuration disabled": "{{name}} 비활성화됨",
+      "Configuration enabled": "{{name}} 활성화됨",
+      "Configuration locked description": "대출, 저축 또는 지분 계좌가 하나라도 있으면 이 구성은 변경할 수 없습니다.",
+      "Configurations could not be loaded": "구성을 불러오지 못했습니다.",
+      "Configurations enabled summary": "구성 {{total}}개 중 {{enabled}}개가 활성화됨",
+      "Global configurations description": "플랫폼 동작을 제어하는 시스템 전체 설정입니다.",
+      "No configurations found": "구성이 없습니다.",
+      "No configurations match the filters": "필터와 일치하는 구성이 없습니다.",
+      "Not set": "설정되지 않음"
     },
     "permissions": {
       "actions": {
