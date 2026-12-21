@@ -132,16 +132,16 @@ export class ViewProvisioningEntryComponent implements OnInit, AfterViewInit {
       (data: {
         provisioningEntry: any;
         provisioningEntryEntries: any;
-        offices: any;
+        office: any;
         loanProducts: any;
-        provisiningCategories: any;
+        provisioningCategories: any;
       }) => {
         this.provisioningEntryId = data.provisioningEntry.id;
         this.provisioningEntry = data.provisioningEntry;
         this.provisioningEntryEntries = data.provisioningEntryEntries;
-        this.officeData = data.offices;
+        this.officeData = data.office;
         this.loanProductData = data.loanProducts;
-        this.provisioningCategoryData = data.provisiningCategories;
+        this.provisioningCategoryData = data.provisioningCategories;
       }
     );
   }
