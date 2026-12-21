@@ -65,4 +65,12 @@ describe('RecurringDepositsAccountSettingsStepComponent', () => {
     expect(form.get('depositPeriod')!.value).toBe(1);
     expect(form.get('depositPeriodFrequencyId')!.value).toBe(2);
   });
+
+  it('sends a typed recurring deposit amount as a number, so 50.25 in German is not saved as 5025', () => {
+    const component = createComponent(true);
+    // The amount input gives the typed text, with a dot for the cents.
+    component.recurringDepositAccountSettingsForm.patchValue({ mandatoryRecommendedDepositAmount: '50.25' });
+
+    expect(component.recurringDepositAccountSettings.mandatoryRecommendedDepositAmount).toBe(50.25);
+  });
 });
