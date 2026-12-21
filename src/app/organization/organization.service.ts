@@ -490,10 +490,21 @@ export class OrganizationService {
    * @param {string} tellerId Teller Id
    * @param {string} cashierId Cashier Id
    * @param {string} currencyCode Currency Code
+   * @param {number} offset Number of transactions to skip
+   * @param {number} limit Number of transactions to return
    * @returns {Observable<any>}
    */
-  getCashierSummaryAndTransactions(tellerId: string, cashierId: string, currencyCode: string): Observable<any> {
-    const httpParams = new HttpParams().set('currencyCode', currencyCode);
+  getCashierSummaryAndTransactions(
+    tellerId: string,
+    cashierId: string,
+    currencyCode: string,
+    offset: number,
+    limit: number
+  ): Observable<any> {
+    const httpParams = new HttpParams()
+      .set('currencyCode', currencyCode)
+      .set('offset', String(offset))
+      .set('limit', String(limit));
     return this.http.get(`/tellers/${tellerId}/cashiers/${cashierId}/summaryandtransactions`, { params: httpParams });
   }
 
