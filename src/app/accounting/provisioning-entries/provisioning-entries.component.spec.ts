@@ -23,6 +23,40 @@ import { ProvisioningEntriesComponent } from './provisioning-entries.component';
 describe('ProvisioningEntriesComponent', () => {
   let fixture: ComponentFixture<ProvisioningEntriesComponent>;
 
+  // The API sends createdDate as [year, month, day].
+  const provisioningEntries = [
+    { id: 1, createdUser: 'september', createdDate: [
+        2026,
+        9,
+        1
+      ], journalEntry: false },
+    { id: 2, createdUser: 'december', createdDate: [
+        2026,
+        12,
+        20
+      ], journalEntry: false },
+    { id: 3, createdUser: 'february', createdDate: [
+        2026,
+        2,
+        15
+      ], journalEntry: false },
+    { id: 4, createdUser: 'last-year', createdDate: [
+        2025,
+        11,
+        30
+      ], journalEntry: false }
+  ];
+
+  const createdByColumn = () =>
+    Array.from(fixture.nativeElement.querySelectorAll('td.mat-column-createdUser') as NodeListOf<HTMLElement>).map(
+      (cell) => cell.textContent.trim()
+    );
+
+  const clickCreatedOnHeader = () => {
+    fixture.nativeElement.querySelector('th.mat-column-createdDate .mat-sort-header-container').click();
+    fixture.detectChanges();
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -43,24 +77,7 @@ describe('ProvisioningEntriesComponent', () => {
         },
         {
           provide: ActivatedRoute,
-          useValue: {
-            data: of({
-              provisioningEntries: {
-                pageItems: [
-                  {
-                    id: 3,
-                    createdUser: 'mifos',
-                    createdDate: [
-                      2026,
-                      12,
-                      20
-                    ],
-                    journalEntry: false
-                  }
-                ]
-              }
-            })
-          }
+          useValue: { data: of({ provisioningEntries: { pageItems: provisioningEntries } }) }
         }
       ]
     }).compileComponents();
@@ -76,5 +93,40 @@ describe('ProvisioningEntriesComponent', () => {
 
     expect(cells).toContain('20 December 2026');
     expect(cells).not.toContain('2026,12,20');
+  });
+
+  it('should sort by created on date from oldest to newest', () => {
+    clickCreatedOnHeader();
+
+    expect(createdByColumn()).toEqual([
+      'last-year',
+      'february',
+      'september',
+      'december'
+    ]);
+  });
+
+  it('should sort by created on date from newest to oldest', () => {
+    clickCreatedOnHeader();
+    clickCreatedOnHeader();
+
+    expect(createdByColumn()).toEqual([
+      'december',
+      'september',
+      'february',
+      'last-year'
+    ]);
+  });
+
+  it('should still sort the created by column by name', () => {
+    fixture.nativeElement.querySelector('th.mat-column-createdUser .mat-sort-header-container').click();
+    fixture.detectChanges();
+
+    expect(createdByColumn()).toEqual([
+      'december',
+      'february',
+      'last-year',
+      'september'
+    ]);
   });
 });
