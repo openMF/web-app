@@ -17,6 +17,7 @@ import { Dates } from 'app/core/utils/dates';
 import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Savings Account Assign Staff Component
@@ -38,6 +39,7 @@ export class SavingsAccountAssignStaffComponent implements OnInit {
   private router = inject(Router);
   private settingsService = inject(SettingsService);
   private destroyRef = inject(DestroyRef);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -110,8 +112,11 @@ export class SavingsAccountAssignStaffComponent implements OnInit {
       dateFormat,
       locale
     };
-    this.savingsService.executeSavingsAccountCommand(this.accountId, 'assignSavingsOfficer', data).subscribe(() => {
-      this.router.navigate(['../../transactions'], { relativeTo: this.route });
-    });
+    this.savingsService
+      .executeSavingsAccountCommand(this.accountId, 'assignSavingsOfficer', data)
+      .subscribe((response: any) => {
+        this.pendingApproval.handle(response);
+        this.router.navigate(['../../transactions'], { relativeTo: this.route });
+      });
   }
 }

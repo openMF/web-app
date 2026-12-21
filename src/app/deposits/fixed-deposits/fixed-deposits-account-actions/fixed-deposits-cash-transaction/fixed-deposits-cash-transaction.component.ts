@@ -25,6 +25,7 @@ import { InputAmountComponent } from '../../../../shared/input-amount/input-amou
 import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 @Component({
   selector: 'mifosx-fixed-deposits-cash-transaction',
@@ -47,6 +48,7 @@ export class FixedDepositsCashTransactionComponent implements OnInit {
   private settingsService = inject(SettingsService);
   private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Minimum Due Date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -169,7 +171,8 @@ export class FixedDepositsCashTransactionComponent implements OnInit {
       .executeFixedDepositsAccountTransactionsCommand(this.accountId, this.transactionCommand, data)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
+        next: (response: any) => {
+          this.pendingApproval.handle(response);
           this.router.navigate(['../../transactions'], { relativeTo: this.route });
         },
         error: () => {
