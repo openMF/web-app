@@ -768,6 +768,19 @@ if (!process.env.CHECKER_BASELINE) {
       await expect.poll(() => writes).toEqual([{ id: 2187, command: 'approve' }]);
       expect(await alerts(page)).toEqual([]);
     });
+    test('gives the missing permission, not the own request, as the lock reason when same maker-checker is on', async ({
+      page
+    }) => {
+      await page.route('**/configurations/**', (route) =>
+        route.fulfill({ json: { name: 'enable-same-maker-checker', enabled: true, value: 0 } })
+      );
+      await open(page);
+      // 2183 is the reviewer's own loan request, and this checker has no loan checker permission.
+      await page.getByRole('button', { name: 'Review request 2183', exact: true }).click();
+      await expect(page.locator('.detail-panel .notice')).toHaveText(
+        'Maker identity or checker permission is unavailable. This request cannot be selected.'
+      );
+    });
     test('enforces action permissions on both individual and bulk controls', async ({ page }) => {
       await open(page);
       await expect(page.getByRole('checkbox', { name: 'Select request 2186', exact: true })).toHaveCount(0);

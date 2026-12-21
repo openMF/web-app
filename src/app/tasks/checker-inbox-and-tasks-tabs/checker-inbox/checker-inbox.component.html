@@ -240,10 +240,12 @@
                 <mat-icon
                   class="lock-icon"
                   [matTooltip]="
-                    (ownRequest(row) ? 'checkerInbox.review.ownRequest' : 'checkerInbox.review.ineligible') | translate
+                    (lockedAsOwnRequest(row) ? 'checkerInbox.review.ownRequest' : 'checkerInbox.review.ineligible')
+                      | translate
                   "
                   [attr.aria-label]="
-                    (ownRequest(row) ? 'checkerInbox.review.ownRequest' : 'checkerInbox.review.ineligible') | translate
+                    (lockedAsOwnRequest(row) ? 'checkerInbox.review.ownRequest' : 'checkerInbox.review.ineligible')
+                      | translate
                   "
                   role="img"
                   >lock_outline</mat-icon
@@ -413,7 +415,10 @@
         </dl>
         @if (!canAction(detail)) {
           <p class="notice">
-            {{ (ownRequest(detail) ? 'checkerInbox.review.ownRequest' : 'checkerInbox.review.ineligible') | translate }}
+            {{
+              (lockedAsOwnRequest(detail) ? 'checkerInbox.review.ownRequest' : 'checkerInbox.review.ineligible')
+                | translate
+            }}
           </p>
         }
         @if (!isPending(detail)) {
