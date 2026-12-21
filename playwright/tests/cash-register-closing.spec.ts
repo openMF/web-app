@@ -316,6 +316,9 @@ test('keyboard confirmation and rapid clicks dispatch one command', async ({ pag
     button.click();
   });
   await expect(page.getByRole('dialog')).toHaveCount(1);
+  // The dialog focuses its first button once it has opened. Focusing Confirm before that loses the
+  // focus to Cancel, and Enter would cancel the closing.
+  await expect(page.getByRole('dialog').getByRole('button', { name: 'Cancel', exact: true })).toBeFocused();
   await page.getByRole('button', { name: 'Confirm', exact: true }).focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('.register-status')).toContainText('Closed');
