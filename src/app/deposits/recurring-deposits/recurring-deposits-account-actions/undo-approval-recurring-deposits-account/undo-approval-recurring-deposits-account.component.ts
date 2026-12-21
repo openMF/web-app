@@ -15,6 +15,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { RecurringDepositsService } from '../../recurring-deposits.service';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Undo Approval Recurring Deposits Account Component
@@ -34,6 +35,7 @@ export class UndoApprovalRecurringDepositsAccountComponent implements OnInit {
   private recurringDepositsService = inject(RecurringDepositsService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Undo Approval Recurring Deposits Account form. */
   undoApprovalRecurringDepositsAccountForm: UntypedFormGroup;
@@ -76,7 +78,8 @@ export class UndoApprovalRecurringDepositsAccountComponent implements OnInit {
     };
     this.recurringDepositsService
       .executeRecurringDepositsAccountCommand(this.accountId, 'undoapproval', data)
-      .subscribe(() => {
+      .subscribe((response: any) => {
+        this.pendingApproval.handle(response);
         this.router.navigate(['../../'], { relativeTo: this.route });
       });
   }

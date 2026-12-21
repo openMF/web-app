@@ -18,11 +18,13 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { environment } from 'environments/environment';
 import { SettingsService } from 'app/settings/settings.service';
 import {
   CREDIT_ORIGINATION_STAGE_CODES,
   CreditOriginationBoard,
   CreditOriginationScoreComponent,
+  CreditOriginationStage,
   CreditOriginationStageStatus,
   CreditParametricScore,
   normalizeCreditOriginationBoard,
@@ -37,6 +39,7 @@ const catalog = (locale: string) => JSON.parse(readFileSync(resolve(translationD
 describe('CreditOriginationStatusComponent', () => {
   let fixture: ComponentFixture<CreditOriginationStatusComponent>;
   let getCreditOriginationBoard: jest.Mock<(id: string) => Observable<unknown>>;
+  let getCreditProspectOriginationBoard: jest.Mock<(id: string) => Observable<unknown>>;
   let params: BehaviorSubject<ParamMap>;
   let settings: { dateFormat: string; datetimeFormat: string; language: { code: string } };
 
@@ -140,9 +143,21 @@ describe('CreditOriginationStatusComponent', () => {
     }))
   };
 
-  async function setup(response: Observable<unknown> = of(board), loanId: string | null = '87'): Promise<void> {
+  async function setup(
+    response: Observable<unknown> = of(board),
+    loanId: string | null = '87',
+    options: { applicationId?: string; permissions?: string[] } = {}
+  ): Promise<void> {
     getCreditOriginationBoard = jest.fn(() => response);
-    params = new BehaviorSubject(convertToParamMap(loanId ? { loanId } : {}));
+    getCreditProspectOriginationBoard = jest.fn(() => response);
+    const prospect = options.applicationId !== undefined;
+    params = new BehaviorSubject(
+      convertToParamMap(prospect ? { applicationId: options.applicationId } : loanId ? { loanId } : {})
+    );
+    // The prospect board is a top-level route; the loan board is a child of the loan route.
+    const route = prospect
+      ? { snapshot: { paramMap: params.value }, paramMap: params }
+      : { snapshot: { paramMap: convertToParamMap({}) }, parent: { paramMap: params } };
     settings = { dateFormat: 'dd MMMM yyyy', datetimeFormat: 'dd MMMM yyyy HH:mm:ss', language: { code: 'en' } };
     await TestBed.configureTestingModule({
       imports: [
@@ -153,9 +168,12 @@ describe('CreditOriginationStatusComponent', () => {
       providers: [
         provideRouter([]),
         DatePipe,
-        { provide: ActivatedRoute, useValue: { parent: { paramMap: params } } },
-        { provide: LoansService, useValue: { getCreditOriginationBoard } },
-        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
+        { provide: ActivatedRoute, useValue: route },
+        { provide: LoansService, useValue: { getCreditOriginationBoard, getCreditProspectOriginationBoard } },
+        {
+          provide: AuthenticationService,
+          useValue: { getCredentials: () => ({ permissions: options.permissions ?? ['ALL_FUNCTIONS'] }) }
+        },
         { provide: SettingsService, useValue: settings }
       ]
     }).compileComponents();
@@ -322,7 +340,8 @@ describe('CreditOriginationStatusComponent', () => {
     'FAILED',
     'CANCELLED',
     'WITHDRAWN',
-    'WRITTEN_OFF'
+    'WRITTEN_OFF',
+    'LOST'
   ])('renders the backend %s state without changing it', async (status) => {
     await setup(of({ ...board, currentStage: 'ONBOARDING', stages: [{ ...board.stages[0], status }] }));
 
@@ -888,6 +907,340 @@ describe('CreditOriginationStatusComponent', () => {
     expect(query('button:not(.stage-button)').map((button) => button.textContent?.trim())).toEqual([
       'refreshcreditOrigination.refresh'
     ]);
+  });
+
+  describe('next required action and stage sequence', () => {
+    /** The WEB-1696 recording: a Fineract loan approval recorded before compliance evidence exists. */
+    const approvedAhead: CreditOriginationBoard = {
+      ...board,
+      currentStage: 'COMPLIANCE',
+      parametricScore: null,
+      stages: board.stages.map((stage, index): CreditOriginationStage => ({
+        ...stage,
+        status: index === 0 || stage.code === 'APPROVAL' ? 'COMPLETED' : index === 1 ? 'CURRENT' : 'PENDING',
+        pendingRequirements: null,
+        scoreComponents: null,
+        details: index === 0 ? stage.details : null
+      }))
+    };
+    const card = () => fixture.nativeElement.querySelector('.next-action-card') as HTMLElement;
+    const ahead = [
+      'COMPLIANCE',
+      'PARAMETRIC_SCORE',
+      'FILE_INTEGRATION',
+      'CREDIT_ANALYSIS'
+    ];
+
+    it('keeps an approval recorded ahead of compliance and names the stages it skipped', async () => {
+      await setup(of(approvedAhead));
+
+      const stages = query('.stage');
+      const approval = stages[CREDIT_ORIGINATION_STAGE_CODES.indexOf('APPROVAL')];
+      expect(approval.classList).toContain('co-status-completed');
+      expect(approval.classList).toContain('out-of-sequence');
+      expect(approval.textContent).toContain('creditOrigination.guidance.recordedAhead');
+      expect(stages[1].classList).toContain('co-status-current');
+      expect(stages[1].classList).not.toContain('missing-prerequisite');
+      expect(stages.slice(2, 5).every((stage) => stage.classList.contains('missing-prerequisite'))).toBe(true);
+      expect(stages.slice(6).some((stage) => stage.classList.contains('missing-prerequisite'))).toBe(false);
+      expect(fixture.componentInstance.completedCount).toBe(2);
+      expect(fixture.componentInstance.sequence.outOfSequence).toEqual([{ stage: 'APPROVAL', unverified: ahead }]);
+
+      const warning = card().querySelector('.sequence-warning') as HTMLElement;
+      expect(warning.textContent).toContain('creditOrigination.guidance.outOfSequence');
+      expect(Array.from(warning.querySelectorAll('li'), (item) => item.textContent?.trim())).toEqual(
+        ahead.map((code) => `creditOrigination.stages.${code}`)
+      );
+      expect(warning.textContent).toContain('creditOrigination.guidance.outOfSequenceKept');
+      expect(fixture.nativeElement.querySelector('.sequence-note').textContent).toContain(
+        'creditOrigination.guidance.outOfSequenceCount'
+      );
+    });
+
+    it('explains what blocks the current stage without claiming its requirements are satisfied', async () => {
+      await setup(of(approvedAhead));
+
+      const next = card();
+      expect(next.textContent).toContain('creditOrigination.guidance.why');
+      expect(next.textContent).toContain('creditOrigination.stages.COMPLIANCE');
+      expect(next.textContent).toContain('creditOrigination.guidance.noEvidence');
+      expect(next.textContent).toContain('creditOrigination.guidance.departments.COMPLIANCE');
+      expect(next.textContent).toContain('Synthetic Officer');
+      expect(next.textContent).toContain('creditOrigination.guidance.recordedBy.COMPLIANCE');
+      expect(next.textContent).toContain('creditOrigination.stages.PARAMETRIC_SCORE');
+      expect(next.textContent).toContain('creditOrigination.guidance.noRequirementModel');
+      expect(next.textContent).not.toContain('creditOrigination.requirements.none');
+      expect(next.textContent).not.toContain('creditOrigination.guidance.allCompleted');
+      // Specification guidance is labelled as such, never as server-verified requirements.
+      expect(next.querySelector('.spec-guidance')?.textContent).toContain('creditOrigination.guidance.specification');
+      expect(next.querySelector('.spec-guidance')?.textContent).toContain(
+        'creditOrigination.guidance.steps.COMPLIANCE'
+      );
+      expect(next.querySelectorAll('.next-action-requirements li')).toHaveLength(0);
+
+      const link = next.querySelector('.next-action-workflow a') as HTMLAnchorElement;
+      expect(link.getAttribute('href')).toBe('/clients/90/general');
+      expect(next.textContent).toContain('creditOrigination.guidance.workflowNote');
+      expect(query('button:not(.stage-button)').map((button) => button.textContent?.trim())).toEqual([
+        'refreshcreditOrigination.refresh'
+      ]);
+    });
+
+    it('lists server-reported pending requirements for the current stage as blocking', async () => {
+      await setup(
+        of({
+          ...board,
+          stages: board.stages.map((stage, index) =>
+            index === 2 ? { ...stage, details: { ...board.stages[0].details, sourceStatus: 'IN_PROGRESS' } } : stage
+          )
+        })
+      );
+
+      const next = card();
+      expect(
+        Array.from(next.querySelectorAll('.next-action-requirements li span:first-of-type'), (item) => item.textContent)
+      ).toEqual([
+        'creditOrigination.scoring.components.CREDIT_BUREAU',
+        'creditOrigination.scoring.components.SYNTAGE'
+      ]);
+      expect(next.textContent).toContain('creditOrigination.requirements.blocking');
+      expect(next.querySelector('.spec-guidance')).toBeNull();
+      expect(next.textContent).toContain('creditOrigination.guidance.noWorkflow');
+      expect(next.textContent).toContain('creditOrigination.guidance.recordedStatus');
+      expect(next.textContent).not.toContain('creditOrigination.guidance.noEvidence');
+    });
+
+    it('lists the earlier stages a later pending stage is waiting for', async () => {
+      await setup(of(approvedAhead));
+
+      query('.stage-button')[CREDIT_ORIGINATION_STAGE_CODES.indexOf('LEGAL_INSTRUMENTATION')].click();
+      fixture.detectChanges();
+
+      const waiting = fixture.nativeElement.querySelector('.stage-detail-card .prerequisites, .prerequisites');
+      expect(waiting.textContent).toContain('creditOrigination.guidance.waitingFor');
+      expect(Array.from(waiting.querySelectorAll('li'), (item: Element) => item.textContent?.trim())).toEqual(
+        ahead.map((code) => `creditOrigination.stages.${code}`)
+      );
+      expect(text()).toContain('creditOrigination.guidance.steps.LEGAL_INSTRUMENTATION');
+      // Selecting a stage never moves the authoritative current stage.
+      expect(fixture.componentInstance.board?.currentStage).toBe('COMPLIANCE');
+    });
+
+    it.each([
+      [
+        'ONBOARDING',
+        '/clients/90/general',
+        'creditOrigination.guidance.departments.ONBOARDING'
+      ],
+      [
+        'FILE_INTEGRATION',
+        null,
+        'creditOrigination.guidance.departments.FILE_INTEGRATION'
+      ],
+      [
+        'CREDIT_ANALYSIS',
+        null,
+        'creditOrigination.guidance.departments.CREDIT_ANALYSIS'
+      ],
+      [
+        'APPROVAL',
+        null,
+        'creditOrigination.guidance.departments.APPROVAL'
+      ],
+      [
+        'LEGAL_INSTRUMENTATION',
+        null,
+        'creditOrigination.guidance.departments.LEGAL_INSTRUMENTATION'
+      ],
+      [
+        'DISBURSEMENT',
+        null,
+        'creditOrigination.guidance.departments.DISBURSEMENT'
+      ],
+      [
+        'RECOVERY',
+        null,
+        'creditOrigination.guidance.departments.RECOVERY'
+      ]
+    ])('guides the %s stage to its department and existing screen', async (code, href, department) => {
+      const index = CREDIT_ORIGINATION_STAGE_CODES.indexOf(code as never);
+      await setup(
+        of({
+          ...board,
+          currentStage: code,
+          stages: board.stages.map((stage, position): CreditOriginationStage => ({
+            ...stage,
+            status: position < index ? 'COMPLETED' : position === index ? 'CURRENT' : 'PENDING',
+            pendingRequirements: null
+          }))
+        })
+      );
+
+      const next = card();
+      expect(next.textContent).toContain(department);
+      expect(next.textContent).toContain(`creditOrigination.guidance.steps.${code}`);
+      const workflow = fixture.componentInstance.workflowLink(code);
+      if (href) expect(next.querySelector('.next-action-workflow a')?.getAttribute('href')).toBe(href);
+      expect(workflow === null).toBe(
+        [
+          'CREDIT_ANALYSIS',
+          'LEGAL_INSTRUMENTATION'
+        ].includes(code)
+      );
+      if (!workflow) expect(next.textContent).toContain('creditOrigination.guidance.noWorkflow');
+      expect(next.textContent).toContain(
+        code === 'RECOVERY' ? 'creditOrigination.guidance.lastStage' : 'creditOrigination.stages.'
+      );
+      // The last stage has no following stage to block.
+      expect(next.textContent?.includes('creditOrigination.guidance.whyLast')).toBe(code === 'RECOVERY');
+    });
+
+    it('hides a workflow link the user may not open and says so', async () => {
+      const rbac = environment.productionModeEnableRBAC;
+      environment.productionModeEnableRBAC = true;
+      try {
+        await setup(of(approvedAhead), '87', { permissions: ['READ_LOAN'] });
+
+        expect(card().querySelector('.next-action-workflow a')).toBeNull();
+        expect(card().textContent).toContain('creditOrigination.guidance.workflowUnavailable');
+        expect(fixture.componentInstance.workflowLink('FILE_INTEGRATION')).toBeNull();
+        expect(fixture.componentInstance.workflowLink('APPROVAL')?.route).toEqual(['../general']);
+      } finally {
+        environment.productionModeEnableRBAC = rbac;
+      }
+    });
+
+    it('grants read workflows through ALL_FUNCTIONS_READ', async () => {
+      const rbac = environment.productionModeEnableRBAC;
+      environment.productionModeEnableRBAC = true;
+      try {
+        await setup(of(approvedAhead), '87', { permissions: ['ALL_FUNCTIONS_READ'] });
+
+        expect(fixture.componentInstance.workflowLink('COMPLIANCE')?.route).toEqual([
+          '/clients',
+          90,
+          'general'
+        ]);
+        expect(fixture.componentInstance.workflowLink('FILE_INTEGRATION')?.route).toEqual(['../loan-documents']);
+      } finally {
+        environment.productionModeEnableRBAC = rbac;
+      }
+    });
+
+    it.each<CreditOriginationStageStatus>([
+      'REJECTED',
+      'LOST'
+    ])('states a %s outcome instead of a next action', async (status) => {
+      await setup(
+        of({
+          ...approvedAhead,
+          currentStage: 'COMPLIANCE',
+          stages: approvedAhead.stages.map((stage, index) => (index === 1 ? { ...stage, status } : stage))
+        })
+      );
+
+      expect(card().textContent).toContain('creditOrigination.guidance.terminal');
+      expect(card().querySelector('.next-action-facts')).toBeNull();
+      expect(card().querySelector('.sequence-warning')).toBeNull();
+      expect(fixture.nativeElement.querySelector(`.stage.co-status-${status.toLowerCase()}`)).not.toBeNull();
+    });
+
+    it.each([
+      null,
+      'FUTURE_STAGE'
+    ])('does not claim completion when the current stage is %p and stages remain open', async (currentStage) => {
+      await setup(of({ ...board, currentStage, currentStageAging: null }));
+
+      expect(fixture.componentInstance.completedCount).toBe(2);
+      expect(card().textContent).toContain('creditOrigination.guidance.currentUnknown');
+      expect(card().textContent).not.toContain('creditOrigination.guidance.allCompleted');
+      expect(card().querySelector('.next-action-facts')).toBeNull();
+    });
+
+    it('reports that every stage is completed only when the backend says so', async () => {
+      await setup(
+        of({
+          ...board,
+          currentStage: null,
+          currentStageAging: null,
+          stages: board.stages.map((stage) => ({ ...stage, status: 'COMPLETED' }))
+        })
+      );
+
+      expect(card().textContent).toContain('creditOrigination.guidance.allCompleted');
+      expect(card().textContent).not.toContain('creditOrigination.guidance.currentUnknown');
+      expect(fixture.componentInstance.sequence.outOfSequence).toEqual([]);
+    });
+  });
+
+  describe('CRM prospect without a Mifos X loan', () => {
+    const card = () => fixture.nativeElement.querySelector('.next-action-card') as HTMLElement;
+    const prospectBoard: CreditOriginationBoard = {
+      ...board,
+      creditApplicationId: null,
+      loanId: null,
+      applicationId: 'CRM-0003',
+      clientId: null,
+      currentStage: 'FILE_INTEGRATION',
+      stages: board.stages.map((stage, index): CreditOriginationStage => ({
+        ...stage,
+        status: index < 3 ? 'COMPLETED' : index === 3 ? 'CURRENT' : 'PENDING',
+        pendingRequirements: null,
+        details: null
+      }))
+    };
+
+    it('requests the prospect board by CRM Application ID and never as a loan', async () => {
+      await setup(of(prospectBoard), null, { applicationId: 'CRM-0003' });
+
+      expect(getCreditProspectOriginationBoard).toHaveBeenCalledWith('CRM-0003');
+      expect(getCreditOriginationBoard).not.toHaveBeenCalled();
+      expect(query('.stage')).toHaveLength(9);
+      expect(fixture.componentInstance.mode).toBe('prospect');
+      // No loan or client exists, so loan-relative workflows are never offered.
+      expect(query('.quick-actions a')).toHaveLength(0);
+      expect(text()).toContain('creditOrigination.actions.prospectOnly');
+      expect(card().querySelector('.next-action-workflow a')).toBeNull();
+      expect(card().textContent).toContain('creditOrigination.guidance.workflowUnavailable');
+    });
+
+    it('links a prospect that already has a loan to that loan board', async () => {
+      await setup(of({ ...board, applicationId: 'SOL-0102' }), null, { applicationId: 'SOL-0102' });
+
+      expect(query('.quick-actions a').map((link) => link.getAttribute('href'))).toEqual([
+        '/clients/90/general',
+        '/clients/90/loans-accounts/87/origination-status'
+      ]);
+      expect(text()).not.toContain('creditOrigination.actions.prospectOnly');
+    });
+
+    it('rejects a prospect response for another application', async () => {
+      await setup(of(prospectBoard), null, { applicationId: 'CRM-0004' });
+
+      expect(text()).toContain('creditOrigination.errors.invalid');
+      expect(query('.stage')).toHaveLength(0);
+    });
+
+    it.each([
+      '   ',
+      'C'.repeat(257)
+    ])('does not request the invalid CRM Application ID %#', async (applicationId) => {
+      await setup(of(prospectBoard), null, { applicationId });
+
+      expect(getCreditProspectOriginationBoard).not.toHaveBeenCalled();
+      expect(query('.stage')).toHaveLength(0);
+    });
+
+    it('explains an unavailable or stale CRM projection', async () => {
+      await setup(
+        throwError(() => new HttpErrorResponse({ status: 503 })),
+        null,
+        { applicationId: 'CRM-0003' }
+      );
+
+      expect(text()).toContain('creditOrigination.errors.crmUnavailable');
+      expect(query('.stage')).toHaveLength(0);
+    });
   });
 
   it('cancels a stale board request when the route moves to another application', async () => {

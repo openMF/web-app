@@ -81,6 +81,8 @@
     "error": {
       "failedIds": "ID de los registros fallidos:",
       "load": "No se pudo cargar la bandeja de entrada del revisor. Vuelva a intentar la búsqueda.",
+      "forbidden": "Fineract denegó a este usuario el acceso a la bandeja del revisor. Pida a un administrador que revise sus permisos de revisor.",
+      "invalid": "No se pudo leer la respuesta de la bandeja del revisor. Actualice la bandeja y, si el problema continúa, comuníquese con su administrador.",
       "permission": "No tiene permiso para actuar sobre los elementos de revisión de esta lista."
     },
     "review": {
@@ -93,15 +95,19 @@
       "dateError": "Ingrese fechas válidas con la fecha inicial anterior o igual a la final.",
       "bulkActions": "Acciones de solicitudes seleccionadas",
       "selected": "{{count}} seleccionadas",
+      "selectToAct": "Seleccione al menos una solicitud pendiente elegible para aprobarla, rechazarla o eliminarla.",
       "more": "Más acciones",
       "unknown": "Resultado desconocido para las solicitudes: {{ids}}. Actualice y revise la auditoría antes de decidir de nuevo.",
       "requests": "Solicitudes pendientes",
+      "emptyHint": "Los cambios que otros usuarios envían para una segunda aprobación aparecen aquí mientras esperan una decisión. Use Actualizar para volver a consultar.",
+      "noMatchHint": "Ninguna solicitud pendiente coincide con los filtros actuales. Reinicie los filtros para ver todas las solicitudes pendientes.",
       "resource": "Recurso",
       "unavailable": "No disponible",
       "reviewRequest": "Revisar solicitud {{id}}",
       "ownRequest": "No puede aprobar ni rechazar su propia solicitud.",
       "ineligible": "La identidad del autor o el permiso de revisión no están disponibles. No se puede seleccionar esta solicitud.",
       "pending": "{{count}} pendientes",
+      "countUnavailable": "Conteo de pendientes no disponible",
       "newest": "Más recientes primero",
       "oldest": "Más antiguas primero",
       "details": "Detalles de la solicitud",
@@ -126,6 +132,7 @@
       "confirmApprove": "Aprobar {{count}} solicitud(es) pendiente(s): {{ids}}",
       "confirmReject": "Rechazar {{count}} solicitud(es) pendiente(s): {{ids}}. Este servidor no puede guardar ni enviar un comentario de rechazo",
       "confirmDelete": "Eliminar {{count}} solicitud(es) pendiente(s): {{ids}}. La eliminación borra la entrada de auditoría pendiente y es distinta del rechazo. Puede que no se conserve información de auditoría equivalente",
+      "confirmDeleteScope": "Solo se elimina la solicitud pendiente de maker-checker, no el cliente, la cuenta ni el registro financiero al que se refiere.",
       "dateFormat": "Formato de fecha",
       "locale": "Configuración regional",
       "noLongerPending": "Esta solicitud ya no está pendiente. Actualice la bandeja.",
@@ -694,7 +701,8 @@
       "notFound": "No se encontró la solicitud de crédito ni su tablero de originación.",
       "generic": "No se pudo cargar el estado de originación del crédito. Inténtelo de nuevo.",
       "invalid": "El servidor devolvió un tablero de originación que no se pudo verificar.",
-      "network": "No se pudo conectar con el servidor. Verifique su conexión e inténtelo de nuevo."
+      "network": "No se pudo conectar con el servidor. Verifique su conexión e inténtelo de nuevo.",
+      "crmUnavailable": "La proyección de Twenty CRM de esta solicitud no está disponible o tiene más de un minuto de antigüedad. Inténtelo de nuevo en unos momentos."
     },
     "stages": {
       "ONBOARDING": "Incorporación",
@@ -717,7 +725,8 @@
       "CANCELLED": "Cancelado",
       "WITHDRAWN": "Retirado",
       "WRITTEN_OFF": "Castigado",
-      "UNKNOWN": "Estado no reconocido"
+      "UNKNOWN": "Estado no reconocido",
+      "LOST": "Perdido"
     },
     "fields": {
       "completedOn": "Completado el",
@@ -741,7 +750,10 @@
       "documents": "Documentos del préstamo",
       "notes": "Notas",
       "readOnly": "Este tablero es de solo lectura. El avance de cada etapa lo registran los flujos de trabajo responsables de ella.",
-      "title": "Acciones rápidas"
+      "title": "Acciones rápidas",
+      "transactions": "Transacciones del préstamo",
+      "loanBoard": "Estado de originación del préstamo",
+      "prospectOnly": "Esta solicitud aún no tiene un préstamo en Mifos X. Sus etapas provienen de la proyección de Twenty CRM."
     },
     "aging": {
       "businessDate": "Fecha de negocio",
@@ -832,10 +844,12 @@
         "prospect": "Prospecto {{id}}",
         "status": "Estado de la etapa",
         "title": "Solicitudes estancadas",
-        "unassigned": "Sin asignar"
+        "unassigned": "Sin asignar",
+        "scope": "Aquí solo se listan las solicitudes con más de {{days}} días sin una acción registrada. Todas las solicitudes activas se cuentan en los indicadores de arriba."
       },
       "tab": "Originación",
-      "title": "Tablero de originación"
+      "title": "Tablero de originación",
+      "emptyAll": "No hay solicitudes de crédito activas registradas en su jerarquía de oficinas."
     },
     "progress": {
       "note": "Solo cuenta las etapas que el servidor reporta como completadas. No es la tasa de avance del tablero.",
@@ -934,6 +948,67 @@
       "available": "Sincronizado",
       "missing": "Sin coincidencia en el CRM",
       "stale": "Datos del CRM desactualizados"
+    },
+    "guidance": {
+      "title": "Siguiente acción requerida",
+      "why": "{{stage}} aún no tiene una finalización registrada, por lo que las etapas posteriores no pueden iniciar.",
+      "whyLast": "{{stage}} es la última etapa y aún no tiene una finalización registrada.",
+      "stage": "Etapa que requiere atención",
+      "evidence": "Evidencia registrada",
+      "recordedStatus": "Estado registrado: {{status}}",
+      "evidenceRecorded": "Hay evidencia registrada, pero sin finalización.",
+      "noEvidence": "Aún no se ha registrado evidencia para esta etapa.",
+      "department": "Área responsable",
+      "assigned": "Persona asignada",
+      "unassigned": "No hay una persona específica asignada. El área responsable atiende esta etapa.",
+      "recordedByLabel": "Dónde se registra el avance",
+      "following": "Etapa siguiente",
+      "lastStage": "Ninguna. Esta es la última etapa.",
+      "noRequirementModel": "El servidor no reporta requisitos específicos para esta etapa, por lo que aquí no se pueden confirmar los elementos faltantes.",
+      "specification": "Guía de la especificación de originación (no es una lista verificada)",
+      "workflowNote": "La pantalla existente aplica sus propios permisos y reglas de maker-checker. Este tablero muestra el resultado una vez registrado.",
+      "workflowUnavailable": "La pantalla de esta etapa no está disponible para usted aquí. Contacte al área responsable.",
+      "noWorkflow": "Ninguna pantalla de Mifos X registra esta etapa. Se actualiza cuando el orquestador de Twenty CRM publica el evento de la etapa.",
+      "allCompleted": "Todas las etapas reportan una finalización registrada. No hay acciones pendientes en este tablero.",
+      "currentUnknown": "El servidor no indica cuál es la etapa actual, por lo que no se puede determinar la siguiente acción.",
+      "terminal": "La originación terminó en {{stage}} con el resultado {{status}}. No sigue ninguna etapa posterior.",
+      "outOfSequence": "{{stage}} está registrada como completada, pero estas etapas anteriores no tienen una finalización registrada:",
+      "outOfSequenceKept": "La finalización registrada se conserva tal como se reportó. Las etapas anteriores aún necesitan su propia evidencia.",
+      "outOfSequenceCount": "{{count}} de estas finalizaciones se registraron antes de verificar las etapas anteriores.",
+      "recordedAhead": "Registrada antes",
+      "notVerified": "Sin verificar",
+      "waitingFor": "Esta etapa inicia cuando se completen estas etapas anteriores:",
+      "departments": {
+        "ONBOARDING": "Ejecutivo comercial",
+        "COMPLIANCE": "Cumplimiento, con verificación del sistema",
+        "PARAMETRIC_SCORE": "Originación, con calificación del sistema (Originación autoriza la consulta al Buró)",
+        "FILE_INTEGRATION": "Ejecutivo comercial",
+        "CREDIT_ANALYSIS": "Crédito y PLD/FT",
+        "APPROVAL": "Comité de crédito",
+        "LEGAL_INSTRUMENTATION": "Jurídico",
+        "DISBURSEMENT": "Operaciones",
+        "RECOVERY": "Cobranza"
+      },
+      "steps": {
+        "ONBOARDING": "Registre al prospecto o cliente y capture sus documentos de identificación y fiscales.",
+        "COMPLIANCE": "Verifique los filtros obligatorios de cumplimiento del cliente, incluidos KYC y PLD.",
+        "PARAMETRIC_SCORE": "Valide los filtros obligatorios (identidad, estados de cuenta bancarios y, para personas morales, acta constitutiva, poderes y RPC); después evalúe el Buró de Crédito, la capacidad de pago, el Score Syntage y la opinión del SAT. Las consultas de RUG y de RPC informativo son opcionales.",
+        "FILE_INTEGRATION": "El ejecutivo comercial ayuda al cliente a entregar los elementos marcados como Acción requerida.",
+        "CREDIT_ANALYSIS": "Registre el análisis de crédito, la revisión humana cuando el puntaje está entre 60 y 79, y la opinión de PLD/FT.",
+        "APPROVAL": "Registre la decisión del comité de crédito. La aprobación en Mifos X sigue las reglas de maker-checker configuradas.",
+        "LEGAL_INSTRUMENTATION": "Registre la propuesta, la confirmación del cliente y la firma electrónica.",
+        "DISBURSEMENT": "Desembolse el préstamo aprobado en Mifos X.",
+        "RECOVERY": "Dé seguimiento a los pagos y a la cobranza en la cuenta del préstamo en Mifos X."
+      },
+      "recordedBy": {
+        "ONBOARDING": "El registro del prospecto o la activación del cliente en Mifos X, o un evento de incorporación del orquestador de Twenty CRM.",
+        "COMPLIANCE": "La decisión de verificación KYC en Mifos X, o un evento de cumplimiento del orquestador.",
+        "PARAMETRIC_SCORE": "Los eventos de componentes del puntaje que publica el orquestador de Twenty CRM.",
+        "EVENTS_ONLY": "Solo los eventos de etapa que publica el orquestador de Twenty CRM.",
+        "APPROVAL": "La aprobación del préstamo en Mifos X, o un evento de decisión del comité del orquestador.",
+        "DISBURSEMENT": "El desembolso del préstamo en Mifos X.",
+        "RECOVERY": "Los pagos y el cierre del préstamo en Mifos X."
+      }
     }
   },
   "acquisition": {
@@ -2196,6 +2271,7 @@
       "Hide Incentives": "Ocultar incentivos",
       "Hide advanced search": "Ocultar búsqueda avanzada",
       "Hide connection details": "Ocultar detalles de la conexión",
+      "Hide password": "Ocultar contraseña",
       "Home Screen Tour": "Tour por la pantalla de inicio",
       "INCOMPLETE": "INCOMPLETO",
       "Import": "Importar",
@@ -2285,6 +2361,7 @@
       "Show connection details": "Mostrar detalles de la conexión",
       "Show less": "Muestra menos",
       "Show more": "Mostrar más",
+      "Show password": "Mostrar contraseña",
       "Signing in...": "Iniciando sesión",
       "Staff": "Asesor",
       "Staff Assignment History": "Historial de asignaciones de asesor",
@@ -2376,7 +2453,8 @@
       "Report issue": "Reportar problema",
       "Create Fee Refund": "Crear reembolso de comisión",
       "Stay on this page": "Permanecer en esta página",
-      "Leave and discard changes": "Salir y descartar cambios"
+      "Leave and discard changes": "Salir y descartar cambios",
+      "Clear filters": "Borrar filtros"
     },
     "catalogs": {
       "% Amount": "% Monto",
@@ -2673,7 +2751,15 @@
       "Share Building Contribution": "Aporte para la formación de acciones",
       "Share Solidarity Fund": "Fondo de solidaridad de acciones",
       "SemiWeeks": "SemiWeeks",
-      "Fee Refund": "Reembolso de comisión"
+      "Fee Refund": "Reembolso de comisión",
+      "All types": "Todos los tipos",
+      "Core": "Básico",
+      "Custom": "Personalizado",
+      "Uncategorized": "Sin categoría",
+      "Dates and holidays": "Fechas y días festivos",
+      "Events and integrations": "Eventos e integraciones",
+      "Locked after setup": "Bloqueada tras la configuración inicial",
+      "Security": "Seguridad"
     },
     "commons": {
       "50 characters long": "50 caracteres de largo",
@@ -4908,6 +4994,7 @@
       "Supported Interest Refund Types": "Tipos de reembolso de intereses admitidos",
       "Survey": "Encuesta",
       "Survey Name": "Nombre de la encuesta",
+      "Sync repayments with meeting": "Sincronizar pagos con la reunión",
       "System Defined": "Sistema definido",
       "System Entries": "Entradas del Sistema",
       "TERMS": "CONDICIONES",
@@ -5555,7 +5642,9 @@
       "Supported Fee Refund Types": "Tipos de reembolso de comisión admitidos",
       "Skip Fee Refund Transaction Posting": "Omitir el registro del reembolso de comisión",
       "Total Interest Refund": "Reembolso total de intereses",
-      "Total Fee Refund": "Reembolso total de comisión"
+      "Total Fee Refund": "Reembolso total de comisión",
+      "Search reports": "Buscar por nombre, descripción o parámetro",
+      "Search configurations": "Buscar por nombre, descripción o valor"
     },
     "links": {
       "Community": "Comunidad",
@@ -6271,6 +6360,10 @@
       "Fund Mapping": "Mapeo de fondos",
       "Funds are associated with loans": "Los fondos están asociados con Créditos.",
       "GLAccount Balances Application": "Esto facilita que una organización que desee migrar a Mifos transfiera saldos de cuentas del libro mayor (desde su aplicación de contabilidad existente o sistema manual) a Mifos X Accounting.",
+      "GLIM Account View": "Vista de cuenta GLIM",
+      "GLIM account not reloaded": "La acción se realizó, pero no se pudieron cargar los préstamos actualizados. Actualice antes de continuar.",
+      "GLIM action may have been applied": "Es posible que la acción se haya realizado, pero Fineract no lo confirmó. Actualice para revisar los préstamos antes de intentarlo de nuevo.",
+      "GLIM members have different statuses": "Los préstamos de los miembros tienen estados distintos, por lo que algunas acciones grupales no están disponibles.",
       "GSIM Account View": "Vista de cuenta GSIM",
       "Gap": "Brecha",
       "General": "General",
@@ -6728,6 +6821,7 @@
       "View Tax Group": "Ver grupo de impuestos",
       "View Teller": "Ver cajero",
       "View Template": "Ver plantilla",
+      "View Tenant": "Ver instancia",
       "View Transaction": "Ver transacción",
       "View Transfer": "Ver transferencia",
       "View User": "Ver usuario",
@@ -7139,7 +7233,22 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "En Windows y Linux, las combinaciones de teclas AltGr en campos de formulario no activan atajos.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Ejecutar reporte usa P y Cerrar sesión usa O para evitar conflictos con los atajos del sistema de escritorio.",
       "Request sent for approval": "La solicitud #{{commandId}} fue enviada para aprobación. Se aplicará cuando un verificador la apruebe en la bandeja del verificador.",
-      "Sent for approval": "La solicitud fue enviada para aprobación. Se aplicará cuando un verificador la apruebe en la bandeja del verificador."
+      "Sent for approval": "La solicitud fue enviada para aprobación. Se aplicará cuando un verificador la apruebe en la bandeja del verificador.",
+      "No description": "Sin descripción",
+      "No reports found": "No se encontraron reportes.",
+      "No reports match the filters": "Ningún reporte coincide con los filtros.",
+      "Report has no parameters": "Este reporte no tiene parámetros.",
+      "Reports could not be loaded": "No se pudieron cargar los reportes.",
+      "Reports summary": "{{total}} reportes: {{core}} básicos y {{custom}} personalizados",
+      "Configuration disabled": "{{name}} deshabilitada",
+      "Configuration enabled": "{{name}} habilitada",
+      "Configuration locked description": "Esta configuración no se puede cambiar una vez que existe alguna cuenta de préstamo, ahorro o acciones.",
+      "Configurations could not be loaded": "No se pudieron cargar las configuraciones.",
+      "Configurations enabled summary": "{{enabled}} de {{total}} configuraciones están habilitadas",
+      "Global configurations description": "Ajustes de todo el sistema que controlan el comportamiento de la plataforma.",
+      "No configurations found": "No se encontraron configuraciones.",
+      "No configurations match the filters": "Ninguna configuración coincide con los filtros.",
+      "Not set": "Sin definir"
     },
     "permissions": {
       "actions": {
@@ -12121,14 +12230,12 @@
   "commercialPortfolio": {
     "applications": "Solicitudes",
     "searchApplication": "Buscar por ID de solicitud o cliente",
-    "agingAttention": "Requiere atención · 1–5 días",
-    "agingRecent": "0 días sin acción",
-    "crmTimeline": "Historial de auditoría de Twenty CRM",
     "encryptedFile": "Abrir expediente cifrado",
     "noApplications": "No hay solicitudes que coincidan con estos filtros.",
     "title": "Panel de cartera comercial",
     "stale": "Falló la actualización. Se muestran los últimos resultados disponibles.",
-    "crmUnavailable": "Los datos de Twenty CRM no están disponibles o están desactualizados. Los resultados de la cartera pueden estar incompletos.",
+    "crmUnavailable": "Twenty CRM no está disponible. Los totales y los resultados corresponden a los datos disponibles.",
+    "crmStale": "Algunos registros de Twenty CRM están desactualizados. Los totales y los resultados corresponden a los datos disponibles.",
     "inOrigination": "En originación",
     "overTenDays": "Más de 10 días sin acción",
     "cycleTime": "Ciclo de originación",
@@ -12166,6 +12273,39 @@
       "NATURAL_PERSON": "Persona física",
       "LEGAL_ENTITY": "Persona moral",
       "SOLE_PROPRIETORSHIP": "Persona física con actividad empresarial"
+    },
+    "agingToday": "Acción registrada hoy",
+    "agingCompleted": "Desembolsada · sin antigüedad",
+    "kpiScope": "Las cifras abarcan todas las solicitudes que coinciden con los filtros, no solo esta página.",
+    "period": "Los desembolsos y el tiempo hasta el desembolso abarcan del {{from}} al {{to}}.",
+    "disbursedCount": "Desembolsadas en el periodo · {{count}}",
+    "categoryScope": "Los conteos por categoría consideran los demás filtros seleccionados. Las solicitudes con acción hoy, inactividad desconocida o desembolso completado solo aparecen en Todas.",
+    "noSearchResults": "No hay solicitudes que coincidan con esta búsqueda.",
+    "noCategoryApplications": "No hay solicitudes en esta categoría de inactividad con los filtros seleccionados.",
+    "emptyPortfolio": "No hay solicitudes en originación ni desembolsadas en este periodo.",
+    "crmRowStale": "Los datos de Twenty CRM están desactualizados o no disponibles.",
+    "noVisibleApplications": "Los datos disponibles no devolvieron ninguna solicitud.",
+    "selectApplication": "Seleccione una solicitud para ver su historial.",
+    "historyCrmUnavailable": "El historial de Twenty CRM no está disponible o está desactualizado para esta solicitud.",
+    "historyTruncated": "Solo se muestran los 500 eventos registrados más recientes.",
+    "pendingItems": "Pendientes",
+    "actionRequired": "Acción requerida",
+    "attentionScope": "Solicitudes de esta página en riesgo, vencidas, bloqueadas, en espera de acción o con pendientes registrados.",
+    "attentionTotals": "Todas las solicitudes que coinciden: {{atRisk}} en riesgo · {{overdue}} vencidas · {{unknown}} con inactividad desconocida",
+    "noAttention": "Ninguna solicitud de esta página está en riesgo, vencida, bloqueada ni pendiente.",
+    "events": {
+      "STAGE_EVENT": "Evento de etapa registrado",
+      "SCORE_COMPONENT_EVENT": "Componente de puntaje registrado",
+      "PROSPECT_REGISTERED": "Prospecto registrado",
+      "LOAN_SUBMITTED": "Solicitud de crédito enviada",
+      "LOAN_APPROVED": "Crédito aprobado",
+      "LOAN_DISBURSED": "Crédito desembolsado",
+      "CRM_STAGE_ENTERED": "Ingreso a etapa en CRM",
+      "CRM_STAGE_COMPLETED": "Etapa completada en CRM",
+      "CRM_STAGE_ACTION": "Acción de etapa en CRM",
+      "CRM_SCORE_COMPONENT": "Componente de puntaje en CRM",
+      "CRM_HUMAN_DECISION": "Decisión humana en CRM",
+      "CRM_DEPOSIT_OFFER": "Oferta de depósito en CRM"
     }
   },
   "commercialPipeline": {
@@ -12776,7 +12916,7 @@
     "details": "Detalle de la tarea",
     "requestedMissing": "La tarea vinculada no está en el panel financiero o no tiene permiso para consultarla.",
     "requestedFailed": "No se pudo cargar la tarea vinculada. Actualice para reintentar.",
-    "activationNotListed": "La activación del cliente no es una tarea del panel financiero. Dele seguimiento en el tablero de incorporación.",
+    "activationNotListed": "La activación del cliente se gestiona en su expediente.",
     "openClient": "Abrir cliente",
     "openTask": "Abrir tarea del tablero",
     "selected": {
@@ -12866,6 +13006,7 @@
     }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Clientes y cuentas de ahorro pendientes",
     "description": "Consulte la evidencia registrada de alta de clientes en seis etapas.",
     "cases": "Casos de alta de clientes",
     "pldAlerts": "Alertas PLD por revisar",

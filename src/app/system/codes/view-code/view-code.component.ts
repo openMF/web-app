@@ -7,8 +7,9 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import {
+  AbstractControl,
   UntypedFormArray,
   UntypedFormBuilder,
   UntypedFormGroup,
@@ -30,6 +31,7 @@ import { MatCard, MatCardTitle, MatCardContent } from '@angular/material/card';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatTooltip } from '@angular/material/tooltip';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { finalize } from 'rxjs';
 
 /**
  * View Code Component.
@@ -55,6 +57,7 @@ export class ViewCodeComponent implements OnInit {
   private formBuilder = inject(UntypedFormBuilder);
   private dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Code Data */
   codeData: any;
@@ -64,6 +67,23 @@ export class ViewCodeComponent implements OnInit {
   codeValuesForm: UntypedFormGroup;
   /** Code Value Row Status */
   codeValueRowStatus: string[] = [];
+  /** Rows with an outstanding request. */
+  private pendingRows = new WeakSet<AbstractControl>();
+
+  /** Whether the row has a request in flight. */
+  isRowPending(index: number): boolean {
+    return this.pendingRows.has(this.codeValues.at(index));
+  }
+
+  private startRowRequest(row: AbstractControl) {
+    this.pendingRows.add(row);
+    this.cdr.markForCheck();
+  }
+
+  private finishRowRequest(row: AbstractControl) {
+    this.pendingRows.delete(row);
+    this.cdr.markForCheck();
+  }
 
   /**
    * Retrieves the codes and code values data from `resolve`.
@@ -77,7 +97,16 @@ export class ViewCodeComponent implements OnInit {
   constructor() {
     this.route.data.subscribe((data: { code: any; codeValues: any }) => {
       this.codeData = data.code;
-      this.codeValuesData = data.codeValues;
+      this.codeValuesData = data.codeValues.map((value: any) => ({
+        ...value,
+        isActive: value.active ?? value.isActive
+      }));
+      if (this.codeValuesForm) {
+        this.codeValueRowStatus = [];
+        this.createCodeValuesForm();
+        this.initCodeValuesForm();
+        this.cdr.markForCheck();
+      }
     });
   }
 
@@ -123,6 +152,7 @@ export class ViewCodeComponent implements OnInit {
     this.codeValues.push(this.createCodeValuesRow());
     this.codeValues.at(this.codeValues.length - 1).enable();
     this.codeValueRowStatus.push('new');
+    this.codeValuesData.push(null);
   }
 
   /**
@@ -143,7 +173,7 @@ export class ViewCodeComponent implements OnInit {
           Validators.min(0)
         ]
       ],
-      isActive: [{ value: codeValue ? codeValue.active : false, disabled: true }]
+      isActive: [{ value: codeValue ? codeValue.isActive : false, disabled: true }]
     });
   }
 
@@ -152,12 +182,21 @@ export class ViewCodeComponent implements OnInit {
    * @param {number} index Index of the row.
    */
   deleteCodeValue(index: number) {
+    const row = this.codeValues.at(index);
+    if (this.pendingRows.has(row)) return;
     const codeValueId = this.codeValuesData[index].id;
-    this.systemService.deleteCodeValue(this.codeData.id, codeValueId).subscribe((response: any) => {
-      this.codeValuesData.splice(index, 1);
-      this.codeValues.removeAt(index);
-      this.codeValueRowStatus.splice(index, 1);
-    });
+    this.startRowRequest(row);
+    this.systemService
+      .deleteCodeValue(this.codeData.id, codeValueId)
+      .pipe(finalize(() => this.finishRowRequest(row)))
+      .subscribe(() => {
+        const currentIndex = this.codeValues.controls.indexOf(row);
+        if (currentIndex < 0) return;
+        this.codeValuesData.splice(currentIndex, 1);
+        this.codeValues.removeAt(currentIndex);
+        this.codeValueRowStatus.splice(currentIndex, 1);
+        this.cdr.markForCheck();
+      });
   }
 
   /**
@@ -165,6 +204,8 @@ export class ViewCodeComponent implements OnInit {
    * @param {number} index Index of the row.
    */
   removeNewCodeValue(index: number) {
+    if (this.pendingRows.has(this.codeValues.at(index))) return;
+    this.codeValuesData.splice(index, 1);
     this.codeValues.removeAt(index);
     this.codeValueRowStatus.splice(index, 1);
   }
@@ -174,14 +215,19 @@ export class ViewCodeComponent implements OnInit {
    * @param {number} index Index of the row.
    */
   updateCodeValue(index: number) {
-    const updatedCodeValue: { name: string; description: string; position: number; isActive: boolean } =
-      this.codeValues.at(index).value;
+    const row = this.codeValues.at(index);
+    if (this.pendingRows.has(row)) return;
+    const updatedCodeValue = row.getRawValue();
+    const savedValue = this.codeValuesData[index];
+    this.startRowRequest(row);
     this.systemService
-      .updateCodeValue(this.codeData.id, this.codeValuesData[index].id, updatedCodeValue)
-      .subscribe((response: any) => {
-        this.codeValues.at(index).disable();
-        this.codeValueRowStatus[index] = 'disabled';
-        this.codeValues.at(index).markAsPristine();
+      .updateCodeValue(this.codeData.id, savedValue.id, updatedCodeValue)
+      .pipe(finalize(() => this.finishRowRequest(row)))
+      .subscribe(() => {
+        const currentIndex = this.codeValues.controls.indexOf(row);
+        if (currentIndex < 0) return;
+        this.codeValuesData[currentIndex] = { ...savedValue, ...updatedCodeValue, active: updatedCodeValue.isActive };
+        this.finishSave(row, currentIndex, updatedCodeValue);
       });
   }
 
@@ -206,6 +252,7 @@ export class ViewCodeComponent implements OnInit {
    * @param {number} index Index of the row.
    */
   disableRow(index: number) {
+    if (this.pendingRows.has(this.codeValues.at(index))) return;
     this.codeValues.at(index).get('name').setValue(this.codeValuesData[index].name);
     this.codeValues.at(index).get('description').setValue(this.codeValuesData[index].description);
     this.codeValues.at(index).get('position').setValue(this.codeValuesData[index].position);
@@ -220,20 +267,33 @@ export class ViewCodeComponent implements OnInit {
    * @param {number} index Index of the row.
    */
   addCodeValue(index: number) {
-    const newCodeValue: { name: string; description: string; position: string; isActive: boolean } =
-      this.codeValues.at(index).value;
-    this.systemService.createCodeValue(this.codeData.id, newCodeValue).subscribe((response: any) => {
-      this.codeValues.at(index).disable();
-      this.codeValueRowStatus[index] = 'disabled';
-      this.codeValuesData.push({
-        id: response.subResourceId,
-        name: this.codeValues.at(index).get('name').value,
-        description: this.codeValues.at(index).get('description').value,
-        position: this.codeValues.at(index).get('position').value,
-        isActive: this.codeValues.at(index).get('isActive').value
+    const row = this.codeValues.at(index);
+    if (this.pendingRows.has(row)) return;
+    const newCodeValue = row.getRawValue();
+    this.startRowRequest(row);
+    this.systemService
+      .createCodeValue(this.codeData.id, newCodeValue)
+      .pipe(finalize(() => this.finishRowRequest(row)))
+      .subscribe((response: any) => {
+        const currentIndex = this.codeValues.controls.indexOf(row);
+        if (currentIndex < 0) return;
+        this.codeValuesData[currentIndex] = { id: response.subResourceId, ...newCodeValue };
+        this.finishSave(row, currentIndex, newCodeValue);
       });
-      this.codeValues.at(index).markAsPristine();
-    });
+  }
+
+  /** Preserve edits made after the request was sent. */
+  private finishSave(row: AbstractControl, index: number, submitted: Record<string, unknown>) {
+    const current = row.getRawValue();
+    if (Object.keys(submitted).every((key) => current[key] === submitted[key])) {
+      row.reset(submitted);
+      row.disable();
+      this.codeValueRowStatus[index] = 'disabled';
+    } else {
+      row.markAsDirty();
+      this.codeValueRowStatus[index] = 'edit';
+    }
+    this.cdr.markForCheck();
   }
 
   /**

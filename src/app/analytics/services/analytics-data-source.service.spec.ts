@@ -37,10 +37,14 @@ describe('AnalyticsDataSourceService', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  function load(adapter: string, answer: (url: string) => object[]): AnalyticsWidgetState {
+  function load(
+    adapter: string,
+    answer: (url: string) => object[],
+    timescale: AnalyticsFilters['timescale'] = 'Month'
+  ): AnalyticsWidgetState {
     let state: AnalyticsWidgetState;
     const widget = GLOBAL_ANALYTICS_DASHBOARD.widgets.find((item) => item.adapter === adapter);
-    service.loadWidget(widget, filters).subscribe((result) => (state = result));
+    service.loadWidget(widget, { ...filters, timescale }).subscribe((result) => (state = result));
     http.match(() => true).forEach((request) => request.flush(answer(request.request.url)));
     return state;
   }
@@ -81,6 +85,26 @@ describe('AnalyticsDataSourceService', () => {
     ]);
   });
 
+  it('places only offices with a recognised place name on the map, without figures', () => {
+    const state = load('georeference-map', () => [
+      { id: 1, name: 'Head Office' },
+      { id: 2, name: 'Nairobi Branch' },
+      { id: 3, name: 'Loan Office' }
+    ]);
+
+    expect(state.mapData).toEqual([
+      { officeId: 2, officeName: 'Nairobi Branch', latitude: -1.2833, longitude: 36.8167, country: 'Kenya' }
+    ]);
+  });
+
+  it.each([
+    'Head Office',
+    'Kilimanjaro',
+    'Indiana Branch'
+  ])('shows no map when the only office is %s', (name) => {
+    expect(load('georeference-map', () => [{ id: 1, name }]).empty).toBe(true);
+  });
+
   it('keeps the reported total and leaves out a trend it cannot work out', () => {
     const state = load('savings-total', () => [{ 'Total Savings': 2500 }]);
 
@@ -105,5 +129,59 @@ describe('AnalyticsDataSourceService', () => {
     expect(state.metricValue).toBe(25);
     expect(state.trendPercent).toBe(50);
     expect(state.trendPositive).toBe(true);
+  });
+
+  describe('monthly reports', () => {
+    const rows = [
+      { Months: 'January', count: 3, lcount: 1 },
+      { Months: 'November', count: 10, lcount: 4 },
+      { Months: 'December', count: 15, lcount: 6 }
+    ];
+
+    beforeEach(() => jest.useFakeTimers({ now: new Date(2026, 11, 31) }));
+
+    afterEach(() => jest.useRealTimers());
+
+    it.each([
+      'Month',
+      'Year'
+    ] as const)('adds up the last 12 months for %s, even on the 31st', (timescale) => {
+      expect(load('client-total', () => rows, timescale).metricValue).toBe(28);
+      expect(load('loan-total', () => rows, timescale).metricValue).toBe(11);
+    });
+
+    it('charts the last 12 months for Year', () => {
+      const state = load('client-loan-trends', () => rows, 'Year');
+
+      expect(state.empty).toBe(false);
+      expect(state.labels).toHaveLength(12);
+      expect(new Set(state.labels).size).toBe(12);
+      expect(state.datasets[0].data.slice(-2)).toEqual([
+        10,
+        15
+      ]);
+    });
+
+    it('does not show a month-on-month trend for Year', () => {
+      expect(load('client-total', () => rows, 'Year').trendPercent).toBeUndefined();
+    });
+
+    it('matches the English month names of the report when another language is active', () => {
+      TestBed.inject(TranslateService).currentLang = 'es-MX';
+
+      const state = load('client-loan-trends', () => rows, 'Year');
+
+      expect(state.labels[11]).toBe('diciembre');
+      expect(state.datasets[0].data[11]).toBe(15);
+    });
+
+    it('keeps the figures when the language changes while the report loads', () => {
+      const answer = () => {
+        TestBed.inject(TranslateService).currentLang = 'es-MX';
+        return rows;
+      };
+
+      expect(load('client-total', answer, 'Year').metricValue).toBe(28);
+    });
   });
 });

@@ -236,7 +236,8 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
       }
     }
     this.setConditionalButtons();
-    if (this.router.url.includes('clients')) {
+    // A JLG loan belongs to a client in a group, so the borrower is the client even when opened from the group.
+    if (this.loanDetailsData.clientName || this.router.url.includes('clients')) {
       this.entityType = 'Client';
     } else if (this.router.url.includes('groups')) {
       this.entityType = 'Group';

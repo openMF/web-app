@@ -44,6 +44,30 @@ export interface CreditOriginationDashboardQuery {
   limit: number;
 }
 
+/** Search length accepted by the commercial portfolio (CreditCommercialPortfolioReadPlatformServiceImpl). */
+export const CREDIT_COMMERCIAL_PORTFOLIO_MAX_QUERY_LENGTH = 100;
+
+/** Traffic lights accepted by the commercial portfolio `aging` filter, as the backend assigns them. */
+export const CREDIT_PORTFOLIO_AGING_CODES = [
+  'NONE',
+  'YELLOW',
+  'ORANGE',
+  'RED',
+  'UNKNOWN',
+  'NOT_APPLICABLE'
+] as const;
+
+export type CreditPortfolioAging = (typeof CREDIT_PORTFOLIO_AGING_CODES)[number];
+
+/** Query of `GET /v2/credit-applications/commercial-portfolio` (WEB-1670 BE-01). */
+export interface CreditCommercialPortfolioQuery extends CreditOriginationDashboardQuery {
+  q?: string | null;
+  executiveId?: number | null;
+  stage?: string | null;
+  aging?: CreditPortfolioAging | null;
+  sortOrder: 'ASC' | 'DESC';
+}
+
 export interface CreditOriginationDashboardSummary {
   /** Distinct clients, each resolving to at most one (latest) prospect registration. */
   activeProspects: number;

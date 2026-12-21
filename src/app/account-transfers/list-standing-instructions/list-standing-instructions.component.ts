@@ -38,6 +38,29 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
+/** Filters of the search. The text inputs give strings, Transfer Type gives the id of the option. */
+interface StandingInstructionFilters {
+  clientId?: string | null;
+  clientName?: string | null;
+  fromAccountId?: string | null;
+  transferType?: number | null;
+}
+
+/** Query for one page of standing instructions. */
+export interface StandingInstructionSearch {
+  clientId?: number | string | null;
+  clientName?: string | null;
+  locale: string;
+  dateFormat: string;
+  limit: number;
+  offset: number;
+  orderBy: string;
+  sortOrder: 'ASC' | 'DESC';
+  fromAccountType: string;
+  fromAccountId?: string | null;
+  transferType?: number | null;
+}
+
 /**
  * Lists all the standing intructions of particular ID
  */
@@ -106,7 +129,7 @@ export class ListStandingInstructionsComponent {
   /** Request for the page being loaded. Dropped when the user asks for another page first. */
   private instructionsRequest?: Subscription;
   /** Filters applied by the last Filter click. Every page uses them, also if the form was edited since. */
-  private filters: { clientId?: any; clientName?: any; fromAccountId?: any; transferType?: any } = {};
+  private filters: StandingInstructionFilters = {};
   /** Page and filters of the rows on screen. A failed request goes back to them. */
   private loaded = { pageIndex: 0, pageSize: 10, filters: this.filters };
   /** Columns to be displayed in instructions table. */
@@ -185,13 +208,16 @@ export class ListStandingInstructionsComponent {
   getStandingInstructions() {
     const dateFormat = this.settingsService.dateFormat;
     const locale = this.settingsService.language.code;
-    const searchData = {
+    const searchData: StandingInstructionSearch = {
       clientId: this.standingIntructionsTemplateData.fromClient.id || this.filters.clientId,
       clientName: this.standingIntructionsTemplateData.fromClient.displayName || this.filters.clientName,
       locale,
       dateFormat,
       limit: this.pageSize,
       offset: this.pageIndex * this.pageSize,
+      // Fineract adds no order of its own, so without one a row can move to another page between requests.
+      orderBy: 'atsi.id',
+      sortOrder: 'ASC',
       fromAccountType: this.accountTypeId,
       fromAccountId: this.filters.fromAccountId,
       transferType: this.filters.transferType

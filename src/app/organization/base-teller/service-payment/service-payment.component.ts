@@ -628,6 +628,8 @@ export class ServicePaymentComponent implements OnInit {
           quantity: new FormControl<number | null>(0, [
             Validators.required,
             Validators.min(0),
+            // Larger quantities lose precision as JSON numbers before they reach the backend.
+            Validators.max(Number.MAX_SAFE_INTEGER),
             Validators.pattern(/^\d+$/)
           ])
         })

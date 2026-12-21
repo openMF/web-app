@@ -81,6 +81,8 @@
     "error": {
       "failedIds": "Neizdevušos ierakstu ID:",
       "load": "Neizdevās ielādēt pārbaudītāja iesūtni. Mēģiniet meklēt vēlreiz.",
+      "forbidden": "Fineract šim lietotājam liedza piekļuvi pārbaudītāja iesūtnei. Lūdziet administratoram pārbaudīt jūsu pārbaudītāja atļaujas.",
+      "invalid": "Pārbaudītāja iesūtnes atbildi neizdevās nolasīt. Atsvaidziniet iesūtni un, ja problēma saglabājas, sazinieties ar administratoru.",
       "permission": "Jums nav atļaujas veikt darbības ar šī saraksta pārbaudes elementiem."
     },
     "review": {
@@ -93,15 +95,19 @@
       "dateError": "Ievadiet derīgus datumus. Sākuma datums nedrīkst būt pēc beigu datuma.",
       "bulkActions": "Atlasīto pieprasījumu darbības",
       "selected": "Atlasīti: {{count}}",
+      "selectToAct": "Atlasiet vismaz vienu derīgu gaidošu pieprasījumu, lai to apstiprinātu, noraidītu vai dzēstu.",
       "more": "Citas darbības",
       "unknown": "Nezināms pieprasījumu rezultāts: {{ids}}. Pirms atkārtota lēmuma atsvaidziniet un pārbaudiet auditu.",
       "requests": "Gaidošie pieprasījumi",
+      "emptyHint": "Izmaiņas, ko citi lietotāji iesniedz otrajai apstiprināšanai, šeit tiek rādītas, kamēr tās gaida lēmumu. Lai pārbaudītu vēlreiz, izmantojiet Atsvaidzināt.",
+      "noMatchHint": "Pašreizējiem filtriem neatbilst neviens gaidošs pieprasījums. Atiestatiet filtrus, lai redzētu visus gaidošos pieprasījumus.",
       "resource": "Resurss",
       "unavailable": "Nav pieejams",
       "reviewRequest": "Pārskatīt pieprasījumu {{id}}",
       "ownRequest": "Savu pieprasījumu nevar apstiprināt vai noraidīt.",
       "ineligible": "Autora identitāte vai pārbaudes atļauja nav pieejama. Šo pieprasījumu nevar atlasīt.",
       "pending": "Gaida: {{count}}",
+      "countUnavailable": "Gaidošo pieprasījumu skaits nav pieejams",
       "newest": "Jaunākie vispirms",
       "oldest": "Vecākie vispirms",
       "details": "Pieprasījuma informācija",
@@ -126,6 +132,7 @@
       "confirmApprove": "Apstiprināt gaidošos pieprasījumus ({{count}}): {{ids}}",
       "confirmReject": "Noraidīt gaidošos pieprasījumus ({{count}}): {{ids}}. Šis serveris nevar saglabāt vai nosūtīt noraidījuma komentāru",
       "confirmDelete": "Dzēst gaidošos pieprasījumus ({{count}}): {{ids}}. Dzēšana noņem gaidošo audita ierakstu un atšķiras no noraidīšanas. Līdzvērtīga audita informācija var netikt saglabāta",
+      "confirmDeleteScope": "Tiek dzēsts tikai gaidošais maker-checker pieprasījums, nevis klients, konts vai finanšu ieraksts, uz ko tas attiecas.",
       "dateFormat": "Datuma formāts",
       "locale": "Lokalizācija",
       "noLongerPending": "Šis pieprasījums vairs negaida. Atsvaidziniet iesūtni.",
@@ -694,7 +701,8 @@
       "notFound": "Kredīta pieteikums vai tā noformēšanas pārskats netika atrasts.",
       "generic": "Neizdevās ielādēt kredīta noformēšanas statusu. Mēģiniet vēlreiz.",
       "invalid": "Serveris atgrieza piešķiršanas paneli, kuru nevarēja pārbaudīt.",
-      "network": "Serveris nav sasniedzams. Pārbaudiet savienojumu un mēģiniet vēlreiz."
+      "network": "Serveris nav sasniedzams. Pārbaudiet savienojumu un mēģiniet vēlreiz.",
+      "crmUnavailable": "Šī pieteikuma Twenty CRM projekcija nav pieejama vai ir vecāka par vienu minūti. Pēc brīža mēģiniet vēlreiz."
     },
     "stages": {
       "ONBOARDING": "Uzņemšana",
@@ -717,7 +725,8 @@
       "CANCELLED": "Atcelts",
       "WITHDRAWN": "Atsaukts",
       "WRITTEN_OFF": "Norakstīts",
-      "UNKNOWN": "Neatpazīts statuss"
+      "UNKNOWN": "Neatpazīts statuss",
+      "LOST": "Zaudēts"
     },
     "fields": {
       "completedOn": "Pabeigts",
@@ -741,7 +750,10 @@
       "documents": "Aizdevuma dokumenti",
       "notes": "Piezīmes",
       "readOnly": "Šis panelis ir tikai lasāms. Katra posma virzību reģistrē par to atbildīgās darbplūsmas.",
-      "title": "Ātrās darbības"
+      "title": "Ātrās darbības",
+      "transactions": "Aizdevuma darījumi",
+      "loanBoard": "Aizdevuma izsniegšanas statuss",
+      "prospectOnly": "Šim pieteikumam vēl nav aizdevuma sistēmā Mifos X. Tā posmi tiek iegūti no Twenty CRM projekcijas."
     },
     "aging": {
       "businessDate": "Darba datums",
@@ -832,10 +844,12 @@
         "prospect": "Potenciālais klients {{id}}",
         "status": "Posma statuss",
         "title": "Iestrēgušie pieteikumi",
-        "unassigned": "Nav piešķirts"
+        "unassigned": "Nav piešķirts",
+        "scope": "Šeit ir norādīti tikai pieteikumi, kuros vairāk nekā {{days}} dienas nav reģistrēta neviena darbība. Visi aktīvie pieteikumi ir ieskaitīti rādītājos augstāk."
       },
       "tab": "Kredītu piešķiršana",
-      "title": "Kredītu piešķiršanas panelis"
+      "title": "Kredītu piešķiršanas panelis",
+      "emptyAll": "Jūsu filiāļu hierarhijā nav reģistrētu aktīvu kredīta pieteikumu."
     },
     "progress": {
       "note": "Skaita tikai posmus, kurus serveris norāda kā pabeigtus. Tas nav paneļa progresa rādītājs.",
@@ -934,6 +948,67 @@
       "available": "Sinhronizēts",
       "missing": "Nav atbilstības CRM",
       "stale": "CRM dati ir novecojuši"
+    },
+    "guidance": {
+      "title": "Nākamā nepieciešamā darbība",
+      "why": "Posmam “{{stage}}” vēl nav reģistrēta pabeigšana, tāpēc nākamie posmi nevar sākties.",
+      "whyLast": "Posms “{{stage}}” ir pēdējais, un tam vēl nav reģistrēta pabeigšana.",
+      "stage": "Posms, kam jāpievērš uzmanība",
+      "evidence": "Reģistrētie pierādījumi",
+      "recordedStatus": "Reģistrētais statuss: {{status}}",
+      "evidenceRecorded": "Pierādījumi ir reģistrēti, bet bez pabeigšanas.",
+      "noEvidence": "Šim posmam vēl nav reģistrēti pierādījumi.",
+      "department": "Atbildīgā nodaļa",
+      "assigned": "Piešķirtā persona",
+      "unassigned": "Konkrēta persona nav piešķirta. Šo posmu apstrādā atbildīgā nodaļa.",
+      "recordedByLabel": "Kur tiek reģistrēta virzība",
+      "following": "Nākamais posms",
+      "lastStage": "Nav. Šis ir pēdējais posms.",
+      "noRequirementModel": "Serveris nenorāda konkrētas šī posma prasības, tāpēc trūkstošos elementus šeit nevar apstiprināt.",
+      "specification": "Norādījumi no izsniegšanas specifikācijas (nav pārbaudīts saraksts)",
+      "workflowNote": "Esošais ekrāns piemēro savas atļaujas un “maker-checker” noteikumus. Šis panelis parāda rezultātu, kad tas ir reģistrēts.",
+      "workflowUnavailable": "Šī posma ekrāns jums šeit nav pieejams. Sazinieties ar atbildīgo nodaļu.",
+      "noWorkflow": "Neviens Mifos X ekrāns nereģistrē šo posmu. Tas tiek atjaunināts, kad Twenty CRM orķestrētājs publicē posma notikumu.",
+      "allCompleted": "Visiem posmiem ir reģistrēta pabeigšana. Šajā panelī nav gaidošu darbību.",
+      "currentUnknown": "Serveris nenorāda, kurš posms ir pašreizējais, tāpēc nākamo darbību nevar noteikt.",
+      "terminal": "Izsniegšana beidzās posmā “{{stage}}” ar rezultātu “{{status}}”. Nākamo posmu nav.",
+      "outOfSequence": "Posms “{{stage}}” ir reģistrēts kā pabeigts, bet šiem iepriekšējiem posmiem nav reģistrētas pabeigšanas:",
+      "outOfSequenceKept": "Reģistrētā pabeigšana tiek saglabāta, kā ziņots. Iepriekšējiem posmiem joprojām vajadzīgi savi pierādījumi.",
+      "outOfSequenceCount": "{{count}} no šīm pabeigšanām tika reģistrētas, pirms iepriekšējie posmi tika pārbaudīti.",
+      "recordedAhead": "Reģistrēts priekšlaicīgi",
+      "notVerified": "Nav pārbaudīts",
+      "waitingFor": "Šis posms sāksies, kad būs pabeigti šie iepriekšējie posmi:",
+      "departments": {
+        "ONBOARDING": "Komercdarbības vadītājs",
+        "COMPLIANCE": "Atbilstība ar sistēmas pārbaudi",
+        "PARAMETRIC_SCORE": "Izsniegšana ar sistēmas novērtējumu (izsniegšanas nodaļa atļauj kredītbiroja pieprasījumu)",
+        "FILE_INTEGRATION": "Komercdarbības vadītājs",
+        "CREDIT_ANALYSIS": "Kredīti un NILLTPF",
+        "APPROVAL": "Kredītkomiteja",
+        "LEGAL_INSTRUMENTATION": "Juridiskā nodaļa",
+        "DISBURSEMENT": "Operācijas",
+        "RECOVERY": "Parādu piedziņa"
+      },
+      "steps": {
+        "ONBOARDING": "Reģistrējiet potenciālo klientu vai klientu un ievadiet personu apliecinošos un nodokļu dokumentus.",
+        "COMPLIANCE": "Pārbaudiet klienta obligātos atbilstības filtrus, tostarp KYC un NILL novēršanu.",
+        "PARAMETRIC_SCORE": "Apstipriniet obligātos filtrus (identitāti, bankas izrakstus un juridiskām personām statūtus, pilnvaras un RPC), pēc tam novērtējiet kredītbiroju, maksātspēju, Syntage vērtējumu un SAT atzinumu. RUG un informatīvās RPC pārbaudes nav obligātas.",
+        "FILE_INTEGRATION": "Komercdarbības vadītājs palīdz klientam iesniegt elementus, kas atzīmēti kā “Nepieciešama darbība”.",
+        "CREDIT_ANALYSIS": "Reģistrējiet kredīta analīzi, cilvēka pārskatu, ja vērtējums ir no 60 līdz 79, un NILLTPF atzinumu.",
+        "APPROVAL": "Reģistrējiet kredītkomitejas lēmumu. Apstiprināšana sistēmā Mifos X notiek pēc konfigurētajiem “maker-checker” noteikumiem.",
+        "LEGAL_INSTRUMENTATION": "Reģistrējiet piedāvājumu, klienta apstiprinājumu un elektronisko parakstu.",
+        "DISBURSEMENT": "Izmaksājiet apstiprināto aizdevumu sistēmā Mifos X.",
+        "RECOVERY": "Sekojiet atmaksām un parādu piedziņai aizdevuma kontā sistēmā Mifos X."
+      },
+      "recordedBy": {
+        "ONBOARDING": "Potenciālā klienta reģistrācija vai klienta aktivizēšana sistēmā Mifos X vai Twenty CRM orķestrētāja piesaistes notikums.",
+        "COMPLIANCE": "KYC pārbaudes lēmums sistēmā Mifos X vai orķestrētāja atbilstības notikums.",
+        "PARAMETRIC_SCORE": "Twenty CRM orķestrētāja publicētie vērtējuma komponentu notikumi.",
+        "EVENTS_ONLY": "Tikai Twenty CRM orķestrētāja publicētie posmu notikumi.",
+        "APPROVAL": "Aizdevuma apstiprināšana sistēmā Mifos X vai orķestrētāja komitejas lēmuma notikums.",
+        "DISBURSEMENT": "Aizdevuma izmaksa sistēmā Mifos X.",
+        "RECOVERY": "Atmaksas un aizdevuma slēgšana sistēmā Mifos X."
+      }
     }
   },
   "acquisition": {
@@ -2194,6 +2269,7 @@
       "Hide Incentives": "Slēpt stimulus",
       "Hide advanced search": "Paslēpt paplašinātu meklēšanu",
       "Hide connection details": "Paslēpt savienojuma informāciju",
+      "Hide password": "Paslēpt paroli",
       "Home Screen Tour": "Sākuma ekrāna apskate",
       "INCOMPLETE": "NEPABEIGTS",
       "Import": "Importēt",
@@ -2282,6 +2358,7 @@
       "Show connection details": "Rādīt savienojuma informāciju",
       "Show less": "Rādīt mazāk",
       "Show more": "Parādīt vairāk",
+      "Show password": "Rādīt paroli",
       "Signing in...": "Pierakstīšanās",
       "Staff": "Personāls",
       "Staff Assignment History": "Personāla norīkošanas vēsture",
@@ -2376,7 +2453,8 @@
       "Report issue": "Ziņot par problēmu",
       "Create Fee Refund": "Izveidot maksas atmaksu",
       "Stay on this page": "Palikt šajā lapā",
-      "Leave and discard changes": "Aiziet un atmest izmaiņas"
+      "Leave and discard changes": "Aiziet un atmest izmaiņas",
+      "Clear filters": "Notīrīt filtrus"
     },
     "catalogs": {
       "% Amount": "Summa",
@@ -2673,7 +2751,15 @@
       "Deposit Type": "Noguldījuma veids",
       "Share Building Contribution": "Iemaksa daļu veidošanai",
       "Share Solidarity Fund": "Daļu solidaritātes fonds",
-      "Fee Refund": "Maksas atmaksa"
+      "Fee Refund": "Maksas atmaksa",
+      "All types": "Visi veidi",
+      "Core": "Pamata",
+      "Custom": "Pielāgots",
+      "Uncategorized": "Bez kategorijas",
+      "Dates and holidays": "Datumi un svētku dienas",
+      "Events and integrations": "Notikumi un integrācijas",
+      "Locked after setup": "Bloķēta pēc iestatīšanas",
+      "Security": "Drošība"
     },
     "commons": {
       "50 characters long": "50 rakstzīmes garš",
@@ -4904,6 +4990,7 @@
       "Supported Interest Refund Types": "Atbalstītie procentu atmaksas veidi",
       "Survey": "Aptauja",
       "Survey Name": "Aptaujas nosaukums",
+      "Sync repayments with meeting": "Sinhronizēt atmaksas ar tikšanos",
       "System Defined": "Sistēma definēta",
       "System Entries": "Sistēmas ieraksti",
       "TERMS": "NOTEIKUMI",
@@ -5560,7 +5647,9 @@
       "Supported Fee Refund Types": "Atbalstītie maksas atmaksas veidi",
       "Skip Fee Refund Transaction Posting": "Izlaist maksas atmaksas ierakstu",
       "Total Interest Refund": "Kopējā procentu atmaksa",
-      "Total Fee Refund": "Kopējā maksas atmaksa"
+      "Total Fee Refund": "Kopējā maksas atmaksa",
+      "Search reports": "Meklēt pēc nosaukuma, apraksta vai parametra",
+      "Search configurations": "Meklēt pēc nosaukuma, apraksta vai vērtības"
     },
     "links": {
       "Community": "kopiena",
@@ -6271,6 +6360,10 @@
       "Fund Mapping": "Fondu kartēšana",
       "Funds are associated with loans": "Līdzekļi ir saistīti ar aizdevumiem",
       "GLAccount Balances Application": "Tādējādi organizācijai, kas vēlas pāriet uz Mifos, ir vieglāk pārsūtīt GL kontu atlikumus (no esošās grāmatvedības lietojumprogrammas vai manuālās sistēmas) uz Mifos X Accounting.",
+      "GLIM Account View": "GLIM konta skats",
+      "GLIM account not reloaded": "Darbība ir izpildīta, taču atjauninātos aizdevumus neizdevās ielādēt. Pirms turpināt, atsvaidziniet.",
+      "GLIM action may have been applied": "Darbība, iespējams, ir izpildīta, taču Fineract to neapstiprināja. Pirms mēģināt vēlreiz, atsvaidziniet un pārbaudiet aizdevumus.",
+      "GLIM members have different statuses": "Dalībnieku aizdevumiem ir atšķirīgi statusi, tāpēc dažas grupas darbības nav pieejamas.",
       "GSIM Account View": "GSIM konta skats",
       "Gap": "Starpība",
       "General": "Ģenerālis",
@@ -6700,6 +6793,7 @@
       "View Tax Group": "Skatīt nodokļu grupu",
       "View Teller": "Skatīt Teller",
       "View Template": "Skatīt veidni",
+      "View Tenant": "Skatīt nomnieku",
       "View Transaction": "Skatīt darījumu",
       "View Transfer": "Skatīt pārsūtīšanu",
       "View User": "Skatīt lietotāju",
@@ -7144,7 +7238,22 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Operētājsistēmās Windows un Linux AltGr taustiņu kombinācijas formas laukos neaktivizē saīsnes.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Palaist ziņojumu izmanto P un Izlogoties izmanto O, lai izvairītos no konfliktiem ar darbvirsmas sistēmas saīsnēm.",
       "Request sent for approval": "Pieprasījums Nr. {{commandId}} nosūtīts apstiprināšanai. Tas stāsies spēkā, kad pārbaudītājs to apstiprinās pārbaudītāja iesūtnē.",
-      "Sent for approval": "Pieprasījums nosūtīts apstiprināšanai. Tas stāsies spēkā, kad pārbaudītājs to apstiprinās pārbaudītāja iesūtnē."
+      "Sent for approval": "Pieprasījums nosūtīts apstiprināšanai. Tas stāsies spēkā, kad pārbaudītājs to apstiprinās pārbaudītāja iesūtnē.",
+      "No description": "Nav apraksta",
+      "No reports found": "Atskaites netika atrastas.",
+      "No reports match the filters": "Filtriem neatbilst neviena atskaite.",
+      "Report has no parameters": "Šai atskaitei nav parametru.",
+      "Reports could not be loaded": "Atskaites neizdevās ielādēt.",
+      "Reports summary": "Atskaites: {{total}} ({{core}} pamata un {{custom}} pielāgotas)",
+      "Configuration disabled": "{{name}} atspējota",
+      "Configuration enabled": "{{name}} iespējota",
+      "Configuration locked description": "Šo konfigurāciju nevar mainīt, tiklīdz pastāv kāds aizdevuma, krājkonta vai akciju konts.",
+      "Configurations could not be loaded": "Konfigurācijas neizdevās ielādēt.",
+      "Configurations enabled summary": "Iespējotas {{enabled}} no {{total}} konfigurācijām",
+      "Global configurations description": "Visas sistēmas iestatījumi, kas nosaka platformas darbību.",
+      "No configurations found": "Konfigurācijas nav atrastas.",
+      "No configurations match the filters": "Neviena konfigurācija neatbilst filtriem.",
+      "Not set": "Nav iestatīts"
     },
     "permissions": {
       "actions": {
@@ -11986,14 +12095,12 @@
   "commercialPortfolio": {
     "applications": "Pieteikumi",
     "searchApplication": "Meklēt pēc pieteikuma ID vai klienta",
-    "agingAttention": "Jāpievērš uzmanība · 1–5 dienas",
-    "agingRecent": "0 dienu bez darbības",
-    "crmTimeline": "Twenty CRM audita vēsture",
     "encryptedFile": "Atvērt šifrētu klienta lietu",
     "noApplications": "Neviens pieteikums neatbilst šiem filtriem.",
     "title": "Komercportfeļa pārskats",
     "stale": "Atsvaidzināšana neizdevās. Tiek rādīti pēdējie pieejamie rezultāti.",
-    "crmUnavailable": "Twenty CRM dati nav pieejami vai ir novecojuši. Portfeļa rezultāti var būt nepilnīgi.",
+    "crmUnavailable": "Twenty CRM nav pieejams. Skaitļi un rezultāti balstīti uz pieejamajiem datiem.",
+    "crmStale": "Daži Twenty CRM ieraksti ir novecojuši. Skaitļi un rezultāti balstīti uz pieejamajiem datiem.",
     "inOrigination": "Kredīta piešķiršanas procesā",
     "overTenDays": "Bez darbības ilgāk par 10 dienām",
     "cycleTime": "Kredīta piešķiršanas cikla ilgums",
@@ -12031,6 +12138,39 @@
       "NATURAL_PERSON": "Fiziska persona",
       "LEGAL_ENTITY": "Juridiska persona",
       "SOLE_PROPRIETORSHIP": "Individuālais komersants"
+    },
+    "agingToday": "Darbība reģistrēta šodien",
+    "agingCompleted": "Izmaksāts · bez novecošanas",
+    "kpiScope": "Rādītāji aptver visus atlasītajiem filtriem atbilstošos pieteikumus, ne tikai šo lapu.",
+    "period": "Izmaksas un laiks līdz izmaksai aptver periodu {{from}} – {{to}}.",
+    "disbursedCount": "Izmaksāti periodā · {{count}}",
+    "categoryScope": "Kategoriju skaiti ņem vērā pārējos atlasītos filtrus. Pieteikumi ar šodienas darbību, nezināmu neaktivitāti vai pabeigtu izmaksu redzami tikai sadaļā Visi.",
+    "noSearchResults": "Neviens pieteikums neatbilst šai meklēšanai.",
+    "noCategoryApplications": "Neviens šīs neaktivitātes kategorijas pieteikums neatbilst atlasītajiem filtriem.",
+    "emptyPortfolio": "Nav pieteikumu izskatīšanā vai šajā periodā izmaksātu pieteikumu.",
+    "crmRowStale": "Twenty CRM dati ir novecojuši vai nav pieejami.",
+    "noVisibleApplications": "Pieejamajos datos pieteikumi nav atrasti.",
+    "selectApplication": "Atlasiet pieteikumu, lai skatītu tā vēsturi.",
+    "historyCrmUnavailable": "Šī pieteikuma Twenty CRM vēsture nav pieejama vai ir novecojusi.",
+    "historyTruncated": "Tiek rādīti tikai 500 jaunākie reģistrētie notikumi.",
+    "pendingItems": "Neizpildītie vienumi",
+    "actionRequired": "Nepieciešama darbība",
+    "attentionScope": "Šīs lapas pieteikumi, kas ir riskā, kavēti, bloķēti, gaida darbību vai kuriem ir reģistrēti neizpildīti vienumi.",
+    "attentionTotals": "Visi atbilstošie pieteikumi: {{atRisk}} riskā · {{overdue}} kavēti · {{unknown}} ar nezināmu neaktivitāti",
+    "noAttention": "Neviens šīs lapas pieteikums nav riskā, kavēts, bloķēts vai neizpildīts.",
+    "events": {
+      "STAGE_EVENT": "Reģistrēts posma notikums",
+      "SCORE_COMPONENT_EVENT": "Reģistrēts vērtējuma komponents",
+      "PROSPECT_REGISTERED": "Potenciālais klients reģistrēts",
+      "LOAN_SUBMITTED": "Aizdevuma pieteikums iesniegts",
+      "LOAN_APPROVED": "Aizdevums apstiprināts",
+      "LOAN_DISBURSED": "Aizdevums izmaksāts",
+      "CRM_STAGE_ENTERED": "Sākts CRM posms",
+      "CRM_STAGE_COMPLETED": "Pabeigts CRM posms",
+      "CRM_STAGE_ACTION": "CRM posma darbība",
+      "CRM_SCORE_COMPONENT": "CRM vērtējuma komponents",
+      "CRM_HUMAN_DECISION": "CRM cilvēka lēmums",
+      "CRM_DEPOSIT_OFFER": "CRM noguldījuma piedāvājums"
     }
   },
   "commercialPipeline": {
@@ -12641,7 +12781,7 @@
     "details": "Uzdevuma informācija",
     "requestedMissing": "Saistītais uzdevums nav finanšu panelī, vai jūs to nevarat skatīt.",
     "requestedFailed": "Neizdevās ielādēt saistīto uzdevumu. Atsvaidziniet, lai mēģinātu vēlreiz.",
-    "activationNotListed": "Klienta aktivizēšana nav finanšu paneļa uzdevums. Sekojiet tai pievienošanas dēlī.",
+    "activationNotListed": "Klienta aktivizēšanu veic klienta lietā.",
     "openClient": "Atvērt klientu",
     "openTask": "Atvērt informācijas paneļa uzdevumu",
     "selected": {
@@ -12731,6 +12871,7 @@
     }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Neapstiprinātie klienti un krājkonti",
     "description": "Pārskatiet sešos klientu reģistrācijas posmos reģistrētos pierādījumus.",
     "cases": "Klientu reģistrācijas lietas",
     "pldAlerts": "Pārskatāmi PLD brīdinājumi",

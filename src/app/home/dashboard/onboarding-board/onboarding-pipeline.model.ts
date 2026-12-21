@@ -167,3 +167,11 @@ export function attentionRows(rows: EnrollmentRow[]): EnrollmentRow[] {
   };
   return rows.filter((row) => priority(row) < 4).sort((a, b) => priority(a) - priority(b));
 }
+
+/** Preserve the client-list masking convention for names displayed in onboarding consultations. */
+export function maskClientName(name: string): string {
+  return name
+    .split(' ')
+    .map((part) => (part.length > 1 ? part[0] + '*'.repeat(part.length - 1) : part))
+    .join(' ');
+}

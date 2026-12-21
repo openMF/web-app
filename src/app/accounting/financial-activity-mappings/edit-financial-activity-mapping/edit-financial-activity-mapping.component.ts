@@ -101,20 +101,26 @@ export class EditFinancialActivityMappingComponent implements OnInit {
    */
   setGLAccountData() {
     this.financialActivityMappingForm.get('financialActivityId').valueChanges.subscribe((financialActivityId) => {
+      // Fineract leaves out the list of an account type that has no enabled accounts.
       switch (financialActivityId) {
         case 100:
         case 101:
         case 102:
         case 103:
-          this.glAccountData = this.glAccountOptions.assetAccountOptions;
+          this.glAccountData = this.glAccountOptions.assetAccountOptions ?? [];
           break;
         case 200:
         case 201:
-          this.glAccountData = this.glAccountOptions.liabilityAccountOptions;
+          this.glAccountData = this.glAccountOptions.liabilityAccountOptions ?? [];
           break;
         case 300:
-          this.glAccountData = this.glAccountOptions.equityAccountOptions;
+          this.glAccountData = this.glAccountOptions.equityAccountOptions ?? [];
           break;
+      }
+      // An account of the old type is not in the new list. The selector can't show it, and Fineract refuses it.
+      const glAccountId = this.financialActivityMappingForm.get('glAccountId');
+      if (!this.glAccountData.some((glAccount) => glAccount.id === glAccountId.value)) {
+        glAccountId.reset();
       }
     });
   }

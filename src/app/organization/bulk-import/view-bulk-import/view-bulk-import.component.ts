@@ -7,7 +7,15 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject, DestroyRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  ViewChild,
+  inject,
+  DestroyRef
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { MatPaginator } from '@angular/material/paginator';
@@ -72,6 +80,7 @@ export class ViewBulkImportComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private formBuilder = inject(FormBuilder);
   private organizationService = inject(OrganizationService);
+  private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
 
   /** offices Data */
@@ -167,9 +176,45 @@ export class ViewBulkImportComponent implements OnInit {
    * Initializes the data source, paginator and sorter for imports table.
    */
   setImports() {
-    this.dataSource = new MatTableDataSource(this.importsData);
+    this.dataSource = new MatTableDataSource(this.importsData || []);
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
+    this.dataSource.sortingDataAccessor = (item: any, property: string) => {
+      switch (property) {
+        case 'name':
+          return (item.name ?? '').toString().toLowerCase();
+        case 'importTime':
+        case 'endTime':
+          return this.toTimestamp(item[property]);
+        case 'completed':
+          return item.completed ? 1 : 0;
+        case 'totalRecords':
+        case 'successCount':
+        case 'failureCount':
+          return Number(item[property] ?? 0);
+        default:
+          return item[property] ?? '';
+      }
+    };
+  }
+
+  private toTimestamp(value: any): number {
+    if (value == null) {
+      return 0;
+    }
+    if (Array.isArray(value)) {
+      const [
+        year,
+        month = 1,
+        day = 1,
+        hour = 0,
+        minute = 0,
+        second = 0
+      ] = value;
+      return new Date(year, month - 1, day, hour, minute, second).getTime() || 0;
+    }
+    const time = new Date(value).getTime();
+    return Number.isNaN(time) ? 0 : time;
   }
 
   /**
@@ -236,8 +281,9 @@ export class ViewBulkImportComponent implements OnInit {
       .getImports(this.bulkImport.entityType)
       .pipe(take(1))
       .subscribe((data: any) => {
-        this.dataSource = new MatTableDataSource(data);
-        this.importsTableRef.renderRows();
+        this.importsData = data ?? [];
+        this.dataSource.data = this.importsData;
+        this.cdr.markForCheck();
       });
   }
 

@@ -215,7 +215,7 @@ export class DisburseComponent extends LoanAccountActionsBaseComponent implement
 
     this.isSubmitting = true;
     request$.subscribe({
-      next: () => this.gotoLoanDefaultView(),
+      next: (response) => this.gotoLoanDefaultView(response),
       error: () => {
         this.disbursementLoanForm.setErrors({ submitFailed: true });
         this.isSubmitting = false;

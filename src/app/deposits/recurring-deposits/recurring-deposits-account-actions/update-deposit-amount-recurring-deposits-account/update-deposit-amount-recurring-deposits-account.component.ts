@@ -18,6 +18,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { Currency } from 'app/shared/models/general.model';
 import { InputAmountComponent } from 'app/shared/input-amount/input-amount.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Update Deposit Amount Recurring Deposits Account Component
@@ -39,6 +40,7 @@ export class UpdateDepositAmountRecurringDepositsAccountComponent implements OnI
   private dateUtils = inject(Dates);
   private recurringDepositsService = inject(RecurringDepositsService);
   private settingsService = inject(SettingsService);
+  private pendingApproval = inject(PendingApprovalService);
 
   minDate = new Date(2000, 0, 1);
   maxDate = new Date();
@@ -97,7 +99,8 @@ export class UpdateDepositAmountRecurringDepositsAccountComponent implements OnI
     data['mandatoryRecommendedDepositAmount'] = data['mandatoryRecommendedDepositAmount'] * 1;
     this.recurringDepositsService
       .executeRecurringDepositsAccountCommand(this.accountId, 'updateDepositAmount', data)
-      .subscribe(() => {
+      .subscribe((response: any) => {
+        this.pendingApproval.handle(response);
         this.router.navigate(['../../'], { relativeTo: this.route });
       });
   }

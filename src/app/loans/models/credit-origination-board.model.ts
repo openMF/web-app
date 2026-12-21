@@ -37,15 +37,27 @@ export const CREDIT_ORIGINATION_STAGE_CODES: readonly CreditOriginationStageCode
 ];
 
 export type CreditOriginationStageStatus =
-  'COMPLETED' | 'CURRENT' | 'PENDING' | 'REJECTED' | 'BLOCKED' | 'FAILED' | 'CANCELLED' | 'WITHDRAWN' | 'WRITTEN_OFF';
+  | 'COMPLETED'
+  | 'CURRENT'
+  | 'PENDING'
+  | 'PAUSED'
+  | 'REJECTED'
+  | 'BLOCKED'
+  | 'FAILED'
+  | 'CANCELLED'
+  | 'WITHDRAWN'
+  | 'WRITTEN_OFF'
+  | 'LOST';
 
+/** Backend terminal outcomes (CreditOriginationBoardAssembler); LOST is a lost Twenty CRM opportunity. */
 export const CREDIT_ORIGINATION_TERMINAL_STATUSES: readonly string[] = [
   'REJECTED',
   'BLOCKED',
   'FAILED',
   'CANCELLED',
   'WITHDRAWN',
-  'WRITTEN_OFF'
+  'WRITTEN_OFF',
+  'LOST'
 ];
 
 export type CreditOriginationScoreComponentCode =

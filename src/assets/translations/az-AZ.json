@@ -81,6 +81,8 @@
     "error": {
       "failedIds": "Uğursuz qeyd ID-ləri:",
       "load": "Yoxlayıcının gələnlər qutusunu yükləmək mümkün olmadı. Axtarışınızı yenidən cəhd edin.",
+      "forbidden": "Fineract bu istifadəçiyə yoxlayıcının gələnlər qutusuna girişi rədd etdi. Yoxlayıcı icazələrinizi yoxlamaq üçün administratora müraciət edin.",
+      "invalid": "Yoxlayıcının gələnlər qutusunun cavabını oxumaq mümkün olmadı. Gələnləri yeniləyin və problem davam edərsə, administratorla əlaqə saxlayın.",
       "permission": "Bu siyahıdakı yoxlama elementləri üzərində əməliyyat aparmaq üçün icazəniz yoxdur."
     },
     "review": {
@@ -93,15 +95,19 @@
       "dateError": "Başlanğıc tarixi bitmə tarixindən gec olmayan etibarlı tarixlər daxil edin.",
       "bulkActions": "Seçilmiş sorğuların əməliyyatları",
       "selected": "{{count}} seçilib",
+      "selectToAct": "Təsdiqləmək, rədd etmək və ya silmək üçün ən azı bir uyğun gözləyən sorğu seçin.",
       "more": "Digər əməliyyatlar",
       "unknown": "Sorğuların nəticəsi məlum deyil: {{ids}}. Yenidən qərar verməzdən əvvəl yeniləyin və auditə baxın.",
       "requests": "Gözləyən sorğular",
+      "emptyHint": "Digər istifadəçilərin ikinci təsdiq üçün göndərdiyi dəyişikliklər qərar gözlədikləri müddətdə burada görünür. Yenidən yoxlamaq üçün Yeniləyin.",
+      "noMatchHint": "Cari filtrlərə uyğun gözləyən sorğu yoxdur. Bütün gözləyən sorğuları görmək üçün filtrləri sıfırlayın.",
       "resource": "Resurs",
       "unavailable": "Əlçatan deyil",
       "reviewRequest": "{{id}} sorğusunu nəzərdən keçirin",
       "ownRequest": "Öz sorğunuzu təsdiq və ya rədd edə bilməzsiniz.",
       "ineligible": "Müəllifin kimliyi və ya yoxlama icazəsi mövcud deyil. Bu sorğu seçilə bilməz.",
       "pending": "{{count}} gözləyir",
+      "countUnavailable": "Gözləyən sorğuların sayı əlçatan deyil",
       "newest": "Əvvəl yenilər",
       "oldest": "Əvvəl köhnələr",
       "details": "Sorğu təfərrüatları",
@@ -126,6 +132,7 @@
       "confirmApprove": "{{count}} gözləyən sorğunu təsdiqləyin: {{ids}}",
       "confirmReject": "{{count}} gözləyən sorğunu rədd edin: {{ids}}. Bu server rədd şərhini saxlaya və ya göndərə bilmir",
       "confirmDelete": "{{count}} gözləyən sorğunu silin: {{ids}}. Silmə gözləyən audit qeydini silir və rədd etmədən fərqlənir. Ekvivalent audit məlumatı saxlanmaya bilər",
+      "confirmDeleteScope": "Yalnız gözləyən maker-checker sorğusu silinir; aid olduğu müştəri, hesab və ya maliyyə qeydi silinmir.",
       "dateFormat": "Tarix formatı",
       "locale": "Regional parametrlər",
       "noLongerPending": "Bu sorğu artıq gözləmir. Gələnləri yeniləyin.",
@@ -1946,6 +1953,7 @@
       "Hide Incentives": "Təşviqləri gizlət",
       "Hide advanced search": "Ətraflı axtarışı gizlət",
       "Hide connection details": "Bağlantı təfərrüatlarını gizlət",
+      "Hide password": "Parolu gizlət",
       "Home Screen Tour": "Əsas ekranla tanışlıq",
       "INCOMPLETE": "Tamamlanmayıb",
       "Import": "İdxal et",
@@ -2038,6 +2046,7 @@
       "Show connection details": "Bağlantı təfərrüatlarını göstər",
       "Show less": "Daha az göstər",
       "Show more": "Daha çox göstər",
+      "Show password": "Parolu göstər",
       "Signing in...": "Giriş edilir...",
       "Staff": "Əməkdaş",
       "Staff Assignment History": "Əməkdaş təyinatlarının tarixçəsi",
@@ -2124,7 +2133,8 @@
       "Report issue": "Problemi bildir",
       "Create Fee Refund": "Komissiya qaytarılmasını yarat",
       "Stay on this page": "Bu səhifədə qal",
-      "Leave and discard changes": "Çıx və dəyişiklikləri ləğv et"
+      "Leave and discard changes": "Çıx və dəyişiklikləri ləğv et",
+      "Clear filters": "Filtrləri təmizlə"
     },
     "catalogs": {
       "% Amount": "Məbləğin %-i",
@@ -2421,7 +2431,15 @@
       "INACTIVE": "Qeyri-aktiv",
       "SUSPENDED": "Dayandırılıb",
       "other": "Digər",
-      "Fee Refund": "Komissiya qaytarılması"
+      "Fee Refund": "Komissiya qaytarılması",
+      "All types": "Bütün növlər",
+      "Core": "Əsas",
+      "Custom": "Fərdi",
+      "Uncategorized": "Kateqoriyasız",
+      "Dates and holidays": "Tarixlər və bayramlar",
+      "Events and integrations": "Hadisələr və inteqrasiyalar",
+      "Locked after setup": "Quraşdırmadan sonra kilidlənib",
+      "Security": "Təhlükəsizlik"
     },
     "commons": {
       "50 characters long": "50 simvol uzunluğunda",
@@ -4695,6 +4713,7 @@
       "Supported Interest Refund Types": "Dəstəklənən faiz qaytarma növləri",
       "Survey": "Sorğu",
       "Survey Name": "Sorğunun adı",
+      "Sync repayments with meeting": "Ödənişləri görüşlə sinxronlaşdır",
       "System Defined": "Sistem tərəfindən müəyyən edilib",
       "System Entries": "Sistem qeydləri",
       "TERMS": "Şərtlər",
@@ -5302,7 +5321,9 @@
       "Supported Fee Refund Types": "Dəstəklənən komissiya qaytarma növləri",
       "Skip Fee Refund Transaction Posting": "Komissiya qaytarma əməliyyatının uçota alınmasını ötür",
       "Total Interest Refund": "Ümumi faiz qaytarılması",
-      "Total Fee Refund": "Ümumi komissiya qaytarılması"
+      "Total Fee Refund": "Ümumi komissiya qaytarılması",
+      "Search reports": "Ad, təsvir və ya parametrə görə axtar",
+      "Search configurations": "Ad, təsvir və ya dəyərə görə axtar"
     },
     "links": {
       "Community": "İcma",
@@ -6075,6 +6096,10 @@
       "Fund Mapping": "Fondun əlaqələndirilməsi",
       "Funds are associated with loans": "Fondlar kreditlərlə əlaqələndirilir",
       "GLAccount Balances Application": "Bu, Mifos® sisteminə keçmək istəyən təşkilata baş kitab hesablarının qalıqlarını mövcud mühasibat tətbiqindən və ya əl ilə aparılan sistemdən Mifos X mühasibat uçotuna köçürməyi asanlaşdırır.",
+      "GLIM Account View": "Fərdi izlənən qrup krediti hesabına baxış",
+      "GLIM account not reloaded": "Əməliyyat yerinə yetirildi, lakin yenilənmiş kreditlər yüklənə bilmədi. Davam etməzdən əvvəl yeniləyin.",
+      "GLIM action may have been applied": "Əməliyyat yerinə yetirilmiş ola bilər, lakin Fineract bunu təsdiqləmədi. Yenidən cəhd etməzdən əvvəl kreditləri görmək üçün yeniləyin.",
+      "GLIM members have different statuses": "Üzv kreditlərinin statusları fərqlidir, buna görə bəzi qrup əməliyyatları mövcud deyil.",
       "GSIM Account View": "Fərdi izlənən qrup əmanəti hesabına baxış",
       "Gap": "Fərq",
       "General": "Ümumi",
@@ -6639,6 +6664,7 @@
       "View Tax Group": "Vergi qrupuna bax",
       "View Teller": "Kassirə bax",
       "View Template": "Şablona bax",
+      "View Tenant": "Tenanta bax",
       "View Transaction": "Əməliyyata bax",
       "View Transfer": "Köçürməyə bax",
       "View User": "İstifadəçiyə bax",
@@ -6886,7 +6912,22 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Windows və Linux-da forma sahələrindəki AltGr düymə birləşmələri qısayolları işə salmır.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Masaüstü sistem qısayolları ilə münaqişələrin qarşısını almaq üçün Hesabatı icra et P, Çıxış et isə O istifadə edir.",
       "Request sent for approval": "#{{commandId}} nömrəli sorğu təsdiq üçün göndərildi. Yoxlayıcı onu yoxlayıcı qutusunda təsdiqlədikdən sonra qüvvəyə minəcək.",
-      "Sent for approval": "Sorğu təsdiq üçün göndərildi. Yoxlayıcı onu yoxlayıcı qutusunda təsdiqlədikdən sonra qüvvəyə minəcək."
+      "Sent for approval": "Sorğu təsdiq üçün göndərildi. Yoxlayıcı onu yoxlayıcı qutusunda təsdiqlədikdən sonra qüvvəyə minəcək.",
+      "No description": "Təsvir yoxdur",
+      "No reports found": "Hesabat tapılmadı.",
+      "No reports match the filters": "Filtrlərə uyğun hesabat yoxdur.",
+      "Report has no parameters": "Bu hesabatın parametri yoxdur.",
+      "Reports could not be loaded": "Hesabatları yükləmək mümkün olmadı.",
+      "Reports summary": "{{total}} hesabat: {{core}} əsas və {{custom}} fərdi",
+      "Configuration disabled": "{{name}} söndürüldü",
+      "Configuration enabled": "{{name}} aktivləşdirildi",
+      "Configuration locked description": "Hər hansı kredit, əmanət və ya pay hesabı mövcud olduqdan sonra bu konfiqurasiyanı dəyişmək olmaz.",
+      "Configurations could not be loaded": "Konfiqurasiyaları yükləmək mümkün olmadı.",
+      "Configurations enabled summary": "{{total}} konfiqurasiyadan {{enabled}} aktivdir",
+      "Global configurations description": "Platformanın işini idarə edən sistem üzrə parametrlər.",
+      "No configurations found": "Konfiqurasiya tapılmadı.",
+      "No configurations match the filters": "Filtrlərə uyğun konfiqurasiya yoxdur.",
+      "Not set": "Təyin edilməyib"
     },
     "permissions": {
       "actions": {
@@ -8742,7 +8783,8 @@
       "notFound": "Kredit müraciəti və ya onun rəsmiləşdirmə paneli tapılmadı.",
       "generic": "Kreditin rəsmiləşdirilməsi vəziyyətini yükləmək mümkün olmadı. Yenidən cəhd edin.",
       "invalid": "Server yoxlanıla bilməyən verilmə lövhəsi qaytardı.",
-      "network": "Serverə qoşulmaq mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin."
+      "network": "Serverə qoşulmaq mümkün olmadı. Bağlantınızı yoxlayın və yenidən cəhd edin.",
+      "crmUnavailable": "Bu müraciətin Twenty CRM proyeksiyası əlçatan deyil və ya bir dəqiqədən köhnədir. Bir azdan yenidən cəhd edin."
     },
     "stages": {
       "ONBOARDING": "Qeydiyyata qəbul",
@@ -8765,7 +8807,8 @@
       "CANCELLED": "Ləğv edilib",
       "WITHDRAWN": "Geri götürülüb",
       "WRITTEN_OFF": "Silinib",
-      "UNKNOWN": "Tanınmayan status"
+      "UNKNOWN": "Tanınmayan status",
+      "LOST": "İtirilib"
     },
     "fields": {
       "completedOn": "Tamamlanma tarixi",
@@ -8789,7 +8832,10 @@
       "documents": "Kredit sənədləri",
       "notes": "Qeydlər",
       "readOnly": "Bu lövhə yalnız oxumaq üçündür. Hər mərhələnin irəliləyişi onu idarə edən iş axınları tərəfindən qeydə alınır.",
-      "title": "Sürətli əməliyyatlar"
+      "title": "Sürətli əməliyyatlar",
+      "transactions": "Kredit əməliyyatları",
+      "loanBoard": "Kreditin rəsmiləşdirilmə statusu",
+      "prospectOnly": "Bu müraciətin hələ Mifos X-də krediti yoxdur. Onun mərhələləri Twenty CRM proyeksiyasından gəlir."
     },
     "aging": {
       "businessDate": "İş tarixi",
@@ -8880,10 +8926,12 @@
         "prospect": "Potensial müştəri {{id}}",
         "status": "Mərhələ statusu",
         "title": "Ləngiyən müraciətlər",
-        "unassigned": "Təyin edilməyib"
+        "unassigned": "Təyin edilməyib",
+        "scope": "Burada yalnız {{days}} gündən çox qeydə alınmış hərəkəti olmayan müraciətlər göstərilir. Bütün aktiv müraciətlər yuxarıdakı göstəricilərə daxildir."
       },
       "tab": "Kredit verilməsi",
-      "title": "Kredit verilmə paneli"
+      "title": "Kredit verilmə paneli",
+      "emptyAll": "Ofis iyerarxiyanızda qeydə alınmış aktiv kredit müraciəti yoxdur."
     },
     "progress": {
       "note": "Yalnız serverin tamamlanmış kimi bildirdiyi mərhələləri sayır. Bu, panelin irəliləyiş dərəcəsi deyil.",
@@ -8982,6 +9030,67 @@
       "available": "Sinxronlaşdırılıb",
       "missing": "CRM uyğunluğu yoxdur",
       "stale": "CRM məlumatları köhnəlib"
+    },
+    "guidance": {
+      "title": "Növbəti tələb olunan addım",
+      "why": "{{stage}} mərhələsinin hələ qeydə alınmış tamamlanması yoxdur, ona görə sonrakı mərhələlər başlaya bilməz.",
+      "whyLast": "{{stage}} son mərhələdir və hələ qeydə alınmış tamamlanması yoxdur.",
+      "stage": "Diqqət tələb edən mərhələ",
+      "evidence": "Qeydə alınmış sübut",
+      "recordedStatus": "Qeydə alınmış status: {{status}}",
+      "evidenceRecorded": "Sübut qeydə alınıb, lakin tamamlanma yoxdur.",
+      "noEvidence": "Bu mərhələ üçün hələ heç bir sübut qeydə alınmayıb.",
+      "department": "Məsul şöbə",
+      "assigned": "Təyin edilmiş şəxs",
+      "unassigned": "Konkret şəxs təyin edilməyib. Bu mərhələni məsul şöbə idarə edir.",
+      "recordedByLabel": "İrəliləyiş harada qeydə alınır",
+      "following": "Növbəti mərhələ",
+      "lastStage": "Yoxdur. Bu, son mərhələdir.",
+      "noRequirementModel": "Server bu mərhələ üçün konkret tələblər bildirmir, ona görə çatışmayan elementləri burada təsdiqləmək mümkün deyil.",
+      "specification": "Rəsmiləşdirmə spesifikasiyasından tövsiyə (yoxlanılmış siyahı deyil)",
+      "workflowNote": "Mövcud ekran öz icazələrini və maker-checker qaydalarını tətbiq edir. Bu lövhə nəticəni qeydə alındıqdan sonra göstərir.",
+      "workflowUnavailable": "Bu mərhələnin ekranı burada sizin üçün əlçatan deyil. Məsul şöbə ilə əlaqə saxlayın.",
+      "noWorkflow": "Heç bir Mifos X ekranı bu mərhələni qeydə almır. Twenty CRM orkestratoru mərhələ hadisəsini dərc etdikdə yenilənir.",
+      "allCompleted": "Bütün mərhələlərin qeydə alınmış tamamlanması var. Bu lövhədə gözləyən addım yoxdur.",
+      "currentUnknown": "Server cari mərhələni bildirmir, ona görə növbəti addımı müəyyən etmək mümkün deyil.",
+      "terminal": "Rəsmiləşdirmə {{stage}} mərhələsində {{status}} nəticəsi ilə başa çatdı. Sonrakı mərhələ yoxdur.",
+      "outOfSequence": "{{stage}} tamamlanmış kimi qeydə alınıb, lakin bu əvvəlki mərhələlərin qeydə alınmış tamamlanması yoxdur:",
+      "outOfSequenceKept": "Qeydə alınmış tamamlanma bildirildiyi kimi saxlanılır. Əvvəlki mərhələlərə hələ də öz sübutları lazımdır.",
+      "outOfSequenceCount": "Bu tamamlanmalardan {{count}} əvvəlki mərhələlər yoxlanılmadan qeydə alınıb.",
+      "recordedAhead": "Əvvəlcədən qeydə alınıb",
+      "notVerified": "Yoxlanılmayıb",
+      "waitingFor": "Bu mərhələ aşağıdakı əvvəlki mərhələlər tamamlandıqdan sonra başlayır:",
+      "departments": {
+        "ONBOARDING": "Kommersiya meneceri",
+        "COMPLIANCE": "Uyğunluq, sistem yoxlaması ilə",
+        "PARAMETRIC_SCORE": "Rəsmiləşdirmə, sistem qiymətləndirməsi ilə (Rəsmiləşdirmə kredit bürosu sorğusuna icazə verir)",
+        "FILE_INTEGRATION": "Kommersiya meneceri",
+        "CREDIT_ANALYSIS": "Kredit və AML/CFT",
+        "APPROVAL": "Kredit komitəsi",
+        "LEGAL_INSTRUMENTATION": "Hüquq",
+        "DISBURSEMENT": "Əməliyyatlar",
+        "RECOVERY": "Borcların yığılması"
+      },
+      "steps": {
+        "ONBOARDING": "Potensial müştərini və ya müştərini qeydiyyata alın və şəxsiyyət və vergi sənədlərini daxil edin.",
+        "COMPLIANCE": "Müştərinin məcburi uyğunluq filtrlərini, o cümlədən KYC və AML-i yoxlayın.",
+        "PARAMETRIC_SCORE": "Məcburi filtrləri (şəxsiyyət, bank çıxarışları və hüquqi şəxslər üçün nizamnamə, etibarnamələr və RPC) təsdiqləyin, sonra kredit bürosunu, ödəmə qabiliyyətini, Syntage balını və SAT rəyini qiymətləndirin. RUG və məlumat xarakterli RPC yoxlamaları isteğe bağlıdır.",
+        "FILE_INTEGRATION": "Kommersiya meneceri müştəriyə \"Tələb olunan addım\" kimi işarələnmiş elementləri təqdim etməkdə kömək edir.",
+        "CREDIT_ANALYSIS": "Kredit təhlilini, bal 60 ilə 79 arasında olduqda insan baxışını və AML/CFT rəyini qeydə alın.",
+        "APPROVAL": "Kredit komitəsinin qərarını qeydə alın. Mifos X-də təsdiq konfiqurasiya edilmiş maker-checker qaydalarına uyğun aparılır.",
+        "LEGAL_INSTRUMENTATION": "Təklifi, müştərinin təsdiqini və elektron imzanı qeydə alın.",
+        "DISBURSEMENT": "Təsdiqlənmiş krediti Mifos X-də ödəyin.",
+        "RECOVERY": "Mifos X-də kredit hesabı üzrə ödənişləri və borcların yığılmasını izləyin."
+      },
+      "recordedBy": {
+        "ONBOARDING": "Mifos X-də potensial müştərinin qeydiyyatı və ya müştərinin aktivləşdirilməsi, ya da Twenty CRM orkestratorundan qoşulma hadisəsi.",
+        "COMPLIANCE": "Mifos X-də KYC yoxlama qərarı və ya orkestratordan uyğunluq hadisəsi.",
+        "PARAMETRIC_SCORE": "Twenty CRM orkestratorunun dərc etdiyi bal komponenti hadisələri.",
+        "EVENTS_ONLY": "Yalnız Twenty CRM orkestratorunun dərc etdiyi mərhələ hadisələri.",
+        "APPROVAL": "Mifos X-də kreditin təsdiqi və ya orkestratordan komitə qərarı hadisəsi.",
+        "DISBURSEMENT": "Mifos X-də kreditin ödənilməsi.",
+        "RECOVERY": "Mifos X-də ödənişlər və kreditin bağlanması."
+      }
     }
   },
   "cashExchange": {
@@ -11974,14 +12083,12 @@
   "commercialPortfolio": {
     "applications": "Müraciətlər",
     "searchApplication": "Müraciət ID-si və ya müştəri üzrə axtarış",
-    "agingAttention": "Diqqət tələb olunur · 1–5 gün",
-    "agingRecent": "0 gün fəaliyyətsiz",
-    "crmTimeline": "Twenty CRM audit tarixçəsi",
     "encryptedFile": "Şifrələnmiş müştəri faylını aç",
     "noApplications": "Bu filtrlərə uyğun müraciət yoxdur.",
     "title": "Kommersiya portfeli paneli",
     "stale": "Yeniləmə alınmadı. Son uğurlu nəticələr göstərilir.",
-    "crmUnavailable": "Twenty CRM məlumatları mövcud deyil və ya köhnəlib. Portfel nəticələri natamam ola bilər.",
+    "crmUnavailable": "Twenty CRM əlçatan deyil. Saylar və nəticələr mövcud məlumatları əhatə edir.",
+    "crmStale": "Twenty CRM-də bəzi qeydlər köhnəlib. Saylar və nəticələr mövcud məlumatları əhatə edir.",
     "inOrigination": "Rəsmiləşdirmə mərhələsində",
     "overTenDays": "10 gündən çox fəaliyyətsiz",
     "cycleTime": "Rəsmiləşdirmə müddəti",
@@ -12019,6 +12126,39 @@
       "NATURAL_PERSON": "Fiziki şəxs",
       "LEGAL_ENTITY": "Hüquqi şəxs",
       "SOLE_PROPRIETORSHIP": "Fərdi sahibkar"
+    },
+    "agingToday": "Fəaliyyət bu gün qeydə alınıb",
+    "agingCompleted": "Ödənilib · müddət hesablanmır",
+    "kpiScope": "Göstəricilər yalnız bu səhifəni deyil, seçilmiş filtrlərə uyğun bütün müraciətləri əhatə edir.",
+    "period": "Ödənişlər və ödənişədək müddət {{from}} – {{to}} dövrünü əhatə edir.",
+    "disbursedCount": "Dövr ərzində ödənilib · {{count}}",
+    "categoryScope": "Kateqoriya sayları digər seçilmiş filtrləri nəzərə alır. Bu gün fəaliyyəti olan, fəaliyyətsizliyi naməlum olan və ya ödənişi tamamlanmış müraciətlər yalnız Hamısı bölməsində görünür.",
+    "noSearchResults": "Bu axtarışa uyğun müraciət yoxdur.",
+    "noCategoryApplications": "Seçilmiş filtrlərə uyğun bu fəaliyyətsizlik kateqoriyasında müraciət yoxdur.",
+    "emptyPortfolio": "Rəsmiləşdirmədə olan və ya bu dövrdə ödənilmiş müraciət yoxdur.",
+    "crmRowStale": "Twenty CRM məlumatları köhnəlib və ya əlçatan deyil.",
+    "noVisibleApplications": "Mövcud məlumatlarda heç bir müraciət tapılmadı.",
+    "selectApplication": "Tarixçəsinə baxmaq üçün müraciət seçin.",
+    "historyCrmUnavailable": "Bu müraciət üçün Twenty CRM tarixçəsi əlçatan deyil və ya köhnəlib.",
+    "historyTruncated": "Yalnız ən son qeydə alınmış 500 hadisə göstərilir.",
+    "pendingItems": "Gözləyən məsələlər",
+    "actionRequired": "Fəaliyyət tələb olunur",
+    "attentionScope": "Bu səhifədə risk altında olan, gecikmiş, bloklanmış, fəaliyyət gözləyən və ya qeydə alınmış gözləyən məsələləri olan müraciətlər.",
+    "attentionTotals": "Bütün uyğun müraciətlər: {{atRisk}} risk altında · {{overdue}} gecikmiş · {{unknown}} fəaliyyətsizliyi naməlum",
+    "noAttention": "Bu səhifədə risk altında, gecikmiş, bloklanmış və ya gözləyən müraciət yoxdur.",
+    "events": {
+      "STAGE_EVENT": "Mərhələ hadisəsi qeydə alınıb",
+      "SCORE_COMPONENT_EVENT": "Bal komponenti qeydə alınıb",
+      "PROSPECT_REGISTERED": "Potensial müştəri qeydiyyatdan keçib",
+      "LOAN_SUBMITTED": "Kredit müraciəti təqdim edilib",
+      "LOAN_APPROVED": "Kredit təsdiqlənib",
+      "LOAN_DISBURSED": "Kredit ödənilib",
+      "CRM_STAGE_ENTERED": "CRM mərhələsinə daxil olunub",
+      "CRM_STAGE_COMPLETED": "CRM mərhələsi tamamlanıb",
+      "CRM_STAGE_ACTION": "CRM mərhələ fəaliyyəti",
+      "CRM_SCORE_COMPONENT": "CRM bal komponenti",
+      "CRM_HUMAN_DECISION": "CRM insan qərarı",
+      "CRM_DEPOSIT_OFFER": "CRM depozit təklifi"
     }
   },
   "commercialPipeline": {
@@ -12629,7 +12769,7 @@
     "details": "Tapşırığın təfərrüatları",
     "requestedMissing": "Əlaqəli tapşırıq maliyyə panelində deyil və ya onu görə bilməzsiniz.",
     "requestedFailed": "Əlaqəli tapşırığı yükləmək alınmadı. Yenidən cəhd etmək üçün yeniləyin.",
-    "activationNotListed": "Müştərinin aktivləşdirilməsi maliyyə paneli tapşırığı deyil. Onu qoşulma lövhəsində izləyin.",
+    "activationNotListed": "Müştərinin aktivləşdirilməsi müştəri faylında aparılır.",
     "openClient": "Müştərini aç",
     "openTask": "Panel tapşırığını aç",
     "selected": {
@@ -12719,6 +12859,7 @@
     }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Gözləyən müştərilər və əmanət hesabları",
     "description": "Müştəri qeydiyyatının altı mərhələsi üzrə qeydə alınmış sübutları yoxlayın.",
     "cases": "Müştəri qeydiyyatı işləri",
     "pldAlerts": "Yoxlanmalı PLD xəbərdarlıqları",

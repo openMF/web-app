@@ -104,6 +104,75 @@ describe('LoanRescheduleComponent', () => {
     expect(component.maxDate).toBe(businessDate);
   });
 
+  describe('options that were filled and then unchecked', () => {
+    beforeEach(() => {
+      loansServiceStub.submitRescheduleData = jest.fn(() => of({}));
+    });
+
+    function fillEveryOption(component: LoanRescheduleComponent) {
+      component.rescheduleLoanForm.patchValue({
+        rescheduleFromDate: new Date(2026, 0, 5),
+        rescheduleReasonId: 1,
+        adjustedDueDate: new Date(2026, 0, 20),
+        graceOnPrincipal: '2',
+        graceOnInterest: '3',
+        extraTerms: '4',
+        newInterestRate: '20'
+      });
+      for (const option of [
+        component.changeRepaymentDate,
+        component.introduceGracePeriods,
+        component.extendRepaymentPeriod,
+        component.adjustinterestrates
+      ]) {
+        option.setValue(true);
+      }
+    }
+
+    function sentRequest() {
+      expect(loansServiceStub.submitRescheduleData).toHaveBeenCalledTimes(1);
+      return loansServiceStub.submitRescheduleData.mock.calls[0][0];
+    }
+
+    it('does not send a new interest rate, grace or extra terms after their boxes are unchecked', () => {
+      const component = createComponent();
+      fillEveryOption(component);
+      component.introduceGracePeriods.setValue(false);
+      component.extendRepaymentPeriod.setValue(false);
+      component.adjustinterestrates.setValue(false);
+
+      component.submit();
+
+      expect(sentRequest()).toEqual(
+        expect.objectContaining({
+          adjustedDueDate: '20 January 2026',
+          graceOnPrincipal: '',
+          graceOnInterest: '',
+          extraTerms: '',
+          newInterestRate: ''
+        })
+      );
+    });
+
+    it('does not send a new repayment date after Change Repayment Date is unchecked', () => {
+      const component = createComponent();
+      fillEveryOption(component);
+      component.changeRepaymentDate.setValue(false);
+
+      component.submit();
+
+      expect(sentRequest()).toEqual(
+        expect.objectContaining({
+          adjustedDueDate: '',
+          graceOnPrincipal: '2',
+          graceOnInterest: '3',
+          extraTerms: '4',
+          newInterestRate: '20'
+        })
+      );
+    });
+  });
+
   describe('Submit button permission guard (WEB-1478)', () => {
     let rbacWasEnabled: boolean;
 

@@ -72,6 +72,9 @@
           @case ('not-found') {
             <p>{{ 'creditOrigination.errors.notFound' | translate }}</p>
           }
+          @case ('crm-unavailable') {
+            <p>{{ 'creditOrigination.errors.crmUnavailable' | translate }}</p>
+          }
           @case ('network') {
             <p>{{ 'creditOrigination.errors.network' | translate }}</p>
           }
@@ -102,11 +105,16 @@
         <h3 id="origination-tracker">{{ 'creditOrigination.tracker.label' | translate }}</h3>
         <ol class="stage-flow" aria-labelledby="origination-tracker">
           @for (stage of board.stages; track stage.code) {
+            @let aheadOf = unverifiedBefore(stage.code);
+            @let unverified = board.currentStage !== stage.code && sequence.missingPrerequisites.includes(stage.code);
             <li
               class="stage"
               [ngClass]="statusClass(stage.status)"
               [class.current-stage]="board.currentStage === stage.code"
               [class.selected-stage]="selectedCode === stage.code"
+              [class.out-of-sequence]="aheadOf.length > 0"
+              [class.missing-prerequisite]="unverified"
+              [class.after-current]="sequence.currentIndex !== null && $index >= sequence.currentIndex"
             >
               <button
                 type="button"
@@ -130,11 +138,171 @@
                 }}</mat-chip>
                 @if (board.currentStage === stage.code) {
                   <span class="current-indicator">{{ 'creditOrigination.currentStage' | translate }}</span>
+                } @else if (aheadOf.length) {
+                  <span class="sequence-indicator"
+                    ><mat-icon aria-hidden="true">warning_amber</mat-icon
+                    >{{ 'creditOrigination.guidance.recordedAhead' | translate }}</span
+                  >
+                } @else if (unverified) {
+                  <span class="sequence-indicator"
+                    ><mat-icon aria-hidden="true">help_outline</mat-icon
+                    >{{ 'creditOrigination.guidance.notVerified' | translate }}</span
+                  >
                 }
               </button>
             </li>
           }
         </ol>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="next-action-card">
+      <mat-card-content>
+        <h3 id="origination-next-action">{{ 'creditOrigination.guidance.title' | translate }}</h3>
+        @if (sequence.terminal; as terminal) {
+          <p class="next-action-summary" role="status">
+            {{
+              'creditOrigination.guidance.terminal'
+                | translate
+                  : {
+                      stage: (stageLabel(terminal.code) | translate),
+                      status: (stageStatusLabel(terminal.status) | translate)
+                    }
+            }}
+          </p>
+        } @else if (currentStage; as stage) {
+          @let guide = guidance(stage.code);
+          @let requirements = requirementsFor(stage);
+          @let link = workflowLink(stage.code);
+          <p class="next-action-summary">
+            @if (sequence.next) {
+              {{ 'creditOrigination.guidance.why' | translate: { stage: (stageLabel(stage.code) | translate) } }}
+            } @else {
+              {{ 'creditOrigination.guidance.whyLast' | translate: { stage: (stageLabel(stage.code) | translate) } }}
+            }
+          </p>
+          <dl class="next-action-facts">
+            <div>
+              <dt>{{ 'creditOrigination.guidance.stage' | translate }}</dt>
+              <dd>
+                {{ stageLabel(stage.code) | translate }}
+                <span class="pill" [ngClass]="statusClass(stage.status)">{{
+                  stageStatusLabel(stage.status) | translate
+                }}</span>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'creditOrigination.guidance.evidence' | translate }}</dt>
+              <dd>
+                @if (stage.details?.sourceStatus; as recorded) {
+                  {{
+                    'creditOrigination.guidance.recordedStatus'
+                      | translate: { status: (sourceStatusLabel(recorded) | translate) }
+                  }}
+                } @else if (stage.details) {
+                  {{ 'creditOrigination.guidance.evidenceRecorded' | translate }}
+                } @else {
+                  {{ 'creditOrigination.guidance.noEvidence' | translate }}
+                }
+              </dd>
+            </div>
+            @if (guide) {
+              <div>
+                <dt>{{ 'creditOrigination.guidance.department' | translate }}</dt>
+                <dd>{{ guide.department | translate }}</dd>
+              </div>
+            }
+            <div>
+              <dt>{{ 'creditOrigination.guidance.assigned' | translate }}</dt>
+              <dd>
+                @if (board.responsibleStaffName || board.responsibleParty) {
+                  {{ board.responsibleStaffName || board.responsibleParty }}
+                } @else {
+                  {{ 'creditOrigination.guidance.unassigned' | translate }}
+                }
+              </dd>
+            </div>
+            @if (guide) {
+              <div>
+                <dt>{{ 'creditOrigination.guidance.recordedByLabel' | translate }}</dt>
+                <dd>{{ guide.recordedBy | translate }}</dd>
+              </div>
+            }
+            <div>
+              <dt>{{ 'creditOrigination.guidance.following' | translate }}</dt>
+              <dd>
+                {{ (sequence.next ? stageLabel(sequence.next) : 'creditOrigination.guidance.lastStage') | translate }}
+              </dd>
+            </div>
+          </dl>
+
+          <h4>{{ 'creditOrigination.requirements.title' | translate }}</h4>
+          @if (requirements?.length) {
+            <ul class="next-action-requirements">
+              @for (requirement of requirements; track requirement) {
+                <li>
+                  <mat-icon aria-hidden="true">pending_actions</mat-icon>
+                  <span>{{ componentLabel(requirement) | translate }}</span>
+                  <span class="pill pill-required">{{ 'creditOrigination.scoring.required' | translate }}</span>
+                </li>
+              }
+            </ul>
+            <p class="note">{{ 'creditOrigination.requirements.blocking' | translate }}</p>
+          } @else if (requirements === null) {
+            <p class="note">{{ 'creditOrigination.guidance.noRequirementModel' | translate }}</p>
+          } @else {
+            <p class="note">{{ 'creditOrigination.requirements.none' | translate }}</p>
+          }
+          @if (stage.status === 'PAUSED') {
+            <p class="caution">{{ 'creditOrigination.scoring.paused' | translate }}</p>
+          }
+          @if (guide && !requirements?.length) {
+            <div class="spec-guidance">
+              <span class="eyebrow">{{ 'creditOrigination.guidance.specification' | translate }}</span>
+              <p>{{ guide.guidance | translate }}</p>
+            </div>
+          }
+          <div class="next-action-workflow">
+            @if (link) {
+              <!-- Stroked: the dark theme forces every link's text to its link blue. -->
+              <a mat-stroked-button [routerLink]="link.route" [queryParamsHandling]="link.relative ? 'preserve' : null">
+                <mat-icon>{{ link.icon }}</mat-icon
+                >{{ link.label | translate }}
+              </a>
+              <p class="note">{{ 'creditOrigination.guidance.workflowNote' | translate }}</p>
+            } @else if (guide?.workflow) {
+              <p class="note">{{ 'creditOrigination.guidance.workflowUnavailable' | translate }}</p>
+            } @else {
+              <p class="note">{{ 'creditOrigination.guidance.noWorkflow' | translate }}</p>
+            }
+          </div>
+        } @else if (completedCount === board.stages.length) {
+          <p class="next-action-summary" role="status">{{ 'creditOrigination.guidance.allCompleted' | translate }}</p>
+        } @else {
+          <!-- No current stage, or one the board does not list, while stages remain open. -->
+          <p class="next-action-summary" role="status">{{ 'creditOrigination.guidance.currentUnknown' | translate }}</p>
+        }
+        @if (!sequence.terminal) {
+          @for (entry of sequence.outOfSequence; track entry.stage) {
+            <div class="sequence-warning" role="note">
+              <mat-icon aria-hidden="true">warning_amber</mat-icon>
+              <div>
+                <p>
+                  {{
+                    'creditOrigination.guidance.outOfSequence'
+                      | translate: { stage: (stageLabel(entry.stage) | translate) }
+                  }}
+                </p>
+                <ul>
+                  @for (code of entry.unverified; track code) {
+                    <li>{{ stageLabel(code) | translate }}</li>
+                  }
+                </ul>
+                <p class="note">{{ 'creditOrigination.guidance.outOfSequenceKept' | translate }}</p>
+              </div>
+            </div>
+          }
+        }
       </mat-card-content>
     </mat-card>
 
@@ -156,6 +324,14 @@
             [attr.aria-label]="'creditOrigination.progress.title' | translate"
           ></mat-progress-bar>
           <p class="note">{{ 'creditOrigination.progress.note' | translate }}</p>
+          @if (sequence.outOfSequence.length) {
+            <p class="note sequence-note">
+              {{
+                'creditOrigination.guidance.outOfSequenceCount'
+                  | translate: { count: formatCount(sequence.outOfSequence.length) }
+              }}
+            </p>
+          }
         </mat-card-content>
       </mat-card>
 
@@ -366,12 +542,50 @@
               }
             </dl>
 
+            @let aheadOf = unverifiedBefore(stage.code);
+            @let waiting = stage.status === 'COMPLETED' ? [] : waitingFor(stage.code);
+            @if (aheadOf.length) {
+              <div class="sequence-warning" role="note">
+                <mat-icon aria-hidden="true">warning_amber</mat-icon>
+                <div>
+                  <p>
+                    {{
+                      'creditOrigination.guidance.outOfSequence'
+                        | translate: { stage: (stageLabel(stage.code) | translate) }
+                    }}
+                  </p>
+                  <ul>
+                    @for (code of aheadOf; track code) {
+                      <li>{{ stageLabel(code) | translate }}</li>
+                    }
+                  </ul>
+                </div>
+              </div>
+            } @else if (waiting.length && board.currentStage !== stage.code) {
+              <div class="prerequisites" role="note">
+                <p>{{ 'creditOrigination.guidance.waitingFor' | translate }}</p>
+                <ul>
+                  @for (code of waiting; track code) {
+                    <li>{{ stageLabel(code) | translate }}</li>
+                  }
+                </ul>
+              </div>
+            }
+
             <h4>{{ 'creditOrigination.requirements.title' | translate }}</h4>
-            @let requirements =
-              stage.pendingRequirements ??
-              (stage.code === 'PARAMETRIC_SCORE' ? (board.parametricScore?.pendingRequirements ?? null) : null);
+            @let requirements = requirementsFor(stage);
+            @let guide = guidance(stage.code);
             @if (requirements === null) {
               <p class="note requirements-none">{{ 'creditOrigination.requirements.noModel' | translate }}</p>
+              @if (guide && stage.status !== 'COMPLETED') {
+                <div class="spec-guidance">
+                  <span class="eyebrow">{{ 'creditOrigination.guidance.specification' | translate }}</span>
+                  <p>{{ guide.guidance | translate }}</p>
+                  <p class="note">
+                    {{ 'creditOrigination.guidance.department' | translate }}: {{ guide.department | translate }}
+                  </p>
+                </div>
+              }
             } @else if (requirements.length) {
               <ul class="requirements">
                 @for (requirement of requirements; track requirement) {
@@ -596,33 +810,46 @@
         <mat-card-content>
           <h3>{{ 'creditOrigination.actions.title' | translate }}</h3>
           <nav class="quick-actions" [attr.aria-label]="'creditOrigination.actions.title' | translate">
-            <a
-              *mifosxHasPermission="'READ_CLIENT'"
-              mat-stroked-button
-              [routerLink]="['/clients', board.clientId, 'general']"
-            >
-              <mat-icon>person</mat-icon>{{ 'creditOrigination.actions.client' | translate }}
-            </a>
-            <a mat-stroked-button [routerLink]="['../general']" queryParamsHandling="preserve">
-              <mat-icon>description</mat-icon>{{ 'creditOrigination.actions.account' | translate }}
-            </a>
-            <a
-              *mifosxHasPermission="'READ_DOCUMENT'"
-              mat-stroked-button
-              [routerLink]="['../loan-documents']"
-              queryParamsHandling="preserve"
-            >
-              <mat-icon>folder_open</mat-icon>{{ 'creditOrigination.actions.documents' | translate }}
-            </a>
-            <a
-              *mifosxHasPermission="'READ_LOANNOTE'"
-              mat-stroked-button
-              [routerLink]="['../notes']"
-              queryParamsHandling="preserve"
-            >
-              <mat-icon>sticky_note_2</mat-icon>{{ 'creditOrigination.actions.notes' | translate }}
-            </a>
+            @if (board.clientId) {
+              <a
+                *mifosxHasPermission="'READ_CLIENT'"
+                mat-stroked-button
+                [routerLink]="['/clients', board.clientId, 'general']"
+              >
+                <mat-icon>person</mat-icon>{{ 'creditOrigination.actions.client' | translate }}
+              </a>
+            }
+            @if (mode === 'prospect') {
+              @if (loanBoardRoute; as route) {
+                <a mat-stroked-button [routerLink]="route">
+                  <mat-icon>account_tree</mat-icon>{{ 'creditOrigination.actions.loanBoard' | translate }}
+                </a>
+              }
+            } @else {
+              <a mat-stroked-button [routerLink]="['../general']" queryParamsHandling="preserve">
+                <mat-icon>description</mat-icon>{{ 'creditOrigination.actions.account' | translate }}
+              </a>
+              <a
+                *mifosxHasPermission="'READ_DOCUMENT'"
+                mat-stroked-button
+                [routerLink]="['../loan-documents']"
+                queryParamsHandling="preserve"
+              >
+                <mat-icon>folder_open</mat-icon>{{ 'creditOrigination.actions.documents' | translate }}
+              </a>
+              <a
+                *mifosxHasPermission="'READ_LOANNOTE'"
+                mat-stroked-button
+                [routerLink]="['../notes']"
+                queryParamsHandling="preserve"
+              >
+                <mat-icon>sticky_note_2</mat-icon>{{ 'creditOrigination.actions.notes' | translate }}
+              </a>
+            }
           </nav>
+          @if (mode === 'prospect' && !loanBoardRoute) {
+            <p class="note">{{ 'creditOrigination.actions.prospectOnly' | translate }}</p>
+          }
           <p class="note">{{ 'creditOrigination.actions.readOnly' | translate }}</p>
         </mat-card-content>
       </mat-card>
