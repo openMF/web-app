@@ -6,86 +6,159 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<mat-card class="loan-card">
-  <mat-card-content>
-    <h2>{{ 'labels.heading.GLIM Account Overview' | translate }}</h2>
+@if (account(); as glim) {
+  <mat-card class="loan-card">
+    <mat-card-content>
+      <h2>{{ 'labels.heading.GLIM Account Overview' | translate }}</h2>
 
-    <table mat-table [dataSource]="dataSource">
-      <ng-container matColumnDef="loanId">
-        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Loan Id' | translate }}</th>
-        <td mat-cell *matCellDef="let element">
-          {{ element.childLoanId }}
-        </td>
-      </ng-container>
+      <dl class="summary">
+        <div>
+          <dt>{{ 'labels.inputs.Account Number' | translate }}</dt>
+          <dd>{{ glim.accountNo }}</dd>
+        </div>
+        @if (glim.productName) {
+          <div>
+            <dt>{{ 'labels.inputs.Product Name' | translate }}</dt>
+            <dd>{{ glim.productName }}</dd>
+          </div>
+        }
+        <div>
+          <dt>{{ 'labels.inputs.Group Principal Loan' | translate }}</dt>
+          <dd>{{ glim.currency?.code }} {{ totals().principal | formatNumber }}</dd>
+        </div>
+        @if (!glim.incomplete) {
+          <div>
+            <dt>{{ 'labels.inputs.Loan Balance' | translate }}</dt>
+            <dd>{{ glim.currency?.code }} {{ totals().loanBalance | formatNumber }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'labels.inputs.Amount Paid' | translate }}</dt>
+            <dd>{{ glim.currency?.code }} {{ totals().amountPaid | formatNumber }}</dd>
+          </div>
+        }
+      </dl>
 
-      <ng-container matColumnDef="clientId">
-        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Client ID' | translate }}</th>
-        <td mat-cell *matCellDef="let element">{{ element.clientId }}</td>
-      </ng-container>
+      @if (isLoading()) {
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      } @else if (staleReason(); as reason) {
+        <div class="notice" role="alert">
+          <i class="fa fa-exclamation-circle" aria-hidden="true"></i>
+          <span>{{ reason | translate }}</span>
+          <button type="button" mat-stroked-button (click)="reload()">
+            {{ 'labels.buttons.Refresh' | translate }}
+          </button>
+        </div>
+      } @else if (awaitingApproval()) {
+        <div class="notice" role="status">
+          <i class="fa fa-clock" aria-hidden="true"></i>
+          <span>{{ 'labels.text.Sent for approval' | translate }}</span>
+        </div>
+      } @else if (hasMixedStatuses()) {
+        <div class="notice" role="status">
+          <i class="fa fa-info-circle" aria-hidden="true"></i>
+          <span>{{ 'labels.text.GLIM members have different statuses' | translate }}</span>
+        </div>
+      }
 
-      <ng-container matColumnDef="clientName">
-        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Client Name' | translate }}</th>
-        <td mat-cell *matCellDef="let element">{{ element.clientName }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="loanAccountNumber">
-        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Loan Account Number' | translate }}</th>
-        <td mat-cell *matCellDef="let element">{{ element.childLoanAccountNo }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="clientPrincipalLoan">
-        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Client Principal Loan' | translate }}</th>
-        <td mat-cell *matCellDef="let element">{{ element.childPrincipalAmount }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="groupPrincipalLoan">
-        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Group Principal Loan' | translate }}</th>
-        <td mat-cell *matCellDef="let element">{{ element.parentPrincipalAmount }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Status' | translate }}</th>
-        <td mat-cell *matCellDef="let element">
-          @if (element.status) {
-            <span [ngClass]="element.status.code | statusLookup">
-              {{ element.status | statusLabel: 'loan' | translate }}
-            </span>
-          }
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="actions">
-        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
-        <td mat-cell *matCellDef="let element">
-          @if (element.status?.submittedAndPendingApproval) {
+      @if (canAct()) {
+        <div class="group-actions">
+          @for (action of actions(); track action.command) {
             <button
+              type="button"
               mat-raised-button
               color="primary"
-              (click)="routeEdit($event)"
-              [routerLink]="['../../', element.childLoanId, 'actions', 'Approve']"
+              *mifosxHasPermission="action.permission"
+              (click)="activeCommand.set(action.command)"
             >
-              <i class="fa fa-check"></i> {{ 'labels.buttons.Approve' | translate }}
+              {{ action.label | translate }}
             </button>
           }
-          @if (element.status?.waitingForDisbursal) {
-            <button
-              mat-raised-button
-              color="primary"
-              (click)="routeEdit($event)"
-              [routerLink]="['../../', element.childLoanId, 'actions', 'Disburse']"
-            >
-              <i class="fa fa-flag"></i> {{ 'labels.menus.Disburse' | translate }}
-            </button>
-          }
-        </td>
-      </ng-container>
+        </div>
+      }
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr
-        mat-row
-        [routerLink]="['../../', row.childLoanId, 'general']"
-        *matRowDef="let row; columns: displayedColumns"
-      ></tr>
-    </table>
-  </mat-card-content>
-</mat-card>
+      @if (activeCommand(); as command) {
+        <mifosx-glim-account-action
+          [account]="glim"
+          [command]="command"
+          (completed)="onActionCompleted($event)"
+          (cancelled)="activeCommand.set(null)"
+        ></mifosx-glim-account-action>
+      }
+
+      <div class="members">
+        <table mat-table [dataSource]="glim.members">
+          <ng-container matColumnDef="clientName">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Client Name' | translate }}</th>
+            <td mat-cell *matCellDef="let member">{{ member.clientName }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="loanAccountNumber">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Loan Account Number' | translate }}</th>
+            <td mat-cell *matCellDef="let member">{{ member.accountNo }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="clientPrincipalLoan">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Client Principal Loan' | translate }}</th>
+            <td mat-cell *matCellDef="let member">{{ member.principal | formatNumber }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="loanBalance">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Loan Balance' | translate }}</th>
+            <td mat-cell *matCellDef="let member">{{ member.loanBalance | formatNumber }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="amountPaid">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Amount Paid' | translate }}</th>
+            <td mat-cell *matCellDef="let member">{{ member.amountPaid | formatNumber }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Status' | translate }}</th>
+            <td mat-cell *matCellDef="let member">
+              @if (member.status) {
+                <i class="fa fa-stop" aria-hidden="true" [ngClass]="member.status.code | statusLookup"></i>
+                {{ member.status | statusLabel: 'loan' | translate }}
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
+            <td mat-cell *matCellDef="let member">
+              @if (canAct() && member.status?.pendingApproval) {
+                <button
+                  type="button"
+                  mat-stroked-button
+                  *mifosxHasPermission="'APPROVE_LOAN'"
+                  (click)="$event.stopPropagation()"
+                  [routerLink]="['../../', member.loanId, 'actions', 'Approve']"
+                >
+                  {{ 'labels.buttons.Approve' | translate }}
+                </button>
+              }
+              @if (canAct() && member.status?.waitingForDisbursal) {
+                <button
+                  type="button"
+                  mat-stroked-button
+                  *mifosxHasPermission="'DISBURSE_LOAN'"
+                  (click)="$event.stopPropagation()"
+                  [routerLink]="['../../', member.loanId, 'actions', 'Disburse']"
+                >
+                  {{ 'labels.menus.Disburse' | translate }}
+                </button>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr
+            mat-row
+            class="select-row"
+            [routerLink]="['../../', row.loanId, 'general']"
+            *matRowDef="let row; columns: displayedColumns"
+          ></tr>
+        </table>
+      </div>
+    </mat-card-content>
+  </mat-card>
+}

@@ -974,6 +974,102 @@ describe('LoansAccountTermsStepComponent — semi-monthly loan (create mode)', (
   });
 });
 
+describe('LoansAccountTermsStepComponent — sync repayments with meeting', () => {
+  const GROUP = { group: { id: 7 } };
+  const JLG = { clientId: 1, group: { id: 7 } };
+
+  function createComponent(
+    loansAccountTemplate: unknown,
+    overrides: Record<string, unknown> = {},
+    allowMeetingSync = true
+  ): LoansAccountTermsStepComponent {
+    TestBed.configureTestingModule({
+      imports: [LoansAccountTermsStepComponent],
+      providers: [
+        { provide: LoanProductService, useValue: { isLoanProduct: true, isWorkingCapital: false } },
+        { provide: Router, useValue: {} },
+        { provide: MatDialog, useValue: {} },
+        DatePipe,
+        { provide: SettingsService, useValue: { maxFutureDate: new Date(2100, 0, 1) } },
+        { provide: ActivatedRoute, useValue: { snapshot: { params: {}, queryParamMap: new Map() } } }
+      ]
+    }).overrideComponent(LoansAccountTermsStepComponent, { set: { template: '', imports: [] } });
+    const instance = TestBed.createComponent(LoansAccountTermsStepComponent).componentInstance;
+    instance.allowMeetingSync = allowMeetingSync;
+    instance.loansAccountTemplate = loansAccountTemplate;
+    instance.loansAccountProductTemplate = loanTemplate({
+      termPeriodFrequencyType: { id: MONTHS },
+      repaymentFrequencyType: { id: MONTHS },
+      calendarOptions: [{ id: 42 }],
+      ...overrides
+    });
+    instance.ngOnInit();
+    return instance;
+  }
+
+  it.each([
+    [
+      'group',
+      GROUP
+    ],
+    [
+      'JLG',
+      JLG
+    ]
+  ])('offers the option for a %s loan whose group has a meeting, off until the user checks it', (_type, template) => {
+    const component = createComponent(template);
+
+    expect(component.canSyncRepaymentsWithMeeting).toBe(true);
+    expect(component.loansAccountTerms.syncRepaymentsWithMeeting).toBe(false);
+
+    component.loansAccountTermsForm.get('syncRepaymentsWithMeeting')!.setValue(true);
+    expect(component.loansAccountTerms.syncRepaymentsWithMeeting).toBe(true);
+  });
+
+  it.each([
+    [
+      'an individual loan',
+      { clientId: 1 },
+      {},
+      true
+    ],
+    [
+      'a group without calendar options',
+      GROUP,
+      { calendarOptions: undefined },
+      true
+    ],
+    [
+      'a group without a meeting',
+      JLG,
+      { calendarOptions: [] },
+      true
+    ],
+    [
+      'a page that does not link meetings (GLIM, edit)',
+      GROUP,
+      {},
+      false
+    ]
+  ])('neither offers nor sends the option for %s', (_case, template, overrides, allowMeetingSync) => {
+    const component = createComponent(template, overrides, allowMeetingSync);
+    component.loansAccountTermsForm.get('syncRepaymentsWithMeeting')!.setValue(true);
+
+    expect(component.canSyncRepaymentsWithMeeting).toBe(false);
+    expect(component.loansAccountTerms).not.toHaveProperty('syncRepaymentsWithMeeting');
+  });
+
+  it('withdraws the option when the loan becomes semi-monthly', () => {
+    const component = createComponent(JLG);
+    component.loansAccountTermsForm.get('syncRepaymentsWithMeeting')!.setValue(true);
+
+    component.loansAccountTermsForm.get('repaymentFrequencyType')!.setValue(SEMI_MONTHLY);
+
+    expect(component.canSyncRepaymentsWithMeeting).toBe(false);
+    expect(component.loansAccountTerms).not.toHaveProperty('syncRepaymentsWithMeeting');
+  });
+});
+
 describe('LoansAccountTermsStepComponent — semi-monthly loan (modify mode)', () => {
   let component: LoansAccountTermsStepComponent;
 

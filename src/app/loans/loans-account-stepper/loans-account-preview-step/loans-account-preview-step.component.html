@@ -301,6 +301,13 @@
       </div>
     }
 
+    @if (loansAccount.syncRepaymentsWithMeeting) {
+      <div class="flex-fill">
+        <span class="flex-30">{{ 'labels.inputs.Sync repayments with meeting' | translate }}:</span>
+        <span class="flex-70">{{ loansAccount.syncRepaymentsWithMeeting | yesNo }}</span>
+      </div>
+    }
+
     @if (productEnableDownPayment) {
       <div class="flex-fill">
         <span class="flex-30">{{ 'labels.inputs.Enable Down Payments' | translate }}:</span>

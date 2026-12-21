@@ -206,7 +206,10 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
       if (responseConfirmation?.confirm) {
         this.loanService.applyCommandLoanScheduleVariations(this.loanId, 'deleteVariations', {}).subscribe({
           next: (response) => {
-            this.pendingApproval.handle(response);
+            // A held command changed nothing on the server, so keep the unsaved edits.
+            if (this.pendingApproval.handle(response)) {
+              return;
+            }
             this.getRepaymentSchedule();
             this.wasChanged = false;
             this.wasValidated = false;
