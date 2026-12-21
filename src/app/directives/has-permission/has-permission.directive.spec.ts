@@ -217,6 +217,48 @@ describe('HasPermissionDirective', () => {
     expect(() => fixture.detectChanges()).toThrow('hasPermission value must be a string or an array of strings');
   });
 
+  it.each<unknown[]>([
+    [[null]],
+    [[undefined]],
+    [[123]],
+    [[{}]],
+    [
+      [
+        'CREATE_CLIENT',
+        null
+      ]
+    ]
+  ])('throws an error when permission array contains a non-string element (%p)', (value) => {
+    environment.productionModeEnableRBAC = true;
+    getCredentialsMock.mockReturnValue({ permissions: ['READ_CLIENT'] });
+
+    const fixture = TestBed.createComponent(HasPermissionHostComponent);
+    fixture.componentInstance.permission = value as unknown as string[];
+
+    expect(() => fixture.detectChanges()).toThrow('hasPermission value must be a string or an array of strings');
+  });
+
+  it.each<unknown[]>([
+    [[null]],
+    [[undefined]],
+    [[123]],
+    [[{}]],
+    [
+      [
+        'CREATE_CLIENT',
+        null
+      ]
+    ]
+  ])('throws an error when permission array contains a non-string element even when RBAC is disabled (%p)', (value) => {
+    environment.productionModeEnableRBAC = false;
+    getCredentialsMock.mockReturnValue({ permissions: [] });
+
+    const fixture = TestBed.createComponent(HasPermissionHostComponent);
+    fixture.componentInstance.permission = value as unknown as string[];
+
+    expect(() => fixture.detectChanges()).toThrow('hasPermission value must be a string or an array of strings');
+  });
+
   it('clears and updates the view cleanly when the bound permission input changes', () => {
     const fixture = createHost(['CREATE_CLIENT'], 'CREATE_CLIENT');
     expect(getProtectedElements(fixture).length).toBe(1);

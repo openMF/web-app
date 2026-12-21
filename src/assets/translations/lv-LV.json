@@ -2753,7 +2753,11 @@
       "All types": "Visi veidi",
       "Core": "Pamata",
       "Custom": "Pielāgots",
-      "Uncategorized": "Bez kategorijas"
+      "Uncategorized": "Bez kategorijas",
+      "Dates and holidays": "Datumi un svētku dienas",
+      "Events and integrations": "Notikumi un integrācijas",
+      "Locked after setup": "Bloķēta pēc iestatīšanas",
+      "Security": "Drošība"
     },
     "commons": {
       "50 characters long": "50 rakstzīmes garš",
@@ -5642,7 +5646,8 @@
       "Skip Fee Refund Transaction Posting": "Izlaist maksas atmaksas ierakstu",
       "Total Interest Refund": "Kopējā procentu atmaksa",
       "Total Fee Refund": "Kopējā maksas atmaksa",
-      "Search reports": "Meklēt pēc nosaukuma, apraksta vai parametra"
+      "Search reports": "Meklēt pēc nosaukuma, apraksta vai parametra",
+      "Search configurations": "Meklēt pēc nosaukuma, apraksta vai vērtības"
     },
     "links": {
       "Community": "kopiena",
@@ -7237,7 +7242,16 @@
       "No reports match the filters": "Filtriem neatbilst neviena atskaite.",
       "Report has no parameters": "Šai atskaitei nav parametru.",
       "Reports could not be loaded": "Atskaites neizdevās ielādēt.",
-      "Reports summary": "Atskaites: {{total}} ({{core}} pamata un {{custom}} pielāgotas)"
+      "Reports summary": "Atskaites: {{total}} ({{core}} pamata un {{custom}} pielāgotas)",
+      "Configuration disabled": "{{name}} atspējota",
+      "Configuration enabled": "{{name}} iespējota",
+      "Configuration locked description": "Šo konfigurāciju nevar mainīt, tiklīdz pastāv kāds aizdevuma, krājkonta vai akciju konts.",
+      "Configurations could not be loaded": "Konfigurācijas neizdevās ielādēt.",
+      "Configurations enabled summary": "Iespējotas {{enabled}} no {{total}} konfigurācijām",
+      "Global configurations description": "Visas sistēmas iestatījumi, kas nosaka platformas darbību.",
+      "No configurations found": "Konfigurācijas nav atrastas.",
+      "No configurations match the filters": "Neviena konfigurācija neatbilst filtriem.",
+      "Not set": "Nav iestatīts"
     },
     "permissions": {
       "actions": {

@@ -12,7 +12,7 @@
       <mat-tab label="{{ 'labels.inputs.Global Configurations' | translate }}">
         <mifosx-global-configurations-tab></mifosx-global-configurations-tab>
       </mat-tab>
-      @if (isBusinessDateEnabled) {
+      @if (isBusinessDateEnabled()) {
         <mat-tab label="{{ 'labels.inputs.Business Date' | translate }}">
           <mifosx-business-date-tab></mifosx-business-date-tab>
         </mat-tab>
