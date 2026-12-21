@@ -2131,7 +2131,8 @@
       "Report issue": "Problemi bildir",
       "Create Fee Refund": "Komissiya qaytarılmasını yarat",
       "Stay on this page": "Bu səhifədə qal",
-      "Leave and discard changes": "Çıx və dəyişiklikləri ləğv et"
+      "Leave and discard changes": "Çıx və dəyişiklikləri ləğv et",
+      "Clear filters": "Filtrləri təmizlə"
     },
     "catalogs": {
       "% Amount": "Məbləğin %-i",
@@ -2428,7 +2429,11 @@
       "INACTIVE": "Qeyri-aktiv",
       "SUSPENDED": "Dayandırılıb",
       "other": "Digər",
-      "Fee Refund": "Komissiya qaytarılması"
+      "Fee Refund": "Komissiya qaytarılması",
+      "All types": "Bütün növlər",
+      "Core": "Əsas",
+      "Custom": "Fərdi",
+      "Uncategorized": "Kateqoriyasız"
     },
     "commons": {
       "50 characters long": "50 simvol uzunluğunda",
@@ -5310,7 +5315,8 @@
       "Supported Fee Refund Types": "Dəstəklənən komissiya qaytarma növləri",
       "Skip Fee Refund Transaction Posting": "Komissiya qaytarma əməliyyatının uçota alınmasını ötür",
       "Total Interest Refund": "Ümumi faiz qaytarılması",
-      "Total Fee Refund": "Ümumi komissiya qaytarılması"
+      "Total Fee Refund": "Ümumi komissiya qaytarılması",
+      "Search reports": "Ad, təsvir və ya parametrə görə axtar"
     },
     "links": {
       "Community": "İcma",
@@ -6899,7 +6905,13 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Windows və Linux-da forma sahələrindəki AltGr düymə birləşmələri qısayolları işə salmır.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Masaüstü sistem qısayolları ilə münaqişələrin qarşısını almaq üçün Hesabatı icra et P, Çıxış et isə O istifadə edir.",
       "Request sent for approval": "#{{commandId}} nömrəli sorğu təsdiq üçün göndərildi. Yoxlayıcı onu yoxlayıcı qutusunda təsdiqlədikdən sonra qüvvəyə minəcək.",
-      "Sent for approval": "Sorğu təsdiq üçün göndərildi. Yoxlayıcı onu yoxlayıcı qutusunda təsdiqlədikdən sonra qüvvəyə minəcək."
+      "Sent for approval": "Sorğu təsdiq üçün göndərildi. Yoxlayıcı onu yoxlayıcı qutusunda təsdiqlədikdən sonra qüvvəyə minəcək.",
+      "No description": "Təsvir yoxdur",
+      "No reports found": "Hesabat tapılmadı.",
+      "No reports match the filters": "Filtrlərə uyğun hesabat yoxdur.",
+      "Report has no parameters": "Bu hesabatın parametri yoxdur.",
+      "Reports could not be loaded": "Hesabatları yükləmək mümkün olmadı.",
+      "Reports summary": "{{total}} hesabat: {{core}} əsas və {{custom}} fərdi"
     },
     "permissions": {
       "actions": {

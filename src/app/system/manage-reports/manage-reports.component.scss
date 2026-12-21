@@ -6,19 +6,497 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-table {
-  width: 100%;
+:host {
+  display: block;
+  min-width: 0;
+}
 
-  .select-row:hover {
-    cursor: pointer;
+.reports {
+  --reports-accent: var(--brand-primary-500, #1074b9);
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .reports {
+  --reports-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+}
+
+// The lightened accent needs dark text on the selected chip.
+:host-context(.dark-theme) .reports-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.reports-icon-start {
+  margin-inline-end: 8px;
+}
+
+.reports-icon-start-sm {
+  margin-inline-end: 4px;
+}
+
+.reports-secondary {
+  color: var(--ds-text-2);
+}
+
+.reports-hidden {
+  display: none;
+}
+
+// ===== Summary =====
+.reports-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--reports-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.reports-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--reports-accent);
+  background-color: color-mix(in srgb, var(--reports-accent) 12%, transparent);
+  font-size: 18px;
+}
+
+.reports-summary-text {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.reports-summary-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.reports-summary-description {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+.reports-summary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.reports-create {
+  display: inline-block;
+}
+
+// ===== Chips: categories, types and core/custom =====
+.reports-chips .mat-mdc-chip {
+  --mat-chip-container-height: 40px;
+  --mat-chip-container-shape-radius: 20px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--reports-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--reports-accent);
   }
 }
 
-// TODO: CONFIGURE THESE CLASSES GLOBALLY
-.true {
-  color: #32cd32;
+.reports-categories {
+  margin-bottom: 16px;
 }
 
-.false {
-  color: #f44366;
+.reports-small-chips .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+}
+
+.reports-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.reports-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background-color: var(--ds-text-3);
+}
+
+.reports-dot-core {
+  background-color: var(--reports-accent);
+}
+
+// ===== Layout =====
+.reports-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.reports-card,
+.reports-detail {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.reports-card {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+// ===== Search and filters =====
+.reports-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.reports-search {
+  flex: 1 1 240px;
+  max-width: 400px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.reports-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.reports-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+  margin-inline-start: auto;
+}
+
+.reports-progress {
+  height: 4px;
+}
+
+// ===== Table =====
+.reports-table-wrapper {
+  overflow-x: auto;
+}
+
+.reports-table {
+  --mat-table-row-item-container-height: 64px;
+  --mat-table-header-container-height: 48px;
+
+  width: 100%;
+  background-color: transparent;
+
+  .mat-mdc-header-cell {
+    color: var(--ds-text-2);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .mat-mdc-cell {
+    padding-block: 8px;
+  }
+}
+
+.reports-name-cell {
+  min-width: 240px;
+}
+
+.reports-name {
+  display: block;
+  font-weight: 500;
+}
+
+.reports-description {
+  display: -webkit-box;
+  margin-top: 4px;
+  max-width: 480px;
+  overflow: hidden;
+  color: var(--ds-text-2);
+  font-size: 13px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+
+.reports-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+
+  fa-icon {
+    color: var(--ds-text-2);
+  }
+}
+
+.reports-subtype {
+  display: block;
+  margin-top: 4px;
+  color: var(--ds-text-2);
+  font-size: 12px;
+}
+
+.reports-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ds-text-2);
+  white-space: nowrap;
+}
+
+.reports-flag-on {
+  color: var(--ds-paid);
+  font-weight: 500;
+}
+
+.reports-actions-cell {
+  width: 96px;
+  text-align: end;
+  white-space: nowrap;
+
+  .mat-mdc-icon-button {
+    --mat-icon-button-icon-size: 16px;
+
+    color: var(--ds-text-2);
+
+    &:hover {
+      color: var(--reports-accent);
+    }
+  }
+}
+
+// Hover gives a light tint and a faint left bar; the selected row uses a stronger
+// tint and a solid bar, so the two stay distinguishable.
+.reports-row {
+  --reports-row-background: transparent;
+
+  background-color: var(--reports-row-background);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+
+  &:hover,
+  &:focus-visible {
+    --reports-row-background: color-mix(in srgb, var(--reports-accent) 6%, transparent);
+
+    box-shadow: inset 4px 0 0 color-mix(in srgb, var(--reports-accent) 40%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--reports-accent);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.reports-row.reports-row-selected {
+  --reports-row-background: color-mix(in srgb, var(--reports-accent) 12%, transparent);
+
+  box-shadow: inset 4px 0 0 var(--reports-accent);
+}
+
+// The dark theme stripes the rows of every table with !important, which would hide the tints.
+:host-context(.dark-theme) .reports .reports-table .reports-row {
+  background-color: var(--reports-row-background) !important;
+}
+
+// ===== Empty, loading and error messages =====
+.reports-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.reports-message-error {
+  color: var(--ds-alert);
+}
+
+// ===== Badges =====
+.reports-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reports-badge {
+  --reports-badge-tone: var(--ds-text-2);
+  --reports-badge-bg: var(--ds-surface-alt);
+
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  min-height: 24px;
+  border-radius: 12px;
+  color: var(--reports-badge-tone);
+  background-color: var(--reports-badge-bg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.reports-badge-core {
+  --reports-badge-tone: var(--reports-accent);
+  --reports-badge-bg: color-mix(in srgb, var(--reports-accent) 12%, transparent);
+}
+
+.reports-badge-neutral {
+  --reports-badge-tone: var(--ds-text-2);
+  --reports-badge-bg: var(--ds-surface-alt);
+}
+
+.reports-code {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0 8px;
+  border-radius: var(--ds-radius-sm, 4px);
+  background-color: var(--ds-surface-alt);
+  font-size: 13px;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+// ===== Details panel =====
+.reports-detail {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 360px;
+  max-width: 360px;
+  max-height: calc(100vh - 32px);
+  padding: 16px 24px 24px;
+  overflow-y: auto;
+}
+
+.reports-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.reports-detail-title {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.reports-detail-heading {
+  display: flex;
+  align-items: center;
+  margin: 24px 0 8px;
+  color: var(--ds-text-2);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.reports-detail-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.reports-detail-list {
+  display: grid;
+  grid-template-columns: max-content auto;
+  gap: 8px 16px;
+  margin: 8px 0 0;
+
+  dt {
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.reports-parameters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reports-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+// ===== Narrow screens: the details panel moves below the table =====
+@media (width <= 1100px) {
+  .reports-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .reports-detail {
+    position: static;
+    flex-basis: auto;
+    max-width: none;
+    max-height: none;
+  }
+}
+
+@media (width <= 600px) {
+  .reports {
+    padding: 16px 0;
+  }
+
+  .reports-filters {
+    justify-content: flex-start;
+    margin-inline-start: 0;
+  }
 }

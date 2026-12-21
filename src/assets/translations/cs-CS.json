@@ -2452,7 +2452,8 @@
       "Report issue": "Nahlásit problém",
       "Create Fee Refund": "Vytvořit vrácení poplatku",
       "Stay on this page": "Zůstat na stránce",
-      "Leave and discard changes": "Odejít a zahodit změny"
+      "Leave and discard changes": "Odejít a zahodit změny",
+      "Clear filters": "Vymazat filtry"
     },
     "catalogs": {
       "% Amount": "% částky",
@@ -2749,7 +2750,11 @@
       "Deposit Type": "Typ vkladu",
       "Share Building Contribution": "Příspěvek na tvorbu podílů",
       "Share Solidarity Fund": "Solidární fond podílů",
-      "Fee Refund": "Vrácení poplatku"
+      "Fee Refund": "Vrácení poplatku",
+      "All types": "Všechny typy",
+      "Core": "Základní",
+      "Custom": "Vlastní",
+      "Uncategorized": "Bez kategorie"
     },
     "commons": {
       "50 characters long": "50 znaků dlouhé",
@@ -5637,7 +5642,8 @@
       "Supported Fee Refund Types": "Podporované typy vrácení poplatku",
       "Skip Fee Refund Transaction Posting": "Přeskočit zaúčtování vrácení poplatku",
       "Total Interest Refund": "Celkové vrácení úroků",
-      "Total Fee Refund": "Celkové vrácení poplatku"
+      "Total Fee Refund": "Celkové vrácení poplatku",
+      "Search reports": "Hledat podle názvu, popisu nebo parametru"
     },
     "links": {
       "Community": "Společenství",
@@ -7226,7 +7232,13 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Ve Windows a Linuxu kombinace kláves AltGr ve formulářových polích nespouštějí zkratky.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Spustit zprávu používá P a Odhlásit se používá O, aby se zabránilo konfliktům se systémovými zkratkami plochy.",
       "Request sent for approval": "Požadavek č. {{commandId}} byl odeslán ke schválení. Projeví se, jakmile jej kontrolor schválí ve schránce kontrolora.",
-      "Sent for approval": "Požadavek byl odeslán ke schválení. Projeví se, jakmile jej kontrolor schválí ve schránce kontrolora."
+      "Sent for approval": "Požadavek byl odeslán ke schválení. Projeví se, jakmile jej kontrolor schválí ve schránce kontrolora.",
+      "No description": "Bez popisu",
+      "No reports found": "Nebyly nalezeny žádné sestavy.",
+      "No reports match the filters": "Filtrům neodpovídají žádné sestavy.",
+      "Report has no parameters": "Tato sestava nemá žádné parametry.",
+      "Reports could not be loaded": "Sestavy se nepodařilo načíst.",
+      "Reports summary": "{{total}} sestav: {{core}} základních a {{custom}} vlastních"
     },
     "permissions": {
       "actions": {

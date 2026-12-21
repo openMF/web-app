@@ -2451,7 +2451,8 @@
       "Report issue": "समस्या रिपोर्ट गर्नुहोस्",
       "Create Fee Refund": "शुल्क फिर्ता सिर्जना गर्नुहोस्",
       "Stay on this page": "यही पृष्ठमा रहनुहोस्",
-      "Leave and discard changes": "छोड्नुहोस् र परिवर्तनहरू खारेज गर्नुहोस्"
+      "Leave and discard changes": "छोड्नुहोस् र परिवर्तनहरू खारेज गर्नुहोस्",
+      "Clear filters": "फिल्टरहरू हटाउनुहोस्"
     },
     "catalogs": {
       "% Amount": "रकम",
@@ -2748,7 +2749,11 @@
       "Share Building Contribution": "सेयर निर्माण योगदान",
       "Share Solidarity Fund": "सेयर ऐक्यबद्धता कोष",
       "Accounting": "लेखा",
-      "Fee Refund": "शुल्क फिर्ता"
+      "Fee Refund": "शुल्क फिर्ता",
+      "All types": "सबै प्रकार",
+      "Core": "मूल",
+      "Custom": "अनुकूलित",
+      "Uncategorized": "वर्गविहीन"
     },
     "commons": {
       "50 characters long": "५० वर्ण लामो",
@@ -5636,7 +5641,8 @@
       "Supported Fee Refund Types": "समर्थित शुल्क फिर्ता प्रकारहरू",
       "Skip Fee Refund Transaction Posting": "शुल्क फिर्ता पोस्टिङ्ग छोड्नुहोस्",
       "Total Interest Refund": "कुल ब्याज फिर्ता",
-      "Total Fee Refund": "कुल शुल्क फिर्ता"
+      "Total Fee Refund": "कुल शुल्क फिर्ता",
+      "Search reports": "नाम, विवरण वा प्यारामिटरबाट खोज्नुहोस्"
     },
     "links": {
       "Community": "समुदाय",
@@ -7225,7 +7231,13 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Windows र Linux मा, फारम क्षेत्रहरूमा AltGr कुञ्जी संयोजनहरूले सर्टकटहरू ट्रिगर गर्दैनन्।",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "डेस्कटप प्रणाली सर्टकटहरूसँगको द्वन्द्वबाट बच्न रिपोर्ट चलाउनुहोस् ले P र बाहिर निस्कनु ले O प्रयोग गर्छ।",
       "Request sent for approval": "अनुरोध #{{commandId}} स्वीकृतिका लागि पठाइयो। जाँचकर्ताले जाँचकर्ता इनबक्समा स्वीकृत गरेपछि यो लागू हुन्छ।",
-      "Sent for approval": "अनुरोध स्वीकृतिका लागि पठाइयो। जाँचकर्ताले जाँचकर्ता इनबक्समा स्वीकृत गरेपछि यो लागू हुन्छ।"
+      "Sent for approval": "अनुरोध स्वीकृतिका लागि पठाइयो। जाँचकर्ताले जाँचकर्ता इनबक्समा स्वीकृत गरेपछि यो लागू हुन्छ।",
+      "No description": "विवरण छैन",
+      "No reports found": "कुनै रिपोर्ट भेटिएन।",
+      "No reports match the filters": "फिल्टरसँग मिल्ने कुनै रिपोर्ट छैन।",
+      "Report has no parameters": "यो रिपोर्टमा कुनै प्यारामिटर छैन।",
+      "Reports could not be loaded": "रिपोर्टहरू लोड गर्न सकिएन।",
+      "Reports summary": "{{total}} रिपोर्ट: {{core}} मूल र {{custom}} अनुकूलित"
     },
     "permissions": {
       "actions": {
