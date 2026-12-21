@@ -55,6 +55,12 @@
                   <mat-option value="Entity">{{ 'labels.inputs.Entity' | translate }}</mat-option>
                   <mat-option value="Person">{{ 'labels.inputs.Person' | translate }}</mat-option>
                 </mat-select>
+                @if (bulkImportForm.get('legalForm')?.hasError('required')) {
+                  <mat-error>
+                    {{ 'labels.inputs.Legal Form' | translate }} {{ 'labels.commons.is' | translate }}
+                    <strong>{{ 'labels.commons.required' | translate }}</strong>
+                  </mat-error>
+                }
               </mat-form-field>
             </div>
           }
