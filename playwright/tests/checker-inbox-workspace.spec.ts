@@ -263,13 +263,18 @@ function personType(page: Page, id: number) {
 async function alerts(page: Page): Promise<string[]> {
   return page.evaluate(() => (window as any).checkerAlerts);
 }
-/** Approve, Reject and Delete in the inbox toolbar are present and cannot be used. */
+/**
+ * Approve, Reject and Delete in the inbox toolbar are present and cannot be used. While a confirmation is open,
+ * the dialog marks the page aria-hidden once its focus trap settles, so the lookup includes hidden elements.
+ */
 async function expectDecisionsDisabled(page: Page) {
   for (const name of [
     'Approve',
     'Reject',
     'Delete'
-  ]) await expect(page.locator('.selection-toolbar').getByRole('button', { name, exact: true })).toBeDisabled();
+  ]) await expect(
+      page.locator('.selection-toolbar').getByRole('button', { name, exact: true, includeHidden: true })
+    ).toBeDisabled();
 }
 if (process.env.CHECKER_BASELINE) {
   test('before screenshot', async ({ page }) => {
