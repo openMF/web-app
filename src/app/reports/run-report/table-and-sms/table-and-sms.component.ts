@@ -181,7 +181,9 @@ export class TableAndSmsComponent implements OnChanges {
     const data = {
       title: 'Export data to File',
       layout: { addButtonText: 'Export to File' },
-      formfields: formfields
+      formfields: formfields,
+      // Both fields come filled in, so the report can be exported without editing them
+      pristine: false
     };
     const exportDialogRef = this.dialog.open(FormDialogComponent, { data });
     exportDialogRef.afterClosed().subscribe((response: { data: any }) => {
