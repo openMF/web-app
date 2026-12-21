@@ -6,17 +6,363 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-.container {
-  .layout-row {
-    gap: 16px;
-  }
+:host {
+  display: block;
+  min-width: 0;
+}
 
-  .action-button {
-    margin-left: auto;
-    margin-top: 8px;
+.events {
+  --events-accent: var(--brand-primary-500, #1074b9);
+  --events-changed: #b45309;
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .events {
+  --events-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --events-changed: #fbbf24;
+}
+
+// The lightened accent needs dark text on the selected chip.
+:host-context(.dark-theme) .events-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.events-icon-start {
+  margin-inline-end: 8px;
+}
+
+.events-secondary {
+  color: var(--ds-text-2);
+}
+
+.events-hidden {
+  display: none;
+}
+
+// ===== Summary =====
+.events-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--events-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.events-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--events-accent);
+  background-color: color-mix(in srgb, var(--events-accent) 12%, transparent);
+  font-size: 18px;
+}
+
+.events-summary-text {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.events-summary-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.events-summary-description {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+.events-summary-count {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.events-summary-value {
+  font-size: 18px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+// ===== Chips: categories and statuses =====
+.events-chips .mat-mdc-chip {
+  --mat-chip-container-height: 40px;
+  --mat-chip-container-shape-radius: 20px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--events-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--events-accent);
   }
 }
 
-.table-container {
-  padding-bottom: 10px;
+.events-categories {
+  margin-bottom: 16px;
+}
+
+.events-small-chips .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+}
+
+.events-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.events-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background-color: var(--ds-text-3);
+}
+
+.events-dot-enabled {
+  background-color: var(--ds-paid);
+}
+
+.events-dot-changed {
+  background-color: var(--events-changed);
+}
+
+// ===== Search and status =====
+.events-card {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+  overflow: hidden;
+}
+
+.events-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.events-search {
+  flex: 1 1 240px;
+  max-width: 400px;
+  margin: 0;
+}
+
+.events-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.events-statuses {
+  margin-inline-start: auto;
+}
+
+.events-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--ds-border);
+  background-color: color-mix(in srgb, var(--events-accent) 8%, transparent);
+}
+
+.events-bulk-count {
+  margin-inline-end: 8px;
+  font-weight: 500;
+}
+
+.events-progress {
+  height: 4px;
+}
+
+// ===== Table =====
+.events-table-wrapper {
+  overflow-x: auto;
+}
+
+.events-table {
+  --mat-table-row-item-container-height: 64px;
+  --mat-table-header-container-height: 48px;
+
+  width: 100%;
+  background-color: transparent;
+
+  .mat-mdc-header-cell {
+    color: var(--ds-text-2);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .mat-mdc-cell {
+    padding-block: 8px;
+  }
+}
+
+.events-select-cell {
+  width: 56px;
+  padding-inline: 8px 0;
+}
+
+.events-name-cell {
+  min-width: 240px;
+}
+
+.events-name {
+  display: block;
+  font-weight: 500;
+}
+
+.events-type {
+  display: block;
+  margin-top: 4px;
+  color: var(--ds-text-2);
+  background: none;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.events-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+
+  fa-icon {
+    color: var(--ds-text-2);
+  }
+}
+
+.events-status-cell {
+  width: 280px;
+}
+
+.events-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.events-status-text {
+  color: var(--ds-text-2);
+}
+
+.events-status-enabled {
+  color: var(--ds-paid);
+  font-weight: 500;
+}
+
+.events-badge-changed {
+  padding: 0 8px;
+  border-radius: 12px;
+  color: var(--events-changed);
+  background-color: color-mix(in srgb, var(--events-changed) 16%, transparent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.events-row {
+  --events-row-background: transparent;
+
+  background-color: var(--events-row-background);
+  transition: background-color 150ms ease;
+
+  &:hover {
+    --events-row-background: color-mix(in srgb, var(--events-accent) 6%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.events-row.events-row-selected {
+  --events-row-background: color-mix(in srgb, var(--events-accent) 12%, transparent);
+}
+
+.events-row.events-row-changed {
+  box-shadow: inset 4px 0 0 var(--events-changed);
+}
+
+// The dark theme stripes the rows of every table with !important, which would hide the tints.
+:host-context(.dark-theme) .events .events-table .events-row {
+  background-color: var(--events-row-background) !important;
+}
+
+// ===== Empty and error messages =====
+.events-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.events-message-error {
+  color: var(--ds-alert);
+}
+
+// ===== Unsaved changes =====
+.events-save-bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 16px;
+  padding: 16px 24px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--events-changed);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.events-save-count {
+  flex: 1 1 auto;
+  font-weight: 500;
+}
+
+@media (width <= 600px) {
+  .events {
+    padding: 16px 0;
+  }
+
+  .events-statuses {
+    margin-inline-start: 0;
+  }
 }

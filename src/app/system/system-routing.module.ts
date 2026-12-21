@@ -164,6 +164,7 @@ const routes: Routes = [
             {
               path: '',
               component: ManageExternalEventsComponent,
+              canDeactivate: [unsavedChangesGuard],
               resolve: {
                 events: ManageExternalEventsResolver
               }

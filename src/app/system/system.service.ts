@@ -735,10 +735,13 @@ export class SystemService {
   }
 
   /**
+   * Always read from the server, because another user may have changed the statuses.
    * @returns {Observable<any>}
    */
   getExternalEventConfiguration(): Observable<any> {
-    return this.http.get('/externalevents/configuration');
+    return this.http.get('/externalevents/configuration', {
+      context: new HttpContext().set(BYPASS_HTTP_CACHE, true)
+    });
   }
 
   /**
