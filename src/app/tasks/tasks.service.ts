@@ -13,7 +13,7 @@ import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
 
 /** rxjs Imports */
-import { map, Observable, tap } from 'rxjs';
+import { defer, EMPTY, expand, map, Observable, reduce, tap } from 'rxjs';
 import type { EnrollmentDashboard } from './enrollment-dashboard.models';
 import type { MakerCheckerRecord } from './checker-inbox-and-tasks-tabs/checker-inbox/checker-inbox-audit';
 import { parseExactJson } from 'app/products/saving-products/product-editor/interest-rate.model';
@@ -66,6 +66,25 @@ export function makerCheckerReadFailure(error: unknown): MakerCheckerReadFailure
 export function toMakerCheckerRecords(response: unknown): MakerCheckerRecord[] {
   if (!Array.isArray(response)) throw new InvalidMakerCheckerResponse();
   return response.map(madeOnDateToMillis);
+}
+
+/**
+ * Returns true when a loan or savings account status is pending approval (100) or approved/awaiting disbursal (200).
+ * Used to filter Fineract responses client-side where the API lacks a multi-status or status query filter.
+ */
+export function isPendingOrApprovedAccountStatus(status?: {
+  id?: number;
+  submittedAndPendingApproval?: boolean;
+  approved?: boolean;
+}): boolean {
+  return status?.id === 100 || status?.id === 200 || Boolean(status?.submittedAndPendingApproval || status?.approved);
+}
+
+const TASK_QUEUE_PAGE_SIZE = 1000;
+
+interface PagedTaskResponse<T = any> {
+  totalFilteredRecords?: number;
+  pageItems?: T[];
 }
 
 export interface CheckerSearchTemplate {
@@ -424,27 +443,94 @@ export class TasksService {
   }
 
   /**
-   * Get all loans to be approved
+   * Get all loans to be approved by council (awaiting disbursal, status 200).
+   * Council Approval only displays `waitingForDisbursal` loans, and Fineract `GET /loans` ignores `sqlSearch`.
    */
   getAllLoansToBeApproved(): Observable<any> {
-    const httpParams = new HttpParams().set('limit', '1000').set('sqlSearch', 'l.loan_status_id in (100,200)');
-    return this.http.get('/loans', { params: httpParams });
+    return this.fetchLoansByStatus('200');
   }
 
   /**
-   * Get all loans to be disbursed
+   * Get all loans to be disbursed (status 200).
    */
   getAllLoansToBeDisbursed(): Observable<any> {
-    const httpParams = new HttpParams().set('limit', '1000').set('sqlSearch', 'l.loan_status_id in (200)');
-    return this.http.get('/loans', { params: httpParams });
+    return this.fetchLoansByStatus('200');
   }
 
   /**
-   * Get all savings accounts to be approved
+   * Get all savings accounts to be approved (statuses 100 and 200).
+   * Fineract `GET /savingsaccounts` currently supports neither `sqlSearch` nor `status`,
+   * so pages are fetched in descending ID order and filtered client-side until Fineract adds a `status` filter.
    */
   getAllSavingsToBeApproved(): Observable<any> {
-    const httpParams = new HttpParams().set('limit', '1000').set('sqlSearch', 's.status_enum in (100,200)');
-    return this.http.get('/savingsaccounts', { params: httpParams });
+    return this.fetchAllPages((offset, limit) => {
+      const httpParams = new HttpParams()
+        .set('offset', offset)
+        .set('limit', limit)
+        .set('orderBy', 'id')
+        .set('sortOrder', 'DESC');
+      return this.http.get<PagedTaskResponse>('/savingsaccounts', { params: httpParams });
+    }).pipe(
+      map((response) => {
+        const pageItems = response.pageItems.filter((account) => isPendingOrApprovedAccountStatus(account?.status));
+        return {
+          pageItems,
+          totalFilteredRecords: pageItems.length
+        };
+      })
+    );
+  }
+
+  private fetchLoansByStatus(status: string): Observable<{ pageItems: any[]; totalFilteredRecords: number }> {
+    return this.fetchAllPages((offset, limit) => {
+      const httpParams = new HttpParams()
+        .set('status', status)
+        .set('offset', offset)
+        .set('limit', limit)
+        .set('orderBy', 'id')
+        .set('sortOrder', 'ASC');
+      return this.http.get<PagedTaskResponse>('/loans', { params: httpParams });
+    });
+  }
+
+  private fetchAllPages<T extends { id?: number | string }>(
+    fetchPage: (offset: number, limit: number) => Observable<PagedTaskResponse<T>>,
+    pageSize = TASK_QUEUE_PAGE_SIZE
+  ): Observable<{ pageItems: T[]; totalFilteredRecords: number }> {
+    return defer(() => {
+      const loadPage = (offset: number) => fetchPage(offset, pageSize).pipe(map((response) => ({ offset, response })));
+
+      return loadPage(0).pipe(
+        expand(({ offset, response }) => {
+          const items = Array.isArray(response?.pageItems) ? response.pageItems : [];
+          const total = typeof response?.totalFilteredRecords === 'number' ? response.totalFilteredRecords : null;
+          const nextOffset = offset + items.length;
+          const hasMore = items.length > 0 && (total !== null ? nextOffset < total : items.length >= pageSize);
+          return hasMore ? loadPage(nextOffset) : EMPTY;
+        }),
+        reduce(
+          (acc, { response }) => {
+            const items = Array.isArray(response?.pageItems) ? response.pageItems : [];
+            const seenIds = new Set(acc.seenIds);
+            const merged = [...acc.pageItems];
+            for (const item of items) {
+              if (item?.id != null) {
+                if (seenIds.has(item.id)) continue;
+                seenIds.add(item.id);
+              }
+              merged.push(item);
+            }
+            const totalFilteredRecords =
+              typeof response?.totalFilteredRecords === 'number'
+                ? Math.max(acc.totalFilteredRecords, response.totalFilteredRecords)
+                : merged.length;
+            return { pageItems: merged, totalFilteredRecords, seenIds };
+          },
+          { pageItems: [] as T[], totalFilteredRecords: 0, seenIds: new Set<number | string>() }
+        ),
+        map(({ pageItems, totalFilteredRecords }) => ({ pageItems, totalFilteredRecords }))
+      );
+    });
   }
 
   /**
