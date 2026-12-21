@@ -147,6 +147,28 @@ describe('IndividualCollectionSheetComponent', () => {
     expect(payload.bulkDisbursementTransactions.bulkSavingsDueTransactions).toEqual([]);
   });
 
+  it('asks for the account, cheque, receipt and bank numbers as text, so leading zeros are kept', () => {
+    const component = createComponent();
+    component.previewCollectionSheet();
+    dialogStub.open.mockReturnValue(dialogClosingWith({ paymentTypeId: 1 }));
+
+    component.showAndStorePaymentDetails('loans', component.loansData[0], 0);
+
+    const formfields: any[] = dialogStub.open.mock.calls[0][1].data.formfields;
+    const types = Object.fromEntries(
+      formfields.map((field) => [
+        field.controlName,
+        field.type
+      ])
+    );
+    expect(types).toMatchObject({
+      accountNumber: 'text',
+      checkNumber: 'text',
+      receiptNumber: 'text',
+      bankNumber: 'text'
+    });
+  });
+
   it('rounds the loan payment to the nearest cent', () => {
     const component = createComponent();
 

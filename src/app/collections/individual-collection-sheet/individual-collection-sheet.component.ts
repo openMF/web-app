@@ -323,14 +323,14 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
         controlName: 'accountNumber',
         label: 'Account #',
         value: payment?.accountNumber,
-        type: 'number',
+        type: 'text',
         required: false
       }),
       new InputBase({
         controlName: 'checkNumber',
         label: 'Cheque #',
         value: payment?.checkNumber,
-        type: 'number',
+        type: 'text',
         required: false
       }),
       new InputBase({
@@ -344,14 +344,14 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
         controlName: 'receiptNumber',
         label: 'Receipt #',
         value: payment?.receiptNumber,
-        type: 'number',
+        type: 'text',
         required: false
       }),
       new InputBase({
         controlName: 'bankNumber',
         label: 'Bank #',
         value: payment?.bankNumber,
-        type: 'number',
+        type: 'text',
         required: false
       })
     ];
