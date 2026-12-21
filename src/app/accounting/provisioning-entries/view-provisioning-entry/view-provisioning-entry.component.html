@@ -33,7 +33,7 @@
             {{ 'labels.inputs.Created On' | translate }}
           </div>
           <div class="flex-16">
-            {{ provisioningEntry.createdDate }}
+            {{ provisioningEntry.createdDate | dateFormat }}
           </div>
           <div class="flex-18 header">
             {{ 'labels.inputs.Amount to be Reserved' | translate }}
