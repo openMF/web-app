@@ -7,7 +7,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { TranslateModule } from '@ngx-translate/core';
@@ -18,6 +18,7 @@ import { describe, it, expect, jest } from '@jest/globals';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { SavingsService } from 'app/savings/savings.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { SavingsAccountTransactionsComponent } from './savings-account-transactions.component';
 
 describe('SavingsAccountTransactionsComponent', () => {
@@ -232,6 +233,31 @@ describe('SavingsAccountTransactionsComponent', () => {
     expect(component.transactionResponse).toEqual({ resourceId: 123 });
     expect(next).toHaveBeenCalledTimes(1);
     expect(component.isSubmitting).toBe(false);
+  });
+  it('does not show a receipt when maker-checker holds the transaction for approval', async () => {
+    await setup();
+    setAmount(1);
+    const held = { commandId: 5, resourceId: null as number | null, rollbackTransaction: true };
+    const execute = jest
+      .spyOn(TestBed.inject(SavingsService), 'executeSavingsAccountTransactionsCommand')
+      .mockReturnValue(of(held));
+    const handle = jest.spyOn(TestBed.inject(PendingApprovalService), 'handle');
+    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const next = jest.spyOn(component.stepper, 'next');
+    component.confirmTransaction();
+    const target = [
+      ['../../transactions'],
+      { relativeTo: TestBed.inject(ActivatedRoute) }
+    ];
+    expect(handle).toHaveBeenCalledWith(held, ...target);
+    expect(handle).toHaveReturnedWith(true);
+    expect(next).not.toHaveBeenCalled();
+    expect(component.transactionResponse).toBeNull();
+    // Submit stays disabled while the app leaves the page, so the command is not sent twice
+    expect(component.isSubmitting).toBe(true);
+    component.confirmTransaction();
+    expect(execute).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith(...target);
   });
   it('does not turn unknown backend errors into an invented restriction or receipt', async () => {
     await setup();

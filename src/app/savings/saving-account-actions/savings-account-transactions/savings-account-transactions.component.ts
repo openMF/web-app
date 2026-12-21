@@ -20,7 +20,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, FormBuilder, Validators, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { MatStepper, MatStepperModule } from '@angular/material/stepper';
-import { finalize } from 'rxjs';
 
 /** Custom Services */
 import { financialRestrictionError } from '../../shared/financial-restriction-error';
@@ -34,6 +33,7 @@ import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatCardTitle } from '@angular/material/card';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Create savings account transactions component.
@@ -64,6 +64,7 @@ export class SavingsAccountTransactionsComponent implements OnInit {
   private settingsService = inject(SettingsService);
   private destroyRef = inject(DestroyRef);
   private cdr = inject(ChangeDetectorRef);
+  private pendingApproval = inject(PendingApprovalService);
   financialError: string | null = null;
 
   /** Minimum Due Date allowed. */
@@ -210,20 +211,22 @@ export class SavingsAccountTransactionsComponent implements OnInit {
     data['transactionAmount'] = data['transactionAmount'] * 1;
     this.savingsService
       .executeSavingsAccountTransactionsCommand(this.savingAccountId, this.transactionCommand, data)
-      .pipe(
-        finalize(() => {
-          this.isSubmitting = false;
-          this.cdr.markForCheck();
-        })
-      )
       .subscribe({
         next: (res) => {
+          // Submit stays disabled while the app leaves the page, so a held command is not sent twice.
+          if (this.pendingApproval.handle(res, ['../../transactions'], { relativeTo: this.route })) {
+            return;
+          }
           this.transactionResponse = res;
           this.stepper.next();
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
         },
         error: (error) => {
           // The shared interceptor handles unknown failures. Keep known restrictions visible without retrying.
           this.financialError = financialRestrictionError(error);
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
         }
       });
   }
@@ -272,6 +275,9 @@ export class SavingsAccountTransactionsComponent implements OnInit {
     this.savingsService
       .executeSavingsAccountTransactionsCommand(this.savingAccountId, this.transactionCommand, data)
       .subscribe((res) => {
+        if (this.pendingApproval.handle(res, ['../../transactions'], { relativeTo: this.route })) {
+          return;
+        }
         this.router.navigate(['../../transactions'], { relativeTo: this.route });
       });
   }
