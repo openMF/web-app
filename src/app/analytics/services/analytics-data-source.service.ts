@@ -63,7 +63,7 @@ export class AnalyticsDataSourceService {
       case 'new-client-onboarding-trends':
         return this.loadNewClientOnboardingTrends(filters);
       case 'georeference-map':
-        return this.loadGeoreferenceMapData(filters);
+        return this.loadGeoreferenceMapData();
       // loan-portfolio-distribution ends up here: no report provides its figures yet.
       default:
         return of({
@@ -441,7 +441,6 @@ export class AnalyticsDataSourceService {
 
     // Note: productId is NOT sent to backend reports — most reports do not register this parameter
     // and sending it causes an "Input validation error: unknown report parameter" from the API.
-    // The Product dropdown is still reactive and maps simulated scaling inside georeference-map.
 
     // Note: clientGroupId is NOT sent — most reports do not register this parameter
     // and sending it causes an "Input validation error: unknown report parameter" from the API.
@@ -631,27 +630,22 @@ export class AnalyticsDataSourceService {
     }
   }
 
-  private loadGeoreferenceMapData(filters: AnalyticsFilters): Observable<AnalyticsWidgetState> {
+  private loadGeoreferenceMapData(): Observable<AnalyticsWidgetState> {
     return this.http.get<any[]>('/offices').pipe(
       map((offices) => {
-        const mapData = offices.map((office, index) => {
-          const coords = this.getOfficeCoordinates(office.name, index);
-          const clients = this.getOfficeClients(office.id, filters);
-          const loans = this.getOfficeLoans(office.id, filters);
-          const savings = this.getOfficeSavings(office.id, filters);
-          const collected = this.getOfficeCollected(office.id, filters);
-
-          return {
-            officeId: office.id,
-            officeName: office.name,
-            latitude: coords.lat,
-            longitude: coords.lng,
-            country: coords.country,
-            clients,
-            loans,
-            savings,
-            collected
-          };
+        const mapData = offices.flatMap((office) => {
+          const coords = this.getOfficeCoordinates(office.name);
+          return coords
+            ? [
+                {
+                  officeId: office.id,
+                  officeName: office.name,
+                  latitude: coords.lat,
+                  longitude: coords.lng,
+                  country: coords.country
+                }
+              ]
+            : [];
         });
 
         return {
@@ -663,119 +657,52 @@ export class AnalyticsDataSourceService {
     );
   }
 
-  private getOfficeCoordinates(name: string, index: number): { lat: number; lng: number; country: string } {
+  // Fineract has no office coordinates, so an office is placed only if its name contains a known place
+  private getOfficeCoordinates(name: string): { lat: number; lng: number; country: string } | null {
     const cleanName = name.toLowerCase().replace(/\s+/g, ' ');
+    // Whole words only: "Kilimanjaro" contains "lima"
+    const hasPlace = (place: string) => new RegExp(`(?<!\\p{L})${place}(?!\\p{L})`, 'u').test(cleanName);
 
-    if (cleanName.includes('head')) {
-      return { lat: 1.2921, lng: 36.8219, country: 'Kenya' };
-    }
-    if (cleanName.includes('paitilla')) {
+    if (hasPlace('paitilla')) {
       return { lat: 8.9824, lng: -79.5199, country: 'Panama' };
     }
-    if (cleanName.includes('kalyan')) {
+    if (hasPlace('kalyan')) {
       return { lat: 13.0232, lng: 77.6431, country: 'India' };
     }
-    if (cleanName.includes('loan')) {
-      return { lat: 0.3476, lng: 32.5825, country: 'Uganda' };
-    }
-    if (cleanName.includes('nairobi')) {
+    if (hasPlace('nairobi')) {
       return { lat: -1.2833, lng: 36.8167, country: 'Kenya' };
     }
-    if (cleanName.includes('mombasa')) {
+    if (hasPlace('mombasa')) {
       return { lat: -4.0435, lng: 39.6682, country: 'Kenya' };
     }
-    if (cleanName.includes('kisumu')) {
+    if (hasPlace('kisumu')) {
       return { lat: -0.1022, lng: 34.7617, country: 'Kenya' };
     }
-    if (cleanName.includes('nakuru')) {
+    if (hasPlace('nakuru')) {
       return { lat: -0.3031, lng: 36.08, country: 'Kenya' };
     }
-    if (cleanName.includes('kampala') || cleanName.includes('uganda')) {
+    if (hasPlace('kampala') || hasPlace('uganda')) {
       return { lat: 0.3476, lng: 32.5825, country: 'Uganda' };
     }
-    if (cleanName.includes('lagos') || cleanName.includes('nigeria')) {
+    if (hasPlace('lagos') || hasPlace('nigeria')) {
       return { lat: 6.5244, lng: 3.3792, country: 'Nigeria' };
     }
-    if (cleanName.includes('bangalore') || cleanName.includes('india') || cleanName.includes('bengaluru')) {
+    if (hasPlace('bangalore') || hasPlace('india') || hasPlace('bengaluru')) {
       return { lat: 12.9716, lng: 77.5946, country: 'India' };
     }
-    if (cleanName.includes('manila') || cleanName.includes('philippines')) {
+    if (hasPlace('manila') || hasPlace('philippines')) {
       return { lat: 14.5995, lng: 120.9842, country: 'Philippines' };
     }
-    if (cleanName.includes('bogota') || cleanName.includes('colombia')) {
+    if (hasPlace('bogota') || hasPlace('colombia')) {
       return { lat: 4.711, lng: -74.0721, country: 'Colombia' };
     }
-    if (cleanName.includes('lima') || cleanName.includes('peru')) {
+    if (hasPlace('lima') || hasPlace('peru')) {
       return { lat: -12.0464, lng: -77.0428, country: 'Peru' };
     }
-    if (cleanName.includes('dar es salaam') || cleanName.includes('tanzania')) {
+    if (hasPlace('dar es salaam') || hasPlace('tanzania')) {
       return { lat: -6.7924, lng: 39.2083, country: 'Tanzania' };
     }
 
-    // Fallback: spread unknown offices across known land regions with deterministic, ocean-safe offsets
-    const landRegions = [
-      { lat: -1.2921, lng: 36.8219, country: 'Kenya' }, // Nairobi, Kenya
-      { lat: 12.9716, lng: 77.5946, country: 'India' }, // Bangalore, India
-      { lat: 6.5244, lng: 3.3792, country: 'Nigeria' }, // Lagos, Nigeria
-      { lat: 14.5995, lng: 120.9842, country: 'Philippines' }, // Manila, Philippines
-      { lat: 4.711, lng: -74.0721, country: 'Colombia' }, // Bogota, Colombia
-      { lat: -8.8368, lng: 13.2343, country: 'Angola' }, // Luanda, Angola
-      { lat: 9.0579, lng: 7.4951, country: 'Nigeria' }, // Abuja, Nigeria
-      { lat: 0.3476, lng: 32.5825, country: 'Uganda' } // Kampala, Uganda
-    ];
-
-    const base = landRegions[index % landRegions.length];
-    // Use a tiny, bounded jitter (max ±1.5°) that stays well within land area
-    const jitterLat = (((index * 17 + 3) % 7) - 3) * 0.3;
-    const jitterLng = (((index * 23 + 5) % 7) - 3) * 0.3;
-
-    return {
-      lat: base.lat + jitterLat,
-      lng: base.lng + jitterLng,
-      country: base.country
-    };
-  }
-
-  private normalizeOfficeId(officeId: number): number {
-    const id = Math.abs(Math.floor(Number(officeId)));
-    return Number.isSafeInteger(id) && id > 0 ? id : 1;
-  }
-
-  private getOfficeClients(officeId: number, filters: AnalyticsFilters): number {
-    const safeId = this.normalizeOfficeId(officeId);
-    const base = ((safeId * 149) % 300) + 150;
-    const scale = filters.productId ? 0.25 : 1.0;
-    return Math.max(50, Math.floor(base * scale));
-  }
-
-  private getOfficeLoans(officeId: number, filters: AnalyticsFilters): number {
-    const clients = this.getOfficeClients(officeId, filters);
-    return Math.floor(clients * 0.85);
-  }
-
-  private getOfficeSavings(officeId: number, filters: AnalyticsFilters): number {
-    const clients = this.getOfficeClients(officeId, filters);
-    const safeId = this.normalizeOfficeId(officeId);
-    const basePerClient = ((safeId * 73) % 500) + 800;
-    const productScale = filters.productId ? 0.4 : 1.0;
-    return Math.floor(clients * basePerClient * productScale);
-  }
-
-  private getOfficeCollected(officeId: number, filters: AnalyticsFilters): number {
-    const loansCount = this.getOfficeLoans(officeId, filters);
-    const safeId = this.normalizeOfficeId(officeId);
-    const avgLoanSize = ((safeId * 41) % 1000) + 1500;
-    const basePortfolio = loansCount * avgLoanSize;
-
-    let periodScale = 0.08;
-    if (filters.timescale === 'Day') {
-      periodScale = 0.003;
-    } else if (filters.timescale === 'Week') {
-      periodScale = 0.02;
-    } else if (filters.timescale === 'Year') {
-      periodScale = 0.95;
-    }
-
-    return Math.floor(basePortfolio * periodScale);
+    return null;
   }
 }
