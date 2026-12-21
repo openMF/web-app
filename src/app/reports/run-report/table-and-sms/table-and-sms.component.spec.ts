@@ -8,9 +8,11 @@
 
 import { DecimalPipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { TranslateModule } from '@ngx-translate/core';
 import { ProgressBarService } from 'app/core/progress-bar/progress-bar.service';
+import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
+import { EMPTY } from 'rxjs';
 import { ReportsService } from '../../reports.service';
 import { TableAndSmsComponent } from './table-and-sms.component';
 
@@ -21,11 +23,13 @@ jest.mock('exceljs', () => ({
 describe('TableAndSmsComponent CSV export', () => {
   let component: TableAndSmsComponent;
   let clickedLink: HTMLAnchorElement | undefined;
+  let matDialog: { open: jest.Mock };
   const blobs = new Map<string, Blob>();
 
   beforeEach(() => {
     jest.useFakeTimers();
     clickedLink = undefined;
+    matDialog = { open: jest.fn(() => ({ afterClosed: () => EMPTY })) };
     blobs.clear();
     Object.defineProperty(URL, 'createObjectURL', {
       configurable: true,
@@ -48,7 +52,9 @@ describe('TableAndSmsComponent CSV export', () => {
       providers: [
         DecimalPipe,
         { provide: ReportsService, useValue: {} },
-        { provide: MatDialog, useValue: {} },
+        { provide: MatDialog, useValue: matDialog },
+        { provide: MAT_DIALOG_DATA, useFactory: () => matDialog.open.mock.calls[0][1].data },
+        { provide: MatDialogRef, useValue: { updateSize: jest.fn() } },
         { provide: ProgressBarService, useValue: {} }
       ]
     });
@@ -113,5 +119,18 @@ describe('TableAndSmsComponent CSV export', () => {
     const lines = (await savedFile('clients.csv')).split('\r\n');
     expect(lines[0]).toBe('"name" "Activation" "External Id"');
     expect(lines[3]).toBe('"Meera Iyer" "2026,12,3" ""');
+  });
+
+  it('lets the export dialog export its filled-in delimiter and file name without editing them', () => {
+    component.dataObject = { report: { name: 'Client Listing' } };
+    component.exportFile();
+
+    // Render the real dialog with the data the export opened it with
+    const dialog = TestBed.createComponent(FormDialogComponent);
+    dialog.detectChanges();
+
+    const exportButton: HTMLButtonElement = dialog.nativeElement.querySelectorAll('mat-dialog-actions button')[1];
+    expect(dialog.componentInstance.form.value).toEqual({ delimiter: ',', fileName: 'Client Listing.csv' });
+    expect(exportButton.disabled).toBe(false);
   });
 });
