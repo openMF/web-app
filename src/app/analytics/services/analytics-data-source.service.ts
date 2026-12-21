@@ -82,7 +82,8 @@ export class AnalyticsDataSourceService {
       map((series) => {
         let trendPercent: number | undefined;
         let trendPositive: boolean | undefined;
-        if (series && series.length >= 2) {
+        // Year is charted by month, so its last two values are not two years
+        if (filters.timescale !== 'Year' && series && series.length >= 2) {
           const current = series[series.length - 1];
           const previous = series[series.length - 2];
           if (previous > 0) {
@@ -416,12 +417,11 @@ export class AnalyticsDataSourceService {
 
   private loadTrendSeries(filters: AnalyticsFilters, type: 'client' | 'loan'): Observable<number[]> {
     const reportName = this.getTrendReportName(filters.timescale, type);
-    const labels = this.getTimescaleLabels(filters.timescale);
     const valueField = type === 'client' ? 'count' : 'lcount';
 
     return this.runReport(reportName, this.buildReportParams(filters)).pipe(
       map((response: any[]) =>
-        labels.map((label) => {
+        this.getTimescaleLabels(filters.timescale).map((label) => {
           const entry = response.find((item) => this.resolveTrendLabel(item, filters.timescale) === label);
           return Number(entry?.[valueField] || 0);
         })
@@ -551,7 +551,8 @@ export class AnalyticsDataSourceService {
         return `${entry?.Weeks ?? ''}`;
       case 'Month':
       case 'Year':
-        return `${entry?.Months ?? ''}`;
+        // Reports return English month names; the labels use the active locale
+        return new Date(`${entry?.Months} 1, 2000`).toLocaleString(this.getActiveLocale(), { month: 'long' });
       default:
         return '';
     }
@@ -574,15 +575,11 @@ export class AnalyticsDataSourceService {
           labels.push(`${this.getWeekNumber(cursor)}`);
         }
         break;
-      case 'Year':
-        // Show last 5 years
-        while (labels.length < 5) {
-          labels.push(`${cursor.getFullYear()}`);
-          cursor.setFullYear(cursor.getFullYear() - 1);
-        }
-        break;
       case 'Month':
+      case 'Year':
       default:
+        // Day 1, so that going back from the 31st does not skip or repeat a month
+        cursor.setDate(1);
         while (labels.length < 12) {
           labels.push(cursor.toLocaleString(this.getActiveLocale(), { month: 'long' }));
           cursor.setMonth(cursor.getMonth() - 1);
