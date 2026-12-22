@@ -37,6 +37,11 @@
             <button mat-stroked-button type="button" (click)="loadContext(true)" [disabled]="isLoading">
               {{ 'web1232.closing.checkStatus' | translate }}
             </button>
+            @if (canRetryClosing) {
+              <button mat-stroked-button type="button" (click)="retryPendingClosing()">
+                {{ 'web1232.closing.retrySameRequest' | translate }}
+              </button>
+            }
           </div>
         }
       }
@@ -44,7 +49,7 @@
       @if (errorMessage) {
         <div class="message error" role="alert">
           {{ errorMessage | translate }}
-          @if (hasRetryAction) {
+          @if (hasRetryAction && !closingUnresolved) {
             <button mat-button type="button" (click)="retry()" [disabled]="isSubmitting || isLoading || isConfirming">
               {{ 'web1232.actions.retry' | translate }}
             </button>
@@ -280,8 +285,15 @@
               @if (view === 'closing' && closingContext.status === 'COMPLETED') {
                 <div class="message warning">{{ 'web1232.states.alreadyCompleted' | translate }}</div>
               }
-              @if (view === 'closing' && !hasClosingPermission) {
-                <div class="message warning">{{ 'web1232.states.authorizationRequired' | translate }}</div>
+              @if (
+                view === 'closing' && registerStatus === 'OPEN' && (!hasClosingPermission || needsDifferentAuthorizer)
+              ) {
+                <div class="message warning">
+                  {{ 'web1232.closing.supervisorHandoff' | translate }}
+                  <button mat-stroked-button type="button" (click)="copyRegisterLink()">
+                    {{ 'web1232.closing.copyRegisterLink' | translate }}
+                  </button>
+                </div>
               }
               <button
                 mat-raised-button

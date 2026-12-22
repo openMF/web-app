@@ -376,6 +376,7 @@
       "confirmPost": "Potvrdit a zaúčtovat",
       "newOperation": "Nová operace",
       "preview": "Náhled transakce",
+      "resolvePreviousClosing": "Vyřešit předchozí uzávěrku",
       "printReceipt": "Vytisknout stvrzenku",
       "reprintReceipt": "Znovu vytisknout stvrzenku",
       "retrySameTransaction": "Opakovat stejnou transakci",
@@ -408,6 +409,7 @@
       "configuration": "Nastavení měny nebo nominálních hodnot je neplatné. Požádejte oprávněného správce o kontrolu katalogu a přesnosti měny.",
       "alreadyOpened": "Otevření pro tento cíl, obchodní den a měnu již proběhlo. Pro doplnění prostředků použijte povolený převod hotovosti.",
       "drawerClosed": "Tato pokladna již byla odsouhlasena. Přidělení hotovosti není dostupné.",
+      "previousClosingRequired": "Před dalším otevřením uzavřete pokladnu za provozní den {{date}}.",
       "insufficientSource": "Přidělení překračuje dostupný zůstatek zdroje. Náhled není dostupný; zkontrolujte oficiální zůstatek a částku.",
       "sourceCashier": "Vyberte jako zdroj způsobilého hlavního pokladníka s prostředky.",
       "cashier": "Pro tuto pobočku a obchodní den není dostupné způsobilé přiřazení pokladníka.",
@@ -8925,7 +8927,13 @@
       "unresolved": "Výsledek uzavření není potvrzen. Tento požadavek neměňte a před dalším uzavřením ověřte jeho stav.",
       "statusUnavailable": "Stav pokladny nelze ověřit. Načtěte údaje znovu.",
       "refreshFailed": "Potvrzený doklad je zachován, ale aktualizace stavu selhala. Znovu ověřte stav.",
-      "checkStatus": "Ověřit stav uzavření"
+      "checkStatus": "Ověřit stav uzavření",
+      "selfAuthorizationRejected": "Uzávěrku pokladny musí schválit jiný uživatel.",
+      "supervisorHandoff": "Požádejte oprávněného vedoucího, aby tuto pokladnu otevřel ve své relaci a potvrdil výsledek sčítání.",
+      "copyRegisterLink": "Zkopírovat odkaz na pokladnu",
+      "validationFailed": "Uzávěrka byla zamítnuta. Před dalším pokusem zkontrolujte pokladnu a vykázanou hotovost.",
+      "retrySameRequest": "Opakovat stejný požadavek",
+      "recoveryUnavailable": "Úložiště pro obnovení uzávěrky není dostupné. Před odesláním načtěte stránku znovu."
     },
     "operation": {
       "confirmText": "Odeslat tento konečný vklad pro {{cashier}} dne {{date}} v {{currency}}? Hotovost: {{cash}}; šeky: {{checks}}."

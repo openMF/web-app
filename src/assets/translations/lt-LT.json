@@ -376,6 +376,7 @@
       "confirmPost": "Patvirtinti ir užregistruoti",
       "newOperation": "Nauja operacija",
       "preview": "Operacijos peržiūra",
+      "resolvePreviousClosing": "Išspręsti ankstesnį uždarymą",
       "printReceipt": "Spausdinti kvitą",
       "reprintReceipt": "Perspausdinti kvitą",
       "retrySameTransaction": "Pakartoti tą pačią operaciją",
@@ -408,6 +409,7 @@
       "configuration": "Valiutos arba nominalų konfigūracija netinkama. Paprašykite įgalioto administratoriaus patikrinti katalogą ir valiutos tikslumą.",
       "alreadyOpened": "Šios paskirties, darbo dienos ir valiutos atidarymas jau baigtas. Papildomoms lėšoms naudokite leidžiamą grynųjų pervedimą.",
       "drawerClosed": "Ši kasa jau suderinta. Grynųjų skyrimas neprieinamas.",
+      "previousClosingRequired": "Prieš vėl atidarydami kasą užbaikite {{date}} darbo dienos kasos uždarymą.",
       "insufficientSource": "Skiriama suma viršija turimą šaltinio grynųjų likutį. Peržiūra neprieinama; patikrinkite oficialų likutį ir sumą.",
       "sourceCashier": "Pasirinkite tinkamą lėšų turintį vyriausiąjį kasininką kaip šaltinį.",
       "cashier": "Šiam padaliniui ir darbo dienai nėra tinkamo kasininko paskyrimo.",
@@ -8923,7 +8925,13 @@
       "unresolved": "Uždarymo rezultatas nepatvirtintas. Nekeiskite šios užklausos ir prieš kitą uždarymą patikrinkite jos būseną.",
       "statusUnavailable": "Kasos būsenos patikrinti nepavyko. Įkelkite duomenis iš naujo.",
       "refreshFailed": "Patvirtintas kvitas išsaugotas, bet būsenos atnaujinti nepavyko. Patikrinkite būseną dar kartą.",
-      "checkStatus": "Tikrinti uždarymo būseną"
+      "checkStatus": "Tikrinti uždarymo būseną",
+      "selfAuthorizationRejected": "Kasos uždarymą turi patvirtinti kitas naudotojas.",
+      "supervisorHandoff": "Paprašykite įgalioto vadovo atverti šią kasą savo seanse ir patvirtinti skaičiavimo rezultatą.",
+      "copyRegisterLink": "Kopijuoti kasos nuorodą",
+      "validationFailed": "Uždarymas atmestas. Prieš bandydami dar kartą patikrinkite kasą ir deklaruotus grynuosius pinigus.",
+      "retrySameRequest": "Kartoti tą pačią užklausą",
+      "recoveryUnavailable": "Uždarymo atkūrimo saugykla nepasiekiama. Prieš pateikdami įkelkite puslapį iš naujo."
     },
     "operation": {
       "confirmText": "Paskelbti šį paskutinį indėlį už {{cashier}} {{date}} {{currency}}? Grynieji pinigai: {{cash}}; čekiai: {{checks}}."

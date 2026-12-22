@@ -376,6 +376,7 @@
       "confirmPost": "Confirmar e contabilizar",
       "newOperation": "Nova operação",
       "preview": "Pré-visualizar transação",
+      "resolvePreviousClosing": "Resolver o fecho anterior",
       "printReceipt": "Imprimir recibo",
       "reprintReceipt": "Reimprimir recibo",
       "retrySameTransaction": "Repetir a mesma transação",
@@ -408,6 +409,7 @@
       "configuration": "A configuração da moeda ou das denominações é inválida. Peça a um administrador autorizado que reveja o catálogo e a precisão da moeda.",
       "alreadyOpened": "A abertura já foi concluída para este destino, data operacional e moeda. Use uma transferência permitida para adicionar fundos.",
       "drawerClosed": "Esta caixa já foi reconciliada. A atribuição de numerário está indisponível.",
+      "previousClosingRequired": "Feche a caixa da data de operação {{date}} antes de a voltar a abrir.",
       "insufficientSource": "A atribuição excede o saldo de numerário disponível na origem. A pré-visualização está indisponível; reveja o saldo oficial e o montante.",
       "sourceCashier": "Selecione um caixa principal elegível com fundos como origem.",
       "cashier": "Não existe uma atribuição de caixa elegível para esta agência e data operacional.",
@@ -8923,7 +8925,13 @@
       "unresolved": "O resultado do fecho é incerto. Mantenha este pedido inalterado e verifique o estado antes de tentar outro fecho.",
       "statusUnavailable": "Não foi possível verificar o estado da caixa. Carregue o contexto novamente.",
       "refreshFailed": "O recibo confirmado foi preservado, mas a atualização do estado falhou. Verifique o estado novamente.",
-      "checkStatus": "Verificar estado do fecho"
+      "checkStatus": "Verificar estado do fecho",
+      "selfAuthorizationRejected": "O fecho de caixa tem de ser autorizado por outro utilizador.",
+      "supervisorHandoff": "Peça a um supervisor autorizado para abrir esta caixa na sua própria sessão e confirmar a contagem.",
+      "copyRegisterLink": "Copiar ligação da caixa",
+      "validationFailed": "O fecho foi rejeitado. Reveja a caixa e o numerário declarado antes de tentar novamente.",
+      "retrySameRequest": "Repetir o mesmo pedido",
+      "recoveryUnavailable": "O armazenamento de recuperação do fecho está indisponível. Recarregue a página antes de enviar."
     },
     "operation": {
       "confirmText": "Fazer este depósito final para {{cashier}} em {{date}} em {{currency}}? Dinheiro: {{cash}}; cheques: {{checks}}."

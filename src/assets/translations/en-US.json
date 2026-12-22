@@ -376,6 +376,7 @@
       "confirmPost": "Confirm and Post",
       "newOperation": "New Operation",
       "preview": "Preview Transaction",
+      "resolvePreviousClosing": "Resolve Previous Closing",
       "printReceipt": "Print Receipt",
       "reprintReceipt": "Reprint Receipt",
       "retrySameTransaction": "Retry Same Transaction",
@@ -408,6 +409,7 @@
       "configuration": "The currency or denomination configuration is invalid. Ask an authorized administrator to review the catalog and currency precision.",
       "alreadyOpened": "Opening is already completed for this destination, business date and currency. Use an eligible cash transfer for additional funding.",
       "drawerClosed": "This drawer has been reconciled. Cash allocation is unavailable.",
+      "previousClosingRequired": "Close the drawer for business date {{date}} before opening it again.",
       "insufficientSource": "The allocation exceeds the available source cash balance. Preview is unavailable; review the authoritative balance and amount.",
       "sourceCashier": "Select an eligible funded head cashier as the source.",
       "cashier": "No eligible cashier assignment is available for this office and business date.",
@@ -8916,7 +8918,13 @@
       "unresolved": "The closing outcome is unresolved. Keep this request unchanged and check its status before attempting another closing.",
       "statusUnavailable": "The register status could not be verified. Load the context again.",
       "refreshFailed": "The completed receipt is preserved, but the status refresh failed. Check the status again.",
-      "checkStatus": "Check Closing Status"
+      "checkStatus": "Check Closing Status",
+      "selfAuthorizationRejected": "A cashier closing must be authorized by a different user.",
+      "supervisorHandoff": "Ask an authorized supervisor to open this register in their own session and confirm the count.",
+      "copyRegisterLink": "Copy Register Link",
+      "validationFailed": "The closing was rejected. Review the register and the declared cash before trying again.",
+      "retrySameRequest": "Retry Same Request",
+      "recoveryUnavailable": "Closing recovery storage is unavailable. Reload the page before submitting."
     },
     "operation": {
       "confirmText": "Post this final deposit for {{cashier}} on {{date}} in {{currency}}? Cash: {{cash}}; checks: {{checks}}."

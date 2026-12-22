@@ -376,6 +376,7 @@
       "confirmPost": "Bestätigen und buchen",
       "newOperation": "Neuer Vorgang",
       "preview": "Transaktion in der Vorschau anzeigen",
+      "resolvePreviousClosing": "Vorherigen Abschluss bearbeiten",
       "printReceipt": "Beleg drucken",
       "reprintReceipt": "Beleg erneut drucken",
       "retrySameTransaction": "Dieselbe Transaktion erneut versuchen",
@@ -408,6 +409,7 @@
       "configuration": "Die Währungs- oder Stückelungskonfiguration ist ungültig. Lassen Sie Katalog und Währungsgenauigkeit von einem berechtigten Administrator prüfen.",
       "alreadyOpened": "Die Eröffnung für dieses Ziel, diesen Geschäftstag und diese Währung ist abgeschlossen. Nutzen Sie einen zulässigen Bargeldtransfer für weitere Mittel.",
       "drawerClosed": "Diese Kasse wurde abgestimmt. Eine Bargeldzuweisung ist nicht verfügbar.",
+      "previousClosingRequired": "Schließen Sie die Kasse für den Geschäftstag {{date}} ab, bevor Sie sie erneut öffnen.",
       "insufficientSource": "Die Zuweisung überschreitet den verfügbaren Bargeldbestand der Quelle. Die Vorschau ist gesperrt; prüfen Sie den verbindlichen Bestand und den Betrag.",
       "sourceCashier": "Wählen Sie einen berechtigten Hauptkassierer mit ausreichendem Bestand als Quelle.",
       "cashier": "Für diese Geschäftsstelle und diesen Geschäftstag ist keine zulässige Kassiererzuweisung verfügbar.",
@@ -8925,7 +8927,13 @@
       "unresolved": "Das Abschlussergebnis ist ungeklärt. Lassen Sie diese Anfrage unverändert und prüfen Sie ihren Status vor einem weiteren Abschluss.",
       "statusUnavailable": "Der Kassenstatus konnte nicht geprüft werden. Laden Sie den Kontext erneut.",
       "refreshFailed": "Der bestätigte Beleg bleibt erhalten, aber die Statusaktualisierung ist fehlgeschlagen. Prüfen Sie den Status erneut.",
-      "checkStatus": "Abschlussstatus prüfen"
+      "checkStatus": "Abschlussstatus prüfen",
+      "selfAuthorizationRejected": "Der Kassenabschluss muss von einer anderen Person autorisiert werden.",
+      "supervisorHandoff": "Bitten Sie eine berechtigte Aufsichtsperson, diese Kasse in ihrer eigenen Sitzung aufzurufen und den Zählbestand zu bestätigen.",
+      "copyRegisterLink": "Kassenlink kopieren",
+      "validationFailed": "Der Abschluss wurde abgelehnt. Prüfen Sie die Kasse und das erfasste Bargeld, bevor Sie es erneut versuchen.",
+      "retrySameRequest": "Dieselbe Anfrage erneut senden",
+      "recoveryUnavailable": "Der Speicher für die Wiederherstellung des Abschlusses ist nicht verfügbar. Laden Sie die Seite vor dem Absenden neu."
     },
     "operation": {
       "confirmText": "Diese letzte Einzahlung für {{cashier}} am {{date}} in {{currency}} buchen? Bargeld: {{cash}}; Schecks: {{checks}}."

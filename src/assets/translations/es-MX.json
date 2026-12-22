@@ -376,6 +376,7 @@
       "confirmPost": "Confirmar y contabilizar",
       "newOperation": "Nueva operación",
       "preview": "Vista previa de la transacción",
+      "resolvePreviousClosing": "Resolver el cierre anterior",
       "printReceipt": "Imprimir recibo",
       "reprintReceipt": "Reimprimir recibo",
       "retrySameTransaction": "Reintentar la misma transacción",
@@ -408,6 +409,7 @@
       "configuration": "La configuración de moneda o denominaciones no es válida. Solicite a un administrador autorizado que revise el catálogo y la precisión de la moneda.",
       "alreadyOpened": "La apertura ya se completó para este destino, fecha operativa y moneda. Use una transferencia de efectivo válida para agregar fondos.",
       "drawerClosed": "Esta caja ya se ha conciliado. La asignación de efectivo no está disponible.",
+      "previousClosingRequired": "Cierra la caja de la fecha de operación {{date}} antes de volver a abrirla.",
       "insufficientSource": "La asignación supera el saldo de efectivo disponible en el origen. La vista previa no está disponible; revise el saldo oficial y el importe.",
       "sourceCashier": "Seleccione un cajero principal con fondos y elegible como origen.",
       "cashier": "No hay una asignación de cajero elegible para esta oficina y fecha operativa.",
@@ -8918,7 +8920,13 @@
       "unresolved": "El resultado del cierre está pendiente de confirmar. Conserve esta solicitud sin cambios y consulte su estado antes de intentar otro cierre.",
       "statusUnavailable": "No se pudo verificar el estado de la caja. Cargue el contexto nuevamente.",
       "refreshFailed": "Se conserva el comprobante completado, pero falló la actualización del estado. Consulte el estado nuevamente.",
-      "checkStatus": "Consultar estado del cierre"
+      "checkStatus": "Consultar estado del cierre",
+      "selfAuthorizationRejected": "Un usuario distinto debe autorizar el cierre de caja.",
+      "supervisorHandoff": "Pide a un supervisor autorizado que abra esta caja en su propia sesión y confirme el conteo.",
+      "copyRegisterLink": "Copiar enlace de la caja",
+      "validationFailed": "Se rechazó el cierre. Revisa la caja y el efectivo declarado antes de volver a intentarlo.",
+      "retrySameRequest": "Reintentar la misma solicitud",
+      "recoveryUnavailable": "No está disponible el almacenamiento para recuperar el cierre. Recarga la página antes de enviarlo."
     },
     "operation": {
       "confirmText": "¿Publicar este depósito final para {{cashier}} el {{date}} en {{currency}}? Efectivo: {{cash}}; cheques: {{checks}}."

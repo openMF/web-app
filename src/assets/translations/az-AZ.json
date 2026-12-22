@@ -376,6 +376,7 @@
       "confirmPost": "Təsdiqlə və qeydə al",
       "newOperation": "Yeni əməliyyat",
       "preview": "Əməliyyata önbaxış",
+      "resolvePreviousClosing": "Əvvəlki bağlanışı tamamla",
       "printReceipt": "Qəbzi çap et",
       "reprintReceipt": "Qəbzi yenidən çap et",
       "retrySameTransaction": "Eyni əməliyyatı yenidən sına",
@@ -408,6 +409,7 @@
       "configuration": "Valyuta və ya nominal konfiqurasiyası etibarsızdır. Səlahiyyətli administratordan kataloqu və valyuta dəqiqliyini yoxlamasını istəyin.",
       "alreadyOpened": "Bu təyinat, iş günü və valyuta üçün açılış artıq tamamlanıb. Əlavə vəsait üçün uyğun nağd köçürmədən istifadə edin.",
       "drawerClosed": "Bu kassa artıq uzlaşdırılıb. Nağd vəsait ayırmaq mümkün deyil.",
+      "previousClosingRequired": "Kassanı yenidən açmazdan əvvəl {{date}} iş tarixi üzrə bağlayın.",
       "insufficientSource": "Ayrılan məbləğ mənbədəki mövcud nağd qalığı aşır. Önizləmə əlçatan deyil; rəsmi qalığı və məbləği yoxlayın.",
       "sourceCashier": "Mənbə kimi vəsaiti olan uyğun baş kassiri seçin.",
       "cashier": "Bu filial və iş günü üçün uyğun kassir təyinatı yoxdur.",
@@ -8589,7 +8591,13 @@
       "unresolved": "Bağlanmanın nəticəsi məlum deyil. Bu sorğunu dəyişməyin və başqa bağlanmadan əvvəl statusunu yoxlayın.",
       "statusUnavailable": "Kassanın statusu yoxlanıla bilmədi. Məlumatları yenidən yükləyin.",
       "refreshFailed": "Təsdiqlənmiş qəbz saxlanılıb, lakin status yenilənmədi. Statusu yenidən yoxlayın.",
-      "checkStatus": "Bağlanma statusunu yoxla"
+      "checkStatus": "Bağlanma statusunu yoxla",
+      "selfAuthorizationRejected": "Kassanın bağlanmasını başqa istifadəçi təsdiqləməlidir.",
+      "supervisorHandoff": "Səlahiyyətli nəzarətçidən kassanı öz sessiyasında açmasını və sayımı təsdiqləməsini istəyin.",
+      "copyRegisterLink": "Kassa keçidini kopyala",
+      "validationFailed": "Bağlanış rədd edildi. Yenidən cəhd etməzdən əvvəl kassanı və bəyan edilmiş nağd pulu yoxlayın.",
+      "retrySameRequest": "Eyni sorğunu yenidən göndər",
+      "recoveryUnavailable": "Bağlanışı bərpa etmək üçün yaddaş əlçatan deyil. Göndərməzdən əvvəl səhifəni yeniləyin."
     },
     "operation": {
       "confirmText": "{{cashier}} kassiri üçün {{date}} tarixində {{currency}} valyutası üzrə bu yekun depozit yerləşdirilsin? Nağd pul: {{cash}}; çeklər: {{checks}}."
