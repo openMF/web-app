@@ -9,6 +9,7 @@
 /** Angular Imports */
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   OnInit,
   TemplateRef,
@@ -24,7 +25,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { FormBuilder, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
-import { take } from 'rxjs';
+import { finalize, take } from 'rxjs';
 import { TranslateService } from '@ngx-translate/core';
 
 /** Custom Dialogs */
@@ -35,6 +36,7 @@ import { AlertService } from 'app/core/alert/alert.service';
 import { OrganizationService } from '../../organization.service';
 import { PopoverService } from '../../../configuration-wizard/popover/popover.service';
 import { ConfigurationWizardService } from '../../../configuration-wizard/configuration-wizard.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** Custom Dialog Component */
 import { ContinueSetupDialogComponent } from '../../../configuration-wizard/continue-setup-dialog/continue-setup-dialog.component';
@@ -73,6 +75,8 @@ export class ManageCurrenciesComponent implements OnInit, AfterViewInit, OnChang
   private translateService = inject(TranslateService);
   private configurationWizardService = inject(ConfigurationWizardService);
   private popoverService = inject(PopoverService);
+  private pendingApproval = inject(PendingApprovalService);
+  private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
 
   //** Defining PlaceHolders for the search bar */
@@ -84,6 +88,8 @@ export class ManageCurrenciesComponent implements OnInit, AfterViewInit, OnChang
   currencyList: Currency[] = [];
   /** Currency form */
   currencyForm: any;
+  /** Whether an update request is currently in flight. */
+  isSubmitting = false;
 
   /** Currency form reference */
   @ViewChild('formRef', { static: true }) formRef: any;
@@ -158,6 +164,9 @@ export class ManageCurrenciesComponent implements OnInit, AfterViewInit, OnChang
    */
   addCurrency() {
     const newCurrency = this.currencyForm.value.currency;
+    if (!newCurrency || this.isSubmitting) {
+      return;
+    }
     const selectedCurrencyCodes: any[] = this.selectedCurrencies.map((currency) => currency.code);
     if (selectedCurrencyCodes.includes(newCurrency.code)) {
       this.alertService.alert({
@@ -168,10 +177,21 @@ export class ManageCurrenciesComponent implements OnInit, AfterViewInit, OnChang
       return;
     }
     selectedCurrencyCodes.push(newCurrency.code);
+    this.isSubmitting = true;
     this.organizationservice
       .updateCurrencies(selectedCurrencyCodes)
-      .pipe(take(1))
+      .pipe(
+        take(1),
+        finalize(() => {
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        })
+      )
       .subscribe((response: any) => {
+        if (this.pendingApproval.handle(response)) {
+          this.formRef.resetForm();
+          return;
+        }
         this.selectedCurrencies.push(newCurrency);
         this.formRef.resetForm();
         if (this.configurationWizardService.showCurrencyForm) {
@@ -186,22 +206,40 @@ export class ManageCurrenciesComponent implements OnInit, AfterViewInit, OnChang
    * @param {string} currencyCode Currency Code
    * @param {number} index Index
    */
-  deleteCurrency(currencyCode: string, index: number) {
-    const selectedCurrencyCodes: any[] = this.selectedCurrencies.map((currency) => currency.code);
-    selectedCurrencyCodes.splice(index, 1);
+  deleteCurrency(currencyCode: string, _index: number) {
+    if (this.isSubmitting) {
+      return;
+    }
     const deleteCurrencyDialogRef = this.dialog.open(DeleteDialogComponent, {
       data: { deleteContext: `currency: ${currencyCode}` }
     });
     deleteCurrencyDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
-        this.organizationservice
-          .updateCurrencies(selectedCurrencyCodes)
-          .pipe(take(1))
-          .subscribe(() => {
-            this.selectedCurrencies.splice(index, 1);
-            this.formRef.resetForm();
-          });
+      if (!response?.delete || this.isSubmitting) {
+        return;
       }
+      const selectedCurrencyCodes = this.selectedCurrencies
+        .filter((currency) => currency.code !== currencyCode)
+        .map((currency) => currency.code);
+      this.isSubmitting = true;
+      this.organizationservice
+        .updateCurrencies(selectedCurrencyCodes)
+        .pipe(
+          take(1),
+          finalize(() => {
+            this.isSubmitting = false;
+            this.cdr.markForCheck();
+          })
+        )
+        .subscribe((apiResponse: any) => {
+          if (this.pendingApproval.handle(apiResponse)) {
+            return;
+          }
+          const currentIndex = this.selectedCurrencies.findIndex((currency) => currency.code === currencyCode);
+          if (currentIndex !== -1) {
+            this.selectedCurrencies.splice(currentIndex, 1);
+          }
+          this.formRef.resetForm();
+        });
     });
   }
 
@@ -240,7 +278,10 @@ export class ManageCurrenciesComponent implements OnInit, AfterViewInit, OnChang
         stepName: 'currency'
       }
     });
-    continueSetupDialogRef.afterClosed().subscribe((response: { step: number }) => {
+    continueSetupDialogRef.afterClosed().subscribe((response?: { step?: number }) => {
+      if (!response) {
+        return;
+      }
       if (response.step === 1) {
         this.configurationWizardService.showCurrencyForm = false;
         this.router.navigate(['../'], { relativeTo: this.route });

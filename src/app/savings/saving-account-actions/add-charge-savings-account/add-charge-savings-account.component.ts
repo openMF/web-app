@@ -23,6 +23,7 @@ import { Dates } from 'app/core/utils/dates';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { PositiveNumberDirective } from 'app/directives/positive-number.directive';
 import { greaterThanZeroValidator } from 'app/shared/validators/working-capital-pricing.validator';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Add Savings Charge component.
@@ -46,6 +47,7 @@ export class AddChargeSavingsAccountComponent implements OnInit {
   private settingsService = inject(SettingsService);
   private destroyRef = inject(DestroyRef);
   private changeDetectorRef = inject(ChangeDetectorRef);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Minimum Due Date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -177,8 +179,11 @@ export class AddChargeSavingsAccountComponent implements OnInit {
         }
       }
     }
-    this.savingsService.createSavingsCharge(this.savingAccountId, 'charges', savingsCharge).subscribe(() => {
-      this.router.navigate(['../../transactions'], { relativeTo: this.route });
-    });
+    this.savingsService
+      .createSavingsCharge(this.savingAccountId, 'charges', savingsCharge)
+      .subscribe((response: any) => {
+        this.pendingApproval.handle(response);
+        this.router.navigate(['../../transactions'], { relativeTo: this.route });
+      });
   }
 }

@@ -37,6 +37,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { StatusLookupPipe } from '../../../pipes/status-lookup.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Approve shares component.
@@ -72,6 +73,7 @@ export class ApproveSharesComponent implements OnInit {
   private route = inject(ActivatedRoute);
   dialog = inject(MatDialog);
   private settingsService = inject(SettingsService);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Shares account data. */
   sharesAccountData: any;
@@ -149,7 +151,11 @@ export class ApproveSharesComponent implements OnInit {
         };
         this.sharesService
           .executeSharesAccountCommand(this.accountId, 'approveadditionalshares', data)
-          .subscribe(() => {
+          .subscribe((response: any) => {
+            // A request held for a checker is still pending, so it stays in the list.
+            if (this.pendingApproval.handle(response)) {
+              return;
+            }
             const share = this.sharesData.find((element) => element.id === id);
             const index = this.sharesData.indexOf(share);
             this.sharesData.splice(index, 1);

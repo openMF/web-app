@@ -674,6 +674,7 @@ export interface CashAllocationCashier {
   cashierName: string;
   headCashierSource: boolean;
   currentBalance: CashAllocationAmount;
+  previousUnclosedBusinessDate?: string | null;
   dayStatus?: CashAllocationDayStatus | null;
   suppliedAmount?: CashAllocationAmount | null;
   /** Null when the composition is unknown; it never means zero. */
@@ -958,16 +959,20 @@ export class BaseTellerService {
     }
     return this.http.get<CashierClosingContext>(`${this.cashierClosingsPath}/context`, {
       params,
-      ...this.readContext(options)
+      context: (this.readContext(options).context ?? new HttpContext()).set(BYPASS_HTTP_CACHE, true)
     });
   }
 
   closeCashier(payload: CashierClosingRequest): Observable<CashierClosingReceipt> {
-    return this.http.post<CashierClosingReceipt>(this.cashierClosingsPath, payload);
+    return this.http.post<CashierClosingReceipt>(this.cashierClosingsPath, payload, {
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+    });
   }
 
   getCashierClosing(id: FineractId, options?: BaseTellerReadOptions): Observable<CashierClosingReceipt> {
-    return this.http.get<CashierClosingReceipt>(`${this.cashierClosingsPath}/${id}`, this.readContext(options));
+    return this.http.get<CashierClosingReceipt>(`${this.cashierClosingsPath}/${id}`, {
+      context: (this.readContext(options).context ?? new HttpContext()).set(BYPASS_HTTP_CACHE, true)
+    });
   }
 
   getGlobalCashCount(businessDate?: string, currencyCode?: string): Observable<GlobalCashCount> {

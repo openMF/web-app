@@ -25,6 +25,7 @@ import { SharesService } from 'app/shares/shares.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Apply Shares Component
@@ -47,6 +48,7 @@ export class ApplySharesComponent implements OnInit {
   private settingsService = inject(SettingsService);
   private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Shares account data. */
   sharesAccountData: any;
@@ -133,7 +135,8 @@ export class ApplySharesComponent implements OnInit {
       .executeSharesAccountCommand(this.accountId, 'applyadditionalshares', data)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: () => {
+        next: (response: any) => {
+          this.pendingApproval.handle(response);
           this.router.navigate(['../../'], { relativeTo: this.route });
         },
         error: () => {

@@ -42,6 +42,7 @@ import { WorkingCapitalDiscountFeeAdjustmentTemplateResolver } from './common-re
 import { ViewRecieptComponent } from './loans-view/transactions/view-reciept/view-reciept.component';
 import { ExportTransactionsComponent } from './loans-view/transactions/export-transactions/export-transactions.component';
 import { GlimAccountComponent } from './glim-account/glim-account.component';
+import { stayWhileSubmittingGuard } from './glim-account/stay-while-submitting.guard';
 import { CreateGlimAccountComponent } from './glim-account/create-glim-account/create-glim-account.component';
 import { LoanBuyDownFeesTabComponent } from './loans-view/loan-buy-down-fees-tab/loan-buy-down-fees-tab.component';
 import { LoanAccountDashboardComponent } from './loans-view/loan-account-dashboard/loan-account-dashboard.component';
@@ -65,7 +66,6 @@ import { LoansAccountTransactionResolver } from './common-resolvers/loans-accoun
 import { LoansTransactionRecieptResolver } from './common-resolvers/loans-transaction-reciept.resolver';
 import { LoansAccountTransactionTemplateResolver } from './common-resolvers/loans-account-transaction-template.resolver';
 import { SavingsAccountViewResolver } from 'app/savings/common-resolvers/savings-account-view.resolver';
-import { GroupAccountsResolver } from 'app/groups/common-resolvers/group-account.resolver';
 import { GLIMViewResolver } from './glim-account/glim-account-view.resolver';
 import { GSIMAccountsResolver } from 'app/groups/common-resolvers/gsim-account-resolver';
 import { GLIMLoanTemplateResolver } from './common-resolvers/glim-loan-template.resolver';
@@ -554,11 +554,11 @@ const routes: Routes = [
       },
       {
         path: ':glimId',
-        data: { title: 'GSIM Account View', routeParamBreadcrumb: 'savingAccountId' },
+        data: { title: 'GLIM Account View', breadcrumb: 'GLIM Account View', routeParamBreadcrumb: false },
         component: GlimAccountComponent,
+        canDeactivate: [stayWhileSubmittingGuard],
         resolve: {
-          glimData: GLIMViewResolver,
-          groupsData: GroupAccountsResolver
+          glimData: GLIMViewResolver
         }
       }
     ]
@@ -583,7 +583,6 @@ const routes: Routes = [
     LoansAccountTransactionTemplateResolver,
     LoansTransactionRecieptResolver,
     SavingsAccountViewResolver,
-    GroupAccountsResolver,
     GLIMViewResolver,
     GSIMAccountsResolver,
     GLIMLoanTemplateResolver,

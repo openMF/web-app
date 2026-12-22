@@ -30,6 +30,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTooltip } from '@angular/material/tooltip';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { TranslateService } from '@ngx-translate/core';
 
 /**
  * Tellers component.
@@ -57,11 +58,14 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatPaginator,
     DateFormatPipe
   ],
+  providers: [DateFormatPipe],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TellersComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private destroyRef = inject(DestroyRef);
+  private dateFormatPipe = inject(DateFormatPipe);
+  private translateService = inject(TranslateService);
 
   /** Tellers data. */
   tellersData: any;
@@ -104,14 +108,72 @@ export class TellersComponent implements OnInit {
    */
   ngOnInit() {
     this.setTellers();
+    this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      if (this.dataSource && (this.dataSource.filter || this.sort?.active === 'status')) {
+        queueMicrotask(() => {
+          this.dataSource.filter = this.dataSource.filter;
+        });
+      }
+    });
   }
 
   /**
    * Initializes the data source, paginator and sorter for tellers table.
    */
   setTellers() {
-    this.dataSource = new MatTableDataSource(this.tellersData);
+    this.dataSource = new MatTableDataSource(this.tellersData ?? []);
+    this.dataSource.sortingDataAccessor = (teller: any, property: string) => {
+      switch (property) {
+        case 'officeName':
+          return (teller.officeName ?? '').toLowerCase();
+        case 'name':
+          return (teller.name ?? '').toLowerCase();
+        case 'status':
+          return this.getStatusLabel(teller.status).toLowerCase();
+        case 'startDate':
+          return this.getDateTimestamp(teller.startDate);
+        default:
+          return teller[property];
+      }
+    };
+    this.dataSource.filterPredicate = (teller: any, filter: string) => {
+      const normalized = filter.trim().toLowerCase();
+      if (!normalized) {
+        return true;
+      }
+      const officeName = (teller.officeName ?? '').toLowerCase();
+      const name = (teller.name ?? '').toLowerCase();
+      const status = this.getStatusLabel(teller.status).toLowerCase();
+      const startDate = String(this.dateFormatPipe.transform(teller.startDate) ?? '').toLowerCase();
+      return (
+        officeName.includes(normalized) ||
+        name.includes(normalized) ||
+        status.includes(normalized) ||
+        startDate.includes(normalized)
+      );
+    };
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
+  }
+
+  private getDateTimestamp(dateValue: any): number {
+    if (!dateValue) {
+      return 0;
+    }
+    if (Array.isArray(dateValue)) {
+      const [
+        year,
+        month,
+        day
+      ] = dateValue;
+      return new Date(year, month - 1, day).getTime();
+    }
+    const timestamp = new Date(dateValue).getTime();
+    return Number.isNaN(timestamp) ? 0 : timestamp;
+  }
+
+  private getStatusLabel(status: string): string {
+    const key = status === 'ACTIVE' ? 'labels.inputs.Active' : 'labels.catalogs.Inactive';
+    return String(this.translateService.instant(key) ?? '');
   }
 }

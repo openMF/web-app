@@ -237,7 +237,7 @@ const routes: Routes = [
         },
         {
           path: 'closing-entries',
-          data: { title: 'Accounting Closures', breadcrumb: 'Closing Entries' },
+          data: { title: 'Accounting Closures', breadcrumb: 'labels.heading.Closing Entries' },
           children: [
             {
               path: '',
@@ -325,7 +325,7 @@ const routes: Routes = [
         {
           path: 'periodic-accruals',
           component: PeriodicAccrualsComponent,
-          data: { title: 'Periodic Accrual Accounting', breadcrumb: 'Execute Periodic Accrual Accounting' }
+          data: { title: 'Periodic Accrual Accounting', breadcrumb: 'Periodic Accrual Accounting' }
         },
         {
           path: 'provisioning-entries',

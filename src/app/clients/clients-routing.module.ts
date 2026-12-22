@@ -249,22 +249,38 @@ const routes: Routes = [
             {
               path: 'bureau-readiness',
               component: BureauReadinessComponent,
-              data: { title: 'Bureau Readiness', breadcrumb: 'Bureau Readiness', routeParamBreadcrumb: false }
+              data: {
+                title: 'labels.inputs.Bureau Readiness',
+                breadcrumb: 'labels.inputs.Bureau Readiness',
+                routeParamBreadcrumb: false
+              }
             },
             {
               path: 'credit-profile',
               component: CreditProfileComponent,
-              data: { title: 'Credit Profile', breadcrumb: 'Credit Profile', routeParamBreadcrumb: false }
+              data: {
+                title: 'labels.inputs.Credit Profile',
+                breadcrumb: 'labels.inputs.Credit Profile',
+                routeParamBreadcrumb: false
+              }
             },
             {
               path: 'dispute-management',
               component: DisputeManagementComponent,
-              data: { title: 'Dispute Management', breadcrumb: 'Dispute Management', routeParamBreadcrumb: false }
+              data: {
+                title: 'labels.inputs.Dispute Management',
+                breadcrumb: 'labels.inputs.Dispute Management',
+                routeParamBreadcrumb: false
+              }
             },
             {
               path: 'audit-trail',
               component: AuditTrailComponent,
-              data: { title: 'Audit Trail', breadcrumb: 'Audit Trail', routeParamBreadcrumb: false }
+              data: {
+                title: 'labels.inputs.Audit Trail',
+                breadcrumb: 'labels.inputs.Audit Trail',
+                routeParamBreadcrumb: false
+              }
             },
             {
               path: 'datatables',
@@ -369,7 +385,7 @@ const routes: Routes = [
               children: [
                 {
                   path: 'overview',
-                  data: { title: 'Charges Overview', breadcrumb: 'Charges Overview' },
+                  data: { title: 'Charges Overview', breadcrumb: 'Charges Overview', routeParamBreadcrumb: false },
                   component: ChargesOverviewComponent,
                   resolve: {
                     clientChargesData: ClientChargeOverviewResolver
@@ -388,7 +404,7 @@ const routes: Routes = [
                     },
                     {
                       path: 'pay',
-                      data: { title: 'Pay Charge', routeParamBreadcrumb: false },
+                      data: { title: 'Pay Charge', breadcrumb: 'Pay Charge', routeParamBreadcrumb: false },
                       component: ClientPayChargesComponent,
                       resolve: {
                         transactionData: ClientTransactionPayResolver

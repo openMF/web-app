@@ -19,7 +19,7 @@ import {
   inject
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
+import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl, ValidatorFn } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { LoansAccountAddCollateralDialogComponent } from 'app/loans/custom-dialog/loans-account-add-collateral-dialog/loans-account-add-collateral-dialog.component';
@@ -88,6 +88,15 @@ import {
   semiMonthlyDueDateValidator
 } from 'app/shared/loan/semi-monthly/semi-monthly';
 import { SemiMonthlyDayPipe, SemiMonthlyDueDaysPipe } from 'app/shared/loan/semi-monthly/semi-monthly-due-days.pipe';
+import {
+  NumberRange,
+  numberRange,
+  outOfRangeMessageKey,
+  withinRangeValidator
+} from 'app/shared/validators/within-range.validator';
+
+/** Terms whose allowed range is set on the loan product. */
+type ProductLimitedTerm = 'principalAmount' | 'numberOfRepayments' | 'interestRatePerPeriod';
 
 interface DisbursementData {
   id?: number;
@@ -147,6 +156,15 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
   /** Loans Account Template */
   @Input() loansAccountTemplate: any;
   loansAccountTermsData: any;
+  /**
+   * Ranges the loan product allows for the principal, the number of repayments and the interest
+   * rate. Fineract rejects a value outside them, so they are checked before the user can go on.
+   */
+  productLimits: Record<ProductLimitedTerm, NumberRange> = {
+    principalAmount: {},
+    numberOfRepayments: {},
+    interestRatePerPeriod: {}
+  };
   /** Working Capital: pricing strategy inherited from the product; decides which pricing inputs render and travel. */
   paymentAmountCalculationStrategy: WorkingCapitalPaymentAmountCalculationStrategy =
     WC_PAYMENT_AMOUNT_CALCULATION_STRATEGY.TPV;
@@ -165,6 +183,26 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
    */
   get collateralAllowed(): boolean {
     return !(this.loansAccountTemplate?.clientId && this.loansAccountTemplate?.group?.id);
+  }
+
+  /**
+   * Whether the page can link the loan to the group's meeting. Off by default: the GLIM and edit pages
+   * share this step but build their own requests.
+   */
+  @Input() allowMeetingSync = false;
+
+  /**
+   * Offered for group and JLG loans whose group has a meeting. Fineract has no semi-monthly meetings
+   * and rejects the link for that frequency.
+   */
+  get canSyncRepaymentsWithMeeting(): boolean {
+    return (
+      this.allowMeetingSync &&
+      this.loanProductService.isLoanProduct &&
+      !!this.loansAccountTemplate?.group?.id &&
+      !!this.loansAccountProductTemplate?.calendarOptions?.length &&
+      !this.isSemiMonthly()
+    );
   }
   // @Input loanPrincipal: Loan Principle
   @Input() loanPrincipal: any;
@@ -412,6 +450,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
             new UntypedFormControl(this.loansAccountTermsData?.maxOutstandingLoanBalance ?? null, [Validators.min(0)])
           );
         }
+        this.applyProductLimits();
       }
     } else if (this.loanProductService.isWorkingCapital && this.loansAccountProductTemplate) {
       this.loansAccountTermsData = this.loansAccountProductTemplate;
@@ -893,6 +932,48 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
     });
   }
 
+  /**
+   * Validator that keeps a term within the range the loan product allows. It reads the current
+   * limits on every check, so picking another product only needs `applyProductLimits`.
+   * @param term Term the range belongs to
+   */
+  private productLimitValidator(term: ProductLimitedTerm): ValidatorFn {
+    return withinRangeValidator(() => this.productLimits[term]);
+  }
+
+  /** Translation key of the message shown when a term is outside the product range. */
+  outOfRangeMessageKey(range: NumberRange): string {
+    return outOfRangeMessageKey(range);
+  }
+
+  /**
+   * Takes the principal, number of repayments and interest rate ranges from the loan product and
+   * checks the entered values against them. A product that varies its ranges by borrower cycle
+   * gets them from the client's cycle on the server, so no range is applied for it here.
+   */
+  private applyProductLimits(): void {
+    const product = this.loansAccountProductTemplate?.product ?? this.loansAccountTermsData?.product;
+    const usesBorrowerCycle = !!product?.useBorrowerCycle;
+    this.productLimits = {
+      principalAmount: usesBorrowerCycle ? {} : numberRange(product?.minPrincipal, product?.maxPrincipal),
+      numberOfRepayments: usesBorrowerCycle
+        ? {}
+        : numberRange(product?.minNumberOfRepayments, product?.maxNumberOfRepayments),
+      interestRatePerPeriod: usesBorrowerCycle
+        ? {}
+        : numberRange(product?.minInterestRatePerPeriod, product?.maxInterestRatePerPeriod)
+    };
+    (Object.keys(this.productLimits) as ProductLimitedTerm[]).forEach((term) => {
+      const control = this.loansAccountTermsForm.get(term);
+      if (control) {
+        control.updateValueAndValidity({ emitEvent: false });
+        if (control.hasError('outOfRange')) {
+          control.markAsTouched();
+        }
+      }
+    });
+  }
+
   setAdvancedPaymentStrategyControls(): void {
     // Fixed Length validation
     if (this.loansAccountTermsData) {
@@ -916,7 +997,8 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           new UntypedFormControl(this.loansAccountTermsData.interestRatePerPeriod, [
             Validators.required,
             Validators.min(0),
-            Validators.pattern(/^\d+([.,]\d{1,6})?$/)
+            Validators.pattern(/^\d+([.,]\d{1,6})?$/),
+            this.productLimitValidator('interestRatePerPeriod')
           ])
         );
       }
@@ -940,7 +1022,10 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
       this.loansAccountTermsForm = this.formBuilder.group({
         principalAmount: [
           '',
-          Validators.required
+          [
+            Validators.required,
+            this.productLimitValidator('principalAmount')
+          ]
         ],
         loanTermFrequency: [
           { value: '', disabled: true },
@@ -957,7 +1042,8 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           '',
           [
             Validators.required,
-            Validators.min(0)
+            Validators.min(0),
+            this.productLimitValidator('numberOfRepayments')
           ]
         ],
         repaymentEvery: [
@@ -973,6 +1059,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
         ],
         repaymentFrequencyNthDayType: [''],
         repaymentFrequencyDayOfWeekType: [''],
+        syncRepaymentsWithMeeting: [false],
         // Only meaningful for the semi-monthly frequency; validators are managed by `applySemiMonthlyRules`.
         firstRepaymentDayOfMonth: [null],
         secondRepaymentDayOfMonth: [null],
@@ -985,7 +1072,8 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           '',
           [
             Validators.min(0),
-            Validators.pattern(/^\d+([.,]\d{1,6})?$/)
+            Validators.pattern(/^\d+([.,]\d{1,6})?$/),
+            this.productLimitValidator('interestRatePerPeriod')
           ]
         ],
         interestType: [''],
@@ -1325,6 +1413,9 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
       if (terms.breachId == null) {
         terms.nearBreachId = null;
       }
+    }
+    if (!this.canSyncRepaymentsWithMeeting) {
+      delete terms.syncRepaymentsWithMeeting;
     }
     // Both days or neither; an edited loan whose days did not change sends neither and keeps them.
     applyRepaymentDaysToPayload(terms, terms.repaymentFrequencyType, this.savedRepaymentDays);

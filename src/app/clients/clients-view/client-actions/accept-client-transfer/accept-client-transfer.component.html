@@ -15,6 +15,11 @@
           <input matInput [matDatepicker]="transferDatePicker" required formControlName="transferDate" />
           <mat-datepicker-toggle matSuffix [for]="transferDatePicker"></mat-datepicker-toggle>
           <mat-datepicker #transferDatePicker></mat-datepicker>
+          @if (acceptClientTransferForm.get('transferDate')?.hasError('required')) {
+            <mat-error>
+              {{ 'labels.inputs.Transfer Date' | translate }} {{ 'labels.commons.is required' | translate }}
+            </mat-error>
+          }
         </mat-form-field>
 
         <mat-form-field class="flex-fill">

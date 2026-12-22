@@ -274,6 +274,33 @@ describe('CashAllocationComponent', () => {
     expect(component.canPreview).toBe(true);
   });
 
+  it('blocks preview for the affected drawer and loads fresh eligibility after its previous closing', () => {
+    const original = component.context!;
+    component.context = {
+      ...original,
+      cashiers: [
+        original.cashiers[0],
+        { ...original.cashiers[1], previousUnclosedBusinessDate: '2026-09-25' }
+      ]
+    };
+    component.allocationForm.patchValue({ operationType: 'HEAD_CASHIER_ALLOCATION', destinationCashierId: 11 });
+    enterCash();
+    fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('cashAllocation.errors.previousClosingRequired');
+    expect(component.canPreview).toBe(false);
+    component.preview();
+    expect(service.previewCashAllocation).not.toHaveBeenCalled();
+
+    component.allocationForm.controls.destinationCashierId.setValue(10);
+    expect(component.canPreview).toBe(true);
+
+    component.retryContext();
+    component.allocationForm.controls.destinationCashierId.setValue(11);
+    enterCash();
+    expect(component.canPreview).toBe(true);
+  });
+
   it('reproduces the missing MXN catalog state and sends no financial request', () => {
     service.getCashAllocationContext.mockReturnValueOnce(
       of({

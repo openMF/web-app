@@ -263,13 +263,18 @@ function personType(page: Page, id: number) {
 async function alerts(page: Page): Promise<string[]> {
   return page.evaluate(() => (window as any).checkerAlerts);
 }
-/** Approve, Reject and Delete in the inbox toolbar are present and cannot be used. */
+/**
+ * Approve, Reject and Delete in the inbox toolbar are present and cannot be used. While a confirmation is open,
+ * the dialog marks the page aria-hidden once its focus trap settles, so the lookup includes hidden elements.
+ */
 async function expectDecisionsDisabled(page: Page) {
   for (const name of [
     'Approve',
     'Reject',
     'Delete'
-  ]) await expect(page.locator('.selection-toolbar').getByRole('button', { name, exact: true })).toBeDisabled();
+  ]) await expect(
+      page.locator('.selection-toolbar').getByRole('button', { name, exact: true, includeHidden: true })
+    ).toBeDisabled();
 }
 if (process.env.CHECKER_BASELINE) {
   test('before screenshot', async ({ page }) => {
@@ -762,6 +767,19 @@ if (!process.env.CHECKER_BASELINE) {
       await page.getByRole('button', { name: 'Confirm', exact: true }).click();
       await expect.poll(() => writes).toEqual([{ id: 2187, command: 'approve' }]);
       expect(await alerts(page)).toEqual([]);
+    });
+    test('gives the missing permission, not the own request, as the lock reason when same maker-checker is on', async ({
+      page
+    }) => {
+      await page.route('**/configurations/**', (route) =>
+        route.fulfill({ json: { name: 'enable-same-maker-checker', enabled: true, value: 0 } })
+      );
+      await open(page);
+      // 2183 is the reviewer's own loan request, and this checker has no loan checker permission.
+      await page.getByRole('button', { name: 'Review request 2183', exact: true }).click();
+      await expect(page.locator('.detail-panel .notice')).toHaveText(
+        'Maker identity or checker permission is unavailable. This request cannot be selected.'
+      );
     });
     test('enforces action permissions on both individual and bulk controls', async ({ page }) => {
       await open(page);

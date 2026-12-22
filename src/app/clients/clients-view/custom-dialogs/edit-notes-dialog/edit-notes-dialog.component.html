@@ -10,7 +10,15 @@
 <div>
   <form #formRef="ngForm" [formGroup]="noteForm">
     <mat-form-field>
-      <textarea formControlName="note" matInput placeholder="{{ 'labels.text.Write a note' | translate }}"></textarea>
+      <textarea
+        formControlName="note"
+        matInput
+        required
+        placeholder="{{ 'labels.text.Write a note' | translate }}"
+      ></textarea>
+      @if (noteForm.get('note')?.hasError('required')) {
+        <mat-error> {{ 'labels.inputs.Note' | translate }} {{ 'labels.commons.is required' | translate }} </mat-error>
+      }
     </mat-form-field>
     <mat-dialog-actions align="end">
       <button mat-raised-button mat-dialog-close>{{ 'labels.buttons.Cancel' | translate }}</button>

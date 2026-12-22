@@ -9,17 +9,19 @@
 import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNativeDateAdapter } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogState } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
-import { faSearch } from '@fortawesome/free-solid-svg-icons';
+import { faCheck, faSearch } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
-import { of, Subject } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { DataReloadService } from 'app/core/services/data-reload.service';
 import { Dates } from 'app/core/utils/dates';
 import { OrganizationService } from 'app/organization/organization.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { UnsavedChangesDialogComponent } from 'app/shared/unsaved-changes/unsaved-changes-dialog/unsaved-changes-dialog.component';
 import { CollectionsService } from '../collections.service';
 import { IndividualCollectionSheetComponent } from './individual-collection-sheet.component';
 
@@ -45,6 +47,22 @@ describe('IndividualCollectionSheetComponent', () => {
   /** The form dialog closes with `{ data: form }`. */
   function dialogClosingWith(value: any) {
     return { afterClosed: () => of({ data: { value } }) };
+  }
+
+  /** The unsaved changes dialog closes with true when the user chooses to discard. */
+  function discardDialogAnswering(discard: boolean) {
+    return { afterClosed: () => of(discard), getState: () => MatDialogState.CLOSED };
+  }
+
+  /** Adds a payment to the first row of the loans or savings table. */
+  function addPayment(component: IndividualCollectionSheetComponent, type: 'loans' | 'savings', value: any) {
+    dialogStub.open.mockReturnValue(dialogClosingWith(value));
+    component.showAndStorePaymentDetails(type, type === 'loans' ? component.loansData[0] : component.savingsData[0], 0);
+  }
+
+  /** The payments sent by the last save. */
+  function submittedPayments() {
+    return (collectionsServiceStub.executeSaveCollectionSheet.mock.lastCall[0] as any).bulkDisbursementTransactions;
   }
 
   function createComponent(): IndividualCollectionSheetComponent {
@@ -129,6 +147,28 @@ describe('IndividualCollectionSheetComponent', () => {
     expect(payload.bulkDisbursementTransactions.bulkSavingsDueTransactions).toEqual([]);
   });
 
+  it('asks for the account, cheque, receipt and bank numbers as text, so leading zeros are kept', () => {
+    const component = createComponent();
+    component.previewCollectionSheet();
+    dialogStub.open.mockReturnValue(dialogClosingWith({ paymentTypeId: 1 }));
+
+    component.showAndStorePaymentDetails('loans', component.loansData[0], 0);
+
+    const formfields: any[] = dialogStub.open.mock.calls[0][1].data.formfields;
+    const types = Object.fromEntries(
+      formfields.map((field) => [
+        field.controlName,
+        field.type
+      ])
+    );
+    expect(types).toMatchObject({
+      accountNumber: 'text',
+      checkNumber: 'text',
+      receiptNumber: 'text',
+      bankNumber: 'text'
+    });
+  });
+
   it('rounds the loan payment to the nearest cent', () => {
     const component = createComponent();
 
@@ -148,6 +188,161 @@ describe('IndividualCollectionSheetComponent', () => {
     expect(payload.bulkDisbursementTransactions.bulkSavingsDueTransactions).toEqual([
       expect.objectContaining({ savingsId: 5, transactionAmount: 25, paymentTypeId: 1, receiptNumber: 'R-9' })
     ]);
+  });
+
+  describe('one payment per account', () => {
+    it.each([
+      [
+        'loans',
+        'bulkRepaymentTransactions',
+        { loanId: 3, transactionAmount: 642.92, receiptNumber: '2' }
+      ],
+      [
+        'savings',
+        'bulkSavingsDueTransactions',
+        { savingsId: 5, transactionAmount: 25, receiptNumber: '2' }
+      ]
+    ] as const)('sends only the last payment entered for a row of the %s table', (type, key, expected) => {
+      const component = createComponent();
+      component.previewCollectionSheet();
+
+      addPayment(component, type, { paymentTypeId: 1, receiptNumber: '1' });
+      addPayment(component, type, { paymentTypeId: 1, receiptNumber: '2' });
+      component.submit();
+
+      expect(submittedPayments()[key]).toEqual([expect.objectContaining(expected)]);
+    });
+
+    it('keeps the payments of other accounts', () => {
+      const component = createComponent();
+      collectionsServiceStub.retrieveCollectionSheetData.mockReturnValue(
+        of({
+          ...collectionSheetResponse,
+          clients: [
+            {
+              clientId: 2,
+              clientName: 'Ada Lovelace',
+              loans: [
+                { loanId: 3, principalDue: 10 },
+                { loanId: 4, principalDue: 20 }
+              ]
+            }
+          ]
+        })
+      );
+      component.previewCollectionSheet();
+      dialogStub.open.mockReturnValue(dialogClosingWith({ paymentTypeId: '' }));
+
+      component.showAndStorePaymentDetails('loans', component.loansData[0], 0);
+      component.showAndStorePaymentDetails('loans', component.loansData[1], 1);
+      component.showAndStorePaymentDetails('loans', component.loansData[0], 0);
+      component.submit();
+
+      expect(submittedPayments().bulkRepaymentTransactions.map((payment: any) => payment.loanId)).toEqual([
+        4,
+        3
+      ]);
+    });
+
+    it('opens the dialog with the payment already entered', () => {
+      const component = createComponent();
+      component.previewCollectionSheet();
+      addPayment(component, 'loans', { paymentTypeId: 1, receiptNumber: '1001' });
+      addPayment(component, 'loans', { paymentTypeId: 1, receiptNumber: '1002' });
+
+      const values = (call: number) =>
+        Object.fromEntries(
+          (dialogStub.open.mock.calls[call][1] as any).data.formfields.map((field: any) => [
+            field.controlName,
+            field.value
+          ])
+        );
+      expect(values(0)).toEqual(expect.objectContaining({ paymentTypeId: '', receiptNumber: '' }));
+      expect(values(1)).toEqual(expect.objectContaining({ paymentTypeId: 1, receiptNumber: '1001' }));
+    });
+
+    it('does not send the payments again while they are being saved', () => {
+      const component = createComponent();
+      component.previewCollectionSheet();
+      const save$ = new Subject<any>();
+      collectionsServiceStub.executeSaveCollectionSheet.mockReturnValue(save$);
+
+      component.submit();
+      component.submit();
+      expect(collectionsServiceStub.executeSaveCollectionSheet).toHaveBeenCalledTimes(1);
+
+      save$.next({});
+      save$.complete();
+      expect(component.isSubmitting).toBe(false);
+    });
+
+    it('keeps the payments and allows another try when the save fails', () => {
+      const component = createComponent();
+      component.previewCollectionSheet();
+      addPayment(component, 'loans', { paymentTypeId: 1 });
+      const save$ = new Subject<any>();
+      collectionsServiceStub.executeSaveCollectionSheet.mockReturnValue(save$.pipe(catchError(() => EMPTY)));
+
+      component.submit();
+      save$.error(new Error('rejected'));
+
+      expect(component.isSubmitting).toBe(false);
+      expect(component.bulkRepaymentTransactions).toHaveLength(1);
+    });
+  });
+
+  describe('loading another sheet', () => {
+    const otherSheet = {
+      ...collectionSheetResponse,
+      clients: [{ clientId: 7, clientName: 'Grace Hopper', loans: [{ loanId: 8, principalDue: 50 }] }]
+    };
+
+    it('replaces the rows without asking when no payment was entered', () => {
+      const component = createComponent();
+      component.previewCollectionSheet();
+      collectionsServiceStub.retrieveCollectionSheetData.mockReturnValue(of(otherSheet));
+
+      component.previewCollectionSheet();
+
+      expect(dialogStub.open).not.toHaveBeenCalled();
+      expect(component.loansData.map((loan: any) => loan.loanId)).toEqual([8]);
+      // The new sheet has no savings, so the savings table of the first one goes away.
+      expect(component.savingsData).toEqual([]);
+      expect(component.savingsDataSource).toBeNull();
+    });
+
+    it('drops the payments of the previous sheet once the user agrees', () => {
+      const component = createComponent();
+      component.previewCollectionSheet();
+      addPayment(component, 'loans', { paymentTypeId: 1 });
+      addPayment(component, 'savings', { paymentTypeId: 1 });
+      dialogStub.open.mockReturnValue(discardDialogAnswering(true));
+
+      component.previewCollectionSheet();
+      component.submit();
+
+      expect(dialogStub.open).toHaveBeenLastCalledWith(UnsavedChangesDialogComponent, expect.anything());
+      expect(submittedPayments()).toEqual({ bulkRepaymentTransactions: [], bulkSavingsDueTransactions: [] });
+    });
+
+    it('goes back to the sheet with its payments and date when the user stays', () => {
+      const component = createComponent();
+      component.previewCollectionSheet();
+      addPayment(component, 'loans', { paymentTypeId: 1 });
+      dialogStub.open.mockReturnValue(discardDialogAnswering(false));
+      component.isCollapsed = false;
+      component.collectionSheetForm.patchValue({ officeId: 2, transactionDate: new Date(2026, 9, 1) });
+
+      component.previewCollectionSheet();
+
+      expect(component.isCollapsed).toBe(true);
+      expect(component.collectionSheetForm.value).toEqual(
+        expect.objectContaining({ officeId: 1, transactionDate: new Date(2026, 9, 13) })
+      );
+
+      expect(collectionsServiceStub.retrieveCollectionSheetData).toHaveBeenCalledTimes(1);
+      expect(component.bulkRepaymentTransactions).toHaveLength(1);
+    });
   });
 
   describe('rendered', () => {
@@ -171,7 +366,7 @@ describe('IndividualCollectionSheetComponent', () => {
           }
         ]
       }).compileComponents();
-      TestBed.inject(FaIconLibrary).addIcons(faSearch);
+      TestBed.inject(FaIconLibrary).addIcons(faSearch, faCheck);
 
       const fixture = TestBed.createComponent(IndividualCollectionSheetComponent);
       fixture.detectChanges();
@@ -185,6 +380,18 @@ describe('IndividualCollectionSheetComponent', () => {
       const text = fixture.nativeElement.textContent as string;
       expect(text).toContain('000000003');
       expect(text).toContain('642.92');
+      expect(text).not.toContain('labels.buttons.Edit Payment');
+
+      fixture.componentInstance.bulkRepaymentTransactions = [{ loanId: 3 }];
+      fixture.componentRef.injector.get(ChangeDetectorRef).markForCheck();
+      fixture.detectChanges();
+
+      // Only the loan has a payment, so the savings row still offers to add one.
+      const buttons = Array.from(fixture.nativeElement.querySelectorAll('td button') as NodeListOf<HTMLElement>);
+      expect(buttons.map((button) => button.textContent.trim())).toEqual([
+        'labels.buttons.Edit Payment',
+        'labels.buttons.Add Payment'
+      ]);
     });
   });
 });

@@ -690,6 +690,10 @@ export class CheckerInboxComponent implements OnInit {
   ownRequest(row: MakerCheckerRecord): boolean {
     return isOwnRequest(row, this.authenticationService.getCredentials());
   }
+  /** A locked row is locked as an own request only when the checker permission alone would allow it. */
+  lockedAsOwnRequest(row: MakerCheckerRecord): boolean {
+    return this.ownRequest(row) && canReviewRequest(row, this.authenticationService.getCredentials(), true);
+  }
   canAction(row: MakerCheckerRecord): boolean {
     return canReviewRequest(row, this.authenticationService.getCredentials(), this.sameMakerCheckerEnabled);
   }
