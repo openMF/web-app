@@ -7,14 +7,16 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Dates } from 'app/core/utils/dates';
 import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { ChargesTabComponent } from './charges-tab.component';
+import { environment } from 'environments/environment';
 
 describe('Recurring Deposits ChargesTabComponent template', () => {
   /**
@@ -96,5 +98,193 @@ describe('Recurring Deposits ChargesTabComponent template', () => {
     const text = await renderInSpanish(false, column);
     expect(text).toBe(spanish);
     expect(text).not.toContain(english);
+  });
+});
+
+describe('Recurring Deposits ChargesTabComponent inactivate action', () => {
+  let originalRbacEnabled: boolean;
+
+  beforeEach(() => {
+    originalRbacEnabled = environment.productionModeEnableRBAC;
+    environment.productionModeEnableRBAC = true;
+  });
+
+  afterEach(() => {
+    environment.productionModeEnableRBAC = originalRbacEnabled;
+  });
+
+  /**
+   * Renders the charges table and returns the actions cell of its charge row.
+   * @param chargeTimeType The charge time type of the recurring deposit account charge.
+   * @param status The status of the recurring deposit account.
+   * @param permissions The permissions of the logged in user.
+   */
+  async function renderActions(
+    chargeTimeType: string,
+    status = 'Active',
+    permissions = ['ALL_FUNCTIONS']
+  ): Promise<HTMLElement> {
+    await TestBed.configureTestingModule({
+      imports: [
+        ChargesTabComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        provideRouter([]),
+        { provide: MatDialog, useValue: {} },
+        { provide: SavingsService, useValue: {} },
+        { provide: SettingsService, useValue: {} },
+        { provide: Dates, useValue: { angularToMomentFormat: () => '' } },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            parent: {
+              data: of({
+                recurringDepositsAccountData: {
+                  status: { value: status },
+                  charges: [
+                    {
+                      id: 1,
+                      name: 'Account Maintenance Fee',
+                      penalty: false,
+                      isActive: true,
+                      amountOutstanding: 25,
+                      currency: { code: 'USD' },
+                      chargeTimeType: { value: chargeTimeType },
+                      chargeCalculationType: { value: 'Flat' }
+                    }
+                  ]
+                }
+              })
+            }
+          }
+        }
+      ]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ChargesTabComponent);
+    fixture.detectChanges();
+    return fixture.nativeElement.querySelector('td.mat-column-actions');
+  }
+
+  it.each([
+    'Monthly Fee',
+    'Annual Fee',
+    'Weekly Fee'
+  ])('shows the inactivate button for a %s', async (chargeTimeType) => {
+    const actions = await renderActions(chargeTimeType);
+    expect(actions.querySelector('i.fa-ban')).not.toBeNull();
+  });
+
+  it('hides the inactivate button for a charge that is not recurring', async () => {
+    const actions = await renderActions('Specified due date');
+    expect(actions.querySelector('i.fa-ban')).toBeNull();
+  });
+
+  it('hides the inactivate button when the account is not active', async () => {
+    const actions = await renderActions('Monthly Fee', 'Approved');
+    expect(actions.querySelector('i.fa-ban')).toBeNull();
+  });
+
+  it('shows the inactivate button with only the inactivate permission', async () => {
+    const actions = await renderActions('Monthly Fee', 'Active', ['INACTIVATE_SAVINGSACCOUNTCHARGE']);
+    expect(actions.querySelector('i.fa-ban')).not.toBeNull();
+  });
+
+  it('hides the inactivate button without the inactivate permission', async () => {
+    const actions = await renderActions('Monthly Fee', 'Active', ['READ_SAVINGSACCOUNT']);
+    expect(actions.querySelector('i.fa-ban')).toBeNull();
+  });
+});
+
+describe('Recurring Deposits ChargesTabComponent inactivate command', () => {
+  /**
+   * Clicks the inactivate button of a monthly fee row and returns the spies it uses.
+   * @param dialogResult What the confirmation dialog returns when it is closed.
+   */
+  async function clickInactivate(
+    dialogResult: any
+  ): Promise<{ command: jest.Mock; navigateByUrl: jest.Mock; navigate: jest.Mock }> {
+    const executeSavingsAccountChargesCommand = jest.fn().mockReturnValue(of({}));
+    const navigateByUrl = jest.fn().mockResolvedValue(true);
+    const navigate = jest.fn().mockResolvedValue(true);
+
+    await TestBed.configureTestingModule({
+      imports: [
+        ChargesTabComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        provideRouter([]),
+        {
+          provide: Router,
+          useValue: {
+            url: '/charges',
+            navigateByUrl,
+            navigate
+          }
+        },
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(dialogResult) }) } },
+        { provide: SavingsService, useValue: { executeSavingsAccountChargesCommand } },
+        { provide: SettingsService, useValue: {} },
+        { provide: Dates, useValue: { angularToMomentFormat: () => '' } },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            parent: {
+              data: of({
+                recurringDepositsAccountData: {
+                  id: 3,
+                  clientId: 1,
+                  status: { value: 'Active' },
+                  charges: [
+                    {
+                      id: 10,
+                      name: 'Account Maintenance Fee',
+                      penalty: false,
+                      isActive: true,
+                      amountOutstanding: 25,
+                      currency: { code: 'USD' },
+                      chargeTimeType: { value: 'Monthly Fee' },
+                      chargeCalculationType: { value: 'Flat' }
+                    }
+                  ]
+                }
+              })
+            }
+          }
+        }
+      ]
+    }).compileComponents();
+
+    const fixture = TestBed.createComponent(ChargesTabComponent);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('td.mat-column-actions i.fa-ban').closest('button').click();
+    return { command: executeSavingsAccountChargesCommand, navigateByUrl, navigate };
+  }
+
+  it('sends the inactivate command and reloads the charges when the dialog is confirmed', async () => {
+    const { command, navigateByUrl, navigate } = await clickInactivate({ confirm: true });
+    expect(command).toHaveBeenCalledWith(3, 'inactivate', {}, 10);
+    expect(navigateByUrl).toHaveBeenCalledWith('/clients/1/recurring-deposits-accounts', { skipLocationChange: true });
+    expect(navigate).toHaveBeenCalledWith(['/charges']);
+  });
+
+  it.each([
+    [
+      'cancel',
+      ''
+    ],
+    [
+      'escape',
+      undefined
+    ]
+  ])('sends no command when the dialog is closed with %s', async (_action, dialogResult) => {
+    const { command, navigateByUrl, navigate } = await clickInactivate(dialogResult);
+    expect(command).not.toHaveBeenCalled();
+    expect(navigateByUrl).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
   });
 });
