@@ -211,10 +211,13 @@ export default defineConfig({
       name: 'chromium',
       // Role-specific specs use their own auth projects. BE-01 requires a plugin
       // and classified fixtures absent from Docker; run it via playwright.be01.config.ts.
+      // The live BIRT spec requires the reporting plugin, also absent from Docker;
+      // run it via playwright.birt.config.ts.
       testIgnore: [
         /tests\/(admin|restricted)\//,
         /credits-workspace\.spec\.ts$/,
         /savings-products-list\.spec\.ts$/,
+        /birt-run-report\.spec\.ts$/,
         /savings-product-editor\.spec\.ts$/,
         // Run by the `mocked` project instead.
         ...MOCKED_SPECS

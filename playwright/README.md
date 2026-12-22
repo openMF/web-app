@@ -87,6 +87,27 @@ policy read permissions, plus access to the existing Edit screen. Provisioning
 belongs in an authorized development tenant; the spec reads existing products.
 Missing capabilities or fixtures fail the explicit run; the spec does not skip.
 
+### Live BIRT reports
+
+`playwright/tests/reports/birt-run-report.spec.ts` is excluded from the default
+configuration, including `npm run e2e:docker`. The standard Docker backend does not
+include the BIRT reporting plugin ([openMF/mifos-reporting-plugin](https://github.com/openMF/mifos-reporting-plugin)),
+so it has no BIRT reports. In the default run the BIRT screen is covered by
+`birt-run-report.contract.spec.ts`, which stubs the report responses.
+
+Run the live spec explicitly against a Fineract with the plugin, for example one
+started with the plugin's own `docker-compose.yml`:
+
+```bash
+E2E_SLOW_MO=0 npm run playwright:birt
+```
+
+The app must be served at `E2E_BASE_URL` (default `http://localhost:4200`, for example
+`npx ng serve --proxy-config proxy.localhost.conf.js`) and Fineract at `E2E_FINERACT_URL`
+(default `https://localhost:8443`). The spec needs the plugin's `Integration_Test_Report`
+and `Active_Loans_Details` reports. A Fineract without the plugin fails the explicit run;
+the spec does not skip.
+
 ### Look at the results
 
 Every run writes an HTML report to `playwright-report/`. Open it with:

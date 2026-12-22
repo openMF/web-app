@@ -16,7 +16,8 @@
   "include": [
     "playwright/**/*.ts",
     "playwright.config.ts",
-    "playwright.be01.config.ts"
+    "playwright.be01.config.ts",
+    "playwright.birt.config.ts"
   ],
   "exclude": [
     "node_modules",

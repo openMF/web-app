@@ -10,6 +10,7 @@ import type { FrameLocator, Locator, Page } from '@playwright/test';
 import { BasePage } from '../BasePage';
 import { ROUTES } from '../../config/routes';
 import { RUN_REPORT_SELECTORS } from '../../config/selectors';
+import { selectOption } from '../material-form-helpers';
 
 /**
  * Identity of the report a run screen is displaying.
@@ -98,6 +99,108 @@ export class RunReportPage extends BasePage {
     return this.page.locator(RUN_REPORT_SELECTORS.pentahoDownloadLink);
   }
 
+  /** Title of the screen; holds the report name and its engine. */
+  get heading(): Locator {
+    return this.page.locator(RUN_REPORT_SELECTORS.heading);
+  }
+
+  /** Every output-type tile the screen offers. */
+  get outputTypeTiles(): Locator {
+    return this.page.locator(RUN_REPORT_SELECTORS.outputTypeTile);
+  }
+
+  /** Table and SMS reports: the results table. */
+  get resultsTable(): Locator {
+    return this.page.locator(RUN_REPORT_SELECTORS.resultsTable);
+  }
+
+  /** Table and SMS reports: the result rows. */
+  get resultRows(): Locator {
+    return this.page.locator(RUN_REPORT_SELECTORS.resultsRow);
+  }
+
+  /** BIRT reports: the frame holding HTML output. */
+  get birtFrame(): Locator {
+    return this.page.locator(RUN_REPORT_SELECTORS.birtFrame);
+  }
+
+  /** BIRT reports: the document inside {@link birtFrame}. */
+  get birtOutput(): FrameLocator {
+    return this.page.frameLocator(RUN_REPORT_SELECTORS.birtFrame);
+  }
+
+  /** BIRT reports: the "Download PDF" link of PDF output. */
+  get birtPdfDownloadLink(): Locator {
+    return this.page.locator(RUN_REPORT_SELECTORS.birtPdfDownloadLink);
+  }
+
+  /** BIRT reports: the preview of PDF output. */
+  get birtPdfPreview(): Locator {
+    return this.page.locator(RUN_REPORT_SELECTORS.birtPdfPreview);
+  }
+
+  /** BIRT reports: the download link of an output the browser cannot show (CSV, XLS, XLSX, XML). */
+  get birtDownloadLink(): Locator {
+    return this.page.locator(RUN_REPORT_SELECTORS.birtDownloadLink);
+  }
+
+  /**
+   * One parameter field, label and control, matched on its label.
+   * @param label Label shown above the field, e.g. `Office`.
+   */
+  parameterField(label: string): Locator {
+    return this.page.locator(RUN_REPORT_SELECTORS.parameterField).filter({
+      has: this.page.locator('.field-label', { hasText: label })
+    });
+  }
+
+  /**
+   * Pick an option of a select parameter.
+   * @param label Label of the parameter.
+   * @param option Visible text of the option, e.g. `Head Office`.
+   */
+  async selectParameter(label: string, option: string): Promise<void> {
+    await selectOption(this.page, this.parameterField(label).locator('mat-select'), option);
+  }
+
+  /**
+   * Pick the first option of every select parameter that is still empty.
+   * Choosing a parent (the office) can add child selects (loan officer,
+   * product), so this repeats until no empty select is left.
+   */
+  async selectFirstOptionOfEmptyParameters(): Promise<void> {
+    for (let pass = 0; pass < 5; pass++) {
+      const empty = this.page.locator(`${RUN_REPORT_SELECTORS.parameterField} mat-select.mat-mdc-select-empty`);
+      if ((await empty.count()) === 0) {
+        return;
+      }
+      await empty.first().click();
+      const option = this.page.getByRole('option').first();
+      await option.waitFor({ state: 'visible' });
+      await option.click();
+      await option.waitFor({ state: 'hidden' });
+    }
+  }
+
+  /**
+   * Type into a text parameter.
+   * @param label Label of the parameter.
+   * @param value Text to type.
+   */
+  async fillParameter(label: string, value: string): Promise<void> {
+    const input = this.parameterField(label).locator('input');
+    await input.fill(value);
+    await input.blur();
+  }
+
+  /**
+   * The validation message of a parameter, once the field has been touched.
+   * @param label Label of the parameter.
+   */
+  parameterError(label: string): Locator {
+    return this.parameterField(label).locator('mat-error');
+  }
+
   /**
    * One output-type tile, matched on its value tag (`PDF`, `HTML`,
    * `XLS`, `XLSX`, `CSV`, `XML`) rather than on its translated label.
@@ -133,6 +236,11 @@ export class RunReportPage extends BasePage {
    */
   async waitForPentahoOutput(): Promise<void> {
     await this.pentahoFrame.waitFor({ state: 'visible' });
+  }
+
+  /** Wait for the frame of a BIRT report's HTML output. */
+  async waitForBirtOutput(): Promise<void> {
+    await this.birtFrame.waitFor({ state: 'visible' });
   }
 
   /**

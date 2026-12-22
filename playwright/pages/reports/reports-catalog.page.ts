@@ -60,6 +60,32 @@ export class ReportsCatalogPage extends BasePage {
     });
   }
 
+  /** Shown instead of the rows when nothing matches the search or the engine filter. */
+  get emptyState(): Locator {
+    return this.page.locator(REPORTS_CATALOG_SELECTORS.emptyState);
+  }
+
+  /**
+   * Type into the search box. The list filters as it is typed, so there
+   * is nothing to submit.
+   * @param term Text to search for; an empty string clears the search.
+   */
+  async search(term: string): Promise<void> {
+    await this.page.locator(REPORTS_CATALOG_SELECTORS.searchInput).fill(term);
+  }
+
+  /** Names of the rows on the current page, in render order. */
+  async visibleReportNames(): Promise<string[]> {
+    const names = await this.reportRows.locator(REPORTS_CATALOG_SELECTORS.reportRowName).allInnerTexts();
+    return names.map((name) => name.trim());
+  }
+
+  /** Engine labels of the rows on the current page, in render order. */
+  async visibleReportEngines(): Promise<string[]> {
+    const engines = await this.reportRows.locator(REPORTS_CATALOG_SELECTORS.reportRowEngine).allInnerTexts();
+    return engines.map((engine) => engine.trim());
+  }
+
   /**
    * Narrow the catalogue to a single engine.
    * @param engine Report engine as it appears on the chip.
