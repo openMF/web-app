@@ -150,14 +150,14 @@
   },
   "cashInventory": {
     "title": "Suivi de l’inventaire de caisse",
-    "description": "Consultez l’inventaire des espèces et des chèques par dépositaire, type de transaction et devise.",
+    "description": "Consultez l’inventaire des espèces et des chèques par utilisateur, type de transaction et devise.",
     "all": "Tous",
     "apply": "Appliquer les filtres",
     "retry": "Réessayer",
     "lastUpdated": "Dernière mise à jour",
     "lastCutOff": "Dernière clôture",
     "filters": {
-      "custodian": "Utilisateur / Dépositaire",
+      "custodian": "Utilisateur",
       "transactionType": "Type de transaction",
       "currency": "Devise",
       "showLastCutOff": "Afficher la dernière clôture"
@@ -167,7 +167,7 @@
       "CHECK": "Chèque"
     },
     "columns": {
-      "user": "Utilisateur / Dépositaire",
+      "user": "Utilisateur",
       "name": "Nom",
       "type": "Type",
       "currency": "Devise",
@@ -188,7 +188,7 @@
       "context": "Impossible de charger les filtres de l’inventaire de caisse.",
       "inventory": "Impossible de charger l’inventaire de caisse.",
       "forbidden": "Vous n’êtes pas autorisé à consulter l’inventaire de caisse.",
-      "custodianUnavailable": "Le dépositaire sélectionné n’existe pas ou se trouve hors de votre périmètre d’accès. Choisissez un autre dépositaire ou sélectionnez Tous.",
+      "custodianUnavailable": "L’utilisateur sélectionné n’existe pas ou se trouve hors de votre périmètre d’accès. Choisissez un autre utilisateur ou sélectionnez Tous.",
       "currencyUnsupported": "La devise sélectionnée n’est pas activée. Choisissez une autre devise ou sélectionnez Tous.",
       "transactionTypeInvalid": "Le type de transaction sélectionné n’est pas pris en charge. Choisissez Espèces, Chèque ou Tous.",
       "invalidFilters": "Les filtres sélectionnés ont été rejetés. Vérifiez-les et appliquez de nouveau les filtres."

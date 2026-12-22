@@ -150,14 +150,14 @@
   },
   "cashInventory": {
     "title": "Monitorização do inventário de caixa",
-    "description": "Consulte o inventário de numerário e cheques por custodiante, tipo de transação e moeda.",
+    "description": "Consulte o inventário de numerário e cheques por utilizador, tipo de transação e moeda.",
     "all": "Todos",
     "apply": "Aplicar filtros",
     "retry": "Tentar novamente",
     "lastUpdated": "Última atualização",
     "lastCutOff": "Último fecho",
     "filters": {
-      "custodian": "Utilizador / Custodiante",
+      "custodian": "Utilizador",
       "transactionType": "Tipo de transação",
       "currency": "Moeda",
       "showLastCutOff": "Mostrar último fecho"
@@ -167,7 +167,7 @@
       "CHECK": "Cheque"
     },
     "columns": {
-      "user": "Utilizador / Custodiante",
+      "user": "Utilizador",
       "name": "Nome",
       "type": "Tipo",
       "currency": "Moeda",
@@ -188,7 +188,7 @@
       "context": "Não foi possível carregar os filtros do inventário de caixa.",
       "inventory": "Não foi possível carregar o inventário de caixa.",
       "forbidden": "Não tem permissão para consultar o inventário de caixa.",
-      "custodianUnavailable": "O custodiante selecionado não existe ou está fora do seu âmbito de acesso. Escolha outro custodiante ou selecione Todos.",
+      "custodianUnavailable": "O utilizador selecionado não existe ou está fora do seu âmbito de acesso. Escolha outro utilizador ou selecione Todos.",
       "currencyUnsupported": "A moeda selecionada não está ativada. Escolha outra moeda ou selecione Todos.",
       "transactionTypeInvalid": "O tipo de transação selecionado não é suportado. Escolha Numerário, Cheque ou Todos.",
       "invalidFilters": "Os filtros selecionados foram rejeitados. Reveja-os e aplique novamente os filtros."

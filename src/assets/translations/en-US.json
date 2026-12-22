@@ -150,14 +150,14 @@
   },
   "cashInventory": {
     "title": "Cash Inventory Monitoring",
-    "description": "Review cash and check inventory by custodian, transaction type and currency.",
+    "description": "Review cash and check inventory by user, transaction type and currency.",
     "all": "All",
     "apply": "Apply Filters",
     "retry": "Retry",
     "lastUpdated": "Last Updated",
     "lastCutOff": "Last Cut-off",
     "filters": {
-      "custodian": "User / Custodian",
+      "custodian": "User",
       "transactionType": "Transaction Type",
       "currency": "Currency",
       "showLastCutOff": "Show Last Cut-off"
@@ -167,7 +167,7 @@
       "CHECK": "Check"
     },
     "columns": {
-      "user": "User / Custodian",
+      "user": "User",
       "name": "Name",
       "type": "Type",
       "currency": "Currency",
@@ -188,7 +188,7 @@
       "context": "Unable to load cash inventory filters.",
       "inventory": "Unable to load cash inventory.",
       "forbidden": "You do not have permission to view cash inventory.",
-      "custodianUnavailable": "The selected custodian does not exist or is outside your access scope. Choose another custodian or select All.",
+      "custodianUnavailable": "The selected user does not exist or is outside your access scope. Choose another user or select All.",
       "currencyUnsupported": "The selected currency is not enabled. Choose another currency or select All.",
       "transactionTypeInvalid": "The selected transaction type is not supported. Choose Cash, Check or All.",
       "invalidFilters": "The selected filters were rejected. Review them and apply the filters again."

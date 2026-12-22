@@ -150,14 +150,14 @@
   },
   "cashInventory": {
     "title": "현금 재고 모니터링",
-    "description": "보관 담당자, 거래 유형 및 통화별 현금과 수표 재고를 검토합니다.",
+    "description": "사용자, 거래 유형 및 통화별 현금과 수표 재고를 검토합니다.",
     "all": "전체",
     "apply": "필터 적용",
     "retry": "다시 시도",
     "lastUpdated": "마지막 업데이트",
     "lastCutOff": "마지막 마감",
     "filters": {
-      "custodian": "사용자 / 보관 담당자",
+      "custodian": "사용자",
       "transactionType": "거래 유형",
       "currency": "통화",
       "showLastCutOff": "마지막 마감 표시"
@@ -167,7 +167,7 @@
       "CHECK": "수표"
     },
     "columns": {
-      "user": "사용자 / 보관 담당자",
+      "user": "사용자",
       "name": "이름",
       "type": "유형",
       "currency": "통화",
@@ -188,7 +188,7 @@
       "context": "현금 재고 필터를 불러올 수 없습니다.",
       "inventory": "현금 재고를 불러올 수 없습니다.",
       "forbidden": "현금 재고를 볼 권한이 없습니다.",
-      "custodianUnavailable": "선택한 보관 담당자가 없거나 접근 범위를 벗어났습니다. 다른 보관 담당자 또는 전체를 선택하십시오.",
+      "custodianUnavailable": "선택한 사용자가 없거나 접근 범위를 벗어났습니다. 다른 사용자 또는 전체를 선택하십시오.",
       "currencyUnsupported": "선택한 통화가 활성화되어 있지 않습니다. 다른 통화 또는 전체를 선택하십시오.",
       "transactionTypeInvalid": "선택한 거래 유형은 지원되지 않습니다. 현금, 수표 또는 전체를 선택하십시오.",
       "invalidFilters": "선택한 필터가 거부되었습니다. 필터를 확인한 후 다시 적용하십시오."
