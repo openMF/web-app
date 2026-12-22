@@ -95,7 +95,7 @@ export class SharesAccountChargesStepComponent implements OnInit, OnChanges {
   ngOnInit() {
     this.currencyCode.valueChanges.subscribe(() => {
       if (!this.isChargesPatched && this.sharesAccountTemplate.charges) {
-        this.chargesDataSource = this.sharesAccountTemplate.charges;
+        this.chargesDataSource = this.accountCharges();
         this.isChargesPatched = true;
       } else {
         this.chargesDataSource = [];
@@ -106,8 +106,26 @@ export class SharesAccountChargesStepComponent implements OnInit, OnChanges {
   ngOnChanges() {
     if (this.sharesAccountProductTemplate) {
       this.chargeData = this.sharesAccountTemplate.chargeOptions;
-      this.chargesDataSource = this.sharesAccountProductTemplate.charges;
+      // On Edit the account's own product keeps the account's charges. Another product brings its own fees.
+      // The submit sends `id` as the chargeId.
+      this.chargesDataSource =
+        this.sharesAccountTemplate.charges &&
+        this.sharesAccountProductTemplate.productId === this.sharesAccountTemplate.productId
+          ? this.accountCharges()
+          : this.sharesAccountProductTemplate.charges.map((charge: any) => ({ ...charge, id: charge.chargeId }));
     }
+  }
+
+  /**
+   * An account charge holds the calculated amount in `amount`; the value entered for the charge
+   * (flat amount or percentage) is `amountOrPercentage`, which is what the form sends back.
+   */
+  private accountCharges() {
+    return this.sharesAccountTemplate.charges.map((charge: any) => ({
+      ...charge,
+      id: charge.chargeId,
+      amount: charge.amountOrPercentage ?? charge.amount
+    }));
   }
 
   /**
