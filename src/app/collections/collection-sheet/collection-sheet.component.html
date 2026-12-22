@@ -59,13 +59,18 @@
       @if (officeId !== null) {
         <mat-form-field class="flex-98">
           <mat-label>{{ 'labels.inputs.Staff' | translate }}</mat-label>
-          <mat-select formControlName="staffId">
+          <mat-select formControlName="staffId" required>
             @for (loanOfficer of loanOfficerData; track loanOfficer) {
               <mat-option [value]="loanOfficer.id">
                 {{ loanOfficer.displayName }}
               </mat-option>
             }
           </mat-select>
+          @if (collectionSheetForm.controls.staffId.hasError('required')) {
+            <mat-error>
+              {{ 'labels.inputs.Staff' | translate }} {{ 'labels.commons.is required' | translate }}
+            </mat-error>
+          }
         </mat-form-field>
       }
 
