@@ -251,15 +251,21 @@ export class WebAppComponent implements OnInit, OnDestroy {
 
     // Setup alerts with hover behavior
     this.alertService.alertEvent.subscribe((alertEvent: Alert) => {
+      const action = alertEvent.action;
       const snackBarRef = this.snackBar.open(
         `${alertEvent.message}`,
-        this.translateService.instant('labels.buttons.Close'),
+        action ? action.label : this.translateService.instant('labels.buttons.Close'),
         {
           duration: 0, // Set to 0 - no auto-dismiss initially
           horizontalPosition: 'right',
           verticalPosition: 'top'
         }
       );
+      if (action) {
+        snackBarRef
+          .onAction()
+          .subscribe(() => this.router.navigate(action.commands, { queryParams: action.queryParams }));
+      }
       // Handle hover behavior
       this.handleSnackbarHover(snackBarRef, 2000);
     });

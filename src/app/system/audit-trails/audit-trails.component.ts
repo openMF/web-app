@@ -203,7 +203,20 @@ export class AuditTrailsComponent implements OnInit {
       this.exportCancel.complete();
       this.presets = [];
     });
-    this.apply();
+    // Links such as "View My Requests" preset the maker and status, also when the page is already open;
+    // values the template does not know are ignored.
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      if (this.scopeValid()) {
+        const makerId = params.get('makerId') ?? '';
+        const processingResult = params.get('status') ?? '';
+        // A recognised link starts from clean filters so an earlier search cannot override it.
+        const link = { ...EMPTY };
+        if (makerId && this.valid({ ...EMPTY, makerId })) link.makerId = makerId;
+        if (processingResult && this.valid({ ...EMPTY, processingResult })) link.processingResult = processingResult;
+        if (link.makerId || link.processingResult) this.filters.reset(link);
+      }
+      this.apply();
+    });
   }
   private invalidateScope(): void {
     this.forbidden = true;

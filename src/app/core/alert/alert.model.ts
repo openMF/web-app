@@ -13,4 +13,6 @@ export interface Alert {
   type: string;
   message: string;
   enabled?: boolean;
+  /** Optional snackbar button that opens a route instead of only closing the alert. */
+  action?: { label: string; commands: unknown[]; queryParams?: Record<string, string> };
 }
