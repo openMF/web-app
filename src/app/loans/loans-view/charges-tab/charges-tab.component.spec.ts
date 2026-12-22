@@ -6,6 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DatePipe } from '@angular/common';
+import { Provider } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSort, SortDirection } from '@angular/material/sort';
@@ -27,15 +29,20 @@ describe('ChargesTabComponent', () => {
    * Creates the tab for a loan as the loan details resolver returns it.
    * @param loanDetails Loan details from GET /loans/{loanId}
    * @param chargeAccrualDate Value of the charge-accrual-date configuration
+   * @param datesProviders Providers for the Dates utility; a stand-in by default
    */
-  async function createTab(loanDetails: any, chargeAccrualDate = 'due-date'): Promise<ChargesTabComponent> {
+  async function createTab(
+    loanDetails: any,
+    chargeAccrualDate = 'due-date',
+    datesProviders: Provider[] = [{ provide: Dates, useValue: { parseDate: (value: any) => value } }]
+  ): Promise<ChargesTabComponent> {
     await TestBed.configureTestingModule({
       imports: [ChargesTabComponent],
       providers: [
         { provide: ActivatedRoute, useValue: { parent: { data: of({ loanDetailsData: loanDetails }) }, data: of({}) } },
         { provide: LoanProductService, useValue: { isLoanProduct: true, isWorkingCapital: false } },
         { provide: SystemService, useValue: { getConfigurationByName: () => of({ stringValue: chargeAccrualDate }) } },
-        { provide: Dates, useValue: { parseDate: (value: any) => value } },
+        ...datesProviders,
         { provide: LoansService, useValue: {} },
         { provide: TranslateService, useValue: { instant: (key: string) => key } },
         { provide: MatDialog, useValue: {} },
@@ -57,6 +64,38 @@ describe('ChargesTabComponent', () => {
     expect(component.chargesData).toEqual([]);
     expect(component.dataSource.data).toEqual([]);
     expect(component.displayedColumns).toContain('name');
+  });
+
+  it('leaves the due date empty for a charge that has none', async () => {
+    // A disbursement charge has no due date in the loan details.
+    const component = await createTab(
+      {
+        status: { value: 'Active' },
+        charges: [
+          { id: 1, chargeTimeType: { value: 'Specified due date' }, dueDate: [
+              2026,
+              1,
+              10
+            ] },
+          { id: 2, chargeTimeType: { value: 'Disbursement' } }
+        ]
+      },
+      'due-date',
+      [
+        DatePipe,
+        Dates
+      ]
+    );
+    component.ngOnInit();
+
+    const dueDates = Object.fromEntries(
+      component.chargesData.map((charge: any) => [
+        charge.id,
+        charge.dueDate
+      ])
+    );
+    expect(dueDates[1]).toEqual(new Date(2026, 0, 10));
+    expect(dueDates[2]).toBeNull();
   });
 
   describe('sorting', () => {
