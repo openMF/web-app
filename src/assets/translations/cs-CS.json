@@ -13962,5 +13962,21 @@
       "INTEREST_VAT": "DPH z úroků",
       "FEE_VAT": "DPH z poplatku"
     }
+  },
+  "mxIva": {
+    "summary": {
+      "principal": "Jistina",
+      "ordinaryInterestVat": "DPH z běžného úroku",
+      "fees": "Poplatky",
+      "feeVat": "DPH z poplatků",
+      "moratoryInterestVat": "DPH z úroku z prodlení"
+    },
+    "loading": "Načítání rozpisu DPH…",
+    "forbidden": "Nemáte oprávnění zobrazit rozpis DPH.",
+    "stale": "Rozpis DPH neodpovídá zobrazeným částkám. Načtěte úvěr znovu.",
+    "unavailableService": "Rozpis DPH není k dispozici. Zobrazují se původní částky.",
+    "ordinaryInterest": "Řádný úrok",
+    "lateInterest": "Úrok z prodlení",
+    "otherPenalties": "Ostatní sankce"
   }
 }

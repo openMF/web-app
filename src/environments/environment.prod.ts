@@ -166,6 +166,9 @@ export const environment = {
 
   enableNpaAccounting: loadedEnv['enableNpaAccounting'] === 'true' || loadedEnv['enableNpaAccounting'] === true,
 
+  /** Mexican VAT (IVA) breakdown from the MX IVA plugin in the loan General tab. Off by default. */
+  enableMxIva: loadedEnv['enableMxIva'] === 'true' || loadedEnv['enableMxIva'] === true,
+
   minPasswordLength: resolvedMinPasswordLength,
   passwordRegex:
     loadedEnv.passwordRegex ||

@@ -13960,5 +13960,21 @@
       "INTEREST_VAT": "Procentu PVN",
       "FEE_VAT": "Maksas PVN"
     }
+  },
+  "mxIva": {
+    "summary": {
+      "principal": "Pamatsumma",
+      "ordinaryInterestVat": "Parasto procentu PVN",
+      "fees": "Komisijas maksas",
+      "feeVat": "Komisijas maksu PVN",
+      "moratoryInterestVat": "Nokavējuma procentu PVN"
+    },
+    "loading": "Notiek PVN sadalījuma ielāde…",
+    "forbidden": "Jums nav atļaujas skatīt PVN sadalījumu.",
+    "stale": "PVN sadalījums neatbilst parādītajām summām. Ielādējiet aizdevumu vēlreiz.",
+    "unavailableService": "PVN sadalījums nav pieejams. Tiek rādītas sākotnējās summas.",
+    "ordinaryInterest": "Parastie procenti",
+    "lateInterest": "Nokavējuma procenti",
+    "otherPenalties": "Citi sodi"
   }
 }

@@ -14097,5 +14097,21 @@
       "INTEREST_VAT": "Interest VAT",
       "FEE_VAT": "Fee VAT"
     }
+  },
+  "mxIva": {
+    "summary": {
+      "principal": "Principal",
+      "ordinaryInterestVat": "Ordinary interest VAT",
+      "fees": "Commissions",
+      "feeVat": "Commission VAT",
+      "moratoryInterestVat": "Moratory interest VAT"
+    },
+    "loading": "Loading VAT breakdown…",
+    "forbidden": "You do not have permission to view the VAT breakdown.",
+    "stale": "The VAT breakdown does not match the amounts shown. Reload the loan to see it.",
+    "unavailableService": "The VAT breakdown is not available. Native amounts are shown.",
+    "ordinaryInterest": "Ordinary Interest",
+    "lateInterest": "Late Interest",
+    "otherPenalties": "Other Penalties"
   }
 }
