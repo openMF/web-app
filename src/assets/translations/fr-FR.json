@@ -13960,5 +13960,21 @@
       "INTEREST_VAT": "TVA sur les intérêts",
       "FEE_VAT": "TVA sur les frais"
     }
+  },
+  "mxIva": {
+    "summary": {
+      "principal": "Capital",
+      "ordinaryInterestVat": "TVA sur les intérêts ordinaires",
+      "fees": "Commissions",
+      "feeVat": "TVA sur les commissions",
+      "moratoryInterestVat": "TVA sur les intérêts de retard"
+    },
+    "loading": "Chargement de la ventilation de la TVA…",
+    "forbidden": "Vous n'avez pas l'autorisation de consulter la ventilation de la TVA.",
+    "stale": "La ventilation de la TVA ne correspond pas aux montants affichés. Rechargez le prêt pour la voir.",
+    "unavailableService": "La ventilation de la TVA n'est pas disponible. Les montants d'origine sont affichés.",
+    "ordinaryInterest": "Intérêts ordinaires",
+    "lateInterest": "Intérêts de retard",
+    "otherPenalties": "Autres pénalités"
   }
 }

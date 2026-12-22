@@ -13,7 +13,16 @@
       <span class="section-hint">{{ currency | currencyName }} · {{ currency.code }}</span>
     }
   </div>
-  <div class="matrix-wrap">
+  @if (vatLabels[vatState]; as statusLabel) {
+    <p class="vat-status" role="status">{{ statusLabel | translate }}</p>
+  }
+  <div
+    class="matrix-wrap"
+    [class.vat-summary]="vatState === 'ready'"
+    [attr.tabindex]="vatState === 'ready' ? 0 : null"
+    [attr.role]="vatState === 'ready' ? 'region' : null"
+    [attr.aria-label]="vatState === 'ready' ? ('labels.heading.Loan Summary' | translate) : null"
+  >
     <table class="matrix" [attr.aria-label]="'labels.heading.Loan Summary' | translate">
       <thead>
         <tr>
@@ -25,15 +34,24 @@
       </thead>
       <tbody>
         @for (row of rows; track row.property) {
-          <tr [class.total]="row.isTotal">
-            <td class="rowlabel">{{ 'labels.inputs.' + row.property | translate }}</td>
+          <tr [class.total]="row.isTotal" [class.vat-row]="row.vat" [attr.data-vat]="row.vat">
+            <th scope="row" class="rowlabel">
+              {{ row.label || 'labels.inputs.' + row.property | translate }}
+              @if (row.vatRate) {
+                <span class="vat-rate">{{ row.vatRate | mxIvaAmount: 0 }}%</span>
+              }
+            </th>
             @for (col of columns; track col.key) {
               <td
-                [class.zero]="!row[col.key]"
+                [class.zero]="vatState === 'ready' ? isZero(row[col.key]) : !row[col.key]"
                 [class.paid]="col.key === 'paid' && row[col.key] > 0"
                 [class.due]="col.key === 'overdue' && row[col.key] > 0"
               >
-                {{ row[col.key] | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+                @if (vatState === 'ready') {
+                  {{ row[col.key] | mxIvaAmount: vatDigits : currencyCode }}
+                } @else {
+                  {{ row[col.key] | currency: currencyCode : 'symbol-narrow' : '1.2-2' }}
+                }
               </td>
             }
           </tr>

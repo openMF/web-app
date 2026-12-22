@@ -13960,5 +13960,21 @@
       "INTEREST_VAT": "이자 부가가치세",
       "FEE_VAT": "수수료 부가가치세"
     }
+  },
+  "mxIva": {
+    "summary": {
+      "principal": "원금",
+      "ordinaryInterestVat": "일반 이자 부가가치세",
+      "fees": "수수료",
+      "feeVat": "수수료 부가가치세",
+      "moratoryInterestVat": "연체 이자 부가가치세"
+    },
+    "loading": "부가가치세 내역을 불러오는 중…",
+    "forbidden": "부가가치세 내역을 볼 권한이 없습니다.",
+    "stale": "부가가치세 내역이 표시된 금액과 일치하지 않습니다. 대출을 다시 불러오세요.",
+    "unavailableService": "부가가치세 내역을 사용할 수 없습니다. 원래 금액이 표시됩니다.",
+    "ordinaryInterest": "정상 이자",
+    "lateInterest": "연체 이자",
+    "otherPenalties": "기타 위약금"
   }
 }

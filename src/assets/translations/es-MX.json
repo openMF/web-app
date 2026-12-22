@@ -14099,5 +14099,21 @@
       "INTEREST_VAT": "IVA sobre intereses",
       "FEE_VAT": "IVA del cargo"
     }
+  },
+  "mxIva": {
+    "summary": {
+      "principal": "Capital",
+      "ordinaryInterestVat": "IVA del interés ordinario",
+      "fees": "Comisiones",
+      "feeVat": "IVA de comisiones",
+      "moratoryInterestVat": "IVA del interés moratorio"
+    },
+    "loading": "Cargando el desglose del IVA…",
+    "forbidden": "No tiene permiso para consultar el desglose del IVA.",
+    "stale": "El desglose del IVA no coincide con los importes mostrados. Vuelva a cargar el préstamo para verlo.",
+    "unavailableService": "El desglose del IVA no está disponible. Se muestran los importes originales.",
+    "ordinaryInterest": "Interés ordinario",
+    "lateInterest": "Interés moratorio",
+    "otherPenalties": "Otras penalizaciones"
   }
 }

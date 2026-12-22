@@ -13948,5 +13948,21 @@
       "INTEREST_VAT": "Faizə görə ƏDV",
       "FEE_VAT": "Komissiya üzrə ƏDV"
     }
+  },
+  "mxIva": {
+    "summary": {
+      "principal": "Əsas borc",
+      "ordinaryInterestVat": "Adi faiz üzrə ƏDV",
+      "fees": "Komissiyalar",
+      "feeVat": "Komissiyalar üzrə ƏDV",
+      "moratoryInterestVat": "Gecikmə faizi üzrə ƏDV"
+    },
+    "loading": "ƏDV bölgüsü yüklənir…",
+    "forbidden": "ƏDV bölgüsünə baxmaq üçün icazəniz yoxdur.",
+    "stale": "ƏDV bölgüsü göstərilən məbləğlərlə uyğun gəlmir. Krediti yenidən yükləyin.",
+    "unavailableService": "ƏDV bölgüsü əlçatan deyil. İlkin məbləğlər göstərilir.",
+    "ordinaryInterest": "Adi faiz",
+    "lateInterest": "Gecikmə faizi",
+    "otherPenalties": "Digər cərimələr"
   }
 }

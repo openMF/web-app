@@ -13960,5 +13960,21 @@
       "INTEREST_VAT": "Palūkanų PVM",
       "FEE_VAT": "Mokesčio PVM"
     }
+  },
+  "mxIva": {
+    "summary": {
+      "principal": "Pagrindinė suma",
+      "ordinaryInterestVat": "Įprastų palūkanų PVM",
+      "fees": "Komisiniai",
+      "feeVat": "Komisinių PVM",
+      "moratoryInterestVat": "Delspinigių PVM"
+    },
+    "loading": "Įkeliamas PVM išskaidymas…",
+    "forbidden": "Neturite leidimo peržiūrėti PVM išskaidymo.",
+    "stale": "PVM išskaidymas nesutampa su rodomomis sumomis. Iš naujo įkelkite paskolą.",
+    "unavailableService": "PVM išskaidymas nepasiekiamas. Rodomos pradinės sumos.",
+    "ordinaryInterest": "Įprastinės palūkanos",
+    "lateInterest": "Delspinigiai",
+    "otherPenalties": "Kitos baudos"
   }
 }

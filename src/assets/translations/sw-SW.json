@@ -13960,5 +13960,21 @@
       "INTEREST_VAT": "VAT ya riba",
       "FEE_VAT": "VAT ya ada"
     }
+  },
+  "mxIva": {
+    "summary": {
+      "principal": "Mtaji",
+      "ordinaryInterestVat": "VAT ya riba ya kawaida",
+      "fees": "Kamisheni",
+      "feeVat": "VAT ya kamisheni",
+      "moratoryInterestVat": "VAT ya riba ya kuchelewa"
+    },
+    "loading": "Inapakia mchanganuo wa VAT…",
+    "forbidden": "Huna ruhusa ya kuona mchanganuo wa VAT.",
+    "stale": "Mchanganuo wa VAT haulingani na kiasi kinachoonyeshwa. Pakia mkopo upya.",
+    "unavailableService": "Mchanganuo wa VAT haupatikani. Kiasi cha awali kinaonyeshwa.",
+    "ordinaryInterest": "Riba ya kawaida",
+    "lateInterest": "Riba ya kuchelewa",
+    "otherPenalties": "Adhabu nyingine"
   }
 }

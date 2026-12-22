@@ -13960,5 +13960,21 @@
       "INTEREST_VAT": "IVA sobre juros",
       "FEE_VAT": "IVA sobre encargos"
     }
+  },
+  "mxIva": {
+    "summary": {
+      "principal": "Capital",
+      "ordinaryInterestVat": "IVA dos juros remuneratórios",
+      "fees": "Comissões",
+      "feeVat": "IVA das comissões",
+      "moratoryInterestVat": "IVA dos juros de mora"
+    },
+    "loading": "A carregar a discriminação do IVA…",
+    "forbidden": "Não tem permissão para consultar a discriminação do IVA.",
+    "stale": "A discriminação do IVA não corresponde aos montantes apresentados. Recarregue o empréstimo para a ver.",
+    "unavailableService": "A discriminação do IVA não está disponível. São apresentados os montantes originais.",
+    "ordinaryInterest": "Juros ordinários",
+    "lateInterest": "Juros de mora",
+    "otherPenalties": "Outras penalizações"
   }
 }

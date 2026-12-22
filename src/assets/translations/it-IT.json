@@ -13960,5 +13960,21 @@
       "INTEREST_VAT": "IVA sugli interessi",
       "FEE_VAT": "IVA sugli oneri"
     }
+  },
+  "mxIva": {
+    "summary": {
+      "principal": "Capitale",
+      "ordinaryInterestVat": "IVA sugli interessi ordinari",
+      "fees": "Commissioni",
+      "feeVat": "IVA sulle commissioni",
+      "moratoryInterestVat": "IVA sugli interessi di mora"
+    },
+    "loading": "Caricamento del dettaglio IVA…",
+    "forbidden": "Non hai l'autorizzazione per visualizzare il dettaglio IVA.",
+    "stale": "Il dettaglio IVA non corrisponde agli importi mostrati. Ricarica il prestito per visualizzarlo.",
+    "unavailableService": "Il dettaglio IVA non è disponibile. Vengono mostrati gli importi originali.",
+    "ordinaryInterest": "Interessi ordinari",
+    "lateInterest": "Interessi di mora",
+    "otherPenalties": "Altre penali"
   }
 }

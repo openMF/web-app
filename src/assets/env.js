@@ -151,6 +151,9 @@
 
   window['env']['enableNpaAccounting'] = false;
 
+  // Mexican VAT (IVA) breakdown from the MX IVA plugin in the loan General tab
+  window['env']['enableMxIva'] = false;
+
   // Password Configuration
   window['env']['minPasswordLength'] = 8;
 

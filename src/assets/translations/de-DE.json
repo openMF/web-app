@@ -13962,5 +13962,21 @@
       "INTEREST_VAT": "MwSt. auf Zinsen",
       "FEE_VAT": "MwSt. auf Gebühren"
     }
+  },
+  "mxIva": {
+    "summary": {
+      "principal": "Kapital",
+      "ordinaryInterestVat": "MwSt. auf reguläre Zinsen",
+      "fees": "Gebühren",
+      "feeVat": "MwSt. auf Gebühren",
+      "moratoryInterestVat": "MwSt. auf Verzugszinsen"
+    },
+    "loading": "MwSt.-Aufschlüsselung wird geladen…",
+    "forbidden": "Sie haben keine Berechtigung, die MwSt.-Aufschlüsselung anzuzeigen.",
+    "stale": "Die MwSt.-Aufschlüsselung stimmt nicht mit den angezeigten Beträgen überein. Laden Sie das Darlehen neu, um sie anzuzeigen.",
+    "unavailableService": "Die MwSt.-Aufschlüsselung ist nicht verfügbar. Es werden die ursprünglichen Beträge angezeigt.",
+    "ordinaryInterest": "Ordentliche Zinsen",
+    "lateInterest": "Verzugszinsen",
+    "otherPenalties": "Sonstige Strafgebühren"
   }
 }
