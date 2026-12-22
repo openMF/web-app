@@ -77,7 +77,7 @@ const routes: Routes = [
                 component: InterestRateChartTabComponent,
                 data: {
                   title: 'Recurring Deposit Account Interest Rate Chart',
-                  breadcrumb: 'Interest Rate Chart',
+                  breadcrumb: 'labels.heading.Interest Rate Chart',
                   routeParamBreadcrumb: false
                 }
               },
@@ -166,6 +166,7 @@ const routes: Routes = [
                   {
                     path: 'edit',
                     component: EditTransactionComponent,
+                    data: { breadcrumb: 'Edit', routeParamBreadcrumb: false },
                     resolve: {
                       recurringDepositsAccountTransactionTemplate: RecurringDepositsAccountTransactionTemplateResolver
                     }
