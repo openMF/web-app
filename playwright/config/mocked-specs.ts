@@ -21,6 +21,7 @@
  * still runs, just in the slower backend job.
  */
 export const MOCKED_SPECS: string[] = [
+  'account-transfers/make-account-transfer.spec.ts',
   'audit-workspace.spec.ts',
   'backend-info-status-bar.spec.ts',
   'base-teller-transaction-history-receipts.spec.ts',
