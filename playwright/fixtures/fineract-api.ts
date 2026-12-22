@@ -120,6 +120,15 @@ export class FineractApiClient {
   }
 
   /**
+   * Fetches the reports of the tenant, every engine included.
+   * @returns The report list, as `GET /reports` returns it
+   */
+  async getReports(): Promise<any[]> {
+    const res = await this.ctx.get('/fineract-provider/api/v1/reports');
+    return this.validateResponse(res, 'getReports');
+  }
+
+  /**
    * Creates a client using the supplied request payload.
    * @param data - The client creation payload
    * @returns The Fineract create-client response payload

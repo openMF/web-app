@@ -1251,6 +1251,10 @@ export interface ReportsCatalogSelectors {
   reportRow: string;
   /** The row's report-name span, used for text matching. */
   reportRowName: string;
+  /** The row's engine label (`Table`, `BIRT`, ...). */
+  reportRowEngine: string;
+  /** Shown instead of the rows when nothing matches the filters. */
+  emptyState: string;
   /** Pinned strip card. */
   pinnedCard: string;
 }
@@ -1260,6 +1264,8 @@ export const REPORTS_CATALOG_SELECTORS: ReportsCatalogSelectors = {
   engineChip: 'mifosx-reports .chip-rail button.chip',
   reportRow: 'mifosx-reports a.row',
   reportRowName: '.r-name-text',
+  reportRowEngine: '.r-engine',
+  emptyState: 'mifosx-reports .empty-state',
   pinnedCard: 'mifosx-reports a.feature-card'
 };
 
@@ -1306,6 +1312,22 @@ export interface RunReportSelectors {
   pentahoFrame: string;
   /** Download link the renderer shows for an output it will not preview. */
   pentahoDownloadLink: string;
+  /** Title of the run screen; holds the report name. */
+  heading: string;
+  /** One parameter field: its label and its control. */
+  parameterField: string;
+  /** Table renderer: the results table. */
+  resultsTable: string;
+  /** Table renderer: one row of results. */
+  resultsRow: string;
+  /** BIRT renderer's frame for HTML output, sandboxed like the Pentaho one. */
+  birtFrame: string;
+  /** BIRT renderer: the "Download PDF" link above the PDF preview. */
+  birtPdfDownloadLink: string;
+  /** BIRT renderer: the PDF preview. */
+  birtPdfPreview: string;
+  /** BIRT renderer: download link for an output it will not preview. */
+  birtDownloadLink: string;
 }
 
 export const RUN_REPORT_SELECTORS: RunReportSelectors = {
@@ -1314,5 +1336,13 @@ export const RUN_REPORT_SELECTORS: RunReportSelectors = {
   outputTypeTag: '.tag',
   resultsShell: 'mifosx-run-report .results-shell',
   pentahoFrame: 'mifosx-pentaho iframe',
-  pentahoDownloadLink: 'mifosx-pentaho .pentaho-download__link'
+  pentahoDownloadLink: 'mifosx-pentaho .pentaho-download__link',
+  heading: 'mifosx-run-report .page-head h1',
+  parameterField: 'mifosx-run-report form .field',
+  resultsTable: 'mifosx-table-and-sms table#report-table',
+  resultsRow: 'mifosx-table-and-sms table#report-table tr.rep-row',
+  birtFrame: 'mifosx-birt iframe',
+  birtPdfDownloadLink: 'mifosx-birt a[download$=".pdf"]',
+  birtPdfPreview: 'mifosx-birt mifosx-birt-pdf-preview',
+  birtDownloadLink: 'mifosx-birt .birt-download__link'
 };
