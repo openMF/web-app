@@ -1630,6 +1630,8 @@
     "validation.emailInvalid": "E-Mail ist ungültig",
     "validation.requiredField": "{{label}} ist ein Pflichtfeld.",
     "validation.mustBeAtLeast": "{{field}} muss mindestens {{min}} betragen",
+    "validation.mustBeAtMost": "{{field}} darf höchstens {{max}} betragen",
+    "validation.mustBeBetween": "{{field}} muss zwischen {{min}} und {{max}} liegen",
     "validation.mustBePositive": "{{field}} muss eine positive Zahl sein.",
     "breach": {
       "alreadyDisabled": "Die Verstoßbewertung ist für dieses Darlehen bereits deaktiviert.",

@@ -1628,6 +1628,8 @@
     "validation.emailInvalid": "Barua pepe si sahihi",
     "validation.requiredField": "{{label}} ni sehemu inayohitajika.",
     "validation.mustBeAtLeast": "{{field}} lazima iwe angalau {{min}}",
+    "validation.mustBeAtMost": "{{field}} lazima iwe isiyozidi {{max}}",
+    "validation.mustBeBetween": "{{field}} lazima iwe kati ya {{min}} na {{max}}",
     "validation.mustBePositive": "{{field}} lazima iwe nambari chanya.",
     "breach": {
       "alreadyDisabled": "Tathmini ya ukiukaji tayari imezimwa kwa mkopo huu.",

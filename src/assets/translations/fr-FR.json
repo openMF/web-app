@@ -1628,6 +1628,8 @@
     "validation.emailInvalid": "E-mail non valide",
     "validation.requiredField": "{{label}} est un champ obligatoire.",
     "validation.mustBeAtLeast": "{{field}} doit être au moins {{min}}",
+    "validation.mustBeAtMost": "{{field}} doit être au plus {{max}}",
+    "validation.mustBeBetween": "{{field}} doit être compris entre {{min}} et {{max}}",
     "validation.mustBePositive": "{{field}} doit être un nombre positif.",
     "breach": {
       "alreadyDisabled": "L'évaluation des manquements est déjà désactivée pour ce prêt.",

@@ -1628,6 +1628,8 @@
     "validation.emailInvalid": "इमेल मान्य छैन",
     "validation.requiredField": "{{label}} एक आवश्यक फिल्ड हो।",
     "validation.mustBeAtLeast": "{{field}} कम्तिमा {{min}} हुनुपर्छ",
+    "validation.mustBeAtMost": "{{field}} बढीमा {{max}} हुनुपर्छ",
+    "validation.mustBeBetween": "{{field}} {{min}} र {{max}} बीच हुनुपर्छ",
     "validation.mustBePositive": "{{field}} धनात्मक संख्या हुनुपर्छ।",
     "breach": {
       "alreadyDisabled": "यो ऋणको उल्लंघन मूल्यांकन पहिले नै असक्षम छ।",

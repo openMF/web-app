@@ -1628,6 +1628,8 @@
     "validation.emailInvalid": "El. paštas neteisingas",
     "validation.requiredField": "{{label}} yra privalomas laukas.",
     "validation.mustBeAtLeast": "{{field}} turi būti bent {{min}}",
+    "validation.mustBeAtMost": "{{field}} turi būti ne daugiau kaip {{max}}",
+    "validation.mustBeBetween": "{{field}} turi būti nuo {{min}} iki {{max}}",
     "validation.mustBePositive": "{{field}} turi būti teigiamas skaičius.",
     "breach": {
       "alreadyDisabled": "Šios paskolos pažeidimų vertinimas jau išjungtas.",

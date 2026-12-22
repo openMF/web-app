@@ -383,6 +383,15 @@
             <strong>{{ 'labels.commons.required' | translate }}</strong>
           </mat-error>
         }
+        @if (loansAccountTermsForm.controls.numberOfRepayments.getError('outOfRange'); as range) {
+          <mat-error>
+            {{
+              outOfRangeMessageKey(range)
+                | translate
+                  : { field: ('labels.inputs.Number of repayments' | translate), min: range.min, max: range.max }
+            }}
+          </mat-error>
+        }
       </mat-form-field>
 
       @if (loansAccountTermsData?.canDefineInstallmentAmount) {
@@ -583,6 +592,15 @@
           }
           @if (loansAccountTermsForm.get('interestRatePerPeriod')?.hasError('pattern')) {
             <mat-error>{{ 'errors.validation.maxDecimals' | translate: { decimals: 6 } }}</mat-error>
+          }
+          @if (loansAccountTermsForm.get('interestRatePerPeriod')?.getError('outOfRange'); as range) {
+            <mat-error>
+              {{
+                outOfRangeMessageKey(range)
+                  | translate
+                    : { field: ('labels.inputs.Nominal interest rate' | translate), min: range.min, max: range.max }
+              }}
+            </mat-error>
           }
         </mat-form-field>
         <mat-form-field class="flex-fill flex-23">

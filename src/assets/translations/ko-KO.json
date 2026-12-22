@@ -1628,6 +1628,8 @@
     "validation.emailInvalid": "유효하지 않은 이메일",
     "validation.requiredField": "{{label}}은(는) 필수 필드입니다.",
     "validation.mustBeAtLeast": "{{field}}은(는) 최소 {{min}}이어야 합니다",
+    "validation.mustBeAtMost": "{{field}}은(는) 최대 {{max}}이어야 합니다",
+    "validation.mustBeBetween": "{{field}}은(는) {{min}}에서 {{max}} 사이여야 합니다",
     "validation.mustBePositive": "{{field}}은(는) 양수여야 합니다.",
     "breach": {
       "alreadyDisabled": "이 대출의 위반 평가는 이미 비활성화되어 있습니다.",

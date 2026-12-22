@@ -1307,6 +1307,8 @@
     "validation.emailInvalid": "E-poçt etibarlı deyil",
     "validation.requiredField": "{{label}} məcburi sahədir.",
     "validation.mustBeAtLeast": "{{field}} ən azı {{min}} olmalıdır",
+    "validation.mustBeAtMost": "{{field}} ən çoxu {{max}} olmalıdır",
+    "validation.mustBeBetween": "{{field}} {{min}} ilə {{max}} arasında olmalıdır",
     "validation.mustBePositive": "{{field}} müsbət ədəd olmalıdır.",
     "validation.invalidTime": "Düzgün vaxt daxil edin.",
     "officeSchedules": {

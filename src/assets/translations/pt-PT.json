@@ -1628,6 +1628,8 @@
     "validation.emailInvalid": "Email inválido",
     "validation.requiredField": "{{label}} é um campo obrigatório.",
     "validation.mustBeAtLeast": "{{field}} deve ser pelo menos {{min}}",
+    "validation.mustBeAtMost": "{{field}} deve ser no máximo {{max}}",
+    "validation.mustBeBetween": "{{field}} deve estar entre {{min}} e {{max}}",
     "validation.mustBePositive": "{{field}} deve ser um número positivo.",
     "breach": {
       "alreadyDisabled": "A avaliação de violações já está desativada para este empréstimo.",

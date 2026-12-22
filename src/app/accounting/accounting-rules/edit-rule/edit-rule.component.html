@@ -149,7 +149,7 @@
         <button
           mat-raised-button
           color="primary"
-          [disabled]="accountingRuleForm.pristine || !accountingRuleForm.valid"
+          [disabled]="accountingRuleForm.pristine || !accountingRuleForm.valid || isSubmitting"
           *mifosxHasPermission="'UPDATE_ACCOUNTINGRULE'"
         >
           {{ 'labels.buttons.Submit' | translate }}
