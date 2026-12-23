@@ -169,6 +169,10 @@ export interface EditablePeriod extends RepaymentSchedulePeriod {
   originalDueDate?: string;
   /** Installment amount of the unmodified schedule, to detect reverted edits. */
   originalTotalDueForPeriod?: number;
+  /** True when the principal was edited, to highlight the principal cell. */
+  principalChanged?: boolean;
+  /** Principal of the unmodified schedule, to detect reverted edits. */
+  originalPrincipalDue?: number;
   /** Raw due date of the unmodified schedule, to restore the row when it is marked for deletion. */
   originalDueDateValue?: number[];
   /** True when the installment is marked for deletion via `exceptions.deletedinstallments`. */
@@ -193,11 +197,12 @@ export interface RepaymentScheduleEditCache {
 /**
  * One entry of the `exceptions.modifiedinstallments` array of the Fineract
  * loan schedule variations API. `dueDate` identifies the original installment;
- * `installmentAmount` and `modifiedDueDate` carry the requested changes.
+ * `installmentAmount` or `principal`, and `modifiedDueDate` carry the requested changes.
  */
 export interface ScheduleChangeRecord {
   dueDate: string;
   installmentAmount?: number;
+  principal?: number;
   modifiedDueDate?: string;
 }
 
