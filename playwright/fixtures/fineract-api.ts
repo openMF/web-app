@@ -34,6 +34,50 @@ export class FineractApiClient {
 
   private static readonly CREATE_RACE_RETRY_DELAY_MS = 250;
   private static readonly CREATE_RACE_RETRY_COUNT = 2;
+
+  // GL account types and product accounting rules, as listed by
+  // `/glaccounts/template` and the product templates.
+  private static readonly GL_TYPE_ASSET = 1;
+  private static readonly GL_TYPE_LIABILITY = 2;
+  private static readonly GL_TYPE_INCOME = 4;
+  private static readonly GL_TYPE_EXPENSE = 5;
+  /** `usage` - a detail account, one that can be posted to. */
+  private static readonly GL_USAGE_DETAIL = 1;
+  /** `accountingRule` - cash based. */
+  private static readonly ACCOUNTING_RULE_CASH = 2;
+
+  /**
+   * The GL accounts the accounting-enabled E2E products post to. A small
+   * chart of its own, so the seed does not depend on what a tenant
+   * already has. Keys are what the product payloads refer to.
+   */
+  static readonly E2E_GL_ACCOUNTS = {
+    cash: { name: 'E2E Cash', glCode: 'E2E-1000', type: FineractApiClient.GL_TYPE_ASSET },
+    loanPortfolio: { name: 'E2E Loan Portfolio', glCode: 'E2E-1100', type: FineractApiClient.GL_TYPE_ASSET },
+    loanTransfersInSuspense: {
+      name: 'E2E Loan Transfers In Suspense',
+      glCode: 'E2E-1300',
+      type: FineractApiClient.GL_TYPE_ASSET
+    },
+    savingsOverdraftPortfolio: {
+      name: 'E2E Savings Overdraft Portfolio',
+      glCode: 'E2E-1400',
+      type: FineractApiClient.GL_TYPE_ASSET
+    },
+    savingsControl: { name: 'E2E Savings Control', glCode: 'E2E-2000', type: FineractApiClient.GL_TYPE_LIABILITY },
+    loanOverpayments: { name: 'E2E Loan Overpayments', glCode: 'E2E-2100', type: FineractApiClient.GL_TYPE_LIABILITY },
+    savingsTransfersInSuspense: {
+      name: 'E2E Savings Transfers In Suspense',
+      glCode: 'E2E-2200',
+      type: FineractApiClient.GL_TYPE_LIABILITY
+    },
+    interestIncome: { name: 'E2E Interest Income', glCode: 'E2E-4000', type: FineractApiClient.GL_TYPE_INCOME },
+    feeIncome: { name: 'E2E Fee Income', glCode: 'E2E-4100', type: FineractApiClient.GL_TYPE_INCOME },
+    penaltyIncome: { name: 'E2E Penalty Income', glCode: 'E2E-4200', type: FineractApiClient.GL_TYPE_INCOME },
+    recoveryIncome: { name: 'E2E Recovery Income', glCode: 'E2E-4300', type: FineractApiClient.GL_TYPE_INCOME },
+    writeOffs: { name: 'E2E Write-offs', glCode: 'E2E-5000', type: FineractApiClient.GL_TYPE_EXPENSE },
+    interestOnSavings: { name: 'E2E Interest On Savings', glCode: 'E2E-5100', type: FineractApiClient.GL_TYPE_EXPENSE }
+  } as const;
   private ctx!: APIRequestContext;
 
   /**
@@ -88,7 +132,12 @@ export class FineractApiClient {
    */
   private isRecoverableDuplicateError(error: unknown): boolean {
     const message = error instanceof Error ? error.message : String(error);
-    return /409|duplicate|already exists|resource already exists|unique/i.test(message);
+    // "data integrity issue": on PostgreSQL Fineract does not recognise a
+    // unique-key violation on some resources (savings products are one)
+    // and reports it as an unknown data integrity issue. The callers look
+    // the resource up again after this, so a real integrity error still
+    // ends in a failure.
+    return /409|duplicate|already exists|resource already exists|unique|data integrity issue/i.test(message);
   }
 
   /**
@@ -696,6 +745,28 @@ export class FineractApiClient {
       dateFormat: FineractApiClient.DEFAULT_DATE_FORMAT,
       locale: FineractApiClient.DEFAULT_LOCALE
     });
+  }
+
+  /**
+   * Posts a repayment against an active loan.
+   *
+   * Goes to the transactions endpoint, not the loan command endpoint
+   * that approve and disburse use.
+   * @param loanId - The loan id to repay
+   * @param transactionDate - The repayment date in Fineract's expected format
+   * @param transactionAmount - The amount repaid
+   * @returns The repayment response payload
+   */
+  async repayLoan(loanId: number, transactionDate: string, transactionAmount: number): Promise<any> {
+    const res = await this.ctx.post(`/fineract-provider/api/v1/loans/${loanId}/transactions?command=repayment`, {
+      data: {
+        transactionDate,
+        transactionAmount,
+        dateFormat: FineractApiClient.DEFAULT_DATE_FORMAT,
+        locale: FineractApiClient.DEFAULT_LOCALE
+      }
+    });
+    return this.validateResponse(res, 'repayLoan');
   }
 
   /**
@@ -1475,6 +1546,267 @@ export class FineractApiClient {
     }
     const body = await res.json();
     return body?.enabled === true;
+  }
+
+  // ── Accounting ───────────────────────────────────────────────
+
+  /**
+   * Fetches the chart of accounts.
+   * @returns Every GL account of the tenant
+   */
+  async getGlAccounts(): Promise<any[]> {
+    const res = await this.ctx.get('/fineract-provider/api/v1/glaccounts');
+    return this.validateResponse(res, 'getGlAccounts');
+  }
+
+  /**
+   * Creates a GL account using the supplied request payload.
+   * @param data - The GL account creation payload
+   * @returns The Fineract create-GL-account response payload
+   */
+  async createGlAccount(data: Record<string, unknown>): Promise<any> {
+    const res = await this.ctx.post('/fineract-provider/api/v1/glaccounts', { data });
+    return this.validateResponse(res, 'createGlAccount');
+  }
+
+  /**
+   * Finds a shared resource by a stable key, or creates it.
+   *
+   * Several workers can reach the same seed on a cold tenant and only
+   * one create can win. A loser gets a duplicate error, waits and looks
+   * the resource up again. Same approach as
+   * {@link ensureMinimalLoanProduct}.
+   *
+   * @param operation - Name used in the error message
+   * @param find - Returns the existing resource, or undefined
+   * @param create - Creates the resource and returns it in the shape `find` returns
+   */
+  private async findOrCreate<T>(
+    operation: string,
+    find: () => Promise<T | undefined>,
+    create: () => Promise<T>
+  ): Promise<T> {
+    let lastError: unknown;
+    for (let attempt = 0; attempt <= FineractApiClient.CREATE_RACE_RETRY_COUNT; attempt += 1) {
+      const existing = await find();
+      if (existing !== undefined) {
+        return existing;
+      }
+
+      try {
+        return await create();
+      } catch (error) {
+        if (!this.isRecoverableDuplicateError(error)) {
+          throw error;
+        }
+        lastError = error;
+        await this.waitForCreateRaceRetry();
+      }
+    }
+
+    const afterRetries = await find();
+    if (afterRetries !== undefined) {
+      return afterRetries;
+    }
+    const cause = lastError instanceof Error ? lastError.message : String(lastError);
+    throw new Error(`Fineract API error [${operation}]: could not find or create the resource. Last error: ${cause}`);
+  }
+
+  /**
+   * Ensures the GL accounts used by the accounting-enabled E2E products
+   * exist, and returns their ids by role.
+   *
+   * Accounts are matched by `glCode`, which Fineract keeps unique.
+   * @returns GL account id per role, see `E2E_GL_ACCOUNTS`
+   */
+  async ensureE2EGlAccounts(): Promise<Record<keyof typeof FineractApiClient.E2E_GL_ACCOUNTS, number>> {
+    const definitions = FineractApiClient.E2E_GL_ACCOUNTS;
+    const roles = Object.keys(definitions) as Array<keyof typeof definitions>;
+    const ids = {} as Record<keyof typeof definitions, number>;
+
+    let existing = await this.getGlAccounts();
+    for (const role of roles) {
+      const definition = definitions[role];
+      let listingIsFresh = true;
+      const account = await this.findOrCreate<{ id: number }>(
+        'ensureE2EGlAccounts',
+        async () => {
+          // One listing serves every role. It is read again only after a
+          // create lost to another worker.
+          if (!listingIsFresh) {
+            existing = await this.getGlAccounts();
+          }
+          listingIsFresh = false;
+          return existing.find((candidate) => candidate.glCode === definition.glCode);
+        },
+        async () => {
+          const created = await this.createGlAccount({
+            name: definition.name,
+            glCode: definition.glCode,
+            type: definition.type,
+            usage: FineractApiClient.GL_USAGE_DETAIL,
+            manualEntriesAllowed: true,
+            description: 'Seeded for Playwright tests'
+          });
+          return { id: created.resourceId };
+        }
+      );
+      ids[role] = account.id;
+    }
+
+    return ids;
+  }
+
+  /**
+   * Ensures a loan product with cash-based accounting exists.
+   *
+   * Same terms as {@link ensureMinimalLoanProduct}, plus the GL mappings
+   * Fineract requires for cash accounting. A disbursement or repayment
+   * on a loan of this product writes journal entries, which the minimal
+   * product (accounting off) never does.
+   *
+   * @param options - Optional product identifiers to match or create
+   * @returns The existing or created loan product
+   */
+  async ensureAccountingLoanProduct(
+    options: {
+      name?: string;
+      shortName?: string;
+    } = {}
+  ): Promise<any> {
+    const name = options.name ?? 'E2E Loan Product With Accounting';
+    const shortName = options.shortName ?? 'E2LA';
+    const findProduct = async () =>
+      (await this.getLoanProductsBasicDetails()).find(
+        (product) => product.name === name && product.shortName === shortName
+      );
+
+    return this.findOrCreate('ensureAccountingLoanProduct', findProduct, async () => {
+      const gl = await this.ensureE2EGlAccounts();
+      const createdProduct = await this.createLoanProduct({
+        name,
+        shortName,
+        description: 'Seeded for Playwright tests, cash-based accounting',
+        includeInBorrowerCycle: false,
+        currencyCode: FineractApiClient.DEFAULT_CURRENCY_CODE,
+        digitsAfterDecimal: 2,
+        principal: 1000,
+        numberOfRepayments: 1,
+        repaymentEvery: 1,
+        repaymentFrequencyType: 2,
+        interestRatePerPeriod: 0,
+        interestRateFrequencyType: 2,
+        amortizationType: 1,
+        interestType: 0,
+        interestCalculationPeriodType: 1,
+        transactionProcessingStrategyCode: 'mifos-standard-strategy',
+        daysInMonthType: 1,
+        daysInYearType: 1,
+        accountingRule: FineractApiClient.ACCOUNTING_RULE_CASH,
+        fundSourceAccountId: gl.cash,
+        loanPortfolioAccountId: gl.loanPortfolio,
+        transfersInSuspenseAccountId: gl.loanTransfersInSuspense,
+        interestOnLoanAccountId: gl.interestIncome,
+        incomeFromFeeAccountId: gl.feeIncome,
+        incomeFromPenaltyAccountId: gl.penaltyIncome,
+        incomeFromRecoveryAccountId: gl.recoveryIncome,
+        writeOffAccountId: gl.writeOffs,
+        overpaymentLiabilityAccountId: gl.loanOverpayments,
+        loanScheduleType: 'CUMULATIVE',
+        loanScheduleProcessingType: 'HORIZONTAL',
+        isInterestRecalculationEnabled: false,
+        dateFormat: FineractApiClient.DEFAULT_DATE_FORMAT,
+        locale: FineractApiClient.DEFAULT_LOCALE,
+        charges: []
+      });
+
+      return { id: createdProduct.resourceId, name, shortName };
+    });
+  }
+
+  /**
+   * Ensures a savings product with cash-based accounting exists.
+   *
+   * Same terms as {@link ensureMinimalSavingsProduct}, plus the GL
+   * mappings Fineract requires for cash accounting, so deposits and
+   * withdrawals write journal entries.
+   *
+   * @param options - Optional product identifiers to match or create
+   * @returns The existing or created savings product
+   */
+  async ensureAccountingSavingsProduct(
+    options: {
+      name?: string;
+      shortName?: string;
+    } = {}
+  ): Promise<any> {
+    const name = options.name ?? 'E2E Savings Product With Accounting';
+    const shortName = options.shortName ?? 'E2SA';
+    const findProduct = async () =>
+      (await this.getSavingsProducts()).find((product) => product.name === name && product.shortName === shortName);
+
+    return this.findOrCreate('ensureAccountingSavingsProduct', findProduct, async () => {
+      const gl = await this.ensureE2EGlAccounts();
+      const createdProduct = await this.createSavingsProduct({
+        name,
+        shortName,
+        description: 'Seeded for Playwright tests, cash-based accounting',
+        currencyCode: FineractApiClient.DEFAULT_CURRENCY_CODE,
+        digitsAfterDecimal: 2,
+        inMultiplesOf: 0,
+        nominalAnnualInterestRate: FineractApiClient.DEFAULT_SAVINGS_INTEREST_RATE,
+        interestCompoundingPeriodType: FineractApiClient.SAVINGS_COMPOUNDING_DAILY,
+        interestPostingPeriodType: FineractApiClient.SAVINGS_POSTING_MONTHLY,
+        interestCalculationType: FineractApiClient.SAVINGS_CALCULATION_DAILY_BALANCE,
+        interestCalculationDaysInYearType: FineractApiClient.SAVINGS_DAYS_IN_YEAR_365,
+        accountingRule: FineractApiClient.ACCOUNTING_RULE_CASH,
+        savingsReferenceAccountId: gl.cash,
+        overdraftPortfolioControlId: gl.savingsOverdraftPortfolio,
+        savingsControlAccountId: gl.savingsControl,
+        transfersInSuspenseAccountId: gl.savingsTransfersInSuspense,
+        interestOnSavingsAccountId: gl.interestOnSavings,
+        writeOffAccountId: gl.writeOffs,
+        incomeFromFeeAccountId: gl.feeIncome,
+        incomeFromPenaltyAccountId: gl.penaltyIncome,
+        incomeFromInterestId: gl.interestIncome,
+        withdrawalFeeForTransfers: false,
+        // No `dateFormat`: /savingsproducts rejects it, see ensureMinimalSavingsProduct.
+        locale: FineractApiClient.DEFAULT_LOCALE,
+        charges: []
+      });
+
+      return { id: createdProduct.resourceId, name, shortName };
+    });
+  }
+
+  /**
+   * Fetches the journal entries written for one loan or one savings
+   * account.
+   *
+   * Each entry is one side of a posting: `glAccountCode`,
+   * `entryType.value` (`DEBIT` or `CREDIT`), `amount` and the
+   * `transactionId` it belongs to (`L<id>` for a loan transaction,
+   * `S<id>` for a savings one).
+   *
+   * @param filter - The account to read entries for. Exactly one id is expected
+   * @returns The journal entries, newest first
+   */
+  async getJournalEntries(filter: { loanId?: number; savingsId?: number }): Promise<any[]> {
+    const params = new URLSearchParams();
+    if (filter.loanId !== undefined) {
+      params.set('loanId', String(filter.loanId));
+    }
+    if (filter.savingsId !== undefined) {
+      params.set('savingsId', String(filter.savingsId));
+    }
+    if ([...params.keys()].length !== 1) {
+      // Without a filter Fineract returns the whole ledger of the tenant.
+      throw new Error('getJournalEntries: pass exactly one of loanId or savingsId');
+    }
+
+    const res = await this.ctx.get(`/fineract-provider/api/v1/journalentries?${params.toString()}`);
+    const body = await this.validateResponse(res, 'getJournalEntries');
+    return body.pageItems ?? [];
   }
 
   /**

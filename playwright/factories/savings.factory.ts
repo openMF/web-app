@@ -46,10 +46,22 @@ import { resolveProductId } from './_shared';
  */
 export const E2E_SAVINGS_PRODUCT_NAME = 'E2E Savings Product';
 
+/**
+ * Name of the shared savings product with cash-based accounting seeded
+ * by `ApiSetupManager#ensureAccountingSavingsProduct`.
+ */
+export const E2E_ACCOUNTING_SAVINGS_PRODUCT_NAME = 'E2E Savings Product With Accounting';
+
 /** Caller-supplied tweaks accepted by every savings factory in this module. */
 export interface CreateTestSavingsAccountOverrides {
   /** Fineract savings product id. Defaults to the shared minimal E2E product. */
   savingsProductId?: number;
+  /**
+   * Use the shared product with cash-based accounting, so deposits and
+   * withdrawals write journal entries. Ignored when `savingsProductId`
+   * is given.
+   */
+  withAccounting?: boolean;
   /**
    * Submitted-on date. Defaults to {@link DEFAULT_ACCOUNT_OPENING_DATE},
    * matching the loan factory's default so specs combining both
@@ -114,7 +126,10 @@ export async function createTestSavingsAccount(
 
   let savingsProductId = overrides.savingsProductId;
   if (savingsProductId === undefined) {
-    savingsProductId = resolveProductId(await setup.ensureMinimalSavingsProduct(), 'savings.factory');
+    const product = overrides.withAccounting
+      ? await setup.ensureAccountingSavingsProduct()
+      : await setup.ensureMinimalSavingsProduct();
+    savingsProductId = resolveProductId(product, 'savings.factory');
   }
 
   const response = await setup.api.createSavingsAccountForClient(clientId, submittedOnDate, savingsProductId);
