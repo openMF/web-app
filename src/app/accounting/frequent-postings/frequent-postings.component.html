@@ -85,7 +85,7 @@
                 </mat-form-field>
                 <mat-form-field class="flex-43">
                   <mat-label>{{ 'labels.inputs.Debit Amount' | translate }}</mat-label>
-                  <input type="number" matInput required formControlName="amount" />
+                  <input type="number" matInput mifosxPositiveNumber required formControlName="amount" />
                   @if (debits.at(i).controls.amount.hasError('required')) {
                     <mat-error>
                       {{ 'labels.inputs.Debit Amount' | translate }} {{ 'labels.commons.is' | translate }}
@@ -130,7 +130,7 @@
                 </mat-form-field>
                 <mat-form-field class="flex-43">
                   <mat-label>{{ 'labels.inputs.Credit Amount' | translate }}</mat-label>
-                  <input type="number" matInput required formControlName="amount" />
+                  <input type="number" matInput mifosxPositiveNumber required formControlName="amount" />
                   @if (credits.at(i).controls.amount.hasError('required')) {
                     <mat-error>
                       {{ 'labels.inputs.Credit Amount' | translate }} {{ 'labels.commons.is' | translate }}
