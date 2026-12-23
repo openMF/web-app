@@ -9259,7 +9259,10 @@
     "staleInventory": "No se pudieron actualizar las existencias. Las cantidades mostradas son un borrador; actualice de nuevo las existencias antes de finalizar.",
     "quantitiesCleared": "Algunas denominaciones cambiaron desde la última actualización, por lo que se borraron sus cantidades. Revise el cambio.",
     "outcomeUnknown": "No se pudo confirmar el resultado del cambio. Reintente para verificarlo con la misma referencia; no se procesará dos veces.",
-    "receiptFailed": "El cambio se completó, pero no se pudo obtener su recibo. Vuelva a imprimir el recibo."
+    "receiptFailed": "El cambio se completó, pero no se pudo obtener su recibo. Vuelva a imprimir el recibo.",
+    "sessionActive": "Una sesión de depósitos múltiples mantiene efectivo del cliente en esta caja. Complete o cancele esa sesión antes de cambiar efectivo en {{currency}}.",
+    "noStock": "Esta caja no tiene efectivo en {{currency}} en la fecha operativa actual.",
+    "noStockHint": "Abastezca la caja desde Apertura y abastecimiento de caja y después actualice las existencias."
   },
   "eod": {
     "cashier": "Cajero",

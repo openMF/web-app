@@ -9259,7 +9259,10 @@
     "staleInventory": "Imeshindikana kusasisha akiba. Idadi zinazoonyeshwa ni rasimu; sasisha akiba tena kabla ya kumaliza.",
     "quantitiesCleared": "Baadhi ya thamani za noti au sarafu zimebadilika tangu usasishaji wa mwisho, hivyo idadi zake zimefutwa. Kagua ubadilishaji.",
     "outcomeUnknown": "Matokeo ya ubadilishaji hayakuweza kuthibitishwa. Jaribu tena ili kuyakagua kwa kumbukumbu ileile; hautashughulikiwa mara mbili.",
-    "receiptFailed": "Ubadilishaji umekamilika, lakini risiti yake haikuweza kupatikana. Chapisha risiti tena."
+    "receiptFailed": "Ubadilishaji umekamilika, lakini risiti yake haikuweza kupatikana. Chapisha risiti tena.",
+    "sessionActive": "Kipindi cha amana nyingi kinashikilia fedha taslimu za mteja katika droo hii. Kamilisha au ghairi kipindi hicho kabla ya kubadilisha fedha taslimu za {{currency}}.",
+    "noStock": "Droo hii haina fedha taslimu za {{currency}} katika tarehe ya biashara ya sasa.",
+    "noStockHint": "Weka fedha kwenye droo kupitia Ufunguzi na Utoaji wa Fedha Taslimu Kwenye Droo, kisha sasisha akiba."
   },
   "eod": {
     "cashier": "Keshia",

@@ -9252,7 +9252,10 @@
     "staleInventory": "The inventory could not be refreshed. The quantities shown are a draft; refresh the inventory again before finishing.",
     "quantitiesCleared": "Some denominations changed since the last refresh, so their quantities were cleared. Review the exchange.",
     "outcomeUnknown": "The result of the exchange could not be confirmed. Retry to check it with the same reference; it will not be processed twice.",
-    "receiptFailed": "The exchange was completed, but its receipt could not be retrieved. Print the receipt again."
+    "receiptFailed": "The exchange was completed, but its receipt could not be retrieved. Print the receipt again.",
+    "sessionActive": "A multi-deposit session is holding customer cash in this drawer. Complete or cancel that session before exchanging {{currency}} cash.",
+    "noStock": "This cash drawer has no {{currency}} cash on the current business date.",
+    "noStockHint": "Supply the drawer through Cash Drawer Opening and Provisioning, then refresh the inventory."
   },
   "eod": {
     "title": "End-of-Day Cash Closing",

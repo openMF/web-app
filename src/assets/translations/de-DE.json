@@ -9261,7 +9261,10 @@
     "staleInventory": "Der Bestand konnte nicht aktualisiert werden. Die angezeigten Mengen sind ein Entwurf; aktualisieren Sie den Bestand erneut, bevor Sie abschließen.",
     "quantitiesCleared": "Einige Stückelungen haben sich seit der letzten Aktualisierung geändert, daher wurden ihre Mengen gelöscht. Prüfen Sie den Wechsel.",
     "outcomeUnknown": "Das Ergebnis des Wechsels konnte nicht bestätigt werden. Versuchen Sie es erneut, um es mit derselben Referenz zu prüfen; es wird nicht doppelt verarbeitet.",
-    "receiptFailed": "Der Wechsel wurde abgeschlossen, aber der Beleg konnte nicht abgerufen werden. Drucken Sie den Beleg erneut."
+    "receiptFailed": "Der Wechsel wurde abgeschlossen, aber der Beleg konnte nicht abgerufen werden. Drucken Sie den Beleg erneut.",
+    "sessionActive": "Eine Sitzung mit mehreren Einzahlungen hält Kundenbargeld in dieser Kasse. Schließen Sie die Sitzung ab oder brechen Sie sie ab, bevor Sie {{currency}}-Bargeld wechseln.",
+    "noStock": "Diese Kasse enthält zum aktuellen Geschäftsdatum kein Bargeld in {{currency}}.",
+    "noStockHint": "Versorgen Sie die Kasse über Kassenladenöffnung und Bargeldbereitstellung mit Bargeld und aktualisieren Sie danach den Bestand."
   },
   "eod": {
     "cashier": "Kassierer",

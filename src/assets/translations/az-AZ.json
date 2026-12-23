@@ -9247,7 +9247,10 @@
     "staleInventory": "Ehtiyatı yeniləmək mümkün olmadı. Göstərilən miqdarlar qaralamadır; tamamlamazdan əvvəl ehtiyatı yenidən yeniləyin.",
     "quantitiesCleared": "Son yeniləmədən sonra bəzi nominallar dəyişib, buna görə onların miqdarları silinib. Mübadiləni yoxlayın.",
     "outcomeUnknown": "Mübadilənin nəticəsini təsdiqləmək mümkün olmadı. Eyni istinadla yoxlamaq üçün yenidən cəhd edin; o, iki dəfə icra edilməyəcək.",
-    "receiptFailed": "Mübadilə tamamlandı, lakin qəbzi əldə etmək mümkün olmadı. Qəbzi yenidən çap edin."
+    "receiptFailed": "Mübadilə tamamlandı, lakin qəbzi əldə etmək mümkün olmadı. Qəbzi yenidən çap edin.",
+    "sessionActive": "Çoxsaylı depozit sessiyası bu kassada müştərinin nağd pulunu saxlayır. {{currency}} nağd pulunu dəyişməzdən əvvəl həmin sessiyanı tamamlayın və ya ləğv edin.",
+    "noStock": "Bu kassada cari əməliyyat tarixində {{currency}} nağd pulu yoxdur.",
+    "noStockHint": "Kassanı “Kassanın açılması və nağd pulla təminatı” bölməsindən təmin edin, sonra ehtiyatı yeniləyin."
   },
   "eod": {
     "cashier": "Kassir",

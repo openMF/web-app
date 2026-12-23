@@ -9261,7 +9261,10 @@
     "staleInventory": "Zásoby se nepodařilo obnovit. Zobrazená množství jsou pouze koncept; před dokončením zásoby znovu obnovte.",
     "quantitiesCleared": "Některé nominální hodnoty se od posledního obnovení změnily, proto byla jejich množství vymazána. Zkontrolujte výměnu.",
     "outcomeUnknown": "Výsledek výměny se nepodařilo potvrdit. Zkuste to znovu a ověřte jej se stejnou referencí; nebude zpracována dvakrát.",
-    "receiptFailed": "Výměna byla dokončena, ale doklad se nepodařilo načíst. Vytiskněte doklad znovu."
+    "receiptFailed": "Výměna byla dokončena, ale doklad se nepodařilo načíst. Vytiskněte doklad znovu.",
+    "sessionActive": "Relace vícenásobných vkladů drží v této pokladně hotovost klienta. Před výměnou hotovosti v {{currency}} relaci dokončete nebo zrušte.",
+    "noStock": "Tato pokladna nemá k aktuálnímu obchodnímu datu žádnou hotovost v {{currency}}.",
+    "noStockHint": "Zásobte pokladnu přes Otevření a zásobení pokladny a poté obnovte zásoby."
   },
   "eod": {
     "cashier": "Pokladník",

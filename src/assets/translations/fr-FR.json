@@ -9259,7 +9259,10 @@
     "staleInventory": "Le stock n’a pas pu être actualisé. Les quantités affichées sont un brouillon ; actualisez de nouveau le stock avant de terminer.",
     "quantitiesCleared": "Certaines coupures ont changé depuis la dernière actualisation ; leurs quantités ont donc été effacées. Vérifiez l’échange.",
     "outcomeUnknown": "Le résultat de l’échange n’a pas pu être confirmé. Réessayez pour le vérifier avec la même référence ; il ne sera pas traité deux fois.",
-    "receiptFailed": "L’échange est terminé, mais son reçu n’a pas pu être récupéré. Imprimez de nouveau le reçu."
+    "receiptFailed": "L’échange est terminé, mais son reçu n’a pas pu être récupéré. Imprimez de nouveau le reçu.",
+    "sessionActive": "Une session de dépôts multiples conserve des espèces du client dans cette caisse. Terminez ou annulez cette session avant d’échanger des espèces en {{currency}}.",
+    "noStock": "Cette caisse ne contient aucune espèce en {{currency}} à la date d’affaires actuelle.",
+    "noStockHint": "Approvisionnez la caisse depuis Ouverture et approvisionnement de caisse, puis actualisez le stock."
   },
   "eod": {
     "cashier": "Caissier",

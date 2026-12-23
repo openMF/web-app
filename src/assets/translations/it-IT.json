@@ -9259,7 +9259,10 @@
     "staleInventory": "Impossibile aggiornare la disponibilità. Le quantità mostrate sono una bozza; aggiorna di nuovo la disponibilità prima di terminare.",
     "quantitiesCleared": "Alcuni tagli sono cambiati dall’ultimo aggiornamento, quindi le relative quantità sono state azzerate. Verifica il cambio.",
     "outcomeUnknown": "Impossibile confermare l’esito del cambio. Riprova per verificarlo con lo stesso riferimento; non verrà elaborato due volte.",
-    "receiptFailed": "Il cambio è stato completato, ma non è stato possibile recuperare la ricevuta. Stampa di nuovo la ricevuta."
+    "receiptFailed": "Il cambio è stato completato, ma non è stato possibile recuperare la ricevuta. Stampa di nuovo la ricevuta.",
+    "sessionActive": "Una sessione di depositi multipli trattiene contante del cliente in questa cassa. Completa o annulla la sessione prima di cambiare contante in {{currency}}.",
+    "noStock": "Questa cassa non ha contante in {{currency}} alla data lavorativa corrente.",
+    "noStockHint": "Rifornisci la cassa da Apertura e approvvigionamento della cassa, poi aggiorna la disponibilità."
   },
   "eod": {
     "cashier": "Cassiere",
