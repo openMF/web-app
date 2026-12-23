@@ -145,4 +145,37 @@ describe('SavingsAccountViewComponent fast payment menu', () => {
 
     expect(router.navigate).toHaveBeenCalledWith(['actions/Link to payment system'], expect.any(Object));
   });
+
+  describe('Apply Annual Fees option', () => {
+    const charge = (name: string, code: string, isActive = true) => ({
+      id: 1,
+      name,
+      amount: 25,
+      isActive,
+      chargeTimeType: { code }
+    });
+    const optionNames = () => component.buttonConfig.options.map((option) => option.name);
+
+    it.each([
+      'Annual Fee',
+      'Cuota anual - MXN',
+      'Annual fee - INR'
+    ])('is offered for an annual fee charge named "%s"', async (name) => {
+      await setup({ charges: [charge(name, 'chargeTimeType.annualFee')] });
+
+      expect(optionNames().filter((option) => option === 'Apply Annual Fees')).toHaveLength(1);
+    });
+
+    it('is not offered for other charge types', async () => {
+      await setup({ charges: [charge('Monthly Fee', 'chargeTimeType.monthlyFee')] });
+
+      expect(optionNames()).not.toContain('Apply Annual Fees');
+    });
+
+    it('is not offered when the annual fee charge is inactive', async () => {
+      await setup({ charges: [charge('Annual Fee', 'chargeTimeType.annualFee', false)] });
+
+      expect(optionNames()).not.toContain('Apply Annual Fees');
+    });
+  });
 });

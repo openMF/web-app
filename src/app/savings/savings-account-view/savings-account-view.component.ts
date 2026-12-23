@@ -23,6 +23,7 @@ import { SavingsButtonsConfiguration } from './savings-buttons.config';
 import { SavingsService } from '../savings.service';
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 import { Currency } from 'app/shared/models/general.model';
+import { ChargeAppliesToCode } from 'app/products/charges/models/charge.model';
 import { TranslateService } from '@ngx-translate/core';
 
 /** Environment Configuration */
@@ -166,15 +167,15 @@ export class SavingsAccountViewComponent implements OnInit {
         taskPermissionName: 'CREATE_ACCOUNTTRANSFER'
       });
     }
-    if (this.savingsAccountData.charges) {
-      const charges: any[] = this.savingsAccountData.charges;
-      charges.forEach((charge: any) => {
-        if (charge.name === 'Annual fee - INR') {
-          this.buttonConfig.addOption({
-            name: 'Apply Annual Fees',
-            taskPermissionName: 'APPLYANNUALFEE_SAVINGSACCOUNT'
-          });
-        }
+    const charges: any[] = this.savingsAccountData.charges ?? [];
+    if (
+      charges.some(
+        (charge: any) => charge.isActive && charge.chargeTimeType?.code === ChargeAppliesToCode.ChargeTimeTypeAnnualFee
+      )
+    ) {
+      this.buttonConfig.addOption({
+        name: 'Apply Annual Fees',
+        taskPermissionName: 'APPLYANNUALFEE_SAVINGSACCOUNT'
       });
     }
     if (this.savingsAccountData.taxGroup) {
