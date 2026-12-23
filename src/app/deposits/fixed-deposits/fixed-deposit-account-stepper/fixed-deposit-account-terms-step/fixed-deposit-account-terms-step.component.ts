@@ -166,6 +166,11 @@ export class FixedDepositAccountTermsStepComponent implements OnInit, OnChanges 
         delete fixedDepositAccountTerms[key];
       }
     }
+    // The amount input gives the typed text. Fineract reads text with the user's locale, so in German
+    // "1000.50" was saved as 100050. A number is read as it is.
+    if (typeof fixedDepositAccountTerms.depositAmount === 'string') {
+      fixedDepositAccountTerms.depositAmount = Number(fixedDepositAccountTerms.depositAmount);
+    }
     return fixedDepositAccountTerms;
   }
 }

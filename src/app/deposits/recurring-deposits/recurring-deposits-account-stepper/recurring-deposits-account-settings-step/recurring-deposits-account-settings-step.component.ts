@@ -242,6 +242,13 @@ export class RecurringDepositsAccountSettingsStepComponent implements OnInit, On
    * Returns recurring deposits account settings form value.
    */
   get recurringDepositAccountSettings() {
-    return this.recurringDepositAccountSettingsForm.value;
+    const recurringDepositAccountSettings = this.recurringDepositAccountSettingsForm.value;
+    // The amount input gives the typed text. Fineract reads text with the user's locale, so in German
+    // "50.25" was saved as 5025. A number is read as it is.
+    const amount = recurringDepositAccountSettings.mandatoryRecommendedDepositAmount;
+    if (typeof amount === 'string' && amount !== '') {
+      recurringDepositAccountSettings.mandatoryRecommendedDepositAmount = Number(amount);
+    }
+    return recurringDepositAccountSettings;
   }
 }
