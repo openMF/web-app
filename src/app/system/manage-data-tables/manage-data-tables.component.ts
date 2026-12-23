@@ -15,9 +15,18 @@ import {
   ElementRef,
   ViewChild,
   AfterViewInit,
-  inject
+  computed,
+  effect,
+  inject,
+  signal
 } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { FormControl } from '@angular/forms';
+import { MatIconButton } from '@angular/material/button';
+import { MatChipListbox, MatChipOption } from '@angular/material/chips';
+import { MatPrefix } from '@angular/material/form-field';
 import { MatPaginator } from '@angular/material/paginator';
+import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import {
   MatTableDataSource,
@@ -30,21 +39,43 @@ import {
   MatHeaderRowDef,
   MatHeaderRow,
   MatRowDef,
-  MatRow
+  MatRow,
+  MatNoDataRow
 } from '@angular/material/table';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { MatTooltip } from '@angular/material/tooltip';
+import { ActivatedRoute, Router } from '@angular/router';
 
 /** rxjs Imports */
-import { of } from 'rxjs';
+import { debounceTime, finalize, map } from 'rxjs/operators';
 
 /** Custom Services */
 import { PopoverService } from '../../configuration-wizard/popover/popover.service';
 import { ConfigurationWizardService } from '../../configuration-wizard/configuration-wizard.service';
+import { SystemService } from '../system.service';
+import { Datatables } from 'app/core/utils/datatables';
+import {
+  ALL,
+  DataTable,
+  columnTypeName,
+  entityIcon,
+  entityName,
+  isMultiRow,
+  matchesSearch,
+  subTypeName
+} from './data-table-presentation';
+import { DatatableColumn } from './datatable-column.model';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { TranslateService } from '@ngx-translate/core';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+
+/** How long to wait after typing before filtering the table. */
+export const SEARCH_DEBOUNCE_MS = 250;
 
 /**
  * Manage Data Tables component.
+ *
+ * Shows the data tables with a search, filters for the entity and sub type they belong to,
+ * and a panel with the columns of the selected data table.
  */
 @Component({
   selector: 'mifosx-manage-data-tables',
@@ -53,6 +84,11 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     FaIconComponent,
+    MatChipListbox,
+    MatChipOption,
+    MatIconButton,
+    MatPrefix,
+    MatProgressBar,
     MatTable,
     MatSort,
     MatColumnDef,
@@ -65,6 +101,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatHeaderRow,
     MatRowDef,
     MatRow,
+    MatNoDataRow,
+    MatTooltip,
     MatPaginator
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -72,19 +110,91 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 export class ManageDataTablesComponent implements OnInit, AfterViewInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private configurationWizardService = inject(ConfigurationWizardService);
   private popoverService = inject(PopoverService);
+  private systemService = inject(SystemService);
+  private translateService = inject(TranslateService);
+  private datatables = inject(Datatables);
+  configurationWizardService = inject(ConfigurationWizardService);
 
-  /** Data table data. */
-  dataTableData: any;
   /** Columns to be displayed in manage data tables table. */
-  displayedColumns: string[] = [
+  readonly displayedColumns: string[] = [
     'registeredTableName',
     'applicationTableName',
-    'entitySubType'
+    'entitySubType',
+    'columns',
+    'multiRow',
+    'actions'
   ];
+
+  readonly entityIcon = entityIcon;
+  readonly entityName = entityName;
+  readonly subTypeName = subTypeName;
+  readonly columnTypeName = columnTypeName;
+  readonly isMultiRow = isMultiRow;
+
+  /** Filters. */
+  readonly searchControl = new FormControl('', { nonNullable: true });
+  readonly entityControl = new FormControl<string>(ALL, { nonNullable: true });
+  readonly subTypeControl = new FormControl<string>(ALL, { nonNullable: true });
+
+  private readonly search = toSignal(this.searchControl.valueChanges.pipe(debounceTime(SEARCH_DEBOUNCE_MS)), {
+    initialValue: ''
+  });
+  private readonly entity = this.filterValue(this.entityControl);
+  private readonly subType = this.filterValue(this.subTypeControl);
+
+  /** Data table data. */
+  readonly dataTableData = signal<DataTable[]>([]);
+  readonly loading = signal(false);
+  /** Name of the data table shown in the details panel. */
+  readonly selectedName = signal<string | null>(null);
+
+  readonly selectedDataTable = computed(
+    () => this.dataTableData().find((dataTable) => dataTable.registeredTableName === this.selectedName()) ?? null
+  );
+
+  /** Entities that have a data table. */
+  readonly entities = computed(() =>
+    [...new Set(this.dataTableData().map((dataTable) => dataTable.applicationTableName))].sort((a, b) =>
+      this.label(entityName(a)).localeCompare(this.label(entityName(b)))
+    )
+  );
+
+  /** Sub types that have a data table. */
+  readonly subTypes = computed(() =>
+    [...new Set(this.dataTableData().map((dataTable) => subTypeName(dataTable.entitySubType)))]
+      .filter((subType) => !!subType)
+      .sort((a, b) => this.label(a).localeCompare(this.label(b)))
+  );
+
+  /** Data tables that match the search. */
+  private readonly searched = computed(() =>
+    this.dataTableData().filter((dataTable) => matchesSearch(this.searchText(dataTable), this.search()))
+  );
+
+  /** Data tables of each entity, among those that match the other filters. */
+  readonly entityCounts = computed(() =>
+    this.countBy(
+      this.searched().filter((dataTable) => this.matchesSubType(dataTable)),
+      (dataTable) => dataTable.applicationTableName
+    )
+  );
+
+  /** Data tables of each sub type, among those that match the other filters. */
+  readonly subTypeCounts = computed(() =>
+    this.countBy(
+      this.searched().filter((dataTable) => this.matchesEntity(dataTable)),
+      (dataTable) => subTypeName(dataTable.entitySubType)
+    )
+  );
+
+  /** Data tables shown in the table. */
+  readonly filtered = computed(() =>
+    this.searched().filter((dataTable) => this.matchesEntity(dataTable) && this.matchesSubType(dataTable))
+  );
+
   /** Data source for manage data tables table. */
-  dataSource: MatTableDataSource<any>;
+  readonly dataSource = new MatTableDataSource<DataTable>([]);
 
   /** Paginator for manage data tables table. */
   @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
@@ -102,39 +212,161 @@ export class ManageDataTablesComponent implements OnInit, AfterViewInit {
 
   /**
    * Retrieves the data tables data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {Router} router Router.
-   * @param {ConfigurationWizardService} configurationWizardService ConfigurationWizard Service.
-   * @param {PopoverService} popoverService PopoverService.
    */
   constructor() {
-    this.route.data.subscribe((data: { dataTables: any }) => {
-      this.dataTableData = data.dataTables;
+    this.route.data.pipe(takeUntilDestroyed()).subscribe((data: { dataTables?: DataTable[] }) => {
+      this.dataTableData.set(data.dataTables ?? []);
+    });
+    effect(() => {
+      this.dataSource.data = this.filtered();
     });
   }
 
   /**
-   * Filters data in manage data tables table based on passed value.
-   * @param {string} filterValue Value to filter data.
-   */
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-  }
-
-  /**
-   * Sets the manage data tables table.
+   * Sets the paginator and sorter of the manage data tables table.
    */
   ngOnInit() {
-    this.setDataTables();
+    this.dataSource.paginator = this.paginator;
+    this.dataSource.sort = this.sort;
+    this.dataSource.sortingDataAccessor = (dataTable: DataTable, column: string): string | number => {
+      switch (column) {
+        case 'applicationTableName':
+          return this.label(entityName(dataTable.applicationTableName)).toLowerCase();
+        case 'entitySubType':
+          return this.label(subTypeName(dataTable.entitySubType)).toLowerCase();
+        case 'columns':
+          return this.customColumns(dataTable).length;
+        case 'multiRow':
+          return isMultiRow(dataTable) ? 1 : 0;
+        default:
+          return dataTable.registeredTableName.toLowerCase();
+      }
+    };
+  }
+
+  /** Whether any filter is applied. */
+  get hasFilters(): boolean {
+    return !!this.searchControl.value.trim() || this.entityControl.value !== ALL || this.subTypeControl.value !== ALL;
+  }
+
+  /** Clears the search and filters. */
+  clearFilters(): void {
+    this.searchControl.setValue('');
+    this.entityControl.setValue(ALL);
+    this.subTypeControl.setValue(ALL);
   }
 
   /**
-   * Initializes the data source, paginator and sorter for manage data tables table.
+   * Loads the data tables again from the server, not from the HTTP cache.
+   * When it fails, the error handler shows the error and the data tables stay.
    */
-  setDataTables() {
-    this.dataSource = new MatTableDataSource(this.dataTableData);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+  refresh(): void {
+    this.loading.set(true);
+    this.systemService
+      .getDataTables(true)
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+        next: (dataTables: DataTable[]) => {
+          this.dataTableData.set(dataTables ?? []);
+          this.clearMissingFilters();
+        },
+        error: () => {}
+      });
+  }
+
+  /**
+   * Shows the details of a data table, or hides them when they are already shown.
+   * @param dataTable The data table.
+   */
+  toggleDetails(dataTable: DataTable): void {
+    const name = dataTable.registeredTableName;
+    this.selectedName.set(this.selectedName() === name ? null : name);
+  }
+
+  /** Hides the details panel. */
+  closeDetails(): void {
+    this.selectedName.set(null);
+  }
+
+  /**
+   * Columns that were added to a data table, without the ones the server adds to every data table.
+   * @param dataTable The data table.
+   */
+  customColumns(dataTable: DataTable): DatatableColumn[] {
+    return (dataTable.columnHeaderData ?? []).filter((column) => !this.datatables.isSystemColumn(column.columnName));
+  }
+
+  /**
+   * Label of a column, as shown on the forms of the data table.
+   * @param column The column.
+   * @param dataTable The data table of the column.
+   */
+  columnLabel(column: DatatableColumn, dataTable: DataTable): string {
+    return this.datatables.getDisplayLabel(column.columnName, dataTable.columnHeaderData);
+  }
+
+  private matchesEntity(dataTable: DataTable): boolean {
+    return this.entity() === ALL || dataTable.applicationTableName === this.entity();
+  }
+
+  private matchesSubType(dataTable: DataTable): boolean {
+    return this.subType() === ALL || subTypeName(dataTable.entitySubType) === this.subType();
+  }
+
+  /** Clears the filters whose chip is gone because its last data table was deleted. */
+  private clearMissingFilters(): void {
+    if (!this.entities().includes(this.entityControl.value)) {
+      this.entityControl.setValue(ALL);
+    }
+    if (!this.subTypes().includes(this.subTypeControl.value)) {
+      this.subTypeControl.setValue(ALL);
+    }
+  }
+
+  private countBy(dataTables: DataTable[], key: (dataTable: DataTable) => string): Map<string, number> {
+    const counts = new Map<string, number>().set(ALL, dataTables.length);
+    dataTables.map(key).forEach((value) => counts.set(value, (counts.get(value) ?? 0) + 1));
+    return counts;
+  }
+
+  /**
+   * Text of a data table that the search looks in, in the language of the page.
+   * @param dataTable The data table.
+   */
+  private searchText(dataTable: DataTable): string {
+    return [
+      dataTable.registeredTableName,
+      dataTable.applicationTableName,
+      this.label(entityName(dataTable.applicationTableName)),
+      this.label(subTypeName(dataTable.entitySubType)),
+      ...this.customColumns(dataTable).flatMap((column) => [
+        column.columnName,
+        this.columnLabel(column, dataTable)
+      ])
+    ].join(' ');
+  }
+
+  /**
+   * Translation of a name, or the name itself when it has none.
+   * @param name The name.
+   */
+  label(name: string): string {
+    const key = `labels.inputs.${name}`;
+    const translation = name ? this.translateService.instant(key) : '';
+    return translation === key ? name : translation;
+  }
+
+  /**
+   * Value of a chip filter. Clicking the selected chip clears the filter, which then selects All again.
+   * @param control The filter.
+   */
+  private filterValue(control: FormControl<string>) {
+    control.valueChanges.pipe(takeUntilDestroyed()).subscribe((value) => {
+      if (value == null) {
+        control.setValue(ALL);
+      }
+    });
+    return toSignal(control.valueChanges.pipe(map((value) => value ?? ALL)), { initialValue: ALL });
   }
 
   /**

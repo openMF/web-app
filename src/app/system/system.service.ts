@@ -32,10 +32,13 @@ export class SystemService {
   emptyPayload: any = {};
 
   /**
+   * @param {boolean} bypassCache Whether to read the data tables from the server even when they are cached.
    * @returns {Observable<any>} Data tables.
    */
-  getDataTables(): Observable<any> {
-    return this.http.get('/datatables');
+  getDataTables(bypassCache = false): Observable<any> {
+    return this.http.get('/datatables', {
+      context: new HttpContext().set(BYPASS_HTTP_CACHE, bypassCache)
+    });
   }
 
   /**
