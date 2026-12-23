@@ -55,7 +55,7 @@ const SUBMITTED_ON_DATE = '01 January 2024';
 const ACTIVATION_DATE = '02 January 2024';
 
 test.describe('Groups · Create', () => {
-  test('creates an active group with a client member', async ({ page, fineractApi, apiSetup, cleanupGuard }) => {
+  test('creates an active group with a client member @smoke', async ({ page, fineractApi, apiSetup, cleanupGuard }) => {
     const client = await createActiveTestClient(apiSetup, cleanupGuard);
     const groupName = generateE2EName('group');
 

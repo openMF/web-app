@@ -25,7 +25,7 @@ const APPROVED_ON_DATE = '04 January 2024';
 const ACTIVATED_ON_DATE = '05 January 2024';
 
 test.describe('Savings lifecycle · Approve and Activate', () => {
-  test('approves a pending savings account', async ({ page, fineractApi, apiSetup, cleanupGuard }) => {
+  test('approves a pending savings account @smoke', async ({ page, fineractApi, apiSetup, cleanupGuard }) => {
     const client = await createActiveTestClient(apiSetup, cleanupGuard);
     const account = await createTestSavingsAccount(apiSetup, cleanupGuard, client.resourceId, {
       submittedOnDate: SUBMITTED_ON_DATE
@@ -52,7 +52,7 @@ test.describe('Savings lifecycle · Approve and Activate', () => {
     ]);
   });
 
-  test('activates an approved savings account', async ({ page, fineractApi, apiSetup, cleanupGuard }) => {
+  test('activates an approved savings account @smoke', async ({ page, fineractApi, apiSetup, cleanupGuard }) => {
     const client = await createActiveTestClient(apiSetup, cleanupGuard);
     const account = await createApprovedSavingsAccount(apiSetup, cleanupGuard, client.resourceId, {
       submittedOnDate: SUBMITTED_ON_DATE,

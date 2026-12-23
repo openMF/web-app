@@ -24,7 +24,7 @@ const SUBMITTED_ON_DATE = '01 January 2024';
 const ACTIVATION_DATE = '02 January 2024';
 
 test.describe('Client lifecycle · Activate (Pending → Active)', () => {
-  test('activates a pending client from the client actions flow', async ({
+  test('activates a pending client from the client actions flow @smoke', async ({
     page,
     fineractApi,
     apiSetup,
