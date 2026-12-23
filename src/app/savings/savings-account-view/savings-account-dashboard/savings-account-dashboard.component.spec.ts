@@ -152,5 +152,47 @@ describe('SavingsAccountDashboardComponent', () => {
       expect(dashboard.trendStatus).toBe('loaded');
       expect(dashboard.balanceValues).toEqual([]);
     });
+
+    const deposit = { deposit: true };
+
+    /** One transaction row as Fineract sends it, with the date written as yyyy-m-d. */
+    const row = (date: string, transactionType: object, runningBalance: number, flags: object = {}) => ({
+      date: date.split('-').map(Number),
+      transactionType,
+      runningBalance,
+      reversed: false,
+      ...flags
+    });
+
+    /** Draws the trend from the given rows, newest first as Fineract sends them. */
+    const trendFor = (content: object[]) => {
+      const dashboard = dashboardFor({}, { savingsAccountData: account });
+      savingsService.searchSavingsTransactions.mockReturnValue(of({ total: content.length, content }));
+      dashboard.ngOnInit();
+      return dashboard;
+    };
+
+    it('leaves out a reversed deposit, which Fineract sends with a running balance of 0', () => {
+      const dashboard = trendFor([
+        row('2026-1-12', deposit, 0, { reversed: true }),
+        row('2026-1-2', deposit, 1000)
+      ]);
+
+      expect(dashboard.balanceDates).toEqual([
+        '1/1',
+        '2/1'
+      ]);
+      expect(dashboard.balanceValues).toEqual([
+        0,
+        1000
+      ]);
+    });
+
+    it('draws no line when every row is reversed', () => {
+      const dashboard = trendFor([row('2026-1-2', deposit, 0, { reversed: true })]);
+
+      expect(dashboard.balanceDates).toEqual([]);
+      expect(dashboard.balanceValues).toEqual([]);
+    });
   });
 });

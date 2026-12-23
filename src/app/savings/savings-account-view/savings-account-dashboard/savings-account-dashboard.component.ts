@@ -221,8 +221,11 @@ export class SavingsAccountDashboardComponent implements OnInit, AfterViewInit, 
     this.balanceDates = [];
     this.balanceValues = [];
 
+    // Fineract sends 0 as the running balance of an undone transaction.
+    const balanceRows = transactions.filter((txn) => !txn.reversed);
+
     // Prepend activation date with 0 balance to draw a trend line if transactions exist
-    if (transactions.length > 0 && !hasOlder) {
+    if (balanceRows.length > 0 && !hasOlder) {
       const timeline = this.savingsAccountData?.timeline;
       if (timeline?.activatedOnDate) {
         const d = timeline.activatedOnDate;
@@ -234,7 +237,7 @@ export class SavingsAccountDashboardComponent implements OnInit, AfterViewInit, 
     }
 
     // Balance trend — walk transactions in chronological order
-    const chronological = [...transactions].reverse();
+    const chronological = [...balanceRows].reverse();
     chronological.forEach((txn: any) => {
       if (txn.date && txn.runningBalance !== undefined) {
         const date = txn.date;
