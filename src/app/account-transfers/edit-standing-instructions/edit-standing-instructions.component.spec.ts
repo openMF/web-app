@@ -88,6 +88,18 @@ describe('EditStandingInstructionsComponent', () => {
     expect(validTill.hasError('beforeStartDate')).toBe(false);
   });
 
+  it('should show Within Bank when the instruction pays another client', () => {
+    const component = createComponent(standingInstruction({ toClient: { id: 3, displayName: 'Client Three' } }));
+
+    expect(component.editStandingInstructionsForm.getRawValue().destination).toBe('Within Bank');
+  });
+
+  it('should show Own Account when the instruction pays the same client', () => {
+    const component = createComponent(standingInstruction());
+
+    expect(component.editStandingInstructionsForm.getRawValue().destination).toBe('Own Account');
+  });
+
   it('should show the saved day of the month', () => {
     const component = createComponent(standingInstruction());
 

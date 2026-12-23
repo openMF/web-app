@@ -78,9 +78,9 @@ export class EditStandingInstructionsComponent implements OnInit {
       .subscribe((data: { standingInstructionsDataAndTemplate: any }) => {
         this.standingInstructionsData = data.standingInstructionsDataAndTemplate;
         this.standingInstructionsId = data.standingInstructionsDataAndTemplate.id;
-        if (this.standingInstructionsData.fromClient.id === this.standingInstructionsData.toClient.id) {
-          this.allowclientedit = false;
-        }
+        // Fineract does not store the destination. Another client is Within Bank, the same client is Own Account.
+        this.allowclientedit =
+          this.standingInstructionsData.fromClient.id !== this.standingInstructionsData.toClient.id;
         this.setOptions();
       });
   }

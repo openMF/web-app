@@ -45,4 +45,12 @@ describe('ViewStandingInstructionsComponent', () => {
   it('should be empty when no day is saved', () => {
     expect(createComponent({ recurrenceOnDay: 0, recurrenceOnMonth: 0 }).recurrenceOnMonthDay).toBeNull();
   });
+
+  it('should treat an instruction to another client as Within Bank', () => {
+    expect(createComponent({ toClient: { id: 3 } }).allowclientedit).toBe(true);
+  });
+
+  it('should treat an instruction to the same client as Own Account', () => {
+    expect(createComponent().allowclientedit).toBe(false);
+  });
 });
