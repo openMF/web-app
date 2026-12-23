@@ -284,4 +284,31 @@ describe('DatatableSingleRowComponent', () => {
       width: '50rem'
     });
   });
+
+  it('adds data table values with locale en when the app is in German', () => {
+    (TestBed.inject(SettingsService) as any).language = { code: 'de' };
+    const systemService: any = TestBed.inject(SystemService);
+    systemService.addEntityDatatableEntry = jest.fn(() => of({}));
+    systemService.getEntityDatatable.mockReturnValue(of(createDataObject()));
+    setDataObject({
+      columnHeaders: [
+        { columnName: 'id', columnDisplayType: 'INTEGER', isColumnNullable: false },
+        { columnName: 'amount', columnDisplayType: 'DECIMAL', isColumnNullable: true },
+        { columnName: 'visit_date', columnDisplayType: 'DATE', isColumnNullable: true }
+      ],
+      data: []
+    });
+    matDialog.open.mockReturnValue({
+      afterClosed: () => of({ data: { value: { amount: 10.5, visit_date: new Date(2027, 1, 5) } } })
+    });
+
+    component.add();
+
+    expect(systemService.addEntityDatatableEntry).toHaveBeenCalledWith('99', 'client_extra_data', {
+      amount: 10.5,
+      visit_date: '2027-02-05',
+      dateFormat: 'yyyy-MM-dd',
+      locale: 'en'
+    });
+  });
 });

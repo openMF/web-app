@@ -746,6 +746,36 @@ describe('EditClientComponent WEB-1161 production edit flow', () => {
     );
   });
 
+  it('saves DataTable values with locale en when the app is in German', () => {
+    configureTestingModule(
+      true,
+      {},
+      {
+        client_socioeconomic_information: {
+          columnHeaders: [
+            { columnName: 'id' },
+            { columnName: 'average_monthly_income', columnDisplayType: 'Decimal', mandatory: false }
+          ],
+          data: []
+        }
+      }
+    );
+    (TestBed.inject(SettingsService) as any).language = { code: 'de' };
+    const section = component.datatableSections('socioeconomic')[0];
+    const form = component.personalDataTableForms[component.datatableNewFormKey(section, 0)];
+
+    form.patchValue({ average_monthly_income: '1234.56' });
+    form.markAsDirty();
+
+    component.submit();
+
+    expect(systemService.addEntityDatatableEntry).toHaveBeenCalledWith(
+      '1',
+      'client_socioeconomic_information',
+      expect.objectContaining({ average_monthly_income: 1234.56, locale: 'en' })
+    );
+  });
+
   it('prefills DataTable lookups from display values and saves the selected lookup id', () => {
     configureTestingModule(
       true,

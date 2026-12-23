@@ -15,7 +15,7 @@ import {
   ReactiveFormsModule
 } from '@angular/forms';
 import { Datatables } from 'app/core/utils/datatables';
-import { SettingsService } from 'app/settings/settings.service';
+import { Dates } from 'app/core/utils/dates';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -38,7 +38,6 @@ import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 })
 export class LoansAccountDatatableStepComponent implements OnInit {
   private formBuilder = inject(UntypedFormBuilder);
-  private settingsService = inject(SettingsService);
   private datatableService = inject(Datatables);
 
   /** Input Fields Data */
@@ -121,9 +120,9 @@ export class LoansAccountDatatableStepComponent implements OnInit {
   }
 
   get payload(): any {
-    const dateFormat = this.settingsService.dateFormat;
+    const dateFormat = Dates.DEFAULT_DATEFORMAT;
     const data = this.datatableService.buildPayload(this.datatableInputs, this.datatableForm.value, dateFormat, {
-      locale: this.settingsService.language.code
+      locale: Datatables.LOCALE
     });
 
     const payload = {
