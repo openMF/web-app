@@ -23,6 +23,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, FormBuilder, FormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
+import { Subscription } from 'rxjs';
 
 /** Custom Services */
 import { ActivePasswordPolicy, UsersService } from '../users.service';
@@ -35,6 +36,7 @@ import { ConfigurationWizardService } from 'app/configuration-wizard/configurati
 import { ContinueSetupDialogComponent } from 'app/configuration-wizard/continue-setup-dialog/continue-setup-dialog.component';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Create user component.
@@ -50,6 +52,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateUserComponent implements OnInit, AfterViewInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(FormBuilder);
   private usersService = inject(UsersService);
   private route = inject(ActivatedRoute);
@@ -69,6 +72,8 @@ export class CreateUserComponent implements OnInit, AfterViewInit {
   rolesData: any;
   /** Staff data. */
   staffData: any;
+  /** Pending staff request, cancelled when another office is picked */
+  private staffRequest?: Subscription;
   /** Description of the active password policy. */
   passwordPolicyDescription: string | null = null;
 
@@ -179,10 +184,16 @@ export class CreateUserComponent implements OnInit, AfterViewInit {
       .get('officeId')
       .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((officeId: string) => {
+        this.userForm.get('staffId').setValue('');
         this.staffData = [];
-        this.usersService.getStaff(officeId).subscribe((staff: any) => {
-          this.staffData = staff;
-        });
+        this.staffRequest?.unsubscribe();
+        this.staffRequest = this.usersService
+          .getStaff(officeId)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe((staff: any) => {
+            this.staffData = staff;
+            this.changeDetectorRef.markForCheck();
+          });
       });
   }
 
@@ -238,6 +249,9 @@ export class CreateUserComponent implements OnInit, AfterViewInit {
         this.configurationWizardService.showUsersForm = false;
         this.openDialog();
       } else {
+        if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+          return;
+        }
         this.router.navigate(
           [
             '../',

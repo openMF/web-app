@@ -37,13 +37,18 @@ export class ClientDatatableStepComponent implements OnInit {
 
   /** Input Fields Data */
   @Input() datatableData: any;
+  /** Columns captured elsewhere, such as by the economic activity step; they are left out of the form and payload. */
+  @Input() excludedColumns: readonly string[] = [];
   /** Create Input Form */
   datatableForm: FormGroup;
 
   datatableInputs: any = [];
 
   ngOnInit(): void {
-    this.datatableInputs = this.datatableService.filterSystemColumns(this.datatableData.columnHeaderData);
+    this.datatableInputs = this.datatableService
+      .filterSystemColumns(this.datatableData.columnHeaderData)
+      // A mandatory column stays: the row could not be created without it.
+      .filter((input: any) => !(input.isColumnNullable && this.excludedColumns.includes(input.columnName)));
     const inputItems: any = {};
     this.datatableInputs.forEach((input: any) => {
       input.controlName = this.getInputName(input);
@@ -72,7 +77,7 @@ export class ClientDatatableStepComponent implements OnInit {
   }
 
   getDisplayLabel(datatableInput: any): string {
-    return this.datatableService.getDisplayLabel(datatableInput.columnName);
+    return this.datatableService.getDisplayLabel(datatableInput.columnName, this.datatableInputs);
   }
 
   isNumeric(columnType: string) {

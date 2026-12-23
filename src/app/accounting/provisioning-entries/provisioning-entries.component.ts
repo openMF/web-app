@@ -30,6 +30,7 @@ import { AccountingService } from '../accounting.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Provisioning entries component.
@@ -59,6 +60,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProvisioningEntriesComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private accountingService = inject(AccountingService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
@@ -125,6 +127,9 @@ export class ProvisioningEntriesComponent implements OnInit {
    */
   recreateProvisioning($event: Event, provisioningEntryId: string) {
     this.accountingService.recreateProvisioningEntries(provisioningEntryId).subscribe((response: any) => {
+      if (this.pendingApproval.handle(response)) {
+        return;
+      }
       this.router.navigate(
         [
           'view',

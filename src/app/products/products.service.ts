@@ -29,8 +29,9 @@ export class ProductsService {
   /**
    * @returns {Observable<any>} Loan products data
    */
-  getLoanProducts(productType: string): Observable<any> {
-    return this.http.get(`/${productType}`);
+  getLoanProducts(productType: string, fields?: string): Observable<any> {
+    const params = fields ? new HttpParams().set('fields', fields) : undefined;
+    return this.http.get(`/${productType}`, { params });
   }
 
   /**

@@ -181,7 +181,9 @@ export class TableAndSmsComponent implements OnChanges {
     const data = {
       title: 'Export data to File',
       layout: { addButtonText: 'Export to File' },
-      formfields: formfields
+      formfields: formfields,
+      // Both fields come filled in, so the report can be exported without editing them
+      pristine: false
     };
     const exportDialogRef = this.dialog.open(FormDialogComponent, { data });
     exportDialogRef.afterClosed().subscribe((response: { data: any }) => {
@@ -222,16 +224,16 @@ export class TableAndSmsComponent implements OnChanges {
    * Generates the CSV file dynamically for run report data.
    */
   downloadCSV(fileName: string, delimiter: string) {
-    const headers = this.displayedColumns;
-    let csv = this.csvData.map((object: any) => object.row.map((cell: any) => sanitizeCsvValue(cell)).join(delimiter));
-    csv.unshift(`data:text/csv;charset=utf-8,${headers.map(sanitizeCsvValue).join(delimiter)}`);
-    csv = csv.join('\r\n');
-    const link = document.createElement('a');
-    link.setAttribute('href', encodeURI(csv));
-    link.setAttribute('download', fileName);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    // Quote every cell, like the Offices export. Fineract sends a date as [2026, 12, 1],
+    // and a name can hold the delimiter, so an unquoted cell would spread over several columns.
+    const toCell = (value: any) => `"${sanitizeCsvValue(value).replace(/"/g, '""')}"`;
+    const rows: any[][] = [
+      this.displayedColumns,
+      ...this.csvData.map((object: any) => object.row)
+    ];
+    const csv = rows.map((cells) => cells.map(toCell).join(delimiter)).join('\r\n');
+    // A Blob, because a data: link ends at the first '#' and would drop the rest of the file.
+    downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8' }), fileName);
   }
 
   /**

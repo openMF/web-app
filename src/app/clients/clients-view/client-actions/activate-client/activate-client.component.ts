@@ -97,7 +97,7 @@ export class ActivateClientComponent implements OnInit {
       locale
     };
     this.clientsService.executeClientCommand(this.clientId, 'activate', data).subscribe({
-      next: () => this.notifier.notifyAndNavigate('clients.actions.activate.success', this.route),
+      next: (response) => this.notifier.notifyAndNavigate('clients.actions.activate.success', this.route, response),
       error: () => this.notifier.notify('clients.actions.activate.failure')
     });
   }

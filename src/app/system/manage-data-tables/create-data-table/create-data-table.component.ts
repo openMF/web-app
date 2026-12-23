@@ -57,6 +57,7 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTooltip } from '@angular/material/tooltip';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Create Data Table Component.
@@ -88,6 +89,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateDataTableComponent implements OnInit, AfterViewInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(UntypedFormBuilder);
   private systemService = inject(SystemService);
   private route = inject(ActivatedRoute);
@@ -310,6 +312,9 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
         this.configurationWizardService.showDatatablesForm = false;
         this.openDialog();
       } else {
+        if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+          return;
+        }
         this.router.navigate(
           [
             '../',

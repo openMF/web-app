@@ -14,6 +14,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SharesService } from 'app/shares/shares.service';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Undo Approval Shares Account Component
@@ -32,6 +33,7 @@ export class UndoApprovalSharesAccountComponent {
   private sharesService = inject(SharesService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Shares Account Id */
   accountId: any;
@@ -50,7 +52,8 @@ export class UndoApprovalSharesAccountComponent {
    * if successful redirects to the share account.
    */
   submit() {
-    this.sharesService.executeSharesAccountCommand(this.accountId, 'undoapproval', {}).subscribe(() => {
+    this.sharesService.executeSharesAccountCommand(this.accountId, 'undoapproval', {}).subscribe((response: any) => {
+      this.pendingApproval.handle(response);
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }

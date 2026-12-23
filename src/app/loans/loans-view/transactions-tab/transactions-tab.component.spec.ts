@@ -10,8 +10,11 @@ import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
+import { MatPaginator } from '@angular/material/paginator';
+import { MatSort } from '@angular/material/sort';
 import { TranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
+import { AccountTransfersService } from 'app/account-transfers/account-transfers.service';
 import { AlertService } from 'app/core/alert/alert.service';
 import { Dates } from 'app/core/utils/dates';
 import { LoansService } from 'app/loans/loans.service';
@@ -22,6 +25,7 @@ import { TransactionsTabComponent } from './transactions-tab.component';
 
 describe('TransactionsTabComponent', () => {
   let loansServiceStub: any;
+  let accountTransfersServiceStub: any;
   let dialogStub: any;
   let routerStub: any;
   let dialogResult: any;
@@ -48,16 +52,19 @@ describe('TransactionsTabComponent', () => {
 
   /**
    * Builds the component against stubbed collaborators without running ngOnInit,
-   * so the tests exercise the row action rules rather than the table setup.
+   * so row action tests can run without the table setup.
    * @param isWorkingCapital Whether the loan is a Working Capital one
    * @param loanStatusCode Status code of the loan
+   * @param loanScheduleTypeCode Schedule type of the loan
    * @param loanDetails Extra loan level fields merged into the resolved loan
+   * @param loanTransactionData First resolved page for Working Capital loans
    */
   function createComponent(
     isWorkingCapital = false,
     loanStatusCode = 'loanStatusType.active',
     loanScheduleTypeCode = 'PROGRESSIVE',
-    loanDetails: any = {}
+    loanDetails: any = {},
+    loanTransactionData = { content: [] as LoanTransaction[], totalElements: 0, totalPages: 0 }
   ): TransactionsTabComponent {
     TestBed.resetTestingModule();
     const loanRoute = {
@@ -76,10 +83,11 @@ describe('TransactionsTabComponent', () => {
         { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } },
         {
           provide: ActivatedRoute,
-          useValue: { parent: { parent: loanRoute }, data: of({ loanTransactionData: { content: [] } }) }
+          useValue: { parent: { parent: loanRoute }, data: of({ loanTransactionData }) }
         },
         { provide: Router, useValue: routerStub },
         { provide: LoansService, useValue: loansServiceStub },
+        { provide: AccountTransfersService, useValue: accountTransfersServiceStub },
         { provide: MatDialog, useValue: dialogStub },
         { provide: TranslateService, useValue: { instant: (key: string) => key } },
         { provide: AlertService, useValue: { alert: jest.fn() } },
@@ -110,12 +118,202 @@ describe('TransactionsTabComponent', () => {
     loansServiceStub = {
       executeLoansAccountTransactionsCommand: jest.fn().mockReturnValue(of({ resourceId: 77 }))
     };
+    accountTransfersServiceStub = { undoAccountTransfer: jest.fn().mockReturnValue(of({ resourceId: 9 })) };
     dialogStub = { open: jest.fn().mockReturnValue({ afterClosed: () => of(dialogResult) }) };
     routerStub = {
       url: '/clients/1/loans-accounts/1/transactions',
       navigate: jest.fn(),
       navigateByUrl: jest.fn().mockResolvedValue(true)
     };
+  });
+
+  describe('transaction filters', () => {
+    const accrual = () => transaction(10, { id: 3, type: { id: 10, accrual: true } });
+
+    function startTable(component: TransactionsTabComponent) {
+      component.paginator = TestBed.runInInjectionContext(() => new MatPaginator());
+      component.paginator.ngOnInit();
+      component.sort = new MatSort();
+      component.sort.ngOnInit();
+      component.ngOnInit();
+    }
+
+    it('hides accruals and accrual-like transactions on the first render, keeping repayments and disbursements', () => {
+      const disbursement = transaction(1);
+      const repayment = transaction(2);
+      const reversedRepayment = transaction(2, { manuallyReversed: true });
+      const amortization = transaction(45, { type: { id: 45, code: 'loanTransactionType.discountFeeAmortization' } });
+      const transactions = [
+        disbursement,
+        accrual(),
+        repayment,
+        amortization,
+        reversedRepayment
+      ];
+      const component = createComponent(false, undefined, undefined, { transactions });
+
+      startTable(component);
+
+      expect(component.hideAccrualsParam.value).toBe(true);
+      expect(component.hideReversedParam.value).toBe(false);
+      expect(component.dataSource.data).toEqual([
+        disbursement,
+        repayment,
+        reversedRepayment
+      ]);
+      expect(component.transactionsData).toBe(transactions);
+      expect(component.transactionsData).toHaveLength(5);
+    });
+
+    it.each([
+      'Transfer in progress',
+      'Transfer on hold'
+    ])('keeps accruals visible when the loan is %s', (value) => {
+      const transactions = [
+        accrual(),
+        transaction(2, { reversed: true })
+      ];
+      const component = createComponent(false, undefined, undefined, { status: { value }, transactions });
+
+      startTable(component);
+
+      expect(component.checkStatus()).toBe(false);
+      expect(component.dataSource.data).toEqual(transactions);
+    });
+
+    it('toggles each filter independently and in combination without changing the source', () => {
+      const accrued = accrual();
+      const repayment = transaction(2);
+      const reversed = transaction(2, { reversed: true });
+      const manuallyReversed = transaction(2, { manuallyReversed: true });
+      const transactions = [
+        accrued,
+        repayment,
+        reversed,
+        manuallyReversed
+      ];
+      const component = createComponent(false, undefined, undefined, { transactions });
+      startTable(component);
+      const normalized = JSON.stringify(transactions);
+
+      component.hideAccrualsParam.setValue(false);
+      component.onFilterChange();
+      expect(component.dataSource.data).toBe(transactions);
+
+      component.hideReversedParam.setValue(true);
+      component.onFilterChange();
+      expect(component.dataSource.data).toEqual([
+        accrued,
+        repayment
+      ]);
+
+      component.hideAccrualsParam.setValue(true);
+      component.onFilterChange();
+      expect(component.dataSource.data).toEqual([repayment]);
+
+      component.hideReversedParam.setValue(false);
+      component.onFilterChange();
+      expect(component.dataSource.data).toEqual([
+        repayment,
+        reversed,
+        manuallyReversed
+      ]);
+      expect(component.transactionsData).toBe(transactions);
+      expect(JSON.stringify(component.transactionsData)).toBe(normalized);
+    });
+
+    it('reapplies the selected filters when the term loan transactions are refreshed', () => {
+      const component = createComponent();
+      startTable(component);
+      component.hideAccrualsParam.setValue(false);
+      component.hideReversedParam.setValue(true);
+      component.onFilterChange();
+      const accrued = accrual();
+      component.transactionsData = [
+        accrued,
+        transaction(2, { reversed: true })
+      ];
+
+      component.setLoanTransactions();
+
+      expect(component.dataSource.data).toEqual([accrued]);
+      expect(accrued.date).toBeInstanceOf(Date);
+    });
+
+    it('keeps Working Capital filters and backend totals when another page arrives', () => {
+      const page = new Subject<{ content: LoanTransaction[]; totalElements: number; totalPages: number }>();
+      loansServiceStub.getWorkingCapitalTransactions = jest.fn().mockReturnValue(page);
+      const firstRepayment = transaction(2);
+      const component = createComponent(
+        true,
+        undefined,
+        undefined,
+        {},
+        {
+          content: [
+            accrual(),
+            firstRepayment
+          ],
+          totalElements: 101,
+          totalPages: 2
+        }
+      );
+      startTable(component);
+      expect(component.dataSource.data).toEqual([firstRepayment]);
+      expect(loansServiceStub.getWorkingCapitalTransactions).not.toHaveBeenCalled();
+
+      component.paginator.nextPage();
+      component.hideReversedParam.setValue(true);
+      component.onFilterChange();
+      const hiddenPage = [
+        accrual(),
+        transaction(2, { reversed: true })
+      ];
+      page.next({ content: hiddenPage, totalElements: 102, totalPages: 2 });
+
+      expect(loansServiceStub.getWorkingCapitalTransactions).toHaveBeenCalledTimes(1);
+      expect(loansServiceStub.getWorkingCapitalTransactions).toHaveBeenCalledWith('1', 1, 50);
+      expect(component.dataSource.data).toEqual([]);
+      expect(component.transactionsData).toBe(hiddenPage);
+      expect(component.paginator.pageIndex).toBe(1);
+      expect(component.paginator.length).toBe(102);
+      expect(component.totalPages).toBe(2);
+      expect(component.dataSource.paginator).toBeUndefined();
+    });
+
+    it('keeps sorting and moves to a valid term loan page when the row count shrinks', async () => {
+      const disbursement = transaction(1, { id: 1 });
+      const repayment = transaction(2, { id: 2 });
+      const component = createComponent(false, undefined, undefined, {
+        transactions: [
+          accrual(),
+          disbursement,
+          repayment
+        ]
+      });
+      startTable(component);
+      component.paginator.pageSize = 2;
+      component.sort.sort({ id: 'id', start: 'desc', disableClear: false });
+      component.hideAccrualsParam.setValue(false);
+      component.onFilterChange();
+      await Promise.resolve();
+      component.paginator.nextPage();
+      expect(component.paginator.pageIndex).toBe(1);
+
+      component.hideAccrualsParam.setValue(true);
+      component.onFilterChange();
+      await Promise.resolve();
+
+      expect(component.paginator.pageIndex).toBe(0);
+      expect(component.paginator.length).toBe(2);
+      const rendered = jest.fn();
+      const subscription = component.dataSource.connect().subscribe(rendered);
+      expect(rendered).toHaveBeenLastCalledWith([
+        repayment,
+        disbursement
+      ]);
+      subscription.unsubscribe();
+    });
   });
 
   describe('Term Loan row actions', () => {
@@ -437,6 +635,114 @@ describe('TransactionsTabComponent', () => {
         ],
         expect.objectContaining({ queryParams: { productType: 'workingCapital' } })
       );
+    });
+  });
+
+  describe('account transfer transactions', () => {
+    const transfer = { id: 9, reversed: false };
+    const clickEvent = () => ({ stopPropagation: jest.fn() }) as unknown as MouseEvent;
+
+    it('offers neither undo nor adjust on one side of a transfer, which the backend rejects', () => {
+      const component = createComponent();
+      const row = transaction(2, { transfer });
+
+      expect(component.isAccountTransfer(row)).toBe(true);
+      expect(component.allowUndoTransaction(row)).toBe(false);
+      expect(component.allowAdjustTransaction(row)).toBe(false);
+    });
+
+    it('keeps undo and adjust on a repayment without a transfer', () => {
+      const component = createComponent();
+      const row = transaction(2, { transfer: null });
+
+      expect(component.isAccountTransfer(row)).toBe(false);
+      expect(component.allowUndoTransaction(row)).toBe(true);
+      expect(component.allowAdjustTransaction(row)).toBe(true);
+      expect(component.allowUndoAccountTransfer(row)).toBe(false);
+    });
+
+    it('offers no adjustment by difference on a Working Capital transfer', () => {
+      const component = createComponent(true);
+      const row = transaction(2, { reversed: false, transfer });
+
+      expect(component.allowAdjustTransaction(row)).toBe(false);
+      expect(component.allowAdjustByDeltaTransaction(row)).toBe(false);
+    });
+
+    it('offers Undo Account Transfer only while the transfer is in effect', () => {
+      const component = createComponent();
+
+      expect(component.allowUndoAccountTransfer(transaction(2, { transfer }))).toBe(true);
+      expect(component.allowUndoAccountTransfer(transaction(2, { transfer: { id: 9, reversed: true } }))).toBe(false);
+      expect(component.allowUndoAccountTransfer(transaction(2, { transfer, manuallyReversed: true }))).toBe(false);
+    });
+
+    it('offers no Undo Account Transfer on a disbursement to savings, which the backend cannot undo', () => {
+      const component = createComponent();
+      const disbursement = transaction(1, {
+        type: { id: 1, code: 'loanTransactionType.disbursement', value: 'Disbursement', disbursement: true },
+        transfer
+      });
+
+      expect(component.isAccountTransfer(disbursement)).toBe(true);
+      expect(component.allowUndoAccountTransfer(disbursement)).toBe(false);
+    });
+
+    it('opens the account transfer when a transfer row is clicked', () => {
+      const component = createComponent();
+
+      component.openTransaction(transaction(2, { transfer }));
+
+      expect(routerStub.navigate).toHaveBeenCalledWith(
+        [
+          '../transfer-funds',
+          'account-transfers',
+          9
+        ],
+        expect.objectContaining({ relativeTo: expect.anything() })
+      );
+    });
+
+    it('opens the transaction itself when a row without a transfer is clicked', () => {
+      const component = createComponent();
+
+      component.openTransaction(transaction(2));
+
+      expect(routerStub.navigate).toHaveBeenCalledWith(
+        [77],
+        expect.objectContaining({ relativeTo: expect.anything() })
+      );
+    });
+
+    it('undoes the whole transfer once confirmed and reloads the loan', () => {
+      dialogResult = { confirm: true };
+      const component = createComponent();
+      const event = clickEvent();
+
+      component.undoAccountTransfer(transaction(2, { transfer }), event);
+
+      expect(event.stopPropagation).toHaveBeenCalled();
+      expect(accountTransfersServiceStub.undoAccountTransfer).toHaveBeenCalledWith(9);
+      expect(loansServiceStub.executeLoansAccountTransactionsCommand).not.toHaveBeenCalled();
+      expect(routerStub.navigateByUrl).toHaveBeenCalled();
+    });
+
+    it('does nothing when the confirmation is dismissed', () => {
+      dialogResult = undefined;
+      const component = createComponent();
+
+      component.undoAccountTransfer(transaction(2, { transfer }), clickEvent());
+
+      expect(accountTransfersServiceStub.undoAccountTransfer).not.toHaveBeenCalled();
+    });
+
+    it('stays on the loan when undoing the transfer fails', () => {
+      dialogResult = { confirm: true };
+      accountTransfersServiceStub.undoAccountTransfer.mockReturnValue(throwError(() => new Error('API error')));
+      const component = createComponent();
+
+      expect(() => component.undoAccountTransfer(transaction(2, { transfer }), clickEvent())).not.toThrow();
+      expect(routerStub.navigateByUrl).not.toHaveBeenCalled();
     });
   });
 });

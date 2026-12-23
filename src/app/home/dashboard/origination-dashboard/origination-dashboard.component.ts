@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { DecimalPipe, NgClass } from '@angular/common';
+import { DOCUMENT, DecimalPipe, NgClass } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -14,34 +14,49 @@ import {
   Component,
   DestroyRef,
   Input,
+  Injectable,
   OnInit,
   inject
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
-import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { MatPaginator, MatPaginatorIntl, PageEvent } from '@angular/material/paginator';
 import { MatProgressBar } from '@angular/material/progress-bar';
 import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
-import { _ as extract } from '@ngx-translate/core';
-import { Subject, TimeoutError, catchError, map, merge, of, startWith, switchMap, tap, timeout } from 'rxjs';
+import { TranslateService, _ as extract } from '@ngx-translate/core';
+import { Subject, TimeoutError, catchError, filter, map, merge, of, startWith, switchMap, tap, timeout } from 'rxjs';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { MifosxPaginatorIntl } from 'app/core/i18n/mifosx-paginator-intl';
 import { LoansService } from 'app/loans/loans.service';
 import { hasCreditOriginationBoardPermission } from 'app/loans/loans-view/credit-origination-status/credit-origination-status.guard';
 import {
+  CUSTOMER_PROFILE_LABELS,
+  SCORE_OUTCOME_LABELS,
   stageLabel,
   stageStatusLabel,
   statusClass
 } from 'app/loans/loans-view/credit-origination-status/credit-origination-labels';
-import { isPositiveId } from 'app/loans/models/credit-origination-board.model';
+import {
+  CREDIT_ORIGINATION_REQUEST_TIMEOUT_MS,
+  creditOriginationRefresh
+} from 'app/loans/loans-view/credit-origination-status/credit-origination-refresh';
+import {
+  CREDIT_CUSTOMER_PROFILES,
+  CreditCustomerProfile,
+  isPositiveId
+} from 'app/loans/models/credit-origination-board.model';
 import {
   CREDIT_ORIGINATION_DASHBOARD_MAX_OFFSET,
+  CREDIT_ORIGINATION_RED_STALLED_DAYS,
   CreditOriginationDashboard,
   CreditOriginationDashboardQuery,
+  CreditOriginationStageDistribution,
   CreditOriginationStalledApplication,
-  normalizeCreditOriginationDashboard
+  normalizeCreditOriginationDashboard,
+  stalledApplicationAge
 } from 'app/loans/models/credit-origination-dashboard.model';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { environment } from 'environments/environment';
@@ -77,9 +92,23 @@ export function originationDashboardError(error: unknown): OriginationDashboardE
   return status === 0 ? 'network' : 'generic';
 }
 
+/** On legacy servers the red prefix length is only known when the last red row is fetched. */
+@Injectable()
+class RedStalledPaginatorIntl extends MifosxPaginatorIntl {
+  private readonly translate = inject(TranslateService);
+
+  override getRangeLabel = (page: number, pageSize: number, length: number): string => {
+    const number = new Intl.NumberFormat(this.translate.currentLang || 'en-US');
+    return length
+      ? `${number.format(page * pageSize + 1)}–${number.format(Math.min(length, (page + 1) * pageSize))}`
+      : number.format(0);
+  };
+}
+
 @Component({
   selector: 'mifosx-origination-dashboard',
   standalone: true,
+  providers: [{ provide: MatPaginatorIntl, useClass: RedStalledPaginatorIntl }],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     DecimalPipe,
@@ -95,6 +124,7 @@ export function originationDashboardError(error: unknown): OriginationDashboardE
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class OriginationDashboardComponent implements OnInit {
+  private readonly document = inject(DOCUMENT);
   private readonly formBuilder = inject(FormBuilder);
   private readonly loansService = inject(LoansService);
   private readonly auth = inject(AuthenticationService);
@@ -116,6 +146,10 @@ export class OriginationDashboardComponent implements OnInit {
 
   readonly office = this.formBuilder.control<number | null>(null);
   readonly product = this.formBuilder.control<number | null>(null);
+  readonly customerProfile = this.formBuilder.control<CreditCustomerProfile | null>({ value: null, disabled: true });
+  readonly profileOptions = CREDIT_CUSTOMER_PROFILES;
+  readonly profileLabels = CUSTOMER_PROFILE_LABELS;
+  readonly scoreOutcomeLabels = SCORE_OUTCOME_LABELS;
   readonly pageSizeOptions = [
     10,
     25,
@@ -140,9 +174,17 @@ export class OriginationDashboardComponent implements OnInit {
   loading = false;
   refreshing = false;
   error: OriginationDashboardError | null = null;
+  /** The page whose rows are shown; it moves only when the rows of the requested page arrive. */
   pageIndex = 0;
   pageSize = 10;
-  maxProspects = 1;
+  /** The paginator moved before its rows arrived, so the retained rows are hidden behind a loading state. */
+  pageLoading = false;
+  private requestedPageIndex = 0;
+  private requestedPageSize = 10;
+  readonly redStalledDays = CREDIT_ORIGINATION_RED_STALLED_DAYS;
+  redStalledRows: CreditOriginationStalledApplication[] = [];
+  maxApplications = 1;
+  private redTableTotal = 0;
 
   ngOnInit(): void {
     this.canRead = this.hasPermission(hasCreditOriginationBoardPermission);
@@ -155,8 +197,21 @@ export class OriginationDashboardComponent implements OnInit {
     if (!this.canRead) return;
 
     merge(
-      merge(this.office.valueChanges, this.product.valueChanges).pipe(map((): RequestCause => 'filter')),
-      this.requests
+      merge(this.office.valueChanges, this.product.valueChanges, this.customerProfile.valueChanges).pipe(
+        map((): RequestCause => 'filter')
+      ),
+      this.requests,
+      creditOriginationRefresh(this.document).pipe(
+        filter(
+          () =>
+            !this.loading &&
+            !this.refreshing &&
+            this.error !== 'unauthorized' &&
+            this.error !== 'forbidden' &&
+            this.error !== 'unsupported'
+        ),
+        map((): RequestCause => 'refresh')
+      )
     )
       .pipe(
         startWith<RequestCause>('filter'),
@@ -164,7 +219,9 @@ export class OriginationDashboardComponent implements OnInit {
           if (cause === 'filter') {
             // KPIs, stages and the table must always describe the same filter context.
             this.pageIndex = 0;
+            this.requestedPageIndex = 0;
             this.data = null;
+            this.redTableTotal = 0;
           }
           this.loading = !this.data;
           this.refreshing = !!this.data;
@@ -175,7 +232,7 @@ export class OriginationDashboardComponent implements OnInit {
         switchMap(() => {
           const query = this.query();
           return this.loansService.getCreditOriginationDashboard(query).pipe(
-            timeout(30000),
+            timeout(CREDIT_ORIGINATION_REQUEST_TIMEOUT_MS),
             map((response) => normalizeCreditOriginationDashboard(response, query) ?? ('invalid' as const)),
             catchError((error: unknown) => of(originationDashboardError(error)))
           );
@@ -184,18 +241,44 @@ export class OriginationDashboardComponent implements OnInit {
       )
       .subscribe((result) => {
         if (typeof result === 'string') {
+          this.pageLoading = false;
           this.error = result;
           this.data = null;
+          this.redTableTotal = 0;
         } else {
-          const total = result.stalledApplications.totalFilteredRecords;
-          if (!result.stalledApplications.pageItems.length && this.pageIndex > 0 && this.offset >= total) {
+          const { totalFilteredRecords: total, pageItems } = result.stalledApplications;
+          // While another page is requested, the retained rows keep their own page index.
+          if (!pageItems.length && this.requestedPageIndex > 0 && this.offset >= total) {
             // The stalled set shrank under the current page: reload the last page that still exists.
-            this.pageIndex = Math.max(0, Math.ceil(total / this.pageSize) - 1);
+            this.requestedPageIndex = Math.max(0, Math.ceil(total / this.requestedPageSize) - 1);
             this.requests.next('page');
             return;
           }
+          // Rows are ordered by the same age they are filtered and labelled by, so red rows form a prefix.
+          const redRows = pageItems.filter(
+            (row) => (stalledApplicationAge(row, result.inactiveThresholdDays) ?? 0) > this.redStalledDays
+          );
+          if (pageItems.length && !redRows.length && this.requestedPageIndex > 0) {
+            this.requestedPageIndex = 0;
+            this.requests.next('page');
+            return;
+          }
+          this.pageIndex = this.requestedPageIndex;
+          this.pageSize = this.requestedPageSize;
+          this.pageLoading = false;
+          this.redStalledRows = redRows.slice(0, this.pageSize);
+          // On older servers only the fetched red rows, including the lookahead, count toward pagination.
+          this.redTableTotal =
+            result.inactiveThresholdDays === this.redStalledDays
+              ? total
+              : Math.min(total, this.offset + redRows.length);
           this.data = result;
-          this.maxProspects = Math.max(1, ...result.stages.map((stage) => stage.prospectCount));
+          if (result.inactiveThresholdDays != null) {
+            this.customerProfile.enable({ emitEvent: false });
+          } else {
+            this.customerProfile.disable({ emitEvent: false });
+          }
+          this.maxApplications = Math.max(1, ...result.stages.map((stage) => stage.applicationCount));
         }
         this.loading = false;
         this.refreshing = false;
@@ -210,28 +293,33 @@ export class OriginationDashboardComponent implements OnInit {
   resetFilters(): void {
     this.office.setValue(null, { emitEvent: false });
     this.product.setValue(null, { emitEvent: false });
+    this.customerProfile.setValue(null, { emitEvent: false });
     this.requests.next('filter');
   }
 
   changePage(event: PageEvent): void {
+    // The paginator already shows the new range, which the retained rows do not match.
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
+    this.pageLoading = true;
+    this.requestedPageIndex = event.pageIndex;
+    this.requestedPageSize = event.pageSize;
     this.requests.next('page');
   }
 
   /** Pages whose offset the backend would reject are not offered. */
   get pageLength(): number {
-    const total = this.data?.stalledApplications.totalFilteredRecords ?? 0;
+    const total = this.redTableTotal;
     const lastPage = Math.floor(CREDIT_ORIGINATION_DASHBOARD_MAX_OFFSET / this.pageSize);
     return Math.min(total, (lastPage + 1) * this.pageSize);
   }
 
   get pageCapped(): boolean {
-    return (this.data?.stalledApplications.totalFilteredRecords ?? 0) > this.pageLength;
+    return this.redTableTotal > this.pageLength;
   }
 
   get hasFilters(): boolean {
-    return this.office.value !== null || this.product.value !== null;
+    return this.office.value !== null || this.product.value !== null || this.customerProfile.value !== null;
   }
 
   get progressRateAvailable(): boolean {
@@ -239,26 +327,74 @@ export class OriginationDashboardComponent implements OnInit {
     return !!summary && summary.progressRate !== null && summary.progressRateAvailability !== 'UNDEFINED';
   }
 
+  get hasSplitAging(): boolean {
+    return (
+      this.data?.stages.some((stage) => this.hasApplicableAging(stage) && this.hasSplitAgingCounts(stage)) ?? false
+    );
+  }
+
+  get hasCombinedAging(): boolean {
+    return (
+      this.data?.stages.some((stage) => this.hasApplicableAging(stage) && !this.hasSplitAgingCounts(stage)) ?? false
+    );
+  }
+
+  hasApplicableAging(stage: CreditOriginationStageDistribution): boolean {
+    return stage.code !== 'RECOVERY';
+  }
+
+  hasSplitAgingCounts(stage: CreditOriginationStageDistribution): boolean {
+    return (
+      (stage.stalledOrangeApplicationCount ?? null) !== null && (stage.stalledRedApplicationCount ?? null) !== null
+    );
+  }
+
   barWidth(count: number): number {
-    return Math.round((count / this.maxProspects) * 100);
+    return (count / this.maxApplications) * 100;
+  }
+
+  onTimeApplications(stage: CreditOriginationStageDistribution): number {
+    return this.hasApplicableAging(stage)
+      ? Math.max(0, stage.applicationCount - stage.stalledApplicationCount - stage.unknownAgingApplicationCount)
+      : 0;
   }
 
   optionName(options: OriginationFilterOption[], id: number | null): string | null {
     return options.find((option) => option.id === id)?.name ?? null;
   }
 
-  applicationRoute(row: CreditOriginationStalledApplication): (string | number)[] {
-    return [
-      '/clients',
-      row.clientId,
-      'loans-accounts',
-      row.creditApplicationId,
-      'origination-status'
-    ];
+  /** Days without action on v1.3 servers, days in stage on older ones, matching the table description. */
+  stalledAge(row: CreditOriginationStalledApplication): number | null {
+    return stalledApplicationAge(row, this.data?.inactiveThresholdDays);
+  }
+
+  /** True when the shown response was scoped by a filter, so an empty population is a filter result. */
+  get filteredResponse(): boolean {
+    const data = this.data;
+    return !!data && (data.officeId !== null || data.productId !== null || (data.customerProfile ?? null) !== null);
+  }
+
+  applicationRoute(row: CreditOriginationStalledApplication): (string | number)[] | null {
+    if (row.clientId !== null && row.creditApplicationId !== null) {
+      return [
+        '/clients',
+        row.clientId,
+        'loans-accounts',
+        row.creditApplicationId,
+        'origination-status'
+      ];
+    }
+    // A CRM application without a Fineract loan opens its own read-only board; its ID never forms a loan route.
+    return row.creditApplicationId === null && row.applicationId ? [
+          '/dashboard',
+          'origination',
+          'prospects',
+          row.applicationId
+        ] : null;
   }
 
   clientRoute(row: CreditOriginationStalledApplication): (string | number)[] | null {
-    return this.canReadClient ? [
+    return this.canReadClient && row.clientId !== null ? [
           '/clients',
           row.clientId,
           'general'
@@ -266,15 +402,17 @@ export class OriginationDashboardComponent implements OnInit {
   }
 
   private get offset(): number {
-    return this.pageIndex * this.pageSize;
+    return this.requestedPageIndex * this.requestedPageSize;
   }
 
   private query(): CreditOriginationDashboardQuery {
     return {
       officeId: this.office.value,
       productId: this.product.value,
+      ...(this.customerProfile.value ? { customerProfile: this.customerProfile.value } : {}),
       offset: Math.min(this.offset, CREDIT_ORIGINATION_DASHBOARD_MAX_OFFSET),
-      limit: this.pageSize
+      // Look ahead one row so a page ending on the red boundary has no orange-only next page.
+      limit: this.requestedPageSize + 1
     };
   }
 

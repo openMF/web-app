@@ -1,0 +1,75 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import { SettingsService } from 'app/settings/settings.service';
+import { SharesService } from 'app/shares/shares.service';
+import { ApproveSharesComponent } from './approve-shares.component';
+
+describe('ApproveSharesComponent', () => {
+  let component: ApproveSharesComponent;
+  let fixture: ComponentFixture<ApproveSharesComponent>;
+  let sharesService: { executeSharesAccountCommand: jest.Mock };
+  let pendingApproval: { handle: jest.Mock };
+
+  const pendingShare = { id: 11, status: { value: 'Pending Approval' } };
+
+  beforeEach(async () => {
+    sharesService = { executeSharesAccountCommand: jest.fn(() => of({ resourceId: 3 })) };
+    pendingApproval = { handle: jest.fn(() => false) };
+
+    await TestBed.configureTestingModule({
+      imports: [ApproveSharesComponent],
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            parent: { snapshot: { params: { shareAccountId: '3' } } },
+            data: of({ shareAccountActionData: { purchasedShares: [pendingShare] } })
+          }
+        },
+        { provide: SharesService, useValue: sharesService },
+        { provide: PendingApprovalService, useValue: pendingApproval },
+        { provide: MatDialog, useValue: { open: jest.fn(() => ({ afterClosed: () => of({ approve: true }) })) } },
+        { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' } }
+      ]
+    })
+      .overrideComponent(ApproveSharesComponent, { set: { template: '' } })
+      .compileComponents();
+
+    fixture = TestBed.createComponent(ApproveSharesComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+    component.sharesTableRef = { renderRows: jest.fn() } as any;
+  });
+
+  it('should take an approved request out of the list', () => {
+    component.approve(pendingShare.id);
+
+    expect(sharesService.executeSharesAccountCommand).toHaveBeenCalledWith('3', 'approveadditionalshares', {
+      requestedShares: [{ id: pendingShare.id }],
+      dateFormat: 'dd MMMM yyyy',
+      locale: 'en'
+    });
+    expect(component.sharesData).toEqual([]);
+  });
+
+  it('should keep a request in the list when maker-checker held the approval', () => {
+    pendingApproval.handle.mockReturnValue(true);
+
+    component.approve(pendingShare.id);
+
+    expect(pendingApproval.handle).toHaveBeenCalled();
+    expect(component.sharesData).toEqual([pendingShare]);
+  });
+});

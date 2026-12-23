@@ -129,10 +129,13 @@
           <mat-label>{{ 'labels.inputs.Product' | translate }}</mat-label>
           <mat-select formControlName="productId" (selectionChange)="applyFilters()">
             <mat-option [value]="''">{{ 'labels.inputs.All' | translate }}</mat-option>
-            @for (product of loanProductOptions; track optionValue(product)) {
+            @for (product of isWorkspace ? workspaceProductOptions : loanProductOptions; track optionValue(product)) {
               <mat-option [value]="optionValue(product)">{{ optionLabel(product) }}</mat-option>
             }
           </mat-select>
+          @if (isWorkspace && workspaceProductOptions === null) {
+            <mat-hint>{{ 'labels.inputs.Unavailable' | translate }}</mat-hint>
+          }
         </mat-form-field>
         @if (isWorkspace) {
           <button
@@ -560,11 +563,16 @@
             >
               <i class="fa fa-ellipsis-h" aria-hidden="true"></i>
             </button>
-            <mat-menu #rowMenu="matMenu"
-              ><button mat-menu-item (click)="viewCreditApplication(application)">
+            <mat-menu #rowMenu="matMenu">
+              <button mat-menu-item (click)="viewCreditApplication(application)">
                 {{ 'labels.buttons.View' | translate }}
-              </button></mat-menu
-            >
+              </button>
+              @if (!loading && application.clientId && hasPermission('READ_CLIENT')) {
+                <a mat-menu-item [routerLink]="['/clients', application.clientId, 'general']">
+                  {{ 'labels.inputs.Client Details' | translate }}
+                </a>
+              }
+            </mat-menu>
           </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
@@ -582,10 +590,15 @@
       <p class="empty-state" role="status">{{ 'labels.text.No credit applications found' | translate }}</p>
     }
     <footer *ngIf="!loadFailed" class="pagination-footer">
-      <span class="visible-range">{{
-        (creditApplicationsForm.value.pageSearch ? 'credits.pageMatches' : 'credits.visibleRange')
-          | translate: { start: rangeStart, end: rangeEnd, total: totalFilteredRecords, count: dataSource.data.length }
-      }}</span>
+      <span class="visible-range">
+        @if (!loading) {
+          {{
+            (creditApplicationsForm.value.pageSearch ? 'credits.pageMatches' : 'credits.visibleRange')
+              | translate
+                : { start: rangeStart, end: rangeEnd, total: totalFilteredRecords, count: dataSource.data.length }
+          }}
+        }
+      </span>
       @if (isWorkspace) {
         <div class="page-numbers">
           @for (page of pageNumbers; track page) {

@@ -11,6 +11,7 @@ import { NgModule } from '@angular/core';
 /** Routing Imports */
 import { RouterModule, Routes } from '@angular/router';
 import { Route } from '../core/route/route.service';
+import { unsavedChangesGuard } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 
 /** Component Imports */
 import { AccountNumberPreferencesComponent } from './account-number-preferences/account-number-preferences.component';
@@ -163,6 +164,7 @@ const routes: Routes = [
             {
               path: '',
               component: ManageExternalEventsComponent,
+              canDeactivate: [unsavedChangesGuard],
               resolve: {
                 events: ManageExternalEventsResolver
               }
@@ -381,6 +383,7 @@ const routes: Routes = [
                 {
                   path: '',
                   component: ViewRoleComponent,
+                  canDeactivate: [unsavedChangesGuard],
                   resolve: {
                     roledetails: ViewRoleResolver
                   }
@@ -401,6 +404,7 @@ const routes: Routes = [
           path: 'configure-mc-tasks',
           data: { title: 'Configure Maker Checker Tasks', breadcrumb: 'Configure Maker Checker Tasks' },
           component: ConfigureMakerCheckerTasksComponent,
+          canDeactivate: [unsavedChangesGuard],
           resolve: {
             permissions: MakerCheckerTasksResolver
           }
@@ -475,7 +479,11 @@ const routes: Routes = [
                 {
                   path: 'viewhistory',
                   component: ViewHistorySchedulerJobComponent,
-                  data: { title: 'Scheduler Job History', breadcrumb: 'View History' },
+                  data: {
+                    title: 'Scheduler Job History',
+                    breadcrumb: 'labels.buttons.View History',
+                    routeParamBreadcrumb: false
+                  },
                   resolve: {
                     jobsSchedulerHistory: ViewHistorySchedulerJobsResolver
                   }
@@ -599,7 +607,10 @@ const routes: Routes = [
         {
           path: 'tenant-management',
           component: TenantManagementComponent,
-          data: { title: 'Tenant Management', breadcrumb: 'Tenant Management' },
+          data: {
+            title: 'labels.heading.Tenant Management',
+            breadcrumb: 'labels.heading.Tenant Management'
+          },
           // Deliberately no resolvers anywhere below: this API is called with a master credential
           // the section signs in for, which may not exist yet when the route activates. A resolver
           // would fire an unauthenticated request before the sign-in card could render, so every
@@ -612,7 +623,7 @@ const routes: Routes = [
             {
               path: 'create',
               component: CreateTenantComponent,
-              data: { title: 'Create Tenant', breadcrumb: 'Create' }
+              data: { title: 'labels.heading.Create Tenant', breadcrumb: 'Create' }
             },
             {
               path: ':id',
@@ -625,7 +636,7 @@ const routes: Routes = [
                 {
                   path: 'edit',
                   component: EditTenantComponent,
-                  data: { title: 'Edit Tenant', breadcrumb: 'Edit', routeParamBreadcrumb: false }
+                  data: { title: 'labels.heading.Edit Tenant', breadcrumb: 'Edit', routeParamBreadcrumb: false }
                 }
               ]
             }

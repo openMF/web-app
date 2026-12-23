@@ -58,10 +58,21 @@
       </mat-step>
     }
 
+    @if (economicActivityEnabled) {
+      <mat-step [stepControl]="economicActivity.form" [optional]="true">
+        <ng-template matStepLabel>{{ 'labels.economicActivity.creation.step' | translate }}</ng-template>
+        <mifosx-client-economic-activity-step #economicActivity></mifosx-client-economic-activity-step>
+      </mat-step>
+    }
+
     @for (datatable of datatables; track datatable) {
       <mat-step>
         <ng-template matStepLabel>{{ datatableLabel(datatable) }}</ng-template>
-        <mifosx-client-datatable-step [datatableData]="datatable" #dtclient></mifosx-client-datatable-step>
+        <mifosx-client-datatable-step
+          [datatableData]="datatable"
+          [excludedColumns]="excludedColumns(datatable)"
+          #dtclient
+        ></mifosx-client-datatable-step>
       </mat-step>
     }
 

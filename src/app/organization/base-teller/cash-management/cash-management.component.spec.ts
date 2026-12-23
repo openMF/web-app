@@ -8,7 +8,7 @@
 
 import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, provideRouter } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
@@ -67,7 +67,7 @@ describe('CashManagementComponent closing eligibility', () => {
       getCashManagementTellers: jest.fn(() => of([])),
       getCashManagementCurrencies: jest.fn(() => of({ selectedCurrencyOptions: [] })),
       getCashierClosingContext: jest.fn(() => of(context())),
-      closeCashier: jest.fn(() => of(receipt())),
+      closeCashier: jest.fn<BaseTellerService['closeCashier']>(() => of(receipt())),
       getCashierClosing: jest.fn(() => of(receipt())),
       createCashOperation: jest.fn()
     };
@@ -77,6 +77,7 @@ describe('CashManagementComponent closing eligibility', () => {
     const settings = { businessDate: '2026-11-26', server: 'synthetic', tenantIdentifier: 'test' };
     TestBed.configureTestingModule({
       providers: [
+        provideRouter([]),
         { provide: ActivatedRoute, useValue: { snapshot: { data: { view } } } },
         { provide: BaseTellerService, useValue: service },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions, userId: 5 }) } },
@@ -195,7 +196,7 @@ describe('CashManagementComponent closing eligibility', () => {
     component.submitClosing();
     expect(service.closeCashier).not.toHaveBeenCalled();
   });
-  it('rechecks permissions and business date after confirmation', () => {
+  it('rechecks permissions after confirmation', () => {
     const permissions = [
       'READ_CASHIER_CLOSING',
       'CREATE_CASHIER_CLOSING',
@@ -207,6 +208,12 @@ describe('CashManagementComponent closing eligibility', () => {
     settings.businessDate = '2026-11-27';
     confirmation.next({ confirm: true });
     expect(service.closeCashier).not.toHaveBeenCalled();
+  });
+  it('allows an authorized closer to reconcile an open previous business date', () => {
+    const { component, service, settings } = setup();
+    settings.businessDate = '2026-11-27';
+    component.submitClosing();
+    expect(service.closeCashier).toHaveBeenCalledWith(expect.objectContaining({ businessDate: '2026-11-26' }));
   });
   it('retains a confirmed receipt when the status refresh fails', () => {
     const { component, service } = setup();
@@ -226,7 +233,7 @@ describe('CashManagementComponent closing eligibility', () => {
       of({ ...context(), status: 'COMPLETED', registerStatus: 'COMPLETED', closingId: 4 })
     );
     component.loadContext();
-    expect(service.getCashierClosing).toHaveBeenCalledWith(4);
+    expect(service.getCashierClosing).toHaveBeenCalledWith(4, { localErrors: true });
     expect(component.registerStatus).toBe('COMPLETED');
     expect(component.closingReceipt?.id).toBe(4);
   });
@@ -285,7 +292,7 @@ describe('CashManagementComponent closing eligibility', () => {
     expect(component.hasRetryAction).toBe(false);
     expect(service.closeCashier).not.toHaveBeenCalled();
   });
-  it('keeps an unresolved-result error when no retry action is available', () => {
+  it('keeps the unresolved state without a generic retry after an invalid receipt', () => {
     const { component, service } = setup();
     service.closeCashier.mockReturnValue(of({ ...receipt(), cashierId: 99 }));
     component.submitClosing();
@@ -294,9 +301,46 @@ describe('CashManagementComponent closing eligibility', () => {
 
     component.retry();
 
-    expect(component.errorMessage).toBe('web1232.closing.unresolved');
+    expect(component.closingUnresolved).toBe(true);
     expect(service.getCashierClosingContext).toHaveBeenCalledTimes(reads);
     expect(service.closeCashier).toHaveBeenCalledTimes(1);
+  });
+  it('releases a rejected self-authorization without losing the count or inventing a closing status', () => {
+    const { component, service } = setup();
+    service.closeCashier.mockReturnValue(
+      throwError(() => ({
+        status: 403,
+        error: {
+          errors: [{ userMessageGlobalisationCode: 'error.msg.base.teller.closing.self.authorization.forbidden' }]
+        }
+      }))
+    );
+    component.submitClosing();
+    expect(component.registerStatus).toBe('OPEN');
+    expect(component.errorMessage).toBe('web1232.closing.selfAuthorizationRejected');
+    expect(component.closingUnresolved).toBe(false);
+    expect(component.assetForm.enabled).toBe(true);
+    expect(component.cashPreview).toBe(100);
+    expect(component.needsDifferentAuthorizer).toBe(true);
+    expect(sessionStorage.removeItem).toHaveBeenCalledWith(expect.stringContaining('cashier-closing:'));
+  });
+  it('only retries the original request while its authoritative position is unchanged', () => {
+    const { component, service } = setup();
+    service.closeCashier.mockReturnValueOnce(throwError(() => ({ status: 0 })));
+    component.submitClosing();
+    const request = service.closeCashier.mock.calls[0][0];
+    expect(component.canRetryClosing).toBe(true);
+
+    service.getCashierClosingContext.mockReturnValueOnce(of({ ...context(), cashInflows: 1, expectedAmount: 101 }));
+    component.loadContext();
+    component.retryPendingClosing();
+    expect(service.closeCashier).toHaveBeenCalledTimes(1);
+    expect(component.canRetryClosing).toBe(false);
+
+    component.loadContext();
+    component.retryPendingClosing();
+    expect(service.closeCashier).toHaveBeenNthCalledWith(2, request);
+    expect(component.registerStatus).toBe('COMPLETED');
   });
   it('blocks simultaneous POSTs while the first is in flight', () => {
     const { component, service } = setup();
@@ -330,6 +374,7 @@ describe('CashManagementComponent closing eligibility', () => {
     const { component, service } = setup();
     service.closeCashier.mockReturnValue(
       throwError(() => ({
+        status: 403,
         error: { errors: [{ userMessageGlobalisationCode: 'error.msg.base.teller.closing.not.opened' }] }
       }))
     );

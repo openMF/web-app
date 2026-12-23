@@ -97,7 +97,7 @@ export class ReactivateClientComponent implements OnInit {
       locale
     };
     this.clientsService.executeClientCommand(this.clientId, 'reactivate', data).subscribe({
-      next: () => this.notifier.notifyAndNavigate('clients.actions.reactivate.success', this.route),
+      next: (response) => this.notifier.notifyAndNavigate('clients.actions.reactivate.success', this.route, response),
       error: () => this.notifier.notify('clients.actions.reactivate.failure')
     });
   }

@@ -97,4 +97,16 @@ describe('YesnoPipe', () => {
       expect(pipe.transform(42)).toBe('Yes');
     });
   });
+
+  describe('fallback coercion', () => {
+    it('returns Yes for unrecognized non-empty strings', () => {
+      expect(pipe.transform('abc')).toBe('Yes');
+      expect(pipe.transform('maybe')).toBe('Yes');
+    });
+
+    it('returns Yes for objects and arrays', () => {
+      expect(pipe.transform({})).toBe('Yes');
+      expect(pipe.transform([])).toBe('Yes');
+    });
+  });
 });

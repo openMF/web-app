@@ -346,28 +346,40 @@ export class EditDataTableComponent implements OnInit {
     });
     editColumnDialogRef.afterClosed().subscribe((response: any) => {
       if (response !== '') {
+        if (
+          column.type === 'new' &&
+          response.name !== column.columnName &&
+          this.columnData.some((other) => other.columnName === response.name)
+        ) {
+          return;
+        }
         this.isFormEdited = true;
         if (column.type === 'new') {
+          // The dialog's form value omits disabled controls (unique is disabled for mandatory columns).
+          const unique = response.unique ?? column.isColumnUnique;
+          const indexed = response.indexed ?? column.isColumnIndexed;
           this.dataTableChangesData.addColumns[
             this.dataTableChangesData.addColumns.findIndex(
               (newColumn) =>
                 newColumn.name === column.columnName &&
                 newColumn.type === column.columnDisplayType &&
-                newColumn.mandatory === column.isColumnNullable
+                newColumn.mandatory === !column.isColumnNullable
             )
           ] = {
             name: response.name,
             type: response.type,
             code: response.code,
             mandatory: response.mandatory,
-            length: response.length
+            length: response.length,
+            unique: unique,
+            indexed: indexed
           };
           this.columnData[this.columnData.indexOf(column)] = {
             columnName: response.name,
             columnDisplayType: response.type,
             isColumnNullable: !response.mandatory,
-            isColumnUnique: response.unique,
-            isColumnIndexed: response.indexed,
+            isColumnUnique: unique,
+            isColumnIndexed: indexed,
             columnLength: response.length,
             columnCode: response.code,
             type: 'new'
@@ -435,7 +447,7 @@ export class EditDataTableComponent implements OnInit {
               (newColumn) =>
                 newColumn.name === column.columnName &&
                 newColumn.type === column.columnDisplayType &&
-                newColumn.mandatory === column.isColumnNullable
+                newColumn.mandatory === !column.isColumnNullable
             ),
             1
           );

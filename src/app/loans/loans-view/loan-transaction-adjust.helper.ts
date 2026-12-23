@@ -137,6 +137,46 @@ export function isReverseOnlyLoanTransaction(transactionType: LoanTransactionTyp
   return REVERSE_ONLY_TRANSACTION_TYPE_IDS.has(transactionType.id);
 }
 
+/**
+ * True when the transaction is one side of an account transfer, e.g. a
+ * repayment paid from a savings account. The backend rejects undoing,
+ * adjusting or charging back such a transaction on its own
+ * (`error.msg.loan.transfer.transaction.update.not.allowed`): the whole
+ * transfer is undone instead, which reverses both sides.
+ * @param transaction Loan transaction as Fineract returns it
+ */
+export function isAccountTransferTransaction(
+  transaction: { transfer?: { id?: number | null } | null } | null | undefined
+): boolean {
+  return transaction?.transfer?.id != null;
+}
+
+/**
+ * True when the account transfer a loan transaction belongs to can be undone.
+ * The transfer must still be in effect, and its loan side must not be a
+ * disbursement: the backend refuses to undo a loan disbursed to a savings
+ * account (`error.msg.account.transfer.undo.loan.disbursement.not.supported`).
+ * @param transaction Loan transaction as Fineract returns it
+ */
+export function canUndoLoanAccountTransfer(
+  transaction:
+    | {
+        transfer?: { id?: number | null; reversed?: boolean } | null;
+        type?: { disbursement?: boolean; code?: string } | null;
+        manuallyReversed?: boolean;
+        reversed?: boolean;
+      }
+    | null
+    | undefined
+): boolean {
+  return (
+    isAccountTransferTransaction(transaction) &&
+    !transaction.transfer.reversed &&
+    !(transaction.manuallyReversed || transaction.reversed) &&
+    !(transaction.type?.disbursement || transaction.type?.code === 'loanTransactionType.disbursement')
+  );
+}
+
 /** True when the transaction can be reversed through the adjust command. */
 export function canReverseLoanTransaction(transactionType: LoanTransactionType, alreadyReversed: boolean): boolean {
   return (

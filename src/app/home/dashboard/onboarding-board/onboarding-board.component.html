@@ -7,13 +7,28 @@
 -->
 
 <div class="onboarding-panel">
-  @if (hasPermission('READ_CLIENT') || hasPermission('READ_LOAN') || hasPermission('READ_SAVINGSACCOUNT')) {
-    @for (scope of [taskScope]; track scope) {
-      <mifosx-onboarding-tasks></mifosx-onboarding-tasks>
-    }
+  <mifosx-operations-dashboard></mifosx-operations-dashboard>
+  @if (canReadPendingAccounts) {
+    <mat-expansion-panel #pendingAccounts class="consultation-panel pending-accounts-panel">
+      <mat-expansion-panel-header>
+        <mat-panel-title>{{ 'onboardingPipeline.pendingAccounts' | translate }}</mat-panel-title>
+      </mat-expansion-panel-header>
+      <ng-template matExpansionPanelContent>
+        @if (pendingAccounts.expanded) {
+          @for (scope of [taskScope]; track scope) {
+            <mifosx-onboarding-tasks></mifosx-onboarding-tasks>
+          }
+        }
+      </ng-template>
+    </mat-expansion-panel>
   }
   @if (pipelineEnabled) {
-    <mat-expansion-panel class="consultation-panel" (opened)="openPipeline()" [expanded]="pipelineOpened">
+    <mat-expansion-panel
+      class="consultation-panel enrollment-consultation"
+      (opened)="openPipeline()"
+      (closed)="closePipeline()"
+      [expanded]="pipelineOpened"
+    >
       <mat-expansion-panel-header>
         <mat-panel-title>{{ 'onboardingPipeline.viewStatus' | translate }}</mat-panel-title>
       </mat-expansion-panel-header>

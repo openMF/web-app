@@ -15,6 +15,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 
 import { environment } from 'environments/environment';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 
 export interface ClientIdentifierPayload {
@@ -31,6 +32,9 @@ export interface ClientIdentifierPayload {
 /**
  * Clients service.
  */
+export type ClientSearchStatus =
+  'PENDING' | 'ACTIVE' | 'TRANSFER_IN_PROGRESS' | 'TRANSFER_ON_HOLD' | 'CLOSED' | 'REJECTED' | 'WITHDRAWN';
+
 @Injectable({
   providedIn: 'root'
 })
@@ -366,20 +370,29 @@ export class ClientsService {
     return this.http.get(`/fieldconfiguration/ADDRESS`);
   }
 
-  getClientAddressData(clientId: string) {
-    return this.http.get(`/client/${clientId}/addresses`);
+  getClientAddressData(clientId: string, handleErrorLocally = false) {
+    return this.http.get(`/client/${clientId}/addresses`, {
+      context: new HttpContext().set(BYPASS_HTTP_CACHE, true).set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorLocally)
+    });
   }
 
-  getClientAddressTemplate() {
-    return this.http.get(`/client/addresses/template`);
+  getClientAddressTemplate(clientId?: string) {
+    return this.http.get(`/client/addresses/template`, {
+      params: clientId ? new HttpParams().set('clientId', clientId) : undefined,
+      context: new HttpContext().set(BYPASS_HTTP_CACHE, true)
+    });
   }
 
-  createClientAddress(clientId: string, addressTypeId: string, addressData: any) {
-    return this.http.post(`/client/${clientId}/addresses?type=${addressTypeId}`, addressData);
+  createClientAddress(clientId: string, addressTypeId: string, addressData: any, handleErrorLocally = false) {
+    return this.http.post(`/client/${clientId}/addresses?type=${addressTypeId}`, addressData, {
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorLocally)
+    });
   }
 
-  editClientAddress(clientId: string, addressTypeId: string, addressData: any) {
-    return this.http.put(`/client/${clientId}/addresses?type=${addressTypeId}`, addressData);
+  editClientAddress(clientId: string, addressTypeId: string, addressData: any, handleErrorLocally = false) {
+    return this.http.put(`/client/${clientId}/addresses?type=${addressTypeId}`, addressData, {
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorLocally)
+    });
   }
 
   executeClientCommand(clientId: string, command: string, data: any): Observable<any> {
@@ -472,27 +485,28 @@ export class ClientsService {
     return this.http.get(`/clients/${clientId}/collaterals/template`);
   }
 
-  searchByText(text: string, page: number, pageSize: number, sortAttribute: string = '', sortDirection: string = '') {
-    let request: any = {
-      request: {
-        text
-      },
+  searchByText(
+    text: string,
+    page: number,
+    pageSize: number,
+    sortAttribute: string = '',
+    sortDirection: string = '',
+    status: ClientSearchStatus[] = []
+  ) {
+    const request = {
+      request: { text, ...(status.length ? { status } : {}) },
       page,
-      size: pageSize
+      size: pageSize,
+      ...(sortAttribute && sortDirection
+        ? {
+            sorts: [
+              { direction: sortDirection, property: sortAttribute },
+              ...(sortAttribute === 'id' ? [] : [{ direction: 'asc', property: 'id' }])
+            ]
+          }
+        : {})
     };
-    if (sortAttribute !== '' && sortDirection !== '') {
-      request = {
-        ...request,
-        sorts: [
-          {
-            direction: sortDirection,
-            property: sortAttribute
-          },
-          ...(sortAttribute === 'id' ? [] : [{ direction: 'asc', property: 'id' }])
-        ]
-      };
-    }
-    return this.http.post(`/v2/clients/search`, request);
+    return this.http.post('/v2/clients/search', request);
   }
 
   /**

@@ -6,36 +6,128 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, convertToParamMap } from '@angular/router';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter, Router } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+import { TranslateModule } from '@ngx-translate/core';
+import { environment } from 'environments/environment';
 import { AnpaAccessService } from '../../services/anpa-access.service';
+import { AnpaAccountingComponent } from './anpa-accounting.component';
 import { anpaAccountingGuard } from './anpa-accounting.guard';
 
+@Component({ template: '' })
+class GeneralTabStubComponent {}
+
 describe('ANPA route access', () => {
+  const originalFlag = environment.enableNpaAccounting;
   const access = { canRead: true };
-  const redirect = { redirect: true };
-  const router = { createUrlTree: jest.fn(() => redirect) };
+
   beforeEach(() => {
+    environment.enableNpaAccounting = true;
     access.canRead = true;
     TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
       providers: [
         { provide: AnpaAccessService, useValue: access },
-        { provide: Router, useValue: router }
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideNoopAnimations(),
+        provideRouter([
+          {
+            path: 'loans/:loanId',
+            children: [
+              { path: 'general', component: GeneralTabStubComponent },
+              { path: 'anpa-accounting', component: AnpaAccountingComponent, canActivate: [anpaAccountingGuard] }
+            ]
+          }
+        ])
       ]
     });
   });
-  function enter(type = 'loan') {
-    const route = {
-      queryParamMap: convertToParamMap({ productType: type }),
-      queryParams: { productType: type },
-      parent: { paramMap: convertToParamMap({ loanId: '2' }) }
-    } as unknown as ActivatedRouteSnapshot;
-    return TestBed.runInInjectionContext(() => anpaAccountingGuard(route, {} as RouterStateSnapshot));
+
+  afterEach(() => {
+    environment.enableNpaAccounting = originalFlag;
+    TestBed.inject(HttpTestingController).verify();
+  });
+
+  async function expectRedirect(query: string) {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl(`/loans/2/anpa-accounting?${query}`, GeneralTabStubComponent);
+    expect(TestBed.inject(Router).url).toBe(`/loans/2/general?${query}`);
+    TestBed.inject(HttpTestingController).expectNone((request) => request.url.includes('/anpa-writeoff/'));
   }
-  it('allows an authorized standard loan', () => expect(enter()).toBe(true));
-  it('blocks working capital even with accounting permissions', () => expect(enter('working-capital')).toBe(redirect));
-  it('blocks direct navigation without required read permissions', () => {
+
+  it('redirects an authorized user to General without requesting accounting data when disabled', async () => {
+    environment.enableNpaAccounting = false;
+    await expectRedirect('productType=loan&source=bookmark');
+  });
+
+  it('allows an authorized standard loan and starts loading accounting data when enabled', async () => {
+    const harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/loans/2/anpa-accounting?productType=loan', AnpaAccountingComponent);
+    TestBed.inject(HttpTestingController)
+      .expectOne('/v1/loans/anpa-writeoff/template')
+      .flush({}, { status: 404, statusText: 'Not Found' });
+  });
+
+  it('blocks working capital even with accounting permissions', async () => {
+    await expectRedirect('productType=working-capital');
+  });
+
+  it('blocks direct navigation without required read permissions', async () => {
     access.canRead = false;
-    expect(enter()).toBe(redirect);
+    await expectRedirect('productType=loan');
+  });
+});
+
+describe('NPA Accounting runtime configuration', () => {
+  const originalEnv = window.env;
+
+  afterEach(() => {
+    window.env = originalEnv;
+  });
+
+  it.each([
+    [
+      true,
+      true
+    ],
+    [
+      'true',
+      true
+    ],
+    [
+      false,
+      false
+    ],
+    [
+      'false',
+      false
+    ],
+    [
+      undefined,
+      false
+    ],
+    [
+      '',
+      false
+    ],
+    [
+      'enabled',
+      false
+    ]
+  ])('parses %p as %p in development and production', async (value, expected) => {
+    window.env = value === undefined ? {} : { enableNpaAccounting: value };
+
+    await jest.isolateModulesAsync(async () => {
+      const dev = await import('environments/environment');
+      const prod = await import('environments/environment.prod');
+      expect(dev.environment.enableNpaAccounting).toBe(expected);
+      expect(prod.environment.enableNpaAccounting).toBe(expected);
+    });
   });
 });

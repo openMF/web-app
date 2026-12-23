@@ -50,6 +50,11 @@
   --mat-progress-bar-track-color: color-mix(in srgb, var(--brand-primary-500, #1074b9) 25%, transparent);
 }
 
+// Alerts that list several errors put each one on its own line.
+.mat-mdc-snack-bar-label {
+  white-space: pre-line;
+}
+
 .custom-snackbar-top-right {
   top: 76px !important;
   right: 24px !important;
@@ -996,6 +1001,13 @@ mat-card {
     background: #fff;
   }
 
+  // On screen the page is exactly one viewport high and clips the rest, which on paper cut everything after page one.
+  html:has(mifosx-transaction-history :is(.receipt-print.print-active, .report-print)),
+  body:has(mifosx-transaction-history :is(.receipt-print.print-active, .report-print)) {
+    overflow: visible !important;
+    height: auto !important;
+  }
+
   body:has(mifosx-end-of-day-closing) .cdk-overlay-container {
     display: none !important;
   }
@@ -1038,4 +1050,60 @@ mat-card {
       min-width: 0;
     }
   }
+}
+
+.customer-address-drawer,
+.legal-figure-drawer {
+  --mat-dialog-container-shape: 0;
+  --mdc-dialog-container-shape: 0;
+}
+
+.address-municipality-options .mat-mdc-option .mdc-list-item__primary-text {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.industry-class-picker-panel {
+  --mat-dialog-container-max-width: 100vw;
+  --mat-dialog-container-small-max-width: 100vw;
+
+  // The CDK wrapper is absolutely positioned and grows with single-line names; keep rows to the viewport width.
+  .results-viewport .cdk-virtual-scroll-content-wrapper {
+    width: 100%;
+  }
+}
+
+.industry-class-picker-fullscreen {
+  --mat-dialog-container-shape: 0;
+  --mdc-dialog-container-shape: 0;
+}
+
+.industry-class-picker-backdrop {
+  backdrop-filter: blur(4px);
+}
+
+.occupation-autocomplete-panel .mat-mdc-option .mdc-list-item__primary-text {
+  display: flex;
+  flex: 1;
+  gap: 16px;
+  align-items: baseline;
+  justify-content: space-between;
+  min-inline-size: 0;
+}
+
+.occupation-autocomplete-panel .option-name {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.occupation-autocomplete-panel .option-code {
+  flex: 0 0 auto;
+  color: var(--mat-sys-on-surface-variant, var(--ds-text-2));
+  font-family: monospace;
+}
+
+.occupation-autocomplete-panel mark {
+  border-radius: 2px;
+  background: var(--ds-blue-100);
+  color: var(--ds-text-1);
 }

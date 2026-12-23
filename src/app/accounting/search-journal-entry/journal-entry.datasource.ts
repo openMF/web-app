@@ -15,6 +15,9 @@ import { Observable, BehaviorSubject } from 'rxjs';
 /** Custom Services */
 import { AccountingService } from '../accounting.service';
 
+/** Table columns that Fineract sorts under another name. */
+const FINERACT_SORT_COLUMNS: Record<string, string> = { debit: 'amount', credit: 'amount', currency: 'currencyCode' };
+
 /**
  * Journal entries custom data source to implement server side filtering, pagination and sorting.
  */
@@ -47,7 +50,7 @@ export class JournalEntriesDataSource implements DataSource<any> {
     limit: number = 10
   ) {
     this.journalEntriesSubject.next([]);
-    orderBy = orderBy === 'debit' || orderBy === 'credit' ? 'amount' : orderBy;
+    orderBy = FINERACT_SORT_COLUMNS[orderBy] ?? orderBy;
     this.accountingService
       .getJournalEntries(filterBy, orderBy, sortOrder, pageIndex * limit, limit)
       .subscribe((journalEntries: any) => {

@@ -778,11 +778,13 @@
 
 .details-entry,
 .cash-count,
+.check-list-section,
 .deposit-notes {
   padding: 24px 32px;
 }
 
 .cash-count,
+.check-list-section,
 .deposit-notes {
   border-top: 1px solid var(--ds-border);
 }
@@ -1140,6 +1142,7 @@
 @media (width <= 1400px) {
   .details-entry,
   .cash-count,
+  .check-list-section,
   .deposit-notes,
   .details-footer {
     padding: 24px;
@@ -1162,6 +1165,7 @@
 @media (width <= 600px) {
   .details-entry,
   .cash-count,
+  .check-list-section,
   .deposit-notes,
   .details-footer,
   .deposit-summary mat-card-content {
@@ -1844,4 +1848,149 @@
 .preview-notice > div {
   min-width: 0;
   flex: 1;
+}
+
+.session-workflow {
+  display: grid;
+  gap: 16px;
+  margin-block-end: 16px;
+}
+
+.session-header,
+.session-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.session-remaining {
+  display: grid;
+  border-inline-start: 4px solid var(--ds-blue-700);
+  padding: 8px 16px;
+  background: color-mix(in srgb, var(--ds-blue-700) 12%, var(--ds-surface));
+  color: var(--ds-text-1);
+
+  strong {
+    font-size: 1.5rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.session-totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-block: 16px;
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.session-shortfall {
+  color: var(--ds-alert);
+}
+
+.session-list {
+  list-style: none;
+  margin-block: 16px;
+  padding: 0;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding-block: 8px;
+    border-block-start: 1px solid var(--ds-border);
+  }
+
+  small {
+    display: block;
+  }
+}
+
+.session-actions {
+  justify-content: flex-end;
+  margin-block-start: 16px;
+}
+
+.session-operation .account-number {
+  overflow-wrap: anywhere;
+}
+
+.change-card {
+  padding: 16px;
+}
+
+.session-toolbar {
+  justify-self: end;
+}
+
+.session-line-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pending-collection {
+  color: var(--ds-partial);
+  font-weight: 500;
+}
+
+.check-balance-note {
+  display: block;
+  margin: 0;
+  color: var(--ds-partial);
+}
+
+.session-check-note {
+  margin: 0;
+  padding: 0 32px 24px;
+  color: var(--ds-text-2);
+
+  @media (width <= 1400px) {
+    padding-inline: 24px;
+  }
+
+  @media (width <= 600px) {
+    padding: 0 16px 16px;
+  }
+}
+
+.session-review {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+}
+
+.base-teller-deposit .message.warning-message {
+  color: var(--ds-partial);
+  background: var(--ds-partial-bg);
+
+  p {
+    margin: 0 0 8px;
+  }
+}
+
+.receipt-print-root {
+  display: grid;
+  gap: 16px;
+  margin-block-end: 16px;
+}
+
+.receipt-root-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+
+  h3 {
+    margin: 0;
+  }
 }

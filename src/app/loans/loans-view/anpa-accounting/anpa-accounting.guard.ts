@@ -8,10 +8,14 @@
 
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { environment } from 'environments/environment';
 import { AnpaAccessService } from '../../services/anpa-access.service';
 
 export const anpaAccountingGuard: CanActivateFn = (route) => {
-  const permitted = inject(AnpaAccessService).canRead && route.queryParamMap.get('productType') !== 'working-capital';
+  const permitted =
+    environment.enableNpaAccounting &&
+    inject(AnpaAccessService).canRead &&
+    route.queryParamMap.get('productType') !== 'working-capital';
   return (
     permitted ||
     inject(Router).createUrlTree(

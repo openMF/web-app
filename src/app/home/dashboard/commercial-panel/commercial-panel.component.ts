@@ -39,6 +39,8 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { TasksService } from 'app/tasks/tasks.service';
 import { hasPendingProspectsPermission } from 'app/tasks/checker-inbox-and-tasks-tabs/pending-prospects/pending-prospects.guard';
+import { hasCreditOriginationBoardPermission } from 'app/loans/loans-view/credit-origination-status/credit-origination-status.guard';
+import { CommercialPortfolioComponent } from './commercial-portfolio.component';
 import { environment } from 'environments/environment';
 import { COMMERCIAL_STAGES, ProspectSnapshot, prospectSnapshot, validResourceId } from './commercial-pipeline.model';
 
@@ -55,7 +57,8 @@ export interface CommercialOffice {
     MatIcon,
     MatPaginator,
     MatProgressSpinner,
-    MatTableModule
+    MatTableModule,
+    CommercialPortfolioComponent
   ],
   templateUrl: './commercial-panel.component.html',
   styleUrls: ['./commercial-panel.component.scss'],
@@ -70,6 +73,9 @@ export class CommercialPanelComponent implements OnInit {
   private readonly reload = new Subject<void>();
 
   @Input() offices: CommercialOffice[] = [];
+  @Input() products: CommercialOffice[] = [];
+  portfolio = false;
+  canReadProspects = false;
   readonly search = this.formBuilder.nonNullable.control('');
   readonly office = this.formBuilder.nonNullable.control<number | string>('');
   readonly stages = COMMERCIAL_STAGES;
@@ -97,7 +103,14 @@ export class CommercialPanelComponent implements OnInit {
 
   ngOnInit(): void {
     const permissions = this.auth.getCredentials()?.permissions ?? [];
-    this.canRead = !environment.productionModeEnableRBAC || hasPendingProspectsPermission(permissions);
+    this.portfolio = !environment.productionModeEnableRBAC || hasCreditOriginationBoardPermission(permissions);
+    this.canReadProspects = !environment.productionModeEnableRBAC || hasPendingProspectsPermission(permissions);
+    if (!this.portfolio) this.loadProspects();
+  }
+
+  loadProspects(): void {
+    this.portfolio = false;
+    this.canRead = this.canReadProspects;
     if (!this.canRead) return;
 
     // Raw input reaches the outer switchMap immediately, cancelling both debounce and stale HTTP.

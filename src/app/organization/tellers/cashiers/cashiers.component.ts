@@ -30,6 +30,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { YesnoPipe } from '../../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { TranslateService } from '@ngx-translate/core';
 
 /**
  * Cashiers component.
@@ -58,11 +59,18 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     DateFormatPipe,
     YesnoPipe
   ],
+  providers: [
+    DateFormatPipe,
+    YesnoPipe
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CashiersComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private destroyRef = inject(DestroyRef);
+  private dateFormatPipe = inject(DateFormatPipe);
+  private yesnoPipe = inject(YesnoPipe);
+  private translateService = inject(TranslateService);
 
   /** Cashiers data. */
   cashiersData: any;
@@ -87,7 +95,7 @@ export class CashiersComponent implements OnInit {
    */
   constructor() {
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { cashiersData: any }) => {
-      this.cashiersData = data.cashiersData.cashiers;
+      this.cashiersData = data.cashiersData?.cashiers ?? [];
     });
   }
 
@@ -96,7 +104,7 @@ export class CashiersComponent implements OnInit {
    * @param {string} filterValue Value to filter data.
    */
   applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.dataSource.filter = (filterValue ?? '').trim().toLowerCase();
   }
 
   /**
@@ -104,15 +112,62 @@ export class CashiersComponent implements OnInit {
    */
   ngOnInit() {
     this.setCashiers();
+    this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      if (this.dataSource && (this.dataSource.filter || this.sort?.active === 'isFullDay')) {
+        queueMicrotask(() => {
+          this.dataSource.filter = this.dataSource.filter;
+        });
+      }
+    });
   }
 
   /**
    * Initializes the data source, paginator and sorter for cashiers table.
    */
   setCashiers() {
-    this.dataSource = new MatTableDataSource(this.cashiersData);
+    this.dataSource = new MatTableDataSource(this.cashiersData ?? []);
+    this.dataSource.sortingDataAccessor = (cashier: any, property: string) => {
+      switch (property) {
+        case 'period':
+          return this.getDateTimestamp(cashier.startDate);
+        case 'staffName':
+          return (cashier.staffName ?? '').toLowerCase();
+        case 'isFullDay':
+          return this.yesnoPipe.transform(cashier.isFullDay).toLowerCase();
+        default:
+          return cashier[property];
+      }
+    };
+    this.dataSource.filterPredicate = (cashier: any, filter: string) => {
+      const normalized = filter.trim().toLowerCase();
+      if (!normalized) {
+        return true;
+      }
+      const startDate = String(this.dateFormatPipe.transform(cashier.startDate) ?? '').toLowerCase();
+      const endDate = String(this.dateFormatPipe.transform(cashier.endDate) ?? '').toLowerCase();
+      const period = `${startDate} - ${endDate}`;
+      const staffName = (cashier.staffName ?? '').toLowerCase();
+      const isFullDay = this.yesnoPipe.transform(cashier.isFullDay).toLowerCase();
+      return period.includes(normalized) || staffName.includes(normalized) || isFullDay.includes(normalized);
+    };
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
+  }
+
+  private getDateTimestamp(dateValue: any): number {
+    if (!dateValue) {
+      return 0;
+    }
+    if (Array.isArray(dateValue)) {
+      const [
+        year,
+        month,
+        day
+      ] = dateValue;
+      return new Date(year, (month ?? 1) - 1, day ?? 1).getTime();
+    }
+    const timestamp = new Date(dateValue).getTime();
+    return Number.isNaN(timestamp) ? 0 : timestamp;
   }
 
   /**

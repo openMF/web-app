@@ -160,6 +160,9 @@ export class EditTransactionComponent implements OnInit {
     }
     const data = {
       ...editTransactionFormData,
+      // The amount input gives text with a dot for the cents. Fineract reads text with the request locale,
+      // so in German "60.5" is read as 605. A number is read as it is, as in the fixed deposit edit.
+      transactionAmount: Number(editTransactionFormData.transactionAmount),
       dateFormat,
       locale
     };

@@ -380,4 +380,27 @@ describe('ViewTransactionComponent', () => {
       expect(dialogStub.open.mock.calls[0][1].data.warning).toBeUndefined();
     });
   });
+
+  describe('account transfer transactions', () => {
+    it('offers no adjust, reverse or chargeback on one side of a transfer', () => {
+      const component = createComponent(
+        transaction(2, { type: { id: 2, repayment: true }, transfer: { id: 9, reversed: false } })
+      );
+
+      expect(component.isAccountTransfer).toBe(true);
+      expect(component.allowEdition).toBe(false);
+      expect(component.allowUndo).toBe(false);
+      expect(component.allowChargeback).toBe(false);
+      expect(component.allowAdjustByDelta).toBe(false);
+    });
+
+    it('keeps the actions on a repayment without a transfer', () => {
+      const component = createComponent(transaction(2, { type: { id: 2, repayment: true }, transfer: null }));
+
+      expect(component.isAccountTransfer).toBe(false);
+      expect(component.allowEdition).toBe(true);
+      expect(component.allowUndo).toBe(true);
+      expect(component.allowChargeback).toBe(true);
+    });
+  });
 });

@@ -8,7 +8,9 @@
 
 /** Angular Imports */
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpEvent, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpEvent, HttpHeaders, HttpParams } from '@angular/common/http';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
+import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
 
 /** rxjs Imports */
 import { Observable, of } from 'rxjs';
@@ -32,10 +34,11 @@ import {
   WorkingCapitalNearBreachActions
 } from './models/working-capital/working-capital-loan-account.model';
 import { parseExactJson } from 'app/products/saving-products/product-editor/interest-rate.model';
-import { CreditOriginationBoard } from './models/credit-origination-board.model';
 import {
+  CREDIT_COMMERCIAL_PORTFOLIO_MAX_QUERY_LENGTH,
   CREDIT_ORIGINATION_DASHBOARD_MAX_LIMIT,
   CREDIT_ORIGINATION_DASHBOARD_MAX_OFFSET,
+  CreditCommercialPortfolioQuery,
   CreditOriginationDashboardQuery
 } from './models/credit-origination-dashboard.model';
 
@@ -57,6 +60,16 @@ const DATE_AWARE_WORKING_CAPITAL_TEMPLATE_COMMANDS: ReadonlySet<WorkingCapitalTr
   'prepayLoan'
 ]);
 
+import { LoanPortfolioPage, LoanPortfolioQuery } from './models/loan-portfolio.model';
+
+/** Origination screens show their own error states, keep shared session cleanup and always read current data. */
+function localCreditOriginationContext(): HttpContext {
+  return new HttpContext()
+    .set(HANDLE_HTTP_ERROR_LOCALLY, true)
+    .set(HANDLE_SESSION_EXPIRY, true)
+    .set(BYPASS_HTTP_CACHE, true);
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -65,45 +78,91 @@ export class LoansService {
   private settingsService = inject(SettingsService);
   private dateUtils = inject(Dates);
 
-  /**
-   * Retrieves a single page of loans for the loans list screen.
-   *
-   * Use a unique order for stable offsets across pages.
-   * @param {number} offset Row offset.
-   * @param {number} limit Page size.
-   * @returns {Observable<any>} A Fineract page (`{ pageItems, totalFilteredRecords }`).
-   */
-  getLoansPage(offset: number, limit: number): Observable<any> {
-    const httpParams = new HttpParams()
-      .set('offset', offset.toString())
-      .set('limit', limit.toString())
-      .set('orderBy', 'id')
-      .set('sortOrder', 'ASC');
-    return this.http.get('/loans', { params: httpParams });
+  searchLoanPortfolio(query: LoanPortfolioQuery): Observable<LoanPortfolioPage> {
+    return this.http.post<LoanPortfolioPage>('/v2/loans/search', query);
   }
 
   /**
    * Retrieves the backend-owned credit origination workflow for a loan application.
    * @param creditApplicationId Fineract loan application identifier.
-   * @returns The nine-stage credit origination board.
+   * @returns The raw board response; callers validate it before display.
    */
-  getCreditOriginationBoard(creditApplicationId: number | string): Observable<CreditOriginationBoard> {
-    return this.http.get<CreditOriginationBoard>(`/v2/credit-applications/${creditApplicationId}/origination-board`);
+  getCreditOriginationBoard(creditApplicationId: number | string, context?: HttpContext): Observable<unknown> {
+    return this.http.get<unknown>(`/v2/credit-applications/${creditApplicationId}/origination-board`, {
+      context: context ?? localCreditOriginationContext()
+    });
+  }
+
+  getCreditProspectOriginationBoard(applicationId: string, context?: HttpContext): Observable<unknown> {
+    return this.http.get<unknown>(
+      `/v2/credit-applications/prospects/${encodeURIComponent(applicationId)}/origination-board`,
+      { context: context ?? localCreditOriginationContext() }
+    );
   }
 
   /**
    * Retrieves the office-scoped credit origination dashboard (KPIs, stage distribution, stalled page).
    * Unselected filters are omitted and paging is kept inside the backend's accepted bounds.
-   * @param query Optional office/product filters and stalled-application paging.
+   * @param query Optional office, product and customer profile filters and stalled-application paging.
    * @returns The raw dashboard response; callers validate it before display.
    */
-  getCreditOriginationDashboard(query: CreditOriginationDashboardQuery): Observable<unknown> {
+  getCreditOriginationDashboard(query: CreditOriginationDashboardQuery, context?: HttpContext): Observable<unknown> {
     let params = new HttpParams()
       .set('offset', Math.min(Math.max(Math.trunc(query.offset), 0), CREDIT_ORIGINATION_DASHBOARD_MAX_OFFSET))
       .set('limit', Math.min(Math.max(Math.trunc(query.limit), 1), CREDIT_ORIGINATION_DASHBOARD_MAX_LIMIT));
     if (query.officeId) params = params.set('officeId', query.officeId);
     if (query.productId) params = params.set('productId', query.productId);
-    return this.http.get<unknown>('/v2/credit-applications/origination-dashboard', { params });
+    if (query.customerProfile) params = params.set('customerProfile', query.customerProfile);
+    return this.http.get<unknown>('/v2/credit-applications/origination-dashboard', {
+      params,
+      context: context ?? localCreditOriginationContext()
+    });
+  }
+
+  /**
+   * Retrieves one page of the office-scoped commercial portfolio (WEB-1670 BE-01). Every filter applies on the
+   * server to the metrics, the stage funnel and the page alike. Unselected filters are omitted; ordering is
+   * always by days since the last recorded action.
+   * @param query Search, filters, sort direction and paging.
+   * @returns The raw portfolio response; callers validate it before display.
+   */
+  getCreditCommercialPortfolio(query: CreditCommercialPortfolioQuery, context?: HttpContext): Observable<unknown> {
+    let params = new HttpParams()
+      .set('orderBy', 'daysSinceLastAction')
+      .set('sortOrder', query.sortOrder)
+      .set('offset', Math.min(Math.max(Math.trunc(query.offset), 0), CREDIT_ORIGINATION_DASHBOARD_MAX_OFFSET))
+      .set('limit', Math.min(Math.max(Math.trunc(query.limit), 1), CREDIT_ORIGINATION_DASHBOARD_MAX_LIMIT));
+    const q = query.q?.trim().slice(0, CREDIT_COMMERCIAL_PORTFOLIO_MAX_QUERY_LENGTH);
+    if (q) params = params.set('q', q);
+    if (query.officeId) params = params.set('officeId', query.officeId);
+    if (query.executiveId) params = params.set('executiveId', query.executiveId);
+    if (query.productId) params = params.set('productId', query.productId);
+    if (query.customerProfile) params = params.set('customerProfile', query.customerProfile);
+    if (query.stage) params = params.set('stage', query.stage);
+    if (query.aging) params = params.set('aging', query.aging);
+    return this.http.get<unknown>('/v2/credit-applications/commercial-portfolio', { params, context });
+  }
+
+  /**
+   * Recorded origination history of a Fineract credit application, newest first.
+   * @param creditApplicationId Fineract loan application identifier.
+   */
+  getCreditApplicationHistory(creditApplicationId: number, context?: HttpContext): Observable<unknown> {
+    return this.http.get<unknown>(
+      `/v2/credit-applications/commercial-portfolio/applications/${encodeURIComponent(String(creditApplicationId))}/history`,
+      { context }
+    );
+  }
+
+  /**
+   * Recorded origination history of a Twenty CRM credit application without a Fineract loan.
+   * @param applicationId CRM Application ID, never a Fineract loan identifier.
+   */
+  getCreditProspectHistory(applicationId: string, context?: HttpContext): Observable<unknown> {
+    return this.http.get<unknown>(
+      `/v2/credit-applications/commercial-portfolio/prospects/${encodeURIComponent(applicationId)}/history`,
+      { context }
+    );
   }
 
   /**
@@ -181,9 +240,17 @@ export class LoansService {
     return this.http.get(`/loans/${loanId}/transactions/template`, { params: httpParams });
   }
 
-  getLoanAccountResource(loanId: string, associations: string): Observable<any> {
+  /**
+   * @param loanId Loan id
+   * @param associations Associations to include, e.g. `transactions`
+   * @param handleErrorLocally When true, a failed request does not raise the global error alert
+   */
+  getLoanAccountResource(loanId: string, associations: string, handleErrorLocally = false): Observable<any> {
     const httpParams = new HttpParams().set('associations', associations);
-    return this.http.get(`/loans/${loanId}`, { params: httpParams });
+    return this.http.get(`/loans/${loanId}`, {
+      params: httpParams,
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorLocally)
+    });
   }
 
   getGuarantors(loanId: string): Observable<any> {
@@ -492,38 +559,6 @@ export class LoansService {
   }
 
   /**
-   * Reads one page of rows from a loan datatable via the advanced query API.
-   *
-   * Scope reads to a batch of authorized loan IDs. ISO dates keep parsing independent
-   * of the UI locale.
-   * @param {string} datatableName Registered datatable name.
-   * @param {string[]} resultColumns Columns to fetch (must include the `loan_id` FK).
-   * @param {number} page Zero-based page number.
-   * @param {number} size Page size.
-   * @param {number[]} loanIds IDs returned by the loan listing.
-   * @returns {Observable<any>} A Spring page (`{ content, total }`).
-   */
-  queryLoanDatatableRows(
-    datatableName: string,
-    resultColumns: string[],
-    page: number,
-    size: number,
-    loanIds: number[]
-  ): Observable<any> {
-    return this.http.post(`/datatables/${encodeURIComponent(datatableName)}/query`, {
-      request: {
-        resultColumns,
-        columnFilters: [{ column: 'loan_id', filters: [{ operator: 'IN', values: loanIds.map(String) }] }]
-      },
-      page,
-      size,
-      dateFormat: 'yyyy-MM-dd',
-      dateTimeFormat: 'yyyy-MM-dd HH:mm:ss',
-      locale: 'en'
-    });
-  }
-
-  /**
    * @param loanId Loan Id of loan to get add datatable entry for.
    * @param datatableName Data Table name.
    * @param data Data.
@@ -689,6 +724,23 @@ export class LoansService {
     return this.http.get('/loans/template', { params: httpParams });
   }
 
+  /**
+   * Gets the template for a JLG loan: a loan to one client that belongs to the group.
+   * @param {any} groupId Group ID
+   * @param {any} clientId Client ID of a group member
+   * @param {any} productId Product ID
+   */
+  getJlgLoansAccountTemplateResource(groupId: any, clientId: any, productId?: any): Observable<any> {
+    let httpParams = new HttpParams()
+      .set('activeOnly', 'true')
+      .set('staffInSelectedOfficeOnly', 'true')
+      .set('templateType', 'jlg')
+      .set('groupId', groupId)
+      .set('clientId', clientId);
+    httpParams = productId ? httpParams.set('productId', productId) : httpParams;
+    return this.http.get('/loans/template', { params: httpParams });
+  }
+
   getWorkingCapitalLoansAccountTemplate(clientId: number, productId?: number): Observable<any> {
     let httpParams = new HttpParams().set('clientId', clientId);
     httpParams = productId ? httpParams.set('productId', productId) : httpParams;
@@ -701,18 +753,6 @@ export class LoansService {
       .set('staffInSelectedOfficeOnly', 'true')
       .set('template', 'true');
     return this.http.get(`/loans/${loanId}`, { params: httpParams });
-  }
-
-  /**
-   * Get Loans Collateral Template
-   * @param {any} productId Product ID
-   */
-  getLoansCollateralTemplateResource(productId: any): Observable<any> {
-    const httpParams = new HttpParams()
-      .set('fields', 'id, loanCollateralOptions')
-      .set('productId', productId)
-      .set('templateType', 'collateral');
-    return this.http.get('/loans/template', { params: httpParams });
   }
 
   /**
@@ -999,14 +1039,6 @@ export class LoansService {
     return this.http.post(`/loans/${accountId}/transactions`, data, { params: httpParams });
   }
 
-  /**
-   * @param glimId GLIM Id of account to get data for.
-   * @returns {Observable<any>} GLIM Account data.
-   */
-  getGLIMAccountData(glimId: string, groupId: string): Observable<any> {
-    return this.http.get(`/loans/glimAccount/${glimId}`);
-  }
-
   getGLIMLoanAccountTemplate(groupId: any): Observable<any> {
     const httpParams = new HttpParams()
       .set('groupId', groupId)
@@ -1107,7 +1139,9 @@ export class LoansService {
     if (loansAccountTemplate.clientId && loansAccountTemplate.group?.id) {
       loansAccountData.clientId = loansAccountTemplate.clientId;
       loansAccountData.groupId = loansAccountTemplate.group.id;
-      loansAccountData.loanType = 'glim';
+      loansAccountData.loanType = 'jlg';
+      // Fineract reads collateral only for individual loans and would drop it here without an error.
+      delete loansAccountData.collateral;
     } else if (loansAccountTemplate.clientId) {
       loansAccountData.clientId = loansAccountTemplate.clientId;
       loansAccountData.loanType = 'individual';

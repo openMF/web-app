@@ -8,7 +8,8 @@
 
 /** Angular Imports */
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
@@ -126,8 +127,14 @@ export class AccountTransfersService {
     return this.http.get(`/standinginstructions/${standingInstructionsId}`, { params: httpParams });
   }
 
-  getViewAccountTransferDetails(transferId: any): Observable<any> {
-    return this.http.get(`/accounttransfers/${transferId}`);
+  /**
+   * @param transferId Account transfer id
+   * @param handleErrorLocally When true, a failed request does not raise the global error alert
+   */
+  getViewAccountTransferDetails(transferId: any, handleErrorLocally = false): Observable<any> {
+    return this.http.get(`/accounttransfers/${transferId}`, {
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorLocally)
+    });
   }
 
   getAccountByNumber(accountNumber: string, currency: string): Observable<any> {

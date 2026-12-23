@@ -18,6 +18,7 @@ import { AddChargeRecurringDepositsAccountComponent } from './add-charge-recurri
 import { PrematureCloseRecurringDepositAccountComponent } from './premature-close-recurring-deposit-account/premature-close-recurring-deposit-account.component';
 import { CloseRecurringDepositsAccountComponent } from './close-recurring-deposits-account/close-recurring-deposits-account.component';
 import { DepositRecurringDepositsAccountComponent } from './deposit-recurring-deposits-account/deposit-recurring-deposits-account.component';
+import { UpdateDepositAmountRecurringDepositsAccountComponent } from './update-deposit-amount-recurring-deposits-account/update-deposit-amount-recurring-deposits-account.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 @Component({
@@ -34,7 +35,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     AddChargeRecurringDepositsAccountComponent,
     PrematureCloseRecurringDepositAccountComponent,
     CloseRecurringDepositsAccountComponent,
-    DepositRecurringDepositsAccountComponent
+    DepositRecurringDepositsAccountComponent,
+    UpdateDepositAmountRecurringDepositsAccountComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -53,6 +55,7 @@ export class RecurringDepositsAccountActionsComponent {
     Close: boolean;
     Deposit: boolean;
     Withdrawal: boolean;
+    'Update Deposit Amount': boolean;
   } = {
     Activate: false,
     'Undo Approval': false,
@@ -63,7 +66,8 @@ export class RecurringDepositsAccountActionsComponent {
     'Premature Close': false,
     Close: false,
     Deposit: false,
-    Withdrawal: false
+    Withdrawal: false,
+    'Update Deposit Amount': false
   };
 
   currency: Currency;

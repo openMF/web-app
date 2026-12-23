@@ -52,6 +52,7 @@ import { LoanProductPaymentStrategyStepComponent } from '../loan-product-stepper
 import { LoanProductPreviewStepComponent } from '../loan-product-stepper/loan-product-preview-step/loan-product-preview-step.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProductBaseComponent } from '../common/loan-product-base.component';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 @Component({
   selector: 'mifosx-edit-loan-product',
@@ -79,6 +80,7 @@ import { LoanProductBaseComponent } from '../common/loan-product-base.component'
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EditLoanProductComponent extends LoanProductBaseComponent implements OnInit, AfterViewInit {
+  private pendingApproval = inject(PendingApprovalService);
   private route = inject(ActivatedRoute);
   private productsService = inject(ProductsService);
   private loanProducts = inject(LoanProducts);
@@ -451,6 +453,15 @@ export class EditLoanProductComponent extends LoanProductBaseComponent implement
         );
 
     request$.subscribe((response: any) => {
+      if (
+        // A queued clone does not exist yet, so it returns to the list rather than the source product.
+        this.pendingApproval.handle(response, this.isCloneMode ? ['../../'] : ['../'], {
+          queryParams: { productType: this.loanProductService.productType.value },
+          relativeTo: this.route
+        })
+      ) {
+        return;
+      }
       this.router.navigate(
         [
           '../../',

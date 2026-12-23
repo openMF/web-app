@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe, Location } from '@angular/common';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatDialog } from '@angular/material/dialog';
@@ -104,7 +104,8 @@ describe('CreditApplicationsComponent', () => {
   function createComponent(
     creditApplicationsResponse: Observable<any> | ((params: any) => Observable<any>) = of(page),
     permissions: string[] = ['REJECT_LOAN'],
-    routePath = 'requests'
+    routePath = 'requests',
+    historyState?: unknown
   ) {
     const businessDate = signal<Date | null>(new Date(2026, 8, 8));
     tasksService = {
@@ -125,6 +126,12 @@ describe('CreditApplicationsComponent', () => {
       applyWorkingCapitalLoanAccountCommand: jest.fn((id) => of({ resourceId: id }))
     } as any;
     productsService = {
+      getLoanProducts: jest.fn(() =>
+        of([
+          { id: 9, name: 'Closed Term Loan' },
+          { id: 10, name: 'Term Loan' }
+        ])
+      ),
       getLoanProductsBasicDetails: jest.fn(() =>
         of([
           { id: 9, name: 'Working Capital', productType: 'working-capital' },
@@ -207,7 +214,11 @@ describe('CreditApplicationsComponent', () => {
               routeConfig: { path: routePath },
               data: {
                 title:
-                  routePath === 'credit' ? 'Credit' : routePath === 'mass-rejection' ? 'Mass Rejection' : 'Requests'
+                  routePath === 'credit'
+                    ? 'Credit'
+                    : routePath === 'mass-rejection'
+                      ? 'labels.heading.Mass Rejection'
+                      : 'labels.inputs.Requests'
               }
             }
           }
@@ -218,6 +229,7 @@ describe('CreditApplicationsComponent', () => {
     fixture = TestBed.createComponent(CreditApplicationsComponent);
     component = fixture.componentInstance;
     routerNavigate = jest.spyOn((component as any).router, 'navigate');
+    if (historyState) TestBed.inject(Location).replaceState('/checker-inbox-and-tasks/' + routePath, '', historyState);
     fixture.detectChanges();
   }
 
@@ -237,6 +249,11 @@ describe('CreditApplicationsComponent', () => {
   });
 
   it('loads filter options without requesting the loan creation template', () => {
+    expect(productsService.getLoanProducts).toHaveBeenCalledWith('loanproducts', 'id,name');
+    expect(component.workspaceProductOptions).toEqual([
+      { id: 9, name: 'Closed Term Loan' },
+      { id: 10, name: 'Term Loan' }
+    ]);
     expect(productsService.getLoanProductsBasicDetails).toHaveBeenCalled();
     expect(clientsService.getClientTemplate).toHaveBeenCalled();
     expect(clientsService.getClientAddressTemplate).toHaveBeenCalled();
@@ -538,6 +555,7 @@ describe('CreditApplicationsComponent', () => {
   });
 
   it('uses paginator offset and limit and resets paging on a new search', () => {
+    tasksService.getCreditApplications.mockReturnValue(of({ ...page, totalFilteredRecords: 51 }));
     component.changePaging({ pageIndex: 2, pageSize: 25 } as any);
 
     expect(tasksService.getCreditApplications).toHaveBeenLastCalledWith(
@@ -549,6 +567,36 @@ describe('CreditApplicationsComponent', () => {
     expect(tasksService.getCreditApplications).toHaveBeenLastCalledWith(
       expect.objectContaining({ offset: 0, limit: 25 })
     );
+  });
+
+  it('recovers when the final filtered page disappears after a refresh', () => {
+    component.selectStatus(100);
+    tasksService.getCreditApplications.mockImplementation(({ offset }) =>
+      of({ totalFilteredRecords: 25, pageItems: offset ? [] : page.pageItems })
+    );
+    tasksService.getCreditApplications.mockClear();
+
+    component.changePaging({ pageIndex: 1, pageSize: 25, length: 26 });
+
+    expect(tasksService.getCreditApplications.mock.calls).toEqual([
+      [expect.objectContaining({ status: 100, offset: 25, limit: 25 })],
+      [expect.objectContaining({ status: 100, offset: 0, limit: 25 })]
+    ]);
+    expect(component.pageIndex).toBe(0);
+    expect(component.paginator.pageIndex).toBe(0);
+    expect(component.totalFilteredRecords).toBe(25);
+    expect(component.dataSource.data).toEqual(page.pageItems);
+  });
+
+  it('resets vanished results to page one without requesting another empty page', () => {
+    tasksService.getCreditApplications.mockReturnValue(of({ totalFilteredRecords: 0, pageItems: [] }));
+
+    component.changePaging({ pageIndex: 1, pageSize: 25, length: 26 });
+
+    expect(tasksService.getCreditApplications).toHaveBeenCalledTimes(1);
+    expect(component.pageIndex).toBe(0);
+    expect(component.totalFilteredRecords).toBe(0);
+    expect(component.dataSource.data).toEqual([]);
   });
 
   it('resets paging without emitting a duplicate paginator request', () => {
@@ -647,6 +695,46 @@ describe('CreditApplicationsComponent', () => {
       42,
       'general'
     ]);
+  });
+
+  it('restores all six request filters and fetches the unfiltered queue count on return', () => {
+    component.creditApplicationsForm.patchValue({
+      submittedFrom: new Date(2026, 0, 15),
+      submittedTo: new Date(2026, 0, 15),
+      clientTypeId: 3,
+      productId: 10,
+      minAmount: '9007199254740993.01',
+      maxAmount: '9007199254740993.02',
+      currencyCode: 'USD',
+      stateProvinceId: 7,
+      municipality: 'Austin',
+      clientId: 1,
+      pageSearch: 'Alex'
+    });
+    component.applyFilters();
+    const historyState = TestBed.inject(Location).getState();
+    const expectedFilters = {
+      submittedFrom: '2026-01-15',
+      submittedTo: '2026-01-15',
+      clientTypeId: 3,
+      productId: 10,
+      minAmount: '9007199254740993.01',
+      maxAmount: '9007199254740993.02',
+      currencyCode: 'USD',
+      stateProvinceId: 7,
+      municipality: 'Austin'
+    };
+    expect(historyState).toMatchObject({ requestFilters: expectedFilters });
+    expect((historyState as any).requestFilters).toEqual(expectedFilters);
+
+    TestBed.resetTestingModule();
+    createComponent(of(page), ['READ_LOAN'], 'requests', historyState);
+    expect(tasksService.getCreditApplications.mock.calls.filter(([params]) => params.limit > 1)).toEqual([
+      [{ ...expectedFilters, offset: 0, limit: 25, orderBy: 'submittedOnDate', sortOrder: 'DESC' }]
+    ]);
+    expect(tasksService.getCreditApplications).toHaveBeenLastCalledWith({ offset: 0, limit: 1 });
+    expect(component.creditApplicationsForm.get('submittedFrom').value).toEqual(new Date(2026, 0, 15));
+    expect(component.selectedApplicationIds.size).toBe(0);
   });
 
   it('selects and deselects rejectable rows only', () => {
@@ -908,6 +996,13 @@ describe('CreditApplicationsComponent', () => {
     expect(component.summaryCounts['100']).toBeNull();
     expect(component.loadFailed).toBe(false);
     expect(component.totalFilteredRecords).toBe(1);
+
+    tasksService.getCreditApplications.mockClear();
+    tasksService.getCreditApplications.mockReturnValue(of({ totalFilteredRecords: 1 }));
+    component.retrySummary();
+    expect(tasksService.getCreditApplications.mock.calls.every(([params]) => params.limit === 1)).toBe(true);
+    expect(component.summaryFailed).toBe(false);
+    expect(component.dataSource.data).toEqual(page.pageItems);
   });
 
   it('cancels stale page and summary requests when filters change', () => {
@@ -917,8 +1012,13 @@ describe('CreditApplicationsComponent', () => {
     tasksService.getCreditApplications.mockImplementation((params: any) =>
       params.productId === 9 ? (params.limit === 1 ? oldSummary : oldPage) : newPage
     );
+    expect(component.dataSource.data).toEqual(page.pageItems);
     component.creditApplicationsForm.patchValue({ productId: 9 });
     component.applyFilters();
+    expect(component.dataSource.data).toEqual([]);
+    component.viewCreditApplication(page.pageItems[0]);
+    expect(routerNavigate).not.toHaveBeenCalled();
+
     component.creditApplicationsForm.patchValue({ productId: 10 });
     component.applyFilters();
     newPage.next({ totalFilteredRecords: 2, pageItems: [{ ...page.pageItems[0], accountNo: '000002' }] });

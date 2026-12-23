@@ -9,3 +9,221 @@
 .container {
   max-width: 37rem;
 }
+
+// ===== Applicable offices =====
+.office-select {
+  --office-select-accent: var(--brand-primary-500, #1074b9);
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .office-select {
+  --office-select-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+}
+
+.office-select-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.office-select-label {
+  font-weight: 500;
+}
+
+.office-select-summary {
+  color: var(--ds-text-2);
+  font-size: 12px;
+}
+
+.office-select-card {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+  overflow: hidden;
+}
+
+.office-select-card-invalid {
+  border-color: var(--mat-form-field-error-text-color, #ba1a1a);
+}
+
+.office-select-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 16px 8px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.office-select-search {
+  width: 100%;
+  margin: 0;
+}
+
+.office-select-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.office-select-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+}
+
+.office-select-divider {
+  width: 1px;
+  height: 24px;
+  background-color: var(--ds-border);
+}
+
+// ===== Tree =====
+.office-select-list {
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.office-select-row {
+  --office-select-row-background: transparent;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px;
+  background-color: var(--office-select-row-background);
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+
+  & + & {
+    border-top: 1px solid var(--ds-border);
+  }
+
+  &:hover {
+    --office-select-row-background: color-mix(in srgb, var(--office-select-accent) 6%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.office-select-row.office-select-row-selected {
+  --office-select-row-background: color-mix(in srgb, var(--office-select-accent) 10%, transparent);
+
+  box-shadow: inset 4px 0 0 var(--office-select-accent);
+}
+
+// A guide line runs down from each expanded office, so it is clear which offices are under it.
+.office-select-guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: var(--office-select-accent);
+}
+
+.office-select-office {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.office-select-toggle {
+  --mat-icon-button-state-layer-size: 32px;
+  --mdc-icon-button-state-layer-size: 32px;
+
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--ds-text-2);
+}
+
+.office-select-toggle-spacer {
+  flex: none;
+  width: 32px;
+}
+
+.office-select-checkbox {
+  min-width: 0;
+}
+
+.office-select-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+.office-select-icon {
+  flex: none;
+  color: var(--ds-text-3);
+}
+
+.office-select-icon-parent {
+  color: var(--office-select-accent);
+}
+
+.office-select-name-parent {
+  font-weight: 500;
+}
+
+.office-select-count {
+  flex: none;
+  padding: 0 8px;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, currentcolor 10%, transparent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.office-select-chip {
+  flex: none;
+  padding: 0 8px;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--office-select-accent) 14%, transparent);
+  color: var(--office-select-accent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.office-select-empty {
+  padding: 32px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+}
+
+.office-select-footer {
+  padding: 8px 16px;
+  border-top: 1px solid var(--ds-border);
+  color: var(--ds-text-2);
+  font-size: 12px;
+}
+
+.office-select-error {
+  font-size: 12px;
+}
+
+// Takes no space while there is no message, so the gap above it is not added
+.office-select-error-region-empty {
+  margin-top: -8px;
+}

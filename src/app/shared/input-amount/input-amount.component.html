@@ -64,6 +64,19 @@
         {{ 'labels.inputs.Amount' | translate }} {{ 'labels.commons.Invalid amount format' | translate }}
       </mat-error>
     }
+    @if (inputFormControl.getError('outOfRange'); as range) {
+      <mat-error>
+        {{
+          outOfRangeMessageKey(range)
+            | translate
+              : {
+                  field: ('labels.inputs.' + inputLabel | translate),
+                  min: formatLimit(range.min),
+                  max: formatLimit(range.max)
+                }
+        }}
+      </mat-error>
+    }
   </mat-form-field>
 }
 @if (!isRequired) {

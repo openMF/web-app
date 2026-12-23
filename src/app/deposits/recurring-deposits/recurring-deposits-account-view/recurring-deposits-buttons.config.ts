@@ -20,6 +20,13 @@ export class RecurringDepositsButtonsConfiguration {
     taskPermissionName: string;
   }[];
 
+  /**
+   * Permissions of the options, so the More menu can be hidden when the user has none of them.
+   * It is a stored array and not a getter, because a new array on every check would make the
+   * directive rebuild the menu entry.
+   */
+  optionPermissions: string[] = [];
+
   constructor(status: string) {
     this.setOptions(status);
     this.setButtons(status);
@@ -123,7 +130,14 @@ export class RecurringDepositsButtonsConfiguration {
           {
             name: 'Add Charge',
             icon: 'plus',
-            taskPermissionName: 'POSTINTEREST_RECURRINGDEPOSITACCOUNT'
+            // the charge is saved through the savings charges endpoint
+            taskPermissionName: 'CREATE_SAVINGSACCOUNTCHARGE'
+          },
+          // Fineract only takes this command while the account is active
+          {
+            name: 'Update Deposit Amount',
+            icon: 'edit',
+            taskPermissionName: 'UPDATEDEPOSITAMOUNT_RECURRINGDEPOSITACCOUNT'
           }
         ];
         break;
@@ -142,7 +156,7 @@ export class RecurringDepositsButtonsConfiguration {
           {
             name: 'Add Charge',
             icon: 'plus',
-            taskPermissionName: 'ADDCHARGE_RECURRINGDEPOSITACCOUNT'
+            taskPermissionName: 'CREATE_SAVINGSACCOUNTCHARGE'
           },
           {
             name: 'Delete',
@@ -156,7 +170,7 @@ export class RecurringDepositsButtonsConfiguration {
           {
             name: 'Add Charge',
             icon: 'plus',
-            taskPermissionName: 'ADDCHARGE_RECURRINGDEPOSITACCOUNT'
+            taskPermissionName: 'CREATE_SAVINGSACCOUNTCHARGE'
           }
         ];
         break;
@@ -164,10 +178,15 @@ export class RecurringDepositsButtonsConfiguration {
       default:
         this.optionArray = [];
     }
+    this.optionPermissions = this.optionArray.map((option) => option.taskPermissionName);
   }
 
   addOption(option: { name: string; icon?: string; taskPermissionName: string }) {
     this.optionArray.push(option);
+    this.optionPermissions = [
+      ...this.optionPermissions,
+      option.taskPermissionName
+    ];
   }
 
   addButton(option: { name: string; icon: string; taskPermissionName: string }) {

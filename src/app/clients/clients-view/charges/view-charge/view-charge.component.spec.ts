@@ -9,11 +9,13 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
+import { MatDialog } from '@angular/material/dialog';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faDollarSign, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { ClientsService } from 'app/clients/clients.service';
+import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
@@ -72,5 +74,196 @@ describe('ViewChargeComponent template', () => {
     expect(text).not.toContain('Specified due date');
     expect(text).toContain('Pagar Comisión');
     expect(text).not.toContain('PAY_CHARGE');
+  });
+});
+
+describe('ViewChargeComponent refresh', () => {
+  const charge = (amountWaived: number, amountOutstanding: number) => ({
+    id: 1,
+    clientId: 1,
+    name: 'Client Fee',
+    currency: { name: 'US Dollar' },
+    chargeTimeType: { value: 'Specified due date' },
+    chargeCalculationType: { value: 'Flat' },
+    amountWaived,
+    amountOutstanding,
+    clientTransactionDatas: [
+      { id: 5, officeName: 'Head Office', type: { value: 'PAY_CHARGE' }, amount: 10, reversed: false }
+    ]
+  });
+  let reloadedCharge: Subject<any>;
+
+  beforeEach(async () => {
+    reloadedCharge = new Subject();
+    await TestBed.configureTestingModule({
+      imports: [
+        ViewChargeComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        DecimalPipe,
+        provideRouter([]),
+        {
+          provide: ClientsService,
+          useValue: {
+            waiveClientCharge: () => of({}),
+            undoTransaction: () => of({}),
+            getSelectedChargeData: () => reloadedCharge
+          }
+        },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
+        { provide: SettingsService, useValue: { decimals: 2 } },
+        { provide: Dates, useValue: { angularToMomentFormat: () => '' } },
+        { provide: ActivatedRoute, useValue: { data: of({ clientChargeData: charge(0, 100) }) } }
+      ]
+    }).compileComponents();
+    TestBed.inject(FaIconLibrary).addIcons(faDollarSign, faTrash);
+  });
+
+  function clickAndReload(isTarget: (button: HTMLButtonElement) => boolean) {
+    const fixture = TestBed.createComponent(ViewChargeComponent);
+    fixture.detectChanges();
+    const buttons: HTMLButtonElement[] = Array.from(fixture.nativeElement.querySelectorAll('button'));
+    buttons.find(isTarget).click();
+    fixture.detectChanges();
+    // The reloaded charge arrives after the click, like a real HTTP response.
+    reloadedCharge.next(charge(100, 0));
+    fixture.detectChanges();
+    return fixture.nativeElement.textContent;
+  }
+
+  it('shows the waived and outstanding amounts after waiving the charge', () => {
+    const text = clickAndReload((button) => button.textContent.includes('Waive Charge'));
+    expect(text).toContain('labels.inputs.Waived100');
+    expect(text).toContain('labels.inputs.Outstanding0');
+  });
+
+  it('shows the reloaded charge after undoing a transaction', () => {
+    const text = clickAndReload((button) => button.classList.contains('del-btn'));
+    expect(text).toContain('labels.inputs.Waived100');
+    expect(text).toContain('labels.inputs.Outstanding0');
+  });
+});
+
+describe('ViewChargeComponent WEB-1773 behaviors', () => {
+  const baseCharge = (transactions: any[]) => ({
+    id: 1,
+    clientId: 1,
+    name: 'Client Fee',
+    currency: { name: 'US Dollar' },
+    chargeTimeType: { value: 'Specified due date' },
+    chargeCalculationType: { value: 'Flat' },
+    amount: 100,
+    amountPaid: 0,
+    amountWaived: 0,
+    amountOutstanding: 100,
+    clientTransactionDatas: transactions
+  });
+
+  function setup(overrides: {
+    charge?: any;
+    clientsService?: Partial<
+      Record<'waiveClientCharge' | 'undoTransaction' | 'deleteCharge' | 'getSelectedChargeData', any>
+    >;
+    dialogOpen?: jest.Mock;
+  }) {
+    const dialogOpen = overrides.dialogOpen ?? jest.fn().mockReturnValue({ afterClosed: () => of({ delete: false }) });
+    const clientsService = {
+      waiveClientCharge: jest.fn().mockReturnValue(of({})),
+      undoTransaction: jest.fn().mockReturnValue(of({})),
+      deleteCharge: jest.fn().mockReturnValue(of({})),
+      getSelectedChargeData: jest.fn().mockReturnValue(of(baseCharge([]))),
+      ...overrides.clientsService
+    };
+
+    TestBed.configureTestingModule({
+      imports: [
+        ViewChargeComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        DecimalPipe,
+        provideRouter([]),
+        { provide: ClientsService, useValue: clientsService },
+        { provide: MatDialog, useValue: { open: dialogOpen } },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
+        { provide: SettingsService, useValue: { decimals: 2 } },
+        { provide: Dates, useValue: { angularToMomentFormat: () => '' } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              clientChargeData:
+                overrides.charge ??
+                baseCharge([
+                  { id: 5, officeName: 'Head Office', type: { value: 'PAY_CHARGE' }, amount: 10, reversed: false }
+                ])
+            })
+          }
+        }
+      ]
+    });
+    TestBed.inject(FaIconLibrary).addIcons(faDollarSign, faTrash);
+
+    const fixture = TestBed.createComponent(ViewChargeComponent);
+    fixture.detectChanges();
+    return { fixture, component: fixture.componentInstance, clientsService, dialogOpen };
+  }
+
+  it('opens DeleteDialogComponent and only calls deleteCharge when confirmed', () => {
+    const dialogOpen = jest
+      .fn()
+      .mockReturnValueOnce({ afterClosed: () => of({ delete: false }) })
+      .mockReturnValueOnce({ afterClosed: () => of({ delete: true }) });
+    const { fixture, clientsService } = setup({ dialogOpen });
+
+    const deleteBtn = Array.from(
+      fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>
+    ).find((b) => b.textContent?.includes('Delete'));
+    expect(deleteBtn).toBeTruthy();
+
+    deleteBtn!.click();
+    expect(dialogOpen).toHaveBeenCalledWith(DeleteDialogComponent, {
+      data: { deleteContext: 'Client Fee' }
+    });
+    expect(clientsService.deleteCharge).not.toHaveBeenCalled();
+
+    deleteBtn!.click();
+    expect(clientsService.deleteCharge).toHaveBeenCalledWith(1, 1);
+  });
+
+  it('disables the undo transaction button when reversed is true and provides an aria-label', () => {
+    const { fixture } = setup({
+      charge: baseCharge([
+        { id: 5, officeName: 'Head Office', type: { value: 'PAY_CHARGE' }, amount: 10, reversed: true }
+      ])
+    });
+
+    const undoBtn: HTMLButtonElement | null = fixture.nativeElement.querySelector('button.del-btn');
+    expect(undoBtn).not.toBeNull();
+    expect(undoBtn!.disabled).toBe(true);
+    expect(undoBtn!.getAttribute('aria-label')).toBeTruthy();
+  });
+
+  it('renders empty state when clientTransactionDatas is empty', () => {
+    const { fixture } = setup({ charge: baseCharge([]) });
+    expect(fixture.nativeElement.textContent).toContain('labels.text.No transactions yet');
+  });
+
+  it('handles API errors without throwing on waive, undo, or delete', () => {
+    const errorResponse = { error: { defaultUserMessage: 'Action failed' } };
+    const { component, clientsService } = setup({
+      dialogOpen: jest.fn().mockReturnValue({ afterClosed: () => of({ delete: true }) }),
+      clientsService: {
+        waiveClientCharge: jest.fn().mockReturnValue(throwError(() => errorResponse)),
+        undoTransaction: jest.fn().mockReturnValue(throwError(() => errorResponse)),
+        deleteCharge: jest.fn().mockReturnValue(throwError(() => errorResponse))
+      }
+    });
+
+    expect(() => component.waiveCharge()).not.toThrow();
+    expect(() => component.undoTransaction(5)).not.toThrow();
+    expect(() => component.deleteCharge()).not.toThrow();
+    expect(clientsService.getSelectedChargeData).not.toHaveBeenCalled();
   });
 });

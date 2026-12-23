@@ -65,18 +65,19 @@
                 </mifosx-gl-account-selector>
                 <mat-form-field class="flex-48">
                   <mat-label>{{ 'labels.inputs.Debit Amount' | translate }}</mat-label>
-                  <input
-                    type="number"
-                    matInput
-                    required
-                    formControlName="amount"
-                    min="1"
-                    (input)="onAmountInput($event)"
-                  />
+                  <input type="number" matInput required formControlName="amount" min="0" step="any" />
                   @if (debits.at(i).controls.amount.hasError('required')) {
                     <mat-error>
                       {{ 'labels.inputs.Debit Amount' | translate }} {{ 'labels.commons.is' | translate }}
                       <strong>{{ 'labels.commons.required' | translate }}</strong>
+                    </mat-error>
+                  }
+                  @if (debits.at(i).controls.amount.hasError('positiveAmount')) {
+                    <mat-error>
+                      {{
+                        'errors.validation.mustBeGreaterThanZero'
+                          | translate: { field: ('labels.inputs.Debit Amount' | translate) }
+                      }}
                     </mat-error>
                   }
                 </mat-form-field>
@@ -122,18 +123,19 @@
                 </mifosx-gl-account-selector>
                 <mat-form-field class="flex-48">
                   <mat-label>{{ 'labels.inputs.Credit Amount' | translate }}</mat-label>
-                  <input
-                    type="number"
-                    matInput
-                    required
-                    formControlName="amount"
-                    min="1"
-                    (input)="onAmountInput($event)"
-                  />
+                  <input type="number" matInput required formControlName="amount" min="0" step="any" />
                   @if (credits.at(i).controls.amount.hasError('required')) {
                     <mat-error>
                       {{ 'labels.inputs.Credit Amount' | translate }} {{ 'labels.commons.is' | translate }}
                       <strong>{{ 'labels.commons.required' | translate }}</strong>
+                    </mat-error>
+                  }
+                  @if (credits.at(i).controls.amount.hasError('positiveAmount')) {
+                    <mat-error>
+                      {{
+                        'errors.validation.mustBeGreaterThanZero'
+                          | translate: { field: ('labels.inputs.Credit Amount' | translate) }
+                      }}
                     </mat-error>
                   }
                 </mat-form-field>

@@ -6,8 +6,18 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, OnInit, Input, inject } from '@angular/core';
 import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnInit,
+  Input,
+  inject
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  AbstractControl,
   UntypedFormGroup,
   UntypedFormBuilder,
   UntypedFormArray,
@@ -78,6 +88,33 @@ export class SavingProductAccountingStepComponent implements OnInit {
   private formBuilder = inject(UntypedFormBuilder);
   private dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
+  private destroyRef = inject(DestroyRef);
+  private changeDetectorRef = inject(ChangeDetectorRef);
+
+  private static readonly BASE_ACCOUNTING_CONTROLS = [
+    'savingsReferenceAccountId',
+    'overdraftPortfolioControlId',
+    'savingsControlAccountId',
+    'transfersInSuspenseAccountId',
+    'interestOnSavingsAccountId',
+    'writeOffAccountId',
+    'incomeFromFeeAccountId',
+    'incomeFromPenaltyAccountId',
+    'incomeFromInterestId'
+  ] as const;
+
+  private static readonly ACCRUAL_ACCOUNTING_CONTROLS = [
+    'feesReceivableAccountId',
+    'penaltiesReceivableAccountId',
+    'interestReceivableAccountId',
+    'interestPayableAccountId'
+  ] as const;
+
+  private static readonly ADVANCED_MAPPING_CONTROLS = [
+    'paymentChannelToFundSourceMappings',
+    'feeToIncomeAccountMappings',
+    'penaltyToIncomeAccountMappings'
+  ] as const;
 
   @Input() embedded = false;
   @Input() savingProductsTemplate: any;
@@ -115,13 +152,15 @@ export class SavingProductAccountingStepComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.chargeData = this.savingProductsTemplate.chargeOptions || [];
-    this.penaltyData = this.savingProductsTemplate.penaltyOptions || [];
-    this.paymentTypeData = this.savingProductsTemplate.paymentTypeOptions || [];
-    this.assetAccountData = this.savingProductsTemplate.accountingMappingOptions.assetAccountOptions || [];
-    this.incomeAccountData = this.savingProductsTemplate.accountingMappingOptions.incomeAccountOptions || [];
-    this.expenseAccountData = this.savingProductsTemplate.accountingMappingOptions.expenseAccountOptions || [];
-    this.liabilityAccountData = this.savingProductsTemplate.accountingMappingOptions.liabilityAccountOptions || [];
+    this.registerInputSubscriptions();
+    this.chargeData = this.savingProductsTemplate?.chargeOptions || [];
+    this.penaltyData = this.savingProductsTemplate?.penaltyOptions || [];
+    this.paymentTypeData = this.savingProductsTemplate?.paymentTypeOptions || [];
+    const mappingOptions = this.savingProductsTemplate?.accountingMappingOptions || {};
+    this.assetAccountData = mappingOptions.assetAccountOptions || [];
+    this.incomeAccountData = mappingOptions.incomeAccountOptions || [];
+    this.expenseAccountData = mappingOptions.expenseAccountOptions || [];
+    this.liabilityAccountData = mappingOptions.liabilityAccountOptions || [];
     this.combinedAccountData = [
       ...this.assetAccountData,
       ...this.incomeAccountData,
@@ -141,74 +180,83 @@ export class SavingProductAccountingStepComponent implements OnInit {
     });
 
     this.savingProductAccountingForm.patchValue({
-      accountingRule: this.savingProductsTemplate.accountingRule.id
+      accountingRule: this.savingProductsTemplate?.accountingRule?.id ?? 1
     });
 
     if (this.isCashOrAccrualAccounting()) {
+      const mappings = this.savingProductsTemplate?.accountingMappings || {};
+      const hasAdvancedAccountingRules = Boolean(
+        this.savingProductsTemplate?.paymentChannelToFundSourceMappings?.length ||
+        this.savingProductsTemplate?.feeToIncomeAccountMappings?.length ||
+        this.savingProductsTemplate?.penaltyToIncomeAccountMappings?.length ||
+        this.savingProductsTemplate?.accrualCharges?.length
+      );
+
       this.savingProductAccountingForm.patchValue({
-        savingsReferenceAccountId: this.savingProductsTemplate.accountingMappings.savingsReferenceAccount.id,
-        overdraftPortfolioControlId: this.savingProductsTemplate.accountingMappings.overdraftPortfolioControl.id,
-        savingsControlAccountId: this.savingProductsTemplate.accountingMappings.savingsControlAccount.id,
-        transfersInSuspenseAccountId: this.savingProductsTemplate.accountingMappings.transfersInSuspenseAccount.id,
-        interestOnSavingsAccountId: this.savingProductsTemplate.accountingMappings.interestOnSavingsAccount.id,
-        writeOffAccountId: this.savingProductsTemplate.accountingMappings.writeOffAccount.id,
-        incomeFromFeeAccountId: this.savingProductsTemplate.accountingMappings.incomeFromFeeAccount.id,
-        incomeFromPenaltyAccountId: this.savingProductsTemplate.accountingMappings.incomeFromPenaltyAccount.id,
-        incomeFromInterestId: this.savingProductsTemplate.accountingMappings.incomeFromInterest.id,
-        advancedAccountingRules:
-          this.savingProductsTemplate.paymentChannelToFundSourceMappings ||
-          this.savingProductsTemplate.feeToIncomeAccountMappings ||
-          this.savingProductsTemplate.penaltyToIncomeAccountMappings ||
-          this.savingProductsTemplate.accrualCharges
-            ? true
-            : false
+        savingsReferenceAccountId: mappings.savingsReferenceAccount?.id ?? '',
+        overdraftPortfolioControlId: mappings.overdraftPortfolioControl?.id ?? '',
+        savingsControlAccountId: mappings.savingsControlAccount?.id ?? '',
+        transfersInSuspenseAccountId: mappings.transfersInSuspenseAccount?.id ?? '',
+        interestOnSavingsAccountId: mappings.interestOnSavingsAccount?.id ?? '',
+        writeOffAccountId: mappings.writeOffAccount?.id ?? '',
+        incomeFromFeeAccountId: mappings.incomeFromFeeAccount?.id ?? '',
+        incomeFromPenaltyAccountId: mappings.incomeFromPenaltyAccount?.id ?? '',
+        incomeFromInterestId: mappings.incomeFromInterest?.id ?? '',
+        advancedAccountingRules: hasAdvancedAccountingRules
       });
 
       if (this.isAccrualAccounting()) {
         this.savingProductAccountingForm.patchValue({
-          feesReceivableAccountId: this.savingProductsTemplate.accountingMappings.feeReceivableAccount.id,
-          penaltiesReceivableAccountId: this.savingProductsTemplate.accountingMappings.penaltyReceivableAccount.id,
-          interestReceivableAccountId:
-            this.savingProductsTemplate.accountingMappings.interestReceivableAccount == null || undefined
-              ? ''
-              : this.savingProductsTemplate.accountingMappings.interestReceivableAccount.id,
-          interestPayableAccountId: this.savingProductsTemplate.accountingMappings.interestPayableAccount.id
+          feesReceivableAccountId: mappings.feeReceivableAccount?.id ?? '',
+          penaltiesReceivableAccountId: mappings.penaltyReceivableAccount?.id ?? '',
+          interestReceivableAccountId: mappings.interestReceivableAccount?.id ?? '',
+          interestPayableAccountId: mappings.interestPayableAccount?.id ?? ''
         });
       }
 
-      if (this.isDormancyTrackingActive.value) {
+      if (this.isDormancyTrackingActive?.value) {
         this.savingProductAccountingForm.patchValue({
-          escheatLiabilityId: this.savingProductsTemplate.accountingMappings.escheatLiabilityAccount.id
+          escheatLiabilityId: mappings.escheatLiabilityAccount?.id ?? ''
         });
       }
-      this.savingProductAccountingForm.setControl(
-        'paymentChannelToFundSourceMappings',
-        this.formBuilder.array(
-          (this.savingProductsTemplate.paymentChannelToFundSourceMappings || []).map((paymentFundSource: any) => ({
-            paymentTypeId: paymentFundSource.paymentType.id,
-            fundSourceAccountId: paymentFundSource.fundSourceAccount.id
-          }))
-        )
-      );
-      this.savingProductAccountingForm.setControl(
-        'feeToIncomeAccountMappings',
-        this.formBuilder.array(
-          (this.savingProductsTemplate.feeToIncomeAccountMappings || []).map((feesIncome: any) => ({
-            chargeId: feesIncome.charge.id,
-            incomeAccountId: feesIncome.incomeAccount.id
-          }))
-        )
-      );
-      this.savingProductAccountingForm.setControl(
-        'penaltyToIncomeAccountMappings',
-        this.formBuilder.array(
-          (this.savingProductsTemplate.penaltyToIncomeAccountMappings || []).map((penaltyIncome: any) => ({
-            chargeId: penaltyIncome.charge.id,
-            incomeAccountId: penaltyIncome.incomeAccount.id
-          }))
-        )
-      );
+
+      if (hasAdvancedAccountingRules) {
+        this.savingProductAccountingForm.setControl(
+          'paymentChannelToFundSourceMappings',
+          this.formBuilder.array(
+            (this.savingProductsTemplate.paymentChannelToFundSourceMappings || []).map((paymentFundSource: any) =>
+              this.formBuilder.group({
+                paymentTypeId: paymentFundSource.paymentType?.id,
+                fundSourceAccountId: paymentFundSource.fundSourceAccount?.id
+              })
+            )
+          )
+        );
+        this.savingProductAccountingForm.setControl(
+          'feeToIncomeAccountMappings',
+          this.formBuilder.array(
+            (this.savingProductsTemplate.feeToIncomeAccountMappings || []).map((feesIncome: any) =>
+              this.formBuilder.group({
+                chargeId: feesIncome.charge?.id,
+                incomeAccountId: feesIncome.incomeAccount?.id
+              })
+            )
+          )
+        );
+        this.savingProductAccountingForm.setControl(
+          'penaltyToIncomeAccountMappings',
+          this.formBuilder.array(
+            (this.savingProductsTemplate.penaltyToIncomeAccountMappings || []).map((penaltyIncome: any) =>
+              this.formBuilder.group({
+                chargeId: penaltyIncome.charge?.id,
+                incomeAccountId: penaltyIncome.incomeAccount?.id
+              })
+            )
+          )
+        );
+      }
     }
+    this.changeDetectorRef.markForCheck();
   }
 
   createsavingProductAccountingForm() {
@@ -217,129 +265,94 @@ export class SavingProductAccountingStepComponent implements OnInit {
     });
   }
 
-  setConditionalControls() {
-    this.savingProductAccountingForm.get('accountingRule').valueChanges.subscribe((accountingRule: any) => {
-      if (accountingRule === 2 || accountingRule === 3) {
-        this.savingProductAccountingForm.addControl(
-          'savingsReferenceAccountId',
-          new UntypedFormControl('', Validators.required)
-        );
-        this.savingProductAccountingForm.addControl(
-          'overdraftPortfolioControlId',
-          new UntypedFormControl('', Validators.required)
-        );
-        this.savingProductAccountingForm.addControl(
-          'savingsControlAccountId',
-          new UntypedFormControl('', Validators.required)
-        );
-        this.savingProductAccountingForm.addControl(
-          'transfersInSuspenseAccountId',
-          new UntypedFormControl('', Validators.required)
-        );
-        this.savingProductAccountingForm.addControl(
-          'interestOnSavingsAccountId',
-          new UntypedFormControl('', Validators.required)
-        );
-        this.savingProductAccountingForm.addControl(
-          'writeOffAccountId',
-          new UntypedFormControl('', Validators.required)
-        );
-        this.savingProductAccountingForm.addControl(
-          'incomeFromFeeAccountId',
-          new UntypedFormControl('', Validators.required)
-        );
-        this.savingProductAccountingForm.addControl(
-          'incomeFromPenaltyAccountId',
-          new UntypedFormControl('', Validators.required)
-        );
-        this.savingProductAccountingForm.addControl(
-          'incomeFromInterestId',
-          new UntypedFormControl('', Validators.required)
-        );
-        this.savingProductAccountingForm.addControl('advancedAccountingRules', new UntypedFormControl(false));
+  private ensureControl(name: string, control: AbstractControl): boolean {
+    if (this.savingProductAccountingForm.contains(name)) {
+      return false;
+    }
+    this.savingProductAccountingForm.addControl(name, control);
+    return true;
+  }
 
-        if (accountingRule === 3) {
-          this.savingProductAccountingForm.addControl(
-            'feesReceivableAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.savingProductAccountingForm.addControl(
-            'penaltiesReceivableAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          if (this.allowOverdraft.value) {
-            this.savingProductAccountingForm.addControl('interestReceivableAccountId', new UntypedFormControl(''));
-          }
-          this.allowOverdraft.valueChanges.subscribe((allowOverdraft: boolean) => {
-            if (allowOverdraft) {
-              this.savingProductAccountingForm.addControl('interestReceivableAccountId', new UntypedFormControl(''));
-            } else {
-              this.savingProductAccountingForm.removeControl('interestReceivableAccountId');
-            }
-          });
-          this.savingProductAccountingForm.addControl(
-            'interestPayableAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-        }
-        if (accountingRule === 2) {
-          this.savingProductAccountingForm.removeControl('feesReceivableAccountId');
-          this.savingProductAccountingForm.removeControl('penaltiesReceivableAccountId');
-          this.savingProductAccountingForm.removeControl('interestPayableAccountId');
-        }
-
-        if (this.isDormancyTrackingActive.value) {
-          this.savingProductAccountingForm.addControl(
-            'escheatLiabilityId',
-            new UntypedFormControl('', Validators.required)
-          );
-        }
-
-        this.isDormancyTrackingActive.valueChanges.subscribe((isDormancyTrackingActive: boolean) => {
-          if (isDormancyTrackingActive) {
-            this.savingProductAccountingForm.addControl(
-              'escheatLiabilityId',
-              new UntypedFormControl('', Validators.required)
-            );
-          } else {
-            this.savingProductAccountingForm.removeControl('escheatLiabilityId');
-          }
-        });
-
-        this.savingProductAccountingForm
-          .get('advancedAccountingRules')
-          .valueChanges.subscribe((advancedAccountingRules: boolean) => {
-            if (advancedAccountingRules) {
-              this.savingProductAccountingForm.addControl(
-                'paymentChannelToFundSourceMappings',
-                this.formBuilder.array([])
-              );
-              this.savingProductAccountingForm.addControl('feeToIncomeAccountMappings', this.formBuilder.array([]));
-              this.savingProductAccountingForm.addControl('penaltyToIncomeAccountMappings', this.formBuilder.array([]));
-            } else {
-              this.savingProductAccountingForm.removeControl('paymentChannelToFundSourceMappings');
-              this.savingProductAccountingForm.removeControl('feeToIncomeAccountMappings');
-              this.savingProductAccountingForm.removeControl('penaltyToIncomeAccountMappings');
-            }
-          });
-      } else {
-        this.savingProductAccountingForm.removeControl('savingsReferenceAccountId');
-        this.savingProductAccountingForm.removeControl('overdraftPortfolioControlId');
-        this.savingProductAccountingForm.removeControl('savingsControlAccountId');
-        this.savingProductAccountingForm.removeControl('transfersInSuspenseAccountId');
-        this.savingProductAccountingForm.removeControl('interestOnSavingsAccountId');
-        this.savingProductAccountingForm.removeControl('writeOffAccountId');
-        this.savingProductAccountingForm.removeControl('incomeFromFeeAccountId');
-        this.savingProductAccountingForm.removeControl('incomeFromPenaltyAccountId');
-        this.savingProductAccountingForm.removeControl('incomeFromInterestId');
-        this.savingProductAccountingForm.removeControl('advancedAccountingRules');
-        this.savingProductAccountingForm.removeControl('escheatLiabilityId');
-        this.savingProductAccountingForm.removeControl('feesReceivableAccountId');
-        this.savingProductAccountingForm.removeControl('penaltiesReceivableAccountId');
-        this.savingProductAccountingForm.removeControl('interestReceivableAccountId');
-        this.savingProductAccountingForm.removeControl('interestPayableAccountId');
+  private removeControls(names: readonly string[]): void {
+    for (const name of names) {
+      if (this.savingProductAccountingForm.contains(name)) {
+        this.savingProductAccountingForm.removeControl(name);
       }
+    }
+  }
+
+  setConditionalControls() {
+    this.savingProductAccountingForm
+      .get('accountingRule')
+      .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((accountingRule: any) => {
+        if (accountingRule === 2 || accountingRule === 3) {
+          for (const controlName of SavingProductAccountingStepComponent.BASE_ACCOUNTING_CONTROLS) {
+            this.ensureControl(controlName, new UntypedFormControl('', Validators.required));
+          }
+          if (this.ensureControl('advancedAccountingRules', new UntypedFormControl(false))) {
+            this.savingProductAccountingForm
+              .get('advancedAccountingRules')
+              .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+              .subscribe((advancedAccountingRules: boolean) => {
+                if (advancedAccountingRules) {
+                  for (const arrayName of SavingProductAccountingStepComponent.ADVANCED_MAPPING_CONTROLS) {
+                    this.ensureControl(arrayName, this.formBuilder.array([]));
+                  }
+                } else {
+                  this.removeControls(SavingProductAccountingStepComponent.ADVANCED_MAPPING_CONTROLS);
+                }
+                this.changeDetectorRef.markForCheck();
+              });
+          }
+
+          if (accountingRule === 3) {
+            this.ensureControl('feesReceivableAccountId', new UntypedFormControl('', Validators.required));
+            this.ensureControl('penaltiesReceivableAccountId', new UntypedFormControl('', Validators.required));
+            this.ensureControl('interestPayableAccountId', new UntypedFormControl('', Validators.required));
+            if (this.allowOverdraft?.value) {
+              this.ensureControl('interestReceivableAccountId', new UntypedFormControl(''));
+            }
+          } else {
+            this.removeControls(SavingProductAccountingStepComponent.ACCRUAL_ACCOUNTING_CONTROLS);
+          }
+
+          if (this.isDormancyTrackingActive?.value) {
+            this.ensureControl('escheatLiabilityId', new UntypedFormControl('', Validators.required));
+          }
+        } else {
+          this.removeControls([
+            ...SavingProductAccountingStepComponent.BASE_ACCOUNTING_CONTROLS,
+            'advancedAccountingRules',
+            'escheatLiabilityId',
+            ...SavingProductAccountingStepComponent.ACCRUAL_ACCOUNTING_CONTROLS,
+            ...SavingProductAccountingStepComponent.ADVANCED_MAPPING_CONTROLS
+          ]);
+        }
+        this.changeDetectorRef.markForCheck();
+      });
+  }
+
+  private registerInputSubscriptions(): void {
+    this.allowOverdraft?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((allowOverdraft: boolean) => {
+      if (allowOverdraft && this.isAccrualAccounting()) {
+        this.ensureControl('interestReceivableAccountId', new UntypedFormControl(''));
+      } else {
+        this.removeControls(['interestReceivableAccountId']);
+      }
+      this.changeDetectorRef.markForCheck();
     });
+
+    this.isDormancyTrackingActive?.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((isDormancyTrackingActive: boolean) => {
+        if (isDormancyTrackingActive && this.isCashOrAccrualAccounting()) {
+          this.ensureControl('escheatLiabilityId', new UntypedFormControl('', Validators.required));
+        } else {
+          this.removeControls(['escheatLiabilityId']);
+        }
+        this.changeDetectorRef.markForCheck();
+      });
   }
 
   get paymentChannelToFundSourceMappings(): UntypedFormArray {
@@ -368,9 +381,10 @@ export class SavingProductAccountingStepComponent implements OnInit {
     const data = { ...this.getData(formType), pristine: false };
     const dialogRef = this.dialog.open(FormDialogComponent, { data, width: '20rem' });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         formArray.push(response.data);
         this.setSavingProductAccountingFormDirty();
+        this.changeDetectorRef.markForCheck();
       }
     });
   }
@@ -379,9 +393,10 @@ export class SavingProductAccountingStepComponent implements OnInit {
     const data = { ...this.getData(formType, formArray.at(index).value), layout: { addButtonText: 'Edit' } };
     const dialogRef = this.dialog.open(FormDialogComponent, { data });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         formArray.at(index).patchValue(response.data.value);
         this.setSavingProductAccountingFormDirty();
+        this.changeDetectorRef.markForCheck();
       }
     });
   }
@@ -391,9 +406,10 @@ export class SavingProductAccountingStepComponent implements OnInit {
       data: { deleteContext: `this` }
     });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         formArray.removeAt(index);
         this.setSavingProductAccountingFormDirty();
+        this.changeDetectorRef.markForCheck();
       }
     });
   }
@@ -423,7 +439,7 @@ export class SavingProductAccountingStepComponent implements OnInit {
       new SelectBase({
         controlName: 'paymentTypeId',
         label: this.translateService.instant('labels.inputs.Payment Type'),
-        value: values ? values.paymentTypeId : this.paymentTypeData[0].id,
+        value: values ? values.paymentTypeId : this.paymentTypeData?.[0]?.id,
         options: { label: 'name', value: 'id', data: this.paymentTypeData },
         required: true,
         order: 1
@@ -431,7 +447,7 @@ export class SavingProductAccountingStepComponent implements OnInit {
       new SelectBase({
         controlName: 'fundSourceAccountId',
         label: this.translateService.instant('labels.inputs.Fund Source'),
-        value: values ? values.fundSourceAccountId : this.combinedAccountData[0].id,
+        value: values ? values.fundSourceAccountId : this.combinedAccountData?.[0]?.id,
         options: { label: 'name', value: 'id', data: this.combinedAccountData },
         required: true,
         order: 2
@@ -445,7 +461,7 @@ export class SavingProductAccountingStepComponent implements OnInit {
       new SelectBase({
         controlName: 'chargeId',
         label: this.translateService.instant('labels.inputs.Fees'),
-        value: values ? values.chargeId : this.chargeData[0].id,
+        value: values ? values.chargeId : this.chargeData?.[0]?.id,
         options: { label: 'name', value: 'id', data: this.chargeData },
         required: true,
         order: 1
@@ -453,7 +469,7 @@ export class SavingProductAccountingStepComponent implements OnInit {
       new SelectBase({
         controlName: 'incomeAccountId',
         label: this.translateService.instant('labels.inputs.Income Account'),
-        value: values ? values.incomeAccountId : this.incomeAccountData[0].id,
+        value: values ? values.incomeAccountId : this.incomeAccountData?.[0]?.id,
         options: { label: 'name', value: 'id', data: this.incomeAccountData },
         required: true,
         order: 2
@@ -467,7 +483,7 @@ export class SavingProductAccountingStepComponent implements OnInit {
       new SelectBase({
         controlName: 'chargeId',
         label: this.translateService.instant('labels.inputs.Penalty'),
-        value: values ? values.chargeId : this.penaltyData[0].id,
+        value: values ? values.chargeId : this.penaltyData?.[0]?.id,
         options: { label: 'name', value: 'id', data: this.penaltyData },
         required: true,
         order: 1
@@ -475,7 +491,7 @@ export class SavingProductAccountingStepComponent implements OnInit {
       new SelectBase({
         controlName: 'incomeAccountId',
         label: this.translateService.instant('labels.inputs.Income Account'),
-        value: values ? values.incomeAccountId : this.incomeAccountData[0].id,
+        value: values ? values.incomeAccountId : this.incomeAccountData?.[0]?.id,
         options: { label: 'name', value: 'id', data: this.incomeAccountData },
         required: true,
         order: 2

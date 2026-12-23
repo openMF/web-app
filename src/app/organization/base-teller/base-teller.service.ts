@@ -13,6 +13,7 @@ import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 /** rxjs Imports */
 import { Observable } from 'rxjs';
 import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { GLAccount } from 'app/shared/models/general.model';
 
 import {
@@ -62,6 +63,9 @@ export interface DepositClient {
 }
 
 export interface DepositSavingsAccount {
+  depositEligible?: boolean;
+  depositRestrictions?: string[];
+  positionBalance?: string | number | null;
   id?: FineractId;
   accountId?: FineractId;
   savingsId?: FineractId;
@@ -661,6 +665,7 @@ export interface CashAllocationCashier {
   cashierName: string;
   headCashierSource: boolean;
   currentBalance: CashAllocationAmount;
+  previousUnclosedBusinessDate?: string | null;
 }
 
 export interface CashAllocationContext {
@@ -780,6 +785,15 @@ export class BaseTellerService {
     return options?.localErrors ? { context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true) } : {};
   }
 
+  /**
+   * Balances, catalog and receipts read for cash allocation are always fetched from the server, even when the
+   * optional HTTP GET cache is enabled: a cached copy would show a vault balance or catalog from before the last
+   * opening or configuration change, and would answer a reprint without the backend's permission check.
+   */
+  private liveRead(): HttpContext {
+    return new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true).set(BYPASS_HTTP_CACHE, true);
+  }
+
   private readonly savingsAccountOpeningsPath = '/v2/base-teller/savings-account-openings';
   private readonly returnedChecksPath = '/v2/base-teller/returned-checks';
   private readonly servicePaymentsPath = '/v2/base-teller/service-payments';
@@ -844,16 +858,20 @@ export class BaseTellerService {
     }
     return this.http.get<CashierClosingContext>(`${this.cashierClosingsPath}/context`, {
       params,
-      ...this.readContext(options)
+      context: (this.readContext(options).context ?? new HttpContext()).set(BYPASS_HTTP_CACHE, true)
     });
   }
 
   closeCashier(payload: CashierClosingRequest): Observable<CashierClosingReceipt> {
-    return this.http.post<CashierClosingReceipt>(this.cashierClosingsPath, payload);
+    return this.http.post<CashierClosingReceipt>(this.cashierClosingsPath, payload, {
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+    });
   }
 
   getCashierClosing(id: FineractId, options?: BaseTellerReadOptions): Observable<CashierClosingReceipt> {
-    return this.http.get<CashierClosingReceipt>(`${this.cashierClosingsPath}/${id}`, this.readContext(options));
+    return this.http.get<CashierClosingReceipt>(`${this.cashierClosingsPath}/${id}`, {
+      context: (this.readContext(options).context ?? new HttpContext()).set(BYPASS_HTTP_CACHE, true)
+    });
   }
 
   getGlobalCashCount(businessDate?: string, currencyCode?: string): Observable<GlobalCashCount> {
@@ -1138,7 +1156,7 @@ export class BaseTellerService {
   /** Lists every catalog denomination, active and inactive, ordered by currency and descending value. */
   getDenominationCatalog(): Observable<DenominationCatalogEntry[]> {
     return this.http.get<DenominationCatalogEntry[]>(this.denominationsPath, {
-      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+      context: this.liveRead()
     });
   }
 
@@ -1167,7 +1185,7 @@ export class BaseTellerService {
     }
     return this.http.get<CashAllocationContext>(`${this.cashAllocationsPath}/context`, {
       params,
-      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+      context: this.liveRead()
     });
   }
 
@@ -1188,14 +1206,14 @@ export class BaseTellerService {
   /** Retrieves the immutable completed allocation. */
   getCashAllocation(allocationId: FineractId): Observable<CashAllocationReceipt> {
     return this.http.get<CashAllocationReceipt>(`${this.cashAllocationsPath}/${allocationId}`, {
-      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+      context: this.liveRead()
     });
   }
 
   /** Retrieves the immutable receipt through the separately permissioned reprint endpoint. */
   reprintCashAllocationReceipt(allocationId: FineractId): Observable<CashAllocationReceipt> {
     return this.http.get<CashAllocationReceipt>(`${this.cashAllocationsPath}/${allocationId}/receipt`, {
-      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+      context: this.liveRead()
     });
   }
 }

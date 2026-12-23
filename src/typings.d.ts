@@ -38,7 +38,8 @@ interface Window {
     enableGlobalDashboard?: string | boolean;
     waitTimeForNotifications?: number;
     waitTimeForCOBCatchUp?: number;
-    sessionIdleTimeout?: number;
+    sessionIdleTimeout?: number | string;
+    sessionIdleWarning?: number | string;
     mifosInterbankTransfersApiUrl?: string;
     mifosInterbankTransfersApiProvider?: string;
     mifosInterbankTransfersApiVersion?: string;

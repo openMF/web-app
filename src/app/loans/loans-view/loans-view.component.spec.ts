@@ -6,20 +6,27 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DecimalPipe } from '@angular/common';
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
-import { TranslateService } from '@ngx-translate/core';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faBars, faCheck, faCopy, faEdit, faPlus, faTimes } from '@fortawesome/free-solid-svg-icons';
+import { TranslateModule } from '@ngx-translate/core';
 import { BehaviorSubject, of, Subject } from 'rxjs';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { ErrorHandlerService } from 'app/core/error-handler/error-handler.service';
 import { LoansService } from 'app/loans/loans.service';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { SystemService } from 'app/system/system.service';
-import { AnpaAccessService } from '../services/anpa-access.service';
+import { environment } from 'environments/environment';
 import { LoansViewComponent } from './loans-view.component';
 
 describe('LoansViewComponent', () => {
+  const originalFlag = environment.enableNpaAccounting;
   const loanDetailsData = {
     loanProductName: 'Test loan',
     status: { active: false, value: 'Submitted and pending approval' },
@@ -32,20 +39,18 @@ describe('LoansViewComponent', () => {
   let arrearsConfiguration$: Subject<any>;
   let loansServiceStub: any;
   let systemServiceStub: any;
+  let permissions: string[];
 
   /**
-   * Builds the component straight from the injection context, without rendering its template: the action menu is
-   * assembled in the constructor, so consuming the seeded route data is enough to assert on it.
-   *
-   * The TestBed is reset on every call because several tests build a component per product type or per flag value.
+   * Resets the TestBed so each view starts with its own product configuration.
    * @param productType Which product the LoanProductService stub reports; defaults to a plain loan product.
    */
-  function createComponent(
+  function configureLoanView(
     productType: { isLoanProduct: boolean; isWorkingCapital: boolean } = {
       isLoanProduct: true,
       isWorkingCapital: false
     }
-  ): LoansViewComponent {
+  ): void {
     const routeStub = {
       data: routeData$,
       params: new BehaviorSubject({ loanId: '1' }),
@@ -57,8 +62,12 @@ describe('LoansViewComponent', () => {
 
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
       providers: [
-        { provide: AnpaAccessService, useValue: { canRead: false } },
+        DecimalPipe,
+        provideNoopAnimations(),
+        provideRouter([]),
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
         { provide: ActivatedRoute, useValue: routeStub },
         { provide: LoansService, useValue: loansServiceStub },
         { provide: SystemService, useValue: systemServiceStub },
@@ -67,17 +76,20 @@ describe('LoansViewComponent', () => {
           useValue: {
             isLoanProduct: productType.isLoanProduct,
             isWorkingCapital: productType.isWorkingCapital,
+            productType: { value: productType.isWorkingCapital ? 'working-capital' : 'loan' },
             initialize: jest.fn()
           }
         },
-        { provide: Router, useValue: { url: '/clients/1/loans-accounts/1/general', navigate: jest.fn() } },
-        { provide: TranslateService, useValue: { instant: (key: string) => key } },
-        { provide: SettingsService, useValue: {} },
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy' } },
         { provide: ErrorHandlerService, useValue: { handleError: jest.fn() } },
-        { provide: MatDialog, useValue: { open: jest.fn() } }
+        { provide: MatDialog, useValue: { open: jest.fn() } },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } }
       ]
     });
+  }
 
+  function createComponent(productType?: Parameters<typeof configureLoanView>[0]): LoansViewComponent {
+    configureLoanView(productType);
     return TestBed.runInInjectionContext(() => new LoansViewComponent());
   }
 
@@ -105,6 +117,7 @@ describe('LoansViewComponent', () => {
   }
 
   beforeEach(() => {
+    permissions = [];
     routeData$ = new BehaviorSubject({ loanDetailsData });
     datatables$ = new Subject<any[]>();
     arrearsConfiguration$ = new Subject<any>();
@@ -116,6 +129,38 @@ describe('LoansViewComponent', () => {
     systemServiceStub = {
       getConfigurationByName: jest.fn(() => arrearsConfiguration$)
     };
+  });
+
+  afterEach(() => {
+    environment.enableNpaAccounting = originalFlag;
+  });
+
+  it.each([
+    { enabled: false, authorized: true, visible: false },
+    { enabled: true, authorized: true, visible: true },
+    { enabled: true, authorized: false, visible: false }
+  ])('renders NPA Accounting=$visible when enabled=$enabled and authorized=$authorized', async (scenario) => {
+    environment.enableNpaAccounting = scenario.enabled;
+    permissions = [
+      'READ_LOAN',
+      'READ_GLACCOUNT',
+      'READ_ANPA_ACCOUNTING'
+    ];
+    if (scenario.authorized) {
+      permissions.push('READ_JOURNALENTRY');
+    }
+    configureLoanView();
+    await TestBed.compileComponents();
+    TestBed.inject(FaIconLibrary).addIcons(faBars, faCheck, faCopy, faEdit, faPlus, faTimes);
+    const fixture = TestBed.createComponent(LoansViewComponent);
+    fixture.detectChanges();
+
+    const tabs = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('[role="tab"]'), (tab) =>
+      tab.textContent.trim()
+    );
+    expect(tabs).toContain('labels.inputs.General');
+    expect(tabs).toContain('labels.inputs.Account Details');
+    expect(tabs.includes('labels.anpa.title')).toBe(scenario.visible);
   });
 
   it('does not wait for datatables or the arrears configuration before consuming route-resolved loan details', () => {
@@ -140,6 +185,47 @@ describe('LoansViewComponent', () => {
 
     expect(component.loanDatatables).toEqual(datatables);
     expect(component.datatablesReady).toBe(true);
+  });
+
+  it('shows the datatable tabs when their list arrives after the page is drawn', () => {
+    permissions = ['READ_loan_extra'];
+    routeData$.next({ loanDetailsData: { ...loanDetailsData, loanProductId: 1 } });
+    const checks$ = new Subject<any>();
+    loansServiceStub.getEntityDataTableChecks.mockReturnValue(checks$);
+    configureLoanView();
+    TestBed.inject(FaIconLibrary).addIcons(faBars, faCheck, faCopy, faEdit, faPlus, faTimes);
+    const fixture = TestBed.createComponent(LoansViewComponent);
+    const tabs = () => {
+      fixture.detectChanges();
+      return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('[role="tab"]'), (tab) =>
+        tab.textContent.trim()
+      ).join();
+    };
+    fixture.detectChanges();
+
+    datatables$.next([{ registeredTableName: 'loan_extra' }]);
+    datatables$.complete();
+    expect(tabs()).not.toMatch(/loan.extra/i);
+
+    checks$.next({ pageItems: [] });
+    checks$.complete();
+    expect(tabs()).toMatch(/loan.extra/i);
+  });
+
+  it('hides the past due days when the setting for arrears only arrives after the page is drawn', () => {
+    routeData$.next({ loanDetailsData: { ...loanDetailsData, delinquent: { pastDueDays: 90 } } });
+    configureLoanView();
+    TestBed.inject(FaIconLibrary).addIcons(faBars, faCheck, faCopy, faEdit, faPlus, faTimes);
+    const fixture = TestBed.createComponent(LoansViewComponent);
+    fixture.detectChanges();
+    fixture.detectChanges(); // The tab bar marks the page once more after the first draw.
+    expect(fixture.nativeElement.textContent).toContain('labels.inputs.Past Due Days');
+
+    arrearsConfiguration$.next({ value: 1 });
+    arrearsConfiguration$.complete();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).not.toContain('labels.inputs.Past Due Days');
   });
 
   describe('action menu on an active loan', () => {
@@ -175,5 +261,21 @@ describe('LoansViewComponent', () => {
       expect(names.filter((name) => name === 'Prepay Loan')).toHaveLength(1);
       expect(names).not.toContain('Add Interest Pause');
     });
+  });
+
+  it('names the client as the borrower of a JLG loan opened from its group', () => {
+    const component = createComponent();
+    routeData$.next({
+      loanDetailsData: {
+        ...loanDetailsData,
+        clientName: 'Asha Rao',
+        group: { id: 2, name: 'Lotus Group', accountNo: '000000002' }
+      }
+    });
+    // The route's loan is already shown, so ngOnInit does not reload it.
+    component.loanId = 1;
+    component.ngOnInit();
+
+    expect(component.entityType).toBe('Client');
   });
 });

@@ -8,8 +8,13 @@
 
 <article class="history-receipt">
   <header class="receipt-heading">
-    <h1>{{ 'transactionHistory.sections.receipt' | translate }}</h1>
-    <p class="reprint-notice">{{ 'transactionHistory.receipt.reprintNotice' | translate }}</p>
+    @if (document.kind === 'summary') {
+      <h1>{{ 'transactionHistory.receipt.summaryTitle' | translate }}</h1>
+      <p class="reprint-notice">{{ 'transactionHistory.receipt.summaryNotice' | translate }}</p>
+    } @else {
+      <h1>{{ 'transactionHistory.sections.receipt' | translate }}</h1>
+      <p class="reprint-notice">{{ 'transactionHistory.receipt.reprintNotice' | translate }}</p>
+    }
   </header>
 
   <dl class="receipt-fields">
@@ -52,7 +57,7 @@
   }
 
   @for (table of document.denominations; track $index) {
-    <section class="receipt-section">
+    <section class="receipt-section receipt-table">
       <h2>{{ table.heading | translate }} · {{ table.currencyCode }}</h2>
       <table>
         <thead>
@@ -85,8 +90,12 @@
     </section>
   }
 
+  @if (document.noteKey) {
+    <p class="receipt-note">{{ document.noteKey | translate }}</p>
+  }
+
   @if (document.checks.length) {
-    <section class="receipt-section">
+    <section class="receipt-section receipt-table">
       <h2>{{ 'web1232.fields.checks' | translate }}</h2>
       <table>
         <thead>

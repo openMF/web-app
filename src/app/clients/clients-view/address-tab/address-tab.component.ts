@@ -13,11 +13,14 @@ import {
   Component,
   DestroyRef,
   inject,
+  Injector,
   TemplateRef,
   ViewChild
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { MatIcon } from '@angular/material/icon';
 import { FormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-base';
@@ -57,6 +60,16 @@ import {
 import { environment } from 'environments/environment';
 import { YesnoPipe } from 'app/pipes/yesno.pipe';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { GeoCountry, GeoService } from 'app/shared/geo/geo.service';
+import { AddressDrawerComponent } from './address-drawer/address-drawer.component';
+import {
+  AddressOption,
+  CustomerAddress,
+  addressHasData,
+  addressLocation,
+  addressStreet,
+  addressTypeKey
+} from './customer-address';
 
 /**
  * Clients Address Tab Component
@@ -75,12 +88,16 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
     MatExpansionPanelDescription,
     MatDivider,
     MatSlideToggle,
+    MatIcon,
     AddressLocationMapComponent,
     YesnoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AddressTabComponent {
+  readonly addressHasData = addressHasData;
+  readonly addressStreet = addressStreet;
+  readonly addressTypeKey = addressTypeKey;
   readonly hasCoordinateValue = hasCoordinateValue;
   readonly hasValidCoordinatePair = hasValidCoordinatePair;
 
@@ -99,6 +116,38 @@ export class AddressTabComponent {
   private destroyRef = inject(DestroyRef);
   private changeDetectorRef = inject(ChangeDetectorRef);
   private authenticationService = inject(AuthenticationService);
+
+  private readonly injector = inject(Injector);
+  private readonly breakpoints = inject(BreakpointObserver);
+  catalogCountries: GeoCountry[] = [];
+  catalogStatus: 'loading' | 'ready' | 'failed' = 'loading';
+  private catalogRequest?: Subscription;
+
+  get geographicAddressEnabled(): boolean {
+    return (
+      this.route.parent.snapshot.data?.['clientTemplateData']?.isAddressEnabled === true &&
+      this.clientAddressTemplate?.geographicAddressVersion === 1
+    );
+  }
+
+  get addressCount(): number {
+    return new Set(this.clientAddressData?.map((address: CustomerAddress) => address.addressTypeId)).size;
+  }
+
+  get completeCount(): number {
+    return (this.clientAddressData ?? []).filter(
+      (address: CustomerAddress) =>
+        !!(addressHasData(address) && (address.street || address.addressLine1) && address.city && address.postalCode)
+    ).length;
+  }
+
+  get availableTypes(): AddressOption[] {
+    return (this.clientAddressTemplate?.addressTypeIdOptions ?? []).filter(
+      (type: AddressOption) =>
+        !type.alreadyRegistered &&
+        !this.clientAddressData?.some((address: CustomerAddress) => address.addressTypeId === type.id)
+    );
+  }
 
   /** Client Address Data */
   clientAddressData: any;
@@ -124,6 +173,8 @@ export class AddressTabComponent {
         this.clientAddressFieldConfig = data.clientAddressFieldConfig;
         this.clientAddressTemplate = data.clientAddressTemplateData;
         this.clientId = this.route.parent.snapshot.paramMap.get('clientId');
+        if (this.geographicAddressEnabled) this.loadCatalog();
+        this.changeDetectorRef.markForCheck();
       });
   }
 
@@ -132,6 +183,10 @@ export class AddressTabComponent {
    */
   addAddress() {
     if (!this.canManageAddress('CREATE_ADDRESS') || !this.clientAddressTemplate?.addressTypeIdOptions?.length) return;
+    if (this.geographicAddressEnabled) {
+      if (this.catalogStatus === 'ready' && this.availableTypes.length) this.openDrawer();
+      return;
+    }
     const data = {
       title:
         this.translateService.instant('labels.buttons.Add') +
@@ -169,6 +224,16 @@ export class AddressTabComponent {
    */
   editAddress(address: any, index: number) {
     if (!this.canManageAddress('UPDATE_ADDRESS') || !this.clientAddressTemplate) return;
+    if (this.geographicAddressEnabled && (address.geo || address.exteriorNumber)) {
+      if (this.catalogStatus !== 'ready') return;
+      const mapping = this.clientAddressTemplate.countriesWithCatalog?.find(
+        (country: { id: string; countryId: number }) => country.countryId === address.countryId
+      );
+      if (address.geo || !this.catalogCountries.some((country) => country.id === mapping?.id && country.hasCatalog)) {
+        this.openDrawer(address);
+        return;
+      }
+    }
     const data = {
       title:
         this.translateService.instant('labels.buttons.Edit') +
@@ -195,6 +260,73 @@ export class AddressTabComponent {
             this.clientService.editClientAddress(this.clientId, address.addressTypeId, normalizedAddressData)
           );
         }
+      });
+  }
+
+  loadCatalog(): void {
+    this.catalogRequest?.unsubscribe();
+    this.catalogStatus = 'loading';
+    this.catalogRequest = this.injector
+      .get(GeoService)
+      .getCountries()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (countries) => {
+          this.catalogCountries = countries;
+          this.catalogStatus = 'ready';
+          this.changeDetectorRef.markForCheck();
+        },
+        error: () => {
+          this.catalogStatus = 'failed';
+          this.changeDetectorRef.markForCheck();
+        }
+      });
+  }
+
+  addressPlace(address: CustomerAddress): string {
+    return addressLocation(
+      address.geo?.city.name ?? address.city,
+      address.geo?.municipality.name ?? address.countyDistrict,
+      address.geo?.state.name ?? this.getSelectedValue('stateProvinceIdOptions', address.stateProvinceId)?.name,
+      address.geo?.country.name ?? this.getSelectedValue('countryIdOptions', address.countryId)?.name
+    );
+  }
+
+  private openDrawer(address?: CustomerAddress): void {
+    const mobile = '(width < 960px)';
+    const drawer = this.dialog.open(AddressDrawerComponent, {
+      width: this.breakpoints.isMatched(mobile) ? '100vw' : '720px',
+      height: '100dvh',
+      maxWidth: '100vw',
+      maxHeight: '100dvh',
+      position: { top: '0', right: '0' },
+      panelClass: 'customer-address-drawer',
+      ariaLabelledBy: 'customer-address-drawer-title',
+      disableClose: true,
+      autoFocus: 'first-heading',
+      data: {
+        clientId: this.clientId,
+        clientName: this.route.parent.snapshot.data?.['clientViewData']?.displayName,
+        template: this.clientAddressTemplate,
+        fields: this.clientAddressFieldConfig,
+        addresses: this.clientAddressData,
+        address,
+        countries: this.catalogCountries,
+        coordinatesEnabled: this.clientAddressLocationEnabled
+      }
+    });
+    this.breakpoints
+      .observe(mobile)
+      .pipe(takeUntil(drawer.afterClosed()), takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ matches }) => drawer.updateSize(matches ? '100vw' : '720px', '100dvh'));
+    drawer
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((addresses) => {
+        if (!addresses) return;
+        this.clientAddressData = addresses;
+        // Registration and correspondence are derived from the refreshed authoritative addresses.
+        this.changeDetectorRef.markForCheck();
       });
   }
 
@@ -428,12 +560,6 @@ export class AddressTabComponent {
     let formfields: FormfieldBase[] = [];
     if (!this.clientAddressTemplate?.addressTypeIdOptions) return formfields;
 
-    for (let index = 0; index < this.clientAddressTemplate.addressTypeIdOptions.length; index++) {
-      this.clientAddressTemplate.addressTypeIdOptions[index].name = this.translateService.instant(
-        `labels.catalogs.${this.clientAddressTemplate.addressTypeIdOptions[index].name}`
-      );
-    }
-
     if (formType === 'add') {
       formfields.push(
         this.isFieldEnabled('addressType')
@@ -441,7 +567,14 @@ export class AddressTabComponent {
               controlName: 'addressType',
               label: this.translateService.instant('labels.inputs.Address Type'),
               value: address ? address.addressType : '',
-              options: { label: 'name', value: 'id', data: this.clientAddressTemplate.addressTypeIdOptions },
+              options: {
+                label: 'name',
+                value: 'id',
+                data: this.clientAddressTemplate.addressTypeIdOptions.map((type: AddressOption) => ({
+                  ...type,
+                  name: this.translateService.instant(`labels.catalogs.${type.name}`)
+                }))
+              },
               order: 1
             })
           : null

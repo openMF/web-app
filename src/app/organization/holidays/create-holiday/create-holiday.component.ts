@@ -7,35 +7,43 @@
  */
 
 /** Angular Imports. */
-import { SelectionModel } from '@angular/cdk/collections';
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, Injectable, inject, DestroyRef } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormBuilder, FormGroup, Validators, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, FormControl } from '@angular/forms';
 import { take } from 'rxjs';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
-import {
-  MatTreeFlatDataSource,
-  MatTreeFlattener,
-  MatTree,
-  MatTreeNodeDef,
-  MatTreeNode,
-  MatTreeNodeToggle,
-  MatTreeNodePadding
-} from '@angular/material/tree';
-import { FlatTreeControl } from '@angular/cdk/tree';
+import { MatIconButton } from '@angular/material/button';
+import { MatPrefix } from '@angular/material/form-field';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 /** Custom Services. */
 import { OrganizationService } from 'app/organization/organization.service';
 import { SettingsService } from 'app/settings/settings.service';
-import { OfficeItemNode } from './office-item.class';
-import { OfficeItemFlatNode } from './office-flat-item.class';
-import { ChecklistDatabase } from './checklist-db.class';
-import { CreateHoliday } from './create-holiday.service';
-import { MatIconButton, MatButton } from '@angular/material/button';
-import { MatCheckbox } from '@angular/material/checkbox';
-import { MatIcon } from '@angular/material/icon';
+import { OfficeTreeService } from 'app/organization/offices/office-tree-service.service';
+import { Office, OfficeNode } from 'app/organization/offices/office-node.model';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+
+/** A row of the applicable offices tree. */
+export interface OfficeSelectRow {
+  /** Office shown in the row. */
+  node: OfficeNode;
+  /** Depth of the row in the tree. */
+  level: number;
+  /** One entry per ancestor level, used to draw the guide lines. */
+  guides: number[];
+  /** Whether the row has sub-offices that can be shown. */
+  expandable: boolean;
+  /** Whether the sub-offices of the row are shown. */
+  expanded: boolean;
+  /** Whether the office itself is selected. */
+  selected: boolean;
+  /** Whether the office and all the offices below it are selected. */
+  checked: boolean;
+  /** Whether only some of the office and the offices below it are selected. */
+  partlySelected: boolean;
+}
 
 /**
  * Create Holiday component.
@@ -46,18 +54,14 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   styleUrls: ['./create-holiday.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
-    MatTree,
-    MatTreeNodeDef,
-    MatTreeNode,
-    MatTreeNodeToggle,
-    MatTreeNodePadding,
     MatIconButton,
-    MatCheckbox,
-    MatIcon
+    MatPrefix,
+    FaIconComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateHolidayComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(FormBuilder);
   private route = inject(ActivatedRoute);
   private destroyRef = inject(DestroyRef);
@@ -65,230 +69,271 @@ export class CreateHolidayComponent implements OnInit {
   private organizationService = inject(OrganizationService);
   private settings = inject(SettingsService);
   private router = inject(Router);
-  private _database = inject(ChecklistDatabase);
-  private createHoliday = inject(CreateHoliday);
+  private officeTreeService = inject(OfficeTreeService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Create Holiday form. */
   holidayForm: FormGroup;
   /** Repayment Scheduling data. */
   repaymentSchedulingTypes: any;
-  /** Offices Data */
-  officesData: any;
   /** Minimum Date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum Date allowed. */
   maxDate = new Date(2100, 0, 1);
-  // Stores office data in a trie-like structure
-  officesTrie: any;
-  // Stores office data for access from DOM via Office ID
-  officesDict: { [key: string]: any } = {};
 
-  // Angular Material Tree Configuration start ------------
-
-  /** Map from flat node to nested node. This helps us finding the nested node to be modified */
-  flatNodeMap = new Map<OfficeItemFlatNode, OfficeItemNode>();
-
-  /** Map from nested node to flattened node. This helps us to keep the same object for selection */
-  nestedNodeMap = new Map<OfficeItemNode, OfficeItemFlatNode>();
-
-  /** A selected parent node to be inserted */
-  selectedParent: OfficeItemFlatNode | null = null;
-
-  /** The new item's name */
-  newItemName = '';
-
-  treeControl: FlatTreeControl<OfficeItemFlatNode>;
-
-  treeFlattener: MatTreeFlattener<OfficeItemNode, OfficeItemFlatNode>;
-
-  dataSource: MatTreeFlatDataSource<OfficeItemNode, OfficeItemFlatNode>;
-
-  /** The selection for checklist */
-  checklistSelection = new SelectionModel<OfficeItemFlatNode>(true /* multiple */);
-
-  // Angular Material Tree Configuration end ------------
+  /** Search of the applicable offices by office name or external id. */
+  officeSearch = new FormControl('', { nonNullable: true });
+  /** Offices tree. */
+  treeData: OfficeNode[] = [];
+  /** All offices as a flat list, in tree order. */
+  officeNodes: OfficeNode[] = [];
+  /** Offices that match the search. */
+  matchingOffices: OfficeNode[] = [];
+  /** Offices whose sub-offices are shown. */
+  expandedNodes = new Set<OfficeNode>();
+  /** Offices that were expanded before searching, restored once the search is cleared. */
+  private expandedBeforeSearch: Set<OfficeNode> | undefined;
+  /** Offices the holiday applies to. */
+  selectedOffices = new Set<OfficeNode>();
+  /** Rows shown in the applicable offices tree. */
+  officeRows: OfficeSelectRow[] = [];
 
   /**
    * Get offices and holiday template from `Resolver`.
-   * @param {FormBuilder} formBuilder Form Builder.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {Dates} dateUtils Date Utils.
-   * @param {OrganizationService} organizationService Organization Service.
-   * @param {Router} router Router.
    */
   constructor() {
-    const _database = this._database;
-
     this.route.data
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((data: { offices: any; holidayTemplate: any }) => {
-        this.officesData = data.offices;
+      .subscribe((data: { offices: Office[]; holidayTemplate: any }) => {
         this.repaymentSchedulingTypes = data.holidayTemplate;
-        // Constructs trie everytime data changes
-        this.constructOfficeHierarchy();
-        // Updates data in the CheckListDatabase
-        _database.initialize(this.officesTrie);
+        this.setOffices(data.offices);
       });
-    this.treeFlattener = new MatTreeFlattener(this.transformer, this.getLevel, this.isExpandable, this.getChildren);
-    this.treeControl = new FlatTreeControl<OfficeItemFlatNode>(this.getLevel, this.isExpandable);
-    this.dataSource = new MatTreeFlatDataSource(this.treeControl, this.treeFlattener);
-
-    // Listens for changes in CheckListDatabase
-    this._database.dataChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data) => {
-      this.dataSource.data = data;
-    });
   }
-  constructOfficeHierarchy() {
-    const trie: Record<string, any> = {};
-    // Iterates over all the offices
-    this.officesData.forEach((office: any) => {
-      this.officesDict[office.id] = office;
-
-      let hierarchy = office.hierarchy.split('.');
-
-      // Removes empty strings
-      hierarchy = hierarchy.filter((stage: any) => {
-        return stage.length > 0;
-      });
-
-      // Temporary variable to store current object
-
-      let root: Record<string, any> = trie;
-
-      if (hierarchy.length === 0) {
-        root[office.id] = {};
-      } else {
-        // Sets root as the first object
-        root = trie[Object.keys(trie)[0]];
-        // Construction of hierarchy via Depth First Search
-        hierarchy.forEach((stage: string) => {
-          if (!(stage in root)) {
-            root[stage] = {};
-          }
-          root = root[stage];
-        });
-      }
-    });
-
-    // Sets leaf offices to null as per the requirement of Angular Material
-    this.createHoliday.setEmptyObjectsToNull(trie);
-
-    this.officesTrie = trie;
-  }
-
-  // angular material tree config start ----------------------
-
-  getLevel = (node: OfficeItemFlatNode) => node.level;
-
-  isExpandable = (node: OfficeItemFlatNode) => node.expandable;
-
-  getChildren = (node: OfficeItemNode): OfficeItemNode[] => node.children;
-
-  hasChild = (_: number, _nodeData: OfficeItemFlatNode) => _nodeData.expandable;
-
-  hasNoContent = (_: number, _nodeData: OfficeItemFlatNode) => _nodeData.item === '';
-
-  /**
-   * Transformer to convert nested node to flat node. Record the nodes in maps for later use.
-   */
-  transformer = (node: OfficeItemNode, level: number) => {
-    const existingNode = this.nestedNodeMap.get(node);
-    const flatNode = existingNode && existingNode.item === node.item ? existingNode : new OfficeItemFlatNode();
-    flatNode.item = node.item;
-    flatNode.level = level;
-    flatNode.expandable = !!node.children?.length;
-    this.flatNodeMap.set(flatNode, node);
-    this.nestedNodeMap.set(node, flatNode);
-    return flatNode;
-  };
-
-  /** Whether all the descendants of the node are selected. */
-  descendantsAllSelected(node: OfficeItemFlatNode): boolean {
-    return this.checklistSelection.isSelected(node);
-  }
-
-  /** Whether part of the descendants are selected */
-  descendantsPartiallySelected(node: OfficeItemFlatNode): boolean {
-    const descendants = this.treeControl.getDescendants(node);
-    const result = descendants.some((child) => this.checklistSelection.isSelected(child));
-    return result && !this.descendantsAllSelected(node);
-  }
-
-  setSelectedOffices() {
-    this.holidayForm.patchValue({
-      offices: this.checklistSelection.selected.map((item) => item.item)
-    });
-  }
-
-  /** Toggle the to-do item selection. Select/deselect all the descendants node */
-  officeItemSelectionToggle(node: OfficeItemFlatNode): void {
-    this.checklistSelection.toggle(node);
-    const descendants = this.treeControl.getDescendants(node);
-    this.checklistSelection.isSelected(node)
-      ? this.checklistSelection.select(...descendants)
-      : this.checklistSelection.deselect(...descendants);
-
-    // Force update for the parent
-    descendants.forEach((child) => this.checklistSelection.isSelected(child));
-    this.setSelectedOffices();
-  }
-
-  /** Toggle a leaf to-do item selection. Check all the parents to see if they changed */
-  officeLeafItemSelectionToggle(node: OfficeItemFlatNode): void {
-    this.checklistSelection.toggle(node);
-    this.setSelectedOffices();
-  }
-
-  /* Checks all the parents when a leaf node is selected/unselected */
-  checkAllParentsSelection(node: OfficeItemFlatNode): void {
-    let parent: OfficeItemFlatNode | null = this.getParentNode(node);
-    while (parent) {
-      this.checkRootNodeSelection(parent);
-      parent = this.getParentNode(parent);
-    }
-  }
-
-  /** Check root node checked state and change it accordingly */
-  checkRootNodeSelection(node: OfficeItemFlatNode): void {
-    const nodeSelected = this.checklistSelection.isSelected(node);
-    const descendants = this.treeControl.getDescendants(node);
-    const descAllSelected =
-      descendants.length > 0 &&
-      descendants.every((child) => {
-        return this.checklistSelection.isSelected(child);
-      });
-    if (nodeSelected && !descAllSelected) {
-      this.checklistSelection.deselect(node);
-    } else if (!nodeSelected && descAllSelected) {
-      this.checklistSelection.select(node);
-    }
-  }
-
-  /* Get the parent node of a node */
-  getParentNode(node: OfficeItemFlatNode): OfficeItemFlatNode | null {
-    const currentLevel = this.getLevel(node);
-
-    if (currentLevel < 1) {
-      return null;
-    }
-
-    const startIndex = this.treeControl.dataNodes.indexOf(node) - 1;
-
-    for (let i = startIndex; i >= 0; i--) {
-      const currentNode = this.treeControl.dataNodes[i];
-
-      if (this.getLevel(currentNode) < currentLevel) {
-        return currentNode;
-      }
-    }
-    return null;
-  }
-
-  // angular material tree config end ----------------------
 
   ngOnInit() {
     this.setHolidayForm();
     this.buildDependencies();
+    this.officeSearch.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.applyOfficeSearch());
+  }
+
+  /**
+   * Sets the applicable offices tree, and shows the first level of sub-offices.
+   * @param {Office[]} offices Offices.
+   */
+  private setOffices(offices: Office[]) {
+    this.treeData = this.officeTreeService.buildOfficeTree(offices);
+    this.officeNodes = this.flatten(this.treeData);
+    this.expandedNodes = new Set(this.treeData);
+    this.expandedBeforeSearch = undefined;
+    this.selectedOffices = new Set();
+    this.applyOfficeSearch();
+  }
+
+  /**
+   * Gets the given offices and all the offices below them.
+   * @param {OfficeNode[]} offices Offices.
+   */
+  private flatten(offices: OfficeNode[]): OfficeNode[] {
+    return offices.flatMap((office) => [
+      office,
+      ...this.flatten(office.children)
+    ]);
+  }
+
+  /** Search text in lower case. */
+  private get searchText(): string {
+    return this.officeSearch.value.trim().toLowerCase();
+  }
+
+  /**
+   * Checks if an office matches the search.
+   * @param {OfficeNode} office Office.
+   */
+  private matchesSearch(office: OfficeNode): boolean {
+    const search = this.searchText;
+    return (
+      !search || office.name.toLowerCase().includes(search) || (office.externalId || '').toLowerCase().includes(search)
+    );
+  }
+
+  /**
+   * Gets the offices above the given office, starting from its parent.
+   * @param {OfficeNode} office Office.
+   */
+  private getAncestors(office: OfficeNode): OfficeNode[] {
+    const ancestors: OfficeNode[] = [];
+    for (let parent = office.parent; parent; parent = parent.parent) {
+      ancestors.push(parent);
+    }
+    return ancestors;
+  }
+
+  /**
+   * Applies the search, and opens the offices that contain matching offices so they can be seen.
+   */
+  private applyOfficeSearch() {
+    this.matchingOffices = this.officeNodes.filter((office) => this.matchesSearch(office));
+    if (this.searchText) {
+      this.expandedBeforeSearch ??= this.expandedNodes;
+      this.expandedNodes = new Set(this.matchingOffices.flatMap((office) => this.getAncestors(office)));
+    } else if (this.expandedBeforeSearch) {
+      this.expandedNodes = this.expandedBeforeSearch;
+      this.expandedBeforeSearch = undefined;
+    }
+    this.updateOfficeRows();
+  }
+
+  /**
+   * Updates the rows of the applicable offices tree.
+   */
+  private updateOfficeRows() {
+    // An office is shown if it matches the search or leads to an office that does
+    const visible = new Set<OfficeNode>();
+    for (const office of this.matchingOffices) {
+      visible.add(office);
+      this.getAncestors(office).forEach((ancestor) => visible.add(ancestor));
+    }
+
+    // Finds, for each office, whether any and whether all of the office and the offices below it are selected
+    const selection = new Map<OfficeNode, { any: boolean; all: boolean }>();
+    const measure = (node: OfficeNode) => {
+      let any = this.selectedOffices.has(node);
+      let all = any;
+      for (const child of node.children) {
+        const childSelection = measure(child);
+        any ||= childSelection.any;
+        all &&= childSelection.all;
+      }
+      const nodeSelection = { any, all };
+      selection.set(node, nodeSelection);
+      return nodeSelection;
+    };
+    this.treeData.forEach(measure);
+
+    const rows: OfficeSelectRow[] = [];
+    const addRows = (node: OfficeNode, level: number) => {
+      if (!visible.has(node)) {
+        return;
+      }
+      const expandable = node.children.some((child) => visible.has(child));
+      const expanded = expandable && this.expandedNodes.has(node);
+      const { any, all } = selection.get(node);
+      rows.push({
+        node,
+        level,
+        guides: Array.from({ length: level }, (_, index) => index),
+        expandable,
+        expanded,
+        selected: this.selectedOffices.has(node),
+        checked: all,
+        partlySelected: any && !all
+      });
+      if (expanded) {
+        node.children.forEach((child) => addRows(child, level + 1));
+      }
+    };
+    this.treeData.forEach((office) => addRows(office, 0));
+
+    this.officeRows = rows;
+    this.changeDetectorRef.markForCheck();
+  }
+
+  /**
+   * Tracks the rows of the tree by their office, so a change does not re-render every row.
+   */
+  trackRow = (_: number, row: OfficeSelectRow) => row.node;
+
+  /**
+   * Shows or hides the sub-offices of a row of the tree.
+   * @param {OfficeSelectRow} row Row of the tree.
+   */
+  toggleRow(row: OfficeSelectRow) {
+    if (this.expandedNodes.has(row.node)) {
+      this.expandedNodes.delete(row.node);
+    } else {
+      this.expandedNodes.add(row.node);
+    }
+    this.updateOfficeRows();
+  }
+
+  /**
+   * Expands the whole tree.
+   */
+  expandAll() {
+    this.expandedNodes = new Set(this.officeNodes);
+    this.updateOfficeRows();
+  }
+
+  /**
+   * Collapses the whole tree.
+   */
+  collapseAll() {
+    this.expandedNodes = new Set();
+    this.updateOfficeRows();
+  }
+
+  /**
+   * Selects an office together with all the offices below it, or unselects them all if they are all selected.
+   * @param {OfficeNode} office Office.
+   */
+  toggleOffice(office: OfficeNode) {
+    const offices = this.flatten([office]);
+    if (offices.every((node) => this.selectedOffices.has(node))) {
+      offices.forEach((node) => this.selectedOffices.delete(node));
+    } else {
+      offices.forEach((node) => this.selectedOffices.add(node));
+    }
+    this.setSelectedOffices();
+  }
+
+  /**
+   * Selects all the offices that match the search.
+   */
+  selectAllOffices() {
+    this.matchingOffices.forEach((office) => this.selectedOffices.add(office));
+    this.setSelectedOffices();
+  }
+
+  /**
+   * Unselects all the offices that match the search.
+   */
+  clearOffices() {
+    this.matchingOffices.forEach((office) => this.selectedOffices.delete(office));
+    this.setSelectedOffices();
+  }
+
+  /**
+   * Checks if any of the offices that match the search are selected.
+   */
+  get hasSelectedMatchingOffices(): boolean {
+    return this.matchingOffices.some((office) => this.selectedOffices.has(office));
+  }
+
+  /**
+   * Checks if all the offices that match the search are selected.
+   */
+  get allMatchingOfficesSelected(): boolean {
+    return this.matchingOffices.every((office) => this.selectedOffices.has(office));
+  }
+
+  /**
+   * Checks if the "Select at least one office" message is shown: when no office is selected and either the
+   * selection was changed, or every other field is filled in, so it is clear why Submit is disabled.
+   */
+  get showOfficesError(): boolean {
+    const { offices, ...otherControls } = this.holidayForm.controls;
+    return offices.invalid && (offices.touched || Object.values(otherControls).every((control) => control.valid));
+  }
+
+  /**
+   * Sets the selected offices in the form, in the order of the tree.
+   */
+  private setSelectedOffices() {
+    const offices = this.holidayForm.get('offices');
+    offices.setValue(this.officeNodes.filter((office) => this.selectedOffices.has(office)).map((office) => office.id));
+    offices.markAsTouched();
+    offices.markAsDirty();
+    this.updateOfficeRows();
   }
 
   /**
@@ -314,7 +359,7 @@ export class CreateHolidayComponent implements OnInit {
       ],
       description: [''],
       offices: [
-        '',
+        [],
         Validators.required
       ]
     });
@@ -341,7 +386,7 @@ export class CreateHolidayComponent implements OnInit {
    */
   submit() {
     const holidayFormData = this.holidayForm.value;
-    const dateFormat = this.settings.dateFormat;
+    const dateFormat = 'dd MMMM yyyy';
     const locale = this.settings.language.code;
     const momentFormat = 'DD MMMM YYYY';
     const coerceDate = (value: unknown): Date | null => {
@@ -367,8 +412,8 @@ export class CreateHolidayComponent implements OnInit {
         momentFormat
       );
     }
-    const offices = this.holidayForm.value.offices.map((office: string) => {
-      return { officeId: Number.parseInt(office, 10) };
+    const offices = this.holidayForm.value.offices.map((officeId: number) => {
+      return { officeId };
     });
     const data = {
       ...holidayFormData,
@@ -380,6 +425,9 @@ export class CreateHolidayComponent implements OnInit {
       .createHoliday(data)
       .pipe(take(1))
       .subscribe((response: any) => {
+        if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+          return;
+        }
         this.router.navigate(
           [
             '../',

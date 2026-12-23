@@ -70,7 +70,7 @@ export class AddCollateralComponent extends LoanAccountActionsBaseComponent impl
     const collateralForm = this.collateralForm.value;
     collateralForm.locale = this.settingsService.language.code;
     this.loanService.createLoanCollateral(this.loanId, collateralForm).subscribe((response: any) => {
-      this.gotoLoanView('loan-collateral');
+      this.gotoLoanView('loan-collateral', response);
     });
   }
 }

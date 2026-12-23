@@ -83,7 +83,8 @@ export class ClientAssignStaffComponent implements OnInit {
     this.clientsService
       .executeClientCommand(this.clientData.id, 'assignStaff', this.clientAssignStaffForm.value)
       .subscribe({
-        next: () => this.notifier.notifyAndNavigate('clients.actions.assignStaff.success', this.route),
+        next: (response) =>
+          this.notifier.notifyAndNavigate('clients.actions.assignStaff.success', this.route, response),
         error: () => this.notifier.notify('clients.actions.assignStaff.failure')
       });
   }

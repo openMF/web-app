@@ -56,6 +56,7 @@ import { MatSort, MatSortHeader } from '@angular/material/sort';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { ExternalIdentifierComponent } from '../../shared/external-identifier/external-identifier.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Manage Funds component.
@@ -85,6 +86,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ManageFundsComponent implements OnInit, AfterViewInit {
+  private pendingApproval = inject(PendingApprovalService);
   private route = inject(ActivatedRoute);
   private formBuilder = inject(FormBuilder);
   private organizationservice = inject(OrganizationService);
@@ -169,6 +171,11 @@ export class ManageFundsComponent implements OnInit, AfterViewInit {
       .createFund(newFund)
       .pipe(take(1))
       .subscribe((response: any) => {
+        // A fund queued for a checker does not exist yet, so it is not added to the list.
+        if (this.pendingApproval.handle(response)) {
+          this.formRef.resetForm();
+          return;
+        }
         this.fundsData.push({
           id: response.resourceId,
           name: newFund.name

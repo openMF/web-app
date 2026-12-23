@@ -25,7 +25,7 @@ import {
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import { MatDialog } from '@angular/material/dialog';
 import { ErrorDialogComponent } from 'app/shared/error-dialog/error-dialog.component';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatIconButton, MatButton } from '@angular/material/button';
@@ -61,7 +61,6 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 export class ViewHistorySchedulerJobComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private dialog = inject(MatDialog);
-  private router = inject(Router);
 
   /** Job History data. */
   jobHistoryData: any;
@@ -116,6 +115,25 @@ export class ViewHistorySchedulerJobComponent implements OnInit {
   setJobHistory() {
     this.dataSource = new MatTableDataSource(this.jobHistoryData.pageItems);
     this.dataSource.paginator = this.paginator;
+    this.dataSource.sort = this.sort;
+    this.dataSource.sortingDataAccessor = (item: any, property: string) => {
+      switch (property) {
+        case 'version':
+          return Number(item.version ?? 0);
+        case 'run_start_time':
+          return this.toSortableTimestamp(item.jobRunStartTime);
+        case 'run_end_time':
+          return this.toSortableTimestamp(item.jobRunEndTime);
+        case 'status':
+          return item.status ?? '';
+        case 'run_type':
+          return item.triggerType ?? '';
+        case 'error_log':
+          return item.jobRunErrorLog ?? '';
+        default:
+          return item[property] ?? '';
+      }
+    };
     /** Search By Version */
     this.dataSource.filterPredicate = (data: any, filtersJson: string) => {
       const matchFilter: any[] = [];
@@ -132,17 +150,37 @@ export class ViewHistorySchedulerJobComponent implements OnInit {
     };
   }
 
+  private toSortableTimestamp(value: unknown): number {
+    if (Array.isArray(value) && value.length >= 3) {
+      const [
+        year,
+        month,
+        day,
+        hour = 0,
+        minute = 0,
+        second = 0
+      ] = value.map(Number);
+      const ts = Date.UTC(year, month - 1, day, hour, minute, second);
+      return Number.isNaN(ts) ? 0 : ts;
+    }
+    if (typeof value === 'number') {
+      return Number.isFinite(value) ? value : 0;
+    }
+    if (typeof value === 'string' && value.trim()) {
+      const ts = Date.parse(value);
+      return Number.isNaN(ts) ? 0 : ts;
+    }
+    return 0;
+  }
+
   /**
    * Open Error Dialog.
    * @param version version Id.
    */
   openError(version: any) {
-    const openErrorLogDialog = this.dialog.open(ErrorDialogComponent, {
+    this.dialog.open(ErrorDialogComponent, {
       width: '400px',
       data: this.jobHistoryData.pageItems.filter((data: any) => data.version === version)[0].jobRunErrorLog
-    });
-    openErrorLogDialog.afterClosed().subscribe((response: any) => {
-      this.router.navigate(['']);
     });
   }
 }

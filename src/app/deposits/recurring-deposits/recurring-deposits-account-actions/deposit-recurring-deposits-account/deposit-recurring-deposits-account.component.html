@@ -106,7 +106,7 @@
         <button type="button" mat-raised-button [routerLink]="['../../general']">
           {{ 'labels.buttons.Cancel' | translate }}
         </button>
-        <button mat-raised-button color="primary" [disabled]="!depositRecurringDepositForm.valid">
+        <button mat-raised-button color="primary" [disabled]="!depositRecurringDepositForm.valid || isSubmitting">
           {{ 'labels.buttons.Submit' | translate }}
         </button>
       </mat-card-actions>

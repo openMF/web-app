@@ -7,10 +7,10 @@
  */
 
 /** Angular Imports. */
-import { ChangeDetectionStrategy, Component, OnInit, inject, DestroyRef } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, FormBuilder, Validators, FormControl, ReactiveFormsModule } from '@angular/forms';
-import { take } from 'rxjs';
+import { Subscription, take } from 'rxjs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 /** Custom Services. */
@@ -41,6 +41,7 @@ export class BulkLoanReassignmnetComponent implements OnInit {
   private settingsService = inject(SettingsService);
   private dateUtils = inject(Dates);
   private router = inject(Router);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Bulk Loan form. */
   bulkLoanForm: FormGroup;
@@ -60,6 +61,10 @@ export class BulkLoanReassignmnetComponent implements OnInit {
   minDate = new Date(2000, 0, 1);
   /** Maximum Date allowed. */
   maxDate = new Date();
+  /** In-flight office template request, cancelled when another office is picked. */
+  private officeRequest?: Subscription;
+  /** In-flight officer template request, cancelled when another office or officer is picked. */
+  private officerRequest?: Subscription;
 
   /**
    * Get Office data from `resolver`.
@@ -105,31 +110,55 @@ export class BulkLoanReassignmnetComponent implements OnInit {
    * @param officeId Office Id.
    */
   getOffice(officeId: string) {
-    this.organizationSevice
+    this.clearOfficeSelection();
+    this.officeRequest = this.organizationSevice
       .getOfficeTemplate(officeId)
       .pipe(take(1))
       .subscribe((response: any) => {
         this.officeTemplate = response;
         this.fromLoanOfficers = this.officeTemplate.loanOfficerOptions;
         this.bulkLoanForm.addControl('fromLoanOfficerId', new FormControl('', Validators.required));
+        this.changeDetectorRef.markForCheck();
       });
   }
 
   /**
-   * Get From Officers.
+   * Drops the loan officers and loans of the previous office. They don't belong
+   * to the newly picked office.
+   */
+  private clearOfficeSelection() {
+    this.officeRequest?.unsubscribe();
+    this.officerRequest?.unsubscribe();
+    this.officeTemplate = undefined;
+    this.officerTemplate = undefined;
+    this.fromLoanOfficers = undefined;
+    this.toLoanOfficers = undefined;
+    this.loans = [];
+    this.bulkLoanForm.get('fromLoanOfficerId')?.setValue('');
+    this.bulkLoanForm.controls.toLoanOfficerId.setValue('');
+  }
+
+  /**
+   * Get From Officers. The loans picked so far belong to the previous officer, and Fineract refuses
+   * the whole batch when one of them is in it.
    * @param officerId Office Id.
    */
   getFromOfficers(officerId: any) {
     this.toLoanOfficers = this.fromLoanOfficers?.filter((officer: any) => officer.id !== officerId) || [];
+    this.officerRequest?.unsubscribe();
+    this.officerTemplate = undefined;
+    this.loans = [];
+    if (this.bulkLoanForm.controls.toLoanOfficerId.value === officerId) {
+      this.bulkLoanForm.controls.toLoanOfficerId.setValue('');
+    }
     if (officerId && this.officeTemplate && this.officeTemplate.officeId) {
-      this.organizationSevice
+      this.officerRequest = this.organizationSevice
         .getOfficerTemplate(officerId, this.officeTemplate.officeId)
         .pipe(take(1))
         .subscribe((response: any) => {
           this.officerTemplate = response;
+          this.changeDetectorRef.markForCheck();
         });
-    } else {
-      this.officerTemplate = undefined;
     }
   }
 

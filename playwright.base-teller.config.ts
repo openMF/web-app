@@ -14,6 +14,7 @@ export default defineConfig({
     'base-teller-workspace.spec.ts',
     'cash-inventory-monitoring.spec.ts',
     'cash-drawer-pickup-readiness.spec.ts',
+    'cash-exchange.spec.ts',
     'cash-transfer-drawer-recovery.spec.ts',
     'credit-payment-configuration.spec.ts',
     'denomination-catalog.spec.ts',

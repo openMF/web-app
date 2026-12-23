@@ -12,18 +12,63 @@ import { MatDialog } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { LoansService } from 'app/loans/loans.service';
 import { environment } from '../../../../environments/environment';
 import { LoanDocumentsTabComponent } from './loan-documents-tab.component';
 import { LOAN_DOCUMENT_SCHEMES } from './loan-document-checklist.config';
 import { LoanDocumentUploadDialogComponent } from './loan-document-upload-dialog.component';
+import { LOAN_DOCUMENT_TRANSLATION_KEYS } from './loan-document-translations';
 import { downloadBlob } from 'app/core/utils/file-download.utils';
+import en from '../../../../assets/translations/en-US.json';
 jest.mock('app/core/utils/file-download.utils', () => ({ downloadBlob: jest.fn() }));
 const records = [
   { id: 1, fileName: 'GUXE550527HSLZXR03-18-CONTRATO_CREDITO_FIRMADO.pdf' },
   { id: 2, name: 'Información fiscal', fileName: 'CONSTANCIA.pdf', description: 'México' }
 ];
+
+function loanDocumentLabels({ categories, ...labels }: typeof en.loanDocuments): Record<string, string> {
+  return {
+    ...labels,
+    ...Object.fromEntries(
+      Object.entries(categories).map(
+        ([
+          key,
+          value
+        ]) => [
+          'categories.' + key,
+          value
+        ]
+      )
+    )
+  };
+}
+
+describe('Loan Documents translations', () => {
+  const directory = join(process.cwd(), 'src/assets/translations');
+  const catalogs = readdirSync(directory).filter((file) => file.endsWith('.json'));
+  const expected = loanDocumentLabels(en.loanDocuments);
+  const parameters = (label: string) => (label.match(/\{\{\s*\w+\s*\}\}/g) || []).sort();
+
+  it.each(catalogs)('defines the complete workspace namespace in %s', (catalog) => {
+    const { loanDocuments } = JSON.parse(readFileSync(join(directory, catalog), 'utf8'));
+    const labels = loanDocumentLabels(loanDocuments);
+    expect(Object.keys(labels).sort()).toEqual(Object.keys(expected).sort());
+    for (const key of LOAN_DOCUMENT_TRANSLATION_KEYS) {
+      expect(labels[key.replace('loanDocuments.', '')]).toBeTruthy();
+    }
+    for (const [
+      key,
+      label
+    ] of Object.entries(labels)) {
+      expect(label.trim()).not.toBe('');
+      expect(parameters(label)).toEqual(parameters(expected[key]));
+    }
+  });
+});
+
 describe('LoanDocumentsTabComponent', () => {
   let fixture: ComponentFixture<LoanDocumentsTabComponent>;
   let component: LoanDocumentsTabComponent;
@@ -86,7 +131,7 @@ describe('LoanDocumentsTabComponent', () => {
       ]
     }).compileComponents();
     const translate = TestBed.inject(TranslateService);
-    translate.setTranslation('en', { loanDocuments: { document: 'Document', categories: { contract: 'Contract' } } });
+    translate.setTranslation('en', en);
     translate.use('en');
     fixture = TestBed.createComponent(LoanDocumentsTabComponent);
     component = fixture.componentInstance;
@@ -99,8 +144,59 @@ describe('LoanDocumentsTabComponent', () => {
   it('renders loan-only grid without changing the shared header', () => {
     expect(component.view).toBe('grid');
     expect(fixture.nativeElement.querySelectorAll('.document-card')).toHaveLength(2);
+    expect(fixture.nativeElement.querySelector('.document-grid .upload-tile')).toBeTruthy();
     expect(component.categories.reduce((n, c) => n + c.count, 0)).toBe(2);
     expect(loans.getLoanDocuments).not.toHaveBeenCalled();
+  });
+  it.each([
+    'grid',
+    'list'
+  ] as const)('places the shared upload tile in the empty %s state', (view) => {
+    data.next({ loanDocuments: [] });
+    component.setView(view);
+    fixture.detectChanges();
+
+    const workspace: HTMLElement = fixture.nativeElement;
+    const empty = workspace.querySelector('.empty-state.empty-collection');
+    expect(empty?.querySelector('h3')?.textContent).toBe(en.loanDocuments.empty);
+    const tile = empty?.querySelector<HTMLButtonElement>('.upload-tile');
+    expect(tile).toBeTruthy();
+    expect(workspace.querySelectorAll('.upload-tile')).toHaveLength(1);
+    expect(workspace.querySelector('.document-grid, .document-table')).toBeNull();
+    tile!.click();
+    expect(dialog.open).toHaveBeenCalledWith(LoanDocumentUploadDialogComponent, expect.anything());
+  });
+  it('reports no matches when documents exist outside the active search', fakeAsync(() => {
+    component.search.setValue('does not match');
+    tick(201);
+    fixture.detectChanges();
+
+    const workspace: HTMLElement = fixture.nativeElement;
+    expect(workspace.querySelector('.empty-state h3')?.textContent).toBe(en.loanDocuments.noMatches);
+    expect(workspace.querySelector('.empty-collection')).toBeNull();
+    expect(workspace.querySelector('.document-grid .upload-tile')).toBeTruthy();
+  }));
+  it('shows progress and a retry on a failed read of an empty collection', () => {
+    data.next({ loanDocuments: [] });
+    const pending = new Subject<typeof records>();
+    loans.getLoanDocuments.mockReturnValue(pending);
+    component.refresh();
+    fixture.detectChanges();
+
+    const workspace: HTMLElement = fixture.nativeElement;
+    expect(workspace.querySelector('mat-progress-bar[mode="indeterminate"]')).toBeTruthy();
+    expect(workspace.querySelector('.empty-state, .upload-tile')).toBeNull();
+
+    pending.error(new Error('offline'));
+    fixture.detectChanges();
+
+    expect(workspace.querySelector('mat-progress-bar[mode="indeterminate"]')).toBeNull();
+    expect(workspace.querySelector('.feedback[role="alert"]')?.textContent).toContain(en.loanDocuments.loadFailed);
+    expect(workspace.querySelector('.empty-state, .upload-tile')).toBeNull();
+    loans.getLoanDocuments.mockReturnValue(of([]));
+    workspace.querySelector<HTMLButtonElement>('.feedback button')!.click();
+    fixture.detectChanges();
+    expect(workspace.querySelector('.empty-collection h3')?.textContent).toBe(en.loanDocuments.empty);
   });
   it('switches to a Material table without fetching and persists both preferences', () => {
     component.setView('list');
@@ -210,7 +306,11 @@ describe('LoanDocumentsTabComponent', () => {
     component.edit(component.documents[0]);
     component.delete(component.documents[0]);
     expect(dialog.open).not.toHaveBeenCalled();
-    expect(fixture.nativeElement.querySelector('.upload-tile')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.upload-button, .upload-tile')).toBeNull();
+    data.next({ loanDocuments: [] });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.empty-collection')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.upload-button, .upload-tile')).toBeNull();
   });
   it('retains confirmed state on refresh failure', () => {
     loans.getLoanDocuments.mockReturnValue(throwError(() => new Error('offline')));

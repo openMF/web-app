@@ -24,6 +24,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatListSubheaderCssMatStyler } from '@angular/material/list';
 import { MatTooltip } from '@angular/material/tooltip';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Manage Group Members Component
@@ -49,6 +50,7 @@ export class ManageGroupMembersComponent implements AfterViewInit {
   private clientsService = inject(ClientsService);
   private changeDetectorRef = inject(ChangeDetectorRef);
   dialog = inject(MatDialog);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Group Data */
   groupData: any;
@@ -100,7 +102,10 @@ export class ManageGroupMembersComponent implements AfterViewInit {
     if (!this.clientMembers.includes(this.clientChoice.value)) {
       this.groupsService
         .executeGroupCommand(this.groupData.id, 'associateClients', { clientMembers: [this.clientChoice.value.id] })
-        .subscribe(() => {
+        .subscribe((response: any) => {
+          if (this.pendingApproval.handle(response)) {
+            return;
+          }
           this.clientMembers.push(this.clientChoice.value);
           this.changeDetectorRef.markForCheck();
         });
@@ -120,7 +125,10 @@ export class ManageGroupMembersComponent implements AfterViewInit {
       if (response.delete) {
         this.groupsService
           .executeGroupCommand(this.groupData.id, 'disassociateClients', { clientMembers: [client.id] })
-          .subscribe(() => {
+          .subscribe((response: any) => {
+            if (this.pendingApproval.handle(response)) {
+              return;
+            }
             this.clientMembers.splice(index, 1);
             this.changeDetectorRef.markForCheck();
           });

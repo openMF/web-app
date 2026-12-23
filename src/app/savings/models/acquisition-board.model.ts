@@ -29,6 +29,8 @@ export interface AcquisitionStageDetails {
   reason?: string | null;
   transactionId?: number | null;
   amount?: number | null;
+  /** Exact decimal string of `amount`, when the backend sends it; a JSON number can lose precision. */
+  amountExact?: string | null;
   currencyCode?: string | null;
   accountStatus?: string | null;
 }

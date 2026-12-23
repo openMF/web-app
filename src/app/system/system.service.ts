@@ -8,10 +8,14 @@
 
 /** Angular Imports */
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
+
+/** Custom Imports */
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
+import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 import { RunJobWithParamPayloadType } from './manage-jobs/scheduler-jobs/custom-parameters-popover/custom-parameters-popover.component';
 
 /**
@@ -444,10 +448,13 @@ export class SystemService {
 
   /**
    * @param {string} configurationId Configuration ID of configuration.
+   * @param handleErrorLocally When true, a failed request does not raise the global error alert.
    * @returns {Observable<any>} Configuration.
    */
-  getConfigurationByName(configurationName: string): Observable<any> {
-    return this.http.get(`/configurations/name/${configurationName}`);
+  getConfigurationByName(configurationName: string, handleErrorLocally = false): Observable<any> {
+    return this.http.get(`/configurations/name/${configurationName}`, {
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorLocally)
+    });
   }
 
   /**
@@ -728,10 +735,13 @@ export class SystemService {
   }
 
   /**
+   * Always read from the server, because another user may have changed the statuses.
    * @returns {Observable<any>}
    */
   getExternalEventConfiguration(): Observable<any> {
-    return this.http.get('/externalevents/configuration');
+    return this.http.get('/externalevents/configuration', {
+      context: new HttpContext().set(BYPASS_HTTP_CACHE, true)
+    });
   }
 
   /**
@@ -777,8 +787,11 @@ export class SystemService {
     return this.http.delete(`/datatables/${datatableName}/${entityId}/${rowId}`, { params: httpParams });
   }
 
+  /** Read fresh on every call, since the COB pages poll it until the catch-up ends. */
   getCOBCatchUpStatus() {
-    return this.http.get(`/loans/is-catch-up-running`);
+    return this.http.get(`/loans/is-catch-up-running`, {
+      context: new HttpContext().set(BYPASS_HTTP_CACHE, true)
+    });
   }
 
   runCOBCatchUp() {

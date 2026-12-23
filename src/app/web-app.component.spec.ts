@@ -9,11 +9,12 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { of, Subject } from 'rxjs';
+import { nextSessionEpoch } from './core/authentication/session-epoch';
 
 import { AlertService } from 'app/core/alert/alert.service';
 import { ThemeStorageService } from 'app/shared/theme-picker/theme-storage.service';
@@ -25,6 +26,7 @@ import { DocumentationLinksService } from 'app/shared/services/documentation-lin
 import { ThemingService } from 'app/shared/theme-toggle/theming.service';
 import { LogoutDialogComponent } from 'app/shared/logout-dialog/logout-dialog.component';
 import { SessionTimeoutDialogComponent } from './home/timeout-dialog/session-timeout-dialog.component';
+import { SessionTimeoutWarningDialogComponent } from './home/timeout-dialog/session-timeout-warning-dialog.component';
 import { WebAppComponent } from './web-app.component';
 
 /* The component under test pulls in a large dependency graph; each dependency
@@ -33,6 +35,7 @@ import { WebAppComponent } from './web-app.component';
 
 const mockDialogOpen = jest.fn();
 const sessionTimeout$ = new Subject<void>();
+const warningDeadline$ = new Subject<number | null>();
 
 const mockRouter = {
   navigate: jest.fn(),
@@ -67,12 +70,19 @@ const mockSettingsService = {
 
 const mockAuthenticationService = {
   logout: jest.fn(() => of(true)),
-  isAuthenticated$: of(true)
+  isAuthenticated$: of(true),
+  currentSignIn: 'sign-in-1'
 } as any;
 
 const mockThemeStorageService = { loadTenantTheme: jest.fn() } as any;
 const mockDates = { formatDate: jest.fn(() => '14 October 2026') } as any;
-const mockIdle = { start: jest.fn(), stop: jest.fn(), $onSessionTimeout: sessionTimeout$ } as any;
+const mockIdle = {
+  start: jest.fn(),
+  stop: jest.fn(),
+  extend: jest.fn(),
+  $onSessionTimeout: sessionTimeout$,
+  warningDeadline$
+} as any;
 const mockMatDialog = { open: mockDialogOpen } as any;
 const mockDocumentationLinks = { open: jest.fn() } as any;
 const mockThemingService = {
@@ -180,6 +190,192 @@ describe('WebAppComponent', () => {
     expect(component.logout).toHaveBeenCalledTimes(1);
 
     jest.useRealTimers();
+  });
+
+  describe('idle timeout warning', () => {
+    let beforeClosed$: Subject<string | undefined>;
+    let close: jest.Mock;
+    let setDeadline: jest.Mock;
+
+    beforeEach(() => {
+      beforeClosed$ = new Subject<string | undefined>();
+      close = jest.fn(() => beforeClosed$.next(undefined));
+      setDeadline = jest.fn();
+      mockDialogOpen.mockReturnValue({ beforeClosed: () => beforeClosed$, close, componentInstance: { setDeadline } });
+    });
+
+    afterEach(() => {
+      // Make sure no warning stays open for the next test.
+      warningDeadline$.next(null);
+      mockAuthenticationService.currentSignIn = 'sign-in-1';
+    });
+
+    it('opens the warning with the deadline, once', () => {
+      warningDeadline$.next(12345);
+      warningDeadline$.next(12345);
+
+      expect(mockDialogOpen).toHaveBeenCalledTimes(1);
+      expect(mockDialogOpen).toHaveBeenCalledWith(
+        SessionTimeoutWarningDialogComponent,
+        expect.objectContaining({ data: { deadline: 12345 }, disableClose: true })
+      );
+    });
+
+    it('keeps the warning open when the browser navigates back or forward', () => {
+      warningDeadline$.next(12345);
+
+      expect(mockDialogOpen).toHaveBeenCalledWith(
+        SessionTimeoutWarningDialogComponent,
+        expect.objectContaining({ closeOnNavigation: false })
+      );
+    });
+
+    it('moves the countdown of the open warning when the deadline changes', () => {
+      warningDeadline$.next(12345);
+      warningDeadline$.next(67890);
+
+      expect(mockDialogOpen).toHaveBeenCalledTimes(1);
+      expect(setDeadline).toHaveBeenCalledWith(67890);
+    });
+
+    it('acts on the choice when another tab only shares the same sign-in again', () => {
+      warningDeadline$.next(12345);
+      nextSessionEpoch(); // a new tab asked for the session, and this tab picked up the same sign-in
+
+      beforeClosed$.next('stay');
+
+      expect(mockIdle.extend).toHaveBeenCalledTimes(1);
+    });
+
+    it('ignores a choice made for an earlier sign-in', () => {
+      warningDeadline$.next(12345);
+      mockAuthenticationService.currentSignIn = 'sign-in-2'; // another tab signed in again meanwhile
+
+      beforeClosed$.next('stay');
+      beforeClosed$.next('signOut');
+
+      expect(mockIdle.extend).not.toHaveBeenCalled();
+      expect(component.logout).not.toHaveBeenCalled();
+    });
+
+    it('warns again when another sign-in takes over while the warning is open', () => {
+      warningDeadline$.next(12345);
+      mockAuthenticationService.currentSignIn = 'sign-in-2';
+      warningDeadline$.next(67890);
+
+      expect(close).toHaveBeenCalledTimes(1);
+      expect(mockDialogOpen).toHaveBeenCalledTimes(2);
+      expect(mockDialogOpen).toHaveBeenLastCalledWith(
+        SessionTimeoutWarningDialogComponent,
+        expect.objectContaining({ data: { deadline: 67890 } })
+      );
+      expect(setDeadline).not.toHaveBeenCalled();
+
+      beforeClosed$.next('stay');
+      expect(mockIdle.extend).toHaveBeenCalledTimes(1);
+    });
+
+    it('signs out a sign-in that completes its second factor after time ran out', () => {
+      jest.useFakeTimers();
+      mockAuthenticationService.currentSignIn = 'pending-1'; // still waiting for the one-time password
+
+      sessionTimeout$.next();
+      // The one-time password is accepted: the same sign-in, now complete, keeps its id.
+      jest.advanceTimersByTime(1000);
+
+      expect(component.logout).toHaveBeenCalledTimes(1);
+      jest.useRealTimers();
+    });
+
+    it('does not sign out a sign-in that replaced one waiting for its second factor', () => {
+      jest.useFakeTimers();
+      mockAuthenticationService.currentSignIn = 'pending-1';
+
+      sessionTimeout$.next();
+      mockAuthenticationService.currentSignIn = 'sign-in-2'; // another tab signed in meanwhile
+      jest.advanceTimersByTime(1000);
+
+      expect(component.logout).not.toHaveBeenCalled();
+      jest.useRealTimers();
+    });
+
+    it('does not sign out a sign-in that starts after a timeout without one', () => {
+      jest.useFakeTimers();
+      mockAuthenticationService.currentSignIn = null;
+
+      sessionTimeout$.next();
+      mockAuthenticationService.currentSignIn = 'sign-in-2'; // another tab signed in meanwhile
+      jest.advanceTimersByTime(1000);
+
+      expect(component.logout).not.toHaveBeenCalled();
+      jest.useRealTimers();
+    });
+
+    it('does not sign out a sign-in that replaced the expired one', () => {
+      jest.useFakeTimers();
+
+      sessionTimeout$.next();
+      mockAuthenticationService.currentSignIn = 'sign-in-2'; // another tab signed in again meanwhile
+      jest.advanceTimersByTime(1000);
+
+      expect(component.logout).not.toHaveBeenCalled();
+      jest.useRealTimers();
+    });
+
+    it('extends the session when the user stays signed in', () => {
+      warningDeadline$.next(12345);
+      beforeClosed$.next('stay');
+
+      expect(mockIdle.extend).toHaveBeenCalledTimes(1);
+      expect(component.logout).not.toHaveBeenCalled();
+    });
+
+    it('signs out when the user chooses to', () => {
+      warningDeadline$.next(12345);
+      beforeClosed$.next('signOut');
+
+      expect(component.logout).toHaveBeenCalledTimes(1);
+      expect(mockIdle.extend).not.toHaveBeenCalled();
+    });
+
+    it('closes the warning without acting when another tab keeps the session going', () => {
+      warningDeadline$.next(12345);
+      warningDeadline$.next(null);
+
+      expect(close).toHaveBeenCalledTimes(1);
+      expect(mockIdle.extend).not.toHaveBeenCalled();
+      expect(component.logout).not.toHaveBeenCalled();
+    });
+
+    it('handles a timeout raised while the service starts for a restored session', () => {
+      jest.useFakeTimers();
+      fixture.destroy();
+      mockDialogOpen.mockClear();
+      mockIdle.start.mockImplementationOnce(() => sessionTimeout$.next());
+
+      const restored = TestBed.createComponent(WebAppComponent);
+      jest.spyOn(restored.componentInstance, 'logout').mockImplementation(() => {});
+      restored.detectChanges();
+      jest.advanceTimersByTime(1000);
+
+      expect(mockDialogOpen).toHaveBeenCalledWith(SessionTimeoutDialogComponent);
+      expect(restored.componentInstance.logout).toHaveBeenCalledTimes(1);
+      restored.destroy();
+      jest.useRealTimers();
+    });
+
+    it('closes the warning when the session times out', () => {
+      jest.useFakeTimers();
+      warningDeadline$.next(12345);
+
+      sessionTimeout$.next();
+      jest.advanceTimersByTime(1000);
+
+      expect(close).toHaveBeenCalledTimes(1);
+      expect(mockDialogOpen).toHaveBeenCalledWith(SessionTimeoutDialogComponent);
+      expect(component.logout).toHaveBeenCalledTimes(1);
+      jest.useRealTimers();
+    });
   });
 
   describe('document language synchronization', () => {
@@ -685,5 +881,36 @@ describe('WebAppComponent', () => {
         submitButton.remove();
       }
     });
+  });
+});
+
+describe('WebAppComponent page title', () => {
+  const routeWithTitle = (title: string) => ({ outlet: 'primary', firstChild: null as any, data: of({ title }) });
+
+  it('uses the current route tree after the injected root route is replaced', async () => {
+    // Setting shouldReuseRoute to false makes the router replace the root route, so the
+    // ActivatedRoute injected at startup keeps pointing at the old page (here: Reports).
+    const staleRoot = { outlet: 'primary', firstChild: routeWithTitle('Reports'), data: of({}) };
+    const currentRoot = { outlet: 'primary', firstChild: routeWithTitle('Clients'), data: of({}) };
+    const navigationEvents = new Subject<any>();
+    const router = { ...mockRouter, events: navigationEvents, routerState: { root: currentRoot } };
+    const translateService = { ...mockTranslateService, get: jest.fn((key: string) => of(key)) };
+
+    await TestBed.configureTestingModule({
+      ...testingModuleMetadata,
+      providers: [
+        ...testingModuleMetadata.providers,
+        { provide: Router, useValue: router },
+        { provide: ActivatedRoute, useValue: staleRoot },
+        { provide: TranslateService, useValue: translateService }
+      ]
+    }).compileComponents();
+    const fixture = TestBed.createComponent(WebAppComponent);
+    fixture.detectChanges();
+
+    navigationEvents.next(new NavigationEnd(1, '/clients', '/clients'));
+
+    expect(mockTitle.setTitle).toHaveBeenLastCalledWith('Clients');
+    fixture.destroy();
   });
 });

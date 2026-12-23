@@ -602,4 +602,256 @@ describe('ServicePaymentComponent', () => {
       expect(component['idempotencyKey']).toBe(submittedKey);
     });
   });
+
+  // WEB-1697: the teller's typing must reach the live denomination controls after the quote rebuilds them.
+  describe('WEB-1697 denomination entry through the rendered cash step', () => {
+    const cashService: ServicePaymentServiceConfiguration = {
+      ...configuredService,
+      id: 12,
+      code: '0012',
+      name: 'Synthetic Service',
+      currencyCode: 'MXN',
+      denominations: [
+        { identifier: 'MXN-200', value: '200', type: 'NOTE' },
+        { identifier: 'MXN-100', value: '100', type: 'NOTE' },
+        { identifier: 'MXN-50', value: '50', type: 'NOTE' },
+        { identifier: 'MXN-20', value: '20', type: 'NOTE' },
+        { identifier: 'MXN-10', value: '10', type: 'COIN' },
+        { identifier: 'MXN-0.5', value: '0.5', type: 'COIN' }
+      ]
+    };
+    const cashQuote: ServicePaymentQuote = {
+      ...quote,
+      payerType: 'CLIENT',
+      clientId: 42,
+      payerName: 'Grace Hopper',
+      serviceId: 12,
+      serviceCode: '0012',
+      serviceName: 'Synthetic Service',
+      serviceReference: '111',
+      baseAmount: '100',
+      commission: '0',
+      commissionVat: '0',
+      totalToPay: '100',
+      currencyCode: 'MXN'
+    };
+    const order = [
+      '200',
+      '100',
+      '50',
+      '20',
+      '10',
+      '0.5'
+    ];
+
+    function element<T extends HTMLElement>(selector: string): T {
+      return fixture.nativeElement.querySelector(selector) as T;
+    }
+
+    function cashForm(): HTMLElement {
+      return fixture.nativeElement.querySelectorAll('.mat-vertical-content')[1] as HTMLElement;
+    }
+
+    function rows(): HTMLElement[] {
+      return Array.from(cashForm().querySelectorAll('.denomination-row'));
+    }
+
+    function subtotal(denomination: string): string {
+      return rows()[order.indexOf(denomination)].querySelectorAll('strong')[1].textContent?.trim() ?? '';
+    }
+
+    function totals(): string[] {
+      return Array.from(cashForm().querySelectorAll('.totals-grid strong')).map(
+        (cell) => cell.textContent?.trim() ?? ''
+      );
+    }
+
+    function cashNext(): HTMLButtonElement {
+      return Array.from(cashForm().querySelectorAll('button')).find((button) =>
+        button.textContent?.includes('labels.buttons.Next')
+      ) as HTMLButtonElement;
+    }
+
+    function insufficientShown(): boolean {
+      return cashForm().textContent?.includes('servicePayment.text.insufficientCash') ?? false;
+    }
+
+    /** Types like a teller: the event alone must drive change detection, as in the browser. */
+    async function type(denomination: string, value: string): Promise<void> {
+      const input = rows()[order.indexOf(denomination)].querySelector('input') as HTMLInputElement;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+      input.dispatchEvent(new Event('blur'));
+      await fixture.whenStable();
+    }
+
+    async function quoteForExistingClient(response: ServicePaymentQuote = cashQuote): Promise<void> {
+      service.getServicePaymentServices.mockReturnValue(of([cashService]));
+      service.quoteServicePayment.mockReturnValue(of(response));
+      await create();
+      component.detailsForm.controls.clientSearch.setValue('Grace');
+      component.searchClients();
+      component.selectClient(component.clientResults[0]);
+      component.detailsForm.patchValue({ serviceId: 12, serviceReference: '111', baseAmount: '100' });
+      component.serviceChanged();
+      // The cash rows render for the selected service before the quote replaces their controls.
+      fixture.detectChanges();
+      expect(rows()).toHaveLength(6);
+      fixture.autoDetectChanges();
+      element<HTMLButtonElement>('.step-actions button').click();
+      await fixture.whenStable();
+      expect(component.quote).toEqual(response);
+    }
+
+    it('recalculates subtotals, totals, change and Next as the teller types quantities', async () => {
+      await quoteForExistingClient();
+      expect(totals()).toEqual([
+        '100 MXN',
+        '0 MXN',
+        '-100 MXN'
+      ]);
+      expect(insufficientShown()).toBe(true);
+      expect(cashNext().disabled).toBe(true);
+
+      await type('100', '1');
+      expect(subtotal('100')).toBe('100 MXN');
+      expect(totals()).toEqual([
+        '100 MXN',
+        '100 MXN',
+        '0 MXN'
+      ]);
+      expect(insufficientShown()).toBe(false);
+      expect(cashNext().disabled).toBe(false);
+
+      await type('100', '0');
+      await type('50', '2');
+      expect(subtotal('100')).toBe('0 MXN');
+      expect(subtotal('50')).toBe('100 MXN');
+      expect(totals()[1]).toBe('100 MXN');
+      expect(cashNext().disabled).toBe(false);
+
+      await type('50', '1');
+      expect(totals()).toEqual([
+        '100 MXN',
+        '50 MXN',
+        '-50 MXN'
+      ]);
+      expect(insufficientShown()).toBe(true);
+      expect(cashNext().disabled).toBe(true);
+
+      await type('50', '2');
+      expect(insufficientShown()).toBe(false);
+      expect(cashNext().disabled).toBe(false);
+    });
+
+    it.each([
+      { quantities: {}, received: '0', change: '-100', ok: false },
+      { quantities: { '100': '1' }, received: '100', change: '0', ok: true },
+      { quantities: { '50': '2' }, received: '100', change: '0', ok: true },
+      { quantities: { '20': '5' }, received: '100', change: '0', ok: true },
+      { quantities: { '50': '1', '20': '2', '10': '1' }, received: '100', change: '0', ok: true },
+      { quantities: { '50': '1' }, received: '50', change: '-50', ok: false },
+      { quantities: { '200': '1' }, received: '200', change: '100', ok: true },
+      { quantities: { '100': '1', '0.5': '1' }, received: '100.5', change: '0.5', ok: true }
+    ])('quantities $quantities receive $received MXN, change $change, Next enabled $ok', async (scenario) => {
+      await quoteForExistingClient();
+      for (const denomination of Object.keys(scenario.quantities)) {
+        await type(denomination, scenario.quantities[denomination as keyof typeof scenario.quantities]);
+      }
+      expect(totals()).toEqual([
+        '100 MXN',
+        `${scenario.received} MXN`,
+        `${scenario.change} MXN`
+      ]);
+      expect(insufficientShown()).toBe(!scenario.ok);
+      expect(cashNext().disabled).toBe(!scenario.ok);
+    });
+
+    it.each([
+      { kind: 'negative', value: '-1' },
+      { kind: 'fractional', value: '1.5' },
+      { kind: 'blank', value: '' },
+      { kind: 'unsafe integer', value: '9007199254740993' }
+    ])('keeps Next disabled for a $kind quantity even when cash would otherwise cover the quote', async ({ value }) => {
+      await quoteForExistingClient();
+      await type('200', '1');
+      expect(cashNext().disabled).toBe(false);
+
+      await type('100', value);
+
+      expect(component.cashForm.invalid).toBe(true);
+      expect(cashNext().disabled).toBe(true);
+      component.finalizePayment();
+      expect(service.createServicePayment).not.toHaveBeenCalled();
+    });
+
+    it('confirms and submits exactly the denominations typed for a commission and VAT inclusive quote', async () => {
+      await quoteForExistingClient({ ...cashQuote, commission: '2.5', commissionVat: '0.4', totalToPay: '102.9' });
+
+      await type('100', '1');
+      expect(cashNext().disabled).toBe(true);
+      await type('0.5', '6');
+      expect(totals()).toEqual([
+        '102.9 MXN',
+        '103 MXN',
+        '0.1 MXN'
+      ]);
+      expect(cashNext().disabled).toBe(false);
+
+      cashNext().click();
+      await fixture.whenStable();
+      const confirmation = fixture.nativeElement.querySelectorAll('.mat-vertical-content')[2] as HTMLElement;
+      expect(confirmation.textContent).toContain('100 × 1 = 100 MXN');
+      expect(confirmation.textContent).toContain('0.5 × 6 = 3 MXN');
+      expect(confirmation.textContent).toContain('103 MXN');
+      expect(confirmation.textContent).toContain('0.1 MXN');
+
+      (
+        Array.from(confirmation.querySelectorAll('button')).find((button) =>
+          button.textContent?.includes('labels.buttons.Finalize')
+        ) as HTMLButtonElement
+      ).click();
+      await fixture.whenStable();
+
+      expect(service.createServicePayment).toHaveBeenCalledTimes(1);
+      expect(service.createServicePayment.mock.calls[0][0]).toEqual({
+        payerType: 'CLIENT',
+        clientId: 42,
+        payerName: undefined,
+        serviceId: 12,
+        serviceReference: '111',
+        baseAmount: '100',
+        currencyCode: 'MXN',
+        idempotencyKey: expect.any(String),
+        businessDate: '2026-09-25',
+        paymentTypeId: 1,
+        denominations: [
+          { denominationId: 'MXN-100', value: '100', quantity: 1 },
+          { denominationId: 'MXN-0.5', value: '0.5', quantity: 6 }
+        ]
+      });
+    });
+
+    it('keeps typing bound to the live controls after a recalculated quote replaces them', async () => {
+      await quoteForExistingClient();
+      await type('100', '1');
+      expect(cashNext().disabled).toBe(false);
+
+      component.detailsForm.controls.baseAmount.setValue('150');
+      expect(component.quote).toBeUndefined();
+      service.quoteServicePayment.mockReturnValue(of({ ...cashQuote, baseAmount: '150', totalToPay: '150' }));
+      element<HTMLButtonElement>('.step-actions button').click();
+      await fixture.whenStable();
+
+      expect(totals()).toEqual([
+        '150 MXN',
+        '0 MXN',
+        '-150 MXN'
+      ]);
+      await type('100', '1');
+      await type('50', '1');
+      expect(totals()[1]).toBe('150 MXN');
+      expect(cashNext().disabled).toBe(false);
+    });
+  });
 });

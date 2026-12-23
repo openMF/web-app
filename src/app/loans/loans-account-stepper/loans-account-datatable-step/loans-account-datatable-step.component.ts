@@ -15,7 +15,6 @@ import {
   ReactiveFormsModule
 } from '@angular/forms';
 import { Datatables } from 'app/core/utils/datatables';
-import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
@@ -40,7 +39,6 @@ import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 export class LoansAccountDatatableStepComponent implements OnInit {
   private formBuilder = inject(UntypedFormBuilder);
   private settingsService = inject(SettingsService);
-  private dateUtils = inject(Dates);
   private datatableService = inject(Datatables);
 
   /** Input Fields Data */
@@ -83,10 +81,11 @@ export class LoansAccountDatatableStepComponent implements OnInit {
   }
 
   getInputName(datatableInput: any): string {
-    if (datatableInput.columnName && datatableInput.columnName.includes('_cd_')) {
-      return datatableInput.columnName.split('_cd_')[0];
-    }
-    return datatableInput.columnName;
+    return this.datatableService.getInputName(datatableInput);
+  }
+
+  getDisplayLabel(datatableInput: any): string {
+    return this.datatableService.getDisplayLabel(datatableInput.columnName, this.datatableInputs);
   }
 
   isNumeric(columnType: string) {
@@ -123,26 +122,9 @@ export class LoansAccountDatatableStepComponent implements OnInit {
 
   get payload(): any {
     const dateFormat = this.settingsService.dateFormat;
-    const datatableDataValues = this.datatableForm.value;
-    const data: { [key: string]: any } = {
+    const data = this.datatableService.buildPayload(this.datatableInputs, this.datatableForm.value, dateFormat, {
       locale: this.settingsService.language.code
-    };
-    let existDate = false;
-    this.datatableInputs.forEach((input: any) => {
-      const controlName = this.getInputName(input);
-      if (this.isNumeric(input.columnDisplayType)) {
-        data[input.columnName] = datatableDataValues[controlName] * 1;
-      } else if (this.isDate(input.columnDisplayType)) {
-        data[input.columnName] = this.dateUtils.formatDate(datatableDataValues[controlName], dateFormat);
-        existDate = true;
-      } else {
-        data[input.columnName] = datatableDataValues[controlName];
-      }
     });
-
-    if (existDate) {
-      data['dateFormat'] = dateFormat;
-    }
 
     const payload = {
       registeredTableName: this.datatableData.registeredTableName,

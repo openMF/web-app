@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { DatePipe } from '@angular/common';
+import { DOCUMENT, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -159,7 +159,7 @@ describe('OriginationDashboardComponent', () => {
     await setup();
 
     expect(getCreditOriginationDashboard).toHaveBeenCalledTimes(1);
-    expect(lastQuery()).toEqual({ officeId: null, productId: null, offset: 0, limit: 10 });
+    expect(lastQuery()).toEqual({ officeId: null, productId: null, offset: 0, limit: 11 });
   });
 
   it('offers only valid authorized office options', async () => {
@@ -187,6 +187,8 @@ describe('OriginationDashboardComponent', () => {
       '4',
       '2',
       '1',
+      'creditOrigination.unavailable',
+      'creditOrigination.unavailable',
       'creditOrigination.unavailable'
     ]);
     expect(cards[0].textContent).toContain('6 applications');
@@ -204,19 +206,38 @@ describe('OriginationDashboardComponent', () => {
     expect(rate.textContent).not.toMatch(/\d/);
   });
 
-  it('renders all nine stages with prospect and stalled bars and the events-only limitation', async () => {
+  it('renders all nine stages with stacked application aging and the events-only limitation', async () => {
     await setup();
 
     const rows = query('.distribution li');
     expect(rows).toHaveLength(9);
-    expect(rows[2].querySelector<HTMLElement>('.bar.prospects')!.style.width).toBe('100%');
-    expect(rows[2].querySelector<HTMLElement>('.bar.stalled')!.style.width).toBe('25%');
-    expect(rows[1].querySelector<HTMLElement>('.bar.prospects')!.style.width).toBe('50%');
+    expect(rows[2].querySelector<HTMLElement>('.bar.normal')!.style.width).toBe('60%');
+    expect(rows[2].querySelector<HTMLElement>('.bar.stalled')!.style.width).toBe('40%');
+    expect(rows[1].querySelector<HTMLElement>('.bar.unknown')!.style.width).toBe('20%');
     expect(rows[1].textContent).toContain('creditOrigination.dashboard.distribution.unknownAging');
     expect(query('.events-only')).toHaveLength(4);
     expect(fixture.nativeElement.querySelector('.scoring-card').textContent).toContain(
       'creditOrigination.dashboard.scoringBreakdown.unavailable'
     );
+  });
+
+  it('keeps Recovery applications in the stage total and shows their aging as not applicable', async () => {
+    await setup((query) => {
+      const response = dashboard(query);
+      return of({
+        ...response,
+        stages: response.stages.map((stage) => (stage.code === 'RECOVERY' ? { ...stage, applicationCount: 3 } : stage))
+      });
+    });
+
+    const recovery = query('.distribution li').at(-1)!;
+    const stage = component().data!.stages.at(-1)!;
+    expect(stage.applicationCount).toBe(3);
+    expect(component().onTimeApplications(stage)).toBe(0);
+    expect(recovery.querySelector('.counts')?.textContent).toContain('creditOrigination.dashboard.kpis.applications');
+    expect(recovery.textContent).toContain('creditOrigination.aging.statuses.NOT_APPLICABLE');
+    expect(recovery.textContent).not.toContain('creditOrigination.aging.statuses.ON_TIME');
+    expect(recovery.querySelector('.bar-track')).toBeNull();
   });
 
   it('links stalled rows to the real application and client without inventing prospect links', async () => {
@@ -255,7 +276,7 @@ describe('OriginationDashboardComponent', () => {
 
     component().office.setValue(1);
     component().product.setValue(3);
-    expect(lastQuery()).toEqual({ officeId: 1, productId: 3, offset: 0, limit: 10 });
+    expect(lastQuery()).toEqual({ officeId: 1, productId: 3, offset: 0, limit: 11 });
     expect(component().data).toBeNull();
 
     pending[1].next(
@@ -267,6 +288,189 @@ describe('OriginationDashboardComponent', () => {
     expect(component().data?.summary.activeProspects).toBe(9);
     expect(text()).toContain('Synthetic Central');
     expect(text()).toContain('Working Capital');
+  });
+
+  it('supports profile-scoped metrics and paging when the server echoes the profile filter', async () => {
+    await setup((query) => {
+      const legacy = dashboard(query);
+      const first = legacy.stalledApplications.pageItems[0];
+      const response: CreditOriginationDashboard = {
+        ...legacy,
+        customerProfile: query.customerProfile ?? null,
+        inactiveThresholdDays: 10,
+        summary: {
+          ...legacy.summary,
+          activeProspects: query.customerProfile ? 1 : 4,
+          scoreDistribution: { preApproved: 1, humanReview: 0, rejected: 0, notFinalized: 0 }
+        },
+        stages: legacy.stages.map((stage) => ({
+          ...stage,
+          stalledOrangeApplicationCount: 0,
+          stalledRedApplicationCount: stage.stalledApplicationCount
+        })),
+        stalledApplications: {
+          totalFilteredRecords: 1,
+          pageItems: [
+            {
+              ...first,
+              applicationId: 'SYN-42',
+              creditApplicationId: null,
+              clientId: null,
+              daysInStage: null,
+              daysSinceLastAction: 11,
+              responsibleStaffName: null,
+              responsibleParty: 'Synthetic executive'
+            }
+          ]
+        }
+      };
+      return of(response);
+    });
+    expect(component().customerProfile.enabled).toBe(true);
+    component().office.setValue(1);
+    component().product.setValue(3);
+    component().customerProfile.setValue('LEGAL_ENTITY');
+    fixture.detectChanges();
+
+    expect(lastQuery()).toEqual({ officeId: 1, productId: 3, customerProfile: 'LEGAL_ENTITY', offset: 0, limit: 11 });
+    expect(component().data?.summary.activeProspects).toBe(1);
+    expect(query('.score-counts dd').map((cell) => cell.textContent?.trim())).toEqual([
+      '1',
+      '0',
+      '0',
+      '0'
+    ]);
+    expect(query('.bar.red')).toHaveLength(8);
+    expect(query('.legend .swatch.red')).toHaveLength(1);
+    expect(query('.legend .swatch.stalled')).toHaveLength(0);
+    expect(query('tr.mat-mdc-row')[0].textContent).toContain('SYN-42');
+    // A CRM-only row opens its read-only prospect board, never a loan or client route.
+    expect(Array.from(query('tr.mat-mdc-row')[0].querySelectorAll('a'), (link) => link.getAttribute('href'))).toEqual([
+      '/dashboard/origination/prospects/SYN-42'
+    ]);
+    expect(query('tr.mat-mdc-row')[0].textContent).toContain('Synthetic executive');
+
+    component().resetFilters();
+    expect(lastQuery()).toEqual({ officeId: null, productId: null, offset: 0, limit: 11 });
+    expect(component().customerProfile.value).toBeNull();
+  });
+
+  it('accepts omitted nulls on the v1.3 dashboard and its CRM-only row', async () => {
+    await setup((query) => {
+      const response = dashboard(query);
+      const { progressRate: _progressRate, ...summary } = response.summary;
+      const {
+        creditApplicationId: _loan,
+        clientId: _client,
+        daysInStage: _stageAge,
+        ...row
+      } = response.stalledApplications.pageItems[0];
+      return of({
+        ...response,
+        summary,
+        inactiveThresholdDays: 10,
+        stalledApplications: {
+          totalFilteredRecords: 1,
+          pageItems: [{ ...row, applicationId: 'CRM-42', daysSinceLastAction: 15 }]
+        }
+      });
+    });
+
+    expect(component().customerProfile.enabled).toBe(true);
+    expect(component().data?.summary.progressRate).toBeNull();
+    expect(component().data?.customerProfile).toBeNull();
+    expect(query('.distribution li')).toHaveLength(9);
+    const [row] = query('tr.mat-mdc-row');
+    expect(row.textContent).toContain('CRM-42');
+    expect(row.querySelector('.days')?.textContent?.trim()).toBe('15');
+    expect(Array.from(row.querySelectorAll('a'), (link) => link.getAttribute('href'))).toEqual([
+      '/dashboard/origination/prospects/CRM-42'
+    ]);
+    // The red table states that it lists only inactive applications, not the whole population.
+    expect(fixture.nativeElement.querySelector('.table-scope').textContent).toContain(
+      'creditOrigination.dashboard.stalled.scope'
+    );
+  });
+
+  it('shows stage days under the legacy column heading', async () => {
+    await setup((query) => {
+      const response = dashboard(query);
+      return of({
+        ...response,
+        stalledApplications: {
+          totalFilteredRecords: 1,
+          pageItems: [{ ...response.stalledApplications.pageItems[0], daysInStage: 20, daysSinceLastAction: 15 }]
+        }
+      });
+    });
+
+    expect(query('.days')[0].textContent?.trim()).toBe('20');
+  });
+
+  it('filters, orders and labels legacy rows by days in stage even when last-action ages are present', async () => {
+    const first = dashboard().stalledApplications.pageItems[0];
+    const rows = [
+      // Ordered by days in stage, as the legacy endpoint does; last-action ages run the other way.
+      { ...first, creditApplicationId: 101, customerName: 'Old stage', daysInStage: 14, daysSinceLastAction: 3 },
+      { ...first, creditApplicationId: 102, customerName: 'Red stage', daysInStage: 11, daysSinceLastAction: 30 },
+      { ...first, creditApplicationId: 103, customerName: 'Orange stage', daysInStage: 9, daysSinceLastAction: 40 }
+    ];
+    await setup((query) =>
+      of(dashboard(query, { stalledApplications: { totalFilteredRecords: rows.length, pageItems: rows } }))
+    );
+
+    expect(component().error).toBeNull();
+    expect(query('tr.mat-mdc-row')).toHaveLength(2);
+    expect(query('.days').map((cell) => cell.textContent?.trim())).toEqual([
+      '14',
+      '11'
+    ]);
+    expect(text()).not.toContain('Orange stage');
+    expect(component().pageLength).toBe(2);
+  });
+
+  it('rejects legacy rows without days in stage, since the table cannot age them', async () => {
+    const first = dashboard().stalledApplications.pageItems[0];
+    await setup((query) =>
+      of(
+        dashboard(query, {
+          stalledApplications: {
+            totalFilteredRecords: 1,
+            pageItems: [{ ...first, daysInStage: null, daysSinceLastAction: 15 }]
+          }
+        })
+      )
+    );
+
+    expect(component().error).toBe('invalid');
+  });
+
+  it('shows both legend categories when only some stage counts have a split', async () => {
+    await setup((query) => {
+      const response = dashboard(query);
+      return of({
+        ...response,
+        inactiveThresholdDays: 10,
+        stages: response.stages.map((stage, index) => ({
+          ...stage,
+          stalledOrangeApplicationCount: index === 2 ? 0 : null,
+          stalledRedApplicationCount: stage.stalledApplicationCount
+        })),
+        stalledApplications: {
+          ...response.stalledApplications,
+          pageItems: response.stalledApplications.pageItems.map((row) => ({
+            ...row,
+            daysSinceLastAction: row.daysInStage
+          }))
+        }
+      });
+    });
+
+    expect(query('.legend .swatch.stalled')).toHaveLength(1);
+    expect(query('.legend .swatch.orange')).toHaveLength(1);
+    expect(query('.legend .swatch.red')).toHaveLength(1);
+    expect(query('.bar.stalled')).toHaveLength(7);
+    expect(query('.bar.orange')).toHaveLength(1);
   });
 
   it('rejects a response that describes different filters than requested', async () => {
@@ -284,30 +488,44 @@ describe('OriginationDashboardComponent', () => {
     component().resetFilters();
 
     expect(getCreditOriginationDashboard.mock.calls.length).toBe(calls + 1);
-    expect(lastQuery()).toEqual({ officeId: null, productId: null, offset: 0, limit: 10 });
+    expect(lastQuery()).toEqual({ officeId: null, productId: null, offset: 0, limit: 11 });
   });
 
   it('pages with server offsets and keeps the filters for the KPI context', async () => {
     await setup((query) =>
       of(
         dashboard(query, {
-          stalledApplications: { totalFilteredRecords: 45, pageItems: dashboard().stalledApplications.pageItems }
+          inactiveThresholdDays: 10,
+          stalledApplications: {
+            totalFilteredRecords: 60,
+            pageItems: dashboard().stalledApplications.pageItems.map((row) => ({
+              ...row,
+              daysSinceLastAction: row.daysInStage
+            }))
+          }
         })
       )
     );
     component().office.setValue(1);
 
-    component().changePage({ pageIndex: 2, pageSize: 25, length: 45 });
+    component().changePage({ pageIndex: 2, pageSize: 25, length: 60 });
 
-    expect(lastQuery()).toEqual({ officeId: 1, productId: null, offset: 50, limit: 25 });
-    expect(component().pageLength).toBe(45);
+    expect(lastQuery()).toEqual({ officeId: 1, productId: null, offset: 50, limit: 26 });
+    expect(component().pageLength).toBe(60);
   });
 
-  it('does not offer pages beyond the backend offset limit', async () => {
+  it('caps the red-only server total at the backend offset limit', async () => {
     await setup((query) =>
       of(
         dashboard(query, {
-          stalledApplications: { totalFilteredRecords: 25000, pageItems: dashboard().stalledApplications.pageItems }
+          inactiveThresholdDays: 10,
+          stalledApplications: {
+            totalFilteredRecords: 25000,
+            pageItems: dashboard().stalledApplications.pageItems.map((row) => ({
+              ...row,
+              daysSinceLastAction: row.daysInStage
+            }))
+          }
         })
       )
     );
@@ -315,6 +533,176 @@ describe('OriginationDashboardComponent', () => {
     expect(component().pageLength).toBe(10010);
     expect(component().pageCapped).toBe(true);
     expect(text()).toContain('creditOrigination.dashboard.stalled.offsetLimit');
+  });
+
+  it('uses red lookahead for legacy pages and warns about the offset limit only after seeing an inaccessible red row', async () => {
+    const first = dashboard().stalledApplications.pageItems[0];
+    let redCount = 12;
+    await setup((query) =>
+      of(
+        dashboard(query, {
+          stalledApplications: {
+            totalFilteredRecords: 10011,
+            pageItems: Array.from({ length: query.limit }, (_, index) => ({
+              ...first,
+              creditApplicationId: first.creditApplicationId + query.offset + index,
+              daysInStage: query.offset + index < redCount ? 11 : 10
+            }))
+          }
+        })
+      )
+    );
+
+    expect(component().pageLength).toBe(11);
+    expect(component().pageCapped).toBe(false);
+    expect(text()).not.toContain('creditOrigination.dashboard.stalled.offsetLimit');
+    query('.mat-mdc-paginator-navigation-next')[0].click();
+    fixture.detectChanges();
+    expect(lastQuery().offset).toBe(10);
+    expect(query('tr.mat-mdc-row')).toHaveLength(2);
+    expect(component().pageLength).toBe(12);
+
+    redCount = 10011;
+    component().changePage({ pageIndex: 1000, pageSize: 10, length: 10010 });
+    fixture.detectChanges();
+    expect(component().pageLength).toBe(10010);
+    expect(component().pageCapped).toBe(true);
+    expect(text()).toContain('creditOrigination.dashboard.stalled.offsetLimit');
+  });
+
+  it('retains the last legacy rows while relocating from a page that no longer has red rows', async () => {
+    const first = dashboard().stalledApplications.pageItems[0];
+    const stalledPage = (query: CreditOriginationDashboardQuery, redCount: number) =>
+      dashboard(query, {
+        stalledApplications: {
+          totalFilteredRecords: 12,
+          pageItems: Array.from({ length: Math.min(query.limit, 12 - query.offset) }, (_, index) => ({
+            ...first,
+            creditApplicationId: first.creditApplicationId + query.offset + index,
+            customerName: `Customer ${query.offset + index}`,
+            daysInStage: query.offset + index < redCount ? 11 : 10
+          }))
+        }
+      });
+    await setup((query) => of(stalledPage(query, 12)));
+    component().changePage({ pageIndex: 1, pageSize: 10, length: 11 });
+    fixture.detectChanges();
+    expect(query('tr.mat-mdc-row')).toHaveLength(2);
+
+    const replacement = new Subject<CreditOriginationDashboard>();
+    getCreditOriginationDashboard.mockImplementation((query) =>
+      query.offset ? of(stalledPage(query, 8)) : replacement
+    );
+    component().refresh();
+    fixture.detectChanges();
+
+    expect(lastQuery().offset).toBe(0);
+    expect(component().refreshing).toBe(true);
+    expect(query('tr.mat-mdc-row')).toHaveLength(2);
+    expect(text()).toContain('Customer 10');
+    expect(text()).not.toContain('creditOrigination.dashboard.stalled.empty');
+    // The paginator keeps describing the retained second-page rows until page one arrives.
+    expect(component().pageIndex).toBe(1);
+    expect(text()).toContain('11–12');
+
+    replacement.next(stalledPage(lastQuery(), 8));
+    fixture.detectChanges();
+    expect(component().refreshing).toBe(false);
+    expect(component().pageIndex).toBe(0);
+    expect(query('tr.mat-mdc-row')).toHaveLength(8);
+    expect(text()).toContain('Customer 0');
+    expect(component().pageLength).toBe(8);
+  });
+
+  it('requests a new page size and shows the table loading until rows of that size arrive', async () => {
+    const first = dashboard().stalledApplications.pageItems[0];
+    const stalledPage = (query: CreditOriginationDashboardQuery) =>
+      dashboard(query, {
+        stalledApplications: {
+          totalFilteredRecords: 30,
+          pageItems: Array.from({ length: Math.min(query.limit, 30 - query.offset) }, (_, index) => ({
+            ...first,
+            creditApplicationId: first.creditApplicationId + query.offset + index,
+            customerName: `Customer ${query.offset + index}`,
+            daysInStage: 50 - query.offset - index
+          }))
+        }
+      });
+    await setup((query) => of(stalledPage(query)));
+    expect(query('tr.mat-mdc-row')).toHaveLength(10);
+
+    const pending = new Subject<CreditOriginationDashboard>();
+    getCreditOriginationDashboard.mockReturnValue(pending);
+    component().changePage({ pageIndex: 0, pageSize: 25, previousPageIndex: 0, length: 30 });
+    fixture.detectChanges();
+
+    expect(lastQuery()).toEqual(expect.objectContaining({ offset: 0, limit: 26 }));
+    // Ten retained rows would not match the paginator's 25-row range, so they are hidden.
+    expect(query('tr.mat-mdc-row')).toHaveLength(0);
+    expect(query('.stalled-card mat-spinner')).toHaveLength(1);
+
+    pending.next(stalledPage(lastQuery()));
+    fixture.detectChanges();
+    expect(component().pageLoading).toBe(false);
+    expect(component().pageSize).toBe(25);
+    expect(query('.stalled-card mat-spinner')).toHaveLength(0);
+    expect(query('tr.mat-mdc-row')).toHaveLength(25);
+    expect(text()).toContain('1–25');
+  });
+
+  it('keeps exactly ten days out of the red table and detects the boundary across pages', async () => {
+    const first = dashboard().stalledApplications.pageItems[0];
+    const ranked = Array.from({ length: 12 }, (_, index) => ({
+      ...first,
+      creditApplicationId: first.creditApplicationId + index,
+      daysInStage: 20 - index
+    }));
+    await setup((query) =>
+      of(
+        dashboard(query, {
+          stalledApplications: {
+            totalFilteredRecords: ranked.length,
+            pageItems: ranked.slice(query.offset, query.offset + query.limit)
+          }
+        })
+      )
+    );
+
+    expect(query('tr.mat-mdc-row')).toHaveLength(10);
+    expect(component().pageLength).toBe(10);
+    expect(
+      fixture.nativeElement.querySelector('.mat-mdc-paginator-navigation-next').getAttribute('aria-disabled')
+    ).toBe('true');
+  });
+
+  it('stops automatic refresh after an unsupported response and keeps manual Retry', async () => {
+    await setup(() => throwError(() => new HttpErrorResponse({ status: 404 })));
+    TestBed.inject(DOCUMENT).dispatchEvent(new Event('visibilitychange'));
+
+    expect(getCreditOriginationDashboard).toHaveBeenCalledTimes(1);
+    getCreditOriginationDashboard.mockImplementationOnce((query) => of(dashboard(query)));
+    query('[role="alert"] button')[0].click();
+    fixture.detectChanges();
+
+    expect(getCreditOriginationDashboard).toHaveBeenCalledTimes(2);
+    expect(query('.kpi-card')).toHaveLength(6);
+  });
+
+  it('skips overlapping visibility refreshes and cleans them up on destroy', async () => {
+    await setup();
+    const document = TestBed.inject(DOCUMENT);
+    const pending = new Subject<CreditOriginationDashboard>();
+    getCreditOriginationDashboard.mockReturnValue(pending);
+
+    document.dispatchEvent(new Event('visibilitychange'));
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(getCreditOriginationDashboard).toHaveBeenCalledTimes(2);
+    expect(pending.observed).toBe(true);
+
+    fixture.destroy();
+    document.dispatchEvent(new Event('visibilitychange'));
+    expect(pending.observed).toBe(false);
+    expect(getCreditOriginationDashboard).toHaveBeenCalledTimes(2);
   });
 
   it('reloads the last existing page when the stalled set shrinks under the current page', async () => {
@@ -344,7 +732,7 @@ describe('OriginationDashboardComponent', () => {
     component().refresh();
     fixture.detectChanges();
     expect(component().refreshing).toBe(true);
-    expect(query('.kpi-card')).toHaveLength(4);
+    expect(query('.kpi-card')).toHaveLength(6);
 
     refresh.next(dashboard({}, { summary: { ...dashboard().summary, activeProspects: 5 } }));
     fixture.detectChanges();
@@ -369,6 +757,30 @@ describe('OriginationDashboardComponent', () => {
       )
     );
 
+    expect(text()).toContain('creditOrigination.dashboard.emptyAll');
+    expect(text()).toContain('creditOrigination.dashboard.stalled.empty');
+  });
+
+  it('distinguishes an empty filter result from an empty population', async () => {
+    const empty = (query: CreditOriginationDashboardQuery) =>
+      of(
+        dashboard(query, {
+          summary: {
+            ...dashboard().summary,
+            activeProspects: 0,
+            activeApplications: 0,
+            stalledProspects: 0,
+            stalledApplications: 0,
+            unknownAgingApplications: 0
+          },
+          stalledApplications: { totalFilteredRecords: 0, pageItems: [] }
+        })
+      );
+    await setup(empty);
+    component().office.setValue(1);
+    fixture.detectChanges();
+
+    expect(text()).not.toContain('creditOrigination.dashboard.emptyAll');
     expect(text()).toContain('creditOrigination.dashboard.empty');
     expect(text()).toContain('creditOrigination.dashboard.stalled.empty');
   });
@@ -437,6 +849,6 @@ describe('OriginationDashboardComponent', () => {
     fixture.nativeElement.querySelector('[role="alert"] button').click();
     fixture.detectChanges();
 
-    expect(query('.kpi-card')).toHaveLength(4);
+    expect(query('.kpi-card')).toHaveLength(6);
   });
 });

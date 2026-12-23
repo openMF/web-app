@@ -66,4 +66,18 @@ describe('Organization pickup routing', () => {
     expect(catalog?.canActivate).toContain(denominationCatalogGuard);
     expect(catalog?.loadComponent).toBeDefined();
   });
+
+  it('uses the labels.heading translation key for Savings Account Opening title and breadcrumb', () => {
+    TestBed.configureTestingModule({ imports: [
+        RouterModule.forRoot([]),
+        OrganizationRoutingModule
+      ] });
+    const routes = flatten(TestBed.inject(ROUTES).flat());
+    const openings = routes.find((route) => route.path === 'base-teller/savings-account-openings');
+
+    expect(openings?.data).toEqual({
+      title: 'labels.heading.Savings Account Opening',
+      breadcrumb: 'labels.heading.Savings Account Opening'
+    });
+  });
 });

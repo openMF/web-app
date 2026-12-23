@@ -116,11 +116,16 @@ export class ChargeViewPage extends BasePage {
   }
 
   /**
-   * Delete this charge and wait for the redirect to the General tab.
+   * Delete this charge, confirm in the dialog, and wait for the redirect to the General tab.
    */
   async deleteCharge(): Promise<void> {
     await expect(this.deleteButton).toBeEnabled({ timeout: 15000 });
     await this.deleteButton.click();
+
+    const confirmDialog = this.page.locator('mat-dialog-container');
+    await expect(confirmDialog).toBeVisible({ timeout: 15000 });
+    await confirmDialog.getByRole('button', { name: 'Confirm' }).click();
+
     await this.page.waitForURL(new RegExp(`/clients/${this.clientId}/general`), { timeout: 30000 });
   }
 }

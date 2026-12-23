@@ -23,6 +23,7 @@ import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Center Meetings Component
@@ -44,6 +45,7 @@ export class AttachCenterMeetingComponent implements OnInit {
   private dateUtils = inject(Dates);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -183,6 +185,7 @@ export class AttachCenterMeetingComponent implements OnInit {
       locale
     };
     this.centersService.createCenterMeeting(this.centerId, data).subscribe((response: any) => {
+      this.pendingApproval.handle(response);
       this.router.navigate(['../../general'], { relativeTo: this.route });
     });
   }

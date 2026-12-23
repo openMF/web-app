@@ -11,6 +11,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { OrganizationService } from './organization.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
 
 describe('Office extension API contracts', () => {
   let service: OrganizationService;
@@ -66,5 +67,16 @@ describe('Office extension API contracts', () => {
   it('propagates access errors instead of substituting sample data', () => {
     service.getOfficeAddresses('2').subscribe({ error: (error) => expect(error.status).toBe(403) });
     http.expectOne('/v2/offices/2/addresses').flush({}, { status: 403, statusText: 'Forbidden' });
+  });
+  it('reads offices with the shared error alert unless asked to handle errors locally', () => {
+    service.getOffices().subscribe();
+    const shared = http.expectOne('/offices');
+    expect(shared.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(false);
+    shared.flush([]);
+    service.getOffices(true).subscribe();
+    const local = http.expectOne('/offices');
+    expect(local.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(local.request.context.get(HANDLE_SESSION_EXPIRY)).toBe(true);
+    local.flush([]);
   });
 });

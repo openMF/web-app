@@ -6,96 +6,446 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container m-b-20 layout-row align-end gap-20px">
-  <div #buttonImportEmployees>
+<div class="container employees">
+  <!-- Page heading and main actions -->
+  <div class="employees-header">
+    <p class="employees-subtitle">{{ 'labels.text.Manage employees description' | translate }}</p>
+    <div class="employees-header-actions">
+      <div #buttonImportEmployees>
+        <button
+          mat-stroked-button
+          type="button"
+          *mifosxHasPermission="'CREATE_STAFF'"
+          [routerLink]="['/', 'organization', 'bulk-import', 'Employees']"
+        >
+          <fa-icon icon="upload" class="m-r-8"></fa-icon>
+          {{ 'labels.buttons.Import' | translate }}
+        </button>
+      </div>
+      <button mat-stroked-button type="button" (click)="exportEmployees()">
+        <fa-icon icon="download" class="m-r-8"></fa-icon>
+        {{ 'labels.buttons.Export' | translate }}
+      </button>
+      <div #buttonCreateEmployee>
+        <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_STAFF'">
+          <fa-icon icon="plus" class="m-r-8"></fa-icon>
+          {{ 'labels.buttons.Create Employee' | translate }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status filter -->
+  <mat-chip-listbox
+    class="employees-statuses"
+    [formControl]="statusControl"
+    [attr.aria-label]="'labels.inputs.Status' | translate"
+    hideSingleSelectionIndicator
+    required
+  >
+    @for (status of statusOptions; track status) {
+      <mat-chip-option [value]="status">
+        @if (status !== 'ALL') {
+          <span class="employees-dot" [class.employees-dot-inactive]="status === 'INACTIVE'"></span>
+        }
+        {{ statusLabels[status] | translate }}
+        <span class="employees-chip-count">{{ statusCounts[status] }}</span>
+      </mat-chip-option>
+    }
+  </mat-chip-listbox>
+
+  <div class="employees-body">
+    <div #tableEmployees class="employees-card mat-elevation-z2">
+      <!-- Search, filters and view switch -->
+      <div class="employees-toolbar">
+        <div #filter class="employees-search">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <fa-icon matPrefix icon="search" class="employees-search-icon"></fa-icon>
+            <input
+              matInput
+              type="search"
+              [formControl]="searchControl"
+              [placeholder]="'labels.inputs.Search by name, office or mobile number' | translate"
+              [attr.aria-label]="'labels.inputs.Search by name, office or mobile number' | translate"
+            />
+          </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="employees-filter">
+          <mat-select [formControl]="loanOfficerControl" [aria-label]="'labels.inputs.Loan Officer' | translate">
+            <mat-select-trigger>
+              {{ 'labels.inputs.Loan Officer' | translate }}:
+              {{ loanOfficerLabels[loanOfficerControl.value] | translate }}
+            </mat-select-trigger>
+            @for (option of loanOfficerOptions; track option) {
+              <mat-option [value]="option">{{ loanOfficerLabels[option] | translate }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-button-toggle-group [formControl]="viewGroup" hideSingleSelectionIndicator>
+          <mat-button-toggle value="treeView">
+            <fa-icon icon="sitemap" class="m-r-8"></fa-icon>
+            {{ 'labels.inputs.Tree' | translate }}
+          </mat-button-toggle>
+          <mat-button-toggle value="listView">
+            <fa-icon icon="list" class="m-r-8"></fa-icon>
+            {{ 'labels.inputs.List' | translate }}
+          </mat-button-toggle>
+        </mat-button-toggle-group>
+
+        @if (viewGroup.value === 'treeView') {
+          <div class="employees-expand-actions">
+            <button mat-button color="primary" type="button" (click)="expandAll()">
+              {{ 'labels.buttons.Expand All' | translate }}
+            </button>
+            <button mat-button color="primary" type="button" (click)="collapseAll()">
+              {{ 'labels.buttons.Collapse All' | translate }}
+            </button>
+          </div>
+        }
+      </div>
+
+      <!-- Tree View: employees grouped by office -->
+      <div class="employees-table-wrapper" [hidden]="viewGroup.value !== 'treeView'">
+        <table mat-table [dataSource]="treeRows" [trackBy]="trackRow" class="employees-table">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Name' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="employees-name-cell">
+              @for (guide of row.guides; track guide) {
+                <span class="employees-guide" [style.inset-inline-start.px]="32 + guide * 32"></span>
+              }
+              <div class="employees-name" [style.padding-inline-start.px]="row.level * 32">
+                @if (row.office; as office) {
+                  <button
+                    mat-icon-button
+                    type="button"
+                    class="employees-toggle"
+                    [attr.aria-expanded]="row.expanded"
+                    [attr.aria-label]="
+                      ((row.expanded ? 'labels.buttons.Collapse' : 'labels.buttons.Expand') | translate) +
+                      ' ' +
+                      office.name
+                    "
+                    (click)="toggleRow(row, $event)"
+                  >
+                    <fa-icon
+                      class="mat-icon-rtl-mirror"
+                      [icon]="row.expanded ? 'chevron-down' : 'chevron-right'"
+                      size="xs"
+                    ></fa-icon>
+                  </button>
+                  <fa-icon icon="building" class="employees-office-icon"></fa-icon>
+                  <span class="employees-office-name">{{ office.name }}</span>
+                  <span class="employees-count">{{ row.count }}</span>
+                } @else if (row.employee; as employee) {
+                  <span class="employees-toggle-spacer"></span>
+                  <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: employee }"></ng-container>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="mobileNo">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Mobile Number' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="employees-code">{{ row.employee?.mobileNo }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="joiningDate">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Joining Date' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="employees-date">
+              @if (row.employee) {
+                {{ row.employee.joiningDate | dateFormat }}
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="isLoanOfficer">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Loan Officer' | translate }}</th>
+            <td mat-cell *matCellDef="let row">
+              @if (row.employee) {
+                <ng-container *ngTemplateOutlet="loanOfficerCell; context: { $implicit: row.employee }"></ng-container>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="isActive">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Status' | translate }}</th>
+            <td mat-cell *matCellDef="let row">
+              @if (row.employee) {
+                <ng-container *ngTemplateOutlet="statusCell; context: { $implicit: row.employee }"></ng-container>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let row" class="employees-actions-cell">
+              @if (row.employee) {
+                <ng-container *ngTemplateOutlet="actionsCell; context: { $implicit: row.employee }"></ng-container>
+              } @else {
+                <button
+                  mat-icon-button
+                  type="button"
+                  [matMenuTriggerFor]="officeMenu"
+                  [matMenuTriggerData]="{ office: row.office }"
+                  [attr.aria-label]="('labels.buttons.Actions' | translate) + ' ' + row.office.name"
+                  (click)="$event.stopPropagation()"
+                >
+                  <fa-icon icon="ellipsis-h"></fa-icon>
+                </button>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="treeColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: treeColumns"
+            class="employees-row"
+            tabindex="0"
+            [class.employees-row-office]="row.office"
+            [class.employees-row-inactive]="row.employee && !row.employee.isActive"
+            [class.employees-row-selected]="row.employee && employee === row.employee"
+            [attr.aria-expanded]="row.office ? row.expanded : null"
+            (click)="openRow(row)"
+            (keydown.enter)="isRowTarget($event) && openRow(row)"
+          ></tr>
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell employees-empty" [attr.colspan]="treeColumns.length">
+              {{ 'labels.text.No employees match the search' | translate }}
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <!-- List View -->
+      <div class="employees-table-wrapper" [hidden]="viewGroup.value !== 'listView'">
+        <table mat-table [dataSource]="dataSource" matSort class="employees-table">
+          <ng-container matColumnDef="displayName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Name' | translate }}</th>
+            <td mat-cell *matCellDef="let employee">
+              <div class="employees-name">
+                <ng-container *ngTemplateOutlet="nameCell; context: { $implicit: employee }"></ng-container>
+              </div>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="officeName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Office' | translate }}</th>
+            <td mat-cell *matCellDef="let employee">{{ employee.officeName }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="mobileNo">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Mobile Number' | translate }}</th>
+            <td mat-cell *matCellDef="let employee" class="employees-code">{{ employee.mobileNo }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="joiningDate">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Joining Date' | translate }}</th>
+            <td mat-cell *matCellDef="let employee" class="employees-date">{{ employee.joiningDate | dateFormat }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="isLoanOfficer">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Loan Officer' | translate }}</th>
+            <td mat-cell *matCellDef="let employee">
+              <ng-container *ngTemplateOutlet="loanOfficerCell; context: { $implicit: employee }"></ng-container>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="isActive">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Status' | translate }}</th>
+            <td mat-cell *matCellDef="let employee">
+              <ng-container *ngTemplateOutlet="statusCell; context: { $implicit: employee }"></ng-container>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let employee" class="employees-actions-cell">
+              <ng-container *ngTemplateOutlet="actionsCell; context: { $implicit: employee }"></ng-container>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns"
+            class="employees-row"
+            tabindex="0"
+            [class.employees-row-inactive]="!row.isActive"
+            [class.employees-row-selected]="employee === row"
+            (click)="viewEmployee(row)"
+            (keydown.enter)="isRowTarget($event) && viewEmployee(row)"
+          ></tr>
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell employees-empty" [attr.colspan]="displayedColumns.length">
+              {{ 'labels.text.No employees match the search' | translate }}
+            </td>
+          </tr>
+        </table>
+
+        <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+      </div>
+
+      <div class="employees-footer">
+        {{
+          'labels.text.Showing employees of total'
+            | translate: { shown: dataSource.data.length, total: employees.length }
+        }}
+      </div>
+    </div>
+
+    <!-- Details of the selected employee -->
+    @if (employee) {
+      <mat-card class="employees-details">
+        <mat-card-content>
+          <div class="employees-details-top">
+            <span class="employees-details-kind">
+              <fa-icon [icon]="employee.isLoanOfficer ? 'user-tie' : 'user'"></fa-icon>
+              {{ (employee.isLoanOfficer ? 'labels.inputs.Loan Officer' : 'labels.inputs.Employee') | translate }}
+            </span>
+            <button
+              mat-icon-button
+              type="button"
+              [attr.aria-label]="'labels.buttons.Close' | translate"
+              (click)="closeEmployee()"
+            >
+              <fa-icon icon="times"></fa-icon>
+            </button>
+          </div>
+
+          <div class="employees-details-heading">
+            <span class="employees-avatar employees-avatar-large" aria-hidden="true">{{ getInitials(employee) }}</span>
+            <div>
+              <h3 class="employees-details-title">{{ employee.displayName }}</h3>
+              <ng-container *ngTemplateOutlet="statusCell; context: { $implicit: employee }"></ng-container>
+            </div>
+          </div>
+
+          @if (employeePath.length) {
+            <div class="employees-path">
+              <fa-icon icon="building"></fa-icon>
+              @for (office of employeePath; track office; let last = $last) {
+                @if (last) {
+                  <strong>{{ office.name }}</strong>
+                } @else {
+                  <span>{{ office.name }}</span>
+                  <fa-icon icon="chevron-right" size="xs" class="mat-icon-rtl-mirror"></fa-icon>
+                }
+              }
+            </div>
+          }
+
+          <dl class="employees-attributes">
+            <div>
+              <dt>{{ 'labels.inputs.First Name' | translate }}</dt>
+              <dd>{{ employee.firstname }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'labels.inputs.Last Name' | translate }}</dt>
+              <dd>{{ employee.lastname }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'labels.inputs.Mobile Number' | translate }}</dt>
+              <dd>{{ employee.mobileNo || '—' }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'labels.inputs.Joining Date' | translate }}</dt>
+              <dd>{{ (employee.joiningDate | dateFormat) || '—' }}</dd>
+            </div>
+            <div class="employees-attribute-wide">
+              <dt>{{ 'labels.inputs.External ID' | translate }}</dt>
+              <dd>
+                @if (employee.externalId) {
+                  <mifosx-external-identifier externalId="{{ employee.externalId }}"></mifosx-external-identifier>
+                } @else {
+                  —
+                }
+              </dd>
+            </div>
+          </dl>
+
+          <div class="employees-details-actions">
+            <button mat-raised-button type="button" color="primary" [routerLink]="[employee.id]">
+              {{ 'labels.buttons.View' | translate }}
+            </button>
+            <button
+              mat-stroked-button
+              type="button"
+              [routerLink]="[employee.id, 'edit']"
+              *mifosxHasPermission="'UPDATE_STAFF'"
+            >
+              {{ 'labels.buttons.Edit' | translate }}
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+</div>
+
+<!-- Cells shared by the tree and the list -->
+<ng-template #nameCell let-employee>
+  <span class="employees-avatar" aria-hidden="true">{{ getInitials(employee) }}</span>
+  <span>{{ employee.displayName }}</span>
+</ng-template>
+
+<ng-template #loanOfficerCell let-employee>
+  @if (employee.isLoanOfficer) {
+    <span class="employees-chip employees-chip-loan-officer">{{ 'labels.inputs.Loan Officer' | translate }}</span>
+  } @else {
+    <span class="employees-muted" aria-hidden="true">—</span>
+  }
+</ng-template>
+
+<ng-template #statusCell let-employee>
+  <span class="employees-chip" [class.employees-chip-active]="employee.isActive">
+    <span class="employees-chip-dot"></span>
+    {{ (employee.isActive ? 'labels.inputs.Active' : 'labels.inputs.Inactive') | translate }}
+  </span>
+</ng-template>
+
+<ng-template #actionsCell let-employee>
+  <button
+    mat-icon-button
+    type="button"
+    [matMenuTriggerFor]="employeeMenu"
+    [matMenuTriggerData]="{ employee: employee }"
+    [attr.aria-label]="('labels.buttons.Actions' | translate) + ' ' + employee.displayName"
+    (click)="$event.stopPropagation()"
+  >
+    <fa-icon icon="ellipsis-h"></fa-icon>
+  </button>
+</ng-template>
+
+<mat-menu #employeeMenu="matMenu">
+  <ng-template matMenuContent let-employee="employee">
+    <button mat-menu-item type="button" [routerLink]="[employee.id]">
+      {{ 'labels.buttons.View' | translate }}
+    </button>
+    <button mat-menu-item type="button" [routerLink]="[employee.id, 'edit']" *mifosxHasPermission="'UPDATE_STAFF'">
+      {{ 'labels.buttons.Edit' | translate }}
+    </button>
+  </ng-template>
+</mat-menu>
+
+<mat-menu #officeMenu="matMenu">
+  <ng-template matMenuContent let-office="office">
     <button
-      mat-raised-button
-      color="primary"
+      mat-menu-item
+      type="button"
+      [routerLink]="['create']"
+      [queryParams]="{ officeId: office.id }"
       *mifosxHasPermission="'CREATE_STAFF'"
-      [routerLink]="['/', 'organization', 'bulk-import', 'Employees']"
     >
-      <fa-icon icon="upload" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Import Employees' | translate }}
+      {{ 'labels.buttons.Add employee' | translate }}
     </button>
-  </div>
-  <div #buttonCreateEmployee>
-    <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_STAFF'">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Create Employee' | translate }}
+    <button mat-menu-item type="button" [routerLink]="['/organization/offices', office.id, 'general']">
+      {{ 'labels.text.View Office' | translate }}
     </button>
-  </div>
-</div>
-
-<div class="container">
-  <div #filter class="layout-row gap-20px">
-    <mat-form-field class="flex-fill">
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)" />
-    </mat-form-field>
-  </div>
-
-  <div #tableEmployees class="mat-elevation-z8">
-    <table mat-table [dataSource]="dataSource" matSort>
-      <ng-container matColumnDef="firstname">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.First Name' | translate }}</th>
-        <td mat-cell *matCellDef="let employee">{{ employee.firstname }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="lastname">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Last Name' | translate }}</th>
-        <td mat-cell *matCellDef="let employee">{{ employee.lastname }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="isLoanOfficer">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Loan Officer' | translate }}</th>
-        <td mat-cell *matCellDef="let employee">
-          <div [className]="employee.isLoanOfficer === true ? 'true' : 'false'">
-            @if (employee.isLoanOfficer) {
-              <fa-icon
-                icon="check-circle"
-                size="lg"
-                matTooltip="{{ 'tooltips.Yes' | translate }}"
-                matTooltipPosition="right"
-              ></fa-icon>
-            }
-            @if (!employee.isLoanOfficer) {
-              <fa-icon
-                icon="times-circle"
-                size="lg"
-                matTooltip="{{ 'tooltips.No' | translate }}"
-                matTooltipPosition="right"
-              ></fa-icon>
-            }
-          </div>
-        </td>
-      </ng-container>
-
-      <ng-container matColumnDef="officeName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Office' | translate }}</th>
-        <td mat-cell *matCellDef="let employees">{{ employees.officeName }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="isActive">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Status' | translate }}</th>
-        <td mat-cell *matCellDef="let employee">
-          <div [className]="employee.isActive === true ? 'true' : 'false'">
-            <fa-icon
-              matTooltip="{{ employee.isActive === true ? 'Active' : 'Inactive' }}"
-              matTooltipPosition="right"
-              icon="circle"
-              size="lg"
-            ></fa-icon>
-          </div>
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns" [routerLink]="[row.id]" class="select-row"></tr>
-    </table>
-
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
-  </div>
-</div>
+  </ng-template>
+</mat-menu>
 
 <ng-template #templateButtonImportEmployees let-data let-popover="popover">
   <h2>{{ 'labels.heading.Import Employees' | translate }}</h2>

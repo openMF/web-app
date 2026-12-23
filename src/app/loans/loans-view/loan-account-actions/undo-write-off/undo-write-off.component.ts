@@ -85,7 +85,7 @@ export class UndoWriteOffComponent extends LoanAccountActionsBaseComponent imple
 
     this.loanService.submitLoanActionButton(this.loanId, data, 'undowriteoff').subscribe({
       next: (response: any) => {
-        this.gotoLoanDefaultView();
+        this.gotoLoanDefaultView(response);
       },
       error: (error) => {
         console.error('Undo write-off failed:', error);

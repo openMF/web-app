@@ -99,7 +99,7 @@ export class WithdrawClientComponent implements OnInit {
       locale
     };
     this.clientsService.executeClientCommand(this.clientId, 'withdraw', data).subscribe({
-      next: () => this.notifier.notifyAndNavigate('clients.actions.withdraw.success', this.route),
+      next: (response) => this.notifier.notifyAndNavigate('clients.actions.withdraw.success', this.route, response),
       error: () => this.notifier.notify('clients.actions.withdraw.failure')
     });
   }

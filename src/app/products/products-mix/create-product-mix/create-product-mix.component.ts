@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -32,6 +32,7 @@ export class CreateProductMixComponent implements OnInit {
   private productsService = inject(ProductsService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Product mix form. */
   productMixForm: UntypedFormGroup;
@@ -96,6 +97,8 @@ export class CreateProductMixComponent implements OnInit {
         this.productMixForm
           .get('restrictedProducts')
           .setValue([...restrictedProductsData.map((restrictedProduct: any) => restrictedProduct.id)]);
+        // The list of restricted products is drawn from this answer.
+        this.changeDetectorRef.markForCheck();
       });
     });
   }

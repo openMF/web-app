@@ -18,6 +18,10 @@ let requestKeys: string[];
 let failCreate: boolean;
 let businessDate: string;
 let createErrorCode: string;
+let createSucceeds: boolean;
+let previewRejection: object | undefined;
+let vaultBalance: string;
+let requested: string[];
 
 test.beforeEach(async ({ page }) => {
   catalog = [];
@@ -27,6 +31,10 @@ test.beforeEach(async ({ page }) => {
   failCreate = false;
   businessDate = '2026-11-20';
   createErrorCode = 'drawer.already.opened';
+  createSucceeds = false;
+  previewRejection = undefined;
+  vaultBalance = '0.00';
+  requested = [];
   await page.addInitScript(() => {
     sessionStorage.setItem(
       'mifosXCredentials',
@@ -48,6 +56,7 @@ test.beforeEach(async ({ page }) => {
   await page.route('**/fineract-provider/**', async (route) => {
     const request = route.request();
     const url = new URL(request.url());
+    requested.push(url.pathname + url.search);
     if (url.pathname.endsWith('/cash-allocations/context')) {
       contextCalls++;
       // The initial list has no catalog; only the selected response supplies authoritative rows.
@@ -58,7 +67,7 @@ test.beforeEach(async ({ page }) => {
           officeId: 1,
           officeName: 'Synthetic office',
           currencyCode: url.searchParams.get('currencyCode'),
-          vaultBalance: '0.00',
+          vaultBalance,
           currencies,
           cashiers: []
         }
@@ -68,7 +77,9 @@ test.beforeEach(async ({ page }) => {
     if (request.method() === 'POST' && url.pathname.includes('/cash-allocations')) {
       posts.push(url.pathname);
       const body = request.postDataJSON();
-      if (url.pathname.endsWith('/preview')) {
+      if (url.pathname.endsWith('/preview') && previewRejection) {
+        await route.fulfill({ status: 404, json: previewRejection });
+      } else if (url.pathname.endsWith('/preview')) {
         await route.fulfill({
           json: {
             ...body,
@@ -85,7 +96,10 @@ test.beforeEach(async ({ page }) => {
         });
       } else {
         requestKeys.push(body.idempotencyKey);
-        if (failCreate) await route.abort('failed');
+        if (createSucceeds) {
+          vaultBalance = body.amount;
+          await route.fulfill({ json: { id: 41 } });
+        } else if (failCreate) await route.abort('failed');
         else
           await route.fulfill({
             status: 403,
@@ -100,6 +114,32 @@ test.beforeEach(async ({ page }) => {
             }
           });
       }
+      return;
+    }
+    if (request.method() === 'GET' && url.pathname.endsWith('/cash-allocations/41')) {
+      await route.fulfill({
+        json: {
+          id: 41,
+          reference: 'CA-SYNTHETIC-41',
+          operationType: 'SAFE_VAULT_OPENING',
+          status: 'COMPLETED',
+          businessDate,
+          officeId: 1,
+          officeName: 'Synthetic office',
+          initiatedBy: 1453,
+          initiatedByUsername: 'Synthetic tester',
+          source: 'Opening contra',
+          destination: 'Synthetic vault',
+          currencyCode: 'MXN',
+          totalAmount: vaultBalance,
+          destinationBalanceBefore: '0.00',
+          destinationBalanceAfter: vaultBalance,
+          accountingTransactionId: 'S41',
+          createdOn: `${businessDate}T10:00:00Z`,
+          completedOn: `${businessDate}T10:00:01Z`,
+          denominations: [{ ...unit, quantity: Number(vaultBalance), subtotal: vaultBalance }]
+        }
+      });
       return;
     }
     if (url.pathname.includes('/configurations')) await route.fulfill({ json: { value: 0, enabled: false } });
@@ -338,4 +378,102 @@ test('can explicitly discard a restored previous-day request after a rejected re
   expect(await page.evaluate(() => Object.keys(sessionStorage).some((key) => key.startsWith('cash-allocation:')))).toBe(
     false
   );
+});
+
+test.describe('WEB-1586 vault opening', () => {
+  /** The reporter's catalog and breakdown: MXN 31,394.00 in 1,006 pieces over 11 denominations. */
+  const reported = [
+    { value: '1000', type: 'BANKNOTE', quantity: 10 },
+    { value: '500', type: 'BANKNOTE', quantity: 20 },
+    { value: '200', type: 'BANKNOTE', quantity: 30 },
+    { value: '100', type: 'BANKNOTE', quantity: 4 },
+    { value: '50', type: 'BANKNOTE', quantity: 23 },
+    { value: '20', type: 'BANKNOTE', quantity: 34 },
+    { value: '10', type: 'COIN', quantity: 76 },
+    { value: '5', type: 'BANKNOTE', quantity: 400 },
+    { value: '2', type: 'BANKNOTE', quantity: 20 },
+    { value: '1', type: 'BANKNOTE', quantity: 339 },
+    { value: '0.50', type: 'BANKNOTE', quantity: 50 }
+  ];
+
+  test('shows a missing opening contra mapping beside Preview and posts nothing', async ({ page }, testInfo) => {
+    catalog = reported.map(({ value, type }) => ({
+      identifier: `synthetic-mxn-${value}`,
+      type,
+      value,
+      quantity: 0,
+      subtotal: '0'
+    }));
+    // The rejection captured in the WEB-1586 recording.
+    previewRejection = {
+      developerMessage: 'The requested resource is not available.',
+      httpStatusCode: '404',
+      defaultUserMessage: 'The requested resource is not available.',
+      userMessageGlobalisationCode: 'error.msg.resource.not.found',
+      errors: [
+        {
+          developerMessage: 'Financial Activity account with for the financial Activity with Id 300 does not exist',
+          defaultUserMessage: 'Financial Activity account with for the financial Activity with Id 300 does not exist',
+          userMessageGlobalisationCode: 'error.msg.financialActivityAccount.not.found',
+          parameterName: 'id',
+          args: [{ value: 300 }]
+        }
+      ]
+    };
+    await page.goto('/#/organization/base-teller/cash-allocations');
+    const quantities = page.locator('input[formcontrolname="quantity"]');
+    await expect(quantities).toHaveCount(reported.length);
+    for (const [
+      index,
+      line
+    ] of reported.entries()) await quantities.nth(index).fill(String(line.quantity));
+    const preview = page.getByRole('button', { name: 'Preview Transaction' });
+    await preview.click();
+
+    const alert = page.getByTestId('cash-allocation-action-error').getByRole('alert');
+    await expect(alert).toHaveText(
+      'No GL account is mapped to the Opening Balances Transfer Contra financial activity, so this transaction ' +
+        'cannot be posted. Nothing was posted.'
+    );
+    await expect(alert).toBeInViewport();
+    await expect(preview).toBeInViewport();
+    await expect(page.getByRole('link', { name: 'Financial Activity Mappings' })).toHaveAttribute(
+      'href',
+      /accounting\/financial-activity-mappings$/
+    );
+    await expect(page.locator('mifosx-cash-allocation [role="alert"]')).toHaveCount(1);
+    await expect(page.getByText('Financial Activity account with', { exact: false })).toHaveCount(0);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect(posts).toEqual([expect.stringMatching(/\/cash-allocations\/preview$/)]);
+    const sent = requested.filter((path) => path.endsWith('/preview'));
+    expect(sent).toHaveLength(1);
+    await expect(quantities.nth(7)).toHaveValue('400');
+    await page.screenshot({ path: testInfo.outputPath('missing-accounting-mapping.png') });
+  });
+
+  test('refreshes only the selected currency after posting, without a page reload or customer data', async ({
+    page
+  }) => {
+    catalog = [unit];
+    createSucceeds = true;
+    await page.goto('/#/organization/base-teller/cash-allocations');
+    await page.locator('input[formcontrolname="quantity"]').fill('5');
+    await page.getByRole('button', { name: 'Preview Transaction' }).click();
+    await page.getByRole('button', { name: 'Confirm and Post', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Cash Allocation Receipt' })).toBeVisible();
+    await page.evaluate(() => ((window as unknown as { web1586: boolean }).web1586 = true));
+    const contextBefore = requested.filter((path) => path.includes('/cash-allocations/context'));
+
+    await page.getByRole('button', { name: 'New Operation' }).click();
+
+    await expect(page.locator('input[formcontrolname="quantity"]')).toHaveValue('0');
+    await expect(page.locator('.context-summary')).toContainText('5.00 MXN');
+    const contextAfter = requested.filter((path) => path.includes('/cash-allocations/context'));
+    expect(contextAfter.slice(contextBefore.length)).toEqual([
+      expect.stringMatching(/\/cash-allocations\/context\?officeId=1&currencyCode=MXN$/)
+    ]);
+    expect(await page.evaluate(() => (window as unknown as { web1586?: boolean }).web1586)).toBe(true);
+    expect(requested.filter((path) => /\/(clients|loans)(\/|\?|$)/.test(path))).toEqual([]);
+    expect(requestKeys).toHaveLength(1);
+  });
 });

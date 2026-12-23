@@ -10,8 +10,12 @@
 
 <mat-dialog-content>
   <h3 class="mw600">
-    {{ 'labels.heading.You have created' | translate }} {{ stepName }}
-    {{ 'labels.heading.successfully select option' | translate }}
+    @if (pendingApproval) {
+      {{ 'labels.heading.Sent for approval select option' | translate: { stepName: stepName } }}
+    } @else {
+      {{ 'labels.heading.You have created' | translate }} {{ stepName }}
+      {{ 'labels.heading.successfully select option' | translate }}
+    }
   </h3>
 </mat-dialog-content>
 

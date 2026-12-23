@@ -15,8 +15,10 @@ import {
   ElementRef,
   ViewChild,
   AfterViewInit,
+  DestroyRef,
   inject
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import {
@@ -44,6 +46,7 @@ import { ConfigurationWizardService } from '../../configuration-wizard/configura
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatAutocompleteTrigger, MatAutocomplete, MatOption } from '@angular/material/autocomplete';
 import { AsyncPipe } from '@angular/common';
+import { DateFormatPipe } from '../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
@@ -71,13 +74,16 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatRowDef,
     MatRow,
     MatPaginator,
-    AsyncPipe
+    AsyncPipe,
+    DateFormatPipe
   ],
+  providers: [DateFormatPipe],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ClosingEntriesComponent implements OnInit, AfterViewInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private destroyRef = inject(DestroyRef);
   private configurationWizardService = inject(ConfigurationWizardService);
   private popoverService = inject(PopoverService);
 
@@ -121,27 +127,29 @@ export class ClosingEntriesComponent implements OnInit, AfterViewInit {
    * @param {PopoverService} popoverService PopoverService.
    */
   constructor() {
-    this.route.data.subscribe((data: { offices: any; glAccountClosures: any }) => {
-      this.officeData = data.offices;
-      this.glAccountClosureData = data.glAccountClosures;
-    });
+    this.route.data
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((data: { offices: any; glAccountClosures: any }) => {
+        this.officeData = data.offices;
+        this.glAccountClosureData = data.glAccountClosures;
+      });
   }
 
   /**
    * Sets the filter and closing entries table.
    */
   ngOnInit() {
+    this.setAccountingClosures();
     this.applyFilter();
     this.setFilteredOffices();
-    this.setAccountingClosures();
   }
 
   /**
    * Filters data in closing entries table based on office name.
    */
   applyFilter() {
-    this.officeName.valueChanges.subscribe((filterValue: string) => {
-      this.dataSource.filter = filterValue.trim().toLowerCase();
+    this.officeName.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((filterValue: string | null) => {
+      this.dataSource.filter = (filterValue ?? '').trim().toLowerCase();
     });
   }
 
@@ -149,9 +157,46 @@ export class ClosingEntriesComponent implements OnInit, AfterViewInit {
    * Initializes the data source, paginator and sorter for closing entries table.
    */
   setAccountingClosures() {
-    this.dataSource = new MatTableDataSource(this.glAccountClosureData);
+    this.dataSource = new MatTableDataSource(this.glAccountClosureData ?? []);
+    this.dataSource.sortingDataAccessor = (closure: any, property: string) => {
+      switch (property) {
+        case 'officeName':
+          return (closure.officeName ?? '').toLowerCase();
+        case 'closingDate':
+          return this.getDateTimestamp(closure.closingDate);
+        case 'comments':
+          return (closure.comments ?? '').toLowerCase();
+        case 'createdByUsername':
+          return (closure.createdByUsername ?? '').toLowerCase();
+        default:
+          return closure[property];
+      }
+    };
+    this.dataSource.filterPredicate = (closure: any, filter: string) => {
+      const normalized = filter.trim().toLowerCase();
+      if (!normalized) {
+        return true;
+      }
+      return (closure.officeName ?? '').toLowerCase().includes(normalized);
+    };
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
+  }
+
+  private getDateTimestamp(dateValue: any): number {
+    if (!dateValue) {
+      return 0;
+    }
+    if (Array.isArray(dateValue)) {
+      const [
+        year,
+        month,
+        day
+      ] = dateValue;
+      return new Date(year, (month ?? 1) - 1, day ?? 1).getTime();
+    }
+    const timestamp = new Date(dateValue).getTime();
+    return Number.isNaN(timestamp) ? 0 : timestamp;
   }
 
   /**
@@ -160,7 +205,7 @@ export class ClosingEntriesComponent implements OnInit, AfterViewInit {
   setFilteredOffices() {
     this.filteredOfficeData = this.officeName.valueChanges.pipe(
       startWith(''),
-      map((office: any) => (typeof office === 'string' ? office : office.name)),
+      map((office: any) => (typeof office === 'string' ? office : (office?.name ?? ''))),
       map((officeName: string) => (officeName ? this.filterOfficeAutocompleteData(officeName) : this.officeData))
     );
   }

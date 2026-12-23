@@ -14,6 +14,7 @@ import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 /** Custom Services */
 import { SystemService } from '../../system.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Create Account Number Preference Component.
@@ -28,6 +29,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreateAccountNumberPreferenceComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(UntypedFormBuilder);
   private systemService = inject(SystemService);
   private route = inject(ActivatedRoute);
@@ -67,11 +69,25 @@ export class CreateAccountNumberPreferenceComponent implements OnInit {
    */
   getPrefixTypeValue() {
     this.accountNumberPreferenceForm.get('accountType').valueChanges.subscribe((accountId) => {
+      // The prefix options are keyed by the account type's code, such as `accountType.workingCapitalLoan`.
       this.prefixTypeData =
         this.accountNumberPreferencesTemplateData.prefixTypeOptions[
-          `accountType.${this.accountNumberPreferencesTemplateData.accountTypeOptions.find((accountType: any) => accountType.id === accountId).value.toLowerCase()}`
+          this.accountNumberPreferencesTemplateData.accountTypeOptions.find(
+            (accountType: any) => accountType.id === accountId
+          ).code
         ];
+      this.clearUnavailablePrefix();
     });
+  }
+
+  /**
+   * Clears the chosen prefix when the new account type doesn't offer it.
+   */
+  private clearUnavailablePrefix() {
+    const prefixType = this.accountNumberPreferenceForm.get('prefixType');
+    if (prefixType.value && !(this.prefixTypeData ?? []).some((prefix: any) => prefix.id === prefixType.value)) {
+      prefixType.setValue('');
+    }
   }
 
   /**
@@ -97,6 +113,9 @@ export class CreateAccountNumberPreferenceComponent implements OnInit {
       accountNumberPreference.prefixType = undefined;
     }
     this.systemService.createAccountNumberPreference(accountNumberPreference).subscribe((response: any) => {
+      if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+        return;
+      }
       this.router.navigate(
         [
           '../',

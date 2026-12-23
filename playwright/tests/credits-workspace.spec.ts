@@ -20,6 +20,10 @@ let writes: { path: string; command: string; payload: any }[];
 let failRejection: boolean;
 let makerChecker: boolean;
 let summaryFailure: boolean;
+let httpCacheEnabled: boolean;
+let pageFailures: number;
+let pageDelay: Promise<void> | undefined;
+let stateDelay: Promise<void> | undefined;
 let currencyDelay: Promise<void> | undefined;
 let currencyFailures: number;
 let commandDelay: Promise<void> | undefined;
@@ -35,6 +39,10 @@ test.beforeEach(async ({ page, creditsPermissions }) => {
   failRejection = false;
   makerChecker = false;
   summaryFailure = false;
+  httpCacheEnabled = false;
+  pageFailures = 0;
+  pageDelay = undefined;
+  stateDelay = undefined;
   currencyDelay = undefined;
   currencyFailures = 0;
   commandDelay = undefined;
@@ -75,7 +83,10 @@ test.beforeEach(async ({ page, creditsPermissions }) => {
     localStorage.setItem('mifosXServerDate', '2026-11-22');
   }, creditsPermissions);
   await page.route('**/assets/env.js', (route) =>
-    route.fulfill({ contentType: 'application/javascript', body: 'window.env = { productionModeEnableRBAC: true };' })
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: `window.env = { productionModeEnableRBAC: true, httpCacheEnabled: ${httpCacheEnabled} };`
+    })
   );
   await page.route('**/fineract-provider/**', async (route) => {
     const request = route.request();
@@ -87,6 +98,14 @@ test.beforeEach(async ({ page, creditsPermissions }) => {
         await route.fulfill({ status: 503, json: { errors: [] } });
         return;
       }
+      if (url.searchParams.get('limit') !== '1') {
+        if (pageDelay) await pageDelay;
+        if (pageFailures > 0) {
+          pageFailures--;
+          await route.fulfill({ status: 503, json: { errors: [] } });
+          return;
+        }
+      }
       let filtered = rows.filter(
         (row) => !url.searchParams.get('status') || String(row.status.id) === url.searchParams.get('status')
       );
@@ -96,7 +115,15 @@ test.beforeEach(async ({ page, creditsPermissions }) => {
         filtered = filtered.filter((row) => row.submittedOnDate <= url.searchParams.get('submittedTo')!);
       if (url.searchParams.has('clientTypeId'))
         filtered = filtered.filter((row) => String(row.clientTypeId) === url.searchParams.get('clientTypeId'));
-      if (url.searchParams.get('productId') === '20') filtered = [];
+      for (const field of [
+        'productId',
+        'currencyCode',
+        'stateProvinceId',
+        'municipality'
+      ]) {
+        if (url.searchParams.has(field))
+          filtered = filtered.filter((row) => String(row[field]) === url.searchParams.get(field));
+      }
       if (url.searchParams.has('clientId'))
         filtered = filtered.filter((row) => String(row.clientId) === url.searchParams.get('clientId'));
       const offset = Number(url.searchParams.get('offset') || 0);
@@ -119,6 +146,9 @@ test.beforeEach(async ({ page, creditsPermissions }) => {
           : {
               id: row.loanId,
               accountNo: row.accountNo,
+              clientName: row.clientName,
+              loanProductName: row.productName,
+              transactions: [],
               principal: row.amount,
               loanProductId: row.productId,
               clientId: row.clientId,
@@ -165,12 +195,20 @@ test.beforeEach(async ({ page, creditsPermissions }) => {
       return;
     }
     if (path.endsWith('/clients/template')) data = { clientTypeOptions: [{ id: 3, name: 'Business' }] };
-    else if (path.endsWith('/client/addresses/template'))
+    else if (path.endsWith('/client/addresses/template')) {
+      if (stateDelay) await stateDelay;
       data = { stateProvinceIdOptions: [{ id: 7, name: 'Synthetic state' }] };
+    } else if (path.endsWith('/loanproducts'))
+      data = [
+        { id: 10, name: 'Standard Loan' },
+        { id: 20, name: 'Other Loan' },
+        { id: 30, name: 'Closed Standard Loan' }
+      ];
     else if (path.endsWith('/loanproducts/basic-details'))
       data = [
         { id: 10, name: 'Standard Loan', productType: 'loan' },
-        { id: 20, name: 'Other Loan', productType: 'loan' }
+        { id: 20, name: 'Other Loan', productType: 'loan' },
+        { id: 30, name: 'Unrelated Working Capital Loan', productType: 'working-capital' }
       ];
     else if (path.endsWith('/currencies')) {
       if (currencyDelay) await currencyDelay;
@@ -226,7 +264,7 @@ for (const width of [
     await expect(page.locator('.visible-range')).toContainText('1–25 of 52');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     if (width <= 960) await page.locator('.queue-toggle').click();
-    await expect(page.locator('nav a[aria-current="page"]')).toContainText('Credit');
+    await expect(page.locator('nav a[aria-current="page"]')).toContainText('Requests');
     await page.screenshot({ path: info.outputPath(`after-${width}.png`), fullPage: true });
     if (width <= 960) await page.locator('.queue-toggle').click();
     await selectFirst(page);
@@ -245,9 +283,13 @@ for (const width of [
   });
 }
 
-test('filters by status, product, dates, currency-aware amounts and location using supported parameters', async ({
-  page
-}) => {
+test('combines all six Requests filters using supported parameters', async ({ page }) => {
+  rows[8].stateProvinceId = 8;
+  rows[9].municipality = 'Another town';
+  rows[10].currencyCode = 'JPY';
+  rows[11].submittedOnDate = '2026-11-01';
+  rows[12].submittedOnDate = '2026-11-22';
+  rows[13].submittedOnDate = '2026-10-31';
   await open(page);
   await page.locator('.summary-card').filter({ hasText: 'Active' }).click();
   await expect(page.locator('tbody tr')).toHaveCount(25);
@@ -259,6 +301,8 @@ test('filters by status, product, dates, currency-aware amounts and location usi
         ?.searchParams.get('status')
     )
     .toBe('300');
+  await page.getByRole('combobox', { name: 'Customer Type', exact: true }).click();
+  await page.getByRole('option', { name: 'Business', exact: true }).click();
   await page.locator('form').getByRole('button', { name: 'Submitted Date', exact: true }).click();
   await page.locator('input[formcontrolname="submittedFrom"]').fill('01 November 2026');
   await page.locator('input[formcontrolname="submittedTo"]').fill('22 November 2026');
@@ -274,7 +318,7 @@ test('filters by status, product, dates, currency-aware amounts and location usi
   await page.getByRole('button', { name: 'Location', exact: true }).click();
   await page.getByRole('combobox', { name: 'State', exact: true }).click();
   await page.getByRole('option', { name: 'Synthetic state' }).click();
-  await page.locator('input[formcontrolname="municipality"]').fill('Synthetic town');
+  await page.locator('input[formcontrolname="municipality"]').fill('  Synthetic town  ');
   await page.getByRole('button', { name: 'Apply', exact: true }).click();
   await page.getByRole('combobox', { name: 'Product', exact: true }).click();
   await page.getByRole('option', { name: 'Standard Loan', exact: true }).click();
@@ -287,6 +331,7 @@ test('filters by status, product, dates, currency-aware amounts and location usi
     )
     .toBe('10');
   const params = Object.fromEntries(reads.filter((u) => u.searchParams.get('limit') === '25').at(-1)!.searchParams);
+  expect(params.clientTypeId).toBe('3');
   expect(params).toMatchObject({
     status: '300',
     submittedFrom: '2026-11-01',
@@ -301,6 +346,16 @@ test('filters by status, product, dates, currency-aware amounts and location usi
   });
   expect(params).not.toHaveProperty('query');
   expect(params).not.toHaveProperty('productIds');
+  await expect(page.locator('.visible-range')).toContainText('1–25 of 35');
+  const accounts = page.locator('tbody .account-link');
+  for (const account of [
+    '000000009',
+    '000000010',
+    '000000011',
+    '000000014'
+  ]) await expect(accounts.filter({ hasText: account })).toHaveCount(0);
+  await expect(accounts.filter({ hasText: '000000012' })).toBeVisible();
+  await expect(accounts.filter({ hasText: '000000013' })).toBeVisible();
   await page.getByRole('button', { name: 'Reset', exact: true }).click();
   await expect(page.locator('.visible-range')).toContainText('1–25 of 52');
   await expect
@@ -311,6 +366,114 @@ test('filters by status, product, dates, currency-aware amounts and location usi
         ?.searchParams.has('status')
     )
     .toBe(false);
+  await page.getByRole('combobox', { name: 'Product', exact: true }).click();
+  await page.getByRole('option', { name: 'Other Loan', exact: true }).click();
+  await expect(page.getByText('No credit applications found.', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Next page', exact: true })).toBeDisabled();
+});
+
+test('opens Requests from the mobile task panel, refreshes, and consults the selected loan', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 950 });
+  await page.goto('/#/checker-inbox-and-tasks/checker-inbox');
+  await expect(page.locator('mifosx-checker-inbox')).toBeVisible();
+
+  const toggle = page.locator('.queue-toggle');
+  await toggle.focus();
+  await toggle.press('Enter');
+  const requestsLink = page
+    .getByRole('navigation', { name: 'Pending Tasks' })
+    .getByRole('link', { name: /^Requests\b/ });
+  await requestsLink.focus();
+  await requestsLink.press('Enter');
+  await expect(page).toHaveURL(/\/checker-inbox-and-tasks\/requests$/);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+  await page.reload();
+  await expect(page.locator('tbody tr')).toHaveCount(25);
+  await toggle.click();
+  await expect(requestsLink).toHaveAttribute('aria-current', 'page');
+  await expect(requestsLink.locator('.queue-count')).toHaveText('52');
+  await toggle.click();
+
+  const detailsRead = page.waitForRequest(
+    (request) => request.method() === 'GET' && new URL(request.url()).pathname.endsWith('/v1/loans/1')
+  );
+  await page.getByRole('button', { name: '000000001', exact: true }).press('Enter');
+  expect(new URL((await detailsRead).url()).searchParams.get('associations')).toBe('all');
+  await expect(page).toHaveURL(/\/loans\/1\/general$/);
+  const loan = page.locator('mifosx-loans-view');
+  await expect(loan).toContainText('000000001');
+  await expect(loan).toContainText('Synthetic Pending Client 0');
+  expect(writes).toHaveLength(0);
+});
+
+test('loads a delayed state catalog into the open Location dialog', async ({ page }) => {
+  let releaseStates!: () => void;
+  stateDelay = new Promise<void>((resolve) => (releaseStates = resolve));
+  await open(page);
+  await page.getByRole('button', { name: 'Location', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  const states = dialog.getByRole('combobox', { name: 'State', exact: true });
+  await states.click();
+  await expect(page.getByRole('option', { name: 'All', exact: true })).toBeVisible();
+  releaseStates();
+  await page.getByRole('option', { name: 'Synthetic state', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Apply', exact: true }).click();
+  await expect
+    .poll(() =>
+      reads
+        .filter((url) => url.searchParams.get('limit') === '25')
+        .at(-1)
+        ?.searchParams.get('stateProvinceId')
+    )
+    .toBe('7');
+});
+
+test('keeps the historical standard product when a working-capital product has the same ID', async ({ page }) => {
+  rows[0].productId = 30;
+  rows[0].productName = 'Closed Standard Loan';
+  const catalogRead = page.waitForRequest((request) => new URL(request.url()).pathname.endsWith('/v1/loanproducts'));
+  await open(page);
+  expect(new URL((await catalogRead).url()).searchParams.get('fields')).toBe('id,name');
+  await page.getByRole('combobox', { name: 'Product', exact: true }).click();
+  await expect(page.getByRole('option', { name: 'Unrelated Working Capital Loan' })).toHaveCount(0);
+  await page.getByRole('option', { name: 'Closed Standard Loan', exact: true }).click();
+  await expect(page.locator('.visible-range')).toContainText('1–1 of 1');
+  await expect(page.locator('tbody tr')).toHaveCount(1);
+  await expect(page.locator('tbody tr')).toContainText('Closed Standard Loan');
+  expect(
+    reads
+      .filter((url) => url.searchParams.get('limit') === '25')
+      .at(-1)
+      ?.searchParams.get('productId')
+  ).toBe('30');
+});
+
+test('clears the previous page while filtering and retries a failed request with the same scope', async ({ page }) => {
+  await open(page);
+  let releasePage!: () => void;
+  pageDelay = new Promise<void>((resolve) => (releasePage = resolve));
+  pageFailures = 1;
+  const filteredRead = page.waitForRequest((request) => {
+    const params = new URL(request.url()).searchParams;
+    return params.get('limit') === '25' && params.get('productId') === '20';
+  });
+  await page.getByRole('combobox', { name: 'Product', exact: true }).click();
+  await page.getByRole('option', { name: 'Other Loan', exact: true }).click();
+  await filteredRead;
+  await expect(page.getByText('Loading credit applications', { exact: false })).toBeVisible();
+  await expect(page.locator('tbody tr')).toHaveCount(0);
+  await expect(page.locator('.visible-range')).toBeEmpty();
+  releasePage();
+
+  const error = page.getByRole('alert').filter({ hasText: 'Unable to load credit applications' });
+  await expect(error).toBeVisible();
+  await expect(page.getByText('No credit applications found', { exact: false })).toHaveCount(0);
+  await error.getByRole('button', { name: 'Retry', exact: true }).click();
+  await expect(page.getByText('No credit applications found', { exact: false })).toBeVisible();
+  await expect(error).toHaveCount(0);
+  const tableReads = reads.filter((url) => url.searchParams.get('limit') === '25');
+  expect(tableReads.at(-1)?.search).toBe(tableReads.at(-2)?.search);
 });
 
 test('clears hidden financial selections on paging and preserves the server sort', async ({ page }) => {
@@ -333,8 +496,15 @@ test('clears hidden financial selections on paging and preserves the server sort
   expect(writes).toHaveLength(0);
 });
 
-test('requires confirmation and uses standard approval command with business date', async ({ page }) => {
+test('requires confirmation, approves with the business date, and refreshes with HTTP caching enabled', async ({
+  page
+}) => {
+  httpCacheEnabled = true;
   await open(page);
+  const queueCount = page.locator('nav a[aria-current="page"] .queue-count');
+  await expect(queueCount).toHaveText('52');
+  await page.getByRole('combobox', { name: 'Product', exact: true }).click();
+  await page.getByRole('option', { name: 'Standard Loan', exact: true }).click();
   await selectFirst(page);
   await page.getByRole('button', { name: 'Approve', exact: true }).click();
   await expect(page.getByRole('dialog')).toContainText('000000001');
@@ -352,6 +522,7 @@ test('requires confirmation and uses standard approval command with business dat
   expect(writes[0].payload).not.toHaveProperty('approvedLoanAmount');
   await expect(page.locator('tbody tr').first()).toContainText('Approved');
   await expect(page.locator('.mass-actions')).toHaveCount(0);
+  await expect(queueCount).toHaveText('52');
 });
 
 test('reports partial rejection results from synthetic backend responses', async ({ page }) => {
@@ -467,6 +638,9 @@ for (const role of [
       await expect(page.locator('tbody tr')).toHaveCount(25);
       if (role === 'READ_LOAN') {
         await expect(page.getByRole('checkbox', { name: 'Select application 000000001', exact: true })).toBeDisabled();
+        await page.getByRole('button', { name: 'Application actions', exact: true }).first().click();
+        await expect(page.getByRole('menuitem', { name: 'View', exact: true })).toBeVisible();
+        await expect(page.getByRole('menuitem', { name: 'Client Details' })).toHaveCount(0);
       } else {
         await selectFirst(page);
         if (role === 'APPROVE_LOAN')
@@ -741,6 +915,100 @@ test('legacy Credit links redirect to the canonical workspace while Mass Rejecti
   await expect(page.locator('.rejection-panel')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Advanced Search', exact: true })).toHaveCount(0);
   await expect(page.locator('tbody tr')).toHaveCount(10);
+});
+
+test('opens Requests from Pending Prospects and restores the filters after visiting Client Details', async ({
+  page
+}) => {
+  rows[0].clientTypeId = null;
+  const application = rows[1];
+  await page.route(/\/v2\/prospects\?/, (route) =>
+    route.fulfill({
+      json: {
+        totalFilteredRecords: 1,
+        pageItems: [
+          {
+            prospectId: 1,
+            displayName: application.clientName,
+            registrationStatus: 'IN_PROGRESS',
+            clientId: application.clientId
+          }
+        ]
+      }
+    })
+  );
+  await page.route(/\/v1\/loans\/2\?/, (route) =>
+    route.fulfill({
+      json: {
+        id: application.loanId,
+        accountNo: application.accountNo,
+        clientId: application.clientId,
+        clientName: application.clientName,
+        loanProductName: application.productName,
+        status: { ...pending, pendingApproval: true },
+        currency: { code: 'USD', decimalPlaces: 2 },
+        timeline: { submittedOnDate: [
+            2026,
+            11,
+            18
+          ] },
+        transactions: []
+      }
+    })
+  );
+  await page.route(/\/v1\/clients\/101(?:\?|$)/, (route) =>
+    route.fulfill({
+      json: {
+        id: 101,
+        accountNo: '000101',
+        displayName: application.clientName,
+        officeId: 1,
+        status: { id: 300, value: 'Active' }
+      }
+    })
+  );
+  await page.setViewportSize({ width: 390, height: 950 });
+  await page.goto('/#/checker-inbox-and-tasks/pending-prospects');
+  await expect(page.locator('mifosx-pending-prospects tbody')).toContainText(application.clientName);
+  expect(reads).toHaveLength(0);
+  const toggle = page.getByRole('button', { name: 'Pending Tasks', exact: true });
+  await toggle.press('Enter');
+  const requests = page.getByRole('navigation', { name: 'Pending Tasks' }).getByRole('link', { name: /^Requests\b/ });
+  await requests.press('Enter');
+  await expect(page).toHaveURL(/\/requests$/);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('.visible-range')).toHaveText('1–25 of 52 applications');
+
+  await page.getByRole('combobox', { name: 'Customer Type', exact: true }).click();
+  await page.getByRole('option', { name: 'Business', exact: true }).click();
+  await expect(page.locator('.visible-range')).toHaveText('1–25 of 51 applications');
+  await page.getByRole('button', { name: application.accountNo, exact: true }).press('Enter');
+  await expect(page).toHaveURL(/\/loans\/2\/general$/);
+  await expect(page.locator('mifosx-loans-view')).toContainText(application.accountNo);
+  await page.goBack();
+  await expect(page.locator('.visible-range')).toHaveText('1–25 of 51 applications');
+  const row = page.locator('tbody tr').first();
+  await expect(row).toContainText(application.accountNo);
+  await row.getByRole('button', { name: 'Application actions', exact: true }).click();
+  const clientLink = page.getByRole('menuitem', { name: 'Client Details' });
+  await expect(clientLink).toHaveAttribute('href', '#/clients/101/general');
+  await clientLink.click();
+  await expect(page).toHaveURL(/\/clients\/101\/general$/);
+  await expect(page.getByRole('img', { name: application.clientName, exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/requests$/);
+  await expect(page.locator('.visible-range')).toHaveText('1–25 of 51 applications');
+  await page.reload();
+  await expect(page.locator('.visible-range')).toHaveText('1–25 of 51 applications');
+  await expect(page.getByRole('combobox', { name: 'Customer Type', exact: true })).toContainText('Business');
+  await toggle.click();
+  await expect(requests).toHaveAttribute('aria-current', 'page');
+  await expect(requests.locator('.queue-count')).toHaveText('52');
+  await toggle.click();
+  await page.getByRole('button', { name: 'Reset', exact: true }).click();
+  await page.reload();
+  await expect(page.locator('.visible-range')).toHaveText('1–25 of 52 applications');
+  expect(writes).toHaveLength(0);
 });
 
 for (const operation of [

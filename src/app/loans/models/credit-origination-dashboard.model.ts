@@ -8,12 +8,18 @@
 
 import {
   CREDIT_ORIGINATION_STAGE_CODES,
+  CreditCustomerProfile,
+  CreditOriginationSync,
+  countOrNull,
+  isApplicationId,
+  isCreditCustomerProfile,
   CreditOriginationStageCode,
   isCount,
   isPositiveId,
   isRecord,
   isStageCode,
   normalizeLocalDate,
+  normalizeOriginationSync,
   normalizeTimestamp,
   stringOrNull
 } from './credit-origination-board.model';
@@ -23,11 +29,43 @@ export const CREDIT_ORIGINATION_DASHBOARD_DEFAULT_LIMIT = 50;
 export const CREDIT_ORIGINATION_DASHBOARD_MAX_LIMIT = 200;
 export const CREDIT_ORIGINATION_DASHBOARD_MAX_OFFSET = 10_000;
 
+/** The profiles live with the board model; re-exported for dashboard consumers. */
+export { CREDIT_CUSTOMER_PROFILES } from './credit-origination-board.model';
+export type { CreditCustomerProfile } from './credit-origination-board.model';
+
+/** v1.3 red aging threshold, exclusive. Older endpoints also return orange (8–10 days) rows. */
+export const CREDIT_ORIGINATION_RED_STALLED_DAYS = 10;
+
 export interface CreditOriginationDashboardQuery {
   officeId?: number | null;
   productId?: number | null;
+  customerProfile?: CreditCustomerProfile | null;
   offset: number;
   limit: number;
+}
+
+/** Search length accepted by the commercial portfolio (CreditCommercialPortfolioReadPlatformServiceImpl). */
+export const CREDIT_COMMERCIAL_PORTFOLIO_MAX_QUERY_LENGTH = 100;
+
+/** Traffic lights accepted by the commercial portfolio `aging` filter, as the backend assigns them. */
+export const CREDIT_PORTFOLIO_AGING_CODES = [
+  'NONE',
+  'YELLOW',
+  'ORANGE',
+  'RED',
+  'UNKNOWN',
+  'NOT_APPLICABLE'
+] as const;
+
+export type CreditPortfolioAging = (typeof CREDIT_PORTFOLIO_AGING_CODES)[number];
+
+/** Query of `GET /v2/credit-applications/commercial-portfolio` (WEB-1670 BE-01). */
+export interface CreditCommercialPortfolioQuery extends CreditOriginationDashboardQuery {
+  q?: string | null;
+  executiveId?: number | null;
+  stage?: string | null;
+  aging?: CreditPortfolioAging | null;
+  sortOrder: 'ASC' | 'DESC';
 }
 
 export interface CreditOriginationDashboardSummary {
@@ -42,6 +80,18 @@ export interface CreditOriginationDashboardSummary {
   /** Null until the business defines the formula (availability UNDEFINED). */
   progressRate: number | null;
   progressRateAvailability: string;
+  stalledOrangeProspects?: number | null;
+  stalledRedProspects?: number | null;
+  scoreDistribution?: CreditScoreDistribution | null;
+  slaCompliance?: number | null;
+  slaComplianceAvailability?: string | null;
+}
+
+export interface CreditScoreDistribution {
+  preApproved: number;
+  humanReview: number;
+  rejected: number;
+  notFinalized: number;
 }
 
 export interface CreditOriginationStageDistribution {
@@ -52,19 +102,24 @@ export interface CreditOriginationStageDistribution {
   applicationCount: number;
   stalledProspectCount: number;
   stalledApplicationCount: number;
+  stalledOrangeApplicationCount?: number | null;
+  stalledRedApplicationCount?: number | null;
   unknownAgingApplicationCount: number;
   statusAvailability: 'DERIVED' | 'EVENTS_ONLY';
 }
 
 export interface CreditOriginationStalledApplication {
   prospectId: number | null;
-  creditApplicationId: number;
-  clientId: number;
+  creditApplicationId: number | null;
+  clientId: number | null;
+  applicationId?: string | null;
   customerName: string | null;
   currentStage: CreditOriginationStageCode;
   currentStageStatus: string;
   enteredOn: string | null;
-  daysInStage: number;
+  daysInStage: number | null;
+  daysSinceLastAction?: number | null;
+  responsibleParty?: string | null;
   responsibleStaffId: number | null;
   responsibleStaffName: string | null;
   officeId: number | null;
@@ -80,6 +135,9 @@ export interface CreditOriginationDashboard {
   businessDate: string | null;
   stalledThresholdDays: number;
   agingUnit: string;
+  inactiveThresholdDays?: number | null;
+  customerProfile?: CreditCustomerProfile | null;
+  crmSync?: CreditOriginationSync | null;
   officeId: number | null;
   productId: number | null;
   summary: CreditOriginationDashboardSummary;
@@ -87,8 +145,29 @@ export interface CreditOriginationDashboard {
   stalledApplications: FineractPage<CreditOriginationStalledApplication>;
 }
 
+/**
+ * The age that orders, filters and labels the stalled table: days without action on v1.3 servers
+ * (red-only list), days in stage on older servers, which order by it.
+ */
+export function stalledApplicationAge(
+  row: CreditOriginationStalledApplication,
+  inactiveThresholdDays: number | null | undefined
+): number | null {
+  return inactiveThresholdDays === CREDIT_ORIGINATION_RED_STALLED_DAYS
+    ? (row.daysSinceLastAction ?? null)
+    : row.daysInStage;
+}
+
 const optionalId = (value: unknown): value is number | null | undefined =>
   value === null || value === undefined || isPositiveId(value);
+
+function normalizeScoreDistribution(value: unknown): CreditScoreDistribution | null {
+  if (!isRecord(value)) return null;
+  const { preApproved, humanReview, rejected, notFinalized } = value;
+  return isCount(preApproved) && isCount(humanReview) && isCount(rejected) && isCount(notFinalized)
+    ? { preApproved, humanReview, rejected, notFinalized }
+    : null;
+}
 
 function normalizeSummary(value: unknown): CreditOriginationDashboardSummary | null {
   if (
@@ -104,10 +183,10 @@ function normalizeSummary(value: unknown): CreditOriginationDashboardSummary | n
   ) {
     return null;
   }
-  // Null is the authoritative "undefined formula" state; any other value must be a finite number.
+  // Fineract can omit the null value when the formula is undefined.
   const progressRate =
     typeof value.progressRate === 'number' && Number.isFinite(value.progressRate) ? value.progressRate : null;
-  if (value.progressRate !== null && progressRate === null) return null;
+  if (value.progressRate != null && progressRate === null) return null;
   return {
     activeProspects: value.activeProspects,
     activeApplications: value.activeApplications,
@@ -117,7 +196,13 @@ function normalizeSummary(value: unknown): CreditOriginationDashboardSummary | n
     parametricScoreProspects: value.parametricScoreProspects,
     parametricScoreApplications: value.parametricScoreApplications,
     progressRate,
-    progressRateAvailability: value.progressRateAvailability
+    progressRateAvailability: value.progressRateAvailability,
+    stalledOrangeProspects: countOrNull(value.stalledOrangeProspects),
+    stalledRedProspects: countOrNull(value.stalledRedProspects),
+    scoreDistribution: normalizeScoreDistribution(value.scoreDistribution),
+    slaCompliance:
+      typeof value.slaCompliance === 'number' && Number.isFinite(value.slaCompliance) ? value.slaCompliance : null,
+    slaComplianceAvailability: stringOrNull(value.slaComplianceAvailability)
   };
 }
 
@@ -143,33 +228,41 @@ function normalizeDistribution(value: unknown): CreditOriginationStageDistributi
     applicationCount: value.applicationCount,
     stalledProspectCount: value.stalledProspectCount,
     stalledApplicationCount: value.stalledApplicationCount,
+    stalledOrangeApplicationCount: countOrNull(value.stalledOrangeApplicationCount),
+    stalledRedApplicationCount: countOrNull(value.stalledRedApplicationCount),
     unknownAgingApplicationCount: value.unknownAgingApplicationCount,
     statusAvailability: value.statusAvailability
   };
 }
 
 function normalizeStalled(item: unknown): CreditOriginationStalledApplication | null {
+  if (!isRecord(item)) return null;
+  const creditApplicationId = item.creditApplicationId ?? null;
+  const clientId = item.clientId ?? null;
+  const daysInStage = item.daysInStage ?? null;
   if (
-    !isRecord(item) ||
-    !isPositiveId(item.creditApplicationId) ||
-    !isPositiveId(item.clientId) ||
+    (!isPositiveId(creditApplicationId) && !(creditApplicationId === null && isApplicationId(item.applicationId))) ||
+    (!isPositiveId(clientId) && !(creditApplicationId === null && clientId === null)) ||
     !optionalId(item.prospectId) ||
     !optionalId(item.responsibleStaffId) ||
     !isStageCode(item.currentStage) ||
     typeof item.currentStageStatus !== 'string' ||
-    !isCount(item.daysInStage)
+    (!isCount(daysInStage) && !(daysInStage === null && isCount(item.daysSinceLastAction)))
   ) {
     return null;
   }
   return {
     prospectId: item.prospectId ?? null,
-    creditApplicationId: item.creditApplicationId,
-    clientId: item.clientId,
+    creditApplicationId: isPositiveId(item.creditApplicationId) ? item.creditApplicationId : null,
+    clientId: isPositiveId(item.clientId) ? item.clientId : null,
+    applicationId: isApplicationId(item.applicationId) ? item.applicationId : null,
     customerName: stringOrNull(item.customerName),
     currentStage: item.currentStage,
     currentStageStatus: item.currentStageStatus,
     enteredOn: normalizeTimestamp(item.enteredOn),
-    daysInStage: item.daysInStage,
+    daysInStage: countOrNull(item.daysInStage),
+    daysSinceLastAction: countOrNull(item.daysSinceLastAction),
+    responsibleParty: stringOrNull(item.responsibleParty),
     responsibleStaffId: item.responsibleStaffId ?? null,
     responsibleStaffName: stringOrNull(item.responsibleStaffName),
     officeId: isPositiveId(item.officeId) ? item.officeId : null,
@@ -186,6 +279,9 @@ export function normalizeCreditOriginationDashboard(
   query: CreditOriginationDashboardQuery
 ): CreditOriginationDashboard | null {
   if (!isRecord(value) || !Array.isArray(value.stages) || !isCount(value.stalledThresholdDays)) return null;
+  const { stalledThresholdDays } = value;
+  const inactiveThresholdDays = countOrNull(value.inactiveThresholdDays);
+  const customerProfile = isCreditCustomerProfile(value.customerProfile) ? value.customerProfile : null;
   const summary = normalizeSummary(value.summary);
   const page = value.stalledApplications;
   const officeId = value.officeId ?? null;
@@ -200,7 +296,9 @@ export function normalizeCreditOriginationDashboard(
     !optionalId(productId) ||
     // The response must describe the filters that were requested.
     officeId !== (query.officeId ?? null) ||
-    productId !== (query.productId ?? null)
+    productId !== (query.productId ?? null) ||
+    (value.customerProfile != null && customerProfile === null) ||
+    customerProfile !== (query.customerProfile ?? null)
   ) {
     return null;
   }
@@ -220,11 +318,25 @@ export function normalizeCreditOriginationDashboard(
   const items = page.pageItems.map(normalizeStalled);
   if (items.some((item) => item === null)) return null;
   const rows = items as CreditOriginationStalledApplication[];
-  if (new Set(rows.map((row) => row.creditApplicationId)).size !== rows.length) return null;
+  const redOnly = inactiveThresholdDays === CREDIT_ORIGINATION_RED_STALLED_DAYS;
+  // Every row must be stalled and ordered oldest first by the age the table shows, so the red rows form a prefix.
+  const days = rows.map((row) => stalledApplicationAge(row, inactiveThresholdDays) ?? -1);
+  if (
+    new Set(rows.map((row) => row.creditApplicationId ?? row.applicationId)).size !== rows.length ||
+    days.some(
+      (day, index) =>
+        day <= (redOnly ? inactiveThresholdDays : stalledThresholdDays) || (index > 0 && day > days[index - 1])
+    )
+  ) {
+    return null;
+  }
 
   return {
     businessDate: normalizeLocalDate(value.businessDate),
-    stalledThresholdDays: value.stalledThresholdDays,
+    stalledThresholdDays,
+    inactiveThresholdDays,
+    customerProfile,
+    crmSync: normalizeOriginationSync(value.crmSync),
     agingUnit: stringOrNull(value.agingUnit) ?? '',
     officeId,
     productId,

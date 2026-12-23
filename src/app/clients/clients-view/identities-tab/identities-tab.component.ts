@@ -63,6 +63,7 @@ import { Dates } from 'app/core/utils/dates';
 import { downloadBlob } from 'app/core/utils/file-download.utils';
 import { SettingsService } from 'app/settings/settings.service';
 import { AlertService } from 'app/core/alert/alert.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** How much of a sheet fits legibly on a card before it stops being a glance and starts being noise. */
 const THUMBNAIL_ROWS = 5;
@@ -146,6 +147,7 @@ export class IdentitiesTabComponent implements OnDestroy {
   private dateUtils = inject(Dates);
   private settingsService = inject(SettingsService);
   private alertService = inject(AlertService);
+  private pendingApproval = inject(PendingApprovalService);
 
   private destroyRef = inject(DestroyRef);
 
@@ -252,6 +254,9 @@ export class IdentitiesTabComponent implements OnDestroy {
         // First create the identifier
         this.clientService.addClientIdentifier(this.clientId, identifierData).subscribe({
           next: (res: any) => {
+            if (this.pendingApproval.handle(res)) {
+              return;
+            }
             const newIdentifierId = res.resourceId;
             const selectedDocType = this.clientIdentifierTemplate.allowedDocumentTypes.find(
               (doc: any) => doc.id === response.documentTypeId
@@ -345,7 +350,10 @@ export class IdentitiesTabComponent implements OnDestroy {
       if (response) {
         const identifierData = this.buildIdentifierPayload(response, false);
         this.clientService.editClientIdentifier(this.clientId, identity.id, identifierData).subscribe({
-          next: () => {
+          next: (res: any) => {
+            if (this.pendingApproval.handle(res)) {
+              return;
+            }
             const selectedDocType = this.clientIdentifierTemplate.allowedDocumentTypes.find(
               (doc: ClientIdentifierDocumentType) => doc.id === response.documentTypeId
             );
@@ -405,6 +413,9 @@ export class IdentitiesTabComponent implements OnDestroy {
     deleteIdentifierDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
         this.clientService.deleteClientIdentifier(clientId, identifierId).subscribe((res) => {
+          if (this.pendingApproval.handle(res)) {
+            return;
+          }
           this.clientIdentities.splice(index, 1);
           this.identifiersTable.renderRows();
         });

@@ -24,6 +24,8 @@ import { MatStepper, MatStepperIcon, MatStep, MatStepLabel } from '@angular/mate
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { SavingsAccountPreviewStepComponent } from '../savings-account-stepper/savings-account-preview-step/savings-account-preview-step.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import { HasUnsavedChanges, invalidFields, warnBeforeUnload } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 
 /**
  * Create Savings Account Component
@@ -46,7 +48,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CreateSavingsAccountComponent {
+export class CreateSavingsAccountComponent implements HasUnsavedChanges {
+  private pendingApproval = inject(PendingApprovalService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private dateUtils = inject(Dates);
@@ -57,6 +60,10 @@ export class CreateSavingsAccountComponent {
 
   /** True while the create request is in flight. */
   isSubmitting = false;
+  /** What is being sent for the savings account. */
+  private submittedAccountState?: string;
+  /** What was sent for the savings account once it has been created. */
+  private createdAccountState?: string;
   /** Idempotency key reused if the same submission is retried. */
   submitIdempotencyKey?: string;
   /** Savings Account Template */
@@ -83,6 +90,7 @@ export class CreateSavingsAccountComponent {
    * @param {SettingsService} settingsService Settings Service
    */
   constructor() {
+    warnBeforeUnload(this);
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { savingsAccountTemplate: any }) => {
       this.savingsAccountTemplate = data.savingsAccountTemplate;
     });
@@ -94,6 +102,41 @@ export class CreateSavingsAccountComponent {
    */
   setTemplate($event: any) {
     this.savingsAccountProductTemplate = $event;
+  }
+
+  /**
+   * True when the user has entered anything in the application that has not been submitted.
+   * Values the page fills in itself from the product do not count.
+   */
+  hasUnsavedChanges(): boolean {
+    // An edit charge dialog applies its value only when confirmed, so an open draft is not in the state yet.
+    const chargeDraft = !!this.savingsAccountChargesStep?.hasChargeDraft();
+    // While submitting, or once created, only edits made after submitting are unsaved.
+    const sentState = this.createdAccountState ?? (this.isSubmitting ? this.submittedAccountState : undefined);
+    if (sentState !== undefined) {
+      return chargeDraft || this.accountState() !== sentState;
+    }
+    if (this.isSubmitting) {
+      return false;
+    }
+    return !!(
+      chargeDraft ||
+      this.savingsAccountDetailsStep?.savingsAccountDetailsForm?.dirty ||
+      this.savingsAccountTermsStep?.savingsAccountTermsForm?.dirty ||
+      this.savingsAccountChargesStep?.pristine === false
+    );
+  }
+
+  /** Everything the page sends for the savings account, to compare before and after creating it. */
+  private accountState(): string {
+    return JSON.stringify({
+      savingsAccount: this.savingsAccount,
+      // Text that does not parse, such as in a date field, only shows as an invalid field.
+      invalidFields: [
+        invalidFields(this.savingsAccountDetailsStep?.savingsAccountDetailsForm),
+        invalidFields(this.savingsAccountTermsStep?.savingsAccountTermsForm)
+      ]
+    });
   }
 
   /**
@@ -135,6 +178,8 @@ export class CreateSavingsAccountComponent {
     if (!this.startSubmit()) {
       return;
     }
+    const submittedState = this.accountState();
+    this.submittedAccountState = submittedState;
     // TODO: Update once language and date settings are setup
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -161,6 +206,10 @@ export class CreateSavingsAccountComponent {
     this.savingsService.createSavingsAccount(savingsAccount, this.submitIdempotencyKey).subscribe({
       next: (response: any) => {
         this.submitIdempotencyKey = undefined;
+        this.createdAccountState = submittedState;
+        if (this.pendingApproval.handle(response, ['../../'], { relativeTo: this.route })) {
+          return;
+        }
         this.router.navigate(
           [
             '../',

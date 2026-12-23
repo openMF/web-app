@@ -10,6 +10,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 
 import { SystemService } from './system.service';
 
@@ -54,5 +55,23 @@ describe('SystemService datatable entries', () => {
     req.flush({ resourceId: 7 });
 
     await expect(resultPromise).resolves.toEqual({ resourceId: 7 });
+  });
+
+  it('reads the COB catch-up status fresh on every poll', () => {
+    service.getCOBCatchUpStatus().subscribe();
+
+    const req = httpMock.expectOne('/loans/is-catch-up-running');
+    expect(req.request.method).toBe('GET');
+    expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    req.flush({ isCatchUpRunning: false });
+  });
+
+  it('reads the external events fresh every time', () => {
+    service.getExternalEventConfiguration().subscribe();
+
+    const req = httpMock.expectOne('/externalevents/configuration');
+    expect(req.request.method).toBe('GET');
+    expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    req.flush({ externalEventConfiguration: [] });
   });
 });

@@ -1,0 +1,120 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<mat-card appearance="outlined" class="removal" aria-labelledby="figure-removal-title">
+  <mat-card-content>
+    <h3 id="figure-removal-title">
+      <mat-icon>delete_outline</mat-icon
+      >{{ 'labels.legalFigures.confirmRemoval' | translate: { name: impact().value?.displayName || name() } }}
+    </h3>
+
+    @let state = impact();
+    @if (busy()) {
+      <mat-progress-bar mode="indeterminate" [attr.aria-label]="'labels.legalFigures.loading' | translate" />
+    }
+    @if (error(); as message) {
+      <p role="alert">{{ message | translate }}</p>
+    }
+    @if (uncertain()) {
+      <div class="actions">
+        <button mat-button type="button" [disabled]="busy()" (click)="canceled.emit()">
+          {{ 'labels.buttons.Close' | translate }}
+        </button>
+        <button mat-stroked-button type="button" [disabled]="busy()" (click)="retryAttempt()">
+          {{ 'labels.legalFigures.retrySameRemoval' | translate }}
+        </button>
+      </div>
+    } @else {
+      @if (state.error) {
+        <div class="notice" role="alert">
+          <p>{{ state.error | translate }}</p>
+          <button mat-button type="button" (click)="reloadImpact()">{{ 'labels.buttons.Retry' | translate }}</button>
+          <button mat-button type="button" (click)="canceled.emit()">{{ 'labels.buttons.Cancel' | translate }}</button>
+        </div>
+      } @else if (state.value; as preview) {
+        <p class="impact">
+          @if (preview.roleCount) {
+            {{ 'labels.legalFigures.impactRoles' | translate: { count: (preview.roleCount | number) } }}
+          }
+          @if (preview.sharesReleased > 0) {
+            @if ((preview.releasedOwnershipPercentage ?? null) !== null) {
+              {{
+                'labels.legalFigures.impactShareOfCapital'
+                  | translate
+                    : {
+                        count: (preview.sharesReleased | number),
+                        percentage: (preview.releasedOwnershipPercentage | number: '1.0-2')
+                      }
+              }}
+            } @else {
+              {{ 'labels.legalFigures.impactShares' | translate: { count: (preview.sharesReleased | number) } }}
+            }
+          }
+          @if (preview.beneficialOwnersBefore !== preview.beneficialOwnersAfter) {
+            {{
+              'labels.legalFigures.impactOwners'
+                | translate
+                  : {
+                      before: (preview.beneficialOwnersBefore | number),
+                      after: (preview.beneficialOwnersAfter | number)
+                    }
+            }}
+          }
+          {{ 'labels.legalFigures.retained' | translate }}
+        </p>
+        <mifosx-figure-roles [roles]="preview.rolesRemoved" [gender]="gender()" />
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'labels.legalFigures.removalReason' | translate }}</mat-label>
+            <mat-select formControlName="reasonId" required>
+              @for (option of reasons(); track option.id) {
+                @let label = removalReasonLabel(option);
+                <mat-option [value]="option.id">{{
+                  label ? (label | translate) : option.description || option.code || option.id
+                }}</mat-option>
+              }
+            </mat-select>
+            @if (form.controls.reasonId.hasError('required')) {
+              <mat-error>
+                {{ 'labels.legalFigures.removalReason' | translate }} {{ 'labels.commons.is required' | translate }}
+              </mat-error>
+            }
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'labels.inputs.Note' | translate }}</mat-label>
+            <textarea matInput formControlName="note" maxlength="500" [required]="needsNote()" rows="2"></textarea>
+            @if (form.controls.note.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Note' | translate }} {{ 'labels.commons.is required' | translate }}
+              </mat-error>
+            }
+          </mat-form-field>
+          @if (preview.confirmationRequired) {
+            <mat-checkbox formControlName="confirmLastRepresentative" required>
+              {{ 'labels.legalFigures.confirmLastRepresentative' | translate }}
+            </mat-checkbox>
+          } @else if (preview.lastRepresentative) {
+            <span class="signal" data-tone="warning"
+              ><mat-icon>warning</mat-icon>{{ 'labels.legalFigures.lastRepresentative' | translate }}</span
+            >
+          }
+          <div class="actions">
+            <button mat-button type="button" [disabled]="busy()" (click)="canceled.emit()">
+              {{ 'labels.legalFigures.keepFigure' | translate }}
+            </button>
+            <button mat-flat-button class="danger" type="submit" [disabled]="!canSubmit()">
+              {{ 'labels.legalFigures.removeFigure' | translate }}
+            </button>
+          </div>
+        </form>
+      } @else {
+        <mat-progress-bar mode="indeterminate" [attr.aria-label]="'labels.legalFigures.loading' | translate" />
+      }
+    }
+  </mat-card-content>
+</mat-card>

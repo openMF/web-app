@@ -11,7 +11,7 @@ import { provideNativeDateAdapter } from '@angular/material/core';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { TranslateModule } from '@ngx-translate/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { CreditFilterDialogComponent } from './credit-filter-dialog.component';
 import {
   CreditCurrencyOption,
@@ -32,7 +32,7 @@ describe('CreditFilterDialogComponent', () => {
     const data: CreditFilterDialogData = {
       kind: 'amount',
       value: {},
-      states: [],
+      states$: of([]),
       currencies$: currencies,
       retryCurrencies: retry
     };
@@ -89,7 +89,7 @@ describe('CreditFilterDialogComponent', () => {
     // @ts-expect-error The shared contract rejects unsupported dialog kinds.
     const invalidKind: CreditFilterDialogData = { ...data, kind: 'other' };
     // @ts-expect-error States require authoritative IDs.
-    const invalidState: CreditFilterDialogData = { ...data, states: [{ name: 'Missing ID' }] };
+    const invalidState: CreditFilterDialogData = { ...data, states$: of([{ name: 'Missing ID' }]) };
     // @ts-expect-error Currency patches use a currency code, not a numeric ID.
     const invalidPatch: CreditFilterPatch = { minAmount: '1', maxAmount: null, currencyCode: 42 };
     // @ts-expect-error Currency choices require a currency code and name.

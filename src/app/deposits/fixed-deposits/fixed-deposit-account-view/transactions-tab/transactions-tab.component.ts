@@ -172,11 +172,11 @@ export class TransactionsTabComponent implements OnInit {
   }
 
   hideAccruals() {
-    this.filterTransactions(this.hideReversedParam.value, !this.hideAccrualsParam.value);
+    this.filterTransactions(this.hideReversedParam.value, this.hideAccrualsParam.value);
   }
 
   hideReversed() {
-    this.filterTransactions(!this.hideReversedParam.value, this.hideAccrualsParam.value);
+    this.filterTransactions(this.hideReversedParam.value, this.hideAccrualsParam.value);
   }
 
   filterTransactions(hideReversed: boolean, hideAccrual: boolean): void {
@@ -247,7 +247,8 @@ export class TransactionsTabComponent implements OnInit {
       .then(() => this.router.navigate([url]));
   }
 
-  isFirstTransaction(idx: number): boolean {
-    return idx + 1 === this.transactionsData.length;
+  /** The oldest transaction of the account, which can not be undone. */
+  isFirstTransaction(transaction: SavingsAccountTransaction): boolean {
+    return transaction.id === this.transactionsData[this.transactionsData.length - 1]?.id;
   }
 }

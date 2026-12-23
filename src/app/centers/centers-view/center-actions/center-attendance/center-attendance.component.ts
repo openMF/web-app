@@ -43,6 +43,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FindPipe } from '../../../../pipes/find.pipe';
 import { DateFormatPipe } from '../../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Center Attendance component.
@@ -81,6 +82,7 @@ export class CenterAttendanceComponent implements OnInit {
   private settingsService = inject(SettingsService);
   dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Members data. */
   membersData: any;
@@ -197,7 +199,8 @@ export class CenterAttendanceComponent implements OnInit {
     };
     this.centersService
       .assignCenterAttendance(this.centerData.id, this.centerData.collectionMeetingCalendar.id, data)
-      .subscribe(() => {
+      .subscribe((response: any) => {
+        this.pendingApproval.handle(response);
         this.router.navigate(['../../'], { relativeTo: this.route });
       });
   }

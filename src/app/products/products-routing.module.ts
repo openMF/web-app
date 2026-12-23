@@ -21,6 +21,11 @@ import { CreateLoanProductClassicComponent } from './loan-products/create-loan-p
 import { LoanProductSelectionComponent } from './loan-products/create-loan-product/loan-product-selection.component';
 import { ViewLoanProductComponent } from './loan-products/view-loan-product/view-loan-product.component';
 import { EditLoanProductComponent } from './loan-products/edit-loan-product/edit-loan-product.component';
+import { CreditProductPolicyComponent } from './loan-products/credit-product-policy/credit-product-policy.component';
+import {
+  creditProductPolicyGuard,
+  creditProductPolicyLeaveGuard
+} from './loan-products/credit-product-policy/credit-product-policy.guard';
 import { SavingProductsComponent } from './saving-products/saving-products.component';
 import { productEditorGuard } from './saving-products/product-editor/product-editor.guard';
 import { CreateSavingProductComponent } from './saving-products/create-saving-product/create-saving-product.component';
@@ -357,6 +362,17 @@ const routes: Routes = [
                   ]
                 },
                 {
+                  path: 'credit-policy',
+                  component: CreditProductPolicyComponent,
+                  canActivate: [creditProductPolicyGuard],
+                  canDeactivate: [creditProductPolicyLeaveGuard],
+                  data: {
+                    title: 'creditProductPolicy.title',
+                    breadcrumb: 'creditProductPolicy.title',
+                    routeParamBreadcrumb: false
+                  }
+                },
+                {
                   path: 'edit',
                   component: EditLoanProductComponent,
                   data: { title: 'Edit Loan Product', breadcrumb: 'Edit', routeParamBreadcrumb: false },
@@ -524,7 +540,11 @@ const routes: Routes = [
                 },
                 {
                   path: 'dividends',
-                  data: { title: 'Share Products Dividends', breadcrumb: 'Dividends', routeParamBreadcrumb: false },
+                  data: {
+                    title: 'Share Products Dividends',
+                    breadcrumb: 'labels.buttons.Dividends',
+                    routeParamBreadcrumb: false
+                  },
                   children: [
                     {
                       path: '',
@@ -643,7 +663,7 @@ const routes: Routes = [
             },
             {
               path: 'tax-groups',
-              data: { title: 'Manage Tax Groups', breadcrumb: 'Tax Groups' },
+              data: { title: 'Manage Tax Groups', breadcrumb: 'Manage Tax Groups' },
               children: [
                 {
                   path: '',
@@ -662,7 +682,7 @@ const routes: Routes = [
                 },
                 {
                   path: ':id',
-                  data: { title: 'View Tax Group', routeParamBreadcrumb: 'id' },
+                  data: { title: 'View Tax Group', breadcrumb: 'Tax Groups', routeParamBreadcrumb: 'id' },
                   resolve: {
                     taxGroup: TaxGroupResolver
                   },
@@ -826,6 +846,7 @@ const routes: Routes = [
                     {
                       path: ':datatableName',
                       component: RecurringDepositDatatableTabComponent,
+                      data: { title: 'Data Table View', routeParamBreadcrumb: 'datatableName' },
                       resolve: {
                         recurringDepositDatatable: SavingProductDatatableResolver
                       }
@@ -834,7 +855,7 @@ const routes: Routes = [
                 },
                 {
                   path: 'edit',
-                  data: { title: 'Edit Recurring Deposit Product', breadcrumb: 'edit', routeParamBreadcrumb: false },
+                  data: { title: 'Edit Recurring Deposit Product', breadcrumb: 'Edit', routeParamBreadcrumb: false },
                   component: EditRecurringDepositProductComponent,
                   resolve: {
                     recurringDepositProductAndTemplate: RecurringDepositProductAndTemplateResolver
@@ -896,6 +917,7 @@ const routes: Routes = [
                     {
                       path: ':datatableName',
                       component: FixedDepositDatatableTabComponent,
+                      data: { title: 'Data Table View', routeParamBreadcrumb: 'datatableName' },
                       resolve: {
                         fixedDepositDatatable: SavingProductDatatableResolver
                       }
@@ -904,7 +926,7 @@ const routes: Routes = [
                 },
                 {
                   path: 'edit',
-                  data: { title: 'Edit Fixed Deposit Product', breadcrumb: 'edit', routeParamBreadcrumb: false },
+                  data: { title: 'Edit Fixed Deposit Product', breadcrumb: 'Edit', routeParamBreadcrumb: false },
                   component: EditFixedDepositProductComponent,
                   resolve: {
                     fixedDepositProductAndTemplate: FixedDepositProductAndTemplateResolver
@@ -967,7 +989,10 @@ const routes: Routes = [
             {
               path: 'create',
               component: CreateFloatingRateComponent,
-              data: { title: 'Create Floating Rate', breadcrumb: 'Create' }
+              data: { title: 'Create Floating Rate', breadcrumb: 'Create' },
+              resolve: {
+                floatingrates: FloatingRatesResolver
+              }
             },
             {
               path: ':id',
@@ -983,7 +1008,10 @@ const routes: Routes = [
                 {
                   path: 'edit',
                   component: EditFloatingRateComponent,
-                  data: { title: 'Edit Floating Rate', breadcrumb: 'Edit', routeParamBreadcrumb: false }
+                  data: { title: 'Edit Floating Rate', breadcrumb: 'Edit', routeParamBreadcrumb: false },
+                  resolve: {
+                    floatingrates: FloatingRatesResolver
+                  }
                 }
               ]
             }

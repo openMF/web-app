@@ -648,6 +648,14 @@ test('WEB-1556 shows the reported customer, savings statuses and account types i
 
 test('WEB-1556 updates displayed statuses when the language changes at runtime', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1280, height: 1200 });
+  await page.route('**/assets/env.js', async (route) => {
+    const response = await route.fetch();
+    // CI enables only English; this test switches through German, French and Spanish.
+    await route.fulfill({
+      response,
+      body: (await response.text()) + '\nwindow.env.supportedLanguages = "en-US,de-DE,fr-FR,es-MX";'
+    });
+  });
   const { requests, writes } = await contracts(page, { language: 'es-MX', fineractStatuses: true });
   await chooseCustomer(page);
   await expectLocalizedSelection(page, 'es-MX');

@@ -34,21 +34,21 @@ export class GlAccountAndChartOfAccountsTemplateResolver {
     return this.accountingService.getGlAccount(id, true).pipe(
       map((glAccountData: any) => {
         let accountOptions = [];
-        switch (glAccountData.type.value) {
+        switch (glAccountData.type?.value) {
           case 'ASSET':
-            accountOptions = glAccountData.assetHeaderAccountOptions;
+            accountOptions = glAccountData.assetHeaderAccountOptions ?? [];
             break;
           case 'EQUITY':
-            accountOptions = glAccountData.equityHeaderAccountOptions;
+            accountOptions = glAccountData.equityHeaderAccountOptions ?? [];
             break;
           case 'EXPENSE':
-            accountOptions = glAccountData.expenseHeaderAccountOptions;
+            accountOptions = glAccountData.expenseHeaderAccountOptions ?? [];
             break;
           case 'INCOME':
-            accountOptions = glAccountData.incomeHeaderAccountOptions;
+            accountOptions = glAccountData.incomeHeaderAccountOptions ?? [];
             break;
           case 'LIABILITY':
-            accountOptions = glAccountData.liabilityHeaderAccountOptions;
+            accountOptions = glAccountData.liabilityHeaderAccountOptions ?? [];
             break;
         }
         if (glAccountData.parentId) {

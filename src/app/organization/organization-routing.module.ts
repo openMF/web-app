@@ -39,6 +39,7 @@ import { ViewAdhocQueryComponent } from './adhoc-query/view-adhoc-query/view-adh
 import { TellersComponent } from './tellers/tellers.component';
 import { ViewTellerComponent } from './tellers/view-teller/view-teller.component';
 import { SavingsAccountOpeningComponent } from './base-teller/savings-account-opening/savings-account-opening.component';
+import { multiDepositGuard } from './base-teller/savings-account-deposit/multi-deposit.guard';
 import { SavingsAccountDepositComponent } from './base-teller/savings-account-deposit/savings-account-deposit.component';
 import { ReturnedCheckPaymentComponent } from './base-teller/returned-check-payment/returned-check-payment.component';
 import { returnedCheckPaymentGuard } from './base-teller/returned-check-payment/returned-check-payment.guard';
@@ -114,6 +115,7 @@ import { CreateHolidayComponent } from './holidays/create-holiday/create-holiday
 import { LoanProvisioningCriteriaResolver } from './loan-provisioning-criteria/common-resolvers/loan-provisioning-criteria.resolver';
 import { OfficesResolver } from './offices/common-resolvers/offices.resolver';
 import { EmployeesResolver } from './employees/employees.resolver';
+import { EmployeesOfficesResolver } from './employees/employees-offices.resolver';
 import { EmployeeResolver } from './employees/employee.resolver';
 import { EditEmployeeResolver } from './employees/edit-employee.resolver';
 import { CurrenciesResolver } from './currencies/currencies.resolver';
@@ -266,12 +268,20 @@ const routes: Routes = [
                 {
                   path: 'services',
                   component: ServicesTabComponent,
-                  data: { title: 'Services', breadcrumb: 'Services', routeParamBreadcrumb: false }
+                  data: {
+                    title: 'labels.heading.Services',
+                    breadcrumb: 'labels.heading.Services',
+                    routeParamBreadcrumb: false
+                  }
                 },
                 {
                   path: 'schedules',
                   component: SchedulesTabComponent,
-                  data: { title: 'Schedules', breadcrumb: 'Schedules', routeParamBreadcrumb: false }
+                  data: {
+                    title: 'labels.heading.Schedules',
+                    breadcrumb: 'labels.heading.Schedules',
+                    routeParamBreadcrumb: false
+                  }
                 },
                 {
                   path: 'change-history',
@@ -280,7 +290,11 @@ const routes: Routes = [
                     import('./offices/view-office/change-history-tab/change-history-tab.component').then(
                       (m) => m.ChangeHistoryTabComponent
                     ),
-                  data: { title: 'branchHistory.title', routeParamBreadcrumb: false }
+                  data: {
+                    title: 'branchHistory.title',
+                    breadcrumb: 'branchHistory.title',
+                    routeParamBreadcrumb: false
+                  }
                 },
                 {
                   path: 'datatables',
@@ -315,7 +329,8 @@ const routes: Routes = [
               path: '',
               component: EmployeesComponent,
               resolve: {
-                employees: EmployeesResolver
+                employees: EmployeesResolver,
+                offices: EmployeesOfficesResolver
               }
             },
             {
@@ -389,7 +404,7 @@ const routes: Routes = [
             },
             {
               path: 'create',
-              data: { title: 'Create SMS Campaign', breadcrumb: 'Create Campaign' },
+              data: { title: 'Create SMS Campaign', breadcrumb: 'Create SMS Campaign' },
               component: CreateCampaignComponent,
               resolve: {
                 smsCampaignTemplate: SmsCampaignTemplateResolver
@@ -576,7 +591,16 @@ const routes: Routes = [
         {
           path: 'base-teller/savings-account-openings',
           component: SavingsAccountOpeningComponent,
-          data: { title: 'Savings Account Opening', breadcrumb: 'Savings Account Opening' }
+          data: {
+            title: 'labels.heading.Savings Account Opening',
+            breadcrumb: 'labels.heading.Savings Account Opening'
+          }
+        },
+        {
+          path: 'base-teller/deposits',
+          component: SavingsAccountDepositComponent,
+          canActivate: [multiDepositGuard],
+          data: { title: 'multiDeposit.title', breadcrumb: 'multiDeposit.title', multiDeposit: true }
         },
         {
           path: 'base-teller/savings-account-deposits',
@@ -761,7 +785,7 @@ const routes: Routes = [
                     },
                     {
                       path: 'create',
-                      data: { title: 'Cashiers', breadcrumb: 'Create Cashier' },
+                      data: { title: 'Create Cashier', breadcrumb: 'Create Cashier' },
                       component: CreateCashierComponent,
                       resolve: {
                         cashierTemplate: EditCashierResolver
@@ -1076,6 +1100,7 @@ const routes: Routes = [
     LoanProvisioningCriteriaResolver,
     OfficesResolver,
     EmployeesResolver,
+    EmployeesOfficesResolver,
     EmployeeResolver,
     EditEmployeeResolver,
     CurrenciesResolver,

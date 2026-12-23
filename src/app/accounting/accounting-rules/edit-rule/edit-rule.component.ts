@@ -7,9 +7,11 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
+import { finalize, take } from 'rxjs';
 
 /** Custom Services */
 import { AccountingService } from '../../accounting.service';
@@ -20,6 +22,7 @@ import { MatRadioGroup, MatRadioButton } from '@angular/material/radio';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Edit accounting rule component.
@@ -38,10 +41,17 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class EditRuleComponent implements OnInit {
+  private pendingApproval = inject(PendingApprovalService);
   private formBuilder = inject(UntypedFormBuilder);
   private accountingService = inject(AccountingService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
+
+  /** Whether a submit request is in flight. */
+  isSubmitting = false;
+  private isDestroyed = false;
 
   /** Accounting rule form. */
   accountingRuleForm: UntypedFormGroup;
@@ -77,6 +87,9 @@ export class EditRuleComponent implements OnInit {
    * Creates and sets accounting rule form.
    */
   ngOnInit() {
+    this.destroyRef.onDestroy(() => {
+      this.isDestroyed = true;
+    });
     this.createAccountingRuleForm();
     this.setAccountingRulesForm();
   }
@@ -113,47 +126,55 @@ export class EditRuleComponent implements OnInit {
    * Sets accounting rule form for selected accounting rule type.
    */
   setAccountingRulesForm() {
-    this.accountingRuleForm.get('debitRuleType').valueChanges.subscribe((debitRuleType) => {
-      if (debitRuleType === 'fixedAccount') {
-        this.accountingRuleForm.get('debitTags').reset();
-        this.accountingRuleForm.get('allowMultipleDebitEntries').reset();
-      } else {
-        this.accountingRuleForm.get('accountToDebit').reset();
-        this.accountingRuleForm.get('allowMultipleDebitEntries').setValue(false);
-      }
-    });
-    this.accountingRuleForm.get('creditRuleType').valueChanges.subscribe((creditRuleType) => {
-      if (creditRuleType === 'fixedAccount') {
-        this.accountingRuleForm.get('creditTags').reset();
-        this.accountingRuleForm.get('allowMultipleCreditEntries').reset();
-      } else {
-        this.accountingRuleForm.get('accountToCredit').reset();
-        this.accountingRuleForm.get('allowMultipleCreditEntries').setValue(false);
-      }
-    });
+    this.accountingRuleForm
+      .get('debitRuleType')
+      .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((debitRuleType) => {
+        if (debitRuleType === 'fixedAccount') {
+          this.accountingRuleForm.get('debitTags').reset();
+          this.accountingRuleForm.get('allowMultipleDebitEntries').reset();
+        } else {
+          this.accountingRuleForm.get('accountToDebit').reset();
+          this.accountingRuleForm.get('allowMultipleDebitEntries').setValue(false);
+        }
+      });
+    this.accountingRuleForm
+      .get('creditRuleType')
+      .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((creditRuleType) => {
+        if (creditRuleType === 'fixedAccount') {
+          this.accountingRuleForm.get('creditTags').reset();
+          this.accountingRuleForm.get('allowMultipleCreditEntries').reset();
+        } else {
+          this.accountingRuleForm.get('accountToCredit').reset();
+          this.accountingRuleForm.get('allowMultipleCreditEntries').setValue(false);
+        }
+      });
 
-    if (this.accountingRule.debitAccounts) {
+    if (this.accountingRule.debitAccounts?.length) {
       this.accountingRuleForm.get('debitRuleType').setValue('fixedAccount');
       this.accountingRuleForm.get('accountToDebit').setValue(this.accountingRule.debitAccounts[0].id);
     } else {
       this.accountingRuleForm.get('debitRuleType').setValue('listOfAccounts');
       this.accountingRuleForm
         .get('debitTags')
-        .setValue(this.accountingRule.debitTags.map((debitTag: any) => debitTag.tag.id));
-      this.accountingRuleForm.get('allowMultipleDebitEntries').setValue(this.accountingRule.allowMultipleDebitEntries);
+        .setValue(this.accountingRule.debitTags?.map((debitTag: any) => debitTag.tag.id) ?? []);
+      this.accountingRuleForm
+        .get('allowMultipleDebitEntries')
+        .setValue(Boolean(this.accountingRule.allowMultipleDebitEntries));
     }
 
-    if (this.accountingRule.creditAccounts) {
+    if (this.accountingRule.creditAccounts?.length) {
       this.accountingRuleForm.get('creditRuleType').setValue('fixedAccount');
       this.accountingRuleForm.get('accountToCredit').setValue(this.accountingRule.creditAccounts[0].id);
     } else {
       this.accountingRuleForm.get('creditRuleType').setValue('listOfAccounts');
       this.accountingRuleForm
         .get('creditTags')
-        .setValue(this.accountingRule.creditTags.map((creditTag: any) => creditTag.tag.id));
+        .setValue(this.accountingRule.creditTags?.map((creditTag: any) => creditTag.tag.id) ?? []);
       this.accountingRuleForm
         .get('allowMultipleCreditEntries')
-        .setValue(this.accountingRule.allowMultipleCreditEntries);
+        .setValue(Boolean(this.accountingRule.allowMultipleCreditEntries));
     }
   }
 
@@ -162,7 +183,10 @@ export class EditRuleComponent implements OnInit {
    * if successful redirects to view updated rule.
    */
   submit() {
-    const accountingRule = this.accountingRuleForm.value;
+    if (this.accountingRuleForm.invalid || this.isSubmitting) {
+      return;
+    }
+    const accountingRule = { ...this.accountingRuleForm.value };
     if (accountingRule.debitRuleType === 'fixedAccount') {
       delete accountingRule.debitTags;
       delete accountingRule.allowMultipleDebitEntries;
@@ -177,14 +201,30 @@ export class EditRuleComponent implements OnInit {
     }
     delete accountingRule.debitRuleType;
     delete accountingRule.creditRuleType;
-    this.accountingService.updateAccountingRule(this.accountingRule.id, accountingRule).subscribe((response: any) => {
-      this.router.navigate(
-        [
-          '../../',
-          response.resourceId
-        ],
-        { relativeTo: this.route }
-      );
-    });
+    this.isSubmitting = true;
+    this.accountingService
+      .updateAccountingRule(this.accountingRule.id, accountingRule)
+      .pipe(
+        take(1),
+        finalize(() => {
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe((response: any) => {
+        if (this.isDestroyed) {
+          return;
+        }
+        if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+          return;
+        }
+        this.router.navigate(
+          [
+            '../../',
+            response.resourceId
+          ],
+          { relativeTo: this.route }
+        );
+      });
   }
 }

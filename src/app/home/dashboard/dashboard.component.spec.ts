@@ -18,7 +18,9 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 import { SettingsService } from 'app/settings/settings.service';
 import { TasksService } from 'app/tasks/tasks.service';
 import { DashboardComponent } from './dashboard.component';
+import { CommercialPanelComponent } from './commercial-panel/commercial-panel.component';
 import { DashboardEngineComponent } from 'app/analytics/dashboard-engine/dashboard-engine.component';
+import { OnboardingBoardComponent } from './onboarding-board/onboarding-board.component';
 import { OperationsDashboardComponent } from './operations-dashboard/operations-dashboard.component';
 import { environment } from 'environments/environment';
 
@@ -36,6 +38,12 @@ class DashboardEngineStubComponent {
 
 @Component({ selector: 'mifosx-operations-dashboard', standalone: true, template: '' })
 class OperationsStubComponent {}
+
+@Component({ selector: 'mifosx-commercial-panel', standalone: true, template: '' })
+class CommercialPanelStubComponent {
+  @Input() offices: any[];
+  @Input() products: any[];
+}
 
 describe('DashboardComponent', () => {
   let fixture: ComponentFixture<DashboardComponent>;
@@ -70,7 +78,6 @@ describe('DashboardComponent', () => {
           useValue: {
             getEnrollmentCases: () => of({ totalFilteredRecords: 0, pageItems: [] }),
             getGroupedClientsData: () => of({ pageItems: [] }),
-            getAllLoansToBeApproved: () => of({ pageItems: [] }),
             getAllSavingsToBeApproved: () => of({ pageItems: [] })
           }
         }
@@ -79,12 +86,16 @@ describe('DashboardComponent', () => {
       .overrideComponent(DashboardComponent, {
         remove: { imports: [
             DashboardEngineComponent,
-            OperationsDashboardComponent
+            CommercialPanelComponent
           ] },
         add: { imports: [
             DashboardEngineStubComponent,
-            OperationsStubComponent
+            CommercialPanelStubComponent
           ] }
+      })
+      .overrideComponent(OnboardingBoardComponent, {
+        remove: { imports: [OperationsDashboardComponent] },
+        add: { imports: [OperationsStubComponent] }
       })
       .compileComponents();
 
@@ -117,8 +128,7 @@ describe('DashboardComponent', () => {
     expect(tabLabels()).toEqual([
       'labels.heading.Dashboard',
       'labels.heading.Onboarding Board',
-      'commercialPipeline.tab',
-      'operations.title'
+      'commercialPipeline.tab'
     ]);
     expect(fixture.nativeElement.querySelector('mifosx-origination-dashboard')).toBeNull();
   });
@@ -130,13 +140,12 @@ describe('DashboardComponent', () => {
       'labels.heading.Dashboard',
       'labels.heading.Onboarding Board',
       'commercialPipeline.tab',
-      'operations.title',
       'creditOrigination.dashboard.tab'
     ]);
     expect(fixture.nativeElement.querySelector('mifosx-origination-dashboard')).toBeNull();
   });
 
-  it('keeps analytics as the landing view and does not load Operations until it is selected', async () => {
+  it('keeps analytics as the landing view and loads only one Financial Panel inside Onboarding Board', async () => {
     await create();
     const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]');
 
@@ -149,16 +158,22 @@ describe('DashboardComponent', () => {
     expect(tabs[1].getAttribute('aria-selected')).toBe('true');
     expect(fixture.nativeElement.querySelector('mifosx-onboarding-board')).toBeTruthy();
 
-    await selectTab(3);
-    expect(tabs[3].getAttribute('aria-selected')).toBe('true');
-    expect(fixture.nativeElement.querySelector('mifosx-operations-dashboard')).toBeTruthy();
+    expect(fixture.nativeElement.querySelectorAll('mifosx-onboarding-board mifosx-operations-dashboard')).toHaveLength(
+      1
+    );
+    expect(fixture.nativeElement.querySelector('mifosx-onboarding-tasks')).toBeNull();
+
+    await selectTab(2);
+    expect(tabs[2].getAttribute('aria-selected')).toBe('true');
+    expect(fixture.nativeElement.querySelector('mifosx-commercial-panel')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('mifosx-operations-dashboard')).toBeNull();
   });
 
   it.each([
     { origination: 'without', permissions: [] as string[] },
     { origination: 'with', permissions: ['READ_LOAN'] }
   ])(
-    'opens the Operations tab for a task link from a board $origination the Origination tab',
+    'opens Onboarding Board for a task link from a board $origination the Origination tab',
     async ({ permissions }) => {
       await create(permissions, true);
       queryParams.next(convertToParamMap({ operationsTask: 'loan:1:approval' }));
@@ -166,12 +181,12 @@ describe('DashboardComponent', () => {
       await fixture.whenStable();
       fixture.detectChanges();
 
-      expect(fixture.nativeElement.querySelectorAll('[role="tab"]')[3].getAttribute('aria-selected')).toBe('true');
+      expect(fixture.nativeElement.querySelectorAll('[role="tab"]')[1].getAttribute('aria-selected')).toBe('true');
       expect(fixture.nativeElement.querySelector('mifosx-operations-dashboard')).toBeTruthy();
     }
   );
 
-  it('clears the task link when leaving Operations so the same link opens it again', async () => {
+  it('clears the task link when leaving Onboarding Board so the same link opens it again', async () => {
     await create();
     const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockImplementation(() => {
       queryParams.next(convertToParamMap({}));
@@ -180,28 +195,28 @@ describe('DashboardComponent', () => {
     const tabs = fixture.nativeElement.querySelectorAll('[role="tab"]');
     const link = convertToParamMap({ operationsTask: 'loan:1:approval' });
 
-    await selectTab(1);
+    await selectTab(2);
     expect(navigate).not.toHaveBeenCalled();
 
     queryParams.next(link);
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(tabs[3].getAttribute('aria-selected')).toBe('true');
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
 
-    await selectTab(1);
+    await selectTab(2);
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(navigate).toHaveBeenCalledWith(
       [],
       expect.objectContaining({ queryParams: { operationsTask: null }, queryParamsHandling: 'merge', replaceUrl: true })
     );
-    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
+    expect(tabs[2].getAttribute('aria-selected')).toBe('true');
 
     queryParams.next(link);
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
-    expect(tabs[3].getAttribute('aria-selected')).toBe('true');
+    expect(tabs[1].getAttribute('aria-selected')).toBe('true');
   });
 
   it('restores the existing dashboard content when switching back', async () => {

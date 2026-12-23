@@ -6,7 +6,17 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-@if (!transactionData.type.contra) {
+@if (isAccountTransfer) {
+  <div class="container m-b-20 transaction-buttons layout-align-end gap-2percent">
+    <button
+      mat-raised-button
+      color="primary"
+      [routerLink]="['../../transfer-funds', 'account-transfers', transactionData.transfer.id]"
+    >
+      <fa-icon icon="right-left" class="m-r-10"></fa-icon>{{ 'labels.text.View Account Transfer' | translate }}
+    </button>
+  </div>
+} @else if (!transactionData.type.contra) {
   <div class="container m-b-20 transaction-buttons layout-align-end gap-2percent">
     <span *mifosxHasPermission="adjustPermission">
       <button
@@ -63,6 +73,11 @@
           <span class="txn-status-pill txn-status-pill--reversed">
             <span class="txn-status-dot"></span>
             {{ 'labels.inputs.Reversed' | translate }}
+          </span>
+        } @else if (isAccountTransfer) {
+          <span class="txn-status-pill txn-status-pill--linked">
+            <span class="txn-status-dot"></span>
+            {{ 'labels.text.Account Transfer' | translate }}
           </span>
         } @else if (existTransactionRelations) {
           <span class="txn-status-pill txn-status-pill--linked">

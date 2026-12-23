@@ -90,9 +90,5 @@ export interface AnalyticsWidgetState {
     latitude: number;
     longitude: number;
     country: string;
-    clients: number;
-    loans: number;
-    savings: number;
-    collected: number;
   }[];
 }

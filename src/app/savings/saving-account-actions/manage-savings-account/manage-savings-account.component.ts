@@ -17,6 +17,7 @@ import { SystemService } from 'app/system/system.service';
 import { MatCard, MatCardTitle, MatCardContent, MatCardActions } from '@angular/material/card';
 import { InputAmountComponent } from '../../../shared/input-amount/input-amount.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 type TransactionCommandType = 'holdamount' | 'blockaccount' | 'blockdeposit' | 'blockwithdrawal';
 
@@ -46,6 +47,7 @@ export class ManageSavingsAccountComponent implements OnInit {
   private router = inject(Router);
   private systemService = inject(SystemService);
   private settingsService = inject(SettingsService);
+  private pendingApproval = inject(PendingApprovalService);
 
   @Input() currency: Currency;
   /** Minimum date allowed. */
@@ -172,6 +174,7 @@ export class ManageSavingsAccountComponent implements OnInit {
       this.savingsService
         .executeSavingsAccountTransactionsCommand(this.savingAccountId, command, payload)
         .subscribe((response: any) => {
+          this.pendingApproval.handle(response);
           this.router.navigate(['../../transactions'], { relativeTo: this.route });
         });
     } else {
@@ -188,6 +191,7 @@ export class ManageSavingsAccountComponent implements OnInit {
       this.savingsService
         .executeSavingsAccountCommand(this.savingAccountId, command, payload)
         .subscribe((response: any) => {
+          this.pendingApproval.handle(response);
           this.router.navigate(['../../transactions'], { relativeTo: this.route });
         });
     }
