@@ -9259,7 +9259,10 @@
     "staleInventory": "Não foi possível atualizar as existências. As quantidades apresentadas são um rascunho; atualize novamente as existências antes de concluir.",
     "quantitiesCleared": "Algumas denominações mudaram desde a última atualização, pelo que as respetivas quantidades foram limpas. Reveja a troca.",
     "outcomeUnknown": "Não foi possível confirmar o resultado da troca. Tente novamente para o verificar com a mesma referência; não será processada duas vezes.",
-    "receiptFailed": "A troca foi concluída, mas não foi possível obter o recibo. Imprima novamente o recibo."
+    "receiptFailed": "A troca foi concluída, mas não foi possível obter o recibo. Imprima novamente o recibo.",
+    "sessionActive": "Uma sessão de depósitos múltiplos mantém numerário do cliente nesta caixa. Conclua ou cancele essa sessão antes de trocar numerário em {{currency}}.",
+    "noStock": "Esta caixa não tem numerário em {{currency}} na data comercial atual.",
+    "noStockHint": "Aprovisione a caixa em Abertura e aprovisionamento de caixa e depois atualize as existências."
   },
   "eod": {
     "cashier": "Caixa",

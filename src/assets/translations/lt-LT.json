@@ -9259,7 +9259,10 @@
     "staleInventory": "Nepavyko atnaujinti atsargų. Rodomi kiekiai yra juodraštis; prieš užbaigdami atsargas atnaujinkite dar kartą.",
     "quantitiesCleared": "Kai kurie nominalai pasikeitė nuo paskutinio atnaujinimo, todėl jų kiekiai buvo išvalyti. Patikrinkite keitimą.",
     "outcomeUnknown": "Nepavyko patvirtinti keitimo rezultato. Bandykite dar kartą, kad patikrintumėte jį su ta pačia nuoroda; jis nebus apdorotas du kartus.",
-    "receiptFailed": "Keitimas atliktas, tačiau kvito gauti nepavyko. Atspausdinkite kvitą dar kartą."
+    "receiptFailed": "Keitimas atliktas, tačiau kvito gauti nepavyko. Atspausdinkite kvitą dar kartą.",
+    "sessionActive": "Kelių indėlių sesija šioje kasoje laiko kliento grynuosius pinigus. Prieš keisdami {{currency}} grynuosius, užbaikite arba atšaukite tą sesiją.",
+    "noStock": "Šioje kasoje dabartinei darbo datai nėra {{currency}} grynųjų pinigų.",
+    "noStockHint": "Aprūpinkite kasą per „Kasos atidarymas ir aprūpinimas grynaisiais“, tada atnaujinkite atsargas."
   },
   "eod": {
     "cashier": "Kasininkas",

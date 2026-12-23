@@ -9259,7 +9259,10 @@
     "staleInventory": "Krājumus neizdevās atjaunināt. Parādītie daudzumi ir melnraksts; pirms pabeigšanas atjauniniet krājumus vēlreiz.",
     "quantitiesCleared": "Dažas nominālvērtības kopš pēdējās atjaunināšanas ir mainījušās, tāpēc to daudzumi tika notīrīti. Pārbaudiet maiņu.",
     "outcomeUnknown": "Maiņas rezultātu neizdevās apstiprināt. Mēģiniet vēlreiz, lai to pārbaudītu ar to pašu atsauci; tā netiks apstrādāta divreiz.",
-    "receiptFailed": "Maiņa ir pabeigta, taču kvīti neizdevās iegūt. Izdrukājiet kvīti vēlreiz."
+    "receiptFailed": "Maiņa ir pabeigta, taču kvīti neizdevās iegūt. Izdrukājiet kvīti vēlreiz.",
+    "sessionActive": "Vairāku noguldījumu sesija šajā kasē tur klienta skaidro naudu. Pirms {{currency}} skaidras naudas maiņas pabeidziet vai atceliet šo sesiju.",
+    "noStock": "Šajā kasē pašreizējā darba datumā nav {{currency}} skaidras naudas.",
+    "noStockHint": "Nodrošiniet kasi ar skaidru naudu sadaļā “Kases atvēršana un skaidras naudas nodrošināšana”, pēc tam atjauniniet krājumus."
   },
   "eod": {
     "cashier": "Kasieris",
