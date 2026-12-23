@@ -135,4 +135,29 @@ describe('EditStandingInstructionsComponent', () => {
     const data = accountTransfersService.updateStandingInstructionsData.mock.calls[0][1];
     expect(data.recurrenceOnMonthDay).toBe('20/7 dd MMMM');
   });
+
+  it('should open and save an As per dues instruction, which has no recurrence frequency', () => {
+    const dues: any = standingInstruction({
+      instructionType: { id: 2 },
+      recurrenceType: { id: 2 },
+      recurrenceOnDay: 0,
+      recurrenceOnMonth: 0
+    });
+    delete dues.recurrenceFrequency;
+    delete dues.recurrenceInterval;
+    delete dues.amount;
+    const component = createComponent(dues);
+
+    expect(component.editStandingInstructionsForm.getRawValue().name).toBe('Monthly loan repayment');
+    expect(component.editStandingInstructionsForm.value.recurrenceType).toBe(2);
+    expect(component.editStandingInstructionsForm.valid).toBe(true);
+
+    component.submit();
+
+    const data = accountTransfersService.updateStandingInstructionsData.mock.calls[0][1];
+    const sent = JSON.parse(JSON.stringify(data));
+    expect(sent).not.toHaveProperty('recurrenceFrequency');
+    expect(sent).not.toHaveProperty('recurrenceInterval');
+    expect(sent).not.toHaveProperty('amount');
+  });
 });

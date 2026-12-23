@@ -109,7 +109,8 @@ export class EditStandingInstructionsComponent implements OnInit {
       validTill: this.standingInstructionsData.validTill && new Date(this.standingInstructionsData.validTill),
       recurrenceType: this.standingInstructionsData.recurrenceType.id,
       recurrenceInterval: this.standingInstructionsData.recurrenceInterval,
-      recurrenceFrequency: this.standingInstructionsData.recurrenceFrequency.id,
+      // An As per dues instruction has no recurrence frequency.
+      recurrenceFrequency: this.standingInstructionsData.recurrenceFrequency?.id,
       recurrenceOnMonthDay: this.getRecurrenceOnMonthDay()
     });
   }
