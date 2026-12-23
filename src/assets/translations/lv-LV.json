@@ -150,14 +150,14 @@
   },
   "cashInventory": {
     "title": "Kases inventāra uzraudzība",
-    "description": "Pārskatiet skaidras naudas un čeku inventāru pēc glabātāja, darījuma veida un valūtas.",
+    "description": "Pārskatiet skaidras naudas un čeku inventāru pēc lietotāja, darījuma veida un valūtas.",
     "all": "Visi",
     "apply": "Lietot filtrus",
     "retry": "Mēģināt vēlreiz",
     "lastUpdated": "Pēdējoreiz atjaunināts",
     "lastCutOff": "Pēdējā slēgšana",
     "filters": {
-      "custodian": "Lietotājs / Glabātājs",
+      "custodian": "Lietotājs",
       "transactionType": "Darījuma veids",
       "currency": "Valūta",
       "showLastCutOff": "Rādīt pēdējo slēgšanu"
@@ -167,7 +167,7 @@
       "CHECK": "Čeks"
     },
     "columns": {
-      "user": "Lietotājs / Glabātājs",
+      "user": "Lietotājs",
       "name": "Nosaukums",
       "type": "Veids",
       "currency": "Valūta",
@@ -188,7 +188,7 @@
       "context": "Neizdevās ielādēt kases inventāra filtrus.",
       "inventory": "Neizdevās ielādēt kases inventāru.",
       "forbidden": "Jums nav atļaujas skatīt kases inventāru.",
-      "custodianUnavailable": "Atlasītais glabātājs neeksistē vai ir ārpus jūsu piekļuves tvēruma. Izvēlieties citu glabātāju vai atlasiet Visi.",
+      "custodianUnavailable": "Atlasītais lietotājs neeksistē vai ir ārpus jūsu piekļuves tvēruma. Izvēlieties citu lietotāju vai atlasiet Visi.",
       "currencyUnsupported": "Atlasītā valūta nav iespējota. Izvēlieties citu valūtu vai atlasiet Visi.",
       "transactionTypeInvalid": "Atlasītais darījuma veids netiek atbalstīts. Izvēlieties Skaidra nauda, Čeks vai Visi.",
       "invalidFilters": "Atlasītie filtri tika noraidīti. Pārskatiet tos un lietojiet filtrus vēlreiz."

@@ -150,14 +150,14 @@
   },
   "cashInventory": {
     "title": "Sledování pokladní zásoby",
-    "description": "Kontrolujte zásobu hotovosti a šeků podle správce, typu transakce a měny.",
+    "description": "Kontrolujte zásobu hotovosti a šeků podle uživatele, typu transakce a měny.",
     "all": "Vše",
     "apply": "Použít filtry",
     "retry": "Zkusit znovu",
     "lastUpdated": "Poslední aktualizace",
     "lastCutOff": "Poslední uzávěrka",
     "filters": {
-      "custodian": "Uživatel / Správce",
+      "custodian": "Uživatel",
       "transactionType": "Typ transakce",
       "currency": "Měna",
       "showLastCutOff": "Zobrazit poslední uzávěrku"
@@ -167,7 +167,7 @@
       "CHECK": "Šek"
     },
     "columns": {
-      "user": "Uživatel / Správce",
+      "user": "Uživatel",
       "name": "Název",
       "type": "Typ",
       "currency": "Měna",
@@ -188,7 +188,7 @@
       "context": "Filtry pokladní zásoby nelze načíst.",
       "inventory": "Pokladní zásobu nelze načíst.",
       "forbidden": "Nemáte oprávnění zobrazit pokladní zásobu.",
-      "custodianUnavailable": "Vybraný správce neexistuje nebo je mimo rozsah vašeho přístupu. Vyberte jiného správce nebo možnost Vše.",
+      "custodianUnavailable": "Vybraný uživatel neexistuje nebo je mimo rozsah vašeho přístupu. Vyberte jiného uživatele nebo možnost Vše.",
       "currencyUnsupported": "Vybraná měna není povolena. Vyberte jinou měnu nebo možnost Vše.",
       "transactionTypeInvalid": "Vybraný typ transakce není podporován. Vyberte Hotovost, Šek nebo Vše.",
       "invalidFilters": "Vybrané filtry byly zamítnuty. Zkontrolujte je a použijte filtry znovu."

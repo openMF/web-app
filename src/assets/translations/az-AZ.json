@@ -150,14 +150,14 @@
   },
   "cashInventory": {
     "title": "Kassa inventarının monitorinqi",
-    "description": "Nağd pul və çek inventarını məsul şəxs, əməliyyat növü və valyuta üzrə nəzərdən keçirin.",
+    "description": "Nağd pul və çek inventarını istifadəçi, əməliyyat növü və valyuta üzrə nəzərdən keçirin.",
     "all": "Hamısı",
     "apply": "Filtrləri tətbiq et",
     "retry": "Yenidən cəhd et",
     "lastUpdated": "Son yenilənmə",
     "lastCutOff": "Son bağlanış",
     "filters": {
-      "custodian": "İstifadəçi / Məsul şəxs",
+      "custodian": "İstifadəçi",
       "transactionType": "Əməliyyat növü",
       "currency": "Valyuta",
       "showLastCutOff": "Son bağlanışı göstər"
@@ -167,7 +167,7 @@
       "CHECK": "Çek"
     },
     "columns": {
-      "user": "İstifadəçi / Məsul şəxs",
+      "user": "İstifadəçi",
       "name": "Ad",
       "type": "Növ",
       "currency": "Valyuta",
@@ -188,7 +188,7 @@
       "context": "Kassa inventarı filtrlərini yükləmək mümkün olmadı.",
       "inventory": "Kassa inventarını yükləmək mümkün olmadı.",
       "forbidden": "Kassa inventarına baxmaq icazəniz yoxdur.",
-      "custodianUnavailable": "Seçilmiş məsul şəxs mövcud deyil və ya giriş əhatənizdən kənardadır. Başqa məsul şəxs və ya Hamısı seçin.",
+      "custodianUnavailable": "Seçilmiş istifadəçi mövcud deyil və ya giriş əhatənizdən kənardadır. Başqa istifadəçi və ya Hamısı seçin.",
       "currencyUnsupported": "Seçilmiş valyuta aktiv deyil. Başqa valyuta və ya Hamısı seçin.",
       "transactionTypeInvalid": "Seçilmiş əməliyyat növü dəstəklənmir. Nağd pul, Çek və ya Hamısı seçin.",
       "invalidFilters": "Seçilmiş filtrlər rədd edildi. Onları yoxlayın və filtrləri yenidən tətbiq edin."
