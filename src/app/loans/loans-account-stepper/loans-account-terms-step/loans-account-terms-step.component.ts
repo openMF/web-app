@@ -1246,6 +1246,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           this.totalMultiDisbursed += principal;
           this.isMultiDisbursedCompleted = this.totalMultiDisbursed === currentPrincipalAmount;
           this.pristine = false;
+          this.cdr.markForCheck();
         }
       }
     });
@@ -1268,6 +1269,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
         this.totalMultiDisbursed -= principal;
         this.isMultiDisbursedCompleted = this.totalMultiDisbursed === currentPrincipalAmount;
         this.pristine = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -1326,6 +1328,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
         } else {
           this.isCollateralSufficient = false;
         }
+        this.cdr.markForCheck();
       }
     });
   }
@@ -1356,6 +1359,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
         } else {
           this.isCollateralSufficient = false;
         }
+        this.cdr.markForCheck();
       }
     });
   }
