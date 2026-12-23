@@ -11,7 +11,8 @@ import { expect, test } from '../fixtures/auth-session';
 test.describe('WEB-1256 Base Teller transaction history', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
-      window.print = () => undefined;
+      // Browsers announce the end of printing; the screen leaves print mode only then.
+      window.print = () => window.dispatchEvent(new Event('afterprint'));
     });
   });
 
@@ -74,7 +75,7 @@ test.describe('WEB-1256 Base Teller transaction history', () => {
       ],
       [
         'concept',
-        'Demo water verification'
+        'Demo Water Verification'
       ]
     ]) {
       await page.locator(`mat-select[formcontrolname="${control}"]`).click();
@@ -98,7 +99,7 @@ test.describe('WEB-1256 Base Teller transaction history', () => {
         response.status() === 200
       );
     });
-    await page.getByRole('button', { name: 'Search', exact: true }).click();
+    await page.locator('mifosx-transaction-history').getByRole('button', { name: 'Search', exact: true }).click();
     const filteredBody = await (await filteredResponse).json();
     expect(filteredBody.totalFilteredRecords).toBe(1);
     await expect(page.getByText('SP-2026-10-03-9E08ADDB57F9')).toBeVisible();
@@ -117,7 +118,7 @@ test.describe('WEB-1256 Base Teller transaction history', () => {
     await page.getByRole('button', { name: 'Denomination Details' }).click();
     const denominationBody = await (await denominationsResponse).json();
     expect(denominationBody.operationDenominations[0].quantity).toBe(1);
-    await expect(page.getByText('EUR-20')).toBeVisible();
+    await expect(page.getByText('EUR-20', { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Change Given' })).toBeVisible();
 
     const receiptResponse = page.waitForResponse(

@@ -9004,7 +9004,9 @@
       "amount": "Importo",
       "generatedAt": "Generato il",
       "totalRecords": "Record totali",
-      "notApplicable": "Non applicabile"
+      "notApplicable": "Non applicabile",
+      "unavailable": "Non disponibile",
+      "multipleCurrencies": "Più valute"
     },
     "actions": {
       "search": "Cerca",
@@ -9013,7 +9015,8 @@
       "denominationDetails": "Dettagli tagli",
       "reprintReceipt": "Ristampa ricevuta",
       "printResults": "Stampa risultati",
-      "retry": "Riprova"
+      "retry": "Riprova",
+      "printSummary": "Stampa riepilogo della transazione"
     },
     "states": {
       "loadingFilters": "Caricamento filtri…",
@@ -9022,7 +9025,10 @@
       "loadingDenominations": "Caricamento dettagli tagli…",
       "noTransactions": "Nessuna transazione trovata.",
       "noDenominations": "Nessun dettaglio dei tagli disponibile per questa transazione.",
-      "selectTransaction": "Seleziona una transazione per visualizzarne i dettagli."
+      "selectTransaction": "Seleziona una transazione per visualizzarne i dettagli.",
+      "denominationsNotApplicable": "Questa transazione non ha movimentato contante fisico, quindi non ha tagli.",
+      "denominationsPartial": "I tagli registrati non corrispondono all’importo in contanti di questa transazione; alcuni potrebbero mancare.",
+      "noChange": "Nessun resto erogato."
     },
     "errors": {
       "context": "Impossibile caricare i filtri della cronologia.",
@@ -9037,7 +9043,10 @@
       "report": "Impossibile caricare il report della cronologia."
     },
     "receipt": {
-      "reprintNotice": "Ristampa – copia della ricevuta originale"
+      "reprintNotice": "Ristampa – copia della ricevuta originale",
+      "summaryTitle": "Riepilogo della transazione",
+      "summaryNotice": "Non è una ricevuta – stampato dai dati registrati della transazione",
+      "summaryHint": "In alternativa è possibile stampare un riepilogo dei dati registrati."
     },
     "validation": {
       "dateRange": "Data da deve essere precedente o uguale a Data a.",
@@ -9046,6 +9055,52 @@
     "denominationTypes": {
       "BANKNOTE": "Banconota",
       "COIN": "Moneta"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Deposito di risparmio",
+      "CASH_WITHDRAWAL": "Prelievo di contanti",
+      "OPEN_SAVINGS_ACCOUNT": "Apri conto di risparmio",
+      "SETTLE_RETURNED_CHECK": "Salda assegno restituito",
+      "PAY_SERVICE": "Paga servizio",
+      "PAY_CREDIT": "Paga credito",
+      "ALLOCATE_CASH": "Assegna contanti",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Trasferimento di contanti tra cassieri",
+      "CASH_DRAWER_PICKUP": "Prelievo di cassa",
+      "ACCOUNT_TRANSFER": "Trasferimento tra conti",
+      "CASH_EXCHANGE": "Cambio di contanti",
+      "CLOSE_CASHIER": "Chiusura di cassa",
+      "DEPOSIT_IN_TRANSIT": "Deposito in transito",
+      "BANK_DEPOSIT": "Deposito bancario",
+      "CASH_ALLOCATION": "Assegnazione di contanti",
+      "CASH_SETTLEMENT": "Regolamento di contanti",
+      "CASH_IN": "Entrata di contanti",
+      "CASH_OUT": "Uscita di contanti",
+      "CASHIER_TRANSACTION": "Transazione di cassa",
+      "REVERSE_TRANSACTION": "Storna transazione",
+      "SAVINGS_WITHDRAWAL": "Prelievo di risparmio",
+      "SAVINGS_ACCOUNT_OPENING": "Apertura conto di risparmio",
+      "RETURNED_CHECK_PAYMENT": "Pagamento assegno restituito",
+      "LOAN_REPAYMENT": "Rimborso prestito",
+      "SAFE_VAULT_OPENING": "Apertura cassaforte",
+      "HEAD_CASHIER_ALLOCATION": "Dotazione del cassiere capo",
+      "OPERATIONAL_TELLER_ALLOCATION": "Dotazione del cassiere operativo",
+      "CASHIER_RECONCILIATION": "Riconciliazione di cassa",
+      "CASH_OPERATION": "Operazione in contanti",
+      "NATIVE_CASHIER_TRANSACTION": "Transazione di cassa nativa",
+      "SERVICE_PAYMENT": "Pagamento di servizio",
+      "CREDIT_PAYMENT": "Pagamento di credito",
+      "INTERNAL_MOVEMENT": "Movimento interno",
+      "MIXED": "Misto",
+      "REVERSAL": "Storno",
+      "PROCESSING": "In elaborazione",
+      "OPEN": "Aperto",
+      "DEPOSIT_POSTED": "Deposito registrato",
+      "ACCOUNT_CREATED": "Conto creato",
+      "APPROVED": "Approvato",
+      "ACTIVATED": "Attivato",
+      "FUNDED": "Finanziato",
+      "SETTLED": "Saldato",
+      "RECONCILIATION_REQUIRED": "Riconciliazione richiesta"
     }
   },
   "enrollmentStatus": {

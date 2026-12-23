@@ -9004,7 +9004,9 @@
       "amount": "Summa",
       "generatedAt": "Izveidots",
       "totalRecords": "Ierakstu kopskaits",
-      "notApplicable": "Nav piemērojams"
+      "notApplicable": "Nav piemērojams",
+      "unavailable": "Nav pieejams",
+      "multipleCurrencies": "Vairākas valūtas"
     },
     "actions": {
       "search": "Meklēt",
@@ -9013,7 +9015,8 @@
       "denominationDetails": "Nominālu informācija",
       "reprintReceipt": "Drukāt kvīti atkārtoti",
       "printResults": "Drukāt rezultātus",
-      "retry": "Mēģināt vēlreiz"
+      "retry": "Mēģināt vēlreiz",
+      "printSummary": "Drukāt darījuma kopsavilkumu"
     },
     "states": {
       "loadingFilters": "Ielādē filtrus…",
@@ -9022,7 +9025,10 @@
       "loadingDenominations": "Ielādē nominālu informāciju…",
       "noTransactions": "Darījumi nav atrasti.",
       "noDenominations": "Šim darījumam nominālu informācija nav pieejama.",
-      "selectTransaction": "Izvēlieties darījumu, lai skatītu tā informāciju."
+      "selectTransaction": "Izvēlieties darījumu, lai skatītu tā informāciju.",
+      "denominationsNotApplicable": "Šajā darījumā fiziska skaidra nauda netika pārvietota, tāpēc nominālu nav.",
+      "denominationsPartial": "Reģistrētie nomināli nesakrīt ar šī darījuma skaidras naudas summu; daži var trūkt.",
+      "noChange": "Atlikums netika izdots."
     },
     "errors": {
       "context": "Neizdevās ielādēt darījumu vēstures filtrus.",
@@ -9037,7 +9043,10 @@
       "report": "Neizdevās ielādēt darījumu vēstures pārskatu."
     },
     "receipt": {
-      "reprintNotice": "Atkārtota izdruka – oriģinālās kvīts kopija"
+      "reprintNotice": "Atkārtota izdruka – oriģinālās kvīts kopija",
+      "summaryTitle": "Darījuma kopsavilkums",
+      "summaryNotice": "Nav kvīts – izdrukāts no reģistrētajiem darījuma datiem",
+      "summaryHint": "Tā vietā varat izdrukāt reģistrēto datu kopsavilkumu."
     },
     "validation": {
       "dateRange": "Datumam no jābūt pirms datuma līdz vai vienādam ar to.",
@@ -9046,6 +9055,52 @@
     "denominationTypes": {
       "BANKNOTE": "Banknote",
       "COIN": "Monēta"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Krājkonta iemaksa",
+      "CASH_WITHDRAWAL": "Skaidras naudas izņemšana",
+      "OPEN_SAVINGS_ACCOUNT": "Atvērt krājkontu",
+      "SETTLE_RETURNED_CHECK": "Apmaksāt atgrieztu čeku",
+      "PAY_SERVICE": "Apmaksāt pakalpojumu",
+      "PAY_CREDIT": "Apmaksāt kredītu",
+      "ALLOCATE_CASH": "Piešķirt skaidru naudu",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Skaidras naudas pārskaitījums starp kasieriem",
+      "CASH_DRAWER_PICKUP": "Kases līdzekļu savākšana",
+      "ACCOUNT_TRANSFER": "Pārskaitījums starp kontiem",
+      "CASH_EXCHANGE": "Skaidras naudas maiņa",
+      "CLOSE_CASHIER": "Kases slēgšana",
+      "DEPOSIT_IN_TRANSIT": "Depozīts tranzītā",
+      "BANK_DEPOSIT": "Bankas depozīts",
+      "CASH_ALLOCATION": "Skaidras naudas piešķiršana",
+      "CASH_SETTLEMENT": "Skaidras naudas norēķins",
+      "CASH_IN": "Skaidras naudas iemaksa",
+      "CASH_OUT": "Skaidras naudas izmaksa",
+      "CASHIER_TRANSACTION": "Kasiera darījums",
+      "REVERSE_TRANSACTION": "Atcelt darījumu",
+      "SAVINGS_WITHDRAWAL": "Krājkonta izmaksa",
+      "SAVINGS_ACCOUNT_OPENING": "Krājkonta atvēršana",
+      "RETURNED_CHECK_PAYMENT": "Atgriezta čeka apmaksa",
+      "LOAN_REPAYMENT": "Aizdevuma atmaksa",
+      "SAFE_VAULT_OPENING": "Seifa atvēršana",
+      "HEAD_CASHIER_ALLOCATION": "Galvenā kasiera nodrošināšana",
+      "OPERATIONAL_TELLER_ALLOCATION": "Operatīvā kasiera nodrošināšana",
+      "CASHIER_RECONCILIATION": "Kases saskaņošana",
+      "CASH_OPERATION": "Skaidras naudas operācija",
+      "NATIVE_CASHIER_TRANSACTION": "Vietējais kasiera darījums",
+      "SERVICE_PAYMENT": "Pakalpojuma maksājums",
+      "CREDIT_PAYMENT": "Kredīta maksājums",
+      "INTERNAL_MOVEMENT": "Iekšēja kustība",
+      "MIXED": "Jaukts",
+      "REVERSAL": "Atcelšana",
+      "PROCESSING": "Tiek apstrādāts",
+      "OPEN": "Atvērts",
+      "DEPOSIT_POSTED": "Iemaksa iegrāmatota",
+      "ACCOUNT_CREATED": "Konts izveidots",
+      "APPROVED": "Apstiprināts",
+      "ACTIVATED": "Aktivizēts",
+      "FUNDED": "Finansēts",
+      "SETTLED": "Nokārtots",
+      "RECONCILIATION_REQUIRED": "Nepieciešama saskaņošana"
     }
   },
   "enrollmentStatus": {

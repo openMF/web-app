@@ -9006,7 +9006,9 @@
       "amount": "Částka",
       "generatedAt": "Vygenerováno",
       "totalRecords": "Celkem záznamů",
-      "notApplicable": "Neuplatňuje se"
+      "notApplicable": "Neuplatňuje se",
+      "unavailable": "Není k dispozici",
+      "multipleCurrencies": "Více měn"
     },
     "actions": {
       "search": "Hledat",
@@ -9015,7 +9017,8 @@
       "denominationDetails": "Podrobnosti nominálů",
       "reprintReceipt": "Znovu vytisknout účtenku",
       "printResults": "Vytisknout výsledky",
-      "retry": "Zkusit znovu"
+      "retry": "Zkusit znovu",
+      "printSummary": "Vytisknout souhrn transakce"
     },
     "states": {
       "loadingFilters": "Načítání filtrů…",
@@ -9024,7 +9027,10 @@
       "loadingDenominations": "Načítání podrobností nominálů…",
       "noTransactions": "Nebyly nalezeny žádné transakce.",
       "noDenominations": "Pro tuto transakci nejsou k dispozici podrobnosti nominálů.",
-      "selectTransaction": "Vyberte transakci pro zobrazení podrobností."
+      "selectTransaction": "Vyberte transakci pro zobrazení podrobností.",
+      "denominationsNotApplicable": "Při této transakci se nepohybovala fyzická hotovost, proto nemá žádné nominály.",
+      "denominationsPartial": "Zaznamenané nominály neodpovídají hotovostní částce této transakce; některé mohou chybět.",
+      "noChange": "Nebyla vrácena žádná hotovost."
     },
     "errors": {
       "context": "Filtry historie transakcí nelze načíst.",
@@ -9039,7 +9045,10 @@
       "report": "Přehled historie transakcí nelze načíst."
     },
     "receipt": {
-      "reprintNotice": "Opakovaný tisk – kopie původní účtenky"
+      "reprintNotice": "Opakovaný tisk – kopie původní účtenky",
+      "summaryTitle": "Souhrn transakce",
+      "summaryNotice": "Není účtenka – vytištěno ze zaznamenaných údajů o transakci",
+      "summaryHint": "Místo toho můžete vytisknout souhrn zaznamenaných údajů."
     },
     "validation": {
       "dateRange": "Datum od musí být dřívější nebo stejné jako datum do.",
@@ -9048,6 +9057,52 @@
     "denominationTypes": {
       "BANKNOTE": "Bankovka",
       "COIN": "Mince"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Vklad na spoření",
+      "CASH_WITHDRAWAL": "Výběr hotovosti",
+      "OPEN_SAVINGS_ACCOUNT": "Otevřít spořicí účet",
+      "SETTLE_RETURNED_CHECK": "Uhradit vrácený šek",
+      "PAY_SERVICE": "Zaplatit službu",
+      "PAY_CREDIT": "Zaplatit úvěr",
+      "ALLOCATE_CASH": "Přidělit hotovost",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Převod hotovosti mezi pokladníky",
+      "CASH_DRAWER_PICKUP": "Odvod z pokladny",
+      "ACCOUNT_TRANSFER": "Převod mezi účty",
+      "CASH_EXCHANGE": "Směna hotovosti",
+      "CLOSE_CASHIER": "Uzavření pokladny",
+      "DEPOSIT_IN_TRANSIT": "Vklad na cestě",
+      "BANK_DEPOSIT": "Bankovní vklad",
+      "CASH_ALLOCATION": "Přidělení hotovosti",
+      "CASH_SETTLEMENT": "Vyúčtování hotovosti",
+      "CASH_IN": "Příjem hotovosti",
+      "CASH_OUT": "Výdej hotovosti",
+      "CASHIER_TRANSACTION": "Pokladní transakce",
+      "REVERSE_TRANSACTION": "Stornovat transakci",
+      "SAVINGS_WITHDRAWAL": "Výběr ze spoření",
+      "SAVINGS_ACCOUNT_OPENING": "Otevření spořicího účtu",
+      "RETURNED_CHECK_PAYMENT": "Úhrada vráceného šeku",
+      "LOAN_REPAYMENT": "Splátka úvěru",
+      "SAFE_VAULT_OPENING": "Otevření trezoru",
+      "HEAD_CASHIER_ALLOCATION": "Zásobení hlavního pokladníka",
+      "OPERATIONAL_TELLER_ALLOCATION": "Zásobení provozního pokladníka",
+      "CASHIER_RECONCILIATION": "Odsouhlasení pokladny",
+      "CASH_OPERATION": "Hotovostní operace",
+      "NATIVE_CASHIER_TRANSACTION": "Nativní pokladní transakce",
+      "SERVICE_PAYMENT": "Platba za službu",
+      "CREDIT_PAYMENT": "Platba úvěru",
+      "INTERNAL_MOVEMENT": "Interní pohyb",
+      "MIXED": "Smíšené",
+      "REVERSAL": "Storno",
+      "PROCESSING": "Zpracovává se",
+      "OPEN": "Otevřeno",
+      "DEPOSIT_POSTED": "Vklad zaúčtován",
+      "ACCOUNT_CREATED": "Účet vytvořen",
+      "APPROVED": "Schváleno",
+      "ACTIVATED": "Aktivováno",
+      "FUNDED": "Financováno",
+      "SETTLED": "Vyrovnáno",
+      "RECONCILIATION_REQUIRED": "Vyžaduje odsouhlasení"
     }
   },
   "enrollmentStatus": {

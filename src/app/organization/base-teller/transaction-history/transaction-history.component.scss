@@ -39,9 +39,14 @@
   .filter-actions,
   .detail-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     align-items: center;
     min-height: 56px;
+
+    button {
+      white-space: nowrap;
+    }
   }
 
   .loading-state,
@@ -56,7 +61,7 @@
   }
 
   .error-state {
-    color: var(--mat-sys-error);
+    color: var(--mat-sys-error, var(--ds-alert));
   }
 
   .empty-state {
@@ -76,6 +81,16 @@
   .amount {
     white-space: nowrap;
     text-align: end;
+  }
+
+  .wrap {
+    overflow-wrap: anywhere;
+  }
+
+  // An inset bar marks the row in both themes without depending on the background colour alone.
+  .selected-row {
+    background: var(--ds-blue-50);
+    box-shadow: inset 4px 0 0 var(--ds-blue-600);
   }
 
   .totals-grid {
@@ -141,8 +156,13 @@
     margin-bottom: 24px;
 
     table {
-      min-width: 720px;
+      min-width: 0;
+      max-width: 720px;
     }
+  }
+
+  .denomination-id {
+    display: block;
   }
 }
 
@@ -163,6 +183,11 @@
   .transaction-history {
     .page-heading {
       flex-direction: column;
+    }
+
+    // The four columns fit a phone without sideways scrolling.
+    .denomination-table :is(th, td) {
+      padding-inline: 6px;
     }
 
     .filter-grid,
@@ -205,6 +230,11 @@
       border: 1px solid #000;
       overflow-wrap: anywhere;
       text-align: start;
+    }
+
+    .numeric {
+      font-variant-numeric: tabular-nums;
+      text-align: end;
     }
   }
 

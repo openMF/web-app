@@ -9006,7 +9006,9 @@
       "amount": "Betrag",
       "generatedAt": "Erstellt am",
       "totalRecords": "Datensätze gesamt",
-      "notApplicable": "Nicht zutreffend"
+      "notApplicable": "Nicht zutreffend",
+      "unavailable": "Nicht verfügbar",
+      "multipleCurrencies": "Mehrere Währungen"
     },
     "actions": {
       "search": "Suchen",
@@ -9015,7 +9017,8 @@
       "denominationDetails": "Stückelungsdetails",
       "reprintReceipt": "Beleg erneut drucken",
       "printResults": "Ergebnisse drucken",
-      "retry": "Erneut versuchen"
+      "retry": "Erneut versuchen",
+      "printSummary": "Transaktionsübersicht drucken"
     },
     "states": {
       "loadingFilters": "Suchfilter werden geladen…",
@@ -9024,7 +9027,10 @@
       "loadingDenominations": "Stückelungsdetails werden geladen…",
       "noTransactions": "Keine Transaktionen gefunden.",
       "noDenominations": "Für diese Transaktion sind keine Stückelungsdetails verfügbar.",
-      "selectTransaction": "Wählen Sie eine Transaktion aus, um Details anzuzeigen."
+      "selectTransaction": "Wählen Sie eine Transaktion aus, um Details anzuzeigen.",
+      "denominationsNotApplicable": "Bei dieser Transaktion wurde kein Bargeld bewegt, daher gibt es keine Stückelung.",
+      "denominationsPartial": "Die erfasste Stückelung ergibt nicht den Bargeldbetrag dieser Transaktion; möglicherweise fehlen Angaben.",
+      "noChange": "Es wurde kein Wechselgeld ausgegeben."
     },
     "errors": {
       "context": "Filter für den Transaktionsverlauf konnten nicht geladen werden.",
@@ -9039,7 +9045,10 @@
       "report": "Bericht zum Transaktionsverlauf konnte nicht geladen werden."
     },
     "receipt": {
-      "reprintNotice": "Nachdruck – Kopie des Originalbelegs"
+      "reprintNotice": "Nachdruck – Kopie des Originalbelegs",
+      "summaryTitle": "Transaktionsübersicht",
+      "summaryNotice": "Kein Beleg – aus den erfassten Transaktionsdaten gedruckt",
+      "summaryHint": "Sie können stattdessen eine Übersicht der erfassten Daten drucken."
     },
     "validation": {
       "dateRange": "Datum von muss vor oder gleich Datum bis sein.",
@@ -9048,6 +9057,52 @@
     "denominationTypes": {
       "BANKNOTE": "Banknote",
       "COIN": "Münze"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Spareinzahlung",
+      "CASH_WITHDRAWAL": "Barauszahlung",
+      "OPEN_SAVINGS_ACCOUNT": "Sparkonto eröffnen",
+      "SETTLE_RETURNED_CHECK": "Zurückgegebenen Scheck begleichen",
+      "PAY_SERVICE": "Service bezahlen",
+      "PAY_CREDIT": "Kredit bezahlen",
+      "ALLOCATE_CASH": "Bargeld zuweisen",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Bargeldtransfer zwischen Kassierern",
+      "CASH_DRAWER_PICKUP": "Kassenentnahme",
+      "ACCOUNT_TRANSFER": "Kontoübertragung",
+      "CASH_EXCHANGE": "Bargeldwechsel",
+      "CLOSE_CASHIER": "Kassenabschluss",
+      "DEPOSIT_IN_TRANSIT": "Einzahlung unterwegs",
+      "BANK_DEPOSIT": "Bankeinzahlung",
+      "CASH_ALLOCATION": "Bargeldzuweisung",
+      "CASH_SETTLEMENT": "Bargeldabrechnung",
+      "CASH_IN": "Bargeldeingang",
+      "CASH_OUT": "Bargeldausgang",
+      "CASHIER_TRANSACTION": "Kassenbuchung",
+      "REVERSE_TRANSACTION": "Transaktion stornieren",
+      "SAVINGS_WITHDRAWAL": "Sparauszahlung",
+      "SAVINGS_ACCOUNT_OPENING": "Sparkontoeröffnung",
+      "RETURNED_CHECK_PAYMENT": "Zahlung für zurückgegebenen Scheck",
+      "LOAN_REPAYMENT": "Kreditrückzahlung",
+      "SAFE_VAULT_OPENING": "Tresoröffnung",
+      "HEAD_CASHIER_ALLOCATION": "Bargeldbereitstellung für Hauptkassierer",
+      "OPERATIONAL_TELLER_ALLOCATION": "Bargeldbereitstellung für Schalterkassierer",
+      "CASHIER_RECONCILIATION": "Kassenabstimmung",
+      "CASH_OPERATION": "Bargeldvorgang",
+      "NATIVE_CASHIER_TRANSACTION": "Native Kassenbuchung",
+      "SERVICE_PAYMENT": "Servicezahlung",
+      "CREDIT_PAYMENT": "Kreditzahlung",
+      "INTERNAL_MOVEMENT": "Interne Bewegung",
+      "MIXED": "Gemischt",
+      "REVERSAL": "Stornierung",
+      "PROCESSING": "Wird verarbeitet",
+      "OPEN": "Offen",
+      "DEPOSIT_POSTED": "Einzahlung gebucht",
+      "ACCOUNT_CREATED": "Konto erstellt",
+      "APPROVED": "Genehmigt",
+      "ACTIVATED": "Aktiviert",
+      "FUNDED": "Finanziert",
+      "SETTLED": "Beglichen",
+      "RECONCILIATION_REQUIRED": "Abstimmung erforderlich"
     }
   },
   "enrollmentStatus": {

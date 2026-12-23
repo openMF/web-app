@@ -8670,7 +8670,9 @@
       "amount": "Məbləğ",
       "generatedAt": "Yaradılma vaxtı",
       "totalRecords": "Ümumi qeydlər",
-      "notApplicable": "Tətbiq edilmir"
+      "notApplicable": "Tətbiq edilmir",
+      "unavailable": "Mövcud deyil",
+      "multipleCurrencies": "Bir neçə valyuta"
     },
     "actions": {
       "search": "Axtar",
@@ -8679,7 +8681,8 @@
       "denominationDetails": "Nominal məlumatları",
       "reprintReceipt": "Qəbzi yenidən çap et",
       "printResults": "Nəticələri çap et",
-      "retry": "Yenidən cəhd et"
+      "retry": "Yenidən cəhd et",
+      "printSummary": "Əməliyyat xülasəsini çap et"
     },
     "states": {
       "loadingFilters": "Filtrlər yüklənir…",
@@ -8688,7 +8691,10 @@
       "loadingDenominations": "Nominal məlumatları yüklənir…",
       "noTransactions": "Əməliyyat tapılmadı.",
       "noDenominations": "Bu əməliyyat üçün nominal məlumatı mövcud deyil.",
-      "selectTransaction": "Məlumatlarına baxmaq üçün əməliyyat seçin."
+      "selectTransaction": "Məlumatlarına baxmaq üçün əməliyyat seçin.",
+      "denominationsNotApplicable": "Bu əməliyyatda fiziki nağd pul hərəkət etməyib, ona görə nominal yoxdur.",
+      "denominationsPartial": "Qeydə alınmış nominallar bu əməliyyatın nağd məbləğinə uyğun gəlmir; bəziləri çatışmaya bilər.",
+      "noChange": "Qalıq verilməyib."
     },
     "errors": {
       "context": "Əməliyyat tarixçəsi filtrlərini yükləmək mümkün olmadı.",
@@ -8703,7 +8709,10 @@
       "report": "Əməliyyat tarixçəsi hesabatını yükləmək mümkün olmadı."
     },
     "receipt": {
-      "reprintNotice": "Təkrar çap — orijinal qəbzin surəti"
+      "reprintNotice": "Təkrar çap — orijinal qəbzin surəti",
+      "summaryTitle": "Əməliyyat xülasəsi",
+      "summaryNotice": "Qəbz deyil — əməliyyatın qeydə alınmış məlumatlarından çap olunub",
+      "summaryHint": "Əvəzində qeydə alınmış məlumatların xülasəsini çap edə bilərsiniz."
     },
     "validation": {
       "dateRange": "Başlanğıc tarixi son tarixdən əvvəl və ya ona bərabər olmalıdır.",
@@ -8712,6 +8721,52 @@
     "denominationTypes": {
       "BANKNOTE": "Əskinas",
       "COIN": "Sikkə"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Əmanət mədaxili",
+      "CASH_WITHDRAWAL": "Nağd pul çıxarışı",
+      "OPEN_SAVINGS_ACCOUNT": "Əmanət hesabı aç",
+      "SETTLE_RETURNED_CHECK": "Qaytarılmış çeki ödə",
+      "PAY_SERVICE": "Xidməti ödə",
+      "PAY_CREDIT": "Krediti ödə",
+      "ALLOCATE_CASH": "Nağd pul ayır",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Kassirlər arasında nağd pul köçürməsi",
+      "CASH_DRAWER_PICKUP": "Kassadan nağd pul götürülməsi",
+      "ACCOUNT_TRANSFER": "Hesablar arasında köçürmə",
+      "CASH_EXCHANGE": "Nağd pul mübadiləsi",
+      "CLOSE_CASHIER": "Kassanın bağlanması",
+      "DEPOSIT_IN_TRANSIT": "Yolda olan depozit",
+      "BANK_DEPOSIT": "Bank depoziti",
+      "CASH_ALLOCATION": "Nağd pul ayrılması",
+      "CASH_SETTLEMENT": "Nağd pul hesablaşması",
+      "CASH_IN": "Nağd pul daxilolması",
+      "CASH_OUT": "Nağd pul məxarici",
+      "CASHIER_TRANSACTION": "Kassir əməliyyatı",
+      "REVERSE_TRANSACTION": "Əməliyyatı ləğv et",
+      "SAVINGS_WITHDRAWAL": "Əmanətdən çıxarış",
+      "SAVINGS_ACCOUNT_OPENING": "Əmanət hesabının açılması",
+      "RETURNED_CHECK_PAYMENT": "Qaytarılmış çekin ödənişi",
+      "LOAN_REPAYMENT": "Kreditin qaytarılması",
+      "SAFE_VAULT_OPENING": "Seyfin açılması",
+      "HEAD_CASHIER_ALLOCATION": "Baş kassirin təminatı",
+      "OPERATIONAL_TELLER_ALLOCATION": "Əməliyyat kassirinin təminatı",
+      "CASHIER_RECONCILIATION": "Kassanın üzləşdirilməsi",
+      "CASH_OPERATION": "Nağd pul əməliyyatı",
+      "NATIVE_CASHIER_TRANSACTION": "Daxili kassir əməliyyatı",
+      "SERVICE_PAYMENT": "Xidmət ödənişi",
+      "CREDIT_PAYMENT": "Kredit ödənişi",
+      "INTERNAL_MOVEMENT": "Daxili hərəkət",
+      "MIXED": "Qarışıq",
+      "REVERSAL": "Ləğvetmə",
+      "PROCESSING": "Emal olunur",
+      "OPEN": "Açıq",
+      "DEPOSIT_POSTED": "Depozit qeydə alınıb",
+      "ACCOUNT_CREATED": "Hesab yaradılıb",
+      "APPROVED": "Təsdiqlənib",
+      "ACTIVATED": "Aktivləşdirilib",
+      "FUNDED": "Maliyyələşdirilib",
+      "SETTLED": "Hesablaşılıb",
+      "RECONCILIATION_REQUIRED": "Üzləşdirmə tələb olunur"
     }
   },
   "enrollmentStatus": {

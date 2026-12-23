@@ -1001,6 +1001,13 @@ mat-card {
     background: #fff;
   }
 
+  // On screen the page is exactly one viewport high and clips the rest, which on paper cut everything after page one.
+  html:has(mifosx-transaction-history :is(.receipt-print.print-active, .report-print)),
+  body:has(mifosx-transaction-history :is(.receipt-print.print-active, .report-print)) {
+    overflow: visible !important;
+    height: auto !important;
+  }
+
   body:has(mifosx-end-of-day-closing) .cdk-overlay-container {
     display: none !important;
   }

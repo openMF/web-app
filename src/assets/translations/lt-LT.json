@@ -9004,7 +9004,9 @@
       "amount": "Suma",
       "generatedAt": "Sugeneruota",
       "totalRecords": "Iš viso įrašų",
-      "notApplicable": "Netaikoma"
+      "notApplicable": "Netaikoma",
+      "unavailable": "Nepasiekiama",
+      "multipleCurrencies": "Kelios valiutos"
     },
     "actions": {
       "search": "Ieškoti",
@@ -9013,7 +9015,8 @@
       "denominationDetails": "Nominalų informacija",
       "reprintReceipt": "Pakartotinai spausdinti kvitą",
       "printResults": "Spausdinti rezultatus",
-      "retry": "Bandyti dar kartą"
+      "retry": "Bandyti dar kartą",
+      "printSummary": "Spausdinti operacijos suvestinę"
     },
     "states": {
       "loadingFilters": "Įkeliami filtrai…",
@@ -9022,7 +9025,10 @@
       "loadingDenominations": "Įkeliama nominalų informacija…",
       "noTransactions": "Operacijų nerasta.",
       "noDenominations": "Šiai operacijai nominalų informacijos nėra.",
-      "selectTransaction": "Pasirinkite operaciją, kad matytumėte jos informaciją."
+      "selectTransaction": "Pasirinkite operaciją, kad matytumėte jos informaciją.",
+      "denominationsNotApplicable": "Šios operacijos metu fiziniai grynieji nejudėjo, todėl nominalų nėra.",
+      "denominationsPartial": "Užregistruoti nominalai nesutampa su šios operacijos grynųjų suma; kai kurių gali trūkti.",
+      "noChange": "Grąža neatiduota."
     },
     "errors": {
       "context": "Nepavyko įkelti operacijų istorijos filtrų.",
@@ -9037,7 +9043,10 @@
       "report": "Nepavyko įkelti operacijų istorijos ataskaitos."
     },
     "receipt": {
-      "reprintNotice": "Pakartotinis spausdinimas – originalaus kvito kopija"
+      "reprintNotice": "Pakartotinis spausdinimas – originalaus kvito kopija",
+      "summaryTitle": "Operacijos suvestinė",
+      "summaryNotice": "Ne kvitas – išspausdinta iš užregistruotų operacijos duomenų",
+      "summaryHint": "Vietoj to galite išspausdinti užregistruotų duomenų suvestinę."
     },
     "validation": {
       "dateRange": "Data nuo turi būti ankstesnė arba lygi datai iki.",
@@ -9046,6 +9055,52 @@
     "denominationTypes": {
       "BANKNOTE": "Banknotas",
       "COIN": "Moneta"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Taupomoji įmoka",
+      "CASH_WITHDRAWAL": "Grynųjų išėmimas",
+      "OPEN_SAVINGS_ACCOUNT": "Atidaryti taupomąją sąskaitą",
+      "SETTLE_RETURNED_CHECK": "Apmokėti grąžintą čekį",
+      "PAY_SERVICE": "Mokėti už paslaugą",
+      "PAY_CREDIT": "Mokėti paskolą",
+      "ALLOCATE_CASH": "Paskirstyti grynuosius",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Grynųjų pervedimas tarp kasininkų",
+      "CASH_DRAWER_PICKUP": "Kasos lėšų paėmimas",
+      "ACCOUNT_TRANSFER": "Pervedimas tarp sąskaitų",
+      "CASH_EXCHANGE": "Grynųjų pinigų keitimas",
+      "CLOSE_CASHIER": "Kasos uždarymas",
+      "DEPOSIT_IN_TRANSIT": "Įmoka kelyje",
+      "BANK_DEPOSIT": "Banko indėlis",
+      "CASH_ALLOCATION": "Grynųjų pinigų paskirstymas",
+      "CASH_SETTLEMENT": "Grynųjų pinigų atsiskaitymas",
+      "CASH_IN": "Grynųjų įnešimas",
+      "CASH_OUT": "Grynųjų išmokėjimas",
+      "CASHIER_TRANSACTION": "Kasininko operacija",
+      "REVERSE_TRANSACTION": "Atšaukti operaciją",
+      "SAVINGS_WITHDRAWAL": "Taupomųjų lėšų išėmimas",
+      "SAVINGS_ACCOUNT_OPENING": "Taupomosios sąskaitos atidarymas",
+      "RETURNED_CHECK_PAYMENT": "Grąžinto čekio apmokėjimas",
+      "LOAN_REPAYMENT": "Paskolos grąžinimas",
+      "SAFE_VAULT_OPENING": "Seifo atidarymas",
+      "HEAD_CASHIER_ALLOCATION": "Vyriausiojo kasininko aprūpinimas",
+      "OPERATIONAL_TELLER_ALLOCATION": "Operacinio kasininko aprūpinimas",
+      "CASHIER_RECONCILIATION": "Kasos suderinimas",
+      "CASH_OPERATION": "Grynųjų pinigų operacija",
+      "NATIVE_CASHIER_TRANSACTION": "Vietinė kasininko operacija",
+      "SERVICE_PAYMENT": "Mokėjimas už paslaugas",
+      "CREDIT_PAYMENT": "Kredito mokėjimas",
+      "INTERNAL_MOVEMENT": "Vidinis judėjimas",
+      "MIXED": "Mišrus",
+      "REVERSAL": "Atšaukimas",
+      "PROCESSING": "Apdorojama",
+      "OPEN": "Atidaryta",
+      "DEPOSIT_POSTED": "Įmoka užregistruota",
+      "ACCOUNT_CREATED": "Sąskaita sukurta",
+      "APPROVED": "Patvirtinta",
+      "ACTIVATED": "Aktyvuota",
+      "FUNDED": "Finansuota",
+      "SETTLED": "Atsiskaityta",
+      "RECONCILIATION_REQUIRED": "Reikia suderinti"
     }
   },
   "enrollmentStatus": {

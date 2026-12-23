@@ -34,17 +34,28 @@ Response:
 
 `historyId` is `{SOURCE_TYPE}:{numericSourceId}`. The response is `{ historyId, transactionDate, client, operation, concept, reference, teller, status, currencyCode, decimalPlaces, cashReceived, checksReceived, change, adjustment, total, cancellation, receiptSupported }`. `client`, `teller`, financial fields, and `{ reason, user, date }` cancellation data can be null.
 
+The API omits null properties from every response, so a missing property means null, never zero. `currencyCode` is null for a transaction that moved several currencies.
+
 ## Denomination contract
 
 `GET /v2/base-teller/transaction-history/{historyId}/denominations`
 
 Response: `{ historyId, operationDenominationsSupported, operationDenominations, changeDenominationsSupported, changeDenominations }`. Each line is `{ currencyCode, denominationId, denominationValue, quantity, amount, denominationType }`. Unsupported or uncaptured data is HTTP 200 with a false support flag and empty list; no breakdown may be inferred.
 
+`receivedDenominations` and `deliveredDenominations` carry the two sides of a cash exchange. A reversal stores both sides in `operationDenominations`, with `IN` or `OUT` as the `denominationType`.
+
+Since WEB-1721 the response also has:
+
+- `denominationStatus`: `COMPLETE` (the recorded lines add up to the stored cash amount), `PARTIAL`, `NOT_RECORDED` or `NOT_APPLICABLE` (no physical cash moved).
+- `applicableDenominations: { currencyCode, denominationId, denominationValue, denominationType }[]`: the catalog denominations that were available at the time. They are not recorded lines. The web app shows the unused ones with a quantity of zero only when the status is `COMPLETE`.
+
+Older plugin versions omit both; the web app then shows the recorded lines without completing them.
+
 ## Receipt contract
 
 `GET /v2/base-teller/transaction-history/{historyId}/receipt`
 
-Response: `{ historyId, sourceType, sourceId, receipt }`, where `receipt` is the structured source-authoritative receipt DTO. Unsupported receipts use `error.msg.base.teller.transaction.history.receipt.unsupported`.
+Response: `{ historyId, sourceType, sourceId, receipt }`, where `receipt` is the structured source-authoritative receipt DTO. Unsupported receipts use `error.msg.base.teller.transaction.history.receipt.unsupported`; for those the web app prints a transaction summary from the detail and denomination responses, labelled as not being a receipt.
 
 ## Report contract
 

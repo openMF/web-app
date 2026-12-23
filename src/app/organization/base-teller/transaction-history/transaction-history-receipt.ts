@@ -29,9 +29,20 @@ import {
 } from '../cash-transfers-between-tellers/cash-transfer.models';
 import { ClosingCashier } from '../end-of-day-cash-closing/end-of-day-closing.models';
 import { WithdrawalAccount, WithdrawalCustomer, WithdrawalRecord } from '../withdrawals/withdrawal.models';
-import { Decimal, toDecimal } from '../workspace/teller-decimal';
+import { Decimal, compareDecimal, toDecimal } from '../workspace/teller-decimal';
+import {
+  DENOMINATION_KINDS,
+  DenominationKind,
+  DenominationState,
+  denominationRows,
+  denominationState,
+  denominationTypeKey
+} from './transaction-history-denominations';
+import { HistoryCodeKind, historyCodeFallback, historyCodeKey } from './transaction-history-labels';
 import {
   TransactionHistoryContext,
+  TransactionHistoryDenominationLine,
+  TransactionHistoryDenominations,
   TransactionHistoryDetail,
   TransactionHistoryOption,
   TransactionHistoryReceipt
@@ -44,6 +55,9 @@ import {
  * payload differs per source type. Each supported source has an explicit mapper that reads an allowlist of fields named
  * after the existing web-app model for that DTO. Nothing else in the payload is printed: no customer or account
  * objects, balances, internal identifiers or unknown fields. Amounts stay exact decimals; nothing is recalculated.
+ *
+ * Sources that never issued a receipt (native cashier transactions, cash operations, reversals) get a transaction
+ * summary instead. It holds only the recorded history fields and is labelled as not being a receipt.
  */
 
 /** Source types the backend can reprint (`TransactionHistoryReadPlatformServiceImpl#receipt`). */
@@ -95,6 +109,8 @@ export interface ReceiptDenominationLine {
 
 export interface ReceiptDenominationTable {
   heading: string;
+  /** Which recorded breakdown the table prints. */
+  kind: DenominationKind;
   currencyCode: string;
   decimalPlaces: number | null;
   lines: ReceiptDenominationLine[];
@@ -109,13 +125,17 @@ export interface ReceiptCheckLine {
 }
 
 export interface ReceiptDocument {
+  /** `summary`: the source issued no receipt, so the recorded transaction data is printed under its own title. */
+  kind: 'receipt' | 'summary';
   historyId: string;
-  sourceType: ReceiptSourceType;
+  sourceType: ReceiptSourceType | null;
   reference: string;
   transactionDate: string | null;
   sections: ReceiptSection[];
   denominations: ReceiptDenominationTable[];
   checks: ReceiptCheckLine[];
+  /** Explains a missing or partial denomination breakdown on a summary. */
+  noteKey?: string;
 }
 
 /** `unsupported`: no mapper for the source type; `mismatch`: not the selected record; `malformed`: invalid payload. */
@@ -132,14 +152,19 @@ export const RECEIPT_ERRORS = {
 } as const;
 
 const HISTORY_ERROR = 'error.msg.base.teller.transaction.history.';
-const STATUS_KEYS: Readonly<Record<string, string>> = {
-  COMPLETED: extract('accountTransfer.COMPLETED'),
-  REVERSED: extract('accountTransfer.REVERSED'),
-  IN_PROGRESS: extract('creditPayment.status.IN_PROGRESS'),
-  PENDING_COLLECTION: extract('creditPayment.status.PENDING_COLLECTION'),
-  CLEARED: extract('creditPayment.status.CLEARED'),
-  RETURNED: extract('creditPayment.status.RETURNED'),
-  FAILED: extract('creditPayment.status.FAILED')
+
+export const DENOMINATION_STATE_KEYS: Readonly<Partial<Record<DenominationState, string>>> = {
+  NOT_RECORDED: extract('transactionHistory.states.noDenominations'),
+  NOT_APPLICABLE: extract('transactionHistory.states.denominationsNotApplicable'),
+  PARTIAL: extract('transactionHistory.states.denominationsPartial')
+};
+
+/** Section heading of each breakdown on paper. */
+const DENOMINATION_HEADINGS: Readonly<Record<DenominationKind, string>> = {
+  operation: extract('transactionHistory.sections.denominations'),
+  received: extract('cashExchange.received'),
+  delivered: extract('cashExchange.delivered'),
+  change: extract('transactionHistory.sections.changeGiven')
 };
 
 const LABELS = {
@@ -152,7 +177,6 @@ const LABELS = {
   checkAmount: extract('labels.inputs.Check Amount'),
   checkNumber: extract('labels.inputs.Check Number'),
   customer: extract('labels.inputs.Customer'),
-  denominations: extract('transactionHistory.sections.denominations'),
   office: extract('labels.inputs.Office'),
   operator: extract('labels.inputs.Operator'),
   paymentMethod: extract('labels.inputs.Payment Method'),
@@ -160,11 +184,15 @@ const LABELS = {
   totalPaid: extract('labels.inputs.Total Paid')
 };
 
-/** Builds the printable receipt, or reports why it cannot be printed. Never throws for a bad payload. */
+/**
+ * Builds the printable receipt, or reports why it cannot be printed. Never throws for a bad payload. `breakdown` adds the
+ * denominations the teller did not use, so the paper shows the same table as the screen.
+ */
 export function buildReceiptDocument(
   response: TransactionHistoryReceipt,
   detail: TransactionHistoryDetail,
-  context?: TransactionHistoryContext
+  context?: TransactionHistoryContext,
+  breakdown?: TransactionHistoryDenominations
 ): ReceiptResult {
   if (!response || typeof response !== 'object') {
     return { problem: 'malformed' };
@@ -200,6 +228,7 @@ export function buildReceiptDocument(
     const body = MAPPERS[sourceType as ReceiptSourceType](response.receipt, scope);
     return {
       document: {
+        kind: 'receipt',
         historyId,
         sourceType: sourceType as ReceiptSourceType,
         reference: body.reference,
@@ -208,7 +237,7 @@ export function buildReceiptDocument(
           summary(detail, sourceType as ReceiptSourceType, body.status, context),
           ...body.sections
         ].filter((section) => section.fields.length > 0),
-        denominations: body.denominations ?? [],
+        denominations: (body.denominations ?? []).map((table) => completeTable(table, breakdown)),
         checks: body.checks ?? []
       }
     };
@@ -218,6 +247,40 @@ export function buildReceiptDocument(
     }
     throw error;
   }
+}
+
+/** Prints what the history recorded about a transaction whose source never issued a receipt. */
+export function buildSummaryDocument(
+  detail: TransactionHistoryDetail,
+  breakdown: TransactionHistoryDenominations,
+  context?: TransactionHistoryContext
+): ReceiptDocument {
+  const code = detail.currencyCode?.trim().toUpperCase();
+  const currency = code ? { code, places: decimalPlaces(detail.decimalPlaces) } : null;
+  const amount = (label: string, value: number | null | undefined) =>
+    moneyField(label, currency ? money(value, currency) : null);
+  return {
+    kind: 'summary',
+    historyId: detail.historyId,
+    sourceType: null,
+    reference: detail.reference,
+    transactionDate: instant(detail.transactionDate),
+    sections: [
+      summary(detail, null, null, context),
+      section([
+        field(LABELS.office, text(detail.teller?.officeName)),
+        field(LABELS.customer, customerName(detail.client?.displayName)),
+        amount(extract('transactionHistory.fields.cashReceived'), detail.cashReceived),
+        amount(extract('transactionHistory.fields.checksReceived'), detail.checksReceived),
+        amount(extract('transactionHistory.fields.change'), detail.change),
+        amount(extract('transactionHistory.fields.adjustment'), detail.adjustment),
+        amount(extract('transactionHistory.fields.total'), detail.total)
+      ])
+    ].filter((entry) => entry.fields.length > 0),
+    denominations: DENOMINATION_KINDS.flatMap((kind) => summaryTables(breakdown, kind, currency, context)),
+    checks: [],
+    noteKey: DENOMINATION_STATE_KEYS[denominationState(breakdown, detail)]
+  };
 }
 
 export function receiptProblemKey(problem: ReceiptProblem): string {
@@ -279,24 +342,20 @@ function errorCodes(body: unknown): string[] {
 
 function summary(
   detail: TransactionHistoryDetail,
-  sourceType: ReceiptSourceType,
+  sourceType: ReceiptSourceType | null,
   receiptStatus: string | null | undefined,
   context?: TransactionHistoryContext
 ): ReceiptSection {
   const status = detail.status === 'REVERSED' ? detail.status : (receiptStatus ?? detail.status);
-  const statusKey = Object.hasOwn(STATUS_KEYS, status) ? STATUS_KEYS[status] : undefined;
-  const statusLabel = extract('transactionHistory.fields.status');
   const accountTransfer = sourceType === 'ACCOUNT_TRANSFER';
   return section([
     accountTransfer
       ? null
-      : field(extract('transactionHistory.fields.operation'), optionLabel(context?.operations, detail.operation)),
+      : codeField(extract('transactionHistory.fields.operation'), 'operation', detail.operation, context?.operations),
     accountTransfer
       ? null
-      : field(extract('transactionHistory.fields.concept'), optionLabel(context?.concepts, detail.concept)),
-    statusKey
-      ? { label: statusLabel, valueKey: statusKey }
-      : field(statusLabel, optionLabel(context?.statuses, status)),
+      : codeField(extract('transactionHistory.fields.concept'), 'concept', detail.concept, context?.concepts),
+    codeField(extract('transactionHistory.fields.status'), 'status', status, context?.statuses),
     field(
       extract('transactionHistory.fields.teller'),
       detail.teller ? `${detail.teller.code} - ${detail.teller.name}` : null
@@ -304,8 +363,14 @@ function summary(
   ]);
 }
 
-function optionLabel(options: TransactionHistoryOption[] | undefined, code: string | null): string | null {
-  return code ? (options?.find((option) => option.code === code)?.label ?? code) : null;
+function codeField(
+  label: string,
+  kind: HistoryCodeKind,
+  code: string | null,
+  options: TransactionHistoryOption[] | undefined
+): ReceiptField | null {
+  const valueKey = historyCodeKey(kind, code);
+  return valueKey ? { label, valueKey } : field(label, code ? historyCodeFallback(kind, options, code) : null);
 }
 
 /* ---------- source mappers ---------- */
@@ -507,12 +572,12 @@ function cashAllocation(receipt: unknown, scope: Scope): ReceiptBody {
         moneyField(extract('cashAllocation.labels.totalCash'), requiredMoney(r.totalAmount, currency))
       ])
     ],
-    denominations: denominations<CashAllocationDenomination>(
-      LABELS.denominations,
-      r.denominations,
-      currency,
-      (line) => ({ value: line.value, quantity: line.quantity, type: line.type, amount: line.subtotal })
-    )
+    denominations: denominations<CashAllocationDenomination>('operation', r.denominations, currency, (line) => ({
+      value: line.value,
+      quantity: line.quantity,
+      type: line.type,
+      amount: line.subtotal
+    }))
   };
 }
 
@@ -566,8 +631,8 @@ function cashExchange(receipt: unknown, scope: Scope): ReceiptBody {
       ])
     ],
     denominations: [
-      ...denominations<ExchangeLine>(extract('cashExchange.received'), r.receivedDenominations, currency, pick),
-      ...denominations<ExchangeLine>(extract('cashExchange.delivered'), r.deliveredDenominations, currency, pick)
+      ...denominations<ExchangeLine>('received', r.receivedDenominations, currency, pick),
+      ...denominations<ExchangeLine>('delivered', r.deliveredDenominations, currency, pick)
     ]
   };
 }
@@ -593,7 +658,7 @@ function cashTransfer(receipt: unknown, scope: Scope): ReceiptBody {
       )
     ],
     denominations: currencies.flatMap(({ line, currency }) =>
-      denominations<TransferDenomination>(LABELS.denominations, line.denominations, currency, (item) => ({
+      denominations<TransferDenomination>('operation', line.denominations, currency, (item) => ({
         value: item.denominationValue,
         quantity: item.quantity,
         type: item.denominationType,
@@ -632,7 +697,7 @@ function cashDrawerPickup(receipt: unknown, scope: Scope): ReceiptBody {
       )
     ],
     denominations: currencies.flatMap(({ line, currency }) =>
-      denominations<ExchangeLine>(LABELS.denominations, line.cashDenominations, currency, (item) => ({
+      denominations<ExchangeLine>('operation', line.cashDenominations, currency, (item) => ({
         value: item.value,
         quantity: item.quantity,
         type: item.type,
@@ -676,7 +741,7 @@ function withdrawal(receipt: unknown, scope: Scope): ReceiptBody {
       ])
     ],
     denominations: denominations<WithdrawalRecord['denominations'][number]>(
-      LABELS.denominations,
+      'operation',
       r.denominations,
       currency,
       (line) => ({
@@ -867,38 +932,109 @@ interface PickedLine {
 
 /** Persisted denomination lines only. A missing breakdown yields no table; nothing is inferred from totals. */
 function denominations<T>(
-  heading: string,
+  kind: DenominationKind,
   lines: unknown,
   currency: Currency,
   pick: (line: Fields<T>) => PickedLine
 ): ReceiptDenominationTable[] {
   const mapped = list(lines).map((entry): ReceiptDenominationLine => {
     const line = pick(record<T>(entry));
-    const type = text(line.type);
     return {
       value: decimal(line.value) ?? malformed(),
       quantity: quantity(line.quantity),
       amount: decimal(line.amount),
-      typeKey: type === 'BANKNOTE' || type === 'COIN' ? `transactionHistory.denominationTypes.${type}` : null
+      typeKey: denominationTypeKey(text(line.type))
     };
   });
-  if (!mapped.length) {
-    return [];
+  return mapped.length ? [denominationTable(kind, mapped, currency)] : [];
+}
+
+function denominationTable(
+  kind: DenominationKind,
+  lines: ReceiptDenominationLine[],
+  currency: Currency
+): ReceiptDenominationTable {
+  return {
+    heading: DENOMINATION_HEADINGS[kind],
+    kind,
+    currencyCode: currency.code,
+    decimalPlaces: currency.places,
+    lines: [...lines].sort((left, right) => compareDecimal(right.value, left.value)),
+    hasTypes: lines.some((line) => line.typeKey !== null),
+    hasAmounts: lines.some((line) => line.amount !== null)
+  };
+}
+
+/**
+ * Adds the denominations the teller did not use to a receipt that left them out. The receipt's own lines always stay,
+ * and nothing is added unless the history records exactly the same cash.
+ */
+function completeTable(
+  table: ReceiptDenominationTable,
+  breakdown: TransactionHistoryDenominations | undefined
+): ReceiptDenominationTable {
+  const recorded = breakdown
+    ? historyLines(denominationRows(breakdown, table.kind).filter((line) => line.currencyCode === table.currencyCode))
+    : [];
+  const used = (lines: ReceiptDenominationLine[]) => lines.filter((line) => line.quantity > 0);
+  const twin = (line: ReceiptDenominationLine, lines: ReceiptDenominationLine[]) =>
+    lines.find((other) => compareDecimal(other.value, line.value) === 0);
+  const agrees =
+    used(recorded).length === used(table.lines).length &&
+    used(table.lines).every((line) => twin(line, recorded)?.quantity === line.quantity);
+  if (!agrees) {
+    return table;
   }
-  return [
-    {
-      heading,
-      currencyCode: currency.code,
-      decimalPlaces: currency.places,
-      lines: mapped,
-      hasTypes: mapped.some((line) => line.typeKey !== null),
-      hasAmounts: mapped.some((line) => line.amount !== null)
-    }
-  ];
+  return denominationTable(
+    table.kind,
+    [
+      ...table.lines.map((line) => ({
+        ...line,
+        amount: line.amount ?? twin(line, recorded)?.amount ?? null,
+        typeKey: line.typeKey ?? twin(line, recorded)?.typeKey ?? null
+      })),
+      ...recorded.filter((line) => !twin(line, table.lines))
+    ],
+    { code: table.currencyCode, places: table.decimalPlaces }
+  );
+}
+
+function summaryTables(
+  breakdown: TransactionHistoryDenominations,
+  kind: DenominationKind,
+  currency: Currency | null,
+  context?: TransactionHistoryContext
+): ReceiptDenominationTable[] {
+  const rows = denominationRows(breakdown, kind);
+  return [...new Set(rows.map((row) => row.currencyCode))].map((code) =>
+    denominationTable(kind, historyLines(rows.filter((row) => row.currencyCode === code)), {
+      code,
+      places:
+        code === currency?.code
+          ? currency.places
+          : decimalPlaces(context?.currencies.find((candidate) => candidate.code === code)?.decimalPlaces)
+    })
+  );
+}
+
+function historyLines(rows: TransactionHistoryDenominationLine[]): ReceiptDenominationLine[] {
+  return rows.flatMap((row) => {
+    const value = toDecimal(row.denominationValue);
+    return value
+      ? [
+          {
+            value,
+            quantity: row.quantity,
+            amount: toDecimal(row.amount),
+            typeKey: denominationTypeKey(row.denominationType)
+          }
+        ]
+      : [];
+  });
 }
 
 function tellerDenominations(lines: unknown, currency: Currency): ReceiptDenominationTable[] {
-  return denominations<CashDenomination>(LABELS.denominations, lines, currency, (line) => ({
+  return denominations<CashDenomination>('operation', lines, currency, (line) => ({
     value: line.value,
     quantity: line.quantity
   }));
