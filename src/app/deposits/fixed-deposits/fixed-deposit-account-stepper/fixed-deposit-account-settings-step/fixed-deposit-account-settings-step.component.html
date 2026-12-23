@@ -127,7 +127,7 @@
     @if (fixedDepositAccountSettingsForm.contains('transferToSavingsId')) {
       <mat-form-field class="flex-48 margin-b">
         <mat-label>{{ 'labels.inputs.Transfer to savings account' | translate }}</mat-label>
-        <mat-select formControlName="transferToSavingsId" required>
+        <mat-select formControlName="transferToSavingsId">
           @for (account of savingsAccountsData; track account) {
             <mat-option [value]="account.id"> ({{ account.accountNo }}) {{ account.savingsProductName }} </mat-option>
           }

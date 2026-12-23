@@ -1,0 +1,115 @@
+/**
+ * Copyright since 2026 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+import { CdkStepper } from '@angular/cdk/stepper';
+import { TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faArrowLeft, faArrowRight } from '@fortawesome/free-solid-svg-icons';
+import { TranslateModule } from '@ngx-translate/core';
+import { SettingsService } from 'app/settings/settings.service';
+import { FixedDepositAccountSettingsStepComponent } from './fixed-deposit-account-settings-step.component';
+
+describe('FixedDepositAccountSettingsStepComponent', () => {
+  /** The parts of the product template for client 12 that this step reads. */
+  const productTemplate = {
+    minDepositTerm: 1,
+    minDepositTermType: { id: 2 },
+    maxDepositTerm: 60,
+    maxDepositTermType: { id: 2 },
+    preClosurePenalApplicable: false,
+    withHoldTax: false,
+    savingsAccounts: [{ id: 13, accountNo: '000000013' }],
+    maturityInstructionOptions: [
+      { id: 100, value: 'Withdraw Deposit' },
+      { id: 200, value: 'Transfer to Savings' },
+      { id: 300, value: 'Re-Invest Maturity Amount' },
+      { id: 400, value: 'Re-Invest Principal Only' }
+    ]
+  };
+
+  function render(accountTemplate: any) {
+    TestBed.configureTestingModule({
+      imports: [
+        FixedDepositAccountSettingsStepComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        provideNoopAnimations(),
+        // The Previous and Next buttons belong to the stepper of the page.
+        { provide: CdkStepper, useValue: {} },
+        { provide: SettingsService, useValue: { businessDate: new Date(2026, 11, 22) } }
+      ]
+    });
+    TestBed.inject(FaIconLibrary).addIcons(faArrowLeft, faArrowRight);
+    const fixture = TestBed.createComponent(FixedDepositAccountSettingsStepComponent);
+    fixture.componentRef.setInput('fixedDepositsAccountTemplate', accountTemplate);
+    fixture.componentRef.setInput('fixedDepositsAccountProductTemplate', productTemplate);
+    fixture.detectChanges();
+    return fixture.componentInstance;
+  }
+
+  it.each([
+    [
+      200,
+      'Transfer to Savings'
+    ],
+    [
+      400,
+      'Re-Invest Principal Only'
+    ]
+  ])(
+    'keeps the maturity instruction %s (%s) and savings account 13 on Modify Application',
+    (id: number, value: string) => {
+      // GET /fixeddepositaccounts/{id}?template=true sends onAccountClosure and the savings account id.
+      const settings = render({
+        onAccountClosure: { id, value },
+        transferToSavingsId: 13,
+        transferInterestToSavings: false
+      }).fixedDepositAccountSettings;
+
+      expect(settings.maturityInstructionId).toBe(id);
+      expect(settings.transferToSavingsId).toBe(13);
+    }
+  );
+
+  it('keeps the savings account the user picked when the instruction changes from 200 to 400', () => {
+    const component = render({ onAccountClosure: { id: 200, value: 'Transfer to Savings' }, transferToSavingsId: 13 });
+    const form = component.fixedDepositAccountSettingsForm;
+
+    form.get('transferToSavingsId')!.setValue(14);
+    form.get('maturityInstructionId')!.setValue(400);
+
+    expect(component.fixedDepositAccountSettings.transferToSavingsId).toBe(14);
+  });
+
+  it('asks for a savings account only for Transfer to Savings', () => {
+    // Fineract does not need a savings account for 300 and 400, so an account created through the API may have none.
+    const form = render({
+      onAccountClosure: { id: 300, value: 'Re-Invest Maturity Amount' }
+    }).fixedDepositAccountSettingsForm;
+    const transferToSavingsId = form.get('transferToSavingsId')!;
+
+    expect(transferToSavingsId.valid).toBe(true);
+
+    form.get('maturityInstructionId')!.setValue(200);
+
+    expect(transferToSavingsId.hasError('required')).toBe(true);
+
+    form.get('maturityInstructionId')!.setValue(300);
+
+    expect(transferToSavingsId.valid).toBe(true);
+  });
+
+  it('leaves the maturity instruction empty for a new application', () => {
+    const settings = render({ clientId: 12 }).fixedDepositAccountSettings;
+
+    expect(settings.maturityInstructionId).toBeUndefined();
+    expect(settings.transferToSavingsId).toBeUndefined();
+  });
+});
