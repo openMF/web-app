@@ -6,19 +6,412 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-table {
-  width: 100%;
+:host {
+  display: block;
+  min-width: 0;
+}
 
-  .select-row:hover {
-    cursor: pointer;
+.codes {
+  --codes-accent: var(--brand-primary-500, #1074b9);
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .codes {
+  --codes-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+}
+
+// The lightened accent needs dark text on the selected chip.
+:host-context(.dark-theme) .codes-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.codes-icon-start {
+  margin-inline-end: 8px;
+}
+
+.codes-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+// ===== Summary =====
+.codes-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--codes-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.codes-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--codes-accent);
+  background-color: color-mix(in srgb, var(--codes-accent) 12%, transparent);
+  font-size: 18px;
+}
+
+.codes-summary-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.codes-summary-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.codes-summary-count {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+// ===== Chips: categories and types =====
+.codes-chips .mat-mdc-chip {
+  --mat-chip-container-height: 40px;
+  --mat-chip-container-shape-radius: 20px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--codes-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--codes-accent);
   }
 }
 
-// TODO: CONFIGURE THESE CLASSES GLOBALLY
-.system-defined {
-  color: #32cd32;
+.codes-categories {
+  margin-bottom: 16px;
 }
 
-.not-system-defined {
-  color: #f44366;
+.codes-chips-small .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+}
+
+.codes-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+// ===== Layout =====
+.codes-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.codes-card,
+.codes-detail {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.codes-card {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+// ===== Search and type =====
+.codes-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.codes-search {
+  flex: 1 1 240px;
+  max-width: 400px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.codes-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.codes-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-inline-start: auto;
+}
+
+.codes-progress {
+  height: 4px;
+}
+
+// ===== Table =====
+.codes-table-wrapper {
+  overflow-x: auto;
+}
+
+.codes-table {
+  --mat-table-row-item-container-height: 64px;
+  --mat-table-header-container-height: 48px;
+
+  width: 100%;
+  background-color: transparent;
+
+  .mat-mdc-header-cell {
+    color: var(--ds-text-2);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .mat-mdc-cell {
+    padding-block: 8px;
+  }
+}
+
+.codes-name-cell {
+  min-width: 240px;
+  overflow-wrap: anywhere;
+}
+
+.codes-name {
+  display: block;
+  font-weight: 500;
+}
+
+.codes-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ds-text-2);
+  white-space: nowrap;
+}
+
+.codes-actions-cell {
+  width: 56px;
+  text-align: end;
+}
+
+// Hover gives a light tint and a faint left bar; the selected row uses a stronger
+// tint and a solid bar, so the two stay distinguishable.
+.codes-row {
+  --codes-row-background: transparent;
+
+  background-color: var(--codes-row-background);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+
+  &:hover,
+  &:focus-visible {
+    --codes-row-background: color-mix(in srgb, var(--codes-accent) 6%, transparent);
+
+    box-shadow: inset 4px 0 0 color-mix(in srgb, var(--codes-accent) 40%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--codes-accent);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.codes-row.codes-row-selected {
+  --codes-row-background: color-mix(in srgb, var(--codes-accent) 12%, transparent);
+
+  box-shadow: inset 4px 0 0 var(--codes-accent);
+}
+
+// The dark theme stripes the rows of every table with !important, which would hide the tints.
+:host-context(.dark-theme) .codes .codes-table .codes-row {
+  background-color: var(--codes-row-background) !important;
+}
+
+// ===== Empty message =====
+.codes-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// ===== Badges =====
+.codes-badge {
+  --codes-badge-tone: var(--ds-text-2);
+  --codes-badge-bg: var(--ds-surface-alt);
+
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  min-height: 24px;
+  border-radius: 12px;
+  color: var(--codes-badge-tone);
+  background-color: var(--codes-badge-bg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.codes-badge-custom {
+  --codes-badge-tone: var(--codes-accent);
+  --codes-badge-bg: color-mix(in srgb, var(--codes-accent) 12%, transparent);
+}
+
+// ===== Details panel =====
+.codes-detail {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 360px;
+  max-width: 360px;
+  padding: 16px 24px 24px;
+}
+
+.codes-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.codes-detail-title {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.codes-detail-list {
+  display: grid;
+  grid-template-columns: max-content auto;
+  gap: 8px 16px;
+  margin: 8px 0 0;
+
+  dt {
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.codes-detail-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.codes-values {
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--ds-border);
+  border-radius: 8px;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 8px 16px;
+  }
+
+  li + li {
+    border-top: 1px solid var(--ds-border);
+  }
+}
+
+.codes-value-name {
+  flex: 1 1 128px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.codes-value-description {
+  flex-basis: 100%;
+}
+
+.codes-detail-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ds-text-2);
+}
+
+.codes-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+// ===== Narrow screens: the details panel moves below the table =====
+@media (width <= 1100px) {
+  .codes-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .codes-detail {
+    position: static;
+    flex-basis: auto;
+    max-width: none;
+  }
+}
+
+@media (width <= 600px) {
+  .codes {
+    padding: 16px 0;
+  }
+
+  .codes-filters {
+    margin-inline-start: 0;
+  }
 }
