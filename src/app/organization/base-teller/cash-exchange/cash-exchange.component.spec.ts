@@ -973,6 +973,17 @@ describe('CashExchangeComponent', () => {
           'CREATE_BASE_TELLER_CASH_ALLOCATION'
         ],
         true
+      ],
+      [
+        ['ALL_FUNCTIONS_READ'],
+        false
+      ],
+      [
+        [
+          'ALL_FUNCTIONS_READ',
+          'CREATE_BASE_TELLER_CASH_ALLOCATION'
+        ],
+        true
       ]
     ])('links to cash provisioning with %j: %s', (granted, linked) => {
       permissions(...granted);

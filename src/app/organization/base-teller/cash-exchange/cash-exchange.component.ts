@@ -19,6 +19,7 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { environment } from 'environments/environment';
 import { canConfigureDenominationCatalog } from '../denomination-catalog/denomination-catalog.guard';
+import { CONFIGURATION_LINKS } from '../workspace/teller-configuration-links';
 import { resolveLocale } from '../workspace/teller-workspace.view';
 import { CashExchangeService } from './cash-exchange.service';
 import {
@@ -177,10 +178,7 @@ export class CashExchangeComponent implements OnInit {
   /** Only users who can supply a drawer get a link to do so. */
   get canAllocateCash(): boolean {
     const permissions = this.auth.getCredentials()?.permissions ?? [];
-    return !environment.productionModeEnableRBAC || permissions.includes('ALL_FUNCTIONS') || [
-        'READ_BASE_TELLER_CASH_ALLOCATION',
-        'CREATE_BASE_TELLER_CASH_ALLOCATION'
-      ].every((permission) => permissions.includes(permission));
+    return !environment.productionModeEnableRBAC || CONFIGURATION_LINKS.provisioning.allowed(permissions);
   }
 
   /** The backend confirmed zero pieces of every denomination; an unknown inventory is an error instead. */
