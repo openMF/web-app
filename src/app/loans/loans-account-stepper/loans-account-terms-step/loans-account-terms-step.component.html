@@ -807,17 +807,17 @@
 
       <mat-form-field class="flex-fill flex-23">
         <mat-label>{{ 'labels.inputs.Grace on principal payment' | translate }}</mat-label>
-        <input type="number" matInput formControlName="graceOnPrincipalPayment" min="0" step="1" />
+        <input type="number" matInput mifosxPositiveNumber formControlName="graceOnPrincipalPayment" min="0" step="1" />
       </mat-form-field>
 
       <mat-form-field class="flex-fill flex-23">
         <mat-label>{{ 'labels.inputs.Grace on interest payment' | translate }}</mat-label>
-        <input type="number" matInput formControlName="graceOnInterestPayment" min="0" step="1" />
+        <input type="number" matInput mifosxPositiveNumber formControlName="graceOnInterestPayment" min="0" step="1" />
       </mat-form-field>
 
       <mat-form-field class="flex-48">
         <mat-label>{{ 'labels.inputs.On arrears ageing' | translate }}</mat-label>
-        <input type="number" matInput formControlName="graceOnArrearsAgeing" min="0" step="1" />
+        <input type="number" matInput mifosxPositiveNumber formControlName="graceOnArrearsAgeing" min="0" step="1" />
       </mat-form-field>
 
       @if (isDelinquencyEnabled()) {
