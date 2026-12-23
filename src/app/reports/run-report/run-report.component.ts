@@ -12,6 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
+import { finalize } from 'rxjs/operators';
 
 /** Custom Services */
 import { ReportsService } from '../reports.service';
@@ -605,7 +606,14 @@ export class RunReportComponent implements OnInit {
       decimalChoice: this.decimalChoice.value
       // exportCSV: true
     };
-    this.reportsService.getRunReportData(reportName, payload).subscribe((res: any) => {
+    const reportData = this.reportsService.getRunReportData(reportName, payload).pipe(
+      // Turn both run buttons on again, after an error too. The page is OnPush, so it needs markForCheck.
+      finalize(() => {
+        this.isProcessing = false;
+        this.cdr.markForCheck();
+      })
+    );
+    reportData.subscribe((res: any) => {
       if (res.data.length > 0) {
         this.alertService.alert({
           type: this.translateService.instant('errors.report.type'),
@@ -624,7 +632,6 @@ export class RunReportComponent implements OnInit {
           message: this.translateService.instant('errors.report.generatedNoData', { reportName })
         });
       }
-      this.isProcessing = false;
     });
   }
 
