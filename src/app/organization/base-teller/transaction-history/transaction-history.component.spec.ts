@@ -6,18 +6,23 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { registerLocaleData } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import localeES from '@angular/common/locales/es';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Params, convertToParamMap } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { Observable, of, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { readFileSync } from 'fs';
+import { join } from 'path';
 
 import {
   TransactionHistoryContext,
   TransactionHistoryDenominations,
+  TransactionHistoryDenominationStatus,
   TransactionHistoryDetail,
   TransactionHistoryItem,
   TransactionHistoryReceipt,
@@ -25,6 +30,8 @@ import {
 } from './transaction-history.models';
 import { TransactionHistoryComponent } from './transaction-history.component';
 import { TransactionHistoryService } from './transaction-history.service';
+
+registerLocaleData(localeES);
 
 describe('TransactionHistoryComponent', () => {
   let fixture: ComponentFixture<TransactionHistoryComponent>;
@@ -300,7 +307,9 @@ describe('TransactionHistoryComponent', () => {
     expect(component.items).toHaveLength(1);
     expect(component.totals[0].totalInflows).toBe(25000);
     expect(component.totals[0].total).toBe(22000);
-    expect(fixture.nativeElement.textContent).toContain('25,000.00 CRC');
+    const totals = fixture.nativeElement.querySelector('.totals-grid').textContent;
+    expect(totals).toContain('25,000.00');
+    expect(totals.match(/CRC/g)).toHaveLength(1);
   });
 
   it('ignores an older search response when a newer search starts', () => {
@@ -625,5 +634,197 @@ describe('TransactionHistoryComponent', () => {
     expect(pendingReceipt.observed).toBe(false);
     expect(component.printMode).toBe('report');
     expect(print).toHaveBeenCalledTimes(1);
+  });
+
+  describe('amounts, labels and details (WEB-1721)', () => {
+    const catalog = (code: string) =>
+      JSON.parse(readFileSync(join(__dirname, `../../../../assets/translations/${code}.json`), 'utf8'));
+    const text = (selector: string): string =>
+      (fixture.nativeElement.querySelector(selector)?.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const field = (label: string): string | undefined =>
+      [...fixture.nativeElement.querySelectorAll('.detail-grid > div')]
+        .map((entry: HTMLElement) => [
+          entry.querySelector('dt')?.textContent?.trim(),
+          entry.querySelector('dd')?.textContent?.replace(/\s+/g, ' ').trim()
+        ])
+        .find(([name]) => name === label)?.[1];
+
+    function useLanguage(code: string): void {
+      const translate = TestBed.inject(TranslateService);
+      translate.setTranslation(code, catalog(code));
+      translate.use(code);
+      fixture.detectChanges();
+    }
+
+    function show(
+      selected: Partial<TransactionHistoryDetail>,
+      breakdown?: Partial<TransactionHistoryDenominations>
+    ): void {
+      service.getDetail.mockReturnValueOnce(of({ ...detail, ...selected }));
+      component.openDetail({ ...item, historyId: selected.historyId ?? item.historyId });
+      if (breakdown) {
+        service.getDenominations.mockReturnValueOnce(
+          of({
+            ...denominations,
+            historyId: selected.historyId ?? item.historyId,
+            operationDenominations: [],
+            changeDenominations: [],
+            ...breakdown
+          })
+        );
+        component.loadDenominations();
+      }
+      fixture.detectChanges();
+    }
+
+    it('names the currency once per row, total and denomination table', () => {
+      useLanguage('en-US');
+      show({}, denominations);
+      expect(text('tr.mat-mdc-row').match(/CRC/g)).toHaveLength(1);
+      expect(text('.totals-grid').match(/CRC/g)).toHaveLength(1);
+      expect(field('Cash Received')).toBe('100.00');
+      expect(text('.denomination-table')).toBe('Denomination Type Quantity Amount 50.00 note-50 Banknote 2 100.00');
+    });
+
+    it('separates zero, not applicable and unavailable when the API omits the properties', () => {
+      useLanguage('en-US');
+      show({ cashReceived: undefined, checksReceived: undefined, change: 0, adjustment: -12.5, total: undefined });
+      expect(field('Cash Received')).toBe('Not Applicable');
+      expect(field('Checks Received')).toBe('Not Applicable');
+      expect(field('Change')).toBe('0.00');
+      expect(field('Adjustment')).toBe('-12.50');
+      expect(field('Total')).toBe('Unavailable');
+    });
+
+    it('explains a multi-currency transaction instead of leaving blanks', () => {
+      useLanguage('en-US');
+      show({ historyId: 'CASH_TRANSFER:4', currencyCode: undefined, decimalPlaces: undefined, total: undefined });
+      expect(field('Currency')).toBe('Multiple Currencies');
+      expect(field('Total')).toBe('Not Applicable');
+    });
+
+    it('switches system values to Spanish and back without a request, keeping tenant data and filter codes', () => {
+      useLanguage('en-US');
+      show({ concept: 'Power' });
+      const searches = service.search.mock.calls.length;
+      expect(field('Operation')).toBe('Pay Service');
+
+      useLanguage('es-MX');
+      expect(field('Operación')).toBe('Pagar servicio');
+      expect(field('Estado')).toBe('Completado');
+      expect(field('Concepto')).toBe('Power');
+      expect(field('Cliente')).toBe('Ada Client');
+      expect(text('tr.mat-mdc-row')).toContain('Pagar servicio');
+      expect(text('tr.mat-mdc-row')).not.toMatch(/Pay Service|Completed/);
+      expect(text('.totals-grid')).toContain('25,000.00');
+      expect(service.search).toHaveBeenCalledTimes(searches);
+
+      component.filtersForm.patchValue({ operation: 'PAY_SERVICE', status: 'COMPLETED' });
+      component.search();
+      expect(service.search).toHaveBeenLastCalledWith(
+        expect.objectContaining({ operation: 'PAY_SERVICE', status: 'COMPLETED' })
+      );
+
+      useLanguage('en-US');
+      expect(field('Operation')).toBe('Pay Service');
+    });
+
+    it.each([
+      [
+        'NOT_RECORDED',
+        'transactionHistory.states.noDenominations'
+      ],
+      [
+        'NOT_APPLICABLE',
+        'transactionHistory.states.denominationsNotApplicable'
+      ],
+      [
+        'PARTIAL',
+        'transactionHistory.states.denominationsPartial'
+      ]
+    ] as [
+      TransactionHistoryDenominationStatus,
+      string
+    ][])('explains a %s breakdown', (denominationStatus, key) => {
+      show({ change: undefined }, { denominationStatus });
+      expect(text('[aria-labelledby="denomination-details-heading"]')).toContain(key);
+      expect(fixture.nativeElement.querySelector('.denomination-table')).toBeNull();
+    });
+
+    it('lists unused denominations with zero once the breakdown is confirmed', () => {
+      useLanguage('en-US');
+      show(
+        { change: undefined },
+        {
+          denominationStatus: 'COMPLETE',
+          operationDenominations: [denominations.operationDenominations[0]],
+          applicableDenominations: [
+            { currencyCode: 'CRC', denominationId: 'coin-5', denominationValue: 5, denominationType: 'COIN' }
+          ]
+        }
+      );
+      expect(text('.denomination-table')).toContain('5.00 coin-5 Coin 0 0.00');
+    });
+
+    it('prints the same completed breakdown on the receipt, and the stored receipt if it cannot be loaded', () => {
+      jest.useFakeTimers();
+      jest.spyOn(window, 'print').mockImplementation(() => undefined);
+      service.getDenominations.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 500 })));
+      show({});
+      component.reprintReceipt();
+      jest.runOnlyPendingTimers();
+      expect(component.receiptError).toBe('');
+      expect(component.receiptDocument?.kind).toBe('receipt');
+    });
+
+    it('offers a summary, never a receipt, when the source issued none', () => {
+      jest.useFakeTimers();
+      const print = jest.spyOn(window, 'print').mockImplementation(() => undefined);
+      useLanguage('en-US');
+      show({ historyId: 'CASHIER_TRANSACTION:12', receiptSupported: false, cashReceived: undefined });
+      expect(text('.detail-actions')).toContain('Print Transaction Summary');
+      expect(text('.detail-actions')).not.toContain('Reprint Receipt');
+
+      component.reprintReceipt();
+      expect(service.getReceipt).not.toHaveBeenCalled();
+
+      service.getDenominations.mockReturnValueOnce(
+        of({
+          ...denominations,
+          historyId: 'CASHIER_TRANSACTION:12',
+          operationDenominations: [],
+          changeDenominations: []
+        })
+      );
+      component.printSummary();
+      jest.runOnlyPendingTimers();
+      expect(text('.history-receipt')).toContain('Transaction SummaryNot a receipt');
+      expect(text('.history-receipt')).not.toContain('copy of the original receipt');
+      expect(print).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not print a summary when the recorded data cannot be loaded', () => {
+      jest.useFakeTimers();
+      const print = jest.spyOn(window, 'print').mockImplementation(() => undefined);
+      show({ historyId: 'CASHIER_TRANSACTION:12', receiptSupported: false });
+      service.getDenominations.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 403 })));
+      component.printSummary();
+      jest.runOnlyPendingTimers();
+      expect(component.receiptError).toBe('transactionHistory.errors.receiptForbidden');
+      expect(print).not.toHaveBeenCalled();
+    });
+
+    it('marks the selected row and retries a failed detail for that row', () => {
+      service.getDetail.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 500 })));
+      component.openDetail(item);
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('tr[aria-current="true"]').textContent).toContain('SP-7');
+
+      fixture.nativeElement.querySelector('.message.error-state button').click();
+      fixture.detectChanges();
+      expect(service.getDetail).toHaveBeenLastCalledWith(item.historyId);
+      expect(component.detail).toEqual(detail);
+      expect(component.detailError).toBe('');
+    });
   });
 });

@@ -9004,7 +9004,9 @@
       "amount": "Montant",
       "generatedAt": "Généré le",
       "totalRecords": "Nombre total",
-      "notApplicable": "Sans objet"
+      "notApplicable": "Sans objet",
+      "unavailable": "Indisponible",
+      "multipleCurrencies": "Plusieurs devises"
     },
     "actions": {
       "search": "Rechercher",
@@ -9013,7 +9015,8 @@
       "denominationDetails": "Détails des coupures",
       "reprintReceipt": "Réimprimer le reçu",
       "printResults": "Imprimer les résultats",
-      "retry": "Réessayer"
+      "retry": "Réessayer",
+      "printSummary": "Imprimer le résumé de la transaction"
     },
     "states": {
       "loadingFilters": "Chargement des filtres…",
@@ -9022,7 +9025,10 @@
       "loadingDenominations": "Chargement des coupures…",
       "noTransactions": "Aucune transaction trouvée.",
       "noDenominations": "Aucun détail de coupure disponible pour cette transaction.",
-      "selectTransaction": "Sélectionnez une transaction pour afficher ses détails."
+      "selectTransaction": "Sélectionnez une transaction pour afficher ses détails.",
+      "denominationsNotApplicable": "Cette transaction n’a pas déplacé d’espèces physiques et n’a donc pas de coupures.",
+      "denominationsPartial": "Les coupures enregistrées ne correspondent pas au montant en espèces de cette transaction ; certaines peuvent manquer.",
+      "noChange": "Aucune monnaie n’a été rendue."
     },
     "errors": {
       "context": "Impossible de charger les filtres de l’historique.",
@@ -9037,7 +9043,10 @@
       "report": "Impossible de charger le rapport de l’historique."
     },
     "receipt": {
-      "reprintNotice": "Réimpression – copie du reçu original"
+      "reprintNotice": "Réimpression – copie du reçu original",
+      "summaryTitle": "Résumé de la transaction",
+      "summaryNotice": "Ceci n’est pas un reçu – imprimé à partir des données enregistrées de la transaction",
+      "summaryHint": "Vous pouvez imprimer à la place un résumé des données enregistrées."
     },
     "validation": {
       "dateRange": "La date de début doit être antérieure ou égale à la date de fin.",
@@ -9046,6 +9055,52 @@
     "denominationTypes": {
       "BANKNOTE": "Billet",
       "COIN": "Pièce"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Dépôt d'épargne",
+      "CASH_WITHDRAWAL": "Retrait d'espèces",
+      "OPEN_SAVINGS_ACCOUNT": "Ouvrir un compte d'épargne",
+      "SETTLE_RETURNED_CHECK": "Régler un chèque retourné",
+      "PAY_SERVICE": "Payer un service",
+      "PAY_CREDIT": "Payer un crédit",
+      "ALLOCATE_CASH": "Allouer des espèces",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Transfert d'espèces entre caissiers",
+      "CASH_DRAWER_PICKUP": "Retrait de caisse",
+      "ACCOUNT_TRANSFER": "Virement entre comptes",
+      "CASH_EXCHANGE": "Change d'espèces",
+      "CLOSE_CASHIER": "Clôture de caisse",
+      "DEPOSIT_IN_TRANSIT": "Dépôt en transit",
+      "BANK_DEPOSIT": "Dépôt bancaire",
+      "CASH_ALLOCATION": "Allocation d'espèces",
+      "CASH_SETTLEMENT": "Règlement d'espèces",
+      "CASH_IN": "Entrée d'espèces",
+      "CASH_OUT": "Sortie d'espèces",
+      "CASHIER_TRANSACTION": "Transaction de caisse",
+      "REVERSE_TRANSACTION": "Annuler une opération",
+      "SAVINGS_WITHDRAWAL": "Retrait d'épargne",
+      "SAVINGS_ACCOUNT_OPENING": "Ouverture de compte d'épargne",
+      "RETURNED_CHECK_PAYMENT": "Paiement de chèque retourné",
+      "LOAN_REPAYMENT": "Remboursement de prêt",
+      "SAFE_VAULT_OPENING": "Ouverture du coffre",
+      "HEAD_CASHIER_ALLOCATION": "Dotation du caissier principal",
+      "OPERATIONAL_TELLER_ALLOCATION": "Dotation du caissier opérationnel",
+      "CASHIER_RECONCILIATION": "Rapprochement de caisse",
+      "CASH_OPERATION": "Opération en espèces",
+      "NATIVE_CASHIER_TRANSACTION": "Transaction de caisse native",
+      "SERVICE_PAYMENT": "Paiement de service",
+      "CREDIT_PAYMENT": "Paiement de crédit",
+      "INTERNAL_MOVEMENT": "Mouvement interne",
+      "MIXED": "Mixte",
+      "REVERSAL": "Annulation",
+      "PROCESSING": "En cours de traitement",
+      "OPEN": "Ouvert",
+      "DEPOSIT_POSTED": "Dépôt enregistré",
+      "ACCOUNT_CREATED": "Compte créé",
+      "APPROVED": "Approuvé",
+      "ACTIVATED": "Activé",
+      "FUNDED": "Approvisionné",
+      "SETTLED": "Réglé",
+      "RECONCILIATION_REQUIRED": "Rapprochement requis"
     }
   },
   "enrollmentStatus": {

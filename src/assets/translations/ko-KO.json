@@ -9004,7 +9004,9 @@
       "amount": "금액",
       "generatedAt": "생성 시각",
       "totalRecords": "총 레코드",
-      "notApplicable": "해당 없음"
+      "notApplicable": "해당 없음",
+      "unavailable": "사용할 수 없음",
+      "multipleCurrencies": "여러 통화"
     },
     "actions": {
       "search": "검색",
@@ -9013,7 +9015,8 @@
       "denominationDetails": "권종 상세 정보",
       "reprintReceipt": "영수증 재출력",
       "printResults": "결과 인쇄",
-      "retry": "다시 시도"
+      "retry": "다시 시도",
+      "printSummary": "거래 요약 인쇄"
     },
     "states": {
       "loadingFilters": "검색 필터를 불러오는 중…",
@@ -9022,7 +9025,10 @@
       "loadingDenominations": "권종 상세 정보를 불러오는 중…",
       "noTransactions": "거래를 찾을 수 없습니다.",
       "noDenominations": "이 거래에 사용할 수 있는 권종 상세 정보가 없습니다.",
-      "selectTransaction": "상세 정보를 보려면 거래를 선택하세요."
+      "selectTransaction": "상세 정보를 보려면 거래를 선택하세요.",
+      "denominationsNotApplicable": "이 거래는 실물 현금을 이동하지 않아 권종 정보가 없습니다.",
+      "denominationsPartial": "기록된 권종이 이 거래의 현금 금액과 일치하지 않습니다. 일부가 누락되었을 수 있습니다.",
+      "noChange": "거스름돈이 지급되지 않았습니다."
     },
     "errors": {
       "context": "거래 내역 필터를 불러올 수 없습니다.",
@@ -9037,7 +9043,10 @@
       "report": "거래 내역 보고서를 불러올 수 없습니다."
     },
     "receipt": {
-      "reprintNotice": "재출력 — 원본 영수증 사본"
+      "reprintNotice": "재출력 — 원본 영수증 사본",
+      "summaryTitle": "거래 요약",
+      "summaryNotice": "영수증 아님 — 기록된 거래 데이터로 인쇄됨",
+      "summaryHint": "대신 기록된 데이터의 요약을 인쇄할 수 있습니다."
     },
     "validation": {
       "dateRange": "시작일은 종료일과 같거나 이전이어야 합니다.",
@@ -9046,6 +9055,52 @@
     "denominationTypes": {
       "BANKNOTE": "지폐",
       "COIN": "동전"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "저축 입금",
+      "CASH_WITHDRAWAL": "현금 출금",
+      "OPEN_SAVINGS_ACCOUNT": "저축 계좌 개설",
+      "SETTLE_RETURNED_CHECK": "반환 수표 정산",
+      "PAY_SERVICE": "서비스 요금 납부",
+      "PAY_CREDIT": "대출금 납부",
+      "ALLOCATE_CASH": "현금 배정",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "창구 직원 간 현금 이체",
+      "CASH_DRAWER_PICKUP": "현금 서랍 수거",
+      "ACCOUNT_TRANSFER": "계좌 이체",
+      "CASH_EXCHANGE": "현금 교환",
+      "CLOSE_CASHIER": "출납 마감",
+      "DEPOSIT_IN_TRANSIT": "운송 중 예금",
+      "BANK_DEPOSIT": "은행 예금",
+      "CASH_ALLOCATION": "현금 배정 내역",
+      "CASH_SETTLEMENT": "현금 정산",
+      "CASH_IN": "현금 입금",
+      "CASH_OUT": "현금 지급",
+      "CASHIER_TRANSACTION": "출납 거래",
+      "REVERSE_TRANSACTION": "거래 취소",
+      "SAVINGS_WITHDRAWAL": "저축 출금",
+      "SAVINGS_ACCOUNT_OPENING": "저축 계좌 개설 입금",
+      "RETURNED_CHECK_PAYMENT": "반환 수표 결제",
+      "LOAN_REPAYMENT": "대출 상환",
+      "SAFE_VAULT_OPENING": "금고 개설",
+      "HEAD_CASHIER_ALLOCATION": "수석 출납원 현금 공급",
+      "OPERATIONAL_TELLER_ALLOCATION": "창구 출납원 현금 공급",
+      "CASHIER_RECONCILIATION": "출납 대사",
+      "CASH_OPERATION": "현금 작업",
+      "NATIVE_CASHIER_TRANSACTION": "기본 출납 거래",
+      "SERVICE_PAYMENT": "서비스 결제",
+      "CREDIT_PAYMENT": "대출 결제",
+      "INTERNAL_MOVEMENT": "내부 이동",
+      "MIXED": "혼합",
+      "REVERSAL": "취소",
+      "PROCESSING": "처리 중",
+      "OPEN": "열림",
+      "DEPOSIT_POSTED": "입금 완료",
+      "ACCOUNT_CREATED": "계좌 생성됨",
+      "APPROVED": "승인됨",
+      "ACTIVATED": "활성화됨",
+      "FUNDED": "자금 입금됨",
+      "SETTLED": "정산됨",
+      "RECONCILIATION_REQUIRED": "대사 필요"
     }
   },
   "enrollmentStatus": {

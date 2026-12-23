@@ -9004,7 +9004,9 @@
       "amount": "रकम",
       "generatedAt": "तयार गरिएको समय",
       "totalRecords": "कुल अभिलेख",
-      "notApplicable": "लागू हुँदैन"
+      "notApplicable": "लागू हुँदैन",
+      "unavailable": "उपलब्ध छैन",
+      "multipleCurrencies": "धेरै मुद्रा"
     },
     "actions": {
       "search": "खोज्नुहोस्",
@@ -9013,7 +9015,8 @@
       "denominationDetails": "दर विवरण",
       "reprintReceipt": "रसिद पुनः छाप्नुहोस्",
       "printResults": "नतिजा छाप्नुहोस्",
-      "retry": "फेरि प्रयास गर्नुहोस्"
+      "retry": "फेरि प्रयास गर्नुहोस्",
+      "printSummary": "कारोबार सारांश छाप्नुहोस्"
     },
     "states": {
       "loadingFilters": "खोज फिल्टरहरू लोड हुँदैछन्…",
@@ -9022,7 +9025,10 @@
       "loadingDenominations": "दर विवरण लोड हुँदैछ…",
       "noTransactions": "कुनै कारोबार फेला परेन।",
       "noDenominations": "यस कारोबारका लागि दर विवरण उपलब्ध छैन।",
-      "selectTransaction": "विवरण हेर्न कारोबार चयन गर्नुहोस्।"
+      "selectTransaction": "विवरण हेर्न कारोबार चयन गर्नुहोस्।",
+      "denominationsNotApplicable": "यस कारोबारमा भौतिक नगद सारिएको छैन, त्यसैले दर विवरण छैन।",
+      "denominationsPartial": "अभिलेख गरिएका दरहरू यस कारोबारको नगद रकमसँग मिल्दैनन्; केही छुटेका हुन सक्छन्।",
+      "noChange": "फिर्ता रकम दिइएन।"
     },
     "errors": {
       "context": "कारोबार इतिहासका फिल्टरहरू लोड गर्न सकिएन।",
@@ -9037,7 +9043,10 @@
       "report": "कारोबार इतिहास प्रतिवेदन लोड गर्न सकिएन।"
     },
     "receipt": {
-      "reprintNotice": "पुनः छपाइ — मूल रसिदको प्रतिलिपि"
+      "reprintNotice": "पुनः छपाइ — मूल रसिदको प्रतिलिपि",
+      "summaryTitle": "कारोबार सारांश",
+      "summaryNotice": "रसिद होइन — अभिलेख गरिएको कारोबार विवरणबाट छापिएको",
+      "summaryHint": "यसको सट्टा अभिलेख गरिएको विवरणको सारांश छाप्न सक्नुहुन्छ।"
     },
     "validation": {
       "dateRange": "सुरु मिति अन्त्य मितिभन्दा अघि वा बराबर हुनुपर्छ।",
@@ -9046,6 +9055,52 @@
     "denominationTypes": {
       "BANKNOTE": "नोट",
       "COIN": "सिक्का"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "बचत जम्मा",
+      "CASH_WITHDRAWAL": "नगद निकासी",
+      "OPEN_SAVINGS_ACCOUNT": "बचत खाता खोल्नुहोस्",
+      "SETTLE_RETURNED_CHECK": "फिर्ता चेक फर्छ्यौट गर्नुहोस्",
+      "PAY_SERVICE": "सेवा भुक्तानी गर्नुहोस्",
+      "PAY_CREDIT": "ऋण भुक्तानी गर्नुहोस्",
+      "ALLOCATE_CASH": "नगद बाँडफाँट गर्नुहोस्",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "टेलरबीच नगद स्थानान्तरण",
+      "CASH_DRAWER_PICKUP": "नगद ड्रअर सङ्कलन",
+      "ACCOUNT_TRANSFER": "खाता स्थानान्तरण",
+      "CASH_EXCHANGE": "नगद साटासाट",
+      "CLOSE_CASHIER": "क्यासियर बन्द",
+      "DEPOSIT_IN_TRANSIT": "ट्रान्जिटमा जम्मा",
+      "BANK_DEPOSIT": "बैंक निक्षेप",
+      "CASH_ALLOCATION": "नगद बाँडफाँट",
+      "CASH_SETTLEMENT": "नगद राफसाफ",
+      "CASH_IN": "नगद आगमन",
+      "CASH_OUT": "नगद बहिर्गमन",
+      "CASHIER_TRANSACTION": "क्यासियर कारोबार",
+      "REVERSE_TRANSACTION": "कारोबार उल्टाउनुहोस्",
+      "SAVINGS_WITHDRAWAL": "बचत निकासी",
+      "SAVINGS_ACCOUNT_OPENING": "बचत खाता खोलाइ",
+      "RETURNED_CHECK_PAYMENT": "फिर्ता चेक भुक्तानी",
+      "LOAN_REPAYMENT": "ऋण चुक्ता",
+      "SAFE_VAULT_OPENING": "सेफ खोलाइ",
+      "HEAD_CASHIER_ALLOCATION": "प्रमुख क्यासियरलाई नगद उपलब्ध",
+      "OPERATIONAL_TELLER_ALLOCATION": "सञ्चालन क्यासियरलाई नगद उपलब्ध",
+      "CASHIER_RECONCILIATION": "क्यासियर मिलान",
+      "CASH_OPERATION": "नगद कार्य",
+      "NATIVE_CASHIER_TRANSACTION": "मूल क्यासियर कारोबार",
+      "SERVICE_PAYMENT": "सेवा भुक्तानी",
+      "CREDIT_PAYMENT": "कर्जा भुक्तानी",
+      "INTERNAL_MOVEMENT": "आन्तरिक स्थानान्तरण",
+      "MIXED": "मिश्रित",
+      "REVERSAL": "उल्टाइ",
+      "PROCESSING": "प्रक्रियामा",
+      "OPEN": "खुला",
+      "DEPOSIT_POSTED": "जम्मा प्रविष्ट भयो",
+      "ACCOUNT_CREATED": "खाता सिर्जना भयो",
+      "APPROVED": "स्वीकृत",
+      "ACTIVATED": "सक्रिय गरियो",
+      "FUNDED": "रकम जम्मा भयो",
+      "SETTLED": "राफसाफ भयो",
+      "RECONCILIATION_REQUIRED": "मिलान आवश्यक"
     }
   },
   "enrollmentStatus": {

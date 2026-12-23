@@ -16,6 +16,7 @@ import {
   buildIdentityKey,
   buildMovement,
   deriveHistoryFacts,
+  formatAmount,
   formatBusinessDate,
   formatClock,
   formatMoney,
@@ -490,6 +491,17 @@ describe('formatting', () => {
 
   it('falls back to a plain amount and code for an invalid currency instead of throwing', () => {
     expect(formatMoney(amount('12.5'), 'NOPE!', 'en-US')).toBe('12.5 NOPE!');
+  });
+
+  it('formats an amount without its currency but with its precision', () => {
+    expect(formatAmount(amount('10000'), 'MXN', 'es-MX')).toBe('10,000.00');
+    expect(formatAmount(amount('10000'), 'MXN', 'de-DE')).toBe('10.000,00');
+    expect(formatAmount(amount('1500'), 'JPY', 'en-US')).toBe('1,500');
+    expect(formatAmount(amount('1.5'), 'KWD', 'en-US')).toBe('1.500');
+    expect(formatAmount(amount('0'), 'MXN', 'en-US')).toBe('0.00');
+    expect(formatAmount(amount('-0.5'), 'MXN', 'en-US')).toBe('-0.50');
+    expect(formatAmount(amount('9007199254740993.25'), 'MXN', 'en-US')).toBe('9,007,199,254,740,993.25');
+    expect(formatAmount(amount('0'), undefined, 'en-US')).toBe('0.00');
   });
 
   it('formats signed amounts with + and the real minus sign', () => {

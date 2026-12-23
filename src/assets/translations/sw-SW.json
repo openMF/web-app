@@ -9004,7 +9004,9 @@
       "amount": "Kiasi",
       "generatedAt": "Imetengenezwa",
       "totalRecords": "Jumla ya rekodi",
-      "notApplicable": "Haitumiki"
+      "notApplicable": "Haitumiki",
+      "unavailable": "Haipatikani",
+      "multipleCurrencies": "Sarafu nyingi"
     },
     "actions": {
       "search": "Tafuta",
@@ -9013,7 +9015,8 @@
       "denominationDetails": "Maelezo ya madhehebu",
       "reprintReceipt": "Chapisha risiti tena",
       "printResults": "Chapisha matokeo",
-      "retry": "Jaribu tena"
+      "retry": "Jaribu tena",
+      "printSummary": "Chapisha muhtasari wa muamala"
     },
     "states": {
       "loadingFilters": "Inapakia vichujio…",
@@ -9022,7 +9025,10 @@
       "loadingDenominations": "Inapakia maelezo ya madhehebu…",
       "noTransactions": "Hakuna miamala iliyopatikana.",
       "noDenominations": "Hakuna maelezo ya madhehebu kwa muamala huu.",
-      "selectTransaction": "Chagua muamala ili kuona maelezo yake."
+      "selectTransaction": "Chagua muamala ili kuona maelezo yake.",
+      "denominationsNotApplicable": "Muamala huu haukuhamisha fedha taslimu, kwa hivyo hauna madhehebu.",
+      "denominationsPartial": "Madhehebu yaliyorekodiwa hayalingani na kiasi cha fedha taslimu cha muamala huu; huenda mengine hayapo.",
+      "noChange": "Hakuna chenji iliyotolewa."
     },
     "errors": {
       "context": "Imeshindikana kupakia vichujio vya historia ya miamala.",
@@ -9037,7 +9043,10 @@
       "report": "Imeshindikana kupakia ripoti ya historia ya miamala."
     },
     "receipt": {
-      "reprintNotice": "Imechapishwa tena — nakala ya risiti asili"
+      "reprintNotice": "Imechapishwa tena — nakala ya risiti asili",
+      "summaryTitle": "Muhtasari wa muamala",
+      "summaryNotice": "Si risiti — imechapishwa kutoka kwa data iliyorekodiwa ya muamala",
+      "summaryHint": "Badala yake unaweza kuchapisha muhtasari wa data iliyorekodiwa."
     },
     "validation": {
       "dateRange": "Tarehe ya kuanzia lazima iwe kabla au sawa na tarehe ya mwisho.",
@@ -9046,6 +9055,52 @@
     "denominationTypes": {
       "BANKNOTE": "Noti",
       "COIN": "Sarafu"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Amana ya akiba",
+      "CASH_WITHDRAWAL": "Utoaji wa fedha taslimu",
+      "OPEN_SAVINGS_ACCOUNT": "Fungua akaunti ya akiba",
+      "SETTLE_RETURNED_CHECK": "Lipa hundi iliyorejeshwa",
+      "PAY_SERVICE": "Lipa huduma",
+      "PAY_CREDIT": "Lipa mkopo",
+      "ALLOCATE_CASH": "Gawa fedha taslimu",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Uhamisho wa fedha kati ya wahudumu",
+      "CASH_DRAWER_PICKUP": "Ukusanyaji wa fedha kwenye droo",
+      "ACCOUNT_TRANSFER": "Uhamisho kati ya akaunti",
+      "CASH_EXCHANGE": "Ubadilishaji wa fedha taslimu",
+      "CLOSE_CASHIER": "Ufungaji wa keshia",
+      "DEPOSIT_IN_TRANSIT": "Amana iliyo njiani",
+      "BANK_DEPOSIT": "Amana ya benki",
+      "CASH_ALLOCATION": "Mgao wa fedha taslimu",
+      "CASH_SETTLEMENT": "Malipo ya mwisho ya fedha taslimu",
+      "CASH_IN": "Fedha zinazoingia",
+      "CASH_OUT": "Fedha zinazotoka",
+      "CASHIER_TRANSACTION": "Muamala wa keshia",
+      "REVERSE_TRANSACTION": "Batilisha muamala",
+      "SAVINGS_WITHDRAWAL": "Utoaji wa akiba",
+      "SAVINGS_ACCOUNT_OPENING": "Ufunguzi wa akaunti ya akiba",
+      "RETURNED_CHECK_PAYMENT": "Malipo ya hundi iliyorejeshwa",
+      "LOAN_REPAYMENT": "Marejesho ya mkopo",
+      "SAFE_VAULT_OPENING": "Ufunguzi wa seifu",
+      "HEAD_CASHIER_ALLOCATION": "Utoaji kwa Mhudumu Mkuu wa Fedha",
+      "OPERATIONAL_TELLER_ALLOCATION": "Utoaji kwa Mhudumu wa Fedha wa Kawaida",
+      "CASHIER_RECONCILIATION": "Upatanisho wa keshia",
+      "CASH_OPERATION": "Operesheni ya fedha taslimu",
+      "NATIVE_CASHIER_TRANSACTION": "Muamala asili wa keshia",
+      "SERVICE_PAYMENT": "Malipo ya huduma",
+      "CREDIT_PAYMENT": "Malipo ya mkopo",
+      "INTERNAL_MOVEMENT": "Uhamisho wa ndani",
+      "MIXED": "Mchanganyiko",
+      "REVERSAL": "Ubatilishaji",
+      "PROCESSING": "Inachakatwa",
+      "OPEN": "Imefunguliwa",
+      "DEPOSIT_POSTED": "Amana imeingizwa",
+      "ACCOUNT_CREATED": "Akaunti imeundwa",
+      "APPROVED": "Imeidhinishwa",
+      "ACTIVATED": "Imewezeshwa",
+      "FUNDED": "Imewekewa fedha",
+      "SETTLED": "Imelipwa kikamilifu",
+      "RECONCILIATION_REQUIRED": "Inahitaji upatanisho"
     }
   },
   "enrollmentStatus": {
