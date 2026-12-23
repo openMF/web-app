@@ -123,15 +123,15 @@ export class LoanGuarantorsTabComponent implements OnInit {
     this.showDeletedGuarantors = !this.showDeletedGuarantors;
   }
 
-  deleteGuarantor(id: any) {
+  deleteGuarantor(guarantor: any) {
     const deleteGuarantorDialogRef = this.dialog.open(DeleteDialogComponent, {
       data: {
-        deleteContext: `${this.translateService.instant('labels.inputs.Guarantor')} ${this.translateService.instant('labels.inputs.ID')}: ${id}`
+        deleteContext: `${this.translateService.instant('labels.inputs.Guarantor')} ${this.translateService.instant('labels.inputs.ID')}: ${guarantor.id}`
       }
     });
     deleteGuarantorDialogRef.afterClosed().subscribe((response?: { delete?: boolean }) => {
       if (response?.delete) {
-        this.loansService.deleteGuarantor(this.loanId, id).subscribe(() => {
+        this.loansService.deleteGuarantor(this.loanId, guarantor).subscribe(() => {
           this.refreshGuarantors();
         });
       }

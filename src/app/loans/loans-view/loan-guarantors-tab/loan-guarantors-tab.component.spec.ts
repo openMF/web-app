@@ -144,9 +144,9 @@ describe('LoanGuarantorsTabComponent', () => {
     loansServiceStub.getGuarantors.mockReturnValue(of(remainingGuarantors));
     const component = createComponent();
 
-    component.deleteGuarantor(1);
+    component.deleteGuarantor(resolvedGuarantors[0]);
 
-    expect(loansServiceStub.deleteGuarantor).toHaveBeenCalledWith(LOAN_ID, 1);
+    expect(loansServiceStub.deleteGuarantor).toHaveBeenCalledWith(LOAN_ID, resolvedGuarantors[0]);
     expect(loansServiceStub.getGuarantors).toHaveBeenCalledWith(LOAN_ID);
     expect(component.guarantors).toBe(remainingGuarantors);
     // OnPush: state arriving from an async callback must be flagged for change detection.
@@ -156,7 +156,7 @@ describe('LoanGuarantorsTabComponent', () => {
   it('asks for delete confirmation with translated copy', () => {
     const component = createComponent();
 
-    component.deleteGuarantor(7);
+    component.deleteGuarantor(guarantor(7, 'Grace', 'Hopper'));
 
     expect(dialogStub.open).toHaveBeenCalledWith(DeleteDialogComponent, {
       data: { deleteContext: 'Guarantor ID: 7' }
@@ -166,7 +166,7 @@ describe('LoanGuarantorsTabComponent', () => {
   it('does not delete when the confirmation dialog is dismissed', () => {
     const component = createComponent();
 
-    component.deleteGuarantor(1);
+    component.deleteGuarantor(resolvedGuarantors[0]);
 
     expect(loansServiceStub.deleteGuarantor).not.toHaveBeenCalled();
     expect(loansServiceStub.getGuarantors).not.toHaveBeenCalled();

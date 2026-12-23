@@ -116,13 +116,13 @@ export class ViewGuarantorsComponent extends LoanAccountActionsBaseComponent imp
     this.showDeletedGuarantorsAccounts = !this.showDeletedGuarantorsAccounts;
   }
 
-  deleteGuarantor(id: any) {
+  deleteGuarantor(guarantor: any) {
     const deleteGuarantorDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `the guarantor id: ${id}` }
+      data: { deleteContext: `the guarantor id: ${guarantor.id}` }
     });
     deleteGuarantorDialogRef.afterClosed().subscribe((response?: { delete?: boolean }) => {
       if (response?.delete) {
-        this.loanService.deleteGuarantor(this.loanId, id).subscribe((deleted) => {
+        this.loanService.deleteGuarantor(this.loanId, guarantor).subscribe((deleted) => {
           this.pendingApproval.handle(deleted);
           this.refreshGuarantors();
         });
