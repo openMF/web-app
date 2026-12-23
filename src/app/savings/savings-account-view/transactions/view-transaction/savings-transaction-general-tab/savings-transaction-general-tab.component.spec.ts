@@ -56,6 +56,18 @@ describe('SavingsTransactionGeneralTabComponent', () => {
     return TestBed.runInInjectionContext(() => new SavingsTransactionGeneralTabComponent());
   };
 
+  it('offers Undo on a deposit', () => {
+    expect(createComponent({ reversed: false, transactionType: { deposit: true } }).allowUndo()).toBe(true);
+  });
+
+  it('does not offer Undo on an amount on hold', () => {
+    expect(createComponent({ reversed: false, transactionType: { amountHold: true } }).allowUndo()).toBe(false);
+  });
+
+  it('does not offer Undo on the release of an amount on hold', () => {
+    expect(createComponent({ reversed: false, transactionType: { amountRelease: true } }).allowUndo()).toBe(false);
+  });
+
   it('allows editing a deposit', () => {
     expect(createComponent({ reversed: false, transactionType: { deposit: true } }).allowEdit()).toBe(true);
   });

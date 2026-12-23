@@ -80,10 +80,14 @@ export class SavingsTransactionGeneralTabComponent {
   }
 
   allowUndo(): boolean {
-    if (this.transactionData.reversed && this.transactionData.transactionType.amountHold) {
-      return false;
-    }
-    return !this.transactionData.reversed && this.chargeWithdrawals.canChange(this.transactionData);
+    // Fineract undoes a hold or a release without changing the amount on hold. Release Amount ends a hold.
+    const { amountHold, amountRelease } = this.transactionData.transactionType;
+    return (
+      !this.transactionData.reversed &&
+      !amountHold &&
+      !amountRelease &&
+      this.chargeWithdrawals.canChange(this.transactionData)
+    );
   }
 
   releaseAmount(): void {

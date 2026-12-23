@@ -227,7 +227,13 @@
               <mat-icon><fa-icon icon="eye" size="sm"></fa-icon></mat-icon>
               <span>{{ 'labels.text.View Transaction' | translate }}</span>
             </button>
-            @if (!transaction.reversed && !transaction.transfer && chargeWithdrawals.canChange(transaction)) {
+            @if (
+              !transaction.reversed &&
+              !transaction.transfer &&
+              !transaction.transactionType.amountHold &&
+              !transaction.transactionType.amountRelease &&
+              chargeWithdrawals.canChange(transaction)
+            ) {
               <span>
                 <button
                   mat-menu-item
