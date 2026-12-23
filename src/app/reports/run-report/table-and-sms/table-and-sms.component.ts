@@ -34,7 +34,7 @@ import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
 import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
 import { environment } from '../../../../environments/environment';
 import { ProgressBarService } from 'app/core/progress-bar/progress-bar.service';
-import { sanitizeCsvValue } from 'app/core/utils/csv.utils';
+import { sanitizeCsvValue, sanitizeExportValue } from 'app/core/utils/csv.utils';
 import { downloadBlob } from 'app/core/utils/file-download.utils';
 
 import * as ExcelJS from 'exceljs';
@@ -195,11 +195,11 @@ export class TableAndSmsComponent implements OnChanges {
 
   async exportToXLS(): Promise<void> {
     const fileName = `${this.dataObject.report.name}.xlsx`;
-    // Sanitize all values to prevent formula injection in spreadsheet applications
+    // Sanitize text values to prevent formula injection in spreadsheet applications, numbers stay numbers
     const data = this.csvData.map((object: any) => {
       const row: { [key: string]: any } = {};
       for (let i = 0; i < this.displayedColumns.length; i++) {
-        row[this.displayedColumns[i]] = sanitizeCsvValue(object.row[i]);
+        row[this.displayedColumns[i]] = sanitizeExportValue(object.row[i]);
       }
       return row;
     });
@@ -226,7 +226,7 @@ export class TableAndSmsComponent implements OnChanges {
   downloadCSV(fileName: string, delimiter: string) {
     // Quote every cell, like the Offices export. Fineract sends a date as [2026, 12, 1],
     // and a name can hold the delimiter, so an unquoted cell would spread over several columns.
-    const toCell = (value: any) => `"${sanitizeCsvValue(value).replace(/"/g, '""')}"`;
+    const toCell = (value: any) => `"${String(sanitizeExportValue(value)).replace(/"/g, '""')}"`;
     const rows: any[][] = [
       this.displayedColumns,
       ...this.csvData.map((object: any) => object.row)
