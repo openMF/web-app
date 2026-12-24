@@ -2005,10 +2005,16 @@ describe('LoanProductWizardComponent', () => {
           { code: LoanProducts.ADVANCED_PAYMENT_ALLOCATION_STRATEGY, name: 'Advanced Payment Allocation' }
         ],
         accountingMappingOptions: {
-          assetAccountOptions: [{ id: 4, name: 'Fund', glCode: '1001' }],
+          assetAccountOptions: [
+            { id: 4, name: 'Fund', glCode: '1001' },
+            { id: 21, name: 'Deferred Income Asset', glCode: '112610' }
+          ],
           incomeAccountOptions: [{ id: 7, name: 'Interest income', glCode: '4001' }],
           expenseAccountOptions: [{ id: 9, name: 'Write off', glCode: '5001' }],
-          liabilityAccountOptions: [{ id: 12, name: 'Overpayment', glCode: '2001' }]
+          liabilityAccountOptions: [
+            { id: 12, name: 'Overpayment', glCode: '2001' },
+            { id: 22, name: 'Deferred Capitalized Income', glCode: '2002' }
+          ]
         }
       };
       component.ngOnInit();
@@ -2086,6 +2092,46 @@ describe('LoanProductWizardComponent', () => {
 
       expect(review?.ruleLabel).toBe('None');
       expect(review?.accounts).toEqual([]);
+    });
+
+    it('shows an Asset deferred income account in the Review', () => {
+      const component = personalComponent();
+      component.loanProductAccountingStep = accountingStepStub({
+        accountingRule: 3,
+        deferredIncomeLiabilityAccountId: 21
+      });
+
+      const review = component.accountingReview;
+
+      expect(review?.accounts).toEqual([
+        { title: 'Deferred income', glAccount: { id: 21, name: 'Deferred Income Asset', glCode: '112610' } }
+      ]);
+    });
+
+    it('shows a Liability deferred income account in the Review', () => {
+      const component = personalComponent();
+      component.loanProductAccountingStep = accountingStepStub({
+        accountingRule: 3,
+        deferredIncomeLiabilityAccountId: 22
+      });
+
+      const review = component.accountingReview;
+
+      expect(review?.accounts).toEqual([
+        { title: 'Deferred income', glAccount: { id: 22, name: 'Deferred Capitalized Income', glCode: '2002' } }
+      ]);
+    });
+
+    it('keeps an Asset deferred income account id in the submit payload', () => {
+      const component = personalComponent();
+      component.loanProductAccountingStep = accountingStepStub({
+        accountingRule: 3,
+        deferredIncomeLiabilityAccountId: 21
+      });
+
+      const payload = component.buildPayloadForSubmit();
+
+      expect(payload.deferredIncomeLiabilityAccountId).toBe(21);
     });
   });
   describe('Home and Mortgage profiles (spreadsheet-driven, Classic-parity conditionals)', () => {

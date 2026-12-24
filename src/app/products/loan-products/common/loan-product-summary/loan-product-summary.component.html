@@ -1198,6 +1198,15 @@
             [withTitle]="'47%'"
           >
           </mifosx-gl-account-display>
+          @if (loanProductService.isLoanProduct && accountingMappings.deferredIncomeLiabilityAccount) {
+            <mifosx-gl-account-display
+              class="flex-100"
+              [accountTitle]="'Deferred income'"
+              [glAccount]="accountingMappings.deferredIncomeLiabilityAccount"
+              [withTitle]="'47%'"
+            >
+            </mifosx-gl-account-display>
+          }
         </div>
         <h4 class="mat-h4 flex-100">{{ 'labels.heading.Assets' | translate }}</h4>
         <div class="flex-100 layout-row-wrap responsive-column">
@@ -1407,7 +1416,7 @@
             [withTitle]="'47%'"
           >
           </mifosx-gl-account-display>
-          @if (accountingMappings.deferredIncomeLiabilityAccount) {
+          @if (loanProductService.isWorkingCapital && accountingMappings.deferredIncomeLiabilityAccount) {
             <mifosx-gl-account-display
               class="flex-100"
               [accountTitle]="'Deferred income'"

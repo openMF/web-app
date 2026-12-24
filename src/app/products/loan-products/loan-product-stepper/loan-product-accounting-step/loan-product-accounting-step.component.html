@@ -40,6 +40,19 @@
             [inputLabel]="'Fund source'"
           >
           </mifosx-gl-account-selector>
+          @if (
+            deferredIncomeRecognition?.capitalizedIncome?.enableIncomeCapitalization ||
+            deferredIncomeRecognition?.buyDownFee?.enableBuyDownFee
+          ) {
+            <mifosx-gl-account-selector
+              class="flex-48"
+              [inputFormControl]="loanProductAccountingForm.controls.deferredIncomeLiabilityAccountId"
+              [glAccountList]="assetAndLiabilityAccountData"
+              [required]="true"
+              [inputLabel]="'Deferred income'"
+            >
+            </mifosx-gl-account-selector>
+          }
           <h4 class="mat-h4 flex-98">{{ 'labels.heading.Assets' | translate }}</h4>
           <mifosx-gl-account-selector
             class="flex-48"
@@ -246,19 +259,6 @@
             [inputLabel]="'Over payment liability'"
           >
           </mifosx-gl-account-selector>
-          @if (
-            deferredIncomeRecognition?.capitalizedIncome?.enableIncomeCapitalization ||
-            deferredIncomeRecognition?.buyDownFee?.enableBuyDownFee
-          ) {
-            <mifosx-gl-account-selector
-              class="flex-48"
-              [inputFormControl]="loanProductAccountingForm.controls.deferredIncomeLiabilityAccountId"
-              [glAccountList]="liabilityAccountData"
-              [required]="true"
-              [inputLabel]="'Deferred income'"
-            >
-            </mifosx-gl-account-selector>
-          }
           <mat-divider fxFlex="flex-98"></mat-divider>
           <mat-checkbox class="flex-73" formControlName="advancedAccountingRules">{{
             'labels.heading.Advanced Accounting Rules' | translate
