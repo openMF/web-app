@@ -64,8 +64,9 @@ export class AccountingService {
    */
   createJournalEntry(journalEntry: any, idempotencyKey?: string): Observable<any> {
     let headers = new HttpHeaders();
-    if (idempotencyKey) {
-      headers = headers.set('Idempotency-Key', idempotencyKey);
+    const trimmedKey = typeof idempotencyKey === 'string' ? idempotencyKey.trim() : '';
+    if (trimmedKey) {
+      headers = headers.set('Idempotency-Key', trimmedKey);
     }
     return this.http.post('/journalentries', journalEntry, { headers });
   }
@@ -95,18 +96,34 @@ export class AccountingService {
    * @param {number} limit Number of entries within the page.
    * @returns {Observable<any>} Journal Entries.
    */
-  getJournalEntries(filterBy: any, orderBy: string, sortOrder: string, offset: number, limit: number): Observable<any> {
-    let httpParams = new HttpParams()
-      .set('offset', offset.toString())
-      .set('limit', limit.toString())
-      .set('sortOrder', sortOrder)
-      .set('orderBy', orderBy);
+  getJournalEntries(
+    filterBy: any,
+    orderBy?: string,
+    sortOrder?: string,
+    offset: number = 0,
+    limit: number = 10
+  ): Observable<any> {
+    const safeOffset = typeof offset === 'number' && Number.isFinite(offset) && offset >= 0 ? offset : 0;
+    const safeLimit = typeof limit === 'number' && Number.isFinite(limit) && limit >= 0 ? limit : 10;
+    let httpParams = new HttpParams().set('offset', safeOffset.toString()).set('limit', safeLimit.toString());
+
+    const trimmedSortOrder = typeof sortOrder === 'string' ? sortOrder.trim() : '';
+    if (trimmedSortOrder) {
+      httpParams = httpParams.set('sortOrder', trimmedSortOrder);
+    }
+    const trimmedOrderBy = typeof orderBy === 'string' ? orderBy.trim() : '';
+    if (trimmedOrderBy) {
+      httpParams = httpParams.set('orderBy', trimmedOrderBy);
+    }
+
     // filterBy: officeId, glAccountId, manualEntriesOnly, fromDate, toDate, transactionId
-    filterBy.forEach(function (filter: any) {
-      if (filter.value) {
-        httpParams = httpParams.set(filter.type, filter.value);
-      }
-    });
+    if (Array.isArray(filterBy)) {
+      filterBy.forEach((filter: any) => {
+        if (filter?.type && filter.value !== null && filter.value !== undefined && filter.value !== '') {
+          httpParams = httpParams.set(filter.type, String(filter.value));
+        }
+      });
+    }
     return this.http.get('/journalentries', { params: httpParams });
   }
 
@@ -115,12 +132,10 @@ export class AccountingService {
    * @param {string} comments Any comments.
    * @returns {Observable<any>}
    */
-  revertTransaction(transactionId: string, comments: string): Observable<any> {
+  revertTransaction(transactionId: string, comments?: string): Observable<any> {
     const httpParams = new HttpParams().set('command', 'reverse');
-    let data = {};
-    if (comments) {
-      data = { comments: comments };
-    }
+    const trimmedComments = typeof comments === 'string' ? comments.trim() : '';
+    const data = trimmedComments ? { comments: trimmedComments } : {};
     return this.http.post(`/journalentries/${transactionId}`, data, { params: httpParams });
   }
 
