@@ -141,7 +141,8 @@ export class ChargesTabComponent extends LoanAccountTabBaseComponent implements 
     this.status = this.loanDetails.status.value;
     let actionFlag: boolean;
     this.chargesData.forEach((element: any) => {
-      element.dueDate = this.dateUtils.parseDate(element.dueDate);
+      // Some charges, like disbursement ones, have no due date, and parseDate(undefined) would give today's date.
+      element.dueDate = element.dueDate ? this.dateUtils.parseDate(element.dueDate) : null;
       actionFlag =
         element.paid ||
         element.waived ||
