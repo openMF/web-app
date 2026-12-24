@@ -3570,7 +3570,8 @@
       "Versions": "Versions",
       "Session": "Session",
       "Unsaved Changes": "Modifications non enregistrées",
-      "Why the last run failed": "Pourquoi la dernière exécution a échoué"
+      "Why the last run failed": "Pourquoi la dernière exécution a échoué",
+      "Approved Amount History": "Historique du montant approuvé"
     },
     "inputs": {
       "Search by name or GL code": "Rechercher par nom ou code du grand livre",
@@ -5716,7 +5717,15 @@
       "Search reports": "Rechercher par nom, description ou paramètre",
       "Search configurations": "Rechercher par nom, description ou valeur",
       "Search jobs by name or short name": "Rechercher des tâches par nom ou nom court",
-      "Select all": "Tout sélectionner"
+      "Select all": "Tout sélectionner",
+      "Applied Amount": "Montant demandé",
+      "Disbursed Amount": "Montant décaissé",
+      "Expected Tranches": "Tranches prévues",
+      "Available Disbursement Amount": "Montant disponible au décaissement",
+      "New Approved Amount": "Nouveau montant approuvé",
+      "New Available Disbursement Amount": "Nouveau montant disponible au décaissement",
+      "Date of Change": "Date de modification",
+      "Old Approved Amount": "Ancien montant approuvé"
     },
     "links": {
       "Community": "Communauté",
@@ -5875,7 +5884,9 @@
       "Manage Dashboards": "Gérer les tableaux de bord",
       "Link to payment system": "Lier au système de paiement",
       "Interbank Transfer": "Virement interbancaire",
-      "Reporting Dashboard": "Tableau de bord des rapports"
+      "Reporting Dashboard": "Tableau de bord des rapports",
+      "Modify Approved Amount": "Modifier le montant approuvé",
+      "Modify Available Disbursement Amount": "Modifier le montant disponible au décaissement"
     },
     "placeholders": {
       "Add new server": "Ajouter un nouveau serveur",
@@ -7336,7 +7347,12 @@
       "No jobs match the filters": "Aucune tâche ne correspond aux filtres.",
       "No scheduler jobs found": "Aucune tâche du planificateur trouvée.",
       "This job has not run yet": "Cette tâche n’a pas encore été exécutée.",
-      "No error message was recorded": "Aucun message d’erreur n’a été enregistré."
+      "No error message was recorded": "Aucun message d’erreur n’a été enregistré.",
+      "No amount can be accepted for this loan": "Aucun montant ne correspond à la plage autorisée pour ce prêt.",
+      "Allowed range": "Autorisé : de {{min}} à {{max}}",
+      "After this change": "Après cette modification, le montant approuvé sera de {{approved}} et {{available}} resteront disponibles au décaissement.",
+      "The approved amount has not been changed": "Le montant approuvé n'a pas encore été modifié.",
+      "The approved amount history could not be loaded": "L'historique du montant approuvé n'a pas pu être chargé."
     },
     "permissions": {
       "actions": {
@@ -7676,7 +7692,9 @@
       "workingCapitalDiscountUpdated": "Le rabais du prêt de fonds de roulement a été mis à jour avec succès.",
       "identityDescriptionsUpdated": "Les descriptions des pièces d'identité ont été mises à jour.",
       "identityDescriptionsUpdateFailed": "Certaines descriptions de pièces d'identité n'ont pas pu être mises à jour.",
-      "unableToAdjustDiscountFee": "Impossible d'ajuster les frais de remise."
+      "unableToAdjustDiscountFee": "Impossible d'ajuster les frais de remise.",
+      "Approved amount changed": "Montant approuvé modifié",
+      "Available disbursement amount changed": "Montant disponible au décaissement modifié"
     },
     "selections": {
       "standingInstructions": {
