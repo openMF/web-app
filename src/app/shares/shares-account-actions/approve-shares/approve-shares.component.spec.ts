@@ -6,8 +6,10 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DatePipe } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
+import { MatSort, SortDirection } from '@angular/material/sort';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, jest } from '@jest/globals';
@@ -31,6 +33,7 @@ describe('ApproveSharesComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ApproveSharesComponent],
       providers: [
+        DatePipe,
         {
           provide: ActivatedRoute,
           useValue: {
@@ -71,5 +74,56 @@ describe('ApproveSharesComponent', () => {
 
     expect(pendingApproval.handle).toHaveBeenCalled();
     expect(component.sharesData).toEqual([pendingShare]);
+  });
+
+  it.each([
+    [
+      'transactionDate',
+      [
+        3,
+        1,
+        2
+      ]
+    ],
+    [
+      'totalShares',
+      [
+        3,
+        2,
+        1
+      ]
+    ],
+    [
+      'redeemedPrice',
+      [
+        2,
+        3,
+        1
+      ]
+    ]
+  ])('should sort by the %s column', (active, ascending) => {
+    // The API sends purchasedDate as [year, month, day].
+    const shares = [
+      { id: 1, purchasedDate: [
+          2026,
+          9,
+          1
+        ], numberOfShares: 100, purchasedPrice: 12 },
+      { id: 2, purchasedDate: [
+          2026,
+          12,
+          20
+        ], numberOfShares: 20, purchasedPrice: 5 },
+      { id: 3, purchasedDate: [
+          2026,
+          2,
+          15
+        ], numberOfShares: 5, purchasedPrice: 9 }
+    ];
+    const sortedIds = (direction: SortDirection) =>
+      component.dataSource.sortData([...shares], { active, direction } as MatSort).map(({ id }) => id);
+
+    expect(sortedIds('asc')).toEqual(ascending);
+    expect(sortedIds('desc')).toEqual([...ascending].reverse());
   });
 });

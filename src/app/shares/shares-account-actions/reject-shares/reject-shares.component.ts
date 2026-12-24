@@ -32,6 +32,7 @@ import { RejectShareDialogComponent } from './reject-share-dialog/reject-share-d
 /** Custom Serices */
 import { SharesService } from 'app/shares/shares.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { Dates } from 'app/core/utils/dates';
 import { NgClass } from '@angular/common';
 import { MatTooltip } from '@angular/material/tooltip';
 import { StatusLookupPipe } from '../../../pipes/status-lookup.pipe';
@@ -73,6 +74,7 @@ export class RejectSharesComponent implements OnInit {
   private route = inject(ActivatedRoute);
   dialog = inject(MatDialog);
   private settingsService = inject(SettingsService);
+  private dateUtils = inject(Dates);
   private pendingApproval = inject(PendingApprovalService);
 
   /** Shares account data. */
@@ -130,6 +132,25 @@ export class RejectSharesComponent implements OnInit {
     this.dataSource = new MatTableDataSource(this.sharesData);
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
+    this.dataSource.sortingDataAccessor = (share: any, column: string) => this.getSortValue(share, column);
+  }
+
+  /**
+   * Value a column sorts by: the column names differ from the share fields they show.
+   * @param {any} share Share request
+   * @param {string} column Column name
+   */
+  private getSortValue(share: any, column: string): string | number {
+    switch (column) {
+      case 'transactionDate':
+        return this.dateUtils.parseDate(share.purchasedDate).getTime();
+      case 'totalShares':
+        return share.numberOfShares;
+      case 'redeemedPrice':
+        return share.purchasedPrice;
+      default:
+        return share[column];
+    }
   }
 
   /**
