@@ -122,12 +122,7 @@
   window['env']['pluginBaseUrl'] = '$PLUGIN_BASE_URL';
 
   // Remittance Module Environment variables
-  window['env']['mifosRemittanceApiClientUrl'] = '$MIFOS_REMITTANCE_API_CLIENT_URL';
-  window['env']['mifosRemittanceApiProvider'] = '$MIFOS_REMITTANCE_API_PROVIDER';
-  window['env']['mifosRemittanceApiVersion'] = '$MIFOS_REMITTANCE_API_VERSION';
   window['env']['mifosRemittanceEnabled'] = '$MIFOS_REMITTANCE_ENABLED';
-  window['env']['mifosRemittanceApiClientHeader'] = '$MIFOS_REMITTANCE_API_CLIENT_HEADER';
-  window['env']['mifosRemittanceApiClientKey'] = '$MIFOS_REMITTANCE_API_CLIENT_KEY';
 
   // Mifos Copilot AI assistant
   // Set MIFOS_ENABLE_COPILOT=true to load the Copilot panel for this deployment (off by default)
@@ -152,11 +147,8 @@
   window['env']['productionModeEnableRBAC'] = '$MIFOS_PRODUCTION_MODE_ENABLE_RBAC';
 
   // External National ID System Integration
-  // API key is injected server-side via nginx proxy_set_header — not exposed to browser
+  // Lookups go through the Fineract backend, which holds the API URL and key
   window['env']['enableExternalNationalIdSystem'] = '$ENABLE_EXTERNAL_NATIONAL_ID_SYSTEM';
-  window['env']['externalNationalIdSystemUrl'] = '$EXTERNAL_NATIONAL_ID_SYSTEM_URL';
-  window['env']['externalNationalIdSystemApiHeader'] = '$EXTERNAL_NATIONAL_ID_SYSTEM_API_HEADER';
-  window['env']['externalNationalIdSystemApiKey'] = '$EXTERNAL_NATIONAL_ID_SYSTEM_API_KEY';
   window['env']['externalNationalIdRegex'] = '$EXTERNAL_NATIONAL_ID_REGEX';
 
   // Email format validation regex (optional override; leave unset to use the built-in default)

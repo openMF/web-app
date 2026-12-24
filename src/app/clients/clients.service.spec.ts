@@ -341,6 +341,19 @@ describe('ClientsService', () => {
     });
   });
 
+  describe('External National ID lookup', () => {
+    it('should post the ID to the backend and leave errors to the caller', async () => {
+      const resultPromise = firstValueFrom(service.lookupExternalNationalId('TEST010101HDFXXX01'));
+
+      const req = httpMock.expectOne((r) => r.url === '/nationalid/lookup' && r.method === 'POST');
+      expect(req.request.body).toEqual({ externalId: 'TEST010101HDFXXX01' });
+      expect(req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+
+      req.flush({ firstname: 'Alice' });
+      expect(await resultPromise).toEqual({ firstname: 'Alice' });
+    });
+  });
+
   describe('Client Family Members', () => {
     it('should fetch family members (GET /clients/:id/familymembers)', async () => {
       const mockMembers = [
