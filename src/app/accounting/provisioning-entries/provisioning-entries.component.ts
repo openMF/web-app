@@ -109,7 +109,34 @@ export class ProvisioningEntriesComponent implements OnInit {
   setProvisioningEntries() {
     this.dataSource = new MatTableDataSource(this.provisioningEntryData);
     this.dataSource.paginator = this.paginator;
+    const defaultSortingDataAccessor = this.dataSource.sortingDataAccessor;
+    this.dataSource.sortingDataAccessor = (provisioningEntry: any, property: string) =>
+      property === 'createdDate'
+        ? this.toSortableDate(provisioningEntry.createdDate)
+        : defaultSortingDataAccessor(provisioningEntry, property);
     this.dataSource.sort = this.sort;
+  }
+
+  /**
+   * Turns a date into a timestamp, so the table sorts it in date order.
+   * The API sends the created date as [year, month, day], which would otherwise be compared as text.
+   * @param {any} date Date to convert.
+   * @returns {number} Timestamp, or 0 when there is no valid date.
+   */
+  private toSortableDate(date: any): number {
+    if (!date) {
+      return 0;
+    }
+    if (Array.isArray(date)) {
+      const [
+        year,
+        month,
+        day
+      ] = date;
+      return new Date(year, (month ?? 1) - 1, day ?? 1).getTime();
+    }
+    const timestamp = new Date(date).getTime();
+    return Number.isNaN(timestamp) ? 0 : timestamp;
   }
 
   /**
