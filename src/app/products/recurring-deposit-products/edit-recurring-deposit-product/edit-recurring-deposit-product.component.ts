@@ -22,6 +22,7 @@ import { RecurringDepositProductAccountingStepComponent } from '../recurring-dep
 /** Custom Services */
 import { ProductsService } from 'app/products/products.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { addDeletedChartSlabs } from 'app/products/deposit-product-interest-rate-chart.util';
 import { Accounting } from 'app/core/utils/accounting';
 import { MatStepper, MatStepperIcon, MatStep, MatStepLabel } from '@angular/material/stepper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -152,6 +153,10 @@ export class EditRecurringDepositProductComponent {
     if (!recurringDepositProduct.description) {
       recurringDepositProduct.description = '';
     }
+    recurringDepositProduct.charts = addDeletedChartSlabs(
+      recurringDepositProduct.charts,
+      this.recurringDepositProductsTemplate.activeChart
+    );
     delete recurringDepositProduct.advancedAccountingRules;
     this.productsService
       .updateRecurringDepositProduct(this.recurringDepositProductsTemplate.id, recurringDepositProduct)

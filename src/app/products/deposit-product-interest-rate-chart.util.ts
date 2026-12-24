@@ -211,3 +211,37 @@ export function normalizeDepositProductInterestRateCharts<T extends { charts?: a
     }))
   };
 }
+
+// The form accepts a single item as well as a list, so handle both here too
+function toList(value: any): any[] {
+  return Array.isArray(value) ? value : [value];
+}
+
+// Fineract keeps an item that is missing from the request, so send the removed ones with delete: true.
+// They go first, Fineract can fail if a new item comes before a saved one.
+function addDeletedItems(savedItems: any, items: any[]): any[] {
+  const deletedItems = toList(savedItems)
+    .filter((savedItem) => !items.some((item) => item.id === savedItem.id))
+    .map((savedItem) => ({ id: savedItem.id, delete: true }));
+  return [
+    ...deletedItems,
+    ...items
+  ];
+}
+
+/** Adds the slabs and incentives that the user removed from the saved chart. */
+export function addDeletedChartSlabs(charts: any[], activeChart: any): any[] {
+  return charts.map((chart) => {
+    const savedChart = toList(activeChart).find((saved) => saved?.id && saved.id === chart.id);
+    if (!savedChart) {
+      return chart;
+    }
+    const chartSlabs = chart.chartSlabs.map((slab: any) => {
+      const savedSlab = toList(savedChart.chartSlabs).find((saved) => saved.id === slab.id);
+      return savedSlab?.incentives && slab.incentives
+        ? { ...slab, incentives: addDeletedItems(savedSlab.incentives, slab.incentives) }
+        : slab;
+    });
+    return { ...chart, chartSlabs: addDeletedItems(savedChart.chartSlabs, chartSlabs) };
+  });
+}

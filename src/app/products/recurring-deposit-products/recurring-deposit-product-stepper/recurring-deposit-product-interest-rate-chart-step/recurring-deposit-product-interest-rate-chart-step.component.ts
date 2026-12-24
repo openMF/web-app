@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, Input, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input, inject } from '@angular/core';
 import {
   UntypedFormGroup,
   UntypedFormBuilder,
@@ -94,6 +94,7 @@ import {
 })
 export class RecurringDepositProductInterestRateChartStepComponent implements OnInit {
   private formBuilder = inject(UntypedFormBuilder);
+  private changeDetectorRef = inject(ChangeDetectorRef);
   dialog = inject(MatDialog);
   private dateUtils = inject(Dates);
   private settingsService = inject(SettingsService);
@@ -212,6 +213,7 @@ export class RecurringDepositProductInterestRateChartStepComponent implements On
         // Iterate to input all the incentive for particular chart slab
         this.chartsDetail[i].chartSlabs[j].incentives.forEach((chartIncentiveDetail: any) => {
           const incentiveInfo = this.formBuilder.group({
+            id: [chartIncentiveDetail.id],
             amount: [
               chartIncentiveDetail.amount,
               Validators.required
@@ -220,8 +222,8 @@ export class RecurringDepositProductInterestRateChartStepComponent implements On
               chartIncentiveDetail.attributeName,
               Validators.required
             ],
-            attribureValue: [
-              chartIncentiveDetail.attribureValue,
+            attributeValue: [
+              chartIncentiveDetail.attributeValue,
               Validators.required
             ],
             conditionType: [
@@ -301,7 +303,7 @@ export class RecurringDepositProductInterestRateChartStepComponent implements On
         description: eachChartSlabData.description ? eachChartSlabData.description : '',
         fromPeriod: eachChartSlabData.fromPeriod,
         toPeriod: eachChartSlabData.toPeriod,
-        incentives: this.getIncentivesData(chartSlabData)
+        incentives: this.getIncentivesData(eachChartSlabData)
       };
       if (eachChartSlabData.id) {
         chartSlab['id'] = eachChartSlabData.id;
@@ -323,12 +325,14 @@ export class RecurringDepositProductInterestRateChartStepComponent implements On
       }
       incentiveDatas.forEach((incentiveData: any) => {
         const incentive = {
+          id: incentiveData.id,
           amount: incentiveData.amount,
-          attributeName: incentiveData.attributeName,
-          attributeValue: incentiveData.attributeValue,
-          conditionType: incentiveData.conditionType,
-          entityType: incentiveData.entityType,
-          incentiveType: incentiveData.incentiveType
+          attributeName: incentiveData.attributeName.id,
+          // Fineract sends this as text, but the options of the form have numbers
+          attributeValue: Number(incentiveData.attributeValue),
+          conditionType: incentiveData.conditionType.id,
+          entityType: incentiveData.entityType.id,
+          incentiveType: incentiveData.incentiveType.id
         };
         incentives.push(incentive);
       });
@@ -407,6 +411,7 @@ export class RecurringDepositProductInterestRateChartStepComponent implements On
       if (response.data) {
         response.data.addControl('incentives', this.formBuilder.array([]));
         chartSlabs.push(response.data);
+        this.changeDetectorRef.markForCheck();
       }
     });
   }
@@ -417,6 +422,7 @@ export class RecurringDepositProductInterestRateChartStepComponent implements On
     dialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         incentives.push(response.data);
+        this.changeDetectorRef.markForCheck();
       }
     });
   }
@@ -427,6 +433,7 @@ export class RecurringDepositProductInterestRateChartStepComponent implements On
     dialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         chartSlabs.at(chartSlabIndex).patchValue(response.data.value);
+        this.changeDetectorRef.markForCheck();
       }
     });
   }
@@ -440,6 +447,7 @@ export class RecurringDepositProductInterestRateChartStepComponent implements On
     dialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         incentives.at(incentiveIndex).patchValue(response.data.value);
+        this.changeDetectorRef.markForCheck();
       }
     });
   }
@@ -451,6 +459,7 @@ export class RecurringDepositProductInterestRateChartStepComponent implements On
     dialogRef.afterClosed().subscribe((response: any) => {
       if (response.delete) {
         formArray.removeAt(index);
+        this.changeDetectorRef.markForCheck();
       }
     });
   }
