@@ -6,45 +6,320 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container m-b-20 layout-row align-end gap-20px">
-  <div #buttonCreateFixedProduct class="in-block">
-    <button
-      mat-raised-button
-      color="primary"
-      [routerLink]="['create']"
-      *mifosxHasPermission="'CREATE_FIXEDDEPOSITPRODUCT'"
-    >
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Create Fixed Deposit Product' | translate }}
-    </button>
-  </div>
-</div>
+<div class="fixed-deposit-products">
+  <!-- Summary -->
+  <section class="fixed-deposit-products-summary">
+    <span class="fixed-deposit-products-summary-icon" aria-hidden="true">
+      <fa-icon icon="piggy-bank"></fa-icon>
+    </span>
+    <div class="fixed-deposit-products-summary-text">
+      <h2 class="fixed-deposit-products-summary-title">{{ 'labels.heading.Fixed Deposit Products' | translate }}</h2>
+      <p class="fixed-deposit-products-summary-count">
+        {{ 'labels.inputs.Total' | translate }}: <strong>{{ products().length }}</strong>
+      </p>
+    </div>
+    <div #buttonCreateFixedProduct>
+      <button
+        mat-raised-button
+        color="primary"
+        [routerLink]="['create']"
+        *mifosxHasPermission="'CREATE_FIXEDDEPOSITPRODUCT'"
+      >
+        <fa-icon icon="plus" class="fixed-deposit-products-icon-start"></fa-icon>
+        {{ 'labels.buttons.Create Fixed Deposit Product' | translate }}
+      </button>
+    </div>
+  </section>
 
-<div class="container">
-  <div #filter class="layout-row gap-20px">
-    <mat-form-field class="flex-fill">
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)" />
-    </mat-form-field>
-  </div>
+  <div class="fixed-deposit-products-body">
+    <div #fixedProductsTable class="fixed-deposit-products-card mat-elevation-z2">
+      <!-- Search and filters -->
+      <div class="fixed-deposit-products-toolbar">
+        <div #filter class="fixed-deposit-products-search">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <fa-icon matPrefix icon="search" class="fixed-deposit-products-search-icon"></fa-icon>
+            <input
+              matInput
+              type="search"
+              [formControl]="searchControl"
+              [placeholder]="'labels.buttons.Search' | translate"
+              [attr.aria-label]="'labels.buttons.Search' | translate"
+            />
+          </mat-form-field>
+        </div>
 
-  <div #fixedProductsTable class="mat-elevation-z8">
-    <table mat-table [dataSource]="dataSource" matSort>
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Name' | translate }}</th>
-        <td mat-cell *matCellDef="let fixedDepositProduct">{{ fixedDepositProduct.name }}</td>
-      </ng-container>
+        @if (currencies().length > 1) {
+          <div class="fixed-deposit-products-select">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'labels.inputs.Currency' | translate }}</mat-label>
+              <mat-select [formControl]="currencyControl">
+                <mat-option [value]="any">{{ 'labels.text.All' | translate }}</mat-option>
+                @for (currency of currencies(); track currency) {
+                  <mat-option [value]="currency">{{ currency }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        }
 
-      <ng-container matColumnDef="shortName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Short Name' | translate }}</th>
-        <td mat-cell *matCellDef="let fixedDepositProduct">{{ fixedDepositProduct.shortName }}</td>
-      </ng-container>
+        @if (accountingRules().length > 1) {
+          <div class="fixed-deposit-products-select fixed-deposit-products-select-wide">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'labels.inputs.Accounting Rule' | translate }}</mat-label>
+              <mat-select [formControl]="accountingControl">
+                <mat-option [value]="any">{{ 'labels.text.All' | translate }}</mat-option>
+                @for (rule of accountingRules(); track rule.key) {
+                  <mat-option [value]="rule.key">{{ rule.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        }
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns" [routerLink]="[row.id]" class="select-row"></tr>
-    </table>
+        <mat-chip-listbox
+          class="fixed-deposit-products-chips fixed-deposit-products-filters"
+          [formControl]="featureControl"
+          [attr.aria-label]="'labels.inputs.Filter' | translate"
+          hideSingleSelectionIndicator
+          required
+        >
+          @for (feature of features; track feature) {
+            <mat-chip-option [value]="feature">
+              {{ featureLabels[feature] | translate }}
+              <span class="fixed-deposit-products-chip-count">{{ featureCounts().get(feature) ?? 0 }}</span>
+            </mat-chip-option>
+          }
+        </mat-chip-listbox>
+      </div>
 
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+      <div class="fixed-deposit-products-table-wrapper">
+        <table
+          mat-table
+          class="fixed-deposit-products-table"
+          [class.fixed-deposit-products-table-with-detail]="!!selectedRow()"
+          [dataSource]="dataSource"
+          matSort
+          [attr.aria-label]="'labels.heading.Fixed Deposit Products' | translate"
+        >
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Name' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="fixed-deposit-products-name-cell">
+              <span class="fixed-deposit-products-name">{{ row.product.name }}</span>
+              <span class="fixed-deposit-products-secondary">{{ row.product.shortName }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="depositAmount">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Deposit Amount' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="fixed-deposit-products-value-cell">
+              {{ row.depositAmount }}
+              <span class="fixed-deposit-products-secondary">{{ row.depositAmountRange }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="depositPeriod">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Deposit Period' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="fixed-deposit-products-value-cell">
+              @if (row.depositPeriod) {
+                {{ row.depositPeriod }}
+              } @else {
+                <span class="fixed-deposit-products-empty" aria-hidden="true">–</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="lockIn">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Lock-in Period' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="fixed-deposit-products-value-cell">
+              @if (row.lockIn) {
+                <span class="fixed-deposit-products-badge fixed-deposit-products-badge-lock">
+                  <fa-icon icon="lock" class="fixed-deposit-products-icon-start"></fa-icon>
+                  {{ row.lockIn }}
+                </span>
+              } @else {
+                <span class="fixed-deposit-products-empty" aria-hidden="true">–</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="accountingRule">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              {{ 'labels.inputs.Accounting Rule' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row">
+              @if (row.accountingRule) {
+                <span class="fixed-deposit-products-badge">{{ row.accountingRule }}</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="fixed-deposit-products-actions-cell">
+              <span class="cdk-visually-hidden">{{ 'labels.inputs.Actions' | translate }}</span>
+            </th>
+            <td mat-cell *matCellDef="let row" class="fixed-deposit-products-actions-cell">
+              <button
+                mat-icon-button
+                type="button"
+                *mifosxHasPermission="'UPDATE_FIXEDDEPOSITPRODUCT'"
+                [routerLink]="[row.product.id, 'edit']"
+                (click)="$event.stopPropagation()"
+                (keydown.enter)="$event.stopPropagation()"
+                [matTooltip]="'labels.buttons.Edit' | translate"
+                [attr.aria-label]="('labels.buttons.Edit' | translate) + ' ' + row.product.name"
+              >
+                <fa-icon icon="edit"></fa-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns"
+            class="fixed-deposit-products-row"
+            [class.fixed-deposit-products-row-selected]="row.product.id === selectedId()"
+            tabindex="0"
+            [attr.aria-selected]="row.product.id === selectedId()"
+            (click)="toggleDetails(row.product.id)"
+            (keydown.enter)="toggleDetails(row.product.id)"
+          ></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell" [attr.colspan]="displayedColumns.length">
+              <div class="fixed-deposit-products-message">
+                <fa-icon icon="search" size="2x"></fa-icon>
+                <p>
+                  {{
+                    (hasFilters ? 'labels.inputs.No records match the selected filter' : 'labels.text.No data found')
+                      | translate
+                  }}
+                </p>
+                @if (hasFilters) {
+                  <button mat-stroked-button type="button" (click)="clearFilters()">
+                    {{ 'labels.buttons.Clear filters' | translate }}
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="25" showFirstLastButtons></mat-paginator>
+    </div>
+
+    <!-- Terms and interest rate chart of the selected product -->
+    @if (selectedRow(); as row) {
+      <aside #detailPanel class="fixed-deposit-products-detail mat-elevation-z2" [attr.aria-label]="row.product.name">
+        <header class="fixed-deposit-products-detail-header">
+          <h3 class="fixed-deposit-products-detail-title">{{ row.product.name }}</h3>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeDetails()"
+            [matTooltip]="'labels.buttons.Close' | translate"
+            [attr.aria-label]="'labels.buttons.Close' | translate"
+          >
+            <fa-icon icon="times"></fa-icon>
+          </button>
+        </header>
+
+        <div class="fixed-deposit-products-detail-badges">
+          @if (row.product.shortName) {
+            <span class="fixed-deposit-products-badge">{{ row.product.shortName }}</span>
+          }
+          @if (row.currency) {
+            <span class="fixed-deposit-products-badge">{{ row.currency }}</span>
+          }
+        </div>
+
+        @if (row.product.description) {
+          <p class="fixed-deposit-products-detail-description">{{ row.product.description }}</p>
+        }
+
+        @for (section of details(); track section.title) {
+          <h4 class="fixed-deposit-products-detail-subtitle">{{ section.title | translate }}</h4>
+          <dl class="fixed-deposit-products-detail-list">
+            @for (item of section.items; track item.label) {
+              <dt>{{ item.label | translate }}</dt>
+              <dd>
+                {{ item.value }}
+                @if (item.limits) {
+                  <span class="fixed-deposit-products-secondary">{{ item.limits }}</span>
+                }
+              </dd>
+            }
+          </dl>
+        }
+
+        <h4 class="fixed-deposit-products-detail-subtitle">{{ 'labels.heading.Interest Rate Chart' | translate }}</h4>
+        @if (chartLoading()) {
+          <mat-progress-bar
+            mode="indeterminate"
+            [attr.aria-label]="'labels.text.Loading data' | translate"
+          ></mat-progress-bar>
+        } @else if (chartFailed()) {
+          <div class="fixed-deposit-products-chart-message" role="alert">
+            <p>{{ 'labels.text.Failed to load' | translate }}</p>
+            <button mat-stroked-button type="button" (click)="loadChart(row.product.id)">
+              {{ 'labels.buttons.Retry' | translate }}
+            </button>
+          </div>
+        } @else if (chart(); as activeChart) {
+          <dl class="fixed-deposit-products-detail-list">
+            @if (activeChart.name) {
+              <dt>{{ 'labels.inputs.Name' | translate }}</dt>
+              <dd>{{ activeChart.name }}</dd>
+            }
+            @if (chartFromDate()) {
+              <dt>{{ 'labels.inputs.From Date' | translate }}</dt>
+              <dd>{{ chartFromDate() }}</dd>
+            }
+          </dl>
+          @if (chartSlabs().length) {
+            <ul
+              class="fixed-deposit-products-slabs"
+              [attr.aria-label]="'labels.heading.Interest Rate Chart' | translate"
+            >
+              @for (slab of chartSlabs(); track $index) {
+                <li class="fixed-deposit-products-slab">
+                  <div class="fixed-deposit-products-slab-text">
+                    <span class="fixed-deposit-products-slab-period">{{ slab.period || '–' }}</span>
+                    @if (slab.amount) {
+                      <span class="fixed-deposit-products-secondary">{{ slab.amount }}</span>
+                    }
+                    @if (slab.description) {
+                      <span class="fixed-deposit-products-secondary">{{ slab.description }}</span>
+                    }
+                  </div>
+                  <span class="fixed-deposit-products-slab-rate">{{ slab.rate }}</span>
+                </li>
+              }
+            </ul>
+          }
+        } @else {
+          <p class="fixed-deposit-products-chart-message">{{ 'labels.text.No data found' | translate }}</p>
+        }
+
+        <div class="fixed-deposit-products-detail-actions">
+          <button mat-stroked-button type="button" [routerLink]="[row.product.id]">
+            <fa-icon icon="eye" class="fixed-deposit-products-icon-start"></fa-icon>
+            {{ 'labels.buttons.View' | translate }}
+          </button>
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            *mifosxHasPermission="'UPDATE_FIXEDDEPOSITPRODUCT'"
+            [routerLink]="[row.product.id, 'edit']"
+          >
+            <fa-icon icon="edit" class="fixed-deposit-products-icon-start"></fa-icon>
+            {{ 'labels.buttons.Edit' | translate }}
+          </button>
+        </div>
+      </aside>
+    }
   </div>
 </div>
 
