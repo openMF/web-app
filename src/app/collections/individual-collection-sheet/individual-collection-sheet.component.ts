@@ -37,7 +37,7 @@ import {
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subject } from 'rxjs';
-import { takeUntil, switchMap } from 'rxjs/operators';
+import { finalize, takeUntil, switchMap } from 'rxjs/operators';
 
 /** Services Import */
 import { CollectionsService } from '../collections.service';
@@ -45,6 +45,7 @@ import { DataReloadService } from 'app/core/services/data-reload.service';
 
 /** Custom Dialogs */
 import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
+import { confirmDiscardChanges } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 
 /** Custom Models */
 import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-base';
@@ -120,6 +121,10 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
   bulkRepaymentTransactions: any[] = [];
   /** Bulk Savings Due Data */
   bulkSavingsDueTransactions: any[] = [];
+  /** Office, date and staff of the sheet on screen; the form may have changed since. */
+  private sheetParameters: any = null;
+  /** True while the payments are being sent, so they cannot be sent twice. */
+  isSubmitting = false;
   /** Checks if there is no client data in the response */
   noData = false;
 
@@ -292,44 +297,61 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Shows the payment dialog box and stores the return data
+   * Returns the payment entered for a row, or undefined when it has none.
    */
-  showAndStorePaymentDetails(type: any, selectedData: any, index: number) {
+  getPayment(type: 'loans' | 'savings', row: any): any {
+    return type === 'loans'
+      ? this.bulkRepaymentTransactions.find((payment: any) => payment.loanId === row.loanId)
+      : this.bulkSavingsDueTransactions.find((payment: any) => payment.savingsId === row.savingsId);
+  }
+
+  /**
+   * Shows the payment dialog box and stores the return data.
+   * An account has one payment: the dialog opens with the one already entered, and confirming replaces it.
+   */
+  showAndStorePaymentDetails(type: 'loans' | 'savings', selectedData: any, index: number) {
+    const payment = this.getPayment(type, selectedData);
     const formfields: FormfieldBase[] = [
       new SelectBase({
         controlName: 'paymentTypeId',
         label: 'Payment Type',
+        value: payment?.paymentTypeId,
         options: { label: 'name', value: 'id', data: this.collectionSheetData.paymentTypeOptions },
         required: false
       }),
       new InputBase({
         controlName: 'accountNumber',
         label: 'Account #',
-        type: 'number',
+        value: payment?.accountNumber,
+        type: 'text',
         required: false
       }),
       new InputBase({
         controlName: 'checkNumber',
         label: 'Cheque #',
-        type: 'number',
+        value: payment?.checkNumber,
+        type: 'text',
         required: false
       }),
       new InputBase({
         controlName: 'routingCode',
         label: 'Routing Code',
+        value: payment?.routingCode,
         type: 'text',
         required: false
       }),
       new InputBase({
         controlName: 'receiptNumber',
         label: 'Receipt #',
-        type: 'number',
+        value: payment?.receiptNumber,
+        type: 'text',
         required: false
       }),
       new InputBase({
         controlName: 'bankNumber',
         label: 'Bank #',
-        type: 'number',
+        value: payment?.bankNumber,
+        type: 'text',
         required: false
       })
     ];
@@ -364,7 +386,10 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
             loanTransaction['receiptNumber'] = response.data.value.receiptNumber;
             loanTransaction['bankNumber'] = response.data.value.bankNumber;
           }
-          this.bulkRepaymentTransactions.push(loanTransaction);
+          this.bulkRepaymentTransactions = [
+            ...this.bulkRepaymentTransactions.filter((item: any) => item.loanId !== loanTransaction.loanId),
+            loanTransaction
+          ];
         } else {
           let dueAmount = selectedData.dueAmount;
           if (isNaN(dueAmount)) {
@@ -399,22 +424,47 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
             savingsTransaction['bankNumber'] = response.data.value.bankNumber;
           }
           if (savingsTransaction.transactionAmount > 0) {
-            this.bulkSavingsDueTransactions.push(savingsTransaction);
+            this.bulkSavingsDueTransactions = [
+              ...this.bulkSavingsDueTransactions.filter((item: any) => item.savingsId !== savingsTransaction.savingsId),
+              savingsTransaction
+            ];
           }
         }
+        this.cdr.markForCheck();
       }
     });
   }
 
   /**
-   * Searches collection sheet data
+   * Searches collection sheet data, asking first when that would drop payments that were not submitted.
    */
   previewCollectionSheet() {
+    if (this.bulkRepaymentTransactions.length === 0 && this.bulkSavingsDueTransactions.length === 0) {
+      this.loadCollectionSheet();
+      return;
+    }
+    confirmDiscardChanges(this.dialog).subscribe((discard: boolean) => {
+      if (discard) {
+        this.loadCollectionSheet();
+        return;
+      }
+      // Go back to the sheet that holds the payments, with the date they were entered for.
+      this.collectionSheetForm.patchValue(this.sheetParameters);
+      this.isCollapsed = true;
+      this.cdr.markForCheck();
+    });
+  }
+
+  /**
+   * Loads the collection sheet for the selected office, date and staff.
+   */
+  private loadCollectionSheet() {
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
+    const parameters = this.collectionSheetForm.value;
     const collectionSheet = {
-      ...this.collectionSheetForm.value,
-      transactionDate: this.dateUtils.formatDate(this.collectionSheetForm.value.transactionDate, dateFormat),
+      ...parameters,
+      transactionDate: this.dateUtils.formatDate(parameters.transactionDate, dateFormat),
       dateFormat,
       locale
     };
@@ -422,8 +472,10 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
       delete collectionSheet.staffId;
     }
     this.collectionsService.retrieveCollectionSheetData(collectionSheet).subscribe((response: any) => {
+      this.clearSheet();
       if (response.clients.length > 0) {
         this.collectionSheetData = response;
+        this.sheetParameters = parameters;
         this.organizeData(response);
         this.isCollapsed = true;
       } else {
@@ -442,6 +494,10 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
    * Submit the data with all the payments data
    */
   submit() {
+    if (this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     this.bulkDisbursementTransactionsData['bulkRepaymentTransactions'] = this.bulkRepaymentTransactions;
@@ -453,10 +509,18 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
       transactionDate: this.dateUtils.formatDate(this.collectionSheetForm.value.transactionDate, dateFormat),
       bulkDisbursementTransactions: this.bulkDisbursementTransactionsData
     };
-    this.collectionsService.executeSaveCollectionSheet(finalSubmitData).subscribe(() => {
-      this.reload();
-      localStorage.setItem('Success', 'true');
-    });
+    this.collectionsService
+      .executeSaveCollectionSheet(finalSubmitData)
+      .pipe(
+        finalize(() => {
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe(() => {
+        this.reload();
+        localStorage.setItem('Success', 'true');
+      });
   }
 
   /**
@@ -472,18 +536,24 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
   private refreshData(): void {
     // Re-create the form and rebuild dependencies
     this.isCollapsed = false;
-    this.collectionSheetData = null;
-
-    // Clear bulk transaction arrays to prevent stale data
-    this.bulkRepaymentTransactions = [];
-    this.bulkSavingsDueTransactions = [];
-    this.bulkDisbursementTransactionsData = {};
-
-    // Clear table data arrays
-    this.loansData = [];
-    this.savingsData = [];
+    this.clearSheet();
 
     this.createCollectionSheetForm();
     this.buildDependencies();
+  }
+
+  /**
+   * Drops the rows and the payments of the sheet on screen, so none of them end up in the next one.
+   */
+  private clearSheet(): void {
+    this.collectionSheetData = null;
+    this.sheetParameters = null;
+    this.bulkRepaymentTransactions = [];
+    this.bulkSavingsDueTransactions = [];
+    this.bulkDisbursementTransactionsData = {};
+    this.loansData = [];
+    this.savingsData = [];
+    this.loansDataSource = null;
+    this.savingsDataSource = null;
   }
 }

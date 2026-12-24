@@ -6,191 +6,407 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-@use '../../../../assets/styles/colours' as *;
+.role {
+  --role-accent: var(--brand-primary-500, #1074b9);
+  --role-changed: var(--mat-sys-tertiary, #b26a00);
 
-.container {
-  padding: 1rem;
-
-  mat-card {
-    margin-bottom: 0.5rem;
-    padding: 1.5rem;
-    box-shadow: 0 2px 4px rgba($black, 0.1);
-    border: 1px solid var(--border-color, $mid-grey);
-    border-radius: 8px;
-    transition:
-      background-color 0.3s ease,
-      border-color 0.3s ease;
-
-    mat-card-content {
-      padding: 0;
-    }
-
-    .layout-row {
-      margin: 0;
-      padding: 0;
-    }
-
-    &.role-details-card {
-      padding: 0.5rem;
-    }
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 24px;
 }
 
-.permission-toolbar {
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .role {
+  --role-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --role-changed: #ffb74d;
+}
+
+.role-card {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+  overflow: hidden;
+}
+
+// ===== Role details =====
+.role-summary {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
+  padding: 16px 24px;
+}
+
+.role-summary-main {
+  min-width: 0;
+}
+
+.role-summary-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.role-summary-icon {
+  color: var(--role-accent);
+  font-size: 24px;
+}
+
+.role-name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.role-status {
+  padding: 0 8px;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--role-accent) 14%, transparent);
+  color: var(--role-accent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.role-status-disabled {
+  background-color: color-mix(in srgb, currentcolor 10%, transparent);
+  color: var(--ds-text-2);
+}
+
+.role-description {
+  margin: 8px 0 0;
+  color: var(--ds-text-2);
+}
+
+.role-summary-actions {
+  display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 16px;
-
-  .permission-toolbar-left {
-    h3 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 500;
-    }
-  }
-
-  .permission-toolbar-right {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
 }
 
-.search-count {
-  font-weight: 400;
-  font-size: 0.875rem;
-  color: $concrete;
-  margin-left: 8px;
-}
-
-.search-field-container {
-  margin-bottom: 16px;
-
-  .search-field {
-    width: 100%;
-  }
-
-  .search-icon {
-    color: $concrete;
-  }
-}
-
-.permissions-panel {
-  min-height: 320px;
-}
-
-.grouping-list {
-  max-height: 480px;
-  overflow-y: auto;
-}
-
-.display-permissions {
-  padding-top: 8px;
-  padding-bottom: 8px;
-}
-
-span {
-  font-size: 1rem;
-}
-
-mat-list-item {
-  cursor: pointer;
-  padding: 8px 0;
-}
-
-.mat-list-base .mat-list-item .mat-list-item-content {
-  cursor: pointer;
-  padding: 0 16px;
-}
-
-.grouping-name {
+// ===== Permissions heading =====
+.permissions-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  width: 100%;
-  padding: 0 8px;
+  gap: 16px;
+  padding: 16px 24px 8px;
 }
 
-.match-count-badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 24px;
-  height: 20px;
-  font-size: 0.75rem;
+.permissions-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.permissions-title {
+  margin: 0;
+  font-size: 16px;
   font-weight: 500;
-  padding: 0 6px;
-  margin-left: 8px;
-  border-radius: 10px;
-  background-color: $accent;
-  color: $white;
 }
 
-.list-permission {
-  padding-left: 24px;
-  padding-right: 16px;
-  max-height: 480px;
-  overflow-y: auto;
+.permissions-summary {
+  color: var(--ds-text-2);
+  font-size: 12px;
 }
 
-.inactive {
-  transition: all 0.2s ease-in-out;
+.permissions-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.permissions-changes {
+  padding: 0 8px;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--role-changed) 16%, transparent);
+  color: var(--role-changed);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.permissions-progress {
+  height: 4px;
+  margin: 0 24px 16px;
+  border-radius: 2px;
+  background-color: color-mix(in srgb, currentcolor 10%, transparent);
+  overflow: hidden;
+}
+
+.permissions-progress-bar {
+  display: block;
+  height: 100%;
+  background-color: var(--role-accent);
+  transition: width 150ms ease;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.permissions-note {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 24px 16px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--role-accent) 8%, transparent);
+  color: var(--ds-text-2);
+
+  fa-icon {
+    color: var(--role-accent);
+  }
+}
+
+// ===== Search, filter and bulk actions =====
+.permissions-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+  --mat-button-toggle-height: 40px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px 24px;
+  border-top: 1px solid var(--ds-border);
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.permissions-search {
+  flex: 1 1 240px;
+  max-width: 400px;
+  margin: 0;
+}
+
+.permissions-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.permissions-filter-count {
+  margin-inline-start: 8px;
+  padding: 0 8px;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, var(--role-changed) 16%, transparent);
+  color: var(--role-changed);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.permissions-toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+  margin-inline-start: auto;
+}
+
+.permissions-divider {
+  width: 1px;
+  height: 24px;
+  background-color: var(--ds-border);
+}
+
+// ===== Tree =====
+// The name takes the remaining width; Allowed and Checker keep a fixed column each.
+.permissions-columns,
+.permissions-row {
+  display: flex;
+  align-items: center;
+  padding: 0 24px 0 16px;
+}
+
+.permissions-columns > :first-child,
+.permissions-name {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.permissions-columns > :not(:first-child),
+.permissions-cell {
+  flex: none;
+  width: 96px;
+  text-align: center;
+}
+
+.permissions-columns {
+  min-height: 40px;
+  border-bottom: 1px solid var(--ds-border);
+  color: var(--ds-text-2);
+  font-size: 12px;
+  font-weight: 500;
+
+  span:first-child {
+    padding-inline-start: 40px;
+  }
+}
+
+.permissions-column-heading {
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+  cursor: help;
+}
+
+.permissions-viewport {
+  height: clamp(320px, 60vh, 640px);
+}
+
+.permissions-row {
+  --permissions-row-background: transparent;
+
+  position: relative;
+  height: 48px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--ds-border);
+  background-color: var(--permissions-row-background);
+  transition: background-color 150ms ease;
 
   &:hover {
-    transform: scale(1.01);
-    background-color: $light-grey;
+    --permissions-row-background: color-mix(in srgb, var(--role-accent) 6%, transparent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
   }
 }
 
-.content {
-  div {
-    line-height: 2.5rem;
-    margin-bottom: 0.5rem;
-
-    &.header {
-      font-weight: 500;
-      padding: 0.5rem 0;
-    }
-  }
+.permissions-editing .permissions-row.permissions-row-changed {
+  box-shadow: inset 4px 0 0 var(--role-changed);
 }
 
-.no-results {
+// A guide line runs down from each open group, so it is clear which permissions are under it.
+.permissions-guide {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background-color: var(--role-accent);
+}
+
+.permissions-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.permissions-toggle {
+  --mat-icon-button-state-layer-size: 32px;
+  --mdc-icon-button-state-layer-size: 32px;
+
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--ds-text-2);
+}
+
+.permissions-toggle-spacer {
+  flex: none;
+  width: 32px;
+}
+
+.permissions-icon {
+  flex: none;
+  color: var(--role-accent);
+}
+
+.permissions-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.permissions-row-parent .permissions-label {
+  font-weight: 500;
+}
+
+.permissions-code {
+  overflow: hidden;
+  color: var(--ds-text-3);
+  font-family: var(--ds-font-mono, monospace);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.permissions-count {
+  flex: none;
+  padding: 0 8px;
+  border-radius: 12px;
+  background-color: color-mix(in srgb, currentcolor 10%, transparent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.permissions-count-full {
+  background-color: color-mix(in srgb, var(--role-accent) 14%, transparent);
+  color: var(--role-accent);
+}
+
+.permissions-changed-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--role-changed);
+}
+
+.permissions-cell {
+  display: flex;
+  justify-content: center;
+}
+
+.permissions-none {
+  color: var(--ds-text-3);
+}
+
+.permissions-empty {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 48px 0;
-  color: $concrete;
-
-  mat-icon {
-    font-size: 48px;
-    width: 48px;
-    height: 48px;
-    margin-bottom: 16px;
-  }
+  gap: 16px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
 
   p {
-    font-size: 1rem;
     margin: 0;
   }
 }
 
-.submit-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 16px 0 0;
-  margin: 0;
-  border-top: 1px solid $light-grey;
+@media (width <= 599px) {
+  .role-summary,
+  .permissions-header,
+  .permissions-toolbar {
+    padding-inline: 16px;
+  }
 
-  button {
-    margin-right: 8px;
+  .permissions-columns,
+  .permissions-row {
+    padding-inline-end: 8px;
+  }
 
-    &:last-child {
-      margin-right: 0;
-    }
+  .permissions-columns > :not(:first-child),
+  .permissions-cell {
+    width: 64px;
+  }
+
+  .permissions-code {
+    display: none;
   }
 }

@@ -81,6 +81,8 @@
     "error": {
       "failedIds": "Nepavykusių įrašų ID:",
       "load": "Nepavyko įkelti tikrintuvo gautųjų. Bandykite paiešką dar kartą.",
+      "forbidden": "Fineract šiam naudotojui neleido pasiekti tikrintuvo gautųjų. Paprašykite administratoriaus patikrinti jūsų tikrintojo leidimus.",
+      "invalid": "Nepavyko perskaityti tikrintuvo gautųjų atsakymo. Atnaujinkite gautuosius ir, jei problema išlieka, susisiekite su administratoriumi.",
       "permission": "Neturite leidimo atlikti veiksmus su šio sąrašo tikrinimo elementais."
     },
     "review": {
@@ -93,15 +95,19 @@
       "dateError": "Įveskite tinkamas datas. Pradžios data negali būti vėlesnė už pabaigos datą.",
       "bulkActions": "Pasirinktų užklausų veiksmai",
       "selected": "Pasirinkta: {{count}}",
+      "selectToAct": "Pasirinkite bent vieną tinkamą laukiančią užklausą, kad ją patvirtintumėte, atmestumėte arba ištrintumėte.",
       "more": "Daugiau veiksmų",
       "unknown": "Nežinomas užklausų rezultatas: {{ids}}. Prieš spręsdami dar kartą atnaujinkite ir peržiūrėkite auditą.",
       "requests": "Laukiančios užklausos",
+      "emptyHint": "Kitų naudotojų antram patvirtinimui pateikti pakeitimai rodomi čia, kol laukia sprendimo. Norėdami patikrinti dar kartą, naudokite Atnaujinti.",
+      "noMatchHint": "Dabartinius filtrus atitinkančių laukiančių užklausų nėra. Nustatykite filtrus iš naujo, kad matytumėte visas laukiančias užklausas.",
       "resource": "Išteklius",
       "unavailable": "Nepasiekiama",
       "reviewRequest": "Peržiūrėti užklausą {{id}}",
       "ownRequest": "Negalite patvirtinti ar atmesti savo užklausos.",
       "ineligible": "Autoriaus tapatybė arba tikrinimo leidimas nepasiekiamas. Šios užklausos pasirinkti negalima.",
       "pending": "Laukia: {{count}}",
+      "countUnavailable": "Laukiančių užklausų skaičius nepasiekiamas",
       "newest": "Naujausios pirmiausia",
       "oldest": "Seniausios pirmiausia",
       "details": "Užklausos informacija",
@@ -126,6 +132,7 @@
       "confirmApprove": "Patvirtinti laukiančias užklausas ({{count}}): {{ids}}",
       "confirmReject": "Atmesti laukiančias užklausas ({{count}}): {{ids}}. Šis serveris negali išsaugoti ar išsiųsti atmetimo komentaro",
       "confirmDelete": "Ištrinti laukiančias užklausas ({{count}}): {{ids}}. Ištrynus pašalinamas laukiantis audito įrašas, tai skiriasi nuo atmetimo. Lygiavertė audito informacija gali būti neišsaugota",
+      "confirmDeleteScope": "Ištrinama tik laukianti maker-checker užklausa, o ne klientas, sąskaita ar finansinis įrašas, su kuriuo ji susijusi.",
       "dateFormat": "Datos formatas",
       "locale": "Lokalė",
       "noLongerPending": "Ši užklausa nebelaukia. Atnaujinkite gautuosius.",
@@ -143,14 +150,14 @@
   },
   "cashInventory": {
     "title": "Kasos inventoriaus stebėjimas",
-    "description": "Peržiūrėkite grynųjų ir čekių inventorių pagal saugotoją, operacijos tipą ir valiutą.",
+    "description": "Peržiūrėkite grynųjų ir čekių inventorių pagal naudotoją, operacijos tipą ir valiutą.",
     "all": "Visi",
     "apply": "Taikyti filtrus",
     "retry": "Bandyti dar kartą",
     "lastUpdated": "Paskutinį kartą atnaujinta",
     "lastCutOff": "Paskutinis uždarymas",
     "filters": {
-      "custodian": "Naudotojas / Saugotojas",
+      "custodian": "Naudotojas",
       "transactionType": "Operacijos tipas",
       "currency": "Valiuta",
       "showLastCutOff": "Rodyti paskutinį uždarymą"
@@ -160,7 +167,7 @@
       "CHECK": "Čekis"
     },
     "columns": {
-      "user": "Naudotojas / Saugotojas",
+      "user": "Naudotojas",
       "name": "Pavadinimas",
       "type": "Tipas",
       "currency": "Valiuta",
@@ -181,7 +188,7 @@
       "context": "Nepavyko įkelti kasos inventoriaus filtrų.",
       "inventory": "Nepavyko įkelti kasos inventoriaus.",
       "forbidden": "Neturite teisės peržiūrėti kasos inventoriaus.",
-      "custodianUnavailable": "Pasirinktas saugotojas neegzistuoja arba nepatenka į jūsų prieigos sritį. Pasirinkite kitą saugotoją arba Visi.",
+      "custodianUnavailable": "Pasirinktas naudotojas neegzistuoja arba nepatenka į jūsų prieigos sritį. Pasirinkite kitą naudotoją arba Visi.",
       "currencyUnsupported": "Pasirinkta valiuta neįjungta. Pasirinkite kitą valiutą arba Visi.",
       "transactionTypeInvalid": "Pasirinktas operacijos tipas nepalaikomas. Pasirinkite Grynieji, Čekis arba Visi.",
       "invalidFilters": "Pasirinkti filtrai atmesti. Patikrinkite juos ir pritaikykite filtrus iš naujo."
@@ -369,6 +376,7 @@
       "confirmPost": "Patvirtinti ir užregistruoti",
       "newOperation": "Nauja operacija",
       "preview": "Operacijos peržiūra",
+      "resolvePreviousClosing": "Išspręsti ankstesnį uždarymą",
       "printReceipt": "Spausdinti kvitą",
       "reprintReceipt": "Perspausdinti kvitą",
       "retrySameTransaction": "Pakartoti tą pačią operaciją",
@@ -401,6 +409,7 @@
       "configuration": "Valiutos arba nominalų konfigūracija netinkama. Paprašykite įgalioto administratoriaus patikrinti katalogą ir valiutos tikslumą.",
       "alreadyOpened": "Šios paskirties, darbo dienos ir valiutos atidarymas jau baigtas. Papildomoms lėšoms naudokite leidžiamą grynųjų pervedimą.",
       "drawerClosed": "Ši kasa jau suderinta. Grynųjų skyrimas neprieinamas.",
+      "previousClosingRequired": "Prieš vėl atidarydami kasą užbaikite {{date}} darbo dienos kasos uždarymą.",
       "insufficientSource": "Skiriama suma viršija turimą šaltinio grynųjų likutį. Peržiūra neprieinama; patikrinkite oficialų likutį ir sumą.",
       "sourceCashier": "Pasirinkite tinkamą lėšų turintį vyriausiąjį kasininką kaip šaltinį.",
       "cashier": "Šiam padaliniui ir darbo dienai nėra tinkamo kasininko paskyrimo.",
@@ -694,7 +703,8 @@
       "notFound": "Kredito paraiška arba jos suteikimo eigos lentelė nerasta.",
       "generic": "Nepavyko įkelti kredito suteikimo būsenos. Bandykite dar kartą.",
       "invalid": "Serveris grąžino suteikimo lentą, kurios nepavyko patikrinti.",
-      "network": "Nepavyko pasiekti serverio. Patikrinkite ryšį ir bandykite dar kartą."
+      "network": "Nepavyko pasiekti serverio. Patikrinkite ryšį ir bandykite dar kartą.",
+      "crmUnavailable": "Šios paraiškos Twenty CRM projekcija nepasiekiama arba senesnė nei viena minutė. Netrukus bandykite dar kartą."
     },
     "stages": {
       "ONBOARDING": "Įtraukimas",
@@ -717,7 +727,8 @@
       "CANCELLED": "Atšaukta",
       "WITHDRAWN": "Atsiimta",
       "WRITTEN_OFF": "Nurašyta",
-      "UNKNOWN": "Neatpažinta būsena"
+      "UNKNOWN": "Neatpažinta būsena",
+      "LOST": "Prarasta"
     },
     "fields": {
       "completedOn": "Užbaigta",
@@ -741,7 +752,10 @@
       "documents": "Paskolos dokumentai",
       "notes": "Pastabos",
       "readOnly": "Ši lenta skirta tik peržiūrai. Kiekvieno etapo eigą registruoja už jį atsakingi darbo procesai.",
-      "title": "Greiti veiksmai"
+      "title": "Greiti veiksmai",
+      "transactions": "Paskolos operacijos",
+      "loanBoard": "Paskolos suteikimo būsena",
+      "prospectOnly": "Ši paraiška dar neturi paskolos Mifos X sistemoje. Jos etapai gaunami iš Twenty CRM projekcijos."
     },
     "aging": {
       "businessDate": "Veiklos data",
@@ -765,7 +779,14 @@
       "title": "Laikas dabartiniame etape",
       "unavailable": "Etapo trukmė šiame serveryje nepasiekiama.",
       "unknownDays": "Nežinoma",
-      "unknownNote": "Trūksta etapo pradžios įrodymo arba jis netinkamas, todėl laiko etape nustatyti negalima."
+      "unknownNote": "Trūksta etapo pradžios įrodymo arba jis netinkamas, todėl laiko etape nustatyti negalima.",
+      "inactivity": "Dienos be veiksmų",
+      "lastAction": "Paskutinis užfiksuotas veiksmas",
+      "traffic": {
+        "YELLOW": "1–5 dienos",
+        "ORANGE": "6–10 dienų",
+        "RED": "Daugiau nei 10 dienų"
+      }
     },
     "dashboard": {
       "description": "Aktyvios kredito paraiškos jūsų padalinių hierarchijoje pagal dabartinį suteikimo etapą.",
@@ -793,7 +814,8 @@
         "allProducts": "Visi produktai",
         "office": "Padalinys",
         "product": "Paskolos produktas",
-        "reset": "Atstatyti filtrus"
+        "reset": "Atstatyti filtrus",
+        "allProfiles": "Visi klientų profiliai"
       },
       "kpis": {
         "activeProspects": "Aktyvūs potencialūs klientai",
@@ -803,7 +825,9 @@
         "prospectNote": "Potencialūs klientai yra unikalūs klientai; vienas klientas gali turėti kelias paraiškas.",
         "scoring": "Parametriniame vertinime",
         "stalled": "Užstrigę ilgiau nei {{days}} d.",
-        "unknownAging": "{{count}} paraiškos su nežinoma trukme nelaikomos vykdomomis laiku."
+        "unknownAging": "{{count}} paraiškos su nežinoma trukme nelaikomos vykdomomis laiku.",
+        "scoreDistribution": "Balų pasiskirstymas",
+        "slaCompliance": "SLA laikymasis"
       },
       "loading": "Įkeliamas kredito suteikimo skydelis...",
       "scoringBreakdown": {
@@ -815,17 +839,19 @@
         "customer": "Klientas",
         "days": "Dienos etape",
         "description": "Paraiškos, esančios dabartiniame etape ilgiau nei {{days}} kalendorinių dienų, ilgiausios pirmiausia.",
-        "empty": "Pagal šiuos filtrus užstrigusių paraiškų nėra.",
+        "empty": "Pagal šiuos filtrus nė viena paraiška neviršija raudonos {{days}} kalendorinių dienų ribos.",
         "noProspect": "Nėra potencialaus kliento įrašo",
         "offsetLimit": "Galima peržiūrėti tik pirmas {{max}} užstrigusias paraiškas. Susiaurinkite filtrus, kad pamatytumėte likusias.",
         "openApplication": "Atidaryti paraiškos {{id}} suteikimo būseną",
         "prospect": "Potencialus klientas {{id}}",
         "status": "Etapo būsena",
         "title": "Užstrigusios paraiškos",
-        "unassigned": "Nepriskirta"
+        "unassigned": "Nepriskirta",
+        "scope": "Čia rodomos tik paraiškos, kuriose daugiau nei {{days}} d. neužregistruota jokių veiksmų. Visos aktyvios paraiškos įskaičiuotos aukščiau esančiuose rodikliuose."
       },
       "tab": "Kredito suteikimas",
-      "title": "Kredito suteikimo skydelis"
+      "title": "Kredito suteikimo skydelis",
+      "emptyAll": "Jūsų padalinių hierarchijoje nėra užregistruotų aktyvių kredito paraiškų."
     },
     "progress": {
       "note": "Skaičiuojami tik etapai, kuriuos serveris nurodo kaip baigtus. Tai nėra skydelio pažangos rodiklis.",
@@ -846,7 +872,11 @@
         "RPC": "RPC – Viešasis komercinis registras",
         "RUG": "RUG – Kilnojamojo turto įkeitimo registras",
         "SAT": "SAT – Mokesčių administratorius",
-        "SYNTAGE": "Syntage balas"
+        "SYNTAGE": "Syntage balas",
+        "IDENTITY": "Tapatybė",
+        "BANK_STATEMENTS": "Banko sąskaitų išrašai",
+        "LEGAL_DOCUMENTATION": "Teisiniai dokumentai",
+        "PAYMENT_CAPACITY": "Mokumas"
       },
       "description": "SAT, Kredito biuras ir Syntage balas yra privalomi. RUG ir RPC yra informaciniai ir eigos neblokuoja.",
       "missing": "Trūksta privalomo įrodymo.",
@@ -858,11 +888,31 @@
         "IN_PROGRESS": "Vykdoma",
         "PENDING": "Laukiama",
         "REJECTED": "Atmesta",
-        "UNAVAILABLE": "Nėra įrodymų"
+        "UNAVAILABLE": "Nėra įrodymų",
+        "NOT_APPLICABLE": "Netaikoma",
+        "INVALID_EVIDENCE": "Netinkami įrodymai",
+        "POLICY_UNRESOLVED": "Laukiama sprendimo dėl taisyklių"
       },
       "title": "Parametrinis vertinimas",
       "unavailable": "Vertinimo komponentų įrodymai šiame serveryje nepasiekiami.",
-      "unknownComponent": "Neatpažintas komponentas"
+      "unknownComponent": "Neatpažintas komponentas",
+      "mandatoryFilters": "Privalomi filtrai",
+      "weightedComponents": "Svertiniai komponentai",
+      "optionalComponents": "Neprivalomi komponentai",
+      "resultUnavailable": "Bendras balas ir rezultatas nepasiekiami.",
+      "unavailablePoints": "— / {{max}}",
+      "outcomes": {
+        "PRE_APPROVED": "Iš anksto patvirtinta",
+        "HUMAN_REVIEW": "Peržiūrima"
+      },
+      "finalScore": "Galutinis balas",
+      "accumulatedPoints": "Sukaupti taškai",
+      "projectedOutcome": "Numatomas rezultatas · {{outcome}}",
+      "notFinalized": "Laukiama galutinio balo",
+      "filtersPending": "Laukiama privalomų patikrų",
+      "statementMonths": "Gauta {{received}} mėn. · reikia {{required}}",
+      "paused": "Paraiška sustabdyta",
+      "capacityPause": "Įsipareigojimai sudaro bent 30 % pajamų."
     },
     "staff": {
       "none": "Paskolų pareigūnas nepriskirtas.",
@@ -876,22 +926,104 @@
       "entered": "Pradėtas {{stage}}",
       "note": "Sudaryta tik iš šios lentos laiko žymų. Tai nėra visa veiklos istorija.",
       "title": "Užregistruotos etapų laiko žymos",
-      "updated": "{{stage}} atnaujintas"
+      "updated": "{{stage}} atnaujintas",
+      "humanDecision": "Žmogaus sprendimas",
+      "bureauAuthorization": "Leidimas kreiptis į kredito biurą",
+      "amlDecision": "AML/CFT sprendimas",
+      "onboardingApproval": "Registracijos patvirtinimas",
+      "committeeDecision": "Komiteto sprendimas",
+      "auditTitle": "Kredito suteikimo audito istorija"
     },
     "tracker": {
       "label": "Suteikimo procesas",
       "viewing": "Pasirinktas etapas"
     },
     "unavailable": "Nepasiekiama",
-    "unknownStage": "Neatpažintas etapas"
+    "unknownStage": "Neatpažintas etapas",
+    "readOnly": "Tik skaityti",
+    "customerProfile": "Kliento profilis",
+    "crmSync": "CRM sinchronizavimas",
+    "profiles": {
+      "SOLE_PROPRIETORSHIP": "Individualią veiklą vykdantis asmuo"
+    },
+    "sync": {
+      "available": "Sinchronizuota",
+      "missing": "CRM atitikmens nėra",
+      "stale": "CRM duomenys pasenę"
+    },
+    "guidance": {
+      "title": "Kitas būtinas veiksmas",
+      "why": "Etapas „{{stage}}“ dar neturi užregistruoto užbaigimo, todėl tolesni etapai negali prasidėti.",
+      "whyLast": "Etapas „{{stage}}“ yra paskutinis ir dar neturi užregistruoto užbaigimo.",
+      "stage": "Dėmesio reikalaujantis etapas",
+      "evidence": "Užregistruoti įrodymai",
+      "recordedStatus": "Užregistruota būsena: {{status}}",
+      "evidenceRecorded": "Įrodymai užregistruoti, bet užbaigimo nėra.",
+      "noEvidence": "Šiam etapui dar neužregistruota jokių įrodymų.",
+      "department": "Atsakingas skyrius",
+      "assigned": "Priskirtas asmuo",
+      "unassigned": "Konkretus asmuo nepriskirtas. Šį etapą tvarko atsakingas skyrius.",
+      "recordedByLabel": "Kur registruojama pažanga",
+      "following": "Kitas etapas",
+      "lastStage": "Nėra. Tai paskutinis etapas.",
+      "noRequirementModel": "Serveris nenurodo konkrečių šio etapo reikalavimų, todėl trūkstamų dalykų čia patvirtinti negalima.",
+      "specification": "Suteikimo specifikacijos gairės (tai nėra patikrintas sąrašas)",
+      "workflowNote": "Esamas ekranas taiko savo teises ir „maker-checker“ taisykles. Ši lenta parodo rezultatą, kai jis užregistruojamas.",
+      "workflowUnavailable": "Šio etapo ekranas jums čia nepasiekiamas. Kreipkitės į atsakingą skyrių.",
+      "noWorkflow": "Joks Mifos X ekranas neregistruoja šio etapo. Jis atnaujinamas, kai Twenty CRM orkestratorius paskelbia etapo įvykį.",
+      "allCompleted": "Visi etapai turi užregistruotą užbaigimą. Šioje lentoje nėra laukiančių veiksmų.",
+      "currentUnknown": "Serveris nenurodo, kuris etapas yra dabartinis, todėl kito veiksmo nustatyti negalima.",
+      "terminal": "Suteikimas baigėsi etape „{{stage}}“ rezultatu „{{status}}“. Tolesnių etapų nėra.",
+      "outOfSequence": "Etapas „{{stage}}“ užregistruotas kaip užbaigtas, tačiau šie ankstesni etapai neturi užregistruoto užbaigimo:",
+      "outOfSequenceKept": "Užregistruotas užbaigimas paliekamas toks, koks pateiktas. Ankstesniems etapams vis tiek reikia savų įrodymų.",
+      "outOfSequenceCount": "{{count}} iš šių užbaigimų užregistruota prieš patikrinant ankstesnius etapus.",
+      "recordedAhead": "Užregistruota anksčiau",
+      "notVerified": "Nepatikrinta",
+      "waitingFor": "Šis etapas prasidės, kai bus užbaigti šie ankstesni etapai:",
+      "departments": {
+        "ONBOARDING": "Komercijos vadybininkas",
+        "COMPLIANCE": "Atitiktis, su sistemos patikra",
+        "PARAMETRIC_SCORE": "Suteikimas, su sistemos vertinimu (suteikimo skyrius leidžia užklausą kredito biurui)",
+        "FILE_INTEGRATION": "Komercijos vadybininkas",
+        "CREDIT_ANALYSIS": "Kreditai ir PPTFP",
+        "APPROVAL": "Kredito komitetas",
+        "LEGAL_INSTRUMENTATION": "Teisės skyrius",
+        "DISBURSEMENT": "Operacijos",
+        "RECOVERY": "Išieškojimas"
+      },
+      "steps": {
+        "ONBOARDING": "Užregistruokite potencialų klientą arba klientą ir užfiksuokite tapatybės bei mokesčių dokumentus.",
+        "COMPLIANCE": "Patikrinkite privalomus kliento atitikties filtrus, įskaitant KYC ir pinigų plovimo prevenciją.",
+        "PARAMETRIC_SCORE": "Patvirtinkite privalomus filtrus (tapatybę, banko išrašus, o juridiniams asmenims – įstatus, įgaliojimus ir RPC), tada įvertinkite kredito biurą, mokumą, Syntage balą ir SAT išvadą. RUG ir informacinės RPC užklausos neprivalomos.",
+        "FILE_INTEGRATION": "Komercijos vadybininkas padeda klientui pateikti dalykus, pažymėtus „Reikia veiksmo“.",
+        "CREDIT_ANALYSIS": "Užregistruokite kredito analizę, žmogaus peržiūrą, kai balas yra nuo 60 iki 79, ir PPTFP išvadą.",
+        "APPROVAL": "Užregistruokite kredito komiteto sprendimą. Patvirtinimas Mifos X sistemoje vyksta pagal sukonfigūruotas „maker-checker“ taisykles.",
+        "LEGAL_INSTRUMENTATION": "Užregistruokite pasiūlymą, kliento patvirtinimą ir elektroninį parašą.",
+        "DISBURSEMENT": "Išmokėkite patvirtintą paskolą Mifos X sistemoje.",
+        "RECOVERY": "Stebėkite įmokas ir išieškojimą paskolos sąskaitoje Mifos X sistemoje."
+      },
+      "recordedBy": {
+        "ONBOARDING": "Potencialaus kliento registracija arba kliento aktyvavimas Mifos X sistemoje arba Twenty CRM orkestratoriaus įtraukimo įvykis.",
+        "COMPLIANCE": "KYC patikros sprendimas Mifos X sistemoje arba orkestratoriaus atitikties įvykis.",
+        "PARAMETRIC_SCORE": "Twenty CRM orkestratoriaus paskelbti balo komponentų įvykiai.",
+        "EVENTS_ONLY": "Tik Twenty CRM orkestratoriaus paskelbti etapų įvykiai.",
+        "APPROVAL": "Paskolos patvirtinimas Mifos X sistemoje arba orkestratoriaus komiteto sprendimo įvykis.",
+        "DISBURSEMENT": "Paskolos išmokėjimas Mifos X sistemoje.",
+        "RECOVERY": "Įmokos ir paskolos uždarymas Mifos X sistemoje."
+      }
+    }
   },
   "acquisition": {
     "title": "Įsigijimo būsena",
+    "description": "Stebėkite šios sąskaitos įsigijimo eigą nuo komercinės registracijos iki pirmojo išėmimo.",
     "loading": "Įkeliama įsigijimo būsena...",
     "empty": "Šiai sąskaitai nėra įsigijimo būsenos duomenų.",
     "retry": "Bandyti dar kartą",
     "currentStage": "Dabartinis etapas",
     "notAvailable": "Nėra duomenų",
+    "journey": "Įsigijimo eiga",
+    "step": "{{step}} žingsnis iš {{total}}",
+    "viewTransaction": "Peržiūrėti operaciją {{id}}",
     "errors": {
       "forbidden": "Neturite leidimo peržiūrėti šią įsigijimo būseną.",
       "notFound": "Šios sąskaitos įsigijimo būsena nerasta.",
@@ -899,31 +1031,74 @@
     },
     "stages": {
       "ONBOARDING": "Komercinė registracija / Įtraukimas",
-      "COMPLIANCE": "Dokumentai / Atitiktis",
-      "APPROVAL": "Patvirtinimas / Komiteto arba vidaus kontrolės patikra",
-      "ACTIVATION": "Aktyvinimas / Komercinės operacijos",
-      "DEPOSIT": "Įmoka / Bankomatas",
-      "WITHDRAWAL": "Išėmimas / Bankomatas"
+      "COMPLIANCE": "Byla / Atitiktis",
+      "APPROVAL": "Patvirtinimas / Vidaus kontrolė",
+      "ACTIVATION": "Sąskaitos aktyvavimas",
+      "DEPOSIT": "Įmoka",
+      "WITHDRAWAL": "Išėmimas"
     },
     "statuses": {
-      "COMPLETED": "UŽBAIGTA",
-      "CURRENT": "DABARTINĖ",
-      "PENDING": "LAUKIAMA",
-      "BLOCKED": "UŽBLOKUOTA",
-      "CANCELLED": "ATŠAUKTA",
-      "CLOSED": "UŽDARYTA",
-      "FAILED": "NEPAVYKO",
-      "REJECTED": "ATMESTA",
-      "WITHDRAWN": "ATŠAUKTA",
-      "UNKNOWN": "BŪSENA NEPASIEKIAMA"
+      "COMPLETED": "Užbaigta",
+      "CURRENT": "Vykdoma",
+      "PENDING": "Laukiama",
+      "BLOCKED": "Užblokuota",
+      "CANCELLED": "Atšaukta",
+      "CLOSED": "Uždaryta",
+      "FAILED": "Nepavyko",
+      "REJECTED": "Atmesta",
+      "WITHDRAWN": "Atsiimta",
+      "UNKNOWN": "Būsena nepasiekiama"
     },
     "fields": {
       "completedOn": "Užbaigta",
       "sourceStatus": "Šaltinio būsena",
-      "actor": "Vykdytojas",
+      "actor": "Atsakingas naudotojas",
       "amount": "Suma",
       "accountStatus": "Sąskaitos būsena",
-      "reason": "Priežastis"
+      "reason": "Priežastis",
+      "approvedOn": "Patvirtinta",
+      "activatedOn": "Aktyvuota",
+      "transactionDate": "Operacijos data",
+      "area": "Atsakingas padalinys",
+      "transaction": "Operacija",
+      "requirement": "Neįvykdytas reikalavimas"
+    },
+    "summary": {
+      "title": "Įsigijimo santrauka",
+      "status": "Būsena",
+      "progress": "Pažanga",
+      "completedCount": "Užbaigta {{completed}} iš {{total}} etapų",
+      "allCompleted": "Visi etapai užbaigti",
+      "blocked": "Įsigijimas užblokuotas etape {{stage}}."
+    },
+    "messages": {
+      "noReason": "Priežastis neužregistruota."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Komercija / Operacijos",
+      "COMPLIANCE": "Atitiktis",
+      "INTERNAL_CONTROL": "Komitetas / Vidaus kontrolė",
+      "ATM": "Bankomatas"
+    },
+    "requirements": {
+      "ONBOARDING": "Užbaikite kliento komercinę registraciją.",
+      "COMPLIANCE": "Atitikties padalinys turi patvirtinti kliento bylą.",
+      "APPROVAL": "Komitetas arba vidaus kontrolė turi patvirtinti, kad byla yra išsami.",
+      "ACTIVATION": "Komercijos arba operacijų padalinys turi aktyvuoti sąskaitą.",
+      "DEPOSIT": "Užregistruokite pirmąją įmoką į sąskaitą.",
+      "WITHDRAWAL": "Užregistruokite pirmąjį išėmimą iš sąskaitos."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Pateikta, laukia patvirtinimo",
+      "APPROVED": "Patvirtinta",
+      "ACTIVE": "Aktyvi",
+      "TRANSFER_IN_PROGRESS": "Vykdomas pervedimas",
+      "TRANSFER_ON_HOLD": "Pervedimas sustabdytas",
+      "WITHDRAWN_BY_APPLICANT": "Atsiimta pareiškėjo",
+      "REJECTED": "Atmesta",
+      "CLOSED": "Uždaryta",
+      "PRE_MATURE_CLOSURE": "Uždaryta anksčiau laiko",
+      "MATURED": "Sukakęs terminas"
     }
   },
   "APP_NAME": "Mifos® X WebApp",
@@ -1453,6 +1628,8 @@
     "validation.emailInvalid": "El. paštas neteisingas",
     "validation.requiredField": "{{label}} yra privalomas laukas.",
     "validation.mustBeAtLeast": "{{field}} turi būti bent {{min}}",
+    "validation.mustBeAtMost": "{{field}} turi būti ne daugiau kaip {{max}}",
+    "validation.mustBeBetween": "{{field}} turi būti nuo {{min}} iki {{max}}",
     "validation.mustBePositive": "{{field}} turi būti teigiamas skaičius.",
     "breach": {
       "alreadyDisabled": "Šios paskolos pažeidimų vertinimas jau išjungtas.",
@@ -1925,6 +2102,7 @@
     "buttons": {
       "Add sub-account": "Pridėti subsąskaitą",
       "Add sub-office": "Pridėti pavaldų skyrių",
+      "Add employee": "Pridėti darbuotoją",
       "Expand": "Išplėsti",
       "Collapse": "Sutraukti",
       "Clone": "Klonuoti",
@@ -2066,6 +2244,7 @@
       "Edit Code": "Redaguoti kodą",
       "Edit Criteria Definition": "Redaguoti kriterijų apibrėžimą",
       "Edit Job Custom Parameters": "Redaguoti darbo pasirinktinius parametrus",
+      "Edit Payment": "Redaguoti mokėjimą",
       "Edit Schedule": "Redaguoti tvarkaraštį",
       "Edit Survey": "Redaguoti apklausą",
       "Enable": "Įgalinti",
@@ -2095,6 +2274,7 @@
       "Hide Incentives": "Slėpti paskatas",
       "Hide advanced search": "Slėpti išplėstinę paiešką",
       "Hide connection details": "Slėpti ryšio informaciją",
+      "Hide password": "Slėpti slaptažodį",
       "Home Screen Tour": "Pradinio ekrano apžvalga",
       "INCOMPLETE": "NEBAIGTA",
       "Import": "Importuoti",
@@ -2132,6 +2312,7 @@
       "Pay Charge": "Mokėti mokestį",
       "Payments": "Mokėjimai",
       "Permissions": "Leidimai",
+      "Edit Permissions": "Redaguoti leidimus",
       "Pie Chart": "Skritulinė diagrama",
       "Post Dividend": "Paskelbkite dividendus",
       "Preview": "Peržiūra",
@@ -2182,6 +2363,7 @@
       "Show connection details": "Rodyti ryšio informaciją",
       "Show less": "Rodyti mažiau",
       "Show more": "Rodyti daugiau",
+      "Show password": "Rodyti slaptažodį",
       "Signing in...": "Prisijungimas",
       "Staff": "Personalas",
       "Staff Assignment History": "Darbuotojų paskyrimo istorija",
@@ -2218,6 +2400,7 @@
       "View Inactive Charges": "Peržiūrėkite neaktyvius mokesčius",
       "View Incentives": "Žiūrėti paskatas",
       "View Journal Entries": "Peržiūrėkite žurnalo įrašus",
+      "View My Requests": "Peržiūrėti mano užklausas",
       "View Receipt": "Peržiūrėti kvitą",
       "View Standing Instructions": "Peržiūrėkite nuolatines instrukcijas",
       "View Transactions": "Peržiūrėti operacijas",
@@ -2252,6 +2435,7 @@
       "Hide": "Slėpti",
       "Sign In": "Prisijungti",
       "Sign Out": "Atsijungti",
+      "Stay Signed In": "Likti prisijungus",
       "Adjust": "Koreguoti",
       "Reverse": "Atšaukti",
       "Create Tenant": "Sukurti nuomininką",
@@ -2275,7 +2459,11 @@
       "Report issue": "Pranešti apie problemą",
       "Create Fee Refund": "Sukurti mokesčio grąžinimą",
       "Stay on this page": "Likti šiame puslapyje",
-      "Leave and discard changes": "Išeiti ir atmesti pakeitimus"
+      "Leave and discard changes": "Išeiti ir atmesti pakeitimus",
+      "Clear filters": "Išvalyti filtrus",
+      "Clear selection": "Išvalyti pasirinkimą",
+      "View Error Log": "Peržiūrėti klaidų žurnalą",
+      "Open": "Atidaryti"
     },
     "catalogs": {
       "% Amount": "Suma",
@@ -2572,7 +2760,19 @@
       "Share Building Contribution": "Įnašas akcijoms kaupti",
       "Share Solidarity Fund": "Akcijų solidarumo fondas",
       "account_transfer": "Pervedimas tarp sąskaitų",
-      "Fee Refund": "Mokesčio grąžinimas"
+      "Fee Refund": "Mokesčio grąžinimas",
+      "All types": "Visi tipai",
+      "Core": "Pagrindinė",
+      "Custom": "Pasirinktinė",
+      "Uncategorized": "Be kategorijos",
+      "Dates and holidays": "Datos ir šventės",
+      "Events and integrations": "Įvykiai ir integracijos",
+      "Locked after setup": "Užrakinta po sąrankos",
+      "Security": "Sauga",
+      "Suspended": "Sustabdyta",
+      "Failed": "Nepavyko",
+      "Never run": "Niekada nevykdyta",
+      "Succeeded": "Pavyko"
     },
     "commons": {
       "50 characters long": "50 simbolių ilgio",
@@ -3101,6 +3301,7 @@
       "Selected Groups": "Pasirinktos grupės",
       "Selected Jobs": "Pasirinkti darbai",
       "Session Timeout": "Seanso skirtasis laikas",
+      "Session About to Expire": "Sesija netrukus baigsis",
       "Settings": "Nustatymai",
       "Share Accounts": "Bendrinti paskyras",
       "Share Equity": "Akcinis kapitalas",
@@ -3317,7 +3518,8 @@
       "Connection": "Ryšys",
       "Versions": "Versijos",
       "Session": "Sesija",
-      "Unsaved Changes": "Neišsaugoti pakeitimai"
+      "Unsaved Changes": "Neišsaugoti pakeitimai",
+      "Why the last run failed": "Kodėl paskutinis vykdymas nepavyko"
     },
     "inputs": {
       "Search by name or GL code": "Ieškoti pagal pavadinimą arba DK kodą",
@@ -3330,6 +3532,9 @@
       "Parent account": "Pagrindinė sąskaita",
       "Sub-accounts": "Subsąskaitos",
       "Search by office name or external ID": "Ieškoti pagal skyriaus pavadinimą arba išorinį ID",
+      "Search by name, office or mobile number": "Ieškoti pagal vardą, skyrių arba mobiliojo telefono numerį",
+      "Inactive": "Neaktyvus",
+      "Employee": "Darbuotojas",
       "Sub-offices": "Pavaldūs skyriai",
       "Tree": "Medis",
       "List": "Sąrašas",
@@ -4706,6 +4911,12 @@
       "Search Client": "Ieškoti kliento",
       "Search Journal Entries": "Ieškoti žurnalo įrašų",
       "Search Permissions": "Ieškoti leidimų",
+      "Allowed": "Leidžiama",
+      "Changed": "Pakeista",
+      "Granted": "Suteikta",
+      "Not granted": "Nesuteikta",
+      "Permission": "Leidimas",
+      "Search by permission name or code": "Ieškoti pagal leidimo pavadinimą arba kodą",
       "Select Action": "Pasirinkite Veiksmas",
       "Select Client Members for Transfer": "Pasirinkite Kliento narius, kuriuos norite perkelti",
       "Select Currency": "Pasirinkite Valiuta",
@@ -4793,6 +5004,7 @@
       "Supported Interest Refund Types": "Palaikomi palūkanų grąžinimo tipai",
       "Survey": "Apklausa",
       "Survey Name": "Apklausos pavadinimas",
+      "Sync repayments with meeting": "Sinchronizuoti grąžinimus su susitikimu",
       "System Defined": "Sistema apibrėžta",
       "System Entries": "Sistemos įrašai",
       "TERMS": "SĄLYGOS",
@@ -5449,7 +5661,11 @@
       "Supported Fee Refund Types": "Palaikomi mokesčio grąžinimo tipai",
       "Skip Fee Refund Transaction Posting": "Praleisti mokesčio grąžinimo įrašą",
       "Total Interest Refund": "Bendras palūkanų grąžinimas",
-      "Total Fee Refund": "Bendras mokesčio grąžinimas"
+      "Total Fee Refund": "Bendras mokesčio grąžinimas",
+      "Search reports": "Ieškoti pagal pavadinimą, aprašymą ar parametrą",
+      "Search configurations": "Ieškoti pagal pavadinimą, aprašymą ar reikšmę",
+      "Search jobs by name or short name": "Ieškoti darbų pagal pavadinimą arba trumpąjį pavadinimą",
+      "Select all": "Pasirinkti viską"
     },
     "links": {
       "Community": "bendruomenė",
@@ -5549,6 +5765,7 @@
       "Payments": "Mokėjimai",
       "Payout Refund": "Išmokų grąžinimas",
       "Post Interest": "Paskelbti susidomėjimą",
+      "Update Deposit Amount": "Atnaujinti indėlio sumą",
       "Post Interest As On": "Paskelbkite susidomėjimą",
       "Premature Close": "Per anksti arti",
       "Prepay Loan": "Išankstinio mokėjimo paskola",
@@ -5721,6 +5938,9 @@
       "Manage offices description": "Jūsų organizacijos skyriai ir jų pavaldumas.",
       "Showing offices of total": "Rodoma skyrių: {{shown}} iš {{total}}",
       "No offices match the search": "Paieškos neatitinka nė vienas skyrius.",
+      "Manage employees description": "Jūsų organizacijos darbuotojai, sugrupuoti pagal skyrių, kuriame jie dirba.",
+      "Showing employees of total": "Rodoma darbuotojų: {{shown}} iš {{total}}",
+      "No employees match the search": "Paieškos neatitinka nė vienas darbuotojas.",
       "Selected offices of total": "Pasirinkta skyrių: {{selected}} iš {{total}}",
       "Selecting an office also selects its sub-offices": "Pasirinkus skyrių, pasirenkami ir jo pavaldūs skyriai.",
       "Select at least one office": "Pasirinkite bent vieną skyrių.",
@@ -5939,6 +6159,7 @@
       "Create Accounting Rule": "Sukurkite apskaitos taisyklę",
       "Create Adhoc Query": "Sukurkite Adhoc užklausą",
       "Create Breach": "Sukurti Pažeidimą",
+      "Create Cashier": "Sukurti kasininką",
       "Create Center": "Sukurti centrą",
       "Create Charge": "Sukurti mokestį",
       "Create Client": "Sukurti klientą",
@@ -6155,6 +6376,15 @@
       "Fund Mapping": "Fondo planavimas",
       "Funds are associated with loans": "Lėšos yra susijusios su paskolomis",
       "GLAccount Balances Application": "Taip organizacijai, norinčiai pereiti prie „Mifos“, lengviau perkelti GL sąskaitų likučius (iš esamos apskaitos programos ar rankinės sistemos) į „Mifos X Accounting“.",
+      "GLIM Account View": "GLIM paskyros vaizdas",
+      "GLIM account not reloaded": "Veiksmas atliktas, tačiau atnaujintų paskolų įkelti nepavyko. Prieš tęsdami atnaujinkite.",
+      "GLIM action may have been applied": "Veiksmas galėjo būti atliktas, tačiau Fineract to nepatvirtino. Prieš bandydami dar kartą, atnaujinkite ir patikrinkite paskolas.",
+      "GLIM members have different statuses": "Narių paskolų būsenos skiriasi, todėl kai kurie grupės veiksmai negalimi.",
+      "GSIM account not fully loaded": "Nepavyko įkelti visų narių taupomųjų sąskaitų. Prieš tęsdami atnaujinkite.",
+      "GSIM account not reloaded": "Veiksmas atliktas, bet nepavyko įkelti atnaujintų taupomųjų sąskaitų. Prieš tęsdami atnaujinkite.",
+      "GSIM action may have been applied": "Veiksmas galėjo būti atliktas, bet Fineract jo nepatvirtino. Prieš bandydami dar kartą atnaujinkite ir patikrinkite taupomąsias sąskaitas.",
+      "GSIM members have different statuses": "Narių taupomųjų sąskaitų būsenos skiriasi, todėl kai kurie grupės veiksmai negalimi.",
+      "GSIM members not changed": "Veiksmas nepakeitė šių narių taupomosios sąskaitos:",
       "GSIM Account View": "GSIM paskyros vaizdas",
       "Gap": "Skirtumas",
       "General": "Generolas",
@@ -6288,11 +6518,25 @@
       "No pending loans for approval": "Nėra laukiančių patvirtinti paskolų.",
       "No pending rescheduled loan available for this account": "Šioje paskyroje nėra laukiamos perkeltos paskolos.",
       "No permissions found": "Leidimų nerasta",
+      "Permissions granted of total": "Suteikta {{granted}} iš {{total}} leidimų",
+      "Unsaved permission changes": "Neišsaugotų pakeitimų: {{count}}",
+      "Permissions saved": "Leidimai išsaugoti.",
+      "Super user role cannot be edited": "„Super user“ vaidmuo turi visus leidimus ir jo pakeisti negalima.",
+      "Role has all functions": "Šis vaidmuo turi leidimą „Visos funkcijos“, todėl gali daryti viską, nepriklausomai nuo to, kas pažymėta žemiau.",
+      "Allowed permission hint": "Vaidmuo gali atlikti šį veiksmą",
+      "Checker permission hint": "Vaidmuo gali patvirtinti šį veiksmą, kai įjungta „maker-checker“ kontrolė",
       "No repayment schedule available": "Nėra galimo grąžinimo grafiko",
       "No transaction data available": "Nėra jokių operacijos duomenų",
       "No transactions yet": "Dar nėra jokių operacijų",
       "No repayments and disbursal": "Pasirinktam klientui ir susitikimo datai nėra galimybės grąžinti ir išmokėti",
       "No meetings for collection sheet": "Pasirinktą dieną nė vienas centras neturi susitikimo su šiuo darbuotoju",
+      "Collection sheet saved": "Surinkimo lapas išsaugotas.",
+      "Collection sheet saved but not reloaded": "Surinkimo lapas išsaugotas, tačiau atnaujintų mokėtinų sumų įkelti nepavyko. Prieš įvesdami daugiau mokėjimų, atnaujinkite lapą.",
+      "Collection sheet sent but not reloaded": "Mokėjimai išsiųsti, tačiau atnaujintų mokėtinų sumų įkelti nepavyko. Prieš vėl įvesdami mokėjimus, atnaujinkite lapą ir pažiūrėkite, kas užregistruota.",
+      "Collection sheet partially saved": "Kai kurie mokėjimai nebuvo užregistruoti. Žemiau pateiktos mokėtinos sumos atnaujintos: prieš išsaugodami dar kartą patikrinkite sąskaitas, kuriose vis dar rodoma mokėtina suma.",
+      "Payments sent": "Išsiųsti mokėjimai",
+      "Collection sheet payments may have been posted": "Mokėjimai galėjo būti užregistruoti, tačiau Fineract to nepatvirtino. Prieš vėl įvesdami mokėjimus, atnaujinkite lapą ir pažiūrėkite, kas užregistruota.",
+      "Recorded attendance unavailable": "Nepavyko įkelti šiam susitikimui jau užregistruoto lankomumo. Prieš išsaugodami pasirinkite kiekvieno kliento lankomumą.",
       "No dues for collection sheet": "Pasirinktai susitikimo datai nėra mokėtinų paskolų ar santaupų įmokų",
       "No report data was generated": "Ataskaitos duomenys nebuvo sukurti",
       "No reports match your filters": "Nėra ataskaitų, atitinkančių filtrus",
@@ -6415,6 +6659,7 @@
       "Self service user will no longer be usable": "{{ username }} nebebus galima naudoti.",
       "Session timed out": "Sesijos laikas baigėsi",
       "Session timed out after a period of inactivity": "Po tam tikro neveiklumo laikotarpio baigėsi seanso laikas",
+      "You will be signed out because of inactivity in": "Dėl neveiklumo būsite atjungti po",
       "Set or update office-level opening balances for GL accounts": "Nustatykite arba atnaujinkite biuro lygio pradinius GL sąskaitų likučius",
       "Settings": "Nustatymai",
       "Settings saved successfully": "Nustatymai sėkmingai išsaugoti.",
@@ -6569,6 +6814,7 @@
       "View Tax Group": "Peržiūrėti mokesčių grupę",
       "View Teller": "Žiūrėti Teller",
       "View Template": "Žiūrėti šabloną",
+      "View Tenant": "Peržiūrėti nuomininką",
       "View Transaction": "Peržiūrėti operaciją",
       "View Transfer": "Peržiūrėti perkėlimą",
       "View User": "Peržiūrėti vartotoją",
@@ -7013,7 +7259,32 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "„Windows“ ir „Linux“ sistemose „AltGr“ klavišų deriniai formos laukuose nesuaktyvina sparčiųjų klavišų.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Vykdyti ataskaitą naudoja P, o Atsijungti naudoja O, kad būtų išvengta konfliktų su darbalaukio sistemos sparčiaisiais klavišais.",
       "Request sent for approval": "Užklausa Nr. {{commandId}} išsiųsta patvirtinti. Ji įsigalios, kai tikrintojas ją patvirtins tikrintojo dėžutėje.",
-      "Sent for approval": "Užklausa išsiųsta patvirtinti. Ji įsigalios, kai tikrintojas ją patvirtins tikrintojo dėžutėje."
+      "Sent for approval": "Užklausa išsiųsta patvirtinti. Ji įsigalios, kai tikrintojas ją patvirtins tikrintojo dėžutėje.",
+      "No description": "Nėra aprašymo",
+      "No reports found": "Ataskaitų nerasta.",
+      "No reports match the filters": "Filtrus atitinkančių ataskaitų nėra.",
+      "Report has no parameters": "Ši ataskaita neturi parametrų.",
+      "Reports could not be loaded": "Nepavyko įkelti ataskaitų.",
+      "Reports summary": "Ataskaitų: {{total}} ({{core}} pagrindinės ir {{custom}} pasirinktinės)",
+      "Configuration disabled": "{{name}} išjungta",
+      "Configuration enabled": "{{name}} įjungta",
+      "Configuration locked description": "Šios konfigūracijos nebegalima keisti, kai yra bent viena paskolos, taupymo ar akcijų sąskaita.",
+      "Configurations could not be loaded": "Nepavyko įkelti konfigūracijų.",
+      "Configurations enabled summary": "Įjungta {{enabled}} iš {{total}} konfigūracijų",
+      "Global configurations description": "Visos sistemos nustatymai, valdantys platformos veikimą.",
+      "No configurations found": "Konfigūracijų nerasta.",
+      "No configurations match the filters": "Nė viena konfigūracija neatitinka filtrų.",
+      "Not set": "Nenustatyta",
+      "Scheduler active description": "Aktyvūs darbai vykdomi automatiškai pagal jų tvarkaraštį.",
+      "Scheduler suspended description": "Kol planuoklis neįjungtas, darbai pagal tvarkaraštį nevykdomi. Juos vis tiek galite paleisti rankiniu būdu.",
+      "Jobs selected": "Pasirinkta: {{count}}",
+      "Scheduler jobs could not be loaded": "Nepavyko įkelti planuoklio darbų.",
+      "Scheduler status could not be loaded": "Nepavyko įkelti planuoklio būsenos.",
+      "Not scheduled": "Nesuplanuota",
+      "No jobs match the filters": "Filtrus atitinkančių darbų nėra.",
+      "No scheduler jobs found": "Planuoklio darbų nerasta.",
+      "This job has not run yet": "Šis darbas dar nebuvo vykdytas.",
+      "No error message was recorded": "Klaidos pranešimas neužregistruotas."
     },
     "permissions": {
       "actions": {
@@ -7888,6 +8159,7 @@
     }
   },
   "languages": {
+    "az-AZ": "Azərbaycan (Azerbaidžaniečių)",
     "cs-CS": "Čeština (Čekų)",
     "de-DE": "Deutsch (Vokiečių kalba)",
     "en-US": "English (Anglų)",
@@ -8655,7 +8927,13 @@
       "unresolved": "Uždarymo rezultatas nepatvirtintas. Nekeiskite šios užklausos ir prieš kitą uždarymą patikrinkite jos būseną.",
       "statusUnavailable": "Kasos būsenos patikrinti nepavyko. Įkelkite duomenis iš naujo.",
       "refreshFailed": "Patvirtintas kvitas išsaugotas, bet būsenos atnaujinti nepavyko. Patikrinkite būseną dar kartą.",
-      "checkStatus": "Tikrinti uždarymo būseną"
+      "checkStatus": "Tikrinti uždarymo būseną",
+      "selfAuthorizationRejected": "Kasos uždarymą turi patvirtinti kitas naudotojas.",
+      "supervisorHandoff": "Paprašykite įgalioto vadovo atverti šią kasą savo seanse ir patvirtinti skaičiavimo rezultatą.",
+      "copyRegisterLink": "Kopijuoti kasos nuorodą",
+      "validationFailed": "Uždarymas atmestas. Prieš bandydami dar kartą patikrinkite kasą ir deklaruotus grynuosius pinigus.",
+      "retrySameRequest": "Kartoti tą pačią užklausą",
+      "recoveryUnavailable": "Uždarymo atkūrimo saugykla nepasiekiama. Prieš pateikdami įkelkite puslapį iš naujo."
     },
     "operation": {
       "confirmText": "Paskelbti šį paskutinį indėlį už {{cashier}} {{date}} {{currency}}? Grynieji pinigai: {{cash}}; čekiai: {{checks}}."
@@ -8728,7 +9006,9 @@
       "amount": "Suma",
       "generatedAt": "Sugeneruota",
       "totalRecords": "Iš viso įrašų",
-      "notApplicable": "Netaikoma"
+      "notApplicable": "Netaikoma",
+      "unavailable": "Nepasiekiama",
+      "multipleCurrencies": "Kelios valiutos"
     },
     "actions": {
       "search": "Ieškoti",
@@ -8737,7 +9017,8 @@
       "denominationDetails": "Nominalų informacija",
       "reprintReceipt": "Pakartotinai spausdinti kvitą",
       "printResults": "Spausdinti rezultatus",
-      "retry": "Bandyti dar kartą"
+      "retry": "Bandyti dar kartą",
+      "printSummary": "Spausdinti operacijos suvestinę"
     },
     "states": {
       "loadingFilters": "Įkeliami filtrai…",
@@ -8746,7 +9027,10 @@
       "loadingDenominations": "Įkeliama nominalų informacija…",
       "noTransactions": "Operacijų nerasta.",
       "noDenominations": "Šiai operacijai nominalų informacijos nėra.",
-      "selectTransaction": "Pasirinkite operaciją, kad matytumėte jos informaciją."
+      "selectTransaction": "Pasirinkite operaciją, kad matytumėte jos informaciją.",
+      "denominationsNotApplicable": "Šios operacijos metu fiziniai grynieji nejudėjo, todėl nominalų nėra.",
+      "denominationsPartial": "Užregistruoti nominalai nesutampa su šios operacijos grynųjų suma; kai kurių gali trūkti.",
+      "noChange": "Grąža neatiduota."
     },
     "errors": {
       "context": "Nepavyko įkelti operacijų istorijos filtrų.",
@@ -8761,7 +9045,10 @@
       "report": "Nepavyko įkelti operacijų istorijos ataskaitos."
     },
     "receipt": {
-      "reprintNotice": "Pakartotinis spausdinimas – originalaus kvito kopija"
+      "reprintNotice": "Pakartotinis spausdinimas – originalaus kvito kopija",
+      "summaryTitle": "Operacijos suvestinė",
+      "summaryNotice": "Ne kvitas – išspausdinta iš užregistruotų operacijos duomenų",
+      "summaryHint": "Vietoj to galite išspausdinti užregistruotų duomenų suvestinę."
     },
     "validation": {
       "dateRange": "Data nuo turi būti ankstesnė arba lygi datai iki.",
@@ -8770,6 +9057,52 @@
     "denominationTypes": {
       "BANKNOTE": "Banknotas",
       "COIN": "Moneta"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Taupomoji įmoka",
+      "CASH_WITHDRAWAL": "Grynųjų išėmimas",
+      "OPEN_SAVINGS_ACCOUNT": "Atidaryti taupomąją sąskaitą",
+      "SETTLE_RETURNED_CHECK": "Apmokėti grąžintą čekį",
+      "PAY_SERVICE": "Mokėti už paslaugą",
+      "PAY_CREDIT": "Mokėti paskolą",
+      "ALLOCATE_CASH": "Paskirstyti grynuosius",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Grynųjų pervedimas tarp kasininkų",
+      "CASH_DRAWER_PICKUP": "Kasos lėšų paėmimas",
+      "ACCOUNT_TRANSFER": "Pervedimas tarp sąskaitų",
+      "CASH_EXCHANGE": "Grynųjų pinigų keitimas",
+      "CLOSE_CASHIER": "Kasos uždarymas",
+      "DEPOSIT_IN_TRANSIT": "Įmoka kelyje",
+      "BANK_DEPOSIT": "Banko indėlis",
+      "CASH_ALLOCATION": "Grynųjų pinigų paskirstymas",
+      "CASH_SETTLEMENT": "Grynųjų pinigų atsiskaitymas",
+      "CASH_IN": "Grynųjų įnešimas",
+      "CASH_OUT": "Grynųjų išmokėjimas",
+      "CASHIER_TRANSACTION": "Kasininko operacija",
+      "REVERSE_TRANSACTION": "Atšaukti operaciją",
+      "SAVINGS_WITHDRAWAL": "Taupomųjų lėšų išėmimas",
+      "SAVINGS_ACCOUNT_OPENING": "Taupomosios sąskaitos atidarymas",
+      "RETURNED_CHECK_PAYMENT": "Grąžinto čekio apmokėjimas",
+      "LOAN_REPAYMENT": "Paskolos grąžinimas",
+      "SAFE_VAULT_OPENING": "Seifo atidarymas",
+      "HEAD_CASHIER_ALLOCATION": "Vyriausiojo kasininko aprūpinimas",
+      "OPERATIONAL_TELLER_ALLOCATION": "Operacinio kasininko aprūpinimas",
+      "CASHIER_RECONCILIATION": "Kasos suderinimas",
+      "CASH_OPERATION": "Grynųjų pinigų operacija",
+      "NATIVE_CASHIER_TRANSACTION": "Vietinė kasininko operacija",
+      "SERVICE_PAYMENT": "Mokėjimas už paslaugas",
+      "CREDIT_PAYMENT": "Kredito mokėjimas",
+      "INTERNAL_MOVEMENT": "Vidinis judėjimas",
+      "MIXED": "Mišrus",
+      "REVERSAL": "Atšaukimas",
+      "PROCESSING": "Apdorojama",
+      "OPEN": "Atidaryta",
+      "DEPOSIT_POSTED": "Įmoka užregistruota",
+      "ACCOUNT_CREATED": "Sąskaita sukurta",
+      "APPROVED": "Patvirtinta",
+      "ACTIVATED": "Aktyvuota",
+      "FUNDED": "Finansuota",
+      "SETTLED": "Atsiskaityta",
+      "RECONCILIATION_REQUIRED": "Reikia suderinti"
     }
   },
   "enrollmentStatus": {
@@ -8928,7 +9261,10 @@
     "staleInventory": "Nepavyko atnaujinti atsargų. Rodomi kiekiai yra juodraštis; prieš užbaigdami atsargas atnaujinkite dar kartą.",
     "quantitiesCleared": "Kai kurie nominalai pasikeitė nuo paskutinio atnaujinimo, todėl jų kiekiai buvo išvalyti. Patikrinkite keitimą.",
     "outcomeUnknown": "Nepavyko patvirtinti keitimo rezultato. Bandykite dar kartą, kad patikrintumėte jį su ta pačia nuoroda; jis nebus apdorotas du kartus.",
-    "receiptFailed": "Keitimas atliktas, tačiau kvito gauti nepavyko. Atspausdinkite kvitą dar kartą."
+    "receiptFailed": "Keitimas atliktas, tačiau kvito gauti nepavyko. Atspausdinkite kvitą dar kartą.",
+    "sessionActive": "Kelių indėlių sesija šioje kasoje laiko kliento grynuosius pinigus. Prieš keisdami {{currency}} grynuosius, užbaikite arba atšaukite tą sesiją.",
+    "noStock": "Šioje kasoje dabartinei darbo datai nėra {{currency}} grynųjų pinigų.",
+    "noStockHint": "Aprūpinkite kasą per „Kasos atidarymas ir aprūpinimas grynaisiais“, tada atnaujinkite atsargas."
   },
   "eod": {
     "cashier": "Kasininkas",
@@ -8989,7 +9325,14 @@
     "viewClosing": "Peržiūrėti uždarymą",
     "completedAt": "Baigta",
     "continue": "Tęsti",
-    "checksTitle": "Galutinio kasos uždarymo čekiai"
+    "checksTitle": "Galutinio kasos uždarymo čekiai",
+    "authorizationTitle": "Vyriausiojo kasininko autorizavimas",
+    "authorizationRequired": "Kiekvieną dienos pabaigos uždarymą, net ir subalansuotą, turi patvirtinti vyriausiasis kasininkas. Paprašykite jo čia įvesti savo naudotojo vardą ir slaptažodį. Niekada nesidalykite slaptažodžiais.",
+    "authorizationEligibility": "Vyriausiasis kasininkas turi būti kitas asmuo nei jūs ir šios kasos kasininkas, turėti teisę tvirtinti uždarymus ir šiandien būti gavęs vyriausiojo kasininko paskirstymą kiekviena šios kasos naudojama valiuta.",
+    "authorizationKeyHint": "Paties vyriausiojo kasininko slaptažodis",
+    "authorizationRejected": "Niekas neįrašyta. Patikrinkite naudotojo vardą, slaptažodį ir reikalavimus, tada bandykite dar kartą.",
+    "balancesChanged": "Kasos likučiai pasikeitė. Peržiūrėkite atnaujintas sumas ir paprašykite vyriausiojo kasininko jas patvirtinti iš naujo.",
+    "awaitingAuthorization": "Kasa vis dar atidaryta ir niekas neįrašyta. Norėdami ją uždaryti, pasirinkite Tęsti ir paprašykite vyriausiojo kasininko patvirtinti uždarymą."
   },
   "transactionReversal": {
     "date": "Pervedimo data",
@@ -9395,6 +9738,9 @@
     }
   },
   "pendingProspects": {
+    "endpointUnavailable": "Potencialių klientų paieška šiuo metu nepasiekiama.",
+    "invalidResponse": "Serveris pateikė netinkamą potencialių klientų paieškos atsakymą.",
+    "networkError": "Nepavyko prisijungti prie serverio.",
     "stageUnavailable": "Proceso etapas nepasiekiamas",
     "stepUnavailable": "Nepavyko nustatyti laukiančio veiksmo",
     "statusUnavailable": "Registracijos būsena nepasiekiama",
@@ -11849,6 +12195,87 @@
     "searchScope": "Teksto paieška apima tik šį puslapį. Pasirinkite siūlomą klientą visoms jo paraiškoms; datos ir produkto filtrai apima visus rezultatus.",
     "pendingScope": "Puslapiavimas skaičiuoja laukiančias paraiškas. Produkto tinkamumas tikrinamas kiekviename puslapyje."
   },
+  "commercialPortfolio": {
+    "applications": "Paraiškos",
+    "searchApplication": "Ieškoti pagal paraiškos ID arba klientą",
+    "encryptedFile": "Atverti šifruotą kliento bylą",
+    "noApplications": "Šių filtrų neatitinka nė viena paraiška.",
+    "title": "Komercinio portfelio suvestinė",
+    "stale": "Atnaujinti nepavyko. Rodomi paskutiniai gauti rezultatai.",
+    "crmUnavailable": "„Twenty CRM“ nepasiekiama. Skaičiai ir rezultatai pagrįsti turimais duomenimis.",
+    "crmStale": "Kai kurie „Twenty CRM“ įrašai pasenę. Skaičiai ir rezultatai pagrįsti turimais duomenimis.",
+    "inOrigination": "Kredito suteikimo procese",
+    "overTenDays": "Neaktyvu ilgiau nei 10 dienų",
+    "cycleTime": "Kredito suteikimo ciklo trukmė",
+    "actionRequiredRate": "Paraiškų, kurioms reikia veiksmų, dalis",
+    "tenDayCompliance": "Dešimties dienų taisyklės laikymasis",
+    "funnel": "Etapų piltuvas",
+    "conversionUnavailable": "Konversijos duomenų nėra",
+    "overdueList": "Paraiškos be veiksmų ilgiau nei 10 dienų",
+    "agingOrder": "Pirmiausia ilgiausiai neaktyvios",
+    "progress": "Eiga",
+    "crmStatus": "Būsena „Twenty CRM“",
+    "applicationDetail": "Pasirinkta paraiška",
+    "openBoard": "Atverti paraiškos suvestinę",
+    "operations": "Operacijos",
+    "loading": "Įkeliamas kredito suteikimo skydelis...",
+    "error": "Nepavyko įkelti kredito suteikimo skydelio. Bandykite dar kartą.",
+    "empty": "Pagal šiuos filtrus užstrigusių paraiškų nėra.",
+    "slaCompliance": "SLA laikymasis",
+    "scoreDistribution": "Balų pasiskirstymas",
+    "profile": "Kliento profilis",
+    "clearFilters": "Atstatyti filtrus",
+    "applicationCount": "{{count}} paraiškos",
+    "application": "Paraiška",
+    "inactivity": "Dienos be veiksmų",
+    "score": "Rezultatas",
+    "responsible": "Atsakingas darbuotojas",
+    "recordedDecisions": "Žmogaus sprendimas",
+    "scores": {
+      "PRE_APPROVED": "Iš anksto patvirtinta",
+      "HUMAN_REVIEW": "Peržiūrima",
+      "REJECTED": "Atmesta",
+      "notFinalized": "Laukiama galutinio balo"
+    },
+    "profiles": {
+      "NATURAL_PERSON": "Fizinis asmuo",
+      "LEGAL_ENTITY": "Juridinis asmuo",
+      "SOLE_PROPRIETORSHIP": "Individualią veiklą vykdantis asmuo"
+    },
+    "agingToday": "Veiksmas užregistruotas šiandien",
+    "agingCompleted": "Išmokėta · nesenstama",
+    "kpiScope": "Rodikliai apima visas pasirinktus filtrus atitinkančias paraiškas, ne tik šį puslapį.",
+    "period": "Išmokėjimai ir trukmė iki išmokėjimo apima laikotarpį {{from}} – {{to}}.",
+    "disbursedCount": "Išmokėta per laikotarpį · {{count}}",
+    "categoryScope": "Kategorijų skaičiai apima kitus pasirinktus filtrus. Paraiškos su šiandienos veiksmu, nežinomu neveiklumu ar užbaigtu išmokėjimu rodomos tik skiltyje Visi.",
+    "noSearchResults": "Šios paieškos neatitinka nė viena paraiška.",
+    "noCategoryApplications": "Pasirinktų filtrų neatitinka nė viena šios neveiklumo kategorijos paraiška.",
+    "emptyPortfolio": "Nėra vykdomų paraiškų ir per šį laikotarpį išmokėtų paraiškų.",
+    "crmRowStale": "„Twenty CRM“ duomenys pasenę arba nepasiekiami.",
+    "noVisibleApplications": "Turimuose duomenyse paraiškų nerasta.",
+    "selectApplication": "Pasirinkite paraišką, kad peržiūrėtumėte jos istoriją.",
+    "historyCrmUnavailable": "Šios paraiškos „Twenty CRM“ istorija nepasiekiama arba pasenusi.",
+    "historyTruncated": "Rodomi tik 500 naujausių užregistruotų įvykių.",
+    "pendingItems": "Laukiantys elementai",
+    "actionRequired": "Reikia veiksmo",
+    "attentionScope": "Šio puslapio paraiškos, kurios rizikingos, vėluoja, užblokuotos, laukia veiksmo arba turi užregistruotų laukiančių elementų.",
+    "attentionTotals": "Visos atitinkančios paraiškos: {{atRisk}} rizikingos · {{overdue}} vėluoja · {{unknown}} su nežinomu neveiklumu",
+    "noAttention": "Nė viena šio puslapio paraiška nėra rizikinga, vėluojanti, užblokuota ar laukianti.",
+    "events": {
+      "STAGE_EVENT": "Užregistruotas etapo įvykis",
+      "SCORE_COMPONENT_EVENT": "Užregistruotas balo komponentas",
+      "PROSPECT_REGISTERED": "Potencialus klientas užregistruotas",
+      "LOAN_SUBMITTED": "Paskolos paraiška pateikta",
+      "LOAN_APPROVED": "Paskola patvirtinta",
+      "LOAN_DISBURSED": "Paskola išmokėta",
+      "CRM_STAGE_ENTERED": "Pradėtas CRM etapas",
+      "CRM_STAGE_COMPLETED": "Užbaigtas CRM etapas",
+      "CRM_STAGE_ACTION": "CRM etapo veiksmas",
+      "CRM_SCORE_COMPONENT": "CRM balo komponentas",
+      "CRM_HUMAN_DECISION": "CRM žmogaus sprendimas",
+      "CRM_DEPOSIT_OFFER": "CRM indėlio pasiūlymas"
+    }
+  },
   "commercialPipeline": {
     "tab": "Komercinis skydelis",
     "title": "Proceso stebėjimas",
@@ -12344,81 +12771,210 @@
     }
   },
   "operations": {
-    "title": "Operacijų skydelis",
-    "subtitle": "Laukiančios potencialių klientų ir paskolų užduotys vienoje vietoje. Paskolų patvirtinimai spalvinami pagal laukimo trukmę.",
-    "rule": "Joks potencialus klientas negali likti be dėmesio ilgiau nei 10 dienų.",
-    "ruleUnavailable": "Laukimo laikas ir automatinis eskalavimas neprieinami. Techninės datos neįrodo pažeidimo.",
-    "partialError": "Kai kurių eilių nepavyko įkelti. Duomenys neprieinami. Atnaujinkite.",
-    "denied": "Neturite leidimo skaityti šių eilių.",
-    "prospects": "Potencialūs klientai",
-    "loadedCount": "Įkelta: {{count}}",
-    "onboarding": "Registracijos aktyvinimas",
-    "registrations": "Potencialių klientų registracijos",
-    "toApprove": "Patvirtinti",
-    "onTime": "1–5 dienos",
-    "atRisk": "6–10 dienų",
-    "overdue": "Daugiau nei 10 dienų",
-    "unknownAge": "Laukimas neprieinamas",
-    "prospectScope": "Tik įkeltos laukiančios registracijos ir aktyvinimai. Bendri skaičiai ir potencialių klientų laukimas neprieinami.",
-    "loanScope": "Patvirtinimų skaičius yra bendras serverio skaičius. Laukimo trukmė apima tik įkeltus patvirtinimus.",
-    "ageFilter": "Filtruoti pagal laukimą",
-    "search": "Ieškoti įkeltų užduočių pagal klientą ar nuorodą",
-    "loadedScope": "Rodoma {{count}} iš {{total}} įkeltų užduočių. Filtrai ir rūšiavimas tik įkeltiems puslapiams.",
-    "clearArea": "Visos sritys",
-    "selectTask": "Pasirinkti užduotį",
-    "area": "Sritis",
-    "missing": "Trūkstama informacija",
-    "empty": "Įkeltuose puslapiuose atitinkančių užduočių nėra. Kituose puslapiuose ar šaltiniuose jų gali būti.",
-    "approval": "Paskolų patvirtinimai",
-    "enrollment": "Klientų aktyvinimas",
-    "sourcePage": "Puslapis {{page}} · {{count}} įrašų · {{total}} atitinkančių įrašų",
-    "sourceError": "Neprieinama: įkėlimas nepavyko",
-    "sourceDenied": "Reikalingas leidimas",
-    "requestedMissing": "Užduoties nėra įkeltuose leistinuose puslapiuose. Patikrinkite šaltinio puslapius arba grįžkite į lentą.",
-    "statusSummary": "Dabartinės būsenos santrauka",
-    "history": "Užduoties istorija",
-    "historyGap": "Šios užduoties istorija arba leidimai neprieinami.",
-    "noEvents": "Užregistruotų įvykių negauta.",
-    "openFile": "Atverti bylą",
-    "details": "Užduoties informacija",
-    "selectPrompt": "Pasirinkite laukiančią užduotį jos informacijai matyti.",
-    "activity": "Veiklos žurnalas",
-    "activityScope": "Paskutiniai 10 leistinų paskolų audito įvykių. Kita istorija neprieinama.",
-    "activityGap": "Auditas neprieinamas arba reikia audito ir paskolų skaitymo leidimų.",
-    "allActivity": "Atverti auditą",
-    "registration": "Laukianti potencialaus kliento registracija",
-    "activation": "Laukiantis kliento aktyvinimas",
-    "creditApproval": "Paskolos paraiška laukia patvirtinimo",
-    "openTask": "Atverti skydelio užduotį",
-    "statuses": {
-      "200": "Patvirtinta; laukia išmokėjimo",
-      "100": "Laukiama patvirtinimo",
-      "PENDING": "Laukiama",
-      "IN_PROGRESS": "Vykdoma",
-      "SUBMITTED": "Pateikta"
+    "title": "Finansų skydelio suvestinė",
+    "subtitle": "Potencialūs klientai, kreditai ir išieškojimas per visą kliento gyvavimo ciklą.",
+    "readOnly": "Tik skaityti",
+    "syncLabel": "Twenty CRM + Mifos X sinchronizavimas",
+    "syncStates": {
+      "synced": "Sinchronizuota",
+      "stale": "Iš dalies pasenę",
+      "unavailable": "Twenty CRM nepasiekiama",
+      "unknown": "Būsena nežinoma"
     },
+    "sla": "Sinchronizavimo SLA · iki 1 min.",
     "refresh": "Atnaujinti",
-    "loading": "Duomenų įkėlimas",
-    "loans": "Paskolos",
-    "prospect": "Potencialus klientas",
-    "loan": "Paskola",
-    "pendingTasks": "Laukiamos užduotys",
-    "all": "Visi",
-    "select": "Pasirinkti",
-    "age": "Amžius",
-    "task": "Užduotis",
-    "unknown": "Nežinoma",
-    "days": "{{count}} d.",
+    "updated": "Atnaujinta {{time}}",
+    "businessDate": "Veiklos data {{date}}",
+    "denied": "Neturite teisės peržiūrėti finansų skydelio.",
+    "serviceUnavailable": "Finansų skydelio paslauga šiame serveryje nepasiekiama. Duomenys nerodomi.",
+    "summaryStale": "Nepavyko atnaujinti suvestinės. Rodomi paskutiniai teisingi skaičiai.",
+    "summaryError": "Nepavyko įkelti suvestinės. Skaičiai nepasiekiami. Atnaujinkite ir bandykite dar kartą.",
+    "syncWarning": {
+      "stale": "Kai kurie Twenty CRM įrašai senesni nei viena minutė ir neįtraukiami iki kito sinchronizavimo.",
+      "unavailable": "Twenty CRM duomenys nepasiekiami. Mifos X duomenys vis dar rodomi, bet gali trūkti CRM įrašų."
+    },
+    "lifecycle": "Kliento gyvavimo ciklas",
+    "step": "{{step}} žingsnis",
+    "sources": {
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_MIFOS_X": "Twenty CRM + Mifos X",
+      "MIFOS_X": "Mifos X"
+    },
+    "sections": {
+      "PROSPECTS": "Potencialūs klientai",
+      "CREDITS": "Kreditai",
+      "COLLECTIONS": "Išieškojimas"
+    },
+    "sectionDenied": "Reikalinga teisė",
+    "pendingCount": "Laukiantys",
+    "cardAging": {
+      "red": "{{count}} pradelsta",
+      "orange": "{{count}} rizikoje",
+      "yellow": "{{count}} stebėti",
+      "unknown": "{{count}} nežinoma"
+    },
+    "loading": "Įkeliami duomenys",
     "unavailable": "Nepasiekiama",
-    "disbursement": "Išmokėjimas",
-    "previous": "Ankstesnis",
-    "next": "Kitas",
-    "reference": "Nuoroda",
+    "coverage": {
+      "COLLECTIONS_REQUIRE_READ_AUDIT": "Išieškojimui taip pat reikia audito skaitymo teisės.",
+      "CREDIT_PROSPECTS_REQUIRE_READ_LOAN": "Kredito potencialiems klientams reikia paskolų skaitymo teisės, todėl jie neskaičiuojami.",
+      "DEPOSIT_INVESTMENT_PROSPECTS_UNAVAILABLE": "Twenty CRM indėlių ir investicijų potencialūs klientai nepasiekiami.",
+      "DEPOSIT_INVESTMENT_PROSPECTS_STALE": "Twenty CRM indėlių ir investicijų potencialūs klientai pasenę.",
+      "DEPOSIT_INVESTMENT_PROSPECTS_MISSING": "Trūksta Twenty CRM indėlių ir investicijų potencialių klientų.",
+      "other": "Kai kurie šio skyriaus šaltiniai nepasiekiami."
+    },
+    "rule": {
+      "title": "{{days}} dienų verslo taisyklė",
+      "exceeding": "Potencialūs klientai be veiksmų ilgiau nei {{days}} d.",
+      "target": "Tikslas: {{target}}"
+    },
+    "pending": {
+      "PROSPECTS": "Laukiantys potencialūs klientai",
+      "CREDITS": "Laukiantys kreditai",
+      "COLLECTIONS": "Laukiantis išieškojimas"
+    },
+    "total": "{{count}} atitinkančių užduočių",
+    "search": "Ieškoti pagal paraišką, klientą ar atsakingą asmenį",
+    "responsible": "Atsakingas",
+    "allResponsible": "Visi",
+    "assignedToMe": "Priskirtos man",
+    "stageFilter": "Filtruoti pagal etapą",
+    "all": "Visi",
+    "stages": {
+      "NEW": "Naujas",
+      "DOCUMENTATION_IN_PROGRESS": "Dokumentai",
+      "KYC_VERIFICATION": "KYC patikra",
+      "ACTION_REQUIRED": "Reikia veiksmo",
+      "HUMAN_REVIEW": "Žmogaus peržiūra",
+      "VERIFIED": "Patvirtinta",
+      "UNMAPPED": "Nepriskirtas etapas",
+      "PARAMETRIC_SCORE": "Parametrinis balas",
+      "FILE_INTEGRATION": "Bylos integravimas",
+      "CREDIT_ANALYSIS": "Kredito analizė",
+      "APPROVAL": "Patvirtinimas",
+      "LEGAL_INSTRUMENTATION": "Teisinis įforminimas",
+      "DISBURSEMENT": "Išmokėjimas",
+      "IN_ARREARS": "Įsiskolinęs",
+      "CURRENT": "Mokama laiku"
+    },
+    "ageFilter": "Filtruoti pagal dienas be veiksmų",
+    "agingFilters": {
+      "YELLOW": "1–5 d.",
+      "ORANGE": "6–10 d.",
+      "RED": "Daugiau nei 10 d."
+    },
+    "sectionForbidden": "Neturite teisės peržiūrėti šio skyriaus.",
+    "listStale": "Nepavyko atnaujinti užduočių sąrašo. Rodomi paskutiniai teisingi rezultatai.",
+    "listError": "Nepavyko įkelti užduočių sąrašo. Atnaujinkite ir bandykite dar kartą.",
+    "columns": {
+      "application": "Potencialus klientas / paraiška",
+      "stage": "Etapas",
+      "responsible": "Atsakingas",
+      "lastAction": "Paskutinis veiksmas",
+      "aging": "Senumas"
+    },
+    "missing": "Trūksta informacijos",
+    "unassigned": "Nepriskirta",
+    "noAction": "Veiksmas neužregistruotas",
+    "unknown": "Nežinoma",
+    "day": "{{count}} d.",
+    "days": "{{count}} d.",
+    "empty": "Šiuos filtrus atitinkančių laukiančių užduočių nėra.",
+    "pagination": "Laukiančių užduočių puslapiai",
+    "details": "Užduoties informacija",
+    "requestedMissing": "Susietos užduoties nėra finansų skydelyje arba negalite jos peržiūrėti.",
+    "requestedFailed": "Nepavyko įkelti susietos užduoties. Atnaujinkite ir bandykite dar kartą.",
+    "activationNotListed": "Klientas aktyvuojamas kliento byloje.",
+    "openClient": "Atidaryti klientą",
+    "openTask": "Atidaryti suvestinės užduotį",
+    "selected": {
+      "PROSPECTS": "Pasirinktas potencialus klientas",
+      "CREDITS": "Pasirinktas kreditas",
+      "COLLECTIONS": "Pasirinktas išieškojimas"
+    },
+    "application": "Paraiška",
+    "withoutAction": "{{count}} d. be veiksmų",
+    "withoutActionOne": "{{count}} d. be veiksmų",
+    "sinceAction": "Mokama laiku · {{count}} d. nuo paskutinio veiksmo",
+    "sinceActionOne": "Mokama laiku · {{count}} d. nuo paskutinio veiksmo",
+    "unknownReasons": {
+      "NO_RECORDED_ACTION": "Senumas nežinomas: neužregistruotas joks veiksmas.",
+      "NO_COLLECTION_ACTION_RECORDED": "Senumas nežinomas: šiai paskolai neužregistruotas joks išieškojimo veiksmas.",
+      "ACTION_AFTER_BUSINESS_DATE": "Senumas nežinomas: paskutinio veiksmo data vėlesnė nei veiklos data."
+    },
+    "product": "Produktas",
     "status": "Būsena",
-    "day": "{{count}} diena",
-    "historyScope": "Paskutiniai 10 pasirinktos užduoties paskolos įvykių."
+    "crmStage": "CRM etapas",
+    "office": "Padalinys",
+    "pendingTask": "Laukianti užduotis",
+    "score": "Parametrinis balas",
+    "scoreOutcomes": {
+      "REJECTED": "Atmesta",
+      "HUMAN_REVIEW": "Žmogaus peržiūra",
+      "PRE_APPROVED": "Iš anksto patvirtinta"
+    },
+    "loanAccount": "Paskolos sąskaita",
+    "overdueAmount": "Pradelsta suma",
+    "overdueSince": "Pradelsta nuo",
+    "delinquency": "Įsiskolinimo klasifikacija",
+    "noDelinquency": "Nėra",
+    "delinquencyPaused": "Įsiskolinimas sustabdytas",
+    "disbursedOn": "Išmokėta",
+    "source": "Šaltinis",
+    "syncStatus": {
+      "AVAILABLE": "Sinchronizuota",
+      "MISSING": "Trūksta",
+      "STALE": "Pasenę",
+      "UNAVAILABLE": "Nepasiekiama",
+      "LIVE": "Tiesiogiai"
+    },
+    "requirements": "Laukiantys reikalavimai",
+    "timeline": "Gyvavimo ciklo laiko juosta",
+    "crmTimeline": "CRM laiko juosta",
+    "historyForbidden": "Neturite teisės peržiūrėti šios užduoties istorijos.",
+    "historyUnavailable": "Istorija nepasiekiama: užduotis nerasta arba Twenty CRM šiuo metu negali jos patikrinti.",
+    "historyGap": "Nepavyko įkelti istorijos. Atnaujinkite ir bandykite dar kartą.",
+    "historyStale": "Nepavyko atnaujinti istorijos. Rodoma paskutinė teisinga laiko juosta.",
+    "humanDecision": "Žmogaus sprendimas",
+    "actor": {
+      "USER": "Mifos X naudotojas",
+      "CRM_USER": "Twenty CRM naudotojas",
+      "SYSTEM": "Sistema"
+    },
+    "noTimestamp": "Laikas neužregistruotas",
+    "noEvents": "Užregistruotų įvykių negauta.",
+    "historyPartial": "Kai kurie šaltiniai saugo tik etapus arba jums nepasiekiami:",
+    "completeness": {
+      "PARTIAL": "dalinis",
+      "UNAVAILABLE": "nepasiekiamas",
+      "NOT_AUTHORIZED": "neleidžiamas"
+    },
+    "slaPending": "Darbo valandų SLA dar neapibrėžti. Senumas skaičiuojamas kalendorinėmis dienomis, o dokumentams – nuo paskutinio įkėlimo.",
+    "openFile": "Atidaryti šifruotą kliento bylą",
+    "fileForbidden": "Neturite teisės atidaryti šios kliento bylos.",
+    "fileUnlinked": "Su šia užduotimi nesusieta jokia patikrinta Mifos X kliento byla.",
+    "selectPrompt": "Pasirinkite laukiančią užduotį, kad pamatytumėte jos informaciją.",
+    "report": {
+      "button": "Laiko ir judėjimo ataskaita",
+      "title": "Laiko ir judėjimo ataskaitos apimtis",
+      "fromDate": "Nuo",
+      "toDate": "Iki",
+      "scope": "Skyriai",
+      "allSections": "Visi leidžiami skyriai",
+      "download": "Atsisiųsti CSV",
+      "hint": "Palikite datas tuščias, kad būtų rodomas veiklos mėnuo iki šiandien. Ataskaita apima ne daugiau kaip 92 dienas ir kiekvieną užregistruotą perėjimą savo apimtyje.",
+      "loading": "Ruošiama ataskaita",
+      "done": "Ataskaita atsisiųsta: {{count}} perėjimų.",
+      "incomplete": "Kai kurie šaltiniai daliniai; jie nurodyti faile.",
+      "invalid": "Pasirinkite pradžios datą, ne vėlesnę už pabaigos datą, ne daugiau kaip 92 dienų skirtumu.",
+      "tooLarge": "Apimtyje per daug perėjimų. Susiaurinkite datas arba pasirinkite vieną skyrių.",
+      "forbidden": "Neturite teisės šiai ataskaitos apimčiai.",
+      "unavailable": "Ataskaitų paslauga šiame serveryje nepasiekiama.",
+      "error": "Nepavyko atsisiųsti ataskaitos. Bandykite dar kartą."
+    }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Laukiantys klientai ir taupomosios sąskaitos",
     "description": "Peržiūrėkite šešiuose klientų registracijos etapuose užfiksuotus įrodymus.",
     "cases": "Klientų registracijos atvejai",
     "pldAlerts": "Peržiūrėtini PLD įspėjimai",
@@ -13471,5 +14027,21 @@
       "INTEREST_VAT": "Palūkanų PVM",
       "FEE_VAT": "Mokesčio PVM"
     }
+  },
+  "mxIva": {
+    "summary": {
+      "principal": "Pagrindinė suma",
+      "ordinaryInterestVat": "Įprastų palūkanų PVM",
+      "fees": "Komisiniai",
+      "feeVat": "Komisinių PVM",
+      "moratoryInterestVat": "Delspinigių PVM"
+    },
+    "loading": "Įkeliamas PVM išskaidymas…",
+    "forbidden": "Neturite leidimo peržiūrėti PVM išskaidymo.",
+    "stale": "PVM išskaidymas nesutampa su rodomomis sumomis. Iš naujo įkelkite paskolą.",
+    "unavailableService": "PVM išskaidymas nepasiekiamas. Rodomos pradinės sumos.",
+    "ordinaryInterest": "Įprastinės palūkanos",
+    "lateInterest": "Delspinigiai",
+    "otherPenalties": "Kitos baudos"
   }
 }

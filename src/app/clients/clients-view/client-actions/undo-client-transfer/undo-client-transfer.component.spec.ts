@@ -94,7 +94,8 @@ describe('UndoClientTransferComponent', () => {
 
     expect(notifier.notifyAndNavigate).toHaveBeenCalledWith(
       'clients.actions.undoTransfer.success',
-      TestBed.inject(ActivatedRoute)
+      TestBed.inject(ActivatedRoute),
+      expect.anything()
     );
   });
 

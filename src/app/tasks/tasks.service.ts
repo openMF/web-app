@@ -10,10 +10,10 @@
 import { Injectable, Injector, inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
-import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
+import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
 
 /** rxjs Imports */
-import { map, Observable, tap } from 'rxjs';
+import { defer, EMPTY, expand, map, Observable, reduce, tap } from 'rxjs';
 import type { EnrollmentDashboard } from './enrollment-dashboard.models';
 import type { MakerCheckerRecord } from './checker-inbox-and-tasks-tabs/checker-inbox/checker-inbox-audit';
 import { parseExactJson } from 'app/products/saving-products/product-editor/interest-rate.model';
@@ -35,6 +35,56 @@ function madeOnDateToMillis(record: any): any {
     return record;
   }
   return { ...record, madeOnDate: Math.round(record.madeOnDate * 1000) };
+}
+
+/** Maker-checker reads decide what a checker may approve, so they always reach Fineract. */
+function freshMakerCheckerRead(): HttpContext {
+  return new HttpContext().set(BYPASS_HTTP_CACHE, true);
+}
+
+/** `/makercheckers` answered with something other than a list of requests. */
+export class InvalidMakerCheckerResponse extends Error {
+  constructor() {
+    super('Invalid maker-checker response');
+    this.name = 'InvalidMakerCheckerResponse';
+  }
+}
+
+/** Why a maker-checker list read failed: denied by Fineract, unreadable, or not completed. */
+export type MakerCheckerReadFailure = 'load' | 'forbidden' | 'invalid';
+
+/** Classifies an error from {@link TasksService.getMakerCheckerData}. */
+export function makerCheckerReadFailure(error: unknown): MakerCheckerReadFailure {
+  if (error instanceof InvalidMakerCheckerResponse) return 'invalid';
+  return (error as { status?: unknown } | null)?.status === 403 ? 'forbidden' : 'load';
+}
+
+/**
+ * Validates a `/makercheckers` response and converts its dates.
+ * @throws {InvalidMakerCheckerResponse} when the response is not a list.
+ */
+export function toMakerCheckerRecords(response: unknown): MakerCheckerRecord[] {
+  if (!Array.isArray(response)) throw new InvalidMakerCheckerResponse();
+  return response.map(madeOnDateToMillis);
+}
+
+/**
+ * Returns true when a loan or savings account status is pending approval (100) or approved/awaiting disbursal (200).
+ * Used to filter Fineract responses client-side where the API lacks a multi-status or status query filter.
+ */
+export function isPendingOrApprovedAccountStatus(status?: {
+  id?: number;
+  submittedAndPendingApproval?: boolean;
+  approved?: boolean;
+}): boolean {
+  return status?.id === 100 || status?.id === 200 || Boolean(status?.submittedAndPendingApproval || status?.approved);
+}
+
+const TASK_QUEUE_PAGE_SIZE = 1000;
+
+interface PagedTaskResponse<T = any> {
+  totalFilteredRecords?: number;
+  pageItems?: T[];
 }
 
 export interface CheckerSearchTemplate {
@@ -127,18 +177,54 @@ export interface PendingProspectsResponse {
 
 export interface PendingProspect {
   prospectId?: number | string;
-  externalRef?: string;
-  displayName?: string;
-  officeId?: number | string;
-  clientId?: number | string;
+  externalRef?: string | null;
+  displayName?: string | null;
+  officeId?: number | string | null;
+  clientId?: number | string | null;
   registrationStatus?: string | null;
-  createdAt?: string | number[];
-  submittedAt?: string | number[];
-  lastUpdatedAt?: string | number[];
+  createdAt?: string | number[] | null;
+  submittedAt?: string | number[] | null;
+  lastUpdatedAt?: string | number[] | null;
   currentStage?: string | null;
   lastCompletedStage?: string | null;
   stoppedAtStage?: string | null;
-  pendingCreditCount?: number;
+  pendingCreditCount?: number | null;
+}
+
+export class InvalidPendingProspectsResponse extends Error {}
+
+const PROSPECTS_PATH = '/v2/prospects';
+
+function isProspectId(id: unknown): boolean {
+  return typeof id === 'number' ? Number.isSafeInteger(id) && id > 0 : typeof id === 'string' && /^[1-9]\d*$/.test(id);
+}
+
+function isPendingProspect(row: PendingProspect | null): boolean {
+  return (
+    !!row &&
+    isProspectId(row.prospectId) &&
+    (row.officeId == null || isProspectId(row.officeId)) &&
+    (row.clientId == null || isProspectId(row.clientId)) &&
+    [
+      row.externalRef,
+      row.displayName,
+      row.registrationStatus,
+      row.currentStage,
+      row.lastCompletedStage,
+      row.stoppedAtStage
+    ].every((field) => field == null || typeof field === 'string') &&
+    [
+      row.createdAt,
+      row.submittedAt,
+      row.lastUpdatedAt
+    ].every(
+      (date) =>
+        date == null ||
+        (typeof date === 'string' && Number.isFinite(Date.parse(date))) ||
+        (Array.isArray(date) && date.length === 3 && date.every(Number.isInteger))
+    ) &&
+    (row.pendingCreditCount == null || (Number.isSafeInteger(row.pendingCreditCount) && row.pendingCreditCount >= 0))
+  );
 }
 
 /**
@@ -179,11 +265,10 @@ export class TasksService {
     const params = this.buildHttpParams(searchData);
     const unfiltered = params.keys().length === 0;
     const version = unfiltered ? this.checkerCount.begin(scope) : undefined;
-    return this.http.get('/makercheckers', { params }).pipe(
-      map((records: any[]) => {
-        if (!Array.isArray(records)) throw new Error('Invalid maker-checker response');
-        return records.map(madeOnDateToMillis);
-      }),
+    // Another user's new request, or a decision taken elsewhere, never clears this browser's
+    // HTTP cache, so a cached list could hide pending requests or offer processed ones.
+    return this.http.get('/makercheckers', { params, context: freshMakerCheckerRead() }).pipe(
+      map(toMakerCheckerRecords),
       tap({
         next: (records) => {
           if (unfiltered) this.checkerCount.update(records.length, scope, version);
@@ -252,10 +337,75 @@ export class TasksService {
    * @param {PendingProspectsSearchParams} searchData Pending prospects search, paging, and sorting parameters.
    */
   getPendingProspects(searchData?: PendingProspectsSearchParams): Observable<PendingProspectsResponse> {
-    // This consultation renders safe, localized error states itself. Preserve all other task requests.
     const configurableHttp = this.http as HttpClient & { skipErrorHandler?: () => HttpClient };
     const http = configurableHttp.skipErrorHandler ? configurableHttp.skipErrorHandler() : this.http;
-    return http.get<PendingProspectsResponse>('/v2/prospects', { params: this.buildHttpParams(searchData) });
+    return http.get<PendingProspectsResponse>(PROSPECTS_PATH, { params: this.buildHttpParams(searchData) });
+  }
+
+  /** The task tray requires a fresh page with authoritative pagination metadata. */
+  getPendingProspectsPage(searchData: PendingProspectsSearchParams): Observable<Required<PendingProspectsResponse>> {
+    return this.http
+      .get<Required<PendingProspectsResponse>>(PROSPECTS_PATH, {
+        params: this.buildHttpParams(searchData),
+        context: this.errorContext(true).set(HANDLE_SESSION_EXPIRY, true).set(BYPASS_HTTP_CACHE, true),
+        headers: { 'Cache-Control': 'no-cache, no-store' }
+      })
+      .pipe(
+        map((page) => {
+          const offset = searchData.offset ?? 0;
+          if (
+            !page ||
+            !Number.isSafeInteger(page.totalFilteredRecords) ||
+            page.totalFilteredRecords < 0 ||
+            !Array.isArray(page.pageItems) ||
+            !page.pageItems.every(isPendingProspect)
+          ) {
+            throw new InvalidPendingProspectsResponse();
+          }
+
+          const remaining = Math.max(0, page.totalFilteredRecords - offset);
+          const rowCount = page.pageItems.length;
+          if (rowCount > Math.min(remaining, searchData.limit ?? 50) || (rowCount === 0 && remaining > 0)) {
+            throw new InvalidPendingProspectsResponse();
+          }
+          return page;
+        })
+      );
+  }
+
+  /**
+   * Financial panel (WEB-1671 BE-01) reads. All are read-only GETs from the plugin. Each caller renders its own error
+   * state and reads fresh data, because the panel refreshes within the one-minute synchronization window.
+   */
+  getFinancialPanelSummary(params: { officeId?: number | null } = {}): Observable<unknown> {
+    return this.http.get('/v2/financial-panel/summary', {
+      params: this.buildHttpParams(params),
+      context: this.financialPanelContext()
+    });
+  }
+
+  getFinancialPanelTasks(params: Record<string, string | number | null | undefined>): Observable<unknown> {
+    return this.http.get('/v2/financial-panel/tasks', {
+      params: this.buildHttpParams(params),
+      context: this.financialPanelContext()
+    });
+  }
+
+  getFinancialPanelTaskHistory(taskKey: string): Observable<unknown> {
+    return this.http.get(`/v2/financial-panel/tasks/${encodeURIComponent(taskKey)}/history`, {
+      context: this.financialPanelContext()
+    });
+  }
+
+  getTimeAndMotionReport(params: Record<string, string | number | null | undefined>): Observable<unknown> {
+    return this.http.get('/v2/financial-panel/time-and-motion-report', {
+      params: this.buildHttpParams(params),
+      context: this.financialPanelContext()
+    });
+  }
+
+  private financialPanelContext(): HttpContext {
+    return this.errorContext(true).set(HANDLE_SESSION_EXPIRY, true).set(BYPASS_HTTP_CACHE, true);
   }
 
   /**
@@ -293,27 +443,94 @@ export class TasksService {
   }
 
   /**
-   * Get all loans to be approved
+   * Get all loans to be approved by council (awaiting disbursal, status 200).
+   * Council Approval only displays `waitingForDisbursal` loans, and Fineract `GET /loans` ignores `sqlSearch`.
    */
   getAllLoansToBeApproved(): Observable<any> {
-    const httpParams = new HttpParams().set('limit', '1000').set('sqlSearch', 'l.loan_status_id in (100,200)');
-    return this.http.get('/loans', { params: httpParams });
+    return this.fetchLoansByStatus('200');
   }
 
   /**
-   * Get all loans to be disbursed
+   * Get all loans to be disbursed (status 200).
    */
   getAllLoansToBeDisbursed(): Observable<any> {
-    const httpParams = new HttpParams().set('limit', '1000').set('sqlSearch', 'l.loan_status_id in (200)');
-    return this.http.get('/loans', { params: httpParams });
+    return this.fetchLoansByStatus('200');
   }
 
   /**
-   * Get all savings accounts to be approved
+   * Get all savings accounts to be approved (statuses 100 and 200).
+   * Fineract `GET /savingsaccounts` currently supports neither `sqlSearch` nor `status`,
+   * so pages are fetched in descending ID order and filtered client-side until Fineract adds a `status` filter.
    */
   getAllSavingsToBeApproved(): Observable<any> {
-    const httpParams = new HttpParams().set('limit', '1000').set('sqlSearch', 's.status_enum in (100,200)');
-    return this.http.get('/savingsaccounts', { params: httpParams });
+    return this.fetchAllPages((offset, limit) => {
+      const httpParams = new HttpParams()
+        .set('offset', offset)
+        .set('limit', limit)
+        .set('orderBy', 'id')
+        .set('sortOrder', 'DESC');
+      return this.http.get<PagedTaskResponse>('/savingsaccounts', { params: httpParams });
+    }).pipe(
+      map((response) => {
+        const pageItems = response.pageItems.filter((account) => isPendingOrApprovedAccountStatus(account?.status));
+        return {
+          pageItems,
+          totalFilteredRecords: pageItems.length
+        };
+      })
+    );
+  }
+
+  private fetchLoansByStatus(status: string): Observable<{ pageItems: any[]; totalFilteredRecords: number }> {
+    return this.fetchAllPages((offset, limit) => {
+      const httpParams = new HttpParams()
+        .set('status', status)
+        .set('offset', offset)
+        .set('limit', limit)
+        .set('orderBy', 'id')
+        .set('sortOrder', 'ASC');
+      return this.http.get<PagedTaskResponse>('/loans', { params: httpParams });
+    });
+  }
+
+  private fetchAllPages<T extends { id?: number | string }>(
+    fetchPage: (offset: number, limit: number) => Observable<PagedTaskResponse<T>>,
+    pageSize = TASK_QUEUE_PAGE_SIZE
+  ): Observable<{ pageItems: T[]; totalFilteredRecords: number }> {
+    return defer(() => {
+      const loadPage = (offset: number) => fetchPage(offset, pageSize).pipe(map((response) => ({ offset, response })));
+
+      return loadPage(0).pipe(
+        expand(({ offset, response }) => {
+          const items = Array.isArray(response?.pageItems) ? response.pageItems : [];
+          const total = typeof response?.totalFilteredRecords === 'number' ? response.totalFilteredRecords : null;
+          const nextOffset = offset + items.length;
+          const hasMore = items.length > 0 && (total !== null ? nextOffset < total : items.length >= pageSize);
+          return hasMore ? loadPage(nextOffset) : EMPTY;
+        }),
+        reduce(
+          (acc, { response }) => {
+            const items = Array.isArray(response?.pageItems) ? response.pageItems : [];
+            const seenIds = new Set(acc.seenIds);
+            const merged = [...acc.pageItems];
+            for (const item of items) {
+              if (item?.id != null) {
+                if (seenIds.has(item.id)) continue;
+                seenIds.add(item.id);
+              }
+              merged.push(item);
+            }
+            const totalFilteredRecords =
+              typeof response?.totalFilteredRecords === 'number'
+                ? Math.max(acc.totalFilteredRecords, response.totalFilteredRecords)
+                : merged.length;
+            return { pageItems: merged, totalFilteredRecords, seenIds };
+          },
+          { pageItems: [] as T[], totalFilteredRecords: 0, seenIds: new Set<number | string>() }
+        ),
+        map(({ pageItems, totalFilteredRecords }) => ({ pageItems, totalFilteredRecords }))
+      );
+    });
   }
 
   /**
@@ -363,6 +580,9 @@ export class TasksService {
    * @param {makerCheckerId} MakerCheckerId
    */
   getCheckerInboxDetail(makerCheckerId: any): Observable<any> {
-    return this.http.get(`/audits/${makerCheckerId}`).pipe(map(madeOnDateToMillis));
+    // The detail decides whether the request is still pending, so it is never served from the cache.
+    return this.http
+      .get(`/audits/${makerCheckerId}`, { context: freshMakerCheckerRead() })
+      .pipe(map(madeOnDateToMillis));
   }
 }

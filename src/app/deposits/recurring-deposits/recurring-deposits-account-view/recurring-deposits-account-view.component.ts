@@ -195,6 +195,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
       case 'Close':
       case 'Deposit':
       case 'Withdrawal':
+      case 'Update Deposit Amount':
         this.router.navigate([`actions/${name}`], { relativeTo: this.route });
         break;
       case 'Modify Application':

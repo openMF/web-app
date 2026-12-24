@@ -551,3 +551,100 @@ test('Scenario G: Mexican Spanish, dark mode, a narrow screen and keyboard-only 
   await expect(dialog).toBeHidden();
   expect(calls.creates).toEqual([]);
 });
+
+test('Scenario H: with the HTTP cache on, Refresh Inventory finds a catalog and cash that arrived meanwhile', async ({
+  page
+}, info) => {
+  await page.context().route('**/assets/env.js', (route) =>
+    route.fulfill({
+      contentType: 'application/javascript',
+      body: 'window.env = { productionModeEnableRBAC: true, productionMode: true, httpCacheEnabled: "true" };'
+    })
+  );
+  scenario.permissions = ADMIN;
+  let stock: unknown[] = [];
+  scenario.inventory = (cashierId, currency) => inventory(cashierId, currency, stock);
+  await open(page);
+  await select(page, 'Exchange To', 'SYNTHETIC, CASHIER ONE (synthetic.one)');
+  await select(page, 'Currency', 'MXN — Mexican Peso');
+  await expect(page.locator('[data-state="no-denominations"]')).toBeVisible();
+
+  stock = STOCK.map((line) => ({ ...line, availableQuantity: 0 }));
+  await action(page, 'Refresh Inventory').click();
+  const empty = page.locator('[data-state="no-stock"]');
+  await expect(empty).toContainText('This cash drawer has no MXN cash on the current business date.');
+  await expect(empty.getByRole('link', { name: 'Cash Drawer Opening and Provisioning' })).toHaveAttribute(
+    'href',
+    /#\/organization\/base-teller\/cash-allocations$/
+  );
+  await expect(available(page)).toHaveText([
+    '0',
+    '0',
+    '0',
+    '0'
+  ]);
+  await expect(finish(page)).toBeDisabled();
+  await page.screenshot({ path: info.outputPath('h-confirmed-zero-stock.png'), fullPage: true });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  // The shell animates to its phone layout first.
+  const overflow = () =>
+    empty.getByRole('link').evaluate((link) => {
+      const box = link.getBoundingClientRect();
+      const label = link.querySelector('.mdc-button__label')!.getBoundingClientRect();
+      return label.height > box.height || label.left < box.left || label.right > box.right;
+    });
+  await expect.poll(overflow).toBe(false);
+
+  stock = STOCK;
+  await action(page, 'Refresh Inventory').click();
+  await expect(empty).toHaveCount(0);
+  await expect(available(page)).toHaveText([
+    '2',
+    '5',
+    '10',
+    '40'
+  ]);
+  expect(calls.inventory).toHaveLength(3);
+});
+
+test('Scenario I: a drawer that changed after it was loaded is named and revalidated, never overspent', async ({
+  page
+}, info) => {
+  let stock = STOCK;
+  let session = false;
+  scenario.inventory = (cashierId, currency) =>
+    session ? domainError('multi.deposit.session.active') : inventory(cashierId, currency, stock);
+  await open(page);
+  await select(page, 'Exchange To', 'SYNTHETIC, CASHIER ONE (synthetic.one)');
+  await select(page, 'Currency', 'MXN — Mexican Peso');
+  await enterBalancedExchange(page);
+  stock = STOCK.map((line) => (line.denominationId === 'MXN-B200' ? { ...line, availableQuantity: 1 } : line));
+  await page.context().route(`**${ROOT}/preview`, (route) => {
+    const { status, json } = domainError(session ? 'multi.deposit.session.active' : 'inventory.insufficient');
+    return route.fulfill({ status, json });
+  });
+
+  await finish(page).click();
+  await expect(page.locator('[data-state="operation-error"]')).toHaveText(/Insufficient Cash/);
+  await expect(available(page)).toHaveText([
+    '2',
+    '1',
+    '10',
+    '40'
+  ]);
+  await expect(page.locator('.panel.outbound mat-error')).toHaveText('Insufficient Cash');
+  await expect(quantity(page, 'Cash Delivered', '$200')).toHaveValue('2');
+  await expect(finish(page)).toBeDisabled();
+  await page.screenshot({ path: info.outputPath('i-rejected-then-revalidated.png'), fullPage: true });
+
+  await quantity(page, 'Cash Delivered', '$200').fill('1');
+  await quantity(page, 'Cash Delivered', '$100').fill('3');
+  session = true;
+  await finish(page).click();
+  const stale = page.locator('[data-state="stale"]');
+  await expect(stale).toContainText('A multi-deposit session is holding customer cash in this drawer.');
+  await expect(page.locator('[data-state="operation-error"]')).toHaveCount(0);
+  await expect(finish(page)).toBeDisabled();
+  expect(calls.creates).toEqual([]);
+});

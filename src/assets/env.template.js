@@ -73,6 +73,9 @@
   // Time in milliseconds for Session idle timeout, default 300000 seconds
   window['env']['sessionIdleTimeout'] = '$MIFOS_SESSION_IDLE_TIMEOUT';
 
+  // Time in milliseconds before the idle timeout at which the user is warned, default 60000 (1 minute)
+  window['env']['sessionIdleWarning'] = '$MIFOS_SESSION_IDLE_WARNING';
+
   // OAuth Server Enabled
   window['env']['oauthServerEnabled'] = '$MIFOS_OAUTH_SERVER_ENABLED';
 
@@ -166,6 +169,9 @@
   window['env']['enableClientAddressLocation'] = '$MIFOS_ENABLE_CLIENT_ADDRESS_LOCATION';
 
   window['env']['enableNpaAccounting'] = '$MIFOS_ENABLE_NPA_ACCOUNTING';
+
+  // Mexican VAT (IVA) breakdown from the MX IVA plugin in the loan General tab
+  window['env']['enableMxIva'] = '$MIFOS_ENABLE_MX_IVA';
 
   // OIDC Plugin Environment variables
   window['env']['oidcServerEnabled'] = '$FINERACT_PLUGIN_OIDC_ENABLED';

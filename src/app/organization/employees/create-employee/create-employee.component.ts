@@ -99,6 +99,18 @@ export class CreateEmployeeComponent implements OnInit, AfterViewInit {
   ngOnInit() {
     this.maxDate = this.settingsService.businessDate;
     this.createEmployeeForm();
+    this.setOfficeFromQueryParams();
+  }
+
+  /**
+   * Selects the office passed in the `officeId` query parameter,
+   * so an employee can be added from an office in the list of employees.
+   */
+  private setOfficeFromQueryParams() {
+    const officeId = Number(this.route.snapshot.queryParamMap.get('officeId'));
+    if (this.officeData?.some((office: { id: number }) => office.id === officeId)) {
+      this.employeeForm.patchValue({ officeId });
+    }
   }
 
   /**
@@ -155,6 +167,10 @@ export class CreateEmployeeComponent implements OnInit, AfterViewInit {
       dateFormat,
       locale
     };
+    // Fineract refuses an empty mobile number, or saves it for only one employee because it must be unique.
+    if (!data.mobileNo?.trim()) {
+      delete data.mobileNo;
+    }
     this.organizationService
       .createEmployee(data)
       .pipe(take(1))

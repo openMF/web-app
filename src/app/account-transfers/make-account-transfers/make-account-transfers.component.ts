@@ -27,6 +27,7 @@ import { AccountTransfersService } from '../account-transfers.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { ClientsService } from 'app/clients/clients.service';
 import { Dates } from 'app/core/utils/dates';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { TranslateService } from '@ngx-translate/core';
 
 /** Environment Configuration */
@@ -82,6 +83,7 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
   private settingsService = inject(SettingsService);
   private clientsService = inject(ClientsService);
   private translateService = inject(TranslateService);
+  private pendingApproval = inject(PendingApprovalService);
   private destroyRef = inject(DestroyRef);
   private cdr = inject(ChangeDetectorRef);
 
@@ -341,13 +343,16 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
         const officeId = toOfficeId.value;
         // Without an office the search would cover every office
         if (typeof value === 'string' && value.length >= 2 && officeId) {
-          this.clientsService.getFilteredClients('displayName', 'ASC', true, value, officeId).subscribe((data: any) => {
-            if (toClientId.value !== value || toOfficeId.value !== officeId) {
-              return;
-            }
-            this.clientsData = data.pageItems;
-            this.cdr.markForCheck();
-          });
+          // orphansOnly false: money can go to a client who is in a group too.
+          this.clientsService
+            .getFilteredClients('displayName', 'ASC', false, value, officeId)
+            .subscribe((data: any) => {
+              if (toClientId.value !== value || toOfficeId.value !== officeId) {
+                return;
+              }
+              this.clientsData = data.pageItems;
+              this.cdr.markForCheck();
+            });
         } else if (value?.id) {
           this.changeEvent();
         }
@@ -425,6 +430,9 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
 
     this.accountTransfersService.createAccountTransfer(makeAccountTransferData).subscribe(
       (response: any) => {
+        if (this.pendingApproval.handle(response, ['../..'], { relativeTo: this.route })) {
+          return;
+        }
         this.transferComplete = true;
         this.transferSuccess = true;
         this.transferReferenceId = response?.resourceId || response?.transactionId || '';

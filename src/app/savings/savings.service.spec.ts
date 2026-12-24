@@ -12,6 +12,7 @@ import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import { describe, expect, it } from '@jest/globals';
 
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { AcquisitionBoard } from './models/acquisition-board.model';
 import { SavingsService } from './savings.service';
 
@@ -49,6 +50,7 @@ describe('SavingsService SINPE enrollment methods', () => {
     const req = httpMock.expectOne(
       (request) => request.url === '/v2/onboarding/cases/90/accounts/87/acquisition-board' && request.method === 'GET'
     );
+    expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
     req.flush(board);
 
     expect(await resultPromise).toEqual(board);

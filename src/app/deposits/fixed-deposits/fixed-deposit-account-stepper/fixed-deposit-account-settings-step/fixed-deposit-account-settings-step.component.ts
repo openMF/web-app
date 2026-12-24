@@ -97,7 +97,11 @@ export class FixedDepositAccountSettingsStepComponent implements OnInit, OnChang
         preClosurePenalInterestOnTypeId: this.fixedDepositsAccountProductTemplate.preClosurePenalInterestOnType
           ? this.fixedDepositsAccountProductTemplate.preClosurePenalInterestOnType.id
           : '',
-        maturityInstructionId: this.fixedDepositsAccountProductTemplate.maturityInstructionId
+        // On Modify Application the account has its own maturity instruction (onAccountClosure). Without it the
+        // field is empty, and Fineract removes the instruction and the savings account when the form is saved.
+        maturityInstructionId:
+          this.fixedDepositsAccountTemplate?.onAccountClosure?.id ??
+          this.fixedDepositsAccountProductTemplate.maturityInstructionId
       });
       if (this.fixedDepositsAccountProductTemplate.withHoldTax) {
         this.fixedDepositAccountSettingsForm.addControl('withHoldTax', new UntypedFormControl(false));
@@ -182,16 +186,16 @@ export class FixedDepositAccountSettingsStepComponent implements OnInit, OnChang
     });
     this.fixedDepositAccountSettingsForm.get('maturityInstructionId')!.valueChanges.subscribe((value: number) => {
       if (value > 100) {
+        // Set the saved account only when the field appears, so an account the user picked stays when the
+        // instruction changes between 200, 300 and 400.
         this.fixedDepositAccountSettingsForm.addControl(
           'transferToSavingsId',
-          new UntypedFormControl('', Validators.required)
+          new UntypedFormControl(this.fixedDepositsAccountTemplate?.transferToSavingsId ?? '')
         );
-        this.fixedDepositAccountSettingsForm
-          .get('transferToSavingsId')!
-          .patchValue(
-            this.fixedDepositsAccountTemplate.transferToSavingsId &&
-              this.fixedDepositsAccountTemplate.transferToSavingsId.id
-          );
+        // Fineract needs the savings account only for Transfer to Savings (200).
+        const transferToSavingsId = this.fixedDepositAccountSettingsForm.get('transferToSavingsId')!;
+        transferToSavingsId.setValidators(value === 200 ? Validators.required : null);
+        transferToSavingsId.updateValueAndValidity();
       } else {
         this.fixedDepositAccountSettingsForm.removeControl('transferToSavingsId');
       }

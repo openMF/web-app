@@ -974,6 +974,102 @@ describe('LoansAccountTermsStepComponent — semi-monthly loan (create mode)', (
   });
 });
 
+describe('LoansAccountTermsStepComponent — sync repayments with meeting', () => {
+  const GROUP = { group: { id: 7 } };
+  const JLG = { clientId: 1, group: { id: 7 } };
+
+  function createComponent(
+    loansAccountTemplate: unknown,
+    overrides: Record<string, unknown> = {},
+    allowMeetingSync = true
+  ): LoansAccountTermsStepComponent {
+    TestBed.configureTestingModule({
+      imports: [LoansAccountTermsStepComponent],
+      providers: [
+        { provide: LoanProductService, useValue: { isLoanProduct: true, isWorkingCapital: false } },
+        { provide: Router, useValue: {} },
+        { provide: MatDialog, useValue: {} },
+        DatePipe,
+        { provide: SettingsService, useValue: { maxFutureDate: new Date(2100, 0, 1) } },
+        { provide: ActivatedRoute, useValue: { snapshot: { params: {}, queryParamMap: new Map() } } }
+      ]
+    }).overrideComponent(LoansAccountTermsStepComponent, { set: { template: '', imports: [] } });
+    const instance = TestBed.createComponent(LoansAccountTermsStepComponent).componentInstance;
+    instance.allowMeetingSync = allowMeetingSync;
+    instance.loansAccountTemplate = loansAccountTemplate;
+    instance.loansAccountProductTemplate = loanTemplate({
+      termPeriodFrequencyType: { id: MONTHS },
+      repaymentFrequencyType: { id: MONTHS },
+      calendarOptions: [{ id: 42 }],
+      ...overrides
+    });
+    instance.ngOnInit();
+    return instance;
+  }
+
+  it.each([
+    [
+      'group',
+      GROUP
+    ],
+    [
+      'JLG',
+      JLG
+    ]
+  ])('offers the option for a %s loan whose group has a meeting, off until the user checks it', (_type, template) => {
+    const component = createComponent(template);
+
+    expect(component.canSyncRepaymentsWithMeeting).toBe(true);
+    expect(component.loansAccountTerms.syncRepaymentsWithMeeting).toBe(false);
+
+    component.loansAccountTermsForm.get('syncRepaymentsWithMeeting')!.setValue(true);
+    expect(component.loansAccountTerms.syncRepaymentsWithMeeting).toBe(true);
+  });
+
+  it.each([
+    [
+      'an individual loan',
+      { clientId: 1 },
+      {},
+      true
+    ],
+    [
+      'a group without calendar options',
+      GROUP,
+      { calendarOptions: undefined },
+      true
+    ],
+    [
+      'a group without a meeting',
+      JLG,
+      { calendarOptions: [] },
+      true
+    ],
+    [
+      'a page that does not link meetings (GLIM, edit)',
+      GROUP,
+      {},
+      false
+    ]
+  ])('neither offers nor sends the option for %s', (_case, template, overrides, allowMeetingSync) => {
+    const component = createComponent(template, overrides, allowMeetingSync);
+    component.loansAccountTermsForm.get('syncRepaymentsWithMeeting')!.setValue(true);
+
+    expect(component.canSyncRepaymentsWithMeeting).toBe(false);
+    expect(component.loansAccountTerms).not.toHaveProperty('syncRepaymentsWithMeeting');
+  });
+
+  it('withdraws the option when the loan becomes semi-monthly', () => {
+    const component = createComponent(JLG);
+    component.loansAccountTermsForm.get('syncRepaymentsWithMeeting')!.setValue(true);
+
+    component.loansAccountTermsForm.get('repaymentFrequencyType')!.setValue(SEMI_MONTHLY);
+
+    expect(component.canSyncRepaymentsWithMeeting).toBe(false);
+    expect(component.loansAccountTerms).not.toHaveProperty('syncRepaymentsWithMeeting');
+  });
+});
+
 describe('LoansAccountTermsStepComponent — semi-monthly loan (modify mode)', () => {
   let component: LoansAccountTermsStepComponent;
 
@@ -1058,6 +1154,70 @@ describe('LoansAccountTermsStepComponent — collateral and tranche edits', () =
     expect(component.pristine).toBe(false);
   });
 
+  const goldOption = { collateralId: 4, name: 'Gold', basePrice: 10, pctToBase: 50, quantity: 0 };
+  const savedGold = { id: 7, clientCollateralId: 4, quantity: 3, total: 30, totalCollateral: 15 };
+
+  it('shows saved collateral with its name, quantity and totals', () => {
+    component.collateralOptions = [goldOption];
+    component.setCollateralRows([savedGold]);
+
+    expect(component.collateralDataSource).toEqual([
+      { id: 7, type: { collateralId: 4, name: 'Gold', basePrice: 10, pctToBase: 50 }, value: 3 }
+    ]);
+    expect(component.totalCollateralValue).toBe(15);
+  });
+
+  it('fills in saved collateral once the client collateral options arrive', () => {
+    component.loanId = 1;
+    component.loansAccountTermsData = { collateral: [savedGold] };
+    component.setCollateralRows([savedGold]);
+    component.collateralOptions = [goldOption];
+
+    component.ngOnChanges({ collateralOptions: new SimpleChange(undefined, [goldOption], false) });
+
+    expect(component.collateralDataSource[0]).toMatchObject({ type: { name: 'Gold' }, value: 3 });
+    expect(component.totalCollateralValue).toBe(15);
+  });
+
+  it('removes a saved collateral row and its value without throwing', () => {
+    component.collateralOptions = [goldOption];
+    component.setCollateralRows([savedGold]);
+    dialogResponse = { delete: true };
+
+    component.deleteCollateral(0);
+
+    expect(component.collateralDataSource).toHaveLength(0);
+    expect(component.totalCollateralValue).toBe(0);
+    expect(component.collateralOptions).toHaveLength(1);
+    expect(component.pristine).toBe(false);
+  });
+
+  it('keeps a deleted saved row deleted and keeps an added row when the template is re-applied', () => {
+    component.loanId = 1;
+    component.collateralOptions = [goldOption];
+    component.setCollateralRows([savedGold]);
+    dialogResponse = { delete: true };
+    component.deleteCollateral(0);
+    const land = { collateralId: 9, name: 'Land', basePrice: 100, pctToBase: 80, quantity: 0 };
+    dialogResponse = { data: { value: { collateral: land, quantity: 1 } } };
+    component.addCollateral();
+
+    component.setCollateralRows([savedGold]);
+
+    expect(component.collateralDataSource).toEqual([{ type: land, value: 1 }]);
+    expect(component.totalCollateralValue).toBe(80);
+  });
+
+  it('opens the add dialog and deletes a row before the client collateral options have loaded', () => {
+    component.collateralOptions = undefined;
+    component.setCollateralRows([savedGold]);
+    dialogResponse = { delete: true };
+
+    expect(() => component.deleteCollateral(0)).not.toThrow();
+    expect(() => component.addCollateral()).not.toThrow();
+    expect(component.collateralDataSource).toHaveLength(0);
+  });
+
   it('leaves the step unchanged when adding a collateral is cancelled', () => {
     component.collateralOptions = [];
     component.addCollateral();
@@ -1074,5 +1234,197 @@ describe('LoansAccountTermsStepComponent — collateral and tranche edits', () =
 
     expect(component.disbursementDataSource).toHaveLength(0);
     expect(component.pristine).toBe(false);
+  });
+});
+
+describe('LoansAccountTermsStepComponent — collateral for a JLG application', () => {
+  let component: LoansAccountTermsStepComponent;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [LoansAccountTermsStepComponent],
+      providers: [
+        { provide: LoanProductService, useValue: { isLoanProduct: true, isWorkingCapital: false } },
+        { provide: Router, useValue: {} },
+        { provide: MatDialog, useValue: {} },
+        DatePipe,
+        { provide: SettingsService, useValue: { maxFutureDate: new Date() } },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { params: {}, queryParamMap: new Map() } }
+        }
+      ]
+    })
+      .overrideComponent(LoansAccountTermsStepComponent, { set: { template: '', imports: [] } })
+      .compileComponents();
+
+    component = TestBed.createComponent(LoansAccountTermsStepComponent).componentInstance;
+    component.collateralDataSource = [{ type: { collateralId: 4 }, value: 2 }];
+  });
+
+  it('does not offer collateral, or send it, for a client in a group', () => {
+    component.loansAccountTemplate = { clientId: 1, group: { id: 2 } };
+
+    expect(component.collateralAllowed).toBe(false);
+    expect(component.loanCollateral.collateral).toEqual([]);
+  });
+
+  it('keeps collateral for an individual loan', () => {
+    component.loansAccountTemplate = { clientId: 1 };
+
+    expect(component.collateralAllowed).toBe(true);
+    expect(component.loanCollateral.collateral).toEqual([{ type: { collateralId: 4 }, value: 2 }]);
+  });
+});
+
+describe('LoansAccountTermsStepComponent — product limits', () => {
+  let component: LoansAccountTermsStepComponent;
+
+  /** Product template of a loan product that allows 1,000 to 5,000, 6 to 12 repayments and 1% to 3%. */
+  function limitedTemplate(product: Record<string, unknown> = {}): any {
+    return {
+      ...LOAN_PRODUCT_TEMPLATE,
+      principal: 2000,
+      numberOfRepayments: 6,
+      interestRatePerPeriod: 2,
+      product: {
+        ...LOAN_PRODUCT_TEMPLATE.product,
+        minPrincipal: 1000,
+        maxPrincipal: 5000,
+        minNumberOfRepayments: 6,
+        maxNumberOfRepayments: 12,
+        minInterestRatePerPeriod: 1,
+        maxInterestRatePerPeriod: 3,
+        ...product
+      }
+    };
+  }
+
+  function receive(template: any, previous?: any): void {
+    component.loansAccountProductTemplate = template;
+    component.ngOnChanges({
+      loansAccountProductTemplate: new SimpleChange(previous, template, previous === undefined)
+    });
+  }
+
+  function control(name: string) {
+    return component.loansAccountTermsForm.get(name)!;
+  }
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [LoansAccountTermsStepComponent],
+      providers: [
+        { provide: LoanProductService, useValue: { isLoanProduct: true, isWorkingCapital: false } },
+        { provide: Router, useValue: {} },
+        { provide: MatDialog, useValue: {} },
+        DatePipe,
+        { provide: SettingsService, useValue: { maxFutureDate: new Date() } },
+        { provide: ActivatedRoute, useValue: { snapshot: { params: {}, queryParamMap: new Map() } } }
+      ]
+    })
+      .overrideComponent(LoansAccountTermsStepComponent, { set: { template: '', imports: [] } })
+      .compileComponents();
+
+    component = TestBed.createComponent(LoansAccountTermsStepComponent).componentInstance;
+    component.loansAccountTemplate = {};
+  });
+
+  it('accepts the product defaults', () => {
+    receive(limitedTemplate());
+
+    expect(control('principalAmount').valid).toBe(true);
+    expect(control('numberOfRepayments').valid).toBe(true);
+    expect(control('interestRatePerPeriod').valid).toBe(true);
+  });
+
+  it('flags each term that is outside the product range, with the range it must be in', () => {
+    receive(limitedTemplate());
+
+    control('principalAmount').setValue('10000');
+    control('numberOfRepayments').setValue(24);
+    control('interestRatePerPeriod').setValue('10');
+
+    expect(control('principalAmount').getError('outOfRange')).toEqual({ min: 1000, max: 5000 });
+    expect(control('numberOfRepayments').getError('outOfRange')).toEqual({ min: 6, max: 12 });
+    expect(control('interestRatePerPeriod').getError('outOfRange')).toEqual({ min: 1, max: 3 });
+    expect(component.loansAccountTermsForm.valid).toBe(false);
+  });
+
+  it('accepts values exactly on the limits', () => {
+    receive(limitedTemplate());
+
+    control('principalAmount').setValue('5000');
+    control('numberOfRepayments').setValue(6);
+    control('interestRatePerPeriod').setValue('3');
+
+    expect(control('principalAmount').hasError('outOfRange')).toBe(false);
+    expect(control('numberOfRepayments').hasError('outOfRange')).toBe(false);
+    expect(control('interestRatePerPeriod').hasError('outOfRange')).toBe(false);
+  });
+
+  it('checks nothing for a product without limits', () => {
+    receive(LOAN_PRODUCT_TEMPLATE);
+
+    control('principalAmount').setValue('99999999');
+    control('numberOfRepayments').setValue(500);
+    control('interestRatePerPeriod').setValue('99');
+
+    expect(control('principalAmount').hasError('outOfRange')).toBe(false);
+    expect(control('numberOfRepayments').hasError('outOfRange')).toBe(false);
+    expect(control('interestRatePerPeriod').hasError('outOfRange')).toBe(false);
+  });
+
+  it('leaves the ranges to the server for a product that varies them by borrower cycle', () => {
+    receive(limitedTemplate({ useBorrowerCycle: true }));
+
+    control('principalAmount').setValue('10000');
+    control('numberOfRepayments').setValue(24);
+
+    expect(control('principalAmount').hasError('outOfRange')).toBe(false);
+    expect(control('numberOfRepayments').hasError('outOfRange')).toBe(false);
+  });
+
+  it('uses the limits of the newly picked product', () => {
+    const first = limitedTemplate();
+    receive(first);
+    control('principalAmount').setValue('8000');
+    expect(control('principalAmount').hasError('outOfRange')).toBe(true);
+
+    const second = limitedTemplate({ maxPrincipal: 10000 });
+    receive({ ...second, principal: 8000 }, first);
+
+    expect(control('principalAmount').value).toBe(8000);
+    expect(control('principalAmount').hasError('outOfRange')).toBe(false);
+  });
+
+  it('shows a saved value that is outside the range as soon as the step opens', () => {
+    receive({ ...limitedTemplate(), numberOfRepayments: 24 });
+
+    expect(control('numberOfRepayments').hasError('outOfRange')).toBe(true);
+    expect(control('numberOfRepayments').touched).toBe(true);
+    expect(control('principalAmount').touched).toBe(false);
+  });
+
+  it('still shows a saved interest rate outside the range once the step has opened', () => {
+    // Modify Application: the saved rate of 10 is outside the 1% to 3% range of the product,
+    // whose own default is 2. ngOnInit rebuilds the interest rate control after ngOnChanges
+    // checked the ranges.
+    component.loanId = '10';
+    component.loansAccountTemplate = { ...limitedTemplate(), accountNo: '000000010', interestRatePerPeriod: 10 };
+    receive(limitedTemplate());
+    component.ngOnInit();
+
+    expect(control('interestRatePerPeriod').value).toBe(10);
+    expect(control('interestRatePerPeriod').getError('outOfRange')).toEqual({ min: 1, max: 3 });
+    expect(control('interestRatePerPeriod').touched).toBe(true);
+    expect(control('principalAmount').touched).toBe(false);
+  });
+
+  it('checks the interest rate range only while the product has an interest rate field', () => {
+    receive(limitedTemplate({ fixedLength: 6 }));
+
+    expect(control('interestRatePerPeriod').disabled).toBe(true);
+    expect(control('interestRatePerPeriod').hasError('outOfRange')).toBe(false);
   });
 });

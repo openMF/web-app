@@ -19,7 +19,7 @@
           (keypress)="numberOnly($event)"
           required
           matInput
-          mifosxPositiveNumber
+          [mifosxPositiveNumber]="!allowNegative"
           (blur)="displayHint = false"
           (focus)="displayHint = true"
         />
@@ -31,7 +31,7 @@
           (keypress)="numberOnly($event)"
           required
           matInput
-          mifosxPositiveNumber
+          [mifosxPositiveNumber]="!allowNegative"
           (blur)="displayHint = false"
           (focus)="displayHint = true"
         />
@@ -64,6 +64,19 @@
         {{ 'labels.inputs.Amount' | translate }} {{ 'labels.commons.Invalid amount format' | translate }}
       </mat-error>
     }
+    @if (inputFormControl.getError('outOfRange'); as range) {
+      <mat-error>
+        {{
+          outOfRangeMessageKey(range)
+            | translate
+              : {
+                  field: ('labels.inputs.' + inputLabel | translate),
+                  min: formatLimit(range.min),
+                  max: formatLimit(range.max)
+                }
+        }}
+      </mat-error>
+    }
   </mat-form-field>
 }
 @if (!isRequired) {
@@ -78,7 +91,7 @@
           [formControl]="inputFormControl"
           (keypress)="numberOnly($event)"
           matInput
-          mifosxPositiveNumber
+          [mifosxPositiveNumber]="!allowNegative"
           (blur)="displayHint = false"
           (focus)="displayHint = true"
         />
@@ -89,7 +102,7 @@
           [formControl]="inputFormControl"
           (keypress)="numberOnly($event)"
           matInput
-          mifosxPositiveNumber
+          [mifosxPositiveNumber]="!allowNegative"
           (blur)="displayHint = false"
           (focus)="displayHint = true"
         />

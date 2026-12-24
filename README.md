@@ -20,7 +20,7 @@ Mifos® X Web App is a modern single-page application (SPA) built on top of the 
   - [Frontend Setup](#frontend-setup-web-app)
     - [Method 1: Manual Installation](#method-1-manual-installation)
     - [Method 2: Docker](#method-2-docker-container-only)
-    - [Method 3: Docker Compose](#method-3-docker-compose-frontend--backend)
+    - [Method 3: Docker Compose](#method-3-docker-compose-frontend-only)
 - [Default Login Credentials](#default-login-credentials)
 - [Development Commands](#development-commands)
 - [Proxy Configuration](#proxy-configuration)
@@ -48,6 +48,7 @@ Mifos® X Web App is a modern single-page application (SPA) built on top of the 
 - [Role-Based Access Control](#role-based-access-control-rbac)
 - [Mifos Copilot](#mifos-copilot)
 - [Releases](#releases)
+- [Pull Request Previews](#pull-request-previews)
 - [Contributing](#contributing)
 - [Related Projects](#related-projects)
 
@@ -85,8 +86,9 @@ Before installing the web app, you need to set up the Apache Fineract® backend 
 
      [Installation Guide](https://github.com/apache/fineract?tab=readme-ov-file#instructions-how-to-run-for-local-development)
 
-   - **Option C: Docker Compose for full stack**
-     - See Docker Compose section below for one-step backend+frontend setup
+   - **Option C: Docker Compose for local full-stack E2E testing**
+     - `docker-compose.e2e.yml` starts PostgreSQL, Apache Fineract®, and the Web App together (note that the root `docker-compose.yml` starts the frontend only).
+     - See [playwright/README.md](./playwright/README.md) for E2E stack commands: `npm run e2e:docker` is a one-shot test run that stops and removes the backend and frontend containers when it finishes, whereas `npm run e2e:docker:up` keeps the stack running with the E2E frontend already serving on `http://localhost:4200/`. When that stack is running, use its frontend directly instead of starting Method 2 or Method 3 (which also use port `4200`).
 
 2. **Configure environment files to point to your backend:**
    - Update `src/environments/environment.ts` (development)
@@ -134,20 +136,35 @@ Choose ONE of the following methods to install the web app:
 1. Pull the Docker image:
 
    ```bash
-   docker pull openmf/web-app:1.15.0
+   docker pull openmf/web-app:1.14
    ```
 
-   _(Note: You can use `:latest` for the newest stable release, or `:dev` for the latest development build. Pinning to a specific version like `:1.15.0` is recommended for production.)_
+   _(Note: Pinning to a release tag such as `:1.14` is recommended for production; use `:dev` for the latest development build.)_
 
 2. Run the container:
+
+   Pass environment variables inline with `-e`:
+
    ```bash
-   docker run -d -p 4200:80 --env-file .env openmf/web-app:1.15.0
+   docker run -d -p 4200:80 \
+     -e FINERACT_API_URL=https://demo.mifos.community \
+     -e FINERACT_API_URLS=https://demo.mifos.community,https://localhost:8443 \
+     openmf/web-app:1.14
    ```
+
+   Or, if you have cloned the repository, create a `.env` file from [`env.sample`](./env.sample) and pass `--env-file .env`:
+
+   ```bash
+   cp env.sample .env
+   # Edit .env to configure your Fineract backend URL and settings
+   docker run -d -p 4200:80 --env-file .env openmf/web-app:1.14
+   ```
+
 3. Access the application at `http://localhost:4200/`
 
-#### Method 3: Docker Compose (Frontend + Backend)
+#### Method 3: Docker Compose (Frontend Only)
 
-This sets up both the Mifos® X Web App and Apache Fineract® backend:
+`docker-compose.yml` builds and runs the `mifosx-web-app` frontend container (by default pointing `FINERACT_API_URL` to `https://localhost:8443`, so ensure an Apache Fineract® backend is already running or update `FINERACT_API_URL` in `docker-compose.yml`):
 
 1. Clone the repository:
    ```
@@ -164,6 +181,8 @@ This sets up both the Mifos® X Web App and Apache Fineract® backend:
    docker compose up -d
    ```
 3. Access the application at `http://localhost:4200/`
+
+_(Note: If you need a single Docker Compose stack that also starts PostgreSQL and Apache Fineract® for E2E testing, see `docker-compose.e2e.yml` and [playwright/README.md](./playwright/README.md)—the E2E stack runs its own frontend container on port `4200`.)_
 
 ## Default Login Credentials
 
@@ -203,7 +222,7 @@ FINERACT_API_ACTUATOR=/fineract-provider
 FINERACT_API_VERSION=/v1
 FINERACT_PLATFORM_TENANT_IDENTIFIER=default
 MIFOS_DEFAULT_LANGUAGE=en-US
-MIFOS_SUPPORTED_LANGUAGES=az-AZ,cs-CS,de-DE,en-US,es-MX,fr-FR,it-IT,ko-KO,lt-LT,lv-LV,ne-NE,pt-PT,sw-SW
+MIFOS_SUPPORTED_LANGUAGES=az-AZ,cs-CS,de-DE,en-US,es-MX,es-CL,fr-FR,it-IT,ko-KO,lt-LT,lv-LV,ne-NE,pt-PT,sw-SW
 MIFOS_PRELOAD_CLIENTS=true
 MIFOS_PRELOAD_LOANS=true
 MIFOS_DEFAULT_CHAR_DELIMITER=,
@@ -221,7 +240,7 @@ Use the provided localhost proxy file (recommended for `ng serve`):
    ng serve --proxy-config proxy.localhost.conf.js
    ```
 
-2. Ensure your local Fineract instance is running on `http://localhost:8443`.
+2. Ensure your local Fineract instance is running on `https://localhost:8443`.
 
 Notes:
 
@@ -231,51 +250,22 @@ Notes:
 ### Proxy Features
 
 - **CORS Avoidance:** Eliminates cross-origin issues during local development
-- **Error Handling:** Gracefully handles proxy failures with detailed logging
+- **Error Handling:** Vite reports connection failures with HTTP 500
 - **Corporate Proxy Support:** Maintains support for corporate proxy agents via `HTTP_PROXY` environment variable
-- **Debug Logging:** All proxy requests are logged for troubleshooting
 
 The proxy is configured to work with Fineract endpoints as described in this section.
 
 ### Testing the Proxy
 
-To verify the proxy is working correctly, start the development server (`ng serve`) and test with curl:
-
-**Successful proxy request:**
+Start the development server with `ng serve` and send a request to the proxy.
 
 ```bash
-curl -i "http://localhost:4200/fineract-provider/api/v1/runreports/FullClientReport?R_officeId=1&output-type=HTML&R_loanOfficerId=-1"
+curl -i "http://localhost:4200/fineract-provider/api/v1/clients"
 ```
 
-Expected: HTTP 200 response with proxied data from the demo environment. Server console shows:
-
-```text
-[Proxy] Proxying: GET /fineract-provider/api/v1/runreports/... -> https://demo.mifos.community/api/v1/runreports/...
-```
-
-**Simulated proxy error (backend unreachable):**
-
-If the backend is unreachable or returns an error, the proxy returns HTTP 502:
-
-```bash
-# Stop your Fineract backend (if using localhost) or test with an invalid target
-# The proxy will log the error and return:
-```
-
-Server console (example):
-
-```text
-[Proxy] Error while proxying request: GET /fineract-provider/... -> https://demo.mifos.community - ECONNREFUSED
-```
-
-HTTP response:
-
-```http
-HTTP/1.1 502 Bad Gateway
-Content-Type: text/plain
-
-Proxy error: connect ECONNREFUSED
-```
+The backend's HTTP response is forwarded to the client. If the target cannot be reached, the Vite-based
+dev server logs a proxy error and returns HTTP 500 with an empty body. The configuration's
+`on.proxyReq` and `on.error` callbacks are not registered by the active dev server.
 
 ## Configuration Options
 
@@ -295,10 +285,10 @@ All these environment variables can be set when using Docker or Docker Compose:
 
 #### Language Settings (i18n)
 
-| Variable                  | Description                 | Default Value                                                                 |
-| ------------------------- | --------------------------- | ----------------------------------------------------------------------------- |
-| MIFOS_DEFAULT_LANGUAGE    | Default language            | en-US                                                                         |
-| MIFOS_SUPPORTED_LANGUAGES | List of supported languages | az-AZ,cs-CS,de-DE,en-US,es-MX,fr-FR,it-IT,ko-KO,lt-LT,lv-LV,ne-NE,pt-PT,sw-SW |
+| Variable                  | Description                 | Default Value                                                                       |
+| ------------------------- | --------------------------- | ----------------------------------------------------------------------------------- |
+| MIFOS_DEFAULT_LANGUAGE    | Default language            | en-US                                                                               |
+| MIFOS_SUPPORTED_LANGUAGES | List of supported languages | az-AZ,cs-CS,de-DE,en-US,es-MX,es-CL,fr-FR,it-IT,ko-KO,lt-LT,lv-LV,ne-NE,pt-PT,sw-SW |
 
 #### Date and Datetime Format Settings
 
@@ -336,27 +326,29 @@ These values are read by the application when it starts and are used as the defa
 
 Available languages:
 
-| Language    | Code | File       |
-| ----------- | ---- | ---------- |
-| Azerbaijani | az   | az-AZ.json |
-| Czech       | cs   | cs-CS.json |
-| German      | de   | de-DE.json |
-| English     | en   | en-US.json |
-| Spanish     | es   | es-MX.json |
-| French      | fr   | fr-FR.json |
-| Italian     | it   | it-IT.json |
-| Korean      | ko   | ko-KO.json |
-| Lithuanian  | lt   | lt-LT.json |
-| Latvian     | lv   | lv-LV.json |
-| Nepali      | ne   | ne-NE.json |
-| Portuguese  | pt   | pt-PT.json |
-| Swahili     | sw   | sw-SW.json |
+| Language        | Code  | File       |
+| --------------- | ----- | ---------- |
+| Azerbaijani     | az    | az-AZ.json |
+| Czech           | cs    | cs-CS.json |
+| German          | de    | de-DE.json |
+| English         | en    | en-US.json |
+| Spanish         | es    | es-MX.json |
+| Spanish (Chile) | es-CL | es-CL.json |
+| French          | fr    | fr-FR.json |
+| Italian         | it    | it-IT.json |
+| Korean          | ko    | ko-KO.json |
+| Lithuanian      | lt    | lt-LT.json |
+| Latvian         | lv    | lv-LV.json |
+| Nepali          | ne    | ne-NE.json |
+| Portuguese      | pt    | pt-PT.json |
+| Swahili         | sw    | sw-SW.json |
 
 #### Session & Performance Settings
 
 | Variable                          | Description                                                                                       | Default Value |
 | --------------------------------- | ------------------------------------------------------------------------------------------------- | ------------- |
-| MIFOS_SESSION_IDLE_TIMEOUT        | Session timeout in milliseconds                                                                   | 300000        |
+| MIFOS_SESSION_IDLE_TIMEOUT        | Session timeout in milliseconds. 0 turns it off                                                   | 300000        |
+| MIFOS_SESSION_IDLE_WARNING        | Milliseconds before the session timeout at which the user is warned and can stay signed in        | 60000         |
 | MIFOS_PRELOAD_CLIENTS             | Load the client list when the Clients view opens. If false, the list loads after a search         | true          |
 | MIFOS_PRELOAD_LOANS               | Load the loan list when the Loans view opens. If false, the list loads after a search or a filter | true          |
 | MIFOS_DEFAULT_CHAR_DELIMITER      | Character delimiter for CSV exports                                                               | ,             |
@@ -632,6 +624,16 @@ This is the first official release of the Mifos® X web application:
 - GLIM support limited
 - JLG not yet supported
 - Surveys not yet supported
+
+## Pull Request Previews
+
+Maintainers can comment `/preview` on a pull request to get a temporary public
+link to the web app built from that pull request. The preview signs in against
+the demo backend (`https://demo.mifos.community`) with the default login
+credentials. The link stays up for 30 minutes, or for a chosen time with
+`/preview 45` (up to 60 minutes), and then closes. Only people with write
+access to this repository can start a preview, and since the preview builds the
+pull request's code, only start one for a pull request you have looked over.
 
 ## Contributing
 

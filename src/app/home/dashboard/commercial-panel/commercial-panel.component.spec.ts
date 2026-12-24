@@ -5,12 +5,14 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { Observable, Subject, of, throwError } from 'rxjs';
+import { Observable, Subject, of, switchMap, throwError, timer } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { LoansService } from 'app/loans/loans.service';
 import { PendingProspectsResponse, TasksService } from 'app/tasks/tasks.service';
 import { environment } from 'environments/environment';
 import { CommercialPanelComponent } from './commercial-panel.component';
@@ -63,6 +65,16 @@ describe('CommercialPanelComponent', () => {
         provideNoopAnimations(),
         provideRouter([]),
         { provide: TasksService, useValue: { getPendingProspects } },
+        {
+          provide: LoansService,
+          useValue: {
+            // Neither dashboard endpoint is deployed: the panel keeps the WEB-1479 prospect view.
+            getCreditCommercialPortfolio: () => throwError(() => new HttpErrorResponse({ status: 404 })),
+            getCreditOriginationDashboard: () =>
+              timer(0).pipe(switchMap(() => throwError(() => new HttpErrorResponse({ status: 404 }))))
+          }
+        },
+        { provide: HttpClient, useValue: { get: () => of([]) } },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } }
       ]
     });

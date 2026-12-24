@@ -11,6 +11,7 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { UndoTransactionDialogComponent } from 'app/savings/savings-account-view/custom-dialogs/undo-transaction-dialog/undo-transaction-dialog.component';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { Dates } from 'app/core/utils/dates';
 import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -44,6 +45,7 @@ export class ViewTransactionComponent {
   private router = inject(Router);
   dialog = inject(MatDialog);
   private settingsService = inject(SettingsService);
+  private pendingApproval = inject(PendingApprovalService);
 
   accountId: string;
   transactionId: string;
@@ -70,6 +72,22 @@ export class ViewTransactionComponent {
     return false;
   }
 
+  /**
+   * Fineract can only edit a deposit or withdrawal that is not reversed and not part of a transfer,
+   * and only when the fixed deposit account is active or matured.
+   */
+  allowEdit(): boolean {
+    const transactionType = this.transactionData.transactionType;
+    const accountData = this.route.parent.snapshot.data['fixedDepositsAccountData'];
+    const status = accountData?.status;
+    return (
+      !!(status?.active || status?.matured) &&
+      !this.transactionData.reversed &&
+      !this.transactionData.transfer &&
+      !!(transactionType.deposit || transactionType.withdrawal)
+    );
+  }
+
   undoTransaction(): void {
     const undoTransactionAccountDialogRef = this.dialog.open(UndoTransactionDialogComponent);
     undoTransactionAccountDialogRef.afterClosed().subscribe((response: any) => {
@@ -87,7 +105,9 @@ export class ViewTransactionComponent {
         };
         this.savingsService
           .executeSavingsAccountTransactionsCommand(this.accountId, 'undo', data, this.transactionData.id)
-          .subscribe(() => {
+          .subscribe((commandResponse: unknown) => {
+            // A command held by maker-checker is reported; the list it opens still shows the transaction unchanged.
+            this.pendingApproval.handle(commandResponse);
             this.router.navigate(['../'], { relativeTo: this.route });
           });
       }

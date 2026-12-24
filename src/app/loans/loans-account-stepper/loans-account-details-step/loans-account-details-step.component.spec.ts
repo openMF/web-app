@@ -1,0 +1,84 @@
+/**
+ * Copyright since 2026 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+import { TestBed } from '@angular/core/testing';
+import { MatSelectChange } from '@angular/material/select';
+import { ActivatedRoute, provideRouter } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
+import { of } from 'rxjs';
+import { Dates } from 'app/core/utils/dates';
+import { LoanProductBasicDetails } from 'app/loans/models/loan-product.model';
+import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
+import { SettingsService } from 'app/settings/settings.service';
+import { SystemService } from 'app/system/system.service';
+import { LoansService } from '../../loans.service';
+import { LoansAccountDetailsStepComponent } from './loans-account-details-step.component';
+
+describe('LoansAccountDetailsStepComponent - products offered', () => {
+  const products = [
+    { id: 1, name: 'Weekly Group Loan', shortName: 'WGL', productType: 'loan' },
+    { id: 2, name: 'Merchant Advance', shortName: 'MA', productType: 'working-capital' }
+  ] as LoanProductBasicDetails[];
+
+  const setUp = (template: any, catalog: LoanProductBasicDetails[] = products): LoansAccountDetailsStepComponent => {
+    TestBed.configureTestingModule({
+      imports: [
+        LoansAccountDetailsStepComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        provideRouter([]),
+        { provide: ActivatedRoute, useValue: { snapshot: { params: {}, data: {} } } },
+        { provide: LoansService, useValue: {} },
+        { provide: SettingsService, useValue: { maxFutureDate: new Date(2030, 0, 1), dateFormat: 'dd MMMM yyyy' } },
+        { provide: Dates, useValue: { formatDate: jest.fn() } },
+        { provide: SystemService, useValue: { getConfigurationByName: () => of({ enabled: false }) } },
+        {
+          provide: LoanProductService,
+          useValue: {
+            isLoanProduct: true,
+            isWorkingCapital: false,
+            productType: { value: 'loan' },
+            initialize: jest.fn()
+          }
+        }
+      ]
+    }).overrideTemplate(LoansAccountDetailsStepComponent, '');
+    const component = TestBed.createComponent(LoansAccountDetailsStepComponent).componentInstance;
+    component.loansAccountTemplate = { timeline: {}, ...template };
+    component.loanProductsBasicDetails = [...catalog];
+    component.ngOnInit();
+    return component;
+  };
+
+  const offered = (template: any): string[] =>
+    setUp(template).productList.map((product: LoanProductBasicDetails) => product.name);
+
+  it('offers only term loan products for a JLG loan', () => {
+    expect(offered({ clientId: 1, group: { id: 2 } })).toEqual(['Weekly Group Loan']);
+  });
+
+  it('picks the term loan product offered when a hidden working capital product shares its short name', () => {
+    const component = setUp({ clientId: 1, group: { id: 2 } }, [
+      { id: 9, name: 'Advance', shortName: 'GL', productType: 'working-capital' },
+      { id: 1, name: 'Group Loan', shortName: 'GL', productType: 'loan' }
+    ] as LoanProductBasicDetails[]);
+    jest.spyOn(component, 'getProductTemplate').mockImplementation(() => undefined);
+
+    component.productChange({ value: 'GL' } as MatSelectChange);
+
+    expect(component.productSelected).toEqual(expect.objectContaining({ id: 1, productType: 'loan' }));
+  });
+
+  it('keeps offering working capital products to a client', () => {
+    expect(offered({ clientId: 1 })).toEqual([
+      'Merchant Advance',
+      'Weekly Group Loan'
+    ]);
+  });
+});

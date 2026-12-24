@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   UntypedFormGroup,
@@ -29,6 +29,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { PositiveNumberDirective } from 'app/directives/positive-number.directive';
 import { greaterThanZeroValidator } from 'app/shared/validators/working-capital-pricing.validator';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Add Recurring Deposits Charge component.
@@ -52,6 +53,8 @@ export class AddChargeRecurringDepositsAccountComponent implements OnInit {
   private savingsService = inject(SavingsService);
   private settingsService = inject(SettingsService);
   private destroyRef = inject(DestroyRef);
+  private changeDetectorRef = inject(ChangeDetectorRef);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Minimum Due Date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -128,6 +131,8 @@ export class AddChargeRecurringDepositsAccountComponent implements OnInit {
           chargeCalculationType: data.chargeCalculationType.id,
           chargeTimeType: data.chargeTimeType.id
         });
+        // The fields below the charge are drawn from this answer.
+        this.changeDetectorRef.markForCheck();
       });
   }
 
@@ -178,8 +183,11 @@ export class AddChargeRecurringDepositsAccountComponent implements OnInit {
         }
       }
     }
-    this.savingsService.createSavingsCharge(this.recurringDepositAccountId, 'charges', savingsCharge).subscribe(() => {
-      this.router.navigate(['../../'], { relativeTo: this.route });
-    });
+    this.savingsService
+      .createSavingsCharge(this.recurringDepositAccountId, 'charges', savingsCharge)
+      .subscribe((response: any) => {
+        this.pendingApproval.handle(response);
+        this.router.navigate(['../../'], { relativeTo: this.route });
+      });
   }
 }

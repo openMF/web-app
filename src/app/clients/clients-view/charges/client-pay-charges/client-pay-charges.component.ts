@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -16,6 +16,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ClientsService } from 'app/clients/clients.service';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
+import { positiveAmountValidator } from 'app/shared/validators/positive-amount.validator';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
@@ -37,12 +38,15 @@ export class ClientPayChargesComponent implements OnInit {
   private router = inject(Router);
   private dateUtils = inject(Dates);
   private settingsService = inject(SettingsService);
+  private cdr = inject(ChangeDetectorRef);
   private destroyRef = inject(DestroyRef);
 
   /** Transaction Form. */
   transactionForm: any;
   /** Transaction Data. */
   transactionData: any;
+  /** Whether a submit request is in flight. */
+  isSubmitting = false;
   /** Minimum Date allowed. */
   minDate = new Date(2000, 0, 1);
   /** Maximum Date allowed. */
@@ -73,8 +77,11 @@ export class ClientPayChargesComponent implements OnInit {
     this.maxDate = this.settingsService.businessDate;
     this.transactionForm = this.formBuilder.group({
       amount: [
-        this.transactionData.amount,
-        Validators.required
+        this.transactionData?.amountOutstanding ?? null,
+        [
+          Validators.required,
+          positiveAmountValidator()
+        ]
       ],
       transactionDate: [
         this.settingsService.businessDate,
@@ -87,26 +94,38 @@ export class ClientPayChargesComponent implements OnInit {
    * Submits Transaction form.
    */
   submit() {
-    const transactionFormData = this.transactionForm.value;
+    if (this.transactionForm.invalid || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    const transactionFormData = { ...this.transactionForm.value };
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
-    const prevTransactionDate = this.transactionForm.value.transactionDate;
-    if (transactionFormData.transactionDate instanceof Date) {
-      transactionFormData.transactionDate = this.dateUtils.formatDate(prevTransactionDate, dateFormat);
-    }
+    const prevTransactionDate = transactionFormData.transactionDate;
+    const transactionDate =
+      prevTransactionDate instanceof Date
+        ? this.dateUtils.formatDate(prevTransactionDate, dateFormat)
+        : prevTransactionDate;
     const data = {
       ...transactionFormData,
+      transactionDate,
       dateFormat,
       locale
     };
-    this.clientsService.payClientCharge(this.transactionData.clientId, this.transactionData.id, data).subscribe(() => {
-      this.router.navigate(
-        [
-          '../../..',
-          'general'
-        ],
-        { relativeTo: this.route }
-      );
+    this.clientsService.payClientCharge(this.transactionData.clientId, this.transactionData.id, data).subscribe({
+      next: () => {
+        this.router.navigate(
+          [
+            '../../..',
+            'general'
+          ],
+          { relativeTo: this.route }
+        );
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.cdr.markForCheck();
+      }
     });
   }
 }

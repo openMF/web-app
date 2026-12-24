@@ -141,7 +141,8 @@ export class ChargesTabComponent extends LoanAccountTabBaseComponent implements 
     this.status = this.loanDetails.status.value;
     let actionFlag: boolean;
     this.chargesData.forEach((element: any) => {
-      element.dueDate = this.dateUtils.parseDate(element.dueDate);
+      // Some charges, like disbursement ones, have no due date, and parseDate(undefined) would give today's date.
+      element.dueDate = element.dueDate ? this.dateUtils.parseDate(element.dueDate) : null;
       actionFlag =
         element.paid ||
         element.waived ||
@@ -154,7 +155,32 @@ export class ChargesTabComponent extends LoanAccountTabBaseComponent implements 
     this.dataSource = new MatTableDataSource(this.chargesData);
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
+    this.dataSource.sortingDataAccessor = (charge: LoanCharge, column: string) => this.getSortValue(charge, column);
     this.selection.changed.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.cdr.detectChanges());
+  }
+
+  /** Value a column sorts by: most column names differ from the charge field they show. */
+  private getSortValue(charge: any, column: string): string | number {
+    switch (column) {
+      case 'feepenalty':
+        return charge.penalty ? 1 : 0;
+      case 'paymentdueat':
+        // Sort by the label the cell shows, which depends on the language.
+        return this.translateService.instant(`labels.catalogs.${charge.chargeTimeType.value}`);
+      case 'dueDate':
+        // The column shows the submitted date when charges accrue on it.
+        return this.useDueDate ? charge.dueDate : this.dateUtils.parseDate(charge.submittedOnDate).getTime();
+      case 'due':
+        return charge.amount;
+      case 'paid':
+        return charge.amountPaid;
+      case 'waived':
+        return charge.amountWaived;
+      case 'outstanding':
+        return charge.amountOutstanding;
+      default:
+        return charge[column];
+    }
   }
 
   /**

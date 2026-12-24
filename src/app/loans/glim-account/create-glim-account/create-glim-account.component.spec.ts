@@ -9,10 +9,12 @@
 jest.mock('jspdf', () => ({ jsPDF: class {} }));
 jest.mock('jspdf-autotable', () => ({ __esModule: true, default: (): void => undefined }));
 
+import { DatePipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { I18nService } from 'app/core/i18n/i18n.service';
+import { AlertService } from 'app/core/alert/alert.service';
 import { ClientsService } from 'app/clients/clients.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
@@ -140,5 +142,131 @@ describe('CreateGlimAccountComponent batch request', () => {
     const first = batchFor([500])[0].applicationId;
     TestBed.resetTestingModule();
     expect(batchFor([500])[0].applicationId).not.toBe(first);
+  });
+});
+
+describe('CreateGlimAccountComponent dates and refusals', () => {
+  const alert = jest.fn();
+  /** /batches answers 200 and returns only the refused request, here the second member's loan. */
+  const principalRefusal = [
+    {
+      requestId: 1,
+      statusCode: 400,
+      body: JSON.stringify({
+        defaultUserMessage: 'Validation errors exist.',
+        errors: [
+          { defaultUserMessage: 'The parameter `principal` amount 200000.0 must be between 100.00 and 100000.00 .' }
+        ]
+      })
+    }
+  ];
+  const twoErrors = [
+    {
+      requestId: 0,
+      statusCode: 400,
+      body: JSON.stringify({
+        defaultUserMessage: 'Validation errors exist.',
+        errors: [
+          { defaultUserMessage: 'The parameter `loanTermFrequency` is mandatory.' },
+          { defaultUserMessage: 'The parameter `numberOfRepayments` is mandatory.' }
+        ]
+      })
+    }
+  ];
+
+  beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => {}));
+  afterEach(() => jest.restoreAllMocks());
+
+  function createComponent(terms: any = {}, batchAnswer: any[] = principalRefusal): CreateGlimAccountComponent {
+    alert.mockClear();
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              loansAccountTemplate: { group: { id: 4 } },
+              groupsData: { activeClientMembers: [
+                  { id: 13 },
+                  { id: 14 }
+                ] }
+            })
+          }
+        },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: LoansService, useValue: { createGlimAccount: jest.fn(() => of(batchAnswer)) } },
+        { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' } },
+        { provide: ClientsService, useValue: {} },
+        {
+          provide: Dates,
+          useValue: { formatDate: (value: any, format: string) => new DatePipe('en').transform(value, format) }
+        },
+        { provide: I18nService, useValue: {} },
+        { provide: AlertService, useValue: { alert } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new CreateGlimAccountComponent());
+    const members = [
+      { id: 13, displayName: 'QA22C One', principal: 400, selected: true },
+      { id: 14, displayName: 'QA22C Two', principal: 600, selected: true }
+    ];
+    component.loansActiveClientMembers = { selectedClientMembers: { selectedMembers: members } } as any;
+    component.selectedMembers = component.loansActiveClientMembers.selectedClientMembers;
+    component.loansAccountDetailsStep = {
+      loansAccountDetails: { productId: 2, submittedOnDate: new Date(2026, 11, 22) }
+    } as any;
+    component.loansAccountTermsStep = { loansAccountTerms: terms, loanCollateral: {}, disbursementData: {} } as any;
+    component.loansAccountChargesStep = { loansAccountCharges: { charges: [] } } as any;
+    return component;
+  }
+
+  it('sends First repayment on and Interest charged from in the request date format', () => {
+    const component = createComponent({
+      repaymentsStartingFromDate: new Date(2027, 0, 4),
+      interestChargedFromDate: new Date(2026, 11, 28)
+    });
+
+    const bodies = component.buildRequestData().map((request) => JSON.parse(request.body));
+
+    expect(bodies.map((body) => body.repaymentsStartingFromDate)).toEqual([
+      '04 January 2027',
+      '04 January 2027'
+    ]);
+    expect(bodies.map((body) => body.interestChargedFromDate)).toEqual([
+      '28 December 2026',
+      '28 December 2026'
+    ]);
+  });
+
+  it('sends null for the dates left empty', () => {
+    const component = createComponent({ repaymentsStartingFromDate: '', interestChargedFromDate: '' });
+
+    const [body] = component.buildRequestData().map((request) => JSON.parse(request.body));
+
+    expect(body.repaymentsStartingFromDate).toBeNull();
+    expect(body.interestChargedFromDate).toBeNull();
+  });
+
+  it('shows the reason and the member when Fineract refuses one member loan inside the batch', () => {
+    const component = createComponent();
+
+    component.submit();
+
+    expect(alert).toHaveBeenCalledWith({
+      type: 'error',
+      message: 'QA22C Two: The parameter `principal` amount 200000.0 must be between 100.00 and 100000.00 .'
+    });
+  });
+
+  it('shows every error of the refusal, one per line', () => {
+    const component = createComponent({}, twoErrors);
+
+    component.submit();
+
+    expect(alert).toHaveBeenCalledWith({
+      type: 'error',
+      message:
+        'QA22C One: The parameter `loanTermFrequency` is mandatory.\nThe parameter `numberOfRepayments` is mandatory.'
+    });
   });
 });

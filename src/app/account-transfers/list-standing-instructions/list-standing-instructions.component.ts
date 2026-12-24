@@ -7,10 +7,10 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, ViewChild, inject, DestroyRef } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ViewChild, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
-import { MatPaginator } from '@angular/material/paginator';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import {
   MatTableDataSource,
   MatTable,
@@ -26,6 +26,7 @@ import {
 } from '@angular/material/table';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { Subscription } from 'rxjs';
 
 /** Custom Services */
 import { AccountTransfersService } from '../account-transfers.service';
@@ -36,6 +37,29 @@ import { SettingsService } from 'app/settings/settings.service';
 import { MatTooltip } from '@angular/material/tooltip';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+
+/** Filters of the search. The text inputs give strings, Transfer Type gives the id of the option. */
+interface StandingInstructionFilters {
+  clientId?: string | null;
+  clientName?: string | null;
+  fromAccountId?: string | null;
+  transferType?: number | null;
+}
+
+/** Query for one page of standing instructions. */
+export interface StandingInstructionSearch {
+  clientId?: number | string | null;
+  clientName?: string | null;
+  locale: string;
+  dateFormat: string;
+  limit: number;
+  offset: number;
+  orderBy: string;
+  sortOrder: 'ASC' | 'DESC';
+  fromAccountType: string;
+  fromAccountId?: string | null;
+  transferType?: number | null;
+}
 
 /**
  * Lists all the standing intructions of particular ID
@@ -68,6 +92,7 @@ export class ListStandingInstructionsComponent {
   private settingsService = inject(SettingsService);
   private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Recurring Deposits Data */
   standingIntructionsTemplateData: any;
@@ -95,6 +120,18 @@ export class ListStandingInstructionsComponent {
   isFromClient: Boolean;
   /** Data source for instructions table. */
   dataSource = new MatTableDataSource();
+  /** Number of instructions Fineract has for the search, across all pages. */
+  totalRecords = 0;
+  /** Page shown in the paginator. */
+  pageIndex = 0;
+  /** Rows per page shown in the paginator. */
+  pageSize = 10;
+  /** Request for the page being loaded. Dropped when the user asks for another page first. */
+  private instructionsRequest?: Subscription;
+  /** Filters applied by the last Filter click. Every page uses them, also if the form was edited since. */
+  private filters: StandingInstructionFilters = {};
+  /** Page and filters of the rows on screen. A failed request goes back to them. */
+  private loaded = { pageIndex: 0, pageSize: 10, filters: this.filters };
   /** Columns to be displayed in instructions table. */
   displayedColumns: string[] = [
     'client',
@@ -123,11 +160,11 @@ export class ListStandingInstructionsComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((data: { standingIntructionsTemplate: any }) => {
         this.standingIntructionsTemplateData = data.standingIntructionsTemplate;
+        this.setParams();
         if (data.standingIntructionsTemplate.fromClient) {
           this.clientName = this.standingIntructionsTemplateData.fromClient.displayName;
           this.getStandingInstructions();
         }
-        this.setParams();
         this.transferTypeDatas = this.standingIntructionsTemplateData.transferTypeOptions;
       });
   }
@@ -148,6 +185,20 @@ export class ListStandingInstructionsComponent {
   }
 
   filterStandingInstructions() {
+    this.filters = {
+      clientId: this.fromClientId.value,
+      clientName: this.clientNameControl.value,
+      fromAccountId: this.fromAccountId.value,
+      transferType: this.transferType.value
+    };
+    this.pageIndex = 0;
+    this.getStandingInstructions();
+  }
+
+  /** Loads the page the user moved to in the paginator. */
+  changePage(event: PageEvent) {
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
     this.getStandingInstructions();
   }
 
@@ -157,21 +208,37 @@ export class ListStandingInstructionsComponent {
   getStandingInstructions() {
     const dateFormat = this.settingsService.dateFormat;
     const locale = this.settingsService.language.code;
-    const searchData = {
-      clientId: this.standingIntructionsTemplateData.fromClient.id || this.fromClientId.value,
-      clientName: this.standingIntructionsTemplateData.fromClient.displayName || this.clientNameControl.value,
+    const searchData: StandingInstructionSearch = {
+      clientId: this.standingIntructionsTemplateData.fromClient.id || this.filters.clientId,
+      clientName: this.standingIntructionsTemplateData.fromClient.displayName || this.filters.clientName,
       locale,
       dateFormat,
-      limit: 14,
-      offset: 0,
+      limit: this.pageSize,
+      offset: this.pageIndex * this.pageSize,
+      // Fineract adds no order of its own, so without one a row can move to another page between requests.
+      orderBy: 'atsi.id',
+      sortOrder: 'ASC',
       fromAccountType: this.accountTypeId,
-      fromAccountId: this.fromAccountId.value,
-      transferType: this.transferType.value
+      fromAccountId: this.filters.fromAccountId,
+      transferType: this.filters.transferType
     };
-    this.accountTransfersService.getStandingInstructions(searchData).subscribe((response: any) => {
-      this.instructionsData = response.pageItems;
-      this.dataSource.data = this.instructionsData;
-      this.instructionTableRef.renderRows();
+    this.instructionsRequest?.unsubscribe();
+    this.instructionsRequest = this.accountTransfersService.getStandingInstructions(searchData).subscribe({
+      next: (response: any) => {
+        this.instructionsData = response.pageItems;
+        this.dataSource.data = this.instructionsData;
+        this.totalRecords = response.totalFilteredRecords;
+        this.loaded = { pageIndex: this.pageIndex, pageSize: this.pageSize, filters: this.filters };
+        this.changeDetectorRef.markForCheck();
+        this.instructionTableRef.renderRows();
+      },
+      // The table still shows the last page that loaded, so the paginator goes back to it.
+      error: () => {
+        this.pageIndex = this.loaded.pageIndex;
+        this.pageSize = this.loaded.pageSize;
+        this.filters = this.loaded.filters;
+        this.changeDetectorRef.markForCheck();
+      }
     });
   }
 

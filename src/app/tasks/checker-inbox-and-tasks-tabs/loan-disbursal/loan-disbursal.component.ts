@@ -7,7 +7,15 @@
  */
 
 /** Angular Imports */
-import { AfterViewInit, ChangeDetectionStrategy, Component, ViewChild, inject, DestroyRef } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  ViewChild,
+  inject,
+  DestroyRef
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SelectionModel } from '@angular/cdk/collections';
@@ -30,8 +38,13 @@ import { MatDialog } from '@angular/material/dialog';
 /** Dialog Imports */
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 
+/** rxjs Imports */
+import { finalize } from 'rxjs/operators';
+
 /** Custom Services */
 import { TasksService } from '../../tasks.service';
+import { BatchItem, refusedCommands } from '../batch-response';
+import { AlertService } from 'app/core/alert/alert.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { TranslateService } from '@ngx-translate/core';
@@ -71,6 +84,8 @@ export class LoanDisbursalComponent implements AfterViewInit {
   private translateService = inject(TranslateService);
   private tasksService = inject(TasksService);
   private destroyRef = inject(DestroyRef);
+  private alertService = inject(AlertService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Loans Data */
   loans: any;
@@ -80,6 +95,8 @@ export class LoanDisbursalComponent implements AfterViewInit {
   dataSource: MatTableDataSource<any>;
   /** Row Selection */
   selection: SelectionModel<any>;
+  /** True until the queue is read again after a batch, so a loan can't be sent twice. */
+  disbursing = false;
   /** Displayed Columns for loan disbursal data */
   displayedColumns: string[] = [
     'select',
@@ -110,18 +127,15 @@ export class LoanDisbursalComponent implements AfterViewInit {
   }
   @ViewChild(MatPaginator) paginator: MatPaginator;
 
-  /** Whether the number of selected elements matches the total number of rows. */
+  /** Whether every row that matches the filter is selected. */
   isAllSelected() {
-    const numSelected = this.selection.selected.length;
-    const numRows = this.dataSource.data.length;
-    return numSelected === numRows;
+    const rows = this.dataSource.filteredData;
+    return rows.length > 0 && rows.every((row: any) => this.selection.isSelected(row));
   }
 
-  /** Selects all rows if they are not all selected; otherwise clear selection. */
+  /** Selects the rows that match the filter if they are not all selected; otherwise clear selection. */
   masterToggle() {
-    this.isAllSelected()
-      ? this.selection.clear()
-      : this.dataSource.data.forEach((row: any) => this.selection.select(row));
+    this.isAllSelected() ? this.selection.clear() : this.selection.select(...this.dataSource.filteredData);
   }
 
   /** The label for the checkbox on the passed row */
@@ -155,9 +169,7 @@ export class LoanDisbursalComponent implements AfterViewInit {
       actualDisbursementDate,
       locale
     };
-    const selectedAccounts = this.selection.selected.length;
     const listSelectedAccounts = this.selection.selected;
-    let approvedAccounts = 0;
     this.batchRequests = [];
     let reqId = 1;
     listSelectedAccounts.forEach((element: any) => {
@@ -166,29 +178,51 @@ export class LoanDisbursalComponent implements AfterViewInit {
       const batchData = { requestId: reqId++, relativeUrl: url, method: 'POST', body: bodyData };
       this.batchRequests.push(batchData);
     });
-    this.tasksService.submitBatchData(this.batchRequests).subscribe((response: any) => {
-      response.forEach((responseEle: any) => {
-        if (responseEle.statusCode === '200') {
-          approvedAccounts++;
-          responseEle.body = JSON.parse(responseEle.body);
-          if (selectedAccounts === approvedAccounts) {
-            this.loanResource();
-          }
-        }
+    this.disbursing = true;
+    this.changeDetectorRef.markForCheck();
+    this.tasksService
+      .submitBatchData(this.batchRequests)
+      .pipe(
+        finalize(() => {
+          // Until the queue is read again nobody knows which of these still wait, so they can't be sent again.
+          this.dataSource.data = this.dataSource.data.filter((loan: any) => !listSelectedAccounts.includes(loan));
+          this.loanResource();
+        })
+      )
+      .subscribe((response: BatchItem[]) => this.showRefusedLoans(listSelectedAccounts, response));
+  }
+
+  /** Names the loans that Fineract refused, with the reason. */
+  private showRefusedLoans(accounts: { accountNo: string }[], response: BatchItem[]) {
+    const refused = refusedCommands(response).map(
+      ({ index, reason }) =>
+        `${accounts[index].accountNo}: ${reason ?? this.translateService.instant('errors.error.server.internal.message')}`
+    );
+    if (refused.length > 0) {
+      this.alertService.alert({
+        type: this.translateService.instant('labels.heading.Loan Disbursal'),
+        message: refused.join(' ')
       });
-    });
+    }
   }
 
   loanResource() {
-    this.tasksService.getAllLoansToBeDisbursed().subscribe((response: any) => {
-      this.loans = response.pageItems;
-      this.loans = this.loans.filter((account: any) => {
-        return account.status.waitingForDisbursal;
+    this.tasksService
+      .getAllLoansToBeDisbursed()
+      .pipe(
+        finalize(() => {
+          this.disbursing = false;
+          this.selection.clear();
+          this.changeDetectorRef.markForCheck();
+        })
+      )
+      .subscribe((response: any) => {
+        this.loans = response.pageItems;
+        this.loans = this.loans.filter((account: any) => {
+          return account.status.waitingForDisbursal;
+        });
+        this.dataSource.data = this.loans;
       });
-      this.dataSource = new MatTableDataSource(this.loans);
-      this.bindPaginator();
-      this.selection = new SelectionModel(true, []);
-    });
   }
 
   ngAfterViewInit() {
@@ -197,6 +231,9 @@ export class LoanDisbursalComponent implements AfterViewInit {
 
   applyFilter(filterValue: string = '') {
     this.dataSource.filter = filterValue.trim().toLowerCase();
+    // A row hidden by the filter must not stay selected for the bulk action.
+    const hidden = this.selection.selected.filter((row: any) => !this.dataSource.filteredData.includes(row));
+    this.selection.deselect(...hidden);
     this.paginator?.firstPage();
   }
 

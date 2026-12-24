@@ -141,7 +141,7 @@ export class ApproveLoanComponent extends LoanAccountActionsBaseComponent implem
     }
 
     request$.subscribe({
-      next: () => this.gotoLoanDefaultView(),
+      next: (response) => this.gotoLoanDefaultView(response),
       error: () => this.approveLoanForm.setErrors({ submitFailed: true })
     });
   }

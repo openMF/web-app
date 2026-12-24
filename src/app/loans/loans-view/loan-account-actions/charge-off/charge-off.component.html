@@ -66,7 +66,7 @@
           <button
             mat-raised-button
             color="primary"
-            [disabled]="!chargeoffLoanForm.valid"
+            [disabled]="!chargeoffLoanForm.valid || isSubmitting"
             *mifosxHasPermission="'CHARGEOFF_LOAN'"
           >
             {{ 'labels.buttons.Submit' | translate }}

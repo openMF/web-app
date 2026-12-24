@@ -915,6 +915,168 @@ describe('CashExchangeComponent', () => {
       ]);
     });
   });
+
+  describe('WEB-1722 drawer state', () => {
+    const empty: ExchangeInventory = {
+      ...inventory,
+      denominations: inventory.denominations.map((line) => ({ ...line, availableQuantity: 0 }))
+    };
+    const reduced: ExchangeInventory = {
+      ...inventory,
+      denominations: [
+        inventory.denominations[0],
+        { ...inventory.denominations[1], availableQuantity: 2 }
+      ]
+    };
+    it('names an open multi-deposit session instead of a generic loading failure', () => {
+      service.denominations.mockReturnValue(throwError(() => domainError(403, 'multi.deposit.session.active')));
+      select();
+      expect(text('[data-state="inventory-error"] p')).toEqual(['cashExchange.sessionActive']);
+      expect(component.inventoryRetryable).toBe(false);
+    });
+    it('shows the catalog with confirmed zero stock and says how to supply the drawer', () => {
+      service.denominations.mockReturnValue(of(empty));
+      select();
+      const element = render();
+      expect(text('.panel.outbound tbody th')).toHaveLength(2);
+      expect(text('.panel.outbound tbody td:nth-child(2)')).toEqual([
+        '0',
+        '0'
+      ]);
+      expect(text('[data-state="no-stock"] p')).toEqual([
+        'cashExchange.noStock',
+        'cashExchange.noStockHint'
+      ]);
+      expect(element.querySelector('[data-state="no-stock"] a')!.getAttribute('href')).toBe(
+        '/organization/base-teller/cash-allocations'
+      );
+      component.form.controls.received.at(0).setValue(1);
+      component.form.controls.delivered.at(1).setValue(3);
+      expect(component.canFinish).toBe(false);
+    });
+    it.each([
+      [
+        ['READ_BASE_TELLER_CASH_EXCHANGE'],
+        false
+      ],
+      [
+        ['READ_BASE_TELLER_CASH_ALLOCATION'],
+        false
+      ],
+      [
+        ['CREATE_BASE_TELLER_CASH_ALLOCATION'],
+        false
+      ],
+      [
+        [
+          'READ_BASE_TELLER_CASH_ALLOCATION',
+          'CREATE_BASE_TELLER_CASH_ALLOCATION'
+        ],
+        true
+      ],
+      [
+        ['ALL_FUNCTIONS_READ'],
+        false
+      ],
+      [
+        [
+          'ALL_FUNCTIONS_READ',
+          'CREATE_BASE_TELLER_CASH_ALLOCATION'
+        ],
+        true
+      ]
+    ])('links to cash provisioning with %j: %s', (granted, linked) => {
+      permissions(...granted);
+      service.denominations.mockReturnValue(of(empty));
+      select();
+      expect(!!render().querySelector('[data-state="no-stock"] a')).toBe(linked);
+    });
+    it('does not report zero stock for a partly supplied, unknown or unconfigured drawer', () => {
+      select();
+      expect(component.noStock).toBe(false);
+      service.denominations.mockReturnValueOnce(throwError(() => domainError(403, 'inventory.unknown')));
+      select();
+      expect(component.noStock).toBe(false);
+      service.denominations.mockReturnValueOnce(of({ ...inventory, denominations: [] }));
+      select();
+      expect(component.noStock).toBe(false);
+      expect(render().querySelector('[data-state="no-stock"]')).toBeNull();
+    });
+    it.each([
+      [
+        'drawer',
+        { ...context, tellers: [] }
+      ],
+      [
+        'currency',
+        { ...context, currencies: [] }
+      ]
+    ])('asks for the eligible drawers and currencies again when no %s was available', (_name, none) => {
+      service.context.mockReturnValueOnce(of(none));
+      component.loadContext();
+      const pending = new Subject<ExchangeContext>();
+      service.context.mockReturnValueOnce(pending);
+      const refresh = () => render().querySelector<HTMLButtonElement>('.buttons button')!;
+      refresh().click();
+      expect(refresh().disabled).toBe(true);
+      pending.next(context);
+      pending.complete();
+      expect(component.context).toBe(context);
+      expect(text('[data-state^="no-"]')).toEqual([]);
+      expect(service.denominations).not.toHaveBeenCalled();
+    });
+    it('revalidates the draft against the current drawer when the preview finds less cash', () => {
+      balance();
+      service.preview.mockReturnValueOnce(throwError(() => domainError(403, 'inventory.insufficient')));
+      const pending = new Subject<ExchangeInventory>();
+      service.denominations.mockReturnValueOnce(pending);
+      component.finish();
+      expect(component.canFinish).toBe(false);
+      pending.next(reduced);
+      pending.complete();
+      expect(quantities('received')).toEqual([
+        1,
+        0
+      ]);
+      expect(quantities('delivered')).toEqual([
+        0,
+        3
+      ]);
+      expect(text('.panel.outbound tbody td:nth-child(2)')).toEqual([
+        '5',
+        '2'
+      ]);
+      expect(text('.panel.outbound mat-error')).toEqual(['cashExchange.insufficient']);
+      expect(text('[data-state="operation-error"] p')).toEqual(['cashExchange.insufficient']);
+      expect(component.canFinish).toBe(false);
+      component.form.controls.received.at(0).setValue(0);
+      component.form.controls.received.at(1).setValue(2);
+      component.form.controls.delivered.at(1).setValue(2);
+      expect(component.canFinish).toBe(true);
+    });
+    it('blocks the draft and states the reason once when the drawer closes before the exchange is stored', () => {
+      balance();
+      component.finish();
+      service.create.mockReturnValueOnce(throwError(() => domainError(403, 'drawer.closed')));
+      service.denominations.mockReturnValueOnce(throwError(() => domainError(403, 'drawer.closed')));
+      closed.next('print');
+      expect(service.create).toHaveBeenCalledTimes(1);
+      expect(component.pendingRequest).toBeUndefined();
+      expect(component.canFinish).toBe(false);
+      expect(text('.state p')).toEqual([
+        'cashExchange.drawerClosed',
+        'cashExchange.staleInventory'
+      ]);
+    });
+    it('does not reload the inventory for a rejection that says nothing about the drawer', () => {
+      balance();
+      const loads = service.denominations.mock.calls.length;
+      service.preview.mockReturnValueOnce(throwError(() => domainError(403, 'amount.mismatch')));
+      component.finish();
+      expect(component.error).toBe('cashExchange.notBalanced');
+      expect(service.denominations).toHaveBeenCalledTimes(loads);
+    });
+  });
 });
 
 describe('CashExchangeConfirmDialogComponent', () => {
@@ -1009,11 +1171,14 @@ describe('cash exchange translations', () => {
     'staleInventory',
     'quantitiesCleared',
     'outcomeUnknown',
-    'receiptFailed'
+    'receiptFailed',
+    'sessionActive',
+    'noStock',
+    'noStockHint'
   ] as const;
   const english = en.cashExchange as Record<string, string>;
   it.each(readdirSync(catalogs).filter((file) => file.endsWith('.json')))(
-    'gives every WEB-1500 state translated text with its placeholders in %s',
+    'gives every WEB-1500 and WEB-1722 state translated text with its placeholders in %s',
     (file) => {
       const catalog = JSON.parse(readFileSync(join(catalogs, file), 'utf8')).cashExchange as Record<string, string>;
       for (const key of keys) {

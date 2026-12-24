@@ -104,7 +104,7 @@ export class AssetTransferLoanComponent extends LoanAccountActionsBaseComponent 
     this.externalAssetOwnerService
       .executeExternalAssetOwnerLoanCommand(this.loanId, data, this.command)
       .subscribe((response: any) => {
-        this.gotoLoanView('external-asset-owner');
+        this.gotoLoanView('external-asset-owner', response);
       });
   }
 }

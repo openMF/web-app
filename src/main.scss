@@ -50,6 +50,11 @@
   --mat-progress-bar-track-color: color-mix(in srgb, var(--brand-primary-500, #1074b9) 25%, transparent);
 }
 
+// Alerts that list several errors put each one on its own line.
+.mat-mdc-snack-bar-label {
+  white-space: pre-line;
+}
+
 .custom-snackbar-top-right {
   top: 76px !important;
   right: 24px !important;
@@ -994,6 +999,13 @@ mat-card {
 
   body:has(mifosx-transaction-history :is(.receipt-print.print-active, .report-print)) .mat-drawer-container {
     background: #fff;
+  }
+
+  // On screen the page is exactly one viewport high and clips the rest, which on paper cut everything after page one.
+  html:has(mifosx-transaction-history :is(.receipt-print.print-active, .report-print)),
+  body:has(mifosx-transaction-history :is(.receipt-print.print-active, .report-print)) {
+    overflow: visible !important;
+    height: auto !important;
   }
 
   body:has(mifosx-end-of-day-closing) .cdk-overlay-container {

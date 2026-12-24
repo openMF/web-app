@@ -71,6 +71,12 @@
                       ({{ loanDetailsData.clientAccountNo || loanDetailsData.group?.accountNo }})
                     </td>
                   </tr>
+                  @if (loanDetailsData.clientName && loanDetailsData.group?.name) {
+                    <tr>
+                      <td>{{ 'labels.text.Group' | translate }} {{ 'labels.inputs.name' | translate }}:</td>
+                      <td>{{ loanDetailsData.group.name }} ({{ loanDetailsData.group.accountNo }})</td>
+                    </tr>
+                  }
                   @if (loanDetailsData.clientOfficeName || loanDetailsData.officeName) {
                     <tr>
                       <td>{{ 'labels.inputs.Office' | translate }}:</td>

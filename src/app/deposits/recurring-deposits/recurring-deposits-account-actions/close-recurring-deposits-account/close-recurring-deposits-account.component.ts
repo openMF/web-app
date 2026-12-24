@@ -23,6 +23,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Close Recurring Deposits Account Component
@@ -44,6 +45,7 @@ export class CloseRecurringDepositsAccountComponent implements OnInit {
   private dateUtils = inject(Dates);
   private recurringDepositsService = inject(RecurringDepositsService);
   private settingsService = inject(SettingsService);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Maturity Amount */
   maturityAmount: any;
@@ -164,7 +166,8 @@ export class CloseRecurringDepositsAccountComponent implements OnInit {
     };
     this.recurringDepositsService
       .executeRecurringDepositsAccountCommand(this.accountId, 'close', data)
-      .subscribe(() => {
+      .subscribe((response: any) => {
+        this.pendingApproval.handle(response);
         this.router.navigate(['../../'], { relativeTo: this.route });
       });
   }

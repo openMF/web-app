@@ -38,6 +38,7 @@ import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { TranslateService } from '@ngx-translate/core';
 import { SettingsService } from 'app/settings/settings.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { Dates } from 'app/core/utils/dates';
 import { FixedDepositsService } from '../../fixed-deposits.service';
 import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
@@ -81,6 +82,7 @@ export class TransactionsTabComponent implements OnInit {
   private settingsService = inject(SettingsService);
   private dateUtils = inject(Dates);
   private fixedDepositsService = inject(FixedDepositsService);
+  private pendingApproval = inject(PendingApprovalService);
   dialog = inject(MatDialog);
 
   clientId: string;
@@ -172,11 +174,11 @@ export class TransactionsTabComponent implements OnInit {
   }
 
   hideAccruals() {
-    this.filterTransactions(this.hideReversedParam.value, !this.hideAccrualsParam.value);
+    this.filterTransactions(this.hideReversedParam.value, this.hideAccrualsParam.value);
   }
 
   hideReversed() {
-    this.filterTransactions(!this.hideReversedParam.value, this.hideAccrualsParam.value);
+    this.filterTransactions(this.hideReversedParam.value, this.hideAccrualsParam.value);
   }
 
   filterTransactions(hideReversed: boolean, hideAccrual: boolean): void {
@@ -233,7 +235,10 @@ export class TransactionsTabComponent implements OnInit {
         };
         this.fixedDepositsService
           .executeFixedDepositsAccountTransactionsCommand(this.accountId, 'undo', data, transactionData.id)
-          .subscribe(() => {
+          .subscribe((commandResponse: unknown) => {
+            if (this.pendingApproval.handle(commandResponse)) {
+              return;
+            }
             this.reload();
           });
       }
@@ -247,7 +252,8 @@ export class TransactionsTabComponent implements OnInit {
       .then(() => this.router.navigate([url]));
   }
 
-  isFirstTransaction(idx: number): boolean {
-    return idx + 1 === this.transactionsData.length;
+  /** The oldest transaction of the account, which can not be undone. */
+  isFirstTransaction(transaction: SavingsAccountTransaction): boolean {
+    return transaction.id === this.transactionsData[this.transactionsData.length - 1]?.id;
   }
 }

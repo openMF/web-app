@@ -325,6 +325,83 @@ describe('GeneralTabComponent accounts', () => {
     expect(component.performanceHistory.lastLoanAmount).toBe(5000);
   });
 
+  it('shows Available Savings per currency and does not add USD and EUR balances together', () => {
+    const account = (id: number, code: string, balances = {}) => ({
+      ...saving(id, 'active', 'Savings'),
+      currency: { code },
+      ...balances
+    });
+    const shown = () =>
+      Array.from(fixture.nativeElement.querySelectorAll('.kpi-card.savings .kpi-value')).map((e: any) =>
+        e.textContent.trim()
+      );
+    load({
+      savingsAccounts: [
+        account(1, 'USD', { accountBalance: 1000, availableBalance: 1000 }),
+        account(2, 'EUR', { accountBalance: 500, availableBalance: 500 }),
+        // Fineract before 1.15 sends no availableBalance
+        account(3, 'USD', { accountBalance: 250 }),
+        // all of it on hold
+        account(4, 'CHF', { accountBalance: 300, availableBalance: 0 }),
+        // empty account, Fineract sends no balance
+        account(5, 'GBP')
+      ]
+    });
+    expect(shown()).toEqual([
+      '1,250.00 USD',
+      '500.00 EUR',
+      '0.00 CHF'
+    ]);
+
+    load({ savingsAccounts: [] });
+    expect(shown()).toEqual(['0.00']);
+  });
+
+  describe('loan repayment progress', () => {
+    const loan = (code: string, flags: any, amounts: any) => ({
+      id: 7,
+      accountNo: '000000007',
+      productName: 'Personal Loan',
+      status: { code: `loanStatusType.${code}`, ...flags },
+      currency: { code: 'USD' },
+      originalLoan: 1000,
+      ...amounts
+    });
+    const progress = () => rows()[0].querySelector('.acc-progress-pct').textContent.trim();
+
+    it('is not full while interest is still due after the principal amount is paid', () => {
+      load({ loanAccounts: [loan('active', { active: true }, { amountPaid: 1000, loanBalance: 48.08 })] });
+
+      expect(progress()).toBe('95%');
+    });
+
+    it('is not shown as 100% while a small balance is still due', () => {
+      load({ loanAccounts: [loan('active', { active: true }, { amountPaid: 1044, loanBalance: 4.08 })] });
+
+      expect(progress()).toBe('99%');
+    });
+
+    it('is full once the loan is repaid, interest included', () => {
+      load({
+        loanAccounts: [
+          loan('closed.obligations.met', { closed: true, closedObligationsMet: true }, { amountPaid: 1048.08 })
+        ]
+      });
+      toggleClosed();
+
+      expect(progress()).toBe('100%');
+    });
+
+    it('keeps a written-off loan measured against its principal', () => {
+      load({
+        loanAccounts: [loan('closed.written.off', { closed: true, closedWrittenOff: true }, { amountPaid: 290 })]
+      });
+      toggleClosed();
+
+      expect(progress()).toBe('29%');
+    });
+  });
+
   it('skips a newer loan that has no disbursed amount yet for Last Loan Amount', () => {
     load({
       loanAccounts: [

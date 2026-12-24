@@ -81,7 +81,7 @@
     <div class="container">
       <mat-card>
         <div class="m-b-20">
-          <button mat-raised-button color="primary" (click)="isCollapsed = false">
+          <button mat-raised-button color="primary" [disabled]="isSubmitting" (click)="isCollapsed = false">
             {{ 'labels.buttons.Parameters' | translate }}
           </button>
         </div>
@@ -113,9 +113,26 @@
             <ng-container matColumnDef="actions">
               <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Actions' | translate }}</th>
               <td mat-cell *matCellDef="let loan; let i = index">
-                <button mat-raised-button color="primary" (click)="showAndStorePaymentDetails('loans', loan, i)">
-                  {{ 'labels.buttons.Add Payment' | translate }}
-                </button>
+                @if (getPayment('loans', loan)) {
+                  <button
+                    mat-stroked-button
+                    color="primary"
+                    [disabled]="isSubmitting"
+                    (click)="showAndStorePaymentDetails('loans', loan, i)"
+                  >
+                    <fa-icon icon="check" class="m-r-10"></fa-icon>
+                    {{ 'labels.buttons.Edit Payment' | translate }}
+                  </button>
+                } @else {
+                  <button
+                    mat-raised-button
+                    color="primary"
+                    [disabled]="isSubmitting"
+                    (click)="showAndStorePaymentDetails('loans', loan, i)"
+                  >
+                    {{ 'labels.buttons.Add Payment' | translate }}
+                  </button>
+                }
               </td>
             </ng-container>
             <tr mat-header-row *matHeaderRowDef="loansDisplayedColumns"></tr>
@@ -153,9 +170,26 @@
             <ng-container matColumnDef="actions">
               <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Actions' | translate }}</th>
               <td mat-cell *matCellDef="let saving; let j = index">
-                <button mat-raised-button color="primary" (click)="showAndStorePaymentDetails('savings', saving, j)">
-                  {{ 'labels.buttons.Add Payment' | translate }}
-                </button>
+                @if (getPayment('savings', saving)) {
+                  <button
+                    mat-stroked-button
+                    color="primary"
+                    [disabled]="isSubmitting"
+                    (click)="showAndStorePaymentDetails('savings', saving, j)"
+                  >
+                    <fa-icon icon="check" class="m-r-10"></fa-icon>
+                    {{ 'labels.buttons.Edit Payment' | translate }}
+                  </button>
+                } @else {
+                  <button
+                    mat-raised-button
+                    color="primary"
+                    [disabled]="isSubmitting"
+                    (click)="showAndStorePaymentDetails('savings', saving, j)"
+                  >
+                    {{ 'labels.buttons.Add Payment' | translate }}
+                  </button>
+                }
               </td>
             </ng-container>
             <tr mat-header-row *matHeaderRowDef="savingsDisplayedColumns"></tr>
@@ -167,7 +201,7 @@
           <button type="button" mat-raised-button [routerLink]="['../']">
             {{ 'labels.buttons.Cancel' | translate }}
           </button>
-          <button mat-raised-button color="primary" (click)="submit()">
+          <button mat-raised-button color="primary" [disabled]="isSubmitting" (click)="submit()">
             {{ 'labels.buttons.Submit' | translate }}
           </button>
         </mat-card-actions>

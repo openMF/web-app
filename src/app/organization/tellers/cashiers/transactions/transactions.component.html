@@ -77,6 +77,12 @@
             </mat-option>
           }
         </mat-select>
+        @if (currencySelector.hasError('required')) {
+          <mat-error>
+            {{ 'labels.inputs.Currency' | translate }} {{ 'labels.commons.is' | translate }}
+            <strong>{{ 'labels.commons.required' | translate }}</strong>
+          </mat-error>
+        }
       </mat-form-field>
     </div>
 

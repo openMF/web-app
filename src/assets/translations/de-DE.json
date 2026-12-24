@@ -81,6 +81,8 @@
     "error": {
       "failedIds": "IDs der fehlgeschlagenen Datensätze:",
       "load": "Der Checker-Posteingang konnte nicht geladen werden. Bitte versuchen Sie Ihre Suche erneut.",
+      "forbidden": "Fineract hat diesem Benutzer den Zugriff auf den Checker-Posteingang verweigert. Bitten Sie einen Administrator, Ihre Checker-Berechtigungen zu prüfen.",
+      "invalid": "Die Antwort des Checker-Posteingangs konnte nicht gelesen werden. Aktualisieren Sie den Posteingang und wenden Sie sich an Ihren Administrator, falls das Problem weiterhin besteht.",
       "permission": "Sie haben keine Berechtigung, die Checker-Elemente in dieser Liste zu bearbeiten."
     },
     "review": {
@@ -93,15 +95,19 @@
       "dateError": "Gültige Daten eingeben. Das Anfangsdatum darf nicht nach dem Enddatum liegen.",
       "bulkActions": "Aktionen für ausgewählte Anträge",
       "selected": "{{count}} ausgewählt",
+      "selectToAct": "Wählen Sie mindestens einen berechtigten ausstehenden Antrag aus, um ihn zu genehmigen, abzulehnen oder zu löschen.",
       "more": "Weitere Aktionen",
       "unknown": "Ergebnis für Anträge unbekannt: {{ids}}. Vor einer erneuten Entscheidung aktualisieren und das Audit prüfen.",
       "requests": "Ausstehende Anträge",
+      "emptyHint": "Änderungen, die andere Benutzer zur zweiten Genehmigung einreichen, erscheinen hier, solange sie auf eine Entscheidung warten. Mit Aktualisieren prüfen Sie erneut.",
+      "noMatchHint": "Kein ausstehender Antrag entspricht den aktuellen Filtern. Setzen Sie die Filter zurück, um alle ausstehenden Anträge zu sehen.",
       "resource": "Ressource",
       "unavailable": "Nicht verfügbar",
       "reviewRequest": "Antrag {{id}} prüfen",
       "ownRequest": "Sie können Ihren eigenen Antrag weder genehmigen noch ablehnen.",
       "ineligible": "Erstelleridentität oder Prüfberechtigung ist nicht verfügbar. Dieser Antrag kann nicht ausgewählt werden.",
       "pending": "{{count}} ausstehend",
+      "countUnavailable": "Anzahl ausstehender Anträge nicht verfügbar",
       "newest": "Neueste zuerst",
       "oldest": "Älteste zuerst",
       "details": "Antragsdetails",
@@ -126,6 +132,7 @@
       "confirmApprove": "{{count}} ausstehende Anträge genehmigen: {{ids}}",
       "confirmReject": "{{count}} ausstehende Anträge ablehnen: {{ids}}. Dieser Server kann keinen Ablehnungskommentar speichern oder senden",
       "confirmDelete": "{{count}} ausstehende Anträge löschen: {{ids}}. Löschen entfernt den ausstehenden Auditeintrag und unterscheidet sich von einer Ablehnung. Gleichwertige Auditinformationen bleiben möglicherweise nicht erhalten",
+      "confirmDeleteScope": "Gelöscht wird nur der ausstehende Maker-Checker-Antrag, nicht der Kunde, das Konto oder der Finanzdatensatz, den er betrifft.",
       "dateFormat": "Datumsformat",
       "locale": "Gebietsschema",
       "noLongerPending": "Diese Anfrage ist nicht mehr ausstehend. Aktualisieren Sie den Posteingang.",
@@ -143,14 +150,14 @@
   },
   "cashInventory": {
     "title": "Überwachung des Bargeldbestands",
-    "description": "Prüfen Sie Bargeld- und Scheckbestände nach Verwahrer, Transaktionstyp und Währung.",
+    "description": "Prüfen Sie Bargeld- und Scheckbestände nach Benutzer, Transaktionstyp und Währung.",
     "all": "Alle",
     "apply": "Filter anwenden",
     "retry": "Erneut versuchen",
     "lastUpdated": "Zuletzt aktualisiert",
     "lastCutOff": "Letzter Abschluss",
     "filters": {
-      "custodian": "Benutzer / Verwahrer",
+      "custodian": "Benutzer",
       "transactionType": "Transaktionstyp",
       "currency": "Währung",
       "showLastCutOff": "Letzten Abschluss anzeigen"
@@ -160,7 +167,7 @@
       "CHECK": "Scheck"
     },
     "columns": {
-      "user": "Benutzer / Verwahrer",
+      "user": "Benutzer",
       "name": "Name",
       "type": "Typ",
       "currency": "Währung",
@@ -181,7 +188,7 @@
       "context": "Die Filter für den Bargeldbestand konnten nicht geladen werden.",
       "inventory": "Der Bargeldbestand konnte nicht geladen werden.",
       "forbidden": "Sie sind nicht berechtigt, den Bargeldbestand anzuzeigen.",
-      "custodianUnavailable": "Der ausgewählte Verwahrer existiert nicht oder liegt außerhalb Ihres Zugriffsbereichs. Wählen Sie einen anderen Verwahrer oder Alle.",
+      "custodianUnavailable": "Der ausgewählte Benutzer existiert nicht oder liegt außerhalb Ihres Zugriffsbereichs. Wählen Sie einen anderen Benutzer oder Alle.",
       "currencyUnsupported": "Die ausgewählte Währung ist nicht aktiviert. Wählen Sie eine andere Währung oder Alle.",
       "transactionTypeInvalid": "Der ausgewählte Transaktionstyp wird nicht unterstützt. Wählen Sie Bargeld, Scheck oder Alle.",
       "invalidFilters": "Die ausgewählten Filter wurden abgelehnt. Prüfen Sie sie und wenden Sie die Filter erneut an."
@@ -369,6 +376,7 @@
       "confirmPost": "Bestätigen und buchen",
       "newOperation": "Neuer Vorgang",
       "preview": "Transaktion in der Vorschau anzeigen",
+      "resolvePreviousClosing": "Vorherigen Abschluss bearbeiten",
       "printReceipt": "Beleg drucken",
       "reprintReceipt": "Beleg erneut drucken",
       "retrySameTransaction": "Dieselbe Transaktion erneut versuchen",
@@ -401,6 +409,7 @@
       "configuration": "Die Währungs- oder Stückelungskonfiguration ist ungültig. Lassen Sie Katalog und Währungsgenauigkeit von einem berechtigten Administrator prüfen.",
       "alreadyOpened": "Die Eröffnung für dieses Ziel, diesen Geschäftstag und diese Währung ist abgeschlossen. Nutzen Sie einen zulässigen Bargeldtransfer für weitere Mittel.",
       "drawerClosed": "Diese Kasse wurde abgestimmt. Eine Bargeldzuweisung ist nicht verfügbar.",
+      "previousClosingRequired": "Schließen Sie die Kasse für den Geschäftstag {{date}} ab, bevor Sie sie erneut öffnen.",
       "insufficientSource": "Die Zuweisung überschreitet den verfügbaren Bargeldbestand der Quelle. Die Vorschau ist gesperrt; prüfen Sie den verbindlichen Bestand und den Betrag.",
       "sourceCashier": "Wählen Sie einen berechtigten Hauptkassierer mit ausreichendem Bestand als Quelle.",
       "cashier": "Für diese Geschäftsstelle und diesen Geschäftstag ist keine zulässige Kassiererzuweisung verfügbar.",
@@ -694,7 +703,8 @@
       "notFound": "Der Kreditantrag oder die zugehörige Kreditvergabeseite wurde nicht gefunden.",
       "generic": "Der Status der Kreditvergabe konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
       "invalid": "Der Server hat eine Vergabeübersicht geliefert, die nicht überprüft werden konnte.",
-      "network": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+      "network": "Der Server ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+      "crmUnavailable": "Die Twenty-CRM-Projektion dieses Antrags ist nicht verfügbar oder älter als eine Minute. Versuchen Sie es in Kürze erneut."
     },
     "stages": {
       "ONBOARDING": "Onboarding",
@@ -717,7 +727,8 @@
       "CANCELLED": "Abgebrochen",
       "WITHDRAWN": "Zurückgezogen",
       "WRITTEN_OFF": "Abgeschrieben",
-      "UNKNOWN": "Unbekannter Status"
+      "UNKNOWN": "Unbekannter Status",
+      "LOST": "Verloren"
     },
     "fields": {
       "completedOn": "Abgeschlossen am",
@@ -741,7 +752,10 @@
       "documents": "Kreditdokumente",
       "notes": "Notizen",
       "readOnly": "Diese Übersicht ist schreibgeschützt. Der Stufenfortschritt wird von den Workflows erfasst, die für die jeweilige Stufe zuständig sind.",
-      "title": "Schnellaktionen"
+      "title": "Schnellaktionen",
+      "transactions": "Kredittransaktionen",
+      "loanBoard": "Originierungsstatus des Kredits",
+      "prospectOnly": "Dieser Antrag hat noch keinen Kredit in Mifos X. Seine Phasen stammen aus der Twenty-CRM-Projektion."
     },
     "aging": {
       "businessDate": "Geschäftsdatum",
@@ -765,7 +779,14 @@
       "title": "Verweildauer in der aktuellen Stufe",
       "unavailable": "Die Verweildauer ist auf diesem Server nicht verfügbar.",
       "unknownDays": "Unbekannt",
-      "unknownNote": "Der Nachweis für den Stufeneintritt fehlt oder ist ungültig, daher kann die Verweildauer nicht bestimmt werden."
+      "unknownNote": "Der Nachweis für den Stufeneintritt fehlt oder ist ungültig, daher kann die Verweildauer nicht bestimmt werden.",
+      "inactivity": "Tage ohne Aktivität",
+      "lastAction": "Letzte erfasste Aktivität",
+      "traffic": {
+        "YELLOW": "1–5 Tage",
+        "ORANGE": "6–10 Tage",
+        "RED": "Mehr als 10 Tage"
+      }
     },
     "dashboard": {
       "description": "Aktive Kreditanträge in Ihrer Filialhierarchie nach aktueller Vergabestufe.",
@@ -793,7 +814,8 @@
         "allProducts": "Alle Produkte",
         "office": "Filiale",
         "product": "Kreditprodukt",
-        "reset": "Filter zurücksetzen"
+        "reset": "Filter zurücksetzen",
+        "allProfiles": "Alle Kundenprofile"
       },
       "kpis": {
         "activeProspects": "Aktive Interessenten",
@@ -803,7 +825,9 @@
         "prospectNote": "Interessenten sind eindeutige Kunden; ein Kunde kann mehrere Anträge haben.",
         "scoring": "In parametrischer Bewertung",
         "stalled": "Seit mehr als {{days}} Tagen verzögert",
-        "unknownAging": "{{count}} Anträge mit unbekannter Verweildauer werden nicht als pünktlich gezählt."
+        "unknownAging": "{{count}} Anträge mit unbekannter Verweildauer werden nicht als pünktlich gezählt.",
+        "scoreDistribution": "Punkteverteilung",
+        "slaCompliance": "SLA-Einhaltung"
       },
       "loading": "Vergabe-Dashboard wird geladen...",
       "scoringBreakdown": {
@@ -815,17 +839,19 @@
         "customer": "Kunde",
         "days": "Tage in der Stufe",
         "description": "Anträge, die seit mehr als {{days}} Kalendertagen in ihrer aktuellen Stufe sind, längste zuerst.",
-        "empty": "Für diese Filter sind keine Anträge verzögert.",
+        "empty": "Für diese Filter überschreitet kein Antrag die rote Grenze von {{days}} Kalendertagen.",
         "noProspect": "Kein Interessentendatensatz",
         "offsetLimit": "Nur die ersten {{max}} verzögerten Anträge können durchblättert werden. Schränken Sie die Filter ein, um die übrigen zu sehen.",
         "openApplication": "Vergabestatus für Antrag {{id}} öffnen",
         "prospect": "Interessent {{id}}",
         "status": "Stufenstatus",
         "title": "Verzögerte Anträge",
-        "unassigned": "Nicht zugewiesen"
+        "unassigned": "Nicht zugewiesen",
+        "scope": "Hier werden nur Anträge mit mehr als {{days}} Tagen ohne erfasste Aktion aufgeführt. Alle aktiven Anträge sind in den Kennzahlen oben enthalten."
       },
       "tab": "Kreditvergabe",
-      "title": "Vergabe-Dashboard"
+      "title": "Vergabe-Dashboard",
+      "emptyAll": "In Ihrer Filialhierarchie sind keine aktiven Kreditanträge erfasst."
     },
     "progress": {
       "note": "Zählt nur Stufen, die der Server als abgeschlossen meldet. Dies ist nicht die Fortschrittsrate des Dashboards.",
@@ -846,7 +872,11 @@
         "RPC": "RPC – Öffentliches Handelsregister",
         "RUG": "RUG – Register für bewegliche Sicherheiten",
         "SAT": "SAT – Steuerbehörde",
-        "SYNTAGE": "Syntage-Score"
+        "SYNTAGE": "Syntage-Score",
+        "IDENTITY": "Identität",
+        "BANK_STATEMENTS": "Kontoauszüge",
+        "LEGAL_DOCUMENTATION": "Rechtliche Unterlagen",
+        "PAYMENT_CAPACITY": "Zahlungsfähigkeit"
       },
       "description": "SAT, Kreditauskunftei und Syntage-Score sind verpflichtend. RUG und RPC dienen der Information und blockieren den Fortschritt nicht.",
       "missing": "Pflichtnachweis fehlt.",
@@ -858,11 +888,31 @@
         "IN_PROGRESS": "In Bearbeitung",
         "PENDING": "Ausstehend",
         "REJECTED": "Abgelehnt",
-        "UNAVAILABLE": "Kein Nachweis"
+        "UNAVAILABLE": "Kein Nachweis",
+        "NOT_APPLICABLE": "Nicht zutreffend",
+        "INVALID_EVIDENCE": "Ungültiger Nachweis",
+        "POLICY_UNRESOLVED": "Klärung der Richtlinie ausstehend"
       },
       "title": "Parametrische Bewertung",
       "unavailable": "Nachweise zu Bewertungskomponenten sind auf diesem Server nicht verfügbar.",
-      "unknownComponent": "Unbekannte Komponente"
+      "unknownComponent": "Unbekannte Komponente",
+      "mandatoryFilters": "Pflichtprüfungen",
+      "weightedComponents": "Gewichtete Komponenten",
+      "optionalComponents": "Optionale Komponenten",
+      "resultUnavailable": "Gesamtpunktzahl und Ergebnis sind nicht verfügbar.",
+      "unavailablePoints": "— / {{max}}",
+      "outcomes": {
+        "PRE_APPROVED": "Vorab genehmigt",
+        "HUMAN_REVIEW": "In Prüfung"
+      },
+      "finalScore": "Endpunktzahl",
+      "accumulatedPoints": "Gesammelte Punkte",
+      "projectedOutcome": "Voraussichtliches Ergebnis · {{outcome}}",
+      "notFinalized": "Endpunktzahl ausstehend",
+      "filtersPending": "Pflichtprüfungen ausstehend",
+      "statementMonths": "{{received}} Monate erhalten · {{required}} erforderlich",
+      "paused": "Antrag pausiert",
+      "capacityPause": "Verpflichtungen betragen mindestens 30 % des Einkommens."
     },
     "staff": {
       "none": "Kein Kreditsachbearbeiter zugewiesen.",
@@ -876,54 +926,179 @@
       "entered": "{{stage}} begonnen",
       "note": "Nur aus den Zeitstempeln dieser Übersicht erstellt. Dies ist kein vollständiger Aktivitätsverlauf.",
       "title": "Erfasste Stufenzeitpunkte",
-      "updated": "{{stage}} aktualisiert"
+      "updated": "{{stage}} aktualisiert",
+      "humanDecision": "Menschliche Entscheidung",
+      "bureauAuthorization": "Genehmigung der Kreditauskunft",
+      "amlDecision": "AML/CFT-Entscheidung",
+      "onboardingApproval": "Onboarding-Genehmigung",
+      "committeeDecision": "Ausschussentscheidung",
+      "auditTitle": "Prüfverlauf der Kreditvergabe"
     },
     "tracker": {
       "label": "Vergabe-Workflow",
       "viewing": "Ausgewählte Stufe"
     },
     "unavailable": "Nicht verfügbar",
-    "unknownStage": "Unbekannte Stufe"
+    "unknownStage": "Unbekannte Stufe",
+    "readOnly": "Schreibgeschützt",
+    "customerProfile": "Kundenprofil",
+    "crmSync": "CRM-Synchronisierung",
+    "profiles": {
+      "SOLE_PROPRIETORSHIP": "Einzelunternehmer"
+    },
+    "sync": {
+      "available": "Synchronisiert",
+      "missing": "Keine CRM-Zuordnung",
+      "stale": "CRM-Daten sind veraltet"
+    },
+    "guidance": {
+      "title": "Nächste erforderliche Aktion",
+      "why": "Für {{stage}} ist noch kein Abschluss erfasst, daher können die folgenden Phasen nicht beginnen.",
+      "whyLast": "{{stage}} ist die letzte Phase und hat noch keinen erfassten Abschluss.",
+      "stage": "Phase, die Aufmerksamkeit erfordert",
+      "evidence": "Erfasster Nachweis",
+      "recordedStatus": "Erfasster Status: {{status}}",
+      "evidenceRecorded": "Ein Nachweis ist erfasst, aber kein Abschluss.",
+      "noEvidence": "Für diese Phase wurde noch kein Nachweis erfasst.",
+      "department": "Verantwortliche Abteilung",
+      "assigned": "Zugewiesene Person",
+      "unassigned": "Keine bestimmte Person ist zugewiesen. Die verantwortliche Abteilung bearbeitet diese Phase.",
+      "recordedByLabel": "Wo der Fortschritt erfasst wird",
+      "following": "Nächste Phase",
+      "lastStage": "Keine. Dies ist die letzte Phase.",
+      "noRequirementModel": "Der Server meldet für diese Phase keine konkreten Anforderungen, daher können fehlende Punkte hier nicht bestätigt werden.",
+      "specification": "Hinweise aus der Originierungsspezifikation (keine geprüfte Liste)",
+      "workflowNote": "Der vorhandene Bildschirm wendet eigene Berechtigungen und Maker-Checker-Regeln an. Dieses Board zeigt das Ergebnis, sobald es erfasst ist.",
+      "workflowUnavailable": "Der Bildschirm für diese Phase steht Ihnen hier nicht zur Verfügung. Wenden Sie sich an die verantwortliche Abteilung.",
+      "noWorkflow": "Kein Mifos-X-Bildschirm erfasst diese Phase. Sie wird aktualisiert, wenn der Twenty-CRM-Orchestrator das Phasenereignis veröffentlicht.",
+      "allCompleted": "Alle Phasen melden einen erfassten Abschluss. Auf diesem Board ist keine Aktion mehr offen.",
+      "currentUnknown": "Der Server meldet keine aktuelle Phase, daher lässt sich die nächste Aktion nicht bestimmen.",
+      "terminal": "Die Originierung endete bei {{stage}} mit dem Ergebnis {{status}}. Es folgt keine weitere Phase.",
+      "outOfSequence": "{{stage}} ist als abgeschlossen erfasst, aber diese früheren Phasen haben keinen erfassten Abschluss:",
+      "outOfSequenceKept": "Der erfasste Abschluss bleibt wie gemeldet erhalten. Die früheren Phasen benötigen weiterhin eigene Nachweise.",
+      "outOfSequenceCount": "{{count}} dieser Abschlüsse wurden erfasst, bevor frühere Phasen geprüft waren.",
+      "recordedAhead": "Vorzeitig erfasst",
+      "notVerified": "Nicht geprüft",
+      "waitingFor": "Diese Phase beginnt, wenn diese früheren Phasen abgeschlossen sind:",
+      "departments": {
+        "ONBOARDING": "Vertriebsmitarbeiter",
+        "COMPLIANCE": "Compliance mit Systemprüfung",
+        "PARAMETRIC_SCORE": "Originierung mit Systembewertung (die Originierung genehmigt die Auskunfteiabfrage)",
+        "FILE_INTEGRATION": "Vertriebsmitarbeiter",
+        "CREDIT_ANALYSIS": "Kredit und AML/CFT",
+        "APPROVAL": "Kreditausschuss",
+        "LEGAL_INSTRUMENTATION": "Recht",
+        "DISBURSEMENT": "Betrieb",
+        "RECOVERY": "Inkasso"
+      },
+      "steps": {
+        "ONBOARDING": "Registrieren Sie den Interessenten oder Kunden und erfassen Sie Ausweis- und Steuerdokumente.",
+        "COMPLIANCE": "Prüfen Sie die verpflichtenden Compliance-Filter des Kunden, einschließlich KYC und AML.",
+        "PARAMETRIC_SCORE": "Validieren Sie die Pflichtfilter (Identität, Kontoauszüge und bei juristischen Personen Satzung, Vollmachten und RPC) und bewerten Sie anschließend Kreditauskunftei, Zahlungsfähigkeit, Syntage-Score und SAT-Stellungnahme. RUG- und informative RPC-Abfragen sind optional.",
+        "FILE_INTEGRATION": "Der Vertriebsmitarbeiter hilft dem Kunden, die als „Aktion erforderlich“ markierten Unterlagen einzureichen.",
+        "CREDIT_ANALYSIS": "Erfassen Sie die Kreditanalyse, die manuelle Prüfung bei einem Score zwischen 60 und 79 und die AML/CFT-Stellungnahme.",
+        "APPROVAL": "Erfassen Sie die Entscheidung des Kreditausschusses. Die Genehmigung in Mifos X folgt den konfigurierten Maker-Checker-Regeln.",
+        "LEGAL_INSTRUMENTATION": "Erfassen Sie das Angebot, die Bestätigung des Kunden und die elektronische Signatur.",
+        "DISBURSEMENT": "Zahlen Sie den genehmigten Kredit in Mifos X aus.",
+        "RECOVERY": "Verfolgen Sie Rückzahlungen und Inkasso auf dem Kreditkonto in Mifos X."
+      },
+      "recordedBy": {
+        "ONBOARDING": "Die Interessentenregistrierung oder Kundenaktivierung in Mifos X oder ein Onboarding-Ereignis des Twenty-CRM-Orchestrators.",
+        "COMPLIANCE": "Die KYC-Prüfentscheidung in Mifos X oder ein Compliance-Ereignis des Orchestrators.",
+        "PARAMETRIC_SCORE": "Vom Twenty-CRM-Orchestrator veröffentlichte Ereignisse zu Score-Komponenten.",
+        "EVENTS_ONLY": "Nur vom Twenty-CRM-Orchestrator veröffentlichte Phasenereignisse.",
+        "APPROVAL": "Die Kreditgenehmigung in Mifos X oder ein Ausschussentscheidungs-Ereignis des Orchestrators.",
+        "DISBURSEMENT": "Die Kreditauszahlung in Mifos X.",
+        "RECOVERY": "Rückzahlungen und Kreditabschluss in Mifos X."
+      }
+    }
   },
   "acquisition": {
     "title": "Akquisitionsstatus",
+    "description": "Verfolgen Sie den Akquisitionsverlauf dieses Kontos von der kommerziellen Registrierung bis zur ersten Auszahlung.",
     "loading": "Akquisitionsstatus wird geladen...",
     "empty": "Für dieses Konto sind keine Akquisitionsstatusdaten verfügbar.",
     "retry": "Erneut versuchen",
     "currentStage": "Aktuelle Phase",
     "notAvailable": "Nicht verfügbar",
+    "journey": "Akquisitionsverlauf",
+    "step": "Schritt {{step}} von {{total}}",
+    "viewTransaction": "Transaktion {{id}} anzeigen",
     "errors": {
       "forbidden": "Sie sind nicht berechtigt, diesen Akquisitionsstatus anzuzeigen.",
       "notFound": "Für dieses Konto wurde kein Akquisitionsstatus gefunden.",
       "generic": "Der Akquisitionsstatus konnte nicht geladen werden. Bitte versuchen Sie es erneut."
     },
     "stages": {
-      "ONBOARDING": "Handelsregister / Onboarding",
-      "COMPLIANCE": "Unterlagen / Compliance",
-      "APPROVAL": "Genehmigung / Prüfung durch Ausschuss oder interne Kontrolle",
-      "ACTIVATION": "Aktivierung / Geschäftsbetrieb",
-      "DEPOSIT": "Einzahlung / Geldautomat",
-      "WITHDRAWAL": "Auszahlung / Geldautomat"
+      "ONBOARDING": "Kommerzielle Registrierung / Onboarding",
+      "COMPLIANCE": "Akte / Compliance",
+      "APPROVAL": "Genehmigung / Interne Kontrolle",
+      "ACTIVATION": "Kontoaktivierung",
+      "DEPOSIT": "Einzahlung",
+      "WITHDRAWAL": "Auszahlung"
     },
     "statuses": {
-      "COMPLETED": "ABGESCHLOSSEN",
-      "CURRENT": "AKTUELL",
-      "PENDING": "AUSSTEHEND",
-      "BLOCKED": "BLOCKIERT",
-      "CANCELLED": "ABGEBROCHEN",
-      "CLOSED": "GESCHLOSSEN",
-      "FAILED": "FEHLGESCHLAGEN",
-      "REJECTED": "ABGELEHNT",
-      "WITHDRAWN": "ZURÜCKGEZOGEN",
-      "UNKNOWN": "STATUS NICHT VERFÜGBAR"
+      "COMPLETED": "Abgeschlossen",
+      "CURRENT": "In Bearbeitung",
+      "PENDING": "Ausstehend",
+      "BLOCKED": "Blockiert",
+      "CANCELLED": "Storniert",
+      "CLOSED": "Geschlossen",
+      "FAILED": "Fehlgeschlagen",
+      "REJECTED": "Abgelehnt",
+      "WITHDRAWN": "Zurückgezogen",
+      "UNKNOWN": "Status nicht verfügbar"
     },
     "fields": {
       "completedOn": "Abgeschlossen am",
       "sourceStatus": "Quellstatus",
-      "actor": "Akteur",
+      "actor": "Verantwortlicher Benutzer",
       "amount": "Betrag",
       "accountStatus": "Kontostatus",
-      "reason": "Grund"
+      "reason": "Grund",
+      "approvedOn": "Genehmigt am",
+      "activatedOn": "Aktiviert am",
+      "transactionDate": "Transaktionsdatum",
+      "area": "Verantwortlicher Bereich",
+      "transaction": "Transaktion",
+      "requirement": "Offene Anforderung"
+    },
+    "summary": {
+      "title": "Akquisitionsübersicht",
+      "status": "Status",
+      "progress": "Fortschritt",
+      "completedCount": "{{completed}} von {{total}} Phasen abgeschlossen",
+      "allCompleted": "Alle Phasen abgeschlossen",
+      "blocked": "Die Akquisition ist in der Phase {{stage}} blockiert."
+    },
+    "messages": {
+      "noReason": "Kein Grund erfasst."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Vertrieb / Betrieb",
+      "COMPLIANCE": "Compliance",
+      "INTERNAL_CONTROL": "Ausschuss / Interne Kontrolle",
+      "ATM": "Geldautomat"
+    },
+    "requirements": {
+      "ONBOARDING": "Die kommerzielle Registrierung des Kunden abschließen.",
+      "COMPLIANCE": "Compliance muss die Kundenakte prüfen.",
+      "APPROVAL": "Der Ausschuss oder die interne Kontrolle muss die Vollständigkeit der Akte bestätigen.",
+      "ACTIVATION": "Vertrieb oder Betrieb muss das Konto aktivieren.",
+      "DEPOSIT": "Die erste Einzahlung auf das Konto buchen.",
+      "WITHDRAWAL": "Die erste Auszahlung vom Konto buchen."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Eingereicht, Genehmigung ausstehend",
+      "APPROVED": "Genehmigt",
+      "ACTIVE": "Aktiv",
+      "TRANSFER_IN_PROGRESS": "Übertragung läuft",
+      "TRANSFER_ON_HOLD": "Übertragung angehalten",
+      "WITHDRAWN_BY_APPLICANT": "Vom Antragsteller zurückgezogen",
+      "REJECTED": "Abgelehnt",
+      "CLOSED": "Geschlossen",
+      "PRE_MATURE_CLOSURE": "Vorzeitig geschlossen",
+      "MATURED": "Fällig"
     }
   },
   "APP_NAME": "Mifos® X WebApp",
@@ -1455,6 +1630,8 @@
     "validation.emailInvalid": "E-Mail ist ungültig",
     "validation.requiredField": "{{label}} ist ein Pflichtfeld.",
     "validation.mustBeAtLeast": "{{field}} muss mindestens {{min}} betragen",
+    "validation.mustBeAtMost": "{{field}} darf höchstens {{max}} betragen",
+    "validation.mustBeBetween": "{{field}} muss zwischen {{min}} und {{max}} liegen",
     "validation.mustBePositive": "{{field}} muss eine positive Zahl sein.",
     "breach": {
       "alreadyDisabled": "Die Verstoßbewertung ist für dieses Darlehen bereits deaktiviert.",
@@ -1927,6 +2104,7 @@
     "buttons": {
       "Add sub-account": "Unterkonto hinzufügen",
       "Add sub-office": "Unterfiliale hinzufügen",
+      "Add employee": "Mitarbeiter hinzufügen",
       "Expand": "Erweitern",
       "Collapse": "Reduzieren",
       "Clone": "Klonen",
@@ -2068,6 +2246,7 @@
       "Edit Code": "Code bearbeiten",
       "Edit Criteria Definition": "Kriteriendefinition bearbeiten",
       "Edit Job Custom Parameters": "Bearbeiten Sie benutzerdefinierte Auftragsparameter",
+      "Edit Payment": "Zahlung bearbeiten",
       "Edit Schedule": "Zeitplan bearbeiten",
       "Edit Survey": "Umfrage bearbeiten",
       "Enable": "Aktivieren",
@@ -2097,6 +2276,7 @@
       "Hide Incentives": "Anreize ausblenden",
       "Hide advanced search": "Erweiterte Suche ausblenden",
       "Hide connection details": "Verbindungsdetails ausblenden",
+      "Hide password": "Passwort ausblenden",
       "Home Screen Tour": "Startbildschirm-Tour",
       "INCOMPLETE": "UNVOLLSTÄNDIG",
       "Import": "Importieren",
@@ -2134,6 +2314,7 @@
       "Pay Charge": "Gebühr bezahlen",
       "Payments": "Zahlungen",
       "Permissions": "Berechtigungen",
+      "Edit Permissions": "Berechtigungen bearbeiten",
       "Pie Chart": "Kuchendiagramm",
       "Post Dividend": "Post-Dividende",
       "Preview": "Vorschau",
@@ -2184,6 +2365,7 @@
       "Show connection details": "Verbindungsdetails anzeigen",
       "Show less": "Zeige weniger",
       "Show more": "Zeig mehr",
+      "Show password": "Passwort anzeigen",
       "Signing in...": "Anmelden",
       "Staff": "Personal",
       "Staff Assignment History": "Verlauf der Personalzuweisungen",
@@ -2220,6 +2402,7 @@
       "View Inactive Charges": "Inaktive Gebühren anzeigen",
       "View Incentives": "Anreize anzeigen",
       "View Journal Entries": "Journaleinträge anzeigen",
+      "View My Requests": "Meine Anfragen anzeigen",
       "View Receipt": "Beleg anzeigen",
       "View Standing Instructions": "Ständige Anweisungen anzeigen",
       "View Transactions": "Transaktionen anzeigen",
@@ -2254,6 +2437,7 @@
       "Hide": "Ausblenden",
       "Sign In": "Anmelden",
       "Sign Out": "Abmelden",
+      "Stay Signed In": "Angemeldet bleiben",
       "Adjust": "Anpassen",
       "Reverse": "Stornieren",
       "Create Tenant": "Mandant anlegen",
@@ -2277,7 +2461,11 @@
       "Report issue": "Problem melden",
       "Create Fee Refund": "Gebührenerstattung erstellen",
       "Stay on this page": "Auf dieser Seite bleiben",
-      "Leave and discard changes": "Verlassen und Änderungen verwerfen"
+      "Leave and discard changes": "Verlassen und Änderungen verwerfen",
+      "Clear filters": "Filter zurücksetzen",
+      "Clear selection": "Auswahl aufheben",
+      "View Error Log": "Fehlerprotokoll anzeigen",
+      "Open": "Öffnen"
     },
     "catalogs": {
       "% Amount": "Menge",
@@ -2574,7 +2762,19 @@
       "Deposit Type": "Einzahlungsart",
       "Share Building Contribution": "Beitrag zum Anteilsaufbau",
       "Share Solidarity Fund": "Solidaritätsfonds für Anteile",
-      "Fee Refund": "Gebührenerstattung"
+      "Fee Refund": "Gebührenerstattung",
+      "All types": "Alle Typen",
+      "Core": "Standard",
+      "Custom": "Benutzerdefiniert",
+      "Uncategorized": "Ohne Kategorie",
+      "Dates and holidays": "Datum und Feiertage",
+      "Events and integrations": "Ereignisse und Integrationen",
+      "Locked after setup": "Nach der Einrichtung gesperrt",
+      "Security": "Sicherheit",
+      "Suspended": "Angehalten",
+      "Failed": "Fehlgeschlagen",
+      "Never run": "Nie ausgeführt",
+      "Succeeded": "Erfolgreich"
     },
     "commons": {
       "50 characters long": "50 Zeichen lang",
@@ -3103,6 +3303,7 @@
       "Selected Groups": "Ausgewählte Gruppen",
       "Selected Jobs": "Ausgewählte Jobs",
       "Session Timeout": "Session-Timeout",
+      "Session About to Expire": "Sitzung läuft bald ab",
       "Settings": "Einstellungen",
       "Share Accounts": "Konten teilen",
       "Share Equity": "Aktienkapital",
@@ -3319,7 +3520,8 @@
       "Connection": "Verbindung",
       "Versions": "Versionen",
       "Session": "Sitzung",
-      "Unsaved Changes": "Nicht gespeicherte Änderungen"
+      "Unsaved Changes": "Nicht gespeicherte Änderungen",
+      "Why the last run failed": "Warum der letzte Lauf fehlgeschlagen ist"
     },
     "inputs": {
       "Search by name or GL code": "Nach Name oder Hauptbuchcode suchen",
@@ -3332,6 +3534,9 @@
       "Parent account": "Übergeordnetes Konto",
       "Sub-accounts": "Unterkonten",
       "Search by office name or external ID": "Nach Filialname oder externer ID suchen",
+      "Search by name, office or mobile number": "Nach Name, Filiale oder Mobilnummer suchen",
+      "Inactive": "Inaktiv",
+      "Employee": "Mitarbeiter",
       "Sub-offices": "Unterfilialen",
       "Tree": "Baum",
       "List": "Liste",
@@ -4708,6 +4913,12 @@
       "Search Client": "Kunde suchen",
       "Search Journal Entries": "Journaleinträge durchsuchen",
       "Search Permissions": "Berechtigungen durchsuchen",
+      "Allowed": "Erlaubt",
+      "Changed": "Geändert",
+      "Granted": "Erteilt",
+      "Not granted": "Nicht erteilt",
+      "Permission": "Berechtigung",
+      "Search by permission name or code": "Nach Berechtigungsname oder Code suchen",
       "Select Action": "Aktion auswählen",
       "Select Client Members for Transfer": "Wählen Sie Kundenmitglieder zur Übertragung aus",
       "Select Currency": "Währung wählen",
@@ -4795,6 +5006,7 @@
       "Supported Interest Refund Types": "Unterstützte Zinsrückerstattungsarten",
       "Survey": "Umfrage",
       "Survey Name": "Umfragename",
+      "Sync repayments with meeting": "Rückzahlungen mit dem Treffen synchronisieren",
       "System Defined": "Systemdefiniert",
       "System Entries": "Systemeinträge",
       "TERMS": "BEDINGUNGEN",
@@ -5451,7 +5663,11 @@
       "Supported Fee Refund Types": "Unterstützte Gebührenerstattungstypen",
       "Skip Fee Refund Transaction Posting": "Buchung der Gebührenerstattung überspringen",
       "Total Interest Refund": "Zinsrückerstattung gesamt",
-      "Total Fee Refund": "Gebührenerstattung gesamt"
+      "Total Fee Refund": "Gebührenerstattung gesamt",
+      "Search reports": "Nach Name, Beschreibung oder Parameter suchen",
+      "Search configurations": "Nach Name, Beschreibung oder Wert suchen",
+      "Search jobs by name or short name": "Jobs nach Name oder Kurzname suchen",
+      "Select all": "Alle auswählen"
     },
     "links": {
       "Community": "Gemeinschaft",
@@ -5551,6 +5767,7 @@
       "Payments": "Zahlungen",
       "Payout Refund": "Auszahlungsrückerstattung",
       "Post Interest": "Interesse posten",
+      "Update Deposit Amount": "Einzahlungsbetrag aktualisieren",
       "Post Interest As On": "Interesse posten wie am",
       "Premature Close": "Frühgeborener",
       "Prepay Loan": "Darlehen mit Vorauszahlung",
@@ -5723,6 +5940,9 @@
       "Manage offices description": "Filialen Ihrer Organisation und ihre Über- und Unterordnung.",
       "Showing offices of total": "{{shown}} von {{total}} Filialen werden angezeigt",
       "No offices match the search": "Keine Filialen entsprechen der Suche.",
+      "Manage employees description": "Mitarbeiter Ihrer Organisation, gruppiert nach der Filiale, in der sie arbeiten.",
+      "Showing employees of total": "{{shown}} von {{total}} Mitarbeitern werden angezeigt",
+      "No employees match the search": "Keine Mitarbeiter entsprechen der Suche.",
       "Selected offices of total": "{{selected}} von {{total}} Filialen ausgewählt",
       "Selecting an office also selects its sub-offices": "Wenn Sie eine Filiale auswählen, werden auch ihre Unterfilialen ausgewählt.",
       "Select at least one office": "Wählen Sie mindestens eine Filiale aus.",
@@ -5940,6 +6160,7 @@
       "Create Accounting Rule": "Erstellen Sie eine Abrechnungsregel",
       "Create Adhoc Query": "Erstellen Sie eine Ad-hoc-Abfrage",
       "Create Breach": "Verstoss erstellen",
+      "Create Cashier": "Kassierer erstellen",
       "Create Center": "Zentrum erstellen",
       "Create Charge": "Ladung erstellen",
       "Create Client": "Client erstellen",
@@ -6156,6 +6377,15 @@
       "Fund Mapping": "Fondszuordnung",
       "Funds are associated with loans": "Mittel sind mit Krediten verbunden",
       "GLAccount Balances Application": "Dies macht es für eine Organisation, die auf Mifos® umsteigen möchte, einfacher, Sachkontensalden (von ihrer vorhandenen Buchhaltungsanwendung oder ihrem manuellen System) an Mifos X Accounting zu übertragen.",
+      "GLIM Account View": "GLIM-Kontoansicht",
+      "GLIM account not reloaded": "Die Aktion wurde ausgeführt, aber die aktualisierten Kredite konnten nicht geladen werden. Aktualisieren Sie, bevor Sie fortfahren.",
+      "GLIM action may have been applied": "Die Aktion wurde möglicherweise ausgeführt, aber Fineract hat es nicht bestätigt. Aktualisieren Sie und prüfen Sie die Kredite, bevor Sie es erneut versuchen.",
+      "GLIM members have different statuses": "Die Kredite der Mitglieder haben unterschiedliche Status, daher sind einige Gruppenaktionen nicht verfügbar.",
+      "GSIM account not fully loaded": "Nicht alle Sparkonten der Mitglieder konnten geladen werden. Aktualisieren Sie, bevor Sie fortfahren.",
+      "GSIM account not reloaded": "Die Aktion wurde ausgeführt, aber die aktualisierten Sparkonten konnten nicht geladen werden. Aktualisieren Sie, bevor Sie fortfahren.",
+      "GSIM action may have been applied": "Die Aktion wurde möglicherweise ausgeführt, aber Fineract hat sie nicht bestätigt. Aktualisieren Sie und prüfen Sie die Sparkonten, bevor Sie es erneut versuchen.",
+      "GSIM members have different statuses": "Die Sparkonten der Mitglieder haben unterschiedliche Status, daher sind einige Gruppenaktionen nicht verfügbar.",
+      "GSIM members not changed": "Die Aktion hat das Sparkonto folgender Mitglieder nicht geändert:",
       "GSIM Account View": "GSM-Kontoansicht",
       "Gap": "Lücke",
       "General": "Allgemein",
@@ -6289,11 +6519,25 @@
       "No pending loans for approval": "Keine ausstehenden Kredite zur Genehmigung.",
       "No pending rescheduled loan available for this account": "Für dieses Konto ist kein ausstehendes Umschuldungsdarlehen gefunden.",
       "No permissions found": "Keine Berechtigungen gefunden",
+      "Permissions granted of total": "{{granted}} von {{total}} Berechtigungen erteilt",
+      "Unsaved permission changes": "{{count}} ungespeicherte Änderungen",
+      "Permissions saved": "Berechtigungen gespeichert.",
+      "Super user role cannot be edited": "Die Rolle „Super user“ hat alle Berechtigungen und kann nicht geändert werden.",
+      "Role has all functions": "Diese Rolle hat die Berechtigung „Alle Funktionen“ und kann daher alles, unabhängig von der Auswahl unten.",
+      "Allowed permission hint": "Die Rolle darf diese Aktion ausführen",
+      "Checker permission hint": "Die Rolle darf diese Aktion genehmigen, wenn Maker-Checker aktiviert ist",
       "No repayment schedule available": "Kein Rückzahlungsplan gefunden",
       "No transaction data available": "Keine Transaktionsdaten verfügbar",
       "No transactions yet": "Noch keine Transaktionen",
       "No repayments and disbursal": "Für ausgewählte Kunden und Besprechungstermine sind keine Rückzahlungen und Auszahlungen möglich",
       "No meetings for collection sheet": "Kein Zentrum hat am ausgewählten Datum ein Treffen für diesen Mitarbeiter",
+      "Collection sheet saved": "Der Inkassobogen wurde gespeichert.",
+      "Collection sheet saved but not reloaded": "Der Inkassobogen wurde gespeichert, aber die aktualisierten Fälligkeiten konnten nicht geladen werden. Aktualisieren Sie den Bogen, bevor Sie weitere Zahlungen erfassen.",
+      "Collection sheet sent but not reloaded": "Die Zahlungen wurden gesendet, aber die aktualisierten Fälligkeiten konnten nicht geladen werden. Aktualisieren Sie den Bogen, um zu sehen, was gebucht wurde, bevor Sie erneut Zahlungen erfassen.",
+      "Collection sheet partially saved": "Einige Zahlungen wurden nicht gebucht. Die Fälligkeiten unten sind aktuell: Prüfen Sie die Konten, die noch einen fälligen Betrag zeigen, bevor Sie erneut speichern.",
+      "Payments sent": "Gesendete Zahlungen",
+      "Collection sheet payments may have been posted": "Die Zahlungen wurden möglicherweise gebucht, aber Fineract hat es nicht bestätigt. Aktualisieren Sie den Bogen, um zu sehen, was gebucht wurde, bevor Sie erneut Zahlungen erfassen.",
+      "Recorded attendance unavailable": "Die für diese Sitzung bereits erfasste Anwesenheit konnte nicht geladen werden. Wählen Sie vor dem Speichern die Anwesenheit jedes Kunden.",
       "No dues for collection sheet": "Für das ausgewählte Besprechungsdatum sind keine Kredit- oder Sparzahlungen fällig",
       "No report data was generated": "Es wurden keine Berichtsdaten generiert",
       "No reports match your filters": "Keine Berichte entsprechen deinen Filtern",
@@ -6416,6 +6660,7 @@
       "Self service user will no longer be usable": "{{ username }} kann nicht mehr verwendet werden.",
       "Session timed out": "Sitzung abgelaufen",
       "Session timed out after a period of inactivity": "Die Sitzung ist nach einem Zeitraum der Inaktivität abgelaufen",
+      "You will be signed out because of inactivity in": "Sie werden wegen Inaktivität abgemeldet in",
       "Set or update office-level opening balances for GL accounts": "Legen Sie Eröffnungssalden auf Büroebene für Hauptbuchkonten fest oder aktualisieren Sie sie",
       "Settings": "Einstellungen",
       "Settings saved successfully": "Einstellungen erfolgreich gespeichert.",
@@ -6570,6 +6815,7 @@
       "View Tax Group": "Steuergruppe anzeigen",
       "View Teller": "Teller ansehen",
       "View Template": "Vorlage anzeigen",
+      "View Tenant": "Mandant anzeigen",
       "View Transaction": "Transaktion anzeigen",
       "View Transfer": "Übertragung anzeigen",
       "View User": "Benutzer anzeigen",
@@ -7015,7 +7261,32 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Unter Windows und Linux lösen AltGr-Tastenkombinationen in Formularfeldern keine Tastaturkürzel aus.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Bericht ausführen verwendet P und Abmelden verwendet O, um Konflikte mit Desktop-Systemkürzeln zu vermeiden.",
       "Request sent for approval": "Anfrage #{{commandId}} wurde zur Genehmigung gesendet. Sie wird wirksam, sobald ein Prüfer sie im Prüfer-Posteingang genehmigt.",
-      "Sent for approval": "Die Anfrage wurde zur Genehmigung gesendet. Sie wird wirksam, sobald ein Prüfer sie im Prüfer-Posteingang genehmigt."
+      "Sent for approval": "Die Anfrage wurde zur Genehmigung gesendet. Sie wird wirksam, sobald ein Prüfer sie im Prüfer-Posteingang genehmigt.",
+      "No description": "Keine Beschreibung",
+      "No reports found": "Keine Berichte gefunden.",
+      "No reports match the filters": "Keine Berichte entsprechen den Filtern.",
+      "Report has no parameters": "Dieser Bericht hat keine Parameter.",
+      "Reports could not be loaded": "Die Berichte konnten nicht geladen werden.",
+      "Reports summary": "{{total}} Berichte: {{core}} Standard und {{custom}} benutzerdefiniert",
+      "Configuration disabled": "{{name}} deaktiviert",
+      "Configuration enabled": "{{name}} aktiviert",
+      "Configuration locked description": "Diese Konfiguration kann nicht mehr geändert werden, sobald ein Kredit-, Spar- oder Anteilskonto existiert.",
+      "Configurations could not be loaded": "Die Konfigurationen konnten nicht geladen werden.",
+      "Configurations enabled summary": "{{enabled}} von {{total}} Konfigurationen sind aktiviert",
+      "Global configurations description": "Systemweite Einstellungen, die das Verhalten der Plattform steuern.",
+      "No configurations found": "Keine Konfigurationen gefunden.",
+      "No configurations match the filters": "Keine Konfigurationen entsprechen den Filtern.",
+      "Not set": "Nicht festgelegt",
+      "Scheduler active description": "Aktive Jobs werden automatisch nach ihrem Zeitplan ausgeführt.",
+      "Scheduler suspended description": "Jobs werden erst wieder nach Zeitplan ausgeführt, wenn der Planer aktiviert wird. Sie können sie weiterhin manuell ausführen.",
+      "Jobs selected": "{{count}} ausgewählt",
+      "Scheduler jobs could not be loaded": "Die Planer-Jobs konnten nicht geladen werden.",
+      "Scheduler status could not be loaded": "Der Status des Planers konnte nicht geladen werden.",
+      "Not scheduled": "Nicht geplant",
+      "No jobs match the filters": "Keine Jobs entsprechen den Filtern.",
+      "No scheduler jobs found": "Keine Planer-Jobs gefunden.",
+      "This job has not run yet": "Dieser Job wurde noch nicht ausgeführt.",
+      "No error message was recorded": "Es wurde keine Fehlermeldung aufgezeichnet."
     },
     "permissions": {
       "actions": {
@@ -7890,6 +8161,7 @@
     }
   },
   "languages": {
+    "az-AZ": "Azərbaycan (Aserbaidschanisch)",
     "cs-CS": "Čeština (Tschechisch)",
     "de-DE": "Deutsch",
     "en-US": "English (Englisch)",
@@ -8657,7 +8929,13 @@
       "unresolved": "Das Abschlussergebnis ist ungeklärt. Lassen Sie diese Anfrage unverändert und prüfen Sie ihren Status vor einem weiteren Abschluss.",
       "statusUnavailable": "Der Kassenstatus konnte nicht geprüft werden. Laden Sie den Kontext erneut.",
       "refreshFailed": "Der bestätigte Beleg bleibt erhalten, aber die Statusaktualisierung ist fehlgeschlagen. Prüfen Sie den Status erneut.",
-      "checkStatus": "Abschlussstatus prüfen"
+      "checkStatus": "Abschlussstatus prüfen",
+      "selfAuthorizationRejected": "Der Kassenabschluss muss von einer anderen Person autorisiert werden.",
+      "supervisorHandoff": "Bitten Sie eine berechtigte Aufsichtsperson, diese Kasse in ihrer eigenen Sitzung aufzurufen und den Zählbestand zu bestätigen.",
+      "copyRegisterLink": "Kassenlink kopieren",
+      "validationFailed": "Der Abschluss wurde abgelehnt. Prüfen Sie die Kasse und das erfasste Bargeld, bevor Sie es erneut versuchen.",
+      "retrySameRequest": "Dieselbe Anfrage erneut senden",
+      "recoveryUnavailable": "Der Speicher für die Wiederherstellung des Abschlusses ist nicht verfügbar. Laden Sie die Seite vor dem Absenden neu."
     },
     "operation": {
       "confirmText": "Diese letzte Einzahlung für {{cashier}} am {{date}} in {{currency}} buchen? Bargeld: {{cash}}; Schecks: {{checks}}."
@@ -8730,7 +9008,9 @@
       "amount": "Betrag",
       "generatedAt": "Erstellt am",
       "totalRecords": "Datensätze gesamt",
-      "notApplicable": "Nicht zutreffend"
+      "notApplicable": "Nicht zutreffend",
+      "unavailable": "Nicht verfügbar",
+      "multipleCurrencies": "Mehrere Währungen"
     },
     "actions": {
       "search": "Suchen",
@@ -8739,7 +9019,8 @@
       "denominationDetails": "Stückelungsdetails",
       "reprintReceipt": "Beleg erneut drucken",
       "printResults": "Ergebnisse drucken",
-      "retry": "Erneut versuchen"
+      "retry": "Erneut versuchen",
+      "printSummary": "Transaktionsübersicht drucken"
     },
     "states": {
       "loadingFilters": "Suchfilter werden geladen…",
@@ -8748,7 +9029,10 @@
       "loadingDenominations": "Stückelungsdetails werden geladen…",
       "noTransactions": "Keine Transaktionen gefunden.",
       "noDenominations": "Für diese Transaktion sind keine Stückelungsdetails verfügbar.",
-      "selectTransaction": "Wählen Sie eine Transaktion aus, um Details anzuzeigen."
+      "selectTransaction": "Wählen Sie eine Transaktion aus, um Details anzuzeigen.",
+      "denominationsNotApplicable": "Bei dieser Transaktion wurde kein Bargeld bewegt, daher gibt es keine Stückelung.",
+      "denominationsPartial": "Die erfasste Stückelung ergibt nicht den Bargeldbetrag dieser Transaktion; möglicherweise fehlen Angaben.",
+      "noChange": "Es wurde kein Wechselgeld ausgegeben."
     },
     "errors": {
       "context": "Filter für den Transaktionsverlauf konnten nicht geladen werden.",
@@ -8763,7 +9047,10 @@
       "report": "Bericht zum Transaktionsverlauf konnte nicht geladen werden."
     },
     "receipt": {
-      "reprintNotice": "Nachdruck – Kopie des Originalbelegs"
+      "reprintNotice": "Nachdruck – Kopie des Originalbelegs",
+      "summaryTitle": "Transaktionsübersicht",
+      "summaryNotice": "Kein Beleg – aus den erfassten Transaktionsdaten gedruckt",
+      "summaryHint": "Sie können stattdessen eine Übersicht der erfassten Daten drucken."
     },
     "validation": {
       "dateRange": "Datum von muss vor oder gleich Datum bis sein.",
@@ -8772,6 +9059,52 @@
     "denominationTypes": {
       "BANKNOTE": "Banknote",
       "COIN": "Münze"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Spareinzahlung",
+      "CASH_WITHDRAWAL": "Barauszahlung",
+      "OPEN_SAVINGS_ACCOUNT": "Sparkonto eröffnen",
+      "SETTLE_RETURNED_CHECK": "Zurückgegebenen Scheck begleichen",
+      "PAY_SERVICE": "Service bezahlen",
+      "PAY_CREDIT": "Kredit bezahlen",
+      "ALLOCATE_CASH": "Bargeld zuweisen",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Bargeldtransfer zwischen Kassierern",
+      "CASH_DRAWER_PICKUP": "Kassenentnahme",
+      "ACCOUNT_TRANSFER": "Kontoübertragung",
+      "CASH_EXCHANGE": "Bargeldwechsel",
+      "CLOSE_CASHIER": "Kassenabschluss",
+      "DEPOSIT_IN_TRANSIT": "Einzahlung unterwegs",
+      "BANK_DEPOSIT": "Bankeinzahlung",
+      "CASH_ALLOCATION": "Bargeldzuweisung",
+      "CASH_SETTLEMENT": "Bargeldabrechnung",
+      "CASH_IN": "Bargeldeingang",
+      "CASH_OUT": "Bargeldausgang",
+      "CASHIER_TRANSACTION": "Kassenbuchung",
+      "REVERSE_TRANSACTION": "Transaktion stornieren",
+      "SAVINGS_WITHDRAWAL": "Sparauszahlung",
+      "SAVINGS_ACCOUNT_OPENING": "Sparkontoeröffnung",
+      "RETURNED_CHECK_PAYMENT": "Zahlung für zurückgegebenen Scheck",
+      "LOAN_REPAYMENT": "Kreditrückzahlung",
+      "SAFE_VAULT_OPENING": "Tresoröffnung",
+      "HEAD_CASHIER_ALLOCATION": "Bargeldbereitstellung für Hauptkassierer",
+      "OPERATIONAL_TELLER_ALLOCATION": "Bargeldbereitstellung für Schalterkassierer",
+      "CASHIER_RECONCILIATION": "Kassenabstimmung",
+      "CASH_OPERATION": "Bargeldvorgang",
+      "NATIVE_CASHIER_TRANSACTION": "Native Kassenbuchung",
+      "SERVICE_PAYMENT": "Servicezahlung",
+      "CREDIT_PAYMENT": "Kreditzahlung",
+      "INTERNAL_MOVEMENT": "Interne Bewegung",
+      "MIXED": "Gemischt",
+      "REVERSAL": "Stornierung",
+      "PROCESSING": "Wird verarbeitet",
+      "OPEN": "Offen",
+      "DEPOSIT_POSTED": "Einzahlung gebucht",
+      "ACCOUNT_CREATED": "Konto erstellt",
+      "APPROVED": "Genehmigt",
+      "ACTIVATED": "Aktiviert",
+      "FUNDED": "Finanziert",
+      "SETTLED": "Beglichen",
+      "RECONCILIATION_REQUIRED": "Abstimmung erforderlich"
     }
   },
   "enrollmentStatus": {
@@ -8930,7 +9263,10 @@
     "staleInventory": "Der Bestand konnte nicht aktualisiert werden. Die angezeigten Mengen sind ein Entwurf; aktualisieren Sie den Bestand erneut, bevor Sie abschließen.",
     "quantitiesCleared": "Einige Stückelungen haben sich seit der letzten Aktualisierung geändert, daher wurden ihre Mengen gelöscht. Prüfen Sie den Wechsel.",
     "outcomeUnknown": "Das Ergebnis des Wechsels konnte nicht bestätigt werden. Versuchen Sie es erneut, um es mit derselben Referenz zu prüfen; es wird nicht doppelt verarbeitet.",
-    "receiptFailed": "Der Wechsel wurde abgeschlossen, aber der Beleg konnte nicht abgerufen werden. Drucken Sie den Beleg erneut."
+    "receiptFailed": "Der Wechsel wurde abgeschlossen, aber der Beleg konnte nicht abgerufen werden. Drucken Sie den Beleg erneut.",
+    "sessionActive": "Eine Sitzung mit mehreren Einzahlungen hält Kundenbargeld in dieser Kasse. Schließen Sie die Sitzung ab oder brechen Sie sie ab, bevor Sie {{currency}}-Bargeld wechseln.",
+    "noStock": "Diese Kasse enthält zum aktuellen Geschäftsdatum kein Bargeld in {{currency}}.",
+    "noStockHint": "Versorgen Sie die Kasse über Kassenladenöffnung und Bargeldbereitstellung mit Bargeld und aktualisieren Sie danach den Bestand."
   },
   "eod": {
     "cashier": "Kassierer",
@@ -8991,7 +9327,14 @@
     "continue": "Weiter",
     "checksTitle": "Schecks des endgültigen Kassenabschlusses",
     "status": "Status",
-    "bank": "Bank"
+    "bank": "Bank",
+    "authorizationTitle": "Autorisierung durch den Hauptkassierer",
+    "authorizationRequired": "Jeder Kassenabschluss am Tagesende muss von einem Hauptkassierer autorisiert werden, auch ein ausgeglichener. Bitten Sie diese Person, hier den eigenen Benutzernamen und das eigene Passwort einzugeben. Geben Sie Passwörter niemals weiter.",
+    "authorizationEligibility": "Der Hauptkassierer muss eine andere Person sein als Sie und der Kassierer dieser Kasse, zur Autorisierung von Abschlüssen berechtigt sein und heute in jeder von dieser Kasse verwendeten Währung eine Hauptkassiererzuteilung erhalten haben.",
+    "authorizationKeyHint": "Das eigene Passwort des Hauptkassierers",
+    "authorizationRejected": "Es wurde nichts erfasst. Prüfen Sie Benutzername, Passwort und die Anforderungen und versuchen Sie es erneut.",
+    "balancesChanged": "Die Kassensalden haben sich geändert. Prüfen Sie die aktualisierten Summen und lassen Sie sie erneut vom Hauptkassierer autorisieren.",
+    "awaitingAuthorization": "Die Kasse ist noch geöffnet, und es wurde nichts erfasst. Wählen Sie zum Abschließen Weiter und bitten Sie einen Hauptkassierer, den Abschluss zu autorisieren."
   },
   "transactionReversal": {
     "date": "Transaktionsdatum",
@@ -9397,6 +9740,9 @@
     }
   },
   "pendingProspects": {
+    "endpointUnavailable": "Die Suche nach Interessenten ist derzeit nicht verfügbar.",
+    "invalidResponse": "Der Server hat eine ungültige Antwort zurückgegeben.",
+    "networkError": "Der Server konnte nicht erreicht werden.",
     "stageUnavailable": "Prozessschritt nicht verfügbar",
     "stepUnavailable": "Ausstehender Schritt konnte nicht ermittelt werden",
     "statusUnavailable": "Registrierungsstatus nicht verfügbar",
@@ -11851,6 +12197,87 @@
     "searchScope": "Die Textsuche gilt nur für diese Seite. Wählen Sie einen Kundenvorschlag für alle zugehörigen Anträge; Datums- und Produktfilter gelten für alle Ergebnisse.",
     "pendingScope": "Die Seitennavigation zählt ausstehende Anträge. Die Produkteignung wird auf jeder Seite geprüft."
   },
+  "commercialPortfolio": {
+    "applications": "Anträge",
+    "searchApplication": "Nach Antrags-ID oder Kunde suchen",
+    "encryptedFile": "Verschlüsselte Kundenakte öffnen",
+    "noApplications": "Keine Anträge entsprechen diesen Filtern.",
+    "title": "Übersicht des gewerblichen Portfolios",
+    "stale": "Aktualisierung fehlgeschlagen. Die zuletzt geladenen Ergebnisse werden angezeigt.",
+    "crmUnavailable": "Twenty CRM ist nicht verfügbar. Zahlen und Ergebnisse beziehen sich auf die verfügbaren Daten.",
+    "crmStale": "Einige Datensätze aus Twenty CRM sind veraltet. Zahlen und Ergebnisse beziehen sich auf die verfügbaren Daten.",
+    "inOrigination": "In Kreditbearbeitung",
+    "overTenDays": "Über 10 Tage ohne Aktivität",
+    "cycleTime": "Dauer der Kreditbearbeitung",
+    "actionRequiredRate": "Anteil mit Handlungsbedarf",
+    "tenDayCompliance": "Einhaltung der Zehn-Tage-Regel",
+    "funnel": "Phasentrichter",
+    "conversionUnavailable": "Konversion nicht verfügbar",
+    "overdueList": "Anträge ohne Aktivität seit über 10 Tagen",
+    "agingOrder": "Längste Inaktivität zuerst",
+    "progress": "Fortschritt",
+    "crmStatus": "Status in Twenty CRM",
+    "applicationDetail": "Ausgewählter Antrag",
+    "openBoard": "Antragsübersicht öffnen",
+    "operations": "Betrieb",
+    "loading": "Vergabe-Dashboard wird geladen...",
+    "error": "Das Vergabe-Dashboard konnte nicht geladen werden. Bitte versuchen Sie es erneut.",
+    "empty": "Für diese Filter sind keine Anträge verzögert.",
+    "slaCompliance": "SLA-Einhaltung",
+    "scoreDistribution": "Punkteverteilung",
+    "profile": "Kundenprofil",
+    "clearFilters": "Filter zurücksetzen",
+    "applicationCount": "Anträge · {{count}}",
+    "application": "Antrag",
+    "inactivity": "Tage ohne Aktivität",
+    "score": "Punktzahl",
+    "responsible": "Verantwortliche Person",
+    "recordedDecisions": "Menschliche Entscheidung",
+    "scores": {
+      "PRE_APPROVED": "Vorab genehmigt",
+      "HUMAN_REVIEW": "In Prüfung",
+      "REJECTED": "Abgelehnt",
+      "notFinalized": "Endpunktzahl ausstehend"
+    },
+    "profiles": {
+      "NATURAL_PERSON": "Natürliche Person",
+      "LEGAL_ENTITY": "Juristische Person",
+      "SOLE_PROPRIETORSHIP": "Einzelunternehmer"
+    },
+    "agingToday": "Aktivität heute erfasst",
+    "agingCompleted": "Ausgezahlt · keine Alterung",
+    "kpiScope": "Die Werte umfassen alle Anträge, die den ausgewählten Filtern entsprechen, nicht nur diese Seite.",
+    "period": "Auszahlungen und Zeit bis zur Auszahlung umfassen {{from}} – {{to}}.",
+    "disbursedCount": "Im Zeitraum ausgezahlt · {{count}}",
+    "categoryScope": "Die Kategoriezahlen berücksichtigen die übrigen ausgewählten Filter. Anträge mit Aktivität heute, unbekannter Inaktivität oder abgeschlossener Auszahlung erscheinen nur unter Alle.",
+    "noSearchResults": "Keine Anträge entsprechen dieser Suche.",
+    "noCategoryApplications": "Keine Anträge dieser Inaktivitätskategorie entsprechen den ausgewählten Filtern.",
+    "emptyPortfolio": "Es gibt keine Anträge in Bearbeitung oder im Zeitraum ausgezahlte Anträge.",
+    "crmRowStale": "Daten aus Twenty CRM sind veraltet oder nicht verfügbar.",
+    "noVisibleApplications": "In den verfügbaren Daten wurden keine Anträge gefunden.",
+    "selectApplication": "Wählen Sie einen Antrag aus, um seinen Verlauf anzuzeigen.",
+    "historyCrmUnavailable": "Der Verlauf aus Twenty CRM ist für diesen Antrag nicht verfügbar oder veraltet.",
+    "historyTruncated": "Es werden nur die neuesten 500 erfassten Ereignisse angezeigt.",
+    "pendingItems": "Offene Punkte",
+    "actionRequired": "Aktion erforderlich",
+    "attentionScope": "Anträge auf dieser Seite, die gefährdet, überfällig oder blockiert sind, auf eine Aktion warten oder erfasste offene Punkte haben.",
+    "attentionTotals": "Alle passenden Anträge: {{atRisk}} gefährdet · {{overdue}} überfällig · {{unknown}} mit unbekannter Inaktivität",
+    "noAttention": "Kein Antrag auf dieser Seite ist gefährdet, überfällig, blockiert oder offen.",
+    "events": {
+      "STAGE_EVENT": "Phasenereignis erfasst",
+      "SCORE_COMPONENT_EVENT": "Bewertungskomponente erfasst",
+      "PROSPECT_REGISTERED": "Interessent registriert",
+      "LOAN_SUBMITTED": "Kreditantrag eingereicht",
+      "LOAN_APPROVED": "Kredit genehmigt",
+      "LOAN_DISBURSED": "Kredit ausgezahlt",
+      "CRM_STAGE_ENTERED": "CRM-Phase begonnen",
+      "CRM_STAGE_COMPLETED": "CRM-Phase abgeschlossen",
+      "CRM_STAGE_ACTION": "CRM-Phasenaktion",
+      "CRM_SCORE_COMPONENT": "CRM-Bewertungskomponente",
+      "CRM_HUMAN_DECISION": "Menschliche Entscheidung in CRM",
+      "CRM_DEPOSIT_OFFER": "Einlagenangebot in CRM"
+    }
+  },
   "commercialPipeline": {
     "tab": "Vertriebsübersicht",
     "title": "Prozessverfolgung",
@@ -12346,81 +12773,210 @@
     }
   },
   "operations": {
-    "title": "Betriebsübersicht",
-    "subtitle": "Offene Interessenten- und Kreditaufgaben an einem Ort. Kreditgenehmigungen sind nach Wartezeit farblich markiert.",
-    "rule": "Kein Interessent darf länger als 10 Tage unbeachtet bleiben.",
-    "ruleUnavailable": "Wartezeiten und automatische Eskalation nicht verfügbar. Technische Daten belegen keinen Regelverstoß.",
-    "partialError": "Einige Warteschlangen konnten nicht geladen werden. Daten nicht verfügbar. Bitte aktualisieren.",
-    "denied": "Keine Berechtigung zum Lesen dieser Warteschlangen.",
-    "prospects": "Interessenten",
-    "loadedCount": "{{count}} geladen",
-    "onboarding": "Aktivierung bei Aufnahme",
-    "registrations": "Interessentenregistrierungen",
-    "toApprove": "Zu genehmigen",
-    "onTime": "1–5 Tage",
-    "atRisk": "6–10 Tage",
-    "overdue": "Über 10 Tage",
-    "unknownAge": "Alter nicht verfügbar",
-    "prospectScope": "Nur geladene offene Registrierungen und Aktivierungen. Globale Summen und Wartezeiten der Interessenten fehlen.",
-    "loanScope": "Die Anzahl der Genehmigungen ist die Gesamtzahl vom Server. Die Wartezeit gilt nur für geladene Genehmigungen.",
-    "ageFilter": "Nach Alter filtern",
-    "search": "Geladene Aufgaben nach Kunde oder Referenz suchen",
-    "loadedScope": "{{count}} von {{total}} geladenen Aufgaben. Filter und Sortierung gelten nur für geladene Seiten.",
-    "clearArea": "Alle Bereiche",
-    "selectTask": "Aufgabe auswählen",
-    "area": "Bereich",
-    "missing": "Fehlende Informationen",
-    "empty": "Keine passenden Aufgaben auf geladenen Seiten. Weitere Seiten oder nicht verfügbare Quellen können Aufgaben enthalten.",
-    "approval": "Kreditgenehmigungen",
-    "enrollment": "Kundenaktivierung",
-    "sourcePage": "Seite {{page}} · {{count}} Datensätze · {{total}} Treffer",
-    "sourceError": "Nicht verfügbar: Laden fehlgeschlagen",
-    "sourceDenied": "Berechtigung erforderlich",
-    "requestedMissing": "Aufgabe nicht auf den geladenen autorisierten Seiten. Quellseiten prüfen oder zum Board zurückkehren.",
-    "statusSummary": "Aktueller Statusüberblick",
-    "history": "Aufgabenverlauf",
-    "historyGap": "Verlauf für diese Aufgabe oder Berechtigung nicht verfügbar.",
-    "noEvents": "Keine aufgezeichneten Ereignisse erhalten.",
-    "openFile": "Akte öffnen",
-    "details": "Aufgabendetails",
-    "selectPrompt": "Wählen Sie eine offene Aufgabe für Details aus.",
-    "activity": "Aktivitätsprotokoll",
-    "activityScope": "Letzte 10 autorisierte Kredit-Auditereignisse. Anderer Verlauf nicht verfügbar.",
-    "activityGap": "Kreditaudit fehlt oder erfordert Lesezugriff auf Audit und Kredite.",
-    "allActivity": "Auditprotokolle öffnen",
-    "registration": "Interessentenregistrierung offen",
-    "activation": "Kundenaktivierung offen",
-    "creditApproval": "Kreditantrag wartet auf Genehmigung",
-    "openTask": "Dashboard-Aufgabe öffnen",
-    "statuses": {
-      "200": "Genehmigt; wartet auf Auszahlung",
-      "100": "Genehmigung ausstehend",
-      "PENDING": "Ausstehend",
-      "IN_PROGRESS": "In Bearbeitung",
-      "SUBMITTED": "Eingereicht"
+    "title": "Finanzpanel-Dashboard",
+    "subtitle": "Interessenten, Kredite und Inkasso über den gesamten Kundenlebenszyklus.",
+    "readOnly": "Nur Lesen",
+    "syncLabel": "Synchronisierung Twenty CRM + Mifos X",
+    "syncStates": {
+      "synced": "Synchronisiert",
+      "stale": "Teilweise veraltet",
+      "unavailable": "Twenty CRM nicht verfügbar",
+      "unknown": "Status nicht verfügbar"
     },
+    "sla": "Synchronisierungs-SLA · max. 1 Min.",
     "refresh": "Aktualisieren",
+    "updated": "Aktualisiert {{time}}",
+    "businessDate": "Geschäftsdatum {{date}}",
+    "denied": "Sie haben keine Berechtigung, das Finanzpanel anzuzeigen.",
+    "serviceUnavailable": "Der Finanzpanel-Dienst ist auf diesem Server nicht verfügbar. Es werden keine Zahlen angezeigt.",
+    "summaryStale": "Die Zusammenfassung konnte nicht aktualisiert werden. Die letzten gültigen Zahlen werden angezeigt.",
+    "summaryError": "Die Zusammenfassung konnte nicht geladen werden. Zahlen sind nicht verfügbar. Zum erneuten Versuch aktualisieren.",
+    "syncWarning": {
+      "stale": "Einige Twenty-CRM-Datensätze sind älter als eine Minute und werden bis zur nächsten Synchronisierung ausgelassen.",
+      "unavailable": "Twenty-CRM-Daten sind nicht verfügbar. Mifos-X-Daten werden weiter angezeigt, CRM-Datensätze können aber fehlen."
+    },
+    "lifecycle": "Kundenlebenszyklus",
+    "step": "Schritt {{step}}",
+    "sources": {
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_MIFOS_X": "Twenty CRM + Mifos X",
+      "MIFOS_X": "Mifos X"
+    },
+    "sections": {
+      "PROSPECTS": "Interessenten",
+      "CREDITS": "Kredite",
+      "COLLECTIONS": "Inkasso"
+    },
+    "sectionDenied": "Berechtigung erforderlich",
+    "pendingCount": "Offen",
+    "cardAging": {
+      "red": "{{count}} überfällig",
+      "orange": "{{count}} gefährdet",
+      "yellow": "{{count}} beachten",
+      "unknown": "{{count}} unbekannt"
+    },
     "loading": "Daten werden geladen",
-    "loans": "Kredite",
-    "prospect": "Interessent",
-    "loan": "Darlehen",
-    "pendingTasks": "Ausstehende Aufgaben",
-    "all": "Alle",
-    "select": "Auswählen",
-    "age": "Alter",
-    "task": "Aufgabe",
-    "unknown": "Unbekannt",
-    "days": "{{count}} Tage",
     "unavailable": "Nicht verfügbar",
-    "disbursement": "Auszahlung",
-    "previous": "Zurück",
-    "next": "Weiter",
-    "reference": "Referenz",
-    "status": "Status",
+    "coverage": {
+      "COLLECTIONS_REQUIRE_READ_AUDIT": "Inkasso erfordert zusätzlich die Leseberechtigung für Audits.",
+      "CREDIT_PROSPECTS_REQUIRE_READ_LOAN": "Kreditinteressenten erfordern die Leseberechtigung für Kredite und werden nicht gezählt.",
+      "DEPOSIT_INVESTMENT_PROSPECTS_UNAVAILABLE": "Spar- und Anlageinteressenten aus Twenty CRM sind nicht verfügbar.",
+      "DEPOSIT_INVESTMENT_PROSPECTS_STALE": "Spar- und Anlageinteressenten aus Twenty CRM sind veraltet.",
+      "DEPOSIT_INVESTMENT_PROSPECTS_MISSING": "Spar- und Anlageinteressenten aus Twenty CRM fehlen.",
+      "other": "Einige Quellen dieses Bereichs sind nicht verfügbar."
+    },
+    "rule": {
+      "title": "{{days}}-Tage-Geschäftsregel",
+      "exceeding": "Interessenten seit mehr als {{days}} Tagen ohne Aktion",
+      "target": "Ziel: {{target}}"
+    },
+    "pending": {
+      "PROSPECTS": "Offene Interessenten",
+      "CREDITS": "Offene Kredite",
+      "COLLECTIONS": "Offenes Inkasso"
+    },
+    "total": "{{count}} passende Aufgaben",
+    "search": "Nach Antrag, Kunde oder verantwortlicher Person suchen",
+    "responsible": "Verantwortlich",
+    "allResponsible": "Alle",
+    "assignedToMe": "Mir zugewiesen",
+    "stageFilter": "Nach Phase filtern",
+    "all": "Alle",
+    "stages": {
+      "NEW": "Neu",
+      "DOCUMENTATION_IN_PROGRESS": "Dokumentation",
+      "KYC_VERIFICATION": "KYC-Prüfung",
+      "ACTION_REQUIRED": "Aktion erforderlich",
+      "HUMAN_REVIEW": "Manuelle Prüfung",
+      "VERIFIED": "Verifiziert",
+      "UNMAPPED": "Nicht zugeordnete Phase",
+      "PARAMETRIC_SCORE": "Parametrischer Score",
+      "FILE_INTEGRATION": "Aktenintegration",
+      "CREDIT_ANALYSIS": "Kreditanalyse",
+      "APPROVAL": "Genehmigung",
+      "LEGAL_INSTRUMENTATION": "Rechtliche Ausfertigung",
+      "DISBURSEMENT": "Auszahlung",
+      "IN_ARREARS": "Im Zahlungsrückstand",
+      "CURRENT": "Laufend"
+    },
+    "ageFilter": "Nach Tagen ohne Aktion filtern",
+    "agingFilters": {
+      "YELLOW": "1–5 Tage",
+      "ORANGE": "6–10 Tage",
+      "RED": "Über 10 Tage"
+    },
+    "sectionForbidden": "Sie haben keine Berechtigung, diesen Bereich anzuzeigen.",
+    "listStale": "Die Aufgabenliste konnte nicht aktualisiert werden. Die letzten gültigen Ergebnisse werden angezeigt.",
+    "listError": "Die Aufgabenliste konnte nicht geladen werden. Zum erneuten Versuch aktualisieren.",
+    "columns": {
+      "application": "Interessent / Antrag",
+      "stage": "Phase",
+      "responsible": "Verantwortlich",
+      "lastAction": "Letzte Aktion",
+      "aging": "Alter"
+    },
+    "missing": "Fehlende Angaben",
+    "unassigned": "Nicht zugewiesen",
+    "noAction": "Keine erfasste Aktion",
+    "unknown": "Unbekannt",
     "day": "{{count}} Tag",
-    "historyScope": "Letzte 10 erfasste Kreditereignisse der ausgewählten Aufgabe."
+    "days": "{{count}} Tage",
+    "empty": "Keine offenen Aufgaben entsprechen diesen Filtern.",
+    "pagination": "Seiten der offenen Aufgaben",
+    "details": "Aufgabendetails",
+    "requestedMissing": "Die verlinkte Aufgabe ist nicht im Finanzpanel oder Sie dürfen sie nicht anzeigen.",
+    "requestedFailed": "Die verlinkte Aufgabe konnte nicht geladen werden. Zum erneuten Versuch aktualisieren.",
+    "activationNotListed": "Die Kundenaktivierung erfolgt in der Kundenakte.",
+    "openClient": "Kunde öffnen",
+    "openTask": "Dashboard-Aufgabe öffnen",
+    "selected": {
+      "PROSPECTS": "Ausgewählter Interessent",
+      "CREDITS": "Ausgewählter Kredit",
+      "COLLECTIONS": "Ausgewähltes Inkasso"
+    },
+    "application": "Antrag",
+    "withoutAction": "{{count}} Tage ohne Aktion",
+    "withoutActionOne": "{{count}} Tag ohne Aktion",
+    "sinceAction": "Laufend · {{count}} Tage seit der letzten Aktion",
+    "sinceActionOne": "Laufend · {{count}} Tag seit der letzten Aktion",
+    "unknownReasons": {
+      "NO_RECORDED_ACTION": "Alter unbekannt: Es wurde keine Aktion erfasst.",
+      "NO_COLLECTION_ACTION_RECORDED": "Alter unbekannt: Für diesen Kredit wurde keine Inkassoaktion erfasst.",
+      "ACTION_AFTER_BUSINESS_DATE": "Alter unbekannt: Die letzte Aktion liegt nach dem Geschäftsdatum."
+    },
+    "product": "Produkt",
+    "status": "Status",
+    "crmStage": "CRM-Phase",
+    "office": "Filiale",
+    "pendingTask": "Offene Aufgabe",
+    "score": "Parametrischer Score",
+    "scoreOutcomes": {
+      "REJECTED": "Abgelehnt",
+      "HUMAN_REVIEW": "Manuelle Prüfung",
+      "PRE_APPROVED": "Vorab genehmigt"
+    },
+    "loanAccount": "Kreditkonto",
+    "overdueAmount": "Überfälliger Betrag",
+    "overdueSince": "Überfällig seit",
+    "delinquency": "Verzugsklassifizierung",
+    "noDelinquency": "Keine",
+    "delinquencyPaused": "Verzug pausiert",
+    "disbursedOn": "Ausgezahlt am",
+    "source": "Quelle",
+    "syncStatus": {
+      "AVAILABLE": "Synchronisiert",
+      "MISSING": "Fehlend",
+      "STALE": "Veraltet",
+      "UNAVAILABLE": "Nicht verfügbar",
+      "LIVE": "Live"
+    },
+    "requirements": "Offene Anforderungen",
+    "timeline": "Zeitachse des Lebenszyklus",
+    "crmTimeline": "CRM-Zeitachse",
+    "historyForbidden": "Sie haben keine Berechtigung, den Verlauf dieser Aufgabe anzuzeigen.",
+    "historyUnavailable": "Der Verlauf ist nicht verfügbar: Die Aufgabe wurde nicht gefunden oder Twenty CRM kann sie derzeit nicht prüfen.",
+    "historyGap": "Der Verlauf konnte nicht geladen werden. Zum erneuten Versuch aktualisieren.",
+    "historyStale": "Der Verlauf konnte nicht aktualisiert werden. Die letzte gültige Zeitachse wird angezeigt.",
+    "humanDecision": "Menschliche Entscheidung",
+    "actor": {
+      "USER": "Mifos-X-Benutzer",
+      "CRM_USER": "Twenty-CRM-Benutzer",
+      "SYSTEM": "System"
+    },
+    "noTimestamp": "Kein Zeitstempel erfasst",
+    "noEvents": "Es wurden keine erfassten Ereignisse zurückgegeben.",
+    "historyPartial": "Einige Quellen speichern nur Meilensteine oder sind für Sie nicht verfügbar:",
+    "completeness": {
+      "PARTIAL": "teilweise",
+      "UNAVAILABLE": "nicht verfügbar",
+      "NOT_AUTHORIZED": "nicht berechtigt"
+    },
+    "slaPending": "SLAs in Geschäftsstunden sind noch nicht definiert. Das Alter zählt Kalendertage und beginnt bei Dokumenten mit dem letzten Upload.",
+    "openFile": "Verschlüsselte Kundenakte öffnen",
+    "fileForbidden": "Sie haben keine Berechtigung, diese Kundenakte zu öffnen.",
+    "fileUnlinked": "Mit dieser Aufgabe ist keine verifizierte Mifos-X-Kundenakte verknüpft.",
+    "selectPrompt": "Wählen Sie eine offene Aufgabe, um ihre Details zu sehen.",
+    "report": {
+      "button": "Zeit- und Bewegungsbericht",
+      "title": "Umfang des Zeit- und Bewegungsberichts",
+      "fromDate": "Von",
+      "toDate": "Bis",
+      "scope": "Bereiche",
+      "allSections": "Alle berechtigten Bereiche",
+      "download": "CSV herunterladen",
+      "hint": "Lassen Sie die Daten leer für den laufenden Geschäftsmonat. Ein Bericht umfasst höchstens 92 Tage und enthält jeden erfassten Übergang in seinem Umfang.",
+      "loading": "Bericht wird vorbereitet",
+      "done": "Bericht mit {{count}} Übergängen heruntergeladen.",
+      "incomplete": "Einige Quellen sind unvollständig; die Datei führt sie auf.",
+      "invalid": "Wählen Sie ein Startdatum am oder vor dem Enddatum, höchstens 92 Tage auseinander.",
+      "tooLarge": "Der Umfang enthält zu viele Übergänge. Schränken Sie die Daten ein oder wählen Sie einen Bereich.",
+      "forbidden": "Sie haben keine Berechtigung für diesen Berichtsumfang.",
+      "unavailable": "Der Berichtsdienst ist auf diesem Server nicht verfügbar.",
+      "error": "Der Bericht konnte nicht heruntergeladen werden. Versuchen Sie es erneut."
+    }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Ausstehende Kunden und Sparkonten",
     "description": "Erfasste Nachweise der Kundenaufnahme in sechs Schritten prüfen.",
     "cases": "Kundenaufnahmefälle",
     "pldAlerts": "Zu prüfende PLD-Meldungen",
@@ -13473,5 +14029,21 @@
       "INTEREST_VAT": "MwSt. auf Zinsen",
       "FEE_VAT": "MwSt. auf Gebühren"
     }
+  },
+  "mxIva": {
+    "summary": {
+      "principal": "Kapital",
+      "ordinaryInterestVat": "MwSt. auf reguläre Zinsen",
+      "fees": "Gebühren",
+      "feeVat": "MwSt. auf Gebühren",
+      "moratoryInterestVat": "MwSt. auf Verzugszinsen"
+    },
+    "loading": "MwSt.-Aufschlüsselung wird geladen…",
+    "forbidden": "Sie haben keine Berechtigung, die MwSt.-Aufschlüsselung anzuzeigen.",
+    "stale": "Die MwSt.-Aufschlüsselung stimmt nicht mit den angezeigten Beträgen überein. Laden Sie das Darlehen neu, um sie anzuzeigen.",
+    "unavailableService": "Die MwSt.-Aufschlüsselung ist nicht verfügbar. Es werden die ursprünglichen Beträge angezeigt.",
+    "ordinaryInterest": "Ordentliche Zinsen",
+    "lateInterest": "Verzugszinsen",
+    "otherPenalties": "Sonstige Strafgebühren"
   }
 }

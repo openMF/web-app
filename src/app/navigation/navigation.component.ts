@@ -7,7 +7,15 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject, DestroyRef } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  ViewChild,
+  inject,
+  DestroyRef
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, ActivatedRoute } from '@angular/router';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -45,6 +53,7 @@ export class NavigationComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Navigation Components */
   @ViewChild(OfficeNavigationComponent) officeNavigationComponent: OfficeNavigationComponent;
@@ -128,6 +137,7 @@ export class NavigationComponent implements OnInit {
         } else {
           this.employeeSelector.disable();
         }
+        this.changeDetectorRef.markForCheck();
       });
     });
   }
@@ -153,6 +163,7 @@ export class NavigationComponent implements OnInit {
           } else {
             this.centerSelector.disable();
           }
+          this.changeDetectorRef.markForCheck();
         });
       }
     });
@@ -177,14 +188,17 @@ export class NavigationComponent implements OnInit {
           } else {
             this.groupSelector.disable();
           }
+          this.changeDetectorRef.markForCheck();
         });
         this.selectedItemAccounts = null;
         this.navigationService.getCenterAccounts(centerId).subscribe((centerAccounts: any) => {
           this.selectedItemAccounts = centerAccounts;
+          this.changeDetectorRef.markForCheck();
         });
         this.selectedItemSummary = null;
         this.navigationService.getCenterSummary(centerId).subscribe((centerSummary: any) => {
           this.selectedItemSummary = centerSummary[0];
+          this.changeDetectorRef.markForCheck();
         });
       }
     });
@@ -207,10 +221,12 @@ export class NavigationComponent implements OnInit {
           } else {
             this.clientSelector.disable();
           }
+          this.changeDetectorRef.markForCheck();
         });
         this.selectedItemAccounts = null;
         this.navigationService.getGroupAccounts(groupId).subscribe((groupAccounts: any) => {
           this.selectedItemAccounts = groupAccounts;
+          this.changeDetectorRef.markForCheck();
         });
       }
     });
@@ -226,9 +242,11 @@ export class NavigationComponent implements OnInit {
         this.navigationService.getClient(clientId).subscribe((client: any) => {
           this.selectedItem = client;
           this.selectedItem.itemType = 'client';
+          this.changeDetectorRef.markForCheck();
         });
         this.navigationService.getClientAccounts(clientId).subscribe((clientAccounts: any) => {
           this.selectedItemAccounts = clientAccounts;
+          this.changeDetectorRef.markForCheck();
         });
       }
     });

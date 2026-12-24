@@ -14,6 +14,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 /** Custom Services */
 import { CentersService } from 'app/centers/centers.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Centers Assign Staff Component
@@ -32,6 +33,7 @@ export class CenterAssignStaffComponent implements OnInit {
   private centersService = inject(CentersService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Center Assign Staff form. */
   centerAssignStaffForm: UntypedFormGroup;
@@ -79,7 +81,8 @@ export class CenterAssignStaffComponent implements OnInit {
   submit() {
     this.centersService
       .executeGroupActionCommand(this.centerData.id, 'assignStaff', this.centerAssignStaffForm.value)
-      .subscribe(() => {
+      .subscribe((response: any) => {
+        this.pendingApproval.handle(response);
         this.router.navigate(['../../'], { relativeTo: this.route });
       });
   }

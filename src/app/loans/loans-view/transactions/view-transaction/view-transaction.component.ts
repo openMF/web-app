@@ -395,7 +395,7 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
 
           this.loansService
             .loanActionButtons(accountId, 'undoContractTermination', payload)
-            .subscribe(() => this.navigateToTransactionList());
+            .subscribe((commandResponse: unknown) => this.navigateToTransactionList(commandResponse));
         });
     } else if (this.isWorkingCapitalChargeOff) {
       this.undoWorkingCapitalChargeOff(accountId);
@@ -433,7 +433,7 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
           const undoRequest = this.loanProductService.isWorkingCapital
             ? this.loansService.applyWorkingCapitalLoanActionCommand(accountId, data, command, transactionId)
             : this.loansService.executeLoansAccountTransactionsCommand(accountId, command, data, transactionId);
-          undoRequest.subscribe(() => this.navigateToTransactionList());
+          undoRequest.subscribe((commandResponse: unknown) => this.navigateToTransactionList(commandResponse));
         }
       });
     }
@@ -484,7 +484,7 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
         appendReversalFields(payload, response.data.value);
         this.loansService
           .executeLoansAccountTransactionsCommand(accountId, 'adjust', payload, this.transactionData.id)
-          .subscribe(() => this.navigateToTransactionList());
+          .subscribe((commandResponse: unknown) => this.navigateToTransactionList(commandResponse));
       });
   }
 
@@ -513,12 +513,17 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
         }
         this.loansService
           .executeLoansAccountTransactionsCommand(accountId, 'undo-charge-off', {})
-          .subscribe(() => this.navigateToTransactionList());
+          .subscribe((commandResponse: unknown) => this.navigateToTransactionList(commandResponse));
       });
   }
 
-  /** Returns to the transaction list so every resolver refetches the rewritten loan data. */
-  private navigateToTransactionList(): void {
+  /**
+   * Returns to the transaction list so every resolver refetches the rewritten loan data.
+   * When maker-checker held the command, says so first: the list still shows the transaction unchanged.
+   * @param commandResponse Response body of the submitted command.
+   */
+  private navigateToTransactionList(commandResponse?: unknown): void {
+    this.pendingApproval.handle(commandResponse);
     this.router.navigate(['../'], {
       queryParams: {
         productType: this.loanProductService.productType.value
@@ -548,7 +553,7 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
         // The undo charge-off command targets the loan, not a single transaction.
         this.loansService
           .applyWorkingCapitalLoanActionCommand(accountId, payload, 'undoChargeOff')
-          .subscribe(() => this.navigateToTransactionList());
+          .subscribe((commandResponse: unknown) => this.navigateToTransactionList(commandResponse));
       });
   }
 
@@ -592,14 +597,7 @@ export class ViewTransactionComponent extends LoanAccountActionsBaseComponent im
           };
           this.loansService
             .executeLoansAccountTransactionsCommand(accountId, 'chargeback', payload, this.transactionData.id)
-            .subscribe(() => {
-              this.router.navigate(['../'], {
-                queryParams: {
-                  productType: this.loanProductService.productType.value
-                },
-                relativeTo: this.route
-              });
-            });
+            .subscribe((commandResponse: unknown) => this.navigateToTransactionList(commandResponse));
         } else {
           this.alertService.alert({
             type: 'BusinessRule',

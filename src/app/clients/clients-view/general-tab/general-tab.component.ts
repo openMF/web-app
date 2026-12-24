@@ -238,13 +238,13 @@ export class GeneralTabComponent implements OnDestroy {
     activeLoans: number;
     lastLoanAmount: number;
     activeSavings: number;
-    totalSavings: number;
+    totalSavings: { currencyCode: string; amount: number }[];
   } = {
     loanCycle: 0,
     activeLoans: 0,
     lastLoanAmount: 0,
     activeSavings: 0,
-    totalSavings: 0
+    totalSavings: []
   };
   /** Collaterals Data */
   collaterals: any[] = [];
@@ -354,9 +354,15 @@ export class GeneralTabComponent implements OnDestroy {
   loanProgress(loan: any): number {
     const paid = Number(loan.amountPaid ?? 0);
     if (loan.productType === 'loan') {
-      const original = Number(loan.originalLoan ?? 0);
-      if (original <= 0) return 0;
-      return Math.min(Math.max((paid / original) * 100, 0), 100);
+      // amountPaid includes interest and fees, so it is measured against the amount paid plus the balance still due.
+      // A written-off loan has no balance left, so it is measured against its principal.
+      const total = loan.status?.closedWrittenOff
+        ? Number(loan.originalLoan ?? 0)
+        : paid + Number(loan.loanBalance ?? 0);
+      if (total <= 0) return 0;
+      const percent = Math.min(Math.max((paid / total) * 100, 0), 100);
+      // The label is rounded to whole numbers, so a loan with a balance left is kept under 100
+      return paid < total ? Math.min(percent, 99) : percent;
     } else if (loan.productType === 'working-capital') {
       const original = Number(loan.loanBalance ?? 0) + paid;
       if (original <= 0) return 0;
@@ -407,11 +413,20 @@ export class GeneralTabComponent implements OnDestroy {
       }
       return false;
     }).length;
-    // Available Savings: sum of balances net of holds; Fineract before 1.15 omits availableBalance
-    this.performanceHistory.totalSavings = allSavings.reduce(
-      (sum: number, s: any) => sum + (s.availableBalance ?? s.accountBalance ?? 0),
-      0
-    );
+    // Available Savings: balances net of holds, one total per currency, because a client can have
+    // savings in more than one currency. Fineract before 1.15 omits availableBalance. Fineract sends
+    // no balance for an empty account, so empty accounts are skipped.
+    const totals = new Map<string, number>();
+    for (const s of allSavings) {
+      const balance = s.availableBalance ?? s.accountBalance;
+      if (balance != null) {
+        totals.set(s.currency?.code, (totals.get(s.currency?.code) ?? 0) + balance);
+      }
+    }
+    this.performanceHistory.totalSavings = Array.from(totals.keys(), (currencyCode) => ({
+      currencyCode,
+      amount: totals.get(currencyCode)
+    }));
   }
 
   /**

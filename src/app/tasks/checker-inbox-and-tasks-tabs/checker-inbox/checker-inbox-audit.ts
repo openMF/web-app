@@ -42,18 +42,32 @@ export function isOwnRequest(row: MakerCheckerRecord, credentials: Credentials |
   );
 }
 
-export function canReviewRequest(row: MakerCheckerRecord, credentials: Credentials | null): boolean {
+/**
+ * Whether the user may approve or reject the request. Like Fineract, a user may check their own
+ * request only when enable-same-maker-checker is on or they are a checker super user.
+ */
+export function canReviewRequest(
+  row: MakerCheckerRecord,
+  credentials: Credentials | null,
+  sameMakerCheckerEnabled = false
+): boolean {
   if (
     !Number.isSafeInteger(row?.id) ||
     row.id <= 0 ||
     typeof row?.maker !== 'string' ||
     !row.maker.trim() ||
     typeof credentials?.username !== 'string' ||
-    !credentials.username ||
-    isOwnRequest(row, credentials)
+    !credentials.username
   )
     return false;
   const permissions = credentials.permissions || [];
+  const checkerSuperUser =
+    Array.isArray(permissions) &&
+    permissions.some((permission) => [
+        'ALL_FUNCTIONS',
+        'CHECKER_SUPER_USER'
+      ].includes(permission));
+  if (isOwnRequest(row, credentials) && !sameMakerCheckerEnabled && !checkerSuperUser) return false;
   return (
     typeof row.actionName === 'string' &&
     !!row.actionName &&
@@ -292,4 +306,22 @@ export function requestedLegalForm(record: MakerCheckerRecord | null): LegalForm
   const digits =
     value instanceof ExactNumber ? /^([12])(?:\.0+)?$/.exec(value.digits)?.[1] : typeof value === 'string' ? value : '';
   return supportedLegalForm(digits === '1' || digits === '2' ? Number(digits) : undefined);
+}
+
+/**
+ * Whether the user holds any checker permission, and so may decide some maker-checker requests.
+ * It only decides whether the decision controls are offered: each request is still checked
+ * against its own action permission (`canReviewRequest`), and Fineract rechecks every decision.
+ */
+export function hasCheckerAuthority(credentials: Credentials | null): boolean {
+  const permissions = credentials?.permissions;
+  return (
+    Array.isArray(permissions) &&
+    permissions.some(
+      (permission) =>
+        permission === 'ALL_FUNCTIONS' ||
+        permission === 'CHECKER_SUPER_USER' ||
+        (typeof permission === 'string' && permission.endsWith('_CHECKER'))
+    )
+  );
 }

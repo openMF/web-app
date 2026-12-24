@@ -12,14 +12,13 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { distinctUntilChanged, map } from 'rxjs/operators';
 import { activities } from '../activities';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { DashboardEngineComponent } from 'app/analytics/dashboard-engine/dashboard-engine.component';
 import { GLOBAL_ANALYTICS_DASHBOARD } from 'app/analytics/global-dashboard.config';
 import { MatTab, MatTabContent, MatTabGroup } from '@angular/material/tabs';
 import { OnboardingBoardComponent } from './onboarding-board/onboarding-board.component';
-import { OperationsDashboardComponent } from './operations-dashboard/operations-dashboard.component';
 import { CommercialPanelComponent } from './commercial-panel/commercial-panel.component';
 import { OriginationDashboardComponent } from './origination-dashboard/origination-dashboard.component';
 import { TranslateService } from '@ngx-translate/core';
@@ -40,8 +39,7 @@ import { TranslateService } from '@ngx-translate/core';
     MatTabGroup,
     OnboardingBoardComponent,
     CommercialPanelComponent,
-    OriginationDashboardComponent,
-    OperationsDashboardComponent
+    OriginationDashboardComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -66,18 +64,30 @@ export class DashboardComponent implements OnInit {
   /** Client group options */
   clientGroups: any[] = [];
 
-  /** Index of the Operations tab, opened by `?operationsTask=` links from the boards. */
-  readonly operationsTab = 3;
+  // Origination is optional and follows these tabs.
+  readonly tabs = { dashboard: 0, onboarding: 1, commercial: 2 } as const;
   /** Selected tab. Analytics stays the landing view. */
-  readonly selectedTab = signal(0);
-  /** Whether the URL still carries an `?operationsTask=` link. */
-  private taskLinked = false;
+  readonly selectedTab = signal<number>(this.tabs.dashboard);
+  private tabBeforeTaskLink: number | null = null;
 
   constructor() {
-    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      this.taskLinked = params.has('operationsTask');
-      if (this.taskLinked) this.selectedTab.set(this.operationsTab);
-    });
+    this.route.queryParamMap
+      .pipe(
+        map((params) => params.get('operationsTask')),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((key) => {
+        if (key !== null) {
+          this.tabBeforeTaskLink ??= this.selectedTab();
+          this.selectedTab.set(this.tabs.onboarding);
+        } else {
+          if (this.tabBeforeTaskLink !== null && this.router.currentNavigation()?.trigger === 'popstate') {
+            this.selectedTab.set(this.tabBeforeTaskLink);
+          }
+          this.tabBeforeTaskLink = null;
+        }
+      });
     this.route.data
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((data: { offices: any[]; products?: any[]; clientGroups?: any[] }) => {
@@ -92,13 +102,13 @@ export class DashboardComponent implements OnInit {
   }
 
   /**
-   * Selects a tab. Leaving Operations clears the task link, so reopening the same link is a new navigation.
+   * Selects a tab. Leaving Onboarding Board clears the task link, so reopening the same link is a new navigation.
    * @param {number} index Selected tab index.
    */
   selectTab(index: number): void {
     this.selectedTab.set(index);
-    if (index === this.operationsTab || !this.taskLinked) return;
-    this.taskLinked = false;
+    if (index === this.tabs.onboarding || this.tabBeforeTaskLink === null) return;
+    this.tabBeforeTaskLink = null;
     this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { operationsTask: null },

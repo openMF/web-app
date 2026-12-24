@@ -277,6 +277,23 @@ export class ChargesTabComponent implements OnInit {
   }
 
   /**
+   * Builds the repeats on text for a charge.
+   * The savings account endpoint sends this date as text like --04-01, the deposit endpoints send [month, day].
+   * @param {any} charge Charge
+   */
+  repeatsOn(charge: any): string {
+    const feeOnMonthDay = charge.feeOnMonthDay;
+    if (!feeOnMonthDay) {
+      return '';
+    }
+    if (Array.isArray(feeOnMonthDay)) {
+      return feeOnMonthDay.join('/');
+    }
+    const monthAndDay = feeOnMonthDay.split('-').filter((part: string) => part !== '');
+    return monthAndDay.map((part: string) => Number(part)).join('/');
+  }
+
+  /**
    * Checks if charge is recurring.
    * @param {any} charge Charge
    */

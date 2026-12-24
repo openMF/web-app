@@ -81,6 +81,8 @@
     "error": {
       "failedIds": "실패한 레코드 ID:",
       "load": "체커 받은 편지함을 불러올 수 없습니다. 검색을 다시 시도해 주세요.",
+      "forbidden": "Fineract가 이 사용자의 체커 받은 편지함 접근을 거부했습니다. 관리자에게 체커 권한 확인을 요청하세요.",
+      "invalid": "체커 받은 편지함 응답을 읽을 수 없습니다. 받은 편지함을 새로 고치고 문제가 계속되면 관리자에게 문의하세요.",
       "permission": "이 목록의 검사 항목에 대해 작업할 권한이 없습니다."
     },
     "review": {
@@ -93,15 +95,19 @@
       "dateError": "시작일이 종료일보다 늦지 않도록 유효한 날짜를 입력하세요.",
       "bulkActions": "선택한 요청 작업",
       "selected": "{{count}}개 선택됨",
+      "selectToAct": "승인, 거절 또는 삭제하려면 처리 가능한 대기 중인 요청을 하나 이상 선택하세요.",
       "more": "추가 작업",
       "unknown": "요청 결과를 알 수 없습니다: {{ids}}. 다시 결정하기 전에 새로 고침하고 감사 기록을 확인하세요.",
       "requests": "대기 중인 요청",
+      "emptyHint": "다른 사용자가 2차 승인을 위해 제출한 변경 사항은 결정을 기다리는 동안 여기에 표시됩니다. 다시 확인하려면 새로 고침을 사용하세요.",
+      "noMatchHint": "현재 필터와 일치하는 대기 중인 요청이 없습니다. 모든 대기 중인 요청을 보려면 필터를 초기화하세요.",
       "resource": "리소스",
       "unavailable": "사용 불가",
       "reviewRequest": "요청 {{id}} 검토",
       "ownRequest": "본인의 요청은 승인하거나 거절할 수 없습니다.",
       "ineligible": "작성자 정보 또는 검토 권한을 확인할 수 없습니다. 이 요청을 선택할 수 없습니다.",
       "pending": "{{count}}개 대기 중",
+      "countUnavailable": "대기 중인 요청 수를 사용할 수 없음",
       "newest": "최신순",
       "oldest": "오래된순",
       "details": "요청 세부 정보",
@@ -126,6 +132,7 @@
       "confirmApprove": "대기 중인 요청 {{count}}개 승인: {{ids}}",
       "confirmReject": "대기 중인 요청 {{count}}개 거절: {{ids}}. 이 서버는 거절 의견을 저장하거나 전송할 수 없습니다",
       "confirmDelete": "대기 중인 요청 {{count}}개 삭제: {{ids}}. 삭제는 대기 중인 감사 항목을 제거하며 거절과 다릅니다. 동등한 감사 정보가 보존되지 않을 수 있습니다",
+      "confirmDeleteScope": "대기 중인 메이커-체커 요청만 삭제되며, 관련된 고객, 계좌 또는 금융 기록은 삭제되지 않습니다.",
       "dateFormat": "날짜 형식",
       "locale": "로캘",
       "noLongerPending": "이 요청은 더 이상 대기 중이 아닙니다. 받은 편지함을 새로 고치세요.",
@@ -143,14 +150,14 @@
   },
   "cashInventory": {
     "title": "현금 재고 모니터링",
-    "description": "보관 담당자, 거래 유형 및 통화별 현금과 수표 재고를 검토합니다.",
+    "description": "사용자, 거래 유형 및 통화별 현금과 수표 재고를 검토합니다.",
     "all": "전체",
     "apply": "필터 적용",
     "retry": "다시 시도",
     "lastUpdated": "마지막 업데이트",
     "lastCutOff": "마지막 마감",
     "filters": {
-      "custodian": "사용자 / 보관 담당자",
+      "custodian": "사용자",
       "transactionType": "거래 유형",
       "currency": "통화",
       "showLastCutOff": "마지막 마감 표시"
@@ -160,7 +167,7 @@
       "CHECK": "수표"
     },
     "columns": {
-      "user": "사용자 / 보관 담당자",
+      "user": "사용자",
       "name": "이름",
       "type": "유형",
       "currency": "통화",
@@ -181,7 +188,7 @@
       "context": "현금 재고 필터를 불러올 수 없습니다.",
       "inventory": "현금 재고를 불러올 수 없습니다.",
       "forbidden": "현금 재고를 볼 권한이 없습니다.",
-      "custodianUnavailable": "선택한 보관 담당자가 없거나 접근 범위를 벗어났습니다. 다른 보관 담당자 또는 전체를 선택하십시오.",
+      "custodianUnavailable": "선택한 사용자가 없거나 접근 범위를 벗어났습니다. 다른 사용자 또는 전체를 선택하십시오.",
       "currencyUnsupported": "선택한 통화가 활성화되어 있지 않습니다. 다른 통화 또는 전체를 선택하십시오.",
       "transactionTypeInvalid": "선택한 거래 유형은 지원되지 않습니다. 현금, 수표 또는 전체를 선택하십시오.",
       "invalidFilters": "선택한 필터가 거부되었습니다. 필터를 확인한 후 다시 적용하십시오."
@@ -369,6 +376,7 @@
       "confirmPost": "확인 및 전기",
       "newOperation": "새 작업",
       "preview": "거래 미리보기",
+      "resolvePreviousClosing": "이전 마감 처리",
       "printReceipt": "영수증 인쇄",
       "reprintReceipt": "영수증 재인쇄",
       "retrySameTransaction": "동일 거래 다시 시도",
@@ -401,6 +409,7 @@
       "configuration": "통화 또는 권종 설정이 올바르지 않습니다. 권한 있는 관리자에게 목록과 통화 소수 자릿수 확인을 요청하세요.",
       "alreadyOpened": "이 대상, 영업일 및 통화의 개설이 이미 완료되었습니다. 추가 자금은 적격 현금 이체를 이용하세요.",
       "drawerClosed": "이 서랍은 정산되었습니다. 현금을 배정할 수 없습니다.",
+      "previousClosingRequired": "금전함을 다시 열기 전에 영업일 {{date}}의 마감을 완료하세요.",
       "insufficientSource": "배정액이 출처의 가용 현금 잔액을 초과합니다. 미리보기를 사용할 수 없습니다. 공식 잔액과 금액을 확인하세요.",
       "sourceCashier": "자금이 있는 적격 수석 출납원을 출처로 선택하세요.",
       "cashier": "이 지점과 영업일에 적격 출납원 배정이 없습니다.",
@@ -694,7 +703,8 @@
       "notFound": "대출 신청 또는 대출 심사 현황판을 찾을 수 없습니다.",
       "generic": "대출 심사 진행 상태를 불러올 수 없습니다. 다시 시도해 주세요.",
       "invalid": "서버가 확인할 수 없는 심사 보드를 반환했습니다.",
-      "network": "서버에 연결할 수 없습니다. 연결을 확인한 후 다시 시도하세요."
+      "network": "서버에 연결할 수 없습니다. 연결을 확인한 후 다시 시도하세요.",
+      "crmUnavailable": "이 신청의 Twenty CRM 프로젝션을 사용할 수 없거나 1분보다 오래되었습니다. 잠시 후 다시 시도하세요."
     },
     "stages": {
       "ONBOARDING": "온보딩",
@@ -717,7 +727,8 @@
       "CANCELLED": "취소됨",
       "WITHDRAWN": "철회됨",
       "WRITTEN_OFF": "상각됨",
-      "UNKNOWN": "알 수 없는 상태"
+      "UNKNOWN": "알 수 없는 상태",
+      "LOST": "손실"
     },
     "fields": {
       "completedOn": "완료일",
@@ -741,7 +752,10 @@
       "documents": "대출 문서",
       "notes": "메모",
       "readOnly": "이 보드는 읽기 전용입니다. 각 단계의 진행 상황은 해당 단계를 담당하는 워크플로에서 기록됩니다.",
-      "title": "빠른 작업"
+      "title": "빠른 작업",
+      "transactions": "대출 거래",
+      "loanBoard": "대출 오리지네이션 상태",
+      "prospectOnly": "이 신청에는 아직 Mifos X 대출이 없습니다. 단계 정보는 Twenty CRM 프로젝션에서 가져옵니다."
     },
     "aging": {
       "businessDate": "영업일",
@@ -765,7 +779,14 @@
       "title": "현재 단계 경과 시간",
       "unavailable": "이 서버에서는 단계 경과 기간을 제공하지 않습니다.",
       "unknownDays": "알 수 없음",
-      "unknownNote": "단계 진입 증빙이 없거나 유효하지 않아 단계 경과 시간을 확인할 수 없습니다."
+      "unknownNote": "단계 진입 증빙이 없거나 유효하지 않아 단계 경과 시간을 확인할 수 없습니다.",
+      "inactivity": "미처리 일수",
+      "lastAction": "마지막 기록된 조치",
+      "traffic": {
+        "YELLOW": "1~5일",
+        "ORANGE": "6~10일",
+        "RED": "10일 초과"
+      }
     },
     "dashboard": {
       "description": "사용자의 지점 계층에 있는 활성 여신 신청을 현재 심사 단계별로 보여줍니다.",
@@ -793,7 +814,8 @@
         "allProducts": "모든 상품",
         "office": "지점",
         "product": "대출 상품",
-        "reset": "필터 초기화"
+        "reset": "필터 초기화",
+        "allProfiles": "모든 고객 프로필"
       },
       "kpis": {
         "activeProspects": "활성 잠재 고객",
@@ -803,7 +825,9 @@
         "prospectNote": "잠재 고객 수는 고유 고객 기준이며, 한 고객이 여러 신청을 가질 수 있습니다.",
         "scoring": "파라메트릭 평가 중",
         "stalled": "{{days}}일 초과 정체",
-        "unknownAging": "경과 기간을 알 수 없는 신청 {{count}}건은 정상으로 집계되지 않습니다."
+        "unknownAging": "경과 기간을 알 수 없는 신청 {{count}}건은 정상으로 집계되지 않습니다.",
+        "scoreDistribution": "점수 분포",
+        "slaCompliance": "SLA 준수율"
       },
       "loading": "여신 심사 대시보드를 불러오는 중...",
       "scoringBreakdown": {
@@ -815,17 +839,19 @@
         "customer": "고객",
         "days": "단계 경과 일수",
         "description": "현재 단계에 달력 기준 {{days}}일을 초과하여 머문 신청이며, 가장 오래된 순서로 표시됩니다.",
-        "empty": "이 필터에 해당하는 정체된 신청이 없습니다.",
+        "empty": "이 필터에서 빨간색 기준인 달력 기준 {{days}}일을 초과한 신청이 없습니다.",
         "noProspect": "잠재 고객 기록 없음",
         "offsetLimit": "정체된 신청은 처음 {{max}}건까지만 페이지로 볼 수 있습니다. 나머지를 보려면 필터를 좁히세요.",
         "openApplication": "신청 {{id}}의 심사 상태 열기",
         "prospect": "잠재 고객 {{id}}",
         "status": "단계 상태",
         "title": "정체된 신청",
-        "unassigned": "미배정"
+        "unassigned": "미배정",
+        "scope": "여기에는 기록된 조치 없이 {{days}}일을 초과한 신청만 표시됩니다. 모든 활성 신청은 위의 지표에 포함됩니다."
       },
       "tab": "여신 심사",
-      "title": "여신 심사 대시보드"
+      "title": "여신 심사 대시보드",
+      "emptyAll": "귀하의 지점 계층에 등록된 활성 대출 신청이 없습니다."
     },
     "progress": {
       "note": "서버가 완료로 보고한 단계만 집계합니다. 대시보드 진행률이 아닙니다.",
@@ -846,7 +872,11 @@
         "RPC": "RPC – 공공 상업 등기부",
         "RUG": "RUG – 동산 담보 등기부",
         "SAT": "SAT – 국세청",
-        "SYNTAGE": "Syntage 점수"
+        "SYNTAGE": "Syntage 점수",
+        "IDENTITY": "신원",
+        "BANK_STATEMENTS": "은행 거래 명세서",
+        "LEGAL_DOCUMENTATION": "법적 서류",
+        "PAYMENT_CAPACITY": "상환 능력"
       },
       "description": "SAT, 신용평가기관, Syntage 점수는 필수입니다. RUG와 RPC는 참고용이며 진행을 막지 않습니다.",
       "missing": "필수 증빙이 없습니다.",
@@ -858,11 +888,31 @@
         "IN_PROGRESS": "진행 중",
         "PENDING": "대기 중",
         "REJECTED": "거부됨",
-        "UNAVAILABLE": "증빙 없음"
+        "UNAVAILABLE": "증빙 없음",
+        "NOT_APPLICABLE": "해당 없음",
+        "INVALID_EVIDENCE": "유효하지 않은 증빙",
+        "POLICY_UNRESOLVED": "정책 검토 대기 중"
       },
       "title": "파라메트릭 평가",
       "unavailable": "이 서버에서는 평가 구성 요소 증빙을 제공하지 않습니다.",
-      "unknownComponent": "알 수 없는 구성 요소"
+      "unknownComponent": "알 수 없는 구성 요소",
+      "mandatoryFilters": "필수 검증 항목",
+      "weightedComponents": "가중 평가 항목",
+      "optionalComponents": "선택 평가 항목",
+      "resultUnavailable": "종합 점수와 결과를 확인할 수 없습니다.",
+      "unavailablePoints": "— / {{max}}",
+      "outcomes": {
+        "PRE_APPROVED": "사전 승인",
+        "HUMAN_REVIEW": "검토 중"
+      },
+      "finalScore": "최종 점수",
+      "accumulatedPoints": "누적 점수",
+      "projectedOutcome": "예상 결과 · {{outcome}}",
+      "notFinalized": "최종 점수 대기 중",
+      "filtersPending": "필수 검증 대기 중",
+      "statementMonths": "{{received}}개월 제출 · {{required}}개월 필요",
+      "paused": "신청 보류",
+      "capacityPause": "금융 약정이 소득의 30% 이상입니다."
     },
     "staff": {
       "none": "배정된 대출 담당자가 없습니다.",
@@ -876,22 +926,104 @@
       "entered": "{{stage}} 진입",
       "note": "이 보드의 시각 정보로만 구성되었습니다. 전체 활동 기록이 아닙니다.",
       "title": "기록된 단계 시각",
-      "updated": "{{stage}} 업데이트"
+      "updated": "{{stage}} 업데이트",
+      "humanDecision": "담당자 결정",
+      "bureauAuthorization": "신용정보 조회 승인",
+      "amlDecision": "AML/CFT 결정",
+      "onboardingApproval": "등록 승인",
+      "committeeDecision": "위원회 결정",
+      "auditTitle": "대출 심사 감사 기록"
     },
     "tracker": {
       "label": "심사 워크플로",
       "viewing": "선택한 단계"
     },
     "unavailable": "사용할 수 없음",
-    "unknownStage": "알 수 없는 단계"
+    "unknownStage": "알 수 없는 단계",
+    "readOnly": "읽기 전용",
+    "customerProfile": "고객 프로필",
+    "crmSync": "CRM 동기화",
+    "profiles": {
+      "SOLE_PROPRIETORSHIP": "개인사업자"
+    },
+    "sync": {
+      "available": "동기화됨",
+      "missing": "일치하는 CRM 기록 없음",
+      "stale": "CRM 데이터가 오래됨"
+    },
+    "guidance": {
+      "title": "다음 필수 조치",
+      "why": "{{stage}} 단계의 완료가 아직 기록되지 않아 이후 단계를 시작할 수 없습니다.",
+      "whyLast": "{{stage}} 단계는 마지막 단계이며 아직 완료가 기록되지 않았습니다.",
+      "stage": "조치가 필요한 단계",
+      "evidence": "기록된 증빙",
+      "recordedStatus": "기록된 상태: {{status}}",
+      "evidenceRecorded": "증빙은 기록되었지만 완료는 기록되지 않았습니다.",
+      "noEvidence": "이 단계에 대해 아직 기록된 증빙이 없습니다.",
+      "department": "담당 부서",
+      "assigned": "배정된 담당자",
+      "unassigned": "배정된 특정 담당자가 없습니다. 담당 부서가 이 단계를 처리합니다.",
+      "recordedByLabel": "진행 상황이 기록되는 곳",
+      "following": "다음 단계",
+      "lastStage": "없음. 마지막 단계입니다.",
+      "noRequirementModel": "서버가 이 단계의 구체적인 요구 사항을 보고하지 않으므로 여기서 누락 항목을 확인할 수 없습니다.",
+      "specification": "오리지네이션 명세의 안내(검증된 목록 아님)",
+      "workflowNote": "기존 화면은 자체 권한과 메이커-체커 규칙을 적용합니다. 결과가 기록되면 이 보드에 표시됩니다.",
+      "workflowUnavailable": "이 단계의 화면은 여기서 사용할 수 없습니다. 담당 부서에 문의하세요.",
+      "noWorkflow": "이 단계를 기록하는 Mifos X 화면이 없습니다. Twenty CRM 오케스트레이터가 단계 이벤트를 게시하면 갱신됩니다.",
+      "allCompleted": "모든 단계의 완료가 기록되었습니다. 이 보드에서 대기 중인 조치가 없습니다.",
+      "currentUnknown": "서버가 현재 단계를 알려 주지 않아 다음 조치를 확인할 수 없습니다.",
+      "terminal": "오리지네이션이 {{stage}} 단계에서 {{status}} 결과로 종료되었습니다. 이후 단계는 없습니다.",
+      "outOfSequence": "{{stage}} 단계가 완료로 기록되었지만 다음 이전 단계에는 완료 기록이 없습니다:",
+      "outOfSequenceKept": "기록된 완료는 보고된 그대로 유지됩니다. 이전 단계에는 여전히 자체 증빙이 필요합니다.",
+      "outOfSequenceCount": "이 중 {{count}}건의 완료가 이전 단계 확인 전에 기록되었습니다.",
+      "recordedAhead": "먼저 기록됨",
+      "notVerified": "미확인",
+      "waitingFor": "이 단계는 다음 이전 단계가 완료된 후 시작됩니다:",
+      "departments": {
+        "ONBOARDING": "영업 담당자",
+        "COMPLIANCE": "컴플라이언스(시스템 검증)",
+        "PARAMETRIC_SCORE": "오리지네이션(시스템 평가, 신용평가기관 조회는 오리지네이션이 승인)",
+        "FILE_INTEGRATION": "영업 담당자",
+        "CREDIT_ANALYSIS": "여신 및 AML/CFT",
+        "APPROVAL": "여신위원회",
+        "LEGAL_INSTRUMENTATION": "법무",
+        "DISBURSEMENT": "운영",
+        "RECOVERY": "채권 회수"
+      },
+      "steps": {
+        "ONBOARDING": "잠재 고객 또는 고객을 등록하고 신분 및 세무 서류를 입력하세요.",
+        "COMPLIANCE": "KYC 및 AML을 포함한 고객의 필수 컴플라이언스 필터를 확인하세요.",
+        "PARAMETRIC_SCORE": "필수 필터(신원, 은행 거래 내역서, 법인의 경우 정관·위임장·RPC)를 검증한 후 신용평가기관, 상환 능력, Syntage 점수, SAT 의견을 평가하세요. RUG 및 참고용 RPC 조회는 선택 사항입니다.",
+        "FILE_INTEGRATION": "영업 담당자가 고객이 '조치 필요'로 표시된 항목을 제출하도록 돕습니다.",
+        "CREDIT_ANALYSIS": "신용 분석, 점수가 60~79점일 때의 사람 검토, AML/CFT 의견을 기록하세요.",
+        "APPROVAL": "여신위원회 결정을 기록하세요. Mifos X의 승인은 설정된 메이커-체커 규칙을 따릅니다.",
+        "LEGAL_INSTRUMENTATION": "제안서, 고객 확인, 전자 서명을 기록하세요.",
+        "DISBURSEMENT": "Mifos X에서 승인된 대출을 실행하세요.",
+        "RECOVERY": "Mifos X의 대출 계좌에서 상환과 채권 회수를 관리하세요."
+      },
+      "recordedBy": {
+        "ONBOARDING": "Mifos X의 잠재 고객 등록 또는 고객 활성화, 또는 Twenty CRM 오케스트레이터의 온보딩 이벤트.",
+        "COMPLIANCE": "Mifos X의 KYC 검증 결정, 또는 오케스트레이터의 컴플라이언스 이벤트.",
+        "PARAMETRIC_SCORE": "Twenty CRM 오케스트레이터가 게시한 점수 구성 요소 이벤트.",
+        "EVENTS_ONLY": "Twenty CRM 오케스트레이터가 게시한 단계 이벤트만.",
+        "APPROVAL": "Mifos X의 대출 승인, 또는 오케스트레이터의 위원회 결정 이벤트.",
+        "DISBURSEMENT": "Mifos X의 대출 실행.",
+        "RECOVERY": "Mifos X의 상환 및 대출 종료."
+      }
+    }
   },
   "acquisition": {
     "title": "고객 획득 상태",
+    "description": "상업 등록부터 첫 출금까지 이 계좌의 고객 획득 과정을 추적합니다.",
     "loading": "고객 획득 상태를 불러오는 중...",
     "empty": "이 계좌에 사용할 수 있는 고객 획득 상태 데이터가 없습니다.",
     "retry": "다시 시도",
     "currentStage": "현재 단계",
     "notAvailable": "사용할 수 없음",
+    "journey": "고객 획득 과정",
+    "step": "{{total}}단계 중 {{step}}단계",
+    "viewTransaction": "거래 {{id}} 보기",
     "errors": {
       "forbidden": "이 고객 획득 상태를 볼 권한이 없습니다.",
       "notFound": "이 계좌의 고객 획득 상태를 찾을 수 없습니다.",
@@ -899,15 +1031,15 @@
     },
     "stages": {
       "ONBOARDING": "상업 등록 / 온보딩",
-      "COMPLIANCE": "서류 / 규정 준수",
-      "APPROVAL": "승인 / 위원회 또는 내부 통제 검증",
-      "ACTIVATION": "활성화 / 영업 운영",
-      "DEPOSIT": "입금 / ATM",
-      "WITHDRAWAL": "출금 / ATM"
+      "COMPLIANCE": "파일 / 컴플라이언스",
+      "APPROVAL": "승인 / 내부 통제",
+      "ACTIVATION": "계좌 활성화",
+      "DEPOSIT": "입금",
+      "WITHDRAWAL": "출금"
     },
     "statuses": {
       "COMPLETED": "완료",
-      "CURRENT": "현재",
+      "CURRENT": "진행 중",
       "PENDING": "대기 중",
       "BLOCKED": "차단됨",
       "CANCELLED": "취소됨",
@@ -920,10 +1052,53 @@
     "fields": {
       "completedOn": "완료일",
       "sourceStatus": "원본 상태",
-      "actor": "처리자",
+      "actor": "담당 사용자",
       "amount": "금액",
       "accountStatus": "계좌 상태",
-      "reason": "사유"
+      "reason": "사유",
+      "approvedOn": "승인일",
+      "activatedOn": "활성화일",
+      "transactionDate": "거래일",
+      "area": "담당 부서",
+      "transaction": "거래",
+      "requirement": "미결 요건"
+    },
+    "summary": {
+      "title": "고객 획득 요약",
+      "status": "상태",
+      "progress": "진행률",
+      "completedCount": "{{total}}개 단계 중 {{completed}}개 완료",
+      "allCompleted": "모든 단계 완료",
+      "blocked": "고객 획득이 {{stage}} 단계에서 차단되었습니다."
+    },
+    "messages": {
+      "noReason": "기록된 사유가 없습니다."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "영업 / 운영",
+      "COMPLIANCE": "컴플라이언스",
+      "INTERNAL_CONTROL": "위원회 / 내부 통제",
+      "ATM": "ATM"
+    },
+    "requirements": {
+      "ONBOARDING": "고객의 상업 등록을 완료하십시오.",
+      "COMPLIANCE": "컴플라이언스 부서가 고객 파일을 검증해야 합니다.",
+      "APPROVAL": "위원회 또는 내부 통제 부서가 파일이 완전한지 확인해야 합니다.",
+      "ACTIVATION": "영업 또는 운영 부서가 계좌를 활성화해야 합니다.",
+      "DEPOSIT": "계좌에 첫 입금을 기록하십시오.",
+      "WITHDRAWAL": "계좌에서 첫 출금을 기록하십시오."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "제출됨, 승인 대기 중",
+      "APPROVED": "승인됨",
+      "ACTIVE": "활성",
+      "TRANSFER_IN_PROGRESS": "이체 진행 중",
+      "TRANSFER_ON_HOLD": "이체 보류",
+      "WITHDRAWN_BY_APPLICANT": "신청자가 철회함",
+      "REJECTED": "거부됨",
+      "CLOSED": "해지됨",
+      "PRE_MATURE_CLOSURE": "중도 해지",
+      "MATURED": "만기"
     }
   },
   "APP_NAME": "Mifos® X WebApp",
@@ -1453,6 +1628,8 @@
     "validation.emailInvalid": "유효하지 않은 이메일",
     "validation.requiredField": "{{label}}은(는) 필수 필드입니다.",
     "validation.mustBeAtLeast": "{{field}}은(는) 최소 {{min}}이어야 합니다",
+    "validation.mustBeAtMost": "{{field}}은(는) 최대 {{max}}이어야 합니다",
+    "validation.mustBeBetween": "{{field}}은(는) {{min}}에서 {{max}} 사이여야 합니다",
     "validation.mustBePositive": "{{field}}은(는) 양수여야 합니다.",
     "breach": {
       "alreadyDisabled": "이 대출의 위반 평가는 이미 비활성화되어 있습니다.",
@@ -1925,6 +2102,7 @@
     "buttons": {
       "Add sub-account": "하위 계정 추가",
       "Add sub-office": "하위 지점 추가",
+      "Add employee": "직원 추가",
       "Expand": "확장",
       "Collapse": "축소",
       "Clone": "복제",
@@ -2066,6 +2244,7 @@
       "Edit Code": "코드 편집",
       "Edit Criteria Definition": "기준 정의 편집",
       "Edit Job Custom Parameters": "작업 사용자 정의 매개변수 편집",
+      "Edit Payment": "결제 수정",
       "Edit Schedule": "일정 편집",
       "Edit Survey": "설문조사 편집",
       "Enable": "할 수 있게 하다",
@@ -2095,6 +2274,7 @@
       "Hide Incentives": "인센티브 숨기기",
       "Hide advanced search": "고급 검색 숨기기",
       "Hide connection details": "연결 세부 정보 숨기기",
+      "Hide password": "비밀번호 숨기기",
       "Home Screen Tour": "홈 화면 둘러보기",
       "INCOMPLETE": "미완료",
       "Import": "가져오기",
@@ -2132,6 +2312,7 @@
       "Pay Charge": "수수료 납부",
       "Payments": "결제",
       "Permissions": "권한",
+      "Edit Permissions": "권한 편집",
       "Pie Chart": "파이 차트",
       "Post Dividend": "배당 후",
       "Preview": "미리보기",
@@ -2182,6 +2363,7 @@
       "Show connection details": "연결 세부 정보 표시",
       "Show less": "간략히 보기",
       "Show more": "자세히보기",
+      "Show password": "비밀번호 표시",
       "Signing in...": "로그인",
       "Staff": "직원",
       "Staff Assignment History": "직원 배정 내역",
@@ -2218,6 +2400,7 @@
       "View Inactive Charges": "비활성 요금 보기",
       "View Incentives": "인센티브 보기",
       "View Journal Entries": "저널 항목 보기",
+      "View My Requests": "내 요청 보기",
       "View Receipt": "영수증 보기",
       "View Standing Instructions": "기립 지침 보기",
       "View Transactions": "거래 보기",
@@ -2252,6 +2435,7 @@
       "Hide": "숨기기",
       "Sign In": "로그인",
       "Sign Out": "로그아웃",
+      "Stay Signed In": "로그인 유지",
       "Adjust": "조정",
       "Reverse": "취소",
       "Create Tenant": "테넌트 만들기",
@@ -2275,7 +2459,11 @@
       "Report issue": "문제 신고",
       "Create Fee Refund": "수수료 환불 생성",
       "Stay on this page": "이 페이지에 머무르기",
-      "Leave and discard changes": "변경 사항 버리고 나가기"
+      "Leave and discard changes": "변경 사항 버리고 나가기",
+      "Clear filters": "필터 지우기",
+      "Clear selection": "선택 해제",
+      "View Error Log": "오류 로그 보기",
+      "Open": "열기"
     },
     "catalogs": {
       "% Amount": "양",
@@ -2572,7 +2760,19 @@
       "Deposit Type": "입금 유형",
       "Share Building Contribution": "출자금 적립 기여금",
       "Share Solidarity Fund": "출자 연대 기금",
-      "Fee Refund": "수수료 환불"
+      "Fee Refund": "수수료 환불",
+      "All types": "모든 유형",
+      "Core": "기본",
+      "Custom": "사용자 지정",
+      "Uncategorized": "분류 없음",
+      "Dates and holidays": "날짜 및 공휴일",
+      "Events and integrations": "이벤트 및 연동",
+      "Locked after setup": "설정 후 잠김",
+      "Security": "보안",
+      "Suspended": "일시 중지됨",
+      "Failed": "실패",
+      "Never run": "실행된 적 없음",
+      "Succeeded": "성공"
     },
     "commons": {
       "50 characters long": "50자(영문 기준)",
@@ -3101,6 +3301,7 @@
       "Selected Groups": "선택된 그룹",
       "Selected Jobs": "선택된 직업",
       "Session Timeout": "세션 타임 아웃",
+      "Session About to Expire": "세션이 곧 만료됩니다",
       "Settings": "설정",
       "Share Accounts": "계정 공유",
       "Share Equity": "지분 공유",
@@ -3317,7 +3518,8 @@
       "Connection": "연결",
       "Versions": "버전",
       "Session": "세션",
-      "Unsaved Changes": "저장되지 않은 변경 사항"
+      "Unsaved Changes": "저장되지 않은 변경 사항",
+      "Why the last run failed": "마지막 실행이 실패한 이유"
     },
     "inputs": {
       "Search by name or GL code": "이름 또는 GL 코드로 검색",
@@ -3330,6 +3532,9 @@
       "Parent account": "상위 계정",
       "Sub-accounts": "하위 계정",
       "Search by office name or external ID": "지점 이름 또는 외부 ID로 검색",
+      "Search by name, office or mobile number": "이름, 지점 또는 휴대폰 번호로 검색",
+      "Inactive": "비활성",
+      "Employee": "직원",
       "Sub-offices": "하위 지점",
       "Tree": "트리",
       "List": "목록",
@@ -4706,6 +4911,12 @@
       "Search Client": "고객 검색",
       "Search Journal Entries": "저널 항목 검색",
       "Search Permissions": "권한 검색",
+      "Allowed": "허용",
+      "Changed": "변경됨",
+      "Granted": "부여됨",
+      "Not granted": "부여되지 않음",
+      "Permission": "권한",
+      "Search by permission name or code": "권한 이름 또는 코드로 검색",
       "Select Action": "작업 선택",
       "Select Client Members for Transfer": "이전할 고객 구성원 선택",
       "Select Currency": "통화 선택",
@@ -4793,6 +5004,7 @@
       "Supported Interest Refund Types": "지원되는 이자 환불 유형",
       "Survey": "조사",
       "Survey Name": "설문조사 이름",
+      "Sync repayments with meeting": "상환을 회의와 동기화",
       "System Defined": "시스템 정의",
       "System Entries": "시스템 항목",
       "TERMS": "자귀",
@@ -5449,7 +5661,11 @@
       "Supported Fee Refund Types": "지원되는 수수료 환불 유형",
       "Skip Fee Refund Transaction Posting": "수수료 환불 거래 게시 건너뛰기",
       "Total Interest Refund": "총 이자 환불",
-      "Total Fee Refund": "총 수수료 환불"
+      "Total Fee Refund": "총 수수료 환불",
+      "Search reports": "이름, 설명 또는 매개변수로 검색",
+      "Search configurations": "이름, 설명 또는 값으로 검색",
+      "Search jobs by name or short name": "이름 또는 짧은 이름으로 작업 검색",
+      "Select all": "모두 선택"
     },
     "links": {
       "Community": "지역 사회",
@@ -5549,6 +5765,7 @@
       "Payments": "결제",
       "Payout Refund": "지불금 환불",
       "Post Interest": "관심 게시",
+      "Update Deposit Amount": "입금 금액 업데이트",
       "Post Interest As On": "이자 게시를 현재 상태로 유지",
       "Premature Close": "조기 가까운 곳",
       "Prepay Loan": "선불대출",
@@ -5721,6 +5938,9 @@
       "Manage offices description": "조직의 지점 및 사무소와 그 상하 관계입니다.",
       "Showing offices of total": "전체 {{total}}개 지점 중 {{shown}}개 표시",
       "No offices match the search": "검색과 일치하는 지점이 없습니다.",
+      "Manage employees description": "근무하는 지점별로 묶은 조직의 직원입니다.",
+      "Showing employees of total": "전체 {{total}}명 중 {{shown}}명 표시",
+      "No employees match the search": "검색과 일치하는 직원이 없습니다.",
       "Selected offices of total": "전체 {{total}}개 지점 중 {{selected}}개 선택됨",
       "Selecting an office also selects its sub-offices": "지점을 선택하면 하위 지점도 함께 선택됩니다.",
       "Select at least one office": "지점을 하나 이상 선택하세요.",
@@ -5939,6 +6159,7 @@
       "Create Accounting Rule": "회계 규칙 생성",
       "Create Adhoc Query": "임시 쿼리 만들기",
       "Create Breach": "위반 생성",
+      "Create Cashier": "계산원 생성",
       "Create Center": "센터 만들기",
       "Create Charge": "청구 생성",
       "Create Client": "클라이언트 생성",
@@ -6154,6 +6375,15 @@
       "Fund Mapping": "자금 매핑",
       "Funds are associated with loans": "자금은 대출과 연결되어 있습니다",
       "GLAccount Balances Application": "이를 통해 Mifos로 이전하려는 조직이 GL 계정 잔액(기존 회계 애플리케이션 또는 수동 시스템에서)을 Mifos X 회계로 이전하기가 더 쉬워졌습니다.",
+      "GLIM Account View": "GLIM 계정 보기",
+      "GLIM account not reloaded": "작업이 완료되었지만 업데이트된 대출을 불러오지 못했습니다. 계속하기 전에 새로 고치세요.",
+      "GLIM action may have been applied": "작업이 완료되었을 수 있지만 Fineract가 확인하지 않았습니다. 다시 시도하기 전에 새로 고쳐 대출을 확인하세요.",
+      "GLIM members have different statuses": "구성원 대출의 상태가 서로 달라 일부 그룹 작업을 사용할 수 없습니다.",
+      "GSIM account not fully loaded": "구성원 저축 계좌를 모두 불러오지 못했습니다. 계속하기 전에 새로 고치세요.",
+      "GSIM account not reloaded": "작업이 완료되었지만 업데이트된 저축 계좌를 불러오지 못했습니다. 계속하기 전에 새로 고치세요.",
+      "GSIM action may have been applied": "작업이 완료되었을 수 있지만 Fineract가 확인하지 않았습니다. 다시 시도하기 전에 새로 고쳐 저축 계좌를 확인하세요.",
+      "GSIM members have different statuses": "구성원 저축 계좌의 상태가 서로 달라 일부 그룹 작업을 사용할 수 없습니다.",
+      "GSIM members not changed": "작업으로 다음 구성원의 저축 계좌가 변경되지 않았습니다:",
       "GSIM Account View": "GSIM 계정 보기",
       "Gap": "격차",
       "General": "일반적인",
@@ -6287,11 +6517,25 @@
       "No pending loans for approval": "승인을 위해 보류 중인 대출이 없습니다.",
       "No pending rescheduled loan available for this account": "이 계좌에는 보류 중인 재예약 대출이 없습니다.",
       "No permissions found": "권한이 없습니다",
+      "Permissions granted of total": "전체 {{total}}개 중 {{granted}}개 권한 부여됨",
+      "Unsaved permission changes": "저장되지 않은 변경 {{count}}개",
+      "Permissions saved": "권한이 저장되었습니다.",
+      "Super user role cannot be edited": "Super user 역할은 모든 권한을 가지며 변경할 수 없습니다.",
+      "Role has all functions": "이 역할에는 모든 기능 권한이 있으므로 아래 선택과 관계없이 모든 작업을 할 수 있습니다.",
+      "Allowed permission hint": "이 역할은 이 작업을 수행할 수 있습니다",
+      "Checker permission hint": "메이커-체커가 켜져 있을 때 이 역할은 이 작업을 승인할 수 있습니다",
       "No repayment schedule available": "상환 일정을 사용할 수 없습니다",
       "No transaction data available": "거래 데이터가 없습니다",
       "No transactions yet": "아직 거래가 없습니다",
       "No repayments and disbursal": "선택한 고객 및 미팅 날짜에 대해서는 상환 및 지불이 불가능합니다.",
       "No meetings for collection sheet": "선택한 날짜에 이 직원의 모임이 있는 센터가 없습니다",
+      "Collection sheet saved": "수금 시트가 저장되었습니다.",
+      "Collection sheet saved but not reloaded": "수금 시트가 저장되었지만 업데이트된 납부액을 불러오지 못했습니다. 추가 납부를 입력하기 전에 시트를 새로 고치세요.",
+      "Collection sheet sent but not reloaded": "납부가 전송되었지만 업데이트된 납부액을 불러오지 못했습니다. 다시 납부를 입력하기 전에 시트를 새로 고쳐 기록된 내용을 확인하세요.",
+      "Collection sheet partially saved": "일부 납부가 기록되지 않았습니다. 아래 납부액은 최신입니다. 다시 저장하기 전에 아직 납부액이 남아 있는 계좌를 확인하세요.",
+      "Payments sent": "전송된 납부",
+      "Collection sheet payments may have been posted": "납부가 기록되었을 수 있지만 Fineract가 확인하지 않았습니다. 다시 납부를 입력하기 전에 시트를 새로 고쳐 기록된 내용을 확인하세요.",
+      "Recorded attendance unavailable": "이 모임에 이미 기록된 출석을 불러오지 못했습니다. 저장하기 전에 각 고객의 출석을 선택하세요.",
       "No dues for collection sheet": "선택한 모임 날짜에 납부할 대출 또는 저축 금액이 없습니다",
       "No report data was generated": "보고서 데이터가 생성되지 않았습니다.",
       "No reports match your filters": "필터와 일치하는 보고서가 없습니다",
@@ -6414,6 +6658,7 @@
       "Self service user will no longer be usable": "{{ username }}은(는) 더 이상 사용할 수 없습니다.",
       "Session timed out": "세션 시간이 초과되었습니다",
       "Session timed out after a period of inactivity": "일정 기간 동안 활동이 없으면 세션 시간이 초과되었습니다.",
+      "You will be signed out because of inactivity in": "활동이 없어 다음 시간 후 로그아웃됩니다:",
       "Set or update office-level opening balances for GL accounts": "GL 계정에 대한 사무실 수준 기초 잔액 설정 또는 업데이트",
       "Settings": "설정",
       "Settings saved successfully": "설정이 성공적으로 저장되었습니다.",
@@ -6568,6 +6813,7 @@
       "View Tax Group": "세금 그룹 보기",
       "View Teller": "창구보기",
       "View Template": "템플릿 보기",
+      "View Tenant": "테넌트 보기",
       "View Transaction": "거래 보기",
       "View Transfer": "환승 보기",
       "View User": "사용자 보기",
@@ -7013,7 +7259,32 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Windows 및 Linux에서는 양식 필드의 AltGr 키 조합이 단축키를 실행하지 않습니다.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "데스크톱 시스템 단축키와의 충돌을 방지하기 위해 보고서 실행은 P를, 로그아웃은 O를 사용합니다.",
       "Request sent for approval": "요청 #{{commandId}}이(가) 승인을 위해 전송되었습니다. 검토자가 검토자 수신함에서 승인하면 적용됩니다.",
-      "Sent for approval": "요청이 승인을 위해 전송되었습니다. 검토자가 검토자 수신함에서 승인하면 적용됩니다."
+      "Sent for approval": "요청이 승인을 위해 전송되었습니다. 검토자가 검토자 수신함에서 승인하면 적용됩니다.",
+      "No description": "설명 없음",
+      "No reports found": "보고서를 찾을 수 없습니다.",
+      "No reports match the filters": "필터와 일치하는 보고서가 없습니다.",
+      "Report has no parameters": "이 보고서에는 매개변수가 없습니다.",
+      "Reports could not be loaded": "보고서를 불러올 수 없습니다.",
+      "Reports summary": "보고서 {{total}}개: 기본 {{core}}개, 사용자 지정 {{custom}}개",
+      "Configuration disabled": "{{name}} 비활성화됨",
+      "Configuration enabled": "{{name}} 활성화됨",
+      "Configuration locked description": "대출, 저축 또는 지분 계좌가 하나라도 있으면 이 구성은 변경할 수 없습니다.",
+      "Configurations could not be loaded": "구성을 불러오지 못했습니다.",
+      "Configurations enabled summary": "구성 {{total}}개 중 {{enabled}}개가 활성화됨",
+      "Global configurations description": "플랫폼 동작을 제어하는 시스템 전체 설정입니다.",
+      "No configurations found": "구성이 없습니다.",
+      "No configurations match the filters": "필터와 일치하는 구성이 없습니다.",
+      "Not set": "설정되지 않음",
+      "Scheduler active description": "활성 작업은 일정에 따라 자동으로 실행됩니다.",
+      "Scheduler suspended description": "스케줄러를 활성화할 때까지 작업이 일정에 따라 실행되지 않습니다. 작업은 계속 수동으로 실행할 수 있습니다.",
+      "Jobs selected": "{{count}}개 선택됨",
+      "Scheduler jobs could not be loaded": "스케줄러 작업을 불러올 수 없습니다.",
+      "Scheduler status could not be loaded": "스케줄러 상태를 불러올 수 없습니다.",
+      "Not scheduled": "예약되지 않음",
+      "No jobs match the filters": "필터와 일치하는 작업이 없습니다.",
+      "No scheduler jobs found": "스케줄러 작업이 없습니다.",
+      "This job has not run yet": "이 작업은 아직 실행되지 않았습니다.",
+      "No error message was recorded": "기록된 오류 메시지가 없습니다."
     },
     "permissions": {
       "actions": {
@@ -7888,6 +8159,7 @@
     }
   },
   "languages": {
+    "az-AZ": "Azərbaycan (아제르바이잔어)",
     "cs-CS": "Čeština (체코 사람)",
     "de-DE": "Deutsch (독일 사람)",
     "en-US": "English (영어)",
@@ -8655,7 +8927,13 @@
       "unresolved": "마감 결과가 확인되지 않았습니다. 이 요청을 변경하지 말고 다시 마감하기 전에 상태를 확인하세요.",
       "statusUnavailable": "금전등록기 상태를 확인할 수 없습니다. 정보를 다시 불러오세요.",
       "refreshFailed": "확인된 영수증은 보존되었지만 상태 갱신에 실패했습니다. 상태를 다시 확인하세요.",
-      "checkStatus": "마감 상태 확인"
+      "checkStatus": "마감 상태 확인",
+      "selfAuthorizationRejected": "다른 사용자가 금전함 마감을 승인해야 합니다.",
+      "supervisorHandoff": "권한이 있는 감독자에게 자신의 세션에서 이 금전함을 열고 집계 내역을 확인하도록 요청하세요.",
+      "copyRegisterLink": "금전함 링크 복사",
+      "validationFailed": "마감이 거부되었습니다. 금전함과 신고한 현금을 검토한 후 다시 시도하세요.",
+      "retrySameRequest": "같은 요청 다시 시도",
+      "recoveryUnavailable": "마감 복구 저장소를 사용할 수 없습니다. 제출하기 전에 페이지를 새로고침하세요."
     },
     "operation": {
       "confirmText": "{{cashier}}에 {{date}}에 대한 최종 입금액을 {{currency}}로 게시하시겠습니까? 현금: {{cash}}; 수표: {{checks}}."
@@ -8728,7 +9006,9 @@
       "amount": "금액",
       "generatedAt": "생성 시각",
       "totalRecords": "총 레코드",
-      "notApplicable": "해당 없음"
+      "notApplicable": "해당 없음",
+      "unavailable": "사용할 수 없음",
+      "multipleCurrencies": "여러 통화"
     },
     "actions": {
       "search": "검색",
@@ -8737,7 +9017,8 @@
       "denominationDetails": "권종 상세 정보",
       "reprintReceipt": "영수증 재출력",
       "printResults": "결과 인쇄",
-      "retry": "다시 시도"
+      "retry": "다시 시도",
+      "printSummary": "거래 요약 인쇄"
     },
     "states": {
       "loadingFilters": "검색 필터를 불러오는 중…",
@@ -8746,7 +9027,10 @@
       "loadingDenominations": "권종 상세 정보를 불러오는 중…",
       "noTransactions": "거래를 찾을 수 없습니다.",
       "noDenominations": "이 거래에 사용할 수 있는 권종 상세 정보가 없습니다.",
-      "selectTransaction": "상세 정보를 보려면 거래를 선택하세요."
+      "selectTransaction": "상세 정보를 보려면 거래를 선택하세요.",
+      "denominationsNotApplicable": "이 거래는 실물 현금을 이동하지 않아 권종 정보가 없습니다.",
+      "denominationsPartial": "기록된 권종이 이 거래의 현금 금액과 일치하지 않습니다. 일부가 누락되었을 수 있습니다.",
+      "noChange": "거스름돈이 지급되지 않았습니다."
     },
     "errors": {
       "context": "거래 내역 필터를 불러올 수 없습니다.",
@@ -8761,7 +9045,10 @@
       "report": "거래 내역 보고서를 불러올 수 없습니다."
     },
     "receipt": {
-      "reprintNotice": "재출력 — 원본 영수증 사본"
+      "reprintNotice": "재출력 — 원본 영수증 사본",
+      "summaryTitle": "거래 요약",
+      "summaryNotice": "영수증 아님 — 기록된 거래 데이터로 인쇄됨",
+      "summaryHint": "대신 기록된 데이터의 요약을 인쇄할 수 있습니다."
     },
     "validation": {
       "dateRange": "시작일은 종료일과 같거나 이전이어야 합니다.",
@@ -8770,6 +9057,52 @@
     "denominationTypes": {
       "BANKNOTE": "지폐",
       "COIN": "동전"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "저축 입금",
+      "CASH_WITHDRAWAL": "현금 출금",
+      "OPEN_SAVINGS_ACCOUNT": "저축 계좌 개설",
+      "SETTLE_RETURNED_CHECK": "반환 수표 정산",
+      "PAY_SERVICE": "서비스 요금 납부",
+      "PAY_CREDIT": "대출금 납부",
+      "ALLOCATE_CASH": "현금 배정",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "창구 직원 간 현금 이체",
+      "CASH_DRAWER_PICKUP": "현금 서랍 수거",
+      "ACCOUNT_TRANSFER": "계좌 이체",
+      "CASH_EXCHANGE": "현금 교환",
+      "CLOSE_CASHIER": "출납 마감",
+      "DEPOSIT_IN_TRANSIT": "운송 중 예금",
+      "BANK_DEPOSIT": "은행 예금",
+      "CASH_ALLOCATION": "현금 배정 내역",
+      "CASH_SETTLEMENT": "현금 정산",
+      "CASH_IN": "현금 입금",
+      "CASH_OUT": "현금 지급",
+      "CASHIER_TRANSACTION": "출납 거래",
+      "REVERSE_TRANSACTION": "거래 취소",
+      "SAVINGS_WITHDRAWAL": "저축 출금",
+      "SAVINGS_ACCOUNT_OPENING": "저축 계좌 개설 입금",
+      "RETURNED_CHECK_PAYMENT": "반환 수표 결제",
+      "LOAN_REPAYMENT": "대출 상환",
+      "SAFE_VAULT_OPENING": "금고 개설",
+      "HEAD_CASHIER_ALLOCATION": "수석 출납원 현금 공급",
+      "OPERATIONAL_TELLER_ALLOCATION": "창구 출납원 현금 공급",
+      "CASHIER_RECONCILIATION": "출납 대사",
+      "CASH_OPERATION": "현금 작업",
+      "NATIVE_CASHIER_TRANSACTION": "기본 출납 거래",
+      "SERVICE_PAYMENT": "서비스 결제",
+      "CREDIT_PAYMENT": "대출 결제",
+      "INTERNAL_MOVEMENT": "내부 이동",
+      "MIXED": "혼합",
+      "REVERSAL": "취소",
+      "PROCESSING": "처리 중",
+      "OPEN": "열림",
+      "DEPOSIT_POSTED": "입금 완료",
+      "ACCOUNT_CREATED": "계좌 생성됨",
+      "APPROVED": "승인됨",
+      "ACTIVATED": "활성화됨",
+      "FUNDED": "자금 입금됨",
+      "SETTLED": "정산됨",
+      "RECONCILIATION_REQUIRED": "대사 필요"
     }
   },
   "enrollmentStatus": {
@@ -8928,7 +9261,10 @@
     "staleInventory": "재고를 새로 고칠 수 없습니다. 표시된 수량은 임시 입력값입니다. 완료하기 전에 재고를 다시 새로 고치세요.",
     "quantitiesCleared": "마지막 새로 고침 이후 일부 권종이 변경되어 해당 수량이 지워졌습니다. 교환 내용을 확인하세요.",
     "outcomeUnknown": "교환 결과를 확인할 수 없습니다. 동일한 참조로 확인하려면 다시 시도하세요. 중복 처리되지 않습니다.",
-    "receiptFailed": "교환은 완료되었지만 영수증을 가져올 수 없습니다. 영수증을 다시 인쇄하세요."
+    "receiptFailed": "교환은 완료되었지만 영수증을 가져올 수 없습니다. 영수증을 다시 인쇄하세요.",
+    "sessionActive": "다중 입금 세션이 이 현금 서랍에 고객 현금을 보관하고 있습니다. {{currency}} 현금을 교환하기 전에 해당 세션을 완료하거나 취소하세요.",
+    "noStock": "이 현금 서랍에는 현재 영업일 기준 {{currency}} 현금이 없습니다.",
+    "noStockHint": "현금 서랍 개설 및 현금 공급에서 서랍에 현금을 공급한 다음 재고를 새로 고치세요."
   },
   "eod": {
     "cashier": "출납원",
@@ -8989,7 +9325,14 @@
     "viewClosing": "마감 보기",
     "completedAt": "완료 일시",
     "continue": "계속",
-    "checksTitle": "최종 현금 마감 수표"
+    "checksTitle": "최종 현금 마감 수표",
+    "authorizationTitle": "주임 출납원 승인",
+    "authorizationRequired": "일일 마감은 금액이 일치하더라도 항상 주임 출납원의 승인이 필요합니다. 주임 출납원에게 본인의 사용자 이름과 비밀번호를 여기에 직접 입력하도록 요청하세요. 비밀번호를 절대 공유하지 마세요.",
+    "authorizationEligibility": "주임 출납원은 사용자 본인 및 이 금전등록기의 출납원과 다른 사람이어야 하고, 마감 승인 권한이 있어야 하며, 이 금전등록기에서 사용하는 모든 통화로 오늘 주임 출납원 배정을 받았어야 합니다.",
+    "authorizationKeyHint": "주임 출납원 본인의 비밀번호",
+    "authorizationRejected": "아무것도 기록되지 않았습니다. 사용자 이름, 비밀번호 및 요건을 확인한 후 다시 시도하세요.",
+    "balancesChanged": "금전등록기 잔액이 변경되었습니다. 업데이트된 합계를 검토한 후 주임 출납원에게 다시 승인을 요청하세요.",
+    "awaitingAuthorization": "금전등록기가 아직 열려 있으며 아무것도 기록되지 않았습니다. 마감하려면 계속을 선택하고 주임 출납원에게 마감 승인을 요청하세요."
   },
   "transactionReversal": {
     "date": "거래 날짜",
@@ -9395,6 +9738,9 @@
     }
   },
   "pendingProspects": {
+    "endpointUnavailable": "현재 잠재 고객 검색을 사용할 수 없습니다.",
+    "invalidResponse": "서버가 잠재 고객 검색에 잘못된 응답을 반환했습니다.",
+    "networkError": "서버에 연결할 수 없습니다.",
     "stageUnavailable": "프로세스 단계 정보 없음",
     "stepUnavailable": "미완료 단계를 확인할 수 없습니다",
     "statusUnavailable": "등록 상태 정보 없음",
@@ -11849,6 +12195,87 @@
     "searchScope": "텍스트 검색은 현재 페이지만 포함합니다. 추천 고객을 선택하면 해당 고객의 모든 신청을 검색합니다. 날짜 및 상품 필터는 모든 결과에 적용됩니다.",
     "pendingScope": "페이지 수는 대기 중인 신청을 기준으로 합니다. 상품 적격성은 각 페이지에서 확인합니다."
   },
+  "commercialPortfolio": {
+    "applications": "신청",
+    "searchApplication": "신청 ID 또는 고객으로 검색",
+    "encryptedFile": "암호화된 고객 파일 열기",
+    "noApplications": "이 필터에 해당하는 신청이 없습니다.",
+    "title": "상업 포트폴리오 대시보드",
+    "stale": "새로 고침에 실패했습니다. 마지막으로 불러온 결과를 표시합니다.",
+    "crmUnavailable": "Twenty CRM을 사용할 수 없습니다. 건수와 결과에는 현재 사용 가능한 데이터가 반영됩니다.",
+    "crmStale": "Twenty CRM의 일부 기록이 오래되었습니다. 건수와 결과에는 현재 사용 가능한 데이터가 반영됩니다.",
+    "inOrigination": "대출 심사 진행 중",
+    "overTenDays": "10일 초과 미처리",
+    "cycleTime": "대출 실행까지 걸린 시간",
+    "actionRequiredRate": "조치 필요 비율",
+    "tenDayCompliance": "10일 규칙 준수율",
+    "funnel": "단계별 퍼널",
+    "conversionUnavailable": "전환율 없음",
+    "overdueList": "10일 넘게 미처리된 신청",
+    "agingOrder": "미처리 기간이 긴 순서",
+    "progress": "진행률",
+    "crmStatus": "Twenty CRM 상태",
+    "applicationDetail": "선택한 신청",
+    "openBoard": "개별 대시보드 열기",
+    "operations": "운영",
+    "loading": "여신 심사 대시보드를 불러오는 중...",
+    "error": "여신 심사 대시보드를 불러올 수 없습니다. 다시 시도하세요.",
+    "empty": "이 필터에 해당하는 정체된 신청이 없습니다.",
+    "slaCompliance": "SLA 준수율",
+    "scoreDistribution": "점수 분포",
+    "profile": "고객 프로필",
+    "clearFilters": "필터 초기화",
+    "applicationCount": "신청 {{count}}건",
+    "application": "신청",
+    "inactivity": "미처리 일수",
+    "score": "점수",
+    "responsible": "담당 직원",
+    "recordedDecisions": "담당자 결정",
+    "scores": {
+      "PRE_APPROVED": "사전 승인",
+      "HUMAN_REVIEW": "검토 중",
+      "REJECTED": "거부됨",
+      "notFinalized": "최종 점수 대기 중"
+    },
+    "profiles": {
+      "NATURAL_PERSON": "자연인",
+      "LEGAL_ENTITY": "법인",
+      "SOLE_PROPRIETORSHIP": "개인사업자"
+    },
+    "agingToday": "오늘 처리 기록됨",
+    "agingCompleted": "지급 완료 · 경과 계산 안 함",
+    "kpiScope": "수치는 이 페이지뿐 아니라 선택한 필터에 해당하는 모든 신청을 포함합니다.",
+    "period": "지급 건수와 지급까지 소요 시간은 {{from}} – {{to}} 기간을 기준으로 합니다.",
+    "disbursedCount": "기간 내 지급 · {{count}}",
+    "categoryScope": "분류별 건수는 다른 선택 필터를 반영합니다. 오늘 처리된 신청, 미처리 기간을 알 수 없는 신청, 지급 완료 신청은 전체에만 표시됩니다.",
+    "noSearchResults": "이 검색과 일치하는 신청이 없습니다.",
+    "noCategoryApplications": "선택한 필터에 해당하는 이 미처리 분류의 신청이 없습니다.",
+    "emptyPortfolio": "심사 중이거나 이 기간에 지급된 신청이 없습니다.",
+    "crmRowStale": "Twenty CRM 데이터가 오래되었거나 사용할 수 없습니다.",
+    "noVisibleApplications": "사용 가능한 데이터에서 신청이 조회되지 않았습니다.",
+    "selectApplication": "이력을 보려면 신청을 선택하세요.",
+    "historyCrmUnavailable": "이 신청의 Twenty CRM 이력을 사용할 수 없거나 오래되었습니다.",
+    "historyTruncated": "가장 최근에 기록된 이벤트 500건만 표시됩니다.",
+    "pendingItems": "미결 항목",
+    "actionRequired": "조치 필요",
+    "attentionScope": "이 페이지에서 주의, 지연, 차단, 조치 대기 상태이거나 미결 항목이 기록된 신청입니다.",
+    "attentionTotals": "일치하는 전체 신청: 주의 {{atRisk}}건 · 지연 {{overdue}}건 · 미처리 기간 불명 {{unknown}}건",
+    "noAttention": "이 페이지에 주의, 지연, 차단 또는 미결 상태인 신청이 없습니다.",
+    "events": {
+      "STAGE_EVENT": "단계 이벤트 기록됨",
+      "SCORE_COMPONENT_EVENT": "점수 구성 요소 기록됨",
+      "PROSPECT_REGISTERED": "잠재 고객 등록됨",
+      "LOAN_SUBMITTED": "대출 신청 제출됨",
+      "LOAN_APPROVED": "대출 승인됨",
+      "LOAN_DISBURSED": "대출 지급됨",
+      "CRM_STAGE_ENTERED": "CRM 단계 시작",
+      "CRM_STAGE_COMPLETED": "CRM 단계 완료",
+      "CRM_STAGE_ACTION": "CRM 단계 조치",
+      "CRM_SCORE_COMPONENT": "CRM 점수 구성 요소",
+      "CRM_HUMAN_DECISION": "CRM 담당자 결정",
+      "CRM_DEPOSIT_OFFER": "CRM 예금 제안"
+    }
+  },
   "commercialPipeline": {
     "tab": "영업 패널",
     "title": "진행 단계 추적",
@@ -12344,81 +12771,210 @@
     }
   },
   "operations": {
-    "title": "운영 대시보드",
-    "subtitle": "대기 중인 잠재 고객 및 대출 작업을 한곳에서 확인합니다. 대출 승인은 대기 시간에 따라 색상으로 표시됩니다.",
-    "rule": "잠재 고객을 10일 넘게 방치해서는 안 됩니다.",
-    "ruleUnavailable": "잠재 고객 대기 시간과 자동 상위 보고를 사용할 수 없습니다. 기술적 등록 날짜로 규칙 위반을 판단할 수 없습니다.",
-    "partialError": "일부 대기열을 불러오지 못했습니다. 해당 데이터는 사용할 수 없습니다. 새로 고치세요.",
-    "denied": "이 작업 대기열을 조회할 권한이 없습니다.",
-    "prospects": "잠재 고객",
-    "loadedCount": "{{count}}개 로드됨",
-    "onboarding": "가입 활성화",
-    "registrations": "잠재 고객 등록",
-    "toApprove": "승인 대기",
-    "onTime": "1–5일",
-    "atRisk": "6–10일",
-    "overdue": "10일 초과",
-    "unknownAge": "대기 기간 확인 불가",
-    "prospectScope": "불러온 미완료 등록 및 고객 활성화 단계만 표시합니다. 전체 수와 잠재 고객 대기 시간은 확인할 수 없습니다.",
-    "loanScope": "승인 건수는 서버 전체 합계입니다. 경과 일수는 불러온 승인 건에만 적용됩니다.",
-    "ageFilter": "대기 기간으로 필터링",
-    "search": "불러온 작업에서 고객 또는 참조 검색",
-    "loadedScope": "불러온 작업 {{total}}개 중 {{count}}개 표시. 필터와 정렬은 불러온 페이지에만 적용됩니다.",
-    "clearArea": "모든 영역",
-    "selectTask": "작업 선택",
-    "area": "영역",
-    "missing": "누락된 정보",
-    "empty": "불러온 페이지와 일치하는 작업이 없습니다. 다른 페이지나 사용할 수 없는 원본에 작업이 있을 수 있습니다.",
-    "approval": "대출 승인",
-    "enrollment": "고객 활성화",
-    "sourcePage": "{{page}}페이지 · {{count}}개 기록 · 일치하는 기록 {{total}}개",
-    "sourceError": "사용 불가: 불러오기 실패",
-    "sourceDenied": "권한 필요",
-    "requestedMissing": "이 작업은 불러온 허용 페이지에 없습니다. 원본 페이지를 확인하거나 보드로 돌아가세요.",
-    "statusSummary": "현재 상태 요약",
-    "history": "작업 이력",
-    "historyGap": "이 작업 또는 현재 권한으로 기록 이력을 확인할 수 없습니다.",
-    "noEvents": "반환된 기록 이벤트가 없습니다.",
-    "openFile": "고객 파일 열기",
-    "details": "작업 상세",
-    "selectPrompt": "대기 작업을 선택하여 상세 내용을 확인하세요.",
-    "activity": "활동 기록",
-    "activityScope": "최근 허용된 대출 감사 이벤트 10개입니다. 다른 운영 이력은 확인할 수 없습니다.",
-    "activityGap": "대출 감사 활동을 사용할 수 없거나 감사 및 대출 읽기 권한이 필요합니다.",
-    "allActivity": "감사 기록 열기",
-    "registration": "잠재 고객 등록 대기",
-    "activation": "고객 활성화 대기",
-    "creditApproval": "승인 대기 중인 신용 신청",
-    "openTask": "대시보드 작업 열기",
-    "statuses": {
-      "200": "승인됨; 지급 대기",
-      "100": "승인 대기",
-      "PENDING": "대기 중",
-      "IN_PROGRESS": "진행 중",
-      "SUBMITTED": "제출됨"
+    "title": "재무 패널 대시보드",
+    "subtitle": "고객 수명 주기 전반의 잠재 고객, 여신, 추심 현황입니다.",
+    "readOnly": "읽기 전용",
+    "syncLabel": "Twenty CRM + Mifos X 동기화",
+    "syncStates": {
+      "synced": "동기화됨",
+      "stale": "일부 오래됨",
+      "unavailable": "Twenty CRM 사용 불가",
+      "unknown": "상태 확인 불가"
     },
+    "sla": "동기화 SLA · 최대 1분",
     "refresh": "새로 고침",
-    "loading": "데이터 로딩 중",
-    "loans": "대출",
-    "prospect": "잠재 고객",
-    "loan": "대출",
-    "pendingTasks": "보류 중인 작업",
-    "all": "전체",
-    "select": "선택",
-    "age": "경과 일수",
-    "task": "작업",
-    "unknown": "알 수 없음",
-    "days": "{{count}}일",
+    "updated": "{{time}}에 업데이트됨",
+    "businessDate": "영업일 {{date}}",
+    "denied": "재무 패널을 조회할 권한이 없습니다.",
+    "serviceUnavailable": "이 서버에서 재무 패널 서비스를 사용할 수 없습니다. 수치를 표시하지 않습니다.",
+    "summaryStale": "요약을 새로 고치지 못했습니다. 마지막으로 성공한 수치를 표시합니다.",
+    "summaryError": "요약을 불러오지 못했습니다. 수치를 사용할 수 없습니다. 새로 고쳐 다시 시도하세요.",
+    "syncWarning": {
+      "stale": "일부 Twenty CRM 기록이 1분보다 오래되어 다시 동기화될 때까지 제외됩니다.",
+      "unavailable": "Twenty CRM 데이터를 사용할 수 없습니다. Mifos X 데이터는 계속 표시되지만 CRM 기록이 누락될 수 있습니다."
+    },
+    "lifecycle": "고객 수명 주기",
+    "step": "{{step}}단계",
+    "sources": {
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_MIFOS_X": "Twenty CRM + Mifos X",
+      "MIFOS_X": "Mifos X"
+    },
+    "sections": {
+      "PROSPECTS": "잠재 고객",
+      "CREDITS": "여신",
+      "COLLECTIONS": "추심"
+    },
+    "sectionDenied": "권한 필요",
+    "pendingCount": "대기 중",
+    "cardAging": {
+      "red": "연체 {{count}}건",
+      "orange": "위험 {{count}}건",
+      "yellow": "주의 {{count}}건",
+      "unknown": "알 수 없음 {{count}}건"
+    },
+    "loading": "데이터 불러오는 중",
     "unavailable": "사용 불가",
-    "disbursement": "지급",
-    "previous": "이전",
-    "next": "다음",
-    "reference": "참조 번호",
-    "status": "상태",
+    "coverage": {
+      "COLLECTIONS_REQUIRE_READ_AUDIT": "추심에는 감사 조회 권한도 필요합니다.",
+      "CREDIT_PROSPECTS_REQUIRE_READ_LOAN": "여신 잠재 고객은 대출 조회 권한이 필요하며 집계되지 않습니다.",
+      "DEPOSIT_INVESTMENT_PROSPECTS_UNAVAILABLE": "Twenty CRM의 예금 및 투자 잠재 고객을 사용할 수 없습니다.",
+      "DEPOSIT_INVESTMENT_PROSPECTS_STALE": "Twenty CRM의 예금 및 투자 잠재 고객 정보가 오래되었습니다.",
+      "DEPOSIT_INVESTMENT_PROSPECTS_MISSING": "Twenty CRM의 예금 및 투자 잠재 고객 정보가 없습니다.",
+      "other": "이 섹션의 일부 소스를 사용할 수 없습니다."
+    },
+    "rule": {
+      "title": "{{days}}일 업무 규칙",
+      "exceeding": "{{days}}일 넘게 조치가 없는 잠재 고객",
+      "target": "목표: {{target}}"
+    },
+    "pending": {
+      "PROSPECTS": "대기 중인 잠재 고객",
+      "CREDITS": "대기 중인 여신",
+      "COLLECTIONS": "대기 중인 추심"
+    },
+    "total": "일치하는 작업 {{count}}건",
+    "search": "신청, 고객 또는 담당자로 검색",
+    "responsible": "담당자",
+    "allResponsible": "전체",
+    "assignedToMe": "나에게 배정됨",
+    "stageFilter": "단계별 필터",
+    "all": "전체",
+    "stages": {
+      "NEW": "신규",
+      "DOCUMENTATION_IN_PROGRESS": "서류",
+      "KYC_VERIFICATION": "KYC 확인",
+      "ACTION_REQUIRED": "조치 필요",
+      "HUMAN_REVIEW": "사람 검토",
+      "VERIFIED": "확인됨",
+      "UNMAPPED": "매핑되지 않은 단계",
+      "PARAMETRIC_SCORE": "파라메트릭 점수",
+      "FILE_INTEGRATION": "파일 통합",
+      "CREDIT_ANALYSIS": "여신 분석",
+      "APPROVAL": "승인",
+      "LEGAL_INSTRUMENTATION": "법적 서류화",
+      "DISBURSEMENT": "지급",
+      "IN_ARREARS": "연체 중",
+      "CURRENT": "정상"
+    },
+    "ageFilter": "조치 없는 일수로 필터",
+    "agingFilters": {
+      "YELLOW": "1–5일",
+      "ORANGE": "6–10일",
+      "RED": "10일 초과"
+    },
+    "sectionForbidden": "이 섹션을 조회할 권한이 없습니다.",
+    "listStale": "작업 목록을 새로 고치지 못했습니다. 마지막으로 성공한 결과를 표시합니다.",
+    "listError": "작업 목록을 불러오지 못했습니다. 새로 고쳐 다시 시도하세요.",
+    "columns": {
+      "application": "잠재 고객 / 신청",
+      "stage": "단계",
+      "responsible": "담당자",
+      "lastAction": "마지막 조치",
+      "aging": "경과"
+    },
+    "missing": "정보 누락",
+    "unassigned": "미배정",
+    "noAction": "기록된 조치 없음",
+    "unknown": "알 수 없음",
     "day": "{{count}}일",
-    "historyScope": "선택한 작업의 최근 대출 기록 이벤트 10개입니다."
+    "days": "{{count}}일",
+    "empty": "이 필터와 일치하는 대기 작업이 없습니다.",
+    "pagination": "대기 작업 페이지",
+    "details": "작업 상세",
+    "requestedMissing": "연결된 작업이 재무 패널에 없거나 조회할 수 없습니다.",
+    "requestedFailed": "연결된 작업을 불러오지 못했습니다. 새로 고쳐 다시 시도하세요.",
+    "activationNotListed": "고객 활성화는 고객 파일에서 처리합니다.",
+    "openClient": "고객 열기",
+    "openTask": "대시보드 작업 열기",
+    "selected": {
+      "PROSPECTS": "선택한 잠재 고객",
+      "CREDITS": "선택한 여신",
+      "COLLECTIONS": "선택한 추심"
+    },
+    "application": "신청",
+    "withoutAction": "조치 없이 {{count}}일",
+    "withoutActionOne": "조치 없이 {{count}}일",
+    "sinceAction": "정상 · 마지막 조치 후 {{count}}일",
+    "sinceActionOne": "정상 · 마지막 조치 후 {{count}}일",
+    "unknownReasons": {
+      "NO_RECORDED_ACTION": "경과를 알 수 없음: 기록된 조치가 없습니다.",
+      "NO_COLLECTION_ACTION_RECORDED": "경과를 알 수 없음: 이 대출에 기록된 추심 조치가 없습니다.",
+      "ACTION_AFTER_BUSINESS_DATE": "경과를 알 수 없음: 마지막 조치 날짜가 영업일 이후입니다."
+    },
+    "product": "상품",
+    "status": "상태",
+    "crmStage": "CRM 단계",
+    "office": "지점",
+    "pendingTask": "대기 작업",
+    "score": "파라메트릭 점수",
+    "scoreOutcomes": {
+      "REJECTED": "거절됨",
+      "HUMAN_REVIEW": "사람 검토",
+      "PRE_APPROVED": "사전 승인됨"
+    },
+    "loanAccount": "대출 계좌",
+    "overdueAmount": "연체 금액",
+    "overdueSince": "연체 시작일",
+    "delinquency": "연체 분류",
+    "noDelinquency": "없음",
+    "delinquencyPaused": "연체 일시 중지",
+    "disbursedOn": "지급일",
+    "source": "소스",
+    "syncStatus": {
+      "AVAILABLE": "동기화됨",
+      "MISSING": "누락",
+      "STALE": "오래됨",
+      "UNAVAILABLE": "사용 불가",
+      "LIVE": "실시간"
+    },
+    "requirements": "대기 중인 요건",
+    "timeline": "수명 주기 타임라인",
+    "crmTimeline": "CRM 타임라인",
+    "historyForbidden": "이 작업의 이력을 조회할 권한이 없습니다.",
+    "historyUnavailable": "이력을 사용할 수 없습니다. 작업을 찾을 수 없거나 Twenty CRM이 지금 확인할 수 없습니다.",
+    "historyGap": "이력을 불러오지 못했습니다. 새로 고쳐 다시 시도하세요.",
+    "historyStale": "이력을 새로 고치지 못했습니다. 마지막으로 성공한 타임라인을 표시합니다.",
+    "humanDecision": "사람의 결정",
+    "actor": {
+      "USER": "Mifos X 사용자",
+      "CRM_USER": "Twenty CRM 사용자",
+      "SYSTEM": "시스템"
+    },
+    "noTimestamp": "기록된 시각 없음",
+    "noEvents": "반환된 기록 이벤트가 없습니다.",
+    "historyPartial": "일부 소스는 주요 단계만 보관하거나 사용자에게 제공되지 않습니다:",
+    "completeness": {
+      "PARTIAL": "부분",
+      "UNAVAILABLE": "사용 불가",
+      "NOT_AUTHORIZED": "권한 없음"
+    },
+    "slaPending": "업무 시간 기준 SLA는 아직 정의되지 않았습니다. 경과는 달력 일수로 계산하며, 서류는 가장 최근 업로드부터 계산합니다.",
+    "openFile": "암호화된 고객 파일 열기",
+    "fileForbidden": "이 고객 파일을 열 권한이 없습니다.",
+    "fileUnlinked": "이 작업에 연결된 확인된 Mifos X 고객 파일이 없습니다.",
+    "selectPrompt": "상세 정보를 보려면 대기 작업을 선택하세요.",
+    "report": {
+      "button": "시간 및 동작 보고서",
+      "title": "시간 및 동작 보고서 범위",
+      "fromDate": "시작",
+      "toDate": "종료",
+      "scope": "섹션",
+      "allSections": "권한 있는 모든 섹션",
+      "download": "CSV 다운로드",
+      "hint": "영업월 초부터 오늘까지는 날짜를 비워 두세요. 보고서는 최대 92일을 다루며 범위 내 기록된 모든 전환을 포함합니다.",
+      "loading": "보고서 준비 중",
+      "done": "전환 {{count}}건으로 보고서를 다운로드했습니다.",
+      "incomplete": "일부 소스가 부분적이며 파일에 표시됩니다.",
+      "invalid": "시작일은 종료일과 같거나 이전이어야 하며 간격은 최대 92일입니다.",
+      "tooLarge": "범위의 전환이 너무 많습니다. 날짜를 좁히거나 섹션 하나를 선택하세요.",
+      "forbidden": "이 보고서 범위에 대한 권한이 없습니다.",
+      "unavailable": "이 서버에서 보고서 서비스를 사용할 수 없습니다.",
+      "error": "보고서를 다운로드하지 못했습니다. 다시 시도하세요."
+    }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "대기 중인 고객 및 저축 계좌",
     "description": "6개 단계에 걸쳐 기록된 고객 등록 증거를 확인합니다.",
     "cases": "고객 등록 건",
     "pldAlerts": "검토할 PLD 알림",
@@ -13471,5 +14027,21 @@
       "INTEREST_VAT": "이자 부가가치세",
       "FEE_VAT": "수수료 부가가치세"
     }
+  },
+  "mxIva": {
+    "summary": {
+      "principal": "원금",
+      "ordinaryInterestVat": "일반 이자 부가가치세",
+      "fees": "수수료",
+      "feeVat": "수수료 부가가치세",
+      "moratoryInterestVat": "연체 이자 부가가치세"
+    },
+    "loading": "부가가치세 내역을 불러오는 중…",
+    "forbidden": "부가가치세 내역을 볼 권한이 없습니다.",
+    "stale": "부가가치세 내역이 표시된 금액과 일치하지 않습니다. 대출을 다시 불러오세요.",
+    "unavailableService": "부가가치세 내역을 사용할 수 없습니다. 원래 금액이 표시됩니다.",
+    "ordinaryInterest": "정상 이자",
+    "lateInterest": "연체 이자",
+    "otherPenalties": "기타 위약금"
   }
 }

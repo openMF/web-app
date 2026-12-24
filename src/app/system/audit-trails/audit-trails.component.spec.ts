@@ -8,7 +8,7 @@
 
 import { TestBed, ComponentFixture, fakeAsync, tick } from '@angular/core/testing';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, Subject, BehaviorSubject } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -40,8 +40,13 @@ describe('audit workspace', () => {
   let credentials: any;
   let settings: any;
   let authState: BehaviorSubject<boolean>;
+  let route: any;
   beforeEach(async () => {
     authState = new BehaviorSubject(true);
+    route = {
+      data: of({ auditTrailSearchTemplate: template }),
+      queryParamMap: new BehaviorSubject(convertToParamMap({}))
+    };
     credentials = { authenticated: true, userId: 5, username: 'fixture', permissions: ['READ_AUDIT'] };
     settings = { serverUrl: 'server', tenantIdentifier: 'tenant', language: { code: 'en' } };
     service = {
@@ -62,7 +67,7 @@ describe('audit workspace', () => {
         },
         { provide: SettingsService, useValue: settings },
         { provide: SystemService, useValue: service },
-        { provide: ActivatedRoute, useValue: { data: of({ auditTrailSearchTemplate: template }) } }
+        { provide: ActivatedRoute, useValue: route }
       ]
     }).compileComponents();
     fixture = TestBed.createComponent(AuditTrailsComponent);
@@ -309,5 +314,36 @@ describe('audit workspace', () => {
   it('preserves unknown backend action and status names rather than exposing translation keys', () => {
     expect(component.label('CUSTOM_ACTION', 'actions')).toBe('CUSTOM_ACTION');
     expect(component.label('Unknown outcome', 'statuses')).toBe('Unknown outcome');
+  });
+  it('applies maker and status from the link query and ignores values the template does not know', () => {
+    const open = (params: Record<string, string>) => {
+      fixture.destroy();
+      route.queryParamMap.next(convertToParamMap(params));
+      fixture = TestBed.createComponent(AuditTrailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+    };
+    open({ makerId: '5', status: '1' });
+    expect(query()).toMatchObject({ makerId: '5', status: '1', processingResult: '1' });
+    open({ makerId: '99', status: 'x' });
+    expect(component.invalid).toBe(false);
+    expect(query().makerId).toBeUndefined();
+    expect(query().status).toBeUndefined();
+  });
+  it('applies a new link while the page is already open', () => {
+    route.queryParamMap.next(convertToParamMap({ makerId: '5', status: '1' }));
+    expect(query()).toMatchObject({ makerId: '5', status: '1', processingResult: '1' });
+  });
+  it('replaces an exact search on the open page with the link filters', () => {
+    component.filters.patchValue({ mode: 'trail', search: '12' });
+    component.apply();
+    route.queryParamMap.next(convertToParamMap({ makerId: '5', status: '1' }));
+    expect(component.exact).toBe(false);
+    expect(query()).toMatchObject({ makerId: '5', processingResult: '1' });
+  });
+  it('ignores link values without audit permission instead of failing', () => {
+    credentials.permissions = [];
+    authState.next(true);
+    expect(() => route.queryParamMap.next(convertToParamMap({ makerId: '5', status: '1' }))).not.toThrow();
   });
 });

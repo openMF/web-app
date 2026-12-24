@@ -80,6 +80,11 @@
                   [title]="'labels.inputs.Phone Number' | translate"
                 />
                 <mat-hint align="end">{{ beneficiaryForm.get('phoneNumber')?.value?.length || 0 }}/10</mat-hint>
+                @if (beneficiaryForm.get('phoneNumber')?.hasError('required')) {
+                  <mat-error>
+                    {{ 'labels.inputs.Phone Number' | translate }} {{ 'labels.commons.is required' | translate }}
+                  </mat-error>
+                }
               </mat-form-field>
             </div>
             @if (!interbankTransferForm) {

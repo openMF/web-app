@@ -146,6 +146,21 @@ export class LoanRescheduleComponent extends LoanAccountActionsBaseComponent imp
     if (prevSubmittedOnDate instanceof Date) {
       rescheduleLoanFormData.submittedOnDate = this.dateUtils.formatDate(prevSubmittedOnDate, dateFormat);
     }
+    // A hidden field keeps what was typed before its box was unchecked, so send it blank like an untouched one.
+    // Fineract reads a blank value as not given. Leaving the key out fails when no option is checked.
+    if (!this.changeRepaymentDate.value) {
+      rescheduleLoanFormData.adjustedDueDate = '';
+    }
+    if (!this.introduceGracePeriods.value) {
+      rescheduleLoanFormData.graceOnPrincipal = '';
+      rescheduleLoanFormData.graceOnInterest = '';
+    }
+    if (!this.extendRepaymentPeriod.value) {
+      rescheduleLoanFormData.extraTerms = '';
+    }
+    if (!this.adjustinterestrates.value) {
+      rescheduleLoanFormData.newInterestRate = '';
+    }
     const data = {
       ...rescheduleLoanFormData,
       dateFormat,
@@ -175,7 +190,7 @@ export class LoanRescheduleComponent extends LoanAccountActionsBaseComponent imp
   /** Submit the reschedule after penalties are waived */
   private submitReschedule(data: any) {
     this.loanService.submitRescheduleData(data).subscribe((response: any) => {
-      this.gotoLoanDefaultView();
+      this.gotoLoanDefaultView(response);
     });
   }
 

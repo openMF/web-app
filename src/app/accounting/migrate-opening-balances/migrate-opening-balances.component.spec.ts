@@ -8,10 +8,11 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNativeDateAdapter } from '@angular/material/core';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { of, Subject } from 'rxjs';
 
+import { AlertService } from 'app/core/alert/alert.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
@@ -60,7 +61,8 @@ describe('MigrateOpeningBalancesComponent', () => {
         },
         { provide: Dates, useValue: { formatDate: () => '01 January 2026' } },
         { provide: ConfigurationWizardService, useValue: {} },
-        { provide: PopoverService, useValue: {} }
+        { provide: PopoverService, useValue: {} },
+        { provide: AlertService, useValue: { alert: jest.fn() } }
       ]
     }).compileComponents();
     fixture = TestBed.createComponent(MigrateOpeningBalancesComponent);
@@ -131,10 +133,65 @@ describe('MigrateOpeningBalancesComponent', () => {
     expect(component.debitsSum).toBe(0);
   });
 
+  it('has nothing to submit while the next office is loading or after its request failed', () => {
+    const submitButton = () => fixture.nativeElement.querySelector('mat-card-actions button[color="primary"]');
+    component.openingBalancesForm.patchValue({ officeId: 3 });
+    clickRetrieve();
+    fineractAnswers();
+    component.openingBalancesForm.patchValue({ currencyCode: 'USD', transactionDate: postingDate });
+    component.glAccountEntries.at(0).patchValue({ debit: 1000 });
+    component.glAccountEntries.at(1).patchValue({ credit: 1000 });
+    expect(submitButton()).not.toBeNull();
+
+    component.openingBalancesForm.patchValue({ officeId: 4 });
+    clickRetrieve();
+    expect(debitInputs()).toHaveLength(0);
+    expect(submitButton()).toBeNull();
+
+    answer.error(new Error('Fineract is down'));
+    fixture.detectChanges();
+    component.submit();
+    expect(submitButton()).toBeNull();
+    expect(accountingService.defineOpeningBalances).not.toHaveBeenCalled();
+  });
+
+  it('ignores a late answer for the office that was picked before', () => {
+    component.openingBalancesForm.patchValue({ officeId: 3 });
+    clickRetrieve();
+    const firstAnswer = answer;
+    component.openingBalancesForm.patchValue({ officeId: 4 });
+    clickRetrieve();
+
+    expect(firstAnswer.observed).toBe(false);
+    fineractAnswers();
+    expect(debitInputs()).toHaveLength(2);
+  });
+
   it('asks for the office before sending the request', () => {
     clickRetrieve();
 
     expect(accountingService.retrieveOpeningBalances).not.toHaveBeenCalled();
     expect(fixture.nativeElement.querySelector('mat-error')).not.toBeNull();
+  });
+
+  it('goes to the journal entries and says the balances wait for approval when maker-checker holds them', () => {
+    const posted = new Subject<any>();
+    accountingService.defineOpeningBalances.mockReturnValue(posted);
+    const navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    component.openingBalancesForm.patchValue({ officeId: 3 });
+    clickRetrieve();
+    fineractAnswers();
+    component.openingBalancesForm.patchValue({ currencyCode: 'USD', transactionDate: postingDate });
+    component.glAccountEntries.at(0).patchValue({ debit: 1000 });
+    component.glAccountEntries.at(1).patchValue({ credit: 1000 });
+
+    component.submit();
+    posted.next({ commandId: 12, rollbackTransaction: true });
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith(['/accounting/journal-entries'], undefined);
+    expect(TestBed.inject(AlertService).alert).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'Pending Approval' })
+    );
   });
 });

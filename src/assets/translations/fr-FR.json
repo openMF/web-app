@@ -81,6 +81,8 @@
     "error": {
       "failedIds": "ID des enregistrements en échec :",
       "load": "Impossible de charger la boîte de réception du vérificateur. Veuillez relancer votre recherche.",
+      "forbidden": "Fineract a refusé à cet utilisateur l’accès à la boîte de réception du vérificateur. Demandez à un administrateur de vérifier vos permissions de vérificateur.",
+      "invalid": "La réponse de la boîte de réception du vérificateur est illisible. Actualisez la boîte de réception et contactez votre administrateur si le problème persiste.",
       "permission": "Vous n’avez pas l’autorisation d’agir sur les éléments de vérification de cette liste."
     },
     "review": {
@@ -93,15 +95,19 @@
       "dateError": "Saisissez des dates valides, avec un début antérieur ou égal à la fin.",
       "bulkActions": "Actions sur les demandes sélectionnées",
       "selected": "{{count}} sélectionnée(s)",
+      "selectToAct": "Sélectionnez au moins une demande en attente éligible pour l’approuver, la rejeter ou la supprimer.",
       "more": "Autres actions",
       "unknown": "Résultat inconnu pour les demandes : {{ids}}. Actualisez et consultez l’audit avant toute nouvelle décision.",
       "requests": "Demandes en attente",
+      "emptyHint": "Les modifications que d’autres utilisateurs soumettent pour une seconde approbation apparaissent ici en attendant une décision. Utilisez Actualiser pour vérifier à nouveau.",
+      "noMatchHint": "Aucune demande en attente ne correspond aux filtres actuels. Réinitialisez les filtres pour voir toutes les demandes en attente.",
       "resource": "Ressource",
       "unavailable": "Indisponible",
       "reviewRequest": "Examiner la demande {{id}}",
       "ownRequest": "Vous ne pouvez pas approuver ou rejeter votre propre demande.",
       "ineligible": "Identité de l’auteur ou autorisation de vérification indisponible. Cette demande ne peut pas être sélectionnée.",
       "pending": "{{count}} en attente",
+      "countUnavailable": "Nombre de demandes en attente indisponible",
       "newest": "Plus récentes d’abord",
       "oldest": "Plus anciennes d’abord",
       "details": "Détails de la demande",
@@ -126,6 +132,7 @@
       "confirmApprove": "Approuver {{count}} demande(s) en attente : {{ids}}",
       "confirmReject": "Rejeter {{count}} demande(s) en attente : {{ids}}. Ce serveur ne peut pas enregistrer ni envoyer de commentaire de rejet",
       "confirmDelete": "Supprimer {{count}} demande(s) en attente : {{ids}}. La suppression retire l’entrée d’audit en attente et diffère du rejet. Des informations d’audit équivalentes peuvent ne pas être conservées",
+      "confirmDeleteScope": "Seule la demande maker-checker en attente est supprimée, pas le client, le compte ni l’enregistrement financier concerné.",
       "dateFormat": "Format de date",
       "locale": "Paramètres régionaux",
       "noLongerPending": "Cette demande n’est plus en attente. Actualisez la boîte de réception.",
@@ -143,14 +150,14 @@
   },
   "cashInventory": {
     "title": "Suivi de l’inventaire de caisse",
-    "description": "Consultez l’inventaire des espèces et des chèques par dépositaire, type de transaction et devise.",
+    "description": "Consultez l’inventaire des espèces et des chèques par utilisateur, type de transaction et devise.",
     "all": "Tous",
     "apply": "Appliquer les filtres",
     "retry": "Réessayer",
     "lastUpdated": "Dernière mise à jour",
     "lastCutOff": "Dernière clôture",
     "filters": {
-      "custodian": "Utilisateur / Dépositaire",
+      "custodian": "Utilisateur",
       "transactionType": "Type de transaction",
       "currency": "Devise",
       "showLastCutOff": "Afficher la dernière clôture"
@@ -160,7 +167,7 @@
       "CHECK": "Chèque"
     },
     "columns": {
-      "user": "Utilisateur / Dépositaire",
+      "user": "Utilisateur",
       "name": "Nom",
       "type": "Type",
       "currency": "Devise",
@@ -181,7 +188,7 @@
       "context": "Impossible de charger les filtres de l’inventaire de caisse.",
       "inventory": "Impossible de charger l’inventaire de caisse.",
       "forbidden": "Vous n’êtes pas autorisé à consulter l’inventaire de caisse.",
-      "custodianUnavailable": "Le dépositaire sélectionné n’existe pas ou se trouve hors de votre périmètre d’accès. Choisissez un autre dépositaire ou sélectionnez Tous.",
+      "custodianUnavailable": "L’utilisateur sélectionné n’existe pas ou se trouve hors de votre périmètre d’accès. Choisissez un autre utilisateur ou sélectionnez Tous.",
       "currencyUnsupported": "La devise sélectionnée n’est pas activée. Choisissez une autre devise ou sélectionnez Tous.",
       "transactionTypeInvalid": "Le type de transaction sélectionné n’est pas pris en charge. Choisissez Espèces, Chèque ou Tous.",
       "invalidFilters": "Les filtres sélectionnés ont été rejetés. Vérifiez-les et appliquez de nouveau les filtres."
@@ -369,6 +376,7 @@
       "confirmPost": "Confirmer et comptabiliser",
       "newOperation": "Nouvelle opération",
       "preview": "Aperçu de la transaction",
+      "resolvePreviousClosing": "Résoudre la clôture précédente",
       "printReceipt": "Imprimer le reçu",
       "reprintReceipt": "Réimprimer le reçu",
       "retrySameTransaction": "Réessayer la même transaction",
@@ -401,6 +409,7 @@
       "configuration": "La configuration de la devise ou des coupures est invalide. Demandez à un administrateur autorisé de vérifier le catalogue et la précision de la devise.",
       "alreadyOpened": "L’ouverture est déjà terminée pour cette destination, date comptable et devise. Utilisez un transfert autorisé pour ajouter des fonds.",
       "drawerClosed": "Cette caisse a été rapprochée. L’allocation d’espèces est indisponible.",
+      "previousClosingRequired": "Clôturez la caisse pour la date d’activité du {{date}} avant de l’ouvrir à nouveau.",
       "insufficientSource": "L’allocation dépasse le solde disponible à la source. L’aperçu est indisponible ; vérifiez le solde officiel et le montant.",
       "sourceCashier": "Sélectionnez un caissier principal éligible disposant de fonds comme source.",
       "cashier": "Aucune affectation de caissier éligible pour cette agence et cette date comptable.",
@@ -694,7 +703,8 @@
       "notFound": "La demande de crédit ou son tableau d’octroi est introuvable.",
       "generic": "Impossible de charger le statut d’octroi du crédit. Veuillez réessayer.",
       "invalid": "Le serveur a renvoyé un tableau d'octroi qui n'a pas pu être vérifié.",
-      "network": "Le serveur est injoignable. Vérifiez votre connexion et réessayez."
+      "network": "Le serveur est injoignable. Vérifiez votre connexion et réessayez.",
+      "crmUnavailable": "La projection Twenty CRM de cette demande est indisponible ou date de plus d'une minute. Réessayez dans un instant."
     },
     "stages": {
       "ONBOARDING": "Intégration",
@@ -717,7 +727,8 @@
       "CANCELLED": "Annulé",
       "WITHDRAWN": "Retiré",
       "WRITTEN_OFF": "Passé en perte",
-      "UNKNOWN": "Statut non reconnu"
+      "UNKNOWN": "Statut non reconnu",
+      "LOST": "Perdu"
     },
     "fields": {
       "completedOn": "Terminé le",
@@ -741,7 +752,10 @@
       "documents": "Documents du prêt",
       "notes": "Notes",
       "readOnly": "Ce tableau est en lecture seule. L'avancement de chaque étape est enregistré par les processus qui en sont responsables.",
-      "title": "Actions rapides"
+      "title": "Actions rapides",
+      "transactions": "Transactions du prêt",
+      "loanBoard": "Statut d'origination du prêt",
+      "prospectOnly": "Cette demande n'a pas encore de prêt dans Mifos X. Ses étapes proviennent de la projection Twenty CRM."
     },
     "aging": {
       "businessDate": "Date métier",
@@ -765,7 +779,14 @@
       "title": "Temps dans l'étape actuelle",
       "unavailable": "L'ancienneté de l'étape n'est pas disponible sur ce serveur.",
       "unknownDays": "Inconnu",
-      "unknownNote": "La preuve d'entrée dans l'étape est absente ou invalide ; le temps passé dans l'étape ne peut pas être déterminé."
+      "unknownNote": "La preuve d'entrée dans l'étape est absente ou invalide ; le temps passé dans l'étape ne peut pas être déterminé.",
+      "inactivity": "Jours sans activité",
+      "lastAction": "Dernière action enregistrée",
+      "traffic": {
+        "YELLOW": "1–5 jours",
+        "ORANGE": "6–10 jours",
+        "RED": "Plus de 10 jours"
+      }
     },
     "dashboard": {
       "description": "Demandes de crédit actives de votre hiérarchie d'agences, par étape d'octroi actuelle.",
@@ -793,7 +814,8 @@
         "allProducts": "Tous les produits",
         "office": "Agence",
         "product": "Produit de prêt",
-        "reset": "Réinitialiser les filtres"
+        "reset": "Réinitialiser les filtres",
+        "allProfiles": "Tous les profils clients"
       },
       "kpis": {
         "activeProspects": "Prospects actifs",
@@ -803,7 +825,9 @@
         "prospectNote": "Les prospects sont des clients distincts ; un client peut avoir plusieurs demandes.",
         "scoring": "En notation paramétrique",
         "stalled": "Bloqués depuis plus de {{days}} jours",
-        "unknownAging": "{{count}} demandes à ancienneté inconnue ne sont pas comptées comme dans les délais."
+        "unknownAging": "{{count}} demandes à ancienneté inconnue ne sont pas comptées comme dans les délais.",
+        "scoreDistribution": "Répartition des scores",
+        "slaCompliance": "Respect du SLA"
       },
       "loading": "Chargement du tableau de bord d'octroi...",
       "scoringBreakdown": {
@@ -815,17 +839,19 @@
         "customer": "Client",
         "days": "Jours dans l'étape",
         "description": "Demandes dans leur étape actuelle depuis plus de {{days}} jours calendaires, les plus anciennes d'abord.",
-        "empty": "Aucune demande n'est bloquée pour ces filtres.",
+        "empty": "Aucune demande ne dépasse le seuil rouge de {{days}} jours calendaires pour ces filtres.",
         "noProspect": "Aucun dossier de prospect",
         "offsetLimit": "Seules les {{max}} premières demandes bloquées peuvent être parcourues. Affinez les filtres pour voir les autres.",
         "openApplication": "Ouvrir le statut d'octroi de la demande {{id}}",
         "prospect": "Prospect {{id}}",
         "status": "Statut de l'étape",
         "title": "Demandes bloquées",
-        "unassigned": "Non attribué"
+        "unassigned": "Non attribué",
+        "scope": "Seules les demandes sans action enregistrée depuis plus de {{days}} jours sont listées ici. Toutes les demandes actives sont comptées dans les indicateurs ci-dessus."
       },
       "tab": "Octroi",
-      "title": "Tableau de bord d'octroi"
+      "title": "Tableau de bord d'octroi",
+      "emptyAll": "Aucune demande de crédit active n'est enregistrée dans votre hiérarchie d'agences."
     },
     "progress": {
       "note": "Ne compte que les étapes que le serveur déclare terminées. Il ne s'agit pas du taux de progression du tableau de bord.",
@@ -846,7 +872,11 @@
         "RPC": "RPC – Registre public du commerce",
         "RUG": "RUG – Registre des sûretés mobilières",
         "SAT": "SAT – Administration fiscale",
-        "SYNTAGE": "Score Syntage"
+        "SYNTAGE": "Score Syntage",
+        "IDENTITY": "Identité",
+        "BANK_STATEMENTS": "Relevés bancaires",
+        "LEGAL_DOCUMENTATION": "Documents juridiques",
+        "PAYMENT_CAPACITY": "Capacité de paiement"
       },
       "description": "SAT, Bureau de crédit et Score Syntage sont obligatoires. RUG et RPC sont informatifs et ne bloquent pas la progression.",
       "missing": "Une preuve obligatoire est manquante.",
@@ -858,11 +888,31 @@
         "IN_PROGRESS": "En cours",
         "PENDING": "En attente",
         "REJECTED": "Rejeté",
-        "UNAVAILABLE": "Aucune preuve"
+        "UNAVAILABLE": "Aucune preuve",
+        "NOT_APPLICABLE": "Sans objet",
+        "INVALID_EVIDENCE": "Justificatif non valide",
+        "POLICY_UNRESOLVED": "En attente de clarification des règles"
       },
       "title": "Notation paramétrique",
       "unavailable": "Les preuves des composantes de notation ne sont pas disponibles sur ce serveur.",
-      "unknownComponent": "Composante non reconnue"
+      "unknownComponent": "Composante non reconnue",
+      "mandatoryFilters": "Contrôles obligatoires",
+      "weightedComponents": "Composants pondérés",
+      "optionalComponents": "Composants facultatifs",
+      "resultUnavailable": "Score global et résultat indisponibles.",
+      "unavailablePoints": "— / {{max}}",
+      "outcomes": {
+        "PRE_APPROVED": "Préapprouvé",
+        "HUMAN_REVIEW": "En cours d’examen"
+      },
+      "finalScore": "Score final",
+      "accumulatedPoints": "Points cumulés",
+      "projectedOutcome": "Résultat prévisionnel · {{outcome}}",
+      "notFinalized": "Score final en attente",
+      "filtersPending": "Contrôles obligatoires en attente",
+      "statementMonths": "{{received}} mois reçus · {{required}} requis",
+      "paused": "Demande en pause",
+      "capacityPause": "Les engagements représentent au moins 30 % des revenus."
     },
     "staff": {
       "none": "Aucun agent de crédit n'est attribué.",
@@ -876,54 +926,179 @@
       "entered": "Entrée en {{stage}}",
       "note": "Construit uniquement à partir des horodatages de ce tableau. Il ne s'agit pas d'un historique d'activité complet.",
       "title": "Horodatages d'étape enregistrés",
-      "updated": "{{stage}} mise à jour"
+      "updated": "{{stage}} mise à jour",
+      "humanDecision": "Décision humaine",
+      "bureauAuthorization": "Autorisation de consulter le bureau de crédit",
+      "amlDecision": "Décision LCB/FT",
+      "onboardingApproval": "Approbation de l’inscription",
+      "committeeDecision": "Décision du comité",
+      "auditTitle": "Journal d’audit de l’octroi"
     },
     "tracker": {
       "label": "Processus d'octroi",
       "viewing": "Étape sélectionnée"
     },
     "unavailable": "Non disponible",
-    "unknownStage": "Étape non reconnue"
+    "unknownStage": "Étape non reconnue",
+    "readOnly": "Lecture seule",
+    "customerProfile": "Profil du client",
+    "crmSync": "Synchronisation avec le CRM",
+    "profiles": {
+      "SOLE_PROPRIETORSHIP": "Entrepreneur individuel"
+    },
+    "sync": {
+      "available": "Synchronisé",
+      "missing": "Aucune correspondance dans le CRM",
+      "stale": "Données du CRM obsolètes"
+    },
+    "guidance": {
+      "title": "Prochaine action requise",
+      "why": "{{stage}} n'a pas encore d'achèvement enregistré ; les étapes suivantes ne peuvent donc pas commencer.",
+      "whyLast": "{{stage}} est la dernière étape et n'a pas encore d'achèvement enregistré.",
+      "stage": "Étape à traiter",
+      "evidence": "Preuve enregistrée",
+      "recordedStatus": "Statut enregistré : {{status}}",
+      "evidenceRecorded": "Une preuve est enregistrée, sans achèvement.",
+      "noEvidence": "Aucune preuve n'a encore été enregistrée pour cette étape.",
+      "department": "Service responsable",
+      "assigned": "Personne assignée",
+      "unassigned": "Aucune personne précise n'est assignée. Le service responsable traite cette étape.",
+      "recordedByLabel": "Où l'avancement est enregistré",
+      "following": "Étape suivante",
+      "lastStage": "Aucune. C'est la dernière étape.",
+      "noRequirementModel": "Le serveur ne signale pas d'exigences précises pour cette étape ; les éléments manquants ne peuvent donc pas être confirmés ici.",
+      "specification": "Indications de la spécification d'origination (pas une liste vérifiée)",
+      "workflowNote": "L'écran existant applique ses propres autorisations et règles maker-checker. Ce tableau affiche le résultat une fois enregistré.",
+      "workflowUnavailable": "L'écran de cette étape ne vous est pas accessible ici. Contactez le service responsable.",
+      "noWorkflow": "Aucun écran de Mifos X n'enregistre cette étape. Elle est mise à jour lorsque l'orchestrateur Twenty CRM publie l'événement d'étape.",
+      "allCompleted": "Toutes les étapes indiquent un achèvement enregistré. Aucune action n'est en attente sur ce tableau.",
+      "currentUnknown": "Le serveur n'indique pas l'étape en cours ; la prochaine action ne peut donc pas être déterminée.",
+      "terminal": "L'origination s'est terminée à l'étape {{stage}} avec le résultat {{status}}. Aucune étape ne suit.",
+      "outOfSequence": "{{stage}} est enregistrée comme terminée, mais ces étapes précédentes n'ont pas d'achèvement enregistré :",
+      "outOfSequenceKept": "L'achèvement enregistré est conservé tel que déclaré. Les étapes précédentes ont toujours besoin de leurs propres preuves.",
+      "outOfSequenceCount": "{{count}} de ces achèvements ont été enregistrés avant la vérification des étapes précédentes.",
+      "recordedAhead": "Enregistrée en avance",
+      "notVerified": "Non vérifiée",
+      "waitingFor": "Cette étape commence une fois ces étapes précédentes terminées :",
+      "departments": {
+        "ONBOARDING": "Chargé commercial",
+        "COMPLIANCE": "Conformité, avec vérification système",
+        "PARAMETRIC_SCORE": "Origination, avec notation système (l'Origination autorise la consultation du bureau de crédit)",
+        "FILE_INTEGRATION": "Chargé commercial",
+        "CREDIT_ANALYSIS": "Crédit et LCB-FT",
+        "APPROVAL": "Comité de crédit",
+        "LEGAL_INSTRUMENTATION": "Juridique",
+        "DISBURSEMENT": "Opérations",
+        "RECOVERY": "Recouvrement"
+      },
+      "steps": {
+        "ONBOARDING": "Enregistrez le prospect ou le client et saisissez ses pièces d'identité et documents fiscaux.",
+        "COMPLIANCE": "Vérifiez les filtres de conformité obligatoires du client, y compris KYC et LCB.",
+        "PARAMETRIC_SCORE": "Validez les filtres obligatoires (identité, relevés bancaires et, pour les personnes morales, statuts, pouvoirs et RPC), puis évaluez le bureau de crédit, la capacité de remboursement, le score Syntage et l'avis du SAT. Les consultations RUG et RPC informatives sont facultatives.",
+        "FILE_INTEGRATION": "Le chargé commercial aide le client à fournir les éléments marqués « Action requise ».",
+        "CREDIT_ANALYSIS": "Enregistrez l'analyse de crédit, la revue humaine lorsque le score est entre 60 et 79, et l'avis LCB-FT.",
+        "APPROVAL": "Enregistrez la décision du comité de crédit. L'approbation dans Mifos X suit les règles maker-checker configurées.",
+        "LEGAL_INSTRUMENTATION": "Enregistrez la proposition, la confirmation du client et la signature électronique.",
+        "DISBURSEMENT": "Décaissez le prêt approuvé dans Mifos X.",
+        "RECOVERY": "Suivez les remboursements et le recouvrement sur le compte de prêt dans Mifos X."
+      },
+      "recordedBy": {
+        "ONBOARDING": "L'enregistrement du prospect ou l'activation du client dans Mifos X, ou un événement d'intégration de l'orchestrateur Twenty CRM.",
+        "COMPLIANCE": "La décision de vérification KYC dans Mifos X, ou un événement de conformité de l'orchestrateur.",
+        "PARAMETRIC_SCORE": "Les événements de composantes du score publiés par l'orchestrateur Twenty CRM.",
+        "EVENTS_ONLY": "Uniquement les événements d'étape publiés par l'orchestrateur Twenty CRM.",
+        "APPROVAL": "L'approbation du prêt dans Mifos X, ou un événement de décision du comité de l'orchestrateur.",
+        "DISBURSEMENT": "Le décaissement du prêt dans Mifos X.",
+        "RECOVERY": "Les remboursements et la clôture du prêt dans Mifos X."
+      }
+    }
   },
   "acquisition": {
     "title": "Statut d’acquisition",
+    "description": "Suivez le parcours d’acquisition de ce compte, de l’enregistrement commercial jusqu’à son premier retrait.",
     "loading": "Chargement du statut d’acquisition...",
     "empty": "Aucune donnée d’acquisition n’est disponible pour ce compte.",
     "retry": "Réessayer",
     "currentStage": "Étape actuelle",
     "notAvailable": "Non disponible",
+    "journey": "Parcours d’acquisition",
+    "step": "Étape {{step}} sur {{total}}",
+    "viewTransaction": "Voir la transaction {{id}}",
     "errors": {
       "forbidden": "Vous n’avez pas l’autorisation de consulter ce statut d’acquisition.",
       "notFound": "Le statut d’acquisition de ce compte est introuvable.",
       "generic": "Impossible de charger le statut d’acquisition. Veuillez réessayer."
     },
     "stages": {
-      "ONBOARDING": "Immatriculation commerciale / Intégration",
+      "ONBOARDING": "Enregistrement commercial / Intégration",
       "COMPLIANCE": "Dossier / Conformité",
-      "APPROVAL": "Approbation / Validation du comité ou du contrôle interne",
-      "ACTIVATION": "Activation / Opérations commerciales",
-      "DEPOSIT": "Dépôt / Guichet automatique",
-      "WITHDRAWAL": "Retrait / Guichet automatique"
+      "APPROVAL": "Approbation / Contrôle interne",
+      "ACTIVATION": "Activation du compte",
+      "DEPOSIT": "Dépôt",
+      "WITHDRAWAL": "Retrait"
     },
     "statuses": {
-      "COMPLETED": "TERMINÉ",
-      "CURRENT": "ACTUEL",
-      "PENDING": "EN ATTENTE",
-      "BLOCKED": "BLOQUÉ",
-      "CANCELLED": "ANNULÉ",
-      "CLOSED": "FERMÉ",
-      "FAILED": "ÉCHEC",
-      "REJECTED": "REJETÉ",
-      "WITHDRAWN": "RETIRÉ",
-      "UNKNOWN": "STATUT INDISPONIBLE"
+      "COMPLETED": "Terminé",
+      "CURRENT": "En cours",
+      "PENDING": "En attente",
+      "BLOCKED": "Bloqué",
+      "CANCELLED": "Annulé",
+      "CLOSED": "Clôturé",
+      "FAILED": "Échoué",
+      "REJECTED": "Rejeté",
+      "WITHDRAWN": "Retiré",
+      "UNKNOWN": "Statut indisponible"
     },
     "fields": {
       "completedOn": "Terminé le",
       "sourceStatus": "Statut source",
-      "actor": "Acteur",
+      "actor": "Utilisateur responsable",
       "amount": "Montant",
       "accountStatus": "Statut du compte",
-      "reason": "Motif"
+      "reason": "Motif",
+      "approvedOn": "Approuvé le",
+      "activatedOn": "Activé le",
+      "transactionDate": "Date de la transaction",
+      "area": "Service responsable",
+      "transaction": "Transaction",
+      "requirement": "Exigence en attente"
+    },
+    "summary": {
+      "title": "Synthèse de l’acquisition",
+      "status": "Statut",
+      "progress": "Avancement",
+      "completedCount": "{{completed}} étapes terminées sur {{total}}",
+      "allCompleted": "Toutes les étapes sont terminées",
+      "blocked": "L’acquisition est bloquée à l’étape {{stage}}."
+    },
+    "messages": {
+      "noReason": "Aucun motif enregistré."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Commercial / Opérations",
+      "COMPLIANCE": "Conformité",
+      "INTERNAL_CONTROL": "Comité / Contrôle interne",
+      "ATM": "Guichet automatique"
+    },
+    "requirements": {
+      "ONBOARDING": "Terminer l’enregistrement commercial du client.",
+      "COMPLIANCE": "La conformité doit valider le dossier du client.",
+      "APPROVAL": "Le comité ou le contrôle interne doit confirmer que le dossier est complet.",
+      "ACTIVATION": "Le service commercial ou les opérations doivent activer le compte.",
+      "DEPOSIT": "Enregistrer le premier dépôt sur le compte.",
+      "WITHDRAWAL": "Enregistrer le premier retrait du compte."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Soumis et en attente d’approbation",
+      "APPROVED": "Approuvé",
+      "ACTIVE": "Actif",
+      "TRANSFER_IN_PROGRESS": "Transfert en cours",
+      "TRANSFER_ON_HOLD": "Transfert suspendu",
+      "WITHDRAWN_BY_APPLICANT": "Retiré par le demandeur",
+      "REJECTED": "Rejeté",
+      "CLOSED": "Clôturé",
+      "PRE_MATURE_CLOSURE": "Clôture anticipée",
+      "MATURED": "Échu"
     }
   },
   "APP_NAME": "Mifos® X WebApp",
@@ -1453,6 +1628,8 @@
     "validation.emailInvalid": "E-mail non valide",
     "validation.requiredField": "{{label}} est un champ obligatoire.",
     "validation.mustBeAtLeast": "{{field}} doit être au moins {{min}}",
+    "validation.mustBeAtMost": "{{field}} doit être au plus {{max}}",
+    "validation.mustBeBetween": "{{field}} doit être compris entre {{min}} et {{max}}",
     "validation.mustBePositive": "{{field}} doit être un nombre positif.",
     "breach": {
       "alreadyDisabled": "L'évaluation des manquements est déjà désactivée pour ce prêt.",
@@ -1925,6 +2102,7 @@
     "buttons": {
       "Add sub-account": "Ajouter un sous-compte",
       "Add sub-office": "Ajouter un sous-bureau",
+      "Add employee": "Ajouter un employé",
       "Expand": "Développer",
       "Collapse": "Réduire",
       "Clone": "Cloner",
@@ -2066,6 +2244,7 @@
       "Edit Code": "Modifier le code",
       "Edit Criteria Definition": "Modifier la définition des critères",
       "Edit Job Custom Parameters": "Modifier les paramètres personnalisés du travail",
+      "Edit Payment": "Modifier le paiement",
       "Edit Schedule": "Modifier le calendrier",
       "Edit Survey": "Modifier l'enquête",
       "Enable": "Activer",
@@ -2095,6 +2274,7 @@
       "Hide Incentives": "Masquer les incitations",
       "Hide advanced search": "Masquer la recherche avancée",
       "Hide connection details": "Masquer les détails de la connexion",
+      "Hide password": "Masquer le mot de passe",
       "Home Screen Tour": "Visite guidée de l'écran d'accueil",
       "INCOMPLETE": "INCOMPLET",
       "Import": "Importer",
@@ -2132,6 +2312,7 @@
       "Pay Charge": "Payer la charge",
       "Payments": "Paiements",
       "Permissions": "Autorisations",
+      "Edit Permissions": "Modifier les permissions",
       "Pie Chart": "Diagramme circulaire",
       "Post Dividend": "Après dividende",
       "Preview": "Aperçu",
@@ -2182,6 +2363,7 @@
       "Show connection details": "Afficher les détails de la connexion",
       "Show less": "Montrer moins",
       "Show more": "Montre plus",
+      "Show password": "Afficher le mot de passe",
       "Signing in...": "Connexion",
       "Staff": "Personnel",
       "Staff Assignment History": "Historique des affectations du personnel",
@@ -2218,6 +2400,7 @@
       "View Inactive Charges": "Afficher les frais inactifs",
       "View Incentives": "Voir les incitatifs",
       "View Journal Entries": "Afficher les entrées de journal",
+      "View My Requests": "Afficher mes demandes",
       "View Receipt": "Voir le reçu",
       "View Standing Instructions": "Voir les instructions permanentes",
       "View Transactions": "Voir les transactions",
@@ -2252,6 +2435,7 @@
       "Hide": "Masquer",
       "Sign In": "Se connecter",
       "Sign Out": "Se déconnecter",
+      "Stay Signed In": "Rester connecté",
       "Adjust": "Ajuster",
       "Reverse": "Annuler",
       "Create Tenant": "Créer un locataire",
@@ -2275,7 +2459,11 @@
       "Report issue": "Signaler un problème",
       "Create Fee Refund": "Créer un remboursement de frais",
       "Stay on this page": "Rester sur cette page",
-      "Leave and discard changes": "Quitter et abandonner les modifications"
+      "Leave and discard changes": "Quitter et abandonner les modifications",
+      "Clear filters": "Effacer les filtres",
+      "Clear selection": "Effacer la sélection",
+      "View Error Log": "Voir le journal des erreurs",
+      "Open": "Ouvrir"
     },
     "catalogs": {
       "% Amount": "Montant",
@@ -2572,7 +2760,19 @@
       "Deposit Type": "Type de dépôt",
       "Share Building Contribution": "Contribution à la constitution de parts",
       "Share Solidarity Fund": "Fonds de solidarité des parts",
-      "Fee Refund": "Remboursement de frais"
+      "Fee Refund": "Remboursement de frais",
+      "All types": "Tous les types",
+      "Core": "Standard",
+      "Custom": "Personnalisé",
+      "Uncategorized": "Sans catégorie",
+      "Dates and holidays": "Dates et jours fériés",
+      "Events and integrations": "Événements et intégrations",
+      "Locked after setup": "Verrouillée après la mise en place",
+      "Security": "Sécurité",
+      "Suspended": "Suspendu",
+      "Failed": "Échoué",
+      "Never run": "Jamais exécuté",
+      "Succeeded": "Réussi"
     },
     "commons": {
       "50 characters long": "50 caractères",
@@ -3101,6 +3301,7 @@
       "Selected Groups": "Groupes sélectionnés",
       "Selected Jobs": "Emplois sélectionnés",
       "Session Timeout": "Expiration de la session",
+      "Session About to Expire": "La session va bientôt expirer",
       "Settings": "Paramètres",
       "Share Accounts": "Partager des comptes",
       "Share Equity": "Actions",
@@ -3317,7 +3518,8 @@
       "Connection": "Connexion",
       "Versions": "Versions",
       "Session": "Session",
-      "Unsaved Changes": "Modifications non enregistrées"
+      "Unsaved Changes": "Modifications non enregistrées",
+      "Why the last run failed": "Pourquoi la dernière exécution a échoué"
     },
     "inputs": {
       "Search by name or GL code": "Rechercher par nom ou code du grand livre",
@@ -3330,6 +3532,9 @@
       "Parent account": "Compte parent",
       "Sub-accounts": "Sous-comptes",
       "Search by office name or external ID": "Rechercher par nom de bureau ou ID externe",
+      "Search by name, office or mobile number": "Rechercher par nom, bureau ou numéro de mobile",
+      "Inactive": "Inactif",
+      "Employee": "Employé",
       "Sub-offices": "Sous-bureaux",
       "Tree": "Arborescence",
       "List": "Liste",
@@ -4706,6 +4911,12 @@
       "Search Client": "Rechercher un client",
       "Search Journal Entries": "Rechercher des entrées de journal",
       "Search Permissions": "Rechercher des autorisations",
+      "Allowed": "Autorisé",
+      "Changed": "Modifié",
+      "Granted": "Accordée",
+      "Not granted": "Non accordée",
+      "Permission": "Permission",
+      "Search by permission name or code": "Rechercher par nom ou code de permission",
       "Select Action": "Sélectionnez l'action",
       "Select Client Members for Transfer": "Sélectionnez les membres clients pour le transfert",
       "Select Currency": "Sélectionnez la devise",
@@ -4793,6 +5004,7 @@
       "Supported Interest Refund Types": "Types de remboursement d'intérêts pris en charge",
       "Survey": "Enquête",
       "Survey Name": "Nom de l'enquête",
+      "Sync repayments with meeting": "Synchroniser les remboursements avec la réunion",
       "System Defined": "Système défini",
       "System Entries": "Entrées Système",
       "TERMS": "TERMES",
@@ -5449,7 +5661,11 @@
       "Supported Fee Refund Types": "Types de remboursement de frais pris en charge",
       "Skip Fee Refund Transaction Posting": "Ignorer la comptabilisation du remboursement de frais",
       "Total Interest Refund": "Remboursement d’intérêts total",
-      "Total Fee Refund": "Remboursement de frais total"
+      "Total Fee Refund": "Remboursement de frais total",
+      "Search reports": "Rechercher par nom, description ou paramètre",
+      "Search configurations": "Rechercher par nom, description ou valeur",
+      "Search jobs by name or short name": "Rechercher des tâches par nom ou nom court",
+      "Select all": "Tout sélectionner"
     },
     "links": {
       "Community": "Communauté",
@@ -5549,6 +5765,7 @@
       "Payments": "Paiements",
       "Payout Refund": "Remboursement des paiements",
       "Post Interest": "Intérêt pour les publications",
+      "Update Deposit Amount": "Mettre à jour le montant du dépôt",
       "Post Interest As On": "Publier les intérêts au fur et à mesure",
       "Premature Close": "Close prématurée",
       "Prepay Loan": "Prêt à remboursement anticipé",
@@ -5721,6 +5938,9 @@
       "Manage offices description": "Bureaux et agences de votre organisation et leur hiérarchie.",
       "Showing offices of total": "Affichage de {{shown}} bureaux sur {{total}}",
       "No offices match the search": "Aucun bureau ne correspond à la recherche.",
+      "Manage employees description": "Employés de votre organisation, regroupés par le bureau où ils travaillent.",
+      "Showing employees of total": "Affichage de {{shown}} employés sur {{total}}",
+      "No employees match the search": "Aucun employé ne correspond à la recherche.",
       "Selected offices of total": "{{selected}} bureaux sélectionnés sur {{total}}",
       "Selecting an office also selects its sub-offices": "La sélection d'un bureau sélectionne aussi ses sous-bureaux.",
       "Select at least one office": "Sélectionnez au moins un bureau.",
@@ -5939,6 +6159,7 @@
       "Create Accounting Rule": "Créer une règle comptable",
       "Create Adhoc Query": "Créer une requête ad hoc",
       "Create Breach": "Créer un Dépassement",
+      "Create Cashier": "Créer un caissier",
       "Create Center": "Créer un centre",
       "Create Charge": "Créer des frais",
       "Create Client": "Créer un client",
@@ -6155,6 +6376,15 @@
       "Fund Mapping": "Cartographie des fonds",
       "Funds are associated with loans": "Les fonds sont associés à des prêts",
       "GLAccount Balances Application": "Cela permet à une organisation souhaitant passer à Mifos de transférer plus facilement les soldes des comptes GL (depuis son application comptable existante ou son système manuel) vers Mifos X Accounting.",
+      "GLIM Account View": "Vue du compte GLIM",
+      "GLIM account not reloaded": "L’action a été effectuée, mais les prêts mis à jour n’ont pas pu être chargés. Actualisez avant de continuer.",
+      "GLIM action may have been applied": "L’action a peut-être été effectuée, mais Fineract ne l’a pas confirmé. Actualisez pour vérifier les prêts avant de réessayer.",
+      "GLIM members have different statuses": "Les prêts des membres ont des statuts différents, certaines actions de groupe ne sont donc pas disponibles.",
+      "GSIM account not fully loaded": "Les comptes d'épargne des membres n'ont pas tous pu être chargés. Actualisez avant de continuer.",
+      "GSIM account not reloaded": "L'action a été effectuée, mais les comptes d'épargne mis à jour n'ont pas pu être chargés. Actualisez avant de continuer.",
+      "GSIM action may have been applied": "L'action a peut-être été effectuée, mais Fineract ne l'a pas confirmée. Actualisez pour vérifier les comptes d'épargne avant de réessayer.",
+      "GSIM members have different statuses": "Les comptes d'épargne des membres ont des statuts différents, certaines actions de groupe ne sont donc pas disponibles.",
+      "GSIM members not changed": "L'action n'a pas modifié le compte d'épargne de :",
       "GSIM Account View": "Vue du compte GSIM",
       "Gap": "Écart",
       "General": "Général",
@@ -6288,11 +6518,25 @@
       "No pending loans for approval": "Aucun prêt en attente d'approbation.",
       "No pending rescheduled loan available for this account": "Aucun prêt rééchelonné en attente trouvé pour ce compte.",
       "No permissions found": "Aucune autorisation trouvé",
+      "Permissions granted of total": "{{granted}} permissions accordées sur {{total}}",
+      "Unsaved permission changes": "{{count}} modifications non enregistrées",
+      "Permissions saved": "Permissions enregistrées.",
+      "Super user role cannot be edited": "Le rôle Super user dispose de toutes les permissions et ne peut pas être modifié.",
+      "Role has all functions": "Ce rôle dispose de la permission Toutes les fonctions : il peut donc tout faire, quelle que soit la sélection ci-dessous.",
+      "Allowed permission hint": "Le rôle peut effectuer cette action",
+      "Checker permission hint": "Le rôle peut approuver cette action lorsque le contrôle maker-checker est activé",
       "No repayment schedule available": "Aucun calendrier de remboursement trouvé",
       "No transaction data available": "Aucune donnée de transaction disponible",
       "No transactions yet": "Aucune transaction pour le moment",
       "No repayments and disbursal": "Aucun remboursement ni décaissement n'est trouvé pour le client sélectionné et la date de réunion",
       "No meetings for collection sheet": "Aucun centre n'a de réunion à la date sélectionnée pour ce membre du personnel",
+      "Collection sheet saved": "La feuille de collecte a été enregistrée.",
+      "Collection sheet saved but not reloaded": "La feuille de collecte a été enregistrée, mais les montants dus mis à jour n’ont pas pu être chargés. Actualisez la feuille avant de saisir d’autres paiements.",
+      "Collection sheet sent but not reloaded": "Les paiements ont été envoyés, mais les montants dus mis à jour n’ont pas pu être chargés. Actualisez la feuille pour voir ce qui a été comptabilisé avant de saisir à nouveau des paiements.",
+      "Collection sheet partially saved": "Certains paiements n’ont pas été comptabilisés. Les montants dus ci-dessous sont à jour : vérifiez les comptes qui affichent encore un montant dû avant d’enregistrer à nouveau.",
+      "Payments sent": "Paiements envoyés",
+      "Collection sheet payments may have been posted": "Les paiements ont peut-être été comptabilisés, mais Fineract ne l’a pas confirmé. Actualisez la feuille pour voir ce qui a été comptabilisé avant de saisir à nouveau des paiements.",
+      "Recorded attendance unavailable": "Les présences déjà enregistrées pour cette réunion n’ont pas pu être chargées. Choisissez la présence de chaque client avant d’enregistrer.",
       "No dues for collection sheet": "Aucun paiement de prêt ou d'épargne n'est dû pour la date de réunion sélectionnée",
       "No report data was generated": "Aucune donnée de rapport n'a été générée",
       "No reports match your filters": "Aucun rapport ne correspond à vos filtres",
@@ -6415,6 +6659,7 @@
       "Self service user will no longer be usable": "{{ username }} ne sera plus utilisable.",
       "Session timed out": "Session expirée",
       "Session timed out after a period of inactivity": "Session expirée après une période d'inactivité",
+      "You will be signed out because of inactivity in": "Vous serez déconnecté pour cause d'inactivité dans",
       "Set or update office-level opening balances for GL accounts": "Définir ou mettre à jour les soldes d'ouverture au niveau du bureau pour les comptes GL",
       "Settings": "Paramètres",
       "Settings saved successfully": "Paramètres enregistrés avec succès.",
@@ -6569,6 +6814,7 @@
       "View Tax Group": "Afficher le groupe de taxes",
       "View Teller": "Voir le caissier",
       "View Template": "Afficher le modèle",
+      "View Tenant": "Voir le locataire",
       "View Transaction": "Afficher la transaction",
       "View Transfer": "Voir le transfert",
       "View User": "Afficher l'utilisateur",
@@ -7013,7 +7259,32 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Sous Windows et Linux, les combinaisons de touches AltGr dans les champs de formulaire ne déclenchent pas de raccourcis.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Exécuter le rapport utilise P et Déconnexion utilise O pour éviter les conflits avec les raccourcis système.",
       "Request sent for approval": "La demande n° {{commandId}} a été envoyée pour approbation. Elle prendra effet dès qu'un vérificateur l'aura approuvée dans la boîte de réception du vérificateur.",
-      "Sent for approval": "La demande a été envoyée pour approbation. Elle prendra effet dès qu'un vérificateur l'aura approuvée dans la boîte de réception du vérificateur."
+      "Sent for approval": "La demande a été envoyée pour approbation. Elle prendra effet dès qu'un vérificateur l'aura approuvée dans la boîte de réception du vérificateur.",
+      "No description": "Aucune description",
+      "No reports found": "Aucun rapport trouvé.",
+      "No reports match the filters": "Aucun rapport ne correspond aux filtres.",
+      "Report has no parameters": "Ce rapport n'a aucun paramètre.",
+      "Reports could not be loaded": "Les rapports n'ont pas pu être chargés.",
+      "Reports summary": "{{total}} rapports : {{core}} standard et {{custom}} personnalisés",
+      "Configuration disabled": "{{name}} désactivée",
+      "Configuration enabled": "{{name}} activée",
+      "Configuration locked description": "Cette configuration ne peut plus être modifiée dès qu'un compte de prêt, d'épargne ou de parts existe.",
+      "Configurations could not be loaded": "Les configurations n'ont pas pu être chargées.",
+      "Configurations enabled summary": "{{enabled}} configurations activées sur {{total}}",
+      "Global configurations description": "Paramètres globaux qui contrôlent le comportement de la plateforme.",
+      "No configurations found": "Aucune configuration trouvée.",
+      "No configurations match the filters": "Aucune configuration ne correspond aux filtres.",
+      "Not set": "Non défini",
+      "Scheduler active description": "Les tâches actives s’exécutent automatiquement selon leur planification.",
+      "Scheduler suspended description": "Les tâches ne s’exécutent plus selon leur planification tant que le planificateur n’est pas activé. Vous pouvez toujours les exécuter manuellement.",
+      "Jobs selected": "{{count}} sélectionnée(s)",
+      "Scheduler jobs could not be loaded": "Impossible de charger les tâches du planificateur.",
+      "Scheduler status could not be loaded": "Impossible de charger l’état du planificateur.",
+      "Not scheduled": "Non planifiée",
+      "No jobs match the filters": "Aucune tâche ne correspond aux filtres.",
+      "No scheduler jobs found": "Aucune tâche du planificateur trouvée.",
+      "This job has not run yet": "Cette tâche n’a pas encore été exécutée.",
+      "No error message was recorded": "Aucun message d’erreur n’a été enregistré."
     },
     "permissions": {
       "actions": {
@@ -7888,6 +8159,7 @@
     }
   },
   "languages": {
+    "az-AZ": "Azərbaycan (Azéri)",
     "cs-CS": "Čeština (Tchèque)",
     "de-DE": "Deutsch (Allemand)",
     "en-US": "English (Anglais)",
@@ -8655,7 +8927,13 @@
       "unresolved": "Le résultat de la clôture est incertain. Conservez cette demande sans modification et vérifiez son état avant une autre clôture.",
       "statusUnavailable": "L’état de la caisse n’a pas pu être vérifié. Rechargez le contexte.",
       "refreshFailed": "Le reçu confirmé est conservé, mais l’actualisation de l’état a échoué. Vérifiez à nouveau l’état.",
-      "checkStatus": "Vérifier la clôture"
+      "checkStatus": "Vérifier la clôture",
+      "selfAuthorizationRejected": "Une autre personne doit autoriser la clôture de caisse.",
+      "supervisorHandoff": "Demandez à un responsable habilité d’ouvrir cette caisse dans sa propre session et de confirmer le comptage.",
+      "copyRegisterLink": "Copier le lien de la caisse",
+      "validationFailed": "La clôture a été refusée. Vérifiez la caisse et les espèces déclarées avant de réessayer.",
+      "retrySameRequest": "Réessayer la même demande",
+      "recoveryUnavailable": "Le stockage de récupération de la clôture est indisponible. Actualisez la page avant l’envoi."
     },
     "operation": {
       "confirmText": "Publier ce dépôt final pour {{cashier}} le {{date}} en {{currency}} ? Espèces : {{cash}} ; chèques : {{checks}}."
@@ -8728,7 +9006,9 @@
       "amount": "Montant",
       "generatedAt": "Généré le",
       "totalRecords": "Nombre total",
-      "notApplicable": "Sans objet"
+      "notApplicable": "Sans objet",
+      "unavailable": "Indisponible",
+      "multipleCurrencies": "Plusieurs devises"
     },
     "actions": {
       "search": "Rechercher",
@@ -8737,7 +9017,8 @@
       "denominationDetails": "Détails des coupures",
       "reprintReceipt": "Réimprimer le reçu",
       "printResults": "Imprimer les résultats",
-      "retry": "Réessayer"
+      "retry": "Réessayer",
+      "printSummary": "Imprimer le résumé de la transaction"
     },
     "states": {
       "loadingFilters": "Chargement des filtres…",
@@ -8746,7 +9027,10 @@
       "loadingDenominations": "Chargement des coupures…",
       "noTransactions": "Aucune transaction trouvée.",
       "noDenominations": "Aucun détail de coupure disponible pour cette transaction.",
-      "selectTransaction": "Sélectionnez une transaction pour afficher ses détails."
+      "selectTransaction": "Sélectionnez une transaction pour afficher ses détails.",
+      "denominationsNotApplicable": "Cette transaction n’a pas déplacé d’espèces physiques et n’a donc pas de coupures.",
+      "denominationsPartial": "Les coupures enregistrées ne correspondent pas au montant en espèces de cette transaction ; certaines peuvent manquer.",
+      "noChange": "Aucune monnaie n’a été rendue."
     },
     "errors": {
       "context": "Impossible de charger les filtres de l’historique.",
@@ -8761,7 +9045,10 @@
       "report": "Impossible de charger le rapport de l’historique."
     },
     "receipt": {
-      "reprintNotice": "Réimpression – copie du reçu original"
+      "reprintNotice": "Réimpression – copie du reçu original",
+      "summaryTitle": "Résumé de la transaction",
+      "summaryNotice": "Ceci n’est pas un reçu – imprimé à partir des données enregistrées de la transaction",
+      "summaryHint": "Vous pouvez imprimer à la place un résumé des données enregistrées."
     },
     "validation": {
       "dateRange": "La date de début doit être antérieure ou égale à la date de fin.",
@@ -8770,6 +9057,52 @@
     "denominationTypes": {
       "BANKNOTE": "Billet",
       "COIN": "Pièce"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Dépôt d'épargne",
+      "CASH_WITHDRAWAL": "Retrait d'espèces",
+      "OPEN_SAVINGS_ACCOUNT": "Ouvrir un compte d'épargne",
+      "SETTLE_RETURNED_CHECK": "Régler un chèque retourné",
+      "PAY_SERVICE": "Payer un service",
+      "PAY_CREDIT": "Payer un crédit",
+      "ALLOCATE_CASH": "Allouer des espèces",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Transfert d'espèces entre caissiers",
+      "CASH_DRAWER_PICKUP": "Retrait de caisse",
+      "ACCOUNT_TRANSFER": "Virement entre comptes",
+      "CASH_EXCHANGE": "Change d'espèces",
+      "CLOSE_CASHIER": "Clôture de caisse",
+      "DEPOSIT_IN_TRANSIT": "Dépôt en transit",
+      "BANK_DEPOSIT": "Dépôt bancaire",
+      "CASH_ALLOCATION": "Allocation d'espèces",
+      "CASH_SETTLEMENT": "Règlement d'espèces",
+      "CASH_IN": "Entrée d'espèces",
+      "CASH_OUT": "Sortie d'espèces",
+      "CASHIER_TRANSACTION": "Transaction de caisse",
+      "REVERSE_TRANSACTION": "Annuler une opération",
+      "SAVINGS_WITHDRAWAL": "Retrait d'épargne",
+      "SAVINGS_ACCOUNT_OPENING": "Ouverture de compte d'épargne",
+      "RETURNED_CHECK_PAYMENT": "Paiement de chèque retourné",
+      "LOAN_REPAYMENT": "Remboursement de prêt",
+      "SAFE_VAULT_OPENING": "Ouverture du coffre",
+      "HEAD_CASHIER_ALLOCATION": "Dotation du caissier principal",
+      "OPERATIONAL_TELLER_ALLOCATION": "Dotation du caissier opérationnel",
+      "CASHIER_RECONCILIATION": "Rapprochement de caisse",
+      "CASH_OPERATION": "Opération en espèces",
+      "NATIVE_CASHIER_TRANSACTION": "Transaction de caisse native",
+      "SERVICE_PAYMENT": "Paiement de service",
+      "CREDIT_PAYMENT": "Paiement de crédit",
+      "INTERNAL_MOVEMENT": "Mouvement interne",
+      "MIXED": "Mixte",
+      "REVERSAL": "Annulation",
+      "PROCESSING": "En cours de traitement",
+      "OPEN": "Ouvert",
+      "DEPOSIT_POSTED": "Dépôt enregistré",
+      "ACCOUNT_CREATED": "Compte créé",
+      "APPROVED": "Approuvé",
+      "ACTIVATED": "Activé",
+      "FUNDED": "Approvisionné",
+      "SETTLED": "Réglé",
+      "RECONCILIATION_REQUIRED": "Rapprochement requis"
     }
   },
   "enrollmentStatus": {
@@ -8928,7 +9261,10 @@
     "staleInventory": "Le stock n’a pas pu être actualisé. Les quantités affichées sont un brouillon ; actualisez de nouveau le stock avant de terminer.",
     "quantitiesCleared": "Certaines coupures ont changé depuis la dernière actualisation ; leurs quantités ont donc été effacées. Vérifiez l’échange.",
     "outcomeUnknown": "Le résultat de l’échange n’a pas pu être confirmé. Réessayez pour le vérifier avec la même référence ; il ne sera pas traité deux fois.",
-    "receiptFailed": "L’échange est terminé, mais son reçu n’a pas pu être récupéré. Imprimez de nouveau le reçu."
+    "receiptFailed": "L’échange est terminé, mais son reçu n’a pas pu être récupéré. Imprimez de nouveau le reçu.",
+    "sessionActive": "Une session de dépôts multiples conserve des espèces du client dans cette caisse. Terminez ou annulez cette session avant d’échanger des espèces en {{currency}}.",
+    "noStock": "Cette caisse ne contient aucune espèce en {{currency}} à la date d’affaires actuelle.",
+    "noStockHint": "Approvisionnez la caisse depuis Ouverture et approvisionnement de caisse, puis actualisez le stock."
   },
   "eod": {
     "cashier": "Caissier",
@@ -8989,7 +9325,14 @@
     "completedAt": "Terminé le",
     "continue": "Continuer",
     "checksTitle": "Chèques de clôture finale de caisse",
-    "date": "Date"
+    "date": "Date",
+    "authorizationTitle": "Autorisation du caissier principal",
+    "authorizationRequired": "Un caissier principal doit autoriser chaque clôture de fin de journée, même équilibrée. Demandez-lui de saisir ici son propre identifiant et son propre mot de passe. Ne partagez jamais de mots de passe.",
+    "authorizationEligibility": "Le caissier principal doit être une autre personne que vous et que le caissier de cette caisse, être habilité à autoriser les clôtures et avoir reçu aujourd’hui une allocation de caissier principal dans chaque devise utilisée par cette caisse.",
+    "authorizationKeyHint": "Le mot de passe du caissier principal lui-même",
+    "authorizationRejected": "Rien n’a été enregistré. Vérifiez l’identifiant, le mot de passe et les conditions requises, puis réessayez.",
+    "balancesChanged": "Les soldes de la caisse ont changé. Vérifiez les totaux mis à jour, puis demandez au caissier principal de les autoriser à nouveau.",
+    "awaitingAuthorization": "La caisse est toujours ouverte et rien n’a été enregistré. Pour la clôturer, sélectionnez Continuer et demandez à un caissier principal d’autoriser la clôture."
   },
   "transactionReversal": {
     "date": "Date de la transaction",
@@ -9395,6 +9738,9 @@
     }
   },
   "pendingProspects": {
+    "endpointUnavailable": "La recherche de prospects est actuellement indisponible.",
+    "invalidResponse": "Le serveur a renvoyé une réponse non valide pour les prospects.",
+    "networkError": "Impossible de se connecter au serveur.",
     "stageUnavailable": "Étape du processus indisponible",
     "stepUnavailable": "Impossible de déterminer l’étape en attente",
     "statusUnavailable": "Statut d’inscription indisponible",
@@ -11849,6 +12195,87 @@
     "searchScope": "Le texte recherche uniquement dans cette page. Sélectionnez un client suggéré pour rechercher toutes ses demandes ; les filtres de date et produit couvrent tous les résultats.",
     "pendingScope": "La pagination compte les demandes en attente. L’admissibilité du produit est vérifiée sur chaque page."
   },
+  "commercialPortfolio": {
+    "applications": "Demandes",
+    "searchApplication": "Rechercher par identifiant de demande ou client",
+    "encryptedFile": "Ouvrir le dossier client chiffré",
+    "noApplications": "Aucune demande ne correspond à ces filtres.",
+    "title": "Tableau de bord du portefeuille commercial",
+    "stale": "Échec de l’actualisation. Les derniers résultats disponibles sont affichés.",
+    "crmUnavailable": "Twenty CRM est indisponible. Les totaux et les résultats portent sur les données disponibles.",
+    "crmStale": "Certaines données de Twenty CRM sont obsolètes. Les totaux et les résultats portent sur les données disponibles.",
+    "inOrigination": "En cours d’octroi",
+    "overTenDays": "Plus de 10 jours sans action",
+    "cycleTime": "Durée du cycle d’octroi",
+    "actionRequiredRate": "Taux de demandes nécessitant une action",
+    "tenDayCompliance": "Respect de la règle des dix jours",
+    "funnel": "Entonnoir par étape",
+    "conversionUnavailable": "Conversion indisponible",
+    "overdueList": "Demandes sans action depuis plus de 10 jours",
+    "agingOrder": "Inactivité la plus longue en premier",
+    "progress": "Progression",
+    "crmStatus": "Statut dans Twenty CRM",
+    "applicationDetail": "Demande sélectionnée",
+    "openBoard": "Ouvrir le tableau de bord individuel",
+    "operations": "Opérations",
+    "loading": "Chargement du tableau de bord d'octroi...",
+    "error": "Impossible de charger le tableau de bord d'octroi. Veuillez réessayer.",
+    "empty": "Aucune demande n'est bloquée pour ces filtres.",
+    "slaCompliance": "Respect du SLA",
+    "scoreDistribution": "Répartition des scores",
+    "profile": "Profil du client",
+    "clearFilters": "Réinitialiser les filtres",
+    "applicationCount": "Demandes · {{count}}",
+    "application": "Demande",
+    "inactivity": "Jours sans activité",
+    "score": "Score",
+    "responsible": "Personnel responsable",
+    "recordedDecisions": "Décision humaine",
+    "scores": {
+      "PRE_APPROVED": "Préapprouvé",
+      "HUMAN_REVIEW": "En cours d’examen",
+      "REJECTED": "Rejeté",
+      "notFinalized": "Score final en attente"
+    },
+    "profiles": {
+      "NATURAL_PERSON": "Personne physique",
+      "LEGAL_ENTITY": "Personne morale",
+      "SOLE_PROPRIETORSHIP": "Entrepreneur individuel"
+    },
+    "agingToday": "Action enregistrée aujourd’hui",
+    "agingCompleted": "Décaissée · sans ancienneté",
+    "kpiScope": "Les chiffres couvrent toutes les demandes correspondant aux filtres, pas seulement cette page.",
+    "period": "Les décaissements et le délai avant décaissement couvrent la période du {{from}} au {{to}}.",
+    "disbursedCount": "Décaissées sur la période · {{count}}",
+    "categoryScope": "Les compteurs par catégorie tiennent compte des autres filtres sélectionnés. Les demandes avec une action aujourd’hui, une inactivité inconnue ou un décaissement terminé n’apparaissent que sous Tous.",
+    "noSearchResults": "Aucune demande ne correspond à cette recherche.",
+    "noCategoryApplications": "Aucune demande de cette catégorie d’inactivité ne correspond aux filtres sélectionnés.",
+    "emptyPortfolio": "Aucune demande en cours d’octroi ni décaissée sur cette période.",
+    "crmRowStale": "Les données de Twenty CRM sont obsolètes ou indisponibles.",
+    "noVisibleApplications": "Les données disponibles ne contiennent aucune demande correspondante.",
+    "selectApplication": "Sélectionnez une demande pour afficher son historique.",
+    "historyCrmUnavailable": "L’historique Twenty CRM est indisponible ou obsolète pour cette demande.",
+    "historyTruncated": "Seuls les 500 événements enregistrés les plus récents sont affichés.",
+    "pendingItems": "Éléments en attente",
+    "actionRequired": "Action requise",
+    "attentionScope": "Demandes de cette page à risque, en retard, bloquées, en attente d’action ou avec des éléments en attente enregistrés.",
+    "attentionTotals": "Toutes les demandes correspondantes : {{atRisk}} à risque · {{overdue}} en retard · {{unknown}} avec une inactivité inconnue",
+    "noAttention": "Aucune demande de cette page n’est à risque, en retard, bloquée ou en attente.",
+    "events": {
+      "STAGE_EVENT": "Événement d’étape enregistré",
+      "SCORE_COMPONENT_EVENT": "Composante du score enregistrée",
+      "PROSPECT_REGISTERED": "Prospect enregistré",
+      "LOAN_SUBMITTED": "Demande de prêt soumise",
+      "LOAN_APPROVED": "Prêt approuvé",
+      "LOAN_DISBURSED": "Prêt décaissé",
+      "CRM_STAGE_ENTERED": "Étape CRM commencée",
+      "CRM_STAGE_COMPLETED": "Étape CRM terminée",
+      "CRM_STAGE_ACTION": "Action d’étape CRM",
+      "CRM_SCORE_COMPONENT": "Composante du score CRM",
+      "CRM_HUMAN_DECISION": "Décision humaine CRM",
+      "CRM_DEPOSIT_OFFER": "Offre de dépôt CRM"
+    }
+  },
   "commercialPipeline": {
     "tab": "Panneau commercial",
     "title": "Suivi du parcours",
@@ -12344,81 +12771,210 @@
     }
   },
   "operations": {
-    "title": "Tableau des opérations",
-    "subtitle": "Tâches en attente des prospects et des prêts au même endroit. Les approbations de prêts sont colorées selon leur temps d'attente.",
-    "rule": "Aucun prospect ne doit rester sans suivi plus de 10 jours.",
-    "ruleUnavailable": "Délais et escalade automatique indisponibles. Les dates techniques ne prouvent pas un dépassement.",
-    "partialError": "Certaines files n’ont pas été chargées. Leurs données sont indisponibles. Actualisez pour réessayer.",
-    "denied": "Vous n’avez pas accès à ces files.",
-    "prospects": "Prospects",
-    "loadedCount": "{{count}} chargées",
-    "onboarding": "Activation à l’intégration",
-    "registrations": "Inscriptions de prospects",
-    "toApprove": "À approuver",
-    "onTime": "1–5 jours",
-    "atRisk": "6–10 jours",
-    "overdue": "Plus de 10 jours",
-    "unknownAge": "Ancienneté indisponible",
-    "prospectScope": "Uniquement les inscriptions et activations en attente chargées. Totaux globaux et délais des prospects indisponibles.",
-    "loanScope": "Le nombre d'approbations est le total du serveur. L'ancienneté ne couvre que les approbations chargées.",
-    "ageFilter": "Filtrer par ancienneté",
-    "search": "Rechercher parmi les tâches chargées par client ou référence",
-    "loadedScope": "{{count}} tâches sur {{total}} chargées. Filtres et tri limités aux pages chargées.",
-    "clearArea": "Tous les domaines",
-    "selectTask": "Sélectionner une tâche",
-    "area": "Domaine",
-    "missing": "Informations manquantes",
-    "empty": "Aucune tâche correspondante sur les pages chargées. D’autres pages ou sources peuvent contenir du travail.",
-    "approval": "Approbations de prêts",
-    "enrollment": "Activation des clients",
-    "sourcePage": "Page {{page}} · {{count}} enregistrements · {{total}} correspondances",
-    "sourceError": "Indisponible : échec du chargement",
-    "sourceDenied": "Autorisation requise",
-    "requestedMissing": "Cette tâche n’est pas dans les pages autorisées chargées. Consultez les pages sources ou revenez au tableau.",
-    "statusSummary": "Résumé de l’état actuel",
-    "history": "Historique de la tâche",
-    "historyGap": "Historique indisponible pour cette tâche ou vos autorisations.",
-    "noEvents": "Aucun événement enregistré reçu.",
-    "openFile": "Ouvrir le dossier",
-    "details": "Détails de la tâche",
-    "selectPrompt": "Sélectionnez une tâche en attente pour voir ses détails.",
-    "activity": "Journal d’activité",
-    "activityScope": "Les 10 derniers événements d’audit de prêts autorisés. Autre historique indisponible.",
-    "activityGap": "Audit indisponible ou autorisations de lecture d’audit et de prêts requises.",
-    "allActivity": "Ouvrir les audits",
-    "registration": "Inscription de prospect en attente",
-    "activation": "Activation de client en attente",
-    "creditApproval": "Demande de crédit en attente d’approbation",
-    "openTask": "Ouvrir la tâche du tableau",
-    "statuses": {
-      "200": "Approuvé ; décaissement en attente",
-      "100": "En attente d’approbation",
-      "PENDING": "En attente",
-      "IN_PROGRESS": "En cours",
-      "SUBMITTED": "Soumis"
+    "title": "Tableau de bord du panel financier",
+    "subtitle": "Prospects, crédits et recouvrement sur tout le cycle de vie client.",
+    "readOnly": "Lecture seule",
+    "syncLabel": "Synchronisation Twenty CRM + Mifos X",
+    "syncStates": {
+      "synced": "Synchronisé",
+      "stale": "Partiellement obsolète",
+      "unavailable": "Twenty CRM indisponible",
+      "unknown": "État indisponible"
     },
+    "sla": "SLA de synchronisation · 1 min max.",
     "refresh": "Actualiser",
+    "updated": "Mis à jour à {{time}}",
+    "businessDate": "Date d'activité {{date}}",
+    "denied": "Vous n'avez pas l'autorisation de consulter le panel financier.",
+    "serviceUnavailable": "Le service du panel financier est indisponible sur ce serveur. Aucun chiffre n'est affiché.",
+    "summaryStale": "L'actualisation du résumé a échoué. Les derniers chiffres valides sont affichés.",
+    "summaryError": "Le résumé n'a pas pu être chargé. Les chiffres sont indisponibles. Actualisez pour réessayer.",
+    "syncWarning": {
+      "stale": "Certains enregistrements Twenty CRM ont plus d'une minute et sont exclus jusqu'à leur prochaine synchronisation.",
+      "unavailable": "Les données Twenty CRM sont indisponibles. Les données Mifos X restent affichées, mais des enregistrements CRM peuvent manquer."
+    },
+    "lifecycle": "Cycle de vie client",
+    "step": "Étape {{step}}",
+    "sources": {
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_MIFOS_X": "Twenty CRM + Mifos X",
+      "MIFOS_X": "Mifos X"
+    },
+    "sections": {
+      "PROSPECTS": "Prospects",
+      "CREDITS": "Crédits",
+      "COLLECTIONS": "Recouvrement"
+    },
+    "sectionDenied": "Autorisation requise",
+    "pendingCount": "En attente",
+    "cardAging": {
+      "red": "{{count}} en retard",
+      "orange": "{{count}} à risque",
+      "yellow": "{{count}} à surveiller",
+      "unknown": "{{count}} inconnus"
+    },
     "loading": "Chargement des données",
-    "loans": "Prêts",
-    "prospect": "Prospect",
-    "loan": "Prêt",
-    "pendingTasks": "Tâches en attente",
-    "all": "Tous",
-    "select": "Sélectionner",
-    "age": "Âge",
-    "task": "Tâche",
-    "unknown": "Inconnu",
-    "days": "{{count}} jours",
     "unavailable": "Indisponible",
-    "disbursement": "Décaissement",
-    "previous": "Précédent",
-    "next": "Suivant",
-    "reference": "Référence",
-    "status": "Statut",
+    "coverage": {
+      "COLLECTIONS_REQUIRE_READ_AUDIT": "Le recouvrement exige aussi l'autorisation de lecture des audits.",
+      "CREDIT_PROSPECTS_REQUIRE_READ_LOAN": "Les prospects de crédit exigent l'autorisation de lecture des prêts et ne sont pas comptés.",
+      "DEPOSIT_INVESTMENT_PROSPECTS_UNAVAILABLE": "Les prospects d'épargne et d'investissement de Twenty CRM sont indisponibles.",
+      "DEPOSIT_INVESTMENT_PROSPECTS_STALE": "Les prospects d'épargne et d'investissement de Twenty CRM sont obsolètes.",
+      "DEPOSIT_INVESTMENT_PROSPECTS_MISSING": "Les prospects d'épargne et d'investissement de Twenty CRM sont manquants.",
+      "other": "Certaines sources de cette section sont indisponibles."
+    },
+    "rule": {
+      "title": "Règle métier des {{days}} jours",
+      "exceeding": "Prospects sans action depuis plus de {{days}} jours",
+      "target": "Objectif : {{target}}"
+    },
+    "pending": {
+      "PROSPECTS": "Prospects en attente",
+      "CREDITS": "Crédits en attente",
+      "COLLECTIONS": "Recouvrements en attente"
+    },
+    "total": "{{count}} tâches correspondantes",
+    "search": "Rechercher par demande, client ou responsable",
+    "responsible": "Responsable",
+    "allResponsible": "Tout le monde",
+    "assignedToMe": "Assignées à moi",
+    "stageFilter": "Filtrer par étape",
+    "all": "Toutes",
+    "stages": {
+      "NEW": "Nouveau",
+      "DOCUMENTATION_IN_PROGRESS": "Documentation",
+      "KYC_VERIFICATION": "Vérification KYC",
+      "ACTION_REQUIRED": "Action requise",
+      "HUMAN_REVIEW": "Revue humaine",
+      "VERIFIED": "Vérifié",
+      "UNMAPPED": "Étape non associée",
+      "PARAMETRIC_SCORE": "Score paramétrique",
+      "FILE_INTEGRATION": "Intégration du dossier",
+      "CREDIT_ANALYSIS": "Analyse de crédit",
+      "APPROVAL": "Approbation",
+      "LEGAL_INSTRUMENTATION": "Instrumentation juridique",
+      "DISBURSEMENT": "Décaissement",
+      "IN_ARREARS": "En retard de paiement",
+      "CURRENT": "À jour"
+    },
+    "ageFilter": "Filtrer par jours sans action",
+    "agingFilters": {
+      "YELLOW": "1–5 jours",
+      "ORANGE": "6–10 jours",
+      "RED": "Plus de 10 jours"
+    },
+    "sectionForbidden": "Vous n'avez pas l'autorisation de consulter cette section.",
+    "listStale": "L'actualisation de la liste des tâches a échoué. Les derniers résultats valides sont affichés.",
+    "listError": "La liste des tâches n'a pas pu être chargée. Actualisez pour réessayer.",
+    "columns": {
+      "application": "Prospect / demande",
+      "stage": "Étape",
+      "responsible": "Responsable",
+      "lastAction": "Dernière action",
+      "aging": "Ancienneté"
+    },
+    "missing": "Information manquante",
+    "unassigned": "Non assigné",
+    "noAction": "Aucune action enregistrée",
+    "unknown": "Inconnu",
     "day": "{{count}} jour",
-    "historyScope": "Les 10 derniers événements enregistrés du prêt de la tâche sélectionnée."
+    "days": "{{count}} jours",
+    "empty": "Aucune tâche en attente ne correspond à ces filtres.",
+    "pagination": "Pages des tâches en attente",
+    "details": "Détails de la tâche",
+    "requestedMissing": "La tâche liée n'est pas dans le panel financier, ou vous ne pouvez pas la consulter.",
+    "requestedFailed": "La tâche liée n'a pas pu être chargée. Actualisez pour réessayer.",
+    "activationNotListed": "L’activation du client se fait dans son dossier.",
+    "openClient": "Ouvrir le client",
+    "openTask": "Ouvrir la tâche du tableau de bord",
+    "selected": {
+      "PROSPECTS": "Prospect sélectionné",
+      "CREDITS": "Crédit sélectionné",
+      "COLLECTIONS": "Recouvrement sélectionné"
+    },
+    "application": "Demande",
+    "withoutAction": "{{count}} jours sans action",
+    "withoutActionOne": "{{count}} jour sans action",
+    "sinceAction": "À jour · {{count}} jours depuis la dernière action",
+    "sinceActionOne": "À jour · {{count}} jour depuis la dernière action",
+    "unknownReasons": {
+      "NO_RECORDED_ACTION": "Ancienneté inconnue : aucune action n'a été enregistrée.",
+      "NO_COLLECTION_ACTION_RECORDED": "Ancienneté inconnue : aucune action de recouvrement n'a été enregistrée pour ce prêt.",
+      "ACTION_AFTER_BUSINESS_DATE": "Ancienneté inconnue : la dernière action est datée après la date d'activité."
+    },
+    "product": "Produit",
+    "status": "Statut",
+    "crmStage": "Étape CRM",
+    "office": "Agence",
+    "pendingTask": "Tâche en attente",
+    "score": "Score paramétrique",
+    "scoreOutcomes": {
+      "REJECTED": "Rejeté",
+      "HUMAN_REVIEW": "Revue humaine",
+      "PRE_APPROVED": "Pré-approuvé"
+    },
+    "loanAccount": "Compte de prêt",
+    "overdueAmount": "Montant en retard",
+    "overdueSince": "En retard depuis",
+    "delinquency": "Classification de défaut",
+    "noDelinquency": "Aucune",
+    "delinquencyPaused": "Défaut suspendu",
+    "disbursedOn": "Décaissé le",
+    "source": "Source",
+    "syncStatus": {
+      "AVAILABLE": "Synchronisé",
+      "MISSING": "Manquant",
+      "STALE": "Obsolète",
+      "UNAVAILABLE": "Indisponible",
+      "LIVE": "En direct"
+    },
+    "requirements": "Exigences en attente",
+    "timeline": "Chronologie du cycle de vie",
+    "crmTimeline": "Chronologie CRM",
+    "historyForbidden": "Vous n'avez pas l'autorisation de consulter l'historique de cette tâche.",
+    "historyUnavailable": "L'historique est indisponible : la tâche est introuvable ou Twenty CRM ne peut pas la vérifier pour le moment.",
+    "historyGap": "L'historique n'a pas pu être chargé. Actualisez pour réessayer.",
+    "historyStale": "L'actualisation de l'historique a échoué. La dernière chronologie valide est affichée.",
+    "humanDecision": "Décision humaine",
+    "actor": {
+      "USER": "Utilisateur Mifos X",
+      "CRM_USER": "Utilisateur Twenty CRM",
+      "SYSTEM": "Système"
+    },
+    "noTimestamp": "Aucun horodatage enregistré",
+    "noEvents": "Aucun événement enregistré n'a été renvoyé.",
+    "historyPartial": "Certaines sources ne conservent que des jalons ou ne vous sont pas accessibles :",
+    "completeness": {
+      "PARTIAL": "partielle",
+      "UNAVAILABLE": "indisponible",
+      "NOT_AUTHORIZED": "non autorisée"
+    },
+    "slaPending": "Les SLA en heures ouvrées restent à définir. L'ancienneté compte des jours calendaires et, pour les documents, part du dernier téléversement.",
+    "openFile": "Ouvrir le dossier client chiffré",
+    "fileForbidden": "Vous n'avez pas l'autorisation d'ouvrir ce dossier client.",
+    "fileUnlinked": "Aucun dossier client Mifos X vérifié n'est lié à cette tâche.",
+    "selectPrompt": "Sélectionnez une tâche en attente pour voir ses détails.",
+    "report": {
+      "button": "Rapport temps et mouvements",
+      "title": "Périmètre du rapport temps et mouvements",
+      "fromDate": "Du",
+      "toDate": "Au",
+      "scope": "Sections",
+      "allSections": "Toutes les sections autorisées",
+      "download": "Télécharger le CSV",
+      "hint": "Laissez les dates vides pour le mois d'activité en cours. Un rapport couvre au plus 92 jours et inclut chaque transition enregistrée dans son périmètre.",
+      "loading": "Préparation du rapport",
+      "done": "Rapport téléchargé avec {{count}} transitions.",
+      "incomplete": "Certaines sources sont partielles ; le fichier les indique.",
+      "invalid": "Choisissez une date de début antérieure ou égale à la date de fin, avec au plus 92 jours d'écart.",
+      "tooLarge": "Le périmètre contient trop de transitions. Réduisez les dates ou choisissez une seule section.",
+      "forbidden": "Vous n'avez pas l'autorisation pour ce périmètre de rapport.",
+      "unavailable": "Le service de rapports est indisponible sur ce serveur.",
+      "error": "Le rapport n'a pas pu être téléchargé. Réessayez."
+    }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Clients et comptes d’épargne en attente",
     "description": "Consultez les preuves enregistrées d’inscription des clients en six étapes.",
     "cases": "Dossiers d’inscription clients",
     "pldAlerts": "Alertes PLD à examiner",
@@ -13471,5 +14027,21 @@
       "INTEREST_VAT": "TVA sur les intérêts",
       "FEE_VAT": "TVA sur les frais"
     }
+  },
+  "mxIva": {
+    "summary": {
+      "principal": "Capital",
+      "ordinaryInterestVat": "TVA sur les intérêts ordinaires",
+      "fees": "Commissions",
+      "feeVat": "TVA sur les commissions",
+      "moratoryInterestVat": "TVA sur les intérêts de retard"
+    },
+    "loading": "Chargement de la ventilation de la TVA…",
+    "forbidden": "Vous n'avez pas l'autorisation de consulter la ventilation de la TVA.",
+    "stale": "La ventilation de la TVA ne correspond pas aux montants affichés. Rechargez le prêt pour la voir.",
+    "unavailableService": "La ventilation de la TVA n'est pas disponible. Les montants d'origine sont affichés.",
+    "ordinaryInterest": "Intérêts ordinaires",
+    "lateInterest": "Intérêts de retard",
+    "otherPenalties": "Autres pénalités"
   }
 }

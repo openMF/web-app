@@ -186,6 +186,24 @@ export class CashAllocationComponent implements OnInit {
     return (this.context?.cashiers ?? []).filter((cashier) => String(cashier.cashierId) !== String(sourceId));
   }
 
+  get previousUnclosedDrawer(): CashAllocationCashier | undefined {
+    if (this.operationType === 'SAFE_VAULT_OPENING') return undefined;
+    const destinationId = this.allocationForm.controls.destinationCashierId.value;
+    return this.destinationCashiers.find(
+      ({ cashierId, previousUnclosedBusinessDate }) =>
+        String(cashierId) === String(destinationId) && !!previousUnclosedBusinessDate
+    );
+  }
+
+  get canViewRegisterClosing(): boolean {
+    const permissions = this.authenticationService.getCredentials()?.permissions ?? [];
+    return (
+      permissions.includes('ALL_FUNCTIONS') ||
+      permissions.includes('ALL_FUNCTIONS_READ') ||
+      permissions.includes('READ_CASHIER_CLOSING')
+    );
+  }
+
   private get precision(): number {
     const value = this.selectedCurrency?.decimalPlaces;
     return Number.isInteger(value) && value! >= 0 && value! <= 12 ? value! : 0;
@@ -218,6 +236,7 @@ export class CashAllocationComponent implements OnInit {
       !this.receipt &&
       this.allocationForm.valid &&
       this.hasRequiredCashiers() &&
+      !this.previousUnclosedDrawer &&
       !this.insufficientSourceBalance &&
       this.denominations.length > 0 &&
       this.totalUnits > 0n

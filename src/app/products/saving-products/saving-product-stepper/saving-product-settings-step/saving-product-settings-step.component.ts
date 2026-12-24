@@ -193,6 +193,13 @@ export class SavingProductSettingsStepComponent implements OnInit {
 
   get savingProductSettings() {
     const formValue = { ...this.savingProductSettingsForm.value };
+    // Fineract has no lock-in flag. It keeps the saved lock-in when lockinPeriodFrequency is missing, and null
+    // removes it and its type. Null is sent only to remove the lock-in this product had, so a save that does not
+    // touch the lock-in leaves it as it is. The type is not sent as null: Fineract then can not show the request
+    // in the audit trail.
+    if (!formValue.enableLockinPeriod && this.savingProductsTemplate?.lockinPeriodFrequency > 0) {
+      formValue.lockinPeriodFrequency = null;
+    }
     delete formValue.enableLockinPeriod;
     return formValue;
   }

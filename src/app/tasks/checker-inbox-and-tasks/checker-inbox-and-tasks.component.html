@@ -77,6 +77,13 @@
                     [attr.aria-label]="'checkerInbox.review.pending' | translate: { count: checkerCount.count() }"
                     >{{ checkerCount.count() }}</span
                   >
+                } @else if (queue.path === 'checker-inbox' && checkerCount.unavailable()) {
+                  <span
+                    class="queue-count count-unavailable"
+                    role="img"
+                    [attr.aria-label]="'checkerInbox.review.countUnavailable' | translate"
+                    >–</span
+                  >
                 }
                 @if (queue.path === 'loan-approval' && loanApprovalCount !== null) {
                   <span class="queue-count">{{ loanApprovalCount }}</span>

@@ -8,9 +8,15 @@
 
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
-import { ActivatedRoute, Router } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
+import { ActivatedRoute, Router, provideRouter } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
+
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faBars } from '@fortawesome/free-solid-svg-icons';
+
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { environment } from 'environments/environment';
 
 import { SavingsService } from 'app/savings/savings.service';
 import { RecurringDepositsService } from '../recurring-deposits.service';
@@ -52,4 +58,70 @@ describe('RecurringDepositsAccountViewComponent', () => {
       expect(component.buttonConfig.options.map((option) => option.name)).not.toContain('Apply Annual Fees');
     }
   );
+});
+
+describe('RecurringDepositsAccountViewComponent notes tab', () => {
+  let originalRbacEnabled: boolean;
+
+  beforeEach(() => {
+    originalRbacEnabled = environment.productionModeEnableRBAC;
+    environment.productionModeEnableRBAC = true;
+  });
+
+  afterEach(() => {
+    environment.productionModeEnableRBAC = originalRbacEnabled;
+  });
+
+  async function renderTabs(permissions: string[]): Promise<string[]> {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [
+        RecurringDepositsAccountViewComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              recurringDepositsAccountData: {
+                accountNo: '000000003',
+                clientAccountNo: '000000001',
+                clientId: 1,
+                clientName: 'Test Client',
+                depositAmount: 1600,
+                depositPeriod: 12,
+                depositProductName: 'Test Recurring Deposit',
+                currency: { code: 'USD' },
+                status: { id: 300, code: 'savingsAccountStatusType.active', value: 'Active' },
+                summary: { accountBalance: 100 },
+                charges: []
+              },
+              savingsDatatables: []
+            })
+          }
+        },
+        { provide: RecurringDepositsService, useValue: {} },
+        { provide: SavingsService, useValue: {} },
+        { provide: MatDialog, useValue: {} },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } }
+      ]
+    }).compileComponents();
+
+    TestBed.inject(FaIconLibrary).addIcons(faBars);
+    const fixture = TestBed.createComponent(RecurringDepositsAccountViewComponent);
+    fixture.detectChanges();
+    return Array.from(fixture.nativeElement.querySelectorAll('nav a') as NodeListOf<HTMLElement>).map((link) =>
+      link.textContent.trim()
+    );
+  }
+
+  it('shows the notes tab to a user who can read savings notes', async () => {
+    expect(await renderTabs(['READ_SAVINGNOTE'])).toContain('labels.inputs.Notes');
+  });
+
+  it('hides the notes tab from a user who can not read savings notes', async () => {
+    expect(await renderTabs(['READ_SAVINGSACCOUNT'])).not.toContain('labels.inputs.Notes');
+  });
 });

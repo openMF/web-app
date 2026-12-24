@@ -88,7 +88,7 @@ const routes: Routes = [
         children: [
           {
             path: 'view',
-            data: { title: 'View Standing Instructions', breadcrumb: 'view', routeParamBreadcrumb: false },
+            data: { title: 'View Standing Instructions', breadcrumb: 'labels.text.View', routeParamBreadcrumb: false },
             component: ViewStandingInstructionsComponent,
             resolve: {
               standingInstructionsData: ViewStandingInstructionsResolver
@@ -107,7 +107,7 @@ const routes: Routes = [
             data: {
               title: 'List Account Transactions',
               breadcrumb: 'List Account Transactions',
-              routeParamBreadcrumb: 'List Account Transactions'
+              routeParamBreadcrumb: false
             },
             component: ListTransactionsComponent,
             resolve: {

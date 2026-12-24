@@ -18,6 +18,7 @@ import { AccountTransfersService } from '../account-transfers.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { ClientsService } from 'app/clients/clients.service';
 import { Dates } from 'app/core/utils/dates';
+import { AlertService } from 'app/core/alert/alert.service';
 
 describe('MakeAccountTransfersComponent', () => {
   it('limits a transfer from an overpaid loan to the overpaid amount', () => {
@@ -114,11 +115,11 @@ describe('MakeAccountTransfersComponent', () => {
       expect(component.beneficiaryForm.value.toAccountId).toBe('');
     });
 
-    it('searches clients in the selected office only', () => {
+    it('searches all clients of the selected office, also those in a group', () => {
       component.beneficiaryForm.patchValue({ toOfficeId: 3 });
       component.beneficiaryForm.patchValue({ toClientId: 'Yo' });
 
-      expect(getFilteredClients).toHaveBeenLastCalledWith('displayName', 'ASC', true, 'Yo', 3);
+      expect(getFilteredClients).toHaveBeenLastCalledWith('displayName', 'ASC', false, 'Yo', 3);
     });
 
     it('does not search clients until an office is selected', () => {
@@ -164,6 +165,65 @@ describe('MakeAccountTransfersComponent', () => {
       stale.next({ toAccountOptions: [{ id: 10 }] });
 
       expect(component.toAccountData).toEqual([]);
+    });
+  });
+
+  describe('makeTransfer', () => {
+    let route: any;
+    let navigate: jest.Mock;
+    let alert: jest.Mock;
+    let createAccountTransfer: jest.Mock;
+    let component: MakeAccountTransfersComponent;
+
+    beforeEach(() => {
+      route = {
+        data: of({ accountTransferTemplate: { fromClient: { id: 3, officeId: 1 } } }),
+        snapshot: { queryParams: {} }
+      };
+      navigate = jest.fn();
+      alert = jest.fn();
+      createAccountTransfer = jest.fn();
+      TestBed.configureTestingModule({
+        providers: [
+          { provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } },
+          { provide: ActivatedRoute, useValue: route },
+          { provide: Router, useValue: { navigate } },
+          { provide: AccountTransfersService, useValue: { createAccountTransfer } },
+          { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
+          { provide: ClientsService, useValue: {} },
+          { provide: Dates, useValue: { formatDate: () => '21 December 2026' } },
+          { provide: TranslateService, useValue: { instant: (key: string) => key } },
+          { provide: AlertService, useValue: { alert } }
+        ]
+      });
+      component = TestBed.runInInjectionContext(() => new MakeAccountTransfersComponent());
+      component.ngOnInit();
+      component.transferStepper = { next: jest.fn() } as any;
+    });
+
+    it('does not report success when the transfer is held for approval', () => {
+      createAccountTransfer.mockReturnValue(of({ commandId: 7, resourceId: null, rollbackTransaction: true }));
+
+      component.makeTransfer();
+
+      expect(component.transferSuccess).toBe(false);
+      expect(component.transferComplete).toBe(false);
+      // Submit stays disabled while the app leaves the page, so the command is not sent twice
+      expect(component.isLoading).toBe(true);
+      expect(component.transferStepper.next).not.toHaveBeenCalled();
+      expect(alert).toHaveBeenCalledWith(expect.objectContaining({ type: 'Pending Approval' }));
+      expect(navigate).toHaveBeenCalledWith(['../..'], { relativeTo: route });
+    });
+
+    it('reports success when the transfer is made', () => {
+      createAccountTransfer.mockReturnValue(of({ resourceId: 42 }));
+
+      component.makeTransfer();
+
+      expect(component.transferSuccess).toBe(true);
+      expect(component.transferReferenceId).toBe(42);
+      expect(component.transferStepper.next).toHaveBeenCalled();
+      expect(navigate).not.toHaveBeenCalled();
     });
   });
 });

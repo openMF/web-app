@@ -24,6 +24,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatFormField, MatLabel, MatError, MatSuffix, MatHint } from '@angular/material/form-field';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Edit Center Meetings Component
@@ -46,6 +47,7 @@ export class EditCenterMeetingComponent implements OnInit {
   private dateUtils = inject(Dates);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Minimum date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -198,6 +200,7 @@ export class EditCenterMeetingComponent implements OnInit {
       locale
     };
     this.centersService.updateCenterMeeting(this.centerId, data, this.calendarId).subscribe((response: any) => {
+      this.pendingApproval.handle(response);
       this.router.navigate(['../../'], { relativeTo: this.route });
     });
   }

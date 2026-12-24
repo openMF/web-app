@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort } from '@angular/material/sort';
@@ -25,6 +25,7 @@ import {
   MatRow
 } from '@angular/material/table';
 import { ActivatedRoute } from '@angular/router';
+import { Observable, Subject, takeUntil } from 'rxjs';
 
 /** Custom Services */
 import { UntypedFormBuilder, UntypedFormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -45,6 +46,12 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+
+/** One side of a mapping: its label and how to load its options. */
+interface MappingEntity {
+  name: string;
+  load: () => Observable<any>;
+}
 
 /**
  * Entity to Entity Mapping Component
@@ -82,6 +89,7 @@ export class EntityToEntityMappingComponent implements OnInit {
   private dialog = inject(MatDialog);
   private settingsService = inject(SettingsService);
   private translateService = inject(TranslateService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Stores entity to entity mapping data */
   entityMappings: string[] = [];
@@ -110,6 +118,40 @@ export class EntityToEntityMappingComponent implements OnInit {
   secondEntityData: any = [];
   firstMappingEntity: string;
   secondMappingEntity: string;
+
+  /** Emits when another mapping type is picked, to drop the pending requests of the previous one. */
+  private mappingChanged = new Subject<void>();
+  private offices: MappingEntity = { name: 'Office', load: () => this.systemService.getOffices() };
+  private roles: MappingEntity = { name: 'Role', load: () => this.systemService.getRoles() };
+  private loanProducts: MappingEntity = { name: 'Loan Products', load: () => this.systemService.getLoanProducts() };
+  private savingProducts: MappingEntity = {
+    name: 'Saving Products',
+    load: () => this.systemService.getSavingProducts()
+  };
+  private charges: MappingEntity = { name: 'Charges', load: () => this.systemService.getCharges() };
+  /** Both sides of each mapping type, by mapping type id. */
+  private mappingEntities: Record<number, MappingEntity[]> = {
+    1: [
+      this.offices,
+      this.loanProducts
+    ],
+    2: [
+      this.offices,
+      this.savingProducts
+    ],
+    3: [
+      this.offices,
+      this.charges
+    ],
+    4: [
+      this.roles,
+      this.loanProducts
+    ],
+    5: [
+      this.roles,
+      this.savingProducts
+    ]
+  };
 
   /** Data source for entity table. */
   datasource: MatTableDataSource<any>;
@@ -180,67 +222,40 @@ export class EntityToEntityMappingComponent implements OnInit {
   showFilters(id: number) {
     this.selectedMappingType = id;
     this.hasClickedFilters = false;
+    this.firstEntityData = [];
+    this.secondEntityData = [];
+    this.firstMappingEntity = undefined;
+    this.secondMappingEntity = undefined;
     this.fetchRelatedData(this.selectedMappingType);
     this.selectedFromId = 0;
     this.selectedToId = 0;
   }
 
-  /** Fetches data based on the selected mapping type */
+  /** Fetches the options of both sides of the selected mapping type, dropping answers of the previous one. */
   fetchRelatedData(id: number) {
     this.retrieveById = id;
     this.createFilterPreferenceForm();
-    switch (this.retrieveById) {
-      case 1:
-        this.systemService.getOffices().subscribe((response: any) => {
-          this.firstEntityData = response;
-          this.firstMappingEntity = 'Office';
-        });
-        this.systemService.getLoanProducts().subscribe((response: any) => {
-          this.secondEntityData = response;
-          this.secondMappingEntity = 'Loan Products';
-        });
-        break;
-      case 2:
-        this.systemService.getOffices().subscribe((response: any) => {
-          this.firstEntityData = response;
-          this.firstMappingEntity = 'Office';
-        });
-        this.systemService.getSavingProducts().subscribe((response: any) => {
-          this.secondEntityData = response;
-          this.secondMappingEntity = 'Saving Products';
-        });
-        break;
-      case 3:
-        this.systemService.getOffices().subscribe((response: any) => {
-          this.firstEntityData = response;
-          this.firstMappingEntity = 'Office';
-        });
-        this.systemService.getCharges().subscribe((response: any) => {
-          this.secondEntityData = response;
-          this.secondMappingEntity = 'Charges';
-        });
-        break;
-      case 4:
-        this.systemService.getRoles().subscribe((response: any) => {
-          this.firstEntityData = response;
-          this.firstMappingEntity = 'Role';
-        });
-        this.systemService.getLoanProducts().subscribe((response: any) => {
-          this.secondEntityData = response;
-          this.secondMappingEntity = 'Loan Products';
-        });
-        break;
-      case 5:
-        this.systemService.getRoles().subscribe((response: any) => {
-          this.firstEntityData = response;
-          this.firstMappingEntity = 'Role';
-        });
-        this.systemService.getSavingProducts().subscribe((response: any) => {
-          this.secondEntityData = response;
-          this.secondMappingEntity = 'Saving Products';
-        });
-        break;
-    }
+    this.mappingChanged.next();
+    const [
+      first,
+      second
+    ] = this.mappingEntities[id] ?? [];
+    first
+      ?.load()
+      .pipe(takeUntil(this.mappingChanged))
+      .subscribe((response: any) => {
+        this.firstEntityData = response;
+        this.firstMappingEntity = first.name;
+        this.changeDetectorRef.markForCheck();
+      });
+    second
+      ?.load()
+      .pipe(takeUntil(this.mappingChanged))
+      .subscribe((response: any) => {
+        this.secondEntityData = response;
+        this.secondMappingEntity = second.name;
+        this.changeDetectorRef.markForCheck();
+      });
   }
 
   /**
@@ -273,7 +288,6 @@ export class EntityToEntityMappingComponent implements OnInit {
    */
   showAddScreen(selectedType: number) {
     this.relId = selectedType;
-    this.fetchRelatedData(this.relId);
     const formfields: FormfieldBase[] = [
       new SelectBase({
         controlName: 'fromId',
@@ -324,7 +338,6 @@ export class EntityToEntityMappingComponent implements OnInit {
   showEditScreen(selectedMap: number, selectedType: number) {
     this.relId = selectedType;
     this.mapIdToEdit = selectedMap;
-    this.fetchRelatedData(this.relId);
     this.systemService.getMapIdData(selectedMap).subscribe((response: any) => {
       this.entityMap = response;
     });

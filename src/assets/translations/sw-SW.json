@@ -81,6 +81,8 @@
     "error": {
       "failedIds": "ID za rekodi zilizoshindwa:",
       "load": "Imeshindikana kupakia kikasha cha ukaguzi. Tafadhali jaribu utafutaji wako tena.",
+      "forbidden": "Fineract imemkatalia mtumiaji huyu ufikiaji wa kikasha cha ukaguzi. Mwombe msimamizi akague ruhusa zako za mkaguzi.",
+      "invalid": "Jibu la kikasha cha ukaguzi halikuweza kusomwa. Onyesha upya kikasha, na wasiliana na msimamizi wako tatizo likiendelea.",
       "permission": "Huna ruhusa ya kuchukua hatua kwenye vipengee vya ukaguzi katika orodha hii."
     },
     "review": {
@@ -93,15 +95,19 @@
       "dateError": "Weka tarehe halali, tarehe ya kuanza isiwe baada ya tarehe ya mwisho.",
       "bulkActions": "Vitendo vya maombi yaliyochaguliwa",
       "selected": "{{count}} yamechaguliwa",
+      "selectToAct": "Chagua angalau ombi moja linalosubiri linalostahiki ili kuliidhinisha, kulikataa au kulifuta.",
       "more": "Vitendo zaidi",
       "unknown": "Matokeo hayajulikani kwa maombi: {{ids}}. Onyesha upya na ukague rekodi ya ukaguzi kabla ya kuamua tena.",
       "requests": "Maombi yanayosubiri",
+      "emptyHint": "Mabadiliko ambayo watumiaji wengine huwasilisha kwa idhini ya pili huonekana hapa yakisubiri uamuzi. Tumia Onyesha upya kuangalia tena.",
+      "noMatchHint": "Hakuna ombi linalosubiri linalolingana na vichujio vya sasa. Weka upya vichujio ili kuona maombi yote yanayosubiri.",
       "resource": "Rasilimali",
       "unavailable": "Haipatikani",
       "reviewRequest": "Kagua ombi {{id}}",
       "ownRequest": "Huwezi kuidhinisha au kukataa ombi lako mwenyewe.",
       "ineligible": "Utambulisho wa mwombaji au ruhusa ya kukagua haipatikani. Ombi hili haliwezi kuchaguliwa.",
       "pending": "{{count}} yanasubiri",
+      "countUnavailable": "Idadi ya maombi yanayosubiri haipatikani",
       "newest": "Mapya kwanza",
       "oldest": "Ya zamani kwanza",
       "details": "Maelezo ya ombi",
@@ -126,6 +132,7 @@
       "confirmApprove": "Idhinisha maombi {{count}} yanayosubiri: {{ids}}",
       "confirmReject": "Kataa maombi {{count}} yanayosubiri: {{ids}}. Seva hii haiwezi kuhifadhi au kutuma maoni ya kukataa",
       "confirmDelete": "Futa maombi {{count}} yanayosubiri: {{ids}}. Kufuta huondoa rekodi ya ukaguzi inayosubiri na ni tofauti na kukataa. Taarifa sawa za ukaguzi huenda zisihifadhiwe",
+      "confirmDeleteScope": "Ombi la maker-checker linalosubiri pekee ndilo linafutwa, si mteja, akaunti au rekodi ya kifedha inayohusika.",
       "dateFormat": "Muundo wa tarehe",
       "locale": "Mipangilio ya eneo",
       "noLongerPending": "Ombi hili halisubiri tena. Onyesha upya kikasha.",
@@ -143,14 +150,14 @@
   },
   "cashInventory": {
     "title": "Ufuatiliaji wa hesabu ya fedha",
-    "description": "Kagua hesabu ya fedha na hundi kwa mtunzaji, aina ya muamala na sarafu.",
+    "description": "Kagua hesabu ya fedha na hundi kwa mtumiaji, aina ya muamala na sarafu.",
     "all": "Zote",
     "apply": "Tumia vichujio",
     "retry": "Jaribu tena",
     "lastUpdated": "Ilisasishwa mwisho",
     "lastCutOff": "Kufungwa kwa mwisho",
     "filters": {
-      "custodian": "Mtumiaji / Mtunzaji",
+      "custodian": "Mtumiaji",
       "transactionType": "Aina ya muamala",
       "currency": "Sarafu",
       "showLastCutOff": "Onyesha kufungwa kwa mwisho"
@@ -160,7 +167,7 @@
       "CHECK": "Hundi"
     },
     "columns": {
-      "user": "Mtumiaji / Mtunzaji",
+      "user": "Mtumiaji",
       "name": "Jina",
       "type": "Aina",
       "currency": "Sarafu",
@@ -181,7 +188,7 @@
       "context": "Imeshindwa kupakia vichujio vya hesabu ya fedha.",
       "inventory": "Imeshindwa kupakia hesabu ya fedha.",
       "forbidden": "Huna ruhusa ya kuona hesabu ya fedha.",
-      "custodianUnavailable": "Mtunzaji aliyechaguliwa hayupo au yuko nje ya wigo wako wa ufikiaji. Chagua mtunzaji mwingine au Zote.",
+      "custodianUnavailable": "Mtumiaji aliyechaguliwa hayupo au yuko nje ya wigo wako wa ufikiaji. Chagua mtumiaji mwingine au Zote.",
       "currencyUnsupported": "Sarafu iliyochaguliwa haijawezeshwa. Chagua sarafu nyingine au Zote.",
       "transactionTypeInvalid": "Aina ya muamala iliyochaguliwa haitumiki. Chagua Fedha taslimu, Hundi au Zote.",
       "invalidFilters": "Vichujio vilivyochaguliwa vimekataliwa. Vikague kisha utumie vichujio tena."
@@ -369,6 +376,7 @@
       "confirmPost": "Thibitisha na Uweke Kumbukumbu",
       "newOperation": "Operesheni Mpya",
       "preview": "Hakiki Muamala",
+      "resolvePreviousClosing": "Tatua suala la kufunga droo ya awali",
       "printReceipt": "Chapisha Risiti",
       "reprintReceipt": "Chapisha Risiti Tena",
       "retrySameTransaction": "Jaribu Tena Muamala Huu",
@@ -401,6 +409,7 @@
       "configuration": "Usanidi wa sarafu au madhehebu si sahihi. Mwombe msimamizi mwenye ruhusa akague orodha na usahihi wa sarafu.",
       "alreadyOpened": "Ufunguzi umekamilika kwa lengwa, tarehe ya biashara na sarafu hii. Tumia uhamisho unaoruhusiwa kuongeza fedha.",
       "drawerClosed": "Droo hii imelinganishwa. Ugawaji wa pesa taslimu haupatikani.",
+      "previousClosingRequired": "Funga droo ya tarehe ya kazi {{date}} kabla ya kuifungua tena.",
       "insufficientSource": "Ugawaji unazidi salio la pesa taslimu linalopatikana kwenye chanzo. Hakiki haipatikani; kagua salio rasmi na kiasi.",
       "sourceCashier": "Chagua mtunza fedha mkuu anayestahili na mwenye fedha kama chanzo.",
       "cashier": "Hakuna mgawo wa mtunza fedha anayestahili kwa ofisi na tarehe hii ya biashara.",
@@ -694,7 +703,8 @@
       "notFound": "Ombi la mkopo au bodi yake ya uanzishaji haikupatikana.",
       "generic": "Imeshindikana kupakia hali ya uanzishaji wa mkopo. Tafadhali jaribu tena.",
       "invalid": "Seva imerudisha ubao wa utoaji ambao haukuweza kuthibitishwa.",
-      "network": "Seva haipatikani. Angalia muunganisho wako na ujaribu tena."
+      "network": "Seva haipatikani. Angalia muunganisho wako na ujaribu tena.",
+      "crmUnavailable": "Makadirio ya Twenty CRM ya ombi hili hayapatikani au ni ya zaidi ya dakika moja. Jaribu tena baada ya muda mfupi."
     },
     "stages": {
       "ONBOARDING": "Usajili",
@@ -717,7 +727,8 @@
       "CANCELLED": "Imeghairiwa",
       "WITHDRAWN": "Imeondolewa",
       "WRITTEN_OFF": "Imefutwa",
-      "UNKNOWN": "Hali isiyotambulika"
+      "UNKNOWN": "Hali isiyotambulika",
+      "LOST": "Imepotea"
     },
     "fields": {
       "completedOn": "Imekamilika tarehe",
@@ -741,7 +752,10 @@
       "documents": "Nyaraka za mkopo",
       "notes": "Maelezo",
       "readOnly": "Ubao huu ni wa kusoma tu. Maendeleo ya kila hatua hurekodiwa na mitiririko ya kazi inayohusika na hatua hiyo.",
-      "title": "Vitendo vya haraka"
+      "title": "Vitendo vya haraka",
+      "transactions": "Miamala ya mkopo",
+      "loanBoard": "Hali ya uanzishaji wa mkopo",
+      "prospectOnly": "Ombi hili bado halina mkopo katika Mifos X. Hatua zake zinatoka kwenye makadirio ya Twenty CRM."
     },
     "aging": {
       "businessDate": "Tarehe ya biashara",
@@ -765,7 +779,14 @@
       "title": "Muda katika hatua ya sasa",
       "unavailable": "Muda wa hatua haupatikani kwenye seva hii.",
       "unknownDays": "Haijulikani",
-      "unknownNote": "Ushahidi wa kuingia kwenye hatua haupo au si sahihi, kwa hiyo muda katika hatua hauwezi kubainishwa."
+      "unknownNote": "Ushahidi wa kuingia kwenye hatua haupo au si sahihi, kwa hiyo muda katika hatua hauwezi kubainishwa.",
+      "inactivity": "Siku bila hatua",
+      "lastAction": "Hatua ya mwisho iliyorekodiwa",
+      "traffic": {
+        "YELLOW": "Siku 1–5",
+        "ORANGE": "Siku 6–10",
+        "RED": "Zaidi ya siku 10"
+      }
     },
     "dashboard": {
       "description": "Maombi ya mkopo yanayoendelea katika daraja la ofisi zako, kwa hatua ya sasa ya utoaji.",
@@ -793,7 +814,8 @@
         "allProducts": "Bidhaa zote",
         "office": "Tawi",
         "product": "Bidhaa ya mkopo",
-        "reset": "Weka upya vichujio"
+        "reset": "Weka upya vichujio",
+        "allProfiles": "Wasifu wote wa wateja"
       },
       "kpis": {
         "activeProspects": "Wateja watarajiwa wanaoendelea",
@@ -803,7 +825,9 @@
         "prospectNote": "Wateja watarajiwa ni wateja tofauti; mteja mmoja anaweza kuwa na maombi kadhaa.",
         "scoring": "Katika alama za kipimo",
         "stalled": "Wamekwama zaidi ya siku {{days}}",
-        "unknownAging": "Maombi {{count}} yenye muda usiojulikana hayahesabiwi kuwa kwa wakati."
+        "unknownAging": "Maombi {{count}} yenye muda usiojulikana hayahesabiwi kuwa kwa wakati.",
+        "scoreDistribution": "Mgawanyo wa alama",
+        "slaCompliance": "Uzingatiaji wa SLA"
       },
       "loading": "Inapakia dashibodi ya utoaji wa mikopo...",
       "scoringBreakdown": {
@@ -815,17 +839,19 @@
         "customer": "Mteja",
         "days": "Siku katika hatua",
         "description": "Maombi yaliyo katika hatua yao ya sasa kwa zaidi ya siku {{days}} za kalenda, marefu zaidi kwanza.",
-        "empty": "Hakuna maombi yaliyokwama kwa vichujio hivi.",
+        "empty": "Hakuna maombi yaliyozidi kikomo chekundu cha siku {{days}} za kalenda kwa vichujio hivi.",
         "noProspect": "Hakuna rekodi ya mteja mtarajiwa",
         "offsetLimit": "Ni maombi {{max}} ya kwanza yaliyokwama tu yanayoweza kupitiwa kwa kurasa. Punguza vichujio ili kuona mengine.",
         "openApplication": "Fungua hali ya utoaji ya ombi {{id}}",
         "prospect": "Mteja mtarajiwa {{id}}",
         "status": "Hali ya hatua",
         "title": "Maombi yaliyokwama",
-        "unassigned": "Hajapangiwa"
+        "unassigned": "Hajapangiwa",
+        "scope": "Hapa yanaorodheshwa tu maombi ambayo hayana hatua iliyorekodiwa kwa zaidi ya siku {{days}}. Maombi yote yanayoendelea yamehesabiwa katika viashiria vilivyo juu."
       },
       "tab": "Utoaji wa mikopo",
-      "title": "Dashibodi ya utoaji wa mikopo"
+      "title": "Dashibodi ya utoaji wa mikopo",
+      "emptyAll": "Hakuna maombi ya mkopo yanayoendelea yaliyorekodiwa katika muundo wa ofisi zako."
     },
     "progress": {
       "note": "Huhesabu tu hatua ambazo seva inaripoti zimekamilika. Hiki si kiwango cha maendeleo cha dashibodi.",
@@ -846,7 +872,11 @@
         "RPC": "RPC – Sajili ya Umma ya Biashara",
         "RUG": "RUG – Sajili ya Dhamana za Mali Zinazohamishika",
         "SAT": "SAT – Mamlaka ya Kodi",
-        "SYNTAGE": "Alama ya Syntage"
+        "SYNTAGE": "Alama ya Syntage",
+        "IDENTITY": "Utambulisho",
+        "BANK_STATEMENTS": "Taarifa za benki",
+        "LEGAL_DOCUMENTATION": "Nyaraka za kisheria",
+        "PAYMENT_CAPACITY": "Uwezo wa kulipa"
       },
       "description": "SAT, Ofisi ya Mikopo na Alama ya Syntage ni za lazima. RUG na RPC ni za taarifa na hazizuii maendeleo.",
       "missing": "Ushahidi wa lazima haupo.",
@@ -858,11 +888,31 @@
         "IN_PROGRESS": "Inaendelea",
         "PENDING": "Inasubiri",
         "REJECTED": "Imekataliwa",
-        "UNAVAILABLE": "Hakuna ushahidi"
+        "UNAVAILABLE": "Hakuna ushahidi",
+        "NOT_APPLICABLE": "Haitumiki",
+        "INVALID_EVIDENCE": "Ushahidi si halali",
+        "POLICY_UNRESOLVED": "Uamuzi kuhusu sera unasubiriwa"
       },
       "title": "Alama ya kipimo",
       "unavailable": "Ushahidi wa vipengele vya alama haupatikani kwenye seva hii.",
-      "unknownComponent": "Kipengele kisichotambulika"
+      "unknownComponent": "Kipengele kisichotambulika",
+      "mandatoryFilters": "Ukaguzi wa lazima",
+      "weightedComponents": "Vipengele vyenye uzani",
+      "optionalComponents": "Vipengele vya hiari",
+      "resultUnavailable": "Jumla ya alama na matokeo hayapatikani.",
+      "unavailablePoints": "— / {{max}}",
+      "outcomes": {
+        "PRE_APPROVED": "Imeidhinishwa awali",
+        "HUMAN_REVIEW": "Inakaguliwa"
+      },
+      "finalScore": "Alama ya mwisho",
+      "accumulatedPoints": "Alama zilizokusanywa",
+      "projectedOutcome": "Matokeo yanayotarajiwa · {{outcome}}",
+      "notFinalized": "Alama ya mwisho inasubiriwa",
+      "filtersPending": "Ukaguzi wa lazima unasubiriwa",
+      "statementMonths": "Miezi {{received}} imepokelewa · {{required}} inahitajika",
+      "paused": "Ombi limesitishwa",
+      "capacityPause": "Madeni yanachukua angalau asilimia 30 ya mapato."
     },
     "staff": {
       "none": "Hakuna afisa wa mikopo aliyepangiwa.",
@@ -876,54 +926,179 @@
       "entered": "{{stage}} imeanza",
       "note": "Imetengenezwa kwa nyakati zilizo kwenye ubao huu tu. Si historia kamili ya shughuli.",
       "title": "Nyakati za hatua zilizorekodiwa",
-      "updated": "{{stage}} imesasishwa"
+      "updated": "{{stage}} imesasishwa",
+      "humanDecision": "Uamuzi wa mtu",
+      "bureauAuthorization": "Idhini ya kuuliza ofisi ya mikopo",
+      "amlDecision": "Uamuzi wa AML/CFT",
+      "onboardingApproval": "Idhini ya usajili",
+      "committeeDecision": "Uamuzi wa kamati",
+      "auditTitle": "Historia ya ukaguzi wa maombi ya mkopo"
     },
     "tracker": {
       "label": "Mtiririko wa utoaji",
       "viewing": "Hatua iliyochaguliwa"
     },
     "unavailable": "Haipatikani",
-    "unknownStage": "Hatua isiyotambulika"
+    "unknownStage": "Hatua isiyotambulika",
+    "readOnly": "Kusoma tu",
+    "customerProfile": "Wasifu wa mteja",
+    "crmSync": "Usawazishaji na CRM",
+    "profiles": {
+      "SOLE_PROPRIETORSHIP": "Mfanyabiashara binafsi"
+    },
+    "sync": {
+      "available": "Imesawazishwa",
+      "missing": "Hakuna rekodi inayolingana kwenye CRM",
+      "stale": "Data ya CRM imepitwa na wakati"
+    },
+    "guidance": {
+      "title": "Hatua inayofuata inayohitajika",
+      "why": "{{stage}} bado haina ukamilishaji uliorekodiwa, hivyo hatua zinazofuata haziwezi kuanza.",
+      "whyLast": "{{stage}} ndiyo hatua ya mwisho na bado haina ukamilishaji uliorekodiwa.",
+      "stage": "Hatua inayohitaji umakini",
+      "evidence": "Ushahidi uliorekodiwa",
+      "recordedStatus": "Hali iliyorekodiwa: {{status}}",
+      "evidenceRecorded": "Ushahidi umerekodiwa, lakini bila ukamilishaji.",
+      "noEvidence": "Bado hakuna ushahidi uliorekodiwa kwa hatua hii.",
+      "department": "Idara inayohusika",
+      "assigned": "Mtu aliyepangiwa",
+      "unassigned": "Hakuna mtu mahususi aliyepangiwa. Idara inayohusika inashughulikia hatua hii.",
+      "recordedByLabel": "Mahali maendeleo yanaporekodiwa",
+      "following": "Hatua inayofuata",
+      "lastStage": "Hakuna. Hii ndiyo hatua ya mwisho.",
+      "noRequirementModel": "Seva haitoi mahitaji mahususi ya hatua hii, kwa hivyo vipengele vinavyokosekana haviwezi kuthibitishwa hapa.",
+      "specification": "Mwongozo kutoka kwa vipimo vya uanzishaji (si orodha iliyothibitishwa)",
+      "workflowNote": "Skrini iliyopo inatumia ruhusa zake na kanuni za maker-checker. Ubao huu unaonyesha matokeo yakisharekodiwa.",
+      "workflowUnavailable": "Skrini ya hatua hii haipatikani kwako hapa. Wasiliana na idara inayohusika.",
+      "noWorkflow": "Hakuna skrini ya Mifos X inayorekodi hatua hii. Inasasishwa mratibu wa Twenty CRM anapochapisha tukio la hatua.",
+      "allCompleted": "Hatua zote zina ukamilishaji uliorekodiwa. Hakuna hatua inayosubiri kwenye ubao huu.",
+      "currentUnknown": "Seva haionyeshi hatua ya sasa ni ipi, hivyo hatua inayofuata haiwezi kubainishwa.",
+      "terminal": "Uanzishaji uliishia kwenye {{stage}} kwa matokeo {{status}}. Hakuna hatua inayofuata.",
+      "outOfSequence": "{{stage}} imerekodiwa kuwa imekamilika, lakini hatua hizi za awali hazina ukamilishaji uliorekodiwa:",
+      "outOfSequenceKept": "Ukamilishaji uliorekodiwa unabaki kama ulivyoripotiwa. Hatua za awali bado zinahitaji ushahidi wake.",
+      "outOfSequenceCount": "{{count}} kati ya ukamilishaji huu ulirekodiwa kabla hatua za awali hazijathibitishwa.",
+      "recordedAhead": "Imerekodiwa mapema",
+      "notVerified": "Haijathibitishwa",
+      "waitingFor": "Hatua hii itaanza baada ya hatua hizi za awali kukamilika:",
+      "departments": {
+        "ONBOARDING": "Afisa wa biashara",
+        "COMPLIANCE": "Uzingatiaji, pamoja na uthibitishaji wa mfumo",
+        "PARAMETRIC_SCORE": "Uanzishaji, pamoja na alama za mfumo (Uanzishaji huidhinisha uchunguzi wa ofisi ya mikopo)",
+        "FILE_INTEGRATION": "Afisa wa biashara",
+        "CREDIT_ANALYSIS": "Mikopo na AML/CFT",
+        "APPROVAL": "Kamati ya mikopo",
+        "LEGAL_INSTRUMENTATION": "Sheria",
+        "DISBURSEMENT": "Uendeshaji",
+        "RECOVERY": "Ukusanyaji"
+      },
+      "steps": {
+        "ONBOARDING": "Sajili mteja mtarajiwa au mteja na uweke hati za utambulisho na za kodi.",
+        "COMPLIANCE": "Thibitisha vichujio vya lazima vya uzingatiaji vya mteja, ikiwemo KYC na AML.",
+        "PARAMETRIC_SCORE": "Thibitisha vichujio vya lazima (utambulisho, taarifa za benki na, kwa mashirika, katiba, hati za uwakilishi na RPC), kisha tathmini ofisi ya mikopo, uwezo wa kulipa, alama ya Syntage na maoni ya SAT. Ukaguzi wa RUG na RPC wa taarifa ni wa hiari.",
+        "FILE_INTEGRATION": "Afisa wa biashara anamsaidia mteja kuwasilisha vipengele vilivyowekwa alama ya Hatua inahitajika.",
+        "CREDIT_ANALYSIS": "Rekodi uchambuzi wa mkopo, ukaguzi wa binadamu alama zikiwa kati ya 60 na 79, na maoni ya AML/CFT.",
+        "APPROVAL": "Rekodi uamuzi wa kamati ya mikopo. Uidhinishaji katika Mifos X unafuata kanuni za maker-checker zilizowekwa.",
+        "LEGAL_INSTRUMENTATION": "Rekodi pendekezo, uthibitisho wa mteja na sahihi ya kielektroniki.",
+        "DISBURSEMENT": "Toa mkopo ulioidhinishwa katika Mifos X.",
+        "RECOVERY": "Fuatilia marejesho na ukusanyaji kwenye akaunti ya mkopo katika Mifos X."
+      },
+      "recordedBy": {
+        "ONBOARDING": "Usajili wa mteja mtarajiwa au uamilishaji wa mteja katika Mifos X, au tukio la usajili kutoka kwa mratibu wa Twenty CRM.",
+        "COMPLIANCE": "Uamuzi wa uthibitishaji wa KYC katika Mifos X, au tukio la uzingatiaji kutoka kwa mratibu.",
+        "PARAMETRIC_SCORE": "Matukio ya vipengele vya alama yaliyochapishwa na mratibu wa Twenty CRM.",
+        "EVENTS_ONLY": "Matukio ya hatua yaliyochapishwa na mratibu wa Twenty CRM pekee.",
+        "APPROVAL": "Uidhinishaji wa mkopo katika Mifos X, au tukio la uamuzi wa kamati kutoka kwa mratibu.",
+        "DISBURSEMENT": "Utoaji wa mkopo katika Mifos X.",
+        "RECOVERY": "Marejesho na kufungwa kwa mkopo katika Mifos X."
+      }
+    }
   },
   "acquisition": {
     "title": "Hali ya upataji",
+    "description": "Fuatilia mchakato wa upataji wa akaunti hii, kuanzia usajili wa kibiashara hadi utoaji wake wa kwanza.",
     "loading": "Inapakia hali ya upataji...",
     "empty": "Hakuna data ya hali ya upataji kwa akaunti hii.",
     "retry": "Jaribu tena",
     "currentStage": "Hatua ya sasa",
     "notAvailable": "Haipatikani",
+    "journey": "Mchakato wa upataji",
+    "step": "Hatua {{step}} kati ya {{total}}",
+    "viewTransaction": "Tazama muamala {{id}}",
     "errors": {
       "forbidden": "Huna ruhusa ya kuona hali hii ya upataji.",
       "notFound": "Hali ya upataji haikupatikana kwa akaunti hii.",
       "generic": "Imeshindikana kupakia hali ya upataji. Tafadhali jaribu tena."
     },
     "stages": {
-      "ONBOARDING": "Usajili wa kibiashara / Usajili",
-      "COMPLIANCE": "Jalada / Uzingatiaji",
-      "APPROVAL": "Uidhinishaji / Uthibitishaji wa kamati au udhibiti wa ndani",
-      "ACTIVATION": "Uanzishaji / Shughuli za kibiashara",
-      "DEPOSIT": "Amana / ATM",
-      "WITHDRAWAL": "Utoaji / ATM"
+      "ONBOARDING": "Usajili wa kibiashara / Uandikishaji",
+      "COMPLIANCE": "Faili / Uzingatiaji",
+      "APPROVAL": "Uidhinishaji / Udhibiti wa ndani",
+      "ACTIVATION": "Uanzishaji wa akaunti",
+      "DEPOSIT": "Amana",
+      "WITHDRAWAL": "Utoaji"
     },
     "statuses": {
-      "COMPLETED": "IMEKAMILIKA",
-      "CURRENT": "YA SASA",
-      "PENDING": "INASUBIRI",
-      "BLOCKED": "IMEZUIWA",
-      "CANCELLED": "IMEGHAFIRIWA",
-      "CLOSED": "IMEFUNGWA",
-      "FAILED": "IMESHINDWA",
-      "REJECTED": "IMEKATALIWA",
-      "WITHDRAWN": "IMEONDOLEWA",
-      "UNKNOWN": "HALI HAIPATIKANI"
+      "COMPLETED": "Imekamilika",
+      "CURRENT": "Inaendelea",
+      "PENDING": "Inasubiri",
+      "BLOCKED": "Imezuiwa",
+      "CANCELLED": "Imeghairiwa",
+      "CLOSED": "Imefungwa",
+      "FAILED": "Imeshindwa",
+      "REJECTED": "Imekataliwa",
+      "WITHDRAWN": "Imeondolewa",
+      "UNKNOWN": "Hali haipatikani"
     },
     "fields": {
       "completedOn": "Imekamilika tarehe",
       "sourceStatus": "Hali ya chanzo",
-      "actor": "Mhusika",
+      "actor": "Mtumiaji anayewajibika",
       "amount": "Kiasi",
       "accountStatus": "Hali ya akaunti",
-      "reason": "Sababu"
+      "reason": "Sababu",
+      "approvedOn": "Iliidhinishwa tarehe",
+      "activatedOn": "Ilianzishwa tarehe",
+      "transactionDate": "Tarehe ya muamala",
+      "area": "Idara inayowajibika",
+      "transaction": "Muamala",
+      "requirement": "Sharti linalosubiri"
+    },
+    "summary": {
+      "title": "Muhtasari wa upataji",
+      "status": "Hali",
+      "progress": "Maendeleo",
+      "completedCount": "Hatua {{completed}} kati ya {{total}} zimekamilika",
+      "allCompleted": "Hatua zote zimekamilika",
+      "blocked": "Upataji umezuiwa katika hatua ya {{stage}}."
+    },
+    "messages": {
+      "noReason": "Hakuna sababu iliyorekodiwa."
+    },
+    "areas": {
+      "COMMERCIAL_OPERATIONS": "Biashara / Uendeshaji",
+      "COMPLIANCE": "Uzingatiaji",
+      "INTERNAL_CONTROL": "Kamati / Udhibiti wa ndani",
+      "ATM": "ATM"
+    },
+    "requirements": {
+      "ONBOARDING": "Kamilisha usajili wa kibiashara wa mteja.",
+      "COMPLIANCE": "Idara ya uzingatiaji lazima ithibitishe faili ya mteja.",
+      "APPROVAL": "Kamati au udhibiti wa ndani lazima uthibitishe kuwa faili imekamilika.",
+      "ACTIVATION": "Idara ya biashara au uendeshaji lazima ianzishe akaunti.",
+      "DEPOSIT": "Rekodi amana ya kwanza kwenye akaunti.",
+      "WITHDRAWAL": "Rekodi utoaji wa kwanza kutoka kwenye akaunti."
+    },
+    "accountStatuses": {
+      "SUBMITTED_AND_PENDING_APPROVAL": "Imewasilishwa na inasubiri uidhinishaji",
+      "APPROVED": "Imeidhinishwa",
+      "ACTIVE": "Hai",
+      "TRANSFER_IN_PROGRESS": "Uhamisho unaendelea",
+      "TRANSFER_ON_HOLD": "Uhamisho umesitishwa",
+      "WITHDRAWN_BY_APPLICANT": "Imeondolewa na mwombaji",
+      "REJECTED": "Imekataliwa",
+      "CLOSED": "Imefungwa",
+      "PRE_MATURE_CLOSURE": "Imefungwa mapema",
+      "MATURED": "Imekomaa"
     }
   },
   "APP_NAME": "Mifos® X WebApp",
@@ -1453,6 +1628,8 @@
     "validation.emailInvalid": "Barua pepe si sahihi",
     "validation.requiredField": "{{label}} ni sehemu inayohitajika.",
     "validation.mustBeAtLeast": "{{field}} lazima iwe angalau {{min}}",
+    "validation.mustBeAtMost": "{{field}} lazima iwe isiyozidi {{max}}",
+    "validation.mustBeBetween": "{{field}} lazima iwe kati ya {{min}} na {{max}}",
     "validation.mustBePositive": "{{field}} lazima iwe nambari chanya.",
     "breach": {
       "alreadyDisabled": "Tathmini ya ukiukaji tayari imezimwa kwa mkopo huu.",
@@ -1925,6 +2102,7 @@
     "buttons": {
       "Add sub-account": "Ongeza akaunti ndogo",
       "Add sub-office": "Ongeza ofisi ndogo",
+      "Add employee": "Ongeza mfanyakazi",
       "Expand": "Panua",
       "Collapse": "Kunja",
       "Clone": "Nakili",
@@ -2066,6 +2244,7 @@
       "Edit Code": "Badilisha Msimbo",
       "Edit Criteria Definition": "Hariri Ufafanuzi wa Vigezo",
       "Edit Job Custom Parameters": "Hariri Vigezo Maalum vya Kazi",
+      "Edit Payment": "Hariri Malipo",
       "Edit Schedule": "Badilisha Ratiba",
       "Edit Survey": "Hariri Utafiti",
       "Enable": "Wezesha",
@@ -2095,6 +2274,7 @@
       "Hide Incentives": "Ficha Motisha",
       "Hide advanced search": "Ficha utafutaji wa kina",
       "Hide connection details": "Ficha maelezo ya muunganisho",
+      "Hide password": "Ficha nenosiri",
       "Home Screen Tour": "Ziara ya Skrini ya Nyumbani",
       "INCOMPLETE": "HAIJAKAMILIKA",
       "Import": "Ingiza",
@@ -2132,6 +2312,7 @@
       "Pay Charge": "Lipa Ada",
       "Payments": "Malipo",
       "Permissions": "Ruhusa",
+      "Edit Permissions": "Hariri ruhusa",
       "Pie Chart": "Jedwali la mdwara",
       "Post Dividend": "Chapisha Gawio",
       "Preview": "Onyesha awali",
@@ -2182,6 +2363,7 @@
       "Show connection details": "Onyesha maelezo ya muunganisho",
       "Show less": "Onyesha kidogo",
       "Show more": "Onyesha zaidi",
+      "Show password": "Onyesha nenosiri",
       "Signing in...": "Kuingia",
       "Staff": "Wafanyakazi",
       "Staff Assignment History": "Historia ya Kazi ya Wafanyakazi",
@@ -2218,6 +2400,7 @@
       "View Inactive Charges": "Tazama Gharama Isiyotumika",
       "View Incentives": "Tazama Vivutio",
       "View Journal Entries": "Tazama Maingizo ya Jarida",
+      "View My Requests": "Tazama Maombi Yangu",
       "View Receipt": "Angalia risiti",
       "View Standing Instructions": "Tazama Maagizo ya Kudumu",
       "View Transactions": "Tazama Shughuli",
@@ -2252,6 +2435,7 @@
       "Hide": "Ficha",
       "Sign In": "Ingia",
       "Sign Out": "Toka",
+      "Stay Signed In": "Endelea Kuingia",
       "Adjust": "Rekebisha",
       "Reverse": "Batilisha",
       "Create Tenant": "Unda tenant",
@@ -2275,7 +2459,11 @@
       "Report issue": "Ripoti tatizo",
       "Create Fee Refund": "Unda Marejesho ya Ada",
       "Stay on this page": "Baki kwenye ukurasa huu",
-      "Leave and discard changes": "Ondoka na utupe mabadiliko"
+      "Leave and discard changes": "Ondoka na utupe mabadiliko",
+      "Clear filters": "Futa vichujio",
+      "Clear selection": "Futa uteuzi",
+      "View Error Log": "Tazama Kumbukumbu ya Hitilafu",
+      "Open": "Fungua"
     },
     "catalogs": {
       "% Amount": "Kiasi",
@@ -2572,7 +2760,19 @@
       "Share Solidarity Fund": "Mfuko wa Mshikamano wa Hisa",
       "equals": "sawa na",
       "greater than": "kubwa kuliko",
-      "Fee Refund": "Marejesho ya Ada"
+      "Fee Refund": "Marejesho ya Ada",
+      "All types": "Aina zote",
+      "Core": "Msingi",
+      "Custom": "Maalum",
+      "Uncategorized": "Bila kategoria",
+      "Dates and holidays": "Tarehe na sikukuu",
+      "Events and integrations": "Matukio na miunganisho",
+      "Locked after setup": "Imefungwa baada ya kusanidi",
+      "Security": "Usalama",
+      "Suspended": "Imesimamishwa",
+      "Failed": "Imeshindwa",
+      "Never run": "Haijawahi kuendeshwa",
+      "Succeeded": "Imefanikiwa"
     },
     "commons": {
       "50 characters long": "Urefu wa herufi 50",
@@ -3100,6 +3300,7 @@
       "Selected Groups": "Vikundi Vilivyochaguliwa",
       "Selected Jobs": "Kazi Zilizochaguliwa",
       "Session Timeout": "Muda wa Kikao umekwisha",
+      "Session About to Expire": "Kipindi Kinakaribia Kuisha",
       "Settings": "Mipangilio",
       "Share Accounts": "Shiriki Akaunti",
       "Share Equity": "Shiriki Usawa",
@@ -3317,7 +3518,8 @@
       "Connection": "Muunganisho",
       "Versions": "Matoleo",
       "Session": "Kipindi",
-      "Unsaved Changes": "Mabadiliko ambayo hayajahifadhiwa"
+      "Unsaved Changes": "Mabadiliko ambayo hayajahifadhiwa",
+      "Why the last run failed": "Kwa nini uendeshaji wa mwisho ulishindwa"
     },
     "inputs": {
       "Search by name or GL code": "Tafuta kwa jina au msimbo wa GL",
@@ -3330,6 +3532,9 @@
       "Parent account": "Akaunti kuu",
       "Sub-accounts": "Akaunti ndogo",
       "Search by office name or external ID": "Tafuta kwa jina la ofisi au kitambulisho cha nje",
+      "Search by name, office or mobile number": "Tafuta kwa jina, ofisi au namba ya simu ya mkononi",
+      "Inactive": "Haitumiki",
+      "Employee": "Mfanyakazi",
       "Sub-offices": "Ofisi ndogo",
       "Tree": "Mti",
       "List": "Orodha",
@@ -4706,6 +4911,12 @@
       "Search Client": "Tafuta Mteja",
       "Search Journal Entries": "Tafuta Maingizo ya Jarida",
       "Search Permissions": "Tafuta Ruhusa",
+      "Allowed": "Inaruhusiwa",
+      "Changed": "Imebadilishwa",
+      "Granted": "Imetolewa",
+      "Not granted": "Haijatolewa",
+      "Permission": "Ruhusa",
+      "Search by permission name or code": "Tafuta kwa jina au msimbo wa ruhusa",
       "Select Action": "Chagua Kitendo",
       "Select Client Members for Transfer": "Chagua Wanachama Wateja kwa Uhamisho",
       "Select Currency": "Chagua Sarafu",
@@ -4793,6 +5004,7 @@
       "Supported Interest Refund Types": "Aina za Urejeshaji wa Riba Zinazotumika",
       "Survey": "Utafiti",
       "Survey Name": "Jina la Utafiti",
+      "Sync repayments with meeting": "Sawazisha marejesho na mkutano",
       "System Defined": "Mfumo Umefafanuliwa",
       "System Entries": "Maingizo ya Mfumo",
       "TERMS": "MASHARTI",
@@ -5449,7 +5661,11 @@
       "Supported Fee Refund Types": "Aina za Urejeshaji wa Ada Zinazotumika",
       "Skip Fee Refund Transaction Posting": "Ruka uchapishaji wa muamala wa kurejesha ada",
       "Total Interest Refund": "Jumla ya Marejesho ya Riba",
-      "Total Fee Refund": "Jumla ya Marejesho ya Ada"
+      "Total Fee Refund": "Jumla ya Marejesho ya Ada",
+      "Search reports": "Tafuta kwa jina, maelezo au kigezo",
+      "Search configurations": "Tafuta kwa jina, maelezo au thamani",
+      "Search jobs by name or short name": "Tafuta kazi kwa jina au jina fupi",
+      "Select all": "Chagua zote"
     },
     "links": {
       "Community": "Jumuiya",
@@ -5548,6 +5764,7 @@
       "Payments": "Malipo",
       "Payout Refund": "Marejesho ya Malipo",
       "Post Interest": "Chapisha Maslahi",
+      "Update Deposit Amount": "Sasisha kiasi cha amana",
       "Post Interest As On": "Chapisha Maslahi Kama Imewashwa",
       "Premature Close": "Premutoure Karibu",
       "Prepay Loan": "Lipa Mkopo",
@@ -5721,6 +5938,9 @@
       "Manage offices description": "Ofisi na matawi ya shirika lako na ngazi zake.",
       "Showing offices of total": "Inaonyesha ofisi {{shown}} kati ya {{total}}",
       "No offices match the search": "Hakuna ofisi inayolingana na utafutaji.",
+      "Manage employees description": "Wafanyakazi wa shirika lako, wamepangwa kwa ofisi wanayofanyia kazi.",
+      "Showing employees of total": "Inaonyesha wafanyakazi {{shown}} kati ya {{total}}",
+      "No employees match the search": "Hakuna mfanyakazi anayelingana na utafutaji.",
       "Selected offices of total": "Ofisi {{selected}} kati ya {{total}} zimechaguliwa",
       "Selecting an office also selects its sub-offices": "Kuchagua ofisi pia huchagua ofisi zake ndogo.",
       "Select at least one office": "Chagua angalau ofisi moja.",
@@ -5939,6 +6159,7 @@
       "Create Accounting Rule": "Tengeneza Kanuni ya Uhasibu",
       "Create Adhoc Query": "Unda Hoja ya Adhoc",
       "Create Breach": "Unda Uvunjaji",
+      "Create Cashier": "Unda Keshia",
       "Create Center": "Unda Kituo",
       "Create Charge": "Unda Malipo",
       "Create Client": "Unda Mteja",
@@ -6155,6 +6376,15 @@
       "Fund Mapping": "Ramani ya Fedha",
       "Funds are associated with loans": "Fedha zinahusishwa na mikopo",
       "GLAccount Balances Application": "Hii hurahisisha shirika linalotaka kuhamia Mifos kuhamisha salio la akaunti ya GL (kutoka maombi yao ya uhasibu iliyopo au mfumo wao wenyewe) hadi Mifos X Accounting.",
+      "GLIM Account View": "Mwonekano wa Akaunti ya GLIM",
+      "GLIM account not reloaded": "Kitendo kimefanyika, lakini mikopo iliyosasishwa haikuweza kupakiwa. Onyesha upya kabla ya kuendelea.",
+      "GLIM action may have been applied": "Huenda kitendo kimefanyika, lakini Fineract haikuthibitisha. Onyesha upya ili kuangalia mikopo kabla ya kujaribu tena.",
+      "GLIM members have different statuses": "Mikopo ya wanachama ina hali tofauti, kwa hivyo baadhi ya vitendo vya kikundi havipatikani.",
+      "GSIM account not fully loaded": "Akaunti zote za akiba za wanachama hazikuweza kupakiwa. Onyesha upya kabla ya kuendelea.",
+      "GSIM account not reloaded": "Kitendo kimefanyika, lakini akaunti za akiba zilizosasishwa hazikuweza kupakiwa. Onyesha upya kabla ya kuendelea.",
+      "GSIM action may have been applied": "Huenda kitendo kimefanyika, lakini Fineract haikukithibitisha. Onyesha upya ili kukagua akaunti za akiba kabla ya kujaribu tena.",
+      "GSIM members have different statuses": "Akaunti za akiba za wanachama zina hali tofauti, kwa hivyo baadhi ya vitendo vya kikundi havipatikani.",
+      "GSIM members not changed": "Kitendo hakikubadilisha akaunti ya akiba ya:",
       "GSIM Account View": "Mwonekano wa Akaunti ya GSIM",
       "Gap": "Tofauti",
       "General": "Mkuu",
@@ -6288,11 +6518,25 @@
       "No pending loans for approval": "Hakuna mikopo inayosubiri kupitishwa.",
       "No pending rescheduled loan available for this account": "Hakuna mkopo unaosubiri kuratibiwa tena unaopatikana kwa akaunti hii.",
       "No permissions found": "Hakuna ruhusa iliyopatikana",
+      "Permissions granted of total": "Ruhusa {{granted}} kati ya {{total}} zimetolewa",
+      "Unsaved permission changes": "Mabadiliko {{count}} hayajahifadhiwa",
+      "Permissions saved": "Ruhusa zimehifadhiwa.",
+      "Super user role cannot be edited": "Jukumu la Super user lina ruhusa zote na haliwezi kubadilishwa.",
+      "Role has all functions": "Jukumu hili lina ruhusa ya Kazi Zote, kwa hivyo linaweza kufanya kila kitu, bila kujali kilichochaguliwa hapa chini.",
+      "Allowed permission hint": "Jukumu linaweza kufanya kitendo hiki",
+      "Checker permission hint": "Jukumu linaweza kuidhinisha kitendo hiki wakati udhibiti wa maker-checker umewashwa",
       "No repayment schedule available": "Hakuna ratiba ya malipo inayopatikana",
       "No transaction data available": "Hakuna data ya miamala inayopatikana",
       "No transactions yet": "Bado hakuna miamala",
       "No repayments and disbursal": "Hakuna malipo na malipo yanayopatikana kwa mteja aliyechaguliwa na tarehe ya mkutano",
       "No meetings for collection sheet": "Hakuna kituo chenye mkutano katika tarehe iliyochaguliwa kwa mfanyakazi huyu",
+      "Collection sheet saved": "Karatasi ya makusanyo imehifadhiwa.",
+      "Collection sheet saved but not reloaded": "Karatasi ya makusanyo imehifadhiwa, lakini madeni yaliyosasishwa hayakuweza kupakiwa. Onyesha upya karatasi kabla ya kuingiza malipo zaidi.",
+      "Collection sheet sent but not reloaded": "Malipo yametumwa, lakini madeni yaliyosasishwa hayakuweza kupakiwa. Onyesha upya karatasi ili kuona kilichorekodiwa kabla ya kuingiza malipo tena.",
+      "Collection sheet partially saved": "Baadhi ya malipo hayakurekodiwa. Madeni yaliyo hapa chini ni ya sasa: kagua akaunti ambazo bado zinaonyesha deni kabla ya kuhifadhi tena.",
+      "Payments sent": "Malipo yaliyotumwa",
+      "Collection sheet payments may have been posted": "Huenda malipo yamerekodiwa, lakini Fineract haikuthibitisha. Onyesha upya karatasi ili kuona kilichorekodiwa kabla ya kuingiza malipo tena.",
+      "Recorded attendance unavailable": "Mahudhurio yaliyokwisha rekodiwa kwa mkutano huu hayakuweza kupakiwa. Chagua mahudhurio ya kila mteja kabla ya kuhifadhi.",
       "No dues for collection sheet": "Hakuna malipo ya mkopo au akiba yanayodaiwa kwa tarehe ya mkutano iliyochaguliwa",
       "No report data was generated": "Hakuna data ya ripoti iliyotolewa",
       "No reports match your filters": "Hakuna ripoti zinazolingana na vichungi",
@@ -6415,6 +6659,7 @@
       "Self service user will no longer be usable": "{{ username }} hataweza tena kutumika.",
       "Session timed out": "Muda wa kipindi umekwisha",
       "Session timed out after a period of inactivity": "Muda wa kipindi umekwisha baada ya muda wa kutofanya kazi",
+      "You will be signed out because of inactivity in": "Utaondolewa kwa sababu ya kutotumika baada ya",
       "Set or update office-level opening balances for GL accounts": "Weka au usasishe masalio ya kufungua ngazi ya ofisi kwa akaunti za GL",
       "Settings": "Mipangilio",
       "Settings saved successfully": "Mipangilio imehifadhiwa.",
@@ -6569,6 +6814,7 @@
       "View Tax Group": "Tazama Kikundi cha Ushuru",
       "View Teller": "Tazama Mtangazaji",
       "View Template": "Tazama Kiolezo",
+      "View Tenant": "Angalia tenant",
       "View Transaction": "Tazama Muamala",
       "View Transfer": "Tazama Uhamisho",
       "View User": "Tazama Mtumiaji",
@@ -7013,7 +7259,32 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Kwenye Windows na Linux, mikusanyiko ya vitufe vya AltGr kwenye sehemu za fomu haianzishi mikato.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Endesha Ripoti inatumia P na Ondoka inatumia O ili kuepuka migongano na mikato ya mfumo wa kompyuta ya mezani.",
       "Request sent for approval": "Ombi #{{commandId}} limetumwa kwa idhini. Litaanza kutumika mkaguzi atakapoliidhinisha kwenye kisanduku cha mkaguzi.",
-      "Sent for approval": "Ombi limetumwa kwa idhini. Litaanza kutumika mkaguzi atakapoliidhinisha kwenye kisanduku cha mkaguzi."
+      "Sent for approval": "Ombi limetumwa kwa idhini. Litaanza kutumika mkaguzi atakapoliidhinisha kwenye kisanduku cha mkaguzi.",
+      "No description": "Hakuna maelezo",
+      "No reports found": "Hakuna ripoti zilizopatikana.",
+      "No reports match the filters": "Hakuna ripoti zinazolingana na vichujio.",
+      "Report has no parameters": "Ripoti hii haina vigezo.",
+      "Reports could not be loaded": "Ripoti hazikuweza kupakiwa.",
+      "Reports summary": "Ripoti {{total}}: {{core}} za msingi na {{custom}} maalum",
+      "Configuration disabled": "{{name}} imezimwa",
+      "Configuration enabled": "{{name}} imewashwa",
+      "Configuration locked description": "Usanidi huu hauwezi kubadilishwa mara tu akaunti yoyote ya mkopo, akiba au hisa inapokuwepo.",
+      "Configurations could not be loaded": "Imeshindwa kupakia usanidi.",
+      "Configurations enabled summary": "Usanidi {{enabled}} kati ya {{total}} umewashwa",
+      "Global configurations description": "Mipangilio ya mfumo mzima inayodhibiti jinsi jukwaa linavyofanya kazi.",
+      "No configurations found": "Hakuna usanidi uliopatikana.",
+      "No configurations match the filters": "Hakuna usanidi unaolingana na vichujio.",
+      "Not set": "Haijawekwa",
+      "Scheduler active description": "Kazi zinazotumika huendeshwa kiotomatiki kulingana na ratiba zao.",
+      "Scheduler suspended description": "Kazi haziendeshwi kulingana na ratiba hadi mratibu awashwe. Bado unaweza kuziendesha mwenyewe.",
+      "Jobs selected": "{{count}} zimechaguliwa",
+      "Scheduler jobs could not be loaded": "Kazi za mratibu hazikuweza kupakiwa.",
+      "Scheduler status could not be loaded": "Hali ya mratibu haikuweza kupakiwa.",
+      "Not scheduled": "Haijapangwa",
+      "No jobs match the filters": "Hakuna kazi zinazolingana na vichujio.",
+      "No scheduler jobs found": "Hakuna kazi za mratibu zilizopatikana.",
+      "This job has not run yet": "Kazi hii bado haijaendeshwa.",
+      "No error message was recorded": "Hakuna ujumbe wa hitilafu uliorekodiwa."
     },
     "permissions": {
       "actions": {
@@ -7888,6 +8159,7 @@
     }
   },
   "languages": {
+    "az-AZ": "Azərbaycan (Kiazabajani)",
     "cs-CS": "Čeština (Kicheki)",
     "de-DE": "Deutsch (Kijerumani)",
     "en-US": "English (Kiingereza)",
@@ -8655,7 +8927,13 @@
       "unresolved": "Matokeo ya kufunga hayajathibitishwa. Usibadilishe ombi hili na ukague hali yake kabla ya kujaribu kufunga tena.",
       "statusUnavailable": "Hali ya sajili haikuweza kuthibitishwa. Pakia taarifa tena.",
       "refreshFailed": "Risiti iliyothibitishwa imehifadhiwa, lakini hali haikusasishwa. Kagua hali tena.",
-      "checkStatus": "Kagua hali ya kufunga"
+      "checkStatus": "Kagua hali ya kufunga",
+      "selfAuthorizationRejected": "Kufunga droo ya fedha lazima kuidhinishwe na mtumiaji mwingine.",
+      "supervisorHandoff": "Mwombe msimamizi aliyeidhinishwa afungue droo hii katika kipindi chake na athibitishe hesabu.",
+      "copyRegisterLink": "Nakili kiungo cha droo",
+      "validationFailed": "Ombi la kufunga limekataliwa. Kagua droo na fedha zilizotangazwa kabla ya kujaribu tena.",
+      "retrySameRequest": "Jaribu tena ombi lilelile",
+      "recoveryUnavailable": "Hifadhi ya kurejesha ombi la kufunga haipatikani. Pakia ukurasa upya kabla ya kutuma."
     },
     "operation": {
       "confirmText": "Ungependa kutuma amana hii ya mwisho ya {{cashier}} tarehe {{date}} kwa {{currency}}? Fedha: {{cash}}; hundi: {{checks}}."
@@ -8728,7 +9006,9 @@
       "amount": "Kiasi",
       "generatedAt": "Imetengenezwa",
       "totalRecords": "Jumla ya rekodi",
-      "notApplicable": "Haitumiki"
+      "notApplicable": "Haitumiki",
+      "unavailable": "Haipatikani",
+      "multipleCurrencies": "Sarafu nyingi"
     },
     "actions": {
       "search": "Tafuta",
@@ -8737,7 +9017,8 @@
       "denominationDetails": "Maelezo ya madhehebu",
       "reprintReceipt": "Chapisha risiti tena",
       "printResults": "Chapisha matokeo",
-      "retry": "Jaribu tena"
+      "retry": "Jaribu tena",
+      "printSummary": "Chapisha muhtasari wa muamala"
     },
     "states": {
       "loadingFilters": "Inapakia vichujio…",
@@ -8746,7 +9027,10 @@
       "loadingDenominations": "Inapakia maelezo ya madhehebu…",
       "noTransactions": "Hakuna miamala iliyopatikana.",
       "noDenominations": "Hakuna maelezo ya madhehebu kwa muamala huu.",
-      "selectTransaction": "Chagua muamala ili kuona maelezo yake."
+      "selectTransaction": "Chagua muamala ili kuona maelezo yake.",
+      "denominationsNotApplicable": "Muamala huu haukuhamisha fedha taslimu, kwa hivyo hauna madhehebu.",
+      "denominationsPartial": "Madhehebu yaliyorekodiwa hayalingani na kiasi cha fedha taslimu cha muamala huu; huenda mengine hayapo.",
+      "noChange": "Hakuna chenji iliyotolewa."
     },
     "errors": {
       "context": "Imeshindikana kupakia vichujio vya historia ya miamala.",
@@ -8761,7 +9045,10 @@
       "report": "Imeshindikana kupakia ripoti ya historia ya miamala."
     },
     "receipt": {
-      "reprintNotice": "Imechapishwa tena — nakala ya risiti asili"
+      "reprintNotice": "Imechapishwa tena — nakala ya risiti asili",
+      "summaryTitle": "Muhtasari wa muamala",
+      "summaryNotice": "Si risiti — imechapishwa kutoka kwa data iliyorekodiwa ya muamala",
+      "summaryHint": "Badala yake unaweza kuchapisha muhtasari wa data iliyorekodiwa."
     },
     "validation": {
       "dateRange": "Tarehe ya kuanzia lazima iwe kabla au sawa na tarehe ya mwisho.",
@@ -8770,6 +9057,52 @@
     "denominationTypes": {
       "BANKNOTE": "Noti",
       "COIN": "Sarafu"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Amana ya akiba",
+      "CASH_WITHDRAWAL": "Utoaji wa fedha taslimu",
+      "OPEN_SAVINGS_ACCOUNT": "Fungua akaunti ya akiba",
+      "SETTLE_RETURNED_CHECK": "Lipa hundi iliyorejeshwa",
+      "PAY_SERVICE": "Lipa huduma",
+      "PAY_CREDIT": "Lipa mkopo",
+      "ALLOCATE_CASH": "Gawa fedha taslimu",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Uhamisho wa fedha kati ya wahudumu",
+      "CASH_DRAWER_PICKUP": "Ukusanyaji wa fedha kwenye droo",
+      "ACCOUNT_TRANSFER": "Uhamisho kati ya akaunti",
+      "CASH_EXCHANGE": "Ubadilishaji wa fedha taslimu",
+      "CLOSE_CASHIER": "Ufungaji wa keshia",
+      "DEPOSIT_IN_TRANSIT": "Amana iliyo njiani",
+      "BANK_DEPOSIT": "Amana ya benki",
+      "CASH_ALLOCATION": "Mgao wa fedha taslimu",
+      "CASH_SETTLEMENT": "Malipo ya mwisho ya fedha taslimu",
+      "CASH_IN": "Fedha zinazoingia",
+      "CASH_OUT": "Fedha zinazotoka",
+      "CASHIER_TRANSACTION": "Muamala wa keshia",
+      "REVERSE_TRANSACTION": "Batilisha muamala",
+      "SAVINGS_WITHDRAWAL": "Utoaji wa akiba",
+      "SAVINGS_ACCOUNT_OPENING": "Ufunguzi wa akaunti ya akiba",
+      "RETURNED_CHECK_PAYMENT": "Malipo ya hundi iliyorejeshwa",
+      "LOAN_REPAYMENT": "Marejesho ya mkopo",
+      "SAFE_VAULT_OPENING": "Ufunguzi wa seifu",
+      "HEAD_CASHIER_ALLOCATION": "Utoaji kwa Mhudumu Mkuu wa Fedha",
+      "OPERATIONAL_TELLER_ALLOCATION": "Utoaji kwa Mhudumu wa Fedha wa Kawaida",
+      "CASHIER_RECONCILIATION": "Upatanisho wa keshia",
+      "CASH_OPERATION": "Operesheni ya fedha taslimu",
+      "NATIVE_CASHIER_TRANSACTION": "Muamala asili wa keshia",
+      "SERVICE_PAYMENT": "Malipo ya huduma",
+      "CREDIT_PAYMENT": "Malipo ya mkopo",
+      "INTERNAL_MOVEMENT": "Uhamisho wa ndani",
+      "MIXED": "Mchanganyiko",
+      "REVERSAL": "Ubatilishaji",
+      "PROCESSING": "Inachakatwa",
+      "OPEN": "Imefunguliwa",
+      "DEPOSIT_POSTED": "Amana imeingizwa",
+      "ACCOUNT_CREATED": "Akaunti imeundwa",
+      "APPROVED": "Imeidhinishwa",
+      "ACTIVATED": "Imewezeshwa",
+      "FUNDED": "Imewekewa fedha",
+      "SETTLED": "Imelipwa kikamilifu",
+      "RECONCILIATION_REQUIRED": "Inahitaji upatanisho"
     }
   },
   "enrollmentStatus": {
@@ -8928,7 +9261,10 @@
     "staleInventory": "Imeshindikana kusasisha akiba. Idadi zinazoonyeshwa ni rasimu; sasisha akiba tena kabla ya kumaliza.",
     "quantitiesCleared": "Baadhi ya thamani za noti au sarafu zimebadilika tangu usasishaji wa mwisho, hivyo idadi zake zimefutwa. Kagua ubadilishaji.",
     "outcomeUnknown": "Matokeo ya ubadilishaji hayakuweza kuthibitishwa. Jaribu tena ili kuyakagua kwa kumbukumbu ileile; hautashughulikiwa mara mbili.",
-    "receiptFailed": "Ubadilishaji umekamilika, lakini risiti yake haikuweza kupatikana. Chapisha risiti tena."
+    "receiptFailed": "Ubadilishaji umekamilika, lakini risiti yake haikuweza kupatikana. Chapisha risiti tena.",
+    "sessionActive": "Kipindi cha amana nyingi kinashikilia fedha taslimu za mteja katika droo hii. Kamilisha au ghairi kipindi hicho kabla ya kubadilisha fedha taslimu za {{currency}}.",
+    "noStock": "Droo hii haina fedha taslimu za {{currency}} katika tarehe ya biashara ya sasa.",
+    "noStockHint": "Weka fedha kwenye droo kupitia Ufunguzi na Utoaji wa Fedha Taslimu Kwenye Droo, kisha sasisha akiba."
   },
   "eod": {
     "cashier": "Keshia",
@@ -8989,7 +9325,14 @@
     "viewClosing": "Angalia kufunga",
     "completedAt": "Imekamilika saa",
     "continue": "Endelea",
-    "checksTitle": "Hundi za kufunga fedha kwa mwisho"
+    "checksTitle": "Hundi za kufunga fedha kwa mwisho",
+    "authorizationTitle": "Idhini ya keshia mkuu",
+    "authorizationRequired": "Keshia mkuu lazima aidhinishe kila ufungaji wa mwisho wa siku, hata uliosawazika. Mwombe aingize hapa jina lake la mtumiaji na nenosiri lake mwenyewe. Usishiriki nenosiri kamwe.",
+    "authorizationEligibility": "Keshia mkuu lazima awe mtu tofauti na wewe na keshia wa sajili hii, awe na ruhusa ya kuidhinisha ufungaji, na awe amepokea leo mgao wa keshia mkuu katika kila sarafu inayotumiwa na sajili hii.",
+    "authorizationKeyHint": "Nenosiri la keshia mkuu mwenyewe",
+    "authorizationRejected": "Hakuna kilichorekodiwa. Kagua jina la mtumiaji, nenosiri na mahitaji, kisha ujaribu tena.",
+    "balancesChanged": "Salio za sajili zimebadilika. Kagua jumla zilizosasishwa, kisha umwombe keshia mkuu aziidhinishe tena.",
+    "awaitingAuthorization": "Sajili bado iko wazi na hakuna kilichorekodiwa. Ili kuifunga, chagua Endelea na umwombe keshia mkuu aidhinishe ufungaji."
   },
   "transactionReversal": {
     "date": "Tarehe ya Muamala",
@@ -9395,6 +9738,9 @@
     }
   },
   "pendingProspects": {
+    "endpointUnavailable": "Utafutaji wa wateja watarajiwa haupatikani kwa sasa.",
+    "invalidResponse": "Seva ilitoa jibu batili la utafutaji wa wateja watarajiwa.",
+    "networkError": "Haikuwezekana kuunganisha kwenye seva.",
     "stageUnavailable": "Hatua ya mchakato haipatikani",
     "stepUnavailable": "Hatua inayosubiri haikuweza kubainishwa",
     "statusUnavailable": "Hali ya usajili haipatikani",
@@ -11849,6 +12195,87 @@
     "searchScope": "Utafutaji wa maandishi unahusu ukurasa huu tu. Chagua mteja aliyependekezwa kwa maombi yake yote; vichujio vya tarehe na bidhaa vinahusu matokeo yote.",
     "pendingScope": "Upangaji wa kurasa huhesabu maombi yanayosubiri. Ustahiki wa bidhaa hukaguliwa kwenye kila ukurasa."
   },
+  "commercialPortfolio": {
+    "applications": "Maombi",
+    "searchApplication": "Tafuta kwa kitambulisho cha ombi au mteja",
+    "encryptedFile": "Fungua faili iliyosimbwa ya mteja",
+    "noApplications": "Hakuna maombi yanayolingana na vichujio hivi.",
+    "title": "Dashibodi ya jalada la biashara",
+    "stale": "Imeshindwa kusasisha. Matokeo ya mwisho yaliyopatikana yanaonyeshwa.",
+    "crmUnavailable": "Twenty CRM haipatikani. Idadi na matokeo yanahusu data inayopatikana sasa.",
+    "crmStale": "Baadhi ya rekodi za Twenty CRM zimepitwa na wakati. Idadi na matokeo yanahusu data inayopatikana sasa.",
+    "inOrigination": "Katika mchakato wa utoaji wa mkopo",
+    "overTenDays": "Zaidi ya siku 10 bila hatua",
+    "cycleTime": "Muda wa mchakato wa utoaji wa mkopo",
+    "actionRequiredRate": "Kiwango cha maombi yanayohitaji hatua",
+    "tenDayCompliance": "Uzingatiaji wa kanuni ya siku kumi",
+    "funnel": "Faneli ya hatua",
+    "conversionUnavailable": "Kiwango cha ubadilishaji hakipatikani",
+    "overdueList": "Maombi bila hatua kwa zaidi ya siku 10",
+    "agingOrder": "Muda mrefu zaidi bila hatua kwanza",
+    "progress": "Maendeleo",
+    "crmStatus": "Hali katika Twenty CRM",
+    "applicationDetail": "Ombi lililochaguliwa",
+    "openBoard": "Fungua dashibodi ya ombi",
+    "operations": "Uendeshaji",
+    "loading": "Inapakia dashibodi ya utoaji wa mikopo...",
+    "error": "Imeshindwa kupakia dashibodi ya utoaji wa mikopo. Tafadhali jaribu tena.",
+    "empty": "Hakuna maombi yaliyokwama kwa vichujio hivi.",
+    "slaCompliance": "Uzingatiaji wa SLA",
+    "scoreDistribution": "Mgawanyo wa alama",
+    "profile": "Wasifu wa mteja",
+    "clearFilters": "Weka upya vichujio",
+    "applicationCount": "Maombi {{count}}",
+    "application": "Ombi",
+    "inactivity": "Siku bila hatua",
+    "score": "Alama",
+    "responsible": "Mfanyakazi anayehusika",
+    "recordedDecisions": "Uamuzi wa mtu",
+    "scores": {
+      "PRE_APPROVED": "Imeidhinishwa awali",
+      "HUMAN_REVIEW": "Inakaguliwa",
+      "REJECTED": "Imekataliwa",
+      "notFinalized": "Alama ya mwisho inasubiriwa"
+    },
+    "profiles": {
+      "NATURAL_PERSON": "Mtu binafsi",
+      "LEGAL_ENTITY": "Mtu wa kisheria",
+      "SOLE_PROPRIETORSHIP": "Mfanyabiashara binafsi"
+    },
+    "agingToday": "Hatua imerekodiwa leo",
+    "agingCompleted": "Imetolewa · haihesabiwi muda",
+    "kpiScope": "Takwimu zinajumuisha maombi yote yanayolingana na vichujio vilivyochaguliwa, si ukurasa huu pekee.",
+    "period": "Utoaji wa fedha na muda hadi utoaji vinahusu {{from}} – {{to}}.",
+    "disbursedCount": "Yaliyotolewa katika kipindi · {{count}}",
+    "categoryScope": "Idadi za makundi zinazingatia vichujio vingine vilivyochaguliwa. Maombi yenye hatua leo, kutotenda kusikojulikana au utoaji uliokamilika yanaonekana chini ya Yote pekee.",
+    "noSearchResults": "Hakuna maombi yanayolingana na utafutaji huu.",
+    "noCategoryApplications": "Hakuna maombi katika kundi hili la kutotenda yanayolingana na vichujio vilivyochaguliwa.",
+    "emptyPortfolio": "Hakuna maombi yanayoshughulikiwa wala yaliyotolewa katika kipindi hiki.",
+    "crmRowStale": "Data ya Twenty CRM imepitwa na wakati au haipatikani.",
+    "noVisibleApplications": "Hakuna maombi yaliyopatikana katika data iliyopo.",
+    "selectApplication": "Chagua ombi ili kuona historia yake.",
+    "historyCrmUnavailable": "Historia ya Twenty CRM ya ombi hili haipatikani au imepitwa na wakati.",
+    "historyTruncated": "Matukio 500 ya hivi karibuni yaliyorekodiwa pekee ndiyo yanaonyeshwa.",
+    "pendingItems": "Mambo yanayosubiri",
+    "actionRequired": "Hatua inahitajika",
+    "attentionScope": "Maombi ya ukurasa huu yaliyo hatarini, yaliyochelewa, yaliyozuiwa, yanayosubiri hatua au yenye mambo yanayosubiri yaliyorekodiwa.",
+    "attentionTotals": "Maombi yote yanayolingana: {{atRisk}} hatarini · {{overdue}} yamechelewa · {{unknown}} kutotenda hakujulikani",
+    "noAttention": "Hakuna ombi kwenye ukurasa huu lililo hatarini, lililochelewa, lililozuiwa au linalosubiri.",
+    "events": {
+      "STAGE_EVENT": "Tukio la hatua limerekodiwa",
+      "SCORE_COMPONENT_EVENT": "Kipengele cha alama kimerekodiwa",
+      "PROSPECT_REGISTERED": "Mteja mtarajiwa amesajiliwa",
+      "LOAN_SUBMITTED": "Ombi la mkopo limewasilishwa",
+      "LOAN_APPROVED": "Mkopo umeidhinishwa",
+      "LOAN_DISBURSED": "Mkopo umetolewa",
+      "CRM_STAGE_ENTERED": "Hatua ya CRM imeanza",
+      "CRM_STAGE_COMPLETED": "Hatua ya CRM imekamilika",
+      "CRM_STAGE_ACTION": "Kitendo cha hatua ya CRM",
+      "CRM_SCORE_COMPONENT": "Kipengele cha alama cha CRM",
+      "CRM_HUMAN_DECISION": "Uamuzi wa binadamu wa CRM",
+      "CRM_DEPOSIT_OFFER": "Ofa ya amana ya CRM"
+    }
+  },
   "commercialPipeline": {
     "tab": "Paneli ya biashara",
     "title": "Ufuatiliaji wa mchakato",
@@ -12344,81 +12771,210 @@
     }
   },
   "operations": {
-    "title": "Dashibodi ya shughuli",
-    "subtitle": "Kazi zinazosubiri za wateja watarajiwa na mikopo mahali pamoja. Idhini za mikopo zimewekwa rangi kulingana na muda wa kusubiri.",
-    "rule": "Mteja mtarajiwa hapaswi kuachwa bila ufuatiliaji zaidi ya siku 10.",
-    "ruleUnavailable": "Muda wa kusubiri na uwasilishaji wa moja kwa moja havipatikani. Tarehe za kiufundi hazithibitishi ukiukaji.",
-    "partialError": "Baadhi ya foleni hazikupakiwa. Data zake hazipatikani. Onyesha upya.",
-    "denied": "Huna ruhusa ya kusoma foleni hizi.",
-    "prospects": "Wateja watarajiwa",
-    "loadedCount": "{{count}} zimepakiwa",
-    "onboarding": "Uanzishaji wa usajili",
-    "registrations": "Usajili wa wateja watarajiwa",
-    "toApprove": "Za kuidhinisha",
-    "onTime": "Siku 1–5",
-    "atRisk": "Siku 6–10",
-    "overdue": "Zaidi ya siku 10",
-    "unknownAge": "Muda haupatikani",
-    "prospectScope": "Usajili na hatua za uanzishaji zinazosubiri zilizopakiwa tu. Jumla na muda wa wateja watarajiwa havipatikani.",
-    "loanScope": "Idadi ya idhini ni jumla ya seva. Muda wa kusubiri unahusu idhini zilizopakiwa pekee.",
-    "ageFilter": "Chuja kwa muda",
-    "search": "Tafuta kazi zilizopakiwa kwa mteja au rejea",
-    "loadedScope": "Inaonyesha {{count}} kati ya kazi {{total}} zilizopakiwa. Vichujio na mpangilio ni kwa kurasa zilizopakiwa tu.",
-    "clearArea": "Maeneo yote",
-    "selectTask": "Chagua kazi",
-    "area": "Eneo",
-    "missing": "Taarifa zinazokosekana",
-    "empty": "Hakuna kazi zinazolingana kwenye kurasa zilizopakiwa. Kurasa au vyanzo vingine vinaweza kuwa na kazi.",
-    "approval": "Idhini za mikopo",
-    "enrollment": "Uanzishaji wa wateja",
-    "sourcePage": "Ukurasa {{page}} · rekodi {{count}} · rekodi {{total}} zinazolingana",
-    "sourceError": "Haipatikani: upakiaji umeshindwa",
-    "sourceDenied": "Ruhusa inahitajika",
-    "requestedMissing": "Kazi haipo katika kurasa zilizoidhinishwa zilizopakiwa. Angalia kurasa za chanzo au rudi kwenye ubao.",
-    "statusSummary": "Muhtasari wa hali ya sasa",
-    "history": "Historia ya kazi",
-    "historyGap": "Historia haipatikani kwa kazi hii au ruhusa zako.",
-    "noEvents": "Hakuna matukio yaliyorekodiwa yaliyorejeshwa.",
-    "openFile": "Fungua faili",
-    "details": "Maelezo ya kazi",
-    "selectPrompt": "Chagua kazi inayosubiri kuona maelezo.",
-    "activity": "Kumbukumbu ya shughuli",
-    "activityScope": "Matukio 10 ya mwisho ya ukaguzi wa mikopo yaliyoidhinishwa. Historia nyingine haipatikani.",
-    "activityGap": "Ukaguzi haupatikani au unahitaji ruhusa za kusoma ukaguzi na mikopo.",
-    "allActivity": "Fungua ukaguzi",
-    "registration": "Usajili wa mteja mtarajiwa unasubiri",
-    "activation": "Uanzishaji wa mteja unasubiri",
-    "creditApproval": "Ombi la mkopo linasubiri idhini",
-    "openTask": "Fungua kazi ya dashibodi",
-    "statuses": {
-      "200": "Imeidhinishwa; inasubiri kutolewa",
-      "100": "Inasubiri idhini",
-      "PENDING": "Inasubiri",
-      "IN_PROGRESS": "Inaendelea",
-      "SUBMITTED": "Imewasilishwa"
+    "title": "Dashibodi ya Paneli ya Fedha",
+    "subtitle": "Wateja watarajiwa, mikopo na makusanyo katika mzunguko mzima wa maisha ya mteja.",
+    "readOnly": "Kusoma tu",
+    "syncLabel": "Usawazishaji wa Twenty CRM + Mifos X",
+    "syncStates": {
+      "synced": "Imesawazishwa",
+      "stale": "Imepitwa na wakati kwa sehemu",
+      "unavailable": "Twenty CRM haipatikani",
+      "unknown": "Hali haipatikani"
     },
+    "sla": "SLA ya usawazishaji · juu kabisa dakika 1",
     "refresh": "Onyesha upya",
+    "updated": "Imesasishwa {{time}}",
+    "businessDate": "Tarehe ya biashara {{date}}",
+    "denied": "Huna ruhusa ya kuona paneli ya fedha.",
+    "serviceUnavailable": "Huduma ya paneli ya fedha haipatikani kwenye seva hii. Hakuna takwimu zinazoonyeshwa.",
+    "summaryStale": "Kusasisha muhtasari kumeshindwa. Hesabu za mwisho zilizofaulu zinaonyeshwa.",
+    "summaryError": "Muhtasari haukuweza kupakiwa. Hesabu hazipatikani. Onyesha upya ujaribu tena.",
+    "syncWarning": {
+      "stale": "Baadhi ya rekodi za Twenty CRM zina zaidi ya dakika moja na zinaachwa hadi zitakaposawazishwa tena.",
+      "unavailable": "Data ya Twenty CRM haipatikani. Data ya Mifos X bado inaonyeshwa, lakini rekodi za CRM zinaweza kukosekana."
+    },
+    "lifecycle": "Mzunguko wa maisha ya mteja",
+    "step": "Hatua {{step}}",
+    "sources": {
+      "TWENTY_CRM": "Twenty CRM",
+      "TWENTY_CRM_MIFOS_X": "Twenty CRM + Mifos X",
+      "MIFOS_X": "Mifos X"
+    },
+    "sections": {
+      "PROSPECTS": "Wateja watarajiwa",
+      "CREDITS": "Mikopo",
+      "COLLECTIONS": "Makusanyo"
+    },
+    "sectionDenied": "Ruhusa inahitajika",
+    "pendingCount": "Zinazosubiri",
+    "cardAging": {
+      "red": "{{count}} zimechelewa",
+      "orange": "{{count}} ziko hatarini",
+      "yellow": "{{count}} zinahitaji uangalizi",
+      "unknown": "{{count}} hazijulikani"
+    },
     "loading": "Inapakia data",
-    "loans": "Mikopo",
-    "prospect": "Mteja mtarajiwa",
-    "loan": "Mkopo",
-    "pendingTasks": "Kazi Zinazongoja",
-    "all": "Wote",
-    "select": "Chagua",
-    "age": "Umri",
-    "task": "Kazi",
-    "unknown": "Haijulikani",
-    "days": "Siku {{count}}",
     "unavailable": "Haipatikani",
-    "disbursement": "Utoaji",
-    "previous": "Iliyotangulia",
-    "next": "Inayofuata",
-    "reference": "Rejeleo",
-    "status": "Status",
+    "coverage": {
+      "COLLECTIONS_REQUIRE_READ_AUDIT": "Makusanyo pia yanahitaji ruhusa ya kusoma ukaguzi.",
+      "CREDIT_PROSPECTS_REQUIRE_READ_LOAN": "Wateja watarajiwa wa mikopo wanahitaji ruhusa ya kusoma mikopo na hawahesabiwi.",
+      "DEPOSIT_INVESTMENT_PROSPECTS_UNAVAILABLE": "Wateja watarajiwa wa amana na uwekezaji kutoka Twenty CRM hawapatikani.",
+      "DEPOSIT_INVESTMENT_PROSPECTS_STALE": "Wateja watarajiwa wa amana na uwekezaji kutoka Twenty CRM wamepitwa na wakati.",
+      "DEPOSIT_INVESTMENT_PROSPECTS_MISSING": "Wateja watarajiwa wa amana na uwekezaji kutoka Twenty CRM wanakosekana.",
+      "other": "Baadhi ya vyanzo vya sehemu hii havipatikani."
+    },
+    "rule": {
+      "title": "Kanuni ya biashara ya siku {{days}}",
+      "exceeding": "Wateja watarajiwa wasio na hatua kwa zaidi ya siku {{days}}",
+      "target": "Lengo: {{target}}"
+    },
+    "pending": {
+      "PROSPECTS": "Wateja watarajiwa wanaosubiri",
+      "CREDITS": "Mikopo inayosubiri",
+      "COLLECTIONS": "Makusanyo yanayosubiri"
+    },
+    "total": "Kazi {{count}} zinazolingana",
+    "search": "Tafuta kwa ombi, mteja au mhusika",
+    "responsible": "Mhusika",
+    "allResponsible": "Wote",
+    "assignedToMe": "Nilizopewa",
+    "stageFilter": "Chuja kwa hatua",
+    "all": "Zote",
+    "stages": {
+      "NEW": "Mpya",
+      "DOCUMENTATION_IN_PROGRESS": "Nyaraka",
+      "KYC_VERIFICATION": "Uthibitishaji wa KYC",
+      "ACTION_REQUIRED": "Hatua inahitajika",
+      "HUMAN_REVIEW": "Ukaguzi wa binadamu",
+      "VERIFIED": "Imethibitishwa",
+      "UNMAPPED": "Hatua isiyolinganishwa",
+      "PARAMETRIC_SCORE": "Alama ya kiparametriki",
+      "FILE_INTEGRATION": "Uunganishaji wa faili",
+      "CREDIT_ANALYSIS": "Uchambuzi wa mkopo",
+      "APPROVAL": "Idhini",
+      "LEGAL_INSTRUMENTATION": "Urasimishaji wa kisheria",
+      "DISBURSEMENT": "Utoaji",
+      "IN_ARREARS": "Ina malimbikizo",
+      "CURRENT": "Iko sawa"
+    },
+    "ageFilter": "Chuja kwa siku bila hatua",
+    "agingFilters": {
+      "YELLOW": "Siku 1–5",
+      "ORANGE": "Siku 6–10",
+      "RED": "Zaidi ya siku 10"
+    },
+    "sectionForbidden": "Huna ruhusa ya kuona sehemu hii.",
+    "listStale": "Kusasisha orodha ya kazi kumeshindwa. Matokeo ya mwisho yaliyofaulu yanaonyeshwa.",
+    "listError": "Orodha ya kazi haikuweza kupakiwa. Onyesha upya ujaribu tena.",
+    "columns": {
+      "application": "Mteja mtarajiwa / ombi",
+      "stage": "Hatua",
+      "responsible": "Mhusika",
+      "lastAction": "Hatua ya mwisho",
+      "aging": "Muda"
+    },
+    "missing": "Taarifa inakosekana",
+    "unassigned": "Hajapewa",
+    "noAction": "Hakuna hatua iliyorekodiwa",
+    "unknown": "Haijulikani",
     "day": "Siku {{count}}",
-    "historyScope": "Matukio 10 ya mwisho ya mkopo yaliyorekodiwa kwa kazi iliyochaguliwa."
+    "days": "Siku {{count}}",
+    "empty": "Hakuna kazi zinazosubiri zinazolingana na vichujio hivi.",
+    "pagination": "Kurasa za kazi zinazosubiri",
+    "details": "Maelezo ya kazi",
+    "requestedMissing": "Kazi iliyounganishwa haipo kwenye paneli ya fedha au huwezi kuiona.",
+    "requestedFailed": "Kazi iliyounganishwa haikuweza kupakiwa. Onyesha upya ujaribu tena.",
+    "activationNotListed": "Uanzishaji wa mteja hushughulikiwa kwenye faili lake.",
+    "openClient": "Fungua mteja",
+    "openTask": "Fungua kazi ya dashibodi",
+    "selected": {
+      "PROSPECTS": "Mteja mtarajiwa aliyechaguliwa",
+      "CREDITS": "Mkopo uliochaguliwa",
+      "COLLECTIONS": "Makusanyo yaliyochaguliwa"
+    },
+    "application": "Ombi",
+    "withoutAction": "Siku {{count}} bila hatua",
+    "withoutActionOne": "Siku {{count}} bila hatua",
+    "sinceAction": "Iko sawa · siku {{count}} tangu hatua ya mwisho",
+    "sinceActionOne": "Iko sawa · siku {{count}} tangu hatua ya mwisho",
+    "unknownReasons": {
+      "NO_RECORDED_ACTION": "Muda haujulikani: hakuna hatua iliyorekodiwa.",
+      "NO_COLLECTION_ACTION_RECORDED": "Muda haujulikani: hakuna hatua ya makusanyo iliyorekodiwa kwa mkopo huu.",
+      "ACTION_AFTER_BUSINESS_DATE": "Muda haujulikani: hatua ya mwisho ina tarehe baada ya tarehe ya biashara."
+    },
+    "product": "Bidhaa",
+    "status": "Hali",
+    "crmStage": "Hatua ya CRM",
+    "office": "Tawi",
+    "pendingTask": "Kazi inayosubiri",
+    "score": "Alama ya kiparametriki",
+    "scoreOutcomes": {
+      "REJECTED": "Imekataliwa",
+      "HUMAN_REVIEW": "Ukaguzi wa binadamu",
+      "PRE_APPROVED": "Imeidhinishwa awali"
+    },
+    "loanAccount": "Akaunti ya mkopo",
+    "overdueAmount": "Kiasi kilichochelewa",
+    "overdueSince": "Imechelewa tangu",
+    "delinquency": "Uainishaji wa malimbikizo",
+    "noDelinquency": "Hakuna",
+    "delinquencyPaused": "Malimbikizo yamesitishwa",
+    "disbursedOn": "Ilitolewa tarehe",
+    "source": "Chanzo",
+    "syncStatus": {
+      "AVAILABLE": "Imesawazishwa",
+      "MISSING": "Inakosekana",
+      "STALE": "Imepitwa na wakati",
+      "UNAVAILABLE": "Haipatikani",
+      "LIVE": "Moja kwa moja"
+    },
+    "requirements": "Mahitaji yanayosubiri",
+    "timeline": "Ratiba ya mzunguko wa maisha",
+    "crmTimeline": "Ratiba ya CRM",
+    "historyForbidden": "Huna ruhusa ya kuona historia ya kazi hii.",
+    "historyUnavailable": "Historia haipatikani: kazi haikupatikana au Twenty CRM haiwezi kuithibitisha sasa.",
+    "historyGap": "Historia haikuweza kupakiwa. Onyesha upya ujaribu tena.",
+    "historyStale": "Kusasisha historia kumeshindwa. Ratiba ya mwisho iliyofaulu inaonyeshwa.",
+    "humanDecision": "Uamuzi wa binadamu",
+    "actor": {
+      "USER": "Mtumiaji wa Mifos X",
+      "CRM_USER": "Mtumiaji wa Twenty CRM",
+      "SYSTEM": "Mfumo"
+    },
+    "noTimestamp": "Hakuna muda uliorekodiwa",
+    "noEvents": "Hakuna matukio yaliyorekodiwa yaliyorejeshwa.",
+    "historyPartial": "Baadhi ya vyanzo huhifadhi hatua kuu tu au havipatikani kwako:",
+    "completeness": {
+      "PARTIAL": "sehemu",
+      "UNAVAILABLE": "haipatikani",
+      "NOT_AUTHORIZED": "hakuna ruhusa"
+    },
+    "slaPending": "SLA za saa za kazi bado hazijafafanuliwa. Muda huhesabiwa kwa siku za kalenda, na kwa nyaraka huanzia upakiaji wa hivi karibuni.",
+    "openFile": "Fungua faili ya mteja iliyosimbwa",
+    "fileForbidden": "Huna ruhusa ya kufungua faili hii ya mteja.",
+    "fileUnlinked": "Hakuna faili ya mteja ya Mifos X iliyothibitishwa iliyounganishwa na kazi hii.",
+    "selectPrompt": "Chagua kazi inayosubiri kuona maelezo yake.",
+    "report": {
+      "button": "Ripoti ya muda na mwenendo",
+      "title": "Upeo wa ripoti ya muda na mwenendo",
+      "fromDate": "Kuanzia",
+      "toDate": "Hadi",
+      "scope": "Sehemu",
+      "allSections": "Sehemu zote zilizoidhinishwa",
+      "download": "Pakua CSV",
+      "hint": "Acha tarehe tupu kwa mwezi wa biashara hadi leo. Ripoti inashughulikia siku 92 kwa juu kabisa na inajumuisha kila mpito uliorekodiwa katika upeo wake.",
+      "loading": "Inaandaa ripoti",
+      "done": "Ripoti imepakuliwa na mipito {{count}}.",
+      "incomplete": "Baadhi ya vyanzo si kamili; faili inavitaja.",
+      "invalid": "Chagua tarehe ya kuanza iliyo sawa au kabla ya tarehe ya mwisho, zisizozidi siku 92.",
+      "tooLarge": "Upeo una mipito mingi mno. Punguza tarehe au chagua sehemu moja.",
+      "forbidden": "Huna ruhusa kwa upeo huu wa ripoti.",
+      "unavailable": "Huduma ya ripoti haipatikani kwenye seva hii.",
+      "error": "Ripoti haikuweza kupakuliwa. Jaribu tena."
+    }
   },
   "onboardingPipeline": {
+    "pendingAccounts": "Wateja na akaunti za akiba zinazosubiri",
     "description": "Kagua ushahidi uliorekodiwa wa usajili wa wateja katika hatua sita.",
     "cases": "Kesi za usajili wa wateja",
     "pldAlerts": "Tahadhari za PLD za kukaguliwa",
@@ -13471,5 +14027,21 @@
       "INTEREST_VAT": "VAT ya riba",
       "FEE_VAT": "VAT ya ada"
     }
+  },
+  "mxIva": {
+    "summary": {
+      "principal": "Mtaji",
+      "ordinaryInterestVat": "VAT ya riba ya kawaida",
+      "fees": "Kamisheni",
+      "feeVat": "VAT ya kamisheni",
+      "moratoryInterestVat": "VAT ya riba ya kuchelewa"
+    },
+    "loading": "Inapakia mchanganuo wa VAT…",
+    "forbidden": "Huna ruhusa ya kuona mchanganuo wa VAT.",
+    "stale": "Mchanganuo wa VAT haulingani na kiasi kinachoonyeshwa. Pakia mkopo upya.",
+    "unavailableService": "Mchanganuo wa VAT haupatikani. Kiasi cha awali kinaonyeshwa.",
+    "ordinaryInterest": "Riba ya kawaida",
+    "lateInterest": "Riba ya kuchelewa",
+    "otherPenalties": "Adhabu nyingine"
   }
 }

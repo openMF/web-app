@@ -25,6 +25,12 @@
             </mat-option>
           }
         </mat-select>
+        @if (loanDeferredIncomeRecognitionForm.get('capitalizedIncomeCalculationType')?.hasError('required')) {
+          <mat-error>
+            {{ 'labels.inputs.Income capitalization calculation type' | translate }}
+            {{ 'labels.commons.is' | translate }} <strong>{{ 'labels.commons.required' | translate }}</strong>
+          </mat-error>
+        }
       </mat-form-field>
     }
     @if (enableIncomeCapitalization) {
@@ -37,6 +43,12 @@
             </mat-option>
           }
         </mat-select>
+        @if (loanDeferredIncomeRecognitionForm.get('capitalizedIncomeStrategy')?.hasError('required')) {
+          <mat-error>
+            {{ 'labels.inputs.Income capitalization strategy' | translate }} {{ 'labels.commons.is' | translate }}
+            <strong>{{ 'labels.commons.required' | translate }}</strong>
+          </mat-error>
+        }
       </mat-form-field>
     }
     @if (enableIncomeCapitalization) {
@@ -49,6 +61,12 @@
             </mat-option>
           }
         </mat-select>
+        @if (loanDeferredIncomeRecognitionForm.get('capitalizedIncomeType')?.hasError('required')) {
+          <mat-error>
+            {{ 'labels.inputs.Income type' | translate }} {{ 'labels.commons.is' | translate }}
+            <strong>{{ 'labels.commons.required' | translate }}</strong>
+          </mat-error>
+        }
       </mat-form-field>
     }
   </div>
@@ -67,6 +85,12 @@
             </mat-option>
           }
         </mat-select>
+        @if (loanDeferredIncomeRecognitionForm.get('buyDownFeeCalculationType')?.hasError('required')) {
+          <mat-error>
+            {{ 'labels.inputs.Buy down fee calculation type' | translate }} {{ 'labels.commons.is' | translate }}
+            <strong>{{ 'labels.commons.required' | translate }}</strong>
+          </mat-error>
+        }
       </mat-form-field>
     }
     @if (enableBuyDownFee) {
@@ -79,6 +103,12 @@
             </mat-option>
           }
         </mat-select>
+        @if (loanDeferredIncomeRecognitionForm.get('buyDownFeeStrategy')?.hasError('required')) {
+          <mat-error>
+            {{ 'labels.inputs.Buy down fee strategy' | translate }} {{ 'labels.commons.is' | translate }}
+            <strong>{{ 'labels.commons.required' | translate }}</strong>
+          </mat-error>
+        }
       </mat-form-field>
     }
     @if (enableBuyDownFee) {
@@ -91,6 +121,12 @@
             </mat-option>
           }
         </mat-select>
+        @if (loanDeferredIncomeRecognitionForm.get('buyDownFeeIncomeType')?.hasError('required')) {
+          <mat-error>
+            {{ 'labels.inputs.Buy down fee income type' | translate }} {{ 'labels.commons.is' | translate }}
+            <strong>{{ 'labels.commons.required' | translate }}</strong>
+          </mat-error>
+        }
       </mat-form-field>
     }
 

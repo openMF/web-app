@@ -25,6 +25,7 @@ import {
   MatRow
 } from '@angular/material/table';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { DateFormatPipe } from 'app/pipes/date-format.pipe';
 
 /**
  * View provisioning journal entries component.
@@ -47,7 +48,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatHeaderRow,
     MatRowDef,
     MatRow,
-    MatPaginator
+    MatPaginator,
+    DateFormatPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -82,8 +84,8 @@ export class ViewProvisioningJournalEntriesComponent implements OnInit {
    * @param {ActivatedRoute} route Activated Route.
    */
   constructor() {
-    this.route.data.subscribe((data: { provisioningJournalEntry: any }) => {
-      this.provisioningJournalEntryData = data.provisioningJournalEntry.pageItems;
+    this.route.data.subscribe((data: { provisioningJournalEntries: any }) => {
+      this.provisioningJournalEntryData = data.provisioningJournalEntries.pageItems;
     });
   }
 

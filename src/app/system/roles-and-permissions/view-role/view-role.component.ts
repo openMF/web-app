@@ -7,30 +7,80 @@
  */
 
 /** Angular Imports  */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormGroup, Validators, FormArray, ReactiveFormsModule } from '@angular/forms';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
-import * as _ from 'lodash';
+import { CdkFixedSizeVirtualScroll, CdkVirtualForOf, CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
+import { MatIconButton } from '@angular/material/button';
+import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
+import { MatPrefix } from '@angular/material/form-field';
+import { MatTooltip } from '@angular/material/tooltip';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { Observable } from 'rxjs';
+
+/** Custom Services */
 import { SystemService } from '../../system.service';
+import {
+  PermissionCheckBox,
+  PermissionData,
+  PermissionTreeNode,
+  PermissionTreePage
+} from '../../permission-tree/permission-tree-page';
 
 /** Custom Components */
-import { TranslateService } from '@ngx-translate/core';
 import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dialog.component';
 import { DisableDialogComponent } from '../../../shared/disable-dialog/disable-dialog.component';
 import { EnableDialogComponent } from '../../../shared/enable-dialog/enable-dialog.component';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { NgClass } from '@angular/common';
-import { MatList, MatListItem } from '@angular/material/list';
-import { MatDivider } from '@angular/material/divider';
-import { MatCheckbox } from '@angular/material/checkbox';
-import { MatIcon } from '@angular/material/icon';
-import { MatIconButton } from '@angular/material/button';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /** Custom Service Zitadel */
 import { environment } from '../../../../environments/environment';
 import { AuthService } from 'app/zitadel/auth.service';
+
+/** Suffix of the permission that lets a role approve an action made by another user. */
+const CHECKER_SUFFIX = '_CHECKER';
+
+/** Name of the role that has every permission and can't be changed. */
+const SUPER_USER_ROLE = 'Super user';
+
+/** Permission of a role, as returned by `GET /roles/{roleId}/permissions`. */
+export type RolePermission = PermissionData;
+
+/** Role with its permissions, as returned by `GET /roles/{roleId}/permissions`. */
+export interface RoleDetails {
+  id: number;
+  name: string;
+  description?: string;
+  disabled: boolean;
+  permissionUsageData: RolePermission[];
+}
+
+/** The check box of the Allowed or Checker column of a row. */
+export type PermissionColumn = PermissionCheckBox;
+
+/** A row of the permission tree. */
+export interface PermissionRow {
+  type: 'group' | 'entity' | 'permission';
+  key: string;
+  label: string;
+  /** Code shown next to the name of a permission. */
+  code?: string;
+  /** Depth of the row in the tree. */
+  level: number;
+  /** One entry per ancestor level, used to draw the guide lines. */
+  guides: number[];
+  expandable: boolean;
+  expanded: boolean;
+  /** Permissions granted under the row. */
+  granted: number;
+  /** Permissions under the row. */
+  total: number;
+  allow: PermissionColumn;
+  checker: PermissionColumn;
+  /** Whether a permission under the row has an unsaved change. */
+  changed: boolean;
+}
 
 /**
  * View Role and Permissions Component
@@ -42,398 +92,153 @@ import { AuthService } from 'app/zitadel/auth.service';
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     FaIconComponent,
-    MatList,
-    MatListItem,
-    NgClass,
-    MatDivider,
-    MatCheckbox,
-    MatIcon,
-    MatIconButton
+    MatIconButton,
+    MatPrefix,
+    MatTooltip,
+    MatButtonToggleGroup,
+    MatButtonToggle,
+    CdkVirtualScrollViewport,
+    CdkFixedSizeVirtualScroll,
+    CdkVirtualForOf
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ViewRoleComponent implements OnInit {
+export class ViewRoleComponent extends PermissionTreePage<PermissionRow> {
   private route = inject(ActivatedRoute);
   private systemService = inject(SystemService);
   private router = inject(Router);
-  private formBuilder = inject(UntypedFormBuilder);
-  private translateService = inject(TranslateService);
-  dialog = inject(MatDialog);
   private authService = inject(AuthService);
+  dialog = inject(MatDialog);
 
-  /** Role Permissions Data */
-  rolePermissionService: any;
-  /** Stores the current grouping */
-  currentGrouping: string = '';
-  /** Stores the previous grouping */
-  previousGrouping = '';
-  /** Stores Grouping Data */
-  groupings: string[] = [];
-  /** Stores the selected role */
-  selectedItem = '';
-  /** Checks if its disabled */
-  isDisabled: Boolean = true;
-  /** Checks if there is any change in data */
-  checkboxesChanged: Boolean = false;
-  /** Stores backup values */
-  bValuesOnly: string[] = [];
-  /** Role ID */
-  roleId: any;
-  /** Creates permission form  */
-  formGroup!: UntypedFormGroup;
-  /** Creates Backup form */
-  backupform!: UntypedFormGroup;
-  /** Temporarily stores Permission data */
-  tempPermissionUIData: {
-    [key: string]: {
-      permissions: { code: string; id: number; selected?: boolean }[];
-    };
-  } = {};
-  /** Stores permissions */
-  permissions: {
-    permissions: { code: string; id: number }[];
-  } = { permissions: [] };
-  /** Search text for filtering permissions */
-  searchText = '';
-  /** Filtered permissions across all groupings */
-  filteredPermissions: { code: string; id: number; grouping: string }[] = [];
-  /** Whether search mode is active */
-  isSearchActive = false;
-  /** Match counts per grouping when searching */
-  groupingMatchCounts: { [key: string]: number } = {};
-  /** Filtered permissions for the currently selected grouping */
-  filteredGroupPermissions: { code: string; id: number }[] = [];
-  /** Add role zitadel */
+  /** Role shown on the page. */
+  role: RoleDetails;
+  /** Role ID. */
+  roleId: string;
 
-  /**
-   * Retrieves the roledetails data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {SystemService} systemService System Service.
-   * @param {Router} router Router for navigation.
-   * @param {FormBuilder} formBuilder Form Builder.
-   * @param {MatDialog} dialog Shared Dialog Boxes.
-   * @param {TranslateService} translateService Translate Service.
-   */
+  protected readonly savedMessage = 'labels.text.Permissions saved';
+
   constructor() {
-    this.route.data.subscribe((data: any) => {
-      this.rolePermissionService = data.roledetails;
+    super();
+    this.route.data.pipe(takeUntilDestroyed()).subscribe((data: { roledetails: RoleDetails }) => {
+      this.role = data.roledetails;
+      this.setPermissions(data.roledetails?.permissionUsageData ?? []);
+    });
+    this.route.params.pipe(takeUntilDestroyed()).subscribe((params: { id: string }) => {
+      this.roleId = params.id;
     });
   }
 
-  /**
-   * Groups all the data on init
-   */
-  ngOnInit() {
-    this.permissions = {
-      permissions: []
-    };
-    this.createForm();
-    this.groupRules();
-    this.selectedItem = 'special';
-    this.showPermissions('special');
-    this.route.params.subscribe((routeParams: any) => {
-      this.roleId = routeParams.id;
-    });
+  /** Whether the role is the Super user, which can't be changed. */
+  get isSuperUser(): boolean {
+    return this.role?.name === SUPER_USER_ROLE;
   }
 
-  /**
-   * creates the form to display and edit permissions
-   */
-  createForm() {
-    this.formGroup = this.formBuilder.group({
-      roster: this.formBuilder.array(
-        this.rolePermissionService.permissionUsageData.map((elem: any) => this.createMemberGroup(elem))
-      )
-    });
+  /** Whether Enable, Disable and Delete are blocked: for the Super user, and while permission changes are unsaved or being saved. */
+  get roleActionsDisabled(): boolean {
+    return this.isSuperUser || this.saving || this.hasUnsavedChanges();
   }
 
-  createMemberGroup(permission: any): UntypedFormGroup {
-    return this.formBuilder.group({
-      ...permission,
-      ...{
-        code: [
-          permission.code,
-          Validators.required
-        ],
-        selected: [
-          { value: permission.selected, disabled: true },
-          Validators.required
-        ]
-      }
-    });
+  /** Whether the role can do everything, whatever else is granted. */
+  get hasAllFunctions(): boolean {
+    return this.saved.has('ALL_FUNCTIONS');
   }
 
-  /**
-   * Groups the permissions based on rules
-   */
-  groupRules() {
-    this.tempPermissionUIData = {};
-    for (const i in this.rolePermissionService.permissionUsageData) {
-      if (this.rolePermissionService.permissionUsageData[i]) {
-        if (this.rolePermissionService.permissionUsageData[i].grouping !== this.currentGrouping) {
-          this.currentGrouping = this.rolePermissionService.permissionUsageData[i].grouping;
-          this.groupings.push(this.currentGrouping);
-          this.tempPermissionUIData[this.currentGrouping] = { permissions: [] };
-        }
-        const temp = {
-          code: this.rolePermissionService.permissionUsageData[i].code,
-          id: +i,
-          selected: this.rolePermissionService.permissionUsageData[i].selected
-        };
-        this.tempPermissionUIData[this.currentGrouping].permissions.push(temp);
-      }
-    }
-  }
-
-  /**
-   * Displays the permission for selected role
-   * @param grouping Selected Role
-   */
-  showPermissions(grouping: string) {
-    this.permissions = this.tempPermissionUIData[grouping];
-    this.selectedItem = grouping;
-    this.previousGrouping = grouping;
-    this.updateFilteredGroupPermissions();
-  }
-
-  /**
-   * Formats the Role Name
-   * @param string String
-   */
-  formatName(string: string) {
-    if (!string) {
-      return string;
-    }
-    // Try to translate first
-    const translationKey = `labels.catalogs.${string}`;
-    const translated = this.translateService.instant(translationKey);
-
-    // If translation exists (and is different from key), use it
-    if (translated && translated !== translationKey) {
-      return translated;
-    }
-
-    // Otherwise, format the original string
-    if (string.indexOf('portfolio_') > -1) {
-      string = string.replace('portfolio_', '');
-    }
-    if (string.indexOf('transaction_') > -1) {
-      const temp = string.split('_');
-      string = temp[1] + ' ' + temp[0].charAt(0).toUpperCase() + temp[0].slice(1) + 's';
-    }
-    string = string.charAt(0).toUpperCase() + string.slice(1);
-    return string;
-  }
-
-  /**
-   * Gets the translated role description
-   * @param description Role description
-   */
-  getTranslatedRoleDescription(description: string): string {
-    const translationKey = 'labels.inputs.This role provides all application permissions';
-    const plainEnglishDescription = 'This role provides all application permissions';
-    const normalized = (description || '').trim().replace(/\.$/, '');
-
-    if (normalized === plainEnglishDescription) {
-      return translationKey;
+  /** Description of the role, translated when it is the default description of the Super user. */
+  get description(): string {
+    const description = this.role?.description || '';
+    const normalized = description.trim().replace(/\.$/, '');
+    if (normalized === 'This role provides all application permissions') {
+      return this.translateService.instant('labels.inputs.This role provides all application permissions');
     }
     return description;
   }
 
   /**
-   * Formats the permission from permission code
-   * @param name String
+   * Grants the permissions of a check box, or revokes them when they are all granted.
+   * @param {PermissionColumn} column The check box.
    */
-  permissionName(name: string): string {
-    name = (name || '').trim();
-
-    // Special case: reports replace READ with View
-    if (this.previousGrouping === 'report') {
-      name = name.replace(/^READ_/, 'VIEW_');
-    }
-
-    // Split into action + entity at the first underscore
-    const underscoreIndex = name.indexOf('_');
-    if (underscoreIndex === -1) {
-      const key = `labels.permissions.actions.${name}`;
-      const t = this.translateService.instant(key);
-      return t !== key ? t : this.titleCase(name);
-    }
-
-    const action = name.substring(0, underscoreIndex);
-    const entity = name.substring(underscoreIndex + 1);
-
-    const actionKey = `labels.permissions.actions.${action}`;
-    const translatedAction = this.translateService.instant(actionKey);
-    const actionResult = translatedAction !== actionKey ? translatedAction : this.titleCase(action);
-
-    const entityKey = `labels.permissions.entities.${entity}`;
-    const translatedEntity = this.translateService.instant(entityKey);
-    const entityResult = translatedEntity !== entityKey ? translatedEntity : this.titleCase(entity.replace(/_/g, ' '));
-
-    return `${actionResult} ${entityResult}`;
+  toggleColumn(column: PermissionColumn): void {
+    this.setSelected(column.codes, !column.checked);
   }
 
-  private titleCase(str: string): string {
-    return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
+  /** Saves the changed permissions. */
+  savePermissions(): void {
+    this.save();
   }
 
-  /**
-   * Filters permissions across all groupings based on search text
-   * @param searchValue Search input value
-   */
-  filterPermissions(searchValue: string) {
-    this.searchText = searchValue;
-    if (!searchValue || searchValue.trim() === '') {
-      this.isSearchActive = false;
-      this.filteredPermissions = [];
-      this.groupingMatchCounts = {};
-      this.filteredGroupPermissions = [];
-      return;
-    }
-    this.isSearchActive = true;
-    const lowerSearch = searchValue.toLowerCase();
-    this.filteredPermissions = [];
-    this.groupingMatchCounts = {};
-    for (const grouping of this.groupings) {
-      const group = this.tempPermissionUIData[grouping];
-      if (group) {
-        let count = 0;
-        for (const perm of group.permissions) {
-          const readableName = this.permissionName(perm.code).toLowerCase();
-          if (readableName.includes(lowerSearch) || perm.code.toLowerCase().includes(lowerSearch)) {
-            this.filteredPermissions.push({
-              code: perm.code,
-              id: perm.id,
-              grouping
-            });
-            count++;
-          }
-        }
-        this.groupingMatchCounts[grouping] = count;
-      }
-    }
-    this.updateFilteredGroupPermissions();
+  protected saveRequest(permissions: Record<string, boolean>): Observable<unknown> {
+    return this.systemService.updateRolePermission(this.roleId, { permissions });
   }
 
-  /**
-   * Updates the filtered permissions for the currently selected grouping
-   */
-  updateFilteredGroupPermissions() {
-    if (!this.isSearchActive || !this.permissions) {
-      this.filteredGroupPermissions = [];
-      return;
-    }
-    const lowerSearch = this.searchText.toLowerCase();
-    this.filteredGroupPermissions = this.permissions.permissions.filter((perm) => {
-      const readableName = this.permissionName(perm.code).toLowerCase();
-      return readableName.includes(lowerSearch) || perm.code.toLowerCase().includes(lowerSearch);
-    });
+  protected canEdit(): boolean {
+    return !this.isSuperUser;
   }
 
-  /**
-   * Clears the search field and returns to grouping view
-   */
-  clearSearch() {
-    this.searchText = '';
-    this.isSearchActive = false;
-    this.filteredPermissions = [];
-    this.groupingMatchCounts = {};
-    this.filteredGroupPermissions = [];
+  /** An action and its checker permission are shown on one row. */
+  protected itemKey(code: string): string {
+    return code.endsWith(CHECKER_SUFFIX) ? code.slice(0, -CHECKER_SUFFIX.length) : code;
   }
 
-  /**
-   * Backups the values
-   */
-  backupCheckValues() {
-    this.backupform = _.cloneDeep(this.formGroup) as UntypedFormGroup;
-  }
-
-  /**
-   * Restores the checkboxes to previous data on clicking cancel
-   */
-  restoreCheckboxes() {
-    this.formGroup = _.cloneDeep(this.backupform) as UntypedFormGroup;
-  }
-
-  isRoleEnable(value: any) {
-    return value;
-  }
-
-  editRoles() {
-    this.isDisabled = false;
-    this.formGroup.controls.roster.enable();
-  }
-
-  /**
-   * Cancel the changes
-   */
-  cancel() {
-    this.isDisabled = true;
-    this.formGroup.controls.roster.disable();
-  }
-
-  /**
-   * Submits the modified permissions
-   */
-  submit() {
-    const value = this.formGroup.get('roster')?.value;
-    const data: { [key: string]: boolean } = {};
-    const permissionData = {
-      permissions: {}
+  protected parentRow(node: PermissionTreeNode): PermissionRow {
+    // Like Select All and Clear, the check boxes only grant or revoke the permissions that match the search and the filter.
+    const shownCodes = node.items.flatMap((item) => this.shownCodes(item));
+    return {
+      type: node.type === 'group' ? 'group' : 'entity',
+      key: node.key,
+      label: node.label,
+      level: node.level,
+      guides: node.guides,
+      expandable: true,
+      expanded: node.expanded,
+      granted: this.selectedCount(node.codes),
+      total: node.codes.length,
+      allow: this.checkBox(shownCodes.filter((code) => !this.isCheckerCode(code))),
+      checker: this.checkBox(shownCodes.filter((code) => this.isCheckerCode(code))),
+      changed: node.codes.some((code) => this.isChanged(code))
     };
-    for (let i = 0; i < value.length; i++) {
-      data[value[i].code] = value[i].selected;
-    }
-    permissionData.permissions = data;
-    this.formGroup.controls.roster.disable();
-    this.checkboxesChanged = false;
-    this.isDisabled = true;
-    this.systemService.updateRolePermission(this.roleId, permissionData).subscribe((response: any) => {});
   }
 
-  /**
-   * Selects all the permission of a particular role
-   */
-  selectAll() {
-    const roster = this.formGroup.get('roster') as FormArray | null;
-    if (!roster) return;
-    for (let i = 0; i < this.permissions.permissions.length; i++) {
-      roster.at(this.permissions.permissions[i].id).patchValue({
-        selected: true
-      });
-    }
+  protected itemRow(node: PermissionTreeNode): PermissionRow {
+    const [item] = node.items;
+    return {
+      type: 'permission',
+      key: node.key,
+      label: node.label,
+      code: item.key,
+      level: node.level,
+      guides: node.guides,
+      expandable: false,
+      expanded: false,
+      granted: this.selectedCount(node.codes),
+      total: node.codes.length,
+      allow: this.checkBox(node.codes.filter((code) => !this.isCheckerCode(code))),
+      checker: this.checkBox(node.codes.filter((code) => this.isCheckerCode(code))),
+      changed: node.codes.some((code) => this.isChanged(code))
+    };
   }
 
-  /**
-   * Deselects all the permissions of a particular role
-   */
-  deselectAll() {
-    const roster = this.formGroup.get('roster') as FormArray | null;
-    if (!roster) return;
-    for (let i = 0; i < this.permissions.permissions.length; i++) {
-      roster.at(this.permissions.permissions[i].id).patchValue({
-        selected: false
-      });
-    }
+  private isCheckerCode(code: string): boolean {
+    return code.endsWith(CHECKER_SUFFIX);
   }
 
   /**
    * Deletes the Role and redirects to Roles and Permissions.
    */
   deleteRole() {
+    if (this.roleActionsDisabled) {
+      return;
+    }
     const deleteRoleDialogRef = this.dialog.open(DeleteDialogComponent, {
       data: { deleteContext: this.translateService.instant('labels.inputs.Role') + ' ' + this.roleId }
     });
     deleteRoleDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.systemService.deleteRole(this.roleId).subscribe(() => {
           if (environment.OIDC.oidcServerEnabled) {
             this.authService.deleteRole(this.roleId);
           }
           this.router.navigate(['/system/roles-and-permissions']);
         });
-      } else {
       }
     });
   }
@@ -442,15 +247,17 @@ export class ViewRoleComponent implements OnInit {
    * Enables the Role and redirects to Roles and Permissions.
    */
   enableRolesConfirmation() {
+    if (this.roleActionsDisabled) {
+      return;
+    }
     const enableRoleDialogRef = this.dialog.open(EnableDialogComponent, {
       data: { enableContext: this.translateService.instant('labels.inputs.Role') + ' ' + this.roleId }
     });
     enableRoleDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.enable) {
+      if (response?.enable) {
         this.systemService.enableRole(this.roleId).subscribe(() => {
           this.router.navigate(['/system/roles-and-permissions']);
         });
-      } else {
       }
     });
   }
@@ -459,15 +266,17 @@ export class ViewRoleComponent implements OnInit {
    * Disables the Role and redirects to Roles and Permissions.
    */
   disableRolesConfirmation() {
-    const deleteRoleDialogRef = this.dialog.open(DisableDialogComponent, {
+    if (this.roleActionsDisabled) {
+      return;
+    }
+    const disableRoleDialogRef = this.dialog.open(DisableDialogComponent, {
       data: { disableContext: this.translateService.instant('labels.inputs.Role') + ' ' + this.roleId }
     });
-    deleteRoleDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.disable) {
+    disableRoleDialogRef.afterClosed().subscribe((response: any) => {
+      if (response?.disable) {
         this.systemService.disableRole(this.roleId).subscribe(() => {
           this.router.navigate(['/system/roles-and-permissions']);
         });
-      } else {
       }
     });
   }

@@ -7,13 +7,13 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationExtras, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
 /** rxjs Imports */
-import { catchError } from 'rxjs/operators';
+import { catchError, finalize } from 'rxjs/operators';
 import { of } from 'rxjs';
 
 /** Custom Services */
@@ -100,6 +100,7 @@ import { environment } from 'environments/environment';
 export class LoansViewComponent extends LoanProductBaseComponent implements OnInit {
   readonly anpaAccess = inject(AnpaAccessService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);
   loansService = inject(LoansService);
   private translateService = inject(TranslateService);
@@ -180,6 +181,7 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
    * Loads account metadata that is not required to activate the General route.
    * This keeps the account header and General tab responsive while the optional
    * datatable navigation and arrears display configuration are retrieved.
+   * The page is already drawn by then, so each answer has to ask for a redraw.
    */
   loadDeferredRouteData(): void {
     this.datatablesReady = false;
@@ -189,6 +191,7 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
       .getLoanDataTables(appTable)
       .pipe(
         catchError(() => of([])),
+        finalize(() => this.changeDetectorRef.markForCheck()),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((loanDatatables: any) => {
@@ -205,6 +208,7 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
       .getConfigurationByName('loan-arrears-delinquency-display-data')
       .pipe(
         catchError(() => of({ value: 0 })),
+        finalize(() => this.changeDetectorRef.markForCheck()),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((loanArrearsDelinquencyConfig) => {
@@ -232,7 +236,8 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
       }
     }
     this.setConditionalButtons();
-    if (this.router.url.includes('clients')) {
+    // A JLG loan belongs to a client in a group, so the borrower is the client even when opened from the group.
+    if (this.loanDetailsData.clientName || this.router.url.includes('clients')) {
       this.entityType = 'Client';
     } else if (this.router.url.includes('groups')) {
       this.entityType = 'Group';
@@ -267,7 +272,10 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
       return; // Keep all datatables if product ID is not available or invalid
     }
 
-    this.loansService.getEntityDataTableChecks().subscribe({
+    const entityChecks$ = this.loansService
+      .getEntityDataTableChecks()
+      .pipe(finalize(() => this.changeDetectorRef.markForCheck()));
+    entityChecks$.subscribe({
       next: (response: any) => {
         const entityChecks = response?.pageItems || [];
 

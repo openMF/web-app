@@ -40,7 +40,7 @@
         <button
           mat-raised-button
           color="primary"
-          [disabled]="financialActivityMappingForm.pristine"
+          [disabled]="financialActivityMappingForm.pristine || !financialActivityMappingForm.valid"
           *mifosxHasPermission="'UPDATE_FINANCIALACTIVITYACCOUNT'"
         >
           {{ 'labels.buttons.Submit' | translate }}

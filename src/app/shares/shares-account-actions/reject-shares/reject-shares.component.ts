@@ -32,11 +32,13 @@ import { RejectShareDialogComponent } from './reject-share-dialog/reject-share-d
 /** Custom Serices */
 import { SharesService } from 'app/shares/shares.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { Dates } from 'app/core/utils/dates';
 import { NgClass } from '@angular/common';
 import { MatTooltip } from '@angular/material/tooltip';
 import { StatusLookupPipe } from '../../../pipes/status-lookup.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /**
  * Reject shares component.
@@ -72,6 +74,8 @@ export class RejectSharesComponent implements OnInit {
   private route = inject(ActivatedRoute);
   dialog = inject(MatDialog);
   private settingsService = inject(SettingsService);
+  private dateUtils = inject(Dates);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Shares account data. */
   sharesAccountData: any;
@@ -128,6 +132,25 @@ export class RejectSharesComponent implements OnInit {
     this.dataSource = new MatTableDataSource(this.sharesData);
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
+    this.dataSource.sortingDataAccessor = (share: any, column: string) => this.getSortValue(share, column);
+  }
+
+  /**
+   * Value a column sorts by: the column names differ from the share fields they show.
+   * @param {any} share Share request
+   * @param {string} column Column name
+   */
+  private getSortValue(share: any, column: string): string | number {
+    switch (column) {
+      case 'transactionDate':
+        return this.dateUtils.parseDate(share.purchasedDate).getTime();
+      case 'totalShares':
+        return share.numberOfShares;
+      case 'redeemedPrice':
+        return share.purchasedPrice;
+      default:
+        return share[column];
+    }
   }
 
   /**
@@ -147,13 +170,19 @@ export class RejectSharesComponent implements OnInit {
           dateFormat,
           locale
         };
-        this.sharesService.executeSharesAccountCommand(this.accountId, 'rejectadditionalshares', data).subscribe(() => {
-          const share = this.sharesData.find((element) => element.id === id);
-          const index = this.sharesData.indexOf(share);
-          this.sharesData.splice(index, 1);
-          this.dataSource.data = this.sharesData;
-          this.sharesTableRef.renderRows();
-        });
+        this.sharesService
+          .executeSharesAccountCommand(this.accountId, 'rejectadditionalshares', data)
+          .subscribe((response: any) => {
+            // A request held for a checker is still pending, so it stays in the list.
+            if (this.pendingApproval.handle(response)) {
+              return;
+            }
+            const share = this.sharesData.find((element) => element.id === id);
+            const index = this.sharesData.indexOf(share);
+            this.sharesData.splice(index, 1);
+            this.dataSource.data = this.sharesData;
+            this.sharesTableRef.renderRows();
+          });
       }
     });
   }

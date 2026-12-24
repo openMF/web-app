@@ -14,7 +14,7 @@ import { TranslateDefaultParser, TranslateService } from '@ngx-translate/core';
 import { AlertService } from '../alert/alert.service';
 import { AuthenticationService } from '../authentication/authentication.service';
 import { currentSessionEpoch, nextSessionEpoch } from '../authentication/session-epoch';
-import { ErrorHandlerInterceptor, HANDLE_HTTP_ERROR_LOCALLY } from './error-handler.interceptor';
+import { ErrorHandlerInterceptor, HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from './error-handler.interceptor';
 import { BRANDING_API_PATH } from 'app/shared/theme-picker/theme.model';
 import { ACCOUNT_MANAGEMENT_REQUEST } from './account-management-request';
 import { environment } from '../../../environments/environment';
@@ -1087,6 +1087,21 @@ describe('ErrorHandlerInterceptor', () => {
       expect(alert).toHaveBeenCalledWith(sessionExpiredAlert);
     });
 
+    it.each([
+      '/v2/credit-applications/origination-dashboard',
+      '/v2/credit-applications/12/origination-board',
+      '/v2/credit-applications/prospects/SOL-12/origination-board'
+    ])('ends a rejected session for a locally handled %s request', (url) => {
+      const request = new HttpRequest('GET', url, {
+        context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true).set(HANDLE_SESSION_EXPIRY, true)
+      });
+      const outcome = send(request, rejectWith(401));
+
+      expect(auth.invalidateSession).toHaveBeenCalledTimes(1);
+      expect(alert).toHaveBeenCalledWith(sessionExpiredAlert);
+      expect((outcome.error as HttpErrorResponse).status).toBe(401);
+    });
+
     it('leaves a rejected login alone', () => {
       send(new HttpRequest('POST', '/fineract-provider/api/v1/authentication', {}), rejectWith(401));
 
@@ -1373,6 +1388,139 @@ describe('ErrorHandlerInterceptor', () => {
       // Reading a token caches its default value, so only values that differ from it count.
       const changed = [...context.keys()].filter((token) => context.get(token) !== token.defaultValue());
       expect(changed).toHaveLength(0);
+    });
+  });
+
+  describe('a 400 that lists several validation errors', () => {
+    const validationError = (...errors: unknown[]) => ({
+      developerMessage:
+        'The request was invalid. This typically will happen due to validation errors which are provided.',
+      httpStatusCode: '400',
+      defaultUserMessage: 'Validation errors exist.',
+      userMessageGlobalisationCode: 'validation.msg.validation.errors.exist',
+      errors
+    });
+    const principal = {
+      parameterName: 'principal',
+      userMessageGlobalisationCode: 'validation.msg.loan.principal.amount.is.not.within.min.max.range',
+      defaultUserMessage: 'The parameter `principal` amount 10000.0 must be between 1000.00 and 5000.00 .'
+    };
+    const repayments = {
+      parameterName: 'numberOfRepayments',
+      userMessageGlobalisationCode: 'validation.msg.loan.numberOfRepayments.is.not.within.expected.range',
+      defaultUserMessage: 'The parameter `numberOfRepayments` must be between 6 and 12.'
+    };
+    const interestRate = {
+      parameterName: 'interestRatePerPeriod',
+      userMessageGlobalisationCode: 'validation.msg.loan.interestRatePerPeriod.amount.is.not.within.min.max.range',
+      defaultUserMessage: 'The parameter `interestRatePerPeriod` amount 10.0 must be between 1.0 and 3.0 .'
+    };
+    const shownMessage = (): string => alert.mock.calls[0][0].message;
+
+    beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => undefined));
+    afterEach(() => jest.restoreAllMocks());
+
+    it('shows every error Fineract sent, one per line, in the order it sent them', () => {
+      expect(intercept('/loans', 400, 'POST', validationError(principal, repayments, interestRate))).toBe('threw');
+
+      expect(alert).toHaveBeenCalledTimes(1);
+      expect(shownMessage().split('\n')).toEqual([
+        `[principal] ${principal.defaultUserMessage}`,
+        `[numberOfRepayments] ${repayments.defaultUserMessage}`,
+        `[interestRatePerPeriod] ${interestRate.defaultUserMessage}`
+      ]);
+    });
+
+    it('keeps the message of a single error as it was', () => {
+      intercept('/loans', 400, 'POST', validationError(principal));
+
+      expect(shownMessage()).toBe(`[principal] ${principal.defaultUserMessage}`);
+    });
+
+    it('shows a repeated error once', () => {
+      intercept('/loans', 400, 'POST', validationError(principal, repayments, principal));
+
+      expect(shownMessage().split('\n')).toEqual([
+        `[principal] ${principal.defaultUserMessage}`,
+        `[numberOfRepayments] ${repayments.defaultUserMessage}`
+      ]);
+    });
+
+    it('shows an error without a parameter name, and skips entries that are not errors', () => {
+      intercept(
+        '/loans',
+        400,
+        'POST',
+        validationError(principal, 'not an error', null, { defaultUserMessage: 'Something else is wrong.' })
+      );
+
+      expect(shownMessage().split('\n')).toEqual([
+        `[principal] ${principal.defaultUserMessage}`,
+        'Something else is wrong.'
+      ]);
+    });
+
+    it('shows a repeated error with an empty parameter name once, without a [] prefix', () => {
+      const unnamed = { parameterName: '', defaultUserMessage: 'Something else is wrong.' };
+      intercept('/loans', 400, 'POST', validationError(unnamed, principal, unnamed, { ...unnamed }));
+
+      expect(shownMessage().split('\n')).toEqual([
+        'Something else is wrong.',
+        `[principal] ${principal.defaultUserMessage}`
+      ]);
+    });
+
+    it('drops the [] prefix from a later error with an empty parameter name and keeps named prefixes', () => {
+      intercept(
+        '/loans',
+        400,
+        'POST',
+        validationError(principal, { parameterName: '', defaultUserMessage: 'Something else is wrong.' }, repayments)
+      );
+
+      expect(shownMessage().split('\n')).toEqual([
+        `[principal] ${principal.defaultUserMessage}`,
+        'Something else is wrong.',
+        `[numberOfRepayments] ${repayments.defaultUserMessage}`
+      ]);
+    });
+
+    it('uses the generic message for an error that carries no text', () => {
+      intercept('/loans', 400, 'POST', validationError(principal, { parameterName: 'externalId' }));
+
+      expect(shownMessage().split('\n')).toEqual([
+        `[principal] ${principal.defaultUserMessage}`,
+        '[externalId] errors.interceptor.invalidParams'
+      ]);
+    });
+
+    it('translates each error code that has a translation', () => {
+      const translations: Record<string, string> = {
+        [`errors.${principal.userMessageGlobalisationCode}`]: 'Principal is outside the product range.',
+        [`errors.${repayments.userMessageGlobalisationCode}`]: 'Number of repayments is outside the product range.'
+      };
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          ErrorHandlerInterceptor,
+          { provide: AlertService, useValue: { alert } },
+          { provide: TranslateService, useValue: { instant: (key: string) => translations[key] ?? key } }
+        ]
+      });
+      interceptor = TestBed.inject(ErrorHandlerInterceptor);
+
+      intercept('/loans', 400, 'POST', validationError(principal, repayments));
+
+      expect(shownMessage().split('\n')).toEqual([
+        '[principal] Principal is outside the product range.',
+        '[numberOfRepayments] Number of repayments is outside the product range.'
+      ]);
+    });
+
+    it('lists only the first error for statuses other than 400', () => {
+      intercept('/loans', 403, 'POST', validationError(principal, repayments));
+
+      expect(shownMessage()).toBe(principal.defaultUserMessage);
     });
   });
 });

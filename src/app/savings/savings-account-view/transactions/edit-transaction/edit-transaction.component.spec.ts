@@ -98,6 +98,23 @@ describe('Savings EditTransactionComponent', () => {
     );
   });
 
+  it('sends a typed amount as a number, so 60.5 in German is not saved as 605', () => {
+    const component = createComponent();
+    TestBed.inject(SettingsService).language.code = 'de';
+    const savingsService = TestBed.inject(SavingsService);
+
+    // The amount input gives the typed text, and it takes only a dot for the cents.
+    component.editTransactionForm.controls.transactionAmount.setValue('60.5');
+    component.submit();
+
+    expect(savingsService.executeSavingsAccountTransactionsCommand).toHaveBeenCalledWith(
+      '1',
+      'modify',
+      expect.objectContaining({ transactionAmount: 60.5, locale: 'de' }),
+      1
+    );
+  });
+
   it('keeps the saved receipt number when the payment details are hidden and shown again', () => {
     const component = createComponent({
       ...depositTemplate,

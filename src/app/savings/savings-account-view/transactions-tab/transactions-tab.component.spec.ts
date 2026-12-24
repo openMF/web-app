@@ -18,7 +18,15 @@ import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { LoansService } from 'app/loans/loans.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { AlertService } from 'app/core/alert/alert.service';
 import { environment } from 'environments/environment';
+import { DatePipe } from '@angular/common';
+import { OverlayContainer } from '@angular/cdk/overlay';
+import { provideRouter } from '@angular/router';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { TranslateModule } from '@ngx-translate/core';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faEye, faReceipt, faTableCells, faUndo } from '@fortawesome/free-solid-svg-icons';
 import {
   TransactionsTabComponent,
   UndoTransferDetails,
@@ -48,6 +56,10 @@ describe('TransactionsTabComponent', () => {
   let routerStub: any;
   let dialogStub: any;
   let routeStub: any;
+  let alertServiceStub: { alert: jest.Mock };
+
+  /** Fineract's answer when maker-checker stores the command for a checker. */
+  const heldResponse = { commandId: 21, resourceId: 1, rollbackTransaction: true };
 
   function createRouteStub(): any {
     const savingsAccountsRoute: any = {
@@ -87,6 +99,7 @@ describe('TransactionsTabComponent', () => {
     };
     routerStub = { navigate: jest.fn().mockResolvedValue(true), navigateByUrl: jest.fn().mockResolvedValue(true) };
     routeStub = overrides.route || createRouteStub();
+    alertServiceStub = { alert: jest.fn() };
 
     const afterClosedSubject = new Subject<any>();
     dialogStub = {
@@ -117,7 +130,8 @@ describe('TransactionsTabComponent', () => {
           }
         },
         { provide: TranslateService, useValue: { instant: (key: string) => key } },
-        { provide: MatDialog, useValue: dialogStub }
+        { provide: MatDialog, useValue: dialogStub },
+        { provide: AlertService, useValue: alertServiceStub }
       ]
     });
 
@@ -212,6 +226,32 @@ describe('TransactionsTabComponent', () => {
       expect(routerStub.navigateByUrl).not.toHaveBeenCalled();
       expect(routerStub.navigate).not.toHaveBeenCalled();
     }));
+    it('says the undo was sent for approval and keeps the list when maker-checker holds it', fakeAsync(() => {
+      const component = createComponent();
+      savingsServiceStub.executeSavingsAccountTransactionsCommand.mockReturnValue(of(heldResponse));
+
+      component.undoTransaction(mockTransaction);
+      confirmDialog();
+      tick();
+
+      expect(alertServiceStub.alert).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'Pending Approval', message: 'labels.text.Request sent for approval' })
+      );
+      expect(routerStub.navigateByUrl).not.toHaveBeenCalled();
+      expect(component.isLoading).toBe(false);
+    }));
+
+    it('does not report an undo that ran as sent for approval', fakeAsync(() => {
+      const component = createComponent();
+      savingsServiceStub.executeSavingsAccountTransactionsCommand.mockReturnValue(of({ resourceId: 1 }));
+
+      component.undoTransaction(mockTransaction);
+      confirmDialog();
+      tick();
+
+      expect(alertServiceStub.alert).not.toHaveBeenCalled();
+      expect(routerStub.navigateByUrl).toHaveBeenCalled();
+    }));
   });
 
   describe('undoTransfer', () => {
@@ -280,6 +320,17 @@ describe('TransactionsTabComponent', () => {
 
       expect(routerStub.navigateByUrl).not.toHaveBeenCalled();
       expect(routerStub.navigate).not.toHaveBeenCalled();
+    }));
+    it('says the undo transfer was sent for approval and keeps the list when maker-checker holds it', fakeAsync(() => {
+      const component = createComponent();
+      accountTransfersServiceStub.undoAccountTransfer.mockReturnValue(of(heldResponse));
+
+      component.undoTransfer(mockTransferTransaction);
+      confirmDialog();
+      tick();
+
+      expect(alertServiceStub.alert).toHaveBeenCalledWith(expect.objectContaining({ type: 'Pending Approval' }));
+      expect(routerStub.navigateByUrl).not.toHaveBeenCalled();
     }));
   });
 
@@ -473,5 +524,95 @@ describe('TransactionsTabComponent', () => {
         expect(accountTransfersServiceStub.getViewAccountTransferDetails).toHaveBeenCalledWith('1', true);
       });
     });
+  });
+});
+
+describe('Undo Transaction menu item', () => {
+  const businessDate = new Date(2026, 0, 10);
+
+  const transaction: any = {
+    id: 3,
+    date: [
+      2026,
+      3,
+      1
+    ],
+    transactionType: { value: 'Deposit', deposit: true },
+    amount: 300,
+    currency: { code: 'USD', displaySymbol: '$', displayLabel: 'US Dollar ($)' }
+  };
+
+  let rbacWasEnabled: boolean;
+
+  /** Opens the row menu of the real tab for a user who holds exactly these permissions. */
+  function openRowMenu(permissions: string[]): HTMLElement {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [
+        TransactionsTabComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        provideRouter([]),
+        provideNoopAnimations(),
+        DatePipe,
+        Dates,
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            parent: {
+              parent: {
+                data: of({
+                  savingsAccountData: {
+                    transactions: [transaction],
+                    status: { value: 'Active' },
+                    currency: { code: 'USD', displaySymbol: '$', decimalPlaces: 2 }
+                  }
+                }),
+                snapshot: { params: { clientId: '100', savingAccountId: '1' } }
+              },
+              snapshot: { params: { clientId: '100' } }
+            },
+            data: of({})
+          }
+        },
+        { provide: SavingsService, useValue: { executeSavingsAccountTransactionsCommand: jest.fn(() => of({})) } },
+        { provide: AccountTransfersService, useValue: { undoAccountTransfer: jest.fn(() => of({})) } },
+        { provide: LoansService, useValue: { getLoanAccountResource: jest.fn(() => of({ transactions: [] })) } },
+        { provide: SettingsService, useValue: { businessDate, dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
+        { provide: MatDialog, useValue: { open: jest.fn() } }
+      ]
+    });
+
+    TestBed.inject(FaIconLibrary).addIcons(faEye, faReceipt, faTableCells, faUndo);
+
+    const fixture = TestBed.createComponent(TransactionsTabComponent);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('table button.action-button').click();
+    fixture.detectChanges();
+    return TestBed.inject(OverlayContainer).getContainerElement();
+  }
+
+  function menuLabels(permissions: string[]): string[] {
+    const items = openRowMenu(permissions).querySelectorAll('button');
+    return Array.from(items).map((item: any) => item.textContent.trim());
+  }
+
+  beforeEach(() => {
+    rbacWasEnabled = environment.productionModeEnableRBAC;
+    environment.productionModeEnableRBAC = true;
+  });
+
+  afterEach(() => {
+    environment.productionModeEnableRBAC = rbacWasEnabled;
+  });
+
+  it('is shown to a user who may undo a savings transaction', () => {
+    expect(menuLabels(['UNDOTRANSACTION_SAVINGSACCOUNT'])).toContain('tooltips.Undo Transaction');
+  });
+
+  it('is hidden from a user who may only adjust a savings transaction', () => {
+    expect(menuLabels(['ADJUSTTRANSACTION_SAVINGSACCOUNT'])).not.toContain('tooltips.Undo Transaction');
   });
 });

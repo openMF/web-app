@@ -25,7 +25,13 @@
 }
 
 .form-error {
-  color: var(--mat-sys-error);
+  color: var(--ds-alert);
+}
+
+.awaiting-authorization {
+  padding: 8px 16px;
+  border: 1px solid var(--ds-border-strong);
+  border-radius: 4px;
 }
 
 .context-grid {
@@ -51,7 +57,7 @@
 }
 
 .field-label {
-  color: var(--mat-sys-on-surface-variant, rgb(0 0 0 / 60%));
+  color: var(--ds-text-2);
   font-size: 12px;
 }
 
@@ -103,7 +109,7 @@
 
 .denomination-heading {
   min-height: 40px;
-  color: var(--mat-sys-on-surface-variant, rgb(0 0 0 / 60%));
+  color: var(--ds-text-2);
   font-size: 12px;
 }
 
@@ -152,7 +158,7 @@
   align-items: center;
   gap: 16px;
   padding: 16px 0;
-  background: var(--mat-sys-surface, white);
+  background: var(--mat-card-elevated-container-color, var(--mat-sys-surface, white));
   box-shadow: 0 -2px 8px rgb(0 0 0 / 8%);
 }
 

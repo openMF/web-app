@@ -36,11 +36,21 @@
   h2 {
     margin: 0 0 8px;
     font-size: 1rem;
+    break-after: avoid;
   }
 
   .receipt-section {
     margin-top: 16px;
     break-inside: avoid;
+  }
+
+  // A long table continues on the next page under a repeated heading row instead of moving there as one block.
+  .receipt-table {
+    break-inside: auto;
+  }
+
+  .receipt-note {
+    margin: 16px 0 0;
   }
 
   .receipt-fields {

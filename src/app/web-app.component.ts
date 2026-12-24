@@ -20,7 +20,7 @@ import {
 import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { MatSnackBar, MatSnackBarRef } from '@angular/material/snack-bar';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 
 /** rxjs Imports */
 import { merge, Subscription, Subject } from 'rxjs';
@@ -41,6 +41,11 @@ import { SettingsService } from './settings/settings.service';
 import { DocumentationLinksService } from 'app/shared/services/documentation-links.service';
 import { IdleTimeoutService } from './home/timeout-dialog/idle-timeout.service';
 import { SessionTimeoutDialogComponent } from './home/timeout-dialog/session-timeout-dialog.component';
+import {
+  SessionTimeoutWarningDialogComponent,
+  SessionTimeoutWarningDialogData,
+  SessionTimeoutWarningResult
+} from './home/timeout-dialog/session-timeout-warning-dialog.component';
 import { LogoutDialogComponent } from './shared/logout-dialog/logout-dialog.component';
 
 /** Custom Items */
@@ -116,6 +121,11 @@ export class WebAppComponent implements OnInit, OnDestroy {
   private documentLanguageService = inject(DocumentLanguageService);
 
   private authSubscription: Subscription;
+  /** The idle warning currently shown, if any. */
+  private idleWarningDialogRef: MatDialogRef<SessionTimeoutWarningDialogComponent, SessionTimeoutWarningResult> | null =
+    null;
+  /** The sign-in the open idle warning was shown for. */
+  private idleWarningSignIn: string | null = null;
   private destroy$ = new Subject<void>();
 
   /**
@@ -194,7 +204,9 @@ export class WebAppComponent implements OnInit, OnDestroy {
     merge(this.translateService.onLangChange, onNavigationEnd)
       .pipe(
         map(() => {
-          let route = this.activatedRoute;
+          // Start from the router's current root. Some components set shouldReuseRoute to
+          // false, after which the injected root route is replaced and no longer updates.
+          let route = this.router.routerState.root;
           while (route.firstChild) {
             route = route.firstChild;
           }
@@ -239,15 +251,21 @@ export class WebAppComponent implements OnInit, OnDestroy {
 
     // Setup alerts with hover behavior
     this.alertService.alertEvent.subscribe((alertEvent: Alert) => {
+      const action = alertEvent.action;
       const snackBarRef = this.snackBar.open(
         `${alertEvent.message}`,
-        this.translateService.instant('labels.buttons.Close'),
+        action ? action.label : this.translateService.instant('labels.buttons.Close'),
         {
           duration: 0, // Set to 0 - no auto-dismiss initially
           horizontalPosition: 'right',
           verticalPosition: 'top'
         }
       );
+      if (action) {
+        snackBarRef
+          .onAction()
+          .subscribe(() => this.router.navigate(action.commands, { queryParams: action.queryParams }));
+      }
       // Handle hover behavior
       this.handleSnackbarHover(snackBarRef, 2000);
     });
@@ -284,23 +302,40 @@ export class WebAppComponent implements OnInit, OnDestroy {
 
     // Subscribe to session timeout If IdleTimeout is higher than 0 (zero)
     if (environment.session.timeout.idleTimeout > 0) {
-      this.authSubscription = this.authenticationService.isAuthenticated$.subscribe((loggedIn) => {
-        if (loggedIn) {
-          this.idle.start();
+      this.idle.warningDeadline$.pipe(takeUntil(this.destroy$)).subscribe((deadline) => {
+        if (deadline === null) {
+          // The user stayed signed in, here or in another tab.
+          this.closeIdleWarning();
         } else {
-          this.idle.stop();
+          this.openIdleWarning(deadline);
         }
       });
 
-      this.idle.$onSessionTimeout.subscribe(() => {
+      this.idle.$onSessionTimeout.pipe(takeUntil(this.destroy$)).subscribe(() => {
+        const expiredSignIn = this.authenticationService.currentSignIn;
+        this.closeIdleWarning();
         this.alertService.alert({
           type: 'Session timeout',
           message: this.translateService.instant('labels.text.Session timed out')
         });
         this.dialog.open(SessionTimeoutDialogComponent);
         setTimeout(() => {
-          this.logout();
+          // Sign out only the sign-in that expired, not one that replaced it meanwhile. A sign-in that
+          // was still waiting for its second factor keeps its id, so it is ended even if that completes now.
+          if (this.authenticationService.currentSignIn === expiredSignIn) {
+            this.logout();
+          }
         }, 1000);
+      });
+
+      // Subscribed last: starting the service for a restored session can end it at once, and the
+      // warning and timeout handlers above must already be listening when it does.
+      this.authSubscription = this.authenticationService.isAuthenticated$.subscribe((loggedIn) => {
+        if (loggedIn) {
+          this.idle.start();
+        } else {
+          this.idle.stop();
+        }
       });
     }
   }
@@ -354,6 +389,59 @@ export class WebAppComponent implements OnInit, OnDestroy {
     if (this.authSubscription) {
       this.authSubscription.unsubscribe();
     }
+  }
+
+  /**
+   * Shows the idle warning, which counts down to the deadline and lets the user stay signed in.
+   * @param {number} deadline Time (epoch ms) at which the session ends.
+   */
+  private openIdleWarning(deadline: number): void {
+    // The choice applies only to the sign-in the warning was shown for, not to one that replaced it.
+    const signIn = this.authenticationService.currentSignIn;
+    if (this.idleWarningDialogRef) {
+      if (this.idleWarningSignIn === signIn) {
+        this.idleWarningDialogRef.componentInstance?.setDeadline(deadline);
+        return;
+      }
+      // Another sign-in took over while the warning was open: warn again for that one.
+      this.closeIdleWarning();
+    }
+    const dialogRef = this.dialog.open<
+      SessionTimeoutWarningDialogComponent,
+      SessionTimeoutWarningDialogData,
+      SessionTimeoutWarningResult
+    >(SessionTimeoutWarningDialogComponent, {
+      data: { deadline },
+      disableClose: true,
+      // Going back or forward in the browser must not close the warning while the session runs out.
+      closeOnNavigation: false,
+      ariaLabelledBy: 'session-timeout-warning-title',
+      ariaDescribedBy: 'session-timeout-warning-message'
+    });
+    this.idleWarningDialogRef = dialogRef;
+    this.idleWarningSignIn = signIn;
+    // Act as soon as the dialog starts to close, not after its exit animation, so a choice made just
+    // before the deadline is not judged after it.
+    dialogRef.beforeClosed().subscribe((result) => {
+      if (this.idleWarningDialogRef === dialogRef) {
+        this.idleWarningDialogRef = null;
+      }
+      if (signIn !== this.authenticationService.currentSignIn) {
+        return;
+      }
+      if (result === 'stay') {
+        this.idle.extend();
+      } else if (result === 'signOut') {
+        this.logout();
+      }
+    });
+  }
+
+  /** Closes the idle warning without acting on it. */
+  private closeIdleWarning(): void {
+    const dialogRef = this.idleWarningDialogRef;
+    this.idleWarningDialogRef = null;
+    dialogRef?.close();
   }
 
   logout() {

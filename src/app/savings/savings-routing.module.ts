@@ -43,7 +43,7 @@ import { SavingsAccountActionsResolver } from './common-resolvers/savings-accoun
 import { SavingsTransactionRecieptResolver } from './common-resolvers/savings-transaction-reciept.resolver';
 import { SavingsAccountTransactionTemplateResolver } from './common-resolvers/savings-account-transaction-template.resolver';
 import { GSIMAccountsResolver } from 'app/groups/common-resolvers/gsim-account-resolver';
-import { GroupAccountsResolver } from 'app/groups/common-resolvers/group-account.resolver';
+import { stayWhileSubmittingGuard } from 'app/loans/glim-account/stay-while-submitting.guard';
 import { GSIMViewResolver } from './gsim-account/gsim-account.resolver';
 import { GroupViewResolver } from 'app/groups/common-resolvers/group-view.resolver';
 import { SavingsDocumentsTabComponent } from './savings-account-view/savings-documents-tab/savings-documents-tab.component';
@@ -196,6 +196,7 @@ export const routes: Routes = [
               },
               {
                 path: 'general',
+                data: { title: 'View Transaction', breadcrumb: false, routeParamBreadcrumb: false },
                 component: SavingsTransactionGeneralTabComponent,
                 resolve: {
                   savingsAccountTransaction: SavingsAccountTransactionResolver
@@ -286,10 +287,9 @@ export const routes: Routes = [
               {
                 path: '',
                 component: GsimAccountComponent,
+                canDeactivate: [stayWhileSubmittingGuard],
                 resolve: {
-                  gsimData: GSIMViewResolver,
-                  savingAccountData: SavingsAccountViewResolver,
-                  groupsData: GroupAccountsResolver
+                  gsimData: GSIMViewResolver
                 }
               }
             ]
@@ -317,7 +317,6 @@ export const routes: Routes = [
     SavingsTransactionRecieptResolver,
     SavingsAccountTransactionTemplateResolver,
     GSIMAccountsResolver,
-    GroupAccountsResolver,
     GSIMViewResolver
   ]
 })

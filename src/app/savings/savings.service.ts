@@ -8,7 +8,8 @@
 
 /** Angular Imports */
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpHeaders, HttpParams } from '@angular/common/http';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 
 /** rxjs Imports */
 import { Observable, map, switchMap } from 'rxjs';
@@ -88,6 +89,7 @@ export class SavingsService {
 
   /**
    * Retrieves the backend-owned acquisition status for a client's savings account.
+   * The board tracks a live process, so the read always reaches the server instead of the HTTP cache.
    * @param clientId Client id that owns the savings account.
    * @param savingsAccountId Savings account id.
    * @returns Acquisition board returned by the savings plugin.
@@ -96,7 +98,8 @@ export class SavingsService {
     const configurableHttp = this.http as HttpClient & { skipErrorHandler?: () => HttpClient };
     const http = configurableHttp.skipErrorHandler ? configurableHttp.skipErrorHandler() : this.http;
     return http.get<AcquisitionBoard>(
-      `/v2/onboarding/cases/${clientId}/accounts/${savingsAccountId}/acquisition-board`
+      `/v2/onboarding/cases/${clientId}/accounts/${savingsAccountId}/acquisition-board`,
+      { context: new HttpContext().set(BYPASS_HTTP_CACHE, true) }
     );
   }
 
@@ -401,15 +404,6 @@ export class SavingsService {
    */
   deleteSavingsAccountCharge(accountId: string, chargeId: any): Observable<any> {
     return this.http.delete(`/savingsaccounts/${accountId}/charges/${chargeId}`);
-  }
-
-  /**
-   * @param savingAccountId GSIM Account Id of account to get data for.
-   * @returns {Observable<any>} Savings data.
-   */
-  getGSIMAccountData(savingAccountId: string, groupId: string): Observable<any> {
-    const httpParams = new HttpParams().set('parentGSIMAccountNo', savingAccountId);
-    return this.http.get(`/groups/${groupId}/gsimaccounts`, { params: httpParams });
   }
 
   /**

@@ -8,8 +8,8 @@
 
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { ActivatedRoute, Router } from '@angular/router';
-import { of, Subject } from 'rxjs';
+import { ActivatedRoute, Navigation, Router } from '@angular/router';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { LoansService } from '../loans.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { ClientsService } from 'app/clients/clients.service';
@@ -58,15 +58,19 @@ const BREACH_KEYS = [
 describe('CreateLoansAccountComponent — Working Capital override gating', () => {
   let component: CreateLoansAccountComponent;
   let createLoansAccount: jest.Mock;
+  let routeData: BehaviorSubject<any>;
+  let currentNavigation: jest.Mock;
 
   beforeEach(async () => {
+    routeData = new BehaviorSubject<any>({});
+    currentNavigation = jest.fn((): Navigation | null => null);
     createLoansAccount = jest.fn().mockReturnValue(of({ resourceId: 1 }));
     await TestBed.configureTestingModule({
       imports: [CreateLoansAccountComponent],
       providers: [
         provideHttpClient(),
-        { provide: ActivatedRoute, useValue: { data: of({}), snapshot: { params: {}, queryParamMap: new Map() } } },
-        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: ActivatedRoute, useValue: { data: routeData, snapshot: { params: {}, queryParamMap: new Map() } } },
+        { provide: Router, useValue: { navigate: jest.fn(), currentNavigation } },
         {
           provide: LoanProductService,
           useValue: {
@@ -185,6 +189,75 @@ describe('CreateLoansAccountComponent — Working Capital override gating', () =
     expect(createLoansAccount.mock.calls[0][1]).not.toHaveProperty('clientId');
   });
 
+  it('submits a JLG application natively as a jlg loan to the member in the group', () => {
+    Object.assign(TestBed.inject(LoanProductService), {
+      isLoanProduct: true,
+      isWorkingCapital: false,
+      loanAccountPath: 'loans',
+      productType: { value: 'loan' }
+    });
+    component.loansAccountTemplate = { clientId: 3, group: { id: 5 } };
+    component.selectOriginationProduct(loanProduct);
+    expect(component.credit.mode()).toBe('native');
+    component.submit();
+
+    expect(createLoansAccount).toHaveBeenCalledWith(
+      'loans',
+      expect.objectContaining({ clientId: 3, groupId: 5, loanType: 'jlg' }),
+      expect.any(String)
+    );
+  });
+
+  it('reports a submission as pending only until its answer arrives', () => {
+    component.productDetails = { allowAttributeOverrides: {} };
+    const pending = new Subject<object>();
+    createLoansAccount.mockReturnValueOnce(pending);
+    expect(component.isSubmissionPending()).toBe(false);
+
+    component.submit();
+    expect(component.isSubmissionPending()).toBe(true);
+
+    pending.next({ resourceId: 9 });
+    expect(component.isSubmissionPending()).toBe(false);
+    pending.complete();
+  });
+
+  it('lets the next member submit once the loan of the previous member was created', () => {
+    component.productDetails = { allowAttributeOverrides: {} };
+    component.loansAccountTemplate = { clientId: 3, group: { id: 5 } };
+    const answer = new Subject<object>();
+    createLoansAccount.mockReturnValueOnce(answer);
+    component.submit();
+    answer.next({ resourceId: 9 });
+    expect(component.isSubmitting).toBe(true);
+
+    routeData.next({ ...routeData.value, loansAccountTemplate: { clientId: 4, group: { id: 5 } } });
+
+    expect(component.isSubmitting).toBe(false);
+    expect(component.hasUnsavedChanges()).toBe(false);
+    answer.complete();
+  });
+
+  it('does not submit while a navigation may hand the form to another member', () => {
+    component.productDetails = { allowAttributeOverrides: {} };
+    currentNavigation.mockReturnValue({} as Navigation);
+
+    component.submit();
+
+    expect(createLoansAccount).not.toHaveBeenCalled();
+    expect(component.isSubmitting).toBe(false);
+  });
+
+  it('starts the application over when the same client is picked in another group', () => {
+    component.loansAccountTemplate = { clientId: 3, group: { id: 5 } };
+    const firstGroup = component.customerKey;
+    component.loansAccountTemplate = { clientId: 3, group: { id: 6 } };
+
+    expect(component.customerKey).not.toBe(firstGroup);
+    component.loansAccountTemplate = { clientId: 3 };
+    expect(component.customerKey).toBe('client-3');
+  });
+
   it('forwards nulls from cleared terms (getter already normalised empties to null)', () => {
     component.loansAccountTermsStep = {
       loansAccountTerms: {
@@ -223,7 +296,7 @@ describe('CreateLoansAccountComponent — unsaved changes', () => {
       providers: [
         provideHttpClient(),
         { provide: ActivatedRoute, useValue: { data: of({}), snapshot: { params: {}, queryParamMap: new Map() } } },
-        { provide: Router, useValue: { navigate } },
+        { provide: Router, useValue: { navigate, currentNavigation: (): Navigation | null => null } },
         {
           provide: LoanProductService,
           useValue: {

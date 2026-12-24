@@ -42,6 +42,7 @@ describe('IdentitiesTabComponent', () => {
     clientsService = {
       addClientIdentifier: jest.fn(() => of({ resourceId: 'identifier-3' })),
       editClientIdentifier: jest.fn(() => of({})),
+      deleteClientIdentifier: jest.fn(() => of({ resourceId: 'identifier-1' })),
       uploadClientIdentifierDocument: jest.fn(() => of({ resourceId: 'doc-3' })),
       downloadClientIdentificationDocument: jest.fn(() => of(new Blob(['image'], { type: 'image/png' })))
     } as any;
@@ -346,6 +347,67 @@ describe('IdentitiesTabComponent', () => {
     expect(alertService.alert).toHaveBeenCalledWith({
       type: 'error',
       message: 'errors.documents.uploadFailed'
+    });
+  });
+
+  describe('when maker-checker holds the command', () => {
+    const held = { commandId: 9, resourceId: null as null, rollbackTransaction: true };
+    const file = new File(['scan'], 'scan.pdf', { type: 'application/pdf' });
+
+    it('does not add a row or upload the file for a held create', () => {
+      clientsService.addClientIdentifier.mockReturnValue(of(held) as any);
+      component.clientIdentities = [];
+      dialog.open.mockReturnValue({
+        afterClosed: () => of({ documentTypeId: 5, status: 'Active', documentKey: 'A-1', fileName: 'scan', file })
+      });
+
+      component.addIdentifier();
+
+      expect(clientsService.uploadClientIdentifierDocument).not.toHaveBeenCalled();
+      expect(component.clientIdentities).toEqual([]);
+      expect(alertService.alert).toHaveBeenCalledWith(expect.objectContaining({ type: 'Pending Approval' }));
+    });
+
+    it('keeps the row unchanged and does not upload the file for a held edit', () => {
+      clientsService.editClientIdentifier.mockReturnValue(of(held) as any);
+      const identity: any = {
+        id: 'identifier-10',
+        documentType: { id: 5, name: 'Passport' },
+        documentKey: 'OLD',
+        description: 'Old value',
+        status: 'clientIdentifierStatusType.active',
+        documents: []
+      };
+      dialog.open.mockReturnValue({
+        afterClosed: () =>
+          of({ documentTypeId: 5, documentKey: 'NEW', description: 'New value', fileName: 'scan', file })
+      });
+
+      component.editIdentifier(identity);
+
+      expect(clientsService.uploadClientIdentifierDocument).not.toHaveBeenCalled();
+      expect(identity).toMatchObject({ documentKey: 'OLD', description: 'Old value', documents: [] });
+    });
+
+    it('keeps the row for a held delete', () => {
+      clientsService.deleteClientIdentifier.mockReturnValue(of(held) as any);
+      const identity: any = { id: 'identifier-11' };
+      component.clientIdentities = [identity];
+      dialog.open.mockReturnValue({ afterClosed: () => of({ delete: true }) });
+
+      component.deleteIdentifier('client-99', 'identifier-11', 0);
+
+      expect(clientsService.deleteClientIdentifier).toHaveBeenCalledWith('client-99', 'identifier-11');
+      expect(component.clientIdentities).toEqual([identity]);
+    });
+
+    it('removes the row for a delete that ran', () => {
+      component.clientIdentities = [{ id: 'identifier-12' }];
+      dialog.open.mockReturnValue({ afterClosed: () => of({ delete: true }) });
+
+      component.deleteIdentifier('client-99', 'identifier-12', 0);
+
+      expect(component.clientIdentities).toEqual([]);
     });
   });
 });

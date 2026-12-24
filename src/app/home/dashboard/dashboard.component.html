@@ -20,17 +20,16 @@
     </mat-tab>
     <mat-tab label="{{ 'labels.heading.Onboarding Board' | translate }}">
       <ng-template matTabContent>
-        <mifosx-onboarding-board [offices]="offices"></mifosx-onboarding-board>
+        @if (selectedTab() === tabs.onboarding) {
+          <mifosx-onboarding-board [offices]="offices"></mifosx-onboarding-board>
+        }
       </ng-template>
     </mat-tab>
     <mat-tab label="{{ 'commercialPipeline.tab' | translate }}">
       <ng-template matTabContent>
-        <mifosx-commercial-panel [offices]="offices"></mifosx-commercial-panel>
-      </ng-template>
-    </mat-tab>
-    <mat-tab label="{{ 'operations.title' | translate }}">
-      <ng-template matTabContent>
-        <mifosx-operations-dashboard></mifosx-operations-dashboard>
+        @if (selectedTab() === tabs.commercial) {
+          <mifosx-commercial-panel [offices]="offices" [products]="products"></mifosx-commercial-panel>
+        }
       </ng-template>
     </mat-tab>
     <mat-tab *mifosxHasPermission="'READ_LOAN'" label="{{ 'creditOrigination.dashboard.tab' | translate }}">

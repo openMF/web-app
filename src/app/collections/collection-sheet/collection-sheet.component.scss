@@ -36,6 +36,23 @@
   tr.selected {
     background-color: rgb(0 0 0 / 4%);
   }
+
+  .amount-field {
+    width: 8rem;
+  }
+
+  .attendance-field {
+    width: 9rem;
+  }
+
+  .meeting-date {
+    margin-bottom: 16px;
+  }
+
+  .center-total {
+    margin-bottom: 16px;
+    text-align: right;
+  }
 }
 
 .alert {
@@ -50,5 +67,22 @@
   .alert-check {
     color: #f44336;
     margin-right: 8px;
+  }
+
+  button {
+    margin-bottom: 8px;
+  }
+
+  .submitted-payments {
+    margin: 0 0 8px;
+  }
+
+  &.success {
+    background-color: rgb(237 247 237);
+    margin-bottom: 16px;
+
+    .alert-check {
+      color: #4caf50;
+    }
   }
 }

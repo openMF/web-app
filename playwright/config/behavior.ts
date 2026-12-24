@@ -70,6 +70,16 @@ export const BEHAVIOR = {
   serverStorageKey: 'mifosXServerURL',
 
   /**
+   * localStorage key holding the time of the last activity in any tab,
+   * which the idle timeout measures from. A restored session keeps that
+   * deadline, so the auth setup removes the key before saving the
+   * storageState: otherwise every test that starts more than the idle
+   * timeout after the setup opens an expired session. Without the key,
+   * each test counts from its own page load.
+   */
+  lastActivityStorageKey: 'mifosXLastActivity',
+
+  /**
    * Angular date inputs format dates as "01 January 2024".
    */
   dateFormat: 'DD MMMM YYYY'

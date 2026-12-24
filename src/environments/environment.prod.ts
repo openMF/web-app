@@ -100,7 +100,11 @@ export const environment = {
   waitTimeForCOBCatchUp: loadedEnv['waitTimeForCOBCatchUp'] || 30,
   session: {
     timeout: {
-      idleTimeout: loadedEnv['sessionIdleTimeout'] || 300000 // 5 minutes
+      // Time in milliseconds without activity before the user is signed out, default 5 minutes.
+      // 0 turns the idle timeout off.
+      idleTimeout: Number(loadedEnv['sessionIdleTimeout'] || 300000),
+      // Time in milliseconds before the timeout at which the user is warned, default 1 minute
+      idleWarning: readEnvPositiveInteger(loadedEnv['sessionIdleWarning'], 60000)
     }
   },
   httpCacheEnabled: readEnvFlag(loadedEnv['httpCacheEnabled'], false),
@@ -161,6 +165,9 @@ export const environment = {
     loadedEnv['enableClientAddressLocation'] === 'true' || loadedEnv['enableClientAddressLocation'] === true || false,
 
   enableNpaAccounting: loadedEnv['enableNpaAccounting'] === 'true' || loadedEnv['enableNpaAccounting'] === true,
+
+  /** Mexican VAT (IVA) breakdown from the MX IVA plugin in the loan General tab. Off by default. */
+  enableMxIva: loadedEnv['enableMxIva'] === 'true' || loadedEnv['enableMxIva'] === true,
 
   minPasswordLength: resolvedMinPasswordLength,
   passwordRegex:

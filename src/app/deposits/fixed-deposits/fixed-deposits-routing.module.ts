@@ -19,11 +19,13 @@ import { StandingInstructionsTabComponent } from './fixed-deposit-account-view/s
 import { DatatableTabsComponent } from './fixed-deposit-account-view/datatable-tabs/datatable-tabs.component';
 import { FixedDepositsAccountActionsComponent } from './fixed-deposits-account-actions/fixed-deposits-account-actions.component';
 import { ViewTransactionComponent } from './fixed-deposit-account-view/view-transaction/view-transaction.component';
+import { EditTransactionComponent } from './fixed-deposit-account-view/edit-transaction/edit-transaction.component';
 import { CreateFixedDepositAccountComponent } from './create-fixed-deposit-account/create-fixed-deposit-account.component';
 import { EditFixedDepositAccountComponent } from './edit-fixed-deposit-account/edit-fixed-deposit-account.component';
 
 /** Custom Resolvers */
 import { FixedDepositsAccountViewResolver } from './common-resolvers/fixed-deposit-account-view.resolver';
+import { FixedDepositsAccountTransactionTemplateResolver } from './common-resolvers/fixed-deposit-account-transaction-template.resolver';
 import { SavingsDatatableResolver } from 'app/savings/common-resolvers/savings-datatable.resolver';
 import { SavingsDatatablesResolver } from 'app/savings/common-resolvers/savings-datatables.resolver';
 import { FixedDepositsAccountTransactionResolver } from './common-resolvers/fixed-deposit-account-transaction.resolver';
@@ -31,6 +33,8 @@ import { FixedDepositsAccountActionsResolver } from './common-resolvers/fixed-de
 import { FixedDepositsAccountTemplateResolver } from './common-resolvers/fixed-deposit-account-template.resolver';
 import { FixedDepositsAccountAndTemplateResolver } from './common-resolvers/fixed-deposit-account-and-template.resolver';
 import { GeneralTabComponent } from './fixed-deposit-account-view/general-tab/general-tab.component';
+import { NotesTabComponent } from './fixed-deposit-account-view/notes-tab/notes-tab.component';
+import { FixedDepositNotesResolver } from './common-resolvers/fixed-deposit-notes.resolver';
 
 const routes: Routes = [
   {
@@ -51,6 +55,9 @@ const routes: Routes = [
         resolve: {
           fixedDepositsAccountData: FixedDepositsAccountViewResolver
         },
+        // The account id does not change while moving around inside the account, so the resolver is
+        // told to run again. Without this the tabs keep showing the data from before an action.
+        runGuardsAndResolvers: 'always',
         children: [
           {
             path: '',
@@ -74,7 +81,7 @@ const routes: Routes = [
                 component: InterestRateChartTabComponent,
                 data: {
                   title: 'Fixed Deposit Account Interest Rate Chart',
-                  breadcrumb: 'Interest Rate Chart',
+                  breadcrumb: 'labels.heading.Interest Rate Chart',
                   routeParamBreadcrumb: false
                 }
               },
@@ -99,6 +106,18 @@ const routes: Routes = [
                   title: 'Fixed Deposit Account Standing Instructions',
                   breadcrumb: 'Standing Instructions',
                   routeParamBreadcrumb: false
+                }
+              },
+              {
+                path: 'notes',
+                component: NotesTabComponent,
+                data: {
+                  title: 'Fixed Deposit Account Notes',
+                  breadcrumb: 'Notes',
+                  routeParamBreadcrumb: false
+                },
+                resolve: {
+                  fixedDepositAccountNotes: FixedDepositNotesResolver
                 }
               },
               {
@@ -152,6 +171,14 @@ const routes: Routes = [
                     resolve: {
                       fixedDepositsAccountTransaction: FixedDepositsAccountTransactionResolver
                     }
+                  },
+                  {
+                    path: 'edit',
+                    component: EditTransactionComponent,
+                    data: { breadcrumb: 'Edit', routeParamBreadcrumb: false },
+                    resolve: {
+                      fixedDepositsAccountTransactionTemplate: FixedDepositsAccountTransactionTemplateResolver
+                    }
                   }
                 ]
               }
@@ -179,6 +206,7 @@ const routes: Routes = [
     SavingsDatatableResolver,
     SavingsDatatablesResolver,
     FixedDepositsAccountTransactionResolver,
+    FixedDepositsAccountTransactionTemplateResolver,
     FixedDepositsAccountActionsResolver,
     FixedDepositsAccountTemplateResolver,
     FixedDepositsAccountAndTemplateResolver
