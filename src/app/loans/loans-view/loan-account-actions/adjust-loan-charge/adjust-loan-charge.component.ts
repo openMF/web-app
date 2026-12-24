@@ -132,6 +132,9 @@ export class AdjustLoanChargeComponent extends LoanAccountActionsBaseComponent i
     const locale = this.settingsService.language.code;
     const data = {
       ...adjustLoanChargeFormData,
+      // The amount input gives the typed text. Fineract reads text with the user's locale, so in German
+      // "2.5" was adjusted as 25. A number is read as it is.
+      amount: Number(adjustLoanChargeFormData.amount),
       locale
     };
     const command = 'adjustment';
