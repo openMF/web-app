@@ -228,4 +228,19 @@ describe('CreateFixedDepositAccountComponent', () => {
     expect(submittedCharge(1).feeOnMonthDay).toBe('');
     expect(submittedCharge(2).feeOnMonthDay).toBeNull();
   });
+
+  it('is not ready to preview until the selected product is loaded', () => {
+    const component = createComponent({ id: 99 });
+    component.fixedDepositsAccountDetailsStep = {
+      fixedDepositAccountDetailsForm: { valid: true, value: { productId: 22 } }
+    } as any;
+    component.fixedDepositAccountTermsStep = { fixedDepositAccountTermsForm: { valid: true } } as any;
+    component.fixedDepositAccountSettingsStep = { fixedDepositAccountSettingsForm: { valid: true } } as any;
+
+    component.setTemplate({ depositProductId: 21 });
+    expect(component.fixedDepositAccountFormValid).toBe(false);
+
+    component.setTemplate({ depositProductId: 22 });
+    expect(component.fixedDepositAccountFormValid).toBe(true);
+  });
 });

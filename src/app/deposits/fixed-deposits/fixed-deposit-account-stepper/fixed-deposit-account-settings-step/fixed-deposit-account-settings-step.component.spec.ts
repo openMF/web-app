@@ -33,7 +33,7 @@ describe('FixedDepositAccountSettingsStepComponent', () => {
     ]
   };
 
-  function render(accountTemplate: any) {
+  function renderFixture(accountTemplate: any, product: any = productTemplate) {
     TestBed.configureTestingModule({
       imports: [
         FixedDepositAccountSettingsStepComponent,
@@ -49,9 +49,13 @@ describe('FixedDepositAccountSettingsStepComponent', () => {
     TestBed.inject(FaIconLibrary).addIcons(faArrowLeft, faArrowRight);
     const fixture = TestBed.createComponent(FixedDepositAccountSettingsStepComponent);
     fixture.componentRef.setInput('fixedDepositsAccountTemplate', accountTemplate);
-    fixture.componentRef.setInput('fixedDepositsAccountProductTemplate', productTemplate);
+    fixture.componentRef.setInput('fixedDepositsAccountProductTemplate', product);
     fixture.detectChanges();
-    return fixture.componentInstance;
+    return fixture;
+  }
+
+  function render(accountTemplate: any, product: any = productTemplate) {
+    return renderFixture(accountTemplate, product).componentInstance;
   }
 
   it.each([
@@ -111,5 +115,34 @@ describe('FixedDepositAccountSettingsStepComponent', () => {
 
     expect(settings.maturityInstructionId).toBeUndefined();
     expect(settings.transferToSavingsId).toBeUndefined();
+  });
+
+  describe('withhold tax', () => {
+    const taxProduct = { ...productTemplate, withHoldTax: true, taxGroup: { id: 1, name: 'Tax Group' } };
+
+    it('is ticked for a new account when the product has it on', () => {
+      // The template of a new account is loaded before a product is selected, so it always has false.
+      const fixture = renderFixture({ clientId: 12, withHoldTax: false }, taxProduct);
+      const page: HTMLElement = fixture.nativeElement;
+      const checkbox = page.querySelector<HTMLInputElement>('[formControlName=withHoldTax] input')!;
+
+      expect(checkbox.checked).toBe(true);
+      expect(page.querySelector<HTMLInputElement>('input[formControlName=taxGroupId]')!.value).toBe('Tax Group');
+
+      // The user can still untick it.
+      checkbox.click();
+      fixture.detectChanges();
+
+      expect(page.querySelector('input[formControlName=taxGroupId]')).toBeNull();
+      expect(fixture.componentInstance.fixedDepositAccountSettings.withHoldTax).toBe(false);
+    });
+
+    it('keeps the value of a saved account', () => {
+      expect(render({ id: 5, withHoldTax: false }, taxProduct).fixedDepositAccountSettings.withHoldTax).toBe(false);
+    });
+
+    it('is not sent when the product has it off', () => {
+      expect(render({ clientId: 12, withHoldTax: false }).fixedDepositAccountSettings.withHoldTax).toBeUndefined();
+    });
   });
 });
