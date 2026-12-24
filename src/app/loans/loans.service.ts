@@ -454,8 +454,8 @@ export class LoansService {
    * @param loanId Loan Id
    * @returns The notes for particular loan
    */
-  getLoanNotes(loanId: string): Observable<any> {
-    return this.http.get(`/loans/${loanId}/notes`);
+  getLoanNotes(loanId: string, context?: HttpContext): Observable<any> {
+    return this.http.get(`/loans/${loanId}/notes`, { context });
   }
 
   /**
