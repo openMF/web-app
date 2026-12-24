@@ -164,6 +164,10 @@ export const environment = {
   /** Mexican VAT (IVA) breakdown from the MX IVA plugin in the loan General tab. Off by default. */
   enableMxIva: loadedEnv['enableMxIva'] === 'true' || loadedEnv['enableMxIva'] === true,
 
+  /** Lets users add a missing family member profession from the form. Off by default. */
+  enableNewFamilyMemberProfession:
+    loadedEnv['enableNewFamilyMemberProfession'] === 'true' || loadedEnv['enableNewFamilyMemberProfession'] === true,
+
   minPasswordLength: resolvedMinPasswordLength,
   passwordRegex:
     loadedEnv.passwordRegex ||
