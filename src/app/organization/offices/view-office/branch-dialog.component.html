@@ -1,0 +1,53 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+<h2 mat-dialog-title>{{ (enable ? 'branch.enable' : 'branch.disable') | translate }}</h2>
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content>
+    @if (enable) {
+      <p>{{ reasonLabel(profile.statusReason) | translate }} {{ profile.statusNote }}</p>
+    } @else {
+      <div class="layout-column">
+        <mat-form-field>
+          <mat-label>{{ 'branch.reason' | translate }} </mat-label>
+          <mat-select formControlName="reason">
+            @for (reason of reasons; track reason) {
+              <mat-option [value]="reason">{{ 'branch.' + reason | translate }} </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'branch.note' | translate }} </mat-label>
+          <textarea matInput formControlName="note" [required]="form.value.reason === 'Other'"></textarea>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'branch.effective' | translate }} </mat-label>
+          <input matInput type="date" formControlName="effectiveFrom" />
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'branch.reopen' | translate }} </mat-label>
+          <input matInput type="date" formControlName="plannedReenableOn" />
+        </mat-form-field>
+
+        @if (form.hasError('dates')) {
+          <mat-error>{{ 'branch.dates' | translate }} </mat-error>
+        }
+      </div>
+    }
+    @if (error()) {
+      <p role="alert">{{ error() | translate }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions>
+    <button mat-button type="button" mat-dialog-close [disabled]="busy()">
+      {{ 'labels.buttons.Cancel' | translate }}
+    </button>
+    <button mat-raised-button color="primary" type="submit" [disabled]="busy() || (!enable && form.invalid)">
+      {{ (enable ? 'branch.enable' : 'branch.disable') | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

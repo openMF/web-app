@@ -20,10 +20,16 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
-import { take } from 'rxjs';
+import { take, switchMap, of, catchError, EMPTY, finalize } from 'rxjs';
+import { signal } from '@angular/core';
+import { PendingOfficeTypeService } from '../pending-office-type.service';
+import { OfficeTypeSave } from '../office-type-save';
+import { branchError } from '../branch';
+import { Location } from '@angular/common';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 
 /** Custom Services */
+import { isPendingApproval, PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { OrganizationService } from '../../organization.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
@@ -52,10 +58,19 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 })
 export class CreateOfficeComponent implements OnInit, AfterViewInit {
   private formBuilder = inject(FormBuilder);
+  readonly typeSave = new OfficeTypeSave();
+  saving = signal(false);
+  error = signal('');
+  createdId?: number;
+  private pendingTypes = inject(PendingOfficeTypeService);
+  private readonly scope = this.pendingTypes.key;
+  private partial?: ReturnType<PendingOfficeTypeService['partial']>;
+  private readonly approval = inject(PendingApprovalService);
   private organizationService = inject(OrganizationService);
   private destroyRef = inject(DestroyRef);
   private settingsService = inject(SettingsService);
   private router = inject(Router);
+  private location = inject(Location);
   private route = inject(ActivatedRoute);
   private dateUtils = inject(Dates);
   private popoverService = inject(PopoverService);
@@ -97,6 +112,24 @@ export class CreateOfficeComponent implements OnInit, AfterViewInit {
   ngOnInit() {
     this.maxDate = this.settingsService.businessDate;
     this.createofficeForm();
+    // A reload after a partial save must lead to the existing office, never a second create.
+    const existing = Number(this.route.snapshot.queryParamMap.get('createdOffice'));
+    if (Number.isSafeInteger(existing) && existing > 0) {
+      this.officeForm.disable();
+      this.router.navigate(
+        [
+          '../',
+          existing,
+          'edit'
+        ],
+        {
+          relativeTo: this.route,
+          replaceUrl: true,
+          queryParams: { officeType: this.route.snapshot.queryParamMap.get('officeType') }
+        }
+      );
+      return;
+    }
     this.setParentFromQueryParams();
   }
 
@@ -128,6 +161,7 @@ export class CreateOfficeComponent implements OnInit, AfterViewInit {
         '',
         Validators.required
       ],
+      officeType: ['FIXED'],
       externalId: ['']
     });
   }
@@ -137,22 +171,106 @@ export class CreateOfficeComponent implements OnInit, AfterViewInit {
    * if successful redirects to offices
    */
   submit() {
-    const officeFormData = this.officeForm.value;
+    if (this.saving() || !this.officeForm.valid) return;
+    if (
+      this.scope !== this.pendingTypes.key ||
+      (this.partial && !this.pendingTypes.current(this.partial, this.scope))
+    ) {
+      this.error.set('branch.error');
+      return;
+    }
+    this.saving.set(true);
+    this.error.set('');
+    const { officeType, ...officeFormData } = this.officeForm.getRawValue();
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
-    const prevOpeningDate: Date = this.officeForm.value.openingDate;
-    if (officeFormData.openingDate instanceof Date) {
-      officeFormData.openingDate = this.dateUtils.formatDate(prevOpeningDate, dateFormat);
+    if (!this.createdId && officeFormData.openingDate instanceof Date) {
+      officeFormData.openingDate = this.dateUtils.formatDate(officeFormData.openingDate, dateFormat);
     }
     const data = {
       ...officeFormData,
       dateFormat,
       locale
     };
-    this.organizationService
-      .createOffice(data)
-      .pipe(take(1))
+    // Verify plugin availability on the selected parent before creating an office that needs a second write.
+    const ready =
+      officeType === 'MOBILE' && !this.createdId ? this.organizationService.getOfficeProfile(data.parentId) : of(null);
+    ready
+      .pipe(
+        take(1),
+        switchMap(() =>
+          this.scope !== this.pendingTypes.key
+            ? EMPTY
+            : this.createdId
+              ? of({ resourceId: this.createdId })
+              : this.organizationService.createOffice(data)
+        ),
+        switchMap((response: any) => {
+          if (this.scope !== this.pendingTypes.key) {
+            // The POST belongs to the original tenant. Never navigate or issue a PUT in the new one.
+            if (isPendingApproval(response)) {
+              this.pendingTypes.remember(Number(response.commandId), officeType, undefined, undefined, this.scope);
+            } else {
+              const originalId = response.resourceId ?? response.officeId;
+              if (originalId) this.pendingTypes.partial(Number(originalId), officeType, undefined, this.scope);
+            }
+            this.officeForm.disable();
+            this.error.set('branch.error');
+            return EMPTY;
+          }
+          if (this.approval.handle(response, ['../'], { relativeTo: this.route })) {
+            if (officeType === 'MOBILE') this.pendingTypes.remember(Number(response.commandId), officeType);
+            return EMPTY;
+          }
+          this.createdId = response.resourceId ?? response.officeId;
+          if (!this.createdId) throw new Error('Missing office ID');
+          for (const [
+            name,
+            control
+          ] of Object.entries(this.officeForm.controls)) {
+            if (name !== 'officeType') control.disable();
+          }
+          if (officeType === 'FIXED') return of(response);
+          const partial = (this.partial ??= this.pendingTypes.partial(Number(this.createdId), officeType));
+          // Persist the recovery address synchronously, before the profile request is dispatched.
+          const url = this.router.parseUrl(this.router.url);
+          url.queryParams = { ...url.queryParams, createdOffice: this.createdId, officeType };
+          this.location.replaceState(this.router.serializeUrl(url), '', this.location.getState());
+          const id = Number(this.createdId);
+          const save = (intent: typeof partial) =>
+            this.typeSave.save(
+              this.organizationService,
+              id,
+              officeType,
+              () => this.pendingTypes.current(intent, this.scope),
+              intent.etag
+            );
+          if (partial.etag || this.typeSave.unverified()) return save(partial);
+          // The preflight read was for the parent. Only the created office's revision can guard this write.
+          return this.organizationService.getOfficeProfile(id).pipe(
+            switchMap((profile) => {
+              if (!this.pendingTypes.current(partial, this.scope)) throw new Error('Office request changed');
+              if (profile.officeType === officeType) return of(profile);
+              if (!profile.etag) return save(partial);
+              this.partial = this.pendingTypes.partial(id, officeType, profile.etag);
+              return save(this.partial);
+            })
+          );
+        }),
+        catchError((err) => {
+          this.error.set(branchError(err));
+          return EMPTY;
+        }),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.saving.set(false))
+      )
       .subscribe((response) => {
+        if (this.scope !== this.pendingTypes.key) return;
+        if (this.partial) {
+          this.pendingTypes.remove(this.partial, this.scope);
+          this.location.replaceState(this.router.url, '', this.location.getState());
+        }
+        if (this.approval.handle(response, ['../'], { relativeTo: this.route })) return;
         if (this.configurationWizardService.showOfficeForm) {
           this.configurationWizardService.showOfficeForm = false;
           this.openDialog();

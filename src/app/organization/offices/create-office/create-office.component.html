@@ -11,6 +11,20 @@
     <form [formGroup]="officeForm" (ngSubmit)="submit()">
       <mat-card-content>
         <div #createOfficeFormRef class="layout-column">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'branch.type' | translate }}</mat-label>
+            <mat-select formControlName="officeType">
+              <mat-option [disabled]="saving() || typeSave.unverified()" value="FIXED">{{
+                'branch.FIXED' | translate
+              }}</mat-option>
+              <mat-option
+                *mifosxHasPermission="'UPDATE_OFFICE'"
+                [disabled]="saving() || typeSave.unverified()"
+                value="MOBILE"
+                >{{ 'branch.MOBILE' | translate }}</mat-option
+              >
+            </mat-select>
+          </mat-form-field>
           <mat-form-field>
             <mat-label>{{ 'labels.inputs.Office' | translate }}</mat-label>
             <input required matInput formControlName="name" />
@@ -70,10 +84,28 @@
         <button type="button" mat-raised-button [routerLink]="['../']">
           {{ 'labels.buttons.Cancel' | translate }}
         </button>
-        <button mat-raised-button color="primary" [disabled]="!officeForm.valid" *mifosxHasPermission="'CREATE_OFFICE'">
+        <button
+          mat-raised-button
+          color="primary"
+          [disabled]="saving() || !officeForm.valid"
+          *mifosxHasPermission="'CREATE_OFFICE'"
+        >
           {{ 'labels.buttons.Submit' | translate }}
         </button>
       </mat-card-actions>
+      @if (createdId && error()) {
+        <p role="alert">
+          {{ 'branch.created' | translate }}
+          <a
+            [routerLink]="['../', createdId, 'edit']"
+            [queryParams]="{ officeType: officeForm.controls.officeType.value }"
+            >{{ 'labels.buttons.Edit' | translate }} #{{ createdId }}</a
+          >
+        </p>
+      }
+      @if (error()) {
+        <p role="alert">{{ error() | translate }}</p>
+      }
     </form>
   </mat-card>
 </div>

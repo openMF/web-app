@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { StatusHistoryComponent } from './status-history.component';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder } from '@angular/forms';
@@ -48,6 +49,7 @@ interface AuditDetail {
   templateUrl: './change-history-tab.component.html',
   styleUrls: ['./change-history-tab.component.scss'],
   imports: [
+    StatusHistoryComponent,
     ...STANDALONE_SHARED_IMPORTS,
     MatButtonModule,
     MatIconModule,

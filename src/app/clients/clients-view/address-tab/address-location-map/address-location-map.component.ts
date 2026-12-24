@@ -7,6 +7,8 @@
  */
 
 import {
+  Output,
+  EventEmitter,
   AfterViewInit,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -36,6 +38,8 @@ import { ADDRESS_LOCATION_MAP_TILE_ATTRIBUTION, ADDRESS_LOCATION_MAP_TILE_URL } 
 export class AddressLocationMapComponent implements AfterViewInit, OnChanges, OnDestroy {
   private changeDetectorRef = inject(ChangeDetectorRef);
 
+  @Input() selectable = false;
+  @Output() locationSelected = new EventEmitter<{ latitude: number; longitude: number }>();
   @Input() compact = false;
   @Input() latitude: string | number | null | undefined;
   @Input() longitude: string | number | null | undefined;
@@ -91,7 +95,7 @@ export class AddressLocationMapComponent implements AfterViewInit, OnChanges, On
   }
 
   get hasValidCoordinates(): boolean {
-    return this.getCoordinatePair() !== null;
+    return this.selectable || this.getCoordinatePair() !== null;
   }
 
   refresh(): void {
@@ -105,7 +109,7 @@ export class AddressLocationMapComponent implements AfterViewInit, OnChanges, On
 
   private updateMap(): void {
     const coordinates = this.getCoordinatePair();
-    if (!coordinates) {
+    if (!coordinates && !this.selectable) {
       this.destroyMap();
       return;
     }
@@ -116,7 +120,17 @@ export class AddressLocationMapComponent implements AfterViewInit, OnChanges, On
 
     if (!this.map) {
       this.tileLoadFailed = false;
-      this.map = L.map(this.mapContainerElement.nativeElement).setView(coordinates, this.zoom);
+      this.map = L.map(this.mapContainerElement.nativeElement).setView(
+        coordinates ?? [
+          0,
+          0
+        ],
+        coordinates ? this.zoom : 2
+      );
+      if (this.selectable)
+        this.map.on('click', ({ latlng }: L.LeafletMouseEvent) =>
+          this.locationSelected.emit({ latitude: +latlng.lat.toFixed(7), longitude: +latlng.wrap().lng.toFixed(7) })
+        );
       L.tileLayer(ADDRESS_LOCATION_MAP_TILE_URL, {
         attribution: ADDRESS_LOCATION_MAP_TILE_ATTRIBUTION
       })
@@ -125,11 +139,15 @@ export class AddressLocationMapComponent implements AfterViewInit, OnChanges, On
           this.changeDetectorRef.markForCheck();
         })
         .addTo(this.map);
-      this.marker = L.marker(coordinates, { icon: this.markerIcon }).addTo(this.map);
-    } else {
-      this.map.setView(coordinates, this.zoom);
-      this.marker?.setLatLng(coordinates);
     }
+    if (!coordinates) {
+      this.marker?.remove();
+      this.marker = null;
+      return;
+    }
+    this.map.setView(coordinates, this.zoom);
+    if (this.marker) this.marker.setLatLng(coordinates);
+    else this.marker = L.marker(coordinates, { icon: this.markerIcon }).addTo(this.map);
 
     this.refresh();
   }

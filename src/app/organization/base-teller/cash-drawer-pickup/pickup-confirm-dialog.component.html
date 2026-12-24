@@ -9,6 +9,9 @@
 <h2 mat-dialog-title>{{ 'cashPickup.confirmTransaction' | translate }}</h2>
 <mat-dialog-content>
   <mifosx-pickup-summary [record]="data.preview" />
+  @if (branchBlocked) {
+    <p role="alert">{{ data.branchMessage?.() || 'branch.disabled' | translate }}</p>
+  }
   @if (error) {
     <p role="alert">{{ error | translate }}</p>
   }
@@ -40,7 +43,7 @@
     color="primary"
     type="submit"
     form="pickup-authorization"
-    [disabled]="busy || form.invalid || stale"
+    [disabled]="branchBlocked || busy || form.invalid || stale"
   >
     {{ 'cashPickup.confirm' | translate }}
   </button>

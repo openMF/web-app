@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { OrganizationService } from 'app/organization/organization.service';
 import { ChangeDetectorRef, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -235,7 +236,7 @@ describe('SavingsAccountDepositComponent WEB-1566 checks and review', () => {
     });
   }
 
-  async function create(initial: MultiDepositSession | null = null): Promise<void> {
+  async function create(initial: MultiDepositSession | null = null, disabled = false): Promise<void> {
     workflow = fakeWorkflow(initial);
     TestBed.resetTestingModule();
     await TestBed.configureTestingModule({
@@ -244,6 +245,12 @@ describe('SavingsAccountDepositComponent WEB-1566 checks and review', () => {
         TranslateModule.forRoot()
       ],
       providers: [
+        {
+          provide: OrganizationService,
+          useValue: {
+            getOfficeProfile: (officeId: number) => of({ officeId, status: disabled ? 'DISABLED' : 'ACTIVE' })
+          }
+        },
         provideRouter([]),
         {
           provide: ActivatedRoute,
@@ -269,7 +276,7 @@ describe('SavingsAccountDepositComponent WEB-1566 checks and review', () => {
         { provide: SavingsService, useValue: { getSavingsNotes: jest.fn(() => of([])) } },
         {
           provide: AuthenticationService,
-          useValue: { getCredentials: () => ({ userId: 9, permissions: ['ALL_FUNCTIONS'] }) }
+          useValue: { getCredentials: () => ({ userId: 9, officeId: 1, permissions: ['ALL_FUNCTIONS'] }) }
         },
         {
           provide: SettingsService,
@@ -638,5 +645,30 @@ describe('SavingsAccountDepositComponent WEB-1566 checks and review', () => {
     expect(workflow.sessionReceipt).toHaveBeenCalledWith(6);
     expect(fixture.nativeElement.querySelectorAll('mifosx-deposit-receipt-panel').length).toBe(2);
     expect(workflow.mutate).not.toHaveBeenCalled();
+  });
+  it.each([
+    false,
+    true
+  ])('blocks recording cash on a disabled branch (existing session: %s)', async (existing) => {
+    await create(existing ? session() : null, true);
+    jest.spyOn(component, 'canEditSessionDeposit', 'get').mockReturnValue(true);
+    jest.spyOn(component, 'sessionCountMatches', 'get').mockReturnValue(true);
+    jest.spyOn(component, 'sessionDepositUnits', 'get').mockReturnValue(100n);
+    jest.spyOn(component, 'expectedCashUnits', 'get').mockReturnValue(100n);
+    jest.spyOn(component, 'shortfallUnits', 'get').mockReturnValue(100n);
+    component.depositForm.controls.paymentTypeId.setValue(1);
+    expect(component.canRecordTender).toBe(false);
+    await component.recordTender();
+    expect(workflow.mutate).not.toHaveBeenCalled();
+    component.changeMode = true;
+    component.changeConfirmed.setValue(true);
+    await component.deliverChange();
+    await component.completeSession();
+    expect(workflow.mutate.mock.calls.map(([mutation]) => mutation.kind)).toEqual(
+      existing ? [
+            'change-delivery',
+            'complete'
+          ] : []
+    );
   });
 });
