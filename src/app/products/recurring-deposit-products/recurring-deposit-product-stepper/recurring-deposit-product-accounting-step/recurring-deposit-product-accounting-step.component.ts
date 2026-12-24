@@ -6,16 +6,19 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, OnInit, Input, inject } from '@angular/core';
 import {
-  UntypedFormGroup,
-  UntypedFormBuilder,
-  UntypedFormArray,
-  Validators,
-  UntypedFormControl,
-  ReactiveFormsModule
-} from '@angular/forms';
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnInit,
+  Input,
+  inject
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { UntypedFormGroup, UntypedFormBuilder, UntypedFormArray, Validators, UntypedFormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
+import { Subscription } from 'rxjs';
 
 import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
@@ -28,7 +31,7 @@ import { MatRadioGroup, MatRadioButton } from '@angular/material/radio';
 import { MatDivider } from '@angular/material/divider';
 import { GlAccountSelectorComponent } from '../../../../shared/accounting/gl-account-selector/gl-account-selector.component';
 import { MatCheckbox } from '@angular/material/checkbox';
-import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatIconButton } from '@angular/material/button';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
   MatTable,
@@ -80,6 +83,10 @@ export class RecurringDepositProductAccountingStepComponent implements OnInit {
   private dialog = inject(MatDialog);
   private accounting = inject(Accounting);
   private translateService = inject(TranslateService);
+  private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
+
+  private advancedAccountingRulesSub?: Subscription;
 
   @Input() recurringDepositProductsTemplate: any;
   @Input() accountingRuleData: any;
@@ -112,76 +119,76 @@ export class RecurringDepositProductAccountingStepComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.chargeData = this.recurringDepositProductsTemplate.chargeOptions || [];
-    this.penaltyData = this.recurringDepositProductsTemplate.penaltyOptions || [];
-    this.paymentTypeData = this.recurringDepositProductsTemplate.paymentTypeOptions || [];
-    this.assetAccountData = this.recurringDepositProductsTemplate.accountingMappingOptions.assetAccountOptions || [];
-    this.incomeAccountData = this.recurringDepositProductsTemplate.accountingMappingOptions.incomeAccountOptions || [];
+    this.chargeData = this.recurringDepositProductsTemplate?.chargeOptions || [];
+    this.penaltyData = this.recurringDepositProductsTemplate?.penaltyOptions || [];
+    this.paymentTypeData = this.recurringDepositProductsTemplate?.paymentTypeOptions || [];
+    this.assetAccountData = this.recurringDepositProductsTemplate?.accountingMappingOptions?.assetAccountOptions || [];
+    this.incomeAccountData =
+      this.recurringDepositProductsTemplate?.accountingMappingOptions?.incomeAccountOptions || [];
     this.expenseAccountData =
-      this.recurringDepositProductsTemplate.accountingMappingOptions.expenseAccountOptions || [];
+      this.recurringDepositProductsTemplate?.accountingMappingOptions?.expenseAccountOptions || [];
     this.liabilityAccountData =
-      this.recurringDepositProductsTemplate.accountingMappingOptions.liabilityAccountOptions || [];
-    if (!(this.recurringDepositProductsTemplate === undefined) && this.recurringDepositProductsTemplate.id) {
+      this.recurringDepositProductsTemplate?.accountingMappingOptions?.liabilityAccountOptions || [];
+    if (this.recurringDepositProductsTemplate?.id) {
       this.assignAccountingStepData();
     }
   }
 
   assignAccountingStepData() {
     this.recurringDepositProductAccountingForm.patchValue({
-      accountingRule: this.recurringDepositProductsTemplate.accountingRule.id
+      accountingRule: this.recurringDepositProductsTemplate.accountingRule?.id ?? 1
     });
     if (this.isCashOrAccrualAccounting()) {
+      const mappings = this.recurringDepositProductsTemplate.accountingMappings || {};
       this.recurringDepositProductAccountingForm.patchValue({
-        savingsReferenceAccountId: this.recurringDepositProductsTemplate.accountingMappings.savingsReferenceAccount.id,
-        savingsControlAccountId: this.recurringDepositProductsTemplate.accountingMappings.savingsControlAccount.id,
-        transfersInSuspenseAccountId:
-          this.recurringDepositProductsTemplate.accountingMappings.transfersInSuspenseAccount.id,
-        incomeFromFeeAccountId: this.recurringDepositProductsTemplate.accountingMappings.incomeFromFeeAccount.id,
-        incomeFromPenaltyAccountId:
-          this.recurringDepositProductsTemplate.accountingMappings.incomeFromPenaltyAccount.id,
-        interestOnSavingsAccountId: this.recurringDepositProductsTemplate.accountingMappings.interestOnSavingsAccount.id
+        savingsReferenceAccountId: mappings.savingsReferenceAccount?.id ?? '',
+        savingsControlAccountId: mappings.savingsControlAccount?.id ?? '',
+        transfersInSuspenseAccountId: mappings.transfersInSuspenseAccount?.id ?? '',
+        incomeFromFeeAccountId: mappings.incomeFromFeeAccount?.id ?? '',
+        incomeFromPenaltyAccountId: mappings.incomeFromPenaltyAccount?.id ?? '',
+        interestOnSavingsAccountId: mappings.interestOnSavingsAccount?.id ?? ''
       });
 
       if (this.isAccrualAccounting()) {
         this.recurringDepositProductAccountingForm.patchValue({
-          feesReceivableAccountId: this.recurringDepositProductsTemplate.accountingMappings.feeReceivableAccount.id,
-          penaltiesReceivableAccountId:
-            this.recurringDepositProductsTemplate.accountingMappings.penaltyReceivableAccount.id,
-          interestPayableAccountId: this.recurringDepositProductsTemplate.accountingMappings.interestPayableAccount.id
+          feesReceivableAccountId: mappings.feeReceivableAccount?.id ?? '',
+          penaltiesReceivableAccountId: mappings.penaltyReceivableAccount?.id ?? '',
+          interestPayableAccountId: mappings.interestPayableAccount?.id ?? ''
         });
       }
 
-      if (
-        this.recurringDepositProductsTemplate.paymentChannelToFundSourceMappings ||
-        this.recurringDepositProductsTemplate.feeToIncomeAccountMappings ||
-        this.recurringDepositProductsTemplate.penaltyToIncomeAccountMappings
-      ) {
+      const paymentChannelMappings = this.recurringDepositProductsTemplate.paymentChannelToFundSourceMappings || [];
+      const feeMappings = this.recurringDepositProductsTemplate.feeToIncomeAccountMappings || [];
+      const penaltyMappings = this.recurringDepositProductsTemplate.penaltyToIncomeAccountMappings || [];
+
+      if (paymentChannelMappings.length > 0 || feeMappings.length > 0 || penaltyMappings.length > 0) {
         this.recurringDepositProductAccountingForm.patchValue({
           advancedAccountingRules: true
         });
       }
-      if (this.recurringDepositProductsTemplate.paymentChannelToFundSourceMappings) {
-        this.recurringDepositProductsTemplate.paymentChannelToFundSourceMappings.forEach(
-          (paymentChannelToFundSourceMapping: any) => {
-            const paymentChannelToFundSourceMappingData = this.formBuilder.group({
-              paymentTypeId: [
-                paymentChannelToFundSourceMapping.paymentType.id,
-                Validators.required
-              ],
-              fundSourceAccountId: [
-                paymentChannelToFundSourceMapping.fundSourceAccount.id,
-                Validators.required
-              ]
-            });
-            const formArray = this.recurringDepositProductAccountingForm.controls[
-              'paymentChannelToFundSourceMappings'
-            ] as UntypedFormArray;
-            formArray.push(paymentChannelToFundSourceMappingData);
-          }
-        );
+      if (paymentChannelMappings.length > 0) {
+        const formArray = this.recurringDepositProductAccountingForm.controls[
+          'paymentChannelToFundSourceMappings'
+        ] as UntypedFormArray;
+        paymentChannelMappings.forEach((paymentChannelToFundSourceMapping: any) => {
+          const paymentChannelToFundSourceMappingData = this.formBuilder.group({
+            paymentTypeId: [
+              paymentChannelToFundSourceMapping.paymentType.id,
+              Validators.required
+            ],
+            fundSourceAccountId: [
+              paymentChannelToFundSourceMapping.fundSourceAccount.id,
+              Validators.required
+            ]
+          });
+          formArray.push(paymentChannelToFundSourceMappingData);
+        });
       }
-      if (this.recurringDepositProductsTemplate.feeToIncomeAccountMappings) {
-        this.recurringDepositProductsTemplate.feeToIncomeAccountMappings.forEach((feeToIncomeAccountMapping: any) => {
+      if (feeMappings.length > 0) {
+        const formArray = this.recurringDepositProductAccountingForm.controls[
+          'feeToIncomeAccountMappings'
+        ] as UntypedFormArray;
+        feeMappings.forEach((feeToIncomeAccountMapping: any) => {
           const feeToIncomeAccountMappingData = this.formBuilder.group({
             chargeId: [
               feeToIncomeAccountMapping.charge.id,
@@ -192,31 +199,26 @@ export class RecurringDepositProductAccountingStepComponent implements OnInit {
               Validators.required
             ]
           });
-          const formArray = this.recurringDepositProductAccountingForm.controls[
-            'feeToIncomeAccountMappings'
-          ] as UntypedFormArray;
           formArray.push(feeToIncomeAccountMappingData);
         });
       }
-      if (this.recurringDepositProductsTemplate.penaltyToIncomeAccountMappings) {
-        this.recurringDepositProductsTemplate.penaltyToIncomeAccountMappings.forEach(
-          (penaltyToIncomeAccountMapping: any) => {
-            const penaltyToIncomeAccountMappingData = this.formBuilder.group({
-              chargeId: [
-                penaltyToIncomeAccountMapping.charge.id,
-                Validators.required
-              ],
-              incomeAccountId: [
-                penaltyToIncomeAccountMapping.incomeAccount.id,
-                Validators.required
-              ]
-            });
-            const formArray = this.recurringDepositProductAccountingForm.controls[
-              'penaltyToIncomeAccountMappings'
-            ] as UntypedFormArray;
-            formArray.push(penaltyToIncomeAccountMappingData);
-          }
-        );
+      if (penaltyMappings.length > 0) {
+        const formArray = this.recurringDepositProductAccountingForm.controls[
+          'penaltyToIncomeAccountMappings'
+        ] as UntypedFormArray;
+        penaltyMappings.forEach((penaltyToIncomeAccountMapping: any) => {
+          const penaltyToIncomeAccountMappingData = this.formBuilder.group({
+            chargeId: [
+              penaltyToIncomeAccountMapping.charge.id,
+              Validators.required
+            ],
+            incomeAccountId: [
+              penaltyToIncomeAccountMapping.incomeAccount.id,
+              Validators.required
+            ]
+          });
+          formArray.push(penaltyToIncomeAccountMappingData);
+        });
       }
     }
   }
@@ -231,89 +233,89 @@ export class RecurringDepositProductAccountingStepComponent implements OnInit {
     return this.chargeData.length > 0;
   }
 
-  setConditionalControls() {
-    this.recurringDepositProductAccountingForm.get('accountingRule').valueChanges.subscribe((accountingRule: any) => {
-      if (accountingRule === 2 || accountingRule === 3) {
-        this.recurringDepositProductAccountingForm.addControl(
-          'savingsReferenceAccountId',
-          new UntypedFormControl('', Validators.required)
-        );
-        this.recurringDepositProductAccountingForm.addControl(
-          'savingsControlAccountId',
-          new UntypedFormControl('', Validators.required)
-        );
-        this.recurringDepositProductAccountingForm.addControl(
-          'transfersInSuspenseAccountId',
-          new UntypedFormControl('', Validators.required)
-        );
-        this.recurringDepositProductAccountingForm.addControl(
-          'interestOnSavingsAccountId',
-          new UntypedFormControl('', Validators.required)
-        );
-        this.recurringDepositProductAccountingForm.addControl(
-          'incomeFromFeeAccountId',
-          new UntypedFormControl('', Validators.required)
-        );
-        this.recurringDepositProductAccountingForm.addControl(
-          'incomeFromPenaltyAccountId',
-          new UntypedFormControl('', Validators.required)
-        );
-        this.recurringDepositProductAccountingForm.addControl('advancedAccountingRules', new UntypedFormControl(false));
+  private ensureControl(controlName: string, control: UntypedFormControl | UntypedFormArray) {
+    if (!this.recurringDepositProductAccountingForm.contains(controlName)) {
+      this.recurringDepositProductAccountingForm.addControl(controlName, control);
+    }
+  }
 
-        if (accountingRule === 3) {
-          this.recurringDepositProductAccountingForm.addControl(
-            'feesReceivableAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.recurringDepositProductAccountingForm.addControl(
-            'penaltiesReceivableAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.recurringDepositProductAccountingForm.addControl(
-            'interestPayableAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-        }
-
-        this.recurringDepositProductAccountingForm
-          .get('advancedAccountingRules')
-          .valueChanges.subscribe((advancedAccountingRules: boolean) => {
-            if (advancedAccountingRules) {
-              this.recurringDepositProductAccountingForm.addControl(
-                'paymentChannelToFundSourceMappings',
-                this.formBuilder.array([])
-              );
-              this.recurringDepositProductAccountingForm.addControl(
-                'feeToIncomeAccountMappings',
-                this.formBuilder.array([])
-              );
-              this.recurringDepositProductAccountingForm.addControl(
-                'penaltyToIncomeAccountMappings',
-                this.formBuilder.array([])
-              );
-            } else {
-              this.recurringDepositProductAccountingForm.removeControl('paymentChannelToFundSourceMappings');
-              this.recurringDepositProductAccountingForm.removeControl('feeToIncomeAccountMappings');
-              this.recurringDepositProductAccountingForm.removeControl('penaltyToIncomeAccountMappings');
-            }
-          });
-      } else {
-        this.recurringDepositProductAccountingForm.removeControl('savingsReferenceAccountId');
-        this.recurringDepositProductAccountingForm.removeControl('overdraftPortfolioControlId');
-        this.recurringDepositProductAccountingForm.removeControl('savingsControlAccountId');
-        this.recurringDepositProductAccountingForm.removeControl('transfersInSuspenseAccountId');
-        this.recurringDepositProductAccountingForm.removeControl('interestOnSavingsAccountId');
-        this.recurringDepositProductAccountingForm.removeControl('writeOffAccountId');
-        this.recurringDepositProductAccountingForm.removeControl('incomeFromFeeAccountId');
-        this.recurringDepositProductAccountingForm.removeControl('incomeFromPenaltyAccountId');
-        this.recurringDepositProductAccountingForm.removeControl('incomeFromInterestId');
-        this.recurringDepositProductAccountingForm.removeControl('advancedAccountingRules');
-        this.recurringDepositProductAccountingForm.removeControl('escheatLiabilityId');
-        this.recurringDepositProductAccountingForm.removeControl('feesReceivableAccountId');
-        this.recurringDepositProductAccountingForm.removeControl('penaltiesReceivableAccountId');
-        this.recurringDepositProductAccountingForm.removeControl('interestPayableAccountId');
+  private removeControls(controlNames: string[]) {
+    controlNames.forEach((controlName) => {
+      if (this.recurringDepositProductAccountingForm.contains(controlName)) {
+        this.recurringDepositProductAccountingForm.removeControl(controlName);
       }
     });
+  }
+
+  private removeAdvancedAccountingMappings() {
+    this.removeControls([
+      'paymentChannelToFundSourceMappings',
+      'feeToIncomeAccountMappings',
+      'penaltyToIncomeAccountMappings'
+    ]);
+  }
+
+  setConditionalControls() {
+    this.recurringDepositProductAccountingForm
+      .get('accountingRule')
+      .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((accountingRule: any) => {
+        if (accountingRule === 2 || accountingRule === 3) {
+          this.ensureControl('savingsReferenceAccountId', new UntypedFormControl('', Validators.required));
+          this.ensureControl('savingsControlAccountId', new UntypedFormControl('', Validators.required));
+          this.ensureControl('transfersInSuspenseAccountId', new UntypedFormControl('', Validators.required));
+          this.ensureControl('interestOnSavingsAccountId', new UntypedFormControl('', Validators.required));
+          this.ensureControl('incomeFromFeeAccountId', new UntypedFormControl('', Validators.required));
+          this.ensureControl('incomeFromPenaltyAccountId', new UntypedFormControl('', Validators.required));
+          this.ensureControl('advancedAccountingRules', new UntypedFormControl(false));
+
+          if (accountingRule === 3) {
+            this.ensureControl('feesReceivableAccountId', new UntypedFormControl('', Validators.required));
+            this.ensureControl('penaltiesReceivableAccountId', new UntypedFormControl('', Validators.required));
+            this.ensureControl('interestPayableAccountId', new UntypedFormControl('', Validators.required));
+          } else {
+            this.removeControls([
+              'feesReceivableAccountId',
+              'penaltiesReceivableAccountId',
+              'interestPayableAccountId'
+            ]);
+          }
+
+          this.advancedAccountingRulesSub?.unsubscribe();
+          this.advancedAccountingRulesSub = this.recurringDepositProductAccountingForm
+            .get('advancedAccountingRules')
+            .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe((advancedAccountingRules: boolean) => {
+              if (advancedAccountingRules) {
+                this.ensureControl('paymentChannelToFundSourceMappings', this.formBuilder.array([]));
+                this.ensureControl('feeToIncomeAccountMappings', this.formBuilder.array([]));
+                this.ensureControl('penaltyToIncomeAccountMappings', this.formBuilder.array([]));
+              } else {
+                this.removeAdvancedAccountingMappings();
+              }
+            });
+        } else {
+          this.advancedAccountingRulesSub?.unsubscribe();
+          this.advancedAccountingRulesSub = undefined;
+          this.removeControls([
+            'savingsReferenceAccountId',
+            'overdraftPortfolioControlId',
+            'savingsControlAccountId',
+            'transfersInSuspenseAccountId',
+            'interestOnSavingsAccountId',
+            'writeOffAccountId',
+            'incomeFromFeeAccountId',
+            'incomeFromPenaltyAccountId',
+            'incomeFromInterestId',
+            'advancedAccountingRules',
+            'escheatLiabilityId',
+            'feesReceivableAccountId',
+            'penaltiesReceivableAccountId',
+            'interestPayableAccountId'
+          ]);
+          this.removeAdvancedAccountingMappings();
+        }
+      });
   }
 
   get paymentChannelToFundSourceMappings(): UntypedFormArray {
@@ -332,8 +334,9 @@ export class RecurringDepositProductAccountingStepComponent implements OnInit {
     const data = { ...this.getData(formType), pristine: false };
     const dialogRef = this.dialog.open(FormDialogComponent, { data });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         formArray.push(response.data);
+        this.cdr.markForCheck();
       }
     });
   }
@@ -342,8 +345,9 @@ export class RecurringDepositProductAccountingStepComponent implements OnInit {
     const data = { ...this.getData(formType, formArray.at(index).value), layout: { addButtonText: 'Edit' } };
     const dialogRef = this.dialog.open(FormDialogComponent, { data });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         formArray.at(index).patchValue(response.data.value);
+        this.cdr.markForCheck();
       }
     });
   }
@@ -353,8 +357,9 @@ export class RecurringDepositProductAccountingStepComponent implements OnInit {
       data: { deleteContext: `this` }
     });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         formArray.removeAt(index);
+        this.cdr.markForCheck();
       }
     });
   }
@@ -384,7 +389,7 @@ export class RecurringDepositProductAccountingStepComponent implements OnInit {
       new SelectBase({
         controlName: 'paymentTypeId',
         label: this.translateService.instant('labels.inputs.Payment Type'),
-        value: values ? values.paymentTypeId : this.paymentTypeData[0].id,
+        value: values ? values.paymentTypeId : (this.paymentTypeData?.[0]?.id ?? ''),
         options: { label: 'name', value: 'id', data: this.paymentTypeData },
         required: true,
         order: 1
@@ -392,7 +397,7 @@ export class RecurringDepositProductAccountingStepComponent implements OnInit {
       new SelectBase({
         controlName: 'fundSourceAccountId',
         label: this.translateService.instant('labels.inputs.Fund Source'),
-        value: values ? values.fundSourceAccountId : this.assetAccountData[0].id,
+        value: values ? values.fundSourceAccountId : (this.assetAccountData?.[0]?.id ?? ''),
         options: { label: 'name', value: 'id', data: this.assetAccountData },
         required: true,
         order: 2
@@ -406,7 +411,7 @@ export class RecurringDepositProductAccountingStepComponent implements OnInit {
       new SelectBase({
         controlName: 'chargeId',
         label: this.translateService.instant('labels.inputs.Fees'),
-        value: values ? values.chargeId : this.chargeData[0].id,
+        value: values ? values.chargeId : (this.chargeData?.[0]?.id ?? ''),
         options: { label: 'name', value: 'id', data: this.chargeData },
         required: true,
         order: 1
@@ -414,7 +419,7 @@ export class RecurringDepositProductAccountingStepComponent implements OnInit {
       new SelectBase({
         controlName: 'incomeAccountId',
         label: this.translateService.instant('labels.inputs.Income Account'),
-        value: values ? values.incomeAccountId : this.incomeAccountData[0].id,
+        value: values ? values.incomeAccountId : (this.incomeAccountData?.[0]?.id ?? ''),
         options: { label: 'name', value: 'id', data: this.incomeAccountData },
         required: true,
         order: 2
@@ -428,7 +433,7 @@ export class RecurringDepositProductAccountingStepComponent implements OnInit {
       new SelectBase({
         controlName: 'chargeId',
         label: 'Penalty',
-        value: values ? values.chargeId : this.penaltyData[0].id,
+        value: values ? values.chargeId : (this.penaltyData?.[0]?.id ?? ''),
         options: { label: 'name', value: 'id', data: this.penaltyData },
         required: true,
         order: 1
@@ -436,7 +441,7 @@ export class RecurringDepositProductAccountingStepComponent implements OnInit {
       new SelectBase({
         controlName: 'incomeAccountId',
         label: 'Income Account',
-        value: values ? values.incomeAccountId : this.incomeAccountData[0].id,
+        value: values ? values.incomeAccountId : (this.incomeAccountData?.[0]?.id ?? ''),
         options: { label: 'name', value: 'id', data: this.incomeAccountData },
         required: true,
         order: 2
