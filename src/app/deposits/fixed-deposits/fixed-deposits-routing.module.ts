@@ -33,6 +33,8 @@ import { FixedDepositsAccountActionsResolver } from './common-resolvers/fixed-de
 import { FixedDepositsAccountTemplateResolver } from './common-resolvers/fixed-deposit-account-template.resolver';
 import { FixedDepositsAccountAndTemplateResolver } from './common-resolvers/fixed-deposit-account-and-template.resolver';
 import { GeneralTabComponent } from './fixed-deposit-account-view/general-tab/general-tab.component';
+import { NotesTabComponent } from './fixed-deposit-account-view/notes-tab/notes-tab.component';
+import { FixedDepositNotesResolver } from './common-resolvers/fixed-deposit-notes.resolver';
 
 const routes: Routes = [
   {
@@ -104,6 +106,18 @@ const routes: Routes = [
                   title: 'Fixed Deposit Account Standing Instructions',
                   breadcrumb: 'Standing Instructions',
                   routeParamBreadcrumb: false
+                }
+              },
+              {
+                path: 'notes',
+                component: NotesTabComponent,
+                data: {
+                  title: 'Fixed Deposit Account Notes',
+                  breadcrumb: 'Notes',
+                  routeParamBreadcrumb: false
+                },
+                resolve: {
+                  fixedDepositAccountNotes: FixedDepositNotesResolver
                 }
               },
               {
