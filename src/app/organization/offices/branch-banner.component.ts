@@ -15,6 +15,8 @@ import { OfficeDisabledService } from 'app/core/http/office-disabled.service';
 import { OrganizationService } from '../organization.service';
 import { Profile, reasonLabel } from './branch';
 
+type CheckTrigger = 'check' | 'manual' | 'focus';
+
 @Component({
   selector: 'mifosx-branch-banner',
   imports: [...STANDALONE_SHARED_IMPORTS],
@@ -23,7 +25,7 @@ import { Profile, reasonLabel } from './branch';
 export class BranchBannerComponent implements OnChanges {
   readonly reasonLabel = reasonLabel;
   private injector = inject(Injector);
-  private requests = new Subject<boolean>();
+  private requests = new Subject<CheckTrigger>();
   private resolvedOffice?: string | number;
   private lastCheck = 0;
 
@@ -46,11 +48,11 @@ export class BranchBannerComponent implements OnChanges {
       });
     this.requests
       .pipe(
-        switchMap((manual) => {
+        switchMap((trigger) => {
           this.error.set('');
           this.warning.set(false);
           if (!this.loanId && !this.officeId) return of(null);
-          this.blocked.set(true);
+          if (trigger !== 'focus') this.blocked.set(true);
           const api = this.injector.get(OrganizationService);
           const office: Observable<string | number | undefined> =
             this.loanId && !this.resolvedOffice
@@ -70,7 +72,7 @@ export class BranchBannerComponent implements OnChanges {
               // Never replay the rejected financial command or override a known disabled profile.
               // Proxies can return empty or HTML 404s for the optional profile endpoint.
               const unavailable = e?.status === 403 || (this.resolvedOffice != null && e?.status === 404);
-              if (manual && unavailable && this.profile()?.status !== 'DISABLED') this.rejected = false;
+              if (trigger === 'manual' && unavailable && this.profile()?.status !== 'DISABLED') this.rejected = false;
               if (this.rejected) this.error.set('branch.disabled');
               else if (e?.status >= 500 || (e?.status === 404 && !this.resolvedOffice)) this.warning.set(true);
               else if (!unavailable) this.error.set('branch.error');
@@ -99,15 +101,15 @@ export class BranchBannerComponent implements OnChanges {
 
   @HostListener('window:focus')
   onFocus() {
-    if (Date.now() - this.lastCheck >= 30000) this.check();
+    if (Date.now() - this.lastCheck >= 30000) this.check('focus');
   }
   refresh() {
-    this.check(true);
+    this.check('manual');
   }
 
-  private check(manual = false) {
+  private check(trigger: CheckTrigger = 'check') {
     this.lastCheck = Date.now();
 
-    this.requests.next(manual);
+    this.requests.next(trigger);
   }
 }
