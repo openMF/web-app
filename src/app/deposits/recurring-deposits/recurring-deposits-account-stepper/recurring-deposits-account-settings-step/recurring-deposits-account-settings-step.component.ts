@@ -126,7 +126,8 @@ export class RecurringDepositsAccountSettingsStepComponent implements OnInit, On
           ? recurringDepositsAccount.recurringFrequencyType.id
           : ''
       });
-      if (recurringDepositsAccount.withHoldTax) {
+      // The page shows the tax box when there is a tax group, even if the tax is off
+      if (recurringDepositsAccount.taxGroup) {
         this.recurringDepositAccountSettingsForm.addControl('withHoldTax', new UntypedFormControl(false));
         this.recurringDepositAccountSettingsForm.get('withHoldTax')!.valueChanges.subscribe((value: boolean) => {
           if (value) {
@@ -141,9 +142,8 @@ export class RecurringDepositsAccountSettingsStepComponent implements OnInit, On
             this.recurringDepositAccountSettingsForm.removeControl('taxGroupId');
           }
         });
-        this.recurringDepositAccountSettingsForm
-          .get('withHoldTax')!
-          .patchValue(this.recurringDepositsAccountTemplate.withHoldTax);
+        // A new account takes the tax from the product, a saved account keeps its own value
+        this.recurringDepositAccountSettingsForm.get('withHoldTax')!.patchValue(recurringDepositsAccount.withHoldTax);
       } else {
         this.recurringDepositAccountSettingsForm.removeControl('withHoldTax');
       }

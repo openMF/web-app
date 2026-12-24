@@ -113,6 +113,9 @@ export class CreateRecurringDepositsAccountComponent {
   get recurringDepositAccountFormValid() {
     return (
       this.recurringDepositAccountDetailsForm.valid &&
+      // The settings belong to the selected product only after its template is loaded
+      this.recurringDepositsAccountProductTemplate?.depositProductId ===
+        this.recurringDepositAccountDetailsForm.value.productId &&
       this.recurringDepositAccountTermsForm.valid &&
       this.recurringDepositAccountSettingsForm.valid &&
       (!this.recurringDepositAccountInterestRateChartForm || this.recurringDepositAccountInterestRateChartForm.valid)

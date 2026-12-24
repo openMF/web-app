@@ -121,9 +121,11 @@ export class FixedDepositAccountSettingsStepComponent implements OnInit, OnChang
             this.fixedDepositAccountSettingsForm.removeControl('taxGroupId');
           }
         });
-        this.fixedDepositAccountSettingsForm
-          .get('withHoldTax')!
-          .patchValue(this.fixedDepositsAccountTemplate.withHoldTax);
+        // A new account takes the tax from the product, a saved account keeps its own value
+        const withHoldTax = this.fixedDepositsAccountTemplate.id
+          ? this.fixedDepositsAccountTemplate.withHoldTax
+          : this.fixedDepositsAccountProductTemplate.withHoldTax;
+        this.fixedDepositAccountSettingsForm.get('withHoldTax')!.patchValue(withHoldTax);
       } else {
         this.fixedDepositAccountSettingsForm.removeControl('withHoldTax');
       }

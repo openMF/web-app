@@ -66,6 +66,49 @@ describe('RecurringDepositsAccountSettingsStepComponent', () => {
     expect(form.get('depositPeriodFrequencyId')!.value).toBe(2);
   });
 
+  it('ticks withhold tax for a new account when the product has it on', () => {
+    const component = createComponent(true);
+    // The template of a new account is loaded before a product is selected, so it always has false.
+    component.recurringDepositsAccountTemplate = { withHoldTax: false };
+    component.recurringDepositsAccountProductTemplate = {
+      ...productTerms,
+      withHoldTax: true,
+      taxGroup: { id: 1, name: 'Tax Group' }
+    };
+    component.ngOnChanges();
+
+    expect(component.recurringDepositAccountSettings.withHoldTax).toBe(true);
+    expect(component.recurringDepositAccountSettingsForm.get('taxGroupId')!.value).toBe('Tax Group');
+  });
+
+  it('does not send withhold tax when the product has no tax group', () => {
+    expect(createComponent(true).recurringDepositAccountSettings.withHoldTax).toBeUndefined();
+  });
+
+  it.each([
+    [
+      'a saved account',
+      false
+    ],
+    [
+      'a new account',
+      true
+    ]
+  ])('lets the user turn on the tax for %s that has a tax group and the tax off', (_: string, isNew: boolean) => {
+    const component = createComponent(isNew);
+    const template = { ...accountTemplate, withHoldTax: false, taxGroup: { id: 1, name: 'Tax Group' } };
+    component.recurringDepositsAccountTemplate = template;
+    component.recurringDepositsAccountProductTemplate = template;
+    component.ngOnChanges();
+
+    expect(component.recurringDepositAccountSettings.withHoldTax).toBe(false);
+
+    component.recurringDepositAccountSettingsForm.get('withHoldTax')!.setValue(true);
+
+    expect(component.recurringDepositAccountSettings.withHoldTax).toBe(true);
+    expect(component.recurringDepositAccountSettingsForm.get('taxGroupId')!.value).toBe('Tax Group');
+  });
+
   it('sends a typed recurring deposit amount as a number, so 50.25 in German is not saved as 5025', () => {
     const component = createComponent(true);
     // The amount input gives the typed text, with a dot for the cents.
