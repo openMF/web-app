@@ -238,13 +238,13 @@ export class GeneralTabComponent implements OnDestroy {
     activeLoans: number;
     lastLoanAmount: number;
     activeSavings: number;
-    totalSavings: number;
+    totalSavings: { currencyCode: string; amount: number }[];
   } = {
     loanCycle: 0,
     activeLoans: 0,
     lastLoanAmount: 0,
     activeSavings: 0,
-    totalSavings: 0
+    totalSavings: []
   };
   /** Collaterals Data */
   collaterals: any[] = [];
@@ -413,11 +413,20 @@ export class GeneralTabComponent implements OnDestroy {
       }
       return false;
     }).length;
-    // Available Savings: sum of balances net of holds; Fineract before 1.15 omits availableBalance
-    this.performanceHistory.totalSavings = allSavings.reduce(
-      (sum: number, s: any) => sum + (s.availableBalance ?? s.accountBalance ?? 0),
-      0
-    );
+    // Available Savings: balances net of holds, one total per currency, because a client can have
+    // savings in more than one currency. Fineract before 1.15 omits availableBalance. Fineract sends
+    // no balance for an empty account, so empty accounts are skipped.
+    const totals = new Map<string, number>();
+    for (const s of allSavings) {
+      const balance = s.availableBalance ?? s.accountBalance;
+      if (balance != null) {
+        totals.set(s.currency?.code, (totals.get(s.currency?.code) ?? 0) + balance);
+      }
+    }
+    this.performanceHistory.totalSavings = Array.from(totals.keys(), (currencyCode) => ({
+      currencyCode,
+      amount: totals.get(currencyCode)
+    }));
   }
 
   /**
