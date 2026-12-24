@@ -28,7 +28,7 @@ const routes: Routes = [
         {
           path: 'process',
           component: ProcessRemittanceComponent,
-          data: { title: 'Process Remittance', breadcrumb: 'Process' }
+          data: { title: 'Process Remittance', breadcrumb: 'labels.text.Process Remittance' }
         }
       ]
     }

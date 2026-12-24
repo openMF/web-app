@@ -81,7 +81,7 @@ const routes: Routes = [
                 component: InterestRateChartTabComponent,
                 data: {
                   title: 'Fixed Deposit Account Interest Rate Chart',
-                  breadcrumb: 'Interest Rate Chart',
+                  breadcrumb: 'labels.heading.Interest Rate Chart',
                   routeParamBreadcrumb: false
                 }
               },
@@ -175,6 +175,7 @@ const routes: Routes = [
                   {
                     path: 'edit',
                     component: EditTransactionComponent,
+                    data: { breadcrumb: 'Edit', routeParamBreadcrumb: false },
                     resolve: {
                       fixedDepositsAccountTransactionTemplate: FixedDepositsAccountTransactionTemplateResolver
                     }

@@ -63,7 +63,7 @@ const routes: Routes = [
     {
       path: 'reporting-dashboard',
       component: ReportingDashboardComponent,
-      data: { title: 'Reporting Dashboard', breadcrumb: 'Reporting Dashboard' }
+      data: { title: 'labels.menus.Reporting Dashboard', breadcrumb: 'Reporting Dashboard' }
     }
   ])
 ];

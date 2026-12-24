@@ -77,7 +77,11 @@ const routes: Routes = [
               {
                 path: 'dividends',
                 component: DividendsTabComponent,
-                data: { title: 'Shares Account Dividends', breadcrumb: 'Dividends', routeParamBreadcrumb: false }
+                data: {
+                  title: 'Shares Account Dividends',
+                  breadcrumb: 'labels.buttons.Dividends',
+                  routeParamBreadcrumb: false
+                }
               }
             ]
           },
