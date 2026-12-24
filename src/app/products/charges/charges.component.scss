@@ -6,26 +6,407 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-table {
-  width: 100%;
+:host {
+  display: block;
+  min-width: 0;
+}
 
-  .select-row:hover {
-    cursor: pointer;
+.charges {
+  --charges-accent: var(--brand-primary-500, #1074b9);
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .charges {
+  --charges-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+}
+
+// The lightened accent needs dark text on the selected chip.
+:host-context(.dark-theme) .charges-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.charges-icon-start {
+  margin-inline-end: 8px;
+}
+
+.charges-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+// ===== Summary =====
+.charges-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--charges-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.charges-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--charges-accent);
+  background-color: color-mix(in srgb, var(--charges-accent) 12%, transparent);
+  font-size: 18px;
+}
+
+.charges-summary-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.charges-summary-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.charges-summary-count {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+// ===== Chips: categories and statuses =====
+.charges-chips .mat-mdc-chip {
+  --mat-chip-container-height: 40px;
+  --mat-chip-container-shape-radius: 20px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--charges-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--charges-accent);
   }
 }
 
-.true {
-  color: #32cd32;
+.charges-applies-to {
+  margin-bottom: 16px;
 }
 
-.false {
-  color: #f44366;
+.charges-chips-small .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
 }
 
-.ispenalty {
-  color: #32cd32;
+.charges-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
 }
 
-.nopenalty {
-  color: #f44366;
+.charges-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background-color: var(--ds-text-3);
+}
+
+.charges-dot-active {
+  background-color: var(--ds-paid);
+}
+
+// ===== Layout =====
+.charges-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.charges-card,
+.charges-detail {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.charges-card {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+// ===== Search and status =====
+.charges-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.charges-search {
+  flex: 1 1 240px;
+  max-width: 400px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.charges-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.charges-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-inline-start: auto;
+}
+
+.charges-progress {
+  height: 4px;
+}
+
+// ===== Table =====
+.charges-table-wrapper {
+  overflow-x: auto;
+}
+
+.charges-table {
+  --mat-table-row-item-container-height: 64px;
+  --mat-table-header-container-height: 48px;
+
+  width: 100%;
+  background-color: transparent;
+
+  .mat-mdc-header-cell {
+    color: var(--ds-text-2);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .mat-mdc-cell {
+    padding-block: 8px;
+  }
+}
+
+.charges-name-cell {
+  min-width: 200px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.charges-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ds-text-2);
+  white-space: nowrap;
+}
+
+// The header needs more specificity than the start alignment of the table.
+.charges-table .charges-amount-cell {
+  padding-inline-end: 32px;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.charges-amount {
+  display: block;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.charges-actions-cell {
+  width: 56px;
+  text-align: end;
+}
+
+// Hover gives a light tint and a faint left bar; the selected row uses a stronger
+// tint and a solid bar, so the two stay distinguishable.
+.charges-row {
+  --charges-row-background: transparent;
+
+  background-color: var(--charges-row-background);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+
+  &:hover,
+  &:focus-visible {
+    --charges-row-background: color-mix(in srgb, var(--charges-accent) 6%, transparent);
+
+    box-shadow: inset 4px 0 0 color-mix(in srgb, var(--charges-accent) 40%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--charges-accent);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.charges-row.charges-row-inactive .charges-name-cell {
+  color: var(--ds-text-2);
+}
+
+.charges-row.charges-row-selected {
+  --charges-row-background: color-mix(in srgb, var(--charges-accent) 12%, transparent);
+
+  box-shadow: inset 4px 0 0 var(--charges-accent);
+}
+
+// The dark theme stripes the rows of every table with !important, which would hide the tints.
+:host-context(.dark-theme) .charges .charges-table .charges-row {
+  background-color: var(--charges-row-background) !important;
+}
+
+// ===== Empty, loading and error messages =====
+.charges-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// ===== Badges =====
+.charges-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.charges-badge {
+  --charges-badge-tone: var(--ds-text-2);
+  --charges-badge-bg: var(--ds-surface-alt);
+
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  min-height: 24px;
+  border-radius: 12px;
+  color: var(--charges-badge-tone);
+  background-color: var(--charges-badge-bg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.charges-badge-success {
+  --charges-badge-tone: var(--ds-paid);
+  --charges-badge-bg: var(--ds-paid-bg);
+}
+
+.charges-badge-warning {
+  --charges-badge-tone: var(--ds-partial);
+  --charges-badge-bg: var(--ds-partial-bg);
+}
+
+// ===== Details panel =====
+.charges-detail {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 360px;
+  max-width: 360px;
+  padding: 16px 24px 24px;
+}
+
+.charges-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.charges-detail-title {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.charges-detail-amount {
+  margin: 16px 0;
+  font-size: 24px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 32px;
+}
+
+.charges-detail-list {
+  display: grid;
+  grid-template-columns: max-content auto;
+  gap: 8px 16px;
+  margin: 8px 0 0;
+
+  dt {
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.charges-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+// ===== Narrow screens: the details panel moves below the table =====
+@media (width <= 1100px) {
+  .charges-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .charges-detail {
+    position: static;
+    flex-basis: auto;
+    max-width: none;
+  }
+}
+
+@media (width <= 600px) {
+  .charges {
+    padding: 16px 0;
+  }
+
+  .charges-filters {
+    margin-inline-start: 0;
+  }
 }
