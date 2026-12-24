@@ -197,6 +197,16 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
   }
 
   /**
+   * One line of the message shown for a 400. The line starts with the rejected parameter in
+   * brackets when the error names one, so an empty or missing name never shows as `[]`.
+   * @param parameterName Parameter the error is about, as the server sent it
+   * @param message Text of the error
+   */
+  private validationErrorLine(parameterName: unknown, message: string): string {
+    return typeof parameterName === 'string' && parameterName !== '' ? `[${parameterName}] ${message}` : message;
+  }
+
+  /**
    * The error texts show the backend's `args` as `{{params[0].value}}`. The translate parser
    * reads `params[0]` as a plain key, not as an array index, so each arg is set under that key.
    * @param args Values the backend sent with the error
@@ -557,17 +567,14 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
       });
     } else if (status === 400) {
       const fallback = this.translate.instant('errors.interceptor.invalidParams');
-      const firstLine = parameterName
-        ? `[${parameterName}] ${errorMessage || fallback}`
-        : `${errorMessage || fallback}`;
+      const firstLine = this.validationErrorLine(parameterName, errorMessage || fallback);
       // Fineract validates the whole request before it answers, so a 400 lists every
       // rejected parameter. All of them are shown, one per line, so the user can fix
       // them in one go instead of finding them one submit at a time.
       const lines = [firstLine];
       for (const entry of nestedErrors.slice(1)) {
         const entryMessage = this.nestedErrorMessage(entry) || fallback;
-        const line =
-          typeof entry.parameterName === 'string' ? `[${entry.parameterName}] ${entryMessage}` : entryMessage;
+        const line = this.validationErrorLine(entry.parameterName, entryMessage);
         if (!lines.includes(line)) {
           lines.push(line);
         }

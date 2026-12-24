@@ -1460,6 +1460,31 @@ describe('ErrorHandlerInterceptor', () => {
       ]);
     });
 
+    it('shows a repeated error with an empty parameter name once, without a [] prefix', () => {
+      const unnamed = { parameterName: '', defaultUserMessage: 'Something else is wrong.' };
+      intercept('/loans', 400, 'POST', validationError(unnamed, principal, unnamed, { ...unnamed }));
+
+      expect(shownMessage().split('\n')).toEqual([
+        'Something else is wrong.',
+        `[principal] ${principal.defaultUserMessage}`
+      ]);
+    });
+
+    it('drops the [] prefix from a later error with an empty parameter name and keeps named prefixes', () => {
+      intercept(
+        '/loans',
+        400,
+        'POST',
+        validationError(principal, { parameterName: '', defaultUserMessage: 'Something else is wrong.' }, repayments)
+      );
+
+      expect(shownMessage().split('\n')).toEqual([
+        `[principal] ${principal.defaultUserMessage}`,
+        'Something else is wrong.',
+        `[numberOfRepayments] ${repayments.defaultUserMessage}`
+      ]);
+    });
+
     it('uses the generic message for an error that carries no text', () => {
       intercept('/loans', 400, 'POST', validationError(principal, { parameterName: 'externalId' }));
 
