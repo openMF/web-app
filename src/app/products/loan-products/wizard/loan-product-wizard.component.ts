@@ -211,7 +211,8 @@ const ACCOUNTING_REVIEW_ACCOUNTS: ReadonlyArray<{ key: string; title: string }> 
   { key: 'goodwillCreditAccountId', title: 'Expenses from Goodwill Credit' },
   { key: 'chargeOffExpenseAccountId', title: 'ChargeOff Expense' },
   { key: 'chargeOffFraudExpenseAccountId', title: 'ChargeOff Fraud Expense' },
-  { key: 'overpaymentLiabilityAccountId', title: 'Over payment liability' }
+  { key: 'overpaymentLiabilityAccountId', title: 'Over payment liability' },
+  { key: 'deferredIncomeLiabilityAccountId', title: 'Deferred income' }
 ];
 
 /** One `label: value` line in the guided Review. */

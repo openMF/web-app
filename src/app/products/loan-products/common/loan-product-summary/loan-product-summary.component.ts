@@ -262,7 +262,7 @@ export class LoanProductSummaryComponent extends LoanProductBaseComponent implem
         ),
         deferredIncomeLiabilityAccount: this.glAccountLookUp(
           this.loanProduct.deferredIncomeLiabilityAccountId,
-          liabilityAccountData
+          this.loanProductService.isLoanProduct ? assetAndLiabilityAccountData : liabilityAccountData
         )
       };
 
