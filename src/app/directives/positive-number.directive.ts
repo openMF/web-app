@@ -54,6 +54,43 @@ export class PositiveNumberDirective {
       return;
     }
 
+    const trimmed = pastedText.trim();
+    const withoutCurrency = trimmed.replace(/[$€£¥₹₩₽₺₦₱฿]/g, '').trim();
+
+    // 1) Allow valid 3-digit comma-grouped amounts (with optional dot decimal and/or currency)
+    //    e.g., 1,234, $1,234, €12,500, 1,234 €, $1,234.56
+    const groupedAmountRegex = /^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/;
+    if (groupedAmountRegex.test(withoutCurrency)) {
+      event.preventDefault();
+      const inputElement = this.el.nativeElement as HTMLInputElement;
+      const normalized = withoutCurrency.replace(/,/g, '');
+      if (inputElement.selectionStart !== null && inputElement.selectionEnd !== null) {
+        const start = inputElement.selectionStart;
+        const end = inputElement.selectionEnd;
+        const candidate = inputElement.value.slice(0, start) + normalized + inputElement.value.slice(end);
+        if (candidate.split('.').length > 2) {
+          return;
+        }
+        const finalValue = candidate.replace(/\.$/, '');
+        if (!/\d/.test(finalValue)) {
+          return;
+        }
+        inputElement.value = finalValue;
+      } else {
+        inputElement.value = normalized.replace(/\.$/, '');
+      }
+      inputElement.dispatchEvent(new Event('input', { bubbles: true }));
+      return;
+    }
+
+    // 2) Reject comma-decimal, leading-comma (,25), European (1.234,56), signed/spaced, and currency+comma-decimal (€1,25, 1,25 €)
+    const rejectCommaDecimal =
+      /^[+-]?(?:\d{1,3}(?:[\s]\d{3})*|\d+)?,\d{1,2}$|^[+-]?\d{1,3}(?:[\s]\d{3})+,\d+$|^\d{1,3}(?:\.\d{3})+,\d+$/;
+    if (rejectCommaDecimal.test(withoutCurrency)) {
+      event.preventDefault();
+      return;
+    }
+
     if (/[a-zA-Z]/.test(pastedText)) {
       event.preventDefault();
       return;
@@ -61,7 +98,7 @@ export class PositiveNumberDirective {
 
     const sanitized = pastedText.replace(/[^0-9.]/g, '');
     const parts = sanitized.split('.');
-    const normalized = parts.length > 1 ? `${parts[0]}.${parts.slice(1).join('')}` : sanitized;
+    const normalized = parts.length > 1 ? parts[0] + '.' + parts.slice(1).join('') : sanitized;
 
     if (normalized !== pastedText) {
       event.preventDefault();
