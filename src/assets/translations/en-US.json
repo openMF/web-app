@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "Status",
+    "type": "Office type",
+    "ACTIVE": "Active",
+    "DISABLED": "Disabled",
+    "FIXED": "Fixed",
+    "MOBILE": "Mobile",
+    "all": "All",
+    "enable": "Enable branch",
+    "disable": "Disable branch",
+    "reason": "Reason",
+    "note": "Note",
+    "effective": "Effective date",
+    "reopen": "Planned reopening date",
+    "dates": "Reopening must be after the effective date.",
+    "disabled": "Branch disabled",
+    "history": "Status changes",
+    "route": "Route & stops",
+    "stopName": "Stop name",
+    "address": "Address",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "weekday": "Weekday",
+    "arrivalTime": "Arrival time",
+    "departureTime": "Departure time",
+    "location": "Enter an address or both coordinates.",
+    "time": "Departure must be after arrival.",
+    "add": "Add stop",
+    "overlap": "This stop overlaps another active stop.",
+    "confirmDelete": "Confirm deletion",
+    "unavailable": "Branch management requires the Savings Plugin.",
+    "error": "Could not complete the branch request.",
+    "created": "Office created. Retry to save the office type.",
+    "MONDAY": "Monday",
+    "TUESDAY": "Tuesday",
+    "WEDNESDAY": "Wednesday",
+    "THURSDAY": "Thursday",
+    "FRIDAY": "Friday",
+    "SATURDAY": "Saturday",
+    "SUNDAY": "Sunday",
+    "Seasonal closure": "Seasonal closure",
+    "Maintenance": "Maintenance",
+    "Relocation": "Relocation",
+    "Other": "Other",
+    "confirmFixed": "I understand that switching to Fixed will deactivate all route stops.",
+    "saved": "Office details saved. Retry to save the office type.",
+    "nameLimit": "Enter a stop name of 1 to 255 characters.",
+    "latitudeLimit": "Enter a latitude from −90 to 90 with up to 13 decimal places.",
+    "longitudeLimit": "Enter a longitude from −180 to 180 with up to 13 decimal places.",
+    "mobileOnly": "Routes and stops are available only for mobile offices."
+  },
   "tellerAml": {
     "title": "Real-time AML Screening",
     "idle": "Complete the transaction details to screen it.",
@@ -2410,6 +2461,7 @@
       "View Inactive Charges": "View Inactive Charges",
       "View Incentives": "View Incentives",
       "View Journal Entries": "View Journal Entries",
+      "View My Requests": "View My Requests",
       "View Receipt": "View Receipt",
       "View Standing Instructions": "View Standing Instructions",
       "View Transactions": "View Transactions",
@@ -8159,6 +8211,7 @@
     }
   },
   "languages": {
+    "az-AZ": "Azərbaycan (Azerbaijani)",
     "cs-CS": "Čeština (Czech)",
     "de-DE": "Deutsch (German)",
     "en-US": "English",
@@ -8997,7 +9050,9 @@
       "amount": "Amount",
       "generatedAt": "Generated At",
       "totalRecords": "Total Records",
-      "notApplicable": "Not Applicable"
+      "notApplicable": "Not Applicable",
+      "unavailable": "Unavailable",
+      "multipleCurrencies": "Multiple Currencies"
     },
     "actions": {
       "search": "Search",
@@ -9006,7 +9061,8 @@
       "denominationDetails": "Denomination Details",
       "reprintReceipt": "Reprint Receipt",
       "printResults": "Print Results",
-      "retry": "Retry"
+      "retry": "Retry",
+      "printSummary": "Print Transaction Summary"
     },
     "states": {
       "loadingFilters": "Loading search filters…",
@@ -9015,7 +9071,10 @@
       "loadingDenominations": "Loading denomination details…",
       "noTransactions": "No transactions found.",
       "noDenominations": "No denomination details available for this transaction.",
-      "selectTransaction": "Select a transaction to view its details."
+      "selectTransaction": "Select a transaction to view its details.",
+      "denominationsNotApplicable": "This transaction did not move physical cash, so it has no denominations.",
+      "denominationsPartial": "The recorded denominations do not add up to the cash amount of this transaction, so some may be missing.",
+      "noChange": "No change was given."
     },
     "errors": {
       "context": "Unable to load transaction history filters.",
@@ -9030,7 +9089,10 @@
       "report": "Unable to load the transaction history report."
     },
     "receipt": {
-      "reprintNotice": "Reprint — copy of the original receipt"
+      "reprintNotice": "Reprint — copy of the original receipt",
+      "summaryTitle": "Transaction Summary",
+      "summaryNotice": "Not a receipt — printed from the recorded transaction data",
+      "summaryHint": "You can print a summary of the recorded data instead."
     },
     "validation": {
       "dateRange": "Date From must be on or before Date To.",
@@ -9039,6 +9101,52 @@
     "denominationTypes": {
       "BANKNOTE": "Banknote",
       "COIN": "Coin"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Savings Deposit",
+      "CASH_WITHDRAWAL": "Cash Withdrawal",
+      "OPEN_SAVINGS_ACCOUNT": "Open Savings Account",
+      "SETTLE_RETURNED_CHECK": "Settle Returned Check",
+      "PAY_SERVICE": "Pay Service",
+      "PAY_CREDIT": "Pay Credit",
+      "ALLOCATE_CASH": "Allocate Cash",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Cash Transfer Between Tellers",
+      "CASH_DRAWER_PICKUP": "Cash Drawer Pickup",
+      "ACCOUNT_TRANSFER": "Account Transfer",
+      "CASH_EXCHANGE": "Cash Exchange",
+      "CLOSE_CASHIER": "Close Cashier",
+      "DEPOSIT_IN_TRANSIT": "Deposit In Transit",
+      "BANK_DEPOSIT": "Bank Deposit",
+      "CASH_ALLOCATION": "Cash Allocation",
+      "CASH_SETTLEMENT": "Cash Settlement",
+      "CASH_IN": "Cash In",
+      "CASH_OUT": "Cash Out",
+      "CASHIER_TRANSACTION": "Cashier Transaction",
+      "REVERSE_TRANSACTION": "Reverse Transaction",
+      "SAVINGS_WITHDRAWAL": "Savings Withdrawal",
+      "SAVINGS_ACCOUNT_OPENING": "Savings Account Opening",
+      "RETURNED_CHECK_PAYMENT": "Returned Check Payment",
+      "LOAN_REPAYMENT": "Loan Repayment",
+      "SAFE_VAULT_OPENING": "Safe Vault Opening",
+      "HEAD_CASHIER_ALLOCATION": "Head Cashier Allocation",
+      "OPERATIONAL_TELLER_ALLOCATION": "Operational Teller Allocation",
+      "CASHIER_RECONCILIATION": "Cashier Reconciliation",
+      "CASH_OPERATION": "Cash Operation",
+      "NATIVE_CASHIER_TRANSACTION": "Native Cashier Transaction",
+      "SERVICE_PAYMENT": "Service Payment",
+      "CREDIT_PAYMENT": "Credit Payment",
+      "INTERNAL_MOVEMENT": "Internal Movement",
+      "MIXED": "Mixed",
+      "REVERSAL": "Reversal",
+      "PROCESSING": "Processing",
+      "OPEN": "Open",
+      "DEPOSIT_POSTED": "Deposit Posted",
+      "ACCOUNT_CREATED": "Account Created",
+      "APPROVED": "Approved",
+      "ACTIVATED": "Activated",
+      "FUNDED": "Funded",
+      "SETTLED": "Settled",
+      "RECONCILIATION_REQUIRED": "Reconciliation Required"
     }
   },
   "enrollmentStatus": {
@@ -9197,7 +9305,10 @@
     "staleInventory": "The inventory could not be refreshed. The quantities shown are a draft; refresh the inventory again before finishing.",
     "quantitiesCleared": "Some denominations changed since the last refresh, so their quantities were cleared. Review the exchange.",
     "outcomeUnknown": "The result of the exchange could not be confirmed. Retry to check it with the same reference; it will not be processed twice.",
-    "receiptFailed": "The exchange was completed, but its receipt could not be retrieved. Print the receipt again."
+    "receiptFailed": "The exchange was completed, but its receipt could not be retrieved. Print the receipt again.",
+    "sessionActive": "A multi-deposit session is holding customer cash in this drawer. Complete or cancel that session before exchanging {{currency}} cash.",
+    "noStock": "This cash drawer has no {{currency}} cash on the current business date.",
+    "noStockHint": "Supply the drawer through Cash Drawer Opening and Provisioning, then refresh the inventory."
   },
   "eod": {
     "title": "End-of-Day Cash Closing",
@@ -9258,7 +9369,14 @@
     "type": "Type",
     "bank": "Bank",
     "username": "User",
-    "cashierId": "Cashier"
+    "cashierId": "Cashier",
+    "authorizationTitle": "Primary Cashier Authorization",
+    "authorizationRequired": "A primary cashier must authorize every end-of-day closing, even a balanced one. Ask them to enter their own username and password here. Never share passwords.",
+    "authorizationEligibility": "The primary cashier must be a different person from you and from this register's cashier, have permission to authorize closings, and have received a head cashier allocation today in every currency this register uses.",
+    "authorizationKeyHint": "The primary cashier's own password",
+    "authorizationRejected": "Nothing was recorded. Check the username, the password and the requirements, then try again.",
+    "balancesChanged": "The register balances changed. Review the updated totals, then ask the primary cashier to authorize them again.",
+    "awaitingAuthorization": "The register is still open and nothing was recorded. To close it, select Continue and ask a primary cashier to authorize the closing."
   },
   "transactionReversal": {
     "date": "Transaction Date",

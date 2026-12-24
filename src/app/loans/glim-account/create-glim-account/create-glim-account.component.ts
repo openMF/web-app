@@ -18,6 +18,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { I18nService } from 'app/core/i18n/i18n.service';
+import { AlertService } from 'app/core/alert/alert.service';
 import { ActivatedRoute, Router } from '@angular/router';
 
 /** Custom Services */
@@ -77,6 +78,7 @@ export class CreateGlimAccountComponent {
   private clientService = inject(ClientsService);
   private dateUtils = inject(Dates);
   private i18nService = inject(I18nService);
+  private alertService = inject(AlertService);
 
   /** Imports all the step component */
   @ViewChild(LoansAccountDetailsStepComponent, { static: true })
@@ -259,6 +261,9 @@ export class CreateGlimAccountComponent {
       syncDisbursementWithMeeting: false,
       expectedDisbursementDate: this.dateUtils.formatDate(this.loansAccount.expectedDisbursementDate, dateFormat),
       submittedOnDate: this.dateUtils.formatDate(this.loansAccount.submittedOnDate, dateFormat),
+      // The Terms step gives these as dates. Sent raw they become ISO text, and Fineract refuses the application.
+      interestChargedFromDate: this.dateUtils.formatDate(this.loansAccount.interestChargedFromDate, dateFormat),
+      repaymentsStartingFromDate: this.dateUtils.formatDate(this.loansAccount.repaymentsStartingFromDate, dateFormat),
       dateFormat,
       // monthDayFormat,
       locale
@@ -349,17 +354,28 @@ export class CreateGlimAccountComponent {
           { relativeTo: this.route }
         );
       } else {
-        this.notify(body, { batchSize: data.length });
+        // Fineract answers with the refused request only. Its requestId is that member's place in the batch.
+        const member = memberSelected[Number(response[0].requestId)];
+        this.notify(body, { batchSize: data.length }, member?.displayName);
       }
     });
   }
 
-  notify(body: any, context?: { [k: string]: unknown }) {
+  notify(body: any, context?: { [k: string]: unknown }, memberName?: string) {
     const parts: string[] = [String(body?.defaultUserMessage ?? '')];
     if (Array.isArray(body?.errors)) {
       for (const e of body.errors) parts.push(String(e?.developerMessage ?? ''));
     }
     if (context) parts.push(`Context: ${JSON.stringify(context)}`);
     console.error(parts.join(' ').trim());
+    // The batch answers 200 with the refusal inside it, so the HTTP error handler does not show it.
+    // Every error is shown, one per line.
+    const lines: string[] = (Array.isArray(body?.errors) ? body.errors : [])
+      .map((e: any) => e?.defaultUserMessage)
+      .filter(Boolean);
+    const message = [...new Set(lines)].join('\n') || body?.defaultUserMessage;
+    if (message) {
+      this.alertService.alert({ type: 'error', message: memberName ? `${memberName}: ${message}` : message });
+    }
   }
 }

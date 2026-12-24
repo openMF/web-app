@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "상태",
+    "type": "지점 유형",
+    "ACTIVE": "활성",
+    "DISABLED": "비활성",
+    "FIXED": "고정형",
+    "MOBILE": "이동형",
+    "all": "전체",
+    "enable": "지점 활성화",
+    "disable": "지점 비활성화",
+    "reason": "사유",
+    "note": "메모",
+    "effective": "적용일",
+    "reopen": "영업 재개 예정일",
+    "dates": "영업 재개일은 적용일 이후여야 합니다.",
+    "disabled": "비활성 지점",
+    "history": "상태 변경 내역",
+    "route": "경로 및 정차 지점",
+    "stopName": "정차 지점명",
+    "address": "주소",
+    "latitude": "위도",
+    "longitude": "경도",
+    "weekday": "요일",
+    "arrivalTime": "도착 시간",
+    "departureTime": "출발 시간",
+    "location": "주소 또는 위도와 경도를 모두 입력하세요.",
+    "time": "출발 시간은 도착 시간 이후여야 합니다.",
+    "add": "정차 지점 추가",
+    "overlap": "다른 활성 정차 지점과 시간이 겹칩니다.",
+    "confirmDelete": "삭제 확인",
+    "unavailable": "지점 관리에는 Savings 플러그인이 필요합니다.",
+    "error": "지점 요청을 처리하지 못했습니다.",
+    "created": "지점이 생성되었습니다. 유형 저장을 다시 시도하세요.",
+    "MONDAY": "월요일",
+    "TUESDAY": "화요일",
+    "WEDNESDAY": "수요일",
+    "THURSDAY": "목요일",
+    "FRIDAY": "금요일",
+    "SATURDAY": "토요일",
+    "SUNDAY": "일요일",
+    "Seasonal closure": "계절 휴업",
+    "Maintenance": "유지 보수",
+    "Relocation": "이전",
+    "Other": "기타",
+    "confirmFixed": "고정형 지점으로 변경하면 모든 정차 지점이 비활성화됨을 확인합니다.",
+    "saved": "세부 정보가 저장되었습니다. 유형 저장을 다시 시도하세요.",
+    "nameLimit": "정차 지점명을 1~255자로 입력하세요.",
+    "latitudeLimit": "위도는 −90~90 사이의 값으로 소수점 이하 13자리까지 입력하세요.",
+    "longitudeLimit": "경도는 −180~180 사이의 값으로 소수점 이하 13자리까지 입력하세요.",
+    "mobileOnly": "이동형 지점에서만 경로와 정차 지점을 관리할 수 있습니다."
+  },
   "tellerAml": {
     "title": "실시간 자금세탁방지 심사",
     "idle": "거래 정보를 입력하세요.",
@@ -2400,6 +2451,7 @@
       "View Inactive Charges": "비활성 요금 보기",
       "View Incentives": "인센티브 보기",
       "View Journal Entries": "저널 항목 보기",
+      "View My Requests": "내 요청 보기",
       "View Receipt": "영수증 보기",
       "View Standing Instructions": "기립 지침 보기",
       "View Transactions": "거래 보기",
@@ -8158,6 +8210,7 @@
     }
   },
   "languages": {
+    "az-AZ": "Azərbaycan (아제르바이잔어)",
     "cs-CS": "Čeština (체코 사람)",
     "de-DE": "Deutsch (독일 사람)",
     "en-US": "English (영어)",
@@ -9004,7 +9057,9 @@
       "amount": "금액",
       "generatedAt": "생성 시각",
       "totalRecords": "총 레코드",
-      "notApplicable": "해당 없음"
+      "notApplicable": "해당 없음",
+      "unavailable": "사용할 수 없음",
+      "multipleCurrencies": "여러 통화"
     },
     "actions": {
       "search": "검색",
@@ -9013,7 +9068,8 @@
       "denominationDetails": "권종 상세 정보",
       "reprintReceipt": "영수증 재출력",
       "printResults": "결과 인쇄",
-      "retry": "다시 시도"
+      "retry": "다시 시도",
+      "printSummary": "거래 요약 인쇄"
     },
     "states": {
       "loadingFilters": "검색 필터를 불러오는 중…",
@@ -9022,7 +9078,10 @@
       "loadingDenominations": "권종 상세 정보를 불러오는 중…",
       "noTransactions": "거래를 찾을 수 없습니다.",
       "noDenominations": "이 거래에 사용할 수 있는 권종 상세 정보가 없습니다.",
-      "selectTransaction": "상세 정보를 보려면 거래를 선택하세요."
+      "selectTransaction": "상세 정보를 보려면 거래를 선택하세요.",
+      "denominationsNotApplicable": "이 거래는 실물 현금을 이동하지 않아 권종 정보가 없습니다.",
+      "denominationsPartial": "기록된 권종이 이 거래의 현금 금액과 일치하지 않습니다. 일부가 누락되었을 수 있습니다.",
+      "noChange": "거스름돈이 지급되지 않았습니다."
     },
     "errors": {
       "context": "거래 내역 필터를 불러올 수 없습니다.",
@@ -9037,7 +9096,10 @@
       "report": "거래 내역 보고서를 불러올 수 없습니다."
     },
     "receipt": {
-      "reprintNotice": "재출력 — 원본 영수증 사본"
+      "reprintNotice": "재출력 — 원본 영수증 사본",
+      "summaryTitle": "거래 요약",
+      "summaryNotice": "영수증 아님 — 기록된 거래 데이터로 인쇄됨",
+      "summaryHint": "대신 기록된 데이터의 요약을 인쇄할 수 있습니다."
     },
     "validation": {
       "dateRange": "시작일은 종료일과 같거나 이전이어야 합니다.",
@@ -9046,6 +9108,52 @@
     "denominationTypes": {
       "BANKNOTE": "지폐",
       "COIN": "동전"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "저축 입금",
+      "CASH_WITHDRAWAL": "현금 출금",
+      "OPEN_SAVINGS_ACCOUNT": "저축 계좌 개설",
+      "SETTLE_RETURNED_CHECK": "반환 수표 정산",
+      "PAY_SERVICE": "서비스 요금 납부",
+      "PAY_CREDIT": "대출금 납부",
+      "ALLOCATE_CASH": "현금 배정",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "창구 직원 간 현금 이체",
+      "CASH_DRAWER_PICKUP": "현금 서랍 수거",
+      "ACCOUNT_TRANSFER": "계좌 이체",
+      "CASH_EXCHANGE": "현금 교환",
+      "CLOSE_CASHIER": "출납 마감",
+      "DEPOSIT_IN_TRANSIT": "운송 중 예금",
+      "BANK_DEPOSIT": "은행 예금",
+      "CASH_ALLOCATION": "현금 배정 내역",
+      "CASH_SETTLEMENT": "현금 정산",
+      "CASH_IN": "현금 입금",
+      "CASH_OUT": "현금 지급",
+      "CASHIER_TRANSACTION": "출납 거래",
+      "REVERSE_TRANSACTION": "거래 취소",
+      "SAVINGS_WITHDRAWAL": "저축 출금",
+      "SAVINGS_ACCOUNT_OPENING": "저축 계좌 개설 입금",
+      "RETURNED_CHECK_PAYMENT": "반환 수표 결제",
+      "LOAN_REPAYMENT": "대출 상환",
+      "SAFE_VAULT_OPENING": "금고 개설",
+      "HEAD_CASHIER_ALLOCATION": "수석 출납원 현금 공급",
+      "OPERATIONAL_TELLER_ALLOCATION": "창구 출납원 현금 공급",
+      "CASHIER_RECONCILIATION": "출납 대사",
+      "CASH_OPERATION": "현금 작업",
+      "NATIVE_CASHIER_TRANSACTION": "기본 출납 거래",
+      "SERVICE_PAYMENT": "서비스 결제",
+      "CREDIT_PAYMENT": "대출 결제",
+      "INTERNAL_MOVEMENT": "내부 이동",
+      "MIXED": "혼합",
+      "REVERSAL": "취소",
+      "PROCESSING": "처리 중",
+      "OPEN": "열림",
+      "DEPOSIT_POSTED": "입금 완료",
+      "ACCOUNT_CREATED": "계좌 생성됨",
+      "APPROVED": "승인됨",
+      "ACTIVATED": "활성화됨",
+      "FUNDED": "자금 입금됨",
+      "SETTLED": "정산됨",
+      "RECONCILIATION_REQUIRED": "대사 필요"
     }
   },
   "enrollmentStatus": {
@@ -9204,7 +9312,10 @@
     "staleInventory": "재고를 새로 고칠 수 없습니다. 표시된 수량은 임시 입력값입니다. 완료하기 전에 재고를 다시 새로 고치세요.",
     "quantitiesCleared": "마지막 새로 고침 이후 일부 권종이 변경되어 해당 수량이 지워졌습니다. 교환 내용을 확인하세요.",
     "outcomeUnknown": "교환 결과를 확인할 수 없습니다. 동일한 참조로 확인하려면 다시 시도하세요. 중복 처리되지 않습니다.",
-    "receiptFailed": "교환은 완료되었지만 영수증을 가져올 수 없습니다. 영수증을 다시 인쇄하세요."
+    "receiptFailed": "교환은 완료되었지만 영수증을 가져올 수 없습니다. 영수증을 다시 인쇄하세요.",
+    "sessionActive": "다중 입금 세션이 이 현금 서랍에 고객 현금을 보관하고 있습니다. {{currency}} 현금을 교환하기 전에 해당 세션을 완료하거나 취소하세요.",
+    "noStock": "이 현금 서랍에는 현재 영업일 기준 {{currency}} 현금이 없습니다.",
+    "noStockHint": "현금 서랍 개설 및 현금 공급에서 서랍에 현금을 공급한 다음 재고를 새로 고치세요."
   },
   "eod": {
     "cashier": "출납원",
@@ -9265,7 +9376,14 @@
     "viewClosing": "마감 보기",
     "completedAt": "완료 일시",
     "continue": "계속",
-    "checksTitle": "최종 현금 마감 수표"
+    "checksTitle": "최종 현금 마감 수표",
+    "authorizationTitle": "주임 출납원 승인",
+    "authorizationRequired": "일일 마감은 금액이 일치하더라도 항상 주임 출납원의 승인이 필요합니다. 주임 출납원에게 본인의 사용자 이름과 비밀번호를 여기에 직접 입력하도록 요청하세요. 비밀번호를 절대 공유하지 마세요.",
+    "authorizationEligibility": "주임 출납원은 사용자 본인 및 이 금전등록기의 출납원과 다른 사람이어야 하고, 마감 승인 권한이 있어야 하며, 이 금전등록기에서 사용하는 모든 통화로 오늘 주임 출납원 배정을 받았어야 합니다.",
+    "authorizationKeyHint": "주임 출납원 본인의 비밀번호",
+    "authorizationRejected": "아무것도 기록되지 않았습니다. 사용자 이름, 비밀번호 및 요건을 확인한 후 다시 시도하세요.",
+    "balancesChanged": "금전등록기 잔액이 변경되었습니다. 업데이트된 합계를 검토한 후 주임 출납원에게 다시 승인을 요청하세요.",
+    "awaitingAuthorization": "금전등록기가 아직 열려 있으며 아무것도 기록되지 않았습니다. 마감하려면 계속을 선택하고 주임 출납원에게 마감 승인을 요청하세요."
   },
   "transactionReversal": {
     "date": "거래 날짜",

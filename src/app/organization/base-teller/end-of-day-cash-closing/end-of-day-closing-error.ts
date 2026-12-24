@@ -27,6 +27,7 @@ export function closingError(error: { status?: number; error?: unknown }): strin
   ].join(' ');
   if (codes.includes('authorization.')) return extract('eod.invalidAuthorization');
   if (codes.includes('already.closed')) return extract('eod.alreadyClosed');
+  if (codes.includes('closing.not.opened')) return extract('web1232.closing.notOpened');
   if (codes.includes('check.')) return extract('eod.checkChanged');
   if (codes.includes('denomination.') || codes.includes('quantity.') || codes.includes('amount.'))
     return extract('eod.invalidDeclaration');

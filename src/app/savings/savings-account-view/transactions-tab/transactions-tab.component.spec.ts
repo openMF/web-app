@@ -18,6 +18,7 @@ import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { LoansService } from 'app/loans/loans.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { AlertService } from 'app/core/alert/alert.service';
 import { environment } from 'environments/environment';
 import { DatePipe } from '@angular/common';
 import { OverlayContainer } from '@angular/cdk/overlay';
@@ -55,6 +56,10 @@ describe('TransactionsTabComponent', () => {
   let routerStub: any;
   let dialogStub: any;
   let routeStub: any;
+  let alertServiceStub: { alert: jest.Mock };
+
+  /** Fineract's answer when maker-checker stores the command for a checker. */
+  const heldResponse = { commandId: 21, resourceId: 1, rollbackTransaction: true };
 
   function createRouteStub(): any {
     const savingsAccountsRoute: any = {
@@ -94,6 +99,7 @@ describe('TransactionsTabComponent', () => {
     };
     routerStub = { navigate: jest.fn().mockResolvedValue(true), navigateByUrl: jest.fn().mockResolvedValue(true) };
     routeStub = overrides.route || createRouteStub();
+    alertServiceStub = { alert: jest.fn() };
 
     const afterClosedSubject = new Subject<any>();
     dialogStub = {
@@ -124,7 +130,8 @@ describe('TransactionsTabComponent', () => {
           }
         },
         { provide: TranslateService, useValue: { instant: (key: string) => key } },
-        { provide: MatDialog, useValue: dialogStub }
+        { provide: MatDialog, useValue: dialogStub },
+        { provide: AlertService, useValue: alertServiceStub }
       ]
     });
 
@@ -219,6 +226,32 @@ describe('TransactionsTabComponent', () => {
       expect(routerStub.navigateByUrl).not.toHaveBeenCalled();
       expect(routerStub.navigate).not.toHaveBeenCalled();
     }));
+    it('says the undo was sent for approval and keeps the list when maker-checker holds it', fakeAsync(() => {
+      const component = createComponent();
+      savingsServiceStub.executeSavingsAccountTransactionsCommand.mockReturnValue(of(heldResponse));
+
+      component.undoTransaction(mockTransaction);
+      confirmDialog();
+      tick();
+
+      expect(alertServiceStub.alert).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'Pending Approval', message: 'labels.text.Request sent for approval' })
+      );
+      expect(routerStub.navigateByUrl).not.toHaveBeenCalled();
+      expect(component.isLoading).toBe(false);
+    }));
+
+    it('does not report an undo that ran as sent for approval', fakeAsync(() => {
+      const component = createComponent();
+      savingsServiceStub.executeSavingsAccountTransactionsCommand.mockReturnValue(of({ resourceId: 1 }));
+
+      component.undoTransaction(mockTransaction);
+      confirmDialog();
+      tick();
+
+      expect(alertServiceStub.alert).not.toHaveBeenCalled();
+      expect(routerStub.navigateByUrl).toHaveBeenCalled();
+    }));
   });
 
   describe('undoTransfer', () => {
@@ -287,6 +320,17 @@ describe('TransactionsTabComponent', () => {
 
       expect(routerStub.navigateByUrl).not.toHaveBeenCalled();
       expect(routerStub.navigate).not.toHaveBeenCalled();
+    }));
+    it('says the undo transfer was sent for approval and keeps the list when maker-checker holds it', fakeAsync(() => {
+      const component = createComponent();
+      accountTransfersServiceStub.undoAccountTransfer.mockReturnValue(of(heldResponse));
+
+      component.undoTransfer(mockTransferTransaction);
+      confirmDialog();
+      tick();
+
+      expect(alertServiceStub.alert).toHaveBeenCalledWith(expect.objectContaining({ type: 'Pending Approval' }));
+      expect(routerStub.navigateByUrl).not.toHaveBeenCalled();
     }));
   });
 

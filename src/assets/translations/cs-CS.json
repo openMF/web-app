@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "Stav",
+    "type": "Typ pobočky",
+    "ACTIVE": "Aktivní",
+    "DISABLED": "Deaktivovaná",
+    "FIXED": "Stálá",
+    "MOBILE": "Mobilní",
+    "all": "Všechny",
+    "enable": "Aktivovat pobočku",
+    "disable": "Deaktivovat pobočku",
+    "reason": "Důvod",
+    "note": "Poznámka",
+    "effective": "Datum účinnosti",
+    "reopen": "Plánované znovuotevření",
+    "dates": "Pobočku lze znovu otevřít až po datu účinnosti.",
+    "disabled": "Pobočka je deaktivována",
+    "history": "Změny stavu",
+    "route": "Trasa a zastávky",
+    "stopName": "Název zastávky",
+    "address": "Adresa",
+    "latitude": "Zeměpisná šířka",
+    "longitude": "Zeměpisná délka",
+    "weekday": "Den v týdnu",
+    "arrivalTime": "Čas příjezdu",
+    "departureTime": "Čas odjezdu",
+    "location": "Zadejte adresu nebo obě souřadnice.",
+    "time": "Odjezd musí být po příjezdu.",
+    "add": "Přidat zastávku",
+    "overlap": "Zastávka se překrývá s jinou aktivní zastávkou.",
+    "confirmDelete": "Potvrdit odstranění",
+    "unavailable": "Správa poboček vyžaduje modul Savings.",
+    "error": "Požadavek pobočky se nezdařil.",
+    "created": "Pobočka vytvořena. Zkuste znovu uložit typ.",
+    "MONDAY": "Pondělí",
+    "TUESDAY": "Úterý",
+    "WEDNESDAY": "Středa",
+    "THURSDAY": "Čtvrtek",
+    "FRIDAY": "Pátek",
+    "SATURDAY": "Sobota",
+    "SUNDAY": "Neděle",
+    "Seasonal closure": "Sezónní uzavření",
+    "Maintenance": "Údržba",
+    "Relocation": "Stěhování",
+    "Other": "Jiné",
+    "confirmFixed": "Potvrzuji, že přechod na stálou pobočku deaktivuje všechny zastávky.",
+    "saved": "Údaje uloženy. Zkuste znovu uložit typ.",
+    "nameLimit": "Zadejte název zastávky o délce 1 až 255 znaků.",
+    "latitudeLimit": "Zadejte šířku od −90 do 90 s nejvýše 13 desetinnými místy.",
+    "longitudeLimit": "Zadejte délku od −180 do 180 s nejvýše 13 desetinnými místy.",
+    "mobileOnly": "Trasy a zastávky jsou dostupné pouze pro mobilní pobočky."
+  },
   "tellerAml": {
     "title": "Kontrola AML v reálném čase",
     "idle": "Vyplňte údaje o transakci.",
@@ -2401,6 +2452,7 @@
       "View Inactive Charges": "Zobrazit neaktivní poplatky",
       "View Incentives": "Zobrazit pobídky",
       "View Journal Entries": "Zobrazit záznamy deníku",
+      "View My Requests": "Zobrazit mé požadavky",
       "View Receipt": "Zobrazit účtenku",
       "View Standing Instructions": "Prohlédněte si stálé pokyny",
       "View Transactions": "Zobrazit transakce",
@@ -8160,6 +8212,7 @@
     }
   },
   "languages": {
+    "az-AZ": "Azərbaycan (Ázerbájdžánština)",
     "cs-CS": "Čeština",
     "de-DE": "Deutsch (Němec)",
     "en-US": "English (Angličtina)",
@@ -9006,7 +9059,9 @@
       "amount": "Částka",
       "generatedAt": "Vygenerováno",
       "totalRecords": "Celkem záznamů",
-      "notApplicable": "Neuplatňuje se"
+      "notApplicable": "Neuplatňuje se",
+      "unavailable": "Není k dispozici",
+      "multipleCurrencies": "Více měn"
     },
     "actions": {
       "search": "Hledat",
@@ -9015,7 +9070,8 @@
       "denominationDetails": "Podrobnosti nominálů",
       "reprintReceipt": "Znovu vytisknout účtenku",
       "printResults": "Vytisknout výsledky",
-      "retry": "Zkusit znovu"
+      "retry": "Zkusit znovu",
+      "printSummary": "Vytisknout souhrn transakce"
     },
     "states": {
       "loadingFilters": "Načítání filtrů…",
@@ -9024,7 +9080,10 @@
       "loadingDenominations": "Načítání podrobností nominálů…",
       "noTransactions": "Nebyly nalezeny žádné transakce.",
       "noDenominations": "Pro tuto transakci nejsou k dispozici podrobnosti nominálů.",
-      "selectTransaction": "Vyberte transakci pro zobrazení podrobností."
+      "selectTransaction": "Vyberte transakci pro zobrazení podrobností.",
+      "denominationsNotApplicable": "Při této transakci se nepohybovala fyzická hotovost, proto nemá žádné nominály.",
+      "denominationsPartial": "Zaznamenané nominály neodpovídají hotovostní částce této transakce; některé mohou chybět.",
+      "noChange": "Nebyla vrácena žádná hotovost."
     },
     "errors": {
       "context": "Filtry historie transakcí nelze načíst.",
@@ -9039,7 +9098,10 @@
       "report": "Přehled historie transakcí nelze načíst."
     },
     "receipt": {
-      "reprintNotice": "Opakovaný tisk – kopie původní účtenky"
+      "reprintNotice": "Opakovaný tisk – kopie původní účtenky",
+      "summaryTitle": "Souhrn transakce",
+      "summaryNotice": "Není účtenka – vytištěno ze zaznamenaných údajů o transakci",
+      "summaryHint": "Místo toho můžete vytisknout souhrn zaznamenaných údajů."
     },
     "validation": {
       "dateRange": "Datum od musí být dřívější nebo stejné jako datum do.",
@@ -9048,6 +9110,52 @@
     "denominationTypes": {
       "BANKNOTE": "Bankovka",
       "COIN": "Mince"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Vklad na spoření",
+      "CASH_WITHDRAWAL": "Výběr hotovosti",
+      "OPEN_SAVINGS_ACCOUNT": "Otevřít spořicí účet",
+      "SETTLE_RETURNED_CHECK": "Uhradit vrácený šek",
+      "PAY_SERVICE": "Zaplatit službu",
+      "PAY_CREDIT": "Zaplatit úvěr",
+      "ALLOCATE_CASH": "Přidělit hotovost",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Převod hotovosti mezi pokladníky",
+      "CASH_DRAWER_PICKUP": "Odvod z pokladny",
+      "ACCOUNT_TRANSFER": "Převod mezi účty",
+      "CASH_EXCHANGE": "Směna hotovosti",
+      "CLOSE_CASHIER": "Uzavření pokladny",
+      "DEPOSIT_IN_TRANSIT": "Vklad na cestě",
+      "BANK_DEPOSIT": "Bankovní vklad",
+      "CASH_ALLOCATION": "Přidělení hotovosti",
+      "CASH_SETTLEMENT": "Vyúčtování hotovosti",
+      "CASH_IN": "Příjem hotovosti",
+      "CASH_OUT": "Výdej hotovosti",
+      "CASHIER_TRANSACTION": "Pokladní transakce",
+      "REVERSE_TRANSACTION": "Stornovat transakci",
+      "SAVINGS_WITHDRAWAL": "Výběr ze spoření",
+      "SAVINGS_ACCOUNT_OPENING": "Otevření spořicího účtu",
+      "RETURNED_CHECK_PAYMENT": "Úhrada vráceného šeku",
+      "LOAN_REPAYMENT": "Splátka úvěru",
+      "SAFE_VAULT_OPENING": "Otevření trezoru",
+      "HEAD_CASHIER_ALLOCATION": "Zásobení hlavního pokladníka",
+      "OPERATIONAL_TELLER_ALLOCATION": "Zásobení provozního pokladníka",
+      "CASHIER_RECONCILIATION": "Odsouhlasení pokladny",
+      "CASH_OPERATION": "Hotovostní operace",
+      "NATIVE_CASHIER_TRANSACTION": "Nativní pokladní transakce",
+      "SERVICE_PAYMENT": "Platba za službu",
+      "CREDIT_PAYMENT": "Platba úvěru",
+      "INTERNAL_MOVEMENT": "Interní pohyb",
+      "MIXED": "Smíšené",
+      "REVERSAL": "Storno",
+      "PROCESSING": "Zpracovává se",
+      "OPEN": "Otevřeno",
+      "DEPOSIT_POSTED": "Vklad zaúčtován",
+      "ACCOUNT_CREATED": "Účet vytvořen",
+      "APPROVED": "Schváleno",
+      "ACTIVATED": "Aktivováno",
+      "FUNDED": "Financováno",
+      "SETTLED": "Vyrovnáno",
+      "RECONCILIATION_REQUIRED": "Vyžaduje odsouhlasení"
     }
   },
   "enrollmentStatus": {
@@ -9206,7 +9314,10 @@
     "staleInventory": "Zásoby se nepodařilo obnovit. Zobrazená množství jsou pouze koncept; před dokončením zásoby znovu obnovte.",
     "quantitiesCleared": "Některé nominální hodnoty se od posledního obnovení změnily, proto byla jejich množství vymazána. Zkontrolujte výměnu.",
     "outcomeUnknown": "Výsledek výměny se nepodařilo potvrdit. Zkuste to znovu a ověřte jej se stejnou referencí; nebude zpracována dvakrát.",
-    "receiptFailed": "Výměna byla dokončena, ale doklad se nepodařilo načíst. Vytiskněte doklad znovu."
+    "receiptFailed": "Výměna byla dokončena, ale doklad se nepodařilo načíst. Vytiskněte doklad znovu.",
+    "sessionActive": "Relace vícenásobných vkladů drží v této pokladně hotovost klienta. Před výměnou hotovosti v {{currency}} relaci dokončete nebo zrušte.",
+    "noStock": "Tato pokladna nemá k aktuálnímu obchodnímu datu žádnou hotovost v {{currency}}.",
+    "noStockHint": "Zásobte pokladnu přes Otevření a zásobení pokladny a poté obnovte zásoby."
   },
   "eod": {
     "cashier": "Pokladník",
@@ -9267,7 +9378,14 @@
     "completedAt": "Dokončeno dne",
     "continue": "Pokračovat",
     "checksTitle": "Šeky konečné uzávěrky pokladny",
-    "reference": "Reference"
+    "reference": "Reference",
+    "authorizationTitle": "Autorizace hlavního pokladníka",
+    "authorizationRequired": "Každou uzávěrku na konci dne musí schválit hlavní pokladník, i když je vyrovnaná. Požádejte ho, aby zde zadal své vlastní uživatelské jméno a heslo. Hesla nikdy nesdílejte.",
+    "authorizationEligibility": "Hlavní pokladník musí být jiná osoba než vy i než pokladník této pokladny, musí mít oprávnění schvalovat uzávěrky a musí mít dnes příděl hlavního pokladníka v každé měně, kterou tato pokladna používá.",
+    "authorizationKeyHint": "Vlastní heslo hlavního pokladníka",
+    "authorizationRejected": "Nic nebylo zaznamenáno. Zkontrolujte uživatelské jméno, heslo a požadavky a zkuste to znovu.",
+    "balancesChanged": "Zůstatky pokladny se změnily. Zkontrolujte aktualizované součty a požádejte hlavního pokladníka o novou autorizaci.",
+    "awaitingAuthorization": "Pokladna je stále otevřená a nic nebylo zaznamenáno. Chcete-li ji uzavřít, vyberte Pokračovat a požádejte hlavního pokladníka o autorizaci uzávěrky."
   },
   "transactionReversal": {
     "date": "Datum transakce",

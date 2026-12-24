@@ -628,6 +628,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
         }
       }
       this.setAdvancedPaymentStrategyControls();
+      this.showOutOfRangeTerms();
       this.setCustomValidators();
       this.setLoanTermListener();
       this.setNumericFieldListeners();
@@ -963,6 +964,15 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
         ? {}
         : numberRange(product?.minInterestRatePerPeriod, product?.maxInterestRatePerPeriod)
     };
+    this.showOutOfRangeTerms();
+  }
+
+  /**
+   * Checks each term against the product range and marks the ones outside it as touched, so a
+   * saved value outside the range shows its error as soon as the step opens. Runs again once
+   * `setAdvancedPaymentStrategyControls` has replaced the interest rate control.
+   */
+  private showOutOfRangeTerms(): void {
     (Object.keys(this.productLimits) as ProductLimitedTerm[]).forEach((term) => {
       const control = this.loansAccountTermsForm.get(term);
       if (control) {

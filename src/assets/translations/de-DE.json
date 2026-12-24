@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "Status",
+    "type": "Geschäftsstellenart",
+    "ACTIVE": "Aktiv",
+    "DISABLED": "Deaktiviert",
+    "FIXED": "Stationär",
+    "MOBILE": "Mobil",
+    "all": "Alle",
+    "enable": "Filiale aktivieren",
+    "disable": "Filiale deaktivieren",
+    "reason": "Grund",
+    "note": "Notiz",
+    "effective": "Gültig ab",
+    "reopen": "Geplante Wiedereröffnung",
+    "dates": "Die Wiedereröffnung muss nach dem Gültigkeitsdatum liegen.",
+    "disabled": "Filiale deaktiviert",
+    "history": "Statusänderungen",
+    "route": "Route und Haltestellen",
+    "stopName": "Name der Haltestelle",
+    "address": "Adresse",
+    "latitude": "Breitengrad",
+    "longitude": "Längengrad",
+    "weekday": "Wochentag",
+    "arrivalTime": "Ankunftszeit",
+    "departureTime": "Abfahrtszeit",
+    "location": "Adresse oder beide Koordinaten eingeben.",
+    "time": "Die Abfahrt muss nach der Ankunft liegen.",
+    "add": "Haltestelle hinzufügen",
+    "overlap": "Diese Haltestelle überschneidet sich mit einer anderen aktiven Haltestelle.",
+    "confirmDelete": "Löschen bestätigen",
+    "unavailable": "Die Filialverwaltung benötigt das Savings-Plugin.",
+    "error": "Die Filialanfrage ist fehlgeschlagen.",
+    "created": "Filiale erstellt. Speichern Sie die Art erneut.",
+    "MONDAY": "Montag",
+    "TUESDAY": "Dienstag",
+    "WEDNESDAY": "Mittwoch",
+    "THURSDAY": "Donnerstag",
+    "FRIDAY": "Freitag",
+    "SATURDAY": "Samstag",
+    "SUNDAY": "Sonntag",
+    "Seasonal closure": "Saisonale Schließung",
+    "Maintenance": "Wartung",
+    "Relocation": "Umzug",
+    "Other": "Sonstiges",
+    "confirmFixed": "Ich bestätige, dass die Umstellung auf eine stationäre Filiale alle Haltestellen deaktiviert.",
+    "saved": "Details gespeichert. Speichern Sie die Art erneut.",
+    "nameLimit": "Geben Sie einen Haltestellennamen mit 1 bis 255 Zeichen ein.",
+    "latitudeLimit": "Breitengrad von −90 bis 90 mit bis zu 13 Nachkommastellen eingeben.",
+    "longitudeLimit": "Längengrad von −180 bis 180 mit bis zu 13 Nachkommastellen eingeben.",
+    "mobileOnly": "Routen und Haltestellen sind nur für mobile Filialen verfügbar."
+  },
   "tellerAml": {
     "title": "Geldwäscheprüfung in Echtzeit",
     "idle": "Vervollständigen Sie die Transaktionsdaten.",
@@ -2402,6 +2453,7 @@
       "View Inactive Charges": "Inaktive Gebühren anzeigen",
       "View Incentives": "Anreize anzeigen",
       "View Journal Entries": "Journaleinträge anzeigen",
+      "View My Requests": "Meine Anfragen anzeigen",
       "View Receipt": "Beleg anzeigen",
       "View Standing Instructions": "Ständige Anweisungen anzeigen",
       "View Transactions": "Transaktionen anzeigen",
@@ -8160,6 +8212,7 @@
     }
   },
   "languages": {
+    "az-AZ": "Azərbaycan (Aserbaidschanisch)",
     "cs-CS": "Čeština (Tschechisch)",
     "de-DE": "Deutsch",
     "en-US": "English (Englisch)",
@@ -9006,7 +9059,9 @@
       "amount": "Betrag",
       "generatedAt": "Erstellt am",
       "totalRecords": "Datensätze gesamt",
-      "notApplicable": "Nicht zutreffend"
+      "notApplicable": "Nicht zutreffend",
+      "unavailable": "Nicht verfügbar",
+      "multipleCurrencies": "Mehrere Währungen"
     },
     "actions": {
       "search": "Suchen",
@@ -9015,7 +9070,8 @@
       "denominationDetails": "Stückelungsdetails",
       "reprintReceipt": "Beleg erneut drucken",
       "printResults": "Ergebnisse drucken",
-      "retry": "Erneut versuchen"
+      "retry": "Erneut versuchen",
+      "printSummary": "Transaktionsübersicht drucken"
     },
     "states": {
       "loadingFilters": "Suchfilter werden geladen…",
@@ -9024,7 +9080,10 @@
       "loadingDenominations": "Stückelungsdetails werden geladen…",
       "noTransactions": "Keine Transaktionen gefunden.",
       "noDenominations": "Für diese Transaktion sind keine Stückelungsdetails verfügbar.",
-      "selectTransaction": "Wählen Sie eine Transaktion aus, um Details anzuzeigen."
+      "selectTransaction": "Wählen Sie eine Transaktion aus, um Details anzuzeigen.",
+      "denominationsNotApplicable": "Bei dieser Transaktion wurde kein Bargeld bewegt, daher gibt es keine Stückelung.",
+      "denominationsPartial": "Die erfasste Stückelung ergibt nicht den Bargeldbetrag dieser Transaktion; möglicherweise fehlen Angaben.",
+      "noChange": "Es wurde kein Wechselgeld ausgegeben."
     },
     "errors": {
       "context": "Filter für den Transaktionsverlauf konnten nicht geladen werden.",
@@ -9039,7 +9098,10 @@
       "report": "Bericht zum Transaktionsverlauf konnte nicht geladen werden."
     },
     "receipt": {
-      "reprintNotice": "Nachdruck – Kopie des Originalbelegs"
+      "reprintNotice": "Nachdruck – Kopie des Originalbelegs",
+      "summaryTitle": "Transaktionsübersicht",
+      "summaryNotice": "Kein Beleg – aus den erfassten Transaktionsdaten gedruckt",
+      "summaryHint": "Sie können stattdessen eine Übersicht der erfassten Daten drucken."
     },
     "validation": {
       "dateRange": "Datum von muss vor oder gleich Datum bis sein.",
@@ -9048,6 +9110,52 @@
     "denominationTypes": {
       "BANKNOTE": "Banknote",
       "COIN": "Münze"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Spareinzahlung",
+      "CASH_WITHDRAWAL": "Barauszahlung",
+      "OPEN_SAVINGS_ACCOUNT": "Sparkonto eröffnen",
+      "SETTLE_RETURNED_CHECK": "Zurückgegebenen Scheck begleichen",
+      "PAY_SERVICE": "Service bezahlen",
+      "PAY_CREDIT": "Kredit bezahlen",
+      "ALLOCATE_CASH": "Bargeld zuweisen",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Bargeldtransfer zwischen Kassierern",
+      "CASH_DRAWER_PICKUP": "Kassenentnahme",
+      "ACCOUNT_TRANSFER": "Kontoübertragung",
+      "CASH_EXCHANGE": "Bargeldwechsel",
+      "CLOSE_CASHIER": "Kassenabschluss",
+      "DEPOSIT_IN_TRANSIT": "Einzahlung unterwegs",
+      "BANK_DEPOSIT": "Bankeinzahlung",
+      "CASH_ALLOCATION": "Bargeldzuweisung",
+      "CASH_SETTLEMENT": "Bargeldabrechnung",
+      "CASH_IN": "Bargeldeingang",
+      "CASH_OUT": "Bargeldausgang",
+      "CASHIER_TRANSACTION": "Kassenbuchung",
+      "REVERSE_TRANSACTION": "Transaktion stornieren",
+      "SAVINGS_WITHDRAWAL": "Sparauszahlung",
+      "SAVINGS_ACCOUNT_OPENING": "Sparkontoeröffnung",
+      "RETURNED_CHECK_PAYMENT": "Zahlung für zurückgegebenen Scheck",
+      "LOAN_REPAYMENT": "Kreditrückzahlung",
+      "SAFE_VAULT_OPENING": "Tresoröffnung",
+      "HEAD_CASHIER_ALLOCATION": "Bargeldbereitstellung für Hauptkassierer",
+      "OPERATIONAL_TELLER_ALLOCATION": "Bargeldbereitstellung für Schalterkassierer",
+      "CASHIER_RECONCILIATION": "Kassenabstimmung",
+      "CASH_OPERATION": "Bargeldvorgang",
+      "NATIVE_CASHIER_TRANSACTION": "Native Kassenbuchung",
+      "SERVICE_PAYMENT": "Servicezahlung",
+      "CREDIT_PAYMENT": "Kreditzahlung",
+      "INTERNAL_MOVEMENT": "Interne Bewegung",
+      "MIXED": "Gemischt",
+      "REVERSAL": "Stornierung",
+      "PROCESSING": "Wird verarbeitet",
+      "OPEN": "Offen",
+      "DEPOSIT_POSTED": "Einzahlung gebucht",
+      "ACCOUNT_CREATED": "Konto erstellt",
+      "APPROVED": "Genehmigt",
+      "ACTIVATED": "Aktiviert",
+      "FUNDED": "Finanziert",
+      "SETTLED": "Beglichen",
+      "RECONCILIATION_REQUIRED": "Abstimmung erforderlich"
     }
   },
   "enrollmentStatus": {
@@ -9206,7 +9314,10 @@
     "staleInventory": "Der Bestand konnte nicht aktualisiert werden. Die angezeigten Mengen sind ein Entwurf; aktualisieren Sie den Bestand erneut, bevor Sie abschließen.",
     "quantitiesCleared": "Einige Stückelungen haben sich seit der letzten Aktualisierung geändert, daher wurden ihre Mengen gelöscht. Prüfen Sie den Wechsel.",
     "outcomeUnknown": "Das Ergebnis des Wechsels konnte nicht bestätigt werden. Versuchen Sie es erneut, um es mit derselben Referenz zu prüfen; es wird nicht doppelt verarbeitet.",
-    "receiptFailed": "Der Wechsel wurde abgeschlossen, aber der Beleg konnte nicht abgerufen werden. Drucken Sie den Beleg erneut."
+    "receiptFailed": "Der Wechsel wurde abgeschlossen, aber der Beleg konnte nicht abgerufen werden. Drucken Sie den Beleg erneut.",
+    "sessionActive": "Eine Sitzung mit mehreren Einzahlungen hält Kundenbargeld in dieser Kasse. Schließen Sie die Sitzung ab oder brechen Sie sie ab, bevor Sie {{currency}}-Bargeld wechseln.",
+    "noStock": "Diese Kasse enthält zum aktuellen Geschäftsdatum kein Bargeld in {{currency}}.",
+    "noStockHint": "Versorgen Sie die Kasse über Kassenladenöffnung und Bargeldbereitstellung mit Bargeld und aktualisieren Sie danach den Bestand."
   },
   "eod": {
     "cashier": "Kassierer",
@@ -9267,7 +9378,14 @@
     "continue": "Weiter",
     "checksTitle": "Schecks des endgültigen Kassenabschlusses",
     "status": "Status",
-    "bank": "Bank"
+    "bank": "Bank",
+    "authorizationTitle": "Autorisierung durch den Hauptkassierer",
+    "authorizationRequired": "Jeder Kassenabschluss am Tagesende muss von einem Hauptkassierer autorisiert werden, auch ein ausgeglichener. Bitten Sie diese Person, hier den eigenen Benutzernamen und das eigene Passwort einzugeben. Geben Sie Passwörter niemals weiter.",
+    "authorizationEligibility": "Der Hauptkassierer muss eine andere Person sein als Sie und der Kassierer dieser Kasse, zur Autorisierung von Abschlüssen berechtigt sein und heute in jeder von dieser Kasse verwendeten Währung eine Hauptkassiererzuteilung erhalten haben.",
+    "authorizationKeyHint": "Das eigene Passwort des Hauptkassierers",
+    "authorizationRejected": "Es wurde nichts erfasst. Prüfen Sie Benutzername, Passwort und die Anforderungen und versuchen Sie es erneut.",
+    "balancesChanged": "Die Kassensalden haben sich geändert. Prüfen Sie die aktualisierten Summen und lassen Sie sie erneut vom Hauptkassierer autorisieren.",
+    "awaitingAuthorization": "Die Kasse ist noch geöffnet, und es wurde nichts erfasst. Wählen Sie zum Abschließen Weiter und bitten Sie einen Hauptkassierer, den Abschluss zu autorisieren."
   },
   "transactionReversal": {
     "date": "Transaktionsdatum",

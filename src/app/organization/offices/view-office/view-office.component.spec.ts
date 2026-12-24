@@ -55,6 +55,7 @@ describe('Branch details header', () => {
     ];
     office = { id: 4, name: 'Saved branch name', externalId: '00012345678901234567890' };
     api = {
+      getOfficeProfile: jest.fn(() => of({ officeId: 4, officeType: 'FIXED', status: 'ACTIVE' })),
       getOfficeAddresses: jest.fn(() => of([])),
       getOfficeServices: jest.fn(() => of([])),
       getOfficeSchedules: jest.fn(() => of({ days: [] })),
@@ -206,5 +207,15 @@ describe('Branch details header', () => {
     closed.next({ data: { value: {} } });
     expect(api.updateOfficeAddress).not.toHaveBeenCalled();
     expect(api.updateOfficeService).not.toHaveBeenCalled();
+  });
+  it.each([
+    'FIXED',
+    'MOBILE'
+  ])('shows route management only for MOBILE profiles (%s)', async (officeType) => {
+    api.getOfficeProfile.mockReturnValue(of({ officeId: 4, officeType, status: 'ACTIVE' }));
+    const harness = await RouterTestingHarness.create('/organization/offices/4/general');
+    expect(!!harness.routeNativeElement.querySelector('a[href*="route-stops"]')).toBe(officeType === 'MOBILE');
+    expect(harness.routeNativeElement.querySelector('a[href*="status-history"]')).toBeTruthy();
+    expect(harness.routeNativeElement.querySelector('a[href*="change-history"]')).toBeNull();
   });
 });

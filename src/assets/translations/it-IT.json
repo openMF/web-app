@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "Stato",
+    "type": "Tipo di filiale",
+    "ACTIVE": "Attiva",
+    "DISABLED": "Disattivata",
+    "FIXED": "Fissa",
+    "MOBILE": "Mobile",
+    "all": "Tutte",
+    "enable": "Attiva filiale",
+    "disable": "Disattiva filiale",
+    "reason": "Motivo",
+    "note": "Nota",
+    "effective": "Data di decorrenza",
+    "reopen": "Riapertura prevista",
+    "dates": "La riapertura deve essere successiva alla data di decorrenza.",
+    "disabled": "Filiale disattivata",
+    "history": "Cambi di stato",
+    "route": "Percorso e fermate",
+    "stopName": "Nome fermata",
+    "address": "Indirizzo",
+    "latitude": "Latitudine",
+    "longitude": "Longitudine",
+    "weekday": "Giorno della settimana",
+    "arrivalTime": "Ora di arrivo",
+    "departureTime": "Ora di partenza",
+    "location": "Inserire un indirizzo o entrambe le coordinate.",
+    "time": "La partenza deve seguire l’arrivo.",
+    "add": "Aggiungi fermata",
+    "overlap": "Questa fermata si sovrappone a un’altra fermata attiva.",
+    "confirmDelete": "Conferma eliminazione",
+    "unavailable": "La gestione delle filiali richiede il plugin Savings.",
+    "error": "Richiesta per la filiale non riuscita.",
+    "created": "Filiale creata. Riprovare a salvare il tipo.",
+    "MONDAY": "Lunedì",
+    "TUESDAY": "Martedì",
+    "WEDNESDAY": "Mercoledì",
+    "THURSDAY": "Giovedì",
+    "FRIDAY": "Venerdì",
+    "SATURDAY": "Sabato",
+    "SUNDAY": "Domenica",
+    "Seasonal closure": "Chiusura stagionale",
+    "Maintenance": "Manutenzione",
+    "Relocation": "Trasferimento",
+    "Other": "Altro",
+    "confirmFixed": "Confermo che il passaggio a filiale fissa disattiverà tutte le fermate.",
+    "saved": "Dati salvati. Riprovare a salvare il tipo.",
+    "nameLimit": "Inserire un nome di fermata da 1 a 255 caratteri.",
+    "latitudeLimit": "Inserire una latitudine tra −90 e 90 con un massimo di 13 decimali.",
+    "longitudeLimit": "Inserire una longitudine tra −180 e 180 con un massimo di 13 decimali.",
+    "mobileOnly": "Percorsi e fermate sono disponibili solo per le filiali mobili."
+  },
   "tellerAml": {
     "title": "Controllo antiriciclaggio in tempo reale",
     "idle": "Completa i dati dell’operazione.",
@@ -2400,6 +2451,7 @@
       "View Inactive Charges": "Visualizza addebiti inattivi",
       "View Incentives": "Visualizza gli incentivi",
       "View Journal Entries": "Visualizza le voci del diario",
+      "View My Requests": "Visualizza le mie richieste",
       "View Receipt": "Visualizza ricevuta",
       "View Standing Instructions": "Visualizza le istruzioni per la posizione in piedi",
       "View Transactions": "Visualizza transazioni",
@@ -8158,6 +8210,7 @@
     }
   },
   "languages": {
+    "az-AZ": "Azərbaycan (Azero)",
     "cs-CS": "Čeština (Ceco)",
     "de-DE": "Deutsch (Tedesco)",
     "en-US": "English (Inglese)",
@@ -9004,7 +9057,9 @@
       "amount": "Importo",
       "generatedAt": "Generato il",
       "totalRecords": "Record totali",
-      "notApplicable": "Non applicabile"
+      "notApplicable": "Non applicabile",
+      "unavailable": "Non disponibile",
+      "multipleCurrencies": "Più valute"
     },
     "actions": {
       "search": "Cerca",
@@ -9013,7 +9068,8 @@
       "denominationDetails": "Dettagli tagli",
       "reprintReceipt": "Ristampa ricevuta",
       "printResults": "Stampa risultati",
-      "retry": "Riprova"
+      "retry": "Riprova",
+      "printSummary": "Stampa riepilogo della transazione"
     },
     "states": {
       "loadingFilters": "Caricamento filtri…",
@@ -9022,7 +9078,10 @@
       "loadingDenominations": "Caricamento dettagli tagli…",
       "noTransactions": "Nessuna transazione trovata.",
       "noDenominations": "Nessun dettaglio dei tagli disponibile per questa transazione.",
-      "selectTransaction": "Seleziona una transazione per visualizzarne i dettagli."
+      "selectTransaction": "Seleziona una transazione per visualizzarne i dettagli.",
+      "denominationsNotApplicable": "Questa transazione non ha movimentato contante fisico, quindi non ha tagli.",
+      "denominationsPartial": "I tagli registrati non corrispondono all’importo in contanti di questa transazione; alcuni potrebbero mancare.",
+      "noChange": "Nessun resto erogato."
     },
     "errors": {
       "context": "Impossibile caricare i filtri della cronologia.",
@@ -9037,7 +9096,10 @@
       "report": "Impossibile caricare il report della cronologia."
     },
     "receipt": {
-      "reprintNotice": "Ristampa – copia della ricevuta originale"
+      "reprintNotice": "Ristampa – copia della ricevuta originale",
+      "summaryTitle": "Riepilogo della transazione",
+      "summaryNotice": "Non è una ricevuta – stampato dai dati registrati della transazione",
+      "summaryHint": "In alternativa è possibile stampare un riepilogo dei dati registrati."
     },
     "validation": {
       "dateRange": "Data da deve essere precedente o uguale a Data a.",
@@ -9046,6 +9108,52 @@
     "denominationTypes": {
       "BANKNOTE": "Banconota",
       "COIN": "Moneta"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Deposito di risparmio",
+      "CASH_WITHDRAWAL": "Prelievo di contanti",
+      "OPEN_SAVINGS_ACCOUNT": "Apri conto di risparmio",
+      "SETTLE_RETURNED_CHECK": "Salda assegno restituito",
+      "PAY_SERVICE": "Paga servizio",
+      "PAY_CREDIT": "Paga credito",
+      "ALLOCATE_CASH": "Assegna contanti",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Trasferimento di contanti tra cassieri",
+      "CASH_DRAWER_PICKUP": "Prelievo di cassa",
+      "ACCOUNT_TRANSFER": "Trasferimento tra conti",
+      "CASH_EXCHANGE": "Cambio di contanti",
+      "CLOSE_CASHIER": "Chiusura di cassa",
+      "DEPOSIT_IN_TRANSIT": "Deposito in transito",
+      "BANK_DEPOSIT": "Deposito bancario",
+      "CASH_ALLOCATION": "Assegnazione di contanti",
+      "CASH_SETTLEMENT": "Regolamento di contanti",
+      "CASH_IN": "Entrata di contanti",
+      "CASH_OUT": "Uscita di contanti",
+      "CASHIER_TRANSACTION": "Transazione di cassa",
+      "REVERSE_TRANSACTION": "Storna transazione",
+      "SAVINGS_WITHDRAWAL": "Prelievo di risparmio",
+      "SAVINGS_ACCOUNT_OPENING": "Apertura conto di risparmio",
+      "RETURNED_CHECK_PAYMENT": "Pagamento assegno restituito",
+      "LOAN_REPAYMENT": "Rimborso prestito",
+      "SAFE_VAULT_OPENING": "Apertura cassaforte",
+      "HEAD_CASHIER_ALLOCATION": "Dotazione del cassiere capo",
+      "OPERATIONAL_TELLER_ALLOCATION": "Dotazione del cassiere operativo",
+      "CASHIER_RECONCILIATION": "Riconciliazione di cassa",
+      "CASH_OPERATION": "Operazione in contanti",
+      "NATIVE_CASHIER_TRANSACTION": "Transazione di cassa nativa",
+      "SERVICE_PAYMENT": "Pagamento di servizio",
+      "CREDIT_PAYMENT": "Pagamento di credito",
+      "INTERNAL_MOVEMENT": "Movimento interno",
+      "MIXED": "Misto",
+      "REVERSAL": "Storno",
+      "PROCESSING": "In elaborazione",
+      "OPEN": "Aperto",
+      "DEPOSIT_POSTED": "Deposito registrato",
+      "ACCOUNT_CREATED": "Conto creato",
+      "APPROVED": "Approvato",
+      "ACTIVATED": "Attivato",
+      "FUNDED": "Finanziato",
+      "SETTLED": "Saldato",
+      "RECONCILIATION_REQUIRED": "Riconciliazione richiesta"
     }
   },
   "enrollmentStatus": {
@@ -9204,7 +9312,10 @@
     "staleInventory": "Impossibile aggiornare la disponibilità. Le quantità mostrate sono una bozza; aggiorna di nuovo la disponibilità prima di terminare.",
     "quantitiesCleared": "Alcuni tagli sono cambiati dall’ultimo aggiornamento, quindi le relative quantità sono state azzerate. Verifica il cambio.",
     "outcomeUnknown": "Impossibile confermare l’esito del cambio. Riprova per verificarlo con lo stesso riferimento; non verrà elaborato due volte.",
-    "receiptFailed": "Il cambio è stato completato, ma non è stato possibile recuperare la ricevuta. Stampa di nuovo la ricevuta."
+    "receiptFailed": "Il cambio è stato completato, ma non è stato possibile recuperare la ricevuta. Stampa di nuovo la ricevuta.",
+    "sessionActive": "Una sessione di depositi multipli trattiene contante del cliente in questa cassa. Completa o annulla la sessione prima di cambiare contante in {{currency}}.",
+    "noStock": "Questa cassa non ha contante in {{currency}} alla data lavorativa corrente.",
+    "noStockHint": "Rifornisci la cassa da Apertura e approvvigionamento della cassa, poi aggiorna la disponibilità."
   },
   "eod": {
     "cashier": "Cassiere",
@@ -9265,7 +9376,14 @@
     "viewClosing": "Visualizza chiusura",
     "completedAt": "Completata il",
     "continue": "Continua",
-    "checksTitle": "Assegni della chiusura finale di cassa"
+    "checksTitle": "Assegni della chiusura finale di cassa",
+    "authorizationTitle": "Autorizzazione del cassiere principale",
+    "authorizationRequired": "Un cassiere principale deve autorizzare ogni chiusura di fine giornata, anche se in pareggio. Chiedergli di inserire qui il proprio nome utente e la propria password. Non condividere mai le password.",
+    "authorizationEligibility": "Il cassiere principale deve essere una persona diversa da te e dal cassiere di questa cassa, avere il permesso di autorizzare le chiusure e aver ricevuto oggi un’assegnazione da cassiere principale in ogni valuta usata da questa cassa.",
+    "authorizationKeyHint": "La password personale del cassiere principale",
+    "authorizationRejected": "Non è stato registrato nulla. Controllare il nome utente, la password e i requisiti, quindi riprovare.",
+    "balancesChanged": "I saldi della cassa sono cambiati. Verificare i totali aggiornati e chiedere al cassiere principale di autorizzarli di nuovo.",
+    "awaitingAuthorization": "La cassa è ancora aperta e non è stato registrato nulla. Per chiuderla, selezionare Continua e chiedere a un cassiere principale di autorizzare la chiusura."
   },
   "transactionReversal": {
     "date": "Data della transazione",

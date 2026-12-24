@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "Estado",
+    "type": "Tipo de agência",
+    "ACTIVE": "Ativa",
+    "DISABLED": "Desativada",
+    "FIXED": "Fixa",
+    "MOBILE": "Móvel",
+    "all": "Todas",
+    "enable": "Ativar agência",
+    "disable": "Desativar agência",
+    "reason": "Motivo",
+    "note": "Nota",
+    "effective": "Data de início",
+    "reopen": "Reabertura prevista",
+    "dates": "A reabertura deve ocorrer após a data de início.",
+    "disabled": "Agência desativada",
+    "history": "Alterações de estado",
+    "route": "Percurso e paragens",
+    "stopName": "Nome da paragem",
+    "address": "Morada",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "weekday": "Dia da semana",
+    "arrivalTime": "Hora de chegada",
+    "departureTime": "Hora de partida",
+    "location": "Introduza uma morada ou ambas as coordenadas.",
+    "time": "A partida deve ocorrer após a chegada.",
+    "add": "Adicionar paragem",
+    "overlap": "Esta paragem sobrepõe-se a outra paragem ativa.",
+    "confirmDelete": "Confirmar eliminação",
+    "unavailable": "A gestão de agências requer o módulo Savings.",
+    "error": "Não foi possível concluir o pedido da agência.",
+    "created": "Agência criada. Tente guardar novamente o tipo.",
+    "MONDAY": "Segunda-feira",
+    "TUESDAY": "Terça-feira",
+    "WEDNESDAY": "Quarta-feira",
+    "THURSDAY": "Quinta-feira",
+    "FRIDAY": "Sexta-feira",
+    "SATURDAY": "Sábado",
+    "SUNDAY": "Domingo",
+    "Seasonal closure": "Encerramento sazonal",
+    "Maintenance": "Manutenção",
+    "Relocation": "Mudança de instalações",
+    "Other": "Outro",
+    "confirmFixed": "Confirmo que a mudança para agência fixa desativará todas as paragens.",
+    "saved": "Dados guardados. Tente guardar novamente o tipo.",
+    "nameLimit": "Introduza um nome de paragem com 1 a 255 caracteres.",
+    "latitudeLimit": "Introduza uma latitude de −90 a 90 com até 13 casas decimais.",
+    "longitudeLimit": "Introduza uma longitude de −180 a 180 com até 13 casas decimais.",
+    "mobileOnly": "Os percursos e as paragens só estão disponíveis para agências móveis."
+  },
   "tellerAml": {
     "title": "Verificação de branqueamento de capitais em tempo real",
     "idle": "Preencha os dados da operação.",
@@ -2400,6 +2451,7 @@
       "View Inactive Charges": "Ver cobranças inativas",
       "View Incentives": "Ver incentivos",
       "View Journal Entries": "Ver lançamentos contábeis manuais",
+      "View My Requests": "Ver os meus pedidos",
       "View Receipt": "Ver recibo",
       "View Standing Instructions": "Ver instruções permanentes",
       "View Transactions": "Ver transações",
@@ -8158,6 +8210,7 @@
     }
   },
   "languages": {
+    "az-AZ": "Azərbaycan (Azerbaijano)",
     "cs-CS": "Čeština (Tcheco)",
     "de-DE": "Deutsch (Alemão)",
     "en-US": "English (Inglês)",
@@ -9004,7 +9057,9 @@
       "amount": "Montante",
       "generatedAt": "Gerado em",
       "totalRecords": "Total de registos",
-      "notApplicable": "Não aplicável"
+      "notApplicable": "Não aplicável",
+      "unavailable": "Indisponível",
+      "multipleCurrencies": "Várias moedas"
     },
     "actions": {
       "search": "Pesquisar",
@@ -9013,7 +9068,8 @@
       "denominationDetails": "Detalhes das denominações",
       "reprintReceipt": "Reimprimir recibo",
       "printResults": "Imprimir resultados",
-      "retry": "Tentar novamente"
+      "retry": "Tentar novamente",
+      "printSummary": "Imprimir resumo da transação"
     },
     "states": {
       "loadingFilters": "A carregar filtros…",
@@ -9022,7 +9078,10 @@
       "loadingDenominations": "A carregar detalhes das denominações…",
       "noTransactions": "Não foram encontradas transações.",
       "noDenominations": "Não existem detalhes de denominações para esta transação.",
-      "selectTransaction": "Selecione uma transação para ver os detalhes."
+      "selectTransaction": "Selecione uma transação para ver os detalhes.",
+      "denominationsNotApplicable": "Esta transação não movimentou numerário físico, por isso não tem denominações.",
+      "denominationsPartial": "As denominações registadas não correspondem ao montante em numerário desta transação; podem faltar algumas.",
+      "noChange": "Não foi entregue troco."
     },
     "errors": {
       "context": "Não foi possível carregar os filtros do histórico.",
@@ -9037,7 +9096,10 @@
       "report": "Não foi possível carregar o relatório do histórico."
     },
     "receipt": {
-      "reprintNotice": "Reimpressão – cópia do recibo original"
+      "reprintNotice": "Reimpressão – cópia do recibo original",
+      "summaryTitle": "Resumo da transação",
+      "summaryNotice": "Não é um recibo – impresso a partir dos dados registados da transação",
+      "summaryHint": "Em alternativa, pode imprimir um resumo dos dados registados."
     },
     "validation": {
       "dateRange": "A data inicial deve ser anterior ou igual à data final.",
@@ -9046,6 +9108,52 @@
     "denominationTypes": {
       "BANKNOTE": "Nota",
       "COIN": "Moeda"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Depósito de poupança",
+      "CASH_WITHDRAWAL": "Levantamento de numerário",
+      "OPEN_SAVINGS_ACCOUNT": "Abrir conta poupança",
+      "SETTLE_RETURNED_CHECK": "Liquidar cheque devolvido",
+      "PAY_SERVICE": "Pagar serviço",
+      "PAY_CREDIT": "Pagar crédito",
+      "ALLOCATE_CASH": "Atribuir numerário",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Transferência de numerário entre operadores",
+      "CASH_DRAWER_PICKUP": "Levantamento de caixa",
+      "ACCOUNT_TRANSFER": "Transferência entre contas",
+      "CASH_EXCHANGE": "Troca de numerário",
+      "CLOSE_CASHIER": "Fecho de caixa",
+      "DEPOSIT_IN_TRANSIT": "Depósito em trânsito",
+      "BANK_DEPOSIT": "Depósito bancário",
+      "CASH_ALLOCATION": "Atribuição de numerário",
+      "CASH_SETTLEMENT": "Liquidação de numerário",
+      "CASH_IN": "Entrada de numerário",
+      "CASH_OUT": "Saída de numerário",
+      "CASHIER_TRANSACTION": "Transação de caixa",
+      "REVERSE_TRANSACTION": "Anular transação",
+      "SAVINGS_WITHDRAWAL": "Levantamento de poupança",
+      "SAVINGS_ACCOUNT_OPENING": "Abertura de conta poupança",
+      "RETURNED_CHECK_PAYMENT": "Pagamento de cheque devolvido",
+      "LOAN_REPAYMENT": "Reembolso de empréstimo",
+      "SAFE_VAULT_OPENING": "Abertura do cofre",
+      "HEAD_CASHIER_ALLOCATION": "Aprovisionamento do caixa principal",
+      "OPERATIONAL_TELLER_ALLOCATION": "Aprovisionamento do caixa operacional",
+      "CASHIER_RECONCILIATION": "Reconciliação de caixa",
+      "CASH_OPERATION": "Operação de numerário",
+      "NATIVE_CASHIER_TRANSACTION": "Transação de caixa nativa",
+      "SERVICE_PAYMENT": "Pagamento de serviço",
+      "CREDIT_PAYMENT": "Pagamento de crédito",
+      "INTERNAL_MOVEMENT": "Movimento interno",
+      "MIXED": "Misto",
+      "REVERSAL": "Anulação",
+      "PROCESSING": "Em processamento",
+      "OPEN": "Aberta",
+      "DEPOSIT_POSTED": "Depósito registado",
+      "ACCOUNT_CREATED": "Conta criada",
+      "APPROVED": "Aprovada",
+      "ACTIVATED": "Ativada",
+      "FUNDED": "Com fundos",
+      "SETTLED": "Liquidada",
+      "RECONCILIATION_REQUIRED": "Requer reconciliação"
     }
   },
   "enrollmentStatus": {
@@ -9204,7 +9312,10 @@
     "staleInventory": "Não foi possível atualizar as existências. As quantidades apresentadas são um rascunho; atualize novamente as existências antes de concluir.",
     "quantitiesCleared": "Algumas denominações mudaram desde a última atualização, pelo que as respetivas quantidades foram limpas. Reveja a troca.",
     "outcomeUnknown": "Não foi possível confirmar o resultado da troca. Tente novamente para o verificar com a mesma referência; não será processada duas vezes.",
-    "receiptFailed": "A troca foi concluída, mas não foi possível obter o recibo. Imprima novamente o recibo."
+    "receiptFailed": "A troca foi concluída, mas não foi possível obter o recibo. Imprima novamente o recibo.",
+    "sessionActive": "Uma sessão de depósitos múltiplos mantém numerário do cliente nesta caixa. Conclua ou cancele essa sessão antes de trocar numerário em {{currency}}.",
+    "noStock": "Esta caixa não tem numerário em {{currency}} na data comercial atual.",
+    "noStockHint": "Aprovisione a caixa em Abertura e aprovisionamento de caixa e depois atualize as existências."
   },
   "eod": {
     "cashier": "Caixa",
@@ -9265,7 +9376,14 @@
     "viewClosing": "Ver fecho",
     "completedAt": "Concluído em",
     "continue": "Continuar",
-    "checksTitle": "Cheques do fecho final de caixa"
+    "checksTitle": "Cheques do fecho final de caixa",
+    "authorizationTitle": "Autorização do caixa principal",
+    "authorizationRequired": "Um caixa principal tem de autorizar todos os fechos de fim do dia, mesmo os equilibrados. Peça-lhe que introduza aqui o seu próprio nome de utilizador e palavra-passe. Nunca partilhe palavras-passe.",
+    "authorizationEligibility": "O caixa principal tem de ser uma pessoa diferente de si e do operador desta caixa, ter permissão para autorizar fechos e ter recebido hoje uma atribuição de caixa principal em cada moeda que esta caixa utiliza.",
+    "authorizationKeyHint": "A palavra-passe do próprio caixa principal",
+    "authorizationRejected": "Nada foi registado. Verifique o nome de utilizador, a palavra-passe e os requisitos e tente novamente.",
+    "balancesChanged": "Os saldos da caixa mudaram. Reveja os totais atualizados e peça ao caixa principal que os autorize novamente.",
+    "awaitingAuthorization": "A caixa continua aberta e nada foi registado. Para a fechar, selecione Continuar e peça a um caixa principal que autorize o fecho."
   },
   "transactionReversal": {
     "date": "Data da transação",

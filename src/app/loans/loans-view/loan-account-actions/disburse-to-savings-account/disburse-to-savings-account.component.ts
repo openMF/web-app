@@ -6,6 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { viewChild } from '@angular/core';
+import { BranchBannerComponent } from 'app/organization/offices/branch-banner.component';
 import { ChangeDetectionStrategy, Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 import { Observable, catchError, of, startWith } from 'rxjs';
@@ -22,6 +24,7 @@ import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.co
   templateUrl: './disburse-to-savings-account.component.html',
   styleUrls: ['./disburse-to-savings-account.component.scss'],
   imports: [
+    BranchBannerComponent,
     ...STANDALONE_SHARED_IMPORTS,
     InputAmountComponent,
     CdkTextareaAutosize,
@@ -30,6 +33,7 @@ import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.co
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DisburseToSavingsAccountComponent extends LoanAccountActionsBaseComponent implements OnInit {
+  private readonly branchStatus = viewChild(BranchBannerComponent);
   private formBuilder = inject(UntypedFormBuilder);
   private dateUtils = inject(Dates);
   private cdr = inject(ChangeDetectorRef);
@@ -107,6 +111,7 @@ export class DisburseToSavingsAccountComponent extends LoanAccountActionsBaseCom
    * Submit Disburse Form.
    */
   submit() {
+    if (this.branchStatus()?.blocked()) return;
     if (this.disbursementForm.invalid || this.isSubmitting) {
       return;
     }

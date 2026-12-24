@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "Statut",
+    "type": "Type d’agence",
+    "ACTIVE": "Active",
+    "DISABLED": "Désactivée",
+    "FIXED": "Fixe",
+    "MOBILE": "Mobile",
+    "all": "Toutes",
+    "enable": "Activer l’agence",
+    "disable": "Désactiver l’agence",
+    "reason": "Motif",
+    "note": "Note",
+    "effective": "Date d’effet",
+    "reopen": "Date de réouverture prévue",
+    "dates": "La réouverture doit être postérieure à la date d’effet.",
+    "disabled": "Agence désactivée",
+    "history": "Historique des statuts",
+    "route": "Itinéraire et arrêts",
+    "stopName": "Nom de l’arrêt",
+    "address": "Adresse",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "weekday": "Jour de la semaine",
+    "arrivalTime": "Heure d’arrivée",
+    "departureTime": "Heure de départ",
+    "location": "Saisissez une adresse ou les deux coordonnées.",
+    "time": "Le départ doit suivre l’arrivée.",
+    "add": "Ajouter un arrêt",
+    "overlap": "Cet arrêt chevauche un autre arrêt actif.",
+    "confirmDelete": "Confirmer la suppression",
+    "unavailable": "La gestion des agences nécessite le module Savings.",
+    "error": "La demande concernant l’agence a échoué.",
+    "created": "Agence créée. Réessayez d’enregistrer le type.",
+    "MONDAY": "Lundi",
+    "TUESDAY": "Mardi",
+    "WEDNESDAY": "Mercredi",
+    "THURSDAY": "Jeudi",
+    "FRIDAY": "Vendredi",
+    "SATURDAY": "Samedi",
+    "SUNDAY": "Dimanche",
+    "Seasonal closure": "Fermeture saisonnière",
+    "Maintenance": "Maintenance",
+    "Relocation": "Déménagement",
+    "Other": "Autre",
+    "confirmFixed": "Je confirme que le passage à une agence fixe désactivera tous ses arrêts.",
+    "saved": "Détails enregistrés. Réessayez d’enregistrer le type.",
+    "nameLimit": "Saisissez un nom d’arrêt de 1 à 255 caractères.",
+    "latitudeLimit": "Saisissez une latitude entre −90 et 90 avec au plus 13 décimales.",
+    "longitudeLimit": "Saisissez une longitude entre −180 et 180 avec au plus 13 décimales.",
+    "mobileOnly": "Les itinéraires et les arrêts sont réservés aux agences mobiles."
+  },
   "tellerAml": {
     "title": "Contrôle LCB-FT en temps réel",
     "idle": "Renseignez les détails de l’opération.",
@@ -2400,6 +2451,7 @@
       "View Inactive Charges": "Afficher les frais inactifs",
       "View Incentives": "Voir les incitatifs",
       "View Journal Entries": "Afficher les entrées de journal",
+      "View My Requests": "Afficher mes demandes",
       "View Receipt": "Voir le reçu",
       "View Standing Instructions": "Voir les instructions permanentes",
       "View Transactions": "Voir les transactions",
@@ -8158,6 +8210,7 @@
     }
   },
   "languages": {
+    "az-AZ": "Azərbaycan (Azéri)",
     "cs-CS": "Čeština (Tchèque)",
     "de-DE": "Deutsch (Allemand)",
     "en-US": "English (Anglais)",
@@ -9004,7 +9057,9 @@
       "amount": "Montant",
       "generatedAt": "Généré le",
       "totalRecords": "Nombre total",
-      "notApplicable": "Sans objet"
+      "notApplicable": "Sans objet",
+      "unavailable": "Indisponible",
+      "multipleCurrencies": "Plusieurs devises"
     },
     "actions": {
       "search": "Rechercher",
@@ -9013,7 +9068,8 @@
       "denominationDetails": "Détails des coupures",
       "reprintReceipt": "Réimprimer le reçu",
       "printResults": "Imprimer les résultats",
-      "retry": "Réessayer"
+      "retry": "Réessayer",
+      "printSummary": "Imprimer le résumé de la transaction"
     },
     "states": {
       "loadingFilters": "Chargement des filtres…",
@@ -9022,7 +9078,10 @@
       "loadingDenominations": "Chargement des coupures…",
       "noTransactions": "Aucune transaction trouvée.",
       "noDenominations": "Aucun détail de coupure disponible pour cette transaction.",
-      "selectTransaction": "Sélectionnez une transaction pour afficher ses détails."
+      "selectTransaction": "Sélectionnez une transaction pour afficher ses détails.",
+      "denominationsNotApplicable": "Cette transaction n’a pas déplacé d’espèces physiques et n’a donc pas de coupures.",
+      "denominationsPartial": "Les coupures enregistrées ne correspondent pas au montant en espèces de cette transaction ; certaines peuvent manquer.",
+      "noChange": "Aucune monnaie n’a été rendue."
     },
     "errors": {
       "context": "Impossible de charger les filtres de l’historique.",
@@ -9037,7 +9096,10 @@
       "report": "Impossible de charger le rapport de l’historique."
     },
     "receipt": {
-      "reprintNotice": "Réimpression – copie du reçu original"
+      "reprintNotice": "Réimpression – copie du reçu original",
+      "summaryTitle": "Résumé de la transaction",
+      "summaryNotice": "Ceci n’est pas un reçu – imprimé à partir des données enregistrées de la transaction",
+      "summaryHint": "Vous pouvez imprimer à la place un résumé des données enregistrées."
     },
     "validation": {
       "dateRange": "La date de début doit être antérieure ou égale à la date de fin.",
@@ -9046,6 +9108,52 @@
     "denominationTypes": {
       "BANKNOTE": "Billet",
       "COIN": "Pièce"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Dépôt d'épargne",
+      "CASH_WITHDRAWAL": "Retrait d'espèces",
+      "OPEN_SAVINGS_ACCOUNT": "Ouvrir un compte d'épargne",
+      "SETTLE_RETURNED_CHECK": "Régler un chèque retourné",
+      "PAY_SERVICE": "Payer un service",
+      "PAY_CREDIT": "Payer un crédit",
+      "ALLOCATE_CASH": "Allouer des espèces",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Transfert d'espèces entre caissiers",
+      "CASH_DRAWER_PICKUP": "Retrait de caisse",
+      "ACCOUNT_TRANSFER": "Virement entre comptes",
+      "CASH_EXCHANGE": "Change d'espèces",
+      "CLOSE_CASHIER": "Clôture de caisse",
+      "DEPOSIT_IN_TRANSIT": "Dépôt en transit",
+      "BANK_DEPOSIT": "Dépôt bancaire",
+      "CASH_ALLOCATION": "Allocation d'espèces",
+      "CASH_SETTLEMENT": "Règlement d'espèces",
+      "CASH_IN": "Entrée d'espèces",
+      "CASH_OUT": "Sortie d'espèces",
+      "CASHIER_TRANSACTION": "Transaction de caisse",
+      "REVERSE_TRANSACTION": "Annuler une opération",
+      "SAVINGS_WITHDRAWAL": "Retrait d'épargne",
+      "SAVINGS_ACCOUNT_OPENING": "Ouverture de compte d'épargne",
+      "RETURNED_CHECK_PAYMENT": "Paiement de chèque retourné",
+      "LOAN_REPAYMENT": "Remboursement de prêt",
+      "SAFE_VAULT_OPENING": "Ouverture du coffre",
+      "HEAD_CASHIER_ALLOCATION": "Dotation du caissier principal",
+      "OPERATIONAL_TELLER_ALLOCATION": "Dotation du caissier opérationnel",
+      "CASHIER_RECONCILIATION": "Rapprochement de caisse",
+      "CASH_OPERATION": "Opération en espèces",
+      "NATIVE_CASHIER_TRANSACTION": "Transaction de caisse native",
+      "SERVICE_PAYMENT": "Paiement de service",
+      "CREDIT_PAYMENT": "Paiement de crédit",
+      "INTERNAL_MOVEMENT": "Mouvement interne",
+      "MIXED": "Mixte",
+      "REVERSAL": "Annulation",
+      "PROCESSING": "En cours de traitement",
+      "OPEN": "Ouvert",
+      "DEPOSIT_POSTED": "Dépôt enregistré",
+      "ACCOUNT_CREATED": "Compte créé",
+      "APPROVED": "Approuvé",
+      "ACTIVATED": "Activé",
+      "FUNDED": "Approvisionné",
+      "SETTLED": "Réglé",
+      "RECONCILIATION_REQUIRED": "Rapprochement requis"
     }
   },
   "enrollmentStatus": {
@@ -9204,7 +9312,10 @@
     "staleInventory": "Le stock n’a pas pu être actualisé. Les quantités affichées sont un brouillon ; actualisez de nouveau le stock avant de terminer.",
     "quantitiesCleared": "Certaines coupures ont changé depuis la dernière actualisation ; leurs quantités ont donc été effacées. Vérifiez l’échange.",
     "outcomeUnknown": "Le résultat de l’échange n’a pas pu être confirmé. Réessayez pour le vérifier avec la même référence ; il ne sera pas traité deux fois.",
-    "receiptFailed": "L’échange est terminé, mais son reçu n’a pas pu être récupéré. Imprimez de nouveau le reçu."
+    "receiptFailed": "L’échange est terminé, mais son reçu n’a pas pu être récupéré. Imprimez de nouveau le reçu.",
+    "sessionActive": "Une session de dépôts multiples conserve des espèces du client dans cette caisse. Terminez ou annulez cette session avant d’échanger des espèces en {{currency}}.",
+    "noStock": "Cette caisse ne contient aucune espèce en {{currency}} à la date d’affaires actuelle.",
+    "noStockHint": "Approvisionnez la caisse depuis Ouverture et approvisionnement de caisse, puis actualisez le stock."
   },
   "eod": {
     "cashier": "Caissier",
@@ -9265,7 +9376,14 @@
     "completedAt": "Terminé le",
     "continue": "Continuer",
     "checksTitle": "Chèques de clôture finale de caisse",
-    "date": "Date"
+    "date": "Date",
+    "authorizationTitle": "Autorisation du caissier principal",
+    "authorizationRequired": "Un caissier principal doit autoriser chaque clôture de fin de journée, même équilibrée. Demandez-lui de saisir ici son propre identifiant et son propre mot de passe. Ne partagez jamais de mots de passe.",
+    "authorizationEligibility": "Le caissier principal doit être une autre personne que vous et que le caissier de cette caisse, être habilité à autoriser les clôtures et avoir reçu aujourd’hui une allocation de caissier principal dans chaque devise utilisée par cette caisse.",
+    "authorizationKeyHint": "Le mot de passe du caissier principal lui-même",
+    "authorizationRejected": "Rien n’a été enregistré. Vérifiez l’identifiant, le mot de passe et les conditions requises, puis réessayez.",
+    "balancesChanged": "Les soldes de la caisse ont changé. Vérifiez les totaux mis à jour, puis demandez au caissier principal de les autoriser à nouveau.",
+    "awaitingAuthorization": "La caisse est toujours ouverte et rien n’a été enregistré. Pour la clôturer, sélectionnez Continuer et demandez à un caissier principal d’autoriser la clôture."
   },
   "transactionReversal": {
     "date": "Date de la transaction",

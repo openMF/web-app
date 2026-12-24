@@ -21,8 +21,10 @@
  * still runs, just in the slower backend job.
  */
 export const MOCKED_SPECS: string[] = [
+  'account-transfers/make-account-transfer.spec.ts',
   'audit-workspace.spec.ts',
   'backend-info-status-bar.spec.ts',
+  'base-teller-transaction-history-receipts.spec.ts',
   'cash-allocation-readiness.spec.ts',
   'cash-multi-deposit.spec.ts',
   'cash-register-closing.spec.ts',
@@ -36,6 +38,7 @@ export const MOCKED_SPECS: string[] = [
   'clients/legal-figures.spec.ts',
   'commercial-pipeline.spec.ts',
   'credit-origination-dashboard.spec.ts',
+  'end-of-day-closing.spec.ts',
   'kyc/export-kyc.spec.ts',
   'loan-approval-workspace.spec.ts',
   'loans/loan-documents.spec.ts',

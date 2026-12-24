@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "Hali",
+    "type": "Aina ya tawi",
+    "ACTIVE": "Linafanya kazi",
+    "DISABLED": "Limezimwa",
+    "FIXED": "La kudumu",
+    "MOBILE": "Linalohama",
+    "all": "Yote",
+    "enable": "Washa tawi",
+    "disable": "Zima tawi",
+    "reason": "Sababu",
+    "note": "Maelezo",
+    "effective": "Tarehe ya kuanza",
+    "reopen": "Tarehe iliyopangwa ya kufungua tena",
+    "dates": "Tarehe ya kufungua tena lazima iwe baada ya tarehe ya kuanza.",
+    "disabled": "Tawi limezimwa",
+    "history": "Mabadiliko ya hali",
+    "route": "Njia na vituo",
+    "stopName": "Jina la kituo",
+    "address": "Anwani",
+    "latitude": "Latitudo",
+    "longitude": "Longitudo",
+    "weekday": "Siku ya wiki",
+    "arrivalTime": "Saa ya kuwasili",
+    "departureTime": "Saa ya kuondoka",
+    "location": "Weka anwani au viwianishi vyote viwili.",
+    "time": "Kuondoka lazima kuwe baada ya kuwasili.",
+    "add": "Ongeza kituo",
+    "overlap": "Muda wa kituo hiki unaingiliana na wa kituo kingine kinachofanya kazi.",
+    "confirmDelete": "Thibitisha kufuta",
+    "unavailable": "Usimamizi wa matawi unahitaji programu-jalizi ya Savings.",
+    "error": "Ombi la tawi halikukamilika.",
+    "created": "Tawi limeundwa. Jaribu tena kuhifadhi aina.",
+    "MONDAY": "Jumatatu",
+    "TUESDAY": "Jumanne",
+    "WEDNESDAY": "Jumatano",
+    "THURSDAY": "Alhamisi",
+    "FRIDAY": "Ijumaa",
+    "SATURDAY": "Jumamosi",
+    "SUNDAY": "Jumapili",
+    "Seasonal closure": "Kufungwa kwa msimu",
+    "Maintenance": "Matengenezo",
+    "Relocation": "Kuhama",
+    "Other": "Nyingine",
+    "confirmFixed": "Nathibitisha kuwa kubadilisha tawi kuwa la kudumu kutazima vituo vyote.",
+    "saved": "Maelezo yamehifadhiwa. Jaribu tena kuhifadhi aina.",
+    "nameLimit": "Weka jina la kituo lenye herufi 1 hadi 255.",
+    "latitudeLimit": "Weka latitudo kati ya −90 na 90 yenye hadi tarakimu 13 za desimali.",
+    "longitudeLimit": "Weka longitudo kati ya −180 na 180 yenye hadi tarakimu 13 za desimali.",
+    "mobileOnly": "Njia na vituo vinapatikana kwa matawi yanayohama pekee."
+  },
   "tellerAml": {
     "title": "Ukaguzi wa AML kwa wakati halisi",
     "idle": "Jaza maelezo ya muamala.",
@@ -2400,6 +2451,7 @@
       "View Inactive Charges": "Tazama Gharama Isiyotumika",
       "View Incentives": "Tazama Vivutio",
       "View Journal Entries": "Tazama Maingizo ya Jarida",
+      "View My Requests": "Tazama Maombi Yangu",
       "View Receipt": "Angalia risiti",
       "View Standing Instructions": "Tazama Maagizo ya Kudumu",
       "View Transactions": "Tazama Shughuli",
@@ -8158,6 +8210,7 @@
     }
   },
   "languages": {
+    "az-AZ": "Azərbaycan (Kiazabajani)",
     "cs-CS": "Čeština (Kicheki)",
     "de-DE": "Deutsch (Kijerumani)",
     "en-US": "English (Kiingereza)",
@@ -9004,7 +9057,9 @@
       "amount": "Kiasi",
       "generatedAt": "Imetengenezwa",
       "totalRecords": "Jumla ya rekodi",
-      "notApplicable": "Haitumiki"
+      "notApplicable": "Haitumiki",
+      "unavailable": "Haipatikani",
+      "multipleCurrencies": "Sarafu nyingi"
     },
     "actions": {
       "search": "Tafuta",
@@ -9013,7 +9068,8 @@
       "denominationDetails": "Maelezo ya madhehebu",
       "reprintReceipt": "Chapisha risiti tena",
       "printResults": "Chapisha matokeo",
-      "retry": "Jaribu tena"
+      "retry": "Jaribu tena",
+      "printSummary": "Chapisha muhtasari wa muamala"
     },
     "states": {
       "loadingFilters": "Inapakia vichujio…",
@@ -9022,7 +9078,10 @@
       "loadingDenominations": "Inapakia maelezo ya madhehebu…",
       "noTransactions": "Hakuna miamala iliyopatikana.",
       "noDenominations": "Hakuna maelezo ya madhehebu kwa muamala huu.",
-      "selectTransaction": "Chagua muamala ili kuona maelezo yake."
+      "selectTransaction": "Chagua muamala ili kuona maelezo yake.",
+      "denominationsNotApplicable": "Muamala huu haukuhamisha fedha taslimu, kwa hivyo hauna madhehebu.",
+      "denominationsPartial": "Madhehebu yaliyorekodiwa hayalingani na kiasi cha fedha taslimu cha muamala huu; huenda mengine hayapo.",
+      "noChange": "Hakuna chenji iliyotolewa."
     },
     "errors": {
       "context": "Imeshindikana kupakia vichujio vya historia ya miamala.",
@@ -9037,7 +9096,10 @@
       "report": "Imeshindikana kupakia ripoti ya historia ya miamala."
     },
     "receipt": {
-      "reprintNotice": "Imechapishwa tena — nakala ya risiti asili"
+      "reprintNotice": "Imechapishwa tena — nakala ya risiti asili",
+      "summaryTitle": "Muhtasari wa muamala",
+      "summaryNotice": "Si risiti — imechapishwa kutoka kwa data iliyorekodiwa ya muamala",
+      "summaryHint": "Badala yake unaweza kuchapisha muhtasari wa data iliyorekodiwa."
     },
     "validation": {
       "dateRange": "Tarehe ya kuanzia lazima iwe kabla au sawa na tarehe ya mwisho.",
@@ -9046,6 +9108,52 @@
     "denominationTypes": {
       "BANKNOTE": "Noti",
       "COIN": "Sarafu"
+    },
+    "codes": {
+      "SAVINGS_DEPOSIT": "Amana ya akiba",
+      "CASH_WITHDRAWAL": "Utoaji wa fedha taslimu",
+      "OPEN_SAVINGS_ACCOUNT": "Fungua akaunti ya akiba",
+      "SETTLE_RETURNED_CHECK": "Lipa hundi iliyorejeshwa",
+      "PAY_SERVICE": "Lipa huduma",
+      "PAY_CREDIT": "Lipa mkopo",
+      "ALLOCATE_CASH": "Gawa fedha taslimu",
+      "CASH_TRANSFER_BETWEEN_TELLERS": "Uhamisho wa fedha kati ya wahudumu",
+      "CASH_DRAWER_PICKUP": "Ukusanyaji wa fedha kwenye droo",
+      "ACCOUNT_TRANSFER": "Uhamisho kati ya akaunti",
+      "CASH_EXCHANGE": "Ubadilishaji wa fedha taslimu",
+      "CLOSE_CASHIER": "Ufungaji wa keshia",
+      "DEPOSIT_IN_TRANSIT": "Amana iliyo njiani",
+      "BANK_DEPOSIT": "Amana ya benki",
+      "CASH_ALLOCATION": "Mgao wa fedha taslimu",
+      "CASH_SETTLEMENT": "Malipo ya mwisho ya fedha taslimu",
+      "CASH_IN": "Fedha zinazoingia",
+      "CASH_OUT": "Fedha zinazotoka",
+      "CASHIER_TRANSACTION": "Muamala wa keshia",
+      "REVERSE_TRANSACTION": "Batilisha muamala",
+      "SAVINGS_WITHDRAWAL": "Utoaji wa akiba",
+      "SAVINGS_ACCOUNT_OPENING": "Ufunguzi wa akaunti ya akiba",
+      "RETURNED_CHECK_PAYMENT": "Malipo ya hundi iliyorejeshwa",
+      "LOAN_REPAYMENT": "Marejesho ya mkopo",
+      "SAFE_VAULT_OPENING": "Ufunguzi wa seifu",
+      "HEAD_CASHIER_ALLOCATION": "Utoaji kwa Mhudumu Mkuu wa Fedha",
+      "OPERATIONAL_TELLER_ALLOCATION": "Utoaji kwa Mhudumu wa Fedha wa Kawaida",
+      "CASHIER_RECONCILIATION": "Upatanisho wa keshia",
+      "CASH_OPERATION": "Operesheni ya fedha taslimu",
+      "NATIVE_CASHIER_TRANSACTION": "Muamala asili wa keshia",
+      "SERVICE_PAYMENT": "Malipo ya huduma",
+      "CREDIT_PAYMENT": "Malipo ya mkopo",
+      "INTERNAL_MOVEMENT": "Uhamisho wa ndani",
+      "MIXED": "Mchanganyiko",
+      "REVERSAL": "Ubatilishaji",
+      "PROCESSING": "Inachakatwa",
+      "OPEN": "Imefunguliwa",
+      "DEPOSIT_POSTED": "Amana imeingizwa",
+      "ACCOUNT_CREATED": "Akaunti imeundwa",
+      "APPROVED": "Imeidhinishwa",
+      "ACTIVATED": "Imewezeshwa",
+      "FUNDED": "Imewekewa fedha",
+      "SETTLED": "Imelipwa kikamilifu",
+      "RECONCILIATION_REQUIRED": "Inahitaji upatanisho"
     }
   },
   "enrollmentStatus": {
@@ -9204,7 +9312,10 @@
     "staleInventory": "Imeshindikana kusasisha akiba. Idadi zinazoonyeshwa ni rasimu; sasisha akiba tena kabla ya kumaliza.",
     "quantitiesCleared": "Baadhi ya thamani za noti au sarafu zimebadilika tangu usasishaji wa mwisho, hivyo idadi zake zimefutwa. Kagua ubadilishaji.",
     "outcomeUnknown": "Matokeo ya ubadilishaji hayakuweza kuthibitishwa. Jaribu tena ili kuyakagua kwa kumbukumbu ileile; hautashughulikiwa mara mbili.",
-    "receiptFailed": "Ubadilishaji umekamilika, lakini risiti yake haikuweza kupatikana. Chapisha risiti tena."
+    "receiptFailed": "Ubadilishaji umekamilika, lakini risiti yake haikuweza kupatikana. Chapisha risiti tena.",
+    "sessionActive": "Kipindi cha amana nyingi kinashikilia fedha taslimu za mteja katika droo hii. Kamilisha au ghairi kipindi hicho kabla ya kubadilisha fedha taslimu za {{currency}}.",
+    "noStock": "Droo hii haina fedha taslimu za {{currency}} katika tarehe ya biashara ya sasa.",
+    "noStockHint": "Weka fedha kwenye droo kupitia Ufunguzi na Utoaji wa Fedha Taslimu Kwenye Droo, kisha sasisha akiba."
   },
   "eod": {
     "cashier": "Keshia",
@@ -9265,7 +9376,14 @@
     "viewClosing": "Angalia kufunga",
     "completedAt": "Imekamilika saa",
     "continue": "Endelea",
-    "checksTitle": "Hundi za kufunga fedha kwa mwisho"
+    "checksTitle": "Hundi za kufunga fedha kwa mwisho",
+    "authorizationTitle": "Idhini ya keshia mkuu",
+    "authorizationRequired": "Keshia mkuu lazima aidhinishe kila ufungaji wa mwisho wa siku, hata uliosawazika. Mwombe aingize hapa jina lake la mtumiaji na nenosiri lake mwenyewe. Usishiriki nenosiri kamwe.",
+    "authorizationEligibility": "Keshia mkuu lazima awe mtu tofauti na wewe na keshia wa sajili hii, awe na ruhusa ya kuidhinisha ufungaji, na awe amepokea leo mgao wa keshia mkuu katika kila sarafu inayotumiwa na sajili hii.",
+    "authorizationKeyHint": "Nenosiri la keshia mkuu mwenyewe",
+    "authorizationRejected": "Hakuna kilichorekodiwa. Kagua jina la mtumiaji, nenosiri na mahitaji, kisha ujaribu tena.",
+    "balancesChanged": "Salio za sajili zimebadilika. Kagua jumla zilizosasishwa, kisha umwombe keshia mkuu aziidhinishe tena.",
+    "awaitingAuthorization": "Sajili bado iko wazi na hakuna kilichorekodiwa. Ili kuifunga, chagua Endelea na umwombe keshia mkuu aidhinishe ufungaji."
   },
   "transactionReversal": {
     "date": "Tarehe ya Muamala",

@@ -11,6 +11,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 
 import { AlertService } from '../alert/alert.service';
+import { AuthenticationService } from '../authentication/authentication.service';
 import { isPendingApproval, PendingApprovalService } from './pending-approval.service';
 
 describe('isPendingApproval', () => {
@@ -74,8 +75,10 @@ describe('PendingApprovalService', () => {
   let alert: jest.Mock;
   let navigate: jest.Mock;
   let instant: jest.Mock;
+  let credentials: { authenticated: boolean; userId: number; permissions: string[] };
 
   beforeEach(() => {
+    credentials = { authenticated: true, userId: 5, permissions: [] };
     alert = jest.fn();
     navigate = jest.fn().mockResolvedValue(true);
     instant = jest.fn((key: string, params?: { commandId?: unknown }) => (params ? `${key} ${params.commandId}` : key));
@@ -84,7 +87,8 @@ describe('PendingApprovalService', () => {
         PendingApprovalService,
         { provide: AlertService, useValue: { alert } },
         { provide: Router, useValue: { navigate } },
-        { provide: TranslateService, useValue: { instant } }
+        { provide: TranslateService, useValue: { instant } },
+        { provide: AuthenticationService, useValue: { getCredentials: () => credentials } }
       ]
     });
     service = TestBed.inject(PendingApprovalService);
@@ -121,5 +125,29 @@ describe('PendingApprovalService', () => {
 
     expect(alert).toHaveBeenCalledTimes(1);
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('links a user who can read audit trails to their requests awaiting approval', () => {
+    credentials.permissions = ['READ_AUDIT'];
+
+    expect(service.handle({ commandId: 323, rollbackTransaction: true })).toBe(true);
+
+    expect(alert).toHaveBeenCalledWith({
+      type: 'Pending Approval',
+      message: 'labels.text.Request sent for approval 323',
+      action: {
+        label: 'labels.buttons.View My Requests',
+        commands: ['/system/audit-trails'],
+        queryParams: { makerId: '5', status: '2' }
+      }
+    });
+  });
+
+  it('raises no alert and no link for a command that ran', () => {
+    credentials.permissions = ['READ_AUDIT'];
+
+    expect(service.handle({ commandId: 9, resourceId: 3 })).toBe(false);
+
+    expect(alert).not.toHaveBeenCalled();
   });
 });

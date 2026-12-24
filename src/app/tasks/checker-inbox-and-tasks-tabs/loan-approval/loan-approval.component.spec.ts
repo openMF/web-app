@@ -873,4 +873,14 @@ describe('Exact loan approval models', () => {
     expect(commandOutcome([{ requestId: 1, statusCode: 200, body: '{"commandId":12}' }], 1, 10)).toBe('review');
     expect(commandOutcome([{ requestId: 1, statusCode: 400 }], 1, 10)).toBe('failed');
   });
+  it('reports a checker-held approval that carries the loan ID as sent for review, not approved', () => {
+    const held = { commandId: 45, resourceId: 10, rollbackTransaction: true };
+    expect(commandOutcome([{ requestId: 1, statusCode: 200, body: JSON.stringify(held) }], 1, 10)).toBe('review');
+    expect(commandOutcome([{ requestId: 1, statusCode: 200, body: { ...held, resourceId: 11 } }], 1, 10)).toBe(
+      'uncertain'
+    );
+    expect(
+      commandOutcome([{ requestId: 1, statusCode: 200, body: { ...held, rollbackTransaction: false } }], 1, 10)
+    ).toBe('approved');
+  });
 });

@@ -21,11 +21,13 @@ import {
   ReceiptField,
   ReceiptSourceType,
   buildReceiptDocument,
+  buildSummaryDocument,
   receiptErrorKey,
   receiptProblemKey
 } from './transaction-history-receipt';
 import {
   TransactionHistoryContext,
+  TransactionHistoryDenominations,
   TransactionHistoryDetail,
   TransactionHistoryReceipt
 } from './transaction-history.models';
@@ -251,7 +253,7 @@ describe('buildReceiptDocument', () => {
       expect(document.reference).toBe('TRF-SYN-0001');
       expect(document.transactionDate).toBe('2026-12-04T15:30:00Z');
       expect(document.sections[0].fields).toEqual([
-        { label: 'transactionHistory.fields.status', valueKey: 'accountTransfer.COMPLETED' },
+        { label: 'transactionHistory.fields.status', valueKey: 'creditPayment.status.COMPLETED' },
         { label: 'transactionHistory.fields.teller', text: 'T-2 - Window 2' }
       ]);
       expect(fieldBy(document, 'accountTransfer.operation')?.valueKey).toBe('accountTransfer.TO_THIRD_PARTY');
@@ -482,6 +484,195 @@ describe('buildReceiptDocument', () => {
       expect(receiptProblemKey('malformed')).toBe(RECEIPT_ERRORS.invalid);
       expect(receiptProblemKey('mismatch')).toBe(RECEIPT_ERRORS.invalid);
     });
+  });
+});
+
+describe('denominations the teller did not use', () => {
+  const line = (denominationValue: number, quantity: number, denominationType = 'BANKNOTE') => ({
+    currencyCode: 'MXN',
+    denominationId: `MXN-${denominationValue}`,
+    denominationValue,
+    quantity,
+    amount: denominationValue * quantity,
+    denominationType
+  });
+  const breakdown = (quantity: number): TransactionHistoryDenominations => ({
+    historyId: 'CASH_ALLOCATION:9',
+    operationDenominationsSupported: true,
+    operationDenominations: [line(500, quantity)],
+    changeDenominationsSupported: false,
+    changeDenominations: [],
+    denominationStatus: 'COMPLETE',
+    applicableDenominations: [
+      { currencyCode: 'MXN', denominationId: 'MXN-20', denominationValue: 20, denominationType: 'BANKNOTE' },
+      { currencyCode: 'MXN', denominationId: 'MXN-0.5', denominationValue: 0.5, denominationType: 'COIN' }
+    ]
+  });
+  const table = (history?: TransactionHistoryDenominations) => {
+    const { json } = SOURCES.CASH_ALLOCATION;
+    const result = buildReceiptDocument(
+      response('CASH_ALLOCATION', 9, json),
+      detailFor('CASH_ALLOCATION:9'),
+      context,
+      history
+    );
+    return 'document' in result
+      ? result.document.denominations.map(({ lines }) =>
+          lines.map(({ value, quantity, amount, typeKey }) => [
+            decimalToString(value),
+            quantity,
+            amount && decimalToString(amount),
+            typeKey
+          ])
+        )
+      : null;
+  };
+
+  it('prints them with zero when the history confirms the same cash', () => {
+    expect(table(breakdown(30))).toEqual([
+      [
+        [
+          '500.00',
+          30,
+          '15000.00',
+          'transactionHistory.denominationTypes.BANKNOTE'
+        ],
+        [
+          '20',
+          0,
+          '0',
+          'transactionHistory.denominationTypes.BANKNOTE'
+        ],
+        [
+          '0.5',
+          0,
+          '0',
+          'transactionHistory.denominationTypes.COIN'
+        ]
+      ]
+    ]);
+  });
+
+  it('never drops a line of the receipt that the history left out', () => {
+    const older: TransactionHistoryDenominations = {
+      ...breakdown(30),
+      denominationStatus: undefined,
+      applicableDenominations: undefined
+    };
+    const { json } = SOURCES.CASH_ALLOCATION;
+    const zero = '{ "identifier": "MXN-1", "type": "COIN", "value": 1.00, "quantity": 0, "subtotal": 0.00 }';
+    const result = buildReceiptDocument(
+      response('CASH_ALLOCATION', 9, json.replace(/\}\s*\]/, `}, ${zero}]`)),
+      detailFor('CASH_ALLOCATION:9'),
+      context,
+      older
+    );
+    expect('document' in result && result.document.denominations[0].lines.map((line) => line.quantity)).toEqual([
+      30,
+      0
+    ]);
+  });
+
+  it('prints the receipt exactly as stored when the history disagrees or is unavailable', () => {
+    const stored = table();
+    expect(stored?.[0]).toHaveLength(1);
+    expect(table(breakdown(31))).toEqual(stored);
+  });
+});
+
+describe('buildSummaryDocument', () => {
+  const native: TransactionHistoryDetail = {
+    ...detailFor('CASHIER_TRANSACTION:12'),
+    operation: 'CASH_SETTLEMENT',
+    concept: 'NATIVE_CASHIER_TRANSACTION',
+    reference: 'End of day',
+    currencyCode: 'MXN',
+    decimalPlaces: 2,
+    // The plugin leaves null properties out of its responses.
+    cashReceived: undefined,
+    checksReceived: undefined,
+    change: undefined,
+    adjustment: undefined,
+    total: 750.5,
+    receiptSupported: false
+  };
+  const none: TransactionHistoryDenominations = {
+    historyId: native.historyId,
+    operationDenominationsSupported: false,
+    operationDenominations: [],
+    changeDenominationsSupported: false,
+    changeDenominations: [],
+    denominationStatus: 'NOT_RECORDED'
+  };
+
+  it('prints only what was recorded and never presents itself as a receipt', () => {
+    const summary = buildSummaryDocument(native, none, context);
+    expect(summary.kind).toBe('summary');
+    expect(summary.reference).toBe('End of day');
+    expect(amountOf(summary, 'transactionHistory.fields.total')).toBe('750.5 MXN');
+    expect(fieldBy(summary, 'transactionHistory.fields.operation')?.valueKey).toBe(
+      'transactionHistory.codes.CASH_SETTLEMENT'
+    );
+    for (const absent of [
+      'cashReceived',
+      'change',
+      'adjustment'
+    ]) {
+      expect(fieldBy(summary, `transactionHistory.fields.${absent}`)).toBeUndefined();
+    }
+    expect(summary.denominations).toEqual([]);
+    expect(summary.noteKey).toBe('transactionHistory.states.noDenominations');
+  });
+
+  it('prints both sides of a reversal with their currency', () => {
+    const line = { currencyCode: 'MXN', denominationId: 'MXN-50', denominationValue: 50, quantity: 1, amount: 50 };
+    const summary = buildSummaryDocument(
+      { ...native, historyId: 'TRANSACTION_REVERSAL:3', operation: 'REVERSE_TRANSACTION' },
+      {
+        ...none,
+        operationDenominations: [
+          { ...line, denominationType: 'IN' },
+          { ...line, denominationType: 'OUT' }
+        ],
+        denominationStatus: 'COMPLETE'
+      },
+      context
+    );
+    expect(
+      summary.denominations.map((table) => [
+        table.heading,
+        table.currencyCode,
+        table.lines.length
+      ])
+    ).toEqual([
+      [
+        'cashExchange.received',
+        'MXN',
+        1
+      ],
+      [
+        'cashExchange.delivered',
+        'MXN',
+        1
+      ]
+    ]);
+    expect(summary.noteKey).toBeUndefined();
+  });
+
+  it('masks the client name when name masking is on', () => {
+    const original = environment.complianceHideClientData;
+    environment.complianceHideClientData = true;
+    try {
+      const summary = buildSummaryDocument(
+        { ...native, client: { id: 1, displayName: 'Ana Synthetic', identification: 'ID-1' } },
+        none,
+        context
+      );
+      expect(printable(summary)).not.toContain('Ana Synthetic');
+      expect(printable(summary)).not.toContain('ID-1');
+    } finally {
+      environment.complianceHideClientData = original;
+    }
   });
 });
 

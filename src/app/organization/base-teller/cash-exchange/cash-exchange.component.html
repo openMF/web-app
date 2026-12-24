@@ -107,6 +107,22 @@
             </div>
           </div>
         }
+        @if (noStock && !inventoryStale) {
+          <div class="state warning" role="status" data-state="no-stock">
+            <mat-icon aria-hidden="true">info</mat-icon>
+            <div>
+              <p>
+                <strong>{{ 'cashExchange.noStock' | translate: { currency: inventory.currencyCode } }}</strong>
+              </p>
+              <p>{{ 'cashExchange.noStockHint' | translate }}</p>
+            </div>
+            @if (canAllocateCash) {
+              <a mat-stroked-button routerLink="/organization/base-teller/cash-allocations">
+                {{ 'cashAllocation.title' | translate }}
+              </a>
+            }
+          </div>
+        }
         @if (inventoryLoading) {
           <mat-progress-bar
             mode="indeterminate"
@@ -231,7 +247,7 @@
             mat-button
             type="button"
             (click)="refreshInventory()"
-            [disabled]="inventoryLoading || busy || !!pendingRequest"
+            [disabled]="loading || busy || !!pendingRequest"
           >
             <mat-icon aria-hidden="true">refresh</mat-icon>{{ 'cashExchange.refresh' | translate }}
           </button>

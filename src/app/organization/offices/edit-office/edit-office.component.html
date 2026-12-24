@@ -11,6 +11,17 @@
     <form [formGroup]="officeForm" (ngSubmit)="submit()">
       <mat-card-content>
         <div class="layout-column">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'branch.type' | translate }}</mat-label>
+            <mat-select formControlName="officeType" (selectionChange)="officeForm.controls.confirmFixed.reset(false)">
+              <mat-option [disabled]="saving() || typeSave.unverified()" value="FIXED">{{
+                'branch.FIXED' | translate
+              }}</mat-option>
+              <mat-option [disabled]="saving() || typeSave.unverified()" value="MOBILE">{{
+                'branch.MOBILE' | translate
+              }}</mat-option>
+            </mat-select>
+          </mat-form-field>
           <mat-form-field>
             <mat-label>{{ 'labels.inputs.Office' | translate }}</mat-label>
             <input matInput required formControlName="name" />
@@ -66,16 +77,43 @@
             <input matInput formControlName="externalId" />
           </mat-form-field>
         </div>
+        @if (confirmRecovery) {
+          <mat-checkbox formControlName="confirmFixed"
+            >{{ 'labels.buttons.Confirm' | translate }} {{ 'branch.type' | translate }}:
+            {{ 'branch.' + originalType | translate }} →
+            {{ 'branch.' + officeForm.controls.officeType.value | translate }}</mat-checkbox
+          >
+        }
+        @if (needsConfirmation) {
+          <mat-checkbox formControlName="confirmFixed">{{ 'branch.confirmFixed' | translate }}</mat-checkbox>
+        }
       </mat-card-content>
 
       <mat-card-actions class="layout-row align-center gap-5px responsive-column">
         <button type="button" mat-raised-button [routerLink]="['../general']">
           {{ 'labels.buttons.Cancel' | translate }}
         </button>
-        <button mat-raised-button color="primary" [disabled]="!officeForm.valid" *mifosxHasPermission="'UPDATE_OFFICE'">
+        <button
+          mat-raised-button
+          color="primary"
+          [disabled]="
+            saving() ||
+            profilePending() ||
+            recoveryFailed() ||
+            !officeForm.valid ||
+            ((needsConfirmation || confirmRecovery) && !officeForm.controls.confirmFixed.value)
+          "
+          *mifosxHasPermission="'UPDATE_OFFICE'"
+        >
           {{ 'labels.buttons.Submit' | translate }}
         </button>
       </mat-card-actions>
+      @if (savedDetails() && error()) {
+        <p role="alert">{{ 'branch.saved' | translate }}</p>
+      }
+      @if (error()) {
+        <p role="alert">{{ error() | translate }}</p>
+      }
     </form>
   </mat-card>
 </div>

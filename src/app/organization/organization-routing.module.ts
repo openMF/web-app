@@ -13,7 +13,8 @@ import { fxRateGuard, fxTellerGuard } from './foreign-currency/foreign-currency.
 /** Angular Imports */
 import { officeAccessGuard } from './offices/office-access.guard';
 
-import { NgModule } from '@angular/core';
+import { OrganizationService } from './organization.service';
+import { inject, NgModule } from '@angular/core';
 import { officeAuditGuard } from './offices/view-office/change-history-tab/office-audit.guard';
 import { Routes, RouterModule } from '@angular/router';
 
@@ -226,7 +227,7 @@ const routes: Routes = [
               path: '',
               component: OfficesComponent,
               resolve: {
-                offices: OfficesResolver
+                offices: () => inject(OrganizationService).getOperationalOffices()
               }
             },
             {
@@ -284,6 +285,19 @@ const routes: Routes = [
                   }
                 },
                 {
+                  path: 'route-stops',
+                  loadComponent: () =>
+                    import('./offices/view-office/route-stops.component').then((m) => m.RouteStopsComponent)
+                },
+                {
+                  path: 'status-history',
+                  loadComponent: () =>
+                    import('./offices/view-office/change-history-tab/status-history.component').then(
+                      (m) => m.StatusHistoryComponent
+                    ),
+                  data: { title: 'branchHistory.title', breadcrumb: 'branchHistory.title', routeParamBreadcrumb: false }
+                },
+                {
                   path: 'change-history',
                   canActivate: [officeAuditGuard],
                   loadComponent: () =>
@@ -314,7 +328,7 @@ const routes: Routes = [
             {
               path: ':officeId/edit',
               component: EditOfficeComponent,
-              data: { title: 'Edit Office', breadcrumb: 'Edit', routeParamBreadcrumb: false },
+              data: { title: 'Edit Office', breadcrumb: 'Edit', routeParamBreadcrumb: false, reuseByParam: 'officeId' },
               resolve: {
                 officeTemplate: EditOfficeResolver
               }

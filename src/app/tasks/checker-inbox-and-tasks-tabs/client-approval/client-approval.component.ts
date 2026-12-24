@@ -683,7 +683,9 @@ export class ClientApprovalComponent implements OnInit {
                             timeout(60000),
                             map((response: any) => {
                               item.assignment =
-                                response?.commandId && !response?.resourceId ? 'uncertain' : 'succeeded';
+                                (response?.commandId && !response?.resourceId) || response?.rollbackTransaction === true
+                                  ? 'uncertain'
+                                  : 'succeeded';
                             }),
                             catchError((error) => {
                               item.assignment =

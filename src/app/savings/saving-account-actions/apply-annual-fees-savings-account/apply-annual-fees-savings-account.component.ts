@@ -18,6 +18,7 @@ import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import { ChargeAppliesToCode } from 'app/products/charges/models/charge.model';
 
 /**
  * Apply Annual Fees Component
@@ -98,13 +99,14 @@ export class ApplyAnnualFeesSavingsAccountComponent implements OnInit {
    * Retireves apply annual fees charge for ID and amount.
    */
   applyCharge() {
-    const charges: any[] = this.savingsAccountData.charges;
-    charges.forEach((charge: any) => {
-      if (charge.name === 'Annual fee - INR') {
-        this.chargeId = charge.id;
-        this.applyAnnualFeesForm.get('amount').patchValue(charge.amount);
-      }
-    });
+    const charges: any[] = this.savingsAccountData?.charges ?? [];
+    const annualFee = charges.find(
+      (charge: any) => charge.chargeTimeType?.code === ChargeAppliesToCode.ChargeTimeTypeAnnualFee
+    );
+    if (annualFee) {
+      this.chargeId = annualFee.id;
+      this.applyAnnualFeesForm.get('amount').patchValue(annualFee.amount);
+    }
   }
 
   /**
@@ -112,7 +114,7 @@ export class ApplyAnnualFeesSavingsAccountComponent implements OnInit {
    * if successful redirects to the saving account.
    */
   submit() {
-    if (this.applyAnnualFeesForm.invalid || this.isSubmitting) {
+    if (this.applyAnnualFeesForm.invalid || this.isSubmitting || !this.chargeId) {
       return;
     }
     this.isSubmitting = true;

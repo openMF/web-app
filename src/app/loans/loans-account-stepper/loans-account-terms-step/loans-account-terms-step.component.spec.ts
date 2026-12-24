@@ -1406,6 +1406,21 @@ describe('LoansAccountTermsStepComponent — product limits', () => {
     expect(control('principalAmount').touched).toBe(false);
   });
 
+  it('still shows a saved interest rate outside the range once the step has opened', () => {
+    // Modify Application: the saved rate of 10 is outside the 1% to 3% range of the product,
+    // whose own default is 2. ngOnInit rebuilds the interest rate control after ngOnChanges
+    // checked the ranges.
+    component.loanId = '10';
+    component.loansAccountTemplate = { ...limitedTemplate(), accountNo: '000000010', interestRatePerPeriod: 10 };
+    receive(limitedTemplate());
+    component.ngOnInit();
+
+    expect(control('interestRatePerPeriod').value).toBe(10);
+    expect(control('interestRatePerPeriod').getError('outOfRange')).toEqual({ min: 1, max: 3 });
+    expect(control('interestRatePerPeriod').touched).toBe(true);
+    expect(control('principalAmount').touched).toBe(false);
+  });
+
   it('checks the interest rate range only while the product has an interest rate field', () => {
     receive(limitedTemplate({ fixedLength: 6 }));
 

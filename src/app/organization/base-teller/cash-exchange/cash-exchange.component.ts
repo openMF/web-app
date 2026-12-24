@@ -19,6 +19,7 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { environment } from 'environments/environment';
 import { canConfigureDenominationCatalog } from '../denomination-catalog/denomination-catalog.guard';
+import { CONFIGURATION_LINKS } from '../workspace/teller-configuration-links';
 import { resolveLocale } from '../workspace/teller-workspace.view';
 import { CashExchangeService } from './cash-exchange.service';
 import {
@@ -50,6 +51,7 @@ const ERROR_CODES: Record<string, string> = {
   'inventory.overflow': extract('cashExchange.overflow'),
   'amount.overflow': extract('cashExchange.overflow'),
   'drawer.closed': extract('cashExchange.drawerClosed'),
+  'multi.deposit.session.active': extract('cashExchange.sessionActive'),
   'denomination.configuration.invalid': extract('cashExchange.configurationInvalid'),
   'denomination.unsupported': extract('cashExchange.denominationChanged'),
   'denomination.duplicate': extract('cashExchange.invalidQuantity'),
@@ -63,6 +65,17 @@ const ERROR_CODES: Record<string, string> = {
   'idempotency.conflict': extract('cashExchange.duplicate')
 };
 const ERROR_PREFIX = 'error.msg.base.teller.cash.exchange.';
+/** Rejections proving that the drawer or catalog changed after its inventory was loaded. */
+const INVENTORY_CHANGED = new Set(
+  [
+    'inventory.insufficient',
+    'inventory.unknown',
+    'drawer.closed',
+    'multi.deposit.session.active',
+    'denomination.unsupported',
+    'denomination.configuration.invalid'
+  ].map((code) => ERROR_CODES[code])
+);
 /** A stalled receipt request must not keep Finish disabled; the receipt alone can be fetched again. */
 const RECEIPT_DEADLINE_MS = 30000;
 
@@ -162,6 +175,17 @@ export class CashExchangeComponent implements OnInit {
     return canConfigureDenominationCatalog(this.auth.getCredentials()?.permissions ?? []);
   }
 
+  /** Only users who can supply a drawer get a link to do so. */
+  get canAllocateCash(): boolean {
+    const permissions = this.auth.getCredentials()?.permissions ?? [];
+    return !environment.productionModeEnableRBAC || CONFIGURATION_LINKS.provisioning.allowed(permissions);
+  }
+
+  /** The backend confirmed zero pieces of every denomination; an unknown inventory is an error instead. */
+  get noStock(): boolean {
+    return !!this.inventory?.denominations.length && this.inventory.denominations.every((x) => !x.availableQuantity);
+  }
+
   get selectedCurrency(): string {
     return this.form.controls.currencyCode.value;
   }
@@ -195,6 +219,11 @@ export class CashExchangeComponent implements OnInit {
 
   refreshInventory(): void {
     if (this.busy || this.pendingRequest) return;
+    if (!this.context?.tellers.length || !this.context.currencies.length) {
+      // Nothing can be selected yet, so ask again which drawers and currencies are available.
+      this.loadContext();
+      return;
+    }
     const { cashierId, currencyCode } = this.form.controls;
     if (cashierId.invalid) cashierId.markAsTouched();
     if (currencyCode.invalid) currencyCode.markAsTouched();
@@ -205,9 +234,10 @@ export class CashExchangeComponent implements OnInit {
   /**
    * `select`: a new drawer or currency, so nothing on screen applies any more.
    * `refresh`: keep the rows and the entered quantities by denomination ID, then revalidate them.
+   * `recheck`: a refresh after the backend rejected the exchange; its reason stays on screen.
    * `reset`: after a completed exchange, zero the quantities and reload the authoritative inventory.
    */
-  loadInventory(mode: 'select' | 'refresh' | 'reset' = 'select'): void {
+  loadInventory(mode: 'select' | 'refresh' | 'recheck' | 'reset' = 'select'): void {
     if (this.busy || this.pendingRequest) return;
     this.inventorySubscription?.unsubscribe();
     this.inventoryError = '';
@@ -232,9 +262,9 @@ export class CashExchangeComponent implements OnInit {
       .subscribe({
         next: (inventory) => {
           if (this.validInventory(inventory, cashierId, currencyCode)) {
-            this.applyInventory(inventory, mode === 'refresh');
+            this.applyInventory(inventory, mode === 'refresh' || mode === 'recheck');
             // The authoritative inventory resolves earlier inventory feedback; a failed load keeps it.
-            this.clearDraftError();
+            if (mode !== 'recheck') this.clearDraftError();
           } else {
             this.inventoryFailed(extract('cashExchange.inventoryFailed'), true);
           }
@@ -312,6 +342,8 @@ export class CashExchangeComponent implements OnInit {
     }
     this.inventoryError = key;
     this.inventoryRetryable = retryable;
+    // The inventory state now shows the same reason.
+    if (this.error === key) this.error = '';
     this.cdr.markForCheck();
   }
 
@@ -490,11 +522,15 @@ export class CashExchangeComponent implements OnInit {
               }
             });
         },
-        error: (error: HttpFailure) => {
-          this.error = this.errorKey(error);
-          this.unlock();
-        }
+        error: (error: HttpFailure) => this.rejected(error)
       });
+  }
+
+  /** Nothing was stored. If the drawer has changed, its rows are out of date: revalidate the draft against it. */
+  private rejected(error: HttpFailure): void {
+    this.error = this.errorKey(error);
+    this.unlock();
+    if (INVENTORY_CHANGED.has(this.error)) this.loadInventory('recheck');
   }
 
   retry(): void {
@@ -534,10 +570,9 @@ export class CashExchangeComponent implements OnInit {
               429
             ].includes(status)) {
             // A definitive rejection: nothing was stored, so the teller may correct the exchange.
-            this.error = this.errorKey(error);
             this.pendingRequest = undefined;
             this.printAfterCreate = false;
-            this.unlock();
+            this.rejected(error);
           } else {
             // Unknown outcome: keep the exact request and key locked until an idempotent retry resolves it.
             this.error = extract('cashExchange.outcomeUnknown');

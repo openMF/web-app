@@ -115,11 +115,11 @@ describe('MakeAccountTransfersComponent', () => {
       expect(component.beneficiaryForm.value.toAccountId).toBe('');
     });
 
-    it('searches clients in the selected office only', () => {
+    it('searches all clients of the selected office, also those in a group', () => {
       component.beneficiaryForm.patchValue({ toOfficeId: 3 });
       component.beneficiaryForm.patchValue({ toClientId: 'Yo' });
 
-      expect(getFilteredClients).toHaveBeenLastCalledWith('displayName', 'ASC', true, 'Yo', 3);
+      expect(getFilteredClients).toHaveBeenLastCalledWith('displayName', 'ASC', false, 'Yo', 3);
     });
 
     it('does not search clients until an office is selected', () => {

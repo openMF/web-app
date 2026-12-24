@@ -200,5 +200,7 @@ export function commandOutcome(response: unknown, requestId: number, loanId: num
   if ((body.commandId != null && commandId === null) || (body.resourceId != null && resourceId === null))
     return 'uncertain';
   if (commandId !== null && body.resourceId == null) return 'review';
+  // A checker-held command is rolled back and may still echo the loan ID.
+  if (commandId !== null && body.rollbackTransaction === true && resourceId === apiId(loanId)) return 'review';
   return resourceId !== null && resourceId === apiId(loanId) && !body.rollbackTransaction ? 'approved' : 'uncertain';
 }

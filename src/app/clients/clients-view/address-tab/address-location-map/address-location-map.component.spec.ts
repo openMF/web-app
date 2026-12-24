@@ -13,6 +13,7 @@ import * as L from 'leaflet';
 
 import { AddressLocationMapComponent } from './address-location-map.component';
 
+const mockMapClick = jest.fn();
 const mockMapRemove = jest.fn();
 const mockMapSetView = jest.fn().mockReturnThis();
 const mockMapInvalidateSize = jest.fn();
@@ -34,6 +35,7 @@ const mockMarkerAddTo = jest.fn().mockReturnThis();
 jest.mock('leaflet', () => ({
   icon: jest.fn(() => ({})),
   map: jest.fn(() => ({
+    on: mockMapClick,
     setView: mockMapSetView,
     invalidateSize: mockMapInvalidateSize,
     remove: mockMapRemove
@@ -88,6 +90,7 @@ describe('AddressLocationMapComponent', () => {
 
     fixture.detectChanges();
 
+    expect(mockMapClick).not.toHaveBeenCalled();
     expect(L.map).toHaveBeenCalledTimes(1);
     expect(L.tileLayer).toHaveBeenCalledTimes(1);
     expect(L.marker).toHaveBeenCalledWith(
@@ -248,5 +251,15 @@ describe('AddressLocationMapComponent', () => {
     expect(fixture.nativeElement.querySelector('[role="region"]').getAttribute('aria-label')).toBe(
       'labels.heading.Location Map'
     );
+  });
+  it('selects a stop on a blank map only when explicitly enabled', () => {
+    component.selectable = true;
+    const receive = jest.fn();
+    component.locationSelected.subscribe(receive);
+    fixture.detectChanges();
+    expect(L.marker).not.toHaveBeenCalled();
+    const handler = mockMapClick.mock.calls[0][1] as (event: unknown) => void;
+    handler({ latlng: { lat: 0, wrap: () => ({ lng: 15 }) } });
+    expect(receive).toHaveBeenCalledWith({ latitude: 0, longitude: 15 });
   });
 });
