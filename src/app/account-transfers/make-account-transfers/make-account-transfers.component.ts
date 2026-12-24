@@ -343,13 +343,16 @@ export class MakeAccountTransfersComponent implements OnInit, AfterViewInit {
         const officeId = toOfficeId.value;
         // Without an office the search would cover every office
         if (typeof value === 'string' && value.length >= 2 && officeId) {
-          this.clientsService.getFilteredClients('displayName', 'ASC', true, value, officeId).subscribe((data: any) => {
-            if (toClientId.value !== value || toOfficeId.value !== officeId) {
-              return;
-            }
-            this.clientsData = data.pageItems;
-            this.cdr.markForCheck();
-          });
+          // orphansOnly false: money can go to a client who is in a group too.
+          this.clientsService
+            .getFilteredClients('displayName', 'ASC', false, value, officeId)
+            .subscribe((data: any) => {
+              if (toClientId.value !== value || toOfficeId.value !== officeId) {
+                return;
+              }
+              this.clientsData = data.pageItems;
+              this.cdr.markForCheck();
+            });
         } else if (value?.id) {
           this.changeEvent();
         }

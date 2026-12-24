@@ -21,12 +21,14 @@ describe('CreateGuarantorComponent', () => {
   const LOAN_ID = '42';
 
   let loansServiceStub: { createNewGuarantor: jest.Mock; guarantorAccountResource: jest.Mock };
+  let getFilteredClients: jest.Mock;
 
   function createComponent(): CreateGuarantorComponent {
     loansServiceStub = {
       createNewGuarantor: jest.fn(() => of({})),
       guarantorAccountResource: jest.fn(() => of({ accountLinkingOptions: [] }))
     };
+    getFilteredClients = jest.fn(() => of({ pageItems: [] }));
 
     TestBed.configureTestingModule({
       providers: [
@@ -41,7 +43,7 @@ describe('CreateGuarantorComponent', () => {
           provide: SettingsService,
           useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy', businessDate: new Date(2026, 9, 13) }
         },
-        { provide: ClientsService, useValue: { getFilteredClients: jest.fn(() => of({ pageItems: [] })) } },
+        { provide: ClientsService, useValue: { getFilteredClients } },
         { provide: Dates, useValue: { formatDate: jest.fn() } },
         { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } }
       ]
@@ -75,5 +77,13 @@ describe('CreateGuarantorComponent', () => {
       LOAN_ID,
       expect.objectContaining({ entityId: 7, guarantorTypeId: 1 })
     );
+  });
+
+  it('searches all clients, also those in a group', () => {
+    const component = createComponent();
+
+    component.newGuarantorForm.get('name').setValue('QA');
+
+    expect(getFilteredClients).toHaveBeenLastCalledWith('displayName', 'ASC', false, 'QA');
   });
 });
