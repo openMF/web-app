@@ -135,6 +135,9 @@ export class CreateFixedDepositAccountComponent {
   get fixedDepositAccountFormValid() {
     return (
       this.fixedDepositAccountDetailsForm.valid &&
+      // The settings belong to the selected product only after its template is loaded
+      this.fixedDepositsAccountProductTemplate?.depositProductId ===
+        this.fixedDepositAccountDetailsForm.value.productId &&
       this.fixedDepositAccountTermsForm.valid &&
       this.fixedDepositAccountSettingsForm.valid &&
       (!this.fixedDepositAccountInterestRateChartForm || this.fixedDepositAccountInterestRateChartForm.valid)

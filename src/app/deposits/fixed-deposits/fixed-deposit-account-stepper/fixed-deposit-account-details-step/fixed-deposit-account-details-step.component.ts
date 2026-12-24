@@ -19,6 +19,10 @@ import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
+/** rxjs Imports */
+import { EMPTY } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
+
 /**
  * Fixed Deposits Account Details Step
  */
@@ -112,8 +116,15 @@ export class FixedDepositAccountDetailsStepComponent implements OnInit {
    */
   buildDependencies() {
     const clientId = this.fixedDepositsAccountTemplate.clientId;
-    this.fixedDepositAccountDetailsForm.get('productId').valueChanges.subscribe((productId: string) => {
-      this.fixedDepositsService.getFixedDepositsAccountTemplate(clientId, productId).subscribe((response: any) => {
+    // A new selection drops the pending request, so a late reply can't bring back the old product
+    this.fixedDepositAccountDetailsForm
+      .get('productId')
+      .valueChanges.pipe(
+        switchMap((productId: string) =>
+          this.fixedDepositsService.getFixedDepositsAccountTemplate(clientId, productId).pipe(catchError(() => EMPTY))
+        )
+      )
+      .subscribe((response: any) => {
         this.fixedDepositsAccountProductTemplate.emit(response);
         this.isProductSelected = true;
         this.fieldOfficerData = response.fieldOfficerOptions;
@@ -126,7 +137,6 @@ export class FixedDepositAccountDetailsStepComponent implements OnInit {
           this.fixedDepositAccountDetailsForm.get('fieldOfficerId').patchValue('');
         }
       });
-    });
   }
 
   /**
