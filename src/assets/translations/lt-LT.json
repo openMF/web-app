@@ -2514,7 +2514,9 @@
       "Clear filters": "Išvalyti filtrus",
       "Clear selection": "Išvalyti pasirinkimą",
       "View Error Log": "Peržiūrėti klaidų žurnalą",
-      "Open": "Atidaryti"
+      "Open": "Atidaryti",
+      "Bounce": "Pažymėti kaip grąžintą",
+      "Add Check": "Pridėti čekį"
     },
     "catalogs": {
       "% Amount": "Suma",
@@ -3571,7 +3573,10 @@
       "Session": "Sesija",
       "Unsaved Changes": "Neišsaugoti pakeitimai",
       "Why the last run failed": "Kodėl paskutinis vykdymas nepavyko",
-      "Approved Amount History": "Patvirtintos sumos istorija"
+      "Approved Amount History": "Patvirtintos sumos istorija",
+      "Post-Dated Checks": "Vėlesne data išrašyti čekiai",
+      "Edit Post-Dated Check": "Redaguoti vėlesne data išrašytą čekį",
+      "Bounce Post-Dated Check": "Pažymėti vėlesne data išrašytą čekį kaip grąžintą"
     },
     "inputs": {
       "Search by name or GL code": "Ieškoti pagal pavadinimą arba DK kodą",
@@ -5725,7 +5730,11 @@
       "New Approved Amount": "Nauja patvirtinta suma",
       "New Available Disbursement Amount": "Nauja išmokėti likusi suma",
       "Date of Change": "Pakeitimo data",
-      "Old Approved Amount": "Ankstesnė patvirtinta suma"
+      "Old Approved Amount": "Ankstesnė patvirtinta suma",
+      "Bank Name": "Banko pavadinimas",
+      "Bounced": "Grąžintas",
+      "Add Post-Dated Checks": "Pridėti vėlesne data išrašytus čekius",
+      "Replacement Check Number": "Pakaitinio čekio numeris"
     },
     "links": {
       "Community": "bendruomenė",
@@ -7352,7 +7361,17 @@
       "Allowed range": "Leidžiama: nuo {{min}} iki {{max}}",
       "After this change": "Po šio pakeitimo patvirtinta suma bus {{approved}}, o išmokėti liks {{available}}.",
       "The approved amount has not been changed": "Patvirtinta suma dar nebuvo keista.",
-      "The approved amount history could not be loaded": "Nepavyko įkelti patvirtintos sumos istorijos."
+      "The approved amount history could not be loaded": "Nepavyko įkelti patvirtintos sumos istorijos.",
+      "Bounced check replacement hint": "Šis čekis bus pažymėtas kaip grąžintas. Įveskite jį pakeičiantį čekį.",
+      "Must be a positive whole number": "Turi būti teigiamas sveikasis skaičius",
+      "Replacement check number must differ": "Pakaitinis čekis turi turėti kitą čekio numerį",
+      "No post-dated checks": "Šiai paskolai neužregistruota vėlesne data išrašytų čekių. Jie pridedami išmokant paskolą.",
+      "Repayment schedule could not be loaded": "Nepavyko įkelti grąžinimo grafiko.",
+      "No installments for post-dated checks": "Ši paskola neturi neapmokėtų įmokų, kurioms būtų galima išrašyti čekius.",
+      "Only one check per installment": "Kiekvienai įmokai gali būti tik vienas čekis.",
+      "Check numbers must be unique": "Kiekvienas čekis turi turėti kitą čekio numerį.",
+      "Post-dated checks could not be loaded": "Nepavyko įkelti vėlesne data išrašytų čekių.",
+      "Post-dated checks are only available for loans": "Vėlesne data išrašyti čekiai galimi tik paskoloms."
     },
     "permissions": {
       "actions": {

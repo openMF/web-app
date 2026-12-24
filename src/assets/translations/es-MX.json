@@ -2514,7 +2514,9 @@
       "Clear filters": "Borrar filtros",
       "Clear selection": "Limpiar selección",
       "View Error Log": "Ver registro de errores",
-      "Open": "Abrir"
+      "Open": "Abrir",
+      "Bounce": "Marcar como rebotado",
+      "Add Check": "Agregar cheque"
     },
     "catalogs": {
       "% Amount": "% Monto",
@@ -3571,7 +3573,10 @@
       "Session": "Sesión",
       "Unsaved Changes": "Cambios sin guardar",
       "Why the last run failed": "Por qué falló la última ejecución",
-      "Approved Amount History": "Historial del monto aprobado"
+      "Approved Amount History": "Historial del monto aprobado",
+      "Post-Dated Checks": "Cheques posfechados",
+      "Edit Post-Dated Check": "Editar cheque posfechado",
+      "Bounce Post-Dated Check": "Marcar cheque posfechado como rebotado"
     },
     "inputs": {
       "Search by name or GL code": "Buscar por nombre o código contable",
@@ -5720,7 +5725,11 @@
       "New Approved Amount": "Nuevo monto aprobado",
       "New Available Disbursement Amount": "Nuevo monto disponible para desembolso",
       "Date of Change": "Fecha del cambio",
-      "Old Approved Amount": "Monto aprobado anterior"
+      "Old Approved Amount": "Monto aprobado anterior",
+      "Bank Name": "Nombre del banco",
+      "Bounced": "Rebotado",
+      "Add Post-Dated Checks": "Agregar cheques posfechados",
+      "Replacement Check Number": "Número del cheque de reemplazo"
     },
     "links": {
       "Community": "Comunidad",
@@ -7347,7 +7356,17 @@
       "Allowed range": "Permitido: de {{min}} a {{max}}",
       "After this change": "Después de este cambio el monto aprobado será {{approved}} y quedarán {{available}} disponibles para desembolso.",
       "The approved amount has not been changed": "El monto aprobado aún no se ha modificado.",
-      "The approved amount history could not be loaded": "No se pudo cargar el historial del monto aprobado."
+      "The approved amount history could not be loaded": "No se pudo cargar el historial del monto aprobado.",
+      "Bounced check replacement hint": "Este cheque se marcará como rebotado. Ingrese el cheque que lo reemplaza.",
+      "Must be a positive whole number": "Debe ser un número entero positivo",
+      "Replacement check number must differ": "El cheque de reemplazo necesita un número de cheque distinto",
+      "No post-dated checks": "No se registraron cheques posfechados para este préstamo. Se agregan al desembolsar el préstamo.",
+      "Repayment schedule could not be loaded": "No se pudo cargar el calendario de pagos.",
+      "No installments for post-dated checks": "Este préstamo no tiene cuotas pendientes para las cuales emitir cheques.",
+      "Only one check per installment": "Cada cuota solo puede tener un cheque.",
+      "Check numbers must be unique": "Cada cheque necesita un número de cheque distinto.",
+      "Post-dated checks could not be loaded": "No se pudieron cargar los cheques posfechados.",
+      "Post-dated checks are only available for loans": "Los cheques posfechados solo están disponibles para préstamos."
     },
     "permissions": {
       "actions": {

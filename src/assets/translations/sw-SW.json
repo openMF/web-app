@@ -2514,7 +2514,9 @@
       "Clear filters": "Futa vichujio",
       "Clear selection": "Futa uteuzi",
       "View Error Log": "Tazama Kumbukumbu ya Hitilafu",
-      "Open": "Fungua"
+      "Open": "Fungua",
+      "Bounce": "Weka alama imerudishwa",
+      "Add Check": "Ongeza hundi"
     },
     "catalogs": {
       "% Amount": "Kiasi",
@@ -3571,7 +3573,10 @@
       "Session": "Kipindi",
       "Unsaved Changes": "Mabadiliko ambayo hayajahifadhiwa",
       "Why the last run failed": "Kwa nini uendeshaji wa mwisho ulishindwa",
-      "Approved Amount History": "Historia ya kiasi kilichoidhinishwa"
+      "Approved Amount History": "Historia ya kiasi kilichoidhinishwa",
+      "Post-Dated Checks": "Hundi za tarehe ya mbele",
+      "Edit Post-Dated Check": "Hariri hundi ya tarehe ya mbele",
+      "Bounce Post-Dated Check": "Weka alama hundi ya tarehe ya mbele kuwa imerudishwa"
     },
     "inputs": {
       "Search by name or GL code": "Tafuta kwa jina au msimbo wa GL",
@@ -5725,7 +5730,11 @@
       "New Approved Amount": "Kiasi kipya kilichoidhinishwa",
       "New Available Disbursement Amount": "Kiasi kipya kinachopatikana kwa utoaji",
       "Date of Change": "Tarehe ya mabadiliko",
-      "Old Approved Amount": "Kiasi cha awali kilichoidhinishwa"
+      "Old Approved Amount": "Kiasi cha awali kilichoidhinishwa",
+      "Bank Name": "Jina la benki",
+      "Bounced": "Imerudishwa",
+      "Add Post-Dated Checks": "Ongeza hundi za tarehe ya mbele",
+      "Replacement Check Number": "Nambari ya hundi mbadala"
     },
     "links": {
       "Community": "Jumuiya",
@@ -7352,7 +7361,17 @@
       "Allowed range": "Kinachoruhusiwa: {{min}} hadi {{max}}",
       "After this change": "Baada ya mabadiliko haya kiasi kilichoidhinishwa ni {{approved}} na {{available}} kinapatikana kwa utoaji.",
       "The approved amount has not been changed": "Kiasi kilichoidhinishwa bado hakijabadilishwa.",
-      "The approved amount history could not be loaded": "Historia ya kiasi kilichoidhinishwa haikuweza kupakiwa."
+      "The approved amount history could not be loaded": "Historia ya kiasi kilichoidhinishwa haikuweza kupakiwa.",
+      "Bounced check replacement hint": "Hundi hii itawekwa alama kuwa imerudishwa. Weka hundi inayoibadilisha.",
+      "Must be a positive whole number": "Lazima iwe nambari kamili chanya",
+      "Replacement check number must differ": "Hundi mbadala inahitaji nambari tofauti ya hundi",
+      "No post-dated checks": "Hakuna hundi za tarehe ya mbele zilizorekodiwa kwa mkopo huu. Huongezwa mkopo unapotolewa.",
+      "Repayment schedule could not be loaded": "Ratiba ya marejesho haikuweza kupakiwa.",
+      "No installments for post-dated checks": "Mkopo huu hauna awamu ambazo hazijalipwa za kuandikia hundi.",
+      "Only one check per installment": "Kila awamu inaweza kuwa na hundi moja tu.",
+      "Check numbers must be unique": "Kila hundi inahitaji nambari tofauti ya hundi.",
+      "Post-dated checks could not be loaded": "Hundi za tarehe ya mbele hazikuweza kupakiwa.",
+      "Post-dated checks are only available for loans": "Hundi za tarehe ya mbele zinapatikana kwa mikopo tu."
     },
     "permissions": {
       "actions": {

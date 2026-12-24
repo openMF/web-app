@@ -2516,7 +2516,9 @@
       "Clear filters": "Clear filters",
       "Clear selection": "Clear selection",
       "View Error Log": "View Error Log",
-      "Open": "Open"
+      "Open": "Open",
+      "Bounce": "Mark as Bounced",
+      "Add Check": "Add Check"
     },
     "catalogs": {
       "% Amount": "% Amount",
@@ -3574,7 +3576,10 @@
       "Session": "Session",
       "Unsaved Changes": "Unsaved Changes",
       "Why the last run failed": "Why the last run failed",
-      "Approved Amount History": "Approved Amount History"
+      "Approved Amount History": "Approved Amount History",
+      "Post-Dated Checks": "Post-Dated Checks",
+      "Edit Post-Dated Check": "Edit Post-Dated Check",
+      "Bounce Post-Dated Check": "Mark Post-Dated Check as Bounced"
     },
     "inputs": {
       "Search by name or GL code": "Search by name or GL code",
@@ -5726,7 +5731,11 @@
       "New Approved Amount": "New Approved Amount",
       "New Available Disbursement Amount": "New Available Disbursement Amount",
       "Date of Change": "Date of Change",
-      "Old Approved Amount": "Old Approved Amount"
+      "Old Approved Amount": "Old Approved Amount",
+      "Bank Name": "Bank Name",
+      "Bounced": "Bounced",
+      "Add Post-Dated Checks": "Add Post-Dated Checks",
+      "Replacement Check Number": "Replacement Check Number"
     },
     "links": {
       "Community": "Community",
@@ -7353,7 +7362,17 @@
       "Allowed range": "Allowed: {{min}} to {{max}}",
       "After this change": "After this change the approved amount is {{approved}} and {{available}} is available to disburse.",
       "The approved amount has not been changed": "The approved amount has not been changed yet.",
-      "The approved amount history could not be loaded": "The approved amount history could not be loaded."
+      "The approved amount history could not be loaded": "The approved amount history could not be loaded.",
+      "Bounced check replacement hint": "This check will be marked as bounced. Enter the check that replaces it.",
+      "Must be a positive whole number": "Must be a positive whole number",
+      "Replacement check number must differ": "The replacement check needs a different check number",
+      "No post-dated checks": "No post-dated checks were recorded for this loan. They are added when the loan is disbursed.",
+      "Repayment schedule could not be loaded": "The repayment schedule could not be loaded.",
+      "No installments for post-dated checks": "This loan has no unpaid installments to write checks for.",
+      "Only one check per installment": "Each installment can have only one check.",
+      "Check numbers must be unique": "Each check needs a different check number.",
+      "Post-dated checks could not be loaded": "The post-dated checks could not be loaded.",
+      "Post-dated checks are only available for loans": "Post-dated checks are only available for loans."
     },
     "permissions": {
       "actions": {

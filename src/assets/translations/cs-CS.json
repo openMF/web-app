@@ -2515,7 +2515,9 @@
       "Clear filters": "Vymazat filtry",
       "Clear selection": "Zrušit výběr",
       "View Error Log": "Zobrazit protokol chyb",
-      "Open": "Otevřít"
+      "Open": "Otevřít",
+      "Bounce": "Označit jako nekrytý",
+      "Add Check": "Přidat šek"
     },
     "catalogs": {
       "% Amount": "% částky",
@@ -3572,7 +3574,10 @@
       "Session": "Relace",
       "Unsaved Changes": "Neuložené změny",
       "Why the last run failed": "Proč poslední běh selhal",
-      "Approved Amount History": "Historie schválené částky"
+      "Approved Amount History": "Historie schválené částky",
+      "Post-Dated Checks": "Postdatované šeky",
+      "Edit Post-Dated Check": "Upravit postdatovaný šek",
+      "Bounce Post-Dated Check": "Označit postdatovaný šek jako nekrytý"
     },
     "inputs": {
       "Search by name or GL code": "Hledat podle názvu nebo kódu hlavní knihy",
@@ -5726,7 +5731,11 @@
       "New Approved Amount": "Nová schválená částka",
       "New Available Disbursement Amount": "Nová částka dostupná k čerpání",
       "Date of Change": "Datum změny",
-      "Old Approved Amount": "Původní schválená částka"
+      "Old Approved Amount": "Původní schválená částka",
+      "Bank Name": "Název banky",
+      "Bounced": "Nekrytý",
+      "Add Post-Dated Checks": "Přidat postdatované šeky",
+      "Replacement Check Number": "Číslo náhradního šeku"
     },
     "links": {
       "Community": "Společenství",
@@ -7353,7 +7362,17 @@
       "Allowed range": "Povoleno: {{min}} až {{max}}",
       "After this change": "Po této změně bude schválená částka {{approved}} a k čerpání zbude {{available}}.",
       "The approved amount has not been changed": "Schválená částka zatím nebyla změněna.",
-      "The approved amount history could not be loaded": "Historii schválené částky se nepodařilo načíst."
+      "The approved amount history could not be loaded": "Historii schválené částky se nepodařilo načíst.",
+      "Bounced check replacement hint": "Tento šek bude označen jako nekrytý. Zadejte šek, který ho nahradí.",
+      "Must be a positive whole number": "Musí být kladné celé číslo",
+      "Replacement check number must differ": "Náhradní šek musí mít jiné číslo šeku",
+      "No post-dated checks": "U tohoto úvěru nejsou zaznamenány žádné postdatované šeky. Přidávají se při čerpání úvěru.",
+      "Repayment schedule could not be loaded": "Splátkový kalendář se nepodařilo načíst.",
+      "No installments for post-dated checks": "Tento úvěr nemá žádné nezaplacené splátky, na které by šlo vystavit šek.",
+      "Only one check per installment": "Každá splátka může mít jen jeden šek.",
+      "Check numbers must be unique": "Každý šek musí mít jiné číslo šeku.",
+      "Post-dated checks could not be loaded": "Postdatované šeky se nepodařilo načíst.",
+      "Post-dated checks are only available for loans": "Postdatované šeky jsou dostupné jen u úvěrů."
     },
     "permissions": {
       "actions": {

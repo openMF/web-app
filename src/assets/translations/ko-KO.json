@@ -2514,7 +2514,9 @@
       "Clear filters": "필터 지우기",
       "Clear selection": "선택 해제",
       "View Error Log": "오류 로그 보기",
-      "Open": "열기"
+      "Open": "열기",
+      "Bounce": "부도 처리",
+      "Add Check": "수표 추가"
     },
     "catalogs": {
       "% Amount": "양",
@@ -3571,7 +3573,10 @@
       "Session": "세션",
       "Unsaved Changes": "저장되지 않은 변경 사항",
       "Why the last run failed": "마지막 실행이 실패한 이유",
-      "Approved Amount History": "승인 금액 변경 내역"
+      "Approved Amount History": "승인 금액 변경 내역",
+      "Post-Dated Checks": "선일자 수표",
+      "Edit Post-Dated Check": "선일자 수표 수정",
+      "Bounce Post-Dated Check": "선일자 수표 부도 처리"
     },
     "inputs": {
       "Search by name or GL code": "이름 또는 GL 코드로 검색",
@@ -5725,7 +5730,11 @@
       "New Approved Amount": "새 승인 금액",
       "New Available Disbursement Amount": "새 지급 가능 금액",
       "Date of Change": "변경 일자",
-      "Old Approved Amount": "이전 승인 금액"
+      "Old Approved Amount": "이전 승인 금액",
+      "Bank Name": "은행 이름",
+      "Bounced": "부도",
+      "Add Post-Dated Checks": "선일자 수표 추가",
+      "Replacement Check Number": "대체 수표 번호"
     },
     "links": {
       "Community": "지역 사회",
@@ -7352,7 +7361,17 @@
       "Allowed range": "허용 범위: {{min}} ~ {{max}}",
       "After this change": "변경 후 승인 금액은 {{approved}}이며 지급 가능 금액은 {{available}}입니다.",
       "The approved amount has not been changed": "승인 금액이 아직 변경되지 않았습니다.",
-      "The approved amount history could not be loaded": "승인 금액 변경 내역을 불러올 수 없습니다."
+      "The approved amount history could not be loaded": "승인 금액 변경 내역을 불러올 수 없습니다.",
+      "Bounced check replacement hint": "이 수표는 부도로 처리됩니다. 이를 대체할 수표를 입력하세요.",
+      "Must be a positive whole number": "양의 정수여야 합니다",
+      "Replacement check number must differ": "대체 수표는 다른 수표 번호가 필요합니다",
+      "No post-dated checks": "이 대출에 등록된 선일자 수표가 없습니다. 선일자 수표는 대출 지급 시 추가됩니다.",
+      "Repayment schedule could not be loaded": "상환 일정을 불러올 수 없습니다.",
+      "No installments for post-dated checks": "이 대출에는 수표를 발행할 미납 할부가 없습니다.",
+      "Only one check per installment": "할부마다 수표는 하나만 등록할 수 있습니다.",
+      "Check numbers must be unique": "수표마다 다른 수표 번호가 필요합니다.",
+      "Post-dated checks could not be loaded": "선일자 수표를 불러올 수 없습니다.",
+      "Post-dated checks are only available for loans": "선일자 수표는 대출에서만 사용할 수 있습니다."
     },
     "permissions": {
       "actions": {

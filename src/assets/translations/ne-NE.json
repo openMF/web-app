@@ -2514,7 +2514,9 @@
       "Clear filters": "फिल्टरहरू हटाउनुहोस्",
       "Clear selection": "चयन हटाउनुहोस्",
       "View Error Log": "त्रुटि लग हेर्नुहोस्",
-      "Open": "खोल्नुहोस्"
+      "Open": "खोल्नुहोस्",
+      "Bounce": "बाउन्स भएको चिन्ह लगाउनुहोस्",
+      "Add Check": "चेक थप्नुहोस्"
     },
     "catalogs": {
       "% Amount": "रकम",
@@ -3571,7 +3573,10 @@
       "Session": "सत्र",
       "Unsaved Changes": "सुरक्षित नगरिएका परिवर्तनहरू",
       "Why the last run failed": "अन्तिम रन किन असफल भयो",
-      "Approved Amount History": "स्वीकृत रकमको इतिहास"
+      "Approved Amount History": "स्वीकृत रकमको इतिहास",
+      "Post-Dated Checks": "पोस्ट-डेटेड चेकहरू",
+      "Edit Post-Dated Check": "पोस्ट-डेटेड चेक सम्पादन गर्नुहोस्",
+      "Bounce Post-Dated Check": "पोस्ट-डेटेड चेकलाई बाउन्स भएको चिन्ह लगाउनुहोस्"
     },
     "inputs": {
       "Search by name or GL code": "नाम वा GL कोडबाट खोज्नुहोस्",
@@ -5725,7 +5730,11 @@
       "New Approved Amount": "नयाँ स्वीकृत रकम",
       "New Available Disbursement Amount": "वितरणका लागि उपलब्ध नयाँ रकम",
       "Date of Change": "परिवर्तन मिति",
-      "Old Approved Amount": "अघिल्लो स्वीकृत रकम"
+      "Old Approved Amount": "अघिल्लो स्वीकृत रकम",
+      "Bank Name": "बैंकको नाम",
+      "Bounced": "बाउन्स भएको",
+      "Add Post-Dated Checks": "पोस्ट-डेटेड चेकहरू थप्नुहोस्",
+      "Replacement Check Number": "सट्टाको चेक नम्बर"
     },
     "links": {
       "Community": "समुदाय",
@@ -7352,7 +7361,17 @@
       "Allowed range": "अनुमति: {{min}} देखि {{max}} सम्म",
       "After this change": "यो परिवर्तनपछि स्वीकृत रकम {{approved}} हुनेछ र वितरणका लागि {{available}} उपलब्ध हुनेछ।",
       "The approved amount has not been changed": "स्वीकृत रकम अहिलेसम्म परिवर्तन गरिएको छैन।",
-      "The approved amount history could not be loaded": "स्वीकृत रकमको इतिहास लोड गर्न सकिएन।"
+      "The approved amount history could not be loaded": "स्वीकृत रकमको इतिहास लोड गर्न सकिएन।",
+      "Bounced check replacement hint": "यो चेकलाई बाउन्स भएको चिन्ह लगाइनेछ। यसको सट्टामा आउने चेक प्रविष्ट गर्नुहोस्।",
+      "Must be a positive whole number": "धनात्मक पूर्णांक हुनुपर्छ",
+      "Replacement check number must differ": "सट्टाको चेकको चेक नम्बर फरक हुनुपर्छ",
+      "No post-dated checks": "यो ऋणका लागि कुनै पोस्ट-डेटेड चेक दर्ता गरिएको छैन। ऋण वितरण गर्दा चेकहरू थपिन्छन्।",
+      "Repayment schedule could not be loaded": "भुक्तानी तालिका लोड गर्न सकिएन।",
+      "No installments for post-dated checks": "यो ऋणमा चेक लेख्नका लागि भुक्तानी बाँकी कुनै किस्ता छैन।",
+      "Only one check per installment": "प्रत्येक किस्ताका लागि एउटा मात्र चेक हुन सक्छ।",
+      "Check numbers must be unique": "प्रत्येक चेकको चेक नम्बर फरक हुनुपर्छ।",
+      "Post-dated checks could not be loaded": "पोस्ट-डेटेड चेकहरू लोड गर्न सकिएन।",
+      "Post-dated checks are only available for loans": "पोस्ट-डेटेड चेकहरू ऋणका लागि मात्र उपलब्ध छन्।"
     },
     "permissions": {
       "actions": {

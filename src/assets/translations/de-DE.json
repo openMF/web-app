@@ -2516,7 +2516,9 @@
       "Clear filters": "Filter zurücksetzen",
       "Clear selection": "Auswahl aufheben",
       "View Error Log": "Fehlerprotokoll anzeigen",
-      "Open": "Öffnen"
+      "Open": "Öffnen",
+      "Bounce": "Als geplatzt markieren",
+      "Add Check": "Scheck hinzufügen"
     },
     "catalogs": {
       "% Amount": "Menge",
@@ -3573,7 +3575,10 @@
       "Session": "Sitzung",
       "Unsaved Changes": "Nicht gespeicherte Änderungen",
       "Why the last run failed": "Warum der letzte Lauf fehlgeschlagen ist",
-      "Approved Amount History": "Verlauf des genehmigten Betrags"
+      "Approved Amount History": "Verlauf des genehmigten Betrags",
+      "Post-Dated Checks": "Vordatierte Schecks",
+      "Edit Post-Dated Check": "Vordatierten Scheck bearbeiten",
+      "Bounce Post-Dated Check": "Vordatierten Scheck als geplatzt markieren"
     },
     "inputs": {
       "Search by name or GL code": "Nach Name oder Hauptbuchcode suchen",
@@ -5727,7 +5732,11 @@
       "New Approved Amount": "Neuer genehmigter Betrag",
       "New Available Disbursement Amount": "Neuer verfügbarer Auszahlungsbetrag",
       "Date of Change": "Datum der Änderung",
-      "Old Approved Amount": "Bisheriger genehmigter Betrag"
+      "Old Approved Amount": "Bisheriger genehmigter Betrag",
+      "Bank Name": "Bankname",
+      "Bounced": "Geplatzt",
+      "Add Post-Dated Checks": "Vordatierte Schecks hinzufügen",
+      "Replacement Check Number": "Nummer des Ersatzschecks"
     },
     "links": {
       "Community": "Gemeinschaft",
@@ -7354,7 +7363,17 @@
       "Allowed range": "Zulässig: {{min}} bis {{max}}",
       "After this change": "Nach dieser Änderung beträgt der genehmigte Betrag {{approved}} und {{available}} stehen zur Auszahlung bereit.",
       "The approved amount has not been changed": "Der genehmigte Betrag wurde noch nicht geändert.",
-      "The approved amount history could not be loaded": "Der Verlauf des genehmigten Betrags konnte nicht geladen werden."
+      "The approved amount history could not be loaded": "Der Verlauf des genehmigten Betrags konnte nicht geladen werden.",
+      "Bounced check replacement hint": "Dieser Scheck wird als geplatzt markiert. Geben Sie den Scheck ein, der ihn ersetzt.",
+      "Must be a positive whole number": "Muss eine positive ganze Zahl sein",
+      "Replacement check number must differ": "Der Ersatzscheck braucht eine andere Schecknummer",
+      "No post-dated checks": "Für diesen Kredit wurden keine vordatierten Schecks erfasst. Sie werden bei der Auszahlung des Kredits hinzugefügt.",
+      "Repayment schedule could not be loaded": "Der Tilgungsplan konnte nicht geladen werden.",
+      "No installments for post-dated checks": "Dieser Kredit hat keine offenen Raten, für die Schecks ausgestellt werden können.",
+      "Only one check per installment": "Jede Rate kann nur einen Scheck haben.",
+      "Check numbers must be unique": "Jeder Scheck braucht eine andere Schecknummer.",
+      "Post-dated checks could not be loaded": "Die vordatierten Schecks konnten nicht geladen werden.",
+      "Post-dated checks are only available for loans": "Vordatierte Schecks gibt es nur für Kredite."
     },
     "permissions": {
       "actions": {

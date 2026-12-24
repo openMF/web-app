@@ -130,6 +130,128 @@
             <mat-label>{{ 'labels.inputs.Note' | translate }}</mat-label>
             <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>
           </mat-form-field>
+
+          @if (isLoanProduct) {
+            <mat-slide-toggle
+              class="m-b-10"
+              [checked]="showPostDatedChecks"
+              (change)="togglePostDatedChecks()"
+              data-testid="post-dated-checks-toggle"
+            >
+              {{ 'labels.inputs.Add Post-Dated Checks' | translate }}
+            </mat-slide-toggle>
+
+            @if (showPostDatedChecks && postDatedChecks) {
+              <div class="post-dated-checks" formArrayName="postDatedChecks">
+                @if (postDatedChecksLoadFailed) {
+                  <mat-error>{{ 'labels.text.Repayment schedule could not be loaded' | translate }}</mat-error>
+                } @else if (postDatedCheckInstallments === null) {
+                  <p class="hint-text">{{ 'labels.text.Loading' | translate }}</p>
+                } @else if (postDatedCheckInstallments.length === 0) {
+                  <p class="hint-text">{{ 'labels.text.No installments for post-dated checks' | translate }}</p>
+                }
+                @for (check of postDatedChecks.controls; track check; let i = $index) {
+                  <div class="post-dated-check" [formGroupName]="i">
+                    <div class="layout-row align-items-center post-dated-check-header">
+                      <h4 class="flex-fill">{{ 'labels.inputs.Check' | translate }} {{ i + 1 }}</h4>
+                      <button
+                        type="button"
+                        mat-icon-button
+                        color="warn"
+                        [attr.aria-label]="'labels.buttons.Remove' | translate"
+                        (click)="removePostDatedCheck(i)"
+                      >
+                        <fa-icon icon="trash"></fa-icon>
+                      </button>
+                    </div>
+                    <div class="layout-row gap-2percent responsive-column">
+                      <mat-form-field class="flex-49">
+                        <mat-label>{{ 'labels.inputs.Installment' | translate }}</mat-label>
+                        <mat-select
+                          formControlName="installmentId"
+                          required
+                          (selectionChange)="onPostDatedCheckInstallmentChange(i)"
+                        >
+                          @for (installment of postDatedCheckInstallments; track installment.installmentId) {
+                            <mat-option [value]="installment.installmentId">
+                              {{ installment.installmentId }} · {{ installment.dueDate | dateFormat }}
+                            </mat-option>
+                          }
+                        </mat-select>
+                        @if (check.get('installmentId')?.hasError('required')) {
+                          <mat-error>
+                            {{ 'labels.inputs.Installment' | translate }} {{ 'labels.commons.is' | translate }}
+                            <strong>{{ 'labels.commons.required' | translate }}</strong>
+                          </mat-error>
+                        }
+                      </mat-form-field>
+                      <div class="flex-49">
+                        <mifosx-input-amount
+                          [currency]="currency"
+                          [isRequired]="true"
+                          [inputFormControl]="$any(check.get('amount'))"
+                          [inputLabel]="'Amount'"
+                        >
+                        </mifosx-input-amount>
+                        @if (check.get('amount')?.hasError('notPositive')) {
+                          <mat-error>{{ 'labels.text.Amount must be greater than zero' | translate }}</mat-error>
+                        }
+                      </div>
+                    </div>
+                    <mat-form-field>
+                      <mat-label>{{ 'labels.inputs.Bank Name' | translate }}</mat-label>
+                      <input matInput formControlName="name" required [maxlength]="postDatedCheckNameMaxLength" />
+                      @if (check.get('name')?.hasError('required')) {
+                        <mat-error>
+                          {{ 'labels.inputs.Bank Name' | translate }} {{ 'labels.commons.is' | translate }}
+                          <strong>{{ 'labels.commons.required' | translate }}</strong>
+                        </mat-error>
+                      }
+                    </mat-form-field>
+                    <div class="layout-row gap-2percent responsive-column">
+                      <mat-form-field class="flex-49">
+                        <mat-label>{{ 'labels.inputs.Account Number' | translate }}</mat-label>
+                        <input matInput inputmode="numeric" formControlName="accountNo" required />
+                        @if (check.get('accountNo')?.hasError('required')) {
+                          <mat-error>
+                            {{ 'labels.inputs.Account Number' | translate }} {{ 'labels.commons.is' | translate }}
+                            <strong>{{ 'labels.commons.required' | translate }}</strong>
+                          </mat-error>
+                        }
+                        @if (check.get('accountNo')?.hasError('pattern')) {
+                          <mat-error>{{ 'labels.text.Must be a positive whole number' | translate }}</mat-error>
+                        }
+                      </mat-form-field>
+                      <mat-form-field class="flex-49">
+                        <mat-label>{{ 'labels.inputs.Check Number' | translate }}</mat-label>
+                        <input matInput inputmode="numeric" formControlName="checkNo" required />
+                        @if (check.get('checkNo')?.hasError('required')) {
+                          <mat-error>
+                            {{ 'labels.inputs.Check Number' | translate }} {{ 'labels.commons.is' | translate }}
+                            <strong>{{ 'labels.commons.required' | translate }}</strong>
+                          </mat-error>
+                        }
+                        @if (check.get('checkNo')?.hasError('pattern')) {
+                          <mat-error>{{ 'labels.text.Must be a positive whole number' | translate }}</mat-error>
+                        }
+                      </mat-form-field>
+                    </div>
+                  </div>
+                }
+                @if (postDatedChecks.hasError('duplicateInstallment')) {
+                  <mat-error>{{ 'labels.text.Only one check per installment' | translate }}</mat-error>
+                }
+                @if (postDatedChecks.hasError('duplicateCheckNo')) {
+                  <mat-error>{{ 'labels.text.Check numbers must be unique' | translate }}</mat-error>
+                }
+                @if (postDatedCheckInstallments?.length && !allInstallmentsHaveChecks) {
+                  <button type="button" mat-stroked-button color="primary" (click)="addPostDatedCheck()">
+                    <fa-icon icon="plus" class="m-r-10"></fa-icon>{{ 'labels.buttons.Add Check' | translate }}
+                  </button>
+                }
+              </div>
+            }
+          }
         </div>
 
         <mat-card-actions class="layout-row align-center gap-5px responsive-column">
@@ -140,7 +262,11 @@
             mat-raised-button
             color="primary"
             [disabled]="
-              branchBanner.blocked() || !disbursementLoanForm.valid || isSubmitting || showSkipDownPaymentFee === null
+              branchBanner.blocked() ||
+              !disbursementLoanForm.valid ||
+              isSubmitting ||
+              showSkipDownPaymentFee === null ||
+              postDatedChecksNotReady
             "
             *mifosxHasPermission="'DISBURSE_LOAN'"
           >

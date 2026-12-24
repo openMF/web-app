@@ -504,3 +504,62 @@ describe('LoansService - JLG loan application', () => {
     expect(build({ group: { id: 2 } }).clientId).toBeUndefined();
   });
 });
+
+describe('LoansService - post-dated checks', () => {
+  let service: LoansService;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        LoansService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: SettingsService, useValue: {} },
+        { provide: Dates, useValue: {} }
+      ]
+    });
+    service = TestBed.inject(LoansService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  it('reads the checks of a loan', () => {
+    service.getPostDatedChecks('7').subscribe();
+
+    const req = httpMock.expectOne('/loans/7/postdatedchecks');
+    expect(req.request.method).toBe('GET');
+    req.flush([]);
+  });
+
+  it('updates a check with editType=update', () => {
+    const body = { name: 'Bank', accountNo: 12, amount: 50, locale: 'en' };
+    service.updatePostDatedCheck('7', 3, body).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url === '/loans/7/postdatedchecks/3');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.params.get('editType')).toBe('update');
+    expect(req.request.body).toEqual(body);
+    req.flush({});
+  });
+
+  it('bounces a check with editType=bounced and the replacement check', () => {
+    const body = { installmentId: 2, name: 'Bank', accountNo: 12, checkNo: 99, amount: 50, locale: 'en' };
+    service.bouncePostDatedCheck('7', 3, body).subscribe();
+
+    const req = httpMock.expectOne((r) => r.url === '/loans/7/postdatedchecks/3');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.params.get('editType')).toBe('bounced');
+    expect(req.request.body).toEqual(body);
+    req.flush({});
+  });
+
+  it('deletes a check', () => {
+    service.deletePostDatedCheck('7', 3).subscribe();
+
+    const req = httpMock.expectOne('/loans/7/postdatedchecks/3');
+    expect(req.request.method).toBe('DELETE');
+    req.flush({});
+  });
+});

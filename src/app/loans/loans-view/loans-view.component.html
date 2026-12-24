@@ -578,6 +578,20 @@
             {{ 'labels.heading.Guarantors' | translate }}
           </a>
         }
+        @if (loanProductService.isLoanProduct && loanDetailsData.timeline?.actualDisbursementDate) {
+          <a
+            mat-tab-link
+            [routerLink]="['./post-dated-checks']"
+            [queryParams]="{
+              productType: loanProductService.productType.value
+            }"
+            routerLinkActive
+            #postDatedChecks="routerLinkActive"
+            [active]="postDatedChecks.isActive"
+          >
+            {{ 'labels.heading.Post-Dated Checks' | translate }}
+          </a>
+        }
         @if (loanProductService.isLoanProduct && loanDetailsData.multiDisburseLoan) {
           <a
             mat-tab-link

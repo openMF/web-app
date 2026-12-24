@@ -2514,7 +2514,9 @@
       "Clear filters": "Cancella filtri",
       "Clear selection": "Cancella selezione",
       "View Error Log": "Visualizza registro degli errori",
-      "Open": "Apri"
+      "Open": "Apri",
+      "Bounce": "Segna come respinto",
+      "Add Check": "Aggiungi assegno"
     },
     "catalogs": {
       "% Amount": "Quantità",
@@ -3571,7 +3573,10 @@
       "Session": "Sessione",
       "Unsaved Changes": "Modifiche non salvate",
       "Why the last run failed": "Perché l’ultima esecuzione non è riuscita",
-      "Approved Amount History": "Cronologia dell'importo approvato"
+      "Approved Amount History": "Cronologia dell'importo approvato",
+      "Post-Dated Checks": "Assegni postdatati",
+      "Edit Post-Dated Check": "Modifica assegno postdatato",
+      "Bounce Post-Dated Check": "Segna assegno postdatato come respinto"
     },
     "inputs": {
       "Search by name or GL code": "Cerca per nome o codice contabile",
@@ -5725,7 +5730,11 @@
       "New Approved Amount": "Nuovo importo approvato",
       "New Available Disbursement Amount": "Nuovo importo disponibile per l'erogazione",
       "Date of Change": "Data della modifica",
-      "Old Approved Amount": "Importo approvato precedente"
+      "Old Approved Amount": "Importo approvato precedente",
+      "Bank Name": "Nome della banca",
+      "Bounced": "Respinto",
+      "Add Post-Dated Checks": "Aggiungi assegni postdatati",
+      "Replacement Check Number": "Numero dell'assegno sostitutivo"
     },
     "links": {
       "Community": "Comunità",
@@ -7352,7 +7361,17 @@
       "Allowed range": "Consentito: da {{min}} a {{max}}",
       "After this change": "Dopo questa modifica l'importo approvato sarà {{approved}} e {{available}} saranno disponibili per l'erogazione.",
       "The approved amount has not been changed": "L'importo approvato non è ancora stato modificato.",
-      "The approved amount history could not be loaded": "Impossibile caricare la cronologia dell'importo approvato."
+      "The approved amount history could not be loaded": "Impossibile caricare la cronologia dell'importo approvato.",
+      "Bounced check replacement hint": "Questo assegno sarà segnato come respinto. Inserisci l'assegno che lo sostituisce.",
+      "Must be a positive whole number": "Deve essere un numero intero positivo",
+      "Replacement check number must differ": "L'assegno sostitutivo deve avere un numero diverso",
+      "No post-dated checks": "Per questo prestito non sono stati registrati assegni postdatati. Si aggiungono all'erogazione del prestito.",
+      "Repayment schedule could not be loaded": "Impossibile caricare il piano di rimborso.",
+      "No installments for post-dated checks": "Questo prestito non ha rate da pagare per cui emettere assegni.",
+      "Only one check per installment": "Ogni rata può avere un solo assegno.",
+      "Check numbers must be unique": "Ogni assegno deve avere un numero diverso.",
+      "Post-dated checks could not be loaded": "Impossibile caricare gli assegni postdatati.",
+      "Post-dated checks are only available for loans": "Gli assegni postdatati sono disponibili solo per i prestiti."
     },
     "permissions": {
       "actions": {
