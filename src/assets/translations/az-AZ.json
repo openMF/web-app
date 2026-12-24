@@ -6984,6 +6984,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Windows və Linux-da forma sahələrindəki AltGr düymə birləşmələri qısayolları işə salmır.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Masaüstü sistem qısayolları ilə münaqişələrin qarşısını almaq üçün Hesabatı icra et P, Çıxış et isə O istifadə edir.",
       "Request sent for approval": "#{{commandId}} nömrəli sorğu təsdiq üçün göndərildi. Yoxlayıcı onu yoxlayıcı qutusunda təsdiqlədikdən sonra qüvvəyə minəcək.",
+      "Reschedule sent but penalties not waived": "Yenidən planlaşdırma sorğusu təsdiqə göndərildi, lakin seçilmiş cərimələrin hamısı bağışlanmadı. Haqlar tabını yoxlayın.",
       "Sent for approval": "Sorğu təsdiq üçün göndərildi. Yoxlayıcı onu yoxlayıcı qutusunda təsdiqlədikdən sonra qüvvəyə minəcək.",
       "No description": "Təsvir yoxdur",
       "No reports found": "Hesabat tapılmadı.",

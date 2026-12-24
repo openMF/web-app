@@ -7310,6 +7310,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "En Windows y Linux, las combinaciones de teclas AltGr en campos de formulario no activan atajos.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Ejecutar reporte usa P y Cerrar sesión usa O para evitar conflictos con los atajos del sistema de escritorio.",
       "Request sent for approval": "La solicitud #{{commandId}} fue enviada para aprobación. Se aplicará cuando un verificador la apruebe en la bandeja del verificador.",
+      "Reschedule sent but penalties not waived": "La solicitud de reprogramación se envió para aprobación, pero no se condonaron todas las penalizaciones seleccionadas. Revise la pestaña Comisiones.",
       "Sent for approval": "La solicitud fue enviada para aprobación. Se aplicará cuando un verificador la apruebe en la bandeja del verificador.",
       "No description": "Sin descripción",
       "No reports found": "No se encontraron reportes.",
