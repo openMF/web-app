@@ -6012,6 +6012,7 @@
       "No offices match the search": "Hledání neodpovídá žádná kancelář.",
       "Manage employees description": "Zaměstnanci vaší organizace seskupení podle kanceláře, ve které pracují.",
       "Showing employees of total": "Zobrazeno {{shown}} z {{total}} zaměstnanců",
+      "Showing share products of total": "Zobrazeno {{shown}} z {{total}} akciových produktů",
       "No employees match the search": "Hledání neodpovídá žádný zaměstnanec.",
       "Selected offices of total": "Vybráno {{selected}} z {{total}} kanceláří",
       "Selecting an office also selects its sub-offices": "Výběrem kanceláře se vyberou i její podřízené kanceláře.",

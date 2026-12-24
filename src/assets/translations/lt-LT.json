@@ -6011,6 +6011,7 @@
       "No offices match the search": "Paieškos neatitinka nė vienas skyrius.",
       "Manage employees description": "Jūsų organizacijos darbuotojai, sugrupuoti pagal skyrių, kuriame jie dirba.",
       "Showing employees of total": "Rodoma darbuotojų: {{shown}} iš {{total}}",
+      "Showing share products of total": "Rodoma akcijų produktų: {{shown}} iš {{total}}",
       "No employees match the search": "Paieškos neatitinka nė vienas darbuotojas.",
       "Selected offices of total": "Pasirinkta skyrių: {{selected}} iš {{total}}",
       "Selecting an office also selects its sub-offices": "Pasirinkus skyrių, pasirenkami ir jo pavaldūs skyriai.",

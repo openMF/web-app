@@ -6006,6 +6006,7 @@
       "No offices match the search": "Ninguna sucursal coincide con la búsqueda.",
       "Manage employees description": "Empleados de su organización, agrupados por la sucursal en la que trabajan.",
       "Showing employees of total": "Mostrando {{shown}} de {{total}} empleados",
+      "Showing share products of total": "Mostrando {{shown}} de {{total}} productos de acciones",
       "No employees match the search": "Ningún empleado coincide con la búsqueda.",
       "Selected offices of total": "{{selected}} de {{total}} sucursales seleccionadas",
       "Selecting an office also selects its sub-offices": "Al seleccionar una sucursal también se seleccionan sus subsucursales.",

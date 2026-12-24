@@ -6011,6 +6011,7 @@
       "No offices match the search": "Hakuna ofisi inayolingana na utafutaji.",
       "Manage employees description": "Wafanyakazi wa shirika lako, wamepangwa kwa ofisi wanayofanyia kazi.",
       "Showing employees of total": "Inaonyesha wafanyakazi {{shown}} kati ya {{total}}",
+      "Showing share products of total": "Inaonyesha bidhaa za hisa {{shown}} kati ya {{total}}",
       "No employees match the search": "Hakuna mfanyakazi anayelingana na utafutaji.",
       "Selected offices of total": "Ofisi {{selected}} kati ya {{total}} zimechaguliwa",
       "Selecting an office also selects its sub-offices": "Kuchagua ofisi pia huchagua ofisi zake ndogo.",

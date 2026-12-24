@@ -6013,6 +6013,7 @@
       "No offices match the search": "Keine Filialen entsprechen der Suche.",
       "Manage employees description": "Mitarbeiter Ihrer Organisation, gruppiert nach der Filiale, in der sie arbeiten.",
       "Showing employees of total": "{{shown}} von {{total}} Mitarbeitern werden angezeigt",
+      "Showing share products of total": "{{shown}} von {{total}} Aktienprodukten werden angezeigt",
       "No employees match the search": "Keine Mitarbeiter entsprechen der Suche.",
       "Selected offices of total": "{{selected}} von {{total}} Filialen ausgewählt",
       "Selecting an office also selects its sub-offices": "Wenn Sie eine Filiale auswählen, werden auch ihre Unterfilialen ausgewählt.",

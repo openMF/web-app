@@ -6011,6 +6011,7 @@
       "No offices match the search": "खोजसँग मेल खाने कुनै कार्यालय छैन।",
       "Manage employees description": "तपाईंको संस्थाका कर्मचारीहरू, उनीहरूले काम गर्ने कार्यालय अनुसार समूहबद्ध।",
       "Showing employees of total": "{{total}} मध्ये {{shown}} कर्मचारीहरू देखाइँदै",
+      "Showing share products of total": "{{total}} मध्ये {{shown}} शेयर उत्पादनहरू देखाइँदै",
       "No employees match the search": "खोजसँग मेल खाने कुनै कर्मचारी छैन।",
       "Selected offices of total": "{{total}} मध्ये {{selected}} कार्यालयहरू चयन गरिएका",
       "Selecting an office also selects its sub-offices": "कार्यालय चयन गर्दा यसका उप-कार्यालयहरू पनि चयन हुन्छन्।",

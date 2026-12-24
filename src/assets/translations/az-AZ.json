@@ -5685,6 +5685,7 @@
       "No offices match the search": "Axtarışa uyğun filial yoxdur.",
       "Manage employees description": "Təşkilatınızın əməkdaşları, işlədikləri filiala görə qruplaşdırılıb.",
       "Showing employees of total": "{{total}} əməkdaşdan {{shown}} əməkdaş göstərilir",
+      "Showing share products of total": "{{total}} pay məhsulundan {{shown}} pay məhsulu göstərilir",
       "No employees match the search": "Axtarışa uyğun əməkdaş yoxdur.",
       "Selected offices of total": "{{total}} filialdan {{selected}} filial seçilib",
       "Selecting an office also selects its sub-offices": "Filialı seçmək onun alt filiallarını da seçir.",

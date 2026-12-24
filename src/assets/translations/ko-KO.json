@@ -6011,6 +6011,7 @@
       "No offices match the search": "검색과 일치하는 지점이 없습니다.",
       "Manage employees description": "근무하는 지점별로 묶은 조직의 직원입니다.",
       "Showing employees of total": "전체 {{total}}명 중 {{shown}}명 표시",
+      "Showing share products of total": "전체 {{total}}개 주식 상품 중 {{shown}}개 표시",
       "No employees match the search": "검색과 일치하는 직원이 없습니다.",
       "Selected offices of total": "전체 {{total}}개 지점 중 {{selected}}개 선택됨",
       "Selecting an office also selects its sub-offices": "지점을 선택하면 하위 지점도 함께 선택됩니다.",

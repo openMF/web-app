@@ -6,10 +6,493 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-table {
-  width: 100%;
+:host {
+  display: block;
+  min-width: 0;
+}
 
-  .select-row:hover {
-    cursor: pointer;
+.share-products {
+  --share-products-accent: var(--brand-primary-500, #1074b9);
+  --share-products-lock: #b26a00;
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .share-products {
+  --share-products-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --share-products-lock: #ffb74d;
+}
+
+// The lightened accent needs dark text on the selected chip.
+:host-context(.dark-theme) .share-products-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.share-products-icon-start {
+  margin-inline-end: 8px;
+}
+
+.share-products-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+// ===== Summary =====
+.share-products-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--share-products-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.share-products-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--share-products-accent);
+  background-color: color-mix(in srgb, var(--share-products-accent) 12%, transparent);
+  font-size: 18px;
+}
+
+.share-products-summary-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.share-products-summary-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.share-products-summary-count {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+// Some products did not load. The amber of the lock-in badge reads as a warning in both themes.
+.share-products-summary-warning {
+  margin: 4px 0 0;
+  color: var(--share-products-lock);
+}
+
+// ===== Chips =====
+.share-products-chips .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+  --mat-chip-container-shape-radius: 16px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--share-products-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--share-products-accent);
+  }
+}
+
+.share-products-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+// ===== Layout =====
+.share-products-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.share-products-card,
+.share-products-detail {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.share-products-card {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+// ===== Search and filters =====
+.share-products-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.share-products-search {
+  flex: 1 1 200px;
+  max-width: 400px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+// Material gives the fields a fixed width, which would push the chips to a second line.
+.share-products-search,
+.share-products-select {
+  ::ng-deep .mat-mdc-form-field-infix {
+    width: auto;
+    min-width: 0;
+  }
+}
+
+.share-products-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.share-products-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.share-products-select {
+  flex: 0 0 112px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.share-products-select-wide {
+  flex-basis: 176px;
+}
+
+// ===== Table =====
+.share-products-table-wrapper {
+  overflow-x: auto;
+}
+
+.share-products-table {
+  --mat-table-row-item-container-height: 64px;
+  --mat-table-header-container-height: 48px;
+
+  width: 100%;
+  background-color: transparent;
+
+  .mat-mdc-header-cell {
+    color: var(--ds-text-2);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .mat-mdc-cell {
+    padding-block: 8px;
+  }
+}
+
+.share-products-name-cell {
+  min-width: 200px;
+  overflow-wrap: anywhere;
+}
+
+.share-products-name {
+  display: block;
+  font-weight: 500;
+}
+
+.share-products-value-cell {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  .share-products-secondary {
+    display: block;
+  }
+}
+
+.share-products-empty {
+  color: var(--ds-text-3);
+}
+
+.share-products-actions-cell {
+  width: 56px;
+  text-align: end;
+
+  button {
+    --mat-icon-button-icon-size: 18px;
+
+    color: var(--ds-text-3);
+  }
+
+  button:hover,
+  button:focus-visible {
+    color: var(--share-products-accent);
+  }
+}
+
+// Hover gives a light tint and a faint left bar; the selected row uses a stronger
+// tint and a solid bar, so the two stay distinguishable.
+.share-products-row {
+  --share-products-row-background: transparent;
+
+  background-color: var(--share-products-row-background);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+
+  &:hover,
+  &:focus-visible {
+    --share-products-row-background: color-mix(in srgb, var(--share-products-accent) 6%, transparent);
+
+    box-shadow: inset 4px 0 0 color-mix(in srgb, var(--share-products-accent) 40%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--share-products-accent);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.share-products-row.share-products-row-selected {
+  --share-products-row-background: color-mix(in srgb, var(--share-products-accent) 12%, transparent);
+
+  box-shadow: inset 4px 0 0 var(--share-products-accent);
+}
+
+// The dark theme stripes the rows of every table with !important, which would hide the tints.
+:host-context(.dark-theme) .share-products .share-products-table .share-products-row {
+  background-color: var(--share-products-row-background) !important;
+}
+
+// ===== Empty message =====
+.share-products-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// ===== Badges =====
+.share-products-badge {
+  --share-products-badge-tone: var(--ds-text-2);
+  --share-products-badge-bg: var(--ds-surface-alt);
+
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  min-height: 24px;
+  border-radius: 12px;
+  color: var(--share-products-badge-tone);
+  background-color: var(--share-products-badge-bg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.share-products-badge-lock {
+  --share-products-badge-tone: var(--share-products-lock);
+  --share-products-badge-bg: color-mix(in srgb, var(--share-products-lock) 12%, transparent);
+
+  .share-products-icon-start {
+    margin-inline-end: 4px;
+  }
+}
+
+// ===== Details panel =====
+.share-products-detail {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 360px;
+  max-width: 360px;
+  padding: 16px 24px 24px;
+}
+
+.share-products-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.share-products-detail-title {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.share-products-detail-list {
+  display: grid;
+  grid-template-columns: 40% auto;
+  gap: 8px 16px;
+  margin: 8px 0 0;
+
+  dt {
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .share-products-secondary {
+    display: block;
+    font-weight: 400;
+  }
+}
+
+.share-products-detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.share-products-detail-description {
+  margin: 16px 0 0;
+  color: var(--ds-text-2);
+  overflow-wrap: anywhere;
+}
+
+.share-products-detail-subtitle {
+  padding-top: 16px;
+  margin: 16px 0 8px;
+  border-top: 1px solid var(--ds-border);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+// ===== Market prices and charges =====
+.share-products-entries {
+  padding: 0;
+  margin: 8px 0 0;
+  list-style: none;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius, 8px);
+}
+
+.share-products-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 16px;
+
+  & + & {
+    border-top: 1px solid var(--ds-border);
+  }
+}
+
+.share-products-entry-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.share-products-entry-title {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.share-products-entry-value {
+  flex: none;
+  color: var(--share-products-accent);
+  font-size: 16px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.share-products-extras-message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 24px 0 0;
+  color: var(--ds-text-2);
+
+  p {
+    margin: 0;
+  }
+}
+
+.share-products-detail-loading {
+  margin-top: 24px;
+}
+
+.share-products-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+
+  button {
+    flex: 1;
+  }
+}
+
+// ===== Narrow screens: the details panel moves below the table =====
+@media (width <= 1100px) {
+  .share-products-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .share-products-detail {
+    position: static;
+    flex-basis: auto;
+    max-width: none;
+  }
+}
+
+@media (width <= 600px) {
+  .share-products {
+    padding: 16px 0;
+  }
+
+  .share-products-filters {
+    margin-inline-start: 0;
+  }
+
+  .share-products-select {
+    flex: 1 1 144px;
   }
 }

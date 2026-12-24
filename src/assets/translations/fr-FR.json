@@ -6011,6 +6011,7 @@
       "No offices match the search": "Aucun bureau ne correspond à la recherche.",
       "Manage employees description": "Employés de votre organisation, regroupés par le bureau où ils travaillent.",
       "Showing employees of total": "Affichage de {{shown}} employés sur {{total}}",
+      "Showing share products of total": "Affichage de {{shown}} produits d’actions sur {{total}}",
       "No employees match the search": "Aucun employé ne correspond à la recherche.",
       "Selected offices of total": "{{selected}} bureaux sélectionnés sur {{total}}",
       "Selecting an office also selects its sub-offices": "La sélection d'un bureau sélectionne aussi ses sous-bureaux.",

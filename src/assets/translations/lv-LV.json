@@ -6011,6 +6011,7 @@
       "No offices match the search": "Meklēšanai neatbilst neviens birojs.",
       "Manage employees description": "Jūsu organizācijas darbinieki, sagrupēti pēc biroja, kurā viņi strādā.",
       "Showing employees of total": "Rāda {{shown}} no {{total}} darbiniekiem",
+      "Showing share products of total": "Rāda {{shown}} no {{total}} akciju produktiem",
       "No employees match the search": "Meklēšanai neatbilst neviens darbinieks.",
       "Selected offices of total": "Atlasīti {{selected}} no {{total}} birojiem",
       "Selecting an office also selects its sub-offices": "Atlasot biroju, tiek atlasīti arī tā pakārtotie biroji.",

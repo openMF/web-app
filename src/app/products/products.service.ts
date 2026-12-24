@@ -11,11 +11,24 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 
 /** rxjs Imports */
-import { Observable } from 'rxjs';
+import { EMPTY, Observable, defer } from 'rxjs';
+import { expand, last, map, tap } from 'rxjs/operators';
 
 /** Custom Services */
 import { SettingsService } from 'app/settings/settings.service';
 import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
+
+/** Most rows Fineract returns in one page of a list. */
+export const FINERACT_MAX_PAGE_SIZE = 100;
+
+/** Most times to load the pages of a list, while rows are missing. */
+export const FETCH_ALL_PAGES_ATTEMPTS = 3;
+
+/** A page of a list, as Fineract returns it. */
+interface PagedResponse<T = any> {
+  totalFilteredRecords?: number;
+  pageItems?: T[];
+}
 
 /**
  * Products service.
@@ -84,10 +97,16 @@ export class ProductsService {
   }
 
   /**
+   * Fineract returns the share products a page at a time, so every page is loaded.
    * @returns {Observable<any>} Share products data
    */
   getShareProducts(): Observable<any> {
-    return this.http.get('/products/share');
+    return this.fetchAllPages((offset, limit, fresh) =>
+      this.http.get<PagedResponse>('/products/share', {
+        params: new HttpParams().set('offset', offset).set('limit', limit),
+        context: new HttpContext().set(BYPASS_HTTP_CACHE, fresh)
+      })
+    );
   }
 
   createShareProduct(shareProduct: string): Observable<any> {
@@ -689,5 +708,76 @@ export class ProductsService {
    */
   deleteWrokingCapitalNearBreach(nearBreachId: number): Observable<any> {
     return this.http.delete(`/working-capital/near-breach/${nearBreachId}`);
+  }
+
+  /**
+   * Loads every page of a list, until as many rows as Fineract counts are loaded.
+   * A list without an order, such as the share products, can repeat a row on a later page and so skip
+   * another. The pages are then loaded again, and each row is kept once by its ID, until no row is missing
+   * or the attempts run out. The total stays the one Fineract counts, so a caller can tell when rows are missing.
+   * @param fetchPage Loads the page that starts at an offset, from the server and not the cache when fresh,
+   * as a cached page would repeat the rows that are missing.
+   * @param pageSize Rows to ask for in each page.
+   * @param attempts Most times to load the pages.
+   */
+  private fetchAllPages<T extends { id?: number | string }>(
+    fetchPage: (offset: number, limit: number, fresh: boolean) => Observable<PagedResponse<T>>,
+    pageSize = FINERACT_MAX_PAGE_SIZE,
+    attempts = FETCH_ALL_PAGES_ATTEMPTS
+  ): Observable<{ pageItems: T[]; totalFilteredRecords: number }> {
+    const itemsOf = (response: PagedResponse<T>) => (Array.isArray(response?.pageItems) ? response.pageItems : []);
+    const totalOf = (response: PagedResponse<T>) =>
+      typeof response?.totalFilteredRecords === 'number' ? response.totalFilteredRecords : null;
+
+    /** Loads the pages once, from the first. */
+    const loadPages = (fresh: boolean) => {
+      const loadPage = (offset: number) =>
+        fetchPage(offset, pageSize, fresh).pipe(map((response) => ({ offset, response })));
+      return loadPage(0).pipe(
+        expand(({ offset, response }) => {
+          const items = itemsOf(response);
+          const total = totalOf(response);
+          const nextOffset = offset + items.length;
+          const hasMore = items.length > 0 && (total !== null ? nextOffset < total : items.length >= pageSize);
+          return hasMore ? loadPage(nextOffset) : EMPTY;
+        })
+      );
+    };
+
+    return defer(() => {
+      const rows = new Map<number | string, T>();
+      const rowsWithoutId: T[] = [];
+      let total = 0;
+
+      const load = (attempt: number) =>
+        loadPages(attempt > 1).pipe(
+          tap(({ response }) => {
+            total = Math.max(total, totalOf(response) ?? 0);
+            for (const item of itemsOf(response)) {
+              if (item?.id != null) {
+                rows.set(item.id, item);
+              } else if (attempt === 1) {
+                // A row without an ID cannot be told apart from itself on a later attempt.
+                rowsWithoutId.push(item);
+              }
+            }
+          }),
+          last(),
+          map(() => attempt)
+        );
+      const loaded = () => rows.size + rowsWithoutId.length;
+
+      return load(1).pipe(
+        expand((attempt) => (loaded() < total && attempt < attempts ? load(attempt + 1) : EMPTY)),
+        last(),
+        map(() => {
+          const pageItems = [
+            ...rows.values(),
+            ...rowsWithoutId
+          ];
+          return { pageItems, totalFilteredRecords: Math.max(total, pageItems.length) };
+        })
+      );
+    });
   }
 }

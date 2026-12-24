@@ -6012,6 +6012,7 @@
       "No offices match the search": "No offices match the search.",
       "Manage employees description": "Employees of your organization, grouped by the office they work in.",
       "Showing employees of total": "Showing {{shown}} of {{total}} employees",
+      "Showing share products of total": "Showing {{shown}} of {{total}} share products",
       "No employees match the search": "No employees match the search.",
       "Selected offices of total": "{{selected}} of {{total}} offices selected",
       "Selecting an office also selects its sub-offices": "Selecting an office also selects its sub-offices.",
