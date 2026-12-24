@@ -1329,6 +1329,21 @@ describe('SavingsAccountDepositComponent', () => {
         expect(component.customerStatusLabel({ status: { value: 'Dormant' } })).toBe('labels.catalogs.Unknown');
         expect(component.customerStatusLabel({})).toBeNull();
       });
+
+      it('shows the currency Retry button in the user language instead of a raw key', () => {
+        lookup();
+        component.selectedSavingsAccount = { ...fineractActiveAccount, currency: undefined };
+        for (const locale of [
+          'en-US',
+          'es-MX',
+          'de-DE',
+          'fr-FR'
+        ]) {
+          translate.use(locale);
+          render();
+          expect(texts('[data-testid="retry-deposit-currency"]')).toEqual([catalog(locale).labels.buttons.Retry]);
+        }
+      });
     });
 
     it('distinguishes available balance, account balance, zero and absent amounts', () => {
