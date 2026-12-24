@@ -262,4 +262,61 @@ describe('PositiveNumberDirective', () => {
     toggleInputEl.dispatchEvent(event);
     expect(event.defaultPrevented).toBe(false);
   });
+
+  it('should reject comma-formatted decimal and grouped paste values without mutating input', () => {
+    inputEl.value = '10';
+    const clipboardData = { getData: () => '1,25' };
+    const pasteEvent = new Event('paste', { bubbles: true, cancelable: true }) as ClipboardEvent;
+    Object.defineProperty(pasteEvent, 'clipboardData', { value: clipboardData });
+
+    inputEl.dispatchEvent(pasteEvent);
+
+    expect(pasteEvent.defaultPrevented).toBe(true);
+    expect(inputEl.value).toBe('10');
+
+    const groupedClipboard = { getData: () => '1.234,56' };
+    const groupedPasteEvent = new Event('paste', {
+      bubbles: true,
+      cancelable: true
+    }) as ClipboardEvent;
+    Object.defineProperty(groupedPasteEvent, 'clipboardData', { value: groupedClipboard });
+
+    inputEl.dispatchEvent(groupedPasteEvent);
+
+    expect(groupedPasteEvent.defaultPrevented).toBe(true);
+    expect(inputEl.value).toBe('10');
+  });
+
+  it('should sanitize leading/trailing spaces on paste without wiping existing value', () => {
+    inputEl.type = 'text';
+    inputEl.value = '42';
+    inputEl.setSelectionRange(2, 2);
+    const clipboardData = { getData: () => ' 5 ' };
+    const pasteEvent = new Event('paste', { bubbles: true, cancelable: true }) as ClipboardEvent;
+    Object.defineProperty(pasteEvent, 'clipboardData', { value: clipboardData });
+
+    inputEl.dispatchEvent(pasteEvent);
+
+    expect(pasteEvent.defaultPrevented).toBe(true);
+    expect(inputEl.value).toBe('425');
+  });
+
+  it('should reject signed and spaced comma-decimal paste without changing value', () => {
+    for (const pasted of [
+      '+1,25',
+      '-1,25',
+      '1 234,56'
+    ]) {
+      inputEl.type = 'text';
+      inputEl.value = '42';
+      const clipboardData = { getData: () => pasted };
+      const pasteEvent = new Event('paste', { bubbles: true, cancelable: true }) as ClipboardEvent;
+      Object.defineProperty(pasteEvent, 'clipboardData', { value: clipboardData });
+
+      inputEl.dispatchEvent(pasteEvent);
+
+      expect(pasteEvent.defaultPrevented).toBe(true);
+      expect(inputEl.value).toBe('42');
+    }
+  });
 });
