@@ -7,8 +7,9 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { finalize, takeUntil } from 'rxjs';
 import {
   MatDialogRef,
   MAT_DIALOG_DATA,
@@ -23,6 +24,12 @@ import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import {
+  FamilyMemberProfessionService,
+  NEW_PROFESSION,
+  linkNewProfessionField
+} from 'app/clients/services/family-member-profession.service';
+import { environment } from 'environments/environment';
 
 /**
  * Client Family Members Dialog
@@ -47,6 +54,18 @@ export class ClientFamilyMemberDialogComponent implements OnInit {
   data = inject(MAT_DIALOG_DATA);
   private settingsService = inject(SettingsService);
   private destroyRef = inject(DestroyRef);
+  private professionService = inject(FamilyMemberProfessionService);
+
+  /** Profession option value for typing a new profession. */
+  readonly newProfession = NEW_PROFESSION;
+
+  /** True when the deployment lets users add a missing profession from the form. */
+  get allowNewProfession(): boolean {
+    return environment.enableNewFamilyMemberProfession;
+  }
+
+  /** True while a typed profession is being added. */
+  readonly saving = signal(false);
 
   /** Maximum Due Date allowed. */
   maxDate = new Date();
@@ -57,6 +76,7 @@ export class ClientFamilyMemberDialogComponent implements OnInit {
   ngOnInit() {
     this.maxDate = this.settingsService.businessDate;
     this.createFamilyMemberForm();
+    linkNewProfessionField(this.familyMemberForm, this.destroyRef);
     if (this.data.context === 'Edit') {
       this.familyMemberForm.patchValue({
         firstName: this.data.member.firstName,
@@ -140,6 +160,7 @@ export class ClientFamilyMemberDialogComponent implements OnInit {
         Validators.required
       ],
       professionId: [''],
+      newProfession: [''],
       maritalStatusId: [''],
       dateOfBirth: ['']
     });
@@ -150,9 +171,7 @@ export class ClientFamilyMemberDialogComponent implements OnInit {
    */
   get familyMember() {
     // Get form values including disabled controls like age
-    const formValue = {
-      ...this.familyMemberForm.getRawValue()
-    };
+    const { newProfession, ...formValue } = this.familyMemberForm.getRawValue();
 
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -187,5 +206,24 @@ export class ClientFamilyMemberDialogComponent implements OnInit {
     }
 
     return familyMember;
+  }
+
+  /**
+   * Adds a typed profession to the profession list if needed, then closes the dialog with the member.
+   */
+  confirm() {
+    if (this.saving()) {
+      return;
+    }
+    const member = this.familyMember;
+    this.saving.set(true);
+    this.professionService
+      .resolveProfessionId(member.professionId, this.familyMemberForm.get('newProfession').value, this.data.options)
+      .pipe(
+        takeUntil(this.dialogRef.beforeClosed()),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.saving.set(false))
+      )
+      .subscribe((professionId) => this.dialogRef.close({ member: { ...member, professionId } }));
   }
 }

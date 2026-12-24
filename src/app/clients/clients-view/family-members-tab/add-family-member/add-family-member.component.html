@@ -127,6 +127,11 @@
               {{ profession.name | translateKey: 'catalogs' }}
             </mat-option>
           }
+          @if (allowNewProfession) {
+            <mat-option *mifosxHasPermission="'CREATE_CODEVALUE'" [value]="newProfession">
+              {{ 'labels.inputs.New Profession' | translate }}
+            </mat-option>
+          }
         </mat-select>
       </mat-form-field>
 
@@ -140,6 +145,19 @@
           }
         </mat-select>
       </mat-form-field>
+
+      @if (addFamilyMemberForm.controls.professionId.value === newProfession) {
+        <mat-form-field class="flex-fill">
+          <mat-label>{{ 'labels.inputs.New Profession' | translate }}</mat-label>
+          <input matInput required formControlName="newProfession" />
+          @if (addFamilyMemberForm.controls.newProfession.hasError('required')) {
+            <mat-error>
+              {{ 'labels.inputs.New Profession' | translate }} {{ 'labels.commons.is' | translate }}
+              <strong>{{ 'labels.commons.required' | translate }}</strong>
+            </mat-error>
+          }
+        </mat-form-field>
+      }
 
       <mat-form-field class="flex-fill" (click)="dueDatePicker.open()">
         <mat-label>{{ 'labels.inputs.Date Of Birth' | translate }}</mat-label>
@@ -159,7 +177,7 @@
 
     <div class="layout-row gap-32px layout-align-center">
       <button type="button" mat-raised-button [routerLink]="['../']">{{ 'labels.buttons.Cancel' | translate }}</button>
-      <button type="submit" mat-raised-button color="primary" [disabled]="!addFamilyMemberForm.valid">
+      <button type="submit" mat-raised-button color="primary" [disabled]="!addFamilyMemberForm.valid || saving()">
         {{ 'labels.buttons.Submit' | translate }}
       </button>
     </div>

@@ -7,10 +7,11 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
+import { finalize, switchMap } from 'rxjs';
 
 /** Custom Services */
 import { ClientsService } from '../../../clients.service';
@@ -18,6 +19,12 @@ import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import {
+  FamilyMemberProfessionService,
+  NEW_PROFESSION,
+  linkNewProfessionField
+} from 'app/clients/services/family-member-profession.service';
+import { environment } from 'environments/environment';
 
 /**
  * Add Family Member Component
@@ -40,6 +47,18 @@ export class AddFamilyMemberComponent implements OnInit {
   private clientsService = inject(ClientsService);
   private settingsService = inject(SettingsService);
   private destroyRef = inject(DestroyRef);
+  private professionService = inject(FamilyMemberProfessionService);
+
+  /** Profession option value for typing a new profession. */
+  readonly newProfession = NEW_PROFESSION;
+
+  /** True when the deployment lets users add a missing profession from the form. */
+  get allowNewProfession(): boolean {
+    return environment.enableNewFamilyMemberProfession;
+  }
+
+  /** True while the family member is being saved. */
+  readonly saving = signal(false);
 
   /** Maximum Due Date allowed. */
   maxDate = new Date();
@@ -70,6 +89,7 @@ export class AddFamilyMemberComponent implements OnInit {
   ngOnInit() {
     this.maxDate = this.settingsService.businessDate;
     this.createAddFamilyMemberForm();
+    linkNewProfessionField(this.addFamilyMemberForm, this.destroyRef);
     this.addFamilyMemberForm
       .get('dateOfBirth')
       .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
@@ -129,6 +149,7 @@ export class AddFamilyMemberComponent implements OnInit {
         Validators.required
       ],
       professionId: [''],
+      newProfession: [''],
       maritalStatusId: [''],
       dateOfBirth: ['']
     });
@@ -138,10 +159,11 @@ export class AddFamilyMemberComponent implements OnInit {
    * Submits the form and adds the family member
    */
   submit() {
+    if (this.saving()) {
+      return;
+    }
     // Get form values including disabled controls like age
-    const formValue = {
-      ...this.addFamilyMemberForm.getRawValue()
-    };
+    const { newProfession, ...formValue } = this.addFamilyMemberForm.getRawValue();
 
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -168,8 +190,18 @@ export class AddFamilyMemberComponent implements OnInit {
       locale
     };
 
-    this.clientsService.addFamilyMember(this.clientId, data).subscribe((res) => {
-      this.router.navigate(['../'], { relativeTo: this.route });
-    });
+    const clientId = this.clientId;
+    this.saving.set(true);
+    this.professionService
+      .resolveProfessionId(data.professionId, newProfession, this.addFamilyMemberTemplate)
+      .pipe(
+        // Leaving the page stops the profession lookup, but not a member save already sent.
+        takeUntilDestroyed(this.destroyRef),
+        switchMap((professionId) => this.clientsService.addFamilyMember(clientId, { ...data, professionId })),
+        finalize(() => this.saving.set(false))
+      )
+      .subscribe(() => {
+        this.router.navigate(['../'], { relativeTo: this.route });
+      });
   }
 }
