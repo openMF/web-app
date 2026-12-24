@@ -9325,7 +9325,14 @@
     "viewClosing": "Peržiūrėti uždarymą",
     "completedAt": "Baigta",
     "continue": "Tęsti",
-    "checksTitle": "Galutinio kasos uždarymo čekiai"
+    "checksTitle": "Galutinio kasos uždarymo čekiai",
+    "authorizationTitle": "Vyriausiojo kasininko autorizavimas",
+    "authorizationRequired": "Kiekvieną dienos pabaigos uždarymą, net ir subalansuotą, turi patvirtinti vyriausiasis kasininkas. Paprašykite jo čia įvesti savo naudotojo vardą ir slaptažodį. Niekada nesidalykite slaptažodžiais.",
+    "authorizationEligibility": "Vyriausiasis kasininkas turi būti kitas asmuo nei jūs ir šios kasos kasininkas, turėti teisę tvirtinti uždarymus ir šiandien būti gavęs vyriausiojo kasininko paskirstymą kiekviena šios kasos naudojama valiuta.",
+    "authorizationKeyHint": "Paties vyriausiojo kasininko slaptažodis",
+    "authorizationRejected": "Niekas neįrašyta. Patikrinkite naudotojo vardą, slaptažodį ir reikalavimus, tada bandykite dar kartą.",
+    "balancesChanged": "Kasos likučiai pasikeitė. Peržiūrėkite atnaujintas sumas ir paprašykite vyriausiojo kasininko jas patvirtinti iš naujo.",
+    "awaitingAuthorization": "Kasa vis dar atidaryta ir niekas neįrašyta. Norėdami ją uždaryti, pasirinkite Tęsti ir paprašykite vyriausiojo kasininko patvirtinti uždarymą."
   },
   "transactionReversal": {
     "date": "Pervedimo data",

@@ -9318,7 +9318,14 @@
     "type": "Type",
     "bank": "Bank",
     "username": "User",
-    "cashierId": "Cashier"
+    "cashierId": "Cashier",
+    "authorizationTitle": "Primary Cashier Authorization",
+    "authorizationRequired": "A primary cashier must authorize every end-of-day closing, even a balanced one. Ask them to enter their own username and password here. Never share passwords.",
+    "authorizationEligibility": "The primary cashier must be a different person from you and from this register's cashier, have permission to authorize closings, and have received a head cashier allocation today in every currency this register uses.",
+    "authorizationKeyHint": "The primary cashier's own password",
+    "authorizationRejected": "Nothing was recorded. Check the username, the password and the requirements, then try again.",
+    "balancesChanged": "The register balances changed. Review the updated totals, then ask the primary cashier to authorize them again.",
+    "awaitingAuthorization": "The register is still open and nothing was recorded. To close it, select Continue and ask a primary cashier to authorize the closing."
   },
   "transactionReversal": {
     "date": "Transaction Date",
