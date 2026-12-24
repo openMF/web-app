@@ -321,11 +321,12 @@ export class FixedDepositProductInterestRateChartStepComponent implements OnInit
         const incentive = {
           ...(incentiveData.id != null ? { id: incentiveData.id } : {}),
           amount: incentiveData.amount,
-          attributeName: incentiveData.attributeName,
-          attributeValue: incentiveData.attributeValue,
-          conditionType: incentiveData.conditionType,
-          entityType: incentiveData.entityType,
-          incentiveType: incentiveData.incentiveType
+          attributeName: incentiveData.attributeName.id,
+          // Fineract sends this as text, but the options of the form have numbers
+          attributeValue: Number(incentiveData.attributeValue),
+          conditionType: incentiveData.conditionType.id,
+          entityType: incentiveData.entityType.id,
+          incentiveType: incentiveData.incentiveType.id
         };
         incentives.push(incentive);
       });

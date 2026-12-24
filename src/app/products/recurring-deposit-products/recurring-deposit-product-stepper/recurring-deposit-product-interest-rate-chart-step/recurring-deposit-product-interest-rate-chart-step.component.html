@@ -195,7 +195,7 @@
                         </button>
                       </div>
                       @if (chartSlab.incentives.length) {
-                        <table class="mat-elevation-z1 flex-fill" mat-table [dataSource]="chartSlab.incentives">
+                        <table class="mat-elevation-z1 flex-100" mat-table [dataSource]="chartSlab.incentives">
                           <ng-container matColumnDef="entityType">
                             <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Entity Type' | translate }}</th>
                             <td mat-cell *matCellDef="let incentive">
