@@ -21,7 +21,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CentersService } from 'app/centers/centers.service';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
-import { MatCheckbox } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
@@ -33,8 +32,7 @@ import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.
   templateUrl: './attach-center-meeting.component.html',
   styleUrls: ['./attach-center-meeting.component.scss'],
   imports: [
-    ...STANDALONE_SHARED_IMPORTS,
-    MatCheckbox
+    ...STANDALONE_SHARED_IMPORTS
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -97,7 +95,14 @@ export class AttachCenterMeetingComponent implements OnInit {
         '',
         Validators.required
       ],
-      repeating: [false]
+      frequency: [
+        '',
+        Validators.required
+      ],
+      interval: [
+        '',
+        Validators.required
+      ]
     });
   }
 
@@ -105,62 +110,53 @@ export class AttachCenterMeetingComponent implements OnInit {
    * Subscribes to value changes of controls.
    */
   buildDependencies() {
-    this.centerMeetingForm.get('repeating').valueChanges.subscribe((value: boolean) => {
-      if (value) {
-        this.centerMeetingForm.addControl('frequency', new UntypedFormControl());
-        this.centerMeetingForm.addControl('interval', new UntypedFormControl());
-        this.centerMeetingForm.get('frequency').valueChanges.subscribe((frequency: any) => {
-          this.centerMeetingForm.removeControl('repeatsOnDay');
-          switch (frequency) {
-            case 1: // Daily
-              this.repetitionIntervals = [
-                '1',
-                '2',
-                '3'
-              ];
-              break;
-            case 2: // Weekly
-              this.repetitionIntervals = [
-                '1',
-                '2',
-                '3'
-              ];
-              this.centerMeetingForm.addControl('repeatsOnDay', new UntypedFormControl('', Validators.required));
-              break;
-            case 3: // Monthly
-              this.repetitionIntervals = [
-                '1',
-                '2',
-                '3',
-                '4',
-                '5',
-                '6',
-                '7',
-                '8',
-                '9',
-                '10',
-                '11'
-              ];
-              break;
-            case 4: // Yearly
-              this.repetitionIntervals = [
-                '1',
-                '2',
-                '3',
-                '4',
-                '5'
-              ];
-              break;
-          }
-        });
-        this.centerMeetingForm.patchValue({
-          frequency: 1,
-          interval: '1'
-        });
-      } else {
-        this.centerMeetingForm.removeControl('frequency');
-        this.centerMeetingForm.removeControl('interval');
+    this.centerMeetingForm.get('frequency').valueChanges.subscribe((frequency: any) => {
+      this.centerMeetingForm.removeControl('repeatsOnDay');
+      switch (frequency) {
+        case 1: // Daily
+          this.repetitionIntervals = [
+            '1',
+            '2',
+            '3'
+          ];
+          break;
+        case 2: // Weekly
+          this.repetitionIntervals = [
+            '1',
+            '2',
+            '3'
+          ];
+          this.centerMeetingForm.addControl('repeatsOnDay', new UntypedFormControl('', Validators.required));
+          break;
+        case 3: // Monthly
+          this.repetitionIntervals = [
+            '1',
+            '2',
+            '3',
+            '4',
+            '5',
+            '6',
+            '7',
+            '8',
+            '9',
+            '10',
+            '11'
+          ];
+          break;
+        case 4: // Yearly
+          this.repetitionIntervals = [
+            '1',
+            '2',
+            '3',
+            '4',
+            '5'
+          ];
+          break;
       }
+    });
+    this.centerMeetingForm.patchValue({
+      frequency: 1,
+      interval: '1'
     });
   }
 
@@ -179,6 +175,8 @@ export class AttachCenterMeetingComponent implements OnInit {
     }
     const data = {
       ...centerMeetingFormData,
+      // Fineract refuses a collection meeting that does not repeat.
+      repeating: true,
       title,
       typeId,
       dateFormat,
