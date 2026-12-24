@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { EnvironmentInjector, createEnvironmentInjector } from '@angular/core';
+import { ChangeDetectorRef, EnvironmentInjector, createEnvironmentInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslateModule } from '@ngx-translate/core';
@@ -34,7 +34,8 @@ describe('SavingsAccountChargesStepComponent', () => {
       providers: [
         { provide: MatDialog, useValue: dialog },
         { provide: Dates, useValue: { formatDate: jest.fn(() => '20 March 2100') } },
-        { provide: SettingsService, useValue: { maxFutureDate, businessDate } }
+        { provide: SettingsService, useValue: { maxFutureDate, businessDate } },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } }
       ]
     }).compileComponents();
 
@@ -110,7 +111,8 @@ describe('SavingsAccountChargesStepComponent unconfirmed charge edits', () => {
       providers: [
         { provide: MatDialog, useValue: { open } },
         { provide: Dates, useValue: { formatDate: jest.fn(() => '20 March 2100') } },
-        { provide: SettingsService, useValue: { maxFutureDate: new Date(2100, 0, 1), businessDate: new Date() } }
+        { provide: SettingsService, useValue: { maxFutureDate: new Date(2100, 0, 1), businessDate: new Date() } },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } }
       ]
     });
     pageInjector = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
@@ -156,5 +158,40 @@ describe('SavingsAccountChargesStepComponent unconfirmed charge edits', () => {
     afterClosed.next(undefined);
 
     expect(component.hasChargeDraft()).toBe(false);
+  });
+
+  it('keeps pristine true when editChargeAmount, editChargeDate, or editChargeFeeInterval is cancelled', () => {
+    component.editChargeAmount(charge);
+    afterClosed.next(undefined);
+    expect(component.pristine).toBe(true);
+
+    component.editChargeDate(charge);
+    afterClosed.next(undefined);
+    expect(component.pristine).toBe(true);
+
+    component.editChargeFeeInterval(charge);
+    afterClosed.next(undefined);
+    expect(component.pristine).toBe(true);
+  });
+
+  it('marks pristine false and updates charge when editChargeAmount is confirmed', () => {
+    const cdr = TestBed.inject(ChangeDetectorRef);
+    component.editChargeAmount(charge);
+    afterClosed.next({ data: { value: { amount: 25 } } });
+
+    expect(component.pristine).toBe(false);
+    expect(component.chargesDataSource[0]).toEqual({ ...charge, amount: 25 });
+    expect(cdr.markForCheck).toHaveBeenCalled();
+  });
+
+  it('does not insert undefined when editChargeDate receives an unsupported chargeTimeType', () => {
+    const unknownCharge = { chargeTimeType: { value: 'Unknown Fee' }, amount: 10 };
+    component.chargesDataSource = [unknownCharge];
+
+    component.editChargeDate(unknownCharge);
+    afterClosed.next({ data: { value: { date: new Date(2026, 5, 1) } } });
+
+    expect(component.chargesDataSource).toEqual([unknownCharge]);
+    expect(component.pristine).toBe(true);
   });
 });
