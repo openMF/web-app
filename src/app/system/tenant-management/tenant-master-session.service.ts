@@ -60,8 +60,8 @@ export class TenantMasterSessionService {
    * `AuthenticationInterceptor` ends with `request.clone({ setHeaders })`, which would overwrite the
    * master `Authorization` header with the tenant session's and attach a tenant header this API
    * does not want. It sits on the DI interceptor chain, so `HttpService`'s opt-outs do not reach
-   * it. Building the client straight from `HttpBackend` is how `RemittancesService` and the
-   * translation loader already talk to differently-authenticated endpoints.
+   * it. Building the client straight from `HttpBackend` is how the translation loader
+   * already talks to endpoints outside the tenant session.
    */
   private http = new HttpClient(inject(HttpBackend));
 
