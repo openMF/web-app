@@ -24,6 +24,10 @@ import { SettingsService } from 'app/settings/settings.service';
 import { TransactionsTabComponent } from './transactions-tab.component';
 
 describe('TransactionsTabComponent', () => {
+  let alertServiceStub: { alert: jest.Mock };
+  /** Fineract's answer when maker-checker stores the command for a checker. */
+  const heldResponse = { commandId: 31, resourceId: 1, rollbackTransaction: true };
+
   let loansServiceStub: any;
   let accountTransfersServiceStub: any;
   let dialogStub: any;
@@ -90,7 +94,7 @@ describe('TransactionsTabComponent', () => {
         { provide: AccountTransfersService, useValue: accountTransfersServiceStub },
         { provide: MatDialog, useValue: dialogStub },
         { provide: TranslateService, useValue: { instant: (key: string) => key } },
-        { provide: AlertService, useValue: { alert: jest.fn() } },
+        { provide: AlertService, useValue: alertServiceStub },
         {
           provide: LoanProductService,
           useValue: {
@@ -114,6 +118,7 @@ describe('TransactionsTabComponent', () => {
   }
 
   beforeEach(() => {
+    alertServiceStub = { alert: jest.fn() };
     dialogResult = { data: { value: { note: ' Wrong amount ', reversalExternalId: ' rev-1 ' } } };
     loansServiceStub = {
       executeLoansAccountTransactionsCommand: jest.fn().mockReturnValue(of({ resourceId: 77 }))
@@ -485,6 +490,31 @@ describe('TransactionsTabComponent', () => {
 
       expect(loansServiceStub.executeLoansAccountTransactionsCommand).not.toHaveBeenCalled();
     });
+
+    it('marks the row reversed and reloads once the reversal ran', () => {
+      const component = createComponent();
+      const row = transaction(2);
+
+      component.undoTransaction(row, { stopPropagation: jest.fn() } as unknown as MouseEvent);
+
+      expect(row.manuallyReversed).toBe(true);
+      expect(routerStub.navigateByUrl).toHaveBeenCalled();
+      expect(alertServiceStub.alert).not.toHaveBeenCalled();
+    });
+
+    it('keeps the row and says the reversal was sent for approval when maker-checker holds it', () => {
+      loansServiceStub.executeLoansAccountTransactionsCommand.mockReturnValue(of(heldResponse));
+      const component = createComponent();
+      const row = transaction(2);
+
+      component.undoTransaction(row, { stopPropagation: jest.fn() } as unknown as MouseEvent);
+
+      expect(row.manuallyReversed).toBe(false);
+      expect(routerStub.navigateByUrl).not.toHaveBeenCalled();
+      expect(alertServiceStub.alert).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'Pending Approval', message: 'labels.text.Request sent for approval' })
+      );
+    });
   });
 
   describe('Working Capital adjust by difference', () => {
@@ -725,6 +755,17 @@ describe('TransactionsTabComponent', () => {
       expect(accountTransfersServiceStub.undoAccountTransfer).toHaveBeenCalledWith(9);
       expect(loansServiceStub.executeLoansAccountTransactionsCommand).not.toHaveBeenCalled();
       expect(routerStub.navigateByUrl).toHaveBeenCalled();
+    });
+
+    it('says the transfer undo was sent for approval and keeps the loan when maker-checker holds it', () => {
+      dialogResult = { confirm: true };
+      accountTransfersServiceStub.undoAccountTransfer.mockReturnValue(of(heldResponse));
+      const component = createComponent();
+
+      component.undoAccountTransfer(transaction(2, { transfer }), clickEvent());
+
+      expect(routerStub.navigateByUrl).not.toHaveBeenCalled();
+      expect(alertServiceStub.alert).toHaveBeenCalledWith(expect.objectContaining({ type: 'Pending Approval' }));
     });
 
     it('does nothing when the confirmation is dismissed', () => {

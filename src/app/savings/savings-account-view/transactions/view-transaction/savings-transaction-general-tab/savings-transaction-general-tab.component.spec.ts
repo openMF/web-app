@@ -7,6 +7,8 @@
  */
 
 import { TestBed } from '@angular/core/testing';
+import { TranslateService } from '@ngx-translate/core';
+import { AlertService } from 'app/core/alert/alert.service';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of } from 'rxjs';
@@ -17,14 +19,24 @@ import { SavingsTransactionGeneralTabComponent } from './savings-transaction-gen
 
 describe('SavingsTransactionGeneralTabComponent', () => {
   /** Opens the general tab for the given savings transaction. */
-  const createComponent = (transaction: any, savingsAccountData: any = { status: { active: true } }) => {
+  const createComponent = (
+    transaction: any,
+    savingsAccountData: any = { status: { active: true } },
+    stubs: { savingsService?: any; router?: any; dialog?: any; alertService?: any } = {}
+  ) => {
+    TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [
-        { provide: SavingsService, useValue: {} },
-        { provide: Dates, useValue: {} },
-        { provide: Router, useValue: {} },
-        { provide: MatDialog, useValue: {} },
-        { provide: SettingsService, useValue: {} },
+        { provide: SavingsService, useValue: stubs.savingsService ?? {} },
+        {
+          provide: Dates,
+          useValue: { parseDate: (value: any) => new Date(value), formatDate: () => '10 December 2026' }
+        },
+        { provide: Router, useValue: stubs.router ?? {} },
+        { provide: MatDialog, useValue: stubs.dialog ?? {} },
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } },
+        { provide: AlertService, useValue: stubs.alertService ?? { alert: jest.fn() } },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -62,5 +74,56 @@ describe('SavingsTransactionGeneralTabComponent', () => {
     const deposit = { reversed: false, transactionType: { deposit: true } };
     const closedAccount = { status: { active: false, closed: true } };
     expect(createComponent(deposit, closedAccount).allowEdit()).toBe(false);
+  });
+
+  describe('when maker-checker holds the command', () => {
+    const deposit = { id: 9, date: '2026-12-10', reversed: false, transactionType: { deposit: true } };
+    const heldResponse = { commandId: 51, resourceId: 214, rollbackTransaction: true };
+    let savingsService: { executeSavingsAccountTransactionsCommand: jest.Mock };
+    let router: { navigate: jest.Mock };
+    let alertService: { alert: jest.Mock };
+    let dialog: { open: jest.Mock };
+
+    beforeEach(() => {
+      savingsService = { executeSavingsAccountTransactionsCommand: jest.fn(() => of(heldResponse)) };
+      router = { navigate: jest.fn() };
+      alertService = { alert: jest.fn() };
+      dialog = { open: jest.fn(() => ({ afterClosed: () => of({ confirm: true }) })) };
+    });
+
+    it('says the undo was sent for approval', () => {
+      const component = createComponent(deposit, undefined, { savingsService, router, dialog, alertService });
+
+      component.undoTransaction();
+
+      expect(savingsService.executeSavingsAccountTransactionsCommand).toHaveBeenCalledWith(
+        '214',
+        'undo',
+        expect.any(Object),
+        9
+      );
+      expect(alertService.alert).toHaveBeenCalledWith(
+        expect.objectContaining({ type: 'Pending Approval', message: 'labels.text.Request sent for approval' })
+      );
+      expect(router.navigate).toHaveBeenCalled();
+    });
+
+    it('says the release of a held amount was sent for approval', () => {
+      const component = createComponent(deposit, undefined, { savingsService, router, dialog, alertService });
+
+      component.releaseAmount();
+
+      expect(alertService.alert).toHaveBeenCalledWith(expect.objectContaining({ type: 'Pending Approval' }));
+    });
+
+    it('shows no message for an undo that ran', () => {
+      savingsService.executeSavingsAccountTransactionsCommand.mockReturnValue(of({ resourceId: 214 }));
+      const component = createComponent(deposit, undefined, { savingsService, router, dialog, alertService });
+
+      component.undoTransaction();
+
+      expect(alertService.alert).not.toHaveBeenCalled();
+      expect(router.navigate).toHaveBeenCalled();
+    });
   });
 });

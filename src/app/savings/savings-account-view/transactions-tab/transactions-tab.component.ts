@@ -62,6 +62,7 @@ import { PageLoaderComponent } from 'app/shared/page-loader/page-loader.componen
 import { LoansService } from 'app/loans/loans.service';
 import { canUndoLoanAccountTransfer } from 'app/loans/loans-view/loan-transaction-adjust.helper';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { environment } from '../../../../environments/environment';
 
 /** Fineract's account type id for loan accounts (`accountType.loan`). */
@@ -131,6 +132,7 @@ export class TransactionsTabComponent implements OnInit {
   private loansService = inject(LoansService);
   private authenticationService = inject(AuthenticationService);
   private translateService = inject(TranslateService);
+  private pendingApproval = inject(PendingApprovalService);
   private destroyRef = inject(DestroyRef);
   private cdr = inject(ChangeDetectorRef);
 
@@ -322,7 +324,10 @@ export class TransactionsTabComponent implements OnInit {
             })
           )
           .subscribe({
-            next: () => {
+            next: (response: unknown) => {
+              if (this.pendingApproval.handle(response)) {
+                return;
+              }
               this.reload();
             },
             error: () => {
@@ -356,7 +361,10 @@ export class TransactionsTabComponent implements OnInit {
             })
           )
           .subscribe({
-            next: () => {
+            next: (response: unknown) => {
+              if (this.pendingApproval.handle(response)) {
+                return;
+              }
               this.reload();
             },
             error: () => {
