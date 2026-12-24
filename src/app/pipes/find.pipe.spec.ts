@@ -55,4 +55,54 @@ describe('FindPipe', () => {
     expect(result).not.toContain('<script>');
     expect(result).toContain('Safe');
   });
+
+  describe('cache invalidation on in-place array mutation', () => {
+    it('reflects newly pushed options', () => {
+      const options = [{ id: 1, name: 'Active' }];
+      expect(pipe.transform(1, options, 'id', 'name')).toBe('Active');
+      expect(pipe.transform(2, options, 'id', 'name')).toBe('');
+
+      options.push({ id: 2, name: 'Pending' });
+      expect(pipe.transform(2, options, 'id', 'name')).toBe('Pending');
+    });
+
+    it('reflects removed options', () => {
+      const options = [
+        { id: 1, name: 'Active' },
+        { id: 2, name: 'Pending' }
+      ];
+      expect(pipe.transform(2, options, 'id', 'name')).toBe('Pending');
+
+      options.pop();
+      expect(pipe.transform(2, options, 'id', 'name')).toBe('');
+    });
+
+    it('reflects replaced option objects at the same index', () => {
+      const options = [
+        { id: 1, name: 'Active' },
+        { id: 2, name: 'Pending' }
+      ];
+      expect(pipe.transform(2, options, 'id', 'name')).toBe('Pending');
+
+      options[1] = { id: 2, name: 'Approved' };
+      expect(pipe.transform(2, options, 'id', 'name')).toBe('Approved');
+    });
+
+    it('reflects mutated lookup key values', () => {
+      const options = [{ id: 1, name: 'Active' }];
+      expect(pipe.transform(1, options, 'id', 'name')).toBe('Active');
+
+      options[0].id = 99;
+      expect(pipe.transform(1, options, 'id', 'name')).toBe('');
+      expect(pipe.transform(99, options, 'id', 'name')).toBe('Active');
+    });
+
+    it('reflects mutated property values', () => {
+      const options = [{ id: 1, name: 'Active' }];
+      expect(pipe.transform(1, options, 'id', 'name')).toBe('Active');
+
+      options[0].name = 'Closed';
+      expect(pipe.transform(1, options, 'id', 'name')).toBe('Closed');
+    });
+  });
 });
