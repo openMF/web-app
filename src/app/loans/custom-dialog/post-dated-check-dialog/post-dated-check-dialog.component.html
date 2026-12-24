@@ -1,0 +1,80 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h1 mat-dialog-title>
+  {{ (isBounce ? 'labels.heading.Bounce Post-Dated Check' : 'labels.heading.Edit Post-Dated Check') | translate }}
+</h1>
+
+<form [formGroup]="checkForm" (ngSubmit)="submit()">
+  <div mat-dialog-content class="layout-column check-form-content">
+    <p class="check-summary">
+      {{ 'labels.inputs.Installment' | translate }} {{ data.check.installmentId }} ·
+      {{ data.check.installmentDate | dateFormat }} · {{ 'labels.inputs.Check Number' | translate }}
+      {{ data.check.checkNo }}
+    </p>
+    @if (isBounce) {
+      <p class="hint-text">{{ 'labels.text.Bounced check replacement hint' | translate }}</p>
+      <mat-form-field>
+        <mat-label>{{ 'labels.inputs.Replacement Check Number' | translate }}</mat-label>
+        <input matInput inputmode="numeric" formControlName="checkNo" required />
+        @if (checkForm.controls.checkNo.hasError('required')) {
+          <mat-error>
+            {{ 'labels.inputs.Check Number' | translate }} {{ 'labels.commons.is' | translate }}
+            <strong>{{ 'labels.commons.required' | translate }}</strong>
+          </mat-error>
+        }
+        @if (checkForm.controls.checkNo.hasError('pattern')) {
+          <mat-error>{{ 'labels.text.Must be a positive whole number' | translate }}</mat-error>
+        }
+        @if (checkForm.controls.checkNo.hasError('sameCheckNo')) {
+          <mat-error>{{ 'labels.text.Replacement check number must differ' | translate }}</mat-error>
+        }
+      </mat-form-field>
+    }
+    <mat-form-field>
+      <mat-label>{{ 'labels.inputs.Bank Name' | translate }}</mat-label>
+      <input matInput formControlName="name" required [maxlength]="nameMaxLength" />
+      @if (checkForm.controls.name.hasError('required')) {
+        <mat-error>
+          {{ 'labels.inputs.Bank Name' | translate }} {{ 'labels.commons.is' | translate }}
+          <strong>{{ 'labels.commons.required' | translate }}</strong>
+        </mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>{{ 'labels.inputs.Account Number' | translate }}</mat-label>
+      <input matInput inputmode="numeric" formControlName="accountNo" required />
+      @if (checkForm.controls.accountNo.hasError('required')) {
+        <mat-error>
+          {{ 'labels.inputs.Account Number' | translate }} {{ 'labels.commons.is' | translate }}
+          <strong>{{ 'labels.commons.required' | translate }}</strong>
+        </mat-error>
+      }
+      @if (checkForm.controls.accountNo.hasError('pattern')) {
+        <mat-error>{{ 'labels.text.Must be a positive whole number' | translate }}</mat-error>
+      }
+    </mat-form-field>
+    <mifosx-input-amount
+      [currency]="data.currency"
+      [isRequired]="true"
+      [inputFormControl]="amountControl"
+      [inputLabel]="'Amount'"
+    >
+    </mifosx-input-amount>
+    @if (amountControl.hasError('notPositive')) {
+      <mat-error>{{ 'labels.text.Amount must be greater than zero' | translate }}</mat-error>
+    }
+  </div>
+
+  <mat-dialog-actions class="layout-row layout-xs-column layout-align-center gap-2percent">
+    <button type="button" mat-raised-button mat-dialog-close>{{ 'labels.buttons.Cancel' | translate }}</button>
+    <button type="submit" mat-raised-button color="primary" [disabled]="checkForm.invalid">
+      {{ 'labels.buttons.Submit' | translate }}
+    </button>
+  </mat-dialog-actions>
+</form>

@@ -13,3 +13,26 @@
 .container {
   max-width: 37rem;
 }
+
+.post-dated-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+
+  .hint-text {
+    margin: 0;
+  }
+}
+
+.post-dated-check {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 16px;
+  border: 1px solid rgb(0 0 0 / 12%);
+  border-radius: 8px;
+
+  .post-dated-check-header h4 {
+    margin: 0;
+  }
+}

@@ -2194,7 +2194,9 @@
       "Clear filters": "Filtrləri təmizlə",
       "Clear selection": "Seçimi təmizlə",
       "View Error Log": "Xəta jurnalına bax",
-      "Open": "Aç"
+      "Open": "Aç",
+      "Bounce": "Geri qaytarılmış qeyd et",
+      "Add Check": "Çek əlavə et"
     },
     "catalogs": {
       "% Amount": "Məbləğin %-i",
@@ -3251,7 +3253,10 @@
       "Session": "Sessiya",
       "Unsaved Changes": "Saxlanmamış dəyişikliklər",
       "Why the last run failed": "Son icra niyə uğursuz oldu",
-      "Approved Amount History": "Təsdiqlənmiş məbləğin tarixçəsi"
+      "Approved Amount History": "Təsdiqlənmiş məbləğin tarixçəsi",
+      "Post-Dated Checks": "Gələcək tarixli çeklər",
+      "Edit Post-Dated Check": "Gələcək tarixli çeki redaktə et",
+      "Bounce Post-Dated Check": "Gələcək tarixli çeki geri qaytarılmış qeyd et"
     },
     "inputs": {
       "Search by name or GL code": "Ad və ya BK kodu ilə axtarın",
@@ -5399,7 +5404,11 @@
       "New Approved Amount": "Yeni təsdiqlənmiş məbləğ",
       "New Available Disbursement Amount": "Ödənişə mövcud yeni məbləğ",
       "Date of Change": "Dəyişiklik tarixi",
-      "Old Approved Amount": "Əvvəlki təsdiqlənmiş məbləğ"
+      "Old Approved Amount": "Əvvəlki təsdiqlənmiş məbləğ",
+      "Bank Name": "Bankın adı",
+      "Bounced": "Geri qaytarılıb",
+      "Add Post-Dated Checks": "Gələcək tarixli çeklər əlavə et",
+      "Replacement Check Number": "Əvəzedici çekin nömrəsi"
     },
     "links": {
       "Community": "İcma",
@@ -7026,7 +7035,17 @@
       "Allowed range": "İcazə verilir: {{min}} - {{max}}",
       "After this change": "Bu dəyişiklikdən sonra təsdiqlənmiş məbləğ {{approved}} olacaq və ödəniş üçün {{available}} mövcud olacaq.",
       "The approved amount has not been changed": "Təsdiqlənmiş məbləğ hələ dəyişdirilməyib.",
-      "The approved amount history could not be loaded": "Təsdiqlənmiş məbləğin tarixçəsi yüklənə bilmədi."
+      "The approved amount history could not be loaded": "Təsdiqlənmiş məbləğin tarixçəsi yüklənə bilmədi.",
+      "Bounced check replacement hint": "Bu çek geri qaytarılmış kimi qeyd ediləcək. Onu əvəz edən çeki daxil edin.",
+      "Must be a positive whole number": "Müsbət tam ədəd olmalıdır",
+      "Replacement check number must differ": "Əvəzedici çekin nömrəsi fərqli olmalıdır",
+      "No post-dated checks": "Bu kredit üçün gələcək tarixli çek qeyd edilməyib. Çeklər kredit verilərkən əlavə edilir.",
+      "Repayment schedule could not be loaded": "Ödəniş qrafiki yüklənə bilmədi.",
+      "No installments for post-dated checks": "Bu kreditdə çek yazılacaq ödənilməmiş hissə yoxdur.",
+      "Only one check per installment": "Hər hissəli ödəniş üçün yalnız bir çek ola bilər.",
+      "Check numbers must be unique": "Hər çekin nömrəsi fərqli olmalıdır.",
+      "Post-dated checks could not be loaded": "Gələcək tarixli çeklər yüklənə bilmədi.",
+      "Post-dated checks are only available for loans": "Gələcək tarixli çeklər yalnız kreditlər üçün mövcuddur."
     },
     "permissions": {
       "actions": {

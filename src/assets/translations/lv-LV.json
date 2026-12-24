@@ -2514,7 +2514,9 @@
       "Clear filters": "Notīrīt filtrus",
       "Clear selection": "Notīrīt atlasi",
       "View Error Log": "Skatīt kļūdu žurnālu",
-      "Open": "Atvērt"
+      "Open": "Atvērt",
+      "Bounce": "Atzīmēt kā atgrieztu",
+      "Add Check": "Pievienot čeku"
     },
     "catalogs": {
       "% Amount": "Summa",
@@ -3571,7 +3573,10 @@
       "Session": "Sesija",
       "Unsaved Changes": "Nesaglabātas izmaiņas",
       "Why the last run failed": "Kāpēc pēdējā izpilde neizdevās",
-      "Approved Amount History": "Apstiprinātās summas vēsture"
+      "Approved Amount History": "Apstiprinātās summas vēsture",
+      "Post-Dated Checks": "Vēlāk datēti čeki",
+      "Edit Post-Dated Check": "Rediģēt vēlāk datētu čeku",
+      "Bounce Post-Dated Check": "Atzīmēt vēlāk datētu čeku kā atgrieztu"
     },
     "inputs": {
       "Search by name or GL code": "Meklēt pēc nosaukuma vai virsgrāmatas koda",
@@ -5725,7 +5730,11 @@
       "New Approved Amount": "Jaunā apstiprinātā summa",
       "New Available Disbursement Amount": "Jaunā izmaksai pieejamā summa",
       "Date of Change": "Izmaiņu datums",
-      "Old Approved Amount": "Iepriekšējā apstiprinātā summa"
+      "Old Approved Amount": "Iepriekšējā apstiprinātā summa",
+      "Bank Name": "Bankas nosaukums",
+      "Bounced": "Atgriezts",
+      "Add Post-Dated Checks": "Pievienot vēlāk datētus čekus",
+      "Replacement Check Number": "Aizstājējčeka numurs"
     },
     "links": {
       "Community": "kopiena",
@@ -7352,7 +7361,17 @@
       "Allowed range": "Atļauts: no {{min}} līdz {{max}}",
       "After this change": "Pēc šīm izmaiņām apstiprinātā summa būs {{approved}}, un izmaksai būs pieejami {{available}}.",
       "The approved amount has not been changed": "Apstiprinātā summa vēl nav mainīta.",
-      "The approved amount history could not be loaded": "Neizdevās ielādēt apstiprinātās summas vēsturi."
+      "The approved amount history could not be loaded": "Neizdevās ielādēt apstiprinātās summas vēsturi.",
+      "Bounced check replacement hint": "Šis čeks tiks atzīmēts kā atgriezts. Ievadiet čeku, kas to aizstāj.",
+      "Must be a positive whole number": "Jābūt pozitīvam veselam skaitlim",
+      "Replacement check number must differ": "Aizstājējčekam vajadzīgs cits čeka numurs",
+      "No post-dated checks": "Šim aizdevumam nav reģistrēti vēlāk datēti čeki. Tos pievieno, izmaksājot aizdevumu.",
+      "Repayment schedule could not be loaded": "Neizdevās ielādēt atmaksas grafiku.",
+      "No installments for post-dated checks": "Šim aizdevumam nav neapmaksātu iemaksu, kurām izrakstīt čekus.",
+      "Only one check per installment": "Katrai iemaksai var būt tikai viens čeks.",
+      "Check numbers must be unique": "Katram čekam vajadzīgs cits čeka numurs.",
+      "Post-dated checks could not be loaded": "Neizdevās ielādēt vēlāk datētos čekus.",
+      "Post-dated checks are only available for loans": "Vēlāk datēti čeki ir pieejami tikai aizdevumiem."
     },
     "permissions": {
       "actions": {

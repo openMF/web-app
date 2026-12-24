@@ -2514,7 +2514,9 @@
       "Clear filters": "Effacer les filtres",
       "Clear selection": "Effacer la sélection",
       "View Error Log": "Voir le journal des erreurs",
-      "Open": "Ouvrir"
+      "Open": "Ouvrir",
+      "Bounce": "Marquer comme rejeté",
+      "Add Check": "Ajouter un chèque"
     },
     "catalogs": {
       "% Amount": "Montant",
@@ -3571,7 +3573,10 @@
       "Session": "Session",
       "Unsaved Changes": "Modifications non enregistrées",
       "Why the last run failed": "Pourquoi la dernière exécution a échoué",
-      "Approved Amount History": "Historique du montant approuvé"
+      "Approved Amount History": "Historique du montant approuvé",
+      "Post-Dated Checks": "Chèques postdatés",
+      "Edit Post-Dated Check": "Modifier le chèque postdaté",
+      "Bounce Post-Dated Check": "Marquer le chèque postdaté comme rejeté"
     },
     "inputs": {
       "Search by name or GL code": "Rechercher par nom ou code du grand livre",
@@ -5725,7 +5730,11 @@
       "New Approved Amount": "Nouveau montant approuvé",
       "New Available Disbursement Amount": "Nouveau montant disponible au décaissement",
       "Date of Change": "Date de modification",
-      "Old Approved Amount": "Ancien montant approuvé"
+      "Old Approved Amount": "Ancien montant approuvé",
+      "Bank Name": "Nom de la banque",
+      "Bounced": "Rejeté",
+      "Add Post-Dated Checks": "Ajouter des chèques postdatés",
+      "Replacement Check Number": "Numéro du chèque de remplacement"
     },
     "links": {
       "Community": "Communauté",
@@ -7352,7 +7361,17 @@
       "Allowed range": "Autorisé : de {{min}} à {{max}}",
       "After this change": "Après cette modification, le montant approuvé sera de {{approved}} et {{available}} resteront disponibles au décaissement.",
       "The approved amount has not been changed": "Le montant approuvé n'a pas encore été modifié.",
-      "The approved amount history could not be loaded": "L'historique du montant approuvé n'a pas pu être chargé."
+      "The approved amount history could not be loaded": "L'historique du montant approuvé n'a pas pu être chargé.",
+      "Bounced check replacement hint": "Ce chèque sera marqué comme rejeté. Saisissez le chèque qui le remplace.",
+      "Must be a positive whole number": "Doit être un nombre entier positif",
+      "Replacement check number must differ": "Le chèque de remplacement doit avoir un autre numéro de chèque",
+      "No post-dated checks": "Aucun chèque postdaté n’a été enregistré pour ce prêt. Ils sont ajoutés lors du décaissement du prêt.",
+      "Repayment schedule could not be loaded": "L’échéancier de remboursement n’a pas pu être chargé.",
+      "No installments for post-dated checks": "Ce prêt n’a aucune échéance impayée pour laquelle émettre des chèques.",
+      "Only one check per installment": "Chaque échéance ne peut avoir qu’un seul chèque.",
+      "Check numbers must be unique": "Chaque chèque doit avoir un numéro de chèque différent.",
+      "Post-dated checks could not be loaded": "Les chèques postdatés n’ont pas pu être chargés.",
+      "Post-dated checks are only available for loans": "Les chèques postdatés ne sont disponibles que pour les prêts."
     },
     "permissions": {
       "actions": {
