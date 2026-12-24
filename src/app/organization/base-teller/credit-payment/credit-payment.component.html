@@ -5,6 +5,7 @@
   License, v. 2.0. If a copy of the MPL was not distributed with this
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
+<mifosx-branch-banner #branchBanner [officeId]="context?.officeId" />
 
 <div class="container credit-payment">
   <mat-card class="workflow-card">
@@ -544,7 +545,12 @@
                   mat-raised-button
                   color="primary"
                   (click)="submitPayment()"
-                  [disabled]="!amlPostingAvailable || isSubmitting || !canCreate"
+                  [disabled]="
+                    (branchBanner.blocked() && !canReplayPayment()) ||
+                    !amlPostingAvailable ||
+                    isSubmitting ||
+                    !canCreate
+                  "
                   *mifosxHasPermission="'CREATE_BASE_TELLER_CREDIT_PAYMENT'"
                 >
                   @if (isSubmitting) {

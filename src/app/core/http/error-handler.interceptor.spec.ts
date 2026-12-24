@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { OfficeDisabledService } from './office-disabled.service';
 import { Subject, of, throwError } from 'rxjs';
 import { HttpContext, HttpErrorResponse, HttpRequest, HttpResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
@@ -153,6 +154,40 @@ describe('ErrorHandlerInterceptor', () => {
     expect(alert).not.toHaveBeenCalled();
     expect(log).not.toHaveBeenCalled();
     log.mockRestore();
+  });
+
+  it('reports only disabled-office write errors and preserves the local rejection', () => {
+    const listener = jest.fn();
+    const sub = TestBed.inject(OfficeDisabledService).rejections.subscribe(listener);
+    const code = 'error.msg.office.disabled';
+    for (const [
+      method,
+      body
+    ] of [
+      [
+        'GET',
+        { userMessageGlobalisationCode: code }
+      ],
+      [
+        'POST',
+        { userMessageGlobalisationCode: 'error.msg.office.active.children' }
+      ],
+      [
+        'POST',
+        { errors: [{ userMessageGlobalisationCode: code, defaultUserMessage: 'Office 7 is disabled.' }] }
+      ]
+    ] as const) {
+      const request = new HttpRequest(method, '/v2/base-teller/test', null, {
+        context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+      });
+      const response = new HttpErrorResponse({ status: 403, error: body });
+      const reject = jest.fn();
+      interceptor.intercept(request, { handle: () => throwError(() => response) }).subscribe({ error: reject });
+      expect(reject).toHaveBeenCalledWith(response);
+    }
+    expect(listener).toHaveBeenCalledTimes(1);
+    expect(listener).toHaveBeenCalledWith('7');
+    sub.unsubscribe();
   });
 
   beforeEach(() => {
@@ -443,6 +478,13 @@ describe('ErrorHandlerInterceptor', () => {
     const result = intercept(`/fineract-provider/api/v2/offices/1/${tab}`, 404);
     expect(alert).not.toHaveBeenCalled();
     expect(result).toBe('errored');
+  });
+
+  it('allows only the operational list to handle its missing endpoint', () => {
+    expect(intercept('/fineract-provider/api/v2/offices', 404)).toBe('errored');
+    expect(alert).not.toHaveBeenCalled();
+    intercept('/fineract-provider/api/v2/offices/1', 404);
+    expect(alert).toHaveBeenCalled();
   });
 
   it('still alerts when saving an office schedule fails', () => {

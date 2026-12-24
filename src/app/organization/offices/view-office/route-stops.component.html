@@ -1,0 +1,117 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@if (view.profile()?.officeType === 'MOBILE') {
+  <h2>{{ 'branch.route' | translate }}</h2>
+  @if (error()) {
+    <p role="alert">{{ error() | translate }}</p>
+  }
+  @if (!unavailable()) {
+    <ng-container *mifosxHasPermission="'UPDATE_OFFICE'">
+      @if (editing) {
+        <form [formGroup]="form" (ngSubmit)="save()" class="layout-column">
+          <mat-form-field>
+            <mat-label>{{ 'branch.stopName' | translate }} </mat-label>
+            <input matInput type="text" formControlName="stopName" />
+            <mat-error>{{ 'branch.nameLimit' | translate }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'branch.address' | translate }} </mat-label>
+            <input matInput type="text" formControlName="address" />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'branch.latitude' | translate }} </mat-label>
+            <input matInput type="text" inputmode="decimal" formControlName="latitude" />
+            <mat-error>{{ 'branch.latitudeLimit' | translate }}</mat-error>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'branch.longitude' | translate }} </mat-label>
+            <input matInput type="text" inputmode="decimal" formControlName="longitude" />
+            <mat-error>{{ 'branch.longitudeLimit' | translate }}</mat-error>
+          </mat-form-field>
+
+          @if (form.hasError('location')) {
+            <mat-hint>{{ 'branch.location' | translate }} </mat-hint>
+          }
+          <mifosx-address-location-map
+            [selectable]="true"
+            (locationSelected)="form.patchValue($event)"
+            [latitude]="form.value.latitude"
+            [longitude]="form.value.longitude"
+          />
+          <mat-form-field>
+            <mat-label>{{ 'branch.weekday' | translate }} </mat-label>
+            <mat-select formControlName="weekday">
+              @for (day of days; track day) {
+                <mat-option [value]="day">{{ 'branch.' + day | translate }} </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'branch.arrivalTime' | translate }} </mat-label>
+            <input matInput type="time" formControlName="arrivalTime" />
+          </mat-form-field>
+          <mat-form-field>
+            <mat-label>{{ 'branch.departureTime' | translate }} </mat-label>
+            <input matInput type="time" formControlName="departureTime" />
+          </mat-form-field>
+
+          @if (form.hasError('time')) {
+            <mat-error>{{ 'branch.time' | translate }} </mat-error>
+          }
+          <mat-checkbox formControlName="active">{{ 'branch.ACTIVE' | translate }} </mat-checkbox>
+          <button mat-button type="button" (click)="editing = false">{{ 'labels.buttons.Cancel' | translate }}</button>
+          <button mat-raised-button color="primary" type="submit" [disabled]="busy() || form.invalid">
+            {{ 'labels.buttons.Save' | translate }}
+          </button>
+        </form>
+      } @else {
+        <button mat-raised-button color="primary" [disabled]="busy()" (click)="edit()">
+          {{ 'branch.add' | translate }}
+        </button>
+      }
+    </ng-container>
+    @for (stop of stops(); track stop.id) {
+      <mat-card class="m-t-16">
+        <mat-card-content>
+          <h3>
+            {{ 'branch.' + stop.weekday | translate }} {{ stop.arrivalTime }} – {{ stop.departureTime }} ·
+            {{ stop.stopName }}
+          </h3>
+          <p>
+            {{ stop.address }}
+            @if (stop.latitude !== null && stop.latitude !== undefined) {
+              ({{ stop.latitude }}, {{ stop.longitude }})
+            }
+            {{ (stop.active ? 'branch.ACTIVE' : 'branch.DISABLED') | translate }}
+          </p>
+          @if (conflict(stop)) {
+            <p role="alert">{{ 'branch.overlap' | translate }}</p>
+          }
+          <ng-container *mifosxHasPermission="'UPDATE_OFFICE'">
+            @if (!editing && !busy()) {
+              @if (deleting === stop.id) {
+                <button mat-button (click)="deleting = undefined">{{ 'labels.buttons.Cancel' | translate }}</button>
+                <button mat-button color="warn" (click)="remove(stop.id!)">
+                  {{ 'branch.confirmDelete' | translate }}
+                </button>
+              } @else {
+                <button mat-button (click)="edit(stop)">{{ 'labels.buttons.Edit' | translate }}</button>
+                <button mat-button (click)="deleting = stop.id">{{ 'labels.buttons.Delete' | translate }}</button>
+              }
+            }
+          </ng-container>
+        </mat-card-content>
+      </mat-card>
+    }
+  }
+} @else if (view.profile()?.officeType === 'FIXED') {
+  <p role="status">{{ 'branch.mobileOnly' | translate }}</p>
+} @else if (view.profileError()) {
+  <p role="alert">{{ view.profileError() | translate }}</p>
+}

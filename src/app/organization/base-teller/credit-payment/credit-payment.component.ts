@@ -6,6 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { viewChild } from '@angular/core';
+import { BranchBannerComponent } from 'app/organization/offices/branch-banner.component';
 import { TELLER_AML_POSTING_AVAILABLE } from '../aml/teller-aml-posting';
 import { TellerAmlScreeningComponent } from '../aml/teller-aml-screening.component';
 import { TellerAmlTransaction } from '../aml/teller-aml.service';
@@ -263,6 +265,7 @@ function isCompleteContext(context: CreditPaymentContext | null | undefined): co
   templateUrl: './credit-payment.component.html',
   styleUrls: ['./credit-payment.component.scss'],
   imports: [
+    BranchBannerComponent,
     ...STANDALONE_SHARED_IMPORTS,
     MatButtonToggleModule,
     MatListModule,
@@ -275,6 +278,7 @@ function isCompleteContext(context: CreditPaymentContext | null | undefined): co
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreditPaymentComponent implements OnInit {
+  private readonly branchStatus = viewChild(BranchBannerComponent);
   private formBuilder = inject(FormBuilder);
   private baseTellerService = inject(BaseTellerService);
   private authenticationService = inject(AuthenticationService);
@@ -636,14 +640,25 @@ export class CreditPaymentComponent implements OnInit {
       });
   }
 
+  private uncertainPayment?: string;
+
+  // The server replays an existing receipt before enforcing the active-office rule.
+  canReplayPayment(): boolean {
+    return !!this.uncertainPayment && this.uncertainPayment === JSON.stringify(this.buildRequest(true));
+  }
+
   submitPayment(): void {
+    if (this.branchStatus()?.blocked() && !this.canReplayPayment()) return;
     if (!this.amlPostingAvailable || !this.preview || !this.context || !this.canCreate || this.isSubmitting) {
       return;
     }
     this.isSubmitting = true;
     this.errorMessage = '';
+    const request = this.buildRequest(true);
+    const submitted = JSON.stringify(request);
+    this.uncertainPayment = undefined;
     this.baseTellerService
-      .createCreditPayment(this.buildRequest(true))
+      .createCreditPayment(request)
       .pipe(
         finalize(() => {
           this.isSubmitting = false;
@@ -653,6 +668,8 @@ export class CreditPaymentComponent implements OnInit {
       .subscribe({
         next: (receipt) => this.showReceipt(receipt),
         error: (error: unknown) => {
+          const status = (error as { status?: number } | null)?.status;
+          if (!status || status === 408 || status >= 500) this.uncertainPayment = submitted;
           // Other failures keep the preview and idempotency key so a retry cannot post twice.
           if (!this.rejectStaleConfiguration(error)) {
             this.errorMessage = this.extractErrorMessage(error) || 'creditPayment.errors.submit';
@@ -703,6 +720,7 @@ export class CreditPaymentComponent implements OnInit {
   }
 
   clearCheck(): void {
+    // The backend decides settlement of an existing check. New payments remain gated.
     if (!this.amlPostingAvailable || !this.canClear || !this.canTransitionCheck() || this.isTransitioning) {
       return;
     }

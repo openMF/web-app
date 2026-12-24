@@ -7,6 +7,7 @@
  */
 
 /** Angular Imports */
+import { OfficeDisabledService } from './office-disabled.service';
 import { Injectable, Injector, inject } from '@angular/core';
 import {
   HttpEvent,
@@ -86,6 +87,7 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
    * @param next Handler, for a retry after a token refresh
    */
   private routeError(error: any, request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+    if (error?.status === 403 && request.method !== 'GET') this.injector.get(OfficeDisabledService).report(error.error);
     if (request.context.get(HANDLE_HTTP_ERROR_LOCALLY)) {
       const handlesSessionExpiry =
         request.context.get(HANDLE_SESSION_EXPIRY) ||
@@ -526,12 +528,11 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
     // state: the footer falls back to the system date instead of interrupting the user with an
     // alert. The trailing slash keeps the business date list lookup out of this exception.
     const isBusinessDate404 = status === 404 && request.method === 'GET' && request.url.includes('/businessdate/');
-    // The office Address, Services and Schedules tabs show their own message when the plugin
-    // providing these endpoints isn't deployed, so a 404 on loading them isn't an error.
+    // Manage Offices falls back to the directory and the extension tabs show their own missing-plugin message.
     const isOfficePluginLookup404 =
       status === 404 &&
       request.method === 'GET' &&
-      /\/v2\/offices\/[^/]+\/(addresses|services|schedules)(\?|$)/.test(request.url);
+      /\/v2\/offices(?:\/[^/]+\/(?:addresses|services|schedules))?(?:\?|$)/.test(request.url);
 
     if (
       !environment.production &&

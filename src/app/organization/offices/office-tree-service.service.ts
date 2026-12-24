@@ -60,7 +60,9 @@ export class OfficeTreeService {
           office.hierarchy,
           office.externalId,
           office.parentName,
-          office.openingDate
+          office.openingDate,
+          office.status,
+          office.officeType
         )
       );
     }

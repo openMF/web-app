@@ -7,6 +7,7 @@
  */
 
 /** Angular Imports */
+import { BranchBannerComponent } from 'app/organization/offices/branch-banner.component';
 import {
   afterNextRender,
   ChangeDetectionStrategy,
@@ -172,6 +173,7 @@ type DepositFormGroup = FormGroup<{
   styleUrls: ['./savings-account-deposit.component.scss'],
   providers: [BaseTellerMultiDepositService],
   imports: [
+    BranchBannerComponent,
     ...STANDALONE_SHARED_IMPORTS,
     NgTemplateOutlet,
     MatCheckbox,
@@ -204,6 +206,8 @@ type DepositFormGroup = FormGroup<{
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SavingsAccountDepositComponent implements OnInit {
+  readonly cashierOfficeId = inject(AuthenticationService).getCredentials()?.officeId;
+  private readonly branchStatus = viewChild(BranchBannerComponent);
   private dateUtils = inject(Dates);
   private settingsService = inject(SettingsService);
   private baseTellerService = inject(BaseTellerService);
@@ -978,6 +982,7 @@ export class SavingsAccountDepositComponent implements OnInit {
   }
 
   get canRecordTender(): boolean {
+    if (this.branchStatus()?.blocked()) return false;
     const workflow = this.multiDeposit!;
     const expected = this.expectedCashUnits ?? 0n;
     const account = this.selectedSavingsAccount;
@@ -1170,6 +1175,7 @@ export class SavingsAccountDepositComponent implements OnInit {
 
   /** Submits the reviewed request once. A changed draft needs a new review; nothing is retried automatically. */
   async confirmReview(): Promise<void> {
+    if (this.branchStatus()?.blocked()) return;
     const review = this.review;
     if (!review || !this.canConfirmReview) return;
     if (JSON.stringify(this.sessionDepositMutation()) !== JSON.stringify(review.mutation)) {
@@ -1284,6 +1290,7 @@ export class SavingsAccountDepositComponent implements OnInit {
   }
 
   async completeSession(): Promise<void> {
+    if (!this.multiDeposit?.canApply('complete')) return;
     await this.runSessionOperation({ kind: 'complete', body: { confirmed: true } });
   }
 
@@ -1333,6 +1340,8 @@ export class SavingsAccountDepositComponent implements OnInit {
   }
 
   private async runSessionOperation(mutation: SessionMutation): Promise<void> {
+    // Existing cash custody can be settled after closure. New intake stays blocked.
+    if (mutation.kind !== 'change-delivery' && mutation.kind !== 'complete' && this.branchStatus()?.blocked()) return;
     const response = await this.multiDeposit!.mutate(mutation);
     this.handleSessionResponse(response);
   }
@@ -2105,6 +2114,7 @@ export class SavingsAccountDepositComponent implements OnInit {
   }
 
   submit(): void {
+    if (this.branchStatus()?.blocked()) return;
     if (this.multiDeposit) return;
     if (!this.amlPostingAvailable || this.workflowLocked || !this.canAccessWorkflow) return;
     this.errorMessage = '';

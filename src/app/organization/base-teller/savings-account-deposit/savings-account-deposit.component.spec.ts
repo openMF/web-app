@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { OrganizationService } from 'app/organization/organization.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
@@ -103,6 +104,10 @@ describe('SavingsAccountDepositComponent', () => {
         TranslateModule.forRoot()
       ],
       providers: [
+        {
+          provide: OrganizationService,
+          useValue: { getOfficeProfile: (officeId: number) => of({ officeId, status: 'ACTIVE' }) }
+        },
         { provide: BaseTellerService, useValue: baseTellerService },
         { provide: TellerAmlService, useValue: { hasPermission: () => false } },
         { provide: SavingsService, useValue: savingsNotes },
