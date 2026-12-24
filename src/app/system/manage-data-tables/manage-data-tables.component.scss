@@ -6,10 +6,403 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-table {
-  width: 100%;
+:host {
+  display: block;
+  min-width: 0;
+}
 
-  .select-row:hover {
-    cursor: pointer;
+.data-tables {
+  --data-tables-accent: var(--brand-primary-500, #1074b9);
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .data-tables {
+  --data-tables-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+}
+
+// The lightened accent needs dark text on the selected chip.
+:host-context(.dark-theme) .data-tables-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.data-tables-icon-start {
+  margin-inline-end: 8px;
+}
+
+.data-tables-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+// ===== Summary =====
+.data-tables-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--data-tables-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.data-tables-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--data-tables-accent);
+  background-color: color-mix(in srgb, var(--data-tables-accent) 12%, transparent);
+  font-size: 18px;
+}
+
+.data-tables-summary-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.data-tables-summary-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.data-tables-summary-count {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+// ===== Chips: entities and sub types =====
+.data-tables-chips .mat-mdc-chip {
+  --mat-chip-container-height: 40px;
+  --mat-chip-container-shape-radius: 20px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--data-tables-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--data-tables-accent);
+  }
+}
+
+.data-tables-entities {
+  margin-bottom: 16px;
+}
+
+.data-tables-chips-small .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+}
+
+.data-tables-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+// ===== Layout =====
+.data-tables-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.data-tables-card,
+.data-tables-detail {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.data-tables-card {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+// ===== Search and sub type =====
+.data-tables-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.data-tables-search {
+  flex: 1 1 240px;
+  max-width: 400px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.data-tables-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.data-tables-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-inline-start: auto;
+}
+
+.data-tables-progress {
+  height: 4px;
+}
+
+// ===== Table =====
+.data-tables-table-wrapper {
+  overflow-x: auto;
+}
+
+.data-tables-table {
+  --mat-table-row-item-container-height: 64px;
+  --mat-table-header-container-height: 48px;
+
+  width: 100%;
+  background-color: transparent;
+
+  .mat-mdc-header-cell {
+    color: var(--ds-text-2);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .mat-mdc-cell {
+    padding-block: 8px;
+  }
+}
+
+.data-tables-name-cell {
+  min-width: 200px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.data-tables-with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ds-text-2);
+  white-space: nowrap;
+}
+
+// The header needs more specificity than the start alignment of the table.
+.data-tables-table .data-tables-number-cell {
+  padding-inline-end: 32px;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.data-tables-actions-cell {
+  width: 56px;
+  text-align: end;
+}
+
+// Hover gives a light tint and a faint left bar; the selected row uses a stronger
+// tint and a solid bar, so the two stay distinguishable.
+.data-tables-row {
+  --data-tables-row-background: transparent;
+
+  background-color: var(--data-tables-row-background);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+
+  &:hover,
+  &:focus-visible {
+    --data-tables-row-background: color-mix(in srgb, var(--data-tables-accent) 6%, transparent);
+
+    box-shadow: inset 4px 0 0 color-mix(in srgb, var(--data-tables-accent) 40%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--data-tables-accent);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.data-tables-row.data-tables-row-selected {
+  --data-tables-row-background: color-mix(in srgb, var(--data-tables-accent) 12%, transparent);
+
+  box-shadow: inset 4px 0 0 var(--data-tables-accent);
+}
+
+// The dark theme stripes the rows of every table with !important, which would hide the tints.
+:host-context(.dark-theme) .data-tables .data-tables-table .data-tables-row {
+  background-color: var(--data-tables-row-background) !important;
+}
+
+// ===== Empty message =====
+.data-tables-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// ===== Badges =====
+.data-tables-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.data-tables-badge {
+  --data-tables-badge-tone: var(--ds-text-2);
+  --data-tables-badge-bg: var(--ds-surface-alt);
+
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  min-height: 24px;
+  border-radius: 12px;
+  color: var(--data-tables-badge-tone);
+  background-color: var(--data-tables-badge-bg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+// ===== Details panel =====
+.data-tables-detail {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 360px;
+  max-width: 360px;
+  padding: 16px 24px 24px;
+}
+
+.data-tables-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.data-tables-detail-title {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.data-tables-detail-list {
+  display: grid;
+  grid-template-columns: max-content auto;
+  gap: 8px 16px;
+  margin: 8px 0 0;
+
+  dt {
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.data-tables-detail-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.data-tables-columns {
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--ds-border);
+  border-radius: 8px;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    padding: 8px 16px;
+  }
+
+  li + li {
+    border-top: 1px solid var(--ds-border);
+  }
+}
+
+.data-tables-column-name {
+  flex: 1 1 128px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.data-tables-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+// ===== Narrow screens: the details panel moves below the table =====
+@media (width <= 1100px) {
+  .data-tables-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .data-tables-detail {
+    position: static;
+    flex-basis: auto;
+    max-width: none;
+  }
+}
+
+@media (width <= 600px) {
+  .data-tables {
+    padding: 16px 0;
+  }
+
+  .data-tables-filters {
+    margin-inline-start: 0;
   }
 }

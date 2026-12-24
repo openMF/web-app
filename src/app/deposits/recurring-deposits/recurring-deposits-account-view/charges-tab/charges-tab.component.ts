@@ -189,6 +189,30 @@ export class ChargesTabComponent implements OnInit {
   }
 
   /**
+   * Inactivate's the charge
+   * @param {any} chargeId Charge Id
+   */
+  inactivateCharge(chargeId: any) {
+    const inactivateChargeDialogRef = this.dialog.open(RecurringDepositConfirmationDialogComponent, {
+      data: {
+        heading: this.translateService.instant('labels.heading.Inactivate Charge'),
+        dialogContext:
+          this.translateService.instant('labels.text.Are you sure you want to inactivate charge with id') +
+          `: ${chargeId} ?`
+      }
+    });
+    inactivateChargeDialogRef.afterClosed().subscribe((response: any) => {
+      if (response?.confirm) {
+        this.savingsService
+          .executeSavingsAccountChargesCommand(this.recurringDepositsAccountData.id, 'inactivate', {}, chargeId)
+          .subscribe(() => {
+            this.reload();
+          });
+      }
+    });
+  }
+
+  /**
    * Edits the charge
    * @param {any} charge Charge
    */
@@ -241,6 +265,18 @@ export class ChargesTabComponent implements OnInit {
         });
       }
     });
+  }
+
+  /**
+   * Checks if charge is recurring.
+   * @param {any} charge Charge
+   */
+  isRecurringCharge(charge: any) {
+    return (
+      charge.chargeTimeType.value === 'Monthly Fee' ||
+      charge.chargeTimeType.value === 'Annual Fee' ||
+      charge.chargeTimeType.value === 'Weekly Fee'
+    );
   }
 
   /**

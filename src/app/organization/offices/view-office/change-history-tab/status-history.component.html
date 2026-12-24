@@ -1,0 +1,21 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h3>{{ 'branch.history' | translate }}</h3>
+@if (error()) {
+  <p role="alert">{{ error() | translate }}</p>
+}
+@for (entry of rows(); track entry.id) {
+  <p>
+    {{ entry.changedOn | dateFormat }} · {{ entry.changedBy }} · {{ 'branch.' + entry.fromStatus | translate }} →
+    {{ 'branch.' + entry.toStatus | translate }} · {{ reasonLabel(entry.reason) | translate }} {{ entry.note }}
+  </p>
+}
+@if (total() > 20) {
+  <mat-paginator [length]="total()" [pageSize]="20" [hidePageSize]="true" (page)="pages.next($event.pageIndex)" />
+}

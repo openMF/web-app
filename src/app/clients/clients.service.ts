@@ -8,13 +8,12 @@
 
 /** Angular Imports */
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpContext, HttpParams, HttpBackend, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams, HttpHeaders } from '@angular/common/http';
 
 /** rxjs Imports */
 import { Observable, of, throwError } from 'rxjs';
 import { map, catchError } from 'rxjs/operators';
 
-import { environment } from 'environments/environment';
 import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 
@@ -40,10 +39,6 @@ export type ClientSearchStatus =
 })
 export class ClientsService {
   private http = inject(HttpClient);
-  private httpBackend = inject(HttpBackend);
-
-  /** Separate HttpClient that bypasses interceptors (for external API calls) */
-  private externalHttp = new HttpClient(this.httpBackend);
 
   private isValidDocumentId(documentId: string | number | null | undefined): boolean {
     const parsedDocumentId = Number(documentId);
@@ -510,32 +505,15 @@ export class ClientsService {
   }
 
   /**
-   * Lookup external National ID from the configured external system.
-   * Uses a separate HttpClient (via HttpBackend) to bypass Angular interceptors
-   * so that Fineract auth headers are not sent to the external API.
-   *
-   * In development, requests go through the dev proxy (/external-nationalid).
-   * In production, requests go through the nginx reverse proxy.
+   * Looks up a person by national ID through the Fineract backend, which calls the external system.
    *
    * @param externalId The National ID string (e.g. CURP)
    */
   lookupExternalNationalId(externalId: string): Observable<any> {
-    const apiUrl = environment.externalNationalIdSystemUrl;
-    if (!apiUrl) {
-      return throwError(() => new Error('External National ID System URL is not configured'));
-    }
-
-    let headers = new HttpHeaders({ 'Content-Type': 'application/json' });
-    const apiHeader = environment.externalNationalIdSystemApiHeader;
-    const apiKey = environment.externalNationalIdSystemApiKey;
-    if (apiHeader && apiKey) {
-      // Validate header name to prevent Angular from throwing on invalid header
-      if (!/^[a-zA-Z][a-zA-Z0-9-]*$/.test(apiHeader)) {
-        return throwError(() => new Error(`Invalid API header name: '${apiHeader}'`));
-      }
-      headers = headers.set(apiHeader, apiKey);
-    }
-
-    return this.externalHttp.post(apiUrl, { externalId }, { headers });
+    return this.http.post(
+      '/nationalid/lookup',
+      { externalId },
+      { context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true) }
+    );
   }
 }

@@ -36,18 +36,34 @@ export class PasswordsUtility {
    * @param controlNameToCompare Form Control Name to be compared.
    */
   public confirmPassword(controlNameToCompare: string): ValidatorFn {
+    let subscription: Subscription | null = null;
+    let subscribedControl: AbstractControl | null = null;
+
+    const clearSubscription = () => {
+      subscription?.unsubscribe();
+      subscription = null;
+      subscribedControl = null;
+    };
+
     return (c: AbstractControl): ValidationErrors | null => {
       if (c.value == null || c.value.length === 0) {
+        clearSubscription();
         return null;
       }
       const controlToCompare = c.root.get(controlNameToCompare);
-      if (controlToCompare) {
-        const subscription: Subscription = controlToCompare.valueChanges.subscribe(() => {
+      if (!controlToCompare) {
+        clearSubscription();
+        return null;
+      }
+      if (subscribedControl !== controlToCompare) {
+        clearSubscription();
+        subscribedControl = controlToCompare;
+        subscription = controlToCompare.valueChanges.subscribe(() => {
+          clearSubscription();
           c.updateValueAndValidity();
-          subscription.unsubscribe();
         });
       }
-      return controlToCompare && controlToCompare.value !== c.value ? { notequal: true } : null;
+      return controlToCompare.value !== c.value ? { notequal: true } : null;
     };
   }
 }

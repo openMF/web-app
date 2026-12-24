@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DatePipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSort, SortDirection } from '@angular/material/sort';
@@ -35,7 +36,8 @@ describe('ChargesTabComponent', () => {
         { provide: ActivatedRoute, useValue: { parent: { data: of({ loanDetailsData: loanDetails }) }, data: of({}) } },
         { provide: LoanProductService, useValue: { isLoanProduct: true, isWorkingCapital: false } },
         { provide: SystemService, useValue: { getConfigurationByName: () => of({ stringValue: chargeAccrualDate }) } },
-        { provide: Dates, useValue: { parseDate: (value: any) => value } },
+        DatePipe,
+        Dates,
         { provide: LoansService, useValue: {} },
         { provide: TranslateService, useValue: { instant: (key: string) => key } },
         { provide: MatDialog, useValue: {} },
@@ -57,6 +59,47 @@ describe('ChargesTabComponent', () => {
     expect(component.chargesData).toEqual([]);
     expect(component.dataSource.data).toEqual([]);
     expect(component.displayedColumns).toContain('name');
+  });
+
+  it('leaves the due date empty for a charge without one', async () => {
+    const component = await createTab({
+      status: { value: 'Active' },
+      charges: [
+        // Fineract leaves `dueDate` out of a disbursement charge.
+        { id: 1, chargeTimeType: { value: 'Disbursement' } },
+        { id: 2, chargeTimeType: { value: 'Specified due date' }, dueDate: [
+            2026,
+            11,
+            20
+          ] },
+        { id: 3, chargeTimeType: { value: 'Specified due date' }, dueDate: [
+            2027,
+            1,
+            15
+          ] }
+      ]
+    });
+    component.ngOnInit();
+
+    expect(
+      component.dataSource.data.map(({ id, dueDate }) => [
+        id,
+        dueDate
+      ])
+    ).toEqual([
+      [
+        3,
+        new Date(2027, 0, 15)
+      ],
+      [
+        2,
+        new Date(2026, 10, 20)
+      ],
+      [
+        1,
+        null
+      ]
+    ]);
   });
 
   describe('sorting', () => {

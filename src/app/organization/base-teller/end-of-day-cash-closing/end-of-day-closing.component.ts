@@ -53,6 +53,8 @@ export class EndOfDayClosingComponent implements OnInit {
   pending = false;
   printed = false;
   confirming = false;
+  /** The Primary Cashier has not authorized the previewed closing, so the register is still open. */
+  awaitingAuthorization = false;
   private request?: ClosingRequest;
   readonly kinds = [
     'BILL',
@@ -113,6 +115,7 @@ export class EndOfDayClosingComponent implements OnInit {
       });
   }
   changedCashier(): void {
+    this.awaitingAuthorization = false;
     this.selected = [];
     this.request = undefined;
     this.result = undefined;
@@ -249,12 +252,14 @@ export class EndOfDayClosingComponent implements OnInit {
       .subscribe({
         next: (preview) => {
           this.confirming = true;
-          this.dialog
-            .open(ClosingConfirmDialogComponent, {
-              width: '720px',
-              maxWidth: '96vw',
-              data: { request: declaration, preview }
-            })
+          this.awaitingAuthorization = false;
+          const dialog = this.dialog.open(ClosingConfirmDialogComponent, {
+            width: '720px',
+            maxWidth: '96vw',
+            data: { request: declaration, preview }
+          });
+          const confirmation = dialog.componentInstance;
+          dialog
             .afterClosed()
             .pipe(takeUntilDestroyed(this.destroyRef))
             .subscribe((result: ClosingRecord | null) => {
@@ -264,6 +269,10 @@ export class EndOfDayClosingComponent implements OnInit {
                 this.result = result;
                 this.report = undefined;
                 this.printed = false;
+              } else {
+                this.awaitingAuthorization = confirmation.awaitingAuthorization;
+                if (!this.awaitingAuthorization)
+                  this.error = confirmation.unresolved ? 'eod.network' : confirmation.error;
               }
             });
         },

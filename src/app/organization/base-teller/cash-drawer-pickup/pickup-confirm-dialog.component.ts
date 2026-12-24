@@ -27,7 +27,13 @@ import { pickupError } from './pickup-error';
   templateUrl: './pickup-confirm-dialog.component.html'
 })
 export class PickupConfirmDialogComponent implements OnDestroy {
-  readonly data = inject<{ request: PickupRequest; preview: PickupRecord; uncertain?: boolean }>(MAT_DIALOG_DATA);
+  readonly data = inject<{
+    request: PickupRequest;
+    preview: PickupRecord;
+    branchMessage?: () => string;
+    blocked?: () => boolean;
+    uncertain?: boolean;
+  }>(MAT_DIALOG_DATA);
   private readonly ref = inject(MatDialogRef<PickupConfirmDialogComponent>);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly service = inject(CashDrawerPickupService);
@@ -47,7 +53,12 @@ export class PickupConfirmDialogComponent implements OnDestroy {
         Validators.required
       ] });
   }
+  // Recovery reuses the original request and idempotency key.
+  get branchBlocked(): boolean {
+    return !this.uncertain && !!this.data.blocked?.();
+  }
   confirm(): void {
+    if (this.branchBlocked) return;
     if (this.busy || this.form.invalid || this.stale) return;
     this.busy = true;
     this.error = '';

@@ -12,7 +12,8 @@ import { CashTransfersBetweenTellersComponent } from './base-teller/cash-transfe
 import { cashTransferGuard } from './base-teller/cash-transfers-between-tellers/cash-transfer.guard';
 
 import { TestBed } from '@angular/core/testing';
-import { RouterModule, ROUTES, Route } from '@angular/router';
+import { RouteReusableStrategy } from 'app/core/route/route-reusable-strategy';
+import { ActivatedRouteSnapshot, convertToParamMap, RouterModule, ROUTES, Route } from '@angular/router';
 import { OrganizationRoutingModule } from './organization-routing.module';
 import { CashDrawerPickupComponent } from './base-teller/cash-drawer-pickup/cash-drawer-pickup.component';
 import { cashDrawerPickupGuard } from './base-teller/cash-drawer-pickup/cash-drawer-pickup.guard';
@@ -24,6 +25,23 @@ function flatten(routes: Route[]): Route[] {
     ...flatten(route.children ?? [])
   ]);
 }
+
+describe('Office edit routing', () => {
+  it('destroys the editor when switching to a different office', () => {
+    TestBed.configureTestingModule({ imports: [
+        RouterModule.forRoot([]),
+        OrganizationRoutingModule
+      ] });
+    const routes = flatten(TestBed.inject(ROUTES).flat());
+    const routeConfig = routes.find((route) => route.path === ':officeId/edit');
+    expect(routeConfig).toBeDefined();
+    const snapshot = (officeId: string) =>
+      ({ routeConfig, paramMap: convertToParamMap({ officeId }) }) as ActivatedRouteSnapshot;
+    const strategy = new RouteReusableStrategy();
+    expect(strategy.shouldReuseRoute(snapshot('2'), snapshot('2'))).toBe(true);
+    expect(strategy.shouldReuseRoute(snapshot('3'), snapshot('2'))).toBe(false);
+  });
+});
 
 describe('Organization pickup routing', () => {
   it('registers the guarded Base Teller pickup screen in the actual organization routes', () => {

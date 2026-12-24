@@ -171,6 +171,16 @@
           {{ 'labels.inputs.Standing Instructions' | translate }}
         </a>
       }
+      <a
+        mat-tab-link
+        *mifosxHasPermission="'READ_SAVINGNOTE'"
+        [routerLink]="['./notes']"
+        routerLinkActive
+        #notes="routerLinkActive"
+        [active]="notes.isActive"
+      >
+        {{ 'labels.inputs.Notes' | translate }}
+      </a>
       @for (savingsDatatable of savingsDatatables; track savingsDatatable) {
         <a
           mat-tab-link

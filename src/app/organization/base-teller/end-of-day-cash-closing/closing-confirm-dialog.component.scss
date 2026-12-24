@@ -1,0 +1,43 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/* Taller than Material's 65vh, so a refusal and the fields to correct it fit on a laptop screen together. */
+mat-dialog-content {
+  max-height: calc(100vh - 160px);
+}
+
+.authorization h3 {
+  margin: 16px 0 8px;
+}
+
+.authorization p {
+  margin: 0 0 8px;
+}
+
+.authorization form {
+  display: grid;
+  grid-template-columns: repeat(2, calc(50% - 8px));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.authorization .authorization-error {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 8px 16px;
+  border-radius: 4px;
+  color: var(--ds-alert);
+  background: var(--ds-alert-bg);
+}
+
+@media (width <= 600px) {
+  .authorization form {
+    grid-template-columns: 100%;
+  }
+}

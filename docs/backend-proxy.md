@@ -17,9 +17,6 @@ The default configuration forwards the `/fineract-provider` prefix to the demo b
 `/fineract-provider/api/v1/clients` is forwarded to
 `https://demo.mifos.community/fineract-provider/api/v1/clients`.
 
-For other endpoints, `proxy.conf.js` uses `pathRewrite` to map `/external-nationalid` to
-`/1.0/nationalid` and `/remittance-api` to `/1.0/remittance` on the upstream server.
-
 To use a local Fineract instance instead, start the dev server with the provided local configuration:
 
 ```bash

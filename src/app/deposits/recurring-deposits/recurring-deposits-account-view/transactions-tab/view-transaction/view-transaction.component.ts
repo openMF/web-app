@@ -17,6 +17,7 @@ import { SettingsService } from 'app/settings/settings.service';
 
 /** Custom Dialogs */
 import { RecurringDepositConfirmationDialogComponent } from '../../custom-dialogs/recurring-deposit-confirmation-dialog/recurring-deposit-confirmation-dialog.component';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { Dates } from 'app/core/utils/dates';
 import { TranslateService } from '@ngx-translate/core';
 import { Location, NgClass, CurrencyPipe } from '@angular/common';
@@ -52,6 +53,7 @@ export class ViewTransactionComponent {
   dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
   private settingsService = inject(SettingsService);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Transaction data. */
   transactionData: any;
@@ -99,7 +101,9 @@ export class ViewTransactionComponent {
         };
         this.recurringDepositsService
           .executeRecurringDepositsAccountTransactionsCommand(accountId, 'undo', data, this.transactionData.id)
-          .subscribe(() => {
+          .subscribe((commandResponse: unknown) => {
+            // A command held by maker-checker is reported; the list it opens still shows the transaction unchanged.
+            this.pendingApproval.handle(commandResponse);
             this.router.navigate(['../'], { relativeTo: this.route });
           });
       }
