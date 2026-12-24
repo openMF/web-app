@@ -9378,7 +9378,14 @@
     "continue": "Weiter",
     "checksTitle": "Schecks des endgültigen Kassenabschlusses",
     "status": "Status",
-    "bank": "Bank"
+    "bank": "Bank",
+    "authorizationTitle": "Autorisierung durch den Hauptkassierer",
+    "authorizationRequired": "Jeder Kassenabschluss am Tagesende muss von einem Hauptkassierer autorisiert werden, auch ein ausgeglichener. Bitten Sie diese Person, hier den eigenen Benutzernamen und das eigene Passwort einzugeben. Geben Sie Passwörter niemals weiter.",
+    "authorizationEligibility": "Der Hauptkassierer muss eine andere Person sein als Sie und der Kassierer dieser Kasse, zur Autorisierung von Abschlüssen berechtigt sein und heute in jeder von dieser Kasse verwendeten Währung eine Hauptkassiererzuteilung erhalten haben.",
+    "authorizationKeyHint": "Das eigene Passwort des Hauptkassierers",
+    "authorizationRejected": "Es wurde nichts erfasst. Prüfen Sie Benutzername, Passwort und die Anforderungen und versuchen Sie es erneut.",
+    "balancesChanged": "Die Kassensalden haben sich geändert. Prüfen Sie die aktualisierten Summen und lassen Sie sie erneut vom Hauptkassierer autorisieren.",
+    "awaitingAuthorization": "Die Kasse ist noch geöffnet, und es wurde nichts erfasst. Wählen Sie zum Abschließen Weiter und bitten Sie einen Hauptkassierer, den Abschluss zu autorisieren."
   },
   "transactionReversal": {
     "date": "Transaktionsdatum",

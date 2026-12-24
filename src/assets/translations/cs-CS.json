@@ -9378,7 +9378,14 @@
     "completedAt": "Dokončeno dne",
     "continue": "Pokračovat",
     "checksTitle": "Šeky konečné uzávěrky pokladny",
-    "reference": "Reference"
+    "reference": "Reference",
+    "authorizationTitle": "Autorizace hlavního pokladníka",
+    "authorizationRequired": "Každou uzávěrku na konci dne musí schválit hlavní pokladník, i když je vyrovnaná. Požádejte ho, aby zde zadal své vlastní uživatelské jméno a heslo. Hesla nikdy nesdílejte.",
+    "authorizationEligibility": "Hlavní pokladník musí být jiná osoba než vy i než pokladník této pokladny, musí mít oprávnění schvalovat uzávěrky a musí mít dnes příděl hlavního pokladníka v každé měně, kterou tato pokladna používá.",
+    "authorizationKeyHint": "Vlastní heslo hlavního pokladníka",
+    "authorizationRejected": "Nic nebylo zaznamenáno. Zkontrolujte uživatelské jméno, heslo a požadavky a zkuste to znovu.",
+    "balancesChanged": "Zůstatky pokladny se změnily. Zkontrolujte aktualizované součty a požádejte hlavního pokladníka o novou autorizaci.",
+    "awaitingAuthorization": "Pokladna je stále otevřená a nic nebylo zaznamenáno. Chcete-li ji uzavřít, vyberte Pokračovat a požádejte hlavního pokladníka o autorizaci uzávěrky."
   },
   "transactionReversal": {
     "date": "Datum transakce",

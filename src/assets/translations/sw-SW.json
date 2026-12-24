@@ -9376,7 +9376,14 @@
     "viewClosing": "Angalia kufunga",
     "completedAt": "Imekamilika saa",
     "continue": "Endelea",
-    "checksTitle": "Hundi za kufunga fedha kwa mwisho"
+    "checksTitle": "Hundi za kufunga fedha kwa mwisho",
+    "authorizationTitle": "Idhini ya keshia mkuu",
+    "authorizationRequired": "Keshia mkuu lazima aidhinishe kila ufungaji wa mwisho wa siku, hata uliosawazika. Mwombe aingize hapa jina lake la mtumiaji na nenosiri lake mwenyewe. Usishiriki nenosiri kamwe.",
+    "authorizationEligibility": "Keshia mkuu lazima awe mtu tofauti na wewe na keshia wa sajili hii, awe na ruhusa ya kuidhinisha ufungaji, na awe amepokea leo mgao wa keshia mkuu katika kila sarafu inayotumiwa na sajili hii.",
+    "authorizationKeyHint": "Nenosiri la keshia mkuu mwenyewe",
+    "authorizationRejected": "Hakuna kilichorekodiwa. Kagua jina la mtumiaji, nenosiri na mahitaji, kisha ujaribu tena.",
+    "balancesChanged": "Salio za sajili zimebadilika. Kagua jumla zilizosasishwa, kisha umwombe keshia mkuu aziidhinishe tena.",
+    "awaitingAuthorization": "Sajili bado iko wazi na hakuna kilichorekodiwa. Ili kuifunga, chagua Endelea na umwombe keshia mkuu aidhinishe ufungaji."
   },
   "transactionReversal": {
     "date": "Tarehe ya Muamala",

@@ -9376,7 +9376,14 @@
     "viewClosing": "Visualizza chiusura",
     "completedAt": "Completata il",
     "continue": "Continua",
-    "checksTitle": "Assegni della chiusura finale di cassa"
+    "checksTitle": "Assegni della chiusura finale di cassa",
+    "authorizationTitle": "Autorizzazione del cassiere principale",
+    "authorizationRequired": "Un cassiere principale deve autorizzare ogni chiusura di fine giornata, anche se in pareggio. Chiedergli di inserire qui il proprio nome utente e la propria password. Non condividere mai le password.",
+    "authorizationEligibility": "Il cassiere principale deve essere una persona diversa da te e dal cassiere di questa cassa, avere il permesso di autorizzare le chiusure e aver ricevuto oggi un’assegnazione da cassiere principale in ogni valuta usata da questa cassa.",
+    "authorizationKeyHint": "La password personale del cassiere principale",
+    "authorizationRejected": "Non è stato registrato nulla. Controllare il nome utente, la password e i requisiti, quindi riprovare.",
+    "balancesChanged": "I saldi della cassa sono cambiati. Verificare i totali aggiornati e chiedere al cassiere principale di autorizzarli di nuovo.",
+    "awaitingAuthorization": "La cassa è ancora aperta e non è stato registrato nulla. Per chiuderla, selezionare Continua e chiedere a un cassiere principale di autorizzare la chiusura."
   },
   "transactionReversal": {
     "date": "Data della transazione",

@@ -9376,7 +9376,14 @@
     "viewClosing": "Skatīt slēgšanu",
     "completedAt": "Pabeigts",
     "continue": "Turpināt",
-    "checksTitle": "Galīgās kases slēgšanas čeki"
+    "checksTitle": "Galīgās kases slēgšanas čeki",
+    "authorizationTitle": "Galvenā kasiera autorizācija",
+    "authorizationRequired": "Katra dienas beigu slēgšana, arī sabalansēta, jāapstiprina galvenajam kasierim. Palūdziet viņam šeit ievadīt savu lietotājvārdu un paroli. Nekad nedalieties ar parolēm.",
+    "authorizationEligibility": "Galvenajam kasierim jābūt citai personai nekā jums un šīs kases kasierim, viņam jābūt atļaujai apstiprināt slēgšanu, un šodien viņam jābūt saņēmušam galvenā kasiera piešķīrumu katrā valūtā, ko šī kase izmanto.",
+    "authorizationKeyHint": "Paša galvenā kasiera parole",
+    "authorizationRejected": "Nekas netika reģistrēts. Pārbaudiet lietotājvārdu, paroli un prasības un mēģiniet vēlreiz.",
+    "balancesChanged": "Kases atlikumi ir mainījušies. Pārskatiet atjauninātās summas un palūdziet galvenajam kasierim tās apstiprināt vēlreiz.",
+    "awaitingAuthorization": "Kase joprojām ir atvērta, un nekas netika reģistrēts. Lai to slēgtu, izvēlieties Turpināt un palūdziet galvenajam kasierim apstiprināt slēgšanu."
   },
   "transactionReversal": {
     "date": "Darījuma datums",

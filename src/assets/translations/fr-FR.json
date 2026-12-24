@@ -9376,7 +9376,14 @@
     "completedAt": "Terminé le",
     "continue": "Continuer",
     "checksTitle": "Chèques de clôture finale de caisse",
-    "date": "Date"
+    "date": "Date",
+    "authorizationTitle": "Autorisation du caissier principal",
+    "authorizationRequired": "Un caissier principal doit autoriser chaque clôture de fin de journée, même équilibrée. Demandez-lui de saisir ici son propre identifiant et son propre mot de passe. Ne partagez jamais de mots de passe.",
+    "authorizationEligibility": "Le caissier principal doit être une autre personne que vous et que le caissier de cette caisse, être habilité à autoriser les clôtures et avoir reçu aujourd’hui une allocation de caissier principal dans chaque devise utilisée par cette caisse.",
+    "authorizationKeyHint": "Le mot de passe du caissier principal lui-même",
+    "authorizationRejected": "Rien n’a été enregistré. Vérifiez l’identifiant, le mot de passe et les conditions requises, puis réessayez.",
+    "balancesChanged": "Les soldes de la caisse ont changé. Vérifiez les totaux mis à jour, puis demandez au caissier principal de les autoriser à nouveau.",
+    "awaitingAuthorization": "La caisse est toujours ouverte et rien n’a été enregistré. Pour la clôturer, sélectionnez Continuer et demandez à un caissier principal d’autoriser la clôture."
   },
   "transactionReversal": {
     "date": "Date de la transaction",

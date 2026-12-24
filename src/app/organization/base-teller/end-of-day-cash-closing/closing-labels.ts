@@ -34,6 +34,7 @@ export const CLOSING_LABELS = [
   extract('eod.OVERAGE'),
   extract('eod.confirm'),
   extract('eod.authorizationKey'),
+  extract('eod.balancesChanged'),
   extract('eod.accept'),
   extract('eod.cancel'),
   extract('eod.success'),

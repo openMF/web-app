@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports. */
-import { ChangeDetectionStrategy, Component, OnInit, inject, DestroyRef } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject, DestroyRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { take } from 'rxjs';
 import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
@@ -17,6 +17,7 @@ import { Dates } from 'app/core/utils/dates';
 /** Customer Services. */
 import { OrganizationService } from 'app/organization/organization.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { positiveAmountValidator } from 'app/shared/validators/positive-amount.validator';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 @Component({
@@ -36,6 +37,7 @@ export class SettleCashComponent implements OnInit {
   private settingsService = inject(SettingsService);
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Minimum Date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -45,6 +47,8 @@ export class SettleCashComponent implements OnInit {
   cashierData: any;
   /** Cashier Form. */
   settleCashForm: FormGroup;
+  /** True while the request is running, so a second click can't send it again. */
+  isSubmitting = false;
 
   /**
    * Get cashier data from `Resolver`.
@@ -93,7 +97,10 @@ export class SettleCashComponent implements OnInit {
       ],
       txnAmount: [
         '',
-        Validators.required
+        [
+          Validators.required,
+          positiveAmountValidator()
+        ]
       ],
       txnNote: [
         '',
@@ -106,6 +113,10 @@ export class SettleCashComponent implements OnInit {
    * Submits Settle Cash form.
    */
   submit() {
+    if (this.settleCashForm.invalid || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
     const settleCashFormData = this.settleCashForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -121,8 +132,14 @@ export class SettleCashComponent implements OnInit {
     this.organizationService
       .settleCash(this.cashierData.tellerId, this.cashierData.cashierId, data)
       .pipe(take(1))
-      .subscribe((response: any) => {
-        this.router.navigate(['../'], { relativeTo: this.route });
+      .subscribe({
+        next: () => {
+          this.router.navigate(['../'], { relativeTo: this.route });
+        },
+        error: () => {
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        }
       });
   }
 }

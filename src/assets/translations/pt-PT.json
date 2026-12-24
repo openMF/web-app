@@ -9376,7 +9376,14 @@
     "viewClosing": "Ver fecho",
     "completedAt": "Concluído em",
     "continue": "Continuar",
-    "checksTitle": "Cheques do fecho final de caixa"
+    "checksTitle": "Cheques do fecho final de caixa",
+    "authorizationTitle": "Autorização do caixa principal",
+    "authorizationRequired": "Um caixa principal tem de autorizar todos os fechos de fim do dia, mesmo os equilibrados. Peça-lhe que introduza aqui o seu próprio nome de utilizador e palavra-passe. Nunca partilhe palavras-passe.",
+    "authorizationEligibility": "O caixa principal tem de ser uma pessoa diferente de si e do operador desta caixa, ter permissão para autorizar fechos e ter recebido hoje uma atribuição de caixa principal em cada moeda que esta caixa utiliza.",
+    "authorizationKeyHint": "A palavra-passe do próprio caixa principal",
+    "authorizationRejected": "Nada foi registado. Verifique o nome de utilizador, a palavra-passe e os requisitos e tente novamente.",
+    "balancesChanged": "Os saldos da caixa mudaram. Reveja os totais atualizados e peça ao caixa principal que os autorize novamente.",
+    "awaitingAuthorization": "A caixa continua aberta e nada foi registado. Para a fechar, selecione Continuar e peça a um caixa principal que autorize o fecho."
   },
   "transactionReversal": {
     "date": "Data da transação",
