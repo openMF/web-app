@@ -517,6 +517,18 @@ describe('ClientApprovalComponent', () => {
     expect(data.snapshot).toHaveBeenCalledTimes(3);
     expect(component.selection.size).toBe(0);
   });
+  it('does not report a checker-held staff assignment as succeeded', () => {
+    create();
+    component.filters.controls.officeId.setValue(1);
+    component.activation.controls.staffId.setValue(10);
+    component.selectGroup(component.groups[0]);
+    dialog.open.mockReturnValue({ afterClosed: () => of(true) });
+    tasks.submitBatchData.mockReturnValue(of([{ requestId: 1, statusCode: 200, body: '{"resourceId":1}' }]));
+    clients.executeClientCommand.mockReturnValue(of({ commandId: 46, resourceId: 1, rollbackTransaction: true }));
+    component.approveClients();
+    expect(component.outcomes[0].activation).toBe('succeeded');
+    expect(component.outcomes[0].assignment).toBe('uncertain');
+  });
   it('does not send assignment when unchanged, prevents duplicate clicks, and treats a lost batch as uncertain', () => {
     create();
     const response = new Subject<any>();
@@ -601,5 +613,12 @@ describe('client approval safety helpers', () => {
     expect(batchOutcome([{ requestId: 1, statusCode: 200, body: '{' }], 1)).toBe('uncertain');
     expect(batchOutcome([{ requestId: 1, statusCode: 200, body: '{"commandId":7}' }], 1)).toBe('uncertain');
     expect(batchOutcome([{ requestId: 1, statusCode: '403' }], 1)).toBe('failed');
+  });
+  it('does not report a checker-held activation that carries the client ID as succeeded', () => {
+    const held = { commandId: 45, resourceId: 3, rollbackTransaction: true };
+    expect(batchOutcome([{ requestId: 1, statusCode: 200, body: JSON.stringify(held) }], 1)).toBe('uncertain');
+    expect(batchOutcome([{ requestId: 1, statusCode: 200, body: { ...held, rollbackTransaction: false } }], 1)).toBe(
+      'succeeded'
+    );
   });
 });
