@@ -7310,6 +7310,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "„Windows“ ir „Linux“ sistemose „AltGr“ klavišų deriniai formos laukuose nesuaktyvina sparčiųjų klavišų.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Vykdyti ataskaitą naudoja P, o Atsijungti naudoja O, kad būtų išvengta konfliktų su darbalaukio sistemos sparčiaisiais klavišais.",
       "Request sent for approval": "Užklausa Nr. {{commandId}} išsiųsta patvirtinti. Ji įsigalios, kai tikrintojas ją patvirtins tikrintojo dėžutėje.",
+      "Reschedule sent but penalties not waived": "Prašymas pakeisti grafiką išsiųstas tvirtinti, tačiau ne visų pasirinktų delspinigių buvo atsisakyta. Patikrinkite skirtuką Mokesčiai.",
       "Sent for approval": "Užklausa išsiųsta patvirtinti. Ji įsigalios, kai tikrintojas ją patvirtins tikrintojo dėžutėje.",
       "No description": "Nėra aprašymo",
       "No reports found": "Ataskaitų nerasta.",

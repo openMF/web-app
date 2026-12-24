@@ -7311,6 +7311,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.",
       "Request sent for approval": "Request #{{commandId}} was sent for approval. It takes effect once a checker approves it in the Checker Inbox.",
+      "Reschedule sent but penalties not waived": "The reschedule request was sent for approval, but not all selected penalties were waived. Check the Charges tab.",
       "Sent for approval": "The request was sent for approval. It takes effect once a checker approves it in the Checker Inbox.",
       "No description": "No description",
       "No reports found": "No reports found.",

@@ -7311,6 +7311,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Ve Windows a Linuxu kombinace kláves AltGr ve formulářových polích nespouštějí zkratky.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Spustit zprávu používá P a Odhlásit se používá O, aby se zabránilo konfliktům se systémovými zkratkami plochy.",
       "Request sent for approval": "Požadavek č. {{commandId}} byl odeslán ke schválení. Projeví se, jakmile jej kontrolor schválí ve schránce kontrolora.",
+      "Reschedule sent but penalties not waived": "Žádost o změnu splátkového kalendáře byla odeslána ke schválení, ale ne všechny vybrané pokuty byly prominuty. Zkontrolujte kartu Poplatky.",
       "Sent for approval": "Požadavek byl odeslán ke schválení. Projeví se, jakmile jej kontrolor schválí ve schránce kontrolora.",
       "No description": "Bez popisu",
       "No reports found": "Nebyly nalezeny žádné sestavy.",

@@ -7310,6 +7310,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Windows 및 Linux에서는 양식 필드의 AltGr 키 조합이 단축키를 실행하지 않습니다.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "데스크톱 시스템 단축키와의 충돌을 방지하기 위해 보고서 실행은 P를, 로그아웃은 O를 사용합니다.",
       "Request sent for approval": "요청 #{{commandId}}이(가) 승인을 위해 전송되었습니다. 검토자가 검토자 수신함에서 승인하면 적용됩니다.",
+      "Reschedule sent but penalties not waived": "상환 일정 변경 요청이 승인을 위해 전송되었지만 선택한 패널티가 모두 면제되지는 않았습니다. 요금 탭을 확인하세요.",
       "Sent for approval": "요청이 승인을 위해 전송되었습니다. 검토자가 검토자 수신함에서 승인하면 적용됩니다.",
       "No description": "설명 없음",
       "No reports found": "보고서를 찾을 수 없습니다.",

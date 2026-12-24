@@ -7310,6 +7310,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Operētājsistēmās Windows un Linux AltGr taustiņu kombinācijas formas laukos neaktivizē saīsnes.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Palaist ziņojumu izmanto P un Izlogoties izmanto O, lai izvairītos no konfliktiem ar darbvirsmas sistēmas saīsnēm.",
       "Request sent for approval": "Pieprasījums Nr. {{commandId}} nosūtīts apstiprināšanai. Tas stāsies spēkā, kad pārbaudītājs to apstiprinās pārbaudītāja iesūtnē.",
+      "Reschedule sent but penalties not waived": "Grafika maiņas pieprasījums ir nosūtīts apstiprināšanai, taču ne visi atlasītie sodi tika atcelti. Pārbaudiet cilni Maksas.",
       "Sent for approval": "Pieprasījums nosūtīts apstiprināšanai. Tas stāsies spēkā, kad pārbaudītājs to apstiprinās pārbaudītāja iesūtnē.",
       "No description": "Nav apraksta",
       "No reports found": "Atskaites netika atrastas.",

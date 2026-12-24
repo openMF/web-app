@@ -7312,6 +7312,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Unter Windows und Linux lösen AltGr-Tastenkombinationen in Formularfeldern keine Tastaturkürzel aus.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Bericht ausführen verwendet P und Abmelden verwendet O, um Konflikte mit Desktop-Systemkürzeln zu vermeiden.",
       "Request sent for approval": "Anfrage #{{commandId}} wurde zur Genehmigung gesendet. Sie wird wirksam, sobald ein Prüfer sie im Prüfer-Posteingang genehmigt.",
+      "Reschedule sent but penalties not waived": "Die Umschuldungsanfrage wurde zur Genehmigung gesendet, aber nicht alle ausgewählten Strafen wurden erlassen. Prüfen Sie die Registerkarte Gebühren.",
       "Sent for approval": "Die Anfrage wurde zur Genehmigung gesendet. Sie wird wirksam, sobald ein Prüfer sie im Prüfer-Posteingang genehmigt.",
       "No description": "Keine Beschreibung",
       "No reports found": "Keine Berichte gefunden.",

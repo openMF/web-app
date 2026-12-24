@@ -7310,6 +7310,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Windows र Linux मा, फारम क्षेत्रहरूमा AltGr कुञ्जी संयोजनहरूले सर्टकटहरू ट्रिगर गर्दैनन्।",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "डेस्कटप प्रणाली सर्टकटहरूसँगको द्वन्द्वबाट बच्न रिपोर्ट चलाउनुहोस् ले P र बाहिर निस्कनु ले O प्रयोग गर्छ।",
       "Request sent for approval": "अनुरोध #{{commandId}} स्वीकृतिका लागि पठाइयो। जाँचकर्ताले जाँचकर्ता इनबक्समा स्वीकृत गरेपछि यो लागू हुन्छ।",
+      "Reschedule sent but penalties not waived": "पुनर्तालिका अनुरोध स्वीकृतिका लागि पठाइयो, तर चयन गरिएका सबै दण्ड छुट भएनन्। शुल्कहरू ट्याब जाँच गर्नुहोस्।",
       "Sent for approval": "अनुरोध स्वीकृतिका लागि पठाइयो। जाँचकर्ताले जाँचकर्ता इनबक्समा स्वीकृत गरेपछि यो लागू हुन्छ।",
       "No description": "विवरण छैन",
       "No reports found": "कुनै रिपोर्ट भेटिएन।",
