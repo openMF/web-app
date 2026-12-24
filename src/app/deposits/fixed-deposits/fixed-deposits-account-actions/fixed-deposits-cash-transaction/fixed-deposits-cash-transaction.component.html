@@ -53,6 +53,11 @@
               </mat-option>
             }
           </mat-select>
+          @if (accountTransactionForm.controls.paymentTypeId.hasError('required')) {
+            <mat-error>
+              {{ 'labels.inputs.Payment Type' | translate }} {{ 'labels.commons.is required' | translate }}
+            </mat-error>
+          }
         </mat-form-field>
 
         <div class="flex-fill">
