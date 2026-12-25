@@ -9733,7 +9733,15 @@
     "unavailable": "Převod nelze dokončit",
     "storage": "Údaje pro obnovení nelze uložit. Před potvrzením povolte úložiště relace.",
     "selectionHint": "Vyberte příjemce a zadejte alespoň jeden celý počet kusů v rámci dostupného stavu.",
-    "refreshedInventory": "Obnovený stav zdrojové pokladny"
+    "refreshedInventory": "Obnovený stav zdrojové pokladny",
+    "notTransferred": "Žádná hotovost nebyla převedena.",
+    "cashierBalance": "Váš hotovostní zůstatek v systému je nižší než tato částka, i když pokladna zobrazuje tyto bankovky a mince. Odečítají se od něj hotovostní úvěry a výběry zaznamenané pod vaším uživatelem a také ty bez typu platby. Požádejte vedoucího o kontrolu vašich pokladních transakcí.",
+    "unknownInventory": "Bankovky a mince jedné z pokladen tohoto převodu nelze pro dnešek určit, protože hotovost byla zaznamenána bez nominálních hodnot. Požádejte vedoucího o kontrolu jejích pohybů hotovosti.",
+    "depositSession": "Relace vícenásobných vkladů drží hotovost klienta v jedné z pokladen tohoto převodu. Nejprve relaci dokončete nebo zrušte.",
+    "refused": "Server tento požadavek odmítl. Požádejte správce o kontrolu dotčených pokladen.",
+    "createPermission": "K převodu hotovosti je nutné oprávnění {{permission}}. Požádejte správce, aby je přidal k vaší roli.",
+    "shortages": "Pokladna již neobsahuje zadané množství:",
+    "inventoryNotRefreshed": "Převod je dokončen. Nepodařilo se pouze načíst aktualizované zásoby."
   },
   "withdrawal": {
     "staffRequired": "V části Správa uživatelů propojte tento účet s aktivním pracovníkem. Pokud nemáte přístup, požádejte správce.",

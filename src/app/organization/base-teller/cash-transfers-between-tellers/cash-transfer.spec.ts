@@ -30,7 +30,8 @@ import {
   isCompletedTransfer
 } from './cash-transfer.models';
 import { cashTransferGuard } from './cash-transfer.guard';
-import { cashTransferError, hasCashTransferError } from './cash-transfer-error';
+import { cashTransferError, hasCashTransferError, isRefusal } from './cash-transfer-error';
+import { CashTransferSummaryComponent } from './transfer-summary.component';
 import en from '../../../../assets/translations/en-US.json';
 const source = {
   cashierId: 1,
@@ -125,6 +126,16 @@ beforeEach(() => {
   Object.defineProperty(crypto, 'randomUUID', { configurable: true, value: () => 'test-stable-key' });
 });
 const auth = { getCredentials: () => ({ userId: 8, permissions: ['ALL_FUNCTIONS'] }) };
+/** The body Fineract sends for a broken business rule: the status is 403, the reason is only in the entry. */
+const domainRule = (code: string) => ({
+  status: 403,
+  error: JSON.stringify({
+    userMessageGlobalisationCode: 'validation.msg.domain.rule.violation',
+    errors: [{ userMessageGlobalisationCode: code }]
+  })
+});
+const cashierBalance = domainRule('cashier.insufficient.amount.exception');
+const notAuthorized = { status: 403, error: { userMessageGlobalisationCode: 'error.msg.not.authorized' } };
 describe('cash transfer HTTP and recovery contract', () => {
   let service: CashTransferService;
   let http: HttpTestingController;
@@ -721,6 +732,222 @@ describe('cash transfer workflow', () => {
     expect(component.pending?.request.idempotencyKey).toBe('saved-key');
     expect(component.error).toBe('cashTellerTransfer.uncertain');
   });
+  it('keeps the selection and checks it against a fresh inventory when the server refuses the transfer', () => {
+    select();
+    component.continue();
+    service.create.mockReturnValue(throwError(() => cashierBalance));
+    component.confirm();
+    expect(component.error).toBe('cashTellerTransfer.cashierBalance');
+    expect(component.notTransferred).toBe(true);
+    expect(component.pending).toBeUndefined();
+    expect(service.clearPending).toHaveBeenCalledTimes(1);
+    expect(service.context).toHaveBeenCalledTimes(2);
+    expect(component.step).toBe(1);
+    expect(component.destination?.cashierId).toBe(2);
+    expect(component.rows[0].quantities.value).toEqual([
+      1,
+      0
+    ]);
+    expect(component.shortages).toEqual([]);
+    // Nothing is sent again without a new preview, and the next transfer gets its own key.
+    expect(component.canConfirm).toBe(false);
+    Object.defineProperty(crypto, 'randomUUID', { configurable: true, value: () => 'second-key' });
+    service.create.mockReturnValue(of(completed));
+    component.continue();
+    expect(component.error).toBe('');
+    expect(component.notTransferred).toBe(false);
+    component.confirm();
+    expect(service.create.mock.calls.map(([sent]) => sent.idempotencyKey)).toEqual([
+      'test-stable-key',
+      'second-key'
+    ]);
+    expect(component.step).toBe(3);
+  });
+  it('keeps the selection when the preview is refused and leaves the step when it is not answered', () => {
+    select();
+    service.preview.mockReturnValue(
+      throwError(() => domainRule('error.msg.base.teller.cash.transfer.inventory.insufficient'))
+    );
+    component.continue();
+    expect(component.error).toBe('cashTellerTransfer.insufficient');
+    expect(component.notTransferred).toBe(true);
+    expect(service.context).toHaveBeenCalledTimes(2);
+    expect(component.rows[0].quantities.at(0).value).toBe(1);
+    service.preview.mockReturnValue(throwError(() => ({ status: 0 })));
+    component.continue();
+    expect(component.error).toBe('cashTellerTransfer.unavailable');
+    expect(component.notTransferred).toBe(false);
+    expect(service.context).toHaveBeenCalledTimes(2);
+    expect(component.step).toBe(1);
+    expect(component.rows[0].quantities.at(0).value).toBe(1);
+  });
+  it('names every selected denomination and destination that the refreshed inventory no longer supports', () => {
+    select();
+    component.rows[0].quantities.at(0).setValue(3);
+    component.rows[0].quantities.at(1).setValue(2);
+    component.rows[1].quantities.at(0).setValue(1);
+    component.continue();
+    const changed = JSON.parse(JSON.stringify(context)) as CashTransferContext;
+    changed.destinations = [];
+    changed.currencies[0].denominations[0].availableQuantity = 1;
+    changed.currencies[1].denominations = [];
+    service.context.mockReturnValue(of(changed));
+    service.create.mockReturnValue(
+      throwError(() => domainRule('error.msg.base.teller.cash.transfer.inventory.insufficient'))
+    );
+    component.confirm();
+    expect(
+      component.shortages.map((line) => [
+        line.denominationId,
+        line.quantity,
+        line.availableQuantity
+      ])
+    ).toEqual([
+      [
+        'note',
+        3,
+        1
+      ],
+      [
+        'other',
+        1,
+        0
+      ]
+    ]);
+    expect(component.rows[0].quantities.value).toEqual([
+      3,
+      2
+    ]);
+    expect(component.rows[0].quantities.at(0).hasError('max')).toBe(true);
+    expect(component.rows[0].quantities.at(0).touched).toBe(true);
+    expect(component.form.controls.destinationCashierId.value).toBeNull();
+    expect(component.form.controls.destinationCashierId.touched).toBe(true);
+    expect(component.canContinue).toBe(false);
+    component.rows[0].quantities.at(0).setValue(1);
+    expect(component.shortages).toEqual([]);
+  });
+  it.each([
+    [
+      'drawer',
+      { source: { ...source, cashierId: 7 } }
+    ],
+    [
+      'business day',
+      { businessDate: '2026-10-17' }
+    ]
+  ])('does not carry a refused selection over to another %s', (_label, change) => {
+    select();
+    component.continue();
+    service.context.mockReturnValue(of({ ...JSON.parse(JSON.stringify(context)), ...change } as CashTransferContext));
+    service.create.mockReturnValue(throwError(() => cashierBalance));
+    component.confirm();
+    expect(component.form.controls.destinationCashierId.value).toBeNull();
+    expect(component.rows[0].quantities.value).toEqual([
+      0,
+      0
+    ]);
+  });
+  it('restores the selection after the inventory failed to reload once', () => {
+    select();
+    component.continue();
+    service.create.mockReturnValue(throwError(() => cashierBalance));
+    service.context.mockReturnValue(throwError(() => ({ status: 503 })));
+    component.confirm();
+    expect(component.context).toBeUndefined();
+    service.context.mockReturnValue(of(JSON.parse(JSON.stringify(context)) as CashTransferContext));
+    component.refresh();
+    expect(component.destination?.cashierId).toBe(2);
+    expect(component.rows[0].quantities.at(0).value).toBe(1);
+  });
+  it.each([
+    [
+      'a missing permission',
+      notAuthorized
+    ],
+    [
+      'the cashier balance',
+      cashierBalance
+    ],
+    [
+      'a closed drawer',
+      domainRule('error.msg.base.teller.cash.transfer.source.assignment')
+    ],
+    [
+      'a reused key',
+      domainRule('error.msg.base.teller.cash.transfer.idempotency.conflict')
+    ]
+  ])('keeps a request whose first attempt was not answered when a retry is refused for %s', (_label, refusal) => {
+    select();
+    component.continue();
+    service.create.mockReturnValue(throwError(() => ({ status: 504 })));
+    component.confirm();
+    const sent = component.pending!.request;
+    service.create.mockReturnValue(throwError(() => refusal));
+    component.confirm();
+    expect(service.clearPending).not.toHaveBeenCalled();
+    expect(service.context).toHaveBeenCalledTimes(1);
+    expect(component.notTransferred).toBe(false);
+    expect(component.error).toBe(cashTransferError(refusal));
+    expect(component.pending).toEqual({ request: sent, preview, requiresReview: true, uncertain: true });
+    expect(service.remember).toHaveBeenLastCalledWith(component.pending);
+    component.discardPending();
+    component.cancel();
+    expect(component.pending?.request).toBe(sent);
+    // The first attempt had been recorded: the same request retrieves that transfer.
+    service.create.mockReturnValue(of(completed));
+    component.confirm();
+    expect(service.create.mock.calls.map(([request]) => request)).toEqual([
+      sent,
+      sent,
+      sent
+    ]);
+    expect(component.result).toBe(completed);
+    expect(component.pending).toBeUndefined();
+  });
+  it('treats an unreadable answer as unknown instead of refused', () => {
+    select();
+    component.continue();
+    service.create.mockReturnValue(throwError(() => new SyntaxError('Unexpected end of JSON input')));
+    component.confirm();
+    expect(component.error).toBe('cashTellerTransfer.uncertain');
+    expect(component.pending?.uncertain).toBe(true);
+    expect(service.clearPending).not.toHaveBeenCalled();
+  });
+  it('offers review instead of a dead end when the user may no longer transfer after an unanswered attempt', () => {
+    jest.spyOn(auth, 'getCredentials').mockReturnValue({ userId: 8, permissions: ['READ_BASE_TELLER_CASH_TRANSFER'] });
+    try {
+      service.pending = { request: { ...request, idempotencyKey: 'saved-key' }, preview };
+      component.context = undefined;
+      component.ngOnInit();
+      expect(component.pending?.requiresReview).toBe(true);
+      expect(component.canConfirm).toBe(false);
+    } finally {
+      jest.restoreAllMocks();
+    }
+  });
+  it.each([
+    [
+      ['CREATE_BASE_TELLER_CASH_TRANSFER'],
+      false
+    ],
+    [
+      ['READ_BASE_TELLER_CASH_TRANSFER'],
+      true
+    ]
+  ])('follows the grants the server reports, not those stored at login (%o)', (stored, granted) => {
+    jest.spyOn(auth, 'getCredentials').mockReturnValue({ userId: 8, permissions: stored as string[] });
+    try {
+      const reported = JSON.parse(JSON.stringify(context)) as CashTransferContext;
+      if (!granted) reported.permissions = ['READ_BASE_TELLER_CASH_TRANSFER'];
+      service.context.mockReturnValue(of(reported));
+      component.reload();
+      select();
+      expect(component.hasPermission('CREATE')).toBe(granted);
+      expect(component.canContinue).toBe(granted);
+    } finally {
+      jest.restoreAllMocks();
+    }
+  });
   it('rejects unsafe inventory precision', () => {
     const invalid = JSON.parse(JSON.stringify(context)) as CashTransferContext;
     invalid.currencies[0].denominations[0].availableQuantity = Number.MAX_SAFE_INTEGER + 1;
@@ -850,6 +1077,74 @@ describe('cash transfer balance verification and safe error mapping', () => {
     });
     expect(key.startsWith('cashTellerTransfer.')).toBe(true);
     expect(key).not.toContain('SECRET');
+  });
+});
+describe('cash transfer refusals', () => {
+  it.each([
+    [
+      'error.msg.not.authorized',
+      'forbidden'
+    ],
+    [
+      'cashier.insufficient.amount.exception',
+      'cashierBalance'
+    ],
+    [
+      'error.msg.base.teller.cash.exchange.inventory.unknown',
+      'unknownInventory'
+    ],
+    [
+      'error.msg.base.teller.cash.exchange.multi.deposit.session.active',
+      'depositSession'
+    ],
+    [
+      'error.msg.base.teller.cash.exchange.drawer.closed',
+      'stale'
+    ],
+    [
+      'error.msg.base.teller.cash.transfer.movement.incomplete',
+      'refused'
+    ],
+    [
+      'error.msg.something.new',
+      'refused'
+    ]
+  ])('reports %s as %s and calls only a missing grant a permission problem', (code, key) => {
+    expect(cashTransferError(domainRule(code))).toBe('cashTellerTransfer.' + key);
+    expect(cashTransferError({ status: 403, error: { userMessageGlobalisationCode: code } })).toBe(
+      'cashTellerTransfer.' + key
+    );
+  });
+  it('reports a disabled branch and an unknown transfer with their existing messages', () => {
+    expect(cashTransferError(domainRule('error.msg.office.disabled'))).toBe('branch.disabled');
+    expect(cashTransferError(domainRule('error.msg.base.teller.cash.transfer.not.found'))).toBe(
+      'transactionHistory.errors.receiptNotFound'
+    );
+    expect(cashTransferError({ status: 403 })).toBe('cashTellerTransfer.refused');
+  });
+  it('separates refusals from outcomes that are unknown', () => {
+    expect(
+      [
+        400,
+        401,
+        403,
+        404,
+        422
+      ].every(isRefusal)
+    ).toBe(true);
+    expect(
+      [
+        0,
+        200,
+        408,
+        429,
+        500,
+        502,
+        503,
+        504,
+        undefined as never
+      ].some(isRefusal)
+    ).toBe(false);
   });
 });
 describe('cash transfer route authorization', () => {
@@ -1130,6 +1425,237 @@ describe('cash transfer rendered workflow', () => {
     expect(fixture.nativeElement.textContent).not.toContain('cashTellerTransfer.');
   });
 });
+describe('cash transfer amounts and outcomes on screen', () => {
+  const words = (element: Element | null) => element?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+  const denomination = (id: string, type: string, value: string, availableQuantity: number, currencyCode = 'MXN') => ({
+    denominationId: id,
+    denominationType: type,
+    denominationValue: value,
+    currencyCode,
+    availableQuantity
+  });
+  /** Six decimals, as the database column and therefore the API return them. */
+  const reported: CashTransferContext = {
+    ...context,
+    currencies: [
+      {
+        currencyCode: 'MXN',
+        decimalPlaces: 2,
+        denominations: [
+          denomination('mxn-1000', 'BANKNOTE', '1000.000000', 9000),
+          denomination('mxn-05', 'COIN', '0.500000', 8)
+        ]
+      },
+      {
+        currencyCode: 'JPY',
+        decimalPlaces: 0,
+        denominations: [denomination('jpy', 'BANKNOTE', '10000.000000', 2, 'JPY')]
+      }
+    ]
+  };
+  const amounts = [{ currencyCode: 'MXN', amount: '1000.000000' }];
+  const mxnPreview: CashTransferRecord = {
+    ...preview,
+    inflowsByCurrency: amounts,
+    outflowsByCurrency: amounts,
+    currencies: [
+      {
+        currencyCode: 'MXN',
+        decimalPlaces: 2,
+        total: '1000.000000',
+        denominations: [
+          {
+            denominationId: 'mxn-1000',
+            denominationType: 'BANKNOTE',
+            denominationValue: '1000.000000',
+            quantity: 1,
+            amount: '1000.000000'
+          }
+        ]
+      }
+    ]
+  };
+  let service: Record<'context' | 'preview' | 'create', jest.Mock> & Record<string, unknown>;
+  beforeEach(() => {
+    service = {
+      context: jest.fn(() => of(JSON.parse(JSON.stringify(reported)) as CashTransferContext)),
+      preview: jest.fn(() => of(mxnPreview)),
+      create: jest.fn(),
+      remember: jest.fn(),
+      clearPending: jest.fn()
+    };
+    TestBed.configureTestingModule({ imports: [TranslateModule.forRoot()], providers: [
+        provideNoopAnimations(),
+        provideRouter([]),
+        { provide: CashTransferService, useValue: service },
+        { provide: AuthenticationService, useValue: auth }
+      ] });
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en-US', en);
+    translate.use('en-US');
+  });
+  function render() {
+    const fixture = TestBed.createComponent(CashTransfersBetweenTellersComponent);
+    fixture.detectChanges();
+    const screen = fixture.nativeElement as HTMLElement;
+    const enter = (id: string, quantity: string) => {
+      const input = screen.querySelector(`[data-denomination="${id}"]`) as HTMLInputElement;
+      input.value = quantity;
+      input.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+    };
+    const click = (label: string) => {
+      Array.from(screen.querySelectorAll('button'))
+        .find((button) => words(button) === label)!
+        .click();
+      fixture.detectChanges();
+    };
+    fixture.componentInstance.form.controls.destinationCashierId.setValue(2);
+    fixture.detectChanges();
+    click('Next');
+    return { fixture, screen, enter, click };
+  }
+
+  it('uses the decimals of each currency for denominations, quantity labels, amounts and totals', () => {
+    const { screen, enter, fixture } = render();
+    enter('mxn-1000', '8999');
+    enter('mxn-05', '3');
+    const rows = Array.from(screen.querySelectorAll('tr.mat-mdc-row')).map((row) => [
+      words(row.querySelector('td')),
+      words(row.querySelector('mat-label')),
+      words(row.querySelector('td:last-child'))
+    ]);
+    expect(rows).toEqual([
+      [
+        'Denomination: 1,000.00',
+        'Quantity to Transfer · MXN 1,000.00',
+        'Amount: 8,999,000.00'
+      ],
+      [
+        'Denomination: 0.50',
+        'Quantity to Transfer · MXN 0.50',
+        'Amount: 1.50'
+      ],
+      [
+        'Denomination: 10,000',
+        'Quantity to Transfer · JPY 10,000',
+        'Amount: 0'
+      ]
+    ]);
+    expect(words(screen.querySelector('.totals'))).toBe(
+      'Total Bills: 8,999,000.00 Total Coins: 1.50 Total Cash: MXN 8,999,001.50'
+    );
+    expect(screen.textContent).not.toContain('.000000');
+    TestBed.inject(TranslateService).use('de-DE');
+    fixture.detectChanges();
+    expect(words(screen.querySelector('tr.mat-mdc-row td:last-child'))).toContain('8.999.000,00');
+  });
+
+  it('formats the confirmation and receipt summary without changing the record', () => {
+    const fixture = TestBed.createComponent(CashTransferSummaryComponent);
+    fixture.componentRef.setInput('record', mxnPreview);
+    fixture.detectChanges();
+    expect(words((fixture.nativeElement as HTMLElement).querySelector('section'))).toBe(
+      'Currency: MXN Outflows · Source: 1,000.00 Inflows · Destination: 1,000.00 Total Bills: 1,000.00 · ' +
+        'Total Coins: 0.00 Total Cash: 1,000.00 Difference: 0.00 ' +
+        'Bills · Denomination: 1,000.00 · Quantity to Transfer: 1 · Amount: 1,000.00'
+    );
+    expect(mxnPreview.currencies[0].total).toBe('1000.000000');
+  });
+
+  it('does not call the outcome unknown while the first request is running, and explains a refusal', () => {
+    const { screen, enter, click } = render();
+    const answer = new Subject<CashTransferRecord>();
+    service.create.mockReturnValue(answer);
+    enter('mxn-1000', '1');
+    click('Continue to Confirmation');
+    click('Confirm Transfer');
+    expect(words(screen.querySelector('[role="status"]'))).toBe('Loading…');
+    expect(screen.textContent).not.toContain('could not be confirmed');
+    expect(Array.from(screen.querySelectorAll('button')).map(words)).not.toContain('Retry');
+    answer.error(cashierBalance);
+    TestBed.tick();
+    const alert = words(screen.querySelector('[role="alert"]'));
+    expect(alert).toContain('Your cash balance in the system is lower than this amount');
+    expect(alert).toContain('No cash was moved.');
+    expect(alert).not.toContain('permission');
+    expect((screen.querySelector('[data-denomination="mxn-1000"]') as HTMLInputElement).value).toBe('1');
+  });
+
+  it('names the missing permission when the server really requires one', () => {
+    const { screen, enter, click } = render();
+    service.preview.mockReturnValue(throwError(() => notAuthorized));
+    enter('mxn-1000', '1');
+    click('Continue to Confirmation');
+    const alert = words(screen.querySelector('[role="alert"]'));
+    expect(alert).toContain('You do not have permission to perform this action.');
+    expect(alert).toContain('No cash was moved.');
+    expect(alert).toContain('requires the permission CREATE_BASE_TELLER_CASH_TRANSFER');
+  });
+
+  it('does not ask for the transfer permission when only the receipt is refused', () => {
+    const { fixture, screen } = render();
+    fixture.componentInstance.result = completed;
+    service['receipt'] = jest.fn(() => throwError(() => notAuthorized));
+    fixture.componentInstance.printReceipt();
+    fixture.detectChanges();
+    const alert = words(screen.querySelector('[role="alert"]'));
+    expect(alert).toBe('You do not have permission to perform this action.');
+  });
+
+  it('lists what the drawer no longer holds', () => {
+    const { screen, enter, click } = render();
+    const changed = JSON.parse(JSON.stringify(reported)) as CashTransferContext;
+    changed.currencies[0].denominations[0].availableQuantity = 1;
+    service.context.mockReturnValue(of(changed));
+    service.preview.mockReturnValue(
+      throwError(() => domainRule('error.msg.base.teller.cash.transfer.inventory.insufficient'))
+    );
+    enter('mxn-1000', '3');
+    click('Continue to Confirmation');
+    expect(Array.from(screen.querySelectorAll('[role="alert"] li')).map(words)).toEqual([
+      'MXN 1,000.00 · Quantity to Transfer: 3 · Available: 1'
+    ]);
+    expect(words(screen.querySelector('mat-error'))).toBe(en.cashTellerTransfer.insufficient);
+  });
+
+  it('still lists it when the inventory only loads after a manual refresh', () => {
+    const { fixture, screen, enter, click } = render();
+    const changed = JSON.parse(JSON.stringify(reported)) as CashTransferContext;
+    changed.currencies[0].denominations.shift();
+    service.context.mockReturnValue(throwError(() => ({ status: 503 })));
+    service.preview.mockReturnValue(
+      throwError(() => domainRule('error.msg.base.teller.cash.transfer.inventory.insufficient'))
+    );
+    enter('mxn-1000', '3');
+    click('Continue to Confirmation');
+    expect(screen.querySelector('[role="alert"] li')).toBeNull();
+    service.context.mockReturnValue(of(changed));
+    (screen.querySelector('.setup-actions button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(screen.querySelector('[data-denomination="mxn-1000"]')).toBeNull();
+    expect(words(screen.querySelector('[role="alert"]'))).toBe(
+      'The drawer no longer holds the quantity you entered: MXN 1,000.00 · Quantity to Transfer: 3 · Available: 0'
+    );
+    enter('mxn-05', '1');
+    expect(screen.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('keeps a completed transfer completed when only the inventory refresh fails', () => {
+    const { screen, enter, click } = render();
+    service.create.mockReturnValue(
+      of({ ...mxnPreview, id: 9, reference: 'CT-1', status: 'COMPLETED', completedAt: completed.completedAt })
+    );
+    service.context.mockReturnValue(throwError(() => ({ status: 503 })));
+    enter('mxn-1000', '1');
+    click('Continue to Confirmation');
+    click('Confirm Transfer');
+    expect(screen.textContent).toContain('Transfer Completed Successfully');
+    expect(screen.textContent).toContain('Only the updated inventory could not be loaded.');
+    expect(screen.textContent).not.toContain('Unable to Complete Transfer');
+    expect(screen.querySelector('[role="alert"]')).toBeNull();
+  });
+});
 describe('cash transfer setup translations', () => {
   const catalogs = join(__dirname, '../../../../assets/translations');
   it.each(readdirSync(catalogs).filter((file) => file.endsWith('.json')))(
@@ -1153,6 +1679,26 @@ describe('cash transfer setup translations', () => {
       if (file !== 'en-US.json') {
         expect(catalog.staffAssignmentGuidance).not.toBe(en.cashTellerTransfer.staffAssignmentGuidance);
       }
+    }
+  );
+  it.each(readdirSync(catalogs).filter((file) => file.endsWith('.json')))(
+    'translates every refusal and recovery message in %s',
+    (file) => {
+      const catalog = JSON.parse(readFileSync(join(catalogs, file), 'utf8')).cashTellerTransfer;
+      for (const key of [
+        'notTransferred',
+        'cashierBalance',
+        'unknownInventory',
+        'depositSession',
+        'refused',
+        'createPermission',
+        'shortages',
+        'inventoryNotRefreshed'
+      ] as const) {
+        expect(catalog[key]?.trim()).toBeTruthy();
+        if (file !== 'en-US.json') expect(catalog[key]).not.toBe(en.cashTellerTransfer[key]);
+      }
+      expect(catalog.createPermission).toContain('{{permission}}');
     }
   );
 });

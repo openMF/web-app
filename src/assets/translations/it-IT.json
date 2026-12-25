@@ -9731,7 +9731,15 @@
     "unavailable": "Impossibile completare il trasferimento",
     "storage": "Impossibile salvare i dati di recupero. Abilita l’archiviazione di sessione prima di confermare.",
     "selectionHint": "Seleziona una destinazione e inserisci almeno una quantità intera entro l’inventario disponibile.",
-    "refreshedInventory": "Inventario di origine aggiornato"
+    "refreshedInventory": "Inventario di origine aggiornato",
+    "notTransferred": "Nessun contante è stato spostato.",
+    "cashierBalance": "Il tuo saldo di contante nel sistema è inferiore a questo importo, anche se la cassa mostra queste banconote e monete. I prestiti e i prelievi in contanti registrati con il tuo utente vengono sottratti, così come quelli senza tipo di pagamento. Chiedi a un supervisore di verificare le tue transazioni di cassa.",
+    "unknownInventory": "Non è possibile determinare le banconote e le monete di oggi di una cassa di questo trasferimento, perché è stato registrato contante senza tagli. Chiedi a un supervisore di verificarne i movimenti di contante.",
+    "depositSession": "Una sessione di depositi multipli trattiene contante del cliente in una cassa di questo trasferimento. Completa o annulla prima la sessione.",
+    "refused": "Il server ha rifiutato questa richiesta. Chiedi all’amministratore di verificare le casse coinvolte.",
+    "createPermission": "Per trasferire contante è necessario il permesso {{permission}}. Chiedi a un amministratore di aggiungerlo al tuo ruolo.",
+    "shortages": "La cassa non contiene più la quantità inserita:",
+    "inventoryNotRefreshed": "Il trasferimento è completato. Non è stato possibile caricare solo la disponibilità aggiornata."
   },
   "withdrawal": {
     "staffRequired": "Associa questo account a un membro attivo del personale in Gestione utenti. Se non hai accesso, chiedi la modifica a un amministratore.",

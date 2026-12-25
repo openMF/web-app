@@ -9731,7 +9731,15 @@
     "unavailable": "Impossible de terminer le transfert",
     "storage": "Impossible d’enregistrer les données de récupération. Activez le stockage de session avant de confirmer.",
     "selectionHint": "Sélectionnez un destinataire et saisissez au moins une quantité entière dans la limite du stock disponible.",
-    "refreshedInventory": "Stock source actualisé"
+    "refreshedInventory": "Stock source actualisé",
+    "notTransferred": "Aucune espèce n’a été déplacée.",
+    "cashierBalance": "Votre solde d’espèces dans le système est inférieur à ce montant, même si la caisse affiche ces billets et pièces. Les prêts et retraits en espèces enregistrés avec votre utilisateur en sont déduits, tout comme ceux sans type de paiement. Demandez à un superviseur de vérifier vos transactions de caisse.",
+    "unknownInventory": "Les billets et pièces d’une caisse de ce transfert ne peuvent pas être déterminés pour aujourd’hui, car des espèces ont été enregistrées sans coupures. Demandez à un superviseur de vérifier ses mouvements d’espèces.",
+    "depositSession": "Une session de dépôts multiples conserve des espèces du client dans une caisse de ce transfert. Terminez ou annulez d’abord cette session.",
+    "refused": "Le serveur a refusé cette demande. Demandez à votre administrateur de vérifier les caisses concernées.",
+    "createPermission": "Le transfert d’espèces nécessite l’autorisation {{permission}}. Demandez à un administrateur de l’ajouter à votre rôle.",
+    "shortages": "La caisse ne contient plus la quantité saisie :",
+    "inventoryNotRefreshed": "Le transfert est terminé. Seul le stock mis à jour n’a pas pu être chargé."
   },
   "withdrawal": {
     "staffRequired": "Associez ce compte utilisateur à un membre actif du personnel dans la gestion des utilisateurs. Si vous n’y avez pas accès, demandez la modification à un administrateur.",

@@ -67,6 +67,8 @@ export interface CashTransferRecord {
 }
 export interface PendingCashTransfer {
   requiresReview?: boolean;
+  /** An attempt was never answered. Sending the same request again is safe and tells whether it was recorded. */
+  uncertain?: boolean;
   request: CashTransferRequest;
   preview: CashTransferRecord;
 }
