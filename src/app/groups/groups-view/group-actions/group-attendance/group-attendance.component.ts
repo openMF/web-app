@@ -7,10 +7,14 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { UntypedFormControl, ReactiveFormsModule } from '@angular/forms';
+
+/** rxjs Imports */
+import { EMPTY, Observable, of } from 'rxjs';
+import { catchError, switchMap } from 'rxjs/operators';
 
 /** Custom Services */
 import { GroupsService } from 'app/groups/groups.service';
@@ -81,6 +85,7 @@ export class GroupAttendanceComponent implements OnInit {
   dialog = inject(MatDialog);
   private settingsService = inject(SettingsService);
   private pendingApproval = inject(PendingApprovalService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Members data. */
   membersData: any;
@@ -99,6 +104,10 @@ export class GroupAttendanceComponent implements OnInit {
   meetingDates: any[];
   /** Data source for client members table. */
   dataSource: {}[];
+  /** Id of the saved meeting on the selected date, if there is one */
+  meetingId: number | null = null;
+  /** True once the attendance of the selected date is loaded */
+  attendanceLoaded = false;
 
   /**
    * Retrieves the group members data from `resolve`.
@@ -120,11 +129,65 @@ export class GroupAttendanceComponent implements OnInit {
    * Sets the members table.
    */
   ngOnInit() {
-    this.dataSource = this.membersData.map((member: any) => ({ clientId: member.id, attendanceType: 1 }));
+    this.setAttendance(null);
     this.meetingDates = this.groupData.collectionMeetingCalendar.recurringDates.filter(
       (date: any) => !this.dateUtils.isAfter(this.dateUtils.parseDate(date), this.settingsService.businessDate)
     );
     this.getAttendanceOptions();
+    this.loadAttendanceOnDateChange();
+  }
+
+  /**
+   * Loads the saved attendance when a meeting date is selected.
+   */
+  loadAttendanceOnDateChange() {
+    this.meetingDate.valueChanges
+      .pipe(
+        switchMap((date: any) => {
+          this.attendanceLoaded = false;
+          this.setAttendance(null);
+          return this.getSavedMeeting(date).pipe(catchError(() => EMPTY));
+        })
+      )
+      .subscribe((meeting: any) => {
+        this.setAttendance(meeting);
+        this.attendanceLoaded = true;
+        this.changeDetectorRef.markForCheck();
+      });
+  }
+
+  /**
+   * Gets the saved meeting of a date, or null if there is none.
+   * @param {any} date Meeting Date
+   */
+  getSavedMeeting(date: any): Observable<any> {
+    // Fineract saves the meetings of a group in a center on the center
+    const { id, centerId } = this.groupData;
+    const entityType = centerId ? 'centers' : 'groups';
+    const entityId = centerId || id;
+    return this.groupsService.getMeetings(entityType, entityId).pipe(
+      switchMap((meetings: any[]) => {
+        const savedMeeting = meetings.find((meeting: any) => this.toDay(meeting.meetingDate) === this.toDay(date));
+        return savedMeeting ? this.groupsService.getMeeting(entityType, entityId, savedMeeting.id) : of(null);
+      })
+    );
+  }
+
+  /**
+   * Fills the table from the saved meeting. A member without saved attendance is Present.
+   * @param {any} meeting Saved meeting or null
+   */
+  setAttendance(meeting: any) {
+    this.meetingId = meeting?.id ?? null;
+    this.dataSource = this.membersData.map((member: any) => {
+      const saved = meeting?.clientsAttendance?.find((attendance: any) => attendance.clientId === member.id);
+      return { clientId: member.id, attendanceType: saved?.attendanceType.id ?? 1 };
+    });
+  }
+
+  /** Same text for a date that comes as an array or as a string */
+  private toDay(date: any): string {
+    return this.dateUtils.getDate(this.dateUtils.parseDate(date));
   }
 
   /**
@@ -163,6 +226,7 @@ export class GroupAttendanceComponent implements OnInit {
         const updatedMemeber = { ...member, ...response.data.value };
         this.dataSource.splice(this.dataSource.indexOf(member), 1, updatedMemeber);
         this.dataSource = this.dataSource.concat([]);
+        this.changeDetectorRef.markForCheck();
       }
     });
   }
@@ -185,11 +249,13 @@ export class GroupAttendanceComponent implements OnInit {
       dateFormat,
       locale
     };
-    this.groupsService
-      .assignGroupAttendance(this.groupData.id, this.groupData.collectionMeetingCalendar.id, data)
-      .subscribe((response: any) => {
-        this.pendingApproval.handle(response);
-        this.router.navigate(['../../'], { relativeTo: this.route });
-      });
+    // Fineract allows only one meeting for a date, so update it if it is already saved
+    const request = this.meetingId
+      ? this.groupsService.updateGroupAttendance(this.groupData.id, this.meetingId, data)
+      : this.groupsService.assignGroupAttendance(this.groupData.id, this.groupData.collectionMeetingCalendar.id, data);
+    request.subscribe((response: any) => {
+      this.pendingApproval.handle(response);
+      this.router.navigate(['../../'], { relativeTo: this.route });
+    });
   }
 }

@@ -306,6 +306,36 @@ export class GroupsService {
   }
 
   /**
+   * @param {string} entityType groups or centers
+   * @param {any} entityId Group or Center Id
+   * @returns {Observable<any>} Saved meetings, without the attendance
+   */
+  getMeetings(entityType: string, entityId: any): Observable<any> {
+    return this.http.get(`/${entityType}/${entityId}/meetings`);
+  }
+
+  /**
+   * @param {string} entityType groups or centers
+   * @param {any} entityId Group or Center Id
+   * @param {any} meetingId Meeting Id
+   * @returns {Observable<any>} Saved meeting with the attendance
+   */
+  getMeeting(entityType: string, entityId: any, meetingId: any): Observable<any> {
+    return this.http.get(`/${entityType}/${entityId}/meetings/${meetingId}`);
+  }
+
+  /**
+   * @param {any} groupId Group Id
+   * @param {any} meetingId Meeting Id
+   * @param {any} data Attendance Data
+   * @returns {Observable<any>}
+   */
+  updateGroupAttendance(groupId: any, meetingId: any, data: any): Observable<any> {
+    const httpParams = new HttpParams().set('command', 'saveOrUpdateAttendance');
+    return this.http.post(`/groups/${groupId}/meetings/${meetingId}`, data, { params: httpParams });
+  }
+
+  /**
    * @param {number} id Office Id of office to get staff for.
    * @returns {Observable<any>} Staff Data for group.
    */
