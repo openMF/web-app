@@ -9557,7 +9557,13 @@
     "forbidden": "Bu əməliyyat üçün icazəniz yoxdur.",
     "conflict": "Qalıq dəyişib və ya əməliyyat gözləyir. Yenidən cəhd edin.",
     "unavailable": "Təhvilalma tamamlana bilmir",
-    "retryHint": "Nəticə məlum deyil. Eyni təhvilalmanı təhlükəsiz təkrarlamaq üçün təsdiqi yenidən daxil edin."
+    "retryHint": "Nəticə məlum deyil. Eyni təhvilalmanı təhlükəsiz təkrarlamaq üçün təsdiqi yenidən daxil edin.",
+    "authorizationTitle": "Baş kassirin təsdiqi",
+    "authorizationRequired": "Hər təhvil almanı təyinat baş kassiri ({{headTeller}}) təsdiqləməlidir, çünki nağd pul və çeklər onun kassasına keçir. Ondan öz istifadəçi adını və parolunu burada daxil etməsini xahiş edin. Parolları heç vaxt paylaşmayın.",
+    "authorizationCodeHint": "Baş kassirin öz parolu",
+    "authorizationRejected": "Heç nə təhvil alınmadı. İstifadəçi adını və parolu yoxlayın. Bu əməliyyatı yalnız {{headTeller}} təsdiqləyə bilər və onun istifadəçisinin buna icazəsi olmalıdır.",
+    "selfAuthorization": "Öz əməliyyatınızı təsdiqləyə bilməzsiniz.",
+    "awaitingAuthorization": "Bu təhvil alma hələ icra olunmayıb və seçiminiz saxlanılıb. Baş kassir təsdiqləməyə hazır olanda Davam et seçin."
   },
   "accountTransfer": {
     "title": "Hesablar arasında köçürmələr",

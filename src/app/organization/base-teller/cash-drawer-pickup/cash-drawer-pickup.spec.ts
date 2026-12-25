@@ -4,18 +4,20 @@ import { provideRouter } from '@angular/router';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { FormBuilder } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { BehaviorSubject, Observable, of, Subject, throwError } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import english from 'assets/translations/en-US.json';
 import { CashDrawerPickupComponent } from './cash-drawer-pickup.component';
 import { CashDrawerPickupService } from './cash-drawer-pickup.service';
 import { PickupConfirmDialogComponent } from './pickup-confirm-dialog.component';
 import { PickupChecksDialogComponent } from './pickup-checks-dialog.component';
 import { PickupCheck, PickupContext, PickupRecord, PickupRequest } from './cash-drawer-pickup.models';
 import { pickupError } from './pickup-error';
+import { PickupSummaryComponent } from './pickup-summary.component';
 
 const check = {
   source: 'DEPOSIT',
@@ -153,6 +155,7 @@ describe('pickup workflow', () => {
     preview: jest.Mock;
     receipt: jest.Mock;
     pendingPickup?: { request: PickupRequest; preview: PickupRecord };
+    decimalPlaces: Record<string, number>;
   };
   let dialog: { open: jest.Mock };
   let permissions: string[];
@@ -167,7 +170,8 @@ describe('pickup workflow', () => {
       context: jest.fn(() => of(context)),
       checks: jest.fn(() => of([check])),
       preview: jest.fn(() => of(preview)),
-      receipt: jest.fn(() => of(completed))
+      receipt: jest.fn(() => of(completed)),
+      decimalPlaces: {}
     };
     dialog = { open: jest.fn(() => ({ afterClosed: () => of(undefined) })) };
     TestBed.configureTestingModule({ providers: [
@@ -257,6 +261,28 @@ describe('pickup workflow', () => {
     expect(component.result).toEqual(completed);
     expect(service.context).toHaveBeenCalledTimes(2);
     expect(service.checks).toHaveBeenCalledTimes(2);
+    expect(component.rows[0].quantities.at(0).value).toBe(0);
+  });
+  it('keeps the selection and says nothing moved when the confirmation closes without an authorization', () => {
+    dialog.open.mockReturnValue({ afterClosed: () => of('unauthorized') });
+    component.rows[0].quantities.at(0).setValue(2);
+    component.selected = [check];
+    component.finish();
+    expect(component.awaitingAuthorization).toBe(true);
+    expect(component.result).toBeUndefined();
+    expect(service.pendingPickup).toBeUndefined();
+    expect(service.context).toHaveBeenCalledTimes(1);
+    expect(component.rows[0].quantities.at(0).value).toBe(2);
+    expect(component.selected).toEqual([check]);
+    expect(component.canContinue).toBe(true);
+    component.refresh();
+    expect(component.awaitingAuthorization).toBe(false);
+  });
+  it('reloads the drawer when the confirmation closes with a selection that is no longer valid', () => {
+    component.rows[0].quantities.at(0).setValue(2);
+    component.finish();
+    expect(service.context).toHaveBeenCalledTimes(2);
+    expect(component.awaitingAuthorization).toBe(false);
     expect(component.rows[0].quantities.at(0).value).toBe(0);
   });
   it('retrieves receipt on every print and reprint', fakeAsync(() => {
@@ -682,7 +708,8 @@ describe('pickup authorization', () => {
         FormBuilder,
         { provide: MAT_DIALOG_DATA, useValue: { request, preview } },
         { provide: MatDialogRef, useValue: { close } },
-        { provide: CashDrawerPickupService, useValue: { create } }
+        { provide: CashDrawerPickupService, useValue: { create } },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ username: 'teller' }) } }
       ] });
     component = TestBed.runInInjectionContext(() => new PickupConfirmDialogComponent());
   });
@@ -701,6 +728,24 @@ describe('pickup authorization', () => {
     component.form.controls.username.setValue('head');
     component.confirm();
     expect(create).not.toHaveBeenCalled();
+  });
+  it('rejects the signed-in user before sending their password, and trims the username', () => {
+    component.form.setValue({ username: ' teller ', credential: 'transient-test-secret' });
+    component.confirm();
+    expect(component.form.controls.username.hasError('selfAuthorization')).toBe(true);
+    expect(create).not.toHaveBeenCalled();
+    component.form.controls.username.setValue(' head ');
+    component.confirm();
+    expect(create).toHaveBeenCalledWith(request, 'head', 'transient-test-secret');
+  });
+  it('reports a missing authorization when closed before or after a refusal', () => {
+    component.cancel();
+    expect(close).toHaveBeenLastCalledWith('unauthorized');
+    component.form.setValue({ username: 'head', credential: 'bad' });
+    component.confirm();
+    pending.error({ status: 403, error: { userMessageGlobalisationCode: 'authorization.invalid' } });
+    component.cancel();
+    expect(close).toHaveBeenLastCalledWith('unauthorized');
   });
   it('clears credentials immediately, prevents duplicate create and pending cancellation', () => {
     component.form.setValue({ username: 'head', credential: 'transient-test-secret' });
@@ -789,7 +834,7 @@ describe('pickup authorization', () => {
     component.confirm();
     expect(create).toHaveBeenCalledTimes(1);
     component.cancel();
-    expect(close).toHaveBeenCalled();
+    expect(close).toHaveBeenCalledWith(undefined);
   });
 });
 
@@ -804,7 +849,8 @@ describe('check selection dialog', () => {
         { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn(), detectChanges: jest.fn() } },
         FormBuilder,
         { provide: MAT_DIALOG_DATA, useValue: { checks, selected: [check], sourceName: 'Source' } },
-        { provide: MatDialogRef, useValue: { close } }
+        { provide: MatDialogRef, useValue: { close } },
+        { provide: CashDrawerPickupService, useValue: { decimalPlaces: {} } }
       ] });
     const component = TestBed.runInInjectionContext(() => new PickupChecksDialogComponent());
     expect(component.selections.value).toEqual([
@@ -903,7 +949,10 @@ describe('pickup rendered screen', () => {
         },
         provideNoopAnimations(),
         provideRouter([]),
-        { provide: CashDrawerPickupService, useValue: { context: () => loaded, checks: () => checks } },
+        {
+          provide: CashDrawerPickupService,
+          useValue: { context: () => loaded, checks: () => checks, decimalPlaces: {} }
+        },
         { provide: MatDialog, useValue: { open: jest.fn() } },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions, staffId }) } }
       ]
@@ -995,5 +1044,176 @@ describe('pickup rendered screen', () => {
     const fixture = await render(of({ ...context, permissions: ['READ'] }));
     enterQuantity(fixture);
     expect(continueButton(fixture).disabled).toBe(true);
+  });
+});
+
+describe('pickup amounts and authorization on screen', () => {
+  const words = (element: Element) => element.textContent!.replace(/\s+/g, ' ').trim();
+  const line = (denominationId: string, type: string, value: string, availableQuantity: number) => ({
+    denominationId,
+    type,
+    value,
+    availableQuantity
+  });
+  /** Six decimals, as the database column and therefore the API return them. */
+  const reported: PickupContext = {
+    ...context,
+    currencies: [
+      { currencyCode: 'MXN', decimalPlaces: 2, denominations: [] },
+      { currencyCode: 'USD', decimalPlaces: 2, denominations: [] },
+      { currencyCode: 'JPY', decimalPlaces: 0, denominations: [] }
+    ],
+    sourceInventory: [
+      {
+        cashierId: 1,
+        currencyCode: 'MXN',
+        denominations: [
+          line('mxn-1000', 'BANKNOTE', '1000.000000', 9000),
+          line('mxn-05', 'COIN', '0.500000', 8)
+        ]
+      },
+      { cashierId: 1, currencyCode: 'USD', denominations: [line('usd-025', 'COIN', '0.250000', 4)] },
+      { cashierId: 1, currencyCode: 'JPY', denominations: [line('jpy-10000', 'BANKNOTE', '10000.000000', 2)] }
+    ]
+  };
+  const record: PickupRecord = {
+    ...preview,
+    destinationName: 'Gamboa, Rodrigo',
+    currencies: [
+      {
+        currencyCode: 'MXN',
+        cash: '1000.000000',
+        checks: 0,
+        vouchers: 0,
+        totalToCollect: '1000.000000',
+        cashDenominations: [
+          { denominationId: 'mxn-1000', type: 'BANKNOTE', value: '1000.000000', quantity: 1, amount: '1000.000000' }
+        ],
+        selectedChecks: [{ ...check, currencyCode: 'MXN', amount: '1234.500000' }]
+      }
+    ]
+  };
+  const create = jest.fn();
+  const close = jest.fn();
+  beforeEach(() => {
+    create.mockReset();
+    TestBed.configureTestingModule({
+      imports: [TranslateModule.forRoot()],
+      providers: [
+        {
+          provide: OrganizationService,
+          useValue: { getOfficeProfile: (officeId: number) => of({ officeId, status: 'ACTIVE' }) }
+        },
+        provideNoopAnimations(),
+        provideRouter([]),
+        {
+          provide: CashDrawerPickupService,
+          useValue: { context: () => of(reported), checks: () => of([]), create, decimalPlaces: { MXN: 2 } }
+        },
+        { provide: MatDialogRef, useValue: { close } },
+        { provide: MAT_DIALOG_DATA, useValue: { request, preview: record } },
+        {
+          provide: AuthenticationService,
+          useValue: { getCredentials: () => ({ username: 'teller', permissions: ['ALL_FUNCTIONS'] }) }
+        }
+      ]
+    });
+    const translate = TestBed.inject(TranslateService);
+    translate.setTranslation('en-US', english);
+    translate.use('en-US');
+  });
+
+  it('shows denominations, labels, amounts and totals with the decimals of each currency', () => {
+    const fixture = TestBed.createComponent(CashDrawerPickupComponent);
+    fixture.detectChanges();
+    const screen = fixture.nativeElement as HTMLElement;
+    const enter = (id: string, quantity: string) => {
+      const input = screen.querySelector(`[data-denomination="${id}"]`) as HTMLInputElement;
+      input.value = quantity;
+      input.dispatchEvent(new Event('input'));
+    };
+    const rows = () =>
+      Array.from(screen.querySelectorAll('mat-row')).map((row) => [
+        words(row.querySelector('mat-cell')!),
+        words(row.querySelector('mat-label')!),
+        words(row.querySelector('mat-cell:last-child')!)
+      ]);
+    expect(rows()).toEqual([
+      [
+        '1,000.00',
+        'Pickup Quantity · 1,000.00',
+        'Amount: 0.00'
+      ],
+      [
+        '0.50',
+        'Pickup Quantity · 0.50',
+        'Amount: 0.00'
+      ],
+      [
+        '0.25',
+        'Pickup Quantity · 0.25',
+        'Amount: 0.00'
+      ],
+      [
+        '10,000',
+        'Pickup Quantity · 10,000',
+        'Amount: 0'
+      ]
+    ]);
+    enter('mxn-1000', '8999');
+    enter('mxn-05', '3');
+    fixture.detectChanges();
+    expect(rows()[0][2]).toBe('Amount: 8,999,000.00');
+    expect(words(screen.querySelector('.totals')!)).toBe(
+      'Total Bills: 8,999,000.00 Total Coins: 1.50 Total Cash: 8,999,001.50 Total Checks: 0.00 Total To Collect: 8,999,001.50'
+    );
+    expect(screen.textContent).not.toContain('.000000');
+  });
+
+  it('formats the confirmation and the receipt without repeating the currency', () => {
+    const fixture = TestBed.createComponent(PickupSummaryComponent);
+    fixture.componentRef.setInput('record', record);
+    fixture.detectChanges();
+    const section = () => words((fixture.nativeElement as HTMLElement).querySelector('section')!);
+    expect(section()).toBe('Currency: MXN Cash: 1,000.00 Checks: 0.00 Total To Collect: 1,000.00');
+    fixture.componentRef.setInput('details', true);
+    fixture.detectChanges();
+    expect(section()).toContain('Denomination: 1,000.00 · Pickup Quantity: 1 · Amount: 1,000.00');
+    expect(section()).toContain('check-ref · Client · 1,234.50');
+    TestBed.inject(TranslateService).use('de-DE');
+    fixture.detectChanges();
+    expect(section()).toContain('1.234,50');
+  });
+
+  it('names the head teller who must authorize, and what to do after a refusal', () => {
+    const fixture = TestBed.createComponent(PickupConfirmDialogComponent);
+    fixture.detectChanges();
+    const dialog = fixture.nativeElement as HTMLElement;
+    const confirm = dialog.querySelector('button[type="submit"]') as HTMLButtonElement;
+    const send = (failure: unknown) => {
+      create.mockReturnValue(throwError(() => failure));
+      fixture.componentInstance.form.setValue({ username: 'head', credential: 'secret' });
+      fixture.detectChanges();
+      expect(confirm.disabled).toBe(false);
+      confirm.form!.dispatchEvent(new Event('submit'));
+      fixture.detectChanges();
+    };
+    const rejected = 'Nothing was collected. Check the username and password. Only Gamboa, Rodrigo can authorize';
+    expect(words(dialog)).toContain('The destination head teller (Gamboa, Rodrigo) must authorize every pickup');
+    expect(words(dialog)).toContain("The head teller's own password");
+    expect(confirm.disabled).toBe(true);
+    const refusal = {
+      status: 403,
+      error: JSON.stringify({
+        errors: [{ userMessageGlobalisationCode: 'error.msg.base.teller.pickup.authorization.invalid' }]
+      })
+    };
+    send(refusal);
+    expect(words(dialog.querySelector('[role="alert"]')!)).toContain(rejected);
+    // Once an answer was lost, a refused retry no longer proves that nothing moved.
+    send({ status: 0 });
+    send(refusal);
+    expect(words(dialog.querySelector('[role="alert"]')!)).toBe('Invalid Authorization');
+    expect(words(dialog)).toContain('The outcome is unknown.');
   });
 });

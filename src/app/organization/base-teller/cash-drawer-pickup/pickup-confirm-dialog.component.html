@@ -12,29 +12,44 @@
   @if (branchBlocked) {
     <p role="alert">{{ data.branchMessage?.() || 'branch.disabled' | translate }}</p>
   }
-  @if (error) {
-    <p role="alert">{{ error | translate }}</p>
-  }
   @if (uncertain) {
     <p role="status">{{ 'cashPickup.retryHint' | translate }}</p>
   }
-  <form [formGroup]="form" (ngSubmit)="confirm()" id="pickup-authorization" autocomplete="off">
-    <mat-form-field class="m-r-16">
-      <mat-label>{{ 'cashPickup.authorizationUsername' | translate }}</mat-label>
-      <input matInput formControlName="username" autocomplete="off" [readonly]="busy" required />
-    </mat-form-field>
-    <mat-form-field>
-      <mat-label>{{ 'cashPickup.authorizationCode' | translate }}</mat-label>
-      <input
-        matInput
-        type="password"
-        formControlName="credential"
-        autocomplete="new-password"
-        [readonly]="busy"
-        required
-      />
-    </mat-form-field>
-  </form>
+  <section class="authorization" aria-labelledby="pickup-authorization-title">
+    <h3 id="pickup-authorization-title">{{ 'cashPickup.authorizationTitle' | translate }}</h3>
+    <p>{{ 'cashPickup.authorizationRequired' | translate: { headTeller: data.preview.destinationName } }}</p>
+    @if (error) {
+      <p class="authorization-error" role="alert">
+        <strong>{{ error | translate }}</strong>
+        @if (error === 'cashPickup.invalidAuthorization' && !uncertain) {
+          <span>{{
+            'cashPickup.authorizationRejected' | translate: { headTeller: data.preview.destinationName }
+          }}</span>
+        }
+      </p>
+    }
+    <form [formGroup]="form" (ngSubmit)="confirm()" id="pickup-authorization" autocomplete="off">
+      <mat-form-field>
+        <mat-label>{{ 'cashPickup.authorizationUsername' | translate }}</mat-label>
+        <input matInput formControlName="username" autocomplete="off" [readonly]="busy" required />
+        @if (form.controls.username.hasError('selfAuthorization')) {
+          <mat-error>{{ 'cashPickup.selfAuthorization' | translate }}</mat-error>
+        }
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ 'cashPickup.authorizationCode' | translate }}</mat-label>
+        <input
+          matInput
+          type="password"
+          formControlName="credential"
+          autocomplete="new-password"
+          [readonly]="busy"
+          required
+        />
+        <mat-hint>{{ 'cashPickup.authorizationCodeHint' | translate }}</mat-hint>
+      </mat-form-field>
+    </form>
+  </section>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
   <button mat-button (click)="cancel()" [disabled]="busy">{{ 'cashPickup.cancel' | translate }}</button>

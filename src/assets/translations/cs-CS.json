@@ -9571,7 +9571,13 @@
     "forbidden": "K této operaci nemáte oprávnění.",
     "conflict": "Stav se změnil nebo transakce čeká. Zkuste znovu.",
     "unavailable": "Odvod nelze dokončit",
-    "retryHint": "Výsledek není znám. Zadejte znovu autorizaci pro bezpečné opakování stejného odvodu."
+    "retryHint": "Výsledek není znám. Zadejte znovu autorizaci pro bezpečné opakování stejného odvodu.",
+    "authorizationTitle": "Autorizace hlavního pokladníka",
+    "authorizationRequired": "Každý odvod musí schválit cílový hlavní pokladník ({{headTeller}}), protože hotovost a šeky přecházejí do jeho pokladny. Požádejte ho, aby zde zadal své vlastní uživatelské jméno a heslo. Hesla nikdy nesdílejte.",
+    "authorizationCodeHint": "Vlastní heslo hlavního pokladníka",
+    "authorizationRejected": "Nic nebylo odvedeno. Zkontrolujte uživatelské jméno a heslo. Tento odvod může schválit pouze {{headTeller}} a jeho uživatel k tomu musí mít oprávnění.",
+    "selfAuthorization": "Vlastní odvod nemůžete schválit.",
+    "awaitingAuthorization": "Tento odvod ještě nebyl proveden a váš výběr zůstal zachován. Až bude hlavní pokladník připraven jej schválit, vyberte Pokračovat."
   },
   "accountTransfer": {
     "title": "Převody mezi účty",

@@ -9569,7 +9569,13 @@
     "forbidden": "Vous n’avez pas l’autorisation pour cette opération.",
     "conflict": "Le stock a changé ou une transaction est en attente. Réessayez.",
     "unavailable": "Impossible de terminer la collecte",
-    "retryHint": "Résultat inconnu. Saisissez à nouveau l’autorisation pour réessayer la même collecte en toute sécurité."
+    "retryHint": "Résultat inconnu. Saisissez à nouveau l’autorisation pour réessayer la même collecte en toute sécurité.",
+    "authorizationTitle": "Autorisation du caissier principal",
+    "authorizationRequired": "Le caissier principal destinataire ({{headTeller}}) doit autoriser chaque collecte, car les espèces et les chèques passent dans sa caisse. Demandez-lui de saisir ici son propre identifiant et son propre mot de passe. Ne partagez jamais de mots de passe.",
+    "authorizationCodeHint": "Le mot de passe du caissier principal lui-même",
+    "authorizationRejected": "Rien n’a été collecté. Vérifiez l’identifiant et le mot de passe. Seule la personne suivante peut autoriser cette collecte, si son utilisateur en a la permission : {{headTeller}}.",
+    "selfAuthorization": "Vous ne pouvez pas autoriser votre propre collecte.",
+    "awaitingAuthorization": "Cette collecte n’a pas encore été effectuée et votre sélection est conservée. Lorsque le caissier principal est prêt à l’autoriser, sélectionnez Continuer."
   },
   "accountTransfer": {
     "title": "Virements entre comptes",
