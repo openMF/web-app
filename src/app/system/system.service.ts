@@ -180,10 +180,13 @@ export class SystemService {
 
   /**
    * @param codeId Code ID.
+   * @param {boolean} bypassCache Whether to read the code values from the server even when they are cached.
    * @returns {Observable<any>} Code Values.
    */
-  getCodeValues(codeId: string): Observable<any> {
-    return this.http.get(`/codes/${codeId}/codevalues`);
+  getCodeValues(codeId: string, bypassCache = false): Observable<any> {
+    return this.http.get(`/codes/${codeId}/codevalues`, {
+      context: new HttpContext().set(BYPASS_HTTP_CACHE, bypassCache)
+    });
   }
 
   /**

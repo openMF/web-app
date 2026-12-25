@@ -145,6 +145,9 @@
   // Mexican VAT (IVA) breakdown from the MX IVA plugin in the loan General tab
   window['env']['enableMxIva'] = false;
 
+  // Add a missing family member profession from the form (off by default)
+  window['env']['enableNewFamilyMemberProfession'] = false;
+
   // Password Configuration
   window['env']['minPasswordLength'] = 8;
 
