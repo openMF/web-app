@@ -7,9 +7,19 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, Input, OnInit, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  Input,
+  OnInit,
+  inject
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormControl, UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
+import { finalize } from 'rxjs';
 
 /** Custom Services */
 import { CdkTextareaAutosize } from '@angular/cdk/text-field';
@@ -31,11 +41,19 @@ import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.co
 })
 export class UndoDisbursalComponent extends LoanAccountActionsBaseComponent implements OnInit {
   private formBuilder = inject(UntypedFormBuilder);
+  private cdr = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   @Input() actionName: string;
 
   /** Undo disbursal form. */
   note: UntypedFormControl;
+  /** Whether the undo disbursal request is in flight. */
+  isSubmitting = false;
+
+  get submitPermission(): string {
+    return this.actionName === 'Undo Last Disbursal' ? 'DISBURSALLASTUNDO_LOAN' : 'DISBURSALUNDO_LOAN';
+  }
 
   constructor() {
     super();
@@ -52,6 +70,10 @@ export class UndoDisbursalComponent extends LoanAccountActionsBaseComponent impl
    * Submits the undo disbursal form.
    */
   submit() {
+    if (this.isSubmitting) {
+      return;
+    }
+
     let loanCommand = 'undodisbursal';
     if (this.actionName === 'Undo Last Disbursal') {
       loanCommand = 'undolastdisbursal';
@@ -66,11 +88,23 @@ export class UndoDisbursalComponent extends LoanAccountActionsBaseComponent impl
       return;
     }
 
-    request$.subscribe({
-      next: (response) => this.gotoLoanDefaultView(response),
-      error: () => {
-        this.note.setErrors({ submitFailed: true });
-      }
-    });
+    this.isSubmitting = true;
+    this.cdr.markForCheck();
+
+    request$
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: (response) => this.gotoLoanDefaultView(response),
+        error: () => {
+          // ErrorHandlerInterceptor already alerts the user about the failed request.
+          // finalize resets isSubmitting so the user can retry.
+        }
+      });
   }
 }
