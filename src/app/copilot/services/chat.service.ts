@@ -30,9 +30,10 @@ import { fallbackFollowUps } from '../core/follow-ups';
 import { COPILOT_CONFIG } from '../copilot.config';
 import { McpClientService } from './mcp-client.service';
 import { AiContextService } from './ai-context.service';
+import { CopilotHistoryService, RECENT_CHATS } from './copilot-history.service';
 
 const STORAGE_PREFIX = 'mifosXCopilotChats';
-const MAX_STORED_CONVERSATIONS = 20;
+const MAX_STORED_CONVERSATIONS = RECENT_CHATS;
 const MAX_STORED_MESSAGES = 50;
 
 /** Guards against malformed records written by another script or an older version. */
@@ -51,8 +52,8 @@ function isConversation(value: unknown): value is Conversation {
 /**
  * Orchestrates a conversation: sends user input through sanitize -> gateway ->
  * typed SSE events, maintains the streaming message list, drives the write-
- * approval flow, and persists history to localStorage (server-side history
- * arrives with the gateway's /conversations endpoint).
+ * approval flow, and keeps history: a copy in localStorage for this session, and
+ * the record the gateway files in Fineract, which is read back after sign-in.
  *
  * Security invariants (ADR-001):
  *  - every outgoing message passes the InputSanitizer first;
@@ -62,8 +63,10 @@ function isConversation(value: unknown): value is Conversation {
  *  - conversation state belongs to exactly one tenant+user, and is wiped the
  *    moment that changes, so one officer's chat can never leak into (or be
  *    archived under) another's session;
- *  - the wire conversationId only ever comes from the gateway, so locally minted
- *    archive ids never leave the browser.
+ *  - the wire conversationId only ever comes from the gateway, either live or as it was
+ *    filed in Fineract, so locally minted archive ids never leave the browser;
+ *  - conversations read back from Fineract are held in memory and never written to this
+ *    browser's storage unless the officer carries one on here.
  */
 @Injectable({ providedIn: 'root' })
 export class ChatService {
@@ -89,6 +92,7 @@ export class ChatService {
   private readonly contextService = inject(AiContextService);
   private readonly settingsService = inject(SettingsService);
   private readonly authenticationService = inject(AuthenticationService);
+  private readonly historyService = inject(CopilotHistoryService);
   private readonly translate = inject(TranslateService);
   private readonly config = inject(COPILOT_CONFIG);
 
@@ -110,9 +114,6 @@ export class ChatService {
   /** When the turn in flight began, for the wall-clock duration the panel shows. */
   private turnStartedAt = 0;
 
-  /** Whether conversations are kept on this device, seeded from the officer's last choice. */
-  private historyOn = ChatService.readHistoryPreference();
-
   /** Pending action backed up during a decision, restored if the decision fails retryably. */
   private decisionBackup: PendingAction | null = null;
   /**
@@ -120,6 +121,25 @@ export class ChatService {
    * is loaded. This is the identity check; the auth service's boolean is only the trigger.
    */
   private stateOwner: string | null = null;
+  /**
+   * Bumped on every sign-in change, so a read of the filed record that was still in flight
+   * cannot land in whatever session came next, even one with the same username.
+   */
+  private generation = 0;
+  /**
+   * Conversations read back from Fineract rather than held in this browser. They are the
+   * officer's record from every device, so they stay in memory: closing the tab on a shared
+   * machine without signing out must not leave them on disk.
+   */
+  private readonly filedOnly = new Set<string>();
+  /**
+   * Filed conversations the officer has asked something in this session. A read that lands
+   * after the follow-up must not put them back in memory only.
+   */
+  private readonly continued = new Set<string>();
+
+  /** The read of the filed record in flight, dropped when a newer read starts or the officer changes. */
+  private historyRead: Subscription | null = null;
   private seq = 0;
 
   constructor() {
@@ -293,6 +313,12 @@ export class ChatService {
     const context = { ...this.contextService.getContextSnapshot(), backendOrigin: this.backendOrigin() };
     // Kept so a failure can offer to send it again rather than asking for it to be retyped.
     this.lastPrompt = result.text;
+    // A filed conversation the officer carries on here becomes this browser's conversation.
+    // Only asking something does that: opening one, or moving on from it, does not.
+    if (this.archiveId) {
+      this.filedOnly.delete(this.archiveId);
+      this.continued.add(this.archiveId);
+    }
     this.pushMessage({
       id: this.nextId(),
       role: 'user',
@@ -421,55 +447,91 @@ export class ChatService {
   }
 
   /**
-   * Whether conversations are kept on this device between sessions.
-   *
-   * <p>Branch machines are shared, and a transcript naming clients and balances is the kind
-   * of thing that should be the officer's decision rather than a default they never saw.
+   * Load the officer's conversations and bind state to them: this session's copy at once, then
+   * whatever the gateway filed in Fineract, which is how they come back after signing out.
    */
-  historyEnabled(): boolean {
-    return this.historyOn;
-  }
-
-  /**
-   * Turn on-device history on or off.
-   *
-   * <p>Turning it off erases what is already stored rather than only stopping new writes: a
-   * setting that leaves yesterday's transcripts on a shared machine has not done what it says.
-   * The conversation on screen is untouched, since the officer is still in the middle of it.
-   */
-  setHistoryEnabled(enabled: boolean): void {
-    this.historyOn = enabled;
-    try {
-      localStorage.setItem(ChatService.HISTORY_OFF_KEY, String(!enabled));
-    } catch {
-      // Storage unavailable: nothing is being persisted anyway.
-    }
-    if (!enabled) {
-      this.clearAllHistory();
-    } else {
-      this.archiveCurrentConversation();
-    }
-  }
-
-  /** Erase every saved conversation for this user, on this device. */
-  clearAllHistory(): void {
-    this.conversations$.next([]);
-    this.clearPersistedHistory(this.storageKey());
-  }
-
-  /** Load persisted conversations for the current user + tenant, and bind state to them. */
   loadHistory(): void {
     const key = this.storageKey();
+    // Filed conversations are never stored, so storage alone would drop the copy already
+    // loaded here, with any rating given since, and lose it outright if the read fails.
+    const memoryOnly =
+      this.stateOwner === key
+        ? this.conversations$.value.filter((conversation) => this.filedOnly.has(conversation.id))
+        : [];
     this.stateOwner = key;
+    let stored: Conversation[] = [];
     try {
       const raw = localStorage.getItem(key);
       const parsed = raw ? JSON.parse(raw) : [];
       // localStorage is writable by any script on the origin and by older versions of
       // this feature, so validate each record instead of trusting the array.
-      this.conversations$.next(Array.isArray(parsed) ? parsed.filter(isConversation) : []);
+      stored = Array.isArray(parsed) ? parsed.filter(isConversation) : [];
     } catch {
-      this.conversations$.next([]);
+      // Storage unavailable: start from what is already in memory.
     }
+    const storedIds = new Set(stored.map((conversation) => conversation.id));
+    this.conversations$.next(
+      [
+        ...stored,
+        ...memoryOnly.filter((conversation) => !storedIds.has(conversation.id))
+      ].sort((a, b) => b.timestamp - a.timestamp)
+    );
+    const generation = this.generation;
+    this.historyRead?.unsubscribe();
+    this.historyRead = this.historyService
+      .conversationsOf(this.authenticationService.getCredentials()?.userId)
+      .subscribe((filed) => {
+        if (this.generation !== generation || this.stateOwner !== key) {
+          return; // Signed out, or someone else signed in, while the record was being read.
+        }
+        // This session's copy wins where both have a conversation: it is the same one, with
+        // the steps, cards and ratings that the filed record does not keep. A copy that was only
+        // read back from the record takes the turns the record has and it lacks (carried on on
+        // another device), and keeps the ones it has, ratings included. The conversation open on
+        // screen is left as it is: the next archive would write its messages back over it.
+        const filedById = new Map(
+          filed.map((conversation) => [
+            conversation.id,
+            conversation
+          ])
+        );
+        const held = this.conversations$.value.map((conversation) => {
+          const newer = filedById.get(conversation.id);
+          if (!newer || !this.filedOnly.has(conversation.id) || conversation.id === this.archiveId) {
+            return conversation;
+          }
+          const have = new Set((conversation.messages ?? []).map((message) => message.id));
+          const missing = newer.messages.filter((message) => !have.has(message.id));
+          if (!missing.length) {
+            return conversation;
+          }
+          const messages = [
+            ...(conversation.messages ?? []),
+            ...missing
+          ].sort((a, b) => a.timestamp - b.timestamp);
+          return this.conversationFrom(conversation.id, messages, Math.max(conversation.timestamp, newer.timestamp));
+        });
+        const known = new Set(held.map((conversation) => conversation.id));
+        const added = filed
+          .filter((conversation) => !known.has(conversation.id))
+          .map((conversation) => this.conversationFrom(conversation.id, conversation.messages, conversation.timestamp));
+        added
+          .filter((conversation) => !this.continued.has(conversation.id))
+          .forEach((conversation) => this.filedOnly.add(conversation.id));
+        const merged = [
+          ...held,
+          ...added
+        ];
+        this.conversations$.next(merged.sort((a, b) => b.timestamp - a.timestamp).slice(0, MAX_STORED_CONVERSATIONS));
+      });
+  }
+
+  /**
+   * Whether this officer's conversations are kept in Fineract and come back after sign-out:
+   * there is a gateway, the officer's login may file turns (CREATE) and read them back (READ).
+   */
+  historyKeptInFineract(): boolean {
+    return this.historyService.available() && this.historyService.canFile();
   }
 
   /** Reopen a saved conversation. */
@@ -487,14 +549,6 @@ export class ChatService {
     this.archiveId = conversation.id;
     // Only gateway-issued ids may travel on the wire; local archive ids stay local.
     this.wireConversationId = conversation.id.startsWith('local-') ? undefined : conversation.id;
-  }
-
-  /** Remove a saved conversation. */
-  deleteConversation(id: string): void {
-    this.ensureCurrentUser();
-    const remaining = this.conversations$.value.filter((conversation) => conversation.id !== id);
-    this.conversations$.next(remaining);
-    this.persistConversations(remaining);
   }
 
   // ─── Streaming pipeline ────────────────────────────────────────────────────
@@ -665,6 +719,11 @@ export class ChatService {
     this.wireConversationId = undefined;
     this.archiveId = undefined;
     this.stateOwner = null;
+    this.generation += 1;
+    this.historyRead?.unsubscribe();
+    this.historyRead = null;
+    this.filedOnly.clear();
+    this.continued.clear();
   }
 
   // ─── Message-list helpers (immutable updates for change detection) ────────
@@ -701,7 +760,7 @@ export class ChatService {
     return last?.role === 'assistant' ? last.content : '';
   }
 
-  // ─── History persistence (localStorage; gateway sync arrives later) ───────
+  // ─── History persistence (this session's copy in localStorage) ────────────
 
   /** The gateway issued the real id, so migrate any local archive record onto it. */
   private adoptServerConversationId(serverId: string): void {
@@ -714,11 +773,6 @@ export class ChatService {
   }
 
   private archiveCurrentConversation(): void {
-    if (!this.historyOn) {
-      // Gated here rather than at the write, so Recent Chats and the count in Preferences
-      // agree with the setting instead of listing conversations that are not being kept.
-      return;
-    }
     const messages = this.messages$.value;
     const firstUserMessage = messages.find((message) => message.role === 'user');
     if (!firstUserMessage) {
@@ -727,15 +781,7 @@ export class ChatService {
     // Archive id is local bookkeeping only; it must NEVER flow into wireConversationId.
     const id = this.archiveId ?? this.wireConversationId ?? `local-${firstUserMessage.timestamp}`;
     this.archiveId = id;
-    const lastMessage = messages[messages.length - 1];
-    const conversation: Conversation = {
-      id,
-      title: this.truncate(firstUserMessage.content, 48),
-      preview: this.truncate(lastMessage?.content ?? '', 80),
-      timestamp: Date.now(),
-      messageCount: messages.length,
-      messages: messages.slice(-MAX_STORED_MESSAGES)
-    };
+    const conversation = this.conversationFrom(id, messages, Date.now());
     const others = this.conversations$.value.filter((existing) => existing.id !== id);
     const updated = [
       conversation,
@@ -745,26 +791,24 @@ export class ChatService {
     this.persistConversations(updated);
   }
 
-  private static readonly HISTORY_OFF_KEY = 'mifosXCopilotHistoryOff';
-
-  /**
-   * Read once and then held.
-   *
-   * <p>Every archived turn asks this question, and storage is not free; more to the point, a
-   * setting that is re-read on each write can disagree with itself part way through a
-   * conversation if anything else on the origin touches the key.
-   */
-  private static readHistoryPreference(): boolean {
-    try {
-      return localStorage.getItem(ChatService.HISTORY_OFF_KEY) !== 'true';
-    } catch {
-      return true; // Cannot ask, so behave as the default says.
-    }
+  /** A Recent Chats entry for a list of messages, titled by the question that opened it. */
+  private conversationFrom(id: string, messages: ChatMessage[], timestamp: number): Conversation {
+    const firstUserMessage = messages.find((message) => message.role === 'user');
+    const lastMessage = messages[messages.length - 1];
+    return {
+      id,
+      title: this.truncate(firstUserMessage?.content ?? '', 48),
+      preview: this.truncate(lastMessage?.content ?? '', 80),
+      timestamp,
+      messageCount: messages.length,
+      messages: messages.slice(-MAX_STORED_MESSAGES)
+    };
   }
 
   private persistConversations(conversations: Conversation[]): void {
     try {
-      localStorage.setItem(this.storageKey(), JSON.stringify(conversations));
+      const held = conversations.filter((conversation) => !this.filedOnly.has(conversation.id));
+      localStorage.setItem(this.storageKey(), JSON.stringify(held));
     } catch {
       // Storage full/unavailable: history quietly degrades to in-memory.
     }

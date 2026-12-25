@@ -130,7 +130,8 @@
   // Base URL of the Copilot gateway, which holds the LLM key server-side and runs banking
   // tools as the logged-in officer. Leave unset to use the built-in mock responses.
   window['env']['copilotMcpBaseUrl'] = '$MIFOS_COPILOT_MCP_BASE_URL';
-  // Fineract datatable the gateway files each Copilot turn in, shown in Audit Trails.
+  // Fineract datatable the gateway files each Copilot turn in. Audit Trails shows it, and the
+  // Copilot panel reads it back so conversations survive signing out.
   // Must match the gateway's COPILOT_HISTORY_DATATABLE.
   window['env']['copilotHistoryDatatable'] = '$MIFOS_COPILOT_HISTORY_DATATABLE';
 
