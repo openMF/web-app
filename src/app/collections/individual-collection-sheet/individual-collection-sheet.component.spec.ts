@@ -15,8 +15,7 @@ import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faCheck, faSearch } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
-import { EMPTY, of, Subject } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { of, Subject, throwError } from 'rxjs';
 import { DataReloadService } from 'app/core/services/data-reload.service';
 import { Dates } from 'app/core/utils/dates';
 import { OrganizationService } from 'app/organization/organization.service';
@@ -297,18 +296,79 @@ describe('IndividualCollectionSheetComponent', () => {
       expect(component.isSubmitting).toBe(false);
     });
 
-    it('keeps the payments and allows another try when the save fails', () => {
+    it('keeps the payments and sends them again on another try when the save fails', () => {
+      // RxJS reports an error nobody handles on a timer; fake timers keep it inside this test.
+      jest.useFakeTimers();
+      try {
+        const component = createComponent();
+        component.previewCollectionSheet();
+        addPayment(component, 'loans', { paymentTypeId: 1 });
+        collectionsServiceStub.executeSaveCollectionSheet.mockReturnValueOnce(throwError(() => new Error('rejected')));
+
+        component.submit();
+        expect(() => jest.runAllTimers()).toThrow('rejected');
+        expect(component.isSubmitting).toBe(false);
+
+        component.submit();
+        expect(collectionsServiceStub.executeSaveCollectionSheet).toHaveBeenCalledTimes(2);
+        expect(submittedPayments().bulkRepaymentTransactions).toEqual([expect.objectContaining({ loanId: 3 })]);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+  });
+
+  describe('removing a payment', () => {
+    it.each([
+      [
+        'loans',
+        'bulkRepaymentTransactions',
+        'bulkSavingsDueTransactions'
+      ],
+      [
+        'savings',
+        'bulkSavingsDueTransactions',
+        'bulkRepaymentTransactions'
+      ]
+    ] as const)('does not send the removed payment of a row of the %s table', (type, removedKey, keptKey) => {
       const component = createComponent();
       component.previewCollectionSheet();
       addPayment(component, 'loans', { paymentTypeId: 1 });
-      const save$ = new Subject<any>();
-      collectionsServiceStub.executeSaveCollectionSheet.mockReturnValue(save$.pipe(catchError(() => EMPTY)));
+      addPayment(component, 'savings', { paymentTypeId: 1 });
+      const row = type === 'loans' ? component.loansData[0] : component.savingsData[0];
 
+      component.removePayment(type, row);
       component.submit();
-      save$.error(new Error('rejected'));
 
-      expect(component.isSubmitting).toBe(false);
-      expect(component.bulkRepaymentTransactions).toHaveLength(1);
+      expect(component.getPayment(type, row)).toBeUndefined();
+      expect(submittedPayments()[removedKey]).toEqual([]);
+      expect(submittedPayments()[keptKey]).toHaveLength(1);
+    });
+
+    it('keeps the payments of other loans', () => {
+      const component = createComponent();
+      component.previewCollectionSheet();
+      component.bulkRepaymentTransactions = [
+        { loanId: 3 },
+        { loanId: 4 }
+      ];
+
+      component.removePayment('loans', { loanId: 3 });
+
+      expect(component.bulkRepaymentTransactions).toEqual([{ loanId: 4 }]);
+    });
+
+    it('loads another sheet without asking once the only payment is removed', () => {
+      const component = createComponent();
+      component.previewCollectionSheet();
+      addPayment(component, 'loans', { paymentTypeId: 1 });
+      dialogStub.open.mockClear();
+
+      component.removePayment('loans', component.loansData[0]);
+      component.previewCollectionSheet();
+
+      expect(dialogStub.open).not.toHaveBeenCalled();
+      expect(collectionsServiceStub.retrieveCollectionSheetData).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -366,6 +426,42 @@ describe('IndividualCollectionSheetComponent', () => {
     });
   });
 
+  describe('while a sheet is loading', () => {
+    it('does not start a second request', () => {
+      const component = createComponent();
+      const response$ = new Subject<any>();
+      collectionsServiceStub.retrieveCollectionSheetData.mockReturnValue(response$);
+
+      component.previewCollectionSheet();
+      component.previewCollectionSheet();
+      expect(component.isLoading).toBe(true);
+      expect(collectionsServiceStub.retrieveCollectionSheetData).toHaveBeenCalledTimes(1);
+
+      response$.next(collectionSheetResponse);
+      response$.complete();
+      expect(component.isLoading).toBe(false);
+    });
+
+    it('allows another try when loading fails', () => {
+      jest.useFakeTimers();
+      try {
+        const component = createComponent();
+        collectionsServiceStub.retrieveCollectionSheetData.mockReturnValueOnce(
+          throwError(() => new Error('unavailable'))
+        );
+
+        component.previewCollectionSheet();
+        expect(() => jest.runAllTimers()).toThrow('unavailable');
+        expect(component.isLoading).toBe(false);
+
+        component.previewCollectionSheet();
+        expect(component.loansData).toHaveLength(1);
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+  });
+
   describe('rendered', () => {
     it('shows the loans and their total due once the collection sheet arrives', async () => {
       await TestBed.configureTestingModule({
@@ -408,9 +504,19 @@ describe('IndividualCollectionSheetComponent', () => {
       fixture.detectChanges();
 
       // Only the loan has a payment, so the savings row still offers to add one.
-      const buttons = Array.from(fixture.nativeElement.querySelectorAll('td button') as NodeListOf<HTMLElement>);
-      expect(buttons.map((button) => button.textContent.trim())).toEqual([
+      const buttons = () => Array.from(fixture.nativeElement.querySelectorAll('td button') as NodeListOf<HTMLElement>);
+      const labels = () => buttons().map((button) => button.textContent.trim());
+      expect(labels()).toEqual([
         'labels.buttons.Edit Payment',
+        'labels.buttons.Remove',
+        'labels.buttons.Add Payment'
+      ]);
+
+      buttons()[1].click();
+      fixture.detectChanges();
+
+      expect(labels()).toEqual([
+        'labels.buttons.Add Payment',
         'labels.buttons.Add Payment'
       ]);
     });

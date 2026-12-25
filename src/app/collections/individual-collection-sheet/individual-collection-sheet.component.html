@@ -68,7 +68,7 @@
         <button type="button" mat-raised-button [routerLink]="['../']">
           {{ 'labels.buttons.Cancel' | translate }}
         </button>
-        <button mat-raised-button color="primary" [disabled]="!collectionSheetForm.valid">
+        <button mat-raised-button color="primary" [disabled]="!collectionSheetForm.valid || isLoading">
           <fa-icon icon="search" class="m-r-10"></fa-icon> {{ 'labels.buttons.Collection Sheet' | translate }}
         </button>
       </mat-card-actions>
@@ -114,15 +114,26 @@
               <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Actions' | translate }}</th>
               <td mat-cell *matCellDef="let loan; let i = index">
                 @if (getPayment('loans', loan)) {
-                  <button
-                    mat-stroked-button
-                    color="primary"
-                    [disabled]="isSubmitting"
-                    (click)="showAndStorePaymentDetails('loans', loan, i)"
-                  >
-                    <fa-icon icon="check" class="m-r-10"></fa-icon>
-                    {{ 'labels.buttons.Edit Payment' | translate }}
-                  </button>
+                  <div class="layout-row gap-8px">
+                    <button
+                      mat-stroked-button
+                      color="primary"
+                      [disabled]="isSubmitting"
+                      (click)="showAndStorePaymentDetails('loans', loan, i)"
+                    >
+                      <fa-icon icon="check" class="m-r-10"></fa-icon>
+                      {{ 'labels.buttons.Edit Payment' | translate }}
+                    </button>
+                    <button
+                      type="button"
+                      mat-button
+                      color="warn"
+                      [disabled]="isSubmitting"
+                      (click)="removePayment('loans', loan)"
+                    >
+                      {{ 'labels.buttons.Remove' | translate }}
+                    </button>
+                  </div>
                 } @else {
                   <button
                     mat-raised-button
@@ -171,15 +182,26 @@
               <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Actions' | translate }}</th>
               <td mat-cell *matCellDef="let saving; let j = index">
                 @if (getPayment('savings', saving)) {
-                  <button
-                    mat-stroked-button
-                    color="primary"
-                    [disabled]="isSubmitting"
-                    (click)="showAndStorePaymentDetails('savings', saving, j)"
-                  >
-                    <fa-icon icon="check" class="m-r-10"></fa-icon>
-                    {{ 'labels.buttons.Edit Payment' | translate }}
-                  </button>
+                  <div class="layout-row gap-8px">
+                    <button
+                      mat-stroked-button
+                      color="primary"
+                      [disabled]="isSubmitting"
+                      (click)="showAndStorePaymentDetails('savings', saving, j)"
+                    >
+                      <fa-icon icon="check" class="m-r-10"></fa-icon>
+                      {{ 'labels.buttons.Edit Payment' | translate }}
+                    </button>
+                    <button
+                      type="button"
+                      mat-button
+                      color="warn"
+                      [disabled]="isSubmitting"
+                      (click)="removePayment('savings', saving)"
+                    >
+                      {{ 'labels.buttons.Remove' | translate }}
+                    </button>
+                  </div>
                 } @else {
                   <button
                     mat-raised-button

@@ -125,6 +125,8 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
   private sheetParameters: any = null;
   /** True while the payments are being sent, so they cannot be sent twice. */
   isSubmitting = false;
+  /** True while a collection sheet is being loaded, so two requests cannot overlap. */
+  isLoading = false;
   /** Checks if there is no client data in the response */
   noData = false;
 
@@ -447,6 +449,21 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
   }
 
   /**
+   * Removes the payment entered for a row; the payments of the other rows are kept.
+   */
+  removePayment(type: 'loans' | 'savings', row: any): void {
+    if (type === 'loans') {
+      this.bulkRepaymentTransactions = this.bulkRepaymentTransactions.filter(
+        (payment: any) => payment.loanId !== row.loanId
+      );
+    } else {
+      this.bulkSavingsDueTransactions = this.bulkSavingsDueTransactions.filter(
+        (payment: any) => payment.savingsId !== row.savingsId
+      );
+    }
+  }
+
+  /**
    * Searches collection sheet data, asking first when that would drop payments that were not submitted.
    */
   previewCollectionSheet() {
@@ -457,6 +474,7 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
     confirmDiscardChanges(this.dialog).subscribe((discard: boolean) => {
       if (discard) {
         this.loadCollectionSheet();
+        this.cdr.markForCheck();
         return;
       }
       // Go back to the sheet that holds the payments, with the date they were entered for.
@@ -470,6 +488,10 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
    * Loads the collection sheet for the selected office, date and staff.
    */
   private loadCollectionSheet() {
+    if (this.isLoading) {
+      return;
+    }
+    this.isLoading = true;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const parameters = this.collectionSheetForm.value;
@@ -482,23 +504,31 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
     if (collectionSheet.staffId === '') {
       delete collectionSheet.staffId;
     }
-    this.collectionsService.retrieveCollectionSheetData(collectionSheet).subscribe((response: any) => {
-      this.clearSheet();
-      if (response.clients.length > 0) {
-        this.collectionSheetData = response;
-        this.sheetParameters = parameters;
-        this.organizeData(response);
-        this.isCollapsed = true;
-      } else {
-        this.noData = true;
-        setTimeout(() => {
-          this.noData = false;
+    this.collectionsService
+      .retrieveCollectionSheetData(collectionSheet)
+      .pipe(
+        finalize(() => {
+          this.isLoading = false;
           this.cdr.markForCheck();
-        }, 3000);
-      }
-      // OnPush: the response arrives after the click, so the view has to be told to update.
-      this.cdr.markForCheck();
-    });
+        })
+      )
+      .subscribe((response: any) => {
+        this.clearSheet();
+        if (response.clients.length > 0) {
+          this.collectionSheetData = response;
+          this.sheetParameters = parameters;
+          this.organizeData(response);
+          this.isCollapsed = true;
+        } else {
+          this.noData = true;
+          setTimeout(() => {
+            this.noData = false;
+            this.cdr.markForCheck();
+          }, 3000);
+        }
+        // OnPush: the response arrives after the click, so the view has to be told to update.
+        this.cdr.markForCheck();
+      });
   }
 
   /**
