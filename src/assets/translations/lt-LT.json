@@ -9731,7 +9731,15 @@
     "unavailable": "Nepavyko užbaigti pervedimo",
     "storage": "Nepavyko išsaugoti atkūrimo duomenų. Prieš patvirtindami įjunkite seanso saugyklą.",
     "selectionHint": "Pasirinkite gavėją ir įveskite bent vieną sveiką kiekį, neviršijantį turimo likučio.",
-    "refreshedInventory": "Atnaujintas siuntėjo likutis"
+    "refreshedInventory": "Atnaujintas siuntėjo likutis",
+    "notTransferred": "Grynieji pinigai nebuvo perkelti.",
+    "cashierBalance": "Jūsų grynųjų pinigų likutis sistemoje yra mažesnis už šią sumą, nors kasa rodo šiuos banknotus ir monetas. Iš jo atimamos jūsų naudotojo užregistruotos grynųjų pinigų paskolos ir išmokėjimai, taip pat ir tie, kurie neturi mokėjimo tipo. Paprašykite vadovo patikrinti jūsų kasos operacijas.",
+    "unknownInventory": "Negalima nustatyti vienos iš šio pervedimo kasų šios dienos banknotų ir monetų, nes grynieji pinigai užregistruoti be nominalų. Paprašykite vadovo patikrinti jos grynųjų pinigų judėjimus.",
+    "depositSession": "Kelių indėlių sesija laiko kliento grynuosius pinigus vienoje iš šio pervedimo kasų. Pirmiausia užbaikite arba atšaukite tą sesiją.",
+    "refused": "Serveris atmetė šią užklausą. Paprašykite administratoriaus patikrinti susijusias kasas.",
+    "createPermission": "Grynųjų pinigų pervedimui reikalingas leidimas {{permission}}. Paprašykite administratoriaus pridėti jį prie jūsų vaidmens.",
+    "shortages": "Kasoje nebėra jūsų įvesto kiekio:",
+    "inventoryNotRefreshed": "Pervedimas užbaigtas. Nepavyko įkelti tik atnaujintų atsargų."
   },
   "withdrawal": {
     "staffRequired": "Naudotojų valdyme susiekite šią paskyrą su aktyviu darbuotoju. Jei neturite prieigos, paprašykite administratoriaus atlikti pakeitimą.",

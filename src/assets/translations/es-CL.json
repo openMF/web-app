@@ -9731,7 +9731,15 @@
     "unavailable": "No se pudo completar la transferencia",
     "storage": "No se pudo guardar la información de recuperación. Habilite el almacenamiento de sesión antes de confirmar.",
     "selectionHint": "Seleccione un destino e ingrese al menos una cantidad entera dentro del inventario disponible.",
-    "refreshedInventory": "Inventario de origen actualizado"
+    "refreshedInventory": "Inventario de origen actualizado",
+    "notTransferred": "No se movió efectivo.",
+    "cashierBalance": "Su saldo de efectivo en el sistema es menor que este importe, aunque la caja muestre estos billetes y monedas. Los créditos y retiros en efectivo registrados con su usuario se restan de ese saldo, igual que los que no tienen tipo de pago. Solicite a un supervisor que revise sus transacciones de cajero.",
+    "unknownInventory": "No se pueden determinar los billetes y monedas de hoy de una caja de esta transferencia, porque se registró efectivo sin denominaciones. Solicite a un supervisor que revise sus movimientos de efectivo.",
+    "depositSession": "Una sesión de depósitos múltiples mantiene efectivo del cliente en una caja de esta transferencia. Complete o cancele esa sesión primero.",
+    "refused": "El servidor rechazó esta solicitud. Solicite al administrador que revise las cajas involucradas.",
+    "createPermission": "Para transferir efectivo se requiere el permiso {{permission}}. Solicite a un administrador que lo agregue a su rol.",
+    "shortages": "La caja ya no tiene la cantidad que ingresó:",
+    "inventoryNotRefreshed": "La transferencia está completa. Solo no se pudieron cargar las existencias actualizadas."
   },
   "withdrawal": {
     "staffRequired": "Vincula este usuario con un miembro activo del personal en Administración de usuarios. Si no tienes acceso, solicita el cambio a un administrador.",

@@ -9731,7 +9731,15 @@
     "unavailable": "Neizdevās pabeigt pārvedumu",
     "storage": "Neizdevās saglabāt atkopšanas datus. Pirms apstiprināšanas iespējojiet sesijas krātuvi.",
     "selectionHint": "Izvēlieties saņēmēju un ievadiet vismaz vienu veselu skaitu pieejamā atlikuma robežās.",
-    "refreshedInventory": "Atsvaidzināts nosūtītāja atlikums"
+    "refreshedInventory": "Atsvaidzināts nosūtītāja atlikums",
+    "notTransferred": "Skaidra nauda netika pārvietota.",
+    "cashierBalance": "Jūsu skaidrās naudas atlikums sistēmā ir mazāks par šo summu, lai gan kase rāda šīs banknotes un monētas. No tā tiek atņemti ar jūsu lietotāju reģistrētie skaidras naudas aizdevumi un izmaksas, kā arī tie, kuriem nav maksājuma veida. Lūdziet vadītājam pārbaudīt jūsu kases darījumus.",
+    "unknownInventory": "Vienas šī pārveduma kases šodienas banknotes un monētas nevar noteikt, jo skaidra nauda reģistrēta bez nominālvērtībām. Lūdziet vadītājam pārbaudīt tās skaidras naudas kustības.",
+    "depositSession": "Vairāku noguldījumu sesija tur klienta skaidro naudu vienā no šī pārveduma kasēm. Vispirms pabeidziet vai atceliet šo sesiju.",
+    "refused": "Serveris noraidīja šo pieprasījumu. Lūdziet administratoram pārbaudīt iesaistītās kases.",
+    "createPermission": "Skaidras naudas pārvedumam nepieciešama atļauja {{permission}}. Lūdziet administratoram to pievienot jūsu lomai.",
+    "shortages": "Kasē vairs nav jūsu ievadītā daudzuma:",
+    "inventoryNotRefreshed": "Pārvedums ir pabeigts. Neizdevās ielādēt tikai atjauninātos krājumus."
   },
   "withdrawal": {
     "staffRequired": "Lietotāju pārvaldībā saistiet šo kontu ar aktīvu darbinieku. Ja piekļuves nav, lūdziet administratoram veikt izmaiņas.",

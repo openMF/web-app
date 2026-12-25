@@ -9731,7 +9731,15 @@
     "unavailable": "Não foi possível concluir a transferência",
     "storage": "Não foi possível guardar os dados de recuperação. Ative o armazenamento de sessão antes de confirmar.",
     "selectionHint": "Selecione um destino e introduza pelo menos uma quantidade inteira dentro do inventário disponível.",
-    "refreshedInventory": "Inventário de origem atualizado"
+    "refreshedInventory": "Inventário de origem atualizado",
+    "notTransferred": "Nenhum numerário foi movimentado.",
+    "cashierBalance": "O seu saldo de numerário no sistema é inferior a este montante, embora a caixa mostre estas notas e moedas. Os empréstimos e levantamentos em numerário registados com o seu utilizador são subtraídos desse saldo, tal como os que não têm tipo de pagamento. Peça a um supervisor que reveja as suas transações de caixa.",
+    "unknownInventory": "Não é possível determinar as notas e moedas de hoje de uma caixa desta transferência, porque foi registado numerário sem denominações. Peça a um supervisor que reveja os seus movimentos de numerário.",
+    "depositSession": "Uma sessão de depósitos múltiplos mantém numerário do cliente numa caixa desta transferência. Conclua ou cancele primeiro essa sessão.",
+    "refused": "O servidor recusou este pedido. Peça ao administrador que reveja as caixas envolvidas.",
+    "createPermission": "A transferência de numerário requer a permissão {{permission}}. Peça a um administrador que a adicione à sua função.",
+    "shortages": "A caixa já não tem a quantidade que introduziu:",
+    "inventoryNotRefreshed": "A transferência está concluída. Apenas não foi possível carregar as existências atualizadas."
   },
   "withdrawal": {
     "staffRequired": "Associe esta conta a um membro ativo do pessoal na Gestão de utilizadores. Se não tiver acesso, peça a alteração a um administrador.",

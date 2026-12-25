@@ -9731,7 +9731,15 @@
     "unavailable": "Imeshindikana kukamilisha uhamisho",
     "storage": "Imeshindikana kuhifadhi taarifa za kurejesha. Wezesha hifadhi ya kipindi kabla ya kuthibitisha.",
     "selectionHint": "Chagua mpokeaji na uweke angalau idadi moja kamili isiyozidi fedha zilizopo.",
-    "refreshedInventory": "Hesabu ya fedha ya mtumaji iliyosasishwa"
+    "refreshedInventory": "Hesabu ya fedha ya mtumaji iliyosasishwa",
+    "notTransferred": "Hakuna fedha taslimu zilizohamishwa.",
+    "cashierBalance": "Salio lako la fedha taslimu kwenye mfumo ni dogo kuliko kiasi hiki, ingawa droo inaonyesha noti na sarafu hizi. Mikopo na utoaji wa fedha taslimu uliosajiliwa kwa mtumiaji wako hupunguzwa kwenye salio hilo, pamoja na ile isiyo na aina ya malipo. Mwombe msimamizi akague miamala yako ya keshia.",
+    "unknownInventory": "Noti na sarafu za leo za droo moja ya uhamisho huu haziwezi kubainishwa, kwa sababu fedha taslimu zilirekodiwa bila thamani za noti na sarafu. Mwombe msimamizi akague miamala yake ya fedha.",
+    "depositSession": "Kipindi cha amana nyingi kinashikilia fedha taslimu za mteja katika droo moja ya uhamisho huu. Kamilisha au ghairi kipindi hicho kwanza.",
+    "refused": "Seva imekataa ombi hili. Mwombe msimamizi wa mfumo akague droo za fedha zinazohusika.",
+    "createPermission": "Kuhamisha fedha taslimu kunahitaji ruhusa ya {{permission}}. Mwombe msimamizi wa mfumo aiongeze kwenye jukumu lako.",
+    "shortages": "Droo haina tena idadi uliyoweka:",
+    "inventoryNotRefreshed": "Uhamisho umekamilika. Ni akiba iliyosasishwa tu ambayo haikuweza kupakiwa."
   },
   "withdrawal": {
     "staffRequired": "Unganisha akaunti hii na mfanyakazi aliye hai katika Usimamizi wa Watumiaji. Ikiwa huna ufikiaji, mwombe msimamizi afanye mabadiliko.",

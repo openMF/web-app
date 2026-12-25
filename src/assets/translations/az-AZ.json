@@ -9719,7 +9719,15 @@
     "unavailable": "Köçürməni tamamlamaq mümkün olmadı",
     "storage": "Bərpa məlumatları saxlanmadı. Təsdiqdən əvvəl sessiya yaddaşını aktivləşdirin.",
     "selectionHint": "Qəbul edən kassir seçin və mövcud qalıq daxilində ən azı bir tam say daxil edin.",
-    "refreshedInventory": "Yenilənmiş mənbə qalığı"
+    "refreshedInventory": "Yenilənmiş mənbə qalığı",
+    "notTransferred": "Heç bir nağd pul köçürülmədi.",
+    "cashierBalance": "Kassa bu əskinas və sikkələri göstərsə də, sistemdəki nağd pul qalığınız bu məbləğdən azdır. İstifadəçinizlə qeydə alınmış nağd kreditlər və çıxarışlar, eləcə də ödəniş növü olmayanlar həmin qalıqdan çıxılır. Rəhbərdən kassir əməliyyatlarınızı yoxlamasını xahiş edin.",
+    "unknownInventory": "Bu köçürmədəki kassalardan birinin bugünkü əskinas və sikkələrini müəyyən etmək mümkün deyil, çünki nağd pul nominallar olmadan qeydə alınıb. Rəhbərdən onun nağd pul hərəkətlərini yoxlamasını xahiş edin.",
+    "depositSession": "Çoxsaylı depozit sessiyası bu köçürmədəki kassalardan birində müştərinin nağd pulunu saxlayır. Əvvəlcə həmin sessiyanı tamamlayın və ya ləğv edin.",
+    "refused": "Server bu sorğunu rədd etdi. Administratordan əlaqəli kassaları yoxlamasını xahiş edin.",
+    "createPermission": "Nağd pul köçürmək üçün {{permission}} icazəsi tələb olunur. Administratordan onu rolunuza əlavə etməsini xahiş edin.",
+    "shortages": "Kassada artıq daxil etdiyiniz say yoxdur:",
+    "inventoryNotRefreshed": "Köçürmə tamamlandı. Yalnız yenilənmiş qalıq yüklənmədi."
   },
   "withdrawal": {
     "staffRequired": "İstifadəçi idarəetməsində bu hesabı aktiv əməkdaşla əlaqələndirin. Giriş icazəniz yoxdursa, administratora müraciət edin.",

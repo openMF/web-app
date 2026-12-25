@@ -9733,7 +9733,15 @@
     "unavailable": "Transfer konnte nicht abgeschlossen werden",
     "storage": "Wiederherstellungsdaten konnten nicht gespeichert werden. Aktivieren Sie den Sitzungsspeicher vor der Bestätigung.",
     "selectionHint": "Wählen Sie einen Empfänger und geben Sie mindestens eine ganze Stückzahl innerhalb des verfügbaren Bestands ein.",
-    "refreshedInventory": "Aktualisierter Quellbestand"
+    "refreshedInventory": "Aktualisierter Quellbestand",
+    "notTransferred": "Es wurde kein Bargeld bewegt.",
+    "cashierBalance": "Ihr Bargeldsaldo im System ist niedriger als dieser Betrag, obwohl die Kasse diese Scheine und Münzen anzeigt. Mit Ihrem Benutzer erfasste Kredite und Auszahlungen in bar werden davon abgezogen, ebenso solche ohne Zahlungsart. Bitten Sie eine Aufsichtsperson, Ihre Kassentransaktionen zu prüfen.",
+    "unknownInventory": "Die Scheine und Münzen einer an diesem Transfer beteiligten Kasse lassen sich für heute nicht bestimmen, weil Bargeld ohne Stückelung erfasst wurde. Bitten Sie eine Aufsichtsperson, die Bargeldbewegungen zu prüfen.",
+    "depositSession": "Eine Sitzung mit mehreren Einzahlungen hält Kundenbargeld in einer an diesem Transfer beteiligten Kasse. Schließen Sie die Sitzung zuerst ab oder brechen Sie sie ab.",
+    "refused": "Der Server hat diese Anfrage abgelehnt. Bitten Sie Ihren Administrator, die beteiligten Kassen zu prüfen.",
+    "createPermission": "Für den Bargeldtransfer ist die Berechtigung {{permission}} erforderlich. Bitten Sie einen Administrator, sie Ihrer Rolle hinzuzufügen.",
+    "shortages": "Die Kasse enthält die eingegebene Menge nicht mehr:",
+    "inventoryNotRefreshed": "Der Transfer ist abgeschlossen. Nur der aktualisierte Bestand konnte nicht geladen werden."
   },
   "withdrawal": {
     "staffRequired": "Verknüpfen Sie dieses Benutzerkonto in der Benutzerverwaltung mit einem aktiven Mitarbeiter. Wenden Sie sich ohne Zugriff an einen Administrator.",

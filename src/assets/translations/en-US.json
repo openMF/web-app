@@ -9724,7 +9724,15 @@
     "unavailable": "Unable to Complete Transfer",
     "storage": "Unable to save recovery information. Enable session storage before confirming.",
     "selectionHint": "Select a destination and enter at least one whole quantity within available inventory.",
-    "refreshedInventory": "Refreshed Source Inventory"
+    "refreshedInventory": "Refreshed Source Inventory",
+    "notTransferred": "No cash was moved.",
+    "cashierBalance": "Your cash balance in the system is lower than this amount, even though the drawer shows these banknotes and coins. Cash loans and withdrawals registered with your user are subtracted from it, and so are those without a payment type. Ask a supervisor to review your cashier transactions.",
+    "unknownInventory": "The banknotes and coins of a drawer in this transfer cannot be determined for today, because cash was recorded without denominations. Ask a supervisor to review its cash movements.",
+    "depositSession": "A multi-deposit session is holding customer cash in a drawer of this transfer. Complete or cancel that session first.",
+    "refused": "The server refused this request. Ask your administrator to review the cash drawers involved.",
+    "createPermission": "Transferring cash requires the permission {{permission}}. Ask an administrator to add it to your role.",
+    "shortages": "The drawer no longer holds the quantity you entered:",
+    "inventoryNotRefreshed": "The transfer is complete. Only the updated inventory could not be loaded."
   },
   "withdrawal": {
     "staffRequired": "Link this login to an active staff member in User Management. Ask an administrator to update the user if you lack access.",
