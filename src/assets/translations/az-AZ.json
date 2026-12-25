@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "Status",
+    "type": "Filial növü",
+    "ACTIVE": "Aktiv",
+    "DISABLED": "Deaktiv",
+    "FIXED": "Sabit",
+    "MOBILE": "Səyyar",
+    "all": "Hamısı",
+    "enable": "Filialı aktivləşdir",
+    "disable": "Filialı deaktiv et",
+    "reason": "Səbəb",
+    "note": "Qeyd",
+    "effective": "Qüvvəyə minmə tarixi",
+    "reopen": "Planlaşdırılan yenidən açılış tarixi",
+    "dates": "Yenidən açılış qüvvəyə minmə tarixindən sonra olmalıdır.",
+    "disabled": "Filial deaktivdir",
+    "history": "Status dəyişiklikləri",
+    "route": "Marşrut və dayanacaqlar",
+    "stopName": "Dayanacağın adı",
+    "address": "Ünvan",
+    "latitude": "En dairəsi",
+    "longitude": "Uzunluq dairəsi",
+    "weekday": "Həftənin günü",
+    "arrivalTime": "Gəliş vaxtı",
+    "departureTime": "Gediş vaxtı",
+    "location": "Ünvanı və ya hər iki koordinatı daxil edin.",
+    "time": "Gediş gəlişdən sonra olmalıdır.",
+    "add": "Dayanacaq əlavə et",
+    "overlap": "Bu dayanacaq digər aktiv dayanacaqla vaxt baxımından üst-üstə düşür.",
+    "confirmDelete": "Silinməni təsdiqlə",
+    "unavailable": "Filialların idarə edilməsi üçün Savings əlavəsi lazımdır.",
+    "error": "Filial sorğusu tamamlanmadı.",
+    "created": "Filial yaradıldı. Növü yenidən yadda saxlayın.",
+    "MONDAY": "Bazar ertəsi",
+    "TUESDAY": "Çərşənbə axşamı",
+    "WEDNESDAY": "Çərşənbə",
+    "THURSDAY": "Cümə axşamı",
+    "FRIDAY": "Cümə",
+    "SATURDAY": "Şənbə",
+    "SUNDAY": "Bazar",
+    "Seasonal closure": "Mövsümi bağlanma",
+    "Maintenance": "Texniki xidmət",
+    "Relocation": "Köçürülmə",
+    "Other": "Digər",
+    "confirmFixed": "Sabit filiala keçidin bütün dayanacaqları deaktiv edəcəyini təsdiqləyirəm.",
+    "saved": "Məlumatlar saxlanıldı. Növü yenidən yadda saxlayın.",
+    "nameLimit": "Dayanacağın adını 1–255 simvolla daxil edin.",
+    "latitudeLimit": "En dairəsini −90 ilə 90 arasında ən çox 13 onluq rəqəmlə daxil edin.",
+    "longitudeLimit": "Uzunluq dairəsini −180 ilə 180 arasında ən çox 13 onluq rəqəmlə daxil edin.",
+    "mobileOnly": "Marşrutlar və dayanacaqlar yalnız səyyar filiallar üçün əlçatandır."
+  },
   "tellerAml": {
     "title": "Real vaxtda AML yoxlaması",
     "idle": "Əməliyyat məlumatlarını tamamlayın.",
@@ -3199,7 +3250,8 @@
       "Versions": "Versiyalar",
       "Session": "Sessiya",
       "Unsaved Changes": "Saxlanmamış dəyişikliklər",
-      "Why the last run failed": "Son icra niyə uğursuz oldu"
+      "Why the last run failed": "Son icra niyə uğursuz oldu",
+      "Approved Amount History": "Təsdiqlənmiş məbləğin tarixçəsi"
     },
     "inputs": {
       "Search by name or GL code": "Ad və ya BK kodu ilə axtarın",
@@ -5339,7 +5391,15 @@
       "Search reports": "Ad, təsvir və ya parametrə görə axtar",
       "Search configurations": "Ad, təsvir və ya dəyərə görə axtar",
       "Search jobs by name or short name": "Tapşırıqları ada və ya qısa ada görə axtar",
-      "Select all": "Hamısını seç"
+      "Select all": "Hamısını seç",
+      "Applied Amount": "Tələb olunan məbləğ",
+      "Disbursed Amount": "Ödənilmiş məbləğ",
+      "Expected Tranches": "Planlaşdırılmış hissələr",
+      "Available Disbursement Amount": "Ödənişə mövcud məbləğ",
+      "New Approved Amount": "Yeni təsdiqlənmiş məbləğ",
+      "New Available Disbursement Amount": "Ödənişə mövcud yeni məbləğ",
+      "Date of Change": "Dəyişiklik tarixi",
+      "Old Approved Amount": "Əvvəlki təsdiqlənmiş məbləğ"
     },
     "links": {
       "Community": "İcma",
@@ -5498,7 +5558,9 @@
       "Approve Additional Shares": "Əlavə payları təsdiqlə",
       "Reject Additional Shares": "Əlavə payları rədd et",
       "Manage Dashboards": "İdarə panellərini idarə et",
-      "Reporting Dashboard": "Hesabat paneli"
+      "Reporting Dashboard": "Hesabat paneli",
+      "Modify Approved Amount": "Təsdiqlənmiş məbləği dəyiş",
+      "Modify Available Disbursement Amount": "Ödənişə mövcud məbləği dəyiş"
     },
     "placeholders": {
       "# Remittance": "Pul köçürməsinin nömrəsi",
@@ -6933,6 +6995,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Windows və Linux-da forma sahələrindəki AltGr düymə birləşmələri qısayolları işə salmır.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Masaüstü sistem qısayolları ilə münaqişələrin qarşısını almaq üçün Hesabatı icra et P, Çıxış et isə O istifadə edir.",
       "Request sent for approval": "#{{commandId}} nömrəli sorğu təsdiq üçün göndərildi. Yoxlayıcı onu yoxlayıcı qutusunda təsdiqlədikdən sonra qüvvəyə minəcək.",
+      "Reschedule sent but penalties not waived": "Yenidən planlaşdırma sorğusu təsdiqə göndərildi, lakin seçilmiş cərimələrin hamısı bağışlanmadı. Haqlar tabını yoxlayın.",
       "Sent for approval": "Sorğu təsdiq üçün göndərildi. Yoxlayıcı onu yoxlayıcı qutusunda təsdiqlədikdən sonra qüvvəyə minəcək.",
       "No description": "Təsvir yoxdur",
       "No reports found": "Hesabat tapılmadı.",
@@ -6958,7 +7021,12 @@
       "No jobs match the filters": "Filtrlərə uyğun tapşırıq yoxdur.",
       "No scheduler jobs found": "Planlaşdırıcı tapşırığı tapılmadı.",
       "This job has not run yet": "Bu tapşırıq hələ icra olunmayıb.",
-      "No error message was recorded": "Heç bir xəta mesajı qeydə alınmayıb."
+      "No error message was recorded": "Heç bir xəta mesajı qeydə alınmayıb.",
+      "No amount can be accepted for this loan": "Bu kredit üçün icazə verilən aralığa uyğun məbləğ yoxdur.",
+      "Allowed range": "İcazə verilir: {{min}} - {{max}}",
+      "After this change": "Bu dəyişiklikdən sonra təsdiqlənmiş məbləğ {{approved}} olacaq və ödəniş üçün {{available}} mövcud olacaq.",
+      "The approved amount has not been changed": "Təsdiqlənmiş məbləğ hələ dəyişdirilməyib.",
+      "The approved amount history could not be loaded": "Təsdiqlənmiş məbləğin tarixçəsi yüklənə bilmədi."
     },
     "permissions": {
       "actions": {
@@ -7298,7 +7366,9 @@
       "workingCapitalDiscountUpdated": "Dövriyyə kapitalı üzrə endirim uğurla yeniləndi.",
       "identityDescriptionsUpdated": "Şəxsiyyət sənədlərinin təsvirləri yeniləndi.",
       "identityDescriptionsUpdateFailed": "Bəzi şəxsiyyət sənədlərinin təsvirlərini yeniləmək mümkün olmadı.",
-      "unableToAdjustDiscountFee": "Endirim haqqını düzəltmək mümkün olmadı."
+      "unableToAdjustDiscountFee": "Endirim haqqını düzəltmək mümkün olmadı.",
+      "Approved amount changed": "Təsdiqlənmiş məbləğ dəyişdirildi",
+      "Available disbursement amount changed": "Ödənişə mövcud məbləğ dəyişdirildi"
     },
     "cbild": {
       "fields": {
@@ -9313,7 +9383,14 @@
     "completedAt": "Tamamlanma vaxtı",
     "continue": "Davam et",
     "checksTitle": "Kassanın yekun bağlanması çekləri",
-    "bank": "Bank"
+    "bank": "Bank",
+    "authorizationTitle": "Baş kassirin icazəsi",
+    "authorizationRequired": "Günün sonunda hər bağlanışı, hətta balanslı olanı da, baş kassir təsdiqləməlidir. Ondan öz istifadəçi adını və parolunu burada daxil etməsini xahiş edin. Parolları heç vaxt paylaşmayın.",
+    "authorizationEligibility": "Baş kassir sizdən və bu kassanın kassirindən fərqli şəxs olmalı, bağlanışları təsdiqləmək icazəsinə malik olmalı və bu kassanın istifadə etdiyi hər valyutada bu gün baş kassir ayırması almalıdır.",
+    "authorizationKeyHint": "Baş kassirin öz parolu",
+    "authorizationRejected": "Heç nə qeydə alınmadı. İstifadəçi adını, parolu və tələbləri yoxlayın, sonra yenidən cəhd edin.",
+    "balancesChanged": "Kassanın qalıqları dəyişdi. Yenilənmiş yekunları nəzərdən keçirin və baş kassirdən onları yenidən təsdiqləməsini xahiş edin.",
+    "awaitingAuthorization": "Kassa hələ açıqdır və heç nə qeydə alınmayıb. Onu bağlamaq üçün Davam et seçin və baş kassirdən bağlanışı təsdiqləməsini xahiş edin."
   },
   "transactionReversal": {
     "date": "Əməliyyat tarixi",

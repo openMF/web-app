@@ -1237,6 +1237,85 @@ describe('LoansAccountTermsStepComponent — collateral and tranche edits', () =
   });
 });
 
+describe('LoansAccountTermsStepComponent — collateral and tranche tables', () => {
+  let fixture: ComponentFixture<LoansAccountTermsStepComponent>;
+  let component: LoansAccountTermsStepComponent;
+  let dialogResponse: unknown;
+
+  const gold = { collateralId: 4, name: 'Gold', basePrice: 10, pctToBase: 50 };
+  const tranche = { principal: 40, expectedDisbursementDate: new Date(2026, 0, 1) };
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [LoansAccountTermsStepComponent],
+      providers: [
+        { provide: LoanProductService, useValue: { isLoanProduct: true, isWorkingCapital: false } },
+        { provide: Router, useValue: {} },
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(dialogResponse) }) } },
+        DatePipe,
+        { provide: SettingsService, useValue: { maxFutureDate: new Date() } },
+        { provide: ActivatedRoute, useValue: { snapshot: { params: {}, queryParamMap: new Map() } } }
+      ]
+    })
+      .overrideComponent(LoansAccountTermsStepComponent, {
+        set: {
+          template: 'collaterals: {{ collateralDataSource.length }}, tranches: {{ disbursementDataSource.length }}',
+          imports: []
+        }
+      })
+      .compileComponents();
+
+    fixture = TestBed.createComponent(LoansAccountTermsStepComponent);
+    component = fixture.componentInstance;
+    component.loansAccountTermsForm.patchValue({ principalAmount: 100 });
+  });
+
+  /** Runs change detection and returns the text on the page. */
+  function pageText(): string {
+    fixture.detectChanges();
+    return fixture.nativeElement.textContent;
+  }
+
+  it('shows a collateral as soon as it is added', () => {
+    component.collateralOptions = [gold];
+    expect(pageText()).toContain('collaterals: 0');
+
+    dialogResponse = { data: { value: { collateral: gold, quantity: 2 } } };
+    component.addCollateral();
+
+    expect(pageText()).toContain('collaterals: 1');
+  });
+
+  it('removes a collateral as soon as it is deleted', () => {
+    component.collateralDataSource = [{ type: gold, value: 2 }];
+    expect(pageText()).toContain('collaterals: 1');
+
+    dialogResponse = { delete: true };
+    component.deleteCollateral(0);
+
+    expect(pageText()).toContain('collaterals: 0');
+  });
+
+  it('shows a tranche as soon as it is added', () => {
+    expect(pageText()).toContain('tranches: 0');
+
+    dialogResponse = { data: { value: tranche } };
+    component.addDisbursementDataEntry();
+
+    expect(pageText()).toContain('tranches: 1');
+  });
+
+  it('removes a tranche as soon as it is deleted', () => {
+    component.disbursementDataSource = [tranche];
+    expect(pageText()).toContain('tranches: 1');
+
+    dialogResponse = { delete: true };
+    component.removeDisbursementDataEntry(0);
+
+    expect(pageText()).toContain('tranches: 0');
+  });
+});
+
 describe('LoansAccountTermsStepComponent — collateral for a JLG application', () => {
   let component: LoansAccountTermsStepComponent;
 

@@ -38,6 +38,7 @@ export const MOCKED_SPECS: string[] = [
   'clients/legal-figures.spec.ts',
   'commercial-pipeline.spec.ts',
   'credit-origination-dashboard.spec.ts',
+  'end-of-day-closing.spec.ts',
   'kyc/export-kyc.spec.ts',
   'loan-approval-workspace.spec.ts',
   'loans/loan-documents.spec.ts',

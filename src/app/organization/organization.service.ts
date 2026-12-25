@@ -7,14 +7,18 @@
  */
 
 /** Angular Imports */
+import type { Office } from './offices/office-node.model';
+import type { Profile, StatusChange, Stop } from './offices/branch';
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 
 /** rxjs Imports */
-import { Observable } from 'rxjs';
+import { normalizeOfficeTime } from './offices/view-office/schedules-tab/office-schedule-time';
+import { catchError, map, Observable, of, switchMap, throwError } from 'rxjs';
 
 /** Custom Imports. */
 import { SettingsService } from 'app/settings/settings.service';
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/error-handler.interceptor';
 
 /**
@@ -25,6 +29,117 @@ import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/
 })
 export class OrganizationService {
   private http = inject(HttpClient);
+  private branchContext() {
+    return new HttpContext()
+      .set(BYPASS_HTTP_CACHE, true)
+      .set(HANDLE_HTTP_ERROR_LOCALLY, true)
+      .set(HANDLE_SESSION_EXPIRY, true);
+  }
+  getLoanOffice(loanId: string, workingCapital = false) {
+    const resource = workingCapital ? 'working-capital-loans' : 'loans';
+    const context = this.branchContext();
+    // Some loan responses identify the borrower but omit the office. Never substitute the teller's office.
+    return this.http
+      .get<{
+        officeId?: number;
+        clientOfficeId?: number;
+        clientId?: number;
+        groupId?: number;
+        group?: { id?: number; officeId?: number };
+      }>(`/${resource}/${loanId}`, { context })
+      .pipe(
+        switchMap((loan) => {
+          const office = loan.officeId ?? loan.clientOfficeId ?? loan.group?.officeId;
+          if (office) return of(office);
+          const group = loan.groupId ?? loan.group?.id;
+          if (!loan.clientId && !group) return of(undefined);
+          const borrower = loan.clientId ? `clients/${loan.clientId}` : `groups/${group}`;
+          return this.http
+            .get<{ officeId: number }>(`/${borrower}`, { params: { fields: 'officeId' }, context })
+            .pipe(map((record) => record.officeId));
+        })
+      );
+  }
+  /** Only Manage Offices needs the plugin's status and officeType fields. */
+  getOperationalOffices(): Observable<Office[]> {
+    return this.http
+      .get<Office[]>('/v2/offices', { context: new HttpContext().set(BYPASS_HTTP_CACHE, true) })
+      .pipe(catchError((error) => (error.status === 404 ? this.getOffices() : throwError(() => error))));
+  }
+
+  getOfficeCommand(id: number) {
+    return this.http.get<{
+      id: number;
+      entityName: string;
+      actionName: string;
+      processingResult: string;
+      resourceId: number;
+    }>(`/audits/${id}`, { context: this.branchContext() });
+  }
+  getOfficeProfile(id: number | string): Observable<Profile> {
+    return this.http
+      .get<Profile>(`/v2/offices/${id}/operational-profile`, { context: this.branchContext(), observe: 'response' })
+      .pipe(
+        map((response) => {
+          if (!response.body) throw new Error('Missing office profile');
+          const tag = response.headers.get('ETag');
+          return { ...response.body, etag: tag && /^"[^"]*"$/.test(tag) ? tag : undefined };
+        })
+      );
+  }
+  setOfficeType(id: number, officeType: Profile['officeType'], etag?: string) {
+    return this.http.put(
+      `/v2/offices/${id}/operational-profile`,
+      { officeType },
+      {
+        context: this.branchContext(),
+        headers: etag ? { 'If-Match': etag } : {}
+      }
+    );
+  }
+  disableOffice(
+    id: number,
+    data: { reason: string; note?: string; effectiveFrom: string; plannedReenableOn?: string }
+  ) {
+    return this.http.post(
+      `/v2/offices/${id}?command=disable`,
+      { ...data, dateFormat: 'yyyy-MM-dd', locale: 'en' },
+      { context: this.branchContext() }
+    );
+  }
+  enableOffice(id: number) {
+    return this.http.post(`/v2/offices/${id}?command=enable`, {}, { context: this.branchContext() });
+  }
+  getOfficeStatusHistory(id: number, offset = 0) {
+    return this.http.get<{ pageItems: StatusChange[]; totalFilteredRecords: number }>(
+      `/v2/offices/${id}/status-history`,
+      { context: this.branchContext(), params: { offset, limit: 20 } }
+    );
+  }
+  getMobileStops(id: number) {
+    return this.http.get<Stop[]>(`/v2/offices/${id}/mobile-stops`, { context: this.branchContext() }).pipe(
+      map((stops) =>
+        stops.map((stop) => ({
+          ...stop,
+          arrivalTime: normalizeOfficeTime(stop.arrivalTime),
+          departureTime: normalizeOfficeTime(stop.departureTime)
+        }))
+      )
+    );
+  }
+  createMobileStop(id: number, data: Stop, key: string) {
+    return this.http.post(`/v2/offices/${id}/mobile-stops`, data, {
+      headers: { 'Idempotency-Key': key },
+      context: this.branchContext()
+    });
+  }
+  updateMobileStop(id: number, stopId: number, data: Partial<Stop>) {
+    return this.http.put(`/v2/offices/${id}/mobile-stops/${stopId}`, data, { context: this.branchContext() });
+  }
+  deleteMobileStop(id: number, stopId: number) {
+    return this.http.delete(`/v2/offices/${id}/mobile-stops/${stopId}`, { context: this.branchContext() });
+  }
+
   private settingsService = inject(SettingsService);
 
   /**

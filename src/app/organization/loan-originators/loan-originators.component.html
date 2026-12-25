@@ -76,7 +76,7 @@
             matTooltip="{{ 'tooltips.Delete' | translate }}"
             *mifosxHasPermission="'DELETE_LOAN_ORIGINATOR'"
             matTooltipPosition="above"
-            (click)="deleteLoanOriginator(loanOriginator)"
+            (click)="$event.stopPropagation(); deleteLoanOriginator(loanOriginator)"
           >
             <fa-icon icon="trash" size="lg"></fa-icon>
           </button>

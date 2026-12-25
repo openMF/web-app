@@ -5,6 +5,7 @@
   License, v. 2.0. If a copy of the MPL was not distributed with this
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
+<mifosx-branch-banner #branchBanner [officeId]="pendingPickup?.preview?.officeId ?? source?.officeId" />
 
 <mat-card class="cash-pickup">
   <mat-card-content>
@@ -48,7 +49,7 @@
           </button>
         </section>
       } @else if (context) {
-        <form [formGroup]="form" (ngSubmit)="finish()">
+        <form [formGroup]="form" (ngSubmit)="!branchBanner.blocked() && finish()">
           <div class="selectors">
             <mat-form-field>
               <mat-label>{{ 'cashPickup.source' | translate }}</mat-label>
@@ -177,7 +178,7 @@
             >
               {{ 'cashPickup.selectChecks' | translate }} ({{ selected.length }})
             </button>
-            <button mat-raised-button color="primary" type="submit" [disabled]="!canContinue">
+            <button mat-raised-button color="primary" type="submit" [disabled]="branchBanner.blocked() || !canContinue">
               {{ 'cashPickup.continue' | translate }}
             </button>
           </div>

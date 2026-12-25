@@ -23,7 +23,6 @@ import {
 } from '@angular/material/table';
 import { ActivatedRoute } from '@angular/router';
 import { CurrencyPipe } from '@angular/common';
-import { MatTooltip } from '@angular/material/tooltip';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
@@ -41,7 +40,6 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatHeaderCell,
     MatCellDef,
     MatCell,
-    MatTooltip,
     MatHeaderRowDef,
     MatHeaderRow,
     MatRowDef,
@@ -68,8 +66,7 @@ export class ChargesTabComponent implements OnInit {
     'due',
     'paid',
     'waived',
-    'outstanding',
-    'actions'
+    'outstanding'
   ];
 
   /**

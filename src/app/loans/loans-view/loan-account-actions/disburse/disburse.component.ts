@@ -7,6 +7,8 @@
  */
 
 /** Angular Imports */
+import { viewChild } from '@angular/core';
+import { BranchBannerComponent } from 'app/organization/offices/branch-banner.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormGroup, UntypedFormBuilder, Validators, UntypedFormControl } from '@angular/forms';
@@ -30,6 +32,7 @@ import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.co
   templateUrl: './disburse.component.html',
   styleUrls: ['./disburse.component.scss'],
   imports: [
+    BranchBannerComponent,
     ...STANDALONE_SHARED_IMPORTS,
     InputAmountComponent,
     MatSlideToggle,
@@ -39,6 +42,7 @@ import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.co
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DisburseComponent extends LoanAccountActionsBaseComponent implements OnInit {
+  private readonly branchStatus = viewChild(BranchBannerComponent);
   private formBuilder = inject(UntypedFormBuilder);
   private dateUtils = inject(Dates);
   private destroyRef = inject(DestroyRef);
@@ -159,6 +163,7 @@ export class DisburseComponent extends LoanAccountActionsBaseComponent implement
 
   /** Submits the disbursement form */
   submit() {
+    if (this.branchStatus()?.blocked()) return;
     const disbursementLoanFormData = this.disbursementLoanForm.value;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;

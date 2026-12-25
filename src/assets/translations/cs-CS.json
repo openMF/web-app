@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "Stav",
+    "type": "Typ pobočky",
+    "ACTIVE": "Aktivní",
+    "DISABLED": "Deaktivovaná",
+    "FIXED": "Stálá",
+    "MOBILE": "Mobilní",
+    "all": "Všechny",
+    "enable": "Aktivovat pobočku",
+    "disable": "Deaktivovat pobočku",
+    "reason": "Důvod",
+    "note": "Poznámka",
+    "effective": "Datum účinnosti",
+    "reopen": "Plánované znovuotevření",
+    "dates": "Pobočku lze znovu otevřít až po datu účinnosti.",
+    "disabled": "Pobočka je deaktivována",
+    "history": "Změny stavu",
+    "route": "Trasa a zastávky",
+    "stopName": "Název zastávky",
+    "address": "Adresa",
+    "latitude": "Zeměpisná šířka",
+    "longitude": "Zeměpisná délka",
+    "weekday": "Den v týdnu",
+    "arrivalTime": "Čas příjezdu",
+    "departureTime": "Čas odjezdu",
+    "location": "Zadejte adresu nebo obě souřadnice.",
+    "time": "Odjezd musí být po příjezdu.",
+    "add": "Přidat zastávku",
+    "overlap": "Zastávka se překrývá s jinou aktivní zastávkou.",
+    "confirmDelete": "Potvrdit odstranění",
+    "unavailable": "Správa poboček vyžaduje modul Savings.",
+    "error": "Požadavek pobočky se nezdařil.",
+    "created": "Pobočka vytvořena. Zkuste znovu uložit typ.",
+    "MONDAY": "Pondělí",
+    "TUESDAY": "Úterý",
+    "WEDNESDAY": "Středa",
+    "THURSDAY": "Čtvrtek",
+    "FRIDAY": "Pátek",
+    "SATURDAY": "Sobota",
+    "SUNDAY": "Neděle",
+    "Seasonal closure": "Sezónní uzavření",
+    "Maintenance": "Údržba",
+    "Relocation": "Stěhování",
+    "Other": "Jiné",
+    "confirmFixed": "Potvrzuji, že přechod na stálou pobočku deaktivuje všechny zastávky.",
+    "saved": "Údaje uloženy. Zkuste znovu uložit typ.",
+    "nameLimit": "Zadejte název zastávky o délce 1 až 255 znaků.",
+    "latitudeLimit": "Zadejte šířku od −90 do 90 s nejvýše 13 desetinnými místy.",
+    "longitudeLimit": "Zadejte délku od −180 do 180 s nejvýše 13 desetinnými místy.",
+    "mobileOnly": "Trasy a zastávky jsou dostupné pouze pro mobilní pobočky."
+  },
   "tellerAml": {
     "title": "Kontrola AML v reálném čase",
     "idle": "Vyplňte údaje o transakci.",
@@ -3520,7 +3571,8 @@
       "Versions": "Verze",
       "Session": "Relace",
       "Unsaved Changes": "Neuložené změny",
-      "Why the last run failed": "Proč poslední běh selhal"
+      "Why the last run failed": "Proč poslední běh selhal",
+      "Approved Amount History": "Historie schválené částky"
     },
     "inputs": {
       "Search by name or GL code": "Hledat podle názvu nebo kódu hlavní knihy",
@@ -5666,7 +5718,15 @@
       "Search reports": "Hledat podle názvu, popisu nebo parametru",
       "Search configurations": "Hledat podle názvu, popisu nebo hodnoty",
       "Search jobs by name or short name": "Hledat úlohy podle názvu nebo zkratky",
-      "Select all": "Vybrat vše"
+      "Select all": "Vybrat vše",
+      "Applied Amount": "Požadovaná částka",
+      "Disbursed Amount": "Vyplacená částka",
+      "Expected Tranches": "Plánované tranše",
+      "Available Disbursement Amount": "Částka dostupná k čerpání",
+      "New Approved Amount": "Nová schválená částka",
+      "New Available Disbursement Amount": "Nová částka dostupná k čerpání",
+      "Date of Change": "Datum změny",
+      "Old Approved Amount": "Původní schválená částka"
     },
     "links": {
       "Community": "Společenství",
@@ -5825,7 +5885,9 @@
       "Manage Dashboards": "Spravovat ovládací panely",
       "Link to payment system": "Propojit s platebním systémem",
       "Interbank Transfer": "Mezibankovní převod",
-      "Reporting Dashboard": "Přehled hlášení"
+      "Reporting Dashboard": "Přehled hlášení",
+      "Modify Approved Amount": "Změnit schválenou částku",
+      "Modify Available Disbursement Amount": "Změnit částku dostupnou k čerpání"
     },
     "placeholders": {
       "Add new server": "Přidat nový server",
@@ -7260,6 +7322,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Ve Windows a Linuxu kombinace kláves AltGr ve formulářových polích nespouštějí zkratky.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Spustit zprávu používá P a Odhlásit se používá O, aby se zabránilo konfliktům se systémovými zkratkami plochy.",
       "Request sent for approval": "Požadavek č. {{commandId}} byl odeslán ke schválení. Projeví se, jakmile jej kontrolor schválí ve schránce kontrolora.",
+      "Reschedule sent but penalties not waived": "Žádost o změnu splátkového kalendáře byla odeslána ke schválení, ale ne všechny vybrané pokuty byly prominuty. Zkontrolujte kartu Poplatky.",
       "Sent for approval": "Požadavek byl odeslán ke schválení. Projeví se, jakmile jej kontrolor schválí ve schránce kontrolora.",
       "No description": "Bez popisu",
       "No reports found": "Nebyly nalezeny žádné sestavy.",
@@ -7285,7 +7348,12 @@
       "No jobs match the filters": "Filtrům neodpovídají žádné úlohy.",
       "No scheduler jobs found": "Nebyly nalezeny žádné úlohy plánovače.",
       "This job has not run yet": "Tato úloha se ještě nespustila.",
-      "No error message was recorded": "Nebyla zaznamenána žádná chybová zpráva."
+      "No error message was recorded": "Nebyla zaznamenána žádná chybová zpráva.",
+      "No amount can be accepted for this loan": "Pro tento úvěr nevyhovuje povolenému rozsahu žádná částka.",
+      "Allowed range": "Povoleno: {{min}} až {{max}}",
+      "After this change": "Po této změně bude schválená částka {{approved}} a k čerpání zbude {{available}}.",
+      "The approved amount has not been changed": "Schválená částka zatím nebyla změněna.",
+      "The approved amount history could not be loaded": "Historii schválené částky se nepodařilo načíst."
     },
     "permissions": {
       "actions": {
@@ -7526,7 +7594,9 @@
       "workingCapitalDiscountUpdated": "Sleva provozního kapitálu byla úspěšně aktualizována.",
       "identityDescriptionsUpdated": "Popisy dokladů totožnosti byly úspěšně aktualizovány.",
       "identityDescriptionsUpdateFailed": "Některé popisy dokladů totožnosti se nepodařilo aktualizovat.",
-      "unableToAdjustDiscountFee": "Poplatek za slevu se nepodařilo upravit."
+      "unableToAdjustDiscountFee": "Poplatek za slevu se nepodařilo upravit.",
+      "Approved amount changed": "Schválená částka změněna",
+      "Available disbursement amount changed": "Částka dostupná k čerpání změněna"
     },
     "selections": {
       "standingInstructions": {
@@ -9327,7 +9397,14 @@
     "completedAt": "Dokončeno dne",
     "continue": "Pokračovat",
     "checksTitle": "Šeky konečné uzávěrky pokladny",
-    "reference": "Reference"
+    "reference": "Reference",
+    "authorizationTitle": "Autorizace hlavního pokladníka",
+    "authorizationRequired": "Každou uzávěrku na konci dne musí schválit hlavní pokladník, i když je vyrovnaná. Požádejte ho, aby zde zadal své vlastní uživatelské jméno a heslo. Hesla nikdy nesdílejte.",
+    "authorizationEligibility": "Hlavní pokladník musí být jiná osoba než vy i než pokladník této pokladny, musí mít oprávnění schvalovat uzávěrky a musí mít dnes příděl hlavního pokladníka v každé měně, kterou tato pokladna používá.",
+    "authorizationKeyHint": "Vlastní heslo hlavního pokladníka",
+    "authorizationRejected": "Nic nebylo zaznamenáno. Zkontrolujte uživatelské jméno, heslo a požadavky a zkuste to znovu.",
+    "balancesChanged": "Zůstatky pokladny se změnily. Zkontrolujte aktualizované součty a požádejte hlavního pokladníka o novou autorizaci.",
+    "awaitingAuthorization": "Pokladna je stále otevřená a nic nebylo zaznamenáno. Chcete-li ji uzavřít, vyberte Pokračovat a požádejte hlavního pokladníka o autorizaci uzávěrky."
   },
   "transactionReversal": {
     "date": "Datum transakce",

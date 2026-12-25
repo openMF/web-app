@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "Hali",
+    "type": "Aina ya tawi",
+    "ACTIVE": "Linafanya kazi",
+    "DISABLED": "Limezimwa",
+    "FIXED": "La kudumu",
+    "MOBILE": "Linalohama",
+    "all": "Yote",
+    "enable": "Washa tawi",
+    "disable": "Zima tawi",
+    "reason": "Sababu",
+    "note": "Maelezo",
+    "effective": "Tarehe ya kuanza",
+    "reopen": "Tarehe iliyopangwa ya kufungua tena",
+    "dates": "Tarehe ya kufungua tena lazima iwe baada ya tarehe ya kuanza.",
+    "disabled": "Tawi limezimwa",
+    "history": "Mabadiliko ya hali",
+    "route": "Njia na vituo",
+    "stopName": "Jina la kituo",
+    "address": "Anwani",
+    "latitude": "Latitudo",
+    "longitude": "Longitudo",
+    "weekday": "Siku ya wiki",
+    "arrivalTime": "Saa ya kuwasili",
+    "departureTime": "Saa ya kuondoka",
+    "location": "Weka anwani au viwianishi vyote viwili.",
+    "time": "Kuondoka lazima kuwe baada ya kuwasili.",
+    "add": "Ongeza kituo",
+    "overlap": "Muda wa kituo hiki unaingiliana na wa kituo kingine kinachofanya kazi.",
+    "confirmDelete": "Thibitisha kufuta",
+    "unavailable": "Usimamizi wa matawi unahitaji programu-jalizi ya Savings.",
+    "error": "Ombi la tawi halikukamilika.",
+    "created": "Tawi limeundwa. Jaribu tena kuhifadhi aina.",
+    "MONDAY": "Jumatatu",
+    "TUESDAY": "Jumanne",
+    "WEDNESDAY": "Jumatano",
+    "THURSDAY": "Alhamisi",
+    "FRIDAY": "Ijumaa",
+    "SATURDAY": "Jumamosi",
+    "SUNDAY": "Jumapili",
+    "Seasonal closure": "Kufungwa kwa msimu",
+    "Maintenance": "Matengenezo",
+    "Relocation": "Kuhama",
+    "Other": "Nyingine",
+    "confirmFixed": "Nathibitisha kuwa kubadilisha tawi kuwa la kudumu kutazima vituo vyote.",
+    "saved": "Maelezo yamehifadhiwa. Jaribu tena kuhifadhi aina.",
+    "nameLimit": "Weka jina la kituo lenye herufi 1 hadi 255.",
+    "latitudeLimit": "Weka latitudo kati ya −90 na 90 yenye hadi tarakimu 13 za desimali.",
+    "longitudeLimit": "Weka longitudo kati ya −180 na 180 yenye hadi tarakimu 13 za desimali.",
+    "mobileOnly": "Njia na vituo vinapatikana kwa matawi yanayohama pekee."
+  },
   "tellerAml": {
     "title": "Ukaguzi wa AML kwa wakati halisi",
     "idle": "Jaza maelezo ya muamala.",
@@ -3519,7 +3570,8 @@
       "Versions": "Matoleo",
       "Session": "Kipindi",
       "Unsaved Changes": "Mabadiliko ambayo hayajahifadhiwa",
-      "Why the last run failed": "Kwa nini uendeshaji wa mwisho ulishindwa"
+      "Why the last run failed": "Kwa nini uendeshaji wa mwisho ulishindwa",
+      "Approved Amount History": "Historia ya kiasi kilichoidhinishwa"
     },
     "inputs": {
       "Search by name or GL code": "Tafuta kwa jina au msimbo wa GL",
@@ -5665,7 +5717,15 @@
       "Search reports": "Tafuta kwa jina, maelezo au kigezo",
       "Search configurations": "Tafuta kwa jina, maelezo au thamani",
       "Search jobs by name or short name": "Tafuta kazi kwa jina au jina fupi",
-      "Select all": "Chagua zote"
+      "Select all": "Chagua zote",
+      "Applied Amount": "Kiasi kilichoombwa",
+      "Disbursed Amount": "Kiasi kilichotolewa",
+      "Expected Tranches": "Awamu zilizopangwa",
+      "Available Disbursement Amount": "Kiasi kinachopatikana kwa utoaji",
+      "New Approved Amount": "Kiasi kipya kilichoidhinishwa",
+      "New Available Disbursement Amount": "Kiasi kipya kinachopatikana kwa utoaji",
+      "Date of Change": "Tarehe ya mabadiliko",
+      "Old Approved Amount": "Kiasi cha awali kilichoidhinishwa"
     },
     "links": {
       "Community": "Jumuiya",
@@ -5824,7 +5884,9 @@
       "Link to payment system": "Unganisha kwenye mfumo wa malipo",
       "Interbank Transfer": "Uhamisho Baina ya Benki",
       "Reporting Dashboard": "Dashibodi ya Ripoti",
-      "Assign Staff": "Kabidhi Mfanyakazi"
+      "Assign Staff": "Kabidhi Mfanyakazi",
+      "Modify Approved Amount": "Badilisha kiasi kilichoidhinishwa",
+      "Modify Available Disbursement Amount": "Badilisha kiasi kinachopatikana kwa utoaji"
     },
     "placeholders": {
       "Add new server": "Ongeza seva mpya",
@@ -7259,6 +7321,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Kwenye Windows na Linux, mikusanyiko ya vitufe vya AltGr kwenye sehemu za fomu haianzishi mikato.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Endesha Ripoti inatumia P na Ondoka inatumia O ili kuepuka migongano na mikato ya mfumo wa kompyuta ya mezani.",
       "Request sent for approval": "Ombi #{{commandId}} limetumwa kwa idhini. Litaanza kutumika mkaguzi atakapoliidhinisha kwenye kisanduku cha mkaguzi.",
+      "Reschedule sent but penalties not waived": "Ombi la kupanga upya limetumwa kwa idhini, lakini si adhabu zote zilizochaguliwa zilizosamehewa. Angalia kichupo cha Malipo.",
       "Sent for approval": "Ombi limetumwa kwa idhini. Litaanza kutumika mkaguzi atakapoliidhinisha kwenye kisanduku cha mkaguzi.",
       "No description": "Hakuna maelezo",
       "No reports found": "Hakuna ripoti zilizopatikana.",
@@ -7284,7 +7347,12 @@
       "No jobs match the filters": "Hakuna kazi zinazolingana na vichujio.",
       "No scheduler jobs found": "Hakuna kazi za mratibu zilizopatikana.",
       "This job has not run yet": "Kazi hii bado haijaendeshwa.",
-      "No error message was recorded": "Hakuna ujumbe wa hitilafu uliorekodiwa."
+      "No error message was recorded": "Hakuna ujumbe wa hitilafu uliorekodiwa.",
+      "No amount can be accepted for this loan": "Hakuna kiasi kinachotoshea katika kiwango kinachoruhusiwa kwa mkopo huu.",
+      "Allowed range": "Kinachoruhusiwa: {{min}} hadi {{max}}",
+      "After this change": "Baada ya mabadiliko haya kiasi kilichoidhinishwa ni {{approved}} na {{available}} kinapatikana kwa utoaji.",
+      "The approved amount has not been changed": "Kiasi kilichoidhinishwa bado hakijabadilishwa.",
+      "The approved amount history could not be loaded": "Historia ya kiasi kilichoidhinishwa haikuweza kupakiwa."
     },
     "permissions": {
       "actions": {
@@ -7624,7 +7692,9 @@
       "workingCapitalDiscountUpdated": "Punguzo la mkopo wa mtaji wa kufanya kazi limefanikiwa kusasishwa.",
       "identityDescriptionsUpdated": "Maelezo ya vitambulisho yamesasishwa kwa mafanikio.",
       "identityDescriptionsUpdateFailed": "Baadhi ya maelezo ya vitambulisho hayakuweza kusasishwa.",
-      "unableToAdjustDiscountFee": "Imeshindwa kurekebisha ada ya punguzo."
+      "unableToAdjustDiscountFee": "Imeshindwa kurekebisha ada ya punguzo.",
+      "Approved amount changed": "Kiasi kilichoidhinishwa kimebadilishwa",
+      "Available disbursement amount changed": "Kiasi kinachopatikana kwa utoaji kimebadilishwa"
     },
     "selections": {
       "standingInstructions": {
@@ -9325,7 +9395,14 @@
     "viewClosing": "Angalia kufunga",
     "completedAt": "Imekamilika saa",
     "continue": "Endelea",
-    "checksTitle": "Hundi za kufunga fedha kwa mwisho"
+    "checksTitle": "Hundi za kufunga fedha kwa mwisho",
+    "authorizationTitle": "Idhini ya keshia mkuu",
+    "authorizationRequired": "Keshia mkuu lazima aidhinishe kila ufungaji wa mwisho wa siku, hata uliosawazika. Mwombe aingize hapa jina lake la mtumiaji na nenosiri lake mwenyewe. Usishiriki nenosiri kamwe.",
+    "authorizationEligibility": "Keshia mkuu lazima awe mtu tofauti na wewe na keshia wa sajili hii, awe na ruhusa ya kuidhinisha ufungaji, na awe amepokea leo mgao wa keshia mkuu katika kila sarafu inayotumiwa na sajili hii.",
+    "authorizationKeyHint": "Nenosiri la keshia mkuu mwenyewe",
+    "authorizationRejected": "Hakuna kilichorekodiwa. Kagua jina la mtumiaji, nenosiri na mahitaji, kisha ujaribu tena.",
+    "balancesChanged": "Salio za sajili zimebadilika. Kagua jumla zilizosasishwa, kisha umwombe keshia mkuu aziidhinishe tena.",
+    "awaitingAuthorization": "Sajili bado iko wazi na hakuna kilichorekodiwa. Ili kuifunga, chagua Endelea na umwombe keshia mkuu aidhinishe ufungaji."
   },
   "transactionReversal": {
     "date": "Tarehe ya Muamala",

@@ -1,3 +1,4 @@
+import { OrganizationService } from 'app/organization/organization.service';
 import { ChangeDetectorRef } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
@@ -685,6 +686,15 @@ describe('pickup authorization', () => {
       ] });
     component = TestBed.runInInjectionContext(() => new PickupConfirmDialogComponent());
   });
+  it('blocks new pickups but keeps an uncertain request recoverable with its original key', () => {
+    component.data.blocked = () => true;
+    component.form.setValue({ username: 'head', credential: 'transient-test-secret' });
+    component.confirm();
+    expect(create).not.toHaveBeenCalled();
+    component.uncertain = true;
+    component.confirm();
+    expect(create).toHaveBeenCalledWith(request, 'head', 'transient-test-secret');
+  });
   it('requires both authorization fields', () => {
     component.confirm();
     expect(create).not.toHaveBeenCalled();
@@ -887,6 +897,10 @@ describe('pickup rendered screen', () => {
         TranslateModule.forRoot()
       ],
       providers: [
+        {
+          provide: OrganizationService,
+          useValue: { getOfficeProfile: (officeId: number) => of({ officeId, status: 'ACTIVE' }) }
+        },
         provideNoopAnimations(),
         provideRouter([]),
         { provide: CashDrawerPickupService, useValue: { context: () => loaded, checks: () => checks } },

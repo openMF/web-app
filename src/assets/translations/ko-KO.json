@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "상태",
+    "type": "지점 유형",
+    "ACTIVE": "활성",
+    "DISABLED": "비활성",
+    "FIXED": "고정형",
+    "MOBILE": "이동형",
+    "all": "전체",
+    "enable": "지점 활성화",
+    "disable": "지점 비활성화",
+    "reason": "사유",
+    "note": "메모",
+    "effective": "적용일",
+    "reopen": "영업 재개 예정일",
+    "dates": "영업 재개일은 적용일 이후여야 합니다.",
+    "disabled": "비활성 지점",
+    "history": "상태 변경 내역",
+    "route": "경로 및 정차 지점",
+    "stopName": "정차 지점명",
+    "address": "주소",
+    "latitude": "위도",
+    "longitude": "경도",
+    "weekday": "요일",
+    "arrivalTime": "도착 시간",
+    "departureTime": "출발 시간",
+    "location": "주소 또는 위도와 경도를 모두 입력하세요.",
+    "time": "출발 시간은 도착 시간 이후여야 합니다.",
+    "add": "정차 지점 추가",
+    "overlap": "다른 활성 정차 지점과 시간이 겹칩니다.",
+    "confirmDelete": "삭제 확인",
+    "unavailable": "지점 관리에는 Savings 플러그인이 필요합니다.",
+    "error": "지점 요청을 처리하지 못했습니다.",
+    "created": "지점이 생성되었습니다. 유형 저장을 다시 시도하세요.",
+    "MONDAY": "월요일",
+    "TUESDAY": "화요일",
+    "WEDNESDAY": "수요일",
+    "THURSDAY": "목요일",
+    "FRIDAY": "금요일",
+    "SATURDAY": "토요일",
+    "SUNDAY": "일요일",
+    "Seasonal closure": "계절 휴업",
+    "Maintenance": "유지 보수",
+    "Relocation": "이전",
+    "Other": "기타",
+    "confirmFixed": "고정형 지점으로 변경하면 모든 정차 지점이 비활성화됨을 확인합니다.",
+    "saved": "세부 정보가 저장되었습니다. 유형 저장을 다시 시도하세요.",
+    "nameLimit": "정차 지점명을 1~255자로 입력하세요.",
+    "latitudeLimit": "위도는 −90~90 사이의 값으로 소수점 이하 13자리까지 입력하세요.",
+    "longitudeLimit": "경도는 −180~180 사이의 값으로 소수점 이하 13자리까지 입력하세요.",
+    "mobileOnly": "이동형 지점에서만 경로와 정차 지점을 관리할 수 있습니다."
+  },
   "tellerAml": {
     "title": "실시간 자금세탁방지 심사",
     "idle": "거래 정보를 입력하세요.",
@@ -3519,7 +3570,8 @@
       "Versions": "버전",
       "Session": "세션",
       "Unsaved Changes": "저장되지 않은 변경 사항",
-      "Why the last run failed": "마지막 실행이 실패한 이유"
+      "Why the last run failed": "마지막 실행이 실패한 이유",
+      "Approved Amount History": "승인 금액 변경 내역"
     },
     "inputs": {
       "Search by name or GL code": "이름 또는 GL 코드로 검색",
@@ -5665,7 +5717,15 @@
       "Search reports": "이름, 설명 또는 매개변수로 검색",
       "Search configurations": "이름, 설명 또는 값으로 검색",
       "Search jobs by name or short name": "이름 또는 짧은 이름으로 작업 검색",
-      "Select all": "모두 선택"
+      "Select all": "모두 선택",
+      "Applied Amount": "신청 금액",
+      "Disbursed Amount": "지급 금액",
+      "Expected Tranches": "예정된 분할 지급",
+      "Available Disbursement Amount": "지급 가능 금액",
+      "New Approved Amount": "새 승인 금액",
+      "New Available Disbursement Amount": "새 지급 가능 금액",
+      "Date of Change": "변경 일자",
+      "Old Approved Amount": "이전 승인 금액"
     },
     "links": {
       "Community": "지역 사회",
@@ -5824,7 +5884,9 @@
       "Link to payment system": "결제 시스템에 연결",
       "Interbank Transfer": "은행 간 이체",
       "Reporting Dashboard": "보고 대시보드",
-      "Recovery Payment": "회수 납입"
+      "Recovery Payment": "회수 납입",
+      "Modify Approved Amount": "승인 금액 변경",
+      "Modify Available Disbursement Amount": "지급 가능 금액 변경"
     },
     "placeholders": {
       "Add new server": "새 서버 추가",
@@ -7259,6 +7321,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Windows 및 Linux에서는 양식 필드의 AltGr 키 조합이 단축키를 실행하지 않습니다.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "데스크톱 시스템 단축키와의 충돌을 방지하기 위해 보고서 실행은 P를, 로그아웃은 O를 사용합니다.",
       "Request sent for approval": "요청 #{{commandId}}이(가) 승인을 위해 전송되었습니다. 검토자가 검토자 수신함에서 승인하면 적용됩니다.",
+      "Reschedule sent but penalties not waived": "상환 일정 변경 요청이 승인을 위해 전송되었지만 선택한 패널티가 모두 면제되지는 않았습니다. 요금 탭을 확인하세요.",
       "Sent for approval": "요청이 승인을 위해 전송되었습니다. 검토자가 검토자 수신함에서 승인하면 적용됩니다.",
       "No description": "설명 없음",
       "No reports found": "보고서를 찾을 수 없습니다.",
@@ -7284,7 +7347,12 @@
       "No jobs match the filters": "필터와 일치하는 작업이 없습니다.",
       "No scheduler jobs found": "스케줄러 작업이 없습니다.",
       "This job has not run yet": "이 작업은 아직 실행되지 않았습니다.",
-      "No error message was recorded": "기록된 오류 메시지가 없습니다."
+      "No error message was recorded": "기록된 오류 메시지가 없습니다.",
+      "No amount can be accepted for this loan": "이 대출에는 허용 범위에 맞는 금액이 없습니다.",
+      "Allowed range": "허용 범위: {{min}} ~ {{max}}",
+      "After this change": "변경 후 승인 금액은 {{approved}}이며 지급 가능 금액은 {{available}}입니다.",
+      "The approved amount has not been changed": "승인 금액이 아직 변경되지 않았습니다.",
+      "The approved amount history could not be loaded": "승인 금액 변경 내역을 불러올 수 없습니다."
     },
     "permissions": {
       "actions": {
@@ -7624,7 +7692,9 @@
       "workingCapitalDiscountUpdated": "운전자금 대출 할인율이 성공적으로 업데이트되었습니다.",
       "identityDescriptionsUpdated": "신분증 설명이 성공적으로 수정되었습니다.",
       "identityDescriptionsUpdateFailed": "일부 신분증 설명을 수정하지 못했습니다.",
-      "unableToAdjustDiscountFee": "할인 수수료를 조정할 수 없습니다."
+      "unableToAdjustDiscountFee": "할인 수수료를 조정할 수 없습니다.",
+      "Approved amount changed": "승인 금액이 변경되었습니다",
+      "Available disbursement amount changed": "지급 가능 금액이 변경되었습니다"
     },
     "selections": {
       "standingInstructions": {
@@ -9325,7 +9395,14 @@
     "viewClosing": "마감 보기",
     "completedAt": "완료 일시",
     "continue": "계속",
-    "checksTitle": "최종 현금 마감 수표"
+    "checksTitle": "최종 현금 마감 수표",
+    "authorizationTitle": "주임 출납원 승인",
+    "authorizationRequired": "일일 마감은 금액이 일치하더라도 항상 주임 출납원의 승인이 필요합니다. 주임 출납원에게 본인의 사용자 이름과 비밀번호를 여기에 직접 입력하도록 요청하세요. 비밀번호를 절대 공유하지 마세요.",
+    "authorizationEligibility": "주임 출납원은 사용자 본인 및 이 금전등록기의 출납원과 다른 사람이어야 하고, 마감 승인 권한이 있어야 하며, 이 금전등록기에서 사용하는 모든 통화로 오늘 주임 출납원 배정을 받았어야 합니다.",
+    "authorizationKeyHint": "주임 출납원 본인의 비밀번호",
+    "authorizationRejected": "아무것도 기록되지 않았습니다. 사용자 이름, 비밀번호 및 요건을 확인한 후 다시 시도하세요.",
+    "balancesChanged": "금전등록기 잔액이 변경되었습니다. 업데이트된 합계를 검토한 후 주임 출납원에게 다시 승인을 요청하세요.",
+    "awaitingAuthorization": "금전등록기가 아직 열려 있으며 아무것도 기록되지 않았습니다. 마감하려면 계속을 선택하고 주임 출납원에게 마감 승인을 요청하세요."
   },
   "transactionReversal": {
     "date": "거래 날짜",

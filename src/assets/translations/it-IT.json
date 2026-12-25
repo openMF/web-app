@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "Stato",
+    "type": "Tipo di filiale",
+    "ACTIVE": "Attiva",
+    "DISABLED": "Disattivata",
+    "FIXED": "Fissa",
+    "MOBILE": "Mobile",
+    "all": "Tutte",
+    "enable": "Attiva filiale",
+    "disable": "Disattiva filiale",
+    "reason": "Motivo",
+    "note": "Nota",
+    "effective": "Data di decorrenza",
+    "reopen": "Riapertura prevista",
+    "dates": "La riapertura deve essere successiva alla data di decorrenza.",
+    "disabled": "Filiale disattivata",
+    "history": "Cambi di stato",
+    "route": "Percorso e fermate",
+    "stopName": "Nome fermata",
+    "address": "Indirizzo",
+    "latitude": "Latitudine",
+    "longitude": "Longitudine",
+    "weekday": "Giorno della settimana",
+    "arrivalTime": "Ora di arrivo",
+    "departureTime": "Ora di partenza",
+    "location": "Inserire un indirizzo o entrambe le coordinate.",
+    "time": "La partenza deve seguire l’arrivo.",
+    "add": "Aggiungi fermata",
+    "overlap": "Questa fermata si sovrappone a un’altra fermata attiva.",
+    "confirmDelete": "Conferma eliminazione",
+    "unavailable": "La gestione delle filiali richiede il plugin Savings.",
+    "error": "Richiesta per la filiale non riuscita.",
+    "created": "Filiale creata. Riprovare a salvare il tipo.",
+    "MONDAY": "Lunedì",
+    "TUESDAY": "Martedì",
+    "WEDNESDAY": "Mercoledì",
+    "THURSDAY": "Giovedì",
+    "FRIDAY": "Venerdì",
+    "SATURDAY": "Sabato",
+    "SUNDAY": "Domenica",
+    "Seasonal closure": "Chiusura stagionale",
+    "Maintenance": "Manutenzione",
+    "Relocation": "Trasferimento",
+    "Other": "Altro",
+    "confirmFixed": "Confermo che il passaggio a filiale fissa disattiverà tutte le fermate.",
+    "saved": "Dati salvati. Riprovare a salvare il tipo.",
+    "nameLimit": "Inserire un nome di fermata da 1 a 255 caratteri.",
+    "latitudeLimit": "Inserire una latitudine tra −90 e 90 con un massimo di 13 decimali.",
+    "longitudeLimit": "Inserire una longitudine tra −180 e 180 con un massimo di 13 decimali.",
+    "mobileOnly": "Percorsi e fermate sono disponibili solo per le filiali mobili."
+  },
   "tellerAml": {
     "title": "Controllo antiriciclaggio in tempo reale",
     "idle": "Completa i dati dell’operazione.",
@@ -3519,7 +3570,8 @@
       "Versions": "Versioni",
       "Session": "Sessione",
       "Unsaved Changes": "Modifiche non salvate",
-      "Why the last run failed": "Perché l’ultima esecuzione non è riuscita"
+      "Why the last run failed": "Perché l’ultima esecuzione non è riuscita",
+      "Approved Amount History": "Cronologia dell'importo approvato"
     },
     "inputs": {
       "Search by name or GL code": "Cerca per nome o codice contabile",
@@ -5665,7 +5717,15 @@
       "Search reports": "Cerca per nome, descrizione o parametro",
       "Search configurations": "Cerca per nome, descrizione o valore",
       "Search jobs by name or short name": "Cerca lavori per nome o nome breve",
-      "Select all": "Seleziona tutto"
+      "Select all": "Seleziona tutto",
+      "Applied Amount": "Importo richiesto",
+      "Disbursed Amount": "Importo erogato",
+      "Expected Tranches": "Tranche previste",
+      "Available Disbursement Amount": "Importo disponibile per l'erogazione",
+      "New Approved Amount": "Nuovo importo approvato",
+      "New Available Disbursement Amount": "Nuovo importo disponibile per l'erogazione",
+      "Date of Change": "Data della modifica",
+      "Old Approved Amount": "Importo approvato precedente"
     },
     "links": {
       "Community": "Comunità",
@@ -5824,7 +5884,9 @@
       "Link to payment system": "Collega al sistema di pagamento",
       "Interbank Transfer": "Bonifico interbancario",
       "Reporting Dashboard": "Cruscotto dei report",
-      "Assign Staff": "Assegna personale"
+      "Assign Staff": "Assegna personale",
+      "Modify Approved Amount": "Modifica importo approvato",
+      "Modify Available Disbursement Amount": "Modifica importo disponibile per l'erogazione"
     },
     "placeholders": {
       "Add new server": "Aggiungi nuovo server",
@@ -7259,6 +7321,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Su Windows e Linux, le combinazioni di tasti AltGr nei campi modulo non attivano scorciatoie.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Esegui report utilizza P e Disconnetti utilizza O per evitare conflitti con le scorciatoie di sistema del desktop.",
       "Request sent for approval": "La richiesta n. {{commandId}} è stata inviata per l'approvazione. Avrà effetto quando un verificatore la approverà nella casella del verificatore.",
+      "Reschedule sent but penalties not waived": "La richiesta di riprogrammazione è stata inviata per l'approvazione, ma non tutte le penalità selezionate sono state annullate. Controlla la scheda Spese.",
       "Sent for approval": "La richiesta è stata inviata per l'approvazione. Avrà effetto quando un verificatore la approverà nella casella del verificatore.",
       "No description": "Nessuna descrizione",
       "No reports found": "Nessun report trovato.",
@@ -7284,7 +7347,12 @@
       "No jobs match the filters": "Nessun lavoro corrisponde ai filtri.",
       "No scheduler jobs found": "Nessun lavoro dello scheduler trovato.",
       "This job has not run yet": "Questo lavoro non è ancora stato eseguito.",
-      "No error message was recorded": "Non è stato registrato alcun messaggio di errore."
+      "No error message was recorded": "Non è stato registrato alcun messaggio di errore.",
+      "No amount can be accepted for this loan": "Nessun importo rientra nell'intervallo consentito per questo prestito.",
+      "Allowed range": "Consentito: da {{min}} a {{max}}",
+      "After this change": "Dopo questa modifica l'importo approvato sarà {{approved}} e {{available}} saranno disponibili per l'erogazione.",
+      "The approved amount has not been changed": "L'importo approvato non è ancora stato modificato.",
+      "The approved amount history could not be loaded": "Impossibile caricare la cronologia dell'importo approvato."
     },
     "permissions": {
       "actions": {
@@ -7624,7 +7692,9 @@
       "workingCapitalDiscountUpdated": "Lo sconto del prestito di capitale circolante è stato aggiornato correttamente.",
       "identityDescriptionsUpdated": "Le descrizioni dei documenti d'identità sono state aggiornate correttamente.",
       "identityDescriptionsUpdateFailed": "Alcune descrizioni dei documenti d'identità non sono state aggiornate.",
-      "unableToAdjustDiscountFee": "Impossibile rettificare la commissione di sconto."
+      "unableToAdjustDiscountFee": "Impossibile rettificare la commissione di sconto.",
+      "Approved amount changed": "Importo approvato modificato",
+      "Available disbursement amount changed": "Importo disponibile per l'erogazione modificato"
     },
     "selections": {
       "standingInstructions": {
@@ -9325,7 +9395,14 @@
     "viewClosing": "Visualizza chiusura",
     "completedAt": "Completata il",
     "continue": "Continua",
-    "checksTitle": "Assegni della chiusura finale di cassa"
+    "checksTitle": "Assegni della chiusura finale di cassa",
+    "authorizationTitle": "Autorizzazione del cassiere principale",
+    "authorizationRequired": "Un cassiere principale deve autorizzare ogni chiusura di fine giornata, anche se in pareggio. Chiedergli di inserire qui il proprio nome utente e la propria password. Non condividere mai le password.",
+    "authorizationEligibility": "Il cassiere principale deve essere una persona diversa da te e dal cassiere di questa cassa, avere il permesso di autorizzare le chiusure e aver ricevuto oggi un’assegnazione da cassiere principale in ogni valuta usata da questa cassa.",
+    "authorizationKeyHint": "La password personale del cassiere principale",
+    "authorizationRejected": "Non è stato registrato nulla. Controllare il nome utente, la password e i requisiti, quindi riprovare.",
+    "balancesChanged": "I saldi della cassa sono cambiati. Verificare i totali aggiornati e chiedere al cassiere principale di autorizzarli di nuovo.",
+    "awaitingAuthorization": "La cassa è ancora aperta e non è stato registrato nulla. Per chiuderla, selezionare Continua e chiedere a un cassiere principale di autorizzare la chiusura."
   },
   "transactionReversal": {
     "date": "Data della transazione",

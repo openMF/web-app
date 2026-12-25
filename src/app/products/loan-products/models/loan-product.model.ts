@@ -69,6 +69,8 @@ export interface LoanProduct {
   secondRepaymentDayOfMonth?: number;
   minimumDaysBetweenDisbursalAndFirstRepayment?: number;
   interestRatePerPeriod: number;
+  minInterestRatePerPeriod?: number;
+  maxInterestRatePerPeriod?: number;
   interestRateFrequencyType: OptionData;
   annualInterestRate: number;
   isLinkedToFloatingInterestRates: boolean;

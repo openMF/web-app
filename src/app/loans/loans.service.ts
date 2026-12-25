@@ -20,6 +20,7 @@ export type LoanAccountPath = 'loans' | 'working-capital-loans';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { DisbursementData } from './models/loan-account.model';
+import { LoanApprovedAmountHistory } from './models/loan-approved-amount.model';
 import { PeriodPaymentRateChange } from './models/working-capital-loan-account.model';
 import { BreachSchedule } from './models/working-capital-loan-account.model';
 import { WorkingCapitalTransactionTemplateCommand } from './models/working-capital/working-capital-loan-account.model';
@@ -668,6 +669,35 @@ export class LoansService {
   loanForclosureData(loanId: any, data: any) {
     const httpParams = new HttpParams().set('command', 'foreclosure');
     return this.http.post(`/loans/${loanId}/transactions`, data, { params: httpParams });
+  }
+
+  /**
+   * Changes the approved amount of an approved or active loan.
+   * @param loanId Loan Id.
+   * @param amount New approved amount.
+   * @param locale Locale the amount is sent in.
+   */
+  modifyLoanApprovedAmount(loanId: string, amount: number, locale: string): Observable<any> {
+    return this.http.put(`/loans/${loanId}/approved-amount`, { amount, locale });
+  }
+
+  /**
+   * Changes the amount still available to disburse on an approved or active loan.
+   * Fineract moves the approved amount by the same difference.
+   * @param loanId Loan Id.
+   * @param amount New available disbursement amount.
+   * @param locale Locale the amount is sent in.
+   */
+  modifyLoanAvailableDisbursementAmount(loanId: string, amount: number, locale: string): Observable<any> {
+    return this.http.put(`/loans/${loanId}/available-disbursement-amount`, { amount, locale });
+  }
+
+  /**
+   * Gets the changes made to the approved amount of a loan, oldest first.
+   * @param loanId Loan Id.
+   */
+  getLoanApprovedAmountHistory(loanId: string): Observable<LoanApprovedAmountHistory[]> {
+    return this.http.get<LoanApprovedAmountHistory[]>(`/loans/${loanId}/approved-amount`);
   }
 
   /**

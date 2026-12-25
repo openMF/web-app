@@ -18,6 +18,8 @@ describe('SettingsService', () => {
   let mockAlertService: any;
   let mockDates: any;
   let originalBaseApiUrl: string;
+  let originalSupportedLanguages: string;
+  let originalDefaultLanguage: string;
   let store: Map<string, string>;
 
   beforeEach(() => {
@@ -34,6 +36,8 @@ describe('SettingsService', () => {
     });
 
     originalBaseApiUrl = environment.baseApiUrl;
+    originalSupportedLanguages = environment.supportedLanguages;
+    originalDefaultLanguage = environment.defaultLanguage;
 
     mockAlertService = {
       alert: jest.fn()
@@ -57,6 +61,8 @@ describe('SettingsService', () => {
 
   afterEach(() => {
     environment.baseApiUrl = originalBaseApiUrl;
+    environment.supportedLanguages = originalSupportedLanguages;
+    environment.defaultLanguage = originalDefaultLanguage;
     jest.restoreAllMocks();
   });
 
@@ -148,6 +154,27 @@ describe('SettingsService', () => {
 
       service.setLanguage({ name: 'fr-FR', code: 'fr' });
       expect(service.languageCode).toBe('fr-FR');
+    });
+
+    it('preserves full supported locale codes such as es-CL while keeping short API code', () => {
+      environment.supportedLanguages = 'en-US,es-MX,es-CL';
+      service.setLanguage({ name: 'es-CL', code: 'es' });
+
+      expect(service.language).toEqual({ name: 'es-CL', code: 'es' });
+      expect(service.languageCode).toBe('es-CL');
+    });
+
+    it('preserves defaultLanguage when configured to a regional locale such as es-CL', () => {
+      environment.supportedLanguages = 'en-US,es-MX';
+      environment.defaultLanguage = 'es-CL';
+
+      expect(service.language).toEqual({ name: 'es-CL', code: 'es' });
+      expect(service.languageCode).toBe('es-CL');
+    });
+
+    it('falls back to es-MX for legacy es entries without a supported full locale name', () => {
+      service.setLanguage({ name: '', code: 'es' });
+      expect(service.languageCode).toBe('es-MX');
     });
   });
 

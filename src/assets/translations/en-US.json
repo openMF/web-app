@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "Status",
+    "type": "Office type",
+    "ACTIVE": "Active",
+    "DISABLED": "Disabled",
+    "FIXED": "Fixed",
+    "MOBILE": "Mobile",
+    "all": "All",
+    "enable": "Enable branch",
+    "disable": "Disable branch",
+    "reason": "Reason",
+    "note": "Note",
+    "effective": "Effective date",
+    "reopen": "Planned reopening date",
+    "dates": "Reopening must be after the effective date.",
+    "disabled": "Branch disabled",
+    "history": "Status changes",
+    "route": "Route & stops",
+    "stopName": "Stop name",
+    "address": "Address",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "weekday": "Weekday",
+    "arrivalTime": "Arrival time",
+    "departureTime": "Departure time",
+    "location": "Enter an address or both coordinates.",
+    "time": "Departure must be after arrival.",
+    "add": "Add stop",
+    "overlap": "This stop overlaps another active stop.",
+    "confirmDelete": "Confirm deletion",
+    "unavailable": "Branch management requires the Savings Plugin.",
+    "error": "Could not complete the branch request.",
+    "created": "Office created. Retry to save the office type.",
+    "MONDAY": "Monday",
+    "TUESDAY": "Tuesday",
+    "WEDNESDAY": "Wednesday",
+    "THURSDAY": "Thursday",
+    "FRIDAY": "Friday",
+    "SATURDAY": "Saturday",
+    "SUNDAY": "Sunday",
+    "Seasonal closure": "Seasonal closure",
+    "Maintenance": "Maintenance",
+    "Relocation": "Relocation",
+    "Other": "Other",
+    "confirmFixed": "I understand that switching to Fixed will deactivate all route stops.",
+    "saved": "Office details saved. Retry to save the office type.",
+    "nameLimit": "Enter a stop name of 1 to 255 characters.",
+    "latitudeLimit": "Enter a latitude from −90 to 90 with up to 13 decimal places.",
+    "longitudeLimit": "Enter a longitude from −180 to 180 with up to 13 decimal places.",
+    "mobileOnly": "Routes and stops are available only for mobile offices."
+  },
   "tellerAml": {
     "title": "Real-time AML Screening",
     "idle": "Complete the transaction details to screen it.",
@@ -3522,7 +3573,8 @@
       "Versions": "Versions",
       "Session": "Session",
       "Unsaved Changes": "Unsaved Changes",
-      "Why the last run failed": "Why the last run failed"
+      "Why the last run failed": "Why the last run failed",
+      "Approved Amount History": "Approved Amount History"
     },
     "inputs": {
       "Search by name or GL code": "Search by name or GL code",
@@ -5666,7 +5718,15 @@
       "Search reports": "Search by name, description or parameter",
       "Search configurations": "Search by name, description or value",
       "Search jobs by name or short name": "Search jobs by name or short name",
-      "Select all": "Select all"
+      "Select all": "Select all",
+      "Applied Amount": "Applied Amount",
+      "Disbursed Amount": "Disbursed Amount",
+      "Expected Tranches": "Expected Tranches",
+      "Available Disbursement Amount": "Available Disbursement Amount",
+      "New Approved Amount": "New Approved Amount",
+      "New Available Disbursement Amount": "New Available Disbursement Amount",
+      "Date of Change": "Date of Change",
+      "Old Approved Amount": "Old Approved Amount"
     },
     "links": {
       "Community": "Community",
@@ -5825,7 +5885,9 @@
       "Approve Additional Shares": "Approve Additional Shares",
       "Reject Additional Shares": "Reject Additional Shares",
       "Manage Dashboards": "Manage Dashboards",
-      "Reporting Dashboard": "Reporting Dashboard"
+      "Reporting Dashboard": "Reporting Dashboard",
+      "Modify Approved Amount": "Modify Approved Amount",
+      "Modify Available Disbursement Amount": "Modify Available Disbursement Amount"
     },
     "placeholders": {
       "# Remittance": "# Remittance",
@@ -7260,6 +7322,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.",
       "Request sent for approval": "Request #{{commandId}} was sent for approval. It takes effect once a checker approves it in the Checker Inbox.",
+      "Reschedule sent but penalties not waived": "The reschedule request was sent for approval, but not all selected penalties were waived. Check the Charges tab.",
       "Sent for approval": "The request was sent for approval. It takes effect once a checker approves it in the Checker Inbox.",
       "No description": "No description",
       "No reports found": "No reports found.",
@@ -7285,7 +7348,12 @@
       "No jobs match the filters": "No jobs match the filters.",
       "No scheduler jobs found": "No scheduler jobs found.",
       "This job has not run yet": "This job has not run yet.",
-      "No error message was recorded": "No error message was recorded."
+      "No error message was recorded": "No error message was recorded.",
+      "No amount can be accepted for this loan": "No amount fits the allowed range for this loan.",
+      "Allowed range": "Allowed: {{min}} to {{max}}",
+      "After this change": "After this change the approved amount is {{approved}} and {{available}} is available to disburse.",
+      "The approved amount has not been changed": "The approved amount has not been changed yet.",
+      "The approved amount history could not be loaded": "The approved amount history could not be loaded."
     },
     "permissions": {
       "actions": {
@@ -7625,7 +7693,9 @@
       "workingCapitalDiscountUpdated": "Working capital discount was updated successfully.",
       "identityDescriptionsUpdated": "Identity descriptions updated successfully.",
       "identityDescriptionsUpdateFailed": "Some identity descriptions failed to update.",
-      "unableToAdjustDiscountFee": "Unable to adjust the discount fee."
+      "unableToAdjustDiscountFee": "Unable to adjust the discount fee.",
+      "Approved amount changed": "Approved amount changed",
+      "Available disbursement amount changed": "Available disbursement amount changed"
     },
     "cbild": {
       "fields": {
@@ -9318,7 +9388,14 @@
     "type": "Type",
     "bank": "Bank",
     "username": "User",
-    "cashierId": "Cashier"
+    "cashierId": "Cashier",
+    "authorizationTitle": "Primary Cashier Authorization",
+    "authorizationRequired": "A primary cashier must authorize every end-of-day closing, even a balanced one. Ask them to enter their own username and password here. Never share passwords.",
+    "authorizationEligibility": "The primary cashier must be a different person from you and from this register's cashier, have permission to authorize closings, and have received a head cashier allocation today in every currency this register uses.",
+    "authorizationKeyHint": "The primary cashier's own password",
+    "authorizationRejected": "Nothing was recorded. Check the username, the password and the requirements, then try again.",
+    "balancesChanged": "The register balances changed. Review the updated totals, then ask the primary cashier to authorize them again.",
+    "awaitingAuthorization": "The register is still open and nothing was recorded. To close it, select Continue and ask a primary cashier to authorize the closing."
   },
   "transactionReversal": {
     "date": "Transaction Date",

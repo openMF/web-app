@@ -12,6 +12,16 @@
 @if (actions['Undo Approval']) {
   <mifosx-undo-approval></mifosx-undo-approval>
 }
+<!-- One block per action, so moving between the two URLs recreates the page in the right mode. -->
+@if (actions['Modify Approved Amount']) {
+  <mifosx-modify-loan-amount modification="approvedAmount" [dataObject]="actionButtonData"></mifosx-modify-loan-amount>
+}
+@if (actions['Modify Available Disbursement Amount']) {
+  <mifosx-modify-loan-amount
+    modification="availableDisbursementAmount"
+    [dataObject]="actionButtonData"
+  ></mifosx-modify-loan-amount>
+}
 @if (actions['Assign Loan Officer']) {
   <mifosx-assign-loan-officer [dataObject]="actionButtonData"></mifosx-assign-loan-officer>
 }

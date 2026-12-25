@@ -1,4 +1,55 @@
 {
+  "branch": {
+    "status": "स्थिति",
+    "type": "शाखाको प्रकार",
+    "ACTIVE": "सक्रिय",
+    "DISABLED": "निष्क्रिय",
+    "FIXED": "स्थायी",
+    "MOBILE": "घुम्ती",
+    "all": "सबै",
+    "enable": "शाखा सक्रिय गर्नुहोस्",
+    "disable": "शाखा निष्क्रिय गर्नुहोस्",
+    "reason": "कारण",
+    "note": "टिप्पणी",
+    "effective": "लागू हुने मिति",
+    "reopen": "पुनः खोल्ने प्रस्तावित मिति",
+    "dates": "पुनः खोल्ने मिति लागू हुने मितिपछि हुनुपर्छ।",
+    "disabled": "शाखा निष्क्रिय छ",
+    "history": "स्थिति परिवर्तनहरू",
+    "route": "मार्ग र बिसौनीहरू",
+    "stopName": "बिसौनीको नाम",
+    "address": "ठेगाना",
+    "latitude": "अक्षांश",
+    "longitude": "देशान्तर",
+    "weekday": "हप्ताको दिन",
+    "arrivalTime": "आगमन समय",
+    "departureTime": "प्रस्थान समय",
+    "location": "ठेगाना वा दुवै निर्देशाङ्क प्रविष्ट गर्नुहोस्।",
+    "time": "प्रस्थान समय आगमन समयपछि हुनुपर्छ।",
+    "add": "बिसौनी थप्नुहोस्",
+    "overlap": "यो समय अर्को सक्रिय बिसौनीको समयसँग जुध्छ।",
+    "confirmDelete": "हटाउने पुष्टि गर्नुहोस्",
+    "unavailable": "शाखा व्यवस्थापनका लागि Savings प्लगइन आवश्यक छ।",
+    "error": "शाखाको अनुरोध पूरा हुन सकेन।",
+    "created": "शाखा सिर्जना भयो। प्रकार सुरक्षित गर्न फेरि प्रयास गर्नुहोस्।",
+    "MONDAY": "सोमबार",
+    "TUESDAY": "मङ्गलबार",
+    "WEDNESDAY": "बुधबार",
+    "THURSDAY": "बिहीबार",
+    "FRIDAY": "शुक्रबार",
+    "SATURDAY": "शनिबार",
+    "SUNDAY": "आइतबार",
+    "Seasonal closure": "मौसमी बन्द",
+    "Maintenance": "मर्मत सम्भार",
+    "Relocation": "स्थानान्तरण",
+    "Other": "अन्य",
+    "confirmFixed": "स्थायी शाखामा परिवर्तन गर्दा सबै बिसौनी निष्क्रिय हुने कुरा पुष्टि गर्दछु।",
+    "saved": "विवरण सुरक्षित भयो। प्रकार सुरक्षित गर्न फेरि प्रयास गर्नुहोस्।",
+    "nameLimit": "बिसौनीको नाम १ देखि २५५ अक्षरसम्म लेख्नुहोस्।",
+    "latitudeLimit": "अक्षांश −९० देखि ९० सम्म दशमलवपछि बढीमा १३ अङ्क राख्नुहोस्।",
+    "longitudeLimit": "देशान्तर −१८० देखि १८० सम्म दशमलवपछि बढीमा १३ अङ्क राख्नुहोस्।",
+    "mobileOnly": "मार्ग र बिसौनी घुम्ती शाखाका लागि मात्र उपलब्ध छन्।"
+  },
   "tellerAml": {
     "title": "वास्तविक समयको सम्पत्ति शुद्धीकरण निवारण जाँच",
     "idle": "कारोबारका विवरण पूरा गर्नुहोस्।",
@@ -3519,7 +3570,8 @@
       "Versions": "संस्करणहरू",
       "Session": "सत्र",
       "Unsaved Changes": "सुरक्षित नगरिएका परिवर्तनहरू",
-      "Why the last run failed": "अन्तिम रन किन असफल भयो"
+      "Why the last run failed": "अन्तिम रन किन असफल भयो",
+      "Approved Amount History": "स्वीकृत रकमको इतिहास"
     },
     "inputs": {
       "Search by name or GL code": "नाम वा GL कोडबाट खोज्नुहोस्",
@@ -5665,7 +5717,15 @@
       "Search reports": "नाम, विवरण वा प्यारामिटरबाट खोज्नुहोस्",
       "Search configurations": "नाम, विवरण वा मानद्वारा खोज्नुहोस्",
       "Search jobs by name or short name": "नाम वा छोटो नामद्वारा कार्यहरू खोज्नुहोस्",
-      "Select all": "सबै चयन गर्नुहोस्"
+      "Select all": "सबै चयन गर्नुहोस्",
+      "Applied Amount": "माग गरिएको रकम",
+      "Disbursed Amount": "वितरित रकम",
+      "Expected Tranches": "योजना गरिएका किस्ताहरू",
+      "Available Disbursement Amount": "वितरणका लागि उपलब्ध रकम",
+      "New Approved Amount": "नयाँ स्वीकृत रकम",
+      "New Available Disbursement Amount": "वितरणका लागि उपलब्ध नयाँ रकम",
+      "Date of Change": "परिवर्तन मिति",
+      "Old Approved Amount": "अघिल्लो स्वीकृत रकम"
     },
     "links": {
       "Community": "समुदाय",
@@ -5824,7 +5884,9 @@
       "Manage Dashboards": "ड्यासबोर्डहरू प्रबन्ध गर्नुहोस्",
       "Link to payment system": "भुक्तानी प्रणालीमा लिंक गर्नुहोस्",
       "Interbank Transfer": "अन्तर-बैंक स्थानान्तरण",
-      "Reporting Dashboard": "प्रतिवेदन ड्यासबोर्ड"
+      "Reporting Dashboard": "प्रतिवेदन ड्यासबोर्ड",
+      "Modify Approved Amount": "स्वीकृत रकम परिवर्तन गर्नुहोस्",
+      "Modify Available Disbursement Amount": "वितरणका लागि उपलब्ध रकम परिवर्तन गर्नुहोस्"
     },
     "placeholders": {
       "Add new server": "नयाँ सर्भर थप्नुहोस्",
@@ -7259,6 +7321,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Windows र Linux मा, फारम क्षेत्रहरूमा AltGr कुञ्जी संयोजनहरूले सर्टकटहरू ट्रिगर गर्दैनन्।",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "डेस्कटप प्रणाली सर्टकटहरूसँगको द्वन्द्वबाट बच्न रिपोर्ट चलाउनुहोस् ले P र बाहिर निस्कनु ले O प्रयोग गर्छ।",
       "Request sent for approval": "अनुरोध #{{commandId}} स्वीकृतिका लागि पठाइयो। जाँचकर्ताले जाँचकर्ता इनबक्समा स्वीकृत गरेपछि यो लागू हुन्छ।",
+      "Reschedule sent but penalties not waived": "पुनर्तालिका अनुरोध स्वीकृतिका लागि पठाइयो, तर चयन गरिएका सबै दण्ड छुट भएनन्। शुल्कहरू ट्याब जाँच गर्नुहोस्।",
       "Sent for approval": "अनुरोध स्वीकृतिका लागि पठाइयो। जाँचकर्ताले जाँचकर्ता इनबक्समा स्वीकृत गरेपछि यो लागू हुन्छ।",
       "No description": "विवरण छैन",
       "No reports found": "कुनै रिपोर्ट भेटिएन।",
@@ -7284,7 +7347,12 @@
       "No jobs match the filters": "फिल्टरसँग मेल खाने कुनै कार्य छैन।",
       "No scheduler jobs found": "कुनै अनुसूचक कार्य फेला परेन।",
       "This job has not run yet": "यो कार्य अहिलेसम्म चलेको छैन।",
-      "No error message was recorded": "कुनै त्रुटि सन्देश रेकर्ड गरिएको छैन।"
+      "No error message was recorded": "कुनै त्रुटि सन्देश रेकर्ड गरिएको छैन।",
+      "No amount can be accepted for this loan": "यस ऋणका लागि अनुमति दिइएको दायरामा कुनै रकम पर्दैन।",
+      "Allowed range": "अनुमति: {{min}} देखि {{max}} सम्म",
+      "After this change": "यो परिवर्तनपछि स्वीकृत रकम {{approved}} हुनेछ र वितरणका लागि {{available}} उपलब्ध हुनेछ।",
+      "The approved amount has not been changed": "स्वीकृत रकम अहिलेसम्म परिवर्तन गरिएको छैन।",
+      "The approved amount history could not be loaded": "स्वीकृत रकमको इतिहास लोड गर्न सकिएन।"
     },
     "permissions": {
       "actions": {
@@ -7624,7 +7692,9 @@
       "workingCapitalDiscountUpdated": "कार्यशील पूँजी ऋणको छुट सफलतापूर्वक अपडेट गरिएको छ।",
       "identityDescriptionsUpdated": "पहिचान विवरणहरू सफलतापूर्वक अद्यावधिक भए।",
       "identityDescriptionsUpdateFailed": "केही पहिचान विवरणहरू अद्यावधिक गर्न असफल भए।",
-      "unableToAdjustDiscountFee": "छुट शुल्क समायोजन गर्न सकिएन।"
+      "unableToAdjustDiscountFee": "छुट शुल्क समायोजन गर्न सकिएन।",
+      "Approved amount changed": "स्वीकृत रकम परिवर्तन गरियो",
+      "Available disbursement amount changed": "वितरणका लागि उपलब्ध रकम परिवर्तन गरियो"
     },
     "selections": {
       "standingInstructions": {
@@ -9325,7 +9395,14 @@
     "viewClosing": "बन्द हेर्नुहोस्",
     "completedAt": "सम्पन्न समय",
     "continue": "जारी राख्नुहोस्",
-    "checksTitle": "अन्तिम नगद बन्दका चेकहरू"
+    "checksTitle": "अन्तिम नगद बन्दका चेकहरू",
+    "authorizationTitle": "मुख्य क्यासियरको प्राधिकरण",
+    "authorizationRequired": "दिनको अन्त्यको हरेक बन्द, मौज्दात मिलेको भए पनि, मुख्य क्यासियरले अनुमोदन गर्नुपर्छ। उहाँलाई यहाँ आफ्नै प्रयोगकर्ता नाम र पासवर्ड प्रविष्ट गर्न अनुरोध गर्नुहोस्। पासवर्ड कहिल्यै साझा नगर्नुहोस्।",
+    "authorizationEligibility": "मुख्य क्यासियर तपाईं र यस काउन्टरको क्यासियरभन्दा फरक व्यक्ति हुनुपर्छ, बन्द अनुमोदन गर्ने अनुमति हुनुपर्छ, र यस काउन्टरले प्रयोग गर्ने हरेक मुद्रामा आज मुख्य क्यासियर विनियोजन प्राप्त गरेको हुनुपर्छ।",
+    "authorizationKeyHint": "मुख्य क्यासियरको आफ्नै पासवर्ड",
+    "authorizationRejected": "केही पनि अभिलेख गरिएन। प्रयोगकर्ता नाम, पासवर्ड र आवश्यकताहरू जाँच गरी फेरि प्रयास गर्नुहोस्।",
+    "balancesChanged": "काउन्टरको मौज्दात परिवर्तन भयो। अद्यावधिक जम्मा रकम समीक्षा गर्नुहोस् र मुख्य क्यासियरलाई फेरि अनुमोदन गर्न अनुरोध गर्नुहोस्।",
+    "awaitingAuthorization": "काउन्टर अझै खुला छ र केही पनि अभिलेख गरिएको छैन। बन्द गर्न जारी राख्नुहोस् चयन गरी मुख्य क्यासियरलाई बन्द अनुमोदन गर्न अनुरोध गर्नुहोस्।"
   },
   "transactionReversal": {
     "date": "लेनदेन मिति",

@@ -427,14 +427,12 @@ If `EXTERNAL_EMAIL_REGEX` is not set, or is not a valid regular expression, the 
 
 These variables enable automatic lookup and auto-fill of client data from an external National ID system (e.g., Mexico's CURP) during client creation and editing.
 
-| Variable                               | Description                                                                  | Default Value |
-| -------------------------------------- | ---------------------------------------------------------------------------- | ------------- |
-| ENABLE_EXTERNAL_NATIONAL_ID_SYSTEM     | Set to `true` to enable External National ID lookup                          | false         |
-| EXTERNAL_NATIONAL_ID_SYSTEM_URL        | URL of the external National ID API                                          |               |
-| EXTERNAL_NATIONAL_ID_SYSTEM_API_HEADER | Header name for the external API key (e.g., `X-Gravitee-Api-Key`)            |               |
-| EXTERNAL_NATIONAL_ID_SYSTEM_API_KEY    | API key value (injected server-side via nginx; keep empty in source control) |               |
-| EXTERNAL_NATIONAL_ID_REGEX             | Regex pattern to validate the external ID format (e.g., CURP)                |               |
-| EXTERNAL_NATIONALID_API_URL            | Full upstream URL for nginx proxy_pass                                       |               |
+| Variable                           | Description                                                   | Default Value |
+| ---------------------------------- | ------------------------------------------------------------- | ------------- |
+| ENABLE_EXTERNAL_NATIONAL_ID_SYSTEM | Set to `true` to enable External National ID lookup           | false         |
+| EXTERNAL_NATIONAL_ID_REGEX         | Regex pattern to validate the external ID format (e.g., CURP) |               |
+
+Lookups are sent to `POST /nationalid/lookup` on the Fineract API, so Fineract must have the national ID extension installed. The URL and API key of the external system are configured there (`NATIONALID_URL`, `NATIONALID_APIHEADER`, `NATIONALID_APIKEY`, `NATIONALID_REGEX`, `NATIONALID_TIMEOUT`), never in the web app. Use the same regex on both sides.
 
 When `ENABLE_EXTERNAL_NATIONAL_ID_SYSTEM` is set to `true`, the following fields are auto-filled and disabled during client creation/editing after a successful lookup:
 
@@ -444,7 +442,7 @@ When `ENABLE_EXTERNAL_NATIONAL_ID_SYSTEM` is set to `true`, the following fields
 - Date of Birth
 - Gender
 
-The user types the External ID value, and if it matches the configured regex, the system calls the external API to retrieve and auto-fill client information.
+The user types the External ID value, and if it matches the configured regex, the system calls the Fineract backend to retrieve and auto-fill client information.
 
 **Docker Compose with External National ID:**
 
@@ -478,14 +476,11 @@ Set `MIFOS_ENABLE_COPILOT` to `true` to show the panel. With `MIFOS_COPILOT_MCP_
 
 These variables configure the Remittance Module, which provides a 7-step wizard for processing remittance payouts (search, validate recipient, assign payout, confirm payment, and generate receipt).
 
-| Variable                      | Description                            | Default Value                |
-| ----------------------------- | -------------------------------------- | ---------------------------- |
-| MIFOS_REMITTANCE_API_URL      | The Remittance Microservice server URL | https://apis.mifos.community |
-| MIFOS_REMITTANCE_API_PROVIDER | The Remittance server endpoint         | /1.0/remittance              |
-| MIFOS_REMITTANCE_API_VERSION  | The Remittance server API version      | /v1                          |
-| MIFOS_REMITTANCE_ENABLED      | If the Remittance feature is enabled   | false                        |
-| MIFOS_REMITTANCE_API_HEADER   | API gateway auth header name           | X-Gravitee-Api-Key           |
-| MIFOS_REMITTANCE_API_KEY      | API key for the Remittance gateway     |                              |
+| Variable                 | Description                          | Default Value |
+| ------------------------ | ------------------------------------ | ------------- |
+| MIFOS_REMITTANCE_ENABLED | If the Remittance feature is enabled | false         |
+
+Requests are sent to `/remittances/...` on the Fineract API, so Fineract must have the remittance extension installed. The URL and API key of the remittance service are configured there (`REMITTANCE_URL`, `REMITTANCE_APIHEADER`, `REMITTANCE_APIKEY`, `REMITTANCE_TIMEOUT`), never in the web app.
 
 When `MIFOS_REMITTANCE_ENABLED` is set to `true`, a "Remittances" menu item appears in the sidenav and the `/remittances` route becomes accessible. The module supports the following workflow:
 

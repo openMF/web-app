@@ -31,47 +31,39 @@
             }
           </mat-form-field>
 
-          <mat-checkbox class="m-t-10 m-b-10" labelPosition="before" formControlName="repeating">
-            {{ 'labels.inputs.Repeats?' | translate }}
-          </mat-checkbox>
-
-          @if (centerMeetingForm.contains('frequency')) {
-            <mat-form-field>
-              <mat-label>{{ 'labels.inputs.Repetition Frequency' | translate }}</mat-label>
-              <mat-select formControlName="frequency">
-                @for (option of frequencyOptions; track option) {
-                  <mat-option [value]="option.id">
-                    {{ option.value }}
-                  </mat-option>
-                }
-              </mat-select>
-              @if (centerMeetingForm.controls.frequency.hasError('repeatsOnDay')) {
-                <mat-error>
-                  {{ 'labels.inputs.Repetition Frequency' | translate }} {{ 'labels.commons.is' | translate }}
-                  <strong>{{ 'labels.commons.required' | translate }}</strong>
-                </mat-error>
+          <mat-form-field>
+            <mat-label>{{ 'labels.inputs.Repetition Frequency' | translate }}</mat-label>
+            <mat-select formControlName="frequency">
+              @for (option of frequencyOptions; track option) {
+                <mat-option [value]="option.id">
+                  {{ option.value }}
+                </mat-option>
               }
-            </mat-form-field>
-          }
+            </mat-select>
+            @if (centerMeetingForm.controls.frequency.hasError('repeatsOnDay')) {
+              <mat-error>
+                {{ 'labels.inputs.Repetition Frequency' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+          </mat-form-field>
 
-          @if (centerMeetingForm.contains('interval')) {
-            <mat-form-field>
-              <mat-label>{{ 'labels.inputs.Repetition Interval' | translate }}</mat-label>
-              <mat-select formControlName="interval">
-                @for (interval of repetitionIntervals; track interval) {
-                  <mat-option [value]="interval">
-                    {{ interval }}
-                  </mat-option>
-                }
-              </mat-select>
-              @if (centerMeetingForm.controls.interval.hasError('repeatsOnDay')) {
-                <mat-error>
-                  {{ 'labels.inputs.Repetition Interval' | translate }} {{ 'labels.commons.is' | translate }}
-                  <strong>{{ 'labels.commons.required' | translate }}</strong>
-                </mat-error>
+          <mat-form-field>
+            <mat-label>{{ 'labels.inputs.Repetition Interval' | translate }}</mat-label>
+            <mat-select formControlName="interval">
+              @for (interval of repetitionIntervals; track interval) {
+                <mat-option [value]="interval">
+                  {{ interval }}
+                </mat-option>
               }
-            </mat-form-field>
-          }
+            </mat-select>
+            @if (centerMeetingForm.controls.interval.hasError('repeatsOnDay')) {
+              <mat-error>
+                {{ 'labels.inputs.Repetition Interval' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+          </mat-form-field>
 
           @if (centerMeetingForm.contains('repeatsOnDay')) {
             <mat-form-field>

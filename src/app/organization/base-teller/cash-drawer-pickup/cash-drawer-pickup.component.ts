@@ -6,6 +6,8 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { viewChild } from '@angular/core';
+import { BranchBannerComponent } from 'app/organization/offices/branch-banner.component';
 import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormArray, FormBuilder, FormControl, Validators } from '@angular/forms';
@@ -61,6 +63,7 @@ const READINESS_TEXT: Record<PickupReadiness, { title: string; message: string; 
 @Component({
   selector: 'mifosx-cash-drawer-pickup',
   imports: [
+    BranchBannerComponent,
     ...STANDALONE_SHARED_IMPORTS,
     PickupSummaryComponent,
     MatTableModule
@@ -69,6 +72,7 @@ const READINESS_TEXT: Record<PickupReadiness, { title: string; message: string; 
   styleUrls: ['./cash-drawer-pickup.component.scss']
 })
 export class CashDrawerPickupComponent implements OnInit {
+  private readonly branchStatus = viewChild(BranchBannerComponent);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly service = inject(CashDrawerPickupService);
   private readonly dialog = inject(MatDialog);
@@ -355,6 +359,7 @@ export class CashDrawerPickupComponent implements OnInit {
     );
   }
   finish(): void {
+    if (this.branchStatus()?.blocked()) return;
     if (!this.canContinue) return;
     this.busy = true;
     this.error = '';
@@ -404,7 +409,17 @@ export class CashDrawerPickupComponent implements OnInit {
   private openConfirmation(request: PickupRequest, preview: PickupRecord, uncertain = false): void {
     this.dialog
       .open(PickupConfirmDialogComponent, {
-        data: { request, preview, uncertain },
+        data: {
+          request,
+          preview,
+          uncertain,
+          blocked: uncertain ? undefined : this.branchStatus()?.blocked,
+          branchMessage: uncertain
+            ? undefined
+            : () =>
+                this.branchStatus()?.error() ||
+                (this.branchStatus()?.profile()?.status === 'DISABLED' ? 'branch.disabled' : 'labels.text.Loading')
+        },
         width: '640px',
         maxWidth: '95vw',
         disableClose: true

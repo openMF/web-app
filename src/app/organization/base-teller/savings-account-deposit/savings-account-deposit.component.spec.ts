@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { OrganizationService } from 'app/organization/organization.service';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
@@ -103,6 +104,10 @@ describe('SavingsAccountDepositComponent', () => {
         TranslateModule.forRoot()
       ],
       providers: [
+        {
+          provide: OrganizationService,
+          useValue: { getOfficeProfile: (officeId: number) => of({ officeId, status: 'ACTIVE' }) }
+        },
         { provide: BaseTellerService, useValue: baseTellerService },
         { provide: TellerAmlService, useValue: { hasPermission: () => false } },
         { provide: SavingsService, useValue: savingsNotes },
@@ -1323,6 +1328,21 @@ describe('SavingsAccountDepositComponent', () => {
         );
         expect(component.customerStatusLabel({ status: { value: 'Dormant' } })).toBe('labels.catalogs.Unknown');
         expect(component.customerStatusLabel({})).toBeNull();
+      });
+
+      it('shows the currency Retry button in the user language instead of a raw key', () => {
+        lookup();
+        component.selectedSavingsAccount = { ...fineractActiveAccount, currency: undefined };
+        for (const locale of [
+          'en-US',
+          'es-MX',
+          'de-DE',
+          'fr-FR'
+        ]) {
+          translate.use(locale);
+          render();
+          expect(texts('[data-testid="retry-deposit-currency"]')).toEqual([catalog(locale).labels.buttons.Retry]);
+        }
       });
     });
 
