@@ -7361,6 +7361,7 @@
       "This job has not run yet": "This job has not run yet.",
       "No error message was recorded": "No error message was recorded.",
       "No amount can be accepted for this loan": "No amount fits the allowed range for this loan.",
+      "The amount limits could not be loaded": "The amount limits could not be loaded.",
       "Allowed range": "Allowed: {{min}} to {{max}}",
       "After this change": "After this change the approved amount is {{approved}} and {{available}} is available to disburse.",
       "The approved amount has not been changed": "The approved amount has not been changed yet.",

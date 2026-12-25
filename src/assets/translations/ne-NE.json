@@ -7360,6 +7360,7 @@
       "This job has not run yet": "यो कार्य अहिलेसम्म चलेको छैन।",
       "No error message was recorded": "कुनै त्रुटि सन्देश रेकर्ड गरिएको छैन।",
       "No amount can be accepted for this loan": "यस ऋणका लागि अनुमति दिइएको दायरामा कुनै रकम पर्दैन।",
+      "The amount limits could not be loaded": "रकमका सीमाहरू लोड गर्न सकिएन।",
       "Allowed range": "अनुमति: {{min}} देखि {{max}} सम्म",
       "After this change": "यो परिवर्तनपछि स्वीकृत रकम {{approved}} हुनेछ र वितरणका लागि {{available}} उपलब्ध हुनेछ।",
       "The approved amount has not been changed": "स्वीकृत रकम अहिलेसम्म परिवर्तन गरिएको छैन।",

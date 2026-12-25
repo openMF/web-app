@@ -7,7 +7,7 @@
  */
 
 import { LoanAmountLimitsLoan, LoanAmountLimitsProduct } from 'app/loans/models/loan-approved-amount.model';
-import { computeLoanAmountLimits, maxApprovedAmount } from './loan-amount-limits';
+import { computeLoanAmountLimits, maxApprovedAmount, roundAmount } from './loan-amount-limits';
 
 describe('loan amount limits', () => {
   /** A multi-tranche loan of 10,000: 6,000 disbursed, 4,000 still planned. */
@@ -28,6 +28,30 @@ describe('loan amount limits', () => {
   };
 
   const noOverApplied: LoanAmountLimitsProduct = { allowApprovedDisbursedAmountsOverApplied: false };
+
+  describe('roundAmount', () => {
+    it('rounds to the currency decimals the way the amount is shown', () => {
+      expect(roundAmount(10500.255, 2)).toBe(10500.26);
+      expect(roundAmount(10500.254, 2)).toBe(10500.25);
+      expect(roundAmount(1234.5, 0)).toBe(1235);
+    });
+
+    it('is not thrown off by binary floating-point error', () => {
+      expect(roundAmount(1.005, 2)).toBe(1.01);
+      expect(roundAmount(0.1 + 0.2, 2)).toBe(0.3);
+      expect(roundAmount(1.1, 2)).toBe(1.1);
+    });
+
+    it('keeps every digit of a large amount that already fits the currency', () => {
+      expect(roundAmount(1000000000000.025, 3)).toBe(1000000000000.025);
+      expect(roundAmount(9999999999999.99, 2)).toBe(9999999999999.99);
+    });
+
+    it('rounds negative halves away from zero and never returns -0', () => {
+      expect(roundAmount(-1.005, 2)).toBe(-1.01);
+      expect(Object.is(roundAmount(-0.001, 2), 0)).toBe(true);
+    });
+  });
 
   describe('maxApprovedAmount', () => {
     it('is the applied amount when the product allows no over-applied amount', () => {
@@ -143,6 +167,119 @@ describe('loan amount limits', () => {
 
       expect(limits.availableDisbursementAmount).toBe(0);
       expect(limits.maxAvailableDisbursementAmount).toBe(0);
+    });
+
+    it('rounds the maximums down, as Fineract refuses anything above the unrounded limit', () => {
+      // 333.33 + 20% = 399.996: rounding to the nearest cent would offer 400.00.
+      const limits = computeLoanAmountLimits(
+        {
+          proposedPrincipal: 333.33,
+          approvedPrincipal: 333.33,
+          status: { active: false },
+          currency: { decimalPlaces: 2 }
+        },
+        {
+          allowApprovedDisbursedAmountsOverApplied: true,
+          overAppliedCalculationType: 'percentage',
+          overAppliedNumber: 20
+        }
+      );
+
+      expect(limits.maxApprovedAmount).toBe(399.99);
+      expect(limits.maxAvailableDisbursementAmount).toBe(399.99);
+    });
+
+    it('keeps a maximum that is already a whole amount of the currency', () => {
+      // 1.1 * 100 is 110.00000000000001 in binary floating point, and must not become 1.09 or 1.11.
+      const limits = computeLoanAmountLimits(
+        { proposedPrincipal: 1, approvedPrincipal: 1, status: { active: false }, currency: { decimalPlaces: 2 } },
+        {
+          allowApprovedDisbursedAmountsOverApplied: true,
+          overAppliedCalculationType: 'percentage',
+          overAppliedNumber: 10
+        }
+      );
+
+      expect(limits.maxApprovedAmount).toBe(1.1);
+    });
+
+    it('does not drop a cent from the available maximum for floating-point error in the difference', () => {
+      // 5444.65 - 4979.52 is 465.1299999999992 in binary floating point; Fineract accepts 465.13.
+      const limits = computeLoanAmountLimits(
+        {
+          proposedPrincipal: 5444.65,
+          approvedPrincipal: 5444.65,
+          status: { active: true },
+          currency: { decimalPlaces: 2 },
+          summary: { totalPrincipal: 4979.52 }
+        },
+        noOverApplied
+      );
+
+      expect(limits.availableDisbursementAmount).toBe(465.13);
+      expect(limits.maxAvailableDisbursementAmount).toBe(465.13);
+    });
+
+    it('does not round a maximum down for floating-point error below the limit', () => {
+      // 0.3 - 0.1 is 0.19999999999999998 in binary floating point: the available maximum is 0.20.
+      const limits = computeLoanAmountLimits(
+        {
+          proposedPrincipal: 0.3,
+          approvedPrincipal: 0.3,
+          status: { active: true },
+          currency: { decimalPlaces: 2 },
+          summary: { totalPrincipal: 0.1 }
+        },
+        noOverApplied
+      );
+
+      expect(limits.maxAvailableDisbursementAmount).toBe(0.2);
+    });
+
+    it('rounds the maximum down for a currency without decimals', () => {
+      const limits = computeLoanAmountLimits(
+        { proposedPrincipal: 999, approvedPrincipal: 999, status: { active: false }, currency: { decimalPlaces: 0 } },
+        {
+          allowApprovedDisbursedAmountsOverApplied: true,
+          overAppliedCalculationType: 'percentage',
+          overAppliedNumber: 15
+        }
+      );
+
+      // 999 + 15% = 1148.85
+      expect(limits.maxApprovedAmount).toBe(1148);
+    });
+
+    it('rounds the minimum approved amount up from the unrounded commitment', () => {
+      const limits = computeLoanAmountLimits(
+        {
+          proposedPrincipal: 1000,
+          approvedPrincipal: 1000,
+          status: { active: true },
+          currency: { decimalPlaces: 2 },
+          summary: { totalPrincipal: 100.001 }
+        },
+        noOverApplied
+      );
+
+      expect(limits.disbursedAmount).toBe(100);
+      expect(limits.minApprovedAmount).toBe(100.01);
+    });
+
+    it('does not round the minimum approved amount up for floating-point error', () => {
+      const limits = computeLoanAmountLimits(
+        {
+          proposedPrincipal: 1000,
+          approvedPrincipal: 1000,
+          status: { active: true },
+          currency: { decimalPlaces: 2 },
+          summary: { totalPrincipal: 0.1 },
+          disbursementDetails: [{ principal: 0.2, actualDisbursementDate: null }]
+        },
+        noOverApplied
+      );
+
+      expect(limits.minApprovedAmount).toBe(0.3);
     });
 
     it('never offers a negative available amount', () => {

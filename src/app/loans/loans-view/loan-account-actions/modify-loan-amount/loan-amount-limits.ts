@@ -19,14 +19,55 @@ function amount(value: number | null | undefined): number {
   return typeof value === 'number' && Number.isFinite(value) ? value : 0;
 }
 
+/** Relative distance, in units of `Number.EPSILON`, within which a scaled amount counts as floating-point error. */
+const FLOATING_POINT_TOLERANCE = 4;
+
 /**
- * Rounds to the currency's decimals, so sums such as 0.1 + 0.2 compare the way Fineract compares them.
+ * Rounds to the currency's decimals with the given rounding function. A scaled amount that only
+ * misses a whole or half unit by floating-point error is snapped to it first, so 1.005 rounds up to
+ * 1.01 and 1.1 does not round down to 1.09, while every other digit of the amount is kept.
+ * @param value Amount to round.
+ * @param decimals Decimal places of the loan currency.
+ * @param roundScaled Function rounding the scaled amount to a whole number.
+ */
+function roundWith(value: number, decimals: number, roundScaled: (scaled: number) => number): number {
+  const factor = Math.pow(10, decimals);
+  const raw = value * factor;
+  const nearestHalf = Math.round(raw * 2) / 2;
+  const tolerance = FLOATING_POINT_TOLERANCE * Number.EPSILON * Math.max(1, Math.abs(raw));
+  const scaled = Math.abs(raw - nearestHalf) <= tolerance ? nearestHalf : raw;
+  // Adding zero turns -0 into 0.
+  return roundScaled(scaled) / factor + 0;
+}
+
+/**
+ * Rounds to the nearest amount of the currency, halves away from zero as the currency pipe shows
+ * them, so sums such as 0.1 + 0.2 compare the way Fineract compares them and the amount sent is
+ * the amount shown.
  * @param value Amount to round.
  * @param decimals Decimal places of the loan currency.
  */
-function round(value: number, decimals: number): number {
-  const factor = Math.pow(10, decimals);
-  return Math.round(value * factor) / factor;
+export function roundAmount(value: number, decimals: number): number {
+  return roundWith(value, decimals, (scaled) => Math.sign(scaled) * Math.round(Math.abs(scaled)));
+}
+
+/**
+ * Rounds a maximum down to the currency's decimals: Fineract compares against the unrounded limit,
+ * so rounding 399.996 up to 400.00 would offer an amount it refuses.
+ * @param value Maximum to round.
+ * @param decimals Decimal places of the loan currency.
+ */
+function roundDown(value: number, decimals: number): number {
+  return roundWith(value, decimals, Math.floor);
+}
+
+/**
+ * Rounds a minimum up to the currency's decimals, so the lowest amount offered is never below the limit.
+ * @param value Minimum to round.
+ * @param decimals Decimal places of the loan currency.
+ */
+function roundUp(value: number, decimals: number): number {
+  return roundWith(value, decimals, Math.ceil);
 }
 
 /**
@@ -65,30 +106,32 @@ export function computeLoanAmountLimits(
   product: LoanAmountLimitsProduct | null
 ): LoanAmountLimits {
   const decimals = loan.currency?.decimalPlaces ?? DEFAULT_DECIMAL_PLACES;
-  const smallestAmount = round(Math.pow(10, -decimals), decimals);
+  const smallestAmount = roundAmount(Math.pow(10, -decimals), decimals);
 
-  const appliedAmount = round(amount(loan.proposedPrincipal ?? loan.approvedPrincipal), decimals);
-  const approvedAmount = round(amount(loan.approvedPrincipal ?? loan.proposedPrincipal), decimals);
-  const disbursedAmount = round(amount(loan.summary?.totalPrincipal ?? loan.summary?.principalDisbursed), decimals);
-  const expectedTrancheAmount = round(
-    (loan.disbursementDetails ?? [])
-      .filter((tranche) => tranche.actualDisbursementDate == null)
-      .reduce((sum, tranche) => sum + amount(tranche.principal), 0),
-    decimals
-  );
-  const committedAmount = round(disbursedAmount + expectedTrancheAmount, decimals);
-  const maxApproved = round(maxApprovedAmount(loan, product), decimals);
+  const appliedAmount = roundAmount(amount(loan.proposedPrincipal ?? loan.approvedPrincipal), decimals);
+  const approvedAmount = roundAmount(amount(loan.approvedPrincipal ?? loan.proposedPrincipal), decimals);
+  const rawDisbursedAmount = amount(loan.summary?.totalPrincipal ?? loan.summary?.principalDisbursed);
+  const rawExpectedTrancheAmount = (loan.disbursementDetails ?? [])
+    .filter((tranche) => tranche.actualDisbursementDate == null)
+    .reduce((sum, tranche) => sum + amount(tranche.principal), 0);
+  const disbursedAmount = roundAmount(rawDisbursedAmount, decimals);
+  const expectedTrancheAmount = roundAmount(rawExpectedTrancheAmount, decimals);
+  const committedAmount = roundAmount(disbursedAmount + expectedTrancheAmount, decimals);
+  const maxApproved = roundDown(maxApprovedAmount(loan, product), decimals);
 
   return {
     appliedAmount,
     approvedAmount,
     disbursedAmount,
     expectedTrancheAmount,
-    availableDisbursementAmount: Math.max(0, round(approvedAmount - committedAmount, decimals)),
-    minApprovedAmount: Math.max(committedAmount, smallestAmount),
+    availableDisbursementAmount: Math.max(0, roundAmount(approvedAmount - committedAmount, decimals)),
+    // Rounded up from the unrounded amounts, so a fraction of a unit below them is never offered.
+    minApprovedAmount: Math.max(roundUp(rawDisbursedAmount + rawExpectedTrancheAmount, decimals), smallestAmount),
     maxApprovedAmount: maxApproved,
     // Fineract refuses zero while nothing was disbursed: the loan would have nothing left to pay out.
     minAvailableDisbursementAmount: loan.status?.active ? 0 : smallestAmount,
-    maxAvailableDisbursementAmount: Math.max(0, round(maxApproved - committedAmount, decimals))
+    // Both amounts are already whole cents (`maxApproved` rounded down), so the difference only needs its
+    // floating-point error removed: rounding it down again could drop a cent (5444.65 - 4979.52 = 465.1299…).
+    maxAvailableDisbursementAmount: Math.max(0, roundAmount(maxApproved - committedAmount, decimals))
   };
 }

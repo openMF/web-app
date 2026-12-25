@@ -7360,6 +7360,7 @@
       "This job has not run yet": "Šis darbs vēl nav izpildīts.",
       "No error message was recorded": "Kļūdas ziņojums netika reģistrēts.",
       "No amount can be accepted for this loan": "Šim aizdevumam neviena summa neietilpst atļautajā diapazonā.",
+      "The amount limits could not be loaded": "Neizdevās ielādēt summas ierobežojumus.",
       "Allowed range": "Atļauts: no {{min}} līdz {{max}}",
       "After this change": "Pēc šīm izmaiņām apstiprinātā summa būs {{approved}}, un izmaksai būs pieejami {{available}}.",
       "The approved amount has not been changed": "Apstiprinātā summa vēl nav mainīta.",

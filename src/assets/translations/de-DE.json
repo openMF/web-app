@@ -7362,6 +7362,7 @@
       "This job has not run yet": "Dieser Job wurde noch nicht ausgeführt.",
       "No error message was recorded": "Es wurde keine Fehlermeldung aufgezeichnet.",
       "No amount can be accepted for this loan": "Für diesen Kredit liegt kein Betrag im zulässigen Bereich.",
+      "The amount limits could not be loaded": "Die Betragsgrenzen konnten nicht geladen werden.",
       "Allowed range": "Zulässig: {{min}} bis {{max}}",
       "After this change": "Nach dieser Änderung beträgt der genehmigte Betrag {{approved}} und {{available}} stehen zur Auszahlung bereit.",
       "The approved amount has not been changed": "Der genehmigte Betrag wurde noch nicht geändert.",

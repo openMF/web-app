@@ -7034,6 +7034,7 @@
       "This job has not run yet": "Bu tapşırıq hələ icra olunmayıb.",
       "No error message was recorded": "Heç bir xəta mesajı qeydə alınmayıb.",
       "No amount can be accepted for this loan": "Bu kredit üçün icazə verilən aralığa uyğun məbləğ yoxdur.",
+      "The amount limits could not be loaded": "Məbləğ limitləri yüklənə bilmədi.",
       "Allowed range": "İcazə verilir: {{min}} - {{max}}",
       "After this change": "Bu dəyişiklikdən sonra təsdiqlənmiş məbləğ {{approved}} olacaq və ödəniş üçün {{available}} mövcud olacaq.",
       "The approved amount has not been changed": "Təsdiqlənmiş məbləğ hələ dəyişdirilməyib.",

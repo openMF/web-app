@@ -51,11 +51,17 @@
               [inputLabel]="isApprovedAmount ? 'New Approved Amount' : 'New Available Disbursement Amount'"
             >
             </mifosx-input-amount>
+            @if (limitsUnavailable) {
+              <p class="range-hint" role="alert">
+                {{ 'labels.text.The amount limits could not be loaded' | translate }}
+              </p>
+            }
             @if (allowedRange; as range) {
-              <p class="range-hint">
-                @if (hasNoValidAmount) {
-                  {{ 'labels.text.No amount can be accepted for this loan' | translate }}
-                } @else {
+              <!-- Without the product an empty range only reflects the fallback, so the message above replaces it. -->
+              @if (hasNoValidAmount && !limitsUnavailable) {
+                <p class="range-hint">{{ 'labels.text.No amount can be accepted for this loan' | translate }}</p>
+              } @else if (!hasNoValidAmount) {
+                <p class="range-hint">
                   {{
                     'labels.text.Allowed range'
                       | translate
@@ -64,8 +70,8 @@
                             max: (range.max | currency: currency?.code : currency?.displaySymbol : amountDigits)
                           }
                   }}
-                }
-              </p>
+                </p>
+              }
             }
             @if (preview && !isUnchanged) {
               <p class="preview" role="status">

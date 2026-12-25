@@ -145,7 +145,8 @@ export class LoanActionButtonResolver {
   /**
    * Loads the loan with its tranches, the over-applied settings of its product and the history of
    * its approved amount. The product and the history are optional: without the product the applied
-   * amount is the upper limit, and without the history the page says it could not be loaded.
+   * amount is the upper limit and `productUnavailable` is set, so the page can say the limits could
+   * not be loaded; without the history the page says it could not be loaded.
    * @param loanId Loan Id.
    */
   private getModifyLoanAmountData(loanId: string): Observable<ModifyLoanAmountData> {
@@ -160,7 +161,7 @@ export class LoanActionButtonResolver {
           history: this.loansService
             .getLoanApprovedAmountHistory(loanId)
             .pipe(catchError(() => of(null as LoanApprovedAmountHistory[] | null)))
-        }).pipe(map(({ product, history }) => ({ loan, product, history })))
+        }).pipe(map(({ product, history }) => ({ loan, product, productUnavailable: product == null, history })))
       )
     );
   }

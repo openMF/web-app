@@ -7360,6 +7360,7 @@
       "This job has not run yet": "이 작업은 아직 실행되지 않았습니다.",
       "No error message was recorded": "기록된 오류 메시지가 없습니다.",
       "No amount can be accepted for this loan": "이 대출에는 허용 범위에 맞는 금액이 없습니다.",
+      "The amount limits could not be loaded": "금액 한도를 불러올 수 없습니다.",
       "Allowed range": "허용 범위: {{min}} ~ {{max}}",
       "After this change": "변경 후 승인 금액은 {{approved}}이며 지급 가능 금액은 {{available}}입니다.",
       "The approved amount has not been changed": "승인 금액이 아직 변경되지 않았습니다.",

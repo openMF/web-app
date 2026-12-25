@@ -7360,6 +7360,7 @@
       "This job has not run yet": "Šis darbas dar nebuvo vykdytas.",
       "No error message was recorded": "Klaidos pranešimas neužregistruotas.",
       "No amount can be accepted for this loan": "Šiai paskolai jokia suma nepatenka į leidžiamą intervalą.",
+      "The amount limits could not be loaded": "Nepavyko įkelti sumos ribų.",
       "Allowed range": "Leidžiama: nuo {{min}} iki {{max}}",
       "After this change": "Po šio pakeitimo patvirtinta suma bus {{approved}}, o išmokėti liks {{available}}.",
       "The approved amount has not been changed": "Patvirtinta suma dar nebuvo keista.",

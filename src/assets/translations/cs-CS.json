@@ -7361,6 +7361,7 @@
       "This job has not run yet": "Tato úloha se ještě nespustila.",
       "No error message was recorded": "Nebyla zaznamenána žádná chybová zpráva.",
       "No amount can be accepted for this loan": "Pro tento úvěr nevyhovuje povolenému rozsahu žádná částka.",
+      "The amount limits could not be loaded": "Limity částky se nepodařilo načíst.",
       "Allowed range": "Povoleno: {{min}} až {{max}}",
       "After this change": "Po této změně bude schválená částka {{approved}} a k čerpání zbude {{available}}.",
       "The approved amount has not been changed": "Schválená částka zatím nebyla změněna.",

@@ -7360,6 +7360,7 @@
       "This job has not run yet": "Questo lavoro non è ancora stato eseguito.",
       "No error message was recorded": "Non è stato registrato alcun messaggio di errore.",
       "No amount can be accepted for this loan": "Nessun importo rientra nell'intervallo consentito per questo prestito.",
+      "The amount limits could not be loaded": "Impossibile caricare i limiti dell'importo.",
       "Allowed range": "Consentito: da {{min}} a {{max}}",
       "After this change": "Dopo questa modifica l'importo approvato sarà {{approved}} e {{available}} saranno disponibili per l'erogazione.",
       "The approved amount has not been changed": "L'importo approvato non è ancora stato modificato.",

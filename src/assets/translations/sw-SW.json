@@ -7360,6 +7360,7 @@
       "This job has not run yet": "Kazi hii bado haijaendeshwa.",
       "No error message was recorded": "Hakuna ujumbe wa hitilafu uliorekodiwa.",
       "No amount can be accepted for this loan": "Hakuna kiasi kinachotoshea katika kiwango kinachoruhusiwa kwa mkopo huu.",
+      "The amount limits could not be loaded": "Mipaka ya kiasi haikuweza kupakiwa.",
       "Allowed range": "Kinachoruhusiwa: {{min}} hadi {{max}}",
       "After this change": "Baada ya mabadiliko haya kiasi kilichoidhinishwa ni {{approved}} na {{available}} kinapatikana kwa utoaji.",
       "The approved amount has not been changed": "Kiasi kilichoidhinishwa bado hakijabadilishwa.",
