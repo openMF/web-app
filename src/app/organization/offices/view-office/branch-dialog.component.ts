@@ -10,6 +10,7 @@ import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { OrganizationService } from '../../organization.service';
 import { branchError, Profile, reasonLabel, branchReasons } from '../branch';
 
@@ -27,6 +28,7 @@ export class BranchDialogComponent {
   enable = this.profile.status === 'DISABLED';
   ref = inject(MatDialogRef);
   api = inject(OrganizationService);
+  private readonly approval = inject(PendingApprovalService);
   busy = signal(false);
   error = signal('');
   readonly reasons = branchReasons;
@@ -65,7 +67,7 @@ export class BranchDialogComponent {
           plannedReenableOn: plannedReenableOn || undefined
         })
     ).subscribe({
-      next: () => this.ref.close(true),
+      next: (response) => this.ref.close(!this.approval.handle(response)),
       error: (e) => {
         this.error.set(branchError(e));
         this.busy.set(false);

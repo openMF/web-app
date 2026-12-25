@@ -3250,7 +3250,8 @@
       "Versions": "Versiyalar",
       "Session": "Sessiya",
       "Unsaved Changes": "Saxlanmamış dəyişikliklər",
-      "Why the last run failed": "Son icra niyə uğursuz oldu"
+      "Why the last run failed": "Son icra niyə uğursuz oldu",
+      "Approved Amount History": "Təsdiqlənmiş məbləğin tarixçəsi"
     },
     "inputs": {
       "Search by name or GL code": "Ad və ya BK kodu ilə axtarın",
@@ -5390,7 +5391,15 @@
       "Search reports": "Ad, təsvir və ya parametrə görə axtar",
       "Search configurations": "Ad, təsvir və ya dəyərə görə axtar",
       "Search jobs by name or short name": "Tapşırıqları ada və ya qısa ada görə axtar",
-      "Select all": "Hamısını seç"
+      "Select all": "Hamısını seç",
+      "Applied Amount": "Tələb olunan məbləğ",
+      "Disbursed Amount": "Ödənilmiş məbləğ",
+      "Expected Tranches": "Planlaşdırılmış hissələr",
+      "Available Disbursement Amount": "Ödənişə mövcud məbləğ",
+      "New Approved Amount": "Yeni təsdiqlənmiş məbləğ",
+      "New Available Disbursement Amount": "Ödənişə mövcud yeni məbləğ",
+      "Date of Change": "Dəyişiklik tarixi",
+      "Old Approved Amount": "Əvvəlki təsdiqlənmiş məbləğ"
     },
     "links": {
       "Community": "İcma",
@@ -5549,7 +5558,9 @@
       "Approve Additional Shares": "Əlavə payları təsdiqlə",
       "Reject Additional Shares": "Əlavə payları rədd et",
       "Manage Dashboards": "İdarə panellərini idarə et",
-      "Reporting Dashboard": "Hesabat paneli"
+      "Reporting Dashboard": "Hesabat paneli",
+      "Modify Approved Amount": "Təsdiqlənmiş məbləği dəyiş",
+      "Modify Available Disbursement Amount": "Ödənişə mövcud məbləği dəyiş"
     },
     "placeholders": {
       "# Remittance": "Pul köçürməsinin nömrəsi",
@@ -7010,7 +7021,12 @@
       "No jobs match the filters": "Filtrlərə uyğun tapşırıq yoxdur.",
       "No scheduler jobs found": "Planlaşdırıcı tapşırığı tapılmadı.",
       "This job has not run yet": "Bu tapşırıq hələ icra olunmayıb.",
-      "No error message was recorded": "Heç bir xəta mesajı qeydə alınmayıb."
+      "No error message was recorded": "Heç bir xəta mesajı qeydə alınmayıb.",
+      "No amount can be accepted for this loan": "Bu kredit üçün icazə verilən aralığa uyğun məbləğ yoxdur.",
+      "Allowed range": "İcazə verilir: {{min}} - {{max}}",
+      "After this change": "Bu dəyişiklikdən sonra təsdiqlənmiş məbləğ {{approved}} olacaq və ödəniş üçün {{available}} mövcud olacaq.",
+      "The approved amount has not been changed": "Təsdiqlənmiş məbləğ hələ dəyişdirilməyib.",
+      "The approved amount history could not be loaded": "Təsdiqlənmiş məbləğin tarixçəsi yüklənə bilmədi."
     },
     "permissions": {
       "actions": {
@@ -7350,7 +7366,9 @@
       "workingCapitalDiscountUpdated": "Dövriyyə kapitalı üzrə endirim uğurla yeniləndi.",
       "identityDescriptionsUpdated": "Şəxsiyyət sənədlərinin təsvirləri yeniləndi.",
       "identityDescriptionsUpdateFailed": "Bəzi şəxsiyyət sənədlərinin təsvirlərini yeniləmək mümkün olmadı.",
-      "unableToAdjustDiscountFee": "Endirim haqqını düzəltmək mümkün olmadı."
+      "unableToAdjustDiscountFee": "Endirim haqqını düzəltmək mümkün olmadı.",
+      "Approved amount changed": "Təsdiqlənmiş məbləğ dəyişdirildi",
+      "Available disbursement amount changed": "Ödənişə mövcud məbləğ dəyişdirildi"
     },
     "cbild": {
       "fields": {
@@ -9539,7 +9557,13 @@
     "forbidden": "Bu əməliyyat üçün icazəniz yoxdur.",
     "conflict": "Qalıq dəyişib və ya əməliyyat gözləyir. Yenidən cəhd edin.",
     "unavailable": "Təhvilalma tamamlana bilmir",
-    "retryHint": "Nəticə məlum deyil. Eyni təhvilalmanı təhlükəsiz təkrarlamaq üçün təsdiqi yenidən daxil edin."
+    "retryHint": "Nəticə məlum deyil. Eyni təhvilalmanı təhlükəsiz təkrarlamaq üçün təsdiqi yenidən daxil edin.",
+    "authorizationTitle": "Baş kassirin təsdiqi",
+    "authorizationRequired": "Hər təhvil almanı təyinat baş kassiri ({{headTeller}}) təsdiqləməlidir, çünki nağd pul və çeklər onun kassasına keçir. Ondan öz istifadəçi adını və parolunu burada daxil etməsini xahiş edin. Parolları heç vaxt paylaşmayın.",
+    "authorizationCodeHint": "Baş kassirin öz parolu",
+    "authorizationRejected": "Heç nə təhvil alınmadı. İstifadəçi adını və parolu yoxlayın. Bu əməliyyatı yalnız {{headTeller}} təsdiqləyə bilər və onun istifadəçisinin buna icazəsi olmalıdır.",
+    "selfAuthorization": "Öz əməliyyatınızı təsdiqləyə bilməzsiniz.",
+    "awaitingAuthorization": "Bu təhvil alma hələ icra olunmayıb və seçiminiz saxlanılıb. Baş kassir təsdiqləməyə hazır olanda Davam et seçin."
   },
   "accountTransfer": {
     "title": "Hesablar arasında köçürmələr",

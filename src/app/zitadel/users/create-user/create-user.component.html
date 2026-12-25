@@ -45,12 +45,22 @@
           <mat-form-field class="flex-48">
             <mat-label>{{ 'labels.inputs.First Name' | translate }}</mat-label>
             <input matInput formControlName="firstName" required />
+            @if (userForm.controls.firstName.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.First Name' | translate }} {{ 'labels.commons.is required' | translate }}
+              </mat-error>
+            }
           </mat-form-field>
 
           <!-- Last Name -->
           <mat-form-field class="flex-48">
             <mat-label>{{ 'labels.inputs.Last Name' | translate }}</mat-label>
             <input matInput formControlName="lastName" required />
+            @if (userForm.controls.lastName.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Last Name' | translate }} {{ 'labels.commons.is required' | translate }}
+              </mat-error>
+            }
           </mat-form-field>
 
           <!-- Preferred Language -->
@@ -63,6 +73,11 @@
                 </mat-option>
               }
             </mat-select>
+            @if (userForm.controls.preferredLanguage.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Language' | translate }} {{ 'labels.commons.is required' | translate }}
+              </mat-error>
+            }
           </mat-form-field>
           <!-- Gender -->
           <mat-form-field class="flex-48">
@@ -72,6 +87,11 @@
               <mat-option value="GENDER_FEMALE">{{ 'labels.catalogs.female' | translate }}</mat-option>
               <mat-option value="GENDER_OTHER">{{ 'labels.catalogs.other' | translate }}</mat-option>
             </mat-select>
+            @if (userForm.controls.gender.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Gender' | translate }} {{ 'labels.commons.is required' | translate }}
+              </mat-error>
+            }
           </mat-form-field>
 
           <!-- Country code and phone -->
@@ -85,11 +105,31 @@
                   </mat-option>
                 }
               </mat-select>
+              @if (userForm.controls.countryCode.hasError('required')) {
+                <mat-error>
+                  {{ 'labels.inputs.Code' | translate }} {{ 'labels.commons.is required' | translate }}
+                </mat-error>
+              }
             </mat-form-field>
 
             <mat-form-field class="flex-48">
               <mat-label>{{ 'labels.inputs.Phone Number' | translate }}</mat-label>
               <input matInput formControlName="phoneNumber" required maxlength="12" minlength="4" />
+              @if (userForm.controls.phoneNumber.hasError('required')) {
+                <mat-error>
+                  {{ 'labels.inputs.Phone Number' | translate }} {{ 'labels.commons.is required' | translate }}
+                </mat-error>
+              }
+              @if (
+                userForm.controls.phoneNumber.hasError('pattern') ||
+                userForm.controls.phoneNumber.hasError('minlength') ||
+                userForm.controls.phoneNumber.hasError('maxlength')
+              ) {
+                <mat-error>
+                  {{ 'labels.inputs.Phone Number' | translate }} {{ 'labels.commons.is' | translate }}
+                  <strong>{{ 'labels.commons.invalid' | translate }}</strong>
+                </mat-error>
+              }
             </mat-form-field>
           </div>
 

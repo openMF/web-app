@@ -71,7 +71,13 @@
     </ng-container>
 
     <!-- Actions menu trigger -->
-    <button accountMenu mat-icon-button [matMenuTriggerFor]="clientMenu" aria-label="Client actions" yPosition="below">
+    <button
+      accountMenu
+      mat-icon-button
+      [matMenuTriggerFor]="clientMenu"
+      [attr.aria-label]="'labels.text.Client Actions' | translate"
+      yPosition="below"
+    >
       <mat-icon matListIcon class="actions-menu">
         <fa-icon icon="bars" size="sm"></fa-icon>
       </mat-icon>

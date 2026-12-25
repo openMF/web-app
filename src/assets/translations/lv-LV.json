@@ -3570,7 +3570,8 @@
       "Versions": "Versijas",
       "Session": "Sesija",
       "Unsaved Changes": "Nesaglabātas izmaiņas",
-      "Why the last run failed": "Kāpēc pēdējā izpilde neizdevās"
+      "Why the last run failed": "Kāpēc pēdējā izpilde neizdevās",
+      "Approved Amount History": "Apstiprinātās summas vēsture"
     },
     "inputs": {
       "Search by name or GL code": "Meklēt pēc nosaukuma vai virsgrāmatas koda",
@@ -5716,7 +5717,15 @@
       "Search reports": "Meklēt pēc nosaukuma, apraksta vai parametra",
       "Search configurations": "Meklēt pēc nosaukuma, apraksta vai vērtības",
       "Search jobs by name or short name": "Meklēt darbus pēc nosaukuma vai īsā nosaukuma",
-      "Select all": "Atlasīt visu"
+      "Select all": "Atlasīt visu",
+      "Applied Amount": "Pieprasītā summa",
+      "Disbursed Amount": "Izmaksātā summa",
+      "Expected Tranches": "Plānotās daļas",
+      "Available Disbursement Amount": "Izmaksai pieejamā summa",
+      "New Approved Amount": "Jaunā apstiprinātā summa",
+      "New Available Disbursement Amount": "Jaunā izmaksai pieejamā summa",
+      "Date of Change": "Izmaiņu datums",
+      "Old Approved Amount": "Iepriekšējā apstiprinātā summa"
     },
     "links": {
       "Community": "kopiena",
@@ -5875,7 +5884,9 @@
       "Link to payment system": "Saistīt ar maksājumu sistēmu",
       "Interbank Transfer": "Starpbanku pārskaitījums",
       "Reporting Dashboard": "Pārskatu panelis",
-      "Assign Staff": "Piešķirt darbinieku"
+      "Assign Staff": "Piešķirt darbinieku",
+      "Modify Approved Amount": "Mainīt apstiprināto summu",
+      "Modify Available Disbursement Amount": "Mainīt izmaksai pieejamo summu"
     },
     "placeholders": {
       "Add new server": "Pievienot jaunu serveri",
@@ -7336,7 +7347,12 @@
       "No jobs match the filters": "Neviens darbs neatbilst filtriem.",
       "No scheduler jobs found": "Plānotāja darbi nav atrasti.",
       "This job has not run yet": "Šis darbs vēl nav izpildīts.",
-      "No error message was recorded": "Kļūdas ziņojums netika reģistrēts."
+      "No error message was recorded": "Kļūdas ziņojums netika reģistrēts.",
+      "No amount can be accepted for this loan": "Šim aizdevumam neviena summa neietilpst atļautajā diapazonā.",
+      "Allowed range": "Atļauts: no {{min}} līdz {{max}}",
+      "After this change": "Pēc šīm izmaiņām apstiprinātā summa būs {{approved}}, un izmaksai būs pieejami {{available}}.",
+      "The approved amount has not been changed": "Apstiprinātā summa vēl nav mainīta.",
+      "The approved amount history could not be loaded": "Neizdevās ielādēt apstiprinātās summas vēsturi."
     },
     "permissions": {
       "actions": {
@@ -7676,7 +7692,9 @@
       "workingCapitalDiscountUpdated": "Apgrozāmo līdzekļu aizdevuma atlaide ir veiksmīgi atjaunināta.",
       "identityDescriptionsUpdated": "Identitātes dokumentu apraksti veiksmīgi atjaunināti.",
       "identityDescriptionsUpdateFailed": "Dažus identitātes dokumentu aprakstus neizdevās atjaunināt.",
-      "unableToAdjustDiscountFee": "Neizdevās koriģēt atlaides maksu."
+      "unableToAdjustDiscountFee": "Neizdevās koriģēt atlaides maksu.",
+      "Approved amount changed": "Apstiprinātā summa mainīta",
+      "Available disbursement amount changed": "Izmaksai pieejamā summa mainīta"
     },
     "selections": {
       "standingInstructions": {
@@ -9551,7 +9569,13 @@
     "forbidden": "Jums nav atļaujas šai operācijai.",
     "conflict": "Atlikums mainījies vai darījums gaida. Mēģiniet vēlreiz.",
     "unavailable": "Nevar pabeigt savākšanu",
-    "retryHint": "Rezultāts nav zināms. Atkārtoti ievadiet autorizāciju, lai droši atkārtotu to pašu savākšanu."
+    "retryHint": "Rezultāts nav zināms. Atkārtoti ievadiet autorizāciju, lai droši atkārtotu to pašu savākšanu.",
+    "authorizationTitle": "Galvenā kasiera autorizācija",
+    "authorizationRequired": "Katra savākšana jāapstiprina saņēmējam galvenajam kasierim ({{headTeller}}), jo skaidrā nauda un čeki nonāk viņa kasē. Palūdziet viņam šeit ievadīt savu lietotājvārdu un paroli. Nekad nedalieties ar parolēm.",
+    "authorizationCodeHint": "Paša galvenā kasiera parole",
+    "authorizationRejected": "Nekas netika savākts. Pārbaudiet lietotājvārdu un paroli. Šo savākšanu var apstiprināt tikai {{headTeller}}, un viņa lietotājam ir vajadzīga atļauja.",
+    "selfAuthorization": "Jūs nevarat apstiprināt savu savākšanu.",
+    "awaitingAuthorization": "Šī savākšana vēl nav veikta, un jūsu atlase ir saglabāta. Kad galvenais kasieris ir gatavs to apstiprināt, atlasiet Turpināt."
   },
   "accountTransfer": {
     "title": "Pārskaitījumi starp kontiem",

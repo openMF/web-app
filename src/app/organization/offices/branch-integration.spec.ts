@@ -280,6 +280,26 @@ describe('Office operations', () => {
     expect(pending.list()).toEqual([]);
   });
 
+  it('keeps Submit available during a focus check after a missing profile endpoint', () => {
+    const response = new Subject<typeof profile>();
+    api.getOfficeProfile.mockReturnValueOnce(throwError(() => ({ status: 404 }))).mockReturnValueOnce(response);
+    const fixture = TestBed.createComponent(BranchBannerComponent);
+    fixture.componentRef.setInput('officeId', 2);
+    fixture.detectChanges();
+    const banner = fixture.componentInstance;
+    expect(banner.blocked()).toBe(false);
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 30000);
+    try {
+      banner.onFocus();
+    } finally {
+      clock.mockRestore();
+    }
+    expect(api.getOfficeProfile).toHaveBeenCalledTimes(2);
+    expect(banner.blocked()).toBe(false);
+    response.next({ ...profile, status: 'DISABLED' });
+    expect(banner.blocked()).toBe(true);
+  });
+
   it('warns without blocking server enforcement when lookup fails, but keeps a confirmed closure', () => {
     api.getOfficeProfile
       .mockReturnValueOnce(throwError(() => ({ status: 503 })))

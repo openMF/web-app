@@ -6,115 +6,336 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container m-b-20 layout-row align-end gap-20px">
-  <div #buttonCreateLoanProduct class="in-block">
-    <button
-      mat-raised-button
-      color="primary"
-      [matMenuTriggerFor]="createMenu"
-      *mifosxHasPermission="'CREATE_LOANPRODUCT'"
-    >
-      {{ 'labels.buttons.Create' | translate }}
-      <fa-icon icon="caret-down" class="m-l-10"></fa-icon>
-    </button>
-    <mat-menu #createMenu="matMenu">
+<div class="loan-products">
+  <!-- Summary -->
+  <section class="loan-products-summary">
+    <span class="loan-products-summary-icon" aria-hidden="true">
+      <fa-icon [icon]="typeIcons[rowsProductType()]"></fa-icon>
+    </span>
+    <div class="loan-products-summary-text">
+      <h2 class="loan-products-summary-title">{{ 'labels.heading.Loan Products' | translate }}</h2>
+      <p class="loan-products-summary-count">
+        {{ 'labels.inputs.Total' | translate }}: <strong>{{ loading() || failed() ? '–' : products().length }}</strong>
+      </p>
+    </div>
+    <div #buttonCreateLoanProduct>
       <button
-        mat-menu-item
-        [routerLink]="['create/classic']"
-        [queryParams]="{ productType: 'loan' }"
+        mat-raised-button
+        color="primary"
+        [matMenuTriggerFor]="createMenu"
         *mifosxHasPermission="'CREATE_LOANPRODUCT'"
       >
-        <fa-icon icon="calendar-alt" class="m-r-10"></fa-icon>
-        {{ 'labels.buttons.Create Loan Product (Classic)' | translate }}
+        <fa-icon icon="plus" class="loan-products-icon-start"></fa-icon>
+        {{ 'labels.buttons.Create Loan Product' | translate }}
+        <fa-icon icon="caret-down" class="loan-products-icon-end"></fa-icon>
       </button>
-      @if (!productionMode) {
+      <mat-menu #createMenu="matMenu">
         <button
           mat-menu-item
-          [routerLink]="['create']"
+          [routerLink]="['create/classic']"
           [queryParams]="{ productType: 'loan' }"
           *mifosxHasPermission="'CREATE_LOANPRODUCT'"
         >
-          <fa-icon icon="calendar-check" class="m-r-10"></fa-icon>
-          {{ 'labels.buttons.Create Loan Product (Convenient)' | translate }}
+          <fa-icon icon="calendar-alt" class="loan-products-icon-start"></fa-icon>
+          {{ 'labels.buttons.Create Loan Product (Classic)' | translate }}
         </button>
-      }
-      <button
-        mat-menu-item
-        [routerLink]="['create/classic']"
-        [queryParams]="{ productType: 'working-capital' }"
-        *mifosxHasPermission="'CREATE_LOANPRODUCT'"
-      >
-        <fa-icon icon="money-bill-alt" class="m-r-10"></fa-icon>
-        {{ 'labels.buttons.Create Working Capital Product' | translate }}
-      </button>
-    </mat-menu>
-  </div>
-</div>
-
-<div class="container">
-  <div #filter class="layout-row flex-fill form-container">
-    <mat-form-field class="flex-70">
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)" />
-    </mat-form-field>
-    <mat-form-field class="flex-28">
-      <mat-label>{{ 'labels.inputs.Product' | translate }}</mat-label>
-      <mat-select (selectionChange)="onProductTypeChange()" [formControl]="loanProductSelector">
-        @for (loanProduct of loanProductOptions; track loanProduct.type) {
-          <mat-option [value]="loanProduct.type">
-            {{ loanProduct.label | translateKey: 'catalogs' }}
-          </mat-option>
+        @if (!productionMode) {
+          <button
+            mat-menu-item
+            [routerLink]="['create']"
+            [queryParams]="{ productType: 'loan' }"
+            *mifosxHasPermission="'CREATE_LOANPRODUCT'"
+          >
+            <fa-icon icon="calendar-check" class="loan-products-icon-start"></fa-icon>
+            {{ 'labels.buttons.Create Loan Product (Convenient)' | translate }}
+          </button>
         }
-      </mat-select>
-    </mat-form-field>
-  </div>
+        <button
+          mat-menu-item
+          [routerLink]="['create/classic']"
+          [queryParams]="{ productType: 'working-capital' }"
+          *mifosxHasPermission="'CREATE_LOANPRODUCT'"
+        >
+          <fa-icon icon="money-bill-alt" class="loan-products-icon-start"></fa-icon>
+          {{ 'labels.buttons.Create Working Capital Product' | translate }}
+        </button>
+      </mat-menu>
+    </div>
+  </section>
 
-  <div #loanProductsTable class="mat-elevation-z8">
-    <table mat-table [dataSource]="dataSource" matSort>
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Name' | translate }}</th>
-        <td mat-cell *matCellDef="let loanProduct">{{ loanProduct.name }}</td>
-      </ng-container>
+  <!-- Product type. Each one has its own list in Fineract. -->
+  <mat-chip-listbox
+    class="loan-products-chips loan-products-types"
+    [formControl]="loanProductSelector"
+    [attr.aria-label]="'labels.inputs.Product Type' | translate"
+    hideSingleSelectionIndicator
+    required
+  >
+    @for (loanProduct of loanProductOptions; track loanProduct.type) {
+      <mat-chip-option [value]="loanProduct.type">
+        <fa-icon [icon]="typeIcons[loanProduct.type]" class="loan-products-icon-start"></fa-icon>
+        {{ loanProduct.label | translateKey: 'catalogs' }}
+      </mat-chip-option>
+    }
+  </mat-chip-listbox>
 
-      <ng-container matColumnDef="shortName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Short Name' | translate }}</th>
-        <td mat-cell *matCellDef="let loanProduct">{{ loanProduct.shortName }}</td>
-      </ng-container>
+  <div class="loan-products-body">
+    <div #loanProductsTable class="loan-products-card mat-elevation-z2">
+      <!-- Search and filters -->
+      <div class="loan-products-toolbar">
+        <div #filter class="loan-products-search">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <fa-icon matPrefix icon="search" class="loan-products-search-icon"></fa-icon>
+            <input
+              matInput
+              type="search"
+              [formControl]="searchControl"
+              [placeholder]="'labels.buttons.Search' | translate"
+              [attr.aria-label]="'labels.buttons.Search' | translate"
+            />
+          </mat-form-field>
+        </div>
 
-      <ng-container matColumnDef="closeDate">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Expiry Date' | translate }}</th>
-        <td mat-cell *matCellDef="let loanProduct">{{ loanProduct.closeDate | dateFormat }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="status">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Status' | translate }}</th>
-        <td mat-cell *matCellDef="let loanProduct">
-          <div [className]="loanProduct.status | statusLookup">
-            <fa-icon
-              matTooltip="{{
-                loanProduct.status === 'loanProduct.active'
-                  ? ('labels.inputs.Active' | translate)
-                  : ('labels.catalogs.Inactive' | translate)
-              }}"
-              matTooltipPosition="right"
-              icon="circle"
-              size="lg"
-            ></fa-icon>
+        @if (currencies().length > 1) {
+          <div class="loan-products-select">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'labels.inputs.Currency' | translate }}</mat-label>
+              <mat-select [formControl]="currencyControl">
+                <mat-option [value]="anyCurrency">{{ 'labels.text.All' | translate }}</mat-option>
+                @for (currency of currencies(); track currency) {
+                  <mat-option [value]="currency">{{ currency }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
           </div>
-        </td>
-      </ng-container>
+        }
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr
-        mat-row
-        *matRowDef="let row; columns: displayedColumns"
-        [routerLink]="[row.id]"
-        [queryParams]="{ productType: rowsProductType }"
-        class="select-row"
-      ></tr>
-    </table>
+        @if (schedules().length > 1) {
+          <div class="loan-products-select loan-products-select-wide">
+            <mat-form-field appearance="outline" subscriptSizing="dynamic">
+              <mat-label>{{ 'labels.inputs.Loan Schedule Type' | translate }}</mat-label>
+              <mat-select [formControl]="scheduleControl">
+                <mat-option [value]="all">{{ 'labels.text.All' | translate }}</mat-option>
+                @for (schedule of schedules(); track schedule) {
+                  <mat-option [value]="schedule">{{ schedule | translateKey: 'catalogs' }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        }
 
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+        <mat-chip-listbox
+          class="loan-products-chips loan-products-chips-small loan-products-filters"
+          [formControl]="statusControl"
+          [attr.aria-label]="'labels.inputs.Status' | translate"
+          hideSingleSelectionIndicator
+          required
+        >
+          @for (status of statuses; track status) {
+            <mat-chip-option [value]="status">
+              {{ statusLabels[status] | translate }}
+              <span class="loan-products-chip-count">{{ statusCounts().get(status) ?? 0 }}</span>
+            </mat-chip-option>
+          }
+        </mat-chip-listbox>
+      </div>
+
+      <div class="loan-products-progress">
+        @if (loading()) {
+          <mat-progress-bar
+            mode="indeterminate"
+            [attr.aria-label]="'labels.text.Loading data' | translate"
+          ></mat-progress-bar>
+        }
+      </div>
+
+      <div class="loan-products-table-wrapper">
+        <table mat-table class="loan-products-table" [dataSource]="dataSource" matSort>
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Name' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="loan-products-name-cell">
+              <span class="loan-products-name">{{ row.product.name }}</span>
+              <span class="loan-products-secondary">{{ row.product.shortName }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="principal">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Principal' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="loan-products-value-cell">
+              {{ row.principal }}
+              <span class="loan-products-secondary">{{ row.principalRange }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="interestRate">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Interest Rate' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="loan-products-value-cell">
+              {{ row.interestRate }}
+              <span class="loan-products-secondary">{{ row.interestMethod }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="repayments">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Repayments' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="loan-products-value-cell">
+              {{ row.product.numberOfRepayments }}
+              <span class="loan-products-secondary">{{ row.repaidEvery }}</span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="closeDate">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Expiry Date' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="loan-products-value-cell">
+              @if (row.closeDate) {
+                {{ row.closeDate }}
+              } @else {
+                <span class="loan-products-empty" aria-hidden="true">–</span>
+              }
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Status' | translate }}</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="loan-products-badge" [class.loan-products-badge-active]="row.status === 'ACTIVE'">
+                {{ row.statusName }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="loan-products-actions-cell">
+              <span class="cdk-visually-hidden">{{ 'labels.inputs.Actions' | translate }}</span>
+            </th>
+            <td mat-cell *matCellDef="let row" class="loan-products-actions-cell">
+              <button
+                mat-icon-button
+                type="button"
+                *mifosxHasPermission="'UPDATE_LOANPRODUCT'"
+                [routerLink]="[row.product.id, 'edit']"
+                [queryParams]="{ productType: rowsProductType() }"
+                (click)="$event.stopPropagation()"
+                (keydown.enter)="$event.stopPropagation()"
+                [matTooltip]="'labels.buttons.Edit' | translate"
+                [attr.aria-label]="('labels.buttons.Edit' | translate) + ' ' + row.product.name"
+              >
+                <fa-icon icon="edit"></fa-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns()"
+            class="loan-products-row"
+            [class.loan-products-row-selected]="row.product.id === selectedId()"
+            tabindex="0"
+            [attr.aria-selected]="row.product.id === selectedId()"
+            (click)="toggleDetails(row.product.id)"
+            (keydown.enter)="toggleDetails(row.product.id)"
+          ></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell" [attr.colspan]="displayedColumns().length">
+              @if (failed()) {
+                <div class="loan-products-message" role="alert">
+                  <fa-icon icon="exclamation-triangle" size="2x"></fa-icon>
+                  <p>{{ 'labels.text.Failed to load' | translate }}</p>
+                  <button mat-stroked-button type="button" (click)="fetchProducts()">
+                    {{ 'labels.buttons.Retry' | translate }}
+                  </button>
+                </div>
+              } @else if (!loading()) {
+                <div class="loan-products-message">
+                  <fa-icon icon="search" size="2x"></fa-icon>
+                  <p>
+                    {{
+                      (hasFilters ? 'labels.inputs.No records match the selected filter' : 'labels.text.No data found')
+                        | translate
+                    }}
+                  </p>
+                  @if (hasFilters) {
+                    <button mat-stroked-button type="button" (click)="clearFilters()">
+                      {{ 'labels.buttons.Clear filters' | translate }}
+                    </button>
+                  }
+                </div>
+              }
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" [pageSize]="25" showFirstLastButtons></mat-paginator>
+    </div>
+
+    <!-- Terms of the selected product -->
+    @if (selectedRow(); as row) {
+      <aside class="loan-products-detail mat-elevation-z2" [attr.aria-label]="row.product.name">
+        <header class="loan-products-detail-header">
+          <h3 class="loan-products-detail-title">{{ row.product.name }}</h3>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeDetails()"
+            [matTooltip]="'labels.buttons.Close' | translate"
+            [attr.aria-label]="'labels.buttons.Close' | translate"
+          >
+            <fa-icon icon="times"></fa-icon>
+          </button>
+        </header>
+
+        <div class="loan-products-detail-badges">
+          <span class="loan-products-badge">{{ row.product.shortName }}</span>
+          <span class="loan-products-badge" [class.loan-products-badge-active]="row.status === 'ACTIVE'">
+            {{ row.statusName }}
+          </span>
+        </div>
+
+        @if (row.product.description) {
+          <p class="loan-products-detail-description">{{ row.product.description }}</p>
+        }
+
+        @for (section of details(); track section.title) {
+          <h4 class="loan-products-detail-subtitle">{{ section.title | translate }}</h4>
+          <dl class="loan-products-detail-list">
+            @for (item of section.items; track item.label) {
+              <dt>{{ item.label | translate }}</dt>
+              <dd>
+                {{ item.value }}
+                @if (item.limits) {
+                  <span class="loan-products-secondary">{{ item.limits }}</span>
+                }
+              </dd>
+            }
+          </dl>
+        }
+
+        <div class="loan-products-detail-actions">
+          <button
+            mat-stroked-button
+            type="button"
+            [routerLink]="[row.product.id]"
+            [queryParams]="{ productType: rowsProductType() }"
+          >
+            <fa-icon icon="eye" class="loan-products-icon-start"></fa-icon>
+            {{ 'labels.buttons.View' | translate }}
+          </button>
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            *mifosxHasPermission="'UPDATE_LOANPRODUCT'"
+            [routerLink]="[row.product.id, 'edit']"
+            [queryParams]="{ productType: rowsProductType() }"
+          >
+            <fa-icon icon="edit" class="loan-products-icon-start"></fa-icon>
+            {{ 'labels.buttons.Edit' | translate }}
+          </button>
+        </div>
+      </aside>
+    }
   </div>
 </div>
 

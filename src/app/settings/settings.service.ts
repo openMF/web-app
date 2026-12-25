@@ -85,7 +85,7 @@ export class SettingsService {
     const defaultLanguage = environment.defaultLanguage ? environment.defaultLanguage : 'en-US';
     this.setLanguage({
       name: defaultLanguage,
-      code: defaultLanguage.substring(0, 2)
+      code: defaultLanguage.includes('-') ? defaultLanguage.split('-')[0] : defaultLanguage.substring(0, 2)
     });
   }
 
@@ -197,14 +197,32 @@ export class SettingsService {
   }
 
   get languageCode() {
-    const currentLanguage = this.language.code;
+    const storedLanguage = this.language;
+    const languageName = storedLanguage?.name;
+    const supportedLanguages = environment.supportedLanguages
+      ? environment.supportedLanguages
+          .split(',')
+          .map((lang) => lang.trim())
+          .filter(Boolean)
+      : [];
+
+    if (languageName && (supportedLanguages.includes(languageName) || languageName === environment.defaultLanguage)) {
+      return languageName;
+    }
+
+    const currentLanguage = storedLanguage?.code || '';
     if (currentLanguage === 'es') {
       return 'es-MX';
     }
     if (currentLanguage === 'en') {
       return 'en-US';
     }
-    return currentLanguage + '-' + currentLanguage.toUpperCase();
+    if (currentLanguage.includes('-')) {
+      return currentLanguage;
+    }
+    return currentLanguage
+      ? currentLanguage + '-' + currentLanguage.toUpperCase()
+      : environment.defaultLanguage || 'en-US';
   }
 
   /**

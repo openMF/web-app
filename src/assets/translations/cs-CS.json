@@ -3571,7 +3571,8 @@
       "Versions": "Verze",
       "Session": "Relace",
       "Unsaved Changes": "Neuložené změny",
-      "Why the last run failed": "Proč poslední běh selhal"
+      "Why the last run failed": "Proč poslední běh selhal",
+      "Approved Amount History": "Historie schválené částky"
     },
     "inputs": {
       "Search by name or GL code": "Hledat podle názvu nebo kódu hlavní knihy",
@@ -5717,7 +5718,15 @@
       "Search reports": "Hledat podle názvu, popisu nebo parametru",
       "Search configurations": "Hledat podle názvu, popisu nebo hodnoty",
       "Search jobs by name or short name": "Hledat úlohy podle názvu nebo zkratky",
-      "Select all": "Vybrat vše"
+      "Select all": "Vybrat vše",
+      "Applied Amount": "Požadovaná částka",
+      "Disbursed Amount": "Vyplacená částka",
+      "Expected Tranches": "Plánované tranše",
+      "Available Disbursement Amount": "Částka dostupná k čerpání",
+      "New Approved Amount": "Nová schválená částka",
+      "New Available Disbursement Amount": "Nová částka dostupná k čerpání",
+      "Date of Change": "Datum změny",
+      "Old Approved Amount": "Původní schválená částka"
     },
     "links": {
       "Community": "Společenství",
@@ -5876,7 +5885,9 @@
       "Manage Dashboards": "Spravovat ovládací panely",
       "Link to payment system": "Propojit s platebním systémem",
       "Interbank Transfer": "Mezibankovní převod",
-      "Reporting Dashboard": "Přehled hlášení"
+      "Reporting Dashboard": "Přehled hlášení",
+      "Modify Approved Amount": "Změnit schválenou částku",
+      "Modify Available Disbursement Amount": "Změnit částku dostupnou k čerpání"
     },
     "placeholders": {
       "Add new server": "Přidat nový server",
@@ -7337,7 +7348,12 @@
       "No jobs match the filters": "Filtrům neodpovídají žádné úlohy.",
       "No scheduler jobs found": "Nebyly nalezeny žádné úlohy plánovače.",
       "This job has not run yet": "Tato úloha se ještě nespustila.",
-      "No error message was recorded": "Nebyla zaznamenána žádná chybová zpráva."
+      "No error message was recorded": "Nebyla zaznamenána žádná chybová zpráva.",
+      "No amount can be accepted for this loan": "Pro tento úvěr nevyhovuje povolenému rozsahu žádná částka.",
+      "Allowed range": "Povoleno: {{min}} až {{max}}",
+      "After this change": "Po této změně bude schválená částka {{approved}} a k čerpání zbude {{available}}.",
+      "The approved amount has not been changed": "Schválená částka zatím nebyla změněna.",
+      "The approved amount history could not be loaded": "Historii schválené částky se nepodařilo načíst."
     },
     "permissions": {
       "actions": {
@@ -7578,7 +7594,9 @@
       "workingCapitalDiscountUpdated": "Sleva provozního kapitálu byla úspěšně aktualizována.",
       "identityDescriptionsUpdated": "Popisy dokladů totožnosti byly úspěšně aktualizovány.",
       "identityDescriptionsUpdateFailed": "Některé popisy dokladů totožnosti se nepodařilo aktualizovat.",
-      "unableToAdjustDiscountFee": "Poplatek za slevu se nepodařilo upravit."
+      "unableToAdjustDiscountFee": "Poplatek za slevu se nepodařilo upravit.",
+      "Approved amount changed": "Schválená částka změněna",
+      "Available disbursement amount changed": "Částka dostupná k čerpání změněna"
     },
     "selections": {
       "standingInstructions": {
@@ -9553,7 +9571,13 @@
     "forbidden": "K této operaci nemáte oprávnění.",
     "conflict": "Stav se změnil nebo transakce čeká. Zkuste znovu.",
     "unavailable": "Odvod nelze dokončit",
-    "retryHint": "Výsledek není znám. Zadejte znovu autorizaci pro bezpečné opakování stejného odvodu."
+    "retryHint": "Výsledek není znám. Zadejte znovu autorizaci pro bezpečné opakování stejného odvodu.",
+    "authorizationTitle": "Autorizace hlavního pokladníka",
+    "authorizationRequired": "Každý odvod musí schválit cílový hlavní pokladník ({{headTeller}}), protože hotovost a šeky přecházejí do jeho pokladny. Požádejte ho, aby zde zadal své vlastní uživatelské jméno a heslo. Hesla nikdy nesdílejte.",
+    "authorizationCodeHint": "Vlastní heslo hlavního pokladníka",
+    "authorizationRejected": "Nic nebylo odvedeno. Zkontrolujte uživatelské jméno a heslo. Tento odvod může schválit pouze {{headTeller}} a jeho uživatel k tomu musí mít oprávnění.",
+    "selfAuthorization": "Vlastní odvod nemůžete schválit.",
+    "awaitingAuthorization": "Tento odvod ještě nebyl proveden a váš výběr zůstal zachován. Až bude hlavní pokladník připraven jej schválit, vyberte Pokračovat."
   },
   "accountTransfer": {
     "title": "Převody mezi účty",

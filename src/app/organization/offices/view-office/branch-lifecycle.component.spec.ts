@@ -11,6 +11,7 @@ import { TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
+import { AlertService } from 'app/core/alert/alert.service';
 import { OrganizationService } from '../../organization.service';
 import type { Stop } from '../branch';
 import { BranchDialogComponent } from './branch-dialog.component';
@@ -21,6 +22,7 @@ import { RouteStopsComponent, overlaps } from './route-stops.component';
 describe('Branch lifecycle', () => {
   const profile = { officeId: 7, status: 'ACTIVE', officeType: 'MOBILE' };
   const close = jest.fn();
+  const alert = jest.fn();
   const api = {
     disableOffice: jest.fn(),
     enableOffice: jest.fn(),
@@ -38,6 +40,7 @@ describe('Branch lifecycle', () => {
     TestBed.configureTestingModule({
       imports: [TranslateModule.forRoot()],
       providers: [
+        { provide: AlertService, useValue: { alert } },
         { provide: MAT_DIALOG_DATA, useValue: profile },
         { provide: MatDialogRef, useValue: { close } },
         { provide: MatDialog, useValue: { open } },
@@ -66,6 +69,20 @@ describe('Branch lifecycle', () => {
     expect(dialog.error()).toBe('Open drawer 3');
     expect(close).not.toHaveBeenCalled();
   });
+  it.each([
+    'ACTIVE',
+    'DISABLED'
+  ])('reports pending approval without changing a %s branch', (status) => {
+    profile.status = status;
+    const request = status === 'ACTIVE' ? api.disableOffice : api.enableOffice;
+    request.mockReturnValueOnce(of({ commandId: 42 }));
+    const dialog = TestBed.createComponent(BranchDialogComponent).componentInstance;
+    dialog.form.patchValue({ reason: 'Maintenance', effectiveFrom: '2026-01-01' });
+    dialog.save();
+    expect(alert).toHaveBeenCalledWith(expect.objectContaining({ type: 'Pending Approval' }));
+    expect(close).toHaveBeenCalledWith(false);
+  });
+
   it('enables a disabled branch after confirmation', () => {
     profile.status = 'DISABLED';
     api.enableOffice.mockReturnValue(of({}));
@@ -92,6 +109,19 @@ describe('Branch lifecycle', () => {
     departureTime: '10:00',
     active: true
   };
+  it('keeps the current stops when deletion awaits approval', () => {
+    const tab = TestBed.createComponent(RouteStopsComponent).componentInstance;
+    tab.stops.set([stop]);
+    tab.deleting = 3;
+    api.deleteMobileStop.mockReturnValueOnce(of({ rollbackTransaction: true }));
+    tab.remove(3);
+    expect(alert).toHaveBeenCalledWith(expect.objectContaining({ type: 'Pending Approval' }));
+    expect(tab.stops()).toEqual([stop]);
+    expect(api.getMobileStops).not.toHaveBeenCalled();
+    expect(tab.busy()).toBe(false);
+    expect(tab.deleting).toBeUndefined();
+  });
+
   it('excludes inactive and adjacent stops from conflicts', () => {
     expect(overlaps(stop, { ...stop })).toBe(true);
     expect(overlaps(stop, { ...stop, active: false })).toBe(false);

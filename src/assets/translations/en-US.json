@@ -3573,7 +3573,8 @@
       "Versions": "Versions",
       "Session": "Session",
       "Unsaved Changes": "Unsaved Changes",
-      "Why the last run failed": "Why the last run failed"
+      "Why the last run failed": "Why the last run failed",
+      "Approved Amount History": "Approved Amount History"
     },
     "inputs": {
       "Search by name or GL code": "Search by name or GL code",
@@ -5717,7 +5718,15 @@
       "Search reports": "Search by name, description or parameter",
       "Search configurations": "Search by name, description or value",
       "Search jobs by name or short name": "Search jobs by name or short name",
-      "Select all": "Select all"
+      "Select all": "Select all",
+      "Applied Amount": "Applied Amount",
+      "Disbursed Amount": "Disbursed Amount",
+      "Expected Tranches": "Expected Tranches",
+      "Available Disbursement Amount": "Available Disbursement Amount",
+      "New Approved Amount": "New Approved Amount",
+      "New Available Disbursement Amount": "New Available Disbursement Amount",
+      "Date of Change": "Date of Change",
+      "Old Approved Amount": "Old Approved Amount"
     },
     "links": {
       "Community": "Community",
@@ -5876,7 +5885,9 @@
       "Approve Additional Shares": "Approve Additional Shares",
       "Reject Additional Shares": "Reject Additional Shares",
       "Manage Dashboards": "Manage Dashboards",
-      "Reporting Dashboard": "Reporting Dashboard"
+      "Reporting Dashboard": "Reporting Dashboard",
+      "Modify Approved Amount": "Modify Approved Amount",
+      "Modify Available Disbursement Amount": "Modify Available Disbursement Amount"
     },
     "placeholders": {
       "# Remittance": "# Remittance",
@@ -7337,7 +7348,12 @@
       "No jobs match the filters": "No jobs match the filters.",
       "No scheduler jobs found": "No scheduler jobs found.",
       "This job has not run yet": "This job has not run yet.",
-      "No error message was recorded": "No error message was recorded."
+      "No error message was recorded": "No error message was recorded.",
+      "No amount can be accepted for this loan": "No amount fits the allowed range for this loan.",
+      "Allowed range": "Allowed: {{min}} to {{max}}",
+      "After this change": "After this change the approved amount is {{approved}} and {{available}} is available to disburse.",
+      "The approved amount has not been changed": "The approved amount has not been changed yet.",
+      "The approved amount history could not be loaded": "The approved amount history could not be loaded."
     },
     "permissions": {
       "actions": {
@@ -7677,7 +7693,9 @@
       "workingCapitalDiscountUpdated": "Working capital discount was updated successfully.",
       "identityDescriptionsUpdated": "Identity descriptions updated successfully.",
       "identityDescriptionsUpdateFailed": "Some identity descriptions failed to update.",
-      "unableToAdjustDiscountFee": "Unable to adjust the discount fee."
+      "unableToAdjustDiscountFee": "Unable to adjust the discount fee.",
+      "Approved amount changed": "Approved amount changed",
+      "Available disbursement amount changed": "Available disbursement amount changed"
     },
     "cbild": {
       "fields": {
@@ -9544,7 +9562,13 @@
     "forbidden": "You do not have permission for this operation.",
     "conflict": "Inventory changed or a transaction is pending. Please retry.",
     "unavailable": "Unable to Complete Pickup",
-    "retryHint": "The outcome is unknown. Enter authorization again to retry the same pickup safely."
+    "retryHint": "The outcome is unknown. Enter authorization again to retry the same pickup safely.",
+    "authorizationTitle": "Head Teller Authorization",
+    "authorizationRequired": "The destination head teller ({{headTeller}}) must authorize every pickup, because the cash and checks move to their drawer. Ask them to enter their own username and password here. Never share passwords.",
+    "authorizationCodeHint": "The head teller's own password",
+    "authorizationRejected": "Nothing was collected. Check the username and password. Only {{headTeller}} can authorize this pickup, and their user needs permission to do so.",
+    "selfAuthorization": "You cannot authorize your own pickup.",
+    "awaitingAuthorization": "This pickup has not been collected yet, and your selection is kept. When the head teller is ready to authorize it, select Continue."
   },
   "accountTransfer": {
     "title": "Transfers Between Accounts",

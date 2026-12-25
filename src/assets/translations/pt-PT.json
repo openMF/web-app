@@ -3570,7 +3570,8 @@
       "Versions": "Versões",
       "Session": "Sessão",
       "Unsaved Changes": "Alterações não guardadas",
-      "Why the last run failed": "Porque falhou a última execução"
+      "Why the last run failed": "Porque falhou a última execução",
+      "Approved Amount History": "Histórico do montante aprovado"
     },
     "inputs": {
       "Search by name or GL code": "Pesquisar por nome ou código contabilístico",
@@ -5716,7 +5717,15 @@
       "Search reports": "Pesquisar por nome, descrição ou parâmetro",
       "Search configurations": "Pesquisar por nome, descrição ou valor",
       "Search jobs by name or short name": "Pesquisar trabalhos por nome ou nome curto",
-      "Select all": "Selecionar tudo"
+      "Select all": "Selecionar tudo",
+      "Applied Amount": "Montante solicitado",
+      "Disbursed Amount": "Montante desembolsado",
+      "Expected Tranches": "Tranches previstas",
+      "Available Disbursement Amount": "Montante disponível para desembolso",
+      "New Approved Amount": "Novo montante aprovado",
+      "New Available Disbursement Amount": "Novo montante disponível para desembolso",
+      "Date of Change": "Data da alteração",
+      "Old Approved Amount": "Montante aprovado anterior"
     },
     "links": {
       "Community": "Comunidade",
@@ -5875,7 +5884,9 @@
       "Manage Dashboards": "Gerenciar Painéis",
       "Link to payment system": "Ligar ao sistema de pagamentos",
       "Interbank Transfer": "Transferência interbancária",
-      "Reporting Dashboard": "Painel de relatórios"
+      "Reporting Dashboard": "Painel de relatórios",
+      "Modify Approved Amount": "Alterar montante aprovado",
+      "Modify Available Disbursement Amount": "Alterar montante disponível para desembolso"
     },
     "placeholders": {
       "Add new server": "Adicionar novo servidor",
@@ -7336,7 +7347,12 @@
       "No jobs match the filters": "Nenhum trabalho corresponde aos filtros.",
       "No scheduler jobs found": "Não foram encontrados trabalhos do agendador.",
       "This job has not run yet": "Este trabalho ainda não foi executado.",
-      "No error message was recorded": "Não foi registada nenhuma mensagem de erro."
+      "No error message was recorded": "Não foi registada nenhuma mensagem de erro.",
+      "No amount can be accepted for this loan": "Nenhum montante cabe no intervalo permitido para este empréstimo.",
+      "Allowed range": "Permitido: de {{min}} a {{max}}",
+      "After this change": "Após esta alteração o montante aprovado será {{approved}} e ficarão {{available}} disponíveis para desembolso.",
+      "The approved amount has not been changed": "O montante aprovado ainda não foi alterado.",
+      "The approved amount history could not be loaded": "Não foi possível carregar o histórico do montante aprovado."
     },
     "permissions": {
       "actions": {
@@ -7676,7 +7692,9 @@
       "workingCapitalDiscountUpdated": "O desconto do empréstimo de fundo de maneio foi atualizado com sucesso.",
       "identityDescriptionsUpdated": "As descrições de identidade foram atualizadas com sucesso.",
       "identityDescriptionsUpdateFailed": "Algumas descrições de identidade não puderam ser atualizadas.",
-      "unableToAdjustDiscountFee": "Não foi possível ajustar a taxa de desconto."
+      "unableToAdjustDiscountFee": "Não foi possível ajustar a taxa de desconto.",
+      "Approved amount changed": "Montante aprovado alterado",
+      "Available disbursement amount changed": "Montante disponível para desembolso alterado"
     },
     "selections": {
       "standingInstructions": {
@@ -9551,7 +9569,13 @@
     "forbidden": "Não tem permissão para esta operação.",
     "conflict": "O inventário mudou ou existe uma transação pendente. Tente novamente.",
     "unavailable": "Não foi possível concluir a recolha",
-    "retryHint": "Resultado desconhecido. Introduza novamente a autorização para repetir a mesma recolha em segurança."
+    "retryHint": "Resultado desconhecido. Introduza novamente a autorização para repetir a mesma recolha em segurança.",
+    "authorizationTitle": "Autorização do caixa principal",
+    "authorizationRequired": "O caixa principal de destino ({{headTeller}}) tem de autorizar todas as recolhas, porque o numerário e os cheques passam para a sua caixa. Peça-lhe que introduza aqui o seu próprio nome de utilizador e palavra-passe. Nunca partilhe palavras-passe.",
+    "authorizationCodeHint": "A palavra-passe do próprio caixa principal",
+    "authorizationRejected": "Nada foi recolhido. Verifique o nome de utilizador e a palavra-passe. Só {{headTeller}} pode autorizar esta recolha, e o seu utilizador precisa de permissão para o fazer.",
+    "selfAuthorization": "Não pode autorizar a sua própria recolha.",
+    "awaitingAuthorization": "Esta recolha ainda não foi efetuada e a sua seleção foi mantida. Quando o caixa principal puder autorizá-la, selecione Continuar."
   },
   "accountTransfer": {
     "title": "Transferências entre contas",
