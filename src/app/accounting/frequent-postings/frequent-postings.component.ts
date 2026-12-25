@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import {
   UntypedFormGroup,
   UntypedFormBuilder,
@@ -49,6 +49,7 @@ export class FrequentPostingsComponent implements OnInit {
   private dateUtils = inject(Dates);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Minimum transaction date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -72,6 +73,8 @@ export class FrequentPostingsComponent implements OnInit {
   allowMultipleCreditEntries: boolean;
   /** True if multiple debit entries are allowed. */
   allowMultipleDebitEntries: boolean;
+  /** True while the request is running, so a second click can't send it again. */
+  isSubmitting = false;
 
   /**
    * Retrieves the offices, accounting rules, currencies and payment types data from `resolve`.
@@ -208,7 +211,11 @@ export class FrequentPostingsComponent implements OnInit {
    * if successful redirects to view created transaction.
    */
   submit() {
-    const journalEntry = this.frequentPostingsForm.value;
+    if (this.frequentPostingsForm.invalid || this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    const journalEntry = { ...this.frequentPostingsForm.value };
     journalEntry.accountingRule = journalEntry.accountingRule.id;
     // TODO: Update once language and date settings are setup
     journalEntry.locale = this.settingsService.language.code;
@@ -219,18 +226,24 @@ export class FrequentPostingsComponent implements OnInit {
         this.settingsService.dateFormat
       );
     }
-    this.accountingService.createJournalEntry(journalEntry).subscribe((response) => {
-      // A held entry has no transaction to open yet, so go back to the journal entries instead.
-      if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
-        return;
+    this.accountingService.createJournalEntry(journalEntry).subscribe({
+      next: (response) => {
+        // A held entry has no transaction to open yet, so go back to the journal entries instead.
+        if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+          return;
+        }
+        this.router.navigate(
+          [
+            '../transactions/view',
+            response.transactionId
+          ],
+          { relativeTo: this.route }
+        );
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.cdr.markForCheck();
       }
-      this.router.navigate(
-        [
-          '../transactions/view',
-          response.transactionId
-        ],
-        { relativeTo: this.route }
-      );
     });
   }
 }

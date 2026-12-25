@@ -229,7 +229,7 @@
         <button
           mat-raised-button
           color="primary"
-          [disabled]="!frequentPostingsForm.valid"
+          [disabled]="!frequentPostingsForm.valid || isSubmitting"
           *mifosxHasPermission="'CREATE_JOURNALENTRY'"
         >
           {{ 'labels.buttons.Submit' | translate }}

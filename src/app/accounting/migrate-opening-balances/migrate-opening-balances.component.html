@@ -146,7 +146,7 @@
           <button
             mat-raised-button
             color="primary"
-            [disabled]="!openingBalancesForm.valid"
+            [disabled]="!openingBalancesForm.valid || isSubmitting"
             *mifosxHasPermission="'DEFINEOPENINGBALANCE_JOURNALENTRY'"
           >
             {{ 'labels.buttons.Submit' | translate }}
