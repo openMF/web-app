@@ -171,7 +171,9 @@ const SOURCES: Record<ReceiptSourceType, { json: string; reference: string; labe
       "officeName": "Synthetic Branch", "initiatedByUsername": "synthetic.head", "source": "Synthetic Vault",
       "destination": "Window 2", "currencyCode": "MXN", "totalAmount": 15000.00, "sourceBalanceBefore": 80000.00,
       "denominations": [{ "identifier": "MXN-500", "type": "BANKNOTE", "value": 500.00, "quantity": 30,
-      "subtotal": 15000.00 }] }`,
+      "subtotal": 15000.00 }], "signatures": [{ "role": "DELIVERER", "userId": 7, "displayName": "Synthetic Head",
+      "signedOnUtc": "2026-12-04T15:29:00Z" }, { "role": "RECEIVER", "userId": 9, "displayName": "Synthetic Window",
+      "signedOnUtc": "2026-12-04T15:28:00Z" }] }`,
     reference: 'ALLOC-1',
     label: 'cashAllocation.labels.totalCash',
     amount: '15000.00 MXN'
@@ -404,6 +406,29 @@ describe('buildReceiptDocument', () => {
     expect(fieldBy(check, 'creditPayment.fields.tendered')).toBeUndefined();
     expect(fieldBy(check, 'creditPayment.fields.change')).toBeUndefined();
     expect(fieldBy(cash, 'creditPayment.fields.loanAccount')?.text).toBe('•••• 7802');
+  });
+
+  it('prints who signed a dual-control cash allocation, and nothing for one without signers', () => {
+    const signed = build('CASH_ALLOCATION', SOURCES.CASH_ALLOCATION.json);
+    expect(fieldBy(signed, 'cashAllocation.receipt.roles.DELIVERER')?.text).toBe('Synthetic Head');
+    expect(fieldBy(signed, 'cashAllocation.receipt.roles.RECEIVER')?.text).toBe('Synthetic Window');
+
+    const unsigned = build('CASH_ALLOCATION', SOURCES.CASH_ALLOCATION.json.replace('"signatures": [', '"other": ['));
+    expect(fieldBy(unsigned, 'cashAllocation.receipt.roles.RECEIVER')).toBeUndefined();
+
+    const unknownRole = build('CASH_ALLOCATION', SOURCES.CASH_ALLOCATION.json.replace('"RECEIVER"', '"WITNESS"'));
+    expect(fieldBy(unknownRole, 'cashAllocation.receipt.roles.DELIVERER')?.text).toBe('Synthetic Head');
+    expect(fields(unknownRole).some((entry) => entry.label.endsWith('WITNESS'))).toBe(false);
+
+    // An unknown role is skipped before its name is read, so its odd data does not spoil the receipt.
+    const oddWitness = build(
+      'CASH_ALLOCATION',
+      SOURCES.CASH_ALLOCATION.json.replace(
+        '"RECEIVER", "userId": 9, "displayName": "Synthetic Window"',
+        '"WITNESS", "userId": 9, "displayName": 9'
+      )
+    );
+    expect(fieldBy(oddWitness, 'cashAllocation.receipt.roles.DELIVERER')?.text).toBe('Synthetic Head');
   });
 
   describe('rejects payloads it cannot print faithfully', () => {

@@ -431,7 +431,10 @@
       "printReceipt": "Drukāt kvīti",
       "reprintReceipt": "Atkārtoti drukāt kvīti",
       "retrySameTransaction": "Atkārtot to pašu darījumu",
-      "configureDenominations": "Konfigurēt nominālus"
+      "configureDenominations": "Konfigurēt nominālus",
+      "standardFund": "Izmantot standarta fondu · {{amount}}",
+      "clear": "Notīrīt",
+      "review": "Pārskatīt un apstiprināt"
     },
     "denominationTypes": {
       "BANKNOTE": "Banknote",
@@ -466,7 +469,15 @@
       "cashier": "Šai filiālei un darba dienai nav pieejams piemērots kasiera norīkojums.",
       "businessDate": "Darba diena ir mainījusies. Pārlādējiet lapu, lai saņemtu pašreizējo kontekstu.",
       "accounting": "Trūkst obligāto grāmatvedības piesaistījumu. Lūdziet pilnvarotam administratoram pārbaudīt seifa, kases un sākuma atlikuma korespondējošo kontu piesaistījumus.",
-      "accountingMapping": "Finanšu darbībai {{mapping}} nav piesaistīts neviens VG konts, tāpēc šo darījumu nevar iegrāmatot. Nekas netika iegrāmatots."
+      "accountingMapping": "Finanšu darbībai {{mapping}} nav piesaistīts neviens VG konts, tāpēc šo darījumu nevar iegrāmatot. Nekas netika iegrāmatots.",
+      "signatureRequired": "Šo sadali jāparaksta otrai personai.",
+      "signatureInvalid": "Paraksts šai sadalei nav derīgs vai tam beidzies termiņš. Pieprasiet vēlreiz.",
+      "signatureSelf": "Jāparaksta citai personai.",
+      "signatureScope": "Filiāle ir ārpus parakstītāja hierarhijas.",
+      "signatureReceiver": "Šo apgādi var parakstīt tikai saņēmējs kasieris.",
+      "signatureSigner": "Izvēlieties aktīvu lietotāju, kurš drīkst parakstīt skaidrās naudas sadales.",
+      "signatureInitiator": "Lietotājs, kas sagatavo sadali, nav aktīvs.",
+      "signatureClosed": "Pieprasījums vairs nav atvērts: izlemts, atsaukts vai beidzies."
     },
     "labels": {
       "businessDate": "Darba datums",
@@ -490,7 +501,11 @@
       "type": "Tips",
       "vaultBalance": "Seifa atlikums",
       "vouchersInflow": "Kuponu ieplūde",
-      "vouchersOutflow": "Kuponu aizplūde"
+      "vouchersOutflow": "Kuponu aizplūde",
+      "vault": "Glabātuve",
+      "fundingSource": "Līdzekļu avots",
+      "openingBalances": "Sākuma atlikumi (grāmatvedības piesaiste)",
+      "availableToTransfer": "Pieejams pārskaitīšanai"
     },
     "operations": {
       "HEAD_CASHIER_ALLOCATION": "Galvenā kasiera nodrošināšana",
@@ -508,7 +523,12 @@
       "sourceAfter": "Avota atlikums pēc darījuma",
       "sourceBefore": "Avota atlikums pirms darījuma",
       "status": "Statuss",
-      "title": "Skaidras naudas piešķīruma kvīts"
+      "title": "Skaidras naudas piešķīruma kvīts",
+      "roles": {
+        "CUSTODIAN": "Glabātājs",
+        "DELIVERER": "Nodod",
+        "RECEIVER": "Saņem"
+      }
     },
     "status": {
       "loading": "Notiek skaidras naudas piešķīruma konfigurācijas ielāde...",
@@ -531,6 +551,126 @@
       "storage": "Neizdevās piekļūt skaidras naudas piešķīruma atkopšanas datiem. Pārbaudiet sesijas krātuvi un mēģiniet vēlreiz.",
       "scope": "Šis piešķīrums pieder citam serverim, nomniekam, lietotājam vai filiālei. Atkopšanai atgriezieties sākotnējā pieteikšanās tvērumā.",
       "changed": "Atkopšanas dati vai pieteikšanās tvērums ir mainījies. Pārlādējiet, lai atkoptu pašreizējo pieprasījumu."
+    },
+    "progress": {
+      "label": "Progress",
+      "step1": "Operācija",
+      "step2": "Skaitīšana",
+      "step3": "Apstiprinājums"
+    },
+    "cards": {
+      "SAFE_VAULT_OPENING": {
+        "title": "Kases / glabātuves atvēršana",
+        "description": "Dienas sākuma fonds. Reizi datumā un valūtā."
+      },
+      "HEAD_CASHIER_ALLOCATION": {
+        "title": "Galvenā kasiera apgāde",
+        "description": "Glabātuve → galvenais kasieris."
+      },
+      "OPERATIONAL_TELLER_ALLOCATION": {
+        "title": "Operatīvā kasiera apgāde",
+        "description": "Galvenais kasieris → operatīvais kasieris."
+      },
+      "VAULT_RESTOCK": {
+        "title": "Glabātuves papildināšana",
+        "description": "No bankas saņemta skaidra nauda."
+      },
+      "doneToday": "Šodien jau reģistrēts {{currency}}",
+      "suppliedToday": "Šodien izdarīts · {{amount}} {{currency}}",
+      "requiresOpenVault": "Nepieciešama atvērta glabātuve",
+      "requiresHeadCashier": "Nepieciešams apgādāts galvenais kasieris",
+      "noVaultPermission": "Nepieciešama glabātuves atļauja",
+      "previewOnly": "Tikai priekšskatījums"
+    },
+    "vault": {
+      "open": "Atvērta",
+      "closed": "Slēgta"
+    },
+    "count": {
+      "openingTitle": "Sākuma skaidrās naudas skaitīšana",
+      "openingHint": "Ierakstiet, cik katras nominālvērtības vienību nonāk glabātuvē.",
+      "supplyHint": "Saskaitiet vienības, kas atstāj avotu. Katra nominālvērtība rāda starpsummu.",
+      "billsHeading": "Banknotes",
+      "coinsHeading": "Monētas",
+      "bills": "Banknotes",
+      "coins": "Monētas",
+      "pieces": "Vienības",
+      "openingAmount": "Atvēršanas summa",
+      "transferAmount": "Pārskaitāmā summa",
+      "decrease": "Noņemt vienu {{value}}",
+      "increase": "Pievienot vienu {{value}}",
+      "quantityOf": "{{value}} daudzums"
+    },
+    "summary": {
+      "title": "Kopsavilkums",
+      "vaultBalance": "Glabātuves atlikums",
+      "sourceBalance": "Avota atlikums",
+      "afterOpening": "Pēc atvēršanas",
+      "afterTransfer": "Pēc pārskaitījuma",
+      "vaultLimit": "Glabātuves limits {{amount}}",
+      "sourceUsage": "Avota atlikuma izmantojums",
+      "custodians": "Glabātāji",
+      "signatures": "Paraksti",
+      "you": "Jūs · {{role}}",
+      "roleCustodian": "glabātājs",
+      "roleDeliverer": "nodod",
+      "secondCustodian": "Otrais glabātājs",
+      "receiver": "Saņēmējs kasieris",
+      "requiredOpening": "Obligāts glabātuves atvēršanai",
+      "requiredSupply": "Obligāts skaidrās naudas nodošanai",
+      "optional": "Neobligāts"
+    },
+    "checks": {
+      "noOpeningToday": "Šodien nav reģistrēta atvēršana {{currency}}",
+      "openedToday": "Šodien jau reģistrēta atvēršana {{currency}}",
+      "withinSource": "Summa nepārsniedz avota atlikumu",
+      "overSource": "Summa pārsniedz avota atlikumu",
+      "denominations": "{{currency}} nominālvērtības iestatītas",
+      "noDenominations": "{{currency}} nominālvērtības nav iestatītas",
+      "withinLimit": "Glabātuves limita robežās",
+      "overLimit": "Pārsniedz glabātuves limitu",
+      "custodianMissing": "Trūkst otrā glabātāja",
+      "receiverMissing": "Trūkst saņēmēja apstiprinājuma",
+      "custodianSigned": "Otrais glabātājs parakstīja",
+      "receiverSigned": "Saņēmējs kasieris parakstīja",
+      "signaturePending": "Gaida otro parakstu"
+    },
+    "rules": {
+      "SAFE_VAULT_OPENING": "Atvēršana notiek tikai reizi datumā un valūtā. Skaidrā nauda, ko glabātuvei pievieno vēlāk, iet caur <strong>{{restock}}</strong>: tur var priekšskatīt iemaksu, bet to vēl nevar reģistrēt.",
+      "HEAD_CASHIER_ALLOCATION": "Apgāde pārvieto skaidru naudu no atvērtas glabātuves uz kasi. Dienas pirmā apgāde atver kasi, nākamās pievieno skaidru naudu.",
+      "OPERATIONAL_TELLER_ALLOCATION": "Operatīvās kases apgādā galvenais kasieris, nevis glabātuve. Ja galvenajam kasierim nepietiek, vispirms izmantojiet <strong>{{head}}</strong>."
+    },
+    "footer": {
+      "opening": "Atvērt glabātuvi ar",
+      "transfer": "Pārskaitīt"
+    },
+    "signature": {
+      "chooseCustodian": "Izvēlieties otro glabātāju",
+      "ask": "Pieprasīt parakstu",
+      "askAgain": "Pieprasīt vēlreiz",
+      "withdraw": "Atsaukt pieprasījumu",
+      "withdrawFailed": "Atsaukto pieprasījumu neizdevās atcelt, tāpēc otrā persona to joprojām var parakstīt.",
+      "retryWithdraw": "Atsaukt vēlreiz",
+      "ownSession": "Paraksta savā sesijā.",
+      "waiting": "Gaida {{name}} parakstu",
+      "approved": "Parakstīts",
+      "rejected": "{{name}} atteicās parakstīt",
+      "expired": "Pieprasījumam beidzies termiņš",
+      "cancelled": "Pieprasījums atsaukts",
+      "changed": "Sadale mainījās pēc pieprasījuma. Pieprasiet parakstu vēlreiz.",
+      "noCustodians": "Šajā filiālē neviens cits glabātājs nevar parakstīt.",
+      "error": "Neizdevās nosūtīt paraksta pieprasījumu.",
+      "reviewLocked": "Pārskatīt varēs, kad otrā persona parakstīs."
+    },
+    "inbox": {
+      "title": "Paraksti, kas gaida jūs",
+      "asks": "{{name}} lūdz jūsu parakstu",
+      "approve": "Parakstīt",
+      "reject": "Noraidīt",
+      "expires": "Beidzas {{time}}",
+      "pieces": "{{count}} gab.",
+      "to": "Kam: {{name}}",
+      "error": "Neizdevās izlemt pieprasījumu."
     }
   },
   "denominationCatalog": {

@@ -431,7 +431,10 @@
       "printReceipt": "Stampa ricevuta",
       "reprintReceipt": "Ristampa ricevuta",
       "retrySameTransaction": "Riprova la stessa transazione",
-      "configureDenominations": "Configura tagli"
+      "configureDenominations": "Configura tagli",
+      "standardFund": "Usa fondo standard · {{amount}}",
+      "clear": "Svuota",
+      "review": "Rivedi e conferma"
     },
     "denominationTypes": {
       "BANKNOTE": "Banconota",
@@ -466,7 +469,15 @@
       "cashier": "Nessuna assegnazione di cassiere idonea per questa filiale e data operativa.",
       "businessDate": "La data operativa è cambiata. Ricaricare la pagina per ottenere il contesto attuale.",
       "accounting": "Mancano associazioni contabili necessarie. Chiedere a un amministratore autorizzato di verificare i conti di caveau, cassa e contropartita dei saldi iniziali.",
-      "accountingMapping": "Nessun conto mastro è associato all’attività finanziaria {{mapping}}, quindi questa transazione non può essere registrata. Non è stato registrato nulla."
+      "accountingMapping": "Nessun conto mastro è associato all’attività finanziaria {{mapping}}, quindi questa transazione non può essere registrata. Non è stato registrato nulla.",
+      "signatureRequired": "Una seconda persona deve firmare questa assegnazione.",
+      "signatureInvalid": "La firma non è valida per questa assegnazione o è scaduta. Richiedila di nuovo.",
+      "signatureSelf": "Deve firmare una persona diversa.",
+      "signatureScope": "La filiale è fuori dalla gerarchia di chi firma.",
+      "signatureReceiver": "Solo il cassiere che riceve può firmare questo rifornimento.",
+      "signatureSigner": "Scegli un utente attivo che possa firmare le assegnazioni di contanti.",
+      "signatureInitiator": "L'utente che prepara l'assegnazione non è attivo.",
+      "signatureClosed": "La richiesta non è più aperta: decisa, ritirata o scaduta."
     },
     "labels": {
       "businessDate": "Data operativa",
@@ -490,7 +501,11 @@
       "type": "Tipo",
       "vaultBalance": "Saldo cassaforte",
       "vouchersInflow": "Entrate di buoni",
-      "vouchersOutflow": "Uscite di buoni"
+      "vouchersOutflow": "Uscite di buoni",
+      "vault": "Caveau",
+      "fundingSource": "Origine dei fondi",
+      "openingBalances": "Saldi di apertura (mappatura contabile)",
+      "availableToTransfer": "Disponibile da trasferire"
     },
     "operations": {
       "HEAD_CASHIER_ALLOCATION": "Approvvigionamento del cassiere capo",
@@ -508,7 +523,12 @@
       "sourceAfter": "Saldo origine successivo",
       "sourceBefore": "Saldo origine precedente",
       "status": "Stato",
-      "title": "Ricevuta di allocazione contante"
+      "title": "Ricevuta di allocazione contante",
+      "roles": {
+        "CUSTODIAN": "Custode",
+        "DELIVERER": "Consegna",
+        "RECEIVER": "Riceve"
+      }
     },
     "status": {
       "loading": "Caricamento della configurazione dell’allocazione di contante...",
@@ -531,6 +551,126 @@
       "storage": "Impossibile accedere ai dati di recupero dell’assegnazione di contante. Verificare l’archiviazione della sessione e riprovare.",
       "scope": "Questa assegnazione appartiene a un altro server, tenant, utente o filiale. Tornare all’ambito di accesso originale per recuperarla.",
       "changed": "I dati di recupero o l’ambito di accesso sono cambiati. Ricaricare per recuperare la richiesta attuale."
+    },
+    "progress": {
+      "label": "Avanzamento",
+      "step1": "Operazione",
+      "step2": "Conteggio",
+      "step3": "Conferma"
+    },
+    "cards": {
+      "SAFE_VAULT_OPENING": {
+        "title": "Apertura cassa / caveau",
+        "description": "Fondo iniziale del giorno. Una volta per data e valuta."
+      },
+      "HEAD_CASHIER_ALLOCATION": {
+        "title": "Rifornimento del cassiere principale",
+        "description": "Caveau → cassiere principale."
+      },
+      "OPERATIONAL_TELLER_ALLOCATION": {
+        "title": "Rifornimento del cassiere operativo",
+        "description": "Cassiere principale → cassiere operativo."
+      },
+      "VAULT_RESTOCK": {
+        "title": "Rifornimento del caveau",
+        "description": "Contanti ricevuti dalla banca."
+      },
+      "doneToday": "Già registrata oggi in {{currency}}",
+      "suppliedToday": "Fatto oggi · {{amount}} {{currency}}",
+      "requiresOpenVault": "Richiede il caveau aperto",
+      "requiresHeadCashier": "Richiede un cassiere principale rifornito",
+      "noVaultPermission": "Richiede il permesso del caveau",
+      "previewOnly": "Solo anteprima"
+    },
+    "vault": {
+      "open": "Aperto",
+      "closed": "Chiuso"
+    },
+    "count": {
+      "openingTitle": "Conteggio dei contanti di apertura",
+      "openingHint": "Registra quanti pezzi di ogni taglio entrano nel caveau.",
+      "supplyHint": "Conta i pezzi che escono dall'origine. Ogni taglio mostra il suo subtotale.",
+      "billsHeading": "Banconote",
+      "coinsHeading": "Monete",
+      "bills": "Banconote",
+      "coins": "Monete",
+      "pieces": "Pezzi",
+      "openingAmount": "Importo di apertura",
+      "transferAmount": "Importo da trasferire",
+      "decrease": "Rimuovi un pezzo da {{value}}",
+      "increase": "Aggiungi un pezzo da {{value}}",
+      "quantityOf": "Quantità di {{value}}"
+    },
+    "summary": {
+      "title": "Riepilogo",
+      "vaultBalance": "Saldo del caveau",
+      "sourceBalance": "Saldo dell'origine",
+      "afterOpening": "Dopo l'apertura",
+      "afterTransfer": "Dopo il trasferimento",
+      "vaultLimit": "Limite del caveau {{amount}}",
+      "sourceUsage": "Uso del saldo dell'origine",
+      "custodians": "Custodi",
+      "signatures": "Firme",
+      "you": "Tu · {{role}}",
+      "roleCustodian": "custode",
+      "roleDeliverer": "consegna",
+      "secondCustodian": "Secondo custode",
+      "receiver": "Cassiere che riceve",
+      "requiredOpening": "Obbligatorio per aprire il caveau",
+      "requiredSupply": "Obbligatorio per consegnare i contanti",
+      "optional": "Facoltativo"
+    },
+    "checks": {
+      "noOpeningToday": "Nessuna apertura registrata oggi in {{currency}}",
+      "openedToday": "È già stata registrata oggi un’apertura in {{currency}}",
+      "withinSource": "L'importo non supera il saldo dell'origine",
+      "overSource": "L'importo supera il saldo dell'origine",
+      "denominations": "Tagli {{currency}} configurati",
+      "noDenominations": "Nessun taglio {{currency}} configurato",
+      "withinLimit": "Entro il limite del caveau",
+      "overLimit": "Supera il limite del caveau",
+      "custodianMissing": "Manca il secondo custode",
+      "receiverMissing": "Manca la conferma di chi riceve",
+      "custodianSigned": "Il secondo custode ha firmato",
+      "receiverSigned": "Il cassiere che riceve ha firmato",
+      "signaturePending": "In attesa della seconda firma"
+    },
+    "rules": {
+      "SAFE_VAULT_OPENING": "L'apertura avviene una sola volta per data e valuta. I contanti aggiunti al caveau in seguito passano da <strong>{{restock}}</strong>, che può mostrare l'anteprima di un deposito ma non può ancora registrarlo.",
+      "HEAD_CASHIER_ALLOCATION": "Il rifornimento sposta contanti dal caveau aperto a una cassa. Il primo rifornimento del giorno apre la cassa; i successivi aggiungono contanti.",
+      "OPERATIONAL_TELLER_ALLOCATION": "Le casse operative sono rifornite dal cassiere principale, non dal caveau. Se il cassiere principale non ha abbastanza, usa prima <strong>{{head}}</strong>."
+    },
+    "footer": {
+      "opening": "Apri il caveau con",
+      "transfer": "Trasferisci"
+    },
+    "signature": {
+      "chooseCustodian": "Scegli il secondo custode",
+      "ask": "Richiedi firma",
+      "askAgain": "Richiedi di nuovo",
+      "withdraw": "Ritira richiesta",
+      "withdrawFailed": "Una richiesta ritirata non è stata annullata, quindi la seconda persona può ancora firmarla.",
+      "retryWithdraw": "Ritira di nuovo",
+      "ownSession": "Firma dalla propria sessione.",
+      "waiting": "In attesa della firma di {{name}}",
+      "approved": "Firmato",
+      "rejected": "{{name}} ha rifiutato di firmare",
+      "expired": "La richiesta è scaduta",
+      "cancelled": "Richiesta ritirata",
+      "changed": "L'assegnazione è cambiata dopo la richiesta. Richiedi di nuovo la firma.",
+      "noCustodians": "Nessun altro custode può firmare in questa filiale.",
+      "error": "Impossibile inviare la richiesta di firma.",
+      "reviewLocked": "Potrai rivedere quando la seconda persona avrà firmato."
+    },
+    "inbox": {
+      "title": "Firme in attesa per te",
+      "asks": "{{name}} chiede la tua firma",
+      "approve": "Firma",
+      "reject": "Rifiuta",
+      "expires": "Scade alle {{time}}",
+      "pieces": "{{count}} pezzi",
+      "to": "Per {{name}}",
+      "error": "Impossibile gestire la richiesta."
     }
   },
   "denominationCatalog": {

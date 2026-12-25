@@ -431,7 +431,10 @@
       "printReceipt": "Imprimir recibo",
       "reprintReceipt": "Reimprimir recibo",
       "retrySameTransaction": "Repetir a mesma transação",
-      "configureDenominations": "Configurar denominações"
+      "configureDenominations": "Configurar denominações",
+      "standardFund": "Usar fundo padrão · {{amount}}",
+      "clear": "Limpar",
+      "review": "Rever e confirmar"
     },
     "denominationTypes": {
       "BANKNOTE": "Nota",
@@ -466,7 +469,15 @@
       "cashier": "Não existe uma atribuição de caixa elegível para esta agência e data operacional.",
       "businessDate": "A data operacional mudou. Recarregue a página para obter o contexto atual.",
       "accounting": "Faltam mapeamentos contabilísticos obrigatórios. Peça a um administrador autorizado que reveja as contas do cofre, da caixa e de contrapartida dos saldos iniciais.",
-      "accountingMapping": "Nenhuma conta do razão está associada à atividade financeira {{mapping}}, pelo que esta transação não pode ser lançada. Nada foi lançado."
+      "accountingMapping": "Nenhuma conta do razão está associada à atividade financeira {{mapping}}, pelo que esta transação não pode ser lançada. Nada foi lançado.",
+      "signatureRequired": "Uma segunda pessoa tem de assinar esta alocação.",
+      "signatureInvalid": "A assinatura não é válida para esta alocação ou expirou. Peça-a novamente.",
+      "signatureSelf": "Tem de assinar uma pessoa diferente.",
+      "signatureScope": "A agência está fora da hierarquia de quem assina.",
+      "signatureReceiver": "Só o caixa que recebe pode assinar este abastecimento.",
+      "signatureSigner": "Escolha um utilizador ativo que possa assinar alocações de numerário.",
+      "signatureInitiator": "O utilizador que prepara a alocação não está ativo.",
+      "signatureClosed": "O pedido já não está aberto: foi decidido, retirado ou expirou."
     },
     "labels": {
       "businessDate": "Data de negócio",
@@ -490,7 +501,11 @@
       "type": "Tipo",
       "vaultBalance": "Saldo do cofre",
       "vouchersInflow": "Entrada de vales",
-      "vouchersOutflow": "Saída de vales"
+      "vouchersOutflow": "Saída de vales",
+      "vault": "Cofre",
+      "fundingSource": "Origem dos fundos",
+      "openingBalances": "Saldos de abertura (mapeamento contabilístico)",
+      "availableToTransfer": "Disponível para transferir"
     },
     "operations": {
       "HEAD_CASHIER_ALLOCATION": "Aprovisionamento do caixa principal",
@@ -508,7 +523,12 @@
       "sourceAfter": "Saldo de origem posterior",
       "sourceBefore": "Saldo de origem anterior",
       "status": "Estado",
-      "title": "Recibo de alocação de numerário"
+      "title": "Recibo de alocação de numerário",
+      "roles": {
+        "CUSTODIAN": "Custódio",
+        "DELIVERER": "Entrega",
+        "RECEIVER": "Recebe"
+      }
     },
     "status": {
       "loading": "A carregar a configuração da alocação de numerário...",
@@ -531,6 +551,126 @@
       "storage": "Não foi possível aceder aos dados de recuperação da atribuição de numerário. Verifique o armazenamento da sessão e tente novamente.",
       "scope": "Esta atribuição pertence a outro servidor, entidade, utilizador ou agência. Regresse ao âmbito de autenticação original para a recuperar.",
       "changed": "Os dados de recuperação ou o âmbito de autenticação mudaram. Recarregue para recuperar o pedido atual."
+    },
+    "progress": {
+      "label": "Progresso",
+      "step1": "Operação",
+      "step2": "Contagem",
+      "step3": "Confirmação"
+    },
+    "cards": {
+      "SAFE_VAULT_OPENING": {
+        "title": "Abertura de caixa / cofre",
+        "description": "Fundo inicial do dia. Uma vez por data e moeda."
+      },
+      "HEAD_CASHIER_ALLOCATION": {
+        "title": "Abastecimento do caixa principal",
+        "description": "Cofre → caixa principal."
+      },
+      "OPERATIONAL_TELLER_ALLOCATION": {
+        "title": "Abastecimento do caixa operacional",
+        "description": "Caixa principal → caixa operacional."
+      },
+      "VAULT_RESTOCK": {
+        "title": "Reabastecimento do cofre",
+        "description": "Numerário recebido do banco."
+      },
+      "doneToday": "Já registada hoje em {{currency}}",
+      "suppliedToday": "Feito hoje · {{amount}} {{currency}}",
+      "requiresOpenVault": "Requer o cofre aberto",
+      "requiresHeadCashier": "Requer um caixa principal abastecido",
+      "noVaultPermission": "Requer permissão do cofre",
+      "previewOnly": "Apenas pré-visualização"
+    },
+    "vault": {
+      "open": "Aberto",
+      "closed": "Fechado"
+    },
+    "count": {
+      "openingTitle": "Contagem do numerário de abertura",
+      "openingHint": "Registe quantas peças de cada denominação entram no cofre.",
+      "supplyHint": "Conte as peças que saem da origem. Cada denominação mostra o seu subtotal.",
+      "billsHeading": "Notas",
+      "coinsHeading": "Moedas",
+      "bills": "Notas",
+      "coins": "Moedas",
+      "pieces": "Peças",
+      "openingAmount": "Montante de abertura",
+      "transferAmount": "Montante a transferir",
+      "decrease": "Retirar uma peça de {{value}}",
+      "increase": "Adicionar uma peça de {{value}}",
+      "quantityOf": "Quantidade de {{value}}"
+    },
+    "summary": {
+      "title": "Resumo",
+      "vaultBalance": "Saldo do cofre",
+      "sourceBalance": "Saldo da origem",
+      "afterOpening": "Depois da abertura",
+      "afterTransfer": "Depois da transferência",
+      "vaultLimit": "Limite do cofre {{amount}}",
+      "sourceUsage": "Uso do saldo da origem",
+      "custodians": "Custódios",
+      "signatures": "Assinaturas",
+      "you": "Você · {{role}}",
+      "roleCustodian": "custódio",
+      "roleDeliverer": "entrega",
+      "secondCustodian": "Segundo custódio",
+      "receiver": "Caixa que recebe",
+      "requiredOpening": "Obrigatório para abrir o cofre",
+      "requiredSupply": "Obrigatório para entregar o numerário",
+      "optional": "Opcional"
+    },
+    "checks": {
+      "noOpeningToday": "Nenhuma abertura registada hoje em {{currency}}",
+      "openedToday": "Já existe uma abertura registada hoje em {{currency}}",
+      "withinSource": "O montante não excede o saldo da origem",
+      "overSource": "O montante excede o saldo da origem",
+      "denominations": "Denominações {{currency}} configuradas",
+      "noDenominations": "Nenhuma denominação {{currency}} configurada",
+      "withinLimit": "Dentro do limite do cofre",
+      "overLimit": "Excede o limite do cofre",
+      "custodianMissing": "Falta o segundo custódio",
+      "receiverMissing": "Falta a confirmação de quem recebe",
+      "custodianSigned": "O segundo custódio assinou",
+      "receiverSigned": "O caixa que recebe assinou",
+      "signaturePending": "A aguardar a segunda assinatura"
+    },
+    "rules": {
+      "SAFE_VAULT_OPENING": "A abertura só acontece uma vez por data e moeda. O numerário adicionado ao cofre depois passa por <strong>{{restock}}</strong>, que pode pré-visualizar um depósito mas ainda não o pode registar.",
+      "HEAD_CASHIER_ALLOCATION": "O abastecimento move numerário do cofre aberto para uma caixa. O primeiro abastecimento do dia abre a caixa; os seguintes acrescentam numerário.",
+      "OPERATIONAL_TELLER_ALLOCATION": "As caixas operacionais são abastecidas pelo caixa principal, não pelo cofre. Se o caixa principal não tiver o suficiente, use primeiro <strong>{{head}}</strong>."
+    },
+    "footer": {
+      "opening": "Abrir o cofre com",
+      "transfer": "Transferir"
+    },
+    "signature": {
+      "chooseCustodian": "Escolher o segundo custódio",
+      "ask": "Pedir assinatura",
+      "askAgain": "Pedir novamente",
+      "withdraw": "Retirar pedido",
+      "withdrawFailed": "Não foi possível cancelar um pedido que retirou; a segunda pessoa ainda o pode assinar.",
+      "retryWithdraw": "Retirar novamente",
+      "ownSession": "Assina na sua própria sessão.",
+      "waiting": "A aguardar a assinatura de {{name}}",
+      "approved": "Assinado",
+      "rejected": "{{name}} recusou assinar",
+      "expired": "O pedido expirou",
+      "cancelled": "Pedido retirado",
+      "changed": "A alocação mudou depois do pedido. Peça a assinatura novamente.",
+      "noCustodians": "Nenhum outro custódio pode assinar nesta agência.",
+      "error": "Não foi possível enviar o pedido de assinatura.",
+      "reviewLocked": "Poderá rever quando a segunda pessoa assinar."
+    },
+    "inbox": {
+      "title": "Assinaturas pendentes para si",
+      "asks": "{{name}} pede a sua assinatura",
+      "approve": "Assinar",
+      "reject": "Recusar",
+      "expires": "Expira às {{time}}",
+      "pieces": "{{count}} peças",
+      "to": "Para {{name}}",
+      "error": "Não foi possível decidir o pedido."
     }
   },
   "denominationCatalog": {

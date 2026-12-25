@@ -431,7 +431,10 @@
       "printReceipt": "Chapisha Risiti",
       "reprintReceipt": "Chapisha Risiti Tena",
       "retrySameTransaction": "Jaribu Tena Muamala Huu",
-      "configureDenominations": "Sanidi Madhehebu"
+      "configureDenominations": "Sanidi Madhehebu",
+      "standardFund": "Tumia mfuko wa kawaida · {{amount}}",
+      "clear": "Futa",
+      "review": "Kagua na uthibitishe"
     },
     "denominationTypes": {
       "BANKNOTE": "Noti",
@@ -466,7 +469,15 @@
       "cashier": "Hakuna mgawo wa mtunza fedha anayestahili kwa ofisi na tarehe hii ya biashara.",
       "businessDate": "Tarehe ya biashara imebadilika. Pakia ukurasa upya ili kupata muktadha wa sasa.",
       "accounting": "Ulinganishaji wa akaunti unaohitajika haupo. Mwombe msimamizi mwenye ruhusa akague akaunti za hazina, pesa za mtunza fedha na akaunti ya upande wa pili ya salio la ufunguzi.",
-      "accountingMapping": "Hakuna akaunti ya GL iliyounganishwa na shughuli ya kifedha {{mapping}}, kwa hivyo muamala huu hauwezi kurekodiwa. Hakuna kilichorekodiwa."
+      "accountingMapping": "Hakuna akaunti ya GL iliyounganishwa na shughuli ya kifedha {{mapping}}, kwa hivyo muamala huu hauwezi kurekodiwa. Hakuna kilichorekodiwa.",
+      "signatureRequired": "Mtu wa pili lazima asaini mgao huu.",
+      "signatureInvalid": "Sahihi si halali kwa mgao huu au imeisha muda. Iombe tena.",
+      "signatureSelf": "Mtu tofauti lazima asaini.",
+      "signatureScope": "Ofisi iko nje ya ngazi za anayesaini.",
+      "signatureReceiver": "Ni mtunza fedha anayepokea tu anayeweza kusaini ugavi huu.",
+      "signatureSigner": "Chagua mtumiaji hai anayeweza kusaini mgao wa fedha.",
+      "signatureInitiator": "Mtumiaji anayeandaa mgao hayuko hai.",
+      "signatureClosed": "Ombi halipo wazi tena: limeamuliwa, limeondolewa au limeisha muda."
     },
     "labels": {
       "businessDate": "Tarehe ya Biashara",
@@ -490,7 +501,11 @@
       "type": "Aina",
       "vaultBalance": "Salio la Seifu",
       "vouchersInflow": "Vocha Zinazoingia",
-      "vouchersOutflow": "Vocha Zinazotoka"
+      "vouchersOutflow": "Vocha Zinazotoka",
+      "vault": "Sefu",
+      "fundingSource": "Chanzo cha fedha",
+      "openingBalances": "Salio za mwanzo (uoanishaji wa hesabu)",
+      "availableToTransfer": "Kinachopatikana kuhamisha"
     },
     "operations": {
       "HEAD_CASHIER_ALLOCATION": "Utoaji kwa Mhudumu Mkuu wa Fedha",
@@ -508,7 +523,12 @@
       "sourceAfter": "Salio la Chanzo Baada",
       "sourceBefore": "Salio la Chanzo Kabla",
       "status": "Hali",
-      "title": "Risiti ya Ugawaji wa Fedha Taslimu"
+      "title": "Risiti ya Ugawaji wa Fedha Taslimu",
+      "roles": {
+        "CUSTODIAN": "Mlinzi",
+        "DELIVERER": "Anakabidhi",
+        "RECEIVER": "Anapokea"
+      }
     },
     "status": {
       "loading": "Inapakia usanidi wa ugawaji wa fedha taslimu...",
@@ -531,6 +551,126 @@
       "storage": "Taarifa za urejeshaji wa ugawaji wa pesa hazikupatikana. Kagua hifadhi ya kipindi na ujaribu tena.",
       "scope": "Ugawaji huu ni wa seva, mpangaji, mtumiaji au ofisi tofauti. Rudi kwenye upeo wa kuingia wa awali ili kuurejesha.",
       "changed": "Taarifa za urejeshaji au upeo wa kuingia umebadilika. Pakia upya ili kurejesha ombi la sasa."
+    },
+    "progress": {
+      "label": "Maendeleo",
+      "step1": "Operesheni",
+      "step2": "Hesabu",
+      "step3": "Uthibitisho"
+    },
+    "cards": {
+      "SAFE_VAULT_OPENING": {
+        "title": "Kufungua droo / sefu",
+        "description": "Mfuko wa mwanzo wa siku. Mara moja kwa tarehe na sarafu."
+      },
+      "HEAD_CASHIER_ALLOCATION": {
+        "title": "Kumpatia mtunza fedha mkuu",
+        "description": "Sefu → mtunza fedha mkuu."
+      },
+      "OPERATIONAL_TELLER_ALLOCATION": {
+        "title": "Kumpatia mtunza fedha wa kawaida",
+        "description": "Mtunza fedha mkuu → mtunza fedha wa kawaida."
+      },
+      "VAULT_RESTOCK": {
+        "title": "Kujaza sefu",
+        "description": "Fedha taslimu zilizopokelewa kutoka benki."
+      },
+      "doneToday": "Tayari imerekodiwa leo kwa {{currency}}",
+      "suppliedToday": "Imefanyika leo · {{amount}} {{currency}}",
+      "requiresOpenVault": "Inahitaji sefu iliyo wazi",
+      "requiresHeadCashier": "Inahitaji mtunza fedha mkuu aliyepatiwa",
+      "noVaultPermission": "Inahitaji ruhusa ya sefu",
+      "previewOnly": "Onyesho la awali tu"
+    },
+    "vault": {
+      "open": "Wazi",
+      "closed": "Imefungwa"
+    },
+    "count": {
+      "openingTitle": "Hesabu ya fedha za kufungua",
+      "openingHint": "Rekodi vipande vingapi vya kila thamani vinaingia kwenye sefu.",
+      "supplyHint": "Hesabu vipande vinavyotoka kwenye chanzo. Kila thamani inaonyesha jumla ndogo.",
+      "billsHeading": "Noti",
+      "coinsHeading": "Sarafu",
+      "bills": "Noti",
+      "coins": "Sarafu",
+      "pieces": "Vipande",
+      "openingAmount": "Kiasi cha kufungua",
+      "transferAmount": "Kiasi cha kuhamisha",
+      "decrease": "Ondoa kipande kimoja cha {{value}}",
+      "increase": "Ongeza kipande kimoja cha {{value}}",
+      "quantityOf": "Idadi ya {{value}}"
+    },
+    "summary": {
+      "title": "Muhtasari",
+      "vaultBalance": "Salio la sefu",
+      "sourceBalance": "Salio la chanzo",
+      "afterOpening": "Baada ya kufungua",
+      "afterTransfer": "Baada ya uhamisho",
+      "vaultLimit": "Kikomo cha sefu {{amount}}",
+      "sourceUsage": "Matumizi ya salio la chanzo",
+      "custodians": "Walinzi",
+      "signatures": "Sahihi",
+      "you": "Wewe · {{role}}",
+      "roleCustodian": "mlinzi",
+      "roleDeliverer": "anakabidhi",
+      "secondCustodian": "Mlinzi wa pili",
+      "receiver": "Mtunza fedha anayepokea",
+      "requiredOpening": "Inahitajika kufungua sefu",
+      "requiredSupply": "Inahitajika kukabidhi fedha",
+      "optional": "Hiari"
+    },
+    "checks": {
+      "noOpeningToday": "Hakuna ufunguzi uliorekodiwa leo kwa {{currency}}",
+      "openedToday": "Ufunguzi tayari umerekodiwa leo kwa {{currency}}",
+      "withinSource": "Kiasi hakizidi salio la chanzo",
+      "overSource": "Kiasi kinazidi salio la chanzo",
+      "denominations": "Thamani za {{currency}} zimewekwa",
+      "noDenominations": "Hakuna thamani za {{currency}} zilizowekwa",
+      "withinLimit": "Ndani ya kikomo cha sefu",
+      "overLimit": "Kinazidi kikomo cha sefu",
+      "custodianMissing": "Mlinzi wa pili hayupo",
+      "receiverMissing": "Uthibitisho wa anayepokea haupo",
+      "custodianSigned": "Mlinzi wa pili amesaini",
+      "receiverSigned": "Mtunza fedha anayepokea amesaini",
+      "signaturePending": "Inasubiri sahihi ya pili"
+    },
+    "rules": {
+      "SAFE_VAULT_OPENING": "Ufunguzi hufanyika mara moja tu kwa tarehe na sarafu. Fedha zinazoongezwa kwenye sefu baadaye hupitia <strong>{{restock}}</strong>, ambayo inaweza kuonyesha amana kabla lakini bado haiwezi kuirekodi.",
+      "HEAD_CASHIER_ALLOCATION": "Ugavi huhamisha fedha kutoka sefu iliyo wazi kwenda droo. Ugavi wa kwanza wa siku hufungua droo, inayofuata huongeza fedha.",
+      "OPERATIONAL_TELLER_ALLOCATION": "Droo za kawaida hupatiwa na mtunza fedha mkuu, si sefu. Kama mtunza fedha mkuu hana vya kutosha, kwanza tumia <strong>{{head}}</strong>."
+    },
+    "footer": {
+      "opening": "Fungua sefu kwa",
+      "transfer": "Hamisha"
+    },
+    "signature": {
+      "chooseCustodian": "Chagua mlinzi wa pili",
+      "ask": "Omba sahihi",
+      "askAgain": "Omba tena",
+      "withdraw": "Ondoa ombi",
+      "withdrawFailed": "Ombi ulilolirudisha halikuweza kughairiwa, hivyo mtu wa pili bado anaweza kulitia sahihi.",
+      "retryWithdraw": "Rudisha tena",
+      "ownSession": "Anasaini kutoka kwenye kipindi chake.",
+      "waiting": "Inasubiri sahihi ya {{name}}",
+      "approved": "Imesainiwa",
+      "rejected": "{{name}} amekataa kusaini",
+      "expired": "Ombi limeisha muda",
+      "cancelled": "Ombi limeondolewa",
+      "changed": "Mgao ulibadilika baada ya ombi. Omba sahihi tena.",
+      "noCustodians": "Hakuna mlinzi mwingine anayeweza kusaini katika ofisi hii.",
+      "error": "Ombi la sahihi halikuweza kutumwa.",
+      "reviewLocked": "Utaweza kukagua baada ya mtu wa pili kusaini."
+    },
+    "inbox": {
+      "title": "Sahihi zinazokusubiri",
+      "asks": "{{name}} anaomba sahihi yako",
+      "approve": "Saini",
+      "reject": "Kataa",
+      "expires": "Inaisha saa {{time}}",
+      "pieces": "Vipande {{count}}",
+      "to": "Kwa {{name}}",
+      "error": "Ombi halikuweza kuamuliwa."
     }
   },
   "denominationCatalog": {

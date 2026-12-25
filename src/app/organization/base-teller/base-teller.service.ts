@@ -657,6 +657,15 @@ export interface CashAllocationCurrency {
   denominations: CashAllocationDenomination[];
 }
 
+/** WEB-1747: where a drawer stands today. `NOT_SUPPLIED` drawers are opened by their first supply. */
+export type CashAllocationDayStatus = 'NOT_SUPPLIED' | 'SUPPLIED' | 'CLOSED';
+
+/** Pieces of one denomination held by the vault or a head cashier. */
+export interface CashAllocationHolding {
+  denominationId: string;
+  quantity: number;
+}
+
 export interface CashAllocationCashier {
   cashierId: FineractId;
   tellerId: FineractId;
@@ -666,6 +675,31 @@ export interface CashAllocationCashier {
   headCashierSource: boolean;
   currentBalance: CashAllocationAmount;
   previousUnclosedBusinessDate?: string | null;
+  dayStatus?: CashAllocationDayStatus | null;
+  suppliedAmount?: CashAllocationAmount | null;
+  /** Null when the composition is unknown; it never means zero. */
+  holdings?: CashAllocationHolding[] | null;
+}
+
+export interface CashAllocationTeller {
+  tellerId: FineractId;
+  tellerName: string;
+}
+
+/** The bill and coin mix "Usar fondo estándar" fills a vault opening with. */
+export interface CashAllocationStandardFund {
+  amount: CashAllocationAmount;
+  denominations: CashAllocationHolding[];
+}
+
+export interface CashAllocationFundingSource {
+  id: FineractId;
+  name: string;
+}
+
+export interface CashAllocationCustodian {
+  userId: FineractId;
+  displayName: string;
 }
 
 export interface CashAllocationContext {
@@ -676,6 +710,23 @@ export interface CashAllocationContext {
   vaultBalance: CashAllocationAmount;
   currencies: CashAllocationCurrency[];
   cashiers: CashAllocationCashier[];
+  /** The fields below come from WEB-1747 and are absent on older Savings Plugin deployments. */
+  vaultOpenedToday?: boolean | null;
+  vaultHoldings?: CashAllocationHolding[] | null;
+  unassignedTellers?: CashAllocationTeller[];
+  vaultLimit?: CashAllocationAmount | null;
+  standardFund?: CashAllocationStandardFund | null;
+  fundingSources?: CashAllocationFundingSource[];
+  signatureRequired?: boolean;
+  custodians?: CashAllocationCustodian[];
+}
+
+/** Who signed an allocation, as previews and receipts report it. */
+export interface CashAllocationSigner {
+  role: string;
+  userId: FineractId;
+  displayName: string;
+  signedOnUtc: string;
 }
 
 export interface CashAllocationRequest {
@@ -692,6 +743,45 @@ export interface CashAllocationRequest {
     quantity: number;
   }>;
   note?: string;
+  /** Only on a vault opening: the source its cash comes from. */
+  fundingSourceId?: FineractId;
+  /** The second person's signature of this exact request. */
+  signatureNumber?: string;
+  /** Or the approved signature request that carries it. */
+  signatureRequestId?: FineractId;
+}
+
+/**
+ * WEB-1747: where a request for the second person's signature stands. `EXPIRED` is reported for a request not
+ * decided, or an approval not used, within 15 minutes.
+ */
+export type CashAllocationSignatureRequestStatus =
+  'PENDING' | 'APPROVED' | 'REJECTED' | 'CANCELLED' | 'USED' | 'EXPIRED';
+
+/** A cash allocation one user asked another to sign, as both of them see it. */
+export interface CashAllocationSignatureRequest {
+  id: FineractId;
+  status: CashAllocationSignatureRequestStatus;
+  operationType: CashAllocationType;
+  officeId: FineractId;
+  officeName?: string | null;
+  businessDate: string;
+  currencyCode: string;
+  amount: CashAllocationAmount;
+  sourceCashierId?: FineractId | null;
+  destinationCashierId?: FineractId | null;
+  note?: string | null;
+  fundingSourceId?: FineractId | null;
+  fundingSourceName?: string | null;
+  denominations: CashAllocationHolding[];
+  initiatorId: FineractId;
+  initiatorName: string;
+  signerId: FineractId;
+  signerName: string;
+  signerRole: 'CUSTODIAN' | 'RECEIVER';
+  createdOnUtc: string;
+  expiresOnUtc: string;
+  decidedOnUtc?: string | null;
 }
 
 export interface CashAllocationPreview {
@@ -709,6 +799,12 @@ export interface CashAllocationPreview {
   vouchersOutflow: CashAllocationAmount;
   authoritativeTotal: CashAllocationAmount;
   denominations: CashAllocationDenomination[];
+  opening?: boolean;
+  vaultLimit?: CashAllocationAmount | null;
+  fundingSourceId?: FineractId | null;
+  signatureRequired?: boolean;
+  signatureRole?: string;
+  cosigner?: CashAllocationSigner | null;
 }
 
 export interface CashAllocationReceipt {
@@ -738,6 +834,11 @@ export interface CashAllocationReceipt {
   createdOn: string;
   completedOn?: string;
   denominations: CashAllocationDenomination[];
+  opening?: boolean;
+  vaultLimit?: CashAllocationAmount | null;
+  fundingSourceId?: FineractId | null;
+  fundingGlAccountId?: FineractId | null;
+  signatures?: CashAllocationSigner[];
 }
 
 /** Types the WEB-1511 catalog API registers; legacy BILL and NOTE rows are still listed and counted. */
@@ -1201,6 +1302,63 @@ export class BaseTellerService {
     return this.http.post<CashAllocationReceipt>(this.cashAllocationsPath, payload, {
       context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
     });
+  }
+
+  /**
+   * Asks a second person to sign the allocation. A vault opening names the custodian; a supply may leave the signer
+   * out, and its receiving cashier is asked.
+   */
+  requestCashAllocationSignature(
+    payload: CashAllocationRequest,
+    signerUserId?: FineractId | null
+  ): Observable<CashAllocationSignatureRequest> {
+    const request: CashAllocationRequest = { ...payload };
+    delete request.signatureNumber;
+    delete request.signatureRequestId;
+    return this.http.post<CashAllocationSignatureRequest>(
+      `${this.cashAllocationsPath}/signature-requests`,
+      signerUserId == null ? request : { ...request, signerUserId },
+      { context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true) }
+    );
+  }
+
+  /** The open signature requests waiting for the current user, oldest first. */
+  getCashAllocationSignatureRequests(): Observable<CashAllocationSignatureRequest[]> {
+    return this.http.get<CashAllocationSignatureRequest[]>(`${this.cashAllocationsPath}/signature-requests`, {
+      context: this.liveRead()
+    });
+  }
+
+  /** A signature request the current user asked for or was asked to sign. */
+  getCashAllocationSignatureRequest(requestId: FineractId): Observable<CashAllocationSignatureRequest> {
+    return this.http.get<CashAllocationSignatureRequest>(
+      `${this.cashAllocationsPath}/signature-requests/${requestId}`,
+      { context: this.liveRead() }
+    );
+  }
+
+  approveCashAllocationSignatureRequest(requestId: FineractId): Observable<CashAllocationSignatureRequest> {
+    return this.http.post<CashAllocationSignatureRequest>(
+      `${this.cashAllocationsPath}/signature-requests/${requestId}/approve`,
+      null,
+      { context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true) }
+    );
+  }
+
+  rejectCashAllocationSignatureRequest(requestId: FineractId): Observable<CashAllocationSignatureRequest> {
+    return this.http.post<CashAllocationSignatureRequest>(
+      `${this.cashAllocationsPath}/signature-requests/${requestId}/reject`,
+      null,
+      { context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true) }
+    );
+  }
+
+  /** Withdraws a request the current user asked for. */
+  cancelCashAllocationSignatureRequest(requestId: FineractId): Observable<CashAllocationSignatureRequest> {
+    return this.http.delete<CashAllocationSignatureRequest>(
+      `${this.cashAllocationsPath}/signature-requests/${requestId}`,
+      { context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true) }
+    );
   }
 
   /** Retrieves the immutable completed allocation. */
