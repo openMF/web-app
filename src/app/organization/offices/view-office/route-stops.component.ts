@@ -14,10 +14,11 @@ import { AbstractControl, FormBuilder, Validators } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { AddressLocationMapComponent } from 'app/clients/clients-view/address-tab/address-location-map/address-location-map.component';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { OrganizationService } from '../../organization.service';
 import { ViewOfficeComponent } from './view-office.component';
 import { branchError, Stop } from '../branch';
-import { Observable, catchError, tap, finalize, Subscription, switchMap, of } from 'rxjs';
+import { EMPTY, Observable, catchError, tap, finalize, Subscription, switchMap, of } from 'rxjs';
 function stopCoordinate(type: CoordinateType) {
   return ({ value }: AbstractControl) =>
     value == null || value === '' || (parseCoordinate(value, type) !== null && hasCoordinatePrecision(value))
@@ -56,6 +57,7 @@ export function overlaps(a: Stop, b: Stop) {
 export class RouteStopsComponent {
   view = inject(ViewOfficeComponent);
   private api = inject(OrganizationService);
+  private readonly approval = inject(PendingApprovalService);
   private destroy = inject(DestroyRef);
   get officeId() {
     return this.view.officeData.id;
@@ -127,9 +129,10 @@ export class RouteStopsComponent {
     this.unavailable.set(false);
     this.pending = mutation
       .pipe(
-        switchMap(() => {
+        switchMap((response) => {
           this.editing = false;
           this.deleting = undefined;
+          if (this.approval.handle(response)) return EMPTY;
           this.stops.set([]);
           return this.api.getMobileStops(id);
         }),
