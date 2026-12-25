@@ -3570,7 +3570,8 @@
       "Versions": "Versijos",
       "Session": "Sesija",
       "Unsaved Changes": "Neišsaugoti pakeitimai",
-      "Why the last run failed": "Kodėl paskutinis vykdymas nepavyko"
+      "Why the last run failed": "Kodėl paskutinis vykdymas nepavyko",
+      "Approved Amount History": "Patvirtintos sumos istorija"
     },
     "inputs": {
       "Search by name or GL code": "Ieškoti pagal pavadinimą arba DK kodą",
@@ -5716,7 +5717,15 @@
       "Search reports": "Ieškoti pagal pavadinimą, aprašymą ar parametrą",
       "Search configurations": "Ieškoti pagal pavadinimą, aprašymą ar reikšmę",
       "Search jobs by name or short name": "Ieškoti darbų pagal pavadinimą arba trumpąjį pavadinimą",
-      "Select all": "Pasirinkti viską"
+      "Select all": "Pasirinkti viską",
+      "Applied Amount": "Prašoma suma",
+      "Disbursed Amount": "Išmokėta suma",
+      "Expected Tranches": "Numatytos dalys",
+      "Available Disbursement Amount": "Išmokėti likusi suma",
+      "New Approved Amount": "Nauja patvirtinta suma",
+      "New Available Disbursement Amount": "Nauja išmokėti likusi suma",
+      "Date of Change": "Pakeitimo data",
+      "Old Approved Amount": "Ankstesnė patvirtinta suma"
     },
     "links": {
       "Community": "bendruomenė",
@@ -5875,7 +5884,9 @@
       "Manage Dashboards": "Valdyti prietaisų skydelius",
       "Link to payment system": "Susieti su mokėjimo sistema",
       "Interbank Transfer": "Tarpbankinis pervedimas",
-      "Reporting Dashboard": "Ataskaitų skydelis"
+      "Reporting Dashboard": "Ataskaitų skydelis",
+      "Modify Approved Amount": "Keisti patvirtintą sumą",
+      "Modify Available Disbursement Amount": "Keisti išmokėti likusią sumą"
     },
     "placeholders": {
       "Add new server": "Pridėti naują serverį",
@@ -7310,6 +7321,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "„Windows“ ir „Linux“ sistemose „AltGr“ klavišų deriniai formos laukuose nesuaktyvina sparčiųjų klavišų.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Vykdyti ataskaitą naudoja P, o Atsijungti naudoja O, kad būtų išvengta konfliktų su darbalaukio sistemos sparčiaisiais klavišais.",
       "Request sent for approval": "Užklausa Nr. {{commandId}} išsiųsta patvirtinti. Ji įsigalios, kai tikrintojas ją patvirtins tikrintojo dėžutėje.",
+      "Reschedule sent but penalties not waived": "Prašymas pakeisti grafiką išsiųstas tvirtinti, tačiau ne visų pasirinktų delspinigių buvo atsisakyta. Patikrinkite skirtuką Mokesčiai.",
       "Sent for approval": "Užklausa išsiųsta patvirtinti. Ji įsigalios, kai tikrintojas ją patvirtins tikrintojo dėžutėje.",
       "No description": "Nėra aprašymo",
       "No reports found": "Ataskaitų nerasta.",
@@ -7335,7 +7347,12 @@
       "No jobs match the filters": "Filtrus atitinkančių darbų nėra.",
       "No scheduler jobs found": "Planuoklio darbų nerasta.",
       "This job has not run yet": "Šis darbas dar nebuvo vykdytas.",
-      "No error message was recorded": "Klaidos pranešimas neužregistruotas."
+      "No error message was recorded": "Klaidos pranešimas neužregistruotas.",
+      "No amount can be accepted for this loan": "Šiai paskolai jokia suma nepatenka į leidžiamą intervalą.",
+      "Allowed range": "Leidžiama: nuo {{min}} iki {{max}}",
+      "After this change": "Po šio pakeitimo patvirtinta suma bus {{approved}}, o išmokėti liks {{available}}.",
+      "The approved amount has not been changed": "Patvirtinta suma dar nebuvo keista.",
+      "The approved amount history could not be loaded": "Nepavyko įkelti patvirtintos sumos istorijos."
     },
     "permissions": {
       "actions": {
@@ -7675,7 +7692,9 @@
       "workingCapitalDiscountUpdated": "Apyvartinio kapitalo paskolos nuolaida buvo sėkmingai atnaujinta.",
       "identityDescriptionsUpdated": "Tapatybės dokumentų aprašai sėkmingai atnaujinti.",
       "identityDescriptionsUpdateFailed": "Kai kurių tapatybės dokumentų aprašų atnaujinti nepavyko.",
-      "unableToAdjustDiscountFee": "Nepavyko koreguoti nuolaidos mokesčio."
+      "unableToAdjustDiscountFee": "Nepavyko koreguoti nuolaidos mokesčio.",
+      "Approved amount changed": "Patvirtinta suma pakeista",
+      "Available disbursement amount changed": "Išmokėti likusi suma pakeista"
     },
     "selections": {
       "standingInstructions": {

@@ -11,14 +11,20 @@ import { Injectable, inject } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
-import { Observable, of } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { Observable, forkJoin, of } from 'rxjs';
+import { catchError, map, switchMap } from 'rxjs/operators';
 
 /** Custom Services */
 import { LoansService } from '../loans.service';
 import { OrganizationService } from 'app/organization/organization.service';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
 import { ProductsService } from 'app/products/products.service';
+import {
+  MODIFY_APPROVED_AMOUNT_ACTION,
+  MODIFY_AVAILABLE_DISBURSEMENT_AMOUNT_ACTION,
+  LoanApprovedAmountHistory
+} from '../models/loan-approved-amount.model';
+import { ModifyLoanAmountData } from '../loans-view/loan-account-actions/modify-loan-amount/modify-loan-amount.component';
 
 /**
  * Loans notes data resolver.
@@ -126,8 +132,36 @@ export class LoanActionButtonResolver {
       return this.productService.getWorkingCapitalBreachTemplate();
     } else if (loanActionButton === 'Update Breach') {
       return this.productService.getWorkingCapitalBreachTemplate();
+    } else if (
+      loanActionButton === MODIFY_APPROVED_AMOUNT_ACTION ||
+      loanActionButton === MODIFY_AVAILABLE_DISBURSEMENT_AMOUNT_ACTION
+    ) {
+      return this.getModifyLoanAmountData(loanId);
     } else {
       return undefined;
     }
+  }
+
+  /**
+   * Loads the loan with its tranches, the over-applied settings of its product and the history of
+   * its approved amount. The product and the history are optional: without the product the applied
+   * amount is the upper limit, and without the history the page says it could not be loaded.
+   * @param loanId Loan Id.
+   */
+  private getModifyLoanAmountData(loanId: string): Observable<ModifyLoanAmountData> {
+    return this.loansService.getLoanAccountAssociationDetails(loanId).pipe(
+      switchMap((loan: any) =>
+        forkJoin({
+          product: loan?.loanProductId
+            ? this.productService
+                .getLoanProduct('loanproducts', String(loan.loanProductId))
+                .pipe(catchError(() => of(null)))
+            : of(null),
+          history: this.loansService
+            .getLoanApprovedAmountHistory(loanId)
+            .pipe(catchError(() => of(null as LoanApprovedAmountHistory[] | null)))
+        }).pipe(map(({ product, history }) => ({ loan, product, history })))
+      )
+    );
   }
 }

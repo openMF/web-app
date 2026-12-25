@@ -3570,7 +3570,8 @@
       "Versions": "Versiones",
       "Session": "Sesión",
       "Unsaved Changes": "Cambios sin guardar",
-      "Why the last run failed": "Por qué falló la última ejecución"
+      "Why the last run failed": "Por qué falló la última ejecución",
+      "Approved Amount History": "Historial del monto aprobado"
     },
     "inputs": {
       "Search by name or GL code": "Buscar por nombre o código contable",
@@ -5711,7 +5712,15 @@
       "Search reports": "Buscar por nombre, descripción o parámetro",
       "Search configurations": "Buscar por nombre, descripción o valor",
       "Search jobs by name or short name": "Buscar procesos por nombre o clave",
-      "Select all": "Seleccionar todo"
+      "Select all": "Seleccionar todo",
+      "Applied Amount": "Monto solicitado",
+      "Disbursed Amount": "Monto desembolsado",
+      "Expected Tranches": "Tramos previstos",
+      "Available Disbursement Amount": "Monto disponible para desembolso",
+      "New Approved Amount": "Nuevo monto aprobado",
+      "New Available Disbursement Amount": "Nuevo monto disponible para desembolso",
+      "Date of Change": "Fecha del cambio",
+      "Old Approved Amount": "Monto aprobado anterior"
     },
     "links": {
       "Community": "Comunidad",
@@ -5870,7 +5879,9 @@
       "Global Financial Dashboard": "Panel Financiero Global",
       "Manage Dashboards": "Gestionar Paneles de Control",
       "Interbank Transfer": "Transferencia interbancaria",
-      "Reporting Dashboard": "Panel de reportes"
+      "Reporting Dashboard": "Panel de reportes",
+      "Modify Approved Amount": "Modificar monto aprobado",
+      "Modify Available Disbursement Amount": "Modificar monto disponible para desembolso"
     },
     "placeholders": {
       "# Remittance": "# Remesa",
@@ -7305,6 +7316,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "En Windows y Linux, las combinaciones de teclas AltGr en campos de formulario no activan atajos.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Ejecutar reporte usa P y Cerrar sesión usa O para evitar conflictos con los atajos del sistema de escritorio.",
       "Request sent for approval": "La solicitud #{{commandId}} fue enviada para aprobación. Se aplicará cuando un verificador la apruebe en la bandeja del verificador.",
+      "Reschedule sent but penalties not waived": "La solicitud de reprogramación se envió para aprobación, pero no se condonaron todas las penalizaciones seleccionadas. Revise la pestaña Comisiones.",
       "Sent for approval": "La solicitud fue enviada para aprobación. Se aplicará cuando un verificador la apruebe en la bandeja del verificador.",
       "No description": "Sin descripción",
       "No reports found": "No se encontraron reportes.",
@@ -7330,7 +7342,12 @@
       "No jobs match the filters": "Ningún proceso coincide con los filtros.",
       "No scheduler jobs found": "No se encontraron procesos del programador.",
       "This job has not run yet": "Este proceso aún no se ha ejecutado.",
-      "No error message was recorded": "No se registró ningún mensaje de error."
+      "No error message was recorded": "No se registró ningún mensaje de error.",
+      "No amount can be accepted for this loan": "Ningún monto cabe en el rango permitido para este préstamo.",
+      "Allowed range": "Permitido: de {{min}} a {{max}}",
+      "After this change": "Después de este cambio el monto aprobado será {{approved}} y quedarán {{available}} disponibles para desembolso.",
+      "The approved amount has not been changed": "El monto aprobado aún no se ha modificado.",
+      "The approved amount history could not be loaded": "No se pudo cargar el historial del monto aprobado."
     },
     "permissions": {
       "actions": {
@@ -7670,7 +7687,9 @@
       "workingCapitalDiscountUpdated": "El descuento del préstamo de capital de trabajo se actualizó correctamente.",
       "identityDescriptionsUpdated": "Las descripciones de identidad se actualizaron correctamente.",
       "identityDescriptionsUpdateFailed": "Algunas descripciones de identidad no se pudieron actualizar.",
-      "unableToAdjustDiscountFee": "No se pudo ajustar la comisión de descuento."
+      "unableToAdjustDiscountFee": "No se pudo ajustar la comisión de descuento.",
+      "Approved amount changed": "Monto aprobado modificado",
+      "Available disbursement amount changed": "Monto disponible para desembolso modificado"
     },
     "selections": {
       "standingInstructions": {

@@ -3570,7 +3570,8 @@
       "Versions": "संस्करणहरू",
       "Session": "सत्र",
       "Unsaved Changes": "सुरक्षित नगरिएका परिवर्तनहरू",
-      "Why the last run failed": "अन्तिम रन किन असफल भयो"
+      "Why the last run failed": "अन्तिम रन किन असफल भयो",
+      "Approved Amount History": "स्वीकृत रकमको इतिहास"
     },
     "inputs": {
       "Search by name or GL code": "नाम वा GL कोडबाट खोज्नुहोस्",
@@ -5716,7 +5717,15 @@
       "Search reports": "नाम, विवरण वा प्यारामिटरबाट खोज्नुहोस्",
       "Search configurations": "नाम, विवरण वा मानद्वारा खोज्नुहोस्",
       "Search jobs by name or short name": "नाम वा छोटो नामद्वारा कार्यहरू खोज्नुहोस्",
-      "Select all": "सबै चयन गर्नुहोस्"
+      "Select all": "सबै चयन गर्नुहोस्",
+      "Applied Amount": "माग गरिएको रकम",
+      "Disbursed Amount": "वितरित रकम",
+      "Expected Tranches": "योजना गरिएका किस्ताहरू",
+      "Available Disbursement Amount": "वितरणका लागि उपलब्ध रकम",
+      "New Approved Amount": "नयाँ स्वीकृत रकम",
+      "New Available Disbursement Amount": "वितरणका लागि उपलब्ध नयाँ रकम",
+      "Date of Change": "परिवर्तन मिति",
+      "Old Approved Amount": "अघिल्लो स्वीकृत रकम"
     },
     "links": {
       "Community": "समुदाय",
@@ -5875,7 +5884,9 @@
       "Manage Dashboards": "ड्यासबोर्डहरू प्रबन्ध गर्नुहोस्",
       "Link to payment system": "भुक्तानी प्रणालीमा लिंक गर्नुहोस्",
       "Interbank Transfer": "अन्तर-बैंक स्थानान्तरण",
-      "Reporting Dashboard": "प्रतिवेदन ड्यासबोर्ड"
+      "Reporting Dashboard": "प्रतिवेदन ड्यासबोर्ड",
+      "Modify Approved Amount": "स्वीकृत रकम परिवर्तन गर्नुहोस्",
+      "Modify Available Disbursement Amount": "वितरणका लागि उपलब्ध रकम परिवर्तन गर्नुहोस्"
     },
     "placeholders": {
       "Add new server": "नयाँ सर्भर थप्नुहोस्",
@@ -7310,6 +7321,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Windows र Linux मा, फारम क्षेत्रहरूमा AltGr कुञ्जी संयोजनहरूले सर्टकटहरू ट्रिगर गर्दैनन्।",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "डेस्कटप प्रणाली सर्टकटहरूसँगको द्वन्द्वबाट बच्न रिपोर्ट चलाउनुहोस् ले P र बाहिर निस्कनु ले O प्रयोग गर्छ।",
       "Request sent for approval": "अनुरोध #{{commandId}} स्वीकृतिका लागि पठाइयो। जाँचकर्ताले जाँचकर्ता इनबक्समा स्वीकृत गरेपछि यो लागू हुन्छ।",
+      "Reschedule sent but penalties not waived": "पुनर्तालिका अनुरोध स्वीकृतिका लागि पठाइयो, तर चयन गरिएका सबै दण्ड छुट भएनन्। शुल्कहरू ट्याब जाँच गर्नुहोस्।",
       "Sent for approval": "अनुरोध स्वीकृतिका लागि पठाइयो। जाँचकर्ताले जाँचकर्ता इनबक्समा स्वीकृत गरेपछि यो लागू हुन्छ।",
       "No description": "विवरण छैन",
       "No reports found": "कुनै रिपोर्ट भेटिएन।",
@@ -7335,7 +7347,12 @@
       "No jobs match the filters": "फिल्टरसँग मेल खाने कुनै कार्य छैन।",
       "No scheduler jobs found": "कुनै अनुसूचक कार्य फेला परेन।",
       "This job has not run yet": "यो कार्य अहिलेसम्म चलेको छैन।",
-      "No error message was recorded": "कुनै त्रुटि सन्देश रेकर्ड गरिएको छैन।"
+      "No error message was recorded": "कुनै त्रुटि सन्देश रेकर्ड गरिएको छैन।",
+      "No amount can be accepted for this loan": "यस ऋणका लागि अनुमति दिइएको दायरामा कुनै रकम पर्दैन।",
+      "Allowed range": "अनुमति: {{min}} देखि {{max}} सम्म",
+      "After this change": "यो परिवर्तनपछि स्वीकृत रकम {{approved}} हुनेछ र वितरणका लागि {{available}} उपलब्ध हुनेछ।",
+      "The approved amount has not been changed": "स्वीकृत रकम अहिलेसम्म परिवर्तन गरिएको छैन।",
+      "The approved amount history could not be loaded": "स्वीकृत रकमको इतिहास लोड गर्न सकिएन।"
     },
     "permissions": {
       "actions": {
@@ -7675,7 +7692,9 @@
       "workingCapitalDiscountUpdated": "कार्यशील पूँजी ऋणको छुट सफलतापूर्वक अपडेट गरिएको छ।",
       "identityDescriptionsUpdated": "पहिचान विवरणहरू सफलतापूर्वक अद्यावधिक भए।",
       "identityDescriptionsUpdateFailed": "केही पहिचान विवरणहरू अद्यावधिक गर्न असफल भए।",
-      "unableToAdjustDiscountFee": "छुट शुल्क समायोजन गर्न सकिएन।"
+      "unableToAdjustDiscountFee": "छुट शुल्क समायोजन गर्न सकिएन।",
+      "Approved amount changed": "स्वीकृत रकम परिवर्तन गरियो",
+      "Available disbursement amount changed": "वितरणका लागि उपलब्ध रकम परिवर्तन गरियो"
     },
     "selections": {
       "standingInstructions": {

@@ -266,8 +266,8 @@ export class WebAppComponent implements OnInit, OnDestroy {
           .onAction()
           .subscribe(() => this.router.navigate(action.commands, { queryParams: action.queryParams }));
       }
-      // Handle hover behavior
-      this.handleSnackbarHover(snackBarRef, 2000);
+      // Handle hover behavior. An alert with a button to click needs more time than one that is only read.
+      this.handleSnackbarHover(snackBarRef, action ? 10000 : 2000);
     });
 
     this.buttonConfig = new KeyboardShortcutsConfiguration();

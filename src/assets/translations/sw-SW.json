@@ -3570,7 +3570,8 @@
       "Versions": "Matoleo",
       "Session": "Kipindi",
       "Unsaved Changes": "Mabadiliko ambayo hayajahifadhiwa",
-      "Why the last run failed": "Kwa nini uendeshaji wa mwisho ulishindwa"
+      "Why the last run failed": "Kwa nini uendeshaji wa mwisho ulishindwa",
+      "Approved Amount History": "Historia ya kiasi kilichoidhinishwa"
     },
     "inputs": {
       "Search by name or GL code": "Tafuta kwa jina au msimbo wa GL",
@@ -5716,7 +5717,15 @@
       "Search reports": "Tafuta kwa jina, maelezo au kigezo",
       "Search configurations": "Tafuta kwa jina, maelezo au thamani",
       "Search jobs by name or short name": "Tafuta kazi kwa jina au jina fupi",
-      "Select all": "Chagua zote"
+      "Select all": "Chagua zote",
+      "Applied Amount": "Kiasi kilichoombwa",
+      "Disbursed Amount": "Kiasi kilichotolewa",
+      "Expected Tranches": "Awamu zilizopangwa",
+      "Available Disbursement Amount": "Kiasi kinachopatikana kwa utoaji",
+      "New Approved Amount": "Kiasi kipya kilichoidhinishwa",
+      "New Available Disbursement Amount": "Kiasi kipya kinachopatikana kwa utoaji",
+      "Date of Change": "Tarehe ya mabadiliko",
+      "Old Approved Amount": "Kiasi cha awali kilichoidhinishwa"
     },
     "links": {
       "Community": "Jumuiya",
@@ -5875,7 +5884,9 @@
       "Link to payment system": "Unganisha kwenye mfumo wa malipo",
       "Interbank Transfer": "Uhamisho Baina ya Benki",
       "Reporting Dashboard": "Dashibodi ya Ripoti",
-      "Assign Staff": "Kabidhi Mfanyakazi"
+      "Assign Staff": "Kabidhi Mfanyakazi",
+      "Modify Approved Amount": "Badilisha kiasi kilichoidhinishwa",
+      "Modify Available Disbursement Amount": "Badilisha kiasi kinachopatikana kwa utoaji"
     },
     "placeholders": {
       "Add new server": "Ongeza seva mpya",
@@ -7310,6 +7321,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Kwenye Windows na Linux, mikusanyiko ya vitufe vya AltGr kwenye sehemu za fomu haianzishi mikato.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Endesha Ripoti inatumia P na Ondoka inatumia O ili kuepuka migongano na mikato ya mfumo wa kompyuta ya mezani.",
       "Request sent for approval": "Ombi #{{commandId}} limetumwa kwa idhini. Litaanza kutumika mkaguzi atakapoliidhinisha kwenye kisanduku cha mkaguzi.",
+      "Reschedule sent but penalties not waived": "Ombi la kupanga upya limetumwa kwa idhini, lakini si adhabu zote zilizochaguliwa zilizosamehewa. Angalia kichupo cha Malipo.",
       "Sent for approval": "Ombi limetumwa kwa idhini. Litaanza kutumika mkaguzi atakapoliidhinisha kwenye kisanduku cha mkaguzi.",
       "No description": "Hakuna maelezo",
       "No reports found": "Hakuna ripoti zilizopatikana.",
@@ -7335,7 +7347,12 @@
       "No jobs match the filters": "Hakuna kazi zinazolingana na vichujio.",
       "No scheduler jobs found": "Hakuna kazi za mratibu zilizopatikana.",
       "This job has not run yet": "Kazi hii bado haijaendeshwa.",
-      "No error message was recorded": "Hakuna ujumbe wa hitilafu uliorekodiwa."
+      "No error message was recorded": "Hakuna ujumbe wa hitilafu uliorekodiwa.",
+      "No amount can be accepted for this loan": "Hakuna kiasi kinachotoshea katika kiwango kinachoruhusiwa kwa mkopo huu.",
+      "Allowed range": "Kinachoruhusiwa: {{min}} hadi {{max}}",
+      "After this change": "Baada ya mabadiliko haya kiasi kilichoidhinishwa ni {{approved}} na {{available}} kinapatikana kwa utoaji.",
+      "The approved amount has not been changed": "Kiasi kilichoidhinishwa bado hakijabadilishwa.",
+      "The approved amount history could not be loaded": "Historia ya kiasi kilichoidhinishwa haikuweza kupakiwa."
     },
     "permissions": {
       "actions": {
@@ -7675,7 +7692,9 @@
       "workingCapitalDiscountUpdated": "Punguzo la mkopo wa mtaji wa kufanya kazi limefanikiwa kusasishwa.",
       "identityDescriptionsUpdated": "Maelezo ya vitambulisho yamesasishwa kwa mafanikio.",
       "identityDescriptionsUpdateFailed": "Baadhi ya maelezo ya vitambulisho hayakuweza kusasishwa.",
-      "unableToAdjustDiscountFee": "Imeshindwa kurekebisha ada ya punguzo."
+      "unableToAdjustDiscountFee": "Imeshindwa kurekebisha ada ya punguzo.",
+      "Approved amount changed": "Kiasi kilichoidhinishwa kimebadilishwa",
+      "Available disbursement amount changed": "Kiasi kinachopatikana kwa utoaji kimebadilishwa"
     },
     "selections": {
       "standingInstructions": {

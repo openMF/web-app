@@ -3573,7 +3573,8 @@
       "Versions": "Versions",
       "Session": "Session",
       "Unsaved Changes": "Unsaved Changes",
-      "Why the last run failed": "Why the last run failed"
+      "Why the last run failed": "Why the last run failed",
+      "Approved Amount History": "Approved Amount History"
     },
     "inputs": {
       "Search by name or GL code": "Search by name or GL code",
@@ -5717,7 +5718,15 @@
       "Search reports": "Search by name, description or parameter",
       "Search configurations": "Search by name, description or value",
       "Search jobs by name or short name": "Search jobs by name or short name",
-      "Select all": "Select all"
+      "Select all": "Select all",
+      "Applied Amount": "Applied Amount",
+      "Disbursed Amount": "Disbursed Amount",
+      "Expected Tranches": "Expected Tranches",
+      "Available Disbursement Amount": "Available Disbursement Amount",
+      "New Approved Amount": "New Approved Amount",
+      "New Available Disbursement Amount": "New Available Disbursement Amount",
+      "Date of Change": "Date of Change",
+      "Old Approved Amount": "Old Approved Amount"
     },
     "links": {
       "Community": "Community",
@@ -5876,7 +5885,9 @@
       "Approve Additional Shares": "Approve Additional Shares",
       "Reject Additional Shares": "Reject Additional Shares",
       "Manage Dashboards": "Manage Dashboards",
-      "Reporting Dashboard": "Reporting Dashboard"
+      "Reporting Dashboard": "Reporting Dashboard",
+      "Modify Approved Amount": "Modify Approved Amount",
+      "Modify Available Disbursement Amount": "Modify Available Disbursement Amount"
     },
     "placeholders": {
       "# Remittance": "# Remittance",
@@ -7311,6 +7322,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.",
       "Request sent for approval": "Request #{{commandId}} was sent for approval. It takes effect once a checker approves it in the Checker Inbox.",
+      "Reschedule sent but penalties not waived": "The reschedule request was sent for approval, but not all selected penalties were waived. Check the Charges tab.",
       "Sent for approval": "The request was sent for approval. It takes effect once a checker approves it in the Checker Inbox.",
       "No description": "No description",
       "No reports found": "No reports found.",
@@ -7336,7 +7348,12 @@
       "No jobs match the filters": "No jobs match the filters.",
       "No scheduler jobs found": "No scheduler jobs found.",
       "This job has not run yet": "This job has not run yet.",
-      "No error message was recorded": "No error message was recorded."
+      "No error message was recorded": "No error message was recorded.",
+      "No amount can be accepted for this loan": "No amount fits the allowed range for this loan.",
+      "Allowed range": "Allowed: {{min}} to {{max}}",
+      "After this change": "After this change the approved amount is {{approved}} and {{available}} is available to disburse.",
+      "The approved amount has not been changed": "The approved amount has not been changed yet.",
+      "The approved amount history could not be loaded": "The approved amount history could not be loaded."
     },
     "permissions": {
       "actions": {
@@ -7676,7 +7693,9 @@
       "workingCapitalDiscountUpdated": "Working capital discount was updated successfully.",
       "identityDescriptionsUpdated": "Identity descriptions updated successfully.",
       "identityDescriptionsUpdateFailed": "Some identity descriptions failed to update.",
-      "unableToAdjustDiscountFee": "Unable to adjust the discount fee."
+      "unableToAdjustDiscountFee": "Unable to adjust the discount fee.",
+      "Approved amount changed": "Approved amount changed",
+      "Available disbursement amount changed": "Available disbursement amount changed"
     },
     "cbild": {
       "fields": {
