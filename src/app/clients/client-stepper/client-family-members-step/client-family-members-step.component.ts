@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, Input, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Input, inject } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 
 /** Custom Components */
@@ -54,6 +54,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 export class ClientFamilyMembersStepComponent {
   dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Cient Template */
   @Input() clientTemplate: any;
@@ -84,6 +85,7 @@ export class ClientFamilyMembersStepComponent {
       this.memberDialogRef = undefined;
       if (response?.member) {
         this.clientFamilyMembers.push(response.member);
+        this.changeDetectorRef.markForCheck();
       }
     });
   }
@@ -108,6 +110,7 @@ export class ClientFamilyMembersStepComponent {
       this.memberDialogRef = undefined;
       if (response?.member) {
         this.clientFamilyMembers.splice(index, 1, response.member);
+        this.changeDetectorRef.markForCheck();
       }
     });
   }
@@ -122,6 +125,7 @@ export class ClientFamilyMembersStepComponent {
     deleteFamilyMemberDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
         this.clientFamilyMembers.splice(index, 1);
+        this.changeDetectorRef.markForCheck();
       }
     });
   }
