@@ -30,12 +30,13 @@ const check = {
   reference: 'CHK-71',
   client: 'Synthetic client',
   currencyCode: 'MXN',
-  amount: '250.00',
+  amount: '250.000000',
   status: 'PENDING_COLLECTION'
 };
+// Amounts carry the six decimals of the database column, as the real endpoints return them.
 const denominations = [
-  { denominationId: 'mxn-500', type: 'BILL', value: '500.00', availableQuantity: 4 },
-  { denominationId: 'mxn-10', type: 'COIN', value: '10.00', availableQuantity: 20 }
+  { denominationId: 'mxn-500', type: 'BILL', value: '500.000000', availableQuantity: 4 },
+  { denominationId: 'mxn-10', type: 'COIN', value: '10.000000', availableQuantity: 20 }
 ];
 const context = {
   businessDate: '2026-12-06',
@@ -61,11 +62,13 @@ const record = {
   currencies: [
     {
       currencyCode: 'MXN',
-      cash: '1000.00',
-      checks: '250.00',
+      cash: '1000.000000',
+      checks: '250.000000',
       vouchers: '0',
-      totalToCollect: '1250.00',
-      cashDenominations: [{ denominationId: 'mxn-500', type: 'BILL', value: '500.00', quantity: 2, amount: '1000.00' }],
+      totalToCollect: '1250.000000',
+      cashDenominations: [
+        { denominationId: 'mxn-500', type: 'BILL', value: '500.000000', quantity: 2, amount: '1000.000000' }
+      ],
       selectedChecks: [check]
     }
   ]
@@ -117,7 +120,13 @@ test.beforeEach(async ({ page }) => {
     } else if (path.endsWith('/cash-drawer-pickups/checks')) {
       await route.fulfill({ json: [check] });
     } else if (request.method() === 'POST' && path.includes('/cash-drawer-pickups')) {
-      posts.push({ path, body: request.postDataJSON() });
+      const body = request.postDataJSON();
+      posts.push({ path, body });
+      if (body.authorizationCredential === 'wrong-code') {
+        const code = 'error.msg.base.teller.pickup.authorization.invalid';
+        await route.fulfill({ status: 403, json: { errors: [{ userMessageGlobalisationCode: code }] } });
+        return;
+      }
       await route.fulfill({ json: path.endsWith('/preview') ? record : completed });
     } else if (path.endsWith('/cash-drawer-pickups/9/receipt')) {
       await route.fulfill({ json: completed });
@@ -200,7 +209,7 @@ test('C: Refresh recovers once configuration is complete', async ({ page }, test
   const continueButton = page.getByRole('button', { name: 'Continue', exact: true });
   await expect(continueButton).toBeDisabled();
   await page.locator('[data-denomination="mxn-500"]').fill('2');
-  await expect(page.getByText('Total To Collect: 1000.00')).toBeVisible();
+  await expect(page.getByText('Total To Collect: 1,000.00')).toBeVisible();
   await expect(continueButton).toBeEnabled();
   await page.screenshot({ path: testInfo.outputPath('c-recovered.png'), fullPage: true });
   expect(posts).toEqual([]);
@@ -208,15 +217,23 @@ test('C: Refresh recovers once configuration is complete', async ({ page }, test
 
 test('D: previews and completes an authorized cash and check pickup', async ({ page }, testInfo) => {
   await open(page, ['ALL_FUNCTIONS'], context);
-  await page.locator('[data-denomination="mxn-500"]').fill('2');
+  await expect(page.locator('mat-row mat-cell:first-child')).toHaveText([
+    '500.00',
+    '10.00'
+  ]);
+  await page.getByLabel('Pickup Quantity · 500.00').fill('2');
   await page.getByRole('button', { name: /Select Checks/ }).click();
   const checks = page.getByRole('dialog');
+  await expect(checks).toContainText('Amount: 250.00');
   await checks.getByRole('checkbox').check();
   await checks.getByRole('button', { name: 'Accept', exact: true }).click();
-  await expect(page.getByText('Total To Collect: 1250.00')).toBeVisible();
+  await expect(page.getByText('Total To Collect: 1,250.00')).toBeVisible();
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   const confirm = page.getByRole('dialog');
   await expect(confirm.getByRole('heading', { name: 'Confirm Transaction' })).toBeVisible();
+  await expect(confirm.locator('mifosx-pickup-summary section')).toHaveText(
+    /Currency: MXN\s*Cash: 1,000\.00\s*Checks: 250\.00\s*Total To Collect: 1,250\.00/
+  );
   expect(posts.map((p) => p.path.split('/').pop())).toEqual(['preview']);
   expect(posts[0].body).toMatchObject({
     cashierId: 31,
@@ -239,7 +256,36 @@ test('D: previews and completes an authorized cash and check pickup', async ({ p
   });
   await page.getByRole('button', { name: 'Print Receipt' }).click();
   await expect(page.locator('.receipt')).toContainText('PICKUP-9');
+  await expect(page.locator('.receipt')).toContainText('Denomination: 500.00 · Pickup Quantity: 2 · Amount: 1,000.00');
+  await expect(page.locator('.receipt')).not.toContainText('.000000');
   await page.screenshot({ path: testInfo.outputPath('d-receipt.png'), fullPage: true });
   const stored = await page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }));
   expect(stored).not.toContain('synthetic-code');
+});
+
+test('E: explains who must authorize, and keeps the selection when nobody does', async ({ page }) => {
+  await open(page, ['ALL_FUNCTIONS'], context);
+  await page.getByLabel('Pickup Quantity · 500.00').fill('2');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  const confirm = dialog.getByRole('button', { name: 'Confirm', exact: true });
+  await expect(dialog).toContainText('The destination head teller (Synthetic Head) must authorize every pickup');
+  await expect(confirm).toBeDisabled();
+  await dialog.getByLabel('Authorization Code').fill('wrong-code');
+  await dialog.getByLabel('Head Teller Username').fill('Synthetic tester');
+  await dialog.getByLabel('Authorization Code').focus();
+  await expect(dialog).toContainText('You cannot authorize your own pickup.');
+  await expect(confirm).toBeDisabled();
+  await dialog.getByLabel('Head Teller Username').fill('synthetic-head');
+  await confirm.click();
+  await expect(dialog.getByRole('alert')).toContainText('Only Synthetic Head can authorize this pickup');
+  await expect(dialog.getByLabel('Authorization Code')).toHaveValue('');
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(page.getByText('This pickup has not been collected yet, and your selection is kept.')).toBeVisible();
+  await expect(page.getByLabel('Pickup Quantity · 500.00')).toHaveValue('2');
+  await expect(page.getByRole('button', { name: 'Continue', exact: true })).toBeEnabled();
+  expect(posts.map((p) => p.path.split('/').pop())).toEqual([
+    'preview',
+    'cash-drawer-pickups'
+  ]);
 });

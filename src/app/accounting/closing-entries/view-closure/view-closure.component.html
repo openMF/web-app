@@ -32,7 +32,7 @@
             {{ 'labels.inputs.Closure Date' | translate }}
           </div>
           <div class="flex-50">
-            {{ glAccountClosure.closingDate }}
+            {{ glAccountClosure.closingDate | dateFormat }}
           </div>
           <div class="flex-50 header">
             {{ 'labels.inputs.Closed By' | translate }}
@@ -50,13 +50,13 @@
             {{ 'labels.inputs.Updated on' | translate }}
           </div>
           <div class="flex-50">
-            {{ glAccountClosure.lastUpdatedDate }}
+            {{ glAccountClosure.lastUpdatedDate | dateFormat }}
           </div>
           <div class="flex-50 header">
             {{ 'labels.inputs.Closure Creation Date' | translate }}
           </div>
           <div class="flex-50">
-            {{ glAccountClosure.createdDate }}
+            {{ glAccountClosure.createdDate | dateFormat }}
           </div>
           <div class="flex-50 header">
             {{ 'labels.inputs.Comments' | translate }}

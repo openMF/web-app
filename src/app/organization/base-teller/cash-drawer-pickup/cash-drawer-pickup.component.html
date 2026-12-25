@@ -108,7 +108,7 @@
               <mat-table [dataSource]="row.denominations" [attr.aria-label]="row.currencyCode">
                 <ng-container matColumnDef="denomination">
                   <mat-header-cell *matHeaderCellDef>{{ 'cashPickup.denomination' | translate }}</mat-header-cell>
-                  <mat-cell *matCellDef="let line">{{ line.value }}</mat-cell>
+                  <mat-cell *matCellDef="let line">{{ line.value | withdrawalMoney: row.decimalPlaces }}</mat-cell>
                 </ng-container>
                 <ng-container matColumnDef="type">
                   <mat-header-cell *matHeaderCellDef>{{ 'cashPickup.type' | translate }}</mat-header-cell>
@@ -127,7 +127,8 @@
                   <mat-cell *matCellDef="let line; let i = index">
                     <mat-form-field>
                       <mat-label
-                        >{{ 'cashPickup.quantity' | translate }} · {{ line.value }} {{ row.currencyCode }}</mat-label
+                        >{{ 'cashPickup.quantity' | translate }} ·
+                        {{ line.value | withdrawalMoney: row.decimalPlaces }}</mat-label
                       >
                       <input
                         matInput
@@ -149,22 +150,38 @@
                 <ng-container matColumnDef="amount">
                   <mat-header-cell *matHeaderCellDef>{{ 'cashPickup.amount' | translate }}</mat-header-cell>
                   <mat-cell *matCellDef="let line; let i = index"
-                    >{{ 'cashPickup.amount' | translate }}: {{ amount(row, i) }}</mat-cell
+                    >{{ 'cashPickup.amount' | translate }}:
+                    {{ amount(row, i) | withdrawalMoney: row.decimalPlaces }}</mat-cell
                   >
                 </ng-container>
                 <mat-header-row *matHeaderRowDef="columns" class="denomination headings" />
                 <mat-row *matRowDef="let line; columns: columns" class="denomination" />
               </mat-table>
               <div class="totals" aria-live="polite">
-                <p>{{ 'cashPickup.totalBills' | translate }}: {{ total(row, 'BILL') }}</p>
-                <p>{{ 'cashPickup.totalCoins' | translate }}: {{ total(row, 'COIN') }}</p>
-                <p>{{ 'cashPickup.totalCash' | translate }}: {{ total(row) }}</p>
-                <p>{{ 'cashPickup.totalChecks' | translate }}: {{ total(row, 'CHECK') }}</p>
                 <p>
-                  <strong>{{ 'cashPickup.total' | translate }}: {{ total(row, 'TOTAL') }}</strong>
+                  {{ 'cashPickup.totalBills' | translate }}:
+                  {{ total(row, 'BILL') | withdrawalMoney: row.decimalPlaces }}
+                </p>
+                <p>
+                  {{ 'cashPickup.totalCoins' | translate }}:
+                  {{ total(row, 'COIN') | withdrawalMoney: row.decimalPlaces }}
+                </p>
+                <p>{{ 'cashPickup.totalCash' | translate }}: {{ total(row) | withdrawalMoney: row.decimalPlaces }}</p>
+                <p>
+                  {{ 'cashPickup.totalChecks' | translate }}:
+                  {{ total(row, 'CHECK') | withdrawalMoney: row.decimalPlaces }}
+                </p>
+                <p>
+                  <strong
+                    >{{ 'cashPickup.total' | translate }}:
+                    {{ total(row, 'TOTAL') | withdrawalMoney: row.decimalPlaces }}</strong
+                  >
                 </p>
               </div>
             </section>
+          }
+          @if (awaitingAuthorization) {
+            <p class="awaiting-authorization" role="status">{{ 'cashPickup.awaitingAuthorization' | translate }}</p>
           }
           <div class="actions">
             <button mat-button type="button" (click)="refresh()" [disabled]="busy || loading">

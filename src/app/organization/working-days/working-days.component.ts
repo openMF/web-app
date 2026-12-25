@@ -9,6 +9,7 @@
 /** Angular Imports */
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   OnInit,
   TemplateRef,
@@ -20,7 +21,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, FormBuilder, FormArray, FormControl, ReactiveFormsModule } from '@angular/forms';
-import { take } from 'rxjs';
+import { finalize, take } from 'rxjs';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -61,11 +62,14 @@ export class WorkingDaysComponent implements OnInit, AfterViewInit {
   private dialog = inject(MatDialog);
   private configurationWizardService = inject(ConfigurationWizardService);
   private popoverService = inject(PopoverService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Working days form. */
   workingDaysForm: FormGroup;
   /** Working days data. */
   workingDaysData: any;
+  /** True while the request is running, so a second click can't send it again. */
+  isSubmitting = false;
   /** Week days */
   weekDays = [
     { name: 'Monday', value: 'MO', checked: false },
@@ -150,7 +154,12 @@ export class WorkingDaysComponent implements OnInit, AfterViewInit {
    * if successful redirects to organization view.
    */
   submit() {
-    const workingDays = this.workingDaysForm.value;
+    if (this.isSubmitting) {
+      return;
+    }
+    this.isSubmitting = true;
+    // Copy the value. Changing it directly would overwrite the ticked days in the form.
+    const workingDays = { ...this.workingDaysForm.value };
     // TODO: Update once language and date settings are setup
     workingDays.locale = this.settingsService.language.code;
     let recurrence = recurrenceDefaultValue;
@@ -162,7 +171,13 @@ export class WorkingDaysComponent implements OnInit, AfterViewInit {
     workingDays.recurrence = recurrence;
     this.organizationService
       .updateWorkingDays(workingDays)
-      .pipe(take(1))
+      .pipe(
+        take(1),
+        finalize(() => {
+          this.isSubmitting = false;
+          this.cdr.markForCheck();
+        })
+      )
       .subscribe((response) => {
         if (this.configurationWizardService.showDefineWorkingDays) {
           this.configurationWizardService.showDefineWorkingDays = false;

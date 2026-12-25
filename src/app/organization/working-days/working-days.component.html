@@ -42,11 +42,13 @@
       </mat-card-content>
 
       <mat-card-actions class="layout-row align-center gap-5px responsive-column">
-        <button mat-raised-button [routerLink]="['../']">{{ 'labels.buttons.Cancel' | translate }}</button>
+        <button type="button" mat-raised-button [routerLink]="['../']">
+          {{ 'labels.buttons.Cancel' | translate }}
+        </button>
         <button
           mat-raised-button
           color="primary"
-          [disabled]="workingDaysForm.pristine"
+          [disabled]="workingDaysForm.pristine || isSubmitting"
           *mifosxHasPermission="'UPDATE_WORKINGDAYS'"
         >
           {{ 'labels.buttons.Submit' | translate }}

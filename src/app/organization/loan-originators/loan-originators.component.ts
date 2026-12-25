@@ -18,7 +18,7 @@ import {
   DestroyRef
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { take } from 'rxjs';
+import { switchMap } from 'rxjs';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import {
@@ -34,7 +34,7 @@ import {
   MatRowDef,
   MatRow
 } from '@angular/material/table';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 
 /** Custom Services */
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -79,7 +79,6 @@ import { ExternalIdentifierComponent } from 'app/shared/external-identifier/exte
 })
 export class LoanOriginatorsComponent implements OnInit {
   private route = inject(ActivatedRoute);
-  private router = inject(Router);
   private organizationService = inject(OrganizationService);
   private destroyRef = inject(DestroyRef);
   private translateService = inject(TranslateService);
@@ -98,7 +97,7 @@ export class LoanOriginatorsComponent implements OnInit {
     'actions'
   ];
   /** Data source for Loan Originators table. */
-  dataSource: MatTableDataSource<any>;
+  dataSource: MatTableDataSource<LoanOriginator>;
 
   /** Paginator for Loan Originators table. */
   @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
@@ -138,10 +137,33 @@ export class LoanOriginatorsComponent implements OnInit {
    */
   setLoanOriginators() {
     this.dataSource = new MatTableDataSource(this.loanOriginatorsData);
+    // The types are objects, so sort by the name that the table shows.
+    const defaultAccessor = this.dataSource.sortingDataAccessor;
+    this.dataSource.sortingDataAccessor = (loanOriginator: LoanOriginator, column: string) =>
+      column === 'originatorType' || column === 'channelType'
+        ? (loanOriginator[column]?.name ?? '')
+        : defaultAccessor(loanOriginator, column);
+    this.dataSource.filterPredicate = (loanOriginator: LoanOriginator, filter: string) =>
+      [
+        loanOriginator.id,
+        loanOriginator.name,
+        loanOriginator.externalId,
+        loanOriginator.status,
+        loanOriginator.originatorType?.name,
+        loanOriginator.channelType?.name
+      ].some((value) =>
+        String(value ?? '')
+          .toLowerCase()
+          .includes(filter)
+      );
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
   }
 
+  /**
+   * Asks for confirmation, deletes the Loan Originator and reloads the table.
+   * @param {LoanOriginator} loanOriginator Loan Originator to delete.
+   */
   deleteLoanOriginator(loanOriginator: LoanOriginator): void {
     const deleteCodeDialogRef = this.dialog.open(DeleteDialogComponent, {
       data: {
@@ -149,12 +171,14 @@ export class LoanOriginatorsComponent implements OnInit {
       }
     });
     deleteCodeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      // The response is undefined when the dialog is closed with Escape or by clicking outside it.
+      if (response?.delete) {
         this.organizationService
           .deleteLoanOriginator(loanOriginator.id)
-          .pipe(take(1))
-          .subscribe(() => {
-            this.router.navigate(['/organization/manage-loan-originators']);
+          .pipe(switchMap(() => this.organizationService.getLoanOriginators()))
+          .subscribe((loanOriginators: LoanOriginator[]) => {
+            this.loanOriginatorsData = loanOriginators;
+            this.dataSource.data = loanOriginators;
           });
       }
     });

@@ -3572,7 +3572,8 @@
       "Versions": "Versionen",
       "Session": "Sitzung",
       "Unsaved Changes": "Nicht gespeicherte Änderungen",
-      "Why the last run failed": "Warum der letzte Lauf fehlgeschlagen ist"
+      "Why the last run failed": "Warum der letzte Lauf fehlgeschlagen ist",
+      "Approved Amount History": "Verlauf des genehmigten Betrags"
     },
     "inputs": {
       "Search by name or GL code": "Nach Name oder Hauptbuchcode suchen",
@@ -5718,7 +5719,15 @@
       "Search reports": "Nach Name, Beschreibung oder Parameter suchen",
       "Search configurations": "Nach Name, Beschreibung oder Wert suchen",
       "Search jobs by name or short name": "Jobs nach Name oder Kurzname suchen",
-      "Select all": "Alle auswählen"
+      "Select all": "Alle auswählen",
+      "Applied Amount": "Beantragter Betrag",
+      "Disbursed Amount": "Ausgezahlter Betrag",
+      "Expected Tranches": "Geplante Tranchen",
+      "Available Disbursement Amount": "Verfügbarer Auszahlungsbetrag",
+      "New Approved Amount": "Neuer genehmigter Betrag",
+      "New Available Disbursement Amount": "Neuer verfügbarer Auszahlungsbetrag",
+      "Date of Change": "Datum der Änderung",
+      "Old Approved Amount": "Bisheriger genehmigter Betrag"
     },
     "links": {
       "Community": "Gemeinschaft",
@@ -5877,7 +5886,9 @@
       "Manage Dashboards": "Dashboards verwalten",
       "Link to payment system": "Mit Zahlungssystem verknüpfen",
       "Interbank Transfer": "Interbankenüberweisung",
-      "Reporting Dashboard": "Berichts-Dashboard"
+      "Reporting Dashboard": "Berichts-Dashboard",
+      "Modify Approved Amount": "Genehmigten Betrag ändern",
+      "Modify Available Disbursement Amount": "Verfügbaren Auszahlungsbetrag ändern"
     },
     "placeholders": {
       "Add new server": "Neuen Server hinzufügen",
@@ -7312,6 +7323,7 @@
       "On Windows and Linux, AltGr key combinations in form fields do not trigger shortcuts.": "Unter Windows und Linux lösen AltGr-Tastenkombinationen in Formularfeldern keine Tastaturkürzel aus.",
       "Run Report uses P and Logout uses O to avoid conflicts with desktop system shortcuts.": "Bericht ausführen verwendet P und Abmelden verwendet O, um Konflikte mit Desktop-Systemkürzeln zu vermeiden.",
       "Request sent for approval": "Anfrage #{{commandId}} wurde zur Genehmigung gesendet. Sie wird wirksam, sobald ein Prüfer sie im Prüfer-Posteingang genehmigt.",
+      "Reschedule sent but penalties not waived": "Die Umschuldungsanfrage wurde zur Genehmigung gesendet, aber nicht alle ausgewählten Strafen wurden erlassen. Prüfen Sie die Registerkarte Gebühren.",
       "Sent for approval": "Die Anfrage wurde zur Genehmigung gesendet. Sie wird wirksam, sobald ein Prüfer sie im Prüfer-Posteingang genehmigt.",
       "No description": "Keine Beschreibung",
       "No reports found": "Keine Berichte gefunden.",
@@ -7337,7 +7349,12 @@
       "No jobs match the filters": "Keine Jobs entsprechen den Filtern.",
       "No scheduler jobs found": "Keine Planer-Jobs gefunden.",
       "This job has not run yet": "Dieser Job wurde noch nicht ausgeführt.",
-      "No error message was recorded": "Es wurde keine Fehlermeldung aufgezeichnet."
+      "No error message was recorded": "Es wurde keine Fehlermeldung aufgezeichnet.",
+      "No amount can be accepted for this loan": "Für diesen Kredit liegt kein Betrag im zulässigen Bereich.",
+      "Allowed range": "Zulässig: {{min}} bis {{max}}",
+      "After this change": "Nach dieser Änderung beträgt der genehmigte Betrag {{approved}} und {{available}} stehen zur Auszahlung bereit.",
+      "The approved amount has not been changed": "Der genehmigte Betrag wurde noch nicht geändert.",
+      "The approved amount history could not be loaded": "Der Verlauf des genehmigten Betrags konnte nicht geladen werden."
     },
     "permissions": {
       "actions": {
@@ -7578,7 +7595,9 @@
       "workingCapitalDiscountUpdated": "Betriebskapitalrabatt wurde erfolgreich aktualisiert.",
       "identityDescriptionsUpdated": "Die Beschreibungen der Ausweisdokumente wurden erfolgreich aktualisiert.",
       "identityDescriptionsUpdateFailed": "Einige Beschreibungen der Ausweisdokumente konnten nicht aktualisiert werden.",
-      "unableToAdjustDiscountFee": "Die Rabattgebühr konnte nicht angepasst werden."
+      "unableToAdjustDiscountFee": "Die Rabattgebühr konnte nicht angepasst werden.",
+      "Approved amount changed": "Genehmigter Betrag geändert",
+      "Available disbursement amount changed": "Verfügbarer Auszahlungsbetrag geändert"
     },
     "selections": {
       "standingInstructions": {
@@ -9552,7 +9571,13 @@
     "forbidden": "Keine Berechtigung für diesen Vorgang.",
     "conflict": "Bestand geändert oder Transaktion ausstehend. Erneut versuchen.",
     "unavailable": "Abholung kann nicht abgeschlossen werden",
-    "retryHint": "Ergebnis unbekannt. Autorisierung erneut eingeben, um dieselbe Abholung sicher zu wiederholen."
+    "retryHint": "Ergebnis unbekannt. Autorisierung erneut eingeben, um dieselbe Abholung sicher zu wiederholen.",
+    "authorizationTitle": "Autorisierung durch den Hauptkassierer",
+    "authorizationRequired": "Der empfangende Hauptkassierer ({{headTeller}}) muss jede Abholung autorisieren, weil Bargeld und Schecks in dessen Kasse übergehen. Bitten Sie diese Person, hier den eigenen Benutzernamen und das eigene Passwort einzugeben. Geben Sie Passwörter niemals weiter.",
+    "authorizationCodeHint": "Das eigene Passwort des Hauptkassierers",
+    "authorizationRejected": "Es wurde nichts abgeholt. Prüfen Sie Benutzername und Passwort. Nur {{headTeller}} kann diese Abholung autorisieren und benötigt dafür die entsprechende Berechtigung.",
+    "selfAuthorization": "Sie können Ihre eigene Abholung nicht autorisieren.",
+    "awaitingAuthorization": "Diese Abholung wurde noch nicht ausgeführt und Ihre Auswahl bleibt erhalten. Wählen Sie Weiter, sobald der Hauptkassierer sie autorisieren kann."
   },
   "accountTransfer": {
     "title": "Überweisungen zwischen Konten",

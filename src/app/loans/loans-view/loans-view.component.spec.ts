@@ -228,6 +228,50 @@ describe('LoansViewComponent', () => {
     expect(fixture.nativeElement.textContent).not.toContain('labels.inputs.Past Due Days');
   });
 
+  describe('approved amount actions', () => {
+    const optionNames = (component: LoansViewComponent): string[] =>
+      (component.buttonConfig?.options ?? []).map((option: { name: string }) => option.name);
+
+    it('offers both amount changes under More on an active loan', () => {
+      seedActiveLoan();
+
+      expect(optionNames(createComponent())).toEqual(
+        expect.arrayContaining([
+          'Modify Approved Amount',
+          'Modify Available Disbursement Amount'
+        ])
+      );
+    });
+
+    it('offers both amount changes under More on an approved loan', () => {
+      routeData$.next({
+        loanDetailsData: { ...loanDetailsData, status: { waitingForDisbursal: true, value: 'Approved' } }
+      });
+
+      expect(optionNames(createComponent())).toEqual(
+        expect.arrayContaining([
+          'Modify Approved Amount',
+          'Modify Available Disbursement Amount'
+        ])
+      );
+    });
+
+    it('withholds them before approval and on Working Capital loans', () => {
+      routeData$.next({
+        loanDetailsData: {
+          ...loanDetailsData,
+          status: { pendingApproval: true, value: 'Submitted and pending approval' }
+        }
+      });
+      expect(optionNames(createComponent())).not.toContain('Modify Approved Amount');
+
+      seedActiveLoan();
+      expect(optionNames(createComponent({ isLoanProduct: false, isWorkingCapital: true }))).not.toContain(
+        'Modify Approved Amount'
+      );
+    });
+  });
+
   describe('action menu on an active loan', () => {
     it('offers Prepay Loan whether or not the product recalculates interest', () => {
       seedActiveLoan({ isInterestRecalculationEnabled: false });

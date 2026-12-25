@@ -16,7 +16,12 @@
     }
   </mat-select>
   @if (controlSelect) {
-    <button matSuffix mat-icon-button aria-label="Clear" (click)="clearProperty($event)">
+    <button
+      matSuffix
+      mat-icon-button
+      [attr.aria-label]="'labels.buttons.Clear' | translate"
+      (click)="clearProperty($event)"
+    >
       <mat-icon>{{ 'labels.buttons.Close' | translate }}</mat-icon>
     </button>
   }

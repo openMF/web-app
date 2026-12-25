@@ -19,6 +19,8 @@ export class CashDrawerPickupService {
   // In-memory only: allow leaving the dialog/route without losing an unresolved selection/key.
   // Never retain authorization fields here.
   pendingPickup?: { request: PickupRequest; preview: PickupRecord };
+  /** Decimal places by currency from the loaded contexts: pickup records and checks carry amounts without them. */
+  readonly decimalPlaces: Record<string, number> = {};
   private readonly http = inject(HttpClient);
   private readonly path = '/v2/base-teller/cash-drawer-pickups';
   constructor() {
