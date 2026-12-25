@@ -6,19 +6,264 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-.table-container {
-  border-radius: 10px;
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.payment-types {
+  --payment-types-accent: var(--brand-primary-500, #1074b9);
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .payment-types {
+  --payment-types-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+}
+
+// The lightened accent needs dark text on the selected chip.
+:host-context(.dark-theme) .payment-types-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.payment-types-icon-start {
+  margin-inline-end: 8px;
+}
+
+.payment-types-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+// ===== Summary =====
+.payment-types-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--payment-types-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.payment-types-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--payment-types-accent);
+  background-color: color-mix(in srgb, var(--payment-types-accent) 12%, transparent);
+  font-size: 18px;
+}
+
+.payment-types-summary-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.payment-types-summary-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.payment-types-summary-count {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+// ===== Filter chips =====
+.payment-types-chips .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+  --mat-chip-container-shape-radius: 16px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--payment-types-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--payment-types-accent);
+  }
+}
+
+.payment-types-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.payment-types-card {
   overflow: hidden;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
 }
 
-table {
+// ===== Search and filters =====
+.payment-types-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.payment-types-search {
+  flex: 1 1 240px;
+  max-width: 400px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.payment-types-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.payment-types-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-inline-start: auto;
+}
+
+// ===== Table =====
+.payment-types-table-wrapper {
+  overflow-x: auto;
+}
+
+.payment-types-table {
+  --mat-table-row-item-container-height: 64px;
+  --mat-table-header-container-height: 48px;
+
   width: 100%;
+  background-color: transparent;
+
+  .mat-mdc-header-cell {
+    color: var(--ds-text-2);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .mat-mdc-cell {
+    padding-block: 8px;
+  }
 }
 
-.true {
-  color: #32cd32;
+.payment-types-name-cell {
+  min-width: 240px;
+  overflow-wrap: anywhere;
 }
 
-.false {
-  color: #f44366;
+.payment-types-name {
+  display: block;
+  font-weight: 500;
+}
+
+.payment-types-description {
+  display: block;
+}
+
+.payment-types-position-cell {
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-types-actions-cell {
+  --mat-icon-button-icon-size: 16px;
+
+  width: 112px;
+  text-align: end;
+  white-space: nowrap;
+}
+
+.payment-types-delete {
+  color: var(--mat-sys-error, #ba1a1a);
+}
+
+.payment-types-row {
+  --payment-types-row-background: transparent;
+
+  background-color: var(--payment-types-row-background);
+
+  &:hover {
+    --payment-types-row-background: color-mix(in srgb, var(--payment-types-accent) 6%, transparent);
+  }
+}
+
+// The dark theme stripes the rows of every table with !important, which would hide the tints.
+:host-context(.dark-theme) .payment-types .payment-types-table .payment-types-row {
+  background-color: var(--payment-types-row-background) !important;
+}
+
+// ===== Empty message =====
+.payment-types-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// ===== Badges =====
+.payment-types-badge {
+  --payment-types-badge-tone: var(--ds-text-2);
+  --payment-types-badge-bg: var(--ds-surface-alt);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  min-height: 24px;
+  border-radius: 12px;
+  color: var(--payment-types-badge-tone);
+  background-color: var(--payment-types-badge-bg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.payment-types-badge-cash,
+.payment-types-badge-custom {
+  --payment-types-badge-tone: var(--payment-types-accent);
+  --payment-types-badge-bg: color-mix(in srgb, var(--payment-types-accent) 12%, transparent);
+}
+
+// ===== Narrow screens =====
+@media (width <= 600px) {
+  .payment-types {
+    padding: 16px 0;
+  }
+
+  .payment-types-summary {
+    flex-wrap: wrap;
+  }
+
+  .payment-types-filters {
+    margin-inline-start: 0;
+  }
 }
