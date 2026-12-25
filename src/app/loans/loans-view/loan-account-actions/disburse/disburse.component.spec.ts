@@ -26,11 +26,14 @@ describe('DisburseComponent', () => {
   /**
    * Builds the component against stubbed collaborators and runs ngOnInit, without rendering the template.
    * @param isWorkingCapital Whether the loan is a Working Capital loan.
+   * @param downPaymentEnabled$ The down payment lookup result.
+   * @param languageCode The app language, which the page sends as the request locale.
    * @returns The initialised component.
    */
   function createComponent(
     isWorkingCapital = false,
-    downPaymentEnabled$: Observable<boolean> = of(true)
+    downPaymentEnabled$: Observable<boolean> = of(true),
+    languageCode = 'en'
   ): DisburseComponent {
     loansServiceStub = {
       loanActionButtons: jest.fn(() => of({})),
@@ -54,7 +57,7 @@ describe('DisburseComponent', () => {
             businessDate: new Date(2026, 9, 17),
             maxFutureDate: new Date(2027, 0, 1),
             dateFormat: 'dd MMMM yyyy',
-            language: { code: 'en' }
+            language: { code: languageCode }
           }
         },
         { provide: Dates, useValue: { formatDate: () => '17 October 2026' } }
@@ -122,5 +125,18 @@ describe('DisburseComponent', () => {
 
     expect(loansServiceStub.isDownPaymentEnabled).not.toHaveBeenCalled();
     expect(shown).toBe(false);
+  });
+
+  it('sends a typed Working Capital discount as a number, so 120.75 in German is not read as 12075', () => {
+    const component = createComponent(true, of(true), 'de');
+    // The amount inputs give the text the user typed.
+    component.disbursementLoanForm.patchValue({ transactionAmount: '1000', discountAmount: '120.75' });
+
+    component.submit();
+
+    const data = loansServiceStub.applyWorkingCapitalLoanAccountCommand.mock.calls[0][2];
+    expect(data.transactionAmount).toBe(1000);
+    expect(data.discountAmount).toBe(120.75);
+    expect(data.locale).toBe('de');
   });
 });

@@ -128,6 +128,16 @@ export class ApproveLoanComponent extends LoanAccountActionsBaseComponent implem
       dateFormat,
       locale
     };
+    // The amount inputs give the typed text. Fineract reads text with the user's locale, so in German
+    // "3499.50" was read as 349950. A number is read as it is.
+    for (const amountField of [
+      'approvedLoanAmount',
+      'discountAmount'
+    ]) {
+      if (typeof data[amountField] === 'string' && data[amountField].trim() !== '') {
+        data[amountField] = Number(data[amountField]);
+      }
+    }
     const loanCommand: string = 'approve';
     const request$ = this.isLoanProduct
       ? this.loanService.loanActionButtons(this.loanId, loanCommand, data)
