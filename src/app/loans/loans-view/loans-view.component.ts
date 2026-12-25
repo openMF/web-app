@@ -22,6 +22,10 @@ import { ErrorHandlerService } from 'app/core/error-handler/error-handler.servic
 
 /** Custom Buttons Configuration */
 import { LoansAccountButtonConfiguration } from './loan-accounts-button-config';
+import {
+  MODIFY_APPROVED_AMOUNT_ACTION,
+  MODIFY_AVAILABLE_DISBURSEMENT_AMOUNT_ACTION
+} from '../models/loan-approved-amount.model';
 
 /** Dialog Components */
 import { ConfirmationDialogComponent } from '../../shared/confirmation-dialog/confirmation-dialog.component';
@@ -335,6 +339,20 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
         name: 'Discount Fee',
         icon: 'edit',
         taskPermissionName: 'UPDATEDISCOUNT_WORKINGCAPITALLOAN'
+      });
+    }
+    // Fineract changes these amounts only once the loan is approved, and only while it can still
+    // be disbursed: on an approved or an active loan.
+    if (this.loanProductService.isLoanProduct && (this.status === 'Approved' || this.status === 'Active')) {
+      this.buttonConfig.addOption({
+        name: MODIFY_APPROVED_AMOUNT_ACTION,
+        icon: 'edit',
+        taskPermissionName: 'UPDATE_APPROVED_AMOUNT_LOAN'
+      });
+      this.buttonConfig.addOption({
+        name: MODIFY_AVAILABLE_DISBURSEMENT_AMOUNT_ACTION,
+        icon: 'edit',
+        taskPermissionName: 'UPDATE_LOAN_AVAILABLE_DISBURSEMENT_AMOUNT'
       });
     }
 
