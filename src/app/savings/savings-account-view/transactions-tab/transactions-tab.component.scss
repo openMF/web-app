@@ -36,7 +36,39 @@
   }
 }
 
+// The rows of the previous page keep their place, so the page does not jump, but they do not
+// match the new row numbers and filters.
+.searching .select-row {
+  visibility: hidden;
+}
+
 .select-row:hover {
   cursor: pointer;
   font-weight: 800;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 16px;
+  margin: 16px 0 8px;
+
+  mat-form-field {
+    flex: 1 1 28%;
+    min-width: 180px;
+  }
+}
+
+.filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  flex-basis: 100%;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-bottom: 16px;
+}
+
+.filter-error {
+  flex-basis: 100%;
 }
