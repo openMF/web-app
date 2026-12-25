@@ -100,15 +100,20 @@ function getHeaderType(filePath) {
  * Check if file already has a header
  */
 function hasHeader(content, headerType) {
-  if (headerType === 'code') {
-    return content.includes('Copyright since 2025 Mifos Initiative') && content.includes('Mozilla Public License');
+  if (headerType !== 'code' && headerType !== 'html') {
+    return false;
   }
 
-  if (headerType === 'html') {
-    return content.includes('Copyright since 2025 Mifos Initiative') && content.includes('Mozilla Public License');
-  }
+  // Collapse comment markers and line breaks so multi-line phrases like
+  // "Mozilla Public\n * License" match regardless of line wrapping.
+  const normalized = content
+    .replace(/^\s*\/\*+|\*+\/\s*$/gm, ' ')
+    .replace(/^\s*\*\s?/gm, ' ')
+    .replace(/\s+/g, ' ');
 
-  return false;
+  return (
+    normalized.includes('Copyright since 2025 Mifos Initiative') && normalized.includes('Mozilla Public License')
+  );
 }
 
 /**
@@ -149,7 +154,14 @@ function addHeaderToFile(filePath, dryRun = false) {
   }
 
   const header = HEADERS[headerType];
-  const newContent = header + content;
+  const shebangMatch = headerType === 'code' ? content.match(/^#![^\r\n]*(?:\r?\n)?/) : null;
+  let newContent;
+  if (shebangMatch) {
+    const shebangLine = shebangMatch[0].endsWith('\n') ? shebangMatch[0] : `${shebangMatch[0]}\n`;
+    newContent = shebangLine + header + content.slice(shebangMatch[0].length);
+  } else {
+    newContent = header + content;
+  }
 
   if (dryRun) {
     console.log(`🔍 Would add header to: ${filePath}`);
