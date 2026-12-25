@@ -22,25 +22,38 @@
 @for (currency of record.currencies; track currency.currencyCode) {
   <section>
     <h3>{{ 'cashPickup.currency' | translate }}: {{ currency.currencyCode }}</h3>
-    <p>{{ 'cashPickup.cash' | translate }}: {{ currency.cash }}</p>
-    <p>{{ 'cashPickup.checks' | translate }}: {{ currency.checks }}</p>
+    <p>
+      {{ 'cashPickup.cash' | translate }}: {{ currency.cash | withdrawalMoney: decimalPlaces[currency.currencyCode] }}
+    </p>
+    <p>
+      {{ 'cashPickup.checks' | translate }}:
+      {{ currency.checks | withdrawalMoney: decimalPlaces[currency.currencyCode] }}
+    </p>
     @if (+currency.vouchers !== 0) {
-      <p>{{ 'cashPickup.vouchers' | translate }}: {{ currency.vouchers }}</p>
+      <p>
+        {{ 'cashPickup.vouchers' | translate }}:
+        {{ currency.vouchers | withdrawalMoney: decimalPlaces[currency.currencyCode] }}
+      </p>
     }
     <p>
-      <strong>{{ 'cashPickup.total' | translate }}: {{ currency.totalToCollect }}</strong>
+      <strong
+        >{{ 'cashPickup.total' | translate }}:
+        {{ currency.totalToCollect | withdrawalMoney: decimalPlaces[currency.currencyCode] }}</strong
+      >
     </p>
     @if (details) {
       @for (line of currency.cashDenominations; track line.denominationId) {
         <p>
-          {{ 'cashPickup.denomination' | translate }}: {{ line.value }} · {{ 'cashPickup.quantity' | translate }}:
-          {{ line.quantity }} · {{ 'cashPickup.amount' | translate }}: {{ line.amount }}
+          {{ 'cashPickup.denomination' | translate }}:
+          {{ line.value | withdrawalMoney: decimalPlaces[currency.currencyCode] }} ·
+          {{ 'cashPickup.quantity' | translate }}: {{ line.quantity }} · {{ 'cashPickup.amount' | translate }}:
+          {{ line.amount | withdrawalMoney: decimalPlaces[currency.currencyCode] }}
         </p>
       }
       @for (check of currency.selectedChecks; track check.source + ':' + check.id) {
         <p>
           {{ 'cashPickup.checks' | translate }}: {{ check.date }} · {{ check.bank }} · {{ check.reference }} ·
-          {{ check.client }} · {{ check.currencyCode }} {{ check.amount }}
+          {{ check.client }} · {{ check.amount | withdrawalMoney: decimalPlaces[currency.currencyCode] }}
         </p>
       }
     }

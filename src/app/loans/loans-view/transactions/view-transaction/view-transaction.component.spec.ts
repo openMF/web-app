@@ -11,8 +11,9 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import { AlertService } from 'app/core/alert/alert.service';
+import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
 import { Dates } from 'app/core/utils/dates';
 import { LoansService } from 'app/loans/loans.service';
 import { OrganizationService } from 'app/organization/organization.service';
@@ -74,13 +75,15 @@ describe('ViewTransactionComponent', () => {
       isWorkingCapital?: boolean;
       loanScheduleTypeCode?: string;
       loanDetails?: any;
+      routeData?: Observable<any>;
     } = {}
   ): ViewTransactionComponent {
     const {
       loanStatusCode = 'loanStatusType.active',
       isWorkingCapital = false,
       loanScheduleTypeCode = 'PROGRESSIVE',
-      loanDetails
+      loanDetails,
+      routeData = of({ loansAccountTransaction: transactionData })
     } = options;
     const loanDetailsAssociationData = loanDetails ?? {
       status: { code: loanStatusCode },
@@ -93,7 +96,7 @@ describe('ViewTransactionComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
-            data: of({ loansAccountTransaction: transactionData }),
+            data: routeData,
             parent: { data: of({ loanDetailsAssociationData }), snapshot: { params: { loanId: '1' } } },
             pathFromRoot: [
               { snapshot: { paramMap: { get: (key: string) => (key === 'clientId' ? '5' : null) } } }
@@ -140,10 +143,72 @@ describe('ViewTransactionComponent', () => {
     alertServiceStub = { alert: jest.fn() };
     dialogResult = { data: { value: { note: ' Wrong amount ', reversalExternalId: '' } } };
     loansServiceStub = {
-      executeLoansAccountTransactionsCommand: jest.fn().mockReturnValue(of({ resourceId: 77 }))
+      executeLoansAccountTransactionsCommand: jest.fn().mockReturnValue(of({ resourceId: 77 })),
+      getLoanNotes: jest.fn().mockReturnValue(of([]))
     };
     dialogStub = { open: jest.fn().mockReturnValue({ afterClosed: () => of(dialogResult) }) };
     routerStub = { navigate: jest.fn() };
+  });
+
+  describe('transaction notes', () => {
+    beforeEach(() => {
+      loansServiceStub.getLoanNotes.mockReturnValue(
+        of([
+          { id: 1, note: 'Loan level note' },
+          { id: 2, note: 'Paid at the branch', loanTransactionId: 77 },
+          { id: 3, note: 'Another payment', loanTransactionId: 78 }
+        ])
+      );
+    });
+
+    it('keeps only the notes of the transaction on screen', () => {
+      const component = createComponent();
+      component.ngOnInit();
+
+      expect(loansServiceStub.getLoanNotes).toHaveBeenCalledWith('1', expect.anything());
+      expect(loansServiceStub.getLoanNotes.mock.calls[0][1].get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+      expect(component.transactionNotes.map((note) => note.note)).toEqual(['Paid at the branch']);
+    });
+
+    it('reads the notes of the loan now in the route when the page is reused', () => {
+      const routeData = new BehaviorSubject({ loansAccountTransaction: transaction(2) });
+      const component = createComponent(transaction(2), { routeData });
+      component.ngOnInit();
+
+      TestBed.inject(ActivatedRoute).snapshot.params['loanId'] = '2';
+      routeData.next({ loansAccountTransaction: transaction(2, { id: 78 }) });
+
+      expect(loansServiceStub.getLoanNotes).toHaveBeenLastCalledWith('2', expect.anything());
+    });
+
+    it('does not read loan notes for a Working Capital loan', () => {
+      const component = createComponent(workingCapitalTransaction(2), { isWorkingCapital: true });
+      component.ngOnInit();
+
+      expect(loansServiceStub.getLoanNotes).not.toHaveBeenCalled();
+      expect(component.transactionNotes).toEqual([]);
+    });
+
+    it('ignores a late response and recovers after a failed one', () => {
+      const first = new Subject<any[]>();
+      const second = new Subject<any[]>();
+      const third = new Subject<any[]>();
+      loansServiceStub.getLoanNotes.mockReturnValueOnce(first).mockReturnValueOnce(second).mockReturnValueOnce(third);
+      const routeData = new BehaviorSubject({ loansAccountTransaction: transaction(2) });
+      const component = createComponent(transaction(2), { routeData });
+      component.ngOnInit();
+      first.next([{ id: 1, note: 'First', loanTransactionId: 77 }]);
+
+      routeData.next({ loansAccountTransaction: transaction(2, { id: 78 }) });
+      expect(component.transactionNotes).toEqual([]);
+      first.next([{ id: 1, note: 'Late', loanTransactionId: 78 }]);
+      expect(component.transactionNotes).toEqual([]);
+      second.error(new Error('403'));
+
+      routeData.next({ loansAccountTransaction: transaction(2, { id: 79 }) });
+      third.next([{ id: 3, note: 'Third', loanTransactionId: 79 }]);
+      expect(component.transactionNotes.map((note) => note.note)).toEqual(['Third']);
+    });
   });
 
   describe('action availability', () => {

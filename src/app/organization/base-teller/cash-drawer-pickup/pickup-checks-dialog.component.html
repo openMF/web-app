@@ -26,7 +26,7 @@
       <p>{{ 'cashPickup.source' | translate }}: {{ data.sourceName }}</p>
       <p>
         {{ 'cashPickup.currency' | translate }}: {{ check.currencyCode }} · {{ 'cashPickup.amount' | translate }}:
-        {{ check.amount }}
+        {{ check.amount | withdrawalMoney: decimalPlaces[check.currencyCode] }}
       </p>
     </section>
   }
