@@ -250,7 +250,10 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
           const loanData = {
             ...loan,
             // Fineract sends the dues split by component, there is no totalDue in the response.
-            totalDue: Math.round((Number(loan.principalDue ?? 0) + Number(loan.interestDue ?? 0)) * 100) / 100,
+            totalDue: this.roundToCurrency(
+              Number(loan.principalDue ?? 0) + Number(loan.interestDue ?? 0),
+              loan.currency
+            ),
             clientName: client.clientName,
             clientId: client.clientId
           };
@@ -292,8 +295,16 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
     if (isNaN(chargesDue)) {
       chargesDue = 0;
     }
-    // Round to the nearest cent: Math.ceil turned float noise (100.18 + 0.2 = 100.38000000000001) into an extra cent.
-    return Math.round((Number(principalInterestDue) + Number(chargesDue)) * 100) / 100;
+    return this.roundToCurrency(Number(principalInterestDue) + Number(chargesDue), loan.currency);
+  }
+
+  /**
+   * Rounds to the nearest unit of the currency. Adding decimals leaves float noise, such as
+   * 100.18 + 0.2 = 100.38000000000001.
+   */
+  private roundToCurrency(amount: number, currency?: { decimalPlaces?: number }): number {
+    const factor = 10 ** (currency?.decimalPlaces ?? 2);
+    return Math.round(amount * factor) / factor;
   }
 
   /**

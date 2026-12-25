@@ -176,6 +176,27 @@ describe('IndividualCollectionSheetComponent', () => {
     expect(component.getLoanTotalDueAmount({ totalDue: 100.18, chargesDue: 0.2 })).toBe(100.38);
   });
 
+  it.each([
+    { code: 'KWD', decimalPlaces: 3, principalDue: 10.125, interestDue: 1.002, expected: 11.127 },
+    { code: 'JPY', decimalPlaces: 0, principalDue: 1000.4, interestDue: 50.3, expected: 1051 }
+  ])(
+    'records a $code loan payment with $decimalPlaces decimals',
+    ({ expected, principalDue, interestDue, ...currency }) => {
+      const component = createComponent();
+      const loan = { loanId: 3, currency, principalDue, interestDue, feeDue: 0 };
+      collectionsServiceStub.retrieveCollectionSheetData.mockReturnValue(
+        of({ ...collectionSheetResponse, clients: [{ clientId: 2, clientName: 'Ada Lovelace', loans: [loan] }] })
+      );
+      component.previewCollectionSheet();
+      addPayment(component, 'loans', { paymentTypeId: 1 });
+
+      component.submit();
+
+      const payload = collectionsServiceStub.executeSaveCollectionSheet.mock.calls[0][0] as any;
+      expect(payload.bulkDisbursementTransactions.bulkRepaymentTransactions[0].transactionAmount).toBe(expected);
+    }
+  );
+
   it('keeps the payment details of a savings payment', () => {
     const component = createComponent();
     component.previewCollectionSheet();
