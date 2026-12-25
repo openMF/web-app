@@ -9569,7 +9569,13 @@
     "forbidden": "No tiene permiso para esta operación.",
     "conflict": "El inventario cambió o hay una transacción pendiente. Reintente.",
     "unavailable": "No se puede completar el retiro",
-    "retryHint": "El resultado es desconocido. Ingrese la autorización de nuevo para reintentar el mismo retiro de forma segura."
+    "retryHint": "El resultado es desconocido. Ingrese la autorización de nuevo para reintentar el mismo retiro de forma segura.",
+    "authorizationTitle": "Autorización del cajero principal",
+    "authorizationRequired": "El cajero principal de destino ({{headTeller}}) debe autorizar todo retiro, porque el efectivo y los cheques pasan a su caja. Pídale que ingrese aquí su propio usuario y contraseña. Nunca comparta contraseñas.",
+    "authorizationCodeHint": "La contraseña del propio cajero principal",
+    "authorizationRejected": "No se retiró nada. Revise el usuario y la contraseña. Solo {{headTeller}} puede autorizar este retiro, y su usuario necesita permiso para hacerlo.",
+    "selfAuthorization": "No puede autorizar su propio retiro.",
+    "awaitingAuthorization": "Este retiro aún no se ha realizado y su selección se conserva. Cuando el cajero principal pueda autorizarlo, seleccione Continuar."
   },
   "accountTransfer": {
     "title": "Transferencias entre cuentas",

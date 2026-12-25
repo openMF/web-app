@@ -9571,7 +9571,13 @@
     "forbidden": "Keine Berechtigung für diesen Vorgang.",
     "conflict": "Bestand geändert oder Transaktion ausstehend. Erneut versuchen.",
     "unavailable": "Abholung kann nicht abgeschlossen werden",
-    "retryHint": "Ergebnis unbekannt. Autorisierung erneut eingeben, um dieselbe Abholung sicher zu wiederholen."
+    "retryHint": "Ergebnis unbekannt. Autorisierung erneut eingeben, um dieselbe Abholung sicher zu wiederholen.",
+    "authorizationTitle": "Autorisierung durch den Hauptkassierer",
+    "authorizationRequired": "Der empfangende Hauptkassierer ({{headTeller}}) muss jede Abholung autorisieren, weil Bargeld und Schecks in dessen Kasse übergehen. Bitten Sie diese Person, hier den eigenen Benutzernamen und das eigene Passwort einzugeben. Geben Sie Passwörter niemals weiter.",
+    "authorizationCodeHint": "Das eigene Passwort des Hauptkassierers",
+    "authorizationRejected": "Es wurde nichts abgeholt. Prüfen Sie Benutzername und Passwort. Nur {{headTeller}} kann diese Abholung autorisieren und benötigt dafür die entsprechende Berechtigung.",
+    "selfAuthorization": "Sie können Ihre eigene Abholung nicht autorisieren.",
+    "awaitingAuthorization": "Diese Abholung wurde noch nicht ausgeführt und Ihre Auswahl bleibt erhalten. Wählen Sie Weiter, sobald der Hauptkassierer sie autorisieren kann."
   },
   "accountTransfer": {
     "title": "Überweisungen zwischen Konten",

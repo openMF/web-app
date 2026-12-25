@@ -18,6 +18,7 @@ import { finalize, Subscription, take } from 'rxjs';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { InventoryLine, fromUnits, toUnits } from '../cash-exchange/cash-exchange.models';
+import { WithdrawalMoneyPipe } from '../withdrawals/withdrawal-money.pipe';
 import { CashDrawerPickupService } from './cash-drawer-pickup.service';
 import { CONFIGURATION_LINKS, ConfigurationLink } from '../workspace/teller-configuration-links';
 import {
@@ -66,7 +67,8 @@ const READINESS_TEXT: Record<PickupReadiness, { title: string; message: string; 
     BranchBannerComponent,
     ...STANDALONE_SHARED_IMPORTS,
     PickupSummaryComponent,
-    MatTableModule
+    MatTableModule,
+    WithdrawalMoneyPipe
   ],
   templateUrl: './cash-drawer-pickup.component.html',
   styleUrls: ['./cash-drawer-pickup.component.scss']
@@ -108,6 +110,8 @@ export class CashDrawerPickupComponent implements OnInit {
   checksLoading = false;
   busy = false;
   printing = false;
+  /** The confirmation was closed before a head teller authorized it: nothing moved and the selection is kept. */
+  awaitingAuthorization = false;
   /** Workflow failures (checks, preview, receipt). */
   error = '';
   /** Context retrieval or validation failure; no context is kept, so nothing stale can be submitted. */
@@ -208,6 +212,7 @@ export class CashDrawerPickupComponent implements OnInit {
           }
           this.context = context;
           this.contextError = '';
+          context.currencies.forEach((c) => (this.service.decimalPlaces[c.currencyCode] = c.decimalPlaces));
           // Keep the chosen source only while it is still eligible; otherwise fall back to the first eligible one.
           const source = this.source ?? context.sourceCashiers[0];
           this.form.controls.cashierId.setValue(source?.cashierId ?? null, { emitEvent: false });
@@ -242,6 +247,7 @@ export class CashDrawerPickupComponent implements OnInit {
   }
   private resetSelection(): void {
     this.checkSubscription?.unsubscribe();
+    this.awaitingAuthorization = false;
     this.checks = [];
     this.checksLoaded = false;
     this.selected = [];
@@ -363,6 +369,7 @@ export class CashDrawerPickupComponent implements OnInit {
     if (!this.canContinue) return;
     this.busy = true;
     this.error = '';
+    this.awaitingAuthorization = false;
     this.form.disable({ emitEvent: false });
     const input = this.form.getRawValue();
     const request: PickupRequest = {
@@ -426,7 +433,7 @@ export class CashDrawerPickupComponent implements OnInit {
       })
       .afterClosed()
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
-      .subscribe((outcome?: PickupRecord | 'pending') => {
+      .subscribe((outcome?: PickupRecord | 'pending' | 'unauthorized') => {
         if (outcome === 'pending') {
           this.service.pendingPickup = { request, preview };
           this.busy = false;
@@ -435,6 +442,10 @@ export class CashDrawerPickupComponent implements OnInit {
         }
         this.service.pendingPickup = undefined;
         this.unlock();
+        if (outcome === 'unauthorized') {
+          this.awaitingAuthorization = true;
+          return;
+        }
         if (outcome?.id) {
           this.result = outcome;
           this.receipt = undefined;

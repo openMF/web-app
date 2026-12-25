@@ -9569,7 +9569,13 @@
     "forbidden": "Non hai il permesso per questa operazione.",
     "conflict": "Disponibilità modificata o transazione in corso. Riprova.",
     "unavailable": "Impossibile completare il ritiro",
-    "retryHint": "Esito sconosciuto. Inserisci nuovamente le credenziali per riprovare lo stesso ritiro in sicurezza."
+    "retryHint": "Esito sconosciuto. Inserisci nuovamente le credenziali per riprovare lo stesso ritiro in sicurezza.",
+    "authorizationTitle": "Autorizzazione del capo cassiere",
+    "authorizationRequired": "Il capo cassiere destinatario ({{headTeller}}) deve autorizzare ogni ritiro, perché i contanti e gli assegni passano alla sua cassa. Chiedergli di inserire qui il proprio nome utente e la propria password. Non condividere mai le password.",
+    "authorizationCodeHint": "La password personale del capo cassiere",
+    "authorizationRejected": "Non è stato ritirato nulla. Controllare il nome utente e la password. Solo {{headTeller}} può autorizzare questo ritiro e il suo utente deve averne il permesso.",
+    "selfAuthorization": "Non è possibile autorizzare il proprio ritiro.",
+    "awaitingAuthorization": "Questo ritiro non è ancora stato eseguito e la selezione è stata conservata. Quando il capo cassiere è pronto ad autorizzarlo, selezionare Continua."
   },
   "accountTransfer": {
     "title": "Trasferimenti tra conti",

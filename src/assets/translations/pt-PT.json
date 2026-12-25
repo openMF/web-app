@@ -9569,7 +9569,13 @@
     "forbidden": "Não tem permissão para esta operação.",
     "conflict": "O inventário mudou ou existe uma transação pendente. Tente novamente.",
     "unavailable": "Não foi possível concluir a recolha",
-    "retryHint": "Resultado desconhecido. Introduza novamente a autorização para repetir a mesma recolha em segurança."
+    "retryHint": "Resultado desconhecido. Introduza novamente a autorização para repetir a mesma recolha em segurança.",
+    "authorizationTitle": "Autorização do caixa principal",
+    "authorizationRequired": "O caixa principal de destino ({{headTeller}}) tem de autorizar todas as recolhas, porque o numerário e os cheques passam para a sua caixa. Peça-lhe que introduza aqui o seu próprio nome de utilizador e palavra-passe. Nunca partilhe palavras-passe.",
+    "authorizationCodeHint": "A palavra-passe do próprio caixa principal",
+    "authorizationRejected": "Nada foi recolhido. Verifique o nome de utilizador e a palavra-passe. Só {{headTeller}} pode autorizar esta recolha, e o seu utilizador precisa de permissão para o fazer.",
+    "selfAuthorization": "Não pode autorizar a sua própria recolha.",
+    "awaitingAuthorization": "Esta recolha ainda não foi efetuada e a sua seleção foi mantida. Quando o caixa principal puder autorizá-la, selecione Continuar."
   },
   "accountTransfer": {
     "title": "Transferências entre contas",

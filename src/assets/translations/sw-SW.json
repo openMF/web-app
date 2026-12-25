@@ -9569,7 +9569,13 @@
     "forbidden": "Huna ruhusa ya operesheni hii.",
     "conflict": "Hesabu imebadilika au muamala unasubiri. Jaribu tena.",
     "unavailable": "Imeshindikana kukamilisha ukusanyaji",
-    "retryHint": "Matokeo hayajulikani. Weka idhini tena ili kujaribu ukusanyaji uleule kwa usalama."
+    "retryHint": "Matokeo hayajulikani. Weka idhini tena ili kujaribu ukusanyaji uleule kwa usalama.",
+    "authorizationTitle": "Idhini ya karani mkuu",
+    "authorizationRequired": "Karani mkuu mpokeaji ({{headTeller}}) lazima aidhinishe kila ukusanyaji, kwa sababu fedha taslimu na hundi zinahamia kwenye droo yake. Mwombe aingize hapa jina lake la mtumiaji na nenosiri lake mwenyewe. Usishiriki nenosiri kamwe.",
+    "authorizationCodeHint": "Nenosiri la karani mkuu mwenyewe",
+    "authorizationRejected": "Hakuna kilichokusanywa. Kagua jina la mtumiaji na nenosiri. Ni {{headTeller}} pekee anayeweza kuidhinisha ukusanyaji huu, na mtumiaji wake anahitaji ruhusa ya kufanya hivyo.",
+    "selfAuthorization": "Huwezi kuidhinisha ukusanyaji wako mwenyewe.",
+    "awaitingAuthorization": "Ukusanyaji huu bado haujafanyika, na uteuzi wako umehifadhiwa. Karani mkuu akiwa tayari kuuidhinisha, chagua Endelea."
   },
   "accountTransfer": {
     "title": "Uhamisho kati ya akaunti",
