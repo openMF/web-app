@@ -180,6 +180,11 @@ export class DisburseComponent extends LoanAccountActionsBaseComponent implement
       locale
     };
     payload['transactionAmount'] = payload['transactionAmount'] * 1;
+    // The discount input gives the typed text. Fineract reads text with the user's locale, so in German
+    // "120.75" was read as 12075. A number is read as it is.
+    if (typeof payload['discountAmount'] === 'string' && payload['discountAmount'].trim() !== '') {
+      payload['discountAmount'] = Number(payload['discountAmount']);
+    }
     if (!payload['skipDownPaymentFee']) {
       delete payload['skipDownPaymentFee'];
     }
