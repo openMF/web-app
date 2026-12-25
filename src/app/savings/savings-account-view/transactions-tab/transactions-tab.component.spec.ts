@@ -7,11 +7,11 @@
  */
 
 import { ChangeDetectorRef } from '@angular/core';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ActivatedRoute, Params, Router, convertToParamMap } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslateService } from '@ngx-translate/core';
-import { of, Subject, throwError, Observable } from 'rxjs';
+import { BehaviorSubject, of, Subject, throwError, Observable } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { AccountTransfersService } from 'app/account-transfers/account-transfers.service';
 import { SavingsService } from 'app/savings/savings.service';
@@ -20,7 +20,9 @@ import { LoansService } from 'app/loans/loans.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { AlertService } from 'app/core/alert/alert.service';
 import { environment } from 'environments/environment';
+import { map } from 'rxjs/operators';
 import { DatePipe } from '@angular/common';
+import { provideNativeDateAdapter } from '@angular/material/core';
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { provideRouter } from '@angular/router';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -60,12 +62,13 @@ describe('TransactionsTabComponent', () => {
 
   /** Fineract's answer when maker-checker stores the command for a checker. */
   const heldResponse = { commandId: 21, resourceId: 1, rollbackTransaction: true };
+  let queryParams$: BehaviorSubject<Params>;
 
   function createRouteStub(): any {
     const savingsAccountsRoute: any = {
       data: of({
         savingsAccountData: {
-          transactions: [mockTransaction],
+          id: 1,
           status: { value: 'Active' },
           currency: { code: 'USD', displaySymbol: '$', decimalPlaces: 2 }
         }
@@ -78,13 +81,17 @@ describe('TransactionsTabComponent', () => {
     };
     const route: any = {
       parent: savingsAccountRoute,
-      data: of({})
+      data: of({}),
+      queryParamMap: queryParams$.pipe(map((params) => convertToParamMap(params)))
     };
     return route;
   }
 
   function createComponent(overrides: any = {}): TransactionsTabComponent {
+    queryParams$ = new BehaviorSubject<Params>(overrides.queryParams ?? {});
     savingsServiceStub = {
+      searchSavingsTransactions: jest.fn(() => overrides.page ?? of({ total: 1, content: [mockTransaction] })),
+      getSavingsTransactionExternalIds: jest.fn(() => overrides.externalIds ?? of(new Map())),
       executeSavingsAccountTransactionsCommand: jest.fn(() => of({}))
     };
     accountTransfersServiceStub = {
@@ -97,7 +104,11 @@ describe('TransactionsTabComponent', () => {
     authenticationServiceStub = {
       getCredentials: jest.fn(() => ({ permissions: overrides.permissions ?? ['ALL_FUNCTIONS'] }))
     };
-    routerStub = { navigate: jest.fn().mockResolvedValue(true), navigateByUrl: jest.fn().mockResolvedValue(true) };
+    routerStub = {
+      url: '/clients/100/savings-accounts/1/transactions?fromDate=2026-01-01&page=2',
+      navigate: jest.fn().mockResolvedValue(true),
+      navigateByUrl: jest.fn().mockResolvedValue(true)
+    };
     routeStub = overrides.route || createRouteStub();
     alertServiceStub = { alert: jest.fn() };
 
@@ -123,8 +134,7 @@ describe('TransactionsTabComponent', () => {
         {
           provide: Dates,
           useValue: {
-            formatDate: (date: Date, _format: string) =>
-              date instanceof Date ? `${date.getDate()} January ${date.getFullYear()}` : String(date),
+            formatDate: (date: Date, format: string) => new DatePipe('en-US').transform(date, format),
             parseDate: (value: any) =>
               value instanceof Array ? new Date(value[0], value[1] - 1, value[2]) : new Date(value)
           }
@@ -144,6 +154,245 @@ describe('TransactionsTabComponent', () => {
     dialogStub._afterClosedSubject.next({ confirm: true });
     dialogStub._afterClosedSubject.complete();
   }
+
+  describe('loading transactions', () => {
+    const lastSearch = () => savingsServiceStub.searchSavingsTransactions.mock.lastCall[1];
+
+    it('loads the first page without filters by default', () => {
+      const component = createComponent();
+
+      expect(savingsServiceStub.searchSavingsTransactions).toHaveBeenCalledWith(
+        '1',
+        expect.objectContaining({ pageIndex: 0, pageSize: 50, sortOrder: 'desc', types: undefined })
+      );
+      expect(component.transactions).toEqual([mockTransaction]);
+      expect(component.totalTransactions).toBe(1);
+      expect(component.hasFilters).toBe(false);
+    });
+
+    it('restores the page and the filters from the URL', () => {
+      const component = createComponent({
+        queryParams: {
+          fromDate: '2026-01-05',
+          toDate: '2026-01-31',
+          fromAmount: '10.5',
+          toAmount: '0',
+          type: '2',
+          entryType: 'debit',
+          page: '3',
+          pageSize: '100',
+          sort: 'asc'
+        }
+      });
+
+      expect(lastSearch()).toEqual({
+        pageIndex: 3,
+        pageSize: 100,
+        sortOrder: 'asc',
+        fromDate: '2026-01-05',
+        toDate: '2026-01-31',
+        fromAmount: 10.5,
+        toAmount: 0,
+        types: [2],
+        entryType: 'debit'
+      });
+      expect(component.filterForm.value).toMatchObject({ fromAmount: 10.5, toAmount: 0, type: 2, entryType: 'debit' });
+      expect(component.hasFilters).toBe(true);
+    });
+
+    it('ignores values in the URL that Fineract would refuse', () => {
+      createComponent({
+        queryParams: {
+          fromDate: 'yesterday',
+          toDate: '2026-13-45',
+          fromAmount: '-5',
+          toAmount: 'abc',
+          type: '99',
+          entryType: 'both',
+          page: '-1',
+          pageSize: '100000'
+        }
+      });
+
+      expect(lastSearch()).toEqual({ pageIndex: 0, pageSize: 50, sortOrder: 'desc' });
+    });
+
+    it('uses the default size for an old link with 200 rows per page, as Fineract returns at most 100', () => {
+      const component = createComponent({ queryParams: { pageSize: '200' } });
+
+      expect(lastSearch().pageSize).toBe(50);
+      expect(Math.max(...component.pageSizeOptions)).toBe(100);
+    });
+
+    it('ignores amounts in the URL that are not finite', () => {
+      createComponent({ queryParams: { fromAmount: 'Infinity', toAmount: '1e999' } });
+
+      expect(lastSearch()).toEqual({ pageIndex: 0, pageSize: 50, sortOrder: 'desc' });
+    });
+
+    it('writes the filters to the URL and goes back to the first page', () => {
+      const component = createComponent({ queryParams: { page: '4' } });
+      component.filterForm.patchValue({ fromDate: new Date(2026, 0, 5), toAmount: 0, type: 1 });
+
+      component.applyFilters();
+
+      expect(routerStub.navigate).toHaveBeenCalledWith([], {
+        relativeTo: routeStub,
+        queryParams: {
+          fromDate: '2026-01-05',
+          toDate: null,
+          fromAmount: null,
+          toAmount: 0,
+          type: 1,
+          entryType: null,
+          page: null
+        },
+        queryParamsHandling: 'merge'
+      });
+    });
+
+    it('does not apply a minimum amount above the maximum amount', () => {
+      const component = createComponent();
+      component.filterForm.patchValue({ fromAmount: 20, toAmount: 10 });
+
+      component.applyFilters();
+
+      expect(component.filterForm.hasError('amountRange')).toBe(true);
+      expect(routerStub.navigate).not.toHaveBeenCalled();
+    });
+
+    it('goes back to the first page when the page size changes', () => {
+      const component = createComponent({ queryParams: { page: '4' } });
+
+      component.changePage({ pageIndex: 5, pageSize: 50, length: 500 });
+      expect(routerStub.navigate.mock.lastCall[1].queryParams).toEqual({ page: 5, pageSize: null });
+
+      component.changePage({ pageIndex: 4, pageSize: 100, length: 500 });
+      expect(routerStub.navigate.mock.lastCall[1].queryParams).toEqual({ page: null, pageSize: 100 });
+    });
+
+    it('drops the answer to an older request that arrives after a newer one', () => {
+      const component = createComponent();
+      const older = new Subject<any>();
+      const newer = new Subject<any>();
+      savingsServiceStub.searchSavingsTransactions.mockReturnValueOnce(older).mockReturnValueOnce(newer);
+
+      queryParams$.next({ type: '1' });
+      queryParams$.next({ type: '2' });
+      expect(component.isSearching).toBe(true);
+      newer.next({ total: 1, content: [{ ...mockTransaction, id: 22 }] });
+      older.next({ total: 1, content: [{ ...mockTransaction, id: 11 }] });
+
+      expect(component.transactions.map((transaction) => transaction.id)).toEqual([22]);
+    });
+
+    it('asks for every type except accruals when accruals are hidden', () => {
+      const component = createComponent({ queryParams: { hideAccruals: 'true' } });
+
+      expect(lastSearch().types).toContain(1);
+      expect(lastSearch().types).not.toContain(10);
+      expect(component.filterForm.value.type).toBeNull();
+    });
+
+    it('clears the Accrual type when accruals are hidden', () => {
+      const component = createComponent({ queryParams: { type: '10' } });
+      component.hideAccrualsParam.setValue(true);
+
+      component.hideAccruals();
+
+      expect(routerStub.navigate.mock.lastCall[1].queryParams).toEqual({ hideAccruals: true, page: null, type: null });
+    });
+
+    it('keeps another type when accruals are hidden', () => {
+      const component = createComponent({ queryParams: { type: '2' } });
+      component.hideAccrualsParam.setValue(true);
+
+      component.hideAccruals();
+
+      expect(routerStub.navigate.mock.lastCall[1].queryParams).toEqual({ hideAccruals: true, page: null });
+    });
+
+    it('shows accruals again when the Accrual type is applied', () => {
+      const component = createComponent({ queryParams: { hideAccruals: 'true' } });
+      component.filterForm.patchValue({ type: 10 });
+
+      component.applyFilters();
+
+      expect(routerStub.navigate.mock.lastCall[1].queryParams).toMatchObject({ type: 10, hideAccruals: null });
+    });
+
+    it('unchecks Hide Accruals when the URL also asks for accruals', () => {
+      const component = createComponent({ queryParams: { type: '10', hideAccruals: 'true' } });
+
+      expect(lastSearch().types).toEqual([10]);
+      expect(component.hideAccrualsParam.value).toBe(false);
+    });
+
+    it('loads the transactions of the other account when the route is reused', () => {
+      queryParams$ = new BehaviorSubject<Params>({});
+      const route = createRouteStub();
+      const account = (id: number) => ({ savingsAccountData: { id, status: { value: 'Active' } } });
+      const data$ = new BehaviorSubject(account(1));
+      route.parent.parent.data = data$;
+      const component = createComponent({ route });
+      expect(component.accountId).toBe('1');
+
+      data$.next(account(2));
+
+      expect(component.accountId).toBe('2');
+      expect(savingsServiceStub.searchSavingsTransactions.mock.lastCall[0]).toBe('2');
+    });
+
+    it('hides the reversed transactions of the page', () => {
+      const page = of({ total: 2, content: [
+          mockTransaction,
+          { ...mockTransaction, id: 2, reversed: true }
+        ] });
+
+      expect(createComponent({ page }).transactions).toHaveLength(2);
+      expect(createComponent({ page, queryParams: { hideReversed: 'true' } }).transactions).toEqual([mockTransaction]);
+    });
+
+    it('adds the external ids to the rows', () => {
+      const component = createComponent({
+        externalIds: of(
+          new Map([[
+              1,
+              'EXT-1'
+            ]])
+        )
+      });
+
+      expect(savingsServiceStub.getSavingsTransactionExternalIds).toHaveBeenCalledWith('1', [1]);
+      expect(component.transactions[0].externalId).toBe('EXT-1');
+    });
+
+    it('keeps the rows when the external ids cannot be read', () => {
+      const component = createComponent({ externalIds: throwError(() => new Error('API error')) });
+
+      expect(component.transactions).toEqual([mockTransaction]);
+      expect(component.loadFailed).toBe(false);
+    });
+
+    it('opens the last page when the URL asks for a page after it', () => {
+      createComponent({ queryParams: { page: '9' }, page: of({ total: 120, content: [] }) });
+
+      expect(routerStub.navigate.mock.lastCall[1].queryParams).toEqual({ page: 2 });
+      expect(savingsServiceStub.getSavingsTransactionExternalIds).not.toHaveBeenCalled();
+    });
+
+    it('shows a failed request as a failure and can retry it', () => {
+      const component = createComponent({ page: throwError(() => new Error('API error')) });
+      expect(component.loadFailed).toBe(true);
+      expect(component.isSearching).toBe(false);
+      savingsServiceStub.searchSavingsTransactions.mockReturnValue(of({ total: 1, content: [mockTransaction] }));
+
+      component.retry();
+
+      expect(component.loadFailed).toBe(false);
+      expect(component.transactions).toEqual([mockTransaction]);
+    });
+  });
 
   describe('undoTransaction', () => {
     it('calls the API service with expected arguments', fakeAsync(() => {
@@ -186,8 +435,7 @@ describe('TransactionsTabComponent', () => {
       confirmDialog();
       tick();
 
-      expect(routerStub.navigateByUrl).toHaveBeenCalled();
-      expect(routerStub.navigate).toHaveBeenCalled();
+      expect(routerStub.navigateByUrl).toHaveBeenLastCalledWith(routerStub.url);
     }));
 
     it('resets isLoading after successful completion', fakeAsync(() => {
@@ -285,8 +533,7 @@ describe('TransactionsTabComponent', () => {
       confirmDialog();
       tick();
 
-      expect(routerStub.navigateByUrl).toHaveBeenCalled();
-      expect(routerStub.navigate).toHaveBeenCalled();
+      expect(routerStub.navigateByUrl).toHaveBeenLastCalledWith(routerStub.url);
     }));
 
     it('resets isLoading after successful completion', fakeAsync(() => {
@@ -527,7 +774,7 @@ describe('TransactionsTabComponent', () => {
   });
 });
 
-describe('Undo Transaction menu item', () => {
+describe('TransactionsTabComponent template', () => {
   const businessDate = new Date(2026, 0, 10);
 
   const transaction: any = {
@@ -544,8 +791,11 @@ describe('Undo Transaction menu item', () => {
 
   let rbacWasEnabled: boolean;
 
-  /** Opens the row menu of the real tab for a user who holds exactly these permissions. */
-  function openRowMenu(permissions: string[]): HTMLElement {
+  /** Renders the real tab for a user who holds exactly these permissions. */
+  function createTab(
+    permissions: string[],
+    page$: Observable<any> = of({ total: 1, content: [transaction] })
+  ): ComponentFixture<TransactionsTabComponent> {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [
@@ -555,6 +805,7 @@ describe('Undo Transaction menu item', () => {
       providers: [
         provideRouter([]),
         provideNoopAnimations(),
+        provideNativeDateAdapter(),
         DatePipe,
         Dates,
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
@@ -565,7 +816,7 @@ describe('Undo Transaction menu item', () => {
               parent: {
                 data: of({
                   savingsAccountData: {
-                    transactions: [transaction],
+                    id: 1,
                     status: { value: 'Active' },
                     currency: { code: 'USD', displaySymbol: '$', decimalPlaces: 2 }
                   }
@@ -574,10 +825,18 @@ describe('Undo Transaction menu item', () => {
               },
               snapshot: { params: { clientId: '100' } }
             },
-            data: of({})
+            data: of({}),
+            queryParamMap: of(convertToParamMap({}))
           }
         },
-        { provide: SavingsService, useValue: { executeSavingsAccountTransactionsCommand: jest.fn(() => of({})) } },
+        {
+          provide: SavingsService,
+          useValue: {
+            executeSavingsAccountTransactionsCommand: jest.fn(() => of({})),
+            searchSavingsTransactions: () => page$,
+            getSavingsTransactionExternalIds: () => of(new Map())
+          }
+        },
         { provide: AccountTransfersService, useValue: { undoAccountTransfer: jest.fn(() => of({})) } },
         { provide: LoansService, useValue: { getLoanAccountResource: jest.fn(() => of({ transactions: [] })) } },
         { provide: SettingsService, useValue: { businessDate, dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
@@ -589,6 +848,12 @@ describe('Undo Transaction menu item', () => {
 
     const fixture = TestBed.createComponent(TransactionsTabComponent);
     fixture.detectChanges();
+    return fixture;
+  }
+
+  /** Opens the row menu of the real tab for a user who holds exactly these permissions. */
+  function openRowMenu(permissions: string[]): HTMLElement {
+    const fixture = createTab(permissions);
     fixture.nativeElement.querySelector('table button.action-button').click();
     fixture.detectChanges();
     return TestBed.inject(OverlayContainer).getContainerElement();
@@ -608,11 +873,26 @@ describe('Undo Transaction menu item', () => {
     environment.productionModeEnableRBAC = rbacWasEnabled;
   });
 
-  it('is shown to a user who may undo a savings transaction', () => {
+  it('shows a progress bar and hides the previous rows while a page loads', () => {
+    const page$ = new Subject<any>();
+    const fixture = createTab([], page$);
+    const element: HTMLElement = fixture.nativeElement;
+
+    expect(element.querySelector('[role="progressbar"]')).not.toBeNull();
+    expect(element.querySelector('table')?.classList).toContain('searching');
+
+    page$.next({ total: 1, content: [transaction] });
+    fixture.detectChanges();
+
+    expect(element.querySelector('[role="progressbar"]')).toBeNull();
+    expect(element.querySelector('table')?.classList).not.toContain('searching');
+  });
+
+  it('shows Undo Transaction to a user who may undo a savings transaction', () => {
     expect(menuLabels(['UNDOTRANSACTION_SAVINGSACCOUNT'])).toContain('tooltips.Undo Transaction');
   });
 
-  it('is hidden from a user who may only adjust a savings transaction', () => {
+  it('hides Undo Transaction from a user who may only adjust a savings transaction', () => {
     expect(menuLabels(['ADJUSTTRANSACTION_SAVINGSACCOUNT'])).not.toContain('tooltips.Undo Transaction');
   });
 });

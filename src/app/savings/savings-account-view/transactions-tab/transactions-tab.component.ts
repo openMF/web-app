@@ -7,24 +7,22 @@
  */
 
 /** Angular Imports */
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  OnInit,
-  ViewChild,
-  inject,
-  ChangeDetectorRef
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, of, throwError } from 'rxjs';
-import { catchError, finalize, map, shareReplay, switchMap } from 'rxjs/operators';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
+import { BehaviorSubject, EMPTY, Observable, combineLatest, of, throwError } from 'rxjs';
+import { catchError, finalize, map, shareReplay, switchMap, tap } from 'rxjs/operators';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators
+} from '@angular/forms';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { MatSort, MatSortHeader, Sort } from '@angular/material/sort';
 import { CurrencyPipe, NgClass } from '@angular/common';
 import {
-  MatTableDataSource,
   MatTable,
   MatColumnDef,
   MatHeaderCellDef,
@@ -36,12 +34,19 @@ import {
   MatRowDef,
   MatRow
 } from '@angular/material/table';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, ParamMap, Params, Router, RouterLink } from '@angular/router';
 import { Dates } from 'app/core/utils/dates';
 import {
   SavingsAccountTransaction,
   SavingsAccountTransactionType
 } from 'app/savings/models/savings-account-transaction.model';
+import {
+  ACCRUAL_TRANSACTION_TYPE_ID,
+  SAVINGS_TRANSACTION_TYPES,
+  SavingsEntryType,
+  SavingsTransactionsPage,
+  SavingsTransactionsSearch
+} from 'app/savings/models/savings-transactions-search.model';
 import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { UndoTransactionDialogComponent } from '../custom-dialogs/undo-transaction-dialog/undo-transaction-dialog.component';
@@ -52,6 +57,7 @@ import { MatButton, MatIconButton } from '@angular/material/button';
 import { ExternalIdentifierComponent } from '../../../shared/external-identifier/external-identifier.component';
 import { MatMenuTrigger, MatMenu, MatMenuItem } from '@angular/material/menu';
 import { MatIcon } from '@angular/material/icon';
+import { MatProgressBar } from '@angular/material/progress-bar';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
@@ -64,6 +70,27 @@ import { canUndoLoanAccountTransfer } from 'app/loans/loans-view/loan-transactio
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { environment } from '../../../../environments/environment';
+
+/** Fineract returns at most 100 transactions per page, so a larger size would leave some out. */
+const PAGE_SIZE_OPTIONS = [
+  50,
+  100
+];
+
+const ISO_DATE = 'yyyy-MM-dd';
+
+/** What the URL says the tab shows: the page and filters to request, and the two checkboxes. */
+interface TransactionsView {
+  search: SavingsTransactionsSearch;
+  hideReversed: boolean;
+  hideAccruals: boolean;
+}
+
+/** Refuses a minimum amount above the maximum amount. */
+function amountRangeValidator(group: AbstractControl): ValidationErrors | null {
+  const { fromAmount, toAmount } = group.value;
+  return fromAmount != null && toAmount != null && fromAmount > toAmount ? { amountRange: true } : null;
+}
 
 /** Fineract's account type id for loan accounts (`accountType.loan`). */
 const LOAN_ACCOUNT_TYPE_ID = 1;
@@ -115,6 +142,7 @@ export interface UndoTransferLoanTransaction {
     MatRowDef,
     MatRow,
     MatPaginator,
+    MatProgressBar,
     DateFormatPipe,
     CurrencyPipe,
     PageLoaderComponent
@@ -140,11 +168,28 @@ export class TransactionsTabComponent implements OnInit {
   status: any;
   /** Currency */
   currency: Currency | null = null;
-  /** Transactions Data */
+  /** Transactions of the current page, as sent by the server. */
   transactionsData: SavingsAccountTransaction[] = [];
-  /** Form control to handle accural parameter */
-  hideAccrualsParam: FormControl;
-  hideReversedParam: FormControl;
+  /** Transactions of the current page that are shown. */
+  transactions: SavingsAccountTransaction[] = [];
+  /** Number of transactions that match the filters, in all pages. */
+  totalTransactions = 0;
+  hideAccrualsParam = new FormControl(false);
+  hideReversedParam = new FormControl(false);
+  /** Filters that are applied with the Search button. */
+  filterForm = new FormGroup(
+    {
+      fromDate: new FormControl<Date | null>(null),
+      toDate: new FormControl<Date | null>(null),
+      fromAmount: new FormControl<number | null>(null, Validators.min(0)),
+      toAmount: new FormControl<number | null>(null, Validators.min(0)),
+      type: new FormControl<number | null>(null),
+      entryType: new FormControl<SavingsEntryType | null>(null)
+    },
+    { validators: amountRangeValidator }
+  );
+  readonly transactionTypes = SAVINGS_TRANSACTION_TYPES;
+  readonly pageSizeOptions = PAGE_SIZE_OPTIONS;
   /** Columns to be displayed in transactions table. */
   displayedColumns: string[] = [
     'row',
@@ -157,15 +202,17 @@ export class TransactionsTabComponent implements OnInit {
     'balance',
     'actions'
   ];
-  /** Data source for transactions table. */
-  dataSource: MatTableDataSource<any>;
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
 
-  accountWithTransactions = false;
+  /** Page and filters of the current request, read from the URL. */
+  search: SavingsTransactionsSearch = { pageIndex: 0, pageSize: PAGE_SIZE_OPTIONS[0], sortOrder: 'desc' };
 
   accountId: string;
+  /** True while a page of transactions is requested. */
+  isSearching = false;
+  loadFailed = false;
+  /** True while an undo is running. */
   isLoading = false;
+  private readonly retry$ = new BehaviorSubject<void>(undefined);
 
   /**
    * Whether Undo Account Transfer is allowed, per transfer id, for deposits that
@@ -185,24 +232,185 @@ export class TransactionsTabComponent implements OnInit {
     this.route.parent.parent.data
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((data: { savingsAccountData: any }) => {
-        this.transactionsData = data.savingsAccountData.transactions;
+        this.accountId = String(data.savingsAccountData.id);
         this.status = data.savingsAccountData.status.value;
         this.currency = data.savingsAccountData.currency || null;
       });
-    this.accountId = this.route.parent.parent.snapshot.params['savingAccountId'];
   }
 
   ngOnInit() {
-    this.hideAccrualsParam = new FormControl(false);
-    this.hideReversedParam = new FormControl(false);
-    this.setTransactions();
+    // The URL holds the page and the filters, so they survive a refresh and the browser's Back button.
+    combineLatest([
+      this.route.queryParamMap,
+      // The router reuses this component for another account. The constructor has already read its id.
+      this.route.parent.parent.data,
+      this.retry$
+    ])
+      .pipe(
+        // switchMap drops the answer to an older request when the filters change again before it arrives.
+        switchMap(([params]) => this.loadPage(this.readView(params))),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe();
   }
 
-  setTransactions(): void {
-    this.dataSource = new MatTableDataSource(this.transactionsData);
-    this.accountWithTransactions = this.transactionsData && this.transactionsData.length > 0;
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+  /** True when a filter leaves transactions out, so an empty list does not mean an empty account. */
+  get hasFilters(): boolean {
+    const { fromDate, toDate, fromAmount, toAmount, types, entryType } = this.search;
+    return !!(fromDate || toDate || fromAmount != null || toAmount != null || types?.length || entryType);
+  }
+
+  applyFilters(): void {
+    if (this.filterForm.invalid) {
+      return;
+    }
+    const { fromDate, toDate, fromAmount, toAmount, type, entryType } = this.filterForm.value;
+    this.updateUrl({
+      fromDate: fromDate ? this.dateUtils.formatDate(fromDate, ISO_DATE) : null,
+      toDate: toDate ? this.dateUtils.formatDate(toDate, ISO_DATE) : null,
+      fromAmount: fromAmount ?? null,
+      toAmount: toAmount ?? null,
+      type: type ?? null,
+      entryType: entryType ?? null,
+      page: null,
+      ...(type === ACCRUAL_TRANSACTION_TYPE_ID ? { hideAccruals: null } : {})
+    });
+  }
+
+  resetFilters(): void {
+    this.filterForm.reset();
+    this.applyFilters();
+  }
+
+  changePage(event: PageEvent): void {
+    // Another page size moves the rows between pages, so start again from the first one.
+    const page = event.pageSize === this.search.pageSize ? event.pageIndex : 0;
+    this.updateUrl({
+      page: page || null,
+      pageSize: event.pageSize === PAGE_SIZE_OPTIONS[0] ? null : event.pageSize
+    });
+  }
+
+  changeSort(sort: Sort): void {
+    this.updateUrl({ sort: sort.direction === 'asc' ? 'asc' : null, page: null });
+  }
+
+  retry(): void {
+    this.retry$.next();
+  }
+
+  private updateUrl(queryParams: Params): void {
+    this.router.navigate([], { relativeTo: this.route, queryParams, queryParamsHandling: 'merge' });
+  }
+
+  /** Reads the page and the filters from the URL, ignoring values that Fineract would refuse. */
+  private readView(params: ParamMap): TransactionsView {
+    const date = (name: string) => {
+      const value = params.get(name) ?? '';
+      return /^\d{4}-\d{2}-\d{2}$/.test(value) && !isNaN(this.dateUtils.parseDate(value).getTime()) ? value : undefined;
+    };
+    const amount = (name: string) => {
+      const value = params.get(name);
+      const parsed = Number(value);
+      return value && Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
+    };
+    const page = Number(params.get('page'));
+    const pageSize = Number(params.get('pageSize'));
+    const entryType = params.get('entryType');
+    const type = SAVINGS_TRANSACTION_TYPES.find((option) => option.id === Number(params.get('type')))?.id;
+    // The Accrual type and Hide Accruals exclude each other, so only one of them applies.
+    const hideAccruals = params.get('hideAccruals') === 'true' && type !== ACCRUAL_TRANSACTION_TYPE_ID;
+
+    let types: number[] | undefined;
+    if (type) {
+      types = [type];
+    } else if (hideAccruals) {
+      types = SAVINGS_TRANSACTION_TYPES.map((option) => option.id).filter((id) => id !== ACCRUAL_TRANSACTION_TYPE_ID);
+    }
+    return {
+      search: {
+        pageIndex: Number.isInteger(page) && page > 0 ? page : 0,
+        pageSize: PAGE_SIZE_OPTIONS.includes(pageSize) ? pageSize : PAGE_SIZE_OPTIONS[0],
+        sortOrder: params.get('sort') === 'asc' ? 'asc' : 'desc',
+        fromDate: date('fromDate'),
+        toDate: date('toDate'),
+        fromAmount: amount('fromAmount'),
+        toAmount: amount('toAmount'),
+        types,
+        entryType: entryType === 'credit' || entryType === 'debit' ? entryType : undefined
+      },
+      hideReversed: params.get('hideReversed') === 'true',
+      hideAccruals
+    };
+  }
+
+  /** Shows the filters of the URL in the form and loads their page of transactions. */
+  private loadPage({ search, hideReversed, hideAccruals }: TransactionsView): Observable<unknown> {
+    this.search = search;
+    this.hideReversedParam.setValue(hideReversed);
+    this.hideAccrualsParam.setValue(hideAccruals);
+    this.filterForm.setValue({
+      fromDate: search.fromDate ? this.dateUtils.parseDate(search.fromDate) : null,
+      toDate: search.toDate ? this.dateUtils.parseDate(search.toDate) : null,
+      fromAmount: search.fromAmount ?? null,
+      toAmount: search.toAmount ?? null,
+      type: search.types?.length === 1 ? search.types[0] : null,
+      entryType: search.entryType ?? null
+    });
+    this.isSearching = true;
+    this.loadFailed = false;
+    this.cdr.markForCheck();
+
+    return this.savingsService.searchSavingsTransactions(this.accountId, search).pipe(
+      switchMap((page) => this.showPage(page)),
+      catchError(() => {
+        // ErrorHandlerInterceptor already alerts the user. Do not leave rows that do not match the filters.
+        this.transactionsData = [];
+        this.transactions = [];
+        this.totalTransactions = 0;
+        this.isSearching = false;
+        this.loadFailed = true;
+        this.cdr.markForCheck();
+        return EMPTY;
+      })
+    );
+  }
+
+  /** Shows the page, then adds the external ids, which the search does not return. */
+  private showPage(page: SavingsTransactionsPage): Observable<unknown> {
+    this.isSearching = false;
+    this.totalTransactions = page.total;
+    this.transactionsData = page.content;
+    this.filterReversed();
+    this.cdr.markForCheck();
+
+    if (!page.content.length) {
+      if (page.total > 0) {
+        // The URL asks for a page after the last one, e.g. an old link or the only row of the last page is gone.
+        this.updateUrl({ page: Math.ceil(page.total / this.search.pageSize) - 1 || null });
+      }
+      return EMPTY;
+    }
+    const transactionIds = page.content.map((transaction) => transaction.id);
+    return this.savingsService.getSavingsTransactionExternalIds(this.accountId, transactionIds).pipe(
+      tap((externalIds) => {
+        this.transactionsData = this.transactionsData.map((transaction) => ({
+          ...transaction,
+          externalId: externalIds.get(transaction.id)
+        }));
+        this.filterReversed();
+        this.cdr.markForCheck();
+      }),
+      // The external id column stays empty.
+      catchError(() => EMPTY)
+    );
+  }
+
+  /** The search has no filter for reversed transactions, so they are hidden from the page that was loaded. */
+  private filterReversed(): void {
+    this.transactions = this.hideReversedParam.value
+      ? this.transactionsData.filter((transaction) => !transaction.reversed)
+      : this.transactionsData;
   }
 
   /**
@@ -268,24 +476,17 @@ export class TransactionsTabComponent implements OnInit {
   }
 
   hideAccruals() {
-    this.filterTransactions(this.hideReversedParam.value, this.hideAccrualsParam.value);
+    const hide = this.hideAccrualsParam.value;
+    const showsOnlyAccruals = this.search.types?.length === 1 && this.search.types[0] === ACCRUAL_TRANSACTION_TYPE_ID;
+    this.updateUrl({
+      hideAccruals: hide || null,
+      page: null,
+      ...(hide && showsOnlyAccruals ? { type: null } : {})
+    });
   }
 
   hideReversed() {
-    this.filterTransactions(this.hideReversedParam.value, this.hideAccrualsParam.value);
-  }
-
-  filterTransactions(hideReversed: boolean, hideAccrual: boolean): void {
-    let transactions: SavingsAccountTransaction[] = this.transactionsData;
-
-    if (hideAccrual || hideReversed) {
-      transactions = this.transactionsData.filter((t: SavingsAccountTransaction) => {
-        return !(hideReversed && t.reversed) && !(hideAccrual && t.transactionType.accrual);
-      });
-    }
-    this.dataSource = new MatTableDataSource(transactions);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+    this.updateUrl({ hideReversed: this.hideReversedParam.value || null });
   }
 
   savingsTransactionColor(transaction: SavingsAccountTransaction): string {
@@ -489,6 +690,6 @@ export class TransactionsTabComponent implements OnInit {
     const url: string = this.router.url;
     this.router
       .navigateByUrl(`/clients/${clientId}/savings-accounts`, { skipLocationChange: true })
-      .then(() => this.router.navigate([url]));
+      .then(() => this.router.navigateByUrl(url));
   }
 }

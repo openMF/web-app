@@ -17,6 +17,7 @@ export interface SavingsAccountTransaction {
   date: number[];
   currency: Currency;
   amount: number;
+  externalId?: string;
   runningBalance: number;
   reversed: boolean;
   transfer: Transfer;

@@ -13,6 +13,7 @@ import {
   OnInit,
   AfterViewInit,
   OnDestroy,
+  ChangeDetectorRef,
   ViewChild,
   ElementRef,
   inject
@@ -24,10 +25,17 @@ import { MatCard, MatCardHeader, MatCardContent, MatCardTitle } from '@angular/m
 import { MatTooltip } from '@angular/material/tooltip';
 import { Chart, registerables } from 'chart.js';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { SavingsService } from 'app/savings/savings.service';
+import { SavingsAccountTransaction } from 'app/savings/models/savings-account-transaction.model';
+import { EMPTY, Observable, Subject } from 'rxjs';
+import { catchError, startWith, switchMap, tap } from 'rxjs/operators';
 import { ThemingService } from 'app/shared/theme-toggle/theming.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 Chart.register(...registerables);
+
+/** How many of the latest transactions the balance trend shows. */
+const BALANCE_TREND_TRANSACTIONS = 100;
 
 /**
  * Savings Account Dashboard Component
@@ -54,6 +62,8 @@ export class SavingsAccountDashboardComponent implements OnInit, AfterViewInit, 
   private route = inject(ActivatedRoute);
   private translate = inject(TranslateService);
   private themingService = inject(ThemingService);
+  private savingsService = inject(SavingsService);
+  private cdr = inject(ChangeDetectorRef);
 
   @ViewChild('balanceTrendChart', { static: false }) balanceTrendChartCanvas!: ElementRef<HTMLCanvasElement>;
   @ViewChild('txnSplitChart', { static: false }) txnSplitChartCanvas!: ElementRef<HTMLCanvasElement>;
@@ -88,19 +98,35 @@ export class SavingsAccountDashboardComponent implements OnInit, AfterViewInit, 
   /** Balance trend data */
   balanceDates: string[] = [];
   balanceValues: number[] = [];
+  /** Tells an account without transactions apart from transactions that are loading or could not be loaded. */
+  trendStatus: 'loading' | 'loaded' | 'failed' = 'loading';
+  private readonly retryTrend$ = new Subject<void>();
 
   ngOnInit(): void {
-    this.route.parent?.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { savingsAccountData: any }) => {
-      if (data.savingsAccountData) {
-        this.savingsAccountData = data.savingsAccountData;
-        this.calculateMetrics();
-        this.processTransactions();
-        if (this.isViewInitialized) {
-          this.createBalanceTrendChart();
-          this.createTxnSplitChart();
-        }
-      }
-    });
+    this.route.parent?.data
+      .pipe(
+        switchMap((data: { savingsAccountData: any }) => {
+          if (!data.savingsAccountData) {
+            return EMPTY;
+          }
+          this.savingsAccountData = data.savingsAccountData;
+          this.calculateMetrics();
+          if (this.isViewInitialized) {
+            this.createTxnSplitChart();
+          }
+          // Do not leave the trend of another account if the request fails.
+          this.processTransactions([], false);
+          if (this.isViewInitialized) {
+            this.createBalanceTrendChart();
+          }
+          return this.retryTrend$.pipe(
+            startWith(undefined),
+            switchMap(() => this.loadLatestTransactions())
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe();
 
     this.translate.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       if (this.isViewInitialized && this.savingsAccountData) {
@@ -156,9 +182,39 @@ export class SavingsAccountDashboardComponent implements OnInit, AfterViewInit, 
     }
   }
 
-  processTransactions(): void {
-    const transactions = this.savingsAccountData?.transactions || [];
+  retryTrend(): void {
+    this.retryTrend$.next();
+  }
 
+  /** Loads the latest transactions, newest first, and draws the balance trend from them. */
+  private loadLatestTransactions(): Observable<unknown> {
+    this.trendStatus = 'loading';
+    this.cdr.markForCheck();
+    return this.savingsService
+      .searchSavingsTransactions(this.savingsAccountData.id, { pageIndex: 0, pageSize: BALANCE_TREND_TRANSACTIONS })
+      .pipe(
+        tap((page) => {
+          this.trendStatus = 'loaded';
+          this.processTransactions(page.content, page.total > page.content.length);
+          if (this.isViewInitialized) {
+            this.createBalanceTrendChart();
+          }
+          this.cdr.markForCheck();
+        }),
+        // ErrorHandlerInterceptor already alerts the user. The metrics do not need the transactions.
+        catchError(() => {
+          this.trendStatus = 'failed';
+          this.cdr.markForCheck();
+          return EMPTY;
+        })
+      );
+  }
+
+  /**
+   * @param transactions Latest transactions, newest first.
+   * @param hasOlder Whether the account has transactions before these, so the trend does not start at zero.
+   */
+  processTransactions(transactions: SavingsAccountTransaction[], hasOlder: boolean): void {
     // Recent transactions (last 8)
     this.recentTransactions = transactions.slice(0, 8);
 
@@ -166,7 +222,7 @@ export class SavingsAccountDashboardComponent implements OnInit, AfterViewInit, 
     this.balanceValues = [];
 
     // Prepend activation date with 0 balance to draw a trend line if transactions exist
-    if (transactions.length > 0) {
+    if (transactions.length > 0 && !hasOlder) {
       const timeline = this.savingsAccountData?.timeline;
       if (timeline?.activatedOnDate) {
         const d = timeline.activatedOnDate;

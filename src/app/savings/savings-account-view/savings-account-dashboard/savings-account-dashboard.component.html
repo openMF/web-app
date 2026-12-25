@@ -114,8 +114,13 @@
       <mat-card-content>
         <div class="chart-container trend-chart-container">
           <canvas #balanceTrendChart></canvas>
-          @if (!savingsAccountData) {
+          @if (!savingsAccountData || trendStatus === 'loading') {
             <div class="no-data-message">{{ 'labels.text.Loading data' | translate }}...</div>
+          } @else if (trendStatus === 'failed') {
+            <div class="no-data-message" role="alert">
+              {{ 'labels.text.Transactions could not be loaded' | translate }}
+              <button type="button" mat-button (click)="retryTrend()">{{ 'labels.buttons.Retry' | translate }}</button>
+            </div>
           } @else if (balanceValues.length === 0) {
             <div class="no-data-message">{{ 'labels.text.No transaction data available' | translate }}</div>
           }

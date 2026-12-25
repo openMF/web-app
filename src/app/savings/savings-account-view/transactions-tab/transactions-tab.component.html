@@ -11,14 +11,77 @@
     <mifosx-page-loader [message]="'labels.inputs.Loading savings transactions' | translate"></mifosx-page-loader>
   }
 
-  <div class="mat-elevation-z1 m-b-25" [hidden]="!accountWithTransactions || isLoading">
+  <div [hidden]="isLoading">
+    <form class="filters" [formGroup]="filterForm" (ngSubmit)="applyFilters()">
+      <mat-form-field>
+        <mat-label>{{ 'labels.inputs.From Date' | translate }}</mat-label>
+        <input
+          matInput
+          [max]="filterForm.controls.toDate.value"
+          [matDatepicker]="fromDatePicker"
+          formControlName="fromDate"
+        />
+        <mat-datepicker-toggle matSuffix [for]="fromDatePicker"></mat-datepicker-toggle>
+        <mat-datepicker #fromDatePicker></mat-datepicker>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ 'labels.inputs.To Date' | translate }}</mat-label>
+        <input
+          matInput
+          [min]="filterForm.controls.fromDate.value"
+          [matDatepicker]="toDatePicker"
+          formControlName="toDate"
+        />
+        <mat-datepicker-toggle matSuffix [for]="toDatePicker"></mat-datepicker-toggle>
+        <mat-datepicker #toDatePicker></mat-datepicker>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ 'labels.inputs.Minimum Amount' | translate }}</mat-label>
+        <input matInput type="number" min="0" step="any" formControlName="fromAmount" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ 'labels.inputs.Maximum Amount' | translate }}</mat-label>
+        <input matInput type="number" min="0" step="any" formControlName="toAmount" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ 'labels.inputs.Transaction Type' | translate }}</mat-label>
+        <mat-select formControlName="type">
+          <mat-option [value]="null">{{ 'labels.inputs.All' | translate }}</mat-option>
+          @for (type of transactionTypes; track type.id) {
+            <mat-option [value]="type.id">{{ type.label | translateKey: 'catalogs' }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ 'labels.inputs.Entry Type' | translate }}</mat-label>
+        <mat-select formControlName="entryType">
+          <mat-option [value]="null">{{ 'labels.inputs.All' | translate }}</mat-option>
+          <mat-option value="debit">{{ 'labels.inputs.Debit' | translate }}</mat-option>
+          <mat-option value="credit">{{ 'labels.inputs.Credit' | translate }}</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <div class="filter-buttons">
+        <button mat-raised-button color="primary" [disabled]="filterForm.invalid">
+          {{ 'labels.buttons.Search' | translate }}
+        </button>
+        <button type="button" mat-raised-button (click)="resetFilters()">
+          {{ 'labels.buttons.Reset Filters' | translate }}
+        </button>
+      </div>
+      @if (filterForm.hasError('amountRange')) {
+        <mat-error class="filter-error" role="alert">
+          {{ 'labels.text.Minimum amount above maximum amount' | translate }}
+        </mat-error>
+      }
+    </form>
+
     <div class="layout-row align-end">
       @if (checkStatus()) {
         <div class="action-button m-b-20 layout-row gap-20px">
-          <mat-checkbox [formControl]="hideReversedParam" (click)="hideReversed()" class="accruals">
+          <mat-checkbox [formControl]="hideReversedParam" (change)="hideReversed()" class="accruals">
             {{ 'labels.inputs.Hide Reversed' | translate }}</mat-checkbox
           >
-          <mat-checkbox [formControl]="hideAccrualsParam" (click)="hideAccruals()" class="accruals">
+          <mat-checkbox [formControl]="hideAccrualsParam" (change)="hideAccruals()" class="accruals">
             {{ 'labels.inputs.Hide Accruals' | translate }}</mat-checkbox
           >
           <button mat-raised-button color="primary" [routerLink]="['export']">
@@ -27,17 +90,35 @@
         </div>
       }
     </div>
+  </div>
 
-    <table mat-table [dataSource]="dataSource" matSort>
+  @if (isSearching) {
+    <mat-progress-bar
+      mode="indeterminate"
+      [attr.aria-label]="'labels.inputs.Loading savings transactions' | translate"
+    ></mat-progress-bar>
+  }
+
+  <div class="mat-elevation-z1 m-b-25" [hidden]="!totalTransactions || isLoading">
+    <table
+      mat-table
+      [class.searching]="isSearching"
+      [dataSource]="transactions"
+      matSort
+      matSortActive="date"
+      [matSortDirection]="search.sortOrder"
+      matSortDisableClear
+      (matSortChange)="changeSort($event)"
+    >
       <ng-container matColumnDef="row">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>#</th>
+        <th mat-header-cell *matHeaderCellDef>#</th>
         <td mat-cell *matCellDef="let transaction; let idx = index" (click)="showTransactions(transaction)">
-          {{ idx + 1 }}
+          {{ search.pageIndex * search.pageSize + idx + 1 }}
         </td>
       </ng-container>
 
       <ng-container matColumnDef="id">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Id' | translate }}</th>
+        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Id' | translate }}</th>
         <td
           mat-cell
           *matCellDef="let transaction"
@@ -64,7 +145,7 @@
       </ng-container>
 
       <ng-container matColumnDef="externalId">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.External Id' | translate }}</th>
+        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.External Id' | translate }}</th>
         <td mat-cell *matCellDef="let transaction" [ngClass]="savingsTransactionColor(transaction)">
           <mifosx-external-identifier externalId="{{ transaction.externalId }}"></mifosx-external-identifier>
         </td>
@@ -195,13 +276,33 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns" class="select-row"></tr>
     </table>
 
-    <mat-paginator [pageSize]="50" [pageSizeOptions]="[50, 100, 200]" showFirstLastButtons></mat-paginator>
+    <mat-paginator
+      [length]="totalTransactions"
+      [pageIndex]="search.pageIndex"
+      [pageSize]="search.pageSize"
+      [pageSizeOptions]="pageSizeOptions"
+      (page)="changePage($event)"
+      showFirstLastButtons
+    ></mat-paginator>
   </div>
 
-  <div class="alert" [hidden]="accountWithTransactions">
-    <div class="message">
-      <i class="fa fa-exclamation-circle alert-check"></i>
-      {{ 'labels.text.No transaction was found' | translate }}
+  @if (loadFailed) {
+    <div class="alert">
+      <div class="message">
+        <i class="fa fa-exclamation-circle alert-check"></i>
+        {{ 'labels.text.Transactions could not be loaded' | translate }}
+        <button type="button" mat-button (click)="retry()">{{ 'labels.buttons.Retry' | translate }}</button>
+      </div>
     </div>
-  </div>
+  } @else if (!isSearching && !totalTransactions) {
+    <div class="alert">
+      <div class="message">
+        <i class="fa fa-exclamation-circle alert-check"></i>
+        {{
+          (hasFilters ? 'labels.text.No transactions match the filters' : 'labels.text.No transaction was found')
+            | translate
+        }}
+      </div>
+    </div>
+  }
 </div>

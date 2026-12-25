@@ -29,6 +29,9 @@ import { environment } from '../../../environments/environment';
 /** Marks a GET whose response must be read fresh and never stored, e.g. a catalog re-read after a write. */
 export const BYPASS_HTTP_CACHE = new HttpContextToken<boolean>(() => false);
 
+/** Marks a POST that only reads data, e.g. a search with a request body, so it does not empty the cache. */
+export const READ_ONLY_REQUEST = new HttpContextToken<boolean>(() => false);
+
 /** Header that names the Fineract tenant a request is for. */
 const TENANT_HEADER = 'Fineract-Platform-TenantId';
 
@@ -46,7 +49,7 @@ const WRITE_METHODS = new Set([
  * - Entries are kept per tenant and per session: a login or logout empties the cache.
  * - Any request that can change data (POST, PUT, PATCH, DELETE) empties the cache once it
  *   completes, whether it succeeded, failed or was cancelled, so a page re-read after a save shows
- *   the saved data.
+ *   the saved data. A request marked with `READ_ONLY_REQUEST` leaves the cache as it is.
  * - Entries older than `MIFOS_HTTP_CACHE_TTL_SECONDS` are read again from the server.
  * - Only 200 responses are stored.
  * Use ExtendedHttpClient fluent API to configure caching for each request.
@@ -76,7 +79,7 @@ export class CacheInterceptor implements HttpInterceptor {
       return next.handle(request);
     }
 
-    if (WRITE_METHODS.has(request.method)) {
+    if (WRITE_METHODS.has(request.method) && !request.context.get(READ_ONLY_REQUEST)) {
       const clearCache = () => this.httpCacheService.cleanCache();
       return next.handle(request).pipe(
         tap({
