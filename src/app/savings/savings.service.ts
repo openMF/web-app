@@ -15,6 +15,7 @@ import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { Observable, map, switchMap } from 'rxjs';
 
 import { AcquisitionBoard } from './models/acquisition-board.model';
+import { SavingsTransactionsPage, SavingsTransactionsSearch } from './models/savings-transactions-search.model';
 
 export interface SinpeSubscriptionPayload {
   clientId: string | number;
@@ -79,12 +80,104 @@ export class SavingsService {
   }
 
   /**
+   * Returns the account with its charges, but without its transactions: that list grows with every
+   * transaction, so read it one page at a time with `searchSavingsTransactions`.
    * @param accountId Savings Account Id of account to get data for.
    * @returns {Observable<any>} Savings data.
    */
   getSavingsAccountData(accountId: string): Observable<any> {
-    const httpParams = new HttpParams().set('associations', 'all');
+    const httpParams = new HttpParams().set('associations', 'charges');
     return this.http.get(`/savingsaccounts/${accountId}`, { params: httpParams });
+  }
+
+  /**
+   * Returns one page of the transactions that match the filters.
+   * @param {string | number} accountId Savings account id.
+   * @param {SavingsTransactionsSearch} search Page, sort order and filters.
+   * @returns {Observable<SavingsTransactionsPage>}
+   */
+  searchSavingsTransactions(
+    accountId: string | number,
+    search: SavingsTransactionsSearch
+  ): Observable<SavingsTransactionsPage> {
+    // Fineract reads offset as a page number here, not as a number of rows to skip.
+    let params = new HttpParams()
+      .set('offset', search.pageIndex)
+      .set('limit', search.pageSize)
+      .set('locale', 'en')
+      .set('dateFormat', 'yyyy-MM-dd');
+    if (search.sortOrder === 'asc') {
+      // The default order is newest first. Transactions of the same day need the id to keep a fixed order.
+      params = params.set('orderBy', 'transactionDate,id').set('sortOrder', 'ASC');
+    }
+    if (search.fromDate) {
+      params = params.set('fromDate', search.fromDate);
+    }
+    if (search.toDate) {
+      params = params.set('toDate', search.toDate);
+    }
+    if (search.fromAmount != null) {
+      params = params.set('fromAmount', search.fromAmount);
+    }
+    if (search.toAmount != null) {
+      params = params.set('toAmount', search.toAmount);
+    }
+    if (search.types?.length) {
+      params = params.set('types', search.types.join(','));
+    }
+    if (search.entryType) {
+      params = params.set(search.entryType, true);
+    }
+    return this.http.get<SavingsTransactionsPage>(`/savingsaccounts/${accountId}/transactions/search`, { params });
+  }
+
+  /**
+   * Returns the external ids of some transactions, by transaction id. The transactions search leaves them out.
+   * No alert is shown when the request fails, since the list can be used without them.
+   * @param {string | number} accountId Savings account id.
+   * @param {number[]} transactionIds Transactions to look up.
+   * @returns {Observable<Map<number, string>>}
+   */
+  getSavingsTransactionExternalIds(
+    accountId: string | number,
+    transactionIds: number[]
+  ): Observable<Map<number, string>> {
+    const query = {
+      request: {
+        baseQuery: {
+          columnFilters: [{ column: 'id', filters: [{ operator: 'IN', values: transactionIds.map(String) }] }],
+          resultColumns: [
+            'id',
+            'external_id'
+          ]
+        }
+      },
+      page: 0,
+      size: transactionIds.length,
+      locale: 'en',
+      dateFormat: 'yyyy-MM-dd'
+    };
+    const configurableHttp = this.http as HttpClient & { skipErrorHandler?: () => HttpClient };
+    const http = configurableHttp.skipErrorHandler ? configurableHttp.skipErrorHandler() : this.http;
+    return http
+      .post<{
+        content: { id: number; external_id?: string }[];
+      }>(`/savingsaccounts/${accountId}/transactions/query`, query)
+      .pipe(
+        map(
+          (page) =>
+            new Map(
+              page.content
+                .filter((row) => row.external_id)
+                .map(
+                  (row) => [
+                      row.id,
+                      row.external_id
+                    ] as const
+                )
+            )
+        )
+      );
   }
 
   /**

@@ -203,7 +203,7 @@ export class SavingsAccountViewComponent implements OnInit {
       0,
       this.router.url.indexOf('savings-accounts') + 'savings-accounts'.length
     );
-    this.router.navigateByUrl(refreshUrl, { skipLocationChange: true }).then(() => this.router.navigate([url]));
+    this.router.navigateByUrl(refreshUrl, { skipLocationChange: true }).then(() => this.router.navigateByUrl(url));
   }
 
   /**

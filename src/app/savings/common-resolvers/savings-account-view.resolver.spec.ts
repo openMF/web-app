@@ -45,7 +45,7 @@ describe('Savings transaction account data resolution', () => {
       '102'
     ]) {
       const result = firstValueFrom(resolver.resolve(route(id)));
-      const request = httpMock.expectOne(`/savingsaccounts/${id}?associations=all`);
+      const request = httpMock.expectOne(`/savingsaccounts/${id}?associations=charges`);
       expect(request.request.method).toBe('GET');
       const account = { id: Number(id), externalId: `ACCOUNT-DEMO-${id}`, clientId: 1 };
       request.flush(account);
@@ -57,7 +57,7 @@ describe('Savings transaction account data resolution', () => {
   it('preserves the existing account API error without fetching a fallback identifier', async () => {
     const result = firstValueFrom(resolver.resolve(route('101')));
     const rejected = expect(result).rejects.toMatchObject({ status: 500 });
-    httpMock.expectOne('/savingsaccounts/101?associations=all').flush('Unavailable', {
+    httpMock.expectOne('/savingsaccounts/101?associations=charges').flush('Unavailable', {
       status: 500,
       statusText: 'Internal Server Error'
     });
