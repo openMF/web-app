@@ -153,6 +153,10 @@ export class AttachCenterMeetingComponent implements OnInit {
           ];
           break;
       }
+      // The new frequency may not offer the interval picked before.
+      if (!this.repetitionIntervals.includes(this.centerMeetingForm.value.interval)) {
+        this.centerMeetingForm.patchValue({ interval: '1' });
+      }
     });
     this.centerMeetingForm.patchValue({
       frequency: 1,

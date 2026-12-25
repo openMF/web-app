@@ -102,4 +102,14 @@ describe('AttachCenterMeetingComponent', () => {
       expect.objectContaining({ repeating: true, frequency: 2, repeatsOnDay: 1 })
     );
   });
+
+  it('goes back to an interval of 1 when the new frequency does not offer the picked one', () => {
+    component.centerMeetingForm.patchValue({ frequency: 3, interval: '11' });
+    component.centerMeetingForm.patchValue({ frequency: 1 });
+    expect(component.centerMeetingForm.value.interval).toBe('1');
+
+    component.centerMeetingForm.patchValue({ interval: '3' });
+    component.centerMeetingForm.patchValue({ frequency: 4 });
+    expect(component.centerMeetingForm.value.interval).toBe('3');
+  });
 });

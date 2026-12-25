@@ -152,6 +152,10 @@ export class AttachGroupMeetingComponent implements OnInit {
               ];
               break;
           }
+          // The new frequency may not offer the interval picked before.
+          if (!this.repetitionIntervals.includes(this.groupMeetingForm.value.interval)) {
+            this.groupMeetingForm.patchValue({ interval: '1' });
+          }
         });
         this.groupMeetingForm.patchValue({
           frequency: 1,

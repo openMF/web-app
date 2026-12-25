@@ -134,7 +134,7 @@ export class EditCenterMeetingComponent implements OnInit {
             '3'
           ];
           this.centerEditMeetingForm.addControl('repeatsOnDay', new UntypedFormControl('', Validators.required));
-          this.centerEditMeetingForm.get('repeatsOnDay').patchValue(this.calendarTemplate.repeatsOnDay.id);
+          this.centerEditMeetingForm.get('repeatsOnDay').patchValue(this.calendarTemplate.repeatsOnDay?.id);
           break;
         case 3: // Monthly
           this.repetitionIntervals = [
@@ -161,6 +161,10 @@ export class EditCenterMeetingComponent implements OnInit {
           ];
           break;
       }
+      // The new frequency may not offer the interval picked before.
+      if (!this.repetitionIntervals.includes(this.centerEditMeetingForm.value.interval)) {
+        this.centerEditMeetingForm.patchValue({ interval: '1' });
+      }
     });
     this.centerEditMeetingForm.patchValue({
       startDate: this.calendarTemplate.startDate && this.dateUtils.parseDate(this.calendarTemplate.startDate),
@@ -168,6 +172,11 @@ export class EditCenterMeetingComponent implements OnInit {
       // Fineract stores an interval of 1 without INTERVAL in the recurrence and returns it as -1.
       interval: `${this.calendarTemplate.interval > 0 ? this.calendarTemplate.interval : 1}`
     });
+    // The saved interval may not be in the list. Show it, so that saving does not send a value the user cannot see.
+    const savedInterval = this.centerEditMeetingForm.value.interval;
+    if (!this.repetitionIntervals.includes(savedInterval)) {
+      this.repetitionIntervals.push(savedInterval);
+    }
   }
 
   /**
