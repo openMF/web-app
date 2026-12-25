@@ -76,6 +76,38 @@ describe('FixedDepositsCashTransactionComponent', () => {
     });
   });
 
+  it.each([
+    'Deposit',
+    'Withdrawal'
+  ])('preserves the note for a fixed deposit %s', (action) => {
+    const component = createComponent(action);
+    component.accountTransactionForm.patchValue({ transactionAmount: 250, paymentTypeId: 1, note: 'Cash received' });
+
+    component.submit();
+
+    expect(fixedDepositsService.executeFixedDepositsAccountTransactionsCommand).toHaveBeenCalledWith(
+      '9',
+      action.toLowerCase(),
+      expect.objectContaining({ transactionAmount: 250, note: 'Cash received' })
+    );
+  });
+
+  it.each([
+    'Deposit',
+    'Withdrawal'
+  ])('submits an empty note for a fixed deposit %s', (action) => {
+    const component = createComponent(action);
+    component.accountTransactionForm.patchValue({ transactionAmount: 250, paymentTypeId: 1, note: '' });
+
+    component.submit();
+
+    expect(fixedDepositsService.executeFixedDepositsAccountTransactionsCommand).toHaveBeenCalledWith(
+      '9',
+      action.toLowerCase(),
+      expect.objectContaining({ transactionAmount: 250, note: '' })
+    );
+  });
+
   it('should not submit again while the first request is in flight', () => {
     const component = createComponent();
     component.accountTransactionForm.patchValue({ transactionAmount: 250 });
