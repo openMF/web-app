@@ -21,6 +21,7 @@ import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { DisbursementData } from './models/loan-account.model';
 import { LoanApprovedAmountHistory } from './models/loan-approved-amount.model';
+import { PostDatedCheck, PostDatedCheckRequest, PostDatedCheckUpdate } from './models/post-dated-check.model';
 import { PeriodPaymentRateChange } from './models/working-capital-loan-account.model';
 import { BreachSchedule } from './models/working-capital-loan-account.model';
 import { WorkingCapitalTransactionTemplateCommand } from './models/working-capital/working-capital-loan-account.model';
@@ -272,6 +273,53 @@ export class LoansService {
 
   updateGuarantor(loanId: string, guarantorId: any, data: any): Observable<any> {
     return this.http.put(`/loans/${loanId}/guarantors/${guarantorId}`, data);
+  }
+
+  /**
+   * Post-dated checks of the loan. Fineract leaves bounced checks out.
+   * @param loanId Loan Id
+   */
+  getPostDatedChecks(loanId: string): Observable<PostDatedCheck[]> {
+    return this.http.get<PostDatedCheck[]>(`/loans/${loanId}/postdatedchecks`);
+  }
+
+  /**
+   * Changes the bank name, account number and amount of a post-dated check.
+   * @param loanId Loan Id
+   * @param checkId Check Id
+   * @param data Changed fields, with `locale`
+   */
+  updatePostDatedCheck(
+    loanId: string,
+    checkId: number,
+    data: PostDatedCheckUpdate & { locale: string }
+  ): Observable<any> {
+    const httpParams = new HttpParams().set('editType', 'update');
+    return this.http.put(`/loans/${loanId}/postdatedchecks/${checkId}`, data, { params: httpParams });
+  }
+
+  /**
+   * Marks a post-dated check as bounced and records the check that replaces it.
+   * @param loanId Loan Id
+   * @param checkId Id of the bounced check
+   * @param data Replacement check, with `locale`
+   */
+  bouncePostDatedCheck(
+    loanId: string,
+    checkId: number,
+    data: PostDatedCheckRequest & { locale: string }
+  ): Observable<any> {
+    const httpParams = new HttpParams().set('editType', 'bounced');
+    return this.http.put(`/loans/${loanId}/postdatedchecks/${checkId}`, data, { params: httpParams });
+  }
+
+  /**
+   * Deletes a post-dated check.
+   * @param loanId Loan Id
+   * @param checkId Check Id
+   */
+  deletePostDatedCheck(loanId: string, checkId: number): Observable<any> {
+    return this.http.delete(`/loans/${loanId}/postdatedchecks/${checkId}`);
   }
 
   deleteLoanAccount(loanId: any): Observable<any> {

@@ -80,7 +80,9 @@ import { ExternalAssetOwnerResolver } from './common-resolvers/external-asset-ow
 import { ExternalAssetOwnerActiveTransferResolver } from './common-resolvers/external-asset-owner-active-transfer.resolver';
 import { LoanCollateralsResolver } from './common-resolvers/loan-collaterals.resolver';
 import { LoanGuarantorsTabComponent } from './loans-view/loan-guarantors-tab/loan-guarantors-tab.component';
+import { PostDatedChecksTabComponent } from './loans-view/post-dated-checks-tab/post-dated-checks-tab.component';
 import { LoanGuarantorsResolver } from './common-resolvers/loan-guarantors.resolver';
+import { LoanPostDatedChecksResolver } from './common-resolvers/loan-post-dated-checks.resolver';
 import { LoanDelinquencyDataResolver } from './common-resolvers/loan-delinquency-data.resolver';
 import { LoanDelinquencyActionsResolver } from './common-resolvers/loan-delinquency-actions.resolver';
 import { LoanTermVariationsTabComponent } from './loans-view/loan-term-variations-tab/loan-term-variations-tab.component';
@@ -323,6 +325,18 @@ const routes: Routes = [
             }
           },
           {
+            path: 'post-dated-checks',
+            component: PostDatedChecksTabComponent,
+            data: {
+              title: 'labels.heading.Post-Dated Checks',
+              breadcrumb: 'labels.heading.Post-Dated Checks',
+              routeParamBreadcrumb: false
+            },
+            resolve: {
+              loanPostDatedChecks: LoanPostDatedChecksResolver
+            }
+          },
+          {
             path: 'term-variations',
             component: LoanTermVariationsTabComponent,
             data: { title: 'Loan Term Variations', breadcrumb: 'Loan Term Variations', routeParamBreadcrumb: false },
@@ -518,7 +532,13 @@ const routes: Routes = [
         path: ':loanId/actions/:action',
         canActivate: [loanApprovalActionGuard],
         component: LoanAccountActionsComponent,
-        data: { title: 'Loan Account Actions', breadcrumb: 'action', routeParamBreadcrumb: 'action' },
+        data: {
+          title: 'Loan Account Actions',
+          breadcrumb: 'action',
+          routeParamBreadcrumb: 'action',
+          // Rebuild the page for another loan, so nothing entered for one loan is sent to the next.
+          reuseByParam: 'loanId'
+        },
         resolve: {
           actionButtonData: LoanActionButtonResolver
         }
