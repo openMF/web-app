@@ -47,12 +47,17 @@ import {
   LoanApprovedAmountHistory
 } from 'app/loans/models/loan-approved-amount.model';
 import { LoanAccountActionsBaseComponent } from '../loan-account-actions-base.component';
-import { computeLoanAmountLimits } from './loan-amount-limits';
+import { computeLoanAmountLimits, roundAmount } from './loan-amount-limits';
 
 /** Data the action resolver loads for this page. */
 export interface ModifyLoanAmountData {
   loan: LoanAmountLimitsLoan & { currency?: Currency };
   product: LoanAmountLimitsProduct | null;
+  /**
+   * Whether the product could not be read. The limits then fall back to the applied amount as the
+   * maximum, which may be lower than what the product allows.
+   */
+  productUnavailable?: boolean;
   /** `null` when the history could not be read, so the page does not claim it is empty. */
   history: LoanApprovedAmountHistory[] | null;
 }
@@ -101,6 +106,8 @@ export class ModifyLoanAmountComponent extends LoanAccountActionsBaseComponent i
   history: LoanApprovedAmountHistory[] = [];
   /** Whether the history request failed, as opposed to returning no changes. */
   historyUnavailable = false;
+  /** Whether the product could not be read, so the limits are a conservative guess. */
+  limitsUnavailable = false;
   readonly historyColumns = [
     'dateOfChange',
     'oldApprovedAmount',
@@ -138,10 +145,20 @@ export class ModifyLoanAmountComponent extends LoanAccountActionsBaseComponent i
     return range != null && range.min != null && range.max != null && range.min > range.max;
   }
 
+  /** Decimal places of the loan currency. */
+  private get decimals(): number {
+    return this.currency?.decimalPlaces ?? 2;
+  }
+
   /** Digits shown for amounts of the loan currency. */
   get amountDigits(): string {
-    const decimals = this.currency?.decimalPlaces ?? 2;
-    return `1.${decimals}-${decimals}`;
+    return `1.${this.decimals}-${this.decimals}`;
+  }
+
+  /** The entered amount rounded to the currency's decimals, as it is shown and sent; `NaN` when it is not a number. */
+  private get enteredAmount(): number {
+    const value = Number(this.amountControl.value);
+    return Number.isFinite(value) ? roundAmount(value, this.decimals) : NaN;
   }
 
   ngOnInit(): void {
@@ -151,6 +168,7 @@ export class ModifyLoanAmountComponent extends LoanAccountActionsBaseComponent i
       this.currency = data.loan.currency ?? null;
     }
     this.historyUnavailable = data?.loan != null && data.history == null;
+    this.limitsUnavailable = data?.loan != null && data.productUnavailable === true;
     this.history = [...(data?.history ?? [])].reverse();
 
     if (this.limits) {
@@ -164,15 +182,18 @@ export class ModifyLoanAmountComponent extends LoanAccountActionsBaseComponent i
 
   /** Shows what the approved and available amounts become, as Fineract moves them together. */
   private updatePreview(): void {
-    const value = Number(this.amountControl.value);
+    const value = this.enteredAmount;
     if (!this.limits || this.amountControl.invalid || !Number.isFinite(value)) {
       this.preview = null;
       return;
     }
     const committed = this.limits.disbursedAmount + this.limits.expectedTrancheAmount;
     this.preview = this.isApprovedAmount
-      ? { approvedAmount: value, availableDisbursementAmount: Math.max(0, value - committed) }
-      : { approvedAmount: committed + value, availableDisbursementAmount: value };
+      ? {
+          approvedAmount: value,
+          availableDisbursementAmount: Math.max(0, roundAmount(value - committed, this.decimals))
+        }
+      : { approvedAmount: roundAmount(committed + value, this.decimals), availableDisbursementAmount: value };
   }
 
   /** Whether the entered amount is the current one, so there is nothing to change. */
@@ -181,7 +202,7 @@ export class ModifyLoanAmountComponent extends LoanAccountActionsBaseComponent i
       return true;
     }
     const current = this.isApprovedAmount ? this.limits.approvedAmount : this.limits.availableDisbursementAmount;
-    return Number(this.amountControl.value) === current;
+    return this.enteredAmount === current;
   }
 
   submit(): void {
@@ -189,7 +210,7 @@ export class ModifyLoanAmountComponent extends LoanAccountActionsBaseComponent i
       return;
     }
     this.isSubmitting = true;
-    const amount = Number(this.amountControl.value);
+    const amount = this.enteredAmount;
     const locale = this.settingsService.language.code;
     const request = this.isApprovedAmount
       ? this.loanService.modifyLoanApprovedAmount(this.loanId, amount, locale)

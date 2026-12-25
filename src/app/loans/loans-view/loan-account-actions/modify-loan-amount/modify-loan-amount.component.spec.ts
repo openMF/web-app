@@ -166,6 +166,26 @@ describe('ModifyLoanAmountComponent', () => {
       expect(router.navigate).toHaveBeenCalled();
     });
 
+    it('rounds the entered amount to the currency decimals before sending it', () => {
+      const component = createComponent(MODIFY_APPROVED_AMOUNT_ACTION);
+      component.amountControl.setValue('10500.255');
+
+      expect(component.preview).toEqual({ approvedAmount: 10500.26, availableDisbursementAmount: 500.26 });
+
+      component.submit();
+
+      expect(loansService.modifyLoanApprovedAmount).toHaveBeenCalledWith('3', 10500.26, 'en');
+    });
+
+    it('treats an amount that rounds to the current one as unchanged', () => {
+      const component = createComponent(MODIFY_APPROVED_AMOUNT_ACTION);
+      component.amountControl.setValue('11000.004');
+
+      expect(component.isUnchanged).toBe(true);
+      component.submit();
+      expect(loansService.modifyLoanApprovedAmount).not.toHaveBeenCalled();
+    });
+
     it('sends nothing while the amount is unchanged or invalid', () => {
       const component = createComponent(MODIFY_APPROVED_AMOUNT_ACTION);
       component.submit();
@@ -212,6 +232,17 @@ describe('ModifyLoanAmountComponent', () => {
       component.amountControl.setValue('1500');
 
       expect(component.preview).toEqual({ approvedAmount: 11500, availableDisbursementAmount: 1500 });
+    });
+
+    it('rounds the entered available amount before previewing and sending it', () => {
+      const component = createComponent(MODIFY_AVAILABLE_DISBURSEMENT_AMOUNT_ACTION);
+      component.amountControl.setValue('1500.105');
+
+      expect(component.preview).toEqual({ approvedAmount: 11500.11, availableDisbursementAmount: 1500.11 });
+
+      component.submit();
+
+      expect(loansService.modifyLoanAvailableDisbursementAmount).toHaveBeenCalledWith('3', 1500.11, 'en');
     });
 
     it('sends the new available amount to its own endpoint', () => {
@@ -268,5 +299,31 @@ describe('ModifyLoanAmountComponent', () => {
 
     expect(component.allowedRange).toEqual({ min: 12000, max: 10000 });
     expect(component.hasNoValidAmount).toBe(true);
+    expect(component.limitsUnavailable).toBe(false);
+  });
+
+  it('says the limits could not be loaded when the product could not be read', () => {
+    const loan = data();
+    loan.product = null;
+    loan.productUnavailable = true;
+    loan.loan.summary = { totalPrincipal: 8000 };
+    const component = createComponent(MODIFY_APPROVED_AMOUNT_ACTION, loan);
+
+    // The applied amount stays the conservative maximum, but the page no longer calls the range empty.
+    expect(component.allowedRange).toEqual({ min: 12000, max: 10000 });
+    expect(component.hasNoValidAmount).toBe(true);
+    expect(component.limitsUnavailable).toBe(true);
+  });
+
+  it('still flags the limits as not loaded when the fallback range is not empty', () => {
+    const loan = data();
+    loan.product = null;
+    loan.productUnavailable = true;
+    const component = createComponent(MODIFY_APPROVED_AMOUNT_ACTION, loan);
+
+    // Without the product the applied amount is the maximum, which may be lower than what the product allows.
+    expect(component.allowedRange).toEqual({ min: 10000, max: 10000 });
+    expect(component.hasNoValidAmount).toBe(false);
+    expect(component.limitsUnavailable).toBe(true);
   });
 });

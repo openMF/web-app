@@ -77,7 +77,7 @@ describe('LoanActionButtonResolver', () => {
 
     expect(loansService.getLoanAccountAssociationDetails).toHaveBeenCalledWith('7');
     expect(productsService.getLoanProduct).toHaveBeenCalledWith('loanproducts', '2');
-    expect(emitted).toEqual([{ loan, product, history }]);
+    expect(emitted).toEqual([{ loan, product, productUnavailable: false, history }]);
   });
 
   it('still opens the amount page when the product or the history cannot be read', () => {
@@ -90,6 +90,19 @@ describe('LoanActionButtonResolver', () => {
     resolver.resolve(routeFor('Modify Approved Amount')).subscribe((data) => emitted.push(data));
 
     // `null`, not `[]`: the page then says the history could not be loaded instead of calling it empty.
-    expect(emitted).toEqual([{ loan, product: null, history: null }]);
+    expect(emitted).toEqual([{ loan, product: null, productUnavailable: true, history: null }]);
+  });
+
+  it('does not call a product without over-applied amounts unavailable', () => {
+    const loan = { id: 7, loanProductId: 2 };
+    const product = { allowApprovedDisbursedAmountsOverApplied: false };
+    loansService.getLoanAccountAssociationDetails.mockReturnValue(of(loan));
+    loansService.getLoanApprovedAmountHistory.mockReturnValue(of([]));
+    productsService.getLoanProduct.mockReturnValue(of(product));
+    const emitted: any[] = [];
+
+    resolver.resolve(routeFor('Modify Approved Amount')).subscribe((data) => emitted.push(data));
+
+    expect(emitted).toEqual([{ loan, product, productUnavailable: false, history: [] }]);
   });
 });
