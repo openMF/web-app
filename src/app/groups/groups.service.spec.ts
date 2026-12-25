@@ -11,6 +11,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it, beforeEach, afterEach } from '@jest/globals';
 
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { GroupsService } from './groups.service';
 
 describe('GroupsService', () => {
@@ -53,5 +54,19 @@ describe('GroupsService', () => {
     expect(request.request.params.get('centerId')).toBe('7');
     expect(request.request.params.has('officeId')).toBe(false);
     request.flush({});
+  });
+
+  it('reads the saved meetings without the cache', () => {
+    service.getMeetings('centers', 4).subscribe();
+    service.getMeeting('centers', 4, 9).subscribe();
+
+    const requests = [
+      httpMock.expectOne('/centers/4/meetings'),
+      httpMock.expectOne('/centers/4/meetings/9')
+    ];
+    requests.forEach((request) => {
+      expect(request.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+      request.flush([]);
+    });
   });
 });

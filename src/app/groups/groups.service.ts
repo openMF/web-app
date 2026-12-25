@@ -8,10 +8,13 @@
 
 /** Angular Imports */
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpContext, HttpParams } from '@angular/common/http';
 
 /** rxjs Imports */
 import { Observable } from 'rxjs';
+
+/** Custom Imports */
+import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 
 /**
  * Groups service.
@@ -303,6 +306,41 @@ export class GroupsService {
   assignGroupAttendance(groupId: any, calendarId: any, data: any): Observable<any> {
     const httpParams = new HttpParams().set('calenderId', calendarId);
     return this.http.post(`/groups/${groupId}/meetings`, data, { params: httpParams });
+  }
+
+  /**
+   * @param {string} entityType groups or centers
+   * @param {any} entityId Group or Center Id
+   * @returns {Observable<any>} Saved meetings, without the attendance
+   */
+  getMeetings(entityType: string, entityId: any): Observable<any> {
+    // Always read fresh, another user can save the same meeting
+    return this.http.get(`/${entityType}/${entityId}/meetings`, {
+      context: new HttpContext().set(BYPASS_HTTP_CACHE, true)
+    });
+  }
+
+  /**
+   * @param {string} entityType groups or centers
+   * @param {any} entityId Group or Center Id
+   * @param {any} meetingId Meeting Id
+   * @returns {Observable<any>} Saved meeting with the attendance
+   */
+  getMeeting(entityType: string, entityId: any, meetingId: any): Observable<any> {
+    return this.http.get(`/${entityType}/${entityId}/meetings/${meetingId}`, {
+      context: new HttpContext().set(BYPASS_HTTP_CACHE, true)
+    });
+  }
+
+  /**
+   * @param {any} groupId Group Id
+   * @param {any} meetingId Meeting Id
+   * @param {any} data Attendance Data
+   * @returns {Observable<any>}
+   */
+  updateGroupAttendance(groupId: any, meetingId: any, data: any): Observable<any> {
+    const httpParams = new HttpParams().set('command', 'saveOrUpdateAttendance');
+    return this.http.post(`/groups/${groupId}/meetings/${meetingId}`, data, { params: httpParams });
   }
 
   /**

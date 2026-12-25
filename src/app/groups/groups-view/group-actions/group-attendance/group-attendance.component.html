@@ -35,7 +35,7 @@
           <span *ngSwitchCase="3">{{ 'labels.inputs.Approved' | translate }}</span>
           <span *ngSwitchCase="4">{{ 'labels.inputs.Leave' | translate }}</span>
           <span *ngSwitchCase="5">{{ 'labels.inputs.Late' | translate }}</span>
-          <button mat-icon-button color="primary" (click)="editAttendance(member)">
+          <button mat-icon-button color="primary" [disabled]="!attendanceLoaded" (click)="editAttendance(member)">
             <fa-icon icon="pen"></fa-icon>
           </button>
         </td>
@@ -52,6 +52,7 @@
       <button
         mat-raised-button
         color="primary"
+        [disabled]="!attendanceLoaded"
         (click)="submit()"
         *mifosxHasPermission="'SAVEORUPDATEATTENDANCE_MEETING'"
       >
