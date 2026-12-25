@@ -21,6 +21,11 @@
                 </mat-option>
               }
             </mat-select>
+            @if (financialActivityMappingForm.controls.financialActivityId.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Financial Activity' | translate }} {{ 'labels.commons.is required' | translate }}
+              </mat-error>
+            }
           </mat-form-field>
 
           <mifosx-gl-account-selector
