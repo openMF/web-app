@@ -1,0 +1,12 @@
+# Codecov configuration for openMF/web-app
+# Coverage checks are informational during the initial integration.
+
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+
+    patch:
+      default:
+        informational: true
