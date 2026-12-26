@@ -22,6 +22,7 @@ import { FixedDepositProductAccountingStepComponent } from '../fixed-deposit-pro
 /** Custom Services */
 import { ProductsService } from 'app/products/products.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { addDeletedChartSlabs } from 'app/products/deposit-product-interest-rate-chart.util';
 import { Accounting } from 'app/core/utils/accounting';
 import { MatStepper, MatStepperIcon, MatStep, MatStepLabel } from '@angular/material/stepper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -161,7 +162,7 @@ export class EditFixedDepositProductComponent {
       }
       charts.push(chart);
     });
-    fixedDepositProduct.charts = charts;
+    fixedDepositProduct.charts = addDeletedChartSlabs(charts, this.fixedDepositProductsTemplate.activeChart);
 
     delete fixedDepositProduct.advancedAccountingRules;
     this.productsService

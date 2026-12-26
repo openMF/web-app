@@ -259,17 +259,33 @@ describe('WEB-1365 fixed deposit interest chart', () => {
   it('preserves zero bounds, incentive IDs and incentive terms on load and submission', () => {
     const fixture = TestBed.createComponent(FixedDepositProductInterestRateChartStepComponent);
     const data = template();
+    // Fineract sends these as objects and the attribute value as text, but needs the ids back.
+    const savedIncentive = {
+      id: 15,
+      amount: 0.5,
+      attributeName: { id: 3, value: 'age' },
+      attributeValue: '60',
+      conditionType: { id: 3, value: 'greaterthan' },
+      entityType: { id: 2, value: 'Customer' },
+      incentiveType: { id: 3, value: 'Incentive' }
+    };
     const incentive = {
       id: 15,
       amount: 0.5,
-      attributeName: 1,
-      attributeValue: 1,
-      conditionType: 1,
-      entityType: 1,
-      incentiveType: 1
+      attributeName: 3,
+      attributeValue: 60,
+      conditionType: 3,
+      entityType: 2,
+      incentiveType: 3
     };
     const chartSlabs = [
-      { ...data.activeChart.chartSlabs[0], amountRangeFrom: 0, fromPeriod: 0, toPeriod: 0, incentives: [incentive] }
+      {
+        ...data.activeChart.chartSlabs[0],
+        amountRangeFrom: 0,
+        fromPeriod: 0,
+        toPeriod: 0,
+        incentives: [savedIncentive]
+      }
     ];
     fixture.componentRef.setInput('fixedDepositProductsTemplate', {
       ...data,
