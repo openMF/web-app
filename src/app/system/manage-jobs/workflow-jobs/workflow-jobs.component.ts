@@ -7,7 +7,7 @@
  */
 
 import { CdkDragDrop, moveItemInArray, CdkDropList, CdkDrag } from '@angular/cdk/drag-drop';
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild, inject } from '@angular/core';
 import { UntypedFormControl, Validators, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import {
@@ -69,6 +69,7 @@ export class WorkflowJobsComponent implements OnInit {
   private systemService = inject(SystemService);
   dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
+  private cdr = inject(ChangeDetectorRef);
 
   stepOrderHasChanged = false;
 
@@ -97,6 +98,8 @@ export class WorkflowJobsComponent implements OnInit {
         this.jobNameOptions = jobNames.businessJobs.sort(function (a: any, b: any) {
           return a.stepName - b.stepName;
         });
+        // OnPush: responses and dialog results arrive after the click, so the view has to be told to update.
+        this.cdr.markForCheck();
       });
   }
 
@@ -111,6 +114,7 @@ export class WorkflowJobsComponent implements OnInit {
         return a.order - b.order;
       });
       this.jobStepsDataBase = this.jobStepsData;
+      this.cdr.markForCheck();
     });
   }
 
@@ -130,11 +134,12 @@ export class WorkflowJobsComponent implements OnInit {
       data: { deleteContext: this.translateService.instant('labels.text.this') }
     });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.jobStepsData.splice(index, 1);
         this.jobStepsData = this.jobStepsData.concat([]);
         this.jobStepsData = [...this.jobStepsData];
         this.stepOrderHasChanged = true;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -186,9 +191,10 @@ export class WorkflowJobsComponent implements OnInit {
             };
             const stepDialogRef = this.dialog.open(FormDialogComponent, { data });
             stepDialogRef.afterClosed().subscribe((response: any) => {
-              if (response.data) {
+              if (response?.data) {
                 this.jobStepsData = this.jobStepsData.concat(response.data.value);
                 this.stepOrderHasChanged = true;
+                this.cdr.markForCheck();
               }
             });
           }
@@ -207,11 +213,13 @@ export class WorkflowJobsComponent implements OnInit {
       businessSteps: this.jobStepsData
     };
 
-    this.systemService
-      .putWorkflowJobSteps(this.jobStepName, payload)
-      .toPromise()
-      .then((data) => {
-        this.stepOrderHasChanged = false;
-      });
+    // Cleared before the request, so a change made while it is pending still shows Apply Changes.
+    this.stepOrderHasChanged = false;
+    this.systemService.putWorkflowJobSteps(this.jobStepName, payload).subscribe({
+      error: () => {
+        this.stepOrderHasChanged = true;
+        this.cdr.markForCheck();
+      }
+    });
   }
 }
