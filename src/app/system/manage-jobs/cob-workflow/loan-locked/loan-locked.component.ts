@@ -7,7 +7,7 @@
  */
 
 import { SelectionModel } from '@angular/cdk/collections';
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginator } from '@angular/material/paginator';
 import {
@@ -69,9 +69,10 @@ export class LoanLockedComponent implements OnInit {
   private tasksService = inject(TasksService);
   private dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
+  private cdr = inject(ChangeDetectorRef);
 
-  /** Loans Data */
-  loans: any[] = [];
+  /** Loans Data, not set until the locked loans are loaded */
+  loans: any[];
   /** Batch Requests */
   batchRequests: any[];
   /** Datasource for loans disbursal table */
@@ -130,6 +131,7 @@ export class LoanLockedComponent implements OnInit {
       this.showPaginator = this.loans.length > this.pageSize;
       this.allowRunInlineJob = false;
       this.selection = new SelectionModel(true, []);
+      this.cdr.markForCheck();
     });
   }
 
