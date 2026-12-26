@@ -22,7 +22,25 @@ import {
   simulationTemplateFixture
 } from '../../src/app/products/investment-products/investment-simulator/investment-simulator.fixtures';
 import { rateFixture } from '../../src/app/products/investment-products/investment-product.fixtures';
+import { MainAccountCandidate } from '../../src/app/clients/clients-view/account-management/account-management.model';
 import { SimulationRequest } from '../../src/app/products/investment-products/investment-simulator/investment-simulator.models';
+
+/** An active account of customer 7 that may become the Main Account. */
+export const eligibleAccount: MainAccountCandidate = {
+  savingsAccountId: 18,
+  accountNo: '000000018',
+  savingsProductId: 4,
+  productName: 'Synthetic Main',
+  currencyCode: 'USD',
+  status: 'ACTIVE',
+  accountBalance: '50000.00',
+  availableBalance: '50000.00',
+  linked: false,
+  linkable: true,
+  requiresAdoption: true,
+  linkBlockers: [],
+  fundingBlockers: []
+};
 
 /**
  * Synthetic BE-03, customer and Main Account contracts layered over the FE-01 investment fixture.
@@ -39,6 +57,9 @@ export async function simulatorBackend(page: Page) {
     balance: '50000.00' as string | null,
     /** Client IDs with a linked Main Account. */
     mainAccountClients: new Set([7]),
+    /** Savings accounts of customers without a Main Account, as the backend assessed them. */
+    candidates: [] as MainAccountCandidate[],
+    linkingPermitted: true,
     requests: [] as SimulationRequest[],
     writes: [] as { method: string; path: string }[]
   };
@@ -108,23 +129,42 @@ export async function simulatorBackend(page: Page) {
     const clientPath = /^\/clients\/(\d+)$/.exec(path);
     if (clientPath) return json(route, client(Number(clientPath[1])));
     if (/^\/clients\/\d+\/images/.test(path)) return raw(route, '{}', 404);
+    const candidates = /^\/savings\/account-relationships\/clients\/(\d+)\/main\/candidates$/.exec(path);
+    if (candidates) {
+      const id = Number(candidates[1]);
+      return json(route, {
+        clientId: id,
+        mainAccountId: state.mainAccountClients.has(id) ? 18 : null,
+        linkingPermitted: state.linkingPermitted,
+        balancesPermitted: true,
+        accounts: state.candidates.map((account) =>
+          state.mainAccountClients.has(id) && account.savingsAccountId === 18
+            ? { ...account, linked: true, linkable: false }
+            : account
+        )
+      });
+    }
     const main = /^\/savings\/account-relationships\/clients\/(\d+)\/main$/.exec(path);
     if (main) {
       const id = Number(main[1]);
+      if (request.method() === 'PUT') {
+        const { savingsAccountId } = request.postDataJSON();
+        if (!state.candidates.some((account) => account.savingsAccountId === savingsAccountId && account.linkable))
+          return raw(route, '{"errors":[]}', 409);
+        state.mainAccountClients.add(id);
+      }
+      const relationship = {
+        clientId: id,
+        savingsAccountId: 18,
+        savingsProductId: 4,
+        policyVersion: 1,
+        nativeStatus: 300,
+        active: true
+      };
+      if (request.method() === 'PUT') return json(route, relationship);
       return json(route, {
         clientId: id,
-        relationships: state.mainAccountClients.has(id)
-          ? [
-              {
-                clientId: id,
-                savingsAccountId: 18,
-                savingsProductId: 4,
-                policyVersion: 1,
-                nativeStatus: 300,
-                active: true
-              }
-            ]
-          : []
+        relationships: state.mainAccountClients.has(id) ? [relationship] : []
       });
     }
     if (path === '/savingsaccounts/18') {

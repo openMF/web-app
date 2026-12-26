@@ -35,6 +35,8 @@ const tones: Record<string, ServicingTone> = {
   RENEW: 'partial',
   DRAFT: 'partial',
   NOT_STARTED: 'partial',
+  PENDING_AUTHORIZATION: 'partial',
+  FUNDED: 'complete',
   SUBMITTED_AND_PENDING_APPROVAL: 'partial',
   APPROVED: 'partial',
   DUE: 'partial',

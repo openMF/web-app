@@ -59,7 +59,7 @@
                   <th scope="col">{{ 'Investment.contracting.fields.identityType' | translate }}</th>
                   <th scope="col">{{ 'Investment.contracting.fields.contact' | translate }}</th>
                   <th scope="col">{{ 'Investment.contracting.fields.participationPercentage' | translate }}</th>
-                  @if (workflow.canManageBeneficiaries) {
+                  @if (canManage()) {
                     <th scope="col">{{ 'Investment.contracting.actions' | translate }}</th>
                   }
                 </tr>
@@ -72,7 +72,7 @@
                     <td>{{ entry.identityType }}</td>
                     <td>{{ entry.contact }}</td>
                     <td>{{ entry.participationPercentage }}%</td>
-                    @if (workflow.canManageBeneficiaries) {
+                    @if (canManage()) {
                       <td class="row-actions">
                         <button mat-button type="button" [disabled]="locked() || !!editor()" (click)="edit(entry)">
                           {{ 'Investment.contracting.editBeneficiary' | translate }}
@@ -90,7 +90,7 @@
         } @else {
           <p>{{ 'Investment.contracting.blockers.BENEFICIARIES_REQUIRED' | translate }}</p>
         }
-        @if (workflow.canManageBeneficiaries) {
+        @if (canManage()) {
           <button
             mat-flat-button
             color="primary"

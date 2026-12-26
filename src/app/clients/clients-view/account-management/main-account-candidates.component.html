@@ -1,0 +1,171 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="candidates">
+  <mifosx-account-resource-state [state]="candidates()" (retry)="load()" />
+  @if (message()) {
+    <p role="status">{{ message() | translate }}</p>
+  }
+  @if (error()) {
+    <p role="alert">{{ error() | translate }}</p>
+  }
+
+  @if (candidates().data; as data) {
+    @if (main(); as account) {
+      @if (account.fundingBlockers.length) {
+        <div class="notice" role="status">
+          <h3>{{ 'AccountManagement.MainRestricted' | translate: { account: account.accountNo } }}</h3>
+          <ng-container
+            [ngTemplateOutlet]="reasons"
+            [ngTemplateOutletContext]="{ $implicit: account.fundingBlockers }"
+          />
+          <ng-container [ngTemplateOutlet]="view" [ngTemplateOutletContext]="{ $implicit: account }" />
+        </div>
+      }
+    } @else {
+      @if (linkable().length) {
+        <h3>{{ 'AccountManagement.ChooseMain' | translate }}</h3>
+        <p>{{ 'AccountManagement.ChooseMainHint' | translate }}</p>
+        @if (!data.linkingPermitted) {
+          <p class="notice" role="status">{{ 'AccountManagement.LinkMainForbidden' | translate }}</p>
+        }
+        <ul class="accounts">
+          @for (account of linkable(); track account.savingsAccountId) {
+            <li>
+              <dl class="facts">
+                <div>
+                  <dt>{{ 'labels.inputs.Account' | translate }}</dt>
+                  <dd>{{ account.accountNo }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'labels.inputs.Product' | translate }}</dt>
+                  <dd>{{ account.productName }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'labels.inputs.Currency' | translate }}</dt>
+                  <dd>{{ account.currencyCode }}</dd>
+                </div>
+                <div>
+                  <dt>{{ 'labels.inputs.Status' | translate }}</dt>
+                  <dd><mifosx-account-status [code]="'SAVINGS_' + account.status" /></dd>
+                </div>
+                @if (data.balancesPermitted) {
+                  <div>
+                    <dt>{{ 'labels.inputs.Balance' | translate }}</dt>
+                    <dd>{{ account.accountBalance | accountMoney: account.currencyCode }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'Investment.simulator.funding.availableBalance' | translate }}</dt>
+                    <dd>{{ account.availableBalance | accountMoney: account.currencyCode }}</dd>
+                  </div>
+                }
+              </dl>
+              @if (account.fundingBlockers.length) {
+                <div class="notice" role="note">
+                  <ng-container
+                    [ngTemplateOutlet]="reasons"
+                    [ngTemplateOutletContext]="{ $implicit: account.fundingBlockers }"
+                  />
+                </div>
+              }
+              <div class="actions">
+                @if (data.linkingPermitted) {
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    type="button"
+                    [disabled]="busy() || candidates().loading"
+                    (click)="link(account)"
+                    [attr.aria-label]="'AccountManagement.LinkAsMainLabel' | translate: { account: account.accountNo }"
+                  >
+                    {{ 'AccountManagement.LinkAsMain' | translate }}
+                  </button>
+                }
+                <ng-container [ngTemplateOutlet]="view" [ngTemplateOutletContext]="{ $implicit: account }" />
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <h3>{{ 'AccountManagement.NoLinkableMain' | translate }}</h3>
+        <p>{{ 'AccountManagement.NoLinkableMainHint' | translate }}</p>
+        <ol>
+          <li>{{ 'AccountManagement.MainStepOpen' | translate }}</li>
+          <li>{{ 'AccountManagement.MainStepActivate' | translate }}</li>
+          <li>{{ 'AccountManagement.MainStepReturn' | translate }}</li>
+        </ol>
+        <div class="actions">
+          @if (canOpenAccount) {
+            <a
+              mat-flat-button
+              color="primary"
+              [routerLink]="['/clients', clientId, 'savings-accounts', 'create']"
+              (click)="leave.emit()"
+              >{{ 'AccountManagement.OpenSavings' | translate }}</a
+            >
+          } @else {
+            <p role="status">{{ 'AccountManagement.OpenSavingsForbidden' | translate }}</p>
+          }
+          <button mat-stroked-button type="button" [disabled]="candidates().loading" (click)="load()">
+            {{ 'AccountManagement.CheckAgain' | translate }}
+          </button>
+        </div>
+      }
+      @if (others().length) {
+        <h3>{{ 'AccountManagement.NotLinkable' | translate }}</h3>
+        <ul class="accounts">
+          @for (account of others(); track account.savingsAccountId) {
+            <li>
+              <p>
+                <strong>{{ account.accountNo }}</strong> · {{ account.productName }} · {{ account.currencyCode }} ·
+                <mifosx-account-status [code]="'SAVINGS_' + account.status" />
+              </p>
+              <ng-container
+                [ngTemplateOutlet]="reasons"
+                [ngTemplateOutletContext]="{ $implicit: account.linkBlockers }"
+              />
+              <div class="actions">
+                <ng-container [ngTemplateOutlet]="view" [ngTemplateOutletContext]="{ $implicit: account }" />
+                @if (productIssue(account)) {
+                  <a
+                    mat-button
+                    [routerLink]="['/products/saving-products', account.savingsProductId]"
+                    (click)="leave.emit()"
+                  >
+                    {{ 'AccountManagement.ReviewProduct' | translate }}
+                  </a>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    }
+  }
+</section>
+
+<ng-template #reasons let-codes>
+  <ul>
+    @for (code of codes; track code) {
+      <li>{{ reasonKey(code) | translate }}</li>
+    }
+  </ul>
+</ng-template>
+
+<ng-template #view let-account>
+  @if (canReadAccount) {
+    <a
+      mat-button
+      [routerLink]="['/clients', clientId, 'savings-accounts', account.savingsAccountId, 'general']"
+      (click)="leave.emit()"
+      [attr.aria-label]="'AccountManagement.ViewAccountLabel' | translate: { account: account.accountNo }"
+    >
+      {{ 'AccountManagement.ViewAccount' | translate }}
+    </a>
+  }
+</ng-template>

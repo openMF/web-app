@@ -9,78 +9,11 @@
 import { Injectable, inject } from '@angular/core';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
-import { positiveId } from 'app/clients/clients-view/account-management/account-management.state';
-import { isSimulationId } from '../investment-simulator/investment-simulator-validation';
 import type { RequestKeySlot } from './investment-evidence-recorder';
-
-export const MAX_TRACKED_REFERENCES = 100;
 
 /** Same storage as the session credentials: kept across browser restarts only when the user chose to be remembered. */
 function credentialStorage(authentication: AuthenticationService): Storage {
   return authentication.getCredentials()?.rememberMe ? localStorage : sessionStorage;
-}
-
-/**
- * The backend exposes no customer investment listing, so the portfolio is built from application references
- * the signed-in user has opened or tracked. Only opaque IDs are kept, partitioned by tenant, user and customer,
- * in the same storage as the session credentials; every entry is re-verified against the backend before display.
- */
-@Injectable({ providedIn: 'root' })
-export class InvestmentReferenceStore {
-  private readonly authentication = inject(AuthenticationService);
-  private readonly settings = inject(SettingsService);
-
-  list(clientId: number): string[] {
-    const key = this.key(clientId);
-    if (!key) return [];
-    try {
-      const stored = JSON.parse(this.storage().getItem(key) ?? '[]');
-      return Array.isArray(stored) ? [...new Set(stored.filter(isSimulationId))].slice(0, MAX_TRACKED_REFERENCES) : [];
-    } catch {
-      return [];
-    }
-  }
-
-  remember(clientId: number, applicationId: string): void {
-    if (!isSimulationId(applicationId)) return;
-    this.write(clientId, [
-      applicationId,
-      ...this.list(clientId).filter((id) => id !== applicationId)
-    ]);
-  }
-
-  forget(clientId: number, applicationId: string): void {
-    this.write(
-      clientId,
-      this.list(clientId).filter((id) => id !== applicationId)
-    );
-  }
-
-  private write(clientId: number, ids: string[]): void {
-    const key = this.key(clientId);
-    if (!key) return;
-    try {
-      if (ids.length) this.storage().setItem(key, JSON.stringify(ids.slice(0, MAX_TRACKED_REFERENCES)));
-      else this.storage().removeItem(key);
-    } catch {
-      // Storage may be full or disabled; the portfolio then works for this page view only.
-    }
-  }
-
-  private key(clientId: number): string | null {
-    const userId = this.authentication.getCredentials()?.userId;
-    const tenant = this.settings.tenantIdentifier || 'default';
-    return positiveId(clientId) && positiveId(userId) ? [
-          'mifosXInvestmentReferences',
-          tenant,
-          userId,
-          clientId
-        ].join(':') : null;
-  }
-
-  private storage(): Storage {
-    return credentialStorage(this.authentication);
-  }
 }
 
 export type ServicingRecordAction =

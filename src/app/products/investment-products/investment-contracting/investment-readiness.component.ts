@@ -6,14 +6,15 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { TranslateModule } from '@ngx-translate/core';
 import { InvestmentFeedbackComponent } from '../investment-feedback.component';
-import { InvestmentContractingBlockersComponent } from './investment-contracting-blockers.component';
+import { InvestmentAuthorizationComponent } from './investment-authorization.component';
 import { InvestmentContractingHistoryComponent } from './investment-contracting-history.component';
 import { InvestmentContractingState } from './investment-contracting.state';
+import { InvestmentOpenedComponent } from './investment-opened.component';
 
 @Component({
   selector: 'mifosx-investment-readiness',
@@ -22,8 +23,9 @@ import { InvestmentContractingState } from './investment-contracting.state';
     MatCardModule,
     TranslateModule,
     InvestmentFeedbackComponent,
-    InvestmentContractingBlockersComponent,
-    InvestmentContractingHistoryComponent
+    InvestmentAuthorizationComponent,
+    InvestmentContractingHistoryComponent,
+    InvestmentOpenedComponent
   ],
   styleUrls: [
     '../investment-products.scss',
@@ -47,7 +49,7 @@ import { InvestmentContractingState } from './investment-contracting.state';
               <dd>{{ 'Investment.contracting.status.' + app.fundingStatus | translate }}</dd>
             </div>
           </dl>
-          <mifosx-investment-feedback [error]="workflow.readinessError()" />
+          <mifosx-investment-feedback [error]="workflow.readinessError() || workflow.investmentError()" />
           <div class="section-actions">
             <button
               mat-stroked-button
@@ -57,44 +59,18 @@ import { InvestmentContractingState } from './investment-contracting.state';
             >
               {{ 'Investment.contracting.refresh' | translate }}
             </button>
-            @if (workflow.canUpdate) {
-              <button mat-flat-button color="primary" type="button" [disabled]="locked()" (click)="workflow.validate()">
+            @if (workflow.canUpdate && workflow.editable()) {
+              <button mat-stroked-button type="button" [disabled]="locked()" (click)="workflow.validate()">
                 {{ 'Investment.contracting.validate' | translate }}
               </button>
             }
           </div>
-          @if (workflow.readiness(); as readiness) {
-            <div class="investment-grid">
-              @for (action of actions; track action.field) {
-                <section>
-                  <h3>{{ 'Investment.contracting.actionsByType.' + action.field | translate }}</h3>
-                  <p>
-                    {{
-                      (readiness[action.field] ? 'Investment.contracting.ready' : 'Investment.contracting.blocked')
-                        | translate
-                    }}
-                  </p>
-                  @if (action.capability && workflow.template()?.[action.capability] === false) {
-                    <p>{{ 'Investment.contracting.financialUnavailable' | translate }}</p>
-                  } @else if (action.field === 'readyForFunding' && !readiness.readyForFunding) {
-                    <p>{{ 'Investment.contracting.fundingUnavailable' | translate }}</p>
-                  }
-                </section>
-              }
-            </div>
-            <mifosx-investment-contracting-blockers [blockers]="readiness.blockers" />
-            @if (readiness.submissionBlockers.length) {
-              <details>
-                <summary>{{ 'Investment.contracting.submissionBlockers' | translate }}</summary>
-                <mifosx-investment-contracting-blockers [blockers]="readiness.submissionBlockers" />
-              </details>
+          @if (app.applicationStatus === 'ACTIVE') {
+            @if (workflow.investment(); as investment) {
+              <mifosx-investment-opened [investment]="investment" />
             }
-            @if (readiness.approvalBlockers.length) {
-              <details>
-                <summary>{{ 'Investment.contracting.approvalBlockers' | translate }}</summary>
-                <mifosx-investment-contracting-blockers [blockers]="readiness.approvalBlockers" />
-              </details>
-            }
+          } @else {
+            <mifosx-investment-authorization [locked]="locked()" (goTo)="goTo.emit($event)" />
           }
           @if (workflow.has('READ_INVESTMENT_APPLICATION_AUDIT')) {
             <mifosx-investment-contracting-history section="application" />
@@ -109,10 +85,5 @@ import { InvestmentContractingState } from './investment-contracting.state';
 export class InvestmentReadinessComponent {
   readonly workflow = inject(InvestmentContractingState);
   readonly locked = input(false);
-  readonly actions = [
-    { field: 'readyForSubmission', capability: 'nativeSubmissionSupported' },
-    { field: 'readyForApproval', capability: 'approvalSupported' },
-    { field: 'readyForActivation', capability: 'activationSupported' },
-    { field: 'readyForFunding', capability: undefined as undefined }
-  ] as const;
+  readonly goTo = output<number>();
 }

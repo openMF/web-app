@@ -40,7 +40,7 @@ import {
   ServicingStatusComponent,
   nativeStatusCode
 } from './investment-management.shared';
-import { InvestmentRequestKeyStore } from './investment-reference.store';
+import { InvestmentRequestKeyStore } from './investment-request-key.store';
 import { confirmServicingRecord } from './investment-renewal.component';
 
 @Component({

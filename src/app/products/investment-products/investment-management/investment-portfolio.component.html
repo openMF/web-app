@@ -21,6 +21,9 @@
         <a mat-stroked-button [routerLink]="['/clients', client.id, 'general']">
           {{ 'Investment.contracting.backToCustomer' | translate }}
         </a>
+        <button mat-stroked-button type="button" [disabled]="result().loading" (click)="refresh()">
+          {{ 'labels.buttons.Refresh' | translate }}
+        </button>
         @if (canCreate) {
           <a mat-flat-button color="primary" [routerLink]="['/clients', client.id, 'investment-contracting']">
             {{ 'Investment.management.portfolio.prepare' | translate }}
@@ -33,38 +36,12 @@
   @if (routeError()) {
     <p class="servicing-notice" data-tone="partial" role="alert">{{ routeError() | translate }}</p>
   } @else if (customer(); as client) {
-    <p class="servicing-notice" role="note">{{ 'Investment.management.portfolio.discovery' | translate }}</p>
-
-    <mat-card>
-      <form class="track-form" [formGroup]="trackForm" (ngSubmit)="track()">
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'Investment.management.portfolio.trackLabel' | translate }}</mat-label>
-          <input matInput formControlName="reference" autocomplete="off" spellcheck="false" />
-          <mat-hint>{{ 'Investment.management.portfolio.trackHint' | translate }}</mat-hint>
-          @if (referenceInput.hasError('invalidId')) {
-            <mat-error>{{ 'Investment.contracting.invalidId' | translate }}</mat-error>
-          }
-        </mat-form-field>
-        <button mat-flat-button color="primary" type="submit" [disabled]="referenceInput.disabled">
-          {{ 'Investment.management.portfolio.track' | translate }}
-        </button>
-      </form>
-      @if (trackError()) {
-        <p role="alert" class="field-issue">{{ trackError() | translate }}</p>
-      }
-      @if (trackMessage()) {
-        <p role="status">{{ trackMessage() | translate }}</p>
-      }
-    </mat-card>
-
-    @if (unclassifiedDeposits(); as count) {
-      <p class="servicing-notice" role="note">
-        {{ 'Investment.management.portfolio.unclassified' | translate: { count: count } }}
-        <a [routerLink]="['/clients', client.id, 'general']">{{
-          'Investment.management.portfolio.viewAccounts' | translate
-        }}</a>
-      </p>
-    }
+    <p class="servicing-notice" role="note">
+      {{ 'Investment.management.portfolio.discovery' | translate }}
+      <a [routerLink]="['/clients', client.id, 'general']">{{
+        'Investment.management.portfolio.viewAccounts' | translate
+      }}</a>
+    </p>
 
     <form class="servicing-toolbar" [formGroup]="filters" role="search">
       <mat-form-field appearance="outline">
@@ -83,8 +60,8 @@
         <mat-label>{{ 'labels.inputs.Status' | translate }}</mat-label>
         <mat-select formControlName="status">
           <mat-option value="">{{ 'Investment.management.all' | translate }}</mat-option>
-          @for (status of statuses(); track status) {
-            <mat-option [value]="status">{{ status | servicingCode }}</mat-option>
+          @for (status of statuses; track status) {
+            <mat-option [value]="status">{{ 'Investment.management.status.' + status | translate }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
@@ -92,8 +69,8 @@
         <mat-label>{{ 'labels.inputs.Product' | translate }}</mat-label>
         <mat-select formControlName="product">
           <mat-option value="">{{ 'Investment.management.all' | translate }}</mat-option>
-          @for (id of reportProducts(); track id) {
-            <mat-option [value]="id">{{ productNames().get(id) ?? id }}</mat-option>
+          @for (product of products(); track product.productId) {
+            <mat-option [value]="product.productId">{{ product.productName }}</mat-option>
           }
         </mat-select>
       </mat-form-field>
@@ -107,16 +84,29 @@
       </mat-form-field>
     </form>
 
-    @if (loading()) {
+    @if (rangeInvalid()) {
+      <p class="field-issue" role="alert">{{ 'Investment.management.portfolio.rangeInvalid' | translate }}</p>
+    }
+    @if (result().loading) {
       <div class="investment-loading" role="status">
         <mat-spinner diameter="24" />{{ 'Investment.management.portfolio.verifying' | translate }}
       </div>
     }
 
-    @if (!entries().length) {
-      <p class="empty">{{ 'Investment.management.portfolio.empty' | translate }}</p>
-    } @else if (!filtered().length) {
-      <p class="empty" role="status">{{ 'Investment.management.portfolio.noMatches' | translate }}</p>
+    @if (result().error; as error) {
+      <p class="servicing-notice" data-tone="partial" role="alert">{{ error | translate }}</p>
+      <button mat-stroked-button type="button" (click)="refresh()">{{ 'labels.buttons.Retry' | translate }}</button>
+    } @else if (!result().page) {
+      <!-- Nothing is known yet: an empty list is only reported after the backend answered. -->
+    } @else if (!rows().length) {
+      @if (!result().loading) {
+        <p class="empty" role="status">
+          {{
+            (filtered() ? 'Investment.management.portfolio.noMatches' : 'Investment.management.portfolio.empty')
+              | translate
+          }}
+        </p>
+      }
     } @else if (compact()) {
       <div class="compact-sort">
         <mat-form-field appearance="outline">
@@ -140,10 +130,10 @@
         </mat-form-field>
       </div>
       <ul class="servicing-cards" [attr.aria-label]="'Investment.management.portfolio.title' | translate">
-        @for (entry of page(); track entry.applicationId) {
+        @for (row of rows(); track row.applicationId) {
           <li>
             <mat-card>
-              <ng-container *ngTemplateOutlet="summary; context: { $implicit: entry, client: client }"></ng-container>
+              <ng-container *ngTemplateOutlet="summary; context: { $implicit: row }"></ng-container>
             </mat-card>
           </li>
         }
@@ -158,118 +148,96 @@
         <table
           mat-table
           class="servicing-table"
-          [dataSource]="page()"
+          [dataSource]="rows()"
           matSort
           [matSortActive]="sort().active"
           [matSortDirection]="sort().direction"
           (matSortChange)="onSort($event)"
         >
           <ng-container matColumnDef="reference">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+            <th mat-header-cell *matHeaderCellDef>
               {{ 'Investment.management.columns.reference' | translate }}
             </th>
-            <td mat-cell *matCellDef="let entry">
-              <code class="reference">{{ entry.applicationId }}</code>
-            </td>
-          </ng-container>
-          <ng-container matColumnDef="product">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Product' | translate }}</th>
-            <td mat-cell *matCellDef="let entry">
-              @if (entry.application) {
-                {{
-                  productName(entry) ??
-                    ('Investment.management.productFallback' | translate: { id: entry.application.request.productId })
-                }}
+            <td mat-cell *matCellDef="let row">
+              <code class="reference">{{ row.applicationId }}</code>
+              @if (row.nativeAccountNo) {
+                <span class="detail">{{
+                  'Investment.management.portfolio.accountNumber' | translate: { account: row.nativeAccountNo }
+                }}</span>
               }
             </td>
           </ng-container>
-          <ng-container matColumnDef="type">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'Investment.type' | translate }}</th>
-            <td mat-cell *matCellDef="let entry">{{ entry.application?.investmentType | investmentCode }}</td>
+          <ng-container matColumnDef="productName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              {{ 'labels.inputs.Product' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row">
+              {{ row.productName }}
+              <span class="detail">{{ row.investmentType | investmentCode }}</span>
+            </td>
           </ng-container>
           <ng-container matColumnDef="principal">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="numeric">
+            <th mat-header-cell *matHeaderCellDef class="numeric">
               {{ 'Investment.management.fields.principal' | translate }}
             </th>
-            <td mat-cell *matCellDef="let entry" class="numeric">
-              @if (entry.application) {
-                {{ entry.application.request.investmentAmount | servicingMoney: entry.application.currencyCode }}
-              }
+            <td mat-cell *matCellDef="let row" class="numeric">
+              {{ row.principal | servicingMoney: row.currencyCode : row.currencyDigits }}
             </td>
           </ng-container>
           <ng-container matColumnDef="rate">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="numeric">
+            <th mat-header-cell *matHeaderCellDef class="numeric">
               {{ 'Investment.management.fields.contractualRate' | translate }}
             </th>
-            <td mat-cell *matCellDef="let entry" class="numeric">
-              @if (entry.application) {
-                {{ entry.rate | servicingMoney: '%' }}
-              }
+            <td mat-cell *matCellDef="let row" class="numeric">
+              {{ row.annualRatePercent | servicingMoney: '%' }}
             </td>
           </ng-container>
           <ng-container matColumnDef="term">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header class="numeric">
+            <th mat-header-cell *matHeaderCellDef class="numeric">
               {{ 'Investment.management.fields.term' | translate }}
             </th>
-            <td mat-cell *matCellDef="let entry" class="numeric">
-              @if (entry.application) {
-                {{ 'Investment.management.termDays' | translate: { days: entry.application.request.termDays } }}
-              }
+            <td mat-cell *matCellDef="let row" class="numeric">
+              {{ 'Investment.management.termDays' | translate: { days: row.termDays } }}
             </td>
           </ng-container>
-          <ng-container matColumnDef="maturity">
+          <ng-container matColumnDef="openingDate">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              {{ 'Investment.contracting.openingDate' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row">
+              {{ row.openingDate ?? '—' }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="maturityDate">
             <th mat-header-cell *matHeaderCellDef mat-sort-header>
               {{ 'Investment.management.fields.maturityDate' | translate }}
             </th>
-            <td mat-cell *matCellDef="let entry">
-              @if (entry.application) {
-                {{ entry.nativeAccount?.maturityDate ?? ('Investment.management.notVerified' | translate) }}
-              }
+            <td mat-cell *matCellDef="let row">
+              {{ row.maturityDate ?? '—' }}
             </td>
           </ng-container>
-          <ng-container matColumnDef="applicationStatus">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>
-              {{ 'Investment.management.fields.applicationStatus' | translate }}
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'labels.inputs.Status' | translate }}
             </th>
-            <td mat-cell *matCellDef="let entry">
-              @if (entry.application) {
-                <mifosx-servicing-status [code]="entry.application.applicationStatus" />
-              }
+            <td mat-cell *matCellDef="let row">
+              <mifosx-servicing-status [code]="row.lifecycle" />
             </td>
           </ng-container>
-          <ng-container matColumnDef="fundingStatus">
-            <th mat-header-cell *matHeaderCellDef>{{ 'Investment.management.fields.fundingStatus' | translate }}</th>
-            <td mat-cell *matCellDef="let entry">
-              @if (entry.application) {
-                <mifosx-servicing-status [code]="entry.application.fundingStatus" />
-              }
-            </td>
-          </ng-container>
-          <ng-container matColumnDef="nativeStatus">
-            <th mat-header-cell *matHeaderCellDef mat-sort-header>
-              {{ 'Investment.management.fields.nativeStatus' | translate }}
+          <ng-container matColumnDef="mainAccount">
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'Investment.simulator.funding.mainAccount' | translate }}
             </th>
-            <td mat-cell *matCellDef="let entry">
-              @if (entry.application) {
-                <mifosx-servicing-status [code]="nativeStatusOf(entry)" />
-                @if (nativeOwned(entry) === false) {
-                  <p class="field-issue" role="alert">
-                    {{ 'Investment.management.portfolio.nativeMismatch' | translate }}
-                  </p>
-                }
-              }
+            <td mat-cell *matCellDef="let row">
+              {{ row.mainAccountNo ?? row.mainAccountId }}
             </td>
           </ng-container>
-          <ng-container matColumnDef="renewal">
-            <th mat-header-cell *matHeaderCellDef>{{ 'Investment.management.fields.renewal' | translate }}</th>
-            <td mat-cell *matCellDef="let entry">
-              <ng-container *ngTemplateOutlet="renewal; context: { $implicit: entry }"></ng-container>
-            </td>
-          </ng-container>
-          <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
-            <td mat-cell *matCellDef="let entry">
-              <ng-container *ngTemplateOutlet="actions; context: { $implicit: entry, client: client }"></ng-container>
+          <ng-container matColumnDef="actions" stickyEnd>
+            <th mat-header-cell *matHeaderCellDef>
+              {{ 'labels.inputs.Actions' | translate }}
+            </th>
+            <td mat-cell *matCellDef="let row">
+              <ng-container *ngTemplateOutlet="actions; context: { $implicit: row }"></ng-container>
             </td>
           </ng-container>
           <tr mat-header-row *matHeaderRowDef="columns"></tr>
@@ -279,11 +247,11 @@
     }
 
     @if (reportEntry(); as entry) {
-      <mifosx-investment-portfolio-report [entry]="entry" [clientId]="client.id" />
+      <mifosx-investment-portfolio-report [investment]="entry" />
     }
-    @if (filtered().length) {
+    @if (rows().length) {
       <mat-paginator
-        [length]="filtered().length"
+        [length]="total()"
         [pageIndex]="pageIndex()"
         [pageSize]="pageSize()"
         [pageSizeOptions]="[5, 10, 25, 50]"
@@ -294,115 +262,57 @@
   }
 </div>
 
-<ng-template #renewal let-entry>
-  @if (entry.application) {
-    @if (entry.renewal; as assessment) {
-      <mifosx-servicing-status [code]="assessment.mode" />
-      @if (assessment.maximumRenewals !== null && assessment.remainingRenewals !== null) {
-        <span class="renewal-count">
-          {{
-            'Investment.management.renewalRemaining'
-              | translate: { remaining: assessment.remainingRenewals, maximum: assessment.maximumRenewals }
-          }}
-        </span>
-      }
-    } @else {
-      {{
-        (entry.application.request.automaticReinvestment
-          ? 'Investment.management.renewalRequested'
-          : 'Investment.management.status.NONE'
-        ) | translate: { count: entry.application.request.requestedReinvestmentCount }
-      }}
-    }
-  }
-</ng-template>
-
-<ng-template #actions let-entry let-client="client">
+<ng-template #actions let-row>
   <div class="row-actions">
-    @if (canReport && entry.state === 'ready') {
+    @if (canReport && row.nativeAccountId) {
       <button
         mat-button
         type="button"
-        [attr.aria-pressed]="reportId() === entry.applicationId"
-        (click)="reportId.set(reportId() === entry.applicationId ? null : entry.applicationId)"
+        [attr.aria-pressed]="reportId() === row.applicationId"
+        (click)="reportId.set(reportId() === row.applicationId ? null : row.applicationId)"
       >
         {{ 'Investment.management.servicing.activityReport' | translate }}
       </button>
     }
-    @if (entry.state === 'ready') {
-      <a
-        mat-button
-        color="primary"
-        [routerLink]="['/clients', client.id, 'investments', entry.applicationId]"
-        [attr.aria-label]="'Investment.management.portfolio.openLabel' | translate: { reference: entry.applicationId }"
-      >
-        {{ 'Investment.management.portfolio.open' | translate }}
-      </a>
-    } @else if (entry.state === 'loading') {
-      <span role="status">{{ 'Investment.management.portfolio.verifying' | translate }}</span>
-    } @else {
-      <span class="field-issue" role="alert">{{ entry.error | translate }}</span>
-    }
-    <button
+    <a
       mat-button
-      type="button"
-      (click)="untrack(entry)"
-      [attr.aria-label]="'Investment.management.portfolio.removeLabel' | translate: { reference: entry.applicationId }"
+      color="primary"
+      [routerLink]="target(row)"
+      [attr.aria-label]="'Investment.management.portfolio.openLabel' | translate: { reference: row.applicationId }"
     >
-      {{ 'Investment.management.portfolio.remove' | translate }}
-    </button>
+      {{ actionLabel(row) | translate }}
+    </a>
   </div>
-  @if (entry.evidenceError) {
-    <p class="evidence-note">{{ 'Investment.management.portfolio.evidencePartial' | translate }}</p>
-  }
 </ng-template>
 
-<ng-template #summary let-entry let-client="client">
+<ng-template #summary let-row>
   <mat-card-header>
-    <mat-card-title>
-      @if (entry.application) {
-        {{ entry.application.investmentType | investmentCode }}
-      } @else {
-        {{ 'Investment.management.columns.reference' | translate }}
-      }
-    </mat-card-title>
+    <mat-card-title>{{ row.productName }}</mat-card-title>
     <mat-card-subtitle
-      ><code class="reference">{{ entry.applicationId }}</code></mat-card-subtitle
+      ><code class="reference">{{ row.applicationId }}</code></mat-card-subtitle
     >
   </mat-card-header>
-  @if (entry.application; as application) {
-    <dl>
-      <dt>{{ 'labels.inputs.Product' | translate }}</dt>
-      <dd>
-        {{
-          productName(entry) ??
-            ('Investment.management.productFallback' | translate: { id: application.request.productId })
-        }}
-      </dd>
-      <dt>{{ 'Investment.management.fields.principal' | translate }}</dt>
-      <dd>{{ application.request.investmentAmount | servicingMoney: application.currencyCode }}</dd>
-      <dt>{{ 'Investment.management.fields.contractualRate' | translate }}</dt>
-      <dd>{{ entry.rate | servicingMoney: '%' }}</dd>
-      <dt>{{ 'Investment.management.fields.term' | translate }}</dt>
-      <dd>{{ 'Investment.management.termDays' | translate: { days: application.request.termDays } }}</dd>
-      <dt>{{ 'Investment.management.fields.maturityDate' | translate }}</dt>
-      <dd>{{ entry.nativeAccount?.maturityDate ?? ('Investment.management.notVerified' | translate) }}</dd>
-      <dt>{{ 'Investment.management.fields.applicationStatus' | translate }}</dt>
-      <dd><mifosx-servicing-status [code]="application.applicationStatus" /></dd>
-      <dt>{{ 'Investment.management.fields.fundingStatus' | translate }}</dt>
-      <dd><mifosx-servicing-status [code]="application.fundingStatus" /></dd>
-      <dt>{{ 'Investment.management.fields.nativeStatus' | translate }}</dt>
-      <dd>
-        <mifosx-servicing-status [code]="nativeStatusOf(entry)" />
-        @if (nativeOwned(entry) === false) {
-          <p class="field-issue" role="alert">{{ 'Investment.management.portfolio.nativeMismatch' | translate }}</p>
-        }
-      </dd>
-      <dt>{{ 'Investment.management.fields.renewal' | translate }}</dt>
-      <dd><ng-container *ngTemplateOutlet="renewal; context: { $implicit: entry }"></ng-container></dd>
-    </dl>
-  }
+  <dl>
+    <dt>{{ 'labels.inputs.Status' | translate }}</dt>
+    <dd><mifosx-servicing-status [code]="row.lifecycle" /></dd>
+    <dt>{{ 'Investment.type' | translate }}</dt>
+    <dd>{{ row.investmentType | investmentCode }}</dd>
+    <dt>{{ 'Investment.contracting.investmentAccount' | translate }}</dt>
+    <dd>{{ row.nativeAccountNo ?? '—' }}</dd>
+    <dt>{{ 'Investment.management.fields.principal' | translate }}</dt>
+    <dd>{{ row.principal | servicingMoney: row.currencyCode : row.currencyDigits }}</dd>
+    <dt>{{ 'Investment.management.fields.contractualRate' | translate }}</dt>
+    <dd>{{ row.annualRatePercent | servicingMoney: '%' }}</dd>
+    <dt>{{ 'Investment.management.fields.term' | translate }}</dt>
+    <dd>{{ 'Investment.management.termDays' | translate: { days: row.termDays } }}</dd>
+    <dt>{{ 'Investment.contracting.openingDate' | translate }}</dt>
+    <dd>{{ row.openingDate ?? '—' }}</dd>
+    <dt>{{ 'Investment.management.fields.maturityDate' | translate }}</dt>
+    <dd>{{ row.maturityDate ?? '—' }}</dd>
+    <dt>{{ 'Investment.simulator.funding.mainAccount' | translate }}</dt>
+    <dd>{{ row.mainAccountNo ?? row.mainAccountId }}</dd>
+  </dl>
   <mat-card-actions>
-    <ng-container *ngTemplateOutlet="actions; context: { $implicit: entry, client: client }"></ng-container>
+    <ng-container *ngTemplateOutlet="actions; context: { $implicit: row }"></ng-container>
   </mat-card-actions>
 </ng-template>

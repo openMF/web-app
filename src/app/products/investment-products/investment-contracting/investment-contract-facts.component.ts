@@ -9,15 +9,15 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslateModule } from '@ngx-translate/core';
 import { InvestmentCodePipe } from '../investment-feedback.component';
-import { SimulationMoneyPipe } from '../investment-simulator/investment-simulation-result.component';
-import { InvestmentApplication } from './investment-contracting.models';
+import { ServicingMoneyPipe } from '../investment-management/investment-management.shared';
+import { Investment, InvestmentApplication } from './investment-contracting.models';
 
 @Component({
   selector: 'mifosx-investment-contract-facts',
   imports: [
     TranslateModule,
     InvestmentCodePipe,
-    SimulationMoneyPipe
+    ServicingMoneyPipe
   ],
   styleUrl: '../investment-products.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -34,7 +34,9 @@ import { InvestmentApplication } from './investment-contracting.models';
       </div>
       <div>
         <dt>{{ 'Investment.amount' | translate }}</dt>
-        <dd>{{ draft.request.investmentAmount | simulationMoney: draft.currencyCode }}</dd>
+        <dd>
+          {{ draft.request.investmentAmount | servicingMoney: draft.currencyCode : investment()?.currencyDigits }}
+        </dd>
       </div>
       <div>
         <dt>{{ 'Investment.simulator.term' | translate }}</dt>
@@ -46,8 +48,14 @@ import { InvestmentApplication } from './investment-contracting.models';
       </div>
       <div>
         <dt>{{ 'Investment.contracting.fields.fundingAccountId' | translate }}</dt>
-        <dd>{{ draft.request.fundingAccountId }}</dd>
+        <dd>{{ investment()?.mainAccountNo || draft.request.fundingAccountId }}</dd>
       </div>
+      @if (draft.annualRatePercent) {
+        <div>
+          <dt>{{ 'Investment.management.fields.contractualRate' | translate }}</dt>
+          <dd>{{ draft.annualRatePercent | servicingMoney: '%' }}</dd>
+        </div>
+      }
       <div>
         <dt>{{ 'Investment.contracting.fields.interestPayoutMode' | translate }}</dt>
         <dd>{{ draft.request.interestPayoutMode | investmentCode }}</dd>
@@ -76,4 +84,6 @@ import { InvestmentApplication } from './investment-contracting.models';
 export class InvestmentContractFactsComponent {
   readonly application = input.required<InvestmentApplication>();
   readonly productName = input<string | null>(null);
+  /** The listing entry of the application: account number and currency digits. */
+  readonly investment = input<Investment | null>(null);
 }

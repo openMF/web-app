@@ -20,6 +20,7 @@ import { ClientSection, errorKey, positiveId, resource } from './account-managem
 import { MainCapabilities, MainRelationships, MainAudit, NativeSavings } from './account-management.model';
 import { AccountMoneyPipe } from './account-money.pipe';
 import { AccountStatusComponent } from './account-status.component';
+import { MainAccountCandidatesComponent } from './main-account-candidates.component';
 import { ResourceStateComponent } from './resource-state.component';
 
 @Component({
@@ -29,6 +30,7 @@ import { ResourceStateComponent } from './resource-state.component';
     MatTableModule,
     AccountMoneyPipe,
     AccountStatusComponent,
+    MainAccountCandidatesComponent,
     ResourceStateComponent
   ],
   templateUrl: './main-account.component.html',
@@ -104,6 +106,12 @@ export class MainAccountComponent extends ClientSection {
       },
       error: (error) => this.main.set({ data: null, loading: false, error: errorKey(error) })
     });
+  }
+  /** Shows the relationship and history the backend recorded for the account that was just linked. */
+  relationshipChanged(): void {
+    this.audit.set({ data: null, loading: false, error: null });
+    this.loadMain();
+    this.loadAudit();
   }
   loadAudit(): void {
     this.page(this.audit, this.api.audit(this.clientId, this.audit().data?.at(-1)?.id || 0));

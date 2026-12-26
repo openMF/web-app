@@ -28,6 +28,8 @@ interface HistoryRow {
   beneficiary?: string;
   count?: number;
   beneficiaryRevision?: number;
+  /** Reason for a return, or the authorizer's note. */
+  note?: string;
 }
 
 @Component({
@@ -157,7 +159,8 @@ export class InvestmentContractingHistoryComponent {
               actor: row.actorId,
               timestamp: row.recordedAtUtc,
               operation: row.event,
-              status: row.status
+              status: row.status,
+              note: row.detail?.reason ?? row.detail?.note
             }))
           )
         );

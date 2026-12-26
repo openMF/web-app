@@ -220,10 +220,6 @@ test.describe('BE-09/10 final integration with synthetic HTTP fixtures', () => {
     ]);
     const server = await servicingBackend(page);
     server.decisions = [decisionRow('REQUEST')];
-    await page.addInitScript(
-      (id) => localStorage.setItem('mifosXInvestmentReferences:default:2:7', JSON.stringify([id])),
-      noteId
-    );
     await page.goto('/#/clients/7/investments');
     const activity = page.getByRole('button', { name: 'Activity report' });
     await activity.click();

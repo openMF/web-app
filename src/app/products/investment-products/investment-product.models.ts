@@ -212,6 +212,8 @@ export interface CatalogEntry {
   native: NativeCatalogProduct;
   configuration?: PolicyConfiguration;
   rateStatus?: RateConfiguration['status'] | 'NO_APPLICABLE_RATE';
+  /** First day of an approved rate that is not effective yet, when no other rate applies. */
+  rateScheduledFrom?: string | null;
   error?: string;
   rateError?: string;
 }

@@ -94,6 +94,43 @@ describe('InvestmentProductService', () => {
     expect(result[0].configuration.policy).toBeNull();
     expect(result[0].rateStatus).toBeUndefined();
   });
+  describe('rate availability of a configured product', () => {
+    const rates = '/v1/investment-products/41/rates';
+    let result: CatalogEntry | undefined;
+    /** The backend answers "not found" while no approved rate applies. */
+    function read(current: string | number) {
+      service.catalog().subscribe(([entry]) => (result = entry));
+      http
+        .expectOne('/v1/investment-products/configuration/41')
+        .flush(serializeInvestmentJson({ ...configurationFixture, status: 'ACTIVE' }));
+      const request = http.expectOne(rates);
+      if (typeof current === 'string') request.flush(current);
+      else request.flush('{}', { status: current, statusText: 'Error' });
+    }
+    it('needs no schedule while a rate is effective', () => {
+      read('{"status":"APPROVED_EFFECTIVE"}');
+      expect(result).toMatchObject({ rateStatus: 'APPROVED_EFFECTIVE' });
+      http.expectNone((req) => req.url === rates + '/schedule');
+    });
+    it('names the first day of an approved rate that is not effective yet', () => {
+      read(404);
+      http
+        .expectOne((req) => req.url === rates + '/schedule')
+        .flush('[{"effectiveDate":"2027-02-01"},{"effectiveDate":"2027-01-01"}]');
+      expect(result).toMatchObject({ rateStatus: 'NO_APPLICABLE_RATE', rateScheduledFrom: '2027-01-01' });
+    });
+    it('does not mistake a failed read for a missing rate', () => {
+      read(503);
+      expect(result).toMatchObject({ rateError: 'Investment.unavailable' });
+      expect(result?.rateStatus).toBeUndefined();
+    });
+    it('still reports the missing rate when the schedule cannot be read', () => {
+      read(404);
+      http.expectOne((req) => req.url === rates + '/schedule').flush('{}', { status: 403, statusText: 'Forbidden' });
+      expect(result).toMatchObject({ rateStatus: 'NO_APPLICABLE_RATE', rateScheduledFrom: null });
+      expect(result?.rateError).toBeUndefined();
+    });
+  });
   it('does not request policies without permission', () => {
     access.has.mockReturnValue(false);
     let result: CatalogEntry[] = [];

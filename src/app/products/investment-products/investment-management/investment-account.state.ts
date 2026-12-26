@@ -18,7 +18,6 @@ import {
   evidence
 } from './investment-management.models';
 import { InvestmentManagementService, ServicingPermission } from './investment-management.service';
-import { InvestmentReferenceStore } from './investment-reference.store';
 
 /**
  * State of one investment account page. The application is verified to belong to the routed customer before
@@ -27,7 +26,6 @@ import { InvestmentReferenceStore } from './investment-reference.store';
 @Injectable()
 export class InvestmentAccountState {
   readonly api = inject(InvestmentManagementService);
-  private readonly references = inject(InvestmentReferenceStore);
   private readonly scopeEnded = new Subject<void>();
   private renewalRead?: Subscription;
 
@@ -87,7 +85,6 @@ export class InvestmentAccountState {
     this.inScope(this.api.application(applicationId, clientId)).subscribe({
       next: (application) => {
         this.application.set(evidence({ value: application }));
-        this.references.remember(clientId, application.applicationId);
         this.loadEvidence(application.applicationId);
       },
       error: (error) => this.application.set(evidence({ error: errorKey(error) }))

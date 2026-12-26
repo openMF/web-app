@@ -168,15 +168,15 @@
                           }}
                         </dd>
                       </div>
-                      <div>
-                        <dt>{{ 'Investment.capabilities.financialExecutionSupported' | translate }}</dt>
-                        <dd>{{ 'Investment.unsupported' | translate }}</dd>
-                      </div>
                     </dl>
                     @if (!check?.eligible) {
                       <ul class="product-reasons">
                         @for (reason of check?.reasons; track reason) {
-                          <li>{{ 'Investment.simulator.reasons.' + reason | translate }}</li>
+                          <li>
+                            {{
+                              'Investment.simulator.reasons.' + reason | translate: { date: entry.rateScheduledFrom }
+                            }}
+                          </li>
                         }
                       </ul>
                     }
@@ -184,16 +184,15 @@
                 </div>
               }
             </mat-radio-group>
-          } @else if (catalog() && !catalogLoading()) {
-            <section class="state-note state-partial" role="status">
-              <h3>{{ 'Investment.simulator.noEligibleProducts' | translate }}</h3>
-              <p>{{ 'Investment.simulator.noEligibleProductsHint' | translate }}</p>
-            </section>
           }
-          @if (unclassifiedCount()) {
-            <p class="funding-detail">
-              {{ 'Investment.simulator.hiddenUnconfigured' | translate: { count: unclassifiedCount() } }}
-            </p>
+          @if (catalog(); as entries) {
+            @if (!catalogLoading() && !anyConfigured()) {
+              <mifosx-investment-product-availability [entries]="entries" />
+            } @else if (unclassifiedCount()) {
+              <p class="funding-detail">
+                {{ 'Investment.simulator.hiddenUnconfigured' | translate: { count: unclassifiedCount() } }}
+              </p>
+            }
           }
           @switch (product().status) {
             @case ('LOADING') {
@@ -547,6 +546,9 @@
             [currencyCode]="rules()?.currencyCode ?? null"
             (retry)="retryFunding()"
           />
+          @if (fundingState().kind === 'NO_MAIN_ACCOUNT' || fundingAssessment() === 'ACCOUNT_INACTIVE') {
+            <mifosx-main-account-candidates [clientId]="customer()!.id" (linked)="retryFunding()" />
+          }
         </mat-card>
       }
       <mat-card class="scenario-summary">

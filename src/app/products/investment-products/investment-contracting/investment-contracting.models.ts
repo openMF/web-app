@@ -23,18 +23,23 @@ export interface ApplicationInput {
   simulationId?: string;
 }
 
+export type ApplicationStatus = 'DRAFT' | 'PENDING_AUTHORIZATION' | 'ACTIVE';
+export type FundingStatus = 'NOT_STARTED' | 'FUNDED';
+
 export interface InvestmentApplication {
   applicationId: string;
   request: ApplicationInput & { simulationId?: string | null; requestKey?: string | null };
   investmentType: InvestmentType;
   currencyCode: string;
   revision: number;
-  applicationStatus: 'DRAFT';
+  applicationStatus: ApplicationStatus;
   nativeFixedDepositAccountId?: number | null;
   nativeAccountStatus?: string | null;
   policyRevision: number;
   rateVersion?: number | null;
-  fundingStatus: 'NOT_STARTED';
+  /** Annual rate the backend selected for this application; opening uses exactly this rate. */
+  annualRatePercent?: Decimal | null;
+  fundingStatus: FundingStatus;
   createdAtUtc: string;
   updatedAtUtc: string;
 }
@@ -47,6 +52,9 @@ export interface ApplicationTemplate {
   activationSupported: boolean;
 }
 
+/** Reviews an authorizer attests; the backend decides which ones each application needs. */
+export type ApprovalConfirmation = 'CUSTOMER_COMPLIANCE' | 'BENEFICIARY_REVIEW' | 'CONTRACT_SIGNATURE';
+
 export interface ApplicationReadiness {
   applicationId: string;
   applicationRevision: number;
@@ -57,6 +65,75 @@ export interface ApplicationReadiness {
   submissionBlockers: string[];
   approvalBlockers: string[];
   blockers: string[];
+  requiredConfirmations?: ApprovalConfirmation[];
+}
+
+export interface ApprovalRequest {
+  customerComplianceConfirmed?: boolean;
+  beneficiaryReviewConfirmed?: boolean;
+  contractSignatureConfirmed?: boolean;
+  note?: string;
+}
+
+export type InvestmentLifecycle = 'DRAFT' | 'PENDING_AUTHORIZATION' | 'ACTIVE' | 'MATURED' | 'CLOSED';
+
+/** One application together with the native account it opened, if any. */
+export interface Investment {
+  applicationId: string;
+  clientId: number;
+  productId: number;
+  productName: string;
+  investmentType: InvestmentType;
+  lifecycle: InvestmentLifecycle;
+  applicationStatus: ApplicationStatus;
+  fundingStatus: FundingStatus;
+  revision: number;
+  currencyCode: string;
+  currencyDigits: number;
+  principal: Decimal;
+  annualRatePercent?: Decimal | null;
+  termDays: number;
+  requestedStartDate: string;
+  openingDate?: string | null;
+  maturityDate?: string | null;
+  mainAccountId: number;
+  mainAccountNo?: string | null;
+  nativeAccountId?: number | null;
+  nativeAccountNo?: string | null;
+  nativeAccountStatus?: string | null;
+  fundingTransferId?: number | null;
+  createdAtUtc: string;
+  updatedAtUtc: string;
+  submittedAtUtc?: string | null;
+  authorizedAtUtc?: string | null;
+}
+
+export interface InvestmentProductOption {
+  productId: number;
+  productName: string;
+}
+
+export interface InvestmentPage {
+  totalFilteredRecords: number;
+  pageItems: Investment[];
+  /** Products among all investments of the customer, for the product filter. */
+  products?: InvestmentProductOption[];
+}
+
+export type InvestmentSort = 'createdAtUtc' | 'productName' | 'openingDate' | 'maturityDate';
+
+export interface InvestmentQuery {
+  clientId: number;
+  search?: string;
+  investmentType?: InvestmentType;
+  productId?: number;
+  status?: InvestmentLifecycle[];
+  maturityFrom?: string;
+  maturityTo?: string;
+  orderBy?: InvestmentSort;
+  sortOrder?: 'ASC' | 'DESC';
+  offset?: number;
+  limit?: number;
 }
 
 interface AuditEntry {
@@ -69,7 +146,9 @@ export interface ApplicationAudit extends AuditEntry {
   id: number;
   event: string;
   applicationRevision: number;
-  status: InvestmentApplication['applicationStatus'];
+  status: ApplicationStatus;
+  previousStatus?: ApplicationStatus | null;
+  detail?: { reason?: string; note?: string } | null;
   blockers: string[];
 }
 
@@ -106,12 +185,29 @@ export interface BeneficiaryRevision extends AuditEntry {
 
 export type ContractStatus = 'NOT_STARTED' | 'PREPARATION_DRAFT' | 'STALE' | 'SUPERSEDED';
 
+/** Reference to the signed contract among the customer's native documents. */
+export interface SignedDocument {
+  documentId: number;
+  name: string;
+  linkedBy: number;
+  linkedAtUtc: string;
+}
+
+/** Native customer document, as listed by the customer's Documents tab. */
+export interface CustomerDocument {
+  id: number;
+  name: string;
+  fileName?: string;
+  description?: string;
+}
+
 export interface ContractReadiness {
   applicationId: string;
   applicationRevision: number;
   beneficiaryRevision: number;
   contractStatus: ContractStatus;
   contractVersion?: number | null;
+  signedDocument?: SignedDocument | null;
   blockers: string[];
 }
 
@@ -136,4 +232,5 @@ export interface ContractVersion extends AuditEntry {
   beneficiaryRevision: number;
   status: ContractStatus;
   supersededBy?: number | null;
+  signedDocument?: SignedDocument | null;
 }
