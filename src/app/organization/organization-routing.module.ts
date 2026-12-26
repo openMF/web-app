@@ -400,6 +400,12 @@ const routes: Routes = [
           ]
         },
         {
+          path: 'service-management',
+          data: { title: 'serviceManagement.title', breadcrumb: 'serviceManagement.title' },
+          loadChildren: () =>
+            import('./service-management/service-management.routes').then((m) => m.SERVICE_MANAGEMENT_ROUTES)
+        },
+        {
           path: 'exchange-rates',
           data: { title: 'Exchange Rates', breadcrumb: 'Exchange Rates' },
           loadChildren: () =>

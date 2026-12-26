@@ -12003,7 +12003,17 @@
       "unavailable": "Orari della filiale non disponibili.",
       "invalid": "Gli orari della filiale contengono dati non validi.",
       "error": "Impossibile caricare gli orari della filiale."
-    }
+    },
+    "notLinked": "Non collegato",
+    "linkToCatalog": "Collega al catalogo",
+    "linkHint": "Il servizio prenderà nome e requisiti dal catalogo. Gli orari non cambiano.",
+    "offered": "Offerto qui",
+    "requirementCount": "Requisiti: {{count}}",
+    "requirementsUnavailable": "Impossibile caricare i requisiti.",
+    "catalogService": "Servizio del catalogo",
+    "available": "Disponibili da aggiungere",
+    "noneAvailable": "Non restano servizi attivi del catalogo da aggiungere.",
+    "catalogForbidden": "Non hai l’autorizzazione per visualizzare il catalogo dei servizi."
   },
   "depositDetails": {
     "depositAmount": "Importo da depositare",
@@ -14163,5 +14173,99 @@
     "ordinaryInterest": "Interessi ordinari",
     "lateInterest": "Interessi di mora",
     "otherPenalties": "Altre penali"
+  },
+  "serviceManagement": {
+    "title": "Gestione dei servizi",
+    "description": "Definisci i servizi offerti dalle filiali e ciò che i clienti devono presentare.",
+    "createTitle": "Crea servizio",
+    "editTitle": "Modifica servizio",
+    "fields": {
+      "code": "Codice",
+      "name": "Nome",
+      "category": "Categoria",
+      "noCategory": "Nessuna categoria",
+      "description": "Descrizione",
+      "customerInstructions": "Istruzioni per il cliente",
+      "status": "Stato",
+      "actions": "Azioni",
+      "type": "Tipo",
+      "documentTypes": "Tipi di documento accettati",
+      "requirementDescription": "Descrizione mostrata al cliente",
+      "mandatory": "Obbligatorio"
+    },
+    "hints": {
+      "code": "Il codice non può essere modificato dopo che il servizio è stato assegnato a una filiale.",
+      "customerInstructions": "Spiega ai clienti come prepararsi per questo servizio.",
+      "noCategories": "Per offrire categorie, aggiungi valori al codice “{{code}}” in Sistema > Codici.",
+      "categoriesUnavailable": "Impossibile caricare le categorie."
+    },
+    "filters": {
+      "search": "Cerca per codice o nome",
+      "allCategories": "Tutte le categorie",
+      "ALL": "Tutti",
+      "ACTIVE": "Attivi",
+      "INACTIVE": "Inattivi"
+    },
+    "status": {
+      "active": "Attivo",
+      "inactive": "Inattivo"
+    },
+    "actions": {
+      "activate": "Attiva",
+      "deactivate": "Disattiva"
+    },
+    "requirements": {
+      "title": "Requisiti",
+      "description": "Ciò che il cliente deve presentare, nell’ordine mostrato.",
+      "add": "Aggiungi requisito",
+      "item": "Requisito {{number}}",
+      "moveUp": "Sposta su il requisito {{number}}",
+      "moveDown": "Sposta giù il requisito {{number}}",
+      "remove": "Rimuovi il requisito {{number}}",
+      "empty": "Questo servizio non ha ancora requisiti.",
+      "documentTypesUnavailable": "Impossibile caricare i tipi di documento. Le selezioni esistenti vengono mantenute."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "Documento d’identità",
+      "PROOF_OF_ADDRESS": "Prova di residenza",
+      "REFERENCE_NUMBER": "Numero di riferimento",
+      "DOCUMENT": "Documento",
+      "OTHER": "Altro"
+    },
+    "states": {
+      "loading": "Caricamento dei servizi…",
+      "loadingService": "Caricamento del servizio…",
+      "unavailable": "Il catalogo dei servizi non è disponibile su questo server.",
+      "empty": "Non è stato ancora creato alcun servizio.",
+      "noMatches": "Nessun servizio corrisponde ai filtri."
+    },
+    "dialogs": {
+      "activateTitle": "Attiva servizio",
+      "activate": "Rendere di nuovo disponibile “{{name}}” per le filiali",
+      "deactivateTitle": "Disattiva servizio",
+      "deactivate": "Smettere di offrire “{{name}}” in tutte le filiali",
+      "inUseTitle": "Questo servizio è in uso",
+      "deactivateInstead": "“{{name}}” è assegnato ad almeno una filiale, quindi non può essere eliminato. Disattivarlo invece"
+    },
+    "notices": {
+      "activated": "“{{name}}” è attivo.",
+      "deactivated": "“{{name}}” è inattivo.",
+      "deleted": "“{{name}}” è stato eliminato.",
+      "inUse": "“{{name}}” è assegnato ad almeno una filiale, quindi non può essere eliminato. Chiedi a chi può modificare i servizi di disattivarlo.",
+      "inUseInactive": "“{{name}}” è assegnato ad almeno una filiale, quindi non può essere eliminato. È già inattivo."
+    },
+    "errors": {
+      "required": "Questo campo è obbligatorio.",
+      "duplicate": "Un altro servizio usa già questo codice.",
+      "immutable": "Il codice non può essere modificato perché il servizio è stato assegnato a una filiale. Ripristina “{{code}}”.",
+      "load": "Impossibile caricare i servizi.",
+      "loadService": "Impossibile caricare il servizio.",
+      "notFound": "Questo servizio non esiste più.",
+      "change": "Impossibile apportare la modifica.",
+      "changeUnknown": "Il server non ha confermato la modifica, che potrebbe essere stata apportata oppure no. Controlla l’elenco prima di riprovare.",
+      "save": "Impossibile salvare il servizio.",
+      "partlySaved": "Solo alcune modifiche sono state salvate. Salva di nuovo per completare.",
+      "outcomeUnknown": "Il server non ha confermato l’ultima modifica, che potrebbe essere stata salvata oppure no. Torna all’elenco e riapri il servizio prima di apportare altre modifiche."
+    }
   }
 }

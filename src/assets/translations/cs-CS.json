@@ -12005,7 +12005,17 @@
       "unavailable": "Otevírací doba pobočky není dostupná.",
       "invalid": "Rozvrh pobočky obsahuje neplatné údaje.",
       "error": "Otevírací dobu pobočky se nepodařilo načíst."
-    }
+    },
+    "notLinked": "Nepropojeno",
+    "linkToCatalog": "Propojit s katalogem",
+    "linkHint": "Služba převezme název a požadavky z katalogu. Její hodiny se nezmění.",
+    "offered": "Nabízeno zde",
+    "requirementCount": "Požadavky: {{count}}",
+    "requirementsUnavailable": "Požadavky se nepodařilo načíst.",
+    "catalogService": "Služba z katalogu",
+    "available": "Lze přidat",
+    "noneAvailable": "V katalogu nezbývají žádné aktivní služby k přidání.",
+    "catalogForbidden": "Nemáte oprávnění zobrazit katalog služeb."
   },
   "depositDetails": {
     "depositAmount": "Částka vkladu",
@@ -14165,5 +14175,99 @@
     "ordinaryInterest": "Řádný úrok",
     "lateInterest": "Úrok z prodlení",
     "otherPenalties": "Ostatní sankce"
+  },
+  "serviceManagement": {
+    "title": "Správa služeb",
+    "description": "Definujte služby, které pobočky nabízejí, a co musí zákazníci předložit.",
+    "createTitle": "Vytvořit službu",
+    "editTitle": "Upravit službu",
+    "fields": {
+      "code": "Kód",
+      "name": "Název",
+      "category": "Kategorie",
+      "noCategory": "Bez kategorie",
+      "description": "Popis",
+      "customerInstructions": "Pokyny pro zákazníka",
+      "status": "Stav",
+      "actions": "Akce",
+      "type": "Typ",
+      "documentTypes": "Přijímané typy dokumentů",
+      "requirementDescription": "Popis zobrazený zákazníkovi",
+      "mandatory": "Povinné"
+    },
+    "hints": {
+      "code": "Kód nelze změnit, jakmile byla služba přiřazena pobočce.",
+      "customerInstructions": "Sdělte zákazníkům, jak se na tuto službu připravit.",
+      "noCategories": "Chcete-li nabízet kategorie, přidejte hodnoty ke kódu „{{code}}“ v části Systém > Kódy.",
+      "categoriesUnavailable": "Kategorie se nepodařilo načíst."
+    },
+    "filters": {
+      "search": "Hledat podle kódu nebo názvu",
+      "allCategories": "Všechny kategorie",
+      "ALL": "Vše",
+      "ACTIVE": "Aktivní",
+      "INACTIVE": "Neaktivní"
+    },
+    "status": {
+      "active": "Aktivní",
+      "inactive": "Neaktivní"
+    },
+    "actions": {
+      "activate": "Aktivovat",
+      "deactivate": "Deaktivovat"
+    },
+    "requirements": {
+      "title": "Požadavky",
+      "description": "Co musí zákazník předložit, v uvedeném pořadí.",
+      "add": "Přidat požadavek",
+      "item": "Požadavek {{number}}",
+      "moveUp": "Posunout požadavek {{number}} nahoru",
+      "moveDown": "Posunout požadavek {{number}} dolů",
+      "remove": "Odebrat požadavek {{number}}",
+      "empty": "Tato služba zatím nemá žádné požadavky.",
+      "documentTypesUnavailable": "Typy dokumentů se nepodařilo načíst. Stávající výběr zůstává zachován."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "Doklad totožnosti",
+      "PROOF_OF_ADDRESS": "Doklad o adrese",
+      "REFERENCE_NUMBER": "Referenční číslo",
+      "DOCUMENT": "Dokument",
+      "OTHER": "Jiné"
+    },
+    "states": {
+      "loading": "Načítání služeb…",
+      "loadingService": "Načítání služby…",
+      "unavailable": "Katalog služeb není na tomto serveru k dispozici.",
+      "empty": "Zatím nebyly vytvořeny žádné služby.",
+      "noMatches": "Filtrům neodpovídají žádné služby."
+    },
+    "dialogs": {
+      "activateTitle": "Aktivovat službu",
+      "activate": "Znovu zpřístupnit „{{name}}“ pobočkám",
+      "deactivateTitle": "Deaktivovat službu",
+      "deactivate": "Přestat nabízet „{{name}}“ na všech pobočkách",
+      "inUseTitle": "Tato služba se používá",
+      "deactivateInstead": "„{{name}}“ je přiřazena alespoň jedné pobočce, proto ji nelze smazat. Chcete ji místo toho deaktivovat"
+    },
+    "notices": {
+      "activated": "„{{name}}“ je aktivní.",
+      "deactivated": "„{{name}}“ je neaktivní.",
+      "deleted": "„{{name}}“ byla smazána.",
+      "inUse": "„{{name}}“ je přiřazena alespoň jedné pobočce, proto ji nelze smazat. Požádejte někoho s právem upravovat služby, aby ji deaktivoval.",
+      "inUseInactive": "„{{name}}“ je přiřazena alespoň jedné pobočce, proto ji nelze smazat. Již je neaktivní."
+    },
+    "errors": {
+      "required": "Toto pole je povinné.",
+      "duplicate": "Tento kód již používá jiná služba.",
+      "immutable": "Kód nelze změnit, protože služba byla přiřazena pobočce. Vraťte jej na „{{code}}“.",
+      "load": "Služby se nepodařilo načíst.",
+      "loadService": "Službu se nepodařilo načíst.",
+      "notFound": "Tato služba již neexistuje.",
+      "change": "Změnu se nepodařilo provést.",
+      "changeUnknown": "Server změnu nepotvrdil, takže mohla, ale nemusela být provedena. Než to zkusíte znovu, zkontrolujte seznam.",
+      "save": "Službu se nepodařilo uložit.",
+      "partlySaved": "Byla uložena jen část změn. Pro dokončení uložte znovu.",
+      "outcomeUnknown": "Server nepotvrdil poslední změnu, takže mohla, ale nemusela být uložena. Než provedete další změny, vraťte se na seznam a službu znovu otevřete."
+    }
   }
 }

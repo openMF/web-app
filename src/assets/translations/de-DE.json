@@ -12005,7 +12005,17 @@
       "unavailable": "Filialzeiten nicht verfügbar.",
       "invalid": "Die Filialzeiten enthalten ungültige Daten.",
       "error": "Die Filialzeiten konnten nicht geladen werden."
-    }
+    },
+    "notLinked": "Nicht verknüpft",
+    "linkToCatalog": "Mit Katalog verknüpfen",
+    "linkHint": "Der Dienst übernimmt Name und Anforderungen aus dem Katalog. Die Zeiten bleiben gleich.",
+    "offered": "Hier angeboten",
+    "requirementCount": "Anforderungen: {{count}}",
+    "requirementsUnavailable": "Die Anforderungen konnten nicht geladen werden.",
+    "catalogService": "Dienst aus dem Katalog",
+    "available": "Zum Hinzufügen verfügbar",
+    "noneAvailable": "Es gibt keine weiteren aktiven Dienste im Katalog zum Hinzufügen.",
+    "catalogForbidden": "Sie haben keine Berechtigung, den Dienstkatalog anzuzeigen."
   },
   "depositDetails": {
     "depositAmount": "Einzahlungsbetrag",
@@ -14165,5 +14175,99 @@
     "ordinaryInterest": "Ordentliche Zinsen",
     "lateInterest": "Verzugszinsen",
     "otherPenalties": "Sonstige Strafgebühren"
+  },
+  "serviceManagement": {
+    "title": "Serviceverwaltung",
+    "description": "Legen Sie fest, welche Services die Filialen anbieten und was Kunden vorlegen müssen.",
+    "createTitle": "Service erstellen",
+    "editTitle": "Service bearbeiten",
+    "fields": {
+      "code": "Code",
+      "name": "Name",
+      "category": "Kategorie",
+      "noCategory": "Keine Kategorie",
+      "description": "Beschreibung",
+      "customerInstructions": "Hinweise für den Kunden",
+      "status": "Status",
+      "actions": "Aktionen",
+      "type": "Typ",
+      "documentTypes": "Akzeptierte Dokumenttypen",
+      "requirementDescription": "Beschreibung für den Kunden",
+      "mandatory": "Pflichtangabe"
+    },
+    "hints": {
+      "code": "Der Code kann nicht mehr geändert werden, sobald der Service einer Filiale zugewiesen wurde.",
+      "customerInstructions": "Erklären Sie Kunden, wie sie sich auf diesen Service vorbereiten.",
+      "noCategories": "Um Kategorien anzubieten, fügen Sie dem Code „{{code}}“ unter System > Codes Werte hinzu.",
+      "categoriesUnavailable": "Die Kategorien konnten nicht geladen werden."
+    },
+    "filters": {
+      "search": "Nach Code oder Name suchen",
+      "allCategories": "Alle Kategorien",
+      "ALL": "Alle",
+      "ACTIVE": "Aktiv",
+      "INACTIVE": "Inaktiv"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
+    "actions": {
+      "activate": "Aktivieren",
+      "deactivate": "Deaktivieren"
+    },
+    "requirements": {
+      "title": "Anforderungen",
+      "description": "Was der Kunde vorlegen muss, in der angezeigten Reihenfolge.",
+      "add": "Anforderung hinzufügen",
+      "item": "Anforderung {{number}}",
+      "moveUp": "Anforderung {{number}} nach oben verschieben",
+      "moveDown": "Anforderung {{number}} nach unten verschieben",
+      "remove": "Anforderung {{number}} entfernen",
+      "empty": "Dieser Service hat noch keine Anforderungen.",
+      "documentTypesUnavailable": "Die Dokumenttypen konnten nicht geladen werden. Die bestehende Auswahl bleibt erhalten."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "Ausweisdokument",
+      "PROOF_OF_ADDRESS": "Adressnachweis",
+      "REFERENCE_NUMBER": "Referenznummer",
+      "DOCUMENT": "Dokument",
+      "OTHER": "Sonstiges"
+    },
+    "states": {
+      "loading": "Services werden geladen…",
+      "loadingService": "Service wird geladen…",
+      "unavailable": "Der Servicekatalog ist auf diesem Server nicht verfügbar.",
+      "empty": "Es wurden noch keine Services erstellt.",
+      "noMatches": "Keine Services entsprechen den Filtern."
+    },
+    "dialogs": {
+      "activateTitle": "Service aktivieren",
+      "activate": "„{{name}}“ den Filialen wieder zur Verfügung stellen",
+      "deactivateTitle": "Service deaktivieren",
+      "deactivate": "„{{name}}“ in keiner Filiale mehr anbieten",
+      "inUseTitle": "Dieser Service wird verwendet",
+      "deactivateInstead": "„{{name}}“ ist mindestens einer Filiale zugewiesen und kann daher nicht gelöscht werden. Stattdessen deaktivieren"
+    },
+    "notices": {
+      "activated": "„{{name}}“ ist aktiv.",
+      "deactivated": "„{{name}}“ ist inaktiv.",
+      "deleted": "„{{name}}“ wurde gelöscht.",
+      "inUse": "„{{name}}“ ist mindestens einer Filiale zugewiesen und kann daher nicht gelöscht werden. Bitten Sie jemanden mit Bearbeitungsrechten, den Service zu deaktivieren.",
+      "inUseInactive": "„{{name}}“ ist mindestens einer Filiale zugewiesen und kann daher nicht gelöscht werden. Der Service ist bereits inaktiv."
+    },
+    "errors": {
+      "required": "Dieses Feld ist erforderlich.",
+      "duplicate": "Ein anderer Service verwendet diesen Code bereits.",
+      "immutable": "Der Code kann nicht geändert werden, da dieser Service einer Filiale zugewiesen wurde. Setzen Sie ihn auf „{{code}}“ zurück.",
+      "load": "Die Services konnten nicht geladen werden.",
+      "loadService": "Der Service konnte nicht geladen werden.",
+      "notFound": "Dieser Service existiert nicht mehr.",
+      "change": "Die Änderung konnte nicht vorgenommen werden.",
+      "changeUnknown": "Der Server hat die Änderung nicht bestätigt; möglicherweise wurde sie vorgenommen, möglicherweise nicht. Prüfen Sie die Liste, bevor Sie es erneut versuchen.",
+      "save": "Der Service konnte nicht gespeichert werden.",
+      "partlySaved": "Nur ein Teil der Änderungen wurde gespeichert. Speichern Sie erneut, um den Vorgang abzuschließen.",
+      "outcomeUnknown": "Der Server hat die letzte Änderung nicht bestätigt; möglicherweise wurde sie gespeichert, möglicherweise nicht. Kehren Sie zur Liste zurück und öffnen Sie den Service erneut, bevor Sie weitere Änderungen vornehmen."
+    }
   }
 }

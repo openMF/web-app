@@ -11991,7 +11991,17 @@
       "unavailable": "Filialın iş saatları mövcud deyil.",
       "invalid": "Filialın cədvəlində etibarsız məlumat var.",
       "error": "Filialın iş saatları yüklənə bilmədi."
-    }
+    },
+    "notLinked": "Əlaqələndirilməyib",
+    "linkToCatalog": "Kataloqla əlaqələndir",
+    "linkHint": "Xidmət adını və tələblərini kataloqdan götürəcək. Saatları dəyişmir.",
+    "offered": "Burada təklif olunur",
+    "requirementCount": "Tələblər: {{count}}",
+    "requirementsUnavailable": "Tələbləri yükləmək mümkün olmadı.",
+    "catalogService": "Kataloq xidməti",
+    "available": "Əlavə etmək mümkündür",
+    "noneAvailable": "Əlavə etmək üçün aktiv kataloq xidməti qalmayıb.",
+    "catalogForbidden": "Xidmət kataloquna baxmaq icazəniz yoxdur."
   },
   "depositDetails": {
     "depositAmount": "Əmanət məbləği",
@@ -14151,5 +14161,99 @@
     "ordinaryInterest": "Adi faiz",
     "lateInterest": "Gecikmə faizi",
     "otherPenalties": "Digər cərimələr"
+  },
+  "serviceManagement": {
+    "title": "Xidmətlərin idarə edilməsi",
+    "description": "Filialların təklif etdiyi xidmətləri və müştərilərin təqdim etməli olduqlarını müəyyən edin.",
+    "createTitle": "Xidmət yarat",
+    "editTitle": "Xidməti redaktə et",
+    "fields": {
+      "code": "Kod",
+      "name": "Ad",
+      "category": "Kateqoriya",
+      "noCategory": "Kateqoriya yoxdur",
+      "description": "Təsvir",
+      "customerInstructions": "Müştəri üçün təlimatlar",
+      "status": "Status",
+      "actions": "Əməliyyatlar",
+      "type": "Növ",
+      "documentTypes": "Qəbul edilən sənəd növləri",
+      "requirementDescription": "Müştəriyə göstərilən təsvir",
+      "mandatory": "Məcburi"
+    },
+    "hints": {
+      "code": "Xidmət filiala təyin edildikdən sonra kod dəyişdirilə bilməz.",
+      "customerInstructions": "Müştərilərə bu xidmətə necə hazırlaşmağı bildirin.",
+      "noCategories": "Kateqoriyalar təklif etmək üçün Sistem > Kodlar bölməsində “{{code}}” koduna dəyərlər əlavə edin.",
+      "categoriesUnavailable": "Kateqoriyaları yükləmək mümkün olmadı."
+    },
+    "filters": {
+      "search": "Kod və ya ada görə axtar",
+      "allCategories": "Bütün kateqoriyalar",
+      "ALL": "Hamısı",
+      "ACTIVE": "Aktiv",
+      "INACTIVE": "Qeyri-aktiv"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Qeyri-aktiv"
+    },
+    "actions": {
+      "activate": "Aktivləşdir",
+      "deactivate": "Deaktiv et"
+    },
+    "requirements": {
+      "title": "Tələblər",
+      "description": "Müştərinin təqdim etməli olduqları, göstərilən ardıcıllıqla.",
+      "add": "Tələb əlavə et",
+      "item": "Tələb {{number}}",
+      "moveUp": "{{number}} nömrəli tələbi yuxarı köçür",
+      "moveDown": "{{number}} nömrəli tələbi aşağı köçür",
+      "remove": "{{number}} nömrəli tələbi sil",
+      "empty": "Bu xidmətin hələ tələbi yoxdur.",
+      "documentTypesUnavailable": "Sənəd növlərini yükləmək mümkün olmadı. Mövcud seçimlər saxlanılır."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "Şəxsiyyət sənədi",
+      "PROOF_OF_ADDRESS": "Ünvan təsdiqi",
+      "REFERENCE_NUMBER": "İstinad nömrəsi",
+      "DOCUMENT": "Sənəd",
+      "OTHER": "Digər"
+    },
+    "states": {
+      "loading": "Xidmətlər yüklənir…",
+      "loadingService": "Xidmət yüklənir…",
+      "unavailable": "Xidmət kataloqu bu serverdə mövcud deyil.",
+      "empty": "Hələ heç bir xidmət yaradılmayıb.",
+      "noMatches": "Filtrlərə uyğun xidmət yoxdur."
+    },
+    "dialogs": {
+      "activateTitle": "Xidməti aktivləşdir",
+      "activate": "“{{name}}” xidməti yenidən filiallara təqdim edilsin",
+      "deactivateTitle": "Xidməti deaktiv et",
+      "deactivate": "“{{name}}” xidməti bütün filiallarda dayandırılsın",
+      "inUseTitle": "Bu xidmət istifadə olunur",
+      "deactivateInstead": "“{{name}}” ən azı bir filiala təyin edilib, ona görə silinə bilməz. Əvəzinə deaktiv edilsin"
+    },
+    "notices": {
+      "activated": "“{{name}}” aktivdir.",
+      "deactivated": "“{{name}}” qeyri-aktivdir.",
+      "deleted": "“{{name}}” silindi.",
+      "inUse": "“{{name}}” ən azı bir filiala təyin edilib, ona görə silinə bilməz. Xidmətləri redaktə edə bilən şəxsdən onu deaktiv etməsini xahiş edin.",
+      "inUseInactive": "“{{name}}” ən azı bir filiala təyin edilib, ona görə silinə bilməz. O, artıq qeyri-aktivdir."
+    },
+    "errors": {
+      "required": "Bu sahə məcburidir.",
+      "duplicate": "Bu kodu artıq başqa xidmət istifadə edir.",
+      "immutable": "Bu xidmət filiala təyin edildiyi üçün kod dəyişdirilə bilməz. Onu “{{code}}” olaraq qaytarın.",
+      "load": "Xidmətləri yükləmək mümkün olmadı.",
+      "loadService": "Xidməti yükləmək mümkün olmadı.",
+      "notFound": "Bu xidmət artıq mövcud deyil.",
+      "change": "Dəyişikliyi etmək mümkün olmadı.",
+      "changeUnknown": "Server dəyişikliyi təsdiqləmədi, ona görə o, edilmiş və ya edilməmiş ola bilər. Yenidən cəhd etməzdən əvvəl siyahını yoxlayın.",
+      "save": "Xidməti yadda saxlamaq mümkün olmadı.",
+      "partlySaved": "Dəyişikliklərin yalnız bir hissəsi yadda saxlanıldı. Tamamlamaq üçün yenidən yadda saxlayın.",
+      "outcomeUnknown": "Server son dəyişikliyi təsdiqləmədi, ona görə o, saxlanılmış və ya saxlanılmamış ola bilər. Başqa dəyişiklik etməzdən əvvəl siyahıya qayıdın və xidməti yenidən açın."
+    }
   }
 }
