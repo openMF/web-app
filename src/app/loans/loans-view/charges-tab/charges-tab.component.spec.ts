@@ -12,7 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSort, SortDirection } from '@angular/material/sort';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 import { describe, expect, it } from '@jest/globals';
 
 import { AlertService } from 'app/core/alert/alert.service';
@@ -217,6 +217,81 @@ describe('ChargesTabComponent', () => {
         2,
         1
       ]);
+    });
+  });
+
+  describe('when maker-checker holds the request', () => {
+    const held = { commandId: 42, rollbackTransaction: true };
+
+    /** Creates the tab with two charges and answers every charge request with `response`. */
+    async function createTabAnswering(response: unknown) {
+      const component = await createTab({
+        id: 7,
+        status: { value: 'Active' },
+        charges: [
+          { id: 1, chargeTimeType: { value: 'Specified due date' } },
+          { id: 2, chargeTimeType: { value: 'Specified due date' } }
+        ]
+      });
+      component.ngOnInit();
+      const request = jest.fn(() => of(response));
+      Object.assign(TestBed.inject(LoansService), {
+        executeLoansAccountChargesCommand: request,
+        deleteLoansAccountCharge: request
+      });
+      Object.assign(TestBed.inject(MatDialog), {
+        open: () => ({ afterClosed: () => of({ confirm: true, delete: true }) })
+      });
+      const alert = jest.fn();
+      Object.assign(TestBed.inject(AlertService), { alert });
+      const reload = jest.spyOn(component as any, 'reload').mockImplementation();
+      return { component, alert, reload };
+    }
+
+    it('reloads the charges after a waive or delete that was done', async () => {
+      const { component, alert, reload } = await createTabAnswering({ resourceId: 1 });
+
+      component.waiveCharge(1);
+      component.deleteCharge(1);
+
+      expect(reload).toHaveBeenCalledTimes(2);
+      expect(alert).not.toHaveBeenCalled();
+    });
+
+    it('keeps the charges as they are and says the waive or delete was sent for approval', async () => {
+      const { component, alert, reload } = await createTabAnswering(held);
+
+      component.waiveCharge(1);
+      component.deleteCharge(1);
+
+      expect(reload).not.toHaveBeenCalled();
+      expect(alert).toHaveBeenCalledTimes(2);
+      expect(alert).toHaveBeenCalledWith(expect.objectContaining({ type: 'Pending Approval' }));
+    });
+
+    it('says once that the charges waived together were sent for approval', async () => {
+      const { component, alert } = await createTabAnswering(held);
+      component.chargesData.forEach((charge) => component.selection.select(charge));
+
+      component.bulkWaiveSelected();
+
+      expect(alert).toHaveBeenCalledTimes(1);
+      expect(alert).toHaveBeenCalledWith({ type: 'Pending Approval', message: 'labels.text.Sent for approval' });
+    });
+
+    it('says in one message that a charge was refused and the others were sent for approval', async () => {
+      const { component, alert } = await createTabAnswering(held);
+      const waive = TestBed.inject(LoansService).executeLoansAccountChargesCommand as jest.Mock;
+      waive.mockReturnValueOnce(throwError(() => new Error('refused')));
+      component.chargesData.forEach((charge) => component.selection.select(charge));
+
+      component.bulkWaiveSelected();
+
+      expect(alert).toHaveBeenCalledTimes(1);
+      expect(alert).toHaveBeenCalledWith({
+        type: 'errors.loans.bulkWaiveCharge.type',
+        message: 'errors.loans.bulkWaiveCharge.message labels.text.Sent for approval'
+      });
     });
   });
 });

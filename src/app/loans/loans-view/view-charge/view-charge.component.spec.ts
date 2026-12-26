@@ -12,6 +12,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { DecimalPipe } from '@angular/common';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
+import { AlertService } from 'app/core/alert/alert.service';
 import { LoansService } from 'app/loans/loans.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
@@ -24,6 +25,7 @@ describe('ViewChargeComponent', () => {
   let dialogStub: { open: jest.Mock };
   let loansServiceStub: { executeLoansAccountChargesCommand: jest.Mock };
   let translateServiceStub: { instant: jest.Mock };
+  let alertStub: { alert: jest.Mock };
   let loanProductServiceStub: { isWorkingCapital: boolean; loanAccountPath: string };
 
   const chargeData = {
@@ -47,6 +49,8 @@ describe('ViewChargeComponent', () => {
         afterClosed: () => of({ confirm: true })
       })
     };
+
+    alertStub = { alert: jest.fn() };
 
     loansServiceStub = {
       executeLoansAccountChargesCommand: jest.fn().mockReturnValue(of({}))
@@ -74,6 +78,7 @@ describe('ViewChargeComponent', () => {
         ViewChargeComponent,
         { provide: MatDialog, useValue: dialogStub },
         { provide: LoansService, useValue: loansServiceStub },
+        { provide: AlertService, useValue: alertStub },
         { provide: TranslateService, useValue: translateServiceStub },
         { provide: LoanProductService, useValue: loanProductServiceStub },
         { provide: SettingsService, useValue: { businessDate: new Date() } },
@@ -114,6 +119,18 @@ describe('ViewChargeComponent', () => {
 
     expect(loansServiceStub.executeLoansAccountChargesCommand).toHaveBeenCalledWith('loans', 115, 'waive', {}, 3109);
     expect(reloadSpy).toHaveBeenCalled();
+  });
+
+  it('keeps the charge as it is and says so when maker-checker holds the waive', () => {
+    const reloadSpy = jest.spyOn(component as any, 'reload').mockImplementation();
+    loansServiceStub.executeLoansAccountChargesCommand.mockReturnValue(
+      of({ commandId: 42, rollbackTransaction: true })
+    );
+
+    component.waiveCharge();
+
+    expect(reloadSpy).not.toHaveBeenCalled();
+    expect(alertStub.alert).toHaveBeenCalledWith(expect.objectContaining({ type: 'Pending Approval' }));
   });
 });
 

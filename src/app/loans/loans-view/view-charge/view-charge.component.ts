@@ -13,6 +13,7 @@ import { ActivatedRoute } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 
 /** Custom Services */
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { LoansService } from 'app/loans/loans.service';
 import { SettingsService } from 'app/settings/settings.service';
 
@@ -56,6 +57,7 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
   private route = inject(ActivatedRoute);
   private dateUtils = inject(Dates);
   private translateService = inject(TranslateService);
+  private pendingApprovalService = inject(PendingApprovalService);
   dialog = inject(MatDialog);
   private settingsService = inject(SettingsService);
 
@@ -125,9 +127,7 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
             dataObject,
             this.chargeData.id
           )
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result: unknown) => this.finishRequest(result));
       }
     });
   }
@@ -155,9 +155,7 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
             {},
             this.chargeData.id
           )
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result: unknown) => this.finishRequest(result));
       }
     });
   }
@@ -208,9 +206,7 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
             dataObject,
             this.chargeData.id
           )
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result: unknown) => this.finishRequest(result));
       }
     });
   }
@@ -230,11 +226,16 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
             this.loansAccountData.id,
             this.chargeData.id
           )
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result: unknown) => this.finishRequest(result));
       }
     });
+  }
+
+  /** Shows the changed charge, unless a checker has to approve the change first. */
+  private finishRequest(result: unknown): void {
+    if (!this.pendingApprovalService.handle(result)) {
+      this.reload();
+    }
   }
 
   loanChargeColor(): string {
