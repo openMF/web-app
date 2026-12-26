@@ -207,9 +207,9 @@ export class EditClientComponent implements OnInit {
       submittedOnDate:
         this.clientDataAndTemplate.timeline.submittedOnDate &&
         this.dateUtils.parseDate(this.clientDataAndTemplate.timeline.submittedOnDate),
+      // The timeline does not have this date during a transfer
       activationDate:
-        this.clientDataAndTemplate.timeline.activatedOnDate &&
-        this.dateUtils.parseDate(this.clientDataAndTemplate.timeline.activatedOnDate)
+        this.clientDataAndTemplate.activationDate && this.dateUtils.parseDate(this.clientDataAndTemplate.activationDate)
     });
     if (this.clientDataAndTemplate.legalForm) {
       this.legalFormId = this.clientDataAndTemplate.legalForm.id;
