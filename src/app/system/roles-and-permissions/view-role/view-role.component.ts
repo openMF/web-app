@@ -233,7 +233,9 @@ export class ViewRoleComponent extends PermissionTreePage<PermissionRow> {
     });
     deleteRoleDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
-        this.systemService.deleteRole(this.roleId).subscribe(() => {
+        this.systemService.deleteRole(this.roleId).subscribe((result: unknown) => {
+          // The role stays until a checker approves it, so keep it in the identity provider too.
+          if (this.pendingApproval.handle(result)) return;
           if (environment.OIDC.oidcServerEnabled) {
             this.authService.deleteRole(this.roleId);
           }
@@ -255,7 +257,8 @@ export class ViewRoleComponent extends PermissionTreePage<PermissionRow> {
     });
     enableRoleDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.enable) {
-        this.systemService.enableRole(this.roleId).subscribe(() => {
+        this.systemService.enableRole(this.roleId).subscribe((result: unknown) => {
+          if (this.pendingApproval.handle(result)) return;
           this.router.navigate(['/system/roles-and-permissions']);
         });
       }
@@ -274,7 +277,8 @@ export class ViewRoleComponent extends PermissionTreePage<PermissionRow> {
     });
     disableRoleDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.disable) {
-        this.systemService.disableRole(this.roleId).subscribe(() => {
+        this.systemService.disableRole(this.roleId).subscribe((result: unknown) => {
+          if (this.pendingApproval.handle(result)) return;
           this.router.navigate(['/system/roles-and-permissions']);
         });
       }

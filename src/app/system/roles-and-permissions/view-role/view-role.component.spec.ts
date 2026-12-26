@@ -16,6 +16,7 @@ import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import { AlertService } from 'app/core/alert/alert.service';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { AuthService } from 'app/zitadel/auth.service';
+import { environment } from '../../../../environments/environment';
 import { SystemService } from '../../system.service';
 import { RoleDetails, RolePermission, ViewRoleComponent } from './view-role.component';
 
@@ -556,5 +557,45 @@ describe('ViewRoleComponent', () => {
 
     component.savePermissions();
     expect(component.roleActionsDisabled).toBe(true);
+  });
+
+  describe('role actions', () => {
+    const oidcServerEnabled = environment.OIDC.oidcServerEnabled;
+
+    beforeEach(() => (environment.OIDC.oidcServerEnabled = true));
+    afterEach(() => (environment.OIDC.oidcServerEnabled = oidcServerEnabled));
+
+    function run(held: boolean) {
+      const { component, dialog, systemService, pendingApproval } = setup();
+      const response = held ? { commandId: 42, rollbackTransaction: true } : { resourceId: 5 };
+      const request = jest.fn(() => of(response));
+      Object.assign(systemService, { deleteRole: request, enableRole: request, disableRole: request });
+      pendingApproval.handle.mockReturnValue(held);
+      dialog.open.mockReturnValue({ afterClosed: () => of({ delete: true, enable: true, disable: true }) });
+      component.deleteRole();
+      component.enableRolesConfirmation();
+      component.disableRolesConfirmation();
+      expect(pendingApproval.handle.mock.calls).toEqual([
+        [response],
+        [response],
+        [response]
+      ]);
+      return {
+        navigate: TestBed.inject(Router).navigate,
+        deleteInProvider: TestBed.inject(AuthService).deleteRole
+      };
+    }
+
+    it('go back to the list when they are done', () => {
+      const { navigate, deleteInProvider } = run(false);
+      expect(navigate).toHaveBeenCalledTimes(3);
+      expect(deleteInProvider).toHaveBeenCalledWith('5');
+    });
+
+    it('stay on the role and keep it in the identity provider while they wait for approval', () => {
+      const { navigate, deleteInProvider } = run(true);
+      expect(navigate).not.toHaveBeenCalled();
+      expect(deleteInProvider).not.toHaveBeenCalled();
+    });
   });
 });
