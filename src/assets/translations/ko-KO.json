@@ -6729,6 +6729,7 @@
       "Self service user will no longer be usable": "{{ username }}은(는) 더 이상 사용할 수 없습니다.",
       "Session timed out": "세션 시간이 초과되었습니다",
       "Session timed out after a period of inactivity": "일정 기간 동안 활동이 없으면 세션 시간이 초과되었습니다.",
+      "VideoPreviewFailed": "이 동영상을 여기에서 재생할 수 없습니다. 파일을 다운로드하여 시청하세요.",
       "You will be signed out because of inactivity in": "활동이 없어 다음 시간 후 로그아웃됩니다:",
       "Set or update office-level opening balances for GL accounts": "GL 계정에 대한 사무실 수준 기초 잔액 설정 또는 업데이트",
       "Settings": "설정",

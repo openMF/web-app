@@ -6595,6 +6595,7 @@
       "Self service user will no longer be usable": "{{ username }} artıq istifadə edilə bilməyəcək.",
       "Session timed out": "Sessiyanın vaxtı bitdi",
       "Session timed out after a period of inactivity": "Fəaliyyətsizlik müddətindən sonra sessiyanın vaxtı bitdi",
+      "VideoPreviewFailed": "Bu video burada oxudula bilmədi. Baxmaq üçün faylı endir.",
       "You will be signed out because of inactivity in": "Fəaliyyətsizlik səbəbindən sistemdən çıxarılacaqsınız:",
       "Set or update office-level opening balances for GL accounts": "Baş kitab hesabları üçün filial səviyyəsində açılış qalıqlarını təyin et və ya yenilə",
       "Settings": "Parametrlər",

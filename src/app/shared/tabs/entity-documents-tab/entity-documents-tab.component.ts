@@ -39,6 +39,8 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 import { DocumentPreviewService, PDF_GALLERY_THUMBNAIL } from 'app/shared/services/document-preview.service';
 import { SpreadsheetPreview, SpreadsheetPreviewService } from 'app/shared/services/spreadsheet-preview.service';
 import { SpreadsheetPreviewDialogComponent } from 'app/shared/documents/spreadsheet-preview-dialog/spreadsheet-preview-dialog.component';
+import { VideoPreviewDialogComponent } from 'app/shared/documents/video-preview-dialog/video-preview-dialog.component';
+import { canThumbnailVideo, captureVideoFrame } from 'app/shared/documents/video.utils';
 import { Observable, firstValueFrom, throwError } from 'rxjs';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
@@ -93,6 +95,7 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
    */
   private spreadsheetLoads = new Map<string, Promise<SpreadsheetPreview>>();
   private lightboxInstance: LightGallery | null = null;
+  private isDestroyed = false;
   private readonly lightboxPlugins = [
     lgZoom,
     lgThumbnail,
@@ -104,6 +107,7 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.isDestroyed = true;
     this.destroyLightbox();
     if (Array.isArray(this.entityDocuments)) {
       this.entityDocuments.forEach((doc: any) => this.documentPreviewService.release(doc.id));
@@ -139,7 +143,8 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
             description: dialogResponse.description,
             issuanceDate: this.formatDocumentDate(dialogResponse.issuanceDate),
             expiryDate: this.formatDocumentDate(dialogResponse.expiryDate),
-            fileName: dialogResponse.file.name
+            fileName: dialogResponse.file.name,
+            size: dialogResponse.file.size
           };
           this.entityDocuments.push(newDocument);
           this.setThumbnail(newDocument);
@@ -205,9 +210,13 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
     return this.isPreviewable(document) && this.documentPreviewService.getPreviewType(document) === 'spreadsheet';
   }
 
+  isVideo(document: any): boolean {
+    return this.isPreviewable(document) && this.documentPreviewService.getPreviewType(document) === 'video';
+  }
+
   /**
-   * Open whichever viewer suits the document: a spreadsheet becomes a grid in its own dialog,
-   * everything else a slide in the lightbox carousel.
+   * Open whichever viewer suits the document: a spreadsheet becomes a grid and a video a player in
+   * a dialog of their own, everything else a slide in the lightbox carousel.
    */
   async openPreview(document: any): Promise<void> {
     if (!this.isPreviewable(document)) {
@@ -215,6 +224,10 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
     }
     if (this.isSpreadsheet(document)) {
       await this.openSpreadsheetPreview(document);
+      return;
+    }
+    if (this.isVideo(document)) {
+      this.openVideoPreview(document);
       return;
     }
     try {
@@ -266,6 +279,21 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
     } catch (error) {
       console.error('Unable to open preview', error);
     }
+  }
+
+  private openVideoPreview(document: any): void {
+    this.dialog.open(VideoPreviewDialogComponent, {
+      data: { name: document.fileName || document.name, url: this.resolveVideoUrl(document) },
+      width: '56rem',
+      maxWidth: '95vw'
+    });
+  }
+
+  private async resolveVideoUrl(document: any): Promise<string> {
+    const preview = await this.documentPreviewService.resolvePreviewUrl(document, () =>
+      this.getDownloadObservable(document.id)
+    );
+    return preview.url;
   }
 
   private async openSpreadsheetPreview(document: any): Promise<void> {
@@ -378,8 +406,12 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
     return value;
   }
 
+  /**
+   * An upload can finish after the tab is gone. It still counts, but it must not start a preview
+   * download that nothing would release.
+   */
   private setThumbnail(document: any): void {
-    if (!this.isPreviewable(document)) {
+    if (this.isDestroyed || !this.isPreviewable(document)) {
       return;
     }
     if (this.isSpreadsheet(document)) {
@@ -387,6 +419,10 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
       this.resolveSpreadsheetPreview(document).catch((error) =>
         console.error('Unable to read spreadsheet', document?.id, error)
       );
+      return;
+    }
+    if (this.isVideo(document)) {
+      this.setVideoThumbnail(document);
       return;
     }
     this.documentPreviewService
@@ -399,6 +435,20 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
           this.pdfThumbnails = { ...this.pdfThumbnails, [document.id]: this.buildPdfThumbnailUrl(preview.url) };
           this.cdr.markForCheck();
         }
+      })
+      .catch((): void => undefined);
+  }
+
+  /** A video whose still cannot be taken keeps the file icon; the player explains the problem. */
+  private setVideoThumbnail(document: any): void {
+    if (!canThumbnailVideo(document.size)) {
+      return;
+    }
+    this.resolveVideoUrl(document)
+      .then((url) => captureVideoFrame(url))
+      .then((frame) => {
+        this.previewThumbnails = { ...this.previewThumbnails, [document.id]: frame };
+        this.cdr.markForCheck();
       })
       .catch((): void => undefined);
   }

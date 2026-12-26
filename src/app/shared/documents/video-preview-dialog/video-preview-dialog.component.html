@@ -1,0 +1,23 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h1 mat-dialog-title class="video-title">{{ data.name }}</h1>
+
+<div mat-dialog-content>
+  @if (failed()) {
+    <p role="alert">{{ 'labels.text.VideoPreviewFailed' | translate }}</p>
+  } @else if (url()) {
+    <mifosx-video-player [src]="url()" [name]="data.name"></mifosx-video-player>
+  } @else {
+    <mat-progress-bar mode="indeterminate" [attr.aria-label]="data.name"></mat-progress-bar>
+  }
+</div>
+
+<mat-dialog-actions align="end">
+  <button mat-raised-button mat-dialog-close>{{ 'labels.buttons.Close' | translate }}</button>
+</mat-dialog-actions>

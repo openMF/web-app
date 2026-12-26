@@ -6731,6 +6731,7 @@
       "Self service user will no longer be usable": "{{ username }} již nebude použitelný.",
       "Session timed out": "Časový limit relace vypršel",
       "Session timed out after a period of inactivity": "Časový limit relace vypršel po určité době nečinnosti",
+      "VideoPreviewFailed": "Toto video zde nelze přehrát. Pro zhlédnutí soubor stáhněte.",
       "You will be signed out because of inactivity in": "Z důvodu nečinnosti budete odhlášeni za",
       "Set or update office-level opening balances for GL accounts": "Nastavte nebo aktualizujte počáteční zůstatky na úrovni kanceláře pro účty HK",
       "Settings": "Nastavení",

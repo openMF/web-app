@@ -6730,6 +6730,7 @@
       "Self service user will no longer be usable": "{{ username }} hataweza tena kutumika.",
       "Session timed out": "Muda wa kipindi umekwisha",
       "Session timed out after a period of inactivity": "Muda wa kipindi umekwisha baada ya muda wa kutofanya kazi",
+      "VideoPreviewFailed": "Video hii haikuweza kuchezwa hapa. Pakua faili ili kuitazama.",
       "You will be signed out because of inactivity in": "Utaondolewa kwa sababu ya kutotumika baada ya",
       "Set or update office-level opening balances for GL accounts": "Weka au usasishe masalio ya kufungua ngazi ya ofisi kwa akaunti za GL",
       "Settings": "Mipangilio",

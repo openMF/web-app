@@ -6730,6 +6730,7 @@
       "Self service user will no longer be usable": "{{ username }} nebebus galima naudoti.",
       "Session timed out": "Sesijos laikas baigėsi",
       "Session timed out after a period of inactivity": "Po tam tikro neveiklumo laikotarpio baigėsi seanso laikas",
+      "VideoPreviewFailed": "Šio vaizdo įrašo čia paleisti nepavyko. Atsisiųskite failą, kad jį peržiūrėtumėte.",
       "You will be signed out because of inactivity in": "Dėl neveiklumo būsite atjungti po",
       "Set or update office-level opening balances for GL accounts": "Nustatykite arba atnaujinkite biuro lygio pradinius GL sąskaitų likučius",
       "Settings": "Nustatymai",

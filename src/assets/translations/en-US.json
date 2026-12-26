@@ -6924,6 +6924,7 @@
       "Self service user will no longer be usable": "{{ username }} will no longer be usable.",
       "Session timed out": "Session timed out",
       "Session timed out after a period of inactivity": "Session timed out after a period of inactivity",
+      "VideoPreviewFailed": "This video could not be played here. Download the file to watch it.",
       "You will be signed out because of inactivity in": "You will be signed out because of inactivity in",
       "Set or update office-level opening balances for GL accounts": "Set or update office-level opening balances for GL accounts",
       "Settings": "Settings",

@@ -7,9 +7,10 @@
  */
 
 import { Injectable } from '@angular/core';
-import { Observable, firstValueFrom } from 'rxjs';
+import { Observable, Subject, firstValueFrom, takeUntil } from 'rxjs';
+import { asPlayableVideo, playableVideoType } from 'app/shared/documents/video.utils';
 
-export type DocumentPreviewType = 'image' | 'pdf' | 'spreadsheet' | 'other';
+export type DocumentPreviewType = 'image' | 'pdf' | 'spreadsheet' | 'video' | 'other';
 
 const PDF_MIME_TYPE = 'application/pdf';
 
@@ -70,11 +71,24 @@ interface CachedPreview {
   isObjectUrl: boolean;
 }
 
+interface ResolvedPreview {
+  url: string;
+  type: DocumentPreviewType;
+}
+
+interface PendingPreview {
+  preview: Promise<ResolvedPreview>;
+  /** Emits when the preview is no longer wanted, which also aborts the download. */
+  released: Subject<void>;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class DocumentPreviewService {
   private readonly previewCache = new Map<string, CachedPreview>();
+  /** Downloads in flight, so a card and a click on it share one download and one object URL. */
+  private readonly pendingPreviews = new Map<string, PendingPreview>();
 
   /**
    * Determine whether the document can be previewed inline.
@@ -85,16 +99,17 @@ export class DocumentPreviewService {
 
   /**
    * Classify a document from its metadata alone, without downloading it. Callers need this up
-   * front because the three previewable kinds are rendered by different machinery: images and
-   * PDFs go to the lightbox gallery, spreadsheets have to be parsed and drawn as a grid.
+   * front because the previewable kinds are rendered by different machinery: images and PDFs go to
+   * the lightbox gallery, spreadsheets have to be parsed and drawn as a grid, and videos need a
+   * player.
    */
   getPreviewType(document: DocumentDescriptor): DocumentPreviewType {
     return this.detectType(document.mimeType, document.fileName, document.fileData);
   }
 
   /**
-   * Whether the document belongs in the lightbox carousel. A spreadsheet is previewable but not
-   * a gallery slide, so it must not be swept into the image/PDF items.
+   * Whether the document belongs in the lightbox carousel. Spreadsheets and videos are
+   * previewable but not gallery slides, so they must not be swept into the image/PDF items.
    */
   isGalleryPreviewable(document: DocumentDescriptor): boolean {
     const type = this.getPreviewType(document);
@@ -102,12 +117,13 @@ export class DocumentPreviewService {
   }
 
   /**
-   * Resolve a preview URL for a document, caching object URLs to avoid duplicate downloads.
+   * Resolve a preview URL for a document, caching object URLs to avoid duplicate downloads. Rejects
+   * when the document is released before its download has finished.
    */
   async resolvePreviewUrl(
     document: DocumentDescriptor,
     downloadFn: (descriptor: DocumentDescriptor) => Observable<Blob>
-  ): Promise<{ url: string; type: DocumentPreviewType }> {
+  ): Promise<ResolvedPreview> {
     const cached = this.previewCache.get(document.id);
     if (cached) {
       return { url: cached.url, type: cached.type };
@@ -120,21 +136,47 @@ export class DocumentPreviewService {
       return { url: inline.url, type };
     }
 
-    const blob = await firstValueFrom(downloadFn(document));
+    const pending = this.pendingPreviews.get(document.id);
+    if (pending) {
+      return pending.preview;
+    }
+    const released = new Subject<void>();
+    const preview = this.downloadPreview(document, downloadFn, released).finally(() => {
+      if (this.pendingPreviews.get(document.id)?.released === released) {
+        this.pendingPreviews.delete(document.id);
+      }
+    });
+    this.pendingPreviews.set(document.id, { preview, released });
+    return preview;
+  }
+
+  private async downloadPreview(
+    document: DocumentDescriptor,
+    downloadFn: (descriptor: DocumentDescriptor) => Observable<Blob>,
+    released: Subject<void>
+  ): Promise<ResolvedPreview> {
+    let isReleased = false;
+    released.subscribe(() => (isReleased = true));
+    const blob = await firstValueFrom(downloadFn(document).pipe(takeUntil(released)));
+    if (isReleased) {
+      throw new Error('The document preview was released.');
+    }
     const type = this.detectType(
       this.preferSpecificMimeType(blob.type, document.mimeType),
       document.fileName,
       document.fileData
     );
-    const objectUrl = URL.createObjectURL(this.withPreviewableMimeType(blob, type));
+    const objectUrl = URL.createObjectURL(this.withPreviewableMimeType(blob, type, document));
     this.previewCache.set(document.id, { url: objectUrl, type, isObjectUrl: true });
     return { url: objectUrl, type };
   }
 
   /**
-   * Revoke an object URL if it was created by this service.
+   * Revoke an object URL if it was created by this service, and abort a download still in flight so
+   * that it cannot leave an object URL behind.
    */
   release(documentId: string): void {
+    this.cancelPending(documentId);
     const cached = this.previewCache.get(documentId);
     if (cached?.isObjectUrl) {
       URL.revokeObjectURL(cached.url);
@@ -146,12 +188,19 @@ export class DocumentPreviewService {
    * Clean up all cached URLs.
    */
   clear(): void {
+    [...this.pendingPreviews.keys()].forEach((documentId) => this.cancelPending(documentId));
     this.previewCache.forEach((cached) => {
       if (cached.isObjectUrl) {
         URL.revokeObjectURL(cached.url);
       }
     });
     this.previewCache.clear();
+  }
+
+  private cancelPending(documentId: string): void {
+    const pending = this.pendingPreviews.get(documentId);
+    this.pendingPreviews.delete(documentId);
+    pending?.released.next();
   }
 
   private getInlineData(document: DocumentDescriptor): { url: string; mimeType?: string; isObjectUrl: boolean } | null {
@@ -191,6 +240,9 @@ export class DocumentPreviewService {
     if (extension && IMAGE_EXTENSIONS.includes(extension)) {
       return 'image';
     }
+    if (playableVideoType(normalizedMime, fileName)) {
+      return 'video';
+    }
 
     return 'other';
   }
@@ -220,9 +272,13 @@ export class DocumentPreviewService {
    * Re-tag the downloaded blob so its object URL can be rendered inline. A `blob:` URL typed
    * `application/octet-stream` is downloaded rather than displayed when the PDF preview points
    * an iframe at it, which leaves the lightbox blank. Images never hit this because `<img>`
-   * sniffs the bytes and ignores the content type.
+   * sniffs the bytes and ignores the content type. Videos do hit it in browsers that go by the
+   * label, and for .mov files in particular.
    */
-  private withPreviewableMimeType(blob: Blob, type: DocumentPreviewType): Blob {
+  private withPreviewableMimeType(blob: Blob, type: DocumentPreviewType, document: DocumentDescriptor): Blob {
+    if (type === 'video') {
+      return asPlayableVideo(blob, document.fileName, document.mimeType);
+    }
     if (type !== 'pdf' || this.toMediaType(blob.type) === PDF_MIME_TYPE) {
       return blob;
     }

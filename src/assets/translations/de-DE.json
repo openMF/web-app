@@ -6731,6 +6731,7 @@
       "Self service user will no longer be usable": "{{ username }} kann nicht mehr verwendet werden.",
       "Session timed out": "Sitzung abgelaufen",
       "Session timed out after a period of inactivity": "Die Sitzung ist nach einem Zeitraum der Inaktivität abgelaufen",
+      "VideoPreviewFailed": "Dieses Video konnte hier nicht abgespielt werden. Laden Sie die Datei herunter, um es anzusehen.",
       "You will be signed out because of inactivity in": "Sie werden wegen Inaktivität abgemeldet in",
       "Set or update office-level opening balances for GL accounts": "Legen Sie Eröffnungssalden auf Büroebene für Hauptbuchkonten fest oder aktualisieren Sie sie",
       "Settings": "Einstellungen",

@@ -6730,6 +6730,7 @@
       "Self service user will no longer be usable": "{{ username }} non sarà più utilizzabile.",
       "Session timed out": "Sessione scaduta",
       "Session timed out after a period of inactivity": "Sessione scaduta dopo un periodo di inattività",
+      "VideoPreviewFailed": "Non è stato possibile riprodurre questo video qui. Scarica il file per guardarlo.",
       "You will be signed out because of inactivity in": "Verrai disconnesso per inattività tra",
       "Set or update office-level opening balances for GL accounts": "Imposta o aggiorna i saldi di apertura a livello di ufficio per i conti GL",
       "Settings": "Impostazioni",

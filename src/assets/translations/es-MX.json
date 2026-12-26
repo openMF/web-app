@@ -6757,6 +6757,7 @@
       "Self service user will no longer be usable": "{{ username }} ya no podrá utilizarse.",
       "Session timed out": "Sesión agotada",
       "Session timed out after a period of inactivity": "La sesión se agotara después de un período de inactividad",
+      "VideoPreviewFailed": "No se pudo reproducir este video aquí. Descargue el archivo para verlo.",
       "You will be signed out because of inactivity in": "Se cerrará su sesión por inactividad en",
       "Set or update office-level opening balances for GL accounts": "Establecer o actualizar saldos de apertura a nivel de sucursal para cuentas del libro mayor",
       "Settings": "Ajustes",
