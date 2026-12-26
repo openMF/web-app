@@ -498,6 +498,33 @@ export class CreateClientPage extends BasePage {
     return Number(match[1]);
   }
 
+  /**
+   * Tries to create a client as a user who is not allowed to, and
+   * asserts that the app refuses.
+   *
+   * This app opens the form for every user and leaves the decision to
+   * the backend: the form is filled and submitted, Fineract answers
+   * 403, the app shows the reason and stays on the form.
+   *
+   * @param data - Values for the general step.
+   * @param permission - The permission the user lacks, e.g. `'CREATE_CLIENT'`.
+   */
+  async expectCreateRefused(data: GeneralStepData, permission: string): Promise<void> {
+    await this.waitForLoad();
+    await this.fillGeneralStep(data);
+    await this.goToStep(CREATE_CLIENT_SELECTORS.stepLabelPreview);
+    await this.waitForVisible(this.previewSubmitButton, 10000);
+    await expect(this.previewSubmitButton).toBeEnabled();
+    await this.previewSubmitButton.click();
+
+    // The message closes by itself after two seconds, so it is the
+    // first thing asserted.
+    await expect(this.page.locator(CREATE_CLIENT_SELECTORS.errorSnackbar).filter({ hasText: permission })).toBeVisible({
+      timeout: 15000
+    });
+    await expect(this.page).toHaveURL(/\/clients\/create$/);
+  }
+
   // ── Helpers (private) ─────────────────────────────────────────────
 
   /**

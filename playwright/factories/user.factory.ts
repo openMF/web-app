@@ -201,3 +201,72 @@ export async function createTestUser(
     password
   };
 }
+
+/** Caller-supplied tweaks to the default role payload. */
+export interface CreateTestRoleOverrides {
+  /** Override the auto-generated role name. */
+  name?: string;
+  /** Override the default description. */
+  description?: string;
+  /**
+   * Permission codes the role is granted, e.g. `['READ_CLIENT']`.
+   * A role created without any can log in and do nothing else.
+   */
+  permissions?: readonly string[];
+}
+
+/** A role created by {@link createTestRole}. */
+export interface CreatedTestRole {
+  resourceId: number;
+  name: string;
+  /** The permission codes granted at creation time. */
+  permissions: readonly string[];
+}
+
+/**
+ * Create a role with exactly the given permissions and queue its
+ * deletion on the supplied {@link CleanupGuard}.
+ *
+ * Create the role before the users that get it: the guard runs in
+ * reverse order, and Fineract refuses to delete a role that a user
+ * still has.
+ *
+ * @param setup     The per-test {@link ApiSetupManager}.
+ * @param guard     The per-test {@link CleanupGuard}.
+ * @param overrides See {@link CreateTestRoleOverrides}.
+ */
+export async function createTestRole(
+  setup: ApiSetupManager,
+  guard: CleanupGuard,
+  overrides: CreateTestRoleOverrides = {}
+): Promise<CreatedTestRole> {
+  const name = overrides.name ?? generateE2EName('role');
+  const description = overrides.description ?? 'Role created by an E2E test';
+  const permissions = overrides.permissions ?? [];
+
+  const response = await setup.api.createRole({ name, description });
+  const resourceId: number = response.resourceId;
+  if (typeof resourceId !== 'number') {
+    throw new Error(
+      `createTestRole: Fineract create-role response missing numeric resourceId, got ${JSON.stringify(response)}`
+    );
+  }
+
+  guard.register(`role:${resourceId}`, async () => {
+    await setup.api.deleteRole(resourceId);
+  });
+
+  if (permissions.length > 0) {
+    await setup.api.setRolePermissions(
+      resourceId,
+      Object.fromEntries(
+        permissions.map((code) => [
+          code,
+          true
+        ])
+      )
+    );
+  }
+
+  return { resourceId, name, permissions };
+}
