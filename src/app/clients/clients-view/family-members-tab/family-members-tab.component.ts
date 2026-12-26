@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterOutlet, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
@@ -17,6 +17,7 @@ import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dial
 
 /** Custom Services */
 import { ClientsService } from '../../clients.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import {
   MatAccordion,
@@ -57,6 +58,8 @@ export class FamilyMembersTabComponent {
   private clientsService = inject(ClientsService);
   dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
+  private pendingApproval = inject(PendingApprovalService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Client Family Members */
   clientFamilyMembers: any;
@@ -81,8 +84,13 @@ export class FamilyMembersTabComponent {
     });
     deleteFamilyMemberDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
-        this.clientsService.deleteFamilyMember(clientId, id).subscribe(() => {
-          this.clientFamilyMembers.splice(index, 1);
+        this.clientsService.deleteFamilyMember(clientId, id).subscribe((deleteResponse: any) => {
+          if (this.pendingApproval.handle(deleteResponse)) {
+            return;
+          }
+          this.clientFamilyMembers = this.clientFamilyMembers.filter((member: any) => member.id !== id);
+          // OnPush: the response arrives after the dialog closes, so the view has to be told to update.
+          this.cdr.markForCheck();
         });
       }
     });
