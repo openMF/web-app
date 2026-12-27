@@ -9,7 +9,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
-import { EMPTY, of } from 'rxjs';
+import { BehaviorSubject, EMPTY } from 'rxjs';
 import { CentersViewComponent } from './centers-view.component';
 import { CentersService } from '../centers.service';
 import { DataReloadService } from 'app/core/services/data-reload.service';
@@ -21,8 +21,10 @@ describe('CentersViewComponent', () => {
   let component: CentersViewComponent;
   let fixture: ComponentFixture<CentersViewComponent>;
   let router: Router;
+  let routeData: BehaviorSubject<any>;
 
   beforeEach(async () => {
+    routeData = new BehaviorSubject({ centerViewData: { id: 7, name: 'Kampala Center' }, centerDatatables: [] });
     await TestBed.configureTestingModule({
       imports: [
         CentersViewComponent,
@@ -31,7 +33,7 @@ describe('CentersViewComponent', () => {
       providers: [
         {
           provide: ActivatedRoute,
-          useValue: { data: of({ centerViewData: { id: 7, name: 'Kampala Center' }, centerDatatables: [] }) }
+          useValue: { data: routeData }
         },
         { provide: MatDialog, useValue: { open: jest.fn() } },
         { provide: CentersService, useValue: {} },
@@ -54,5 +56,12 @@ describe('CentersViewComponent', () => {
     component.doAction('Add Group');
 
     expect(router.navigate).toHaveBeenCalledWith(['/groups/create'], { queryParams: { centerId: 7 } });
+  });
+
+  it('should take the new data on a tab change without listening for reloads a second time', () => {
+    routeData.next({ centerViewData: { id: 7, name: 'Kampala Center', staffName: 'Mary' }, centerDatatables: [] });
+
+    expect(component.centerViewData.staffName).toBe('Mary');
+    expect(TestBed.inject(DataReloadService).getReloadObservable).toHaveBeenCalledTimes(1);
   });
 });

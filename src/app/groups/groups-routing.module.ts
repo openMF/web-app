@@ -63,6 +63,9 @@ const routes: Routes = [
           resolve: {
             groupViewData: GroupViewResolver
           },
+          // The group id does not change while moving around inside the group, so the resolver is
+          // told to run again. Without this the page keeps showing the data from before an action.
+          runGuardsAndResolvers: 'always',
           children: [
             {
               path: '',
