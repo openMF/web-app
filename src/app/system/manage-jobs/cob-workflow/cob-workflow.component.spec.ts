@@ -155,15 +155,47 @@ describe('CobWorkflowComponent', () => {
     expect(text()).toContain('labels.catalogs.Inactive');
   });
 
-  it('does not repeat the first status check when it has failed', () => {
-    fixture.destroy();
-    fixture = TestBed.createComponent(CobWorkflowComponent);
-    systemService.getCOBCatchUpStatus.mockReturnValue(throwError(() => new Error('API error')));
+  describe('before the first status is loaded', () => {
+    let status: Subject<any>;
 
-    fixture.componentInstance.getCOBCatchUpStatus();
-    jest.advanceTimersByTime(fixture.componentInstance.waitTime * 3000);
+    beforeEach(() => {
+      fixture.destroy();
+      status = new Subject<any>();
+      systemService.getCOBCatchUpStatus.mockReturnValue(status);
+      fixture = TestBed.createComponent(CobWorkflowComponent);
+      fixture.componentInstance.getCOBCatchUpStatus();
+      fixture.detectChanges();
+    });
 
-    expect(systemService.getCOBCatchUpStatus).toHaveBeenCalledTimes(1);
+    it.each([
+      [
+        true,
+        'Running'
+      ],
+      [
+        false,
+        'Inactive'
+      ]
+    ])('shows an unknown status until Fineract has answered: %s', (catchUpRunning, label) => {
+      expect(text()).toContain('labels.catalogs.Unknown');
+      expect(runButton()).toBeNull();
+
+      status.next({ catchUpRunning });
+      fixture.detectChanges();
+
+      expect(text()).toContain(`labels.catalogs.${label}`);
+      expect(text()).not.toContain('labels.catalogs.Unknown');
+    });
+
+    it('keeps the unknown status when the first check has failed, and does not repeat it', () => {
+      status.error(new Error('API error'));
+      jest.advanceTimersByTime(fixture.componentInstance.waitTime * 3000);
+      fixture.detectChanges();
+
+      expect(text()).toContain('labels.catalogs.Unknown');
+      expect(runButton()).toBeNull();
+      expect(systemService.getCOBCatchUpStatus).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('ignores a late answer of an older status check', () => {
