@@ -6,22 +6,399 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-table {
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.rules {
+  --rules-accent: var(--brand-primary-500, #1074b9);
+  --rules-debit: #9a5b00;
+  --rules-credit: #2e7d32;
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .rules {
+  --rules-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --rules-debit: #ffb74d;
+  --rules-credit: #81c784;
+}
+
+// The lightened accent needs dark text on the selected chip.
+:host-context(.dark-theme) .rules-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.rules-icon-start {
+  margin-inline-end: 8px;
+}
+
+.rules-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+// ===== Summary =====
+.rules-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--rules-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.rules-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--rules-accent);
+  background-color: color-mix(in srgb, var(--rules-accent) 12%, transparent);
+  font-size: 18px;
+}
+
+.rules-summary-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.rules-summary-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.rules-summary-count {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+// ===== Filter chips =====
+.rules-chips {
+  margin-inline-start: auto;
+}
+
+.rules-chips .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+  --mat-chip-container-shape-radius: 16px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--rules-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--rules-accent);
+  }
+}
+
+.rules-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+// ===== Layout =====
+.rules-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.rules-card,
+.rules-detail {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.rules-card {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+// ===== Search and filters =====
+.rules-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.rules-search {
+  flex: 1 1 240px;
+  max-width: 400px;
+}
+
+.rules-office {
+  flex: 0 1 200px;
+}
+
+.rules-search,
+.rules-office {
+  min-width: 0;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.rules-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+// ===== Table =====
+.rules-table-wrapper {
+  overflow-x: auto;
+}
+
+.rules-table {
+  --mat-table-row-item-container-height: 64px;
+  --mat-table-header-container-height: 48px;
+
   width: 100%;
+  background-color: transparent;
 
-  .select-row {
-    transition:
-      background-color 150ms ease,
-      box-shadow 150ms ease;
+  .mat-mdc-header-cell {
+    color: var(--ds-text-2);
+    font-weight: 500;
+    white-space: nowrap;
+  }
 
-    &:hover {
-      cursor: pointer;
-      background-color: color-mix(in srgb, var(--md-sys-color-primary, #1074b9) 8%, transparent);
-      box-shadow: inset 4px 0 0 var(--md-sys-color-primary, #1074b9);
-    }
+  .mat-mdc-cell {
+    padding-block: 8px;
+  }
+}
 
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
+// The details panel shows the office, so its column makes room for the others. It is hidden here because
+// changing the columns of the table would replace its rows, and the selected one would lose the focus.
+@media (width > 1100px) {
+  .rules-table-compact .mat-column-officeName {
+    display: none;
+  }
+}
+
+.rules-side-cell {
+  min-width: 160px;
+}
+
+.rules-name-cell {
+  min-width: 240px;
+  overflow-wrap: anywhere;
+}
+
+.rules-name {
+  display: block;
+  font-weight: 500;
+}
+
+.rules-actions-cell {
+  --mat-icon-button-icon-size: 16px;
+
+  width: 56px;
+  text-align: end;
+  white-space: nowrap;
+}
+
+// Hover gives a light tint and a faint left bar; the selected row uses a stronger
+// tint and a solid bar, so the two stay distinguishable.
+.rules-row {
+  --rules-row-background: transparent;
+
+  background-color: var(--rules-row-background);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    --rules-row-background: color-mix(in srgb, var(--rules-accent) 6%, transparent);
+
+    box-shadow: inset 4px 0 0 color-mix(in srgb, var(--rules-accent) 40%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rules-accent);
+    outline-offset: -2px;
+  }
+}
+
+.rules-row.rules-row-selected {
+  --rules-row-background: color-mix(in srgb, var(--rules-accent) 12%, transparent);
+
+  box-shadow: inset 4px 0 0 var(--rules-accent);
+}
+
+// The dark theme stripes the rows of every table with !important, which would hide the tints.
+:host-context(.dark-theme) .rules .rules-table .rules-row {
+  background-color: var(--rules-row-background) !important;
+}
+
+// ===== Empty message =====
+.rules-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// ===== Accounts and tags =====
+.rules-account {
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+
+  & + & {
+    margin-top: 8px;
+  }
+}
+
+.rules-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rules-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border-radius: 12px;
+  color: var(--ds-text-2);
+  background-color: var(--ds-surface-alt);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+}
+// ===== Details panel =====
+.rules-detail {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 360px;
+  max-width: 360px;
+  padding: 16px 24px 24px;
+}
+
+.rules-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.rules-detail-title {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.rules-detail-description {
+  margin: 16px 0 0;
+  color: var(--ds-text-2);
+  overflow-wrap: anywhere;
+}
+
+.rules-detail-office {
+  margin: 0;
+  color: var(--ds-text-2);
+}
+
+.rules-entry {
+  padding: 16px;
+  margin-top: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--rules-entry-tone);
+  border-radius: var(--ds-radius, 8px);
+
+  > p {
+    margin: 8px 0 0;
+  }
+}
+
+.rules-entry-debit {
+  --rules-entry-tone: var(--rules-debit);
+}
+
+.rules-entry-credit {
+  --rules-entry-tone: var(--rules-credit);
+}
+
+.rules-entry-title {
+  margin: 0 0 8px;
+  color: var(--rules-entry-tone);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.rules-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+
+  button {
+    flex: 1;
+  }
+}
+
+// ===== Narrow screens: the details panel moves below the table =====
+@media (width <= 1100px) {
+  .rules-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rules-detail {
+    position: static;
+    flex-basis: auto;
+    max-width: none;
+  }
+}
+
+@media (width <= 600px) {
+  .rules {
+    padding: 16px 0;
+  }
+
+  .rules-summary {
+    flex-wrap: wrap;
+  }
+
+  .rules-office {
+    flex: 1 1 100%;
+  }
+
+  .rules-chips {
+    margin-inline-start: 0;
   }
 }
