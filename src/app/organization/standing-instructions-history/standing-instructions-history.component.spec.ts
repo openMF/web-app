@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DecimalPipe } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
@@ -98,6 +99,7 @@ describe('StandingInstructionsHistoryComponent', () => {
       ],
       providers: [
         provideNativeDateAdapter(),
+        DecimalPipe,
         {
           provide: ActivatedRoute,
           useValue: {
@@ -122,7 +124,9 @@ describe('StandingInstructionsHistoryComponent', () => {
         {
           provide: Dates,
           useValue: {
-            formatDate: jest.fn((d: Date) => d.toISOString().slice(0, 10))
+            formatDate: jest.fn((d: Date) => d.toISOString().slice(0, 10)),
+            angularToMomentFormat: () => 'DD MMMM YYYY',
+            getMomentLocale: () => 'en'
           }
         },
         {
@@ -146,6 +150,19 @@ describe('StandingInstructionsHistoryComponent', () => {
     expect(component.isCollapsed).toBe(true);
     expect(component.dataSource.paginator).toBeDefined();
     expect(component.dataSource.sort).toBeDefined();
+  });
+
+  it('shows the execution time as a date', () => {
+    component.search();
+    fixture.detectChanges();
+
+    const cells = fixture.nativeElement.querySelectorAll('td.mat-column-executionTime');
+    expect([...cells].map((cell: HTMLElement) => cell.textContent.trim())).toEqual([
+      '01 February 2026',
+      '15 January 2026',
+      '09 January 2026',
+      '01 December 2026'
+    ]);
   });
 
   it('sorts rows by nested fromClient, fromAccount, toClient, toAccount, executionTime, and amount', () => {
