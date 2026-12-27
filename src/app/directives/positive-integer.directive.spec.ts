@@ -167,6 +167,95 @@ describe('PositiveIntegerDirective', () => {
     expect(inputListener).toHaveBeenCalledTimes(1);
   });
 
+  it('leaves a paste of digits only to the browser, which replaces the selected text', () => {
+    const inputListener = jest.fn();
+    input.addEventListener('input', inputListener);
+
+    for (const type of [
+      'text',
+      'number'
+    ]) {
+      input.type = type;
+      input.value = '12';
+      const pasteEvent = createPasteEvent('24');
+      input.dispatchEvent(pasteEvent);
+
+      expect(pasteEvent.defaultPrevented).toBe(false);
+      expect(input.value).toBe('12');
+    }
+    expect(inputListener).not.toHaveBeenCalled();
+  });
+
+  describe('when the browser supports the insertText command', () => {
+    const execCommand = jest.fn();
+
+    beforeEach(() => {
+      execCommand.mockReset().mockReturnValue(true);
+      Object.defineProperty(document, 'execCommand', { value: execCommand, configurable: true });
+    });
+
+    afterEach(() => {
+      delete (document as Partial<Document>).execCommand;
+    });
+
+    it('inserts the cleaned digits at the selection and does not set the value itself', () => {
+      const inputListener = jest.fn();
+      input.addEventListener('input', inputListener);
+
+      input.type = 'number';
+      input.value = '12';
+
+      for (const [
+        pastedText,
+        digits
+      ] of [
+        [
+          '24 ',
+          '24'
+        ],
+        [
+          '1,024',
+          '1024'
+        ]
+      ]) {
+        const pasteEvent = createPasteEvent(pastedText);
+        input.dispatchEvent(pasteEvent);
+
+        expect(pasteEvent.defaultPrevented).toBe(true);
+        expect(execCommand).toHaveBeenLastCalledWith('insertText', false, digits);
+      }
+      expect(execCommand).toHaveBeenCalledTimes(2);
+      expect(input.value).toBe('12');
+      expect(inputListener).not.toHaveBeenCalled();
+    });
+
+    it('sets the value itself when the command fails', () => {
+      execCommand.mockReturnValue(false);
+      input.type = 'number';
+      input.value = '12';
+
+      input.dispatchEvent(createPasteEvent('24 '));
+
+      expect(input.value).toBe('24');
+    });
+  });
+
+  it('replaces the value of a number input when the insertText command is not available', () => {
+    const inputListener = jest.fn();
+    input.addEventListener('input', inputListener);
+
+    input.type = 'number';
+    input.value = '12';
+    expect(input.selectionStart).toBeNull();
+
+    const pasteEvent = createPasteEvent('1,024 ');
+    input.dispatchEvent(pasteEvent);
+
+    expect(pasteEvent.defaultPrevented).toBe(true);
+    expect(input.value).toBe('1024');
+    expect(inputListener).toHaveBeenCalledTimes(1);
+  });
+
   it('does not update value or dispatch input event when pasted text has no digits', () => {
     const inputListener = jest.fn();
     input.addEventListener('input', inputListener);

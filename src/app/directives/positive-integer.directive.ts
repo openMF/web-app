@@ -68,13 +68,20 @@ export class PositiveIntegerDirective {
 
   @HostListener('paste', ['$event'])
   onPaste(event: ClipboardEvent): void {
-    event.preventDefault();
-    const inputElement = this.el.nativeElement as HTMLInputElement;
     const pastedText = event.clipboardData?.getData('text') ?? '';
+    // The browser replaces the selected text. A number input does not give its selection to scripts.
+    if (/^\d+$/.test(pastedText)) return;
+
+    event.preventDefault();
     const integerOnly = pastedText.replace(/[^0-9]/g, '');
     if (!integerOnly) return;
 
-    const start = inputElement.selectionStart ?? inputElement.value.length;
+    // This command replaces only the selected text, also in a number input, and sends the input event.
+    if (document.execCommand?.('insertText', false, integerOnly)) return;
+
+    // The command is not available. If the selection is not known, the pasted digits replace the full value.
+    const inputElement = this.el.nativeElement as HTMLInputElement;
+    const start = inputElement.selectionStart ?? 0;
     const end = inputElement.selectionEnd ?? inputElement.value.length;
     const nextValue = inputElement.value.slice(0, start) + integerOnly + inputElement.value.slice(end);
 
