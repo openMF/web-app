@@ -18,12 +18,15 @@ import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SystemService } from 'app/system/system.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { EditDataTableComponent } from './edit-data-table.component';
 
 describe('EditDataTableComponent', () => {
   let fixture: ComponentFixture<EditDataTableComponent>;
   let component: EditDataTableComponent;
   let dialogOpenSpy: jest.Mock;
+  /** What Fineract answers when maker-checker holds the request. */
+  const held = { commandId: 91, rollbackTransaction: true };
 
   const columnResponse = (name: string) => ({
     name,
@@ -77,6 +80,7 @@ describe('EditDataTableComponent', () => {
         },
         { provide: Router, useValue: { navigate: jest.fn() } },
         { provide: SystemService, useValue: { updateDataTable: jest.fn(() => of({})) } },
+        { provide: PendingApprovalService, useValue: { handle: jest.fn() } },
         { provide: TranslateService, useValue: translateService }
       ]
     }).compileComponents();
@@ -144,5 +148,16 @@ describe('EditDataTableComponent', () => {
       'column_x',
       'column_y'
     ]);
+  });
+
+  it('reports an update that maker-checker held, then goes back to the data table', () => {
+    (TestBed.inject(SystemService).updateDataTable as jest.Mock).mockReturnValue(of(held));
+    addColumn('column_x');
+
+    component.submit();
+
+    expect(TestBed.inject(SystemService).updateDataTable).toHaveBeenCalledWith(expect.anything(), 'dt_test');
+    expect(TestBed.inject(PendingApprovalService).handle).toHaveBeenCalledWith(held);
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['../'], expect.anything());
   });
 });
