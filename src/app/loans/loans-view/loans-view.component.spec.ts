@@ -295,6 +295,28 @@ describe('LoansViewComponent', () => {
       expect(buttonNames(createComponent())).not.toContain('Add Interest Pause');
     });
 
+    it('offers Refund Advance Payment only when something was paid in advance', () => {
+      seedActiveLoan({ clientId: 2, paidInAdvance: { paidInAdvance: 500 } });
+      const button = createComponent().buttonConfig.singleButtons.find(({ name }) => name === 'Refund Advance Payment');
+      expect(button?.taskPermissionName).toEqual([
+        'REFUNDBYCASH_LOAN',
+        'REFUNDBYTRANSFER_ACCOUNTTRANSFER'
+      ]);
+
+      seedActiveLoan({ clientId: 2, paidInAdvance: { paidInAdvance: 0 } });
+      expect(buttonNames(createComponent())).not.toContain('Refund Advance Payment');
+
+      seedActiveLoan({ clientId: 2 });
+      expect(buttonNames(createComponent())).not.toContain('Refund Advance Payment');
+    });
+
+    it('asks for the cash permission to refund a group loan, which cannot be transferred', () => {
+      seedActiveLoan({ paidInAdvance: { paidInAdvance: 500 } });
+      const button = createComponent().buttonConfig.singleButtons.find(({ name }) => name === 'Refund Advance Payment');
+
+      expect(button?.taskPermissionName).toBe('REFUNDBYCASH_LOAN');
+    });
+
     it('leaves the Working Capital action menu to its own configuration', () => {
       seedActiveLoan({ isInterestRecalculationEnabled: false });
 

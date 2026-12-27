@@ -5735,7 +5735,9 @@
       "Bank Name": "Banko pavadinimas",
       "Bounced": "Grąžintas",
       "Add Post-Dated Checks": "Pridėti vėlesne data išrašytus čekius",
-      "Replacement Check Number": "Pakaitinio čekio numeris"
+      "Replacement Check Number": "Pakaitinio čekio numeris",
+      "Paid in Advance": "Sumokėta iš anksto",
+      "Refund Method": "Grąžinimo būdas"
     },
     "links": {
       "Community": "bendruomenė",
@@ -5896,7 +5898,8 @@
       "Interbank Transfer": "Tarpbankinis pervedimas",
       "Reporting Dashboard": "Ataskaitų skydelis",
       "Modify Approved Amount": "Keisti patvirtintą sumą",
-      "Modify Available Disbursement Amount": "Keisti išmokėti likusią sumą"
+      "Modify Available Disbursement Amount": "Keisti išmokėti likusią sumą",
+      "Refund Advance Payment": "Grąžinti išankstinį mokėjimą"
     },
     "placeholders": {
       "Add new server": "Pridėti naują serverį",
@@ -7378,7 +7381,13 @@
       "Only one check per installment": "Kiekvienai įmokai gali būti tik vienas čekis.",
       "Check numbers must be unique": "Kiekvienas čekis turi turėti kitą čekio numerį.",
       "Post-dated checks could not be loaded": "Nepavyko įkelti vėlesne data išrašytų čekių.",
-      "Post-dated checks are only available for loans": "Vėlesne data išrašyti čekiai galimi tik paskoloms."
+      "Post-dated checks are only available for loans": "Vėlesne data išrašyti čekiai galimi tik paskoloms.",
+      "Nothing was paid in advance on this loan": "Pagal šią paskolą nieko nesumokėta iš anksto.",
+      "The savings accounts could not be loaded": "Nepavyko įkelti taupomųjų sąskaitų.",
+      "The client has no active savings account in the loan currency": "Klientas neturi aktyvios taupomosios sąskaitos paskolos valiuta.",
+      "Outstanding after the refund": "Po šio grąžinimo liks nesumokėta {{amount}}.",
+      "This refund cannot be undone": "Šio grąžinimo atšaukti negalima.",
+      "Refund of an advance payment": "Išankstinio mokėjimo grąžinimas"
     },
     "permissions": {
       "actions": {
@@ -7720,7 +7729,8 @@
       "identityDescriptionsUpdateFailed": "Kai kurių tapatybės dokumentų aprašų atnaujinti nepavyko.",
       "unableToAdjustDiscountFee": "Nepavyko koreguoti nuolaidos mokesčio.",
       "Approved amount changed": "Patvirtinta suma pakeista",
-      "Available disbursement amount changed": "Išmokėti likusi suma pakeista"
+      "Available disbursement amount changed": "Išmokėti likusi suma pakeista",
+      "Advance payment refunded": "Išankstinis mokėjimas grąžintas"
     },
     "selections": {
       "standingInstructions": {

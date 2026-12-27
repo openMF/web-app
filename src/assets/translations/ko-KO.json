@@ -5735,7 +5735,9 @@
       "Bank Name": "은행 이름",
       "Bounced": "부도",
       "Add Post-Dated Checks": "선일자 수표 추가",
-      "Replacement Check Number": "대체 수표 번호"
+      "Replacement Check Number": "대체 수표 번호",
+      "Paid in Advance": "선납 금액",
+      "Refund Method": "환불 방법"
     },
     "links": {
       "Community": "지역 사회",
@@ -5896,7 +5898,8 @@
       "Reporting Dashboard": "보고 대시보드",
       "Recovery Payment": "회수 납입",
       "Modify Approved Amount": "승인 금액 변경",
-      "Modify Available Disbursement Amount": "지급 가능 금액 변경"
+      "Modify Available Disbursement Amount": "지급 가능 금액 변경",
+      "Refund Advance Payment": "선납금 환불"
     },
     "placeholders": {
       "Add new server": "새 서버 추가",
@@ -7378,7 +7381,13 @@
       "Only one check per installment": "할부마다 수표는 하나만 등록할 수 있습니다.",
       "Check numbers must be unique": "수표마다 다른 수표 번호가 필요합니다.",
       "Post-dated checks could not be loaded": "선일자 수표를 불러올 수 없습니다.",
-      "Post-dated checks are only available for loans": "선일자 수표는 대출에서만 사용할 수 있습니다."
+      "Post-dated checks are only available for loans": "선일자 수표는 대출에서만 사용할 수 있습니다.",
+      "Nothing was paid in advance on this loan": "이 대출에는 선납된 금액이 없습니다.",
+      "The savings accounts could not be loaded": "예금 계좌를 불러올 수 없습니다.",
+      "The client has no active savings account in the loan currency": "고객에게 대출 통화로 된 활성 예금 계좌가 없습니다.",
+      "Outstanding after the refund": "환불 후 미상환액은 {{amount}}입니다.",
+      "This refund cannot be undone": "이 환불은 취소할 수 없습니다.",
+      "Refund of an advance payment": "선납금 환불"
     },
     "permissions": {
       "actions": {
@@ -7720,7 +7729,8 @@
       "identityDescriptionsUpdateFailed": "일부 신분증 설명을 수정하지 못했습니다.",
       "unableToAdjustDiscountFee": "할인 수수료를 조정할 수 없습니다.",
       "Approved amount changed": "승인 금액이 변경되었습니다",
-      "Available disbursement amount changed": "지급 가능 금액이 변경되었습니다"
+      "Available disbursement amount changed": "지급 가능 금액이 변경되었습니다",
+      "Advance payment refunded": "선납금이 환불되었습니다"
     },
     "selections": {
       "standingInstructions": {

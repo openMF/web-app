@@ -5409,7 +5409,9 @@
       "Bank Name": "Bankın adı",
       "Bounced": "Geri qaytarılıb",
       "Add Post-Dated Checks": "Gələcək tarixli çeklər əlavə et",
-      "Replacement Check Number": "Əvəzedici çekin nömrəsi"
+      "Replacement Check Number": "Əvəzedici çekin nömrəsi",
+      "Paid in Advance": "Əvvəlcədən ödənilib",
+      "Refund Method": "Geri qaytarma üsulu"
     },
     "links": {
       "Community": "İcma",
@@ -5570,7 +5572,8 @@
       "Manage Dashboards": "İdarə panellərini idarə et",
       "Reporting Dashboard": "Hesabat paneli",
       "Modify Approved Amount": "Təsdiqlənmiş məbləği dəyiş",
-      "Modify Available Disbursement Amount": "Ödənişə mövcud məbləği dəyiş"
+      "Modify Available Disbursement Amount": "Ödənişə mövcud məbləği dəyiş",
+      "Refund Advance Payment": "Avans ödənişini geri qaytar"
     },
     "placeholders": {
       "# Remittance": "Pul köçürməsinin nömrəsi",
@@ -7052,7 +7055,13 @@
       "Only one check per installment": "Hər hissəli ödəniş üçün yalnız bir çek ola bilər.",
       "Check numbers must be unique": "Hər çekin nömrəsi fərqli olmalıdır.",
       "Post-dated checks could not be loaded": "Gələcək tarixli çeklər yüklənə bilmədi.",
-      "Post-dated checks are only available for loans": "Gələcək tarixli çeklər yalnız kreditlər üçün mövcuddur."
+      "Post-dated checks are only available for loans": "Gələcək tarixli çeklər yalnız kreditlər üçün mövcuddur.",
+      "Nothing was paid in advance on this loan": "Bu kredit üzrə əvvəlcədən ödəniş edilməyib.",
+      "The savings accounts could not be loaded": "Əmanət hesablarını yükləmək mümkün olmadı.",
+      "The client has no active savings account in the loan currency": "Müştərinin kredit valyutasında aktiv əmanət hesabı yoxdur.",
+      "Outstanding after the refund": "Bu geri qaytarmadan sonra ödənilməmiş məbləğ {{amount}} olacaq.",
+      "This refund cannot be undone": "Bu geri qaytarmanı ləğv etmək mümkün deyil.",
+      "Refund of an advance payment": "Avans ödənişinin geri qaytarılması"
     },
     "permissions": {
       "actions": {
@@ -7394,7 +7403,8 @@
       "identityDescriptionsUpdateFailed": "Bəzi şəxsiyyət sənədlərinin təsvirlərini yeniləmək mümkün olmadı.",
       "unableToAdjustDiscountFee": "Endirim haqqını düzəltmək mümkün olmadı.",
       "Approved amount changed": "Təsdiqlənmiş məbləğ dəyişdirildi",
-      "Available disbursement amount changed": "Ödənişə mövcud məbləğ dəyişdirildi"
+      "Available disbursement amount changed": "Ödənişə mövcud məbləğ dəyişdirildi",
+      "Advance payment refunded": "Avans ödənişi geri qaytarıldı"
     },
     "cbild": {
       "fields": {

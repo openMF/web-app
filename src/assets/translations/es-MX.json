@@ -5730,7 +5730,9 @@
       "Bank Name": "Nombre del banco",
       "Bounced": "Rebotado",
       "Add Post-Dated Checks": "Agregar cheques posfechados",
-      "Replacement Check Number": "Número del cheque de reemplazo"
+      "Replacement Check Number": "Número del cheque de reemplazo",
+      "Paid in Advance": "Pagado por anticipado",
+      "Refund Method": "Forma de reembolso"
     },
     "links": {
       "Community": "Comunidad",
@@ -5891,7 +5893,8 @@
       "Interbank Transfer": "Transferencia interbancaria",
       "Reporting Dashboard": "Panel de reportes",
       "Modify Approved Amount": "Modificar monto aprobado",
-      "Modify Available Disbursement Amount": "Modificar monto disponible para desembolso"
+      "Modify Available Disbursement Amount": "Modificar monto disponible para desembolso",
+      "Refund Advance Payment": "Reembolsar pago anticipado"
     },
     "placeholders": {
       "# Remittance": "# Remesa",
@@ -7373,7 +7376,13 @@
       "Only one check per installment": "Cada cuota solo puede tener un cheque.",
       "Check numbers must be unique": "Cada cheque necesita un número de cheque distinto.",
       "Post-dated checks could not be loaded": "No se pudieron cargar los cheques posfechados.",
-      "Post-dated checks are only available for loans": "Los cheques posfechados solo están disponibles para préstamos."
+      "Post-dated checks are only available for loans": "Los cheques posfechados solo están disponibles para préstamos.",
+      "Nothing was paid in advance on this loan": "No hay pagos anticipados en este préstamo.",
+      "The savings accounts could not be loaded": "No se pudieron cargar las cuentas de ahorro.",
+      "The client has no active savings account in the loan currency": "El cliente no tiene una cuenta de ahorro activa en la moneda del préstamo.",
+      "Outstanding after the refund": "Después de este reembolso quedan pendientes {{amount}}.",
+      "This refund cannot be undone": "Este reembolso no se puede deshacer.",
+      "Refund of an advance payment": "Reembolso de un pago anticipado"
     },
     "permissions": {
       "actions": {
@@ -7715,7 +7724,8 @@
       "identityDescriptionsUpdateFailed": "Algunas descripciones de identidad no se pudieron actualizar.",
       "unableToAdjustDiscountFee": "No se pudo ajustar la comisión de descuento.",
       "Approved amount changed": "Monto aprobado modificado",
-      "Available disbursement amount changed": "Monto disponible para desembolso modificado"
+      "Available disbursement amount changed": "Monto disponible para desembolso modificado",
+      "Advance payment refunded": "Pago anticipado reembolsado"
     },
     "selections": {
       "standingInstructions": {

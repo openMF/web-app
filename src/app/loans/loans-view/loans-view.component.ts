@@ -26,6 +26,12 @@ import {
   MODIFY_APPROVED_AMOUNT_ACTION,
   MODIFY_AVAILABLE_DISBURSEMENT_AMOUNT_ACTION
 } from '../models/loan-approved-amount.model';
+import {
+  REFUND_ADVANCE_PAYMENT_ACTION,
+  REFUND_BY_CASH_PERMISSION,
+  REFUND_BY_TRANSFER_PERMISSION
+} from 'app/loans/models/loan-advance-refund.model';
+import { refundableAdvance } from './loan-account-actions/refund-advance-payment/advance-refund';
 
 /** Dialog Components */
 import { ConfirmationDialogComponent } from '../../shared/confirmation-dialog/confirmation-dialog.component';
@@ -425,6 +431,18 @@ export class LoansViewComponent extends LoanProductBaseComponent implements OnIn
           name: 'Add Interest Pause',
           icon: 'calendar',
           taskPermissionName: 'CREATE_INTEREST_PAUSE'
+        });
+      }
+      // Fineract refunds only what was paid on installments that are not past due yet. An overpaid
+      // loan has its own Credit Balance Refund and Transfer Funds actions.
+      if (this.loanProductService.isLoanProduct && refundableAdvance(this.loanDetailsData) > 0) {
+        this.buttonConfig.addButton({
+          name: REFUND_ADVANCE_PAYMENT_ACTION,
+          icon: 'coins',
+          taskPermissionName: this.loanDetailsData.clientId != null ? [
+                  REFUND_BY_CASH_PERMISSION,
+                  REFUND_BY_TRANSFER_PERMISSION
+                ] : REFUND_BY_CASH_PERMISSION
         });
       }
       // loan officer not assigned to loan, below logic

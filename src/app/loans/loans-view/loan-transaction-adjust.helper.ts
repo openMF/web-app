@@ -151,18 +151,23 @@ export function isAccountTransferTransaction(
   return transaction?.transfer?.id != null;
 }
 
+/** Refund of money paid in advance on an active loan. Fineract has no way to reverse it. */
+const REFUND_FOR_ACTIVE_LOAN_TYPE_ID = 18;
+
 /**
  * True when the account transfer a loan transaction belongs to can be undone.
  * The transfer must still be in effect, and its loan side must not be a
  * disbursement: the backend refuses to undo a loan disbursed to a savings
  * account (`error.msg.account.transfer.undo.loan.disbursement.not.supported`).
+ * It also must not be a refund of an advance payment, a type the backend does
+ * not reverse (`error.msg.loan.transaction.update.not.allowed`).
  * @param transaction Loan transaction as Fineract returns it
  */
 export function canUndoLoanAccountTransfer(
   transaction:
     | {
         transfer?: { id?: number | null; reversed?: boolean } | null;
-        type?: { disbursement?: boolean; code?: string } | null;
+        type?: { id?: number; disbursement?: boolean; refundForActiveLoans?: boolean; code?: string } | null;
         manuallyReversed?: boolean;
         reversed?: boolean;
       }
@@ -173,7 +178,8 @@ export function canUndoLoanAccountTransfer(
     isAccountTransferTransaction(transaction) &&
     !transaction.transfer.reversed &&
     !(transaction.manuallyReversed || transaction.reversed) &&
-    !(transaction.type?.disbursement || transaction.type?.code === 'loanTransactionType.disbursement')
+    !(transaction.type?.disbursement || transaction.type?.code === 'loanTransactionType.disbursement') &&
+    !(transaction.type?.refundForActiveLoans || transaction.type?.id === REFUND_FOR_ACTIVE_LOAN_TYPE_ID)
   );
 }
 

@@ -5735,7 +5735,9 @@
       "Bank Name": "Nome della banca",
       "Bounced": "Respinto",
       "Add Post-Dated Checks": "Aggiungi assegni postdatati",
-      "Replacement Check Number": "Numero dell'assegno sostitutivo"
+      "Replacement Check Number": "Numero dell'assegno sostitutivo",
+      "Paid in Advance": "Pagato in anticipo",
+      "Refund Method": "Metodo di rimborso"
     },
     "links": {
       "Community": "Comunità",
@@ -5896,7 +5898,8 @@
       "Reporting Dashboard": "Cruscotto dei report",
       "Assign Staff": "Assegna personale",
       "Modify Approved Amount": "Modifica importo approvato",
-      "Modify Available Disbursement Amount": "Modifica importo disponibile per l'erogazione"
+      "Modify Available Disbursement Amount": "Modifica importo disponibile per l'erogazione",
+      "Refund Advance Payment": "Rimborsa pagamento anticipato"
     },
     "placeholders": {
       "Add new server": "Aggiungi nuovo server",
@@ -7378,7 +7381,13 @@
       "Only one check per installment": "Ogni rata può avere un solo assegno.",
       "Check numbers must be unique": "Ogni assegno deve avere un numero diverso.",
       "Post-dated checks could not be loaded": "Impossibile caricare gli assegni postdatati.",
-      "Post-dated checks are only available for loans": "Gli assegni postdatati sono disponibili solo per i prestiti."
+      "Post-dated checks are only available for loans": "Gli assegni postdatati sono disponibili solo per i prestiti.",
+      "Nothing was paid in advance on this loan": "Non è stato pagato nulla in anticipo su questo prestito.",
+      "The savings accounts could not be loaded": "Impossibile caricare i conti di risparmio.",
+      "The client has no active savings account in the loan currency": "Il cliente non ha un conto di risparmio attivo nella valuta del prestito.",
+      "Outstanding after the refund": "Dopo questo rimborso restano da pagare {{amount}}.",
+      "This refund cannot be undone": "Questo rimborso non può essere annullato.",
+      "Refund of an advance payment": "Rimborso di un pagamento anticipato"
     },
     "permissions": {
       "actions": {
@@ -7720,7 +7729,8 @@
       "identityDescriptionsUpdateFailed": "Alcune descrizioni dei documenti d'identità non sono state aggiornate.",
       "unableToAdjustDiscountFee": "Impossibile rettificare la commissione di sconto.",
       "Approved amount changed": "Importo approvato modificato",
-      "Available disbursement amount changed": "Importo disponibile per l'erogazione modificato"
+      "Available disbursement amount changed": "Importo disponibile per l'erogazione modificato",
+      "Advance payment refunded": "Pagamento anticipato rimborsato"
     },
     "selections": {
       "standingInstructions": {

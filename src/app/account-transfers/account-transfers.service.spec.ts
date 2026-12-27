@@ -45,6 +45,17 @@ describe('AccountTransfersService', () => {
     expect(response).toEqual({ resourceId: 7, changes: { status: 3 } });
   });
 
+  it('refunds an advance payment through its own transfer endpoint', () => {
+    const data = { fromAccountId: 3, toAccountId: 9, transferAmount: 100 };
+    service.refundLoanByTransfer(data, 'key-1').subscribe();
+
+    const req = httpMock.expectOne('/accounttransfers/refundByTransfer');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(data);
+    expect(req.request.headers.get('Idempotency-Key')).toBe('key-1');
+    req.flush({ resourceId: 6 });
+  });
+
   it('reads a transfer with the global error alert by default', () => {
     service.getViewAccountTransferDetails(4).subscribe();
 

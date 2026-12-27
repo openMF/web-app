@@ -5735,7 +5735,9 @@
       "Bank Name": "Jina la benki",
       "Bounced": "Imerudishwa",
       "Add Post-Dated Checks": "Ongeza hundi za tarehe ya mbele",
-      "Replacement Check Number": "Nambari ya hundi mbadala"
+      "Replacement Check Number": "Nambari ya hundi mbadala",
+      "Paid in Advance": "Kilicholipwa mapema",
+      "Refund Method": "Njia ya kurejesha"
     },
     "links": {
       "Community": "Jumuiya",
@@ -5896,7 +5898,8 @@
       "Reporting Dashboard": "Dashibodi ya Ripoti",
       "Assign Staff": "Kabidhi Mfanyakazi",
       "Modify Approved Amount": "Badilisha kiasi kilichoidhinishwa",
-      "Modify Available Disbursement Amount": "Badilisha kiasi kinachopatikana kwa utoaji"
+      "Modify Available Disbursement Amount": "Badilisha kiasi kinachopatikana kwa utoaji",
+      "Refund Advance Payment": "Rejesha malipo ya mapema"
     },
     "placeholders": {
       "Add new server": "Ongeza seva mpya",
@@ -7378,7 +7381,13 @@
       "Only one check per installment": "Kila awamu inaweza kuwa na hundi moja tu.",
       "Check numbers must be unique": "Kila hundi inahitaji nambari tofauti ya hundi.",
       "Post-dated checks could not be loaded": "Hundi za tarehe ya mbele hazikuweza kupakiwa.",
-      "Post-dated checks are only available for loans": "Hundi za tarehe ya mbele zinapatikana kwa mikopo tu."
+      "Post-dated checks are only available for loans": "Hundi za tarehe ya mbele zinapatikana kwa mikopo tu.",
+      "Nothing was paid in advance on this loan": "Hakuna kilicholipwa mapema kwenye mkopo huu.",
+      "The savings accounts could not be loaded": "Akaunti za akiba hazikuweza kupakiwa.",
+      "The client has no active savings account in the loan currency": "Mteja hana akaunti ya akiba inayotumika katika sarafu ya mkopo.",
+      "Outstanding after the refund": "Baada ya marejesho haya, {{amount}} itabaki kulipwa.",
+      "This refund cannot be undone": "Marejesho haya hayawezi kutenduliwa.",
+      "Refund of an advance payment": "Marejesho ya malipo ya mapema"
     },
     "permissions": {
       "actions": {
@@ -7720,7 +7729,8 @@
       "identityDescriptionsUpdateFailed": "Baadhi ya maelezo ya vitambulisho hayakuweza kusasishwa.",
       "unableToAdjustDiscountFee": "Imeshindwa kurekebisha ada ya punguzo.",
       "Approved amount changed": "Kiasi kilichoidhinishwa kimebadilishwa",
-      "Available disbursement amount changed": "Kiasi kinachopatikana kwa utoaji kimebadilishwa"
+      "Available disbursement amount changed": "Kiasi kinachopatikana kwa utoaji kimebadilishwa",
+      "Advance payment refunded": "Malipo ya mapema yamerejeshwa"
     },
     "selections": {
       "standingInstructions": {
