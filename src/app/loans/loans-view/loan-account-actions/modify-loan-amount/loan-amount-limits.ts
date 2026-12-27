@@ -71,6 +71,23 @@ function roundUp(value: number, decimals: number): number {
 }
 
 /**
+ * Adds amounts with compensated (Neumaier) summation, so the floating-point error of each addition is
+ * carried along instead of building up. A plain sum of 36 tranches of 100.01 ends up so far above
+ * 3600.36 that rounding it up gives 3600.37; this sum stays within the error of the amounts themselves.
+ * @param values Amounts to add.
+ */
+function sumAmounts(values: number[]): number {
+  let sum = 0;
+  let compensation = 0;
+  for (const value of values) {
+    const next = sum + value;
+    compensation += Math.abs(sum) >= Math.abs(value) ? sum - next + value : value - next + sum;
+    sum = next;
+  }
+  return sum + compensation;
+}
+
+/**
  * Highest approved amount Fineract accepts, as `LoanApplicationValidator.getOverAppliedMax` computes it.
  *
  * Without over-applied amounts, the approved amount cannot exceed the applied amount. With them, the
@@ -111,9 +128,10 @@ export function computeLoanAmountLimits(
   const appliedAmount = roundAmount(amount(loan.proposedPrincipal ?? loan.approvedPrincipal), decimals);
   const approvedAmount = roundAmount(amount(loan.approvedPrincipal ?? loan.proposedPrincipal), decimals);
   const rawDisbursedAmount = amount(loan.summary?.totalPrincipal ?? loan.summary?.principalDisbursed);
-  const rawExpectedTrancheAmount = (loan.disbursementDetails ?? [])
+  const rawTrancheAmounts = (loan.disbursementDetails ?? [])
     .filter((tranche) => tranche.actualDisbursementDate == null)
-    .reduce((sum, tranche) => sum + amount(tranche.principal), 0);
+    .map((tranche) => amount(tranche.principal));
+  const rawExpectedTrancheAmount = sumAmounts(rawTrancheAmounts);
   const disbursedAmount = roundAmount(rawDisbursedAmount, decimals);
   const expectedTrancheAmount = roundAmount(rawExpectedTrancheAmount, decimals);
   const committedAmount = roundAmount(disbursedAmount + expectedTrancheAmount, decimals);
@@ -126,7 +144,17 @@ export function computeLoanAmountLimits(
     expectedTrancheAmount,
     availableDisbursementAmount: Math.max(0, roundAmount(approvedAmount - committedAmount, decimals)),
     // Rounded up from the unrounded amounts, so a fraction of a unit below them is never offered.
-    minApprovedAmount: Math.max(roundUp(rawDisbursedAmount + rawExpectedTrancheAmount, decimals), smallestAmount),
+    // Summed without building up floating-point error, which rounding up would turn into an extra unit.
+    minApprovedAmount: Math.max(
+      roundUp(
+        sumAmounts([
+          rawDisbursedAmount,
+          ...rawTrancheAmounts
+        ]),
+        decimals
+      ),
+      smallestAmount
+    ),
     maxApprovedAmount: maxApproved,
     // Fineract refuses zero while nothing was disbursed: the loan would have nothing left to pay out.
     minAvailableDisbursementAmount: loan.status?.active ? 0 : smallestAmount,
