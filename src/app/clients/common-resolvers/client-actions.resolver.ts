@@ -11,10 +11,12 @@ import { Injectable, inject } from '@angular/core';
 import { ActivatedRouteSnapshot } from '@angular/router';
 
 /** rxjs Imports */
-import { Observable } from 'rxjs';
+import { Observable, forkJoin, of } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
 
 /** Custom Services */
 import { ClientsService } from '../clients.service';
+import { GroupsService } from 'app/groups/groups.service';
 import { ProductsService } from 'app/products/products.service';
 
 /**
@@ -24,6 +26,7 @@ import { ProductsService } from 'app/products/products.service';
 export class ClientActionsResolver {
   private clientsService = inject(ClientsService);
   private productsService = inject(ProductsService);
+  private groupsService = inject(GroupsService);
 
   /**
    * Returns the clients actions data.
@@ -55,12 +58,40 @@ export class ClientActionsResolver {
       case 'Assign Staff':
       case 'Update Default Savings':
         return this.clientsService.getClientDataAndTemplate(clientId);
-      case 'Undo Transfer':
       case 'Accept Transfer':
+        return this.getAcceptTransferData(clientId);
+      case 'Undo Transfer':
       case 'Reject Transfer':
         return this.clientsService.getClientTransferProposalDate(clientId);
       default:
         return undefined;
     }
+  }
+
+  /**
+   * Returns the transfer date, and the active groups of the new office if the client is in a group.
+   * @param {string} clientId Client Id
+   * @returns {Observable<any>}
+   */
+  private getAcceptTransferData(clientId: string): Observable<any> {
+    return forkJoin([
+      this.clientsService.getClientTransferProposalDate(clientId),
+      this.clientsService.getClientData(clientId)
+    ]).pipe(
+      switchMap(
+        ([
+          transferDate,
+          client
+        ]: any[]) => {
+          // Fineract asks for a new group only when the client is in one group
+          if (client.groups?.length !== 1) {
+            return of({ transferDate, groups: null });
+          }
+          return this.groupsService
+            .getGroupsByOfficeId(client.transferToOfficeId)
+            .pipe(map((groups: any[]) => ({ transferDate, groups: groups.filter((group: any) => group.active) })));
+        }
+      )
+    );
   }
 }

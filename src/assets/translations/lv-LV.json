@@ -8639,7 +8639,7 @@
       },
       "acceptTransfer": {
         "success": "Klienta pārsūtīšana veiksmīgi pieņemta.",
-        "failure": "Neizdevās pieņemt klienta pārsūtīšanu."
+        "noActiveGroup": "Jaunajā birojā nav aktīvas grupas. Vispirms tur izveidojiet vai aktivizējiet grupu."
       },
       "rejectTransfer": {
         "success": "Klienta pārsūtīšana veiksmīgi noraidīta."

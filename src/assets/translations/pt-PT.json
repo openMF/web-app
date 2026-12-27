@@ -8639,7 +8639,7 @@
       },
       "acceptTransfer": {
         "success": "Transferência de cliente aceite com sucesso.",
-        "failure": "Falha ao aceitar a transferência do cliente."
+        "noActiveGroup": "O novo escritório não tem nenhum grupo ativo. Crie ou ative primeiro um grupo nesse escritório."
       },
       "rejectTransfer": {
         "success": "Transferência de cliente rejeitada com sucesso."

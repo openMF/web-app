@@ -8639,7 +8639,7 @@
       },
       "acceptTransfer": {
         "success": "고객 이체가 성공적으로 수락되었습니다.",
-        "failure": "고객 이체 수락에 실패했습니다."
+        "noActiveGroup": "새 지점에 활성 그룹이 없습니다. 먼저 해당 지점에서 그룹을 생성하거나 활성화하세요."
       },
       "rejectTransfer": {
         "success": "고객 이체가 성공적으로 거절되었습니다."

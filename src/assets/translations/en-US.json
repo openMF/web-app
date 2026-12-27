@@ -8640,7 +8640,7 @@
       },
       "acceptTransfer": {
         "success": "Client transfer accepted successfully.",
-        "failure": "Failed to accept client transfer."
+        "noActiveGroup": "The new office has no active group. Create or activate a group there first."
       },
       "rejectTransfer": {
         "success": "Client transfer rejected successfully."

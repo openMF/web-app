@@ -8641,7 +8641,7 @@
       },
       "acceptTransfer": {
         "success": "Kundentransfer erfolgreich akzeptiert.",
-        "failure": "Annahme des Kundentransfers fehlgeschlagen."
+        "noActiveGroup": "Die neue Filiale hat keine aktive Gruppe. Erstellen oder aktivieren Sie dort zuerst eine Gruppe."
       },
       "rejectTransfer": {
         "success": "Kundentransfer erfolgreich abgelehnt."

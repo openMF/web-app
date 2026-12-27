@@ -8313,7 +8313,7 @@
       },
       "acceptTransfer": {
         "success": "Müştərinin köçürülməsi uğurla qəbul edildi.",
-        "failure": "Müştərinin köçürülməsini qəbul etmək mümkün olmadı."
+        "noActiveGroup": "Yeni ofisdə aktiv qrup yoxdur. Əvvəlcə orada qrup yaradın və ya aktivləşdirin."
       },
       "rejectTransfer": {
         "success": "Müştərinin köçürülməsi uğurla rədd edildi."

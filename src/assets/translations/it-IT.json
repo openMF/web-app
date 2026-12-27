@@ -8639,7 +8639,7 @@
       },
       "acceptTransfer": {
         "success": "Trasferimento cliente accettato con successo.",
-        "failure": "Impossibile accettare il trasferimento del cliente."
+        "noActiveGroup": "La nuova filiale non ha gruppi attivi. Prima crea o attiva un gruppo in quella filiale."
       },
       "rejectTransfer": {
         "success": "Trasferimento cliente rifiutato con successo."

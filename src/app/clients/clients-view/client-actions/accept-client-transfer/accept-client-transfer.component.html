@@ -22,6 +22,28 @@
           }
         </mat-form-field>
 
+        @if (groups) {
+          <mat-form-field>
+            <mat-label>{{ 'labels.inputs.Destination Group' | translate }}</mat-label>
+            <mat-select required formControlName="destinationGroupId">
+              @for (group of groups; track group.id) {
+                <mat-option [value]="group.id">
+                  {{ group.name }}
+                </mat-option>
+              }
+            </mat-select>
+            @if (acceptClientTransferForm.get('destinationGroupId')?.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Destination Group' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+          </mat-form-field>
+          @if (groups.length === 0) {
+            <p class="flex-100">{{ 'clients.actions.acceptTransfer.noActiveGroup' | translate }}</p>
+          }
+        }
+
         <mat-form-field class="flex-fill">
           <mat-label>{{ 'labels.inputs.Note' | translate }}</mat-label>
           <textarea matInput formControlName="note" cdkTextareaAutosize cdkAutosizeMinRows="2"></textarea>

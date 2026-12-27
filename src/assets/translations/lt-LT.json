@@ -8639,7 +8639,7 @@
       },
       "acceptTransfer": {
         "success": "Kliento pervedimas sėkmingai priimtas.",
-        "failure": "Nepavyko priimti kliento perkėlimo."
+        "noActiveGroup": "Naujame biure nėra aktyvios grupės. Pirmiausia ten sukurkite arba aktyvinkite grupę."
       },
       "rejectTransfer": {
         "success": "Kliento pervedimas sėkmingai atmestas."

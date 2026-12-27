@@ -8639,7 +8639,7 @@
       },
       "acceptTransfer": {
         "success": "Transfert du client accepté avec succès.",
-        "failure": "Échec de l'acceptation du transfert du client."
+        "noActiveGroup": "La nouvelle agence n'a aucun groupe actif. Créez ou activez d'abord un groupe dans cette agence."
       },
       "rejectTransfer": {
         "success": "Transfert du client rejeté avec succès."

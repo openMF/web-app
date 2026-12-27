@@ -8641,7 +8641,7 @@
       },
       "acceptTransfer": {
         "success": "Převod klienta byl úspěšně přijat.",
-        "failure": "Přijetí převodu klienta se nezdařilo."
+        "noActiveGroup": "Nová pobočka nemá žádnou aktivní skupinu. Nejprve tam skupinu vytvořte nebo aktivujte."
       },
       "rejectTransfer": {
         "success": "Převod klienta byl úspěšně odmítnut."

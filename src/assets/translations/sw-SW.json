@@ -8639,7 +8639,7 @@
       },
       "acceptTransfer": {
         "success": "Uhamisho wa mteja umekubaliwa kwa mafanikio.",
-        "failure": "Imeshindwa kukubali uhamisho wa mteja."
+        "noActiveGroup": "Ofisi mpya haina kikundi hai. Kwanza unda au washa kikundi huko."
       },
       "rejectTransfer": {
         "success": "Uhamisho wa mteja umekataliwa kwa mafanikio."
