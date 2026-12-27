@@ -146,6 +146,8 @@
         <div class="flex-50">
           {{ chargeData.submittedOnDate | dateFormat }}
         </div>
+
+        <mifosx-charge-amortization-details [charge]="chargeData"></mifosx-charge-amortization-details>
       </div>
 
       <div class="layout-row layout-align-center gap-2percent column-on-mobile">

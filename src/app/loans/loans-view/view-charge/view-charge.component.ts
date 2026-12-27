@@ -32,6 +32,7 @@ import { NgClass } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
+import { ChargeAmortizationDetailsComponent } from 'app/products/charges/charge-amortization-details/charge-amortization-details.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanAccountTabBaseComponent } from '../loan-account-tab-base.component';
 
@@ -46,6 +47,7 @@ import { LoanAccountTabBaseComponent } from '../loan-account-tab-base.component'
     ...STANDALONE_SHARED_IMPORTS,
     FaIconComponent,
     NgClass,
+    ChargeAmortizationDetailsComponent,
     DateFormatPipe,
     FormatNumberPipe
   ],

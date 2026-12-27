@@ -111,6 +111,9 @@ export interface LoanProduct {
   buyDownFeeStrategy?: OptionData;
   buyDownFeeIncomeType?: OptionData;
 
+  /** Not returned by servers without charge amortization. */
+  enableChargeAmortization?: boolean;
+
   canDefineInstallmentAmount: boolean;
   graceOnArrearsAgeing?: number;
   overdueDaysForNPA?: number;

@@ -51,6 +51,7 @@ import { StepperButtonsComponent } from '../../../shared/steppers/stepper-button
 import { LoanProductPaymentStrategyStepComponent } from '../loan-product-stepper/loan-product-payment-strategy-step/loan-product-payment-strategy-step.component';
 import { LoanProductPreviewStepComponent } from '../loan-product-stepper/loan-product-preview-step/loan-product-preview-step.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { chargeAmortizationFlagPayload, readChargeAmortization } from '../models/charge-amortization-flag';
 import { LoanProductBaseComponent } from '../common/loan-product-base.component';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
@@ -154,6 +155,7 @@ export class EditLoanProductComponent extends LoanProductBaseComponent implement
       if (this.deferredIncomeRecognition == null) {
         this.deferredIncomeRecognition = {};
       }
+      Object.assign(this.deferredIncomeRecognition, readChargeAmortization(this.loanProductAndTemplate));
       if (this.isAdvancedPaymentStrategy) {
         this.paymentAllocation = this.loanProductAndTemplate.paymentAllocation;
         this.creditAllocation = this.loanProductAndTemplate.creditAllocation;
@@ -236,7 +238,8 @@ export class EditLoanProductComponent extends LoanProductBaseComponent implement
       : { enableBuyDownFee: false };
     this.setDeferredIncomeRecognition({
       capitalizedIncome: capitalizedIncome,
-      buyDownFee: buyDownFee
+      buyDownFee: buyDownFee,
+      ...readChargeAmortization(formValues)
     });
   }
 
@@ -282,6 +285,11 @@ export class EditLoanProductComponent extends LoanProductBaseComponent implement
     if (this.isAdvancedPaymentStrategy) {
       this.deferredIncomeRecognition = deferredIncomeRecognition;
     }
+  }
+
+  /** Only progressive loans defer income, so other products must not be asked for its accounts. */
+  get accountingDeferredIncomeRecognition(): DeferredIncomeRecognition | null {
+    return this.isAdvancedPaymentStrategy ? this.deferredIncomeRecognition : null;
   }
 
   get loanProductAccountingForm() {
@@ -405,7 +413,11 @@ export class EditLoanProductComponent extends LoanProductBaseComponent implement
               loanProduct['merchantBuyDownFee'] = this.deferredIncomeRecognition.buyDownFee.merchantBuyDownFee;
             }
           }
+          Object.assign(loanProduct, chargeAmortizationFlagPayload(this.deferredIncomeRecognition));
         }
+      } else if (this.loanProductAndTemplate.enableChargeAmortization) {
+        // The product stopped being progressive, and Fineract amortizes charges of progressive loans only.
+        loanProduct['enableChargeAmortization'] = false;
       }
       return loanProduct;
     } else {

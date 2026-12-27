@@ -231,6 +231,19 @@ describe('ViewTransactionComponent', () => {
       });
     });
 
+    it('offers neither action on deferred charge transactions', () => {
+      [
+        50,
+        51,
+        52
+      ].forEach((typeId) => {
+        const component = createComponent(transaction(typeId));
+
+        expect(component.allowUndo).toBe(false);
+        expect(component.allowEdition).toBe(false);
+      });
+    });
+
     it('offers only the reversal on a reverse-only type', () => {
       const component = createComponent(transaction(21));
 

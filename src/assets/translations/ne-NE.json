@@ -2576,6 +2576,9 @@
       "Days": "दिनहरू",
       "Declining Balance": "घट्दो ब्यालेन्स",
       "Default": "पूर्वनिर्धारित",
+      "Deferred Charge": "स्थगित शुल्क",
+      "Deferred Charge Amortization": "स्थगित शुल्कको परिशोधन",
+      "Deferred Charge Amortization Adjustment": "स्थगित शुल्क परिशोधनको समायोजन",
       "Deposit": "जम्मा",
       "Disbursement": "वितरण",
       "Disbursement Date": "वितरण मिति",
@@ -2591,6 +2594,7 @@
       "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee": "बक्यौता जरिवाना, व्याज, मुद्दल, शुल्क, अग्रिम जरिवाना, व्याज, मूल, शुल्क",
       "Due principal": "देय प्रिन्सिपल",
       "Early Repayment Strategy": "प्रारम्भिक भुक्तानी रणनीति",
+      "Effective rate": "प्रभावकारी दर",
       "Equal Amortization of Outstanding amount": "बकाया रकमको समान परिशोधन",
       "Equal installments": "बराबर किस्ता",
       "Equal principal payments": "समान मूल भुक्तानी",
@@ -2606,6 +2610,7 @@
       "Flat": "फ्ल्याट",
       "Friday": "शुक्रबार",
       "Full Leap Year": "पूर्ण छलांग वर्ष",
+      "Full loan term": "पूरा ऋण अवधि",
       "Fund": "कोष",
       "GROUP": "समूह",
       "Goodwill credit": "सद्भावना क्रेडिट",
@@ -2651,6 +2656,7 @@
       "Monthly": "मासिक",
       "Monthly Fee": "मासिक शुल्क",
       "Months": "महिनाहरू",
+      "Number of days": "दिनको संख्या",
       "Semi Monthly": "अर्ध-मासिक",
       "New": "नयाँ",
       "Next installment": "अर्को किस्ता",
@@ -2906,6 +2912,7 @@
     "heading": {
       "Address & Location": "ठेगाना र स्थान",
       "Cash Payment": "नगद भुक्तानी",
+      "Charge Amortization": "शुल्क परिशोधन",
       "Confirmation": "पुष्टि",
       "Pricing": "मूल्य निर्धारण",
       "Receipt": "रसिद",
@@ -3582,6 +3589,11 @@
       "Bounce Post-Dated Check": "पोस्ट-डेटेड चेकलाई बाउन्स भएको चिन्ह लगाउनुहोस्"
     },
     "inputs": {
+      "Amortization Calculation Type": "परिशोधन गणनाको प्रकार",
+      "Amortization Days": "परिशोधन दिनहरू",
+      "Amortization Income Type": "परिशोधन आम्दानीको प्रकार",
+      "Amortization Period Type": "परिशोधन अवधिको प्रकार",
+      "Enable charge amortization": "शुल्क परिशोधन सक्षम गर्नुहोस्",
       "Search by name or GL code": "नाम वा GL कोडबाट खोज्नुहोस्",
       "Usage": "प्रयोग",
       "Header": "हेडर",
@@ -6014,6 +6026,7 @@
       "You have unsaved changes on this page": "यो पृष्ठमा सुरक्षित नगरिएका परिवर्तनहरू छन्। अहिले छोड्नुभयो भने, तपाईंले प्रविष्ट गरेको जानकारी हराउनेछ।"
     },
     "text": {
+      "Charge amortization is not supported with cash based accounting": "नगदमा आधारित लेखाङ्कनमा शुल्क परिशोधन समर्थित छैन",
       "Manage offices description": "तपाईंको संस्थाका कार्यालयहरू र तिनीहरूको पदानुक्रम।",
       "Showing offices of total": "{{total}} मध्ये {{shown}} कार्यालयहरू देखाइँदै",
       "No offices match the search": "खोजसँग मेल खाने कुनै कार्यालय छैन।",

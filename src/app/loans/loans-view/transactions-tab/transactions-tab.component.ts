@@ -423,6 +423,9 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
    * DISCOUNT_FEE_ADJUSTMENT:46
    * DISCOUNT_FEE_AMORTIZATION_ADJUSTMENT:47
    * FEE REFUND:49
+   * DEFERRED_CHARGE:50
+   * DEFERRED_CHARGE_AMORTIZATION:51
+   * DEFERRED_CHARGE_AMORTIZATION_ADJUSTMENT:52
    */
   showTransaction(transactionsData: LoanTransaction): boolean {
     return [
@@ -454,7 +457,10 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
       45,
       46,
       47,
-      49
+      49,
+      50,
+      51,
+      52
     ].includes(transactionsData.type.id);
   }
 

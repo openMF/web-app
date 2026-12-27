@@ -2577,6 +2577,9 @@
       "Days": "Dias",
       "Declining Balance": "Saldo decrescente",
       "Default": "Padrão",
+      "Deferred Charge": "Encargo diferido",
+      "Deferred Charge Amortization": "Amortização de encargo diferido",
+      "Deferred Charge Amortization Adjustment": "Ajuste da amortização de encargo diferido",
       "Deposit": "Depósito",
       "Disbursement": "Desembolso",
       "Disbursement Date": "Data de Desembolso",
@@ -2592,6 +2595,7 @@
       "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee": "Pena devida, juros, principal, taxa, multa antecipada, juros, principal, taxa",
       "Due principal": "Principal devido",
       "Early Repayment Strategy": "Estratégia de reembolso antecipado",
+      "Effective rate": "Taxa efetiva",
       "Equal Amortization of Outstanding amount": "Amortização igual do valor em dívida",
       "Equal installments": "Parcelas iguais",
       "Equal principal payments": "Pagamentos de principal iguais",
@@ -2607,6 +2611,7 @@
       "Flat": "Plano",
       "Friday": "Sexta-feira",
       "Full Leap Year": "Ano bissexto completo",
+      "Full loan term": "Prazo total do empréstimo",
       "Fund": "Fundo",
       "GROUP": "GRUPO",
       "Goodwill credit": "Crédito de boa vontade",
@@ -2652,6 +2657,7 @@
       "Monthly": "Por mês",
       "Monthly Fee": "Taxa mensal",
       "Months": "Meses",
+      "Number of days": "Número de dias",
       "Semi Monthly": "Quinzenal",
       "New": "Novo",
       "Next installment": "Próxima parcela",
@@ -2906,6 +2912,7 @@
     "heading": {
       "Address & Location": "Endereço e localização",
       "Cash Payment": "Pagamento em numerário",
+      "Charge Amortization": "Amortização de encargos",
       "Confirmation": "Confirmação",
       "Pricing": "Precificação",
       "Receipt": "Recibo",
@@ -3582,6 +3589,11 @@
       "Bounce Post-Dated Check": "Marcar cheque pré-datado como devolvido"
     },
     "inputs": {
+      "Amortization Calculation Type": "Tipo de cálculo da amortização",
+      "Amortization Days": "Dias de amortização",
+      "Amortization Income Type": "Tipo de receita da amortização",
+      "Amortization Period Type": "Tipo de período de amortização",
+      "Enable charge amortization": "Ativar amortização de encargos",
       "Search by name or GL code": "Pesquisar por nome ou código contabilístico",
       "Usage": "Utilização",
       "Header": "Cabeçalho",
@@ -6014,6 +6026,7 @@
       "You have unsaved changes on this page": "Tem alterações não guardadas nesta página. Se sair agora, as informações introduzidas serão perdidas."
     },
     "text": {
+      "Charge amortization is not supported with cash based accounting": "A amortização de encargos não é suportada com a contabilidade de caixa",
       "Manage offices description": "Escritórios e agências da sua organização e a respetiva hierarquia.",
       "Showing offices of total": "A mostrar {{shown}} de {{total}} escritórios",
       "No offices match the search": "Nenhum escritório corresponde à pesquisa.",

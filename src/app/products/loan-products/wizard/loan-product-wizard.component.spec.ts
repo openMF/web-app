@@ -819,6 +819,43 @@ describe('LoanProductWizardComponent', () => {
     expect(payload.supportedInterestRefundTypes).toEqual(['MERCHANT_ISSUED_REFUND']);
   });
 
+  it('previews and submits the charge amortization flag of a progressive product', () => {
+    const component = createComponent();
+    component.profileMode = 'custom-advanced';
+    component.loanProductsTemplate = { currencyOptions: [{ code: 'INR' }], enableChargeAmortization: false };
+    component.ngOnInit();
+    component.loanProductAccountingStep = { loanProductAccounting: { accountingRule: 1 } } as any;
+    component.onClassicAdvancePaymentStrategy(LoanProducts.ADVANCED_PAYMENT_ALLOCATION_STRATEGY);
+    expect(component.deferredIncomeRecognition.chargeAmortization).toEqual({ enableChargeAmortization: false });
+
+    component.setDeferredIncomeRecognitionForm(
+      new FormGroup({
+        enableIncomeCapitalization: new UntypedFormControl(false),
+        enableBuyDownFee: new UntypedFormControl(false),
+        enableChargeAmortization: new UntypedFormControl(true)
+      })
+    );
+    expect(component.classicPreviewProduct.enableChargeAmortization).toBe(true);
+    expect(component.buildPayloadForSubmit().enableChargeAmortization).toBe(true);
+
+    component.onClassicAdvancePaymentStrategy('mifos-standard-strategy');
+    expect(component.deferredIncomeRecognition).toEqual({});
+    expect(component.buildPayloadForSubmit()).not.toHaveProperty('enableChargeAmortization');
+  });
+
+  it('sends no charge amortization flag to a server that does not return it', () => {
+    const component = createComponent();
+    component.profileMode = 'custom-advanced';
+    component.loanProductsTemplate = { currencyOptions: [{ code: 'INR' }] };
+    component.ngOnInit();
+    component.loanProductAccountingStep = { loanProductAccounting: { accountingRule: 1 } } as any;
+
+    component.onClassicAdvancePaymentStrategy(LoanProducts.ADVANCED_PAYMENT_ALLOCATION_STRATEGY);
+
+    expect(component.deferredIncomeRecognition).not.toHaveProperty('chargeAmortization');
+    expect(component.buildPayloadForSubmit()).not.toHaveProperty('enableChargeAmortization');
+  });
+
   it('adds the advanced-allocation extras once the Classic Settings step reports that strategy', () => {
     const component = createComponent();
     component.profileMode = 'custom-advanced';
@@ -1364,6 +1401,16 @@ describe('LoanProductWizardComponent', () => {
         // dependent values stay hidden, exactly as Classic's `@if (enableBuyDownFee)` does.
         { label: 'labels.inputs.Enable Buy down fee', display: 'No' }
       ]);
+    });
+
+    it('reports and submits the charge amortization flag of a guided progressive product', () => {
+      const component = bnplComponent();
+      component.deferredIncomeRecognition = { chargeAmortization: { enableChargeAmortization: true } };
+
+      expect(section(component, 'labels.heading.Deferred Income Recognition')?.rows).toEqual([
+        { label: 'labels.inputs.Enable charge amortization', display: 'Yes' }
+      ]);
+      expect(component.buildPayloadForSubmit().enableChargeAmortization).toBe(true);
     });
 
     it('lists each loan-cycle variation with its condition and bounds', () => {

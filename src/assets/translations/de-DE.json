@@ -2579,6 +2579,9 @@
       "Days": "Tage",
       "Declining Balance": "Sinkendes Gleichgewicht",
       "Default": "Standard",
+      "Deferred Charge": "Abgegrenzte Gebühr",
+      "Deferred Charge Amortization": "Amortisation der abgegrenzten Gebühr",
+      "Deferred Charge Amortization Adjustment": "Anpassung der Amortisation der abgegrenzten Gebühr",
       "Deposit": "Kaution",
       "Disbursement": "Auszahlung",
       "Disbursement Date": "Auszahlungsdatum",
@@ -2594,6 +2597,7 @@
       "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee": "Fällige Strafe, Zinsen, Kapital, Gebühr, Vorabstrafe, Zinsen, Kapital, Gebühr",
       "Due principal": "Fälliger Auftraggeber",
       "Early Repayment Strategy": "Strategie zur vorzeitigen Rückzahlung",
+      "Effective rate": "Effektivzins",
       "Equal Amortization of Outstanding amount": "Gleichmäßige Amortisierung des ausstehenden Betrags",
       "Equal installments": "Gleiche Raten",
       "Equal principal payments": "Gleiche Kapitalzahlungen",
@@ -2609,6 +2613,7 @@
       "Flat": "Pauschal",
       "Friday": "Freitag",
       "Full Leap Year": "Volles Schaltjahr",
+      "Full loan term": "Gesamte Kreditlaufzeit",
       "Fund": "Fonds",
       "GROUP": "GRUPPE",
       "Goodwill credit": "Kulanzgutschrift",
@@ -2654,6 +2659,7 @@
       "Monthly": "Monatlich",
       "Monthly Fee": "Monatliche Gebühr",
       "Months": "Monate",
+      "Number of days": "Anzahl der Tage",
       "Semi Monthly": "Halbmonatlich",
       "New": "Neu",
       "Next installment": "Nächste Folge",
@@ -2908,6 +2914,7 @@
     "heading": {
       "Address & Location": "Adresse und Standort",
       "Cash Payment": "Barzahlung",
+      "Charge Amortization": "Gebührenamortisation",
       "Confirmation": "Bestätigung",
       "Pricing": "Preisgestaltung",
       "Receipt": "Beleg",
@@ -3584,6 +3591,11 @@
       "Bounce Post-Dated Check": "Vordatierten Scheck als geplatzt markieren"
     },
     "inputs": {
+      "Amortization Calculation Type": "Berechnungsart der Amortisation",
+      "Amortization Days": "Amortisationstage",
+      "Amortization Income Type": "Ertragsart der Amortisation",
+      "Amortization Period Type": "Art des Amortisationszeitraums",
+      "Enable charge amortization": "Gebührenamortisation aktivieren",
       "Search by name or GL code": "Nach Name oder Hauptbuchcode suchen",
       "Usage": "Verwendung",
       "Header": "Sammelkonto",
@@ -6016,6 +6028,7 @@
       "You have unsaved changes on this page": "Auf dieser Seite gibt es nicht gespeicherte Änderungen. Wenn Sie die Seite jetzt verlassen, gehen Ihre Eingaben verloren."
     },
     "text": {
+      "Charge amortization is not supported with cash based accounting": "Die Gebührenamortisation wird bei zahlungsbasierter Buchführung nicht unterstützt",
       "Manage offices description": "Filialen Ihrer Organisation und ihre Über- und Unterordnung.",
       "Showing offices of total": "{{shown}} von {{total}} Filialen werden angezeigt",
       "No offices match the search": "Keine Filialen entsprechen der Suche.",

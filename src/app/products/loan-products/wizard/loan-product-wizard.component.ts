@@ -74,6 +74,7 @@ import { LoanProductPaymentStrategyStepComponent } from '../loan-product-stepper
 import { LoanProductChargesStepComponent } from '../loan-product-stepper/loan-product-charges-step/loan-product-charges-step.component';
 import { LoanProductAccountingStepComponent } from '../loan-product-stepper/loan-product-accounting-step/loan-product-accounting-step.component';
 import { LoanProductInterestRefundStepComponent } from '../loan-product-stepper/loan-product-interest-refund-step/loan-product-interest-refund-step.component';
+import { chargeAmortizationFlagPayload, readChargeAmortization } from '../models/charge-amortization-flag';
 import { LoanProductDeferredIncomeRecognitionStepComponent } from '../loan-product-stepper/loan-product-capitalized-income-step/loan-product-deferred-income-recognition-step.component';
 import {
   LoanProductBorrowerCycleStepComponent,
@@ -637,6 +638,8 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
   onClassicAdvancePaymentStrategy(value: string): void {
     this.classicAdvancedPaymentStrategy = LoanProducts.isAdvancedPaymentAllocationStrategy(value);
     if (!this.classicAdvancedPaymentStrategy || !this.loanProductsTemplate) {
+      // Only progressive loans defer income, so the accounting step must stop asking for its accounts.
+      this.deferredIncomeRecognition = {};
       return;
     }
     const template = this.loanProductsTemplate;
@@ -657,7 +660,8 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
             buyDownFeeIncomeType: template.buyDownFeeIncomeTypeOptions?.[0],
             merchantBuyDownFee: true
           }
-        : { enableBuyDownFee: false }
+        : { enableBuyDownFee: false },
+      ...readChargeAmortization(template)
     };
   }
 
@@ -1583,6 +1587,7 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
           loanProduct['merchantBuyDownFee'] = buyDownFee.merchantBuyDownFee;
         }
       }
+      Object.assign(loanProduct, chargeAmortizationFlagPayload(this.deferredIncomeRecognition));
     }
 
     return loanProduct;
@@ -1764,6 +1769,7 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
         payload['merchantBuyDownFee'] = buyDownFee.merchantBuyDownFee;
       }
     }
+    Object.assign(payload, chargeAmortizationFlagPayload(this.deferredIncomeRecognition));
   }
 
   /**
@@ -1846,7 +1852,7 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
           merchantBuyDownFee: formValues.merchantBuyDownFee
         }
       : { enableBuyDownFee: false };
-    this.deferredIncomeRecognition = { capitalizedIncome, buyDownFee };
+    this.deferredIncomeRecognition = { capitalizedIncome, buyDownFee, ...readChargeAmortization(formValues) };
   }
 
   /**
@@ -1865,6 +1871,7 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
     }
     this.lastSeenStrategyCode = strategyCode;
     if (!this.isAdvancedPaymentStrategy) {
+      this.deferredIncomeRecognition = {};
       return;
     }
     const template = this.loanProductsTemplate;
@@ -1894,7 +1901,8 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
             buyDownFeeIncomeType: template.buyDownFeeIncomeTypeOptions?.[0],
             merchantBuyDownFee: true
           }
-        : { enableBuyDownFee: false }
+        : { enableBuyDownFee: false },
+      ...readChargeAmortization(template)
     };
   }
 
@@ -2202,6 +2210,12 @@ export class LoanProductWizardComponent implements OnInit, OnChanges, AfterViewC
         rows.push(...this.enumReviewRows(buyDownFee, BUY_DOWN_FEE_REVIEW_FIELDS));
         rows.push(this.yesNoReviewRow('labels.inputs.Merchant Buy down fee', !!buyDownFee.merchantBuyDownFee));
       }
+    }
+    const chargeAmortization = deferredIncome.chargeAmortization;
+    if (chargeAmortization) {
+      rows.push(
+        this.yesNoReviewRow('labels.inputs.Enable charge amortization', chargeAmortization.enableChargeAmortization)
+      );
     }
     return rows;
   }

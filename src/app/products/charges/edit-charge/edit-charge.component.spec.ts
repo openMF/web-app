@@ -174,3 +174,81 @@ describe('EditChargeComponent - down payment fee', () => {
     });
   });
 });
+
+describe('EditChargeComponent - amortization', () => {
+  const saved = {
+    amortizationPeriodTypeOptions: [
+      { id: 'NONE' },
+      { id: 'FULL_LOAN_TERM' },
+      { id: 'NUMBER_OF_DAYS' }
+    ],
+    amortizationPeriodType: { id: 'NUMBER_OF_DAYS' },
+    amortizationDays: 45,
+    amortizationCalculationType: { id: 'FLAT' },
+    amortizationIncomeType: { id: 'INTEREST' }
+  };
+
+  function setup(amortization: object) {
+    const updateCharge = jest.fn((_id: string, _payload: Record<string, unknown>) => of({}));
+    const chargesTemplate = {
+      id: 3,
+      name: 'Fee',
+      chargeAppliesTo: { id: 1, value: 'Loan' },
+      currency: { code: 'USD' },
+      amount: 10,
+      active: true,
+      penalty: false,
+      chargeTimeType: { id: 1 },
+      chargeCalculationType: { id: 1 },
+      chargePaymentMode: { id: 0 },
+      loanChargeCalculationTypeOptions: [{ id: 1 }],
+      ...amortization
+    };
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        UntypedFormBuilder,
+        { provide: ActivatedRoute, useValue: { data: of({ chargesTemplate }) } },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: ProductsService, useValue: { updateCharge } },
+        { provide: SettingsService, useValue: { language: { code: 'en' } } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new EditChargeComponent());
+    component.ngOnInit();
+    return { component, payload: () => (component.submit(), updateCharge.mock.calls[0][1]) };
+  }
+
+  it('keeps the saved settings when something else is edited', () => {
+    const { component, payload } = setup(saved);
+    component.chargeForm.patchValue({ name: 'Renamed fee' });
+
+    const sent = payload();
+    expect(sent).toMatchObject({
+      name: 'Renamed fee',
+      amortizationPeriodType: 'NUMBER_OF_DAYS',
+      amortizationDays: 45,
+      amortizationCalculationType: 'FLAT',
+      amortizationIncomeType: 'INTEREST'
+    });
+    expect(sent).not.toHaveProperty('amortization');
+  });
+
+  it('stops the amortization when the charge becomes a penalty', () => {
+    const { component, payload } = setup(saved);
+    component.chargeForm.patchValue({ penalty: true });
+
+    expect(component.amortizationForm).toBeNull();
+    const sent = payload();
+    expect(sent['amortizationPeriodType']).toBe('NONE');
+    expect(sent).not.toHaveProperty('amortizationDays');
+    expect(sent).not.toHaveProperty('amortizationIncomeType');
+  });
+
+  it('shows and sends nothing new to a server without charge amortization', () => {
+    const { component, payload } = setup({});
+
+    expect(component.amortizationForm).toBeNull();
+    expect(Object.keys(payload()).filter((key) => key.startsWith('amortization'))).toEqual([]);
+  });
+});

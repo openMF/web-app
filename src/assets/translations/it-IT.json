@@ -2577,6 +2577,9 @@
       "Days": "Giorni",
       "Declining Balance": "Equilibrio in declino",
       "Default": "Predefinito",
+      "Deferred Charge": "Commissione differita",
+      "Deferred Charge Amortization": "Ammortamento della commissione differita",
+      "Deferred Charge Amortization Adjustment": "Rettifica dell’ammortamento della commissione differita",
       "Deposit": "Depositare",
       "Disbursement": "Erogazione",
       "Disbursement Date": "Data di erogazione",
@@ -2592,6 +2595,7 @@
       "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee": "Penale dovuta, interessi, capitale, commissione, Penale anticipata, interessi, capitale, commissione",
       "Due principal": "Principale dovuto",
       "Early Repayment Strategy": "Strategia di rimborso anticipato",
+      "Effective rate": "Tasso effettivo",
       "Equal Amortization of Outstanding amount": "Ammortamento pari all'importo in sospeso",
       "Equal installments": "Rate uguali",
       "Equal principal payments": "Parità di capitale",
@@ -2607,6 +2611,7 @@
       "Flat": "Piatto",
       "Friday": "Venerdì",
       "Full Leap Year": "Anno bisestile completo",
+      "Full loan term": "Intera durata del prestito",
       "Fund": "Finanziare",
       "GROUP": "GRUPPO",
       "Goodwill credit": "Credito di buona volontà",
@@ -2652,6 +2657,7 @@
       "Monthly": "Mensile",
       "Monthly Fee": "Canone mensile",
       "Months": "Mesi",
+      "Number of days": "Numero di giorni",
       "Semi Monthly": "Quindicinale",
       "New": "Nuovo",
       "Next installment": "Prossima puntata",
@@ -2906,6 +2912,7 @@
     "heading": {
       "Address & Location": "Indirizzo e posizione",
       "Cash Payment": "Pagamento in contanti",
+      "Charge Amortization": "Ammortamento delle commissioni",
       "Confirmation": "Conferma",
       "Pricing": "Tariffazione",
       "Receipt": "Ricevuta",
@@ -3582,6 +3589,11 @@
       "Bounce Post-Dated Check": "Segna assegno postdatato come respinto"
     },
     "inputs": {
+      "Amortization Calculation Type": "Tipo di calcolo dell’ammortamento",
+      "Amortization Days": "Giorni di ammortamento",
+      "Amortization Income Type": "Tipo di ricavo dell’ammortamento",
+      "Amortization Period Type": "Tipo di periodo di ammortamento",
+      "Enable charge amortization": "Abilita ammortamento delle commissioni",
       "Search by name or GL code": "Cerca per nome o codice contabile",
       "Usage": "Utilizzo",
       "Header": "Intestazione",
@@ -6014,6 +6026,7 @@
       "You have unsaved changes on this page": "Ci sono modifiche non salvate in questa pagina. Se esci ora, le informazioni inserite andranno perse."
     },
     "text": {
+      "Charge amortization is not supported with cash based accounting": "L’ammortamento delle commissioni non è supportato con la contabilità per cassa",
       "Manage offices description": "Uffici e filiali della tua organizzazione e la loro gerarchia.",
       "Showing offices of total": "Visualizzati {{shown}} di {{total}} uffici",
       "No offices match the search": "Nessun ufficio corrisponde alla ricerca.",

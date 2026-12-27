@@ -143,6 +143,42 @@ describe('TransactionsTabComponent', () => {
       component.ngOnInit();
     }
 
+    describe('Deferred charge transactions', () => {
+      const deferredCharge = transaction(50, { type: { id: 50, code: 'loanTransactionType.deferredCharge' } });
+      const amortization = transaction(51, {
+        type: { id: 51, code: 'loanTransactionType.deferredChargeAmortization' }
+      });
+      const adjustment = transaction(52, {
+        type: { id: 52, code: 'loanTransactionType.deferredChargeAmortizationAdjustment' }
+      });
+
+      it('can be opened from the list', () => {
+        const component = createComponent();
+
+        [
+          deferredCharge,
+          amortization,
+          adjustment
+        ].forEach((row) => expect(component.showTransaction(row)).toBe(true));
+      });
+
+      it('hides the amortization, but not the deferred charge, together with the accruals', () => {
+        const component = createComponent(false, undefined, undefined, {
+          transactions: [
+            deferredCharge,
+            amortization,
+            adjustment
+          ]
+        });
+        startTable(component);
+        expect(component.dataSource.data).toEqual([deferredCharge]);
+
+        component.hideAccrualsParam.setValue(false);
+        component.onFilterChange();
+        expect(component.dataSource.data).toHaveLength(3);
+      });
+    });
+
     it('hides accruals and accrual-like transactions on the first render, keeping repayments and disbursements', () => {
       const disbursement = transaction(1);
       const repayment = transaction(2);
@@ -345,7 +381,10 @@ describe('TransactionsTabComponent', () => {
         17,
         19,
         33,
-        49
+        49,
+        50,
+        51,
+        52
       ].forEach((typeId) => {
         expect(component.allowUndoTransaction(transaction(typeId))).toBe(false);
         expect(component.allowAdjustTransaction(transaction(typeId))).toBe(false);
