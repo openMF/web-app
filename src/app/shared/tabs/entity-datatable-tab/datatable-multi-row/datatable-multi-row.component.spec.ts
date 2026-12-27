@@ -745,4 +745,21 @@ describe('DatatableMultiRowComponent', () => {
     expect(getRenderedRows()[2]).toContain('One');
     expect(component.getSortValue(row(4, 'Four', 'User', 'invalid' as any), 'amount')).toBe(Number.NEGATIVE_INFINITY);
   });
+
+  it('updates a row with locale en when the app is in German', () => {
+    (TestBed.inject(SettingsService) as any).language = { code: 'de' };
+    matDialog.open.mockReturnValueOnce({
+      afterClosed: () => of({ data: { value: { first_name: 'Ada', last_name: 'Lovelace', amount: 10.5 } } })
+    });
+    systemService.getEntityDatatable.mockReturnValueOnce(of(createDataObject([row(7, 'Ada', 'Lovelace', 10.5)])));
+
+    component.edit(row(7, 'Ada', 'Lovelace', 0));
+
+    expect(systemService.editEntityDatatableEntryOneToMany).toHaveBeenCalledWith(
+      '99',
+      7,
+      'client_extra_data',
+      expect.objectContaining({ amount: 10.5, locale: 'en' })
+    );
+  });
 });

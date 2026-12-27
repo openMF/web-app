@@ -9,7 +9,7 @@
 import { ChangeDetectionStrategy, Component, Input, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Datatables } from 'app/core/utils/datatables';
-import { SettingsService } from 'app/settings/settings.service';
+import { Dates } from 'app/core/utils/dates';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -32,7 +32,6 @@ import { CdkTextareaAutosize } from '@angular/cdk/text-field';
 })
 export class ClientDatatableStepComponent implements OnInit {
   private formBuilder = inject(FormBuilder);
-  private settingsService = inject(SettingsService);
   private datatableService = inject(Datatables);
 
   /** Input Fields Data */
@@ -109,11 +108,11 @@ export class ClientDatatableStepComponent implements OnInit {
   }
 
   get payload(): any {
-    const dateFormat = this.settingsService.dateFormat;
+    const dateFormat = Dates.DEFAULT_DATEFORMAT;
     const datatableDataValues = this.datatableForm.value;
 
     const data = this.datatableService.buildPayload(this.datatableInputs, datatableDataValues, dateFormat, {
-      locale: this.settingsService.language.code
+      locale: Datatables.LOCALE
     });
 
     return {

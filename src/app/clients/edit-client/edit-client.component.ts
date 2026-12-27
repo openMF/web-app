@@ -777,7 +777,7 @@ export class EditClientComponent implements OnInit {
   }
 
   private buildDatatablePayload(section: PersonalDataTableSection, form: FormGroup): any {
-    const payload: any = { locale: this.settingsService.language.code };
+    const payload: any = { locale: Datatables.LOCALE };
     const formValue = form.getRawValue();
     const dateFormat = this.datatableDateFormat(section);
     let hasDateValue = false;

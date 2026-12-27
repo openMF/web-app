@@ -48,7 +48,6 @@ import { Dates } from 'app/core/utils/dates';
 import { DateFormatPipe } from 'app/pipes/date-format.pipe';
 import { DatetimeFormatPipe } from 'app/pipes/datetime-format.pipe';
 import { TranslateService } from '@ngx-translate/core';
-import { SettingsService } from 'app/settings/settings.service';
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
 import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-base';
@@ -102,7 +101,6 @@ export class DatatableMultiRowComponent implements OnInit, AfterViewInit, OnDest
   private route = inject(ActivatedRoute);
   private dateUtils = inject(Dates);
   private systemService = inject(SystemService);
-  private settingsService = inject(SettingsService);
   private dialog = inject(MatDialog);
   private changeDetectorRef = inject(ChangeDetectorRef);
   public datatables = inject(Datatables);
@@ -231,7 +229,7 @@ export class DatatableMultiRowComponent implements OnInit, AfterViewInit, OnDest
    * Adds a new row to the given multi row data table.
    */
   add() {
-    let dataTableEntryObject: any = { locale: this.settingsService.language.code };
+    let dataTableEntryObject: any = { locale: Datatables.LOCALE };
     const dateTransformColumns: string[] = [];
     const columns = this.datatables.filterSystemColumns(this.dataObject.columnHeaders);
     const formfields: FormfieldBase[] = this.datatables.getFormfields(
@@ -274,7 +272,7 @@ export class DatatableMultiRowComponent implements OnInit, AfterViewInit, OnDest
    * Updates the selected row in the given multi row data table.
    */
   edit(row: any) {
-    let dataTableEntryObject: any = { locale: this.settingsService.language.code };
+    let dataTableEntryObject: any = { locale: Datatables.LOCALE };
     const dateTransformColumns: string[] = [];
     const columns = this.datatables.filterSystemColumns(this.dataObject.columnHeaders);
     const formfields: FormfieldBase[] = this.datatables

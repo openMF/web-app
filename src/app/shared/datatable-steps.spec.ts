@@ -10,6 +10,7 @@ import { CdkStepper } from '@angular/cdk/stepper';
 import { DatePipe } from '@angular/common';
 import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideNativeDateAdapter } from '@angular/material/core';
 import { MatSelect } from '@angular/material/select';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -96,6 +97,41 @@ describe.each(steps)('Data table step of a new %s', (_, component) => {
         Contact_cd_second_contact: 28,
         household_size: null
       }
+    });
+  });
+
+  it('sends a decimal and a date with locale en and yyyy-MM-dd when the app is in German', () => {
+    TestBed.configureTestingModule({
+      imports: [
+        component,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        DatePipe,
+        provideNoopAnimations(),
+        provideNativeDateAdapter(),
+        { provide: CdkStepper, useValue: {} },
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'de' } } }
+      ]
+    });
+    TestBed.inject(FaIconLibrary).addIcons(faArrowLeft, faArrowRight);
+    const fixture = TestBed.createComponent(component);
+    fixture.componentInstance.datatableData = {
+      registeredTableName: 'extra',
+      columnHeaderData: [
+        { columnName: 'amount', columnDisplayType: 'DECIMAL', isColumnNullable: true },
+        { columnName: 'visit_date', columnDisplayType: 'DATE', isColumnNullable: true }
+      ]
+    };
+    fixture.detectChanges();
+    const amount: HTMLInputElement = fixture.nativeElement.querySelector('input[type="number"]');
+    amount.value = '10.5';
+    amount.dispatchEvent(new Event('input'));
+    fixture.componentInstance.datatableForm.patchValue({ visit_date: new Date(2027, 1, 5) });
+
+    expect(fixture.componentInstance.payload).toEqual({
+      registeredTableName: 'extra',
+      data: { amount: 10.5, visit_date: '2027-02-05', dateFormat: 'yyyy-MM-dd', locale: 'en' }
     });
   });
 });
