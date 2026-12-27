@@ -2402,6 +2402,7 @@
       "Search Instructions": "Instructions de recherche",
       "Select All": "Tout sélectionner",
       "Sell Loan": "Vendre un prêt",
+      "Sell to Intermediary": "Vendre à un intermédiaire",
       "Settle Cash": "Règlement en espèces",
       "Setup Accounting": "Configurer la comptabilité",
       "Setup Funds and Reports": "Configurer les fonds et les rapports",
@@ -5855,6 +5856,7 @@
       "Select Item": "Sélectionner l'élément",
       "Self Service": "En libre service",
       "Sell Loan": "Prêt de vente",
+      "Sell to Intermediary": "Vendre à un intermédiaire",
       "Settings": "Paramètres",
       "Sign Out": "Se déconnecter",
       "System": "Système",
@@ -13320,6 +13322,56 @@
     "incomplete": "Certains prêts n’ont pas pu être chargés. Les résultats sont incomplets.",
     "exporting": "Exportation en cours…",
     "exportFailed": "Impossible d’exporter les prêts. Réessayez."
+  },
+  "assetOwner": {
+    "title": "Paramètres des propriétaires d'actifs",
+    "inputs": {
+      "intermediaryExternalId": "Identifiant externe de l'intermédiaire",
+      "notSet": "Non défini, la valeur par défaut de Fineract s'applique"
+    },
+    "buttons": {
+      "sellToInvestor": "Vendre à l'investisseur",
+      "cancelBuyBack": "Annuler le rachat"
+    },
+    "status": {
+      "PENDING": "Vente demandée",
+      "PENDING_INTERMEDIATE": "Vente à l'intermédiaire demandée",
+      "ACTIVE": "Détenu par l'investisseur",
+      "ACTIVE_INTERMEDIATE": "Détenu par l'intermédiaire",
+      "BUYBACK": "Rachat",
+      "BUYBACK_WAITING": "Rachat demandé",
+      "BUYBACK_INTERMEDIATE": "Rachat à l'intermédiaire",
+      "BUYBACK_INTERMEDIATE_WAITING": "Rachat à l'intermédiaire demandé",
+      "DECLINED": "Refusé",
+      "CANCELLED": "Annulé"
+    },
+    "settings": {
+      "SETTLEMENT_MODEL": "Modèle de règlement",
+      "EXCLUDED_TRANSACTION_TYPES": "Types de transaction exclus",
+      "CAPITALIZED_INCOME_AMORTIZATION_STRATEGY": "Amortissement des revenus capitalisés",
+      "BUY_DOWN_FEE_AMORTIZATION_STRATEGY": "Amortissement des frais de réduction de taux"
+    },
+    "settingHints": {
+      "SETTLEMENT_MODEL": "Détermine si un prêt est vendu directement à l'investisseur ou d'abord à un intermédiaire.",
+      "EXCLUDED_TRANSACTION_TYPES": "Les transactions de ces types sont exclues de la comptabilité et des rapports du propriétaire d'actifs."
+    },
+    "values": {
+      "DEFAULT_SETTLEMENT": "Vente directe à l'investisseur",
+      "DELAYED_SETTLEMENT": "Vente par un intermédiaire",
+      "DEFERRED": "Différé",
+      "IMMEDIATE": "Immédiat"
+    },
+    "hints": {
+      "productSettings": "Ces paramètres sont copiés sur un prêt lors de sa première vente. Les modifications ultérieures n'affectent pas les prêts déjà vendus.",
+      "settingsUnavailable": "Ce serveur Fineract ne propose pas de paramètres de propriétaires d'actifs, ou ils n'ont pas pu être chargés.",
+      "delayedSettlement": "Ce prêt est vendu par un intermédiaire : d'abord à l'intermédiaire, puis à l'investisseur.",
+      "settlementUnknown": "Les paramètres de règlement de ce prêt n'ont pas pu être chargés, certaines actions peuvent donc manquer. Rechargez la page pour réessayer.",
+      "transfersIncomplete": "Tous les transferts de ce prêt n'ont pas pu être chargés, aucune action n'est donc proposée. Rechargez la page pour réessayer.",
+      "waitingWithoutCancel": "La demande est exécutée à la clôture de la journée à la date de règlement. Fineract ne peut pas annuler une vente à un intermédiaire ni un rachat auprès de lui.",
+      "intermediarySale": "Le prêt est d'abord cédé à l'intermédiaire. Une fois cette vente exécutée, vous pouvez le vendre à l'investisseur.",
+      "investorSale": "Le prêt passe de l'intermédiaire à l'investisseur.",
+      "notAvailable": "Cette action n'est pas disponible pour le prêt actuellement. Consultez l'onglet Propriétaire de l'actif externe pour connaître son état."
+    }
   },
   "creditProductPolicy": {
     "title": "Configuration unifiée du crédit",

@@ -2402,6 +2402,7 @@
       "Search Instructions": "Istruzioni per la ricerca",
       "Select All": "Seleziona tutto",
       "Sell Loan": "Vendi un prestito",
+      "Sell to Intermediary": "Vendi a intermediario",
       "Settle Cash": "Saldare in contanti",
       "Setup Accounting": "Configurazione contabilità",
       "Setup Funds and Reports": "Impostazione fondi e rapporti",
@@ -5854,6 +5855,7 @@
       "Select Item": "Seleziona elemento",
       "Self Service": "Self service",
       "Sell Loan": "Vendere prestito",
+      "Sell to Intermediary": "Vendi a intermediario",
       "Settings": "Impostazioni",
       "Sign Out": "Disconnessione",
       "System": "Sistema",
@@ -13320,6 +13322,56 @@
     "incomplete": "Alcuni prestiti non sono stati caricati. I risultati sono incompleti.",
     "exporting": "Esportazione in corso…",
     "exportFailed": "Impossibile esportare i prestiti. Riprova."
+  },
+  "assetOwner": {
+    "title": "Impostazioni dei proprietari di attività",
+    "inputs": {
+      "intermediaryExternalId": "ID esterno dell'intermediario",
+      "notSet": "Non impostato, si applica il valore predefinito di Fineract"
+    },
+    "buttons": {
+      "sellToInvestor": "Vendi all'investitore",
+      "cancelBuyBack": "Annulla riacquisto"
+    },
+    "status": {
+      "PENDING": "Vendita richiesta",
+      "PENDING_INTERMEDIATE": "Vendita all'intermediario richiesta",
+      "ACTIVE": "Detenuto dall'investitore",
+      "ACTIVE_INTERMEDIATE": "Detenuto dall'intermediario",
+      "BUYBACK": "Riacquisto",
+      "BUYBACK_WAITING": "Riacquisto richiesto",
+      "BUYBACK_INTERMEDIATE": "Riacquisto dall'intermediario",
+      "BUYBACK_INTERMEDIATE_WAITING": "Riacquisto dall'intermediario richiesto",
+      "DECLINED": "Rifiutato",
+      "CANCELLED": "Annullato"
+    },
+    "settings": {
+      "SETTLEMENT_MODEL": "Modello di regolamento",
+      "EXCLUDED_TRANSACTION_TYPES": "Tipi di transazione esclusi",
+      "CAPITALIZED_INCOME_AMORTIZATION_STRATEGY": "Ammortamento dei proventi capitalizzati",
+      "BUY_DOWN_FEE_AMORTIZATION_STRATEGY": "Ammortamento della commissione di riduzione del tasso"
+    },
+    "settingHints": {
+      "SETTLEMENT_MODEL": "Stabilisce se un prestito viene venduto direttamente all'investitore o prima a un intermediario.",
+      "EXCLUDED_TRANSACTION_TYPES": "Le transazioni di questi tipi sono escluse dalla contabilità e dai report del proprietario dell'attività."
+    },
+    "values": {
+      "DEFAULT_SETTLEMENT": "Vendita diretta all'investitore",
+      "DELAYED_SETTLEMENT": "Vendita tramite intermediario",
+      "DEFERRED": "Differito",
+      "IMMEDIATE": "Immediato"
+    },
+    "hints": {
+      "productSettings": "Queste impostazioni vengono copiate su un prestito alla prima vendita. Le modifiche successive non riguardano i prestiti già venduti.",
+      "settingsUnavailable": "Questo server Fineract non offre le impostazioni dei proprietari di attività oppure non è stato possibile caricarle.",
+      "delayedSettlement": "Questo prestito viene venduto tramite un intermediario: prima all'intermediario, poi all'investitore.",
+      "settlementUnknown": "Non è stato possibile caricare le impostazioni di regolamento di questo prestito, quindi alcune azioni potrebbero mancare. Ricarica la pagina per riprovare.",
+      "transfersIncomplete": "Non è stato possibile caricare tutti i trasferimenti di questo prestito, quindi non sono disponibili azioni. Ricarica la pagina per riprovare.",
+      "waitingWithoutCancel": "La richiesta viene eseguita alla chiusura della giornata nella data di regolamento. Fineract non può annullare una vendita a un intermediario né un riacquisto da esso.",
+      "intermediarySale": "Il prestito passa prima all'intermediario. Una volta eseguita la vendita, è possibile venderlo all'investitore.",
+      "investorSale": "Il prestito passa dall'intermediario all'investitore.",
+      "notAvailable": "Questa azione non è al momento disponibile per il prestito. Consulta la scheda Proprietario della risorsa esterna per lo stato attuale."
+    }
   },
   "creditProductPolicy": {
     "title": "Configurazione unificata del credito",

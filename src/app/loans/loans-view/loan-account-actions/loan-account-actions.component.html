@@ -128,8 +128,8 @@
     <mifosx-charge-off [dataObject]="actionButtonData"></mifosx-charge-off>
   }
 }
-@if (actions['Sell Loan'] || actions['Buy Back Loan']) {
-  <mifosx-asset-transfer-loan></mifosx-asset-transfer-loan>
+@if (actions['Sell Loan'] || actions['Sell to Intermediary'] || actions['Buy Back Loan']) {
+  <mifosx-asset-transfer-loan [dataObject]="actionButtonData"></mifosx-asset-transfer-loan>
 }
 @if (actions['Re-Age']) {
   <mifosx-loan-reaging [dataObject]="actionButtonData"></mifosx-loan-reaging>

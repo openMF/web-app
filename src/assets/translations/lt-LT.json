@@ -2402,6 +2402,7 @@
       "Search Instructions": "Paieškos instrukcijos",
       "Select All": "Pasirinkti viską",
       "Sell Loan": "Parduoti paskolą",
+      "Sell to Intermediary": "Parduoti tarpininkui",
       "Settle Cash": "Atsiskaityti grynaisiais",
       "Setup Accounting": "Nustatykite apskaitą",
       "Setup Funds and Reports": "Nustatykite lėšas ir ataskaitas",
@@ -5855,6 +5856,7 @@
       "Select Item": "Pasirinkti elementą",
       "Self Service": "Savitarna",
       "Sell Loan": "Parduodu Paskola",
+      "Sell to Intermediary": "Parduoti tarpininkui",
       "Settings": "Nustatymai",
       "Sign Out": "Atsijungti",
       "System": "Sistema",
@@ -13320,6 +13322,56 @@
     "incomplete": "Kai kurių paskolų nepavyko įkelti. Rezultatai neišsamūs.",
     "exporting": "Eksportuojama…",
     "exportFailed": "Nepavyko eksportuoti paskolų. Bandykite dar kartą."
+  },
+  "assetOwner": {
+    "title": "Turto savininkų nustatymai",
+    "inputs": {
+      "intermediaryExternalId": "Tarpininko išorinis ID",
+      "notSet": "Nenustatyta, taikoma numatytoji „Fineract“ reikšmė"
+    },
+    "buttons": {
+      "sellToInvestor": "Parduoti investuotojui",
+      "cancelBuyBack": "Atšaukti atpirkimą"
+    },
+    "status": {
+      "PENDING": "Paprašyta parduoti",
+      "PENDING_INTERMEDIATE": "Paprašyta parduoti tarpininkui",
+      "ACTIVE": "Priklauso investuotojui",
+      "ACTIVE_INTERMEDIATE": "Priklauso tarpininkui",
+      "BUYBACK": "Atpirkimas",
+      "BUYBACK_WAITING": "Paprašyta atpirkti",
+      "BUYBACK_INTERMEDIATE": "Atpirkimas iš tarpininko",
+      "BUYBACK_INTERMEDIATE_WAITING": "Paprašyta atpirkti iš tarpininko",
+      "DECLINED": "Atmesta",
+      "CANCELLED": "Atšaukta"
+    },
+    "settings": {
+      "SETTLEMENT_MODEL": "Atsiskaitymo modelis",
+      "EXCLUDED_TRANSACTION_TYPES": "Neįtraukiami operacijų tipai",
+      "CAPITALIZED_INCOME_AMORTIZATION_STRATEGY": "Kapitalizuotų pajamų amortizacija",
+      "BUY_DOWN_FEE_AMORTIZATION_STRATEGY": "Palūkanų sumažinimo mokesčio amortizacija"
+    },
+    "settingHints": {
+      "SETTLEMENT_MODEL": "Nustato, ar paskola parduodama tiesiai investuotojui, ar pirmiausia tarpininkui.",
+      "EXCLUDED_TRANSACTION_TYPES": "Šių tipų operacijos neįtraukiamos į turto savininko apskaitą ir ataskaitas."
+    },
+    "values": {
+      "DEFAULT_SETTLEMENT": "Tiesioginis pardavimas investuotojui",
+      "DELAYED_SETTLEMENT": "Pardavimas per tarpininką",
+      "DEFERRED": "Atidėta",
+      "IMMEDIATE": "Iš karto"
+    },
+    "hints": {
+      "productSettings": "Šie nustatymai nukopijuojami į paskolą ją pirmą kartą parduodant. Vėlesni pakeitimai jau parduotoms paskoloms netaikomi.",
+      "settingsUnavailable": "Šis „Fineract“ serveris nesiūlo turto savininkų nustatymų arba jų nepavyko įkelti.",
+      "delayedSettlement": "Ši paskola parduodama per tarpininką: pirmiausia tarpininkui, paskui investuotojui.",
+      "settlementUnknown": "Nepavyko įkelti šios paskolos atsiskaitymo nustatymų, todėl gali trūkti kai kurių veiksmų. Įkelkite puslapį iš naujo ir bandykite dar kartą.",
+      "transfersIncomplete": "Nepavyko įkelti visų šios paskolos perleidimų, todėl veiksmai nesiūlomi. Įkelkite puslapį iš naujo ir bandykite dar kartą.",
+      "waitingWithoutCancel": "Prašymas įvykdomas uždarant dieną atsiskaitymo datą. „Fineract“ negali atšaukti pardavimo tarpininkui arba atpirkimo iš jo.",
+      "intermediarySale": "Paskola pirmiausia pereina tarpininkui. Įvykdžius šį pardavimą, ją galėsite parduoti investuotojui.",
+      "investorSale": "Paskola pereina iš tarpininko investuotojui.",
+      "notAvailable": "Šis veiksmas paskolai šiuo metu negalimas. Dabartinę būseną rasite skirtuke „Išorinis turto savininkas“."
+    }
   },
   "creditProductPolicy": {
     "title": "Vieninga kredito konfigūracija",

@@ -76,7 +76,7 @@ import { LoanReschedulesResolver } from './common-resolvers/loan-reschedules.res
 import { RescheduleLoanTabComponent } from './loans-view/reschedule-loan-tab/reschedule-loan-tab.component';
 import { AdjustLoanChargeComponent } from './loans-view/loan-account-actions/adjust-loan-charge/adjust-loan-charge.component';
 import { ExternalAssetOwnerTabComponent } from './loans-view/external-asset-owner-tab/external-asset-owner-tab.component';
-import { ExternalAssetOwnerResolver } from './common-resolvers/external-asset-owner.resolver';
+import { ExternalAssetOwnerTransferStateResolver } from './common-resolvers/external-asset-owner-transfer-state.resolver';
 import { ExternalAssetOwnerActiveTransferResolver } from './common-resolvers/external-asset-owner-active-transfer.resolver';
 import { LoanCollateralsResolver } from './common-resolvers/loan-collaterals.resolver';
 import { LoanGuarantorsTabComponent } from './loans-view/loan-guarantors-tab/loan-guarantors-tab.component';
@@ -398,7 +398,7 @@ const routes: Routes = [
             data: { title: 'External Asset Owner', breadcrumb: 'External Asset Owner', routeParamBreadcrumb: false },
             resolve: {
               activeTransferData: ExternalAssetOwnerActiveTransferResolver,
-              loanTransfersData: ExternalAssetOwnerResolver
+              transferState: ExternalAssetOwnerTransferStateResolver
             }
           },
           {
@@ -536,8 +536,11 @@ const routes: Routes = [
           title: 'Loan Account Actions',
           breadcrumb: 'action',
           routeParamBreadcrumb: 'action',
-          // Rebuild the page for another loan, so nothing entered for one loan is sent to the next.
-          reuseByParam: 'loanId'
+          // Rebuild the page for another loan or action, so nothing entered for one is sent to the next.
+          reuseByParam: [
+            'loanId',
+            'action'
+          ]
         },
         resolve: {
           actionButtonData: LoanActionButtonResolver
@@ -606,7 +609,6 @@ const routes: Routes = [
     GLIMViewResolver,
     GSIMAccountsResolver,
     GLIMLoanTemplateResolver,
-    ExternalAssetOwnerResolver,
     LoanDelinquencyDataResolver,
     LoanTermVariationsResolver,
     LoanDeferredIncomeDataResolver,

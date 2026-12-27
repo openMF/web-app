@@ -2403,6 +2403,7 @@
       "Search Instructions": "Pokyny pro vyhledávání",
       "Select All": "Vybrat vše",
       "Sell Loan": "Prodat půjčku",
+      "Sell to Intermediary": "Prodat zprostředkovateli",
       "Settle Cash": "Vyrovnat hotovost",
       "Setup Accounting": "Nastavení účetnictví",
       "Setup Funds and Reports": "Nastavení fondů a sestav",
@@ -5856,6 +5857,7 @@
       "Select Item": "Vybrat položku",
       "Self Service": "Samoobsluha",
       "Sell Loan": "Prodej Půjčky",
+      "Sell to Intermediary": "Prodat zprostředkovateli",
       "Settings": "Nastavení",
       "Sign Out": "Odhlásit se",
       "System": "Systém",
@@ -13322,6 +13324,56 @@
     "incomplete": "Některé úvěry se nenačetly. Výsledky jsou neúplné.",
     "exporting": "Probíhá export…",
     "exportFailed": "Úvěry se nepodařilo exportovat. Zkuste to znovu."
+  },
+  "assetOwner": {
+    "title": "Nastavení vlastníků aktiv",
+    "inputs": {
+      "intermediaryExternalId": "Externí ID zprostředkovatele",
+      "notSet": "Nenastaveno, platí výchozí hodnota Fineract"
+    },
+    "buttons": {
+      "sellToInvestor": "Prodat investorovi",
+      "cancelBuyBack": "Zrušit zpětný odkup"
+    },
+    "status": {
+      "PENDING": "Prodej vyžádán",
+      "PENDING_INTERMEDIATE": "Prodej zprostředkovateli vyžádán",
+      "ACTIVE": "V držení investora",
+      "ACTIVE_INTERMEDIATE": "V držení zprostředkovatele",
+      "BUYBACK": "Zpětný odkup",
+      "BUYBACK_WAITING": "Zpětný odkup vyžádán",
+      "BUYBACK_INTERMEDIATE": "Zpětný odkup od zprostředkovatele",
+      "BUYBACK_INTERMEDIATE_WAITING": "Zpětný odkup od zprostředkovatele vyžádán",
+      "DECLINED": "Zamítnuto",
+      "CANCELLED": "Zrušeno"
+    },
+    "settings": {
+      "SETTLEMENT_MODEL": "Model vypořádání",
+      "EXCLUDED_TRANSACTION_TYPES": "Vyloučené typy transakcí",
+      "CAPITALIZED_INCOME_AMORTIZATION_STRATEGY": "Amortizace kapitalizovaných výnosů",
+      "BUY_DOWN_FEE_AMORTIZATION_STRATEGY": "Amortizace poplatku za snížení sazby"
+    },
+    "settingHints": {
+      "SETTLEMENT_MODEL": "Určuje, zda se půjčka prodává přímo investorovi, nebo nejprve zprostředkovateli.",
+      "EXCLUDED_TRANSACTION_TYPES": "Transakce těchto typů se nezahrnují do účetnictví a výkazů vlastníka aktiv."
+    },
+    "values": {
+      "DEFAULT_SETTLEMENT": "Přímý prodej investorovi",
+      "DELAYED_SETTLEMENT": "Prodej přes zprostředkovatele",
+      "DEFERRED": "Odložená",
+      "IMMEDIATE": "Okamžitá"
+    },
+    "hints": {
+      "productSettings": "Tato nastavení se do půjčky zkopírují při jejím prvním prodeji. Pozdější změny se již prodaných půjček netýkají.",
+      "settingsUnavailable": "Tento server Fineract nastavení vlastníků aktiv nenabízí nebo je nebylo možné načíst.",
+      "delayedSettlement": "Tato půjčka se prodává přes zprostředkovatele: nejprve zprostředkovateli, poté investorovi.",
+      "settlementUnknown": "Nastavení vypořádání této půjčky se nepodařilo načíst, proto mohou některé akce chybět. Načtěte stránku znovu.",
+      "transfersIncomplete": "Nepodařilo se načíst všechny převody této půjčky, proto se nenabízejí žádné akce. Načtěte stránku znovu.",
+      "waitingWithoutCancel": "Požadavek se provede při denní uzávěrce v den vypořádání. Fineract nemůže zrušit prodej zprostředkovateli ani zpětný odkup od něj.",
+      "intermediarySale": "Půjčka přejde nejprve na zprostředkovatele. Po provedení tohoto prodeje ji můžete prodat investorovi.",
+      "investorSale": "Půjčka přejde ze zprostředkovatele na investora.",
+      "notAvailable": "Tato akce není pro půjčku nyní dostupná. Aktuální stav najdete na kartě Externí vlastník aktiv."
+    }
   },
   "creditProductPolicy": {
     "title": "Jednotná konfigurace úvěru",

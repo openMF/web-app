@@ -2405,6 +2405,7 @@
       "Search Instructions": "Instrucciones de búsqueda",
       "Select All": "Seleccionar todo",
       "Sell Loan": "Vender el Crédito",
+      "Sell to Intermediary": "Vender a intermediario",
       "Settle Cash": "Liquidar efectivo",
       "Setup Accounting": "Configurar contabilidad",
       "Setup Funds and Reports": "Configurar fondos y reportes",
@@ -5852,6 +5853,7 @@
       "Select Item": "Seleccionar elemento",
       "Self Service": "Autoservicio",
       "Sell Loan": "Vender Crédito",
+      "Sell to Intermediary": "Vender a intermediario",
       "Settings": "Ajustes",
       "Sign Out": "Salir",
       "System": "Sistema",
@@ -13459,6 +13461,56 @@
     "incomplete": "No se pudieron cargar algunos créditos. Los resultados están incompletos.",
     "exporting": "Exportando…",
     "exportFailed": "No se pudieron exportar los créditos. Inténtalo de nuevo."
+  },
+  "assetOwner": {
+    "title": "Configuración de propietarios de activos",
+    "inputs": {
+      "intermediaryExternalId": "ID externo del intermediario",
+      "notSet": "Sin definir, se aplica el valor predeterminado de Fineract"
+    },
+    "buttons": {
+      "sellToInvestor": "Vender al inversionista",
+      "cancelBuyBack": "Cancelar recompra"
+    },
+    "status": {
+      "PENDING": "Venta solicitada",
+      "PENDING_INTERMEDIATE": "Venta al intermediario solicitada",
+      "ACTIVE": "En poder del inversionista",
+      "ACTIVE_INTERMEDIATE": "En poder del intermediario",
+      "BUYBACK": "Recompra",
+      "BUYBACK_WAITING": "Recompra solicitada",
+      "BUYBACK_INTERMEDIATE": "Recompra al intermediario",
+      "BUYBACK_INTERMEDIATE_WAITING": "Recompra al intermediario solicitada",
+      "DECLINED": "Rechazado",
+      "CANCELLED": "Cancelado"
+    },
+    "settings": {
+      "SETTLEMENT_MODEL": "Modelo de liquidación",
+      "EXCLUDED_TRANSACTION_TYPES": "Tipos de transacción excluidos",
+      "CAPITALIZED_INCOME_AMORTIZATION_STRATEGY": "Amortización de ingresos capitalizados",
+      "BUY_DOWN_FEE_AMORTIZATION_STRATEGY": "Amortización de comisiones de reducción de tasa"
+    },
+    "settingHints": {
+      "SETTLEMENT_MODEL": "Determina si un crédito se vende directamente al inversionista o primero a un intermediario.",
+      "EXCLUDED_TRANSACTION_TYPES": "Las transacciones de estos tipos no se incluyen en la contabilidad ni en los informes del propietario de activos."
+    },
+    "values": {
+      "DEFAULT_SETTLEMENT": "Venta directa al inversionista",
+      "DELAYED_SETTLEMENT": "Venta a través de un intermediario",
+      "DEFERRED": "Diferida",
+      "IMMEDIATE": "Inmediata"
+    },
+    "hints": {
+      "productSettings": "Estas opciones se copian a un crédito en su primera venta. Los cambios posteriores no afectan a los créditos ya vendidos.",
+      "settingsUnavailable": "Este servidor de Fineract no ofrece la configuración de propietarios de activos o no se pudo cargar.",
+      "delayedSettlement": "Este crédito se vende a través de un intermediario: primero al intermediario y luego al inversionista.",
+      "settlementUnknown": "No se pudo cargar la configuración de liquidación de este crédito, por lo que pueden faltar algunas acciones. Recargue la página para intentarlo de nuevo.",
+      "transfersIncomplete": "No se pudieron cargar todas las transferencias de este crédito, por lo que no se ofrecen acciones. Recargue la página para intentarlo de nuevo.",
+      "waitingWithoutCancel": "La solicitud se ejecuta en el cierre del día en la fecha de liquidación. Fineract no puede cancelar una venta a un intermediario ni una recompra a este.",
+      "intermediarySale": "El crédito pasa primero al intermediario. Una vez ejecutada la venta, puede venderlo al inversionista.",
+      "investorSale": "El crédito pasa del intermediario al inversionista.",
+      "notAvailable": "Esta acción no está disponible para el crédito en este momento. Consulte la pestaña Propietario de activos externos para ver su estado actual."
+    }
   },
   "creditProductPolicy": {
     "title": "Configuración unificada de crédito",

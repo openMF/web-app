@@ -16,6 +16,7 @@ import { LoansService } from '../loans.service';
 import { OrganizationService } from 'app/organization/organization.service';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
 import { ProductsService } from 'app/products/products.service';
+import { ExternalAssetOwnerService } from '../services/external-asset-owner.service';
 import { LoanActionButtonResolver } from './loan-action-button.resolver';
 
 describe('LoanActionButtonResolver', () => {
@@ -23,6 +24,7 @@ describe('LoanActionButtonResolver', () => {
   let loansService: jest.Mocked<LoansService>;
   let productsService: { getLoanProduct: jest.Mock<any> };
   let clientsService: { getClientAccountData: jest.Mock<any> };
+  let externalAssetOwnerService: { retrieveTransferState: jest.Mock<any> };
 
   const routeFor = (action: string, productType: string | null = null) =>
     ({
@@ -40,6 +42,7 @@ describe('LoanActionButtonResolver', () => {
     } as any;
     productsService = { getLoanProduct: jest.fn() };
     clientsService = { getClientAccountData: jest.fn() };
+    externalAssetOwnerService = { retrieveTransferState: jest.fn() };
 
     TestBed.configureTestingModule({
       providers: [
@@ -48,11 +51,27 @@ describe('LoanActionButtonResolver', () => {
         { provide: OrganizationService, useValue: {} },
         { provide: LoanProductService, useValue: { isLoanProduct: true } },
         { provide: ProductsService, useValue: productsService },
-        { provide: ClientsService, useValue: clientsService }
+        { provide: ClientsService, useValue: clientsService },
+        { provide: ExternalAssetOwnerService, useValue: externalAssetOwnerService }
       ]
     });
 
     resolver = TestBed.inject(LoanActionButtonResolver);
+  });
+
+  it.each([
+    'Sell Loan',
+    'Sell to Intermediary',
+    'Buy Back Loan'
+  ])('loads what Fineract accepts next for %s', (action) => {
+    const state = { delayedSettlement: true, current: null as any, commands: ['intermediarySale'] };
+    externalAssetOwnerService.retrieveTransferState.mockReturnValue(of(state));
+    const emitted: any[] = [];
+
+    resolver.resolve(routeFor(action)).subscribe((data) => emitted.push(data));
+
+    expect(externalAssetOwnerService.retrieveTransferState).toHaveBeenCalledWith('7');
+    expect(emitted).toEqual([state]);
   });
 
   it('loads the loan for Add Interest Pause so the page works after a reload', () => {

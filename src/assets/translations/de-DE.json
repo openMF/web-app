@@ -2404,6 +2404,7 @@
       "Search Instructions": "Suchanweisungen",
       "Select All": "Wählen Sie Alle",
       "Sell Loan": "Kredite verkaufen",
+      "Sell to Intermediary": "An Vermittler verkaufen",
       "Settle Cash": "Bargeld begleichen",
       "Setup Accounting": "Buchhaltung einrichten",
       "Setup Funds and Reports": "Richten Sie Fonds und Berichte ein",
@@ -5857,6 +5858,7 @@
       "Select Item": "Element auswählen",
       "Self Service": "Selbstbedienung",
       "Sell Loan": "Darlehen verkaufen",
+      "Sell to Intermediary": "An Vermittler verkaufen",
       "Settings": "Einstellungen",
       "Sign Out": "Abmelden",
       "System": "System",
@@ -13322,6 +13324,56 @@
     "incomplete": "Einige Kredite konnten nicht geladen werden. Die Ergebnisse sind unvollständig.",
     "exporting": "Export läuft…",
     "exportFailed": "Kredite konnten nicht exportiert werden. Versuchen Sie es erneut."
+  },
+  "assetOwner": {
+    "title": "Einstellungen für Asset-Eigentümer",
+    "inputs": {
+      "intermediaryExternalId": "Externe ID des Vermittlers",
+      "notSet": "Nicht festgelegt, es gilt der Fineract-Standard"
+    },
+    "buttons": {
+      "sellToInvestor": "An Investor verkaufen",
+      "cancelBuyBack": "Rückkauf stornieren"
+    },
+    "status": {
+      "PENDING": "Verkauf beantragt",
+      "PENDING_INTERMEDIATE": "Verkauf an Vermittler beantragt",
+      "ACTIVE": "Beim Investor",
+      "ACTIVE_INTERMEDIATE": "Beim Vermittler",
+      "BUYBACK": "Rückkauf",
+      "BUYBACK_WAITING": "Rückkauf beantragt",
+      "BUYBACK_INTERMEDIATE": "Rückkauf vom Vermittler",
+      "BUYBACK_INTERMEDIATE_WAITING": "Rückkauf vom Vermittler beantragt",
+      "DECLINED": "Abgelehnt",
+      "CANCELLED": "Storniert"
+    },
+    "settings": {
+      "SETTLEMENT_MODEL": "Abwicklungsmodell",
+      "EXCLUDED_TRANSACTION_TYPES": "Ausgeschlossene Transaktionsarten",
+      "CAPITALIZED_INCOME_AMORTIZATION_STRATEGY": "Amortisation kapitalisierter Erträge",
+      "BUY_DOWN_FEE_AMORTIZATION_STRATEGY": "Amortisation der Buy-Down-Gebühr"
+    },
+    "settingHints": {
+      "SETTLEMENT_MODEL": "Legt fest, ob ein Kredit direkt an den Investor oder zuerst an einen Vermittler verkauft wird.",
+      "EXCLUDED_TRANSACTION_TYPES": "Transaktionen dieser Arten werden in der Buchhaltung und den Berichten des Asset-Eigentümers nicht berücksichtigt."
+    },
+    "values": {
+      "DEFAULT_SETTLEMENT": "Direkter Verkauf an den Investor",
+      "DELAYED_SETTLEMENT": "Verkauf über einen Vermittler",
+      "DEFERRED": "Aufgeschoben",
+      "IMMEDIATE": "Sofort"
+    },
+    "hints": {
+      "productSettings": "Diese Einstellungen werden beim ersten Verkauf auf den Kredit übertragen. Spätere Änderungen wirken sich nicht auf bereits verkaufte Kredite aus.",
+      "settingsUnavailable": "Dieser Fineract-Server bietet keine Einstellungen für Asset-Eigentümer an oder sie konnten nicht geladen werden.",
+      "delayedSettlement": "Dieser Kredit wird über einen Vermittler verkauft: zuerst an den Vermittler, dann an den Investor.",
+      "settlementUnknown": "Die Abwicklungseinstellungen dieses Kredits konnten nicht geladen werden, daher fehlen möglicherweise einige Aktionen. Laden Sie die Seite neu, um es erneut zu versuchen.",
+      "transfersIncomplete": "Es konnten nicht alle Übertragungen dieses Kredits geladen werden, daher werden keine Aktionen angeboten. Laden Sie die Seite neu, um es erneut zu versuchen.",
+      "waitingWithoutCancel": "Der Antrag wird beim Tagesabschluss am Abwicklungsdatum ausgeführt. Fineract kann einen Verkauf an einen Vermittler oder einen Rückkauf von ihm nicht stornieren.",
+      "intermediarySale": "Der Kredit geht zuerst an den Vermittler. Nach Ausführung dieses Verkaufs können Sie ihn an den Investor verkaufen.",
+      "investorSale": "Der Kredit geht vom Vermittler an den Investor.",
+      "notAvailable": "Diese Aktion ist für den Kredit derzeit nicht verfügbar. Den aktuellen Stand finden Sie auf der Registerkarte „Externer Asset-Eigentümer“."
+    }
   },
   "creditProductPolicy": {
     "title": "Einheitliche Kreditkonfiguration",

@@ -347,7 +347,10 @@ export class LoansAccountButtonConfiguration {
           },
           {
             name: 'Sell Loan',
-            taskPermissionName: 'SALE_LOAN'
+            taskPermissionName: [
+              'SALE_LOAN',
+              'INTERMEDIARYSALE_LOAN'
+            ]
           }
         ];
         if (!this.isContractTermination(substatus)) {
