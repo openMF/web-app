@@ -64,7 +64,7 @@ export class ViewClosureComponent {
       data: { deleteContext: `accounting closure ${this.glAccountClosure.id}` }
     });
     deleteAccountingClosureDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.accountingService.deleteAccountingClosure(this.glAccountClosure.id).subscribe(() => {
           this.router.navigate(['/accounting/closing-entries']);
         });
