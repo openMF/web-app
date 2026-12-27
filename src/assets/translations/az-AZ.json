@@ -7936,6 +7936,32 @@
     "numberStepper": {
       "decrease": "{{label}} azalt",
       "increase": "{{label}} artır"
+    },
+    "payoffCalculator": {
+      "title": "Ödəniş kalkulyatoru",
+      "intro": "Kredit yaratmadan ödəniş cədvəlinə baxın. Məbləği, faiz dərəcəsini və başlanğıc tarixini, sonra isə ya ödəniş sayını, ya da dövr üzrə ödənişi daxil edin.",
+      "Weeks": "Həftə",
+      "Months": "Ay",
+      "Annual Interest Rate": "İllik faiz dərəcəsi",
+      "Frequency Unit": "Dövr",
+      "Calculate by": "Hesablama üsulu",
+      "Number of installments": "Ödəniş sayı",
+      "Fixed payment": "Sabit ödəniş",
+      "Payment per period": "Dövr üzrə ödəniş",
+      "fixedPaymentHint": "Məbləğ tam ödənilənə qədər hər dövr ödənilir. Hər dövrün faizini örtməlidir.",
+      "Calculate": "Hesabla",
+      "Repayment Schedule": "Ödəniş cədvəli",
+      "Installments": "Ödənişlər",
+      "Total Principal": "Cəmi əsas məbləğ",
+      "Total Interest": "Cəmi faiz",
+      "Total Repayment": "Cəmi ödəniş",
+      "Interest Due": "Ödəniləcək faiz",
+      "Total": "Cəmi",
+      "Actual": "Faktiki",
+      "mustBeGreaterThanZero": "0-dan böyük olmalıdır",
+      "maxDecimals": "Ən çox {{decimals}} onluq rəqəm istifadə edin",
+      "periodRange": "1 ilə {{max}} arasında tam ədəd daxil edin",
+      "termTooLong": "Müddət çox uzundur. Bu tezlik üçün ən çox {{max}} ödəniş istifadə edin."
     }
   },
   "languages": {

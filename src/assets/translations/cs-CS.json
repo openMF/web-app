@@ -8264,6 +8264,32 @@
     "numberStepper": {
       "decrease": "Snížit {{label}}",
       "increase": "Zvýšit {{label}}"
+    },
+    "payoffCalculator": {
+      "title": "Kalkulačka splácení",
+      "intro": "Zobrazte splátkový kalendář bez vytvoření úvěru. Zadejte částku, úrokovou sazbu a datum zahájení a poté počet splátek nebo platbu za období.",
+      "Weeks": "Týdny",
+      "Months": "Měsíce",
+      "Annual Interest Rate": "Roční úroková sazba",
+      "Frequency Unit": "Období",
+      "Calculate by": "Vypočítat podle",
+      "Number of installments": "Počet splátek",
+      "Fixed payment": "Pevná platba",
+      "Payment per period": "Platba za období",
+      "fixedPaymentHint": "Platí se každé období, dokud není částka splacena. Musí pokrýt úrok každého období.",
+      "Calculate": "Vypočítat",
+      "Repayment Schedule": "Splátkový kalendář",
+      "Installments": "Splátky",
+      "Total Principal": "Jistina celkem",
+      "Total Interest": "Úrok celkem",
+      "Total Repayment": "Splátky celkem",
+      "Interest Due": "Splatný úrok",
+      "Total": "Celkem",
+      "Actual": "Skutečný",
+      "mustBeGreaterThanZero": "Musí být větší než 0",
+      "maxDecimals": "Použijte nejvýše {{decimals}} desetinných míst",
+      "periodRange": "Zadejte celé číslo od 1 do {{max}}",
+      "termTooLong": "Doba splácení je příliš dlouhá. Pro tuto frekvenci použijte nejvýše {{max}} splátek."
     }
   },
   "languages": {

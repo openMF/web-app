@@ -8263,6 +8263,32 @@
     "numberStepper": {
       "decrease": "Decrease {{label}}",
       "increase": "Increase {{label}}"
+    },
+    "payoffCalculator": {
+      "title": "Payoff Calculator",
+      "intro": "Preview a repayment schedule without creating a loan. Enter the amount, interest rate and start date, then either the number of installments or the payment per period.",
+      "Weeks": "Weeks",
+      "Months": "Months",
+      "Annual Interest Rate": "Annual Interest Rate",
+      "Frequency Unit": "Period",
+      "Calculate by": "Calculate by",
+      "Number of installments": "Number of installments",
+      "Fixed payment": "Fixed payment",
+      "Payment per period": "Payment per period",
+      "fixedPaymentHint": "Paid every period until the amount is paid off. It must cover each period's interest.",
+      "Calculate": "Calculate",
+      "Repayment Schedule": "Repayment Schedule",
+      "Installments": "Installments",
+      "Total Principal": "Total Principal",
+      "Total Interest": "Total Interest",
+      "Total Repayment": "Total Repayment",
+      "Interest Due": "Interest Due",
+      "Total": "Total",
+      "Actual": "Actual",
+      "mustBeGreaterThanZero": "Must be greater than 0",
+      "maxDecimals": "Use at most {{decimals}} decimal places",
+      "periodRange": "Enter a whole number from 1 to {{max}}",
+      "termTooLong": "The term is too long. Use at most {{max}} installments for this frequency."
     }
   },
   "languages": {

@@ -8262,6 +8262,32 @@
     "numberStepper": {
       "decrease": "Diminuisci {{label}}",
       "increase": "Aumenta {{label}}"
+    },
+    "payoffCalculator": {
+      "title": "Calcolatore di estinzione",
+      "intro": "Visualizza un piano di rimborso senza creare un prestito. Inserisci importo, tasso di interesse e data di inizio, poi il numero di rate o il pagamento per periodo.",
+      "Weeks": "Settimane",
+      "Months": "Mesi",
+      "Annual Interest Rate": "Tasso di interesse annuo",
+      "Frequency Unit": "Periodo",
+      "Calculate by": "Calcola per",
+      "Number of installments": "Numero di rate",
+      "Fixed payment": "Pagamento fisso",
+      "Payment per period": "Pagamento per periodo",
+      "fixedPaymentHint": "Pagato ogni periodo fino all'estinzione dell'importo. Deve coprire gli interessi di ogni periodo.",
+      "Calculate": "Calcola",
+      "Repayment Schedule": "Piano di rimborso",
+      "Installments": "Rate",
+      "Total Principal": "Capitale totale",
+      "Total Interest": "Interessi totali",
+      "Total Repayment": "Rimborso totale",
+      "Interest Due": "Interessi dovuti",
+      "Total": "Totale",
+      "Actual": "Effettivo",
+      "mustBeGreaterThanZero": "Deve essere maggiore di 0",
+      "maxDecimals": "Usa al massimo {{decimals}} decimali",
+      "periodRange": "Inserisci un numero intero da 1 a {{max}}",
+      "termTooLong": "La durata è troppo lunga. Usa al massimo {{max}} rate per questa frequenza."
     }
   },
   "languages": {

@@ -8264,6 +8264,32 @@
     "numberStepper": {
       "decrease": "{{label}} verringern",
       "increase": "{{label}} erhöhen"
+    },
+    "payoffCalculator": {
+      "title": "Tilgungsrechner",
+      "intro": "Zeigen Sie einen Tilgungsplan an, ohne einen Kredit anzulegen. Geben Sie Betrag, Zinssatz und Startdatum ein und dann entweder die Anzahl der Raten oder die Zahlung pro Periode.",
+      "Weeks": "Wochen",
+      "Months": "Monate",
+      "Annual Interest Rate": "Jährlicher Zinssatz",
+      "Frequency Unit": "Periode",
+      "Calculate by": "Berechnen nach",
+      "Number of installments": "Anzahl der Raten",
+      "Fixed payment": "Feste Zahlung",
+      "Payment per period": "Zahlung pro Periode",
+      "fixedPaymentHint": "Wird jede Periode gezahlt, bis der Betrag getilgt ist. Sie muss die Zinsen jeder Periode decken.",
+      "Calculate": "Berechnen",
+      "Repayment Schedule": "Tilgungsplan",
+      "Installments": "Raten",
+      "Total Principal": "Kapital gesamt",
+      "Total Interest": "Zinsen gesamt",
+      "Total Repayment": "Rückzahlung gesamt",
+      "Interest Due": "Fällige Zinsen",
+      "Total": "Gesamt",
+      "Actual": "Tatsächlich",
+      "mustBeGreaterThanZero": "Muss größer als 0 sein",
+      "maxDecimals": "Höchstens {{decimals}} Dezimalstellen verwenden",
+      "periodRange": "Geben Sie eine ganze Zahl von 1 bis {{max}} ein",
+      "termTooLong": "Die Laufzeit ist zu lang. Verwenden Sie bei dieser Frequenz höchstens {{max}} Raten."
     }
   },
   "languages": {

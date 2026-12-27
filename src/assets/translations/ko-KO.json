@@ -8262,6 +8262,32 @@
     "numberStepper": {
       "decrease": "{{label}} 줄이기",
       "increase": "{{label}} 늘리기"
+    },
+    "payoffCalculator": {
+      "title": "상환 계산기",
+      "intro": "대출을 만들지 않고 상환 일정을 미리 봅니다. 금액, 이자율, 시작일을 입력한 다음 할부 횟수 또는 기간당 상환액을 입력하세요.",
+      "Weeks": "주",
+      "Months": "개월",
+      "Annual Interest Rate": "연이율",
+      "Frequency Unit": "기간 단위",
+      "Calculate by": "계산 기준",
+      "Number of installments": "할부 횟수",
+      "Fixed payment": "고정 상환액",
+      "Payment per period": "기간당 상환액",
+      "fixedPaymentHint": "금액을 모두 상환할 때까지 매 기간 납부합니다. 각 기간의 이자를 충당해야 합니다.",
+      "Calculate": "계산",
+      "Repayment Schedule": "상환 일정",
+      "Installments": "할부",
+      "Total Principal": "총 원금",
+      "Total Interest": "총 이자",
+      "Total Repayment": "총 상환액",
+      "Interest Due": "이자",
+      "Total": "합계",
+      "Actual": "실제",
+      "mustBeGreaterThanZero": "0보다 커야 합니다",
+      "maxDecimals": "소수점 이하 최대 {{decimals}}자리까지 사용하세요",
+      "periodRange": "1부터 {{max}}까지의 정수를 입력하세요",
+      "termTooLong": "기간이 너무 깁니다. 이 빈도에서는 할부를 최대 {{max}}회까지 사용하세요."
     }
   },
   "languages": {

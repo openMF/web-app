@@ -8262,6 +8262,32 @@
     "numberStepper": {
       "decrease": "Diminuir {{label}}",
       "increase": "Aumentar {{label}}"
+    },
+    "payoffCalculator": {
+      "title": "Calculadora de liquidação",
+      "intro": "Pré-visualize um plano de reembolso sem criar um empréstimo. Introduza o montante, a taxa de juro e a data de início e, depois, o número de prestações ou o pagamento por período.",
+      "Weeks": "Semanas",
+      "Months": "Meses",
+      "Annual Interest Rate": "Taxa de juro anual",
+      "Frequency Unit": "Período",
+      "Calculate by": "Calcular por",
+      "Number of installments": "Número de prestações",
+      "Fixed payment": "Pagamento fixo",
+      "Payment per period": "Pagamento por período",
+      "fixedPaymentHint": "Pago em cada período até o montante estar liquidado. Tem de cobrir os juros de cada período.",
+      "Calculate": "Calcular",
+      "Repayment Schedule": "Plano de reembolso",
+      "Installments": "Prestações",
+      "Total Principal": "Capital total",
+      "Total Interest": "Juros totais",
+      "Total Repayment": "Reembolso total",
+      "Interest Due": "Juros devidos",
+      "Total": "Total",
+      "Actual": "Real",
+      "mustBeGreaterThanZero": "Tem de ser superior a 0",
+      "maxDecimals": "Use no máximo {{decimals}} casas decimais",
+      "periodRange": "Introduza um número inteiro de 1 a {{max}}",
+      "termTooLong": "O prazo é demasiado longo. Use no máximo {{max}} prestações para esta frequência."
     }
   },
   "languages": {

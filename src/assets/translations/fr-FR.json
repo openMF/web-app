@@ -8262,6 +8262,32 @@
     "numberStepper": {
       "decrease": "Diminuer {{label}}",
       "increase": "Augmenter {{label}}"
+    },
+    "payoffCalculator": {
+      "title": "Calculateur de remboursement",
+      "intro": "Prévisualisez un échéancier sans créer de prêt. Saisissez le montant, le taux d'intérêt et la date de début, puis soit le nombre d'échéances, soit le paiement par période.",
+      "Weeks": "Semaines",
+      "Months": "Mois",
+      "Annual Interest Rate": "Taux d'intérêt annuel",
+      "Frequency Unit": "Période",
+      "Calculate by": "Calculer selon",
+      "Number of installments": "Nombre d'échéances",
+      "Fixed payment": "Paiement fixe",
+      "Payment per period": "Paiement par période",
+      "fixedPaymentHint": "Payé à chaque période jusqu'au remboursement complet. Il doit couvrir les intérêts de chaque période.",
+      "Calculate": "Calculer",
+      "Repayment Schedule": "Échéancier",
+      "Installments": "Échéances",
+      "Total Principal": "Capital total",
+      "Total Interest": "Intérêts totaux",
+      "Total Repayment": "Remboursement total",
+      "Interest Due": "Intérêts dus",
+      "Total": "Total",
+      "Actual": "Réel",
+      "mustBeGreaterThanZero": "Doit être supérieur à 0",
+      "maxDecimals": "Utilisez au plus {{decimals}} décimales",
+      "periodRange": "Saisissez un nombre entier de 1 à {{max}}",
+      "termTooLong": "La durée est trop longue. Utilisez au plus {{max}} échéances pour cette fréquence."
     }
   },
   "languages": {
