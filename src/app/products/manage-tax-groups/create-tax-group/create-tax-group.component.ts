@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import {
   UntypedFormGroup,
   UntypedFormBuilder,
@@ -86,6 +86,7 @@ export class CreateTaxGroupComponent implements OnInit {
   private dialog = inject(MatDialog);
   private settingsService = inject(SettingsService);
   private translateService = inject(TranslateService);
+  private cdr = inject(ChangeDetectorRef);
 
   /** Minimum start date allowed. */
   minDate = new Date(2000, 0, 1);
@@ -170,8 +171,9 @@ export class CreateTaxGroupComponent implements OnInit {
     };
     const taxComponentDialogRef = this.dialog.open(FormDialogComponent, { data });
     taxComponentDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         this.taxComponentsDataSource = this.taxComponentsDataSource.concat(response.data.value);
+        this.cdr.markForCheck();
       }
     });
   }
@@ -204,10 +206,11 @@ export class CreateTaxGroupComponent implements OnInit {
     };
     const taxComponentDialogRef = this.dialog.open(FormDialogComponent, { data });
     taxComponentDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const updatedMemeber = { ...taxComponent, ...response.data.value };
         this.taxComponentsDataSource.splice(this.taxComponentsDataSource.indexOf(taxComponent), 1, updatedMemeber);
         this.taxComponentsDataSource = this.taxComponentsDataSource.concat([]);
+        this.cdr.markForCheck();
       }
     });
   }
@@ -220,9 +223,10 @@ export class CreateTaxGroupComponent implements OnInit {
       data: { deleteContext: `this` }
     });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.taxComponentsDataSource.splice(index, 1);
         this.taxComponentsDataSource = this.taxComponentsDataSource.concat([]);
+        this.cdr.markForCheck();
       }
     });
   }
