@@ -7,11 +7,16 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { TranslateService } from '@ngx-translate/core';
+import { DecimalPipe } from '@angular/common';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faEdit, faUndo } from '@fortawesome/free-solid-svg-icons';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import { ClientsService } from 'app/clients/clients.service';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { AlertService } from 'app/core/alert/alert.service';
 import { MatDialog } from '@angular/material/dialog';
-import { ActivatedRoute, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { ActivatedRoute, Router, provideRouter } from '@angular/router';
+import { defer, Observable, of, Subject, throwError } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -28,6 +33,8 @@ describe('SavingsTransactionGeneralTabComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: SavingsService, useValue: stubs.savingsService ?? {} },
+        { provide: ClientsService, useValue: {} },
+        { provide: AuthenticationService, useValue: { getCredentials: (): null => null } },
         {
           provide: Dates,
           useValue: { parseDate: (value: any) => new Date(value), formatDate: () => '10 December 2026' }
@@ -125,5 +132,111 @@ describe('SavingsTransactionGeneralTabComponent', () => {
       expect(alertService.alert).not.toHaveBeenCalled();
       expect(router.navigate).toHaveBeenCalled();
     });
+  });
+});
+
+describe('SavingsTransactionGeneralTabComponent for a withdrawal of a client', () => {
+  /** Renders the buttons of withdrawal 3 while the client charges paid from savings are read. */
+  function render(paidCharges$: Observable<Map<number, number>>) {
+    TestBed.configureTestingModule({
+      imports: [
+        SavingsTransactionGeneralTabComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        provideRouter([]),
+        DecimalPipe,
+        { provide: ClientsService, useValue: { getChargesPaidFromSavings: () => paidCharges$ } },
+        { provide: SavingsService, useValue: {} },
+        { provide: MatDialog, useValue: {} },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
+        { provide: Dates, useValue: { angularToMomentFormat: () => '' } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              savingsAccountTransaction: {
+                id: 3,
+                amount: 20,
+                currency: { code: 'USD' },
+                reversed: false,
+                transactionType: { value: 'Withdrawal', withdrawal: true }
+              }
+            }),
+            parent: {
+              snapshot: {
+                params: { savingAccountId: '9' },
+                data: { savingsAccountData: { clientId: 100, status: { active: true } } }
+              }
+            }
+          }
+        }
+      ]
+    });
+    TestBed.inject(FaIconLibrary).addIcons(faEdit, faUndo);
+    const fixture = TestBed.createComponent(SavingsTransactionGeneralTabComponent);
+    fixture.detectChanges();
+    return fixture;
+  }
+
+  const buttons = (element: HTMLElement) =>
+    Array.from(element.querySelectorAll('.transaction-buttons .mat-mdc-raised-button')).map((button) =>
+      button.textContent?.trim()
+    );
+
+  it('links to the client charge instead of offering Undo and Edit', () => {
+    const paidCharges = new Map([
+      [
+        3,
+        40
+      ]
+    ]);
+    const element: HTMLElement = render(of(paidCharges)).nativeElement;
+
+    expect(buttons(element)).toEqual(['labels.buttons.Undo from Client Charge']);
+    expect(element.querySelector('.transaction-buttons a')?.getAttribute('href')).toBe(
+      '/clients/100/charges/40?savingsTransactionId=3'
+    );
+  });
+
+  it('offers Undo and Edit only once the withdrawal is known to have paid no charge', () => {
+    const paidCharges$ = new Subject<Map<number, number>>();
+    const fixture = render(paidCharges$);
+    expect(buttons(fixture.nativeElement)).toEqual([]);
+
+    paidCharges$.next(new Map());
+    fixture.detectChanges();
+
+    expect(buttons(fixture.nativeElement)).toEqual([
+      'labels.buttons.Edit',
+      'labels.buttons.Undo'
+    ]);
+  });
+
+  it('offers Undo and Edit as before when the client charges cannot be read, says so and can retry', () => {
+    let answer$: Observable<Map<number, number>> = throwError(() => ({ status: 500 }));
+    const fixture = render(defer(() => answer$));
+    const alert = () => fixture.nativeElement.querySelector('[role="alert"]');
+    expect(alert().textContent).toContain('labels.text.Client charge of the withdrawal could not be checked');
+
+    expect(buttons(fixture.nativeElement)).toEqual([
+      'labels.buttons.Edit',
+      'labels.buttons.Undo'
+    ]);
+
+    answer$ = of(
+      new Map([
+        [
+          3,
+          40
+        ]
+      ])
+    );
+    alert().querySelector('button').click();
+    fixture.detectChanges();
+
+    expect(alert()).toBeNull();
+    expect(buttons(fixture.nativeElement)).toEqual(['labels.buttons.Undo from Client Charge']);
   });
 });

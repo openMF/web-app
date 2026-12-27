@@ -216,7 +216,7 @@
           <button
             mat-icon-button
             [matMenuTriggerFor]="transactionMenu"
-            (menuOpened)="checkUndoTransfer(transaction)"
+            (menuOpened)="checkUndo(transaction)"
             aria-label=""
             class="action-button"
           >
@@ -227,7 +227,7 @@
               <mat-icon><fa-icon icon="eye" size="sm"></fa-icon></mat-icon>
               <span>{{ 'labels.text.View Transaction' | translate }}</span>
             </button>
-            @if (!transaction.reversed && !transaction.transfer) {
+            @if (!transaction.reversed && !transaction.transfer && chargeWithdrawals.canChange(transaction)) {
               <span>
                 <button
                   mat-menu-item
@@ -236,6 +236,19 @@
                 >
                   <mat-icon><fa-icon icon="undo" size="sm"></fa-icon></mat-icon>
                   <span>{{ 'tooltips.Undo Transaction' | translate }}</span>
+                </button>
+              </span>
+            }
+            @if (chargeWithdrawals.chargeRoute(transaction); as chargeRoute) {
+              <span>
+                <button
+                  mat-menu-item
+                  *mifosxHasPermission="'UNDOTRANSACTION_SAVINGSACCOUNT'"
+                  [routerLink]="chargeRoute"
+                  [queryParams]="{ savingsTransactionId: transaction.id }"
+                >
+                  <mat-icon><fa-icon icon="undo" size="sm"></fa-icon></mat-icon>
+                  <span>{{ 'labels.buttons.Undo from Client Charge' | translate }}</span>
                 </button>
               </span>
             }

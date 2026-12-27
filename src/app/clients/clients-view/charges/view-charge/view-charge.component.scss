@@ -21,6 +21,11 @@
   text-decoration-style: double;
 }
 
+.requested-payment {
+  background-color: color-mix(in srgb, var(--mat-sys-primary, #1074b9) 16%, transparent);
+  box-shadow: inset 4px 0 0 var(--mat-sys-primary, #1074b9);
+}
+
 .share-account-tables {
   display: flex;
   justify-content: space-between;

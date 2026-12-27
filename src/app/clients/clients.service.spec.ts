@@ -341,6 +341,92 @@ describe('ClientsService', () => {
     });
   });
 
+  describe('Charges paid from savings', () => {
+    it('should read only the savings accounts and leave errors to the caller', async () => {
+      const resultPromise = firstValueFrom(service.getClientSavingsAccounts(123));
+
+      const req = httpMock.expectOne((r) => r.url === '/clients/123/accounts' && r.method === 'GET');
+      expect(req.request.params.get('fields')).toBe('savingsAccounts');
+      expect(req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+
+      req.flush({ savingsAccounts: [{ id: 1, accountNo: '000000001' }] });
+      expect(await resultPromise).toEqual([{ id: 1, accountNo: '000000001' }]);
+    });
+
+    it('should return no accounts for a client without savings', async () => {
+      const resultPromise = firstValueFrom(service.getClientSavingsAccounts(123));
+
+      httpMock.expectOne((r) => r.url === '/clients/123/accounts').flush({});
+      expect(await resultPromise).toEqual([]);
+    });
+
+    describe('per savings withdrawal', () => {
+      const payment = (id: number) => ({
+        id,
+        clientChargeId: 40,
+        savingsAccountId: 9,
+        savingsTransactionId: 1000 + id
+      });
+      const payments = (from: number, count: number) => Array.from({ length: count }, (_, i) => payment(from + i));
+      const expectPage = (offset: number) => {
+        const req = httpMock.expectOne((r) => r.url === '/clients/123/transactions' && r.method === 'GET');
+        expect(req.request.params.get('limit')).toBe('100');
+        expect(req.request.params.get('offset')).toBe(String(offset));
+        expect(req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+        return req;
+      };
+
+      it('should map each withdrawal to the charge it paid and leave out cash payments', async () => {
+        const resultPromise = firstValueFrom(service.getChargesPaidFromSavings(123));
+
+        expectPage(0).flush({
+          totalFilteredRecords: 2,
+          pageItems: [
+            payment(1),
+            { id: 2, clientChargeId: 41 }
+          ]
+        });
+
+        expect([...(await resultPromise)]).toEqual([
+          [
+            1001,
+            40
+          ]
+        ]);
+      });
+
+      it('should read every page', async () => {
+        const resultPromise = firstValueFrom(service.getChargesPaidFromSavings(123));
+
+        expectPage(0).flush({ totalFilteredRecords: 205, pageItems: payments(1, 100) });
+        expectPage(100).flush({ totalFilteredRecords: 205, pageItems: payments(101, 100) });
+        expectPage(200).flush({ totalFilteredRecords: 205, pageItems: payments(201, 5) });
+
+        const charges = await resultPromise;
+        expect(charges.size).toBe(205);
+        expect(charges.get(1205)).toBe(40);
+      });
+
+      it('should stop at an empty page', async () => {
+        const resultPromise = firstValueFrom(service.getChargesPaidFromSavings(123));
+
+        expectPage(0).flush({ totalFilteredRecords: 150, pageItems: payments(1, 100) });
+        expectPage(100).flush({ totalFilteredRecords: 150, pageItems: [] });
+
+        expect((await resultPromise).size).toBe(100);
+      });
+
+      it('should fail, and not return a part of the charges, when a later page fails', async () => {
+        const resultPromise = firstValueFrom(service.getChargesPaidFromSavings(123));
+
+        expectPage(0).flush({ totalFilteredRecords: 150, pageItems: payments(1, 100) });
+        expectPage(100).flush(null, { status: 500, statusText: 'Server Error' });
+
+        await expect(resultPromise).rejects.toMatchObject({ status: 500 });
+      });
+    });
+  });
+
   describe('External National ID lookup', () => {
     it('should post the ID to the backend and leave errors to the caller', async () => {
       const resultPromise = firstValueFrom(service.lookupExternalNationalId('TEST010101HDFXXX01'));

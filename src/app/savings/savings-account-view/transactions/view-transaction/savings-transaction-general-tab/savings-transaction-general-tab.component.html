@@ -31,6 +31,19 @@
       </button>
     </span>
   }
+  @if (chargeWithdrawals.chargeRoute(transactionData); as chargeRoute) {
+    <span>
+      <a
+        mat-raised-button
+        color="primary"
+        *mifosxHasPermission="'UNDOTRANSACTION_SAVINGSACCOUNT'"
+        [routerLink]="chargeRoute"
+        [queryParams]="{ savingsTransactionId: transactionData.id }"
+      >
+        <fa-icon icon="undo" class="m-r-10"></fa-icon>{{ 'labels.buttons.Undo from Client Charge' | translate }}
+      </a>
+    </span>
+  }
   @if (allowUndo()) {
     <span>
       <button
@@ -44,6 +57,15 @@
     </span>
   }
 </div>
+
+@if (chargeWithdrawals.loadFailed()) {
+  <div class="container m-b-20" role="alert">
+    {{ 'labels.text.Client charge of the withdrawal could not be checked' | translate }}
+    <button type="button" mat-button (click)="chargeWithdrawals.check(transactionData)">
+      {{ 'labels.buttons.Retry' | translate }}
+    </button>
+  </div>
+}
 
 <div class="container">
   <mat-card>
