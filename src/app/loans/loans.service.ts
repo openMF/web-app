@@ -267,8 +267,16 @@ export class LoansService {
     return this.http.post(`/loans/${loanId}/guarantors`, data);
   }
 
-  deleteGuarantor(loanId: any, guarantorId: any): Observable<any> {
-    return this.http.delete(`/loans/${loanId}/guarantors/${guarantorId}`);
+  /**
+   * Fineract deletes a guarantor who pledged savings only through the active pledge. On an approved or
+   * active loan it then releases the amount held on the savings account.
+   */
+  deleteGuarantor(loanId: any, guarantor: { id: any; guarantorFundingDetails?: any[] }): Observable<any> {
+    const pledge = guarantor.guarantorFundingDetails?.find(
+      (funding: any) => funding.status?.code === 'guarantorFundStatusType.active'
+    );
+    const params = pledge ? new HttpParams().set('guarantorFundingId', pledge.id) : undefined;
+    return this.http.delete(`/loans/${loanId}/guarantors/${guarantor.id}`, { params });
   }
 
   updateGuarantor(loanId: string, guarantorId: any, data: any): Observable<any> {

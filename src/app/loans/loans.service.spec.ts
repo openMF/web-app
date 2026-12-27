@@ -563,3 +563,63 @@ describe('LoansService - post-dated checks', () => {
     req.flush({});
   });
 });
+
+describe('LoansService.deleteGuarantor', () => {
+  let service: LoansService;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        LoansService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
+        { provide: Dates, useValue: { formatDate: () => '23 December 2026' } }
+      ]
+    });
+    service = TestBed.inject(LoansService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  it('names the active pledge of a guarantor who pledged savings', () => {
+    const guarantor = {
+      id: 5,
+      guarantorFundingDetails: [
+        { id: 2, status: { id: 300, code: 'guarantorFundStatusType.withdrawn', value: 'WITHDRAWN' } },
+        { id: 3, status: { id: 100, code: 'guarantorFundStatusType.active', value: 'ACTIVE' } }
+      ]
+    };
+
+    service.deleteGuarantor('39', guarantor).subscribe();
+
+    const req = httpMock.expectOne((r) => r.method === 'DELETE' && r.url === '/loans/39/guarantors/5');
+    expect(req.request.params.get('guarantorFundingId')).toBe('3');
+    req.flush({ loanId: 39, resourceId: 5, subResourceId: 3 });
+  });
+
+  it('sends no pledge when no pledge of the guarantor is active', () => {
+    const guarantor = {
+      id: 7,
+      guarantorFundingDetails: [
+        { id: 4, status: { id: 300, code: 'guarantorFundStatusType.withdrawn', value: 'WITHDRAWN' } }
+      ]
+    };
+
+    service.deleteGuarantor('39', guarantor).subscribe();
+
+    const req = httpMock.expectOne((r) => r.method === 'DELETE' && r.url === '/loans/39/guarantors/7');
+    expect(req.request.params.keys()).toEqual([]);
+    req.flush({ loanId: 39, resourceId: 7 });
+  });
+
+  it('sends no pledge for a guarantor without one', () => {
+    service.deleteGuarantor('39', { id: 6 }).subscribe();
+
+    const req = httpMock.expectOne((r) => r.method === 'DELETE' && r.url === '/loans/39/guarantors/6');
+    expect(req.request.params.keys()).toEqual([]);
+    req.flush({ loanId: 39, resourceId: 6 });
+  });
+});

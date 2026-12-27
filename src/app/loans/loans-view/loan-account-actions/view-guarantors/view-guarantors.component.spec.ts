@@ -116,9 +116,9 @@ describe('ViewGuarantorsComponent', () => {
     const component = createComponent();
     cdrStub.markForCheck.mockClear();
 
-    component.deleteGuarantor(1);
+    component.deleteGuarantor(resolvedGuarantors[0]);
 
-    expect(loansServiceStub.deleteGuarantor).toHaveBeenCalledWith(LOAN_ID, 1);
+    expect(loansServiceStub.deleteGuarantor).toHaveBeenCalledWith(LOAN_ID, resolvedGuarantors[0]);
     expect(loansServiceStub.getGuarantors).toHaveBeenCalledWith(LOAN_ID);
     expect(component.guarantorDetails).toBe(remainingGuarantors);
     expect(cdrStub.markForCheck).toHaveBeenCalled();
@@ -128,7 +128,7 @@ describe('ViewGuarantorsComponent', () => {
     dialogStub.open.mockReturnValue({ afterClosed: () => of(undefined) });
     const component = createComponent();
 
-    component.deleteGuarantor(1);
+    component.deleteGuarantor(resolvedGuarantors[0]);
 
     expect(loansServiceStub.deleteGuarantor).not.toHaveBeenCalled();
     expect(loansServiceStub.getGuarantors).not.toHaveBeenCalled();
