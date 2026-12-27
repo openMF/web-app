@@ -7,24 +7,24 @@
  */
 
 .container {
-  max-width: 37rem;
+  max-width: 960px;
+}
 
-  .content {
-    div {
-      margin: 0.8rem 0;
-      overflow-wrap: break-word;
-    }
+.bucket-ranges-header {
+  margin-top: 24px;
+
+  .flex-20 {
+    padding-right: 32px;
+    text-align: right;
   }
 }
 
 .bucket-range {
-  height: 2rem;
-  vertical-align: middle;
+  height: 32px;
 }
 
 .r-value {
-  margin: 0 !important;
-  padding: 0 !important;
-  text-align: right !important;
-  padding-right: 35px !important;
+  padding-right: 32px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }

@@ -797,7 +797,9 @@ const routes: Routes = [
                 },
                 {
                   path: ':bucketId',
-                  data: { title: 'View Delinquency Bucket', routeParamBreadcrumb: 'id' },
+                  data: { title: 'View Delinquency Bucket', routeParamBreadcrumb: 'id', reuseByParam: 'bucketId' },
+                  // Load the bucket again after an edit, so the page does not show the old ranges.
+                  runGuardsAndResolvers: 'always',
                   resolve: {
                     delinquencyBucket: DelinquencyBucketComponentsResolver
                   },

@@ -1,0 +1,76 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<header class="picker-header">
+  <h3 class="mat-h3" id="picker-title">{{ 'labels.heading.Delinquency Ranges' | translate }}</h3>
+  <span class="picker-count" aria-live="polite">
+    {{ 'labels.text.Jobs selected' | translate: { count: picked().length } }}
+  </span>
+  <button type="button" mat-button [disabled]="!picked().length" (click)="clear()">
+    {{ 'labels.buttons.Clear All' | translate }}
+  </button>
+</header>
+
+@if (options().length) {
+  <!-- The bucket so far -->
+  <div class="picker-row picker-result">
+    <span class="picker-result-title">{{ 'labels.inputs.Delinquency Bucket' | translate }}</span>
+    <div class="picker-chart">
+      <mifosx-aging-timeline [ranges]="picked()" [scale]="scale()" [axis]="true"></mifosx-aging-timeline>
+      @if (!picked().length) {
+        <p class="picker-hint">{{ 'labels.heading.It is required to add at least one Range' | translate }}</p>
+      }
+    </div>
+  </div>
+
+  <ul class="picker-rows" aria-labelledby="picker-title">
+    @for (row of rows(); track row.range.id) {
+      <li class="picker-row" [class.picker-picked]="row.isPicked" [class.picker-blocked]="row.conflicts">
+        <div class="picker-option">
+          <mat-checkbox
+            #checkbox
+            [checked]="row.isPicked"
+            [disabled]="!!row.conflicts"
+            [aria-describedby]="'picker-days-' + row.range.id"
+            (change)="toggle(row.range.id)"
+          >
+            {{ row.range.classification }}
+          </mat-checkbox>
+          <span class="picker-days" [id]="'picker-days-' + row.range.id">
+            {{ row.days }} {{ 'labels.inputs.Days' | translate }}
+            @if (row.conflicts) {
+              <strong class="picker-conflict">
+                {{ 'errors.http.conflict.title' | translate }}: {{ row.conflicts }}
+              </strong>
+            }
+          </span>
+        </div>
+        <label class="picker-chart" [attr.for]="checkbox.inputId">
+          <span
+            class="picker-bar"
+            [class.picker-bar-open]="row.segment.to === null"
+            [style.margin-inline-start.%]="row.segment.start"
+            [style.width.%]="row.segment.width"
+          ></span>
+        </label>
+      </li>
+    }
+  </ul>
+} @else {
+  <div class="picker-empty">
+    <p>{{ 'labels.text.Define delinquency day ranges' | translate }}</p>
+    <a
+      mat-raised-button
+      color="primary"
+      routerLink="/products/delinquency-bucket-configurations/ranges/create"
+      *mifosxHasPermission="'CREATE_DELINQUENCY_RANGE'"
+    >
+      {{ 'labels.text.Create Delinquency Range' | translate }}
+    </a>
+  </div>
+}

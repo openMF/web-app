@@ -6,93 +6,112 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import {
-  MatTableDataSource,
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow
-} from '@angular/material/table';
+/** Angular Imports. */
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl } from '@angular/forms';
+import { MatPrefix } from '@angular/material/form-field';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatSlider, MatSliderThumb } from '@angular/material/slider';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
-import { MatMenu, MatMenuTrigger, MatMenuItem } from '@angular/material/menu';
-import { DelinquencyBucketBaseComponent } from '../delinquency-base.component';
+import { TranslateService } from '@ngx-translate/core';
 
+/** rxjs Imports. */
+import { map } from 'rxjs/operators';
+
+/** Custom Imports. */
+import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { DelinquencyBucketBaseComponent } from '../delinquency-base.component';
+import { AgingRange, formatDays, rangeOnDay, toScale, toSegments } from './aging-timeline/aging-scale';
+import { AgingTimelineComponent } from './aging-timeline/aging-timeline.component';
+
+interface DelinquencyBucket {
+  id: number;
+  name: string;
+  bucketType?: { id: string };
+  ranges?: AgingRange[];
+}
+
+/**
+ * Delinquency Buckets component.
+ *
+ * Every bucket is a lane on one line of delinquent days, so their ranges can be compared. The slider
+ * shows in which range of each bucket a loan falls after some number of days.
+ */
 @Component({
   selector: 'mifosx-delinquency-bucket',
   templateUrl: './delinquency-bucket.component.html',
   styleUrls: ['./delinquency-bucket.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
+    AgingTimelineComponent,
     FaIconComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator,
     MatMenu,
+    MatMenuItem,
     MatMenuTrigger,
-    MatMenuItem
+    MatPrefix,
+    MatSlider,
+    MatSliderThumb
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class DelinquencyBucketComponent extends DelinquencyBucketBaseComponent implements OnInit {
-  delinquencyBucketData: any;
-  /** Columns to be displayed in delinquency bucket table. */
-  displayedColumns: string[] = [
-    'name',
-    'bucketType'
-  ];
-  /** Data source for delinquency bucket table. */
-  dataSource: MatTableDataSource<any>;
+export class DelinquencyBucketComponent extends DelinquencyBucketBaseComponent {
+  private translateService = inject(TranslateService);
 
-  /** Paginator for delinquency bucket table. */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  /** Sorter for delinquency bucket table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
+  readonly buckets = toSignal(
+    this.route.data.pipe(map((data) => (data['delinquencyBuckets'] ?? []) as DelinquencyBucket[])),
+    { initialValue: [] as DelinquencyBucket[] }
+  );
+  readonly searchControl = new FormControl('', { nonNullable: true });
+  private readonly search = toSignal(this.searchControl.valueChanges, { initialValue: '' });
+  private readonly langChange = toSignal(this.translateService.onLangChange);
 
-  constructor() {
-    super();
-    this.route.data.subscribe((data: { delinquencyBuckets: any }) => {
-      this.delinquencyBucketData = data.delinquencyBuckets;
-    });
+  /** One scale for all the buckets. It doesn't change with the search, so the lanes stay in place. */
+  readonly scale = computed(() => toScale(this.buckets().flatMap((bucket) => bucket.ranges ?? [])));
+  /** The delinquent days of the loan to look up. */
+  readonly day = signal(1);
+  readonly sliderDay = computed(() => Math.min(this.day(), this.scale().end));
+
+  readonly lanes = computed(() => {
+    // The search also looks in the translated types, so it has to run again in another language.
+    this.langChange();
+    const words = this.search().toLowerCase().split(/\s+/).filter(Boolean);
+    return this.buckets()
+      .filter((bucket) => {
+        const text = this.searchText(bucket);
+        return words.every((word) => text.includes(word));
+      })
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((bucket) => ({
+        id: bucket.id,
+        name: bucket.name,
+        type: this.bucketTypeLabel(bucket.bucketType?.id ?? ''),
+        queryParams: { bucketType: this.bucketType(bucket.bucketType?.id ?? '') || null },
+        ranges: bucket.ranges ?? [],
+        gaps: toSegments(bucket.ranges ?? [], this.scale())
+          .filter((segment) => !segment.range)
+          .map((segment) => formatDays(segment.from, segment.to))
+          .join(', '),
+        match: rangeOnDay(bucket.ranges ?? [], this.day())
+      }));
+  });
+
+  /** Looks up another day. An empty or invalid field keeps the last one. */
+  setDay(value: string | number) {
+    const day = Math.floor(Number(value));
+    if (day >= 1) {
+      this.day.set(day);
+    }
   }
 
-  ngOnInit(): void {
-    this.setDatasource();
-  }
-
-  /**
-   * Filters data in delinquency bucket table based on passed value.
-   * @param {string} filterValue Value to filter data.
-   */
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-  }
-
-  /**
-   * Initializes the data source, paginator and sorter for delinquency bucket table.
-   */
-  setDatasource() {
-    this.dataSource = new MatTableDataSource(this.delinquencyBucketData);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
+  private searchText(bucket: DelinquencyBucket): string {
+    const type = this.bucketTypeLabel(bucket.bucketType?.id ?? '');
+    return [
+      bucket.name,
+      type && this.translateService.instant('labels.catalogs.' + type),
+      ...(bucket.ranges ?? []).map((range) => range.classification)
+    ]
+      .join(' ')
+      .toLowerCase();
   }
 }
