@@ -93,7 +93,12 @@ export class CentersViewComponent implements OnInit, OnDestroy {
       this.centerViewData = data.centerViewData;
       this.centerDatatables = data.centerDatatables;
       this.meetingData = !!this.centerViewData?.collectionMeetingCalendar;
-      this.reloadContext = `center-${this.centerViewData.id}`;
+      const reloadContext = `center-${this.centerViewData.id}`;
+      // The route data is sent again on every tab change, so listen for reloads only once.
+      if (reloadContext === this.reloadContext) {
+        return;
+      }
+      this.reloadContext = reloadContext;
 
       // Subscribe to reload events after we have the center ID
       this.dataReloadService

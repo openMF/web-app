@@ -58,6 +58,9 @@ const routes: Routes = [
           resolve: {
             centerViewData: CenterViewResolver
           },
+          // The center id does not change while moving around inside the center, so the resolver is
+          // told to run again. Without this the page keeps showing the data from before an action.
+          runGuardsAndResolvers: 'always',
           children: [
             {
               path: '',

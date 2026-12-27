@@ -87,7 +87,12 @@ export class GroupsViewComponent implements OnInit, OnDestroy {
     this.route.data.pipe(takeUntil(this.destroy$)).subscribe((data: { groupViewData: any; groupDatatables: any }) => {
       this.groupViewData = data.groupViewData;
       this.groupDatatables = data.groupDatatables;
-      this.reloadContext = `group-${this.groupViewData.id}`;
+      const reloadContext = `group-${this.groupViewData.id}`;
+      // The route data is sent again on every tab change, so listen for reloads only once.
+      if (reloadContext === this.reloadContext) {
+        return;
+      }
+      this.reloadContext = reloadContext;
 
       // Subscribe to reload events after we have the group ID
       this.dataReloadService
