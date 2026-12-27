@@ -161,9 +161,23 @@ export class LoanGuarantorsTabComponent implements OnInit {
             ...result,
             guarantorTypeId: guarantorData.guarantorType.id
           };
+          // Fineract only changes the fields that are in the request, so an address or phone field that had a value
+          // and was cleared goes as an empty string. Other empty fields are left out, which keeps the saved value.
+          const clearableFields = [
+            'addressLine1',
+            'addressLine2',
+            'city',
+            'zip',
+            'mobileNumber',
+            'housePhoneNumber'
+          ];
           Object.keys(payload).forEach((key) => {
             if (payload[key] === '' || payload[key] === null || payload[key] === undefined) {
-              delete payload[key];
+              if (clearableFields.includes(key) && guarantorData[key]) {
+                payload[key] = '';
+              } else {
+                delete payload[key];
+              }
             }
           });
           this.loansService.updateGuarantor(this.loanId, guarantorData.id, payload).subscribe(() => {
