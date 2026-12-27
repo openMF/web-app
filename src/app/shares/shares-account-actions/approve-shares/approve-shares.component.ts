@@ -177,11 +177,12 @@ export class ApproveSharesComponent implements OnInit {
             if (this.pendingApproval.handle(response)) {
               return;
             }
-            const share = this.sharesData.find((element) => element.id === id);
-            const index = this.sharesData.indexOf(share);
-            this.sharesData.splice(index, 1);
-            this.dataSource.data = this.sharesData;
-            this.sharesTableRef.renderRows();
+            const index = this.sharesData.findIndex((element) => element.id === id);
+            if (index !== -1) {
+              this.sharesData.splice(index, 1);
+              this.dataSource.data = this.sharesData;
+              this.sharesTableRef.renderRows();
+            }
           });
       }
     });

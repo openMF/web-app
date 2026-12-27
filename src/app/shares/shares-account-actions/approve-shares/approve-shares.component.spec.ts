@@ -76,6 +76,13 @@ describe('ApproveSharesComponent', () => {
     expect(component.sharesData).toEqual([pendingShare]);
   });
 
+  it('should not remove the last share when the approved id is not found', () => {
+    component.approve(999);
+
+    expect(component.sharesData).toEqual([pendingShare]);
+    expect(component.sharesTableRef.renderRows).not.toHaveBeenCalled();
+  });
+
   it.each([
     [
       'transactionDate',
