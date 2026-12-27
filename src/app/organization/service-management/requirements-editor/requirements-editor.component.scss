@@ -1,0 +1,78 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.requirements-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+
+    h3 {
+      margin: 0 0 8px;
+    }
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .heading p,
+  .hint {
+    color: var(--ds-text-2);
+  }
+
+  .rows {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+.requirement {
+  padding: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  background: var(--ds-surface);
+
+  .row-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .handle {
+    cursor: move;
+    color: var(--ds-text-2);
+  }
+
+  .row-actions {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  .fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+
+    mat-form-field {
+      flex: 1 1 240px;
+    }
+
+    .wide {
+      flex-basis: 100%;
+    }
+  }
+}

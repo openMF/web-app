@@ -12003,7 +12003,17 @@
       "unavailable": "Horaires de l’agence indisponibles.",
       "invalid": "Les horaires de l’agence contiennent des données non valides.",
       "error": "Les horaires de l’agence n’ont pas pu être chargés."
-    }
+    },
+    "notLinked": "Non lié",
+    "linkToCatalog": "Lier au catalogue",
+    "linkHint": "Le service reprendra le nom et les exigences du catalogue. Ses horaires ne changent pas.",
+    "offered": "Proposé ici",
+    "requirementCount": "Exigences : {{count}}",
+    "requirementsUnavailable": "Les exigences n’ont pas pu être chargées.",
+    "catalogService": "Service du catalogue",
+    "available": "Disponibles à l’ajout",
+    "noneAvailable": "Il ne reste aucun service actif du catalogue à ajouter.",
+    "catalogForbidden": "Vous n’êtes pas autorisé à consulter le catalogue de services."
   },
   "depositDetails": {
     "depositAmount": "Montant à déposer",
@@ -14163,5 +14173,99 @@
     "ordinaryInterest": "Intérêts ordinaires",
     "lateInterest": "Intérêts de retard",
     "otherPenalties": "Autres pénalités"
+  },
+  "serviceManagement": {
+    "title": "Gestion des services",
+    "description": "Définissez les services proposés par les agences et ce que les clients doivent présenter.",
+    "createTitle": "Créer un service",
+    "editTitle": "Modifier le service",
+    "fields": {
+      "code": "Code",
+      "name": "Nom",
+      "category": "Catégorie",
+      "noCategory": "Aucune catégorie",
+      "description": "Description",
+      "customerInstructions": "Instructions pour le client",
+      "status": "Statut",
+      "actions": "Actions",
+      "type": "Type",
+      "documentTypes": "Types de documents acceptés",
+      "requirementDescription": "Description présentée au client",
+      "mandatory": "Obligatoire"
+    },
+    "hints": {
+      "code": "Le code ne peut plus être modifié une fois le service attribué à une agence.",
+      "customerInstructions": "Indiquez aux clients comment se préparer pour ce service.",
+      "noCategories": "Pour proposer des catégories, ajoutez des valeurs au code « {{code}} » dans Système > Codes.",
+      "categoriesUnavailable": "Les catégories n’ont pas pu être chargées."
+    },
+    "filters": {
+      "search": "Rechercher par code ou nom",
+      "allCategories": "Toutes les catégories",
+      "ALL": "Tous",
+      "ACTIVE": "Actifs",
+      "INACTIVE": "Inactifs"
+    },
+    "status": {
+      "active": "Actif",
+      "inactive": "Inactif"
+    },
+    "actions": {
+      "activate": "Activer",
+      "deactivate": "Désactiver"
+    },
+    "requirements": {
+      "title": "Exigences",
+      "description": "Ce que le client doit présenter, dans l’ordre affiché.",
+      "add": "Ajouter une exigence",
+      "item": "Exigence {{number}}",
+      "moveUp": "Monter l’exigence {{number}}",
+      "moveDown": "Descendre l’exigence {{number}}",
+      "remove": "Retirer l’exigence {{number}}",
+      "empty": "Ce service n’a pas encore d’exigences.",
+      "documentTypesUnavailable": "Les types de documents n’ont pas pu être chargés. Les sélections existantes sont conservées."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "Pièce d’identité",
+      "PROOF_OF_ADDRESS": "Justificatif de domicile",
+      "REFERENCE_NUMBER": "Numéro de référence",
+      "DOCUMENT": "Document",
+      "OTHER": "Autre"
+    },
+    "states": {
+      "loading": "Chargement des services…",
+      "loadingService": "Chargement du service…",
+      "unavailable": "Le catalogue de services n’est pas disponible sur ce serveur.",
+      "empty": "Aucun service n’a encore été créé.",
+      "noMatches": "Aucun service ne correspond aux filtres."
+    },
+    "dialogs": {
+      "activateTitle": "Activer le service",
+      "activate": "Proposer à nouveau « {{name}} » aux agences",
+      "deactivateTitle": "Désactiver le service",
+      "deactivate": "Ne plus proposer « {{name}} » dans toutes les agences",
+      "inUseTitle": "Ce service est utilisé",
+      "deactivateInstead": "« {{name}} » est attribué à au moins une agence et ne peut donc pas être supprimé. Le désactiver à la place"
+    },
+    "notices": {
+      "activated": "« {{name}} » est actif.",
+      "deactivated": "« {{name}} » est inactif.",
+      "deleted": "« {{name}} » a été supprimé.",
+      "inUse": "« {{name}} » est attribué à au moins une agence et ne peut donc pas être supprimé. Demandez à une personne pouvant modifier les services de le désactiver.",
+      "inUseInactive": "« {{name}} » est attribué à au moins une agence et ne peut donc pas être supprimé. Il est déjà inactif."
+    },
+    "errors": {
+      "required": "Ce champ est obligatoire.",
+      "duplicate": "Un autre service utilise déjà ce code.",
+      "immutable": "Le code ne peut pas être modifié, car ce service a été attribué à une agence. Rétablissez « {{code}} ».",
+      "load": "Les services n’ont pas pu être chargés.",
+      "loadService": "Le service n’a pas pu être chargé.",
+      "notFound": "Ce service n’existe plus.",
+      "change": "La modification n’a pas pu être effectuée.",
+      "changeUnknown": "Le serveur n’a pas confirmé la modification ; elle a peut-être été effectuée ou non. Vérifiez la liste avant de réessayer.",
+      "save": "Le service n’a pas pu être enregistré.",
+      "partlySaved": "Seule une partie des modifications a été enregistrée. Enregistrez à nouveau pour terminer.",
+      "outcomeUnknown": "Le serveur n’a pas confirmé la dernière modification ; elle a peut-être été enregistrée ou non. Revenez à la liste et rouvrez le service avant toute autre modification."
+    }
   }
 }

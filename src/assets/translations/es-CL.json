@@ -11851,7 +11851,17 @@
       "unavailable": "Horario de la sucursal no disponible.",
       "invalid": "El horario de la sucursal contiene datos no válidos.",
       "error": "No se pudo cargar el horario de la sucursal."
-    }
+    },
+    "notLinked": "Sin vincular",
+    "linkToCatalog": "Vincular al catálogo",
+    "linkHint": "El servicio tomará su nombre y requisitos del catálogo. Su horario no cambia.",
+    "offered": "Se ofrece aquí",
+    "requirementCount": "Requisitos: {{count}}",
+    "requirementsUnavailable": "No se pudieron cargar los requisitos.",
+    "catalogService": "Servicio del catálogo",
+    "available": "Disponibles para agregar",
+    "noneAvailable": "No quedan servicios activos del catálogo por agregar.",
+    "catalogForbidden": "No tiene permiso para ver el catálogo de servicios."
   },
   "depositDetails": {
     "depositAmount": "Monto a depositar",
@@ -14011,5 +14021,99 @@
     "ordinaryInterest": "Interés ordinario",
     "lateInterest": "Interés moratorio",
     "otherPenalties": "Otras penalizaciones"
+  },
+  "serviceManagement": {
+    "title": "Gestión de servicios",
+    "description": "Defina los servicios que ofrecen las sucursales y lo que deben presentar los clientes.",
+    "createTitle": "Crear servicio",
+    "editTitle": "Editar servicio",
+    "fields": {
+      "code": "Código",
+      "name": "Nombre",
+      "category": "Categoría",
+      "noCategory": "Sin categoría",
+      "description": "Descripción",
+      "customerInstructions": "Instrucciones para el cliente",
+      "status": "Estado",
+      "actions": "Acciones",
+      "type": "Tipo",
+      "documentTypes": "Tipos de documento aceptados",
+      "requirementDescription": "Descripción que verá el cliente",
+      "mandatory": "Obligatorio"
+    },
+    "hints": {
+      "code": "El código no se puede cambiar una vez que el servicio se asigna a una sucursal.",
+      "customerInstructions": "Indique a los clientes cómo prepararse para este servicio.",
+      "noCategories": "Para ofrecer categorías, agregue valores al código «{{code}}» en Sistema > Códigos.",
+      "categoriesUnavailable": "No se pudieron cargar las categorías."
+    },
+    "filters": {
+      "search": "Buscar por código o nombre",
+      "allCategories": "Todas las categorías",
+      "ALL": "Todos",
+      "ACTIVE": "Activos",
+      "INACTIVE": "Inactivos"
+    },
+    "status": {
+      "active": "Activo",
+      "inactive": "Inactivo"
+    },
+    "actions": {
+      "activate": "Activar",
+      "deactivate": "Desactivar"
+    },
+    "requirements": {
+      "title": "Requisitos",
+      "description": "Lo que debe presentar el cliente, en el orden mostrado.",
+      "add": "Agregar requisito",
+      "item": "Requisito {{number}}",
+      "moveUp": "Subir el requisito {{number}}",
+      "moveDown": "Bajar el requisito {{number}}",
+      "remove": "Quitar el requisito {{number}}",
+      "empty": "Este servicio aún no tiene requisitos.",
+      "documentTypesUnavailable": "No se pudieron cargar los tipos de documento. Se conservan las selecciones existentes."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "Documento de identidad",
+      "PROOF_OF_ADDRESS": "Comprobante de domicilio",
+      "REFERENCE_NUMBER": "Número de referencia",
+      "DOCUMENT": "Documento",
+      "OTHER": "Otro"
+    },
+    "states": {
+      "loading": "Cargando servicios…",
+      "loadingService": "Cargando servicio…",
+      "unavailable": "El catálogo de servicios no está disponible en este servidor.",
+      "empty": "Aún no se han creado servicios.",
+      "noMatches": "Ningún servicio coincide con los filtros."
+    },
+    "dialogs": {
+      "activateTitle": "Activar servicio",
+      "activate": "¿Volver a ofrecer «{{name}}» a las sucursales",
+      "deactivateTitle": "Desactivar servicio",
+      "deactivate": "¿Dejar de ofrecer «{{name}}» en todas las sucursales",
+      "inUseTitle": "Este servicio está en uso",
+      "deactivateInstead": "«{{name}}» está asignado al menos a una sucursal, por lo que no se puede eliminar. ¿Desactivarlo en su lugar"
+    },
+    "notices": {
+      "activated": "«{{name}}» está activo.",
+      "deactivated": "«{{name}}» está inactivo.",
+      "deleted": "Se eliminó «{{name}}».",
+      "inUse": "«{{name}}» está asignado al menos a una sucursal, por lo que no se puede eliminar. Pida a alguien que pueda editar servicios que lo desactive.",
+      "inUseInactive": "«{{name}}» está asignado al menos a una sucursal, por lo que no se puede eliminar. Ya está inactivo."
+    },
+    "errors": {
+      "required": "Este campo es obligatorio.",
+      "duplicate": "Otro servicio ya usa este código.",
+      "immutable": "El código no se puede cambiar porque este servicio se asignó a una sucursal. Vuelva a escribir «{{code}}».",
+      "load": "No se pudieron cargar los servicios.",
+      "loadService": "No se pudo cargar el servicio.",
+      "notFound": "Este servicio ya no existe.",
+      "change": "No se pudo realizar el cambio.",
+      "changeUnknown": "El servidor no confirmó el cambio, por lo que podría no haberse realizado. Revise la lista antes de intentarlo de nuevo.",
+      "save": "No se pudo guardar el servicio.",
+      "partlySaved": "Solo se guardaron algunos cambios. Guarde de nuevo para terminar.",
+      "outcomeUnknown": "El servidor no confirmó el último cambio, por lo que podría no haberse guardado. Vuelva a la lista y abra el servicio de nuevo antes de hacer más cambios."
+    }
   }
 }

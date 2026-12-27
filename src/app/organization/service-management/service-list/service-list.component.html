@@ -1,0 +1,161 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="container service-list">
+  <mat-card>
+    <mat-card-content>
+      <header>
+        <div>
+          <h2>{{ 'serviceManagement.title' | translate }}</h2>
+          <p>{{ 'serviceManagement.description' | translate }}</p>
+        </div>
+        @if (canCreate && state() === 'ready') {
+          <a mat-raised-button color="primary" routerLink="create">
+            <mat-icon aria-hidden="true">add</mat-icon>
+            {{ 'serviceManagement.createTitle' | translate }}
+          </a>
+        }
+      </header>
+
+      @if (notice(); as message) {
+        <div
+          class="message"
+          [class.success]="message.tone === 'success'"
+          [class.error]="message.tone === 'error'"
+          [attr.role]="message.tone === 'error' ? 'alert' : 'status'"
+        >
+          {{ message.key | translate: message.params }} {{ message.detail }}
+        </div>
+      }
+
+      @switch (state()) {
+        @case ('loading') {
+          <div class="message loading" role="status">
+            <mat-spinner diameter="40"></mat-spinner>
+            {{ 'serviceManagement.states.loading' | translate }}
+          </div>
+        }
+        @case ('unavailable') {
+          <div class="message error" role="alert">{{ 'serviceManagement.states.unavailable' | translate }}</div>
+        }
+        @case ('error') {
+          <div class="message error" role="alert">
+            {{ 'serviceManagement.errors.load' | translate }}
+            <button mat-button type="button" (click)="retry()">{{ 'labels.buttons.Retry' | translate }}</button>
+          </div>
+        }
+        @case ('ready') {
+          <form [formGroup]="filters" class="filters">
+            <mat-form-field>
+              <mat-label>{{ 'serviceManagement.filters.search' | translate }}</mat-label>
+              <input matInput type="search" formControlName="search" />
+            </mat-form-field>
+            <mat-form-field floatLabel="always">
+              <mat-label>{{ 'serviceManagement.fields.category' | translate }}</mat-label>
+              <mat-select
+                formControlName="category"
+                [placeholder]="'serviceManagement.filters.allCategories' | translate"
+              >
+                <mat-option [value]="null">{{ 'serviceManagement.filters.allCategories' | translate }}</mat-option>
+                @for (category of categories(); track category.id) {
+                  <mat-option [value]="category.id">{{ category.name }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>{{ 'serviceManagement.fields.status' | translate }}</mat-label>
+              <mat-select formControlName="status">
+                @for (status of statuses; track status) {
+                  <mat-option [value]="status">{{ 'serviceManagement.filters.' + status | translate }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </form>
+
+          @if (filteredServices().length) {
+            <div class="table-wrapper">
+              <table mat-table [dataSource]="filteredServices()">
+                <ng-container matColumnDef="code">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'serviceManagement.fields.code' | translate }}</th>
+                  <td mat-cell *matCellDef="let service">{{ service.code }}</td>
+                </ng-container>
+                <ng-container matColumnDef="name">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'serviceManagement.fields.name' | translate }}</th>
+                  <td mat-cell *matCellDef="let service">{{ service.name }}</td>
+                </ng-container>
+                <ng-container matColumnDef="category">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'serviceManagement.fields.category' | translate }}</th>
+                  <td mat-cell *matCellDef="let service">{{ categoryName(service) }}</td>
+                </ng-container>
+                <ng-container matColumnDef="requirements">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'serviceManagement.requirements.title' | translate }}</th>
+                  <td mat-cell *matCellDef="let service">{{ requirementCounts()[service.id] ?? '—' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="status">
+                  <th mat-header-cell *matHeaderCellDef>{{ 'serviceManagement.fields.status' | translate }}</th>
+                  <td mat-cell *matCellDef="let service">
+                    <span class="badge" [class.active]="service.active">
+                      {{ 'serviceManagement.status.' + (service.active ? 'active' : 'inactive') | translate }}
+                    </span>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef class="actions">
+                    <span class="cdk-visually-hidden">{{ 'serviceManagement.fields.actions' | translate }}</span>
+                  </th>
+                  <td mat-cell *matCellDef="let service" class="actions">
+                    @if (canUpdate) {
+                      <a
+                        mat-button
+                        [routerLink]="[service.id, 'edit']"
+                        [attr.aria-label]="('labels.buttons.Edit' | translate) + ' ' + service.name"
+                      >
+                        {{ 'labels.buttons.Edit' | translate }}
+                      </a>
+                      <button
+                        mat-button
+                        type="button"
+                        [disabled]="busy()"
+                        (click)="changeStatus(service)"
+                        [attr.aria-label]="
+                          ('serviceManagement.actions.' + (service.active ? 'deactivate' : 'activate') | translate) +
+                          ' ' +
+                          service.name
+                        "
+                      >
+                        {{ 'serviceManagement.actions.' + (service.active ? 'deactivate' : 'activate') | translate }}
+                      </button>
+                    }
+                    @if (canDelete) {
+                      <button
+                        mat-button
+                        color="warn"
+                        type="button"
+                        [disabled]="busy()"
+                        (click)="delete(service)"
+                        [attr.aria-label]="('labels.buttons.Delete' | translate) + ' ' + service.name"
+                      >
+                        {{ 'labels.buttons.Delete' | translate }}
+                      </button>
+                    }
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+              </table>
+            </div>
+          } @else {
+            <p class="empty" role="status">
+              {{ 'serviceManagement.states.' + (services().length ? 'noMatches' : 'empty') | translate }}
+            </p>
+          }
+        }
+      }
+    </mat-card-content>
+  </mat-card>
+</div>

@@ -12003,7 +12003,17 @@
       "unavailable": "Horário da sucursal indisponível.",
       "invalid": "O horário da sucursal contém dados inválidos.",
       "error": "Não foi possível carregar o horário da sucursal."
-    }
+    },
+    "notLinked": "Não associado",
+    "linkToCatalog": "Associar ao catálogo",
+    "linkHint": "O serviço passará a usar o nome e os requisitos do catálogo. O horário não muda.",
+    "offered": "Oferecido aqui",
+    "requirementCount": "Requisitos: {{count}}",
+    "requirementsUnavailable": "Não foi possível carregar os requisitos.",
+    "catalogService": "Serviço do catálogo",
+    "available": "Disponíveis para adicionar",
+    "noneAvailable": "Não há mais serviços ativos do catálogo para adicionar.",
+    "catalogForbidden": "Não tem permissão para ver o catálogo de serviços."
   },
   "depositDetails": {
     "depositAmount": "Montante a depositar",
@@ -14163,5 +14173,99 @@
     "ordinaryInterest": "Juros ordinários",
     "lateInterest": "Juros de mora",
     "otherPenalties": "Outras penalizações"
+  },
+  "serviceManagement": {
+    "title": "Gestão de serviços",
+    "description": "Defina os serviços oferecidos pelas agências e o que os clientes devem apresentar.",
+    "createTitle": "Criar serviço",
+    "editTitle": "Editar serviço",
+    "fields": {
+      "code": "Código",
+      "name": "Nome",
+      "category": "Categoria",
+      "noCategory": "Sem categoria",
+      "description": "Descrição",
+      "customerInstructions": "Instruções para o cliente",
+      "status": "Estado",
+      "actions": "Ações",
+      "type": "Tipo",
+      "documentTypes": "Tipos de documento aceites",
+      "requirementDescription": "Descrição mostrada ao cliente",
+      "mandatory": "Obrigatório"
+    },
+    "hints": {
+      "code": "O código não pode ser alterado depois de o serviço ser atribuído a uma agência.",
+      "customerInstructions": "Indique aos clientes como se preparar para este serviço.",
+      "noCategories": "Para disponibilizar categorias, adicione valores ao código “{{code}}” em Sistema > Códigos.",
+      "categoriesUnavailable": "Não foi possível carregar as categorias."
+    },
+    "filters": {
+      "search": "Pesquisar por código ou nome",
+      "allCategories": "Todas as categorias",
+      "ALL": "Todos",
+      "ACTIVE": "Ativos",
+      "INACTIVE": "Inativos"
+    },
+    "status": {
+      "active": "Ativo",
+      "inactive": "Inativo"
+    },
+    "actions": {
+      "activate": "Ativar",
+      "deactivate": "Desativar"
+    },
+    "requirements": {
+      "title": "Requisitos",
+      "description": "O que o cliente deve apresentar, na ordem indicada.",
+      "add": "Adicionar requisito",
+      "item": "Requisito {{number}}",
+      "moveUp": "Mover o requisito {{number}} para cima",
+      "moveDown": "Mover o requisito {{number}} para baixo",
+      "remove": "Remover o requisito {{number}}",
+      "empty": "Este serviço ainda não tem requisitos.",
+      "documentTypesUnavailable": "Não foi possível carregar os tipos de documento. As seleções existentes são mantidas."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "Documento de identidade",
+      "PROOF_OF_ADDRESS": "Comprovativo de morada",
+      "REFERENCE_NUMBER": "Número de referência",
+      "DOCUMENT": "Documento",
+      "OTHER": "Outro"
+    },
+    "states": {
+      "loading": "A carregar serviços…",
+      "loadingService": "A carregar o serviço…",
+      "unavailable": "O catálogo de serviços não está disponível neste servidor.",
+      "empty": "Ainda não foram criados serviços.",
+      "noMatches": "Nenhum serviço corresponde aos filtros."
+    },
+    "dialogs": {
+      "activateTitle": "Ativar serviço",
+      "activate": "Voltar a disponibilizar “{{name}}” às agências",
+      "deactivateTitle": "Desativar serviço",
+      "deactivate": "Deixar de oferecer “{{name}}” em todas as agências",
+      "inUseTitle": "Este serviço está em uso",
+      "deactivateInstead": "“{{name}}” está atribuído a pelo menos uma agência, por isso não pode ser eliminado. Desativá-lo em vez disso"
+    },
+    "notices": {
+      "activated": "“{{name}}” está ativo.",
+      "deactivated": "“{{name}}” está inativo.",
+      "deleted": "“{{name}}” foi eliminado.",
+      "inUse": "“{{name}}” está atribuído a pelo menos uma agência, por isso não pode ser eliminado. Peça a alguém que possa editar serviços para o desativar.",
+      "inUseInactive": "“{{name}}” está atribuído a pelo menos uma agência, por isso não pode ser eliminado. Já está inativo."
+    },
+    "errors": {
+      "required": "Este campo é obrigatório.",
+      "duplicate": "Outro serviço já usa este código.",
+      "immutable": "O código não pode ser alterado porque este serviço foi atribuído a uma agência. Reponha “{{code}}”.",
+      "load": "Não foi possível carregar os serviços.",
+      "loadService": "Não foi possível carregar o serviço.",
+      "notFound": "Este serviço já não existe.",
+      "change": "Não foi possível fazer a alteração.",
+      "changeUnknown": "O servidor não confirmou a alteração, que pode ou não ter sido feita. Verifique a lista antes de tentar novamente.",
+      "save": "Não foi possível guardar o serviço.",
+      "partlySaved": "Apenas algumas alterações foram guardadas. Guarde novamente para concluir.",
+      "outcomeUnknown": "O servidor não confirmou a última alteração, que pode ou não ter sido guardada. Volte à lista e abra novamente o serviço antes de fazer mais alterações."
+    }
   }
 }

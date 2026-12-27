@@ -12003,7 +12003,17 @@
       "unavailable": "Filialo grafikas neprieinamas.",
       "invalid": "Filialo grafike yra netinkamų duomenų.",
       "error": "Nepavyko įkelti filialo grafiko."
-    }
+    },
+    "notLinked": "Nesusieta",
+    "linkToCatalog": "Susieti su katalogu",
+    "linkHint": "Paslauga perims pavadinimą ir reikalavimus iš katalogo. Jos valandos nesikeis.",
+    "offered": "Teikiama čia",
+    "requirementCount": "Reikalavimai: {{count}}",
+    "requirementsUnavailable": "Nepavyko įkelti reikalavimų.",
+    "catalogService": "Katalogo paslauga",
+    "available": "Galima pridėti",
+    "noneAvailable": "Kataloge nebeliko aktyvių paslaugų, kurias būtų galima pridėti.",
+    "catalogForbidden": "Neturite leidimo peržiūrėti paslaugų katalogo."
   },
   "depositDetails": {
     "depositAmount": "Įmokos suma",
@@ -14163,5 +14173,99 @@
     "ordinaryInterest": "Įprastinės palūkanos",
     "lateInterest": "Delspinigiai",
     "otherPenalties": "Kitos baudos"
+  },
+  "serviceManagement": {
+    "title": "Paslaugų valdymas",
+    "description": "Nurodykite filialų teikiamas paslaugas ir ką klientai turi pateikti.",
+    "createTitle": "Sukurti paslaugą",
+    "editTitle": "Redaguoti paslaugą",
+    "fields": {
+      "code": "Kodas",
+      "name": "Pavadinimas",
+      "category": "Kategorija",
+      "noCategory": "Be kategorijos",
+      "description": "Aprašymas",
+      "customerInstructions": "Nurodymai klientui",
+      "status": "Būsena",
+      "actions": "Veiksmai",
+      "type": "Tipas",
+      "documentTypes": "Priimami dokumentų tipai",
+      "requirementDescription": "Klientui rodomas aprašymas",
+      "mandatory": "Privaloma"
+    },
+    "hints": {
+      "code": "Kodo negalima keisti, kai paslauga jau priskirta filialui.",
+      "customerInstructions": "Nurodykite klientams, kaip pasiruošti šiai paslaugai.",
+      "noCategories": "Kad būtų kategorijų, pridėkite reikšmių prie kodo „{{code}}“ skiltyje Sistema > Kodai.",
+      "categoriesUnavailable": "Nepavyko įkelti kategorijų."
+    },
+    "filters": {
+      "search": "Ieškoti pagal kodą arba pavadinimą",
+      "allCategories": "Visos kategorijos",
+      "ALL": "Visos",
+      "ACTIVE": "Aktyvios",
+      "INACTIVE": "Neaktyvios"
+    },
+    "status": {
+      "active": "Aktyvi",
+      "inactive": "Neaktyvi"
+    },
+    "actions": {
+      "activate": "Aktyvinti",
+      "deactivate": "Išaktyvinti"
+    },
+    "requirements": {
+      "title": "Reikalavimai",
+      "description": "Ką klientas turi pateikti, nurodyta tvarka.",
+      "add": "Pridėti reikalavimą",
+      "item": "Reikalavimas {{number}}",
+      "moveUp": "Perkelti reikalavimą {{number}} aukštyn",
+      "moveDown": "Perkelti reikalavimą {{number}} žemyn",
+      "remove": "Pašalinti reikalavimą {{number}}",
+      "empty": "Ši paslauga dar neturi reikalavimų.",
+      "documentTypesUnavailable": "Nepavyko įkelti dokumentų tipų. Esami pasirinkimai išsaugomi."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "Asmens tapatybės dokumentas",
+      "PROOF_OF_ADDRESS": "Adreso patvirtinimas",
+      "REFERENCE_NUMBER": "Nuorodos numeris",
+      "DOCUMENT": "Dokumentas",
+      "OTHER": "Kita"
+    },
+    "states": {
+      "loading": "Įkeliamos paslaugos…",
+      "loadingService": "Įkeliama paslauga…",
+      "unavailable": "Paslaugų katalogas šiame serveryje nepasiekiamas.",
+      "empty": "Paslaugų dar nesukurta.",
+      "noMatches": "Nėra filtrus atitinkančių paslaugų."
+    },
+    "dialogs": {
+      "activateTitle": "Aktyvinti paslaugą",
+      "activate": "Vėl leisti filialams teikti „{{name}}“",
+      "deactivateTitle": "Išaktyvinti paslaugą",
+      "deactivate": "Nebeteikti „{{name}}“ visuose filialuose",
+      "inUseTitle": "Ši paslauga naudojama",
+      "deactivateInstead": "„{{name}}“ priskirta bent vienam filialui, todėl jos negalima ištrinti. Ar verčiau ją išaktyvinti"
+    },
+    "notices": {
+      "activated": "„{{name}}“ aktyvi.",
+      "deactivated": "„{{name}}“ neaktyvi.",
+      "deleted": "„{{name}}“ ištrinta.",
+      "inUse": "„{{name}}“ priskirta bent vienam filialui, todėl jos negalima ištrinti. Paprašykite paslaugas galinčio redaguoti asmens ją išaktyvinti.",
+      "inUseInactive": "„{{name}}“ priskirta bent vienam filialui, todėl jos negalima ištrinti. Ji jau neaktyvi."
+    },
+    "errors": {
+      "required": "Šis laukas privalomas.",
+      "duplicate": "Šį kodą jau naudoja kita paslauga.",
+      "immutable": "Kodo keisti negalima, nes paslauga buvo priskirta filialui. Grąžinkite „{{code}}“.",
+      "load": "Nepavyko įkelti paslaugų.",
+      "loadService": "Nepavyko įkelti paslaugos.",
+      "notFound": "Šios paslaugos nebėra.",
+      "change": "Nepavyko atlikti pakeitimo.",
+      "changeUnknown": "Serveris nepatvirtino pakeitimo, todėl jis galėjo būti atliktas arba ne. Prieš bandydami dar kartą, patikrinkite sąrašą.",
+      "save": "Nepavyko išsaugoti paslaugos.",
+      "partlySaved": "Išsaugoti tik kai kurie pakeitimai. Išsaugokite dar kartą, kad užbaigtumėte.",
+      "outcomeUnknown": "Serveris nepatvirtino paskutinio pakeitimo, todėl jis galėjo būti išsaugotas arba ne. Prieš atlikdami kitus pakeitimus, grįžkite į sąrašą ir vėl atidarykite paslaugą."
+    }
   }
 }
