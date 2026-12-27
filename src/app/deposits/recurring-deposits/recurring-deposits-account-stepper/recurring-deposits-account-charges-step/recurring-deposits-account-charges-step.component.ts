@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, Input, OnChanges, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input, OnChanges, inject } from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -70,6 +70,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnChanges {
+  private cdr = inject(ChangeDetectorRef);
   dialog = inject(MatDialog);
   private dateUtils = inject(Dates);
   private settingsService = inject(SettingsService);
@@ -156,13 +157,14 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
     };
     const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const newCharge = { ...charge, amount: response.data.value.amount };
         this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1, newCharge);
         this.chargesDataSource = this.chargesDataSource.concat([]);
+        this.pristine = false;
+        this.cdr.markForCheck();
       }
     });
-    this.pristine = false;
   }
 
   /**
@@ -187,7 +189,7 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
     };
     const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         let newCharge: any;
         const dateFormat = this.settingsService.dateFormat;
         const date = this.dateUtils.formatDate(response.data.value.date, dateFormat);
@@ -202,9 +204,10 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
         }
         this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1, newCharge);
         this.chargesDataSource = this.chargesDataSource.concat([]);
+        this.pristine = false;
+        this.cdr.markForCheck();
       }
     });
-    this.pristine = false;
   }
 
   /**
@@ -228,13 +231,14 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
     };
     const editNoteDialogRef = this.dialog.open(FormDialogComponent, { data });
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const newCharge = { ...charge, feeInterval: response.data.value.feeInterval };
         this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1, newCharge);
         this.chargesDataSource = this.chargesDataSource.concat([]);
+        this.pristine = false;
+        this.cdr.markForCheck();
       }
     });
-    this.pristine = false;
   }
 
   /**
@@ -246,10 +250,11 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
       data: { deleteContext: `charge ${charge.name}` }
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1);
         this.chargesDataSource = this.chargesDataSource.concat([]);
         this.pristine = false;
+        this.cdr.markForCheck();
       }
     });
   }
