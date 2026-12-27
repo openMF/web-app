@@ -427,7 +427,33 @@ describe('IndividualCollectionSheetComponent', () => {
   });
 
   describe('while a sheet is loading', () => {
-    it('does not start a second request', () => {
+    it('submits payments for the date used to load the displayed sheet', () => {
+      const component = createComponent();
+      const response$ = new Subject<any>();
+      collectionsServiceStub.retrieveCollectionSheetData.mockReturnValue(response$);
+      jest
+        .spyOn(TestBed.inject(Dates), 'formatDate')
+        .mockImplementation((date: Date) => `${date.getDate()} October 2026`);
+
+      component.previewCollectionSheet();
+      component.collectionSheetForm.patchValue({ transactionDate: new Date(2026, 9, 12) });
+      response$.next(collectionSheetResponse);
+      response$.complete();
+      addPayment(component, 'loans', { paymentTypeId: 1 });
+      component.submit();
+
+      expect(collectionsServiceStub.retrieveCollectionSheetData).toHaveBeenCalledWith(
+        expect.objectContaining({ transactionDate: '13 October 2026' })
+      );
+      expect(collectionsServiceStub.executeSaveCollectionSheet).toHaveBeenCalledWith(
+        expect.objectContaining({
+          transactionDate: '13 October 2026',
+          actualDisbursementDate: '13 October 2026'
+        })
+      );
+    });
+
+    it('locks the parameters and prevents another request while the sheet is loading', () => {
       const component = createComponent();
       const response$ = new Subject<any>();
       collectionsServiceStub.retrieveCollectionSheetData.mockReturnValue(response$);
@@ -435,11 +461,13 @@ describe('IndividualCollectionSheetComponent', () => {
       component.previewCollectionSheet();
       component.previewCollectionSheet();
       expect(component.isLoading).toBe(true);
+      expect(component.collectionSheetForm.disabled).toBe(true);
       expect(collectionsServiceStub.retrieveCollectionSheetData).toHaveBeenCalledTimes(1);
 
       response$.next(collectionSheetResponse);
       response$.complete();
       expect(component.isLoading).toBe(false);
+      expect(component.collectionSheetForm.enabled).toBe(true);
     });
 
     it('allows another try when loading fails', () => {
@@ -453,6 +481,7 @@ describe('IndividualCollectionSheetComponent', () => {
         component.previewCollectionSheet();
         expect(() => jest.runAllTimers()).toThrow('unavailable');
         expect(component.isLoading).toBe(false);
+        expect(component.collectionSheetForm.enabled).toBe(true);
 
         component.previewCollectionSheet();
         expect(component.loansData).toHaveLength(1);

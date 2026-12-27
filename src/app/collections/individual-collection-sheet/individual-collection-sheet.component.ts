@@ -494,7 +494,8 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
-    const parameters = this.collectionSheetForm.value;
+    const form = this.collectionSheetForm;
+    const parameters = form.value;
     const collectionSheet = {
       ...parameters,
       transactionDate: this.dateUtils.formatDate(parameters.transactionDate, dateFormat),
@@ -504,10 +505,13 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
     if (collectionSheet.staffId === '') {
       delete collectionSheet.staffId;
     }
+    form.disable({ emitEvent: false });
     this.collectionsService
       .retrieveCollectionSheetData(collectionSheet)
       .pipe(
+        takeUntilDestroyed(this.destroyRef),
         finalize(() => {
+          form.enable({ emitEvent: false });
           this.isLoading = false;
           this.cdr.markForCheck();
         })
@@ -535,19 +539,20 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
    * Submit the data with all the payments data
    */
   submit() {
-    if (this.isSubmitting) {
+    if (this.isSubmitting || !this.sheetParameters) {
       return;
     }
     this.isSubmitting = true;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
+    const transactionDate = this.dateUtils.formatDate(this.sheetParameters.transactionDate, dateFormat);
     this.bulkDisbursementTransactionsData['bulkRepaymentTransactions'] = this.bulkRepaymentTransactions;
     this.bulkDisbursementTransactionsData['bulkSavingsDueTransactions'] = this.bulkSavingsDueTransactions;
     const finalSubmitData = {
       dateFormat,
       locale,
-      actualDisbursementDate: this.dateUtils.formatDate(this.collectionSheetForm.value.transactionDate, dateFormat),
-      transactionDate: this.dateUtils.formatDate(this.collectionSheetForm.value.transactionDate, dateFormat),
+      actualDisbursementDate: transactionDate,
+      transactionDate,
       bulkDisbursementTransactions: this.bulkDisbursementTransactionsData
     };
     this.collectionsService
