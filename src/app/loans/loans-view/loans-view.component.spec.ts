@@ -123,8 +123,7 @@ describe('LoansViewComponent', () => {
     arrearsConfiguration$ = new Subject<any>();
     loansServiceStub = {
       getLoanDataTables: jest.fn(() => datatables$),
-      getEntityDataTableChecks: jest.fn(() => of({ pageItems: [] })),
-      saveLoanDisbursementDetailsData: jest.fn()
+      getEntityDataTableChecks: jest.fn(() => of({ pageItems: [] }))
     };
     systemServiceStub = {
       getConfigurationByName: jest.fn(() => arrearsConfiguration$)
