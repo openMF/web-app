@@ -5735,7 +5735,9 @@
       "Bank Name": "Nom de la banque",
       "Bounced": "Rejeté",
       "Add Post-Dated Checks": "Ajouter des chèques postdatés",
-      "Replacement Check Number": "Numéro du chèque de remplacement"
+      "Replacement Check Number": "Numéro du chèque de remplacement",
+      "Paid in Advance": "Payé d'avance",
+      "Refund Method": "Mode de remboursement"
     },
     "links": {
       "Community": "Communauté",
@@ -5896,7 +5898,8 @@
       "Interbank Transfer": "Virement interbancaire",
       "Reporting Dashboard": "Tableau de bord des rapports",
       "Modify Approved Amount": "Modifier le montant approuvé",
-      "Modify Available Disbursement Amount": "Modifier le montant disponible au décaissement"
+      "Modify Available Disbursement Amount": "Modifier le montant disponible au décaissement",
+      "Refund Advance Payment": "Rembourser le paiement anticipé"
     },
     "placeholders": {
       "Add new server": "Ajouter un nouveau serveur",
@@ -7378,7 +7381,13 @@
       "Only one check per installment": "Chaque échéance ne peut avoir qu’un seul chèque.",
       "Check numbers must be unique": "Chaque chèque doit avoir un numéro de chèque différent.",
       "Post-dated checks could not be loaded": "Les chèques postdatés n’ont pas pu être chargés.",
-      "Post-dated checks are only available for loans": "Les chèques postdatés ne sont disponibles que pour les prêts."
+      "Post-dated checks are only available for loans": "Les chèques postdatés ne sont disponibles que pour les prêts.",
+      "Nothing was paid in advance on this loan": "Rien n'a été payé d'avance sur ce prêt.",
+      "The savings accounts could not be loaded": "Les comptes d'épargne n'ont pas pu être chargés.",
+      "The client has no active savings account in the loan currency": "Le client n'a pas de compte d'épargne actif dans la devise du prêt.",
+      "Outstanding after the refund": "Après ce remboursement, il reste {{amount}} à payer.",
+      "This refund cannot be undone": "Ce remboursement ne peut pas être annulé.",
+      "Refund of an advance payment": "Remboursement d'un paiement anticipé"
     },
     "permissions": {
       "actions": {
@@ -7720,7 +7729,8 @@
       "identityDescriptionsUpdateFailed": "Certaines descriptions de pièces d'identité n'ont pas pu être mises à jour.",
       "unableToAdjustDiscountFee": "Impossible d'ajuster les frais de remise.",
       "Approved amount changed": "Montant approuvé modifié",
-      "Available disbursement amount changed": "Montant disponible au décaissement modifié"
+      "Available disbursement amount changed": "Montant disponible au décaissement modifié",
+      "Advance payment refunded": "Paiement anticipé remboursé"
     },
     "selections": {
       "standingInstructions": {

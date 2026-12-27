@@ -45,6 +45,7 @@ import { AttachOriginatorComponent } from './attach-originator/attach-originator
 import { LoanProductBaseComponent } from 'app/products/loan-products/common/loan-product-base.component';
 import { UpdateDiscountComponent } from './update-discount/update-discount.component';
 import { ModifyLoanAmountComponent } from './modify-loan-amount/modify-loan-amount.component';
+import { RefundAdvancePaymentComponent } from './refund-advance-payment/refund-advance-payment.component';
 import { NearBreachConfigComponent } from '../working-capital/loan-account-actions/near-breach-config/near-breach-config.component';
 import { BreachConfigComponent } from '../working-capital/loan-account-actions/breach-config/breach-config.component';
 import { WorkingCapitalChargeOffComponent } from '../working-capital/loan-account-actions/charge-off/charge-off.component';
@@ -96,6 +97,7 @@ import { LoanProductService } from 'app/products/loan-products/services/loan-pro
     AttachOriginatorComponent,
     UpdateDiscountComponent,
     ModifyLoanAmountComponent,
+    RefundAdvancePaymentComponent,
     NearBreachConfigComponent,
     BreachConfigComponent,
     WorkingCapitalChargeOffComponent,
@@ -163,6 +165,7 @@ export class LoanAccountActionsComponent {
     'Update Breach': boolean;
     'Modify Approved Amount': boolean;
     'Modify Available Disbursement Amount': boolean;
+    'Refund Advance Payment': boolean;
   } = {
     Close: false,
     'Undo Approval': false,
@@ -208,7 +211,8 @@ export class LoanAccountActionsComponent {
     'Update Near Breach': false,
     'Update Breach': false,
     'Modify Approved Amount': false,
-    'Modify Available Disbursement Amount': false
+    'Modify Available Disbursement Amount': false,
+    'Refund Advance Payment': false
   };
 
   actionButtonData: any;

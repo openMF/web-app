@@ -17,6 +17,7 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 /** Custom Services */
 import { LoansService } from '../loans.service';
 import { OrganizationService } from 'app/organization/organization.service';
+import { LOAN_PRODUCT_TYPE } from 'app/products/loan-products/models/loan-product.model';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
 import { ProductsService } from 'app/products/products.service';
 import {
@@ -24,6 +25,8 @@ import {
   MODIFY_AVAILABLE_DISBURSEMENT_AMOUNT_ACTION,
   LoanApprovedAmountHistory
 } from '../models/loan-approved-amount.model';
+import { ClientsService } from 'app/clients/clients.service';
+import { AdvanceRefundData, REFUND_ADVANCE_PAYMENT_ACTION } from '../models/loan-advance-refund.model';
 import { ModifyLoanAmountData } from '../loans-view/loan-account-actions/modify-loan-amount/modify-loan-amount.component';
 
 /**
@@ -35,6 +38,7 @@ export class LoanActionButtonResolver {
   private organizationService = inject(OrganizationService);
   private loanProductService = inject(LoanProductService);
   private productService = inject(ProductsService);
+  private clientsService = inject(ClientsService);
 
   /**
    * Returns the Loans Notes Data.
@@ -137,9 +141,35 @@ export class LoanActionButtonResolver {
       loanActionButton === MODIFY_AVAILABLE_DISBURSEMENT_AMOUNT_ACTION
     ) {
       return this.getModifyLoanAmountData(loanId);
+    } else if (loanActionButton === REFUND_ADVANCE_PAYMENT_ACTION) {
+      // The refund exists only on /loans. The URL is checked because a direct link reaches this
+      // resolver before the product type is set, and a loan of the other type can share the id.
+      const productType = LoanProductService.fromQueryParam(route.queryParamMap.get('productType'));
+      return productType === LOAN_PRODUCT_TYPE.WORKING_CAPITAL
+        ? of<AdvanceRefundData>({ loan: null, savingsAccounts: [] })
+        : this.getAdvanceRefundData(loanId);
     } else {
       return undefined;
     }
+  }
+
+  /**
+   * Loads the loan with its transactions and the savings accounts of its client. A group loan has
+   * no client, and an account list that cannot be read is `null`, so the page can still refund cash.
+   * @param loanId Loan Id.
+   */
+  private getAdvanceRefundData(loanId: string): Observable<AdvanceRefundData> {
+    return this.loansService.getLoanAccountAssociationDetails(loanId).pipe(
+      switchMap((loan: any) =>
+        (loan?.clientId != null
+          ? this.clientsService.getClientAccountData(String(loan.clientId)).pipe(
+              map((accounts: any) => accounts?.savingsAccounts ?? []),
+              catchError(() => of(null))
+            )
+          : of([])
+        ).pipe(map((savingsAccounts) => ({ loan, savingsAccounts })))
+      )
+    );
   }
 
   /**

@@ -5737,7 +5737,9 @@
       "Bank Name": "Bankname",
       "Bounced": "Geplatzt",
       "Add Post-Dated Checks": "Vordatierte Schecks hinzufügen",
-      "Replacement Check Number": "Nummer des Ersatzschecks"
+      "Replacement Check Number": "Nummer des Ersatzschecks",
+      "Paid in Advance": "Im Voraus bezahlt",
+      "Refund Method": "Erstattungsart"
     },
     "links": {
       "Community": "Gemeinschaft",
@@ -5898,7 +5900,8 @@
       "Interbank Transfer": "Interbankenüberweisung",
       "Reporting Dashboard": "Berichts-Dashboard",
       "Modify Approved Amount": "Genehmigten Betrag ändern",
-      "Modify Available Disbursement Amount": "Verfügbaren Auszahlungsbetrag ändern"
+      "Modify Available Disbursement Amount": "Verfügbaren Auszahlungsbetrag ändern",
+      "Refund Advance Payment": "Vorauszahlung erstatten"
     },
     "placeholders": {
       "Add new server": "Neuen Server hinzufügen",
@@ -7380,7 +7383,13 @@
       "Only one check per installment": "Jede Rate kann nur einen Scheck haben.",
       "Check numbers must be unique": "Jeder Scheck braucht eine andere Schecknummer.",
       "Post-dated checks could not be loaded": "Die vordatierten Schecks konnten nicht geladen werden.",
-      "Post-dated checks are only available for loans": "Vordatierte Schecks gibt es nur für Kredite."
+      "Post-dated checks are only available for loans": "Vordatierte Schecks gibt es nur für Kredite.",
+      "Nothing was paid in advance on this loan": "Für dieses Darlehen wurde nichts im Voraus bezahlt.",
+      "The savings accounts could not be loaded": "Die Sparkonten konnten nicht geladen werden.",
+      "The client has no active savings account in the loan currency": "Der Kunde hat kein aktives Sparkonto in der Darlehenswährung.",
+      "Outstanding after the refund": "Nach dieser Erstattung stehen {{amount}} aus.",
+      "This refund cannot be undone": "Diese Erstattung kann nicht rückgängig gemacht werden.",
+      "Refund of an advance payment": "Erstattung einer Vorauszahlung"
     },
     "permissions": {
       "actions": {
@@ -7623,7 +7632,8 @@
       "identityDescriptionsUpdateFailed": "Einige Beschreibungen der Ausweisdokumente konnten nicht aktualisiert werden.",
       "unableToAdjustDiscountFee": "Die Rabattgebühr konnte nicht angepasst werden.",
       "Approved amount changed": "Genehmigter Betrag geändert",
-      "Available disbursement amount changed": "Verfügbarer Auszahlungsbetrag geändert"
+      "Available disbursement amount changed": "Verfügbarer Auszahlungsbetrag geändert",
+      "Advance payment refunded": "Vorauszahlung erstattet"
     },
     "selections": {
       "standingInstructions": {

@@ -542,10 +542,14 @@ export class LoansService {
    * @param loanId Loan Id
    * @param data Data
    * @param command Command
+   * @param idempotencyKey Reuse it only to retry this exact request
    */
-  submitLoanActionButton(loanId: string, data: any, command: any) {
+  submitLoanActionButton(loanId: string, data: any, command: any, idempotencyKey?: string) {
     const httpParams = new HttpParams().set('command', command);
-    return this.http.post(`/loans/${loanId}/transactions`, data, { params: httpParams });
+    return this.http.post(`/loans/${loanId}/transactions`, data, {
+      params: httpParams,
+      ...(idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : {})
+    });
   }
 
   /**

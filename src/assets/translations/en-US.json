@@ -5736,7 +5736,9 @@
       "Bank Name": "Bank Name",
       "Bounced": "Bounced",
       "Add Post-Dated Checks": "Add Post-Dated Checks",
-      "Replacement Check Number": "Replacement Check Number"
+      "Replacement Check Number": "Replacement Check Number",
+      "Paid in Advance": "Paid in Advance",
+      "Refund Method": "Refund Method"
     },
     "links": {
       "Community": "Community",
@@ -5897,7 +5899,8 @@
       "Manage Dashboards": "Manage Dashboards",
       "Reporting Dashboard": "Reporting Dashboard",
       "Modify Approved Amount": "Modify Approved Amount",
-      "Modify Available Disbursement Amount": "Modify Available Disbursement Amount"
+      "Modify Available Disbursement Amount": "Modify Available Disbursement Amount",
+      "Refund Advance Payment": "Refund Advance Payment"
     },
     "placeholders": {
       "# Remittance": "# Remittance",
@@ -7379,7 +7382,13 @@
       "Only one check per installment": "Each installment can have only one check.",
       "Check numbers must be unique": "Each check needs a different check number.",
       "Post-dated checks could not be loaded": "The post-dated checks could not be loaded.",
-      "Post-dated checks are only available for loans": "Post-dated checks are only available for loans."
+      "Post-dated checks are only available for loans": "Post-dated checks are only available for loans.",
+      "Nothing was paid in advance on this loan": "Nothing was paid in advance on this loan.",
+      "The savings accounts could not be loaded": "The savings accounts could not be loaded.",
+      "The client has no active savings account in the loan currency": "The client has no active savings account in the loan currency.",
+      "Outstanding after the refund": "After this refund {{amount}} is outstanding.",
+      "This refund cannot be undone": "This refund cannot be undone.",
+      "Refund of an advance payment": "Refund of an advance payment"
     },
     "permissions": {
       "actions": {
@@ -7721,7 +7730,8 @@
       "identityDescriptionsUpdateFailed": "Some identity descriptions failed to update.",
       "unableToAdjustDiscountFee": "Unable to adjust the discount fee.",
       "Approved amount changed": "Approved amount changed",
-      "Available disbursement amount changed": "Available disbursement amount changed"
+      "Available disbursement amount changed": "Available disbursement amount changed",
+      "Advance payment refunded": "Advance payment refunded"
     },
     "cbild": {
       "fields": {

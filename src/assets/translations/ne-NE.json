@@ -5735,7 +5735,9 @@
       "Bank Name": "बैंकको नाम",
       "Bounced": "बाउन्स भएको",
       "Add Post-Dated Checks": "पोस्ट-डेटेड चेकहरू थप्नुहोस्",
-      "Replacement Check Number": "सट्टाको चेक नम्बर"
+      "Replacement Check Number": "सट्टाको चेक नम्बर",
+      "Paid in Advance": "अग्रिम भुक्तानी गरिएको",
+      "Refund Method": "फिर्ता गर्ने तरिका"
     },
     "links": {
       "Community": "समुदाय",
@@ -5896,7 +5898,8 @@
       "Interbank Transfer": "अन्तर-बैंक स्थानान्तरण",
       "Reporting Dashboard": "प्रतिवेदन ड्यासबोर्ड",
       "Modify Approved Amount": "स्वीकृत रकम परिवर्तन गर्नुहोस्",
-      "Modify Available Disbursement Amount": "वितरणका लागि उपलब्ध रकम परिवर्तन गर्नुहोस्"
+      "Modify Available Disbursement Amount": "वितरणका लागि उपलब्ध रकम परिवर्तन गर्नुहोस्",
+      "Refund Advance Payment": "अग्रिम भुक्तानी फिर्ता गर्नुहोस्"
     },
     "placeholders": {
       "Add new server": "नयाँ सर्भर थप्नुहोस्",
@@ -7378,7 +7381,13 @@
       "Only one check per installment": "प्रत्येक किस्ताका लागि एउटा मात्र चेक हुन सक्छ।",
       "Check numbers must be unique": "प्रत्येक चेकको चेक नम्बर फरक हुनुपर्छ।",
       "Post-dated checks could not be loaded": "पोस्ट-डेटेड चेकहरू लोड गर्न सकिएन।",
-      "Post-dated checks are only available for loans": "पोस्ट-डेटेड चेकहरू ऋणका लागि मात्र उपलब्ध छन्।"
+      "Post-dated checks are only available for loans": "पोस्ट-डेटेड चेकहरू ऋणका लागि मात्र उपलब्ध छन्।",
+      "Nothing was paid in advance on this loan": "यस ऋणमा कुनै अग्रिम भुक्तानी गरिएको छैन।",
+      "The savings accounts could not be loaded": "बचत खाताहरू लोड गर्न सकिएन।",
+      "The client has no active savings account in the loan currency": "ग्राहकसँग ऋणको मुद्रामा सक्रिय बचत खाता छैन।",
+      "Outstanding after the refund": "यो फिर्तापछि {{amount}} बाँकी रहनेछ।",
+      "This refund cannot be undone": "यो फिर्ता रद्द गर्न सकिँदैन।",
+      "Refund of an advance payment": "अग्रिम भुक्तानीको फिर्ता"
     },
     "permissions": {
       "actions": {
@@ -7720,7 +7729,8 @@
       "identityDescriptionsUpdateFailed": "केही पहिचान विवरणहरू अद्यावधिक गर्न असफल भए।",
       "unableToAdjustDiscountFee": "छुट शुल्क समायोजन गर्न सकिएन।",
       "Approved amount changed": "स्वीकृत रकम परिवर्तन गरियो",
-      "Available disbursement amount changed": "वितरणका लागि उपलब्ध रकम परिवर्तन गरियो"
+      "Available disbursement amount changed": "वितरणका लागि उपलब्ध रकम परिवर्तन गरियो",
+      "Advance payment refunded": "अग्रिम भुक्तानी फिर्ता गरियो"
     },
     "selections": {
       "standingInstructions": {

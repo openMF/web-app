@@ -5735,7 +5735,9 @@
       "Bank Name": "Bankas nosaukums",
       "Bounced": "Atgriezts",
       "Add Post-Dated Checks": "Pievienot vēlāk datētus čekus",
-      "Replacement Check Number": "Aizstājējčeka numurs"
+      "Replacement Check Number": "Aizstājējčeka numurs",
+      "Paid in Advance": "Samaksāts priekšlaicīgi",
+      "Refund Method": "Atmaksas veids"
     },
     "links": {
       "Community": "kopiena",
@@ -5896,7 +5898,8 @@
       "Reporting Dashboard": "Pārskatu panelis",
       "Assign Staff": "Piešķirt darbinieku",
       "Modify Approved Amount": "Mainīt apstiprināto summu",
-      "Modify Available Disbursement Amount": "Mainīt izmaksai pieejamo summu"
+      "Modify Available Disbursement Amount": "Mainīt izmaksai pieejamo summu",
+      "Refund Advance Payment": "Atmaksāt priekšlaicīgo maksājumu"
     },
     "placeholders": {
       "Add new server": "Pievienot jaunu serveri",
@@ -7378,7 +7381,13 @@
       "Only one check per installment": "Katrai iemaksai var būt tikai viens čeks.",
       "Check numbers must be unique": "Katram čekam vajadzīgs cits čeka numurs.",
       "Post-dated checks could not be loaded": "Neizdevās ielādēt vēlāk datētos čekus.",
-      "Post-dated checks are only available for loans": "Vēlāk datēti čeki ir pieejami tikai aizdevumiem."
+      "Post-dated checks are only available for loans": "Vēlāk datēti čeki ir pieejami tikai aizdevumiem.",
+      "Nothing was paid in advance on this loan": "Šim aizdevumam nekas nav samaksāts priekšlaicīgi.",
+      "The savings accounts could not be loaded": "Neizdevās ielādēt krājkontus.",
+      "The client has no active savings account in the loan currency": "Klientam nav aktīva krājkonta aizdevuma valūtā.",
+      "Outstanding after the refund": "Pēc šīs atmaksas nesamaksāti paliks {{amount}}.",
+      "This refund cannot be undone": "Šo atmaksu nevar atsaukt.",
+      "Refund of an advance payment": "Priekšlaicīga maksājuma atmaksa"
     },
     "permissions": {
       "actions": {
@@ -7720,7 +7729,8 @@
       "identityDescriptionsUpdateFailed": "Dažus identitātes dokumentu aprakstus neizdevās atjaunināt.",
       "unableToAdjustDiscountFee": "Neizdevās koriģēt atlaides maksu.",
       "Approved amount changed": "Apstiprinātā summa mainīta",
-      "Available disbursement amount changed": "Izmaksai pieejamā summa mainīta"
+      "Available disbursement amount changed": "Izmaksai pieejamā summa mainīta",
+      "Advance payment refunded": "Priekšlaicīgais maksājums atmaksāts"
     },
     "selections": {
       "standingInstructions": {
