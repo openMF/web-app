@@ -8262,6 +8262,32 @@
     "numberStepper": {
       "decrease": "Sumažinti: {{label}}",
       "increase": "Padidinti: {{label}}"
+    },
+    "payoffCalculator": {
+      "title": "Grąžinimo skaičiuoklė",
+      "intro": "Peržiūrėkite grąžinimo grafiką nesukūrę paskolos. Įveskite sumą, palūkanų normą ir pradžios datą, tada įmokų skaičių arba įmoką per laikotarpį.",
+      "Weeks": "Savaitės",
+      "Months": "Mėnesiai",
+      "Annual Interest Rate": "Metinė palūkanų norma",
+      "Frequency Unit": "Laikotarpis",
+      "Calculate by": "Skaičiuoti pagal",
+      "Number of installments": "Įmokų skaičius",
+      "Fixed payment": "Fiksuota įmoka",
+      "Payment per period": "Įmoka per laikotarpį",
+      "fixedPaymentHint": "Mokama kiekvieną laikotarpį, kol suma grąžinama. Ji turi padengti kiekvieno laikotarpio palūkanas.",
+      "Calculate": "Skaičiuoti",
+      "Repayment Schedule": "Grąžinimo grafikas",
+      "Installments": "Įmokos",
+      "Total Principal": "Iš viso pagrindinės sumos",
+      "Total Interest": "Iš viso palūkanų",
+      "Total Repayment": "Iš viso grąžinti",
+      "Interest Due": "Mokėtinos palūkanos",
+      "Total": "Iš viso",
+      "Actual": "Faktinis",
+      "mustBeGreaterThanZero": "Turi būti didesnis nei 0",
+      "maxDecimals": "Naudokite ne daugiau kaip {{decimals}} skaitmenis po kablelio",
+      "periodRange": "Įveskite sveikąjį skaičių nuo 1 iki {{max}}",
+      "termTooLong": "Terminas per ilgas. Šiam dažniui naudokite ne daugiau kaip {{max}} įmokų."
     }
   },
   "languages": {

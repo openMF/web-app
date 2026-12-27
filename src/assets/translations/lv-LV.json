@@ -8262,6 +8262,32 @@
     "numberStepper": {
       "decrease": "Samazināt: {{label}}",
       "increase": "Palielināt: {{label}}"
+    },
+    "payoffCalculator": {
+      "title": "Atmaksas kalkulators",
+      "intro": "Priekšskatiet atmaksas grafiku, neizveidojot aizdevumu. Ievadiet summu, procentu likmi un sākuma datumu, pēc tam iemaksu skaitu vai maksājumu par periodu.",
+      "Weeks": "Nedēļas",
+      "Months": "Mēneši",
+      "Annual Interest Rate": "Gada procentu likme",
+      "Frequency Unit": "Periods",
+      "Calculate by": "Aprēķināt pēc",
+      "Number of installments": "Iemaksu skaits",
+      "Fixed payment": "Fiksēts maksājums",
+      "Payment per period": "Maksājums par periodu",
+      "fixedPaymentHint": "Maksā katru periodu, līdz summa ir atmaksāta. Tam jāsedz katra perioda procenti.",
+      "Calculate": "Aprēķināt",
+      "Repayment Schedule": "Atmaksas grafiks",
+      "Installments": "Iemaksas",
+      "Total Principal": "Pamatsumma kopā",
+      "Total Interest": "Procenti kopā",
+      "Total Repayment": "Atmaksa kopā",
+      "Interest Due": "Maksājamie procenti",
+      "Total": "Kopā",
+      "Actual": "Faktiskais",
+      "mustBeGreaterThanZero": "Jābūt lielākam par 0",
+      "maxDecimals": "Izmantojiet ne vairāk kā {{decimals}} decimāldaļas",
+      "periodRange": "Ievadiet veselu skaitli no 1 līdz {{max}}",
+      "termTooLong": "Termiņš ir pārāk garš. Šim biežumam izmantojiet ne vairāk kā {{max}} iemaksas."
     }
   },
   "languages": {

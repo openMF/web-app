@@ -8262,6 +8262,32 @@
     "numberStepper": {
       "decrease": "Disminuir {{label}}",
       "increase": "Aumentar {{label}}"
+    },
+    "payoffCalculator": {
+      "title": "Calculadora de liquidación",
+      "intro": "Obtenga una vista previa de un calendario de pagos sin crear un préstamo. Ingrese el monto, la tasa de interés y la fecha de inicio, y luego el número de cuotas o el pago por periodo.",
+      "Weeks": "Semanas",
+      "Months": "Meses",
+      "Annual Interest Rate": "Tasa de interés anual",
+      "Frequency Unit": "Periodo",
+      "Calculate by": "Calcular por",
+      "Number of installments": "Número de cuotas",
+      "Fixed payment": "Pago fijo",
+      "Payment per period": "Pago por periodo",
+      "fixedPaymentHint": "Se paga cada periodo hasta liquidar el monto. Debe cubrir el interés de cada periodo.",
+      "Calculate": "Calcular",
+      "Repayment Schedule": "Calendario de pagos",
+      "Installments": "Cuotas",
+      "Total Principal": "Capital total",
+      "Total Interest": "Interés total",
+      "Total Repayment": "Pago total",
+      "Interest Due": "Interés a pagar",
+      "Total": "Total",
+      "Actual": "Real",
+      "mustBeGreaterThanZero": "Debe ser mayor que 0",
+      "maxDecimals": "Use como máximo {{decimals}} decimales",
+      "periodRange": "Ingrese un número entero de 1 a {{max}}",
+      "termTooLong": "El plazo es demasiado largo. Use como máximo {{max}} cuotas para esta frecuencia."
     }
   },
   "languages": {

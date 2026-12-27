@@ -8262,6 +8262,32 @@
     "numberStepper": {
       "decrease": "Punguza {{label}}",
       "increase": "Ongeza {{label}}"
+    },
+    "payoffCalculator": {
+      "title": "Kikokotoo cha malipo",
+      "intro": "Hakiki ratiba ya marejesho bila kufungua mkopo. Weka kiasi, kiwango cha riba na tarehe ya kuanza, kisha idadi ya awamu au malipo kwa kila kipindi.",
+      "Weeks": "Wiki",
+      "Months": "Miezi",
+      "Annual Interest Rate": "Kiwango cha riba cha mwaka",
+      "Frequency Unit": "Kipindi",
+      "Calculate by": "Kokotoa kwa",
+      "Number of installments": "Idadi ya awamu",
+      "Fixed payment": "Malipo ya kudumu",
+      "Payment per period": "Malipo kwa kipindi",
+      "fixedPaymentHint": "Hulipwa kila kipindi hadi kiasi kimalizike. Lazima yalipe riba ya kila kipindi.",
+      "Calculate": "Kokotoa",
+      "Repayment Schedule": "Ratiba ya marejesho",
+      "Installments": "Awamu",
+      "Total Principal": "Jumla ya mtaji",
+      "Total Interest": "Jumla ya riba",
+      "Total Repayment": "Jumla ya marejesho",
+      "Interest Due": "Riba inayodaiwa",
+      "Total": "Jumla",
+      "Actual": "Halisi",
+      "mustBeGreaterThanZero": "Lazima iwe zaidi ya 0",
+      "maxDecimals": "Tumia nafasi za desimali zisizozidi {{decimals}}",
+      "periodRange": "Weka namba kamili kuanzia 1 hadi {{max}}",
+      "termTooLong": "Muda ni mrefu sana. Tumia awamu zisizozidi {{max}} kwa marudio haya."
     }
   },
   "languages": {

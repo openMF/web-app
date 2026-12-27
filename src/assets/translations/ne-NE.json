@@ -8262,6 +8262,32 @@
     "numberStepper": {
       "decrease": "{{label}} घटाउनुहोस्",
       "increase": "{{label}} बढाउनुहोस्"
+    },
+    "payoffCalculator": {
+      "title": "भुक्तानी क्याल्कुलेटर",
+      "intro": "ऋण नबनाई भुक्तानी तालिका हेर्नुहोस्। रकम, ब्याज दर र सुरु मिति राख्नुहोस्, त्यसपछि किस्ताको संख्या वा प्रति अवधि भुक्तानी राख्नुहोस्।",
+      "Weeks": "हप्ता",
+      "Months": "महिना",
+      "Annual Interest Rate": "वार्षिक ब्याज दर",
+      "Frequency Unit": "अवधि",
+      "Calculate by": "गणनाको आधार",
+      "Number of installments": "किस्ताको संख्या",
+      "Fixed payment": "निश्चित भुक्तानी",
+      "Payment per period": "प्रति अवधि भुक्तानी",
+      "fixedPaymentHint": "रकम चुक्ता नभएसम्म हरेक अवधि तिरिन्छ। यसले हरेक अवधिको ब्याज ढाक्नुपर्छ।",
+      "Calculate": "गणना गर्नुहोस्",
+      "Repayment Schedule": "भुक्तानी तालिका",
+      "Installments": "किस्ताहरू",
+      "Total Principal": "कुल साँवा",
+      "Total Interest": "कुल ब्याज",
+      "Total Repayment": "कुल भुक्तानी",
+      "Interest Due": "तिर्नुपर्ने ब्याज",
+      "Total": "जम्मा",
+      "Actual": "वास्तविक",
+      "mustBeGreaterThanZero": "० भन्दा ठूलो हुनुपर्छ",
+      "maxDecimals": "बढीमा {{decimals}} दशमलव स्थान प्रयोग गर्नुहोस्",
+      "periodRange": "१ देखि {{max}} सम्मको पूर्ण संख्या राख्नुहोस्",
+      "termTooLong": "अवधि धेरै लामो छ। यो आवृत्तिका लागि बढीमा {{max}} किस्ता प्रयोग गर्नुहोस्।"
     }
   },
   "languages": {
