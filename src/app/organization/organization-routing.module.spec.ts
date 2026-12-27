@@ -18,6 +18,7 @@ import { OrganizationRoutingModule } from './organization-routing.module';
 import { CashDrawerPickupComponent } from './base-teller/cash-drawer-pickup/cash-drawer-pickup.component';
 import { cashDrawerPickupGuard } from './base-teller/cash-drawer-pickup/cash-drawer-pickup.guard';
 import { denominationCatalogGuard } from './base-teller/denomination-catalog/denomination-catalog.guard';
+import { stayWhileSubmittingGuard } from 'app/loans/glim-account/stay-while-submitting.guard';
 
 function flatten(routes: Route[]): Route[] {
   return routes.flatMap((route) => [
@@ -40,6 +41,17 @@ describe('Office edit routing', () => {
     const strategy = new RouteReusableStrategy();
     expect(strategy.shouldReuseRoute(snapshot('2'), snapshot('2'))).toBe(true);
     expect(strategy.shouldReuseRoute(snapshot('3'), snapshot('2'))).toBe(false);
+  });
+});
+
+describe('Bulk loan reassignment routing', () => {
+  it('keeps the user on the page while the reassignment is sent', () => {
+    TestBed.configureTestingModule({ imports: [
+        RouterModule.forRoot([]),
+        OrganizationRoutingModule
+      ] });
+    const routes = flatten(TestBed.inject(ROUTES).flat());
+    expect(routes.find((route) => route.path === 'bulkloan')?.canDeactivate).toContain(stayWhileSubmittingGuard);
   });
 });
 

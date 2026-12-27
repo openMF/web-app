@@ -165,6 +165,7 @@ import { LoanOriginatorsTemplateResolver } from './loan-originators/loan-origina
 
 import { AccountTransfersComponent } from './base-teller/account-transfers/account-transfers.component';
 import { accountTransferGuard } from './base-teller/account-transfers/account-transfer.guard';
+import { stayWhileSubmittingGuard } from 'app/loans/glim-account/stay-while-submitting.guard';
 
 /** Organization Routes */
 const routes: Routes = [
@@ -913,6 +914,7 @@ const routes: Routes = [
         {
           path: 'bulkloan',
           component: BulkLoanReassignmnetComponent,
+          canDeactivate: [stayWhileSubmittingGuard],
           data: { title: 'Bulk Loan Reassignment', breadcrumb: 'Bulk Loan Reassignment' },
           resolve: {
             offices: OfficesResolver
