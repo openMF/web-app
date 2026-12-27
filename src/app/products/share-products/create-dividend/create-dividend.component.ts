@@ -15,6 +15,7 @@ import { Dates } from 'app/core/utils/dates';
 /** Custom Services. */
 import { ProductsService } from 'app/products/products.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { InputAmountComponent } from 'app/shared/input-amount/input-amount.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
@@ -25,7 +26,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   templateUrl: './create-dividend.component.html',
   styleUrls: ['./create-dividend.component.scss'],
   imports: [
-    ...STANDALONE_SHARED_IMPORTS
+    ...STANDALONE_SHARED_IMPORTS,
+    InputAmountComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -103,6 +105,9 @@ export class CreateDividendComponent implements OnInit {
     }
     const data = {
       ...createDividendFormData,
+      // The amount input gives the typed text. Fineract reads text with the user's locale, so in Spanish
+      // "2500.75" was read as 250075. A number is read as it is.
+      dividendAmount: Number(createDividendFormData.dividendAmount),
       dateFormat,
       locale
     };
