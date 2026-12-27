@@ -101,7 +101,13 @@
     >
   </div>
 
-  <div class="layout-row flex-100" *ngIf="recurringDepositAccountData.mandatoryRecommendedDepositAmount">
+  <div
+    class="layout-row flex-100"
+    *ngIf="
+      recurringDepositAccountData.mandatoryRecommendedDepositAmount ||
+      recurringDepositAccountData.mandatoryRecommendedDepositAmount === 0
+    "
+  >
     <span class="flex-40">{{ 'labels.inputs.Recurring Deposit Amount' | translate }}:</span>
     <span class="flex-60">{{ recurringDepositAccountData.mandatoryRecommendedDepositAmount | formatNumber }}</span>
   </div>
