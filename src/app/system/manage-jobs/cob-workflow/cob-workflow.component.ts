@@ -32,14 +32,12 @@ export class CobWorkflowComponent implements OnDestroy {
 
   /** Seconds between two status checks while the catch-up is running */
   waitTime = environment.waitTimeForCOBCatchUp || 30;
-  /** Process running flag */
-  isCatchUpRunning = true;
+  /** Process running flag, not set until the status is loaded */
+  isCatchUpRunning: boolean | undefined;
   /** Timer of the next status check */
   timer: any;
   /** Status request in progress */
   private statusRequest: Subscription;
-  /** Whether the status was loaded at least once */
-  private statusLoaded = false;
 
   ngOnDestroy() {
     clearTimeout(this.timer);
@@ -54,12 +52,7 @@ export class CobWorkflowComponent implements OnDestroy {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (response: any) => this.setCatchUpRunning(response.catchUpRunning),
-        error: () => {
-          // Without any status yet, it is not known whether there is something to wait for.
-          if (this.statusLoaded) {
-            this.scheduleNextCheck();
-          }
-        }
+        error: () => this.scheduleNextCheck()
       });
   }
 
@@ -74,7 +67,6 @@ export class CobWorkflowComponent implements OnDestroy {
 
   private setCatchUpRunning(running: boolean): void {
     this.statusRequest?.unsubscribe();
-    this.statusLoaded = true;
     this.isCatchUpRunning = running;
     this.cdr.markForCheck();
     this.scheduleNextCheck();
