@@ -207,10 +207,13 @@ export class CreateTaxGroupComponent implements OnInit {
     const taxComponentDialogRef = this.dialog.open(FormDialogComponent, { data });
     taxComponentDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
-        const updatedMemeber = { ...taxComponent, ...response.data.value };
-        this.taxComponentsDataSource.splice(this.taxComponentsDataSource.indexOf(taxComponent), 1, updatedMemeber);
-        this.taxComponentsDataSource = this.taxComponentsDataSource.concat([]);
-        this.cdr.markForCheck();
+        const currentIndex = this.taxComponentsDataSource.indexOf(taxComponent);
+        if (currentIndex !== -1) {
+          const updatedMemeber = { ...taxComponent, ...response.data.value };
+          this.taxComponentsDataSource.splice(currentIndex, 1, updatedMemeber);
+          this.taxComponentsDataSource = this.taxComponentsDataSource.concat([]);
+          this.cdr.markForCheck();
+        }
       }
     });
   }

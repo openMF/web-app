@@ -162,7 +162,7 @@ export class EditTaxGroupComponent implements OnInit {
     };
     const taxComponentDialogRef = this.dialog.open(FormDialogComponent, { data });
     taxComponentDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         const val = {
           ...response.data.value,
           isNew: true
@@ -211,10 +211,13 @@ export class EditTaxGroupComponent implements OnInit {
     };
     const taxComponentDialogRef = this.dialog.open(FormDialogComponent, { data });
     taxComponentDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
-        const updatedTaxComponent = { ...taxComponent, ...response.data.value };
-        this.taxComponentsDataSource.splice(this.taxComponentsDataSource.indexOf(taxComponent), 1, updatedTaxComponent);
-        this.taxComponentsDataSource = this.taxComponentsDataSource.concat([]);
+      if (response?.data) {
+        const currentIndex = this.taxComponentsDataSource.indexOf(taxComponent);
+        if (currentIndex !== -1) {
+          const updatedTaxComponent = { ...taxComponent, ...response.data.value };
+          this.taxComponentsDataSource.splice(currentIndex, 1, updatedTaxComponent);
+          this.taxComponentsDataSource = this.taxComponentsDataSource.concat([]);
+        }
       }
     });
   }

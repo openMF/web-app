@@ -171,5 +171,18 @@ describe('CreateTaxGroupComponent', () => {
       expect(component.taxComponentsDataSource).toEqual([secondComponent]);
       expect(markForCheckSpy).toHaveBeenCalled();
     });
+
+    it('should not replace the last row in editTaxGroup when item is not found', () => {
+      const missing = { taxComponentId: 99, startDate: '2026-03-01' };
+      mockDialog.open.mockReturnValue({ afterClosed: () => of({ data: { value: { taxComponentId: 3 } } }) });
+
+      component.editTaxGroup(missing, 0);
+
+      expect(component.taxComponentsDataSource).toEqual([
+        firstComponent,
+        secondComponent
+      ]);
+      expect(markForCheckSpy).not.toHaveBeenCalled();
+    });
   });
 });
