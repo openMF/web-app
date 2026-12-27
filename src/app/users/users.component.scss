@@ -6,42 +6,420 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-table {
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.users {
+  --users-accent: var(--brand-primary-500, #1074b9);
+  --users-warning: #9a5b00;
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .users {
+  --users-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --users-warning: #ffb74d;
+}
+
+.users-icon-start {
+  margin-inline-end: 8px;
+}
+
+.users-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+// ===== Summary =====
+.users-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--users-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.users-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--users-accent);
+  background-color: color-mix(in srgb, var(--users-accent) 12%, transparent);
+  font-size: 18px;
+}
+
+.users-summary-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.users-summary-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.users-summary-count {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+// ===== Layout =====
+.users-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.users-card,
+.users-detail {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.users-card {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+// ===== Search and filters =====
+.users-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.users-search {
+  flex: 1 1 200px;
+  max-width: 400px;
+}
+
+.users-select {
+  flex: 0 1 240px;
+}
+
+.users-search,
+.users-select {
+  min-width: 0;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.users-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+// ===== Table =====
+.users-table-wrapper {
+  overflow-x: auto;
+}
+
+.users-table {
+  --mat-table-row-item-container-height: 64px;
+  --mat-table-header-container-height: 48px;
+
   width: 100%;
+  background-color: transparent;
 
-  .select-row {
-    transition:
-      background-color 150ms ease,
-      box-shadow 150ms ease;
-
-    &:hover {
-      cursor: pointer;
-      background-color: color-mix(in srgb, var(--md-sys-color-primary, #1074b9) 8%, transparent);
-      box-shadow: inset 4px 0 0 var(--md-sys-color-primary, #1074b9);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
-    }
+  .mat-mdc-header-cell {
+    color: var(--ds-text-2);
+    font-weight: 500;
+    white-space: nowrap;
   }
 
-  .self-service-indicator {
-    display: inline-block;
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    margin-right: 0.5rem;
+  .mat-mdc-cell {
+    padding-block: 8px;
+  }
+}
+
+// The details panel takes the place of the columns it repeats, so the others fit. They are hidden here
+// because changing the columns of the table would replace its rows, and the selected one would lose the focus.
+@media (width > 1100px) {
+  .users-table-compact .mat-column-email,
+  .users-table-compact .mat-column-officeName {
+    display: none;
+  }
+}
+
+.users-name-cell {
+  min-width: 200px;
+}
+
+.users-person {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.users-person-text {
+  min-width: 0;
+}
+
+.users-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  color: var(--users-accent);
+  background-color: color-mix(in srgb, var(--users-accent) 12%, transparent);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.users-name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.users-text-cell {
+  overflow-wrap: anywhere;
+
+  &.mat-mdc-cell {
+    min-width: 120px;
+  }
+}
+
+.users-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+
+.users-actions-cell {
+  --mat-icon-button-icon-size: 16px;
+
+  text-align: end;
+  white-space: nowrap;
+
+  button {
     vertical-align: middle;
-    box-sizing: border-box;
+  }
+}
+
+// Hover gives a light tint and a faint left bar; the selected row uses a stronger
+// tint and a solid bar, so the two stay distinguishable.
+.users-row {
+  --users-row-background: transparent;
+
+  background-color: var(--users-row-background);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    --users-row-background: color-mix(in srgb, var(--users-accent) 6%, transparent);
+
+    box-shadow: inset 4px 0 0 color-mix(in srgb, var(--users-accent) 40%, transparent);
   }
 
-  .self-service-true {
-    background-color: #43a047;
-    border: 1px solid #388e3c;
+  &:focus-visible {
+    outline: 2px solid var(--users-accent);
+    outline-offset: -2px;
+  }
+}
+
+.users-row.users-row-selected {
+  --users-row-background: color-mix(in srgb, var(--users-accent) 12%, transparent);
+
+  box-shadow: inset 4px 0 0 var(--users-accent);
+}
+
+// The dark theme stripes the rows of every table with !important, which would hide the tints.
+:host-context(.dark-theme) .users .users-table .users-row {
+  background-color: var(--users-row-background) !important;
+}
+
+// ===== Empty message =====
+.users-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// ===== Badges =====
+.users-badge {
+  --users-badge-tone: var(--ds-text-2);
+  --users-badge-bg: var(--ds-surface-alt);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  min-height: 24px;
+  border-radius: 12px;
+  color: var(--users-badge-tone);
+  background-color: var(--users-badge-bg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.users-badge-warning {
+  --users-badge-tone: var(--users-warning);
+  --users-badge-bg: color-mix(in srgb, var(--users-warning) 12%, transparent);
+}
+
+// ===== Details panel =====
+.users-detail {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 360px;
+  max-width: 360px;
+  padding: 16px 24px 24px;
+}
+
+.users-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.users-detail-title {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.users-detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.users-detail-list {
+  display: grid;
+  grid-template-columns: 40% auto;
+  gap: 8px 16px;
+  padding-top: 16px;
+  margin: 16px 0 0;
+  border-top: 1px solid var(--ds-border);
+
+  dt {
+    color: var(--ds-text-2);
   }
 
-  .self-service-false {
-    background-color: #e53935;
-    border: 1px solid #b71c1c;
+  dd {
+    margin: 0;
+    min-width: 0;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
+
+// ===== Roles of the selected user =====
+.users-detail-roles {
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid var(--ds-border);
+}
+
+.users-detail-roles-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.users-detail-roles-count {
+  margin-inline-start: 8px;
+  color: var(--ds-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.users-detail-roles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+.users-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+
+  button {
+    flex: 1;
+  }
+}
+
+// ===== Narrow screens: the details panel moves below the table =====
+@media (width <= 1100px) {
+  .users-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .users-detail {
+    position: static;
+    flex-basis: auto;
+    max-width: none;
+  }
+}
+
+@media (width <= 600px) {
+  .users {
+    padding: 16px 0;
+  }
+
+  .users-summary {
+    flex-wrap: wrap;
+  }
+
+  // The buttons go below the title, which keeps the rest of the line beside the icon.
+  .users-summary-text {
+    flex-basis: calc(100% - 64px);
+  }
+
+  .users-search,
+  .users-select {
+    flex: 1 1 100%;
+    max-width: none;
   }
 }
