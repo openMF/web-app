@@ -6,54 +6,212 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="layout-row align-end container m-b-20">
-  <div #buttonDefineMapping>
-    <button
-      mat-raised-button
-      color="primary"
-      [routerLink]="['create']"
-      *mifosxHasPermission="'CREATE_FINANCIALACTIVITYACCOUNT'"
-    >
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Define New Mapping' | translate }}
-    </button>
+<div class="activities">
+  <!-- Summary -->
+  <section class="activities-summary">
+    <span class="activities-summary-icon" aria-hidden="true">
+      <fa-icon icon="link"></fa-icon>
+    </span>
+    <div class="activities-summary-text">
+      <h2 class="activities-summary-title">{{ 'labels.text.Financial Activity Mappings' | translate }}</h2>
+      <p class="activities-summary-count">
+        {{ 'branchServices.configured' | translate }}: <strong>{{ counts().MAPPED }} / {{ counts().ALL }}</strong>
+      </p>
+    </div>
+    <div #buttonDefineMapping>
+      <button
+        mat-raised-button
+        color="primary"
+        [routerLink]="['create']"
+        *mifosxHasPermission="'CREATE_FINANCIALACTIVITYACCOUNT'"
+      >
+        <fa-icon icon="plus" class="activities-icon-start"></fa-icon>
+        {{ 'labels.buttons.Define New Mapping' | translate }}
+      </button>
+    </div>
+  </section>
+
+  <div class="activities-body">
+    <div #activitiesMap class="activities-card mat-elevation-z2">
+      <div class="activities-toolbar">
+        <mat-chip-listbox
+          class="activities-chips"
+          [formControl]="filterControl"
+          [attr.aria-label]="'labels.inputs.Status' | translate"
+          hideSingleSelectionIndicator
+          required
+        >
+          @for (filter of filters; track filter.value) {
+            <mat-chip-option [value]="filter.value">
+              {{ filter.label | translate }}
+              <span class="activities-chip-count">{{ counts()[filter.value] }}</span>
+            </mat-chip-option>
+          }
+        </mat-chip-listbox>
+      </div>
+
+      <div class="activities-map">
+        @if (sections().length) {
+          <div class="activities-columns" aria-hidden="true">
+            <span>{{ 'labels.inputs.Financial Activity' | translate }}</span>
+            <span>{{ 'labels.inputs.GL Account' | translate }}</span>
+          </div>
+        }
+
+        @for (section of sections(); track section.type) {
+          <section class="activities-section" [attr.data-type]="section.type">
+            <h3 class="activities-section-title">{{ 'labels.inputs.accounting.' + section.type | translate }}</h3>
+
+            @for (group of section.groups; track group.key) {
+              <div class="activities-group" [class.activities-group-unmapped]="!group.account">
+                <ul class="activities-list">
+                  @for (item of group.activities; track item.activity.id) {
+                    <li class="activities-slot">
+                      @if (group.account; as account) {
+                        <button
+                          type="button"
+                          class="activities-node activities-activity"
+                          [class.activities-node-selected]="item.activity.id === selectedId()"
+                          [attr.aria-expanded]="item.activity.id === selectedId()"
+                          [attr.aria-label]="
+                            ('labels.accounting.financialActivity.' + item.activity.name | translate) +
+                            ': (' +
+                            account.glCode +
+                            ') ' +
+                            account.name
+                          "
+                          (click)="toggleDetails(item.activity.id)"
+                        >
+                          <span class="activities-name">
+                            {{ 'labels.accounting.financialActivity.' + item.activity.name | translate }}
+                          </span>
+                          <span class="activities-code">{{ item.activity.id }}</span>
+                        </button>
+                      } @else {
+                        <div class="activities-node">
+                          <span class="activities-name">
+                            {{ 'labels.accounting.financialActivity.' + item.activity.name | translate }}
+                          </span>
+                          <span class="activities-code">{{ item.activity.id }}</span>
+                        </div>
+                      }
+                    </li>
+                  }
+                </ul>
+
+                <svg
+                  class="activities-links"
+                  aria-hidden="true"
+                  [attr.width]="linkWidth"
+                  [attr.height]="group.activities.length * rowHeight"
+                >
+                  @for (item of group.activities; track item.activity.id; let i = $index) {
+                    <path
+                      [class.activities-link-selected]="item.activity.id === selectedId()"
+                      [attr.d]="linkPath(i, group.activities.length)"
+                    ></path>
+                  }
+                </svg>
+
+                @if (group.account; as account) {
+                  <div class="activities-node activities-account">
+                    <span class="activities-name" [title]="account.name">{{ account.name }}</span>
+                    <span class="activities-code">{{ account.glCode }}</span>
+                  </div>
+                } @else {
+                  <div class="activities-node activities-missing">
+                    <span class="activities-name">{{ 'labels.text.Not configured' | translate }}</span>
+                    <a
+                      mat-button
+                      *mifosxHasPermission="'CREATE_FINANCIALACTIVITYACCOUNT'"
+                      [routerLink]="['create']"
+                      [queryParams]="{ financialActivityId: group.activities[0].activity.id }"
+                      [matTooltip]="'labels.buttons.Define New Mapping' | translate"
+                      [attr.aria-label]="
+                        ('labels.buttons.Define New Mapping' | translate) +
+                        ': ' +
+                        ('labels.accounting.financialActivity.' + group.activities[0].activity.name | translate)
+                      "
+                    >
+                      <fa-icon icon="plus"></fa-icon>
+                      <span class="activities-missing-label">{{
+                        'labels.buttons.Define New Mapping' | translate
+                      }}</span>
+                    </a>
+                  </div>
+                }
+              </div>
+            }
+          </section>
+        } @empty {
+          <p class="activities-message">
+            {{
+              (counts().ALL ? 'labels.inputs.No records match the selected filter' : 'labels.text.No data found')
+                | translate
+            }}
+          </p>
+        }
+      </div>
+    </div>
+
+    <!-- Account of the selected activity -->
+    @if (selected(); as item) {
+      <aside
+        #detailPanel
+        class="activities-detail mat-elevation-z2"
+        [attr.aria-label]="'labels.accounting.financialActivity.' + item.activity.name | translate"
+      >
+        <header class="activities-detail-header">
+          <h3 class="activities-detail-title">
+            {{ 'labels.accounting.financialActivity.' + item.activity.name | translate }}
+          </h3>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeDetails()"
+            [matTooltip]="'labels.buttons.Close' | translate"
+            [attr.aria-label]="'labels.buttons.Close' | translate"
+          >
+            <fa-icon icon="times"></fa-icon>
+          </button>
+        </header>
+
+        <dl class="activities-detail-list">
+          <dt>{{ 'labels.inputs.Account Name' | translate }}</dt>
+          <dd>{{ item.account.name }}</dd>
+          <dt>{{ 'labels.inputs.Account Code' | translate }}</dt>
+          <dd>{{ item.account.glCode }}</dd>
+          <dt>{{ 'labels.inputs.Account Type' | translate }}</dt>
+          <dd>{{ 'labels.inputs.accounting.' + item.activity.mappedGLAccountType | translate }}</dd>
+          @if (item.account.manualEntriesAllowed !== undefined) {
+            <dt>{{ 'labels.inputs.Manual Entries Allowed' | translate }}</dt>
+            <dd>{{ (item.account.manualEntriesAllowed ? 'labels.buttons.Yes' : 'labels.buttons.No') | translate }}</dd>
+          }
+          @if (item.account.description) {
+            <dt>{{ 'labels.inputs.Description' | translate }}</dt>
+            <dd>{{ item.account.description }}</dd>
+          }
+        </dl>
+
+        <div class="activities-detail-actions">
+          <button mat-stroked-button type="button" [routerLink]="['view', item.mappingId]">
+            <fa-icon icon="eye" class="activities-icon-start"></fa-icon>
+            {{ 'labels.buttons.View' | translate }}
+          </button>
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            *mifosxHasPermission="'UPDATE_FINANCIALACTIVITYACCOUNT'"
+            [routerLink]="['view', item.mappingId, 'edit']"
+          >
+            <fa-icon icon="edit" class="activities-icon-start"></fa-icon>
+            {{ 'labels.buttons.Edit' | translate }}
+          </button>
+        </div>
+      </aside>
+    }
   </div>
-</div>
-
-<div #activitiesTable class="mat-elevation-z8 container">
-  <table mat-table [dataSource]="dataSource" matSort>
-    <ng-container matColumnDef="financialActivity">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Financial Activity' | translate }}</th>
-      <td mat-cell *matCellDef="let financialActivityAccount">
-        ({{ financialActivityAccount.financialActivityData.id }})
-        {{ 'labels.accounting.financialActivity.' + financialActivityAccount.financialActivityData.name | translate }}
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="glAccountType">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Account Type' | translate }}</th>
-      <td mat-cell *matCellDef="let financialActivityAccount">
-        {{
-          'labels.inputs.accounting.' + financialActivityAccount.financialActivityData.mappedGLAccountType | translate
-        }}
-      </td>
-    </ng-container>
-
-    <ng-container matColumnDef="glAccountCode">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Account Code' | translate }}</th>
-      <td mat-cell *matCellDef="let financialActivityAccount">{{ financialActivityAccount.glAccountData.glCode }}</td>
-    </ng-container>
-
-    <ng-container matColumnDef="glAccountName">
-      <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Account Name' | translate }}</th>
-      <td mat-cell *matCellDef="let financialActivityAccount">{{ financialActivityAccount.glAccountData.name }}</td>
-    </ng-container>
-
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns" [routerLink]="['view', row.id]" class="select-row"></tr>
-  </table>
-
-  <mat-paginator [pageSizeOptions]="[10, 25]" showFirstLastButtons></mat-paginator>
 </div>
 
 <ng-template #templateButtonDefineMapping let-popover="popover">
@@ -69,14 +227,14 @@
     <button
       mat-raised-button
       color="primary"
-      (click)="popover.close(); showPopover(templateActivitiesTable, activitiesTable, 'top', true)"
+      (click)="popover.close(); showPopover(templateActivitiesMap, activitiesMap, 'top', true)"
     >
       {{ 'labels.buttons.Next' | translate }}
     </button>
   </div>
 </ng-template>
 
-<ng-template #templateActivitiesTable let-popover="popover">
+<ng-template #templateActivitiesMap let-popover="popover">
   <h4 class="mw300">
     {{ 'labels.heading.Account Linked Financial' | translate }}
     <a [href]="'financialActivityMappings' | documentationLink" target="_blank" rel="noopener noreferrer">{{

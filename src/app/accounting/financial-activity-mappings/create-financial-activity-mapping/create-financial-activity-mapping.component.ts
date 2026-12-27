@@ -67,6 +67,17 @@ export class CreateFinancialActivityMappingComponent implements OnInit {
   ngOnInit() {
     this.createFinancialActivityMappingForm();
     this.setGlAccountData();
+    this.selectRequestedActivity();
+  }
+
+  /**
+   * Selects the financial activity of the link that opened the page, if there is one.
+   */
+  private selectRequestedActivity() {
+    const financialActivityId = Number(this.route.snapshot.queryParamMap.get('financialActivityId'));
+    if (this.financialActivityData?.some((financialActivity: any) => financialActivity.id === financialActivityId)) {
+      this.financialActivityMappingForm.get('financialActivityId').setValue(financialActivityId);
+    }
   }
 
   /**

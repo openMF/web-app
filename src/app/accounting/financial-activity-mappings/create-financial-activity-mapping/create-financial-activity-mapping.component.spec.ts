@@ -8,7 +8,7 @@
 
 import { TestBed } from '@angular/core/testing';
 import { UntypedFormBuilder } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { of } from 'rxjs';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { AccountingService } from '../../accounting.service';
@@ -31,12 +31,19 @@ describe('CreateFinancialActivityMappingComponent', () => {
   };
 
   function createComponent(
-    financialActivityAccountsTemplate: object = template
+    financialActivityAccountsTemplate: object = template,
+    queryParams: Record<string, string> = {}
   ): CreateFinancialActivityMappingComponent {
     TestBed.configureTestingModule({
       providers: [
         UntypedFormBuilder,
-        { provide: ActivatedRoute, useValue: { data: of({ financialActivityAccountsTemplate }) } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({ financialActivityAccountsTemplate }),
+            snapshot: { queryParamMap: convertToParamMap(queryParams) }
+          }
+        },
         { provide: Router, useValue: { navigate: jest.fn() } },
         { provide: AccountingService, useValue: {} },
         { provide: PendingApprovalService, useValue: {} }
@@ -46,6 +53,23 @@ describe('CreateFinancialActivityMappingComponent', () => {
     component.ngOnInit();
     return component;
   }
+
+  it('selects the activity of the link that opened the page, and offers its accounts', () => {
+    const component = createComponent(template, { financialActivityId: '200' });
+
+    expect(component.financialActivityMappingForm.get('financialActivityId').value).toBe(200);
+    expect(component.glAccountData).toEqual([deposits]);
+  });
+
+  it.each([
+    {},
+    { financialActivityId: '999' },
+    { financialActivityId: 'abc' }
+  ])('selects no activity for %j', (queryParams: Record<string, string>) => {
+    const component = createComponent(template, queryParams);
+
+    expect(component.financialActivityMappingForm.get('financialActivityId').value).toBe('');
+  });
 
   it('clears the account when the new activity is for another account type', () => {
     const component = createComponent();

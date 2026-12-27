@@ -144,7 +144,8 @@ const routes: Routes = [
               path: '',
               component: FinancialActivityMappingsComponent,
               resolve: {
-                financialActivityAccounts: FinancialActivityMappingsResolver
+                financialActivityAccounts: FinancialActivityMappingsResolver,
+                financialActivityAccountsTemplate: FinancialActivityMappingsTemplateResolver
               }
             },
             {
