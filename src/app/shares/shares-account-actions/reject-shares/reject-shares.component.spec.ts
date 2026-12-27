@@ -13,7 +13,7 @@ import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs';
-import { beforeEach, describe, expect, it } from '@jest/globals';
+import { beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { SharesService } from 'app/shares/shares.service';
@@ -120,5 +120,23 @@ describe('RejectSharesComponent', () => {
   it('should show the Confirm Reject header without extra text or sorting', () => {
     expect(header('reject').textContent.trim()).toBe('labels.inputs.Confirm Reject');
     expect(header('reject').querySelector('.mat-sort-header-container')).toBeNull();
+  });
+
+  it('should not remove the last share when the rejected id is not found', () => {
+    const component = fixture.componentInstance;
+    const sharesService = TestBed.inject(SharesService) as any;
+    const pendingApproval = TestBed.inject(PendingApprovalService) as any;
+    const dialog = TestBed.inject(MatDialog) as any;
+
+    sharesService.executeSharesAccountCommand = jest.fn(() => of({ resourceId: 3 }));
+    pendingApproval.handle = jest.fn(() => false);
+    dialog.open = jest.fn(() => ({ afterClosed: () => of({ reject: true }) }));
+    component.sharesTableRef = { renderRows: jest.fn() } as any;
+    component.sharesData = [...purchasedShares];
+
+    component.reject(999);
+
+    expect(component.sharesData).toEqual(purchasedShares);
+    expect(component.sharesTableRef.renderRows).not.toHaveBeenCalled();
   });
 });
