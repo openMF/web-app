@@ -7,7 +7,7 @@
  */
 
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, Params, provideRouter } from '@angular/router';
 import { DecimalPipe } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
@@ -19,6 +19,7 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { ViewChargeComponent } from './view-charge.component';
 
 describe('ViewChargeComponent template', () => {
@@ -162,8 +163,12 @@ describe('ViewChargeComponent WEB-1773 behaviors', () => {
 
   function setup(overrides: {
     charge?: any;
+    queryParams?: Params;
     clientsService?: Partial<
-      Record<'waiveClientCharge' | 'undoTransaction' | 'deleteCharge' | 'getSelectedChargeData', any>
+      Record<
+        'waiveClientCharge' | 'undoTransaction' | 'deleteCharge' | 'getSelectedChargeData' | 'getClientSavingsAccounts',
+        any
+      >
     >;
     dialogOpen?: jest.Mock;
   }) {
@@ -173,6 +178,7 @@ describe('ViewChargeComponent WEB-1773 behaviors', () => {
       undoTransaction: jest.fn().mockReturnValue(of({})),
       deleteCharge: jest.fn().mockReturnValue(of({})),
       getSelectedChargeData: jest.fn().mockReturnValue(of(baseCharge([]))),
+      getClientSavingsAccounts: jest.fn().mockReturnValue(of([{ id: 9, accountNo: '000000009' }])),
       ...overrides.clientsService
     };
 
@@ -192,6 +198,7 @@ describe('ViewChargeComponent WEB-1773 behaviors', () => {
         {
           provide: ActivatedRoute,
           useValue: {
+            snapshot: { queryParamMap: convertToParamMap(overrides.queryParams ?? {}) },
             data: of({
               clientChargeData:
                 overrides.charge ??
@@ -265,5 +272,105 @@ describe('ViewChargeComponent WEB-1773 behaviors', () => {
     expect(() => component.undoTransaction(5)).not.toThrow();
     expect(() => component.deleteCharge()).not.toThrow();
     expect(clientsService.getSelectedChargeData).not.toHaveBeenCalled();
+  });
+
+  describe('payments from savings', () => {
+    const payment = (id: number, fields = {}) => ({
+      id,
+      officeName: 'Head Office',
+      type: { value: 'PAY_CHARGE' },
+      amount: 10,
+      reversed: false,
+      ...fields
+    });
+    const savingsPayment = payment(6, { savingsAccountId: 9, savingsTransactionId: 30 });
+
+    it('links each payment made from savings to the account that paid it', () => {
+      const { fixture, clientsService } = setup({
+        charge: baseCharge([
+          payment(5),
+          savingsPayment
+        ])
+      });
+
+      expect(clientsService.getClientSavingsAccounts).toHaveBeenCalledWith(1);
+      const cells: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('td.mat-column-savingsAccount'));
+      expect(cells.map((cell) => cell.textContent?.trim())).toEqual([
+        '',
+        '000000009'
+      ]);
+      expect(cells[1].querySelector('a')?.getAttribute('href')).toBe('/clients/1/savings-accounts/9/general');
+    });
+
+    it('points out the payment of the withdrawal that the user came from', () => {
+      const charge = baseCharge([
+        savingsPayment,
+        payment(7, { savingsAccountId: 9, savingsTransactionId: 31 }),
+        payment(8)
+      ]);
+      const { fixture } = setup({ charge, queryParams: { savingsTransactionId: '31' } });
+
+      const rows: HTMLElement[] = Array.from(fixture.nativeElement.querySelectorAll('tr.mat-mdc-row'));
+      expect(rows.map((row) => row.getAttribute('aria-current'))).toEqual([
+        null,
+        'true',
+        null
+      ]);
+    });
+
+    it('points out no payment when the charge is opened in another way', () => {
+      const { fixture } = setup({
+        charge: baseCharge([
+          savingsPayment,
+          payment(8)
+        ])
+      });
+
+      expect(fixture.nativeElement.querySelector('.requested-payment')).toBeNull();
+    });
+
+    it('shows no savings column and requests no accounts for a charge paid without savings', () => {
+      const { component, clientsService } = setup({ charge: baseCharge([payment(5)]) });
+
+      expect(component.viewChargeTableColumns).not.toContain('savingsAccount');
+      expect(clientsService.getClientSavingsAccounts).not.toHaveBeenCalled();
+    });
+
+    it('shows the account id when the account numbers cannot be loaded', () => {
+      const { fixture } = setup({
+        charge: baseCharge([savingsPayment]),
+        clientsService: { getClientSavingsAccounts: jest.fn().mockReturnValue(throwError(() => ({ status: 403 }))) }
+      });
+
+      expect(fixture.nativeElement.querySelector('td.mat-column-savingsAccount').textContent.trim()).toBe('9');
+    });
+
+    it('reports an undo held for approval and keeps the charge as it is', () => {
+      const { component, clientsService } = setup({
+        charge: baseCharge([savingsPayment]),
+        clientsService: {
+          undoTransaction: jest.fn().mockReturnValue(of({ commandId: 8, rollbackTransaction: true }))
+        }
+      });
+      const notify = jest.spyOn(TestBed.inject(PendingApprovalService), 'notify').mockImplementation(() => {});
+
+      component.undoTransaction(6);
+
+      expect(notify).toHaveBeenCalledTimes(1);
+      expect(clientsService.getSelectedChargeData).not.toHaveBeenCalled();
+    });
+
+    it('reloads the charge after an undo that ran', () => {
+      const { component, clientsService } = setup({
+        charge: baseCharge([savingsPayment]),
+        clientsService: { undoTransaction: jest.fn().mockReturnValue(of({ resourceId: 6 })) }
+      });
+      const notify = jest.spyOn(TestBed.inject(PendingApprovalService), 'notify').mockImplementation(() => {});
+
+      component.undoTransaction(6);
+
+      expect(notify).not.toHaveBeenCalled();
+      expect(clientsService.getSelectedChargeData).toHaveBeenCalledWith(1, 1);
+    });
   });
 });

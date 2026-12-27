@@ -14,6 +14,7 @@ import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.
 import { Dates } from 'app/core/utils/dates';
 import { ReleaseAmountDialogComponent } from 'app/savings/savings-account-view/custom-dialogs/release-amount-dialog/release-amount-dialog.component';
 import { UndoTransactionDialogComponent } from 'app/savings/savings-account-view/custom-dialogs/undo-transaction-dialog/undo-transaction-dialog.component';
+import { ClientChargeWithdrawals } from 'app/savings/savings-account-view/transactions/client-charge-withdrawals';
 import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { NgClass, CurrencyPipe } from '@angular/common';
@@ -46,6 +47,9 @@ export class SavingsTransactionGeneralTabComponent {
   private destroyRef = inject(DestroyRef);
   private pendingApproval = inject(PendingApprovalService);
 
+  /** Tells whether the withdrawal paid a client charge, and so is undone from the charge. */
+  readonly chargeWithdrawals = new ClientChargeWithdrawals();
+
   accountId: string;
   transactionId: string;
   transactionData: any;
@@ -54,12 +58,14 @@ export class SavingsTransactionGeneralTabComponent {
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { savingsAccountTransaction: any }) => {
       this.accountId = this.route.parent.snapshot.params['savingAccountId'];
       this.transactionData = data.savingsAccountTransaction;
+      this.chargeWithdrawals.setClient(this.route.parent.snapshot.data['savingsAccountData']?.clientId);
+      this.chargeWithdrawals.check(this.transactionData);
     });
   }
 
   /**
-   * Fineract can only edit a deposit or withdrawal that is not reversed and not part of a transfer,
-   * and only when the savings account is active.
+   * Fineract can only edit a deposit or withdrawal that is not reversed, not part of a transfer
+   * and not the payment of a client charge, and only when the savings account is active.
    */
   allowEdit(): boolean {
     const transactionType = this.transactionData.transactionType;
@@ -68,7 +74,8 @@ export class SavingsTransactionGeneralTabComponent {
       !!savingsAccountData?.status?.active &&
       !this.transactionData.reversed &&
       !this.transactionData.transfer &&
-      !!(transactionType.deposit || transactionType.withdrawal)
+      !!(transactionType.deposit || transactionType.withdrawal) &&
+      this.chargeWithdrawals.canChange(this.transactionData)
     );
   }
 
@@ -76,7 +83,7 @@ export class SavingsTransactionGeneralTabComponent {
     if (this.transactionData.reversed && this.transactionData.transactionType.amountHold) {
       return false;
     }
-    return !this.transactionData.reversed;
+    return !this.transactionData.reversed && this.chargeWithdrawals.canChange(this.transactionData);
   }
 
   releaseAmount(): void {

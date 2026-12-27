@@ -11,11 +11,32 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams, HttpHeaders } from '@angular/common/http';
 
 /** rxjs Imports */
-import { Observable, of, throwError } from 'rxjs';
-import { map, catchError } from 'rxjs/operators';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { catchError, expand, map, reduce } from 'rxjs/operators';
 
 import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
+
+/** A savings account in the client's account overview. Fineract leaves out zero balances. */
+export interface ClientSavingsAccount {
+  id: number;
+  accountNo: string;
+  productName?: string;
+  currency?: { code?: string };
+  accountBalance?: number;
+  availableBalance?: number;
+  status?: { active?: boolean };
+  subStatus?: { block?: boolean; blockDebit?: boolean };
+  depositType?: { id?: number };
+}
+
+/** The most client transactions that Fineract returns at a time. */
+const CLIENT_TRANSACTIONS_PAGE_SIZE = 100;
+
+interface ClientTransactionsPage {
+  totalFilteredRecords: number;
+  pageItems: { clientChargeId?: number; savingsTransactionId?: number }[];
+}
 
 export interface ClientIdentifierPayload {
   documentTypeId: number | string;
@@ -147,6 +168,54 @@ export class ClientsService {
 
   getClientAccountData(clientId: string) {
     return this.http.get(`/clients/${clientId}/accounts`);
+  }
+
+  /**
+   * Reads the client's savings, fixed and recurring deposit accounts with their current balances.
+   * A failed read is left to the caller instead of raising a global alert.
+   */
+  getClientSavingsAccounts(clientId: string | number): Observable<ClientSavingsAccount[]> {
+    return this.http
+      .get<{ savingsAccounts?: ClientSavingsAccount[] }>(`/clients/${clientId}/accounts`, {
+        params: new HttpParams().set('fields', 'savingsAccounts'),
+        context: new HttpContext().set(BYPASS_HTTP_CACHE, true).set(HANDLE_HTTP_ERROR_LOCALLY, true)
+      })
+      .pipe(map((accounts) => accounts?.savingsAccounts ?? []));
+  }
+
+  /**
+   * Reads which savings withdrawals paid a charge of the client, as charge id per savings transaction id.
+   * Fineract returns at most 100 transactions at a time, so every page is read. If one of them fails, the
+   * whole read fails, as a part of the list would hide charges. The failure is left to the caller instead
+   * of raising a global alert.
+   */
+  getChargesPaidFromSavings(clientId: string | number): Observable<Map<number, number>> {
+    return this.getClientTransactionsPage(clientId, 0).pipe(
+      map((page) => ({ page, read: page.pageItems.length })),
+      expand(({ page, read }) =>
+        // An empty page ends the list even when the total says that there is more.
+        page.pageItems.length && read < page.totalFilteredRecords
+          ? this.getClientTransactionsPage(clientId, read).pipe(
+              map((next) => ({ page: next, read: read + next.pageItems.length }))
+            )
+          : EMPTY
+      ),
+      reduce((charges, { page }) => {
+        for (const { savingsTransactionId, clientChargeId } of page.pageItems) {
+          if (savingsTransactionId != null && clientChargeId != null) {
+            charges.set(savingsTransactionId, clientChargeId);
+          }
+        }
+        return charges;
+      }, new Map<number, number>())
+    );
+  }
+
+  private getClientTransactionsPage(clientId: string | number, offset: number): Observable<ClientTransactionsPage> {
+    return this.http.get<ClientTransactionsPage>(`/clients/${clientId}/transactions`, {
+      params: new HttpParams().set('offset', offset).set('limit', CLIENT_TRANSACTIONS_PAGE_SIZE),
+      context: new HttpContext().set(BYPASS_HTTP_CACHE, true).set(HANDLE_HTTP_ERROR_LOCALLY, true)
+    });
   }
 
   getClientChargesData(clientId: string) {

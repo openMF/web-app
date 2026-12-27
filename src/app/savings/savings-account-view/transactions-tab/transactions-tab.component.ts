@@ -49,6 +49,7 @@ import {
 } from 'app/savings/models/savings-transactions-search.model';
 import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { ClientChargeWithdrawals } from '../transactions/client-charge-withdrawals';
 import { UndoTransactionDialogComponent } from '../custom-dialogs/undo-transaction-dialog/undo-transaction-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
 import { Currency } from 'app/shared/models/general.model';
@@ -224,6 +225,9 @@ export class TransactionsTabComponent implements OnInit {
   /** Loan transactions per loan id, so a loan is fetched once for all its transfers. */
   private loanTransactions = new Map<string, Observable<UndoTransferLoanTransaction[]>>();
 
+  /** Withdrawals that paid a client charge, which are undone from the charge. */
+  readonly chargeWithdrawals = new ClientChargeWithdrawals();
+
   /**
    * Retrieves savings account data from `resolve`.
    * @param {ActivatedRoute} route Activated Route.
@@ -235,6 +239,7 @@ export class TransactionsTabComponent implements OnInit {
         this.accountId = String(data.savingsAccountData.id);
         this.status = data.savingsAccountData.status.value;
         this.currency = data.savingsAccountData.currency || null;
+        this.chargeWithdrawals.setClient(data.savingsAccountData.clientId);
       });
   }
 
@@ -381,6 +386,7 @@ export class TransactionsTabComponent implements OnInit {
     this.isSearching = false;
     this.totalTransactions = page.total;
     this.transactionsData = page.content;
+    this.chargeWithdrawals.reset();
     this.filterReversed();
     this.cdr.markForCheck();
 
@@ -576,6 +582,12 @@ export class TransactionsTabComponent implements OnInit {
           });
       }
     });
+  }
+
+  /** Checks what the row menu needs to know before it offers an undo. */
+  checkUndo(transaction: SavingsAccountTransaction): void {
+    this.checkUndoTransfer(transaction);
+    this.chargeWithdrawals.check(transaction);
   }
 
   /**

@@ -13,6 +13,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { MatTooltip } from '@angular/material/tooltip';
 import { ClientsService } from 'app/clients/clients.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MatCard, MatCardTitle, MatCardContent, MatCardActions } from '@angular/material/card';
@@ -72,20 +73,18 @@ export class ViewChargeComponent {
   private router = inject(Router);
   private clientService = inject(ClientsService);
   private dialog = inject(MatDialog);
+  private pendingApproval = inject(PendingApprovalService);
   private destroyRef = inject(DestroyRef);
   private changeDetectorRef = inject(ChangeDetectorRef);
 
   /** Charge Data. */
   chargeData: any;
-  /** Mat Table Column defs. */
-  viewChargeTableColumns: string[] = [
-    'id',
-    'officeName',
-    'type',
-    'transactionDate',
-    'amount',
-    'actions'
-  ];
+  /** Mat Table Column defs. The savings account is shown once a payment came from savings. */
+  viewChargeTableColumns: string[] = [];
+  /** Account number per savings account id, for the payments made from savings. */
+  savingsAccountNumbers = new Map<number, string>();
+  /** Savings withdrawal the user came from to undo its payment, so that the payment can be pointed out. */
+  readonly savingsTransactionId = Number(this.route.snapshot?.queryParamMap?.get('savingsTransactionId')) || null;
 
   /**
    * Retrieves the selected job data from `resolve`.
@@ -94,8 +93,52 @@ export class ViewChargeComponent {
    */
   constructor() {
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { clientChargeData: any }) => {
-      this.chargeData = data.clientChargeData;
+      this.setChargeData(data.clientChargeData);
     });
+  }
+
+  /**
+   * Shows the charge and, when it was paid from savings, the accounts that paid it.
+   */
+  private setChargeData(chargeData: any) {
+    this.chargeData = chargeData;
+    const paidFromSavings = (chargeData.clientTransactionDatas ?? []).some(
+      (transaction: any) => transaction.savingsAccountId != null
+    );
+    this.viewChargeTableColumns = [
+      'id',
+      'officeName',
+      'type',
+      'transactionDate',
+      'amount',
+      ...(paidFromSavings ? ['savingsAccount'] : []),
+      'actions'
+    ];
+    if (paidFromSavings) {
+      this.loadSavingsAccountNumbers();
+    }
+  }
+
+  /**
+   * Loads the account numbers, as Fineract sends only the id of the savings account with a payment.
+   */
+  private loadSavingsAccountNumbers() {
+    this.clientService
+      .getClientSavingsAccounts(this.chargeData.clientId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (accounts) => {
+          this.savingsAccountNumbers = new Map(
+            accounts.map((account) => [
+              account.id,
+              account.accountNo
+            ])
+          );
+          this.changeDetectorRef.markForCheck();
+        },
+        // The account id is shown instead of its number.
+        error: () => {}
+      });
   }
 
   /**
@@ -117,7 +160,10 @@ export class ViewChargeComponent {
   undoTransaction(transactionId: any) {
     const transactionData = { clientId: this.chargeData.clientId.toString(), transactionId: transactionId };
     this.clientService.undoTransaction(transactionData).subscribe({
-      next: () => {
+      next: (response: unknown) => {
+        if (this.pendingApproval.handle(response)) {
+          return;
+        }
         this.getChargeData();
       },
       error: () => {}
@@ -130,7 +176,7 @@ export class ViewChargeComponent {
   getChargeData() {
     this.clientService.getSelectedChargeData(this.chargeData.clientId, this.chargeData.id).subscribe({
       next: (data: any) => {
-        this.chargeData = data;
+        this.setChargeData(data);
         this.changeDetectorRef.markForCheck();
       },
       error: () => {}

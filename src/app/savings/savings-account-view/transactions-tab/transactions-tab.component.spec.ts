@@ -14,6 +14,7 @@ import { TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, of, Subject, throwError, Observable } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { AccountTransfersService } from 'app/account-transfers/account-transfers.service';
+import { ClientsService } from 'app/clients/clients.service';
 import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { LoansService } from 'app/loans/loans.service';
@@ -54,6 +55,7 @@ describe('TransactionsTabComponent', () => {
   let savingsServiceStub: any;
   let accountTransfersServiceStub: any;
   let loansServiceStub: any;
+  let clientsServiceStub: { getChargesPaidFromSavings: jest.Mock };
   let authenticationServiceStub: any;
   let routerStub: any;
   let dialogStub: any;
@@ -69,6 +71,7 @@ describe('TransactionsTabComponent', () => {
       data: of({
         savingsAccountData: {
           id: 1,
+          clientId: 100,
           status: { value: 'Active' },
           currency: { code: 'USD', displaySymbol: '$', decimalPlaces: 2 }
         }
@@ -101,6 +104,9 @@ describe('TransactionsTabComponent', () => {
     loansServiceStub = {
       getLoanAccountResource: jest.fn(() => of({ transactions: [] }))
     };
+    clientsServiceStub = {
+      getChargesPaidFromSavings: jest.fn(() => of(new Map()))
+    };
     authenticationServiceStub = {
       getCredentials: jest.fn(() => ({ permissions: overrides.permissions ?? ['ALL_FUNCTIONS'] }))
     };
@@ -129,6 +135,7 @@ describe('TransactionsTabComponent', () => {
         { provide: SavingsService, useValue: savingsServiceStub },
         { provide: AccountTransfersService, useValue: accountTransfersServiceStub },
         { provide: LoansService, useValue: loansServiceStub },
+        { provide: ClientsService, useValue: clientsServiceStub },
         { provide: AuthenticationService, useValue: authenticationServiceStub },
         { provide: SettingsService, useValue: { businessDate, dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
         {
@@ -772,6 +779,27 @@ describe('TransactionsTabComponent', () => {
       });
     });
   });
+
+  it('looks up the client charges of a withdrawal when its row menu is opened', () => {
+    const component = createComponent();
+    expect(clientsServiceStub.getChargesPaidFromSavings).not.toHaveBeenCalled();
+
+    component.checkUndo(mockTransaction);
+
+    expect(clientsServiceStub.getChargesPaidFromSavings).toHaveBeenCalledWith(100);
+  });
+
+  it('looks up the client charges again only after the transactions are loaded again', () => {
+    const component = createComponent();
+    component.checkUndo(mockTransaction);
+    component.checkUndo(mockTransaction);
+    expect(clientsServiceStub.getChargesPaidFromSavings).toHaveBeenCalledTimes(1);
+
+    queryParams$.next({ entryType: 'debit' });
+    component.checkUndo(mockTransaction);
+
+    expect(clientsServiceStub.getChargesPaidFromSavings).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe('TransactionsTabComponent template', () => {
@@ -817,6 +845,7 @@ describe('TransactionsTabComponent template', () => {
                 data: of({
                   savingsAccountData: {
                     id: 1,
+                    clientId: 100,
                     status: { value: 'Active' },
                     currency: { code: 'USD', displaySymbol: '$', decimalPlaces: 2 }
                   }
@@ -838,6 +867,20 @@ describe('TransactionsTabComponent template', () => {
           }
         },
         { provide: AccountTransfersService, useValue: { undoAccountTransfer: jest.fn(() => of({})) } },
+        {
+          provide: ClientsService,
+          useValue: {
+            getChargesPaidFromSavings: () =>
+              of(
+                new Map([
+                  [
+                    7,
+                    40
+                  ]
+                ])
+              )
+          }
+        },
         { provide: LoansService, useValue: { getLoanAccountResource: jest.fn(() => of({ transactions: [] })) } },
         { provide: SettingsService, useValue: { businessDate, dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
         { provide: MatDialog, useValue: { open: jest.fn() } }
@@ -852,15 +895,15 @@ describe('TransactionsTabComponent template', () => {
   }
 
   /** Opens the row menu of the real tab for a user who holds exactly these permissions. */
-  function openRowMenu(permissions: string[]): HTMLElement {
-    const fixture = createTab(permissions);
+  function openRowMenu(permissions: string[], row: any = transaction): HTMLElement {
+    const fixture = createTab(permissions, of({ total: 1, content: [row] }));
     fixture.nativeElement.querySelector('table button.action-button').click();
     fixture.detectChanges();
     return TestBed.inject(OverlayContainer).getContainerElement();
   }
 
-  function menuLabels(permissions: string[]): string[] {
-    const items = openRowMenu(permissions).querySelectorAll('button');
+  function menuLabels(permissions: string[], row: any = transaction): string[] {
+    const items = openRowMenu(permissions, row).querySelectorAll('button');
     return Array.from(items).map((item: any) => item.textContent.trim());
   }
 
@@ -894,5 +937,16 @@ describe('TransactionsTabComponent template', () => {
 
   it('hides Undo Transaction from a user who may only adjust a savings transaction', () => {
     expect(menuLabels(['ADJUSTTRANSACTION_SAVINGSACCOUNT'])).not.toContain('tooltips.Undo Transaction');
+  });
+
+  it('sends the user to the client charge to undo a withdrawal that paid it', () => {
+    const payment = { ...transaction, id: 7, transactionType: { value: 'Withdrawal', withdrawal: true } };
+
+    const labels = menuLabels(['UNDOTRANSACTION_SAVINGSACCOUNT'], payment);
+    expect(labels).toContain('labels.buttons.Undo from Client Charge');
+    expect(labels).not.toContain('tooltips.Undo Transaction');
+
+    TestBed.inject(OverlayContainer).ngOnDestroy();
+    expect(menuLabels(['READ_SAVINGSACCOUNT'], payment)).not.toContain('labels.buttons.Undo from Client Charge');
   });
 });
