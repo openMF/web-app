@@ -6,75 +6,291 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container m-b-20 layout-row align-end gap-20px">
-  <button
-    mat-raised-button
-    color="primary"
-    [routerLink]="['self-service']"
-    *mifosxHasPermission="'READ_SELFSERVICEUSER'"
-  >
-    <fa-icon icon="users" class="m-r-10"></fa-icon>
-    {{ 'labels.text.Self Service Users' | translate }}
-  </button>
-  <div #buttonCreateUser class="in-block">
-    <button mat-raised-button color="primary" [routerLink]="['create']">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Create User' | translate }}
+<div class="users">
+  <!-- Summary -->
+  <section class="users-summary">
+    <span class="users-summary-icon" aria-hidden="true">
+      <fa-icon icon="users"></fa-icon>
+    </span>
+    <div class="users-summary-text">
+      <h2 class="users-summary-title">{{ 'labels.heading.Users' | translate }}</h2>
+      <p class="users-summary-count">
+        {{ 'labels.inputs.Total' | translate }}: <strong>{{ users().length }}</strong>
+      </p>
+    </div>
+    <button mat-stroked-button [routerLink]="['self-service']" *mifosxHasPermission="'READ_SELFSERVICEUSER'">
+      <fa-icon icon="users" class="users-icon-start"></fa-icon>
+      {{ 'labels.text.Self Service Users' | translate }}
     </button>
-  </div>
-</div>
+    <div #buttonCreateUser>
+      <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_USER'">
+        <fa-icon icon="plus" class="users-icon-start"></fa-icon>
+        {{ 'labels.buttons.Create User' | translate }}
+      </button>
+    </div>
+  </section>
 
-<div class="container">
-  <div #filter class="layout-row gap-20px">
-    <mat-form-field class="flex-fill">
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)" />
-    </mat-form-field>
-  </div>
+  <div class="users-body">
+    <div #usersTable class="users-card mat-elevation-z2">
+      <!-- Search and filters -->
+      <div class="users-toolbar">
+        <div #filter class="users-search">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <fa-icon matPrefix icon="search" class="users-search-icon"></fa-icon>
+            <input
+              matInput
+              type="search"
+              [formControl]="searchControl"
+              [placeholder]="'labels.buttons.Search' | translate"
+              [attr.aria-label]="'labels.buttons.Search' | translate"
+            />
+          </mat-form-field>
+        </div>
 
-  <div #usersTable class="mat-elevation-z8">
-    <table mat-table [dataSource]="dataSource" matSort>
-      <ng-container matColumnDef="firstname">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.First Name' | translate }}</th>
-        <td mat-cell *matCellDef="let user">{{ user.firstname }}</td>
-      </ng-container>
+        <div class="users-select">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select [formControl]="officeControl" [aria-label]="'labels.inputs.Office' | translate">
+              <mat-select-trigger>
+                {{ 'labels.inputs.Office' | translate }}:
+                {{ officeControl.value || ('labels.buttons.All' | translate) }}
+              </mat-select-trigger>
+              <mat-option value="">{{ 'labels.buttons.All' | translate }}</mat-option>
+              @for (office of offices(); track office) {
+                <mat-option [value]="office">{{ office }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
 
-      <ng-container matColumnDef="username">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Login Name' | translate }}</th>
-        <td mat-cell *matCellDef="let user">{{ user.username }}</td>
-      </ng-container>
+        <div class="users-select">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select [formControl]="roleControl" [aria-label]="'labels.inputs.Role' | translate">
+              <mat-select-trigger>
+                {{ 'labels.inputs.Role' | translate }}:
+                @if (roleControl.value === noRole) {
+                  {{ 'labels.inputs.Unassigned' | translate }}
+                } @else {
+                  {{ selectedRoleName() || ('labels.buttons.All' | translate) }}
+                }
+              </mat-select-trigger>
+              <mat-option [value]="allRoles">{{ 'labels.buttons.All' | translate }}</mat-option>
+              @if (hasUsersWithoutRole()) {
+                <mat-option [value]="noRole">{{ 'labels.inputs.Unassigned' | translate }}</mat-option>
+              }
+              @for (role of roles(); track role.id) {
+                <mat-option [value]="role.id">{{ role.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
 
-      <ng-container matColumnDef="lastname">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Last Name' | translate }}</th>
-        <td mat-cell *matCellDef="let user">{{ user.lastname }}</td>
-      </ng-container>
+      <div class="users-table-wrapper">
+        <table
+          #table
+          mat-table
+          tabindex="-1"
+          class="users-table"
+          [class.users-table-compact]="selectedRow()"
+          [dataSource]="dataSource"
+          matSort
+          matSortActive="name"
+          matSortDirection="asc"
+          [attr.aria-label]="'labels.heading.Users' | translate"
+        >
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Name' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="users-name-cell">
+              <div class="users-person">
+                <span class="users-avatar" aria-hidden="true">{{ row.initials }}</span>
+                <div class="users-person-text">
+                  <div class="users-name">{{ row.name }}</div>
+                  @if (row.user.isSelfServiceUser) {
+                    <span class="users-badge">{{ 'labels.text.Self Service' | translate }}</span>
+                  }
+                </div>
+              </div>
+            </td>
+          </ng-container>
 
-      <ng-container matColumnDef="email">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Email' | translate }}</th>
-        <td mat-cell *matCellDef="let user">{{ user.email }}</td>
-      </ng-container>
+          <ng-container matColumnDef="username">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Login Name' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="users-text-cell">{{ row.user.username }}</td>
+          </ng-container>
 
-      <ng-container matColumnDef="officeName">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Office' | translate }}</th>
-        <td mat-cell *matCellDef="let user">{{ user.officeName }}</td>
-      </ng-container>
+          <ng-container matColumnDef="email">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Email' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="users-text-cell">{{ row.user.email }}</td>
+          </ng-container>
 
-      <ng-container matColumnDef="isSelfServiceUser">
-        <th mat-header-cell *matHeaderCellDef>{{ 'labels.buttons.Is Self Service' | translate }}</th>
-        <td mat-cell *matCellDef="let user">
-          <span
-            [ngClass]="user.isSelfServiceUser ? 'self-service-true' : 'self-service-false'"
-            class="self-service-indicator"
-          ></span>
-          {{ user.isSelfServiceUser ? ('labels.buttons.Yes' | translate) : ('labels.buttons.No' | translate) }}
-        </td>
-      </ng-container>
+          <ng-container matColumnDef="officeName">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Office' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="users-text-cell">{{ row.user.officeName }}</td>
+          </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns" [routerLink]="[row.id]" class="select-row"></tr>
-    </table>
+          <ng-container matColumnDef="roles">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Roles' | translate }}</th>
+            <td mat-cell *matCellDef="let row">
+              <div class="users-roles">
+                @for (role of row.roles.slice(0, maxShownRoles); track role.id) {
+                  <span class="users-badge">{{ role.name }}</span>
+                } @empty {
+                  <span class="users-badge users-badge-warning">{{ 'labels.inputs.Unassigned' | translate }}</span>
+                }
+                @if (row.roles.length > maxShownRoles) {
+                  <span class="users-badge">+{{ row.roles.length - maxShownRoles }}</span>
+                }
+              </div>
+            </td>
+          </ng-container>
 
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="users-actions-cell">
+              <span class="cdk-visually-hidden">{{ 'labels.inputs.Actions' | translate }}</span>
+            </th>
+            <td mat-cell *matCellDef="let row" class="users-actions-cell">
+              <button
+                mat-icon-button
+                type="button"
+                *mifosxHasPermission="'UPDATE_USER'"
+                [routerLink]="[row.user.id, 'edit']"
+                (click)="$event.stopPropagation()"
+                (keydown.enter)="$event.stopPropagation()"
+                [matTooltip]="'labels.buttons.Edit' | translate"
+                [attr.aria-label]="('labels.buttons.Edit' | translate) + ' ' + row.name"
+              >
+                <fa-icon icon="edit"></fa-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns"
+            class="users-row"
+            [class.users-row-selected]="row.user.id === selectedId()"
+            tabindex="0"
+            [attr.aria-selected]="row.user.id === selectedId()"
+            (click)="toggleDetails(row.user.id)"
+            (keydown.enter)="toggleDetails(row.user.id)"
+          ></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell" [attr.colspan]="displayedColumns.length">
+              <div class="users-message">
+                <fa-icon [icon]="hasFilters ? 'search' : 'users'" size="2x"></fa-icon>
+                <p>
+                  {{
+                    (hasFilters ? 'labels.inputs.No records match the selected filter' : 'labels.text.No data found')
+                      | translate
+                  }}
+                </p>
+                @if (hasFilters) {
+                  <button mat-stroked-button type="button" (click)="clearFilters()">
+                    {{ 'labels.buttons.Clear filters' | translate }}
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+    </div>
+
+    <!-- Details of the selected user -->
+    @if (selectedRow(); as row) {
+      <aside class="users-detail mat-elevation-z2" [attr.aria-label]="row.name">
+        <header class="users-detail-header">
+          <div class="users-person">
+            <span class="users-avatar" aria-hidden="true">{{ row.initials }}</span>
+            <div class="users-person-text">
+              <h3 class="users-detail-title">{{ row.name }}</h3>
+              <div class="users-secondary users-text-cell">{{ row.user.username }}</div>
+            </div>
+          </div>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeDetails()"
+            [matTooltip]="'labels.buttons.Close' | translate"
+            [attr.aria-label]="'labels.buttons.Close' | translate"
+          >
+            <fa-icon icon="times"></fa-icon>
+          </button>
+        </header>
+
+        @if (row.user.isSelfServiceUser || row.user.passwordNeverExpires) {
+          <div class="users-detail-badges">
+            @if (row.user.isSelfServiceUser) {
+              <span class="users-badge">{{ 'labels.text.Self Service' | translate }}</span>
+            }
+            @if (row.user.passwordNeverExpires) {
+              <span class="users-badge users-badge-warning">
+                {{ 'labels.inputs.Password never expires' | translate }}
+              </span>
+            }
+          </div>
+        }
+
+        <dl class="users-detail-list">
+          @if (row.user.email) {
+            <dt>{{ 'labels.inputs.Email' | translate }}</dt>
+            <dd>{{ row.user.email }}</dd>
+          }
+          <dt>{{ 'labels.inputs.Office' | translate }}</dt>
+          <dd>{{ row.user.officeName }}</dd>
+          @if (row.user.staff; as staff) {
+            <dt>{{ 'labels.inputs.Staff' | translate }}</dt>
+            <dd>{{ staff.displayName }}</dd>
+            <dt>{{ 'labels.inputs.Is Loan Officer' | translate }}</dt>
+            <dd>{{ (staff.isLoanOfficer ? 'labels.buttons.Yes' : 'labels.buttons.No') | translate }}</dd>
+            @if (staff.mobileNo) {
+              <dt>{{ 'labels.inputs.Mobile Number' | translate }}</dt>
+              <dd>{{ staff.mobileNo }}</dd>
+            }
+          }
+        </dl>
+
+        <section class="users-detail-roles">
+          <h4 class="users-detail-roles-title">
+            {{ 'labels.inputs.Roles' | translate }}
+            <span class="users-detail-roles-count">{{ row.roles.length }}</span>
+          </h4>
+          <ul class="users-detail-roles-list">
+            @for (role of row.roles; track role.id) {
+              <li>
+                <div class="users-name">{{ role.name }}</div>
+                @if (role.description && role.description !== role.name) {
+                  <div class="users-secondary">{{ role.description }}</div>
+                }
+              </li>
+            } @empty {
+              <li class="users-secondary">{{ 'labels.inputs.Unassigned' | translate }}</li>
+            }
+          </ul>
+        </section>
+
+        <div class="users-detail-actions">
+          <button mat-stroked-button type="button" [routerLink]="[row.user.id]">
+            <fa-icon icon="eye" class="users-icon-start"></fa-icon>
+            {{ 'labels.buttons.View' | translate }}
+          </button>
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            *mifosxHasPermission="'UPDATE_USER'"
+            [routerLink]="[row.user.id, 'edit']"
+          >
+            <fa-icon icon="edit" class="users-icon-start"></fa-icon>
+            {{ 'labels.buttons.Edit' | translate }}
+          </button>
+        </div>
+      </aside>
+    }
   </div>
 </div>
 
