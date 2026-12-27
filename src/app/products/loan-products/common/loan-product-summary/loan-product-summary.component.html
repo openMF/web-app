@@ -1164,6 +1164,16 @@
           </div>
         }
       </div>
+      @if (showChargeAmortization) {
+        <div class="flex-100 layout-row-wrap responsive-column">
+          <h3 class="mat-h3 flex-100">{{ 'labels.heading.Charge Amortization' | translate }}</h3>
+          <mat-divider [inset]="true"></mat-divider>
+          <div class="flex-100 layout-row">
+            <span class="flex-40">{{ 'labels.inputs.Enable charge amortization' | translate }}:</span>
+            <span class="flex-60">{{ loanProduct.enableChargeAmortization | yesNo }}</span>
+          </div>
+        </div>
+      }
     }
     <h3 class="mat-h3 flex-100">{{ 'labels.heading.Accounting' | translate }}</h3>
     <mat-divider [inset]="true"></mat-divider>

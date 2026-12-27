@@ -2257,6 +2257,9 @@
       "Days": "gün",
       "Declining Balance": "Azalan qalıq",
       "Default": "Standart",
+      "Deferred Charge": "Təxirə salınmış ödəniş",
+      "Deferred Charge Amortization": "Təxirə salınmış ödənişin amortizasiyası",
+      "Deferred Charge Amortization Adjustment": "Təxirə salınmış ödənişin amortizasiyasına düzəliş",
       "Deposit": "Vəsaitin yatırılması",
       "Deposit Type": "Əmanətin növü",
       "Disbursement": "Kreditin verilməsi",
@@ -2273,6 +2276,7 @@
       "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee": "Ödəniş vaxtı çatmış cərimə, faiz, əsas borc, haqq, əvvəlcədən cərimə, faiz, əsas borc, haqq",
       "Due principal": "Ödəniş vaxtı çatmış əsas borc",
       "Early Repayment Strategy": "Vaxtından əvvəl ödəniş strategiyası",
+      "Effective rate": "Effektiv dərəcə",
       "Equal Amortization of Outstanding amount": "Ödənilməmiş məbləğin bərabər hissələrlə ödənilməsi",
       "Equal installments": "Bərabər ödəniş hissələri",
       "Equal principal payments": "Bərabər əsas borc ödənişləri",
@@ -2288,6 +2292,7 @@
       "Flat": "Sabit",
       "Friday": "Cümə",
       "Full Leap Year": "Tam uzun il",
+      "Full loan term": "Kreditin tam müddəti",
       "Fund": "Fond",
       "GROUP": "Qrup",
       "Goodwill credit": "Xoşməramlı güzəşt",
@@ -2333,6 +2338,7 @@
       "Monthly": "Aylıq",
       "Monthly Fee": "Aylıq haqq",
       "Months": "Ay",
+      "Number of days": "Günlərin sayı",
       "Semi Monthly": "Yarımaylıq",
       "New": "Yeni",
       "Next installment": "Növbəti ödəniş hissəsi",
@@ -2586,6 +2592,7 @@
     "heading": {
       "Address & Location": "Ünvan və məkan",
       "Cash Payment": "Nağd ödəniş",
+      "Charge Amortization": "Ödənişlərin amortizasiyası",
       "Confirmation": "Təsdiq",
       "Pricing": "Qiymətləndirmə",
       "Receipt": "Qəbz",
@@ -3262,6 +3269,11 @@
       "Bounce Post-Dated Check": "Gələcək tarixli çeki geri qaytarılmış qeyd et"
     },
     "inputs": {
+      "Amortization Calculation Type": "Amortizasiyanın hesablanma növü",
+      "Amortization Days": "Amortizasiya günləri",
+      "Amortization Income Type": "Amortizasiya gəlirinin növü",
+      "Amortization Period Type": "Amortizasiya dövrünün növü",
+      "Enable charge amortization": "Ödənişlərin amortizasiyasını aktivləşdir",
       "Search by name or GL code": "Ad və ya BK kodu ilə axtarın",
       "Usage": "İstifadə",
       "Header": "Başlıq",
@@ -5688,6 +5700,7 @@
       "You have unsaved changes on this page": "Bu səhifədə saxlanmamış dəyişiklikləriniz var. İndi çıxsanız, daxil etdiyiniz məlumatlar itiriləcək."
     },
     "text": {
+      "Charge amortization is not supported with cash based accounting": "Ödənişlərin amortizasiyası kassa metodu ilə uçotda dəstəklənmir",
       "Manage offices description": "Təşkilatınızın filialları və onların tabeçilik quruluşu.",
       "Showing offices of total": "{{total}} filialdan {{shown}} filial göstərilir",
       "No offices match the search": "Axtarışa uyğun filial yoxdur.",

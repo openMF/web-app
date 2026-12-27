@@ -17,3 +17,8 @@
 .add-fee-frequency-wrapper {
   padding: 17.5px 0;
 }
+
+/* A percentage row gap is not part of the container height, so the last rows would overlap the buttons. */
+.layout-row-wrap {
+  row-gap: 16px;
+}

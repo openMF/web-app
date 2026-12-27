@@ -7,12 +7,13 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { ChangeDetectorRef, NO_ERRORS_SCHEMA, SimpleChange } from '@angular/core';
 import { UntypedFormArray, UntypedFormBuilder } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
-import { ActivatedRoute, provideRouter } from '@angular/router';
-import { TranslateModule } from '@ngx-translate/core';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
+import { DeferredIncomeRecognition } from '../loan-product-payment-strategy-step/payment-allocation-model';
 import { LoanProductService } from '../../services/loan-product.service';
 import { LoanProductAccountingStepComponent } from './loan-product-accounting-step.component';
 
@@ -164,5 +165,118 @@ describe('LoanProductAccountingStepComponent', () => {
 
     expect(component.loanProductAccountingForm.contains('deferredIncomeLiabilityAccountId')).toBe(true);
     expect(component.loanProductAccountingForm.get('deferredIncomeLiabilityAccountId')?.value).toBe(42);
+  });
+});
+
+describe('LoanProductAccountingStepComponent - deferred income account', () => {
+  const NONE = 1;
+  const CASH = 2;
+  const ACCRUAL_PERIODIC = 3;
+
+  function setup(recognition: DeferredIncomeRecognition, template = {}) {
+    TestBed.configureTestingModule({
+      providers: [
+        UntypedFormBuilder,
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } },
+        { provide: MatDialog, useValue: {} },
+        { provide: Router, useValue: {} },
+        { provide: TranslateService, useValue: {} },
+        { provide: LoanProductService, useValue: { isLoanProduct: true, isWorkingCapital: false } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new LoanProductAccountingStepComponent());
+    component.loanProductsTemplate = { accountingMappingOptions: {}, accountingRule: { id: NONE }, ...template };
+    setRecognition(component, recognition);
+    component.ngOnInit();
+    const rule = component.loanProductAccountingForm.get('accountingRule');
+    return { component, rule, form: component.loanProductAccountingForm };
+  }
+
+  function setRecognition(component: LoanProductAccountingStepComponent, recognition: DeferredIncomeRecognition) {
+    component.deferredIncomeRecognition = recognition;
+    component.ngOnChanges({ deferredIncomeRecognition: new SimpleChange(null, recognition, false) });
+  }
+
+  const enabled: DeferredIncomeRecognition = { chargeAmortization: { enableChargeAmortization: true } };
+  const disabled: DeferredIncomeRecognition = { chargeAmortization: { enableChargeAmortization: false } };
+
+  it('requires the account when charge amortization is switched on', () => {
+    const { component, rule, form } = setup(disabled);
+    rule.setValue(ACCRUAL_PERIODIC);
+    expect(form.contains('deferredIncomeLiabilityAccountId')).toBe(false);
+
+    setRecognition(component, enabled);
+    expect(form.get('deferredIncomeLiabilityAccountId').hasError('required')).toBe(true);
+
+    setRecognition(component, disabled);
+    expect(form.contains('deferredIncomeLiabilityAccountId')).toBe(false);
+  });
+
+  it('requires the account when accrual accounting is chosen after the switch, and drops it again', () => {
+    const { rule, form } = setup(enabled);
+    expect(form.contains('deferredIncomeLiabilityAccountId')).toBe(false);
+
+    rule.setValue(ACCRUAL_PERIODIC);
+    expect(form.get('deferredIncomeLiabilityAccountId').hasError('required')).toBe(true);
+
+    rule.setValue(NONE);
+    expect(form.contains('deferredIncomeLiabilityAccountId')).toBe(false);
+    expect(form.valid).toBe(true);
+  });
+
+  it('rejects cash based accounting only while charge amortization is on', () => {
+    const { component, rule } = setup(enabled);
+    rule.setValue(CASH);
+    expect(rule.hasError('chargeAmortizationNotSupported')).toBe(true);
+
+    setRecognition(component, disabled);
+    expect(rule.valid).toBe(true);
+  });
+
+  it('stops asking for the account and allows cash when the product is no longer progressive', () => {
+    const { component, rule, form } = setup(enabled);
+    rule.setValue(ACCRUAL_PERIODIC);
+    expect(form.contains('deferredIncomeLiabilityAccountId')).toBe(true);
+
+    setRecognition(component, null);
+    expect(form.contains('deferredIncomeLiabilityAccountId')).toBe(false);
+
+    rule.setValue(CASH);
+    expect(rule.valid).toBe(true);
+  });
+
+  it.each([
+    [
+      'capitalized income',
+      { capitalizedIncome: { enableIncomeCapitalization: true } },
+      'incomeFromCapitalizationAccountId'
+    ],
+    [
+      'buy down fees',
+      { buyDownFee: { enableBuyDownFee: true } },
+      'incomeFromBuyDownAccountId'
+    ]
+  ])('still requires the accounts of %s', (_, recognition, incomeAccount) => {
+    const { component, rule, form } = setup(recognition);
+    rule.setValue(ACCRUAL_PERIODIC);
+
+    expect(form.contains('deferredIncomeLiabilityAccountId')).toBe(true);
+    expect(form.contains(incomeAccount)).toBe(true);
+
+    setRecognition(component, { ...enabled });
+    expect(form.contains('deferredIncomeLiabilityAccountId')).toBe(true);
+    expect(form.contains(incomeAccount)).toBe(false);
+  });
+
+  it('keeps the saved account of a product with charge amortization', () => {
+    const account = { id: 5 };
+    const accountingMappings = new Proxy(
+      { deferredIncomeLiabilityAccount: { id: 42 } },
+      { get: (target, key) => (target as Record<PropertyKey, unknown>)[key] ?? account }
+    );
+
+    const { form } = setup(enabled, { accountingRule: { id: ACCRUAL_PERIODIC }, accountingMappings });
+
+    expect(form.get('deferredIncomeLiabilityAccountId').value).toBe(42);
   });
 });

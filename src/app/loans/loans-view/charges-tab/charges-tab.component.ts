@@ -63,6 +63,7 @@ import { PendingApprovalService, isPendingApproval } from 'app/core/maker-checke
 import { CurrencyPipe } from '@angular/common';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { isAmortizedCharge } from 'app/products/charges/models/charge-amortization';
 import { LoanCharge } from 'app/loans/models/loan-charge.model';
 import { FormatNumberPipe } from '@pipes/format-number.pipe';
 import { LoanAccountTabBaseComponent } from '../loan-account-tab-base.component';
@@ -110,6 +111,8 @@ export class ChargesTabComponent extends LoanAccountTabBaseComponent implements 
   private systemService = inject(SystemService);
   private alertService = inject(AlertService);
   private pendingApprovalService = inject(PendingApprovalService);
+
+  protected readonly isAmortized = isAmortizedCharge;
 
   loanDetails: any;
   chargesData: LoanCharge[] = [];

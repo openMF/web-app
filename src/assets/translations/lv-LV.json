@@ -2577,6 +2577,9 @@
       "Days": "Dienas",
       "Declining Balance": "Bilances samazināšanās",
       "Default": "Noklusējums",
+      "Deferred Charge": "Atliktā maksa",
+      "Deferred Charge Amortization": "Atliktās maksas amortizācija",
+      "Deferred Charge Amortization Adjustment": "Atliktās maksas amortizācijas korekcija",
       "Deposit": "Depozīts",
       "Disbursement": "Izmaksa",
       "Disbursement Date": "Izmaksas datums",
@@ -2592,6 +2595,7 @@
       "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee": "Maksājamais līgumsods, procenti, pamatsumma, maksa, avansa līgumsods, procenti, pamatsumma, maksa",
       "Due principal": "Maksājamais pamatsumma",
       "Early Repayment Strategy": "Pirmstermiņa atmaksas stratēģija",
+      "Effective rate": "Efektīvā likme",
       "Equal Amortization of Outstanding amount": "Neizmaksātās summas vienāda amortizācija",
       "Equal installments": "Vienādas iemaksas",
       "Equal principal payments": "Vienlīdzīgi pamatsummas maksājumi",
@@ -2607,6 +2611,7 @@
       "Flat": "Plakans",
       "Friday": "piektdiena",
       "Full Leap Year": "Pilns lēciens gads",
+      "Full loan term": "Viss aizdevuma termiņš",
       "Fund": "fonds",
       "GROUP": "GRUPA",
       "Goodwill credit": "Labas gribas kredīts",
@@ -2652,6 +2657,7 @@
       "Monthly": "Ikmēneša",
       "Monthly Fee": "Mēneša maksa",
       "Months": "Mēneši",
+      "Number of days": "Dienu skaits",
       "Semi Monthly": "Reizi pusmēnesī",
       "New": "Jauns",
       "Next installment": "Nākamā iemaksa",
@@ -2906,6 +2912,7 @@
     "heading": {
       "Address & Location": "Adrese un atrašanās vieta",
       "Cash Payment": "Skaidras naudas maksājums",
+      "Charge Amortization": "Maksu amortizācija",
       "Confirmation": "Apstiprinājums",
       "Pricing": "Cenu noteikšana",
       "Receipt": "Kvīts",
@@ -3582,6 +3589,11 @@
       "Bounce Post-Dated Check": "Atzīmēt vēlāk datētu čeku kā atgrieztu"
     },
     "inputs": {
+      "Amortization Calculation Type": "Amortizācijas aprēķina veids",
+      "Amortization Days": "Amortizācijas dienas",
+      "Amortization Income Type": "Amortizācijas ienākumu veids",
+      "Amortization Period Type": "Amortizācijas perioda veids",
+      "Enable charge amortization": "Iespējot maksu amortizāciju",
       "Search by name or GL code": "Meklēt pēc nosaukuma vai virsgrāmatas koda",
       "Usage": "Lietojums",
       "Header": "Virsraksts",
@@ -6014,6 +6026,7 @@
       "You have unsaved changes on this page": "Šajā lapā ir nesaglabātas izmaiņas. Ja tagad aiziesiet, ievadītā informācija tiks zaudēta."
     },
     "text": {
+      "Charge amortization is not supported with cash based accounting": "Maksu amortizācija netiek atbalstīta ar kases principa uzskaiti",
       "Manage offices description": "Jūsu organizācijas biroji un filiāles un to pakļautība.",
       "Showing offices of total": "Rāda {{shown}} no {{total}} birojiem",
       "No offices match the search": "Meklēšanai neatbilst neviens birojs.",

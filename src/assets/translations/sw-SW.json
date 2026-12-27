@@ -2577,6 +2577,9 @@
       "Days": "Siku",
       "Declining Balance": "Kupungua kwa Mizani",
       "Default": "Chaguomsingi",
+      "Deferred Charge": "Ada iliyoahirishwa",
+      "Deferred Charge Amortization": "Upunguzaji wa ada iliyoahirishwa",
+      "Deferred Charge Amortization Adjustment": "Marekebisho ya upunguzaji wa ada iliyoahirishwa",
       "Deposit": "Amana",
       "Disbursement": "Utoaji",
       "Disbursement Date": "Tarehe ya Utoaji",
@@ -2592,6 +2595,7 @@
       "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee": "Adhabu inayostahili, riba, mkuu, ada, Adhabu ya mapema, riba, mkuu, ada",
       "Due principal": "Malipo mkuu",
       "Early Repayment Strategy": "Mkakati wa Kulipa Mapema",
+      "Effective rate": "Kiwango halisi",
       "Equal Amortization of Outstanding amount": "Ulipaji Sawa wa Madeni ya Kiasi Kinachodaiwa",
       "Equal installments": "Awamu sawa",
       "Equal principal payments": "Malipo ya msingi sawa",
@@ -2607,6 +2611,7 @@
       "Flat": "Gorofa",
       "Friday": "Ijumaa",
       "Full Leap Year": "Mwaka Kamili wa Kurukaruka",
+      "Full loan term": "Muda wote wa mkopo",
       "Fund": "Mfuko",
       "GROUP": "KIKUNDI",
       "Goodwill credit": "Mikopo ya nia njema",
@@ -2652,6 +2657,7 @@
       "Monthly": "Kila mwezi",
       "Monthly Fee": "Ada ya Kila Mwezi",
       "Months": "Miezi",
+      "Number of days": "Idadi ya siku",
       "Semi Monthly": "Nusu Mwezi",
       "New": "Mpya",
       "Next installment": "Awamu inayofuata",
@@ -2906,6 +2912,7 @@
     "heading": {
       "Address & Location": "Anwani na eneo",
       "Cash Payment": "Malipo ya pesa taslimu",
+      "Charge Amortization": "Upunguzaji wa ada",
       "Confirmation": "Uthibitisho",
       "Pricing": "Upangaji bei",
       "Receipt": "Risiti",
@@ -3582,6 +3589,11 @@
       "Bounce Post-Dated Check": "Weka alama hundi ya tarehe ya mbele kuwa imerudishwa"
     },
     "inputs": {
+      "Amortization Calculation Type": "Aina ya ukokotoaji wa upunguzaji",
+      "Amortization Days": "Siku za upunguzaji",
+      "Amortization Income Type": "Aina ya mapato ya upunguzaji",
+      "Amortization Period Type": "Aina ya kipindi cha upunguzaji",
+      "Enable charge amortization": "Washa upunguzaji wa ada",
       "Search by name or GL code": "Tafuta kwa jina au msimbo wa GL",
       "Usage": "Matumizi",
       "Header": "Kichwa",
@@ -6014,6 +6026,7 @@
       "You have unsaved changes on this page": "Una mabadiliko ambayo hayajahifadhiwa kwenye ukurasa huu. Ukiondoka sasa, taarifa ulizoingiza zitapotea."
     },
     "text": {
+      "Charge amortization is not supported with cash based accounting": "Upunguzaji wa ada hautumiki na uhasibu wa msingi wa fedha taslimu",
       "Manage offices description": "Ofisi na matawi ya shirika lako na ngazi zake.",
       "Showing offices of total": "Inaonyesha ofisi {{shown}} kati ya {{total}}",
       "No offices match the search": "Hakuna ofisi inayolingana na utafutaji.",

@@ -2577,6 +2577,9 @@
       "Days": "Jours",
       "Declining Balance": "Solde dégressif",
       "Default": "Défaut",
+      "Deferred Charge": "Frais différés",
+      "Deferred Charge Amortization": "Amortissement des frais différés",
+      "Deferred Charge Amortization Adjustment": "Ajustement de l’amortissement des frais différés",
       "Deposit": "Dépôt",
       "Disbursement": "Décaissement",
       "Disbursement Date": "Date de décaissement",
@@ -2592,6 +2595,7 @@
       "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee": "Pénalité due, intérêts, principal, frais, Pénalité d'avance, intérêts, principal, frais",
       "Due principal": "Principal dû",
       "Early Repayment Strategy": "Stratégie de remboursement anticipé",
+      "Effective rate": "Taux effectif",
       "Equal Amortization of Outstanding amount": "Amortissement égal du montant restant dû",
       "Equal installments": "Versements égaux",
       "Equal principal payments": "Paiements du principal égaux",
@@ -2607,6 +2611,7 @@
       "Flat": "Plat",
       "Friday": "Vendredi",
       "Full Leap Year": "Année bissextile complète",
+      "Full loan term": "Durée totale du prêt",
       "Fund": "Fonds",
       "GROUP": "GROUPE",
       "Goodwill credit": "Crédit de bonne volonté",
@@ -2652,6 +2657,7 @@
       "Monthly": "Mensuel",
       "Monthly Fee": "Redevance mensuelle",
       "Months": "Mois",
+      "Number of days": "Nombre de jours",
       "Semi Monthly": "Bimensuel",
       "New": "Nouveau",
       "Next installment": "Prochain versement",
@@ -2906,6 +2912,7 @@
     "heading": {
       "Address & Location": "Adresse et localisation",
       "Cash Payment": "Paiement en espèces",
+      "Charge Amortization": "Amortissement des frais",
       "Confirmation": "Confirmation",
       "Pricing": "Tarification",
       "Receipt": "Reçu",
@@ -3582,6 +3589,11 @@
       "Bounce Post-Dated Check": "Marquer le chèque postdaté comme rejeté"
     },
     "inputs": {
+      "Amortization Calculation Type": "Type de calcul de l’amortissement",
+      "Amortization Days": "Jours d’amortissement",
+      "Amortization Income Type": "Type de revenu de l’amortissement",
+      "Amortization Period Type": "Type de période d’amortissement",
+      "Enable charge amortization": "Activer l’amortissement des frais",
       "Search by name or GL code": "Rechercher par nom ou code du grand livre",
       "Usage": "Utilisation",
       "Header": "En-tête",
@@ -6014,6 +6026,7 @@
       "You have unsaved changes on this page": "Vous avez des modifications non enregistrées sur cette page. Si vous la quittez maintenant, les informations saisies seront perdues."
     },
     "text": {
+      "Charge amortization is not supported with cash based accounting": "L’amortissement des frais n’est pas pris en charge avec la comptabilité de caisse",
       "Manage offices description": "Bureaux et agences de votre organisation et leur hiérarchie.",
       "Showing offices of total": "Affichage de {{shown}} bureaux sur {{total}}",
       "No offices match the search": "Aucun bureau ne correspond à la recherche.",

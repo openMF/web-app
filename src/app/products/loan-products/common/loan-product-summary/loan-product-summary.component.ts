@@ -128,6 +128,11 @@ export class LoanProductSummaryComponent extends LoanProductBaseComponent implem
 
   isAdvancedPaymentAllocation = false;
 
+  /** Servers without charge amortization do not return the flag. */
+  get showChargeAmortization(): boolean {
+    return typeof this.loanProduct?.enableChargeAmortization === 'boolean';
+  }
+
   advancePaymentAllocationData: AdvancePaymentAllocationData;
 
   accountingMappings: any = {};

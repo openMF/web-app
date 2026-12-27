@@ -141,6 +141,15 @@
               ({{ charge.percentage | formatNumber }}%)
             }
           </span>
+          @if (isAmortized(charge)) {
+            <span class="charge-sub">
+              {{ 'labels.inputs.Amortization' | translate }}:
+              {{ charge.amortizationPeriodType.value | translateKey: 'catalogs' }}
+              @if (charge.amortizationDays) {
+                ({{ charge.amortizationDays }})
+              }
+            </span>
+          }
         </td>
       </ng-container>
 

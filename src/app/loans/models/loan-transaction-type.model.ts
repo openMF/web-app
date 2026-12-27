@@ -53,6 +53,9 @@ export interface LoanTransactionType {
   buyDownFeeAdjustment: boolean;
   buyDownFeeAmortizationAdjustment: boolean;
   discountFee: boolean;
+  deferredCharge?: boolean;
+  deferredChargeAmortization?: boolean;
+  deferredChargeAmortizationAdjustment?: boolean;
 }
 
 export interface LoanTransactionTemplate {

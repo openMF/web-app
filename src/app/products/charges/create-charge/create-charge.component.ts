@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import {
   UntypedFormGroup,
   UntypedFormBuilder,
@@ -33,6 +33,13 @@ import {
   DOWN_PAYMENT_CHARGE_TIME_TYPE_ID,
   isDownPaymentPercentageCharge
 } from 'app/products/charges/models/charge.model';
+import {
+  addChargeAmortization,
+  CHARGE_AMORTIZATION_GROUP,
+  chargeAmortizationPayload,
+  ChargeAmortizationFormGroup
+} from 'app/products/charges/models/charge-amortization';
+import { ChargeAmortizationFieldsComponent } from '../charge-amortization-fields/charge-amortization-fields.component';
 
 /**
  * Create charge component.
@@ -46,7 +53,8 @@ import {
     MatDivider,
     MatCheckbox,
     ValidateOnFocusDirective,
-    GlAccountSelectorComponent
+    GlAccountSelectorComponent,
+    ChargeAmortizationFieldsComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -57,6 +65,7 @@ export class CreateChargeComponent implements OnInit {
   private router = inject(Router);
   private dateUtils = inject(Dates);
   private settingsService = inject(SettingsService);
+  private destroyRef = inject(DestroyRef);
 
   /** Charge form. */
   chargeForm: UntypedFormGroup;
@@ -109,6 +118,7 @@ export class CreateChargeComponent implements OnInit {
     this.createChargeForm();
     this.setChargeForm();
     this.setConditionalControls();
+    addChargeAmortization(this.chargeForm, this.chargesTemplateData, this.destroyRef);
   }
 
   /**
@@ -239,6 +249,12 @@ export class CreateChargeComponent implements OnInit {
     );
   }
 
+  /** Amortization settings, while the charge can be amortized and the server supports it. */
+  get amortizationForm(): ChargeAmortizationFormGroup | null {
+    const group = this.chargeForm.get(CHARGE_AMORTIZATION_GROUP) as ChargeAmortizationFormGroup | null;
+    return group?.enabled ? group : null;
+  }
+
   showMinMaxCap(): boolean {
     const chargeAppliesTo = this.chargeForm.controls.chargeAppliesTo.value;
     const chargeCalculationType = this.chargeForm.controls.chargeCalculationType.value;
@@ -366,7 +382,8 @@ export class CreateChargeComponent implements OnInit {
    * if successful redirects to charges.
    */
   submit() {
-    const chargeFormData = this.chargeForm.value;
+    const chargeFormData = { ...this.chargeForm.value };
+    delete chargeFormData[CHARGE_AMORTIZATION_GROUP];
     const locale = this.settingsService.language.code;
     const prevFeeOnMonthDay: Date = this.chargeForm.value.feeOnMonthDay;
     const monthDayFormat = 'dd MMM';
@@ -375,6 +392,7 @@ export class CreateChargeComponent implements OnInit {
     }
     const data = {
       ...chargeFormData,
+      ...chargeAmortizationPayload(this.chargeForm),
       monthDayFormat,
       locale
     };

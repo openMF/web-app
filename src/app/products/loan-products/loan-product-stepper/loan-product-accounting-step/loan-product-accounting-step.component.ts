@@ -18,7 +18,15 @@ import {
   inject
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { UntypedFormArray, UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  UntypedFormArray,
+  UntypedFormBuilder,
+  UntypedFormControl,
+  UntypedFormGroup,
+  ValidationErrors,
+  Validators
+} from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { Subscription } from 'rxjs';
 
@@ -43,6 +51,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { AdvancedAccountingMappingRuleComponent } from './advanced-accounting-mapping-rule/advanced-accounting-mapping-rule.component';
 import { AccountingMappingDTO, AdvancedMappingDTO } from '../../models/loan-product.model';
 import { LoanProductBaseComponent } from '../../common/loan-product-base.component';
+
+const CASH_BASED_ACCOUNTING_RULE = 2;
 
 @Component({
   selector: 'mifosx-loan-product-accounting-step',
@@ -128,6 +138,7 @@ export class LoanProductAccountingStepComponent extends LoanProductBaseComponent
 
   ngOnChanges(changes: SimpleChanges): void {
     this.setDeferredIncomeRecognitionControls();
+    this.loanProductAccountingForm.get('accountingRule').updateValueAndValidity({ emitEvent: false });
   }
 
   ngOnInit() {
@@ -198,6 +209,11 @@ export class LoanProductAccountingStepComponent extends LoanProductBaseComponent
                   buyDownExpenseAccountId: accountingMappings.buyDownExpenseAccount?.id
                 });
               }
+            }
+            if (this.deferredIncomeRecognition.chargeAmortization?.enableChargeAmortization) {
+              this.loanProductAccountingForm.patchValue({
+                deferredIncomeLiabilityAccountId: accountingMappings.deferredIncomeLiabilityAccount?.id
+              });
             }
           }
         /* falls through */
@@ -422,7 +438,10 @@ export class LoanProductAccountingStepComponent extends LoanProductBaseComponent
   createLoanProductAccountingForm() {
     if (this.loanProductService.isLoanProduct) {
       this.loanProductAccountingForm = this.formBuilder.group({
-        accountingRule: [1]
+        accountingRule: [
+          1,
+          this.chargeAmortizationAccountingValidator
+        ]
       });
     } else if (this.loanProductService.isWorkingCapital) {
       this.loanProductAccountingForm = this.formBuilder.group({
@@ -907,6 +926,23 @@ export class LoanProductAccountingStepComponent extends LoanProductBaseComponent
     return formfields;
   }
 
+  /** Capitalized income, buy down fees and charge amortization all post to the deferred income account. */
+  get usesDeferredIncomeAccount(): boolean {
+    return !!(
+      this.deferredIncomeRecognition?.capitalizedIncome?.enableIncomeCapitalization ||
+      this.deferredIncomeRecognition?.buyDownFee?.enableBuyDownFee ||
+      this.deferredIncomeRecognition?.chargeAmortization?.enableChargeAmortization
+    );
+  }
+
+  /** Fineract does not amortize charges with cash based accounting. */
+  private readonly chargeAmortizationAccountingValidator = (control: AbstractControl): ValidationErrors | null =>
+    this.loanProductService.isLoanProduct &&
+    control.value === CASH_BASED_ACCOUNTING_RULE &&
+    this.deferredIncomeRecognition?.chargeAmortization?.enableChargeAmortization
+      ? { chargeAmortizationNotSupported: true }
+      : null;
+
   get isAccountingAccrualBased(): boolean {
     const accountingRule = this.loanProductAccountingForm.value.accountingRule;
     if (this.loanProductService.isLoanProduct) {
@@ -931,10 +967,7 @@ export class LoanProductAccountingStepComponent extends LoanProductBaseComponent
       return;
     }
 
-    if (
-      this.deferredIncomeRecognition.capitalizedIncome?.enableIncomeCapitalization ||
-      this.deferredIncomeRecognition.buyDownFee?.enableBuyDownFee
-    ) {
+    if (this.usesDeferredIncomeAccount) {
       this.loanProductAccountingForm.addControl(
         'deferredIncomeLiabilityAccountId',
         new UntypedFormControl('', Validators.required)

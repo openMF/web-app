@@ -2577,6 +2577,9 @@
       "Days": "날",
       "Declining Balance": "체감 잔액",
       "Default": "기본",
+      "Deferred Charge": "이연 수수료",
+      "Deferred Charge Amortization": "이연 수수료 상각",
+      "Deferred Charge Amortization Adjustment": "이연 수수료 상각 조정",
       "Deposit": "보증금",
       "Disbursement": "지불",
       "Disbursement Date": "지급일",
@@ -2592,6 +2595,7 @@
       "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee": "위약금, 이자, 원금, 수수료, 선납 위약금, 이자, 원금, 수수료",
       "Due principal": "교장",
       "Early Repayment Strategy": "조기상환 전략",
+      "Effective rate": "유효 이자율",
       "Equal Amortization of Outstanding amount": "미지급 금액의 균등 상각",
       "Equal installments": "균등할부",
       "Equal principal payments": "동일 원금지급",
@@ -2607,6 +2611,7 @@
       "Flat": "정액",
       "Friday": "금요일",
       "Full Leap Year": "전체 윤년",
+      "Full loan term": "전체 대출 기간",
       "Fund": "축적",
       "GROUP": "그룹",
       "Goodwill credit": "영업권 신용",
@@ -2652,6 +2657,7 @@
       "Monthly": "월간 간행물",
       "Monthly Fee": "월 사용료",
       "Months": "개월",
+      "Number of days": "일수",
       "Semi Monthly": "반월",
       "New": "새로운",
       "Next installment": "다음 편",
@@ -2906,6 +2912,7 @@
     "heading": {
       "Address & Location": "주소 및 위치",
       "Cash Payment": "현금 결제",
+      "Charge Amortization": "수수료 상각",
       "Confirmation": "확인",
       "Pricing": "가격 책정",
       "Receipt": "영수증",
@@ -3582,6 +3589,11 @@
       "Bounce Post-Dated Check": "선일자 수표 부도 처리"
     },
     "inputs": {
+      "Amortization Calculation Type": "상각 계산 유형",
+      "Amortization Days": "상각 일수",
+      "Amortization Income Type": "상각 수익 유형",
+      "Amortization Period Type": "상각 기간 유형",
+      "Enable charge amortization": "수수료 상각 사용",
       "Search by name or GL code": "이름 또는 GL 코드로 검색",
       "Usage": "용도",
       "Header": "헤더",
@@ -6014,6 +6026,7 @@
       "You have unsaved changes on this page": "이 페이지에 저장되지 않은 변경 사항이 있습니다. 지금 나가면 입력한 정보가 사라집니다."
     },
     "text": {
+      "Charge amortization is not supported with cash based accounting": "현금주의 회계에서는 수수료 상각이 지원되지 않습니다",
       "Manage offices description": "조직의 지점 및 사무소와 그 상하 관계입니다.",
       "Showing offices of total": "전체 {{total}}개 지점 중 {{shown}}개 표시",
       "No offices match the search": "검색과 일치하는 지점이 없습니다.",

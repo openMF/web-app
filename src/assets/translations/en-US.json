@@ -2579,6 +2579,9 @@
       "Days": "Days",
       "Declining Balance": "Declining Balance",
       "Default": "Default",
+      "Deferred Charge": "Deferred Charge",
+      "Deferred Charge Amortization": "Deferred Charge Amortization",
+      "Deferred Charge Amortization Adjustment": "Deferred Charge Amortization Adjustment",
       "Deposit": "Deposit",
       "Deposit Type": "Deposit Type",
       "Disbursement": "Disbursement",
@@ -2595,6 +2598,7 @@
       "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee": "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee",
       "Due principal": "Due principal",
       "Early Repayment Strategy": "Early Repayment Strategy",
+      "Effective rate": "Effective rate",
       "Equal Amortization of Outstanding amount": "Equal Amortization of Outstanding amount",
       "Equal installments": "Equal installments",
       "Equal principal payments": "Equal principal payments",
@@ -2610,6 +2614,7 @@
       "Flat": "Flat",
       "Friday": "Friday",
       "Full Leap Year": "Full Leap Year",
+      "Full loan term": "Full loan term",
       "Fund": "Fund",
       "GROUP": "GROUP",
       "Goodwill credit": "Goodwill credit",
@@ -2655,6 +2660,7 @@
       "Monthly": "Monthly",
       "Monthly Fee": "Monthly Fee",
       "Months": "Months",
+      "Number of days": "Number of days",
       "Semi Monthly": "Semi Monthly",
       "New": "New",
       "Next installment": "Next installment",
@@ -2909,6 +2915,7 @@
     "heading": {
       "Address & Location": "Address & Location",
       "Cash Payment": "Cash Payment",
+      "Charge Amortization": "Charge Amortization",
       "Confirmation": "Confirmation",
       "Pricing": "Pricing",
       "Receipt": "Receipt",
@@ -3585,6 +3592,11 @@
       "Bounce Post-Dated Check": "Mark Post-Dated Check as Bounced"
     },
     "inputs": {
+      "Amortization Calculation Type": "Amortization Calculation Type",
+      "Amortization Days": "Amortization Days",
+      "Amortization Income Type": "Amortization Income Type",
+      "Amortization Period Type": "Amortization Period Type",
+      "Enable charge amortization": "Enable charge amortization",
       "Search by name or GL code": "Search by name or GL code",
       "Usage": "Usage",
       "Header": "Header",
@@ -6015,6 +6027,7 @@
       "You have unsaved changes on this page": "You have unsaved changes on this page. If you leave now, the information you entered will be lost."
     },
     "text": {
+      "Charge amortization is not supported with cash based accounting": "Charge amortization is not supported with cash based accounting",
       "Manage offices description": "Offices and branches of your organization, and how they report to each other.",
       "Showing offices of total": "Showing {{shown}} of {{total}} offices",
       "No offices match the search": "No offices match the search.",

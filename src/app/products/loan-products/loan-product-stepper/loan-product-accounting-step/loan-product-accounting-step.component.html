@@ -19,6 +19,11 @@
           </mat-radio-button>
         }
       </mat-radio-group>
+      @if (loanProductAccountingForm.controls.accountingRule.hasError('chargeAmortizationNotSupported')) {
+        <mat-error class="flex-98" role="alert">
+          {{ 'labels.text.Charge amortization is not supported with cash based accounting' | translate }}
+        </mat-error>
+      }
 
       <mat-divider class="flex-98"></mat-divider>
 
@@ -247,11 +252,7 @@
             [inputLabel]="'Over payment liability'"
           >
           </mifosx-gl-account-selector>
-          @if (
-            isAccountingAccrualBased &&
-            (deferredIncomeRecognition?.capitalizedIncome?.enableIncomeCapitalization ||
-              deferredIncomeRecognition?.buyDownFee?.enableBuyDownFee)
-          ) {
+          @if (isAccountingAccrualBased && usesDeferredIncomeAccount) {
             <mifosx-gl-account-selector
               class="flex-48"
               [inputFormControl]="loanProductAccountingForm.controls.deferredIncomeLiabilityAccountId"

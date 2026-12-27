@@ -136,4 +136,11 @@
       </mat-checkbox>
     }
   </div>
+  @if (loanDeferredIncomeRecognitionForm.contains('enableChargeAmortization')) {
+    <div class="layout-row-wrap gap-2percent layout-column-lt-md">
+      <mat-checkbox class="flex-98" labelPosition="before" formControlName="enableChargeAmortization">
+        {{ 'labels.inputs.Enable charge amortization' | translate }}
+      </mat-checkbox>
+    </div>
+  }
 </form>

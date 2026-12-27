@@ -2577,6 +2577,9 @@
       "Days": "Dienos",
       "Declining Balance": "Mažėjantis balansas",
       "Default": "Numatytas",
+      "Deferred Charge": "Atidėtas mokestis",
+      "Deferred Charge Amortization": "Atidėto mokesčio amortizacija",
+      "Deferred Charge Amortization Adjustment": "Atidėto mokesčio amortizacijos koregavimas",
       "Deposit": "Užstatas",
       "Disbursement": "Išmokėjimas",
       "Disbursement Date": "Išmokėjimo data",
@@ -2592,6 +2595,7 @@
       "Due penalty, interest, principal, fee, In advance penalty, interest, principal, fee": "Delspinigiai, delspinigiai, pagrindinė suma, mokestis, Avansinė bauda, ​​palūkanos, pagrindinė suma, mokestis",
       "Due principal": "Mokėtas pagrindinis",
       "Early Repayment Strategy": "Išankstinio grąžinimo strategija",
+      "Effective rate": "Efektyvioji norma",
       "Equal Amortization of Outstanding amount": "Lygi neapmokėtos sumos amortizacija",
       "Equal installments": "Lygiomis dalimis",
       "Equal principal payments": "Vienodos pagrindinės išmokos",
@@ -2607,6 +2611,7 @@
       "Flat": "Fiksuota",
       "Friday": "penktadienis",
       "Full Leap Year": "Visi keliamieji metai",
+      "Full loan term": "Visas paskolos terminas",
       "Fund": "fondas",
       "GROUP": "GRUPĖ",
       "Goodwill credit": "Geros valios kreditas",
@@ -2652,6 +2657,7 @@
       "Monthly": "Kas mėnesį",
       "Monthly Fee": "Mėnesinis mokėstis",
       "Months": "Mėnesių",
+      "Number of days": "Dienų skaičius",
       "Semi Monthly": "Kas pusę mėnesio",
       "New": "Nauja",
       "Next installment": "Kita įmoka",
@@ -2906,6 +2912,7 @@
     "heading": {
       "Address & Location": "Adresas ir vieta",
       "Cash Payment": "Mokėjimas grynaisiais",
+      "Charge Amortization": "Mokesčių amortizacija",
       "Confirmation": "Patvirtinimas",
       "Pricing": "Kainodara",
       "Receipt": "Kvitas",
@@ -3582,6 +3589,11 @@
       "Bounce Post-Dated Check": "Pažymėti vėlesne data išrašytą čekį kaip grąžintą"
     },
     "inputs": {
+      "Amortization Calculation Type": "Amortizacijos skaičiavimo tipas",
+      "Amortization Days": "Amortizacijos dienos",
+      "Amortization Income Type": "Amortizacijos pajamų tipas",
+      "Amortization Period Type": "Amortizacijos laikotarpio tipas",
+      "Enable charge amortization": "Įjungti mokesčių amortizaciją",
       "Search by name or GL code": "Ieškoti pagal pavadinimą arba DK kodą",
       "Usage": "Naudojimas",
       "Header": "Suvestinė",
@@ -6014,6 +6026,7 @@
       "You have unsaved changes on this page": "Šiame puslapyje yra neišsaugotų pakeitimų. Jei dabar išeisite, įvesta informacija bus prarasta."
     },
     "text": {
+      "Charge amortization is not supported with cash based accounting": "Mokesčių amortizacija nepalaikoma taikant pinigų principu pagrįstą apskaitą",
       "Manage offices description": "Jūsų organizacijos skyriai ir jų pavaldumas.",
       "Showing offices of total": "Rodoma skyrių: {{shown}} iš {{total}}",
       "No offices match the search": "Paieškos neatitinka nė vienas skyrius.",
