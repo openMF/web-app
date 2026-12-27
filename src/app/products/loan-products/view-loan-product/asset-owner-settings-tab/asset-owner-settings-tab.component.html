@@ -1,0 +1,73 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="settings">
+  <p>{{ 'assetOwner.hints.productSettings' | translate }}</p>
+
+  @switch (state()) {
+    @case ('unavailable') {
+      <p role="status">{{ 'assetOwner.hints.settingsUnavailable' | translate }}</p>
+    }
+    @case ('ready') {
+      @for (setting of settings(); track setting.key) {
+        <section class="setting" [attr.data-testid]="'asset-owner-' + setting.key">
+          <h3>{{ settingLabel(setting.key) }}</h3>
+          @if (settingHint(setting.key); as hint) {
+            <p>{{ hint }}</p>
+          }
+          <mat-form-field>
+            <mat-label>{{ 'labels.inputs.Value' | translate }}</mat-label>
+            <mat-select
+              [formControl]="setting.control"
+              [multiple]="setting.multiValue"
+              [placeholder]="'assetOwner.inputs.notSet' | translate"
+              required
+            >
+              @for (option of setting.options; track option.value) {
+                <mat-option [value]="option.value">{{ option.label }}</mat-option>
+              }
+            </mat-select>
+            @if (!setting.saved) {
+              <mat-hint>{{ 'assetOwner.inputs.notSet' | translate }}</mat-hint>
+            }
+            @if (setting.control.hasError('required')) {
+              <mat-error>
+                {{ 'labels.inputs.Value' | translate }} {{ 'labels.commons.is' | translate }}
+                <strong>{{ 'labels.commons.required' | translate }}</strong>
+              </mat-error>
+            }
+          </mat-form-field>
+          <div class="setting-actions">
+            @if (setting.saved) {
+              <button
+                type="button"
+                mat-raised-button
+                color="warn"
+                [disabled]="isSaving()"
+                (click)="remove(setting)"
+                *mifosxHasPermission="permissions.delete"
+              >
+                {{ 'labels.buttons.Delete' | translate }}
+              </button>
+            }
+            <button
+              type="button"
+              mat-raised-button
+              color="primary"
+              [disabled]="setting.control.invalid || setting.control.pristine || isSaving()"
+              (click)="save(setting)"
+              *mifosxHasPermission="setting.saved ? permissions.update : permissions.create"
+            >
+              {{ 'labels.buttons.Save' | translate }}
+            </button>
+          </div>
+        </section>
+      }
+    }
+  }
+</div>

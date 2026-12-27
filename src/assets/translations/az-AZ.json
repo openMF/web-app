@@ -2090,6 +2090,7 @@
       "Search Instructions": "Tapşırıqları axtar",
       "Select All": "Hamısını seç",
       "Sell Loan": "Krediti sat",
+      "Sell to Intermediary": "Vasitəçiyə sat",
       "Settle Cash": "Nağd vəsait üzrə hesablaşmanı apar",
       "Setup Accounting": "Mühasibat uçotunu qur",
       "Setup Funds and Reports": "Fondları və hesabatları qur",
@@ -5537,6 +5538,7 @@
       "Select Item": "Element seç",
       "Self Service": "Özünəxidmət",
       "Sell Loan": "Krediti sat",
+      "Sell to Intermediary": "Vasitəçiyə sat",
       "Settings": "Parametrlər",
       "Sign Out": "Çıxış et",
       "System": "Sistem",
@@ -13308,6 +13310,56 @@
     "incomplete": "Bəzi kreditlər yüklənmədi. Nəticələr natamamdır.",
     "exporting": "İxrac edilir…",
     "exportFailed": "Kreditlər ixrac edilmədi. Yenidən cəhd edin."
+  },
+  "assetOwner": {
+    "title": "Aktiv sahibi parametrləri",
+    "inputs": {
+      "intermediaryExternalId": "Vasitəçinin xarici ID-si",
+      "notSet": "Təyin edilməyib, Fineract standart dəyəri tətbiq olunur"
+    },
+    "buttons": {
+      "sellToInvestor": "İnvestora sat",
+      "cancelBuyBack": "Geri alışı ləğv et"
+    },
+    "status": {
+      "PENDING": "Satış tələb edilib",
+      "PENDING_INTERMEDIATE": "Vasitəçiyə satış tələb edilib",
+      "ACTIVE": "İnvestora məxsusdur",
+      "ACTIVE_INTERMEDIATE": "Vasitəçiyə məxsusdur",
+      "BUYBACK": "Geri alış",
+      "BUYBACK_WAITING": "Geri alış tələb edilib",
+      "BUYBACK_INTERMEDIATE": "Vasitəçidən geri alış",
+      "BUYBACK_INTERMEDIATE_WAITING": "Vasitəçidən geri alış tələb edilib",
+      "DECLINED": "Rədd edilib",
+      "CANCELLED": "Ləğv edilib"
+    },
+    "settings": {
+      "SETTLEMENT_MODEL": "Hesablaşma modeli",
+      "EXCLUDED_TRANSACTION_TYPES": "İstisna edilən əməliyyat növləri",
+      "CAPITALIZED_INCOME_AMORTIZATION_STRATEGY": "Kapitallaşdırılmış gəlirin amortizasiyası",
+      "BUY_DOWN_FEE_AMORTIZATION_STRATEGY": "Faiz endirimi haqqının amortizasiyası"
+    },
+    "settingHints": {
+      "SETTLEMENT_MODEL": "Kreditin birbaşa investora, yoxsa əvvəlcə vasitəçiyə satıldığını müəyyən edir.",
+      "EXCLUDED_TRANSACTION_TYPES": "Bu növ əməliyyatlar aktiv sahibinin mühasibat uçotuna və hesabatlarına daxil edilmir."
+    },
+    "values": {
+      "DEFAULT_SETTLEMENT": "İnvestora birbaşa satış",
+      "DELAYED_SETTLEMENT": "Vasitəçi ilə satış",
+      "DEFERRED": "Təxirə salınmış",
+      "IMMEDIATE": "Dərhal"
+    },
+    "hints": {
+      "productSettings": "Bu parametrlər kredit ilk dəfə satılanda ona köçürülür. Sonrakı dəyişikliklər artıq satılmış kreditlərə təsir etmir.",
+      "settingsUnavailable": "Bu Fineract serveri aktiv sahibi parametrlərini təklif etmir və ya onları yükləmək mümkün olmadı.",
+      "delayedSettlement": "Bu kredit vasitəçi ilə satılır: əvvəlcə vasitəçiyə, sonra investora.",
+      "settlementUnknown": "Bu kreditin hesablaşma parametrlərini yükləmək mümkün olmadı, buna görə bəzi əməliyyatlar görünməyə bilər. Yenidən cəhd etmək üçün səhifəni yeniləyin.",
+      "transfersIncomplete": "Bu kreditin bütün köçürmələrini yükləmək mümkün olmadı, buna görə heç bir əməliyyat təklif edilmir. Yenidən cəhd etmək üçün səhifəni yeniləyin.",
+      "waitingWithoutCancel": "Sorğu hesablaşma tarixində günün bağlanışında icra olunur. Fineract vasitəçiyə satışı və ya ondan geri alışı ləğv edə bilmir.",
+      "intermediarySale": "Kredit əvvəlcə vasitəçiyə keçir. Bu satış icra olunduqdan sonra onu investora sata bilərsiniz.",
+      "investorSale": "Kredit vasitəçidən investora keçir.",
+      "notAvailable": "Bu əməliyyat hazırda kredit üçün mümkün deyil. Cari vəziyyət üçün Aktivin xarici sahibi tabına baxın."
+    }
   },
   "creditProductPolicy": {
     "title": "Vahid kredit konfiqurasiyası",

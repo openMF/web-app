@@ -27,6 +27,12 @@ import {
 } from '../models/loan-approved-amount.model';
 import { ClientsService } from 'app/clients/clients.service';
 import { AdvanceRefundData, REFUND_ADVANCE_PAYMENT_ACTION } from '../models/loan-advance-refund.model';
+import {
+  BUY_BACK_LOAN_ACTION,
+  SELL_LOAN_ACTION,
+  SELL_TO_INTERMEDIARY_ACTION
+} from '../models/external-asset-owner.model';
+import { ExternalAssetOwnerService } from '../services/external-asset-owner.service';
 import { ModifyLoanAmountData } from '../loans-view/loan-account-actions/modify-loan-amount/modify-loan-amount.component';
 
 /**
@@ -39,6 +45,7 @@ export class LoanActionButtonResolver {
   private loanProductService = inject(LoanProductService);
   private productService = inject(ProductsService);
   private clientsService = inject(ClientsService);
+  private externalAssetOwnerService = inject(ExternalAssetOwnerService);
 
   /**
    * Returns the Loans Notes Data.
@@ -128,6 +135,12 @@ export class LoanActionButtonResolver {
     } else if (loanActionButton === 'Add Interest Pause') {
       // Loaded here, not from the navigation state, so the page also works after a reload.
       return this.loansService.getLoanAccountDetails(loanId);
+    } else if (
+      loanActionButton === SELL_LOAN_ACTION ||
+      loanActionButton === SELL_TO_INTERMEDIARY_ACTION ||
+      loanActionButton === BUY_BACK_LOAN_ACTION
+    ) {
+      return this.externalAssetOwnerService.retrieveTransferState(loanId);
     } else if (loanActionButton === 'Attach Loan Originator') {
       return this.organizationService.getLoanOriginators();
     } else if (loanActionButton === 'Discount Fee') {

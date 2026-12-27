@@ -150,6 +150,7 @@ export class LoanAccountActionsComponent {
     'Edit Repayment Schedule': boolean;
     'Charge-Off': boolean;
     'Sell Loan': boolean;
+    'Sell to Intermediary': boolean;
     'Buy Back Loan': boolean;
     'Re-Age': boolean;
     'Re-Amortize': boolean;
@@ -197,6 +198,7 @@ export class LoanAccountActionsComponent {
     'Edit Repayment Schedule': false,
     'Charge-Off': false,
     'Sell Loan': false,
+    'Sell to Intermediary': false,
     'Buy Back Loan': false,
     'Re-Age': false,
     'Re-Amortize': false,

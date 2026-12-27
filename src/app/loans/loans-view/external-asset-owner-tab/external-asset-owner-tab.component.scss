@@ -48,3 +48,10 @@
   margin: 0 2%;
   line-height: 25px;
 }
+
+.transfer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}

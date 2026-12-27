@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
@@ -32,6 +32,15 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import {
+  ASSET_TRANSFER_PERMISSIONS,
+  AssetTransferCommand,
+  AssetTransferState,
+  BUY_BACK_LOAN_ACTION,
+  SELL_LOAN_ACTION,
+  SELL_TO_INTERMEDIARY_ACTION
+} from 'app/loans/models/external-asset-owner.model';
 import { LoanAccountTabBaseComponent } from '../loan-account-tab-base.component';
 
 @Component({
@@ -60,14 +69,16 @@ import { LoanAccountTabBaseComponent } from '../loan-account-tab-base.component'
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ExternalAssetOwnerTabComponent extends LoanAccountTabBaseComponent implements OnInit {
+export class ExternalAssetOwnerTabComponent extends LoanAccountTabBaseComponent {
   private readonly destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);
   private dialog = inject(MatDialog);
   private externalAssetOwner = inject(ExternalAssetOwner);
   private externalAssetOwnerService = inject(ExternalAssetOwnerService);
+  private pendingApproval = inject(PendingApprovalService);
 
-  defaultDate = '9999-12-31';
+  readonly permissions = ASSET_TRANSFER_PERMISSIONS;
+
   loanTransfersData: any[] = [];
   activeTransferData: any;
   loanTransferColumns: string[] = [
@@ -80,80 +91,91 @@ export class ExternalAssetOwnerTabComponent extends LoanAccountTabBaseComponent 
     'actions'
   ];
 
-  currentItem: any;
+  /** What Fineract accepts next for the loan. */
+  transferState: AssetTransferState | null = null;
   existActiveTransfer = false;
 
   constructor() {
     super();
     this.route.data
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((data: { loanTransfersData: any; activeTransferData: any }) => {
-        this.loanTransfersData = data.loanTransfersData.empty ? [] : data.loanTransfersData.content;
+      .subscribe((data: { activeTransferData: any; transferState: AssetTransferState }) => {
+        this.transferState = data.transferState;
+        // The table shows the transfers the actions were worked out from, so they always match.
+        this.loanTransfersData = data.transferState.transfers;
         this.activeTransferData = data.activeTransferData || null;
         this.existActiveTransfer = data.activeTransferData && data.activeTransferData.transferId != null;
       });
   }
 
-  ngOnInit(): void {
-    this.currentItem = null;
-    if (this.loanTransfersData.length > 0) {
-      this.currentItem = this.loanTransfersData[this.loanTransfersData.length - 1];
-    }
-  }
-
-  itemCurrentStatus(item: any): string {
-    return this.externalAssetOwner.itemCurrentStatus(item);
+  statusLabel(item: any): string {
+    return this.externalAssetOwner.statusLabel(item);
   }
 
   itemStatus(status: string): string {
     return this.externalAssetOwner.itemStatus(status);
   }
 
-  isPending(item: any): boolean {
-    return this.externalAssetOwner.isPending(item);
+  hasNoJournalEntries(item: any): boolean {
+    return this.externalAssetOwner.hasNoJournalEntries(item);
   }
 
-  isPendingOrCanceled(item: any): boolean {
-    return this.externalAssetOwner.isPendingOrCanceled(item);
+  accepts(command: AssetTransferCommand): boolean {
+    return this.transferState?.commands.includes(command) ?? false;
   }
 
-  isBuyBackPending(item: any): boolean {
-    return this.externalAssetOwner.isBuyBackPending(item);
+  /** Explains why some actions are missing, when the data they depend on could not be loaded. */
+  get loadProblem(): string | null {
+    if (this.transferState?.transfersIncomplete) {
+      return 'assetOwner.hints.transfersIncomplete';
+    }
+    return this.transferState?.delayedSettlement === null ? 'assetOwner.hints.settlementUnknown' : null;
   }
 
-  canBeCancelled(): boolean {
-    return this.externalAssetOwner.validateStatus(this.currentItem, 'PENDING');
-  }
-
-  canBeSold(): boolean {
-    return this.externalAssetOwner.canBeSold(this.currentItem);
-  }
-
-  canBeBuyed(): boolean {
-    return this.externalAssetOwner.validateStatus(this.currentItem, 'ACTIVE');
+  /** The waiting transfer is a buyback, not a sale. */
+  get isBuyBackWaiting(): boolean {
+    return this.transferState?.current?.status === 'BUYBACK';
   }
 
   saleLoan(): void {
-    this.router.navigate(['../actions/Sell Loan'], {
-      queryParams: {
-        productType: this.loanProductService.productType.value
-      },
-      relativeTo: this.route
-    });
+    this.openAction(SELL_LOAN_ACTION);
+  }
+
+  sellToIntermediary(): void {
+    this.openAction(SELL_TO_INTERMEDIARY_ACTION);
+  }
+
+  private openAction(action: string): void {
+    this.router.navigate(
+      [
+        '../actions',
+        action
+      ],
+      {
+        queryParams: {
+          productType: this.loanProductService.productType.value
+        },
+        relativeTo: this.route
+      }
+    );
   }
 
   cancelSaleLoan(): void {
+    const transfer = this.transferState.current;
     const deleteDataTableDialogRef = this.dialog.open(CancelDialogComponent, {
-      data: { cancelContext: `the Asset Transfer with the Owner External Id ${this.currentItem.owner.externalId} ` }
+      data: {
+        cancelContext: `the Asset Transfer with the Owner External Id ${transfer.owner.externalId} (${transfer.transferExternalId})`
+      }
     });
     deleteDataTableDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.cancel) {
         const payload: any = {
-          transferExternalId: this.currentItem.transferExternalId
+          transferExternalId: transfer.transferExternalId
         };
         this.externalAssetOwnerService
-          .executeExternalAssetOwnerTransferCommand(this.currentItem.transferId, payload, 'cancel')
+          .executeExternalAssetOwnerTransferCommand(transfer.transferId, payload, 'cancel')
           .subscribe((result: any) => {
+            this.pendingApproval.handle(result);
             this.reload();
           });
       }
@@ -161,12 +183,7 @@ export class ExternalAssetOwnerTabComponent extends LoanAccountTabBaseComponent 
   }
 
   buyBackLoan(): void {
-    this.router.navigate(['../actions/Buy Back Loan'], {
-      queryParams: {
-        productType: this.loanProductService.productType.value
-      },
-      relativeTo: this.route
-    });
+    this.openAction(BUY_BACK_LOAN_ACTION);
   }
 
   routeJournalEntry(ev: MouseEvent): void {

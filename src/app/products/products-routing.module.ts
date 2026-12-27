@@ -21,6 +21,8 @@ import { CreateLoanProductClassicComponent } from './loan-products/create-loan-p
 import { LoanProductSelectionComponent } from './loan-products/create-loan-product/loan-product-selection.component';
 import { ViewLoanProductComponent } from './loan-products/view-loan-product/view-loan-product.component';
 import { EditLoanProductComponent } from './loan-products/edit-loan-product/edit-loan-product.component';
+import { AssetOwnerSettingsTabComponent } from './loan-products/view-loan-product/asset-owner-settings-tab/asset-owner-settings-tab.component';
+import { assetOwnerSettingsGuard } from './loan-products/view-loan-product/asset-owner-settings-tab/asset-owner-settings-tab.guard';
 import { CreditProductPolicyComponent } from './loan-products/credit-product-policy/credit-product-policy.component';
 import {
   creditProductPolicyGuard,
@@ -331,7 +333,13 @@ const routes: Routes = [
                 loanProductDatatables: LoanProductDatatablesResolver
               },
               runGuardsAndResolvers: 'pathParamsOrQueryParamsChange',
-              data: { title: 'View Loan Product', breadcrumb: 'productId', routeParamBreadcrumb: 'productId' },
+              data: {
+                title: 'View Loan Product',
+                breadcrumb: 'productId',
+                routeParamBreadcrumb: 'productId',
+                // Rebuild the page for another product, so nothing chosen for one is saved to the next.
+                reuseByParam: 'productId'
+              },
               children: [
                 {
                   path: '',
@@ -360,6 +368,17 @@ const routes: Routes = [
                       }
                     }
                   ]
+                },
+                {
+                  path: 'asset-owner-settings',
+                  component: AssetOwnerSettingsTabComponent,
+                  canActivate: [assetOwnerSettingsGuard],
+                  runGuardsAndResolvers: 'pathParamsOrQueryParamsChange',
+                  data: {
+                    title: 'assetOwner.title',
+                    breadcrumb: 'assetOwner.title',
+                    routeParamBreadcrumb: false
+                  }
                 },
                 {
                   path: 'credit-policy',

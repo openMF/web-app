@@ -2402,6 +2402,7 @@
       "Search Instructions": "Tafuta Maelekezo",
       "Select All": "Chagua Zote",
       "Sell Loan": "Kuuza mkopo",
+      "Sell to Intermediary": "Uza kwa Mpatanishi",
       "Settle Cash": "Maliza Pesa",
       "Setup Accounting": "Weka Uhasibu",
       "Setup Funds and Reports": "Kuanzisha Fedha na Ripoti",
@@ -5854,6 +5855,7 @@
       "Select Item": "Chagua Kipengele",
       "Self Service": "Kujihudumia",
       "Sell Loan": "Uza Mkopo",
+      "Sell to Intermediary": "Uza kwa Mpatanishi",
       "Settings": "Mipangilio",
       "Sign Out": "Toka",
       "System": "Mfumo",
@@ -13320,6 +13322,56 @@
     "incomplete": "Baadhi ya mikopo haikuweza kupakiwa. Matokeo hayajakamilika.",
     "exporting": "Inahamisha…",
     "exportFailed": "Mikopo haikuweza kuhamishwa. Jaribu tena."
+  },
+  "assetOwner": {
+    "title": "Mipangilio ya Wamiliki wa Mali",
+    "inputs": {
+      "intermediaryExternalId": "Kitambulisho cha Nje cha Mpatanishi",
+      "notSet": "Haijawekwa, thamani chaguo-msingi ya Fineract inatumika"
+    },
+    "buttons": {
+      "sellToInvestor": "Uza kwa Mwekezaji",
+      "cancelBuyBack": "Ghairi Ununuzi wa Kurudisha"
+    },
+    "status": {
+      "PENDING": "Uuzaji umeombwa",
+      "PENDING_INTERMEDIATE": "Uuzaji kwa mpatanishi umeombwa",
+      "ACTIVE": "Unamilikiwa na mwekezaji",
+      "ACTIVE_INTERMEDIATE": "Unamilikiwa na mpatanishi",
+      "BUYBACK": "Ununuzi wa kurudisha",
+      "BUYBACK_WAITING": "Ununuzi wa kurudisha umeombwa",
+      "BUYBACK_INTERMEDIATE": "Ununuzi wa kurudisha kutoka kwa mpatanishi",
+      "BUYBACK_INTERMEDIATE_WAITING": "Ununuzi wa kurudisha kutoka kwa mpatanishi umeombwa",
+      "DECLINED": "Umekataliwa",
+      "CANCELLED": "Umeghairiwa"
+    },
+    "settings": {
+      "SETTLEMENT_MODEL": "Mfumo wa malipo",
+      "EXCLUDED_TRANSACTION_TYPES": "Aina za miamala zisizojumuishwa",
+      "CAPITALIZED_INCOME_AMORTIZATION_STRATEGY": "Upunguzaji wa mapato yaliyofanywa mtaji",
+      "BUY_DOWN_FEE_AMORTIZATION_STRATEGY": "Upunguzaji wa ada ya kushusha riba"
+    },
+    "settingHints": {
+      "SETTLEMENT_MODEL": "Huamua kama mkopo unauzwa moja kwa moja kwa mwekezaji au kwanza kwa mpatanishi.",
+      "EXCLUDED_TRANSACTION_TYPES": "Miamala ya aina hizi haijumuishwi katika uhasibu na ripoti za mmiliki wa mali."
+    },
+    "values": {
+      "DEFAULT_SETTLEMENT": "Uuzaji wa moja kwa moja kwa mwekezaji",
+      "DELAYED_SETTLEMENT": "Uuzaji kupitia mpatanishi",
+      "DEFERRED": "Iliyoahirishwa",
+      "IMMEDIATE": "Mara moja"
+    },
+    "hints": {
+      "productSettings": "Mipangilio hii hunakiliwa kwenye mkopo unapouzwa mara ya kwanza. Mabadiliko ya baadaye hayaathiri mikopo iliyokwisha kuuzwa.",
+      "settingsUnavailable": "Seva hii ya Fineract haitoi mipangilio ya wamiliki wa mali, au haikuweza kupakiwa.",
+      "delayedSettlement": "Mkopo huu unauzwa kupitia mpatanishi: kwanza kwa mpatanishi, kisha kwa mwekezaji.",
+      "settlementUnknown": "Mipangilio ya malipo ya mkopo huu haikuweza kupakiwa, kwa hivyo baadhi ya vitendo vinaweza kukosekana. Pakia ukurasa upya ili ujaribu tena.",
+      "transfersIncomplete": "Si uhamisho wote wa mkopo huu ulioweza kupakiwa, kwa hivyo hakuna vitendo vinavyotolewa. Pakia ukurasa upya ili ujaribu tena.",
+      "waitingWithoutCancel": "Ombi hutekelezwa wakati wa kufunga siku katika tarehe ya malipo. Fineract haiwezi kughairi uuzaji kwa mpatanishi au ununuzi wa kurudisha kutoka kwake.",
+      "intermediarySale": "Mkopo huenda kwanza kwa mpatanishi. Baada ya uuzaji huo kutekelezwa, unaweza kuuza kwa mwekezaji.",
+      "investorSale": "Mkopo hutoka kwa mpatanishi kwenda kwa mwekezaji.",
+      "notAvailable": "Kitendo hiki hakipatikani kwa mkopo huu kwa sasa. Tazama kichupo cha Mmiliki wa Mali ya Nje kwa hali yake ya sasa."
+    }
   },
   "creditProductPolicy": {
     "title": "Usanidi Unganishi wa Mkopo",

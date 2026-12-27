@@ -2412,6 +2412,7 @@
       "Search Instructions": "Search Instructions",
       "Select All": "Select All",
       "Sell Loan": "Sell Loan",
+      "Sell to Intermediary": "Sell to Intermediary",
       "Settle Cash": "Settle Cash",
       "Setup Accounting": "Setup Accounting",
       "Setup Funds and Reports": "Setup Funds and Reports",
@@ -5864,6 +5865,7 @@
       "Select Item": "Select Item",
       "Self Service": "Self Service",
       "Sell Loan": "Sell Loan",
+      "Sell to Intermediary": "Sell to Intermediary",
       "Settings": "Settings",
       "Sign Out": "Logout",
       "System": "System",
@@ -13457,6 +13459,56 @@
     "incomplete": "Some loans could not be loaded. Results are incomplete.",
     "exporting": "Exporting…",
     "exportFailed": "Loans could not be exported. Try again."
+  },
+  "assetOwner": {
+    "title": "Asset Owner Settings",
+    "inputs": {
+      "intermediaryExternalId": "Intermediary External Id",
+      "notSet": "Not set, the Fineract default applies"
+    },
+    "buttons": {
+      "sellToInvestor": "Sell to Investor",
+      "cancelBuyBack": "Cancel Buyback"
+    },
+    "status": {
+      "PENDING": "Sale requested",
+      "PENDING_INTERMEDIATE": "Sale to intermediary requested",
+      "ACTIVE": "Held by investor",
+      "ACTIVE_INTERMEDIATE": "Held by intermediary",
+      "BUYBACK": "Buyback",
+      "BUYBACK_WAITING": "Buyback requested",
+      "BUYBACK_INTERMEDIATE": "Buyback from intermediary",
+      "BUYBACK_INTERMEDIATE_WAITING": "Buyback from intermediary requested",
+      "DECLINED": "Declined",
+      "CANCELLED": "Cancelled"
+    },
+    "settings": {
+      "SETTLEMENT_MODEL": "Settlement model",
+      "EXCLUDED_TRANSACTION_TYPES": "Excluded transaction types",
+      "CAPITALIZED_INCOME_AMORTIZATION_STRATEGY": "Capitalized income amortization",
+      "BUY_DOWN_FEE_AMORTIZATION_STRATEGY": "Buy down fee amortization"
+    },
+    "settingHints": {
+      "SETTLEMENT_MODEL": "Decides whether a loan is sold directly to the investor or to an intermediary first.",
+      "EXCLUDED_TRANSACTION_TYPES": "Transactions of these types are left out of the accounting and reporting of the asset owner."
+    },
+    "values": {
+      "DEFAULT_SETTLEMENT": "Direct sale to the investor",
+      "DELAYED_SETTLEMENT": "Sale through an intermediary",
+      "DEFERRED": "Deferred",
+      "IMMEDIATE": "Immediate"
+    },
+    "hints": {
+      "productSettings": "These settings are copied to a loan when it is first sold. Later changes do not affect loans that were already sold.",
+      "settingsUnavailable": "This Fineract server does not offer asset owner settings, or they could not be loaded.",
+      "delayedSettlement": "This loan is sold through an intermediary: first to the intermediary, then to the investor.",
+      "settlementUnknown": "The settlement settings of this loan could not be loaded, so some actions may be missing. Reload the page to try again.",
+      "transfersIncomplete": "Not all transfers of this loan could be loaded, so no actions are offered. Reload the page to try again.",
+      "waitingWithoutCancel": "The request runs at close of business on the settlement date. Fineract can not cancel a sale to, or a buyback from, an intermediary.",
+      "intermediarySale": "The loan goes to the intermediary first. Once that sale has run, you can sell it to the investor.",
+      "investorSale": "The loan goes from the intermediary to the investor.",
+      "notAvailable": "This action is not available for the loan right now. See the External Asset Owner tab for its current state."
+    }
   },
   "creditProductPolicy": {
     "title": "Unified Credit Configuration",

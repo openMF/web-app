@@ -2402,6 +2402,7 @@
       "Search Instructions": "Meklēšanas instrukcijas",
       "Select All": "Izvēlēties visus",
       "Sell Loan": "Pārdod aizdevumu",
+      "Sell to Intermediary": "Pārdot starpniekam",
       "Settle Cash": "Norēķini skaidrā naudā",
       "Setup Accounting": "Uzstādīt grāmatvedību",
       "Setup Funds and Reports": "Iestatīt līdzekļus un pārskatus",
@@ -5854,6 +5855,7 @@
       "Select Item": "Atlasīt elementu",
       "Self Service": "Pašapkalpošanās",
       "Sell Loan": "Pārdod kredītu",
+      "Sell to Intermediary": "Pārdot starpniekam",
       "Settings": "Iestatījumi",
       "Sign Out": "Izrakstīties",
       "System": "Sistēma",
@@ -13320,6 +13322,56 @@
     "incomplete": "Dažus aizdevumus neizdevās ielādēt. Rezultāti ir nepilnīgi.",
     "exporting": "Notiek eksportēšana…",
     "exportFailed": "Aizdevumus neizdevās eksportēt. Mēģiniet vēlreiz."
+  },
+  "assetOwner": {
+    "title": "Aktīvu īpašnieku iestatījumi",
+    "inputs": {
+      "intermediaryExternalId": "Starpnieka ārējais ID",
+      "notSet": "Nav iestatīts, tiek lietota Fineract noklusējuma vērtība"
+    },
+    "buttons": {
+      "sellToInvestor": "Pārdot investoram",
+      "cancelBuyBack": "Atcelt atpirkšanu"
+    },
+    "status": {
+      "PENDING": "Pieprasīta pārdošana",
+      "PENDING_INTERMEDIATE": "Pieprasīta pārdošana starpniekam",
+      "ACTIVE": "Pieder investoram",
+      "ACTIVE_INTERMEDIATE": "Pieder starpniekam",
+      "BUYBACK": "Atpirkšana",
+      "BUYBACK_WAITING": "Pieprasīta atpirkšana",
+      "BUYBACK_INTERMEDIATE": "Atpirkšana no starpnieka",
+      "BUYBACK_INTERMEDIATE_WAITING": "Pieprasīta atpirkšana no starpnieka",
+      "DECLINED": "Noraidīts",
+      "CANCELLED": "Atcelts"
+    },
+    "settings": {
+      "SETTLEMENT_MODEL": "Norēķinu modelis",
+      "EXCLUDED_TRANSACTION_TYPES": "Izslēgtie darījumu veidi",
+      "CAPITALIZED_INCOME_AMORTIZATION_STRATEGY": "Kapitalizēto ienākumu amortizācija",
+      "BUY_DOWN_FEE_AMORTIZATION_STRATEGY": "Likmes samazināšanas maksas amortizācija"
+    },
+    "settingHints": {
+      "SETTLEMENT_MODEL": "Nosaka, vai aizdevums tiek pārdots tieši investoram vai vispirms starpniekam.",
+      "EXCLUDED_TRANSACTION_TYPES": "Šo veidu darījumi netiek iekļauti aktīva īpašnieka grāmatvedībā un pārskatos."
+    },
+    "values": {
+      "DEFAULT_SETTLEMENT": "Tieša pārdošana investoram",
+      "DELAYED_SETTLEMENT": "Pārdošana ar starpnieku",
+      "DEFERRED": "Atlikta",
+      "IMMEDIATE": "Tūlītēja"
+    },
+    "hints": {
+      "productSettings": "Šie iestatījumi tiek iekopēti aizdevumā, to pirmoreiz pārdodot. Vēlākas izmaiņas neietekmē jau pārdotos aizdevumus.",
+      "settingsUnavailable": "Šis Fineract serveris nepiedāvā aktīvu īpašnieku iestatījumus, vai arī tos neizdevās ielādēt.",
+      "delayedSettlement": "Šis aizdevums tiek pārdots ar starpnieku: vispirms starpniekam, pēc tam investoram.",
+      "settlementUnknown": "Neizdevās ielādēt šī aizdevuma norēķinu iestatījumus, tāpēc dažas darbības var trūkt. Pārlādējiet lapu, lai mēģinātu vēlreiz.",
+      "transfersIncomplete": "Neizdevās ielādēt visus šī aizdevuma pārvedumus, tāpēc darbības netiek piedāvātas. Pārlādējiet lapu, lai mēģinātu vēlreiz.",
+      "waitingWithoutCancel": "Pieprasījums tiek izpildīts, slēdzot dienu norēķinu datumā. Fineract nevar atcelt pārdošanu starpniekam vai atpirkšanu no tā.",
+      "intermediarySale": "Aizdevums vispirms pāriet starpniekam. Kad šī pārdošana ir izpildīta, varat to pārdot investoram.",
+      "investorSale": "Aizdevums pāriet no starpnieka investoram.",
+      "notAvailable": "Šī darbība aizdevumam pašlaik nav pieejama. Pašreizējo stāvokli skatiet cilnē Ārējais īpašuma īpašnieks."
+    }
   },
   "creditProductPolicy": {
     "title": "Vienotā kredīta konfigurācija",

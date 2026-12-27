@@ -32,6 +32,18 @@
           {{ 'creditProductPolicy.title' | translate }}
         </a>
       }
+      @if (loanProductService.isLoanProduct) {
+        <a
+          mat-tab-link
+          [routerLink]="['./asset-owner-settings']"
+          [queryParams]="{ productType: loanProductService.productType.value }"
+          routerLinkActive
+          #assetOwnerSettings="routerLinkActive"
+          [active]="assetOwnerSettings.isActive"
+        >
+          {{ 'assetOwner.title' | translate }}
+        </a>
+      }
       @for (loanProductDatatable of loanProductDatatables; track loanProductDatatable) {
         <a
           mat-tab-link

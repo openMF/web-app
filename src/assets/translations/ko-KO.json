@@ -2402,6 +2402,7 @@
       "Search Instructions": "검색 지침",
       "Select All": "모두 선택",
       "Sell Loan": "판매 대출",
+      "Sell to Intermediary": "중개인에게 판매",
       "Settle Cash": "현금 정산",
       "Setup Accounting": "회계 설정",
       "Setup Funds and Reports": "자금 및 보고서 설정",
@@ -5854,6 +5855,7 @@
       "Select Item": "항목 선택",
       "Self Service": "셀프 서비스",
       "Sell Loan": "대출 판매",
+      "Sell to Intermediary": "중개인에게 판매",
       "Settings": "설정",
       "Sign Out": "로그아웃",
       "System": "체계",
@@ -13320,6 +13322,56 @@
     "incomplete": "일부 대출을 불러오지 못했습니다. 결과가 완전하지 않습니다.",
     "exporting": "내보내는 중…",
     "exportFailed": "대출을 내보내지 못했습니다. 다시 시도하세요."
+  },
+  "assetOwner": {
+    "title": "자산 소유자 설정",
+    "inputs": {
+      "intermediaryExternalId": "중개인 외부 ID",
+      "notSet": "설정되지 않음, Fineract 기본값이 적용됩니다"
+    },
+    "buttons": {
+      "sellToInvestor": "투자자에게 판매",
+      "cancelBuyBack": "환매 취소"
+    },
+    "status": {
+      "PENDING": "판매 요청됨",
+      "PENDING_INTERMEDIATE": "중개인 판매 요청됨",
+      "ACTIVE": "투자자 보유",
+      "ACTIVE_INTERMEDIATE": "중개인 보유",
+      "BUYBACK": "환매",
+      "BUYBACK_WAITING": "환매 요청됨",
+      "BUYBACK_INTERMEDIATE": "중개인으로부터 환매",
+      "BUYBACK_INTERMEDIATE_WAITING": "중개인으로부터 환매 요청됨",
+      "DECLINED": "거절됨",
+      "CANCELLED": "취소됨"
+    },
+    "settings": {
+      "SETTLEMENT_MODEL": "결제 모델",
+      "EXCLUDED_TRANSACTION_TYPES": "제외된 거래 유형",
+      "CAPITALIZED_INCOME_AMORTIZATION_STRATEGY": "자본화 수익 상각",
+      "BUY_DOWN_FEE_AMORTIZATION_STRATEGY": "금리 인하 수수료 상각"
+    },
+    "settingHints": {
+      "SETTLEMENT_MODEL": "대출을 투자자에게 직접 판매할지 먼저 중개인에게 판매할지 결정합니다.",
+      "EXCLUDED_TRANSACTION_TYPES": "이 유형의 거래는 자산 소유자의 회계 및 보고에서 제외됩니다."
+    },
+    "values": {
+      "DEFAULT_SETTLEMENT": "투자자에게 직접 판매",
+      "DELAYED_SETTLEMENT": "중개인을 통한 판매",
+      "DEFERRED": "이연",
+      "IMMEDIATE": "즉시"
+    },
+    "hints": {
+      "productSettings": "이 설정은 대출이 처음 판매될 때 대출에 복사됩니다. 이후 변경 사항은 이미 판매된 대출에 영향을 주지 않습니다.",
+      "settingsUnavailable": "이 Fineract 서버는 자산 소유자 설정을 제공하지 않거나 설정을 불러올 수 없습니다.",
+      "delayedSettlement": "이 대출은 중개인을 통해 판매됩니다. 먼저 중개인에게, 그다음 투자자에게 판매됩니다.",
+      "settlementUnknown": "이 대출의 결제 설정을 불러올 수 없어 일부 작업이 표시되지 않을 수 있습니다. 페이지를 새로 고쳐 다시 시도하세요.",
+      "transfersIncomplete": "이 대출의 일부 이전 내역을 불러올 수 없어 작업을 제공하지 않습니다. 페이지를 새로 고쳐 다시 시도하세요.",
+      "waitingWithoutCancel": "요청은 결제일의 영업 마감 시 실행됩니다. Fineract는 중개인에 대한 판매나 중개인으로부터의 환매를 취소할 수 없습니다.",
+      "intermediarySale": "대출은 먼저 중개인에게 이전됩니다. 해당 판매가 실행된 후 투자자에게 판매할 수 있습니다.",
+      "investorSale": "대출이 중개인에서 투자자에게 이전됩니다.",
+      "notAvailable": "현재 이 대출에는 이 작업을 사용할 수 없습니다. 현재 상태는 외부 자산 소유자 탭에서 확인하세요."
+    }
   },
   "creditProductPolicy": {
     "title": "통합 여신 구성",
