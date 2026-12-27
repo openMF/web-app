@@ -24,7 +24,7 @@ import {
   ServicingMoneyPipe,
   ServicingStatusComponent
 } from './investment-management.shared';
-import { InvestmentRequestKeyStore } from './investment-reference.store';
+import { InvestmentRequestKeyStore } from './investment-request-key.store';
 
 export function confirmServicingRecord(dialog: MatDialog, translate: TranslateService, kind: 'renewal' | 'reconcile') {
   return dialog

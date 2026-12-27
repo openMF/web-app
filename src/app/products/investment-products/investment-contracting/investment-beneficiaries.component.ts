@@ -62,6 +62,8 @@ export class InvestmentBeneficiariesComponent {
   private readonly destroyRef = inject(DestroyRef);
   readonly locked = input(false);
   readonly editor = signal<{ beneficiary?: InvestmentBeneficiary; revision: number } | null>(null);
+  /** The allocation is frozen once the application is submitted. */
+  readonly canManage = computed(() => this.workflow.canManageBeneficiaries && this.workflow.editable());
   readonly maximum = MAX_BENEFICIARIES;
   readonly fields = [
     'fullName',

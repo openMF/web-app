@@ -149,7 +149,8 @@ export function productEligibility(
   else if (!productRules(entry.configuration)) reasons.push('policyMissing');
   else if (!entry.configuration?.validation?.policyValidated) reasons.push('policyInvalid');
   if (entry.rateError || entry.rateStatus === undefined) reasons.push('rateUnknown');
-  else if (entry.rateStatus !== 'APPROVED_EFFECTIVE') reasons.push('noEffectiveRate');
+  else if (entry.rateStatus !== 'APPROVED_EFFECTIVE')
+    reasons.push(entry.rateScheduledFrom ? 'rateScheduled' : 'noEffectiveRate');
   if (!context.templateAvailable) reasons.push('simulationUnavailable');
   if (!context.canCreate) reasons.push('simulationForbidden');
   return { eligible: !reasons.length, reasons };

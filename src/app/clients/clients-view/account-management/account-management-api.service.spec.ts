@@ -53,6 +53,25 @@ describe('Account management verified API contracts', () => {
     req.flush('{}', { status: 409, statusText: 'Conflict' });
     expect(error).toHaveBeenCalledTimes(1);
   });
+  it('sends the adoption confirmation only when the user gave it', () => {
+    main.bind(7, 18, true).subscribe();
+    const req = http.expectOne('/savings/account-relationships/clients/7/main');
+    expect(req.request.body).toEqual({ savingsAccountId: 18, adoptExistingAccount: true });
+    req.flush('{"clientId":7,"savingsAccountId":18}');
+  });
+  it('reads exact candidate balances and rejects candidates of another customer', () => {
+    const url = '/savings/account-relationships/clients/7/main/candidates';
+    main.candidates(7).subscribe((data) => expect(data.accounts[0].availableBalance).toBe('9999999999999.123456'));
+    http
+      .expectOne(url)
+      .flush('{"clientId":7,"accounts":[{"savingsAccountId":18,"availableBalance":9999999999999.123456}]}');
+    const error = jest.fn();
+    main.candidates(7).subscribe({ error });
+    http.expectOne(url).flush('{"clientId":8,"accounts":[]}');
+    main.candidates(7).subscribe({ error });
+    http.expectOne(url).flush('{"clientId":7}');
+    expect(error).toHaveBeenCalledTimes(2);
+  });
   it('rejects invalid identifiers before HTTP', () => {
     expect(() => main.bind(7, 0)).toThrow();
     expect(() => main.main(NaN)).toThrow();

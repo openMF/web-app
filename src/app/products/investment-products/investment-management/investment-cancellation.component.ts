@@ -36,7 +36,7 @@ import {
   ServicingMoneyPipe,
   ServicingStatusComponent
 } from './investment-management.shared';
-import { InvestmentRequestKeyStore } from './investment-reference.store';
+import { InvestmentRequestKeyStore } from './investment-request-key.store';
 import {
   CancellationEvent,
   CancellationObservation,

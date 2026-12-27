@@ -16,6 +16,7 @@ import { MatStepper } from '@angular/material/stepper';
 import { LiveAnnouncer } from '@angular/cdk/a11y';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, Observable, Subject, of, throwError } from 'rxjs';
+import { AccountRelationshipsService } from 'app/clients/clients-view/account-management/account-relationships.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { InvestmentAccessService } from '../investment-access.service';
 import { InvestmentProductService } from '../investment-product.service';
@@ -100,6 +101,7 @@ describe('InvestmentSimulatorComponent', () => {
     getSimulationHistory: jest.fn(),
     fundingContext: jest.fn()
   };
+  const relationships = { candidates: jest.fn() };
   const access = {
     has: jest.fn(
       (permission: string, includeReadAll = true) =>
@@ -150,6 +152,9 @@ describe('InvestmentSimulatorComponent', () => {
     simulator.getSimulation.mockReturnValue(of(simulationResultFixture()));
     simulator.createSimulation.mockImplementation((request: SimulationRequest) => of(simulationResultFixture(request)));
     simulator.fundingContext.mockReturnValue(of(mainAccount('50000.00')));
+    relationships.candidates.mockReturnValue(
+      of({ clientId: 7, linkingPermitted: true, balancesPermitted: true, accounts: [] })
+    );
     TestBed.configureTestingModule({
       imports: [
         TranslateModule.forRoot(),
@@ -163,6 +168,7 @@ describe('InvestmentSimulatorComponent', () => {
         { provide: InvestmentAccessService, useValue: access },
         { provide: InvestmentProductService, useValue: products },
         { provide: InvestmentSimulatorService, useValue: simulator },
+        { provide: AccountRelationshipsService, useValue: relationships },
         { provide: LiveAnnouncer, useValue: announcer }
       ]
     });
@@ -214,6 +220,39 @@ describe('InvestmentSimulatorComponent', () => {
       const disabled = fixture.nativeElement.querySelectorAll('mat-radio-button.mat-mdc-radio-disabled');
       expect(disabled.length).toBe(1);
       expect(text()).toContain('No effective published rate');
+    });
+    it('says why no product can be simulated and where that is configured', () => {
+      products.catalog.mockReturnValue(
+        of([
+          simulatorCatalogFixture[2],
+          { ...simulatorCatalogFixture[4], rateScheduledFrom: '2027-01-01' }
+        ])
+      );
+      create();
+      expect(text()).toContain('No Eligible Products');
+      expect(text()).toContain('The approved rate takes effect on 2027-01-01.');
+      const links = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll('mifosx-investment-product-availability a')
+      ).map((link) => link.getAttribute('href'));
+      expect(links).toEqual([
+        '/products/investment-products/45/rates',
+        '/products/investment-products'
+      ]);
+    });
+    it('quotes without a Main Account and offers to link one', () => {
+      simulator.fundingContext.mockReturnValue(of({ kind: 'NO_MAIN_ACCOUNT' }));
+      create();
+      expect(relationships.candidates).toHaveBeenCalledWith(7);
+      expect(text()).toContain('No account can be linked as Main Account');
+      choose(41, '1000.00', 90);
+      component.simulate();
+      expect(lastRequest().fundingContext).toEqual({ mode: 'QUOTE_ONLY' });
+      expect(component.result()).not.toBeNull();
+    });
+    it('does not offer linking while the Main Account lookup failed', () => {
+      simulator.fundingContext.mockReturnValue(of({ kind: 'UNAVAILABLE', error: 'Investment.unavailable' }));
+      create();
+      expect(relationships.candidates).not.toHaveBeenCalled();
     });
     it('reports an expired session separately from missing permission', () => {
       simulator.getSimulationTemplate.mockReturnValue(throwError(() => new HttpErrorResponse({ status: 401 })));

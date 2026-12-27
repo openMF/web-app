@@ -23,22 +23,47 @@ import {
   throwError
 } from 'rxjs';
 import { InvestmentAccessService } from '../investment-access.service';
-import { investmentError, requiresInvestmentReload, validationDetails } from '../investment-product.service';
+import {
+  errorBlockers,
+  investmentError,
+  requiresInvestmentReload,
+  validationDetails
+} from '../investment-product.service';
 import {
   ApplicationInput,
   ApplicationReadiness,
   ApplicationTemplate,
+  ApprovalRequest,
   BeneficiaryAllocation,
   BeneficiaryInput,
   ContractReadiness,
   ContractTemplate,
+  Investment,
   InvestmentApplication
 } from './investment-contracting.models';
 import { InvestmentContractingService } from './investment-contracting.service';
 import { allocationComplete, beneficiaryShare, MAX_BENEFICIARIES } from './investment-contracting-validation';
 import { isSimulationId } from '../investment-simulator/investment-simulator-validation';
 
-type Section = 'application' | 'beneficiary' | 'contract' | 'validate';
+type Section =
+  'application' | 'beneficiary' | 'contract' | 'validate' | 'document' | 'submission' | 'authorization' | 'return';
+
+const INSUFFICIENT_BALANCE = 'error.msg.savingsaccount.transaction.insufficient.account.balance';
+
+/** Native Fineract errors carry the specific code in `errors`; the top level is generic. */
+function nativeErrorCodes(error: HttpErrorResponse): string[] {
+  try {
+    const body = typeof error.error === 'string' ? JSON.parse(error.error) : error.error;
+    return [
+      body?.userMessageGlobalisationCode,
+      ...(body?.errors ?? []).map(
+        (entry: { userMessageGlobalisationCode?: string }) => entry.userMessageGlobalisationCode
+      )
+    ].filter(Boolean);
+  } catch {
+    return [];
+  }
+}
 
 @Injectable()
 export class InvestmentContractingState {
@@ -55,7 +80,14 @@ export class InvestmentContractingState {
   readonly canReadContract = this.has('READ_INVESTMENT_CONTRACT');
   readonly canPrepare = this.canReadContract && this.canReadBeneficiaries && this.has('PREPARE_INVESTMENT_CONTRACT');
 
+  readonly canSubmit = this.has('SUBMIT_INVESTMENT_APPLICATION');
+  readonly canApprove = this.has('APPROVE_INVESTMENT_APPLICATION');
+
   readonly application = signal<InvestmentApplication | null>(null);
+  /** The backend's view of the investment, including the opened native account. */
+  readonly investment = signal<Investment | null>(null);
+  /** Only drafts can change; a submitted or opened application is read-only everywhere. */
+  readonly editable = computed(() => (this.application()?.applicationStatus ?? 'DRAFT') === 'DRAFT');
   readonly template = signal<ApplicationTemplate | null>(null);
   readonly readiness = signal<ApplicationReadiness | null>(null);
   readonly allocation = signal<BeneficiaryAllocation | null>(null);
@@ -64,6 +96,7 @@ export class InvestmentContractingState {
   readonly appError = signal('');
   readonly templateError = signal('');
   readonly readinessError = signal('');
+  readonly investmentError = signal('');
   readonly allocationError = signal('');
   readonly contractError = signal('');
   readonly loading = signal(false);
@@ -71,6 +104,8 @@ export class InvestmentContractingState {
   readonly saving = signal(false);
   readonly message = signal('');
   readonly error = signal('');
+  /** Prerequisites named by the backend when it refused a submission or an authorization. */
+  readonly refusal = signal<string[]>([]);
   readonly fields = signal<Record<string, string>>({});
   readonly issue = signal<Section | 'create' | null>(null);
   readonly latestApplication = signal<InvestmentApplication | null>(null);
@@ -146,6 +181,7 @@ export class InvestmentContractingState {
       input.clientId !== this.clientId ||
       !this.template() ||
       this.issue() ||
+      !this.editable() ||
       (current ? !this.canUpdate : !this.canCreate) ||
       this.saving()
     )
@@ -187,7 +223,7 @@ export class InvestmentContractingState {
   saveBeneficiary(input: BeneficiaryInput, beneficiaryId: string | undefined, accepted: () => void): void {
     const application = this.application();
     const allocation = this.allocation();
-    if (!application || !allocation || !this.canManageBeneficiaries || this.issue()) return;
+    if (!application || !allocation || !this.canManageBeneficiaries || !this.editable() || this.issue()) return;
     const previous = allocation.beneficiaries.find((entry) => entry.beneficiaryId === beneficiaryId);
     if (
       (beneficiaryId && !previous) ||
@@ -205,6 +241,7 @@ export class InvestmentContractingState {
     if (
       !application ||
       !this.canManageBeneficiaries ||
+      !this.editable() ||
       this.issue() ||
       allocation?.revision !== revision ||
       !allocation.beneficiaries.some((entry) => entry.beneficiaryId === beneficiaryId)
@@ -226,6 +263,7 @@ export class InvestmentContractingState {
     const contract = this.contract();
     if (
       !this.canPrepare ||
+      !this.editable() ||
       !application ||
       !allocation ||
       !contract ||
@@ -280,9 +318,78 @@ export class InvestmentContractingState {
     );
   }
 
+  /** Links a signed document from the customer's native documents to the prepared contract version. */
+  linkDocument(documentId: number): void {
+    const application = this.application();
+    const version = this.contract()?.contractVersion;
+    if (!application || !version || !this.canPrepare || !this.editable() || this.issue()) return;
+    this.mutate(
+      'document',
+      this.api.linkSignedDocument(application.applicationId, version, documentId),
+      'documentLinked',
+      () => {},
+      (contract) => contract?.contractVersion === version && contract.signedDocument?.documentId === documentId
+    );
+  }
+
+  submit(): void {
+    const application = this.application();
+    if (!application || !this.canSubmit || !this.readiness()?.readyForSubmission) return;
+    this.transition('submission', 'submitted', this.api.submit(application.applicationId, application.revision), [
+      'PENDING_AUTHORIZATION'
+    ]);
+  }
+
+  approve(approval: ApprovalRequest): void {
+    const application = this.application();
+    if (!application || !this.canApprove || !this.readiness()?.readyForApproval) return;
+    this.transition(
+      'authorization',
+      'opened',
+      this.api.approve(application.applicationId, application.revision, approval),
+      ['ACTIVE']
+    );
+  }
+
+  /** The preparer recalls a submitted application; an authorizer returns it for correction. */
+  sendBack(reason: string): void {
+    const application = this.application();
+    if (application?.applicationStatus !== 'PENDING_AUTHORIZATION' || !(this.canSubmit || this.canApprove)) return;
+    this.transition('return', 'returned', this.api.sendBack(application.applicationId, application.revision, reason), [
+      'DRAFT'
+    ]);
+  }
+
+  /**
+   * The new status counts only after the application was read back from the backend. Once the write was answered, a
+   * failed read leaves its outcome unconfirmed: it is reconciled and never reported as a refusal.
+   */
+  private transition(
+    section: Section,
+    message: string,
+    write: Observable<Investment>,
+    expected: InvestmentApplication['applicationStatus'][]
+  ): void {
+    const application = this.application();
+    if (!application || this.issue()) return;
+    this.mutate(
+      section,
+      write.pipe(
+        switchMap(() =>
+          this.api
+            .get(application.applicationId, this.clientId)
+            .pipe(catchError(() => throwError(() => new Error('Investment.contracting.uncertain'))))
+        )
+      ),
+      message,
+      (updated) => this.application.set(updated),
+      (updated) => expected.includes(updated.applicationStatus)
+    );
+  }
+
   validate(): void {
     const application = this.application();
-    if (!application || !this.canUpdate || this.issue()) return;
+    if (!application || !this.canUpdate || !this.editable() || this.issue()) return;
     this.mutate(
       'validate',
       this.api.validate(application.applicationId),
@@ -313,10 +420,13 @@ export class InvestmentContractingState {
     ).subscribe({
       next: ({ latest, confirmed }) => {
         if (latest.revision !== application.revision) this.latestApplication.set(latest);
+        // Submission and authorization keep the revision: there are no terms to review again.
+        else this.application.set(latest);
         if (!confirmed) return;
         this.historyEpoch.update((epoch) => epoch + 1);
         this.issue.set(null);
         this.error.set('');
+        this.refusal.set([]);
         if (reconciling) this.message.set('Investment.contracting.reconciled');
       },
       error: (error) => this.error.set(this.errorKey(error))
@@ -333,6 +443,7 @@ export class InvestmentContractingState {
   clearFeedback(): void {
     this.message.set('');
     this.error.set('');
+    this.refusal.set([]);
     this.fields.set({});
   }
 
@@ -381,6 +492,14 @@ export class InvestmentContractingState {
       },
       error: (error: unknown) => {
         this.saving.set(false);
+        const refusal = error instanceof HttpErrorResponse && error.status === 409 ? errorBlockers(error) : [];
+        if (refusal.length) {
+          // The backend checked the prerequisites and changed nothing, so the current state is known.
+          this.refusal.set(refusal);
+          this.error.set('Investment.contracting.refused.' + section);
+          this.refreshDetails();
+          return;
+        }
         if (requiresInvestmentReload(error, writeStarted())) {
           this.issue.set(section);
           this.error.set(
@@ -396,7 +515,7 @@ export class InvestmentContractingState {
           return;
         }
         this.pendingCreate = undefined;
-        this.error.set(this.errorKey(error));
+        this.error.set(this.lifecycleError(section, error));
         if (error instanceof HttpErrorResponse && (error.status === 400 || error.status === 422)) {
           this.fields.set(
             Object.fromEntries(
@@ -410,6 +529,15 @@ export class InvestmentContractingState {
         if (interruptedDetails) this.refreshDetails();
       }
     });
+  }
+
+  /** A refused opening leaves nothing behind; say what the authorizer can do about it. */
+  private lifecycleError(section: Section | 'create', error: unknown): string {
+    if (section === 'authorization' && error instanceof HttpErrorResponse && error.status === 403)
+      return nativeErrorCodes(error).includes(INSUFFICIENT_BALANCE)
+        ? 'Investment.contracting.blockers.INSUFFICIENT_AVAILABLE_FUNDS'
+        : 'Investment.contracting.openingForbidden';
+    return this.errorKey(error);
   }
 
   private fieldError(field: string, detail: string): string {
@@ -426,6 +554,8 @@ export class InvestmentContractingState {
   private clearDetails(): void {
     this.readiness.set(null);
     this.readinessError.set('');
+    this.investment.set(null);
+    this.investmentError.set('');
     this.allocation.set(null);
     this.allocationError.set('');
     this.contract.set(null);
@@ -461,6 +591,12 @@ export class InvestmentContractingState {
         })
       : null;
     return forkJoin({
+      investment: read(
+        this.api.getInvestment(id),
+        (value) => value.clientId === this.clientId && value.revision === application.revision,
+        (value) => this.investment.set(value),
+        (key) => this.investmentError.set(key)
+      ),
       readiness: read(
         this.api.getReadiness(id),
         (value) => value.applicationId === id && value.applicationRevision === application.revision,
@@ -488,7 +624,7 @@ export class InvestmentContractingState {
           )
         : of(true)
     }).pipe(
-      map((result) => result.readiness && result.allocation && result.contract),
+      map((result) => result.investment && result.readiness && result.allocation && result.contract),
       finalize(() => this.refreshing.set(false))
     );
   }

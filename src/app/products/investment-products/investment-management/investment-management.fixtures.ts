@@ -7,7 +7,7 @@
  */
 
 /** Synthetic BE-06/07/08 servicing fixtures for tests; never loaded by production components. */
-import { InvestmentApplication } from '../investment-contracting/investment-contracting.models';
+import { Investment, InvestmentApplication } from '../investment-contracting/investment-contracting.models';
 import {
   InterestReadiness,
   InterestSchedule,
@@ -236,3 +236,31 @@ export function servicingObservation(
     assessment
   };
 }
+
+export const servicingInvestment: Investment = {
+  applicationId: servicingId,
+  clientId: servicingClientId,
+  productId: 41,
+  productName: 'Synthetic Note',
+  investmentType: 'PROMISSORY_NOTE',
+  lifecycle: 'ACTIVE',
+  applicationStatus: 'ACTIVE',
+  fundingStatus: 'FUNDED',
+  revision: 3,
+  currencyCode: 'USD',
+  currencyDigits: 2,
+  principal: '10000.015',
+  annualRatePercent: '7.125',
+  termDays: 90,
+  requestedStartDate: '2026-11-19',
+  openingDate: '2026-11-19',
+  maturityDate: '2027-02-17',
+  mainAccountId: 18,
+  mainAccountNo: '000000018',
+  nativeAccountId: 55,
+  nativeAccountNo: '000000055',
+  nativeAccountStatus: 'ACTIVE',
+  fundingTransferId: 77,
+  createdAtUtc: '2026-11-19T15:00:00Z',
+  updatedAtUtc: '2026-11-20T09:30:00Z'
+};

@@ -42,9 +42,9 @@ test('Investment contracting — prepares and reviews a draft through local Fine
   const template = await request.get(applications + '/template', { headers: authorized });
   expect(template.status()).toBe(200);
   expect(await template.json()).toMatchObject({
-    nativeSubmissionSupported: false,
-    approvalSupported: false,
-    activationSupported: false
+    nativeSubmissionSupported: true,
+    approvalSupported: true,
+    activationSupported: true
   });
   const main = await request.get(api + '/savings/account-relationships/clients/' + clientId + '/main', {
     headers: authorized
@@ -82,7 +82,9 @@ test('Investment contracting — prepares and reviews a draft through local Fine
     const authorizedWrite =
       (method === 'POST' && (path === simulations || path === simulations + '/validate')) ||
       (method === 'POST' &&
-        (relative === '' || /^\/[a-f0-9-]{36}\/(beneficiaries|contracts|validate)$/.test(relative ?? ''))) ||
+        (relative === '' ||
+          /^\/[a-f0-9-]{36}\/(beneficiaries|contracts(?:\/\d+\/document)?|validate|submit)$/.test(relative ?? ''))) ||
+      (method === 'POST' && path === `${api}/clients/${clientId}/documents`) ||
       (method === 'PUT' && /^\/[a-f0-9-]{36}(?:\/beneficiaries\/[a-f0-9-]{36})?$/.test(relative ?? ''));
     if (authorizedWrite) {
       writes.push(entry);
@@ -91,7 +93,14 @@ test('Investment contracting — prepares and reviews a draft through local Fine
     blocked.push(entry);
     return route.abort('blockedbyclient');
   });
-  const tab = (label: string) => page.getByRole('tab', { name: new RegExp(label) }).click();
+  // Material marks a step that is not completed yet as disabled, although it can be opened next.
+  const tab = async (label: string) => {
+    const header = page.getByRole('tab', { name: new RegExp(label) });
+    await expect(async () => {
+      await header.click({ force: true });
+      await expect(header).toHaveAttribute('aria-selected', 'true', { timeout: 500 });
+    }).toPass();
+  };
   await page.goto(`/#/clients/${clientId}/investment-contracting`);
   await page.getByRole('combobox', { name: 'Product', exact: true }).click();
   const nativeProducts = await request.get(api + '/fixeddepositproducts', { headers: authorized });
@@ -154,7 +163,18 @@ test('Investment contracting — prepares and reviews a draft through local Fine
   await tab('Contract Review');
   await page.getByRole('button', { name: 'Prepare Contract Record' }).click();
   await expect(page.getByText('Contract preparation record created.')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Generate Contract Document' })).toBeDisabled();
+  // The document that was signed outside this application is stored with the customer and linked to the record.
+  await page.getByRole('button', { name: 'Upload Document' }).click();
+  const upload = page.getByRole('dialog');
+  await upload.getByLabel('File Name').fill('synthetic-signed-contract.pdf');
+  await upload.locator('input[type="file"]').setInputFiles({
+    name: 'synthetic-signed-contract.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4 synthetic')
+  });
+  await upload.getByRole('button', { name: 'Upload', exact: true }).click();
+  await page.getByRole('button', { name: 'Link Document' }).click();
+  await expect(page.getByText('The signed contract was linked.')).toBeVisible();
   await page.getByRole('button', { name: 'Contract Version History' }).click();
   await page.getByRole('button', { name: 'View Revision 1' }).click();
   await expect(page.getByRole('heading', { name: 'View Revision 1' })).toBeVisible();
@@ -165,11 +185,24 @@ test('Investment contracting — prepares and reviews a draft through local Fine
   await tab('Readiness & Status');
   await page.getByRole('button', { name: 'Check Prerequisites' }).click();
   await expect(page.getByText('Prerequisites checked.')).toBeVisible();
-  await expect(page.getByText('Blocked', { exact: true })).toHaveCount(4);
   await page.getByRole('button', { name: 'Application Audit History' }).click();
   await expect(page.getByRole('rowheader', { name: 'Application Draft Updated' })).toBeVisible();
   await expect(page.getByRole('rowheader', { name: 'Prerequisites Checked' })).toBeVisible();
-  expect(writes).toHaveLength(7);
+  await page.getByRole('button', { name: 'Submit for Authorization' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /confirm/i })
+    .click();
+  // Whoever prepared the application cannot authorize it, so nothing is opened or debited here.
+  await expect(page.getByText(/another user must authorize it/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Authorize and Open Investment' })).toHaveCount(0);
+  const listed = await request.get(`${applications}?clientId=${clientId}&search=${draft.applicationId}`, {
+    headers: authorized
+  });
+  expect((await listed.json()).pageItems).toMatchObject([
+    { applicationId: draft.applicationId, lifecycle: 'PENDING_AUTHORIZATION', fundingStatus: 'NOT_STARTED' }
+  ]);
+  expect(writes).toHaveLength(10);
 
   await page.goto(`/#/clients/${clientId}/investment-simulator`);
   await page.getByRole('radio', { name: selected.name, exact: true }).check();

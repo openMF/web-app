@@ -8,13 +8,15 @@
 
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { map } from 'rxjs';
+import { Observable, map } from 'rxjs';
+import { ClientsService } from 'app/clients/clients.service';
 import { investmentRequest } from '../investment-product.service';
 import {
   ApplicationAudit,
   ApplicationInput,
   ApplicationReadiness,
   ApplicationTemplate,
+  ApprovalRequest,
   BeneficiaryAllocation,
   BeneficiaryInput,
   BeneficiaryRevision,
@@ -22,7 +24,11 @@ import {
   ContractReadiness,
   ContractTemplate,
   ContractVersion,
-  InvestmentApplication
+  CustomerDocument,
+  Investment,
+  InvestmentApplication,
+  InvestmentPage,
+  InvestmentQuery
 } from './investment-contracting.models';
 
 export const CONTRACTING_PAGE_SIZE = 20;
@@ -30,6 +36,7 @@ export const CONTRACTING_PAGE_SIZE = 20;
 @Injectable({ providedIn: 'root' })
 export class InvestmentContractingService {
   private readonly http = inject(HttpClient);
+  private readonly clients = inject(ClientsService);
   private readonly root = '/v1/investment-applications';
 
   getTemplate() {
@@ -64,6 +71,86 @@ export class InvestmentContractingService {
       this.application(id),
       input,
       this.revision(revision)
+    );
+  }
+
+  /** The customer's investments, filtered, sorted and paged by the backend. */
+  list({ status, ...query }: InvestmentQuery) {
+    const fields = Object.entries(query).filter(
+      ([
+        ,
+        value
+      ]) => value !== undefined && value !== ''
+    );
+    let params = new HttpParams({ fromObject: Object.fromEntries(fields) as Record<string, string | number> });
+    if (status?.length) params = params.set('status', status.join(','));
+    return investmentRequest<InvestmentPage>(this.http, 'GET', this.root, undefined, params).pipe(
+      map((page) => {
+        if (
+          !Number.isSafeInteger(page?.totalFilteredRecords) ||
+          !Array.isArray(page.pageItems) ||
+          page.pageItems.some((row) => row.clientId !== query.clientId)
+        )
+          throw new Error('Investment.invalidResponse');
+        return page;
+      })
+    );
+  }
+
+  getInvestment(id: string) {
+    return this.verified(id, investmentRequest<Investment>(this.http, 'GET', this.application(id) + '/investment'));
+  }
+
+  submit(id: string, expectedRevision: number) {
+    return this.lifecycle(id, 'submit', { expectedRevision });
+  }
+
+  /** Authorizing opens and funds the native account in one backend transaction. */
+  approve(id: string, expectedRevision: number, approval: ApprovalRequest) {
+    return this.lifecycle(id, 'approve', { expectedRevision, ...approval });
+  }
+
+  sendBack(id: string, expectedRevision: number, reason: string) {
+    return this.lifecycle(id, 'return', { expectedRevision, reason });
+  }
+
+  private lifecycle(id: string, action: string, body: object) {
+    return this.verified(
+      id,
+      investmentRequest<Investment>(this.http, 'POST', this.application(id) + '/' + action, body)
+    );
+  }
+
+  private verified(id: string, source: Observable<Investment>) {
+    return source.pipe(
+      map((investment) => {
+        if (investment?.applicationId !== id) throw new Error('Investment.invalidResponse');
+        return investment;
+      })
+    );
+  }
+
+  getCustomerDocuments(clientId: number): Observable<CustomerDocument[]> {
+    return this.clients.getClientDocuments(String(clientId)) as Observable<CustomerDocument[]>;
+  }
+
+  downloadCustomerDocument(clientId: number, documentId: number): Observable<Blob> {
+    return this.clients.downloadClientDocument(String(clientId), String(documentId)) as Observable<Blob>;
+  }
+
+  uploadCustomerDocument(clientId: number, file: File, name: string): Observable<{ resourceId?: number }> {
+    const data = new FormData();
+    data.append('name', name);
+    data.append('file', file);
+    return this.clients.uploadClientDocument(String(clientId), data) as Observable<{ resourceId?: number }>;
+  }
+
+  linkSignedDocument(id: string, version: number, documentId: number) {
+    return investmentRequest<ContractReadiness>(
+      this.http,
+      'POST',
+      this.application(id) + '/contracts/' + version + '/document',
+      { documentId }
     );
   }
 

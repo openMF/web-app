@@ -243,18 +243,6 @@ describe('InvestmentManagementService (BE-06/07/08 transport)', () => {
     expect(result.error).toEqual(new Error('Investment.invalidResponse'));
   });
 
-  it('summarizes native fixed deposits without classifying them as investments', () => {
-    const result = capture<unknown[]>(api.nativeDeposits(servicingClientId));
-    http.expectOne('/clients/7/accounts').flush({
-      fixedDepositAccounts: [
-        { id: 55, accountNo: '000055', productName: 'Synthetic FD', status: { value: 'Active' } },
-        { id: 'not-an-id' }
-      ],
-      savingsAccounts: [{ id: 18 }]
-    });
-    expect(result.value).toEqual([{ id: 55, accountNo: '000055', productName: 'Synthetic FD', status: 'Active' }]);
-  });
-
   it('generates keys in the backend Idempotency-Key grammar', () => {
     const key = servicingRequestKey();
     expect(key).toMatch(/^[A-Za-z0-9._:-]{1,100}$/);

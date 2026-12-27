@@ -16,8 +16,10 @@ import {
   BeneficiaryInput,
   ContractPreparation,
   ContractVersion,
+  Investment,
   InvestmentApplication,
-  InvestmentBeneficiary
+  InvestmentBeneficiary,
+  SignedDocument
 } from '../../src/app/products/investment-products/investment-contracting/investment-contracting.models';
 import {
   formatPercentage,
@@ -25,6 +27,7 @@ import {
 } from '../../src/app/products/investment-products/investment-contracting/investment-contracting-validation';
 import { SimulationRequest } from '../../src/app/products/investment-products/investment-simulator/investment-simulator.models';
 import { simulationResultFixture } from '../../src/app/products/investment-products/investment-simulator/investment-simulator.fixtures';
+import { listInvestments } from './investment-listing';
 import { simulatorBackend } from './investment-simulator';
 
 export const appId = '5012ec87-e50d-48ce-ab80-f40f885f2a01';
@@ -40,14 +43,21 @@ export async function contractingBackend(page: Page) {
     templateUnavailable: false,
     reprice: false,
     holdPreview: null as Promise<void> | null,
-    readyForFunding: false,
-    insufficientFunds: true,
+    insufficientFunds: false,
+    /** Whether the signed-in user prepared the application and therefore may not authorize it. */
+    preparer: true,
+    /** Further prerequisites the backend reports for the submission. */
+    extraBlockers: [] as string[],
+    /** Commit the authorization but answer with an error, like a lost response. */
+    loseApproval: false,
+    documents: [] as { id: number; name: string }[],
+    signed: new Map<number, SignedDocument>(),
     records: [] as InvestmentApplication[],
     payees: [] as InvestmentBeneficiary[],
     beneficiaryHistory: [] as ReturnType<typeof beneficiaryAudit>[],
     snapshots: new Map<number, ReturnType<typeof allocation>>(),
     versions: [] as ContractVersion[],
-    appAudit: [] as { id: number; event: string; applicationRevision: number; status: string }[],
+    appAudit: [] as { id: number; event: string; applicationRevision: number; status: string; detail: object | null }[],
     holdBeneficiaries: null as Promise<void> | null
   };
   const recordedKeys = new Map<string, string>();
@@ -93,36 +103,87 @@ export async function contractingBackend(page: Page) {
           ? []
           : ['BENEFICIARY_ALLOCATION_INCOMPLETE']
         : ['BENEFICIARIES_REQUIRED']),
-      'BENEFICIARY_SCHEMA_UNVERIFIED',
-      ...(current ? (contractStatus(current) === 'STALE' ? ['CONTRACT_STALE'] : []) : ['CONTRACT_REQUIRED']),
-      'CONTRACT_TEMPLATE_UNAVAILABLE',
-      'SIGNATURE_VERIFICATION_UNAVAILABLE'
+      ...(!current
+        ? ['CONTRACT_REQUIRED']
+        : contractStatus(current) === 'STALE'
+          ? ['CONTRACT_STALE']
+          : state.signed.has(current.contractVersion)
+            ? []
+            : ['CONTRACT_DOCUMENT_REQUIRED'])
     ];
   }
   function readiness() {
+    const draft = state.records[0].applicationStatus === 'DRAFT';
+    const submission = [
+      ...state.extraBlockers,
+      ...contractBlockers()
+    ];
+    const approval = [
+      ...submission,
+      ...(state.insufficientFunds ? ['INSUFFICIENT_AVAILABLE_FUNDS'] : []),
+      ...(draft ? ['SUBMISSION_REQUIRED'] : []),
+      ...(state.preparer ? ['INDEPENDENT_AUTHORIZER_REQUIRED'] : [])
+    ];
     return {
       applicationId: appId,
       applicationRevision: state.records[0].revision,
-      readyForSubmission: false,
-      readyForApproval: false,
+      readyForSubmission: draft && !submission.length,
+      readyForApproval: !draft && !approval.length,
       readyForActivation: false,
-      readyForFunding: state.readyForFunding,
-      submissionBlockers: ['NATIVE_RATE_INTEGRATION_UNAVAILABLE'],
-      approvalBlockers: contractBlockers(),
+      readyForFunding: false,
+      submissionBlockers: submission,
+      approvalBlockers: approval,
       blockers: [
-        ...contractBlockers(),
-        'NATIVE_ACTIVATION_FUNDING_UNVERIFIED',
-        ...(state.insufficientFunds ? ['INSUFFICIENT_AVAILABLE_FUNDS'] : [])
+        ...approval,
+        'NATIVE_ACCOUNT_MISSING',
+        'NATIVE_APPROVAL_REQUIRED'
+      ],
+      requiredConfirmations: [
+        'CUSTOMER_COMPLIANCE',
+        'BENEFICIARY_REVIEW',
+        'CONTRACT_SIGNATURE'
       ]
     };
   }
-  function audit(event: string) {
+  function investment(): Investment {
+    const { request, applicationStatus, ...record } = state.records[0];
+    const opened = applicationStatus === 'ACTIVE';
+    return {
+      applicationId: record.applicationId,
+      clientId: request.clientId,
+      productId: request.productId,
+      productName: request.productId === 42 ? 'Synthetic CEDE' : 'Synthetic Investment',
+      investmentType: record.investmentType,
+      lifecycle: applicationStatus,
+      applicationStatus,
+      fundingStatus: record.fundingStatus,
+      revision: record.revision,
+      currencyCode: record.currencyCode,
+      currencyDigits: 2,
+      principal: request.investmentAmount,
+      annualRatePercent: '7.125',
+      termDays: request.termDays,
+      requestedStartDate: request.requestedStartDate,
+      openingDate: opened ? '2026-11-19' : null,
+      maturityDate: opened ? '2027-02-17' : null,
+      mainAccountId: request.fundingAccountId,
+      mainAccountNo: '000000018',
+      nativeAccountId: opened ? 55 : null,
+      nativeAccountNo: opened ? '000000055' : null,
+      nativeAccountStatus: opened ? 'ACTIVE' : null,
+      fundingTransferId: opened ? 77 : null,
+      createdAtUtc: record.createdAtUtc,
+      updatedAtUtc: record.updatedAtUtc
+    };
+  }
+  function audit(event: string, detail: object | null = null) {
     state.appAudit.push({
       ...stamp,
       id: state.appAudit.length + 1,
       event,
       applicationRevision: state.records[0].revision,
-      status: 'DRAFT'
+      status: state.records[0].applicationStatus,
+      detail
     });
   }
   function store(body: ApplicationInput, revision: number): InvestmentApplication {
@@ -151,6 +212,14 @@ export async function contractingBackend(page: Page) {
     return json(route, preview);
   });
 
+  await page.route('**/clients/7/documents**', async (route) => {
+    if (route.request().method() === 'POST') {
+      state.documents.push({ id: 31 + state.documents.length, name: 'signed-contract.pdf' });
+      return json(route, { resourceId: state.documents.at(-1)!.id });
+    }
+    return json(route, state.documents);
+  });
+
   await page.route('**/investment-applications**', async (route) => {
     const url = new URL(route.request().url());
     const path = url.pathname.split('/api')[1];
@@ -171,10 +240,12 @@ export async function contractingBackend(page: Page) {
               'AT_MATURITY',
               'MONTHLY'
             ],
-            nativeSubmissionSupported: false,
-            approvalSupported: false,
-            activationSupported: false
+            nativeSubmissionSupported: true,
+            approvalSupported: true,
+            activationSupported: true
           });
+    if (path === root && method === 'GET')
+      return json(route, listInvestments(state.records.length ? [investment()] : [], url));
     if (path === root && method === 'POST') {
       const input = parseInvestmentJson<ApplicationInput & { requestKey: string }>(body);
       if (recordedKeys.has(input.requestKey)) {
@@ -196,9 +267,49 @@ export async function contractingBackend(page: Page) {
     if (relative === '') {
       if (method === 'GET') return json(route, state.records[0]);
       const revision = state.records[0].revision;
-      if (method === 'PUT' && Number(expectedRevision) === revision)
+      if (method === 'PUT' && Number(expectedRevision) === revision && state.records[0].applicationStatus === 'DRAFT')
         return json(route, store(parseInvestmentJson<ApplicationInput>(body), revision + 1));
       return json(route, {}, 409);
+    }
+    if (relative === '/investment') return json(route, investment());
+    if ([
+        '/submit',
+        '/approve',
+        '/return'
+      ].includes(relative)) {
+      const record = state.records[0];
+      const input = JSON.parse(body) as { expectedRevision: number; reason?: string } & Record<string, unknown>;
+      if (input.expectedRevision !== record.revision)
+        return json(route, { code: 'APPLICATION_REVISION_CONFLICT' }, 409);
+      const checks = readiness();
+      if (relative === '/submit') {
+        if (!checks.readyForSubmission)
+          return json(route, { code: 'SUBMISSION_BLOCKED', blockers: checks.submissionBlockers }, 409);
+        record.applicationStatus = 'PENDING_AUTHORIZATION';
+        audit('APPLICATION_SUBMITTED');
+      } else if (record.applicationStatus !== 'PENDING_AUTHORIZATION') {
+        return json(route, { code: 'APPLICATION_NOT_SUBMITTED' }, 409);
+      } else if (relative === '/return') {
+        record.applicationStatus = 'DRAFT';
+        audit(state.preparer ? 'APPLICATION_RECALLED' : 'APPLICATION_RETURNED', { reason: input.reason });
+      } else {
+        if (!checks.readyForApproval)
+          return json(route, { code: 'APPROVAL_BLOCKED', blockers: checks.approvalBlockers }, 409);
+        if (!input['customerComplianceConfirmed'] || !input['beneficiaryReviewConfirmed'])
+          return json(route, { errors: [{ parameterName: 'customerComplianceConfirmed' }] }, 400);
+        Object.assign(record, {
+          applicationStatus: 'ACTIVE',
+          fundingStatus: 'FUNDED',
+          nativeFixedDepositAccountId: 55,
+          nativeAccountStatus: 'ACTIVE'
+        });
+        audit('APPLICATION_AUTHORIZED', { note: input['note'] ?? null });
+        if (state.loseApproval) {
+          state.loseApproval = false;
+          return json(route, {}, 502);
+        }
+      }
+      return json(route, investment());
     }
     if (relative === '/readiness' || relative === '/validate') {
       if (method === 'POST') audit('PREREQUISITES_CHECKED');
@@ -237,6 +348,35 @@ export async function contractingBackend(page: Page) {
       }
       return json(route, row);
     }
+    function contractReadiness() {
+      const latest = state.versions.at(-1);
+      return {
+        applicationId: appId,
+        applicationRevision: state.records[0].revision,
+        beneficiaryRevision: state.beneficiaryHistory.length,
+        contractStatus: latest ? contractStatus(latest) : 'NOT_STARTED',
+        contractVersion: latest?.contractVersion ?? null,
+        signedDocument: latest ? (state.signed.get(latest.contractVersion) ?? null) : null,
+        blockers: contractBlockers()
+      };
+    }
+    const linking = /^\/contracts\/(\d+)\/document$/.exec(relative);
+    if (linking && method === 'POST') {
+      const { documentId } = JSON.parse(body) as { documentId: number };
+      const file = state.documents.find((entry) => entry.id === documentId);
+      const target = Number(linking[1]);
+      if (!file) return json(route, { errors: [{ parameterName: 'documentId' }] }, 400);
+      if (target !== state.versions.length || contractStatus(state.versions[target - 1]) !== 'PREPARATION_DRAFT')
+        return json(route, {}, 409);
+      state.signed.set(target, {
+        documentId,
+        name: file.name,
+        linkedBy: stamp.actorId,
+        linkedAtUtc: stamp.recordedAtUtc
+      });
+      audit('CONTRACT_DOCUMENT_LINKED');
+      return json(route, contractReadiness());
+    }
     if (relative === '/contracts/template')
       return json(route, {
         contractType: state.records[0].investmentType,
@@ -249,16 +389,7 @@ export async function contractingBackend(page: Page) {
         ]
       });
     if (relative === '/contracts') {
-      const latest = state.versions.at(-1);
-      if (method === 'GET')
-        return json(route, {
-          applicationId: appId,
-          applicationRevision: state.records[0].revision,
-          beneficiaryRevision: state.beneficiaryHistory.length,
-          contractStatus: latest ? contractStatus(latest) : 'NOT_STARTED',
-          contractVersion: latest?.contractVersion ?? null,
-          blockers: contractBlockers()
-        });
+      if (method === 'GET') return json(route, contractReadiness());
       const input = parseInvestmentJson<ContractPreparation>(body);
       if (
         input.expectedApplicationRevision !== state.records[0].revision ||
@@ -290,6 +421,35 @@ export async function contractingBackend(page: Page) {
   });
   return Object.assign(state, {
     simulator,
+    /** A draft whose beneficiaries, contract record and signed document are complete. */
+    complete: () => {
+      state.payees = [
+        {
+          beneficiaryId: 'synthetic-1',
+          fullName: 'Synthetic Beneficiary',
+          relationship: 'Sibling',
+          identityType: 'Synthetic ID',
+          contact: 'synthetic@example.test',
+          participationPercentage: '100.00'
+        }
+      ];
+      state.beneficiaryHistory.push(beneficiaryAudit('BENEFICIARY_ADDED', 'synthetic-1', 0));
+      state.versions.push({
+        ...stamp,
+        contractType: state.records[0].investmentType,
+        contractVersion: 1,
+        applicationRevision: 1,
+        beneficiaryRevision: 1,
+        status: 'PREPARATION_DRAFT'
+      });
+      state.documents.push({ id: 31, name: 'signed-contract.pdf' });
+      state.signed.set(1, {
+        documentId: 31,
+        name: 'signed-contract.pdf',
+        linkedBy: stamp.actorId,
+        linkedAtUtc: stamp.recordedAtUtc
+      });
+    },
     seed: (clientId = 7) =>
       store(
         {

@@ -83,6 +83,8 @@ import {
   SimulationTemplate,
   SimulatorPhase
 } from './investment-simulator.models';
+import { InvestmentProductAvailabilityComponent } from '../investment-product-availability.component';
+import { MainAccountCandidatesComponent } from 'app/clients/clients-view/account-management/main-account-candidates.component';
 import { InvestmentFundingContextComponent, maskAccountNumber } from './investment-funding-context.component';
 import { InvestmentSimulationResultComponent, SimulationMoneyPipe } from './investment-simulation-result.component';
 
@@ -155,7 +157,9 @@ function maskName(name: string): string {
     InvestmentCodePipe,
     InvestmentFeedbackComponent,
     InvestmentFundingContextComponent,
+    InvestmentProductAvailabilityComponent,
     InvestmentSimulationResultComponent,
+    MainAccountCandidatesComponent,
     SimulationMoneyPipe
   ],
   templateUrl: './investment-simulator.component.html',
@@ -240,6 +244,12 @@ export class InvestmentSimulatorComponent {
     return state.status === 'READY' ? state.rules : null;
   });
   readonly classified = computed(() => (this.catalog() ?? []).filter((entry) => !!productRules(entry.configuration)));
+  /** False when no product has both a valid policy and an effective rate; permissions are reported separately. */
+  readonly anyConfigured = computed(() =>
+    (this.catalog() ?? []).some(
+      (entry) => productEligibility(entry, { templateAvailable: true, canCreate: true }).eligible
+    )
+  );
   readonly unclassifiedCount = computed(() => (this.catalog()?.length ?? 0) - this.classified().length);
   readonly eligibility = computed(() => {
     const context = { templateAvailable: this.templateState() === 'READY', canCreate: this.canCreate };

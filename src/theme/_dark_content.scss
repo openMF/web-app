@@ -238,6 +238,11 @@ body.dark-theme {
     color: #0098ff !important;
   }
 
+  // The link blue is unreadable on the filled button blue.
+  a.mat-mdc-unelevated-button:any-link {
+    color: white !important;
+  }
+
   span.breadcrumb-link {
     a {
       color: #0098ff !important;

@@ -9,7 +9,6 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { EMPTY, Observable, expand, map, reduce } from 'rxjs';
-import { ClientsService } from 'app/clients/clients.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { InvestmentAccessService } from '../investment-access.service';
 import { investmentRequest } from '../investment-product.service';
@@ -67,14 +66,6 @@ export const SERVICING_PERMISSIONS = {
 } as const;
 export type ServicingPermission = keyof typeof SERVICING_PERMISSIONS;
 
-/** Native fixed-deposit account summary from GET /clients/{id}/accounts; never classified as an investment. */
-export interface NativeDepositSummary {
-  id: number;
-  accountNo: string;
-  productName: string;
-  status: string;
-}
-
 /** Same grammar the backend enforces for Idempotency-Key: 1–100 of [A-Za-z0-9._:-]. */
 export function servicingRequestKey(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
@@ -90,7 +81,6 @@ export class InvestmentManagementService {
   private readonly http = inject(HttpClient);
   private readonly access = inject(InvestmentAccessService);
   private readonly contracting = inject(InvestmentContractingService);
-  private readonly clients = inject(ClientsService);
   private readonly settings = inject(SettingsService);
   private readonly root = '/v1/investment-applications';
 
@@ -313,32 +303,6 @@ export class InvestmentManagementService {
 
   financialReconciliationHistory(id: string, after = 0) {
     return this.observations(id, '/reconciliation/history', 'FINANCIAL_RECONCILIATION', after);
-  }
-
-  /** Native fixed-deposit accounts for the customer, used only to cross-check linked accounts. */
-  nativeDeposits(clientId: number): Observable<NativeDepositSummary[]> {
-    return this.clients.getClientAccountData(String(clientId)).pipe(
-      map((data: { fixedDepositAccounts?: unknown[] } | null) =>
-        (data?.fixedDepositAccounts ?? []).flatMap((entry) => {
-          const row = entry as {
-            id?: unknown;
-            accountNo?: unknown;
-            productName?: unknown;
-            status?: { code?: unknown; value?: unknown };
-          };
-          return Number.isSafeInteger(row.id)
-            ? [
-                {
-                  id: row.id as number,
-                  accountNo: String(row.accountNo ?? ''),
-                  productName: String(row.productName ?? ''),
-                  status: String(row.status?.value ?? row.status?.code ?? '')
-                }
-              ]
-            : [];
-        })
-      )
-    );
   }
 
   private url(id: string, suffix: string): string {

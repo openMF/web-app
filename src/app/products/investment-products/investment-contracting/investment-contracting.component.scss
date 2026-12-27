@@ -18,8 +18,8 @@
 }
 
 .page-heading,
-.resume,
 .actions,
+.details-error,
 .draft-banner {
   display: flex;
   align-items: center;
@@ -32,9 +32,16 @@
   justify-content: space-between;
 }
 
-.resume,
 .actions {
   margin-top: 16px;
+}
+
+.details-error {
+  margin-block: 8px;
+}
+
+.step-hint {
+  margin-block: 8px 0;
 }
 
 .draft-banner,
@@ -86,10 +93,6 @@ mat-card {
 
 mat-form-field {
   width: 100%;
-}
-
-.resume mat-form-field {
-  width: min(100%, 392px);
 }
 
 @media (width <= 599px) {
