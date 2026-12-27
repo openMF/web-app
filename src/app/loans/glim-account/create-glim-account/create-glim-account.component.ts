@@ -269,6 +269,11 @@ export class CreateGlimAccountComponent {
       locale
     };
     data.groupId = this.loansAccountTemplate.group.id;
+    // Every member loan carries the data table steps, as a single loan does. A data table check on the
+    // product refuses a loan without them.
+    if (this.loanDatatables?.length) {
+      data.datatables = this.loanDatatables.map((datatable) => datatable.payload);
+    }
 
     delete data.principalAmount;
     // TODO: 2025-03-17: Apparently (?!) unsupported for GLIM

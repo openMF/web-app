@@ -11,6 +11,7 @@ jest.mock('jspdf-autotable', () => ({ __esModule: true, default: (): void => und
 
 import { DatePipe } from '@angular/common';
 import { TestBed } from '@angular/core/testing';
+import { QueryList } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { I18nService } from 'app/core/i18n/i18n.service';
@@ -78,8 +79,8 @@ describe('CreateGlimAccountComponent', () => {
 });
 
 describe('CreateGlimAccountComponent batch request', () => {
-  /** Builds the /batches body for a GLIM application with the given member principals. */
-  function batchFor(principals: number[]): any[] {
+  /** Builds the /batches body for a GLIM application with the given member principals and data table steps. */
+  function batchFor(principals: number[], datatableEntries?: any[]): any[] {
     TestBed.configureTestingModule({
       providers: [
         {
@@ -104,6 +105,11 @@ describe('CreateGlimAccountComponent batch request', () => {
     component.loansAccountDetailsStep = { loansAccountDetails: { productId: 6 } } as any;
     component.loansAccountTermsStep = { loansAccountTerms: {}, loanCollateral: {}, disbursementData: {} } as any;
     component.loansAccountChargesStep = { loansAccountCharges: { charges: [] } } as any;
+    if (datatableEntries) {
+      const datatables = new QueryList<any>();
+      datatables.reset(datatableEntries.map((payload) => ({ payload })));
+      component.loanDatatables = datatables;
+    }
     return component.buildRequestData().map((request) => JSON.parse(request.body));
   }
 
@@ -136,6 +142,36 @@ describe('CreateGlimAccountComponent batch request', () => {
     const [body] = batchFor([500]);
     expect(body.isParentAccount).toBe(true);
     expect(body.lastApplication).toBe(true);
+  });
+
+  it('sends the data table steps the officer filled in with every member loan', () => {
+    const visit = { registeredTableName: 'loan_visit', data: { locale: 'en', visit_note: 'visited 20 Dec' } };
+    const purpose = { registeredTableName: 'loan_purpose', data: { locale: 'en', purpose: 'Seeds' } };
+    const bodies = batchFor(
+      [
+        400,
+        600
+      ],
+      [
+        visit,
+        purpose
+      ]
+    );
+    expect(bodies.map((body) => body.datatables)).toEqual([
+      [
+        visit,
+        purpose
+      ],
+      [
+        visit,
+        purpose
+      ]
+    ]);
+  });
+
+  it('sends no datatables when the product has no data table step', () => {
+    const [body] = batchFor([500], []);
+    expect(body.datatables).toBeUndefined();
   });
 
   it('uses a new application id for every application', () => {
