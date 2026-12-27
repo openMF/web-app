@@ -21,6 +21,7 @@ import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { DisbursementData } from './models/loan-account.model';
 import { LoanApprovedAmountHistory } from './models/loan-approved-amount.model';
+import { LoanAtDate, LoanBalanceSummary } from './models/loan-at-date.model';
 import { PostDatedCheck, PostDatedCheckRequest, PostDatedCheckUpdate } from './models/post-dated-check.model';
 import { PeriodPaymentRateChange } from './models/working-capital-loan-account.model';
 import { BreachSchedule } from './models/working-capital-loan-account.model';
@@ -66,6 +67,14 @@ import { LoanPortfolioPage, LoanPortfolioQuery } from './models/loan-portfolio.m
 
 /** Origination screens show their own error states, keep shared session cleanup and always read current data. */
 function localCreditOriginationContext(): HttpContext {
+  return new HttpContext()
+    .set(HANDLE_HTTP_ERROR_LOCALLY, true)
+    .set(HANDLE_SESSION_EXPIRY, true)
+    .set(BYPASS_HTTP_CACHE, true);
+}
+
+/** For figures a screen reads itself: it shows its own error, and the figures are never older than the request. */
+function localUncachedContext(): HttpContext {
   return new HttpContext()
     .set(HANDLE_HTTP_ERROR_LOCALLY, true)
     .set(HANDLE_SESSION_EXPIRY, true)
@@ -252,6 +261,34 @@ export class LoansService {
     return this.http.get(`/loans/${loanId}`, {
       params: httpParams,
       context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, handleErrorLocally)
+    });
+  }
+
+  /**
+   * Reads the balances and arrears a loan had at the end of a date. The caller shows a failed request itself.
+   * Fineract does not check the date: it answers zeros before the disbursement and projects future dates.
+   * @param loanId Loan id
+   * @param date Date to look back at
+   */
+  getLoanAtDate(loanId: number | string, date: Date): Observable<LoanAtDate> {
+    const dateFormat = this.settingsService.dateFormat;
+    const params = new HttpParams()
+      .set('date', this.dateUtils.formatDate(date, dateFormat))
+      .set('dateFormat', dateFormat)
+      .set('locale', this.settingsService.language.code);
+    return this.http.get<LoanAtDate>(`/loans/at-date/${loanId}`, {
+      params,
+      context: localUncachedContext()
+    });
+  }
+
+  /**
+   * Reads the current balances of a loan, past the HTTP cache. The caller shows a failed request itself.
+   * @param loanId Loan id
+   */
+  getCurrentLoanBalance(loanId: number | string): Observable<{ summary?: LoanBalanceSummary | null }> {
+    return this.http.get<{ summary?: LoanBalanceSummary | null }>(`/loans/${loanId}`, {
+      context: localUncachedContext()
     });
   }
 

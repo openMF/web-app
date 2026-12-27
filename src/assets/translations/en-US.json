@@ -3589,7 +3589,8 @@
       "Approved Amount History": "Approved Amount History",
       "Post-Dated Checks": "Post-Dated Checks",
       "Edit Post-Dated Check": "Edit Post-Dated Check",
-      "Bounce Post-Dated Check": "Mark Post-Dated Check as Bounced"
+      "Bounce Post-Dated Check": "Mark Post-Dated Check as Bounced",
+      "Balance on Date": "Balance on Date"
     },
     "inputs": {
       "Amortization Calculation Type": "Amortization Calculation Type",
@@ -7407,7 +7408,15 @@
       "The client has no active savings account in the loan currency": "The client has no active savings account in the loan currency.",
       "Outstanding after the refund": "After this refund {{amount}} is outstanding.",
       "This refund cannot be undone": "This refund cannot be undone.",
-      "Refund of an advance payment": "Refund of an advance payment"
+      "Refund of an advance payment": "Refund of an advance payment",
+      "Balance on date is only available for disbursed loans": "The balance on a date is only available for disbursed loans.",
+      "Balance on date range": "From {{from}} (disbursement) to {{to}}",
+      "Enter a valid date": "Enter a valid date.",
+      "Date before the loan was disbursed": "The loan was disbursed on {{date}}. Choose that date or a later one.",
+      "Date after the business date": "The date cannot be after {{date}}.",
+      "Loading the balance on this date": "Loading the balance on this date…",
+      "Balance on this date could not be loaded": "The balance on this date could not be loaded.",
+      "Balance on date charges note": "Fees and penalties due after the chosen date are not included in the balance on that date. Today’s balance includes all fees and penalties of the loan."
     },
     "permissions": {
       "actions": {

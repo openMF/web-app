@@ -3586,7 +3586,8 @@
       "Approved Amount History": "Patvirtintos sumos istorija",
       "Post-Dated Checks": "Vėlesne data išrašyti čekiai",
       "Edit Post-Dated Check": "Redaguoti vėlesne data išrašytą čekį",
-      "Bounce Post-Dated Check": "Pažymėti vėlesne data išrašytą čekį kaip grąžintą"
+      "Bounce Post-Dated Check": "Pažymėti vėlesne data išrašytą čekį kaip grąžintą",
+      "Balance on Date": "Likutis datai"
     },
     "inputs": {
       "Amortization Calculation Type": "Amortizacijos skaičiavimo tipas",
@@ -7406,7 +7407,15 @@
       "The client has no active savings account in the loan currency": "Klientas neturi aktyvios taupomosios sąskaitos paskolos valiuta.",
       "Outstanding after the refund": "Po šio grąžinimo liks nesumokėta {{amount}}.",
       "This refund cannot be undone": "Šio grąžinimo atšaukti negalima.",
-      "Refund of an advance payment": "Išankstinio mokėjimo grąžinimas"
+      "Refund of an advance payment": "Išankstinio mokėjimo grąžinimas",
+      "Balance on date is only available for disbursed loans": "Likutis datai pateikiamas tik išmokėtoms paskoloms.",
+      "Balance on date range": "Nuo {{from}} (išmokėjimas) iki {{to}}",
+      "Enter a valid date": "Įveskite tinkamą datą.",
+      "Date before the loan was disbursed": "Paskola išmokėta {{date}}. Pasirinkite šią arba vėlesnę datą.",
+      "Date after the business date": "Data negali būti vėlesnė nei {{date}}.",
+      "Loading the balance on this date": "Įkeliamas likutis šiai datai…",
+      "Balance on this date could not be loaded": "Nepavyko įkelti likučio šiai datai.",
+      "Balance on date charges note": "Mokesčiai ir baudos, mokėtini po pasirinktos datos, į likutį tai datai neįtraukiami. Šiandienos likutis apima visus paskolos mokesčius ir baudas."
     },
     "permissions": {
       "actions": {

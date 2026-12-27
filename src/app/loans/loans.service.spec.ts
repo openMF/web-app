@@ -623,3 +623,53 @@ describe('LoansService.deleteGuarantor', () => {
     req.flush({ loanId: 39, resourceId: 6 });
   });
 });
+
+describe('LoansService - loan at a date', () => {
+  let service: LoansService;
+  let httpMock: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [
+        LoansService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
+        { provide: Dates, useValue: { formatDate: jest.fn(() => '15 November 2026') } }
+      ]
+    });
+    service = TestBed.inject(LoansService);
+    httpMock = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => httpMock.verify());
+
+  it('reads the loan on the date and leaves its errors to the caller', () => {
+    const date = new Date(2026, 10, 15);
+    let result: unknown;
+    service.getLoanAtDate(7, date).subscribe((loan) => (result = loan));
+
+    const req = httpMock.expectOne((r) => r.url === '/loans/at-date/7');
+    expect(req.request.method).toBe('GET');
+    expect(TestBed.inject(Dates).formatDate).toHaveBeenCalledWith(date, 'dd MMMM yyyy');
+    expect(req.request.params.get('date')).toBe('15 November 2026');
+    expect(req.request.params.get('dateFormat')).toBe('dd MMMM yyyy');
+    expect(req.request.params.get('locale')).toBe('en');
+    expect(req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(req.request.context.get(HANDLE_SESSION_EXPIRY)).toBe(true);
+    expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    req.flush({ id: 7 });
+    expect(result).toEqual({ id: 7 });
+  });
+
+  it('reads the current balances past the cache and leaves its errors to the caller', () => {
+    service.getCurrentLoanBalance(7).subscribe();
+
+    const req = httpMock.expectOne('/loans/7');
+    expect(req.request.method).toBe('GET');
+    expect(req.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(req.request.context.get(HANDLE_SESSION_EXPIRY)).toBe(true);
+    expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    req.flush({});
+  });
+});

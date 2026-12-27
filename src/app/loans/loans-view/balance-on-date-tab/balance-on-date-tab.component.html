@@ -1,0 +1,96 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="tab-container mat-typography">
+  <h3>{{ 'labels.heading.Balance on Date' | translate }}</h3>
+
+  @if (!supported) {
+    <p>{{ 'labels.text.Balance on date is only available for disbursed loans' | translate }}</p>
+  } @else {
+    <mat-form-field class="date-field" (click)="datePicker.open()">
+      <mat-label>{{ 'labels.inputs.Date' | translate }}</mat-label>
+      <input
+        matInput
+        [min]="minDate()"
+        [max]="maxDate()"
+        [matDatepicker]="datePicker"
+        [formControl]="dateControl"
+        [errorStateMatcher]="errorStateMatcher"
+      />
+      <mat-datepicker-toggle matSuffix [for]="datePicker"></mat-datepicker-toggle>
+      <mat-datepicker #datePicker></mat-datepicker>
+      <mat-hint>
+        {{
+          'labels.text.Balance on date range'
+            | translate: { from: (minDate() | dateFormat), to: (maxDate() | dateFormat) }
+        }}
+      </mat-hint>
+      @if (dateControl.hasError('matDatepickerParse')) {
+        <mat-error>{{ 'labels.text.Enter a valid date' | translate }}</mat-error>
+      } @else if (dateControl.hasError('matDatepickerMin')) {
+        <mat-error>
+          {{ 'labels.text.Date before the loan was disbursed' | translate: { date: (minDate() | dateFormat) } }}
+        </mat-error>
+      } @else if (dateControl.hasError('matDatepickerMax')) {
+        <mat-error>
+          {{ 'labels.text.Date after the business date' | translate: { date: (maxDate() | dateFormat) } }}
+        </mat-error>
+      }
+    </mat-form-field>
+
+    @if (state(); as current) {
+      @if (current.status === 'loading') {
+        <div role="status">
+          <p>{{ 'labels.text.Loading the balance on this date' | translate }}</p>
+          <mat-progress-bar mode="indeterminate" aria-hidden="true"></mat-progress-bar>
+        </div>
+      } @else if (current.status === 'error') {
+        <div class="load-error layout-row align-items-center gap-8px" role="alert">
+          <span>{{ 'labels.text.Balance on this date could not be loaded' | translate }}</span>
+          <button mat-stroked-button type="button" color="primary" (click)="loadBalance()">
+            {{ 'labels.buttons.Retry' | translate }}
+          </button>
+        </div>
+      } @else if (current.status === 'ready') {
+        <table mat-table [dataSource]="current.rows">
+          <ng-container matColumnDef="label">
+            <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Outstanding Balance' | translate }}</th>
+            <td mat-cell *matCellDef="let row">{{ 'labels.inputs.' + row.label | translate }}</td>
+          </ng-container>
+          <ng-container matColumnDef="onDate">
+            <th mat-header-cell *matHeaderCellDef class="r-amount">{{ current.date | dateFormat }}</th>
+            <td mat-cell *matCellDef="let row" class="r-amount">
+              <ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ row, value: row.onDate }" />
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="today">
+            <th mat-header-cell *matHeaderCellDef class="r-amount">
+              {{ 'labels.inputs.Today' | translate }} ({{ current.today | dateFormat }})
+            </th>
+            <td mat-cell *matCellDef="let row" class="r-amount">
+              <ng-container [ngTemplateOutlet]="figure" [ngTemplateOutletContext]="{ row, value: row.today }" />
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns" [class.total]="row.isTotal"></tr>
+        </table>
+        <p class="note">{{ 'labels.text.Balance on date charges note' | translate }}</p>
+      }
+    }
+  }
+</div>
+
+<ng-template #figure let-row="row" let-value="value">
+  @if (value === null) {
+    -
+  } @else if (row.type === 'date') {
+    {{ value | dateFormat }}
+  } @else {
+    {{ value | currency: currency()?.code : currency()?.displaySymbol : amountDigits() }}
+  }
+</ng-template>

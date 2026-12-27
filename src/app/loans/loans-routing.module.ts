@@ -80,6 +80,7 @@ import { ExternalAssetOwnerTransferStateResolver } from './common-resolvers/exte
 import { ExternalAssetOwnerActiveTransferResolver } from './common-resolvers/external-asset-owner-active-transfer.resolver';
 import { LoanCollateralsResolver } from './common-resolvers/loan-collaterals.resolver';
 import { LoanGuarantorsTabComponent } from './loans-view/loan-guarantors-tab/loan-guarantors-tab.component';
+import { BalanceOnDateTabComponent } from './loans-view/balance-on-date-tab/balance-on-date-tab.component';
 import { PostDatedChecksTabComponent } from './loans-view/post-dated-checks-tab/post-dated-checks-tab.component';
 import { LoanGuarantorsResolver } from './common-resolvers/loan-guarantors.resolver';
 import { LoanPostDatedChecksResolver } from './common-resolvers/loan-post-dated-checks.resolver';
@@ -189,6 +190,15 @@ const routes: Routes = [
             path: 'repayment-schedule',
             component: RepaymentScheduleTabComponent,
             data: { title: 'Repayment Schedule', breadcrumb: 'Repayment Schedule', routeParamBreadcrumb: false }
+          },
+          {
+            path: 'balance-on-date',
+            component: BalanceOnDateTabComponent,
+            data: {
+              title: 'labels.heading.Balance on Date',
+              breadcrumb: 'labels.heading.Balance on Date',
+              routeParamBreadcrumb: false
+            }
           },
           {
             path: 'balances',

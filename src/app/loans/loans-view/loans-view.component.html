@@ -413,6 +413,20 @@
             {{ 'labels.inputs.Repayment Schedule' | translate }}
           </a>
         }
+        @if (loanProductService.isLoanProduct && loanDetailsData.timeline?.actualDisbursementDate) {
+          <a
+            mat-tab-link
+            [routerLink]="['./balance-on-date']"
+            [queryParams]="{
+              productType: loanProductService.productType.value
+            }"
+            routerLinkActive
+            #balanceOnDate="routerLinkActive"
+            [active]="balanceOnDate.isActive"
+          >
+            {{ 'labels.heading.Balance on Date' | translate }}
+          </a>
+        }
         @if (loanProductService.isWorkingCapital) {
           <a
             mat-tab-link

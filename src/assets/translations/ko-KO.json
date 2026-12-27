@@ -3586,7 +3586,8 @@
       "Approved Amount History": "승인 금액 변경 내역",
       "Post-Dated Checks": "선일자 수표",
       "Edit Post-Dated Check": "선일자 수표 수정",
-      "Bounce Post-Dated Check": "선일자 수표 부도 처리"
+      "Bounce Post-Dated Check": "선일자 수표 부도 처리",
+      "Balance on Date": "특정일 잔액"
     },
     "inputs": {
       "Amortization Calculation Type": "상각 계산 유형",
@@ -7406,7 +7407,15 @@
       "The client has no active savings account in the loan currency": "고객에게 대출 통화로 된 활성 예금 계좌가 없습니다.",
       "Outstanding after the refund": "환불 후 미상환액은 {{amount}}입니다.",
       "This refund cannot be undone": "이 환불은 취소할 수 없습니다.",
-      "Refund of an advance payment": "선납금 환불"
+      "Refund of an advance payment": "선납금 환불",
+      "Balance on date is only available for disbursed loans": "특정일 잔액은 지급된 대출에서만 확인할 수 있습니다.",
+      "Balance on date range": "{{from}}(지급일)부터 {{to}}까지",
+      "Enter a valid date": "올바른 날짜를 입력하세요.",
+      "Date before the loan was disbursed": "대출은 {{date}}에 지급되었습니다. 해당 날짜 또는 이후 날짜를 선택하세요.",
+      "Date after the business date": "날짜는 {{date}} 이후일 수 없습니다.",
+      "Loading the balance on this date": "이 날짜의 잔액을 불러오는 중…",
+      "Balance on this date could not be loaded": "이 날짜의 잔액을 불러올 수 없습니다.",
+      "Balance on date charges note": "선택한 날짜 이후에 납부 기한이 도래하는 수수료와 위약금은 해당 날짜의 잔액에 포함되지 않습니다. 오늘 잔액에는 대출의 모든 수수료와 위약금이 포함됩니다."
     },
     "permissions": {
       "actions": {

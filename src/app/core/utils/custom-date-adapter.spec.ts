@@ -10,6 +10,35 @@ import { TestBed } from '@angular/core/testing';
 import { DateAdapter } from '@angular/material/core';
 import { CustomDateAdapter } from './custom-date-adapter';
 import { SettingsService } from 'app/settings/settings.service';
+import { registerLocaleData } from '@angular/common';
+import localeAZ from '@angular/common/locales/az';
+import localeCS from '@angular/common/locales/cs';
+import localeDE from '@angular/common/locales/de';
+import localeES from '@angular/common/locales/es';
+import localeFR from '@angular/common/locales/fr';
+import localeIT from '@angular/common/locales/it';
+import localeKO from '@angular/common/locales/ko';
+import localeLT from '@angular/common/locales/lt';
+import localeLV from '@angular/common/locales/lv';
+import localeNE from '@angular/common/locales/ne';
+import localePT from '@angular/common/locales/pt';
+import localeSW from '@angular/common/locales/sw';
+
+const locales = [
+  localeAZ,
+  localeCS,
+  localeDE,
+  localeES,
+  localeFR,
+  localeIT,
+  localeKO,
+  localeLT,
+  localeLV,
+  localeNE,
+  localePT,
+  localeSW
+];
+locales.forEach((locale) => registerLocaleData(locale));
 
 describe('CustomDateAdapter', () => {
   let adapter: CustomDateAdapter;
@@ -50,6 +79,62 @@ describe('CustomDateAdapter', () => {
 
     it('should throw when formatting an invalid date', () => {
       expect(() => adapter.format(new Date('invalid'), {})).toThrow('CustomDateAdapter: Cannot format invalid date.');
+    });
+  });
+
+  describe('parse - dates with month names', () => {
+    const codes = [
+      'az',
+      'cs',
+      'de',
+      'en',
+      'es',
+      'fr',
+      'it',
+      'ko',
+      'lt',
+      'lv',
+      'ne',
+      'pt',
+      'sw'
+    ];
+    const formats = [
+      'dd MMMM yyyy',
+      'd MMM yyyy',
+      'MMMM dd, yyyy',
+      'dd-MMM-yy'
+    ];
+
+    it.each(codes)('reads back every month as the field shows it in %s', (code) => {
+      settingsServiceMock.language.code = code;
+      for (const dateFormat of formats) {
+        settingsServiceMock.dateFormat = dateFormat;
+        for (let month = 0; month < 12; month++) {
+          const date = new Date(2026, month, 16);
+          expect(adapter.parse(adapter.format(date, {}))).toEqual(date);
+        }
+      }
+    });
+
+    it('ignores letter case and leading zeros', () => {
+      settingsServiceMock.language.code = 'fr';
+      settingsServiceMock.dateFormat = 'dd MMMM yyyy';
+
+      expect(adapter.parse('5 Décembre 2026')).toEqual(new Date(2026, 11, 5));
+    });
+
+    it('rejects a day the month does not have and an unknown month name', () => {
+      settingsServiceMock.language.code = 'fr';
+      settingsServiceMock.dateFormat = 'dd MMMM yyyy';
+
+      expect(adapter.isValid(adapter.parse('31 février 2026'))).toBe(false);
+      expect(adapter.isValid(adapter.parse('16 xyz 2026'))).toBe(false);
+    });
+
+    it('still reads other English notations', () => {
+      settingsServiceMock.dateFormat = 'dd MMMM yyyy';
+
+      expect(adapter.parse('April 6, 2026')).toEqual(new Date(2026, 3, 6));
     });
   });
 

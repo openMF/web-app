@@ -3586,7 +3586,8 @@
       "Approved Amount History": "Historia ya kiasi kilichoidhinishwa",
       "Post-Dated Checks": "Hundi za tarehe ya mbele",
       "Edit Post-Dated Check": "Hariri hundi ya tarehe ya mbele",
-      "Bounce Post-Dated Check": "Weka alama hundi ya tarehe ya mbele kuwa imerudishwa"
+      "Bounce Post-Dated Check": "Weka alama hundi ya tarehe ya mbele kuwa imerudishwa",
+      "Balance on Date": "Salio kwa Tarehe"
     },
     "inputs": {
       "Amortization Calculation Type": "Aina ya ukokotoaji wa upunguzaji",
@@ -7406,7 +7407,15 @@
       "The client has no active savings account in the loan currency": "Mteja hana akaunti ya akiba inayotumika katika sarafu ya mkopo.",
       "Outstanding after the refund": "Baada ya marejesho haya, {{amount}} itabaki kulipwa.",
       "This refund cannot be undone": "Marejesho haya hayawezi kutenduliwa.",
-      "Refund of an advance payment": "Marejesho ya malipo ya mapema"
+      "Refund of an advance payment": "Marejesho ya malipo ya mapema",
+      "Balance on date is only available for disbursed loans": "Salio kwa tarehe linapatikana tu kwa mikopo iliyotolewa.",
+      "Balance on date range": "Kuanzia {{from}} (utoaji) hadi {{to}}",
+      "Enter a valid date": "Weka tarehe sahihi.",
+      "Date before the loan was disbursed": "Mkopo ulitolewa tarehe {{date}}. Chagua tarehe hiyo au ya baadaye.",
+      "Date after the business date": "Tarehe haiwezi kuwa baada ya {{date}}.",
+      "Loading the balance on this date": "Inapakia salio kwa tarehe hii…",
+      "Balance on this date could not be loaded": "Salio kwa tarehe hii halikuweza kupakiwa.",
+      "Balance on date charges note": "Ada na adhabu zinazostahili kulipwa baada ya tarehe iliyochaguliwa hazijajumuishwa katika salio la tarehe hiyo. Salio la leo linajumuisha ada na adhabu zote za mkopo."
     },
     "permissions": {
       "actions": {
