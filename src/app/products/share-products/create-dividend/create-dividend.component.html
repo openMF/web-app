@@ -51,16 +51,13 @@
             }
           </mat-form-field>
 
-          <mat-form-field>
-            <mat-label>{{ 'labels.inputs.Dividend Amount' | translate }}</mat-label>
-            <input matInput required formControlName="dividendAmount" />
-            @if (createDividendForm.controls.dividendAmount.hasError('required')) {
-              <mat-error>
-                {{ 'labels.inputs.Amount' | translate }} {{ 'labels.commons.is' | translate }}
-                <strong>{{ 'labels.commons.required' | translate }}</strong>
-              </mat-error>
-            }
-          </mat-form-field>
+          <mifosx-input-amount
+            [currency]="shareProductData.currency"
+            [isRequired]="true"
+            [inputFormControl]="createDividendForm.controls.dividendAmount"
+            [inputLabel]="'Dividend Amount'"
+          >
+          </mifosx-input-amount>
         </div>
       </mat-card-content>
 
