@@ -5409,7 +5409,9 @@
       "Bank Name": "Bankın adı",
       "Bounced": "Geri qaytarılıb",
       "Add Post-Dated Checks": "Gələcək tarixli çeklər əlavə et",
-      "Replacement Check Number": "Əvəzedici çekin nömrəsi"
+      "Replacement Check Number": "Əvəzedici çekin nömrəsi",
+      "Paid in Advance": "Əvvəlcədən ödənilib",
+      "Refund Method": "Geri qaytarma üsulu"
     },
     "links": {
       "Community": "İcma",
@@ -5570,7 +5572,8 @@
       "Manage Dashboards": "İdarə panellərini idarə et",
       "Reporting Dashboard": "Hesabat paneli",
       "Modify Approved Amount": "Təsdiqlənmiş məbləği dəyiş",
-      "Modify Available Disbursement Amount": "Ödənişə mövcud məbləği dəyiş"
+      "Modify Available Disbursement Amount": "Ödənişə mövcud məbləği dəyiş",
+      "Refund Advance Payment": "Avans ödənişini geri qaytar"
     },
     "placeholders": {
       "# Remittance": "Pul köçürməsinin nömrəsi",
@@ -7052,7 +7055,13 @@
       "Only one check per installment": "Hər hissəli ödəniş üçün yalnız bir çek ola bilər.",
       "Check numbers must be unique": "Hər çekin nömrəsi fərqli olmalıdır.",
       "Post-dated checks could not be loaded": "Gələcək tarixli çeklər yüklənə bilmədi.",
-      "Post-dated checks are only available for loans": "Gələcək tarixli çeklər yalnız kreditlər üçün mövcuddur."
+      "Post-dated checks are only available for loans": "Gələcək tarixli çeklər yalnız kreditlər üçün mövcuddur.",
+      "Nothing was paid in advance on this loan": "Bu kredit üzrə əvvəlcədən ödəniş edilməyib.",
+      "The savings accounts could not be loaded": "Əmanət hesablarını yükləmək mümkün olmadı.",
+      "The client has no active savings account in the loan currency": "Müştərinin kredit valyutasında aktiv əmanət hesabı yoxdur.",
+      "Outstanding after the refund": "Bu geri qaytarmadan sonra ödənilməmiş məbləğ {{amount}} olacaq.",
+      "This refund cannot be undone": "Bu geri qaytarmanı ləğv etmək mümkün deyil.",
+      "Refund of an advance payment": "Avans ödənişinin geri qaytarılması"
     },
     "permissions": {
       "actions": {
@@ -7394,7 +7403,8 @@
       "identityDescriptionsUpdateFailed": "Bəzi şəxsiyyət sənədlərinin təsvirlərini yeniləmək mümkün olmadı.",
       "unableToAdjustDiscountFee": "Endirim haqqını düzəltmək mümkün olmadı.",
       "Approved amount changed": "Təsdiqlənmiş məbləğ dəyişdirildi",
-      "Available disbursement amount changed": "Ödənişə mövcud məbləğ dəyişdirildi"
+      "Available disbursement amount changed": "Ödənişə mövcud məbləğ dəyişdirildi",
+      "Advance payment refunded": "Avans ödənişi geri qaytarıldı"
     },
     "cbild": {
       "fields": {
@@ -7926,6 +7936,32 @@
     "numberStepper": {
       "decrease": "{{label}} azalt",
       "increase": "{{label}} artır"
+    },
+    "payoffCalculator": {
+      "title": "Ödəniş kalkulyatoru",
+      "intro": "Kredit yaratmadan ödəniş cədvəlinə baxın. Məbləği, faiz dərəcəsini və başlanğıc tarixini, sonra isə ya ödəniş sayını, ya da dövr üzrə ödənişi daxil edin.",
+      "Weeks": "Həftə",
+      "Months": "Ay",
+      "Annual Interest Rate": "İllik faiz dərəcəsi",
+      "Frequency Unit": "Dövr",
+      "Calculate by": "Hesablama üsulu",
+      "Number of installments": "Ödəniş sayı",
+      "Fixed payment": "Sabit ödəniş",
+      "Payment per period": "Dövr üzrə ödəniş",
+      "fixedPaymentHint": "Məbləğ tam ödənilənə qədər hər dövr ödənilir. Hər dövrün faizini örtməlidir.",
+      "Calculate": "Hesabla",
+      "Repayment Schedule": "Ödəniş cədvəli",
+      "Installments": "Ödənişlər",
+      "Total Principal": "Cəmi əsas məbləğ",
+      "Total Interest": "Cəmi faiz",
+      "Total Repayment": "Cəmi ödəniş",
+      "Interest Due": "Ödəniləcək faiz",
+      "Total": "Cəmi",
+      "Actual": "Faktiki",
+      "mustBeGreaterThanZero": "0-dan böyük olmalıdır",
+      "maxDecimals": "Ən çox {{decimals}} onluq rəqəm istifadə edin",
+      "periodRange": "1 ilə {{max}} arasında tam ədəd daxil edin",
+      "termTooLong": "Müddət çox uzundur. Bu tezlik üçün ən çox {{max}} ödəniş istifadə edin."
     }
   },
   "languages": {
@@ -12084,7 +12120,17 @@
       "unavailable": "Filialın iş saatları mövcud deyil.",
       "invalid": "Filialın cədvəlində etibarsız məlumat var.",
       "error": "Filialın iş saatları yüklənə bilmədi."
-    }
+    },
+    "notLinked": "Əlaqələndirilməyib",
+    "linkToCatalog": "Kataloqla əlaqələndir",
+    "linkHint": "Xidmət adını və tələblərini kataloqdan götürəcək. Saatları dəyişmir.",
+    "offered": "Burada təklif olunur",
+    "requirementCount": "Tələblər: {{count}}",
+    "requirementsUnavailable": "Tələbləri yükləmək mümkün olmadı.",
+    "catalogService": "Kataloq xidməti",
+    "available": "Əlavə etmək mümkündür",
+    "noneAvailable": "Əlavə etmək üçün aktiv kataloq xidməti qalmayıb.",
+    "catalogForbidden": "Xidmət kataloquna baxmaq icazəniz yoxdur."
   },
   "depositDetails": {
     "depositAmount": "Əmanət məbləği",
@@ -14244,5 +14290,99 @@
     "ordinaryInterest": "Adi faiz",
     "lateInterest": "Gecikmə faizi",
     "otherPenalties": "Digər cərimələr"
+  },
+  "serviceManagement": {
+    "title": "Xidmətlərin idarə edilməsi",
+    "description": "Filialların təklif etdiyi xidmətləri və müştərilərin təqdim etməli olduqlarını müəyyən edin.",
+    "createTitle": "Xidmət yarat",
+    "editTitle": "Xidməti redaktə et",
+    "fields": {
+      "code": "Kod",
+      "name": "Ad",
+      "category": "Kateqoriya",
+      "noCategory": "Kateqoriya yoxdur",
+      "description": "Təsvir",
+      "customerInstructions": "Müştəri üçün təlimatlar",
+      "status": "Status",
+      "actions": "Əməliyyatlar",
+      "type": "Növ",
+      "documentTypes": "Qəbul edilən sənəd növləri",
+      "requirementDescription": "Müştəriyə göstərilən təsvir",
+      "mandatory": "Məcburi"
+    },
+    "hints": {
+      "code": "Xidmət filiala təyin edildikdən sonra kod dəyişdirilə bilməz.",
+      "customerInstructions": "Müştərilərə bu xidmətə necə hazırlaşmağı bildirin.",
+      "noCategories": "Kateqoriyalar təklif etmək üçün Sistem > Kodlar bölməsində “{{code}}” koduna dəyərlər əlavə edin.",
+      "categoriesUnavailable": "Kateqoriyaları yükləmək mümkün olmadı."
+    },
+    "filters": {
+      "search": "Kod və ya ada görə axtar",
+      "allCategories": "Bütün kateqoriyalar",
+      "ALL": "Hamısı",
+      "ACTIVE": "Aktiv",
+      "INACTIVE": "Qeyri-aktiv"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Qeyri-aktiv"
+    },
+    "actions": {
+      "activate": "Aktivləşdir",
+      "deactivate": "Deaktiv et"
+    },
+    "requirements": {
+      "title": "Tələblər",
+      "description": "Müştərinin təqdim etməli olduqları, göstərilən ardıcıllıqla.",
+      "add": "Tələb əlavə et",
+      "item": "Tələb {{number}}",
+      "moveUp": "{{number}} nömrəli tələbi yuxarı köçür",
+      "moveDown": "{{number}} nömrəli tələbi aşağı köçür",
+      "remove": "{{number}} nömrəli tələbi sil",
+      "empty": "Bu xidmətin hələ tələbi yoxdur.",
+      "documentTypesUnavailable": "Sənəd növlərini yükləmək mümkün olmadı. Mövcud seçimlər saxlanılır."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "Şəxsiyyət sənədi",
+      "PROOF_OF_ADDRESS": "Ünvan təsdiqi",
+      "REFERENCE_NUMBER": "İstinad nömrəsi",
+      "DOCUMENT": "Sənəd",
+      "OTHER": "Digər"
+    },
+    "states": {
+      "loading": "Xidmətlər yüklənir…",
+      "loadingService": "Xidmət yüklənir…",
+      "unavailable": "Xidmət kataloqu bu serverdə mövcud deyil.",
+      "empty": "Hələ heç bir xidmət yaradılmayıb.",
+      "noMatches": "Filtrlərə uyğun xidmət yoxdur."
+    },
+    "dialogs": {
+      "activateTitle": "Xidməti aktivləşdir",
+      "activate": "“{{name}}” xidməti yenidən filiallara təqdim edilsin",
+      "deactivateTitle": "Xidməti deaktiv et",
+      "deactivate": "“{{name}}” xidməti bütün filiallarda dayandırılsın",
+      "inUseTitle": "Bu xidmət istifadə olunur",
+      "deactivateInstead": "“{{name}}” ən azı bir filiala təyin edilib, ona görə silinə bilməz. Əvəzinə deaktiv edilsin"
+    },
+    "notices": {
+      "activated": "“{{name}}” aktivdir.",
+      "deactivated": "“{{name}}” qeyri-aktivdir.",
+      "deleted": "“{{name}}” silindi.",
+      "inUse": "“{{name}}” ən azı bir filiala təyin edilib, ona görə silinə bilməz. Xidmətləri redaktə edə bilən şəxsdən onu deaktiv etməsini xahiş edin.",
+      "inUseInactive": "“{{name}}” ən azı bir filiala təyin edilib, ona görə silinə bilməz. O, artıq qeyri-aktivdir."
+    },
+    "errors": {
+      "required": "Bu sahə məcburidir.",
+      "duplicate": "Bu kodu artıq başqa xidmət istifadə edir.",
+      "immutable": "Bu xidmət filiala təyin edildiyi üçün kod dəyişdirilə bilməz. Onu “{{code}}” olaraq qaytarın.",
+      "load": "Xidmətləri yükləmək mümkün olmadı.",
+      "loadService": "Xidməti yükləmək mümkün olmadı.",
+      "notFound": "Bu xidmət artıq mövcud deyil.",
+      "change": "Dəyişikliyi etmək mümkün olmadı.",
+      "changeUnknown": "Server dəyişikliyi təsdiqləmədi, ona görə o, edilmiş və ya edilməmiş ola bilər. Yenidən cəhd etməzdən əvvəl siyahını yoxlayın.",
+      "save": "Xidməti yadda saxlamaq mümkün olmadı.",
+      "partlySaved": "Dəyişikliklərin yalnız bir hissəsi yadda saxlanıldı. Tamamlamaq üçün yenidən yadda saxlayın.",
+      "outcomeUnknown": "Server son dəyişikliyi təsdiqləmədi, ona görə o, saxlanılmış və ya saxlanılmamış ola bilər. Başqa dəyişiklik etməzdən əvvəl siyahıya qayıdın və xidməti yenidən açın."
+    }
   }
 }

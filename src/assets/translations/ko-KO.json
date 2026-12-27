@@ -5735,7 +5735,9 @@
       "Bank Name": "은행 이름",
       "Bounced": "부도",
       "Add Post-Dated Checks": "선일자 수표 추가",
-      "Replacement Check Number": "대체 수표 번호"
+      "Replacement Check Number": "대체 수표 번호",
+      "Paid in Advance": "선납 금액",
+      "Refund Method": "환불 방법"
     },
     "links": {
       "Community": "지역 사회",
@@ -5896,7 +5898,8 @@
       "Reporting Dashboard": "보고 대시보드",
       "Recovery Payment": "회수 납입",
       "Modify Approved Amount": "승인 금액 변경",
-      "Modify Available Disbursement Amount": "지급 가능 금액 변경"
+      "Modify Available Disbursement Amount": "지급 가능 금액 변경",
+      "Refund Advance Payment": "선납금 환불"
     },
     "placeholders": {
       "Add new server": "새 서버 추가",
@@ -7378,7 +7381,13 @@
       "Only one check per installment": "할부마다 수표는 하나만 등록할 수 있습니다.",
       "Check numbers must be unique": "수표마다 다른 수표 번호가 필요합니다.",
       "Post-dated checks could not be loaded": "선일자 수표를 불러올 수 없습니다.",
-      "Post-dated checks are only available for loans": "선일자 수표는 대출에서만 사용할 수 있습니다."
+      "Post-dated checks are only available for loans": "선일자 수표는 대출에서만 사용할 수 있습니다.",
+      "Nothing was paid in advance on this loan": "이 대출에는 선납된 금액이 없습니다.",
+      "The savings accounts could not be loaded": "예금 계좌를 불러올 수 없습니다.",
+      "The client has no active savings account in the loan currency": "고객에게 대출 통화로 된 활성 예금 계좌가 없습니다.",
+      "Outstanding after the refund": "환불 후 미상환액은 {{amount}}입니다.",
+      "This refund cannot be undone": "이 환불은 취소할 수 없습니다.",
+      "Refund of an advance payment": "선납금 환불"
     },
     "permissions": {
       "actions": {
@@ -7720,7 +7729,8 @@
       "identityDescriptionsUpdateFailed": "일부 신분증 설명을 수정하지 못했습니다.",
       "unableToAdjustDiscountFee": "할인 수수료를 조정할 수 없습니다.",
       "Approved amount changed": "승인 금액이 변경되었습니다",
-      "Available disbursement amount changed": "지급 가능 금액이 변경되었습니다"
+      "Available disbursement amount changed": "지급 가능 금액이 변경되었습니다",
+      "Advance payment refunded": "선납금이 환불되었습니다"
     },
     "selections": {
       "standingInstructions": {
@@ -8252,6 +8262,32 @@
     "numberStepper": {
       "decrease": "{{label}} 줄이기",
       "increase": "{{label}} 늘리기"
+    },
+    "payoffCalculator": {
+      "title": "상환 계산기",
+      "intro": "대출을 만들지 않고 상환 일정을 미리 봅니다. 금액, 이자율, 시작일을 입력한 다음 할부 횟수 또는 기간당 상환액을 입력하세요.",
+      "Weeks": "주",
+      "Months": "개월",
+      "Annual Interest Rate": "연이율",
+      "Frequency Unit": "기간 단위",
+      "Calculate by": "계산 기준",
+      "Number of installments": "할부 횟수",
+      "Fixed payment": "고정 상환액",
+      "Payment per period": "기간당 상환액",
+      "fixedPaymentHint": "금액을 모두 상환할 때까지 매 기간 납부합니다. 각 기간의 이자를 충당해야 합니다.",
+      "Calculate": "계산",
+      "Repayment Schedule": "상환 일정",
+      "Installments": "할부",
+      "Total Principal": "총 원금",
+      "Total Interest": "총 이자",
+      "Total Repayment": "총 상환액",
+      "Interest Due": "이자",
+      "Total": "합계",
+      "Actual": "실제",
+      "mustBeGreaterThanZero": "0보다 커야 합니다",
+      "maxDecimals": "소수점 이하 최대 {{decimals}}자리까지 사용하세요",
+      "periodRange": "1부터 {{max}}까지의 정수를 입력하세요",
+      "termTooLong": "기간이 너무 깁니다. 이 빈도에서는 할부를 최대 {{max}}회까지 사용하세요."
     }
   },
   "languages": {
@@ -12096,7 +12132,17 @@
       "unavailable": "지점 일정 사용 불가.",
       "invalid": "지점 일정에 올바르지 않은 데이터가 있습니다.",
       "error": "지점 일정을 불러오지 못했습니다."
-    }
+    },
+    "notLinked": "연결되지 않음",
+    "linkToCatalog": "카탈로그에 연결",
+    "linkHint": "서비스 이름과 요구 사항은 카탈로그를 따릅니다. 운영 시간은 그대로 유지됩니다.",
+    "offered": "이 지점에서 제공",
+    "requirementCount": "요구 사항: {{count}}",
+    "requirementsUnavailable": "요구 사항을 불러올 수 없습니다.",
+    "catalogService": "카탈로그 서비스",
+    "available": "추가 가능",
+    "noneAvailable": "추가할 수 있는 활성 카탈로그 서비스가 없습니다.",
+    "catalogForbidden": "서비스 카탈로그를 볼 권한이 없습니다."
   },
   "depositDetails": {
     "depositAmount": "입금 금액",
@@ -14256,5 +14302,99 @@
     "ordinaryInterest": "정상 이자",
     "lateInterest": "연체 이자",
     "otherPenalties": "기타 위약금"
+  },
+  "serviceManagement": {
+    "title": "서비스 관리",
+    "description": "지점에서 제공하는 서비스와 고객이 제시해야 할 항목을 정의합니다.",
+    "createTitle": "서비스 만들기",
+    "editTitle": "서비스 편집",
+    "fields": {
+      "code": "코드",
+      "name": "이름",
+      "category": "카테고리",
+      "noCategory": "카테고리 없음",
+      "description": "설명",
+      "customerInstructions": "고객 안내 사항",
+      "status": "상태",
+      "actions": "작업",
+      "type": "유형",
+      "documentTypes": "허용되는 문서 유형",
+      "requirementDescription": "고객에게 표시되는 설명",
+      "mandatory": "필수"
+    },
+    "hints": {
+      "code": "서비스가 지점에 할당된 후에는 코드를 변경할 수 없습니다.",
+      "customerInstructions": "고객에게 이 서비스를 위한 준비 방법을 알려주세요.",
+      "noCategories": "카테고리를 제공하려면 시스템 > 코드에서 “{{code}}” 코드에 값을 추가하세요.",
+      "categoriesUnavailable": "카테고리를 불러올 수 없습니다."
+    },
+    "filters": {
+      "search": "코드 또는 이름으로 검색",
+      "allCategories": "모든 카테고리",
+      "ALL": "전체",
+      "ACTIVE": "활성",
+      "INACTIVE": "비활성"
+    },
+    "status": {
+      "active": "활성",
+      "inactive": "비활성"
+    },
+    "actions": {
+      "activate": "활성화",
+      "deactivate": "비활성화"
+    },
+    "requirements": {
+      "title": "요구 사항",
+      "description": "고객이 제시해야 할 항목(표시된 순서).",
+      "add": "요구 사항 추가",
+      "item": "요구 사항 {{number}}",
+      "moveUp": "요구 사항 {{number}} 위로 이동",
+      "moveDown": "요구 사항 {{number}} 아래로 이동",
+      "remove": "요구 사항 {{number}} 제거",
+      "empty": "이 서비스에는 아직 요구 사항이 없습니다.",
+      "documentTypesUnavailable": "문서 유형을 불러올 수 없습니다. 기존 선택 항목은 유지됩니다."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "신분증",
+      "PROOF_OF_ADDRESS": "주소 증명",
+      "REFERENCE_NUMBER": "참조 번호",
+      "DOCUMENT": "문서",
+      "OTHER": "기타"
+    },
+    "states": {
+      "loading": "서비스를 불러오는 중…",
+      "loadingService": "서비스를 불러오는 중…",
+      "unavailable": "이 서버에서는 서비스 카탈로그를 사용할 수 없습니다.",
+      "empty": "아직 만든 서비스가 없습니다.",
+      "noMatches": "필터와 일치하는 서비스가 없습니다."
+    },
+    "dialogs": {
+      "activateTitle": "서비스 활성화",
+      "activate": "“{{name}}” 서비스를 지점에서 다시 사용할 수 있게 할까요",
+      "deactivateTitle": "서비스 비활성화",
+      "deactivate": "모든 지점에서 “{{name}}” 서비스 제공을 중단할까요",
+      "inUseTitle": "사용 중인 서비스입니다",
+      "deactivateInstead": "“{{name}}” 서비스는 하나 이상의 지점에 할당되어 삭제할 수 없습니다. 대신 비활성화할까요"
+    },
+    "notices": {
+      "activated": "“{{name}}” 서비스가 활성화되었습니다.",
+      "deactivated": "“{{name}}” 서비스가 비활성화되었습니다.",
+      "deleted": "“{{name}}” 서비스가 삭제되었습니다.",
+      "inUse": "“{{name}}” 서비스는 하나 이상의 지점에 할당되어 삭제할 수 없습니다. 서비스를 편집할 수 있는 사용자에게 비활성화를 요청하세요.",
+      "inUseInactive": "“{{name}}” 서비스는 하나 이상의 지점에 할당되어 삭제할 수 없습니다. 이미 비활성 상태입니다."
+    },
+    "errors": {
+      "required": "필수 입력 항목입니다.",
+      "duplicate": "다른 서비스에서 이미 사용 중인 코드입니다.",
+      "immutable": "이 서비스는 지점에 할당되어 코드를 변경할 수 없습니다. “{{code}}”(으)로 되돌리세요.",
+      "load": "서비스를 불러올 수 없습니다.",
+      "loadService": "서비스를 불러올 수 없습니다.",
+      "notFound": "더 이상 존재하지 않는 서비스입니다.",
+      "change": "변경할 수 없습니다.",
+      "changeUnknown": "서버가 변경을 확인하지 않아 변경 여부를 알 수 없습니다. 다시 시도하기 전에 목록을 확인하세요.",
+      "save": "서비스를 저장할 수 없습니다.",
+      "partlySaved": "변경 사항 중 일부만 저장되었습니다. 완료하려면 다시 저장하세요.",
+      "outcomeUnknown": "서버가 마지막 변경을 확인하지 않아 저장 여부를 알 수 없습니다. 추가로 변경하기 전에 목록으로 돌아가 서비스를 다시 여세요."
+    }
   }
 }

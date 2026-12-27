@@ -363,6 +363,12 @@ describe('LoanTransactionAdjustHelper', () => {
       ).toBe(false);
     });
 
+    it('refuses a refund of an advance payment, which the backend cannot reverse', () => {
+      const transfer = { id: 9, reversed: false };
+      expect(canUndoLoanAccountTransfer({ type: { id: 18, refundForActiveLoans: true }, transfer })).toBe(false);
+      expect(canUndoLoanAccountTransfer({ type: { id: 18 }, transfer })).toBe(false);
+    });
+
     it('refuses a reversed transfer or transaction, and a transaction without a transfer', () => {
       expect(canUndoLoanAccountTransfer({ type: repayment, transfer: { id: 9, reversed: true } })).toBe(false);
       expect(canUndoLoanAccountTransfer({ type: repayment, transfer: { id: 9 }, manuallyReversed: true })).toBe(false);

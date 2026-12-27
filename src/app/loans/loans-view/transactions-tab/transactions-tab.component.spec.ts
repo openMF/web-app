@@ -718,6 +718,14 @@ describe('TransactionsTabComponent', () => {
       expect(component.allowUndoAccountTransfer(disbursement)).toBe(false);
     });
 
+    it('opens a refund of an advance payment but offers no undo for it', () => {
+      const component = createComponent();
+
+      expect(component.showTransaction(transaction(18))).toBe(true);
+      expect(component.allowUndoTransaction(transaction(18))).toBe(false);
+      expect(component.allowUndoAccountTransfer(transaction(18, { transfer }))).toBe(false);
+    });
+
     it('opens the account transfer when a transfer row is clicked', () => {
       const component = createComponent();
 

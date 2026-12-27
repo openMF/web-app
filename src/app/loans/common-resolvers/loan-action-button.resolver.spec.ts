@@ -11,6 +11,7 @@ import { ActivatedRouteSnapshot } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { describe, it, expect, jest, beforeEach } from '@jest/globals';
 
+import { ClientsService } from 'app/clients/clients.service';
 import { LoansService } from '../loans.service';
 import { OrganizationService } from 'app/organization/organization.service';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
@@ -21,9 +22,11 @@ describe('LoanActionButtonResolver', () => {
   let resolver: LoanActionButtonResolver;
   let loansService: jest.Mocked<LoansService>;
   let productsService: { getLoanProduct: jest.Mock<any> };
+  let clientsService: { getClientAccountData: jest.Mock<any> };
 
-  const routeFor = (action: string) =>
+  const routeFor = (action: string, productType: string | null = null) =>
     ({
+      queryParamMap: { get: () => productType },
       paramMap: {
         get: jest.fn((key: string) => ({ loanId: '7', action })[key])
       }
@@ -36,6 +39,7 @@ describe('LoanActionButtonResolver', () => {
       getLoanApprovedAmountHistory: jest.fn()
     } as any;
     productsService = { getLoanProduct: jest.fn() };
+    clientsService = { getClientAccountData: jest.fn() };
 
     TestBed.configureTestingModule({
       providers: [
@@ -43,7 +47,8 @@ describe('LoanActionButtonResolver', () => {
         { provide: LoansService, useValue: loansService },
         { provide: OrganizationService, useValue: {} },
         { provide: LoanProductService, useValue: { isLoanProduct: true } },
-        { provide: ProductsService, useValue: productsService }
+        { provide: ProductsService, useValue: productsService },
+        { provide: ClientsService, useValue: clientsService }
       ]
     });
 
@@ -78,6 +83,44 @@ describe('LoanActionButtonResolver', () => {
     expect(loansService.getLoanAccountAssociationDetails).toHaveBeenCalledWith('7');
     expect(productsService.getLoanProduct).toHaveBeenCalledWith('loanproducts', '2');
     expect(emitted).toEqual([{ loan, product, productUnavailable: false, history }]);
+  });
+
+  describe('Refund Advance Payment', () => {
+    const resolveRefund = (productType?: string): any[] => {
+      const emitted: any[] = [];
+      resolver.resolve(routeFor('Refund Advance Payment', productType)).subscribe((data) => emitted.push(data));
+      return emitted;
+    };
+
+    it('loads the loan and the savings accounts of its client', () => {
+      const loan = { id: 7, clientId: 2 };
+      loansService.getLoanAccountAssociationDetails.mockReturnValue(of(loan));
+      clientsService.getClientAccountData.mockReturnValue(of({ savingsAccounts: [{ id: 9 }] }));
+
+      expect(resolveRefund()).toEqual([{ loan, savingsAccounts: [{ id: 9 }] }]);
+      expect(clientsService.getClientAccountData).toHaveBeenCalledWith('2');
+    });
+
+    it('still opens the page when the accounts cannot be read', () => {
+      const loan = { id: 7, clientId: 2 };
+      loansService.getLoanAccountAssociationDetails.mockReturnValue(of(loan));
+      clientsService.getClientAccountData.mockReturnValue(throwError(() => new Error('403')));
+
+      expect(resolveRefund()).toEqual([{ loan, savingsAccounts: null }]);
+    });
+
+    it('does not load the loan that shares the id of a Working Capital loan', () => {
+      expect(resolveRefund('working-capital')).toEqual([{ loan: null, savingsAccounts: [] }]);
+      expect(loansService.getLoanAccountAssociationDetails).not.toHaveBeenCalled();
+    });
+
+    it('asks for no accounts on a group loan', () => {
+      const loan = { id: 7 };
+      loansService.getLoanAccountAssociationDetails.mockReturnValue(of(loan));
+
+      expect(resolveRefund()).toEqual([{ loan, savingsAccounts: [] }]);
+      expect(clientsService.getClientAccountData).not.toHaveBeenCalled();
+    });
   });
 
   it('still opens the amount page when the product or the history cannot be read', () => {

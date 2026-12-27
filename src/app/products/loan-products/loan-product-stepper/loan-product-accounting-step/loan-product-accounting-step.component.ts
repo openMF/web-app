@@ -6,9 +6,21 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, Input, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  Input,
+  OnChanges,
+  OnInit,
+  SimpleChanges,
+  inject
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UntypedFormArray, UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, Validators } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
+import { Subscription } from 'rxjs';
 
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
@@ -54,6 +66,19 @@ export class LoanProductAccountingStepComponent extends LoanProductBaseComponent
   private formBuilder = inject(UntypedFormBuilder);
   dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
+  private destroyRef = inject(DestroyRef);
+  private changeDetectorRef = inject(ChangeDetectorRef);
+  private advancedRulesSubscription?: Subscription;
+
+  private static readonly ADVANCED_MAPPING_CONTROLS = [
+    'paymentChannelToFundSourceMappings',
+    'feeToIncomeAccountMappings',
+    'penaltyToIncomeAccountMappings',
+    'chargeOffReasonToExpenseAccountMappings',
+    'buydownfeeClassificationToIncomeAccountMappings',
+    'capitalizedIncomeClassificationToIncomeAccountMappings',
+    'writeOffReasonsToExpenseMappings'
+  ] as const;
 
   @Input() loanProductsTemplate: any;
   @Input() accountingRuleData: any;
@@ -406,281 +431,268 @@ export class LoanProductAccountingStepComponent extends LoanProductBaseComponent
     }
   }
 
+  private bindAdvancedAccountingRulesListener() {
+    this.advancedRulesSubscription?.unsubscribe();
+    const control = this.loanProductAccountingForm.get('advancedAccountingRules');
+    if (!control) {
+      return;
+    }
+    this.advancedRulesSubscription = control.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((advancedAccountingRules: boolean) => {
+        if (advancedAccountingRules) {
+          for (const mappingControl of LoanProductAccountingStepComponent.ADVANCED_MAPPING_CONTROLS) {
+            this.loanProductAccountingForm.addControl(mappingControl, this.formBuilder.array([]));
+          }
+        } else {
+          for (const mappingControl of LoanProductAccountingStepComponent.ADVANCED_MAPPING_CONTROLS) {
+            this.loanProductAccountingForm.setControl(mappingControl, this.formBuilder.array([]));
+          }
+        }
+      });
+  }
+
+  private removeAdvancedAccountingRuleControls() {
+    this.advancedRulesSubscription?.unsubscribe();
+    this.advancedRulesSubscription = undefined;
+    this.loanProductAccountingForm.removeControl('advancedAccountingRules');
+    for (const mappingControl of LoanProductAccountingStepComponent.ADVANCED_MAPPING_CONTROLS) {
+      this.loanProductAccountingForm.removeControl(mappingControl);
+    }
+  }
+
   setConditionalControls() {
     if (this.loanProductService.isLoanProduct) {
-      this.loanProductAccountingForm.get('accountingRule').valueChanges.subscribe((accountingRule: any) => {
-        if (accountingRule >= 2 && accountingRule <= 4) {
-          this.loanProductAccountingForm.addControl(
-            'fundSourceAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'loanPortfolioAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'transfersInSuspenseAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'interestOnLoanAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'incomeFromFeeAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'incomeFromPenaltyAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'incomeFromRecoveryAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'writeOffAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'goodwillCreditAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'overpaymentLiabilityAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl('advancedAccountingRules', new UntypedFormControl(false));
-          this.loanProductAccountingForm.addControl(
-            'chargeOffFraudExpenseAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'chargeOffExpenseAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'incomeFromChargeOffPenaltyAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'incomeFromChargeOffFeesAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'incomeFromChargeOffInterestAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'incomeFromGoodwillCreditInterestAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'incomeFromGoodwillCreditFeesAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'incomeFromGoodwillCreditPenaltyAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
+      this.loanProductAccountingForm
+        .get('accountingRule')
+        .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((accountingRule: any) => {
+          if (accountingRule >= 2 && accountingRule <= 4) {
+            this.loanProductAccountingForm.addControl(
+              'fundSourceAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'loanPortfolioAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'transfersInSuspenseAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'interestOnLoanAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'incomeFromFeeAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'incomeFromPenaltyAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'incomeFromRecoveryAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'writeOffAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'goodwillCreditAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'overpaymentLiabilityAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl('advancedAccountingRules', new UntypedFormControl(false));
+            this.loanProductAccountingForm.addControl(
+              'chargeOffFraudExpenseAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'chargeOffExpenseAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'incomeFromChargeOffPenaltyAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'incomeFromChargeOffFeesAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'incomeFromChargeOffInterestAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'incomeFromGoodwillCreditInterestAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'incomeFromGoodwillCreditFeesAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'incomeFromGoodwillCreditPenaltyAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
 
-          this.loanProductAccountingForm
-            .get('advancedAccountingRules')
-            .valueChanges.subscribe((advancedAccountingRules: boolean) => {
-              if (advancedAccountingRules) {
-                this.loanProductAccountingForm.addControl(
-                  'paymentChannelToFundSourceMappings',
-                  this.formBuilder.array([])
-                );
-                this.loanProductAccountingForm.addControl('feeToIncomeAccountMappings', this.formBuilder.array([]));
-                this.loanProductAccountingForm.addControl('penaltyToIncomeAccountMappings', this.formBuilder.array([]));
-                this.loanProductAccountingForm.addControl(
-                  'chargeOffReasonToExpenseAccountMappings',
-                  this.formBuilder.array([])
-                );
-                this.loanProductAccountingForm.addControl(
-                  'buydownfeeClassificationToIncomeAccountMappings',
-                  this.formBuilder.array([])
-                );
-                this.loanProductAccountingForm.addControl(
-                  'capitalizedIncomeClassificationToIncomeAccountMappings',
-                  this.formBuilder.array([])
-                );
-                this.loanProductAccountingForm.addControl(
-                  'writeOffReasonsToExpenseMappings',
-                  this.formBuilder.array([])
-                );
-              } else {
-                this.loanProductAccountingForm.setControl(
-                  'paymentChannelToFundSourceMappings',
-                  this.formBuilder.array([])
-                );
-                this.loanProductAccountingForm.setControl('feeToIncomeAccountMappings', this.formBuilder.array([]));
-                this.loanProductAccountingForm.setControl('penaltyToIncomeAccountMappings', this.formBuilder.array([]));
-                this.loanProductAccountingForm.setControl(
-                  'chargeOffReasonToExpenseAccountMappings',
-                  this.formBuilder.array([])
-                );
-                this.loanProductAccountingForm.setControl(
-                  'buydownfeeClassificationToIncomeAccountMappings',
-                  this.formBuilder.array([])
-                );
-                this.loanProductAccountingForm.setControl(
-                  'capitalizedIncomeClassificationToIncomeAccountMappings',
-                  this.formBuilder.array([])
-                );
-                this.loanProductAccountingForm.setControl(
-                  'writeOffReasonsToExpenseMappings',
-                  this.formBuilder.array([])
-                );
-              }
-            });
-        } else {
-          this.loanProductAccountingForm.removeControl('fundSourceAccountId');
-          this.loanProductAccountingForm.removeControl('loanPortfolioAccountId');
-          this.loanProductAccountingForm.removeControl('transfersInSuspenseAccountId');
-          this.loanProductAccountingForm.removeControl('interestOnLoanAccountId');
-          this.loanProductAccountingForm.removeControl('incomeFromFeeAccountId');
-          this.loanProductAccountingForm.removeControl('incomeFromPenaltyAccountId');
-          this.loanProductAccountingForm.removeControl('incomeFromRecoveryAccountId');
-          this.loanProductAccountingForm.removeControl('writeOffAccountId');
-          this.loanProductAccountingForm.removeControl('goodwillCreditAccountId');
-          this.loanProductAccountingForm.removeControl('overpaymentLiabilityAccountId');
-          this.loanProductAccountingForm.removeControl('advancedAccountingRules');
-          this.loanProductAccountingForm.removeControl('chargeOffExpenseAccountId');
-          this.loanProductAccountingForm.removeControl('chargeOffFraudExpenseAccountId');
-          this.loanProductAccountingForm.removeControl('incomeFromChargeOffPenaltyAccountId');
-          this.loanProductAccountingForm.removeControl('incomeFromChargeOffFeesAccountId');
-          this.loanProductAccountingForm.removeControl('incomeFromChargeOffInterestAccountId');
-          this.loanProductAccountingForm.removeControl('incomeFromGoodwillCreditInterestAccountId');
-          this.loanProductAccountingForm.removeControl('incomeFromGoodwillCreditFeesAccountId');
-          this.loanProductAccountingForm.removeControl('incomeFromGoodwillCreditPenaltyAccountId');
-        }
+            this.bindAdvancedAccountingRulesListener();
+          } else {
+            this.loanProductAccountingForm.removeControl('fundSourceAccountId');
+            this.loanProductAccountingForm.removeControl('loanPortfolioAccountId');
+            this.loanProductAccountingForm.removeControl('transfersInSuspenseAccountId');
+            this.loanProductAccountingForm.removeControl('interestOnLoanAccountId');
+            this.loanProductAccountingForm.removeControl('incomeFromFeeAccountId');
+            this.loanProductAccountingForm.removeControl('incomeFromPenaltyAccountId');
+            this.loanProductAccountingForm.removeControl('incomeFromRecoveryAccountId');
+            this.loanProductAccountingForm.removeControl('writeOffAccountId');
+            this.loanProductAccountingForm.removeControl('goodwillCreditAccountId');
+            this.loanProductAccountingForm.removeControl('overpaymentLiabilityAccountId');
+            this.removeAdvancedAccountingRuleControls();
+            this.loanProductAccountingForm.removeControl('chargeOffExpenseAccountId');
+            this.loanProductAccountingForm.removeControl('chargeOffFraudExpenseAccountId');
+            this.loanProductAccountingForm.removeControl('incomeFromChargeOffPenaltyAccountId');
+            this.loanProductAccountingForm.removeControl('incomeFromChargeOffFeesAccountId');
+            this.loanProductAccountingForm.removeControl('incomeFromChargeOffInterestAccountId');
+            this.loanProductAccountingForm.removeControl('incomeFromGoodwillCreditInterestAccountId');
+            this.loanProductAccountingForm.removeControl('incomeFromGoodwillCreditFeesAccountId');
+            this.loanProductAccountingForm.removeControl('incomeFromGoodwillCreditPenaltyAccountId');
+          }
 
-        if (accountingRule === 3 || accountingRule === 4) {
-          this.loanProductAccountingForm.addControl(
-            'receivableInterestAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'receivableFeeAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'receivablePenaltyAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl('enableAccrualActivityPosting', new UntypedFormControl(false));
-        } else {
-          this.loanProductAccountingForm.removeControl('receivableInterestAccountId');
-          this.loanProductAccountingForm.removeControl('receivableFeeAccountId');
-          this.loanProductAccountingForm.removeControl('receivablePenaltyAccountId');
-          this.loanProductAccountingForm.removeControl('enableAccrualActivityPosting');
-        }
-      });
+          if (accountingRule === 3 || accountingRule === 4) {
+            this.loanProductAccountingForm.addControl(
+              'receivableInterestAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'receivableFeeAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'receivablePenaltyAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl('enableAccrualActivityPosting', new UntypedFormControl(false));
+          } else {
+            this.loanProductAccountingForm.removeControl('receivableInterestAccountId');
+            this.loanProductAccountingForm.removeControl('receivableFeeAccountId');
+            this.loanProductAccountingForm.removeControl('receivablePenaltyAccountId');
+            this.loanProductAccountingForm.removeControl('enableAccrualActivityPosting');
+          }
+          this.setDeferredIncomeRecognitionControls();
+        });
     } else if (this.loanProductService.isWorkingCapital) {
-      this.loanProductAccountingForm.get('accountingRule').valueChanges.subscribe((accountingRule: any) => {
-        if (accountingRule === 'NONE') {
-          this.loanProductAccountingForm.removeControl('fundSourceAccountId');
-          this.loanProductAccountingForm.removeControl('loanPortfolioAccountId');
-          this.loanProductAccountingForm.removeControl('transfersInSuspenseAccountId');
+      this.loanProductAccountingForm
+        .get('accountingRule')
+        .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((accountingRule: any) => {
+          if (accountingRule === 'NONE') {
+            this.loanProductAccountingForm.removeControl('fundSourceAccountId');
+            this.loanProductAccountingForm.removeControl('loanPortfolioAccountId');
+            this.loanProductAccountingForm.removeControl('transfersInSuspenseAccountId');
 
-          this.loanProductAccountingForm.removeControl('incomeFromDiscountFeeAccountId');
-          this.loanProductAccountingForm.removeControl('incomeFromFeeAccountId');
-          this.loanProductAccountingForm.removeControl('incomeFromPenaltyAccountId');
-          this.loanProductAccountingForm.removeControl('incomeFromRecoveryAccountId');
+            this.loanProductAccountingForm.removeControl('incomeFromDiscountFeeAccountId');
+            this.loanProductAccountingForm.removeControl('incomeFromFeeAccountId');
+            this.loanProductAccountingForm.removeControl('incomeFromPenaltyAccountId');
+            this.loanProductAccountingForm.removeControl('incomeFromRecoveryAccountId');
 
-          this.loanProductAccountingForm.removeControl('incomeFromChargeOffFeesAccountId');
-          this.loanProductAccountingForm.removeControl('incomeFromChargeOffPenaltyAccountId');
-          this.loanProductAccountingForm.removeControl('incomeFromGoodwillCreditFeesAccountId');
-          this.loanProductAccountingForm.removeControl('incomeFromGoodwillCreditPenaltyAccountId');
+            this.loanProductAccountingForm.removeControl('incomeFromChargeOffFeesAccountId');
+            this.loanProductAccountingForm.removeControl('incomeFromChargeOffPenaltyAccountId');
+            this.loanProductAccountingForm.removeControl('incomeFromGoodwillCreditFeesAccountId');
+            this.loanProductAccountingForm.removeControl('incomeFromGoodwillCreditPenaltyAccountId');
 
-          this.loanProductAccountingForm.removeControl('writeOffAccountId');
-          this.loanProductAccountingForm.removeControl('goodwillCreditAccountId');
-          this.loanProductAccountingForm.removeControl('chargeOffExpenseAccountId');
-          this.loanProductAccountingForm.removeControl('chargeOffFraudExpenseAccountId');
+            this.loanProductAccountingForm.removeControl('writeOffAccountId');
+            this.loanProductAccountingForm.removeControl('goodwillCreditAccountId');
+            this.loanProductAccountingForm.removeControl('chargeOffExpenseAccountId');
+            this.loanProductAccountingForm.removeControl('chargeOffFraudExpenseAccountId');
 
-          this.loanProductAccountingForm.removeControl('overpaymentLiabilityAccountId');
-          this.loanProductAccountingForm.removeControl('deferredIncomeLiabilityAccountId');
-          this.loanProductAccountingForm.removeControl('receivableFeeAccountId');
-          this.loanProductAccountingForm.removeControl('receivablePenaltyAccountId');
+            this.loanProductAccountingForm.removeControl('overpaymentLiabilityAccountId');
+            this.loanProductAccountingForm.removeControl('deferredIncomeLiabilityAccountId');
+            this.loanProductAccountingForm.removeControl('receivableFeeAccountId');
+            this.loanProductAccountingForm.removeControl('receivablePenaltyAccountId');
 
-          this.loanProductAccountingForm.removeControl('advancedAccountingRules');
-        } else if (accountingRule === 'ACC_DEF_REV_AM') {
-          this.loanProductAccountingForm.addControl(
-            'fundSourceAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'loanPortfolioAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'transfersInSuspenseAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'incomeFromDiscountFeeAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'incomeFromFeeAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'incomeFromPenaltyAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'incomeFromRecoveryAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl('incomeFromChargeOffFeesAccountId', new UntypedFormControl(''));
-          this.loanProductAccountingForm.addControl('incomeFromChargeOffPenaltyAccountId', new UntypedFormControl(''));
-          this.loanProductAccountingForm.addControl(
-            'incomeFromGoodwillCreditFeesAccountId',
-            new UntypedFormControl('')
-          );
-          this.loanProductAccountingForm.addControl(
-            'incomeFromGoodwillCreditPenaltyAccountId',
-            new UntypedFormControl('')
-          );
+            this.loanProductAccountingForm.removeControl('advancedAccountingRules');
+          } else if (accountingRule === 'ACC_DEF_REV_AM') {
+            this.loanProductAccountingForm.addControl(
+              'fundSourceAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'loanPortfolioAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'transfersInSuspenseAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'incomeFromDiscountFeeAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'incomeFromFeeAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'incomeFromPenaltyAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'incomeFromRecoveryAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl('incomeFromChargeOffFeesAccountId', new UntypedFormControl(''));
+            this.loanProductAccountingForm.addControl(
+              'incomeFromChargeOffPenaltyAccountId',
+              new UntypedFormControl('')
+            );
+            this.loanProductAccountingForm.addControl(
+              'incomeFromGoodwillCreditFeesAccountId',
+              new UntypedFormControl('')
+            );
+            this.loanProductAccountingForm.addControl(
+              'incomeFromGoodwillCreditPenaltyAccountId',
+              new UntypedFormControl('')
+            );
 
-          this.loanProductAccountingForm.addControl(
-            'writeOffAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl('goodwillCreditAccountId', new UntypedFormControl(''));
-          this.loanProductAccountingForm.addControl('chargeOffFraudExpenseAccountId', new UntypedFormControl(''));
-          this.loanProductAccountingForm.addControl('chargeOffExpenseAccountId', new UntypedFormControl(''));
+            this.loanProductAccountingForm.addControl(
+              'writeOffAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl('goodwillCreditAccountId', new UntypedFormControl(''));
+            this.loanProductAccountingForm.addControl('chargeOffFraudExpenseAccountId', new UntypedFormControl(''));
+            this.loanProductAccountingForm.addControl('chargeOffExpenseAccountId', new UntypedFormControl(''));
 
-          this.loanProductAccountingForm.addControl(
-            'overpaymentLiabilityAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'deferredIncomeLiabilityAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'receivableFeeAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl(
-            'receivablePenaltyAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-          this.loanProductAccountingForm.addControl('advancedAccountingRules', new UntypedFormControl(false));
-
-          this.loanProductAccountingForm
-            .get('advancedAccountingRules')
-            .valueChanges.subscribe((advancedAccountingRules: boolean) => {
-              if (advancedAccountingRules) {
-              } else {
-              }
-            });
-        }
-      });
+            this.loanProductAccountingForm.addControl(
+              'overpaymentLiabilityAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'deferredIncomeLiabilityAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'receivableFeeAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl(
+              'receivablePenaltyAccountId',
+              new UntypedFormControl('', Validators.required)
+            );
+            this.loanProductAccountingForm.addControl('advancedAccountingRules', new UntypedFormControl(false));
+            this.advancedRulesSubscription?.unsubscribe();
+            this.advancedRulesSubscription = this.loanProductAccountingForm
+              .get('advancedAccountingRules')
+              ?.valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
+              .subscribe(() => {});
+          }
+        });
     }
   }
 
@@ -732,42 +744,54 @@ export class LoanProductAccountingStepComponent extends LoanProductBaseComponent
     }
     const data = { ...this.getData(formType), pristine: false };
     const dialogRef = this.dialog.open(FormDialogComponent, { data });
-    dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
-        formArray.push(response.data);
-        if (formType == 'ChargeOffReasonExpense') {
-          this.allowAddChargeOffReasonExpense = formArray.value.length < this.chargeOffReasonOptions.length;
-        }
+    dialogRef
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((response: any) => {
+        if (response?.data) {
+          formArray.push(response.data);
+          if (formType == 'ChargeOffReasonExpense') {
+            this.allowAddChargeOffReasonExpense = formArray.value.length < this.chargeOffReasonOptions.length;
+          }
 
-        this.setLoanProductAccountingFormDirty();
-      }
-    });
+          this.setLoanProductAccountingFormDirty();
+          this.changeDetectorRef.markForCheck();
+        }
+      });
   }
 
   edit(formType: string, formArray: UntypedFormArray, index: number) {
     const data = { ...this.getData(formType, formArray.at(index).value), layout: { addButtonText: 'Edit' } };
     const dialogRef = this.dialog.open(FormDialogComponent, { data });
-    dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
-        formArray.at(index).patchValue(response.data.value);
-        this.setLoanProductAccountingFormDirty();
-      }
-    });
+    dialogRef
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((response: any) => {
+        if (response?.data) {
+          formArray.at(index).patchValue(response.data.value);
+          this.setLoanProductAccountingFormDirty();
+          this.changeDetectorRef.markForCheck();
+        }
+      });
   }
 
   delete(formType: string, formArray: UntypedFormArray, index: number) {
     const dialogRef = this.dialog.open(DeleteDialogComponent, {
       data: { deleteContext: this.translateService.instant('labels.text.this') }
     });
-    dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
-        formArray.removeAt(index);
-        if (formType == 'ChargeOffReasonExpense') {
-          this.allowAddChargeOffReasonExpense = formArray.value.length < this.chargeOffReasonOptions.length;
+    dialogRef
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((response: any) => {
+        if (response?.delete) {
+          formArray.removeAt(index);
+          if (formType == 'ChargeOffReasonExpense') {
+            this.allowAddChargeOffReasonExpense = formArray.value.length < this.chargeOffReasonOptions.length;
+          }
+          this.setLoanProductAccountingFormDirty();
+          this.changeDetectorRef.markForCheck();
         }
-        this.setLoanProductAccountingFormDirty();
-      }
-    });
+      });
   }
 
   getData(formType: string, values?: any) {
@@ -797,7 +821,7 @@ export class LoanProductAccountingStepComponent extends LoanProductBaseComponent
       new SelectBase({
         controlName: 'paymentTypeId',
         label: 'Payment Type',
-        value: values ? values.paymentTypeId : this.paymentTypeData[0].id,
+        value: values ? values.paymentTypeId : (this.paymentTypeData?.[0]?.id ?? ''),
         options: { label: 'name', value: 'id', data: this.paymentTypeData },
         required: true,
         order: 1
@@ -805,7 +829,7 @@ export class LoanProductAccountingStepComponent extends LoanProductBaseComponent
       new SelectBase({
         controlName: 'fundSourceAccountId',
         label: 'Fund Source',
-        value: values ? values.fundSourceAccountId : this.assetAccountData[0].id,
+        value: values ? values.fundSourceAccountId : (this.assetAccountData?.[0]?.id ?? ''),
         options: { label: 'name', value: 'id', data: this.assetAccountData },
         required: true,
         order: 2
@@ -819,7 +843,7 @@ export class LoanProductAccountingStepComponent extends LoanProductBaseComponent
       new SelectBase({
         controlName: 'chargeId',
         label: 'Fees',
-        value: values ? values.chargeId : this.chargeData[0].id,
+        value: values ? values.chargeId : (this.chargeData?.[0]?.id ?? ''),
         options: { label: 'name', value: 'id', data: this.chargeData },
         required: true,
         order: 1
@@ -827,7 +851,7 @@ export class LoanProductAccountingStepComponent extends LoanProductBaseComponent
       new SelectBase({
         controlName: 'incomeAccountId',
         label: 'Income Account',
-        value: values ? values.incomeAccountId : this.incomeAndLiabilityAccountData[0].id,
+        value: values ? values.incomeAccountId : (this.incomeAndLiabilityAccountData?.[0]?.id ?? ''),
         options: { label: 'name', value: 'id', data: this.incomeAndLiabilityAccountData },
         required: true,
         order: 2
@@ -841,7 +865,7 @@ export class LoanProductAccountingStepComponent extends LoanProductBaseComponent
       new SelectBase({
         controlName: 'chargeId',
         label: 'Penalty',
-        value: values ? values.chargeId : this.penaltyData[0].id,
+        value: values ? values.chargeId : (this.penaltyData?.[0]?.id ?? ''),
         options: { label: 'name', value: 'id', data: this.penaltyData },
         required: true,
         order: 1
@@ -849,7 +873,7 @@ export class LoanProductAccountingStepComponent extends LoanProductBaseComponent
       new SelectBase({
         controlName: 'incomeAccountId',
         label: 'Income Account',
-        value: values ? values.incomeAccountId : this.incomeAccountData[0].id,
+        value: values ? values.incomeAccountId : (this.incomeAccountData?.[0]?.id ?? ''),
         options: { label: 'name', value: 'id', data: this.incomeAccountData },
         required: true,
         order: 2
@@ -859,12 +883,14 @@ export class LoanProductAccountingStepComponent extends LoanProductBaseComponent
   }
 
   getChargeOffReasonExpenseFormfields(values?: any) {
-    const reasonOptions = this.chargeOffReasonOptions.filter((item: any) => !this.currentFormValues.includes(item.id));
+    const reasonOptions = (this.chargeOffReasonOptions || []).filter(
+      (item: any) => !this.currentFormValues.includes(item.id)
+    );
     const formfields: FormfieldBase[] = [
       new SelectBase({
         controlName: 'chargeOffReasonCodeValueId',
         label: 'Charge-off reason',
-        value: values ? values.chargeOffReasonCodeValueId : reasonOptions[0].id,
+        value: values ? values.chargeOffReasonCodeValueId : (reasonOptions[0]?.id ?? ''),
         options: { label: 'name', value: 'id', data: reasonOptions },
         required: true,
         order: 1
@@ -872,7 +898,7 @@ export class LoanProductAccountingStepComponent extends LoanProductBaseComponent
       new SelectBase({
         controlName: 'expenseAccountId',
         label: 'Expense Account',
-        value: values ? values.expenseAccountId : this.expenseAccountData[0].id,
+        value: values ? values.expenseAccountId : (this.expenseAccountData?.[0]?.id ?? ''),
         options: { label: 'name', value: 'id', data: this.expenseAccountData },
         required: true,
         order: 2
@@ -894,43 +920,52 @@ export class LoanProductAccountingStepComponent extends LoanProductBaseComponent
   }
 
   setDeferredIncomeRecognitionControls() {
-    if (this.isAccountingAccrualBased) {
-      if (this.deferredIncomeRecognition) {
-        if (
-          this.deferredIncomeRecognition.capitalizedIncome?.enableIncomeCapitalization ||
-          this.deferredIncomeRecognition.buyDownFee?.enableBuyDownFee
-        ) {
-          this.loanProductAccountingForm.addControl(
-            'deferredIncomeLiabilityAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-        } else {
-          this.loanProductAccountingForm.removeControl('deferredIncomeLiabilityAccountId');
-        }
-        if (this.deferredIncomeRecognition.capitalizedIncome?.enableIncomeCapitalization) {
-          this.loanProductAccountingForm.addControl(
-            'incomeFromCapitalizationAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-        } else {
-          this.loanProductAccountingForm.removeControl('incomeFromCapitalizationAccountId');
-        }
-        if (this.deferredIncomeRecognition.buyDownFee?.enableBuyDownFee) {
-          if (this.deferredIncomeRecognition.buyDownFee?.merchantBuyDownFee) {
-            this.loanProductAccountingForm.addControl(
-              'buyDownExpenseAccountId',
-              new UntypedFormControl('', Validators.required)
-            );
-          }
-          this.loanProductAccountingForm.addControl(
-            'incomeFromBuyDownAccountId',
-            new UntypedFormControl('', Validators.required)
-          );
-        } else {
-          this.loanProductAccountingForm.removeControl('buyDownExpenseAccountId');
-          this.loanProductAccountingForm.removeControl('incomeFromBuyDownAccountId');
-        }
+    if (!this.loanProductService.isLoanProduct) {
+      return;
+    }
+    if (!this.isAccountingAccrualBased || !this.deferredIncomeRecognition) {
+      this.loanProductAccountingForm.removeControl('deferredIncomeLiabilityAccountId');
+      this.loanProductAccountingForm.removeControl('incomeFromCapitalizationAccountId');
+      this.loanProductAccountingForm.removeControl('buyDownExpenseAccountId');
+      this.loanProductAccountingForm.removeControl('incomeFromBuyDownAccountId');
+      return;
+    }
+
+    if (
+      this.deferredIncomeRecognition.capitalizedIncome?.enableIncomeCapitalization ||
+      this.deferredIncomeRecognition.buyDownFee?.enableBuyDownFee
+    ) {
+      this.loanProductAccountingForm.addControl(
+        'deferredIncomeLiabilityAccountId',
+        new UntypedFormControl('', Validators.required)
+      );
+    } else {
+      this.loanProductAccountingForm.removeControl('deferredIncomeLiabilityAccountId');
+    }
+    if (this.deferredIncomeRecognition.capitalizedIncome?.enableIncomeCapitalization) {
+      this.loanProductAccountingForm.addControl(
+        'incomeFromCapitalizationAccountId',
+        new UntypedFormControl('', Validators.required)
+      );
+    } else {
+      this.loanProductAccountingForm.removeControl('incomeFromCapitalizationAccountId');
+    }
+    if (this.deferredIncomeRecognition.buyDownFee?.enableBuyDownFee) {
+      if (this.deferredIncomeRecognition.buyDownFee?.merchantBuyDownFee) {
+        this.loanProductAccountingForm.addControl(
+          'buyDownExpenseAccountId',
+          new UntypedFormControl('', Validators.required)
+        );
+      } else {
+        this.loanProductAccountingForm.removeControl('buyDownExpenseAccountId');
       }
+      this.loanProductAccountingForm.addControl(
+        'incomeFromBuyDownAccountId',
+        new UntypedFormControl('', Validators.required)
+      );
+    } else {
+      this.loanProductAccountingForm.removeControl('buyDownExpenseAccountId');
+      this.loanProductAccountingForm.removeControl('incomeFromBuyDownAccountId');
     }
   }
 

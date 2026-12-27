@@ -39,6 +39,34 @@
             </mat-list-item>
           </div>
 
+          <div #serviceManagement>
+            <mat-list-item *mifosxHasPermission="'READ_SERVICECATALOG'">
+              <div class="menu-list-item-content">
+                <div class="menu-left-section" [routerLink]="['service-management']">
+                  <mat-icon matListIcon>
+                    <fa-icon icon="list" size="sm"></fa-icon>
+                  </mat-icon>
+                  <div matLine>
+                    {{ 'serviceManagement.title' | translate }}
+                    @if (arrowBooleans[20]) {
+                      <p matLine [routerLink]="['service-management']" class="menu-explanation">
+                        {{ 'serviceManagement.description' | translate }}
+                      </p>
+                    }
+                  </div>
+                </div>
+                <div class="menu-right-section">
+                  @if (!arrowBooleans[20]) {
+                    <fa-icon (click)="arrowBooleansToggle(20)" icon="arrow-down" size="md"></fa-icon>
+                  }
+                  @if (arrowBooleans[20]) {
+                    <fa-icon (click)="arrowBooleansToggle(20)" icon="arrow-up" size="md"></fa-icon>
+                  }
+                </div>
+              </div>
+            </mat-list-item>
+          </div>
+
           <div #holidays>
             <mat-list-item *mifosxHasPermission="'READ_HOLIDAY'">
               <div class="menu-list-item-content">

@@ -5736,7 +5736,9 @@
       "Bank Name": "Bank Name",
       "Bounced": "Bounced",
       "Add Post-Dated Checks": "Add Post-Dated Checks",
-      "Replacement Check Number": "Replacement Check Number"
+      "Replacement Check Number": "Replacement Check Number",
+      "Paid in Advance": "Paid in Advance",
+      "Refund Method": "Refund Method"
     },
     "links": {
       "Community": "Community",
@@ -5897,7 +5899,8 @@
       "Manage Dashboards": "Manage Dashboards",
       "Reporting Dashboard": "Reporting Dashboard",
       "Modify Approved Amount": "Modify Approved Amount",
-      "Modify Available Disbursement Amount": "Modify Available Disbursement Amount"
+      "Modify Available Disbursement Amount": "Modify Available Disbursement Amount",
+      "Refund Advance Payment": "Refund Advance Payment"
     },
     "placeholders": {
       "# Remittance": "# Remittance",
@@ -7379,7 +7382,13 @@
       "Only one check per installment": "Each installment can have only one check.",
       "Check numbers must be unique": "Each check needs a different check number.",
       "Post-dated checks could not be loaded": "The post-dated checks could not be loaded.",
-      "Post-dated checks are only available for loans": "Post-dated checks are only available for loans."
+      "Post-dated checks are only available for loans": "Post-dated checks are only available for loans.",
+      "Nothing was paid in advance on this loan": "Nothing was paid in advance on this loan.",
+      "The savings accounts could not be loaded": "The savings accounts could not be loaded.",
+      "The client has no active savings account in the loan currency": "The client has no active savings account in the loan currency.",
+      "Outstanding after the refund": "After this refund {{amount}} is outstanding.",
+      "This refund cannot be undone": "This refund cannot be undone.",
+      "Refund of an advance payment": "Refund of an advance payment"
     },
     "permissions": {
       "actions": {
@@ -7721,7 +7730,8 @@
       "identityDescriptionsUpdateFailed": "Some identity descriptions failed to update.",
       "unableToAdjustDiscountFee": "Unable to adjust the discount fee.",
       "Approved amount changed": "Approved amount changed",
-      "Available disbursement amount changed": "Available disbursement amount changed"
+      "Available disbursement amount changed": "Available disbursement amount changed",
+      "Advance payment refunded": "Advance payment refunded"
     },
     "cbild": {
       "fields": {
@@ -8253,6 +8263,32 @@
     "numberStepper": {
       "decrease": "Decrease {{label}}",
       "increase": "Increase {{label}}"
+    },
+    "payoffCalculator": {
+      "title": "Payoff Calculator",
+      "intro": "Preview a repayment schedule without creating a loan. Enter the amount, interest rate and start date, then either the number of installments or the payment per period.",
+      "Weeks": "Weeks",
+      "Months": "Months",
+      "Annual Interest Rate": "Annual Interest Rate",
+      "Frequency Unit": "Period",
+      "Calculate by": "Calculate by",
+      "Number of installments": "Number of installments",
+      "Fixed payment": "Fixed payment",
+      "Payment per period": "Payment per period",
+      "fixedPaymentHint": "Paid every period until the amount is paid off. It must cover each period's interest.",
+      "Calculate": "Calculate",
+      "Repayment Schedule": "Repayment Schedule",
+      "Installments": "Installments",
+      "Total Principal": "Total Principal",
+      "Total Interest": "Total Interest",
+      "Total Repayment": "Total Repayment",
+      "Interest Due": "Interest Due",
+      "Total": "Total",
+      "Actual": "Actual",
+      "mustBeGreaterThanZero": "Must be greater than 0",
+      "maxDecimals": "Use at most {{decimals}} decimal places",
+      "periodRange": "Enter a whole number from 1 to {{max}}",
+      "termTooLong": "The term is too long. Use at most {{max}} installments for this frequency."
     }
   },
   "languages": {
@@ -12229,7 +12265,17 @@
       "unavailable": "Branch schedule unavailable.",
       "invalid": "The branch schedule contains invalid data.",
       "error": "The branch schedule could not be loaded."
-    }
+    },
+    "notLinked": "Not linked",
+    "linkToCatalog": "Link to catalog",
+    "linkHint": "The service will take its name and requirements from the catalog. Its hours stay the same.",
+    "offered": "Offered here",
+    "requirementCount": "Requirements: {{count}}",
+    "requirementsUnavailable": "Requirements could not be loaded.",
+    "catalogService": "Catalog service",
+    "available": "Available to add",
+    "noneAvailable": "No active catalog services are left to add.",
+    "catalogForbidden": "You do not have permission to view the service catalog."
   },
   "depositDetails": {
     "depositAmount": "Amount to deposit",
@@ -14393,5 +14439,99 @@
     "ordinaryInterest": "Ordinary Interest",
     "lateInterest": "Late Interest",
     "otherPenalties": "Other Penalties"
+  },
+  "serviceManagement": {
+    "title": "Service Management",
+    "description": "Define the services branches offer and what customers must present.",
+    "createTitle": "Create service",
+    "editTitle": "Edit service",
+    "fields": {
+      "code": "Code",
+      "name": "Name",
+      "category": "Category",
+      "noCategory": "No category",
+      "description": "Description",
+      "customerInstructions": "Instructions for the customer",
+      "status": "Status",
+      "actions": "Actions",
+      "type": "Type",
+      "documentTypes": "Accepted document types",
+      "requirementDescription": "Description shown to the customer",
+      "mandatory": "Mandatory"
+    },
+    "hints": {
+      "code": "The code cannot be changed once the service has been assigned to a branch.",
+      "customerInstructions": "Tell customers how to prepare for this service.",
+      "noCategories": "To offer categories, add values to the code “{{code}}” in System > Codes.",
+      "categoriesUnavailable": "Categories could not be loaded."
+    },
+    "filters": {
+      "search": "Search by code or name",
+      "allCategories": "All categories",
+      "ALL": "All",
+      "ACTIVE": "Active",
+      "INACTIVE": "Inactive"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "actions": {
+      "activate": "Activate",
+      "deactivate": "Deactivate"
+    },
+    "requirements": {
+      "title": "Requirements",
+      "description": "What the customer must present, in the order shown.",
+      "add": "Add requirement",
+      "item": "Requirement {{number}}",
+      "moveUp": "Move requirement {{number}} up",
+      "moveDown": "Move requirement {{number}} down",
+      "remove": "Remove requirement {{number}}",
+      "empty": "This service has no requirements yet.",
+      "documentTypesUnavailable": "Document types could not be loaded. Existing selections are kept."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "Identity document",
+      "PROOF_OF_ADDRESS": "Proof of address",
+      "REFERENCE_NUMBER": "Reference number",
+      "DOCUMENT": "Document",
+      "OTHER": "Other"
+    },
+    "states": {
+      "loading": "Loading services…",
+      "loadingService": "Loading service…",
+      "unavailable": "The service catalog is not available on this server.",
+      "empty": "No services have been created yet.",
+      "noMatches": "No services match the filters."
+    },
+    "dialogs": {
+      "activateTitle": "Activate service",
+      "activate": "Make “{{name}}” available to branches again",
+      "deactivateTitle": "Deactivate service",
+      "deactivate": "Stop offering “{{name}}” at every branch",
+      "inUseTitle": "This service is in use",
+      "deactivateInstead": "“{{name}}” is assigned to at least one branch, so it cannot be deleted. Deactivate it instead"
+    },
+    "notices": {
+      "activated": "“{{name}}” is active.",
+      "deactivated": "“{{name}}” is inactive.",
+      "deleted": "“{{name}}” was deleted.",
+      "inUse": "“{{name}}” is assigned to at least one branch, so it cannot be deleted. Ask someone who can edit services to deactivate it.",
+      "inUseInactive": "“{{name}}” is assigned to at least one branch, so it cannot be deleted. It is already inactive."
+    },
+    "errors": {
+      "required": "This field is required.",
+      "duplicate": "Another service already uses this code.",
+      "immutable": "The code cannot be changed because this service has been assigned to a branch. Change it back to “{{code}}”.",
+      "load": "The services could not be loaded.",
+      "loadService": "The service could not be loaded.",
+      "notFound": "This service no longer exists.",
+      "change": "The change could not be made.",
+      "changeUnknown": "The server did not confirm the change, so it may or may not have been made. Check the list before trying again.",
+      "save": "The service could not be saved.",
+      "partlySaved": "Only some of the changes were saved. Save again to finish.",
+      "outcomeUnknown": "The server did not confirm the last change, so it may or may not have been saved. Go back to the list and open the service again before making more changes."
+    }
   }
 }

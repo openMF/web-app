@@ -5737,7 +5737,9 @@
       "Bank Name": "Bankname",
       "Bounced": "Geplatzt",
       "Add Post-Dated Checks": "Vordatierte Schecks hinzufügen",
-      "Replacement Check Number": "Nummer des Ersatzschecks"
+      "Replacement Check Number": "Nummer des Ersatzschecks",
+      "Paid in Advance": "Im Voraus bezahlt",
+      "Refund Method": "Erstattungsart"
     },
     "links": {
       "Community": "Gemeinschaft",
@@ -5898,7 +5900,8 @@
       "Interbank Transfer": "Interbankenüberweisung",
       "Reporting Dashboard": "Berichts-Dashboard",
       "Modify Approved Amount": "Genehmigten Betrag ändern",
-      "Modify Available Disbursement Amount": "Verfügbaren Auszahlungsbetrag ändern"
+      "Modify Available Disbursement Amount": "Verfügbaren Auszahlungsbetrag ändern",
+      "Refund Advance Payment": "Vorauszahlung erstatten"
     },
     "placeholders": {
       "Add new server": "Neuen Server hinzufügen",
@@ -7380,7 +7383,13 @@
       "Only one check per installment": "Jede Rate kann nur einen Scheck haben.",
       "Check numbers must be unique": "Jeder Scheck braucht eine andere Schecknummer.",
       "Post-dated checks could not be loaded": "Die vordatierten Schecks konnten nicht geladen werden.",
-      "Post-dated checks are only available for loans": "Vordatierte Schecks gibt es nur für Kredite."
+      "Post-dated checks are only available for loans": "Vordatierte Schecks gibt es nur für Kredite.",
+      "Nothing was paid in advance on this loan": "Für dieses Darlehen wurde nichts im Voraus bezahlt.",
+      "The savings accounts could not be loaded": "Die Sparkonten konnten nicht geladen werden.",
+      "The client has no active savings account in the loan currency": "Der Kunde hat kein aktives Sparkonto in der Darlehenswährung.",
+      "Outstanding after the refund": "Nach dieser Erstattung stehen {{amount}} aus.",
+      "This refund cannot be undone": "Diese Erstattung kann nicht rückgängig gemacht werden.",
+      "Refund of an advance payment": "Erstattung einer Vorauszahlung"
     },
     "permissions": {
       "actions": {
@@ -7623,7 +7632,8 @@
       "identityDescriptionsUpdateFailed": "Einige Beschreibungen der Ausweisdokumente konnten nicht aktualisiert werden.",
       "unableToAdjustDiscountFee": "Die Rabattgebühr konnte nicht angepasst werden.",
       "Approved amount changed": "Genehmigter Betrag geändert",
-      "Available disbursement amount changed": "Verfügbarer Auszahlungsbetrag geändert"
+      "Available disbursement amount changed": "Verfügbarer Auszahlungsbetrag geändert",
+      "Advance payment refunded": "Vorauszahlung erstattet"
     },
     "selections": {
       "standingInstructions": {
@@ -8254,6 +8264,32 @@
     "numberStepper": {
       "decrease": "{{label}} verringern",
       "increase": "{{label}} erhöhen"
+    },
+    "payoffCalculator": {
+      "title": "Tilgungsrechner",
+      "intro": "Zeigen Sie einen Tilgungsplan an, ohne einen Kredit anzulegen. Geben Sie Betrag, Zinssatz und Startdatum ein und dann entweder die Anzahl der Raten oder die Zahlung pro Periode.",
+      "Weeks": "Wochen",
+      "Months": "Monate",
+      "Annual Interest Rate": "Jährlicher Zinssatz",
+      "Frequency Unit": "Periode",
+      "Calculate by": "Berechnen nach",
+      "Number of installments": "Anzahl der Raten",
+      "Fixed payment": "Feste Zahlung",
+      "Payment per period": "Zahlung pro Periode",
+      "fixedPaymentHint": "Wird jede Periode gezahlt, bis der Betrag getilgt ist. Sie muss die Zinsen jeder Periode decken.",
+      "Calculate": "Berechnen",
+      "Repayment Schedule": "Tilgungsplan",
+      "Installments": "Raten",
+      "Total Principal": "Kapital gesamt",
+      "Total Interest": "Zinsen gesamt",
+      "Total Repayment": "Rückzahlung gesamt",
+      "Interest Due": "Fällige Zinsen",
+      "Total": "Gesamt",
+      "Actual": "Tatsächlich",
+      "mustBeGreaterThanZero": "Muss größer als 0 sein",
+      "maxDecimals": "Höchstens {{decimals}} Dezimalstellen verwenden",
+      "periodRange": "Geben Sie eine ganze Zahl von 1 bis {{max}} ein",
+      "termTooLong": "Die Laufzeit ist zu lang. Verwenden Sie bei dieser Frequenz höchstens {{max}} Raten."
     }
   },
   "languages": {
@@ -12098,7 +12134,17 @@
       "unavailable": "Filialzeiten nicht verfügbar.",
       "invalid": "Die Filialzeiten enthalten ungültige Daten.",
       "error": "Die Filialzeiten konnten nicht geladen werden."
-    }
+    },
+    "notLinked": "Nicht verknüpft",
+    "linkToCatalog": "Mit Katalog verknüpfen",
+    "linkHint": "Der Dienst übernimmt Name und Anforderungen aus dem Katalog. Die Zeiten bleiben gleich.",
+    "offered": "Hier angeboten",
+    "requirementCount": "Anforderungen: {{count}}",
+    "requirementsUnavailable": "Die Anforderungen konnten nicht geladen werden.",
+    "catalogService": "Dienst aus dem Katalog",
+    "available": "Zum Hinzufügen verfügbar",
+    "noneAvailable": "Es gibt keine weiteren aktiven Dienste im Katalog zum Hinzufügen.",
+    "catalogForbidden": "Sie haben keine Berechtigung, den Dienstkatalog anzuzeigen."
   },
   "depositDetails": {
     "depositAmount": "Einzahlungsbetrag",
@@ -14258,5 +14304,99 @@
     "ordinaryInterest": "Ordentliche Zinsen",
     "lateInterest": "Verzugszinsen",
     "otherPenalties": "Sonstige Strafgebühren"
+  },
+  "serviceManagement": {
+    "title": "Serviceverwaltung",
+    "description": "Legen Sie fest, welche Services die Filialen anbieten und was Kunden vorlegen müssen.",
+    "createTitle": "Service erstellen",
+    "editTitle": "Service bearbeiten",
+    "fields": {
+      "code": "Code",
+      "name": "Name",
+      "category": "Kategorie",
+      "noCategory": "Keine Kategorie",
+      "description": "Beschreibung",
+      "customerInstructions": "Hinweise für den Kunden",
+      "status": "Status",
+      "actions": "Aktionen",
+      "type": "Typ",
+      "documentTypes": "Akzeptierte Dokumenttypen",
+      "requirementDescription": "Beschreibung für den Kunden",
+      "mandatory": "Pflichtangabe"
+    },
+    "hints": {
+      "code": "Der Code kann nicht mehr geändert werden, sobald der Service einer Filiale zugewiesen wurde.",
+      "customerInstructions": "Erklären Sie Kunden, wie sie sich auf diesen Service vorbereiten.",
+      "noCategories": "Um Kategorien anzubieten, fügen Sie dem Code „{{code}}“ unter System > Codes Werte hinzu.",
+      "categoriesUnavailable": "Die Kategorien konnten nicht geladen werden."
+    },
+    "filters": {
+      "search": "Nach Code oder Name suchen",
+      "allCategories": "Alle Kategorien",
+      "ALL": "Alle",
+      "ACTIVE": "Aktiv",
+      "INACTIVE": "Inaktiv"
+    },
+    "status": {
+      "active": "Aktiv",
+      "inactive": "Inaktiv"
+    },
+    "actions": {
+      "activate": "Aktivieren",
+      "deactivate": "Deaktivieren"
+    },
+    "requirements": {
+      "title": "Anforderungen",
+      "description": "Was der Kunde vorlegen muss, in der angezeigten Reihenfolge.",
+      "add": "Anforderung hinzufügen",
+      "item": "Anforderung {{number}}",
+      "moveUp": "Anforderung {{number}} nach oben verschieben",
+      "moveDown": "Anforderung {{number}} nach unten verschieben",
+      "remove": "Anforderung {{number}} entfernen",
+      "empty": "Dieser Service hat noch keine Anforderungen.",
+      "documentTypesUnavailable": "Die Dokumenttypen konnten nicht geladen werden. Die bestehende Auswahl bleibt erhalten."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "Ausweisdokument",
+      "PROOF_OF_ADDRESS": "Adressnachweis",
+      "REFERENCE_NUMBER": "Referenznummer",
+      "DOCUMENT": "Dokument",
+      "OTHER": "Sonstiges"
+    },
+    "states": {
+      "loading": "Services werden geladen…",
+      "loadingService": "Service wird geladen…",
+      "unavailable": "Der Servicekatalog ist auf diesem Server nicht verfügbar.",
+      "empty": "Es wurden noch keine Services erstellt.",
+      "noMatches": "Keine Services entsprechen den Filtern."
+    },
+    "dialogs": {
+      "activateTitle": "Service aktivieren",
+      "activate": "„{{name}}“ den Filialen wieder zur Verfügung stellen",
+      "deactivateTitle": "Service deaktivieren",
+      "deactivate": "„{{name}}“ in keiner Filiale mehr anbieten",
+      "inUseTitle": "Dieser Service wird verwendet",
+      "deactivateInstead": "„{{name}}“ ist mindestens einer Filiale zugewiesen und kann daher nicht gelöscht werden. Stattdessen deaktivieren"
+    },
+    "notices": {
+      "activated": "„{{name}}“ ist aktiv.",
+      "deactivated": "„{{name}}“ ist inaktiv.",
+      "deleted": "„{{name}}“ wurde gelöscht.",
+      "inUse": "„{{name}}“ ist mindestens einer Filiale zugewiesen und kann daher nicht gelöscht werden. Bitten Sie jemanden mit Bearbeitungsrechten, den Service zu deaktivieren.",
+      "inUseInactive": "„{{name}}“ ist mindestens einer Filiale zugewiesen und kann daher nicht gelöscht werden. Der Service ist bereits inaktiv."
+    },
+    "errors": {
+      "required": "Dieses Feld ist erforderlich.",
+      "duplicate": "Ein anderer Service verwendet diesen Code bereits.",
+      "immutable": "Der Code kann nicht geändert werden, da dieser Service einer Filiale zugewiesen wurde. Setzen Sie ihn auf „{{code}}“ zurück.",
+      "load": "Die Services konnten nicht geladen werden.",
+      "loadService": "Der Service konnte nicht geladen werden.",
+      "notFound": "Dieser Service existiert nicht mehr.",
+      "change": "Die Änderung konnte nicht vorgenommen werden.",
+      "changeUnknown": "Der Server hat die Änderung nicht bestätigt; möglicherweise wurde sie vorgenommen, möglicherweise nicht. Prüfen Sie die Liste, bevor Sie es erneut versuchen.",
+      "save": "Der Service konnte nicht gespeichert werden.",
+      "partlySaved": "Nur ein Teil der Änderungen wurde gespeichert. Speichern Sie erneut, um den Vorgang abzuschließen.",
+      "outcomeUnknown": "Der Server hat die letzte Änderung nicht bestätigt; möglicherweise wurde sie gespeichert, möglicherweise nicht. Kehren Sie zur Liste zurück und öffnen Sie den Service erneut, bevor Sie weitere Änderungen vornehmen."
+    }
   }
 }

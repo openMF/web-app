@@ -6,10 +6,474 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-table {
-  width: 100%;
+:host {
+  display: block;
+  min-width: 0;
+}
 
-  .select-row:hover {
-    cursor: pointer;
+.holidays {
+  --holidays-accent: var(--brand-primary-500, #1074b9);
+  --holidays-active: #2e7d32;
+  --holidays-pending: #9a5b00;
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .holidays {
+  --holidays-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --holidays-active: #81c784;
+  --holidays-pending: #ffb74d;
+}
+
+// The lightened accent needs dark text on the selected chip.
+:host-context(.dark-theme) .holidays-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+:host-context(.dark-theme) .holidays-tile:not(.holidays-tile-past) .holidays-tile-month {
+  color: var(--ds-blue-20, #0d1f35);
+}
+
+.holidays-icon-start {
+  margin-inline-end: 8px;
+}
+
+.holidays-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+// ===== Summary =====
+.holidays-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--holidays-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.holidays-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--holidays-accent);
+  background-color: color-mix(in srgb, var(--holidays-accent) 12%, transparent);
+  font-size: 18px;
+}
+
+.holidays-summary-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.holidays-summary-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.holidays-summary-count {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+.holidays-office {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  flex: 0 1 240px;
+  min-width: 0;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+// ===== Filter chips =====
+.holidays-chips .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+  --mat-chip-container-shape-radius: 16px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--holidays-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--holidays-accent);
+  }
+}
+
+.holidays-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+// ===== Layout =====
+.holidays-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.holidays-card,
+.holidays-detail {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.holidays-card {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+// ===== Search and filters =====
+.holidays-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.holidays-search {
+  flex: 1 1 240px;
+  max-width: 400px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.holidays-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.holidays-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-inline-start: auto;
+}
+
+// Keeps its height, so the table does not move when the bar shows.
+.holidays-loading {
+  height: 4px;
+}
+
+// ===== Table =====
+.holidays-table-wrapper {
+  overflow-x: auto;
+}
+
+.holidays-table-stale {
+  opacity: 0.6;
+}
+
+.holidays-table {
+  --mat-table-row-item-container-height: 64px;
+  --mat-table-header-container-height: 48px;
+
+  width: 100%;
+  background-color: transparent;
+
+  .mat-mdc-header-cell {
+    color: var(--ds-text-2);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .mat-mdc-cell {
+    padding-block: 8px;
+  }
+}
+
+// The details panel takes the place of the columns it repeats, so the others fit. They are hidden here
+// because changing the columns of the table would replace its rows, and the selected one would lose the focus.
+@media (width > 1100px) {
+  .holidays-table-compact .mat-column-duration,
+  .holidays-table-compact .mat-column-repaymentsRescheduledTo {
+    display: none;
+  }
+}
+
+.holidays-name-cell {
+  min-width: 240px;
+  overflow-wrap: anywhere;
+}
+
+.holidays-name {
+  font-weight: 500;
+}
+
+.holidays-name-layout {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.holidays-name-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.holidays-tile {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 48px;
+  overflow: hidden;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius, 8px);
+  text-align: center;
+}
+
+.holidays-tile-month {
+  color: var(--ds-action-on-fill, #fff);
+  background-color: var(--holidays-accent);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+
+.holidays-tile-day {
+  font-size: 18px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 28px;
+}
+
+.holidays-tile-past {
+  color: var(--ds-text-2);
+
+  .holidays-tile-month {
+    color: var(--ds-text-2);
+    background-color: var(--ds-surface-alt);
+  }
+}
+
+.holidays-timing {
+  color: var(--ds-text-2);
+  font-size: 12px;
+}
+
+.holidays-timing-current {
+  color: var(--holidays-accent);
+  font-weight: 500;
+}
+
+.holidays-value-cell {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.holidays-actions-cell {
+  --mat-icon-button-icon-size: 16px;
+
+  width: 56px;
+  text-align: end;
+  white-space: nowrap;
+}
+
+// Hover gives a light tint and a faint left bar; the selected row uses a stronger
+// tint and a solid bar, so the two stay distinguishable.
+.holidays-row {
+  --holidays-row-background: transparent;
+
+  background-color: var(--holidays-row-background);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    --holidays-row-background: color-mix(in srgb, var(--holidays-accent) 6%, transparent);
+
+    box-shadow: inset 4px 0 0 color-mix(in srgb, var(--holidays-accent) 40%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--holidays-accent);
+    outline-offset: -2px;
+  }
+}
+
+.holidays-row.holidays-row-selected {
+  --holidays-row-background: color-mix(in srgb, var(--holidays-accent) 12%, transparent);
+
+  box-shadow: inset 4px 0 0 var(--holidays-accent);
+}
+
+// The dark theme stripes the rows of every table with !important, which would hide the tints.
+:host-context(.dark-theme) .holidays .holidays-table .holidays-row {
+  background-color: var(--holidays-row-background) !important;
+}
+
+// ===== Empty message =====
+.holidays-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// ===== Badges =====
+.holidays-badge {
+  --holidays-badge-tone: var(--ds-text-2);
+  --holidays-badge-bg: var(--ds-surface-alt);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  min-height: 24px;
+  border-radius: 12px;
+  color: var(--holidays-badge-tone);
+  background-color: var(--holidays-badge-bg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.holidays-badge-active {
+  --holidays-badge-tone: var(--holidays-active);
+  --holidays-badge-bg: color-mix(in srgb, var(--holidays-active) 12%, transparent);
+}
+
+.holidays-badge-pending {
+  --holidays-badge-tone: var(--holidays-pending);
+  --holidays-badge-bg: color-mix(in srgb, var(--holidays-pending) 12%, transparent);
+}
+
+// ===== Details panel =====
+.holidays-detail {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 360px;
+  max-width: 360px;
+  padding: 16px 24px 24px;
+}
+
+.holidays-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.holidays-detail-title {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.holidays-detail-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.holidays-detail-description {
+  margin: 16px 0 0;
+  color: var(--ds-text-2);
+  overflow-wrap: anywhere;
+}
+
+.holidays-detail-list {
+  display: grid;
+  grid-template-columns: 40% auto;
+  gap: 8px 16px;
+  padding-top: 16px;
+  margin: 16px 0 0;
+  border-top: 1px solid var(--ds-border);
+
+  dt {
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
+
+.holidays-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+
+  button {
+    flex: 1;
+  }
+}
+
+// ===== Narrow screens: the details panel moves below the table =====
+@media (width <= 1100px) {
+  .holidays-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .holidays-detail {
+    position: static;
+    flex-basis: auto;
+    max-width: none;
+  }
+}
+
+@media (width <= 600px) {
+  .holidays {
+    padding: 16px 0;
+  }
+
+  .holidays-summary {
+    flex-wrap: wrap;
+  }
+
+  .holidays-office {
+    flex: 1 1 100%;
+  }
+
+  .holidays-filters {
+    margin-inline-start: 0;
   }
 }

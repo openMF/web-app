@@ -30,6 +30,7 @@ import { environment } from 'environments/environment';
 import { of, Subject } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { OrganizationService } from 'app/organization/organization.service';
+import { ServiceCatalogService } from 'app/organization/service-management/service-catalog.service';
 import { ClientsService } from 'app/clients/clients.service';
 import { PostalCodeLookupService } from 'app/shared/services/postal-code-lookup.service';
 import { AddressTabComponent } from './address-tab/address-tab.component';
@@ -83,6 +84,7 @@ describe('Branch details header', () => {
           }
         ]),
         provideNoopAnimations(),
+        { provide: ServiceCatalogService, useValue: { getServices: () => of([]) } },
         { provide: OrganizationService, useValue: api },
         { provide: ClientsService, useValue: { getClientAddressTemplate: () => of({}) } },
         { provide: PostalCodeLookupService, useValue: { enabled: false } },

@@ -5735,7 +5735,9 @@
       "Bank Name": "Jina la benki",
       "Bounced": "Imerudishwa",
       "Add Post-Dated Checks": "Ongeza hundi za tarehe ya mbele",
-      "Replacement Check Number": "Nambari ya hundi mbadala"
+      "Replacement Check Number": "Nambari ya hundi mbadala",
+      "Paid in Advance": "Kilicholipwa mapema",
+      "Refund Method": "Njia ya kurejesha"
     },
     "links": {
       "Community": "Jumuiya",
@@ -5896,7 +5898,8 @@
       "Reporting Dashboard": "Dashibodi ya Ripoti",
       "Assign Staff": "Kabidhi Mfanyakazi",
       "Modify Approved Amount": "Badilisha kiasi kilichoidhinishwa",
-      "Modify Available Disbursement Amount": "Badilisha kiasi kinachopatikana kwa utoaji"
+      "Modify Available Disbursement Amount": "Badilisha kiasi kinachopatikana kwa utoaji",
+      "Refund Advance Payment": "Rejesha malipo ya mapema"
     },
     "placeholders": {
       "Add new server": "Ongeza seva mpya",
@@ -7378,7 +7381,13 @@
       "Only one check per installment": "Kila awamu inaweza kuwa na hundi moja tu.",
       "Check numbers must be unique": "Kila hundi inahitaji nambari tofauti ya hundi.",
       "Post-dated checks could not be loaded": "Hundi za tarehe ya mbele hazikuweza kupakiwa.",
-      "Post-dated checks are only available for loans": "Hundi za tarehe ya mbele zinapatikana kwa mikopo tu."
+      "Post-dated checks are only available for loans": "Hundi za tarehe ya mbele zinapatikana kwa mikopo tu.",
+      "Nothing was paid in advance on this loan": "Hakuna kilicholipwa mapema kwenye mkopo huu.",
+      "The savings accounts could not be loaded": "Akaunti za akiba hazikuweza kupakiwa.",
+      "The client has no active savings account in the loan currency": "Mteja hana akaunti ya akiba inayotumika katika sarafu ya mkopo.",
+      "Outstanding after the refund": "Baada ya marejesho haya, {{amount}} itabaki kulipwa.",
+      "This refund cannot be undone": "Marejesho haya hayawezi kutenduliwa.",
+      "Refund of an advance payment": "Marejesho ya malipo ya mapema"
     },
     "permissions": {
       "actions": {
@@ -7720,7 +7729,8 @@
       "identityDescriptionsUpdateFailed": "Baadhi ya maelezo ya vitambulisho hayakuweza kusasishwa.",
       "unableToAdjustDiscountFee": "Imeshindwa kurekebisha ada ya punguzo.",
       "Approved amount changed": "Kiasi kilichoidhinishwa kimebadilishwa",
-      "Available disbursement amount changed": "Kiasi kinachopatikana kwa utoaji kimebadilishwa"
+      "Available disbursement amount changed": "Kiasi kinachopatikana kwa utoaji kimebadilishwa",
+      "Advance payment refunded": "Malipo ya mapema yamerejeshwa"
     },
     "selections": {
       "standingInstructions": {
@@ -8252,6 +8262,32 @@
     "numberStepper": {
       "decrease": "Punguza {{label}}",
       "increase": "Ongeza {{label}}"
+    },
+    "payoffCalculator": {
+      "title": "Kikokotoo cha malipo",
+      "intro": "Hakiki ratiba ya marejesho bila kufungua mkopo. Weka kiasi, kiwango cha riba na tarehe ya kuanza, kisha idadi ya awamu au malipo kwa kila kipindi.",
+      "Weeks": "Wiki",
+      "Months": "Miezi",
+      "Annual Interest Rate": "Kiwango cha riba cha mwaka",
+      "Frequency Unit": "Kipindi",
+      "Calculate by": "Kokotoa kwa",
+      "Number of installments": "Idadi ya awamu",
+      "Fixed payment": "Malipo ya kudumu",
+      "Payment per period": "Malipo kwa kipindi",
+      "fixedPaymentHint": "Hulipwa kila kipindi hadi kiasi kimalizike. Lazima yalipe riba ya kila kipindi.",
+      "Calculate": "Kokotoa",
+      "Repayment Schedule": "Ratiba ya marejesho",
+      "Installments": "Awamu",
+      "Total Principal": "Jumla ya mtaji",
+      "Total Interest": "Jumla ya riba",
+      "Total Repayment": "Jumla ya marejesho",
+      "Interest Due": "Riba inayodaiwa",
+      "Total": "Jumla",
+      "Actual": "Halisi",
+      "mustBeGreaterThanZero": "Lazima iwe zaidi ya 0",
+      "maxDecimals": "Tumia nafasi za desimali zisizozidi {{decimals}}",
+      "periodRange": "Weka namba kamili kuanzia 1 hadi {{max}}",
+      "termTooLong": "Muda ni mrefu sana. Tumia awamu zisizozidi {{max}} kwa marudio haya."
     }
   },
   "languages": {
@@ -12096,7 +12132,17 @@
       "unavailable": "Ratiba ya tawi haipatikani.",
       "invalid": "Ratiba ya tawi ina data batili.",
       "error": "Ratiba ya tawi haikuweza kupakiwa."
-    }
+    },
+    "notLinked": "Haijaunganishwa",
+    "linkToCatalog": "Unganisha na orodha",
+    "linkHint": "Huduma itachukua jina na mahitaji kutoka kwenye orodha. Saa zake hazibadiliki.",
+    "offered": "Inatolewa hapa",
+    "requirementCount": "Mahitaji: {{count}}",
+    "requirementsUnavailable": "Mahitaji hayakuweza kupakiwa.",
+    "catalogService": "Huduma ya orodha",
+    "available": "Zinazoweza kuongezwa",
+    "noneAvailable": "Hakuna huduma zinazotumika kwenye orodha zilizobaki kuongeza.",
+    "catalogForbidden": "Huna ruhusa ya kuona orodha ya huduma."
   },
   "depositDetails": {
     "depositAmount": "Kiasi cha kuweka",
@@ -14256,5 +14302,99 @@
     "ordinaryInterest": "Riba ya kawaida",
     "lateInterest": "Riba ya kuchelewa",
     "otherPenalties": "Adhabu nyingine"
+  },
+  "serviceManagement": {
+    "title": "Usimamizi wa huduma",
+    "description": "Bainisha huduma zinazotolewa na matawi na kile ambacho wateja wanapaswa kuwasilisha.",
+    "createTitle": "Unda huduma",
+    "editTitle": "Hariri huduma",
+    "fields": {
+      "code": "Msimbo",
+      "name": "Jina",
+      "category": "Kategoria",
+      "noCategory": "Hakuna kategoria",
+      "description": "Maelezo",
+      "customerInstructions": "Maelekezo kwa mteja",
+      "status": "Hali",
+      "actions": "Vitendo",
+      "type": "Aina",
+      "documentTypes": "Aina za hati zinazokubaliwa",
+      "requirementDescription": "Maelezo yanayoonyeshwa kwa mteja",
+      "mandatory": "Lazima"
+    },
+    "hints": {
+      "code": "Msimbo hauwezi kubadilishwa baada ya huduma kupewa tawi.",
+      "customerInstructions": "Waeleze wateja jinsi ya kujiandaa kwa huduma hii.",
+      "noCategories": "Ili kutoa kategoria, ongeza thamani kwenye msimbo “{{code}}” katika Mfumo > Misimbo.",
+      "categoriesUnavailable": "Kategoria hazikuweza kupakiwa."
+    },
+    "filters": {
+      "search": "Tafuta kwa msimbo au jina",
+      "allCategories": "Kategoria zote",
+      "ALL": "Zote",
+      "ACTIVE": "Zinazotumika",
+      "INACTIVE": "Zisizotumika"
+    },
+    "status": {
+      "active": "Inatumika",
+      "inactive": "Haitumiki"
+    },
+    "actions": {
+      "activate": "Washa",
+      "deactivate": "Zima"
+    },
+    "requirements": {
+      "title": "Mahitaji",
+      "description": "Kile ambacho mteja anapaswa kuwasilisha, kwa mpangilio ulioonyeshwa.",
+      "add": "Ongeza hitaji",
+      "item": "Hitaji {{number}}",
+      "moveUp": "Sogeza hitaji {{number}} juu",
+      "moveDown": "Sogeza hitaji {{number}} chini",
+      "remove": "Ondoa hitaji {{number}}",
+      "empty": "Huduma hii bado haina mahitaji.",
+      "documentTypesUnavailable": "Aina za hati hazikuweza kupakiwa. Chaguo zilizopo zimehifadhiwa."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "Hati ya utambulisho",
+      "PROOF_OF_ADDRESS": "Uthibitisho wa anwani",
+      "REFERENCE_NUMBER": "Nambari ya kumbukumbu",
+      "DOCUMENT": "Hati",
+      "OTHER": "Nyingine"
+    },
+    "states": {
+      "loading": "Inapakia huduma…",
+      "loadingService": "Inapakia huduma…",
+      "unavailable": "Katalogi ya huduma haipatikani kwenye seva hii.",
+      "empty": "Hakuna huduma zilizoundwa bado.",
+      "noMatches": "Hakuna huduma zinazolingana na vichujio."
+    },
+    "dialogs": {
+      "activateTitle": "Washa huduma",
+      "activate": "Ungependa “{{name}}” ipatikane tena kwa matawi",
+      "deactivateTitle": "Zima huduma",
+      "deactivate": "Ungependa kuacha kutoa “{{name}}” katika matawi yote",
+      "inUseTitle": "Huduma hii inatumika",
+      "deactivateInstead": "“{{name}}” imepewa angalau tawi moja, kwa hivyo haiwezi kufutwa. Ungependa kuizima badala yake"
+    },
+    "notices": {
+      "activated": "“{{name}}” inatumika.",
+      "deactivated": "“{{name}}” haitumiki.",
+      "deleted": "“{{name}}” imefutwa.",
+      "inUse": "“{{name}}” imepewa angalau tawi moja, kwa hivyo haiwezi kufutwa. Mwombe mtu anayeweza kuhariri huduma aizime.",
+      "inUseInactive": "“{{name}}” imepewa angalau tawi moja, kwa hivyo haiwezi kufutwa. Tayari haitumiki."
+    },
+    "errors": {
+      "required": "Sehemu hii inahitajika.",
+      "duplicate": "Huduma nyingine tayari inatumia msimbo huu.",
+      "immutable": "Msimbo hauwezi kubadilishwa kwa sababu huduma hii imepewa tawi. Urudishe kuwa “{{code}}”.",
+      "load": "Huduma hazikuweza kupakiwa.",
+      "loadService": "Huduma haikuweza kupakiwa.",
+      "notFound": "Huduma hii haipo tena.",
+      "change": "Mabadiliko hayakuweza kufanywa.",
+      "changeUnknown": "Seva haikuthibitisha badiliko, kwa hivyo huenda limefanyika au la. Kagua orodha kabla ya kujaribu tena.",
+      "save": "Huduma haikuweza kuhifadhiwa.",
+      "partlySaved": "Ni baadhi tu ya mabadiliko yaliyohifadhiwa. Hifadhi tena ili kumaliza.",
+      "outcomeUnknown": "Seva haikuthibitisha badiliko la mwisho, kwa hivyo huenda limehifadhiwa au la. Rudi kwenye orodha na ufungue huduma tena kabla ya kufanya mabadiliko zaidi."
+    }
   }
 }

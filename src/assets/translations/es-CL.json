@@ -5735,7 +5735,9 @@
       "Bank Name": "Nombre del banco",
       "Bounced": "Rebotado",
       "Add Post-Dated Checks": "Agregar cheques a fecha",
-      "Replacement Check Number": "Número del cheque de reemplazo"
+      "Replacement Check Number": "Número del cheque de reemplazo",
+      "Paid in Advance": "Pagado por anticipado",
+      "Refund Method": "Forma de reembolso"
     },
     "links": {
       "Community": "Comunidad",
@@ -5896,7 +5898,8 @@
       "Interbank Transfer": "Transferencia interbancaria",
       "Reporting Dashboard": "Panel de reportes",
       "Modify Approved Amount": "Modificar monto aprobado",
-      "Modify Available Disbursement Amount": "Modificar monto disponible para desembolso"
+      "Modify Available Disbursement Amount": "Modificar monto disponible para desembolso",
+      "Refund Advance Payment": "Reembolsar pago anticipado"
     },
     "placeholders": {
       "Add new server": "Agregar nuevo servidor",
@@ -7378,7 +7381,13 @@
       "Only one check per installment": "Cada cuota solo puede tener un cheque.",
       "Check numbers must be unique": "Cada cheque necesita un número de cheque distinto.",
       "Post-dated checks could not be loaded": "No se pudieron cargar los cheques a fecha.",
-      "Post-dated checks are only available for loans": "Los cheques a fecha solo están disponibles para préstamos."
+      "Post-dated checks are only available for loans": "Los cheques a fecha solo están disponibles para préstamos.",
+      "Nothing was paid in advance on this loan": "No hay pagos anticipados en este préstamo.",
+      "The savings accounts could not be loaded": "No se pudieron cargar las cuentas de ahorro.",
+      "The client has no active savings account in the loan currency": "El cliente no tiene una cuenta de ahorro activa en la moneda del préstamo.",
+      "Outstanding after the refund": "Después de este reembolso quedan pendientes {{amount}}.",
+      "This refund cannot be undone": "Este reembolso no se puede deshacer.",
+      "Refund of an advance payment": "Reembolso de un pago anticipado"
     },
     "permissions": {
       "actions": {
@@ -7720,7 +7729,8 @@
       "identityDescriptionsUpdateFailed": "Algunas descripciones de identidad no se pudieron actualizar.",
       "unableToAdjustDiscountFee": "No se pudo ajustar la comisión de descuento.",
       "Approved amount changed": "Monto aprobado modificado",
-      "Available disbursement amount changed": "Monto disponible para desembolso modificado"
+      "Available disbursement amount changed": "Monto disponible para desembolso modificado",
+      "Advance payment refunded": "Pago anticipado reembolsado"
     },
     "selections": {
       "standingInstructions": {
@@ -8252,6 +8262,32 @@
     "numberStepper": {
       "decrease": "Disminuir {{label}}",
       "increase": "Aumentar {{label}}"
+    },
+    "payoffCalculator": {
+      "title": "Calculadora de liquidación",
+      "intro": "Obtenga una vista previa de un calendario de pagos sin crear un préstamo. Ingrese el monto, la tasa de interés y la fecha de inicio, y luego el número de cuotas o el pago por periodo.",
+      "Weeks": "Semanas",
+      "Months": "Meses",
+      "Annual Interest Rate": "Tasa de interés anual",
+      "Frequency Unit": "Periodo",
+      "Calculate by": "Calcular por",
+      "Number of installments": "Número de cuotas",
+      "Fixed payment": "Pago fijo",
+      "Payment per period": "Pago por periodo",
+      "fixedPaymentHint": "Se paga cada periodo hasta liquidar el monto. Debe cubrir el interés de cada periodo.",
+      "Calculate": "Calcular",
+      "Repayment Schedule": "Calendario de pagos",
+      "Installments": "Cuotas",
+      "Total Principal": "Capital total",
+      "Total Interest": "Interés total",
+      "Total Repayment": "Pago total",
+      "Interest Due": "Interés a pagar",
+      "Total": "Total",
+      "Actual": "Real",
+      "mustBeGreaterThanZero": "Debe ser mayor que 0",
+      "maxDecimals": "Use como máximo {{decimals}} decimales",
+      "periodRange": "Ingrese un número entero de 1 a {{max}}",
+      "termTooLong": "El plazo es demasiado largo. Use como máximo {{max}} cuotas para esta frecuencia."
     }
   },
   "languages": {
@@ -11943,7 +11979,17 @@
       "unavailable": "Horario de la sucursal no disponible.",
       "invalid": "El horario de la sucursal contiene datos no válidos.",
       "error": "No se pudo cargar el horario de la sucursal."
-    }
+    },
+    "notLinked": "Sin vincular",
+    "linkToCatalog": "Vincular al catálogo",
+    "linkHint": "El servicio tomará su nombre y requisitos del catálogo. Su horario no cambia.",
+    "offered": "Se ofrece aquí",
+    "requirementCount": "Requisitos: {{count}}",
+    "requirementsUnavailable": "No se pudieron cargar los requisitos.",
+    "catalogService": "Servicio del catálogo",
+    "available": "Disponibles para agregar",
+    "noneAvailable": "No quedan servicios activos del catálogo por agregar.",
+    "catalogForbidden": "No tiene permiso para ver el catálogo de servicios."
   },
   "depositDetails": {
     "depositAmount": "Monto a depositar",
@@ -14103,5 +14149,99 @@
     "ordinaryInterest": "Interés ordinario",
     "lateInterest": "Interés moratorio",
     "otherPenalties": "Otras penalizaciones"
+  },
+  "serviceManagement": {
+    "title": "Gestión de servicios",
+    "description": "Defina los servicios que ofrecen las sucursales y lo que deben presentar los clientes.",
+    "createTitle": "Crear servicio",
+    "editTitle": "Editar servicio",
+    "fields": {
+      "code": "Código",
+      "name": "Nombre",
+      "category": "Categoría",
+      "noCategory": "Sin categoría",
+      "description": "Descripción",
+      "customerInstructions": "Instrucciones para el cliente",
+      "status": "Estado",
+      "actions": "Acciones",
+      "type": "Tipo",
+      "documentTypes": "Tipos de documento aceptados",
+      "requirementDescription": "Descripción que verá el cliente",
+      "mandatory": "Obligatorio"
+    },
+    "hints": {
+      "code": "El código no se puede cambiar una vez que el servicio se asigna a una sucursal.",
+      "customerInstructions": "Indique a los clientes cómo prepararse para este servicio.",
+      "noCategories": "Para ofrecer categorías, agregue valores al código «{{code}}» en Sistema > Códigos.",
+      "categoriesUnavailable": "No se pudieron cargar las categorías."
+    },
+    "filters": {
+      "search": "Buscar por código o nombre",
+      "allCategories": "Todas las categorías",
+      "ALL": "Todos",
+      "ACTIVE": "Activos",
+      "INACTIVE": "Inactivos"
+    },
+    "status": {
+      "active": "Activo",
+      "inactive": "Inactivo"
+    },
+    "actions": {
+      "activate": "Activar",
+      "deactivate": "Desactivar"
+    },
+    "requirements": {
+      "title": "Requisitos",
+      "description": "Lo que debe presentar el cliente, en el orden mostrado.",
+      "add": "Agregar requisito",
+      "item": "Requisito {{number}}",
+      "moveUp": "Subir el requisito {{number}}",
+      "moveDown": "Bajar el requisito {{number}}",
+      "remove": "Quitar el requisito {{number}}",
+      "empty": "Este servicio aún no tiene requisitos.",
+      "documentTypesUnavailable": "No se pudieron cargar los tipos de documento. Se conservan las selecciones existentes."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "Documento de identidad",
+      "PROOF_OF_ADDRESS": "Comprobante de domicilio",
+      "REFERENCE_NUMBER": "Número de referencia",
+      "DOCUMENT": "Documento",
+      "OTHER": "Otro"
+    },
+    "states": {
+      "loading": "Cargando servicios…",
+      "loadingService": "Cargando servicio…",
+      "unavailable": "El catálogo de servicios no está disponible en este servidor.",
+      "empty": "Aún no se han creado servicios.",
+      "noMatches": "Ningún servicio coincide con los filtros."
+    },
+    "dialogs": {
+      "activateTitle": "Activar servicio",
+      "activate": "¿Volver a ofrecer «{{name}}» a las sucursales",
+      "deactivateTitle": "Desactivar servicio",
+      "deactivate": "¿Dejar de ofrecer «{{name}}» en todas las sucursales",
+      "inUseTitle": "Este servicio está en uso",
+      "deactivateInstead": "«{{name}}» está asignado al menos a una sucursal, por lo que no se puede eliminar. ¿Desactivarlo en su lugar"
+    },
+    "notices": {
+      "activated": "«{{name}}» está activo.",
+      "deactivated": "«{{name}}» está inactivo.",
+      "deleted": "Se eliminó «{{name}}».",
+      "inUse": "«{{name}}» está asignado al menos a una sucursal, por lo que no se puede eliminar. Pida a alguien que pueda editar servicios que lo desactive.",
+      "inUseInactive": "«{{name}}» está asignado al menos a una sucursal, por lo que no se puede eliminar. Ya está inactivo."
+    },
+    "errors": {
+      "required": "Este campo es obligatorio.",
+      "duplicate": "Otro servicio ya usa este código.",
+      "immutable": "El código no se puede cambiar porque este servicio se asignó a una sucursal. Vuelva a escribir «{{code}}».",
+      "load": "No se pudieron cargar los servicios.",
+      "loadService": "No se pudo cargar el servicio.",
+      "notFound": "Este servicio ya no existe.",
+      "change": "No se pudo realizar el cambio.",
+      "changeUnknown": "El servidor no confirmó el cambio, por lo que podría no haberse realizado. Revise la lista antes de intentarlo de nuevo.",
+      "save": "No se pudo guardar el servicio.",
+      "partlySaved": "Solo se guardaron algunos cambios. Guarde de nuevo para terminar.",
+      "outcomeUnknown": "El servidor no confirmó el último cambio, por lo que podría no haberse guardado. Vuelva a la lista y abra el servicio de nuevo antes de hacer más cambios."
+    }
   }
 }

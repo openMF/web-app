@@ -5735,7 +5735,9 @@
       "Bank Name": "Bankas nosaukums",
       "Bounced": "Atgriezts",
       "Add Post-Dated Checks": "Pievienot vēlāk datētus čekus",
-      "Replacement Check Number": "Aizstājējčeka numurs"
+      "Replacement Check Number": "Aizstājējčeka numurs",
+      "Paid in Advance": "Samaksāts priekšlaicīgi",
+      "Refund Method": "Atmaksas veids"
     },
     "links": {
       "Community": "kopiena",
@@ -5896,7 +5898,8 @@
       "Reporting Dashboard": "Pārskatu panelis",
       "Assign Staff": "Piešķirt darbinieku",
       "Modify Approved Amount": "Mainīt apstiprināto summu",
-      "Modify Available Disbursement Amount": "Mainīt izmaksai pieejamo summu"
+      "Modify Available Disbursement Amount": "Mainīt izmaksai pieejamo summu",
+      "Refund Advance Payment": "Atmaksāt priekšlaicīgo maksājumu"
     },
     "placeholders": {
       "Add new server": "Pievienot jaunu serveri",
@@ -7378,7 +7381,13 @@
       "Only one check per installment": "Katrai iemaksai var būt tikai viens čeks.",
       "Check numbers must be unique": "Katram čekam vajadzīgs cits čeka numurs.",
       "Post-dated checks could not be loaded": "Neizdevās ielādēt vēlāk datētos čekus.",
-      "Post-dated checks are only available for loans": "Vēlāk datēti čeki ir pieejami tikai aizdevumiem."
+      "Post-dated checks are only available for loans": "Vēlāk datēti čeki ir pieejami tikai aizdevumiem.",
+      "Nothing was paid in advance on this loan": "Šim aizdevumam nekas nav samaksāts priekšlaicīgi.",
+      "The savings accounts could not be loaded": "Neizdevās ielādēt krājkontus.",
+      "The client has no active savings account in the loan currency": "Klientam nav aktīva krājkonta aizdevuma valūtā.",
+      "Outstanding after the refund": "Pēc šīs atmaksas nesamaksāti paliks {{amount}}.",
+      "This refund cannot be undone": "Šo atmaksu nevar atsaukt.",
+      "Refund of an advance payment": "Priekšlaicīga maksājuma atmaksa"
     },
     "permissions": {
       "actions": {
@@ -7720,7 +7729,8 @@
       "identityDescriptionsUpdateFailed": "Dažus identitātes dokumentu aprakstus neizdevās atjaunināt.",
       "unableToAdjustDiscountFee": "Neizdevās koriģēt atlaides maksu.",
       "Approved amount changed": "Apstiprinātā summa mainīta",
-      "Available disbursement amount changed": "Izmaksai pieejamā summa mainīta"
+      "Available disbursement amount changed": "Izmaksai pieejamā summa mainīta",
+      "Advance payment refunded": "Priekšlaicīgais maksājums atmaksāts"
     },
     "selections": {
       "standingInstructions": {
@@ -8252,6 +8262,32 @@
     "numberStepper": {
       "decrease": "Samazināt: {{label}}",
       "increase": "Palielināt: {{label}}"
+    },
+    "payoffCalculator": {
+      "title": "Atmaksas kalkulators",
+      "intro": "Priekšskatiet atmaksas grafiku, neizveidojot aizdevumu. Ievadiet summu, procentu likmi un sākuma datumu, pēc tam iemaksu skaitu vai maksājumu par periodu.",
+      "Weeks": "Nedēļas",
+      "Months": "Mēneši",
+      "Annual Interest Rate": "Gada procentu likme",
+      "Frequency Unit": "Periods",
+      "Calculate by": "Aprēķināt pēc",
+      "Number of installments": "Iemaksu skaits",
+      "Fixed payment": "Fiksēts maksājums",
+      "Payment per period": "Maksājums par periodu",
+      "fixedPaymentHint": "Maksā katru periodu, līdz summa ir atmaksāta. Tam jāsedz katra perioda procenti.",
+      "Calculate": "Aprēķināt",
+      "Repayment Schedule": "Atmaksas grafiks",
+      "Installments": "Iemaksas",
+      "Total Principal": "Pamatsumma kopā",
+      "Total Interest": "Procenti kopā",
+      "Total Repayment": "Atmaksa kopā",
+      "Interest Due": "Maksājamie procenti",
+      "Total": "Kopā",
+      "Actual": "Faktiskais",
+      "mustBeGreaterThanZero": "Jābūt lielākam par 0",
+      "maxDecimals": "Izmantojiet ne vairāk kā {{decimals}} decimāldaļas",
+      "periodRange": "Ievadiet veselu skaitli no 1 līdz {{max}}",
+      "termTooLong": "Termiņš ir pārāk garš. Šim biežumam izmantojiet ne vairāk kā {{max}} iemaksas."
     }
   },
   "languages": {
@@ -12096,7 +12132,17 @@
       "unavailable": "Filiāles grafiks nav pieejams.",
       "invalid": "Filiāles grafikā ir nederīgi dati.",
       "error": "Filiāles grafiku neizdevās ielādēt."
-    }
+    },
+    "notLinked": "Nav saistīts",
+    "linkToCatalog": "Saistīt ar katalogu",
+    "linkHint": "Pakalpojums pārņems nosaukumu un prasības no kataloga. Tā darba laiks nemainīsies.",
+    "offered": "Pieejams šeit",
+    "requirementCount": "Prasības: {{count}}",
+    "requirementsUnavailable": "Prasības neizdevās ielādēt.",
+    "catalogService": "Kataloga pakalpojums",
+    "available": "Var pievienot",
+    "noneAvailable": "Katalogā vairs nav aktīvu pakalpojumu, ko pievienot.",
+    "catalogForbidden": "Jums nav atļaujas skatīt pakalpojumu katalogu."
   },
   "depositDetails": {
     "depositAmount": "Iemaksas summa",
@@ -14256,5 +14302,99 @@
     "ordinaryInterest": "Parastie procenti",
     "lateInterest": "Nokavējuma procenti",
     "otherPenalties": "Citi sodi"
+  },
+  "serviceManagement": {
+    "title": "Pakalpojumu pārvaldība",
+    "description": "Nosakiet filiāļu piedāvātos pakalpojumus un to, kas klientiem jāuzrāda.",
+    "createTitle": "Izveidot pakalpojumu",
+    "editTitle": "Rediģēt pakalpojumu",
+    "fields": {
+      "code": "Kods",
+      "name": "Nosaukums",
+      "category": "Kategorija",
+      "noCategory": "Bez kategorijas",
+      "description": "Apraksts",
+      "customerInstructions": "Norādījumi klientam",
+      "status": "Statuss",
+      "actions": "Darbības",
+      "type": "Veids",
+      "documentTypes": "Pieņemamie dokumentu veidi",
+      "requirementDescription": "Klientam redzamais apraksts",
+      "mandatory": "Obligāts"
+    },
+    "hints": {
+      "code": "Kodu nevar mainīt, kad pakalpojums ir piešķirts filiālei.",
+      "customerInstructions": "Pastāstiet klientiem, kā sagatavoties šim pakalpojumam.",
+      "noCategories": "Lai piedāvātu kategorijas, pievienojiet vērtības kodam “{{code}}” sadaļā Sistēma > Kodi.",
+      "categoriesUnavailable": "Kategorijas neizdevās ielādēt."
+    },
+    "filters": {
+      "search": "Meklēt pēc koda vai nosaukuma",
+      "allCategories": "Visas kategorijas",
+      "ALL": "Visi",
+      "ACTIVE": "Aktīvie",
+      "INACTIVE": "Neaktīvie"
+    },
+    "status": {
+      "active": "Aktīvs",
+      "inactive": "Neaktīvs"
+    },
+    "actions": {
+      "activate": "Aktivizēt",
+      "deactivate": "Deaktivizēt"
+    },
+    "requirements": {
+      "title": "Prasības",
+      "description": "Kas klientam jāuzrāda, norādītajā secībā.",
+      "add": "Pievienot prasību",
+      "item": "Prasība {{number}}",
+      "moveUp": "Pārvietot prasību {{number}} uz augšu",
+      "moveDown": "Pārvietot prasību {{number}} uz leju",
+      "remove": "Noņemt prasību {{number}}",
+      "empty": "Šim pakalpojumam vēl nav prasību.",
+      "documentTypesUnavailable": "Dokumentu veidus neizdevās ielādēt. Esošā izvēle tiek saglabāta."
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "Personu apliecinošs dokuments",
+      "PROOF_OF_ADDRESS": "Adreses apliecinājums",
+      "REFERENCE_NUMBER": "Atsauces numurs",
+      "DOCUMENT": "Dokuments",
+      "OTHER": "Cits"
+    },
+    "states": {
+      "loading": "Notiek pakalpojumu ielāde…",
+      "loadingService": "Notiek pakalpojuma ielāde…",
+      "unavailable": "Pakalpojumu katalogs šajā serverī nav pieejams.",
+      "empty": "Vēl nav izveidots neviens pakalpojums.",
+      "noMatches": "Neviens pakalpojums neatbilst filtriem."
+    },
+    "dialogs": {
+      "activateTitle": "Aktivizēt pakalpojumu",
+      "activate": "Atkal padarīt “{{name}}” pieejamu filiālēm",
+      "deactivateTitle": "Deaktivizēt pakalpojumu",
+      "deactivate": "Pārtraukt piedāvāt “{{name}}” visās filiālēs",
+      "inUseTitle": "Šis pakalpojums tiek izmantots",
+      "deactivateInstead": "“{{name}}” ir piešķirts vismaz vienai filiālei, tāpēc to nevar dzēst. Vai tā vietā to deaktivizēt"
+    },
+    "notices": {
+      "activated": "“{{name}}” ir aktīvs.",
+      "deactivated": "“{{name}}” ir neaktīvs.",
+      "deleted": "“{{name}}” ir izdzēsts.",
+      "inUse": "“{{name}}” ir piešķirts vismaz vienai filiālei, tāpēc to nevar dzēst. Lūdziet kādam, kurš var rediģēt pakalpojumus, to deaktivizēt.",
+      "inUseInactive": "“{{name}}” ir piešķirts vismaz vienai filiālei, tāpēc to nevar dzēst. Tas jau ir neaktīvs."
+    },
+    "errors": {
+      "required": "Šis lauks ir obligāts.",
+      "duplicate": "Šo kodu jau izmanto cits pakalpojums.",
+      "immutable": "Kodu nevar mainīt, jo šis pakalpojums ir piešķirts filiālei. Atjaunojiet “{{code}}”.",
+      "load": "Pakalpojumus neizdevās ielādēt.",
+      "loadService": "Pakalpojumu neizdevās ielādēt.",
+      "notFound": "Šis pakalpojums vairs nepastāv.",
+      "change": "Izmaiņas neizdevās veikt.",
+      "changeUnknown": "Serveris neapstiprināja izmaiņas, tāpēc tās var būt vai nebūt veiktas. Pirms mēģināt vēlreiz, pārbaudiet sarakstu.",
+      "save": "Pakalpojumu neizdevās saglabāt.",
+      "partlySaved": "Saglabāta tikai daļa izmaiņu. Saglabājiet vēlreiz, lai pabeigtu.",
+      "outcomeUnknown": "Serveris neapstiprināja pēdējās izmaiņas, tāpēc tās var būt vai nebūt saglabātas. Pirms turpināt, atgriezieties sarakstā un atveriet pakalpojumu vēlreiz."
+    }
   }
 }

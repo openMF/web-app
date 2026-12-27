@@ -5735,7 +5735,9 @@
       "Bank Name": "बैंकको नाम",
       "Bounced": "बाउन्स भएको",
       "Add Post-Dated Checks": "पोस्ट-डेटेड चेकहरू थप्नुहोस्",
-      "Replacement Check Number": "सट्टाको चेक नम्बर"
+      "Replacement Check Number": "सट्टाको चेक नम्बर",
+      "Paid in Advance": "अग्रिम भुक्तानी गरिएको",
+      "Refund Method": "फिर्ता गर्ने तरिका"
     },
     "links": {
       "Community": "समुदाय",
@@ -5896,7 +5898,8 @@
       "Interbank Transfer": "अन्तर-बैंक स्थानान्तरण",
       "Reporting Dashboard": "प्रतिवेदन ड्यासबोर्ड",
       "Modify Approved Amount": "स्वीकृत रकम परिवर्तन गर्नुहोस्",
-      "Modify Available Disbursement Amount": "वितरणका लागि उपलब्ध रकम परिवर्तन गर्नुहोस्"
+      "Modify Available Disbursement Amount": "वितरणका लागि उपलब्ध रकम परिवर्तन गर्नुहोस्",
+      "Refund Advance Payment": "अग्रिम भुक्तानी फिर्ता गर्नुहोस्"
     },
     "placeholders": {
       "Add new server": "नयाँ सर्भर थप्नुहोस्",
@@ -7378,7 +7381,13 @@
       "Only one check per installment": "प्रत्येक किस्ताका लागि एउटा मात्र चेक हुन सक्छ।",
       "Check numbers must be unique": "प्रत्येक चेकको चेक नम्बर फरक हुनुपर्छ।",
       "Post-dated checks could not be loaded": "पोस्ट-डेटेड चेकहरू लोड गर्न सकिएन।",
-      "Post-dated checks are only available for loans": "पोस्ट-डेटेड चेकहरू ऋणका लागि मात्र उपलब्ध छन्।"
+      "Post-dated checks are only available for loans": "पोस्ट-डेटेड चेकहरू ऋणका लागि मात्र उपलब्ध छन्।",
+      "Nothing was paid in advance on this loan": "यस ऋणमा कुनै अग्रिम भुक्तानी गरिएको छैन।",
+      "The savings accounts could not be loaded": "बचत खाताहरू लोड गर्न सकिएन।",
+      "The client has no active savings account in the loan currency": "ग्राहकसँग ऋणको मुद्रामा सक्रिय बचत खाता छैन।",
+      "Outstanding after the refund": "यो फिर्तापछि {{amount}} बाँकी रहनेछ।",
+      "This refund cannot be undone": "यो फिर्ता रद्द गर्न सकिँदैन।",
+      "Refund of an advance payment": "अग्रिम भुक्तानीको फिर्ता"
     },
     "permissions": {
       "actions": {
@@ -7720,7 +7729,8 @@
       "identityDescriptionsUpdateFailed": "केही पहिचान विवरणहरू अद्यावधिक गर्न असफल भए।",
       "unableToAdjustDiscountFee": "छुट शुल्क समायोजन गर्न सकिएन।",
       "Approved amount changed": "स्वीकृत रकम परिवर्तन गरियो",
-      "Available disbursement amount changed": "वितरणका लागि उपलब्ध रकम परिवर्तन गरियो"
+      "Available disbursement amount changed": "वितरणका लागि उपलब्ध रकम परिवर्तन गरियो",
+      "Advance payment refunded": "अग्रिम भुक्तानी फिर्ता गरियो"
     },
     "selections": {
       "standingInstructions": {
@@ -8252,6 +8262,32 @@
     "numberStepper": {
       "decrease": "{{label}} घटाउनुहोस्",
       "increase": "{{label}} बढाउनुहोस्"
+    },
+    "payoffCalculator": {
+      "title": "भुक्तानी क्याल्कुलेटर",
+      "intro": "ऋण नबनाई भुक्तानी तालिका हेर्नुहोस्। रकम, ब्याज दर र सुरु मिति राख्नुहोस्, त्यसपछि किस्ताको संख्या वा प्रति अवधि भुक्तानी राख्नुहोस्।",
+      "Weeks": "हप्ता",
+      "Months": "महिना",
+      "Annual Interest Rate": "वार्षिक ब्याज दर",
+      "Frequency Unit": "अवधि",
+      "Calculate by": "गणनाको आधार",
+      "Number of installments": "किस्ताको संख्या",
+      "Fixed payment": "निश्चित भुक्तानी",
+      "Payment per period": "प्रति अवधि भुक्तानी",
+      "fixedPaymentHint": "रकम चुक्ता नभएसम्म हरेक अवधि तिरिन्छ। यसले हरेक अवधिको ब्याज ढाक्नुपर्छ।",
+      "Calculate": "गणना गर्नुहोस्",
+      "Repayment Schedule": "भुक्तानी तालिका",
+      "Installments": "किस्ताहरू",
+      "Total Principal": "कुल साँवा",
+      "Total Interest": "कुल ब्याज",
+      "Total Repayment": "कुल भुक्तानी",
+      "Interest Due": "तिर्नुपर्ने ब्याज",
+      "Total": "जम्मा",
+      "Actual": "वास्तविक",
+      "mustBeGreaterThanZero": "० भन्दा ठूलो हुनुपर्छ",
+      "maxDecimals": "बढीमा {{decimals}} दशमलव स्थान प्रयोग गर्नुहोस्",
+      "periodRange": "१ देखि {{max}} सम्मको पूर्ण संख्या राख्नुहोस्",
+      "termTooLong": "अवधि धेरै लामो छ। यो आवृत्तिका लागि बढीमा {{max}} किस्ता प्रयोग गर्नुहोस्।"
     }
   },
   "languages": {
@@ -12096,7 +12132,17 @@
       "unavailable": "शाखाको तालिका उपलब्ध छैन।",
       "invalid": "शाखाको तालिकामा अमान्य डेटा छ।",
       "error": "शाखाको तालिका लोड गर्न सकिएन।"
-    }
+    },
+    "notLinked": "लिङ्क गरिएको छैन",
+    "linkToCatalog": "सूचीसँग लिङ्क गर्नुहोस्",
+    "linkHint": "सेवाले आफ्नो नाम र आवश्यकताहरू सूचीबाट लिनेछ। यसको समय उस्तै रहन्छ।",
+    "offered": "यहाँ उपलब्ध",
+    "requirementCount": "आवश्यकताहरू: {{count}}",
+    "requirementsUnavailable": "आवश्यकताहरू लोड गर्न सकिएन।",
+    "catalogService": "सूचीको सेवा",
+    "available": "थप्न उपलब्ध",
+    "noneAvailable": "थप्नका लागि सूचीमा कुनै सक्रिय सेवा बाँकी छैन।",
+    "catalogForbidden": "तपाईंलाई सेवा सूची हेर्ने अनुमति छैन।"
   },
   "depositDetails": {
     "depositAmount": "जम्मा गर्ने रकम",
@@ -14256,5 +14302,99 @@
     "ordinaryInterest": "साधारण ब्याज",
     "lateInterest": "विलम्ब ब्याज",
     "otherPenalties": "अन्य जरिवाना"
+  },
+  "serviceManagement": {
+    "title": "सेवा व्यवस्थापन",
+    "description": "शाखाहरूले प्रदान गर्ने सेवाहरू र ग्राहकले पेश गर्नुपर्ने कुराहरू परिभाषित गर्नुहोस्।",
+    "createTitle": "सेवा सिर्जना गर्नुहोस्",
+    "editTitle": "सेवा सम्पादन गर्नुहोस्",
+    "fields": {
+      "code": "कोड",
+      "name": "नाम",
+      "category": "श्रेणी",
+      "noCategory": "श्रेणी छैन",
+      "description": "विवरण",
+      "customerInstructions": "ग्राहकका लागि निर्देशन",
+      "status": "स्थिति",
+      "actions": "कार्यहरू",
+      "type": "प्रकार",
+      "documentTypes": "स्वीकृत कागजातका प्रकार",
+      "requirementDescription": "ग्राहकलाई देखाइने विवरण",
+      "mandatory": "अनिवार्य"
+    },
+    "hints": {
+      "code": "सेवा शाखालाई तोकिएपछि कोड परिवर्तन गर्न सकिँदैन।",
+      "customerInstructions": "यो सेवाका लागि कसरी तयारी गर्ने भनेर ग्राहकलाई बताउनुहोस्।",
+      "noCategories": "श्रेणीहरू उपलब्ध गराउन प्रणाली > कोडहरूमा “{{code}}” कोडमा मानहरू थप्नुहोस्।",
+      "categoriesUnavailable": "श्रेणीहरू लोड गर्न सकिएन।"
+    },
+    "filters": {
+      "search": "कोड वा नामबाट खोज्नुहोस्",
+      "allCategories": "सबै श्रेणीहरू",
+      "ALL": "सबै",
+      "ACTIVE": "सक्रिय",
+      "INACTIVE": "निष्क्रिय"
+    },
+    "status": {
+      "active": "सक्रिय",
+      "inactive": "निष्क्रिय"
+    },
+    "actions": {
+      "activate": "सक्रिय गर्नुहोस्",
+      "deactivate": "निष्क्रिय गर्नुहोस्"
+    },
+    "requirements": {
+      "title": "आवश्यकताहरू",
+      "description": "ग्राहकले पेश गर्नुपर्ने कुराहरू, देखाइएको क्रममा।",
+      "add": "आवश्यकता थप्नुहोस्",
+      "item": "आवश्यकता {{number}}",
+      "moveUp": "आवश्यकता {{number}} माथि सार्नुहोस्",
+      "moveDown": "आवश्यकता {{number}} तल सार्नुहोस्",
+      "remove": "आवश्यकता {{number}} हटाउनुहोस्",
+      "empty": "यो सेवाको अहिलेसम्म कुनै आवश्यकता छैन।",
+      "documentTypesUnavailable": "कागजातका प्रकारहरू लोड गर्न सकिएन। अवस्थित छनोटहरू कायम राखिन्छन्।"
+    },
+    "types": {
+      "IDENTITY_DOCUMENT": "परिचय कागजात",
+      "PROOF_OF_ADDRESS": "ठेगानाको प्रमाण",
+      "REFERENCE_NUMBER": "सन्दर्भ नम्बर",
+      "DOCUMENT": "कागजात",
+      "OTHER": "अन्य"
+    },
+    "states": {
+      "loading": "सेवाहरू लोड हुँदैछन्…",
+      "loadingService": "सेवा लोड हुँदैछ…",
+      "unavailable": "यो सर्भरमा सेवा सूची उपलब्ध छैन।",
+      "empty": "अहिलेसम्म कुनै सेवा सिर्जना गरिएको छैन।",
+      "noMatches": "फिल्टरसँग मिल्ने कुनै सेवा छैन।"
+    },
+    "dialogs": {
+      "activateTitle": "सेवा सक्रिय गर्नुहोस्",
+      "activate": "“{{name}}” लाई शाखाहरूका लागि फेरि उपलब्ध गराउने",
+      "deactivateTitle": "सेवा निष्क्रिय गर्नुहोस्",
+      "deactivate": "सबै शाखामा “{{name}}” प्रदान गर्न रोक्ने",
+      "inUseTitle": "यो सेवा प्रयोगमा छ",
+      "deactivateInstead": "“{{name}}” कम्तीमा एउटा शाखालाई तोकिएको छ, त्यसैले मेटाउन सकिँदैन। यसको सट्टा निष्क्रिय गर्ने"
+    },
+    "notices": {
+      "activated": "“{{name}}” सक्रिय छ।",
+      "deactivated": "“{{name}}” निष्क्रिय छ।",
+      "deleted": "“{{name}}” मेटाइयो।",
+      "inUse": "“{{name}}” कम्तीमा एउटा शाखालाई तोकिएको छ, त्यसैले मेटाउन सकिँदैन। सेवा सम्पादन गर्न सक्ने व्यक्तिलाई यसलाई निष्क्रिय गर्न भन्नुहोस्।",
+      "inUseInactive": "“{{name}}” कम्तीमा एउटा शाखालाई तोकिएको छ, त्यसैले मेटाउन सकिँदैन। यो पहिले नै निष्क्रिय छ।"
+    },
+    "errors": {
+      "required": "यो क्षेत्र आवश्यक छ।",
+      "duplicate": "यो कोड अर्को सेवाले पहिले नै प्रयोग गरेको छ।",
+      "immutable": "यो सेवा शाखालाई तोकिएकाले कोड परिवर्तन गर्न सकिँदैन। यसलाई “{{code}}” मै फर्काउनुहोस्।",
+      "load": "सेवाहरू लोड गर्न सकिएन।",
+      "loadService": "सेवा लोड गर्न सकिएन।",
+      "notFound": "यो सेवा अब अस्तित्वमा छैन।",
+      "change": "परिवर्तन गर्न सकिएन।",
+      "changeUnknown": "सर्भरले परिवर्तन पुष्टि गरेन, त्यसैले त्यो भएको वा नभएको हुन सक्छ। फेरि प्रयास गर्नुअघि सूची जाँच गर्नुहोस्।",
+      "save": "सेवा सुरक्षित गर्न सकिएन।",
+      "partlySaved": "केही परिवर्तनहरू मात्र सुरक्षित भए। पूरा गर्न फेरि सुरक्षित गर्नुहोस्।",
+      "outcomeUnknown": "सर्भरले अन्तिम परिवर्तन पुष्टि गरेन, त्यसैले त्यो सुरक्षित भएको वा नभएको हुन सक्छ। थप परिवर्तन गर्नुअघि सूचीमा फर्केर सेवा फेरि खोल्नुहोस्।"
+    }
   }
 }

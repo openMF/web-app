@@ -430,6 +430,7 @@ export class TransactionsTabComponent extends LoanProductBaseComponent implement
       2,
       4,
       9,
+      18,
       20,
       21,
       22,

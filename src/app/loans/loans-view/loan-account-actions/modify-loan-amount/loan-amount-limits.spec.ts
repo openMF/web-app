@@ -282,6 +282,95 @@ describe('loan amount limits', () => {
       expect(limits.minApprovedAmount).toBe(0.3);
     });
 
+    describe('minimum approved amount with many pending tranches', () => {
+      /** A loan of 100,000 with the given disbursed amount and pending tranches. */
+      function trancheLoan(disbursed: number, pendingTranches: number[], decimalPlaces = 2): LoanAmountLimitsLoan {
+        return {
+          proposedPrincipal: 100000,
+          approvedPrincipal: 100000,
+          status: { active: disbursed > 0 },
+          currency: { decimalPlaces },
+          summary: { totalPrincipal: disbursed },
+          disbursementDetails: pendingTranches.map((principal) => ({
+            principal,
+            actualDisbursementDate: null as unknown
+          }))
+        };
+      }
+
+      // Each of these gained a cent when the amounts were added up one by one before rounding up.
+      it.each([
+        { disbursed: 0, tranches: 36, principal: 100.01, minimum: 3600.36 },
+        { disbursed: 0, tranches: 48, principal: 100.01, minimum: 4800.48 },
+        { disbursed: 1234.56, tranches: 40, principal: 100.01, minimum: 5234.96 },
+        { disbursed: 1234.56, tranches: 48, principal: 100.01, minimum: 6035.04 },
+        { disbursed: 500.25, tranches: 40, principal: 100.01, minimum: 4500.65 },
+        { disbursed: 999.99, tranches: 48, principal: 100.01, minimum: 5800.47 }
+      ])(
+        'is $minimum for $disbursed disbursed and $tranches pending tranches of $principal',
+        ({ disbursed, tranches, principal, minimum }) => {
+          const limits = computeLoanAmountLimits(
+            trancheLoan(disbursed, Array(tranches).fill(principal)),
+            noOverApplied
+          );
+
+          expect(limits.minApprovedAmount).toBe(minimum);
+        }
+      );
+
+      it('still rounds a fraction of a cent in the pending tranches up', () => {
+        const limits = computeLoanAmountLimits(
+          trancheLoan(0, [
+            ...Array(35).fill(100.01),
+            100.011
+          ]),
+          noOverApplied
+        );
+
+        expect(limits.minApprovedAmount).toBe(3600.37);
+      });
+
+      it('does not add a unit for a currency with three decimals', () => {
+        const limits = computeLoanAmountLimits(trancheLoan(0, Array(36).fill(10.001), 3), noOverApplied);
+
+        expect(limits.minApprovedAmount).toBe(360.036);
+      });
+
+      it('is the exact cent total of the disbursed amount and the pending tranches', () => {
+        // Seeded linear congruential generator, so a failure can be reproduced.
+        let seed = 4766;
+        const random = (limit: number): number => {
+          seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff;
+          // The high bits: the low bits of this generator repeat with a short period.
+          return Math.floor((seed / 2147483648) * limit);
+        };
+        const failures: string[] = [];
+        for (let run = 0; run < 1000; run++) {
+          const disbursedCents = random(2) === 0 ? 0 : random(1000000);
+          const trancheCount = 1 + random(50);
+          // Half of the loans split the rest into equal tranches, the others into random ones.
+          const equalCents = 1 + random(20000);
+          const trancheCents = Array.from({ length: trancheCount }, () =>
+            run % 2 === 0 ? equalCents : 1 + random(100000)
+          );
+          const totalCents = trancheCents.reduce((sum, cents) => sum + cents, disbursedCents);
+          const limits = computeLoanAmountLimits(
+            trancheLoan(
+              disbursedCents / 100,
+              trancheCents.map((cents) => cents / 100)
+            ),
+            noOverApplied
+          );
+
+          if (limits.minApprovedAmount !== totalCents / 100) {
+            failures.push(`${disbursedCents / 100} + ${trancheCount} tranches: ${limits.minApprovedAmount}`);
+          }
+        }
+
+        expect(failures).toEqual([]);
+      });
+    });
+
     it('never offers a negative available amount', () => {
       const limits = computeLoanAmountLimits({ ...activeTrancheLoan, approvedPrincipal: 9000 }, noOverApplied);
 

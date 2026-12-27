@@ -6,67 +6,239 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container m-b-20 layout-row layout-align-end gap-20px" [routerLink]="['add']">
-  <div #buttonAddRole class="in-block">
-    <button mat-raised-button color="primary">
-      <fa-icon icon="plus" class="m-r-10"></fa-icon>
-      {{ 'labels.buttons.Add Role' | translate }}
-    </button>
-  </div>
-</div>
+<div class="roles">
+  <!-- Summary -->
+  <section class="roles-summary">
+    <span class="roles-summary-icon" aria-hidden="true">
+      <fa-icon icon="user-shield"></fa-icon>
+    </span>
+    <div class="roles-summary-text">
+      <h2 class="roles-summary-title">{{ 'labels.text.Roles and Permissions' | translate }}</h2>
+      <p class="roles-summary-count">
+        {{ 'labels.inputs.Total' | translate }}: <strong>{{ roles().length }}</strong>
+      </p>
+    </div>
+    <div #buttonAddRole>
+      <button mat-raised-button color="primary" [routerLink]="['add']" *mifosxHasPermission="'CREATE_ROLE'">
+        <fa-icon icon="plus" class="roles-icon-start"></fa-icon>
+        {{ 'labels.buttons.Add Role' | translate }}
+      </button>
+    </div>
+  </section>
 
-<div class="container">
-  <div #filter class="layout-row gap-20px">
-    <mat-form-field class="flex-fill">
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)" />
-    </mat-form-field>
-  </div>
+  <div class="roles-body">
+    <div #tableRolesandPermissions class="roles-card mat-elevation-z2">
+      <!-- Search and status -->
+      <div class="roles-toolbar">
+        <div #filter class="roles-search">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <fa-icon matPrefix icon="search" class="roles-search-icon"></fa-icon>
+            <input
+              matInput
+              type="search"
+              [formControl]="searchControl"
+              [placeholder]="'labels.buttons.Search' | translate"
+              [attr.aria-label]="'labels.buttons.Search' | translate"
+            />
+          </mat-form-field>
+        </div>
 
-  <div #tableRolesandPermissions class="mat-elevation-z8">
-    <table mat-table [dataSource]="dataSource" matSort>
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Name' | translate }}</th>
-        <td mat-cell *matCellDef="let role">{{ role.name }}</td>
-      </ng-container>
+        <mat-chip-listbox
+          class="roles-chips"
+          [formControl]="statusControl"
+          [attr.aria-label]="'labels.inputs.Status' | translate"
+          hideSingleSelectionIndicator
+          required
+        >
+          @for (status of statuses; track status) {
+            <mat-chip-option [value]="status">
+              {{ statusLabels[status] | translate }}
+              <span class="roles-chip-count">{{ statusCounts()[status] }}</span>
+            </mat-chip-option>
+          }
+        </mat-chip-listbox>
+      </div>
 
-      <ng-container matColumnDef="description">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Description' | translate }}</th>
-        <td mat-cell *matCellDef="let role">{{ role.description }}</td>
-      </ng-container>
+      <div class="roles-table-wrapper">
+        <table
+          mat-table
+          class="roles-table"
+          [class.roles-table-compact]="selectedRow()"
+          [dataSource]="dataSource"
+          matSort
+          matSortActive="name"
+          matSortDirection="asc"
+          [attr.aria-label]="'labels.text.Roles and Permissions' | translate"
+        >
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Name' | translate }}</th>
+            <td mat-cell *matCellDef="let row" class="roles-name-cell">{{ row.role.name }}</td>
+          </ng-container>
 
-      <ng-container matColumnDef="disabled">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Status' | translate }}</th>
-        <td mat-cell *matCellDef="let role">
-          <div [className]="role.disabled === true ? 'false' : 'true'">
-            <fa-icon
-              [matTooltip]="
-                role.disabled === true ? ('labels.inputs.Disabled' | translate) : ('labels.inputs.Enabled' | translate)
-              "
-              matTooltipPosition="right"
-              icon="circle"
-              size="lg"
-            ></fa-icon>
-          </div>
-        </td>
-      </ng-container>
+          <ng-container matColumnDef="description">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Description' | translate }}</th>
+            <td mat-cell *matCellDef="let row">
+              <div class="roles-description" [title]="row.description">{{ row.description }}</div>
+            </td>
+          </ng-container>
 
-      <ng-container matColumnDef="actions">
-        <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Actions' | translate }}</th>
-        <td mat-cell *matCellDef="let role">
-          @if (role.name !== 'Super user') {
-            <button mat-icon-button color="primary" (click)="routeEdit($event)" [routerLink]="[role.id, 'edit']">
-              <fa-icon icon="edit"> {{ 'labels.buttons.Edit' | translate }} </fa-icon>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Status' | translate }}</th>
+            <td mat-cell *matCellDef="let row">
+              <span class="roles-badge" [class.roles-badge-enabled]="row.status === 'ENABLED'">
+                {{ row.statusLabel }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="roles-actions-cell">
+              <span class="cdk-visually-hidden">{{ 'labels.inputs.Actions' | translate }}</span>
+            </th>
+            <td mat-cell *matCellDef="let row" class="roles-actions-cell">
+              @if (!row.superUser) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  *mifosxHasPermission="'UPDATE_ROLE'"
+                  [routerLink]="[row.role.id, 'edit']"
+                  (click)="$event.stopPropagation()"
+                  (keydown.enter)="$event.stopPropagation()"
+                  [matTooltip]="'labels.buttons.Edit' | translate"
+                  [attr.aria-label]="('labels.buttons.Edit' | translate) + ' ' + row.role.name"
+                >
+                  <fa-icon icon="edit"></fa-icon>
+                </button>
+              }
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns"
+            class="roles-row"
+            [class.roles-row-selected]="row.role.id === selectedId()"
+            tabindex="0"
+            [attr.aria-selected]="row.role.id === selectedId()"
+            (click)="toggleDetails(row.role.id)"
+            (keydown.enter)="toggleDetails(row.role.id)"
+          ></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell" [attr.colspan]="displayedColumns.length">
+              <div class="roles-message">
+                <fa-icon [icon]="hasFilters ? 'search' : 'user-shield'" size="2x"></fa-icon>
+                <p>
+                  {{
+                    (hasFilters ? 'labels.inputs.No records match the selected filter' : 'labels.text.No data found')
+                      | translate
+                  }}
+                </p>
+                @if (hasFilters) {
+                  <button mat-stroked-button type="button" (click)="clearFilters()">
+                    {{ 'labels.buttons.Clear filters' | translate }}
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+    </div>
+
+    <!-- Details of the selected role -->
+    @if (selectedRow(); as row) {
+      <aside class="roles-detail mat-elevation-z2" [attr.aria-label]="row.role.name">
+        <header class="roles-detail-header">
+          <h3 class="roles-detail-title">{{ row.role.name }}</h3>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeDetails()"
+            [matTooltip]="'labels.buttons.Close' | translate"
+            [attr.aria-label]="'labels.buttons.Close' | translate"
+          >
+            <fa-icon icon="times"></fa-icon>
+          </button>
+        </header>
+
+        <span class="roles-badge" [class.roles-badge-enabled]="row.status === 'ENABLED'">{{ row.statusLabel }}</span>
+
+        @if (row.description) {
+          <p class="roles-detail-description">{{ row.description }}</p>
+        }
+
+        <section class="roles-permissions" [attr.aria-busy]="permissionsLoading()">
+          <h4 class="roles-permissions-title">{{ 'labels.buttons.Permissions' | translate }}</h4>
+          @if (row.superUser) {
+            <p class="roles-note">
+              <fa-icon icon="info-circle"></fa-icon>
+              <span>{{ 'labels.text.Super user role cannot be edited' | translate }}</span>
+            </p>
+          } @else if (permissionsLoading()) {
+            <mat-progress-bar
+              mode="indeterminate"
+              [attr.aria-label]="'labels.text.Loading data' | translate"
+            ></mat-progress-bar>
+          } @else if (permissionsFailed()) {
+            <div class="roles-permissions-failed" role="alert">
+              <span>{{ 'labels.text.Failed to load' | translate }}</span>
+              <button mat-stroked-button type="button" (click)="loadPermissions()">
+                {{ 'labels.buttons.Retry' | translate }}
+              </button>
+            </div>
+          } @else if (permissions(); as granted) {
+            @if (granted.allFunctions) {
+              <p class="roles-note">
+                <fa-icon icon="info-circle"></fa-icon>
+                <span>{{ 'labels.text.Role has all functions' | translate }}</span>
+              </p>
+            }
+            <p class="roles-secondary">
+              {{
+                'labels.text.Permissions granted of total'
+                  | translate: { granted: (granted.granted | number), total: (granted.total | number) }
+              }}
+            </p>
+            <ul class="roles-groups">
+              @for (group of permissionGroups(); track group.grouping) {
+                <li>
+                  <div class="roles-group">
+                    <span class="roles-group-name">{{ group.name }}</span>
+                    <span class="roles-group-count">{{ group.granted | number }} / {{ group.total | number }}</span>
+                  </div>
+                  <div class="roles-group-bar" aria-hidden="true">
+                    <span [style.width.%]="(group.granted / group.total) * 100"></span>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+        </section>
+
+        <div class="roles-detail-actions">
+          <button mat-stroked-button type="button" [routerLink]="[row.role.id]">
+            <fa-icon icon="eye" class="roles-icon-start"></fa-icon>
+            {{ 'labels.buttons.View' | translate }}
+          </button>
+          @if (!row.superUser) {
+            <button
+              mat-raised-button
+              color="primary"
+              type="button"
+              *mifosxHasPermission="'UPDATE_ROLE'"
+              [routerLink]="[row.role.id, 'edit']"
+            >
+              <fa-icon icon="edit" class="roles-icon-start"></fa-icon>
+              {{ 'labels.buttons.Edit' | translate }}
             </button>
           }
-        </td>
-      </ng-container>
-
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns" [routerLink]="[row.id]" class="select-row"></tr>
-    </table>
-
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+        </div>
+      </aside>
+    }
   </div>
 </div>
 

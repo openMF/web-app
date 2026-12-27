@@ -23,12 +23,14 @@ import { environment } from '../../../../../environments/environment';
 import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { OrganizationService } from 'app/organization/organization.service';
+import { ServiceCatalogService } from 'app/organization/service-management/service-catalog.service';
 
 describe('Office ServicesTabComponent', () => {
   let component: ServicesTabComponent;
   let fixture: ComponentFixture<ServicesTabComponent>;
   let organizationService: jest.Mocked<OrganizationService>;
   let dialog: jest.Mocked<MatDialog>;
+  let catalog: jest.Mocked<ServiceCatalogService>;
 
   let officeParams: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   let permissions: string[];
@@ -84,6 +86,12 @@ describe('Office ServicesTabComponent', () => {
       deleteOfficeService: jest.fn(() => of({ entityId: 7 }))
     } as unknown as jest.Mocked<OrganizationService>;
 
+    // Servers without a catalog answer 404, and services are then typed in by hand.
+    catalog = {
+      getServices: jest.fn(() => throwError(() => ({ status: 404 }))),
+      getRequirements: jest.fn(() => of([]))
+    } as unknown as jest.Mocked<ServiceCatalogService>;
+
     dialog = {
       open: jest.fn()
     } as unknown as jest.Mocked<MatDialog>;
@@ -110,6 +118,7 @@ describe('Office ServicesTabComponent', () => {
         },
         { provide: OrganizationService, useValue: organizationService },
         { provide: MatDialog, useValue: dialog },
+        { provide: ServiceCatalogService, useValue: catalog },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions }) } },
         OfficeDetailsSummary,
         provideNoopAnimations()
@@ -654,5 +663,166 @@ describe('Office ServicesTabComponent', () => {
     component.isSaving = false;
     component.isPluginUnavailable = true;
     expect(component.canAddService).toBe(false);
+  });
+
+  describe('with a service catalog', () => {
+    const remittance = { id: 12, code: 'REM', name: 'Remittance', active: true };
+    const retired = { id: 13, code: 'OLD', name: 'Retired', active: false };
+    const linked = {
+      id: 8,
+      serviceName: 'Remittance',
+      workingHours: '09:00-17:00',
+      catalogServiceId: 12,
+      active: true,
+      catalogActive: true
+    };
+    const legacy = { id: 7, serviceName: 'Old transfers', catalogServiceId: null as number, active: true };
+    const text = () => fixture.nativeElement.textContent;
+
+    function show(services: any[], catalogServices: any[] = [
+        remittance,
+        retired
+      ]) {
+      catalog.getServices.mockReturnValue(of(catalogServices));
+      organizationService.getOfficeServices.mockReturnValue(of(services));
+      fixture.detectChanges();
+    }
+
+    it('assigns a service picked from the active catalog services', () => {
+      show([legacy]);
+      dialog.open.mockReturnValue(
+        dialogRefWithValue({ catalogServiceId: 12, serviceExternalId: '', workingHours: '09:00-17:00' })
+      );
+      component.addService();
+      const fields = (dialog.open.mock.calls[0][1] as any).data.formfields;
+      expect(fields.map((field: any) => field.controlName)).toEqual([
+        'catalogServiceId',
+        'serviceExternalId',
+        'workingHours'
+      ]);
+      expect(fields[0].options.data).toEqual([remittance]);
+      expect(organizationService.createOfficeService).toHaveBeenCalledWith('1', {
+        catalogServiceId: 12,
+        serviceExternalId: '',
+        workingHours: '09:00-17:00'
+      });
+    });
+
+    it('offers nothing to add when every active service is assigned', () => {
+      show([linked]);
+      component.addService();
+      expect(dialog.open).not.toHaveBeenCalled();
+      expect(fixture.nativeElement.querySelector('.add-service').disabled).toBe(true);
+      expect(text()).toContain('branchServices.noneAvailable');
+    });
+
+    it('edits a linked service without sending a name', () => {
+      show([linked]);
+      dialog.open.mockReturnValue(dialogRefWithValue({ serviceExternalId: 'r', workingHours: '10:00-12:00' }));
+      component.editService(linked);
+      expect(organizationService.updateOfficeService).toHaveBeenCalledWith('1', '8', {
+        serviceExternalId: 'r',
+        workingHours: '10:00-12:00'
+      });
+    });
+
+    it('marks legacy services and links them to the catalog', () => {
+      show([legacy]);
+      expect(text()).toContain('branchServices.notLinked');
+      dialog.open.mockReturnValue(dialogRefWithValue({ catalogServiceId: 12 }));
+      component.linkService(legacy);
+      expect(organizationService.updateOfficeService).toHaveBeenCalledWith('1', '7', { catalogServiceId: 12 });
+    });
+
+    it('marks an assignment whose catalog service is inactive', () => {
+      show([{ ...linked, catalogActive: false }], [{ ...remittance, active: false }]);
+      expect(fixture.nativeElement.querySelector('.services-table .service-badge').textContent).toContain(
+        'serviceManagement.status.inactive'
+      );
+      expect(component.assignableServices).toEqual([]);
+    });
+
+    it('shows the number of requirements and expands them', () => {
+      catalog.getRequirements.mockReturnValue(
+        of([{ id: 1, name: 'Official ID', requirementType: 'IDENTITY_DOCUMENT', mandatory: true } as any])
+      );
+      show([linked]);
+      const toggle = fixture.nativeElement.querySelector('.requirements-toggle');
+      expect(toggle.getAttribute('aria-expanded')).toBe('false');
+      expect(text()).not.toContain('Official ID');
+      toggle.click();
+      fixture.detectChanges();
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+      expect(text()).toContain('Official ID');
+      expect(text()).toContain('serviceManagement.types.IDENTITY_DOCUMENT');
+    });
+
+    it('reads the requirements again whenever the services are reloaded', () => {
+      const requirement = { id: 1, name: 'Official ID', requirementType: 'IDENTITY_DOCUMENT', mandatory: true } as any;
+      catalog.getRequirements.mockReturnValue(of([requirement]));
+      show([linked]);
+      expect(component.requirements[12]).toHaveLength(1);
+
+      catalog.getRequirements.mockReturnValue(of([]));
+      component.loadOfficeServices();
+      expect(component.requirements[12]).toEqual([]);
+    });
+
+    it('reports requirements that could not be read', () => {
+      catalog.getRequirements.mockReturnValue(throwError(() => ({ status: 500 })));
+      show([linked]);
+      expect(text()).toContain('branchServices.requirementsUnavailable');
+    });
+
+    it('switches a service off for this branch and moves the switch only once that is saved', () => {
+      show([linked]);
+      organizationService.updateOfficeService.mockReturnValue(throwError(() => ({ status: 500 })));
+      const toggle = fixture.nativeElement.querySelector('mat-slide-toggle button');
+      toggle.click();
+      fixture.detectChanges();
+      expect(organizationService.updateOfficeService).toHaveBeenCalledWith('1', '8', { active: false });
+      expect(toggle.getAttribute('aria-checked')).toBe('true');
+      organizationService.updateOfficeService.mockReturnValue(of({}));
+      organizationService.getOfficeServices.mockReturnValue(of([{ ...linked, active: false }]));
+      toggle.click();
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('mat-slide-toggle button').getAttribute('aria-checked')).toBe('false');
+    });
+
+    it('stops adding when the catalog fails, and recovers on retry', () => {
+      catalog.getServices.mockReturnValue(throwError(() => ({ status: 500 })));
+      fixture.detectChanges();
+      expect(component.catalogState).toBe('error');
+      expect(component.canAddService).toBe(false);
+      catalog.getServices.mockReturnValue(of([remittance as any]));
+      fixture.nativeElement.querySelector('.services-sidebar button').click();
+      expect(component.canAddService).toBe(true);
+    });
+
+    it('lets a user without catalog permission add by hand only when the server has no catalog', () => {
+      const previous = environment.productionModeEnableRBAC;
+      environment.productionModeEnableRBAC = true;
+      permissions = [
+        'READ_OFFICE',
+        'CREATE_OFFICE'
+      ];
+      try {
+        catalog.getServices.mockReturnValue(throwError(() => ({ status: 403 })));
+        fixture.detectChanges();
+        expect(component.canAddService).toBe(false);
+        expect(text()).toContain('branchServices.catalogForbidden');
+        catalog.getServices.mockReturnValue(throwError(() => ({ status: 404 })));
+        component.loadCatalog();
+        expect(component.canAddService).toBe(true);
+      } finally {
+        environment.productionModeEnableRBAC = previous;
+      }
+    });
+
+    it('does not read the catalog for the summary', () => {
+      component.readOnly = true;
+      fixture.detectChanges();
+      expect(catalog.getServices).not.toHaveBeenCalled();
+    });
   });
 });
