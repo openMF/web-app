@@ -147,7 +147,7 @@ export class ViewDataTableComponent implements OnInit {
       }
     });
     deleteDataTableDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.systemService.deleteDataTable(this.dataTableData.registeredTableName).subscribe((deleteResponse: any) => {
           // With maker-checker on, the data table is still there, so say the request went for approval.
           this.pendingApproval.handle(deleteResponse);
