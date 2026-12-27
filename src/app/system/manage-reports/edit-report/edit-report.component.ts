@@ -29,6 +29,7 @@ import {
 
 /** Custom Services */
 import { SystemService } from 'app/system/system.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** Custom Components */
 import { ReportParameterDialogComponent } from '../report-parameter-dialog/report-parameter-dialog.component';
@@ -74,6 +75,7 @@ export class EditReportComponent implements OnInit {
   private router = inject(Router);
   private systemService = inject(SystemService);
   private dialog = inject(MatDialog);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Report Data. */
   reportData: any;
@@ -297,7 +299,9 @@ export class EditReportComponent implements OnInit {
         return reportParameter;
       });
     }
-    this.systemService.updateReport(this.reportData.id, this.reportForm.value).subscribe(() => {
+    this.systemService.updateReport(this.reportData.id, this.reportForm.value).subscribe((response: any) => {
+      // With maker-checker on, nothing is saved yet, so say the request went for approval.
+      this.pendingApproval.handle(response);
       this.router.navigate(['../'], { relativeTo: this.route });
     });
   }
