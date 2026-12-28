@@ -67,11 +67,11 @@ describe('CreateCenterComponent', () => {
     fixture.detectChanges();
   });
 
-  it('should load the staff and groups of the chosen office', () => {
+  it('should load the staff and only the groups without a center of the chosen office', () => {
     component.centerForm.controls['officeId'].setValue(1);
 
     expect(centersService.getStaff).toHaveBeenCalledWith(1);
-    expect(groupsService.getGroupsByOfficeId).toHaveBeenCalledWith(1);
+    expect(groupsService.getGroupsByOfficeId).toHaveBeenCalledWith(1, true);
   });
 
   it('should clear the staff and groups when the office changes', () => {

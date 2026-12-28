@@ -35,6 +35,25 @@ describe('GroupsService', () => {
     httpMock.verify();
   });
 
+  it('loads all the groups of an office', () => {
+    service.getGroupsByOfficeId(3).subscribe();
+
+    const request = httpMock.expectOne((req) => req.url === '/groups');
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.get('officeId')).toBe('3');
+    expect(request.request.params.has('orphansOnly')).toBe(false);
+    request.flush([]);
+  });
+
+  it('loads only the groups of an office that are not in a center', () => {
+    service.getGroupsByOfficeId(3, true).subscribe();
+
+    const request = httpMock.expectOne((req) => req.url === '/groups');
+    expect(request.request.params.get('officeId')).toBe('3');
+    expect(request.request.params.get('orphansOnly')).toBe('true');
+    request.flush([]);
+  });
+
   it('loads the group template for an office', () => {
     service.getStaff(3).subscribe();
 
