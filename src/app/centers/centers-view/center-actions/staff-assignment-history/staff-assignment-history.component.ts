@@ -7,12 +7,12 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, Input, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnDestroy, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 
 /** Custom Services */
-import { CentersService } from '../../../centers.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
@@ -29,7 +29,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class StaffAssignmentHistoryComponent implements OnInit {
+export class StaffAssignmentHistoryComponent implements OnInit, OnDestroy {
+  private readonly destroyRef = inject(DestroyRef);
   private sanitizer = inject(DomSanitizer);
   private route = inject(ActivatedRoute);
 
@@ -37,20 +38,43 @@ export class StaffAssignmentHistoryComponent implements OnInit {
   staffAssignmentHistoryData: any;
   /** trusted resource url for pentaho output */
   pentahoUrl: any;
+  /** Current object URL created for the PDF blob */
+  private blobUrl: string | null = null;
 
   /**
    * @param {DomSanitizer} sanitizer DOM Sanitizer
    */
   constructor() {
-    this.route.data.subscribe((data: { centersActionData: any }) => {
+    this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { centersActionData: any }) => {
       this.staffAssignmentHistoryData = data.centersActionData;
     });
   }
 
   ngOnInit() {
+    if (!this.staffAssignmentHistoryData || !this.staffAssignmentHistoryData.body) {
+      return;
+    }
+
     const contentType = this.staffAssignmentHistoryData.headers.get('Content-Type');
     const file = new Blob([this.staffAssignmentHistoryData.body], { type: contentType });
-    const filecontent = URL.createObjectURL(file);
-    this.pentahoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(filecontent);
+
+    if (file.size === 0) {
+      return;
+    }
+
+    this.revokeBlobUrl();
+    this.blobUrl = URL.createObjectURL(file);
+    this.pentahoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.blobUrl);
+  }
+
+  ngOnDestroy() {
+    this.revokeBlobUrl();
+  }
+
+  private revokeBlobUrl() {
+    if (this.blobUrl) {
+      URL.revokeObjectURL(this.blobUrl);
+      this.blobUrl = null;
+    }
   }
 }
