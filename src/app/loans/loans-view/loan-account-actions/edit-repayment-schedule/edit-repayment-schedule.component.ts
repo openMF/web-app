@@ -56,6 +56,8 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
    * On any other loan it wants the principal of the installment, so that is what the officer edits.
    */
   editPrincipal = false;
+  /** Goes up with every change, so a schedule answer that comes back after a later change is dropped. */
+  private changeCount = 0;
 
   constructor() {
     super();
@@ -67,12 +69,16 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
   }
 
   getRepaymentSchedule(): void {
+    const changeCount = this.changeCount;
     this.loanService.getLoanAccountResource(this.loanId, 'repaymentSchedule').subscribe({
       next: (response: {
         repaymentSchedule: EditableRepaymentSchedule;
         interestType?: { id: number };
         amortizationType?: { id: number };
       }) => {
+        if (changeCount !== this.changeCount) {
+          return;
+        }
         // Interest type 0 is Declining Balance, amortization type 1 is Equal installments.
         this.editPrincipal = !(response.interestType?.id === 0 && response.amortizationType?.id === 1);
         this.repaymentScheduleDetails = response.repaymentSchedule;
@@ -102,7 +108,7 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
     } else {
       this.repaymentScheduleChanges[change.dueDate] = change;
     }
-    this.wasChanged = this.pendingChangesCount > 0;
+    this.afterChange();
   }
 
   /** Registers the delete/restore toggle of an installment emitted by the schedule table. */
@@ -114,7 +120,18 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
     } else {
       delete this.deletedInstallments[change.dueDate];
     }
+    this.afterChange();
+  }
+
+  private afterChange(): void {
+    this.changeCount++;
     this.wasChanged = this.pendingChangesCount > 0;
+    // The last Validate did not see this change, so Submit waits for the next one.
+    this.wasValidated = false;
+    if (!this.wasChanged) {
+      // The rows can still show an earlier Validate, which no longer fits: show the saved schedule again.
+      this.getRepaymentSchedule();
+    }
   }
 
   /** Asks for confirmation before leaving when there are pending changes. */
@@ -196,17 +213,25 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
               period.originalTotalDueForPeriod ??= period.totalDueForPeriod;
               period.originalPrincipalDue ??= period.principalDue;
               period.originalDueDateValue ??= period.dueDate;
-              if (this.editPrincipal && period.principalDue !== amount) {
+              // Like the row edit: the change is keyed by the unmodified due date and keeps a moved date.
+              const change: ScheduleChangeRecord = { dueDate: period.originalDueDate };
+              if (this.editPrincipal) {
                 period.principalDue = amount;
-                this.repaymentScheduleChanges[dueDate] = { dueDate: dueDate, principal: amount };
-                this.wasChanged = true;
-                period.principalChanged = true;
-              } else if (!this.editPrincipal && period.totalDueForPeriod !== amount) {
+                if (amount !== period.originalPrincipalDue) {
+                  change.principal = amount;
+                }
+                period.principalChanged = change.principal !== undefined;
+              } else {
                 period.totalDueForPeriod = amount;
-                this.repaymentScheduleChanges[dueDate] = { dueDate: dueDate, installmentAmount: amount };
-                this.wasChanged = true;
-                period.changed = true;
+                if (amount !== period.originalTotalDueForPeriod) {
+                  change.installmentAmount = amount;
+                }
+                period.changed = change.installmentAmount !== undefined;
               }
+              if (dueDate !== period.originalDueDate) {
+                change.modifiedDueDate = dueDate;
+              }
+              this.onInstallmentEdited(change);
             }
             periodsVariation.push(period);
           });
@@ -235,6 +260,7 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
             if (this.pendingApproval.handle(response)) {
               return;
             }
+            this.changeCount++;
             this.getRepaymentSchedule();
             this.wasChanged = false;
             this.wasValidated = false;
@@ -255,12 +281,46 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
       return;
     }
 
+    const changeCount = this.changeCount;
     this.loanService
       .applyCommandLoanScheduleVariations(this.loanId, 'calculateLoanSchedule', this.getPayload())
       .subscribe({
         next: (response: EditableRepaymentSchedule) => {
-          if (this.repaymentScheduleDetails) {
-            const periods = response.periods.map((period: EditablePeriod) => ({ ...period, changed: true }));
+          // A change made while Fineract calculated is not in this answer, so it waits for the next Validate.
+          if (this.repaymentScheduleDetails && changeCount === this.changeCount) {
+            // The calculated periods replace the edited ones. Keep the unmodified values of each row with a pending
+            // change, so a later edit or delete still compares with them and uses the unmodified due date.
+            const dateFormat = this.settingsService.dateFormat;
+            const edited = new Map<string, { row: EditablePeriod; change: ScheduleChangeRecord }>();
+            this.repaymentScheduleDetails.periods.forEach((row: EditablePeriod) => {
+              const change =
+                row.originalDueDate === undefined ? undefined : this.repaymentScheduleChanges[row.originalDueDate];
+              if (change) {
+                edited.set(this.dateUtils.formatDate(row.dueDate, dateFormat), { row, change });
+              }
+            });
+            const periods = response.periods.map((period: EditablePeriod) => {
+              // A disbursement row can share the date of an edited row, so only installments are looked up.
+              const before = period.period
+                ? edited.get(this.dateUtils.formatDate(period.dueDate, dateFormat))
+                : undefined;
+              if (!before) {
+                return { ...period, changed: true };
+              }
+              const { row, change } = before;
+              // An amount the change does not send compares with the calculated amount.
+              return {
+                ...period,
+                changed: true,
+                originalDueDate: row.originalDueDate,
+                originalDueDateValue: row.originalDueDateValue,
+                originalPrincipalDue: change.principal === undefined ? period.principalDue : row.originalPrincipalDue,
+                originalTotalDueForPeriod:
+                  change.installmentAmount === undefined ? period.totalDueForPeriod : row.originalTotalDueForPeriod,
+                principalChanged: change.principal !== undefined,
+                dueDateChanged: change.modifiedDueDate !== undefined
+              };
+            });
             // New object reference so the OnPush schedule table re-renders the calculated periods.
             this.repaymentScheduleDetails = { ...this.repaymentScheduleDetails, periods };
             this.wasValidated = true;
