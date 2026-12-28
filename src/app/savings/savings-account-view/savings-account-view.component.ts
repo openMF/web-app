@@ -288,17 +288,29 @@ export class SavingsAccountViewComponent implements OnInit {
     }
   }
 
-  /** What a transfer can take: Fineract lets it use the unused overdraft too, as for a withdrawal. */
+  /**
+   * What a transfer can take: as for a withdrawal, Fineract keeps back an enforced minimum balance
+   * and lets it use the unused overdraft.
+   */
   private get transferableBalance(): number | undefined {
-    const { summary, allowOverdraft, overdraftLimit, enforceMinRequiredBalance, savingsAmountOnHold, currency } =
-      this.savingsAccountData;
+    const {
+      summary,
+      allowOverdraft,
+      overdraftLimit,
+      enforceMinRequiredBalance,
+      minRequiredBalance,
+      savingsAmountOnHold,
+      currency
+    } = this.savingsAccountData;
     // Without an available balance the transfer page falls back to its template, as before.
     if (typeof summary.availableBalance !== 'number') {
       return undefined;
     }
     // While an amount is on hold, Fineract ignores the overdraft unless the minimum balance is enforced.
     const overdraftUsable = allowOverdraft && (enforceMinRequiredBalance || !(savingsAmountOnHold > 0));
-    const balance = summary.availableBalance + (overdraftUsable ? (overdraftLimit ?? 0) : 0);
+    // The available balance from Fineract does not take off the minimum balance, so it comes off here.
+    const minimumBalance = enforceMinRequiredBalance ? (minRequiredBalance ?? 0) : 0;
+    const balance = summary.availableBalance - minimumBalance + (overdraftUsable ? (overdraftLimit ?? 0) : 0);
     // Rounded to the currency, so that 100.1 + 200.2 allows a transfer of 300.30.
     return Number(balance.toFixed(currency?.decimalPlaces ?? 2));
   }

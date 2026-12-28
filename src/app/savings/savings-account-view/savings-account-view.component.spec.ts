@@ -262,6 +262,58 @@ describe('SavingsAccountViewComponent menu and actions', () => {
     );
   });
 
+  it('keeps back an enforced minimum balance, as Fineract does', async () => {
+    // Fineract refuses a transfer that takes the balance below the minimum, so 50 of the 100 can go.
+    await setup({ enforceMinRequiredBalance: true, minRequiredBalance: 50 });
+
+    component.doAction('Transfer Funds');
+    component.doAction('Interbank Transfer');
+
+    const route = ['transfer-funds/make-account-transfer'];
+    expect(router.navigate).toHaveBeenNthCalledWith(1, route, expect.objectContaining({ state: { balance: 50 } }));
+    expect(router.navigate).toHaveBeenNthCalledWith(2, route, expect.objectContaining({ state: { balance: 50 } }));
+  });
+
+  it('takes the enforced minimum balance off the overdraft too', async () => {
+    await setup({ allowOverdraft: true, overdraftLimit: 500, enforceMinRequiredBalance: true, minRequiredBalance: 50 });
+
+    component.doAction('Transfer Funds');
+
+    expect(router.navigate).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ state: { balance: 550 } })
+    );
+  });
+
+  it('takes the enforced minimum balance off with an amount on hold', async () => {
+    await setup({
+      allowOverdraft: true,
+      overdraftLimit: 500,
+      enforceMinRequiredBalance: true,
+      minRequiredBalance: 50,
+      savingsAmountOnHold: 30,
+      summary: { availableBalance: 70 }
+    });
+
+    component.doAction('Transfer Funds');
+
+    expect(router.navigate).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ state: { balance: 520 } })
+    );
+  });
+
+  it('keeps the available balance when the minimum balance is not enforced', async () => {
+    await setup({ enforceMinRequiredBalance: false, minRequiredBalance: 50 });
+
+    component.doAction('Transfer Funds');
+
+    expect(router.navigate).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ state: { balance: 100 } })
+    );
+  });
+
   it('keeps the available balance when Fineract sends no overdraft limit', async () => {
     // Fineract leaves out a limit of 0.
     await setup({ allowOverdraft: true });
