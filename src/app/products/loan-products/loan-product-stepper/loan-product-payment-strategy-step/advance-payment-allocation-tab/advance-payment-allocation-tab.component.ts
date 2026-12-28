@@ -177,7 +177,7 @@ export class AdvancePaymentAllocationTabComponent implements OnInit {
       }
     });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.transactionTypeRemoved.emit(transaction);
       }
     });

@@ -162,7 +162,7 @@ export class EntityDocumentsTabComponent implements OnInit, OnDestroy {
       data: { deleteContext: `Document: ${name}` }
     });
     deleteDocumentDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.callbackDelete(documentId);
         const index = this.entityDocuments.findIndex((doc: any) => doc.id === documentId);
         if (index !== -1) {

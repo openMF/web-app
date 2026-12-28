@@ -180,7 +180,7 @@ export class AdvancedAccountingMappingRuleComponent implements OnInit {
       data: { deleteContext: this.translateService.instant('labels.text.this') }
     });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.tableData = this.tableData.filter((_, i) => i !== index);
         this.sendParentData();
         this.fillCurrentFormValues();

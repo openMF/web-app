@@ -68,7 +68,7 @@ export class ViewUserComponent {
       data: { deleteContext: `user ${this.userData.id}` }
     });
     deleteUserDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.usersService.deleteUser(this.userData.id).subscribe(() => {
           this.router.navigate(['/appusers']);
         });

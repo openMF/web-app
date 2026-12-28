@@ -69,7 +69,7 @@ export class ViewFinancialActivityMappingComponent {
       data: { deleteContext: `financial activity mapping ${this.financialActivityAccountId}` }
     });
     deleteFinancialActivityAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.accountingService.deleteFinancialActivityAccount(this.financialActivityAccountId).subscribe(() => {
           this.router.navigate(['/accounting/financial-activity-mappings']);
         });

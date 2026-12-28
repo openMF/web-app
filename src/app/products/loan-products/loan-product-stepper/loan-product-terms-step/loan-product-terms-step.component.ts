@@ -747,7 +747,7 @@ export class LoanProductTermsStepComponent extends LoanProductBaseComponent impl
       data: { deleteContext: `this` }
     });
     deleteVariationsForBorrowerCycleDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         variationsForBorrowerCycleFormArray.removeAt(index);
         this.setLoanProductTermsFormDirty();
       }

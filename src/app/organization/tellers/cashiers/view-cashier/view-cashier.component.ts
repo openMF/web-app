@@ -67,7 +67,7 @@ export class ViewCashierComponent {
       data: { deleteContext: `Cashier id: ${this.cashierData.id}` }
     });
     deleteCashierDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.organizationService
           .deleteCashier(this.cashierData.tellerId, this.cashierData.id)
           .pipe(take(1))

@@ -440,7 +440,7 @@ export class EntityToEntityMappingComponent implements OnInit {
       data: { deleteContext: this.translateService.instant('labels.inputs.Mapping id') + ' ' + id }
     });
     deleteNoteDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.systemService.deleteMapping(id).subscribe(() => {
           this.showFilteredData();
         });

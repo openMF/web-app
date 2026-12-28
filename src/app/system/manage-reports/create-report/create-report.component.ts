@@ -232,7 +232,7 @@ export class CreateReportComponent implements OnInit {
       }
     });
     deleteReportDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.reportParametersData.splice(this.reportParametersData.indexOf(reportParameter), 1);
         this.dataSource.connect().next(this.reportParametersData);
       }

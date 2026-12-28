@@ -126,7 +126,7 @@ export class ViewLoanProvisioningCriteriaComponent implements OnInit {
       data: { deleteContext: `Loan Provisioning Criteria id: ${this.provisioningData.criteriaId}` }
     });
     deleteCriteriaDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.organizationService
           .deleteProvisioningCriteria(this.provisioningData.criteriaId)
           .pipe(take(1))

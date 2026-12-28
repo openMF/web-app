@@ -246,7 +246,7 @@ export class CreateFloatingRateComponent implements OnInit {
       }
     });
     deleteFloatingRatePeriodRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.floatingRatePeriodsData.splice(this.floatingRatePeriodsData.indexOf(ratePeriod), 1);
         this.dataSource.connect().next(this.floatingRatePeriodsData);
         this.changeDetector.markForCheck();

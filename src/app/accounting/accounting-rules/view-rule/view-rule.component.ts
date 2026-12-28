@@ -62,7 +62,7 @@ export class ViewRuleComponent {
       data: { deleteContext: `accounting rule ${this.accountingRule.id}` }
     });
     deleteAccountingRuleDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.accountingService.deleteAccountingRule(this.accountingRule.id).subscribe(() => {
           this.router.navigate(['/accounting/accounting-rules']);
         });

@@ -64,7 +64,7 @@ export class ViewCollateralComponent {
       data: { deleteContext: this.translateService.instant('labels.text.Collateral') + ' ' + this.collateralData.id }
     });
     deleteCollateralDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.productsService.deleteCollateral(this.collateralData.id).subscribe(() => {
           this.router.navigate(['/products/collaterals']);
         });

@@ -137,7 +137,7 @@ export class ViewProductMixComponent implements OnInit {
       }
     });
     deleteProductMixDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.productsService.deleteProductMix(this.productMixData.productId).subscribe(() => {
           this.router.navigate(['../'], { relativeTo: this.route });
         });
