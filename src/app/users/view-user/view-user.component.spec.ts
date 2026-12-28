@@ -14,8 +14,9 @@ import { of } from 'rxjs';
 import { ViewUserComponent } from './view-user.component';
 import { UsersService } from '../users.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
-describe('ViewUserComponent password change', () => {
+describe('ViewUserComponent', () => {
   let component: ViewUserComponent;
 
   const mockDialog = { open: jest.fn() };
@@ -25,6 +26,8 @@ describe('ViewUserComponent password change', () => {
     getCredentials: jest.fn(() => ({ userId: 1, username: 'mifos' })),
     changeOwnPassword: jest.fn(() => of({}))
   };
+  const mockPendingApproval = { handle: jest.fn() };
+  const held = { commandId: 9, rollbackTransaction: true };
   const passwords = { password: 'new-password', repeatPassword: 'new-password' };
 
   const createComponent = (user: { id: number; firstname: string }) => {
@@ -34,7 +37,8 @@ describe('ViewUserComponent password change', () => {
         { provide: Router, useValue: mockRouter },
         { provide: ActivatedRoute, useValue: { data: of({ user }) } },
         { provide: UsersService, useValue: mockUsersService },
-        { provide: AuthenticationService, useValue: mockAuthenticationService }
+        { provide: AuthenticationService, useValue: mockAuthenticationService },
+        { provide: PendingApprovalService, useValue: mockPendingApproval }
       ]
     });
     TestBed.overrideComponent(ViewUserComponent, { set: { template: '', imports: [] } });
@@ -70,6 +74,39 @@ describe('ViewUserComponent password change', () => {
     expect(() => component.changeUserPassword()).not.toThrow();
     expect(mockAuthenticationService.changeOwnPassword).not.toHaveBeenCalled();
     expect(mockUsersService.changePassword).not.toHaveBeenCalled();
+    expect(mockRouter.navigate).not.toHaveBeenCalled();
+  });
+
+  it('stays on the user when the password change of another user waits for approval', () => {
+    createComponent({ id: 2, firstname: 'Other' });
+    mockUsersService.changePassword.mockReturnValueOnce(of(held));
+    mockPendingApproval.handle.mockReturnValueOnce(true);
+
+    component.changeUserPassword();
+
+    expect(mockPendingApproval.handle).toHaveBeenCalledWith(held);
+    expect(mockRouter.navigate).not.toHaveBeenCalled();
+  });
+
+  it('opens the list after the user is deleted', () => {
+    createComponent({ id: 2, firstname: 'Other' });
+    mockDialog.open.mockReturnValue({ afterClosed: () => of({ delete: true }) });
+
+    component.delete();
+
+    expect(mockUsersService.deleteUser).toHaveBeenCalledWith(2);
+    expect(mockRouter.navigate).toHaveBeenCalledWith(['/appusers']);
+  });
+
+  it('stays on the user when the delete waits for approval', () => {
+    createComponent({ id: 2, firstname: 'Other' });
+    mockDialog.open.mockReturnValue({ afterClosed: () => of({ delete: true }) });
+    mockUsersService.deleteUser.mockReturnValueOnce(of(held));
+    mockPendingApproval.handle.mockReturnValueOnce(true);
+
+    component.delete();
+
+    expect(mockPendingApproval.handle).toHaveBeenCalledWith(held);
     expect(mockRouter.navigate).not.toHaveBeenCalled();
   });
 });
