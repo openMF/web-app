@@ -1564,5 +1564,32 @@ describe('ErrorHandlerInterceptor', () => {
 
       expect(shownMessage()).toBe(principal.defaultUserMessage);
     });
+
+    it('preserves the top-level message when the first nested error carries no text', () => {
+      intercept('/loans', 403, 'POST', {
+        defaultUserMessage: 'Validation errors exist.',
+        errors: [{ parameterName: 'principal' }]
+      });
+
+      expect(shownMessage()).toBe('Validation errors exist.');
+    });
+
+    it('does not redundantly translate nested globalisation code without the errors prefix', () => {
+      const translate = TestBed.inject(TranslateService);
+      const spy = jest.spyOn(translate, 'instant');
+
+      intercept('/loans', 403, 'POST', {
+        defaultUserMessage: 'Top-level message',
+        errors: [
+          {
+            userMessageGlobalisationCode: 'validation.msg.loan.principal.invalid',
+            defaultUserMessage: 'Principal is invalid.'
+          }
+        ]
+      });
+
+      expect(shownMessage()).toBe('Principal is invalid.');
+      expect(spy).not.toHaveBeenCalledWith('validation.msg.loan.principal.invalid', expect.anything());
+    });
   });
 });
