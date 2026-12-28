@@ -457,7 +457,7 @@ export class RecurringDepositProductInterestRateChartStepComponent implements On
       data: { deleteContext: `this` }
     });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         formArray.removeAt(index);
         this.changeDetectorRef.markForCheck();
       }

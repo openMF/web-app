@@ -52,7 +52,7 @@ export class ViewBucketComponent extends DelinquencyBucketBaseComponent {
       data: { deleteContext: this.delinquencyBucketData.name }
     });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.productsService.deleteDelinquencyBucket(this.delinquencyBucketData.id).subscribe(() => {
           this.router.navigate(['../'], { relativeTo: this.route });
         });

@@ -214,7 +214,7 @@ export class CreateHookComponent implements OnInit {
       }
     });
     deleteEventDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.eventsData.splice(this.eventsData.indexOf(event), 1);
         this.dataSource.connect().next(this.eventsData);
       }

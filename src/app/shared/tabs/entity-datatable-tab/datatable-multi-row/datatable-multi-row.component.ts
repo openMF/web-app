@@ -360,7 +360,7 @@ export class DatatableMultiRowComponent implements OnInit, AfterViewInit, OnDest
       }
     });
     deleteDataTableDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.isLoading = true;
         this.changeDetectorRef.markForCheck();
         this.systemService.deleteDatatableContent(this.entityId, this.datatableName).subscribe(() => {
@@ -382,7 +382,7 @@ export class DatatableMultiRowComponent implements OnInit, AfterViewInit, OnDest
       }
     });
     deleteDataTableDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.isSelected = false;
         this.selection.selected.forEach((data) => {
           this.isLoading = true;

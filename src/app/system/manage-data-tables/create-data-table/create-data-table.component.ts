@@ -278,7 +278,7 @@ export class CreateDataTableComponent implements OnInit, AfterViewInit {
       data: { deleteContext: this.translateService.instant('labels.inputs.Column') + ' ' + column.name }
     });
     deleteColumnDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.columnData.splice(this.columnData.indexOf(column), 1);
         this.dataSource.connect().next(this.columnData);
       }

@@ -79,7 +79,7 @@ export class ViewChargeComponent {
       data: { deleteContext: this.translateService.instant('labels.inputs.Charge') + ' ' + this.chargeData.id }
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.productsService.deleteCharge(this.chargeData.id).subscribe(() => {
           this.router.navigate(['/products/charges']);
         });

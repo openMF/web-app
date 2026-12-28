@@ -132,7 +132,7 @@ export class ManageGroupsComponent implements AfterViewInit {
       data: { deleteContext: `group member: ${group.name}` }
     });
     removeMemberDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.centersService
           .executeCenterActionCommand(this.centerData.id, 'disassociateGroups', { groupMembers: [group.id] })
           .subscribe((response: any) => {

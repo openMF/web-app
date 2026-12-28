@@ -255,7 +255,7 @@ export class EditReportComponent implements OnInit {
       data: { deleteContext: `report parameter ${reportParameter.parameterName}` }
     });
     deleteReportDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.reportParametersData.splice(this.reportParametersData.indexOf(reportParameter), 1);
         this.dataSource.connect().next(this.reportParametersData);
         this.isReportParametersChanged = true;

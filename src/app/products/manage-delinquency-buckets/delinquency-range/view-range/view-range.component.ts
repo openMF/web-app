@@ -44,7 +44,7 @@ export class ViewRangeComponent {
       data: { deleteContext: this.delinquencyRangeData.classification }
     });
     dialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.productsService.deleteDelinquencyRange(this.delinquencyRangeData.id).subscribe(() => {
           this.router.navigate(['../'], { relativeTo: this.route });
         });
