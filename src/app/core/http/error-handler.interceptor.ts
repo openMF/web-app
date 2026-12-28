@@ -480,7 +480,7 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
 
     // Translate top-level globalisation code if present
     const rawTopLevelMessage = errorBody?.defaultUserMessage || errorBody?.developerMessage;
-    let topLevelMessage = rawTopLevelMessage || response.message;
+    let topLevelMessage: string | null = rawTopLevelMessage || null;
     if (errorBody?.userMessageGlobalisationCode) {
       const topCode = errorBody.userMessageGlobalisationCode;
       const translated = this.translate.instant(topCode, errorBody || {});
@@ -489,24 +489,7 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
       }
     }
 
-    // Translate nested globalisation code if present
-    let nestedMessage: string | null = null;
-    const firstNested = errorBody?.errors?.[0];
-    if (firstNested && typeof firstNested === 'object' && firstNested.userMessageGlobalisationCode) {
-      const nestedCode = firstNested.userMessageGlobalisationCode;
-      const translated = this.translate.instant(nestedCode, firstNested || {});
-      nestedMessage = translated !== nestedCode ? translated : firstNested.defaultUserMessage || null;
-    }
-
-    // Combine both messages if both exist and are distinct.
-    // Prefer translated messages; only fall back to raw defaultUserMessage when no translation was resolved.
-    const hasTopLevelPayload = Boolean(rawTopLevelMessage || errorBody?.userMessageGlobalisationCode);
-
-    let errorMessage = nestedMessage
-      ? hasTopLevelPayload && nestedMessage !== topLevelMessage
-        ? `${topLevelMessage} ${nestedMessage}`
-        : nestedMessage
-      : topLevelMessage;
+    let errorMessage: string | null = topLevelMessage || response.message;
     let parameterName: string | null = null;
     // Read the nested errors from the parsed body rather than from the raw
     // response, so a body delivered as an ArrayBuffer goes through the same
@@ -516,7 +499,7 @@ export class ErrorHandlerInterceptor implements HttpInterceptor {
       : [];
     const nestedError = nestedErrors[0];
     if (nestedError) {
-      errorMessage = this.nestedErrorMessage(nestedError);
+      errorMessage = this.nestedErrorMessage(nestedError) || topLevelMessage;
       if ('parameterName' in nestedError) {
         parameterName = nestedError.parameterName;
       }
