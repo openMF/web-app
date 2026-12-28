@@ -6,11 +6,11 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, provideRouter } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { config, of } from 'rxjs';
 
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faBars } from '@fortawesome/free-solid-svg-icons';
@@ -58,6 +58,41 @@ describe('RecurringDepositsAccountViewComponent', () => {
       expect(component.buttonConfig.options.map((option) => option.name)).not.toContain('Apply Annual Fees');
     }
   );
+
+  afterEach(() => {
+    config.onUnhandledError = null;
+  });
+
+  it('ignores a dismissed delete dialog without throwing', fakeAsync(() => {
+    const unhandledErrors: unknown[] = [];
+    config.onUnhandledError = (err) => unhandledErrors.push(err);
+    const deleteRecurringDepositsAccount = jest.fn(() => of({}));
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              recurringDepositsAccountData: { id: 2, clientId: 1, status: { id: 300 } },
+              savingsDatatables: []
+            })
+          }
+        },
+        { provide: Router, useValue: { url: '/clients/1/recurring-deposits-accounts/2', navigate: jest.fn() } },
+        { provide: RecurringDepositsService, useValue: { deleteRecurringDepositsAccount } },
+        { provide: SavingsService, useValue: {} },
+        { provide: MatDialog, useValue: { open: jest.fn(() => ({ afterClosed: () => of(undefined) })) } },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new RecurringDepositsAccountViewComponent());
+
+    (component as any).deleteRecurringDepositsAccount();
+    flush();
+
+    expect(unhandledErrors).toEqual([]);
+    expect(deleteRecurringDepositsAccount).not.toHaveBeenCalled();
+  }));
 });
 
 describe('RecurringDepositsAccountViewComponent notes tab', () => {

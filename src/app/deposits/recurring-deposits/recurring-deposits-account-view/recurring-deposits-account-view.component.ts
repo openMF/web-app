@@ -227,7 +227,7 @@ export class RecurringDepositsAccountViewComponent implements OnInit {
       data: { deleteContext: `Recurring deposit account with id: ${this.recurringDepositsAccountData.id}` }
     });
     deleteRecurringDepositsAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.recurringDepositsService
           .deleteRecurringDepositsAccount(this.recurringDepositsAccountData.id)
           .subscribe(() => {
