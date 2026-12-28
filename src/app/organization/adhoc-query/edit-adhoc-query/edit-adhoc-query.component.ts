@@ -15,6 +15,7 @@ import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 
 /** Custom Services */
 import { OrganizationService } from '../../organization.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { MatCheckbox } from '@angular/material/checkbox';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
@@ -37,6 +38,7 @@ export class EditAdhocQueryComponent implements OnInit {
   private destroyRef = inject(DestroyRef);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Edit Adhoc Query form. */
   editAdhocQueryForm: FormGroup;
@@ -122,7 +124,10 @@ export class EditAdhocQueryComponent implements OnInit {
     this.organizationService
       .updateAdhocQuery(this.adhocQueryTemplateData.id, this.editAdhocQueryForm.value)
       .pipe(take(1))
-      .subscribe(() => {
+      .subscribe((response: any) => {
+        if (this.pendingApproval.handle(response, ['../'], { relativeTo: this.route })) {
+          return;
+        }
         this.router.navigate(['../'], { relativeTo: this.route });
       });
   }
