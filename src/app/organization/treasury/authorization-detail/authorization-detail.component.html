@@ -1,0 +1,465 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="page">
+  <div class="toolbar">
+    <a mat-button [routerLink]="['..']" [queryParams]="{ selected: id }" queryParamsHandling="merge">
+      <mat-icon aria-hidden="true">arrow_back</mat-icon>
+      {{ 'treasury.detail.back' | translate }}
+    </a>
+    <button mat-button type="button" [disabled]="detail.loading() || busy() || !!unanswered()" (click)="refresh()">
+      <mat-icon aria-hidden="true">refresh</mat-icon>
+      {{ 'labels.buttons.Refresh' | translate }}
+    </button>
+  </div>
+
+  <div class="progress">
+    @if (detail.loading() || busy()) {
+      <mat-progress-bar
+        mode="indeterminate"
+        [attr.aria-label]="(busy() ? 'treasury.decision.sending' : 'treasury.detail.loading') | translate"
+      ></mat-progress-bar>
+    }
+  </div>
+
+  @if (signInChanged()) {
+    <div class="message error" role="alert">
+      <mat-icon aria-hidden="true">info</mat-icon>
+      <span>{{ 'treasury.decision.signInChanged' | translate }}</span>
+    </div>
+  } @else if (notice(); as message) {
+    <div class="message" [class]="message.tone" [attr.role]="message.tone === 'error' ? 'alert' : 'status'">
+      <mat-icon aria-hidden="true">{{ message.tone === 'success' ? 'check_circle' : 'info' }}</mat-icon>
+      <span>{{ message.key | translate: message.params }} {{ message.detail }}</span>
+    </div>
+  }
+  @if (unanswered()) {
+    <div class="message warning" role="alert">
+      <mat-icon aria-hidden="true">warning</mat-icon>
+      <span>{{ 'treasury.decision.unknown' | translate }}</span>
+      <button mat-button type="button" [disabled]="busy() || detail.loading()" (click)="checkOutcome()">
+        {{ 'treasury.decision.check' | translate }}
+      </button>
+      <button
+        mat-stroked-button
+        type="button"
+        [disabled]="busy() || detail.loading() || signInChanged()"
+        (click)="sendAgain()"
+      >
+        {{ 'treasury.decision.sendAgain' | translate }}
+      </button>
+    </div>
+  }
+  @if (detail.failure(); as failure) {
+    <div class="message error" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>
+      <span
+        >{{ failure | translate }}
+        @if (detail.value()) {
+          {{ 'treasury.errors.showingEarlier' | translate }}
+        }
+      </span>
+      @if (!unanswered()) {
+        <button mat-button type="button" (click)="refresh()">{{ 'labels.buttons.Retry' | translate }}</button>
+      }
+    </div>
+  }
+
+  @if (detail.value(); as data) {
+    <mat-card class="panel">
+      <header>
+        <div>
+          <h2>{{ data.request.reference }}</h2>
+          <p>{{ 'treasury.fields.requestNumber' | translate: { id: data.request.id } }}</p>
+        </div>
+        <strong class="amount">{{ data.request.amount | treasuryMoney: data.request.currencyCode }}</strong>
+      </header>
+
+      <dl class="statuses">
+        <div>
+          <dt>{{ 'treasury.fields.authorizationStatus' | translate }}</dt>
+          <dd>
+            <mifosx-treasury-status group="authorization" [code]="data.request.status"></mifosx-treasury-status>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.processingStatus' | translate }}</dt>
+          <dd>
+            <mifosx-treasury-status group="processing" [code]="data.request.processingStatus"></mifosx-treasury-status>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'treasury.fields.risk' | translate }}</dt>
+          <dd><mifosx-treasury-status group="risk" [code]="data.request.risk"></mifosx-treasury-status></dd>
+        </div>
+      </dl>
+      @if (data.request.status === 'AUTHORIZED' && data.request.processingStatus === 'DRAFT') {
+        <p class="note">{{ 'treasury.detail.notPaid' | translate }}</p>
+      }
+
+      @for (problem of data.request.problems; track problem) {
+        <div class="message warning" role="status">
+          <mat-icon aria-hidden="true">warning</mat-icon>
+          <span>{{ problem | treasuryLabel: 'problemDetail' }}</span>
+        </div>
+      }
+
+      @if (undecidable(); as explanation) {
+        <div class="message">
+          <mat-icon aria-hidden="true">info</mat-icon>
+          <span>{{ explanation | translate }}</span>
+        </div>
+      }
+      @if (decisions().length) {
+        <div class="decisions">
+          @if (reviewRequired()) {
+            <span>{{ 'treasury.decision.reviewAgain' | translate }}</span>
+            <button mat-stroked-button type="button" [disabled]="!reviewReady()" (click)="confirmReview()">
+              {{ 'treasury.decision.reviewed' | translate }}
+            </button>
+          } @else {
+            @for (action of decisions(); track action) {
+              <button
+                mat-flat-button
+                type="button"
+                [class]="action === 'REJECT' ? 'reject' : 'approve'"
+                [disabled]="!canDecide(action)"
+                (click)="decide(action)"
+              >
+                {{ 'treasury.decision.confirm.' + action | translate }}
+              </button>
+            }
+            <span class="secondary">{{ 'treasury.decision.sendsNothing' | translate }}</span>
+          }
+        </div>
+      }
+    </mat-card>
+
+    <div class="columns">
+      <mat-card class="panel">
+        <h2>{{ 'treasury.detail.batch' | translate }}</h2>
+        <dl class="facts">
+          <div>
+            <dt>{{ 'treasury.fields.businessDate' | translate }}</dt>
+            <dd>{{ data.request.businessDate | dateFormat }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.office' | translate }}</dt>
+            <dd>{{ data.request.officeName }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.service' | translate }}</dt>
+            <dd>{{ data.request.serviceCode }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.channel' | translate }}</dt>
+            <dd>{{ data.request.channel | treasuryLabel: 'channel' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.classification' | translate }}</dt>
+            <dd>{{ data.request.classification | treasuryLabel: 'classification' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.currency' | translate }}</dt>
+            <dd>{{ data.request.currencyCode }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.transactions' | translate }}</dt>
+            <dd>{{ data.request.transactionCount }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.account' | translate }}</dt>
+            <dd>{{ data.accountReference || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.policy' | translate }}</dt>
+            <dd>{{ data.request.policyReference || '—' }}</dd>
+          </div>
+          <div>
+            <dt>{{ 'treasury.fields.configurationVersion' | translate }}</dt>
+            <dd>{{ data.request.configurationVersion }}</dd>
+          </div>
+          <div class="wide">
+            <dt>{{ 'treasury.fields.contentHash' | translate }}</dt>
+            <dd class="hash">{{ data.contentHash }}</dd>
+          </div>
+        </dl>
+        <h3>{{ 'treasury.detail.totals' | translate }}</h3>
+        <ul class="totals">
+          @for (total of data.totals; track total.transactionType) {
+            <li>
+              <span>{{ total.transactionType | treasuryLabel: 'transactionType' }}</span>
+              <span class="secondary">{{
+                'treasury.fields.transactionCount' | translate: { count: total.transactionCount }
+              }}</span>
+              <strong>{{ total.amount | treasuryMoney: data.request.currencyCode }}</strong>
+            </li>
+          }
+        </ul>
+      </mat-card>
+
+      <mat-card class="panel">
+        <h2>{{ 'treasury.detail.signatures' | translate }}</h2>
+        <ol class="signatures">
+          <li>
+            <span class="secondary">{{ 'treasury.detail.maker' | translate }}</span>
+            <strong>{{ data.request.maker.displayName || data.request.maker.username }}</strong>
+            <span>{{ data.request.submittedAt | datetimeFormat }}</span>
+            @if (data.request.exceptionReason) {
+              <q>{{ data.request.exceptionReason }}</q>
+            }
+          </li>
+          <li>
+            <span class="secondary">{{ 'treasury.detail.checker' | translate }}</span>
+            @if (data.checker; as signature) {
+              <strong>{{ signature.user.displayName || signature.user.username }}</strong>
+              <span
+                >{{ signature.decision | treasuryLabel: 'decision' }} · {{ signature.decidedAt | datetimeFormat }}</span
+              >
+              @if (signature.reason) {
+                <q>{{ signature.reason }}</q>
+              }
+            } @else {
+              <span>{{ 'treasury.detail.notSigned' | translate }}</span>
+            }
+          </li>
+          @if (data.request.requirement === 'EXCEPTION' || data.exceptionApprover) {
+            <li>
+              <span class="secondary">{{ 'treasury.detail.executive' | translate }}</span>
+              @if (data.exceptionApprover; as signature) {
+                <strong>{{ signature.user.displayName || signature.user.username }}</strong>
+                <span
+                  >{{ signature.decision | treasuryLabel: 'decision' }} ·
+                  {{ signature.decidedAt | datetimeFormat }}</span
+                >
+                @if (signature.reason) {
+                  <q>{{ signature.reason }}</q>
+                }
+              } @else {
+                <span>{{ 'treasury.detail.notSigned' | translate }}</span>
+              }
+            </li>
+          }
+        </ol>
+        @if (data.authorizedAmount) {
+          <dl class="facts">
+            <div>
+              <dt>{{ 'treasury.fields.authorizedAmount' | translate }}</dt>
+              <dd>{{ data.authorizedAmount | treasuryMoney: data.request.currencyCode }}</dd>
+            </div>
+          </dl>
+        }
+      </mat-card>
+    </div>
+
+    <mat-card class="panel">
+      <h2>{{ 'treasury.detail.limits' | translate }}</h2>
+      <p class="lead">
+        <strong>{{ data.request.requirement | treasuryLabel: 'requirement' }}</strong>
+      </p>
+      @if (data.request.reasons.length) {
+        <ul class="reasons">
+          @for (reason of data.request.reasons; track reason) {
+            <li>
+              @if (limitReason(reason); as parts) {
+                {{ parts.limit | treasuryLabel: 'limit' }}: {{ parts.outcome | treasuryLabel: 'outcome' }}
+              } @else {
+                {{ reason | treasuryLabel: 'reason' }}
+              }
+            </li>
+          }
+        </ul>
+      }
+      @if (data.limits.length) {
+        <div class="limits" role="region" tabindex="0" [attr.aria-label]="'treasury.detail.limits' | translate">
+          <table mat-table [dataSource]="data.limits">
+            <ng-container matColumnDef="limit">
+              <th mat-header-cell *matHeaderCellDef>{{ 'treasury.fields.limit' | translate }}</th>
+              <td mat-cell *matCellDef="let row" [attr.data-label]="'treasury.fields.limit' | translate">
+                <span>{{ row.limit | treasuryLabel: 'limit' }}</span>
+                @if (row.classification) {
+                  <span class="secondary">{{ row.classification | treasuryLabel: 'classification' }}</span>
+                }
+              </td>
+            </ng-container>
+            @for (column of ['evaluated', 'warning', 'maximum', 'ceiling']; track column) {
+              <ng-container [matColumnDef]="column">
+                <th mat-header-cell *matHeaderCellDef class="number">{{ 'treasury.fields.' + column | translate }}</th>
+                <td
+                  mat-cell
+                  *matCellDef="let row"
+                  class="number"
+                  [attr.data-label]="'treasury.fields.' + column | translate"
+                >
+                  <span>{{
+                    countsMovements(row.limit)
+                      ? (row[column] ?? '—')
+                      : (row[column] | treasuryMoney: data.request.currencyCode)
+                  }}</span>
+                </td>
+              </ng-container>
+            }
+            <ng-container matColumnDef="outcome">
+              <th mat-header-cell *matHeaderCellDef>{{ 'treasury.fields.outcome' | translate }}</th>
+              <td mat-cell *matCellDef="let row" [attr.data-label]="'treasury.fields.outcome' | translate">
+                <mifosx-treasury-status group="outcome" [code]="row.outcome"></mifosx-treasury-status>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="limitColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: limitColumns"></tr>
+          </table>
+        </div>
+      } @else {
+        <p class="empty">{{ 'treasury.detail.noLimits' | translate }}</p>
+      }
+    </mat-card>
+
+    <mat-card class="panel">
+      <h2>{{ 'treasury.detail.transactions' | translate }}</h2>
+      @if (lines.failure(); as failure) {
+        <div class="message error" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          <span>{{ failure | translate }}</span>
+          <button mat-button type="button" (click)="loadLines()">{{ 'labels.buttons.Retry' | translate }}</button>
+        </div>
+      }
+      <div class="progress">
+        @if (lines.loading()) {
+          <mat-progress-bar
+            mode="indeterminate"
+            [attr.aria-label]="'treasury.detail.loadingTransactions' | translate"
+          ></mat-progress-bar>
+        }
+      </div>
+      @if (lines.value(); as page) {
+        @if (hasMasked(page)) {
+          <div class="message" role="note">
+            <mat-icon aria-hidden="true">visibility_off</mat-icon>
+            <span>{{ 'treasury.detail.masked' | translate }}</span>
+          </div>
+        }
+        <div class="lines" role="region" tabindex="0" [attr.aria-label]="'treasury.detail.transactions' | translate">
+          <table mat-table [dataSource]="page.pageItems">
+            <ng-container matColumnDef="reference">
+              <th mat-header-cell *matHeaderCellDef>{{ 'treasury.fields.reference' | translate }}</th>
+              <td mat-cell *matCellDef="let line" [attr.data-label]="'treasury.fields.reference' | translate">
+                <span>{{ line.lineNumber }}. {{ line.reference }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="transactionType">
+              <th mat-header-cell *matHeaderCellDef>{{ 'treasury.fields.transactionType' | translate }}</th>
+              <td mat-cell *matCellDef="let line" [attr.data-label]="'treasury.fields.transactionType' | translate">
+                <span>{{ line.transactionType | treasuryLabel: 'transactionType' }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="customer">
+              <th mat-header-cell *matHeaderCellDef>{{ 'treasury.fields.customer' | translate }}</th>
+              <td mat-cell *matCellDef="let line" [attr.data-label]="'treasury.fields.customer' | translate">
+                @if (line.masked) {
+                  <span class="secondary">{{ 'treasury.detail.withheld' | translate }}</span>
+                } @else {
+                  <span>{{
+                    line.clientId ? ('treasury.fields.clientNumber' | translate: { id: line.clientId }) : '—'
+                  }}</span>
+                  @if (line.loanId) {
+                    <span class="secondary">{{ 'treasury.fields.loanNumber' | translate: { id: line.loanId } }}</span>
+                  }
+                  @if (line.folio) {
+                    <span class="secondary">{{ line.folio }}</span>
+                  }
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="destination">
+              <th mat-header-cell *matHeaderCellDef>{{ 'treasury.fields.destination' | translate }}</th>
+              <td mat-cell *matCellDef="let line" [attr.data-label]="'treasury.fields.destination' | translate">
+                @if (line.masked) {
+                  <span class="secondary">{{ 'treasury.detail.withheld' | translate }}</span>
+                } @else {
+                  <span>{{ line.destinationAccountReference || '—' }}</span>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="amount">
+              <th mat-header-cell *matHeaderCellDef class="number">{{ 'treasury.fields.amount' | translate }}</th>
+              <td
+                mat-cell
+                *matCellDef="let line"
+                class="number"
+                [attr.data-label]="'treasury.fields.amount' | translate"
+              >
+                <span>{{ line.amount | treasuryMoney: line.currencyCode }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="processingStatus">
+              <th mat-header-cell *matHeaderCellDef>{{ 'treasury.fields.processingStatus' | translate }}</th>
+              <td mat-cell *matCellDef="let line" [attr.data-label]="'treasury.fields.processingStatus' | translate">
+                <mifosx-treasury-status group="processing" [code]="line.processingStatus"></mifosx-treasury-status>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="lineColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: lineColumns"></tr>
+          </table>
+        </div>
+        <mat-paginator
+          showFirstLastButtons
+          [length]="page.totalFilteredRecords"
+          [pageIndex]="linesPage().pageIndex"
+          [pageSize]="linesPage().pageSize"
+          [pageSizeOptions]="pageSizes"
+          [disabled]="lines.loading()"
+          (page)="changeLinesPage($event)"
+        ></mat-paginator>
+      }
+    </mat-card>
+
+    <mat-card class="panel">
+      <h2>{{ 'treasury.detail.history' | translate }}</h2>
+      @if (history.failure(); as failure) {
+        <div class="message error" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>
+          <span>{{ failure | translate }}</span>
+          <button mat-button type="button" (click)="loadHistory(history.value())">
+            {{ 'labels.buttons.Retry' | translate }}
+          </button>
+        </div>
+      }
+      <ol class="history">
+        @for (event of history.value(); track event.id) {
+          <li>
+            <div>
+              <strong>{{ event.type | treasuryLabel: 'event' }}</strong>
+              @if (event.toStatus) {
+                <span>
+                  @if (event.fromStatus) {
+                    {{ event.fromStatus | treasuryLabel: eventGroup(event) }}
+                    <span aria-hidden="true">→</span>
+                    <span class="cdk-visually-hidden">{{ 'treasury.detail.changedTo' | translate }}</span>
+                  }
+                  {{ event.toStatus | treasuryLabel: eventGroup(event) }}
+                </span>
+              }
+            </div>
+            <span class="secondary"
+              >{{ event.actor?.displayName || event.actor?.username || ('treasury.detail.system' | translate) }} ·
+              {{ event.recordedAt | datetimeFormat }}</span
+            >
+            @if (event.reason) {
+              <q>{{ event.reason }}</q>
+            }
+          </li>
+        }
+      </ol>
+      @if (moreHistory()) {
+        <button mat-button type="button" [disabled]="history.loading()" (click)="loadHistory(history.value())">
+          {{ 'treasury.detail.moreHistory' | translate }}
+        </button>
+      }
+    </mat-card>
+  }
+</div>

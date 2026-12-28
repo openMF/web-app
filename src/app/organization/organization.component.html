@@ -509,6 +509,16 @@
               </div>
             </mat-list-item>
           }
+          @if (canReadTreasury) {
+            <mat-list-item>
+              <div class="menu-list-item-content">
+                <a class="menu-left-section" [routerLink]="['treasury']">
+                  <mat-icon>account_balance</mat-icon>
+                  <div matLine>{{ 'treasury.title' | translate }}</div>
+                </a>
+              </div>
+            </mat-list-item>
+          }
           <div #baseTeller>
             <mat-list-item *mifosxHasPermission="baseTellerPermissions">
               <div class="menu-list-item-content">

@@ -1,0 +1,288 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<mat-card>
+  <mat-card-content>
+    <form [formGroup]="filters" (ngSubmit)="$event.preventDefault()">
+      <div class="toolbar">
+        <mat-button-toggle-group formControlName="view" [attr.aria-label]="'treasury.inbox.view' | translate">
+          <mat-button-toggle value="">{{ 'treasury.inbox.checker' | translate }}</mat-button-toggle>
+          <mat-button-toggle value="mine">{{ 'treasury.inbox.mine' | translate }}</mat-button-toggle>
+        </mat-button-toggle-group>
+        <button mat-button type="button" [disabled]="requests.loading()" (click)="load()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>
+          {{ 'labels.buttons.Refresh' | translate }}
+        </button>
+      </div>
+
+      <div class="filters">
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ 'treasury.inbox.search' | translate }}</mat-label>
+          <input matInput type="search" formControlName="reference" autocomplete="off" />
+          <mat-error>{{ 'treasury.inbox.referenceInvalid' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic" floatLabel="always">
+          <mat-label>{{ 'treasury.fields.authorizationStatus' | translate }}</mat-label>
+          <mat-select formControlName="status">
+            <mat-option value="">{{
+              mine() ? ('treasury.filters.all' | translate) : ('PENDING_CHECKER' | treasuryLabel: 'authorization')
+            }}</mat-option>
+            @for (status of otherStatuses(); track status) {
+              <mat-option [value]="status">{{
+                status === 'ALL' ? ('treasury.filters.all' | translate) : (status | treasuryLabel: 'authorization')
+              }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic">
+          <mat-label>{{ 'treasury.fields.businessDate' | translate }}</mat-label>
+          <input matInput [matDatepicker]="businessDate" formControlName="businessDate" />
+          <mat-datepicker-toggle matSuffix [for]="businessDate"></mat-datepicker-toggle>
+          <mat-datepicker #businessDate></mat-datepicker>
+          <mat-error>{{ 'treasury.filters.dateInvalid' | translate }}</mat-error>
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic" floatLabel="always">
+          <mat-label>{{ 'treasury.fields.transactionType' | translate }}</mat-label>
+          <mat-select formControlName="transactionType">
+            <mat-option value="">{{ 'treasury.filters.all' | translate }}</mat-option>
+            @for (type of transactionTypes; track type) {
+              <mat-option [value]="type">{{ type | treasuryLabel: 'transactionType' }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic" floatLabel="always">
+          <mat-label>{{ 'treasury.fields.classification' | translate }}</mat-label>
+          <mat-select formControlName="classification">
+            <mat-option value="">{{ 'treasury.filters.all' | translate }}</mat-option>
+            @for (classification of classifications; track classification) {
+              <mat-option [value]="classification">{{ classification | treasuryLabel: 'classification' }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field subscriptSizing="dynamic" floatLabel="always">
+          <mat-label>{{ 'treasury.fields.channel' | translate }}</mat-label>
+          <mat-select formControlName="channel">
+            <mat-option value="">{{ 'treasury.filters.all' | translate }}</mat-option>
+            @for (channel of channels; track channel) {
+              <mat-option [value]="channel">{{ channel | treasuryLabel: 'channel' }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        @if (currencies(); as codes) {
+          <mat-form-field subscriptSizing="dynamic" floatLabel="always">
+            <mat-label>{{ 'treasury.fields.currency' | translate }}</mat-label>
+            <mat-select formControlName="currencyCode">
+              <mat-option value="">{{ 'treasury.filters.all' | translate }}</mat-option>
+              @for (code of codes; track code) {
+                <mat-option [value]="code">{{ code }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+        @if (offices(); as branches) {
+          <mat-form-field subscriptSizing="dynamic" floatLabel="always">
+            <mat-label>{{ 'treasury.fields.office' | translate }}</mat-label>
+            <mat-select formControlName="officeId">
+              <mat-option value="">{{ 'treasury.filters.all' | translate }}</mat-option>
+              @for (office of branches; track office.id) {
+                <mat-option [value]="'' + office.id">{{ office.name }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+        <button mat-button type="button" class="clear" [disabled]="!filtered()" (click)="clear()">
+          {{ 'treasury.filters.clear' | translate }}
+        </button>
+      </div>
+    </form>
+
+    @if (requests.failure(); as failure) {
+      <div class="message error" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>
+        <span
+          >{{ failure | translate }}
+          @if (requests.value()) {
+            {{ 'treasury.errors.showingEarlier' | translate }}
+          }
+        </span>
+        <button mat-button type="button" (click)="load()">{{ 'labels.buttons.Retry' | translate }}</button>
+      </div>
+    }
+
+    <div class="progress">
+      @if (requests.loading()) {
+        <mat-progress-bar
+          mode="indeterminate"
+          [attr.aria-label]="'treasury.inbox.loading' | translate"
+        ></mat-progress-bar>
+      }
+    </div>
+
+    @if (requests.value(); as page) {
+      @if (page.pageItems.length) {
+        <div
+          class="table"
+          role="region"
+          tabindex="0"
+          [attr.aria-label]="'treasury.nav.inbox' | translate"
+          [attr.aria-busy]="requests.loading()"
+        >
+          <table
+            mat-table
+            [dataSource]="page.pageItems"
+            matSort
+            matSortDisableClear
+            [matSortActive]="table.state().page.orderBy"
+            [matSortDirection]="table.state().page.sortOrder === 'ASC' ? 'asc' : 'desc'"
+            (matSortChange)="table.sort($event)"
+          >
+            <ng-container matColumnDef="reference">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'treasury.fields.request' | translate }}</th>
+              <td mat-cell *matCellDef="let request" [attr.data-label]="'treasury.fields.request' | translate">
+                <a [routerLink]="[request.id]" queryParamsHandling="preserve">{{ request.reference }}</a>
+                <span class="secondary">{{ 'treasury.fields.requestNumber' | translate: { id: request.id } }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="businessDate">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                {{ 'treasury.fields.businessDate' | translate }}
+              </th>
+              <td mat-cell *matCellDef="let request" [attr.data-label]="'treasury.fields.businessDate' | translate">
+                <span>{{ request.businessDate | dateFormat }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="officeName">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'treasury.fields.office' | translate }}</th>
+              <td mat-cell *matCellDef="let request" [attr.data-label]="'treasury.fields.office' | translate">
+                <span>{{ request.officeName }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="serviceCode">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'treasury.fields.service' | translate }}</th>
+              <td mat-cell *matCellDef="let request" [attr.data-label]="'treasury.fields.service' | translate">
+                <span>{{ request.serviceCode }}</span>
+                <span class="secondary"
+                  >{{ request.channel | treasuryLabel: 'channel' }} ·
+                  {{ request.classification | treasuryLabel: 'classification' }}</span
+                >
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="amount">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="number">
+                {{ 'treasury.fields.amount' | translate }}
+              </th>
+              <td
+                mat-cell
+                *matCellDef="let request"
+                class="number"
+                [attr.data-label]="'treasury.fields.amount' | translate"
+              >
+                <strong>{{ request.amount | treasuryMoney: request.currencyCode }}</strong>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="transactionCount">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="number">
+                {{ 'treasury.fields.transactions' | translate }}
+              </th>
+              <td
+                mat-cell
+                *matCellDef="let request"
+                class="number"
+                [attr.data-label]="'treasury.fields.transactions' | translate"
+              >
+                <span>{{ request.transactionCount }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="submittedAt">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'treasury.fields.submitted' | translate }}</th>
+              <td mat-cell *matCellDef="let request" [attr.data-label]="'treasury.fields.submitted' | translate">
+                <span>{{ request.maker.displayName || request.maker.username }}</span>
+                <span class="secondary">{{ request.submittedAt | datetimeFormat }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="risk">
+              <th mat-header-cell *matHeaderCellDef>{{ 'treasury.fields.risk' | translate }}</th>
+              <td mat-cell *matCellDef="let request" [attr.data-label]="'treasury.fields.risk' | translate">
+                <mifosx-treasury-status group="risk" [code]="request.risk"></mifosx-treasury-status>
+                @for (problem of request.problems; track problem) {
+                  <span class="secondary">{{ problem | treasuryLabel: 'problem' }}</span>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                {{ 'treasury.fields.authorizationStatus' | translate }}
+              </th>
+              <td
+                mat-cell
+                *matCellDef="let request"
+                [attr.data-label]="'treasury.fields.authorizationStatus' | translate"
+              >
+                <mifosx-treasury-status group="authorization" [code]="request.status"></mifosx-treasury-status>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>{{ 'treasury.fields.permittedActions' | translate }}</th>
+              <td mat-cell *matCellDef="let request" [attr.data-label]="'treasury.fields.permittedActions' | translate">
+                @if (decisions(request); as actions) {
+                  @if (actions.length) {
+                    <a
+                      mat-stroked-button
+                      [routerLink]="[request.id]"
+                      queryParamsHandling="preserve"
+                      [attr.aria-label]="('treasury.inbox.review' | translate) + ' ' + request.reference"
+                    >
+                      {{ 'treasury.inbox.review' | translate }}
+                    </a>
+                    <span class="secondary">
+                      @for (action of actions; track action) {
+                        {{ $first ? '' : '· ' }}{{ action | treasuryLabel: 'action' }}
+                      }
+                    </span>
+                  } @else {
+                    <a
+                      mat-button
+                      [routerLink]="[request.id]"
+                      queryParamsHandling="preserve"
+                      [attr.aria-label]="('labels.buttons.View' | translate) + ' ' + request.reference"
+                    >
+                      {{ 'labels.buttons.View' | translate }}
+                    </a>
+                    <span class="secondary">{{
+                      (isOwn(request) ? 'treasury.inbox.own' : 'treasury.inbox.viewOnly') | translate
+                    }}</span>
+                  }
+                }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columns"></tr>
+            <tr
+              mat-row
+              *matRowDef="let row; columns: columns"
+              [class.selected]="row.id === selected()"
+              [attr.aria-current]="row.id === selected() ? 'true' : null"
+            ></tr>
+          </table>
+        </div>
+      } @else if (!requests.loading()) {
+        <p class="empty" role="status">
+          {{ 'treasury.inbox.' + (filtered() ? 'noMatches' : mine() ? 'emptyMine' : 'emptyChecker') | translate }}
+        </p>
+      }
+      <mat-paginator
+        showFirstLastButtons
+        [length]="page.totalFilteredRecords"
+        [pageIndex]="table.state().page.offset / table.state().page.limit"
+        [pageSize]="table.state().page.limit"
+        [pageSizeOptions]="pageSizes"
+        [disabled]="requests.loading()"
+        (page)="table.paginate($event)"
+      ></mat-paginator>
+    }
+  </mat-card-content>
+</mat-card>

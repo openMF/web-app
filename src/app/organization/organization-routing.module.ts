@@ -407,6 +407,11 @@ const routes: Routes = [
             import('./service-management/service-management.routes').then((m) => m.SERVICE_MANAGEMENT_ROUTES)
         },
         {
+          path: 'treasury',
+          data: { title: 'treasury.title', breadcrumb: 'treasury.title' },
+          loadChildren: () => import('./treasury/treasury.routes').then((m) => m.TREASURY_ROUTES)
+        },
+        {
           path: 'exchange-rates',
           data: { title: 'Exchange Rates', breadcrumb: 'Exchange Rates' },
           loadChildren: () =>

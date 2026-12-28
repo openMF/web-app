@@ -14546,5 +14546,451 @@
       "partlySaved": "Nur ein Teil der Änderungen wurde gespeichert. Speichern Sie erneut, um den Vorgang abzuschließen.",
       "outcomeUnknown": "Der Server hat die letzte Änderung nicht bestätigt; möglicherweise wurde sie gespeichert, möglicherweise nicht. Kehren Sie zur Liste zurück und öffnen Sie den Service erneut, bevor Sie weitere Änderungen vornehmen."
     }
+  },
+  "treasury": {
+    "title": "Treasury-Vorgänge",
+    "description": "Verfolgen Sie die Treasury-Stapel des Tages und prüfen Sie jene, die Ihre Freigabe benötigen.",
+    "nav": {
+      "dashboard": "Übersicht",
+      "inbox": "Freigabe-Posteingang"
+    },
+    "filters": {
+      "all": "Alle",
+      "clear": "Filter zurücksetzen",
+      "dateInvalid": "Geben Sie ein gültiges Datum ein."
+    },
+    "fields": {
+      "request": "Anfrage",
+      "requestNumber": "Anfrage Nr. {{id}}",
+      "batch": "Stapel",
+      "reference": "Referenz",
+      "businessDate": "Buchungsdatum",
+      "office": "Filiale",
+      "service": "Dienst",
+      "channel": "Kanal",
+      "classification": "Klassifizierung",
+      "transactionType": "Transaktionsart",
+      "currency": "Währung",
+      "amount": "Betrag",
+      "transactions": "Transaktionen",
+      "transactionCount": "Transaktionen: {{count}}",
+      "submitted": "Eingereicht",
+      "risk": "Risiko",
+      "requirement": "Erforderliche Freigabe",
+      "authorizationStatus": "Freigabestatus",
+      "processingStatus": "Verarbeitungsstatus",
+      "permittedActions": "Ihre Aktionen",
+      "account": "Konto",
+      "policy": "Richtlinienreferenz",
+      "configurationVersion": "Konfigurationsversion",
+      "contentHash": "Inhalts-Fingerabdruck (SHA-256)",
+      "authorizedAmount": "Freigegebener Betrag",
+      "limit": "Limit",
+      "evaluated": "Bewertet",
+      "warning": "Warnung ab",
+      "maximum": "Maximum",
+      "ceiling": "Absolutes Maximum",
+      "outcome": "Ergebnis",
+      "customer": "Kunde",
+      "clientNumber": "Kunde Nr. {{id}}",
+      "loanNumber": "Kredit Nr. {{id}}",
+      "destination": "Zielkonto"
+    },
+    "errors": {
+      "load": "Die Informationen konnten nicht geladen werden.",
+      "showingEarlier": "Die zuletzt empfangenen Informationen werden weiterhin angezeigt.",
+      "filters": "Der Server hat diese Filter nicht akzeptiert. Setzen Sie sie zurück und versuchen Sie es erneut.",
+      "forbidden": "Sie sind nicht berechtigt, diese Informationen zu sehen.",
+      "headOffice": "Nur Benutzer der Hauptstelle können diese Informationen sehen.",
+      "notFound": "Dieser Eintrag existiert nicht oder gehört zu einer Filiale, die Sie nicht sehen können.",
+      "notInstalled": "Treasury-Vorgänge sind auf diesem Server nicht verfügbar."
+    },
+    "dashboard": {
+      "loading": "Übersicht wird geladen…",
+      "updatedAt": "Aktualisiert: {{time}}",
+      "branchOnly": "Verarbeitungszahlen, Integrationen und Tagesstapel sind nur für Benutzer der Hauptstelle bestimmt. Die Anfragen Ihrer Filiale können Sie im Posteingang prüfen.",
+      "openInbox": "Posteingang öffnen",
+      "figures": "Treasury-Zahlen",
+      "unavailable": "Nicht verfügbar",
+      "integrations": "Status der Integrationen",
+      "hostToHost": "Banorte Host-to-Host",
+      "stp": "STP (SPEI)",
+      "agent": "Treasury-Agent",
+      "daily": "Tagesverarbeitung",
+      "environment": "Umgebung",
+      "ordersAwaitingAnswer": "Aufträge ohne Antwort",
+      "unknownOrders": "Aufträge mit unbekanntem Ergebnis",
+      "agentInterval": "Für die Ausführung alle {{minutes}} Minuten konfiguriert",
+      "lastAttempt": "Letzte Ausführung",
+      "lastSuccess": "Letzte erfolgreiche Ausführung",
+      "nextRun": "Nächste Ausführung",
+      "never": "Noch keine",
+      "dailyEnabled": "Tagesstapel sind eingeschaltet.",
+      "dailyDisabled": "Tagesstapel sind ausgeschaltet.",
+      "cutoff": "Annahmeschluss",
+      "deadline": "Freigabefrist",
+      "transmission": "Übertragungszeit",
+      "timezone": "Zeitzone",
+      "lastEndOfDay": "Letzter Tagesabschluss",
+      "runs": "Letzte Ausführungen",
+      "noRuns": "Noch keine Ausführungen",
+      "batchesProcessed": "Verarbeitete Stapel: {{count}}",
+      "separation": "Trennung der Gelder",
+      "separationDay": "Buchungsdatum {{date}}, abgeschlossen am {{time}}",
+      "external": "Außerhalb eines Stapels erfasst",
+      "noMovements": "Keine Transaktionen",
+      "noDay": "Es wurde noch kein Buchungsdatum abgeschlossen. Diese Summen erscheinen nach dem Tagesabschluss.",
+      "batches": "Tagesstapel",
+      "batchesHelp": "Öffnen Sie einen Stapel, um seine Filiale, seinen Fortschritt und seine Freigabeanfrage zu sehen.",
+      "loadingBatches": "Stapel werden geladen…",
+      "scope": "Angezeigte Stapel",
+      "scopeDaily": "Tagesstapel",
+      "scopeAll": "Alle Stapel",
+      "noBatches": "Es gibt noch keine Tagesstapel.",
+      "noMatches": "Kein Stapel entspricht den Filtern.",
+      "branchCards": {
+        "checker": "Freigabe ausstehend",
+        "exception": "Freigabe durch Geschäftsleitung ausstehend",
+        "scope": "Anfragen der Filialen, die Sie sehen können"
+      },
+      "cards": {
+        "pendingAuthorization": {
+          "title": "Freigabe ausstehend",
+          "scope": "Heutige Stapel, auch noch nicht eingereichte"
+        },
+        "awaitingTransmission": {
+          "title": "Freigegeben, Übertragung ausstehend",
+          "scope": "Heutige Stapel, die noch nicht an eine Bank gesendet wurden"
+        },
+        "pendingResponses": {
+          "title": "Ausstehende Bankantworten",
+          "scope": "Gesendete Stapel aller Tage ohne endgültige Antwort"
+        },
+        "rejectedOrFailed": {
+          "title": "Abgelehnte oder fehlgeschlagene Stapel",
+          "scope": "Heutige Stapel"
+        },
+        "reconciliation": {
+          "title": "Abzustimmen",
+          "scope": "Transaktionen aller Tage"
+        },
+        "issues": {
+          "title": "Offene Verarbeitungsprobleme",
+          "scope": "Probleme aller Tage, die jemand lösen muss"
+        }
+      },
+      "figure": {
+        "expiredBatches": "An früheren Tagen nicht gesendet",
+        "unknownOutcomes": "Unbekanntes Ergebnis",
+        "rejectedBatches": "Abgelehnt",
+        "failedBatches": "Fehlgeschlagen",
+        "rejectedMovements": "Abgelehnte Transaktionen",
+        "waitingRetries": "Warten auf erneuten Versuch"
+      },
+      "integrationHelp": {
+        "NOT_CONFIGURED": "Es ist keine Konfiguration in Kraft.",
+        "DISABLED": "In der aktuellen Konfiguration ausgeschaltet.",
+        "UNAVAILABLE": "Es kann nichts ausgetauscht werden, bis die folgenden Probleme gelöst sind.",
+        "TEST": "Für eine Testumgebung eingerichtet, nicht für echte Zahlungen.",
+        "PRODUCTION": "Für den Produktivbetrieb eingerichtet. Das bestätigt nicht, dass die Bank antwortet."
+      }
+    },
+    "inbox": {
+      "view": "Angezeigte Anfragen",
+      "checker": "Posteingang des Prüfers",
+      "mine": "Meine Anfragen",
+      "search": "Nach Referenz suchen",
+      "referenceInvalid": "Verwenden Sie nur Buchstaben, Ziffern und . _ : -",
+      "loading": "Anfragen werden geladen…",
+      "review": "Prüfen",
+      "own": "Ihre Anfrage",
+      "viewOnly": "Nur Ansicht",
+      "emptyChecker": "Nichts wartet auf einen Prüfer.",
+      "emptyMine": "Sie haben keine Anfragen eingereicht.",
+      "noMatches": "Keine Anfrage entspricht den Filtern."
+    },
+    "detail": {
+      "title": "Freigabeanfrage",
+      "back": "Zurück zum Posteingang",
+      "loading": "Anfrage wird geladen…",
+      "batch": "Stapeldetails",
+      "totals": "Summen nach Transaktionsart",
+      "signatures": "Unterschriften",
+      "maker": "Ersteller",
+      "checker": "Prüfer",
+      "executive": "Geschäftsleitung",
+      "notSigned": "Noch nicht unterschrieben",
+      "limits": "Risiko und Limits",
+      "noLimits": "Die Limits konnten nicht bewertet werden.",
+      "transactions": "Transaktionen",
+      "loadingTransactions": "Transaktionen werden geladen…",
+      "masked": "Angaben zu Kunde, Kredit und Ziel sind ausgeblendet, weil Sie nicht berechtigt sind, Kunden zu sehen.",
+      "withheld": "Ausgeblendet",
+      "history": "Verlauf",
+      "moreHistory": "Mehr anzeigen",
+      "changedTo": "geändert zu",
+      "system": "System",
+      "notPaid": "Freigegeben heißt nicht bezahlt: Dieser Stapel wurde nicht an die Bank gesendet.",
+      "own": "Sie haben diese Anfrage eingereicht, daher muss ein anderer Benutzer sie prüfen.",
+      "noPermission": "Sie können diese Anfrage sehen, sind aber nicht berechtigt, sie freizugeben.",
+      "notPermitted": "Im aktuellen Status können Sie über diese Anfrage nicht entscheiden.",
+      "waitingForExecutive": "Der Prüfer hat zugestimmt. Nun muss die Geschäftsleitung über die Ausnahme entscheiden."
+    },
+    "decision": {
+      "reason": "Grund",
+      "reasonOptional": "Kommentar (optional)",
+      "reasonRequired": "Geben Sie einen Grund ein.",
+      "reasonTooLong": "Verwenden Sie höchstens {{max}} Zeichen.",
+      "sendsNothing": "Ihre Entscheidung sendet nichts an die Bank.",
+      "sending": "Ihre Entscheidung wird gesendet…",
+      "unknown": "Der Server hat Ihre Entscheidung nicht bestätigt; sie wurde möglicherweise erfasst oder auch nicht. Prüfen Sie die Anfrage oder senden Sie dieselbe Entscheidung erneut: Sie zählt nur einmal.",
+      "check": "Anfrage prüfen",
+      "sendAgain": "Erneut senden",
+      "stillPending": "Die Anfrage ist weiterhin offen.",
+      "noLongerPending": "Die Anfrage ist nicht mehr offen. Ihr aktueller Status wird unten angezeigt.",
+      "signInChanged": "Ihre Anmeldesitzung hat sich geändert. Öffnen Sie die Anfrage erneut, um sie zu prüfen.",
+      "reviewAgain": "Die Anfrage wurde neu geladen. Prüfen Sie sie, bevor Sie entscheiden.",
+      "reviewed": "Ich habe sie geprüft",
+      "title": {
+        "APPROVE": "Stapel genehmigen",
+        "REFER": "Stapel an die Geschäftsleitung weiterleiten",
+        "REJECT": "Stapel ablehnen"
+      },
+      "explanation": {
+        "APPROVE": "Sie geben diesen Stapel als Prüfer frei. Jetzt wird nichts an die Bank gesendet und es werden keine Gelder bewegt.",
+        "REFER": "Dieser Stapel überschreitet seine Limits. Ihre Zustimmung leitet ihn an die Geschäftsleitung weiter, die endgültig entscheidet. Jetzt wird nichts an die Bank gesendet.",
+        "REJECT": "Der Stapel wird storniert und seine Transaktionen werden freigegeben, damit der Ersteller sie korrigieren und einen neuen Stapel einreichen kann."
+      },
+      "confirm": {
+        "APPROVE": "Genehmigen",
+        "REFER": "Genehmigen und weiterleiten",
+        "REJECT": "Ablehnen"
+      },
+      "done": {
+        "AUTHORIZED": "Der Stapel ist freigegeben. Es wurde nichts an die Bank gesendet.",
+        "PENDING_EXCEPTION": "Ihre Zustimmung wurde erfasst. Der Stapel wartet nun auf die Geschäftsleitung.",
+        "REJECTED": "Der Stapel wurde abgelehnt. Seine Transaktionen können korrigiert und in einem neuen Stapel eingereicht werden.",
+        "VOIDED": "Die Anfrage wurde zurückgezogen."
+      },
+      "refused": {
+        "conflict": "Die Anfrage hat sich geändert oder jemand anderes hat zuerst entschieden. Ihre Entscheidung wurde nicht erfasst.",
+        "configuration_changed": "Die Treasury-Konfiguration hat sich nach dem Einreichen dieser Anfrage geändert. Ihre Entscheidung wurde nicht erfasst.",
+        "content_changed": "Der Inhalt des Stapels hat sich nach dem Einreichen geändert. Ihre Entscheidung wurde nicht erfasst.",
+        "authorization_expired": "Die Frist für die Freigabe dieses Stapels ist abgelaufen. Ihre Entscheidung wurde nicht erfasst.",
+        "limits_not_evaluated": "Die Limits dieses Stapels konnten nicht bewertet werden. Ihre Entscheidung wurde nicht erfasst.",
+        "authorization_not_found": "Diese Anfrage existiert nicht mehr oder gehört zu einer Filiale, die Sie nicht sehen können.",
+        "self_approval": "Sie können nicht über eine Anfrage entscheiden, die Sie selbst eingereicht haben.",
+        "limit_exceeded": "Der Stapel überschreitet ein Limit, das niemand überschreiten darf. Ihre Entscheidung wurde nicht erfasst.",
+        "limit_not_configured": "Ein für diesen Stapel geltendes Limit ist nicht konfiguriert. Ihre Entscheidung wurde nicht erfasst.",
+        "other": "Ihre Entscheidung wurde nicht erfasst."
+      }
+    },
+    "batch": {
+      "title": "Treasury-Stapel",
+      "back": "Zurück zur Übersicht",
+      "loading": "Stapel wird geladen…",
+      "daily": "Vom Tagesprozess gebildet",
+      "manual": "Nicht Teil des Tagesprozesses",
+      "officeUnknown": "Wird nach dem Einreichen des Stapels angezeigt",
+      "file": "Bankdatei",
+      "noFile": "Nicht erzeugt",
+      "issue": "Verarbeitungsproblem",
+      "openRequest": "Freigabeanfrage öffnen",
+      "noRequest": "Dieser Stapel wurde nicht zur Freigabe eingereicht.",
+      "results": "Transaktionen nach Status",
+      "outcomes": "Verarbeitungsschritte",
+      "noOutcomes": "Noch keine Schritte erfasst"
+    },
+    "codes": {
+      "authorization": {
+        "NOT_REQUIRED": "Nicht erforderlich",
+        "UNSUBMITTED": "Nicht eingereicht",
+        "PENDING_CHECKER": "Wartet auf Prüfer",
+        "PENDING_EXCEPTION": "Wartet auf Geschäftsleitung",
+        "AUTHORIZED": "Freigegeben",
+        "REJECTED": "Abgelehnt",
+        "VOIDED": "Zurückgezogen"
+      },
+      "processing": {
+        "DRAFT": "Entwurf",
+        "READY_FOR_TRANSMISSION": "Bereit zum Senden",
+        "TRANSMITTING": "Wird gesendet",
+        "TRANSMITTED": "Gesendet",
+        "ACKNOWLEDGED": "Von der Bank empfangen",
+        "UNCERTAIN": "Unbekanntes Ergebnis",
+        "ACCEPTED": "Von der Bank angenommen",
+        "SETTLED": "Abgewickelt",
+        "REJECTED": "Abgelehnt",
+        "FAILED": "Fehlgeschlagen",
+        "CANCELLED": "Storniert"
+      },
+      "risk": {
+        "GREEN": "Niedrig (grün)",
+        "AMBER": "Mittel (gelb)",
+        "RED": "Hoch (rot)",
+        "UNAVAILABLE": "Nicht verfügbar"
+      },
+      "requirement": {
+        "STANDARD": "Freigabe durch einen Prüfer",
+        "REINFORCED": "Freigabe durch einen Prüfer, mit Begründung",
+        "EXCEPTION": "Freigabe durch einen Prüfer und die Geschäftsleitung, mit Begründungen"
+      },
+      "reason": {
+        "SERVICE_NOT_CONFIGURED": "Für den Dienst sind keine Limits konfiguriert"
+      },
+      "problem": {
+        "CONFIGURATION_CHANGED": "Konfiguration geändert",
+        "AUTHORIZATION_EXPIRED": "Abgelaufen",
+        "CONTENT_CHANGED": "Inhalt geändert",
+        "LIMITS_NOT_EVALUATED": "Limits nicht bewertet"
+      },
+      "problemDetail": {
+        "CONFIGURATION_CHANGED": "Die Treasury-Konfiguration hat sich nach dem Einreichen dieser Anfrage geändert, daher kann sie nicht mehr genehmigt werden. Der Ersteller muss einen neuen Stapel einreichen.",
+        "AUTHORIZATION_EXPIRED": "Die Frist für die Freigabe dieses Stapels ist abgelaufen, daher kann er nicht mehr genehmigt werden. Der Ersteller muss einen neuen Stapel einreichen.",
+        "CONTENT_CHANGED": "Der Inhalt des Stapels entspricht nicht mehr dem eingereichten, daher kann er nicht genehmigt werden.",
+        "LIMITS_NOT_EVALUATED": "Die Limits dieses Stapels konnten nicht bewertet werden, daher kann er nicht genehmigt werden."
+      },
+      "integrationProblem": {
+        "NOT_CONFIGURED": "Es gibt keine genehmigte Konfiguration.",
+        "TRANSMISSION_DISABLED": "Die Übertragung ist ausgeschaltet.",
+        "EXCHANGE_NOT_INSTALLED": "Der Dateiaustausch ist auf dem Server nicht installiert.",
+        "TRANSPORT_PROFILE_NOT_AVAILABLE": "Dem Server fehlen die Verbindungseinstellungen zur Bank.",
+        "TRANSPORT_ENVIRONMENT_MISMATCH": "Die Verbindungseinstellungen gehören zu einer anderen Umgebung.",
+        "STP_DISABLED": "STP ist ausgeschaltet.",
+        "STP_NOT_INSTALLED": "Die STP-Verbindung ist auf dem Server nicht installiert.",
+        "STP_PROFILE_NOT_AVAILABLE": "Dem Server fehlen die Verbindungseinstellungen zu STP.",
+        "STP_ENVIRONMENT_MISMATCH": "Die STP-Einstellungen gehören zu einer anderen Umgebung.",
+        "STP_CONTRACT_NOT_AVAILABLE": "Die konfigurierte Version der STP-Schnittstelle ist nicht verfügbar.",
+        "STP_CONTRACT_NOT_CERTIFIED": "Die Version der STP-Schnittstelle ist für diese Umgebung nicht zertifiziert.",
+        "STP_SECRET_NOT_AVAILABLE": "Dem Server fehlt der STP-Signaturschlüssel."
+      },
+      "limit": {
+        "TRANSACTION": "Größte Transaktion",
+        "BATCH": "Stapelbetrag",
+        "ITEM": "Transaktionen im Stapel",
+        "DAILY": "Tagesbetrag",
+        "DAILY_OPERATION": "Transaktionen des Tages"
+      },
+      "outcome": {
+        "WITHIN": "Innerhalb des Limits",
+        "WARNING": "Warnstufe erreicht",
+        "EXCEEDED": "Über dem Limit",
+        "PROHIBITED": "Über dem absoluten Maximum",
+        "NOT_CONFIGURED": "Nicht konfiguriert"
+      },
+      "classification": {
+        "CUSTOMER": "Kundengelder",
+        "ENTITY": "Eigene Mittel",
+        "CREDIT_ACCESSORY": "Kreditnebenkosten",
+        "ADMINISTRATIVE": "Verwaltung",
+        "UNCLASSIFIED": "Nicht klassifiziert"
+      },
+      "channel": {
+        "BANORTE": "Banorte",
+        "STP": "STP",
+        "INTERNAL": "Intern"
+      },
+      "transactionType": {
+        "REFERENCED_DEPOSIT": "Einzahlung mit Referenz",
+        "CUSTOMER_WITHDRAWAL": "Kundenabhebung",
+        "CREDIT_DISBURSEMENT": "Kreditauszahlung",
+        "STP_INCOMING": "STP-Eingang",
+        "STP_OUTGOING": "STP-Ausgang",
+        "CREDIT_ACCESSORY": "Kreditnebenkosten",
+        "OPERATIONAL_INCOME": "Betriebsertrag",
+        "OPERATIONAL_EXPENSE": "Betriebsaufwand",
+        "SUPPLIER_PAYMENT": "Lieferantenzahlung",
+        "SERVICE_PAYMENT": "Dienstleistungszahlung",
+        "INTERNAL_TREASURY_MOVEMENT": "Interne Treasury-Umbuchung",
+        "PAYROLL": "Gehaltszahlung",
+        "OTHER_ADMINISTRATIVE": "Sonstige Verwaltung",
+        "UNCLASSIFIED": "Nicht klassifiziert"
+      },
+      "action": {
+        "APPROVE": "Genehmigen",
+        "REFER": "Weiterleiten",
+        "REJECT": "Ablehnen"
+      },
+      "decision": {
+        "APPROVED": "Genehmigt",
+        "REJECTED": "Abgelehnt"
+      },
+      "event": {
+        "BATCH_CREATED": "Stapel angelegt",
+        "STATUS_CHANGED": "Status geändert",
+        "FILE_REGISTERED": "Bankdatei erfasst",
+        "ITEM_RESULT_RECORDED": "Transaktionsergebnis erfasst",
+        "ATTEMPT_BLOCKED": "Versuch blockiert",
+        "FUNDS_HELD": "Gelder gesperrt",
+        "FUNDS_RELEASED": "Gelder freigegeben",
+        "RETRY_REQUESTED": "Erneuter Versuch angefordert",
+        "ISSUE_CLOSED": "Problem geschlossen",
+        "STATEMENT_DECIDED": "Kontoauszug abgeglichen",
+        "SETTLEMENT_BOOKED": "Abwicklung gebucht"
+      },
+      "integration": {
+        "NOT_CONFIGURED": "Nicht konfiguriert",
+        "DISABLED": "Ausgeschaltet",
+        "UNAVAILABLE": "Nicht verfügbar",
+        "TEST": "Testumgebung",
+        "PRODUCTION": "Für Produktivbetrieb eingerichtet",
+        "STOPPED": "Nicht geplant",
+        "NOT_RUN": "Noch keine Ausführungen"
+      },
+      "job": {
+        "DAILY_BATCH": "Tagesstapel",
+        "AGENT_CYCLE": "Agentenzyklus",
+        "END_OF_DAY": "Tagesabschluss"
+      },
+      "run": {
+        "RUNNING": "Läuft",
+        "COMPLETED": "Abgeschlossen",
+        "COMPLETED_WITH_EXCEPTIONS": "Mit Ausnahmen abgeschlossen",
+        "FAILED": "Fehlgeschlagen",
+        "INTERRUPTED": "Unterbrochen"
+      },
+      "day": {
+        "FAILED_PROCESSING": "Verarbeitung fehlgeschlagen",
+        "PENDING_AUTHORIZATION": "Freigabe ausstehend",
+        "PENDING_BANK_RESPONSE": "Bankantwort ausstehend",
+        "COMPLETED_WITH_EXCEPTIONS": "Mit Ausnahmen abgeschlossen",
+        "RECONCILIATION_REQUIRED": "Abstimmung erforderlich",
+        "COMPLETED": "Abgeschlossen"
+      },
+      "environment": {
+        "DISABLED": "Keine",
+        "TEST": "Test",
+        "PRODUCTION": "Produktion"
+      },
+      "file": {
+        "GENERATED": "Erzeugt",
+        "ENCRYPTED": "Verschlüsselt",
+        "PUBLISHING": "Wird zugestellt",
+        "PUBLISHED": "An die Bank zugestellt",
+        "OUTCOME_UNKNOWN": "Zustellung nicht bestätigt",
+        "FAILED": "Fehlgeschlagen",
+        "ARCHIVED": "Archiviert"
+      },
+      "issue": {
+        "WAITING": "Wartet auf erneuten Versuch",
+        "OPEN": "Offen",
+        "CLOSED": "Geschlossen"
+      },
+      "stage": {
+        "PREPARATION": "Stapelvorbereitung",
+        "OUTBOUND": "Versand an die Bank",
+        "INBOUND": "Empfang von der Bank",
+        "RESPONSES": "Bankantworten",
+        "RECONCILIATION": "Abstimmung",
+        "DAY_SUMMARY": "Zusammenfassung des Tagesabschlusses"
+      },
+      "result": {
+        "SUCCEEDED": "Abgeschlossen",
+        "RETRY_SCHEDULED": "Wird wiederholt",
+        "REVIEW_REQUIRED": "Prüfung nötig",
+        "FAILED": "Fehlgeschlagen",
+        "NOT_RUN": "Nicht ausgeführt"
+      }
+    }
   }
 }

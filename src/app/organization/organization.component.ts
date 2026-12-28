@@ -8,6 +8,7 @@
 
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { hasFxPermission } from './foreign-currency/foreign-currency.guard';
+import { canUseTreasury } from './treasury/treasury-access';
 /** Angular Imports */
 import {
   ChangeDetectionStrategy,
@@ -58,6 +59,9 @@ export class OrganizationComponent implements AfterViewInit {
   private readonly fxAuthentication = inject(AuthenticationService);
   get canReadFxRates() {
     return hasFxPermission(this.fxAuthentication.getCredentials()?.permissions ?? [], 'READ_BASE_TELLER_FX_RATE');
+  }
+  get canReadTreasury() {
+    return canUseTreasury(this.fxAuthentication.getCredentials()?.permissions ?? [], 'READ_TREASURY');
   }
   readonly baseTellerPermissions = [
     'READ_BASE_TELLER_FX',
