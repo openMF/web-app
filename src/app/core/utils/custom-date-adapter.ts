@@ -267,6 +267,10 @@ export class CustomDateAdapter extends NativeDateAdapter {
    */
   private parseCompactNumeric(digits: string): Date | null {
     const dateFormat = this.settingsService.dateFormat;
+    if (!dateFormat) {
+      return null;
+    }
+
     const order = getComponentOrder(dateFormat);
 
     // Determine expected digit length
