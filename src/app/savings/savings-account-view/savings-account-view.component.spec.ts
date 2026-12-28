@@ -17,7 +17,7 @@ import { environment } from 'environments/environment';
 import { SavingsService } from '../savings.service';
 import { SavingsAccountViewComponent } from './savings-account-view.component';
 
-describe('SavingsAccountViewComponent fast payment menu', () => {
+describe('SavingsAccountViewComponent menu and actions', () => {
   let fixture: ComponentFixture<SavingsAccountViewComponent>;
   let component: SavingsAccountViewComponent;
   let router: { url: string; navigate: jest.Mock; navigateByUrl: jest.Mock };
@@ -177,5 +177,122 @@ describe('SavingsAccountViewComponent fast payment menu', () => {
 
       expect(optionNames()).not.toContain('Apply Annual Fees');
     });
+  });
+
+  it('lets Transfer Funds and Interbank Transfer use the unused overdraft', async () => {
+    // Overdraft up to 500 and already 200 below zero, so 300 is still free. Fineract sends 0 once a hold is released.
+    await setup({
+      allowOverdraft: true,
+      overdraftLimit: 500,
+      savingsAmountOnHold: 0,
+      summary: { availableBalance: -200 }
+    });
+
+    component.doAction('Transfer Funds');
+    component.doAction('Interbank Transfer');
+
+    const route = ['transfer-funds/make-account-transfer'];
+    expect(router.navigate).toHaveBeenNthCalledWith(1, route, expect.objectContaining({ state: { balance: 300 } }));
+    expect(router.navigate).toHaveBeenNthCalledWith(2, route, expect.objectContaining({ state: { balance: 300 } }));
+  });
+
+  it('rounds the transfer limit to the currency', async () => {
+    await setup({
+      allowOverdraft: true,
+      overdraftLimit: 200.2,
+      summary: { availableBalance: 100.1 },
+      currency: { code: 'USD', decimalPlaces: 2 }
+    });
+
+    component.doAction('Transfer Funds');
+
+    expect(router.navigate).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ state: { balance: 300.3 } })
+    );
+  });
+
+  it('uses the decimal places of the currency', async () => {
+    await setup({
+      allowOverdraft: true,
+      overdraftLimit: 200.002,
+      summary: { availableBalance: 100.001 },
+      currency: { code: 'KWD', decimalPlaces: 3 }
+    });
+
+    component.doAction('Transfer Funds');
+
+    expect(router.navigate).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ state: { balance: 300.003 } })
+    );
+  });
+
+  it('leaves out the overdraft while an amount is on hold, as Fineract does', async () => {
+    // Fineract then only checks the balance minus the hold.
+    await setup({
+      allowOverdraft: true,
+      overdraftLimit: 500,
+      savingsAmountOnHold: 30,
+      summary: { availableBalance: 70 }
+    });
+
+    component.doAction('Transfer Funds');
+
+    expect(router.navigate).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ state: { balance: 70 } })
+    );
+  });
+
+  it('adds the overdraft to an account with an amount on hold when the minimum balance is enforced', async () => {
+    await setup({
+      allowOverdraft: true,
+      overdraftLimit: 500,
+      enforceMinRequiredBalance: true,
+      savingsAmountOnHold: 30,
+      summary: { availableBalance: 70 }
+    });
+
+    component.doAction('Transfer Funds');
+
+    expect(router.navigate).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ state: { balance: 570 } })
+    );
+  });
+
+  it('keeps the available balance when Fineract sends no overdraft limit', async () => {
+    // Fineract leaves out a limit of 0.
+    await setup({ allowOverdraft: true });
+
+    component.doAction('Transfer Funds');
+
+    expect(router.navigate).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ state: { balance: 100 } })
+    );
+  });
+
+  it('hands over no limit when Fineract sends no available balance', async () => {
+    await setup({ allowOverdraft: true, overdraftLimit: 500, summary: {} });
+
+    component.doAction('Transfer Funds');
+
+    expect(router.navigate).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ state: { balance: undefined } })
+    );
+  });
+
+  it('limits a transfer to the available balance when the account has no overdraft', async () => {
+    await setup({ allowOverdraft: false, overdraftLimit: 500 });
+
+    component.doAction('Transfer Funds');
+
+    expect(router.navigate).toHaveBeenCalledWith(
+      expect.any(Array),
+      expect.objectContaining({ state: { balance: 100 } })
+    );
   });
 });
