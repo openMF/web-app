@@ -154,6 +154,46 @@ describe('renderMarkdown', () => {
       expect(html).toContain('</ol>');
       expect(html).toContain('<ul class="md-list">');
     });
+
+    /** The number each numbered list on screen starts from; a browser counts from 1 when none is given. */
+    const startNumbers = (markdown: string): number[] => {
+      const host = document.createElement('div');
+      host.innerHTML = render(markdown);
+      return Array.from(host.querySelectorAll('ol')).map((list) => list.start);
+    };
+
+    it('keeps counting when a step has bullets under it', () => {
+      const reply = '1. Loan 12\n   - Principal: 500\n2. Loan 15\n   - Principal: 900\n3. Loan 18';
+      expect(startNumbers(reply)).toEqual([
+        1,
+        2,
+        3
+      ]);
+    });
+
+    it('keeps counting across a blank line', () => {
+      expect(startNumbers('1. Open the client\n\n2. Check the loan')).toEqual([
+        1,
+        2
+      ]);
+    });
+
+    it('keeps counting across a table', () => {
+      expect(startNumbers('1. Read this\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n2. Approve')).toEqual([
+        1,
+        2
+      ]);
+    });
+
+    it('starts from the number the reply wrote', () => {
+      expect(startNumbers('9) Ninth\n10) Tenth')).toEqual([9]);
+    });
+
+    it('still counts up when every step in a run is written as "1."', () => {
+      const html = render('1. First\n1. Second');
+      expect(html.match(/<ol/g)).toHaveLength(1);
+      expect(html).not.toContain('start=');
+    });
   });
 
   describe('links', () => {
