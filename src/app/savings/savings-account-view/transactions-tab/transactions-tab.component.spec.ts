@@ -949,4 +949,18 @@ describe('TransactionsTabComponent template', () => {
     TestBed.inject(OverlayContainer).ngOnDestroy();
     expect(menuLabels(['READ_SAVINGSACCOUNT'], payment)).not.toContain('labels.buttons.Undo from Client Charge');
   });
+
+  it('does not offer Undo Transaction on an amount on hold', () => {
+    const hold = { ...transaction, transactionType: { value: 'Amount on hold', amountHold: true } };
+    const labels = menuLabels(['UNDOTRANSACTION_SAVINGSACCOUNT'], hold);
+    expect(labels).toContain('labels.text.View Transaction');
+    expect(labels).not.toContain('tooltips.Undo Transaction');
+  });
+
+  it('does not offer Undo Transaction on the release of an amount on hold', () => {
+    const release = { ...transaction, transactionType: { value: 'Release Amount', amountRelease: true } };
+    const labels = menuLabels(['UNDOTRANSACTION_SAVINGSACCOUNT'], release);
+    expect(labels).toContain('labels.text.View Transaction');
+    expect(labels).not.toContain('tooltips.Undo Transaction');
+  });
 });
