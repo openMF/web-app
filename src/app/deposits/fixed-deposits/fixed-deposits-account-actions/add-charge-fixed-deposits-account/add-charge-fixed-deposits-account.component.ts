@@ -62,6 +62,8 @@ export class AddChargeFixedDepositsAccountComponent implements OnInit {
   maxDate = new Date();
   /** Add Fixed Deposits Charge form. */
   fixedDepositsChargeForm: UntypedFormGroup;
+  /** True while the charge is being added, so a second click can't add it again. */
+  isSubmitting = false;
   /** savings charge options. */
   savingsChargeOptions: any;
   /** savings Id of the savings account. */
@@ -162,7 +164,10 @@ export class AddChargeFixedDepositsAccountComponent implements OnInit {
    * Submits savings charge.
    */
   submit() {
-    const savingsCharge = this.fixedDepositsChargeForm.value;
+    if (this.isSubmitting) {
+      return;
+    }
+    const savingsCharge = { ...this.fixedDepositsChargeForm.value };
     savingsCharge.locale = this.settingsService.language.code;
     if (!savingsCharge.feeInterval) {
       savingsCharge.feeInterval = this.chargeDetails.feeInterval;
@@ -184,11 +189,17 @@ export class AddChargeFixedDepositsAccountComponent implements OnInit {
         }
       }
     }
-    this.savingsService
-      .createSavingsCharge(this.fixedDepositAccountId, 'charges', savingsCharge)
-      .subscribe((response: any) => {
+    // Set only once the request is built, so a failure while building it leaves Submit usable.
+    this.isSubmitting = true;
+    this.savingsService.createSavingsCharge(this.fixedDepositAccountId, 'charges', savingsCharge).subscribe({
+      next: (response: any) => {
         this.pendingApproval.handle(response);
         this.router.navigate(['../../'], { relativeTo: this.route });
-      });
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.changeDetectorRef.markForCheck();
+      }
+    });
   }
 }

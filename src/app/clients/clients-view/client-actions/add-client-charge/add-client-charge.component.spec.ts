@@ -51,10 +51,11 @@ describe('AddClientChargeComponent', () => {
     } as any;
 
     dates = {
-      formatDate: jest.fn(() => '20 March 2026')
+      // Only a date picked in the form can be formatted; text means it was formatted before.
+      formatDate: jest.fn((date: unknown) => (date instanceof Date ? '20 March 2026' : 'formatted twice'))
     } as any;
 
-    notifier = { notifyAndNavigate: jest.fn() } as any;
+    notifier = { notifyAndNavigate: jest.fn(), notify: jest.fn() } as any;
 
     await TestBed.configureTestingModule({
       imports: [
@@ -145,5 +146,73 @@ describe('AddClientChargeComponent', () => {
 
     expect(clientsService.getChargeAndTemplate).toHaveBeenCalledTimes(2);
     expect(component.clientChargeForm.controls.amount.value).toBe(100);
+  });
+
+  describe('Submit', () => {
+    const submitButton = (): HTMLButtonElement =>
+      fixture.nativeElement.querySelector('mat-card-actions button[color="primary"]');
+
+    beforeEach(() => {
+      component.clientChargeForm.patchValue({ chargeId: 1 });
+      component.clientChargeForm.patchValue({ dueDate: new Date(2026, 2, 20) });
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+    });
+
+    it('adds the charge once when Submit is clicked again before Fineract answers', () => {
+      const added = new Subject<any>();
+      clientsService.createClientCharge.mockReturnValue(added as any);
+
+      submitButton().click();
+      submitButton().click();
+      fixture.detectChanges();
+
+      expect(clientsService.createClientCharge).toHaveBeenCalledTimes(1);
+      expect(submitButton().disabled).toBe(true);
+
+      added.next({});
+
+      expect(notifier.notifyAndNavigate).toHaveBeenCalledTimes(1);
+    });
+
+    it('lets the user submit the same charge again after Fineract refuses it', () => {
+      const refused = new Subject<any>();
+      clientsService.createClientCharge.mockReturnValueOnce(refused as any);
+
+      submitButton().click();
+      refused.error(new Error('Refused'));
+      fixture.detectChanges();
+      expect(submitButton().disabled).toBe(false);
+
+      submitButton().click();
+
+      expect(clientsService.createClientCharge).toHaveBeenCalledTimes(2);
+      const [
+        first,
+        second
+      ] = clientsService.createClientCharge.mock.calls.map(
+        ([
+          ,
+          charge
+        ]) => charge
+      );
+      expect(second).toEqual(first);
+      expect(second.dueDate).toBe('20 March 2026');
+      expect(notifier.notify).toHaveBeenCalledWith('clients.actions.addCharge.failure');
+    });
+
+    it('keeps Submit usable when the charge details have not loaded yet', () => {
+      const details = component.chargeDetails;
+      // The charge template request failed, so the details are missing and building the charge throws.
+      component.chargeDetails = undefined;
+
+      expect(() => component.submit()).toThrow();
+      expect(component.isSubmitting).toBe(false);
+
+      component.chargeDetails = details;
+      submitButton().click();
+
+      expect(clientsService.createClientCharge).toHaveBeenCalledTimes(1);
+    });
   });
 });

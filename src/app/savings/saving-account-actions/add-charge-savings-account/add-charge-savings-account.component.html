@@ -132,7 +132,7 @@
           <button type="button" mat-raised-button [routerLink]="['../../transactions']">
             {{ 'labels.buttons.Cancel' | translate }}
           </button>
-          <button mat-raised-button color="primary" [disabled]="!savingsChargeForm.valid">
+          <button mat-raised-button color="primary" [disabled]="!savingsChargeForm.valid || isSubmitting">
             {{ 'labels.buttons.Submit' | translate }}
           </button>
         </mat-card-actions>

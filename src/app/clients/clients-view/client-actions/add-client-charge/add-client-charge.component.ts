@@ -54,6 +54,8 @@ export class AddClientChargeComponent implements OnInit {
   maxDate = new Date();
   /** Add Clients Charge form. */
   clientChargeForm: FormGroup;
+  /** True while the charge is being added, so a second click can't add it again. */
+  isSubmitting = false;
   /** clients charge options. */
   clientChargeOptions: any;
   /** clients Id */
@@ -153,7 +155,10 @@ export class AddClientChargeComponent implements OnInit {
    * Submits Client charge.
    */
   submit() {
-    const clientCharge = this.clientChargeForm.value;
+    if (this.isSubmitting) {
+      return;
+    }
+    const clientCharge = { ...this.clientChargeForm.value };
     clientCharge.locale = this.settingsService.language.code;
     if (!clientCharge.feeInterval) {
       clientCharge.feeInterval = this.chargeDetails.feeInterval;
@@ -175,9 +180,15 @@ export class AddClientChargeComponent implements OnInit {
         }
       }
     }
+    // Set only once the request is built, so a failure while building it leaves Submit usable.
+    this.isSubmitting = true;
     this.clientsService.createClientCharge(this.clientId, clientCharge).subscribe({
       next: (response) => this.notifier.notifyAndNavigate('clients.actions.addCharge.success', this.route, response),
-      error: () => this.notifier.notify('clients.actions.addCharge.failure')
+      error: () => {
+        this.isSubmitting = false;
+        this.changeDetectorRef.markForCheck();
+        this.notifier.notify('clients.actions.addCharge.failure');
+      }
     });
   }
 }
