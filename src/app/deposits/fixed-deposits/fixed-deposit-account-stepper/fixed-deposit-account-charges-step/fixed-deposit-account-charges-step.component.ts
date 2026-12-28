@@ -7,7 +7,16 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, Input, OnChanges, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  Input,
+  OnChanges,
+  SimpleChanges,
+  inject
+} from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -67,6 +76,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FixedDepositAccountChargesStepComponent implements OnInit, OnChanges {
+  private cdr = inject(ChangeDetectorRef);
   dialog = inject(MatDialog);
   private dateUtils = inject(Dates);
   private settingsService = inject(SettingsService);
@@ -107,7 +117,7 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
     }
   }
 
-  ngOnChanges() {
+  ngOnChanges(changes: SimpleChanges) {
     if (this.currency == null) {
       if (this.fixedDepositsAccountTemplate.currency) {
         this.currency = this.fixedDepositsAccountTemplate.currency;
@@ -119,6 +129,13 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
       this.chargeData = this.fixedDepositsAccountProductTemplate.chargeOptions.filter(
         (c: Charge) => c.currency.code === this.currency.code
       );
+      // Load the product fees only when the product changes, so a fee removed by the user does not come back.
+      if (changes.fixedDepositsAccountProductTemplate && !this.fixedDepositsAccountTemplate.id) {
+        this.chargesDataSource = (this.fixedDepositsAccountProductTemplate.charges || []).map((charge: any) => ({
+          ...charge,
+          id: charge.chargeId
+        }));
+      }
     }
   }
 
@@ -129,6 +146,17 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
     this.chargesDataSource = this.chargesDataSource.concat([charge.value]);
     charge.value = '';
     this.pristine = false;
+  }
+
+  /** Replaces a charge, only if it is still in the list. Selecting another product changes the list. */
+  private replaceCharge(oldCharge: any, newCharge: any) {
+    const index = this.chargesDataSource.indexOf(oldCharge);
+    if (index === -1) {
+      return;
+    }
+    this.chargesDataSource.splice(index, 1, newCharge);
+    this.chargesDataSource = this.chargesDataSource.concat([]);
+    this.cdr.markForCheck();
   }
 
   /**
@@ -154,8 +182,7 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
     editChargeAmountDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         const newCharge = { ...charge, amount: response.data.value.amount };
-        this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1, newCharge);
-        this.chargesDataSource = this.chargesDataSource.concat([]);
+        this.replaceCharge(charge, newCharge);
       }
     });
     this.pristine = false;
@@ -207,8 +234,7 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
             newCharge = { ...charge, feeOnMonthDay: date };
             break;
         }
-        this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1, newCharge);
-        this.chargesDataSource = this.chargesDataSource.concat([]);
+        this.replaceCharge(charge, newCharge);
       }
     });
     this.pristine = false;
@@ -237,8 +263,7 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
     editChargeFeeIntervalDialogRef.afterClosed().subscribe((response: any) => {
       if (response.data) {
         const newCharge = { ...charge, feeInterval: response.data.value.feeInterval };
-        this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1, newCharge);
-        this.chargesDataSource = this.chargesDataSource.concat([]);
+        this.replaceCharge(charge, newCharge);
       }
     });
     this.pristine = false;

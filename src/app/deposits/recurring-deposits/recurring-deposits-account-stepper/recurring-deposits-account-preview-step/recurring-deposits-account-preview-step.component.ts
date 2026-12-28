@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter, OnChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, Output, EventEmitter, OnChanges, inject } from '@angular/core';
 import { animate, state, style, transition, trigger } from '@angular/animations';
 import { MatDivider } from '@angular/material/divider';
 import { NgIf, NgSwitch, TitleCasePipe } from '@angular/common';
@@ -30,6 +30,8 @@ import { DateFormatPipe } from '../../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
 import { YesnoPipe } from '../../../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { Dates } from 'app/core/utils/dates';
+import { SettingsService } from 'app/settings/settings.service';
 
 /**
  * Recurring Deposit Preview Step
@@ -70,6 +72,9 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RecurringDepositsAccountPreviewStepComponent implements OnChanges {
+  private dateUtils = inject(Dates);
+  private settingsService = inject(SettingsService);
+
   /** Input Data */
   @Input() recurringDepositsAccountTemplate: any;
   @Input() recurringDepositsAccountProductTemplate: any;
@@ -116,5 +121,10 @@ export class RecurringDepositsAccountPreviewStepComponent implements OnChanges {
     if (this.recurringDepositsAccountProductTemplate) {
       this.interestRateChartData = this.recurringDepositsAccountProductTemplate.accountChart.chartSlabs;
     }
+  }
+
+  /** Shows the fee day of a monthly or annual charge without a year. */
+  formatFeeOnMonthDay(feeOnMonthDay: any): string {
+    return this.dateUtils.formatMonthDay(feeOnMonthDay, 'dd MMMM', this.settingsService.dateFormat);
   }
 }

@@ -7,7 +7,16 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, Input, OnChanges, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnInit,
+  Input,
+  OnChanges,
+  SimpleChanges,
+  inject
+} from '@angular/core';
 import { UntypedFormControl } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 
@@ -109,7 +118,7 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
     }
   }
 
-  ngOnChanges() {
+  ngOnChanges(changes: SimpleChanges) {
     if (this.currency == null) {
       if (this.recurringDepositsAccountTemplate.currency) {
         this.currency = this.recurringDepositsAccountTemplate.currency;
@@ -124,6 +133,13 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
       this.chargeData = this.recurringDepositsAccountProductTemplate.chargeOptions.filter(
         (c: Charge) => c.currency.code === this.currency.code
       );
+      // Load the product fees only when the product changes, so a fee removed by the user does not come back.
+      if (changes.recurringDepositsAccountProductTemplate && !this.recurringDepositsAccountTemplate.id) {
+        this.chargesDataSource = (this.recurringDepositsAccountProductTemplate.charges || []).map((charge: any) => ({
+          ...charge,
+          id: charge.chargeId
+        }));
+      }
     }
   }
 
@@ -134,6 +150,18 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
     this.chargesDataSource = this.chargesDataSource.concat([charge.value]);
     charge.value = '';
     this.pristine = false;
+  }
+
+  /** Replaces a charge, only if it is still in the list. Selecting another product changes the list. */
+  private replaceCharge(oldCharge: any, newCharge: any) {
+    const index = this.chargesDataSource.indexOf(oldCharge);
+    if (index === -1) {
+      return;
+    }
+    this.chargesDataSource.splice(index, 1, newCharge);
+    this.chargesDataSource = this.chargesDataSource.concat([]);
+    this.pristine = false;
+    this.cdr.markForCheck();
   }
 
   /**
@@ -159,12 +187,14 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const newCharge = { ...charge, amount: response.data.value.amount };
-        this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1, newCharge);
-        this.chargesDataSource = this.chargesDataSource.concat([]);
-        this.pristine = false;
-        this.cdr.markForCheck();
+        this.replaceCharge(charge, newCharge);
       }
     });
+  }
+
+  /** Shows the fee day of a monthly or annual charge without a year. */
+  formatFeeOnMonthDay(feeOnMonthDay: any): string {
+    return this.dateUtils.formatMonthDay(feeOnMonthDay, 'dd MMMM', this.settingsService.dateFormat);
   }
 
   /**
@@ -202,10 +232,7 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
             newCharge = { ...charge, feeOnMonthDay: date };
             break;
         }
-        this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1, newCharge);
-        this.chargesDataSource = this.chargesDataSource.concat([]);
-        this.pristine = false;
-        this.cdr.markForCheck();
+        this.replaceCharge(charge, newCharge);
       }
     });
   }
@@ -233,10 +260,7 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         const newCharge = { ...charge, feeInterval: response.data.value.feeInterval };
-        this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1, newCharge);
-        this.chargesDataSource = this.chargesDataSource.concat([]);
-        this.pristine = false;
-        this.cdr.markForCheck();
+        this.replaceCharge(charge, newCharge);
       }
     });
   }
@@ -250,7 +274,7 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
       data: { deleteContext: `charge ${charge.name}` }
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {
-      if (response?.delete) {
+      if (response?.delete && this.chargesDataSource.includes(charge)) {
         this.chargesDataSource.splice(this.chargesDataSource.indexOf(charge), 1);
         this.chargesDataSource = this.chargesDataSource.concat([]);
         this.pristine = false;

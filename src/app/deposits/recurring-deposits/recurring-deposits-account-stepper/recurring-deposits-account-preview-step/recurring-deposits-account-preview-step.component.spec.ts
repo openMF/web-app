@@ -23,8 +23,8 @@ import { RecurringDepositsAccountPreviewStepComponent } from './recurring-deposi
 registerLocaleData(localeEN);
 
 describe('RecurringDepositsAccountPreviewStepComponent', () => {
-  /** Renders the Preview and returns the shown Recurring Deposit Amount, or null when the row is hidden. */
-  function shownAmount(amount: number): string | null {
+  /** Renders the Preview for the given account data. */
+  function render(accountData: any): HTMLElement {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [TranslateModule.forRoot()],
@@ -44,10 +44,15 @@ describe('RecurringDepositsAccountPreviewStepComponent', () => {
       currency: {},
       accountChart: { chartSlabs: [] }
     };
-    fixture.componentInstance.recurringDepositAccountData = { charges: [], mandatoryRecommendedDepositAmount: amount };
+    fixture.componentInstance.recurringDepositAccountData = accountData;
     fixture.detectChanges();
+    return fixture.nativeElement;
+  }
 
-    const row = Array.from<HTMLElement>(fixture.nativeElement.querySelectorAll('div.layout-row')).find((div) =>
+  /** Returns the shown Recurring Deposit Amount, or null when the row is hidden. */
+  function shownAmount(amount: number): string | null {
+    const page = render({ charges: [], mandatoryRecommendedDepositAmount: amount });
+    const row = Array.from<HTMLElement>(page.querySelectorAll('div.layout-row')).find((div) =>
       div.textContent.includes('labels.inputs.Recurring Deposit Amount')
     );
     return row ? row.querySelector('span.flex-60').textContent.trim() : null;
@@ -59,5 +64,25 @@ describe('RecurringDepositsAccountPreviewStepComponent', () => {
 
   it('shows the recurring deposit amount', () => {
     expect(shownAmount(50.25)).toBe('50.25');
+  });
+
+  it('shows the fee day of a product fee as a day and month', () => {
+    const page = render({
+      charges: [
+        {
+          name: 'Monthly Fee',
+          amount: 7,
+          currency: { displaySymbol: '$' },
+          chargeCalculationType: { value: 'Flat' },
+          chargeTimeType: { value: 'Monthly Fee' },
+          feeOnMonthDay: [
+            3,
+            1
+          ]
+        }
+      ]
+    });
+
+    expect(page.querySelector('td.mat-column-date')!.textContent!.trim()).toBe('01 March');
   });
 });
