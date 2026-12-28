@@ -200,7 +200,7 @@ export class FixedDepositAccountViewComponent implements OnInit {
       data: { deleteContext: `fixed deposit account with id: ${this.fixedDepositsAccountData.id}` }
     });
     deleteFixedDepositsAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.delete) {
+      if (response?.delete) {
         this.fixedDepositsService.deleteFixedDepositsAccount(this.fixedDepositsAccountData.id).subscribe(() => {
           this.router.navigate(['../../'], { relativeTo: this.route });
         });
