@@ -1738,7 +1738,7 @@
     "validation.mustBeGreaterThan": "{{field}} muss größer als {{other}} sein",
     "validation.mustBeGreaterThanZero": "{{field}} muss größer als null sein",
     "validation.sharesMinDefaultMaxOrder": "Das Minimum muss kleiner oder gleich dem Standardwert sein, und der Standardwert kleiner oder gleich dem Maximum",
-    "validation.msg.savingsproduct.insufficient.balance": "Unzureichendes Guthaben. Ihr Kontostand beträgt {{balance}}.",
+    "validation.msg.savingsproduct.insufficient.balance": "Unzureichendes Guthaben. Sie können höchstens {{balance}} überweisen.",
     "validation.invalidTime": "Geben Sie eine gültige Uhrzeit ein.",
     "officeSchedules": {
       "loadFailed": "Die Öffnungszeiten der Filiale konnten nicht geladen werden. Bitte versuchen Sie es erneut.",

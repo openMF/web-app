@@ -168,7 +168,7 @@ test('an amount above the available balance cannot be submitted', async ({ page 
 
   await page.getByRole('spinbutton', { name: 'Amount' }).fill('500.01');
   await page.getByRole('textbox', { name: 'Description' }).fill('Too much');
-  await expect(page.getByText('Insufficient balance. Your account balance is 500.')).toBeVisible();
+  await expect(page.getByText('Insufficient balance. You can transfer up to 500.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Submit' })).toBeDisabled();
 
   // The full balance is still allowed.

@@ -1736,7 +1736,7 @@
     "validation.mustBeGreaterThan": "{{field}} jābūt lielākam par {{other}}",
     "validation.mustBeGreaterThanZero": "{{field}} jābūt lielākam par nulli",
     "validation.sharesMinDefaultMaxOrder": "Minimālajai vērtībai jābūt mazākai vai vienādai ar noklusējuma vērtību, bet noklusējuma vērtībai – mazākai vai vienādai ar maksimālo",
-    "validation.msg.savingsproduct.insufficient.balance": "Nepietiekams atlikums. Jūsu konta atlikums ir {{balance}}.",
+    "validation.msg.savingsproduct.insufficient.balance": "Nepietiekams atlikums. Varat pārskaitīt līdz {{balance}}.",
     "validation.invalidTime": "Ievadiet derīgu laiku.",
     "officeSchedules": {
       "loadFailed": "Neizdevās iegūt filiāles darba laiku. Lūdzu, mēģiniet vēlreiz.",

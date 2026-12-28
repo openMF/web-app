@@ -1736,7 +1736,7 @@
     "validation.mustBeGreaterThan": "{{field}}은(는) {{other}}보다 커야 합니다",
     "validation.mustBeGreaterThanZero": "{{field}}은(는) 0보다 커야 합니다",
     "validation.sharesMinDefaultMaxOrder": "최솟값은 기본값보다 작거나 같아야 하며, 기본값은 최댓값보다 작거나 같아야 합니다",
-    "validation.msg.savingsproduct.insufficient.balance": "잔액이 부족합니다. 계좌 잔액은 {{balance}}입니다.",
+    "validation.msg.savingsproduct.insufficient.balance": "잔액이 부족합니다. 최대 {{balance}}까지 이체할 수 있습니다.",
     "validation.invalidTime": "올바른 시간을 입력하세요.",
     "officeSchedules": {
       "loadFailed": "지점 영업시간을 불러올 수 없습니다. 다시 시도하세요.",

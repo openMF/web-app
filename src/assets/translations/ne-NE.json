@@ -1736,7 +1736,7 @@
     "validation.mustBeGreaterThan": "{{field}} {{other}} भन्दा ठूलो हुनुपर्छ",
     "validation.mustBeGreaterThanZero": "{{field}} शून्य भन्दा ठूलो हुनुपर्छ",
     "validation.sharesMinDefaultMaxOrder": "न्यूनतम पूर्वनिर्धारित भन्दा सानो वा बराबर हुनुपर्छ, र पूर्वनिर्धारित अधिकतम भन्दा सानो वा बराबर हुनुपर्छ",
-    "validation.msg.savingsproduct.insufficient.balance": "अपर्याप्त मौज्दात। तपाईंको खाताको मौज्दात {{balance}} छ।",
+    "validation.msg.savingsproduct.insufficient.balance": "अपर्याप्त मौज्दात। तपाईं बढीमा {{balance}} स्थानान्तरण गर्न सक्नुहुन्छ।",
     "validation.invalidTime": "मान्य समय प्रविष्ट गर्नुहोस्।",
     "officeSchedules": {
       "loadFailed": "शाखाको कार्य समय प्राप्त गर्न सकिएन। फेरि प्रयास गर्नुहोस्।",

@@ -1736,7 +1736,7 @@
     "validation.mustBeGreaterThan": "{{field}} turi būti didesnis nei {{other}}",
     "validation.mustBeGreaterThanZero": "{{field}} turi būti didesnis nei nulis",
     "validation.sharesMinDefaultMaxOrder": "Mažiausia reikšmė turi būti mažesnė arba lygi numatytajai, o numatytoji – mažesnė arba lygi didžiausiai",
-    "validation.msg.savingsproduct.insufficient.balance": "Nepakankamas likutis. Jūsų sąskaitos likutis yra {{balance}}.",
+    "validation.msg.savingsproduct.insufficient.balance": "Nepakankamas likutis. Galite pervesti iki {{balance}}.",
     "validation.invalidTime": "Įveskite tinkamą laiką.",
     "officeSchedules": {
       "loadFailed": "Nepavyko gauti filialo darbo laiko. Bandykite dar kartą.",
