@@ -19,7 +19,7 @@
       </button>
     </span>
   }
-  @if (!transactionData.reversed && transactionData.transactionType.amountHold) {
+  @if (allowRelease()) {
     <span>
       <button
         mat-raised-button

@@ -68,6 +68,36 @@ describe('SavingsTransactionGeneralTabComponent', () => {
     expect(createComponent({ reversed: false, transactionType: { amountRelease: true } }).allowUndo()).toBe(false);
   });
 
+  it('offers Release Amount on an amount on hold that is not released', () => {
+    const hold = { reversed: false, releaseTransactionId: 0, transactionType: { amountHold: true } };
+    expect(createComponent(hold).allowRelease()).toBe(true);
+  });
+
+  it('does not offer Release Amount on an amount on hold that is already released', () => {
+    const hold = { reversed: false, releaseTransactionId: 21, transactionType: { amountHold: true } };
+    expect(createComponent(hold).allowRelease()).toBe(false);
+  });
+
+  it('offers Release Amount on an amount on hold that was undone, because its money is still held', () => {
+    const hold = { reversed: true, releaseTransactionId: 0, transactionType: { amountHold: true } };
+    expect(createComponent(hold).allowRelease()).toBe(true);
+  });
+
+  it('does not offer Release Amount on an undone hold that was released later', () => {
+    const hold = { reversed: true, releaseTransactionId: 50, transactionType: { amountHold: true } };
+    expect(createComponent(hold).allowRelease()).toBe(false);
+  });
+
+  it('does not offer Release Amount on the copy of a hold that Fineract adds for a reverse', () => {
+    const copy = { reversed: false, isReversal: true, releaseTransactionId: 0, transactionType: { amountHold: true } };
+    expect(createComponent(copy).allowRelease()).toBe(false);
+  });
+
+  it('does not offer Release Amount on other transactions', () => {
+    const deposit = { reversed: false, releaseTransactionId: 0, transactionType: { deposit: true } };
+    expect(createComponent(deposit).allowRelease()).toBe(false);
+  });
+
   it('allows editing a deposit', () => {
     expect(createComponent({ reversed: false, transactionType: { deposit: true } }).allowEdit()).toBe(true);
   });
