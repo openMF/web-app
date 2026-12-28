@@ -300,4 +300,69 @@ describe('SettingsService', () => {
       expect(service.themeDarkEnabled).toBe(false);
     });
   });
+
+  describe('malformed localStorage resilience', () => {
+    it('falls back when mifosXDateFormat is malformed or not a non-empty string', () => {
+      store.set('mifosXDateFormat', '{invalid-json');
+      expect(service.dateFormat).toBe(environment.defaultFormatDate || 'dd MMMM yyyy');
+
+      store.set('mifosXDateFormat', JSON.stringify(123));
+      expect(service.dateFormat).toBe(environment.defaultFormatDate || 'dd MMMM yyyy');
+
+      store.set('mifosXDateFormat', JSON.stringify('   '));
+      expect(service.dateFormat).toBe(environment.defaultFormatDate || 'dd MMMM yyyy');
+    });
+
+    it('falls back when mifosXDatetimeFormat is malformed or not a non-empty string', () => {
+      store.set('mifosXDatetimeFormat', '{invalid-json');
+      expect(service.datetimeFormat).toBe(environment.defaultFormatDatetime || 'dd MMMM yyyy HH:mm:ss');
+
+      store.set('mifosXDatetimeFormat', JSON.stringify({ format: 'bad' }));
+      expect(service.datetimeFormat).toBe(environment.defaultFormatDatetime || 'dd MMMM yyyy HH:mm:ss');
+    });
+
+    it('resets to default language when mifosXLanguage is malformed or missing a valid code', () => {
+      environment.defaultLanguage = 'en-US';
+      store.set('mifosXLanguage', '{invalid-json');
+      expect(service.language).toEqual({ name: 'en-US', code: 'en' });
+
+      store.set('mifosXLanguage', JSON.stringify({ name: 'Broken' }));
+      expect(service.language).toEqual({ name: 'en-US', code: 'en' });
+    });
+
+    it('returns an empty array when mifosXServers is not an array', () => {
+      store.set('mifosXServers', JSON.stringify('https://not-an-array.example.org'));
+      expect(service.servers).toEqual([]);
+    });
+
+    it('returns an empty array when tenant identifiers are malformed or not arrays', () => {
+      const originalEnableTenantManagement = environment.enableTenantManagement;
+      environment.enableTenantManagement = true;
+      try {
+        store.set('mifosXTenantIdentifiers', '{invalid-json');
+        store.set('mifosXDiscoveredTenantIdentifiers', JSON.stringify({ tenant: 'default' }));
+        expect(service.tenantIdentifiers).toEqual([]);
+
+        store.set(
+          'mifosXDiscoveredTenantIdentifiers',
+          JSON.stringify([
+            null,
+            123,
+            'default'
+          ])
+        );
+        expect(service.tenantIdentifiers).toEqual(['default']);
+      } finally {
+        environment.enableTenantManagement = originalEnableTenantManagement;
+      }
+    });
+
+    it('returns null when mifosXThemeDarkEnabled is malformed or not a boolean', () => {
+      store.set('mifosXThemeDarkEnabled', '{invalid-json');
+      expect(service.themeDarkEnabled).toBeNull();
+
+      store.set('mifosXThemeDarkEnabled', JSON.stringify('true'));
+      expect(service.themeDarkEnabled).toBeNull();
+    });
+  });
 });
