@@ -60,6 +60,7 @@ import {
 import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { FindPipe } from '../../../pipes/find.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
+import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { YesnoPipe } from '../../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProductBaseComponent } from 'app/products/loan-products/common/loan-product-base.component';
@@ -88,6 +89,7 @@ import {
   semiMonthlyDueDateValidator
 } from 'app/shared/loan/semi-monthly/semi-monthly';
 import { SemiMonthlyDayPipe, SemiMonthlyDueDaysPipe } from 'app/shared/loan/semi-monthly/semi-monthly-due-days.pipe';
+import { LoanRate, ratesByIds, selectableRates, sumRates } from 'app/shared/loan/loan-rates/loan-rate';
 import {
   NumberRange,
   numberRange,
@@ -133,6 +135,7 @@ interface DisbursementData {
     MatStepperNext,
     FindPipe,
     DateFormatPipe,
+    FormatNumberPipe,
     YesnoPipe,
     BreachDisplayComponent,
     SemiMonthlyDayPipe,
@@ -285,6 +288,10 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
   private repaymentEveryOverridable = true;
   /** Semi-monthly first-day options (1–27). */
   readonly firstRepaymentDayOptions = firstRepaymentDayOptions();
+  /** Rates the loan can use: the active ones of its product and the ones it already has. */
+  rateOptions: LoanRate[] = [];
+  /** Product the rate options belong to. */
+  private ratesProductId: number | null = null;
   /** Due days the loan being edited already has; an unchanged pair is left out of the request. */
   private savedRepaymentDays: Partial<SemiMonthlyRepaymentDays> | null = null;
 
@@ -311,6 +318,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
 
     if (this.loanProductService.isLoanProduct) {
       if (this.loansAccountProductTemplate) {
+        const editedRates = this.editedRates();
         this.loansAccountTermsData = this.loansAccountProductTemplate;
         if (this.loanId != null && this.loansAccountTemplate?.accountNo) {
           this.loansAccountTermsData = this.loansAccountTemplate;
@@ -434,6 +442,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           this.loansAccountTermsForm.controls.graceOnArrearsAgeing.disable();
         }
         this.setOptions();
+        this.setRateOptions(editedRates);
 
         this.loansAccountTermsForm.removeControl('maxOutstandingLoanBalance');
         if (this.allowAddDisbursementDetails()) {
@@ -984,6 +993,90 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
     });
   }
 
+  /** Rates the loan being edited was saved with. */
+  private get savedRates(): LoanRate[] {
+    return this.isEditingLoan() ? (this.loansAccountTemplate.rates ?? []) : [];
+  }
+
+  /**
+   * The rates and the interest rate the user has changed, when the template that arrives is for the same
+   * product. The edit page loads that template after it opens, and it must not undo the change.
+   */
+  private editedRates(): { rates: number[]; interestRatePerPeriod: number } | null {
+    const { rates, interestRatePerPeriod } = this.loansAccountTermsForm.controls;
+    const sameProduct = this.loansAccountProductTemplate.product?.id === this.ratesProductId;
+    return sameProduct && rates?.dirty && interestRatePerPeriod
+      ? { rates: rates.value, interestRatePerPeriod: interestRatePerPeriod.value }
+      : null;
+  }
+
+  /**
+   * Offers the rates of the product and selects the ones the loan already has.
+   * @param editedRates Changes of the user to keep instead
+   */
+  private setRateOptions(editedRates: { rates: number[]; interestRatePerPeriod: number } | null): void {
+    const product = this.loansAccountProductTemplate.product;
+    this.ratesProductId = product?.id ?? null;
+    const savedRates =
+      this.isEditingLoan() && product?.id === this.loansAccountTemplate.loanProductId ? this.savedRates : [];
+    this.rateOptions = selectableRates(product?.rates, savedRates);
+    if (editedRates) {
+      this.loansAccountTermsForm.patchValue(editedRates);
+      return;
+    }
+    this.loansAccountTermsForm.patchValue({ rates: savedRates.map((rate) => rate.id) });
+    this.loansAccountTermsForm.get('rates')?.markAsPristine();
+  }
+
+  /** Whether the user can build the interest rate from rates. A floating or zero rate can not be built. */
+  get ratesAvailable(): boolean {
+    return (
+      this.loanProductService.isLoanProduct &&
+      !!this.loansAccountTermsData?.isRatesEnabled &&
+      this.rateOptions.length > 0 &&
+      !this.loansAccountTermsData.isLoanProductLinkedToFloatingRate &&
+      !this.hasFixedLength()
+    );
+  }
+
+  /** Rates chosen for the loan. */
+  get selectedRates(): LoanRate[] {
+    return this.ratesAvailable ? ratesByIds(this.rateOptions, this.loansAccountTermsForm.value.rates) : [];
+  }
+
+  /** Sum of the chosen rates. */
+  get ratesTotal(): number {
+    return sumRates(this.selectedRates);
+  }
+
+  /**
+   * Whether the interest rate is not the sum of the chosen rates. This happens on a saved loan when a
+   * rate was changed later: the loan keeps its interest rate until the user asks for the new sum.
+   */
+  get ratesOutOfDate(): boolean {
+    return (
+      this.selectedRates.length > 0 &&
+      Number(this.loansAccountTermsForm.get('interestRatePerPeriod')?.value) !== this.ratesTotal
+    );
+  }
+
+  /**
+   * Sets the interest rate to the sum of the chosen rates, because Fineract stores the rates but does
+   * not add them up. Without any rate it goes back to the default of the product.
+   */
+  applyRates(): void {
+    const interestRate = this.loansAccountTermsForm.get('interestRatePerPeriod');
+    // The edit page passes the loan itself as the template, so its own rate is not the default.
+    const template = this.loansAccountProductTemplate;
+    const defaults = template === this.loansAccountTemplate ? template.product : template;
+    interestRate?.setValue(this.selectedRates.length > 0 ? this.ratesTotal : defaults?.interestRatePerPeriod);
+    interestRate?.markAsDirty();
+    // The new sum counts as a change of the rates, also when the selection stays the same.
+    this.loansAccountTermsForm.get('rates')?.markAsDirty();
+    // Shows at once when the sum is outside the range of the product.
+    interestRate?.markAsTouched();
+  }
+
   setAdvancedPaymentStrategyControls(): void {
     // Fixed Length validation
     if (this.loansAccountTermsData) {
@@ -1086,6 +1179,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
             this.productLimitValidator('interestRatePerPeriod')
           ]
         ],
+        rates: [[] as number[]],
         interestType: [''],
         isFloatingInterestRate: [null],
         isEqualAmortization: [''],
@@ -1427,6 +1521,12 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
       if (terms.breachId == null) {
         terms.nearBreachId = null;
       }
+    }
+    // Sent only when there is something to save, or a saved rate to remove.
+    if (this.loansAccountTermsData?.isRatesEnabled && (this.selectedRates.length > 0 || this.savedRates.length > 0)) {
+      terms.rates = this.selectedRates.map((rate) => ({ id: rate.id }));
+    } else {
+      delete terms.rates;
     }
     if (!this.canSyncRepaymentsWithMeeting) {
       delete terms.syncRepaymentsWithMeeting;

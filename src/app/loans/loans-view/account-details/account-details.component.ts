@@ -17,6 +17,7 @@ import { isSemiMonthly } from 'app/shared/loan/semi-monthly/semi-monthly';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProductBaseComponent } from 'app/products/loan-products/common/loan-product-base.component';
 import { BreachDisplayComponent } from 'app/shared/loan/breach-display/breach-display.component';
+import { LoanRatesListComponent } from 'app/shared/loan/loan-rates/loan-rates-list.component';
 import {
   WC_PAYMENT_AMOUNT_CALCULATION_STRATEGY,
   WorkingCapitalNearBreachActions,
@@ -40,7 +41,8 @@ interface TimelineStep {
     NgClass,
     DateFormatPipe,
     FormatNumberPipe,
-    BreachDisplayComponent
+    BreachDisplayComponent,
+    LoanRatesListComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })

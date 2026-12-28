@@ -234,6 +234,12 @@
           >
         </div>
       }
+      @if (loanProduct.rates?.length) {
+        <div class="flex-fill layout-row">
+          <span class="flex-40">{{ 'labels.heading.Loan Rates' | translate }}:</span>
+          <mifosx-loan-rates-list class="flex-60" [rates]="loanProduct.rates"></mifosx-loan-rates-list>
+        </div>
+      }
       @if (loanProduct.isLinkedToFloatingInterestRates) {
         <div>
           <div class="flex-fill layout-row-wrap responsive-column">

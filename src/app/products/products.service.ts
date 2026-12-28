@@ -15,6 +15,7 @@ import { EMPTY, Observable, defer } from 'rxjs';
 import { expand, last, map, tap } from 'rxjs/operators';
 
 /** Custom Services */
+import { LoanRate } from 'app/shared/loan/loan-rates/loan-rate';
 import { SettingsService } from 'app/settings/settings.service';
 import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 
@@ -459,6 +460,38 @@ export class ProductsService {
    */
   updateFloatingRate(floatingRateId: string, floatingRate: any): Observable<any> {
     return this.http.put(`/floatingrates/${floatingRateId}`, floatingRate);
+  }
+
+  /**
+   * @returns {Observable<LoanRate[]>} All loan rates, active or not.
+   */
+  getLoanRates(): Observable<LoanRate[]> {
+    return this.http.get<LoanRate[]>('/rates');
+  }
+
+  /**
+   * @param {string} rateId Loan rate ID.
+   * @returns {Observable<LoanRate>} Loan rate.
+   */
+  getLoanRate(rateId: string): Observable<LoanRate> {
+    return this.http.get<LoanRate>(`/rates/${rateId}`);
+  }
+
+  /**
+   * @param {any} rate Loan rate to create.
+   * @returns {Observable<any>}
+   */
+  createLoanRate(rate: any): Observable<any> {
+    return this.http.post('/rates', rate);
+  }
+
+  /**
+   * @param {number} rateId Loan rate ID.
+   * @param {any} rate Changes in the loan rate.
+   * @returns {Observable<any>}
+   */
+  updateLoanRate(rateId: number, rate: any): Observable<any> {
+    return this.http.put(`/rates/${rateId}`, rate);
   }
 
   /**

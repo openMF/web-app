@@ -75,8 +75,8 @@ export class ProductsComponent implements AfterViewInit {
   @ViewChild('recurringDepositProducts') recurringDepositProducts: ElementRef<any>;
   /* Template for popover on recurring deposit products */
   @ViewChild('templateRecurringDepositProducts') templateRecurringDepositProducts: TemplateRef<any>;
-  // Initialize an array of 14 boolean values, all set to false
-  arrowBooleans: boolean[] = new Array(14).fill(false);
+  // Initialize an array of 15 boolean values, all set to false
+  arrowBooleans: boolean[] = new Array(15).fill(false);
 
   /**
    * To show popover.

@@ -97,6 +97,9 @@ export class LoanProducts {
           dateFormat,
           locale
         };
+    if (Array.isArray(loanProduct.rates)) {
+      loanProduct.rates = loanProduct.rates.map((rate: any) => ({ id: rate.id }));
+    }
     // Remove unnecessary properties
     delete loanProduct.allowAttributeConfiguration;
     delete loanProduct.advancedAccountingRules;

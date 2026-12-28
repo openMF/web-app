@@ -479,6 +479,23 @@
         </div>
       }
 
+      @if (loanProductsTemplate.isRatesEnabled && ratesAllowed) {
+        <mat-form-field class="flex-98">
+          <mat-label>{{ 'labels.heading.Loan Rates' | translate }}</mat-label>
+          <mat-select formControlName="rates" multiple>
+            @for (rate of rateOptions; track rate.id) {
+              <mat-option [value]="rate.id">
+                {{ rate.name }} ({{ rate.percentage | formatNumber }}%)
+                @if (!rate.active) {
+                  - {{ 'labels.inputs.Inactive' | translate }}
+                }
+              </mat-option>
+            }
+          </mat-select>
+          <mat-hint>{{ 'labels.text.Loan rates of the product' | translate }}</mat-hint>
+        </mat-form-field>
+      }
+
       @if (loanProductTermsForm.value.isLinkedToFloatingInterestRates && !isZeroInterest()) {
         <div class="flex-fill layout-row-wrap gap-2percent responsive-column align-gt-sm-start-center">
           <h4 class="mat-h4 flex-98">

@@ -567,6 +567,32 @@
 
       <h4 class="mat-h4 flex-98">{{ 'labels.inputs.Nominal interest rate' | translate }}</h4>
 
+      @if (ratesAvailable) {
+        <mat-form-field class="flex-98">
+          <mat-label>{{ 'labels.heading.Loan Rates' | translate }}</mat-label>
+          <mat-select formControlName="rates" multiple (selectionChange)="applyRates()">
+            @for (rate of rateOptions; track rate.id) {
+              <mat-option [value]="rate.id">
+                {{ rate.name }} ({{ rate.percentage | formatNumber }}%)
+                @if (!rate.active) {
+                  - {{ 'labels.inputs.Inactive' | translate }}
+                }
+              </mat-option>
+            }
+          </mat-select>
+          <mat-hint>{{ 'labels.text.Loan rates of the loan' | translate }}</mat-hint>
+        </mat-form-field>
+
+        @if (ratesOutOfDate) {
+          <div class="flex-98 m-b-20" role="status">
+            {{ 'labels.text.Loan rates changed' | translate: { total: ratesTotal } }}
+            <button type="button" mat-button color="primary" (click)="applyRates()">
+              {{ 'labels.buttons.Use the new total' | translate }}
+            </button>
+          </div>
+        }
+      }
+
       @if (!loansAccountTermsData?.isLoanProductLinkedToFloatingRate) {
         <mat-form-field class="flex-fill flex-23 interest-rate-field">
           <mat-label>{{ 'labels.inputs.Nominal interest rate' | translate }}</mat-label>
@@ -575,6 +601,7 @@
             matInput
             mifosxPositiveNumber
             formControlName="interestRatePerPeriod"
+            [readonly]="selectedRates.length > 0"
             min="0"
             step="any"
           />

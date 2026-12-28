@@ -125,6 +125,63 @@ describe('LoanProductTermsStepComponent', () => {
       })
     );
   });
+
+  describe('loan rates', () => {
+    const BASE = { id: 1, name: 'Base rate', percentage: 1.5, active: true };
+    const RISK = { id: 2, name: 'Risk premium', percentage: 0.75, active: true };
+    const RETIRED = { id: 3, name: 'Retired rate', percentage: 1, active: false };
+    const withRates = (overrides: Record<string, unknown> = {}) =>
+      createComponent(
+        baseTemplate({
+          interestRatePerPeriod: 2,
+          isRatesEnabled: true,
+          rateOptions: [
+            BASE,
+            RISK
+          ],
+          rates: [
+            BASE,
+            RETIRED
+          ],
+          ...overrides
+        })
+      );
+
+    it('selects the saved rates, also one that is no longer active', () => {
+      const component = withRates();
+
+      expect(component.rateOptions).toEqual([
+        BASE,
+        RISK,
+        RETIRED
+      ]);
+      expect(component.loanProductTerms.rates).toEqual([
+        BASE,
+        RETIRED
+      ]);
+    });
+
+    it('returns the newly chosen rates', () => {
+      const component = withRates();
+      component.loanProductTermsForm.patchValue({ rates: [2] });
+
+      expect(component.loanProductTerms.rates).toEqual([RISK]);
+    });
+
+    it('removes the rates when the product moves to a zero or floating interest rate', () => {
+      const zero = withRates();
+      zero.zeroInterest.setValue(true);
+      expect(zero.loanProductTerms.rates).toEqual([]);
+
+      const floating = withRates();
+      floating.loanProductTermsForm.patchValue({ isLinkedToFloatingInterestRates: true });
+      expect(floating.loanProductTerms.rates).toEqual([]);
+    });
+
+    it('leaves the rates out while the feature is off, so the server keeps them', () => {
+      expect('rates' in withRates({ isRatesEnabled: false }).loanProductTerms).toBe(false);
+    });
+  });
 });
 
 describe('LoanProductTermsStepComponent — Working Capital pricing strategy', () => {
