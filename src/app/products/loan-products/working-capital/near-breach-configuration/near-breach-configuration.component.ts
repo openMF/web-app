@@ -21,6 +21,7 @@ import {
   MatRowDef,
   MatRow
 } from '@angular/material/table';
+import { MatTooltip } from '@angular/material/tooltip';
 import { ActivatedRoute } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
@@ -51,6 +52,7 @@ import { MatDialog } from '@angular/material/dialog';
     MatRowDef,
     MatRow,
     MatPaginator,
+    MatTooltip,
     FormatNumberPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -112,8 +114,9 @@ export class NearBreachConfigurationComponent implements OnInit {
       if (response?.delete) {
         this.productsService.deleteWrokingCapitalNearBreach(item.id).subscribe(() => {
           this.productsService.getWorkingCapitalNearBreaches().subscribe((nearBreachesData: NearBreach[]) => {
-            this.nearBreachesData = nearBreachesData;
-            this.dataSource = new MatTableDataSource(this.nearBreachesData);
+            this.nearBreachesData = nearBreachesData ?? [];
+            // The same data source keeps the filter, the sorting and the paginator
+            this.dataSource.data = this.nearBreachesData;
           });
         });
       }

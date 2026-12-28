@@ -52,7 +52,8 @@ export class EditBreachConfigurationComponent implements OnInit {
       name: [
         this.breachData!.name,
         [
-          Validators.required
+          Validators.required,
+          Validators.maxLength(100)
         ]
       ],
       breachFrequency: [
