@@ -143,7 +143,8 @@ export class CreateCenterComponent implements OnInit {
       this.groupsData = undefined;
       this.groupChoice.setValue('');
       this.groupsRequest?.unsubscribe();
-      this.groupsRequest = this.groupService.getGroupsByOfficeId(option).subscribe((data: any) => {
+      // Only groups without a center, so a group is not taken from another center.
+      this.groupsRequest = this.groupService.getGroupsByOfficeId(option, true).subscribe((data: any) => {
         this.groupsData = data;
         if (!this.groupsData.length) {
           this.groupChoice.disable();

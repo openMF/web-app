@@ -74,10 +74,14 @@ export class GroupsService {
 
   /**
    * @param {number} officeId Office Id of office to get groups for.
+   * @param {boolean} orphansOnly Get only the groups that are not in a center.
    * @returns {Observable<any>}
    */
-  getGroupsByOfficeId(officeId: number): Observable<any> {
-    const httpParams = new HttpParams().set('officeId', officeId.toString());
+  getGroupsByOfficeId(officeId: number, orphansOnly = false): Observable<any> {
+    let httpParams = new HttpParams().set('officeId', officeId.toString());
+    if (orphansOnly) {
+      httpParams = httpParams.set('orphansOnly', 'true');
+    }
     return this.http.get('/groups', { params: httpParams });
   }
 
