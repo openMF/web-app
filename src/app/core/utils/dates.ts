@@ -136,11 +136,20 @@ export class Dates {
     return moment(value, momentFormat).toDate();
   }
 
-  get language() {
-    if (!localStorage.getItem('mifosXLanguage')) {
-      return 'en';
+  get language(): { code: string; name?: string } {
+    const stored = localStorage.getItem('mifosXLanguage');
+    if (!stored) {
+      return { code: 'en' };
     }
-    return JSON.parse(localStorage.getItem('mifosXLanguage'));
+    try {
+      const parsed = JSON.parse(stored);
+      if (parsed && typeof parsed === 'object' && typeof parsed.code === 'string' && parsed.code.trim()) {
+        return parsed;
+      }
+    } catch {
+      // Fall back to English if stored language metadata is malformed.
+    }
+    return { code: 'en' };
   }
 
   calculateDiff(date1: Date, date2: Date) {
