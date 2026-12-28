@@ -15,6 +15,7 @@ import { MatDialog } from '@angular/material/dialog';
 /** Custom Services */
 import { UsersService } from '../users.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** Custom Components */
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
@@ -43,6 +44,7 @@ export class ViewUserComponent {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private destroyRef = inject(DestroyRef);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** User Data. */
   userData: any;
@@ -69,7 +71,11 @@ export class ViewUserComponent {
     });
     deleteUserDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
-        this.usersService.deleteUser(this.userData.id).subscribe(() => {
+        this.usersService.deleteUser(this.userData.id).subscribe((deleteResponse: any) => {
+          // A held delete leaves the user in place, so the page stays open.
+          if (this.pendingApproval.handle(deleteResponse)) {
+            return;
+          }
           this.router.navigate(['/appusers']);
         });
       }
@@ -94,7 +100,10 @@ export class ViewUserComponent {
           this.authenticationService.changeOwnPassword(this.userData.id, data).subscribe();
           return;
         }
-        this.usersService.changePassword(this.userData.id, data).subscribe(() => {
+        this.usersService.changePassword(this.userData.id, data).subscribe((passwordResponse: any) => {
+          if (this.pendingApproval.handle(passwordResponse)) {
+            return;
+          }
           this.router.navigate(['/appusers']);
         });
       }
