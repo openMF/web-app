@@ -20,7 +20,15 @@ export type McpStreamEventType = 'token' | 'thinking' | 'tool_call' | 'action_ca
 
 /** Error codes defined by wire contract v1. */
 export type McpErrorCode =
-  'AUTH_EXPIRED' | 'PERMISSION_DENIED' | 'LLM_UNAVAILABLE' | 'TOOL_FAILED' | 'RATE_LIMITED' | 'CANCELLED' | 'INTERNAL';
+  | 'AUTH_EXPIRED'
+  | 'PERMISSION_DENIED'
+  | 'LLM_UNAVAILABLE'
+  | 'TOOL_FAILED'
+  | 'RATE_LIMITED'
+  | 'CANCELLED'
+  | 'INTERNAL'
+  /** Raised by the panel, never by the gateway: the stream stopped before the turn had ended. */
+  | 'INTERRUPTED';
 
 /**
  * One labelled line on a confirmation card, as the gateway wrote it.

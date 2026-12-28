@@ -11,7 +11,10 @@ import { TranslateService } from '@ngx-translate/core';
 import { BehaviorSubject, EMPTY, Subject, from, of } from 'rxjs';
 import { describe, it, expect, beforeEach, jest } from '@jest/globals';
 
+import { TextEncoder as NodeTextEncoder } from 'util';
+
 import { ChatService } from './chat.service';
+import { McpClient } from '../core/mcp-client';
 import { McpClientService } from './mcp-client.service';
 import { AiContextService } from './ai-context.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -357,6 +360,130 @@ describe('ChatService', () => {
     service.decideAction('approve');
 
     expect(service.pendingAction$.value).toBeNull();
+  });
+
+  describe('a connection that ends early', () => {
+    /** The real transport, so what the panel says is tested against what a cut-off stream really gives. */
+    const transport = (fetchFn: () => Promise<unknown>) =>
+      new McpClient({
+        baseUrl: 'https://gateway.example',
+        firstTokenTimeoutMs: 60_000,
+        fetchFn: fetchFn as unknown as typeof fetch
+      });
+
+    /** A response that sends the given frames and then closes, or drops when `broken` is set. */
+    const respond =
+      (frames: string[], broken = false) =>
+      async () => {
+        const encoder = new NodeTextEncoder();
+        const queue = frames.map((frame) => encoder.encode(frame));
+        return {
+          ok: true,
+          status: 200,
+          body: {
+            getReader: () => ({
+              read: async () => {
+                const value = queue.shift();
+                if (!value && broken) {
+                  throw new TypeError('network error');
+                }
+                return value ? { done: false, value } : { done: true, value: undefined };
+              }
+            })
+          }
+        };
+      };
+
+    const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
+    const lastReply = () => service.messages$.value[service.messages$.value.length - 1];
+
+    async function ask(fetchFn: () => Promise<unknown>): Promise<void> {
+      mcpMock.chat.mockReturnValue(from(transport(fetchFn).chat({} as never, {})));
+      service.sendMessage('Is loan 12 paid off?');
+      await settle();
+    }
+
+    async function decide(decision: 'approve' | 'reject', fetchFn: () => Promise<unknown>): Promise<void> {
+      service.pendingAction$.next({ cardId: 'card-9', tool: 't', args: {}, display: [], humanSummary: 's' });
+      mcpMock.decision.mockReturnValue(from(transport(fetchFn).decision('card-9', {} as never, {})));
+      service.decideAction(decision);
+      await settle();
+    }
+
+    beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => undefined));
+
+    it('says that a half answer is not complete', async () => {
+      await ask(respond(['event: token\ndata: {"delta":"The loan is NOT"}\n\n']));
+      expect(lastReply().content).toBe('The loan is NOT\n\ncopilot.errors.answerCutOff');
+    });
+
+    it('says so when nothing arrived at all', async () => {
+      await ask(respond([]));
+      expect(lastReply().role).toBe('assistant');
+      expect(lastReply().content).toBe('copilot.errors.answerCutOff');
+    });
+
+    it('leaves a finished answer alone', async () => {
+      await ask(
+        respond([
+          'event: token\ndata: {"delta":"Yes."}\n\n',
+          'event: done\ndata: {}\n\n'
+        ])
+      );
+      expect(lastReply().content).toBe('Yes.');
+    });
+
+    it('leaves a turn that pauses at a confirmation card alone', async () => {
+      await ask(respond(['event: action_card\ndata: {"card_id":"card-9","tool":"t","human_summary":"s"}\n\n']));
+      expect(service.pendingAction$.value?.cardId).toBe('card-9');
+      expect(service.messages$.value.map((message) => message.role)).toEqual(['user']);
+    });
+
+    it.each([
+      [
+        'closes',
+        false
+      ],
+      [
+        'breaks',
+        true
+      ]
+    ])('never says "try again" when the connection %s after an approval', async (_name, broken) => {
+      await decide('approve', respond([], broken as boolean));
+      expect(lastReply().content).toBe('copilot.errors.actionUnconfirmed');
+    });
+
+    it('never says "try again" when the approval gets no response', async () => {
+      await decide('approve', async () => {
+        throw new TypeError('Failed to fetch');
+      });
+      expect(lastReply().content).toBe('copilot.errors.actionUnconfirmed');
+    });
+
+    it('does not take a keep-alive space for an answer to an approval', async () => {
+      await decide('approve', respond(['event: token\ndata: {"delta":" "}\n\n'], true));
+      expect(lastReply().content.trim()).toBe('copilot.errors.actionUnconfirmed');
+    });
+
+    it('does not offer to ask again after an approval that timed out', async () => {
+      await ask(respond(['event: action_card\ndata: {"card_id":"card-9","tool":"t","human_summary":"s"}\n\n']));
+      mcpMock.decision.mockReturnValue(
+        from([{ type: 'error', errorCode: 'LLM_UNAVAILABLE', retryable: true }] as McpStreamEvent[])
+      );
+      service.decideAction('approve');
+      expect(lastReply().content).toBe('copilot.errors.actionUnconfirmed');
+      expect(lastReply().retryPrompt).toBeUndefined();
+    });
+
+    it('keeps the outcome the gateway already reported', async () => {
+      await decide('approve', respond(['event: token\ndata: {"delta":"Executed"}\n\n'], true));
+      expect(lastReply().content).toBe('Executed\n\ncopilot.errors.answerCutOff');
+    });
+
+    it('does not raise doubt about an action that was rejected', async () => {
+      await decide('reject', respond([], true));
+      expect(lastReply().content).toBe('copilot.errors.answerCutOff');
+    });
   });
 
   it('appends contract error events to the assistant message', () => {

@@ -108,6 +108,8 @@ export class McpClient {
     signal?.addEventListener('abort', onOuterAbort);
 
     let timedOut = false;
+    let connected = false;
+    let ended = false;
     const timeout = setTimeout(() => {
       timedOut = true;
       controller.abort();
@@ -134,6 +136,7 @@ export class McpClient {
         return;
       }
 
+      connected = true;
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
@@ -157,12 +160,18 @@ export class McpClient {
           buffer = buffer.slice(separator + 2);
           const event = this.parseBlock(block);
           if (event) {
+            // The gateway closes a turn with 'done' or an error, or pauses it at a card that
+            // waits for the officer. Any other end of the stream means the connection was lost.
+            ended ||= event.type === 'done' || event.type === 'error' || !!event.pendingAction;
             yield event;
             if (event.type === 'done') {
               return;
             }
           }
         }
+      }
+      if (!ended && !signal?.aborted) {
+        yield this.errorEvent('INTERRUPTED', undefined, false);
       }
     } catch (error) {
       if (signal?.aborted) {
@@ -178,7 +187,9 @@ export class McpClient {
       // configuring the deployment something, and tells a loan officer nothing at all. The
       // panel says it could not reach the assistant, which is the part that is true and useful.
       console.error('Copilot transport failed', error);
-      yield this.errorEvent('INTERNAL', undefined, false);
+      if (!ended) {
+        yield this.errorEvent(connected ? 'INTERRUPTED' : 'INTERNAL', undefined, false);
+      }
     } finally {
       clearTimeout(timeout);
       signal?.removeEventListener('abort', onOuterAbort);

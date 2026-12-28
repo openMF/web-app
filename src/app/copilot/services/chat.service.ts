@@ -115,6 +115,9 @@ export class ChatService {
 
   /** Pending action backed up during a decision, restored if the decision fails retryably. */
   private decisionBackup: PendingAction | null = null;
+
+  /** True while the reply to an approval streams: the action may run, or have run, meanwhile. */
+  private approving = false;
   /**
    * Storage key of the officer the in-memory conversation belongs to, or null when nothing
    * is loaded. This is the identity check; the auth service's boolean is only the trigger.
@@ -336,6 +339,15 @@ export class ChatService {
     if (fromGateway) {
       return fromGateway;
     }
+    // No word from the gateway means nobody knows whether an approved action ran. "Try again"
+    // would be a guess there, and the wrong guess is a second payment. What the gateway did
+    // report before the connection went (it leads with the outcome) stays on screen.
+    if (this.approving && !this.draftContent().trim()) {
+      return this.translate.instant('copilot.errors.actionUnconfirmed');
+    }
+    if (event.errorCode === 'INTERRUPTED') {
+      return this.translate.instant('copilot.errors.answerCutOff');
+    }
     const key = event.errorCode === 'LLM_UNAVAILABLE' ? 'copilot.errors.timedOut' : 'copilot.errors.streamFailed';
     return this.translate.instant(key);
   }
@@ -392,6 +404,7 @@ export class ChatService {
     // restored so the officer can decide again instead of losing the action.
     this.decisionBackup = pending;
     this.pendingAction$.next(null);
+    this.approving = decision === 'approve';
     this.startStream(this.mcpClientService.decision(pending.cardId, decision, this.clientMsgId()));
   }
 
@@ -584,8 +597,9 @@ export class ChatService {
       case 'error':
         this.appendToDraft(`${this.draftContent() ? '\n\n' : ''}${this.errorText(event)}`);
         // The gateway has already worked out whether waiting will help. Offer the question
-        // back when it will, so a rate limit costs a click instead of retyping.
-        if (event.retryable && this.lastPrompt) {
+        // back when it will, so a rate limit costs a click instead of retyping. Never after an
+        // approval: the question asked for that action, and asking again could run it twice.
+        if (event.retryable && this.lastPrompt && !this.approving) {
           this.updateDraft((draft) => ({ ...draft, retryPrompt: this.lastPrompt ?? undefined }));
         }
         // Restore the card ONLY on AUTH_EXPIRED, the one code the gateway pairs with a
@@ -624,6 +638,7 @@ export class ChatService {
       };
     });
     this.dropEmptyDraft();
+    this.approving = false;
     this.isStreaming$.next(false);
     // An error and a paused write both outlive the stream that produced them: the reply on
     // screen is explaining one or the other, and the panel keeps saying so until the next
@@ -662,6 +677,7 @@ export class ChatService {
     this.conversations$.next([]);
     this.pendingAction$.next(null);
     this.decisionBackup = null;
+    this.approving = false;
     this.wireConversationId = undefined;
     this.archiveId = undefined;
     this.stateOwner = null;
