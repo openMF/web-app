@@ -14,7 +14,7 @@ import { ActivatedRoute } from '@angular/router';
 
 /** rxjs Imports */
 import { EMPTY } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { catchError, switchMap, tap } from 'rxjs/operators';
 
 /** Custom Services */
 import { ClientsService } from 'app/clients/clients.service';
@@ -60,7 +60,7 @@ export class AddClientChargeComponent implements OnInit {
   clientChargeOptions: any;
   /** clients Id */
   clientId: string;
-  /** charge details */
+  /** Details of the selected charge; null until they have loaded. */
   chargeDetails: any;
 
   /**
@@ -85,6 +85,11 @@ export class AddClientChargeComponent implements OnInit {
   buildDependencies() {
     this.clientChargeForm.controls.chargeId.valueChanges
       .pipe(
+        // The previous charge's details must not be shown or sent with this one.
+        tap(() => {
+          this.chargeDetails = null;
+          this.changeDetectorRef.markForCheck();
+        }),
         switchMap((chargeId) => this.clientsService.getChargeAndTemplate(chargeId).pipe(catchError(() => EMPTY))),
         takeUntilDestroyed(this.destroyRef)
       )
@@ -155,7 +160,8 @@ export class AddClientChargeComponent implements OnInit {
    * Submits Client charge.
    */
   submit() {
-    if (this.isSubmitting) {
+    // The fields to send depend on the selected charge's details, so wait until they have loaded.
+    if (this.isSubmitting || !this.chargeDetails) {
       return;
     }
     const clientCharge = { ...this.clientChargeForm.value };

@@ -11,7 +11,7 @@ import { provideNativeDateAdapter } from '@angular/material/core';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { ActivatedRoute, provideRouter, Router } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
-import { of, Subject } from 'rxjs';
+import { Observable, of, Subject, throwError } from 'rxjs';
 
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { Dates } from 'app/core/utils/dates';
@@ -21,10 +21,18 @@ import { AddChargeRecurringDepositsAccountComponent } from './add-charge-recurri
 
 describe('AddChargeRecurringDepositsAccountComponent', () => {
   let fixture: ComponentFixture<AddChargeRecurringDepositsAccountComponent>;
+  let getChargeTemplate: jest.Mock;
   let createSavingsCharge: jest.Mock;
   let navigate: jest.SpyInstance;
 
   beforeEach(async () => {
+    getChargeTemplate = jest.fn(() =>
+      of({
+        amount: 25,
+        chargeCalculationType: { id: 1 },
+        chargeTimeType: { id: 2, value: 'Specified due date' }
+      })
+    );
     createSavingsCharge = jest.fn();
     await TestBed.configureTestingModule({
       imports: [
@@ -40,24 +48,16 @@ describe('AddChargeRecurringDepositsAccountComponent', () => {
           useValue: {
             data: of({
               recurringDepositsAccountActionData: {
-                chargeOptions: [{ id: 3, name: 'Statement fee', currency: { name: 'US Dollar' } }]
+                chargeOptions: [
+                  { id: 3, name: 'Statement fee', currency: { name: 'US Dollar' } },
+                  { id: 4, name: 'Withdrawal fee', currency: { name: 'US Dollar' } }
+                ]
               }
             }),
             parent: { snapshot: { params: { recurringDepositAccountId: '12' } } }
           }
         },
-        {
-          provide: SavingsService,
-          useValue: {
-            getChargeTemplate: () =>
-              of({
-                amount: 25,
-                chargeCalculationType: { id: 1 },
-                chargeTimeType: { id: 2, value: 'Specified due date' }
-              }),
-            createSavingsCharge
-          }
-        },
+        { provide: SavingsService, useValue: { getChargeTemplate, createSavingsCharge } },
         { provide: PendingApprovalService, useValue: { handle: () => false } },
         {
           provide: SettingsService,
@@ -83,6 +83,49 @@ describe('AddChargeRecurringDepositsAccountComponent', () => {
 
   const submitButton = (): HTMLButtonElement =>
     fixture.nativeElement.querySelector('mat-card-actions button[color="primary"]');
+  const amountInput = (): HTMLInputElement | null =>
+    fixture.nativeElement.querySelector('input[formControlName="amount"]');
+
+  /** Picks the withdrawal fee instead, with its details still on their way (or failing). */
+  const pickWithdrawalFee = (details: Observable<any>) => {
+    getChargeTemplate.mockReturnValueOnce(details);
+    fixture.componentInstance.recurringDepositsChargeForm.controls.chargeId.setValue(4);
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+  };
+
+  it('waits for the details of a newly picked charge before it can be submitted', () => {
+    const details = new Subject<any>();
+    createSavingsCharge.mockReturnValue(of({ resourceId: 9 }));
+    pickWithdrawalFee(details);
+
+    // The statement fee's amount and due date are not sent with the withdrawal fee.
+    submitButton().click();
+    fixture.componentInstance.submit();
+    expect(createSavingsCharge).not.toHaveBeenCalled();
+    expect(submitButton().disabled).toBe(true);
+    expect(amountInput()).toBeNull();
+
+    details.next({ amount: 40, chargeCalculationType: { id: 1 }, chargeTimeType: { id: 5, value: 'Withdrawal Fee' } });
+    fixture.detectChanges();
+    expect(amountInput().value).toBe('40');
+    submitButton().click();
+
+    expect(createSavingsCharge).toHaveBeenCalledTimes(1);
+    const sent = createSavingsCharge.mock.calls[0][2];
+    expect(sent).toEqual(expect.objectContaining({ chargeId: 4, amount: 40 }));
+    expect(sent).not.toHaveProperty('dueDate');
+  });
+
+  it('does not submit a newly picked charge whose details failed to load', () => {
+    pickWithdrawalFee(throwError(() => new Error('Network error')));
+
+    submitButton().click();
+    fixture.componentInstance.submit();
+    expect(createSavingsCharge).not.toHaveBeenCalled();
+    expect(submitButton().disabled).toBe(true);
+    expect(amountInput()).toBeNull();
+  });
 
   it('adds the charge once when Submit is clicked again before Fineract answers', () => {
     const added = new Subject<any>();
@@ -125,10 +168,11 @@ describe('AddChargeRecurringDepositsAccountComponent', () => {
   it('keeps Submit usable when the charge details have not loaded yet', () => {
     const component = fixture.componentInstance;
     const details = component.chargeDetails;
-    // The charge template request failed, so the details are missing and building the charge throws.
+    // The charge template request failed, so the details are missing and nothing can be sent yet.
     component.chargeDetails = undefined;
 
-    expect(() => component.submit()).toThrow();
+    component.submit();
+    expect(createSavingsCharge).not.toHaveBeenCalled();
     expect(component.isSubmitting).toBe(false);
 
     component.chargeDetails = details;

@@ -21,7 +21,7 @@ import { Dates } from 'app/core/utils/dates';
 
 /** rxjs Imports */
 import { EMPTY } from 'rxjs';
-import { catchError, switchMap } from 'rxjs/operators';
+import { catchError, switchMap, tap } from 'rxjs/operators';
 
 /** Custom Services */
 import { SavingsService } from 'app/savings/savings.service';
@@ -68,7 +68,7 @@ export class AddChargeFixedDepositsAccountComponent implements OnInit {
   savingsChargeOptions: any;
   /** savings Id of the savings account. */
   fixedDepositAccountId: string;
-  /** charge details */
+  /** Details of the selected charge; null until they have loaded. */
   chargeDetails: any;
 
   /**
@@ -99,6 +99,11 @@ export class AddChargeFixedDepositsAccountComponent implements OnInit {
   buildDependencies() {
     this.fixedDepositsChargeForm.controls.chargeId.valueChanges
       .pipe(
+        // The previous charge's details must not be shown or sent with this one.
+        tap(() => {
+          this.chargeDetails = null;
+          this.changeDetectorRef.markForCheck();
+        }),
         switchMap((chargeId) => this.savingsService.getChargeTemplate(chargeId).pipe(catchError(() => EMPTY))),
         takeUntilDestroyed(this.destroyRef)
       )
@@ -164,7 +169,8 @@ export class AddChargeFixedDepositsAccountComponent implements OnInit {
    * Submits savings charge.
    */
   submit() {
-    if (this.isSubmitting) {
+    // The fields to send depend on the selected charge's details, so wait until they have loaded.
+    if (this.isSubmitting || !this.chargeDetails) {
       return;
     }
     const savingsCharge = { ...this.fixedDepositsChargeForm.value };
