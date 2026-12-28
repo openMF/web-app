@@ -1,0 +1,140 @@
+/**
+ * Copyright since 2026 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
+import { ActivatedRoute, provideRouter, Router } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
+import { of, Subject } from 'rxjs';
+
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import { Dates } from 'app/core/utils/dates';
+import { SettingsService } from 'app/settings/settings.service';
+import { SavingsService } from '../../savings.service';
+import { AddChargeSavingsAccountComponent } from './add-charge-savings-account.component';
+
+describe('AddChargeSavingsAccountComponent', () => {
+  let fixture: ComponentFixture<AddChargeSavingsAccountComponent>;
+  let createSavingsCharge: jest.Mock;
+  let navigate: jest.SpyInstance;
+
+  beforeEach(async () => {
+    createSavingsCharge = jest.fn();
+    await TestBed.configureTestingModule({
+      imports: [
+        AddChargeSavingsAccountComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        provideNativeDateAdapter(),
+        provideAnimationsAsync(),
+        provideRouter([]),
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            data: of({
+              savingsAccountActionData: {
+                chargeOptions: [{ id: 3, name: 'Statement fee', currency: { name: 'US Dollar' } }]
+              }
+            }),
+            snapshot: { params: { savingAccountId: '12' } }
+          }
+        },
+        {
+          provide: SavingsService,
+          useValue: {
+            getChargeTemplate: () =>
+              of({
+                amount: 25,
+                chargeCalculationType: { id: 1 },
+                chargeTimeType: { id: 2, value: 'Specified due date' }
+              }),
+            createSavingsCharge
+          }
+        },
+        { provide: PendingApprovalService, useValue: { handle: () => false } },
+        {
+          provide: SettingsService,
+          useValue: { maxFutureDate: new Date(2030, 0, 1), dateFormat: 'dd MMMM yyyy', language: { code: 'en' } }
+        },
+        {
+          provide: Dates,
+          // Only a date picked in the form can be formatted; text means it was formatted before.
+          useValue: { formatDate: (date: unknown) => (date instanceof Date ? '28 December 2026' : 'formatted twice') }
+        }
+      ]
+    }).compileComponents();
+    navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    fixture = TestBed.createComponent(AddChargeSavingsAccountComponent);
+    fixture.detectChanges();
+    const form = fixture.componentInstance.savingsChargeForm;
+    form.patchValue({ chargeId: 3 });
+    form.patchValue({ dueDate: new Date(2026, 11, 28) });
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+  });
+
+  const submitButton = (): HTMLButtonElement =>
+    fixture.nativeElement.querySelector('mat-card-actions button[color="primary"]');
+
+  it('adds the charge once when Submit is clicked again before Fineract answers', () => {
+    const added = new Subject<any>();
+    createSavingsCharge.mockReturnValue(added);
+
+    submitButton().click();
+    submitButton().click();
+    fixture.detectChanges();
+
+    expect(createSavingsCharge).toHaveBeenCalledTimes(1);
+    expect(createSavingsCharge).toHaveBeenCalledWith(
+      '12',
+      'charges',
+      expect.objectContaining({ chargeId: 3, amount: 25, dueDate: '28 December 2026' })
+    );
+    expect(submitButton().disabled).toBe(true);
+
+    added.next({ resourceId: 9 });
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets the user submit the same charge again after Fineract refuses it', () => {
+    const refused = new Subject<any>();
+    createSavingsCharge.mockReturnValueOnce(refused).mockReturnValueOnce(of({ resourceId: 9 }));
+
+    submitButton().click();
+    refused.error(new Error('Refused'));
+    fixture.detectChanges();
+    expect(submitButton().disabled).toBe(false);
+
+    submitButton().click();
+
+    expect(createSavingsCharge).toHaveBeenCalledTimes(2);
+    expect(createSavingsCharge.mock.calls[1][2]).toEqual(createSavingsCharge.mock.calls[0][2]);
+    expect(createSavingsCharge.mock.calls[1][2].dueDate).toBe('28 December 2026');
+    expect(navigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps Submit usable when the charge details have not loaded yet', () => {
+    const component = fixture.componentInstance;
+    const details = component.chargeDetails;
+    // The charge template request failed, so the details are missing and building the charge throws.
+    component.chargeDetails = undefined;
+
+    expect(() => component.submit()).toThrow();
+    expect(component.isSubmitting).toBe(false);
+
+    component.chargeDetails = details;
+    createSavingsCharge.mockReturnValue(of({ resourceId: 9 }));
+    submitButton().click();
+
+    expect(createSavingsCharge).toHaveBeenCalledTimes(1);
+  });
+});
