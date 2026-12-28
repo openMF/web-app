@@ -117,6 +117,60 @@ describe('FixedDepositAccountSettingsStepComponent', () => {
     expect(settings.transferToSavingsId).toBeUndefined();
   });
 
+  describe('linked savings account', () => {
+    const savedAccount = { id: 5, transferInterestToSavings: true, linkedAccount: { id: 13, accountNo: '000000013' } };
+
+    function clickTransferInterest(fixture: any) {
+      fixture.nativeElement.querySelector('[formControlName=transferInterestToSavings] input').click();
+      fixture.detectChanges();
+    }
+
+    it('shows the linked account of a saved account and sends it again', async () => {
+      const fixture = renderFixture(savedAccount);
+      await fixture.whenStable();
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('[formControlName=linkAccountId]').textContent).toContain('000000013');
+      expect(fixture.componentInstance.fixedDepositAccountSettingsForm.valid).toBe(true);
+      expect(fixture.componentInstance.fixedDepositAccountSettings.linkAccountId).toBe(13);
+    });
+
+    it('sends null when the user unticks the interest transfer of a saved account', () => {
+      const fixture = renderFixture(savedAccount);
+
+      clickTransferInterest(fixture);
+
+      const settings = fixture.componentInstance.fixedDepositAccountSettings;
+      expect(settings.transferInterestToSavings).toBe(false);
+      expect(settings.linkAccountId).toBeNull();
+    });
+
+    it('sends the account again when the user ticks the box back', () => {
+      const fixture = renderFixture(savedAccount);
+
+      clickTransferInterest(fixture);
+      clickTransferInterest(fixture);
+
+      expect(fixture.componentInstance.fixedDepositAccountSettings.linkAccountId).toBe(13);
+    });
+
+    it('does not remove the link when the user did not touch the box', () => {
+      // Through the API an account can be linked without the interest transfer.
+      const settings = render({ ...savedAccount, transferInterestToSavings: false }).fixedDepositAccountSettings;
+
+      expect(settings).not.toHaveProperty('linkAccountId');
+    });
+
+    it('does not send null for a new account', () => {
+      const fixture = renderFixture({ clientId: 12 });
+
+      clickTransferInterest(fixture);
+      clickTransferInterest(fixture);
+
+      expect(fixture.componentInstance.fixedDepositAccountSettings).not.toHaveProperty('linkAccountId');
+    });
+  });
+
   describe('withhold tax', () => {
     const taxProduct = { ...productTemplate, withHoldTax: true, taxGroup: { id: 1, name: 'Tax Group' } };
 

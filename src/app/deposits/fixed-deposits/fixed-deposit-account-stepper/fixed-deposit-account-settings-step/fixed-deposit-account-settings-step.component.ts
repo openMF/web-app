@@ -226,6 +226,11 @@ export class FixedDepositAccountSettingsStepComponent implements OnInit, OnChang
         delete fixedDepositAccountSettings[key];
       }
     }
+    // Fineract removes the linked account of a saved account only when it is sent as null.
+    const transferInterest = this.fixedDepositAccountSettingsForm.get('transferInterestToSavings')!;
+    if (this.fixedDepositsAccountTemplate?.id && transferInterest.dirty && !transferInterest.value) {
+      fixedDepositAccountSettings.linkAccountId = null;
+    }
     return fixedDepositAccountSettings;
   }
 }
