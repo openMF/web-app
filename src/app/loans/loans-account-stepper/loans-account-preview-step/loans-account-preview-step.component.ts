@@ -47,6 +47,8 @@ import { LoanProductBasicDetails } from 'app/loans/models/loan-product.model';
 import { LongTextComponent } from 'app/shared/long-text/long-text.component';
 import { Breach, DelinquencyBucket, NearBreach } from 'app/products/loan-products/models/loan-product.model';
 import { BreachDisplayComponent } from 'app/shared/loan/breach-display/breach-display.component';
+import { LoanRatesListComponent } from 'app/shared/loan/loan-rates/loan-rates-list.component';
+import { LoanRate } from 'app/shared/loan/loan-rates/loan-rate';
 import { OptionData, StringEnumOptionData } from 'app/shared/models/option-data.model';
 import {
   WC_PAYMENT_AMOUNT_CALCULATION_STRATEGY,
@@ -86,7 +88,8 @@ import {
     YesnoPipe,
     TranslatePipe,
     LongTextComponent,
-    BreachDisplayComponent
+    BreachDisplayComponent,
+    LoanRatesListComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -100,6 +103,8 @@ export class LoansAccountPreviewStepComponent extends LoanProductBaseComponent i
   @Input() loansAccountProductTemplate: any;
   /** Loans Account Data */
   @Input() loansAccount: any;
+  /** Rates chosen for the loan */
+  @Input() loanRates: LoanRate[] = [];
   /** active Client Members in case of GLIM Account */
   @Input() activeClientMembers?: any;
   @Input() loanProductsBasicDetails: LoanProductBasicDetails[];

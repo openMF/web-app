@@ -180,6 +180,20 @@ describe('EditLoansAccountComponent — collateral', () => {
     expect(component.collateralOptions).toEqual([{ collateralId: 9, name: 'Gold' }]);
   });
 
+  it('is not ready to submit while the template of a newly selected product is loading', () => {
+    const form = { valid: true, pristine: false };
+    component.loansAccountDetailsStep = { loansAccountDetailsForm: form, productSelected: { id: 5 } } as any;
+    component.loansAccountTermsStep = { loansAccountTermsForm: form, pristine: true } as any;
+    component.setTemplate({ currency: { code: 'EUR' }, product: { id: 5 } });
+    expect(component.loansAccountFormValidAndNotPristine).toBe(true);
+
+    component.loansAccountDetailsStep.productSelected = { id: 6 } as any;
+    expect(component.loansAccountFormValidAndNotPristine).toBe(false);
+
+    component.setTemplate({ currency: { code: 'EUR' }, product: { id: 6 } });
+    expect(component.loansAccountFormValidAndNotPristine).toBe(true);
+  });
+
   it('submits saved and new collateral as id, clientCollateralId and quantity', () => {
     component.loansAccountProductTemplate = { calendarOptions: [] };
     Object.defineProperty(component, 'loansAccount', {

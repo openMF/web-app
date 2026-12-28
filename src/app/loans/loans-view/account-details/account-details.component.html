@@ -240,6 +240,16 @@
               %&nbsp;{{ loanDetails.interestRateFrequencyType.value | translateKey: 'catalogs' }})
             </div>
           </div>
+          @if (loanDetails.rates?.length) {
+            <div class="fact">
+              <div class="fact-label">{{ 'labels.heading.Loan Rates' | translate }}</div>
+              <mifosx-loan-rates-list
+                class="fact-value"
+                [rates]="loanDetails.rates"
+                [interestRate]="loanDetails.interestRatePerPeriod"
+              ></mifosx-loan-rates-list>
+            </div>
+          }
           <div class="fact">
             <div class="fact-label">{{ 'labels.inputs.Interest Type' | translate }}</div>
             <div class="fact-value">{{ 'labels.text.' + loanDetails.interestType.value | translate }}</div>

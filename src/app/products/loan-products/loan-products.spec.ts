@@ -24,6 +24,12 @@ describe('LoanProducts.buildPayload', () => {
     return TestBed.inject(LoanProducts).buildPayload(loanProductData, []);
   }
 
+  it('sends only the ids of the loan rates, and no rates key when the form has none', () => {
+    expect(buildPayload({ rates: [{ id: 1, name: 'Base rate', percentage: 1.5 }] }).rates).toEqual([{ id: 1 }]);
+    expect(buildPayload({ rates: [] }).rates).toEqual([]);
+    expect('rates' in buildPayload({ name: 'Product' })).toBe(false);
+  });
+
   describe('allowPartialPeriodInterestCalculation', () => {
     // This field has been broken in both directions, so both are pinned here.
     //

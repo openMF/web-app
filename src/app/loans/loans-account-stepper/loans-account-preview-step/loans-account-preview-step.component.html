@@ -340,6 +340,17 @@
       </div>
     }
 
+    @if (loanRates.length) {
+      <div class="flex-fill">
+        <span class="flex-30">{{ 'labels.heading.Loan Rates' | translate }}:</span>
+        <mifosx-loan-rates-list
+          class="flex-60"
+          [rates]="loanRates"
+          [interestRate]="loansAccount.interestRatePerPeriod"
+        ></mifosx-loan-rates-list>
+      </div>
+    }
+
     @if (loansAccount.interestType) {
       <div class="flex-fill">
         <span class="flex-30">{{ 'labels.inputs.Interest method' | translate }}: </span>

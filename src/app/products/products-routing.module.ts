@@ -97,6 +97,11 @@ import { FixedDepositProductsResolver } from './fixed-deposit-products/fixed-dep
 import { FixedDepositProductsTemplateResolver } from './fixed-deposit-products/fixed-deposit-products-template.resolver';
 import { ProductsMixResolver } from './products-mix/products-mix.resolver';
 import { FloatingRatesResolver } from './floating-rates/floating-rates.resolver';
+import { LoanRatesComponent } from './loan-rates/loan-rates.component';
+import { LoanRateFormComponent } from './loan-rates/loan-rate-form/loan-rate-form.component';
+import { ViewLoanRateComponent } from './loan-rates/view-loan-rate/view-loan-rate.component';
+import { LoanRateResolver } from './loan-rates/loan-rate.resolver';
+import { LoanRatesResolver } from './loan-rates/loan-rates.resolver';
 import { FloatingRateResolver } from './floating-rates/floating-rate.resolver';
 import { ViewProductMixResolver } from './products-mix/view-product-mix/view-product-mix.resolver';
 import { ManageTaxComponentsResolver } from './manage-tax-components/manage-tax-components.resolver';
@@ -1037,6 +1042,50 @@ const routes: Routes = [
           ]
         },
         {
+          path: 'loan-rates',
+          data: { title: 'Loan Rates', breadcrumb: 'Loan Rates' },
+          children: [
+            {
+              path: '',
+              component: LoanRatesComponent,
+              resolve: {
+                loanRates: LoanRatesResolver
+              }
+            },
+            {
+              path: 'create',
+              component: LoanRateFormComponent,
+              data: { title: 'Create Loan Rate', breadcrumb: 'Create' },
+              resolve: {
+                loanRates: LoanRatesResolver
+              }
+            },
+            {
+              path: ':id',
+              data: { title: 'View Loan Rate', routeParamBreadcrumb: 'id' },
+              // Loads the rate again when the user returns from the edit page.
+              runGuardsAndResolvers: 'always',
+              resolve: {
+                loanRate: LoanRateResolver
+              },
+              children: [
+                {
+                  path: '',
+                  component: ViewLoanRateComponent
+                },
+                {
+                  path: 'edit',
+                  component: LoanRateFormComponent,
+                  data: { title: 'Edit Loan Rate', breadcrumb: 'Edit', routeParamBreadcrumb: false },
+                  resolve: {
+                    loanRates: LoanRatesResolver
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
           path: 'charges',
           data: { title: 'Charges', breadcrumb: 'Charges' },
           children: [
@@ -1248,6 +1297,8 @@ const routes: Routes = [
     TaxComponentResolver,
     FloatingRateResolver,
     FloatingRatesResolver,
+    LoanRateResolver,
+    LoanRatesResolver,
     TaxComponentTemplateResolver,
     EditTaxComponentComponent,
     TaxGroupResolver,

@@ -47,6 +47,7 @@ import {
 } from '@angular/material/table';
 import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { FindPipe } from '../../../../pipes/find.pipe';
+import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LoanProductService } from '../../services/loan-product.service';
 import { LoanProductBaseComponent } from '../../common/loan-product-base.component';
@@ -57,6 +58,7 @@ import {
   inactivePricingFields,
   resolvePaymentAmountCalculationStrategy
 } from 'app/loans/models/working-capital/working-capital-loan-account.model';
+import { LoanRate, ratesByIds, selectableRates } from 'app/shared/loan/loan-rates/loan-rate';
 import { StringEnumOptionData } from 'app/shared/models/option-data.model';
 import {
   annualEirValidators,
@@ -95,6 +97,7 @@ import { SemiMonthlyDayPipe, SemiMonthlyDueDaysPipe } from 'app/shared/loan/semi
     MatStepperPrevious,
     MatStepperNext,
     FindPipe,
+    FormatNumberPipe,
     SemiMonthlyDayPipe,
     SemiMonthlyDueDaysPipe
   ],
@@ -116,6 +119,8 @@ export class LoanProductTermsStepComponent extends LoanProductBaseComponent impl
 
   valueConditionTypeData: any;
   floatingRateData: any;
+  /** Rates the product can offer on its loans. */
+  rateOptions: LoanRate[] = [];
   interestRateFrequencyTypeData: any;
   overAppliedCalculationTypeData: any;
   repaymentFrequencyTypeData: any;
@@ -146,6 +151,7 @@ export class LoanProductTermsStepComponent extends LoanProductBaseComponent impl
   ngOnInit() {
     this.valueConditionTypeData = this.loanProductsTemplate.valueConditionTypeOptions;
     this.floatingRateData = this.loanProductsTemplate.floatingRateOptions;
+    this.rateOptions = selectableRates(this.loanProductsTemplate.rateOptions, this.loanProductsTemplate.rates);
     this.interestRateFrequencyTypeData = this.loanProductsTemplate.interestRateFrequencyTypeOptions;
     this.repaymentFrequencyTypeData = this.loanProductService.isLoanProduct
       ? this.loanProductsTemplate.repaymentFrequencyTypeOptions
@@ -168,6 +174,7 @@ export class LoanProductTermsStepComponent extends LoanProductBaseComponent impl
         minInterestRatePerPeriod: this.loanProductsTemplate.minInterestRatePerPeriod,
         interestRatePerPeriod: this.loanProductsTemplate.interestRatePerPeriod,
         maxInterestRatePerPeriod: this.loanProductsTemplate.maxInterestRatePerPeriod,
+        rates: (this.loanProductsTemplate.rates ?? []).map((rate: LoanRate) => rate.id),
         floatingRatesId: this.loanProductsTemplate.floatingRateId,
         interestRateDifferential: this.loanProductsTemplate.interestRateDifferential,
         isFloatingInterestRateCalculationAllowed: this.loanProductsTemplate.isFloatingInterestRateCalculationAllowed,
@@ -421,6 +428,7 @@ export class LoanProductTermsStepComponent extends LoanProductBaseComponent impl
           '',
           Validators.required
         ],
+        rates: [[] as number[]],
         repaymentEvery: [
           '',
           [
@@ -876,12 +884,24 @@ export class LoanProductTermsStepComponent extends LoanProductBaseComponent impl
       return terms;
     }
 
+    if (!this.loanProductsTemplate.isRatesEnabled) {
+      // The rates are left out while the feature is off, so the server keeps the saved ones.
+      delete formValue.rates;
+    } else {
+      formValue.rates = this.ratesAllowed ? ratesByIds(this.rateOptions, formValue.rates) : [];
+    }
+
     return {
       ...formValue,
       minInterestRatePerPeriod: normalizeDecimal(formValue.minInterestRatePerPeriod),
       interestRatePerPeriod: normalizeDecimal(formValue.interestRatePerPeriod),
       maxInterestRatePerPeriod: normalizeDecimal(formValue.maxInterestRatePerPeriod)
     };
+  }
+
+  /** A floating or zero interest rate is not made up of rates. */
+  get ratesAllowed(): boolean {
+    return !this.isZeroInterest() && !this.loanProductTermsForm.value.isLinkedToFloatingInterestRates;
   }
 
   isZeroInterest(): boolean {

@@ -61,6 +61,7 @@ import {
 import { LoanProductService } from '../../services/loan-product.service';
 import { LoanProductBaseComponent } from '../loan-product-base.component';
 import { BreachDisplayComponent } from 'app/shared/loan/breach-display/breach-display.component';
+import { LoanRatesListComponent } from 'app/shared/loan/loan-rates/loan-rates-list.component';
 import { LoanProductSummaryAdvAccountingComponent } from './loan-product-summary-adv-accounting/loan-product-summary-adv-accounting.component';
 
 @Component({
@@ -90,6 +91,7 @@ import { LoanProductSummaryAdvAccountingComponent } from './loan-product-summary
     FormatNumberPipe,
     YesnoPipe,
     BreachDisplayComponent,
+    LoanRatesListComponent,
     LoanProductSummaryAdvAccountingComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush

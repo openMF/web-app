@@ -189,9 +189,18 @@ export class CreateGlimAccountComponent {
     return this.dataSource;
   }
 
+  /**
+   * Whether the terms belong to the selected product. After the user picks another product, the form
+   * still has the terms and rates of the previous one until the new template arrives.
+   */
+  get productTemplateLoaded(): boolean {
+    return this.loansAccountProductTemplate?.product?.id === this.loansAccountDetailsStep.productSelected?.id;
+  }
+
   /** Checks whether all the forms in different steps are valid or not */
   get loansAccountFormValid() {
     return (
+      this.productTemplateLoaded &&
       this.loansAccountDetailsForm.valid &&
       this.loansAccountTermsForm.valid &&
       // this.loansAccountChargesStep.isValid &&

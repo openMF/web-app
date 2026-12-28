@@ -1507,3 +1507,244 @@ describe('LoansAccountTermsStepComponent — product limits', () => {
     expect(control('interestRatePerPeriod').hasError('outOfRange')).toBe(false);
   });
 });
+
+describe('LoansAccountTermsStepComponent — loan rates', () => {
+  const BASE = { id: 1, name: 'Base rate', percentage: 1.5, active: true };
+  const RISK = { id: 2, name: 'Risk premium', percentage: 0.75, active: true };
+  const RETIRED = { id: 3, name: 'Retired rate', percentage: 1, active: false };
+  let component: LoansAccountTermsStepComponent;
+
+  /** Template of a product that offers two rates and has a default interest rate of 2%. */
+  function ratesTemplate(overrides: Record<string, unknown> = {}, product: Record<string, unknown> = {}): any {
+    const template = loanTemplate({
+      interestRatePerPeriod: 2,
+      isRatesEnabled: true,
+      transactionProcessingStrategyOptions: [],
+      ...overrides
+    });
+    return {
+      ...template,
+      product: { ...template.product, id: 5, interestRatePerPeriod: 2, rates: [
+          BASE,
+          RISK
+        ], ...product }
+    };
+  }
+
+  function create(loanId?: string): void {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [LoansAccountTermsStepComponent],
+      providers: [
+        { provide: LoanProductService, useValue: { isLoanProduct: true, isWorkingCapital: false } },
+        { provide: Router, useValue: {} },
+        { provide: MatDialog, useValue: {} },
+        DatePipe,
+        { provide: SettingsService, useValue: { maxFutureDate: new Date() } },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { params: loanId ? { loanId } : {}, queryParamMap: new Map() } }
+        }
+      ]
+    }).overrideComponent(LoansAccountTermsStepComponent, { set: { template: '', imports: [] } });
+    component = TestBed.createComponent(LoansAccountTermsStepComponent).componentInstance;
+  }
+
+  function newLoan(template: any): void {
+    create();
+    component.loansAccountTemplate = {};
+    component.loansAccountProductTemplate = template;
+    component.ngOnChanges({ loansAccountProductTemplate: new SimpleChange(undefined, template, true) });
+    component.ngOnInit();
+  }
+
+  /** The edit page passes the loan as both the account and the product template. */
+  function savedLoan(overrides: Record<string, unknown>): void {
+    create('15');
+    const loan = ratesTemplate({ accountNo: '000000015', loanProductId: 5, ...overrides });
+    component.loansAccountTemplate = loan;
+    component.loansAccountProductTemplate = loan;
+    component.ngOnChanges({ loansAccountProductTemplate: new SimpleChange(undefined, loan, true) });
+    component.ngOnInit();
+  }
+
+  function choose(ids: number[]): void {
+    component.loansAccountTermsForm.patchValue({ rates: ids });
+    component.applyRates();
+  }
+
+  const interestRate = () => component.loansAccountTermsForm.get('interestRatePerPeriod')!;
+
+  it('starts a new loan with the default interest rate and no rates', () => {
+    newLoan(ratesTemplate());
+
+    expect(component.ratesAvailable).toBe(true);
+    expect(interestRate().value).toBe(2);
+    expect('rates' in component.loansAccountTerms).toBe(false);
+  });
+
+  it('sets the interest rate to the sum of the chosen rates and sends their ids', () => {
+    newLoan(ratesTemplate());
+    choose([
+      1,
+      2
+    ]);
+
+    expect(component.loansAccountTerms.interestRatePerPeriod).toBe(2.25);
+    expect(component.loansAccountTerms.rates).toEqual([
+      { id: 1 },
+      { id: 2 }
+    ]);
+    expect(component.ratesOutOfDate).toBe(false);
+  });
+
+  it('goes back to the default interest rate when all rates are removed', () => {
+    newLoan(ratesTemplate());
+    choose([1]);
+    choose([]);
+
+    expect(interestRate().value).toBe(2);
+    expect('rates' in component.loansAccountTerms).toBe(false);
+  });
+
+  it('checks the sum against the limits of the product', () => {
+    newLoan(ratesTemplate({}, { minInterestRatePerPeriod: 1, maxInterestRatePerPeriod: 2 }));
+    choose([
+      1,
+      2
+    ]);
+
+    expect(interestRate().hasError('outOfRange')).toBe(true);
+    expect(interestRate().touched).toBe(true);
+  });
+
+  it.each([
+    [
+      'the feature is off',
+      { isRatesEnabled: false },
+      {}
+    ],
+    [
+      'the product has a floating rate',
+      { isLoanProductLinkedToFloatingRate: true },
+      {}
+    ],
+    [
+      'the product has a fixed length and no interest',
+      {},
+      { fixedLength: 30 }
+    ],
+    [
+      'the product offers no rates',
+      {},
+      { rates: [] }
+    ]
+  ])('does not offer rates when %s', (_case: string, overrides: any, product: any) => {
+    newLoan(ratesTemplate(overrides, product));
+
+    expect(component.ratesAvailable).toBe(false);
+    expect('rates' in component.loansAccountTerms).toBe(false);
+  });
+
+  it('keeps the interest rate of a saved loan after a rate changed, until the user takes the new sum', () => {
+    savedLoan({ interestRatePerPeriod: 2, rates: [
+        BASE,
+        RISK
+      ] });
+
+    expect(interestRate().value).toBe(2);
+    expect(component.ratesOutOfDate).toBe(true);
+
+    component.applyRates();
+    expect(interestRate().value).toBe(2.25);
+    expect(component.ratesOutOfDate).toBe(false);
+  });
+
+  it('keeps a saved rate that is no longer active', () => {
+    savedLoan({ interestRatePerPeriod: 2.5, rates: [
+        BASE,
+        RETIRED
+      ] });
+
+    expect(component.rateOptions).toEqual([
+      BASE,
+      RISK,
+      RETIRED
+    ]);
+    expect(component.loansAccountTerms.rates).toEqual([
+      { id: 1 },
+      { id: 3 }
+    ]);
+  });
+
+  /** The edit page loads the template of the product after it opens. */
+  function productTemplateArrives(productId = 5): void {
+    const template = ratesTemplate({}, { id: productId });
+    const previous = component.loansAccountProductTemplate;
+    component.loansAccountProductTemplate = template;
+    component.ngOnChanges({ loansAccountProductTemplate: new SimpleChange(previous, template, false) });
+  }
+
+  it('keeps the removal of the rates when the template of the same product arrives later', () => {
+    savedLoan({ interestRatePerPeriod: 2.25, rates: [
+        BASE,
+        RISK
+      ] });
+    choose([]);
+    interestRate().setValue(1.8);
+    productTemplateArrives();
+
+    expect(component.loansAccountTerms.rates).toEqual([]);
+    expect(interestRate().value).toBe(1.8);
+  });
+
+  it('keeps the new sum when the template of the same product arrives later', () => {
+    savedLoan({ interestRatePerPeriod: 2, rates: [
+        BASE,
+        RISK
+      ] });
+    component.applyRates();
+    productTemplateArrives();
+
+    expect(component.loansAccountTerms.rates).toEqual([
+      { id: 1 },
+      { id: 2 }
+    ]);
+    expect(interestRate().value).toBe(2.25);
+  });
+
+  it('selects the saved rates again when the template arrives and nothing was changed', () => {
+    savedLoan({ interestRatePerPeriod: 2.25, rates: [
+        BASE,
+        RISK
+      ] });
+    productTemplateArrives();
+
+    expect(component.loansAccountTerms.rates).toEqual([
+      { id: 1 },
+      { id: 2 }
+    ]);
+  });
+
+  it('drops the changed rates when another product is selected', () => {
+    savedLoan({ interestRatePerPeriod: 2.25, rates: [
+        BASE,
+        RISK
+      ] });
+    choose([1]);
+    productTemplateArrives(6);
+
+    expect(component.loansAccountTerms.rates).toEqual([]);
+  });
+
+  it('sends an empty list and the product default when the saved rates are removed', () => {
+    savedLoan({ interestRatePerPeriod: 2.25, rates: [
+        BASE,
+        RISK
+      ] });
+    choose([]);
+
+    expect(component.loansAccountTerms.rates).toEqual([]);
+    expect(interestRate().value).toBe(2);
+  });
+});
