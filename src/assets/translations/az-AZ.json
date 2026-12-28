@@ -3266,7 +3266,8 @@
       "Approved Amount History": "Təsdiqlənmiş məbləğin tarixçəsi",
       "Post-Dated Checks": "Gələcək tarixli çeklər",
       "Edit Post-Dated Check": "Gələcək tarixli çeki redaktə et",
-      "Bounce Post-Dated Check": "Gələcək tarixli çeki geri qaytarılmış qeyd et"
+      "Bounce Post-Dated Check": "Gələcək tarixli çeki geri qaytarılmış qeyd et",
+      "Balance on Date": "Tarixə qalıq"
     },
     "inputs": {
       "Amortization Calculation Type": "Amortizasiyanın hesablanma növü",
@@ -7080,7 +7081,15 @@
       "The client has no active savings account in the loan currency": "Müştərinin kredit valyutasında aktiv əmanət hesabı yoxdur.",
       "Outstanding after the refund": "Bu geri qaytarmadan sonra ödənilməmiş məbləğ {{amount}} olacaq.",
       "This refund cannot be undone": "Bu geri qaytarmanı ləğv etmək mümkün deyil.",
-      "Refund of an advance payment": "Avans ödənişinin geri qaytarılması"
+      "Refund of an advance payment": "Avans ödənişinin geri qaytarılması",
+      "Balance on date is only available for disbursed loans": "Tarixə qalıq yalnız verilmiş kreditlər üçün mövcuddur.",
+      "Balance on date range": "{{from}} (kreditin verilməsi) – {{to}}",
+      "Enter a valid date": "Düzgün tarix daxil edin.",
+      "Date before the loan was disbursed": "Kredit {{date}} tarixində verilib. Həmin tarixi və ya daha sonrakı tarixi seçin.",
+      "Date after the business date": "Tarix {{date}} tarixindən sonra ola bilməz.",
+      "Loading the balance on this date": "Bu tarixə qalıq yüklənir…",
+      "Balance on this date could not be loaded": "Bu tarixə qalıq yüklənə bilmədi.",
+      "Balance on date charges note": "Seçilmiş tarixdən sonra ödənilməli olan komissiyalar və cərimələr həmin tarixə qalığa daxil deyil. Bugünkü qalığa kreditin bütün komissiyaları və cərimələri daxildir."
     },
     "permissions": {
       "actions": {

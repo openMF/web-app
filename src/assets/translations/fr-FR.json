@@ -3586,7 +3586,8 @@
       "Approved Amount History": "Historique du montant approuvé",
       "Post-Dated Checks": "Chèques postdatés",
       "Edit Post-Dated Check": "Modifier le chèque postdaté",
-      "Bounce Post-Dated Check": "Marquer le chèque postdaté comme rejeté"
+      "Bounce Post-Dated Check": "Marquer le chèque postdaté comme rejeté",
+      "Balance on Date": "Solde à une date"
     },
     "inputs": {
       "Amortization Calculation Type": "Type de calcul de l’amortissement",
@@ -7406,7 +7407,15 @@
       "The client has no active savings account in the loan currency": "Le client n'a pas de compte d'épargne actif dans la devise du prêt.",
       "Outstanding after the refund": "Après ce remboursement, il reste {{amount}} à payer.",
       "This refund cannot be undone": "Ce remboursement ne peut pas être annulé.",
-      "Refund of an advance payment": "Remboursement d'un paiement anticipé"
+      "Refund of an advance payment": "Remboursement d'un paiement anticipé",
+      "Balance on date is only available for disbursed loans": "Le solde à une date n’est disponible que pour les prêts décaissés.",
+      "Balance on date range": "Du {{from}} (décaissement) au {{to}}",
+      "Enter a valid date": "Saisissez une date valide.",
+      "Date before the loan was disbursed": "Le prêt a été décaissé le {{date}}. Choisissez cette date ou une date ultérieure.",
+      "Date after the business date": "La date ne peut pas être postérieure au {{date}}.",
+      "Loading the balance on this date": "Chargement du solde à cette date…",
+      "Balance on this date could not be loaded": "Le solde à cette date n’a pas pu être chargé.",
+      "Balance on date charges note": "Les frais et pénalités dus après la date choisie ne sont pas inclus dans le solde à cette date. Le solde d’aujourd’hui inclut tous les frais et pénalités du prêt."
     },
     "permissions": {
       "actions": {

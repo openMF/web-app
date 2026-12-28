@@ -3586,7 +3586,8 @@
       "Approved Amount History": "Cronologia dell'importo approvato",
       "Post-Dated Checks": "Assegni postdatati",
       "Edit Post-Dated Check": "Modifica assegno postdatato",
-      "Bounce Post-Dated Check": "Segna assegno postdatato come respinto"
+      "Bounce Post-Dated Check": "Segna assegno postdatato come respinto",
+      "Balance on Date": "Saldo a una data"
     },
     "inputs": {
       "Amortization Calculation Type": "Tipo di calcolo dell’ammortamento",
@@ -7406,7 +7407,15 @@
       "The client has no active savings account in the loan currency": "Il cliente non ha un conto di risparmio attivo nella valuta del prestito.",
       "Outstanding after the refund": "Dopo questo rimborso restano da pagare {{amount}}.",
       "This refund cannot be undone": "Questo rimborso non può essere annullato.",
-      "Refund of an advance payment": "Rimborso di un pagamento anticipato"
+      "Refund of an advance payment": "Rimborso di un pagamento anticipato",
+      "Balance on date is only available for disbursed loans": "Il saldo a una data è disponibile solo per i prestiti erogati.",
+      "Balance on date range": "Dal {{from}} (erogazione) al {{to}}",
+      "Enter a valid date": "Inserire una data valida.",
+      "Date before the loan was disbursed": "Il prestito è stato erogato il {{date}}. Scegliere tale data o una successiva.",
+      "Date after the business date": "La data non può essere successiva al {{date}}.",
+      "Loading the balance on this date": "Caricamento del saldo a questa data…",
+      "Balance on this date could not be loaded": "Impossibile caricare il saldo a questa data.",
+      "Balance on date charges note": "Le commissioni e le penali in scadenza dopo la data scelta non sono incluse nel saldo a tale data. Il saldo di oggi include tutte le commissioni e le penali del prestito."
     },
     "permissions": {
       "actions": {

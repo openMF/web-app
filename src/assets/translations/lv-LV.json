@@ -3586,7 +3586,8 @@
       "Approved Amount History": "Apstiprinātās summas vēsture",
       "Post-Dated Checks": "Vēlāk datēti čeki",
       "Edit Post-Dated Check": "Rediģēt vēlāk datētu čeku",
-      "Bounce Post-Dated Check": "Atzīmēt vēlāk datētu čeku kā atgrieztu"
+      "Bounce Post-Dated Check": "Atzīmēt vēlāk datētu čeku kā atgrieztu",
+      "Balance on Date": "Atlikums datumā"
     },
     "inputs": {
       "Amortization Calculation Type": "Amortizācijas aprēķina veids",
@@ -7406,7 +7407,15 @@
       "The client has no active savings account in the loan currency": "Klientam nav aktīva krājkonta aizdevuma valūtā.",
       "Outstanding after the refund": "Pēc šīs atmaksas nesamaksāti paliks {{amount}}.",
       "This refund cannot be undone": "Šo atmaksu nevar atsaukt.",
-      "Refund of an advance payment": "Priekšlaicīga maksājuma atmaksa"
+      "Refund of an advance payment": "Priekšlaicīga maksājuma atmaksa",
+      "Balance on date is only available for disbursed loans": "Atlikums datumā ir pieejams tikai izmaksātiem aizdevumiem.",
+      "Balance on date range": "No {{from}} (izmaksa) līdz {{to}}",
+      "Enter a valid date": "Ievadiet derīgu datumu.",
+      "Date before the loan was disbursed": "Aizdevums tika izmaksāts {{date}}. Izvēlieties šo vai vēlāku datumu.",
+      "Date after the business date": "Datums nevar būt vēlāks par {{date}}.",
+      "Loading the balance on this date": "Ielādē atlikumu šajā datumā…",
+      "Balance on this date could not be loaded": "Neizdevās ielādēt atlikumu šajā datumā.",
+      "Balance on date charges note": "Maksas un soda naudas, kuru termiņš ir pēc izvēlētā datuma, nav iekļautas atlikumā šajā datumā. Šodienas atlikums ietver visas aizdevuma maksas un soda naudas."
     },
     "permissions": {
       "actions": {

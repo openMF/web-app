@@ -3586,7 +3586,8 @@
       "Approved Amount History": "स्वीकृत रकमको इतिहास",
       "Post-Dated Checks": "पोस्ट-डेटेड चेकहरू",
       "Edit Post-Dated Check": "पोस्ट-डेटेड चेक सम्पादन गर्नुहोस्",
-      "Bounce Post-Dated Check": "पोस्ट-डेटेड चेकलाई बाउन्स भएको चिन्ह लगाउनुहोस्"
+      "Bounce Post-Dated Check": "पोस्ट-डेटेड चेकलाई बाउन्स भएको चिन्ह लगाउनुहोस्",
+      "Balance on Date": "मितिको मौज्दात"
     },
     "inputs": {
       "Amortization Calculation Type": "परिशोधन गणनाको प्रकार",
@@ -7406,7 +7407,15 @@
       "The client has no active savings account in the loan currency": "ग्राहकसँग ऋणको मुद्रामा सक्रिय बचत खाता छैन।",
       "Outstanding after the refund": "यो फिर्तापछि {{amount}} बाँकी रहनेछ।",
       "This refund cannot be undone": "यो फिर्ता रद्द गर्न सकिँदैन।",
-      "Refund of an advance payment": "अग्रिम भुक्तानीको फिर्ता"
+      "Refund of an advance payment": "अग्रिम भुक्तानीको फिर्ता",
+      "Balance on date is only available for disbursed loans": "मितिको मौज्दात वितरण गरिएका ऋणहरूको लागि मात्र उपलब्ध छ।",
+      "Balance on date range": "{{from}} (वितरण) देखि {{to}} सम्म",
+      "Enter a valid date": "मान्य मिति प्रविष्ट गर्नुहोस्।",
+      "Date before the loan was disbursed": "ऋण {{date}} मा वितरण गरिएको थियो। सोही मिति वा त्यसपछिको मिति छान्नुहोस्।",
+      "Date after the business date": "मिति {{date}} पछिको हुन सक्दैन।",
+      "Loading the balance on this date": "यस मितिको मौज्दात लोड हुँदैछ…",
+      "Balance on this date could not be loaded": "यस मितिको मौज्दात लोड गर्न सकिएन।",
+      "Balance on date charges note": "छानिएको मितिपछि तिर्नुपर्ने शुल्क र जरिवाना सो मितिको मौज्दातमा समावेश छैनन्। आजको मौज्दातमा ऋणका सबै शुल्क र जरिवाना समावेश छन्।"
     },
     "permissions": {
       "actions": {

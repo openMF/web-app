@@ -3586,7 +3586,8 @@
       "Approved Amount History": "Historial del monto aprobado",
       "Post-Dated Checks": "Cheques posfechados",
       "Edit Post-Dated Check": "Editar cheque posfechado",
-      "Bounce Post-Dated Check": "Marcar cheque posfechado como rebotado"
+      "Bounce Post-Dated Check": "Marcar cheque posfechado como rebotado",
+      "Balance on Date": "Saldo a una fecha"
     },
     "inputs": {
       "Amortization Calculation Type": "Tipo de cálculo de la amortización",
@@ -7401,7 +7402,15 @@
       "The client has no active savings account in the loan currency": "El cliente no tiene una cuenta de ahorro activa en la moneda del préstamo.",
       "Outstanding after the refund": "Después de este reembolso quedan pendientes {{amount}}.",
       "This refund cannot be undone": "Este reembolso no se puede deshacer.",
-      "Refund of an advance payment": "Reembolso de un pago anticipado"
+      "Refund of an advance payment": "Reembolso de un pago anticipado",
+      "Balance on date is only available for disbursed loans": "El saldo a una fecha solo está disponible para préstamos desembolsados.",
+      "Balance on date range": "Del {{from}} (desembolso) al {{to}}",
+      "Enter a valid date": "Ingrese una fecha válida.",
+      "Date before the loan was disbursed": "El préstamo se desembolsó el {{date}}. Elija esa fecha o una posterior.",
+      "Date after the business date": "La fecha no puede ser posterior al {{date}}.",
+      "Loading the balance on this date": "Cargando el saldo a esta fecha…",
+      "Balance on this date could not be loaded": "No se pudo cargar el saldo a esta fecha.",
+      "Balance on date charges note": "Las comisiones y penalizaciones con vencimiento posterior a la fecha elegida no se incluyen en el saldo a esa fecha. El saldo de hoy incluye todas las comisiones y penalizaciones del préstamo."
     },
     "permissions": {
       "actions": {

@@ -163,6 +163,24 @@ describe('LoansViewComponent', () => {
     expect(tabs.includes('labels.anpa.title')).toBe(scenario.visible);
   });
 
+  it.each([
+    { name: 'a disbursed loan', disbursed: true, workingCapital: false, visible: true },
+    { name: 'a loan that is not disbursed', disbursed: false, workingCapital: false, visible: false },
+    { name: 'a disbursed Working Capital loan', disbursed: true, workingCapital: true, visible: false }
+  ])('Balance on Date tab for $name: $visible', ({ disbursed, workingCapital, visible }) => {
+    const timeline = disbursed ? { actualDisbursementDate: '2026-11-01' } : {};
+    routeData$.next({ loanDetailsData: { ...loanDetailsData, timeline, balance: {} } });
+    configureLoanView({ isLoanProduct: !workingCapital, isWorkingCapital: workingCapital });
+    TestBed.inject(FaIconLibrary).addIcons(faBars, faCheck, faCopy, faEdit, faPlus, faTimes);
+    const fixture = TestBed.createComponent(LoansViewComponent);
+    fixture.detectChanges();
+
+    const tabs = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('[role="tab"]'), (tab) =>
+      tab.textContent.trim()
+    );
+    expect(tabs.includes('labels.heading.Balance on Date')).toBe(visible);
+  });
+
   it('does not wait for datatables or the arrears configuration before consuming route-resolved loan details', () => {
     const component = createComponent();
 

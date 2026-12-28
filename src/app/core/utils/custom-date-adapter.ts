@@ -123,7 +123,14 @@ export class CustomDateAdapter extends NativeDateAdapter {
       return this.parseSeparatedNumeric(trimmed) ?? this.invalid();
     }
 
-    // 3. Non-numeric input (contains letters, e.g., "April 6, 2006", "6 April 2006")
+    // 3. Text written the way the field shows dates, e.g. "16 décembre 2026" in French.
+    //    The native parser below only knows English month names.
+    const localizedResult = this.parseLocalizedText(trimmed);
+    if (localizedResult) {
+      return localizedResult;
+    }
+
+    // 4. Other non-numeric input (contains letters, e.g., "April 6, 2006", "6 April 2006")
     //    Let the native parser handle these.
     const nativeResult = super.parse(value);
     if (nativeResult && !isNaN(nativeResult.getTime())) {
@@ -131,6 +138,35 @@ export class CustomDateAdapter extends NativeDateAdapter {
     }
 
     return nativeResult;
+  }
+
+  /**
+   * Reads back a date written in the configured date format and language, with month names.
+   * The numbers in the text give the possible days and years; the date is the one that `format`
+   * writes as this text. Letter case and leading zeros are ignored.
+   *
+   * @param value Text with month names, e.g. "16 décembre 2026"
+   * @returns The date, or null if no date is written this way
+   */
+  private parseLocalizedText(value: string): Date | null {
+    const normalize = (text: string) => text.toLowerCase().replace(/\b0+(?=\d)/g, '');
+    const text = normalize(value);
+    const numbers = (value.match(/\d+/g) ?? []).map(Number);
+    const days = numbers.filter((n) => n >= 1 && n <= 31);
+    const years = numbers.filter((n) => n < 100 || (n >= 1000 && n <= 9999));
+
+    for (const yearNumber of years) {
+      const year = yearNumber >= 100 ? yearNumber : yearNumber + (yearNumber < 50 ? 2000 : 1900);
+      for (const day of days) {
+        for (let month = 0; month < 12; month++) {
+          const date = new Date(year, month, day);
+          if (date.getMonth() === month && normalize(this.format(date, {})) === text) {
+            return date;
+          }
+        }
+      }
+    }
+    return null;
   }
 
   /**

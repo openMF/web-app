@@ -3588,7 +3588,8 @@
       "Approved Amount History": "Verlauf des genehmigten Betrags",
       "Post-Dated Checks": "Vordatierte Schecks",
       "Edit Post-Dated Check": "Vordatierten Scheck bearbeiten",
-      "Bounce Post-Dated Check": "Vordatierten Scheck als geplatzt markieren"
+      "Bounce Post-Dated Check": "Vordatierten Scheck als geplatzt markieren",
+      "Balance on Date": "Saldo zum Datum"
     },
     "inputs": {
       "Amortization Calculation Type": "Berechnungsart der Amortisation",
@@ -7408,7 +7409,15 @@
       "The client has no active savings account in the loan currency": "Der Kunde hat kein aktives Sparkonto in der Darlehenswährung.",
       "Outstanding after the refund": "Nach dieser Erstattung stehen {{amount}} aus.",
       "This refund cannot be undone": "Diese Erstattung kann nicht rückgängig gemacht werden.",
-      "Refund of an advance payment": "Erstattung einer Vorauszahlung"
+      "Refund of an advance payment": "Erstattung einer Vorauszahlung",
+      "Balance on date is only available for disbursed loans": "Der Saldo zu einem Datum ist nur für ausgezahlte Kredite verfügbar.",
+      "Balance on date range": "Vom {{from}} (Auszahlung) bis {{to}}",
+      "Enter a valid date": "Geben Sie ein gültiges Datum ein.",
+      "Date before the loan was disbursed": "Der Kredit wurde am {{date}} ausgezahlt. Wählen Sie dieses oder ein späteres Datum.",
+      "Date after the business date": "Das Datum darf nicht nach dem {{date}} liegen.",
+      "Loading the balance on this date": "Der Saldo zu diesem Datum wird geladen…",
+      "Balance on this date could not be loaded": "Der Saldo zu diesem Datum konnte nicht geladen werden.",
+      "Balance on date charges note": "Gebühren und Strafen, die nach dem gewählten Datum fällig sind, sind im Saldo zu diesem Datum nicht enthalten. Der heutige Saldo enthält alle Gebühren und Strafen des Kredits."
     },
     "permissions": {
       "actions": {

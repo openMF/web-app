@@ -3587,7 +3587,8 @@
       "Approved Amount History": "Historie schválené částky",
       "Post-Dated Checks": "Postdatované šeky",
       "Edit Post-Dated Check": "Upravit postdatovaný šek",
-      "Bounce Post-Dated Check": "Označit postdatovaný šek jako nekrytý"
+      "Bounce Post-Dated Check": "Označit postdatovaný šek jako nekrytý",
+      "Balance on Date": "Zůstatek k datu"
     },
     "inputs": {
       "Amortization Calculation Type": "Typ výpočtu amortizace",
@@ -7407,7 +7408,15 @@
       "The client has no active savings account in the loan currency": "Klient nemá aktivní spořicí účet v měně úvěru.",
       "Outstanding after the refund": "Po tomto vrácení zbývá splatit {{amount}}.",
       "This refund cannot be undone": "Toto vrácení nelze vzít zpět.",
-      "Refund of an advance payment": "Vrácení platby předem"
+      "Refund of an advance payment": "Vrácení platby předem",
+      "Balance on date is only available for disbursed loans": "Zůstatek k datu je k dispozici pouze pro vyplacené úvěry.",
+      "Balance on date range": "Od {{from}} (výplata) do {{to}}",
+      "Enter a valid date": "Zadejte platné datum.",
+      "Date before the loan was disbursed": "Úvěr byl vyplacen {{date}}. Vyberte toto nebo pozdější datum.",
+      "Date after the business date": "Datum nemůže být pozdější než {{date}}.",
+      "Loading the balance on this date": "Načítání zůstatku k tomuto datu…",
+      "Balance on this date could not be loaded": "Zůstatek k tomuto datu se nepodařilo načíst.",
+      "Balance on date charges note": "Poplatky a penále splatné po zvoleném datu nejsou v zůstatku k tomuto datu zahrnuty. Dnešní zůstatek zahrnuje všechny poplatky a penále úvěru."
     },
     "permissions": {
       "actions": {
