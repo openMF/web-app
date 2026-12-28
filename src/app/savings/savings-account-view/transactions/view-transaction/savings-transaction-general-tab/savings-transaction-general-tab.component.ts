@@ -90,6 +90,13 @@ export class SavingsTransactionGeneralTabComponent {
     );
   }
 
+  allowRelease(): boolean {
+    // Fineract sends 0 until the hold is released. A hold that was undone still keeps its money held.
+    // A reverse adds a copy of the hold with isReversal; that row is not a second hold.
+    const { transactionType, releaseTransactionId, isReversal } = this.transactionData;
+    return !!transactionType.amountHold && !releaseTransactionId && !isReversal;
+  }
+
   releaseAmount(): void {
     const releaseAmountDialogRef = this.dialog.open(ReleaseAmountDialogComponent);
     releaseAmountDialogRef.afterClosed().subscribe((response: any) => {
