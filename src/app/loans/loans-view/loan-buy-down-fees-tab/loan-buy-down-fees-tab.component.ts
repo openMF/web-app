@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import {
   MatCell,
   MatCellDef,
@@ -19,6 +19,7 @@ import {
   MatRowDef,
   MatTable
 } from '@angular/material/table';
+import { MatProgressSpinner } from '@angular/material/progress-spinner';
 import { ActivatedRoute } from '@angular/router';
 import { FormatNumberPipe } from '@pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
@@ -42,6 +43,7 @@ import { DateFormatPipe } from '@pipes/date-format.pipe';
     MatHeaderRow,
     MatRowDef,
     MatRow,
+    MatProgressSpinner,
     FormatNumberPipe,
     DateFormatPipe
   ],
@@ -50,6 +52,7 @@ import { DateFormatPipe } from '@pipes/date-format.pipe';
 export class LoanBuyDownFeesTabComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private loansService = inject(LoansService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   buyDownFeeData: BuyDownFeeAmortizationDetails[] = [];
   loanId: string;
@@ -103,10 +106,12 @@ export class LoanBuyDownFeesTabComponent implements OnInit {
       next: (data: BuyDownFeeAmortizationDetails[]) => {
         this.buyDownFeeData = data || [];
         this.isLoading = false;
+        this.changeDetectorRef.markForCheck();
       },
       error: (error) => {
         console.error('Error loading buy down fees:', error);
         this.isLoading = false;
+        this.changeDetectorRef.markForCheck();
       }
     });
   }
