@@ -285,7 +285,7 @@ export class DatatableMultiRowComponent implements OnInit, AfterViewInit, OnDest
         } else if (formfield.controlType === 'datepicker') {
           formfield.value = this.dateUtils.parseDate(value);
         } else if (formfield.controlType === 'datetimepicker') {
-          formfield.value = this.dateUtils.parseDatetime(value);
+          formfield.value = this.dateUtils.toDatetimeInputValue(value);
         } else if (
           formfield.controlType === 'textarea' &&
           this.datatables.isJson(column.columnDisplayType, column.columnType)

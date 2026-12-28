@@ -230,7 +230,7 @@ export class DatatableSingleRowComponent implements OnInit, OnChanges {
           : '';
       } else if (formfield.controlType === 'datetimepicker') {
         formfield.value = this.dataObject.data[0].row[columns[index].idx]
-          ? this.dateUtils.parseDatetime(this.dataObject.data[0].row[columns[index].idx])
+          ? this.dateUtils.toDatetimeInputValue(this.dataObject.data[0].row[columns[index].idx])
           : '';
       } else if (
         formfield.controlType === 'textarea' &&

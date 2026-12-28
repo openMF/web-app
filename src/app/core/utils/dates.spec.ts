@@ -215,4 +215,67 @@ describe('Dates', () => {
       localStorage.removeItem('mifosXLanguage');
     });
   });
+
+  describe('parseDatetime', () => {
+    it('should read the month of a Fineract date time correctly', () => {
+      expect(
+        service.parseDatetime([
+          2026,
+          6,
+          10,
+          9,
+          30,
+          0
+        ])
+      ).toEqual(new Date(2026, 5, 10, 9, 30));
+    });
+
+    it('should read a December date time', () => {
+      expect(
+        service.parseDatetime([
+          2025,
+          12,
+          31,
+          23,
+          45,
+          0
+        ])
+      ).toEqual(new Date(2025, 11, 31, 23, 45));
+    });
+
+    it('should still read a date time sent as text', () => {
+      expect(service.parseDatetime('2026-06-10T09:30:00')).toEqual(new Date(2026, 5, 10, 9, 30));
+    });
+  });
+
+  describe('toDatetimeInputValue', () => {
+    it('should return the text a date time box can show', () => {
+      expect(
+        service.toDatetimeInputValue([
+          2026,
+          6,
+          10,
+          9,
+          5,
+          0
+        ])
+      ).toBe('2026-06-10T09:05');
+    });
+
+    it('should use plain digits even when moment is set to Nepali', () => {
+      const previousLocale = moment.locale();
+      moment.locale('ne');
+      expect(
+        service.toDatetimeInputValue([
+          2026,
+          6,
+          10,
+          9,
+          5,
+          0
+        ])
+      ).toBe('2026-06-10T09:05');
+      moment.locale(previousLocale);
+    });
+  });
 });

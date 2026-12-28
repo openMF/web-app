@@ -117,7 +117,18 @@ export class Dates {
   }
 
   public parseDatetime(value: any): Date {
+    if (Array.isArray(value)) {
+      // Fineract counts months from 1, moment counts them from 0.
+      const parts = [...value];
+      parts[1] = parts[1] - 1;
+      return moment(parts).toDate();
+    }
     return moment(value).toDate();
+  }
+
+  /** A datetime-local input needs text like 2026-06-10T09:30. */
+  public toDatetimeInputValue(value: any): string {
+    return moment(this.parseDatetime(value)).locale('en').format('YYYY-MM-DDTHH:mm');
   }
 
   public convertToDate(value: any, format: string): Date {
