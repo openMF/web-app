@@ -5,7 +5,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { ChangeDetectionStrategy, Component, inject, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, OnInit, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatPaginator } from '@angular/material/paginator';
 import { MatSort, MatSortHeader } from '@angular/material/sort';
 import {
@@ -30,6 +31,7 @@ import { FormatNumberPipe } from '@pipes/format-number.pipe';
 import { ProductsService } from 'app/products/products.service';
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { MatDialog } from '@angular/material/dialog';
+import { TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'mifosx-breach-configuration',
@@ -52,6 +54,7 @@ import { MatDialog } from '@angular/material/dialog';
     MatRowDef,
     MatRow,
     MatPaginator,
+    MatTooltip,
     FormatNumberPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -60,6 +63,8 @@ export class BreachConfigurationComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private productsService = inject(ProductsService);
   private dialog = inject(MatDialog);
+  private translateService = inject(TranslateService);
+  private destroyRef = inject(DestroyRef);
 
   breachesData: Breach[] = [];
   /** Columns to be displayed in breaches table. */
@@ -98,8 +103,21 @@ export class BreachConfigurationComponent implements OnInit {
         .join(' ')
         .toLowerCase()
         .includes(filter);
+    const defaultSortingDataAccessor = this.dataSource.sortingDataAccessor;
+    this.dataSource.sortingDataAccessor = (breach: Breach, column: string) => {
+      // The calculation type is an object, so it is sorted by the text the column shows
+      if (column === 'breachAmountCalculationType') {
+        const code = breach.breachAmountCalculationType?.code;
+        return code ? this.translateService.instant(`labels.catalogs.${code}`) : '';
+      }
+      return defaultSortingDataAccessor(breach, column);
+    };
     this.dataSource.paginator = this.paginator;
     this.dataSource.sort = this.sort;
+    // The sorted labels change with the language, so the rows are sorted again
+    this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
+      this.dataSource.data = this.breachesData;
+    });
   }
 
   /**
@@ -119,8 +137,9 @@ export class BreachConfigurationComponent implements OnInit {
       if (response?.delete) {
         this.productsService.deleteWrokingCapitalBreach(item.id).subscribe(() => {
           this.productsService.getWorkingCapitalBreaches().subscribe((breachesData: Breach[]) => {
-            this.breachesData = breachesData;
-            this.dataSource = new MatTableDataSource(this.breachesData);
+            this.breachesData = breachesData ?? [];
+            // The same data source keeps the filter, the sorting and the paginator
+            this.dataSource.data = this.breachesData;
           });
         });
       }

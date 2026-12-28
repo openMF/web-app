@@ -53,7 +53,8 @@ export class CreateBreachConfigurationComponent implements OnInit {
       name: [
         '',
         [
-          Validators.required
+          Validators.required,
+          Validators.maxLength(100)
         ]
       ],
       breachFrequency: [
