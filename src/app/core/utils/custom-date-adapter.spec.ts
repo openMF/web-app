@@ -210,6 +210,17 @@ describe('CustomDateAdapter', () => {
       expect(adapter.isValid(adapter.parse('31022026'))).toBe(false);
       expect(adapter.isValid(adapter.parse('12345'))).toBe(false);
     });
+
+    it('should return an invalid date when configured dateFormat is missing or empty', () => {
+      for (const dateFormat of [
+        undefined,
+        null,
+        ''
+      ]) {
+        settingsServiceMock.dateFormat = dateFormat as unknown as string;
+        expect(adapter.isValid(adapter.parse('08042002'))).toBe(false);
+      }
+    });
   });
 
   describe('parse - non-numeric and primitive inputs', () => {
