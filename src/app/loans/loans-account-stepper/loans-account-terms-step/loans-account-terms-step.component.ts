@@ -349,7 +349,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           amortizationType: this.loansAccountTermsData.amortizationType.id,
           isEqualAmortization: this.loansAccountTermsData.isEqualAmortization,
           interestType: this.loansAccountTermsData.interestType.id,
-          isFloatingInterestRate: this.loansAccountTermsData.isLoanProductLinkedToFloatingRate ? false : null,
+          isFloatingInterestRate: this.isFloatingRate ? false : null,
           interestCalculationPeriodType: this.loansAccountTermsData.interestCalculationPeriodType.id,
           allowPartialPeriodInterestCalculation: this.loansAccountTermsData.allowPartialPeriodInterestCalculation,
           inArrearsTolerance: this.loansAccountTermsData.inArrearsTolerance,
@@ -360,9 +360,9 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           fixedEmiAmount: this.loansAccountTermsData.fixedEmiAmount,
           maxOutstandingLoanBalance: this.loansAccountTermsData.maxOutstandingLoanBalance,
           transactionProcessingStrategyCode: this.loansAccountTermsData.transactionProcessingStrategyCode,
-          interestRateDifferential: this.loansAccountTermsData.interestRateDifferential,
+          interestRateDifferential: this.interestTerms.interestRateDifferential,
           multiDisburseLoan: this.loansAccountTermsData.multiDisburseLoan,
-          interestRateFrequencyType: this.loansAccountTermsData.interestRateFrequencyType.id,
+          interestRateFrequencyType: this.interestTerms.interestRateFrequencyType?.id,
           balloonRepaymentAmount: this.loansAccountTermsData.balloonRepaymentAmount,
           interestRecognitionOnDisbursementDate:
             this.loansAccountTermsData.interestRecognitionOnDisbursementDate || false
@@ -372,10 +372,6 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
 
         if (this.loansAccountTermsData.loanScheduleType.code == LoanProducts.LOAN_SCHEDULE_TYPE_CUMULATIVE) {
           this.loansAccountTermsForm.removeControl('interestRecognitionOnDisbursementDate');
-        }
-
-        if (this.loansAccountTermsData.isLoanProductLinkedToFloatingRate) {
-          this.loansAccountTermsForm.removeControl('interestRatePerPeriod');
         }
 
         this.multiDisburseLoan = this.loansAccountTermsData.multiDisburseLoan;
@@ -993,6 +989,24 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
     });
   }
 
+  /**
+   * Where the interest rate comes from: the loan being edited, or the template of the product once the
+   * user moves the loan to another product, whose interest can be of another kind.
+   */
+  private get interestTerms(): any {
+    const template = this.loansAccountProductTemplate;
+    if (!this.isEditingLoan() || !template?.product) {
+      return this.loansAccountTermsData;
+    }
+    const savedProductId = this.loansAccountTemplate.loanProductId ?? this.loansAccountTemplate.product?.id;
+    return template.product.id === savedProductId ? this.loansAccountTermsData : template;
+  }
+
+  /** Whether the interest rate follows a floating rate. */
+  get isFloatingRate(): boolean {
+    return !!this.interestTerms?.isLoanProductLinkedToFloatingRate;
+  }
+
   /** Rates the loan being edited was saved with. */
   private get savedRates(): LoanRate[] {
     return this.isEditingLoan() ? (this.loansAccountTemplate.rates ?? []) : [];
@@ -1021,7 +1035,12 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
       this.isEditingLoan() && product?.id === this.loansAccountTemplate.loanProductId ? this.savedRates : [];
     this.rateOptions = selectableRates(product?.rates, savedRates);
     if (editedRates) {
-      this.loansAccountTermsForm.patchValue(editedRates);
+      const offered = ratesByIds(this.rateOptions, editedRates.rates);
+      this.loansAccountTermsForm.patchValue({ ...editedRates, rates: offered.map((rate) => rate.id) });
+      if (offered.length < editedRates.rates.length) {
+        // A chosen rate is no longer offered, so the interest rate must not keep its share.
+        this.applyRates();
+      }
       return;
     }
     this.loansAccountTermsForm.patchValue({ rates: savedRates.map((rate) => rate.id) });
@@ -1034,7 +1053,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
       this.loanProductService.isLoanProduct &&
       !!this.loansAccountTermsData?.isRatesEnabled &&
       this.rateOptions.length > 0 &&
-      !this.loansAccountTermsData.isLoanProductLinkedToFloatingRate &&
+      !this.isFloatingRate &&
       !this.hasFixedLength()
     );
   }
@@ -1082,7 +1101,17 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
     if (this.loansAccountTermsData) {
       this.loansAccountTermsForm.removeControl('interestRatePerPeriod');
       this.loansAccountTermsForm.removeControl('fixedLength');
-      if (this.loansAccountTermsData.product.fixedLength) {
+      if (this.hasFixedLength()) {
+        this.loansAccountTermsForm.addControl(
+          'fixedLength',
+          new UntypedFormControl(this.interestTerms.product.fixedLength)
+        );
+      }
+      if (this.isFloatingRate) {
+        // The interest comes from the floating rate, so the loan has no interest rate of its own.
+        return;
+      }
+      if (this.hasFixedLength()) {
         this.loansAccountTermsForm.addControl(
           'interestRatePerPeriod',
           new UntypedFormControl({ value: 0, disabled: true }, [
@@ -1090,14 +1119,10 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
             Validators.min(0)
           ])
         );
-        this.loansAccountTermsForm.addControl(
-          'fixedLength',
-          new UntypedFormControl(this.loansAccountTermsData.product.fixedLength)
-        );
       } else {
         this.loansAccountTermsForm.addControl(
           'interestRatePerPeriod',
-          new UntypedFormControl(this.loansAccountTermsData.interestRatePerPeriod, [
+          new UntypedFormControl(this.interestTerms.interestRatePerPeriod, [
             Validators.required,
             Validators.min(0),
             Validators.pattern(/^\d+([.,]\d{1,6})?$/),
@@ -1109,10 +1134,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
   }
 
   hasFixedLength(): boolean {
-    if (this.loansAccountTermsData) {
-      return this.loansAccountTermsData.product?.fixedLength ? true : false;
-    }
-    return false;
+    return !!this.interestTerms?.product?.fixedLength;
   }
 
   isEqualPrincipalPayments(): boolean {

@@ -128,3 +128,77 @@ describe('EditLoanProductComponent - charge amortization', () => {
     expect(olderServer.loanProduct).not.toHaveProperty('enableChargeAmortization');
   });
 });
+
+describe('EditLoanProductComponent - loan rates', () => {
+  /** Submits the product with the chosen rates and returns the request. */
+  function submit(chosen: { id: number }[] | undefined, mode?: string): any {
+    const updateLoanProduct = jest.fn().mockReturnValue(of({ resourceId: 1 }));
+    const createLoanProduct = jest.fn().mockReturnValue(of({ resourceId: 2 }));
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ChangeDetectorRef, useValue: {} },
+        { provide: PendingApprovalService, useValue: { handle: () => false } },
+        { provide: ProductsService, useValue: { updateLoanProduct, createLoanProduct } },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: Accounting, useValue: {} },
+        { provide: AdvancedPaymentStrategy, useValue: {} },
+        {
+          provide: LoanProducts,
+          useValue: { setItemsByDefault: () => [] as unknown[], buildPayload: (product: unknown) => product }
+        },
+        {
+          provide: LoanProductService,
+          useValue: { isLoanProduct: true, initialize: jest.fn(), productType: { value: 'loan' } }
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: { queryParamMap: convertToParamMap({}) },
+            data: of({
+              mode,
+              loanProductAndTemplate: { id: 1, accountingMappingOptions: {}, rates: [
+                  { id: 1 },
+                  { id: 2 }
+                ] }
+            })
+          }
+        }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new EditLoanProductComponent());
+    Object.defineProperty(component, 'loanProduct', { value: chosen ? { rates: chosen } : {} });
+    component.submit();
+    return mode === 'clone' ? createLoanProduct.mock.calls[0][1] : updateLoanProduct.mock.calls[0][2];
+  }
+
+  it('leaves the rates out when they did not change, in any order', () => {
+    expect(
+      submit([
+        { id: 2 },
+        { id: 1 }
+      ])
+    ).not.toHaveProperty('rates');
+  });
+
+  it.each([
+    [[{ id: 1 }]],
+    [[]]
+  ])('sends changed rates: %j', (chosen: { id: number }[]) => {
+    expect(submit(chosen).rates).toEqual(chosen);
+  });
+
+  it('sends the same rates for a clone, which has none yet', () => {
+    expect(
+      submit(
+        [
+          { id: 1 },
+          { id: 2 }
+        ],
+        'clone'
+      ).rates
+    ).toEqual([
+      { id: 1 },
+      { id: 2 }
+    ]);
+  });
+});

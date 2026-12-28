@@ -454,6 +454,10 @@ export class EditLoanProductComponent extends LoanProductBaseComponent implement
         delete loanProduct['daysInYearCustomStrategy'];
       }
       delete loanProduct['useDueForRepaymentsConfigurations'];
+      if (!this.isCloneMode && !this.loanRatesChanged(loanProduct['rates'])) {
+        // Left out, so saving another change does not undo rates someone else has set in the meantime.
+        delete loanProduct['rates'];
+      }
     }
 
     const request$ = this.isCloneMode
@@ -487,6 +491,12 @@ export class EditLoanProductComponent extends LoanProductBaseComponent implement
         }
       );
     });
+  }
+
+  /** Whether the chosen loan rates are not the ones the product was loaded with. */
+  private loanRatesChanged(rates: { id: number }[] = []): boolean {
+    const ids = (list: { id: number }[]) => list.map(({ id }) => id).sort((a, b) => a - b);
+    return ids(rates).join() !== ids(this.loanProductAndTemplate.rates ?? []).join();
   }
 
   mapStringEnumOptionToIdList(incomingValues: StringEnumOptionData[]): string[] {
