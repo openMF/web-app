@@ -238,10 +238,17 @@ export class WebAppComponent implements OnInit, OnDestroy {
 
     // Stores top 100 user activites as local storage object.
     let activities: string[] = [];
-    if (localStorage.getItem('mifosXLocation')) {
-      const activitiesArray: string[] = JSON.parse(localStorage.getItem('mifosXLocation'));
-      const length = activitiesArray.length;
-      activities = length > 100 ? activitiesArray.slice(length - 100) : activitiesArray;
+    const storedLocation = localStorage.getItem('mifosXLocation');
+    if (storedLocation) {
+      try {
+        const activitiesArray = JSON.parse(storedLocation);
+        if (Array.isArray(activitiesArray)) {
+          const length = activitiesArray.length;
+          activities = length > 100 ? activitiesArray.slice(length - 100) : activitiesArray;
+        }
+      } catch {
+        activities = [];
+      }
     }
     // Store route URLs array in local storage on navigation end.
     onNavigationEnd.pipe(takeUntil(this.destroy$)).subscribe(() => {

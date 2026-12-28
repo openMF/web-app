@@ -158,10 +158,22 @@ export class SettingsService {
    * 2. Global env var
    * 3. Hardcoded default
    */
+  private readJson<T>(key: string, fallback: T): T {
+    const raw = localStorage.getItem(key);
+    if (!raw) {
+      return fallback;
+    }
+    try {
+      return JSON.parse(raw);
+    } catch {
+      return fallback;
+    }
+  }
+
   get dateFormat() {
-    const userSetting = localStorage.getItem('mifosXDateFormat');
-    if (userSetting) {
-      return JSON.parse(userSetting);
+    const parsed = this.readJson<unknown>('mifosXDateFormat', null);
+    if (typeof parsed === 'string' && parsed.trim()) {
+      return parsed;
     }
     if (environment.defaultFormatDate) {
       return environment.defaultFormatDate;
@@ -176,9 +188,9 @@ export class SettingsService {
    * 3. Hardcoded default
    */
   get datetimeFormat() {
-    const userSetting = localStorage.getItem('mifosXDatetimeFormat');
-    if (userSetting) {
-      return JSON.parse(userSetting);
+    const parsed = this.readJson<unknown>('mifosXDatetimeFormat', null);
+    if (typeof parsed === 'string' && parsed.trim()) {
+      return parsed;
     }
     if (environment.defaultFormatDatetime) {
       return environment.defaultFormatDatetime;
@@ -190,10 +202,12 @@ export class SettingsService {
    * Returns language setting
    */
   get language() {
-    if (!localStorage.getItem('mifosXLanguage')) {
-      this.setDefaultLanguage();
+    const parsed = this.readJson<any>('mifosXLanguage', null);
+    if (parsed && typeof parsed === 'object' && typeof parsed.code === 'string' && parsed.code.trim()) {
+      return parsed;
     }
-    return JSON.parse(localStorage.getItem('mifosXLanguage'));
+    this.setDefaultLanguage();
+    return this.readJson<any>('mifosXLanguage', { name: 'en-US', code: 'en' });
   }
 
   get languageCode() {
@@ -239,12 +253,8 @@ export class SettingsService {
    * Returns list of default server
    */
   get servers(): string[] {
-    const servers = localStorage.getItem('mifosXServers');
-    try {
-      return servers ? JSON.parse(servers) : [];
-    } catch {
-      return [];
-    }
+    const parsed = this.readJson<unknown>('mifosXServers', []);
+    return Array.isArray(parsed) ? parsed : [];
   }
 
   /**
@@ -331,11 +341,15 @@ export class SettingsService {
    * order and come first. Without the feature the configured list is returned unchanged.
    */
   get tenantIdentifiers(): any {
-    const configured: string[] = JSON.parse(localStorage.getItem('mifosXTenantIdentifiers')) || [];
+    const configuredRaw = this.readJson<unknown>('mifosXTenantIdentifiers', []);
+    const configured: string[] = Array.isArray(configuredRaw) ? configuredRaw : [];
     if (!environment.enableTenantManagement) {
       return configured;
     }
-    const discovered: string[] = JSON.parse(localStorage.getItem('mifosXDiscoveredTenantIdentifiers')) || [];
+    const discoveredRaw = this.readJson<unknown>('mifosXDiscoveredTenantIdentifiers', []);
+    const discovered: string[] = Array.isArray(discoveredRaw)
+      ? discoveredRaw.filter((id): id is string => typeof id === 'string')
+      : [];
     return [
       ...new Set([
         ...configured,
@@ -387,6 +401,7 @@ export class SettingsService {
   }
 
   get themeDarkEnabled(): boolean {
-    return JSON.parse(localStorage.getItem('mifosXThemeDarkEnabled'));
+    const parsed = this.readJson<unknown>('mifosXThemeDarkEnabled', null);
+    return typeof parsed === 'boolean' ? parsed : null;
   }
 }
