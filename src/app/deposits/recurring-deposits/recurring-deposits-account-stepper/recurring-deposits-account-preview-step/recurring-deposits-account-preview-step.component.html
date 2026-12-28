@@ -397,7 +397,9 @@
             {{ (charge.dueDate | dateFormat) || ('Unassigned' | translateKey: 'inputs') }}
           </span>
           <span *ngIf="charge.chargeTimeType.value === 'Monthly Fee' || charge.chargeTimeType.value === 'Annual Fee'">
-            {{ (charge.feeOnMonthDay | dateFormat) || ('Unassigned' | translateKey: 'inputs') }}
+            {{
+              charge.feeOnMonthDay ? formatFeeOnMonthDay(charge.feeOnMonthDay) : ('Unassigned' | translateKey: 'inputs')
+            }}
           </span>
           <span
             *ngIf="

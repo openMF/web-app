@@ -8,7 +8,7 @@
 
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
-import { config, of } from 'rxjs';
+import { config, of, Subject } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { RecurringDepositsAccountChargesStepComponent } from './recurring-deposits-account-charges-step.component';
@@ -17,7 +17,7 @@ describe('RecurringDepositsAccountChargesStepComponent', () => {
   let component: RecurringDepositsAccountChargesStepComponent;
   let fixture: ComponentFixture<RecurringDepositsAccountChargesStepComponent>;
   let mockDialog: { open: jest.Mock };
-  let mockDates: { formatDate: jest.Mock };
+  let mockDates: { formatDate: jest.Mock; formatMonthDay: jest.Mock };
   let sampleCharge: any;
   let otherCharge: any;
   let markForCheckSpy: jest.SpyInstance;
@@ -27,7 +27,8 @@ describe('RecurringDepositsAccountChargesStepComponent', () => {
       open: jest.fn()
     };
     mockDates = {
-      formatDate: jest.fn(() => '15 March 2026')
+      formatDate: jest.fn(() => '15 March 2026'),
+      formatMonthDay: jest.fn(() => '01 March')
     };
 
     await TestBed.configureTestingModule({
@@ -214,6 +215,123 @@ describe('RecurringDepositsAccountChargesStepComponent', () => {
       expect(component.chargesDataSource).toEqual([otherCharge]);
       expect(component.pristine).toBe(false);
       expect(markForCheckSpy).toHaveBeenCalled();
+    });
+  });
+
+  it('shows the fee day of a product fee as a day and month', () => {
+    expect(
+      component.formatFeeOnMonthDay([
+        3,
+        1
+      ])
+    ).toBe('01 March');
+    expect(mockDates.formatMonthDay).toHaveBeenCalledWith(
+      [
+        3,
+        1
+      ],
+      'dd MMMM',
+      'dd MMMM yyyy'
+    );
+  });
+
+  describe('product fees', () => {
+    const currency = { code: 'USD', displaySymbol: '$' };
+    const fee = (chargeId: number, amount: number) => ({
+      chargeId,
+      name: `Fee ${chargeId}`,
+      amount,
+      currency,
+      chargeCalculationType: { value: 'Flat' },
+      chargeTimeType: { value: 'Savings Activation' }
+    });
+    const product = (...charges: any[]) => ({ currency, chargeOptions: [] as any[], charges });
+
+    function openChargesStep(accountTemplate: any) {
+      const step = TestBed.createComponent(RecurringDepositsAccountChargesStepComponent);
+      step.componentRef.setInput('recurringDepositsAccountTemplate', accountTemplate);
+      step.detectChanges();
+      return step;
+    }
+
+    function selectProduct(step: ComponentFixture<RecurringDepositsAccountChargesStepComponent>, productTemplate: any) {
+      step.componentRef.setInput('recurringDepositsAccountProductTemplate', productTemplate);
+      step.detectChanges();
+    }
+
+    it('loads the fees of the selected product for a new account', () => {
+      const step = openChargesStep({ clientId: 1 });
+
+      selectProduct(step, product(fee(80, 15), fee(81, 2)));
+
+      expect(step.componentInstance.chargesDataSource).toEqual([
+        { ...fee(80, 15), id: 80 },
+        { ...fee(81, 2), id: 81 }
+      ]);
+    });
+
+    it('replaces the fees when another product is selected', () => {
+      const step = openChargesStep({ clientId: 1 });
+      selectProduct(step, product(fee(80, 15)));
+
+      selectProduct(step, product(fee(90, 7)));
+      expect(step.componentInstance.chargesDataSource).toEqual([{ ...fee(90, 7), id: 90 }]);
+
+      selectProduct(step, product());
+      expect(step.componentInstance.chargesDataSource).toEqual([]);
+    });
+
+    it('does not bring back a removed fee when the form validity changes', () => {
+      const step = openChargesStep({ clientId: 1 });
+      selectProduct(step, product(fee(80, 15), fee(81, 2)));
+      mockDialog.open.mockReturnValue({ afterClosed: () => of({ delete: true }) });
+
+      step.componentInstance.deleteCharge(step.componentInstance.chargesDataSource[0]);
+      step.componentRef.setInput('recurringDepositAccountFormValid', true);
+      step.detectChanges();
+
+      expect(step.componentInstance.chargesDataSource).toEqual([{ ...fee(81, 2), id: 81 }]);
+    });
+
+    it.each([
+      [
+        'editChargeAmount',
+        { data: { value: { amount: 20 } } }
+      ],
+      [
+        'editChargeDate',
+        { data: { value: { date: new Date(2026, 2, 15) } } }
+      ],
+      [
+        'editChargeFeeInterval',
+        { data: { value: { feeInterval: 2 } } }
+      ],
+      [
+        'deleteCharge',
+        { delete: true }
+      ]
+    ] as const)(
+      'does not change the fees of the new product when a dialog of an old fee is confirmed (%s)',
+      (action, result) => {
+        const dialogClosed = new Subject<any>();
+        mockDialog.open.mockReturnValue({ afterClosed: () => dialogClosed });
+        const step = openChargesStep({ clientId: 1 });
+        selectProduct(step, product(fee(80, 15)));
+        step.componentInstance[action](step.componentInstance.chargesDataSource[0]);
+
+        selectProduct(step, product(fee(90, 7)));
+        dialogClosed.next(result);
+
+        expect(step.componentInstance.chargesDataSource).toEqual([{ ...fee(90, 7), id: 90 }]);
+      }
+    );
+
+    it('keeps the charges of a saved account', () => {
+      const step = openChargesStep({ id: 42, currency, charges: [fee(80, 20)] });
+
+      selectProduct(step, product(fee(80, 15), fee(81, 2)));
+
+      expect(step.componentInstance.chargesDataSource).toEqual([{ ...fee(80, 20), id: 80 }]);
     });
   });
 });
