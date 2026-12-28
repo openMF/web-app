@@ -762,4 +762,39 @@ describe('DatatableMultiRowComponent', () => {
       expect.objectContaining({ amount: 10.5, locale: 'en' })
     );
   });
+
+  it('keeps the saved date time when a multi-row record is edited', () => {
+    const visit = { row: [
+        7,
+        [
+          2025,
+          12,
+          10,
+          9,
+          30,
+          0
+        ]
+      ] };
+    setDataObject({
+      columnHeaders: [
+        { columnName: 'id', columnDisplayType: 'INTEGER' },
+        { columnName: 'visit_time', columnDisplayType: 'DATETIME', isColumnNullable: true }
+      ],
+      data: [visit]
+    });
+    // Close the dialog with the values it was opened with.
+    matDialog.open.mockImplementationOnce((_dialog: any, config: any) => {
+      const visitTime = config.data.formfields[0].value;
+      expect(visitTime).toBe('2025-12-10T09:30');
+      return { afterClosed: () => of({ data: { value: { visit_time: visitTime } } }) };
+    });
+
+    component.edit(visit);
+
+    expect(systemService.editEntityDatatableEntryOneToMany).toHaveBeenCalledWith('99', 7, 'client_extra_data', {
+      visit_time: '2025-12-10 09:30',
+      dateFormat: 'yyyy-MM-dd HH:mm',
+      locale: 'en'
+    });
+  });
 });
