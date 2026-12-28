@@ -93,6 +93,11 @@ export class SharesAccountTermsStepComponent implements OnChanges, OnInit {
   ngOnInit() {
     this.maxDate = this.settingsService.businessDate;
     if (this.sharesAccountTemplate) {
+      // Fineract lists the fee payments next to the purchase, in no fixed order. The application date is the
+      // purchase date: Fineract prices the shares again at the market price of the date that is sent.
+      const purchase = this.sharesAccountTemplate.purchasedShares?.find(
+        (share: any) => share.type?.code === 'purchasedSharesType.purchased'
+      );
       this.sharesAccountTermsForm.patchValue({
         requestedShares: this.sharesAccountTemplate.summary.totalPendingForApprovalShares,
         minimumActivePeriod: this.sharesAccountTemplate.minimumActivePeriod,
@@ -101,9 +106,7 @@ export class SharesAccountTermsStepComponent implements OnChanges, OnInit {
         lockinPeriodFrequency: this.sharesAccountTemplate.lockinPeriod,
         lockinPeriodFrequencyType:
           this.sharesAccountTemplate.lockinPeriod && this.sharesAccountTemplate.lockPeriodTypeEnum.id,
-        applicationDate:
-          this.sharesAccountTemplate.purchasedShares[0].purchasedDate &&
-          this.dateUtils.parseDate(this.sharesAccountTemplate.purchasedShares[0].purchasedDate),
+        applicationDate: purchase?.purchasedDate && this.dateUtils.parseDate(purchase.purchasedDate),
         allowDividendCalculationForInactiveClients:
           this.sharesAccountTemplate.allowDividendCalculationForInactiveClients
       });
