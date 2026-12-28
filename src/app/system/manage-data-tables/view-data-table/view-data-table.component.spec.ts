@@ -124,6 +124,18 @@ describe('ViewDataTableComponent', () => {
     expect(stylesheet).not.toContain('overflow: hidden;');
   });
 
+  it('does nothing when the delete dialog is closed without a choice', () => {
+    (TestBed.inject(MatDialog).open as jest.Mock).mockReturnValue({ afterClosed: () => of(undefined) });
+
+    // RxJS rethrows an error from the subscriber on a timer, so the timers are run to see it.
+    jest.useFakeTimers();
+    fixture.componentInstance.delete();
+
+    expect(() => jest.runAllTimers()).not.toThrow();
+    jest.useRealTimers();
+    expect(TestBed.inject(SystemService).deleteDataTable).not.toHaveBeenCalled();
+  });
+
   it('reports a delete that maker-checker held, then opens the list', () => {
     (TestBed.inject(MatDialog).open as jest.Mock).mockReturnValue({ afterClosed: () => of({ delete: true }) });
     (TestBed.inject(SystemService).deleteDataTable as jest.Mock).mockReturnValue(of(held));
