@@ -1738,7 +1738,7 @@
     "validation.mustBeGreaterThan": "{{field}} musí být větší než {{other}}",
     "validation.mustBeGreaterThanZero": "{{field}} musí být větší než nula",
     "validation.sharesMinDefaultMaxOrder": "Minimum musí být menší nebo rovno výchozí hodnotě a výchozí hodnota menší nebo rovna maximu",
-    "validation.msg.savingsproduct.insufficient.balance": "Nedostatečný zůstatek. Zůstatek na vašem účtu je {{balance}}.",
+    "validation.msg.savingsproduct.insufficient.balance": "Nedostatečný zůstatek. Převést můžete nejvýše {{balance}}.",
     "validation.invalidTime": "Zadejte platný čas.",
     "officeSchedules": {
       "loadFailed": "Provozní dobu pobočky se nepodařilo načíst. Zkuste to znovu.",

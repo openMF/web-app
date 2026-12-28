@@ -1736,7 +1736,7 @@
     "validation.mustBeGreaterThan": "{{field}} deve ser maior do que {{other}}",
     "validation.mustBeGreaterThanZero": "{{field}} deve ser maior do que zero",
     "validation.sharesMinDefaultMaxOrder": "O mínimo deve ser menor ou igual ao valor predefinido, e o predefinido menor ou igual ao máximo",
-    "validation.msg.savingsproduct.insufficient.balance": "Saldo insuficiente. O saldo da sua conta é {{balance}}.",
+    "validation.msg.savingsproduct.insufficient.balance": "Saldo insuficiente. Pode transferir até {{balance}}.",
     "validation.invalidTime": "Introduza uma hora válida.",
     "officeSchedules": {
       "loadFailed": "Não foi possível obter o horário da agência. Tente novamente.",

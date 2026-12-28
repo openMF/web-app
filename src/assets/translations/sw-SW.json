@@ -1736,7 +1736,7 @@
     "validation.mustBeGreaterThan": "{{field}} lazima iwe kubwa kuliko {{other}}",
     "validation.mustBeGreaterThanZero": "{{field}} lazima iwe kubwa kuliko sifuri",
     "validation.sharesMinDefaultMaxOrder": "Kiwango cha chini lazima kiwe kidogo au sawa na chaguo-msingi, na chaguo-msingi kiwe kidogo au sawa na kiwango cha juu",
-    "validation.msg.savingsproduct.insufficient.balance": "Salio halitoshi. Salio la akaunti yako ni {{balance}}.",
+    "validation.msg.savingsproduct.insufficient.balance": "Salio halitoshi. Unaweza kuhamisha hadi {{balance}}.",
     "validation.invalidTime": "Weka saa halali.",
     "officeSchedules": {
       "loadFailed": "Imeshindwa kupata saa za kazi za tawi. Tafadhali jaribu tena.",

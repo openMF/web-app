@@ -6,6 +6,9 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { readdirSync, readFileSync } from 'fs';
+import { join } from 'path';
+
 import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
@@ -44,6 +47,19 @@ describe('MakeAccountTransfersComponent', () => {
 
     expect(component.amountExceedsBalanceValidator(new FormControl(250))).toBeNull();
     expect(component.amountExceedsBalanceValidator(new FormControl(250.01))).toEqual({ amountExceedsBalance: true });
+  });
+
+  it('says how much can be transferred in the amount error, and keeps {{balance}} in every language', () => {
+    // The limit is not the account balance: for savings it adds the unused overdraft, and for a loan it is the overpaid amount.
+    const dir = join(process.cwd(), 'src/assets/translations');
+    const message = (file: string) =>
+      JSON.parse(readFileSync(join(dir, file), 'utf8')).errors['validation.msg.savingsproduct.insufficient.balance'];
+
+    expect(message('en-US.json')).toBe('Insufficient balance. You can transfer up to {{balance}}.');
+    for (const file of readdirSync(dir).filter((name) => name.endsWith('.json'))) {
+      expect({ file, text: message(file) }).toEqual({ file, text: expect.stringContaining('{{balance}}') });
+      expect({ file, text: message(file) }).not.toEqual({ file, text: expect.stringContaining('${{balance}}') });
+    }
   });
 
   describe('destination fields', () => {
