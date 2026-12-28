@@ -37,6 +37,7 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { ClientPreviewStepComponent } from '../client-stepper/client-preview-step/client-preview-step.component';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { Datatables } from 'app/core/utils/datatables';
+import { Dates } from 'app/core/utils/dates';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { HasUnsavedChanges, invalidFields, warnBeforeUnload } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 import { isPendingApproval } from 'app/core/maker-checker/pending-approval.service';
@@ -91,6 +92,7 @@ export class CreateClientComponent implements HasUnsavedChanges {
   private router = inject(Router);
   private clientsService = inject(ClientsService);
   private settingsService = inject(SettingsService);
+  private dateUtils = inject(Dates);
   private destroyRef = inject(DestroyRef);
   private datatablesService = inject(Datatables);
   private cdr = inject(ChangeDetectorRef);
@@ -277,8 +279,15 @@ export class CreateClientComponent implements HasUnsavedChanges {
 
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
+    const client = this.client;
     const clientData = {
-      ...this.client,
+      ...client,
+      familyMembers: client.familyMembers.map((member: any) => ({
+        ...member,
+        dateOfBirth: member.dateOfBirth && this.dateUtils.formatDate(member.dateOfBirth, Dates.DEFAULT_DATEFORMAT),
+        dateFormat: Dates.DEFAULT_DATEFORMAT,
+        locale
+      })),
       dateFormat,
       locale
     };
