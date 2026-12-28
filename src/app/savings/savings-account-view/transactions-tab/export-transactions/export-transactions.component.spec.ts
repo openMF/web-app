@@ -30,6 +30,7 @@ class HostComponent {}
 
 describe('ExportTransactionsComponent (savings)', () => {
   const createObjectURL = URL.createObjectURL;
+  const revokeObjectURL = URL.revokeObjectURL;
 
   let fixture: ComponentFixture<HostComponent>;
   let reports: Subject<any>[];
@@ -45,6 +46,7 @@ describe('ExportTransactionsComponent (savings)', () => {
     };
     let files = 0;
     URL.createObjectURL = jest.fn(() => `blob:report-${++files}`);
+    URL.revokeObjectURL = jest.fn();
     TestBed.configureTestingModule({
       imports: [
         HostComponent,
@@ -71,7 +73,10 @@ describe('ExportTransactionsComponent (savings)', () => {
   });
 
   afterEach(() => {
+    // Closing the page releases its report, so it has to happen before the real functions are back.
+    fixture.destroy();
     URL.createObjectURL = createObjectURL;
+    URL.revokeObjectURL = revokeObjectURL;
   });
 
   const iframe = (): HTMLIFrameElement => fixture.nativeElement.querySelector('iframe');
@@ -113,5 +118,28 @@ describe('ExportTransactionsComponent (savings)', () => {
 
     expect(URL.createObjectURL).toHaveBeenCalledTimes(1);
     expect(iframe().getAttribute('src')).toBe('blob:report-1');
+  });
+
+  it('releases the old report when a new one replaces it', () => {
+    generate(1);
+    answer(reports[0]);
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+
+    generate(5);
+    answer(reports[1]);
+
+    expect(iframe().getAttribute('src')).toBe('blob:report-2');
+    expect(URL.revokeObjectURL).toHaveBeenCalledTimes(1);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:report-1');
+  });
+
+  it('releases the report when the page is closed', () => {
+    generate(1);
+    answer(reports[0]);
+
+    fixture.destroy();
+
+    expect(URL.revokeObjectURL).toHaveBeenCalledTimes(1);
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:report-1');
   });
 });
