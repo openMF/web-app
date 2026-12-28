@@ -58,6 +58,8 @@ export class ExportTransactionsComponent implements OnInit {
   pentahoUrl: any;
   /** Report request that is still waiting for its answer */
   private reportRequest?: Subscription;
+  /** Blob url of the report on the page, kept so it can be released */
+  private reportUrl?: string;
   /** Savings Account Id */
   savingsAccountId: any;
 
@@ -71,6 +73,7 @@ export class ExportTransactionsComponent implements OnInit {
    * @param {SettingsService} settingsService Settings Service
    */
   constructor() {
+    this.destroyRef.onDestroy(() => this.releaseReport());
     this.route.parent.parent.data
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((data: { savingsAccountData: any }) => {
@@ -126,10 +129,21 @@ export class ExportTransactionsComponent implements OnInit {
       .subscribe((res: any) => {
         const contentType = res.headers.get('Content-Type');
         const file = new Blob([res.body], { type: contentType });
-        const filecontent = URL.createObjectURL(file);
-        this.pentahoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(filecontent);
+        this.releaseReport();
+        this.reportUrl = URL.createObjectURL(file);
+        this.pentahoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.reportUrl);
         this.hideOutput = false;
         this.changeDetectorRef.markForCheck();
       });
+  }
+
+  /**
+   * Releases the report on the page, because the browser keeps a blob in memory until its url is revoked.
+   */
+  private releaseReport() {
+    if (this.reportUrl) {
+      URL.revokeObjectURL(this.reportUrl);
+      this.reportUrl = undefined;
+    }
   }
 }
