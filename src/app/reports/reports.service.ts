@@ -23,6 +23,17 @@ import { ChartData } from './common-models/chart-data.model';
 import { environment } from '../../environments/environment';
 
 /**
+ * Maps legacy UI language tags whose region segment repeats the language code
+ * (or uses an incorrect country code) to valid ISO locales accepted by Fineract BIRT reports.
+ */
+const BIRT_LOCALE_OVERRIDES: Readonly<Record<string, string>> = {
+  cs_cs: 'cs_CZ',
+  ko_ko: 'ko_KR',
+  ne_ne: 'ne_NP',
+  sw_sw: 'sw_KE'
+};
+
+/**
  * Reports service.
  */
 @Injectable({
@@ -138,13 +149,18 @@ export class ReportsService {
     // Fineract expects underscore-separated locales for BIRT, even when the UI uses language tags.
     const effectiveLocale = httpParams.get('locale') ?? locale;
     if (effectiveLocale) {
-      httpParams = httpParams.set('locale', effectiveLocale.replace(/-/g, '_'));
+      httpParams = httpParams.set('locale', this.formatBirtLocale(effectiveLocale));
     }
     return this.http.get(`/runreports/${reportName}`, {
       responseType: 'arraybuffer',
       observe: 'response',
       params: httpParams
     });
+  }
+
+  private formatBirtLocale(locale: string): string {
+    const normalized = locale.trim().replace(/-/g, '_');
+    return BIRT_LOCALE_OVERRIDES[normalized.toLowerCase()] ?? normalized;
   }
 
   private extractRows(response: unknown): unknown[][] {
