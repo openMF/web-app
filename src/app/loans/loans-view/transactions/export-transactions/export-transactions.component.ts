@@ -7,11 +7,14 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DomSanitizer } from '@angular/platform-browser';
 import { UntypedFormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+
+/** rxjs Imports */
+import { Subscription } from 'rxjs';
 
 /** Custom Services */
 import { ReportsService } from 'app/reports/reports.service';
@@ -35,6 +38,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 })
 export class ExportTransactionsComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
+  private changeDetectorRef = inject(ChangeDetectorRef);
   private sanitizer = inject(DomSanitizer);
   private reportsService = inject(ReportsService);
   private formBuilder = inject(UntypedFormBuilder);
@@ -52,6 +56,8 @@ export class ExportTransactionsComponent implements OnInit {
   hideOutput = true;
   /** trusted resource url for pentaho output */
   pentahoUrl: any;
+  /** Report request that is still waiting for its answer */
+  private reportRequest?: Subscription;
   /** Loans Account Id */
   loansAccountId: any;
 
@@ -104,14 +110,18 @@ export class ExportTransactionsComponent implements OnInit {
       R_endDate: this.dateUtils.formatDate(this.transactionsReportForm.value.toDate, dateFormat),
       R_selectLoan: this.loansAccountId
     };
-    this.reportsService
+    // Only the newest report counts, so a late answer for older dates cannot replace it.
+    this.reportRequest?.unsubscribe();
+    this.reportRequest = this.reportsService
       .getPentahoRunReportData('Client Loan Account Schedule', data, 'default', 'en', dateFormat)
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((res: any) => {
         const contentType = res.headers.get('Content-Type');
         const file = new Blob([res.body], { type: contentType });
         const filecontent = URL.createObjectURL(file);
         this.pentahoUrl = this.sanitizer.bypassSecurityTrustResourceUrl(filecontent);
         this.hideOutput = false;
+        this.changeDetectorRef.markForCheck();
       });
   }
 }
