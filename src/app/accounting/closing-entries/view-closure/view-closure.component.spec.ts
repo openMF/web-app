@@ -7,13 +7,13 @@
  */
 
 import { DatePipe } from '@angular/common';
-import { TestBed } from '@angular/core/testing';
+import { TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { fas } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
-import { of } from 'rxjs';
+import { config, of } from 'rxjs';
 
 import { AccountingService } from '../../accounting.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
@@ -88,5 +88,63 @@ describe('ViewClosureComponent', () => {
 
     expect(values['Updated on']).toBe('');
     expect(values['Closure Date']).toBe('30 November 2026');
+  });
+
+  afterEach(() => {
+    config.onUnhandledError = null;
+  });
+
+  it('ignores a dismissed delete dialog without throwing', fakeAsync(() => {
+    const unhandledErrors: unknown[] = [];
+    config.onUnhandledError = (err) => unhandledErrors.push(err);
+    const deleteAccountingClosure = jest.fn(() => of({}));
+    TestBed.configureTestingModule({
+      imports: [
+        ViewClosureComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        DatePipe,
+        { provide: ActivatedRoute, useValue: { data: of({ glAccountClosure: closure }) } },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: MatDialog, useValue: { open: jest.fn(() => ({ afterClosed: () => of(undefined) })) } },
+        { provide: AccountingService, useValue: { deleteAccountingClosure } },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: [] as string[] }) } },
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } }
+      ]
+    });
+    const component = TestBed.createComponent(ViewClosureComponent).componentInstance;
+
+    component.deleteAccountingClosure();
+    flush();
+
+    expect(unhandledErrors).toEqual([]);
+    expect(deleteAccountingClosure).not.toHaveBeenCalled();
+  }));
+
+  it('deletes the closure and navigates when confirmed', () => {
+    const deleteAccountingClosure = jest.fn(() => of({}));
+    const navigate = jest.fn();
+    TestBed.configureTestingModule({
+      imports: [
+        ViewClosureComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        DatePipe,
+        { provide: ActivatedRoute, useValue: { data: of({ glAccountClosure: closure }) } },
+        { provide: Router, useValue: { navigate } },
+        { provide: MatDialog, useValue: { open: jest.fn(() => ({ afterClosed: () => of({ delete: true }) })) } },
+        { provide: AccountingService, useValue: { deleteAccountingClosure } },
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: [] as string[] }) } },
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } }
+      ]
+    });
+    const component = TestBed.createComponent(ViewClosureComponent).componentInstance;
+
+    component.deleteAccountingClosure();
+
+    expect(deleteAccountingClosure).toHaveBeenCalledWith(closure.id);
+    expect(navigate).toHaveBeenCalledWith(['/accounting/closing-entries']);
   });
 });
