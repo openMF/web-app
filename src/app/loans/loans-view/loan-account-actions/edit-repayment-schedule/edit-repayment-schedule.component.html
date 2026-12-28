@@ -15,6 +15,7 @@
             class="flex-100"
             [repaymentScheduleDetails]="repaymentScheduleDetails"
             [forEditing]="true"
+            [editPrincipal]="editPrincipal"
             (editPeriod)="onInstallmentEdited($event)"
             (deletePeriod)="onInstallmentDeleteToggled($event)"
           >

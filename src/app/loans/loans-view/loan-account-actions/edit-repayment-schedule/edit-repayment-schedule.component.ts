@@ -51,6 +51,11 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
   repaymentScheduleChanges: Record<string, ScheduleChangeRecord> = {};
   /** Stores the Installments marked for deletion, keyed by their unmodified due date */
   deletedInstallments: Record<string, boolean> = {};
+  /**
+   * Fineract takes an installment amount only on a Declining Balance loan with Equal installments.
+   * On any other loan it wants the principal of the installment, so that is what the officer edits.
+   */
+  editPrincipal = false;
 
   constructor() {
     super();
@@ -63,7 +68,13 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
 
   getRepaymentSchedule(): void {
     this.loanService.getLoanAccountResource(this.loanId, 'repaymentSchedule').subscribe({
-      next: (response: { repaymentSchedule: EditableRepaymentSchedule }) => {
+      next: (response: {
+        repaymentSchedule: EditableRepaymentSchedule;
+        interestType?: { id: number };
+        amortizationType?: { id: number };
+      }) => {
+        // Interest type 0 is Declining Balance, amortization type 1 is Equal installments.
+        this.editPrincipal = !(response.interestType?.id === 0 && response.amortizationType?.id === 1);
         this.repaymentScheduleDetails = response.repaymentSchedule;
         // Async HTTP response arrives outside template events, so OnPush needs an explicit mark.
         this.cdr.markForCheck();
@@ -81,7 +92,11 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
 
   /** Registers a single-row installment change emitted by the schedule table. */
   onInstallmentEdited(change: ScheduleChangeRecord): void {
-    if (change.installmentAmount === undefined && change.modifiedDueDate === undefined) {
+    if (
+      change.installmentAmount === undefined &&
+      change.principal === undefined &&
+      change.modifiedDueDate === undefined
+    ) {
       // The row was edited back to its original values: drop it from the payload.
       delete this.repaymentScheduleChanges[change.dueDate];
     } else {
@@ -154,7 +169,7 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
       }),
       new InputBase({
         controlName: 'amount',
-        label: 'Installment Amount',
+        label: this.editPrincipal ? 'Principal' : 'Installment Amount',
         value: '',
         type: 'number',
         required: true
@@ -175,8 +190,18 @@ export class EditRepaymentScheduleComponent extends LoanAccountActionsBaseCompon
           const periodsVariation: EditablePeriod[] = [];
           this.repaymentScheduleDetails.periods.forEach((period: EditablePeriod) => {
             const dueDate = this.dateUtils.formatDate(period.dueDate, this.settingsService.dateFormat);
-            if (period.period && fromPeriod <= period.period && toPeriod >= period.period) {
-              if (period.totalDueForPeriod !== amount) {
+            if (period.period && !period.deleted && fromPeriod <= period.period && toPeriod >= period.period) {
+              // Keep the unmodified values, so a later row edit or delete compares with them.
+              period.originalDueDate ??= dueDate;
+              period.originalTotalDueForPeriod ??= period.totalDueForPeriod;
+              period.originalPrincipalDue ??= period.principalDue;
+              period.originalDueDateValue ??= period.dueDate;
+              if (this.editPrincipal && period.principalDue !== amount) {
+                period.principalDue = amount;
+                this.repaymentScheduleChanges[dueDate] = { dueDate: dueDate, principal: amount };
+                this.wasChanged = true;
+                period.principalChanged = true;
+              } else if (!this.editPrincipal && period.totalDueForPeriod !== amount) {
                 period.totalDueForPeriod = amount;
                 this.repaymentScheduleChanges[dueDate] = { dueDate: dueDate, installmentAmount: amount };
                 this.wasChanged = true;

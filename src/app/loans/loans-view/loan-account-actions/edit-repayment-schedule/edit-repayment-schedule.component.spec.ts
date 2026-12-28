@@ -15,6 +15,7 @@ import { of } from 'rxjs';
 import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { Dates } from 'app/core/utils/dates';
 import { LoansService } from 'app/loans/loans.service';
+import { EditablePeriod } from 'app/loans/models/loan-account.model';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { EditRepaymentScheduleComponent } from './edit-repayment-schedule.component';
@@ -85,5 +86,112 @@ describe('EditRepaymentScheduleComponent', () => {
     expect(component.repaymentScheduleChanges).toEqual({});
     expect(component.deletedInstallments).toEqual({});
     expect(loansServiceStub.getLoanAccountResource).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps a row edit that only changes the principal', () => {
+    const component = createComponent({}, false);
+    component.repaymentScheduleChanges = {};
+
+    component.onInstallmentEdited({ dueDate: '01 April 2026', principal: 300 });
+
+    expect(component.repaymentScheduleChanges).toEqual({
+      '01 April 2026': { dueDate: '01 April 2026', principal: 300 }
+    });
+    expect(component.wasChanged).toBe(true);
+  });
+
+  describe('Pattern', () => {
+    /**
+     * Loads a two-period schedule for a loan with the given interest and amortization type.
+     * The Pattern dialog then answers period 1 to period 1 with the amount 300.
+     */
+    function loadSchedule(interestType: number, amortizationType: number): EditRepaymentScheduleComponent {
+      const component = createComponent({}, false);
+      loansServiceStub.getLoanAccountResource.mockReturnValue(
+        of({
+          interestType: { id: interestType },
+          amortizationType: { id: amortizationType },
+          repaymentSchedule: {
+            periods: [
+              { period: 1, dueDate: [
+                  2026,
+                  11,
+                  1
+                ], principalDue: 500, totalDueForPeriod: 520 },
+              { period: 2, dueDate: [
+                  2026,
+                  12,
+                  1
+                ], principalDue: 500, totalDueForPeriod: 510 }
+            ]
+          }
+        })
+      );
+      component.getRepaymentSchedule();
+      component.repaymentScheduleChanges = {};
+      component.deletedInstallments = {};
+      component.wasChanged = false;
+      (TestBed.inject(MatDialog) as any).open = () => ({
+        afterClosed: () => of({ data: { value: { fromPeriod: 1, toPeriod: 1, amount: 300 } } })
+      });
+      return component;
+    }
+
+    it('sends the principal on a Flat loan', () => {
+      const component = loadSchedule(1, 1);
+
+      component.applyPattern();
+
+      expect(component.editPrincipal).toBe(true);
+      expect(component.repaymentScheduleChanges).toEqual({
+        '17 October 2026': { dueDate: '17 October 2026', principal: 300 }
+      });
+      expect(component.repaymentScheduleDetails.periods[0].principalDue).toBe(300);
+      expect(component.repaymentScheduleDetails.periods[0].totalDueForPeriod).toBe(520);
+      expect(component.repaymentScheduleDetails.periods[1].principalDue).toBe(500);
+    });
+
+    it('sends the principal on a Declining Balance loan with Equal principal payments', () => {
+      const component = loadSchedule(0, 0);
+
+      component.applyPattern();
+
+      expect(component.repaymentScheduleChanges).toEqual({
+        '17 October 2026': { dueDate: '17 October 2026', principal: 300 }
+      });
+    });
+
+    it('sends the installment amount on a Declining Balance loan with Equal installments', () => {
+      const component = loadSchedule(0, 1);
+
+      component.applyPattern();
+
+      expect(component.editPrincipal).toBe(false);
+      expect(component.repaymentScheduleChanges).toEqual({
+        '17 October 2026': { dueDate: '17 October 2026', installmentAmount: 300 }
+      });
+      expect(component.repaymentScheduleDetails.periods[0].totalDueForPeriod).toBe(300);
+    });
+
+    it('keeps the old principal of the row, so a delete can put it back', () => {
+      const component = loadSchedule(1, 1);
+
+      component.applyPattern();
+
+      const period = component.repaymentScheduleDetails.periods[0] as EditablePeriod;
+      expect(period.originalPrincipalDue).toBe(500);
+      expect(period.originalTotalDueForPeriod).toBe(520);
+      expect(period.originalDueDate).toBe('17 October 2026');
+    });
+
+    it('leaves a row that is marked for deletion alone', () => {
+      const component = loadSchedule(1, 1);
+      (component.repaymentScheduleDetails.periods[0] as EditablePeriod).deleted = true;
+
+      component.applyPattern();
+
+      expect(component.repaymentScheduleChanges).toEqual({});
+      expect(component.repaymentScheduleDetails.periods[0].principalDue).toBe(500);
+    });
   });
 });
