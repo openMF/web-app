@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, inject } from '@angular/core';
 import {
   MatDialogRef,
   MAT_DIALOG_DATA,
@@ -47,6 +47,7 @@ export class ViewSignatureDialogComponent implements OnInit {
   dialogRef = inject<MatDialogRef<ViewSignatureDialogComponent>>(MatDialogRef);
   private clientsService = inject(ClientsService);
   private sanitizer = inject(DomSanitizer);
+  private changeDetectorRef = inject(ChangeDetectorRef);
   data = inject<{
     documents: any[];
     id: string;
@@ -75,6 +76,7 @@ export class ViewSignatureDialogComponent implements OnInit {
         async (blob: any) => {
           const buffer = Buffer.from(await blob.arrayBuffer());
           this.signatureImage = 'data:' + blob.type + ';base64,' + buffer.toString('base64');
+          this.changeDetectorRef.markForCheck();
         },
         (error: any) => {}
       );
