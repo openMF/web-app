@@ -10,8 +10,8 @@ import { DatePipe } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { TranslateModule } from '@ngx-translate/core';
-import { of } from 'rxjs';
-import { describe, it, expect, jest, beforeEach } from '@jest/globals';
+import { Subject } from 'rxjs';
+import { describe, it, expect, jest, beforeEach, afterEach } from '@jest/globals';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faArrowLeft, faArrowRight, faEdit, faPlus, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
@@ -19,19 +19,43 @@ import { CdkStepper } from '@angular/cdk/stepper';
 
 import { ClientFamilyMembersStepComponent } from './client-family-members-step.component';
 
+/** English with the default dd MMMM yyyy display format, as the date pipe reads them. */
+const useEnglishSettings = () =>
+  (localStorage.getItem as jest.Mock).mockImplementation((key: string) =>
+    key === 'mifosXLanguage'
+      ? JSON.stringify({ name: 'English', code: 'en' })
+      : key === 'mifosXDateFormat'
+        ? JSON.stringify('dd MMMM yyyy')
+        : null
+  );
+
 describe('ClientFamilyMembersStepComponent', () => {
   let fixture: ComponentFixture<ClientFamilyMembersStepComponent>;
   let dialog: { open: jest.Mock<any> };
 
   const rosa = { firstName: 'Rosa', lastName: 'Lima', relationshipId: 30, genderId: 28 };
 
-  const closeDialogWith = (response: any) =>
-    dialog.open.mockReturnValueOnce({ afterClosed: () => of(response), componentInstance: {} });
+  /** The next dialog stays open until the returned subject emits its response. */
+  const nextDialog = () => {
+    const afterClosed = new Subject<any>();
+    dialog.open.mockReturnValueOnce({ afterClosed: () => afterClosed, componentInstance: {} });
+    return afterClosed;
+  };
+
+  /** Closes the dialog after a detection pass, as a user would, so only the step can mark itself for check. */
+  const close = (afterClosed: Subject<any>, response: any) => {
+    fixture.detectChanges();
+    afterClosed.next(response);
+    afterClosed.complete();
+    fixture.detectChanges();
+  };
 
   const panels = (): HTMLElement[] => Array.from(fixture.nativeElement.querySelectorAll('mat-expansion-panel'));
 
   const actionButton = (color: string): HTMLButtonElement =>
     fixture.nativeElement.querySelector(`.family-member-actions button[color="${color}"]`);
+
+  afterEach(() => (localStorage.getItem as jest.Mock).mockReset());
 
   beforeEach(async () => {
     dialog = { open: jest.fn() };
@@ -62,9 +86,9 @@ describe('ClientFamilyMembersStepComponent', () => {
     });
     fixture.detectChanges();
 
-    closeDialogWith({ member: rosa });
+    const added = nextDialog();
     fixture.componentInstance.addFamilyMember();
-    fixture.detectChanges();
+    close(added, { member: rosa });
   });
 
   it('lists an added member with the relationship in the panel header', () => {
@@ -75,9 +99,9 @@ describe('ClientFamilyMembersStepComponent', () => {
   });
 
   it('shows the edited member in place of the old one', () => {
-    closeDialogWith({ member: { ...rosa, firstName: 'Rosana' } });
+    const edited = nextDialog();
     actionButton('primary').click();
-    fixture.detectChanges();
+    close(edited, { member: { ...rosa, firstName: 'Rosana' } });
 
     expect(dialog.open).toHaveBeenLastCalledWith(
       expect.anything(),
@@ -87,10 +111,38 @@ describe('ClientFamilyMembersStepComponent', () => {
     expect(panels()[0].textContent).toContain('Rosana');
   });
 
+  it.each([
+    [
+      '05/03/1990',
+      'dd/MM/yyyy',
+      'en',
+      '05 March 1990'
+    ],
+    [
+      '15 March 1990',
+      'dd MMMM yyyy',
+      'en',
+      '15 March 1990'
+    ],
+    [
+      '15 décembre 1990',
+      'dd MMMM yyyy',
+      'fr',
+      '15 December 1990'
+    ]
+  ])('shows the date of birth %s written in %s (%s) as %s', (dateOfBirth, dateFormat, locale, shown) => {
+    useEnglishSettings();
+    const edited = nextDialog();
+    actionButton('primary').click();
+    close(edited, { member: { ...rosa, dateOfBirth, dateFormat, locale } });
+
+    expect(panels()[0].textContent).toContain(shown);
+  });
+
   it('removes a deleted member from the list', () => {
-    closeDialogWith({ delete: true });
+    const deleted = nextDialog();
     actionButton('warn').click();
-    fixture.detectChanges();
+    close(deleted, { delete: true });
 
     expect(panels().length).toBe(0);
     expect(fixture.componentInstance.familyMembers).toEqual({ familyMembers: [] });

@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, Output, EventEmitter, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Output, EventEmitter, Input, inject } from '@angular/core';
 import { MatDivider } from '@angular/material/divider';
 import { ExternalIdentifierComponent } from '../../../shared/external-identifier/external-identifier.component';
 import {
@@ -26,6 +26,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { LegalFormId } from 'app/clients/models/legal-form.enum';
 import { hasCoordinateValue } from 'app/clients/utils/address-coordinate.util';
 import { environment } from 'environments/environment';
+import { Dates } from 'app/core/utils/dates';
 
 /**
  * Client Preview Step Component
@@ -52,6 +53,7 @@ import { environment } from 'environments/environment';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ClientPreviewStepComponent {
+  private dateUtils = inject(Dates);
   readonly hasCoordinateValue = hasCoordinateValue;
 
   get clientAddressLocationEnabled(): boolean {
@@ -91,5 +93,14 @@ export class ClientPreviewStepComponent {
    */
   isFieldEnabled(fieldName: any) {
     return this.clientAddressFieldConfig.find((fieldObj: any) => fieldObj.field === fieldName)?.isEnabled;
+  }
+
+  /**
+   * Date of birth of a family member, read with the format and language the dialog wrote it in.
+   * @param {any} member Family member.
+   * @returns {Date | null} Date of birth.
+   */
+  memberDateOfBirth(member: any): Date | null {
+    return this.dateUtils.parseFormattedDate(member.dateOfBirth, member.dateFormat, member.locale);
   }
 }

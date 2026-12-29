@@ -12,7 +12,7 @@ import { TranslateModule } from '@ngx-translate/core';
 import { provideNativeDateAdapter } from '@angular/material/core';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import * as solidIcons from '@fortawesome/free-solid-svg-icons';
-import { describe, it, expect, beforeEach, jest } from '@jest/globals';
+import { describe, it, expect, beforeEach, afterEach, jest } from '@jest/globals';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { CdkStepper } from '@angular/cdk/stepper';
 import { provideRouter } from '@angular/router';
@@ -21,9 +21,21 @@ import { ClientPreviewStepComponent } from './client-preview-step.component';
 import { LegalFormId } from 'app/clients/models/legal-form.enum';
 import { environment } from 'environments/environment';
 
+/** English with the default dd MMMM yyyy display format, as the date pipe reads them. */
+const useEnglishSettings = () =>
+  (localStorage.getItem as jest.Mock).mockImplementation((key: string) =>
+    key === 'mifosXLanguage'
+      ? JSON.stringify({ name: 'English', code: 'en' })
+      : key === 'mifosXDateFormat'
+        ? JSON.stringify('dd MMMM yyyy')
+        : null
+  );
+
 describe('ClientPreviewStepComponent', () => {
   let component: ClientPreviewStepComponent;
   let fixture: ComponentFixture<ClientPreviewStepComponent>;
+
+  afterEach(() => (localStorage.getItem as jest.Mock).mockReset());
 
   beforeEach(async () => {
     environment.enableClientAddressLocation = true;
@@ -84,6 +96,22 @@ describe('ClientPreviewStepComponent', () => {
         }
       ]
     };
+  });
+
+  it('should show a family member date of birth written in dd/MM/yyyy as the date picked', () => {
+    component.clientTemplate.familyMemberOptions = {
+      relationshipIdOptions: [],
+      genderIdOptions: [],
+      maritalStatusIdOptions: [],
+      professionIdOptions: []
+    };
+    useEnglishSettings();
+    component.client.familyMembers = [
+      { firstName: 'Rosa', lastName: 'Lima', dateOfBirth: '05/03/1990', dateFormat: 'dd/MM/yyyy', locale: 'en' }
+    ];
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('05 March 1990');
   });
 
   it('should display address coordinates when present', () => {

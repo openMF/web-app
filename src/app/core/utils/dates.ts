@@ -94,6 +94,30 @@ export class Dates {
     return langCode;
   }
 
+  /**
+   * Reads a date that formatDate wrote as text, with the format and language it was written in,
+   * so "05/03/1990" in dd/MM/yyyy is 5 March and "15 décembre 1990" is read in French.
+   * @param value Date text, or a Date or [yyyy, MM, dd] array, which are read as they are.
+   * @param dateFormat Angular date format the text was written with.
+   * @param locale Language code the text was written in, such as "fr".
+   * @returns The date, or null when the text does not match the format.
+   */
+  public parseFormattedDate(value: any, dateFormat: string, locale?: string): Date | null {
+    if (!value) {
+      return null;
+    }
+    if (value instanceof Date || Array.isArray(value)) {
+      return this.parseDate(value);
+    }
+    const parsed = moment(
+      value,
+      this.angularToMomentFormat(dateFormat),
+      this.getMomentLocale({ code: locale ?? this.language?.code }),
+      true
+    );
+    return parsed.isValid() ? parsed.toDate() : null;
+  }
+
   public parseDate(value: any): Date {
     if (value instanceof Array) {
       return moment(value.join('-'), 'YYYY-MM-DD').toDate();

@@ -27,6 +27,7 @@ import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
 import { FindPipe } from '../../../pipes/find.pipe';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { Dates } from 'app/core/utils/dates';
 
 /**
  * Client Family Members Step
@@ -55,6 +56,7 @@ export class ClientFamilyMembersStepComponent {
   dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
   private changeDetectorRef = inject(ChangeDetectorRef);
+  private dateUtils = inject(Dates);
 
   /** Cient Template */
   @Input() clientTemplate: any;
@@ -142,5 +144,14 @@ export class ClientFamilyMembersStepComponent {
    */
   get familyMembers() {
     return { familyMembers: this.clientFamilyMembers };
+  }
+
+  /**
+   * Date of birth of a family member, read with the format and language the dialog wrote it in.
+   * @param {any} member Family member.
+   * @returns {Date | null} Date of birth.
+   */
+  memberDateOfBirth(member: any): Date | null {
+    return this.dateUtils.parseFormattedDate(member.dateOfBirth, member.dateFormat, member.locale);
   }
 }

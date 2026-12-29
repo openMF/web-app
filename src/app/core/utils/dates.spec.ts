@@ -4,6 +4,7 @@ import localeEN from '@angular/common/locales/en';
 import moment from 'moment';
 import 'moment/locale/cs';
 import 'moment/locale/es';
+import 'moment/locale/fr';
 import 'moment/locale/ne';
 import { Dates } from './dates';
 
@@ -141,6 +142,26 @@ describe('Dates', () => {
     it('falls back to English when no UI language is stored', () => {
       moment.locale('cs');
       expect(service.formatDateAsString(christmasEve, 'dd MMMM yyyy')).toBe('24 December 2026');
+    });
+  });
+
+  describe('parseFormattedDate', () => {
+    it('should read the day first in dd/MM/yyyy', () => {
+      expect(service.parseFormattedDate('05/03/1990', 'dd/MM/yyyy', 'en')).toEqual(new Date(1990, 2, 5));
+    });
+
+    it('should read month names in the language the date was written in', () => {
+      expect(service.parseFormattedDate('15 décembre 1990', 'dd MMMM yyyy', 'fr')).toEqual(new Date(1990, 11, 15));
+    });
+
+    it('should return null for text that does not match the format', () => {
+      expect(service.parseFormattedDate('1990-03-05', 'dd/MM/yyyy', 'en')).toBeNull();
+      expect(service.parseFormattedDate('', 'dd/MM/yyyy', 'en')).toBeNull();
+    });
+
+    it('should keep a date that is not text', () => {
+      const date = new Date(1990, 2, 5);
+      expect(service.parseFormattedDate(date, 'dd/MM/yyyy', 'en')).toEqual(date);
     });
   });
 
