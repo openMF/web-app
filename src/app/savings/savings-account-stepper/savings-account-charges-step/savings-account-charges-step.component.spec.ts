@@ -184,6 +184,15 @@ describe('SavingsAccountChargesStepComponent unconfirmed charge edits', () => {
     expect(cdr.markForCheck).toHaveBeenCalled();
   });
 
+  it('keeps the picked due date as a date', () => {
+    const pickedDate = new Date(2027, 11, 25);
+
+    component.editChargeDate(charge);
+    afterClosed.next({ data: { value: { date: pickedDate } } });
+
+    expect(component.chargesDataSource).toEqual([{ ...charge, dueDate: pickedDate }]);
+  });
+
   it('does not insert undefined when editChargeDate receives an unsupported chargeTimeType', () => {
     const unknownCharge = { chargeTimeType: { value: 'Unknown Fee' }, amount: 10 };
     component.chargesDataSource = [unknownCharge];

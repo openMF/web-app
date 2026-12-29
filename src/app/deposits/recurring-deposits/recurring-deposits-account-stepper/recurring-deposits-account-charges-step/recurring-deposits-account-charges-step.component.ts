@@ -225,15 +225,18 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         let newCharge: any;
-        const dateFormat = this.settingsService.dateFormat;
-        const date = this.dateUtils.formatDate(response.data.value.date, dateFormat);
+        const date = response.data.value.date;
         switch (charge.chargeTimeType.value) {
           case 'Specified due date':
           case 'Weekly Fee':
+            // Keep the picked date itself. As text like 05/11/2027 it would be read again as 11 May.
             newCharge = { ...charge, dueDate: date };
             break;
           case 'Annual Fee':
-            newCharge = { ...charge, feeOnMonthDay: date };
+            newCharge = {
+              ...charge,
+              feeOnMonthDay: this.dateUtils.formatDate(date, this.settingsService.dateFormat)
+            };
             break;
         }
         this.replaceCharge(charge, newCharge);
