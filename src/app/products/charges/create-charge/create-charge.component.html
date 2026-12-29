@@ -266,6 +266,10 @@
                   </mat-select>
                 </mat-form-field>
               }
+              @if (withdrawalFeeRulesForm; as withdrawalFeeRulesForm) {
+                <mifosx-withdrawal-fee-rules-fields [form]="withdrawalFeeRulesForm">
+                </mifosx-withdrawal-fee-rules-fields>
+              }
               @if (amortizationForm; as amortizationForm) {
                 <mifosx-charge-amortization-fields [form]="amortizationForm" [template]="chargesTemplateData">
                 </mifosx-charge-amortization-fields>

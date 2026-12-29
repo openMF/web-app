@@ -201,3 +201,54 @@ describe('CreateChargeComponent - amortization', () => {
     expect(Object.keys(createCharge.mock.calls[0][0]).filter((key) => key.startsWith('amortization'))).toEqual([]);
   });
 });
+
+describe('CreateChargeComponent - withdrawal fee rules', () => {
+  function setup() {
+    const createCharge = jest.fn((_payload: Record<string, unknown>) => of({}));
+    const chargesTemplate = {
+      incomeOrLiabilityAccountOptions: {},
+      currencyOptions: [{ code: 'USD', decimalPlaces: 2 }]
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        UntypedFormBuilder,
+        { provide: ActivatedRoute, useValue: { data: of({ chargesTemplate }) } },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: ProductsService, useValue: { createCharge } },
+        { provide: SettingsService, useValue: { language: { code: 'en' } } },
+        { provide: Dates, useValue: {} }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new CreateChargeComponent());
+    component.ngOnInit();
+    component.chargeForm.patchValue({ chargeAppliesTo: 2 });
+    component.chargeForm.patchValue({ chargeTimeType: 5 });
+    return { component, payload: () => (component.submit(), createCharge.mock.calls[0][0]) };
+  }
+
+  it('sends the rules of a savings withdrawal fee', () => {
+    const { component, payload } = setup();
+    component.withdrawalFeeRulesForm.patchValue({ freeWithdrawals: true });
+    component.withdrawalFeeRulesForm.patchValue({ freeWithdrawalCount: 2, restartEvery: 1, restartPeriod: 2 });
+
+    const sent = payload();
+    expect(sent).toMatchObject({
+      enableFreeWithdrawalCharge: true,
+      freeWithdrawalFrequency: 2,
+      restartCountFrequency: 1,
+      countFrequencyType: 2,
+      enablePaymentType: false
+    });
+    expect(sent).not.toHaveProperty('withdrawalFeeRules');
+  });
+
+  it('hides the rules and sends none for another savings charge', () => {
+    const { component, payload } = setup();
+    component.chargeForm.patchValue({ chargeTimeType: 2 });
+
+    expect(component.withdrawalFeeRulesForm).toBeNull();
+    const sent = payload();
+    expect(sent).not.toHaveProperty('enableFreeWithdrawalCharge');
+    expect(sent).not.toHaveProperty('withdrawalFeeRules');
+  });
+});

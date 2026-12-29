@@ -252,3 +252,62 @@ describe('EditChargeComponent - amortization', () => {
     expect(Object.keys(payload()).filter((key) => key.startsWith('amortization'))).toEqual([]);
   });
 });
+
+describe('EditChargeComponent - withdrawal fee rules', () => {
+  function setup() {
+    const updateCharge = jest.fn((_id: string, _payload: Record<string, unknown>) => of({}));
+    const chargesTemplate = {
+      id: 3,
+      name: 'Fee',
+      chargeAppliesTo: { id: 2, value: 'Savings' },
+      currency: { code: 'USD' },
+      amount: 5,
+      chargeTimeType: { id: 5 },
+      chargeCalculationType: { id: 1 },
+      freeWithdrawal: true,
+      freeWithdrawalChargeFrequency: 2,
+      restartFrequency: 1,
+      restartFrequencyEnum: 2,
+      isPaymentType: true,
+      paymentTypeOptions: { id: 7, name: 'ATM' }
+    };
+    TestBed.configureTestingModule({
+      providers: [
+        UntypedFormBuilder,
+        { provide: ActivatedRoute, useValue: { data: of({ chargesTemplate }) } },
+        { provide: Router, useValue: { navigate: jest.fn() } },
+        { provide: ProductsService, useValue: { updateCharge } },
+        { provide: SettingsService, useValue: { language: { code: 'en' } } }
+      ]
+    });
+    const component = TestBed.runInInjectionContext(() => new EditChargeComponent());
+    component.ngOnInit();
+    return { component, payload: () => (component.submit(), updateCharge.mock.calls[0][1]) };
+  }
+
+  it('keeps the saved rules when something else is edited', () => {
+    const { component, payload } = setup();
+    component.chargeForm.patchValue({ name: 'Renamed fee' });
+
+    expect(component.savedPaymentType).toEqual({ id: 7, name: 'ATM' });
+    const sent = payload();
+    expect(sent).toMatchObject({
+      name: 'Renamed fee',
+      enableFreeWithdrawalCharge: true,
+      freeWithdrawalFrequency: 2,
+      restartCountFrequency: 1,
+      countFrequencyType: 2,
+      enablePaymentType: true,
+      paymentTypeId: 7
+    });
+    expect(sent).not.toHaveProperty('withdrawalFeeRules');
+  });
+
+  it('switches the saved rules off when the charge becomes another fee', () => {
+    const { component, payload } = setup();
+    component.chargeForm.patchValue({ chargeTimeType: 2 });
+
+    expect(component.withdrawalFeeRulesForm).toBeNull();
+    expect(payload()).toMatchObject({ enableFreeWithdrawalCharge: false, enablePaymentType: false });
+  });
+});

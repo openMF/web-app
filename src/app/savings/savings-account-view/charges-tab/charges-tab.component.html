@@ -28,7 +28,14 @@
     <table mat-table #chargesTable [dataSource]="dataSource">
       <ng-container matColumnDef="name">
         <th mat-header-cell *matHeaderCellDef>{{ 'labels.inputs.Name' | translate }}</th>
-        <td mat-cell *matCellDef="let charge">{{ charge.name }}</td>
+        <td mat-cell *matCellDef="let charge">
+          {{ charge.name }}
+          @if (charge.isFreeWithdrawal) {
+            <div class="mat-caption">
+              {{ 'labels.inputs.Number of free withdrawals' | translate }}: {{ charge.freeWithdrawalChargeFrequency }}
+            </div>
+          }
+        </td>
       </ng-container>
 
       <ng-container matColumnDef="feeOrPenalty">
