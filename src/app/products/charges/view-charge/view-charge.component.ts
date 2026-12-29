@@ -13,6 +13,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 /** Custom Services */
 import { ProductsService } from 'app/products/products.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** Custom Components */
 import { TranslateService } from '@ngx-translate/core';
@@ -47,6 +48,7 @@ export class ViewChargeComponent {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Charge data. */
   chargeData: any;
@@ -82,7 +84,11 @@ export class ViewChargeComponent {
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
-        this.productsService.deleteCharge(this.chargeData.id).subscribe(() => {
+        this.productsService.deleteCharge(this.chargeData.id).subscribe((result) => {
+          // A held delete leaves the charge in place, so the page stays open.
+          if (this.pendingApproval.handle(result)) {
+            return;
+          }
           this.router.navigate(['/products/charges']);
         });
       }

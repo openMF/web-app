@@ -30,6 +30,7 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 /** Custom Services */
 import { TranslateService } from '@ngx-translate/core';
 import { ProductsService } from 'app/products/products.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
@@ -66,6 +67,7 @@ export class ViewProductMixComponent implements OnInit {
   private productsService = inject(ProductsService);
   private router = inject(Router);
   private translateService = inject(TranslateService);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Product mix data. */
   productMixData: any;
@@ -138,7 +140,11 @@ export class ViewProductMixComponent implements OnInit {
     });
     deleteProductMixDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
-        this.productsService.deleteProductMix(this.productMixData.productId).subscribe(() => {
+        this.productsService.deleteProductMix(this.productMixData.productId).subscribe((result) => {
+          // A held delete leaves the product mix in place, so the page stays open.
+          if (this.pendingApproval.handle(result)) {
+            return;
+          }
           this.router.navigate(['../'], { relativeTo: this.route });
         });
       }

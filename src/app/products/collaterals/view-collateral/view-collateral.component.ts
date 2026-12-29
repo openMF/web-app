@@ -12,6 +12,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 /** Custom Services */
 import { ProductsService } from 'app/products/products.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** Custom Components */
 import { TranslateService } from '@ngx-translate/core';
@@ -38,6 +39,7 @@ export class ViewCollateralComponent {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Collateral Data */
   collateralData: any;
@@ -65,7 +67,11 @@ export class ViewCollateralComponent {
     });
     deleteCollateralDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
-        this.productsService.deleteCollateral(this.collateralData.id).subscribe(() => {
+        this.productsService.deleteCollateral(this.collateralData.id).subscribe((result) => {
+          // A held delete leaves the collateral in place, so the page stays open.
+          if (this.pendingApproval.handle(result)) {
+            return;
+          }
           this.router.navigate(['/products/collaterals']);
         });
       }
