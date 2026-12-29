@@ -593,7 +593,7 @@
         }
       }
 
-      @if (!loansAccountTermsData?.isLoanProductLinkedToFloatingRate) {
+      @if (!isFloatingRate) {
         <mat-form-field class="flex-fill flex-23 interest-rate-field">
           <mat-label>{{ 'labels.inputs.Nominal interest rate' | translate }}</mat-label>
           <input
@@ -692,7 +692,7 @@
         </mat-checkbox>
       }
 
-      @if (loansAccountTermsData?.isLoanProductLinkedToFloatingRate) {
+      @if (isFloatingRate) {
         <div class="flex-48 layout-row layout-xs-column">
           <mat-form-field class="flex-48">
             <mat-label>{{ 'labels.inputs.Interest Method' | translate }}</mat-label>

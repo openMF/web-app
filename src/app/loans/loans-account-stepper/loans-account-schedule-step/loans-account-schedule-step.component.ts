@@ -6,8 +6,10 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, Input, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { LoansService } from 'app/loans/loans.service';
 import { RepaymentSchedule } from 'app/loans/models/loan-account.model';
 import { SettingsService } from 'app/settings/settings.service';
@@ -48,11 +50,16 @@ export class LoansAccountScheduleStepComponent {
 
   loanId: string | null = null;
 
+  private readonly destroyRef = inject(DestroyRef);
+  private scheduleRequest?: Subscription;
+
   constructor() {
     this.loanId = this.route.snapshot.params['loanId'];
   }
 
   showRepaymentInfo(): void {
+    // An answer that is still on its way belongs to older terms and must not replace the new schedule.
+    this.scheduleRequest?.unsubscribe();
     this.repaymentScheduleDetails = null;
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
@@ -66,9 +73,12 @@ export class LoansAccountScheduleStepComponent {
     delete payload['enableInstallmentLevelDelinquency'];
     delete payload['externalId'];
 
-    this.loansService.calculateLoanSchedule(payload).subscribe((response: RepaymentSchedule) => {
-      this.repaymentScheduleDetails = response;
-      this.cdr.markForCheck();
-    });
+    this.scheduleRequest = this.loansService
+      .calculateLoanSchedule(payload)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((response: RepaymentSchedule) => {
+        this.repaymentScheduleDetails = response;
+        this.cdr.markForCheck();
+      });
   }
 }

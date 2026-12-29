@@ -1726,6 +1726,100 @@ describe('LoansAccountTermsStepComponent — loan rates', () => {
     ]);
   });
 
+  it('recalculates the interest rate when a chosen rate is no longer offered', () => {
+    savedLoan({ interestRatePerPeriod: 1.5, rates: [BASE] });
+    choose([
+      1,
+      2
+    ]);
+    const template = ratesTemplate({}, { rates: [BASE] });
+    const previous = component.loansAccountProductTemplate;
+    component.loansAccountProductTemplate = template;
+    component.ngOnChanges({ loansAccountProductTemplate: new SimpleChange(previous, template, false) });
+
+    expect(component.loansAccountTerms.rates).toEqual([{ id: 1 }]);
+    expect(interestRate().value).toBe(1.5);
+  });
+
+  it('goes back to the default interest rate when none of the chosen rates is offered any more', () => {
+    savedLoan({ interestRatePerPeriod: 9 });
+    choose([2]);
+    const template = ratesTemplate({ interestRatePerPeriod: 2 }, { rates: [] });
+    const previous = component.loansAccountProductTemplate;
+    component.loansAccountProductTemplate = template;
+    component.ngOnChanges({ loansAccountProductTemplate: new SimpleChange(previous, template, false) });
+
+    expect(interestRate().value).toBe(2);
+    expect('rates' in component.loansAccountTerms).toBe(false);
+  });
+
+  describe('when a saved loan moves to another product', () => {
+    function moveTo(overrides: Record<string, unknown>, product: Record<string, unknown> = {}): void {
+      const template = ratesTemplate(overrides, { id: 6, ...product });
+      const previous = component.loansAccountProductTemplate;
+      component.loansAccountProductTemplate = template;
+      component.ngOnChanges({ loansAccountProductTemplate: new SimpleChange(previous, template, false) });
+    }
+
+    it('offers rates and the interest rate of the product when the loan had a floating rate', () => {
+      savedLoan({ isLoanProductLinkedToFloatingRate: true });
+      expect(component.ratesAvailable).toBe(false);
+      expect(component.loansAccountTermsForm.contains('interestRatePerPeriod')).toBe(false);
+
+      moveTo({ interestRatePerPeriod: 14, interestRateFrequencyType: { id: 3 } });
+
+      expect(component.isFloatingRate).toBe(false);
+      expect(component.ratesAvailable).toBe(true);
+      expect(interestRate().value).toBe(14);
+      expect(component.loansAccountTermsForm.value.interestRateFrequencyType).toBe(3);
+    });
+
+    it('hides the rates when the product has a floating rate', () => {
+      savedLoan({ interestRatePerPeriod: 2.25, rates: [
+          BASE,
+          RISK
+        ] });
+      moveTo({ isLoanProductLinkedToFloatingRate: true });
+
+      expect(component.ratesAvailable).toBe(false);
+      expect(component.loansAccountTermsForm.contains('interestRatePerPeriod')).toBe(false);
+      expect(component.loansAccountTerms.rates).toEqual([]);
+    });
+
+    it('takes the interest rate and frequency of another product with a normal rate', () => {
+      savedLoan({ interestRatePerPeriod: 2.25, interestRateFrequencyType: { id: 2 }, rates: [BASE] });
+      moveTo({ interestRatePerPeriod: 14, interestRateFrequencyType: { id: 3 } }, { minInterestRatePerPeriod: 10 });
+
+      expect(interestRate().value).toBe(14);
+      expect(interestRate().valid).toBe(true);
+      expect(component.loansAccountTermsForm.value.interestRateFrequencyType).toBe(3);
+      expect(component.loansAccountTerms.rates).toEqual([]);
+    });
+
+    it('takes the interest rate differential of another product with a floating rate', () => {
+      savedLoan({ isLoanProductLinkedToFloatingRate: true, interestRateDifferential: 1 });
+      moveTo({ isLoanProductLinkedToFloatingRate: true, interestRateDifferential: 4 });
+
+      expect(component.loansAccountTerms.interestRateDifferential).toBe(4);
+      expect(component.loansAccountTermsForm.contains('interestRatePerPeriod')).toBe(false);
+    });
+
+    it('takes the saved interest rate and rates again when the user goes back', () => {
+      savedLoan({ interestRatePerPeriod: 2.25, rates: [
+          BASE,
+          RISK
+        ] });
+      moveTo({ interestRatePerPeriod: 14 });
+      productTemplateArrives(5);
+
+      expect(interestRate().value).toBe(2.25);
+      expect(component.loansAccountTerms.rates).toEqual([
+        { id: 1 },
+        { id: 2 }
+      ]);
+    });
+  });
+
   it('drops the changed rates when another product is selected', () => {
     savedLoan({ interestRatePerPeriod: 2.25, rates: [
         BASE,
