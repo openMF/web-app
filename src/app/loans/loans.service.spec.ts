@@ -672,4 +672,48 @@ describe('LoansService - loan at a date', () => {
     expect(req.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
     req.flush({});
   });
+
+  describe('getLoanDisbursementDetailsData', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it('returns parsed array when localStorage contains valid disbursement data', () => {
+      const items = [{ id: 1, principal: 500 }];
+      jest.spyOn(localStorage, 'getItem').mockReturnValue(JSON.stringify(items));
+
+      expect(service.getLoanDisbursementDetailsData()).toEqual(items);
+    });
+
+    it('returns an empty array when disbursementData is missing', () => {
+      jest.spyOn(localStorage, 'getItem').mockReturnValue(null);
+
+      expect(service.getLoanDisbursementDetailsData()).toEqual([]);
+    });
+
+    it('returns an empty array when disbursementData contains invalid JSON', () => {
+      jest.spyOn(localStorage, 'getItem').mockReturnValue('{not-valid-json');
+
+      expect(service.getLoanDisbursementDetailsData()).toEqual([]);
+    });
+
+    it('returns an empty array when disbursementData is not an array', () => {
+      jest.spyOn(localStorage, 'getItem').mockReturnValue(JSON.stringify({ id: 1 }));
+
+      expect(service.getLoanDisbursementDetailsData()).toEqual([]);
+    });
+
+    it('filters out malformed entries such as null, primitives, arrays, and empty objects', () => {
+      const validItem = { id: 1, principal: 500 };
+      const rawData = [
+        null,
+        {},
+        'invalid',
+        123,
+        [],
+        validItem
+      ];
+      jest.spyOn(localStorage, 'getItem').mockReturnValue(JSON.stringify(rawData));
+
+      expect(service.getLoanDisbursementDetailsData()).toEqual([validItem]);
+    });
+  });
 });
