@@ -321,7 +321,7 @@ export class EditDataTableComponent implements OnInit {
             code: response.code
           });
           this.columnData.push(newColumn);
-          this.dataSource.connect().next(this.columnData);
+          this.dataSource.data = this.columnData;
         }
       }
     });
@@ -421,7 +421,7 @@ export class EditDataTableComponent implements OnInit {
             };
           }
         }
-        this.dataSource.connect().next(this.columnData);
+        this.dataSource.data = this.columnData;
       }
     });
   }
@@ -438,7 +438,7 @@ export class EditDataTableComponent implements OnInit {
       if (response?.delete) {
         this.isFormEdited = true;
         this.columnData.splice(this.columnData.indexOf(column), 1);
-        this.dataSource.connect().next(this.columnData);
+        this.dataSource.data = this.columnData;
         if (column.type === 'existing') {
           this.dataTableChangesData.dropColumns.push({
             name: column.columnName
