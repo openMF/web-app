@@ -199,4 +199,83 @@ describe('FixedDepositAccountSettingsStepComponent', () => {
       expect(render({ clientId: 12, withHoldTax: false }).fixedDepositAccountSettings.withHoldTax).toBeUndefined();
     });
   });
+
+  describe('penalty and term limits', () => {
+    const product = {
+      ...productTemplate,
+      depositProductId: 7,
+      minDepositTerm: 3,
+      minDepositTermType: { id: 1 },
+      inMultiplesOfDepositTerm: 3,
+      inMultiplesOfDepositTermType: { id: 1 },
+      maxDepositTerm: 24,
+      maxDepositTermType: { id: 1 },
+      preClosurePenalApplicable: true,
+      preClosurePenalInterest: 5,
+      preClosurePenalInterestOnType: { id: 2 }
+    };
+    // The account was created when the product had a 1% penalty and a term of 1 to 60 months.
+    const savedAccount = {
+      id: 5,
+      depositProductId: 7,
+      minDepositTerm: 1,
+      minDepositTermType: { id: 2 },
+      inMultiplesOfDepositTerm: 1,
+      inMultiplesOfDepositTermType: { id: 2 },
+      maxDepositTerm: 60,
+      maxDepositTermType: { id: 2 },
+      preClosurePenalApplicable: true,
+      preClosurePenalInterest: 1,
+      preClosurePenalInterestOnType: { id: 1 }
+    };
+    const accountValues = {
+      minDepositTerm: 1,
+      minDepositTermTypeId: 2,
+      inMultiplesOfDepositTerm: 1,
+      inMultiplesOfDepositTermTypeId: 2,
+      maxDepositTerm: 60,
+      maxDepositTermTypeId: 2,
+      preClosurePenalApplicable: true,
+      preClosurePenalInterest: 1,
+      preClosurePenalInterestOnTypeId: 1
+    };
+    const productValues = {
+      minDepositTerm: 3,
+      minDepositTermTypeId: 1,
+      inMultiplesOfDepositTerm: 3,
+      inMultiplesOfDepositTermTypeId: 1,
+      maxDepositTerm: 24,
+      maxDepositTermTypeId: 1,
+      preClosurePenalApplicable: true,
+      preClosurePenalInterest: 5,
+      preClosurePenalInterestOnTypeId: 2
+    };
+
+    it('keeps the values of a saved account when the product was changed later', () => {
+      expect(render(savedAccount, product).fixedDepositAccountSettings).toMatchObject(accountValues);
+    });
+
+    it('does not add a penalty to a saved account that has none', () => {
+      const settings = render(
+        { id: 5, depositProductId: 7, preClosurePenalApplicable: false },
+        product
+      ).fixedDepositAccountSettings;
+
+      expect(settings.preClosurePenalApplicable).toBe(false);
+      expect(settings.preClosurePenalInterest).toBeUndefined();
+    });
+
+    it('uses the values of the product for a new account', () => {
+      expect(render({ clientId: 12 }, product).fixedDepositAccountSettings).toMatchObject(productValues);
+    });
+
+    it('uses the values of another product, and the own values again when the user goes back', () => {
+      const fixture = renderFixture(savedAccount, { ...product, depositProductId: 8 });
+      expect(fixture.componentInstance.fixedDepositAccountSettings).toMatchObject(productValues);
+
+      fixture.componentRef.setInput('fixedDepositsAccountProductTemplate', product);
+      fixture.detectChanges();
+      expect(fixture.componentInstance.fixedDepositAccountSettings).toMatchObject(accountValues);
+    });
+  });
 });

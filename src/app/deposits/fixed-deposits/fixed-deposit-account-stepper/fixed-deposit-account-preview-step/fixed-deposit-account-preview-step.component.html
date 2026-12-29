@@ -128,27 +128,39 @@
     >
   </div>
 
-  <div class="layout-row flex-100" *ngIf="fixedDepositsAccountProductTemplate.minDepositTerm">
+  <div class="layout-row flex-100" *ngIf="fixedDepositAccountData.minDepositTerm">
     <span class="flex-40">{{ 'labels.inputs.Minimum Deposit Term' | translate }}:</span>
     <span class="flex-60"
-      >{{ fixedDepositsAccountProductTemplate.minDepositTerm }}
-      {{ fixedDepositsAccountProductTemplate.minDepositTermType?.value | translateKey: 'catalogs' }}</span
+      >{{ fixedDepositAccountData.minDepositTerm }}
+      {{
+        fixedDepositAccountData.minDepositTermTypeId
+          | find: fixedDepositsAccountProductTemplate.periodFrequencyTypeOptions : 'id' : 'value'
+          | translateKey: 'catalogs'
+      }}</span
     >
   </div>
 
-  <div class="layout-row flex-100" *ngIf="fixedDepositsAccountProductTemplate.inMultiplesOfDepositTerm">
+  <div class="layout-row flex-100" *ngIf="fixedDepositAccountData.inMultiplesOfDepositTerm">
     <span class="flex-40">{{ 'labels.inputs.In Multiples Of' | translate }}:</span>
     <span class="flex-60"
-      >{{ fixedDepositsAccountProductTemplate.inMultiplesOfDepositTerm }}
-      {{ fixedDepositsAccountProductTemplate.inMultiplesOfDepositTermType?.value | translateKey: 'catalogs' }}</span
+      >{{ fixedDepositAccountData.inMultiplesOfDepositTerm }}
+      {{
+        fixedDepositAccountData.inMultiplesOfDepositTermTypeId
+          | find: fixedDepositsAccountProductTemplate.periodFrequencyTypeOptions : 'id' : 'value'
+          | translateKey: 'catalogs'
+      }}</span
     >
   </div>
 
-  <div class="layout-row flex-100" *ngIf="fixedDepositsAccountProductTemplate.maxDepositTerm">
+  <div class="layout-row flex-100" *ngIf="fixedDepositAccountData.maxDepositTerm">
     <span class="flex-40">{{ 'labels.inputs.Maximum Deposit Term' | translate }}</span>
     <span class="flex-60"
-      >{{ fixedDepositsAccountProductTemplate.maxDepositTerm }}
-      {{ fixedDepositsAccountProductTemplate.maxDepositTermType?.value | translateKey: 'catalogs' }}</span
+      >{{ fixedDepositAccountData.maxDepositTerm }}
+      {{
+        fixedDepositAccountData.maxDepositTermTypeId
+          | find: fixedDepositsAccountProductTemplate.periodFrequencyTypeOptions : 'id' : 'value'
+          | translateKey: 'catalogs'
+      }}</span
     >
   </div>
 
@@ -176,15 +188,15 @@
 
   <div class="layout-row flex-100">
     <span class="flex-40">{{ 'labels.inputs.Apply Penal Interest (less)' | translate }}:</span>
-    <span class="flex-60">{{ fixedDepositsAccountProductTemplate.preClosurePenalApplicable | yesNo }}</span>
+    <span class="flex-60">{{ fixedDepositAccountData.preClosurePenalApplicable | yesNo }}</span>
   </div>
 
-  <div class="layout-row flex-100" *ngIf="fixedDepositsAccountProductTemplate.preClosurePenalApplicable">
+  <div class="layout-row flex-100" *ngIf="fixedDepositAccountData.preClosurePenalApplicable">
     <span class="flex-40">{{ 'labels.inputs.Penal Interest' | translate }} (%):</span>
     <span class="flex-60">{{
-      fixedDepositsAccountProductTemplate.preClosurePenalInterest +
+      fixedDepositAccountData.preClosurePenalInterest +
         '% (' +
-        fixedDepositsAccountProductTemplate.preClosurePenalInterestOnType?.id +
+        fixedDepositAccountData.preClosurePenalInterestOnTypeId +
         ')'
     }}</span>
   </div>
