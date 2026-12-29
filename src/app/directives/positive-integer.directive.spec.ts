@@ -9,16 +9,25 @@
 /** Angular Imports */
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 /** Directive under test */
 import { PositiveIntegerDirective } from './positive-integer.directive';
 
 @Component({
   standalone: true,
-  imports: [PositiveIntegerDirective],
-  template: `<input data-testid="input" mifosxPositiveInteger type="text" />`
+  imports: [
+    PositiveIntegerDirective,
+    ReactiveFormsModule
+  ],
+  template: `
+    <input data-testid="input" mifosxPositiveInteger type="text" />
+    <input type="number" mifosxPositiveInteger [formControl]="installments" />
+  `
 })
-class PositiveIntegerHostComponent {}
+class PositiveIntegerHostComponent {
+  installments = new FormControl<number | null>(null);
+}
 
 function createPasteEvent(text: string): ClipboardEvent {
   const event = new Event('paste', { bubbles: true, cancelable: true }) as ClipboardEvent;
@@ -150,6 +159,87 @@ describe('PositiveIntegerDirective', () => {
     });
     input.dispatchEvent(positiveEvent);
     expect(positiveEvent.defaultPrevented).toBe(false);
+  });
+
+  it.each([
+    '12.0',
+    '1.5',
+    '0.5',
+    '.5',
+    ' 1,5 ',
+    '0,500',
+    '1٫5',
+    '1 024,50',
+    "1'024.50",
+    '1,024.50',
+    '1.234',
+    '1.234.567,89',
+    '1.024,50'
+  ])('rejects %s in an empty number field without updating the form', (text) => {
+    const field: HTMLInputElement = fixture.nativeElement.querySelector('input[type="number"]');
+    const control = fixture.componentInstance.installments;
+    const paste = createPasteEvent(text);
+    field.dispatchEvent(paste);
+
+    expect(paste.defaultPrevented).toBe(true);
+    expect(field.value).toBe('');
+    expect(control.value).toBeNull();
+    expect(control.pristine).toBe(true);
+  });
+
+  it('preserves the current installment count without emitting a change on decimal paste', () => {
+    const field: HTMLInputElement = fixture.nativeElement.querySelector('input[type="number"]');
+    const control = fixture.componentInstance.installments;
+    control.setValue(12);
+    const changed = jest.fn();
+    control.valueChanges.subscribe(changed);
+
+    field.dispatchEvent(createPasteEvent('1.5'));
+
+    expect(field.value).toBe('12');
+    expect(control.value).toBe(12);
+    expect(changed).not.toHaveBeenCalled();
+  });
+
+  it('keeps the selected digits and selection when rejecting a decimal', () => {
+    input.value = '1234';
+    input.setSelectionRange(1, 3);
+    const onInput = jest.fn();
+    input.addEventListener('input', onInput);
+
+    input.dispatchEvent(createPasteEvent('12.0'));
+
+    expect(input.value).toBe('1234');
+    expect(input.selectionStart).toBe(1);
+    expect(input.selectionEnd).toBe(3);
+    expect(onInput).not.toHaveBeenCalled();
+  });
+
+  it('keeps the caret in place when rejecting a decimal', () => {
+    input.value = '1234';
+    input.setSelectionRange(2, 2);
+    input.dispatchEvent(createPasteEvent('0.5'));
+    expect(input.value).toBe('1234');
+    expect(input.selectionStart).toBe(2);
+    expect(input.selectionEnd).toBe(2);
+  });
+
+  it('replaces just the selected digits with a whitespace-padded integer', () => {
+    input.value = '12';
+    input.setSelectionRange(1, 2);
+    input.dispatchEvent(createPasteEvent('24 '));
+    expect(input.value).toBe('124');
+  });
+
+  it.each([
+    { pasted: '1,024', expected: '1024' },
+    { pasted: '1.234.567', expected: '1234567' },
+    { pasted: '1,23,456', expected: '123456' }
+  ])('replaces the entire selection with the grouped integer $pasted', ({ pasted, expected }) => {
+    input.value = '12';
+    input.select();
+    input.dispatchEvent(createPasteEvent(pasted));
+    expect(input.value).toBe(expected);
   });
 
   it('strips non-digits on paste and dispatches an input event', () => {

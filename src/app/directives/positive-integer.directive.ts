@@ -72,7 +72,7 @@ export class PositiveIntegerDirective {
     const inputElement = this.el.nativeElement as HTMLInputElement;
     const pastedText = event.clipboardData?.getData('text') ?? '';
     const integerOnly = pastedText.replace(/[^0-9]/g, '');
-    if (!integerOnly) return;
+    if (!integerOnly || this.isDecimal(pastedText)) return;
 
     const start = inputElement.selectionStart ?? inputElement.value.length;
     const end = inputElement.selectionEnd ?? inputElement.value.length;
@@ -80,5 +80,15 @@ export class PositiveIntegerDirective {
 
     inputElement.value = nextValue;
     inputElement.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  private isDecimal(pastedText: string): boolean {
+    const text = pastedText.trim();
+    // Preserve comma grouping (1,024 and 1,23,456) before checking for a decimal separator.
+    if (/^[+-]?[1-9]\d{0,2}(?:,\d{3})+$/.test(text)) return false;
+    if (/^[+-]?[1-9]\d?(?:,\d{2})+,\d{3}$/.test(text)) return false;
+    // A single period (1.234) is ambiguous, so require at least two groups (1.234.567).
+    if (/^[+-]?[1-9]\d{0,2}(?:\.\d{3}){2,}$/.test(text)) return false;
+    return /^[+-]?[\d\s.,'’\u066C]*[.,\u066B]\d+$/.test(text);
   }
 }
