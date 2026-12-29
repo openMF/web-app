@@ -7,7 +7,16 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, ViewChild, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  QueryList,
+  ViewChild,
+  ViewChildren,
+  inject
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, ActivatedRoute } from '@angular/router';
 
@@ -15,6 +24,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import { SavingsAccountDetailsStepComponent } from '../savings-account-stepper/savings-account-details-step/savings-account-details-step.component';
 import { SavingsAccountTermsStepComponent } from '../savings-account-stepper/savings-account-terms-step/savings-account-terms-step.component';
 import { SavingsAccountChargesStepComponent } from '../savings-account-stepper/savings-account-charges-step/savings-account-charges-step.component';
+import { ClientDatatableStepComponent } from 'app/clients/client-stepper/client-datatable-step/client-datatable-step.component';
 
 /** Custom Services */
 import { SavingsService } from '../savings.service';
@@ -44,6 +54,7 @@ import { HasUnsavedChanges, invalidFields, warnBeforeUnload } from 'app/shared/u
     SavingsAccountDetailsStepComponent,
     SavingsAccountTermsStepComponent,
     SavingsAccountChargesStepComponent,
+    ClientDatatableStepComponent,
     SavingsAccountPreviewStepComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -80,6 +91,8 @@ export class CreateSavingsAccountComponent implements HasUnsavedChanges {
   /** Savings Account Charges Step */
   @ViewChild(SavingsAccountChargesStepComponent, { static: true })
   savingsAccountChargesStep: SavingsAccountChargesStepComponent;
+  /** Steps of the data tables that the product needs */
+  @ViewChildren('dtsavings') savingsDatatables: QueryList<ClientDatatableStepComponent>;
 
   /**
    * Fetches savings account template from `resolve`
@@ -102,6 +115,9 @@ export class CreateSavingsAccountComponent implements HasUnsavedChanges {
    */
   setTemplate($event: any) {
     this.savingsAccountProductTemplate = $event;
+    // Creates the data table steps first, so Preview can check if they are filled in.
+    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   /**
@@ -123,7 +139,8 @@ export class CreateSavingsAccountComponent implements HasUnsavedChanges {
       chargeDraft ||
       this.savingsAccountDetailsStep?.savingsAccountDetailsForm?.dirty ||
       this.savingsAccountTermsStep?.savingsAccountTermsForm?.dirty ||
-      this.savingsAccountChargesStep?.pristine === false
+      this.savingsAccountChargesStep?.pristine === false ||
+      this.savingsDatatables?.some((datatable) => datatable.datatableForm.dirty)
     );
   }
 
@@ -131,10 +148,12 @@ export class CreateSavingsAccountComponent implements HasUnsavedChanges {
   private accountState(): string {
     return JSON.stringify({
       savingsAccount: this.savingsAccount,
+      datatables: this.savingsDatatables?.map((datatable) => datatable.payload) ?? [],
       // Text that does not parse, such as in a date field, only shows as an invalid field.
       invalidFields: [
         invalidFields(this.savingsAccountDetailsStep?.savingsAccountDetailsForm),
-        invalidFields(this.savingsAccountTermsStep?.savingsAccountTermsForm)
+        invalidFields(this.savingsAccountTermsStep?.savingsAccountTermsForm),
+        ...(this.savingsDatatables?.map((datatable) => invalidFields(datatable.datatableForm)) ?? [])
       ]
     });
   }
@@ -157,7 +176,8 @@ export class CreateSavingsAccountComponent implements HasUnsavedChanges {
    * Checks validity of overall savings account form.
    */
   get savingsAccountFormValid() {
-    return this.savingsAccountDetailsForm.valid && this.savingsAccountTermsForm.valid;
+    const datatablesValid = !this.savingsDatatables?.some((datatable) => datatable.datatableForm.invalid);
+    return this.savingsAccountDetailsForm.valid && this.savingsAccountTermsForm.valid && datatablesValid;
   }
 
   /**
@@ -202,6 +222,9 @@ export class CreateSavingsAccountComponent implements HasUnsavedChanges {
       savingsAccount.clientId = this.savingsAccountTemplate.clientId;
     } else {
       savingsAccount.groupId = this.savingsAccountTemplate.groupId;
+    }
+    if (this.savingsDatatables?.length) {
+      savingsAccount.datatables = this.savingsDatatables.map((datatable) => datatable.payload);
     }
     this.savingsService.createSavingsAccount(savingsAccount, this.submitIdempotencyKey).subscribe({
       next: (response: any) => {
