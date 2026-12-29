@@ -180,7 +180,10 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
       new InputBase({
         controlName: 'amount',
         label: 'Amount',
-        value: this.chargeData.amount || this.chargeData.amountOrPercentage,
+        // Fineract reads the amount of a percentage charge as the percentage, not as the calculated fee.
+        value: this.isPercentageCharge()
+          ? this.chargeData.amountOrPercentage
+          : this.chargeData.amount || this.chargeData.amountOrPercentage,
         type: 'number',
         required: true
       }),
@@ -248,6 +251,10 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
     if (!this.pendingApprovalService.handle(result)) {
       this.reload();
     }
+  }
+
+  private isPercentageCharge(): boolean {
+    return this.chargeData.chargeCalculationType.code.includes('.percent.');
   }
 
   loanChargeColor(): string {
