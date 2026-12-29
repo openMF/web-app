@@ -141,6 +141,17 @@ describe('FixedDepositAccountChargesStepComponent', () => {
     ]);
   });
 
+  it('keeps the picked due date as a date', () => {
+    const pickedDate = new Date(2027, 10, 5);
+    const charge = { id: 1, dueDate: '', chargeTimeType: { value: 'Specified due date' } };
+    component.chargesDataSource = [charge];
+    dialog.open.mockReturnValue({ afterClosed: () => of({ data: { value: { date: pickedDate } } }) });
+
+    component.editChargeDate(charge);
+
+    expect(component.chargesDataSource).toEqual([{ ...charge, dueDate: pickedDate }]);
+  });
+
   describe('product fees', () => {
     const currency = { code: 'USD', displaySymbol: '$' };
     const fee = (chargeId: number, amount: number) => ({

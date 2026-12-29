@@ -241,16 +241,16 @@ export class SavingsAccountChargesStepComponent implements OnInit, OnChanges {
     editNoteDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.data) {
         let newCharge: any;
-        const dateFormat = 'dd MMMM yyyy';
-        const date = this.dateUtils.formatDate(response.data.value.date, dateFormat);
+        const date = response.data.value.date;
         switch (charge.chargeTimeType?.value) {
           case 'Specified due date':
           case 'Weekly Fee':
+            // Keep the picked date itself. As text with a Spanish month it could not be read again.
             newCharge = { ...charge, dueDate: date };
             break;
           case 'Annual Fee':
           case 'Monthly Fee': {
-            const dateMonthDay = this.dateUtils.formatDate(response.data.value.date, 'dd MMMM');
+            const dateMonthDay = this.dateUtils.formatDate(date, 'dd MMMM');
             newCharge = { ...charge, feeOnMonthDay: dateMonthDay };
             break;
           }

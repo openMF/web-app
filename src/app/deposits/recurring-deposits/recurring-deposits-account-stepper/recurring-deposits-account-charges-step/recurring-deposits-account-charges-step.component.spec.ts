@@ -168,8 +168,7 @@ describe('RecurringDepositsAccountChargesStepComponent', () => {
 
       component.editChargeDate(sampleCharge);
 
-      expect(mockDates.formatDate).toHaveBeenCalledWith(pickedDate, 'dd MMMM yyyy');
-      expect(component.chargesDataSource[0]).toEqual({ ...sampleCharge, dueDate: '15 March 2026' });
+      expect(component.chargesDataSource[0]).toEqual({ ...sampleCharge, dueDate: pickedDate });
       expect(component.chargesDataSource[1]).toEqual(otherCharge);
       expect(component.pristine).toBe(false);
       expect(markForCheckSpy).toHaveBeenCalled();
