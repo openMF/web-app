@@ -7,54 +7,85 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { FormControl } from '@angular/forms';
+import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
 import { MatDialog } from '@angular/material/dialog';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort } from '@angular/material/sort';
-import {
-  MatTableDataSource,
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow
-} from '@angular/material/table';
+import { MatPrefix } from '@angular/material/form-field';
+import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatTabLink, MatTabNav, MatTabNavPanel } from '@angular/material/tabs';
 import { ActivatedRoute } from '@angular/router';
-import { Observable, Subject, takeUntil } from 'rxjs';
-
-/** Custom Services */
-import { UntypedFormBuilder, UntypedFormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { SettingsService } from 'app/settings/settings.service';
-import { SystemService } from 'app/system/system.service';
-
-/** Custom Components */
-import { TranslateService } from '@ngx-translate/core';
-import { Dates } from 'app/core/utils/dates';
-import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
-import { DatepickerBase } from 'app/shared/form-dialog/formfield/model/datepicker-base';
-import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-base';
-import { SelectBase } from 'app/shared/form-dialog/formfield/model/select-base';
-import { DeleteDialogComponent } from '../../shared/delete-dialog/delete-dialog.component';
-import { MatCard, MatCardTitle, MatCardContent, MatCardActions } from '@angular/material/card';
-import { MatButton, MatIconButton } from '@angular/material/button';
-import { MatTooltip } from '@angular/material/tooltip';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { DateFormatPipe } from '../../pipes/date-format.pipe';
-import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { TranslateService } from '@ngx-translate/core';
 
-/** One side of a mapping: its label and how to load its options. */
-interface MappingEntity {
-  name: string;
-  load: () => Observable<any>;
+/** rxjs Imports */
+import { EMPTY, forkJoin, from, Observable, of, Subject } from 'rxjs';
+import { catchError, concatMap, filter, finalize, map, switchMap, takeUntil, tap } from 'rxjs/operators';
+
+/** Custom Imports */
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { isPendingApproval, PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import { Dates } from 'app/core/utils/dates';
+import { SettingsService } from 'app/settings/settings.service';
+import {
+  confirmDiscardChanges,
+  HasUnsavedChanges,
+  warnBeforeUnload
+} from 'app/shared/unsaved-changes/unsaved-changes.guard';
+import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { environment } from '../../../environments/environment';
+import { SystemService } from '../system.service';
+import { AccessDetailsComponent, MappingPeriod } from './access-details/access-details.component';
+import { AccessMatrixComponent } from './access-matrix/access-matrix.component';
+import {
+  AccessMap,
+  AccessRelation,
+  AccessRow,
+  AccessSelection,
+  AccessState,
+  ALL_TARGETS_ID,
+  cellKey,
+  EntityMapping,
+  filterRows,
+  inSaveOrder,
+  keepPending,
+  matchesSearch,
+  PendingChange,
+  PendingChanges,
+  periodStatus,
+  toColumns,
+  toggleChange,
+  toOfficeRows,
+  toRelations,
+  toRoleRows
+} from './entity-access';
+import {
+  ReviewChangesData,
+  ReviewChangesDialogComponent
+} from './review-changes-dialog/review-changes-dialog.component';
+
+type ColumnFilter = 'all' | 'linked' | 'unassigned';
+
+/** Both sides of a type of mapping, and its mappings. */
+interface AccessData {
+  rows: AccessRow[];
+  targets: { id: number; name: string }[];
+  mappings: EntityMapping[];
+  /** False when the user does not see all the offices, and so not all the mappings. */
+  complete: boolean;
 }
 
+/** Fineract only applies the mappings of offices while this configuration is on. */
+const OFFICE_ACCESS_CONFIGURATION = 'office-specific-products-enabled';
+
+const NO_PERIOD: MappingPeriod = { startDate: null, endDate: null };
+
 /**
- * Entity to Entity Mapping Component
+ * Entity to Entity Mapping component.
+ *
+ * Shows as a matrix which offices or roles can use which products or charges. A click on a cell opens its
+ * dates. In edit mode a click marks the cell, and all the marked cells are saved together.
  */
 @Component({
   selector: 'mifosx-entity-to-entity-mapping',
@@ -62,389 +93,446 @@ interface MappingEntity {
   styleUrls: ['./entity-to-entity-mapping.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
-    MatTable,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatCardTitle,
-    MatIconButton,
-    MatTooltip,
+    AccessDetailsComponent,
+    AccessMatrixComponent,
     FaIconComponent,
-    MatPaginator,
-    DateFormatPipe
+    MatButtonToggle,
+    MatButtonToggleGroup,
+    MatPrefix,
+    MatProgressBar,
+    MatTabLink,
+    MatTabNav,
+    MatTabNavPanel
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class EntityToEntityMappingComponent implements OnInit {
-  private route = inject(ActivatedRoute);
-  private formBuilder = inject(UntypedFormBuilder);
-  private systemService = inject(SystemService);
-  private dateUtils = inject(Dates);
+export class EntityToEntityMappingComponent implements HasUnsavedChanges {
+  private authenticationService = inject(AuthenticationService);
+  private dates = inject(Dates);
+  private destroyRef = inject(DestroyRef);
   private dialog = inject(MatDialog);
+  private pendingApproval = inject(PendingApprovalService);
+  private route = inject(ActivatedRoute);
   private settingsService = inject(SettingsService);
+  private systemService = inject(SystemService);
   private translateService = inject(TranslateService);
-  private changeDetectorRef = inject(ChangeDetectorRef);
 
-  /** Stores entity to entity mapping data */
-  entityMappings: string[] = [];
-  /** Stores Id of selected mapping type */
-  selectedMappingType = 0;
-  /** Stores Id of first Entity filter */
-  selectedFromId = 0;
-  /** Stores Id of second Entity filter */
-  selectedToId = 0;
-  /** Checks wheter the filter is default or customized */
-  hasClickedFilters = false;
-  /** Selected Entity Id */
-  retrieveById = 0;
-  /** relative Id */
-  relId: number;
-  /** Stores filtered data */
-  filterPreference: any;
-  /** details of particular map id */
-  entityMap: any;
-  /** Map Id to ID */
-  mapIdToEdit: any;
-  /**
-   * stores the data for clicked mapType
-   */
-  firstEntityData: any = [];
-  secondEntityData: any = [];
-  firstMappingEntity: string;
-  secondMappingEntity: string;
+  readonly configurationName = OFFICE_ACCESS_CONFIGURATION;
+  readonly relations = toRelations(this.route.snapshot.data['entityMappings']);
+  readonly relation = signal<AccessRelation | undefined>(undefined);
+  /** Emits when a type of mapping is loaded, to drop the pending requests of the previous one. */
+  private readonly opened = new Subject<AccessRelation>();
 
-  /** Emits when another mapping type is picked, to drop the pending requests of the previous one. */
-  private mappingChanged = new Subject<void>();
-  private offices: MappingEntity = { name: 'Office', load: () => this.systemService.getOffices() };
-  private roles: MappingEntity = { name: 'Role', load: () => this.systemService.getRoles() };
-  private loanProducts: MappingEntity = { name: 'Loan Products', load: () => this.systemService.getLoanProducts() };
-  private savingProducts: MappingEntity = {
-    name: 'Saving Products',
-    load: () => this.systemService.getSavingProducts()
-  };
-  private charges: MappingEntity = { name: 'Charges', load: () => this.systemService.getCharges() };
-  /** Both sides of each mapping type, by mapping type id. */
-  private mappingEntities: Record<number, MappingEntity[]> = {
-    1: [
-      this.offices,
-      this.loanProducts
-    ],
-    2: [
-      this.offices,
-      this.savingProducts
-    ],
-    3: [
-      this.offices,
-      this.charges
-    ],
-    4: [
-      this.roles,
-      this.loanProducts
-    ],
-    5: [
-      this.roles,
-      this.savingProducts
-    ]
-  };
+  private readonly data = signal<AccessData | null>(null);
+  readonly loading = signal(false);
+  readonly failed = signal(false);
+  readonly saving = signal(false);
+  readonly editing = signal(false);
+  readonly changes = signal<PendingChanges>(new Map());
+  readonly selection = signal<AccessSelection>({});
+  private readonly details = viewChild(AccessDetailsComponent);
 
-  /** Data source for entity table. */
-  datasource: MatTableDataSource<any>;
-  /** Data source for entity to entity list data. */
-  entityMappingsListData: MatTableDataSource<any>;
+  readonly rowSearch = new FormControl('', { nonNullable: true });
+  readonly columnSearch = new FormControl('', { nonNullable: true });
+  readonly columnFilter = new FormControl<ColumnFilter>('all', { nonNullable: true });
+  private readonly rowSearchText = toSignal(this.rowSearch.valueChanges.pipe(map((text) => text.trim())), {
+    initialValue: ''
+  });
+  private readonly columnSearchText = toSignal(this.columnSearch.valueChanges.pipe(map((text) => text.trim())), {
+    initialValue: ''
+  });
+  private readonly shownColumns = toSignal(this.columnFilter.valueChanges, { initialValue: 'all' as ColumnFilter });
+  private readonly langChange = toSignal(this.translateService.onLangChange);
 
-  /** Filter Preference Form */
-  filterPreferenceForm: UntypedFormGroup;
-  /** List of Entity to Entity Mapping */
-  displayedColumns: string[] = ['entitymapping'];
-  /** Columns for details of a chosen mapping */
-  entityMappingListColumns: string[] = [
-    'fromentity',
-    'toentity',
-    'startdate',
-    'enddate',
-    'edit',
-    'delete'
-  ];
+  /** Whether Fineract applies the mappings of offices. Null when it is not known. */
+  readonly officeAccessEnabled = toSignal(
+    this.systemService.getConfigurationByName(OFFICE_ACCESS_CONFIGURATION, true).pipe(
+      map((configuration) => (typeof configuration?.enabled === 'boolean' ? configuration.enabled : null)),
+      catchError(() => of(null))
+    ),
+    { initialValue: null as boolean | null }
+  );
 
-  /** Paginator for entity table. */
-  @ViewChild(MatPaginator) paginator: MatPaginator;
-  /** Sorter for entity table. */
-  @ViewChild(MatSort) sort: MatSort;
+  readonly rows = computed(() => this.data()?.rows ?? []);
+  private readonly mappings = computed(() => this.data()?.mappings ?? []);
+  readonly mappingByCell = computed(
+    () =>
+      new Map(
+        this.mappings().map((mapping) => [
+          cellKey(mapping.fromId, mapping.toId),
+          mapping
+        ])
+      )
+  );
+  readonly periods = computed(() => {
+    const today = this.settingsService.businessDate;
+    const periods = new Map<string, 'upcoming' | 'expired'>();
+    this.mappings().forEach(({ fromId, toId, startDate, endDate }) => {
+      const status = periodStatus(this.toDate(startDate), this.toDate(endDate), today);
+      if (status) {
+        periods.set(cellKey(fromId, toId), status);
+      }
+    });
+    return periods;
+  });
+  readonly columns = computed(() => {
+    // The name of the column for all the products is translated.
+    this.langChange();
+    const allLabel = this.translateService.instant('labels.inputs.All');
+    return toColumns(this.data()?.targets ?? [], this.mappings(), allLabel);
+  });
 
-  /**
-   * Retrieves the codes data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {TranslateService} translateService Translate Service.
-   */
+  private readonly savedAccess = computed(() => this.toAccess(new Map()));
+  /** Who can use what once the changes are saved. */
+  readonly access = computed(() => this.toAccess(this.changes()));
+
+  readonly searchingRows = computed(() => !!this.rowSearchText());
+  readonly visibleRows = computed(() => filterRows(this.rows(), this.rowSearchText()));
+  readonly visibleColumns = computed(() => {
+    const filter = this.shownColumns();
+    const search = this.columnSearchText();
+    const access = this.savedAccess();
+    // The saved mappings are used, so a column stays in place while its cells are changed.
+    return this.columns().filter(
+      (column) =>
+        matchesSearch(column.name, search) &&
+        (filter === 'all' || (filter === 'linked') === access.holdersOf(column.id).length > 0)
+    );
+  });
+
+  readonly stateLabels = computed<Record<AccessState, string>>(() => ({
+    linked: 'labels.inputs.Linked',
+    inherited: 'labels.inputs.Parent Office',
+    open: 'labels.text.All Offices',
+    // Without all the offices, or for roles, it is only known that there is no mapping.
+    none:
+      this.relation()?.holder === 'office' && this.data()?.complete
+        ? 'labels.inputs.Not Available'
+        : 'labels.inputs.Unassigned'
+  }));
+
+  readonly canCreate = this.hasPermission('CREATE_ENTITYMAPPING');
+  readonly canUpdate = this.hasPermission('UPDATE_ENTITYMAPPING');
+  readonly canDelete = this.hasPermission('DELETE_ENTITYMAPPING');
+
   constructor() {
-    this.route.data.subscribe((data: { entityMappings: any }) => {
-      this.entityMappings = data.entityMappings;
+    warnBeforeUnload(this);
+    this.opened
+      .pipe(
+        switchMap((relation) =>
+          this.load(relation).pipe(
+            catchError(() => {
+              this.failed.set(true);
+              return of(null);
+            })
+          )
+        ),
+        takeUntilDestroyed()
+      )
+      .subscribe((data) => {
+        if (data) {
+          this.show(data);
+        }
+        this.loading.set(false);
+      });
+    if (this.relations.length) {
+      this.open(this.relations[0]);
+    }
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.changes().size > 0 || !!this.details()?.hasUnsavedDates();
+  }
+
+  /** Opens another type of mapping, after asking what to do with the unsaved changes. */
+  selectRelation(relation: AccessRelation) {
+    if (relation.id === this.relation()?.id || this.saving()) {
+      return;
+    }
+    const leave = this.hasUnsavedChanges() ? confirmDiscardChanges(this.dialog) : of(true);
+    leave.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((confirmed) => {
+      if (confirmed) {
+        this.open(relation);
+      }
     });
   }
 
-  /**
-   * Creates the filter preference form.
-   */
-  createFilterPreferenceForm() {
-    this.filterPreferenceForm = this.formBuilder.group({
-      mappingFirstParamId: [
-        '',
-        Validators.required
-      ],
-      mappingSecondParamId: [
-        '',
-        Validators.required
-      ]
+  /** Loads the same type of mapping again, and keeps the unsaved changes. */
+  retry() {
+    this.reload(this.relation());
+  }
+
+  clearFilters() {
+    this.rowSearch.reset();
+    this.columnSearch.reset();
+    this.columnFilter.reset();
+  }
+
+  select(selection: AccessSelection) {
+    this.moveTo(selection).subscribe();
+  }
+
+  onCellClick(cell: Required<AccessSelection>) {
+    this.moveTo(cell).subscribe(() => {
+      if (this.editing() && !this.saving() && this.canChange(cell)) {
+        const mapped = this.mappingByCell().has(cellKey(cell.row.id, cell.column.id));
+        this.changes.update((changes) => toggleChange(changes, cell.row.id, cell.column.id, mapped));
+      }
     });
   }
 
-  /**
-   * Sets the mapping table.
-   */
-  ngOnInit() {
-    this.setMapping();
+  stopEditing() {
+    this.changes.set(new Map());
+    this.editing.set(false);
   }
 
-  setMapping() {
-    this.datasource = new MatTableDataSource(this.entityMappings);
+  /** Saves the marked changes once confirmed. */
+  reviewChanges() {
+    const changes = inSaveOrder(this.changes());
+    this.confirm(changes).subscribe(() => this.save(changes));
   }
 
-  /**
-   * Displays filter based on mapping id
-   * @param id Entity Mapping Id
-   */
-  showFilters(id: number) {
-    this.selectedMappingType = id;
-    this.hasClickedFilters = false;
-    this.firstEntityData = [];
-    this.secondEntityData = [];
-    this.firstMappingEntity = undefined;
-    this.secondMappingEntity = undefined;
-    this.fetchRelatedData(this.selectedMappingType);
-    this.selectedFromId = 0;
-    this.selectedToId = 0;
+  /** Adds the mapping of the selected cell once confirmed. */
+  create(period: MappingPeriod) {
+    const { row, column } = this.selection();
+    this.confirm([{ fromId: row.id, toId: column.id, type: 'add' }]).subscribe(() =>
+      this.runSelected(this.systemService.createMapping(this.relation().id, this.toPayload(row.id, column.id, period)))
+    );
   }
 
-  /** Fetches the options of both sides of the selected mapping type, dropping answers of the previous one. */
-  fetchRelatedData(id: number) {
-    this.retrieveById = id;
-    this.createFilterPreferenceForm();
-    this.mappingChanged.next();
-    const [
-      first,
-      second
-    ] = this.mappingEntities[id] ?? [];
-    first
-      ?.load()
-      .pipe(takeUntil(this.mappingChanged))
-      .subscribe((response: any) => {
-        this.firstEntityData = response;
-        this.firstMappingEntity = first.name;
-        this.changeDetectorRef.markForCheck();
-      });
-    second
-      ?.load()
-      .pipe(takeUntil(this.mappingChanged))
-      .subscribe((response: any) => {
-        this.secondEntityData = response;
-        this.secondMappingEntity = second.name;
-        this.changeDetectorRef.markForCheck();
-      });
+  /** Changes the dates of the selected mapping. */
+  update(period: MappingPeriod) {
+    const { row, column } = this.selection();
+    const { mapId } = this.mappingByCell().get(cellKey(row.id, column.id));
+    this.runSelected(this.systemService.editMapping(mapId, this.toPayload(row.id, column.id, period)));
   }
 
-  /**
-   * Submits the filter preference form and creates a entityMappingList data
-   */
-  showFilteredData() {
-    this.filterPreference = this.filterPreferenceForm.value;
-    if (this.filterPreference.mappingFirstParamId === '') {
-      this.filterPreference.mappingFirstParamId = 0;
+  /** Deletes the selected mapping once confirmed. */
+  remove() {
+    const { row, column } = this.selection();
+    const { mapId } = this.mappingByCell().get(cellKey(row.id, column.id));
+    this.confirm([{ fromId: row.id, toId: column.id, type: 'remove' }]).subscribe(() =>
+      this.runSelected(this.systemService.deleteMapping(mapId))
+    );
+  }
+
+  /** Changes the selection and emits, after asking what to do with changed dates that are not saved. */
+  private moveTo(selection: AccessSelection): Observable<boolean> {
+    const { row, column } = this.selection();
+    const isSame = row?.id === selection.row?.id && column?.id === selection.column?.id;
+    if (isSame || !this.details()?.hasUnsavedDates()) {
+      this.selection.set(selection);
+      return of(true);
     }
-    if (this.filterPreference.mappingSecondParamId === '') {
-      this.filterPreference.mappingSecondParamId = 0;
+    // Dates that are being saved can no longer be discarded.
+    if (this.saving()) {
+      return EMPTY;
     }
-    this.hasClickedFilters = true;
-
-    this.selectedFromId = this.filterPreference.mappingFirstParamId;
-    this.selectedToId = this.filterPreference.mappingSecondParamId;
-    this.systemService
-      .getEntitytoEntityData(this.retrieveById, this.selectedFromId, this.selectedToId)
-      .subscribe((response: any) => {
-        this.entityMappingsListData = new MatTableDataSource(response);
-        this.entityMappingsListData.paginator = this.paginator;
-        this.entityMappingsListData.sort = this.sort;
-      });
+    return confirmDiscardChanges(this.dialog).pipe(
+      filter(Boolean),
+      tap(() => this.selection.set(selection)),
+      takeUntilDestroyed(this.destroyRef)
+    );
   }
 
-  /**
-   * Shows the add entity screen
-   * @param selectedType selected Map Type
-   */
-  showAddScreen(selectedType: number) {
-    this.relId = selectedType;
-    const formfields: FormfieldBase[] = [
-      new SelectBase({
-        controlName: 'fromId',
-        label: this.translateService.instant(`labels.inputs.${this.firstMappingEntity}`),
-        options: { label: 'name', value: 'id', data: this.firstEntityData },
-        required: true
-      }),
-      new SelectBase({
-        controlName: 'toId',
-        label: this.translateService.instant(`labels.text.${this.secondMappingEntity}`),
-        options: { label: 'name', value: 'id', data: this.secondEntityData },
-        required: true
-      }),
-      new DatepickerBase({
-        controlName: 'startDate',
-        label: this.translateService.instant('labels.inputs.Start Date'),
-        type: 'date',
-        required: false
-      }),
-      new DatepickerBase({
-        controlName: 'endDate',
-        label: this.translateService.instant('labels.inputs.End Date'),
-        type: 'date',
-        required: false
-      })
-    ];
-    const data = {
-      title:
-        this.translateService.instant('labels.buttons.Add') +
-        ' ' +
-        this.translateService.instant('labels.heading.Entity to Entity Mapping'),
-      layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+  /** Shows what the changes do, and emits once they are confirmed. */
+  private confirm(changes: PendingChange[]): Observable<boolean> {
+    const pending = new Map(
+      changes.map((change) => [
+        cellKey(change.fromId, change.toId),
+        change
+      ])
+    );
+    const data: ReviewChangesData = {
+      changes,
+      rows: this.rows(),
+      columns: this.columns(),
+      before: this.savedAccess(),
+      after: this.toAccess(pending)
     };
-    const addEntitytoEntityMappingDialogRef = this.dialog.open(FormDialogComponent, { data });
-    addEntitytoEntityMappingDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
-        this.submitNew(response.data);
-      }
-    });
+    return this.dialog
+      .open(ReviewChangesDialogComponent, { data, width: '600px' })
+      .afterClosed()
+      .pipe(filter(Boolean), takeUntilDestroyed(this.destroyRef));
+  }
+
+  private open(relation: AccessRelation) {
+    this.relation.set(relation);
+    this.stopEditing();
+    this.selection.set({});
+    this.clearFilters();
+    this.reload(relation);
+  }
+
+  private reload(relation: AccessRelation) {
+    this.data.set(null);
+    this.failed.set(false);
+    this.loading.set(true);
+    this.opened.next(relation);
+  }
+
+  /** Shows the loaded mappings, with the unsaved changes that they do not have yet. */
+  private show(data: AccessData) {
+    this.data.set(data);
+    this.changes.update((changes) => keepPending(changes, this.mappingByCell()));
+    if (!this.changes().size) {
+      this.editing.set(false);
+    }
+  }
+
+  private load(relation: AccessRelation): Observable<AccessData> {
+    const isOffice = relation.holder === 'office';
+    return forkJoin({
+      holders: isOffice ? this.systemService.getOffices() : this.systemService.getRoles(),
+      targets: this.loadTargets(relation),
+      mappings: this.loadMappings(relation)
+    }).pipe(
+      map(({ holders, targets, mappings }) => ({
+        rows: isOffice ? toOfficeRows(holders ?? []) : toRoleRows(holders ?? []),
+        targets: targets ?? [],
+        mappings,
+        // Only a user of the head office, whose hierarchy is ".", sees all the offices.
+        complete: !isOffice || (holders ?? []).some((office: any) => office.hierarchy === '.')
+      }))
+    );
+  }
+
+  private loadTargets(relation: AccessRelation): Observable<any> {
+    switch (relation.target) {
+      case 'loanProduct':
+        return this.systemService.getLoanProducts();
+      case 'savingsProduct':
+        return this.systemService.getSavingProducts();
+      default:
+        return this.systemService.getCharges();
+    }
+  }
+
+  private loadMappings(relation: AccessRelation): Observable<EntityMapping[]> {
+    return this.systemService.getEntitytoEntityData(relation.id, 0, 0).pipe(map((mappings) => mappings ?? []));
   }
 
   /**
-   * Shows the edit entity screen
-   * @param selectedMap selected Map Number
-   * @param selectedType selected Map Type
+   * Saves the changes one by one, and stops at the first one that fails. That one and the ones after it stay
+   * marked, so they can be saved again or cancelled.
+   *
+   * When a new mapping waits for approval, the removals are not sent and stay marked. Removing the last mapping
+   * of a product before its new one exists would open it to every office.
    */
-  showEditScreen(selectedMap: number, selectedType: number) {
-    this.relId = selectedType;
-    this.mapIdToEdit = selectedMap;
-    this.systemService.getMapIdData(selectedMap).subscribe((response: any) => {
-      this.entityMap = response;
-    });
-    const formfields: FormfieldBase[] = [
-      new SelectBase({
-        controlName: 'fromId',
-        label: this.translateService.instant(`labels.inputs.${this.firstMappingEntity}`),
-        options: { label: 'name', value: 'id', data: this.firstEntityData },
-        required: true
-      }),
-      new SelectBase({
-        controlName: 'toId',
-        label: this.translateService.instant(`labels.text.${this.secondMappingEntity}`),
-        options: { label: 'name', value: 'id', data: this.secondEntityData },
-        required: true
-      }),
-      new DatepickerBase({
-        controlName: 'startDate',
-        label: this.translateService.instant('labels.inputs.Start Date'),
-        type: 'date',
-        required: false
-      }),
-      new DatepickerBase({
-        controlName: 'endDate',
-        label: this.translateService.instant('labels.inputs.End Date'),
-        type: 'date',
-        required: false
-      })
-    ];
-    const data = {
-      title:
-        this.translateService.instant('labels.buttons.Edit') +
-        ' ' +
-        this.translateService.instant('labels.heading.Entity to Entity Mapping'),
-      layout: { addButtonText: 'Confirm' },
-      formfields: formfields
+  private save(changes: PendingChange[]) {
+    let additionWaits = false;
+    this.run(
+      from(changes).pipe(
+        concatMap((change) => {
+          if (additionWaits && change.type === 'remove') {
+            return EMPTY;
+          }
+          return this.send(change).pipe(
+            tap((response) => {
+              additionWaits ||= change.type === 'add' && isPendingApproval(response);
+              this.changes.update((current) => {
+                const next = new Map(current);
+                next.delete(cellKey(change.fromId, change.toId));
+                return next;
+              });
+            })
+          );
+        })
+      )
+    );
+  }
+
+  private send({ fromId, toId, type }: PendingChange): Observable<any> {
+    return type === 'add'
+      ? this.systemService.createMapping(this.relation().id, this.toPayload(fromId, toId, NO_PERIOD))
+      : this.systemService.deleteMapping(this.mappingByCell().get(cellKey(fromId, toId)).mapId);
+  }
+
+  /** Sends a command for the selected cell. The entered dates are kept when it fails. */
+  private runSelected(command: Observable<any>) {
+    this.run(command.pipe(tap(() => this.details()?.markDatesSaved())));
+  }
+
+  /** Sends one or more commands, tells when one waits for approval, and loads the mappings again. */
+  private run(commands: Observable<any>) {
+    const relation = this.relation();
+    let waiting: unknown = null;
+    this.saving.set(true);
+    commands
+      .pipe(
+        tap((response) => {
+          if (isPendingApproval(response)) {
+            waiting = response;
+          }
+        }),
+        // The error itself is shown by the error handler of the app.
+        catchError(() => EMPTY),
+        finalize(() => {
+          if (waiting) {
+            this.pendingApproval.notify(waiting);
+          }
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({ complete: () => this.reloadMappings(relation) });
+  }
+
+  private reloadMappings(relation: AccessRelation) {
+    this.loadMappings(relation)
+      .pipe(
+        takeUntil(this.opened),
+        finalize(() => this.saving.set(false)),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe({
+        next: (mappings) => this.show({ ...this.data(), mappings }),
+        error: () => {
+          // The command of the selected cell failed too. Its entered dates would be lost with the matrix.
+          if (!this.editing() && this.details()?.hasUnsavedDates()) {
+            return;
+          }
+          // The matrix no longer matches the saved mappings.
+          this.data.set(null);
+          this.failed.set(true);
+        }
+      });
+  }
+
+  private toAccess(changes: PendingChanges): AccessMap {
+    return new AccessMap(this.mappings(), changes, this.relation()?.holder === 'office', this.data()?.complete);
+  }
+
+  /** Whether the user can mark a cell. A mark can always be taken away. */
+  private canChange({ row, column }: Required<AccessSelection>): boolean {
+    const key = cellKey(row.id, column.id);
+    if (this.changes().has(key)) {
+      return true;
+    }
+    return this.mappingByCell().has(key) ? this.canDelete : this.canCreate && column.id !== ALL_TARGETS_ID;
+  }
+
+  private toPayload(fromId: number, toId: number, { startDate, endDate }: MappingPeriod) {
+    const dateFormat = this.settingsService.dateFormat;
+    return {
+      fromId,
+      toId,
+      startDate: startDate && this.dates.formatDate(startDate, dateFormat),
+      endDate: endDate && this.dates.formatDate(endDate, dateFormat),
+      dateFormat,
+      locale: this.settingsService.language.code
     };
-    const editEntitytoEntityMappingDialogRef = this.dialog.open(FormDialogComponent, { data });
-    editEntitytoEntityMappingDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
-        this.submitEdit(response.data);
-      }
-    });
   }
 
-  /**
-   * Submits the new mapping
-   * @param addMappingForm Add Mapping Form Data
-   */
-  submitNew(addMappingForm: any) {
-    if (addMappingForm.value.fromId === '') {
-      addMappingForm.value.fromId = undefined;
+  private toDate(value: EntityMapping['startDate']): Date | null {
+    return value ? this.dates.parseDate(value) : null;
+  }
+
+  /** The same rule as the mifosxHasPermission directive. */
+  private hasPermission(permission: string): boolean {
+    if (!environment.productionModeEnableRBAC) {
+      return true;
     }
-    if (addMappingForm.value.toId === '') {
-      addMappingForm.value.toId = undefined;
-    }
-    const dateFormat = this.settingsService.dateFormat;
-
-    const startDate: Date = addMappingForm.value.startDate;
-    const endDate: Date = addMappingForm.value.endDate;
-
-    const newMappingData = addMappingForm.value;
-    newMappingData.startDate = this.dateUtils.formatDate(startDate, dateFormat);
-    newMappingData.endDate = this.dateUtils.formatDate(endDate, dateFormat);
-
-    newMappingData.dateFormat = dateFormat;
-    newMappingData.locale = this.settingsService.language.code;
-    this.systemService.createMapping(this.relId, newMappingData).subscribe((response: any) => {
-      this.showFilteredData();
-    });
-  }
-
-  /**
-   * Submits the edited data
-   * @param editMappingForm Edit Mapping Form Id
-   */
-  submitEdit(editMappingForm: any) {
-    const dateFormat = this.settingsService.dateFormat;
-
-    const startDate: Date = editMappingForm.value.startDate;
-    const endDate: Date = editMappingForm.value.endDate;
-
-    const newMappingData = editMappingForm.value;
-    newMappingData.startDate = this.dateUtils.formatDate(startDate, dateFormat);
-    newMappingData.endDate = this.dateUtils.formatDate(endDate, dateFormat);
-
-    newMappingData.dateFormat = dateFormat;
-    newMappingData.locale = this.settingsService.language.code;
-    this.systemService.editMapping(this.mapIdToEdit, newMappingData).subscribe((response: any) => {
-      this.showFilteredData();
-    });
-  }
-
-  /**
-   * Deletes the selected Map Id
-   * @param id Map Id
-   */
-  delete(id: number) {
-    const deleteNoteDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: this.translateService.instant('labels.inputs.Mapping id') + ' ' + id }
-    });
-    deleteNoteDialogRef.afterClosed().subscribe((response: any) => {
-      if (response?.delete) {
-        this.systemService.deleteMapping(id).subscribe(() => {
-          this.showFilteredData();
-        });
-      }
-    });
+    const permissions: string[] = this.authenticationService.getCredentials()?.permissions ?? [];
+    return permissions.includes('ALL_FUNCTIONS') || permissions.includes(permission);
   }
 }

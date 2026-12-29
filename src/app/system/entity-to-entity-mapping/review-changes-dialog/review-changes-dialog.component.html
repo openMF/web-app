@@ -1,0 +1,57 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h1 mat-dialog-title>{{ 'labels.text.Pending changes' | translate }}</h1>
+<mat-dialog-content>
+  <ul class="review-list">
+    @for (group of groups(); track group.column.id) {
+      <li class="review-group">
+        <h2 class="review-name">{{ group.column.name }}</h2>
+        <ul class="review-changes">
+          @for (name of group.added; track $index) {
+            <li class="review-added">
+              <fa-icon icon="plus" aria-hidden="true"></fa-icon>
+              <span class="cdk-visually-hidden">{{ 'labels.buttons.Add' | translate }}</span>
+              {{ name }}
+            </li>
+          }
+          @for (name of group.removed; track $index) {
+            <li class="review-removed">
+              <fa-icon icon="minus" aria-hidden="true"></fa-icon>
+              <span class="cdk-visually-hidden">{{ 'labels.buttons.Remove' | translate }}</span>
+              {{ name }}
+            </li>
+          }
+        </ul>
+        <!-- The change of who can use it, when it opens or closes to all the offices -->
+        @if (group.before.open !== group.after.open) {
+          <p class="review-effect">
+            <fa-icon icon="exclamation-triangle" aria-hidden="true"></fa-icon>
+            <span>
+              <ng-container [ngTemplateOutlet]="audience" [ngTemplateOutletContext]="group.before"></ng-container>
+              <fa-icon icon="arrow-right" class="review-arrow" aria-hidden="true"></fa-icon>
+              <strong>
+                <ng-container [ngTemplateOutlet]="audience" [ngTemplateOutletContext]="group.after"></ng-container>
+              </strong>
+            </span>
+          </p>
+        }
+      </li>
+    }
+  </ul>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-raised-button [mat-dialog-close]="false">{{ 'labels.buttons.Cancel' | translate }}</button>
+  <button mat-raised-button color="primary" [mat-dialog-close]="true">
+    {{ 'labels.buttons.Save Changes' | translate }}
+  </button>
+</mat-dialog-actions>
+
+<ng-template #audience let-open="open" let-names="names">
+  {{ open ? ('labels.text.All Offices' | translate) : names.join(', ') }}
+</ng-template>
