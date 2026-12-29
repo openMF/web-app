@@ -1201,4 +1201,42 @@ describe('AuthenticationService changeOwnPassword', () => {
       expect(mockRouter.navigate).not.toHaveBeenCalled();
     });
   });
+
+  describe('corrupted storage JSON handling', () => {
+    beforeEach(() => {
+      mockInterceptor.removeTwoFactorAuthorization.mockClear();
+      createService(AuthMode.Basic);
+    });
+
+    it('returns null from getCredentials and false from isAuthenticated when credentials JSON is corrupted', () => {
+      store.set(CREDENTIALS_KEY, '{invalid-json');
+
+      expect(() => service.getCredentials()).not.toThrow();
+      expect(service.getCredentials()).toBeNull();
+      expect(() => service.isAuthenticated()).not.toThrow();
+      expect(service.isAuthenticated()).toBe(false);
+    });
+
+    it('treats corrupted two-factor token JSON as absent in twoFactorAccessTokenIsValid and logout', () => {
+      store.set(TWO_FACTOR_KEY, '{invalid-json');
+
+      expect(() => service.twoFactorAccessTokenIsValid()).not.toThrow();
+      expect(service.twoFactorAccessTokenIsValid()).toBe(true);
+
+      expect(() => service.logout()).not.toThrow();
+      httpMock.expectNone('/twofactor/invalidate');
+      expect(mockInterceptor.removeTwoFactorAuthorization).toHaveBeenCalledTimes(1);
+      expect(store.has(CREDENTIALS_KEY)).toBe(false);
+      expect(store.has(TWO_FACTOR_KEY)).toBe(false);
+    });
+
+    it('clears the two-factor header on logout when no two-factor token is stored', () => {
+      store.delete(TWO_FACTOR_KEY);
+
+      service.logout();
+      httpMock.expectNone('/twofactor/invalidate');
+      expect(mockInterceptor.removeTwoFactorAuthorization).toHaveBeenCalledTimes(1);
+      expect(store.has(CREDENTIALS_KEY)).toBe(false);
+    });
+  });
 });
