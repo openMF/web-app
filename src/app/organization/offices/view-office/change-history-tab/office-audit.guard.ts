@@ -13,9 +13,12 @@ import { canReadOfficeAudit } from './office-audit';
 
 export const officeAuditGuard: CanActivateFn = (route) => {
   if (canReadOfficeAudit(inject(AuthenticationService).getCredentials())) return true;
-  return inject(Router).createUrlTree([
-    '/organization/offices',
-    route.parent.paramMap.get('officeId'),
-    'general'
-  ]);
+  const officeId = route.parent?.paramMap.get('officeId');
+  return inject(Router).createUrlTree(
+    officeId ? [
+          '/organization/offices',
+          officeId,
+          'general'
+        ] : ['/organization/offices']
+  );
 };
