@@ -33,6 +33,8 @@ import { Observable, Subject, catchError, defer, forkJoin, map, of, repeat, star
 import { Dates } from 'app/core/utils/dates';
 import { LoansService } from 'app/loans/loans.service';
 import { BalanceOnDateLoan, LoanBalanceRow, compareLoanBalances } from 'app/loans/models/loan-at-date.model';
+import { MxIvaStatement, MxIvaStatementView, statementView } from 'app/loans/mx-iva/mx-iva-statement.model';
+import { MxIvaService } from 'app/loans/mx-iva/mx-iva.service';
 import { LOAN_PRODUCT_TYPE } from 'app/products/loan-products/models/loan-product.model';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -51,7 +53,11 @@ type BalanceOnDateState =
   | { status: 'idle' }
   | { status: 'loading' }
   | { status: 'error' }
-  | { status: 'ready'; date: Date; today: Date; rows: LoanBalanceRow[] };
+  /** A date after the business date when the MX IVA statement cannot be read: there is nothing to show. */
+  | { status: 'futureUnavailable' }
+  | { status: 'ready'; date: Date; today: Date; rows: LoanBalanceRow[] }
+  /** MX IVA plugin statement, with the layout of the source system (past, today or future dates). */
+  | { status: 'statement'; date: Date; statement: MxIvaStatement; view: MxIvaStatementView };
 
 /**
  * Balance on Date tab of the loan account view: the outstanding balances and arrears of the loan on
@@ -82,6 +88,10 @@ export class BalanceOnDateTabComponent {
   private loansService = inject(LoansService);
   private settingsService = inject(SettingsService);
   private dateUtils = inject(Dates);
+  private mxIvaService = inject(MxIvaService);
+
+  /** With the MX IVA plugin the tab shows its statement, which also projects later dates. */
+  readonly statementEnabled = this.mxIvaService.enabled;
 
   /** Changes at midnight: without a configured business date, the business date is the day of this computer. */
   private readonly systemDay = signal(0);
@@ -103,8 +113,20 @@ export class BalanceOnDateTabComponent {
     const disbursedOn = this.loan()?.timeline?.actualDisbursementDate;
     return disbursedOn ? this.dateUtils.parseDate(disbursedOn) : null;
   });
-  /** Fineract does not reject later days: it would answer with a projection. */
+  /**
+   * Fineract does not reject later days, but its answer for them is not a statement. Without the MX IVA
+   * plugin the last day is the business date; with it there is no last day.
+   */
   readonly maxDate = computed(
+    () => {
+      this.systemDay();
+      return this.statementEnabled ? null : this.settingsService.businessDate;
+    },
+    { equal: (a, b) => a?.getTime() === b?.getTime() }
+  );
+
+  /** Business date, for the hint of the range when later dates are allowed. */
+  readonly businessDate = computed(
     () => {
       this.systemDay();
       return this.settingsService.businessDate;
@@ -160,8 +182,38 @@ export class BalanceOnDateTabComponent {
   }
 
   private readBalance(date: Date): Observable<BalanceOnDateState> {
+    if (!this.statementEnabled) {
+      return this.readNativeBalance(date);
+    }
     const loan = this.loan();
     return timer(BALANCE_ON_DATE_DELAY_MS).pipe(
+      switchMap(() =>
+        this.mxIvaService.getStatement(loan.id, date).pipe(
+          switchMap((result): Observable<BalanceOnDateState> => {
+            if (result.state === 'ready' && result.statement) {
+              return of<BalanceOnDateState>({
+                status: 'statement',
+                date,
+                statement: result.statement,
+                view: statementView(result.statement)
+              });
+            }
+            // Without the statement only the native balance remains, which does not cover later dates.
+            if (date.getTime() > this.settingsService.businessDate.getTime()) {
+              return of<BalanceOnDateState>({ status: 'futureUnavailable' });
+            }
+            return this.readNativeBalance(date, 0);
+          })
+        )
+      ),
+      startWith<BalanceOnDateState>({ status: 'loading' })
+    );
+  }
+
+  /** Reads the native balance on a past date next to the one of today. */
+  private readNativeBalance(date: Date, delayMs = BALANCE_ON_DATE_DELAY_MS): Observable<BalanceOnDateState> {
+    const loan = this.loan();
+    return (delayMs > 0 ? timer(delayMs) : of(0)).pipe(
       switchMap(() => {
         // The current balance is read with the date it belongs to: the business date can move on while the
         // loan stays open, and the details resolved with the page would then be the ones of an earlier day.

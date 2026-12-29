@@ -25,10 +25,17 @@
       <mat-datepicker-toggle matSuffix [for]="datePicker"></mat-datepicker-toggle>
       <mat-datepicker #datePicker></mat-datepicker>
       <mat-hint>
-        {{
-          'labels.text.Balance on date range'
-            | translate: { from: (minDate() | dateFormat), to: (maxDate() | dateFormat) }
-        }}
+        @if (maxDate()) {
+          {{
+            'labels.text.Balance on date range'
+              | translate: { from: (minDate() | dateFormat), to: (maxDate() | dateFormat) }
+          }}
+        } @else {
+          {{
+            'mxIva.statement.range'
+              | translate: { from: (minDate() | dateFormat), today: (businessDate() | dateFormat) }
+          }}
+        }
       </mat-hint>
       @if (dateControl.hasError('matDatepickerParse')) {
         <mat-error>{{ 'labels.text.Enter a valid date' | translate }}</mat-error>
@@ -55,6 +62,73 @@
           <button mat-stroked-button type="button" color="primary" (click)="loadBalance()">
             {{ 'labels.buttons.Retry' | translate }}
           </button>
+        </div>
+      } @else if (current.status === 'futureUnavailable') {
+        <div class="load-error layout-row align-items-center gap-8px" role="alert">
+          <span>{{ 'mxIva.statement.futureUnavailable' | translate }}</span>
+          <button mat-stroked-button type="button" color="primary" (click)="loadBalance()">
+            {{ 'labels.buttons.Retry' | translate }}
+          </button>
+        </div>
+      } @else if (current.status === 'statement') {
+        <div class="statement" data-testid="mx-iva-statement">
+          @if (current.statement.proyeccion) {
+            <p class="note projection" role="note">
+              {{ 'mxIva.statement.projection' | translate: { date: (businessDate() | dateFormat) } }}
+            </p>
+          }
+          <section class="statement-section">
+            <h4>{{ 'mxIva.statement.general' | translate }}</h4>
+            <table class="statement-table">
+              <tbody>
+                <tr>
+                  <th scope="row">{{ 'mxIva.statement.date' | translate }}</th>
+                  <td class="r-amount">{{ current.date | dateFormat }}</td>
+                </tr>
+                @for (line of current.view.general; track line.label) {
+                  <ng-container [ngTemplateOutlet]="statementLine" [ngTemplateOutletContext]="{ line }" />
+                }
+              </tbody>
+            </table>
+          </section>
+          <section class="statement-section">
+            <h4>{{ 'mxIva.statement.balances' | translate }}</h4>
+            <table class="statement-table">
+              <tbody>
+                @for (line of current.view.balances; track line.label) {
+                  <ng-container [ngTemplateOutlet]="statementLine" [ngTemplateOutletContext]="{ line }" />
+                }
+              </tbody>
+            </table>
+          </section>
+          <div class="statement-columns">
+            <section class="statement-section">
+              <h4>{{ 'mxIva.statement.current' | translate }}</h4>
+              <table class="statement-table">
+                <tbody>
+                  @for (line of current.view.current; track line.label) {
+                    <ng-container [ngTemplateOutlet]="statementLine" [ngTemplateOutletContext]="{ line }" />
+                  }
+                </tbody>
+              </table>
+            </section>
+            <section class="statement-section">
+              <h4>{{ 'mxIva.statement.overdue' | translate }}</h4>
+              <table class="statement-table">
+                <tbody>
+                  @for (line of current.view.overdue; track line.label) {
+                    <ng-container [ngTemplateOutlet]="statementLine" [ngTemplateOutletContext]="{ line }" />
+                  }
+                </tbody>
+              </table>
+            </section>
+          </div>
+          @if (current.statement.avisos.includes('MORATORIO_PROYECTADO')) {
+            <p class="note">{{ 'mxIva.statement.lateInterestProjected' | translate }}</p>
+          }
+          @if (current.statement.avisos.includes('MORATORIO_SIN_PARAMETROS')) {
+            <p class="note">{{ 'mxIva.statement.lateInterestNotConfigured' | translate }}</p>
+          }
         </div>
       } @else if (current.status === 'ready') {
         <table mat-table [dataSource]="current.rows">
@@ -84,6 +158,23 @@
     }
   }
 </div>
+
+<ng-template #statementLine let-line="line">
+  <tr [class.total]="line.isTotal">
+    <th scope="row">{{ 'mxIva.statement.' + line.label | translate }}</th>
+    <td class="r-amount">
+      @if (line.value === null) {
+        -
+      } @else if (line.type === 'date') {
+        {{ line.value | dateFormat }}
+      } @else if (line.type === 'count') {
+        {{ line.value }}
+      } @else {
+        {{ line.value | currency: currency()?.code : currency()?.displaySymbol : amountDigits() }}
+      }
+    </td>
+  </tr>
+</ng-template>
 
 <ng-template #figure let-row="row" let-value="value">
   @if (value === null) {

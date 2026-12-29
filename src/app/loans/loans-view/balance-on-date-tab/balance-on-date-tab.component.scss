@@ -41,3 +41,43 @@ table {
   font-size: 0.875rem;
   opacity: 0.7;
 }
+
+.statement {
+  max-width: 960px;
+
+  .projection {
+    opacity: 1;
+    font-weight: 500;
+  }
+}
+
+.statement-section h4 {
+  margin: 16px 0 4px;
+}
+
+.statement-columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+
+  .statement-section {
+    flex: 1 1 320px;
+  }
+}
+
+.statement-table {
+  th {
+    font-weight: 400;
+    text-align: left;
+    padding: 4px 8px 4px 0;
+  }
+
+  td {
+    padding: 4px 0;
+  }
+
+  .total th,
+  .total td {
+    font-weight: 700;
+  }
+}

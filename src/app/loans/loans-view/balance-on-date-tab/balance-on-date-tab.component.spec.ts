@@ -20,6 +20,8 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 import { CustomDateAdapter } from 'app/core/utils/custom-date-adapter';
 import { LoansService } from 'app/loans/loans.service';
 import { LoanAtDate } from 'app/loans/models/loan-at-date.model';
+import { MxIvaStatement } from 'app/loans/mx-iva/mx-iva-statement.model';
+import { MxIvaService, MxIvaStatementResult } from 'app/loans/mx-iva/mx-iva.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { BALANCE_ON_DATE_DELAY_MS, BalanceOnDateTabComponent } from './balance-on-date-tab.component';
 
@@ -50,6 +52,9 @@ describe('BalanceOnDateTabComponent', () => {
   /** Answer for the current balances of the loan. */
   let currentBalance: Observable<{ summary: Partial<typeof summary> }>;
   let requests: { loanId: number; date: Date; answer: Subject<LoanAtDate> }[];
+  /** MX IVA plugin: off unless a test turns it on. */
+  let mxIvaEnabled: boolean;
+  let statementRequests: { loanId: number; date: Date; answer: Subject<MxIvaStatementResult> }[];
 
   function createTab(loanDetailsData: any = loan, productType = 'loan'): void {
     parentData$ = new BehaviorSubject({ loanDetailsData });
@@ -74,6 +79,19 @@ describe('BalanceOnDateTabComponent', () => {
               return answer;
             }),
             getCurrentLoanBalance: jest.fn(() => currentBalance)
+          }
+        },
+        {
+          provide: MxIvaService,
+          useValue: {
+            get enabled() {
+              return mxIvaEnabled;
+            },
+            getStatement: jest.fn((loanId: number, date: Date) => {
+              const answer = new Subject<MxIvaStatementResult>();
+              statementRequests.push({ loanId, date, answer });
+              return answer;
+            })
           }
         },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: [] as string[] }) } },
@@ -133,6 +151,8 @@ describe('BalanceOnDateTabComponent', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     requests = [];
+    statementRequests = [];
+    mxIvaEnabled = false;
     dateFormat = 'yyyy-MM-dd';
     language = 'en';
     businessDate = signal(new Date(2026, 11, 27));
@@ -407,6 +427,131 @@ describe('BalanceOnDateTabComponent', () => {
     pick(new Date(2026, 10, 20));
     waitForRequest();
     expect(requests[1].loanId).toBe(5);
+  });
+
+  describe('with the MX IVA plugin', () => {
+    const statement: MxIvaStatement = {
+      loanId: 4,
+      currencyCode: 'USD',
+      currencyDigits: 2,
+      fecha: '2027-12-28',
+      fechaNegocio: '2026-12-27',
+      proyeccion: true,
+      importeCredito: '715993.05',
+      montoPorDisponer: '0.00',
+      fechaAlta: '2025-12-09',
+      fechaVencimiento: '2030-12-09',
+      proximaAmortizacion: '2028-01-10',
+      proximosIntereses: '2028-01-10',
+      numeroAmortizacion: 25,
+      numPagosVencidos: 12,
+      saldoInsoluto: '513691.18',
+      saldoInteresComisionesHoy: '169283.74',
+      vigente: {
+        pagoCapital: '10383.49',
+        intereses: '4880.07',
+        ivaIntereses: '780.81',
+        seguro: '0.00',
+        inicioPeriodo: '2027-12-09',
+        diasDevengados: 19
+      },
+      vencido: {
+        saldoVencido: '111583.03',
+        interesVencido: '103687.58',
+        ivaInteresesVencidos: '16590.02',
+        interesMoratorio: '40134.50',
+        ivaMoratorios: '3210.76',
+        ivaComisiones: '0.00',
+        moratorioCargado: '0.00',
+        moratorioProyectado: '20067.25',
+        interesSaldoVencidoProyectado: '20067.25'
+      },
+      avisos: [
+        'FECHA_FUTURA',
+        'MORATORIO_PROYECTADO'
+      ]
+    };
+
+    function answerStatement(index: number, value: MxIvaStatementResult): void {
+      statementRequests[index].answer.next(value);
+      statementRequests[index].answer.complete();
+      fixture.detectChanges();
+    }
+
+    const statementRow = (label: string) => rows().find((row) => row[0] === `mxIva.statement.${label}`)?.[1];
+
+    beforeEach(() => {
+      mxIvaEnabled = true;
+    });
+
+    it('allows dates after the business date', () => {
+      createTab();
+      pick(new Date(2027, 11, 28));
+
+      expect(fixture.componentInstance.maxDate()).toBeNull();
+      expect(fixture.componentInstance.dateControl.valid).toBe(true);
+      expect(text()).toContain('mxIva.statement.range');
+    });
+
+    it('shows the statement of the plugin with the layout of the source system', () => {
+      createTab();
+      pick(new Date(2027, 11, 28));
+      waitForRequest();
+      expect(
+        statementRequests.map(({ loanId, date }) => [
+          loanId,
+          date
+        ])
+      ).toEqual([[
+          4,
+          new Date(2027, 11, 28)
+        ]]);
+      answerStatement(0, { state: 'ready', statement });
+
+      expect(query('[data-testid="mx-iva-statement"]')).not.toBeNull();
+      expect(requests).toHaveLength(0);
+      expect(statementRow('outstandingPrincipal')).toBe('$513,691.18');
+      expect(statementRow('principalPayment')).toBe('$10,383.49');
+      expect(statementRow('interest')).toBe('$4,880.07');
+      expect(statementRow('interestVat')).toBe('$780.81');
+      expect(statementRow('overduePrincipal')).toBe('$111,583.03');
+      expect(statementRow('overdueInterest')).toBe('$103,687.58');
+      expect(statementRow('overdueInterestVat')).toBe('$16,590.02');
+      expect(statementRow('lateInterest')).toBe('$40,134.50');
+      expect(statementRow('lateInterestVat')).toBe('$3,210.76');
+      expect(statementRow('interestAndCharges')).toBe('$169,283.74');
+      expect(statementRow('nextInstallment')).toBe('2028-01-10');
+      expect(statementRow('installmentNumber')).toBe('25');
+      expect(statementRow('overdueInstallments')).toBe('12');
+      expect(text()).toContain('mxIva.statement.projection');
+      expect(text()).toContain('mxIva.statement.lateInterestProjected');
+    });
+
+    it('falls back to the native balance for a past date when the plugin does not answer', () => {
+      createTab();
+      pick(new Date(2026, 10, 15));
+      waitForRequest();
+      answerStatement(0, { state: 'unavailable' });
+      fixture.detectChanges();
+
+      expect(requests).toHaveLength(1);
+      answer(0, atDate(300));
+      expect(rows()[1]).toEqual([
+        'labels.inputs.Principal',
+        '$300.00',
+        '$200.00'
+      ]);
+    });
+
+    it('says that a later date cannot be shown when the plugin does not answer', () => {
+      createTab();
+      pick(new Date(2027, 11, 28));
+      waitForRequest();
+      answerStatement(0, { state: 'unavailable' });
+
+      expect(requests).toHaveLength(0);
+      expect(text()).toContain('mxIva.statement.futureUnavailable');
+    });
   });
 
   it.each([
