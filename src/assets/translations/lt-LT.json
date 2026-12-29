@@ -14544,5 +14544,451 @@
       "partlySaved": "Išsaugoti tik kai kurie pakeitimai. Išsaugokite dar kartą, kad užbaigtumėte.",
       "outcomeUnknown": "Serveris nepatvirtino paskutinio pakeitimo, todėl jis galėjo būti išsaugotas arba ne. Prieš atlikdami kitus pakeitimus, grįžkite į sąrašą ir vėl atidarykite paslaugą."
     }
+  },
+  "treasury": {
+    "title": "Iždo operacijos",
+    "description": "Stebėkite dienos iždo paketus ir peržiūrėkite tuos, kuriems reikia jūsų patvirtinimo.",
+    "nav": {
+      "dashboard": "Suvestinė",
+      "inbox": "Patvirtinimų dėžutė"
+    },
+    "filters": {
+      "all": "Visi",
+      "clear": "Išvalyti filtrus",
+      "dateInvalid": "Įveskite galiojančią datą."
+    },
+    "fields": {
+      "request": "Prašymas",
+      "requestNumber": "Prašymas Nr. {{id}}",
+      "batch": "Paketas",
+      "reference": "Nuoroda",
+      "businessDate": "Operacinė diena",
+      "office": "Filialas",
+      "service": "Paslauga",
+      "channel": "Kanalas",
+      "classification": "Klasifikacija",
+      "transactionType": "Operacijos tipas",
+      "currency": "Valiuta",
+      "amount": "Suma",
+      "transactions": "Operacijos",
+      "transactionCount": "Operacijos: {{count}}",
+      "submitted": "Pateikta",
+      "risk": "Rizika",
+      "requirement": "Reikalingas patvirtinimas",
+      "authorizationStatus": "Patvirtinimo būsena",
+      "processingStatus": "Apdorojimo būsena",
+      "permittedActions": "Jūsų veiksmai",
+      "account": "Sąskaita",
+      "policy": "Politikos nuoroda",
+      "configurationVersion": "Konfigūracijos versija",
+      "contentHash": "Turinio kontrolinis kodas (SHA-256)",
+      "authorizedAmount": "Patvirtinta suma",
+      "limit": "Limitas",
+      "evaluated": "Įvertinta",
+      "warning": "Įspėjimas nuo",
+      "maximum": "Maksimumas",
+      "ceiling": "Absoliutus maksimumas",
+      "outcome": "Rezultatas",
+      "customer": "Klientas",
+      "clientNumber": "Klientas Nr. {{id}}",
+      "loanNumber": "Paskola Nr. {{id}}",
+      "destination": "Gavėjo sąskaita"
+    },
+    "errors": {
+      "load": "Nepavyko įkelti informacijos.",
+      "showingEarlier": "Toliau rodoma paskutinė gauta informacija.",
+      "filters": "Serveris nepriėmė šių filtrų. Išvalykite juos ir bandykite dar kartą.",
+      "forbidden": "Neturite leidimo matyti šios informacijos.",
+      "headOffice": "Šią informaciją gali matyti tik centrinės buveinės naudotojai.",
+      "notFound": "Šio įrašo nėra arba jis priklauso filialui, kurio negalite matyti.",
+      "notInstalled": "Iždo operacijos šiame serveryje neprieinamos."
+    },
+    "dashboard": {
+      "loading": "Įkeliama suvestinė…",
+      "updatedAt": "Atnaujinta: {{time}}",
+      "branchOnly": "Apdorojimo rodikliai, integracijos ir dienos paketai skirti tik centrinės buveinės naudotojams. Savo filialo prašymus galite peržiūrėti patvirtinimų dėžutėje.",
+      "openInbox": "Atidaryti dėžutę",
+      "figures": "Iždo rodikliai",
+      "unavailable": "Nėra duomenų",
+      "integrations": "Integracijų būsena",
+      "hostToHost": "Banorte Host-to-Host",
+      "stp": "STP (SPEI)",
+      "agent": "Iždo agentas",
+      "daily": "Dienos apdorojimas",
+      "environment": "Aplinka",
+      "ordersAwaitingAnswer": "Pavedimai, laukiantys atsakymo",
+      "unknownOrders": "Pavedimai su nežinomu rezultatu",
+      "agentInterval": "Nustatyta vykdyti kas {{minutes}} min.",
+      "lastAttempt": "Paskutinis vykdymas",
+      "lastSuccess": "Paskutinis sėkmingas vykdymas",
+      "nextRun": "Kitas vykdymas",
+      "never": "Dar nebuvo",
+      "dailyEnabled": "Dienos paketai įjungti.",
+      "dailyDisabled": "Dienos paketai išjungti.",
+      "cutoff": "Priėmimo pabaigos laikas",
+      "deadline": "Patvirtinimo terminas",
+      "transmission": "Perdavimo laikas",
+      "timezone": "Laiko juosta",
+      "lastEndOfDay": "Paskutinis dienos uždarymas",
+      "runs": "Naujausi vykdymai",
+      "noRuns": "Vykdymų dar nėra",
+      "batchesProcessed": "Apdoroti paketai: {{count}}",
+      "separation": "Lėšų atskyrimas",
+      "separationDay": "Operacinė diena {{date}}, uždaryta {{time}}",
+      "external": "Užregistruota ne pakete",
+      "noMovements": "Operacijų nėra",
+      "noDay": "Dar neuždaryta nė viena operacinė diena. Šios sumos rodomos po dienos uždarymo.",
+      "batches": "Dienos paketai",
+      "batchesHelp": "Atidarykite paketą, kad pamatytumėte jo filialą, eigą ir patvirtinimo prašymą.",
+      "loadingBatches": "Įkeliami paketai…",
+      "scope": "Rodomi paketai",
+      "scopeDaily": "Dienos paketai",
+      "scopeAll": "Visi paketai",
+      "noBatches": "Dienos paketų dar nėra.",
+      "noMatches": "Nė vienas paketas neatitinka filtrų.",
+      "branchCards": {
+        "checker": "Laukia patvirtinimo",
+        "exception": "Laukia vadovo patvirtinimo",
+        "scope": "Filialų, kuriuos galite matyti, prašymai"
+      },
+      "cards": {
+        "pendingAuthorization": {
+          "title": "Laukia patvirtinimo",
+          "scope": "Šiandienos paketai, įskaitant dar nepateiktus"
+        },
+        "awaitingTransmission": {
+          "title": "Patvirtinti, laukia perdavimo",
+          "scope": "Šiandienos paketai, kurie nebuvo išsiųsti bankui"
+        },
+        "pendingResponses": {
+          "title": "Laukiama banko atsakymų",
+          "scope": "Bet kurios dienos išsiųsti paketai be galutinio atsakymo"
+        },
+        "rejectedOrFailed": {
+          "title": "Atmesti arba nepavykę paketai",
+          "scope": "Šiandienos paketai"
+        },
+        "reconciliation": {
+          "title": "Reikia sutikrinti",
+          "scope": "Bet kurios dienos operacijos"
+        },
+        "issues": {
+          "title": "Neišspręstos apdorojimo problemos",
+          "scope": "Bet kurios dienos problemos, kurias kas nors turi išspręsti"
+        }
+      },
+      "figure": {
+        "expiredBatches": "Neišsiųsti ankstesnėmis dienomis",
+        "unknownOutcomes": "Nežinomas rezultatas",
+        "rejectedBatches": "Atmesti",
+        "failedBatches": "Nepavykę",
+        "rejectedMovements": "Atmestos operacijos",
+        "waitingRetries": "Laukia pakartojimo"
+      },
+      "integrationHelp": {
+        "NOT_CONFIGURED": "Galiojančios konfigūracijos nėra.",
+        "DISABLED": "Išjungta dabartinėje konfigūracijoje.",
+        "UNAVAILABLE": "Keistis duomenimis negalima, kol neišspręstos toliau nurodytos problemos.",
+        "TEST": "Parengta bandomajai aplinkai, ne tikriems mokėjimams.",
+        "PRODUCTION": "Parengta gamybinei aplinkai. Tai nepatvirtina, kad bankas atsako."
+      }
+    },
+    "inbox": {
+      "view": "Rodomi prašymai",
+      "checker": "Tikrintojo dėžutė",
+      "mine": "Mano prašymai",
+      "search": "Ieškoti pagal nuorodą",
+      "referenceInvalid": "Naudokite tik raides, skaitmenis ir . _ : -",
+      "loading": "Įkeliami prašymai…",
+      "review": "Peržiūrėti",
+      "own": "Jūsų prašymas",
+      "viewOnly": "Tik peržiūra",
+      "emptyChecker": "Niekas nelaukia tikrintojo.",
+      "emptyMine": "Nepateikėte jokių prašymų.",
+      "noMatches": "Nė vienas prašymas neatitinka filtrų."
+    },
+    "detail": {
+      "title": "Patvirtinimo prašymas",
+      "back": "Grįžti į dėžutę",
+      "loading": "Įkeliamas prašymas…",
+      "batch": "Paketo duomenys",
+      "totals": "Sumos pagal operacijos tipą",
+      "signatures": "Parašai",
+      "maker": "Rengėjas",
+      "checker": "Tikrintojas",
+      "executive": "Vadovas",
+      "notSigned": "Dar nepasirašyta",
+      "limits": "Rizika ir limitai",
+      "noLimits": "Nepavyko įvertinti limitų.",
+      "transactions": "Operacijos",
+      "loadingTransactions": "Įkeliamos operacijos…",
+      "masked": "Kliento, paskolos ir gavėjo duomenys paslėpti, nes neturite leidimo matyti klientų.",
+      "withheld": "Paslėpta",
+      "history": "Istorija",
+      "moreHistory": "Rodyti daugiau",
+      "changedTo": "pakeista į",
+      "system": "Sistema",
+      "notPaid": "Patvirtinta nereiškia apmokėta: šis paketas nebuvo išsiųstas bankui.",
+      "own": "Šį prašymą pateikėte jūs, todėl jį turi peržiūrėti kitas naudotojas.",
+      "noPermission": "Galite matyti šį prašymą, bet neturite leidimo jo patvirtinti.",
+      "notPermitted": "Dabartinės būsenos prašymo spręsti negalite.",
+      "waitingForExecutive": "Tikrintojas patvirtino. Dabar dėl išimties turi nuspręsti vadovas."
+    },
+    "decision": {
+      "reason": "Priežastis",
+      "reasonOptional": "Komentaras (neprivaloma)",
+      "reasonRequired": "Įveskite priežastį.",
+      "reasonTooLong": "Naudokite ne daugiau kaip {{max}} simbolių.",
+      "sendsNothing": "Jūsų sprendimas nieko nesiunčia bankui.",
+      "sending": "Siunčiamas jūsų sprendimas…",
+      "unknown": "Serveris nepatvirtino jūsų sprendimo, todėl jis galėjo būti įrašytas arba ne. Patikrinkite prašymą arba siųskite tą patį sprendimą dar kartą: jis įskaitomas tik vieną kartą.",
+      "check": "Patikrinti prašymą",
+      "sendAgain": "Siųsti dar kartą",
+      "stillPending": "Prašymas vis dar laukia.",
+      "noLongerPending": "Prašymas nebelaukia. Dabartinė būsena rodoma toliau.",
+      "signInChanged": "Jūsų prisijungimo seansas pasikeitė. Atidarykite šį prašymą dar kartą ir jį peržiūrėkite.",
+      "reviewAgain": "Prašymas įkeltas iš naujo. Prieš nuspręsdami jį peržiūrėkite.",
+      "reviewed": "Peržiūrėjau",
+      "title": {
+        "APPROVE": "Patvirtinti paketą",
+        "REFER": "Perduoti paketą vadovui",
+        "REJECT": "Atmesti paketą"
+      },
+      "explanation": {
+        "APPROVE": "Patvirtinate šį paketą kaip tikrintojas. Dabar bankui niekas nesiunčiama ir lėšos nejuda.",
+        "REFER": "Šis paketas viršija limitus. Jūsų patvirtinimas perduoda jį vadovui, kuris priima galutinį sprendimą. Dabar bankui niekas nesiunčiama.",
+        "REJECT": "Paketas atšaukiamas, o jo operacijos atlaisvinamos, kad rengėjas galėtų jas pataisyti ir pateikti naują paketą."
+      },
+      "confirm": {
+        "APPROVE": "Patvirtinti",
+        "REFER": "Patvirtinti ir perduoti",
+        "REJECT": "Atmesti"
+      },
+      "done": {
+        "AUTHORIZED": "Paketas patvirtintas. Bankui nieko neišsiųsta.",
+        "PENDING_EXCEPTION": "Jūsų patvirtinimas įrašytas. Dabar paketas laukia vadovo.",
+        "REJECTED": "Paketas atmestas. Jo operacijas galima pataisyti ir pateikti naujame pakete.",
+        "VOIDED": "Prašymas atsiimtas."
+      },
+      "refused": {
+        "conflict": "Prašymas pasikeitė arba kažkas nusprendė pirmiau. Jūsų sprendimas neįrašytas.",
+        "configuration_changed": "Pateikus šį prašymą iždo konfigūracija pasikeitė. Jūsų sprendimas neįrašytas.",
+        "content_changed": "Pateikto paketo turinys pasikeitė. Jūsų sprendimas neįrašytas.",
+        "authorization_expired": "Šio paketo patvirtinimo laikas baigėsi. Jūsų sprendimas neįrašytas.",
+        "limits_not_evaluated": "Nepavyko įvertinti šio paketo limitų. Jūsų sprendimas neįrašytas.",
+        "authorization_not_found": "Šio prašymo nebėra arba jis priklauso filialui, kurio negalite matyti.",
+        "self_approval": "Negalite spręsti dėl paties pateikto prašymo.",
+        "limit_exceeded": "Paketas viršija limitą, kurio niekas negali viršyti. Jūsų sprendimas neįrašytas.",
+        "limit_not_configured": "Šiam paketui taikomas limitas nenustatytas. Jūsų sprendimas neįrašytas.",
+        "other": "Jūsų sprendimas neįrašytas."
+      }
+    },
+    "batch": {
+      "title": "Iždo paketas",
+      "back": "Grįžti į suvestinę",
+      "loading": "Įkeliamas paketas…",
+      "daily": "Sudarytas dienos proceso",
+      "manual": "Ne dienos proceso dalis",
+      "officeUnknown": "Rodoma pateikus paketą",
+      "file": "Banko failas",
+      "noFile": "Nesukurtas",
+      "issue": "Apdorojimo problema",
+      "openRequest": "Atidaryti patvirtinimo prašymą",
+      "noRequest": "Šis paketas nepateiktas tvirtinti.",
+      "results": "Operacijos pagal būseną",
+      "outcomes": "Apdorojimo žingsniai",
+      "noOutcomes": "Žingsnių dar neužregistruota"
+    },
+    "codes": {
+      "authorization": {
+        "NOT_REQUIRED": "Nereikalingas",
+        "UNSUBMITTED": "Nepateiktas",
+        "PENDING_CHECKER": "Laukia tikrintojo",
+        "PENDING_EXCEPTION": "Laukia vadovo",
+        "AUTHORIZED": "Patvirtintas",
+        "REJECTED": "Atmestas",
+        "VOIDED": "Atsiimtas"
+      },
+      "processing": {
+        "DRAFT": "Juodraštis",
+        "READY_FOR_TRANSMISSION": "Paruoštas siųsti",
+        "TRANSMITTING": "Siunčiamas",
+        "TRANSMITTED": "Išsiųstas",
+        "ACKNOWLEDGED": "Gautas banke",
+        "UNCERTAIN": "Nežinomas rezultatas",
+        "ACCEPTED": "Banko priimtas",
+        "SETTLED": "Atsiskaityta",
+        "REJECTED": "Atmestas",
+        "FAILED": "Nepavyko",
+        "CANCELLED": "Atšauktas"
+      },
+      "risk": {
+        "GREEN": "Žema (žalia)",
+        "AMBER": "Vidutinė (geltona)",
+        "RED": "Aukšta (raudona)",
+        "UNAVAILABLE": "Nėra duomenų"
+      },
+      "requirement": {
+        "STANDARD": "Vieno tikrintojo patvirtinimas",
+        "REINFORCED": "Vieno tikrintojo patvirtinimas nurodant priežastį",
+        "EXCEPTION": "Tikrintojo ir vadovo patvirtinimas nurodant priežastis"
+      },
+      "reason": {
+        "SERVICE_NOT_CONFIGURED": "Paslaugai nenustatyti limitai"
+      },
+      "problem": {
+        "CONFIGURATION_CHANGED": "Konfigūracija pasikeitė",
+        "AUTHORIZATION_EXPIRED": "Baigėsi laikas",
+        "CONTENT_CHANGED": "Turinys pasikeitė",
+        "LIMITS_NOT_EVALUATED": "Limitai neįvertinti"
+      },
+      "problemDetail": {
+        "CONFIGURATION_CHANGED": "Pateikus šį prašymą iždo konfigūracija pasikeitė, todėl jo patvirtinti nebegalima. Rengėjas turi pateikti naują paketą.",
+        "AUTHORIZATION_EXPIRED": "Šio paketo patvirtinimo laikas baigėsi, todėl jo patvirtinti nebegalima. Rengėjas turi pateikti naują paketą.",
+        "CONTENT_CHANGED": "Paketo turinys nebe toks, koks buvo pateiktas, todėl jo patvirtinti negalima.",
+        "LIMITS_NOT_EVALUATED": "Nepavyko įvertinti šio paketo limitų, todėl jo patvirtinti negalima."
+      },
+      "integrationProblem": {
+        "NOT_CONFIGURED": "Patvirtintos konfigūracijos nėra.",
+        "TRANSMISSION_DISABLED": "Perdavimas išjungtas.",
+        "EXCHANGE_NOT_INSTALLED": "Failų mainai serveryje neįdiegti.",
+        "TRANSPORT_PROFILE_NOT_AVAILABLE": "Serveris neturi ryšio su banku nustatymų.",
+        "TRANSPORT_ENVIRONMENT_MISMATCH": "Ryšio nustatymai priklauso kitai aplinkai.",
+        "STP_DISABLED": "STP išjungtas.",
+        "STP_NOT_INSTALLED": "STP ryšys serveryje neįdiegtas.",
+        "STP_PROFILE_NOT_AVAILABLE": "Serveris neturi ryšio su STP nustatymų.",
+        "STP_ENVIRONMENT_MISMATCH": "STP nustatymai priklauso kitai aplinkai.",
+        "STP_CONTRACT_NOT_AVAILABLE": "Nustatyta STP sąsajos versija neprieinama.",
+        "STP_CONTRACT_NOT_CERTIFIED": "STP sąsajos versija nesertifikuota šiai aplinkai.",
+        "STP_SECRET_NOT_AVAILABLE": "Serveris neturi STP pasirašymo rakto."
+      },
+      "limit": {
+        "TRANSACTION": "Didžiausia operacija",
+        "BATCH": "Paketo suma",
+        "ITEM": "Paketo operacijos",
+        "DAILY": "Dienos suma",
+        "DAILY_OPERATION": "Dienos operacijos"
+      },
+      "outcome": {
+        "WITHIN": "Neviršija limito",
+        "WARNING": "Pasiektas įspėjimo lygis",
+        "EXCEEDED": "Viršija limitą",
+        "PROHIBITED": "Viršija absoliutų maksimumą",
+        "NOT_CONFIGURED": "Nenustatyta"
+      },
+      "classification": {
+        "CUSTOMER": "Klientų lėšos",
+        "ENTITY": "Įstaigos lėšos",
+        "CREDIT_ACCESSORY": "Kredito priedai",
+        "ADMINISTRATIVE": "Administracinės",
+        "UNCLASSIFIED": "Neklasifikuota"
+      },
+      "channel": {
+        "BANORTE": "Banorte",
+        "STP": "STP",
+        "INTERNAL": "Vidinis"
+      },
+      "transactionType": {
+        "REFERENCED_DEPOSIT": "Įnašas su nuoroda",
+        "CUSTOMER_WITHDRAWAL": "Kliento išėmimas",
+        "CREDIT_DISBURSEMENT": "Kredito išmokėjimas",
+        "STP_INCOMING": "Gautas STP",
+        "STP_OUTGOING": "Išsiųstas STP",
+        "CREDIT_ACCESSORY": "Kredito priedas",
+        "OPERATIONAL_INCOME": "Veiklos pajamos",
+        "OPERATIONAL_EXPENSE": "Veiklos išlaidos",
+        "SUPPLIER_PAYMENT": "Mokėjimas tiekėjui",
+        "SERVICE_PAYMENT": "Mokėjimas už paslaugą",
+        "INTERNAL_TREASURY_MOVEMENT": "Vidinis iždo pervedimas",
+        "PAYROLL": "Darbo užmokestis",
+        "OTHER_ADMINISTRATIVE": "Kita administracinė",
+        "UNCLASSIFIED": "Neklasifikuota"
+      },
+      "action": {
+        "APPROVE": "Patvirtinti",
+        "REFER": "Perduoti",
+        "REJECT": "Atmesti"
+      },
+      "decision": {
+        "APPROVED": "Patvirtinta",
+        "REJECTED": "Atmesta"
+      },
+      "event": {
+        "BATCH_CREATED": "Paketas sukurtas",
+        "STATUS_CHANGED": "Būsena pakeista",
+        "FILE_REGISTERED": "Banko failas užregistruotas",
+        "ITEM_RESULT_RECORDED": "Operacijos rezultatas įrašytas",
+        "ATTEMPT_BLOCKED": "Bandymas užblokuotas",
+        "FUNDS_HELD": "Lėšos rezervuotos",
+        "FUNDS_RELEASED": "Lėšos atlaisvintos",
+        "RETRY_REQUESTED": "Paprašyta pakartoti",
+        "ISSUE_CLOSED": "Problema uždaryta",
+        "STATEMENT_DECIDED": "Banko išrašas sutikrintas",
+        "SETTLEMENT_BOOKED": "Atsiskaitymas užregistruotas apskaitoje"
+      },
+      "integration": {
+        "NOT_CONFIGURED": "Nenustatyta",
+        "DISABLED": "Išjungta",
+        "UNAVAILABLE": "Neprieinama",
+        "TEST": "Bandomoji aplinka",
+        "PRODUCTION": "Parengta gamybinei aplinkai",
+        "STOPPED": "Nesuplanuota",
+        "NOT_RUN": "Vykdymų dar nėra"
+      },
+      "job": {
+        "DAILY_BATCH": "Dienos paketai",
+        "AGENT_CYCLE": "Agento ciklas",
+        "END_OF_DAY": "Dienos uždarymas"
+      },
+      "run": {
+        "RUNNING": "Vykdoma",
+        "COMPLETED": "Baigta",
+        "COMPLETED_WITH_EXCEPTIONS": "Baigta su išimtimis",
+        "FAILED": "Nepavyko",
+        "INTERRUPTED": "Nutraukta"
+      },
+      "day": {
+        "FAILED_PROCESSING": "Apdorojimas nepavyko",
+        "PENDING_AUTHORIZATION": "Laukia patvirtinimo",
+        "PENDING_BANK_RESPONSE": "Laukia banko atsakymo",
+        "COMPLETED_WITH_EXCEPTIONS": "Baigta su išimtimis",
+        "RECONCILIATION_REQUIRED": "Reikia sutikrinti",
+        "COMPLETED": "Baigta"
+      },
+      "environment": {
+        "DISABLED": "Nėra",
+        "TEST": "Bandomoji",
+        "PRODUCTION": "Gamybinė"
+      },
+      "file": {
+        "GENERATED": "Sukurtas",
+        "ENCRYPTED": "Užšifruotas",
+        "PUBLISHING": "Pristatomas",
+        "PUBLISHED": "Pristatytas bankui",
+        "OUTCOME_UNKNOWN": "Pristatymas nepatvirtintas",
+        "FAILED": "Nepavyko",
+        "ARCHIVED": "Suarchyvuotas"
+      },
+      "issue": {
+        "WAITING": "Laukia pakartojimo",
+        "OPEN": "Atidaryta",
+        "CLOSED": "Uždaryta"
+      },
+      "stage": {
+        "PREPARATION": "Paketo rengimas",
+        "OUTBOUND": "Siuntimas bankui",
+        "INBOUND": "Gavimas iš banko",
+        "RESPONSES": "Banko atsakymai",
+        "RECONCILIATION": "Sutikrinimas",
+        "DAY_SUMMARY": "Dienos uždarymo suvestinė"
+      },
+      "result": {
+        "SUCCEEDED": "Baigta",
+        "RETRY_SCHEDULED": "Bus kartojama",
+        "REVIEW_REQUIRED": "Reikia peržiūrėti",
+        "FAILED": "Nepavyko",
+        "NOT_RUN": "Nevykdyta"
+      }
+    }
   }
 }

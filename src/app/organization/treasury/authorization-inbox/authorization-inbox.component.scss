@@ -1,0 +1,72 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+@use '../shared/treasury';
+
+mat-card {
+  @include treasury.panel;
+
+  padding: 0;
+}
+
+mat-card-content,
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.filters {
+  @include treasury.filters;
+}
+
+.clear {
+  justify-self: start;
+}
+
+.message {
+  @include treasury.message;
+}
+
+/* Keeps its place while nothing loads, so that the table does not jump. */
+.progress {
+  height: 4px;
+}
+
+.table {
+  @include treasury.table(1120px);
+
+  .mat-column-businessDate,
+  .mat-column-actions .secondary {
+    white-space: nowrap;
+  }
+
+  .mat-column-submittedAt {
+    min-width: 128px;
+  }
+}
+
+.selected {
+  background: var(--ds-blue-50);
+}
+
+.empty {
+  @include treasury.empty;
+}
+
+mat-paginator {
+  background: transparent;
+}

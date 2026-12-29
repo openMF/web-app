@@ -1,0 +1,233 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+@use '../shared/treasury';
+
+.page,
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page {
+  gap: 24px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: -16px;
+}
+
+.progress {
+  height: 4px;
+}
+
+.message {
+  @include treasury.message;
+}
+
+.heading {
+  @include treasury.heading;
+}
+
+.secondary {
+  color: var(--ds-text-2);
+  font-size: 0.8125rem;
+}
+
+.cards {
+  @include treasury.columns(320px);
+
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    @include treasury.panel;
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--ds-text-2);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  mat-icon {
+    flex-shrink: 0;
+    color: var(--ds-blue-700);
+  }
+
+  strong {
+    display: block;
+    font-size: 1.75rem;
+    font-weight: 600;
+    line-height: 1.25;
+
+    &.unavailable {
+      color: var(--ds-text-2);
+      font-size: 1rem;
+    }
+  }
+
+  p {
+    margin: 0;
+    color: var(--ds-text-2);
+    font-size: 0.8125rem;
+  }
+
+  b {
+    color: var(--ds-text-1);
+  }
+
+  a {
+    @include treasury.link;
+
+    margin-top: auto;
+  }
+}
+
+.figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+
+  span {
+    color: var(--ds-text-2);
+    font-size: 0.8125rem;
+  }
+}
+
+.panel {
+  @include treasury.panel;
+
+  gap: 16px;
+
+  h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+.integrations,
+.separation {
+  @include treasury.columns(256px);
+}
+
+.integrations {
+  .panel {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  p {
+    margin: 0;
+    color: var(--ds-text-2);
+    font-size: 0.8125rem;
+  }
+
+  dl {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+
+    div {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0 16px;
+    }
+  }
+
+  dt {
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  ul {
+    margin: 0;
+    padding-inline-start: 24px;
+  }
+}
+
+.runs,
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.runs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.rows li {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ds-border);
+
+  &:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 16px;
+  }
+
+  strong {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.filters {
+  @include treasury.filters;
+}
+
+.clear {
+  justify-self: start;
+}
+
+.table {
+  @include treasury.table(960px);
+}
+
+.empty {
+  @include treasury.empty;
+}
+
+mat-paginator {
+  background: transparent;
+}

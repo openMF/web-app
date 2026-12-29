@@ -14546,5 +14546,451 @@
       "partlySaved": "Byla uložena jen část změn. Pro dokončení uložte znovu.",
       "outcomeUnknown": "Server nepotvrdil poslední změnu, takže mohla, ale nemusela být uložena. Než provedete další změny, vraťte se na seznam a službu znovu otevřete."
     }
+  },
+  "treasury": {
+    "title": "Operace treasury",
+    "description": "Sledujte dnešní dávky treasury a zkontrolujte ty, které vyžadují vaši autorizaci.",
+    "nav": {
+      "dashboard": "Přehled",
+      "inbox": "Schránka autorizací"
+    },
+    "filters": {
+      "all": "Vše",
+      "clear": "Vymazat filtry",
+      "dateInvalid": "Zadejte platné datum."
+    },
+    "fields": {
+      "request": "Žádost",
+      "requestNumber": "Žádost č. {{id}}",
+      "batch": "Dávka",
+      "reference": "Reference",
+      "businessDate": "Obchodní datum",
+      "office": "Pobočka",
+      "service": "Služba",
+      "channel": "Kanál",
+      "classification": "Klasifikace",
+      "transactionType": "Typ transakce",
+      "currency": "Měna",
+      "amount": "Částka",
+      "transactions": "Transakce",
+      "transactionCount": "Transakce: {{count}}",
+      "submitted": "Odesláno",
+      "risk": "Riziko",
+      "requirement": "Požadovaná autorizace",
+      "authorizationStatus": "Stav autorizace",
+      "processingStatus": "Stav zpracování",
+      "permittedActions": "Vaše akce",
+      "account": "Účet",
+      "policy": "Reference zásad",
+      "configurationVersion": "Verze konfigurace",
+      "contentHash": "Otisk obsahu (SHA-256)",
+      "authorizedAmount": "Autorizovaná částka",
+      "limit": "Limit",
+      "evaluated": "Vyhodnoceno",
+      "warning": "Upozornění od",
+      "maximum": "Maximum",
+      "ceiling": "Absolutní maximum",
+      "outcome": "Výsledek",
+      "customer": "Klient",
+      "clientNumber": "Klient č. {{id}}",
+      "loanNumber": "Úvěr č. {{id}}",
+      "destination": "Cílový účet"
+    },
+    "errors": {
+      "load": "Informace se nepodařilo načíst.",
+      "showingEarlier": "Nadále se zobrazují poslední přijaté informace.",
+      "filters": "Server tyto filtry nepřijal. Vymažte je a zkuste to znovu.",
+      "forbidden": "Nemáte oprávnění zobrazit tyto informace.",
+      "headOffice": "Tyto informace mohou zobrazit pouze uživatelé centrály.",
+      "notFound": "Tento záznam neexistuje nebo patří pobočce, kterou nemůžete zobrazit.",
+      "notInstalled": "Operace treasury nejsou na tomto serveru k dispozici."
+    },
+    "dashboard": {
+      "loading": "Načítání přehledu…",
+      "updatedAt": "Aktualizováno: {{time}}",
+      "branchOnly": "Údaje o zpracování, integrace a denní dávky jsou určeny pouze uživatelům centrály. Žádosti své pobočky můžete zkontrolovat ve schránce.",
+      "openInbox": "Otevřít schránku",
+      "figures": "Údaje treasury",
+      "unavailable": "Není k dispozici",
+      "integrations": "Stav integrací",
+      "hostToHost": "Banorte Host-to-Host",
+      "stp": "STP (SPEI)",
+      "agent": "Agent treasury",
+      "daily": "Denní zpracování",
+      "environment": "Prostředí",
+      "ordersAwaitingAnswer": "Příkazy čekající na odpověď",
+      "unknownOrders": "Příkazy s neznámým výsledkem",
+      "agentInterval": "Nastaveno na spuštění každých {{minutes}} minut",
+      "lastAttempt": "Poslední spuštění",
+      "lastSuccess": "Poslední úspěšné spuštění",
+      "nextRun": "Další spuštění",
+      "never": "Zatím žádné",
+      "dailyEnabled": "Denní dávky jsou zapnuté.",
+      "dailyDisabled": "Denní dávky jsou vypnuté.",
+      "cutoff": "Čas uzávěrky",
+      "deadline": "Lhůta pro autorizaci",
+      "transmission": "Čas přenosu",
+      "timezone": "Časové pásmo",
+      "lastEndOfDay": "Poslední uzávěrka dne",
+      "runs": "Nedávná spuštění",
+      "noRuns": "Zatím žádná spuštění",
+      "batchesProcessed": "Zpracované dávky: {{count}}",
+      "separation": "Oddělení prostředků",
+      "separationDay": "Obchodní datum {{date}}, uzavřeno {{time}}",
+      "external": "Zaznamenáno mimo dávku",
+      "noMovements": "Žádné transakce",
+      "noDay": "Zatím nebylo uzavřeno žádné obchodní datum. Tyto součty se zobrazí po uzávěrce dne.",
+      "batches": "Denní dávky",
+      "batchesHelp": "Otevřete dávku a zobrazte její pobočku, průběh a žádost o autorizaci.",
+      "loadingBatches": "Načítání dávek…",
+      "scope": "Zobrazené dávky",
+      "scopeDaily": "Denní dávky",
+      "scopeAll": "Všechny dávky",
+      "noBatches": "Zatím nejsou žádné denní dávky.",
+      "noMatches": "Filtrům neodpovídá žádná dávka.",
+      "branchCards": {
+        "checker": "Čeká na autorizaci",
+        "exception": "Čeká na schválení vedením",
+        "scope": "Žádosti poboček, které můžete zobrazit"
+      },
+      "cards": {
+        "pendingAuthorization": {
+          "title": "Čeká na autorizaci",
+          "scope": "Dnešní dávky včetně dosud neodeslaných"
+        },
+        "awaitingTransmission": {
+          "title": "Autorizováno, čeká na přenos",
+          "scope": "Dnešní dávky, které nebyly odeslány bance"
+        },
+        "pendingResponses": {
+          "title": "Čekající odpovědi banky",
+          "scope": "Odeslané dávky ze všech dnů bez konečné odpovědi"
+        },
+        "rejectedOrFailed": {
+          "title": "Zamítnuté nebo neúspěšné dávky",
+          "scope": "Dnešní dávky"
+        },
+        "reconciliation": {
+          "title": "K odsouhlasení",
+          "scope": "Transakce ze všech dnů"
+        },
+        "issues": {
+          "title": "Otevřené problémy zpracování",
+          "scope": "Problémy ze všech dnů, které musí někdo vyřešit"
+        }
+      },
+      "figure": {
+        "expiredBatches": "Neodeslané z dřívějších dnů",
+        "unknownOutcomes": "Neznámý výsledek",
+        "rejectedBatches": "Zamítnuté",
+        "failedBatches": "Neúspěšné",
+        "rejectedMovements": "Zamítnuté transakce",
+        "waitingRetries": "Čeká na opakování"
+      },
+      "integrationHelp": {
+        "NOT_CONFIGURED": "Není v platnosti žádná konfigurace.",
+        "DISABLED": "V aktuální konfiguraci vypnuto.",
+        "UNAVAILABLE": "Dokud se nevyřeší níže uvedené problémy, nelze nic vyměňovat.",
+        "TEST": "Nastaveno pro testovací prostředí, ne pro skutečné platby.",
+        "PRODUCTION": "Nastaveno pro produkci. To nepotvrzuje, že banka odpovídá."
+      }
+    },
+    "inbox": {
+      "view": "Zobrazené žádosti",
+      "checker": "Schránka schvalovatele",
+      "mine": "Moje žádosti",
+      "search": "Hledat podle reference",
+      "referenceInvalid": "Použijte pouze písmena, číslice a . _ : -",
+      "loading": "Načítání žádostí…",
+      "review": "Zkontrolovat",
+      "own": "Vaše žádost",
+      "viewOnly": "Pouze zobrazení",
+      "emptyChecker": "Nic nečeká na schvalovatele.",
+      "emptyMine": "Neodeslali jste žádné žádosti.",
+      "noMatches": "Filtrům neodpovídá žádná žádost."
+    },
+    "detail": {
+      "title": "Žádost o autorizaci",
+      "back": "Zpět do schránky",
+      "loading": "Načítání žádosti…",
+      "batch": "Podrobnosti dávky",
+      "totals": "Součty podle typu transakce",
+      "signatures": "Podpisy",
+      "maker": "Zpracovatel",
+      "checker": "Schvalovatel",
+      "executive": "Vedení",
+      "notSigned": "Dosud nepodepsáno",
+      "limits": "Riziko a limity",
+      "noLimits": "Limity se nepodařilo vyhodnotit.",
+      "transactions": "Transakce",
+      "loadingTransactions": "Načítání transakcí…",
+      "masked": "Údaje o klientovi, úvěru a cíli jsou skryté, protože nemáte oprávnění zobrazit klienty.",
+      "withheld": "Skryto",
+      "history": "Historie",
+      "moreHistory": "Zobrazit další",
+      "changedTo": "změněno na",
+      "system": "Systém",
+      "notPaid": "Autorizováno neznamená zaplaceno: tato dávka nebyla odeslána bance.",
+      "own": "Tuto žádost jste odeslali vy, proto ji musí zkontrolovat jiný uživatel.",
+      "noPermission": "Tuto žádost můžete zobrazit, ale nemáte oprávnění ji autorizovat.",
+      "notPermitted": "V aktuálním stavu nemůžete o této žádosti rozhodnout.",
+      "waitingForExecutive": "Schvalovatel schválil. Nyní musí o výjimce rozhodnout vedení."
+    },
+    "decision": {
+      "reason": "Důvod",
+      "reasonOptional": "Komentář (nepovinný)",
+      "reasonRequired": "Zadejte důvod.",
+      "reasonTooLong": "Použijte nejvýše {{max}} znaků.",
+      "sendsNothing": "Vaše rozhodnutí nic neodesílá bance.",
+      "sending": "Odesílání vašeho rozhodnutí…",
+      "unknown": "Server vaše rozhodnutí nepotvrdil, takže mohlo, ale nemuselo být zaznamenáno. Zkontrolujte žádost nebo odešlete stejné rozhodnutí znovu: započítá se jen jednou.",
+      "check": "Zkontrolovat žádost",
+      "sendAgain": "Odeslat znovu",
+      "stillPending": "Žádost stále čeká.",
+      "noLongerPending": "Žádost již nečeká. Její aktuální stav je zobrazen níže.",
+      "signInChanged": "Vaše relace přihlášení se změnila. Otevřete žádost znovu a zkontrolujte ji.",
+      "reviewAgain": "Žádost byla znovu načtena. Než rozhodnete, zkontrolujte ji.",
+      "reviewed": "Zkontrolováno",
+      "title": {
+        "APPROVE": "Schválit dávku",
+        "REFER": "Předat dávku vedení",
+        "REJECT": "Zamítnout dávku"
+      },
+      "explanation": {
+        "APPROVE": "Autorizujete tuto dávku jako schvalovatel. Nyní se bance nic neodesílá a žádné prostředky se nepřesouvají.",
+        "REFER": "Tato dávka překračuje své limity. Vaše schválení ji předá vedení, které rozhodne s konečnou platností. Nyní se bance nic neodesílá.",
+        "REJECT": "Dávka se zruší a její transakce se uvolní, aby je zpracovatel mohl opravit a odeslat novou dávku."
+      },
+      "confirm": {
+        "APPROVE": "Schválit",
+        "REFER": "Schválit a předat",
+        "REJECT": "Zamítnout"
+      },
+      "done": {
+        "AUTHORIZED": "Dávka je autorizována. Bance nebylo nic odesláno.",
+        "PENDING_EXCEPTION": "Vaše schválení bylo zaznamenáno. Dávka nyní čeká na vedení.",
+        "REJECTED": "Dávka byla zamítnuta. Její transakce lze opravit a odeslat v nové dávce.",
+        "VOIDED": "Žádost byla stažena."
+      },
+      "refused": {
+        "conflict": "Žádost se změnila nebo někdo jiný rozhodl dříve. Vaše rozhodnutí nebylo zaznamenáno.",
+        "configuration_changed": "Konfigurace treasury se po odeslání této žádosti změnila. Vaše rozhodnutí nebylo zaznamenáno.",
+        "content_changed": "Obsah dávky se po odeslání změnil. Vaše rozhodnutí nebylo zaznamenáno.",
+        "authorization_expired": "Lhůta pro autorizaci této dávky vypršela. Vaše rozhodnutí nebylo zaznamenáno.",
+        "limits_not_evaluated": "Limity této dávky se nepodařilo vyhodnotit. Vaše rozhodnutí nebylo zaznamenáno.",
+        "authorization_not_found": "Tato žádost již neexistuje nebo patří pobočce, kterou nemůžete zobrazit.",
+        "self_approval": "Nemůžete rozhodnout o žádosti, kterou jste sami odeslali.",
+        "limit_exceeded": "Dávka překračuje limit, který nikdo nesmí překročit. Vaše rozhodnutí nebylo zaznamenáno.",
+        "limit_not_configured": "Limit platný pro tuto dávku není nastaven. Vaše rozhodnutí nebylo zaznamenáno.",
+        "other": "Vaše rozhodnutí nebylo zaznamenáno."
+      }
+    },
+    "batch": {
+      "title": "Dávka treasury",
+      "back": "Zpět na přehled",
+      "loading": "Načítání dávky…",
+      "daily": "Vytvořeno denním procesem",
+      "manual": "Není součástí denního procesu",
+      "officeUnknown": "Zobrazí se po odeslání dávky",
+      "file": "Bankovní soubor",
+      "noFile": "Nevytvořen",
+      "issue": "Problém zpracování",
+      "openRequest": "Otevřít žádost o autorizaci",
+      "noRequest": "Tato dávka nebyla odeslána k autorizaci.",
+      "results": "Transakce podle stavu",
+      "outcomes": "Kroky zpracování",
+      "noOutcomes": "Zatím nejsou zaznamenány žádné kroky"
+    },
+    "codes": {
+      "authorization": {
+        "NOT_REQUIRED": "Není vyžadována",
+        "UNSUBMITTED": "Neodesláno",
+        "PENDING_CHECKER": "Čeká na schvalovatele",
+        "PENDING_EXCEPTION": "Čeká na vedení",
+        "AUTHORIZED": "Autorizováno",
+        "REJECTED": "Zamítnuto",
+        "VOIDED": "Staženo"
+      },
+      "processing": {
+        "DRAFT": "Koncept",
+        "READY_FOR_TRANSMISSION": "Připraveno k odeslání",
+        "TRANSMITTING": "Odesílá se",
+        "TRANSMITTED": "Odesláno",
+        "ACKNOWLEDGED": "Přijato bankou",
+        "UNCERTAIN": "Neznámý výsledek",
+        "ACCEPTED": "Akceptováno bankou",
+        "SETTLED": "Vypořádáno",
+        "REJECTED": "Zamítnuto",
+        "FAILED": "Neúspěšné",
+        "CANCELLED": "Zrušeno"
+      },
+      "risk": {
+        "GREEN": "Nízké (zelená)",
+        "AMBER": "Střední (oranžová)",
+        "RED": "Vysoké (červená)",
+        "UNAVAILABLE": "Není k dispozici"
+      },
+      "requirement": {
+        "STANDARD": "Schválení jedním schvalovatelem",
+        "REINFORCED": "Schválení jedním schvalovatelem s uvedením důvodu",
+        "EXCEPTION": "Schválení schvalovatelem a vedením s uvedením důvodů"
+      },
+      "reason": {
+        "SERVICE_NOT_CONFIGURED": "Služba nemá nastavené limity"
+      },
+      "problem": {
+        "CONFIGURATION_CHANGED": "Konfigurace změněna",
+        "AUTHORIZATION_EXPIRED": "Vypršelo",
+        "CONTENT_CHANGED": "Obsah změněn",
+        "LIMITS_NOT_EVALUATED": "Limity nevyhodnoceny"
+      },
+      "problemDetail": {
+        "CONFIGURATION_CHANGED": "Konfigurace treasury se po odeslání této žádosti změnila, proto ji již nelze schválit. Zpracovatel musí odeslat novou dávku.",
+        "AUTHORIZATION_EXPIRED": "Lhůta pro autorizaci této dávky vypršela, proto ji již nelze schválit. Zpracovatel musí odeslat novou dávku.",
+        "CONTENT_CHANGED": "Obsah dávky již neodpovídá odeslanému, proto ji nelze schválit.",
+        "LIMITS_NOT_EVALUATED": "Limity této dávky se nepodařilo vyhodnotit, proto ji nelze schválit."
+      },
+      "integrationProblem": {
+        "NOT_CONFIGURED": "Neexistuje žádná schválená konfigurace.",
+        "TRANSMISSION_DISABLED": "Přenos je vypnutý.",
+        "EXCHANGE_NOT_INSTALLED": "Výměna souborů není na serveru nainstalována.",
+        "TRANSPORT_PROFILE_NOT_AVAILABLE": "Server nemá nastavení připojení k bance.",
+        "TRANSPORT_ENVIRONMENT_MISMATCH": "Nastavení připojení patří k jinému prostředí.",
+        "STP_DISABLED": "STP je vypnuté.",
+        "STP_NOT_INSTALLED": "Připojení STP není na serveru nainstalováno.",
+        "STP_PROFILE_NOT_AVAILABLE": "Server nemá nastavení připojení k STP.",
+        "STP_ENVIRONMENT_MISMATCH": "Nastavení STP patří k jinému prostředí.",
+        "STP_CONTRACT_NOT_AVAILABLE": "Nastavená verze rozhraní STP není k dispozici.",
+        "STP_CONTRACT_NOT_CERTIFIED": "Verze rozhraní STP není pro toto prostředí certifikována.",
+        "STP_SECRET_NOT_AVAILABLE": "Server nemá podpisový klíč STP."
+      },
+      "limit": {
+        "TRANSACTION": "Největší transakce",
+        "BATCH": "Částka dávky",
+        "ITEM": "Transakce v dávce",
+        "DAILY": "Částka za den",
+        "DAILY_OPERATION": "Transakce za den"
+      },
+      "outcome": {
+        "WITHIN": "V rámci limitu",
+        "WARNING": "Dosažena úroveň upozornění",
+        "EXCEEDED": "Nad limitem",
+        "PROHIBITED": "Nad absolutním maximem",
+        "NOT_CONFIGURED": "Není nastaveno"
+      },
+      "classification": {
+        "CUSTOMER": "Prostředky klientů",
+        "ENTITY": "Prostředky instituce",
+        "CREDIT_ACCESSORY": "Příslušenství úvěru",
+        "ADMINISTRATIVE": "Administrativní",
+        "UNCLASSIFIED": "Neklasifikováno"
+      },
+      "channel": {
+        "BANORTE": "Banorte",
+        "STP": "STP",
+        "INTERNAL": "Interní"
+      },
+      "transactionType": {
+        "REFERENCED_DEPOSIT": "Vklad s referencí",
+        "CUSTOMER_WITHDRAWAL": "Výběr klienta",
+        "CREDIT_DISBURSEMENT": "Čerpání úvěru",
+        "STP_INCOMING": "Příchozí STP",
+        "STP_OUTGOING": "Odchozí STP",
+        "CREDIT_ACCESSORY": "Příslušenství úvěru",
+        "OPERATIONAL_INCOME": "Provozní výnos",
+        "OPERATIONAL_EXPENSE": "Provozní náklad",
+        "SUPPLIER_PAYMENT": "Platba dodavateli",
+        "SERVICE_PAYMENT": "Platba za službu",
+        "INTERNAL_TREASURY_MOVEMENT": "Interní převod treasury",
+        "PAYROLL": "Mzdy",
+        "OTHER_ADMINISTRATIVE": "Ostatní administrativní",
+        "UNCLASSIFIED": "Neklasifikováno"
+      },
+      "action": {
+        "APPROVE": "Schválit",
+        "REFER": "Předat",
+        "REJECT": "Zamítnout"
+      },
+      "decision": {
+        "APPROVED": "Schváleno",
+        "REJECTED": "Zamítnuto"
+      },
+      "event": {
+        "BATCH_CREATED": "Dávka vytvořena",
+        "STATUS_CHANGED": "Stav změněn",
+        "FILE_REGISTERED": "Bankovní soubor zaevidován",
+        "ITEM_RESULT_RECORDED": "Výsledek transakce zaznamenán",
+        "ATTEMPT_BLOCKED": "Pokus zablokován",
+        "FUNDS_HELD": "Prostředky blokovány",
+        "FUNDS_RELEASED": "Prostředky uvolněny",
+        "RETRY_REQUESTED": "Vyžádáno opakování",
+        "ISSUE_CLOSED": "Problém uzavřen",
+        "STATEMENT_DECIDED": "Bankovní výpis spárován",
+        "SETTLEMENT_BOOKED": "Vypořádání zaúčtováno"
+      },
+      "integration": {
+        "NOT_CONFIGURED": "Není nastaveno",
+        "DISABLED": "Vypnuto",
+        "UNAVAILABLE": "Nedostupné",
+        "TEST": "Testovací prostředí",
+        "PRODUCTION": "Nastaveno pro produkci",
+        "STOPPED": "Není naplánováno",
+        "NOT_RUN": "Zatím žádná spuštění"
+      },
+      "job": {
+        "DAILY_BATCH": "Denní dávky",
+        "AGENT_CYCLE": "Cyklus agenta",
+        "END_OF_DAY": "Uzávěrka dne"
+      },
+      "run": {
+        "RUNNING": "Probíhá",
+        "COMPLETED": "Dokončeno",
+        "COMPLETED_WITH_EXCEPTIONS": "Dokončeno s výjimkami",
+        "FAILED": "Neúspěšné",
+        "INTERRUPTED": "Přerušeno"
+      },
+      "day": {
+        "FAILED_PROCESSING": "Zpracování se nezdařilo",
+        "PENDING_AUTHORIZATION": "Čeká na autorizaci",
+        "PENDING_BANK_RESPONSE": "Čeká na odpověď banky",
+        "COMPLETED_WITH_EXCEPTIONS": "Dokončeno s výjimkami",
+        "RECONCILIATION_REQUIRED": "Vyžaduje odsouhlasení",
+        "COMPLETED": "Dokončeno"
+      },
+      "environment": {
+        "DISABLED": "Žádné",
+        "TEST": "Test",
+        "PRODUCTION": "Produkce"
+      },
+      "file": {
+        "GENERATED": "Vytvořen",
+        "ENCRYPTED": "Zašifrován",
+        "PUBLISHING": "Doručuje se",
+        "PUBLISHED": "Doručen bance",
+        "OUTCOME_UNKNOWN": "Doručení nepotvrzeno",
+        "FAILED": "Neúspěšné",
+        "ARCHIVED": "Archivován"
+      },
+      "issue": {
+        "WAITING": "Čeká na opakování",
+        "OPEN": "Otevřený",
+        "CLOSED": "Uzavřený"
+      },
+      "stage": {
+        "PREPARATION": "Příprava dávky",
+        "OUTBOUND": "Odesílání bance",
+        "INBOUND": "Příjem z banky",
+        "RESPONSES": "Odpovědi banky",
+        "RECONCILIATION": "Odsouhlasení",
+        "DAY_SUMMARY": "Souhrn uzávěrky dne"
+      },
+      "result": {
+        "SUCCEEDED": "Dokončeno",
+        "RETRY_SCHEDULED": "Bude opakováno",
+        "REVIEW_REQUIRED": "Vyžaduje kontrolu",
+        "FAILED": "Neúspěšné",
+        "NOT_RUN": "Neprovedeno"
+      }
+    }
   }
 }

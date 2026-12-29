@@ -1,0 +1,53 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h2 mat-dialog-title>{{ 'treasury.decision.title.' + data.action | translate }}</h2>
+<mat-dialog-content>
+  <dl>
+    <div>
+      <dt>{{ 'treasury.fields.batch' | translate }}</dt>
+      <dd>{{ data.request.reference }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'treasury.fields.amount' | translate }}</dt>
+      <dd>
+        <strong>{{ data.request.amount | treasuryMoney: data.request.currencyCode }}</strong>
+      </dd>
+    </div>
+    <div>
+      <dt>{{ 'treasury.fields.transactions' | translate }}</dt>
+      <dd>{{ data.request.transactionCount }}</dd>
+    </div>
+    <div>
+      <dt>{{ 'treasury.fields.risk' | translate }}</dt>
+      <dd><mifosx-treasury-status group="risk" [code]="data.request.risk"></mifosx-treasury-status></dd>
+    </div>
+    <div class="wide">
+      <dt>{{ 'treasury.fields.requirement' | translate }}</dt>
+      <dd>{{ data.request.requirement | treasuryLabel: 'requirement' }}</dd>
+    </div>
+  </dl>
+  <p>{{ 'treasury.decision.explanation.' + data.action | translate }}</p>
+  <mat-form-field>
+    <mat-label>{{
+      (reasonRequired ? 'treasury.decision.reason' : 'treasury.decision.reasonOptional') | translate
+    }}</mat-label>
+    <textarea matInput rows="3" [formControl]="reason" [required]="reasonRequired"></textarea>
+    <mat-hint align="end">{{ reason.value.length }} / {{ maxLength }}</mat-hint>
+    <mat-error>{{
+      (reason.hasError('maxlength') ? 'treasury.decision.reasonTooLong' : 'treasury.decision.reasonRequired')
+        | translate: { max: maxLength }
+    }}</mat-error>
+  </mat-form-field>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>{{ 'labels.buttons.Cancel' | translate }}</button>
+  <button mat-flat-button type="button" [class]="data.action === 'REJECT' ? 'reject' : 'approve'" (click)="confirm()">
+    {{ 'treasury.decision.confirm.' + data.action | translate }}
+  </button>
+</mat-dialog-actions>

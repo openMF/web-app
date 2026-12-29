@@ -14683,5 +14683,451 @@
       "partlySaved": "Solo se guardaron algunos cambios. Guarde de nuevo para terminar.",
       "outcomeUnknown": "El servidor no confirmó el último cambio, por lo que podría no haberse guardado. Vuelva a la lista y abra el servicio de nuevo antes de hacer más cambios."
     }
+  },
+  "treasury": {
+    "title": "Operaciones de Tesorería",
+    "description": "Dé seguimiento a los lotes de tesorería del día y revise los que requieren su autorización.",
+    "nav": {
+      "dashboard": "Panel",
+      "inbox": "Bandeja de Autorización"
+    },
+    "filters": {
+      "all": "Todos",
+      "clear": "Limpiar filtros",
+      "dateInvalid": "Ingrese una fecha válida."
+    },
+    "fields": {
+      "request": "Solicitud",
+      "requestNumber": "Solicitud n.º {{id}}",
+      "batch": "Lote",
+      "reference": "Referencia",
+      "businessDate": "Fecha operativa",
+      "office": "Sucursal",
+      "service": "Servicio",
+      "channel": "Canal",
+      "classification": "Clasificación",
+      "transactionType": "Tipo de transacción",
+      "currency": "Moneda",
+      "amount": "Monto",
+      "transactions": "Transacciones",
+      "transactionCount": "Transacciones: {{count}}",
+      "submitted": "Enviada",
+      "risk": "Riesgo",
+      "requirement": "Autorización requerida",
+      "authorizationStatus": "Estado de autorización",
+      "processingStatus": "Estado de procesamiento",
+      "permittedActions": "Sus acciones",
+      "account": "Cuenta",
+      "policy": "Referencia de la política",
+      "configurationVersion": "Versión de la configuración",
+      "contentHash": "Huella del contenido (SHA-256)",
+      "authorizedAmount": "Monto autorizado",
+      "limit": "Límite",
+      "evaluated": "Evaluado",
+      "warning": "Advertencia desde",
+      "maximum": "Máximo",
+      "ceiling": "Máximo absoluto",
+      "outcome": "Resultado",
+      "customer": "Cliente",
+      "clientNumber": "Cliente n.º {{id}}",
+      "loanNumber": "Crédito n.º {{id}}",
+      "destination": "Cuenta de destino"
+    },
+    "errors": {
+      "load": "No se pudo cargar la información.",
+      "showingEarlier": "Se sigue mostrando la última información recibida.",
+      "filters": "El servidor no aceptó estos filtros. Límpielos e inténtelo de nuevo.",
+      "forbidden": "No tiene permiso para ver esta información.",
+      "headOffice": "Solo los usuarios de la oficina matriz pueden ver esta información.",
+      "notFound": "Este registro no existe o pertenece a una sucursal que usted no puede ver.",
+      "notInstalled": "Las operaciones de tesorería no están disponibles en este servidor."
+    },
+    "dashboard": {
+      "loading": "Cargando el panel…",
+      "updatedAt": "Actualizado: {{time}}",
+      "branchOnly": "Las cifras de procesamiento, las integraciones y los lotes diarios son solo para usuarios de la oficina matriz. Puede revisar las solicitudes de su sucursal en la bandeja.",
+      "openInbox": "Abrir la bandeja",
+      "figures": "Cifras de tesorería",
+      "unavailable": "No disponible",
+      "integrations": "Estado de las integraciones",
+      "hostToHost": "Banorte Host-to-Host",
+      "stp": "STP (SPEI)",
+      "agent": "Agente de tesorería",
+      "daily": "Proceso diario",
+      "environment": "Ambiente",
+      "ordersAwaitingAnswer": "Órdenes en espera de respuesta",
+      "unknownOrders": "Órdenes con resultado desconocido",
+      "agentInterval": "Configurado para ejecutarse cada {{minutes}} minutos",
+      "lastAttempt": "Última ejecución",
+      "lastSuccess": "Última ejecución exitosa",
+      "nextRun": "Próxima ejecución",
+      "never": "Aún ninguna",
+      "dailyEnabled": "Los lotes diarios están activados.",
+      "dailyDisabled": "Los lotes diarios están desactivados.",
+      "cutoff": "Hora de corte",
+      "deadline": "Hora límite de autorización",
+      "transmission": "Hora de transmisión",
+      "timezone": "Zona horaria",
+      "lastEndOfDay": "Último cierre del día",
+      "runs": "Ejecuciones recientes",
+      "noRuns": "Aún no hay ejecuciones",
+      "batchesProcessed": "Lotes procesados: {{count}}",
+      "separation": "Separación de fondos",
+      "separationDay": "Fecha operativa {{date}}, cerrada el {{time}}",
+      "external": "Registradas fuera de un lote",
+      "noMovements": "Sin transacciones",
+      "noDay": "Aún no se ha cerrado ninguna fecha operativa. Estos totales aparecen después del cierre del día.",
+      "batches": "Lotes diarios",
+      "batchesHelp": "Abra un lote para ver su sucursal, su avance y su solicitud de autorización.",
+      "loadingBatches": "Cargando lotes…",
+      "scope": "Lotes mostrados",
+      "scopeDaily": "Lotes diarios",
+      "scopeAll": "Todos los lotes",
+      "noBatches": "Aún no hay lotes diarios.",
+      "noMatches": "Ningún lote coincide con los filtros.",
+      "branchCards": {
+        "checker": "Pendientes de autorización",
+        "exception": "Pendientes de aprobación ejecutiva",
+        "scope": "Solicitudes de las sucursales que usted puede ver"
+      },
+      "cards": {
+        "pendingAuthorization": {
+          "title": "Pendientes de autorización",
+          "scope": "Lotes de hoy, incluidos los que aún no se envían a autorización"
+        },
+        "awaitingTransmission": {
+          "title": "Autorizados, en espera de transmisión",
+          "scope": "Lotes de hoy que no se han enviado al banco"
+        },
+        "pendingResponses": {
+          "title": "Respuestas bancarias pendientes",
+          "scope": "Lotes enviados de cualquier fecha sin respuesta definitiva"
+        },
+        "rejectedOrFailed": {
+          "title": "Lotes rechazados o fallidos",
+          "scope": "Lotes de hoy"
+        },
+        "reconciliation": {
+          "title": "Por conciliar",
+          "scope": "Transacciones de cualquier fecha"
+        },
+        "issues": {
+          "title": "Incidencias de proceso abiertas",
+          "scope": "Incidencias de cualquier fecha que alguien debe resolver"
+        }
+      },
+      "figure": {
+        "expiredBatches": "No enviados en fechas anteriores",
+        "unknownOutcomes": "Resultado desconocido",
+        "rejectedBatches": "Rechazados",
+        "failedBatches": "Fallidos",
+        "rejectedMovements": "Transacciones rechazadas",
+        "waitingRetries": "En espera de reintento"
+      },
+      "integrationHelp": {
+        "NOT_CONFIGURED": "No hay ninguna configuración vigente.",
+        "DISABLED": "Desactivado en la configuración actual.",
+        "UNAVAILABLE": "No se puede intercambiar nada hasta que se resuelvan los problemas siguientes.",
+        "TEST": "Preparado para un ambiente de pruebas, no para pagos reales.",
+        "PRODUCTION": "Preparado para producción. Esto no confirma que el banco esté respondiendo."
+      }
+    },
+    "inbox": {
+      "view": "Solicitudes mostradas",
+      "checker": "Bandeja del autorizador",
+      "mine": "Mis solicitudes",
+      "search": "Buscar por referencia",
+      "referenceInvalid": "Use solo letras, números y . _ : -",
+      "loading": "Cargando solicitudes…",
+      "review": "Revisar",
+      "own": "Su solicitud",
+      "viewOnly": "Solo consulta",
+      "emptyChecker": "No hay nada en espera de un autorizador.",
+      "emptyMine": "No ha enviado ninguna solicitud.",
+      "noMatches": "Ninguna solicitud coincide con los filtros."
+    },
+    "detail": {
+      "title": "Solicitud de autorización",
+      "back": "Volver a la bandeja",
+      "loading": "Cargando la solicitud…",
+      "batch": "Datos del lote",
+      "totals": "Totales por tipo de transacción",
+      "signatures": "Firmas",
+      "maker": "Elaborador",
+      "checker": "Autorizador",
+      "executive": "Ejecutivo",
+      "notSigned": "Aún sin firmar",
+      "limits": "Riesgo y límites",
+      "noLimits": "No se pudieron evaluar los límites.",
+      "transactions": "Transacciones",
+      "loadingTransactions": "Cargando transacciones…",
+      "masked": "Los datos del cliente, del crédito y del destino están ocultos porque no tiene permiso para ver clientes.",
+      "withheld": "Oculto",
+      "history": "Historial",
+      "moreHistory": "Mostrar más",
+      "changedTo": "cambió a",
+      "system": "Sistema",
+      "notPaid": "Autorizado no significa pagado: este lote no se ha enviado al banco.",
+      "own": "Usted envió esta solicitud, por lo que otro usuario debe revisarla.",
+      "noPermission": "Puede ver esta solicitud, pero no tiene permiso para autorizarla.",
+      "notPermitted": "No puede decidir sobre esta solicitud en su estado actual.",
+      "waitingForExecutive": "El autorizador ya aprobó. Ahora un ejecutivo debe decidir sobre la excepción."
+    },
+    "decision": {
+      "reason": "Motivo",
+      "reasonOptional": "Comentario (opcional)",
+      "reasonRequired": "Ingrese un motivo.",
+      "reasonTooLong": "Use como máximo {{max}} caracteres.",
+      "sendsNothing": "Su decisión no envía nada al banco.",
+      "sending": "Enviando su decisión…",
+      "unknown": "El servidor no confirmó su decisión, por lo que podría no haberse registrado. Consulte la solicitud o envíe de nuevo la misma decisión: solo cuenta una vez.",
+      "check": "Consultar la solicitud",
+      "sendAgain": "Enviar de nuevo",
+      "stillPending": "La solicitud sigue pendiente.",
+      "noLongerPending": "La solicitud ya no está pendiente. Abajo se muestra su estado actual.",
+      "signInChanged": "Tu sesión cambió. Vuelve a abrir esta solicitud para revisarla.",
+      "reviewAgain": "La solicitud se cargó de nuevo. Revísela antes de decidir.",
+      "reviewed": "Ya la revisé",
+      "title": {
+        "APPROVE": "Aprobar lote",
+        "REFER": "Turnar lote a un ejecutivo",
+        "REJECT": "Rechazar lote"
+      },
+      "explanation": {
+        "APPROVE": "Usted autoriza este lote como autorizador. Ahora no se envía nada al banco ni se mueven fondos.",
+        "REFER": "Este lote rebasa sus límites. Su aprobación lo turna a un ejecutivo, quien toma la decisión final. Ahora no se envía nada al banco.",
+        "REJECT": "El lote se cancela y sus transacciones se liberan para que el elaborador pueda corregirlas y enviar un lote nuevo."
+      },
+      "confirm": {
+        "APPROVE": "Aprobar",
+        "REFER": "Aprobar y turnar",
+        "REJECT": "Rechazar"
+      },
+      "done": {
+        "AUTHORIZED": "El lote está autorizado. No se ha enviado nada al banco.",
+        "PENDING_EXCEPTION": "Se registró su aprobación. El lote queda en espera de un ejecutivo.",
+        "REJECTED": "El lote fue rechazado. Sus transacciones se pueden corregir y enviar en un lote nuevo.",
+        "VOIDED": "La solicitud fue retirada."
+      },
+      "refused": {
+        "conflict": "La solicitud cambió o alguien más decidió primero. Su decisión no se registró.",
+        "configuration_changed": "La configuración de tesorería cambió después de enviar esta solicitud. Su decisión no se registró.",
+        "content_changed": "El contenido del lote cambió después de enviarlo. Su decisión no se registró.",
+        "authorization_expired": "El plazo para autorizar este lote terminó. Su decisión no se registró.",
+        "limits_not_evaluated": "No se pudieron evaluar los límites de este lote. Su decisión no se registró.",
+        "authorization_not_found": "Esta solicitud ya no existe o pertenece a una sucursal que usted no puede ver.",
+        "self_approval": "No puede decidir sobre una solicitud que usted mismo envió.",
+        "limit_exceeded": "El lote rebasa un límite que nadie puede exceder. Su decisión no se registró.",
+        "limit_not_configured": "Un límite aplicable a este lote no está configurado. Su decisión no se registró.",
+        "other": "Su decisión no se registró."
+      }
+    },
+    "batch": {
+      "title": "Lote de tesorería",
+      "back": "Volver al panel",
+      "loading": "Cargando el lote…",
+      "daily": "Formado por el proceso diario",
+      "manual": "No forma parte del proceso diario",
+      "officeUnknown": "Se muestra después de enviar el lote a autorización",
+      "file": "Archivo bancario",
+      "noFile": "No generado",
+      "issue": "Incidencia de proceso",
+      "openRequest": "Abrir la solicitud de autorización",
+      "noRequest": "Este lote no se ha enviado a autorización.",
+      "results": "Transacciones por estado",
+      "outcomes": "Pasos del proceso",
+      "noOutcomes": "Aún no hay pasos registrados"
+    },
+    "codes": {
+      "authorization": {
+        "NOT_REQUIRED": "No requerida",
+        "UNSUBMITTED": "Sin enviar",
+        "PENDING_CHECKER": "Pendiente de autorizador",
+        "PENDING_EXCEPTION": "Pendiente de ejecutivo",
+        "AUTHORIZED": "Autorizado",
+        "REJECTED": "Rechazado",
+        "VOIDED": "Retirado"
+      },
+      "processing": {
+        "DRAFT": "Borrador",
+        "READY_FOR_TRANSMISSION": "Listo para enviar",
+        "TRANSMITTING": "Enviándose",
+        "TRANSMITTED": "Enviado",
+        "ACKNOWLEDGED": "Recibido por el banco",
+        "UNCERTAIN": "Resultado desconocido",
+        "ACCEPTED": "Aceptado por el banco",
+        "SETTLED": "Liquidado",
+        "REJECTED": "Rechazado",
+        "FAILED": "Fallido",
+        "CANCELLED": "Cancelado"
+      },
+      "risk": {
+        "GREEN": "Bajo (verde)",
+        "AMBER": "Medio (ámbar)",
+        "RED": "Alto (rojo)",
+        "UNAVAILABLE": "No disponible"
+      },
+      "requirement": {
+        "STANDARD": "Aprobación de un autorizador",
+        "REINFORCED": "Aprobación de un autorizador, con motivo",
+        "EXCEPTION": "Aprobación de un autorizador y de un ejecutivo, con motivos"
+      },
+      "reason": {
+        "SERVICE_NOT_CONFIGURED": "El servicio no tiene límites configurados"
+      },
+      "problem": {
+        "CONFIGURATION_CHANGED": "Cambió la configuración",
+        "AUTHORIZATION_EXPIRED": "Vencida",
+        "CONTENT_CHANGED": "Cambió el contenido",
+        "LIMITS_NOT_EVALUATED": "Límites sin evaluar"
+      },
+      "problemDetail": {
+        "CONFIGURATION_CHANGED": "La configuración de tesorería cambió después de enviar esta solicitud, por lo que ya no se puede aprobar. El elaborador debe enviar un lote nuevo.",
+        "AUTHORIZATION_EXPIRED": "El plazo para autorizar este lote terminó, por lo que ya no se puede aprobar. El elaborador debe enviar un lote nuevo.",
+        "CONTENT_CHANGED": "El contenido del lote ya no es el que se envió, por lo que no se puede aprobar.",
+        "LIMITS_NOT_EVALUATED": "No se pudieron evaluar los límites de este lote, por lo que no se puede aprobar."
+      },
+      "integrationProblem": {
+        "NOT_CONFIGURED": "No hay una configuración aprobada.",
+        "TRANSMISSION_DISABLED": "La transmisión está desactivada.",
+        "EXCHANGE_NOT_INSTALLED": "El intercambio de archivos no está instalado en el servidor.",
+        "TRANSPORT_PROFILE_NOT_AVAILABLE": "El servidor no tiene los datos de conexión con el banco.",
+        "TRANSPORT_ENVIRONMENT_MISMATCH": "Los datos de conexión pertenecen a otro ambiente.",
+        "STP_DISABLED": "STP está desactivado.",
+        "STP_NOT_INSTALLED": "La conexión con STP no está instalada en el servidor.",
+        "STP_PROFILE_NOT_AVAILABLE": "El servidor no tiene los datos de conexión con STP.",
+        "STP_ENVIRONMENT_MISMATCH": "Los datos de STP pertenecen a otro ambiente.",
+        "STP_CONTRACT_NOT_AVAILABLE": "La versión configurada de la interfaz de STP no está disponible.",
+        "STP_CONTRACT_NOT_CERTIFIED": "La versión de la interfaz de STP no está certificada para este ambiente.",
+        "STP_SECRET_NOT_AVAILABLE": "El servidor no tiene la llave de firma de STP."
+      },
+      "limit": {
+        "TRANSACTION": "Transacción más alta",
+        "BATCH": "Monto del lote",
+        "ITEM": "Transacciones del lote",
+        "DAILY": "Monto del día",
+        "DAILY_OPERATION": "Transacciones del día"
+      },
+      "outcome": {
+        "WITHIN": "Dentro del límite",
+        "WARNING": "Nivel de advertencia alcanzado",
+        "EXCEEDED": "Sobre el límite",
+        "PROHIBITED": "Sobre el máximo absoluto",
+        "NOT_CONFIGURED": "Sin configurar"
+      },
+      "classification": {
+        "CUSTOMER": "Fondos de clientes",
+        "ENTITY": "Fondos de la entidad",
+        "CREDIT_ACCESSORY": "Accesorios de crédito",
+        "ADMINISTRATIVE": "Administrativo",
+        "UNCLASSIFIED": "Sin clasificar"
+      },
+      "channel": {
+        "BANORTE": "Banorte",
+        "STP": "STP",
+        "INTERNAL": "Interno"
+      },
+      "transactionType": {
+        "REFERENCED_DEPOSIT": "Depósito referenciado",
+        "CUSTOMER_WITHDRAWAL": "Retiro de cliente",
+        "CREDIT_DISBURSEMENT": "Dispersión de crédito",
+        "STP_INCOMING": "STP recibido",
+        "STP_OUTGOING": "STP enviado",
+        "CREDIT_ACCESSORY": "Accesorio de crédito",
+        "OPERATIONAL_INCOME": "Ingreso operativo",
+        "OPERATIONAL_EXPENSE": "Gasto operativo",
+        "SUPPLIER_PAYMENT": "Pago a proveedor",
+        "SERVICE_PAYMENT": "Pago de servicio",
+        "INTERNAL_TREASURY_MOVEMENT": "Traspaso interno de tesorería",
+        "PAYROLL": "Nómina",
+        "OTHER_ADMINISTRATIVE": "Otro administrativo",
+        "UNCLASSIFIED": "Sin clasificar"
+      },
+      "action": {
+        "APPROVE": "Aprobar",
+        "REFER": "Turnar",
+        "REJECT": "Rechazar"
+      },
+      "decision": {
+        "APPROVED": "Aprobó",
+        "REJECTED": "Rechazó"
+      },
+      "event": {
+        "BATCH_CREATED": "Lote creado",
+        "STATUS_CHANGED": "Cambio de estado",
+        "FILE_REGISTERED": "Archivo bancario registrado",
+        "ITEM_RESULT_RECORDED": "Resultado de transacción registrado",
+        "ATTEMPT_BLOCKED": "Intento bloqueado",
+        "FUNDS_HELD": "Fondos retenidos",
+        "FUNDS_RELEASED": "Fondos liberados",
+        "RETRY_REQUESTED": "Reintento solicitado",
+        "ISSUE_CLOSED": "Incidencia cerrada",
+        "STATEMENT_DECIDED": "Estado de cuenta conciliado",
+        "SETTLEMENT_BOOKED": "Liquidación contabilizada"
+      },
+      "integration": {
+        "NOT_CONFIGURED": "Sin configurar",
+        "DISABLED": "Desactivado",
+        "UNAVAILABLE": "No disponible",
+        "TEST": "Ambiente de pruebas",
+        "PRODUCTION": "Preparado para producción",
+        "STOPPED": "Sin programar",
+        "NOT_RUN": "Aún sin ejecuciones"
+      },
+      "job": {
+        "DAILY_BATCH": "Lotes diarios",
+        "AGENT_CYCLE": "Ciclo del agente",
+        "END_OF_DAY": "Cierre del día"
+      },
+      "run": {
+        "RUNNING": "En ejecución",
+        "COMPLETED": "Completada",
+        "COMPLETED_WITH_EXCEPTIONS": "Completada con excepciones",
+        "FAILED": "Fallida",
+        "INTERRUPTED": "Interrumpida"
+      },
+      "day": {
+        "FAILED_PROCESSING": "Procesamiento fallido",
+        "PENDING_AUTHORIZATION": "Autorización pendiente",
+        "PENDING_BANK_RESPONSE": "Respuesta bancaria pendiente",
+        "COMPLETED_WITH_EXCEPTIONS": "Completada con excepciones",
+        "RECONCILIATION_REQUIRED": "Requiere conciliación",
+        "COMPLETED": "Completada"
+      },
+      "environment": {
+        "DISABLED": "Ninguno",
+        "TEST": "Pruebas",
+        "PRODUCTION": "Producción"
+      },
+      "file": {
+        "GENERATED": "Generado",
+        "ENCRYPTED": "Cifrado",
+        "PUBLISHING": "Entregándose",
+        "PUBLISHED": "Entregado al banco",
+        "OUTCOME_UNKNOWN": "Entrega sin confirmar",
+        "FAILED": "Fallido",
+        "ARCHIVED": "Archivado"
+      },
+      "issue": {
+        "WAITING": "En espera de reintento",
+        "OPEN": "Abierta",
+        "CLOSED": "Cerrada"
+      },
+      "stage": {
+        "PREPARATION": "Preparación del lote",
+        "OUTBOUND": "Envío al banco",
+        "INBOUND": "Recepción del banco",
+        "RESPONSES": "Respuestas del banco",
+        "RECONCILIATION": "Conciliación",
+        "DAY_SUMMARY": "Resumen del cierre del día"
+      },
+      "result": {
+        "SUCCEEDED": "Completado",
+        "RETRY_SCHEDULED": "Se reintentará",
+        "REVIEW_REQUIRED": "Requiere revisión",
+        "FAILED": "Fallido",
+        "NOT_RUN": "No ejecutado"
+      }
+    }
   }
 }

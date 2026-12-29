@@ -14532,5 +14532,451 @@
       "partlySaved": "Dəyişikliklərin yalnız bir hissəsi yadda saxlanıldı. Tamamlamaq üçün yenidən yadda saxlayın.",
       "outcomeUnknown": "Server son dəyişikliyi təsdiqləmədi, ona görə o, saxlanılmış və ya saxlanılmamış ola bilər. Başqa dəyişiklik etməzdən əvvəl siyahıya qayıdın və xidməti yenidən açın."
     }
+  },
+  "treasury": {
+    "title": "Xəzinədarlıq əməliyyatları",
+    "description": "Günün xəzinədarlıq paketlərini izləyin və təsdiqinizi tələb edənləri yoxlayın.",
+    "nav": {
+      "dashboard": "İdarə paneli",
+      "inbox": "Təsdiq qutusu"
+    },
+    "filters": {
+      "all": "Hamısı",
+      "clear": "Filtrləri təmizlə",
+      "dateInvalid": "Düzgün tarix daxil edin."
+    },
+    "fields": {
+      "request": "Sorğu",
+      "requestNumber": "Sorğu № {{id}}",
+      "batch": "Paket",
+      "reference": "İstinad",
+      "businessDate": "Əməliyyat günü",
+      "office": "Filial",
+      "service": "Xidmət",
+      "channel": "Kanal",
+      "classification": "Təsnifat",
+      "transactionType": "Əməliyyat növü",
+      "currency": "Valyuta",
+      "amount": "Məbləğ",
+      "transactions": "Əməliyyatlar",
+      "transactionCount": "Əməliyyatlar: {{count}}",
+      "submitted": "Təqdim edilib",
+      "risk": "Risk",
+      "requirement": "Tələb olunan təsdiq",
+      "authorizationStatus": "Təsdiq statusu",
+      "processingStatus": "Emal statusu",
+      "permittedActions": "Əməlləriniz",
+      "account": "Hesab",
+      "policy": "Siyasət istinadı",
+      "configurationVersion": "Konfiqurasiya versiyası",
+      "contentHash": "Məzmunun barmaq izi (SHA-256)",
+      "authorizedAmount": "Təsdiqlənmiş məbləğ",
+      "limit": "Limit",
+      "evaluated": "Qiymətləndirilib",
+      "warning": "Xəbərdarlıq həddi",
+      "maximum": "Maksimum",
+      "ceiling": "Mütləq maksimum",
+      "outcome": "Nəticə",
+      "customer": "Müştəri",
+      "clientNumber": "Müştəri № {{id}}",
+      "loanNumber": "Kredit № {{id}}",
+      "destination": "Təyinat hesabı"
+    },
+    "errors": {
+      "load": "Məlumatı yükləmək mümkün olmadı.",
+      "showingEarlier": "Son alınan məlumat hələ də göstərilir.",
+      "filters": "Server bu filtrləri qəbul etmədi. Onları təmizləyib yenidən cəhd edin.",
+      "forbidden": "Bu məlumata baxmaq icazəniz yoxdur.",
+      "headOffice": "Bu məlumata yalnız baş ofis istifadəçiləri baxa bilər.",
+      "notFound": "Bu qeyd mövcud deyil və ya görə bilmədiyiniz filiala aiddir.",
+      "notInstalled": "Xəzinədarlıq əməliyyatları bu serverdə mövcud deyil."
+    },
+    "dashboard": {
+      "loading": "İdarə paneli yüklənir…",
+      "updatedAt": "Yenilənib: {{time}}",
+      "branchOnly": "Emal göstəriciləri, inteqrasiyalar və gündəlik paketlər yalnız baş ofis istifadəçiləri üçündür. Filialınızın sorğularını təsdiq qutusunda yoxlaya bilərsiniz.",
+      "openInbox": "Qutunu aç",
+      "figures": "Xəzinədarlıq göstəriciləri",
+      "unavailable": "Mövcud deyil",
+      "integrations": "İnteqrasiyaların statusu",
+      "hostToHost": "Banorte Host-to-Host",
+      "stp": "STP (SPEI)",
+      "agent": "Xəzinədarlıq agenti",
+      "daily": "Gündəlik emal",
+      "environment": "Mühit",
+      "ordersAwaitingAnswer": "Cavab gözləyən tapşırıqlar",
+      "unknownOrders": "Nəticəsi naməlum tapşırıqlar",
+      "agentInterval": "Hər {{minutes}} dəqiqədən bir icra üçün qurulub",
+      "lastAttempt": "Son icra",
+      "lastSuccess": "Son uğurlu icra",
+      "nextRun": "Növbəti icra",
+      "never": "Hələ yoxdur",
+      "dailyEnabled": "Gündəlik paketlər aktivdir.",
+      "dailyDisabled": "Gündəlik paketlər söndürülüb.",
+      "cutoff": "Qəbulun bitmə vaxtı",
+      "deadline": "Təsdiq üçün son vaxt",
+      "transmission": "Ötürmə vaxtı",
+      "timezone": "Saat qurşağı",
+      "lastEndOfDay": "Son gün bağlanışı",
+      "runs": "Son icralar",
+      "noRuns": "Hələ icra yoxdur",
+      "batchesProcessed": "Emal edilmiş paketlər: {{count}}",
+      "separation": "Vəsaitlərin ayrılması",
+      "separationDay": "Əməliyyat günü {{date}}, bağlanıb: {{time}}",
+      "external": "Paketdən kənar qeydə alınıb",
+      "noMovements": "Əməliyyat yoxdur",
+      "noDay": "Hələ heç bir əməliyyat günü bağlanmayıb. Bu yekunlar gün bağlandıqdan sonra görünür.",
+      "batches": "Gündəlik paketlər",
+      "batchesHelp": "Filialını, gedişatını və təsdiq sorğusunu görmək üçün paketi açın.",
+      "loadingBatches": "Paketlər yüklənir…",
+      "scope": "Göstərilən paketlər",
+      "scopeDaily": "Gündəlik paketlər",
+      "scopeAll": "Bütün paketlər",
+      "noBatches": "Hələ gündəlik paket yoxdur.",
+      "noMatches": "Filtrlərə uyğun paket yoxdur.",
+      "branchCards": {
+        "checker": "Təsdiq gözləyir",
+        "exception": "Rəhbər təsdiqi gözləyir",
+        "scope": "Görə bildiyiniz filialların sorğuları"
+      },
+      "cards": {
+        "pendingAuthorization": {
+          "title": "Təsdiq gözləyir",
+          "scope": "Bugünkü paketlər, hələ təqdim edilməyənlər də daxil olmaqla"
+        },
+        "awaitingTransmission": {
+          "title": "Təsdiqlənib, ötürülmə gözləyir",
+          "scope": "Bugünkü, banka göndərilməmiş paketlər"
+        },
+        "pendingResponses": {
+          "title": "Gözlənilən bank cavabları",
+          "scope": "İstənilən tarixdə göndərilmiş, yekun cavabı olmayan paketlər"
+        },
+        "rejectedOrFailed": {
+          "title": "Rədd edilmiş və ya uğursuz paketlər",
+          "scope": "Bugünkü paketlər"
+        },
+        "reconciliation": {
+          "title": "Üzləşdirmə tələb edir",
+          "scope": "İstənilən tarixin əməliyyatları"
+        },
+        "issues": {
+          "title": "Açıq emal problemləri",
+          "scope": "Kiminsə həll etməli olduğu, istənilən tarixin problemləri"
+        }
+      },
+      "figure": {
+        "expiredBatches": "Əvvəlki tarixlərdə göndərilməyib",
+        "unknownOutcomes": "Naməlum nəticə",
+        "rejectedBatches": "Rədd edilib",
+        "failedBatches": "Uğursuz",
+        "rejectedMovements": "Rədd edilmiş əməliyyatlar",
+        "waitingRetries": "Təkrar cəhd gözləyir"
+      },
+      "integrationHelp": {
+        "NOT_CONFIGURED": "Qüvvədə olan konfiqurasiya yoxdur.",
+        "DISABLED": "Cari konfiqurasiyada söndürülüb.",
+        "UNAVAILABLE": "Aşağıdakı problemlər həll olunana qədər heç nə mübadilə edilə bilməz.",
+        "TEST": "Sınaq mühiti üçün qurulub, real ödənişlər üçün deyil.",
+        "PRODUCTION": "İstehsal mühiti üçün qurulub. Bu, bankın cavab verdiyini təsdiqləmir."
+      }
+    },
+    "inbox": {
+      "view": "Göstərilən sorğular",
+      "checker": "Yoxlayıcının qutusu",
+      "mine": "Mənim sorğularım",
+      "search": "İstinad üzrə axtar",
+      "referenceInvalid": "Yalnız hərf, rəqəm və . _ : - istifadə edin",
+      "loading": "Sorğular yüklənir…",
+      "review": "Yoxla",
+      "own": "Sizin sorğunuz",
+      "viewOnly": "Yalnız baxış",
+      "emptyChecker": "Yoxlayıcını gözləyən heç nə yoxdur.",
+      "emptyMine": "Heç bir sorğu təqdim etməmisiniz.",
+      "noMatches": "Filtrlərə uyğun sorğu yoxdur."
+    },
+    "detail": {
+      "title": "Təsdiq sorğusu",
+      "back": "Qutuya qayıt",
+      "loading": "Sorğu yüklənir…",
+      "batch": "Paketin təfərrüatları",
+      "totals": "Əməliyyat növü üzrə yekunlar",
+      "signatures": "İmzalar",
+      "maker": "Hazırlayan",
+      "checker": "Yoxlayıcı",
+      "executive": "Rəhbər",
+      "notSigned": "Hələ imzalanmayıb",
+      "limits": "Risk və limitlər",
+      "noLimits": "Limitləri qiymətləndirmək mümkün olmadı.",
+      "transactions": "Əməliyyatlar",
+      "loadingTransactions": "Əməliyyatlar yüklənir…",
+      "masked": "Müştərilərə baxmaq icazəniz olmadığı üçün müştəri, kredit və təyinat məlumatları gizlədilib.",
+      "withheld": "Gizlədilib",
+      "history": "Tarixçə",
+      "moreHistory": "Daha çox göstər",
+      "changedTo": "dəyişdi:",
+      "system": "Sistem",
+      "notPaid": "Təsdiqlənib o demək deyil ki, ödənilib: bu paket banka göndərilməyib.",
+      "own": "Bu sorğunu siz təqdim etmisiniz, ona görə onu başqa istifadəçi yoxlamalıdır.",
+      "noPermission": "Bu sorğuya baxa bilərsiniz, lakin onu təsdiqləmək icazəniz yoxdur.",
+      "notPermitted": "Cari statusunda bu sorğu üzrə qərar verə bilməzsiniz.",
+      "waitingForExecutive": "Yoxlayıcı təsdiqləyib. İndi istisna üzrə qərarı rəhbər verməlidir."
+    },
+    "decision": {
+      "reason": "Səbəb",
+      "reasonOptional": "Şərh (istəyə bağlı)",
+      "reasonRequired": "Səbəb daxil edin.",
+      "reasonTooLong": "Ən çox {{max}} simvol istifadə edin.",
+      "sendsNothing": "Qərarınız banka heç nə göndərmir.",
+      "sending": "Qərarınız göndərilir…",
+      "unknown": "Server qərarınızı təsdiqləmədi, ona görə o qeydə alınmış da, alınmamış da ola bilər. Sorğunu yoxlayın və ya eyni qərarı yenidən göndərin: o yalnız bir dəfə sayılır.",
+      "check": "Sorğunu yoxla",
+      "sendAgain": "Yenidən göndər",
+      "stillPending": "Sorğu hələ də gözləyir.",
+      "noLongerPending": "Sorğu artıq gözləmir. Cari statusu aşağıda göstərilir.",
+      "signInChanged": "Giriş sessiyanız dəyişib. Yenidən yoxlamaq üçün bu sorğunu açın.",
+      "reviewAgain": "Sorğu yenidən yükləndi. Qərar verməzdən əvvəl onu yoxlayın.",
+      "reviewed": "Yoxladım",
+      "title": {
+        "APPROVE": "Paketi təsdiqlə",
+        "REFER": "Paketi rəhbərə yönləndir",
+        "REJECT": "Paketi rədd et"
+      },
+      "explanation": {
+        "APPROVE": "Bu paketi yoxlayıcı kimi təsdiqləyirsiniz. İndi banka heç nə göndərilmir və vəsait hərəkət etmir.",
+        "REFER": "Bu paket limitlərini aşır. Təsdiqiniz onu yekun qərarı verən rəhbərə yönləndirir. İndi banka heç nə göndərilmir.",
+        "REJECT": "Paket ləğv edilir və əməliyyatları azad olunur ki, hazırlayan onları düzəldib yeni paket təqdim edə bilsin."
+      },
+      "confirm": {
+        "APPROVE": "Təsdiqlə",
+        "REFER": "Təsdiqlə və yönləndir",
+        "REJECT": "Rədd et"
+      },
+      "done": {
+        "AUTHORIZED": "Paket təsdiqlənib. Banka heç nə göndərilməyib.",
+        "PENDING_EXCEPTION": "Təsdiqiniz qeydə alındı. Paket indi rəhbəri gözləyir.",
+        "REJECTED": "Paket rədd edildi. Əməliyyatları düzəldilib yeni paketdə təqdim edilə bilər.",
+        "VOIDED": "Sorğu geri götürülüb."
+      },
+      "refused": {
+        "conflict": "Sorğu dəyişib və ya başqası daha əvvəl qərar verib. Qərarınız qeydə alınmadı.",
+        "configuration_changed": "Bu sorğu təqdim edildikdən sonra xəzinədarlıq konfiqurasiyası dəyişib. Qərarınız qeydə alınmadı.",
+        "content_changed": "Paketin məzmunu təqdim edildikdən sonra dəyişib. Qərarınız qeydə alınmadı.",
+        "authorization_expired": "Bu paketi təsdiqləmək vaxtı bitib. Qərarınız qeydə alınmadı.",
+        "limits_not_evaluated": "Bu paketin limitlərini qiymətləndirmək mümkün olmadı. Qərarınız qeydə alınmadı.",
+        "authorization_not_found": "Bu sorğu artıq mövcud deyil və ya görə bilmədiyiniz filiala aiddir.",
+        "self_approval": "Özünüz təqdim etdiyiniz sorğu üzrə qərar verə bilməzsiniz.",
+        "limit_exceeded": "Paket heç kimin aşa bilmədiyi limiti keçir. Qərarınız qeydə alınmadı.",
+        "limit_not_configured": "Bu paketə aid limit qurulmayıb. Qərarınız qeydə alınmadı.",
+        "other": "Qərarınız qeydə alınmadı."
+      }
+    },
+    "batch": {
+      "title": "Xəzinədarlıq paketi",
+      "back": "İdarə panelinə qayıt",
+      "loading": "Paket yüklənir…",
+      "daily": "Gündəlik proses tərəfindən yaradılıb",
+      "manual": "Gündəlik prosesin hissəsi deyil",
+      "officeUnknown": "Paket təqdim edildikdən sonra göstərilir",
+      "file": "Bank faylı",
+      "noFile": "Yaradılmayıb",
+      "issue": "Emal problemi",
+      "openRequest": "Təsdiq sorğusunu aç",
+      "noRequest": "Bu paket təsdiqə təqdim edilməyib.",
+      "results": "Status üzrə əməliyyatlar",
+      "outcomes": "Emal addımları",
+      "noOutcomes": "Hələ qeydə alınmış addım yoxdur"
+    },
+    "codes": {
+      "authorization": {
+        "NOT_REQUIRED": "Tələb olunmur",
+        "UNSUBMITTED": "Təqdim edilməyib",
+        "PENDING_CHECKER": "Yoxlayıcını gözləyir",
+        "PENDING_EXCEPTION": "Rəhbəri gözləyir",
+        "AUTHORIZED": "Təsdiqlənib",
+        "REJECTED": "Rədd edilib",
+        "VOIDED": "Geri götürülüb"
+      },
+      "processing": {
+        "DRAFT": "Qaralama",
+        "READY_FOR_TRANSMISSION": "Göndərməyə hazır",
+        "TRANSMITTING": "Göndərilir",
+        "TRANSMITTED": "Göndərilib",
+        "ACKNOWLEDGED": "Bank tərəfindən alınıb",
+        "UNCERTAIN": "Naməlum nəticə",
+        "ACCEPTED": "Bank tərəfindən qəbul edilib",
+        "SETTLED": "Hesablaşma aparılıb",
+        "REJECTED": "Rədd edilib",
+        "FAILED": "Uğursuz",
+        "CANCELLED": "Ləğv edilib"
+      },
+      "risk": {
+        "GREEN": "Aşağı (yaşıl)",
+        "AMBER": "Orta (sarı)",
+        "RED": "Yüksək (qırmızı)",
+        "UNAVAILABLE": "Mövcud deyil"
+      },
+      "requirement": {
+        "STANDARD": "Bir yoxlayıcının təsdiqi",
+        "REINFORCED": "Bir yoxlayıcının səbəb göstərməklə təsdiqi",
+        "EXCEPTION": "Yoxlayıcının və rəhbərin səbəb göstərməklə təsdiqi"
+      },
+      "reason": {
+        "SERVICE_NOT_CONFIGURED": "Xidmət üçün limit qurulmayıb"
+      },
+      "problem": {
+        "CONFIGURATION_CHANGED": "Konfiqurasiya dəyişib",
+        "AUTHORIZATION_EXPIRED": "Vaxtı bitib",
+        "CONTENT_CHANGED": "Məzmun dəyişib",
+        "LIMITS_NOT_EVALUATED": "Limitlər qiymətləndirilməyib"
+      },
+      "problemDetail": {
+        "CONFIGURATION_CHANGED": "Bu sorğu təqdim edildikdən sonra xəzinədarlıq konfiqurasiyası dəyişib, ona görə artıq təsdiqlənə bilməz. Hazırlayan yeni paket təqdim etməlidir.",
+        "AUTHORIZATION_EXPIRED": "Bu paketi təsdiqləmək vaxtı bitib, ona görə artıq təsdiqlənə bilməz. Hazırlayan yeni paket təqdim etməlidir.",
+        "CONTENT_CHANGED": "Paketin məzmunu artıq təqdim edilən deyil, ona görə təsdiqlənə bilməz.",
+        "LIMITS_NOT_EVALUATED": "Bu paketin limitlərini qiymətləndirmək mümkün olmadı, ona görə təsdiqlənə bilməz."
+      },
+      "integrationProblem": {
+        "NOT_CONFIGURED": "Təsdiqlənmiş konfiqurasiya yoxdur.",
+        "TRANSMISSION_DISABLED": "Ötürülmə söndürülüb.",
+        "EXCHANGE_NOT_INSTALLED": "Fayl mübadiləsi serverdə quraşdırılmayıb.",
+        "TRANSPORT_PROFILE_NOT_AVAILABLE": "Serverdə bankla bağlantı parametrləri yoxdur.",
+        "TRANSPORT_ENVIRONMENT_MISMATCH": "Bağlantı parametrləri başqa mühitə aiddir.",
+        "STP_DISABLED": "STP söndürülüb.",
+        "STP_NOT_INSTALLED": "STP bağlantısı serverdə quraşdırılmayıb.",
+        "STP_PROFILE_NOT_AVAILABLE": "Serverdə STP ilə bağlantı parametrləri yoxdur.",
+        "STP_ENVIRONMENT_MISMATCH": "STP parametrləri başqa mühitə aiddir.",
+        "STP_CONTRACT_NOT_AVAILABLE": "Qurulmuş STP interfeys versiyası mövcud deyil.",
+        "STP_CONTRACT_NOT_CERTIFIED": "STP interfeys versiyası bu mühit üçün sertifikatlaşdırılmayıb.",
+        "STP_SECRET_NOT_AVAILABLE": "Serverdə STP imza açarı yoxdur."
+      },
+      "limit": {
+        "TRANSACTION": "Ən böyük əməliyyat",
+        "BATCH": "Paketin məbləği",
+        "ITEM": "Paketdəki əməliyyatlar",
+        "DAILY": "Günün məbləği",
+        "DAILY_OPERATION": "Günün əməliyyatları"
+      },
+      "outcome": {
+        "WITHIN": "Limit daxilində",
+        "WARNING": "Xəbərdarlıq həddinə çatıb",
+        "EXCEEDED": "Limitdən yuxarı",
+        "PROHIBITED": "Mütləq maksimumdan yuxarı",
+        "NOT_CONFIGURED": "Qurulmayıb"
+      },
+      "classification": {
+        "CUSTOMER": "Müştəri vəsaitləri",
+        "ENTITY": "Təşkilatın vəsaitləri",
+        "CREDIT_ACCESSORY": "Kredit üzrə əlavələr",
+        "ADMINISTRATIVE": "İnzibati",
+        "UNCLASSIFIED": "Təsnif edilməyib"
+      },
+      "channel": {
+        "BANORTE": "Banorte",
+        "STP": "STP",
+        "INTERNAL": "Daxili"
+      },
+      "transactionType": {
+        "REFERENCED_DEPOSIT": "İstinadlı depozit",
+        "CUSTOMER_WITHDRAWAL": "Müştərinin məxarici",
+        "CREDIT_DISBURSEMENT": "Kreditin verilməsi",
+        "STP_INCOMING": "Daxil olan STP",
+        "STP_OUTGOING": "Göndərilən STP",
+        "CREDIT_ACCESSORY": "Kredit üzrə əlavə",
+        "OPERATIONAL_INCOME": "Əməliyyat gəliri",
+        "OPERATIONAL_EXPENSE": "Əməliyyat xərci",
+        "SUPPLIER_PAYMENT": "Təchizatçıya ödəniş",
+        "SERVICE_PAYMENT": "Xidmət ödənişi",
+        "INTERNAL_TREASURY_MOVEMENT": "Daxili xəzinədarlıq köçürməsi",
+        "PAYROLL": "Əmək haqqı",
+        "OTHER_ADMINISTRATIVE": "Digər inzibati",
+        "UNCLASSIFIED": "Təsnif edilməyib"
+      },
+      "action": {
+        "APPROVE": "Təsdiqlə",
+        "REFER": "Yönləndir",
+        "REJECT": "Rədd et"
+      },
+      "decision": {
+        "APPROVED": "Təsdiqlədi",
+        "REJECTED": "Rədd etdi"
+      },
+      "event": {
+        "BATCH_CREATED": "Paket yaradıldı",
+        "STATUS_CHANGED": "Status dəyişdi",
+        "FILE_REGISTERED": "Bank faylı qeydə alındı",
+        "ITEM_RESULT_RECORDED": "Əməliyyatın nəticəsi qeydə alındı",
+        "ATTEMPT_BLOCKED": "Cəhd bloklandı",
+        "FUNDS_HELD": "Vəsait bloklandı",
+        "FUNDS_RELEASED": "Vəsait azad edildi",
+        "RETRY_REQUESTED": "Təkrar cəhd istənildi",
+        "ISSUE_CLOSED": "Problem bağlandı",
+        "STATEMENT_DECIDED": "Bank çıxarışı uyğunlaşdırıldı",
+        "SETTLEMENT_BOOKED": "Hesablaşma mühasibatda əks olundu"
+      },
+      "integration": {
+        "NOT_CONFIGURED": "Qurulmayıb",
+        "DISABLED": "Söndürülüb",
+        "UNAVAILABLE": "Əlçatan deyil",
+        "TEST": "Sınaq mühiti",
+        "PRODUCTION": "İstehsal mühiti üçün qurulub",
+        "STOPPED": "Planlaşdırılmayıb",
+        "NOT_RUN": "Hələ icra yoxdur"
+      },
+      "job": {
+        "DAILY_BATCH": "Gündəlik paketlər",
+        "AGENT_CYCLE": "Agent dövrü",
+        "END_OF_DAY": "Gün bağlanışı"
+      },
+      "run": {
+        "RUNNING": "İcra olunur",
+        "COMPLETED": "Tamamlanıb",
+        "COMPLETED_WITH_EXCEPTIONS": "İstisnalarla tamamlanıb",
+        "FAILED": "Uğursuz",
+        "INTERRUPTED": "Dayandırılıb"
+      },
+      "day": {
+        "FAILED_PROCESSING": "Emal uğursuz oldu",
+        "PENDING_AUTHORIZATION": "Təsdiq gözləyir",
+        "PENDING_BANK_RESPONSE": "Bank cavabı gözləyir",
+        "COMPLETED_WITH_EXCEPTIONS": "İstisnalarla tamamlanıb",
+        "RECONCILIATION_REQUIRED": "Üzləşdirmə tələb olunur",
+        "COMPLETED": "Tamamlanıb"
+      },
+      "environment": {
+        "DISABLED": "Yoxdur",
+        "TEST": "Sınaq",
+        "PRODUCTION": "İstehsal"
+      },
+      "file": {
+        "GENERATED": "Yaradılıb",
+        "ENCRYPTED": "Şifrələnib",
+        "PUBLISHING": "Çatdırılır",
+        "PUBLISHED": "Banka çatdırılıb",
+        "OUTCOME_UNKNOWN": "Çatdırılma təsdiqlənməyib",
+        "FAILED": "Uğursuz",
+        "ARCHIVED": "Arxivləşdirilib"
+      },
+      "issue": {
+        "WAITING": "Təkrar cəhd gözləyir",
+        "OPEN": "Açıq",
+        "CLOSED": "Bağlı"
+      },
+      "stage": {
+        "PREPARATION": "Paketin hazırlanması",
+        "OUTBOUND": "Banka göndərmə",
+        "INBOUND": "Bankdan qəbul",
+        "RESPONSES": "Bank cavabları",
+        "RECONCILIATION": "Üzləşdirmə",
+        "DAY_SUMMARY": "Gün bağlanışının xülasəsi"
+      },
+      "result": {
+        "SUCCEEDED": "Tamamlanıb",
+        "RETRY_SCHEDULED": "Təkrar ediləcək",
+        "REVIEW_REQUIRED": "Yoxlama tələb edir",
+        "FAILED": "Uğursuz",
+        "NOT_RUN": "İcra edilməyib"
+      }
+    }
   }
 }
