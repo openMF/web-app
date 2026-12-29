@@ -6,7 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { sanitizeCsvValue } from './csv.utils';
+import { sanitizeCsvValue, sanitizeExportValue } from './csv.utils';
 
 describe('sanitizeCsvValue', () => {
   describe('null/undefined handling', () => {
@@ -87,5 +87,23 @@ describe('sanitizeCsvValue', () => {
       const value = { toString: () => '=danger' };
       expect(sanitizeCsvValue(value)).toBe("'=danger");
     });
+  });
+});
+
+describe('sanitizeExportValue', () => {
+  it('keeps a number as a number, negative amounts too', () => {
+    expect(sanitizeExportValue(175)).toBe(175);
+    expect(sanitizeExportValue(-780)).toBe(-780);
+    expect(sanitizeExportValue(0)).toBe(0);
+  });
+
+  it('still guards text that starts like a formula, a number sent as text too', () => {
+    expect(sanitizeExportValue('-2+3')).toBe("'-2+3");
+    expect(sanitizeExportValue('=SUM(A1:A9)')).toBe("'=SUM(A1:A9)");
+    expect(sanitizeExportValue('-780')).toBe("'-780");
+  });
+
+  it('writes an empty cell for a missing value', () => {
+    expect(sanitizeExportValue(null)).toBe('');
   });
 });
