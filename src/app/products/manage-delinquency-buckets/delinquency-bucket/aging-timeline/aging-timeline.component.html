@@ -1,0 +1,46 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@if (ranges()) {
+  <div class="aging-track">
+    @for (tick of scale().ticks; track tick) {
+      <span class="aging-grid" [style.inset-inline-start.%]="(tick / scale().end) * 100"></span>
+    }
+    <ol class="aging-segments">
+      @for (segment of segments(); track segment.from) {
+        <li
+          class="aging-segment"
+          [class.aging-gap]="!segment.range"
+          [class.aging-open]="segment.to === null"
+          [style.inset-inline-start.%]="segment.start"
+          [style.width.%]="segment.width"
+          [style.--aging-severity]="segment.severity + '%'"
+          [matTooltip]="
+            (segment.range?.classification ?? ('labels.text.Gap' | translate)) +
+            ': ' +
+            formatDays(segment.from, segment.to)
+          "
+        >
+          <span class="aging-bar"></span>
+          <span class="aging-name">{{ segment.range?.classification ?? ('labels.text.Gap' | translate) }}</span>
+          <span class="aging-days">{{ formatDays(segment.from, segment.to) }}</span>
+        </li>
+      }
+    </ol>
+    @if (markedPosition() !== null) {
+      <span class="aging-marker" [style.inset-inline-start.%]="markedPosition()"></span>
+    }
+  </div>
+}
+@if (axis()) {
+  <div class="aging-axis" aria-hidden="true">
+    @for (tick of scale().ticks; track tick) {
+      <span class="aging-tick" [style.inset-inline-start.%]="(tick / scale().end) * 100">{{ tick }}</span>
+    }
+  </div>
+}
