@@ -1,0 +1,44 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: 16px;
+
+  > mat-form-field {
+    flex: 1 1 208px;
+  }
+}
+
+.notice {
+  margin: 0 0 16px;
+  padding: 8px 16px;
+  border-inline-start: 4px solid var(--ds-partial);
+  background-color: var(--ds-partial-bg);
+
+  &.error {
+    border-color: var(--mat-sys-error);
+    background-color: transparent;
+    color: var(--mat-sys-error);
+  }
+}
+
+.next-dates-title {
+  margin: 0 0 8px;
+  font-weight: 500;
+}
+
+.next-dates {
+  columns: 160px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+  line-height: 24px;
+}

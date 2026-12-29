@@ -8008,6 +8008,39 @@
       },
       "defaultHint": "Kataloqun standart səviyyəsi: Uyğunluq şöbəsi bu element üçün səviyyə təyin etməyib."
     },
+    "meetingSchedule": {
+      "monthlyType": "Aylıq təkrarlanma",
+      "onDay": "Ayın günü",
+      "onWeekday": "Həftənin günü",
+      "lastDay": "Ayın son günü",
+      "dayHint": "29–31-ci günlər yalnız başlama tarixi həmin günə düşdükdə təklif olunur.",
+      "week": "Ayın həftəsi",
+      "meetingTime": "Görüş vaxtı",
+      "nextDates": "Növbəti görüş tarixləri",
+      "skipsMonths": "{{day}} tarixi olmayan aylarda görüş keçirilməyəcək. Hər ay görüşmək üçün daha erkən günü və ya ayın son gününü seçin.",
+      "startDayTooLate": "Bu seçimlə, başlama tarixi ayın 28-dən sonradırsa, görüşlər yanlış tarixlərə düşər. Ayın 1-i ilə 28-i arasında başlama tarixi seçin.",
+      "weeks": {
+        "first": "1-ci",
+        "second": "2-ci",
+        "third": "3-cü",
+        "fourth": "4-cü",
+        "last": "sonuncu"
+      },
+      "rules": {
+        "daily": "Hər gün",
+        "everyDays": "Hər {{interval}} gündən bir",
+        "weekly": "Hər həftə: {{weekday}}",
+        "everyWeeks": "Hər {{interval}} həftədən bir: {{weekday}}",
+        "monthlyDay": "Hər ay: gün {{day}}",
+        "everyMonthsDay": "Hər {{interval}} aydan bir: gün {{day}}",
+        "monthlyLastDay": "Hər ay: son gün",
+        "everyMonthsLastDay": "Hər {{interval}} aydan bir: son gün",
+        "monthlyWeekday": "Hər ay: {{week}} {{weekday}}",
+        "everyMonthsWeekday": "Hər {{interval}} aydan bir: {{week}} {{weekday}}",
+        "yearly": "Hər il: {{date}}",
+        "everyYears": "Hər {{interval}} ildən bir: {{date}}"
+      }
+    },
     "numberStepper": {
       "decrease": "{{label}} azalt",
       "increase": "{{label}} artır"

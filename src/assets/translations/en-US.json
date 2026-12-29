@@ -8335,6 +8335,39 @@
       },
       "defaultHint": "Catalog default level: Compliance has not set a level for this entry."
     },
+    "meetingSchedule": {
+      "monthlyType": "Repeats Monthly On",
+      "onDay": "Day of the Month",
+      "onWeekday": "Weekday",
+      "lastDay": "Last day of the month",
+      "dayHint": "Days 29 to 31 are offered when the start date is on that day.",
+      "week": "Week of the Month",
+      "meetingTime": "Meeting Time",
+      "nextDates": "Next meeting dates",
+      "skipsMonths": "Months without day {{day}} will have no meeting. To meet every month, choose an earlier day or the last day of the month.",
+      "startDayTooLate": "With this choice, meetings would fall on wrong dates when the start date is after day 28. Choose a start date between day 1 and day 28 of the month.",
+      "weeks": {
+        "first": "1st",
+        "second": "2nd",
+        "third": "3rd",
+        "fourth": "4th",
+        "last": "last"
+      },
+      "rules": {
+        "daily": "Daily",
+        "everyDays": "Every {{interval}} days",
+        "weekly": "Weekly on {{weekday}}",
+        "everyWeeks": "Every {{interval}} weeks on {{weekday}}",
+        "monthlyDay": "Monthly on day {{day}}",
+        "everyMonthsDay": "Every {{interval}} months on day {{day}}",
+        "monthlyLastDay": "Monthly on the last day",
+        "everyMonthsLastDay": "Every {{interval}} months on the last day",
+        "monthlyWeekday": "Monthly on the {{week}} {{weekday}}",
+        "everyMonthsWeekday": "Every {{interval}} months on the {{week}} {{weekday}}",
+        "yearly": "Yearly on {{date}}",
+        "everyYears": "Every {{interval}} years on {{date}}"
+      }
+    },
     "numberStepper": {
       "decrease": "Decrease {{label}}",
       "increase": "Increase {{label}}"

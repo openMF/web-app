@@ -8334,6 +8334,39 @@
       },
       "defaultHint": "Kiwango chaguomsingi cha katalogi: Idara ya Uzingatiaji haijaweka kiwango cha kipengee hiki."
     },
+    "meetingSchedule": {
+      "monthlyType": "Hurudiwa kila mwezi",
+      "onDay": "Siku ya mwezi",
+      "onWeekday": "Siku ya wiki",
+      "lastDay": "Siku ya mwisho ya mwezi",
+      "dayHint": "Siku za 29 hadi 31 hutolewa tarehe ya kuanza inapoangukia siku hiyo.",
+      "week": "Wiki ya mwezi",
+      "meetingTime": "Saa ya Mkutano",
+      "nextDates": "Tarehe zijazo za mikutano",
+      "skipsMonths": "Miezi isiyo na tarehe {{day}} haitakuwa na mkutano. Ili kukutana kila mwezi, chagua siku ya mapema zaidi au siku ya mwisho ya mwezi.",
+      "startDayTooLate": "Kwa chaguo hili, mikutano ingeangukia tarehe zisizo sahihi ikiwa tarehe ya kuanza ni baada ya tarehe 28. Chagua tarehe ya kuanza kati ya tarehe 1 na 28 ya mwezi.",
+      "weeks": {
+        "first": "ya 1",
+        "second": "ya 2",
+        "third": "ya 3",
+        "fourth": "ya 4",
+        "last": "ya mwisho"
+      },
+      "rules": {
+        "daily": "Kila siku",
+        "everyDays": "Kila baada ya siku {{interval}}",
+        "weekly": "Kila wiki, {{weekday}}",
+        "everyWeeks": "Kila baada ya wiki {{interval}}, {{weekday}}",
+        "monthlyDay": "Kila mwezi, tarehe {{day}}",
+        "everyMonthsDay": "Kila baada ya miezi {{interval}}, tarehe {{day}}",
+        "monthlyLastDay": "Kila mwezi, siku ya mwisho",
+        "everyMonthsLastDay": "Kila baada ya miezi {{interval}}, siku ya mwisho",
+        "monthlyWeekday": "Kila mwezi, {{weekday}} {{week}}",
+        "everyMonthsWeekday": "Kila baada ya miezi {{interval}}, {{weekday}} {{week}}",
+        "yearly": "Kila mwaka, {{date}}",
+        "everyYears": "Kila baada ya miaka {{interval}}, {{date}}"
+      }
+    },
     "numberStepper": {
       "decrease": "Punguza {{label}}",
       "increase": "Ongeza {{label}}"

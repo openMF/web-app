@@ -8336,6 +8336,39 @@
       },
       "defaultHint": "Výchozí úroveň katalogu: oddělení compliance pro tuto položku úroveň nenastavilo."
     },
+    "meetingSchedule": {
+      "monthlyType": "Měsíční opakování",
+      "onDay": "Den v měsíci",
+      "onWeekday": "Den v týdnu",
+      "lastDay": "Poslední den v měsíci",
+      "dayHint": "Dny 29 až 31 jsou k dispozici, když datum zahájení připadá na tento den.",
+      "week": "Týden v měsíci",
+      "meetingTime": "Čas schůzky",
+      "nextDates": "Příští termíny schůzek",
+      "skipsMonths": "V měsících bez {{day}}. dne se schůzka neuskuteční. Chcete-li se scházet každý měsíc, zvolte dřívější den nebo poslední den v měsíci.",
+      "startDayTooLate": "Při této volbě by schůzky připadly na nesprávná data, pokud je datum zahájení po 28. dni. Zvolte datum zahájení mezi 1. a 28. dnem v měsíci.",
+      "weeks": {
+        "first": "1.",
+        "second": "2.",
+        "third": "3.",
+        "fourth": "4.",
+        "last": "poslední"
+      },
+      "rules": {
+        "daily": "Každý den",
+        "everyDays": "Jednou za {{interval}} dny",
+        "weekly": "Každý týden: {{weekday}}",
+        "everyWeeks": "Jednou za {{interval}} týdny: {{weekday}}",
+        "monthlyDay": "Každý měsíc: {{day}}. den",
+        "everyMonthsDay": "Jednou za {{interval}} měs.: {{day}}. den",
+        "monthlyLastDay": "Každý měsíc: poslední den",
+        "everyMonthsLastDay": "Jednou za {{interval}} měs.: poslední den",
+        "monthlyWeekday": "Každý měsíc: {{week}} {{weekday}}",
+        "everyMonthsWeekday": "Jednou za {{interval}} měs.: {{week}} {{weekday}}",
+        "yearly": "Každý rok: {{date}}",
+        "everyYears": "Jednou za {{interval}} r.: {{date}}"
+      }
+    },
     "numberStepper": {
       "decrease": "Snížit {{label}}",
       "increase": "Zvýšit {{label}}"

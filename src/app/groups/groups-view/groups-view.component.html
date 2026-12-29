@@ -127,6 +127,7 @@
                 <td>
                   @if (groupViewData.collectionMeetingCalendar?.nextTenRecurringDates?.length) {
                     {{ groupViewData.collectionMeetingCalendar.nextTenRecurringDates[0] | dateFormat }}
+                    {{ groupViewData.collectionMeetingCalendar.meetingTime | slice: 0 : 5 }}
                     @if (editMeeting) {
                       <button
                         mat-icon-button
@@ -148,8 +149,8 @@
                   <b>{{ 'labels.inputs.Meeting Frequency' | translate }}</b>
                 </td>
                 <td>
-                  @if (groupViewData.collectionMeetingCalendar?.frequency?.value) {
-                    {{ groupViewData.collectionMeetingCalendar.frequency.value | lowercase }}
+                  @if (groupViewData.collectionMeetingCalendar | meetingRule; as rule) {
+                    {{ rule }}
                   } @else {
                     {{ 'labels.inputs.N/A' | translate }}
                   }

@@ -8329,6 +8329,39 @@
       },
       "defaultHint": "Nivel predeterminado del catálogo: Cumplimiento no ha asignado un nivel a este elemento."
     },
+    "meetingSchedule": {
+      "monthlyType": "Se repite cada mes en",
+      "onDay": "Día del mes",
+      "onWeekday": "Día de la semana",
+      "lastDay": "Último día del mes",
+      "dayHint": "Los días 29 a 31 se ofrecen cuando la fecha de inicio cae en ese día.",
+      "week": "Semana del mes",
+      "meetingTime": "Hora de la reunión",
+      "nextDates": "Próximas fechas de reunión",
+      "skipsMonths": "Los meses sin día {{day}} no tendrán reunión. Para reunirse todos los meses, elija un día anterior o el último día del mes.",
+      "startDayTooLate": "Con esta opción, las reuniones caerían en fechas incorrectas si la fecha de inicio es posterior al día 28. Elija una fecha de inicio entre los días 1 y 28 del mes.",
+      "weeks": {
+        "first": "1.er",
+        "second": "2.º",
+        "third": "3.er",
+        "fourth": "4.º",
+        "last": "último"
+      },
+      "rules": {
+        "daily": "Todos los días",
+        "everyDays": "Cada {{interval}} días",
+        "weekly": "Cada semana, el {{weekday}}",
+        "everyWeeks": "Cada {{interval}} semanas, el {{weekday}}",
+        "monthlyDay": "Cada mes, el día {{day}}",
+        "everyMonthsDay": "Cada {{interval}} meses, el día {{day}}",
+        "monthlyLastDay": "Cada mes, el último día",
+        "everyMonthsLastDay": "Cada {{interval}} meses, el último día",
+        "monthlyWeekday": "Cada mes, el {{week}} {{weekday}}",
+        "everyMonthsWeekday": "Cada {{interval}} meses, el {{week}} {{weekday}}",
+        "yearly": "Cada año, el {{date}}",
+        "everyYears": "Cada {{interval}} años, el {{date}}"
+      }
+    },
     "numberStepper": {
       "decrease": "Disminuir {{label}}",
       "increase": "Aumentar {{label}}"

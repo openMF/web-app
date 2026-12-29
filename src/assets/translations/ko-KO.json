@@ -8334,6 +8334,39 @@
       },
       "defaultHint": "카탈로그 기본 수준: 준법감시 부서가 이 항목의 수준을 설정하지 않았습니다."
     },
+    "meetingSchedule": {
+      "monthlyType": "매월 반복 기준",
+      "onDay": "날짜",
+      "onWeekday": "요일",
+      "lastDay": "매월 마지막 날",
+      "dayHint": "29일~31일은 시작 날짜가 해당 일인 경우에만 선택할 수 있습니다.",
+      "week": "주차",
+      "meetingTime": "회의 시간",
+      "nextDates": "다음 회의 날짜 목록",
+      "skipsMonths": "{{day}}일이 없는 달에는 회의가 없습니다. 매월 회의를 하려면 더 이른 날짜나 매월 마지막 날을 선택하세요.",
+      "startDayTooLate": "이 선택에서는 시작 날짜가 28일 이후이면 회의가 잘못된 날짜에 잡힙니다. 1일에서 28일 사이의 시작 날짜를 선택하세요.",
+      "weeks": {
+        "first": "첫째",
+        "second": "둘째",
+        "third": "셋째",
+        "fourth": "넷째",
+        "last": "마지막"
+      },
+      "rules": {
+        "daily": "매일",
+        "everyDays": "{{interval}}일마다",
+        "weekly": "매주 {{weekday}}",
+        "everyWeeks": "{{interval}}주마다 {{weekday}}",
+        "monthlyDay": "매월 {{day}}일",
+        "everyMonthsDay": "{{interval}}개월마다 {{day}}일",
+        "monthlyLastDay": "매월 마지막 날",
+        "everyMonthsLastDay": "{{interval}}개월마다 마지막 날",
+        "monthlyWeekday": "매월 {{week}} {{weekday}}",
+        "everyMonthsWeekday": "{{interval}}개월마다 {{week}} {{weekday}}",
+        "yearly": "매년 {{date}}",
+        "everyYears": "{{interval}}년마다 {{date}}"
+      }
+    },
     "numberStepper": {
       "decrease": "{{label}} 줄이기",
       "increase": "{{label}} 늘리기"
