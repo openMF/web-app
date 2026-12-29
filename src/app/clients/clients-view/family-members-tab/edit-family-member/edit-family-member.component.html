@@ -92,6 +92,11 @@
               {{ profession.name | translateKey: 'catalogs' }}
             </mat-option>
           }
+          @if (allowNewProfession) {
+            <mat-option *mifosxHasPermission="'CREATE_CODEVALUE'" [value]="newProfession">
+              {{ 'labels.inputs.New Profession' | translate }}
+            </mat-option>
+          }
         </mat-select>
       </mat-form-field>
 
@@ -105,6 +110,19 @@
           }
         </mat-select>
       </mat-form-field>
+
+      @if (editFamilyMemberForm.controls.professionId.value === newProfession) {
+        <mat-form-field class="flex-fill">
+          <mat-label>{{ 'labels.inputs.New Profession' | translate }}</mat-label>
+          <input matInput required formControlName="newProfession" />
+          @if (editFamilyMemberForm.controls.newProfession.hasError('required')) {
+            <mat-error>
+              {{ 'labels.inputs.New Profession' | translate }} {{ 'labels.commons.is' | translate }}
+              <strong>{{ 'labels.commons.required' | translate }}</strong>
+            </mat-error>
+          }
+        </mat-form-field>
+      }
 
       <mat-form-field class="flex-fill" (click)="dueDatePicker.open()">
         <mat-label>{{ 'labels.inputs.Date Of Birth' | translate }}</mat-label>
@@ -128,7 +146,7 @@
         type="submit"
         mat-raised-button
         color="primary"
-        [disabled]="editFamilyMemberForm.pristine || !editFamilyMemberForm.valid"
+        [disabled]="editFamilyMemberForm.pristine || !editFamilyMemberForm.valid || saving()"
       >
         {{ 'labels.buttons.Submit' | translate }}
       </button>

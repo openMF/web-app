@@ -165,6 +165,9 @@
   // Mexican VAT (IVA) breakdown from the MX IVA plugin in the loan General tab
   window['env']['enableMxIva'] = '$MIFOS_ENABLE_MX_IVA';
 
+  // Add a missing family member profession from the form (off by default)
+  window['env']['enableNewFamilyMemberProfession'] = '$MIFOS_ENABLE_NEW_FAMILY_MEMBER_PROFESSION';
+
   // OIDC Plugin Environment variables
   window['env']['oidcServerEnabled'] = '$FINERACT_PLUGIN_OIDC_ENABLED';
   window['env']['oidcBaseUrl'] = '$FINERACT_PLUGIN_OIDC_BASE_URL';
