@@ -6,6 +6,7 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DatePipe } from '@angular/common';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
@@ -32,7 +33,8 @@ describe('ShareProductMarketPriceStepComponent', () => {
       providers: [
         UntypedFormBuilder,
         { provide: MatDialog, useValue: mockDialog },
-        { provide: Dates, useValue: { formatDate: jest.fn((d: any) => String(d)) } },
+        Dates,
+        DatePipe,
         { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
         { provide: TranslateService, useValue: { instant: jest.fn((key: string) => key) } }
       ]
@@ -57,6 +59,44 @@ describe('ShareProductMarketPriceStepComponent', () => {
 
   afterEach(() => {
     config.onUnhandledError = null;
+  });
+
+  describe('saved market prices', () => {
+    beforeEach(() => {
+      // Fineract returns dates as [year, month, day]
+      component.shareProductsTemplate = {
+        marketPrice: [
+          { id: 1, fromDate: [
+              2026,
+              6,
+              23
+            ], shareValue: 10 },
+          { id: 2, fromDate: [
+              2026,
+              12,
+              29
+            ], shareValue: 12.5 }
+        ]
+      };
+      fixture.detectChanges();
+    });
+
+    it('should load the saved dates as dates and keep the rest of each price', () => {
+      expect(component.marketPricePeriods.value).toEqual([
+        { id: 1, fromDate: new Date(2026, 5, 23), shareValue: 10 },
+        { id: 2, fromDate: new Date(2026, 11, 29), shareValue: 12.5 }
+      ]);
+    });
+
+    it('should open the edit dialog with the saved date', () => {
+      mockDialog.open.mockReturnValue({ afterClosed: () => of(undefined) });
+
+      component.editMarketPricePeriod(1);
+
+      const { formfields } = mockDialog.open.mock.calls[0][1].data;
+      const fromDate = formfields.find((formfield: any) => formfield.controlName === 'fromDate');
+      expect(fromDate.value).toEqual(new Date(2026, 11, 29));
+    });
   });
 
   describe('dialog dismissed (undefined result)', () => {
