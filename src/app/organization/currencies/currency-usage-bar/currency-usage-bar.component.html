@@ -1,0 +1,41 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+@if (loading()) {
+  <div class="usage-bar usage-bar-loading" [class.usage-bar-slim]="slim()" aria-hidden="true"></div>
+} @else {
+  <div
+    class="usage-bar"
+    [class.usage-bar-slim]="slim()"
+    [class.usage-bar-empty]="!segments().length"
+    role="img"
+    [attr.aria-label]="('labels.inputs.Usage' | translate) + ': ' + usage().total"
+  >
+    @for (segment of segments(); track segment.kind) {
+      <span
+        class="usage-bar-segment"
+        [class]="'usage-kind-' + segment.kind"
+        [style.flex-grow]="segment.percent"
+        [matTooltip]="(kindLabels[segment.kind] | translate) + ': ' + segment.count"
+      ></span>
+    }
+  </div>
+
+  @if (legend() && segments().length) {
+    <ul class="usage-legend">
+      @for (segment of segments(); track segment.kind) {
+        <li class="usage-legend-item">
+          <span class="usage-legend-swatch" [class]="'usage-kind-' + segment.kind" aria-hidden="true"></span>
+          <fa-icon [icon]="kindIcons[segment.kind]" class="usage-legend-icon" aria-hidden="true"></fa-icon>
+          <span class="usage-legend-label">{{ kindLabels[segment.kind] | translate }}</span>
+          <span class="usage-legend-count">{{ segment.count }}</span>
+        </li>
+      }
+    </ul>
+  }
+}
