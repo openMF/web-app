@@ -100,6 +100,75 @@ describe('LoansAccountChargesStepComponent - charges table refresh', () => {
   });
 });
 
+describe('LoansAccountChargesStepComponent - several charges of the same type', () => {
+  const visitFee = { id: 4, name: 'Visit fee', amount: 50 };
+  let component: LoansAccountChargesStepComponent;
+
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of({ delete: true }) }) } },
+        { provide: Dates, useValue: {} },
+        { provide: ActivatedRoute, useValue: { snapshot: { params: { loanId: '1' } } } },
+        { provide: SettingsService, useValue: {} },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn() } }
+      ]
+    });
+    component = TestBed.runInInjectionContext(() => new LoansAccountChargesStepComponent());
+  });
+
+  it('returns every charge shown in the table', () => {
+    const charges = [
+      { id: 21, chargeId: 4, amount: 50, dueDate: [
+          2026,
+          3,
+          10
+        ] },
+      { id: 22, chargeId: 4, amount: 50, dueDate: [
+          2026,
+          4,
+          10
+        ] },
+      { id: 23, chargeId: 7, amount: 15 }
+    ];
+    component.chargesDataSource = charges;
+
+    expect(component.loansAccountCharges.charges).toEqual(charges);
+  });
+
+  it('adds the same charge twice without giving it the id of a saved loan charge', () => {
+    component.addCharge({ value: visitFee });
+    component.addCharge({ value: visitFee });
+
+    expect(component.loansAccountCharges.charges).toEqual([
+      { chargeId: 4, name: 'Visit fee', amount: 50 },
+      { chargeId: 4, name: 'Visit fee', amount: 50 }
+    ]);
+    expect(component.pristine).toBe(false);
+  });
+
+  it('keeps the ids of the remaining saved charges when one is deleted and a new one is added', () => {
+    const savedFee = (id: number) => ({ id, chargeId: 4, name: 'Visit fee', amount: 50 });
+    const deleted = savedFee(22);
+    component.chargesDataSource = [
+      savedFee(21),
+      deleted,
+      savedFee(23)
+    ];
+
+    component.deleteCharge(deleted);
+    component.addCharge({ value: visitFee });
+
+    expect(component.loansAccountCharges.charges).toEqual([
+      savedFee(21),
+      savedFee(23),
+      { chargeId: 4, name: 'Visit fee', amount: 50 }
+    ]);
+  });
+});
+
 describe('LoansAccountChargesStepComponent - down payment fee eligibility', () => {
   const downPaymentFee = { id: 5, name: 'DP fee', chargeTimeType: { id: 17 } };
   const otherFee = { id: 6, name: 'Disbursement fee', chargeTimeType: { id: 1 } };

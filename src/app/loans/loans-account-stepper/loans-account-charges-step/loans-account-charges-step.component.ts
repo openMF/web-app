@@ -265,10 +265,8 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
    * Add a charge
    */
   addCharge(charge: any) {
-    const newCharge = {
-      ...charge.value,
-      chargeId: charge.value.id || charge.value.chargeId
-    };
+    const { id, ...chargeOption } = charge.value;
+    const newCharge = { ...chargeOption, chargeId: id };
     this.chargesDataSource = this.chargesDataSource.concat([newCharge]);
     charge.value = '';
     this.pristine = false;
@@ -414,26 +412,9 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
    * Returns Loans Account Charges and Collateral Form
    */
   get loansAccountCharges() {
-    const uniqueCharges = this.getUniqueCharges(this.chargesDataSource);
     return {
-      charges: uniqueCharges.map((charge: any) => ({
-        ...charge,
-        chargeId: charge.chargeId ?? charge.id
-      }))
+      charges: this.chargesDataSource
     };
-  }
-  private getUniqueCharges<T extends { id?: number | string; chargeId?: number | string }>(charges: T[]): T[] {
-    const uniqueChargesMap = new Map<number | string, T>();
-
-    for (const charge of charges ?? []) {
-      const chargeId = charge.chargeId ?? charge.id;
-      if (chargeId == null) {
-        continue;
-      }
-      uniqueChargesMap.set(chargeId, { ...charge, chargeId });
-    }
-
-    return Array.from(uniqueChargesMap.values());
   }
 
   get selectedClientMembers() {
