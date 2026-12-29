@@ -6,9 +6,10 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { ChangeDetectionStrategy, Component, Input, OnInit, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input, OnInit, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Observable } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -48,6 +49,7 @@ export class ManageSavingsAccountComponent implements OnInit {
   private systemService = inject(SystemService);
   private settingsService = inject(SettingsService);
   private pendingApproval = inject(PendingApprovalService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   @Input() currency: Currency;
   /** Minimum date allowed. */
@@ -56,6 +58,8 @@ export class ManageSavingsAccountComponent implements OnInit {
   maxDate = new Date();
   /** Manage Savings Account form. */
   manageSavingsAccountForm: FormGroup;
+  /** True while the request runs, so a second click can't hold the amount or block the account again. */
+  isSubmitting = false;
   /** Savings Account Id */
   savingAccountId: string;
   transactionCommand: TransactionCommandType;
@@ -152,16 +156,23 @@ export class ManageSavingsAccountComponent implements OnInit {
   }
 
   submit() {
+    if (this.isSubmitting) {
+      return;
+    }
     let command = '';
     let payload: { transactionAmount?: number; [key: string]: any } = {};
+    let request: Observable<any>;
 
     if (this.transactionType.holdamount) {
-      const manageSavingsAccountFormData = this.manageSavingsAccountForm.value;
+      // A copy, so formatting the date for the request doesn't change the form's own value.
+      const manageSavingsAccountFormData = { ...this.manageSavingsAccountForm.value };
       const locale = this.settingsService.language.code;
       const dateFormat = this.settingsService.dateFormat;
-      const prevTransactionDate: Date = this.manageSavingsAccountForm.value.transactionDate;
       if (manageSavingsAccountFormData.transactionDate instanceof Date) {
-        manageSavingsAccountFormData.transactionDate = this.dateUtils.formatDate(prevTransactionDate, dateFormat);
+        manageSavingsAccountFormData.transactionDate = this.dateUtils.formatDate(
+          manageSavingsAccountFormData.transactionDate,
+          dateFormat
+        );
       }
       payload = {
         ...manageSavingsAccountFormData,
@@ -170,13 +181,7 @@ export class ManageSavingsAccountComponent implements OnInit {
       };
       command = 'holdAmount';
       payload['transactionAmount'] = payload['transactionAmount'] * 1;
-
-      this.savingsService
-        .executeSavingsAccountTransactionsCommand(this.savingAccountId, command, payload)
-        .subscribe((response: any) => {
-          this.pendingApproval.handle(response);
-          this.router.navigate(['../../transactions'], { relativeTo: this.route });
-        });
+      request = this.savingsService.executeSavingsAccountTransactionsCommand(this.savingAccountId, command, payload);
     } else {
       payload = {
         ...this.manageSavingsAccountForm.value
@@ -187,13 +192,20 @@ export class ManageSavingsAccountComponent implements OnInit {
       } else if (this.transactionType.blockwithdrawal) {
         command = 'blockDebit';
       }
-
-      this.savingsService
-        .executeSavingsAccountCommand(this.savingAccountId, command, payload)
-        .subscribe((response: any) => {
-          this.pendingApproval.handle(response);
-          this.router.navigate(['../../transactions'], { relativeTo: this.route });
-        });
+      request = this.savingsService.executeSavingsAccountCommand(this.savingAccountId, command, payload);
     }
+
+    // Set only once the request is built, so a failure while building it leaves Confirm usable.
+    this.isSubmitting = true;
+    request.subscribe({
+      next: (response: any) => {
+        this.pendingApproval.handle(response);
+        this.router.navigate(['../../transactions'], { relativeTo: this.route });
+      },
+      error: () => {
+        this.isSubmitting = false;
+        this.changeDetectorRef.markForCheck();
+      }
+    });
   }
 }
