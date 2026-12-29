@@ -114,6 +114,9 @@ export class FixedDepositProductCurrencyStepComponent implements OnInit {
 
     if (formValue.inMultiplesOf !== '' && formValue.inMultiplesOf !== null && formValue.inMultiplesOf !== undefined) {
       result.inMultiplesOf = formValue.inMultiplesOf;
+    } else if (this.fixedDepositProductsTemplate.id) {
+      // Fineract keeps the old value of a saved product when the field is not sent.
+      result.inMultiplesOf = null;
     }
 
     return result;
