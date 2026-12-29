@@ -1804,6 +1804,28 @@ describe('LoansAccountTermsStepComponent — loan rates', () => {
       expect(component.loansAccountTermsForm.contains('interestRatePerPeriod')).toBe(false);
     });
 
+    it('follows the product on whether the loan has tranches', () => {
+      savedLoan({ multiDisburseLoan: true });
+      expect(component.loansAccountTerms.multiDisburseLoan).toBe(true);
+      expect(component.allowAddDisbursementDetails()).toBe(true);
+
+      moveTo({ multiDisburseLoan: false });
+
+      expect(component.loansAccountTerms.multiDisburseLoan).toBe(false);
+      expect(component.allowAddDisbursementDetails()).toBe(false);
+    });
+
+    it('offers tranches only when the product allows expected ones', () => {
+      savedLoan({ multiDisburseLoan: false });
+      expect(component.allowAddDisbursementDetails()).toBe(false);
+
+      moveTo({ multiDisburseLoan: true });
+      expect(component.allowAddDisbursementDetails()).toBe(true);
+
+      moveTo({ multiDisburseLoan: true, disallowExpectedDisbursements: true });
+      expect(component.allowAddDisbursementDetails()).toBe(false);
+    });
+
     it('takes the saved interest rate and rates again when the user goes back', () => {
       savedLoan({ interestRatePerPeriod: 2.25, rates: [
           BASE,

@@ -361,7 +361,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           maxOutstandingLoanBalance: this.loansAccountTermsData.maxOutstandingLoanBalance,
           transactionProcessingStrategyCode: this.loansAccountTermsData.transactionProcessingStrategyCode,
           interestRateDifferential: this.interestTerms.interestRateDifferential,
-          multiDisburseLoan: this.loansAccountTermsData.multiDisburseLoan,
+          multiDisburseLoan: this.loansAccountProductTemplate.multiDisburseLoan,
           interestRateFrequencyType: this.interestTerms.interestRateFrequencyType?.id,
           balloonRepaymentAmount: this.loansAccountTermsData.balloonRepaymentAmount,
           interestRecognitionOnDisbursementDate:
@@ -374,7 +374,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           this.loansAccountTermsForm.removeControl('interestRecognitionOnDisbursementDate');
         }
 
-        this.multiDisburseLoan = this.loansAccountTermsData.multiDisburseLoan;
+        this.multiDisburseLoan = this.loansAccountProductTemplate.multiDisburseLoan;
         if (this.loansAccountTermsData.disbursementDetails) {
           this.disbursementDataSource = this.loansAccountTermsData.disbursementDetails;
           this.totalMultiDisbursed = 0;
@@ -716,7 +716,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
   }
 
   allowAddDisbursementDetails() {
-    return this.multiDisburseLoan && !this.loansAccountTermsData.disallowExpectedDisbursements;
+    return this.multiDisburseLoan && !this.loansAccountProductTemplate.disallowExpectedDisbursements;
   }
 
   private resolveCurrency(source: any): Currency | null {

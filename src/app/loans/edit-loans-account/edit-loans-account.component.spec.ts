@@ -132,7 +132,7 @@ describe('EditLoansAccountComponent — Working Capital override gating', () => 
   });
 });
 
-describe('EditLoansAccountComponent — collateral', () => {
+describe('EditLoansAccountComponent — loan product', () => {
   let component: EditLoansAccountComponent;
   let updateLoansAccount: jest.Mock;
   let getCollateralTemplate: jest.Mock;
@@ -213,5 +213,60 @@ describe('EditLoansAccountComponent — collateral', () => {
       { id: 7, clientCollateralId: 4, quantity: 3 },
       { clientCollateralId: 9, quantity: 1 }
     ]);
+  });
+
+  describe('charges and tranches', () => {
+    const savedTranches = [
+      { id: 1, loanChargeId: '21', expectedDisbursementDate: '01 February 2026', principal: 6000 },
+      { id: 2, loanChargeId: '22', expectedDisbursementDate: '01 April 2026', principal: 4000 }
+    ];
+
+    function submitted(loansAccount: Record<string, unknown>): any {
+      component.loansAccountProductTemplate = { calendarOptions: [] };
+      Object.defineProperty(component, 'loansAccount', {
+        get: () => ({ principalAmount: 10000, disbursementData: [], collateral: [], ...loansAccount })
+      });
+      component.submitLoanProduct();
+      return updateLoansAccount.mock.calls[0][2];
+    }
+
+    it('submits every charge of the same type, with the loan charge id of the saved ones', () => {
+      const payload = submitted({
+        charges: [
+          { id: 4, chargeId: 4, amount: 50, dueDate: '10 March 2026' },
+          { id: 22, chargeId: 4, amount: 50, dueDate: '10 April 2026' },
+          { chargeId: 4, amount: 60, dueDate: '10 May 2026' }
+        ]
+      });
+
+      expect(payload.charges).toEqual([
+        { id: 4, chargeId: 4, amount: 50, dueDate: '10 March 2026' },
+        { id: 22, chargeId: 4, amount: 50, dueDate: '10 April 2026' },
+        { chargeId: 4, amount: 60, dueDate: '10 May 2026' }
+      ]);
+    });
+
+    it('submits the id and the loan charge of the saved tranches', () => {
+      const newTranche = { expectedDisbursementDate: '01 May 2026', principal: 1000 };
+
+      const payload = submitted({
+        multiDisburseLoan: true,
+        disbursementData: [
+          ...savedTranches,
+          newTranche
+        ]
+      });
+
+      expect(payload.disbursementData).toEqual([
+        ...savedTranches,
+        newTranche
+      ]);
+    });
+
+    it('leaves the tranches out when the selected product has none', () => {
+      const payload = submitted({ multiDisburseLoan: false, disbursementData: savedTranches });
+
+      expect(payload).not.toHaveProperty('disbursementData');
+    });
   });
 });

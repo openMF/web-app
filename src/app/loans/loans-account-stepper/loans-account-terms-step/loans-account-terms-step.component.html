@@ -1017,7 +1017,7 @@
               color="primary"
               required
               (click)="addDisbursementDataEntry(disbursementData)"
-              [disabled]="isMultiDisbursedCompleted"
+              [disabled]="isMultiDisbursedCompleted || !allowAddDisbursementDetails()"
             >
               <fa-icon icon="plus-circle" size="lg"></fa-icon>
             </button>

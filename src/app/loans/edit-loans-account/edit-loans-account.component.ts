@@ -217,35 +217,24 @@ export class EditLoansAccountComponent extends LoanProductBaseComponent {
     const locale = this.settingsService.language.code;
     const dateFormat = this.settingsService.dateFormat;
     const loanType = 'individual';
-    const uniqueCharges = new Map<number | string, any>();
-    (this.loansAccount.charges ?? []).forEach((charge: any) => {
-      const chargeId = charge.chargeId;
-      if (chargeId == null) {
-        return;
-      } // Skip malformed entries
-      uniqueCharges.set(chargeId, charge);
-    });
 
     const loansAccountData = {
       ...this.loansAccount,
       clientId: this.loansAccountAndTemplate.clientId,
-      charges: Array.from(uniqueCharges.values()).map((charge: any) => {
-        const result: any = {
-          chargeId: charge.chargeId,
-          amount: charge.amount,
-          dueDate: charge.dueDate && this.dateUtils.formatDate(charge.dueDate, dateFormat)
-        };
-        if (charge.id && charge.id !== charge.chargeId) {
-          result.id = charge.id;
-        }
-        return result;
-      }),
+      charges: (this.loansAccount.charges ?? []).map((charge: any) => ({
+        id: charge.id,
+        chargeId: charge.chargeId,
+        amount: charge.amount,
+        dueDate: charge.dueDate && this.dateUtils.formatDate(charge.dueDate, dateFormat)
+      })),
       collateral: this.loansAccount.collateral.map((collateralEle: any) => ({
         ...(collateralEle.id && { id: collateralEle.id }),
         clientCollateralId: collateralEle.type.collateralId,
         quantity: collateralEle.value
       })),
       disbursementData: this.loansAccount.disbursementData.map((item: any) => ({
+        id: item.id,
+        loanChargeId: item.loanChargeId,
         expectedDisbursementDate: this.dateUtils.formatDate(item.expectedDisbursementDate, dateFormat),
         principal: item.principal
       })),
@@ -284,6 +273,9 @@ export class EditLoansAccountComponent extends LoanProductBaseComponent {
     // so "1500.75" would be saved as 150075 in es, de or pt.
     loansAccountData.principal = Number(loansAccountData.principalAmount);
     delete loansAccountData.principalAmount;
+    if (!loansAccountData.multiDisburseLoan) {
+      delete loansAccountData.disbursementData;
+    }
     delete loansAccountData.multiDisburseLoan;
 
     this.loansService

@@ -1229,7 +1229,7 @@ export class LoansService {
             chargeId,
             amount: charge.amount
           };
-          if (charge.id && charge.id !== chargeId) {
+          if (charge.id) {
             mappedCharge.id = charge.id;
           }
           if (charge.dueDate) {
@@ -1245,6 +1245,8 @@ export class LoansService {
         })
         .filter(Boolean),
       disbursementData: loansAccount.disbursementData.map((item: any) => ({
+        id: item.id,
+        loanChargeId: item.loanChargeId,
         expectedDisbursementDate: this.dateUtils.formatDate(item.expectedDisbursementDate, dateFormat),
         principal: item.principal
       })),
