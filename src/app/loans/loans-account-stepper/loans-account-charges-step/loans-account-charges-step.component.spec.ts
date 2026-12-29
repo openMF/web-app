@@ -54,6 +54,115 @@ describe('LoansAccountChargesStepComponent - charges table refresh', () => {
     return component;
   }
 
+  it.each([
+    [
+      'flat installment fee',
+      8,
+      'chargeCalculationType.flat',
+      10
+    ],
+    [
+      'flat disbursement fee',
+      1,
+      'chargeCalculationType.flat',
+      120
+    ],
+    [
+      'percentage installment fee',
+      8,
+      'chargeCalculationType.percent.of.amount',
+      2
+    ]
+  ])('uses the editable amount for a saved %s', (_, timeId, code, expected) => {
+    const saved = {
+      ...charge,
+      id: 42,
+      chargeTimeType: { id: timeId },
+      chargeCalculationType: { code },
+      amount: 120,
+      amountOrPercentage: 10,
+      percentage: 2
+    };
+    const component = createComponent(null);
+    component.loansAccountTemplate = { charges: [saved] };
+    component.ngOnInit();
+
+    expect(component.loansAccountCharges.charges[0]).toMatchObject({ id: 42, amount: expected });
+    expect(saved.amount).toBe(120);
+  });
+
+  it('opens a reloaded installment fee with its per-installment amount and keeps a confirmed edit', () => {
+    const component = createComponent({ data: { value: { amount: 15 } } });
+    component.loanId = 1;
+    component.loansAccountTemplate = {
+      charges: [{ ...charge, id: 42, chargeTimeType: { id: 8 }, amount: 120, amountOrPercentage: 10 }]
+    };
+    component.loansAccountProductTemplate = { chargeOptions: [] };
+    component.ngOnChanges({
+      loansAccountProductTemplate: new SimpleChange(null, component.loansAccountProductTemplate, false)
+    });
+
+    component.editChargeAmount(component.chargesDataSource[0]);
+
+    const open = TestBed.inject(MatDialog).open as jest.Mock;
+    expect(open.mock.calls[0][1].data.formfields[0].value).toBe(10);
+    expect(component.loansAccountCharges.charges[0]).toMatchObject({ id: 42, amount: 15 });
+  });
+
+  it.each([
+    { scenario: 'null', fields: { amountOrPercentage: null }, expected: 120 },
+    { scenario: 'missing', fields: {}, expected: 120 },
+    { scenario: 'zero', fields: { amountOrPercentage: 0 }, expected: 0 },
+    { scenario: 'decimal', fields: { amountOrPercentage: 10.25 }, expected: 10.25 }
+  ])('uses the same amount for editing and submission when amountOrPercentage is $scenario', ({ fields, expected }) => {
+    const component = createComponent(null);
+    component.loansAccountTemplate = {
+      charges: [{ ...charge, id: 88, chargeTimeType: { id: 8 }, amount: 120, ...fields }]
+    };
+    component.ngOnInit();
+
+    expect(component.loansAccountCharges.charges[0]).toMatchObject({ id: 88, amount: expected });
+    component.editChargeAmount(component.chargesDataSource[0]);
+
+    const open = TestBed.inject(MatDialog).open as jest.Mock;
+    expect(open.mock.calls[0][1].data.formfields[0].value).toBe(expected);
+  });
+
+  it('keeps a new installment fee separate from saved percentage and flat charges', () => {
+    const component = createComponent(null);
+    const types = [
+      'percent.of.amount',
+      'percent.of.interest',
+      'percent.of.amount.and.interest',
+      'percent.of.disbursement.amount',
+      'flat'
+    ];
+    component.loansAccountTemplate = {
+      charges: types.map((type, index) => ({
+        ...charge,
+        id: 50 + index,
+        chargeId: 30 + index,
+        chargeCalculationType: { code: 'chargeCalculationType.' + type },
+        chargeTimeType: { id: 1 },
+        amount: 123,
+        amountOrPercentage: 10,
+        percentage: 2 + index
+      }))
+    };
+    component.ngOnInit();
+
+    component.addCharge({ value: { ...charge, id: 99, chargeTimeType: { id: 8 }, amount: 3.75 } });
+
+    expect(component.loansAccountCharges.charges).toMatchObject([
+      { id: 50, amount: 2 },
+      { id: 51, amount: 3 },
+      { id: 52, amount: 4 },
+      { id: 53, amount: 5 },
+      { id: 54, amount: 123 },
+      { chargeId: 99, amount: 3.75 }
+    ]);
+  });
+
   it('refreshes the table after the charge amount is edited', () => {
     const component = createComponent({ data: { value: { amount: 13 } } });
 

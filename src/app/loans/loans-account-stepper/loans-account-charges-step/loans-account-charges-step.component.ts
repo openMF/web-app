@@ -55,8 +55,10 @@ import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { TranslateService } from '@ngx-translate/core';
 import { LoanCharge } from 'app/loans/models/loan-charge.model';
-import { isDownPaymentCharge } from 'app/products/charges/models/charge.model';
+import { ChargeAppliesToCode, isDownPaymentCharge } from 'app/products/charges/models/charge.model';
 import { LoanProducts } from 'app/products/loan-products/loan-products';
+
+const INSTALLMENT_FEE_TIME_TYPE_ID = 8;
 
 /**
  * Recurring Deposit Account Charges Step
@@ -175,7 +177,7 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
         this.loansAccountTemplate.charges
           .filter((loanCharge: LoanCharge) => this.downPaymentChargesAllowed || !isDownPaymentCharge(loanCharge))
           .map((loanCharge: LoanCharge) => {
-            const amount = this.isPercentageCharge(loanCharge) ? loanCharge.percentage : loanCharge.amount;
+            const amount = this.savedChargeAmount(loanCharge);
             return {
               ...loanCharge,
               amount,
@@ -242,7 +244,7 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
     } else if (isModification && this.loansAccountTemplate && this.loansAccountTemplate.charges) {
       this.chargesDataSource =
         this.loansAccountTemplate.charges.map((loanCharge: LoanCharge) => {
-          const amount = this.isPercentageCharge(loanCharge) ? loanCharge.percentage : loanCharge.amount;
+          const amount = this.savedChargeAmount(loanCharge);
           return {
             ...loanCharge,
             amount,
@@ -433,6 +435,20 @@ export class LoansAccountChargesStepComponent implements OnInit, OnChanges {
     const len = this.activeClientMembers.length;
     this.selectAllItems =
       len === 0 ? false : this.activeClientMembers.filter((item: any) => item.selected).length === len;
+  }
+
+  private savedChargeAmount(charge: LoanCharge): number {
+    if (this.isPercentageCharge(charge)) {
+      return charge.percentage;
+    }
+    // Fineract returns the total in amount but expects the fee for one installment on update.
+    if (
+      charge.chargeTimeType?.id === INSTALLMENT_FEE_TIME_TYPE_ID &&
+      charge.chargeCalculationType.code === ChargeAppliesToCode.ChargeCalculationTypeFlat
+    ) {
+      return charge.amountOrPercentage ?? charge.amount;
+    }
+    return charge.amount;
   }
 
   private isPercentageCharge(loanCharge: LoanCharge): boolean {
