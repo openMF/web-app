@@ -1,0 +1,249 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+@use '../account-type' as *;
+
+:host {
+  display: block;
+  container-type: inline-size;
+}
+
+.sheet {
+  @include account-type-tones;
+
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 8px;
+    text-align: start;
+    vertical-align: top;
+  }
+
+  thead th {
+    border-bottom: 1px solid var(--ds-border-strong);
+    color: var(--ds-text-2);
+    background-color: var(--ds-surface-head);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  .sheet-number {
+    width: 40px;
+    color: var(--ds-text-2);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  .sheet-amount {
+    width: 23%;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  .sheet-action {
+    width: 48px;
+    padding: 8px 4px;
+  }
+}
+
+.sheet-line {
+  --line-background: transparent;
+
+  border-bottom: 1px solid var(--ds-border);
+
+  // The dark theme stripes the rows of every table with !important. On a sheet, striped lines look disabled.
+  .sheet & {
+    background-color: var(--line-background) !important;
+  }
+
+  .sheet-number {
+    padding-top: 18px;
+  }
+
+  // The rule between the two sides is what makes it read as a ledger.
+  .sheet-amount {
+    border-inline-start: 1px solid var(--ds-border);
+  }
+
+  &:focus-within {
+    --line-background: color-mix(in srgb, var(--journal-accent) 5%, transparent);
+
+    .sheet-number {
+      color: var(--journal-accent);
+      font-weight: 700;
+      box-shadow: inset 4px 0 0 var(--journal-accent);
+    }
+  }
+}
+
+.sheet-amount-field {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  width: 100%;
+  margin-bottom: 0;
+
+  input {
+    text-align: end;
+    appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      margin: 0;
+      appearance: none;
+    }
+  }
+}
+
+.sheet-amount-expected {
+  --mat-form-field-outlined-outline-color: var(--journal-accent);
+}
+
+.sheet-effect,
+.sheet-error {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  text-align: start;
+}
+
+.sheet-effect {
+  color: var(--account-tone);
+  font-weight: 500;
+}
+
+.sheet-error {
+  color: var(--ds-alert);
+}
+
+.sheet-add {
+  --mat-button-text-label-text-color: var(--journal-accent);
+}
+
+.sheet-icon-start {
+  margin-inline-end: 8px;
+}
+
+.sheet-total {
+  background-color: var(--ds-surface-alt);
+
+  th {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .sheet-amount {
+    font-size: 16px;
+    vertical-align: middle;
+  }
+}
+
+.sheet-total-label {
+  font-weight: 600;
+}
+
+// ===== Balance =====
+.sheet-status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border-top: 1px solid var(--ds-border);
+}
+
+.sheet-status-text {
+  flex: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet-status-short {
+  color: var(--ds-partial);
+  background-color: var(--ds-partial-bg);
+}
+
+.sheet-status-balanced {
+  color: var(--ds-paid);
+  background-color: var(--ds-paid-bg);
+  font-weight: 600;
+}
+
+// On a narrow sheet, each line becomes a block with the account above the two amounts.
+@container (width < 600px) {
+  .sheet {
+    display: block;
+
+    thead {
+      display: none;
+    }
+
+    tbody,
+    tfoot {
+      display: block;
+    }
+
+    .sheet-line,
+    .sheet-total {
+      display: grid;
+      grid-template-columns: 32px calc(50% - 40px) calc(50% - 40px) 48px;
+      padding: 8px 0;
+    }
+
+    .sheet-account,
+    .sheet-total th {
+      grid-column: 2 / 4;
+    }
+
+    .sheet-number {
+      grid-row: 1;
+      grid-column: 1;
+      width: auto;
+    }
+
+    .sheet-amount {
+      width: auto;
+      border: 0;
+
+      &::before {
+        display: block;
+        margin-bottom: 4px;
+        color: var(--ds-text-2);
+        font-size: 12px;
+        text-align: start;
+        content: attr(data-label);
+      }
+    }
+
+    .sheet-line .sheet-amount:nth-child(3),
+    .sheet-total .sheet-amount:nth-child(3) {
+      grid-row: 2;
+      grid-column: 2;
+    }
+
+    .sheet-line .sheet-amount:nth-child(4),
+    .sheet-total .sheet-amount:nth-child(4) {
+      grid-row: 2;
+      grid-column: 3;
+    }
+
+    .sheet-action {
+      grid-row: 1;
+      grid-column: 4;
+      width: auto;
+    }
+  }
+
+  .sheet-status {
+    flex-wrap: wrap;
+  }
+}

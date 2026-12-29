@@ -5,3 +5,178 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
+
+:host {
+  display: block;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.journal {
+  --journal-accent: var(--brand-primary-500, #1074b9);
+
+  padding: 24px 16px 0;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .journal {
+  --journal-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+}
+
+.journal-icon-start {
+  margin-inline-end: 8px;
+}
+
+// ===== Layout =====
+.journal-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.journal-main {
+  display: grid;
+  flex: 1;
+  gap: 16px;
+  min-width: 0;
+}
+
+.journal-card,
+.journal-payment {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.journal-card {
+  padding: 16px 24px;
+}
+
+.journal-title {
+  margin: 0 0 16px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.journal-fields {
+  display: grid;
+  grid-template-columns: repeat(3, calc((100% - 32px) / 3));
+  align-items: start;
+  gap: 16px;
+
+  mat-form-field {
+    margin-bottom: 0;
+  }
+}
+
+.journal-comments {
+  width: 100%;
+  margin-bottom: 0;
+}
+
+// ===== Lines =====
+.journal-lines {
+  overflow: hidden;
+  padding: 0;
+}
+
+.journal-lines-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 24px;
+
+  .journal-title {
+    flex: 1;
+    margin: 0;
+  }
+}
+
+.journal-undo {
+  --mat-button-text-label-text-color: var(--journal-accent);
+}
+
+.journal-payment {
+  box-shadow: none;
+
+  .journal-fields {
+    padding-top: 8px;
+  }
+}
+
+// ===== Panel =====
+.journal-panel {
+  position: sticky;
+  top: 16px;
+  box-sizing: border-box;
+  flex: none;
+  width: 336px;
+}
+
+.journal-tabs {
+  display: flex;
+  margin-bottom: 16px;
+
+  mat-button-toggle {
+    flex: 1;
+  }
+}
+
+// ===== Actions =====
+.journal-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin: 16px -16px 0;
+  border-top: 1px solid var(--ds-border);
+  background-color: var(--ds-surface);
+}
+
+.journal-checks {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 0;
+  margin: 0;
+  color: var(--ds-text-2);
+  list-style: none;
+
+  fa-icon {
+    color: var(--ds-border-strong);
+  }
+
+  .journal-check-done {
+    color: var(--ds-paid);
+
+    fa-icon {
+      color: inherit;
+    }
+  }
+}
+
+@container (width < 1000px) {
+  .journal-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .journal-panel {
+    position: static;
+    width: auto;
+  }
+}
+
+@container (width < 700px) {
+  .journal-fields {
+    grid-template-columns: 100%;
+  }
+}

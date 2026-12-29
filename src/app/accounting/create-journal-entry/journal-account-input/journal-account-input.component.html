@@ -1,0 +1,68 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<mat-form-field class="account-field" appearance="outline" subscriptSizing="dynamic">
+  <input
+    #field
+    #trigger="matAutocompleteTrigger"
+    type="text"
+    matInput
+    autocomplete="off"
+    [id]="inputId()"
+    [formControl]="searchControl"
+    [matAutocomplete]="accountOptions"
+    [placeholder]="'labels.text.Search' | translate"
+    [attr.aria-label]="'labels.inputs.GL Account' | translate"
+    [attr.aria-invalid]="isInvalid()"
+    (focus)="start(field)"
+    (blur)="finish()"
+    (paste)="paste($event)"
+    (keydown.enter)="enter($event, trigger)"
+  />
+  <mat-autocomplete
+    #accountOptions="matAutocomplete"
+    class="account-options"
+    [autoActiveFirstOption]="hasSearch()"
+    [displayWith]="displayAccount"
+    (optionSelected)="pick($event.option.value)"
+  >
+    <!-- Pressing an option must not blur the input, as that resets the list before the click lands. -->
+    @if (suggested().length) {
+      <mat-optgroup [label]="'labels.inputs.Accounting Rule' | translate">
+        @for (account of suggested(); track account.id) {
+          <mat-option [value]="account" (mousedown)="$event.preventDefault()">
+            <ng-container [ngTemplateOutlet]="option" [ngTemplateOutletContext]="{ $implicit: account }" />
+          </mat-option>
+        }
+      </mat-optgroup>
+    }
+    @for (account of options(); track account.id) {
+      <mat-option [value]="account" (mousedown)="$event.preventDefault()">
+        <ng-container [ngTemplateOutlet]="option" [ngTemplateOutletContext]="{ $implicit: account }" />
+      </mat-option>
+    }
+    @if (isEmpty()) {
+      <mat-option disabled>{{ 'labels.messages.No Accounts Found' | translate }}</mat-option>
+    }
+    @if (isTruncated()) {
+      <mat-option class="account-more" disabled>
+        {{ 'labels.economicActivity.picker.truncated' | translate }}
+      </mat-option>
+    }
+  </mat-autocomplete>
+</mat-form-field>
+
+<ng-template #option let-account>
+  <span class="account-option">
+    <span class="account-code">{{ account.glCode }}</span>
+    <span class="account-name">{{ account.name }}</span>
+    @if (account.type?.value; as type) {
+      <span class="account-type" [attr.data-type]="type">{{ 'labels.inputs.accounting.' + type | translate }}</span>
+    }
+  </span>
+</ng-template>

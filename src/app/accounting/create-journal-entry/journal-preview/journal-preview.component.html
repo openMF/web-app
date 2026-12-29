@@ -1,0 +1,60 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<div class="scale" [class.scale-balanced]="totals().isBalanced">
+  @for (bar of bars(); track bar.side) {
+    <div class="scale-side">
+      <div class="scale-text">
+        <span>{{ 'labels.inputs.' + bar.side | translate }}</span>
+        <strong>{{ bar.amount | formatNumber: '' : decimals() }}</strong>
+      </div>
+      <div class="scale-track" aria-hidden="true">
+        <div class="scale-bar" [style.width.%]="bar.share"></div>
+      </div>
+    </div>
+  }
+</div>
+
+@if (postings().length) {
+  <ul class="ledger">
+    @for (posting of postings(); track posting.account.id) {
+      <li class="t-account" [attr.data-type]="posting.account.type?.value">
+        <div class="t-head">
+          <span class="t-name">{{ posting.account.name }}</span>
+          <span class="t-code">{{ posting.account.glCode }}</span>
+        </div>
+        <div class="t-body">
+          <div class="t-side">
+            <span class="t-label">{{ 'labels.inputs.Debit' | translate }}</span>
+            @for (amount of posting.debits; track $index) {
+              <span>{{ amount | formatNumber: '' : decimals() }}</span>
+            }
+          </div>
+          <div class="t-side">
+            <span class="t-label">{{ 'labels.inputs.Credit' | translate }}</span>
+            @for (amount of posting.credits; track $index) {
+              <span>{{ amount | formatNumber: '' : decimals() }}</span>
+            }
+          </div>
+        </div>
+        @if (posting.netSide && posting.account.type?.value; as type) {
+          <div class="t-net">
+            <span>
+              <fa-icon [icon]="posting.increases ? 'arrow-up' : 'arrow-down'" aria-hidden="true"></fa-icon>
+              {{
+                (posting.increases ? 'labels.numberStepper.increase' : 'labels.numberStepper.decrease')
+                  | translate: { label: ('labels.inputs.accounting.' + type | translate) }
+              }}
+            </span>
+            <strong>{{ posting.net | formatNumber: '' : decimals() }}</strong>
+          </div>
+        }
+      </li>
+    }
+  </ul>
+}
