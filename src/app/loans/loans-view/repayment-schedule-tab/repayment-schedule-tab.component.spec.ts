@@ -6,10 +6,14 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { ChangeDetectorRef } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute } from '@angular/router';
+import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
+import { faEdit, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { EditablePeriod, ScheduleChangeRecord } from 'app/loans/models/loan-account.model';
@@ -105,5 +109,110 @@ describe('RepaymentScheduleTabComponent row edit', () => {
     expect(period.principalDue).toBe(500);
     expect(period.principalChanged).toBe(false);
     expect(period.deleted).toBe(true);
+  });
+});
+
+describe('RepaymentScheduleTabComponent row buttons', () => {
+  const disbursement = { dueDate: [
+      2026,
+      2,
+      1
+    ], principalDisbursed: 1000 } as Partial<EditablePeriod>;
+  const installments = [
+    1,
+    2,
+    3,
+    4
+  ].map((period: number) => ({
+    period,
+    dueDate: [
+      2026,
+      period + 2,
+      1
+    ],
+    principalDue: 250,
+    totalDueForPeriod: 259.86
+  }));
+  let fixture: ComponentFixture<RepaymentScheduleTabComponent>;
+
+  beforeEach(() => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [
+        RepaymentScheduleTabComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        DatePipe,
+        DecimalPipe,
+        { provide: ActivatedRoute, useValue: { parent: null } },
+        { provide: SettingsService, useValue: { dateFormat: 'yyyy-MM-dd', decimals: 2, language: { code: 'en' } } }
+      ]
+    });
+    TestBed.inject(FaIconLibrary).addIcons(faEdit, faTrash);
+    fixture = TestBed.createComponent(RepaymentScheduleTabComponent);
+    fixture.componentRef.setInput('forEditing', true);
+  });
+
+  /** Gives the schedule to the table and returns the numbers of the installments that have the edit and delete buttons. */
+  function installmentsWithButtons(periods: Partial<EditablePeriod>[]): number[] {
+    fixture.componentRef.setInput('repaymentScheduleDetails', { periods });
+    fixture.detectChanges();
+    const rows: HTMLElement[] = Array.from(
+      fixture.nativeElement.querySelectorAll('#repaymentScheduleEdit tr.mat-mdc-row')
+    );
+    return rows
+      .filter(
+        (row: HTMLElement) => row.querySelector('fa-icon[icon="edit"]') && row.querySelector('fa-icon[icon="trash"]')
+      )
+      .map((row: HTMLElement) => Number(row.querySelector('td').textContent));
+  }
+
+  it('has edit buttons on every installment but the last on the loaded schedule', () => {
+    expect(
+      installmentsWithButtons([
+        disbursement,
+        ...installments
+      ])
+    ).toEqual([
+      1,
+      2,
+      3
+    ]);
+  });
+
+  it('keeps the buttons on the second-to-last installment after Validate, which sends no disbursement row', () => {
+    installmentsWithButtons([
+      disbursement,
+      ...installments
+    ]);
+
+    expect(installmentsWithButtons(installments)).toEqual([
+      1,
+      2,
+      3
+    ]);
+  });
+
+  it('moves the last installment when Validate leaves out a deleted installment', () => {
+    installmentsWithButtons([
+      disbursement,
+      ...installments
+    ]);
+
+    // Fineract numbers the installments again, so after a delete of installment 2 the old installment 3 is number 2.
+    const afterDelete = [
+      installments[0],
+      installments[2],
+      installments[3]
+    ].map((row, index: number) => ({
+      ...row,
+      period: index + 1
+    }));
+
+    expect(installmentsWithButtons(afterDelete)).toEqual([
+      1,
+      2
+    ]);
   });
 });

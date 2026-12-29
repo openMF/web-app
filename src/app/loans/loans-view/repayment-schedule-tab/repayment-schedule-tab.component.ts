@@ -116,6 +116,8 @@ export class RepaymentScheduleTabComponent implements OnInit, OnChanges {
   repaymentSchedulePeriods: RepaymentSchedulePeriod[] = [];
 
   totalRepaymentExpected: number = 0;
+  /** Number of the last installment. Fineract does not let the officer change its amount or delete it. */
+  lastInstallment = 0;
 
   /** Stores if there is any waived amount */
   isWaived: boolean;
@@ -198,6 +200,8 @@ export class RepaymentScheduleTabComponent implements OnInit, OnChanges {
       this.repaymentScheduleDetails.totalWaived ??= 0;
     }
     this.isWaived = (this.repaymentScheduleDetails.totalWaived ?? 0) > 0;
+    // The highest installment number, not the row count: the schedule from Validate has no disbursement row.
+    this.lastInstallment = Math.max(0, ...(this.repaymentScheduleDetails.periods ?? []).map((p) => p.period ?? 0));
     this.updateEditCache();
   }
 
