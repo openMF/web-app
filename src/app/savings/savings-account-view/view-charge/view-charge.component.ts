@@ -31,6 +31,9 @@ import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { isSavingsWithdrawalFeeTime } from 'app/products/charges/models/withdrawal-fee-rules';
+import { WithdrawalFeeRulesDetailsComponent } from 'app/products/charges/withdrawal-fee-rules-details/withdrawal-fee-rules-details.component';
+import { WithdrawalFeePaymentTypeComponent } from './withdrawal-fee-payment-type/withdrawal-fee-payment-type.component';
 
 /**
  * View Charge Component.
@@ -43,7 +46,9 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     ...STANDALONE_SHARED_IMPORTS,
     FaIconComponent,
     DateFormatPipe,
-    FormatNumberPipe
+    FormatNumberPipe,
+    WithdrawalFeeRulesDetailsComponent,
+    WithdrawalFeePaymentTypeComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -77,6 +82,10 @@ export class ViewChargeComponent {
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { savingsAccountData: any }) => {
       this.savingsAccountData = data.savingsAccountData;
     });
+  }
+
+  get isWithdrawalFee(): boolean {
+    return isSavingsWithdrawalFeeTime(this.chargeData.chargeTimeType?.id);
   }
 
   /**

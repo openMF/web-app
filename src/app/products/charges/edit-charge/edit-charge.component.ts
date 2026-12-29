@@ -32,6 +32,15 @@ import {
   ChargeAmortizationFormGroup
 } from 'app/products/charges/models/charge-amortization';
 import { ChargeAmortizationFieldsComponent } from '../charge-amortization-fields/charge-amortization-fields.component';
+import {
+  addWithdrawalFeeRules,
+  chargedPaymentType,
+  ChargePaymentType,
+  WITHDRAWAL_FEE_RULES_GROUP,
+  WithdrawalFeeRulesFormGroup,
+  withdrawalFeeRulesPayload
+} from 'app/products/charges/models/withdrawal-fee-rules';
+import { WithdrawalFeeRulesFieldsComponent } from '../withdrawal-fee-rules-fields/withdrawal-fee-rules-fields.component';
 
 /**
  * Edit Charge component.
@@ -45,6 +54,7 @@ import { ChargeAmortizationFieldsComponent } from '../charge-amortization-fields
     ValidateOnFocusDirective,
     GlAccountSelectorComponent,
     ChargeAmortizationFieldsComponent,
+    WithdrawalFeeRulesFieldsComponent,
     MatCheckbox
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -224,6 +234,7 @@ export class EditChargeComponent implements OnInit {
       this.chargeForm.addControl('taxGroupId', this.formBuilder.control({ value: '' }));
     }
     addChargeAmortization(this.chargeForm, this.chargeData, this.destroyRef, this.chargeData);
+    addWithdrawalFeeRules(this.chargeForm, this.destroyRef, this.chargeData);
   }
 
   /** Charge calculation types allowed for the selected charge time type. */
@@ -241,6 +252,16 @@ export class EditChargeComponent implements OnInit {
       this.chargeForm.get('chargeTimeType').value,
       this.chargeForm.get('chargeCalculationType').value
     );
+  }
+
+  /** Free withdrawals and payment type rules, while the charge is a savings withdrawal fee. */
+  get withdrawalFeeRulesForm(): WithdrawalFeeRulesFormGroup | null {
+    const group = this.chargeForm.get(WITHDRAWAL_FEE_RULES_GROUP) as WithdrawalFeeRulesFormGroup | null;
+    return group?.enabled ? group : null;
+  }
+
+  get savedPaymentType(): ChargePaymentType | null {
+    return chargedPaymentType(this.chargeData);
   }
 
   /** Amortization settings, while the charge can be amortized and the server supports it. */
@@ -282,8 +303,13 @@ export class EditChargeComponent implements OnInit {
    * Submits Edit Charge form.
    */
   submit() {
-    const charges = { ...this.chargeForm.getRawValue(), ...chargeAmortizationPayload(this.chargeForm) };
+    const charges = {
+      ...this.chargeForm.getRawValue(),
+      ...chargeAmortizationPayload(this.chargeForm),
+      ...withdrawalFeeRulesPayload(this.chargeForm, this.chargeData)
+    };
     delete charges[CHARGE_AMORTIZATION_GROUP];
+    delete charges[WITHDRAWAL_FEE_RULES_GROUP];
     charges.locale = this.settingsService.language.code;
     if (charges.taxGroupId.value === '') {
       delete charges.taxGroupId;

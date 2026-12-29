@@ -40,6 +40,13 @@ import {
   ChargeAmortizationFormGroup
 } from 'app/products/charges/models/charge-amortization';
 import { ChargeAmortizationFieldsComponent } from '../charge-amortization-fields/charge-amortization-fields.component';
+import {
+  addWithdrawalFeeRules,
+  WITHDRAWAL_FEE_RULES_GROUP,
+  WithdrawalFeeRulesFormGroup,
+  withdrawalFeeRulesPayload
+} from 'app/products/charges/models/withdrawal-fee-rules';
+import { WithdrawalFeeRulesFieldsComponent } from '../withdrawal-fee-rules-fields/withdrawal-fee-rules-fields.component';
 
 /**
  * Create charge component.
@@ -54,7 +61,8 @@ import { ChargeAmortizationFieldsComponent } from '../charge-amortization-fields
     MatCheckbox,
     ValidateOnFocusDirective,
     GlAccountSelectorComponent,
-    ChargeAmortizationFieldsComponent
+    ChargeAmortizationFieldsComponent,
+    WithdrawalFeeRulesFieldsComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -119,6 +127,7 @@ export class CreateChargeComponent implements OnInit {
     this.setChargeForm();
     this.setConditionalControls();
     addChargeAmortization(this.chargeForm, this.chargesTemplateData, this.destroyRef);
+    addWithdrawalFeeRules(this.chargeForm, this.destroyRef);
   }
 
   /**
@@ -247,6 +256,12 @@ export class CreateChargeComponent implements OnInit {
       this.chargeForm.controls.chargeTimeType.value,
       this.chargeForm.controls.chargeCalculationType.value
     );
+  }
+
+  /** Free withdrawals and payment type rules, while the charge is a savings withdrawal fee. */
+  get withdrawalFeeRulesForm(): WithdrawalFeeRulesFormGroup | null {
+    const group = this.chargeForm.get(WITHDRAWAL_FEE_RULES_GROUP) as WithdrawalFeeRulesFormGroup | null;
+    return group?.enabled ? group : null;
   }
 
   /** Amortization settings, while the charge can be amortized and the server supports it. */
@@ -384,6 +399,7 @@ export class CreateChargeComponent implements OnInit {
   submit() {
     const chargeFormData = { ...this.chargeForm.value };
     delete chargeFormData[CHARGE_AMORTIZATION_GROUP];
+    delete chargeFormData[WITHDRAWAL_FEE_RULES_GROUP];
     const locale = this.settingsService.language.code;
     const prevFeeOnMonthDay: Date = this.chargeForm.value.feeOnMonthDay;
     const monthDayFormat = 'dd MMM';
@@ -393,6 +409,7 @@ export class CreateChargeComponent implements OnInit {
     const data = {
       ...chargeFormData,
       ...chargeAmortizationPayload(this.chargeForm),
+      ...withdrawalFeeRulesPayload(this.chargeForm),
       monthDayFormat,
       locale
     };

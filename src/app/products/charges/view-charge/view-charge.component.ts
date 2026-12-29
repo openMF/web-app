@@ -20,6 +20,7 @@ import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dial
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { GlAccountDisplayComponent } from '../../../shared/accounting/gl-account-display/gl-account-display.component';
 import { ChargeAmortizationDetailsComponent } from '../charge-amortization-details/charge-amortization-details.component';
+import { WithdrawalFeeRulesDetailsComponent } from '../withdrawal-fee-rules-details/withdrawal-fee-rules-details.component';
 import { YesnoPipe } from '../../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
@@ -35,6 +36,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     FaIconComponent,
     GlAccountDisplayComponent,
     ChargeAmortizationDetailsComponent,
+    WithdrawalFeeRulesDetailsComponent,
     YesnoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush

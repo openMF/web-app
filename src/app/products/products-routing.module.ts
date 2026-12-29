@@ -1107,6 +1107,8 @@ const routes: Routes = [
             {
               path: ':id',
               data: { title: 'View Charges', breadcrumb: 'id', routeParamBreadcrumb: 'id' },
+              // Load the charge again after an edit, so the page does not show the old values.
+              runGuardsAndResolvers: 'always',
               resolve: {
                 charge: ChargeResolver
               },
