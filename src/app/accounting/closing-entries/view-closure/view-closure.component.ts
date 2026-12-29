@@ -13,6 +13,7 @@ import { MatDialog } from '@angular/material/dialog';
 
 /** Custom Services */
 import { AccountingService } from '../../accounting.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** Custom Components */
 import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dialog.component';
@@ -39,6 +40,7 @@ export class ViewClosureComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   dialog = inject(MatDialog);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** GL Account closure. */
   glAccountClosure: any;
@@ -65,7 +67,11 @@ export class ViewClosureComponent {
     });
     deleteAccountingClosureDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
-        this.accountingService.deleteAccountingClosure(this.glAccountClosure.id).subscribe(() => {
+        this.accountingService.deleteAccountingClosure(this.glAccountClosure.id).subscribe((result) => {
+          // A held delete leaves the closing entry in place, so the page stays open.
+          if (this.pendingApproval.handle(result)) {
+            return;
+          }
           this.router.navigate(['/accounting/closing-entries']);
         });
       }

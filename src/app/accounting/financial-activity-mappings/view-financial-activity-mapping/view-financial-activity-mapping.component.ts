@@ -13,6 +13,7 @@ import { MatDialog } from '@angular/material/dialog';
 
 /** Custom Services */
 import { AccountingService } from '../../accounting.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** Custom Components */
 import { DeleteDialogComponent } from '../../../shared/delete-dialog/delete-dialog.component';
@@ -41,6 +42,7 @@ export class ViewFinancialActivityMappingComponent {
   private router = inject(Router);
   private dialog = inject(MatDialog);
   private location = inject(Location);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Financial activity account ID. */
   financialActivityAccountId: any;
@@ -70,7 +72,11 @@ export class ViewFinancialActivityMappingComponent {
     });
     deleteFinancialActivityAccountDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
-        this.accountingService.deleteFinancialActivityAccount(this.financialActivityAccountId).subscribe(() => {
+        this.accountingService.deleteFinancialActivityAccount(this.financialActivityAccountId).subscribe((result) => {
+          // A held delete leaves the mapping in place, so the page stays open.
+          if (this.pendingApproval.handle(result)) {
+            return;
+          }
           this.router.navigate(['/accounting/financial-activity-mappings']);
         });
       }

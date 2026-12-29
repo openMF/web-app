@@ -12,10 +12,11 @@ import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { fas } from '@fortawesome/free-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
+import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { config, of } from 'rxjs';
 
 import { AccountingService } from '../../accounting.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { ViewClosureComponent } from './view-closure.component';
@@ -146,5 +147,41 @@ describe('ViewClosureComponent', () => {
 
     expect(deleteAccountingClosure).toHaveBeenCalledWith(closure.id);
     expect(navigate).toHaveBeenCalledWith(['/accounting/closing-entries']);
+  });
+});
+
+describe('ViewClosureComponent with maker-checker', () => {
+  let navigate: jest.Mock;
+  let handle: jest.Mock;
+
+  function confirmDelete(response: any) {
+    navigate = jest.fn();
+    handle = jest.fn((body: any) => body.rollbackTransaction === true);
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: ActivatedRoute, useValue: { data: of({ glAccountClosure: { id: 5 } }) } },
+        { provide: Router, useValue: { navigate } },
+        { provide: AccountingService, useValue: { deleteAccountingClosure: () => of(response) } },
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of({ delete: true }) }) } },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } },
+        { provide: PendingApprovalService, useValue: { handle } }
+      ]
+    });
+    TestBed.runInInjectionContext(() => new ViewClosureComponent()).deleteAccountingClosure();
+  }
+
+  it('leaves the page after the closing entry is deleted', () => {
+    confirmDelete({ resourceId: 5 });
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate.mock.calls[0][0]).toEqual(['/accounting/closing-entries']);
+  });
+
+  it('stays on the closing entry when the delete waits for approval', () => {
+    const held = { commandId: 9, rollbackTransaction: true };
+    confirmDelete(held);
+
+    expect(handle).toHaveBeenCalledWith(held);
+    expect(navigate).not.toHaveBeenCalled();
   });
 });
