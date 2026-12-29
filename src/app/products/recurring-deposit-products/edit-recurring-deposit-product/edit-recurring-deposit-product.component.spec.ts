@@ -61,4 +61,49 @@ describe('EditRecurringDepositProductComponent', () => {
     // The preview step reads this value, so the deleted slab must not be in it
     expect(component.recurringDepositProduct.charts).toEqual(charts);
   });
+
+  describe('advanced accounting rules', () => {
+    function submitWithAccounting(accounting: any) {
+      const component = TestBed.createComponent(EditRecurringDepositProductComponent).componentInstance;
+      Object.assign(component, {
+        recurringDepositProductDetailsStep: {},
+        recurringDepositProductCurrencyStep: {},
+        recurringDepositProductTermsStep: {},
+        recurringDepositProductSettingsStep: {},
+        recurringDepositProductInterestRateChartStep: { recurringDepositProductInterestRateChart: { charts: [] } },
+        recurringDepositProductChargesStep: { recurringDepositProductCharges: { charges: [] } },
+        recurringDepositProductAccountingStep: { recurringDepositProductAccounting: accounting }
+      });
+      component.submit();
+    }
+
+    it('sends empty lists when the box is unticked, so Fineract removes the old rules', () => {
+      submitWithAccounting({ accountingRule: 2, advancedAccountingRules: false });
+
+      expect(updateRecurringDepositProduct).toHaveBeenCalledWith(
+        5,
+        expect.objectContaining({
+          paymentChannelToFundSourceMappings: [],
+          feeToIncomeAccountMappings: [],
+          penaltyToIncomeAccountMappings: []
+        })
+      );
+      expect(updateRecurringDepositProduct).toHaveBeenCalledWith(
+        5,
+        expect.not.objectContaining({ advancedAccountingRules: false })
+      );
+    });
+
+    it('sends the rules of the form when the box is ticked', () => {
+      const rules = {
+        paymentChannelToFundSourceMappings: [{ paymentTypeId: 1, fundSourceAccountId: 26 }],
+        feeToIncomeAccountMappings: [{ chargeId: 80, incomeAccountId: 30 }],
+        penaltyToIncomeAccountMappings: [] as any[]
+      };
+
+      submitWithAccounting({ accountingRule: 2, advancedAccountingRules: true, ...rules });
+
+      expect(updateRecurringDepositProduct).toHaveBeenCalledWith(5, expect.objectContaining(rules));
+    });
+  });
 });

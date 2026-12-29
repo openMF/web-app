@@ -157,6 +157,12 @@ export class EditRecurringDepositProductComponent {
       recurringDepositProduct.charts,
       this.recurringDepositProductsTemplate.activeChart
     );
+    // Fineract keeps the old rules when the lists are not sent, so send them empty to remove the rules.
+    if (!recurringDepositProduct.advancedAccountingRules) {
+      recurringDepositProduct.paymentChannelToFundSourceMappings = [];
+      recurringDepositProduct.feeToIncomeAccountMappings = [];
+      recurringDepositProduct.penaltyToIncomeAccountMappings = [];
+    }
     delete recurringDepositProduct.advancedAccountingRules;
     this.productsService
       .updateRecurringDepositProduct(this.recurringDepositProductsTemplate.id, recurringDepositProduct)

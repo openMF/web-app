@@ -61,4 +61,49 @@ describe('EditFixedDepositProductComponent', () => {
     // The preview step reads this value, so the deleted slab must not be in it
     expect(component.fixedDepositProduct.charts).toEqual(charts);
   });
+
+  describe('advanced accounting rules', () => {
+    function submitWithAccounting(accounting: any) {
+      const component = TestBed.createComponent(EditFixedDepositProductComponent).componentInstance;
+      Object.assign(component, {
+        fixedDepositProductDetailsStep: {},
+        fixedDepositProductCurrencyStep: {},
+        fixedDepositProductTermsStep: {},
+        fixedDepositProductSettingsStep: {},
+        fixedDepositProductInterestRateChartStep: { fixedDepositProductInterestRateChart: { charts: [] } },
+        fixedDepositProductChargesStep: { fixedDepositProductCharges: { charges: [] } },
+        fixedDepositProductAccountingStep: { fixedDepositProductAccounting: accounting }
+      });
+      component.submit();
+    }
+
+    it('sends empty lists when the box is unticked, so Fineract removes the old rules', () => {
+      submitWithAccounting({ accountingRule: 2, advancedAccountingRules: false });
+
+      expect(updateFixedDepositProduct).toHaveBeenCalledWith(
+        5,
+        expect.objectContaining({
+          paymentChannelToFundSourceMappings: [],
+          feeToIncomeAccountMappings: [],
+          penaltyToIncomeAccountMappings: []
+        })
+      );
+      expect(updateFixedDepositProduct).toHaveBeenCalledWith(
+        5,
+        expect.not.objectContaining({ advancedAccountingRules: false })
+      );
+    });
+
+    it('sends the rules of the form when the box is ticked', () => {
+      const rules = {
+        paymentChannelToFundSourceMappings: [{ paymentTypeId: 1, fundSourceAccountId: 26 }],
+        feeToIncomeAccountMappings: [{ chargeId: 80, incomeAccountId: 30 }],
+        penaltyToIncomeAccountMappings: [] as any[]
+      };
+
+      submitWithAccounting({ accountingRule: 2, advancedAccountingRules: true, ...rules });
+
+      expect(updateFixedDepositProduct).toHaveBeenCalledWith(5, expect.objectContaining(rules));
+    });
+  });
 });
