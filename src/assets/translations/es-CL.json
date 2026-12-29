@@ -1718,6 +1718,7 @@
     },
     "error.msg.loan.transaction.adjustment.is.only.allowed.to.repayment.or.waiver.or.creditbalancerefund.or.capitalizedIncome.or.capitalizedIncomeAdjustment.or.buyDownFee.or.buyDownFeeAdjustment.transactions": "Solo se pueden ajustar transacciones de pago, condonación, devengo, devolución de saldo a favor, ingreso capitalizado, ajuste de ingreso capitalizado, buy down fee o ajuste de buy down fee.",
     "error.msg.loan.transfer.transaction.update.not.allowed": "Esta transacción forma parte de una transferencia entre cuentas y no se puede ajustar.",
+    "error.msg.loan.charge.transaction.amount.is.more.than.is.refundable": "El monto es mayor que lo que aún se puede reembolsar de este cargo.",
     "error.msg.loan.written.off.update.not.allowed": "El crédito está castigado, por lo que sus transacciones no se pueden ajustar.",
     "error.msg.loan.transaction.update.not.allowed": "Esta transacción no se puede ajustar porque está ligada a otra transacción.",
     "error.msg.loan.transaction.error.msg.loan.transaction.update.not.allowed": "Este tipo de transacción solo se puede reversar: su monto no se puede modificar.",
@@ -2160,6 +2161,7 @@
       "Clone": "Clonar",
       "Finalize": "Finalizar",
       "New Operation": "Nueva operación",
+      "Refund Charge": "Reembolsar cargo",
       "Select Check": "Seleccionar cheque",
       "Accept Transfer": "Aceptar transferencia",
       "Actions": "Acciones",
@@ -2559,6 +2561,7 @@
       "Buy Down Fee": "Comisión de compra",
       "Buy Down Fee Adjustment": "Ajuste de la tasa de recompra",
       "CENTER": "CENTRO",
+      "Charge Refund": "Reembolso de cargo",
       "CLIENT": "CLIENTE",
       "Capitalized Income": "Ingresos capitalizados",
       "Capitalized Income Adjustment": "Ajuste de ingresos capitalizados",
@@ -3602,6 +3605,7 @@
       "Balance on Date": "Saldo a una fecha"
     },
     "inputs": {
+      "Already Refunded": "Ya reembolsado",
       "Amortization Calculation Type": "Tipo de cálculo de la amortización",
       "Amortization Days": "Días de amortización",
       "Amortization Income Type": "Tipo de ingreso de la amortización",
@@ -3610,6 +3614,7 @@
       "Guaranteed Amount": "Monto garantizado",
       "Loan Amount": "Monto del crédito",
       "Released Amount": "Monto liberado",
+      "Refund Date": "Fecha de reembolso",
       "Search by name or GL code": "Buscar por nombre o código contable",
       "Transferred Amount": "Monto transferido",
       "Usage": "Uso",
@@ -6054,6 +6059,7 @@
       "No savings were put on hold for a loan": "No se retuvieron ahorros de esta cuenta por un crédito.",
       "On hold funds could not be loaded": "No se pudieron cargar los fondos retenidos.",
       "Savings on hold as a guarantee for loans": "Ahorros retenidos y liberados como garantía de créditos.",
+      "Nothing can be refunded on this charge": "No hay nada que reembolsar en este cargo.",
       "Showing offices of total": "Mostrando {{shown}} de {{total}} oficinas",
       "No offices match the search": "Ninguna oficina coincide con la búsqueda.",
       "Manage employees description": "Empleados de su organización, agrupados por la oficina en la que trabajan.",
@@ -6081,6 +6087,7 @@
       "Sub-account codes outside parent range": "Los códigos de subcuenta {{codes}} quedan fuera del rango {{parentCode}} de la cuenta principal. Los códigos coherentes facilitan la lectura de los informes.",
       "No accounts match the filters": "Ninguna cuenta coincide con la búsqueda y los filtros actuales.",
       "No valid saved coordinates": "El mapa no está disponible porque faltan las coordenadas guardadas o no son válidas.",
+      "The refund is credited to the loan": "El reembolso se abona al crédito. No se paga dinero al cliente.",
       "The transaction receipt could not be loaded. This may be due to:": "No se pudo cargar el recibo de la transacción. Esto puede deberse a:",
       "Missing or incomplete report configuration": "Configuración de informe faltante o incompleta",
       "Report generation service unavailable": "Servicio de generación de informes no disponible",
@@ -7771,6 +7778,7 @@
       "Login": "Acceso"
     },
     "messages": {
+      "Charge refunded": "Cargo reembolsado",
       "No Accounts Found": "No se encontraron cuentas.",
       "No Active Fixed Deposit Accounts Found": "No se encontraron cuentas de depósito fijo activas",
       "No Active Loan Accounts Found": "No se encontraron cuentas de préstamo activas",

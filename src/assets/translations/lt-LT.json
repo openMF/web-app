@@ -1718,6 +1718,7 @@
     },
     "error.msg.loan.transaction.adjustment.is.only.allowed.to.repayment.or.waiver.or.creditbalancerefund.or.capitalizedIncome.or.capitalizedIncomeAdjustment.or.buyDownFee.or.buyDownFeeAdjustment.transactions": "Only repayment, waiver, accrual, credit balance refund, capitalized income, capitalized income adjustment, buy down fee or buy down fee adjustment transactions can be adjusted.",
     "error.msg.loan.transfer.transaction.update.not.allowed": "This transaction is part of an account transfer and cannot be adjusted.",
+    "error.msg.loan.charge.transaction.amount.is.more.than.is.refundable": "Suma yra didesnė nei ta, kurią dar galima grąžinti už šį mokestį.",
     "error.msg.loan.written.off.update.not.allowed": "The loan is written off, so its transactions cannot be adjusted.",
     "error.msg.loan.transaction.update.not.allowed": "This transaction cannot be adjusted because it is linked to another transaction.",
     "error.msg.loan.transaction.error.msg.loan.transaction.update.not.allowed": "This transaction type can only be reversed: its amount cannot be changed.",
@@ -2160,6 +2161,7 @@
       "Clone": "Klonuoti",
       "Finalize": "Užbaigti",
       "New Operation": "Nauja operacija",
+      "Refund Charge": "Grąžinti mokestį",
       "Select Check": "Pasirinkti čekį",
       "Accept Transfer": "Priimti perkėlimą",
       "Actions": "Veiksmai",
@@ -2559,6 +2561,7 @@
       "Buy Down Fee": "Išpirkimo mokestis",
       "Buy Down Fee Adjustment": "Išpirkimo mokesčio koregavimas",
       "CENTER": "CENTRAS",
+      "Charge Refund": "Mokesčio grąžinimas",
       "CLIENT": "KLIENTAS",
       "Capitalized Income": "Kapitalizuotos pajamos",
       "Capitalized Income Adjustment": "Kapitalizuotų pajamų koregavimas",
@@ -3602,6 +3605,7 @@
       "Balance on Date": "Likutis datai"
     },
     "inputs": {
+      "Already Refunded": "Jau grąžinta",
       "Amortization Calculation Type": "Amortizacijos skaičiavimo tipas",
       "Amortization Days": "Amortizacijos dienos",
       "Amortization Income Type": "Amortizacijos pajamų tipas",
@@ -3610,6 +3614,7 @@
       "Guaranteed Amount": "Garantuota suma",
       "Loan Amount": "Paskolos suma",
       "Released Amount": "Atlaisvinta suma",
+      "Refund Date": "Grąžinimo data",
       "Search by name or GL code": "Ieškoti pagal pavadinimą arba DK kodą",
       "Transferred Amount": "Pervesta suma",
       "Usage": "Naudojimas",
@@ -6054,6 +6059,7 @@
       "No savings were put on hold for a loan": "Šios sąskaitos santaupos nebuvo sulaikytos dėl paskolos.",
       "On hold funds could not be loaded": "Nepavyko įkelti sulaikytų lėšų.",
       "Savings on hold as a guarantee for loans": "Santaupos, sulaikytos ir atlaisvintos kaip paskolų garantija.",
+      "Nothing can be refunded on this charge": "Šio mokesčio grąžinti negalima.",
       "Showing offices of total": "Rodoma skyrių: {{shown}} iš {{total}}",
       "No offices match the search": "Paieškos neatitinka nė vienas skyrius.",
       "Manage employees description": "Jūsų organizacijos darbuotojai, sugrupuoti pagal skyrių, kuriame jie dirba.",
@@ -6081,6 +6087,7 @@
       "Sub-account codes outside parent range": "Subsąskaitų kodai {{codes}} nepatenka į pagrindinės sąskaitos {{parentCode}} intervalą. Nuoseklūs kodai palengvina ataskaitų skaitymą.",
       "No accounts match the filters": "Dabartinės paieškos ir filtrų neatitinka jokia sąskaita.",
       "No valid saved coordinates": "Žemėlapis nepasiekiamas, nes trūksta išsaugotų koordinačių arba jos netinkamos.",
+      "The refund is credited to the loan": "Grąžinama suma įskaitoma į paskolą. Klientui pinigai neišmokami.",
       "The transaction receipt could not be loaded. This may be due to:": "Nepavyko įkelti operacijos kvito. Taip gali būti dėl:",
       "Missing or incomplete report configuration": "Trūksta ataskaitos konfigūracijos arba ji neišsami",
       "Report generation service unavailable": "Ataskaitų kūrimo paslauga nepasiekiama",
@@ -7771,6 +7778,7 @@
       "Login": "Prisijungti"
     },
     "messages": {
+      "Charge refunded": "Mokestis grąžintas",
       "No Accounts Found": "Sąskaitų nerasta.",
       "No Active Fixed Deposit Accounts Found": "Nerasta aktyvių terminuotų indėlių sąskaitų",
       "No Active Loan Accounts Found": "Nerasta aktyvių paskolų sąskaitų",

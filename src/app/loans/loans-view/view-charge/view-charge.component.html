@@ -40,6 +40,15 @@
   </div>
 }
 
+@if (allowRefund) {
+  <div class="layout-row align-end gap-2percent layout-xs-column container m-b-20">
+    <button mat-raised-button color="primary" *mifosxHasPermission="refundPermission" (click)="refundCharge()">
+      <fa-icon icon="undo" class="m-r-10"></fa-icon>
+      {{ 'labels.buttons.Refund Charge' | translate }}
+    </button>
+  </div>
+}
+
 @if (loansAccountData.status.value === 'Submitted and pending approval') {
   <div class="layout-row align-end gap-2percent layout-xs-column container m-b-20">
     <button mat-raised-button color="primary" *mifosxHasPermission="'UPDATE_LOANCHARGE'" (click)="editCharge()">

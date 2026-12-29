@@ -1718,6 +1718,7 @@
     },
     "error.msg.loan.transaction.adjustment.is.only.allowed.to.repayment.or.waiver.or.creditbalancerefund.or.capitalizedIncome.or.capitalizedIncomeAdjustment.or.buyDownFee.or.buyDownFeeAdjustment.transactions": "Only repayment, waiver, accrual, credit balance refund, capitalized income, capitalized income adjustment, buy down fee or buy down fee adjustment transactions can be adjusted.",
     "error.msg.loan.transfer.transaction.update.not.allowed": "This transaction is part of an account transfer and cannot be adjusted.",
+    "error.msg.loan.charge.transaction.amount.is.more.than.is.refundable": "रकम यो शुल्कमा अझै फिर्ता गर्न मिल्ने रकमभन्दा बढी छ।",
     "error.msg.loan.written.off.update.not.allowed": "The loan is written off, so its transactions cannot be adjusted.",
     "error.msg.loan.transaction.update.not.allowed": "This transaction cannot be adjusted because it is linked to another transaction.",
     "error.msg.loan.transaction.error.msg.loan.transaction.update.not.allowed": "This transaction type can only be reversed: its amount cannot be changed.",
@@ -2160,6 +2161,7 @@
       "Clone": "क्लोन गर्नुहोस्",
       "Finalize": "अन्तिम रूप दिनुहोस्",
       "New Operation": "नयाँ कारोबार",
+      "Refund Charge": "शुल्क फिर्ता गर्नुहोस्",
       "Select Check": "चेक चयन गर्नुहोस्",
       "Accept Transfer": "स्थानान्तरण स्वीकार गर्नुहोस्",
       "Actions": "कार्यहरू",
@@ -2558,6 +2560,7 @@
       "Buy Down Fee": "खरिद शुल्क",
       "Buy Down Fee Adjustment": "खरिद शुल्क समायोजन",
       "CENTER": "केन्द्र",
+      "Charge Refund": "शुल्क फिर्ता",
       "CLIENT": "ग्राहक",
       "Capitalized Income": "पुँजीगत आय",
       "Capitalized Income Adjustment": "पूंजीकृत आय समायोजन",
@@ -3602,6 +3605,7 @@
       "Balance on Date": "मितिको मौज्दात"
     },
     "inputs": {
+      "Already Refunded": "पहिले नै फिर्ता गरिएको",
       "Amortization Calculation Type": "परिशोधन गणनाको प्रकार",
       "Amortization Days": "परिशोधन दिनहरू",
       "Amortization Income Type": "परिशोधन आम्दानीको प्रकार",
@@ -3610,6 +3614,7 @@
       "Guaranteed Amount": "जमानत रकम",
       "Loan Amount": "ऋण रकम",
       "Released Amount": "फुकुवा गरिएको रकम",
+      "Refund Date": "फिर्ता मिति",
       "Search by name or GL code": "नाम वा GL कोडबाट खोज्नुहोस्",
       "Transferred Amount": "स्थानान्तरित रकम",
       "Usage": "प्रयोग",
@@ -6054,6 +6059,7 @@
       "No savings were put on hold for a loan": "यस खाताको बचत कुनै ऋणका लागि रोक्का गरिएको छैन।",
       "On hold funds could not be loaded": "रोक्का रकम लोड गर्न सकिएन।",
       "Savings on hold as a guarantee for loans": "ऋणको जमानतका रूपमा रोक्का र फुकुवा गरिएका बचतहरू।",
+      "Nothing can be refunded on this charge": "यो शुल्कमा फिर्ता गर्न मिल्ने रकम छैन।",
       "Showing offices of total": "{{total}} मध्ये {{shown}} कार्यालयहरू देखाइँदै",
       "No offices match the search": "खोजसँग मेल खाने कुनै कार्यालय छैन।",
       "Manage employees description": "तपाईंको संस्थाका कर्मचारीहरू, उनीहरूले काम गर्ने कार्यालय अनुसार समूहबद्ध।",
@@ -6081,6 +6087,7 @@
       "Sub-account codes outside parent range": "उप-खाता कोडहरू {{codes}} मूल खाताको {{parentCode}} दायराभन्दा बाहिर छन्। एकरूप कोडले प्रतिवेदन पढ्न सजिलो बनाउँछ।",
       "No accounts match the filters": "हालको खोज र फिल्टरसँग कुनै खाता मेल खाँदैन।",
       "No valid saved coordinates": "सुरक्षित गरिएका निर्देशाङ्कहरू नभएका वा अमान्य भएकाले नक्सा उपलब्ध छैन।",
+      "The refund is credited to the loan": "फिर्ता रकम ऋणमा जम्मा गरिन्छ। ग्राहकलाई पैसा भुक्तानी गरिँदैन।",
       "The transaction receipt could not be loaded. This may be due to:": "कारोबार रसिद लोड गर्न सकिएन। यो निम्न कारणहरूले गर्दा हुन सक्छ:",
       "Missing or incomplete report configuration": "प्रतिवेदन कन्फिगरेसन छुटेको वा अपूर्ण छ",
       "Report generation service unavailable": "प्रतिवेदन उत्पादन सेवा उपलब्ध छैन",
@@ -7771,6 +7778,7 @@
       "Login": "लग - इन"
     },
     "messages": {
+      "Charge refunded": "शुल्क फिर्ता गरियो",
       "No Accounts Found": "कुनै खाता फेला परेन।",
       "No Active Fixed Deposit Accounts Found": "कुनै सक्रिय मुद्दती निक्षेप खाताहरू भेटिएनन्",
       "No Active Loan Accounts Found": "कुनै सक्रिय ऋण खाताहरू भेटिएनन्",

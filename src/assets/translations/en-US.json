@@ -1727,6 +1727,7 @@
     },
     "error.msg.loan.transaction.adjustment.is.only.allowed.to.repayment.or.waiver.or.creditbalancerefund.or.capitalizedIncome.or.capitalizedIncomeAdjustment.or.buyDownFee.or.buyDownFeeAdjustment.transactions": "Only repayment, waiver, accrual, credit balance refund, capitalized income, capitalized income adjustment, buy down fee or buy down fee adjustment transactions can be adjusted.",
     "error.msg.loan.transfer.transaction.update.not.allowed": "This transaction is part of an account transfer and cannot be adjusted.",
+    "error.msg.loan.charge.transaction.amount.is.more.than.is.refundable": "The amount is more than what can still be refunded on this charge.",
     "error.msg.loan.written.off.update.not.allowed": "The loan is written off, so its transactions cannot be adjusted.",
     "error.msg.loan.transaction.update.not.allowed": "This transaction cannot be adjusted because it is linked to another transaction.",
     "error.msg.loan.transaction.error.msg.loan.transaction.update.not.allowed": "This transaction type can only be reversed: its amount cannot be changed.",
@@ -2195,6 +2196,7 @@
       "Disable Delinquency": "Disable Delinquency",
       "Enable Delinquency": "Enable Delinquency",
       "Pin": "Pin",
+      "Refund Charge": "Refund Charge",
       "Reset Filters": "Reset Filters",
       "Allocate Cash": "Allocate Cash",
       "Applications": "Applications",
@@ -2561,6 +2563,7 @@
       "Buy Down Fee": "Buy Down Fee",
       "Buy Down Fee Adjustment": "Buy Down Fee Adjustment",
       "CENTER": "CENTER",
+      "Charge Refund": "Charge Refund",
       "CLIENT": "CLIENT",
       "Capitalized Income": "Capitalized Income",
       "Capitalized Income Adjustment": "Capitalized Income Adjustment",
@@ -3605,6 +3608,7 @@
       "Balance on Date": "Balance on Date"
     },
     "inputs": {
+      "Already Refunded": "Already Refunded",
       "Amortization Calculation Type": "Amortization Calculation Type",
       "Amortization Days": "Amortization Days",
       "Amortization Income Type": "Amortization Income Type",
@@ -3613,6 +3617,7 @@
       "Guaranteed Amount": "Guaranteed Amount",
       "Loan Amount": "Loan Amount",
       "Released Amount": "Released Amount",
+      "Refund Date": "Refund Date",
       "Search by name or GL code": "Search by name or GL code",
       "Transferred Amount": "Transferred Amount",
       "Usage": "Usage",
@@ -6055,6 +6060,7 @@
       "No savings were put on hold for a loan": "No savings of this account were put on hold for a loan.",
       "On hold funds could not be loaded": "The funds on hold could not be loaded.",
       "Savings on hold as a guarantee for loans": "Savings put on hold and released as a guarantee for loans.",
+      "Nothing can be refunded on this charge": "Nothing can be refunded on this charge.",
       "Showing offices of total": "Showing {{shown}} of {{total}} offices",
       "No offices match the search": "No offices match the search.",
       "Manage employees description": "Employees of your organization, grouped by the office they work in.",
@@ -6082,6 +6088,7 @@
       "Sub-account codes outside parent range": "Sub-account codes {{codes}} fall outside the parent's {{parentCode}} range. Consistent codes make reports easier to read.",
       "No accounts match the filters": "No accounts match the current search and filters.",
       "No valid saved coordinates": "A map is unavailable because saved coordinates are missing or invalid.",
+      "The refund is credited to the loan": "The refund is credited to the loan. No money is paid out to the client.",
       "The transaction receipt could not be loaded. This may be due to:": "The transaction receipt could not be loaded. This may be due to:",
       "Missing or incomplete report configuration": "Missing or incomplete report configuration",
       "Report generation service unavailable": "Report generation service unavailable",
@@ -7772,6 +7779,7 @@
       "Login": "Login"
     },
     "messages": {
+      "Charge refunded": "Charge refunded",
       "No Accounts Found": "No accounts found.",
       "No Active Fixed Deposit Accounts Found": "No Active Fixed Deposit Accounts Found",
       "No Active Loan Accounts Found": "No Active Loan Accounts Found",

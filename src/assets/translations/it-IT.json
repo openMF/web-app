@@ -1718,6 +1718,7 @@
     },
     "error.msg.loan.transaction.adjustment.is.only.allowed.to.repayment.or.waiver.or.creditbalancerefund.or.capitalizedIncome.or.capitalizedIncomeAdjustment.or.buyDownFee.or.buyDownFeeAdjustment.transactions": "Only repayment, waiver, accrual, credit balance refund, capitalized income, capitalized income adjustment, buy down fee or buy down fee adjustment transactions can be adjusted.",
     "error.msg.loan.transfer.transaction.update.not.allowed": "This transaction is part of an account transfer and cannot be adjusted.",
+    "error.msg.loan.charge.transaction.amount.is.more.than.is.refundable": "L'importo supera quanto può ancora essere rimborsato per questo addebito.",
     "error.msg.loan.written.off.update.not.allowed": "The loan is written off, so its transactions cannot be adjusted.",
     "error.msg.loan.transaction.update.not.allowed": "This transaction cannot be adjusted because it is linked to another transaction.",
     "error.msg.loan.transaction.error.msg.loan.transaction.update.not.allowed": "This transaction type can only be reversed: its amount cannot be changed.",
@@ -2160,6 +2161,7 @@
       "Clone": "Clona",
       "Finalize": "Finalizza",
       "New Operation": "Nuova operazione",
+      "Refund Charge": "Rimborsa addebito",
       "Select Check": "Seleziona assegno",
       "Accept Transfer": "Accetta trasferimento",
       "Actions": "Azioni",
@@ -2559,6 +2561,7 @@
       "Buy Down Fee": "Commissione di acquisto",
       "Buy Down Fee Adjustment": "Adeguamento della commissione di acquisto",
       "CENTER": "CENTRO",
+      "Charge Refund": "Rimborso addebito",
       "CLIENT": "CLIENTE",
       "Capitalized Income": "Reddito capitalizzato",
       "Capitalized Income Adjustment": "Adeguamento del reddito capitalizzato",
@@ -3602,6 +3605,7 @@
       "Balance on Date": "Saldo a una data"
     },
     "inputs": {
+      "Already Refunded": "Già rimborsato",
       "Amortization Calculation Type": "Tipo di calcolo dell’ammortamento",
       "Amortization Days": "Giorni di ammortamento",
       "Amortization Income Type": "Tipo di ricavo dell’ammortamento",
@@ -3610,6 +3614,7 @@
       "Guaranteed Amount": "Importo garantito",
       "Loan Amount": "Importo del prestito",
       "Released Amount": "Importo sbloccato",
+      "Refund Date": "Data del rimborso",
       "Search by name or GL code": "Cerca per nome o codice contabile",
       "Transferred Amount": "Importo trasferito",
       "Usage": "Utilizzo",
@@ -6054,6 +6059,7 @@
       "No savings were put on hold for a loan": "Nessun risparmio di questo conto è stato bloccato per un prestito.",
       "On hold funds could not be loaded": "Impossibile caricare i fondi bloccati.",
       "Savings on hold as a guarantee for loans": "Risparmi bloccati e sbloccati a garanzia di prestiti.",
+      "Nothing can be refunded on this charge": "Non c’è nulla da rimborsare su questo addebito.",
       "Showing offices of total": "Visualizzati {{shown}} di {{total}} uffici",
       "No offices match the search": "Nessun ufficio corrisponde alla ricerca.",
       "Manage employees description": "Dipendenti della tua organizzazione, raggruppati per l'ufficio in cui lavorano.",
@@ -6081,6 +6087,7 @@
       "Sub-account codes outside parent range": "I codici dei sottoconti {{codes}} non rientrano nell'intervallo {{parentCode}} del conto principale. Codici coerenti rendono i report più facili da leggere.",
       "No accounts match the filters": "Nessun conto corrisponde alla ricerca e ai filtri correnti.",
       "No valid saved coordinates": "La mappa non è disponibile perché le coordinate salvate sono mancanti o non valide.",
+      "The refund is credited to the loan": "Il rimborso viene accreditato sul prestito. Al cliente non viene versato denaro.",
       "The transaction receipt could not be loaded. This may be due to:": "Impossibile caricare la ricevuta della transazione. Ciò potrebbe essere dovuto a:",
       "Missing or incomplete report configuration": "Configurazione del report mancante o incompleta",
       "Report generation service unavailable": "Servizio di generazione report non disponible",
@@ -7771,6 +7778,7 @@
       "Login": "Login"
     },
     "messages": {
+      "Charge refunded": "Addebito rimborsato",
       "No Accounts Found": "Nessun conto trovato.",
       "No Active Fixed Deposit Accounts Found": "Nessun conto deposito fisso attivo trovato",
       "No Active Loan Accounts Found": "Nessun conto prestito attivo trovato",

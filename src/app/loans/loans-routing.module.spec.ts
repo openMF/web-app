@@ -65,4 +65,37 @@ describe('LoansRoutingModule', () => {
       expect(second).toBe(first);
     });
   });
+
+  describe(':loanId/charges/:id/refund', () => {
+    let harness: RouterTestingHarness;
+
+    beforeEach(async () => {
+      TestBed.configureTestingModule({ imports: [LoansRoutingModule] });
+      const refund = findRoute(TestBed.inject(ROUTES).flat(), ':id/refund');
+      expect(refund).toBeDefined();
+
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({
+        providers: [
+          provideRouter([
+            {
+              path: ':loanId/charges',
+              children: [{ path: refund!.path, data: refund!.data, component: ActionPageStubComponent }]
+            }
+          ]),
+          { provide: RouteReuseStrategy, useClass: RouteReusableStrategy }
+        ]
+      });
+      harness = await RouterTestingHarness.create();
+    });
+
+    it('rebuilds the form for another loan or charge, so a refund never goes to the previous one', async () => {
+      const first = await harness.navigateByUrl('/1/charges/10/refund', ActionPageStubComponent);
+      const otherLoan = await harness.navigateByUrl('/2/charges/10/refund', ActionPageStubComponent);
+      const otherCharge = await harness.navigateByUrl('/2/charges/11/refund', ActionPageStubComponent);
+
+      expect(otherLoan).not.toBe(first);
+      expect(otherCharge).not.toBe(otherLoan);
+    });
+  });
 });

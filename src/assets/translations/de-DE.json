@@ -1720,6 +1720,7 @@
     },
     "error.msg.loan.transaction.adjustment.is.only.allowed.to.repayment.or.waiver.or.creditbalancerefund.or.capitalizedIncome.or.capitalizedIncomeAdjustment.or.buyDownFee.or.buyDownFeeAdjustment.transactions": "Only repayment, waiver, accrual, credit balance refund, capitalized income, capitalized income adjustment, buy down fee or buy down fee adjustment transactions can be adjusted.",
     "error.msg.loan.transfer.transaction.update.not.allowed": "This transaction is part of an account transfer and cannot be adjusted.",
+    "error.msg.loan.charge.transaction.amount.is.more.than.is.refundable": "Der Betrag ist höher als das, was bei dieser Gebühr noch erstattet werden kann.",
     "error.msg.loan.written.off.update.not.allowed": "The loan is written off, so its transactions cannot be adjusted.",
     "error.msg.loan.transaction.update.not.allowed": "This transaction cannot be adjusted because it is linked to another transaction.",
     "error.msg.loan.transaction.error.msg.loan.transaction.update.not.allowed": "This transaction type can only be reversed: its amount cannot be changed.",
@@ -2162,6 +2163,7 @@
       "Clone": "Klonen",
       "Finalize": "Abschließen",
       "New Operation": "Neuer Vorgang",
+      "Refund Charge": "Gebühr erstatten",
       "Select Check": "Scheck auswählen",
       "Accept Transfer": "Akzeptieren Sie die Übertragung",
       "Actions": "Aktionen",
@@ -2561,6 +2563,7 @@
       "Buy Down Fee": "Ankaufsgebühr",
       "Buy Down Fee Adjustment": "Anpassung der Ankaufsgebühr",
       "CENTER": "CENTER",
+      "Charge Refund": "Gebührenerstattung",
       "CLIENT": "KLIENT",
       "Capitalized Income": "Kapitalisiertes Einkommen",
       "Capitalized Income Adjustment": "Anpassung des kapitalisierten Einkommens",
@@ -3604,6 +3607,7 @@
       "Balance on Date": "Saldo zum Datum"
     },
     "inputs": {
+      "Already Refunded": "Bereits erstattet",
       "Amortization Calculation Type": "Berechnungsart der Amortisation",
       "Amortization Days": "Amortisationstage",
       "Amortization Income Type": "Ertragsart der Amortisation",
@@ -3612,6 +3616,7 @@
       "Guaranteed Amount": "Verbürgter Betrag",
       "Loan Amount": "Darlehensbetrag",
       "Released Amount": "Freigegebener Betrag",
+      "Refund Date": "Erstattungsdatum",
       "Search by name or GL code": "Nach Name oder Hauptbuchcode suchen",
       "Transferred Amount": "Übertragener Betrag",
       "Usage": "Verwendung",
@@ -6056,6 +6061,7 @@
       "No savings were put on hold for a loan": "Auf diesem Konto wurde kein Guthaben für ein Darlehen gesperrt.",
       "On hold funds could not be loaded": "Die gesperrten Mittel konnten nicht geladen werden.",
       "Savings on hold as a guarantee for loans": "Als Sicherheit für Darlehen gesperrtes und wieder freigegebenes Guthaben.",
+      "Nothing can be refunded on this charge": "Bei dieser Gebühr kann nichts erstattet werden.",
       "Showing offices of total": "{{shown}} von {{total}} Filialen werden angezeigt",
       "No offices match the search": "Keine Filialen entsprechen der Suche.",
       "Manage employees description": "Mitarbeiter Ihrer Organisation, gruppiert nach der Filiale, in der sie arbeiten.",
@@ -6083,6 +6089,7 @@
       "Sub-account codes outside parent range": "Die Unterkontocodes {{codes}} liegen außerhalb des Bereichs {{parentCode}} des übergeordneten Kontos. Einheitliche Codes machen Berichte leichter lesbar.",
       "No accounts match the filters": "Keine Konten entsprechen der aktuellen Suche und den Filtern.",
       "No valid saved coordinates": "Die Karte ist nicht verfügbar, da die gespeicherten Koordinaten fehlen oder ungültig sind.",
+      "The refund is credited to the loan": "Die Erstattung wird dem Darlehen gutgeschrieben. An den Kunden wird nichts ausgezahlt.",
       "The transaction receipt could not be loaded. This may be due to:": "Der Transaktionsbeleg konnte nicht geladen werden. Mögliche Ursachen:",
       "Missing or incomplete report configuration": "Fehlende oder unvollständige Berichtskonfiguration",
       "Report generation service unavailable": "Dienst zur Berichterstellung nicht verfügbar",
@@ -7674,6 +7681,7 @@
       }
     },
     "messages": {
+      "Charge refunded": "Gebühr erstattet",
       "No Accounts Found": "Keine Konten gefunden.",
       "No Active Fixed Deposit Accounts Found": "Keine aktiven Festgeldkonten gefunden",
       "No Active Loan Accounts Found": "Keine aktiven Kreditkonten gefunden",

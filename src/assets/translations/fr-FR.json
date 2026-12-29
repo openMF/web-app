@@ -1718,6 +1718,7 @@
     },
     "error.msg.loan.transaction.adjustment.is.only.allowed.to.repayment.or.waiver.or.creditbalancerefund.or.capitalizedIncome.or.capitalizedIncomeAdjustment.or.buyDownFee.or.buyDownFeeAdjustment.transactions": "Only repayment, waiver, accrual, credit balance refund, capitalized income, capitalized income adjustment, buy down fee or buy down fee adjustment transactions can be adjusted.",
     "error.msg.loan.transfer.transaction.update.not.allowed": "This transaction is part of an account transfer and cannot be adjusted.",
+    "error.msg.loan.charge.transaction.amount.is.more.than.is.refundable": "Le montant dépasse ce qui peut encore être remboursé sur ces frais.",
     "error.msg.loan.written.off.update.not.allowed": "The loan is written off, so its transactions cannot be adjusted.",
     "error.msg.loan.transaction.update.not.allowed": "This transaction cannot be adjusted because it is linked to another transaction.",
     "error.msg.loan.transaction.error.msg.loan.transaction.update.not.allowed": "This transaction type can only be reversed: its amount cannot be changed.",
@@ -2160,6 +2161,7 @@
       "Clone": "Cloner",
       "Finalize": "Finaliser",
       "New Operation": "Nouvelle opération",
+      "Refund Charge": "Rembourser les frais",
       "Select Check": "Sélectionner le chèque",
       "Accept Transfer": "Accepter le transfert",
       "Actions": "Actions",
@@ -2559,6 +2561,7 @@
       "Buy Down Fee": "Frais de rachat",
       "Buy Down Fee Adjustment": "Ajustement de la commission de rachat",
       "CENTER": "CENTRE",
+      "Charge Refund": "Remboursement de frais",
       "CLIENT": "CLIENT",
       "Capitalized Income": "Revenu capitalisé",
       "Capitalized Income Adjustment": "Ajustement du revenu capitalisé",
@@ -3602,6 +3605,7 @@
       "Balance on Date": "Solde à une date"
     },
     "inputs": {
+      "Already Refunded": "Déjà remboursé",
       "Amortization Calculation Type": "Type de calcul de l’amortissement",
       "Amortization Days": "Jours d’amortissement",
       "Amortization Income Type": "Type de revenu de l’amortissement",
@@ -3610,6 +3614,7 @@
       "Guaranteed Amount": "Montant garanti",
       "Loan Amount": "Montant du prêt",
       "Released Amount": "Montant libéré",
+      "Refund Date": "Date de remboursement",
       "Search by name or GL code": "Rechercher par nom ou code du grand livre",
       "Transferred Amount": "Montant transféré",
       "Usage": "Utilisation",
@@ -6054,6 +6059,7 @@
       "No savings were put on hold for a loan": "Aucune épargne de ce compte n'a été bloquée pour un prêt.",
       "On hold funds could not be loaded": "Les fonds bloqués n'ont pas pu être chargés.",
       "Savings on hold as a guarantee for loans": "Épargne bloquée et libérée en garantie de prêts.",
+      "Nothing can be refunded on this charge": "Rien ne peut être remboursé sur ces frais.",
       "Showing offices of total": "Affichage de {{shown}} bureaux sur {{total}}",
       "No offices match the search": "Aucun bureau ne correspond à la recherche.",
       "Manage employees description": "Employés de votre organisation, regroupés par le bureau où ils travaillent.",
@@ -6081,6 +6087,7 @@
       "Sub-account codes outside parent range": "Les codes de sous-compte {{codes}} sont en dehors de la plage {{parentCode}} du compte parent. Des codes cohérents facilitent la lecture des rapports.",
       "No accounts match the filters": "Aucun compte ne correspond à la recherche et aux filtres actuels.",
       "No valid saved coordinates": "La carte est indisponible, car les coordonnées enregistrées sont manquantes ou non valides.",
+      "The refund is credited to the loan": "Le remboursement est crédité sur le prêt. Aucune somme n'est versée au client.",
       "The transaction receipt could not be loaded. This may be due to:": "Le reçu de la transaction n'a pas pu être chargé. Cela peut être dû à :",
       "Missing or incomplete report configuration": "Configuration de rapport manquante ou incomplète",
       "Report generation service unavailable": "Service de génération de rapports indisponible",
@@ -7771,6 +7778,7 @@
       "Login": "Se connecter"
     },
     "messages": {
+      "Charge refunded": "Frais remboursés",
       "No Accounts Found": "Aucun compte trouvé.",
       "No Active Fixed Deposit Accounts Found": "Aucun compte de dépôt à terme actif trouvé",
       "No Active Loan Accounts Found": "Aucun compte de prêt actif trouvé",
