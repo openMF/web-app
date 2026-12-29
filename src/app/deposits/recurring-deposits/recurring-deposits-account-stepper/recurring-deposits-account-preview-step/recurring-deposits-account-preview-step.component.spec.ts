@@ -58,6 +58,14 @@ describe('RecurringDepositsAccountPreviewStepComponent', () => {
     return row ? row.querySelector('span.flex-60').textContent.trim() : null;
   }
 
+  /** Returns the text next to the label, or null when the row is hidden. */
+  function shownText(page: HTMLElement, label: string): string | null {
+    const row = Array.from<HTMLElement>(page.querySelectorAll('div.layout-row')).find(
+      (div) => div.querySelector('span.flex-40')?.textContent.trim() === `labels.inputs.${label}:`
+    );
+    return row ? (row.querySelector('span.flex-60')?.textContent.trim() ?? '') : null;
+  }
+
   it('shows a recurring deposit amount of 0', () => {
     expect(shownAmount(0)).toBe('0.00');
   });
@@ -84,5 +92,21 @@ describe('RecurringDepositsAccountPreviewStepComponent', () => {
     });
 
     expect(page.querySelector('td.mat-column-date')!.textContent!.trim()).toBe('01 March');
+  });
+
+  it('shows that the deposits follow the group or center meeting, without a start date and frequency', () => {
+    const page = render({ charges: [], isCalendarInherited: true });
+
+    expect(shownText(page, 'Deposit Frequency Same as Group/Center meeting')).toBe('labels.buttons.Yes');
+    expect(shownText(page, 'Deposit Start Date')).toBeNull();
+    expect(shownText(page, 'Deposit Frequency')).toBeNull();
+  });
+
+  it('shows the start date and frequency when the deposits do not follow the meeting', () => {
+    const page = render({ charges: [], isCalendarInherited: false, recurringFrequency: 2 });
+
+    expect(shownText(page, 'Deposit Frequency Same as Group/Center meeting')).toBe('labels.buttons.No');
+    expect(shownText(page, 'Deposit Start Date')).toBe('');
+    expect(shownText(page, 'Deposit Frequency')).toContain('2');
   });
 });
