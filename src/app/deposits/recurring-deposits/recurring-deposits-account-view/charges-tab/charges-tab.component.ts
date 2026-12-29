@@ -27,6 +27,7 @@ import {
 /** Custom Services */
 import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** Custom Dialogs */
 import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
@@ -75,6 +76,7 @@ export class ChargesTabComponent implements OnInit {
   dialog = inject(MatDialog);
   private translateService = inject(TranslateService);
   private settingsService = inject(SettingsService);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Recurring Deposits Account Data */
   recurringDepositsAccountData: any;
@@ -157,9 +159,7 @@ export class ChargesTabComponent implements OnInit {
         };
         this.savingsService
           .executeSavingsAccountChargesCommand(this.recurringDepositsAccountData.id, 'paycharge', dataObject, chargeId)
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result) => this.reload(result));
       }
     });
   }
@@ -181,9 +181,7 @@ export class ChargesTabComponent implements OnInit {
       if (response.confirm) {
         this.savingsService
           .executeSavingsAccountChargesCommand(this.recurringDepositsAccountData.id, 'waive', {}, chargeId)
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result) => this.reload(result));
       }
     });
   }
@@ -205,9 +203,7 @@ export class ChargesTabComponent implements OnInit {
       if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountChargesCommand(this.recurringDepositsAccountData.id, 'inactivate', {}, chargeId)
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result) => this.reload(result));
       }
     });
   }
@@ -243,9 +239,7 @@ export class ChargesTabComponent implements OnInit {
         };
         this.savingsService
           .editSavingsAccountCharge(this.recurringDepositsAccountData.id, dataObject, charge.id)
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result) => this.reload(result));
       }
     });
   }
@@ -260,9 +254,9 @@ export class ChargesTabComponent implements OnInit {
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
-        this.savingsService.deleteSavingsAccountCharge(this.recurringDepositsAccountData.id, chargeId).subscribe(() => {
-          this.reload();
-        });
+        this.savingsService
+          .deleteSavingsAccountCharge(this.recurringDepositsAccountData.id, chargeId)
+          .subscribe((result) => this.reload(result));
       }
     });
   }
@@ -291,7 +285,11 @@ export class ChargesTabComponent implements OnInit {
    * Refetches data for the component
    * TODO: Replace by a custom reload component instead of hard-coded back-routing.
    */
-  private reload() {
+  private reload(result: unknown) {
+    // A held command has not changed the charge yet, so there is nothing to reload.
+    if (this.pendingApproval.handle(result)) {
+      return;
+    }
     const clientId = this.recurringDepositsAccountData.clientId;
     const url: string = this.router.url;
     this.router

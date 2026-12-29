@@ -15,6 +15,7 @@ import { MatDialog } from '@angular/material/dialog';
 /** Custom Services */
 import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 
 /** Custom Dialogs */
 import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
@@ -60,6 +61,7 @@ export class ViewChargeComponent {
   dialog = inject(MatDialog);
   private settingsService = inject(SettingsService);
   private destroyRef = inject(DestroyRef);
+  private pendingApproval = inject(PendingApprovalService);
 
   /** Charge data. */
   chargeData: any;
@@ -127,9 +129,7 @@ export class ViewChargeComponent {
         this.savingsService
           // Fineract pays a savings charge with command=paycharge (pay is only valid for loan charges)
           .executeSavingsAccountChargesCommand(this.chargeData.accountId, 'paycharge', dataObject, this.chargeData.id)
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result) => this.reload(result));
       }
     });
   }
@@ -143,9 +143,7 @@ export class ViewChargeComponent {
       if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountChargesCommand(this.chargeData.accountId, 'waive', {}, this.chargeData.id)
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result) => this.reload(result));
       }
     });
   }
@@ -161,9 +159,7 @@ export class ViewChargeComponent {
       if (response?.confirm) {
         this.savingsService
           .executeSavingsAccountChargesCommand(this.chargeData.accountId, 'inactivate', {}, this.chargeData.id)
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result) => this.reload(result));
       }
     });
   }
@@ -198,9 +194,7 @@ export class ViewChargeComponent {
         };
         this.savingsService
           .editSavingsAccountCharge(this.chargeData.accountId, dataObject, this.chargeData.id)
-          .subscribe(() => {
-            this.reload();
-          });
+          .subscribe((result) => this.reload(result));
       }
     });
   }
@@ -214,9 +208,9 @@ export class ViewChargeComponent {
     });
     deleteChargeDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
-        this.savingsService.deleteSavingsAccountCharge(this.chargeData.accountId, this.chargeData.id).subscribe(() => {
-          this.reload();
-        });
+        this.savingsService
+          .deleteSavingsAccountCharge(this.chargeData.accountId, this.chargeData.id)
+          .subscribe((result) => this.reload(result));
       }
     });
   }
@@ -233,8 +227,12 @@ export class ViewChargeComponent {
    * Refetches data fot the component
    * TODO: Replace by a custom reload component instead of hard-coded back-routing.
    */
-  private reload() {
-    const url: string = this.router.url.replace(`/${this.chargeData.id}`, '');
+  private reload(result: unknown) {
+    // A held command has not changed the charge yet, so there is nothing to reload.
+    if (this.pendingApproval.handle(result)) {
+      return;
+    }
+    const url: string = this.router.url.slice(0, this.router.url.lastIndexOf('/'));
     const refreshUrl: string = this.router.url.slice(
       0,
       this.router.url.indexOf('savings-accounts') + 'savings-accounts'.length

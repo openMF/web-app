@@ -9,10 +9,12 @@
 import { fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateService } from '@ngx-translate/core';
 import { config, of } from 'rxjs';
 import { Dates } from 'app/core/utils/dates';
 import { SavingsService } from 'app/savings/savings.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { ChargesTabComponent } from './charges-tab.component';
 
 describe('Fixed Deposits ChargesTabComponent', () => {
@@ -236,5 +238,91 @@ describe('Fixed Deposits ChargesTabComponent', () => {
       await router.navigateByUrl.mock.results[0].value;
       expect(router.navigate).toHaveBeenCalledWith([router.url]);
     });
+  });
+});
+
+describe('Fixed Deposits ChargesTabComponent with maker-checker', () => {
+  const held = { commandId: 9, rollbackTransaction: true };
+  let handle: jest.Mock;
+  let navigateByUrl: jest.Mock;
+  let navigate: jest.Mock;
+
+  /**
+   * Builds the component with dialogs that are confirmed at once.
+   * @param response What Fineract answers to every charge command.
+   */
+  function createComponent(response: any): ChargesTabComponent {
+    handle = jest.fn((body: any) => body.rollbackTransaction === true);
+    navigateByUrl = jest.fn().mockResolvedValue(true);
+    navigate = jest.fn();
+    const confirmed = { confirm: true, delete: true, data: { value: { amount: 5, dueDate: new Date(2026, 11, 29) } } };
+    TestBed.configureTestingModule({
+      providers: [
+        {
+          provide: ActivatedRoute,
+          useValue: { parent: { data: of({ fixedDepositsAccountData: { id: 3, clientId: 1, charges: [] } }) } }
+        },
+        {
+          provide: Router,
+          useValue: { url: '/clients/1/fixed-deposits-accounts/3/charges', navigateByUrl, navigate }
+        },
+        { provide: MatDialog, useValue: { open: () => ({ afterClosed: () => of(confirmed) }) } },
+        {
+          provide: SavingsService,
+          useValue: {
+            executeSavingsAccountChargesCommand: () => of(response),
+            editSavingsAccountCharge: () => of(response),
+            deleteSavingsAccountCharge: () => of(response)
+          }
+        },
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
+        { provide: Dates, useValue: { formatDate: () => '29 December 2026' } },
+        { provide: TranslateService, useValue: { instant: (key: string) => key } },
+        { provide: PendingApprovalService, useValue: { handle } }
+      ]
+    });
+    return TestBed.runInInjectionContext(() => new ChargesTabComponent());
+  }
+
+  const commands: [
+    string,
+    (component: ChargesTabComponent) => void
+  ][] = [
+    [
+      'Pay',
+      (component) => component.payCharge(7)
+    ],
+    [
+      'Waive',
+      (component) => component.waiveCharge(7)
+    ],
+    [
+      'Inactivate',
+      (component) => component.inactivateCharge(7)
+    ],
+    [
+      'Edit',
+      (component) => component.editCharge({ id: 7, amount: 5 })
+    ],
+    [
+      'Delete',
+      (component) => component.deleteCharge(7)
+    ]
+  ];
+
+  it.each(commands)('says that %s waits for approval and does not reload', (_name, run) => {
+    run(createComponent(held));
+
+    expect(handle).toHaveBeenCalledWith(held);
+    expect(navigateByUrl).not.toHaveBeenCalled();
+  });
+
+  it.each(commands)('reloads after %s went through', async (_name, run) => {
+    run(createComponent({ resourceId: 7 }));
+
+    expect(navigateByUrl).toHaveBeenCalledTimes(1);
+    expect(navigateByUrl).toHaveBeenCalledWith('/clients/1/fixed-deposits-accounts', { skipLocationChange: true });
+    await navigateByUrl.mock.results[0].value;
+    expect(navigate).toHaveBeenCalledWith(['/clients/1/fixed-deposits-accounts/3/charges']);
   });
 });
