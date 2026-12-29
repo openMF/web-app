@@ -6,40 +6,238 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-.mat-card {
-  margin: 5px;
+:host {
+  display: block;
+  min-width: 0;
+  container-type: inline-size;
 }
 
-.survey-questions {
-  margin-bottom: 10px;
+.view {
+  --view-accent: var(--brand-primary-500, #1074b9);
+  --view-active: #2e7d32;
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
 }
 
-#key-text {
-  margin: 10px;
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .view {
+  --view-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --view-active: #81c784;
 }
 
-#description {
-  margin: 10px;
+.view-icon-start {
+  margin-inline-end: 8px;
 }
 
-#questionaire {
-  margin: 10px;
+.view-secondary {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
 }
 
-#response {
-  width: 100%;
+.view-summary,
+.view-question {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
 }
 
-#response th,
-#response td {
-  text-align: left;
-  width: 100px;
+// ===== Summary =====
+.view-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border-inline-start: 4px solid var(--view-accent);
 }
 
-#response tr:hover {
-  background-color: #ddd;
+.view-summary-text {
+  flex: 1 1 240px;
+  min-width: 0;
 }
 
-mat-card-header {
-  margin-bottom: 12px;
+.view-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.view-status {
+  --view-tone: var(--ds-text-2);
+
+  padding: 0 8px;
+  border-radius: 12px;
+  color: var(--view-tone);
+  background-color: color-mix(in srgb, var(--view-tone) 12%, transparent);
+  font-size: 12px;
+}
+
+.view-status-active {
+  --view-tone: var(--view-active);
+}
+
+.view-figures {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  gap: 8px 40px;
+  padding-top: 16px;
+  margin: 0;
+  border-top: 1px solid var(--ds-border);
+
+  dt {
+    color: var(--ds-text-2);
+    font-size: 12px;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
+
+// ===== Questions and preview =====
+.view-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.view-questions,
+.view-options {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.view-questions {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.view-question {
+  padding: 16px;
+}
+
+.view-question-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.view-number {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--view-accent);
+  background-color: color-mix(in srgb, var(--view-accent) 12%, transparent);
+  font-weight: 500;
+}
+
+.view-question-text {
+  flex: 1;
+  min-width: 0;
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.view-options {
+  padding-top: 8px;
+  padding-inline-start: 48px;
+}
+
+.view-option {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0;
+}
+
+.view-option-text,
+.view-bar {
+  flex: 1;
+  min-width: 0;
+}
+
+.view-option-text {
+  overflow-wrap: anywhere;
+}
+
+.view-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background-color: var(--ds-border);
+
+  > span {
+    display: block;
+    height: 100%;
+    border-radius: 4px;
+    background-color: var(--view-accent);
+  }
+}
+
+.view-points {
+  flex: 0 0 56px;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.view-preview {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 360px;
+  max-height: calc(100vh - 160px);
+}
+
+@container (width <= 960px) {
+  .view-body {
+    flex-wrap: wrap;
+  }
+
+  .view-questions {
+    flex-basis: 100%;
+  }
+
+  .view-preview {
+    position: static;
+    flex-basis: 100%;
+    max-height: none;
+  }
+}
+
+@container (width <= 600px) {
+  .view {
+    padding: 16px 0;
+  }
+
+  .view-options {
+    padding-inline-start: 0;
+  }
 }
