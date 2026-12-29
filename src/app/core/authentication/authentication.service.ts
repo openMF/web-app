@@ -115,8 +115,26 @@ export class AuthenticationService {
    * one. Its errors are handled here, so a rejected request can't show a session-expired alert.
    * @param {string} newPassword The password that was just set.
    */
+  /**
+   * Parses a JSON value from storage, returning null when absent or malformed.
+   */
+  private readStoredJson<T>(storage: Storage, key: string): T | null {
+    const raw = storage.getItem(key);
+    if (!raw) {
+      return null;
+    }
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
+      return null;
+    }
+  }
+
   private invalidateTwoFactorTokenAfterPasswordChange(newPassword: string): void {
-    const twoFactorToken = JSON.parse(this.storage.getItem(this.twoFactorAuthenticationTokenStorageKey));
+    const twoFactorToken = this.readStoredJson<{ token: string }>(
+      this.storage,
+      this.twoFactorAuthenticationTokenStorageKey
+    );
     const username = this.getCredentials()?.username;
     if (!twoFactorToken || !username) {
       return;
@@ -315,7 +333,10 @@ export class AuthenticationService {
       // Basic Auth
       this.authenticationInterceptor.setAuthorizationToken(savedCredentials.base64EncodedAuthenticationKey);
 
-      const twoFactorToken = JSON.parse(this.storage.getItem(this.twoFactorAuthenticationTokenStorageKey));
+      const twoFactorToken = this.readStoredJson<{ token: string }>(
+        this.storage,
+        this.twoFactorAuthenticationTokenStorageKey
+      );
       if (twoFactorToken) {
         this.authenticationInterceptor.setTwoFactorAccessToken(twoFactorToken.token);
       }
@@ -428,12 +449,12 @@ export class AuthenticationService {
    */
   private getSavedCredentials(sourceStorage?: Storage): Credentials | null {
     if (sourceStorage) {
-      const stored = sourceStorage.getItem(this.credentialsStorageKey);
-      return stored ? JSON.parse(stored) : null;
+      return this.readStoredJson<Credentials>(sourceStorage, this.credentialsStorageKey);
     }
-    const stored =
-      sessionStorage.getItem(this.credentialsStorageKey) || localStorage.getItem(this.credentialsStorageKey);
-    return stored ? JSON.parse(stored) : null;
+    return (
+      this.readStoredJson<Credentials>(sessionStorage, this.credentialsStorageKey) ??
+      this.readStoredJson<Credentials>(localStorage, this.credentialsStorageKey)
+    );
   }
 
   /**
@@ -643,11 +664,14 @@ export class AuthenticationService {
    * @returns {Observable<boolean>} True if the user was logged out successfully.
    */
   logout(returnUrl?: string): Observable<boolean> {
-    const twoFactorToken = JSON.parse(this.storage.getItem(this.twoFactorAuthenticationTokenStorageKey));
+    const twoFactorToken = this.readStoredJson<{ token: string }>(
+      this.storage,
+      this.twoFactorAuthenticationTokenStorageKey
+    );
     if (twoFactorToken) {
       this.http.post('/twofactor/invalidate', { token: twoFactorToken.token }).subscribe();
-      this.authenticationInterceptor.removeTwoFactorAuthorization();
     }
+    this.authenticationInterceptor.removeTwoFactorAuthorization();
 
     // Clear any pending OAuth callback data
     sessionStorage.removeItem('oauth_callback_query');
@@ -917,7 +941,10 @@ export class AuthenticationService {
    * @returns {boolean} True if the two factor access token is valid or two factor authentication is not required.
    */
   twoFactorAccessTokenIsValid(): boolean {
-    const twoFactorAccessToken = JSON.parse(this.storage.getItem(this.twoFactorAuthenticationTokenStorageKey));
+    const twoFactorAccessToken = this.readStoredJson<{ validTo: number }>(
+      this.storage,
+      this.twoFactorAuthenticationTokenStorageKey
+    );
     if (twoFactorAccessToken) {
       return new Date().getTime() < twoFactorAccessToken.validTo;
     }
@@ -940,7 +967,7 @@ export class AuthenticationService {
    * @returns {Credentials} The user credentials if the user is authenticated otherwise null.
    */
   getCredentials(): Credentials | null {
-    return JSON.parse(this.storage.getItem(this.credentialsStorageKey));
+    return this.readStoredJson<Credentials>(this.storage, this.credentialsStorageKey);
   }
 
   /**
