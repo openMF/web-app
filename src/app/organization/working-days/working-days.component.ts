@@ -16,7 +16,9 @@ import {
   ElementRef,
   ViewChild,
   AfterViewInit,
+  computed,
   inject,
+  signal,
   DestroyRef
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -33,8 +35,15 @@ import { ConfigurationWizardService } from '../../configuration-wizard/configura
 
 /** Custom Dialog Components */
 import { NextStepDialogComponent } from '../../configuration-wizard/next-step-dialog/next-step-dialog.component';
-import { MatCheckbox } from '@angular/material/checkbox';
+import { MatIconButton } from '@angular/material/button';
+import { MatRadioButton, MatRadioGroup } from '@angular/material/radio';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
+import { MatTooltip } from '@angular/material/tooltip';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+
+/** Custom Models */
+import { addDays, buildCalendar, collectionDate, RescheduleType, weekdayIndex } from './payment-calendar';
 
 /** Recurrence default value. */
 const recurrenceDefaultValue = 'FREQ=WEEKLY;INTERVAL=1;BYDAY=';
@@ -48,7 +57,12 @@ const recurrenceDefaultValue = 'FREQ=WEEKLY;INTERVAL=1;BYDAY=';
   styleUrls: ['./working-days.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
-    MatCheckbox
+    FaIconComponent,
+    MatIconButton,
+    MatRadioButton,
+    MatRadioGroup,
+    MatSlideToggle,
+    MatTooltip
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -82,6 +96,24 @@ export class WorkingDaysComponent implements OnInit, AfterViewInit {
   ];
   /**  Repayment schedule type data. */
   repaymentRescheduleTypeData: any;
+
+  readonly RescheduleType = RescheduleType;
+  /** Working days from Monday to Sunday, as ticked in the form. */
+  readonly workingDays = signal<boolean[]>([]);
+  /** Reschedule type selected in the form. */
+  readonly rescheduleType = signal<number>(RescheduleType.SameDay);
+  readonly hasWorkingDay = computed(() => this.workingDays().includes(true));
+
+  private readonly today = addDays(this.settingsService.businessDate, 0);
+  /** First day of the month in the calendar. */
+  readonly month = signal(this.firstOfMonth(this.today, 0));
+  readonly weeks = computed(() => buildCalendar(this.month(), this.today, this.workingDays(), this.rescheduleType()));
+
+  /** First closed day from today, used for the example of each reschedule type. */
+  private readonly exampleDay = computed(() => {
+    const week = Array.from({ length: 7 }, (_day, i) => addDays(this.today, i));
+    return week.find((date) => !this.workingDays()[weekdayIndex(date)]);
+  });
 
   /* Reference of define working days form */
   @ViewChild('workingDaysFormRef') workingDaysFormRef: ElementRef<any>;
@@ -123,6 +155,51 @@ export class WorkingDaysComponent implements OnInit, AfterViewInit {
       repaymentRescheduleType: [this.workingDaysData.repaymentRescheduleType.id],
       extendTermForDailyRepayments: [this.workingDaysData.extendTermForDailyRepayments]
     });
+    this.updatePreview();
+    this.workingDaysForm.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.updatePreview());
+  }
+
+  /** Shows the values of the form in the calendar. */
+  private updatePreview() {
+    this.workingDays.set([...this.workingDaysForm.value.recurrence]);
+    this.rescheduleType.set(this.workingDaysForm.value.repaymentRescheduleType);
+  }
+
+  /**
+   * Moves the calendar.
+   * @param {number} months Months to move by. 0 goes back to the current month.
+   */
+  showMonth(months: number) {
+    this.month.set(this.firstOfMonth(months ? this.month() : this.today, months));
+  }
+
+  private firstOfMonth(date: Date, offset: number): Date {
+    return new Date(date.getFullYear(), date.getMonth() + offset, 1);
+  }
+
+  /**
+   * Due date and collection date of a payment on the next closed day.
+   * @returns Null when no day is closed or the date depends on the loan.
+   */
+  example(rescheduleType: number): { due: Date; collected: Date } | null {
+    const due = this.exampleDay();
+    const collected = due && collectionDate(due, this.workingDays(), rescheduleType);
+    return collected ? { due, collected } : null;
+  }
+
+  /** Formats a date in the language of the app. */
+  format(date: Date, options: Intl.DateTimeFormatOptions): string {
+    return new Intl.DateTimeFormat(this.settingsService.language.code, options).format(date);
+  }
+
+  /** Short date with its weekday, such as Mon, Jan 4. */
+  shortDate(date: Date): string {
+    return this.format(date, { weekday: 'short', day: 'numeric', month: 'short' });
+  }
+
+  /** The closed days a working day collects for. */
+  dateList(dates: Date[]): string {
+    return dates.map((date) => this.shortDate(date)).join(' + ');
   }
 
   /**
@@ -154,7 +231,7 @@ export class WorkingDaysComponent implements OnInit, AfterViewInit {
    * if successful redirects to organization view.
    */
   submit() {
-    if (this.isSubmitting) {
+    if (this.isSubmitting || !this.hasWorkingDay()) {
       return;
     }
     this.isSubmitting = true;
