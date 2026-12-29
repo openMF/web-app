@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
@@ -76,6 +76,7 @@ export class GroupsViewComponent implements OnInit, OnDestroy {
   private dialog = inject(MatDialog);
   private groupsService = inject(GroupsService);
   private dataReloadService = inject(DataReloadService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   groupViewData: any;
   groupDatatables: any;
@@ -189,6 +190,7 @@ export class GroupsViewComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe((data: any) => {
         this.groupViewData = data;
+        this.changeDetectorRef.markForCheck();
       });
   }
 
