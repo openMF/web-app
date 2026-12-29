@@ -375,7 +375,7 @@ export class IndividualCollectionSheetComponent implements OnInit, OnDestroy {
     };
     const showPaymentDetailsDialogRef = this.dialog.open(FormDialogComponent, { data });
     showPaymentDetailsDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+      if (response?.data) {
         if (type === 'loans') {
           const totalDue = this.getLoanTotalDueAmount(selectedData);
           const loanTransaction: {
