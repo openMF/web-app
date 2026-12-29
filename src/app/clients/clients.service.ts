@@ -11,11 +11,16 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpContext, HttpParams, HttpHeaders } from '@angular/common/http';
 
 /** rxjs Imports */
-import { EMPTY, Observable, of, throwError } from 'rxjs';
-import { catchError, expand, map, reduce } from 'rxjs/operators';
+import { EMPTY, Observable, from, of, throwError } from 'rxjs';
+import { catchError, expand, map, mergeMap, reduce, switchMap } from 'rxjs/operators';
 
 import { BYPASS_HTTP_CACHE } from 'app/core/http/cache.interceptor';
 import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.interceptor';
+
+import { GuaranteedLoan, GuaranteedLoanAccount, ObligeeDetails } from './models/guaranteed-loan.model';
+
+/** How many loans of a guarantor are looked up at the same time. */
+const PARALLEL_LOAN_LOOKUPS = 4;
 
 /** A savings account in the client's account overview. Fineract leaves out zero balances. */
 export interface ClientSavingsAccount {
@@ -412,6 +417,47 @@ export class ClientsService {
       return this.invalidDocumentIdError();
     }
     return this.http.delete(`/clients/${parentEntityId}/documents/${documentId}`);
+  }
+
+  /**
+   * Returns the loans that the client guarantees with savings, with the id, status and currency of each loan.
+   * The page that asks for them shows its own error, so no alert is shown.
+   * @param {string} clientId Client id of the guarantor.
+   * @returns {Observable<GuaranteedLoan[]>}
+   */
+  getGuaranteedLoans(clientId: string): Observable<GuaranteedLoan[]> {
+    return this.http
+      .get<ObligeeDetails[]>(`/clients/${clientId}/obligeedetails`, {
+        context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+      })
+      .pipe(
+        switchMap((details) => {
+          const rows = details ?? [];
+          // A client can pledge savings for the same loan more than once.
+          const accountNumbers = [...new Set(rows.map((row) => row.accountNumber))];
+          return from(accountNumbers).pipe(
+            mergeMap((accountNo) => this.findLoanByAccountNo(accountNo), PARALLEL_LOAN_LOOKUPS),
+            reduce(
+              (loans, loan) => (loan ? loans.set(loan.accountNo, loan) : loans),
+              new Map<string, GuaranteedLoanAccount>()
+            ),
+            map((loans) => rows.map((row) => ({ ...row, loan: loans.get(row.accountNumber) })))
+          );
+        })
+      );
+  }
+
+  /** The loan with this account number, or nothing when it can not be read: the pledge is shown without it. */
+  private findLoanByAccountNo(accountNo: string): Observable<GuaranteedLoanAccount | undefined> {
+    return this.http
+      .get<{ pageItems: GuaranteedLoanAccount[] }>('/loans', {
+        params: new HttpParams().set('accountNo', accountNo),
+        context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+      })
+      .pipe(
+        map((page) => page?.pageItems?.find((loan) => loan.accountNo === accountNo)),
+        catchError(() => of(undefined))
+      );
   }
 
   getClientNotes(clientId: string) {

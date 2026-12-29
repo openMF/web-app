@@ -52,6 +52,16 @@ describe('SavingsService SINPE enrollment methods', () => {
       .flush({ total: 0, content: [] });
   });
 
+  it('requests one page of holds and releases, newest first, and leaves errors to the page', () => {
+    service.getOnHoldFunds(87, 2, 25).subscribe();
+
+    const request = httpMock.expectOne(
+      '/savingsaccounts/87/onholdtransactions?offset=50&limit=25&orderBy=tr.id&sortOrder=DESC'
+    );
+    expect(request.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    request.flush({ totalFilteredRecords: 0, pageItems: [] });
+  });
+
   it('sends the transaction filters, including amounts of zero', () => {
     service
       .searchSavingsTransactions(87, {

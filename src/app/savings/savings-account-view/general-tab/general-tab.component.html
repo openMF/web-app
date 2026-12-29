@@ -313,7 +313,7 @@
               <tr>
                 <td>{{ 'labels.inputs.On Hold Funds' | translate }}</td>
                 <td>
-                  <a *mifosxHasPermission="'READ_SAVINGSACCOUNT'">{{
+                  <a *mifosxHasPermission="'READ_SAVINGSACCOUNT'" [routerLink]="['../on-hold-funds']">{{
                     savingsAccountData.onHoldFunds | currency: currency.code : 'symbol-narrow' : '1.2-2'
                   }}</a>
                 </td>
