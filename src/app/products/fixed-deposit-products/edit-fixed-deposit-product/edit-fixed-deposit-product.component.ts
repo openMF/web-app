@@ -164,6 +164,12 @@ export class EditFixedDepositProductComponent {
     });
     fixedDepositProduct.charts = addDeletedChartSlabs(charts, this.fixedDepositProductsTemplate.activeChart);
 
+    // Fineract keeps the old rules when the lists are not sent, so send them empty to remove the rules.
+    if (!fixedDepositProduct.advancedAccountingRules) {
+      fixedDepositProduct.paymentChannelToFundSourceMappings = [];
+      fixedDepositProduct.feeToIncomeAccountMappings = [];
+      fixedDepositProduct.penaltyToIncomeAccountMappings = [];
+    }
     delete fixedDepositProduct.advancedAccountingRules;
     this.productsService
       .updateFixedDepositProduct(this.fixedDepositProductsTemplate.id, fixedDepositProduct)

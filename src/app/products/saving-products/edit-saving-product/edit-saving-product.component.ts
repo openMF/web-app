@@ -162,6 +162,12 @@ export class CoreEditSavingProductComponent {
       charges: this.savingProduct.charges.map((charge: any) => ({ id: charge.id })),
       locale: this.settingsService.language.code // locale required for nominalAnnualInterestRate
     };
+    // Fineract keeps the old rules when the lists are not sent, so send them empty to remove the rules.
+    if (!savingProduct.advancedAccountingRules) {
+      savingProduct.paymentChannelToFundSourceMappings = [];
+      savingProduct.feeToIncomeAccountMappings = [];
+      savingProduct.penaltyToIncomeAccountMappings = [];
+    }
     delete savingProduct.advancedAccountingRules;
     this.productsService
       .updateSavingProduct(this.savingProductAndTemplate.id, savingProduct)
