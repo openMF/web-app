@@ -136,6 +136,155 @@ describe('CustomDateAdapter', () => {
 
       expect(adapter.parse('April 6, 2026')).toEqual(new Date(2026, 3, 6));
     });
+
+    it.each(codes)('rejects a day the month does not have in %s', (code) => {
+      settingsServiceMock.language.code = code;
+      const lastDays = [
+        28,
+        30,
+        30,
+        30,
+        30
+      ];
+      const shortMonths = [
+        1,
+        3,
+        5,
+        8,
+        10
+      ];
+      for (const dateFormat of formats) {
+        settingsServiceMock.dateFormat = dateFormat;
+        shortMonths.forEach((month, index) => {
+          const lastDay = lastDays[index];
+          const written = adapter.format(new Date(2026, month, lastDay), {});
+          expect(adapter.parse(written)).toEqual(new Date(2026, month, lastDay));
+
+          const impossible = written.replace(new RegExp(`\\b${lastDay}\\b`), `${lastDay + 1}`);
+          expect(impossible).not.toBe(written);
+          expect(adapter.isValid(adapter.parse(impossible))).toBe(false);
+        });
+      }
+    });
+
+    it.each([
+      '31 February 2026',
+      '30 february 2026',
+      '29 February 2026',
+      '31 April 2026',
+      'February 31, 2026',
+      'Feb 31',
+      '31-Feb-26',
+      '31-Feb-03',
+      '31Feb2026',
+      '2026 February 31',
+      '2026-Feb-31',
+      'Mon Feb 31 2026',
+      '10:00 31 February 2026',
+      '31 February 2026 10:00',
+      '2026-02-30T00:00',
+      '2/30/2026 10:00',
+      '10:00:00.5 31 February 2026',
+      '31 February 2026 GMT+0100',
+      '(March) 31 February 2026',
+      '31 February 2026 (March 5)',
+      '0020-02-30T00:00',
+      '0031-02-30T00:00'
+    ])('rejects the impossible date "%s" instead of moving to the next month', (text) => {
+      for (const dateFormat of [
+        'dd MMMM yyyy',
+        'dd/MM/yyyy'
+      ]) {
+        settingsServiceMock.dateFormat = dateFormat;
+        expect(adapter.isValid(adapter.parse(text))).toBe(false);
+      }
+    });
+
+    it.each([
+      [
+        '29 February 2028',
+        new Date(2028, 1, 29)
+      ],
+      [
+        'Feb 29, 2028',
+        new Date(2028, 1, 29)
+      ],
+      [
+        '31 December 2026',
+        new Date(2026, 11, 31)
+      ],
+      [
+        '2026 December 31',
+        new Date(2026, 11, 31)
+      ],
+      [
+        'Thu Dec 31 2026',
+        new Date(2026, 11, 31)
+      ],
+      [
+        '30-Apr-26',
+        new Date(2026, 3, 30)
+      ],
+      [
+        'February 2026',
+        new Date(2026, 1, 1)
+      ],
+      [
+        '30 April 2026 10:45',
+        new Date(2026, 3, 30, 10, 45)
+      ],
+      [
+        '2026-04-30T10:45',
+        new Date(2026, 3, 30, 10, 45)
+      ],
+      [
+        '31 December 2026 23:00 UTC',
+        new Date(Date.UTC(2026, 11, 31, 23))
+      ],
+      [
+        '10:00:00.030 29 February 2028',
+        new Date(2028, 1, 29, 10, 0, 0, 30)
+      ],
+      [
+        '(February) 31 March 2026',
+        new Date(2026, 2, 31)
+      ],
+      [
+        'February 2026 GMT+0100',
+        new Date(Date.UTC(2026, 0, 31, 23))
+      ],
+      [
+        '26 February 31',
+        new Date(2031, 1, 26)
+      ],
+      [
+        '0000-02-29T00:00',
+        new Date(new Date(2000, 1, 29).setFullYear(0))
+      ],
+      [
+        `January ${'0'.repeat(32000)}1, 2026`,
+        new Date(2026, 0, 1)
+      ]
+    ])('still reads the possible date "%.40s"', (text, expected) => {
+      settingsServiceMock.dateFormat = 'dd-MM-yyyy';
+      expect(adapter.parse(text)).toEqual(expected);
+    });
+
+    it('rejects a long pasted text without trying the dates in it', () => {
+      settingsServiceMock.dateFormat = 'dd MMMM yyyy';
+      const format = jest.spyOn(adapter, 'format');
+
+      expect(adapter.isValid(adapter.parse('16 December 2026 '.repeat(120)))).toBe(false);
+      expect(format.mock.calls.length).toBeLessThanOrEqual(1);
+    });
+
+    it('tries a day only once when the text repeats a number', () => {
+      settingsServiceMock.dateFormat = 'dd-MMM-yy';
+      const format = jest.spyOn(adapter, 'format');
+
+      expect(adapter.isValid(adapter.parse('16-xyz-16'))).toBe(false);
+      expect(format.mock.calls.length).toBeLessThanOrEqual(13);
+    });
   });
 
   describe('parse - separated numeric dates', () => {
