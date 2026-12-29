@@ -9,16 +9,19 @@
 import { OverlayContainer } from '@angular/cdk/overlay';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute, provideRouter } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
+import { ActivatedRoute, Router, provideRouter } from '@angular/router';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { faEye, faTableCells, faUndo } from '@fortawesome/free-solid-svg-icons';
 import { TranslateModule } from '@ngx-translate/core';
 import { of } from 'rxjs';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { Dates } from 'app/core/utils/dates';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
+import { SavingsAccountTransaction } from 'app/savings/models/savings-account-transaction.model';
 import { SettingsService } from 'app/settings/settings.service';
+import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/confirmation-dialog.component';
 import { environment } from 'environments/environment';
 import { FixedDepositsService } from '../../fixed-deposits.service';
 import { TransactionsTabComponent } from './transactions-tab.component';
@@ -361,5 +364,154 @@ describe('Fixed deposit transactions tab undo menu item', () => {
     buildTab(['READ_FIXEDDEPOSITACCOUNT']);
 
     expect(menuLabels(0)).not.toContain(undoLabel);
+  });
+});
+
+describe('Fixed deposit transactions tab undoTransaction dialog', () => {
+  const sampleTransaction = {
+    id: 9,
+    date: [
+      2026,
+      1,
+      10
+    ],
+    transactionType: {
+      value: 'Deposit',
+      deposit: true,
+      accrual: false
+    },
+    amount: 300,
+    reversed: false
+  } as SavingsAccountTransaction;
+
+  let component: TransactionsTabComponent;
+  let dialogOpenMock: jest.Mock<Partial<MatDialogRef<ConfirmationDialogComponent>>>;
+  let executeCommandMock: jest.Mock;
+  let pendingApprovalHandleMock: jest.Mock<boolean, [unknown]>;
+  let router: Router;
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    dialogOpenMock = jest.fn();
+    executeCommandMock = jest.fn(() => of({ resourceId: 9 }));
+    pendingApprovalHandleMock = jest.fn<boolean, [unknown]>(() => false);
+
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({
+      imports: [
+        TransactionsTabComponent,
+        TranslateModule.forRoot()
+      ],
+      providers: [
+        provideRouter([]),
+        provideNoopAnimations(),
+        DatePipe,
+        DecimalPipe,
+        Dates,
+        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            parent: {
+              data: of({
+                fixedDepositsAccountData: {
+                  transactions: [sampleTransaction],
+                  status: { value: 'Active' }
+                }
+              }),
+              snapshot: { params: { clientId: '1', fixedDepositAccountId: '5' } }
+            }
+          }
+        },
+        {
+          provide: FixedDepositsService,
+          useValue: { executeFixedDepositsAccountTransactionsCommand: executeCommandMock }
+        },
+        {
+          provide: PendingApprovalService,
+          useValue: { handle: pendingApprovalHandleMock }
+        },
+        { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', decimals: 2, language: { code: 'en' } } },
+        { provide: MatDialog, useValue: { open: dialogOpenMock } }
+      ]
+    });
+    TestBed.inject(FaIconLibrary).addIcons(faEye, faTableCells, faUndo);
+    router = TestBed.inject(Router);
+    const fixture = TestBed.createComponent(TransactionsTabComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.clearAllMocks();
+    jest.restoreAllMocks();
+  });
+
+  it.each<{ label: string; dialogResult: { confirm?: boolean } | null | undefined }>([
+    { label: 'undefined (Escape or backdrop dismiss)', dialogResult: undefined },
+    { label: 'null', dialogResult: null },
+    { label: 'empty object', dialogResult: {} },
+    { label: 'cancel ({ confirm: false })', dialogResult: { confirm: false } }
+  ])('does not throw or undo transaction when dialog closes with $label', ({ dialogResult }) => {
+    dialogOpenMock.mockReturnValue({
+      afterClosed: () => of(dialogResult)
+    });
+    const reloadSpy = jest.spyOn(component, 'reload').mockImplementation(() => undefined);
+
+    expect(() => {
+      component.undoTransaction(sampleTransaction);
+      jest.runAllTimers();
+    }).not.toThrow();
+
+    expect(dialogOpenMock).toHaveBeenCalledWith(ConfirmationDialogComponent, {
+      data: {
+        heading: 'labels.heading.Undo Transaction',
+        dialogContext: 'labels.dialogContext.Are you sure you want to undo this transaction ?'
+      }
+    });
+    expect(executeCommandMock).not.toHaveBeenCalled();
+    expect(reloadSpy).not.toHaveBeenCalled();
+  });
+
+  it('executes undo command and reloads when dialog is confirmed', () => {
+    dialogOpenMock.mockReturnValue({
+      afterClosed: () => of({ confirm: true })
+    });
+    const navigateByUrlSpy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    const reloadSpy = jest.spyOn(component, 'reload');
+
+    component.undoTransaction(sampleTransaction);
+
+    expect(executeCommandMock).toHaveBeenCalledWith(
+      '5',
+      'undo',
+      {
+        transactionDate: '10 January 2026',
+        transactionAmount: 0,
+        dateFormat: 'dd MMMM yyyy',
+        locale: 'en'
+      },
+      9
+    );
+    expect(pendingApprovalHandleMock).toHaveBeenCalledWith({ resourceId: 9 });
+    expect(reloadSpy).toHaveBeenCalledTimes(1);
+    expect(navigateByUrlSpy).toHaveBeenCalledWith('/clients/1/fixed-deposits-accounts', {
+      skipLocationChange: true
+    });
+  });
+
+  it('does not reload when confirmed undo command is handled as pending approval', () => {
+    pendingApprovalHandleMock.mockReturnValue(true);
+    dialogOpenMock.mockReturnValue({
+      afterClosed: () => of({ confirm: true })
+    });
+    const reloadSpy = jest.spyOn(component, 'reload').mockImplementation(() => undefined);
+
+    component.undoTransaction(sampleTransaction);
+
+    expect(executeCommandMock).toHaveBeenCalledTimes(1);
+    expect(pendingApprovalHandleMock).toHaveBeenCalledWith({ resourceId: 9 });
+    expect(reloadSpy).not.toHaveBeenCalled();
   });
 });

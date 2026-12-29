@@ -223,8 +223,8 @@ export class TransactionsTabComponent implements OnInit {
         )
       }
     });
-    undoTransactionAccountDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.confirm) {
+    undoTransactionAccountDialogRef.afterClosed().subscribe((response?: { confirm?: boolean }) => {
+      if (response?.confirm) {
         const locale = this.settingsService.language.code;
         const dateFormat = this.settingsService.dateFormat;
         const data = {
