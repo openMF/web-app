@@ -43,9 +43,8 @@ export class ViewStandingInstructionsComponent {
   constructor() {
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { standingInstructionsData: any }) => {
       this.standingInstructionsData = data.standingInstructionsData;
-      if (this.standingInstructionsData.fromClient.id === this.standingInstructionsData.toClient.id) {
-        this.allowclientedit = false;
-      }
+      // Fineract does not store the destination. Another client is Within Bank, the same client is Own Account.
+      this.allowclientedit = this.standingInstructionsData.fromClient.id !== this.standingInstructionsData.toClient.id;
     });
   }
 
