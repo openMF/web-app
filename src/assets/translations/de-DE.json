@@ -2442,6 +2442,7 @@
       "Undo Rejection": "Ablehnung rückgängig machen",
       "Undo Reset": "Zurücksetzen rückgängig machen",
       "Undo Transfer": "Übertragung rückgängig machen",
+      "Undo Withdrawal": "Rückzug rückgängig machen",
       "Undo from Client Charge": "Über die Kundengebühr rückgängig machen",
       "Unpin": "Lösen",
       "Update Default Savings": "Standardeinsparungen aktualisieren",
@@ -8754,6 +8755,9 @@
       "undoRejection": {
         "success": "Kundenablehnung erfolgreich rückgängig gemacht.",
         "failure": "Rücknahme der Kundenablehnung fehlgeschlagen."
+      },
+      "undoWithdrawal": {
+        "success": "Rückzug des Kunden erfolgreich rückgängig gemacht."
       },
       "transfer": {
         "success": "Kundentransfer erfolgreich vorgeschlagen.",

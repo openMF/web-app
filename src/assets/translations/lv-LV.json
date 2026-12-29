@@ -2440,6 +2440,7 @@
       "Undo Rejection": "Atsaukt noraidījumu",
       "Undo Reset": "Atsaukt atiestatīšanu",
       "Undo Transfer": "Atsaukt pārsūtīšanu",
+      "Undo Withdrawal": "Atcelt atsaukšanu",
       "Undo from Client Charge": "Atcelt klienta maksas lapā",
       "Unpin": "Atspraust",
       "Update Default Savings": "Atjauniniet noklusējuma ietaupījumus",
@@ -8752,6 +8753,9 @@
       "undoRejection": {
         "success": "Klienta noraidīšana veiksmīgi atcelta.",
         "failure": "Neizdevās atsaukt klienta noraidījumu."
+      },
+      "undoWithdrawal": {
+        "success": "Klienta atsaukšana veiksmīgi atcelta."
       },
       "transfer": {
         "success": "Klienta pārsūtīšana veiksmīgi ierosināta.",

@@ -2440,6 +2440,7 @@
       "Undo Rejection": "Annulla rifiuto",
       "Undo Reset": "Annulla ripristino",
       "Undo Transfer": "Annulla trasferimento",
+      "Undo Withdrawal": "Annulla ritiro",
       "Undo from Client Charge": "Annulla dall'addebito del cliente",
       "Unpin": "Sblocca",
       "Update Default Savings": "Aggiorna i risparmi predefiniti",
@@ -8752,6 +8753,9 @@
       "undoRejection": {
         "success": "Rifiuto cliente annullato con successo.",
         "failure": "Impossibile annullare il rifiuto del cliente."
+      },
+      "undoWithdrawal": {
+        "success": "Ritiro del cliente annullato con successo."
       },
       "transfer": {
         "success": "Trasferimento cliente proposto con successo.",

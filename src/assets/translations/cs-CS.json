@@ -2441,6 +2441,7 @@
       "Undo Rejection": "Zrušit odmítnutí",
       "Undo Reset": "Vrátit reset",
       "Undo Transfer": "Vrátit zpět převod",
+      "Undo Withdrawal": "Zrušit odstoupení",
       "Undo from Client Charge": "Vrátit z poplatku klienta",
       "Unpin": "Odepnout",
       "Update Default Savings": "Aktualizovat výchozí úspory",
@@ -8754,6 +8755,9 @@
       "undoRejection": {
         "success": "Odmítnutí klienta bylo úspěšně zrušeno.",
         "failure": "Zrušení zamítnutí klienta se nezdařilo."
+      },
+      "undoWithdrawal": {
+        "success": "Odstoupení klienta bylo úspěšně zrušeno."
       },
       "transfer": {
         "success": "Převod klienta byl úspěšně navržen.",

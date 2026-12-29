@@ -2440,6 +2440,7 @@
       "Undo Rejection": "Anuliuoti atmetimą",
       "Undo Reset": "Atšaukti nustatymų atkūrimą",
       "Undo Transfer": "Anuliuoti perkėlimą",
+      "Undo Withdrawal": "Anuliuoti atsiėmimą",
       "Undo from Client Charge": "Atšaukti kliento mokesčio puslapyje",
       "Unpin": "Atsegti",
       "Update Default Savings": "Atnaujinkite numatytuosius taupymo elementus",
@@ -8752,6 +8753,9 @@
       "undoRejection": {
         "success": "Kliento atmetimas sėkmingai atšauktas.",
         "failure": "Nepavyko atšaukti kliento atmetimo."
+      },
+      "undoWithdrawal": {
+        "success": "Kliento atsiėmimas sėkmingai anuliuotas."
       },
       "transfer": {
         "success": "Kliento pervedimas sėkmingai pasiūlytas.",

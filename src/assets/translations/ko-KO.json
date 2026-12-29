@@ -2440,6 +2440,7 @@
       "Undo Rejection": "거부 취소",
       "Undo Reset": "재설정 실행 취소",
       "Undo Transfer": "전송 취소",
+      "Undo Withdrawal": "철회 취소",
       "Undo from Client Charge": "고객 수수료에서 취소",
       "Unpin": "고정 해제",
       "Update Default Savings": "기본 절감액 업데이트",
@@ -8752,6 +8753,9 @@
       "undoRejection": {
         "success": "고객 거절이 성공적으로 취소되었습니다.",
         "failure": "고객 거절 취소에 실패했습니다."
+      },
+      "undoWithdrawal": {
+        "success": "고객 철회가 성공적으로 취소되었습니다."
       },
       "transfer": {
         "success": "고객 이체가 성공적으로 제안되었습니다.",

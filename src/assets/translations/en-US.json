@@ -2450,6 +2450,7 @@
       "Undo Rejection": "Undo Rejection",
       "Undo Reset": "Undo Reset",
       "Undo Transfer": "Undo Transfer",
+      "Undo Withdrawal": "Undo Withdrawal",
       "Undo from Client Charge": "Undo from Client Charge",
       "Unpin": "Unpin",
       "Update Default Savings": "Update Default Savings",
@@ -8753,6 +8754,9 @@
       "undoRejection": {
         "success": "Client rejection undone successfully.",
         "failure": "Failed to undo client rejection."
+      },
+      "undoWithdrawal": {
+        "success": "Client withdrawal undone successfully."
       },
       "transfer": {
         "success": "Client transfer proposed successfully.",
