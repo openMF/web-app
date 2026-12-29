@@ -104,12 +104,15 @@ export class ClientScreenReportsComponent implements OnInit {
    */
   print() {
     const templateWindow = window.open('', 'Screen Report', 'height=400,width=600');
-    templateWindow.document.write('<html><head>');
-    templateWindow.document.write('</head><body>');
-    templateWindow.document.write(this.template);
-    templateWindow.document.write('</body></html>');
-    templateWindow.print();
-    templateWindow.close();
+    if (templateWindow) {
+      templateWindow.document.write('<html><head>');
+      templateWindow.document.write('</head><body>');
+      templateWindow.document.write(this.template ?? '');
+      templateWindow.document.write('</body></html>');
+      templateWindow.document.close();
+      templateWindow.print();
+      templateWindow.close();
+    }
   }
 
   /**

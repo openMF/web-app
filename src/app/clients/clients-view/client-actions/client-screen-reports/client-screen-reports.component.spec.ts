@@ -63,6 +63,10 @@ describe('ClientScreenReportsComponent', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   const text = (): string => fixture.nativeElement.textContent;
   const printButton = (): HTMLButtonElement =>
     Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('button')).find((button) =>
@@ -101,5 +105,33 @@ describe('ClientScreenReportsComponent', () => {
 
     expect(text()).toContain('Welcome letter');
     expect(text()).not.toContain('Statement for Asha Rao');
+  });
+
+  it('closes the document before printing and ignores blocked popups', () => {
+    generate(3);
+    answer(reports[0], '<p>Statement for Asha Rao</p>');
+
+    const page = fixture.debugElement.query(By.directive(ClientScreenReportsComponent)).componentInstance;
+    const mockWindow = {
+      document: { write: jest.fn(), close: jest.fn() },
+      print: jest.fn(),
+      close: jest.fn()
+    };
+    const openSpy = jest
+      .spyOn(window, 'open')
+      .mockReturnValueOnce(null)
+      .mockReturnValueOnce(mockWindow as unknown as Window);
+
+    expect(() => page.print()).not.toThrow();
+
+    printButton().click();
+    expect(openSpy).toHaveBeenCalledTimes(2);
+    expect(mockWindow.document.write).toHaveBeenCalledWith('<p>Statement for Asha Rao</p>');
+    expect(mockWindow.document.close).toHaveBeenCalledTimes(1);
+    expect(mockWindow.print).toHaveBeenCalledTimes(1);
+    expect(mockWindow.close).toHaveBeenCalledTimes(1);
+    expect(mockWindow.document.close.mock.invocationCallOrder[0]).toBeLessThan(
+      mockWindow.print.mock.invocationCallOrder[0]
+    );
   });
 });
