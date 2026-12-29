@@ -24,7 +24,7 @@
 
           <mat-form-field class="flex-48">
             <mat-label>{{ 'labels.inputs.Email' | translate }}</mat-label>
-            <input matInput required formControlName="email" />
+            <input matInput formControlName="email" />
             @if (editUserForm.controls.email.hasError('email')) {
               <mat-error>
                 {{ 'labels.inputs.Email' | translate }} {{ 'labels.commons.is' | translate }}
