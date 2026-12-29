@@ -1,0 +1,168 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.preview {
+  --preview-accent: var(--brand-primary-500, #1074b9);
+
+  display: flex;
+  flex-direction: column;
+  max-height: inherit;
+  overflow: hidden;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  color: var(--ds-text-1);
+  background-color: var(--ds-surface);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .preview {
+  --preview-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+}
+
+// ===== Name of the survey =====
+.preview-header {
+  flex: none;
+  padding: 16px;
+  border-top: 4px solid var(--preview-accent);
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.preview-label {
+  color: var(--preview-accent);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.preview-name {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.preview-description {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+// ===== Score =====
+.preview-result {
+  flex: none;
+  padding: 8px 16px 16px;
+  border-bottom: 1px solid var(--ds-border);
+  background-color: var(--ds-surface-alt);
+}
+
+.preview-score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  button {
+    margin-inline-start: auto;
+  }
+}
+
+.preview-score-value {
+  color: var(--preview-accent);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.preview-bar {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 4px;
+  background-color: var(--ds-border);
+}
+
+.preview-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background-color: var(--preview-accent);
+  transition: width 200ms ease;
+}
+
+.preview-range {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 8px;
+  color: var(--ds-text-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+// ===== Questions =====
+.preview-questions {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.preview-question {
+  padding: 16px;
+  border-inline-start: 4px solid transparent;
+
+  & + & {
+    border-top: 1px solid var(--ds-border);
+  }
+}
+
+.preview-question-active {
+  border-inline-start-color: var(--preview-accent);
+  background-color: color-mix(in srgb, var(--preview-accent) 6%, transparent);
+}
+
+.preview-text {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.preview-number {
+  color: var(--ds-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.preview-options {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+}
+
+// The whole row picks the answer, not only its text.
+.preview-option ::ng-deep {
+  .mdc-form-field,
+  .mdc-label {
+    width: 100%;
+  }
+}
+
+.preview-option {
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preview-bar-fill {
+    transition: none;
+  }
+}

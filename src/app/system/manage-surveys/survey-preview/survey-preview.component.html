@@ -1,0 +1,60 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<section class="preview" [attr.aria-label]="'labels.heading.Preview' | translate">
+  <header class="preview-header">
+    <span class="preview-label">{{ 'labels.heading.Preview' | translate }}</span>
+    <h3 class="preview-name">{{ name() || ('labels.inputs.Survey Name' | translate) }}</h3>
+    @if (description()) {
+      <p class="preview-description">{{ description() }}</p>
+    }
+  </header>
+
+  <div class="preview-result">
+    <div class="preview-score">
+      <span>{{ 'labels.inputs.Score' | translate }}</span>
+      <strong class="preview-score-value" aria-live="polite">{{ score() }}</strong>
+      <button mat-button type="button" [disabled]="!picked().size" (click)="reset()">
+        {{ 'labels.buttons.Reset' | translate }}
+      </button>
+    </div>
+    <div class="preview-bar" aria-hidden="true">
+      <span class="preview-bar-fill" [style.width.%]="scorePosition()"></span>
+    </div>
+    <div class="preview-range">
+      <span>{{ 'labels.inputs.Minimum' | translate }}: {{ range().min }}</span>
+      <span>{{ 'labels.inputs.Maximum' | translate }}: {{ range().max }}</span>
+    </div>
+  </div>
+
+  <ol class="preview-questions">
+    @for (question of questions(); track question.id; let index = $index) {
+      <li class="preview-question" [class.preview-question-active]="question.id === activeId()">
+        <p class="preview-text" [id]="'survey-preview-' + question.id">
+          <span class="preview-number">{{ index + 1 }}.</span>
+          {{ question.text || ('labels.heading.Question' | translate) }}
+        </p>
+        @if (question.description) {
+          <p class="preview-description">{{ question.description }}</p>
+        }
+        <mat-radio-group
+          class="preview-options"
+          [attr.aria-labelledby]="'survey-preview-' + question.id"
+          [value]="picked().get(question.id)?.id"
+          (change)="pick(question.id, $event.value)"
+        >
+          @for (option of question.options; track option.id; let optionIndex = $index) {
+            <mat-radio-button class="preview-option" [value]="option.id">
+              {{ option.text || ('labels.inputs.Option' | translate) + ' ' + (optionIndex + 1) }}
+            </mat-radio-button>
+          }
+        </mat-radio-group>
+      </li>
+    }
+  </ol>
+</section>

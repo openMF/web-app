@@ -46,9 +46,8 @@ import { CreateReportComponent } from './manage-reports/create-report/create-rep
 import { EditReportComponent } from './manage-reports/edit-report/edit-report.component';
 import { ManageReportsComponent } from './manage-reports/manage-reports.component';
 import { ViewReportComponent } from './manage-reports/view-report/view-report.component';
-import { CreateSurveyComponent } from './manage-surveys/create-survey/create-survey.component';
-import { EditSurveyComponent } from './manage-surveys/edit-survey/edit-survey.component';
 import { ManageSurveysComponent } from './manage-surveys/manage-surveys.component';
+import { SurveyBuilderComponent } from './manage-surveys/survey-builder/survey-builder.component';
 import { ViewSurveyComponent } from './manage-surveys/view-survey/view-survey.component';
 import { AddRoleComponent } from './roles-and-permissions/add-role/add-role.component';
 import { EditRoleComponent } from './roles-and-permissions/edit-role/edit-role.component';
@@ -422,12 +421,13 @@ const routes: Routes = [
             },
             {
               path: 'create',
-              component: CreateSurveyComponent,
+              component: SurveyBuilderComponent,
+              canDeactivate: [unsavedChangesGuard],
               data: { title: 'Create Survey', breadcrumb: 'Create' }
             },
             {
               path: ':id',
-              data: { title: 'View Survey', routeParamBreadcrumb: 'id' },
+              data: { title: 'View Survey', routeParamBreadcrumb: 'id', reuseByParam: 'id' },
               children: [
                 {
                   path: '',
@@ -438,7 +438,8 @@ const routes: Routes = [
                 },
                 {
                   path: 'edit',
-                  component: EditSurveyComponent,
+                  component: SurveyBuilderComponent,
+                  canDeactivate: [unsavedChangesGuard],
                   data: { title: 'Edit Survey', breadcrumb: 'Edit', routeParamBreadcrumb: false },
                   resolve: {
                     survey: SurveyResolver

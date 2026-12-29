@@ -6,19 +6,360 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-table {
-  width: 100%;
+:host {
+  display: block;
+  min-width: 0;
+  container-type: inline-size;
+}
 
-  .select-row:hover {
-    cursor: pointer;
+.surveys {
+  --surveys-accent: var(--brand-primary-500, #1074b9);
+  --surveys-active: #2e7d32;
+  --surveys-warning: #b45309;
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .surveys {
+  --surveys-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --surveys-active: #81c784;
+  --surveys-warning: #ffb74d;
+}
+
+// The lightened accent needs dark text on the selected chip.
+:host-context(.dark-theme) .surveys-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.surveys-icon-start {
+  margin-inline-end: 8px;
+}
+
+.surveys-secondary {
+  margin: 0;
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+// ===== Summary =====
+.surveys-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--surveys-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.surveys-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--surveys-accent);
+  background-color: color-mix(in srgb, var(--surveys-accent) 12%, transparent);
+  font-size: 18px;
+}
+
+.surveys-summary-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.surveys-summary-title {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+// ===== Search and filters =====
+.surveys-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+
+  .mat-mdc-form-field {
+    margin: 0;
   }
 }
 
-// TODO: CONFIGURE THESE CLASSES GLOBALLY
-.enabled {
-  color: #32cd32;
+.surveys-search {
+  flex: 1 1 240px;
+  max-width: 400px;
 }
 
-.disabled {
-  color: #f44366;
+.surveys-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.surveys-chips {
+  margin-inline-start: auto;
+}
+
+.surveys-chips .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+  --mat-chip-container-shape-radius: 16px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--surveys-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--surveys-accent);
+  }
+}
+
+.surveys-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+// ===== Message after a failed reload =====
+.surveys-stale {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--surveys-warning);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: color-mix(in srgb, var(--surveys-warning) 12%, transparent);
+}
+
+.surveys-stale-icon {
+  color: var(--surveys-warning);
+}
+
+// ===== Cards =====
+.surveys-grid {
+  --surveys-columns: 4;
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.survey-card {
+  --survey-tone: var(--ds-text-2);
+
+  position: relative;
+  display: flex;
+  flex: 0 0 calc((100% - (var(--surveys-columns) - 1) * 16px) / var(--surveys-columns));
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--surveys-accent);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 8%);
+  }
+}
+
+.survey-card-active {
+  --survey-tone: var(--surveys-active);
+}
+
+.survey-card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.survey-card-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+// The link covers the card, so the whole card opens the survey.
+.survey-card-link {
+  color: inherit;
+  text-decoration: none;
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    content: '';
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--surveys-accent);
+      outline-offset: -2px;
+    }
+  }
+}
+
+.survey-card-status {
+  flex: none;
+  padding: 0 8px;
+  border-radius: 12px;
+  color: var(--survey-tone);
+  background-color: color-mix(in srgb, var(--survey-tone) 12%, transparent);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.survey-card-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  overflow-wrap: anywhere;
+}
+
+.survey-card-description {
+  margin: 8px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.survey-card-questions {
+  padding: 16px 0 0;
+  margin: 0;
+  list-style: none;
+  counter-reset: question;
+
+  li {
+    display: flex;
+    gap: 8px;
+    padding: 4px 0;
+    counter-increment: question;
+
+    &::before {
+      flex: none;
+      color: var(--surveys-accent);
+      content: counter(question) '.';
+      font-weight: 500;
+    }
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+.survey-card-more {
+  padding-inline-start: 24px;
+}
+
+.survey-card-figures {
+  display: flex;
+  gap: 32px;
+  padding-top: 16px;
+  margin: auto 0 0;
+
+  dt {
+    color: var(--ds-text-2);
+    font-size: 12px;
+  }
+
+  dd {
+    margin: 0;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Above the link that covers the card, so the buttons can be clicked.
+.survey-card-actions {
+  --mat-icon-button-icon-size: 16px;
+
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  margin-top: 16px;
+  border-top: 1px solid var(--ds-border);
+}
+
+// ===== Empty message and pages =====
+.surveys-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  color: var(--ds-text-2);
+  background-color: var(--ds-surface);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.surveys-paginator {
+  margin-top: 8px;
+  background-color: transparent;
+}
+
+@container (width <= 1360px) {
+  .surveys-grid {
+    --surveys-columns: 3;
+  }
+}
+
+@container (width <= 1080px) {
+  .surveys-grid {
+    --surveys-columns: 2;
+  }
+}
+
+@container (width <= 680px) {
+  .surveys-grid {
+    --surveys-columns: 1;
+  }
+
+  .surveys {
+    padding: 16px 0;
+  }
+
+  .surveys-chips {
+    margin-inline-start: 0;
+  }
 }

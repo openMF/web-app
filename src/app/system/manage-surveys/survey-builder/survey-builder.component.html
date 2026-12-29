@@ -1,0 +1,268 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<form class="builder" [formGroup]="form" (ngSubmit)="submit()">
+  <header class="builder-bar">
+    <div class="builder-bar-text">
+      <h2 class="builder-title">
+        {{ (survey ? 'labels.text.Edit Survey' : 'labels.text.Create Survey') | translate }}
+      </h2>
+      <p class="builder-secondary">
+        {{ 'labels.inputs.Questions' | translate }}: <strong>{{ questions.length }}</strong>
+        @if (hasUnsavedChanges()) {
+          <span class="builder-unsaved" role="status">{{ 'labels.economicActivity.unsaved' | translate }}</span>
+        }
+      </p>
+    </div>
+    <button mat-stroked-button type="button" [routerLink]="['../']">
+      {{ 'labels.buttons.Cancel' | translate }}
+    </button>
+    <button mat-raised-button color="primary" type="submit" [disabled]="isSaving()">
+      {{ 'labels.buttons.Save' | translate }}
+    </button>
+  </header>
+
+  <div class="builder-body" [attr.inert]="isSaving() ? '' : null">
+    <!-- Outline -->
+    <nav class="builder-outline" [attr.aria-label]="'labels.inputs.Questions' | translate">
+      <button
+        type="button"
+        class="builder-entry builder-entry-details"
+        [class.builder-entry-selected]="!selected()"
+        [attr.aria-current]="!selected() || null"
+        (click)="select(null)"
+      >
+        <fa-icon icon="edit" class="builder-entry-icon"></fa-icon>
+        <span class="builder-entry-text">{{ 'labels.heading.Details' | translate }}</span>
+        @if (showErrors() && detailsInvalid) {
+          <ng-container *ngTemplateOutlet="incomplete"></ng-container>
+        }
+      </button>
+
+      <ol class="builder-entries" cdkDropList (cdkDropListDropped)="dropQuestion($event)">
+        @for (question of questions.controls; track question; let index = $index) {
+          <li class="builder-item" cdkDrag cdkDragLockAxis="y">
+            <span class="builder-handle" cdkDragHandle aria-hidden="true">
+              <fa-icon icon="grip-vertical"></fa-icon>
+            </span>
+            <button
+              type="button"
+              class="builder-entry"
+              [class.builder-entry-selected]="question === selected()"
+              [attr.aria-current]="question === selected() || null"
+              (click)="select(question)"
+            >
+              <span class="builder-number">{{ index + 1 }}</span>
+              <span class="builder-entry-text">
+                {{ question.controls.text.value || ('labels.heading.Question' | translate) }}
+                <span class="builder-secondary"> {{ 'labels.inputs.Score' | translate }}: {{ pointsOf(index) }} </span>
+              </span>
+              @if (showErrors() && question.invalid) {
+                <ng-container *ngTemplateOutlet="incomplete"></ng-container>
+              }
+            </button>
+          </li>
+        }
+      </ol>
+
+      <button mat-stroked-button color="primary" type="button" class="builder-add" (click)="addQuestion()">
+        <fa-icon icon="plus" class="builder-icon-start"></fa-icon>
+        {{ 'labels.buttons.Add Question' | translate }}
+      </button>
+    </nav>
+
+    <!-- Editor -->
+    <section class="builder-editor">
+      @if (selected(); as question) {
+        <header class="builder-editor-header">
+          <h3 class="builder-editor-title">
+            {{ 'labels.heading.Question' | translate }} {{ questions.controls.indexOf(question) + 1 }}
+          </h3>
+          <button
+            mat-icon-button
+            type="button"
+            [disabled]="question === questions.controls[0]"
+            [matTooltip]="'labels.buttons.Move Up' | translate"
+            [attr.aria-label]="'labels.buttons.Move Up' | translate"
+            (click)="moveQuestion(question, -1)"
+          >
+            <fa-icon icon="arrow-up"></fa-icon>
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            [disabled]="question === questions.controls[questions.length - 1]"
+            [matTooltip]="'labels.buttons.Move Down' | translate"
+            [attr.aria-label]="'labels.buttons.Move Down' | translate"
+            (click)="moveQuestion(question, 1)"
+          >
+            <fa-icon icon="arrow-down"></fa-icon>
+          </button>
+          <button
+            mat-icon-button
+            type="button"
+            [matTooltip]="'labels.buttons.Duplicate' | translate"
+            [attr.aria-label]="'labels.buttons.Duplicate' | translate"
+            (click)="duplicateQuestion(question)"
+          >
+            <fa-icon icon="copy"></fa-icon>
+          </button>
+          <button
+            mat-icon-button
+            color="warn"
+            type="button"
+            [disabled]="questions.length === 1"
+            [matTooltip]="'labels.buttons.Delete Question' | translate"
+            [attr.aria-label]="'labels.buttons.Delete Question' | translate"
+            (click)="removeQuestion(question)"
+          >
+            <fa-icon icon="trash"></fa-icon>
+          </button>
+        </header>
+
+        <div class="builder-fields" [formGroup]="question">
+          <mat-form-field class="builder-wide" appearance="outline">
+            <mat-label>{{ 'labels.heading.Question' | translate }}</mat-label>
+            <input
+              matInput
+              required
+              class="builder-question-text"
+              formControlName="text"
+              [attr.maxlength]="textMaxLength"
+            />
+            <mat-error>
+              <ng-container *ngTemplateOutlet="required; context: { $implicit: 'labels.heading.Question' }">
+              </ng-container>
+            </mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'labels.inputs.Key' | translate }}</mat-label>
+            <input matInput required formControlName="key" [attr.maxlength]="keyMaxLength" />
+            <mat-error>
+              <ng-container *ngTemplateOutlet="required; context: { $implicit: 'labels.inputs.Key' }"></ng-container>
+            </mat-error>
+          </mat-form-field>
+          <mat-form-field class="builder-wide" appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'labels.inputs.Description' | translate }}</mat-label>
+            <textarea matInput formControlName="description" cdkTextareaAutosize cdkAutosizeMinRows="1"></textarea>
+          </mat-form-field>
+        </div>
+
+        <h4 class="builder-options-title">{{ 'labels.heading.Options' | translate }}</h4>
+        <div
+          class="builder-options"
+          cdkDropList
+          (cdkDropListDropped)="dropOption($event, question.controls.responseDatas)"
+        >
+          @for (option of question.controls.responseDatas.controls; track option; let index = $index) {
+            <div class="builder-option" cdkDrag cdkDragLockAxis="y" [formGroup]="option">
+              <span class="builder-handle" cdkDragHandle aria-hidden="true">
+                <fa-icon icon="grip-vertical"></fa-icon>
+              </span>
+              <mat-form-field class="builder-option-text" appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'labels.inputs.Option' | translate }} {{ index + 1 }}</mat-label>
+                <input matInput required formControlName="text" />
+                <mat-error>
+                  <ng-container *ngTemplateOutlet="required; context: { $implicit: 'labels.inputs.Option' }">
+                  </ng-container>
+                </mat-error>
+              </mat-form-field>
+              <mat-form-field class="builder-option-value" appearance="outline" subscriptSizing="dynamic">
+                <mat-label>{{ 'labels.inputs.Score' | translate }}</mat-label>
+                <input matInput required formControlName="value" inputmode="numeric" autocomplete="off" />
+                <mat-error>
+                  @if (option.controls.value.hasError('required')) {
+                    <ng-container *ngTemplateOutlet="required; context: { $implicit: 'labels.inputs.Score' }">
+                    </ng-container>
+                  } @else {
+                    {{ 'labels.inputs.Score' | translate }}
+                    {{ 'labels.commons.must be an integer between -9999 and 9999' | translate }}
+                  }
+                </mat-error>
+              </mat-form-field>
+              <button
+                mat-icon-button
+                type="button"
+                class="builder-option-delete"
+                [disabled]="question.controls.responseDatas.length === 1"
+                [matTooltip]="'labels.buttons.Delete' | translate"
+                [attr.aria-label]="
+                  ('labels.buttons.Delete' | translate) + ' ' + ('labels.inputs.Option' | translate) + ' ' + (index + 1)
+                "
+                (click)="removeOption(question, index)"
+              >
+                <fa-icon icon="trash"></fa-icon>
+              </button>
+            </div>
+          }
+        </div>
+        <button mat-button color="primary" type="button" class="builder-add-option" (click)="addOption(question)">
+          <fa-icon icon="plus" class="builder-icon-start"></fa-icon>
+          {{ 'labels.buttons.Add Option' | translate }}
+        </button>
+      } @else {
+        <header class="builder-editor-header">
+          <h3 class="builder-editor-title">{{ 'labels.heading.Details' | translate }}</h3>
+        </header>
+        <div class="builder-fields">
+          <mat-form-field class="builder-wide" appearance="outline">
+            <mat-label>{{ 'labels.inputs.Name' | translate }}</mat-label>
+            <input matInput required formControlName="name" [attr.maxlength]="textMaxLength" />
+            <mat-error>
+              <ng-container *ngTemplateOutlet="required; context: { $implicit: 'labels.inputs.Name' }"></ng-container>
+            </mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'labels.inputs.Key' | translate }}</mat-label>
+            <input matInput required formControlName="key" [attr.maxlength]="keyMaxLength" />
+            <mat-error>
+              <ng-container *ngTemplateOutlet="required; context: { $implicit: 'labels.inputs.Key' }"></ng-container>
+            </mat-error>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'labels.inputs.Country Code' | translate }}</mat-label>
+            <input matInput required class="builder-country" formControlName="countryCode" maxlength="2" />
+            <mat-error>
+              @if (form.controls.countryCode.hasError('required')) {
+                <ng-container *ngTemplateOutlet="required; context: { $implicit: 'labels.inputs.Country Code' }">
+                </ng-container>
+              } @else {
+                {{ 'labels.inputs.Country Code' | translate }}
+                {{ 'labels.commons.must consist of 2 alphabetic characters' | translate }}
+              }
+            </mat-error>
+          </mat-form-field>
+          <mat-form-field class="builder-wide" appearance="outline" subscriptSizing="dynamic">
+            <mat-label>{{ 'labels.inputs.Description' | translate }}</mat-label>
+            <textarea matInput formControlName="description" cdkTextareaAutosize cdkAutosizeMinRows="3"></textarea>
+          </mat-form-field>
+        </div>
+      }
+    </section>
+
+    <!-- Preview -->
+    <mifosx-survey-preview
+      class="builder-preview"
+      [name]="form.controls.name.value"
+      [description]="form.controls.description.value"
+      [questions]="preview()"
+      [activeId]="selectedId()"
+    ></mifosx-survey-preview>
+  </div>
+</form>
+
+<ng-template #required let-label>
+  {{ label | translate }} {{ 'labels.commons.is' | translate }}
+  <strong>{{ 'labels.commons.required' | translate }}</strong>
+</ng-template>
+
+<ng-template #incomplete>
+  <span class="builder-incomplete">
+    <fa-icon icon="exclamation-circle" [title]="'labels.commons.required' | translate"></fa-icon>
+  </span>
+</ng-template>

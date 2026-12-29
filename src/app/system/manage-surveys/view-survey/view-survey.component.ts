@@ -8,16 +8,20 @@
 
 /** Angular Imports */
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
-
-/** Custom Services */
-import { SystemService } from 'app/system/system.service';
+import { ActivatedRoute } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { MatCard, MatCardHeader, MatCardTitle, MatCardContent } from '@angular/material/card';
-import { MatDivider } from '@angular/material/divider';
-import { TitleCasePipe } from '@angular/common';
+
+/** Custom Imports */
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { Survey } from '../survey.model';
+import {
+  isActiveSurvey,
+  positionInRange,
+  questionRange,
+  surveyRange,
+  toPreviewQuestions
+} from '../survey-presentation';
+import { SurveyPreviewComponent } from '../survey-preview/survey-preview.component';
 
 /**
  * View Survey Component.
@@ -29,43 +33,25 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     FaIconComponent,
-    MatCardHeader,
-    MatCardTitle,
-    MatDivider,
-    TitleCasePipe
+    SurveyPreviewComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ViewSurveyComponent {
-  private route = inject(ActivatedRoute);
-  private systemService = inject(SystemService);
-  private dialog = inject(MatDialog);
-  private router = inject(Router);
+  readonly survey: Survey = inject(ActivatedRoute).snapshot.data['survey'];
 
-  /** Survey Data */
-  surveyData: any;
+  readonly active = isActiveSurvey(this.survey);
+  readonly previewQuestions = toPreviewQuestions(this.survey.questionDatas);
+  readonly range = surveyRange(this.previewQuestions);
 
-  /** Columns shown in individual survey table */
-  displayedColumns: string[] = [
-    'text',
-    'value'
-  ];
-
-  /**
-   * Retrieves the survey data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   * @param {SystemService} systemService System Service.
-   * @param {MatDialog} dialog Dialog Reference.
-   * @param {Router} router Router for navigation.
-   */
-  constructor() {
-    this.route.data.subscribe((data: { survey: any }) => {
-      this.surveyData = data.survey;
-    });
-  }
-
-  /** Go to edit survey page. */
-  onEdit() {
-    this.router.navigate(['./edit'], { relativeTo: this.route });
-  }
+  /** Questions whose answers have a bar, as long as their points are high within the question. */
+  readonly questions = this.previewQuestions.map((question) => {
+    const range = questionRange(question);
+    const source = this.survey.questionDatas.find(({ id }) => id === question.id);
+    return {
+      ...question,
+      key: source.key,
+      options: question.options.map((option) => ({ ...option, bar: positionInRange(option.value, range) }))
+    };
+  });
 }
