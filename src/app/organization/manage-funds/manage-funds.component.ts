@@ -210,8 +210,8 @@ export class ManageFundsComponent implements OnInit, AfterViewInit {
       formfields: formfields
     };
     const editFundDialogRef = this.dialog.open(FormDialogComponent, { data });
-    editFundDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+    editFundDialogRef.afterClosed().subscribe((response?: { data?: { value: { name: string } } }) => {
+      if (response?.data) {
         this.organizationservice
           .editFund(fundId, response.data.value)
           .pipe(take(1))
@@ -274,7 +274,10 @@ export class ManageFundsComponent implements OnInit, AfterViewInit {
         stepName: 'fund'
       }
     });
-    continueSetupDialogRef.afterClosed().subscribe((response: { step: number }) => {
+    continueSetupDialogRef.afterClosed().subscribe((response?: { step?: number }) => {
+      if (!response) {
+        return;
+      }
       if (response.step === 1) {
         this.configurationWizardService.showManageFunds = false;
         this.router.navigate(['../'], { relativeTo: this.route });
