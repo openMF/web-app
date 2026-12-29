@@ -211,6 +211,15 @@
         </a>
         <a
           mat-tab-link
+          [routerLink]="['./on-hold-funds']"
+          routerLinkActive
+          #onHoldFunds="routerLinkActive"
+          [active]="onHoldFunds.isActive"
+        >
+          {{ 'labels.inputs.On Hold Funds' | translate }}
+        </a>
+        <a
+          mat-tab-link
           [routerLink]="['./documents']"
           routerLinkActive
           #savingsDocuments="routerLinkActive"
