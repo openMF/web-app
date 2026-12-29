@@ -6,145 +6,141 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { DatePipe, DecimalPipe } from '@angular/common';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ActivatedRoute } from '@angular/router';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { fakeAsync, tick } from '@angular/core/testing';
 import { of } from 'rxjs';
-import { TranslateModule } from '@ngx-translate/core';
-import { describe, it, expect, beforeEach } from '@jest/globals';
-import { IconsModule } from 'app/shared/icons.module';
-import { AuthenticationService } from 'app/core/authentication/authentication.service';
-import { SettingsService } from 'app/settings/settings.service';
+import { SEARCH_DEBOUNCE_MS } from 'app/shared/list-page/list-page.component';
+import { ListPageHarness, createListPage } from 'app/shared/list-page/list-page-testing';
+import { ProductsService } from '../products.service';
 import { ManageTaxComponentsComponent } from './manage-tax-components.component';
 
+const TAX_COMPONENTS = [
+  {
+    id: 1,
+    name: 'VAT Standard',
+    percentage: 15,
+    startDate: [
+      2025,
+      10,
+      5
+    ],
+    creditAccountType: { value: 'accountType.liability' },
+    creditAccount: { glCode: '2002', name: 'VAT Payable' }
+  },
+  {
+    id: 2,
+    name: 'excise Duty',
+    percentage: 5,
+    startDate: [
+      2025,
+      2,
+      15
+    ],
+    debitAccountType: { value: 'accountType.asset' },
+    debitAccount: { glCode: '1001', name: 'Cash' },
+    creditAccount: { glCode: '2001', name: 'Excise Liability' }
+  },
+  { id: 3, name: 'Service Tax', percentage: 10, startDate: [
+      2024,
+      12,
+      1
+    ] }
+];
+
 describe('ManageTaxComponentsComponent', () => {
-  let component: ManageTaxComponentsComponent;
-  let fixture: ComponentFixture<ManageTaxComponentsComponent>;
+  let page: ListPageHarness;
 
-  const sampleTaxComponents = [
-    {
-      id: 1,
-      name: 'VAT Standard',
-      percentage: 15,
-      startDate: [
-        2025,
-        10,
-        5
-      ],
-      creditAccount: { glCode: '2002', name: 'VAT Payable' }
-    },
-    {
-      id: 2,
-      name: 'excise Duty',
-      percentage: 5,
-      startDate: [
-        2025,
-        2,
-        15
-      ],
-      creditAccount: { glCode: '2001', name: 'Excise Liability' }
-    },
-    {
-      id: 3,
-      name: 'Service Tax',
-      percentage: 10,
-      startDate: [
-        2024,
-        12,
-        1
-      ],
-      creditAccount: { glCode: '2003', name: 'Service Tax Account' }
-    }
-  ];
+  beforeEach(() => {
+    page = createListPage(ManageTaxComponentsComponent, [
+      { provide: ProductsService, useValue: { getTaxComponents: () => of(TAX_COMPONENTS) } }
+    ]);
+  });
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [
-        ManageTaxComponentsComponent,
-        IconsModule,
-        NoopAnimationsModule,
-        TranslateModule.forRoot()
+  it('shows the tax components', () => {
+    expect(page.rows()).toEqual([
+      [
+        'VAT Standard',
+        '15%',
+        '05 October 2025',
+        '(2002) VAT Payable'
       ],
-      providers: [
-        DatePipe,
-        DecimalPipe,
-        {
-          provide: ActivatedRoute,
-          useValue: {
-            data: of({ taxComponents: sampleTaxComponents })
-          }
-        },
-        {
-          provide: AuthenticationService,
-          useValue: {
-            getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] })
-          }
-        },
-        {
-          provide: SettingsService,
-          useValue: {
-            dateFormat: 'dd MMMM yyyy',
-            language: { code: 'en' },
-            decimals: '2'
-          }
-        }
+      [
+        'excise Duty',
+        '5%',
+        '15 February 2025',
+        '(2001) Excise Liability'
+      ],
+      [
+        'Service Tax',
+        '10%',
+        '01 December 2024',
+        '–'
       ]
-    }).compileComponents();
-
-    fixture = TestBed.createComponent(ManageTaxComponentsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
-
-  it('sorts by name, percentage, startDate, and glAccount', () => {
-    const sortBy = (active: string, direction: 'asc' | 'desc') => {
-      component.dataSource.sort.active = active;
-      component.dataSource.sort.direction = direction;
-      return component.dataSource
-        .sortData(component.dataSource.data.slice(), component.dataSource.sort)
-        .map((item) => item.id);
-    };
-
-    expect(sortBy('name', 'asc')).toEqual([
-      2,
-      3,
-      1
-    ]);
-    expect(sortBy('percentage', 'asc')).toEqual([
-      2,
-      3,
-      1
-    ]);
-    expect(sortBy('startDate', 'asc')).toEqual([
-      3,
-      2,
-      1
-    ]);
-    expect(sortBy('glAccount', 'asc')).toEqual([
-      2,
-      1,
-      3
     ]);
   });
 
-  it('filters by name, percentage, formatted startDate, and glAccount', () => {
-    component.applyFilter('vat payable');
-    expect(component.dataSource.filteredData.map((item) => item.id)).toEqual([1]);
+  it.each([
+    [
+      'labels.inputs.Name',
+      'excise Duty,Service Tax,VAT Standard'
+    ],
+    [
+      'labels.inputs.Percentage',
+      'excise Duty,Service Tax,VAT Standard'
+    ],
+    [
+      'labels.inputs.Start Date',
+      'Service Tax,excise Duty,VAT Standard'
+    ],
+    [
+      'labels.inputs.Account',
+      'Service Tax,excise Duty,VAT Standard'
+    ]
+  ])('sorts by %s', (header, expected) => {
+    page.sort(header);
+    expect(page.names().join(',')).toBe(expected);
+  });
 
-    component.applyFilter('2001');
-    expect(component.dataSource.filteredData.map((item) => item.id)).toEqual([2]);
+  it.each([
+    [
+      'vat payable',
+      'VAT Standard'
+    ],
+    [
+      '2001',
+      'excise Duty'
+    ],
+    [
+      '15 february 2025',
+      'excise Duty'
+    ],
+    [
+      '15%',
+      'VAT Standard'
+    ],
+    [
+      'cash',
+      'excise Duty'
+    ]
+  ])(
+    'finds "%s"',
+    fakeAsync((text: string, expected: string) => {
+      const input = page.element.querySelector<HTMLInputElement>('input[type="search"]')!;
+      input.value = text;
+      input.dispatchEvent(new Event('input'));
+      tick(SEARCH_DEBOUNCE_MS);
+      page.fixture.detectChanges();
+      expect(page.names()).toEqual([expected]);
+    })
+  );
 
-    component.applyFilter('15 february 2025');
-    expect(component.dataSource.filteredData.map((item) => item.id)).toEqual([2]);
-
-    component.applyFilter('15.00');
-    expect(component.dataSource.filteredData.map((item) => item.id)).toEqual([1]);
-
-    component.applyFilter('service tax');
-    expect(component.dataSource.filteredData.map((item) => item.id)).toEqual([3]);
-
-    component.applyFilter('');
-    expect(component.dataSource.filteredData.length).toBe(3);
+  it('shows the accounts a tax component has', () => {
+    page.select('excise Duty');
+    expect(page.details()).toEqual([
+      'labels.inputs.Percentage: 5%',
+      'labels.inputs.Start Date: 15 February 2025',
+      'labels.inputs.Debit Account Type: labels.inputs.accounting.ASSET',
+      'labels.inputs.Debit Account: (1001) Cash',
+      'labels.inputs.Credit Account: (2001) Excise Liability'
+    ]);
   });
 });
