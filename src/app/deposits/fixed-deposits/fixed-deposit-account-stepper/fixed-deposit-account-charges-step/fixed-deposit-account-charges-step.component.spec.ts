@@ -241,6 +241,20 @@ describe('FixedDepositAccountChargesStepComponent', () => {
       }
     );
 
+    it('shows the percentage of a saved percentage fee instead of 0', () => {
+      const percentageFee = { ...fee(81, 0), amountOrPercentage: 2, chargeCalculationType: { value: '% Amount' } };
+      const flatFee = { ...fee(80, 15), amountOrPercentage: 15 };
+      const step = openChargesStep({ id: 42, currency, charges: [
+          percentageFee,
+          flatFee
+        ] });
+
+      expect(step.componentInstance.chargesDataSource).toEqual([
+        { ...percentageFee, id: 81, amount: 2 },
+        { ...flatFee, id: 80 }
+      ]);
+    });
+
     it('keeps the charges of a saved account', () => {
       const step = openChargesStep({ id: 42, currency, charges: [fee(80, 20)] });
 

@@ -113,8 +113,12 @@ export class RecurringDepositsAccountChargesStepComponent implements OnInit, OnC
   ngOnInit() {
     this.chargesDataSource = [];
     if (this.recurringDepositsAccountTemplate.id && this.recurringDepositsAccountTemplate.charges) {
-      this.chargesDataSource =
-        this.recurringDepositsAccountTemplate.charges.map((charge: any) => ({ ...charge, id: charge.chargeId })) || [];
+      this.chargesDataSource = this.recurringDepositsAccountTemplate.charges.map((charge: any) => ({
+        ...charge,
+        id: charge.chargeId,
+        // For a percentage fee, amount is 0 and the percentage is in amountOrPercentage
+        amount: charge.amountOrPercentage ?? charge.amount
+      }));
     }
   }
 
