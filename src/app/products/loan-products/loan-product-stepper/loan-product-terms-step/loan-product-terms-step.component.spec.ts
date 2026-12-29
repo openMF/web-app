@@ -378,6 +378,46 @@ describe('LoanProductTermsStepComponent — semi-monthly repayment frequency', (
     });
   }
 
+  describe('due date in shorter months', () => {
+    const MONTH_END_OPTIONS = [
+      { id: 'LAST_DAY_OF_MONTH', value: 'Last day of month' },
+      { id: 'FIRST_DAY_OF_NEXT_MONTH', value: 'First day of next month' }
+    ];
+
+    it('starts with the last day of the month and sends the choice of the user', () => {
+      const component = createComponent(baseTemplate({ monthEndDueDateStrategyOptions: MONTH_END_OPTIONS }));
+      expect(component.canChooseMonthEndDueDate).toBe(true);
+      expect(component.loanProductTerms.monthEndDueDateStrategy).toBe('LAST_DAY_OF_MONTH');
+
+      component.loanProductTermsForm.get('monthEndDueDateStrategy')!.setValue('FIRST_DAY_OF_NEXT_MONTH');
+      expect(component.loanProductTerms.monthEndDueDateStrategy).toBe('FIRST_DAY_OF_NEXT_MONTH');
+    });
+
+    it('shows the saved choice of the product', () => {
+      const component = createComponent(
+        baseTemplate({
+          monthEndDueDateStrategy: MONTH_END_OPTIONS[1],
+          monthEndDueDateStrategyOptions: MONTH_END_OPTIONS
+        })
+      );
+      expect(component.loanProductTermsForm.get('monthEndDueDateStrategy')!.value).toBe('FIRST_DAY_OF_NEXT_MONTH');
+    });
+
+    it('is neither offered nor sent for another frequency, or by a server without the setting', () => {
+      const semiMonthly = createComponent(baseTemplate({ monthEndDueDateStrategyOptions: MONTH_END_OPTIONS }));
+      semiMonthly.loanProductTermsForm.get('repaymentFrequencyType')!.setValue(SEMI_MONTHLY);
+      const olderServer = createComponent(baseTemplate());
+
+      for (const component of [
+        semiMonthly,
+        olderServer
+      ]) {
+        expect(component.canChooseMonthEndDueDate).toBe(false);
+        expect(component.loanProductTerms).not.toHaveProperty('monthEndDueDateStrategy');
+      }
+    });
+  });
+
   it('prefills both days, locks "repaid every" to 1 and requires both days for a semi-monthly product', () => {
     const component = createComponent(
       baseTemplate({

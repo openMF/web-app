@@ -88,6 +88,12 @@ import {
   secondRepaymentDayOptions,
   semiMonthlyDueDateValidator
 } from 'app/shared/loan/semi-monthly/semi-monthly';
+import {
+  MonthEndDueDateStrategy,
+  applyMonthEndDueDateStrategyToPayload,
+  initialMonthEndDueDateStrategy,
+  usesMonthEndDueDateStrategy
+} from 'app/shared/loan/month-end-due-date/month-end-due-date';
 import { SemiMonthlyDayPipe, SemiMonthlyDueDaysPipe } from 'app/shared/loan/semi-monthly/semi-monthly-due-days.pipe';
 import { LoanRate, ratesByIds, selectableRates, sumRates } from 'app/shared/loan/loan-rates/loan-rate';
 import {
@@ -346,6 +352,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           repaymentEvery: this.loansAccountTermsData.repaymentEvery,
           repaymentFrequencyType: this.loansAccountTermsData.repaymentFrequencyType.id,
           ...this.templateRepaymentDays(),
+          monthEndDueDateStrategy: this.templateMonthEndDueDateStrategy(),
           amortizationType: this.loansAccountTermsData.amortizationType.id,
           isEqualAmortization: this.loansAccountTermsData.isEqualAmortization,
           interestType: this.loansAccountTermsData.interestType.id,
@@ -606,6 +613,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
           repaymentEvery: this.loansAccountTermsData.repaymentEvery,
           repaymentFrequencyType: this.loansAccountTermsData.repaymentFrequencyType.id,
           ...this.templateRepaymentDays(),
+          monthEndDueDateStrategy: this.templateMonthEndDueDateStrategy(),
           amortizationType: this.loansAccountTermsData.amortizationType.id,
           isEqualAmortization: this.loansAccountTermsData.isEqualAmortization,
           interestType: this.loansAccountTermsData.interestType.id,
@@ -827,6 +835,31 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
       this.savedRepaymentDays = days;
     }
     return days;
+  }
+
+  /** Choices for a due date in a month without its day; empty when the server does not offer the setting. */
+  get monthEndDueDateStrategyOptions(): StringEnumOptionData[] {
+    return this.loansAccountTermsData?.monthEndDueDateStrategyOptions ?? [];
+  }
+
+  /** The product's choice on a new loan or after the product changed, the loan's own when editing. */
+  private templateMonthEndDueDateStrategy(): MonthEndDueDateStrategy | null {
+    return initialMonthEndDueDateStrategy(
+      this.interestTerms?.monthEndDueDateStrategy,
+      this.monthEndDueDateStrategyOptions
+    );
+  }
+
+  /** Offered while the due dates come from the monthly frequency and not from a meeting or a weekday. */
+  get canChooseMonthEndDueDate(): boolean {
+    const terms = this.loansAccountTermsForm.getRawValue();
+    return (
+      this.monthEndDueDateStrategyOptions.length > 0 &&
+      usesMonthEndDueDateStrategy({
+        ...terms,
+        syncRepaymentsWithMeeting: this.canSyncRepaymentsWithMeeting && terms.syncRepaymentsWithMeeting
+      })
+    );
   }
 
   /** True when the form edits an existing loan application rather than creating one. */
@@ -1201,6 +1234,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
         // Only meaningful for the semi-monthly frequency; validators are managed by `applySemiMonthlyRules`.
         firstRepaymentDayOfMonth: [null],
         secondRepaymentDayOfMonth: [null],
+        monthEndDueDateStrategy: [null],
         repaymentsStartingFromDate: [
           '',
           semiMonthlyDueDateValidator(() => this.configuredRepaymentDays())
@@ -1568,6 +1602,7 @@ export class LoansAccountTermsStepComponent extends LoanProductBaseComponent imp
     }
     // Both days or neither; an edited loan whose days did not change sends neither and keeps them.
     applyRepaymentDaysToPayload(terms, terms.repaymentFrequencyType, this.savedRepaymentDays);
+    applyMonthEndDueDateStrategyToPayload(terms);
     return terms;
   }
 

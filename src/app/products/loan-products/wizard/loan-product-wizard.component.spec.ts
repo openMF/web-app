@@ -1617,6 +1617,61 @@ describe('LoanProductWizardComponent', () => {
     });
   });
 
+  describe('due date in shorter months', () => {
+    const OPTIONS = [
+      { id: 'LAST_DAY_OF_MONTH', value: 'Last day of month' },
+      { id: 'FIRST_DAY_OF_NEXT_MONTH', value: 'First day of next month' }
+    ];
+
+    function personalComponent(template: Record<string, unknown>): LoanProductWizardComponent {
+      const component = createComponent();
+      component.profileMode = 'personal';
+      component.loanProductsTemplate = {
+        currencyOptions: [{ code: 'INR' }],
+        transactionProcessingStrategyOptions: [{ code: LoanProducts.ADVANCED_PAYMENT_ALLOCATION_STRATEGY, name: 'x' }],
+        ...template
+      };
+      component.ngOnInit();
+      return component;
+    }
+
+    const shownField = (component: LoanProductWizardComponent) =>
+      component.steps
+        .flatMap((step) => component.visibleFields(step))
+        .find((field) => field.key === 'monthEndDueDateStrategy');
+
+    it('offers the choices of the server, reviews the selected one and sends it', () => {
+      const component = personalComponent({ monthEndDueDateStrategyOptions: OPTIONS });
+      expect(shownField(component)?.options).toEqual([
+        { value: 'LAST_DAY_OF_MONTH', label: 'Last day of month' },
+        { value: 'FIRST_DAY_OF_NEXT_MONTH', label: 'First day of next month' }
+      ]);
+      expect(component.buildPayloadForSubmit().monthEndDueDateStrategy).toBe('LAST_DAY_OF_MONTH');
+
+      component.form.patchValue({ monthEndDueDateStrategy: 'FIRST_DAY_OF_NEXT_MONTH' });
+      expect(component.buildPayloadForSubmit().monthEndDueDateStrategy).toBe('FIRST_DAY_OF_NEXT_MONTH');
+      expect(component.reviewGroups.flatMap((group) => group.rows)).toContainEqual({
+        label: 'labels.inputs.Due date in shorter months',
+        display: 'First day of next month'
+      });
+    });
+
+    it('is neither shown nor sent for another frequency', () => {
+      const component = personalComponent({ monthEndDueDateStrategyOptions: OPTIONS });
+      component.form.patchValue({ repaymentFrequencyType: 1 });
+
+      expect(shownField(component)).toBeUndefined();
+      expect(component.buildPayloadForSubmit()).not.toHaveProperty('monthEndDueDateStrategy');
+    });
+
+    it('is neither shown nor sent when the server does not have the setting', () => {
+      const component = personalComponent({});
+
+      expect(shownField(component)).toBeUndefined();
+      expect(component.buildPayloadForSubmit()).not.toHaveProperty('monthEndDueDateStrategy');
+    });
+  });
+
   describe('Two Wheeler profile', () => {
     function twoWheelerComponent(templateExtras: Record<string, unknown> = {}): LoanProductWizardComponent {
       const component = createComponent();

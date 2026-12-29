@@ -21,11 +21,13 @@ describe('LoansAccountScheduleStepComponent', () => {
   let fixture: ComponentFixture<LoansAccountScheduleStepComponent>;
   let component: LoansAccountScheduleStepComponent;
   let requests: Subject<RepaymentSchedule>[];
+  let sent: Record<string, unknown>[];
   const OLD = { totalInterestCharged: 12 } as unknown as RepaymentSchedule;
   const NEW = { totalInterestCharged: 20 } as unknown as RepaymentSchedule;
 
   beforeEach(() => {
     requests = [];
+    sent = [];
     TestBed.configureTestingModule({
       imports: [LoansAccountScheduleStepComponent],
       providers: [
@@ -34,8 +36,9 @@ describe('LoansAccountScheduleStepComponent', () => {
         {
           provide: LoansService,
           useValue: {
-            buildLoanRequestPayload: () => ({}),
-            calculateLoanSchedule: () => {
+            buildLoanRequestPayload: (loansAccount: Record<string, unknown>) => ({ ...loansAccount }),
+            calculateLoanSchedule: (payload: Record<string, unknown>) => {
+              sent.push(payload);
               const request = new Subject<RepaymentSchedule>();
               requests.push(request);
               return request;
@@ -64,5 +67,34 @@ describe('LoansAccountScheduleStepComponent', () => {
     requests[0].next(OLD);
 
     expect(component.repaymentScheduleDetails).toBeNull();
+  });
+
+  describe('due date in shorter months', () => {
+    const loan = { repaymentFrequencyType: 2, monthEndDueDateStrategy: 'FIRST_DAY_OF_NEXT_MONTH' };
+
+    it('is left out of the calculation, which refuses it', () => {
+      component.loansAccount = loan;
+      component.showRepaymentInfo();
+
+      expect(sent).toEqual([{ repaymentFrequencyType: 2 }]);
+    });
+
+    it('is mentioned only when the loan does not follow its product', () => {
+      component.loansAccount = loan;
+      expect(component.overriddenMonthEndDueDateLabel).toBe('First day of next month');
+
+      component.loansAccountProductTemplate = {
+        product: { monthEndDueDateStrategy: { id: 'FIRST_DAY_OF_NEXT_MONTH' } }
+      };
+      expect(component.overriddenMonthEndDueDateLabel).toBeNull();
+
+      component.loansAccount = { ...loan, monthEndDueDateStrategy: 'LAST_DAY_OF_MONTH' };
+      expect(component.overriddenMonthEndDueDateLabel).toBe('Last day of month');
+    });
+
+    it('is not mentioned when the loan has no choice', () => {
+      component.loansAccount = { repaymentFrequencyType: 2 };
+      expect(component.overriddenMonthEndDueDateLabel).toBeNull();
+    });
   });
 });

@@ -424,6 +424,12 @@
         <span class="flex-60">{{ loanProduct.secondRepaymentDayOfMonth | semiMonthlyDay }}</span>
       </div>
     }
+    @if (monthEndDueDateLabel(loanProduct); as strategy) {
+      <div class="flex-fill layout-row">
+        <span class="flex-40">{{ 'labels.inputs.Due date in shorter months' | translate }}:</span>
+        <span class="flex-60">{{ strategy | translateKey: 'catalogs' }}</span>
+      </div>
+    }
     @if (loanProduct.fixedLength) {
       <div class="flex-fill layout-row">
         <span class="flex-40">{{ 'labels.inputs.Fixed Length' | translate }}:</span>

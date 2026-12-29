@@ -16,6 +16,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { RepaymentScheduleTabComponent } from '../../loans-view/repayment-schedule-tab/repayment-schedule-tab.component';
 import { MatStepperPrevious, MatStepperNext } from '@angular/material/stepper';
+import { monthEndDueDateLabel, monthEndDueDateStrategyId } from 'app/shared/loan/month-end-due-date/month-end-due-date';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 @Component({
@@ -42,7 +43,10 @@ export class LoansAccountScheduleStepComponent {
   /** Loans Account Template */
   @Input() loansAccountTemplate: Record<string, unknown>;
   /** Loans Account Product Template */
-  @Input() loansAccountProductTemplate: { calendarOptions?: unknown };
+  @Input() loansAccountProductTemplate: {
+    calendarOptions?: unknown;
+    product?: { monthEndDueDateStrategy?: unknown };
+  };
   /** Loans Account Data */
   @Input() loansAccount: Record<string, unknown>;
 
@@ -55,6 +59,17 @@ export class LoansAccountScheduleStepComponent {
 
   constructor() {
     this.loanId = this.route.snapshot.params['loanId'];
+  }
+
+  /**
+   * The rule of this loan for a due date in a month without its day, when it is not the product's. The
+   * calculation always follows the product, so its dates can differ from the saved schedule.
+   */
+  get overriddenMonthEndDueDateLabel(): string | null {
+    const productStrategy = this.loansAccountProductTemplate?.product?.monthEndDueDateStrategy;
+    return this.loansAccount?.['monthEndDueDateStrategy'] === monthEndDueDateStrategyId(productStrategy)
+      ? null
+      : monthEndDueDateLabel(this.loansAccount);
   }
 
   showRepaymentInfo(): void {
@@ -72,6 +87,8 @@ export class LoansAccountScheduleStepComponent {
     );
     delete payload['enableInstallmentLevelDelinquency'];
     delete payload['externalId'];
+    // The calculation refuses this field; the template tells the user when that matters.
+    delete payload['monthEndDueDateStrategy'];
 
     this.scheduleRequest = this.loansService
       .calculateLoanSchedule(payload)

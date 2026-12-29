@@ -19,6 +19,7 @@ import {
   isSemiMonthly,
   secondRepaymentDayOptions
 } from 'app/shared/loan/semi-monthly/semi-monthly';
+import { applyMonthEndDueDateStrategyToPayload } from 'app/shared/loan/month-end-due-date/month-end-due-date';
 
 // HIDDEN_DEFAULTS and FORM_STEPS copied from upstream
 export const HIDDEN_DEFAULTS: Record<string, unknown> = {
@@ -601,6 +602,14 @@ export const FORM_STEPS: FormStep[] = [
         options: secondRepaymentDayOptions(null).map((day) => ({ value: day, label: String(day) }))
       },
       {
+        // Shown for the monthly frequency, when the template offers the choices (see `visibleFields`).
+        label: 'labels.inputs.Due date in shorter months',
+        key: 'monthEndDueDateStrategy',
+        type: 'select',
+        hint: 'labels.text.Due date in shorter months hint',
+        options: []
+      },
+      {
         label: 'labels.inputs.Linked to floating interest rates',
         key: 'isLinkedToFloatingInterestRates',
         type: 'checkbox'
@@ -1150,6 +1159,7 @@ export const INITIAL_FORM_STATE: Record<string, string | number | boolean | null
   repaymentFrequencyType: 2,
   firstRepaymentDayOfMonth: null,
   secondRepaymentDayOfMonth: null,
+  monthEndDueDateStrategy: null,
   isLinkedToFloatingInterestRates: false,
   allowApprovedDisbursedAmountsOverApplied: false,
   overAppliedCalculationType: '',
@@ -1440,7 +1450,8 @@ export const TEMPLATE_OPTION_SOURCES: Record<string, string> = {
   recalculationCompoundingFrequencyDayOfWeekType: 'interestRecalculationDayOfWeekTypeOptions',
   recalculationRestFrequencyDayOfWeekType: 'interestRecalculationDayOfWeekTypeOptions',
   loanChargeOffBehaviour: 'chargeOffBehaviourOptions',
-  daysInYearCustomStrategy: 'daysInYearCustomStrategyOptions'
+  daysInYearCustomStrategy: 'daysInYearCustomStrategyOptions',
+  monthEndDueDateStrategy: 'monthEndDueDateStrategyOptions'
 };
 
 /**
@@ -2693,6 +2704,7 @@ function sanitizeCreateLoanProductPayload(merged: Record<string, unknown>, profi
     }
   }
   applyRepaymentDaysToPayload(merged, merged.repaymentFrequencyType);
+  applyMonthEndDueDateStrategyToPayload(merged);
 
   // 1. Fold the UI-only charge selections into the backend `charges` array.
   if ('chargeName' in merged || 'overdueCharge' in merged) {

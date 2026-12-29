@@ -51,6 +51,7 @@ import { FormatNumberPipe } from '../../../../pipes/format-number.pipe';
 import { YesnoPipe } from '../../../../pipes/yesno.pipe';
 import { SemiMonthlyDayPipe } from 'app/shared/loan/semi-monthly/semi-monthly-due-days.pipe';
 import { isSemiMonthly } from 'app/shared/loan/semi-monthly/semi-monthly';
+import { monthEndDueDateLabel } from 'app/shared/loan/month-end-due-date/month-end-due-date';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import {
   WC_PAYMENT_AMOUNT_CALCULATION_STRATEGY,
@@ -99,6 +100,7 @@ import { LoanProductSummaryAdvAccountingComponent } from './loan-product-summary
 export class LoanProductSummaryComponent extends LoanProductBaseComponent implements OnInit, OnChanges {
   /** Semi-monthly due days are only shown for that frequency; other products/loans may keep stale ones. */
   readonly isSemiMonthly = isSemiMonthly;
+  readonly monthEndDueDateLabel = monthEndDueDateLabel;
 
   private accounting = inject(Accounting);
   protected loanProductService = inject(LoanProductService);
