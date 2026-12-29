@@ -1,0 +1,64 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<mat-card role="region" aria-labelledby="enrollment-timeline-title">
+  <mat-card-content>
+    <h3 id="enrollment-timeline-title">{{ 'enrollmentStatus.timeline.title' | translate }}</h3>
+
+    @if (events(); as history) {
+      @if (history.length) {
+        <ol class="events" role="list">
+          @for (event of history; track $index) {
+            <li [class.human-decision]="event.humanDecision">
+              <mat-icon class="event-icon" aria-hidden="true">{{
+                event.humanDecision ? 'person' : 'settings'
+              }}</mat-icon>
+              <div>
+                <p class="event-title">{{ event.title || ('enrollmentStatus.notAvailable' | translate) }}</p>
+                @if (event.humanDecision) {
+                  <span class="status-chip tone-success">
+                    {{ 'enrollmentStatus.timeline.humanDecision' | translate }}
+                  </span>
+                }
+                <p class="event-detail">
+                  @if (event.actor) {
+                    {{ event.actor }} ·
+                  }
+                  <time [attr.datetime]="event.occurredAt">{{ event.occurredAt | datetimeFormat }}</time>
+                </p>
+                <p class="event-detail">
+                  @if (event.stage) {
+                    {{ stageLabel(event.stage) | translate }}
+                  }
+                  @if (event.stage && event.source) {
+                    ·
+                  }
+                  @if (event.source) {
+                    {{ systemLabels[event.source] | translate }}
+                  }
+                </p>
+              </div>
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="panel-note">{{ 'enrollmentStatus.timeline.empty' | translate }}</p>
+      }
+    } @else {
+      <p class="panel-note">{{ 'enrollmentStatus.notAvailable' | translate }}</p>
+    }
+
+    <h4 id="enrollment-legend-title">{{ 'enrollmentStatus.fields.daysSinceAction' | translate }}</h4>
+    <ul class="legend" role="list" aria-labelledby="enrollment-legend-title">
+      @for (item of legend; track item.color) {
+        <li><span [class]="'dot dot-' + item.color" aria-hidden="true"></span>{{ item.label | translate }}</li>
+      }
+    </ul>
+    <p class="panel-note">{{ 'enrollmentStatus.timeline.rule' | translate }}</p>
+  </mat-card-content>
+</mat-card>

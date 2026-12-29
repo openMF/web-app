@@ -9959,18 +9959,16 @@
     "empty": "Nejsou k dispozici žádné informace o registraci",
     "notAvailable": "Není k dispozici",
     "stages": {
-      "registration": "Obchodní registrace",
-      "onboarding": "Začlenění",
-      "kyc": "Biometrie a KYC",
+      "registration": "Obchodní registrace nebo onboarding",
+      "kyc": "Biometrie a KYC (úroveň 1, 2 nebo 3)",
       "kycLevel1": "KYC úroveň 1",
       "kycLevel2": "KYC úroveň 2",
       "kycLevel3": "KYC úroveň 3",
-      "compliance": "Soulad s předpisy",
-      "activation": "Aktivace",
+      "compliance": "Ověření dokumentů oddělením compliance",
+      "activation": "Aktivace (Obchod / Provoz)",
       "commercialActivation": "Aktivace — Obchodní registrace",
       "operationsActivation": "Aktivace — Provoz",
-      "activeCustomer": "Aktivní klient",
-      "documentValidation": "Ověření dokumentů"
+      "activeCustomer": "Aktivní klient"
     },
     "statuses": {
       "COMPLETED": "Dokončeno",
@@ -10001,12 +9999,17 @@
       "reason": "Důvod požadované akce",
       "requirements": "Nesplněné požadavky",
       "mifosClientId": "ID klienta v Mifosu",
-      "lastVerified": "Poslední ověření"
+      "lastVerified": "Poslední ověření",
+      "applicationId": "ID žádosti",
+      "idHash": "idHash klienta",
+      "duration": "Doba trvání",
+      "lastAction": "Poslední akce",
+      "activatedOn": "Datum aktivace"
     },
     "traffic": {
       "yellow": "Žlutá (1–5 dní)",
       "orange": "Oranžová (6–10 dní)",
-      "red": "Červená (více než 10 dní) — vyžaduje pozornost",
+      "red": "Červená (více než 10 dní)",
       "needsAttention": "Vyžaduje pozornost",
       "overdue": "Po termínu"
     },
@@ -10020,7 +10023,12 @@
       "missing": "Není dostupný žádný odpovídající záznam o registraci.",
       "stale": "Údaje o registraci nejsou aktuální.",
       "activationPending": "Aktivace klienta dosud nebyla potvrzena.",
-      "noRequirements": "Nejsou evidovány žádné nesplněné požadavky"
+      "noRequirements": "Nejsou evidovány žádné nesplněné požadavky",
+      "kycLevelNotAvailable": "Úroveň KYC není k dispozici",
+      "mifosIdAssignedOnWon": "Přidělí se po dosažení stavu Získáno",
+      "complianceRelease": "Toto ověření může uvolnit pouze oprávněný pracovník compliance. Uvolňuje se mimo tento panel.",
+      "overdueRule": "Bylo překročeno pravidlo nejvýše 10 dnů bez akce.",
+      "activeClient": "Aktivní klient v Mifos X"
     },
     "crmStatuses": {
       "NEW": "Nové",
@@ -10043,6 +10051,79 @@
       "onboardingApproval": "Schválení registrace",
       "decision": "Rozhodnutí",
       "recordedAt": "Datum a čas"
+    },
+    "responsible": {
+      "commercialExecutive": "Obchodní referent",
+      "systemCompliance": "Systém · Compliance",
+      "complianceAml": "Pracovník compliance · AML",
+      "operations": "Provoz"
+    },
+    "duration": {
+      "days": "{{days}} d {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min"
+    },
+    "missingSteps": "Co chybí k aktivaci",
+    "fileIndex": {
+      "title": "Rejstřík spisu",
+      "description": "Kde je každý dokument uložen a kdo za něj odpovídá. Obsah dokumentů se nezobrazuje.",
+      "complete": "Úplné",
+      "missingItems": "Chybí: {{count}}",
+      "indexedCount": "Dosud požadované dokumenty: {{required}}. Zaevidováno: {{indexed}}.",
+      "noneRequired": "Zatím nejsou požadovány žádné dokumenty.",
+      "view": "Zobrazit rejstřík spisu",
+      "hide": "Skrýt rejstřík spisu",
+      "loading": "Načítání rejstříku spisu",
+      "empty": "V rejstříku nejsou uvedeny žádné dokumenty.",
+      "error": "Rejstřík spisu se nepodařilo načíst. Zavřete jej a otevřete znovu.",
+      "notFound": "Pro tohoto klienta není rejstřík spisu k dispozici.",
+      "document": "Dokument",
+      "system": "Systém",
+      "externalId": "Externí ID",
+      "custodian": "Odpovědný za úschovu",
+      "status": "Stav",
+      "statuses": {
+        "INDEXED": "Zaevidováno",
+        "MISSING": "Chybí",
+        "NOT_YET_REQUIRED": "Zatím se nevyžaduje"
+      }
+    },
+    "systems": {
+      "DIDIT": "DIDIT",
+      "SYNTAGE": "Syntage",
+      "CREDIT_BUREAU": "Úvěrový registr",
+      "MIFIEL": "Mifiel",
+      "MIFOS_X": "Mifos X",
+      "REPOSITORY": "Úložiště",
+      "TWENTY_CRM": "Twenty CRM"
+    },
+    "accessLog": {
+      "title": "Přístupy ke spisu",
+      "description": "Každé otevření rejstříku v Mifosu se zaznamenává, včetně tohoto zobrazení.",
+      "empty": "Nejsou zaznamenány žádné přístupy."
+    },
+    "timeline": {
+      "title": "Časová osa",
+      "empty": "Nejsou zaznamenány žádné události.",
+      "humanDecision": "Lidské rozhodnutí",
+      "rule": "Žádný zájemce by neměl zůstat bez akce déle než 10 dnů."
+    },
+    "regulatory": {
+      "title": "Regulační stav",
+      "fileIndex": "Rejstřík spisu a sledovatelnost",
+      "retention": "Uchovávání spisu",
+      "retentionRule": "Úvěrový spis se uchovává 10 let po zániku závazků.",
+      "retainedUntil": "Uchovává se do:",
+      "extended": "Lhůta prodloužena",
+      "extensions": {
+        "AUDIT": "Prodlouženo z důvodu auditu",
+        "LITIGATION": "Prodlouženo z důvodu soudního sporu",
+        "PROCEEDING": "Prodlouženo z důvodu probíhajícího řízení"
+      },
+      "notApplicable": "Nevztahuje se",
+      "incomplete": "Neúplné",
+      "c0441": "Údaje pro výkaz C-0441",
+      "c0441Blocking": "Dokud nebudou tyto údaje úplné, úvěr nemůže dosáhnout stavu Získáno.",
+      "c0441Scope": "Vztahuje se na komerční úvěry právnickým osobám od 1. ledna 2028."
     }
   },
   "cashExchange": {

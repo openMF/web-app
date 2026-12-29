@@ -9957,18 +9957,16 @@
     "empty": "Nessuna informazione di registrazione",
     "notAvailable": "Non disponibile",
     "stages": {
-      "registration": "Registrazione commerciale",
-      "onboarding": "Onboarding",
-      "kyc": "Biometria e KYC",
+      "registration": "Registrazione commerciale o onboarding",
+      "kyc": "Biometria e KYC (livello 1, 2 o 3)",
       "kycLevel1": "KYC livello 1",
       "kycLevel2": "KYC livello 2",
       "kycLevel3": "KYC livello 3",
-      "compliance": "Conformità",
-      "activation": "Attivazione",
+      "compliance": "Convalida dei documenti da parte della compliance",
+      "activation": "Attivazione (Commerciale / Operazioni)",
       "commercialActivation": "Attivazione — Registrazione commerciale",
       "operationsActivation": "Attivazione — Operazioni",
-      "activeCustomer": "Cliente attivo",
-      "documentValidation": "Convalida documenti"
+      "activeCustomer": "Cliente attivo"
     },
     "statuses": {
       "COMPLETED": "Completato",
@@ -9999,12 +9997,17 @@
       "reason": "Motivo dell’azione richiesta",
       "requirements": "Requisiti in sospeso",
       "mifosClientId": "ID cliente Mifos",
-      "lastVerified": "Ultima verifica"
+      "lastVerified": "Ultima verifica",
+      "applicationId": "ID della richiesta",
+      "idHash": "idHash del cliente",
+      "duration": "Durata",
+      "lastAction": "Ultima azione",
+      "activatedOn": "Data di attivazione"
     },
     "traffic": {
       "yellow": "Giallo (1–5 giorni)",
       "orange": "Arancione (6–10 giorni)",
-      "red": "Rosso (più di 10 giorni) — richiede attenzione",
+      "red": "Rosso (più di 10 giorni)",
       "needsAttention": "Richiede attenzione",
       "overdue": "In ritardo"
     },
@@ -10018,7 +10021,12 @@
       "missing": "Non è disponibile alcuna iscrizione corrispondente.",
       "stale": "I dati di iscrizione non sono aggiornati.",
       "activationPending": "L’attivazione del cliente è ancora da confermare.",
-      "noRequirements": "Nessun requisito in sospeso registrato"
+      "noRequirements": "Nessun requisito in sospeso registrato",
+      "kycLevelNotAvailable": "Livello KYC non disponibile",
+      "mifosIdAssignedOnWon": "Assegnato al raggiungimento di Acquisito",
+      "complianceRelease": "Solo un responsabile compliance autorizzato può rilasciare questa convalida. Il rilascio avviene al di fuori di questa dashboard.",
+      "overdueRule": "La regola di massimo 10 giorni senza azione è stata superata.",
+      "activeClient": "Cliente attivo in Mifos X"
     },
     "crmStatuses": {
       "NEW": "Nuovo",
@@ -10041,6 +10049,79 @@
       "onboardingApproval": "Approvazione dell’iscrizione",
       "decision": "Decisione",
       "recordedAt": "Data e ora"
+    },
+    "responsible": {
+      "commercialExecutive": "Responsabile commerciale",
+      "systemCompliance": "Sistema · Compliance",
+      "complianceAml": "Responsabile compliance · AML",
+      "operations": "Operazioni"
+    },
+    "duration": {
+      "days": "{{days}} g {{hours}} h",
+      "hours": "{{hours}} h {{minutes}} min"
+    },
+    "missingSteps": "Cosa manca per l’attivazione",
+    "fileIndex": {
+      "title": "Indice del fascicolo",
+      "description": "Dove è conservato ogni documento e chi ne è responsabile. Il contenuto dei documenti non viene mostrato.",
+      "complete": "Completo",
+      "missingItems": "Elementi mancanti: {{count}}",
+      "indexedCount": "Documenti richiesti finora: {{required}}. Indicizzati: {{indexed}}.",
+      "noneRequired": "Nessun documento è ancora richiesto.",
+      "view": "Visualizza indice del fascicolo",
+      "hide": "Nascondi indice del fascicolo",
+      "loading": "Caricamento dell’indice del fascicolo",
+      "empty": "Nessun documento è elencato nell’indice del fascicolo.",
+      "error": "Impossibile caricare l’indice del fascicolo. Chiuderlo e riaprirlo.",
+      "notFound": "L’indice del fascicolo non è disponibile per questo cliente.",
+      "document": "Documento",
+      "system": "Sistema",
+      "externalId": "ID esterno",
+      "custodian": "Responsabile della custodia",
+      "status": "Stato",
+      "statuses": {
+        "INDEXED": "Indicizzato",
+        "MISSING": "Mancante",
+        "NOT_YET_REQUIRED": "Non ancora richiesto"
+      }
+    },
+    "systems": {
+      "DIDIT": "DIDIT",
+      "SYNTAGE": "Syntage",
+      "CREDIT_BUREAU": "Centrale rischi",
+      "MIFIEL": "Mifiel",
+      "MIFOS_X": "Mifos X",
+      "REPOSITORY": "Archivio",
+      "TWENTY_CRM": "Twenty CRM"
+    },
+    "accessLog": {
+      "title": "Consultazioni del fascicolo",
+      "description": "Ogni apertura dell’indice in Mifos viene registrata, compresa questa.",
+      "empty": "Nessuna consultazione registrata."
+    },
+    "timeline": {
+      "title": "Cronologia",
+      "empty": "Nessun evento registrato.",
+      "humanDecision": "Decisione umana",
+      "rule": "Nessun potenziale cliente deve restare più di 10 giorni senza azione."
+    },
+    "regulatory": {
+      "title": "Stato normativo",
+      "fileIndex": "Indice e tracciabilità del fascicolo",
+      "retention": "Conservazione del fascicolo",
+      "retentionRule": "Il fascicolo di credito è conservato per 10 anni dopo la cessazione degli obblighi.",
+      "retainedUntil": "Conservato fino al:",
+      "extended": "Periodo prorogato",
+      "extensions": {
+        "AUDIT": "Prorogato per audit",
+        "LITIGATION": "Prorogato per contenzioso",
+        "PROCEEDING": "Prorogato per un procedimento in corso"
+      },
+      "notApplicable": "Non applicabile",
+      "incomplete": "Incompleto",
+      "c0441": "Dati del report C-0441",
+      "c0441Blocking": "Il prestito non può raggiungere Acquisito finché questi dati non sono completi.",
+      "c0441Scope": "Si applica ai prestiti commerciali a persone giuridiche dal 1º gennaio 2028."
     }
   },
   "cashExchange": {

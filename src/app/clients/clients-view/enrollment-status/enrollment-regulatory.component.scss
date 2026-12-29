@@ -1,0 +1,37 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+.rules {
+  display: grid;
+  gap: 16px;
+  padding: 0;
+  margin: 16px 0 0;
+  list-style: none;
+
+  li {
+    padding: 16px;
+    border-radius: 8px;
+    background: var(--enrollment-panel);
+  }
+}
+
+h4 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.extension,
+.blocking {
+  margin: 8px 0 0;
+  font-weight: 600;
+}
+
+.blocking {
+  color: var(--enrollment-error);
+}

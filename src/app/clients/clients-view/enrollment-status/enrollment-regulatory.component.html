@@ -1,0 +1,72 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<ng-template #chip let-status let-count="count" let-date="date" let-dateMissing="dateMissing">
+  <span [class]="'status-chip tone-' + status.tone">
+    <mat-icon aria-hidden="true">{{ status.icon }}</mat-icon>
+    <span>
+      {{ status.label | translate: { count: count } }}
+      @if (date) {
+        <time [attr.datetime]="date">{{ date | dateFormat }}</time>
+      } @else if (dateMissing) {
+        {{ 'enrollmentStatus.notAvailable' | translate }}
+      }
+    </span>
+  </span>
+</ng-template>
+
+<mat-card role="region" aria-labelledby="enrollment-regulatory-title">
+  <mat-card-content>
+    <h3 id="enrollment-regulatory-title">{{ 'enrollmentStatus.regulatory.title' | translate }}</h3>
+    <ul class="rules" role="list">
+      @if (fileIndex() !== undefined) {
+        <li data-rule="file-index">
+          <div class="panel-header">
+            <h4>{{ 'enrollmentStatus.regulatory.fileIndex' | translate }}</h4>
+            <ng-container
+              *ngTemplateOutlet="chip; context: { $implicit: fileIndexChip(), count: fileIndex()?.missingCount }"
+            />
+          </div>
+        </li>
+      }
+      @if (retention() !== undefined) {
+        <li data-rule="retention">
+          <div class="panel-header">
+            <h4>{{ 'enrollmentStatus.regulatory.retention' | translate }}</h4>
+            <ng-container
+              *ngTemplateOutlet="
+                chip;
+                context: {
+                  $implicit: retentionChip(),
+                  date: retention()?.retainUntil,
+                  dateMissing: retentionDateMissing()
+                }
+              "
+            />
+          </div>
+          @if (extensionLabel(); as extension) {
+            <p class="extension">{{ extension | translate }}</p>
+          }
+          <p class="panel-note">{{ 'enrollmentStatus.regulatory.retentionRule' | translate }}</p>
+        </li>
+      }
+      @if (c0441() !== undefined) {
+        <li data-rule="c0441">
+          <div class="panel-header">
+            <h4>{{ 'enrollmentStatus.regulatory.c0441' | translate }}</h4>
+            <ng-container *ngTemplateOutlet="chip; context: { $implicit: c0441Chip() }" />
+          </div>
+          @if (c0441()?.status === 'INCOMPLETE') {
+            <p class="blocking">{{ 'enrollmentStatus.regulatory.c0441Blocking' | translate }}</p>
+          }
+          <p class="panel-note">{{ 'enrollmentStatus.regulatory.c0441Scope' | translate }}</p>
+        </li>
+      }
+    </ul>
+  </mat-card-content>
+</mat-card>

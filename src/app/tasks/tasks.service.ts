@@ -14,7 +14,7 @@ import { HANDLE_HTTP_ERROR_LOCALLY, HANDLE_SESSION_EXPIRY } from 'app/core/http/
 
 /** rxjs Imports */
 import { defer, EMPTY, expand, map, Observable, reduce, tap } from 'rxjs';
-import type { EnrollmentDashboard } from './enrollment-dashboard.models';
+import type { EnrollmentDashboard, EnrollmentFileIndex } from './enrollment-dashboard.models';
 import type { MakerCheckerRecord } from './checker-inbox-and-tasks-tabs/checker-inbox/checker-inbox-audit';
 import { parseExactJson } from 'app/products/saving-products/product-editor/interest-rate.model';
 import { CheckerInboxCountService } from './checker-inbox-count.service';
@@ -194,6 +194,8 @@ export interface PendingProspect {
 export class InvalidPendingProspectsResponse extends Error {}
 
 const PROSPECTS_PATH = '/v2/prospects';
+const ENROLLMENT_CASES_PATH = '/v2/onboarding/cases';
+const UNCACHED_READ = { 'Cache-Control': 'no-cache, no-store' };
 
 function isProspectId(id: unknown): boolean {
   return typeof id === 'number' ? Number.isSafeInteger(id) && id > 0 : typeof id === 'string' && /^[1-9]\d*$/.test(id);
@@ -320,10 +322,22 @@ export class TasksService {
     handleErrorsLocally = true
   ): Observable<EnrollmentCasesResponse> {
     const profileRead = searchData.clientId != null && searchData.clientId !== '';
-    return this.http.get<EnrollmentCasesResponse>('/v2/onboarding/cases', {
+    return this.http.get<EnrollmentCasesResponse>(ENROLLMENT_CASES_PATH, {
       params: this.buildHttpParams(searchData),
       context: this.errorContext(handleErrorsLocally).set(BYPASS_HTTP_CACHE, profileRead),
-      headers: profileRead ? { 'Cache-Control': 'no-cache, no-store' } : undefined
+      headers: profileRead ? UNCACHED_READ : undefined
+    });
+  }
+
+  /**
+   * Get the file index of a client's enrollment. The backend logs every call as an access to the file, so call it only
+   * when the user asks to see the index. The caller renders its own error state.
+   * @param {string} clientId Client ID
+   */
+  getEnrollmentFileIndex(clientId: string): Observable<EnrollmentFileIndex> {
+    return this.http.get<EnrollmentFileIndex>(`${ENROLLMENT_CASES_PATH}/${encodeURIComponent(clientId)}/file-index`, {
+      context: this.errorContext(true).set(BYPASS_HTTP_CACHE, true),
+      headers: UNCACHED_READ
     });
   }
 

@@ -354,6 +354,16 @@ describe('TasksService maker-checker search', () => {
     request.flush({ totalFilteredRecords: 0, pageItems: [] });
   });
 
+  it('reads the file index of one client past every cache', () => {
+    service.getEnrollmentFileIndex('42').subscribe();
+    const request = httpMock.expectOne('/v2/onboarding/cases/42/file-index');
+    expect(request.request.method).toBe('GET');
+    expect(request.request.context.get(BYPASS_HTTP_CACHE)).toBe(true);
+    expect(request.request.context.get(HANDLE_HTTP_ERROR_LOCALLY)).toBe(true);
+    expect(request.request.headers.get('Cache-Control')).toBe('no-cache, no-store');
+    request.flush({ status: 'UNKNOWN', entries: null, accessLog: null });
+  });
+
   it('requests pending prospects with only populated server-side parameters', () => {
     service
       .getPendingProspectsPage({
@@ -495,6 +505,13 @@ describe('TasksService enrollment errors with the application interceptor', () =
     });
     const request = httpMock.expectOne((req) => req.url === '/v2/onboarding/cases');
     request.flush({ defaultUserMessage: 'Resource not found' }, { status, statusText: 'Synthetic error' });
+    expect(errorStatus).toBe(status);
+
+    errorStatus = null;
+    service.getEnrollmentFileIndex('42').subscribe({ error: (error) => (errorStatus = error.status) });
+    httpMock
+      .expectOne('/v2/onboarding/cases/42/file-index')
+      .flush({ defaultUserMessage: 'Resource not found' }, { status, statusText: 'Synthetic error' });
     expect(errorStatus).toBe(status);
     expect(alert).not.toHaveBeenCalled();
   });

@@ -1,0 +1,70 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+/* Shared by the panels of the enrollment status tab, which inherit the --enrollment-* tokens from it. */
+
+:host {
+  display: block;
+}
+
+mat-card-content {
+  padding: 24px;
+}
+
+h3 {
+  margin: 0;
+}
+
+.panel-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.panel-note {
+  margin: 8px 0 0;
+  color: var(--enrollment-muted);
+}
+
+.status-chip {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 8px;
+  border-radius: 8px;
+  color: var(--tone, var(--enrollment-muted));
+  background: color-mix(in srgb, var(--tone, var(--enrollment-muted)) 10%, transparent);
+  font-weight: 600;
+
+  mat-icon {
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
+.tone-success {
+  --tone: var(--enrollment-success);
+}
+
+.tone-warning {
+  --tone: var(--enrollment-orange);
+}
+
+.tone-error {
+  --tone: var(--enrollment-error);
+}
+
+@media (width <= 1050px) {
+  mat-card-content {
+    padding: 16px;
+  }
+}

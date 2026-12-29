@@ -9957,18 +9957,16 @@
     "empty": "Nav reģistrācijas informācijas",
     "notAvailable": "Nav pieejams",
     "stages": {
-      "registration": "Komercreģistrācija",
-      "onboarding": "Uzņemšana",
-      "kyc": "Biometrija un KYC",
+      "registration": "Komerciālā reģistrācija vai uzņemšana",
+      "kyc": "Biometrija un KYC (1., 2. vai 3. līmenis)",
       "kycLevel1": "KYC 1. līmenis",
       "kycLevel2": "KYC 2. līmenis",
       "kycLevel3": "KYC 3. līmenis",
-      "compliance": "Atbilstība",
-      "activation": "Aktivizēšana",
+      "compliance": "Dokumentu pārbaude atbilstības nodaļā",
+      "activation": "Aktivizēšana (Komercija / Operācijas)",
       "commercialActivation": "Aktivizēšana — Komercreģistrācija",
       "operationsActivation": "Aktivizēšana — Operācijas",
-      "activeCustomer": "Aktīvs klients",
-      "documentValidation": "Dokumentu pārbaude"
+      "activeCustomer": "Aktīvs klients"
     },
     "statuses": {
       "COMPLETED": "Pabeigts",
@@ -9999,12 +9997,17 @@
       "reason": "Nepieciešamās darbības iemesls",
       "requirements": "Neizpildītās prasības",
       "mifosClientId": "Mifos klienta ID",
-      "lastVerified": "Pēdējā pārbaude"
+      "lastVerified": "Pēdējā pārbaude",
+      "applicationId": "Pieteikuma ID",
+      "idHash": "Klienta idHash",
+      "duration": "Ilgums",
+      "lastAction": "Pēdējā darbība",
+      "activatedOn": "Aktivizēšanas datums"
     },
     "traffic": {
       "yellow": "Dzeltens (1–5 dienas)",
       "orange": "Oranžs (6–10 dienas)",
-      "red": "Sarkans (vairāk nekā 10 dienas) — jāpievērš uzmanība",
+      "red": "Sarkans (vairāk nekā 10 dienas)",
       "needsAttention": "Jāpievērš uzmanība",
       "overdue": "Nokavēts"
     },
@@ -10018,7 +10021,12 @@
       "missing": "Nav pieejams atbilstošs reģistrācijas ieraksts.",
       "stale": "Reģistrācijas dati ir novecojuši.",
       "activationPending": "Klienta aktivizācija vēl nav apstiprināta.",
-      "noRequirements": "Nav reģistrētu neizpildītu prasību"
+      "noRequirements": "Nav reģistrētu neizpildītu prasību",
+      "kycLevelNotAvailable": "KYC līmenis nav pieejams",
+      "mifosIdAssignedOnWon": "Tiek piešķirts, sasniedzot statusu “Iegūts”",
+      "complianceRelease": "Šo pārbaudi var apstiprināt tikai pilnvarots atbilstības speciālists. Tas notiek ārpus šī paneļa.",
+      "overdueRule": "Pārsniegts noteikums par ne vairāk kā 10 dienām bez darbības.",
+      "activeClient": "Aktīvs klients sistēmā Mifos X"
     },
     "crmStatuses": {
       "NEW": "Jauns",
@@ -10041,6 +10049,79 @@
       "onboardingApproval": "Reģistrācijas apstiprinājums",
       "decision": "Lēmums",
       "recordedAt": "Datums un laiks"
+    },
+    "responsible": {
+      "commercialExecutive": "Komercdarbības vadītājs",
+      "systemCompliance": "Sistēma · Atbilstība",
+      "complianceAml": "Atbilstības speciālists · AML",
+      "operations": "Operācijas"
+    },
+    "duration": {
+      "days": "{{days}} d. {{hours}} st.",
+      "hours": "{{hours}} st. {{minutes}} min"
+    },
+    "missingSteps": "Kas trūkst līdz aktivizēšanai",
+    "fileIndex": {
+      "title": "Lietas rādītājs",
+      "description": "Kur katrs dokuments tiek glabāts un kas par to atbild. Dokumentu saturs netiek rādīts.",
+      "complete": "Pabeigts",
+      "missingItems": "Trūkst: {{count}}",
+      "indexedCount": "Līdz šim nepieciešamie dokumenti: {{required}}. Indeksēti: {{indexed}}.",
+      "noneRequired": "Dokumenti vēl nav nepieciešami.",
+      "view": "Skatīt lietas rādītāju",
+      "hide": "Paslēpt lietas rādītāju",
+      "loading": "Notiek lietas rādītāja ielāde",
+      "empty": "Lietas rādītājā nav norādīts neviens dokuments.",
+      "error": "Neizdevās ielādēt lietas rādītāju. Aizveriet to un atveriet vēlreiz.",
+      "notFound": "Šim klientam lietas rādītājs nav pieejams.",
+      "document": "Dokuments",
+      "system": "Sistēma",
+      "externalId": "Ārējais ID",
+      "custodian": "Glabātājs",
+      "status": "Statuss",
+      "statuses": {
+        "INDEXED": "Indeksēts",
+        "MISSING": "Trūkst",
+        "NOT_YET_REQUIRED": "Vēl nav nepieciešams"
+      }
+    },
+    "systems": {
+      "DIDIT": "DIDIT",
+      "SYNTAGE": "Syntage",
+      "CREDIT_BUREAU": "Kredītbirojs",
+      "MIFIEL": "Mifiel",
+      "MIFOS_X": "Mifos X",
+      "REPOSITORY": "Krātuve",
+      "TWENTY_CRM": "Twenty CRM"
+    },
+    "accessLog": {
+      "title": "Piekļuve lietai",
+      "description": "Katra rādītāja atvēršana sistēmā Mifos tiek reģistrēta, tostarp šī.",
+      "empty": "Nav reģistrētas piekļuves."
+    },
+    "timeline": {
+      "title": "Laika skala",
+      "empty": "Nav reģistrētu notikumu.",
+      "humanDecision": "Cilvēka lēmums",
+      "rule": "Neviens potenciālais klients nedrīkst palikt bez darbības ilgāk par 10 dienām."
+    },
+    "regulatory": {
+      "title": "Regulatīvais statuss",
+      "fileIndex": "Lietas rādītājs un izsekojamība",
+      "retention": "Lietas glabāšana",
+      "retentionRule": "Kredīta lietu glabā 10 gadus pēc saistību izbeigšanās.",
+      "retainedUntil": "Glabā līdz:",
+      "extended": "Termiņš pagarināts",
+      "extensions": {
+        "AUDIT": "Pagarināts audita dēļ",
+        "LITIGATION": "Pagarināts tiesvedības dēļ",
+        "PROCEEDING": "Pagarināts notiekošas procedūras dēļ"
+      },
+      "notApplicable": "Nav piemērojams",
+      "incomplete": "Nepilnīgi",
+      "c0441": "Pārskata C-0441 dati",
+      "c0441Blocking": "Aizdevums nevar sasniegt statusu “Iegūts”, kamēr šie dati nav pilnīgi.",
+      "c0441Scope": "Attiecas uz komercaizdevumiem juridiskām personām no 2028. gada 1. janvāra."
     }
   },
   "cashExchange": {
