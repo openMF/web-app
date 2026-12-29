@@ -7,7 +7,16 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnChanges, Input, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnChanges,
+  Input,
+  inject
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 /** Custom Services */
 import { ReportsService } from '../../reports.service';
@@ -41,6 +50,8 @@ Chart.register(...registerables);
 })
 export class ChartComponent implements OnChanges {
   private reportsService = inject(ReportsService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
+  private destroyRef = inject(DestroyRef);
 
   /** Run Report Data */
   @Input() dataObject: any;
@@ -52,6 +63,11 @@ export class ChartComponent implements OnChanges {
   /** Data object for witching charts in view. */
   inputData: ChartData;
 
+  constructor() {
+    // Chart.js keeps every chart in memory until it is destroyed.
+    this.destroyRef.onDestroy(() => this.chart?.destroy());
+  }
+
   /**
    * Fetches run report data post changes in run report form.
    */
@@ -62,10 +78,12 @@ export class ChartComponent implements OnChanges {
   getRunReportData() {
     this.reportsService
       .getChartRunReportData(this.dataObject.report.name, this.dataObject.formData)
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((response: ChartData) => {
         this.inputData = response;
         this.setPieChart(this.inputData);
         this.hideOutput = false;
+        this.changeDetectorRef.markForCheck();
       });
   }
 
