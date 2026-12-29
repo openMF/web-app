@@ -17,7 +17,6 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 /** Custom Services */
 import { LoansService } from '../loans.service';
 import { OrganizationService } from 'app/organization/organization.service';
-import { LOAN_PRODUCT_TYPE } from 'app/products/loan-products/models/loan-product.model';
 import { LoanProductService } from 'app/products/loan-products/services/loan-product.service';
 import { ProductsService } from 'app/products/products.service';
 import {
@@ -54,6 +53,8 @@ export class LoanActionButtonResolver {
   resolve(route: ActivatedRouteSnapshot): Observable<any> {
     const loanId = route.paramMap.get('loanId') || route.parent.paramMap.get('loanId');
     const loanActionButton = route.paramMap.get('action');
+    // A reload or a direct link starts on this page, so the product type has to come from the URL.
+    this.loanProductService.initialize(route.queryParamMap.get('productType'));
     if (loanActionButton === 'Assign Loan Officer' || loanActionButton === 'Change Loan Officer') {
       return this.loansService.getLoanTemplate(loanId);
     } else if (loanActionButton === 'Make Repayment') {
@@ -155,10 +156,8 @@ export class LoanActionButtonResolver {
     ) {
       return this.getModifyLoanAmountData(loanId);
     } else if (loanActionButton === REFUND_ADVANCE_PAYMENT_ACTION) {
-      // The refund exists only on /loans. The URL is checked because a direct link reaches this
-      // resolver before the product type is set, and a loan of the other type can share the id.
-      const productType = LoanProductService.fromQueryParam(route.queryParamMap.get('productType'));
-      return productType === LOAN_PRODUCT_TYPE.WORKING_CAPITAL
+      // The refund exists only on /loans, and a loan of the other type can share the id.
+      return this.loanProductService.isWorkingCapital
         ? of<AdvanceRefundData>({ loan: null, savingsAccounts: [] })
         : this.getAdvanceRefundData(loanId);
     } else {
