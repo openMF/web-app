@@ -7,7 +7,7 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, OnDestroy, inject } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit, OnDestroy, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
@@ -80,6 +80,7 @@ export class CentersViewComponent implements OnInit, OnDestroy {
   private centersService = inject(CentersService);
   private translateService = inject(TranslateService);
   private dataReloadService = inject(DataReloadService);
+  private changeDetectorRef = inject(ChangeDetectorRef);
 
   centerViewData: any;
   centerDatatables: any;
@@ -233,6 +234,7 @@ export class CentersViewComponent implements OnInit, OnDestroy {
       .subscribe((data: any) => {
         this.centerViewData = data;
         this.meetingData = !!data?.collectionMeetingCalendar;
+        this.changeDetectorRef.markForCheck();
       });
   }
 }
