@@ -2443,6 +2443,7 @@
       "Undo Rejection": "Reversar rechazo",
       "Undo Reset": "Deshacer reinicio",
       "Undo Transfer": "Reversar transferencia",
+      "Undo Withdrawal": "Reversar retiro",
       "Undo from Client Charge": "Revertir desde el cargo del cliente",
       "Unpin": "Desanclar",
       "Update Default Savings": "Actualizar ahorros predeterminados",
@@ -8747,6 +8748,9 @@
       "undoRejection": {
         "success": "Rechazo de cliente deshecho con éxito.",
         "failure": "Error al deshacer el rechazo del cliente."
+      },
+      "undoWithdrawal": {
+        "success": "Retiro de cliente deshecho con éxito."
       },
       "transfer": {
         "success": "Transferencia de cliente propuesta con éxito.",

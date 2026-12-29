@@ -52,6 +52,7 @@ import { RejectClientTransferComponent } from './clients-view/client-actions/rej
 import { AcceptClientTransferComponent } from './clients-view/client-actions/accept-client-transfer/accept-client-transfer.component';
 import { ReactivateClientComponent } from './clients-view/client-actions/reactivate-client/reactivate-client.component';
 import { UndoClientRejectionComponent } from './clients-view/client-actions/undo-client-rejection/undo-client-rejection.component';
+import { UndoClientWithdrawalComponent } from './clients-view/client-actions/undo-client-withdrawal/undo-client-withdrawal.component';
 import { AddClientChargeComponent } from './clients-view/client-actions/add-client-charge/add-client-charge.component';
 import { ViewChargeComponent } from './clients-view/charges/view-charge/view-charge.component';
 import { ClientPayChargesComponent } from './clients-view/charges/client-pay-charges/client-pay-charges.component';
@@ -118,6 +119,7 @@ import { ClientDatatableStepComponent } from './client-stepper/client-datatable-
     AcceptClientTransferComponent,
     ReactivateClientComponent,
     UndoClientRejectionComponent,
+    UndoClientWithdrawalComponent,
     AddClientChargeComponent,
     ViewChargeComponent,
     ClientPayChargesComponent,

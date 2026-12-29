@@ -370,6 +370,13 @@
         </button></span
       >
     }
+    @if (clientViewData.status.value === 'Withdrawn') {
+      <span
+        ><button mat-menu-item *mifosxHasPermission="'UNDOWITHDRAWAL_CLIENT'" (click)="doAction('Undo Withdrawal')">
+          {{ 'labels.buttons.Undo Withdrawal' | translate }}
+        </button></span
+      >
+    }
     @if (clientViewData.status.value === 'Transfer in progress') {
       <span
         ><button mat-menu-item (click)="doAction('Undo Transfer')">

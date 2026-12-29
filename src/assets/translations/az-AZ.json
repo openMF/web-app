@@ -2128,6 +2128,7 @@
       "Undo Rejection": "Rədd qərarını geri al",
       "Undo Reset": "Sıfırlamanı geri al",
       "Undo Transfer": "Köçürməni geri al",
+      "Undo Withdrawal": "Geri götürməni ləğv et",
       "Undo from Client Charge": "Müştəri haqqından geri al",
       "Unpin": "Sancağı çıxar",
       "Update Default Savings": "Standart əmanəti yenilə",
@@ -8426,6 +8427,9 @@
       "undoRejection": {
         "success": "Müştərinin rədd edilməsi uğurla geri alındı.",
         "failure": "Müştərinin rədd edilməsini geri almaq mümkün olmadı."
+      },
+      "undoWithdrawal": {
+        "success": "Müştərinin müraciətinin geri götürülməsi uğurla ləğv edildi."
       },
       "transfer": {
         "success": "Müştərinin köçürülməsi uğurla təklif edildi.",

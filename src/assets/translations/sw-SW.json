@@ -2440,6 +2440,7 @@
       "Undo Rejection": "Tendua Kukataliwa",
       "Undo Reset": "Tengua uwekaji upya",
       "Undo Transfer": "Tendua Uhamisho",
+      "Undo Withdrawal": "Tendua Kuondolewa",
       "Undo from Client Charge": "Futa kupitia ada ya mteja",
       "Unpin": "Ondoa",
       "Update Default Savings": "Sasisha Akiba Chaguomsingi",
@@ -8752,6 +8753,9 @@
       "undoRejection": {
         "success": "Kukataliwa kwa mteja umetenguliwa kwa mafanikio.",
         "failure": "Imeshindwa kutengua kukataliwa kwa mteja."
+      },
+      "undoWithdrawal": {
+        "success": "Kuondolewa kwa mteja kumetenguliwa kwa mafanikio."
       },
       "transfer": {
         "success": "Uhamisho wa mteja umependekezwa kwa mafanikio.",

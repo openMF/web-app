@@ -229,6 +229,7 @@ export class ClientsViewComponent implements OnInit {
       case 'Reject Transfer':
       case 'Reactivate':
       case 'Undo Rejection':
+      case 'Undo Withdrawal':
       case 'Add Charge':
       case 'Create Collateral':
       case 'Client Screen Reports':

@@ -22,6 +22,7 @@ import { RejectClientTransferComponent } from './reject-client-transfer/reject-c
 import { AcceptClientTransferComponent } from './accept-client-transfer/accept-client-transfer.component';
 import { ReactivateClientComponent } from './reactivate-client/reactivate-client.component';
 import { UndoClientRejectionComponent } from './undo-client-rejection/undo-client-rejection.component';
+import { UndoClientWithdrawalComponent } from './undo-client-withdrawal/undo-client-withdrawal.component';
 import { AddClientChargeComponent } from './add-client-charge/add-client-charge.component';
 import { TakeSurveyComponent } from './take-survey/take-survey.component';
 import { ClientScreenReportsComponent } from './client-screen-reports/client-screen-reports.component';
@@ -50,6 +51,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     AcceptClientTransferComponent,
     ReactivateClientComponent,
     UndoClientRejectionComponent,
+    UndoClientWithdrawalComponent,
     AddClientChargeComponent,
     TakeSurveyComponent,
     ClientScreenReportsComponent,
@@ -76,6 +78,7 @@ export class ClientActionsComponent {
     Reactivate: boolean;
     Activate: boolean;
     'Undo Rejection': boolean;
+    'Undo Withdrawal': boolean;
     'Add Charge': boolean;
     'Take Survey': boolean;
     'Client Screen Reports': boolean;
@@ -94,6 +97,7 @@ export class ClientActionsComponent {
     Reactivate: false,
     Activate: false,
     'Undo Rejection': false,
+    'Undo Withdrawal': false,
     'Add Charge': false,
     'Take Survey': false,
     'Client Screen Reports': false,
