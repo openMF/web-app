@@ -17,6 +17,7 @@ import { ClientsComponent } from './clients.component';
 import { ClientsViewComponent } from './clients-view/clients-view.component';
 import { GeneralTabComponent } from './clients-view/general-tab/general-tab.component';
 import { FamilyMembersTabComponent } from './clients-view/family-members-tab/family-members-tab.component';
+import { GuaranteesTabComponent } from './clients-view/guarantees-tab/guarantees-tab.component';
 import { AddFamilyMemberComponent } from './clients-view/family-members-tab/add-family-member/add-family-member.component';
 import { EditFamilyMemberComponent } from './clients-view/family-members-tab/edit-family-member/edit-family-member.component';
 import { IdentitiesTabComponent } from './clients-view/identities-tab/identities-tab.component';
@@ -210,6 +211,15 @@ const routes: Routes = [
               ]
             },
 
+            {
+              path: 'guarantees',
+              component: GuaranteesTabComponent,
+              data: {
+                title: 'labels.heading.Guarantees',
+                breadcrumb: 'labels.heading.Guarantees',
+                routeParamBreadcrumb: false
+              }
+            },
             {
               path: 'identities',
               component: IdentitiesTabComponent,

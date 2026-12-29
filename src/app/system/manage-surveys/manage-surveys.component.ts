@@ -7,29 +7,45 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import {
-  MatTableDataSource,
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow
-} from '@angular/material/table';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-
-/** Custom Services */
-import { SystemService } from '../system.service';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal, signal } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { FormControl } from '@angular/forms';
+import { MatIconButton } from '@angular/material/button';
+import { MatChipListbox, MatChipOption } from '@angular/material/chips';
+import { MatPaginator, PageEvent } from '@angular/material/paginator';
+import { MatPrefix } from '@angular/material/form-field';
 import { MatTooltip } from '@angular/material/tooltip';
+import { ActivatedRoute } from '@angular/router';
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+
+/** rxjs Imports */
+import { interval } from 'rxjs';
+import { finalize, map } from 'rxjs/operators';
+
+/** Custom Imports */
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { SystemService } from '../system.service';
+import { Survey } from './survey.model';
+import { ScoreRange, isActiveSurvey, localToday, surveyRange, toPreviewQuestions } from './survey-presentation';
+
+type StatusFilter = 'ALL' | 'ACTIVE' | 'INACTIVE';
+
+/** What a card shows about a survey. */
+interface SurveyCard {
+  survey: Survey;
+  active: boolean;
+  /** The first questions of the survey. */
+  firstQuestions: string[];
+  questionCount: number;
+  range: ScoreRange;
+  /** Text that the search looks in, in lower case. */
+  searchText: string;
+}
+
+/** Number of questions on a card. */
+const QUESTIONS_ON_CARD = 3;
+/** How often to check whether a new day has started, in milliseconds. */
+const DAY_CHECK_INTERVAL = 60_000;
 
 /**
  * Manage Surveys component.
@@ -41,124 +57,151 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
     FaIconComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatTooltip,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator
+    MatChipListbox,
+    MatChipOption,
+    MatIconButton,
+    MatPaginator,
+    MatPrefix,
+    MatTooltip
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ManageSurveysComponent implements OnInit {
-  private route = inject(ActivatedRoute);
-  private systemService = inject(SystemService);
+export class ManageSurveysComponent {
+  private readonly route = inject(ActivatedRoute);
+  private readonly systemService = inject(SystemService);
 
-  /* Surveys data */
-  surveysData: any;
-  /* Columns to be displayed in manage surveys data table */
-  displayedColumns: string[] = [
-    'key',
-    'name',
-    'description',
-    'countryCode',
-    'status',
-    'action'
+  readonly statuses: StatusFilter[] = [
+    'ALL',
+    'ACTIVE',
+    'INACTIVE'
   ];
-  /* Data source for manage surveys data table */
-  dataSource: MatTableDataSource<any>;
+  readonly statusLabels: Record<StatusFilter, string> = {
+    ALL: 'labels.inputs.All',
+    ACTIVE: 'labels.inputs.Active',
+    INACTIVE: 'labels.inputs.Inactive'
+  };
 
-  /** Paginator for manage surveys table. */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  /** Sorter for manage surveys table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
+  readonly searchControl = new FormControl('', { nonNullable: true });
+  readonly statusControl = new FormControl<StatusFilter>('ALL', { nonNullable: true });
+  private readonly search = toSignal(this.searchControl.valueChanges, { initialValue: '' });
+  // Clicking the selected chip clears the filter, which shows every status.
+  private readonly status = toSignal(this.statusControl.valueChanges.pipe(map((status) => status ?? 'ALL')), {
+    initialValue: 'ALL' as StatusFilter
+  });
 
-  /**
-   * Retrieves the surveys data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   */
+  private readonly surveys = signal<Survey[]>(this.route.snapshot.data['surveys'] ?? []);
+  /** ID of the survey that is being activated or deactivated. */
+  readonly changingId = signal<number | null>(null);
+  /** Whether the cards show the surveys of the server after one was activated or deactivated. */
+  readonly reloadState = signal<'loaded' | 'loading' | 'failed'>('loaded');
+  /** False while a card may show an old status, which would send the wrong command. */
+  readonly canToggle = computed(() => this.changingId() === null && this.reloadState() === 'loaded');
+
+  /** The current day, as a survey can become active or inactive while the page is open. */
+  private readonly today = toSignal(interval(DAY_CHECK_INTERVAL).pipe(map(() => localToday())), {
+    initialValue: localToday()
+  });
+
+  readonly cards = computed(() =>
+    this.surveys()
+      .map((survey) => toCard(survey, this.today()))
+      .sort((first, second) => first.survey.name.localeCompare(second.survey.name, undefined, { numeric: true }))
+  );
+
+  /** Cards that match the search, whatever their status. */
+  private readonly found = computed(() => {
+    const search = this.search().trim().toLowerCase();
+    return this.cards().filter((card) => card.searchText.includes(search));
+  });
+
+  readonly counts = computed<Record<StatusFilter, number>>(() => {
+    const active = this.found().filter((card) => card.active).length;
+    return { ALL: this.found().length, ACTIVE: active, INACTIVE: this.found().length - active };
+  });
+
+  /** Cards that match the search and the status. */
+  readonly matches = computed(() =>
+    this.status() === 'ALL' ? this.found() : this.found().filter((card) => card.active === (this.status() === 'ACTIVE'))
+  );
+
+  readonly pageSize = signal(12);
+  /** Page that was opened. A new search or status starts at the first page. */
+  private readonly openedPage = linkedSignal({
+    source: () => [
+      this.search(),
+      this.status()
+    ],
+    computation: () => 0
+  });
+  /** Page to show. Deactivating the only survey of the last page removes that page, so the one before it is shown. */
+  readonly pageIndex = computed(() => {
+    const lastPage = Math.max(0, Math.ceil(this.matches().length / this.pageSize()) - 1);
+    return Math.min(this.openedPage(), lastPage);
+  });
+  readonly page = computed(() => {
+    const start = this.pageIndex() * this.pageSize();
+    return this.matches().slice(start, start + this.pageSize());
+  });
+
   constructor() {
-    this.route.data.subscribe((data: { surveys: any }) => {
-      this.surveysData = data.surveys;
-    });
-  }
-
-  /**
-   * Returns whether an survey is active based on its duration
-   * @param {string} validFrom Date valid from (yyyy-MM-dd)
-   * @param {string} validTo Date valid to (yyyy-MM-dd)
-   */
-  isActive(validFrom: string, validTo: string) {
-    const curdate = new Date().toISOString().split('T')[0];
-    return curdate >= validFrom && curdate <= validTo;
-  }
-
-  /**
-   * Sets the manage surveys table. And initiates button and action sort
-   */
-  ngOnInit() {
-    this.setSurveys();
-    this.dataSource.sortingDataAccessor = (item, property) => {
-      switch (property) {
-        case 'status':
-          return this.isActive(item.validFrom, item.validTo);
-        case 'action':
-          return this.isActive(item.validFrom, item.validTo);
-        default:
-          return item[property];
+    this.statusControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((status) => {
+      if (status == null) {
+        this.statusControl.setValue('ALL');
       }
-    };
-  }
-
-  /**
-   * Initializes the data source, paginator and sorter for surveys table.
-   */
-  setSurveys() {
-    this.dataSource = new MatTableDataSource(this.surveysData);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
-  }
-
-  /**
-   * Filters data in surveys table based on passed value.
-   * @param {string} filterValue Value to filter data.
-   */
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-  }
-
-  /**
-   * Activates a survey.
-   * @param {any} survey Survey to activate.
-   */
-  activate(survey: any) {
-    this.systemService.activateSurvey(survey.id).subscribe(() => {
-      const today = new Date().toISOString().split('T')[0];
-      // This mimics the server-side logic
-      survey.validFrom = today;
-      survey.validTo = today;
     });
   }
 
-  /**
-   * Deactivates a survey.
-   * @param {any} survey Survey to deactivate.
-   */
-  deactivate(survey: any) {
-    this.systemService.deactivateSurvey(survey.id).subscribe(() => {
-      const date = new Date();
-      date.setDate(date.getDate() - 1); // Set to yesterday
-      const yesterday = date.toISOString().split('T')[0];
-      // This mimics the server-side logic
-      survey.validTo = yesterday;
+  get hasFilters(): boolean {
+    return !!this.search().trim() || this.status() !== 'ALL';
+  }
+
+  clearFilters(): void {
+    this.searchControl.setValue('');
+    this.statusControl.setValue('ALL');
+  }
+
+  changePage(event: PageEvent): void {
+    this.pageSize.set(event.pageSize);
+    this.openedPage.set(event.pageIndex);
+  }
+
+  /** Activates or deactivates a survey. The server sets its dates, so the surveys are loaded again. */
+  toggleActive({ survey, active }: SurveyCard): void {
+    this.changingId.set(survey.id);
+    const request = active
+      ? this.systemService.deactivateSurvey(survey.id)
+      : this.systemService.activateSurvey(survey.id);
+    request.pipe(finalize(() => this.changingId.set(null))).subscribe(() => this.reload());
+  }
+
+  /** Loads the surveys again, without repeating the change that made it necessary. */
+  reload(): void {
+    this.reloadState.set('loading');
+    this.systemService.getSurveys().subscribe({
+      next: (surveys: Survey[]) => {
+        this.surveys.set(surveys);
+        this.reloadState.set('loaded');
+      },
+      error: () => this.reloadState.set('failed')
     });
   }
+}
+
+function toCard(survey: Survey, today: string): SurveyCard {
+  const questions = toPreviewQuestions(survey.questionDatas);
+  return {
+    survey,
+    active: isActiveSurvey(survey, today),
+    firstQuestions: questions.slice(0, QUESTIONS_ON_CARD).map(({ text }) => text),
+    questionCount: questions.length,
+    range: surveyRange(questions),
+    searchText: [
+      survey.name,
+      survey.key,
+      survey.description,
+      survey.countryCode
+    ]
+      .join('\n')
+      .toLowerCase()
+  };
 }

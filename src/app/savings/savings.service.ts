@@ -16,6 +16,7 @@ import { HANDLE_HTTP_ERROR_LOCALLY } from 'app/core/http/error-handler.intercept
 import { Observable, map, switchMap } from 'rxjs';
 
 import { AcquisitionBoard } from './models/acquisition-board.model';
+import { OnHoldFundsPage } from './models/on-hold-fund.model';
 import { SavingsTransactionsPage, SavingsTransactionsSearch } from './models/savings-transactions-search.model';
 
 export interface SinpeSubscriptionPayload {
@@ -130,6 +131,27 @@ export class SavingsService {
       params = params.set(search.entryType, true);
     }
     return this.http.get<SavingsTransactionsPage>(`/savingsaccounts/${accountId}/transactions/search`, { params });
+  }
+
+  /**
+   * Returns one page of the holds and releases of savings that guarantee loans, newest first.
+   * The page that asks for them shows its own error, so no alert is shown.
+   * @param {string | number} accountId Savings account id.
+   * @param {number} pageIndex Zero-based page number.
+   * @param {number} pageSize Rows per page.
+   * @returns {Observable<OnHoldFundsPage>}
+   */
+  getOnHoldFunds(accountId: string | number, pageIndex: number, pageSize: number): Observable<OnHoldFundsPage> {
+    // Without an order the rows come back in any order, so a page could repeat or miss some.
+    const params = new HttpParams()
+      .set('offset', pageIndex * pageSize)
+      .set('limit', pageSize)
+      .set('orderBy', 'tr.id')
+      .set('sortOrder', 'DESC');
+    return this.http.get<OnHoldFundsPage>(`/savingsaccounts/${accountId}/onholdtransactions`, {
+      params,
+      context: new HttpContext().set(HANDLE_HTTP_ERROR_LOCALLY, true)
+    });
   }
 
   /**

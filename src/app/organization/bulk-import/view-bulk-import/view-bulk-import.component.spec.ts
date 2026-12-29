@@ -7,6 +7,7 @@
  */
 
 import { NO_ERRORS_SCHEMA } from '@angular/core';
+import { HttpHeaders } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
@@ -15,6 +16,7 @@ import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
 import { fas } from '@fortawesome/free-solid-svg-icons';
 import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Dates } from 'app/core/utils/dates';
+import * as fileDownloadUtils from 'app/core/utils/file-download.utils';
 import { OrganizationService } from '../../organization.service';
 import { SettingsService } from 'app/settings/settings.service';
 import { ViewBulkImportComponent } from './view-bulk-import.component';
@@ -22,7 +24,12 @@ import { ViewBulkImportComponent } from './view-bulk-import.component';
 describe('ViewBulkImportComponent', () => {
   let component: ViewBulkImportComponent;
   let fixture: ComponentFixture<ViewBulkImportComponent>;
-  let organizationService: { getImports: jest.Mock; getStaff: jest.Mock };
+  let organizationService: {
+    getImports: jest.Mock;
+    getStaff: jest.Mock;
+    getImportTemplate: jest.Mock;
+    getImportDocument: jest.Mock;
+  };
 
   const initialImports = [
     {
@@ -71,7 +78,9 @@ describe('ViewBulkImportComponent', () => {
   beforeEach(async () => {
     organizationService = {
       getImports: jest.fn(),
-      getStaff: jest.fn().mockReturnValue(of([]))
+      getStaff: jest.fn().mockReturnValue(of([])),
+      getImportTemplate: jest.fn(),
+      getImportDocument: jest.fn()
     };
 
     await TestBed.configureTestingModule({
@@ -166,5 +175,71 @@ describe('ViewBulkImportComponent', () => {
     expect(downloadHeader).not.toBeNull();
     expect(downloadHeader.getAttribute('mat-sort-header')).toBeNull();
     expect(downloadHeader.querySelector('.mat-sort-header-container')).toBeNull();
+  });
+
+  describe('downloads', () => {
+    let downloadBlobSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      downloadBlobSpy = jest.spyOn(fileDownloadUtils, 'downloadBlob').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+      downloadBlobSpy.mockRestore();
+    });
+
+    it('downloads template via downloadBlob with template.xls filename', () => {
+      organizationService.getImportTemplate.mockReturnValue(
+        of({
+          body: new ArrayBuffer(8),
+          headers: new HttpHeaders({ 'Content-Type': 'application/vnd.ms-excel' })
+        })
+      );
+
+      component.downloadTemplate();
+
+      expect(downloadBlobSpy).toHaveBeenCalledTimes(1);
+      expect(downloadBlobSpy.mock.calls[0][1]).toBe('template.xls');
+      expect(downloadBlobSpy.mock.calls[0][0].type).toBe('application/vnd.ms-excel');
+    });
+
+    it('skips template download when response body is missing or empty', () => {
+      organizationService.getImportTemplate.mockReturnValueOnce(of({ body: null, headers: new HttpHeaders() }));
+      component.downloadTemplate();
+
+      organizationService.getImportTemplate.mockReturnValueOnce(
+        of({ body: new ArrayBuffer(0), headers: new HttpHeaders() })
+      );
+      component.downloadTemplate();
+
+      expect(downloadBlobSpy).not.toHaveBeenCalled();
+    });
+
+    it('downloads document via downloadBlob with the document name', () => {
+      organizationService.getImportDocument.mockReturnValue(
+        of({
+          body: new ArrayBuffer(8),
+          headers: new HttpHeaders({ 'Content-Type': 'application/vnd.ms-excel' })
+        })
+      );
+
+      component.downloadDocument('offices-feb.xls', 1);
+
+      expect(downloadBlobSpy).toHaveBeenCalledTimes(1);
+      expect(downloadBlobSpy.mock.calls[0][1]).toBe('offices-feb.xls');
+      expect(downloadBlobSpy.mock.calls[0][0].type).toBe('application/vnd.ms-excel');
+    });
+
+    it('skips document download when response body is missing or empty', () => {
+      organizationService.getImportDocument.mockReturnValueOnce(of({ body: null, headers: new HttpHeaders() }));
+      component.downloadDocument('offices-feb.xls', 1);
+
+      organizationService.getImportDocument.mockReturnValueOnce(
+        of({ body: new ArrayBuffer(0), headers: new HttpHeaders() })
+      );
+      component.downloadDocument('offices-feb.xls', 1);
+
+      expect(downloadBlobSpy).not.toHaveBeenCalled();
+    });
   });
 });

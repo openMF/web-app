@@ -10,6 +10,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DatePipe } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
+import * as ExcelJS from 'exceljs';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { ReportParameter } from '../common-models/report-parameter.model';
@@ -262,5 +263,50 @@ describe('RunReportComponent report output formats', () => {
     await component.handleBirtError(new HttpErrorResponse({ status: 400, error }));
     expect(component.clientReportError).toBe('reports.client.noLoans');
     expect(component.reportForm.get('DefaultClient')?.hasError('birtValidation')).toBe(true);
+  });
+
+  it('writes amounts as number cells in Run and Download Report', async () => {
+    const columns = [
+      'account',
+      'debit'
+    ];
+    const rows: any[][] = [];
+    (ExcelJS.Workbook as unknown as jest.Mock).mockImplementationOnce(() => ({
+      addWorksheet: () => ({ addRow: (row: any[]) => rows.push(row) }),
+      xlsx: { writeBuffer: async () => new ArrayBuffer(0) }
+    }));
+    Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: () => 'blob:report' });
+    Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: jest.fn() });
+    const click = jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => undefined);
+
+    try {
+      // Trial Balance Table rows as Fineract returns them: the amounts are numbers.
+      const reportRow = (...row: any[]) => ({ row });
+      await component.exportToXLS(
+        'Trial Balance Table',
+        [
+          reportRow('Vault', -780),
+          reportRow('=cmd', 175)
+        ],
+        columns
+      );
+
+      expect(rows).toEqual([
+        [
+          'account',
+          'debit'
+        ],
+        [
+          'Vault',
+          -780
+        ],
+        [
+          "'=cmd",
+          175
+        ]
+      ]);
+    } finally {
+      click.mockRestore();
+    }
   });
 });

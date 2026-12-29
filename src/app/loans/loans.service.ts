@@ -1315,7 +1315,17 @@ export class LoansService {
   }
 
   getLoanDisbursementDetailsData(): DisbursementData[] {
-    return JSON.parse(localStorage.getItem('disbursementData'));
+    try {
+      const data = JSON.parse(localStorage.getItem('disbursementData') ?? '[]');
+      return Array.isArray(data)
+        ? data.filter(
+            (item): item is DisbursementData =>
+              item !== null && typeof item === 'object' && !Array.isArray(item) && Object.keys(item).length > 0
+          )
+        : [];
+    } catch {
+      return [];
+    }
   }
 
   /**

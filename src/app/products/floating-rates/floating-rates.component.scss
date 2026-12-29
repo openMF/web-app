@@ -6,19 +6,508 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-table {
-  width: 100%;
+:host {
+  display: block;
+  min-width: 0;
+}
 
-  .select-row:hover {
-    cursor: pointer;
+.rates {
+  --rates-accent: var(--brand-primary-500, #1074b9);
+  --rates-active: #2e7d32;
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .rates {
+  --rates-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --rates-active: #81c784;
+}
+
+// The lightened accent needs dark text on the selected chip.
+:host-context(.dark-theme) .rates-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.rates-icon-start {
+  margin-inline-end: 8px;
+}
+
+.rates-secondary {
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+// ===== Summary =====
+.rates-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--rates-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.rates-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--rates-accent);
+  background-color: color-mix(in srgb, var(--rates-accent) 12%, transparent);
+  font-size: 18px;
+}
+
+.rates-summary-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.rates-summary-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.rates-summary-count {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+// ===== Filter chips =====
+.rates-chips .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+  --mat-chip-container-shape-radius: 16px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--rates-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--rates-accent);
   }
 }
 
-// TODO: CONFIGURE THESE CLASSES GLOBALLY
-.is-base-lending-rate-or-active {
-  color: #32cd32;
+.rates-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
 }
 
-.not-is-base-lending-rate-or-active {
-  color: #f44366;
+// ===== Layout =====
+.rates-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.rates-card,
+.rates-detail {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.rates-card {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+// ===== Search and filters =====
+.rates-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  justify-content: space-between;
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.rates-search {
+  flex: 1 1 240px;
+  max-width: 400px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.rates-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+// ===== Table =====
+.rates-table-wrapper {
+  overflow-x: auto;
+}
+
+.rates-table {
+  --mat-table-row-item-container-height: 64px;
+  --mat-table-header-container-height: 48px;
+
+  width: 100%;
+  background-color: transparent;
+
+  .mat-mdc-header-cell {
+    color: var(--ds-text-2);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .mat-mdc-cell {
+    padding-block: 8px;
+  }
+}
+
+// The details panel takes the place of the columns it repeats, so the others fit. They are hidden here
+// because changing the columns of the table would replace its rows, and the selected one would lose the focus.
+@media (width > 1100px) {
+  .rates-table-compact .mat-column-createdBy,
+  .rates-table-compact .mat-column-createdOn {
+    display: none;
+  }
+}
+
+.rates-name-cell {
+  min-width: 240px;
+  overflow-wrap: anywhere;
+}
+
+.rates-name {
+  font-weight: 500;
+}
+
+.rates-name-layout {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.rates-tile {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--ds-radius, 8px);
+  color: var(--ds-text-2);
+  background-color: var(--ds-surface-alt);
+}
+
+.rates-tile-base {
+  color: var(--rates-accent);
+  background-color: color-mix(in srgb, var(--rates-accent) 12%, transparent);
+}
+
+.rates-value-cell {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rates-actions-cell {
+  --mat-icon-button-icon-size: 16px;
+
+  width: 56px;
+  text-align: end;
+  white-space: nowrap;
+}
+
+// Hover gives a light tint and a faint left bar; the selected row uses a stronger
+// tint and a solid bar, so the two stay distinguishable.
+.rates-row {
+  --rates-row-background: transparent;
+
+  background-color: var(--rates-row-background);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    --rates-row-background: color-mix(in srgb, var(--rates-accent) 6%, transparent);
+
+    box-shadow: inset 4px 0 0 color-mix(in srgb, var(--rates-accent) 40%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--rates-accent);
+    outline-offset: -2px;
+  }
+}
+
+.rates-row.rates-row-selected {
+  --rates-row-background: color-mix(in srgb, var(--rates-accent) 12%, transparent);
+
+  box-shadow: inset 4px 0 0 var(--rates-accent);
+}
+
+// The dark theme stripes the rows of every table with !important, which would hide the tints.
+:host-context(.dark-theme) .rates .rates-table .rates-row {
+  background-color: var(--rates-row-background) !important;
+}
+
+// ===== Empty message =====
+.rates-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// ===== Badges =====
+.rates-badge {
+  --rates-badge-tone: var(--ds-text-2);
+  --rates-badge-bg: var(--ds-surface-alt);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  min-height: 24px;
+  border-radius: 12px;
+  color: var(--rates-badge-tone);
+  background-color: var(--rates-badge-bg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.rates-badge-active {
+  --rates-badge-tone: var(--rates-active);
+  --rates-badge-bg: color-mix(in srgb, var(--rates-active) 12%, transparent);
+}
+
+.rates-badge-base {
+  --rates-badge-tone: var(--rates-accent);
+  --rates-badge-bg: color-mix(in srgb, var(--rates-accent) 12%, transparent);
+}
+
+// ===== Details panel =====
+.rates-detail {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 360px;
+  max-width: 360px;
+  padding: 16px 24px 24px;
+}
+
+.rates-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.rates-detail-title {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.rates-periods-area {
+  margin-top: 16px;
+}
+
+.rates-message-small {
+  padding: 16px;
+}
+
+.rates-current {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  margin-bottom: 16px;
+  border-radius: var(--ds-radius, 8px);
+  background-color: color-mix(in srgb, var(--rates-accent) 8%, transparent);
+}
+
+.rates-current-label {
+  color: var(--ds-text-2);
+  font-size: 12px;
+}
+
+.rates-current-value {
+  color: var(--rates-accent);
+  font-size: 32px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 40px;
+}
+
+.rates-periods-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+// Periods are listed on a line, latest first. A long history scrolls inside the panel.
+.rates-periods {
+  max-height: 320px;
+  padding: 0;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.rates-period {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 8px;
+  padding-inline: 24px 8px;
+
+  &::before,
+  &::after {
+    position: absolute;
+    content: '';
+  }
+
+  // The line that joins the periods.
+  &::before {
+    inset-block: 0;
+    inset-inline-start: 7px;
+    width: 2px;
+    background-color: var(--ds-border);
+  }
+
+  &:first-child::before {
+    inset-block-start: 16px;
+  }
+
+  &:last-child::before {
+    inset-block-end: calc(100% - 16px);
+  }
+
+  &::after {
+    inset-block-start: 12px;
+    inset-inline-start: 2px;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--ds-text-3);
+    border-radius: 50%;
+    background-color: var(--ds-surface);
+  }
+}
+
+.rates-period-current {
+  .rates-period-timing,
+  .rates-period-rate {
+    color: var(--rates-accent);
+  }
+
+  &::after {
+    border-color: var(--rates-accent);
+    background-color: var(--rates-accent);
+  }
+}
+
+.rates-period-upcoming::after {
+  border-color: var(--rates-accent);
+}
+
+.rates-period-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.rates-period-end {
+  align-items: flex-end;
+  text-align: end;
+}
+
+.rates-period-date,
+.rates-period-rate {
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.rates-period-timing {
+  color: var(--ds-text-2);
+  font-size: 12px;
+}
+
+.rates-detail-list {
+  display: grid;
+  grid-template-columns: 40% auto;
+  gap: 8px 16px;
+  padding-top: 16px;
+  margin: 16px 0 0;
+  border-top: 1px solid var(--ds-border);
+
+  dt {
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
+
+.rates-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+
+  button {
+    flex: 1;
+  }
+}
+
+// ===== Narrow screens: the details panel moves below the table =====
+@media (width <= 1100px) {
+  .rates-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rates-detail {
+    position: static;
+    flex-basis: auto;
+    max-width: none;
+  }
+}
+
+@media (width <= 600px) {
+  .rates {
+    padding: 16px 0;
+  }
+
+  .rates-summary {
+    flex-wrap: wrap;
+  }
 }

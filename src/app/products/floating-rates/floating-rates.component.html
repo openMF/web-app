@@ -6,87 +6,276 @@
   file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 
-<div class="container m-b-20 layout-row align-end gap-20px">
-  <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_FLOATINGRATE'">
-    <fa-icon icon="plus" class="m-r-10"></fa-icon>
-    {{ 'labels.buttons.Create Floating Rate' | translate }}
-  </button>
-</div>
+<div class="rates">
+  <!-- Summary -->
+  <section class="rates-summary">
+    <span class="rates-summary-icon" aria-hidden="true">
+      <fa-icon icon="chart-line"></fa-icon>
+    </span>
+    <div class="rates-summary-text">
+      <h2 class="rates-summary-title">{{ 'labels.heading.Floating Rates' | translate }}</h2>
+      <p class="rates-summary-count">
+        {{ 'labels.inputs.Total' | translate }}: <strong>{{ floatingRates().length }}</strong>
+      </p>
+    </div>
+    <button mat-raised-button color="primary" [routerLink]="['create']" *mifosxHasPermission="'CREATE_FLOATINGRATE'">
+      <fa-icon icon="plus" class="rates-icon-start"></fa-icon>
+      {{ 'labels.buttons.Create Floating Rate' | translate }}
+    </button>
+  </section>
 
-<div class="container">
-  <div class="layout-row gap-20px">
-    <mat-form-field class="flex-fill">
-      <mat-label>{{ 'labels.inputs.Filter' | translate }}</mat-label>
-      <input matInput (keyup)="applyFilter($event.target.value)" />
-    </mat-form-field>
-  </div>
+  <div class="rates-body">
+    <div class="rates-card mat-elevation-z2">
+      <!-- Search and filters -->
+      <div class="rates-toolbar">
+        <div class="rates-search">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <fa-icon matPrefix icon="search" class="rates-search-icon"></fa-icon>
+            <input
+              matInput
+              type="search"
+              [formControl]="searchControl"
+              [placeholder]="'labels.buttons.Search' | translate"
+              [attr.aria-label]="'labels.buttons.Search' | translate"
+            />
+          </mat-form-field>
+        </div>
 
-  <div class="mat-elevation-z8">
-    <table mat-table [dataSource]="dataSource" matSort>
-      <ng-container matColumnDef="name">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Name' | translate }}</th>
-        <td mat-cell *matCellDef="let floatingRate">{{ floatingRate.name }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="createdBy">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Created By' | translate }}</th>
-        <td mat-cell *matCellDef="let floatingRate">{{ floatingRate.createdBy }}</td>
-      </ng-container>
-
-      <ng-container matColumnDef="isBaseLendingRate">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>
-          {{ 'labels.inputs.Is Base Lending Rate' | translate }}?
-        </th>
-        <td mat-cell *matCellDef="let floatingRate">
-          @if (floatingRate.isBaseLendingRate) {
-            <fa-icon
-              icon="check-circle"
-              size="lg"
-              class="is-base-lending-rate-or-active"
-              matTooltip="{{ 'tooltips.Yes' | translate }}"
-              matTooltipPosition="right"
-            ></fa-icon>
+        <mat-chip-listbox
+          class="rates-chips"
+          [formControl]="statusControl"
+          [attr.aria-label]="'labels.inputs.Status' | translate"
+          hideSingleSelectionIndicator
+          required
+        >
+          @for (status of statuses; track status) {
+            <mat-chip-option [value]="status">
+              {{ statusLabels[status] | translate }}
+              <span class="rates-chip-count">{{ statusCounts()[status] }}</span>
+            </mat-chip-option>
           }
-          @if (!floatingRate.isBaseLendingRate) {
-            <fa-icon
-              icon="times-circle"
-              size="lg"
-              class="not-is-base-lending-rate-or-active"
-              matTooltip="{{ 'tooltips.No' | translate }}"
-              matTooltipPosition="right"
-            ></fa-icon>
-          }
-        </td>
-      </ng-container>
+        </mat-chip-listbox>
+      </div>
 
-      <ng-container matColumnDef="isActive">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.catalogs.Active' | translate }}</th>
-        <td mat-cell *matCellDef="let floatingRate">
-          @if (floatingRate.isActive) {
-            <fa-icon
-              icon="check-circle"
-              size="lg"
-              class="is-base-lending-rate-or-active"
-              matTooltip="{{ 'tooltips.Yes' | translate }}"
-              matTooltipPosition="right"
-            ></fa-icon>
-          }
-          @if (!floatingRate.isActive) {
-            <fa-icon
-              icon="times-circle"
-              size="lg"
-              class="not-is-base-lending-rate-or-active"
-              matTooltip="{{ 'tooltips.No' | translate }}"
-              matTooltipPosition="right"
-            ></fa-icon>
-          }
-        </td>
-      </ng-container>
+      <div class="rates-table-wrapper">
+        <table
+          mat-table
+          class="rates-table"
+          [class.rates-table-compact]="selectedRate()"
+          [dataSource]="dataSource"
+          matSort
+          [attr.aria-label]="'labels.heading.Floating Rates' | translate"
+        >
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Name' | translate }}</th>
+            <td mat-cell *matCellDef="let rate" class="rates-name-cell">
+              <div class="rates-name-layout">
+                <span class="rates-tile" [class.rates-tile-base]="rate.isBaseLendingRate" aria-hidden="true">
+                  <fa-icon [icon]="rate.isBaseLendingRate ? 'university' : 'percent'"></fa-icon>
+                </span>
+                <span class="rates-name">{{ rate.name }}</span>
+              </div>
+            </td>
+          </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns" class="select-row" [routerLink]="[row.id]"></tr>
-    </table>
+          <ng-container matColumnDef="isBaseLendingRate">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+              {{ 'labels.inputs.Is Base Lending Rate' | translate }}?
+            </th>
+            <td mat-cell *matCellDef="let rate">
+              @if (rate.isBaseLendingRate) {
+                <span class="rates-badge rates-badge-base">{{ 'labels.buttons.Yes' | translate }}</span>
+              } @else {
+                <span class="rates-secondary">{{ 'labels.buttons.No' | translate }}</span>
+              }
+            </td>
+          </ng-container>
 
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+          <ng-container matColumnDef="createdBy">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Created By' | translate }}</th>
+            <td mat-cell *matCellDef="let rate">{{ rate.createdBy }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="createdOn">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Created On' | translate }}</th>
+            <td mat-cell *matCellDef="let rate" class="rates-value-cell">{{ rate.createdOn | dateFormat }}</td>
+          </ng-container>
+
+          <ng-container matColumnDef="isActive">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ 'labels.inputs.Status' | translate }}</th>
+            <td mat-cell *matCellDef="let rate">
+              <span class="rates-badge" [class.rates-badge-active]="rate.isActive">
+                <fa-icon [icon]="rate.isActive ? 'check-circle' : 'times-circle'"></fa-icon>
+                {{ statusLabels[rate.isActive ? 'ACTIVE' : 'INACTIVE'] | translate }}
+              </span>
+            </td>
+          </ng-container>
+
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef class="rates-actions-cell">
+              <span class="cdk-visually-hidden">{{ 'labels.inputs.Actions' | translate }}</span>
+            </th>
+            <td mat-cell *matCellDef="let rate" class="rates-actions-cell">
+              <button
+                mat-icon-button
+                type="button"
+                *mifosxHasPermission="'UPDATE_FLOATINGRATE'"
+                [routerLink]="[rate.id, 'edit']"
+                (click)="$event.stopPropagation()"
+                (keydown.enter)="$event.stopPropagation()"
+                [matTooltip]="'labels.buttons.Edit' | translate"
+                [attr.aria-label]="('labels.buttons.Edit' | translate) + ' ' + rate.name"
+              >
+                <fa-icon icon="edit"></fa-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: displayedColumns"
+            class="rates-row"
+            [class.rates-row-selected]="row.id === selectedId()"
+            tabindex="0"
+            [attr.aria-selected]="row.id === selectedId()"
+            (click)="toggleDetails(row.id)"
+            (keydown.enter)="toggleDetails(row.id)"
+          ></tr>
+
+          <tr class="mat-mdc-row" *matNoDataRow>
+            <td class="mat-mdc-cell" [attr.colspan]="displayedColumns.length">
+              <div class="rates-message">
+                <fa-icon [icon]="hasFilters ? 'search' : 'chart-line'" size="2x"></fa-icon>
+                <p>
+                  {{
+                    (hasFilters ? 'labels.inputs.No records match the selected filter' : 'labels.text.No data found')
+                      | translate
+                  }}
+                </p>
+                @if (hasFilters) {
+                  <button mat-stroked-button type="button" (click)="clearFilters()">
+                    {{ 'labels.buttons.Clear filters' | translate }}
+                  </button>
+                }
+              </div>
+            </td>
+          </tr>
+        </table>
+      </div>
+
+      <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" showFirstLastButtons></mat-paginator>
+    </div>
+
+    <!-- Details of the selected floating rate -->
+    @if (selectedRate(); as rate) {
+      <aside class="rates-detail mat-elevation-z2" [attr.aria-label]="rate.name">
+        <header class="rates-detail-header">
+          <h3 class="rates-detail-title">{{ rate.name }}</h3>
+          <button
+            mat-icon-button
+            type="button"
+            (click)="closeDetails()"
+            [matTooltip]="'labels.buttons.Close' | translate"
+            [attr.aria-label]="'labels.buttons.Close' | translate"
+          >
+            <fa-icon icon="times"></fa-icon>
+          </button>
+        </header>
+
+        <span class="rates-badge" [class.rates-badge-active]="rate.isActive">
+          {{ statusLabels[rate.isActive ? 'ACTIVE' : 'INACTIVE'] | translate }}
+        </span>
+
+        <div class="rates-periods-area" [attr.aria-busy]="detailsLoading()">
+          @if (detailsLoading()) {
+            <mat-progress-bar
+              mode="indeterminate"
+              [attr.aria-label]="'labels.text.Loading data' | translate"
+            ></mat-progress-bar>
+          } @else if (detailsFailed()) {
+            <div class="rates-message rates-message-small" role="alert">
+              <p>{{ 'labels.text.Failed to load' | translate }}</p>
+              <button mat-stroked-button type="button" (click)="loadDetails()">
+                {{ 'labels.buttons.Retry' | translate }}
+              </button>
+            </div>
+          } @else {
+            @if (currentPeriod(); as current) {
+              <div class="rates-current">
+                <span class="rates-current-label">{{ 'labels.inputs.Current' | translate }}</span>
+                <span class="rates-current-value">
+                  {{ current.sign }}{{ current.interestRate | number: '1.0-6' }}%
+                </span>
+                @if (current.isDifferentialToBaseLendingRate) {
+                  <span class="rates-secondary">{{ 'labels.inputs.Differential Rate' | translate }}</span>
+                }
+              </div>
+            }
+
+            <h4 class="rates-periods-title">
+              {{ 'labels.inputs.Floating Rate Periods' | translate }}
+              <span class="rates-chip-count">{{ periods().length }}</span>
+            </h4>
+            @if (periods().length) {
+              <ol class="rates-periods">
+                @for (period of periods(); track $index) {
+                  <li
+                    class="rates-period"
+                    [class.rates-period-current]="period.timing === 'CURRENT'"
+                    [class.rates-period-upcoming]="period.timing === 'UPCOMING'"
+                  >
+                    <span class="rates-period-text">
+                      <span class="rates-period-date">{{ period.fromDate | dateFormat }}</span>
+                      <span class="rates-period-timing">{{ timingLabels[period.timing] | translate }}</span>
+                    </span>
+                    <span class="rates-period-text rates-period-end">
+                      <span class="rates-period-rate">
+                        {{ period.sign }}{{ period.interestRate | number: '1.0-6' }}%
+                      </span>
+                      @if (period.isDifferentialToBaseLendingRate) {
+                        <span class="rates-secondary">{{ 'labels.inputs.Differential Rate' | translate }}</span>
+                      }
+                    </span>
+                  </li>
+                }
+              </ol>
+            } @else {
+              <p class="rates-secondary">{{ 'labels.text.No data found' | translate }}</p>
+            }
+          }
+        </div>
+
+        <dl class="rates-detail-list">
+          <dt>{{ 'labels.inputs.Is Base Lending Rate' | translate }}</dt>
+          <dd>{{ (rate.isBaseLendingRate ? 'labels.buttons.Yes' : 'labels.buttons.No') | translate }}</dd>
+          @if (rate.createdBy) {
+            <dt>{{ 'labels.inputs.Created By' | translate }}</dt>
+            <dd>{{ rate.createdBy }}</dd>
+          }
+          @if (rate.createdOn) {
+            <dt>{{ 'labels.inputs.Created On' | translate }}</dt>
+            <dd>{{ rate.createdOn | dateFormat }}</dd>
+          }
+        </dl>
+
+        <div class="rates-detail-actions">
+          <button mat-stroked-button type="button" [routerLink]="[rate.id]">
+            <fa-icon icon="eye" class="rates-icon-start"></fa-icon>
+            {{ 'labels.buttons.View' | translate }}
+          </button>
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            *mifosxHasPermission="'UPDATE_FLOATINGRATE'"
+            [routerLink]="[rate.id, 'edit']"
+          >
+            <fa-icon icon="edit" class="rates-icon-start"></fa-icon>
+            {{ 'labels.buttons.Edit' | translate }}
+          </button>
+        </div>
+      </aside>
+    }
   </div>
 </div>

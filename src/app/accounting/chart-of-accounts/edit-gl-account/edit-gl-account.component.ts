@@ -99,8 +99,7 @@ export class EditGlAccountComponent implements OnInit {
       parentId: [this.glAccount?.parentId],
       tagId: [this.glAccount?.tagId?.id],
       manualEntriesAllowed: [
-        this.glAccount?.manualEntriesAllowed ?? false,
-        Validators.required
+        this.glAccount?.manualEntriesAllowed ?? false
       ],
       description: [this.glAccount?.description ?? '']
     });

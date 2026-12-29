@@ -29,7 +29,7 @@ import { RolesAndPermissionsComponent } from './roles-and-permissions/roles-and-
 import { AddRoleComponent } from './roles-and-permissions/add-role/add-role.component';
 import { ManageSurveysComponent } from './manage-surveys/manage-surveys.component';
 import { ViewSurveyComponent } from './manage-surveys/view-survey/view-survey.component';
-import { CreateSurveyComponent } from './manage-surveys/create-survey/create-survey.component';
+import { SurveyBuilderComponent } from './manage-surveys/survey-builder/survey-builder.component';
 import { EditConfigurationComponent } from './configurations/global-configurations-tab/edit-configuration/edit-configuration.component';
 import { AmazonS3Component } from './external-services/amazon-s3/amazon-s3.component';
 import { EmailComponent } from './external-services/email/email.component';
@@ -66,7 +66,6 @@ import { AddEventDialogComponent } from './manage-hooks/add-event-dialog/add-eve
 import { ViewSchedulerJobComponent } from './manage-jobs/scheduler-jobs/view-scheduler-job/view-scheduler-job.component';
 import { EditSchedulerJobComponent } from './manage-jobs/scheduler-jobs/edit-scheduler-job/edit-scheduler-job.component';
 import { ConfigureMakerCheckerTasksComponent } from './configure-maker-checker-tasks/configure-maker-checker-tasks.component';
-import { EditSurveyComponent } from './manage-surveys/edit-survey/edit-survey.component';
 import { BusinessDateTabComponent } from './configurations/business-date-tab/business-date-tab.component';
 import { ConfigurationsComponent } from './configurations/configurations.component';
 import { GlobalConfigurationsTabComponent } from './configurations/global-configurations-tab/global-configurations-tab.component';
@@ -145,11 +144,10 @@ import { ViewTenantComponent } from './tenant-management/view-tenant/view-tenant
     EditRoleComponent,
     EntityToEntityMappingComponent,
     ConfigureMakerCheckerTasksComponent,
-    CreateSurveyComponent,
+    SurveyBuilderComponent,
     EditSchedulerJobComponent,
     ViewHistorySchedulerJobComponent,
     ViewSurveyComponent,
-    EditSurveyComponent,
     BusinessDateTabComponent,
     ConfigurationsComponent,
     GlobalConfigurationsTabComponent,
