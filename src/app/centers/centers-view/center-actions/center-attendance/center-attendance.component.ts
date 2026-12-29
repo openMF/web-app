@@ -170,8 +170,8 @@ export class CenterAttendanceComponent implements OnInit {
       formfields: formfields
     };
     const memberAttendanceDialogRef = this.dialog.open(FormDialogComponent, { data });
-    memberAttendanceDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
+    memberAttendanceDialogRef.afterClosed().subscribe((response?: { data?: { value: { attendanceType: number } } }) => {
+      if (response?.data) {
         const updatedMemeber = { ...member, ...response.data.value };
         this.dataSource.splice(this.dataSource.indexOf(member), 1, updatedMemeber);
         this.dataSource = this.dataSource.concat([]);
