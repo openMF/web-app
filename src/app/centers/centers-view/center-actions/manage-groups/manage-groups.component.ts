@@ -94,30 +94,21 @@ export class ManageGroupsComponent implements AfterViewInit {
    * Add group.
    */
   addGroup() {
-    if (this.groupMembers !== null && this.groupMembers !== undefined) {
-      if (!this.groupMembers.includes(this.groupChoice.value)) {
-        this.centersService
-          .executeCenterActionCommand(this.centerData.id, 'associateGroups', {
-            groupMembers: [this.groupChoice.value.id]
-          })
-          .subscribe((response: any) => {
-            if (this.pendingApproval.handle(response)) {
-              return;
-            }
-            this.groupMembers.push(this.groupChoice.value);
-            this.changeDetectorRef.markForCheck();
-          });
-      }
-    } else {
+    const selectedGroup = this.groupChoice.value;
+    if (!selectedGroup) {
+      return;
+    }
+    this.groupMembers = this.groupMembers ?? [];
+    if (!this.groupMembers.includes(selectedGroup)) {
       this.centersService
         .executeCenterActionCommand(this.centerData.id, 'associateGroups', {
-          groupMembers: [this.groupChoice.value.id]
+          groupMembers: [selectedGroup.id]
         })
         .subscribe((response: any) => {
           if (this.pendingApproval.handle(response)) {
             return;
           }
-          this.groupMembers.push(this.groupChoice.value);
+          this.groupMembers.push(selectedGroup);
           this.changeDetectorRef.markForCheck();
         });
     }
