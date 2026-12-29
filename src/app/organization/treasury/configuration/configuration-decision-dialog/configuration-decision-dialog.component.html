@@ -1,0 +1,35 @@
+<!--
+  Copyright since 2025 Mifos Initiative
+
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+
+<h2 mat-dialog-title>
+  {{ 'treasury.configuration.decision.' + action + 'Title' | translate: { version: data.version } }}
+</h2>
+<mat-dialog-content>
+  <mifosx-policy-changes [previous]="data.previous" [proposed]="data.proposed"></mifosx-policy-changes>
+  <div class="message" [class.warning]="data.approve" role="note">
+    <mat-icon aria-hidden="true">{{ data.approve ? 'warning' : 'info' }}</mat-icon>
+    <span>{{ 'treasury.configuration.decision.' + action + 'Effect' | translate }}</span>
+  </div>
+  <mat-form-field>
+    <mat-label>{{
+      (data.approve ? 'treasury.decision.reasonOptional' : 'treasury.decision.reason') | translate
+    }}</mat-label>
+    <textarea matInput rows="3" [formControl]="reason" [required]="!data.approve"></textarea>
+    <mat-hint align="end">{{ reason.value.length }} / {{ maxLength }}</mat-hint>
+    <mat-error>{{
+      (reason.hasError('maxlength') ? 'treasury.decision.reasonTooLong' : 'treasury.decision.reasonRequired')
+        | translate: { max: maxLength }
+    }}</mat-error>
+  </mat-form-field>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>{{ 'labels.buttons.Cancel' | translate }}</button>
+  <button mat-flat-button type="button" [class]="action" (click)="confirm()">
+    {{ 'treasury.configuration.decision.' + action | translate }}
+  </button>
+</mat-dialog-actions>

@@ -14633,7 +14633,8 @@
     "nav": {
       "dashboard": "Pārskats",
       "inbox": "Autorizācijas iesūtne",
-      "exceptions": "Vadītāja izņēmumi"
+      "exceptions": "Vadītāja izņēmumi",
+      "configuration": "Limiti un noteikumi"
     },
     "filters": {
       "all": "Visi",
@@ -14677,7 +14678,9 @@
       "loanNumber": "Aizdevums Nr. {{id}}",
       "destination": "Mērķa konts",
       "exceededLimits": "Pārsniegtie limiti",
-      "exceptionReason": "Izņēmuma iemesls"
+      "exceptionReason": "Izņēmuma iemesls",
+      "userNumber": "Lietotājs {{id}}",
+      "you": "jūs"
     },
     "errors": {
       "load": "Informāciju neizdevās ielādēt.",
@@ -15081,6 +15084,193 @@
         "REVIEW_REQUIRED": "Jāpārskata",
         "FAILED": "Neizdevās",
         "NOT_RUN": "Nav izpildīts"
+      },
+      "configuration": {
+        "PENDING_APPROVAL": "Gaida apstiprinājumu",
+        "APPROVED": "Apstiprināta",
+        "REJECTED": "Noraidīta"
+      },
+      "limitExceeded": {
+        "PROHIBITED": "Aizliegt",
+        "EXCEPTION_APPROVAL": "Atļaut ar vadītāja apstiprinājumu"
+      },
+      "section": {
+        "schemaVersion": "Formāta versija",
+        "treasuryEnabled": "Kases operāciju ieslēgšana",
+        "businessTimezone": "Darbības laika josla",
+        "currencies": "Valūtas",
+        "hostToHost": "„Host to Host” savienojums",
+        "dailyBatch": "Dienas pakotnes grafiks",
+        "accounts": "Konti",
+        "services": "Pakalpojumi",
+        "classificationRules": "Klasifikācijas noteikumi",
+        "dailyLimits": "Dienas limiti",
+        "authorization": "Autorizācijas noteikumi",
+        "stp": "STP savienojums",
+        "reconciliation": "Saskaņošana"
+      }
+    },
+    "configuration": {
+      "title": "Limiti un autorizācijas noteikumi",
+      "description": "Limiti nosaka pakotnes riska krāsu un vajadzīgos parakstus. Arī limita maiņai vajadzīgas divas personas.",
+      "propose": "Ierosināt izmaiņas",
+      "loading": "Notiek konfigurācijas ielāde",
+      "back": "Atpakaļ uz limitiem un noteikumiem",
+      "inForce": "Spēkā esošā politika",
+      "version": "Versija {{version}}",
+      "notStated": "Nav norādīts",
+      "none": "Vēl nav apstiprināta neviena konfigurācija, tāpēc pakotnes nevar iesniegt. Pirmā jāizveido, izmantojot API, kopā ar kontiem un pakalpojumiem.",
+      "disabled": "Šajā konfigurācijā kases operācijas ir izslēgtas.",
+      "fields": {
+        "version": "Versija",
+        "status": "Statuss",
+        "maker": "Ierosināja",
+        "checker": "Izlēma",
+        "reason": "Iemesls",
+        "changes": "Izmaiņas",
+        "currencies": "Valūtas",
+        "policyReference": "Politikas atsauce",
+        "limitExceeded": "Ja pakotne pārsniedz maksimumu",
+        "maximumTransactionAmount": "Maksimums darījumam",
+        "maximumBatchAmount": "Maksimums pakotnei",
+        "warningBatchAmount": "Brīdinājums pakotnei",
+        "maximumBatchItems": "Maksimālais darījumu skaits pakotnē",
+        "ceilingTransactionAmount": "Absolūtais maksimums darījumam",
+        "ceilingBatchAmount": "Absolūtais maksimums pakotnei",
+        "ceilingBatchItems": "Absolūtais darījumu skaita maksimums pakotnē",
+        "warningAmount": "Brīdinājuma summa",
+        "maximumAmount": "Maksimālā summa",
+        "maximumOperations": "Maksimālais darījumu skaits",
+        "ceilingAmount": "Absolūtā maksimālā summa",
+        "ceilingOperations": "Absolūtais darījumu skaita maksimums"
+      },
+      "tiers": {
+        "warning": "Brīdinājums",
+        "warningHint": "No šīs summas pārbaudītājam jāatstāj komentārs.",
+        "maximum": "Maksimums",
+        "maximumHint": "Virs tā pakotnei piemēro noteikumu par pārsniegtiem limitiem.",
+        "ceiling": "Absolūtais maksimums",
+        "ceilingHint": "Neviens nevar apstiprināt pakotni, kas to pārsniedz."
+      },
+      "rules": {
+        "title": "Autorizācijas noteikumi",
+        "referenceHint": "Nosaukums, ko šai politikai devusi jūsu iestāde",
+        "effect": {
+          "PROHIBITED": "Maksimums ir galīgs: pakotni virs tā nevar iesniegt, un absolūtie maksimumi netiek izmantoti.",
+          "EXCEPTION_APPROVAL": "Pakotnei virs maksimuma vajadzīgs pārbaudītājs un pēc tam vadītājs. Absolūto maksimumu tik un tā nevar pārsniegt."
+        }
+      },
+      "services": {
+        "title": "Limiti pa pakalpojumiem",
+        "description": "Summas ir tā konta valūtā, no kura maksā attiecīgais pakalpojums.",
+        "empty": "Šajā konfigurācijā nav pakalpojumu."
+      },
+      "daily": {
+        "title": "Dienas limiti",
+        "description": "Viss, kas iesniegts vienam darījumu datumam ({{timezone}}). Valūtas nekad netiek saskaitītas kopā.",
+        "allGroups": "Visas grupas kopā",
+        "empty": "Nav norādīts neviens dienas limits, tāpēc pakotnes nevar iesniegt.",
+        "number": "Dienas limits {{number}}",
+        "add": "Pievienot dienas limitu",
+        "remove": "Noņemt",
+        "removeNumber": "Noņemt dienas limitu {{number}}"
+      },
+      "signatures": {
+        "title": "Katrai krāsai vajadzīgie paraksti",
+        "GREEN": "Sagatavotājs un viens pārbaudītājs.",
+        "AMBER": "Sagatavotājs un viens pārbaudītājs, kurš to pārskata rūpīgāk un atstāj komentāru.",
+        "RED_PROHIBITED": "Neviens to nevar apstiprināt: saskaņā ar šo politiku pakotni virs maksimuma nevar iesniegt.",
+        "RED_EXCEPTION_APPROVAL": "Sagatavotājs, pārbaudītājs un vadītājs, trīs dažādas personas. Virs absolūtā maksimuma vai tad, kad pieprasījums ir novecojis, neviens to nevar apstiprināt.",
+        "UNAVAILABLE": "Trūkst limita. Tas nenozīmē, ka ierobežojuma nav: pakotni nevar iesniegt."
+      },
+      "pending": {
+        "title": "Versija {{version}} gaida apstiprinājumu.",
+        "notInForce": "Tās vērtības vēl nav spēkā.",
+        "review": "Pārskatīt priekšlikumu"
+      },
+      "history": {
+        "title": "Versiju vēsture",
+        "inForce": "Spēkā",
+        "changes": "Mainītās vērtības: {{count}}",
+        "first": "Pirmā konfigurācija",
+        "otherSections": "Maina arī citus iestatījumus",
+        "older": "Rādīt vecākas versijas ({{count}})",
+        "empty": "Versiju vēl nav."
+      },
+      "changes": {
+        "setting": "Iestatījums",
+        "previous": "Iepriekš apstiprināts",
+        "proposed": "Ierosināts",
+        "added": "Jauns",
+        "removed": "Noņemts",
+        "none": "Nemainās neviens limits vai autorizācijas noteikums.",
+        "comparedWith": "Salīdzināts ar iepriekš apstiprināto versiju {{version}}.",
+        "otherTitle": "Mainās arī citi iestatījumi",
+        "other": "Šī versija maina arī tālāk norādītos iestatījumus. To vērtības šeit netiek rādītas; pirms parakstīšanas precizējiet tās ar personu, kas versiju ierosināja."
+      },
+      "blocked": {
+        "none": "Nav apstiprinātas konfigurācijas, no kuras sākt.",
+        "pending": "Viens priekšlikums jau gaida apstiprinājumu. Par to jāizlemj, pirms var iesniegt nākamo.",
+        "incomplete": "Serveris nenosūtīja pilnu konfigurāciju. Ierosinot izmaiņas tagad, iestatījumi varētu tikt dzēsti, tāpēc rediģēšana ir bloķēta."
+      },
+      "editor": {
+        "title": "Ierosināt citus limitus un noteikumus",
+        "description": "Pamatojoties uz versiju {{version}}. Viss, ko šeit nemaināt, paliek kā ir.",
+        "review": "Pārskatīt izmaiņas",
+        "checkAgain": "Pārbaudīt vēlreiz",
+        "startAgain": "Atmest un ielādēt pašreizējo politiku"
+      },
+      "review": {
+        "title": "Pārskatīt priekšlikumu",
+        "description": "Tas aizstātu versiju {{version}}.",
+        "notInForce": "Priekšlikums stājas spēkā tikai tad, kad to apstiprina cits lietotājs. Līdz tam spēkā ir pašreizējā politika.",
+        "back": "Turpināt rediģēšanu",
+        "submit": "Iesniegt apstiprināšanai"
+      },
+      "decision": {
+        "approveTitle": "Apstiprināt versiju {{version}}",
+        "rejectTitle": "Noraidīt versiju {{version}}",
+        "approve": "Apstiprināt",
+        "reject": "Noraidīt",
+        "approveEffect": "Jaunā politika stājas spēkā uzreiz. Bankai vēl nenosūtītās pakotnes tad jāizveido un jāparaksta no jauna, pat ja tās jau ir autorizētas.",
+        "rejectEffect": "Spēkā esošā politika nemainās.",
+        "own": "Šo versiju ierosinājāt jūs, tāpēc par to jālemj citam lietotājam.",
+        "noPermission": "Šī versija gaida lietotāju, kurš drīkst apstiprināt konfigurācijas."
+      },
+      "notices": {
+        "proposed": "Priekšlikums ir iesniegts un gaida apstiprinājumu. Pašreizējā politika paliek spēkā.",
+        "APPROVED": "Versija ir apstiprināta un tagad ir spēkā.",
+        "REJECTED": "Priekšlikums ir noraidīts. Spēkā esošā politika nav mainījusies.",
+        "invalid": "Vispirms izlabojiet atzīmētās vērtības.",
+        "unchanged": "Nekas nav mainīts, tāpēc nav ko ierosināt.",
+        "checking": "Serveris neatbildēja. Notiek pārbaude, vai pieprasījums ir reģistrēts…",
+        "notRecorded": "Priekšlikums netika reģistrēts. Varat to iesniegt vēlreiz.",
+        "notDecided": "Lēmums netika reģistrēts. Varat lemt vēlreiz.",
+        "unverified": "Serveris neatbildēja, tāpēc nav zināms, vai pieprasījums ir reģistrēts. Pirms mēģināt vēlreiz, pārbaudiet to.",
+        "signInChanged": "Jūsu pieteikšanās sesija ir mainījusies. Pirms turpināt, atveriet šo lapu vēlreiz."
+      },
+      "refused": {
+        "pending": "Cits priekšlikums jau gaida apstiprinājumu. Jūsējais netika reģistrēts.",
+        "selfApproval": "Versijas ierosinātājs nevar par to lemt.",
+        "notFound": "Šāda versija neeksistē.",
+        "invalid": "Serveris šīs vērtības noraidīja. Nekas netika reģistrēts.",
+        "forbidden": "Jums nav atļaujas to darīt.",
+        "outdated": "Pa šo laiku kāds cits mainīja konfigurāciju. Nekas netika reģistrēts; pārskatiet tās pašreizējo stāvokli.",
+        "other": "Serveris pieprasījumu noraidīja. Nekas netika reģistrēts."
+      },
+      "errors": {
+        "required": "Ievadiet vērtību.",
+        "amount": "Ievadiet summu, kas lielāka par nulli, tikai ar cipariem un decimālpunktu, piemēram, 1500000.50.",
+        "precision": "Šai valūtai nav tik daudz decimālzīmju.",
+        "count": "Ievadiet veselu skaitli, kas lielāks par nulli.",
+        "aboveBatchMaximum": "Nedrīkst pārsniegt maksimumu pakotnei.",
+        "aboveMaximum": "Nedrīkst pārsniegt maksimālo summu.",
+        "aboveBatchCeiling": "Nedrīkst pārsniegt absolūto maksimumu pakotnei.",
+        "belowMaximum": "Nedrīkst būt mazāka par maksimumu.",
+        "ceilingRequired": "Norādiet absolūto maksimumu, jo šī politika pieļauj izņēmumus.",
+        "policyReference": "Izmantojiet 1 līdz 60 burtus, ciparus, punktus, defises vai pasvītras bez atstarpēm.",
+        "duplicateDailyLimit": "Vienai un tai pašai valūtai un grupai ir divi dienas limiti. Noņemiet vienu no tiem.",
+        "missingDailyLimit": "Katrai valūtai, kurā maksā pakalpojumi, vajadzīgs dienas limits visām grupām kopā. Trūkst: {{currencies}}."
       }
     },
     "exceptions": {

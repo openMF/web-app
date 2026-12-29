@@ -14621,7 +14621,8 @@
     "nav": {
       "dashboard": "İdarə paneli",
       "inbox": "Təsdiq qutusu",
-      "exceptions": "Rəhbər istisnaları"
+      "exceptions": "Rəhbər istisnaları",
+      "configuration": "Limitlər və qaydalar"
     },
     "filters": {
       "all": "Hamısı",
@@ -14665,7 +14666,9 @@
       "loanNumber": "Kredit № {{id}}",
       "destination": "Təyinat hesabı",
       "exceededLimits": "Aşılmış limitlər",
-      "exceptionReason": "İstisnanın səbəbi"
+      "exceptionReason": "İstisnanın səbəbi",
+      "userNumber": "İstifadəçi {{id}}",
+      "you": "siz"
     },
     "errors": {
       "load": "Məlumatı yükləmək mümkün olmadı.",
@@ -15069,6 +15072,193 @@
         "REVIEW_REQUIRED": "Yoxlama tələb edir",
         "FAILED": "Uğursuz",
         "NOT_RUN": "İcra edilməyib"
+      },
+      "configuration": {
+        "PENDING_APPROVAL": "Təsdiq gözləyir",
+        "APPROVED": "Təsdiqlənib",
+        "REJECTED": "Rədd edilib"
+      },
+      "limitExceeded": {
+        "PROHIBITED": "Qadağan et",
+        "EXCEPTION_APPROVAL": "Rəhbərin təsdiqi ilə icazə ver"
+      },
+      "section": {
+        "schemaVersion": "Format versiyası",
+        "treasuryEnabled": "Xəzinədarlıq əməliyyatlarının aktivliyi",
+        "businessTimezone": "İş saat qurşağı",
+        "currencies": "Valyutalar",
+        "hostToHost": "Host to Host bağlantısı",
+        "dailyBatch": "Gündəlik paketin cədvəli",
+        "accounts": "Hesablar",
+        "services": "Xidmətlər",
+        "classificationRules": "Təsnifat qaydaları",
+        "dailyLimits": "Gündəlik limitlər",
+        "authorization": "Avtorizasiya qaydaları",
+        "stp": "STP bağlantısı",
+        "reconciliation": "Üzləşdirmə"
+      }
+    },
+    "configuration": {
+      "title": "Limitlər və avtorizasiya qaydaları",
+      "description": "Limitlər paketin risk rəngini və tələb olunan imzaları müəyyən edir. Limiti dəyişmək üçün də iki şəxs lazımdır.",
+      "propose": "Dəyişiklik təklif et",
+      "loading": "Konfiqurasiya yüklənir",
+      "back": "Limitlər və qaydalara qayıt",
+      "inForce": "Qüvvədə olan siyasət",
+      "version": "Versiya {{version}}",
+      "notStated": "Göstərilməyib",
+      "none": "Hələ heç bir konfiqurasiya təsdiqlənməyib, buna görə paket təqdim etmək olmaz. Birincisi hesabları və xidmətləri ilə birlikdə API vasitəsilə yaradılmalıdır.",
+      "disabled": "Bu konfiqurasiyada xəzinədarlıq əməliyyatları söndürülüb.",
+      "fields": {
+        "version": "Versiya",
+        "status": "Status",
+        "maker": "Təklif edən",
+        "checker": "Qərar verən",
+        "reason": "Səbəb",
+        "changes": "Dəyişikliklər",
+        "currencies": "Valyutalar",
+        "policyReference": "Siyasət istinadı",
+        "limitExceeded": "Paket maksimumu aşdıqda",
+        "maximumTransactionAmount": "Əməliyyat üzrə maksimum",
+        "maximumBatchAmount": "Paket üzrə maksimum",
+        "warningBatchAmount": "Paket üzrə xəbərdarlıq",
+        "maximumBatchItems": "Paketdə maksimum əməliyyat sayı",
+        "ceilingTransactionAmount": "Əməliyyat üzrə mütləq maksimum",
+        "ceilingBatchAmount": "Paket üzrə mütləq maksimum",
+        "ceilingBatchItems": "Paketdə əməliyyat sayının mütləq maksimumu",
+        "warningAmount": "Xəbərdarlıq məbləği",
+        "maximumAmount": "Maksimum məbləğ",
+        "maximumOperations": "Maksimum əməliyyat sayı",
+        "ceilingAmount": "Mütləq maksimum məbləğ",
+        "ceilingOperations": "Əməliyyat sayının mütləq maksimumu"
+      },
+      "tiers": {
+        "warning": "Xəbərdarlıq",
+        "warningHint": "Bu məbləğdən başlayaraq yoxlayıcı şərh yazmalıdır.",
+        "maximum": "Maksimum",
+        "maximumHint": "Ondan yuxarı paketə aşılmış limitlər qaydası tətbiq olunur.",
+        "ceiling": "Mütləq maksimum",
+        "ceilingHint": "Onu aşan paketi heç kim təsdiqləyə bilməz."
+      },
+      "rules": {
+        "title": "Avtorizasiya qaydaları",
+        "referenceHint": "Qurumunuzun bu siyasətə verdiyi ad",
+        "effect": {
+          "PROHIBITED": "Maksimum qətidir: onu aşan paketi təqdim etmək olmaz və mütləq maksimumlar istifadə edilmir.",
+          "EXCEPTION_APPROVAL": "Maksimumu aşan paketə yoxlayıcı, sonra isə rəhbər lazımdır. Mütləq maksimumu yenə də aşmaq olmaz."
+        }
+      },
+      "services": {
+        "title": "Xidmət üzrə limitlər",
+        "description": "Məbləğlər hər xidmətin ödəniş etdiyi hesabın valyutasındadır.",
+        "empty": "Bu konfiqurasiyada xidmət yoxdur."
+      },
+      "daily": {
+        "title": "Gündəlik limitlər",
+        "description": "Bir əməliyyat günü üçün təqdim edilən hər şey ({{timezone}}). Valyutalar heç vaxt birlikdə toplanmır.",
+        "allGroups": "Bütün qruplar birlikdə",
+        "empty": "Heç bir gündəlik limit göstərilməyib, buna görə paket təqdim etmək olmaz.",
+        "number": "Gündəlik limit {{number}}",
+        "add": "Gündəlik limit əlavə et",
+        "remove": "Sil",
+        "removeNumber": "{{number}} nömrəli gündəlik limiti sil"
+      },
+      "signatures": {
+        "title": "Hər rəngin tələb etdiyi imzalar",
+        "GREEN": "Hazırlayan və bir yoxlayıcı.",
+        "AMBER": "Hazırlayan və bir yoxlayıcı; yoxlayıcı paketi daha diqqətlə nəzərdən keçirir və şərh yazır.",
+        "RED_PROHIBITED": "Heç kim təsdiqləyə bilməz: bu siyasətə görə maksimumu aşan paketi təqdim etmək olmaz.",
+        "RED_EXCEPTION_APPROVAL": "Hazırlayan, yoxlayıcı və rəhbər, üç fərqli şəxs. Mütləq maksimumdan yuxarı və ya sorğu köhnəldikdə onu heç kim təsdiqləyə bilməz.",
+        "UNAVAILABLE": "Limit çatışmır. Bu, limitsiz demək deyil: paketi təqdim etmək olmaz."
+      },
+      "pending": {
+        "title": "Versiya {{version}} təsdiq gözləyir.",
+        "notInForce": "Onun dəyərləri hələ qüvvədə deyil.",
+        "review": "Təklifi nəzərdən keçir"
+      },
+      "history": {
+        "title": "Versiya tarixçəsi",
+        "inForce": "Qüvvədədir",
+        "changes": "Dəyişən dəyərlər: {{count}}",
+        "first": "İlk konfiqurasiya",
+        "otherSections": "Digər parametrləri də dəyişir",
+        "older": "Köhnə versiyaları göstər ({{count}})",
+        "empty": "Hələ versiya yoxdur."
+      },
+      "changes": {
+        "setting": "Parametr",
+        "previous": "Əvvəl təsdiqlənən",
+        "proposed": "Təklif edilən",
+        "added": "Yeni",
+        "removed": "Silinib",
+        "none": "Heç bir limit və ya avtorizasiya qaydası dəyişmir.",
+        "comparedWith": "Ondan əvvəl təsdiqlənmiş versiya {{version}} ilə müqayisə edilib.",
+        "otherTitle": "Digər parametrlər də dəyişir",
+        "other": "Bu versiya aşağıdakı parametrləri də dəyişir. Onların dəyərləri burada göstərilmir; imzalamazdan əvvəl təklif edən şəxslə dəqiqləşdirin."
+      },
+      "blocked": {
+        "none": "Başlanğıc üçün təsdiqlənmiş konfiqurasiya yoxdur.",
+        "pending": "Bir təklif artıq təsdiq gözləyir. Başqasını verməzdən əvvəl onun barəsində qərar verilməlidir.",
+        "incomplete": "Server tam konfiqurasiyanı göndərmədi. İndi dəyişiklik təklif etmək parametrləri silə bilər, buna görə redaktə bloklanıb."
+      },
+      "editor": {
+        "title": "Başqa limitlər və qaydalar təklif et",
+        "description": "Versiya {{version}} əsasında. Burada dəyişmədiyiniz hər şey olduğu kimi qalır.",
+        "review": "Dəyişikliyi nəzərdən keçir",
+        "checkAgain": "Yenidən yoxla",
+        "startAgain": "İmtina et və cari siyasəti yüklə"
+      },
+      "review": {
+        "title": "Təklifi nəzərdən keçir",
+        "description": "Versiya {{version}} əvəzlənəcək.",
+        "notInForce": "Təklif yalnız başqa istifadəçi təsdiqlədikdə qüvvəyə minir. O vaxta qədər cari siyasət qüvvədə qalır.",
+        "back": "Redaktəyə davam et",
+        "submit": "Təsdiqə göndər"
+      },
+      "decision": {
+        "approveTitle": "Versiya {{version}} təsdiqlənsin",
+        "rejectTitle": "Versiya {{version}} rədd edilsin",
+        "approve": "Təsdiqlə",
+        "reject": "Rədd et",
+        "approveEffect": "Yeni siyasət dərhal qüvvəyə minir. Hələ banka göndərilməmiş paketlər, artıq avtorizasiya olunanlar da daxil olmaqla, yenidən qurulmalı və imzalanmalıdır.",
+        "rejectEffect": "Qüvvədə olan siyasət dəyişmir.",
+        "own": "Bu versiyanı siz təklif etmisiniz, buna görə onun barəsində başqa istifadəçi qərar verməlidir.",
+        "noPermission": "Bu versiya konfiqurasiyaları təsdiqləyə bilən istifadəçini gözləyir."
+      },
+      "notices": {
+        "proposed": "Təklif göndərildi və təsdiq gözləyir. Cari siyasət qüvvədə qalır.",
+        "APPROVED": "Versiya təsdiqləndi və indi qüvvədədir.",
+        "REJECTED": "Təklif rədd edildi. Qüvvədə olan siyasət dəyişməyib.",
+        "invalid": "Əvvəlcə işarələnmiş dəyərləri düzəldin.",
+        "unchanged": "Heç nə dəyişməyib, buna görə təklif ediləcək bir şey yoxdur.",
+        "checking": "Server cavab vermədi. Sorğunun qeydə alınıb-alınmadığı yoxlanılır…",
+        "notRecorded": "Təklif qeydə alınmadı. Onu yenidən göndərə bilərsiniz.",
+        "notDecided": "Qərar qeydə alınmadı. Yenidən qərar verə bilərsiniz.",
+        "unverified": "Server cavab vermədi, buna görə sorğunun qeydə alınıb-alınmadığı məlum deyil. Yenidən cəhd etməzdən əvvəl yoxlayın.",
+        "signInChanged": "Giriş sessiyanız dəyişib. Davam etməzdən əvvəl bu səhifəni yenidən açın."
+      },
+      "refused": {
+        "pending": "Başqa bir təklif artıq təsdiq gözləyir. Sizinki qeydə alınmadı.",
+        "selfApproval": "Versiyanı təklif edən şəxs onun barəsində qərar verə bilməz.",
+        "notFound": "Belə versiya yoxdur.",
+        "invalid": "Server bu dəyərləri rədd etdi. Heç nə qeydə alınmadı.",
+        "forbidden": "Bunu etmək icazəniz yoxdur.",
+        "outdated": "Bu arada başqa biri konfiqurasiyanı dəyişib. Heç nə qeydə alınmadı; onun cari vəziyyətini nəzərdən keçirin.",
+        "other": "Server sorğunu rədd etdi. Heç nə qeydə alınmadı."
+      },
+      "errors": {
+        "required": "Dəyər daxil edin.",
+        "amount": "Sıfırdan böyük məbləği yalnız rəqəmlər və onluq nöqtə ilə daxil edin, məsələn, 1500000.50.",
+        "precision": "Valyutada bu qədər onluq rəqəm yoxdur.",
+        "count": "Sıfırdan böyük tam ədəd daxil edin.",
+        "aboveBatchMaximum": "Paket üzrə maksimumu aşa bilməz.",
+        "aboveMaximum": "Maksimum məbləği aşa bilməz.",
+        "aboveBatchCeiling": "Paket üzrə mütləq maksimumu aşa bilməz.",
+        "belowMaximum": "Maksimumdan az ola bilməz.",
+        "ceilingRequired": "Mütləq maksimum göstərin, çünki bu siyasət istisnalara icazə verir.",
+        "policyReference": "Boşluqsuz 1–60 hərf, rəqəm, nöqtə, defis və ya alt xətt istifadə edin.",
+        "duplicateDailyLimit": "Eyni valyuta və qrupa iki gündəlik limit tətbiq olunur. Onlardan birini silin.",
+        "missingDailyLimit": "Xidmətlərin ödəniş etdiyi hər valyuta üçün bütün qruplar üzrə birgə gündəlik limit lazımdır. Çatışmayan: {{currencies}}."
       }
     },
     "exceptions": {

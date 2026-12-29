@@ -1,0 +1,67 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+@use '../../shared/treasury';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+h4 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+
+.tag {
+  padding: 0 8px;
+  border-radius: var(--ds-radius-sm);
+  color: var(--ds-text-1);
+  background: var(--ds-surface-alt);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.table {
+  @include treasury.table(480px);
+
+  table {
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--ds-border);
+  }
+
+  .proposed {
+    font-weight: 600;
+  }
+}
+
+.message {
+  @include treasury.message;
+
+  > div {
+    flex: 1 1 240px;
+  }
+
+  p,
+  ul {
+    margin: 4px 0 0;
+  }
+}
+
+.empty {
+  @include treasury.empty;
+}

@@ -35,7 +35,10 @@ export type TreasuryCodeGroup =
   | 'issue'
   | 'stage'
   | 'result'
-  | 'decision';
+  | 'decision'
+  | 'configuration'
+  | 'section'
+  | 'limitExceeded';
 
 /** Text of a backend code. A code this app does not know yet is shown as it came, never hidden. */
 @Pipe({ name: 'treasuryLabel', pure: false })

@@ -1,0 +1,131 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+@use '../../shared/treasury';
+
+:host,
+form,
+mat-card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+header,
+.heading {
+  @include treasury.heading;
+}
+
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+.progress {
+  height: 4px;
+}
+
+mat-card {
+  @include treasury.panel;
+
+  padding: 0;
+}
+
+.message {
+  @include treasury.message;
+
+  > div {
+    flex: 1 1 240px;
+  }
+
+  ul {
+    margin: 4px 0 0;
+  }
+}
+
+.secondary {
+  display: block;
+  color: var(--ds-text-2);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.rules {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 32px;
+
+  > mat-form-field {
+    flex: 1 1 288px;
+  }
+
+  > div {
+    flex: 2 1 288px;
+  }
+}
+
+.scope {
+  @include treasury.columns(288px);
+
+  align-items: start;
+}
+
+.label {
+  color: var(--ds-text-2);
+  font-size: 0.8125rem;
+}
+
+.invalid {
+  color: var(--ds-alert);
+}
+
+mat-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* The three steps of a limit side by side, so that a warning is never read as a maximum. */
+.tiers {
+  @include treasury.columns(296px);
+}
+
+.tier {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--ds-border);
+  border-top: 4px solid var(--ds-border-strong);
+  border-radius: var(--ds-radius);
+
+  &.warning {
+    border-top-color: var(--ds-partial);
+  }
+
+  &.maximum {
+    border-top-color: var(--ds-blue-600);
+  }
+
+  &.ceiling {
+    border-top-color: var(--ds-alert);
+  }
+}
+
+.add-daily-limit {
+  align-self: start;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

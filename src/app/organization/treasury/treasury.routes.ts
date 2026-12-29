@@ -8,9 +8,13 @@
 
 import { Routes } from '@angular/router';
 
+import { unsavedChangesGuard } from 'app/shared/unsaved-changes/unsaved-changes.guard';
 import { AuthorizationDetailComponent } from './authorization-detail/authorization-detail.component';
 import { AuthorizationInboxComponent } from './authorization-inbox/authorization-inbox.component';
 import { BatchDetailComponent } from './batch-detail/batch-detail.component';
+import { ConfigurationVersionComponent } from './configuration/configuration-version/configuration-version.component';
+import { PolicyEditorComponent } from './configuration/policy-editor/policy-editor.component';
+import { TreasuryConfigurationComponent } from './configuration/treasury-configuration.component';
 import { TreasuryDashboardComponent } from './treasury-dashboard/treasury-dashboard.component';
 import { treasuryGuard } from './treasury-access';
 import { TreasuryComponent } from './treasury.component';
@@ -51,6 +55,29 @@ export const TREASURY_ROUTES: Routes = [
               title: 'treasury.detail.title',
               breadcrumb: 'treasury.detail.title',
               reuseByParam: 'authorizationId'
+            }
+          }
+        ]
+      },
+      {
+        path: 'configuration',
+        data: { title: 'treasury.nav.configuration', breadcrumb: 'treasury.nav.configuration' },
+        children: [
+          { path: '', component: TreasuryConfigurationComponent },
+          {
+            path: 'edit',
+            component: PolicyEditorComponent,
+            canActivate: [treasuryGuard('UPDATE_TREASURY_CONFIGURATION')],
+            canDeactivate: [unsavedChangesGuard],
+            data: { title: 'treasury.configuration.editor.title', breadcrumb: 'treasury.configuration.editor.title' }
+          },
+          {
+            path: 'versions/:version',
+            component: ConfigurationVersionComponent,
+            data: {
+              title: 'treasury.configuration.history.title',
+              breadcrumb: 'treasury.configuration.history.title',
+              reuseByParam: 'version'
             }
           }
         ]

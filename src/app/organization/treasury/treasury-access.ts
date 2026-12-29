@@ -16,7 +16,10 @@ export type TreasuryPermission =
   | 'CREATE_TREASURY_BATCH'
   | 'APPROVE_TREASURY_BATCH'
   | 'APPROVE_TREASURY_EXCEPTION'
-  | 'PROCESS_TREASURY_BATCH';
+  | 'PROCESS_TREASURY_BATCH'
+  | 'UPDATE_TREASURY_CONFIGURATION'
+  | 'APPROVE_TREASURY_CONFIGURATION'
+  | 'READ_USER';
 
 /**
  * Same rules as the backend. Unlike `mifosxHasPermission`, this also holds where the app does not

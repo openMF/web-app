@@ -14770,7 +14770,8 @@
     "nav": {
       "dashboard": "Dashboard",
       "inbox": "Authorization Inbox",
-      "exceptions": "Executive exceptions"
+      "exceptions": "Executive exceptions",
+      "configuration": "Limits and rules"
     },
     "filters": {
       "all": "All",
@@ -14814,7 +14815,9 @@
       "loanNumber": "Loan no. {{id}}",
       "destination": "Destination account",
       "exceededLimits": "Exceeded limits",
-      "exceptionReason": "Reason for the exception"
+      "exceptionReason": "Reason for the exception",
+      "userNumber": "User {{id}}",
+      "you": "you"
     },
     "errors": {
       "load": "The information could not be loaded.",
@@ -15218,6 +15221,193 @@
         "REVIEW_REQUIRED": "Needs review",
         "FAILED": "Failed",
         "NOT_RUN": "Not executed"
+      },
+      "configuration": {
+        "PENDING_APPROVAL": "Pending approval",
+        "APPROVED": "Approved",
+        "REJECTED": "Rejected"
+      },
+      "limitExceeded": {
+        "PROHIBITED": "Prohibit",
+        "EXCEPTION_APPROVAL": "Allow with executive approval"
+      },
+      "section": {
+        "schemaVersion": "Format version",
+        "treasuryEnabled": "Treasury operations on or off",
+        "businessTimezone": "Business time zone",
+        "currencies": "Currencies",
+        "hostToHost": "Host-to-host connection",
+        "dailyBatch": "Daily batch schedule",
+        "accounts": "Accounts",
+        "services": "Services",
+        "classificationRules": "Classification rules",
+        "dailyLimits": "Daily limits",
+        "authorization": "Authorization rules",
+        "stp": "STP connection",
+        "reconciliation": "Reconciliation"
+      }
+    },
+    "configuration": {
+      "title": "Limits and authorization rules",
+      "description": "Limits decide the risk color of a batch and the signatures it needs. Changing a limit also takes two people.",
+      "propose": "Propose a change",
+      "loading": "Loading the configuration",
+      "back": "Back to limits and rules",
+      "inForce": "Policy in force",
+      "version": "Version {{version}}",
+      "notStated": "Not stated",
+      "none": "No configuration has been approved yet, so no batch can be submitted. The first one has to be set up through the API, with its accounts and services.",
+      "disabled": "Treasury operations are turned off in this configuration.",
+      "fields": {
+        "version": "Version",
+        "status": "Status",
+        "maker": "Proposed by",
+        "checker": "Decided by",
+        "reason": "Reason",
+        "changes": "Changes",
+        "currencies": "Currencies",
+        "policyReference": "Policy reference",
+        "limitExceeded": "When a batch exceeds a maximum",
+        "maximumTransactionAmount": "Maximum per transaction",
+        "maximumBatchAmount": "Maximum per batch",
+        "warningBatchAmount": "Warning per batch",
+        "maximumBatchItems": "Maximum transactions per batch",
+        "ceilingTransactionAmount": "Absolute maximum per transaction",
+        "ceilingBatchAmount": "Absolute maximum per batch",
+        "ceilingBatchItems": "Absolute maximum of transactions per batch",
+        "warningAmount": "Warning amount",
+        "maximumAmount": "Maximum amount",
+        "maximumOperations": "Maximum transactions",
+        "ceilingAmount": "Absolute maximum amount",
+        "ceilingOperations": "Absolute maximum of transactions"
+      },
+      "tiers": {
+        "warning": "Warning",
+        "warningHint": "From this amount the checker has to leave a comment.",
+        "maximum": "Maximum",
+        "maximumHint": "Above it, a batch follows the rule for exceeded limits.",
+        "ceiling": "Absolute maximum",
+        "ceilingHint": "Nobody can approve a batch above it."
+      },
+      "rules": {
+        "title": "Authorization rules",
+        "referenceHint": "Your institution's name for this policy",
+        "effect": {
+          "PROHIBITED": "The maximum is final: a batch above it cannot be submitted, and absolute maximums are not used.",
+          "EXCEPTION_APPROVAL": "A batch above a maximum needs a checker and then an executive. An absolute maximum still cannot be exceeded."
+        }
+      },
+      "services": {
+        "title": "Limits per service",
+        "description": "Amounts are in the currency of the account each service pays from.",
+        "empty": "This configuration has no services."
+      },
+      "daily": {
+        "title": "Daily limits",
+        "description": "Everything submitted for one business date ({{timezone}}). Currencies are never added together.",
+        "allGroups": "All groups together",
+        "empty": "No daily limit is stated, so batches cannot be submitted.",
+        "number": "Daily limit {{number}}",
+        "add": "Add a daily limit",
+        "remove": "Remove",
+        "removeNumber": "Remove daily limit {{number}}"
+      },
+      "signatures": {
+        "title": "Signatures each color requires",
+        "GREEN": "The maker and one checker.",
+        "AMBER": "The maker and one checker, who reviews it more closely and leaves a comment.",
+        "RED_PROHIBITED": "Nobody can approve it: under this policy a batch above a maximum cannot be submitted.",
+        "RED_EXCEPTION_APPROVAL": "The maker, a checker and an executive, three different people. Above an absolute maximum, or once the request is outdated, nobody can approve it.",
+        "UNAVAILABLE": "A limit is missing. That does not mean unlimited: the batch cannot be submitted."
+      },
+      "pending": {
+        "title": "Version {{version}} is waiting for approval.",
+        "notInForce": "Its values are not in force.",
+        "review": "Review the proposal"
+      },
+      "history": {
+        "title": "Version history",
+        "inForce": "In force",
+        "changes": "Changed values: {{count}}",
+        "first": "First configuration",
+        "otherSections": "Also changes other settings",
+        "older": "Show older versions ({{count}})",
+        "empty": "There are no versions yet."
+      },
+      "changes": {
+        "setting": "Setting",
+        "previous": "Approved before",
+        "proposed": "Proposed",
+        "added": "New",
+        "removed": "Removed",
+        "none": "No limit or authorization rule changes.",
+        "comparedWith": "Compared with version {{version}}, the one approved before it.",
+        "otherTitle": "Other settings change too",
+        "other": "This version also changes the following settings. Their values are not shown here; check them with whoever proposed it before you sign."
+      },
+      "blocked": {
+        "none": "There is no approved configuration to start from.",
+        "pending": "A proposal is already waiting for approval. It has to be decided before another one can be made.",
+        "incomplete": "The server did not send the complete configuration. Proposing a change now could erase settings, so editing is blocked."
+      },
+      "editor": {
+        "title": "Propose other limits and rules",
+        "description": "Based on version {{version}}. Everything you do not change here stays as it is.",
+        "review": "Review the change",
+        "checkAgain": "Check again",
+        "startAgain": "Discard and load the current policy"
+      },
+      "review": {
+        "title": "Review the proposal",
+        "description": "It would replace version {{version}}.",
+        "notInForce": "The proposal takes effect only when another user approves it. Until then the current policy stays in force.",
+        "back": "Keep editing",
+        "submit": "Submit for approval"
+      },
+      "decision": {
+        "approveTitle": "Approve version {{version}}",
+        "rejectTitle": "Reject version {{version}}",
+        "approve": "Approve",
+        "reject": "Reject",
+        "approveEffect": "The new policy takes effect at once. Batches that have not been sent yet must then be built and signed again, even those that are already authorized.",
+        "rejectEffect": "The policy in force does not change.",
+        "own": "You proposed this version, so another user has to decide about it.",
+        "noPermission": "This version is waiting for a user who may approve configurations."
+      },
+      "notices": {
+        "proposed": "The proposal was submitted and is waiting for approval. The current policy stays in force.",
+        "APPROVED": "The version was approved and is now in force.",
+        "REJECTED": "The proposal was rejected. The policy in force has not changed.",
+        "invalid": "Correct the marked values first.",
+        "unchanged": "Nothing has changed, so there is nothing to propose.",
+        "checking": "The server did not answer. Checking whether it recorded the request…",
+        "notRecorded": "The proposal was not recorded. You can submit it again.",
+        "notDecided": "The decision was not recorded. You can decide again.",
+        "unverified": "The server did not answer, so it is not known whether the request was recorded. Check before trying again.",
+        "signInChanged": "Your sign-in changed. Open this page again before you continue."
+      },
+      "refused": {
+        "pending": "Another proposal is already waiting for approval. Yours was not recorded.",
+        "selfApproval": "Whoever proposed a version cannot decide about it.",
+        "notFound": "This version does not exist.",
+        "invalid": "The server refused these values. Nothing was recorded.",
+        "forbidden": "You do not have permission to do this.",
+        "outdated": "Someone else changed the configuration in the meantime. Nothing was recorded; review its current state.",
+        "other": "The server refused the request. Nothing was recorded."
+      },
+      "errors": {
+        "required": "Enter a value.",
+        "amount": "Enter an amount above zero with digits and a decimal point only, such as 1500000.50.",
+        "precision": "The currency does not have that many decimal places.",
+        "count": "Enter a whole number above zero.",
+        "aboveBatchMaximum": "It cannot exceed the maximum per batch.",
+        "aboveMaximum": "It cannot exceed the maximum amount.",
+        "aboveBatchCeiling": "It cannot exceed the absolute maximum per batch.",
+        "belowMaximum": "It cannot be below the maximum.",
+        "ceilingRequired": "State an absolute maximum, because this policy allows exceptions.",
+        "policyReference": "Use 1 to 60 letters, digits, dots, hyphens or underscores, without spaces.",
+        "duplicateDailyLimit": "Two daily limits apply to the same currency and group. Remove one of them.",
+        "missingDailyLimit": "Every currency that services pay in needs a daily limit for all groups together. Missing: {{currencies}}."
       }
     },
     "exceptions": {

@@ -14635,7 +14635,8 @@
     "nav": {
       "dashboard": "Übersicht",
       "inbox": "Freigabe-Posteingang",
-      "exceptions": "Ausnahmen der Geschäftsleitung"
+      "exceptions": "Ausnahmen der Geschäftsleitung",
+      "configuration": "Limits und Regeln"
     },
     "filters": {
       "all": "Alle",
@@ -14679,7 +14680,9 @@
       "loanNumber": "Kredit Nr. {{id}}",
       "destination": "Zielkonto",
       "exceededLimits": "Überschrittene Limits",
-      "exceptionReason": "Grund der Ausnahme"
+      "exceptionReason": "Grund der Ausnahme",
+      "userNumber": "Benutzer {{id}}",
+      "you": "Sie"
     },
     "errors": {
       "load": "Die Informationen konnten nicht geladen werden.",
@@ -15083,6 +15086,193 @@
         "REVIEW_REQUIRED": "Prüfung nötig",
         "FAILED": "Fehlgeschlagen",
         "NOT_RUN": "Nicht ausgeführt"
+      },
+      "configuration": {
+        "PENDING_APPROVAL": "Genehmigung ausstehend",
+        "APPROVED": "Genehmigt",
+        "REJECTED": "Abgelehnt"
+      },
+      "limitExceeded": {
+        "PROHIBITED": "Verbieten",
+        "EXCEPTION_APPROVAL": "Mit Genehmigung der Geschäftsleitung zulassen"
+      },
+      "section": {
+        "schemaVersion": "Formatversion",
+        "treasuryEnabled": "Aktivierung der Treasury-Vorgänge",
+        "businessTimezone": "Geschäftszeitzone",
+        "currencies": "Währungen",
+        "hostToHost": "Host-to-Host-Verbindung",
+        "dailyBatch": "Zeitplan des Tagesstapels",
+        "accounts": "Konten",
+        "services": "Dienste",
+        "classificationRules": "Klassifizierungsregeln",
+        "dailyLimits": "Tageslimits",
+        "authorization": "Autorisierungsregeln",
+        "stp": "STP-Verbindung",
+        "reconciliation": "Abstimmung"
+      }
+    },
+    "configuration": {
+      "title": "Limits und Autorisierungsregeln",
+      "description": "Limits bestimmen die Risikofarbe eines Stapels und die nötigen Unterschriften. Auch die Änderung eines Limits erfordert zwei Personen.",
+      "propose": "Änderung vorschlagen",
+      "loading": "Konfiguration wird geladen",
+      "back": "Zurück zu Limits und Regeln",
+      "inForce": "Geltende Richtlinie",
+      "version": "Version {{version}}",
+      "notStated": "Nicht festgelegt",
+      "none": "Es wurde noch keine Konfiguration genehmigt, daher können keine Stapel eingereicht werden. Die erste muss über die API mit ihren Konten und Diensten angelegt werden.",
+      "disabled": "Treasury-Vorgänge sind in dieser Konfiguration deaktiviert.",
+      "fields": {
+        "version": "Version",
+        "status": "Status",
+        "maker": "Vorgeschlagen von",
+        "checker": "Entschieden von",
+        "reason": "Grund",
+        "changes": "Änderungen",
+        "currencies": "Währungen",
+        "policyReference": "Referenz der Richtlinie",
+        "limitExceeded": "Wenn ein Stapel ein Maximum überschreitet",
+        "maximumTransactionAmount": "Höchstbetrag je Transaktion",
+        "maximumBatchAmount": "Höchstbetrag je Stapel",
+        "warningBatchAmount": "Warnbetrag je Stapel",
+        "maximumBatchItems": "Höchstzahl der Transaktionen je Stapel",
+        "ceilingTransactionAmount": "Absolutes Maximum je Transaktion",
+        "ceilingBatchAmount": "Absolutes Maximum je Stapel",
+        "ceilingBatchItems": "Absolutes Maximum der Transaktionen je Stapel",
+        "warningAmount": "Warnbetrag",
+        "maximumAmount": "Höchstbetrag",
+        "maximumOperations": "Höchstzahl der Transaktionen",
+        "ceilingAmount": "Absoluter Höchstbetrag",
+        "ceilingOperations": "Absolutes Maximum der Transaktionen"
+      },
+      "tiers": {
+        "warning": "Warnung",
+        "warningHint": "Ab diesem Betrag muss der Prüfer einen Kommentar hinterlassen.",
+        "maximum": "Maximum",
+        "maximumHint": "Darüber gilt für den Stapel die Regel für überschrittene Limits.",
+        "ceiling": "Absolutes Maximum",
+        "ceilingHint": "Niemand kann einen Stapel darüber genehmigen."
+      },
+      "rules": {
+        "title": "Autorisierungsregeln",
+        "referenceHint": "Bezeichnung dieser Richtlinie in Ihrem Institut",
+        "effect": {
+          "PROHIBITED": "Das Maximum ist endgültig: Ein Stapel darüber kann nicht eingereicht werden, und absolute Maxima werden nicht verwendet.",
+          "EXCEPTION_APPROVAL": "Ein Stapel über einem Maximum benötigt einen Prüfer und danach die Geschäftsleitung. Ein absolutes Maximum kann auch dann nicht überschritten werden."
+        }
+      },
+      "services": {
+        "title": "Limits je Dienst",
+        "description": "Die Beträge gelten in der Währung des Kontos, von dem der jeweilige Dienst zahlt.",
+        "empty": "Diese Konfiguration enthält keine Dienste."
+      },
+      "daily": {
+        "title": "Tageslimits",
+        "description": "Alles, was für ein Buchungsdatum eingereicht wird ({{timezone}}). Währungen werden nie zusammengezählt.",
+        "allGroups": "Alle Gruppen zusammen",
+        "empty": "Es ist kein Tageslimit festgelegt, daher können keine Stapel eingereicht werden.",
+        "number": "Tageslimit {{number}}",
+        "add": "Tageslimit hinzufügen",
+        "remove": "Entfernen",
+        "removeNumber": "Tageslimit {{number}} entfernen"
+      },
+      "signatures": {
+        "title": "Erforderliche Unterschriften je Farbe",
+        "GREEN": "Der Ersteller und ein Prüfer.",
+        "AMBER": "Der Ersteller und ein Prüfer, der ihn genauer prüft und einen Kommentar hinterlässt.",
+        "RED_PROHIBITED": "Niemand kann ihn genehmigen: Nach dieser Richtlinie kann ein Stapel über einem Maximum nicht eingereicht werden.",
+        "RED_EXCEPTION_APPROVAL": "Der Ersteller, ein Prüfer und die Geschäftsleitung, drei verschiedene Personen. Über einem absoluten Maximum oder bei einer veralteten Anfrage kann ihn niemand genehmigen.",
+        "UNAVAILABLE": "Ein Limit fehlt. Das bedeutet nicht unbegrenzt: Der Stapel kann nicht eingereicht werden."
+      },
+      "pending": {
+        "title": "Version {{version}} wartet auf Genehmigung.",
+        "notInForce": "Ihre Werte gelten noch nicht.",
+        "review": "Vorschlag prüfen"
+      },
+      "history": {
+        "title": "Versionsverlauf",
+        "inForce": "In Kraft",
+        "changes": "Geänderte Werte: {{count}}",
+        "first": "Erste Konfiguration",
+        "otherSections": "Ändert auch andere Einstellungen",
+        "older": "Ältere Versionen anzeigen ({{count}})",
+        "empty": "Es gibt noch keine Versionen."
+      },
+      "changes": {
+        "setting": "Einstellung",
+        "previous": "Zuvor genehmigt",
+        "proposed": "Vorgeschlagen",
+        "added": "Neu",
+        "removed": "Entfernt",
+        "none": "Weder ein Limit noch eine Autorisierungsregel ändert sich.",
+        "comparedWith": "Verglichen mit Version {{version}}, die zuvor genehmigt wurde.",
+        "otherTitle": "Auch andere Einstellungen ändern sich",
+        "other": "Diese Version ändert auch die folgenden Einstellungen. Ihre Werte werden hier nicht angezeigt; klären Sie sie vor der Unterschrift mit der Person, die den Vorschlag gemacht hat."
+      },
+      "blocked": {
+        "none": "Es gibt keine genehmigte Konfiguration als Ausgangspunkt.",
+        "pending": "Ein Vorschlag wartet bereits auf Genehmigung. Darüber muss entschieden werden, bevor ein weiterer möglich ist.",
+        "incomplete": "Der Server hat nicht die vollständige Konfiguration gesendet. Ein Änderungsvorschlag könnte jetzt Einstellungen löschen, daher ist die Bearbeitung gesperrt."
+      },
+      "editor": {
+        "title": "Andere Limits und Regeln vorschlagen",
+        "description": "Auf Grundlage von Version {{version}}. Alles, was Sie hier nicht ändern, bleibt unverändert.",
+        "review": "Änderung prüfen",
+        "checkAgain": "Erneut prüfen",
+        "startAgain": "Verwerfen und aktuelle Richtlinie laden"
+      },
+      "review": {
+        "title": "Vorschlag prüfen",
+        "description": "Er würde Version {{version}} ersetzen.",
+        "notInForce": "Der Vorschlag wird erst wirksam, wenn ein anderer Benutzer ihn genehmigt. Bis dahin gilt die aktuelle Richtlinie.",
+        "back": "Weiter bearbeiten",
+        "submit": "Zur Genehmigung einreichen"
+      },
+      "decision": {
+        "approveTitle": "Version {{version}} genehmigen",
+        "rejectTitle": "Version {{version}} ablehnen",
+        "approve": "Genehmigen",
+        "reject": "Ablehnen",
+        "approveEffect": "Die neue Richtlinie gilt sofort. Stapel, die noch nicht an die Bank gesendet wurden, müssen dann neu erstellt und erneut unterzeichnet werden, auch wenn sie bereits autorisiert sind.",
+        "rejectEffect": "Die geltende Richtlinie ändert sich nicht.",
+        "own": "Sie haben diese Version vorgeschlagen, daher muss ein anderer Benutzer darüber entscheiden.",
+        "noPermission": "Diese Version wartet auf einen Benutzer, der Konfigurationen genehmigen darf."
+      },
+      "notices": {
+        "proposed": "Der Vorschlag wurde eingereicht und wartet auf Genehmigung. Die aktuelle Richtlinie gilt weiter.",
+        "APPROVED": "Die Version wurde genehmigt und ist jetzt in Kraft.",
+        "REJECTED": "Der Vorschlag wurde abgelehnt. Die geltende Richtlinie hat sich nicht geändert.",
+        "invalid": "Korrigieren Sie zuerst die markierten Werte.",
+        "unchanged": "Es hat sich nichts geändert, daher gibt es nichts vorzuschlagen.",
+        "checking": "Der Server hat nicht geantwortet. Es wird geprüft, ob er die Anfrage gespeichert hat …",
+        "notRecorded": "Der Vorschlag wurde nicht gespeichert. Sie können ihn erneut einreichen.",
+        "notDecided": "Die Entscheidung wurde nicht gespeichert. Sie können erneut entscheiden.",
+        "unverified": "Der Server hat nicht geantwortet, daher ist unklar, ob die Anfrage gespeichert wurde. Prüfen Sie das, bevor Sie es erneut versuchen.",
+        "signInChanged": "Ihre Anmeldesitzung hat sich geändert. Öffnen Sie diese Seite erneut, bevor Sie fortfahren."
+      },
+      "refused": {
+        "pending": "Ein anderer Vorschlag wartet bereits auf Genehmigung. Ihrer wurde nicht gespeichert.",
+        "selfApproval": "Wer eine Version vorgeschlagen hat, kann nicht darüber entscheiden.",
+        "notFound": "Diese Version existiert nicht.",
+        "invalid": "Der Server hat diese Werte abgelehnt. Es wurde nichts gespeichert.",
+        "forbidden": "Sie sind dazu nicht berechtigt.",
+        "outdated": "Inzwischen hat jemand anderes die Konfiguration geändert. Es wurde nichts gespeichert; prüfen Sie den aktuellen Stand.",
+        "other": "Der Server hat die Anfrage abgelehnt. Es wurde nichts gespeichert."
+      },
+      "errors": {
+        "required": "Geben Sie einen Wert ein.",
+        "amount": "Geben Sie einen Betrag über null nur mit Ziffern und Dezimalpunkt ein, zum Beispiel 1500000.50.",
+        "precision": "Die Währung hat nicht so viele Nachkommastellen.",
+        "count": "Geben Sie eine ganze Zahl über null ein.",
+        "aboveBatchMaximum": "Darf den Höchstbetrag je Stapel nicht überschreiten.",
+        "aboveMaximum": "Darf den Höchstbetrag nicht überschreiten.",
+        "aboveBatchCeiling": "Darf das absolute Maximum je Stapel nicht überschreiten.",
+        "belowMaximum": "Darf nicht unter dem Maximum liegen.",
+        "ceilingRequired": "Legen Sie ein absolutes Maximum fest, da diese Richtlinie Ausnahmen zulässt.",
+        "policyReference": "Verwenden Sie 1 bis 60 Buchstaben, Ziffern, Punkte, Bindestriche oder Unterstriche ohne Leerzeichen.",
+        "duplicateDailyLimit": "Zwei Tageslimits gelten für dieselbe Währung und Gruppe. Entfernen Sie eines davon.",
+        "missingDailyLimit": "Jede Währung, in der Dienste zahlen, benötigt ein Tageslimit für alle Gruppen zusammen. Es fehlen: {{currencies}}."
       }
     },
     "exceptions": {
