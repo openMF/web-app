@@ -11,6 +11,7 @@ import { TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of, Subject, throwError } from 'rxjs';
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { Dates } from 'app/core/utils/dates';
 import { OrganizationService } from 'app/organization/organization.service';
 import { SettingsService } from 'app/settings/settings.service';
@@ -136,5 +137,17 @@ describe('SettleCashComponent', () => {
     component.submit();
 
     expect(settleCash).toHaveBeenCalledTimes(2);
+  });
+
+  it('says so when the cash waits for approval', () => {
+    const held = { commandId: 9, rollbackTransaction: true };
+    const { component, router, route } = createComponent(jest.fn().mockReturnValue(of(held)));
+    const handle = jest.spyOn(TestBed.inject(PendingApprovalService), 'handle').mockReturnValue(true);
+    fillForm(component, 100);
+
+    component.submit();
+
+    expect(handle).toHaveBeenCalledWith(held);
+    expect(router.navigate).toHaveBeenCalledWith(['../'], { relativeTo: route });
   });
 });

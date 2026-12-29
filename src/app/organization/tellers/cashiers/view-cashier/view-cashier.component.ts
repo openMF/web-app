@@ -17,6 +17,7 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 import { MatDialog } from '@angular/material/dialog';
 
 /** Custom Services */
+import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
 import { OrganizationService } from 'app/organization/organization.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { DateFormatPipe } from '../../../../pipes/date-format.pipe';
@@ -39,6 +40,7 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 export class ViewCashierComponent {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private pendingApproval = inject(PendingApprovalService);
   private organizationService = inject(OrganizationService);
   private destroyRef = inject(DestroyRef);
   dialog = inject(MatDialog);
@@ -71,7 +73,11 @@ export class ViewCashierComponent {
         this.organizationService
           .deleteCashier(this.cashierData.tellerId, this.cashierData.id)
           .pipe(take(1))
-          .subscribe(() => {
+          .subscribe((result) => {
+            // A held delete leaves the cashier in place, so the page stays open.
+            if (this.pendingApproval.handle(result)) {
+              return;
+            }
             this.router.navigate(['../'], { relativeTo: this.route });
           });
       }
