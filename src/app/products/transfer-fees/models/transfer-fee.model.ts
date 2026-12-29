@@ -7,7 +7,7 @@
  */
 
 export interface TransferFee {
-  id?: number;
+  id: number;
   transferType: string;
   currencyCode: string;
   transferMode?: string | null;

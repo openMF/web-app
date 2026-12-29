@@ -91,7 +91,6 @@ import { RecurringDepositProductResolver } from './recurring-deposit-products/re
 import { ChargesResolver } from './charges/charges.resolver';
 import { ChargeResolver } from './charges/charge.resolver';
 import { ChargesTemplateResolver } from './charges/charges-template.resolver';
-import { TransferFeesResolver } from './transfer-fees/transfer-fees.resolver';
 import { TransferFeeResolver } from './transfer-fees/transfer-fee.resolver';
 import { FixedDepositProductsResolver } from './fixed-deposit-products/fixed-deposit-products.resolver';
 import { FixedDepositProductsTemplateResolver } from './fixed-deposit-products/fixed-deposit-products-template.resolver';
@@ -104,8 +103,6 @@ import { LoanRateResolver } from './loan-rates/loan-rate.resolver';
 import { LoanRatesResolver } from './loan-rates/loan-rates.resolver';
 import { FloatingRateResolver } from './floating-rates/floating-rate.resolver';
 import { ViewProductMixResolver } from './products-mix/view-product-mix/view-product-mix.resolver';
-import { ManageTaxComponentsResolver } from './manage-tax-components/manage-tax-components.resolver';
-import { ManageTaxGroupsResolver } from './manage-tax-groups/manage-tax-groups.resolver';
 import { TaxComponentResolver } from './manage-tax-components/tax-component.resolver';
 import { TaxComponentTemplateResolver } from './manage-tax-components/tax-component-template.resolver';
 import { EditChargeComponent } from './charges/edit-charge/edit-charge.component';
@@ -124,7 +121,6 @@ import { ChargesTemplateAndResolver } from './charges/charges-template-and-resol
 import { EditFixedDepositProductComponent } from './fixed-deposit-products/edit-fixed-deposit-product/edit-fixed-deposit-product.component';
 import { FixedDepositProductAndTemplateResolver } from './fixed-deposit-products/edit-fixed-deposit-product/fixed-deposit-product-and-template.resolver';
 import { CollateralResolver } from './collaterals/collateral.resolver';
-import { CollateralsResolver } from './collaterals/collaterals.resolver';
 import { CollateralTemplateResolver } from './collaterals/collaterals-template.resolver';
 import { ManageDelinquencyBucketsComponent } from './manage-delinquency-buckets/manage-delinquency-buckets.component';
 import { DelinquencyBucketComponent } from './manage-delinquency-buckets/delinquency-bucket/delinquency-bucket.component';
@@ -605,10 +601,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: TransferFeesComponent,
-              resolve: {
-                transferFees: TransferFeesResolver
-              }
+              component: TransferFeesComponent
             },
             {
               path: 'create',
@@ -652,10 +645,7 @@ const routes: Routes = [
               children: [
                 {
                   path: '',
-                  component: ManageTaxComponentsComponent,
-                  resolve: {
-                    taxComponents: ManageTaxComponentsResolver
-                  }
+                  component: ManageTaxComponentsComponent
                 },
                 {
                   path: 'create',
@@ -691,10 +681,7 @@ const routes: Routes = [
               children: [
                 {
                   path: '',
-                  component: ManageTaxGroupsComponent,
-                  resolve: {
-                    taxGroups: ManageTaxGroupsResolver
-                  }
+                  component: ManageTaxGroupsComponent
                 },
                 {
                   path: 'create',
@@ -1145,10 +1132,7 @@ const routes: Routes = [
             },
             {
               path: '',
-              component: CollateralsComponent,
-              resolve: {
-                collaterals: CollateralsResolver
-              }
+              component: CollateralsComponent
             },
             {
               path: ':id',
@@ -1290,14 +1274,11 @@ const routes: Routes = [
     ChargeResolver,
     ChargesTemplateAndResolver,
     ChargesTemplateResolver,
-    TransferFeesResolver,
     TransferFeeResolver,
     FixedDepositProductsResolver,
     FixedDepositProductsTemplateResolver,
     ProductsMixResolver,
     ViewProductMixResolver,
-    ManageTaxComponentsResolver,
-    ManageTaxGroupsResolver,
     TaxComponentResolver,
     FloatingRateResolver,
     FloatingRatesResolver,
@@ -1317,7 +1298,6 @@ const routes: Routes = [
     FixedDepositProductAndTemplateResolver,
     FloatingRatesResolver,
     CollateralResolver,
-    CollateralsResolver,
     CollateralTemplateResolver,
     DelinquencyRangeComponentsResolver,
     DelinquencyBucketComponentsResolver,

@@ -1,0 +1,407 @@
+/**
+ * Copyright since 2025 Mifos Initiative
+ *
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/.
+ */
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.list-page {
+  --list-page-accent: var(--brand-primary-500, #1074b9);
+  --list-page-active: #2e7d32;
+
+  padding: 24px 16px;
+  color: var(--ds-text-1);
+}
+
+// The dark theme reuses the light brand hue, which is too dim on the dark surface,
+// so lighten it toward the text colour.
+:host-context(.dark-theme) .list-page {
+  --list-page-accent: color-mix(in srgb, var(--brand-primary-100, #5ba2ec) 60%, var(--mat-app-text-color, #fff));
+  --list-page-active: #81c784;
+}
+
+// The lightened accent needs dark text on the selected chip.
+:host-context(.dark-theme) .list-page-chips .mat-mdc-chip {
+  --mat-chip-selected-label-text-color: var(--ds-blue-20, #0d1f35);
+}
+
+.list-page-icon-start {
+  margin-inline-end: 8px;
+}
+
+// ===== Summary =====
+.list-page-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  margin-bottom: 16px;
+  border: 1px solid var(--ds-border);
+  border-inline-start: 4px solid var(--list-page-accent);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.list-page-summary-icon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  color: var(--list-page-accent);
+  background-color: color-mix(in srgb, var(--list-page-accent) 12%, transparent);
+  font-size: 18px;
+}
+
+.list-page-summary-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.list-page-summary-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.list-page-summary-count {
+  margin: 4px 0 0;
+  color: var(--ds-text-2);
+}
+
+.list-page-chips .mat-mdc-chip {
+  --mat-chip-container-height: 32px;
+  --mat-chip-container-shape-radius: 16px;
+  --mat-chip-elevated-container-color: var(--ds-surface);
+  --mat-chip-elevated-selected-container-color: var(--list-page-accent);
+  --mat-chip-label-text-color: var(--ds-text-1);
+  --mat-chip-selected-label-text-color: var(--ds-action-on-fill, #fff);
+
+  border: 1px solid var(--ds-border);
+  font-weight: 500;
+
+  &.mat-mdc-chip-selected {
+    border-color: var(--list-page-accent);
+  }
+}
+
+.list-page-chip-count {
+  margin-inline-start: 8px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+// ===== Layout =====
+.list-page-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.list-page-card,
+.list-page-detail {
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius-lg, 12px);
+  background-color: var(--ds-surface);
+}
+
+.list-page-card {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+// ===== Search and filters =====
+.list-page-toolbar {
+  --mat-form-field-container-height: 40px;
+  --mat-form-field-container-vertical-padding: 8px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px;
+  border-bottom: 1px solid var(--ds-border);
+}
+
+.list-page-search {
+  flex: 1 1 200px;
+  max-width: 400px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+// Material gives the fields a fixed width, which would push the chips to a second line.
+.list-page-search,
+.list-page-select {
+  ::ng-deep .mat-mdc-form-field-infix {
+    width: auto;
+    min-width: 0;
+  }
+}
+
+.list-page-search-icon {
+  padding: 0 8px 0 16px;
+  color: var(--ds-text-3);
+}
+
+.list-page-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+.list-page-select {
+  flex: 0 0 160px;
+
+  .mat-mdc-form-field {
+    width: 100%;
+    margin: 0;
+  }
+}
+
+.list-page-progress {
+  height: 4px;
+}
+
+// ===== Table =====
+.list-page-table-wrapper {
+  overflow-x: auto;
+}
+
+.list-page-table {
+  --mat-table-row-item-container-height: 64px;
+  --mat-table-header-container-height: 48px;
+
+  width: 100%;
+  background-color: transparent;
+
+  .mat-mdc-header-cell {
+    color: var(--ds-text-2);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .mat-mdc-cell {
+    padding-block: 8px;
+  }
+}
+
+.list-page-name-cell {
+  min-width: 200px;
+  overflow-wrap: anywhere;
+}
+
+.list-page-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.list-page-name-cell .list-page-value {
+  font-weight: 500;
+}
+
+.list-page-secondary {
+  display: block;
+  color: var(--ds-text-2);
+  font-size: 13px;
+}
+
+.list-page-empty {
+  color: var(--ds-text-3);
+}
+
+.list-page-actions-cell {
+  width: 56px;
+  text-align: end;
+
+  button {
+    --mat-icon-button-icon-size: 18px;
+
+    color: var(--ds-text-3);
+  }
+
+  button:hover,
+  button:focus-visible {
+    color: var(--list-page-accent);
+  }
+}
+
+// Hover gives a light tint and a faint left bar; the selected row uses a stronger
+// tint and a solid bar, so the two stay distinguishable.
+.list-page-row {
+  --list-page-row-background: transparent;
+
+  background-color: var(--list-page-row-background);
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+
+  &:hover,
+  &:focus-visible {
+    --list-page-row-background: color-mix(in srgb, var(--list-page-accent) 6%, transparent);
+
+    box-shadow: inset 4px 0 0 color-mix(in srgb, var(--list-page-accent) 40%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--list-page-accent);
+    outline-offset: -2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+.list-page-row.list-page-row-selected {
+  --list-page-row-background: color-mix(in srgb, var(--list-page-accent) 12%, transparent);
+
+  box-shadow: inset 4px 0 0 var(--list-page-accent);
+}
+
+// The dark theme stripes the rows of every table with !important, which would hide the tints.
+:host-context(.dark-theme) .list-page .list-page-table .list-page-row {
+  background-color: var(--list-page-row-background) !important;
+}
+
+// ===== Empty message =====
+.list-page-message {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 48px 16px;
+  color: var(--ds-text-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+// ===== Badges =====
+.list-page-badge {
+  --list-page-badge-tone: var(--ds-text-2);
+  --list-page-badge-bg: var(--ds-surface-alt);
+
+  display: inline-flex;
+  align-items: center;
+  padding: 0 8px;
+  min-height: 24px;
+  border-radius: 12px;
+  color: var(--list-page-badge-tone);
+  background-color: var(--list-page-badge-bg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 24px;
+  white-space: nowrap;
+}
+
+.list-page-badge-active {
+  --list-page-badge-tone: var(--list-page-active);
+  --list-page-badge-bg: color-mix(in srgb, var(--list-page-active) 12%, transparent);
+}
+
+// ===== Details panel =====
+.list-page-detail {
+  position: sticky;
+  top: 16px;
+  flex: 0 0 360px;
+  max-width: 360px;
+  padding: 16px 24px 24px;
+}
+
+.list-page-detail-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.list-page-detail-title {
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 24px;
+  overflow-wrap: anywhere;
+}
+
+.list-page-detail-list {
+  display: grid;
+  grid-template-columns: 40% auto;
+  gap: 8px 16px;
+  margin: 8px 0 0;
+
+  dt {
+    color: var(--ds-text-2);
+  }
+
+  dd {
+    margin: 0;
+    min-width: 0;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+}
+
+.list-page-detail-subtitle {
+  padding-top: 16px;
+  margin: 16px 0 8px;
+  border-top: 1px solid var(--ds-border);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.list-page-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+
+  button {
+    flex: 1;
+  }
+}
+
+// ===== Narrow screens: the details panel moves below the table =====
+@media (width <= 1100px) {
+  .list-page-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .list-page-detail {
+    position: static;
+    flex-basis: auto;
+    max-width: none;
+  }
+}
+
+@media (width <= 600px) {
+  .list-page {
+    padding: 16px 0;
+  }
+
+  .list-page-chips {
+    margin-inline-start: 0;
+  }
+
+  .list-page-select {
+    flex: 1 1 144px;
+  }
+}
