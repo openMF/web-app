@@ -7,121 +7,97 @@
  */
 
 /** Angular Imports */
-import { Component, OnInit, ViewChild, inject } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import {
-  MatTableDataSource,
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow
-} from '@angular/material/table';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { HasPermissionDirective } from '../../../directives/has-permission/has-permission.directive';
-import { MatButton } from '@angular/material/button';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { MatFormField, MatLabel } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
-import { TranslatePipe as NgxTranslatePipe } from '@ngx-translate/core';
-import { DateFormatPipe } from '../../../pipes/date-format.pipe';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+
+/** rxjs Imports */
+import { map } from 'rxjs/operators';
+
+/** Custom Imports */
+import { ListPageComponent } from 'app/shared/list-page/list-page.component';
+import { LIST_PAGE_FORMAT_PROVIDERS, ListPageFormat, dateTime } from 'app/shared/list-page/list-page-format';
+import { ListItem, ListPageConfig } from 'app/shared/list-page/list-page.model';
+import { ProductsService } from '../../products.service';
+
+interface Dividend extends ListItem {
+  productData?: { name: string };
+  dividendPeriodStartDate?: string | number[];
+  dividendPeriodEndDate?: string | number[];
+  amount?: number;
+  status?: { code: string; value: string };
+}
+
+/** Status of a dividend that was paid to the shareholders. */
+const POSTED = 'shareAccountDividendStatusType.posted';
 
 /**
  * Dividends component.
  */
 @Component({
   selector: 'mifosx-dividends-share-product',
-  templateUrl: './dividends.component.html',
-  styleUrls: ['./dividends.component.scss'],
-  imports: [
-    HasPermissionDirective,
-    MatButton,
-    RouterLink,
-    FaIconComponent,
-    MatFormField,
-    MatLabel,
-    MatInput,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator,
-    DateFormatPipe,
-    NgxTranslatePipe
-  ]
+  template: '<mifosx-list-page [config]="config" />',
+  imports: [ListPageComponent],
+  providers: LIST_PAGE_FORMAT_PROVIDERS,
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ShareProductsDividendsComponent implements OnInit {
+export class ShareProductsDividendsComponent {
   private route = inject(ActivatedRoute);
-  private router = inject(Router);
+  private productsService = inject(ProductsService);
+  private format = inject(ListPageFormat);
 
-  /** Dividends data. */
-  dividendData: any;
-  /** Columns to be displayed in dividends table. */
-  displayedColumns: string[] = [
-    'name',
-    'dividendPeriodStartDate',
-    'dividendPeriodEndDate',
-    'amount',
-    'status'
-  ];
-  /** Data source for accounting rules table. */
-  dataSource: MatTableDataSource<any>;
-
-  /** Paginator for dividends table. */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  /** Sorter for dividends table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
-
-  /**
-   * Retrieves the dividends data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   */
-  constructor() {
-    this.route.data.subscribe((data: { dividends: any }) => {
-      this.dividendData = data.dividends.pageItems;
-    });
-  }
-
-  /**
-   * Sets the dividends table.
-   */
-  ngOnInit() {
-    this.setDividends();
-  }
-
-  /**
-   * Initializes the data source, paginator and sorter for dividends table.
-   */
-  setDividends() {
-    this.dataSource = new MatTableDataSource(this.dividendData);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
-  }
-
-  showDividend(dividendId: any, status: string) {
-    const queryParams: any = { status: status };
-    this.router.navigate([dividendId], { relativeTo: this.route, queryParams: queryParams });
-  }
-
-  /**
-   * Filters data in dividends table based on passed value.
-   * @param {string} filterValue Value to filter data.
-   */
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-  }
+  readonly config: ListPageConfig<Dividend> = {
+    title: 'labels.inputs.Dividends',
+    icon: 'coins',
+    load: () =>
+      this.productsService
+        .getDividends(this.route.snapshot.paramMap.get('productId')!)
+        .pipe(map((page: { pageItems: Dividend[] }) => page.pageItems)),
+    create: { label: 'labels.buttons.Initiate Dividend', permission: 'CREATE_DIVIDEND_SHAREPRODUCT' },
+    // The View page reads the status from the address, to offer to post the dividend.
+    viewLink: (dividend) => ({ path: [dividend.id], queryParams: { status: dividend.status?.value } }),
+    columns: [
+      { id: 'name', label: 'labels.inputs.Name', value: (dividend) => dividend.productData?.name ?? '' },
+      {
+        id: 'dividendPeriodStartDate',
+        label: 'labels.inputs.Dividend Period Start Date',
+        value: (dividend) => this.format.date(dividend.dividendPeriodStartDate),
+        sortBy: (dividend) => dateTime(dividend.dividendPeriodStartDate)
+      },
+      {
+        id: 'dividendPeriodEndDate',
+        label: 'labels.inputs.Dividend Period End Date',
+        value: (dividend) => this.format.date(dividend.dividendPeriodEndDate),
+        sortBy: (dividend) => dateTime(dividend.dividendPeriodEndDate)
+      },
+      {
+        id: 'amount',
+        label: 'labels.inputs.Amount',
+        value: (dividend) => this.format.amount(dividend.amount),
+        sortBy: (dividend) => Number(dividend.amount),
+        searchBy: (dividend) => dividend.amount
+      },
+      {
+        id: 'status',
+        label: 'labels.inputs.Status',
+        value: (dividend) => dividend.status?.value ?? '',
+        badge: (dividend) => (dividend.status?.code === POSTED ? 'active' : 'pending')
+      }
+    ],
+    filters: [
+      { id: 'status', label: 'labels.inputs.Status', kind: 'chips', value: (dividend) => dividend.status?.value ?? '' }
+    ],
+    details: (dividend) => [
+      {
+        title: 'labels.heading.Details',
+        items: [
+          {
+            label: 'labels.inputs.Dividend Period Start Date',
+            value: this.format.date(dividend.dividendPeriodStartDate)
+          },
+          { label: 'labels.inputs.Dividend Period End Date', value: this.format.date(dividend.dividendPeriodEndDate) },
+          { label: 'labels.inputs.Amount', value: this.format.amount(dividend.amount) }
+        ]
+      }
+    ]
+  };
 }

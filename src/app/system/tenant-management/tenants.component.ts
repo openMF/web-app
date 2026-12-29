@@ -7,154 +7,133 @@
  */
 
 /** Angular Imports */
-import {
-  AfterViewInit,
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  OnInit,
-  ViewChild,
-  inject,
-  signal
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormControl } from '@angular/forms';
-import { MatPaginator } from '@angular/material/paginator';
-import {
-  MatCell,
-  MatCellDef,
-  MatColumnDef,
-  MatHeaderCell,
-  MatHeaderCellDef,
-  MatHeaderRow,
-  MatHeaderRowDef,
-  MatRow,
-  MatRowDef,
-  MatTable
-} from '@angular/material/table';
-import { RouterLink } from '@angular/router';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 /** rxjs Imports */
-import { debounceTime, distinctUntilChanged, merge } from 'rxjs';
+import { EMPTY, Observable } from 'rxjs';
+import { expand, reduce, tap } from 'rxjs/operators';
 
-/** Custom Services */
+/** Custom Imports */
+import { ListPageComponent } from 'app/shared/list-page/list-page.component';
+import { LIST_PAGE_FORMAT_PROVIDERS, ListPageFormat, dateTime } from 'app/shared/list-page/list-page-format';
+import { ListPageConfig } from 'app/shared/list-page/list-page.model';
 import { SettingsService } from 'app/settings/settings.service';
+import { Tenant, TenantsPage } from './models/tenant.model';
 import { TenantManagementService } from './tenant-management.service';
 
-/** Custom Models */
-import { Tenant } from './models/tenant.model';
-import { TenantsDataSource } from './tenants.datasource';
+/** The most tenants that the backend returns at once. */
+const PAGE_SIZE = 200;
 
-/** Shared Imports */
-import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
-
-/** Delay before a typed search term is sent, in milliseconds. */
-const SEARCH_DEBOUNCE = 400;
+const UNRECOGNISED = 'UNRECOGNISED';
 
 /**
- * Tenants list.
- *
- * Search, status filter and paging all happen on the server. The table is not sortable because the
- * API offers no sort parameter; rows come back in the registry's own order.
+ * Tenants component.
  */
 @Component({
   selector: 'mifosx-tenants',
-  templateUrl: './tenants.component.html',
-  styleUrls: ['./tenants.component.scss'],
-  imports: [
-    ...STANDALONE_SHARED_IMPORTS,
-    RouterLink,
-    FaIconComponent,
-    MatTable,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator
-  ],
+  template: '<mifosx-list-page [config]="config" />',
+  imports: [ListPageComponent],
+  providers: LIST_PAGE_FORMAT_PROVIDERS,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class TenantsComponent implements OnInit, AfterViewInit {
+export class TenantsComponent {
   private tenantManagementService = inject(TenantManagementService);
   private settingsService = inject(SettingsService);
-  private destroyRef = inject(DestroyRef);
+  private format = inject(ListPageFormat);
 
-  /** Columns to be displayed in the tenants table. */
-  displayedColumns: string[] = [
-    'identifier',
-    'name',
-    'status',
-    'schemaName',
-    'createdDate'
-  ];
+  // The master sign-in guards these pages, so their actions need no permission.
+  readonly config: ListPageConfig<Tenant> = {
+    title: 'labels.heading.Tenant Management',
+    icon: 'building',
+    load: () => this.loadTenants(),
+    create: { label: 'labels.buttons.Create Tenant' },
+    links: [{ label: 'labels.buttons.Edit', icon: 'edit', path: 'edit' }],
+    columns: [
+      { id: 'identifier', label: 'labels.inputs.Tenant Identifier', value: (tenant) => tenant.identifier },
+      { id: 'name', label: 'labels.inputs.Name', value: (tenant) => tenant.name },
+      {
+        id: 'schemaName',
+        label: 'labels.inputs.Schema Name',
+        value: (tenant) => tenant.connection?.schemaName ?? '',
+        hideWithDetails: true
+      },
+      {
+        id: 'createdDate',
+        label: 'labels.inputs.Created On',
+        value: (tenant) => this.format.date(tenant.createdDate),
+        sortBy: (tenant) => dateTime(tenant.createdDate)
+      },
+      {
+        id: 'status',
+        label: 'labels.inputs.Status',
+        value: (tenant) => this.status(tenant.status),
+        badge: (tenant) => (tenant.status === 'ACTIVE' ? 'active' : 'inactive')
+      }
+    ],
+    filters: [
+      {
+        id: 'status',
+        label: 'labels.inputs.Status',
+        kind: 'chips',
+        value: (tenant) => tenant.status ?? UNRECOGNISED,
+        optionLabel: (status) => this.status(status)
+      }
+    ],
+    details: (tenant) => [
+      {
+        title: 'labels.heading.Details',
+        items: [
+          { label: 'labels.inputs.Name', value: tenant.name },
+          { label: 'labels.inputs.Time Zone', value: tenant.timezoneId },
+          { label: 'labels.inputs.Description', value: tenant.description },
+          { label: 'labels.inputs.Contact Email', value: tenant.contactEmail },
+          { label: 'labels.inputs.Created On', value: this.format.date(tenant.createdDate) },
+          { label: 'labels.inputs.Updated on', value: this.format.date(tenant.lastModifiedDate) }
+        ]
+      },
+      {
+        title: 'labels.heading.Database Connection',
+        items: [
+          { label: 'labels.inputs.Schema Name', value: tenant.connection?.schemaName },
+          { label: 'labels.inputs.Schema Server', value: tenant.connection?.schemaServer },
+          { label: 'labels.inputs.Schema Server Port', value: tenant.connection?.schemaServerPort },
+          { label: 'labels.inputs.Schema Username', value: tenant.connection?.schemaUsername }
+        ]
+      }
+    ]
+  };
 
-  /** Data source for the tenants table. */
-  dataSource: TenantsDataSource;
-
-  /** Search term, matched against identifier and name. */
-  searchControl = new FormControl('');
-  /** Status to restrict the list to, empty for all. */
-  statusControl = new FormControl('');
-
-  /** Statuses offered by the backend, never hardcoded here. */
-  readonly statuses = signal<string[]>([]);
-
-  /** Paginator for the tenants table. */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-
-  ngOnInit(): void {
-    this.dataSource = new TenantsDataSource(this.tenantManagementService);
-    this.tenantManagementService.getTemplate().subscribe((template) => {
-      this.statuses.set(template.statuses ?? []);
-    });
-    this.dataSource.tenants$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((tenants: Tenant[]) => this.rememberIdentifiers(tenants));
-    this.loadTenants();
-  }
-
-  ngAfterViewInit(): void {
-    merge(
-      this.searchControl.valueChanges.pipe(debounceTime(SEARCH_DEBOUNCE), distinctUntilChanged()),
-      this.statusControl.valueChanges
-    )
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => {
-        // A narrower filter can leave the current page beyond the end of the result.
-        this.paginator.pageIndex = 0;
-        this.loadTenants();
-      });
-
-    this.paginator.page.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.loadTenants());
-  }
-
-  loadTenants(): void {
-    this.dataSource.getTenants(
-      this.searchControl.value ?? '',
-      this.statusControl.value ?? '',
-      this.paginator.pageIndex,
-      this.paginator.pageSize
+  /** Loads every page of tenants, and remembers their identifiers for the login page's tenant selector. */
+  private loadTenants(): Observable<Tenant[]> {
+    let offset = 0;
+    let total = 0;
+    const nextPage = () => this.tenantManagementService.getTenants({ offset, limit: PAGE_SIZE });
+    return nextPage().pipe(
+      expand((page) => {
+        offset += page.pageItems.length;
+        total = page.totalFilteredRecords;
+        return page.pageItems.length > 0 && offset < total ? nextPage() : EMPTY;
+      }),
+      reduce<TenantsPage, Tenant[]>(
+        (tenants, page) => [
+          ...tenants,
+          ...page.pageItems
+        ],
+        []
+      ),
+      tap((tenants) => {
+        // An incomplete list would remove the other tenants from the selector.
+        if (tenants.length > 0 && tenants.length >= total) {
+          this.settingsService.setDiscoveredTenantIdentifiers(tenants.map((tenant) => tenant.identifier));
+        }
+      })
     );
   }
 
-  /**
-   * Remembers the identifiers for the login page's tenant selector.
-   *
-   * Only a complete, unfiltered list is cached: a filtered result or one page of a longer list is
-   * not the set of tenants on this installation, and writing it would make the selector claim the
-   * others do not exist.
-   */
-  private rememberIdentifiers(tenants: Tenant[]): void {
-    const unfiltered = !this.searchControl.value && !this.statusControl.value;
-    const complete = tenants.length > 0 && tenants.length >= this.dataSource.totalRecords;
-    if (unfiltered && complete) {
-      this.settingsService.setDiscoveredTenantIdentifiers(tenants.map((tenant: Tenant) => tenant.identifier));
-    }
+  /** Name of a status. A tenant has none when its stored status is not one that the backend recognises. */
+  private status(status: string | null): string {
+    return status && status !== UNRECOGNISED
+      ? this.format.catalog(status)
+      : this.format.translate('labels.text.Unrecognised status');
   }
 }

@@ -8,55 +8,28 @@
 
 /** Angular Imports */
 import {
+  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
-  OnInit,
-  TemplateRef,
   ElementRef,
-  ViewChild,
-  AfterViewInit,
+  TemplateRef,
   inject,
-  DestroyRef
+  viewChild
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { MatDialog } from '@angular/material/dialog';
-import { FormBuilder, Validators } from '@angular/forms';
-import { take } from 'rxjs';
+import { Router } from '@angular/router';
 
-/** Custom Dialogs */
-import { FormDialogComponent } from 'app/shared/form-dialog/form-dialog.component';
-
-/** Custom Models */
-import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-base';
-import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
-
-/** Custom Services */
-import { OrganizationService } from '../organization.service';
-import { PopoverService } from '../../configuration-wizard/popover/popover.service';
-import { ConfigurationWizardService } from '../../configuration-wizard/configuration-wizard.service';
-
-/** Custom Dialog Component */
-import { ContinueSetupDialogComponent } from '../../configuration-wizard/continue-setup-dialog/continue-setup-dialog.component';
-import { MatPaginator } from '@angular/material/paginator';
-import {
-  MatTableDataSource,
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow
-} from '@angular/material/table';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { ExternalIdentifierComponent } from '../../shared/external-identifier/external-identifier.component';
+/** Custom Imports */
+import { ConfigurationWizardService } from 'app/configuration-wizard/configuration-wizard.service';
+import { PopoverService } from 'app/configuration-wizard/popover/popover.service';
+import { ListPageComponent } from 'app/shared/list-page/list-page.component';
+import { ListItem, ListPageConfig } from 'app/shared/list-page/list-page.model';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
-import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.service';
+import { OrganizationService } from '../organization.service';
+
+interface Fund extends ListItem {
+  name: string;
+  externalId?: string;
+}
 
 /**
  * Manage Funds component.
@@ -64,230 +37,65 @@ import { PendingApprovalService } from 'app/core/maker-checker/pending-approval.
 @Component({
   selector: 'mifosx-manage-funds',
   templateUrl: './manage-funds.component.html',
-  styleUrls: ['./manage-funds.component.scss'],
   imports: [
     ...STANDALONE_SHARED_IMPORTS,
-    FaIconComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    ExternalIdentifierComponent,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator
+    ListPageComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ManageFundsComponent implements OnInit, AfterViewInit {
-  private pendingApproval = inject(PendingApprovalService);
-  private route = inject(ActivatedRoute);
-  private formBuilder = inject(FormBuilder);
-  private organizationservice = inject(OrganizationService);
-  private destroyRef = inject(DestroyRef);
-  dialog = inject(MatDialog);
-  private router = inject(Router);
-  private configurationWizardService = inject(ConfigurationWizardService);
+export class ManageFundsComponent implements AfterViewInit {
+  private organizationService = inject(OrganizationService);
   private popoverService = inject(PopoverService);
+  private router = inject(Router);
+  protected configurationWizardService = inject(ConfigurationWizardService);
 
-  /** Manage Funds data. */
-  fundsData: any;
-  /** New Fund form */
-  fundForm: any;
-  /** Funds form reference */
-  @ViewChild('formRef') formRef: any;
+  private readonly list = viewChild.required(ListPageComponent);
+  /** Step of the setup wizard about the Create button. */
+  private readonly fundsStep = viewChild.required<TemplateRef<unknown>>('fundsStep');
 
-  /* Refernce of funds form */
-  @ViewChild('fundFormRef') fundFormRef: ElementRef<any>;
-  /* Template for popover on funds form */
-  @ViewChild('templateFundFormRef') templateFundFormRef: TemplateRef<any>;
-  /** Columns to be displayed in funds table. */
-  displayedColumns: string[] = [
-    'name',
-    'externalId'
-  ];
-  /** Data source for Funds table. */
-  dataSource: MatTableDataSource<any>;
-
-  /** Paginator for charges table. */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  /** Sorter for charges table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
-
-  /**
-   * Retrieves the manage funds data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route
-   * @param {FormBuilder} formBuilder Form Builder
-   * @param {OrganizationService} organizationservice Organization Service
-   * @param {MatDialog} dialog Mat Dialog
-   * @param {Router} router Router.
-   * @param {ConfigurationWizardService} configurationWizardService ConfigurationWizard Service.
-   * @param {PopoverService} popoverService PopoverService.
-   */
-  constructor() {
-    this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { funds: any }) => {
-      this.fundsData = data.funds;
-    });
-  }
-
-  ngOnInit() {
-    this.dataSource = new MatTableDataSource(this.fundsData);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
-  }
-
-  /**
-   * Filters data in charges table based on passed value.
-   * @param {string} filterValue Value to filter data.
-   */
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-  }
-
-  /**
-   * Creates the fund form.
-   */
-  createFundForm() {
-    this.fundForm = this.formBuilder.group({
-      name: [
-        '',
-        Validators.required
-      ]
-    });
-  }
-
-  /**
-   * Adds a new fund to the list.
-   */
-  addFund() {
-    const newFund = this.fundForm.value;
-    this.organizationservice
-      .createFund(newFund)
-      .pipe(take(1))
-      .subscribe((response: any) => {
-        // A fund queued for a checker does not exist yet, so it is not added to the list.
-        if (this.pendingApproval.handle(response)) {
-          this.formRef.resetForm();
-          return;
-        }
-        this.fundsData.push({
-          id: response.resourceId,
-          name: newFund.name
-        });
-        this.formRef.resetForm();
-        if (this.configurationWizardService.showManageFunds) {
-          this.configurationWizardService.showManageFunds = false;
-          this.openDialog();
-        }
-      });
-  }
-
-  /**
-   * Edits the selected fund.
-   * @param {string} fundId Fund Id.
-   * @param {string} fundContent Fund's content.
-   * @param {number} index  Index of fund.
-   */
-  editFund(fundId: string, fundContent: string, index: number) {
-    const formfields: FormfieldBase[] = [
-      new InputBase({
-        controlName: 'name',
-        label: 'Fund Content',
-        value: fundContent,
-        type: 'text',
-        required: true
-      })
-    ];
-    const data = {
-      title: 'Edit Fund',
-      layout: { addButtonText: 'Confirm' },
-      formfields: formfields
-    };
-    const editFundDialogRef = this.dialog.open(FormDialogComponent, { data });
-    editFundDialogRef.afterClosed().subscribe((response: any) => {
-      if (response.data) {
-        this.organizationservice
-          .editFund(fundId, response.data.value)
-          .pipe(take(1))
-          .subscribe(() => {
-            this.fundsData[index].name = response.data.value.name;
-          });
+  readonly config: ListPageConfig<Fund> = {
+    title: 'labels.heading.Manage Funds',
+    icon: 'sack-dollar',
+    load: () => this.organizationService.getFunds(),
+    create: { label: 'labels.buttons.Create Fund', permission: 'CREATE_FUND' },
+    editPermission: 'UPDATE_FUND',
+    columns: [
+      { id: 'name', label: 'labels.inputs.name', value: (fund) => fund.name },
+      { id: 'externalId', label: 'labels.inputs.External Id', value: (fund) => fund.externalId ?? '' }
+    ],
+    details: (fund) => [
+      {
+        title: 'labels.heading.Details',
+        items: [{ label: 'labels.inputs.External Id', value: fund.externalId, copy: true }]
       }
-    });
-  }
+    ]
+  };
 
-  /**
-   * Popover function
-   * @param template TemplateRef<any>.
-   * @param target HTMLElement | ElementRef<any>.
-   * @param position String.
-   * @param backdrop Boolean.
-   */
-  showPopover(
-    template: TemplateRef<any>,
-    target: HTMLElement | ElementRef<any>,
-    position: string,
-    backdrop: boolean
-  ): void {
-    setTimeout(() => this.popoverService.open(template, target, position, backdrop, {}), 200);
-  }
-
-  /**
-   * To show popover.
-   */
-  ngAfterViewInit() {
+  ngAfterViewInit(): void {
     if (this.configurationWizardService.showManageFunds) {
-      setTimeout(() => {
-        this.showPopover(this.templateFundFormRef, this.fundFormRef.nativeElement, 'bottom', true);
-      });
+      this.showPopover(this.fundsStep(), this.list().createButton(), 'bottom');
     }
   }
 
-  /**
-   * Previous Step (Organization Page) Dialog Configuration Wizard.
-   */
-  previousStep() {
+  /** Returns to the previous step of the setup wizard. */
+  protected previousStep(): void {
     this.router.navigate(['/organization']);
   }
 
-  /**
-   * Next Step (Manage Reports) Dialog Configuration Wizard.
-   */
-  nextStep() {
+  /** Opens the next step of the setup wizard, which is about reports. */
+  protected nextStep(): void {
     this.configurationWizardService.showManageFunds = false;
     this.configurationWizardService.showManageReports = true;
     this.router.navigate(['/system']);
   }
 
   /**
-   * Opens dialog if the user wants  to edit more funds.
+   * Shows a step of the setup wizard.
+   * @param template Content of the step.
+   * @param target Part of the page it points at.
+   * @param position Side of the target to show it on.
    */
-  openDialog() {
-    const continueSetupDialogRef = this.dialog.open(ContinueSetupDialogComponent, {
-      data: {
-        stepName: 'fund'
-      }
-    });
-    continueSetupDialogRef.afterClosed().subscribe((response: { step: number }) => {
-      if (response.step === 1) {
-        this.configurationWizardService.showManageFunds = false;
-        this.router.navigate(['../'], { relativeTo: this.route });
-      } else if (response.step === 2) {
-        this.configurationWizardService.showManageFunds = true;
-        this.router.routeReuseStrategy.shouldReuseRoute = () => false;
-        this.router.onSameUrlNavigation = 'reload';
-        this.router.navigate(['/organization/manage-funds']);
-      } else if (response.step === 3) {
-        this.configurationWizardService.showManageFunds = false;
-        this.configurationWizardService.showManageReports = true;
-        this.router.navigate(['/system']);
-      }
-    });
+  protected showPopover(template: TemplateRef<unknown>, target: ElementRef<HTMLElement>, position: string): void {
+    setTimeout(() => this.popoverService.open(template, target.nativeElement, position, true, {}), 200);
   }
 }

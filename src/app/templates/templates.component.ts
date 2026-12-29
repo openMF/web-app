@@ -7,104 +7,58 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject, DestroyRef } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import {
-  MatTableDataSource,
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow
-} from '@angular/material/table';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+
+/** Custom Imports */
+import { ListPageComponent } from 'app/shared/list-page/list-page.component';
+import { LIST_PAGE_FORMAT_PROVIDERS, ListPageFormat } from 'app/shared/list-page/list-page-format';
+import { ListPageConfig } from 'app/shared/list-page/list-page.model';
+import { Template } from './template.model';
+import { TemplatesService } from './templates.service';
 
 /**
  * Templates component.
  */
 @Component({
   selector: 'mifosx-templates',
-  templateUrl: './templates.component.html',
-  styleUrls: ['./templates.component.scss'],
-  imports: [
-    ...STANDALONE_SHARED_IMPORTS,
-    FaIconComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator
-  ],
+  template: '<mifosx-list-page [config]="config" />',
+  imports: [ListPageComponent],
+  providers: LIST_PAGE_FORMAT_PROVIDERS,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class TemplatesComponent implements OnInit {
-  private route = inject(ActivatedRoute);
-  private destroyRef = inject(DestroyRef);
+export class TemplatesComponent {
+  private templatesService = inject(TemplatesService);
+  private format = inject(ListPageFormat);
 
-  /** Templates data. */
-  templatesData: any;
-  /** Columns to be displayed in templates table. */
-  displayedColumns: string[] = [
-    'entity',
-    'type',
-    'name'
-  ];
-  /** Data source for templates table. */
-  dataSource: MatTableDataSource<any>;
-
-  /** Paginator for templates table. */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  /** Sorter for templates table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
-
-  /**
-   * Retrieves the templates data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   */
-  constructor() {
-    this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { templates: any }) => {
-      this.templatesData = data.templates;
-    });
-  }
-
-  /**
-   * Filters data in templates table based on passed value.
-   * @param {string} filterValue Value to filter data.
-   */
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-  }
-
-  /**
-   * Sets the templates table.
-   */
-  ngOnInit() {
-    this.setTemplates();
-  }
-
-  /**
-   * Initializes the data source, paginator and sorter for templates table.
-   */
-  setTemplates() {
-    this.dataSource = new MatTableDataSource(this.templatesData);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
-  }
+  readonly config: ListPageConfig<Template> = {
+    title: 'labels.text.Templates',
+    icon: 'file-alt',
+    load: () => this.templatesService.getTemplates(),
+    create: { label: 'labels.buttons.Create Template', permission: 'CREATE_TEMPLATE' },
+    editPermission: 'UPDATE_TEMPLATE',
+    columns: [
+      { id: 'name', label: 'labels.inputs.name', value: (template) => template.name },
+      { id: 'entity', label: 'labels.inputs.Entity', value: (template) => this.format.catalog(template.entity) },
+      { id: 'type', label: 'labels.inputs.Type', value: (template) => template.type }
+    ],
+    filters: [
+      {
+        id: 'entity',
+        label: 'labels.inputs.Entity',
+        kind: 'select',
+        value: (template) => template.entity,
+        optionLabel: (entity) => this.format.catalog(entity)
+      },
+      { id: 'type', label: 'labels.inputs.Type', kind: 'select', value: (template) => template.type }
+    ],
+    details: (template) => [
+      {
+        title: 'labels.heading.Details',
+        items: [
+          { label: 'labels.inputs.Entity', value: this.format.catalog(template.entity) },
+          { label: 'labels.inputs.Type', value: template.type }
+        ]
+      }
+    ]
+  };
 }

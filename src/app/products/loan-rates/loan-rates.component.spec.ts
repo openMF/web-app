@@ -6,50 +6,40 @@
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
 
-import { DecimalPipe } from '@angular/common';
-import { TestBed } from '@angular/core/testing';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
-import { ActivatedRoute, provideRouter } from '@angular/router';
-import { FaIconLibrary } from '@fortawesome/angular-fontawesome';
-import { faPlus } from '@fortawesome/free-solid-svg-icons';
-import { TranslateModule } from '@ngx-translate/core';
-
-import { AuthenticationService } from 'app/core/authentication/authentication.service';
-import { SettingsService } from 'app/settings/settings.service';
+import { of } from 'rxjs';
+import { createListPage } from 'app/shared/list-page/list-page-testing';
+import { ProductsService } from '../products.service';
 import { LoanRatesComponent } from './loan-rates.component';
 
-describe('LoanRatesComponent', () => {
-  function open(loanRates: unknown[]) {
-    TestBed.configureTestingModule({
-      imports: [
-        LoanRatesComponent,
-        NoopAnimationsModule,
-        TranslateModule.forRoot()
-      ],
-      providers: [
-        DecimalPipe,
-        provideRouter([]),
-        { provide: ActivatedRoute, useValue: { snapshot: { data: { loanRates } } } },
-        { provide: SettingsService, useValue: { decimals: '2', language: { code: 'en' } } },
-        { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } }
-      ]
-    });
-    TestBed.inject(FaIconLibrary).addIcons(faPlus);
-    const fixture = TestBed.createComponent(LoanRatesComponent);
-    fixture.detectChanges();
-    return fixture;
-  }
+const LOAN_RATES = [
+  { id: 1, name: 'Base rate', percentage: 10, active: true },
+  { id: 2, name: 'Risk premium', percentage: 1.5, active: false }
+];
 
-  it('says that there are no rates', () => {
-    expect(open([]).nativeElement.querySelector('.no-data')).not.toBeNull();
+describe('LoanRatesComponent', () => {
+  const create = () =>
+    createListPage(LoanRatesComponent, [
+      { provide: ProductsService, useValue: { getLoanRates: () => of(LOAN_RATES) } }
+    ]);
+
+  it('explains what loan rates are for', () => {
+    expect(create().element.textContent).toContain('labels.text.Loan rates usage');
   });
 
-  it('says that no rate matches the filter', () => {
-    const fixture = open([{ id: 1, name: 'Base rate', percentage: 1.5, active: true }]);
-    expect(fixture.nativeElement.querySelector('.no-data')).toBeNull();
-
-    fixture.componentInstance.applyFilter('risk');
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.no-data')).not.toBeNull();
+  it('shows the rates, and sorts their percentages as numbers', () => {
+    const page = create();
+    page.sort('labels.inputs.Percentage');
+    expect(page.rows()).toEqual([
+      [
+        'Risk premium',
+        '1.5%',
+        'labels.catalogs.Inactive'
+      ],
+      [
+        'Base rate',
+        '10%',
+        'labels.inputs.Active'
+      ]
+    ]);
   });
 });

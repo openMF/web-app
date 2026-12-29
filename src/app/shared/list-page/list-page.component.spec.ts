@@ -8,12 +8,14 @@
 
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
+import { AlertService } from 'app/core/alert/alert.service';
 import { environment } from 'environments/environment';
 import { Subject, of, throwError } from 'rxjs';
 import { ListPageHarness, createListPage } from './list-page-testing';
-import { ListPageComponent, SEARCH_DEBOUNCE_MS } from './list-page.component';
+import { ListPageComponent, SEARCH_DEBOUNCE_MS, STACKED_LAYOUT_QUERY } from './list-page.component';
 import { ListPageConfig } from './list-page.model';
 
 interface Fruit {
@@ -49,7 +51,13 @@ class FruitsComponent {
     editPermission: 'UPDATE_FRUIT',
     columns: [
       { id: 'name', label: 'Name', value: (fruit) => fruit.name, secondary: (fruit) => fruit.color },
-      { id: 'price', label: 'Price', value: (fruit) => `$${fruit.price}`, sortBy: (fruit) => fruit.price },
+      {
+        id: 'price',
+        label: 'Price',
+        value: (fruit) => `$${fruit.price}`,
+        sortBy: (fruit) => fruit.price,
+        searchBy: (fruit) => `${fruit.price} coins`
+      },
       { id: 'note', label: 'Note', value: (fruit) => fruit.note ?? '', hideWithDetails: true },
       {
         id: 'status',
@@ -162,6 +170,8 @@ describe('ListPageComponent', () => {
     expect(page.names()).toEqual(['Cherry']);
     search('soft');
     expect(page.names()).toEqual(['Pear']);
+    search('100 coins');
+    expect(page.names()).toEqual(['Cherry']);
   }));
 
   it('combines the filters, and counts what each chip would show', () => {
@@ -263,10 +273,25 @@ describe('ListPageComponent', () => {
     expect(page.text(page.panel()!.querySelector('.list-page-badge'))).toBe('fresh');
     expect(page.details()).toEqual(['Price: $10']);
     expect(page.panel()!.querySelectorAll('h4')).toHaveLength(1);
-    expect(page.headers()).not.toContain('Note');
     page.select('apple');
     expect(page.panel()).toBeNull();
-    expect(page.headers()).toContain('Note');
+  });
+
+  it('makes room for the details without replacing the rows, so the row keeps the focus', () => {
+    create();
+    const hidden = () =>
+      Array.from(page.element.querySelectorAll('.list-page-table-compact th.list-page-hide-with-details')).map(
+        (header) => page.text(header)
+      );
+    const row = page.rowElements()[1];
+    row.focus();
+    expect(hidden()).toEqual([]);
+    page.click(row);
+    expect(hidden()).toEqual(['Note']);
+    expect(document.activeElement).toBe(row);
+    page.click(row);
+    expect(hidden()).toEqual([]);
+    expect(document.activeElement).toBe(row);
   });
 
   it('closes the details when the search or filters hide the item, and keeps them closed when it is back', fakeAsync(() => {
@@ -286,6 +311,79 @@ describe('ListPageComponent', () => {
     expect(page.names()).toContain('Pear');
     expect(page.panel()).toBeNull();
   }));
+
+  it('moves the focus back to the row when the details are closed', () => {
+    create();
+    page.select('apple');
+    const close = page.button('labels.buttons.Close');
+    close?.focus();
+    expect(document.activeElement).toBe(close);
+    page.click(close);
+    expect(page.panel()).toBeNull();
+    expect(document.activeElement).toBe(page.rowElements()[1]);
+  });
+
+  it('moves the focus to the table when the row of the closed details is on another page', () => {
+    load.mockReturnValue(of(Array.from({ length: 26 }, (_, index) => ({ ...FRUITS[0], id: index + 1 }))));
+    create();
+    page.click(page.rowElements()[0]);
+    component().paginator.nextPage();
+    page.fixture.detectChanges();
+    expect(page.element.querySelector('.list-page-row-selected')).toBeNull();
+    const close = page.button('labels.buttons.Close');
+    close?.focus();
+    expect(document.activeElement).toBe(close);
+    page.click(close);
+    expect(page.panel()).toBeNull();
+    expect(document.activeElement).toBe(page.element.querySelector('.list-page-table'));
+  });
+
+  describe('details panel position', () => {
+    const matchMedia = window.matchMedia;
+    let scrollIntoView: jest.Mock;
+
+    beforeEach(() => {
+      scrollIntoView = jest.fn();
+      Element.prototype.scrollIntoView = scrollIntoView;
+    });
+
+    afterEach(() => {
+      delete (Element.prototype as Partial<Element>).scrollIntoView;
+      window.matchMedia = matchMedia;
+    });
+
+    const stacked = (matches: boolean) =>
+      (window.matchMedia = jest.fn(
+        (query: string) =>
+          ({
+            matches: matches && query === STACKED_LAYOUT_QUERY,
+            media: query,
+            addListener: jest.fn(),
+            removeListener: jest.fn(),
+            addEventListener: jest.fn(),
+            removeEventListener: jest.fn()
+          }) as unknown as MediaQueryList
+      ));
+
+    it('brings the panel into view when it is below the table', () => {
+      stacked(true);
+      create();
+      page.select('Pear');
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+      expect(scrollIntoView.mock.contexts[0]).toBe(page.panel());
+      page.select('Pear');
+      expect(page.panel()).toBeNull();
+      expect(scrollIntoView).toHaveBeenCalledTimes(1);
+    });
+
+    it('leaves the page where it is when the panel is beside the table', () => {
+      stacked(false);
+      create();
+      page.select('Pear');
+      expect(page.panel()).not.toBeNull();
+      expect(scrollIntoView).not.toHaveBeenCalled();
+    });
+  });
 
   it('opens the details with Enter and Space, and closes them with the button', () => {
     create();
@@ -343,5 +441,199 @@ describe('ListPageComponent', () => {
       'fresco',
       'viejo'
     ]);
+  });
+
+  describe('with the other options', () => {
+    const remove = jest.fn();
+    const open = jest.fn();
+    const alert = jest.fn();
+    let confirmed: { delete: boolean } | undefined;
+
+    const createBasket = (permissions?: string[]) =>
+      (page = createListPage(
+        BasketComponent,
+        [
+          { provide: MatDialog, useValue: { open } },
+          { provide: AlertService, useValue: { alert } }
+        ],
+        permissions
+      ));
+    const manyFruits = (count: number) =>
+      Array.from({ length: count }, (_, index) => ({ ...FRUITS[0], id: index + 1, name: `Pear ${index + 1}` }));
+
+    @Component({
+      template: '<mifosx-list-page [config]="config" />',
+      imports: [ListPageComponent],
+      changeDetection: ChangeDetectionStrategy.OnPush
+    })
+    class BasketComponent {
+      readonly config: ListPageConfig<Fruit> = {
+        title: 'Basket',
+        description: 'What is in the basket',
+        icon: 'tags',
+        load,
+        create: { label: 'Add Fruit' },
+        editPermission: 'UPDATE_FRUIT',
+        canEdit: (fruit) => fruit.fresh,
+        viewLink: (fruit) => ({ path: [
+            'view',
+            fruit.id
+          ], queryParams: { color: fruit.color } }),
+        links: [
+          { label: 'Wash', icon: 'eye', path: 'wash', permission: 'WASH_FRUIT' },
+          { label: 'Peel', icon: 'edit', path: 'peel' }
+        ],
+        delete: { label: 'Fruit', permission: 'DELETE_FRUIT', run: remove },
+        columns: [
+          { id: 'name', label: 'Name', value: (fruit) => fruit.name },
+          { id: 'color', label: 'Color', value: (fruit) => fruit.color, badge: () => 'pending' }
+        ],
+        details: (fruit) => [{ title: 'About', items: [{ label: 'Note', value: fruit.note, copy: true }] }]
+      };
+    }
+
+    beforeEach(() => {
+      confirmed = { delete: true };
+      remove.mockReset().mockReturnValue(of({ resourceId: 1 }));
+      open.mockReset().mockImplementation(() => ({ afterClosed: () => of(confirmed) }));
+      alert.mockReset();
+    });
+
+    it('shows the description and the colour of a pending badge', () => {
+      createBasket();
+      expect(page.text(page.element.querySelector('.list-page-summary-description'))).toBe('What is in the basket');
+      expect(page.element.querySelectorAll('.list-page-badge-pending')).toHaveLength(3);
+    });
+
+    it('opens the pages of an item', () => {
+      createBasket();
+      const navigate = jest.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
+      page.click(page.button('Wash Cherry'));
+      expect(page.panel()).toBeNull();
+      page.select('Pear');
+      page.click(page.button('labels.buttons.View'));
+      page.click(page.button('Peel'));
+      page.click(page.button('labels.buttons.Edit'));
+      expect(navigate.mock.calls.map(([url]) => String(url))).toEqual([
+        '/view/3/wash',
+        '/view/1?color=green',
+        '/view/1/peel',
+        '/view/1/edit'
+      ]);
+    });
+
+    it('does not offer to edit an item that cannot be edited', () => {
+      createBasket();
+      expect(page.button('labels.buttons.Edit Cherry')).toBeUndefined();
+      expect(page.button('labels.buttons.Edit Pear')).toBeDefined();
+    });
+
+    it('shows actions without a permission to everyone, and the others only to users with it', () => {
+      environment.productionModeEnableRBAC = true;
+      createBasket(['READ_FRUIT']);
+      expect(page.button('Add Fruit')).toBeDefined();
+      expect(page.button('Peel Pear')).toBeDefined();
+      expect(page.button('Wash Pear')).toBeUndefined();
+      expect(page.button('labels.buttons.Delete Pear')).toBeUndefined();
+    });
+
+    it('deletes an item after confirmation, without opening its details', () => {
+      createBasket();
+      load.mockReturnValue(of(FRUITS.slice(1)));
+      page.click(page.button('labels.buttons.Delete Pear'));
+      expect(open.mock.calls[0][1]).toEqual({ data: { deleteContext: 'Fruit Pear' } });
+      expect(remove).toHaveBeenCalledWith(FRUITS[0]);
+      expect(page.names()).toEqual([
+        'apple',
+        'Cherry'
+      ]);
+      expect(page.panel()).toBeNull();
+    });
+
+    it('closes the details of an item that is deleted from there', () => {
+      createBasket();
+      page.select('Pear');
+      load.mockReturnValue(of(FRUITS.slice(1)));
+      page.click(page.button('labels.buttons.Delete'));
+      expect(page.panel()).toBeNull();
+    });
+
+    it('deletes nothing when the dialog is dismissed', () => {
+      confirmed = undefined;
+      createBasket();
+      page.click(page.button('labels.buttons.Delete Pear'));
+      expect(remove).not.toHaveBeenCalled();
+      expect(load).toHaveBeenCalledTimes(1);
+    });
+
+    it('says so when a checker has to approve the delete', () => {
+      remove.mockReturnValue(of({ commandId: 7, rollbackTransaction: true }));
+      createBasket();
+      page.click(page.button('labels.buttons.Delete Pear'));
+      expect(alert).toHaveBeenCalledWith(expect.objectContaining({ type: 'Pending Approval' }));
+      expect(load).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps the search, the sorting and the page after a delete', fakeAsync(() => {
+      load.mockReturnValue(
+        of([
+          ...manyFruits(28),
+          FRUITS[1]
+        ])
+      );
+      createBasket();
+      search('pear');
+      tick();
+      page.sort('Name');
+      component().paginator.nextPage();
+      page.fixture.detectChanges();
+      const names = page.names();
+      expect(names).toHaveLength(3);
+      load.mockReturnValue(
+        of(
+          [
+            ...manyFruits(28),
+            FRUITS[1]
+          ].filter((fruit) => fruit.name !== names[1])
+        )
+      );
+      page.click(page.button(`labels.buttons.Delete ${names[1]}`));
+      tick();
+      page.fixture.detectChanges();
+      expect(component().paginator.pageIndex).toBe(1);
+      expect(page.names()).toEqual([
+        names[0],
+        names[2]
+      ]);
+    }));
+
+    it('goes back a page when the only item on the last page is deleted', fakeAsync(() => {
+      load.mockReturnValue(of(manyFruits(26)));
+      createBasket();
+      tick();
+      component().paginator.nextPage();
+      page.fixture.detectChanges();
+      load.mockReturnValue(of(manyFruits(25)));
+      page.click(page.button('labels.buttons.Delete Pear 26'));
+      tick();
+      page.fixture.detectChanges();
+      expect(component().paginator.pageIndex).toBe(0);
+      expect(page.names()).toHaveLength(25);
+    }));
+
+    it('offers to try again when the list cannot be loaded after a delete', () => {
+      createBasket();
+      load.mockReturnValue(throwError(() => new Error('500')));
+      page.click(page.button('labels.buttons.Delete Pear'));
+      expect(page.names()).toEqual([]);
+      expect(page.button('labels.buttons.Retry')).toBeDefined();
+    });
+
+    it('offers to copy an external ID', () => {
+      createBasket();
+      page.select('Pear');
+      expect(page.details()).toEqual(['Note: Sweet and soft']);
+      expect(page.panel()!.querySelector('mifosx-external-identifier')).not.toBeNull();
+    });
   });
 });

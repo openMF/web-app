@@ -5,121 +5,71 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at http://mozilla.org/MPL/2.0/.
  */
-import { ChangeDetectionStrategy, Component, inject, OnInit, ViewChild } from '@angular/core';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import {
-  MatTableDataSource,
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow
-} from '@angular/material/table';
-import { MatTooltip } from '@angular/material/tooltip';
-import { ActivatedRoute } from '@angular/router';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
-import { NearBreach } from '../../models/loan-product.model';
-import { FormatNumberPipe } from '@pipes/format-number.pipe';
-import { ProductsService } from 'app/products/products.service';
-import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
-import { MatDialog } from '@angular/material/dialog';
 
+/** Angular Imports */
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+
+/** Custom Imports */
+import { ListPageComponent } from 'app/shared/list-page/list-page.component';
+import { LIST_PAGE_FORMAT_PROVIDERS, ListPageFormat } from 'app/shared/list-page/list-page-format';
+import { ListPageConfig } from 'app/shared/list-page/list-page.model';
+import { ProductsService } from 'app/products/products.service';
+import { NearBreach } from '../../models/loan-product.model';
+
+/**
+ * Near Breach Configuration component.
+ */
 @Component({
   selector: 'mifosx-near-breach-configuration',
-  templateUrl: './near-breach-configuration.component.html',
-  styleUrl: './near-breach-configuration.component.scss',
-  standalone: true,
-  imports: [
-    ...STANDALONE_SHARED_IMPORTS,
-    FaIconComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator,
-    MatTooltip,
-    FormatNumberPipe
-  ],
+  template: '<mifosx-list-page [config]="config" />',
+  imports: [ListPageComponent],
+  providers: LIST_PAGE_FORMAT_PROVIDERS,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class NearBreachConfigurationComponent implements OnInit {
-  private route = inject(ActivatedRoute);
+export class NearBreachConfigurationComponent {
   private productsService = inject(ProductsService);
-  private dialog = inject(MatDialog);
+  private format = inject(ListPageFormat);
 
-  nearBreachesData: NearBreach[] = [];
-  /** Columns to be displayed in near breaches table. */
-  displayedColumns: string[] = [
-    'id',
-    'name',
-    'frequency',
-    'threshold',
-    'actions'
-  ];
-  /** Data source for near breaches table. */
-  dataSource: MatTableDataSource<NearBreach>;
-  /** Paginator for near breaches table. */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  /** Sorter for near breaches table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
-
-  constructor() {
-    this.route.data.subscribe((data: { nearBreaches: NearBreach[] }) => {
-      this.nearBreachesData = data.nearBreaches ?? [];
-    });
-  }
-
-  ngOnInit(): void {
-    this.dataSource = new MatTableDataSource(this.nearBreachesData);
-    this.dataSource.filterPredicate = (data: NearBreach, filter: string) =>
-      [
-        data.id,
-        data.name,
-        data.frequency,
-        data.frequencyType?.code,
-        data.threshold
-      ]
-        .join(' ')
-        .toLowerCase()
-        .includes(filter);
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
-  }
-
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = filterValue.trim().toLowerCase();
-    this.dataSource.paginator?.firstPage();
-  }
-
-  delete(item: NearBreach): void {
-    const deleteDataTableDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: ` the item of ${item.id}` }
-    });
-    deleteDataTableDialogRef.afterClosed().subscribe((response: any) => {
-      if (response?.delete) {
-        this.productsService.deleteWrokingCapitalNearBreach(item.id).subscribe(() => {
-          this.productsService.getWorkingCapitalNearBreaches().subscribe((nearBreachesData: NearBreach[]) => {
-            this.nearBreachesData = nearBreachesData ?? [];
-            // The same data source keeps the filter, the sorting and the paginator
-            this.dataSource.data = this.nearBreachesData;
-          });
-        });
+  readonly config: ListPageConfig<NearBreach> = {
+    title: 'labels.heading.Near Breach Configuration',
+    icon: 'exclamation-circle',
+    load: () => this.productsService.getWorkingCapitalNearBreaches(),
+    create: { label: 'labels.text.Create Near Breach', permission: 'CREATE_WORKINGCAPITALNEARBREACH' },
+    editPermission: 'UPDATE_WORKINGCAPITALNEARBREACH',
+    delete: {
+      label: 'labels.inputs.Near Breach',
+      permission: 'DELETE_WORKINGCAPITALNEARBREACH',
+      run: (nearBreach) => this.productsService.deleteWrokingCapitalNearBreach(nearBreach.id)
+    },
+    columns: [
+      { id: 'name', label: 'labels.inputs.Name', value: (nearBreach) => nearBreach.name },
+      {
+        id: 'frequency',
+        label: 'labels.inputs.Frequency',
+        value: (nearBreach) => this.frequency(nearBreach),
+        sortBy: (nearBreach) => nearBreach.frequency
+      },
+      {
+        id: 'threshold',
+        label: 'labels.inputs.Percentage',
+        value: (nearBreach) => this.format.percent(nearBreach.threshold),
+        sortBy: (nearBreach) => Number(nearBreach.threshold)
       }
-    });
+    ],
+    details: (nearBreach) => [
+      {
+        title: 'labels.heading.Details',
+        items: [
+          { label: 'labels.inputs.Id', value: String(nearBreach.id) },
+          { label: 'labels.inputs.Frequency', value: this.frequency(nearBreach) },
+          { label: 'labels.inputs.Percentage', value: this.format.percent(nearBreach.threshold) }
+        ]
+      }
+    ]
+  };
+
+  /** How often a near breach is checked, such as "30 Days". */
+  private frequency(nearBreach: NearBreach): string {
+    return `${nearBreach.frequency} ${this.format.catalog(nearBreach.frequencyType?.code)}`;
   }
 }

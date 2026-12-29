@@ -120,8 +120,6 @@ import { EmployeesOfficesResolver } from './employees/employees-offices.resolver
 import { EmployeeResolver } from './employees/employee.resolver';
 import { EditEmployeeResolver } from './employees/edit-employee.resolver';
 import { CurrenciesResolver } from './currencies/currencies.resolver';
-import { SmsCampaignsResolver } from './sms-campaigns/common-resolvers/sms-campaigns.resolver';
-import { AdhocQueriesResolver } from './adhoc-query/common-resolvers/adhoc-queries.resolver';
 import { AdhocQueryResolver } from './adhoc-query/common-resolvers/adhoc-query.resolver';
 import { TellersResolver } from './tellers/common-resolvers/tellers.resolver';
 import { TellerResolver } from './tellers/common-resolvers/teller.resolver';
@@ -131,15 +129,12 @@ import { EntityDataTableChecksResolver } from './entity-data-table-checks/entity
 import { WorkingDaysResolver } from './working-days/working-days.resolver';
 import { EditOfficeResolver } from './offices/common-resolvers/edit-office.resolver';
 import { AdhocQueryTemplateResolver } from './adhoc-query/adhoc-query-template.resolver';
-import { LoanProvisioningCriteriasResolver } from './loan-provisioning-criteria/common-resolvers/loan-provisioning-criterias.resolver';
 import { CashierResolver } from './tellers/common-resolvers/cashier.resolver';
-import { CashiersResolver } from './tellers/common-resolvers/cashiers.resolver';
 import { HolidayResolver } from './holidays/holiday.resolver';
 import { OfficeResolver } from './offices/common-resolvers/office.resolver';
 import { OfficeDatatableResolver } from './offices/common-resolvers/office-datatable.resolver';
 import { OfficeDatatablesResolver } from './offices/common-resolvers/office-datatables.resolver';
 import { SmsCampaignResolver } from './sms-campaigns/common-resolvers/sms-campaign.resolver';
-import { ManageFundsResolver } from './manage-funds/manage-funds.resolver';
 import { CashierTransactionTemplateResolver } from './tellers/common-resolvers/teller-transaction-template.resolver';
 import { EditCashierResolver } from './tellers/common-resolvers/edit-cashier.resolver';
 import { HolidayTemplateResolver } from './holidays/holiday-template.resolver';
@@ -184,10 +179,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: LoanProvisioningCriteriaComponent,
-              resolve: {
-                loanProvisioningCriterias: LoanProvisioningCriteriasResolver
-              }
+              component: LoanProvisioningCriteriaComponent
             },
             {
               path: 'create',
@@ -423,10 +415,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: SmsCampaignsComponent,
-              resolve: {
-                smsCampaigns: SmsCampaignsResolver
-              }
+              component: SmsCampaignsComponent
             },
             {
               path: 'create',
@@ -491,10 +480,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: AdhocQueryComponent,
-              resolve: {
-                adhocQueries: AdhocQueriesResolver
-              }
+              component: AdhocQueryComponent
             },
             {
               path: 'create',
@@ -804,10 +790,7 @@ const routes: Routes = [
                     {
                       path: '',
                       component: CashiersComponent,
-                      data: { title: 'Cashiers', breadcrumb: false },
-                      resolve: {
-                        cashiersData: CashiersResolver
-                      }
+                      data: { title: 'Cashiers', breadcrumb: false }
                     },
                     {
                       path: 'create',
@@ -960,10 +943,7 @@ const routes: Routes = [
           children: [
             {
               path: '',
-              component: LoanOriginatorsComponent,
-              resolve: {
-                loanOriginatorsData: LoanOriginatorsResolver
-              }
+              component: LoanOriginatorsComponent
             },
             {
               path: 'create',
@@ -1032,10 +1012,7 @@ const routes: Routes = [
                 }
               ]
             }
-          ],
-          resolve: {
-            funds: ManageFundsResolver
-          }
+          ]
         },
         {
           path: 'bulk-import',
@@ -1131,10 +1108,8 @@ const routes: Routes = [
     EmployeeResolver,
     EditEmployeeResolver,
     CurrenciesResolver,
-    SmsCampaignsResolver,
     SmsCampaignResolver,
     SmsCampaignTemplateResolver,
-    AdhocQueriesResolver,
     AdhocQueryResolver,
     TellersResolver,
     TellerResolver,
@@ -1145,14 +1120,11 @@ const routes: Routes = [
     EditOfficeResolver,
     AdhocQueryTemplateResolver,
     AdhocQueryAndTemplateResolver,
-    LoanProvisioningCriteriasResolver,
     CashierResolver,
-    CashiersResolver,
     HolidayResolver,
     OfficeResolver,
     OfficeDatatableResolver,
     OfficeDatatablesResolver,
-    ManageFundsResolver,
     CashierTransactionTemplateResolver,
     EditCashierResolver,
     HolidayResolver,
@@ -1160,7 +1132,6 @@ const routes: Routes = [
     BulkImportResolver,
     HolidayResolver,
     EntityDataTableChecksTemplateResolver,
-    LoanProvisioningCriteriasResolver,
     LoanProvisioningCriteriaTemplateResolver,
     LoanProvisioningCriteriaAndTemplateResolver,
     StandingInstructionsTemplateResolver,

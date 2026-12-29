@@ -17,22 +17,28 @@
       <p class="list-page-summary-count">
         {{ 'labels.inputs.Total' | translate }}: <strong>{{ loading() || failed() ? '–' : items().length }}</strong>
       </p>
+      @if (config().description; as description) {
+        <p class="list-page-summary-description">{{ description | translate }}</p>
+      }
     </div>
-    <button
-      mat-raised-button
-      color="primary"
-      [routerLink]="['create']"
-      *mifosxHasPermission="config().create.permission"
-    >
-      <fa-icon icon="plus" class="list-page-icon-start"></fa-icon>
-      {{ config().create.label | translate }}
-    </button>
+    <div #createButton>
+      <ng-template
+        [ngTemplateOutlet]="ifAllowed"
+        [ngTemplateOutletContext]="{ permission: config().create.permission, content: create }"
+      ></ng-template>
+      <ng-template #create>
+        <button mat-raised-button color="primary" [routerLink]="['create']">
+          <fa-icon icon="plus" class="list-page-icon-start"></fa-icon>
+          {{ config().create.label | translate }}
+        </button>
+      </ng-template>
+    </div>
   </section>
 
   <div class="list-page-body">
     <div class="list-page-card mat-elevation-z2">
       <!-- Search and filters -->
-      <div class="list-page-toolbar">
+      <div #toolbar class="list-page-toolbar">
         <div class="list-page-search">
           <mat-form-field appearance="outline" subscriptSizing="dynamic">
             <fa-icon matPrefix icon="search" class="list-page-search-icon"></fa-icon>
@@ -91,17 +97,35 @@
         }
       </div>
 
-      <div class="list-page-table-wrapper">
-        <table mat-table class="list-page-table" [dataSource]="dataSource" matSort>
+      <div #table class="list-page-table-wrapper">
+        <table
+          mat-table
+          class="list-page-table"
+          tabindex="-1"
+          [class.list-page-table-compact]="selectedRow()"
+          [dataSource]="dataSource"
+          matSort
+          [attr.aria-label]="config().title | translate"
+        >
           @for (column of config().columns; track column.id) {
             <ng-container [matColumnDef]="column.id">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header>{{ column.label | translate }}</th>
-              <td mat-cell *matCellDef="let row" [class.list-page-name-cell]="$first">
+              <th
+                mat-header-cell
+                *matHeaderCellDef
+                mat-sort-header
+                [class.list-page-hide-with-details]="column.hideWithDetails"
+              >
+                {{ column.label | translate }}
+              </th>
+              <td
+                mat-cell
+                *matCellDef="let row"
+                [class.list-page-name-cell]="$first"
+                [class.list-page-hide-with-details]="column.hideWithDetails"
+              >
                 @let cell = row.cells[column.id];
                 @if (cell.badge) {
-                  <span class="list-page-badge" [class.list-page-badge-active]="cell.badge === 'active'">
-                    {{ cell.value }}
-                  </span>
+                  <span class="list-page-badge" [class]="'list-page-badge-' + cell.badge">{{ cell.value }}</span>
                 } @else if (cell.value) {
                   <span class="list-page-value">{{ cell.value }}</span>
                 } @else {
@@ -119,19 +143,40 @@
               <span class="cdk-visually-hidden">{{ 'labels.inputs.Actions' | translate }}</span>
             </th>
             <td mat-cell *matCellDef="let row" class="list-page-actions-cell">
-              <button
-                mat-icon-button
-                type="button"
-                *mifosxHasPermission="config().editPermission"
-                [routerLink]="[row.item.id, 'edit']"
-                (click)="$event.stopPropagation()"
-                (keydown.enter)="$event.stopPropagation()"
-                (keydown.space)="$event.stopPropagation()"
-                [matTooltip]="'labels.buttons.Edit' | translate"
-                [attr.aria-label]="('labels.buttons.Edit' | translate) + ' ' + row.name"
-              >
-                <fa-icon icon="edit"></fa-icon>
-              </button>
+              @for (link of row.links; track link.label) {
+                <ng-template
+                  [ngTemplateOutlet]="ifAllowed"
+                  [ngTemplateOutletContext]="{ permission: link.permission, content: rowLink }"
+                ></ng-template>
+                <ng-template #rowLink>
+                  <button
+                    mat-icon-button
+                    type="button"
+                    [routerLink]="link.path"
+                    (click)="$event.stopPropagation()"
+                    (keydown.enter)="$event.stopPropagation()"
+                    (keydown.space)="$event.stopPropagation()"
+                    [matTooltip]="link.label | translate"
+                    [attr.aria-label]="(link.label | translate) + ' ' + row.name"
+                  >
+                    <fa-icon [icon]="link.icon"></fa-icon>
+                  </button>
+                </ng-template>
+              }
+              @if (config().delete; as deletion) {
+                <button
+                  mat-icon-button
+                  type="button"
+                  *mifosxHasPermission="deletion.permission"
+                  (click)="deleteItem(row); $event.stopPropagation()"
+                  (keydown.enter)="$event.stopPropagation()"
+                  (keydown.space)="$event.stopPropagation()"
+                  [matTooltip]="'labels.buttons.Delete' | translate"
+                  [attr.aria-label]="('labels.buttons.Delete' | translate) + ' ' + row.name"
+                >
+                  <fa-icon icon="trash"></fa-icon>
+                </button>
+              }
             </td>
           </ng-container>
 
@@ -184,7 +229,7 @@
 
     <!-- Details of the selected item -->
     @if (selectedRow(); as row) {
-      <aside class="list-page-detail mat-elevation-z2" [attr.aria-label]="row.name">
+      <aside #detailPanel class="list-page-detail mat-elevation-z2" [attr.aria-label]="row.name">
         <header class="list-page-detail-header">
           <h3 class="list-page-detail-title">{{ row.name }}</h3>
           <button
@@ -200,9 +245,7 @@
 
         @for (column of config().columns; track column.id) {
           @if (row.cells[column.id].badge; as badge) {
-            <span class="list-page-badge" [class.list-page-badge-active]="badge === 'active'">
-              {{ row.cells[column.id].value }}
-            </span>
+            <span class="list-page-badge" [class]="'list-page-badge-' + badge">{{ row.cells[column.id].value }}</span>
           }
         }
 
@@ -211,28 +254,59 @@
           <dl class="list-page-detail-list">
             @for (fact of section.items; track $index) {
               <dt>{{ fact.label | translate }}</dt>
-              <dd>{{ fact.value }}</dd>
+              <dd>
+                @if (fact.copy) {
+                  <mifosx-external-identifier [externalId]="fact.value" [completed]="true"></mifosx-external-identifier>
+                } @else {
+                  {{ fact.value }}
+                }
+              </dd>
             }
           </dl>
         }
 
         <div class="list-page-detail-actions">
-          <button mat-stroked-button type="button" [routerLink]="[row.item.id]">
+          <button mat-stroked-button type="button" [routerLink]="row.path" [queryParams]="row.queryParams">
             <fa-icon icon="eye" class="list-page-icon-start"></fa-icon>
             {{ 'labels.buttons.View' | translate }}
           </button>
-          <button
-            mat-raised-button
-            color="primary"
-            type="button"
-            *mifosxHasPermission="config().editPermission"
-            [routerLink]="[row.item.id, 'edit']"
-          >
-            <fa-icon icon="edit" class="list-page-icon-start"></fa-icon>
-            {{ 'labels.buttons.Edit' | translate }}
-          </button>
+          @for (link of row.links; track link.label) {
+            <ng-template
+              [ngTemplateOutlet]="ifAllowed"
+              [ngTemplateOutletContext]="{ permission: link.permission, content: panelLink }"
+            ></ng-template>
+            <ng-template #panelLink>
+              <button mat-raised-button color="primary" type="button" [routerLink]="link.path">
+                <fa-icon [icon]="link.icon" class="list-page-icon-start"></fa-icon>
+                {{ link.label | translate }}
+              </button>
+            </ng-template>
+          }
+          @if (config().delete; as deletion) {
+            <button
+              mat-raised-button
+              color="warn"
+              type="button"
+              *mifosxHasPermission="deletion.permission"
+              (click)="deleteItem(row)"
+            >
+              <fa-icon icon="trash" class="list-page-icon-start"></fa-icon>
+              {{ 'labels.buttons.Delete' | translate }}
+            </button>
+          }
         </div>
       </aside>
     }
   </div>
 </div>
+
+<!-- Shows the content to users with the permission, or to everyone when it needs none -->
+<ng-template #ifAllowed let-permission="permission" let-content="content">
+  @if (permission) {
+    <ng-container *mifosxHasPermission="permission">
+      <ng-container [ngTemplateOutlet]="content"></ng-container>
+    </ng-container>
+  } @else {
+    <ng-container [ngTemplateOutlet]="content"></ng-container>
+  }
+</ng-template>

@@ -7,174 +7,85 @@
  */
 
 /** Angular Imports */
-import { ChangeDetectionStrategy, Component, OnInit, ViewChild, inject, DestroyRef } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatPaginator } from '@angular/material/paginator';
-import { MatSort, MatSortHeader } from '@angular/material/sort';
-import {
-  MatTableDataSource,
-  MatTable,
-  MatColumnDef,
-  MatHeaderCellDef,
-  MatHeaderCell,
-  MatCellDef,
-  MatCell,
-  MatHeaderRowDef,
-  MatHeaderRow,
-  MatRowDef,
-  MatRow
-} from '@angular/material/table';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
-import { MatTooltip } from '@angular/material/tooltip';
-import { DateFormatPipe } from '../../../pipes/date-format.pipe';
-import { YesnoPipe } from '../../../pipes/yesno.pipe';
-import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
-import { TranslateService } from '@ngx-translate/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+
+/** rxjs Imports */
+import { map } from 'rxjs/operators';
+
+/** Custom Imports */
+import { ListPageComponent } from 'app/shared/list-page/list-page.component';
+import { LIST_PAGE_FORMAT_PROVIDERS, ListPageFormat, dateTime } from 'app/shared/list-page/list-page-format';
+import { ListPageConfig } from 'app/shared/list-page/list-page.model';
+import { OrganizationService } from '../../organization.service';
+import { Cashier } from '../teller-presentation';
 
 /**
  * Cashiers component.
  */
 @Component({
   selector: 'mifosx-cashiers',
-  templateUrl: './cashiers.component.html',
-  styleUrls: ['./cashiers.component.scss'],
-  imports: [
-    ...STANDALONE_SHARED_IMPORTS,
-    FaIconComponent,
-    MatTable,
-    MatSort,
-    MatColumnDef,
-    MatHeaderCellDef,
-    MatHeaderCell,
-    MatSortHeader,
-    MatCellDef,
-    MatCell,
-    MatTooltip,
-    MatHeaderRowDef,
-    MatHeaderRow,
-    MatRowDef,
-    MatRow,
-    MatPaginator,
-    DateFormatPipe,
-    YesnoPipe
-  ],
-  providers: [
-    DateFormatPipe,
-    YesnoPipe
-  ],
+  template: '<mifosx-list-page [config]="config" />',
+  imports: [ListPageComponent],
+  providers: LIST_PAGE_FORMAT_PROVIDERS,
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CashiersComponent implements OnInit {
+export class CashiersComponent {
   private route = inject(ActivatedRoute);
-  private destroyRef = inject(DestroyRef);
-  private dateFormatPipe = inject(DateFormatPipe);
-  private yesnoPipe = inject(YesnoPipe);
-  private translateService = inject(TranslateService);
+  private organizationService = inject(OrganizationService);
+  private format = inject(ListPageFormat);
 
-  /** Cashiers data. */
-  cashiersData: any;
-  /** Columns to be displayed in cashiers table. */
-  displayedColumns: string[] = [
-    'period',
-    'staffName',
-    'isFullDay',
-    'vaultActions'
-  ];
-  /** Data source for cashiers table. */
-  dataSource: MatTableDataSource<any>;
-
-  /** Paginator for cashiers table. */
-  @ViewChild(MatPaginator, { static: true }) paginator: MatPaginator;
-  /** Sorter for cashiers table. */
-  @ViewChild(MatSort, { static: true }) sort: MatSort;
-
-  /**
-   * Retrieves the cashiers data from `resolve`.
-   * @param {ActivatedRoute} route Activated Route.
-   */
-  constructor() {
-    this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { cashiersData: any }) => {
-      this.cashiersData = data.cashiersData?.cashiers ?? [];
-    });
-  }
-
-  /**
-   * Filters data in cashiers table based on passed value.
-   * @param {string} filterValue Value to filter data.
-   */
-  applyFilter(filterValue: string) {
-    this.dataSource.filter = (filterValue ?? '').trim().toLowerCase();
-  }
-
-  /**
-   * Sets the cashiers table.
-   */
-  ngOnInit() {
-    this.setCashiers();
-    this.translateService.onLangChange.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
-      if (this.dataSource && (this.dataSource.filter || this.sort?.active === 'isFullDay')) {
-        queueMicrotask(() => {
-          this.dataSource.filter = this.dataSource.filter;
-        });
+  readonly config: ListPageConfig<Cashier> = {
+    title: 'labels.text.Cashiers',
+    icon: 'users',
+    load: () =>
+      this.organizationService
+        .getCashiers(this.route.parent!.snapshot.paramMap.get('id')!)
+        .pipe(map((teller: { cashiers?: Cashier[] }) => teller.cashiers ?? [])),
+    create: { label: 'labels.buttons.New Cashier', permission: 'ALLOCATECASHIER_TELLER' },
+    editPermission: 'UPDATECASHIERALLOCATION_TELLER',
+    links: [
+      {
+        label: 'tooltips.Allocate Cash',
+        icon: 'arrow-up',
+        path: 'allocate',
+        permission: 'ALLOCATECASHTOCASHIER_TELLER'
+      },
+      { label: 'tooltips.Settle Cash', icon: 'arrow-down', path: 'settle', permission: 'SETTLECASHFROMCASHIER_TELLER' },
+      { label: 'tooltips.View Transactions', icon: 'history', path: 'transactions', permission: 'READ_TELLER' }
+    ],
+    columns: [
+      { id: 'staffName', label: 'labels.inputs.Cashier/Staff', value: (cashier) => cashier.staffName ?? '' },
+      {
+        id: 'period',
+        label: 'labels.inputs.Period',
+        value: (cashier) => `${this.format.date(cashier.startDate)} - ${this.format.date(cashier.endDate)}`,
+        sortBy: (cashier) => dateTime(cashier.startDate)
+      },
+      {
+        id: 'isFullDay',
+        label: 'labels.inputs.Full Day/Time',
+        value: (cashier) => this.format.yesNo(cashier.isFullDay)
       }
-    });
-  }
-
-  /**
-   * Initializes the data source, paginator and sorter for cashiers table.
-   */
-  setCashiers() {
-    this.dataSource = new MatTableDataSource(this.cashiersData ?? []);
-    this.dataSource.sortingDataAccessor = (cashier: any, property: string) => {
-      switch (property) {
-        case 'period':
-          return this.getDateTimestamp(cashier.startDate);
-        case 'staffName':
-          return (cashier.staffName ?? '').toLowerCase();
-        case 'isFullDay':
-          return this.yesnoPipe.transform(cashier.isFullDay).toLowerCase();
-        default:
-          return cashier[property];
+    ],
+    filters: [
+      {
+        id: 'isFullDay',
+        label: 'labels.inputs.Full Day/Time',
+        kind: 'select',
+        value: (cashier) => String(!!cashier.isFullDay),
+        optionLabel: (isFullDay) => this.format.yesNo(isFullDay === 'true')
       }
-    };
-    this.dataSource.filterPredicate = (cashier: any, filter: string) => {
-      const normalized = filter.trim().toLowerCase();
-      if (!normalized) {
-        return true;
+    ],
+    details: (cashier) => [
+      {
+        title: 'labels.heading.Details',
+        items: [
+          { label: 'labels.inputs.Start Date', value: this.format.date(cashier.startDate) },
+          { label: 'labels.inputs.End Date', value: this.format.date(cashier.endDate) },
+          { label: 'labels.inputs.Full Day/Time', value: this.format.yesNo(cashier.isFullDay) }
+        ]
       }
-      const startDate = String(this.dateFormatPipe.transform(cashier.startDate) ?? '').toLowerCase();
-      const endDate = String(this.dateFormatPipe.transform(cashier.endDate) ?? '').toLowerCase();
-      const period = `${startDate} - ${endDate}`;
-      const staffName = (cashier.staffName ?? '').toLowerCase();
-      const isFullDay = this.yesnoPipe.transform(cashier.isFullDay).toLowerCase();
-      return period.includes(normalized) || staffName.includes(normalized) || isFullDay.includes(normalized);
-    };
-    this.dataSource.paginator = this.paginator;
-    this.dataSource.sort = this.sort;
-  }
-
-  private getDateTimestamp(dateValue: any): number {
-    if (!dateValue) {
-      return 0;
-    }
-    if (Array.isArray(dateValue)) {
-      const [
-        year,
-        month,
-        day
-      ] = dateValue;
-      return new Date(year, (month ?? 1) - 1, day ?? 1).getTime();
-    }
-    const timestamp = new Date(dateValue).getTime();
-    return Number.isNaN(timestamp) ? 0 : timestamp;
-  }
-
-  /**
-   * Stops the propagation to view pages.
-   * @param $event Mouse Event
-   */
-  routeEdit($event: MouseEvent) {
-    $event.stopPropagation();
-  }
+    ]
+  };
 }
