@@ -112,8 +112,12 @@ export class FixedDepositAccountChargesStepComponent implements OnInit, OnChange
   ngOnInit() {
     this.chargesDataSource = [];
     if (this.fixedDepositsAccountTemplate.id && this.fixedDepositsAccountTemplate.charges) {
-      this.chargesDataSource =
-        this.fixedDepositsAccountTemplate.charges.map((charge: any) => ({ ...charge, id: charge.chargeId })) || [];
+      this.chargesDataSource = this.fixedDepositsAccountTemplate.charges.map((charge: any) => ({
+        ...charge,
+        id: charge.chargeId,
+        // For a percentage fee, amount is 0 and the percentage is in amountOrPercentage
+        amount: charge.amountOrPercentage ?? charge.amount
+      }));
     }
   }
 
