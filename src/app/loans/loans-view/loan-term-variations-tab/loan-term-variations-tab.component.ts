@@ -223,8 +223,11 @@ export class LoanTermVariationsTabComponent extends LoanAccountTabBaseComponent 
   }
 
   deleteInterestPause(variation: any) {
+    const dateFormat = this.settingsService.dateFormat;
+    const startDate = this.dates.formatDate(this.dates.parseDate(variation.termVariationApplicableFrom), dateFormat);
+    const endDate = this.dates.formatDate(this.dates.parseDate(variation.dateValue), dateFormat);
     const deleteStandingInstructionDialogRef = this.dialog.open(DeleteDialogComponent, {
-      data: { deleteContext: `interest pause from ${variation.startDate} to ${variation.endDate}` }
+      data: { deleteContext: `interest pause from ${startDate} to ${endDate}` }
     });
     deleteStandingInstructionDialogRef.afterClosed().subscribe((response: any) => {
       if (response?.delete) {
@@ -236,8 +239,8 @@ export class LoanTermVariationsTabComponent extends LoanAccountTabBaseComponent 
   }
 
   updateInterestPause(variation: any) {
-    const startDate: Date = this.dates.parseDate(variation.startDate);
-    const endDate: Date = this.dates.parseDate(variation.endDate);
+    const startDate: Date = this.dates.parseDate(variation.termVariationApplicableFrom);
+    const endDate: Date = this.dates.parseDate(variation.dateValue);
     const formfields: FormfieldBase[] = [
       new DatepickerBase({
         controlName: 'startDate',
