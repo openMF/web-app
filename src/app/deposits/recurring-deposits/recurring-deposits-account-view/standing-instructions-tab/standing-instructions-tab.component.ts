@@ -33,6 +33,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.component';
 import { MatTooltip } from '@angular/material/tooltip';
 import { DateFormatPipe } from '../../../../pipes/date-format.pipe';
+import { YesnoPipe } from '../../../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /**
@@ -55,7 +56,8 @@ import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
     MatHeaderRow,
     MatRowDef,
     MatRow,
-    DateFormatPipe
+    DateFormatPipe,
+    YesnoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -80,6 +82,8 @@ export class StandingInstructionsTabComponent implements OnInit {
     'toAccount',
     'amount',
     'validity',
+    'allowPartialTransfer',
+    'lastRunDate',
     'actions'
   ];
 

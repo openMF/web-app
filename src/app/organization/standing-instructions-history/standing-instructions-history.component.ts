@@ -25,6 +25,7 @@ import {
   MatRow
 } from '@angular/material/table';
 import { FormGroup, FormBuilder, FormControl, ReactiveFormsModule } from '@angular/forms';
+import { _ as extract } from '@ngx-translate/core';
 import { take } from 'rxjs';
 import { Router, ActivatedRoute, RouterLink } from '@angular/router';
 
@@ -37,6 +38,13 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
 import { FormatNumberPipe } from '../../pipes/format-number.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
+
+/** Translation key of each run status. */
+const RUN_STATUS_LABELS: Record<string, string> = {
+  success: extract('labels.catalogs.Succeeded'),
+  partial: extract('labels.catalogs.Partial'),
+  failed: extract('labels.catalogs.Failed')
+};
 
 /**
  * View Standing Instructions History Component.
@@ -86,6 +94,9 @@ export class StandingInstructionsHistoryComponent implements OnInit {
   standingInstructionsTemplate: any;
   /** Toggles b/w form and table */
   isCollapsed = false;
+
+  /** Translation key of each run status. */
+  readonly runStatusLabels = RUN_STATUS_LABELS;
 
   /** Columns to be displayed in instructions table. */
   displayedColumns: string[] = [

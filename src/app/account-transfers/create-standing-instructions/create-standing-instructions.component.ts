@@ -19,6 +19,7 @@ import { SettingsService } from 'app/settings/settings.service';
 import { Dates } from 'app/core/utils/dates';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 import { notBeforeDateValidator } from 'app/shared/validators/not-before-date.validator';
+import { SAVINGS_ACCOUNT_TYPE_ID } from '../standing-instruction-account-type';
 
 /**
  * Create Standing Instructions
@@ -198,6 +199,7 @@ export class CreateStandingInstructionsComponent implements OnInit {
         '',
         Validators.required
       ],
+      allowPartialTransfer: false,
       validFrom: [
         '',
         Validators.required
@@ -226,6 +228,11 @@ export class CreateStandingInstructionsComponent implements OnInit {
         Validators.required
       ]
     });
+  }
+
+  /** Only a transfer from a savings account can be partial. */
+  get isFromSavings(): boolean {
+    return this.createStandingInstructionsForm.controls.fromAccountType.value === SAVINGS_ACCOUNT_TYPE_ID;
   }
 
   /** Sets options value */
@@ -349,7 +356,10 @@ export class CreateStandingInstructionsComponent implements OnInit {
 
   /** Executes on change of various select options */
   changeEvent() {
-    const formValue = this.refineObject(this.createStandingInstructionsForm.value);
+    // A copy, so that the form keeps every value for the submit.
+    const formValue = this.refineObject({ ...this.createStandingInstructionsForm.value });
+    // It does not change the options.
+    delete formValue['allowPartialTransfer'];
     // A late response would list the accounts of the old beneficiary.
     this.optionsRequest?.unsubscribe();
     this.optionsRequest = this.accountTransfersService
@@ -397,6 +407,9 @@ export class CreateStandingInstructionsComponent implements OnInit {
     };
     delete standingInstructionData['destination'];
     delete standingInstructionData['applicant'];
+    if (!this.isFromSavings) {
+      delete standingInstructionData['allowPartialTransfer'];
+    }
     this.accountTransfersService.createStandingInstructions(standingInstructionData).subscribe((response: any) => {
       this.router.navigate(['../../'], { relativeTo: this.route });
     });

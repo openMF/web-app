@@ -9,8 +9,12 @@
 import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router } from '@angular/router';
+import { TranslateModule } from '@ngx-translate/core';
 import { Subject, of } from 'rxjs';
+import { AuthenticationService } from 'app/core/authentication/authentication.service';
 import { Dates } from 'app/core/utils/dates';
 import { SettingsService } from 'app/settings/settings.service';
 import { AccountTransfersService } from '../account-transfers.service';
@@ -18,6 +22,7 @@ import { CreateStandingInstructionsComponent } from './create-standing-instructi
 
 describe('CreateStandingInstructionsComponent', () => {
   let getStandingInstructionsTemplate: jest.Mock;
+  let createStandingInstructions: jest.Mock;
 
   /**
    * Builds the component and runs ngOnInit, without rendering the template.
@@ -25,6 +30,7 @@ describe('CreateStandingInstructionsComponent', () => {
    */
   function createComponent(): CreateStandingInstructionsComponent {
     getStandingInstructionsTemplate = jest.fn(() => of({}));
+    createStandingInstructions = jest.fn(() => of({}));
     TestBed.configureTestingModule({
       providers: [
         FormBuilder,
@@ -37,7 +43,7 @@ describe('CreateStandingInstructionsComponent', () => {
           }
         },
         { provide: Router, useValue: { navigate: jest.fn() } },
-        { provide: AccountTransfersService, useValue: { getStandingInstructionsTemplate } },
+        { provide: AccountTransfersService, useValue: { getStandingInstructionsTemplate, createStandingInstructions } },
         { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
         { provide: Dates, useValue: { formatDate: jest.fn() } },
         { provide: ChangeDetectorRef, useValue: { markForCheck: jest.fn(), detectChanges: jest.fn() } }
@@ -161,6 +167,88 @@ describe('CreateStandingInstructionsComponent', () => {
 
       expect(component.toAccountData).toEqual([]);
       expect(component.fromAccountData).toEqual([{ id: 348 }]);
+    });
+  });
+
+  describe('allow partial transfer', () => {
+    const savings = 2;
+    const loan = 1;
+
+    it('should be off by default for a savings account', () => {
+      const component = createComponent();
+      component.createStandingInstructionsForm.patchValue({ fromAccountType: savings });
+
+      component.submit();
+
+      expect(createStandingInstructions.mock.calls[0][0].allowPartialTransfer).toBe(false);
+    });
+
+    it('should be sent when it is turned on', () => {
+      const component = createComponent();
+      component.createStandingInstructionsForm.patchValue({ fromAccountType: savings, allowPartialTransfer: true });
+
+      component.submit();
+
+      expect(createStandingInstructions.mock.calls[0][0].allowPartialTransfer).toBe(true);
+    });
+
+    it('should not be sent when the source is changed to a loan account', () => {
+      const component = createComponent();
+      component.createStandingInstructionsForm.patchValue({ fromAccountType: savings, allowPartialTransfer: true });
+      component.createStandingInstructionsForm.patchValue({ fromAccountType: loan });
+
+      component.submit();
+
+      expect(createStandingInstructions.mock.calls[0][0]).not.toHaveProperty('allowPartialTransfer');
+    });
+
+    it('should not be sent when the dropdown options are loaded', () => {
+      const component = createComponent();
+      component.createStandingInstructionsForm.patchValue({ fromAccountType: savings, allowPartialTransfer: true });
+
+      component.changeEvent();
+
+      expect(getStandingInstructionsTemplate.mock.calls[0][3]).toEqual({ fromAccountType: savings });
+    });
+
+    it('should still be sent when a dropdown was the last thing changed', () => {
+      const component = createComponent();
+      component.createStandingInstructionsForm.patchValue({ fromAccountType: savings, allowPartialTransfer: true });
+
+      component.changeEvent();
+      component.submit();
+
+      expect(createStandingInstructions.mock.calls[0][0].allowPartialTransfer).toBe(true);
+    });
+
+    it('should show the option only for a savings account', () => {
+      TestBed.configureTestingModule({
+        imports: [
+          CreateStandingInstructionsComponent,
+          TranslateModule.forRoot()
+        ],
+        providers: [
+          provideNativeDateAdapter(),
+          provideNoopAnimations(),
+          { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } }
+        ]
+      });
+      createComponent();
+      const fixture = TestBed.createComponent(CreateStandingInstructionsComponent);
+      const option = () => fixture.nativeElement.querySelector('[formControlName="allowPartialTransfer"]');
+
+      fixture.detectChanges();
+      expect(option()).toBeNull();
+
+      fixture.componentInstance.createStandingInstructionsForm.patchValue({ fromAccountType: savings });
+      fixture.componentRef.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      expect(option()).not.toBeNull();
+
+      fixture.componentInstance.createStandingInstructionsForm.patchValue({ fromAccountType: loan });
+      fixture.componentRef.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      expect(option()).toBeNull();
     });
   });
 });

@@ -41,6 +41,18 @@ describe('StandingInstructionsTabComponent', () => {
       toAccount: account,
       toAccountType: { value: 'Loan Account' }
     };
+    const instructions = [
+      {
+        ...instruction,
+        allowPartialTransfer: true,
+        lastRunDate: [
+          2026,
+          12,
+          29
+        ]
+      },
+      { ...instruction, id: 8 }
+    ];
     TestBed.configureTestingModule({
       imports: [
         StandingInstructionsTabComponent,
@@ -53,7 +65,7 @@ describe('StandingInstructionsTabComponent', () => {
           provide: ActivatedRoute,
           useValue: { parent: { data: of({ savingsAccountData: { id: 20, clientId: 35 } }) } }
         },
-        { provide: SavingsService, useValue: { getStandingInstructions: () => of({ pageItems: [instruction] }) } },
+        { provide: SavingsService, useValue: { getStandingInstructions: () => of({ pageItems: instructions }) } },
         { provide: AccountTransfersService, useValue: {} },
         { provide: MatDialog, useValue: {} },
         { provide: SettingsService, useValue: { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' } },
@@ -72,5 +84,19 @@ describe('StandingInstructionsTabComponent', () => {
 
   it('should open the view page of the standing instruction', () => {
     expect(click('fa-eye')).toBe('/clients/35/standing-instructions/7/view');
+  });
+
+  it('should show whether partial transfers are allowed and the last run date', () => {
+    const cells = (column: string) =>
+      [...fixture.nativeElement.querySelectorAll(`td.mat-column-${column}`)].map((cell) => cell.textContent.trim());
+
+    expect(cells('allowPartialTransfer').slice(0, 2)).toEqual([
+      'labels.buttons.Yes',
+      'labels.buttons.No'
+    ]);
+    expect(cells('lastRunDate').slice(0, 2)).toEqual([
+      '29 December 2026',
+      'labels.catalogs.No successful run yet'
+    ]);
   });
 });

@@ -36,6 +36,7 @@ import { DeleteDialogComponent } from 'app/shared/delete-dialog/delete-dialog.co
 import { SettingsService } from 'app/settings/settings.service';
 import { MatTooltip } from '@angular/material/tooltip';
 import { DateFormatPipe } from '../../pipes/date-format.pipe';
+import { YesnoPipe } from '../../pipes/yesno.pipe';
 import { STANDALONE_SHARED_IMPORTS } from 'app/standalone-shared.module';
 
 /** Filters of the search. The text inputs give strings, Transfer Type gives the id of the option. */
@@ -82,7 +83,8 @@ export interface StandingInstructionSearch {
     MatRowDef,
     MatRow,
     MatPaginator,
-    DateFormatPipe
+    DateFormatPipe,
+    YesnoPipe
   ],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
@@ -140,6 +142,8 @@ export class ListStandingInstructionsComponent {
     'toAccount',
     'amount',
     'validity',
+    'allowPartialTransfer',
+    'lastRunDate',
     'actions'
   ];
 

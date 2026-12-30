@@ -83,7 +83,8 @@ describe('ViewStandingInstructionsComponent page', () => {
     recurrenceOnMonth: 0
   };
 
-  it('should show an As per dues instruction', () => {
+  /** Renders the page and returns its text. */
+  function render(overrides: any = {}): string {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       imports: [
@@ -92,7 +93,10 @@ describe('ViewStandingInstructionsComponent page', () => {
       ],
       providers: [
         provideRouter([]),
-        { provide: ActivatedRoute, useValue: { data: of({ standingInstructionsData: asPerDues }) } },
+        {
+          provide: ActivatedRoute,
+          useValue: { data: of({ standingInstructionsData: { ...asPerDues, ...overrides } }) }
+        },
         { provide: AuthenticationService, useValue: { getCredentials: () => ({ permissions: ['ALL_FUNCTIONS'] }) } },
         { provide: SettingsService, useValue: { dateFormat: 'dd MMMM yyyy', language: { code: 'en' } } },
         DatePipe
@@ -102,8 +106,34 @@ describe('ViewStandingInstructionsComponent page', () => {
     const fixture = TestBed.createComponent(ViewStandingInstructionsComponent);
 
     fixture.detectChanges();
+    return fixture.nativeElement.textContent.replace(/\s+/g, ' ');
+  }
 
-    expect(fixture.nativeElement.textContent).toContain('As Per Dues Recurrence');
-    expect(fixture.nativeElement.textContent).toContain('labels.inputs.On Month Day');
+  it('should show an As per dues instruction', () => {
+    const page = render();
+
+    expect(page).toContain('As Per Dues Recurrence');
+    expect(page).toContain('labels.inputs.On Month Day');
+  });
+
+  it('should show that partial transfers are off and that there is no successful run yet', () => {
+    const page = render();
+
+    expect(page).toContain('labels.inputs.Allow partial transfer:labels.buttons.No');
+    expect(page).toContain('labels.inputs.Last Run Date: labels.catalogs.No successful run yet');
+  });
+
+  it('should show that partial transfers are allowed and the last run date', () => {
+    const page = render({
+      allowPartialTransfer: true,
+      lastRunDate: [
+        2026,
+        12,
+        29
+      ]
+    });
+
+    expect(page).toContain('labels.inputs.Allow partial transfer:labels.buttons.Yes');
+    expect(page).toContain('labels.inputs.Last Run Date: 29 December 2026');
   });
 });

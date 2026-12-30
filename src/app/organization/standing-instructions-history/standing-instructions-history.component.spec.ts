@@ -253,4 +253,56 @@ describe('StandingInstructionsHistoryComponent', () => {
     expect(component.dataSource.sortingDataAccessor({}, 'status')).toBe('');
     expect(component.dataSource.sortingDataAccessor({}, 'errorLog')).toBe('');
   });
+
+  it('shows a translated status for full, partial and failed runs, with the amount collected', () => {
+    const [run] = sampleInstructions;
+    component.search();
+    component.setInstructions([
+      { ...run, status: 'success', amount: 256.28 },
+      { ...run, status: 'partial', amount: 150 },
+      { ...run, status: 'failed', amount: null },
+      { ...run, status: 'other' }
+    ]);
+    fixture.detectChanges();
+
+    const text = (column: string) =>
+      [...fixture.nativeElement.querySelectorAll(`td.mat-column-${column}`)].map((cell: HTMLElement) =>
+        cell.textContent.trim()
+      );
+    expect(text('status')).toEqual([
+      'labels.catalogs.Succeeded',
+      'labels.catalogs.Partial',
+      'labels.catalogs.Failed',
+      'other'
+    ]);
+    expect(text('amount').slice(0, 2)).toEqual([
+      '256.28',
+      '150.00'
+    ]);
+    expect(fixture.nativeElement.querySelector('.run-status-partial').textContent.trim()).toBe(
+      'labels.catalogs.Partial'
+    );
+  });
+
+  it('sorts by status', () => {
+    const [run] = sampleInstructions;
+    component.search();
+    component.setInstructions(
+      [
+        'success',
+        'failed',
+        'partial'
+      ].map((status) => ({ ...run, status }))
+    );
+    fixture.detectChanges();
+
+    const sort = component.dataSource.sort;
+    sort.sort({ id: 'status', start: 'asc', disableClear: false });
+
+    expect(component.dataSource.sortData(component.dataSource.data, sort).map((i) => i.status)).toEqual([
+      'failed',
+      'partial',
+      'success'
+    ]);
+  });
 });
