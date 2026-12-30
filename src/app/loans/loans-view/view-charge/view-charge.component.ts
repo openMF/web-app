@@ -24,7 +24,7 @@ import { ConfirmationDialogComponent } from 'app/shared/confirmation-dialog/conf
 
 /** Custom Models */
 import { FormfieldBase } from 'app/shared/form-dialog/formfield/model/formfield-base';
-import { InputBase } from 'app/shared/form-dialog/formfield/model/input-base';
+import { loanChargeAmountField } from '../loan-charge-amount-field';
 import { DatepickerBase } from 'app/shared/form-dialog/formfield/model/datepicker-base';
 import { Dates } from 'app/core/utils/dates';
 import { TranslateService } from '@ngx-translate/core';
@@ -177,16 +177,7 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
    */
   editCharge() {
     const formfields: FormfieldBase[] = [
-      new InputBase({
-        controlName: 'amount',
-        label: 'Amount',
-        // Fineract reads the amount of a percentage charge as the percentage, not as the calculated fee.
-        value: this.isPercentageCharge()
-          ? this.chargeData.amountOrPercentage
-          : this.chargeData.amount || this.chargeData.amountOrPercentage,
-        type: 'number',
-        required: true
-      }),
+      loanChargeAmountField(this.chargeData, this.translateService),
       new DatepickerBase({
         controlName: 'dueDate',
         label: 'Due Date',
@@ -251,10 +242,6 @@ export class ViewChargeComponent extends LoanAccountTabBaseComponent {
     if (!this.pendingApprovalService.handle(result)) {
       this.reload();
     }
-  }
-
-  private isPercentageCharge(): boolean {
-    return this.chargeData.chargeCalculationType.code.includes('.percent.');
   }
 
   loanChargeColor(): string {

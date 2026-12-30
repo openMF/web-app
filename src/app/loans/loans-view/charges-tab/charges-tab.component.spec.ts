@@ -51,6 +51,68 @@ describe('ChargesTabComponent', () => {
     return TestBed.createComponent(ChargesTabComponent).componentInstance;
   }
 
+  describe('Edit Charge', () => {
+    async function openEdit(charge: Record<string, unknown>, enteredAmount?: number) {
+      const component = await createTab({ id: 115, status: { value: 'Submitted and pending approval' } });
+      const editLoansAccountCharge = jest.fn(() => of({}));
+      Object.assign(TestBed.inject(LoansService), { editLoansAccountCharge });
+      Object.assign(TestBed.inject(SettingsService), { language: { code: 'en' }, dateFormat: 'dd MMMM yyyy' });
+      Object.assign(TestBed.inject(LoanProductService), { loanAccountPath: 'loans' });
+      const open = jest.fn(() => ({
+        afterClosed: () => of(enteredAmount === undefined ? null : { data: { value: { amount: enteredAmount } } })
+      }));
+      Object.assign(TestBed.inject(MatDialog), { open });
+      jest.spyOn(component as any, 'reload').mockImplementation();
+
+      component.editCharge({ id: 7, chargeCalculationType: { code: 'chargeCalculationType.flat' }, ...charge });
+
+      const field = (open as jest.Mock).mock.calls[0][1].data.formfields[0];
+      return { field, editLoansAccountCharge };
+    }
+
+    it('shows the fee for one installment and sends the edited amount', async () => {
+      const { field, editLoansAccountCharge } = await openEdit(
+        { chargeTimeType: { id: 8 }, amount: 50, amountOrPercentage: 10 },
+        12.25
+      );
+      expect(field).toMatchObject({ value: 10, required: true, label: 'labels.inputs.Installment Amount' });
+      expect(editLoansAccountCharge).toHaveBeenCalledWith('loans', 115, expect.objectContaining({ amount: 12.25 }), 7);
+    });
+
+    it.each([
+      { amountOrPercentage: 0, expected: 0 },
+      { amountOrPercentage: 12.25, expected: 12.25 },
+      { amountOrPercentage: null, expected: '' },
+      { amountOrPercentage: undefined, expected: '' }
+    ])(
+      'handles an installment amount of $amountOrPercentage without using the total',
+      async ({ amountOrPercentage, expected }) => {
+        const { field, editLoansAccountCharge } = await openEdit({
+          chargeTimeType: { id: 8 },
+          amount: 50,
+          amountOrPercentage
+        });
+        expect(field.value).toBe(expected);
+        expect(editLoansAccountCharge).not.toHaveBeenCalled();
+      }
+    );
+
+    it('keeps the amount for an ordinary flat fee', async () => {
+      const { field } = await openEdit({ chargeTimeType: { id: 1 }, amount: 110, amountOrPercentage: 10 });
+      expect(field.value).toBe(110);
+    });
+
+    it('keeps the percentage for a percentage installment fee', async () => {
+      const { field } = await openEdit({
+        chargeTimeType: { id: 8 },
+        chargeCalculationType: { code: 'chargeCalculationType.percent.of.amount' },
+        amount: 150,
+        amountOrPercentage: 3
+      });
+      expect(field.value).toBe(3);
+    });
+  });
+
   it('shows an empty charges table for a loan without charges', async () => {
     // Fineract leaves `charges` out of the loan details when the loan has none.
     const component = await createTab({ status: { value: 'Active' } });
