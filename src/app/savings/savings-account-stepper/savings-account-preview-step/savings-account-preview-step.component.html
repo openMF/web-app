@@ -177,6 +177,18 @@
   }
 
   <div class="flex-fill layout-row">
+    <span class="flex-40">{{ 'labels.inputs.Allow Lien' | translate }}:</span>
+    <span class="flex-60">{{ savingsAccount.lienAllowed | yesNo }}</span>
+  </div>
+
+  @if (savingsAccount.lienAllowed) {
+    <div class="flex-fill layout-row">
+      <span class="flex-40">{{ 'labels.inputs.Maximum Lien Limit' | translate }}:</span>
+      <span class="flex-60">{{ savingsAccount.maxAllowedLienLimit | formatNumber }}</span>
+    </div>
+  }
+
+  <div class="flex-fill layout-row">
     <span class="flex-40">{{ 'labels.inputs.Enforce Minimum Balance' | translate }}:</span>
     <span class="flex-60">{{ savingsAccount.enforceMinRequiredBalance | yesNo }}</span>
   </div>

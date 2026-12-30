@@ -255,4 +255,59 @@ describe('SavingsAccountTermsStepComponent', () => {
     expect(payload.minBalanceForInterestCalculation).toBeUndefined();
     expect(payload.overdraftLimit).toBe(5000);
   });
+
+  describe('liens', () => {
+    const lienProductTemplate = {
+      ...baseProductTemplate,
+      savingsProductId: 2,
+      allowOverdraft: false,
+      lienAllowed: true,
+      maxAllowedLienLimit: 500
+    };
+
+    it('starts with the lien settings of the product and sends the ones staff changed', () => {
+      component.savingsAccountProductTemplate = lienProductTemplate;
+      component.ngOnChanges();
+      expect(component.savingsAccountTerms).toEqual(
+        expect.objectContaining({ lienAllowed: true, maxAllowedLienLimit: 500 })
+      );
+
+      component.savingsAccountTermsForm.get('maxAllowedLienLimit')?.setValue(200);
+      expect(component.savingsAccountTerms.maxAllowedLienLimit).toBe(200);
+
+      component.savingsAccountTermsForm.get('lienAllowed')?.setValue(false);
+      expect(component.savingsAccountTerms).toEqual(
+        expect.objectContaining({ lienAllowed: false, maxAllowedLienLimit: null })
+      );
+    });
+
+    it('takes over the lien settings of another product', () => {
+      component.savingsAccountProductTemplate = lienProductTemplate;
+      component.ngOnChanges();
+      component.savingsAccountProductTemplate = { ...baseProductTemplate, lienAllowed: false, maxAllowedLienLimit: 0 };
+      component.ngOnChanges();
+
+      expect(component.savingsAccountTermsForm.get('lienAllowed')?.value).toBe(false);
+      expect(component.savingsAccountTerms).not.toHaveProperty('maxAllowedLienLimit');
+    });
+
+    it('keeps the saved lien limit of the account in edit mode', () => {
+      component.savingsAccountTemplate = { savingsProductId: 2, lienAllowed: true, maxAllowedLienLimit: 200 };
+      fixture.detectChanges();
+      component.savingsAccountProductTemplate = lienProductTemplate;
+      component.ngOnChanges();
+
+      expect(component.savingsAccountTermsForm.get('maxAllowedLienLimit')?.value).toBe(200);
+    });
+
+    it('rejects an overdraft limit above the lien limit', () => {
+      component.savingsAccountProductTemplate = { ...lienProductTemplate, allowOverdraft: true, overdraftLimit: 400 };
+      component.ngOnChanges();
+      const overdraftLimit = component.savingsAccountTermsForm.get('overdraftLimit');
+      expect(overdraftLimit?.valid).toBe(true);
+
+      component.savingsAccountTermsForm.get('maxAllowedLienLimit')?.setValue(300);
+      expect(overdraftLimit?.hasError('aboveLienLimit')).toBe(true);
+    });
+  });
 });

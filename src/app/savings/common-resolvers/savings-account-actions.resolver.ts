@@ -62,13 +62,13 @@ export class SavingsAccountActionsResolver {
         return this.savingsService.getSavingsChargeTemplateResource(savingAccountId);
       case 'Withdrawal':
       case 'Deposit':
-      case 'Hold Amount':
         return this.savingsService.getSavingsTransactionTemplateResource(savingAccountId);
       case 'Close':
         return forkJoin([
           this.savingsService.getSavingsTransactionTemplateResource(savingAccountId),
           this.savingsService.getSavingsAccountData(savingAccountId)
         ]);
+      case 'Hold Amount':
       case 'Apply Annual Fees':
       case 'Link to payment system':
         return this.savingsService.getSavingsAccountData(savingAccountId);

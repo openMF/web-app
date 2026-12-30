@@ -27,7 +27,7 @@ describe('ManageSavingsAccountComponent', () => {
   let navigate: jest.SpyInstance;
 
   /** Opens the page for one of its actions, as the More menu does ('Hold Amount', 'Block Account', ...). */
-  const openPage = async (action: string) => {
+  const openPage = async (action: string, lienLimit: number | null = null) => {
     executeSavingsAccountTransactionsCommand = jest.fn();
     executeSavingsAccountCommand = jest.fn();
     await TestBed.configureTestingModule({
@@ -73,6 +73,7 @@ describe('ManageSavingsAccountComponent', () => {
     navigate = jest.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
     fixture = TestBed.createComponent(ManageSavingsAccountComponent);
+    fixture.componentRef.setInput('lienLimit', lienLimit);
     fixture.detectChanges();
   };
 
@@ -134,6 +135,70 @@ describe('ManageSavingsAccountComponent', () => {
       );
       expect(executeSavingsAccountTransactionsCommand.mock.calls[1][2].transactionDate).toBe('29 December 2026');
       expect(navigate).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('Hold as Lien', () => {
+    const hold = { reasonForBlock: 7, transactionDate: new Date(2026, 11, 29) };
+    const checkbox = (): HTMLElement | null => fixture.nativeElement.querySelector('mat-checkbox');
+    const amount = () => fixture.componentInstance.manageSavingsAccountForm.get('transactionAmount');
+    const sentHold = () => executeSavingsAccountTransactionsCommand.mock.calls[0][2];
+
+    it('is not offered when the account does not allow liens', async () => {
+      await openPage('Hold Amount');
+      expect(checkbox()).toBeNull();
+    });
+
+    it('is not offered on the block actions', async () => {
+      await openPage('Block Account', 500);
+      expect(checkbox()).toBeNull();
+      expect(fixture.componentInstance.manageSavingsAccountForm.contains('lienAllowed')).toBe(false);
+    });
+
+    it('shows the limit and marks the hold as a lien when it is ticked', async () => {
+      await openPage('Hold Amount', 500);
+      executeSavingsAccountTransactionsCommand.mockReturnValue(of({ resourceId: 1 }));
+      expect(checkbox()?.textContent).toContain('500.00');
+
+      fill({ ...hold, transactionAmount: 150, lienAllowed: true });
+      confirmButton().click();
+
+      expect(sentHold()).toEqual(expect.objectContaining({ transactionAmount: 150, lienAllowed: true }));
+    });
+
+    it('shows a limit with more than two decimals in full, so the shown limit can be held', async () => {
+      await openPage('Hold Amount', 500.005);
+      expect(checkbox()?.textContent).toContain('500.005');
+
+      fill({ ...hold, transactionAmount: 500.005, lienAllowed: true });
+      expect(confirmButton().disabled).toBe(false);
+    });
+
+    it('sends a normal hold without the flag when it is not ticked', async () => {
+      await openPage('Hold Amount', 500);
+      executeSavingsAccountTransactionsCommand.mockReturnValue(of({ resourceId: 1 }));
+
+      fill({ ...hold, transactionAmount: 700 });
+      confirmButton().click();
+
+      expect(sentHold()).not.toHaveProperty('lienAllowed');
+    });
+
+    it('checks the amount against the limit only while it is ticked', async () => {
+      await openPage('Hold Amount', 500);
+      fill({ ...hold, transactionAmount: 700 });
+      expect(confirmButton().disabled).toBe(false);
+
+      fill({ lienAllowed: true });
+      expect(amount()?.getError('outOfRange')).toEqual({ min: null, max: 500 });
+      expect(amount()?.touched).toBe(true);
+      expect(confirmButton().disabled).toBe(true);
+
+      fill({ transactionAmount: 500 });
+      expect(confirmButton().disabled).toBe(false);
+
+      fill({ transactionAmount: 700, lienAllowed: false });
+      expect(confirmButton().disabled).toBe(false);
     });
   });
 

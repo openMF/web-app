@@ -67,4 +67,72 @@ describe('SavingProductSettingsStepComponent', () => {
     expect(component.savingProductSettings).not.toHaveProperty('lockinPeriodFrequency');
     expect(component.savingProductSettings).not.toHaveProperty('lockinPeriodFrequencyType');
   });
+
+  describe('liens', () => {
+    const productWithLien = { ...productWithLockin, lienAllowed: true, maxAllowedLienLimit: 500 };
+
+    it('loads and sends the lien settings of the product', () => {
+      const component = createComponentWithTemplate(productWithLien);
+
+      expect(component.savingProductSettings).toEqual(
+        expect.objectContaining({ lienAllowed: true, maxAllowedLienLimit: 500 })
+      );
+    });
+
+    it('sends a null limit when liens are turned off, so the saved limit is cleared', () => {
+      const component = createComponentWithTemplate(productWithLien);
+
+      component.savingProductSettingsForm.get('lienAllowed').setValue(false);
+
+      expect(component.savingProductSettingsForm.contains('maxAllowedLienLimit')).toBe(false);
+      expect(component.savingProductSettings).toEqual(
+        expect.objectContaining({ lienAllowed: false, maxAllowedLienLimit: null })
+      );
+    });
+
+    it('sends no lien limit when the product never had one', () => {
+      const component = createComponentWithTemplate({
+        ...productWithLockin,
+        lienAllowed: false,
+        maxAllowedLienLimit: 0
+      });
+
+      expect(component.savingProductSettings.lienAllowed).toBe(false);
+      expect(component.savingProductSettings).not.toHaveProperty('maxAllowedLienLimit');
+    });
+
+    it('requires a limit above zero when liens are allowed', () => {
+      const component = createComponentWithTemplate(productWithLockin);
+      const form = component.savingProductSettingsForm;
+
+      form.get('lienAllowed').setValue(true);
+      expect(form.get('maxAllowedLienLimit').hasError('required')).toBe(true);
+
+      form.get('maxAllowedLienLimit').setValue(0);
+      expect(form.get('maxAllowedLienLimit').hasError('positiveAmount')).toBe(true);
+
+      form.get('maxAllowedLienLimit').setValue(500);
+      expect(form.valid).toBe(true);
+    });
+
+    it('checks the overdraft limit again when the overdraft or a lien setting changes', () => {
+      const component = createComponentWithTemplate(productWithLien);
+      const form = component.savingProductSettingsForm;
+
+      form.get('allowOverdraft').setValue(true);
+      expect(form.get('overdraftLimit').hasError('lienNeedsOverdraftLimit')).toBe(true);
+      expect(form.valid).toBe(false);
+
+      form.get('overdraftLimit').setValue(400);
+      expect(form.valid).toBe(true);
+
+      form.get('maxAllowedLienLimit').setValue(300);
+      expect(form.get('overdraftLimit').hasError('aboveLienLimit')).toBe(true);
+      expect(form.get('overdraftLimit').touched).toBe(true);
+      expect(form.valid).toBe(false);
+
+      form.get('lienAllowed').setValue(false);
+      expect(form.valid).toBe(true);
+    });
+  });
 });

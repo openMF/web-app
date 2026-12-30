@@ -105,6 +105,8 @@ export class SavingAccountActionsComponent {
   };
 
   currency: Currency;
+  /** Highest amount that can be held as a lien, or null when the account does not allow liens. */
+  lienLimit: number | null = null;
 
   /**
    * @param {ActivatedRoute} route Activated Route
@@ -113,6 +115,9 @@ export class SavingAccountActionsComponent {
     this.route.data.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((data: { savingsAccountActionData: any }) => {
       if (data.savingsAccountActionData) {
         this.currency = data.savingsAccountActionData.currency;
+        this.lienLimit = data.savingsAccountActionData.lienAllowed
+          ? (data.savingsAccountActionData.maxAllowedLienLimit ?? 0)
+          : null;
       }
     });
     const name = this.route.snapshot.params['name'] as string;
