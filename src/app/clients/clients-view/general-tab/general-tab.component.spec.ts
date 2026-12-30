@@ -20,6 +20,7 @@ import { AuthenticationService } from 'app/core/authentication/authentication.se
 import { ClientsService } from 'app/clients/clients.service';
 import { ReportsService } from 'app/reports/reports.service';
 import { SettingsService } from 'app/settings/settings.service';
+import { environment } from '../../../../environments/environment';
 import { GeneralTabComponent } from './general-tab.component';
 
 @Component({ imports: [GeneralTabComponent], template: '<mifosx-general-tab />' })
@@ -355,6 +356,38 @@ describe('GeneralTabComponent accounts', () => {
 
     load({ savingsAccounts: [] });
     expect(shown()).toEqual(['0.00']);
+  });
+
+  describe('overpaid loan Transfer Funds permission', () => {
+    let rbacEnabled: boolean;
+
+    beforeEach(() => {
+      rbacEnabled = environment.productionModeEnableRBAC;
+      environment.productionModeEnableRBAC = true;
+    });
+
+    afterEach(() => {
+      environment.productionModeEnableRBAC = rbacEnabled;
+    });
+
+    it.each([
+      [
+        'CREATE_ACCOUNTTRANSFER',
+        1
+      ],
+      [
+        'DISBURSE_LOAN',
+        0
+      ]
+    ])('with only %s renders %i Transfer Funds buttons', (permission, buttons) => {
+      jest
+        .spyOn(TestBed.inject(AuthenticationService), 'getCredentials')
+        .mockReturnValue({ permissions: [permission] } as any);
+      load({ loanAccounts: [{ id: 7, status: { code: 'loanStatusType.overpaid', overpaid: true } }] });
+
+      expect(rows()).toHaveLength(1);
+      expect(rows()[0].querySelectorAll('.fa-exchange')).toHaveLength(buttons);
+    });
   });
 
   describe('loan repayment progress', () => {
